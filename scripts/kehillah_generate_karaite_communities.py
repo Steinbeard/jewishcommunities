@@ -15,6 +15,9 @@ SEATS = [
     ("attaleia_karaites", "c_lycia", "Attaleia", (1178,), 1120, "romaniote", ("Eliyahu",)),
     ("ascalon_karaites", "c_ghazza", "Ascalon", (1178,), 1100, "mustarab", ("Avraham",)),
     ("trebizond_karaites", "c_trebizond", "Trebizond", (1178,), 1150, "romaniote", ("Aharon",)),
+    # 2026-11-28: Ibn Daud's Werejlan, "one city in the Maghreb, in the desert" (Epilogue 38-39).
+    # Keep new seats at the end: leader IDs are assigned in table order.
+    ("wargla_karaites", "c_wargla", "Ouargla", (1066, 1178), 1000, "maaravi", ("Yaakov", "Shmuel")),
 ]
 
 

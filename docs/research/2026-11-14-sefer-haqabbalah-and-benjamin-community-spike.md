@@ -6,6 +6,10 @@
 - **The first-tier proposals of §§4–5**, plus Málaga, Denia, Djerba, the Qal'a and the northern
   Spanish cities, built 2026-11-15 in
   [the roster build](../implementation/2026-11-15-spike-roster-communities.md).
+- **2026-11-28:** Ibn Daud's Epilogue has now been checked against Cohen's text. That pass added
+  Ouargla (Karaite), Sijilmasa, Salé, Almería, Calatrava and eight English towns for 1178, and
+  recorded Denia as lost in 1172. See
+  [the Epilogue build](../implementation/2026-11-28-ibn-daud-epilogue-communities.md).
 
 The second-tier bench in §4 is not built. §§9–10 answer Daniel's follow-up questions. Nothing here is in the
 build until it is pulled into ROADMAP's phase list. It proposes additions to the world rosters of

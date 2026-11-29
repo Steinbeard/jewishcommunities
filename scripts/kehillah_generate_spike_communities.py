@@ -61,6 +61,32 @@ COMMUNITIES = [
      "A large Syrian community on the caravan road to the Euphrates."),
     ("hamadan", "c_hamadan", (110, 140, 100), "blue_light", "Hamadan", "Hamadani Jewish", 600,
      "A Persian community that keeps the tomb of Mordecai and Esther."),
+    # 2026-11-28 (Daniel): places from Ibn Daud's Epilogue and chapter VII missing from the
+    # map. See docs/implementation/2026-11-28-ibn-daud-epilogue-communities.md.
+    ("sijilmasa", "c_sijilmasa", (180, 130, 80), "yellow", "Sijilmasa", "Sijilmasi Jewish", 800,
+     "A desert caravan city on the gold road, named by Ibn Daud as the far edge of the Andalusi nasi's jurisdiction."),
+    ("sale", "c_gharb", (170, 135, 95), "blue", "Salé", "Salawi Jewish", 1000,
+     "An Atlantic port of the Maghreb, which Ibn Daud names as the westernmost of the Rabbanite communities."),
+    ("almeria", "c_almeria", (175, 125, 85), "green", "Almería", "Almerian Jewish", 900,
+     "A taifa port beside old Pechina, one of the Andalusi communities Saadia Gaon addressed by name."),
+    ("calatrava", "c_calatrava", (150, 95, 75), "red", "Calatrava", "Calatravan Jewish", 1147,
+     "The frontier fortress that Ibn Daud calls the city of refuge for the exiles, where Judah ibn Ezra received the refugees from the Almohads."),
+    ("norwich", "c_norfolk", (120, 90, 120), "blue", "Norwich", "Norwich Jewish", 1135,
+     "An East Anglian community of moneylenders under the king's protection."),
+    ("lincoln", "c_lincolnshire", (115, 85, 125), "red", "Lincoln", "Lincoln Jewish", 1150,
+     "A cathedral-city community, home of Aaron of Lincoln, the richest Jew in England."),
+    ("oxford", "c_oxfordshire", (110, 95, 130), "green", "Oxford", "Oxford Jewish", 1141,
+     "A community of the Thames valley, settled in the town's Great Jewry by the time of the Anarchy."),
+    ("winchester", "c_hampton", (125, 95, 115), "purple", "Winchester", "Winchester Jewish", 1148,
+     "A community of the old royal city of Wessex and its treasury."),
+    ("gloucester", "c_gloucestershire", (110, 90, 110), "yellow", "Gloucester", "Gloucester Jewish", 1159,
+     "A Severn community among the earliest outside London to pay the king's tallage."),
+    ("cambridge", "c_cambridgeshire", (120, 100, 120), "blue_light", "Cambridge", "Cambridge Jewish", 1159,
+     "A small community by the market of the fen town."),
+    ("northampton", "c_northamptonshire", (115, 100, 110), "black", "Northampton", "Northampton Jewish", 1159,
+     "A Midland community at the crossroads of the royal roads."),
+    ("bury", "c_suffolk", (125, 105, 115), "brown", "Bury St Edmunds", "Bury Jewish", 1170,
+     "A community living under the abbey of St Edmund, lending to the monks."),
 ]
 
 # Bookmark holders. A string ID reuses an existing character; a tuple makes a new leader:
@@ -80,6 +106,9 @@ H1066 = {
     "thebes": (9001206, "Eliyahu", "romaniote", "stewardship", False, 1020, 1090, None, "representative"),
     "djerba": (9001207, "Natan", "maaravi", "learning", True, 1022, 1090, None, "representative"),
     "qala_hammad": (9001208, "Yehuda", "maaravi", "stewardship", False, 1018, 1085, None, "representative"),
+    "sijilmasa": (9001260, "Shlomo", "maaravi", "stewardship", False, 1020, 1090, None, "representative"),
+    "sale": (9001261, "Yosef", "maaravi", "learning", True, 1022, 1090, None, "representative"),
+    "almeria": (9001262, "Moshe", "sephardi", "stewardship", False, 1020, 1090, None, "representative"),
 }
 H1178 = {
     "thebes": (9001220, "Kuti", "romaniote", "learning", True, 1120, 1190, None, "Benjamin's chief rabbi of Thebes"),
@@ -102,6 +131,15 @@ H1178 = {
     "tarragona": (9001237, "Binyamin", "sephardi", "stewardship", False, 1135, 1205, None, "representative"),
     "otranto": (9001238, "Menachem", "italki", "learning", True, 1125, 1195, None, "Benjamin's R. Menachem of Otranto"),
     "djerba": (9001239, "Natan", "maaravi", "learning", True, 1130, 1200, None, "representative"),
+    "calatrava": (9001263, "Yehuda", "sephardi", "stewardship", False, 1130, 1200, None, "representative"),
+    "norwich": (9001264, "Yaakov", "ashkenazi", "stewardship", False, 1130, 1200, None, "representative"),
+    "lincoln": (9001265, "Aharon", "ashkenazi", "stewardship", False, 1123, 1186, None, "Aaron of Lincoln, the king's financier"),
+    "oxford": (9001266, "Moshe", "ashkenazi", "learning", True, 1130, 1200, None, "representative"),
+    "winchester": (9001267, "Binyamin", "ashkenazi", "stewardship", False, 1130, 1200, None, "representative"),
+    "gloucester": (9001268, "Yosef", "ashkenazi", "stewardship", False, 1130, 1200, None, "representative"),
+    "cambridge": (9001269, "Yitzhak", "ashkenazi", "stewardship", False, 1132, 1200, None, "representative"),
+    "northampton": (9001270, "Avraham", "ashkenazi", "stewardship", False, 1130, 1200, None, "representative"),
+    "bury": (9001271, "Shmuel", "ashkenazi", "stewardship", False, 1135, 1205, None, "representative"),
 }
 
 GOV = "government = kehillah_government succession_laws = { kehillah_appointment_succession_law }"
