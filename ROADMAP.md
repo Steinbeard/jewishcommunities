@@ -1,5 +1,13 @@
 # Roadmap
 
+**Jewish quarter district mirrors the Quarter: BUILT and LIVE-TESTED 2026-11-29 (Daniel chose fixed slots):** [the spec](docs/spec/2026-11-29-quarter-district-mirror.md) and [screenshots](docs/testing/screenshots/2026-11-29-quarter-mirror/).
+- The host-map district now shows the community's Synagogue, Market, Hekdesh, Workshops, Bankers' Row and Funduq, tier for tier, each with its own market needs. One sync effect, with the domicile as the only source of truth, runs quarterly and on every finished building.
+- The primary ("Jewish Lane") is fixed, with 7 slots.
+- Live rules learned: gate the primary on a flag set around `add_regular_district`; never use `replace_building_effect` (it destroyed the primary); upgrade with `add_building`; name district buildings with the bare key.
+- Next slice: positions feeling shortages, and Affluence reading the new needs.
+
+**Posts portraits** (Daniel spotted them clipping): scaled, not resized; live PASS 2026-11-29.
+
 **Live sweep 2026-11-29, Daniel's request; six Sonnet rounds, all found UI bugs FIXED and re-verified live:** [the log](docs/testing/2026-11-29-live-test-sweep.md) and [downscaled screenshots](docs/testing/screenshots/2026-11-29-live-sweep/). Fixed:
 - the Posts tab (buttons over text, drifting columns, last row and last Plan card cut, uneven cards);
 - the red "Requires" lines;

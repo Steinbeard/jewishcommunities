@@ -3,7 +3,7 @@
 # makes this holding's Jewish quarter district match the Quarter of every
 # community living here (the highest tier any of them has). Called by the
 # quarterly re-place (kehillah_quarter_district_place_effect) and on every
-# finished domicile building. Never stores state of its own.
+# finished domicile building. Never stores state, never touches the primary.
 kehillah_quarter_mirror_sync_effect = {
 	if = {
 		limit = { exists = domicile.domicile_location }
@@ -11,46 +11,74 @@ kehillah_quarter_mirror_sync_effect = {
 		set_global_variable = kehillah_placing_quarter_mirror
 		scope:kh_qm_province = {
 			random_built_regular_district = {
-				limit = { district_type = district_type:kehillah_jewish_quarter_district }
-				# The primary building follows the Synagogue (never removed).
+				# No primary means no slots: every add would fail. Leave it.
+				limit = { district_type = district_type:kehillah_jewish_quarter_district has_building = kehillah_jewish_quarter_01 }
+				# Synagogue
 				if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_05 } } }
-					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_01 NOT = { has_building = kehillah_jewish_quarter_05 } } replace_building_effect = kehillah_jewish_quarter_05 }
+					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_synagogue_01 } } add_building = kehillah_qd_synagogue_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_01 } add_building = kehillah_qd_synagogue_02 }
+					if = { limit = { has_building = kehillah_qd_synagogue_02 } add_building = kehillah_qd_synagogue_03 }
+					if = { limit = { has_building = kehillah_qd_synagogue_03 } add_building = kehillah_qd_synagogue_04 }
+					if = { limit = { has_building = kehillah_qd_synagogue_04 } add_building = kehillah_qd_synagogue_05 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_04 } } }
-					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_01 NOT = { has_building = kehillah_jewish_quarter_04 } } replace_building_effect = kehillah_jewish_quarter_04 }
+					if = { limit = { has_building = kehillah_qd_synagogue_05 } remove_building = kehillah_qd_synagogue_05 }
+					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_synagogue_01 } } add_building = kehillah_qd_synagogue_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_01 } add_building = kehillah_qd_synagogue_02 }
+					if = { limit = { has_building = kehillah_qd_synagogue_02 } add_building = kehillah_qd_synagogue_03 }
+					if = { limit = { has_building = kehillah_qd_synagogue_03 } add_building = kehillah_qd_synagogue_04 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_03 } } }
-					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_01 NOT = { has_building = kehillah_jewish_quarter_03 } } replace_building_effect = kehillah_jewish_quarter_03 }
+					if = { limit = { has_building = kehillah_qd_synagogue_04 } remove_building = kehillah_qd_synagogue_04 }
+					if = { limit = { has_building = kehillah_qd_synagogue_05 } remove_building = kehillah_qd_synagogue_05 }
+					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_synagogue_01 } } add_building = kehillah_qd_synagogue_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_01 } add_building = kehillah_qd_synagogue_02 }
+					if = { limit = { has_building = kehillah_qd_synagogue_02 } add_building = kehillah_qd_synagogue_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_02 } } }
-					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_01 NOT = { has_building = kehillah_jewish_quarter_02 } } replace_building_effect = kehillah_jewish_quarter_02 }
+					if = { limit = { has_building = kehillah_qd_synagogue_03 } remove_building = kehillah_qd_synagogue_03 }
+					if = { limit = { has_building = kehillah_qd_synagogue_04 } remove_building = kehillah_qd_synagogue_04 }
+					if = { limit = { has_building = kehillah_qd_synagogue_05 } remove_building = kehillah_qd_synagogue_05 }
+					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_synagogue_01 } } add_building = kehillah_qd_synagogue_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_01 } add_building = kehillah_qd_synagogue_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_01 } } }
-					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_01 NOT = { has_building = kehillah_jewish_quarter_01 } } replace_building_effect = kehillah_jewish_quarter_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_02 } remove_building = kehillah_qd_synagogue_02 }
+					if = { limit = { has_building = kehillah_qd_synagogue_03 } remove_building = kehillah_qd_synagogue_03 }
+					if = { limit = { has_building = kehillah_qd_synagogue_04 } remove_building = kehillah_qd_synagogue_04 }
+					if = { limit = { has_building = kehillah_qd_synagogue_05 } remove_building = kehillah_qd_synagogue_05 }
+					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_synagogue_01 } } add_building = kehillah_qd_synagogue_01 }
 				}
 				else = {
-					if = { limit = { NOT = { has_building = kehillah_jewish_quarter_01 } } replace_building_effect = kehillah_jewish_quarter_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_01 } remove_building = kehillah_qd_synagogue_01 }
+					if = { limit = { has_building = kehillah_qd_synagogue_02 } remove_building = kehillah_qd_synagogue_02 }
+					if = { limit = { has_building = kehillah_qd_synagogue_03 } remove_building = kehillah_qd_synagogue_03 }
+					if = { limit = { has_building = kehillah_qd_synagogue_04 } remove_building = kehillah_qd_synagogue_04 }
+					if = { limit = { has_building = kehillah_qd_synagogue_05 } remove_building = kehillah_qd_synagogue_05 }
 				}
 				# Market
 				if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_market_stalls_03 } } }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_market_01 } } add_building = kehillah_qd_market_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_market_01 NOT = { has_building = kehillah_qd_market_03 } } replace_building_effect = kehillah_qd_market_03 }
+					if = { limit = { has_building = kehillah_qd_market_01 } add_building = kehillah_qd_market_02 }
+					if = { limit = { has_building = kehillah_qd_market_02 } add_building = kehillah_qd_market_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_market_stalls_02 } } }
+					if = { limit = { has_building = kehillah_qd_market_03 } remove_building = kehillah_qd_market_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_market_01 } } add_building = kehillah_qd_market_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_market_01 NOT = { has_building = kehillah_qd_market_02 } } replace_building_effect = kehillah_qd_market_02 }
+					if = { limit = { has_building = kehillah_qd_market_01 } add_building = kehillah_qd_market_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_market_stalls_01 } } }
+					if = { limit = { has_building = kehillah_qd_market_02 } remove_building = kehillah_qd_market_02 }
+					if = { limit = { has_building = kehillah_qd_market_03 } remove_building = kehillah_qd_market_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_market_01 } } add_building = kehillah_qd_market_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_market_01 NOT = { has_building = kehillah_qd_market_01 } } replace_building_effect = kehillah_qd_market_01 }
 				}
 				else = {
 					if = { limit = { has_building = kehillah_qd_market_01 } remove_building = kehillah_qd_market_01 }
@@ -61,17 +89,20 @@ kehillah_quarter_mirror_sync_effect = {
 				if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_hekdesh_03 } } }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_charity_01 } } add_building = kehillah_qd_charity_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_charity_01 NOT = { has_building = kehillah_qd_charity_03 } } replace_building_effect = kehillah_qd_charity_03 }
+					if = { limit = { has_building = kehillah_qd_charity_01 } add_building = kehillah_qd_charity_02 }
+					if = { limit = { has_building = kehillah_qd_charity_02 } add_building = kehillah_qd_charity_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_hekdesh_02 } } }
+					if = { limit = { has_building = kehillah_qd_charity_03 } remove_building = kehillah_qd_charity_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_charity_01 } } add_building = kehillah_qd_charity_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_charity_01 NOT = { has_building = kehillah_qd_charity_02 } } replace_building_effect = kehillah_qd_charity_02 }
+					if = { limit = { has_building = kehillah_qd_charity_01 } add_building = kehillah_qd_charity_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_hekdesh_01 } } }
+					if = { limit = { has_building = kehillah_qd_charity_02 } remove_building = kehillah_qd_charity_02 }
+					if = { limit = { has_building = kehillah_qd_charity_03 } remove_building = kehillah_qd_charity_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_charity_01 } } add_building = kehillah_qd_charity_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_charity_01 NOT = { has_building = kehillah_qd_charity_01 } } replace_building_effect = kehillah_qd_charity_01 }
 				}
 				else = {
 					if = { limit = { has_building = kehillah_qd_charity_01 } remove_building = kehillah_qd_charity_01 }
@@ -82,17 +113,20 @@ kehillah_quarter_mirror_sync_effect = {
 				if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_workshops_03 } } }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_crafts_01 } } add_building = kehillah_qd_crafts_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_crafts_01 NOT = { has_building = kehillah_qd_crafts_03 } } replace_building_effect = kehillah_qd_crafts_03 }
+					if = { limit = { has_building = kehillah_qd_crafts_01 } add_building = kehillah_qd_crafts_02 }
+					if = { limit = { has_building = kehillah_qd_crafts_02 } add_building = kehillah_qd_crafts_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_workshops_02 } } }
+					if = { limit = { has_building = kehillah_qd_crafts_03 } remove_building = kehillah_qd_crafts_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_crafts_01 } } add_building = kehillah_qd_crafts_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_crafts_01 NOT = { has_building = kehillah_qd_crafts_02 } } replace_building_effect = kehillah_qd_crafts_02 }
+					if = { limit = { has_building = kehillah_qd_crafts_01 } add_building = kehillah_qd_crafts_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_workshops_01 } } }
+					if = { limit = { has_building = kehillah_qd_crafts_02 } remove_building = kehillah_qd_crafts_02 }
+					if = { limit = { has_building = kehillah_qd_crafts_03 } remove_building = kehillah_qd_crafts_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_crafts_01 } } add_building = kehillah_qd_crafts_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_crafts_01 NOT = { has_building = kehillah_qd_crafts_01 } } replace_building_effect = kehillah_qd_crafts_01 }
 				}
 				else = {
 					if = { limit = { has_building = kehillah_qd_crafts_01 } remove_building = kehillah_qd_crafts_01 }
@@ -103,17 +137,20 @@ kehillah_quarter_mirror_sync_effect = {
 				if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_bankers_row_03 } } }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_bankers_01 } } add_building = kehillah_qd_bankers_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_bankers_01 NOT = { has_building = kehillah_qd_bankers_03 } } replace_building_effect = kehillah_qd_bankers_03 }
+					if = { limit = { has_building = kehillah_qd_bankers_01 } add_building = kehillah_qd_bankers_02 }
+					if = { limit = { has_building = kehillah_qd_bankers_02 } add_building = kehillah_qd_bankers_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_bankers_row_02 } } }
+					if = { limit = { has_building = kehillah_qd_bankers_03 } remove_building = kehillah_qd_bankers_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_bankers_01 } } add_building = kehillah_qd_bankers_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_bankers_01 NOT = { has_building = kehillah_qd_bankers_02 } } replace_building_effect = kehillah_qd_bankers_02 }
+					if = { limit = { has_building = kehillah_qd_bankers_01 } add_building = kehillah_qd_bankers_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_bankers_row_01 } } }
+					if = { limit = { has_building = kehillah_qd_bankers_02 } remove_building = kehillah_qd_bankers_02 }
+					if = { limit = { has_building = kehillah_qd_bankers_03 } remove_building = kehillah_qd_bankers_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_bankers_01 } } add_building = kehillah_qd_bankers_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_bankers_01 NOT = { has_building = kehillah_qd_bankers_01 } } replace_building_effect = kehillah_qd_bankers_01 }
 				}
 				else = {
 					if = { limit = { has_building = kehillah_qd_bankers_01 } remove_building = kehillah_qd_bankers_01 }
@@ -124,17 +161,20 @@ kehillah_quarter_mirror_sync_effect = {
 				if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_funduq_03 } } }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_funduq_01 } } add_building = kehillah_qd_funduq_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_funduq_01 NOT = { has_building = kehillah_qd_funduq_03 } } replace_building_effect = kehillah_qd_funduq_03 }
+					if = { limit = { has_building = kehillah_qd_funduq_01 } add_building = kehillah_qd_funduq_02 }
+					if = { limit = { has_building = kehillah_qd_funduq_02 } add_building = kehillah_qd_funduq_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_funduq_02 } } }
+					if = { limit = { has_building = kehillah_qd_funduq_03 } remove_building = kehillah_qd_funduq_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_funduq_01 } } add_building = kehillah_qd_funduq_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_funduq_01 NOT = { has_building = kehillah_qd_funduq_02 } } replace_building_effect = kehillah_qd_funduq_02 }
+					if = { limit = { has_building = kehillah_qd_funduq_01 } add_building = kehillah_qd_funduq_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_funduq_01 } } }
+					if = { limit = { has_building = kehillah_qd_funduq_02 } remove_building = kehillah_qd_funduq_02 }
+					if = { limit = { has_building = kehillah_qd_funduq_03 } remove_building = kehillah_qd_funduq_03 }
 					if = { limit = { NOT = { has_building_or_higher = kehillah_qd_funduq_01 } } add_building = kehillah_qd_funduq_01 }
-					if = { limit = { has_building_or_higher = kehillah_qd_funduq_01 NOT = { has_building = kehillah_qd_funduq_01 } } replace_building_effect = kehillah_qd_funduq_01 }
 				}
 				else = {
 					if = { limit = { has_building = kehillah_qd_funduq_01 } remove_building = kehillah_qd_funduq_01 }
