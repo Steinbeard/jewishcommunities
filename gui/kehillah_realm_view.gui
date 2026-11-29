@@ -64,6 +64,7 @@
 @rv_card_h = 146
 @rv_cell_w = 100
 @rv_cell_h = 150
+@rv_strip_h = 164
 @rv_col_w = 268
 @rv_col_r_w = 284
 
@@ -243,8 +244,7 @@ window = {
 
 		### =============================================================
 		### 2. THE PETITIONERS, most endangered first (ordered script-
-		### side). Fixed heights by count: one row up to six, two rows
-		### (scrolling past twelve) above that.
+		### side, not said on screen). One row, scrolling sideways.
 		### =============================================================
 		widget = {
 			hbox = {
@@ -260,28 +260,24 @@ window = {
 					default_format = "#high;bold"
 				}
 				expand = {}
-				text_single = {
-					align = right|nobaseline
-					max_width = 360
-					text = "KEHILLAH_RV_GALLERY_HINT"
-					default_format = "#weak;italic"
-					using = Font_Size_Small
-				}
 			}
 		}
 
-		# The outliner's own scrollarea shape (gui/hud_outliner.gui), as the
-		# map ledger uses it: sizes to its content up to two rows, then
-		# scrolls. (A realm with more than twelve communities overflows the
-		# cap and leaves a little slack below the gallery.)
+		# One row that scrolls sideways (2026-11-29, Daniel: two rows were
+		# too tall, and the grid grew a row per six communities). Vanilla's
+		# horizontal shape (gui/frontend_bookmarks.gui's bookmark strip),
+		# pinned to one card row plus the scrollbar, as the news feed below
+		# pins its height. Six cards fit; a seventh brings up the bar.
 		scrollarea = {
-			autoresizescrollarea = yes
-			scrollbarpolicy_horizontal = always_off
-			size = { @rv_scroll_width 0 }
-			maximumsize = { -1 300 }
+			scrollbarpolicy_vertical = always_off
+			scrollbarpolicy_horizontal = as_needed
+			layoutpolicy_vertical = fixed
+			size = { @rv_scroll_width @rv_strip_h }
+			minimumsize = { -1 @rv_strip_h }
+			maximumsize = { -1 @rv_strip_h }
 
-			scrollbar_vertical = {
-				using = Scrollbar_Vertical
+			scrollbar_horizontal = {
+				using = Scrollbar_Horizontal
 			}
 
 			scrollwidget = {
@@ -1362,12 +1358,13 @@ types KehillahRealmView
 		}
 	}
 
-	### The gallery: a grid of petitioners, six to a row.
+	### The gallery: the petitioners in one row (the strip scrolls).
+	### flipdirection fills across; the wrap is past any realm's count.
 	type kehillah_rv_gallery = fixedgridbox {
 		datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_rv_list' )]"
 		addcolumn = @rv_cell_w
 		addrow = @rv_cell_h
-		datamodel_wrap = 6
+		datamodel_wrap = 200
 		flipdirection = yes
 
 		item = {
