@@ -1,0 +1,188 @@
+﻿# =====================================================================
+# PARTIES RESPOND (2026-11-29, Daniel's approved design)
+# Spec: docs/spec/2026-11-29-court-pressure-and-population.md, section 6.
+#
+# In a civil case (kehillah_court_civil_case_trigger), the losing party's
+# response is rolled when the verdict lands and named in one sentence of
+# the resolution text (KehillahDinResponseLine, appended to the shared
+# kehillah_din_argument_panel_votes key), so the people stay present to
+# the end instead of the case closing on the vote.
+#
+#   1 accepts            -- as now
+#   2 accepts, grudging  -- the loser thinks less of the winner
+#   3 refuses            -- the case's relief is taken back and the Bet
+#                           Din loses standing; cherem can follow
+#   4 appeals            -- only under royal appeal / communal arbitration:
+#                           the lord's (or qadi's) court hears it
+#                           (kehillah_court_appeal_effect, slice 5)
+#
+# Hooked into kehillah_din_case_party_response_effect, which every case's
+# resolution already runs and which decides who the ruling favoured. The
+# arguments, citations and Sefer hooks all run earlier and are untouched.
+# Scope: the convening leader; the favoured-party variables are set on the
+# activity.
+# =====================================================================
+
+kehillah_court_party_response_effect = {
+	if = {
+		limit = {
+			exists = involved_activity
+			involved_activity = { kehillah_court_civil_case_trigger = yes }
+			exists = involved_activity.var:kehillah_bet_din_litigant_a
+			exists = involved_activity.var:kehillah_bet_din_litigant_b
+			exists = involved_activity.var:kehillah_din_party_a_favored
+			exists = involved_activity.var:kehillah_din_party_b_favored
+			# Exactly one party favoured; a compromise has no loser.
+			OR = {
+				AND = { involved_activity.var:kehillah_din_party_a_favored = 1 involved_activity.var:kehillah_din_party_b_favored = 0 }
+				AND = { involved_activity.var:kehillah_din_party_a_favored = 0 involved_activity.var:kehillah_din_party_b_favored = 1 }
+			}
+		}
+		if = {
+			limit = { involved_activity.var:kehillah_din_party_a_favored = 1 }
+			involved_activity.var:kehillah_bet_din_litigant_a = { save_scope_as = kbd_response_winner }
+			involved_activity.var:kehillah_bet_din_litigant_b = { save_scope_as = kbd_response_loser }
+		}
+		else = {
+			involved_activity.var:kehillah_bet_din_litigant_b = { save_scope_as = kbd_response_winner }
+			involved_activity.var:kehillah_bet_din_litigant_a = { save_scope_as = kbd_response_loser }
+		}
+		# The verdict's quality, for the roll: great 2, good 1, poor 0.
+		save_temporary_scope_value_as = { name = kc_tier value = 0 }
+		if = {
+			limit = { involved_activity.var:kehillah_bet_din_tally >= kehillah_bet_din_tally_threshold_great }
+			save_temporary_scope_value_as = { name = kc_tier value = 2 }
+		}
+		else_if = {
+			limit = { involved_activity.var:kehillah_bet_din_tally >= kehillah_bet_din_tally_threshold_good }
+			save_temporary_scope_value_as = { name = kc_tier value = 1 }
+		}
+		save_temporary_scope_value_as = { name = kc_authority value = kehillah_court_authority_value }
+		save_scope_as = kbd_response_leader
+
+		scope:kbd_response_loser = {
+			random_list = {
+				50 = {
+					modifier = { add = { value = scope:kc_authority multiply = 0.5 } }
+					modifier = { add = 25 scope:kc_tier = 2 }
+					modifier = { add = 15 opinion = { target = scope:kbd_response_leader value >= 25 } }
+					modifier = { add = 15 OR = { has_trait = humble has_trait = just has_trait = content } }
+					modifier = { add = 15 scope:kbd_response_leader = { kehillah_cached_charter_jurisdiction_bet_din_trigger = yes } }
+					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 1 } }
+				}
+				30 = {
+					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 2 } }
+					add_opinion = { target = scope:kbd_response_winner modifier = angry_opinion opinion = -15 }
+				}
+				10 = {
+					modifier = { add = 20 scope:kc_tier = 0 }
+					modifier = { add = { value = scope:kc_authority multiply = -0.2 } }
+					modifier = { add = 10 kehillah_court_hard_nature_trigger = yes }
+					modifier = { add = 10 kehillah_court_wealthy_head_trigger = yes }
+					modifier = { add = 10 opinion = { target = scope:kbd_response_leader value < -25 } }
+					modifier = { add = 10 scope:kbd_response_leader = { kehillah_court_lords_courts_trigger = yes } }
+					min = 1
+					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 3 } }
+					scope:kbd_response_leader = { kehillah_court_refusal_effect = yes }
+				}
+				0 = {
+					modifier = { add = 10 scope:kbd_response_leader = { kehillah_court_appeal_jurisdiction_trigger = yes } }
+					modifier = {
+						add = 10
+						scope:kbd_response_leader = { kehillah_court_appeal_jurisdiction_trigger = yes }
+						kehillah_court_hard_nature_trigger = yes
+					}
+					modifier = {
+						factor = 0.4
+						scope:kc_tier = 2
+					}
+					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 4 } }
+					scope:kbd_response_leader = { kehillah_court_appeal_effect = yes }
+				}
+			}
+		}
+	}
+}
+
+# Scope: the convening leader. The loser refuses the ruling: what the
+# case settled is unsettled again, and the court loses standing. The
+# defiance is remembered on the loser for ten years.
+kehillah_court_refusal_effect = {
+	involved_activity.var:kehillah_bet_din_convening_title ?= {
+		if = {
+			limit = { exists = root.involved_activity.var:kehillah_court_case_relief }
+			change_variable = { name = kehillah_court_pressure add = root.involved_activity.var:kehillah_court_case_relief }
+		}
+		change_variable = { name = kehillah_court_authority add = kehillah_court_authority_defiance }
+	}
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_case_relief }
+		involved_activity = {
+			change_variable = { name = kehillah_court_session_relief subtract = var:kehillah_court_case_relief }
+		}
+	}
+	kehillah_court_clamp_effect = yes
+	scope:kbd_response_loser = {
+		set_variable = { name = kehillah_court_defied value = root years = 10 }
+	}
+	send_interface_toast = {
+		type = event_toast_text_and_effect_bad
+		title = kehillah_court_refusal_toast_t
+		desc = kehillah_court_refusal_toast_d
+		left_icon = scope:kbd_response_loser
+		custom_tooltip = kehillah_court_refusal_toast_tt
+	}
+}
+
+# Scope: the convening leader. The loser takes the ruling to the host's
+# court (slice 5: royal appeal or communal arbitration). At most one
+# appeal a sitting; a second would-be appellant only grumbles. The
+# leader answers it in kehillah_court.0001 after the sitting.
+kehillah_court_appeal_effect = {
+	if = {
+		limit = {
+			NOT = { involved_activity ?= { has_variable = kehillah_court_appeal_this_sitting } }
+			kehillah_host_charter_host_available_trigger = yes
+			exists = primary_title
+		}
+		involved_activity = { set_variable = kehillah_court_appeal_this_sitting }
+		primary_title = {
+			set_variable = { name = kehillah_court_appeal_party value = scope:kbd_response_loser }
+			set_variable = { name = kehillah_court_appeal_winner value = scope:kbd_response_winner }
+			set_variable = { name = kehillah_court_appeal_relief value = 0 }
+			if = {
+				limit = { exists = root.involved_activity.var:kehillah_court_case_relief }
+				set_variable = { name = kehillah_court_appeal_relief value = root.involved_activity.var:kehillah_court_case_relief }
+			}
+		}
+		trigger_event = { id = kehillah_court.0001 days = 14 }
+	}
+	else = {
+		involved_activity ?= { set_variable = { name = kehillah_court_response value = 2 } }
+		scope:kbd_response_loser = {
+			add_opinion = { target = scope:kbd_response_winner modifier = angry_opinion opinion = -15 }
+		}
+	}
+}
+
+# Scope: the Kehillah leader, in kehillah_court.0001. The host's court
+# overturns the ruling: the cases it settled are unsettled again, the Bet
+# Din loses standing, and the host fines the community half the fee.
+kehillah_court_appeal_lost_effect = {
+	custom_tooltip = kehillah_court_appeal_overturned_tt
+	primary_title = {
+		if = {
+			limit = { exists = var:kehillah_court_appeal_relief }
+			change_variable = { name = kehillah_court_pressure add = var:kehillah_court_appeal_relief }
+		}
+		change_variable = { name = kehillah_court_authority add = kehillah_court_authority_defiance }
+	}
+	kehillah_court_clamp_effect = yes
+	if = {
+		limit = { gold >= kehillah_court_appeal_fine_value }
+		remove_short_term_gold = kehillah_court_appeal_fine_value
+	}
+	scope:kc_appellant ?= {
+		add_opinion = { target = root modifier = angry_opinion opinion = -10 }
+	}
+}

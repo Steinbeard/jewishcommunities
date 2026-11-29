@@ -10,6 +10,8 @@
 #   event kehillah_court_debug.5  -- record one great, one good and one poor
 #                                    ruling as if in a sitting (needs a
 #                                    sitting in progress), then report
+#   event kehillah_court_debug.6  -- a random courtier appeals a ruling to the
+#                                    host: opens kehillah_court.0001 at once
 namespace = kehillah_court_debug
 
 kehillah_court_debug.1 = {
@@ -84,5 +86,27 @@ kehillah_court_debug.5 = {
 			debug_log = "kehillah_court_debug.5: after poor: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1] session relief as Stability=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_session_relief_stability_value')|0]"
 		}
 		else = { debug_log = "kehillah_court_debug.5: SKIP no sitting in progress" }
+	}
+}
+
+kehillah_court_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_courtier = {
+			limit = { is_adult = yes NOT = { kehillah_court_protected_party_trigger = yes } }
+			save_scope_as = kc_dbg_appellant
+		}
+		if = {
+			limit = { exists = scope:kc_dbg_appellant kehillah_host_charter_host_available_trigger = yes }
+			primary_title = {
+				kehillah_court_init_effect = yes
+				set_variable = { name = kehillah_court_appeal_party value = scope:kc_dbg_appellant }
+				set_variable = { name = kehillah_court_appeal_relief value = 10 }
+			}
+			trigger_event = kehillah_court.0001
+			debug_log = "kehillah_court_debug.6: appeal opened"
+		}
+		else = { debug_log = "kehillah_court_debug.6: SKIP no courtier or no host" }
 	}
 }

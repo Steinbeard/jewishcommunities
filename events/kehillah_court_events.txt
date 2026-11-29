@@ -1,0 +1,89 @@
+﻿# =====================================================================
+# THE LORD'S COURT (2026-11-29, Daniel's approved design)
+# Spec: docs/spec/2026-11-29-court-pressure-and-population.md, section 7.
+#
+# Under royal appeal (a Christian host) or communal arbitration (a Muslim
+# host), a losing party may take a Bet Din ruling to the host's court
+# (kehillah_court_appeal_effect). The leader pays the fee, sends the
+# Shtadlan to argue, or lets the host decide. Losing the appeal undoes the
+# ruling: what it settled is unsettled again, the Bet Din loses standing,
+# and the host may fine the community.
+# =====================================================================
+namespace = kehillah_court
+
+kehillah_court.0001 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_cached_muslim_charter_trigger = yes } desc = kehillah_court.0001.t.qadi }
+			desc = kehillah_court.0001.t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_cached_muslim_charter_trigger = yes } desc = kehillah_court.0001.desc.qadi }
+			desc = kehillah_court.0001.desc
+		}
+	}
+	theme = court
+	left_portrait = { character = root animation = worry }
+	right_portrait = { character = scope:kc_appellant animation = scheme }
+	lower_right_portrait = { character = scope:kc_host }
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title.var:kehillah_court_appeal_party
+		kehillah_host_charter_host_available_trigger = yes
+	}
+
+	immediate = {
+		primary_title.var:kehillah_court_appeal_party = { save_scope_as = kc_appellant }
+		primary_title.var:kehillah_court_appeal_winner ?= { save_scope_as = kc_respondent }
+		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kc_host }
+		cp:councillor_chancellor ?= { save_scope_as = kc_shtadlan }
+	}
+
+	# Pay the host's fee: the ruling stands.
+	option = {
+		name = kehillah_court.0001.a
+		trigger = { gold >= kehillah_court_appeal_fee_value }
+		remove_short_term_gold = kehillah_court_appeal_fee_value
+		custom_tooltip = kehillah_court_appeal_ruling_stands_tt
+		ai_chance = { base = 60 }
+	}
+
+	# Send the Shtadlan to argue it.
+	option = {
+		name = kehillah_court.0001.b
+		trigger = { exists = scope:kc_shtadlan }
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_court_shtadlan_success_value }
+				desc = kehillah_court_appeal_shtadlan_success
+				custom_tooltip = kehillah_court_appeal_ruling_stands_tt
+				scope:kc_host = { add_opinion = { target = root modifier = respect_opinion opinion = 10 } }
+			}
+			0 = {
+				modifier = { add = { value = 100 subtract = kehillah_court_shtadlan_success_value } }
+				desc = kehillah_court_appeal_shtadlan_failure
+				kehillah_court_appeal_lost_effect = yes
+			}
+		}
+		ai_chance = { base = 30 }
+	}
+
+	# Let the host decide.
+	option = {
+		name = kehillah_court.0001.c
+		kehillah_court_appeal_lost_effect = yes
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		primary_title ?= {
+			remove_variable = kehillah_court_appeal_party
+			remove_variable = kehillah_court_appeal_winner
+			remove_variable = kehillah_court_appeal_relief
+		}
+	}
+}

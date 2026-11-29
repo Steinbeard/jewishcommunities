@@ -110,6 +110,10 @@ kehillah_court_open_session_effect = {
 	scope:activity = {
 		set_variable = { name = kehillah_court_session_relief value = 0 }
 		clear_variable_list = kehillah_court_cast_this_sitting
+		if = {
+			limit = { has_variable = kehillah_court_appeal_this_sitting }
+			remove_variable = kehillah_court_appeal_this_sitting
+		}
 		set_variable = { name = kehillah_court_authority_at_open value = scope:kc_open_authority }
 	}
 }
@@ -125,12 +129,15 @@ kehillah_court_record_ruling_effect = {
 			exists = involved_activity.var:kehillah_bet_din_convening_title
 			involved_activity.var:kehillah_bet_din_convening_title = { exists = holder }
 		}
+		# How much a ruling settles depends on the charter's jurisdiction.
+		save_temporary_scope_value_as = { name = kc_scale value = kehillah_court_relief_scale_value }
 		involved_activity.var:kehillah_bet_din_convening_title = {
 			kehillah_court_init_effect = yes
 			save_temporary_scope_value_as = {
 				name = kc_relief
 				value = {
 					value = kehillah_court_relief_$TIER$
+					multiply = scope:kc_scale
 					max = var:kehillah_court_pressure
 				}
 			}
