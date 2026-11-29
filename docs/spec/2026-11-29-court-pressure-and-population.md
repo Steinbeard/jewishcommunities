@@ -1,4 +1,6 @@
-**Status:** PROPOSAL, 2026-11-29, Daniel's request after reviewing
+**Status:** SOURCE BUILT 2026-11-29 (all but limited livelihoods, section 2.4), not live-tested; see the
+[implementation record](../implementation/2026-11-29-court-pressure-and-population.md) for what was built,
+departures and the live checklist. Originally: PROPOSAL, 2026-11-29, Daniel's request after reviewing
 [Stability and the court](2026-11-27-stability-and-the-court.md). Nothing here is built. A test planner option
 (Length of the Sitting, §8) was built and removed the same day at Daniel's request. The numbers are first-pass targets for the calibration script in
 [pillar ceilings](2026-11-26-pillar-ceilings-deeds-and-founding.md) §7. ROADMAP stays authoritative for what
