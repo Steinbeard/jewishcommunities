@@ -1,0 +1,58 @@
+﻿# =====================================================================
+# THE COURT: PRESSURE AND AUTHORITY (2026-11-29). See
+# common/script_values/kehillah_court_values.txt.
+# =====================================================================
+
+# Scope: a character. A temper that brings quarrels to the court.
+kehillah_court_hard_nature_trigger = {
+	OR = {
+		has_trait = greedy
+		has_trait = arrogant
+		has_trait = stubborn
+		has_trait = vengeful
+		has_trait = wrathful
+	}
+}
+
+# Scope: a character. The living head of a household on $LEADER$'s
+# community register (not the leading household).
+kehillah_court_household_head_of_trigger = {
+	is_alive = yes
+	is_courtier_of = $LEADER$
+	exists = house
+	house = {
+		exists = var:kehillah_household_head
+		var:kehillah_household_head = prev
+		NOT = { has_variable = kehillah_household_ruling }
+		exists = var:kehillah_household_of
+		var:kehillah_household_of = $LEADER$.primary_title
+	}
+}
+
+# Scope: a community title. The court has not yet completed a sitting, or
+# no one heeds it: a poor ruling or a failed docket costs it little.
+kehillah_court_untested_trigger = {
+	OR = {
+		NOT = { has_variable = kehillah_court_tested }
+		NOT = { has_variable = kehillah_court_authority }
+		AND = {
+			has_variable = kehillah_court_authority
+			var:kehillah_court_authority < kehillah_court_authority_untested_below
+		}
+	}
+}
+
+# Scope: the Kehillah leader. Enough matters wait that the top-bar alert
+# replaces the plain "you could convene" suggestion.
+kehillah_court_pressure_alert_trigger = {
+	government_has_flag = government_is_kehillah
+	kehillah_court_pressure_value >= kehillah_court_pressure_alert
+	kehillah_no_crisis_blocks_hosting_trigger = yes
+	kehillah_region_can_field_bet_din_panel_trigger = yes
+	NOT = {
+		involved_activity ?= {
+			has_activity_type = activity_kehillah_bet_din_conference
+			activity_host = root
+		}
+	}
+}

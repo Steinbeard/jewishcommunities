@@ -1,0 +1,219 @@
+﻿# =====================================================================
+# THE COURT: PRESSURE AND AUTHORITY (2026-11-29, Daniel's approved design)
+# Spec: docs/spec/2026-11-29-court-pressure-and-population.md, sections 3-4.
+#
+# Two values on the community title:
+#   kehillah_court_pressure   0-100  matters waiting for the court. Grows
+#                                   each quarter with the community's size
+#                                   and temper; rulings relieve it.
+#   kehillah_court_authority  0-100  the court's standing. Moves with its
+#                                   rulings; never fades on its own.
+# Both are Stability baseline terms (kehillah_bd_court_*_value below), and
+# together they replace the flat Bet Din overdue term, the charter's flat
+# jurisdiction term and the Stability deeds of cases and sessions.
+#
+# Effects: common/scripted_effects/kehillah_court_effects.txt.
+# All numbers are first-pass targets for calibration.
+# =====================================================================
+
+# --- Pressure: quarterly growth --------------------------------------
+kehillah_court_pressure_base_growth = 1
+kehillah_court_pressure_per_household = 0.5
+# A household head who is greedy, arrogant, stubborn, vengeful or wrathful.
+kehillah_court_pressure_per_hard_head = 0.5
+# Each pair of household heads who are rivals.
+kehillah_court_pressure_per_rival_pair = 1
+kehillah_court_pressure_crowded = 1
+# The Dayyan hears small matters between sittings (Prepare the Bet Din).
+kehillah_court_pressure_prepared = -1
+# While the court cannot sit for reasons outside the leader's control (a
+# crisis forbids hosting, or no panel can be seated), matters still come
+# in, but more slowly: a community that cannot convene must not be driven
+# to the full penalty with no way to relieve it.
+kehillah_court_pressure_blocked_factor = 0.5
+kehillah_court_pressure_max = 100
+# A community's starting backlog (a new game or an old save).
+kehillah_court_pressure_start = 15
+# Pressure at which the top-bar alert replaces the plain suggestion, and
+# above which an AI leader is keen to convene.
+kehillah_court_pressure_alert = 30
+# Above this, the court loses standing each quarter.
+kehillah_court_pressure_high = 75
+
+# --- Pressure: relief per ruling -------------------------------------
+kehillah_court_relief_great = 20
+kehillah_court_relief_good = 10
+kehillah_court_relief_poor = 3
+kehillah_court_relief_landmark = 10
+
+# --- Authority -------------------------------------------------------
+kehillah_court_authority_great = 5
+kehillah_court_authority_good = 2
+kehillah_court_authority_poor = -4
+# An untested court (no completed sitting yet, or Ignored) is forgiven.
+kehillah_court_authority_untested_great = 5
+kehillah_court_authority_untested_good = 2
+kehillah_court_authority_untested_poor = -1
+kehillah_court_authority_landmark = 5
+kehillah_court_authority_failed = -10
+kehillah_court_authority_failed_untested = -3
+kehillah_court_authority_defiance = -5
+kehillah_court_authority_succession = -10
+kehillah_court_authority_high_pressure = -2
+kehillah_court_authority_untested_below = 25
+kehillah_court_authority_start_preauthored = 50
+kehillah_court_authority_start_founded = 30
+
+# Label thresholds: Ignored / Heeded / Respected / Revered.
+kehillah_court_authority_heeded = 25
+kehillah_court_authority_respected = 50
+kehillah_court_authority_revered = 75
+
+# Pressure labels: Light / Mounting / Heavy / Overwhelming.
+kehillah_court_pressure_mounting = 25
+kehillah_court_pressure_heavy = 50
+kehillah_court_pressure_overwhelming = 75
+
+# --- Stability terms -------------------------------------------------
+kehillah_court_authority_stability_per_point = 2
+kehillah_court_pressure_stability_per_point = -2
+
+# Scope: the Kehillah leader. How high the charter lets the court's
+# standing reach: full Bet Din jurisdiction 100, royal appeal (Christian
+# host) or communal arbitration (Muslim host) 74, the lord's courts 49.
+kehillah_court_authority_cap_value = {
+	value = 49
+	if = {
+		limit = { kehillah_cached_charter_jurisdiction_bet_din_trigger = yes }
+		value = 100
+	}
+	else_if = {
+		limit = {
+			OR = {
+				AND = {
+					kehillah_cached_christian_charter_trigger = yes
+					kehillah_cached_charter_jurisdiction_royal_appeal_trigger = yes
+				}
+				AND = {
+					kehillah_cached_muslim_charter_trigger = yes
+					kehillah_cached_charter_jurisdiction_communal_arbitration_trigger = yes
+				}
+			}
+		}
+		value = 74
+	}
+}
+
+# Scope: the Kehillah leader. The pressure added this quarter.
+kehillah_court_pressure_growth_value = {
+	value = kehillah_court_pressure_base_growth
+	primary_title ?= {
+		add = {
+			value = kehillah_household_count_value
+			multiply = kehillah_court_pressure_per_household
+		}
+		every_in_list = {
+			variable = kehillah_households
+			limit = {
+				NOT = { has_variable = kehillah_household_ruling }
+				exists = var:kehillah_household_head
+				var:kehillah_household_head = {
+					is_alive = yes
+					kehillah_court_hard_nature_trigger = yes
+				}
+			}
+			add = kehillah_court_pressure_per_hard_head
+		}
+		# Each rivalry is seen from both heads, so each side counts half.
+		every_in_list = {
+			variable = kehillah_households
+			limit = {
+				NOT = { has_variable = kehillah_household_ruling }
+				exists = var:kehillah_household_head
+				var:kehillah_household_head = { is_alive = yes }
+			}
+			var:kehillah_household_head = {
+				every_relation = {
+					type = rival
+					limit = { kehillah_court_household_head_of_trigger = { LEADER = root } }
+					add = {
+						value = kehillah_court_pressure_per_rival_pair
+						multiply = 0.5
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_character_modifier = kehillah_overcrowded_quarter_modifier }
+		add = kehillah_court_pressure_crowded
+	}
+	cp:councillor_court_chaplain ?= {
+		if = {
+			limit = { is_performing_council_task = task_kehillah_prepare_bet_din }
+			add = kehillah_court_pressure_prepared
+		}
+	}
+	if = {
+		limit = {
+			OR = {
+				NOT = { kehillah_no_crisis_blocks_hosting_trigger = yes }
+				NOT = { kehillah_region_can_field_bet_din_panel_trigger = yes }
+			}
+		}
+		multiply = kehillah_court_pressure_blocked_factor
+	}
+	min = 0
+}
+
+# Scope: the Kehillah leader. The community's current values (0 if unset).
+kehillah_court_pressure_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_court_pressure } }
+		value = primary_title.var:kehillah_court_pressure
+	}
+}
+kehillah_court_authority_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_court_authority } }
+		value = primary_title.var:kehillah_court_authority
+	}
+}
+
+# Scope: the Kehillah leader. The Stability baseline terms.
+kehillah_bd_court_authority_value = {
+	value = kehillah_court_authority_value
+	multiply = kehillah_court_authority_stability_per_point
+	round = yes
+}
+kehillah_bd_court_pressure_value = {
+	value = kehillah_court_pressure_value
+	multiply = kehillah_court_pressure_stability_per_point
+	round = yes
+}
+
+# Scope: the Kehillah leader, inside a sitting. The Stability equivalent
+# of the matters this sitting has settled so far (for the closing
+# screen's size line).
+kehillah_court_session_relief_stability_value = {
+	value = 0
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_session_relief }
+		value = involved_activity.var:kehillah_court_session_relief
+		multiply = kehillah_court_pressure_stability_per_point
+		multiply = -1
+	}
+}
+
+# Scope: the Kehillah leader. Yearly percent chance that an eligible AI
+# leader convenes: rarely with little waiting, keenly with much.
+kehillah_court_ai_yearly_chance_value = {
+	value = 10
+	add = {
+		value = kehillah_court_pressure_value
+		multiply = 0.8
+	}
+	max = 90
+}

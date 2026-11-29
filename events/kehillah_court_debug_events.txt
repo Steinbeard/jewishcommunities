@@ -1,0 +1,88 @@
+﻿# Console-only probes for the court's pressure and authority (2026-11-29,
+# docs/spec/2026-11-29-court-pressure-and-population.md); never called by
+# gameplay. Play a Kehillah leader, then:
+#   event kehillah_court_debug.1  -- report pressure, its growth, authority,
+#                                    the cap and the two Stability terms
+#   event kehillah_court_debug.2  -- set pressure to 60 (Heavy), then report
+#   event kehillah_court_debug.3  -- set authority to 20 (Ignored) and mark
+#                                    the court untested, then report
+#   event kehillah_court_debug.4  -- run one quarter of the court, then report
+#   event kehillah_court_debug.5  -- record one great, one good and one poor
+#                                    ruling as if in a sitting (needs a
+#                                    sitting in progress), then report
+namespace = kehillah_court_debug
+
+kehillah_court_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= { kehillah_court_init_effect = yes }
+		debug_log = "kehillah_court_debug.1: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] growth/quarter=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_growth_value')|2] households=[ROOT.Char.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_household_count_value')|0]"
+		debug_log = "kehillah_court_debug.1: authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1] cap=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_cap_value')|0] standing term=[ROOT.Char.MakeScope.ScriptValue('kehillah_bd_court_authority_value')|0] pressure term=[ROOT.Char.MakeScope.ScriptValue('kehillah_bd_court_pressure_value')|0]"
+		debug_log = "kehillah_court_debug.1: Stability baseline=[ROOT.Char.MakeScope.ScriptValue('kehillah_stability_baseline_value')|0] AI yearly chance=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_ai_yearly_chance_value')|0]"
+		if = {
+			limit = { primary_title ?= { kehillah_court_untested_trigger = yes } }
+			debug_log = "kehillah_court_debug.1: court UNTESTED (poor rulings forgiven)"
+		}
+		else = { debug_log = "kehillah_court_debug.1: court tested" }
+		if = {
+			limit = { kehillah_court_pressure_alert_trigger = yes }
+			debug_log = "kehillah_court_debug.1: alert SHOWN (Cases Await the Bet Din)"
+		}
+		else = { debug_log = "kehillah_court_debug.1: alert not shown" }
+	}
+}
+
+kehillah_court_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= {
+			kehillah_court_init_effect = yes
+			set_variable = { name = kehillah_court_pressure value = 60 }
+		}
+		trigger_event = kehillah_court_debug.1
+	}
+}
+
+kehillah_court_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= {
+			kehillah_court_init_effect = yes
+			set_variable = { name = kehillah_court_authority value = 20 }
+			if = {
+				limit = { has_variable = kehillah_court_tested }
+				remove_variable = kehillah_court_tested
+			}
+		}
+		trigger_event = kehillah_court_debug.1
+	}
+}
+
+kehillah_court_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_court_quarterly_effect = yes
+		trigger_event = kehillah_court_debug.1
+	}
+}
+
+kehillah_court_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = involved_activity.var:kehillah_bet_din_convening_title }
+			kehillah_court_record_ruling_effect = { TIER = great }
+			debug_log = "kehillah_court_debug.5: after great: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1]"
+			kehillah_court_record_ruling_effect = { TIER = good }
+			debug_log = "kehillah_court_debug.5: after good: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1]"
+			kehillah_court_record_ruling_effect = { TIER = poor }
+			debug_log = "kehillah_court_debug.5: after poor: pressure=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_pressure_value')|1] authority=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_authority_value')|1] session relief as Stability=[ROOT.Char.MakeScope.ScriptValue('kehillah_court_session_relief_stability_value')|0]"
+		}
+		else = { debug_log = "kehillah_court_debug.5: SKIP no sitting in progress" }
+	}
+}
