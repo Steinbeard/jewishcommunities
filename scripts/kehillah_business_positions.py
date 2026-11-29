@@ -123,8 +123,8 @@ kehillah_has_business_position_trigger = { OR = {
            "kehillah_business_family_free_tt": "The members of a household share one post between them. A household dismissed at its own request must finish its two-year commitment before taking another appointment.", "kehillah_business_one_post_tt": "Holds no other post.",
            "kehillah_businesses_effect_desc": "Operates this business at its built tier: goods and operating income stop while vacant. If the holder belongs to one of the community’s households, that household’s wealth grows through its livelihood; no salary is paid. This is economic employment, not a communal office.",
            "kehillah_businesses_output": "Output: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_output_cached_value')))|0] · Operating income: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_income_cached_value')))|2] [gold_i]/month",
-           "kehillah_businesses_available": "Available households: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
-           "kehillah_businesses_roster_summary": "Posts filled: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_staffed_count_value')|0]/[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_built_count_value')|0] · Available households: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
+           "kehillah_businesses_available": "Households without a post: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
+           "kehillah_businesses_roster_summary": "Posts filled: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_staffed_count_value')|0]/[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_built_count_value')|0] · Households without a post: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
            "kehillah_business_base_income_tt": "#T What this post brings#!\\nWhat the post adds each month at the building’s current level. An experienced holder brings more. Posts pay no salary.",
            "kehillah_businesses_terms": "One post per person and per household · Experience grows through service",
            "kehillah_businesses_commitment": "An appointment commits the household for two years. It may be dismissed at any time, but voluntary dismissal does not permit immediate reassignment. Death, loss of eligibility or forced vacancy releases the commitment."}
@@ -459,45 +459,34 @@ def business_gui(b):
 }}
 """
     # 2026-11-29: rows fit the 500-unit area the Quarter window leaves uncovered.
-    # Live test (2026-11-29 sweep): the right-anchored controls landed mid-row over
-    # the text, so the row is now one fixed-width hbox: picture 52, text 298,
-    # controls 110 (6 + 52 + 8 + 298 + 8 + 110 = 482 of 484). No anchors, no expand.
+    # Live sweep, two passes: right-anchored controls landed mid-row, then an hbox
+    # centred each text to its own width so columns drifted between rows. Now
+    # absolute: picture at 6, fixed-size left-aligned text boxes at 66 (296 wide),
+    # controls at 366 (110 wide), top-aligned. No layout boxes, anchors or expand.
     return controls + f""" type kehillah_business_row_{k} = widget {{
  size = {{ 484 80 }}
  background = {{ using = Background_Area_Dark }}
  datacontext = "[GetCourtPositionType('{pos}')]"
- hbox = {{
-  position = {{ 6 0 }}
-  size = {{ 476 80 }}
-  spacing = 8
-  widget = {{
-   size = {{ 52 52 }}
-   icon = {{
-    position = {{ 6 6 }}
-    size = {{ 40 40 }}
-    visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
-    texture = "gfx/interface/icons/court_position_types/{pos}.dds"
-    alwaystransparent = yes
-   }}
-   portrait_head_small = {{
-    size = {{ 52 52 }}
-    visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
-    datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
-   }}
-  }}
-  vbox = {{
-   size = {{ 298 70 }}
-   layoutpolicy_horizontal = fixed
-   spacing = 1
-   text_single = {{ layoutpolicy_horizontal = expanding max_width = 298 align = left|nobaseline text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
-   text_single = {{ layoutpolicy_horizontal = expanding max_width = 298 align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
-   text_multi = {{ layoutpolicy_horizontal = expanding max_width = 298 autoresize = yes align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
-   expand = {{}}
-  }}
-  widget = {{
-   size = {{ 110 70 }}
-   kehillah_business_controls_{k} = {{ parentanchor = vcenter }}
-  }}
+ icon = {{
+  position = {{ 12 20 }}
+  size = {{ 40 40 }}
+  visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
+  texture = "gfx/interface/icons/court_position_types/{pos}.dds"
+  alwaystransparent = yes
+ }}
+ portrait_head_small = {{
+  position = {{ 6 14 }}
+  size = {{ 52 52 }}
+  visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
+  datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
+ }}
+ text_single = {{ position = {{ 66 6 }} size = {{ 296 22 }} autoresize = no align = left|nobaseline text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
+ text_single = {{ position = {{ 66 28 }} size = {{ 296 18 }} autoresize = no align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
+ text_multi = {{ position = {{ 66 46 }} size = {{ 296 32 }} autoresize = no align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
+ widget = {{
+  position = {{ 366 6 }}
+  size = {{ 110 68 }}
+  kehillah_business_controls_{k} = {{}}
  }}
 }}
 type kehillah_business_inspector_{k} = vbox {{
@@ -550,7 +539,7 @@ def roster_gui(businesses):
  text_multi = { visible = "[Not(DataModelHasItems(Title.MakeScope.GetList('kehillah_businesses')))]" max_width = 496 autoresize = yes text = "kehillah_businesses_none" }
  scrollbox = {
   visible = "[Not(GetVariableSystem.Exists('kehillah_posts_plan'))]"
-  size = { 504 460 }
+  size = { 504 390 }
   blockoverride "scrollbox_content" {
    vbox = {
     spacing = 6

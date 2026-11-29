@@ -228,18 +228,14 @@ kehillah_tzedakah_answer_bonus_value = {
 # Scope: a Kehillah leader.
 kehillah_danger_watch_value = {
 	value = 0
-	# 2026-11-29 live sweep: cp: logs an unset-scope error (even with ?=) for a
-	# scope with no council, 148x in 1.5 years; check is_ruler first.
-	if = {
-		limit = { is_ruler = yes }
-		cp:councillor_marshal ?= {
-			if = {
-				limit = { is_performing_council_task = task_kehillah_night_watch }
-				subtract = {
-					value = kehillah_council_martial_scale
-					multiply = 10
-				}
-			}
+	# 2026-11-29 live sweep: cp:councillor_marshal logged an unset-scope error
+	# (178x in 1.8 years, even with ?= and is_ruler). Iterating the councillors
+	# never returns an unset scope; at most one holds the seat.
+	every_councillor = {
+		limit = { has_council_position = councillor_marshal is_performing_council_task = task_kehillah_night_watch }
+		subtract = {
+			value = kehillah_council_martial_scale
+			multiply = 10
 		}
 	}
 	if = {
@@ -382,16 +378,12 @@ kehillah_tax_farming_danger_base = 4
 kehillah_tax_farming_danger_per_mood = 4
 kehillah_danger_tax_farming_value = {
 	value = 0
-	# 2026-11-29 live sweep: cp: logs an unset-scope error (even with ?=) for a
-	# scope with no council, 148x in 1.5 years; check is_ruler first.
-	if = {
-		limit = { is_ruler = yes }
-		cp:councillor_marshal ?= {
-			if = {
-				limit = { is_performing_council_task = task_kehillah_farm_revenues }
-				value = 1
-			}
-		}
+	# 2026-11-29 live sweep: cp:councillor_marshal logged an unset-scope error
+	# (178x in 1.8 years, even with ?= and is_ruler). Iterating the councillors
+	# never returns an unset scope; at most one holds the seat.
+	every_councillor = {
+		limit = { has_council_position = councillor_marshal is_performing_council_task = task_kehillah_farm_revenues }
+		value = 1
 	}
 	multiply = {
 		value = kehillah_farm_town_mood_value
