@@ -2,6 +2,12 @@
 
 Called by the business generator; native appointment IDs remain save-compatible.
 """
+# Player-facing goods names; the catalog keeps the trade-good keys.
+GOOD_NAMES = {"books_paper": "books"}
+
+
+def good_name(g):
+    return GOOD_NAMES.get(g, g.replace("_", " "))
 
 
 def planning_gui(posts):
@@ -10,12 +16,14 @@ def planning_gui(posts):
         k = b['key']
         rows += f'''vbox = {{
  visible = "[GetScriptedGui('kehillah_post_{k}_unbuilt').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
- size = {{ 508 144 }}
+ size = {{ 484 112 }}
+ margin = {{ 8 6 }}
  spacing = 3
  background = {{ using = Background_Area_Dark }}
- text_single = {{ size = {{ 490 24 }} text = "kehillah_post_{k}_plan_title" using = Font_Size_Medium }}
- text_multi = {{ size = {{ 490 36 }} autoresize = no text = "kehillah_post_{k}_where" using = Font_Size_Small }}
- text_multi = {{ size = {{ 490 36 }} autoresize = no text = "kehillah_post_{k}_plan_benefit" using = Font_Size_Small }}
+ text_single = {{ layoutpolicy_horizontal = expanding align = left|nobaseline text = "kehillah_post_{k}_plan_title" using = Font_Size_Medium }}
+ text_multi = {{ max_width = 468 autoresize = yes align = left|nobaseline text = "kehillah_post_{k}_where" using = Font_Size_Small }}
+ text_multi = {{ max_width = 468 autoresize = yes align = left|nobaseline text = "kehillah_post_{k}_plan_benefit" using = Font_Size_Small }}
+ expand = {{}}
  hbox = {{ spacing = 8
   button_standard = {{ size = {{ 140 28 }} text = "kehillah_posts_view_quarter"
    onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]"
@@ -36,8 +44,8 @@ def planning_gui(posts):
     return '''type kehillah_posts_planning = vbox {
  spacing = 6
  ignoreinvisible = yes
- text_multi = { size = { 520 58 } autoresize = no text = "kehillah_posts_planning_intro" using = Font_Size_Small }
- scrollbox = { size = { 532 350 }
+ text_multi = { max_width = 496 autoresize = yes text = "kehillah_posts_planning_intro" using = Font_Size_Small }
+ scrollbox = { size = { 504 500 }
   blockoverride "scrollbox_content" { vbox = { spacing = 8 ignoreinvisible = yes
 ''' + rows + ' } }\n }\n}\n'
 
@@ -53,12 +61,12 @@ def build_posts_extensions(catalog, write, loc):
 kehillah_posts_practice_effect = {
 '''
     loc.update({
-        'kehillah_posts_current': 'Current posts',
-        'kehillah_posts_plan': 'Plan posts',
-        'kehillah_posts_plan_tt': 'Buildings create household posts. See missing premises, their roles and where to construct them.',
+        'kehillah_posts_current': 'Current',
+        'kehillah_posts_plan': 'Plan',
+        'kehillah_posts_plan_tt': 'Posts you could open by building new premises, and where to build them.',
         'kehillah_posts_view_quarter': 'View Quarter',
         'kehillah_posts_review_parent': 'Review parent building',
-        'kehillah_posts_planning_intro': 'Build premises → appoint a household → develop experience. These are plans, not currently vacant posts. Native construction checks permission, region, cost and space.',
+        'kehillah_posts_planning_intro': 'Each of these posts opens once its premises are built.',
         'kehillah_posts_new': 'New',
         'kehillah_posts_practiced': 'Practiced',
         'kehillah_posts_seasoned': 'Seasoned',
@@ -124,16 +132,18 @@ kehillah_post_{k}_multiplier_value = {{
         # Use base tier one for plans, not an unavailable building's zero cache.
         first = b['track'][0]
         if 'pillar' in b:
-            benefit = f"+{first['institution']:g} {b['pillar'].title()} while staffed"
+            # Pillars show a size, never a number (pillar-change convention, 2026-11-01).
+            benefit = f"When staffed: {b['pillar'].title()}: {pillar_size(first['institution'])} bonus"
             if first['piety']:
-                benefit += f" · +{first['piety']:g} piety/month"
+                benefit += f" · +{first['piety']:g} [piety_i]/month"
         else:
-            products = ', '.join(f'{v:g} {g.replace("_", " ")}' for g, v in first['goods'].items())
-            benefit = f"{products + ' · ' if products else ''}{first['income']:g} gold/month when staffed"
+            products = ', '.join(f'{good_name(g).title()} +{v:g}' for g, v in first['goods'].items())
+            gold = f"{first['income']:g} [gold_i]/month" if first['income'] else ''
+            benefit = 'When staffed: ' + ' · '.join(x for x in [products, gold] if x)
         loc[f'kehillah_post_{k}_plan_benefit'] = benefit
-        loc[f'kehillah_post_{k}_effects_desc'] = benefit + '. One household post; no salary. Relevant skill: ' + skill.title() + '. Experience: New → Practiced (+10%) → Seasoned (+20%). Goods stay unchanged. Institutional building benefits remain separate.'
-        loc[f'kehillah_post_{k}_unlocked_d'] = f"{b['label']} unlocks {b['title']}. Open Quarter → Communal economy → Posts to appoint a household."
-        loc[f'kehillah_business_{k}_appoint_tt'] += f"\\n\\n#bold Personal practice#!\\nRelevant skill: {skill.title()}. Each quarter: 2 + skill/10 (up to +2), +1 Diligent, +1 {affinity.title()}, −1 Lazy, −1 Impatient; bounded 1–6. Practiced at 32, Seasoned at 80; maximum 100. Experience stays with this person and this job. Hover the operator portrait for their character."
+        loc[f'kehillah_post_{k}_effects_desc'] = f"Runs the {b['label']} for the community, without salary. Draws on {skill.title()}, and grows more skilled with years in the post."
+        loc[f'kehillah_post_{k}_unlocked_d'] = f"{b['label']} unlocks {b['title']}. Appoint a household in Community → Posts."
+        loc[f'kehillah_business_{k}_appoint_tt'] += f"\\n\\nDraws on {skill.title()}. Diligent and {affinity.title()} holders learn faster, Lazy and Impatient ones slower. Practiced and Seasoned holders bring more."
         # A separate inspector line displays the exact personal progress, not only a stage.
         loc[f'kehillah_post_{k}_progress'] = f"Practice: [DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.MakeScope.ScriptValue('kehillah_post_{k}_experience_value')|0]/100 · +[DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.MakeScope.ScriptValue('kehillah_post_{k}_growth_value')|1]/season"
         refresh += f''' if = {{ limit = {{ kehillah_business_{k}_built_trigger = yes }}
@@ -169,11 +179,12 @@ kehillah_post_{k}_multiplier_value = {{
                     refresh += f' else = {{ add_character_modifier = kehillah_post_{k}_piety_{n}_new }}\n }}\n'
                 refresh += ' }\n'
             for mode, suffix in [('forecast', '_potential'), ('actual', '')]:
-                prefix = 'When staffed' if mode == 'forecast' else 'Serving'
-                loc[f'kehillah_business_{k}_{mode}'] = f"{prefix}: +[ROOT.Char.MakeScope.ScriptValue('kehillah_post_{k}_institution{suffix}_value')|1] {b['pillar'].title()}"
+                prefix = 'When staffed' if mode == 'forecast' else 'Bringing in'
+                size_name = f"KehillahPost{k.title()}Size{mode.title()}"
+                custom += size_custom_loc(size_name, f'kehillah_post_{k}_institution{suffix}_value', b['pillar'])
+                loc[f'kehillah_business_{k}_{mode}'] = f"{prefix}: [ROOT.Char.Custom('{size_name}')]"
                 if first['piety']:
                     loc[f'kehillah_business_{k}_{mode}'] += f" · [ROOT.Char.MakeScope.ScriptValue('kehillah_post_{k}_piety{suffix}_value')|2] [piety_i]/month"
-            loc[f'kehillah_business_details_{k}'] = f"+[DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_post_{k}_institution_value')|1] {b['pillar'].title()} from this household post"
             loc[f'kehillah_business_{k}_opportunity'] = f"{b['title']} has an eligible household. Appoint in Posts to support {b['pillar'].title()}."
         else:
             for n, row in enumerate(b['track'] + b['extra']):
@@ -201,6 +212,22 @@ kehillah_post_{k}_multiplier_value = {{
     write('common/modifiers/kehillah_posts_modifiers.txt', modifiers)
     write('common/customizable_localization/kehillah_posts_custom_loc.txt', custom)
     write('common/scripted_guis/kehillah_posts_gui.txt', gui)
+
+
+# Bands match kehillah_pillar_change_*_band (10 / 30 / 60) on the 0-1000 pillar scale.
+def pillar_size(v):
+    return 'Minor' if v <= 10 else 'Moderate' if v <= 30 else 'Major' if v <= 60 else 'Great'
+
+
+def size_custom_loc(name, value, pillar):
+    return f"""{name} = {{
+ type = character
+ text = {{ trigger = {{ {value} > kehillah_pillar_change_major_band }} localization_key = kehillah_{pillar}_bonus_great_tt }}
+ text = {{ trigger = {{ {value} > kehillah_pillar_change_moderate_band }} localization_key = kehillah_{pillar}_bonus_major_tt }}
+ text = {{ trigger = {{ {value} > kehillah_pillar_change_minor_band }} localization_key = kehillah_{pillar}_bonus_moderate_tt }}
+ text = {{ trigger = {{ always = yes }} localization_key = kehillah_{pillar}_bonus_minor_tt fallback = yes }}
+}}
+"""
 
 
 def premium_effect(k, n):

@@ -122,7 +122,8 @@ class BusinessPositionsTest(unittest.TestCase):
         for b in BUSINESSES:
             self.assertIn(f"GetCourtPositionType('kehillah_business_{b['key']}_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)", gui)
             self.assertIn(f"kehillah_business_inspector_{b['key']} = {{}}", domicile)
-            self.assertIn(f"kehillah_business_pin_{b['key']} = {{}}", domicile)
+            # 2026-11-29: status no longer sits beside the name in the building tooltip header.
+            self.assertNotIn(f"kehillah_business_pin_{b['key']} = {{}}", domicile)
         self.assertIn("kehillah_businesses_summary", domicile)
         self.assertNotIn("kehillah_economy_assign_workshop", read("gui/kehillah_household_economy.gui"))
 
@@ -168,7 +169,14 @@ class BusinessPositionsTest(unittest.TestCase):
         for b in BUSINESSES:
             k=b["key"]
             line=next(x for x in loc.splitlines() if x.lstrip().startswith(f"kehillah_business_{k}_forecast:"))
-            self.assertIn(f"kehillah_post_{k}_institution_potential_value" if "pillar" in b else f"kehillah_business_{k}_income_potential_value",line)
+            # 2026-11-29: pillar posts show a size via custom loc; gold-less posts show goods only.
+            if "pillar" in b:
+                self.assertIn(f"KehillahPost{k.title()}SizeForecast",line)
+                self.assertIn(f"kehillah_post_{k}_institution_potential_value",read("common/customizable_localization/kehillah_posts_custom_loc.txt"))
+            elif any(r["income"] for r in b["track"]+b["extra"]):
+                self.assertIn(f"kehillah_business_{k}_income_potential_value",line)
+            else:
+                self.assertIn(f"kehillah_business_{k}_output_potential_value",line)
             self.assertNotIn("cached_value",line)
             self.assertIn("When staffed:",line)
         self.assertIn("Communal Banker",loc)
