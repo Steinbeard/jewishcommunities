@@ -1,0 +1,55 @@
+﻿# =====================================================================
+# Household births PROTOTYPE, 2026-11-29
+# (docs/spec/2026-11-29-household-births.md). Tunable numbers for
+# kehillah_household_births_effect. First-pass targets, not calibrated.
+# =====================================================================
+
+# House scope (a registered household). How many living children the
+# head and his wife aim for before the yearly roll stops. The engine's
+# own limit for two unlanded parents is 1 (0 on a 50% roll); this is
+# the community's figure on top of it. Wealth is the household economy's
+# 0-100 asset score (start 35).
+kehillah_household_birth_target_value = {
+	value = 2
+	if = {
+		limit = { has_variable = kehillah_household_wealth var:kehillah_household_wealth >= 50 }
+		add = 1
+	}
+	if = {
+		limit = { has_variable = kehillah_household_wealth var:kehillah_household_wealth >= 75 }
+		add = 1
+	}
+	min = 2
+	max = 4
+}
+
+# Character scope: the household head; expects scope:kh_birth_wife.
+# Living children he has with that wife.
+kehillah_household_couple_children_value = {
+	value = 0
+	every_child = {
+		limit = {
+			is_alive = yes
+			is_child_of = scope:kh_birth_wife
+		}
+		add = 1
+	}
+}
+
+# Character scope: the household head; expects scope:kh_birth_wife.
+# Yearly chance (percent) that the wife becomes pregnant by script.
+# 30, less 8 per living child of the couple, halved from the wife's 35th
+# year; at least 5.
+kehillah_household_birth_chance_value = {
+	value = 30
+	subtract = {
+		value = kehillah_household_couple_children_value
+		multiply = 8
+	}
+	if = {
+		limit = { scope:kh_birth_wife.age >= 35 }
+		multiply = 0.5
+	}
+	min = 5
+	max = 30
+}

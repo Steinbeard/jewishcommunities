@@ -14,6 +14,7 @@
 #                                        player heir, title heir
 #   event kehillah_household_debug.9  -- strip the Rabbi trait (pure lay
 #                                        leader), then run .8's report
+#   event kehillah_household_debug.14 -- births report; .15 forces pregnancies
 #   event kehillah_household_debug.10 -- have an AI community's lowest
 #                                        household move to YOUR community,
 #                                        firing the .0003 arrival event
@@ -456,3 +457,94 @@ kehillah_household_debug.10 = {
 
 # .11-.13 (the V26 standing-term A/B probes) were removed 2026-10-12 with
 # household standing itself (docs/spec/v30-expulsion-and-householders.md).
+
+# .14-.15: household births prototype (docs/spec/2026-11-29-household-births.md).
+#   event kehillah_household_debug.14 -- READ-ONLY: per household, the couple,
+#                                        living children, target, chance, eligibility
+#   event kehillah_household_debug.15 -- force make_pregnant on every eligible
+#                                        wife (ignores the chance and the room
+#                                        gate), then report whether each is pregnant.
+#                                        Answers: does make_pregnant get past the
+#                                        engine's living-child limit?
+kehillah_household_debug.14 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_household_debug.14: household births report -- START"
+		save_scope_as = kh_birth_leader
+		if = {
+			limit = { kehillah_quarter_has_room_trigger = yes }
+			debug_log = "kehillah_household_debug.14: ROOM yes (yearly roll runs)"
+		}
+		else = { debug_log = "kehillah_household_debug.14: ROOM no (yearly roll skipped: courtiers at capacity)" }
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_households
+				limit = {
+					NOT = { has_variable = kehillah_household_ruling }
+					exists = var:kehillah_household_head
+				}
+				save_scope_as = kh_birth_house
+				var:kehillah_household_head = {
+					save_scope_as = kh_birth_head
+					if = {
+						limit = { exists = primary_spouse }
+						primary_spouse = { save_scope_as = kh_birth_wife }
+						save_scope_value_as = { name = kh_dbg_children value = kehillah_household_couple_children_value }
+						save_scope_value_as = { name = kh_dbg_target value = scope:kh_birth_house.kehillah_household_birth_target_value }
+						save_scope_value_as = { name = kh_dbg_chance value = kehillah_household_birth_chance_value }
+						if = {
+							limit = { kehillah_household_birth_eligible_trigger = yes }
+							debug_log = "kehillah_household_debug.14: COUPLE eligible (kh_dbg_children/target/chance in scopes)"
+						}
+						else = { debug_log = "kehillah_household_debug.14: COUPLE not eligible (at target, wife pregnant/too old/not at court, or a player)" }
+						debug_log_scopes = yes
+					}
+					else = {
+						debug_log = "kehillah_household_debug.14: HEAD has no wife"
+						debug_log_scopes = yes
+					}
+				}
+			}
+		}
+		debug_log = "kehillah_household_debug.14: household births report -- END"
+	}
+}
+
+kehillah_household_debug.15 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_household_debug.15: forced household pregnancies -- START"
+		save_scope_as = kh_birth_leader
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_households
+				limit = {
+					NOT = { has_variable = kehillah_household_ruling }
+					exists = var:kehillah_household_head
+				}
+				save_scope_as = kh_birth_house
+				var:kehillah_household_head = {
+					save_scope_as = kh_birth_head
+					if = {
+						limit = { exists = primary_spouse }
+						primary_spouse = { save_scope_as = kh_birth_wife }
+						if = {
+							limit = { kehillah_household_birth_eligible_trigger = yes }
+							save_scope_value_as = { name = kh_dbg_children value = kehillah_household_couple_children_value }
+							scope:kh_birth_wife = { make_pregnant = { father = scope:kh_birth_head } }
+							if = {
+								limit = { scope:kh_birth_wife = { is_pregnant = yes } }
+								debug_log = "kehillah_household_debug.15: PASS wife is pregnant (kh_dbg_children = living children before)"
+							}
+							else = { debug_log = "kehillah_household_debug.15: FAIL make_pregnant did not take (engine child limit?)" }
+							debug_log_scopes = yes
+						}
+					}
+				}
+			}
+		}
+		debug_log = "kehillah_household_debug.15: forced household pregnancies -- END"
+	}
+}

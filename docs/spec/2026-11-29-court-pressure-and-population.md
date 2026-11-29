@@ -82,6 +82,11 @@ pillars. A money ruling moves household wealth (Affluence); its *quality* moves 
 - **The real limit is performance:** every character costs the simulation. Keep invented characters
   bounded (§5).
 
+**Addendum 2026-11-29: household births.** The engine also limits each unlanded couple to one living child. A
+prototype yearly birth roll for householder families is source built in
+[household births](2026-11-29-household-births.md). It is gated on V33 courtier room today. Once §2.3's room
+replaces V33, its gate should move to "not crowded".
+
 **What's wrong with it:**
 - **It's circular.** The household cap comes from Affluence, and households make Affluence.
 - **Two limits** measure the same thing differently.

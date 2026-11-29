@@ -1,0 +1,55 @@
+﻿# =====================================================================
+# Household births PROTOTYPE, 2026-11-29
+# (docs/spec/2026-11-29-household-births.md).
+#
+# The engine lets two unlanded parents have one living child (none on a
+# 50% roll), so householder families barely grow on their own. Once a
+# year each registered household (not the leader's own) rolls for its
+# next child, while the couple is below its target
+# (kehillah_household_birth_target_value, 2-4 by household wealth) and
+# the Quarter has room (kehillah_quarter_has_room_trigger: courtiers
+# below capacity). A success makes the wife pregnant through vanilla's
+# make_pregnant; the birth itself is the engine's.
+#
+# Never touches a player: both parents must be AI.
+# Called from kehillah_household_yearly_effect.
+# =====================================================================
+
+# Scope: a Kehillah leader.
+kehillah_household_births_effect = {
+	save_scope_as = kh_birth_leader
+	if = {
+		limit = {
+			exists = primary_title
+			kehillah_quarter_has_room_trigger = yes
+		}
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_households
+				limit = {
+					NOT = { has_variable = kehillah_household_ruling }
+					exists = var:kehillah_household_head
+				}
+				save_scope_as = kh_birth_house
+				var:kehillah_household_head = {
+					save_scope_as = kh_birth_head
+					if = {
+						limit = { exists = primary_spouse }
+						primary_spouse = { save_scope_as = kh_birth_wife }
+						if = {
+							limit = { kehillah_household_birth_eligible_trigger = yes }
+							random = {
+								chance = kehillah_household_birth_chance_value
+								scope:kh_birth_wife = {
+									make_pregnant = { father = scope:kh_birth_head }
+								}
+								debug_log = "kehillah_household_births: a householder's wife is with child"
+								debug_log_scopes = yes
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
