@@ -111,7 +111,7 @@ The game was booted at 02:09, during the build, so it ran on hot-reloaded files.
 - **The Shtadlan was the appellant** and was offered to argue against himself. That option is now hidden when the two are the same person. Debug `.6` no longer picks a councillor.
 - **`kehillah_court_debug.1` printed blank numbers,** because `debug_log` does not fill in bracketed values. It is now a popup showing the numbers.
 
-**Open: pressure against the cooldown.** The Bet Din sits every 3 years (1 under Scholarly leadership), with 3 cases a sitting. Growth of 1 + 0.5 a family is 36+ over one cooldown for five families, while a sitting of three good rulings relieves 30. The backlog ratchets up between sittings unless most rulings are great. Calibration needs Daniel's call.
+**Pressure against the cooldown.** The Bet Din sits every 3 years (1 under Scholarly leadership), with 3 cases a sitting. Growth of 1 + 0.5 a family is 36+ over one cooldown for five families, while a sitting of three good rulings relieves 30. The backlog ratchets up between sittings unless most rulings are great. **Resolved the same day (Daniel): all growth at two-thirds** (`kehillah_court_pressure_growth_scale` = 0.67), so five families add about 24–28 between sittings, about what three good rulings relieve.
 
 ## Live checklist (for Daniel; a test save)
 
