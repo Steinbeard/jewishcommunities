@@ -1,7 +1,6 @@
 **Status:** PROPOSAL, 2026-11-29, Daniel's request after reviewing
-[Stability and the court](2026-11-27-stability-and-the-court.md). One part is SOURCE BUILT the same day as a
-test, live test pending: the Bet Din's first planner option, **Length of the Sitting** (§8). Everything else
-here is unbuilt, and its numbers are first-pass targets for the calibration script in
+[Stability and the court](2026-11-27-stability-and-the-court.md). Nothing here is built. A test planner option
+(Length of the Sitting, §8) was built and removed the same day at Daniel's request. The numbers are first-pass targets for the calibration script in
 [pillar ceilings](2026-11-26-pillar-ceilings-deeds-and-founding.md) §7. ROADMAP stays authoritative for what
 is built.
 
@@ -193,7 +192,7 @@ change: Light, Mounting, Heavy or Overwhelming.
   - Three great rulings clear it.
 - **A large community** (8 households, two hard natures, one rivalry) gains about 28 a year, so about 84.
   - Three good rulings leave 54.
-  - It needs great rulings, a longer sitting (§8), or both.
+  - It needs great rulings.
 
 That is the scaling: **a weak bench only chops away at the backlog, and the backlog grows with the
 community.** The planner and the top-bar alert ("Matters await the Bet Din") show the pressure's size and
@@ -314,47 +313,36 @@ and becomes a **static effect on the court's effectiveness**, plus real appeals:
 This makes royal appeal a material problem (gold, the lord's opinion, overturned rulings) and makes
 jurisdiction a term worth winning in a charter revision.
 
-## 8. Planner options and Piety (one option BUILT as a test, 2026-11-29)
+## 8. Planner options and Piety
 
-Vanilla activities offer planner options in an `options` block, each with its own cost, read back with
-`has_activity_option` (debate.txt's `debate_option_books` is the model). The Bet Din now has one:
+**How vanilla does it (researched 2026-11-29):** activities offer planner options in an `options` block, as
+categories of options. Each option can have:
+- `is_shown` and `is_valid`;
+- `default`;
+- its own `cost` (gold, Piety, Prestige);
+- `on_start` (runs on the activity);
+- `blocked_phases` and `blocked_intents`;
+- `ai_will_do`.
 
-**Length of the Sitting** (`kehillah_bet_din_option_length`):
+Script reads the choice back with `has_activity_option = { category = ... option = ... }`, and the planner
+shows the options natively, with no new UI. `debate.txt`'s `debate_option_books` is the closest model: three
+tiers of research materials at rising gold costs. The Bet Din activity has no options yet.
 
-| Option | Cases | Extra Piety (on top of the base 100) |
-|---|---|---|
-| A Single Court Day (default) | 3 | none |
-| Monday and Thursday | 4 | 75 |
-| A Full Week of Sittings | 5 | 175 |
+**Tried and removed (2026-11-29):** *Length of the Sitting*, which added a fourth and fifth case for more
+Piety. Daniel rejected it: add-ons should bring **other rewards**, not more cases. It was reverted the same
+day.
 
-**How it's built:**
-- **The extra cases are new phases** (`phase_bet_din_case_4`, `phase_bet_din_case_5`), each shaped like case
-  2. Vanilla's `blocked_phases` removes them unless the longer sitting is chosen.
-- **Scaled scoring:** each case's session score is multiplied by 3 ÷ cases in the sitting
-  (`kehillah_bet_din_case_score_scale_value`, read through the activity variable
-  `kehillah_bet_din_docket_length`). The session thresholds and the progress bar therefore judge a longer
-  sitting on its *average* ruling, and stay unchanged. Per-case effects are not scaled, so a longer sitting
-  gives more rulings, more pressure relief once §3 exists, and more rabbi XP.
-- **Synods and the Sanhedrin** keep their three-phase shape: the longer options block their intents.
-- **A stand-in planner** (not a Kehillah government) may only choose a single day, because its Piety is paid
-  by the leader at the handoff.
-- **The AI** chooses longer sittings only with Piety to spare (400 or 700).
-- **Flavor:** Ezra's enactment had courts sit on Mondays and Thursdays, the market days. The phase "The Final
-  Matter" is renamed "The Third Matter", since it is no longer always last.
-- **Files:**
-  - `common/activities/activity_types/kehillah_bet_din_conference.txt` (options, phases 4–5);
-  - `common/script_values/kehillah_bet_din_option_values.txt` (costs, AI thresholds, scale);
-  - `common/scripted_effects/kehillah_bet_din_scripted_effects.txt` (the scaled score);
-  - `localization/english/kehillah_l_english.yml`;
-  - three icons: vanilla's travel-length icon for the category, and the case 2 and case 3 icons reused for
-    cases 4 and 5.
+**What an add-on should be (Daniel's direction so far):**
+- it changes one clear thing in the existing flow;
+- its reward is something other than extra cases;
+- its flavor isn't clumsy. The earlier ideas (fasting, a public synagogue sitting, herem-backed rulings,
+  borrowed books) were rejected as clumsy and mechanically vague.
+
+A guaranteed renowned judge was liked for its flavor but is hard to build. No option is chosen yet; this
+waits for Daniel.
 
 **Piety:** the base 100 may be cheap for a rabbi-leader. Measure a typical leader's Piety income before
 raising it.
-
-**Further options** wait for Daniel. Each should change one clear number in the existing flow, as this one
-does. Daniel rejected the earlier ideas as clumsy and mechanically vague. A guaranteed renowned judge was
-liked for its flavor but is hard to build.
 
 ## 9. Bench quality
 
@@ -409,7 +397,6 @@ merges.
 ## 12. AI
 
 - **Convening:** AI communities convene when pressure is above 30.
-- **Sitting length:** they choose longer sittings with Piety to spare (built).
 - **Cherem:** they use it only against a head who has refused twice, and never with fewer than four
   households.
 - **Appeals:** they answer the lord's court by paying the fee if they can afford it, otherwise by sending the
@@ -417,8 +404,6 @@ merges.
 
 ## 13. Build slices
 
-0. **Length of the Sitting:** SOURCE BUILT 2026-11-29, xTiger-clean, live test pending (checklist §15, items
-   1–4).
 1. **Pressure and authority:**
    - the terms and their breakdown rows;
    - retire the case and session Stability deeds and the overdue term;
@@ -448,19 +433,6 @@ merges.
   but don't force departures in the first five years.
 
 ## 15. Live checklist (for Daniel; test save)
-
-**Built now: Length of the Sitting.**
-1. Boot `bm_1066_kehillah_worms`, play `d_kehillah_worms`, and open Convene the Bet Din.
-   - The planner shows "Length of the Sitting" with three options and their Piety costs, and the default is
-     a single day.
-   - Hover each option: its description shows the case count.
-2. Choose **Monday and Thursday** and hold the sitting. Four cases come up (the fourth phase is "The Fourth
-   Case"), and the hearing behaves as before. On the conclusion screen, the verdict matches the average
-   ruling: four good rulings make a strong session, not a landmark.
-3. Choose **A Full Week**: five cases, and the bar fills no faster than for three (five good rulings make a
-   strong session). Choose **a single day**: three cases, scored exactly as before.
-4. Check that the Synod and Sanhedrin intents can't be combined with the longer options, and check
-   `error.log` for new `kehillah` lines after hovering the planner.
 
 **After slices 1–6:** pressure grows and shows as a size; rulings relieve it by result; authority moves and
 shows as a row; a crowded or unemployed household shows on the Households panel; civil cases end with a
