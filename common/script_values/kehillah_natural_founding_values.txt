@@ -12,10 +12,36 @@ kehillah_settlers_cooldown_years = 5
 # Scope: a Kehillah leader. How many must leave to bring the quarter back
 # to its capacity -- the settlers' party (Daniel 2026-10-13: "reduce the
 # population of your community down to capacity and send the overflow").
+# 2026-11-29 (court pressure and population spec 2.3): counted in families
+# over the synagogue's room, four people each; or the headcount over the
+# plain ceiling (kehillah_courtier_ceiling_value), if that is more.
 kehillah_settlers_overflow_value = {
-	value = kehillah_courtier_count_value
-	subtract = kehillah_courtier_capacity_value
+	value = kehillah_settlers_overflow_households_people_value
+	if = {
+		limit = { kehillah_settlers_overflow_headcount_value > kehillah_settlers_overflow_households_people_value }
+		value = kehillah_settlers_overflow_headcount_value
+	}
 	min = 1
+}
+# Scope: a Kehillah leader. The headcount over the plain ceiling.
+kehillah_settlers_overflow_headcount_value = {
+	value = kehillah_courtier_count_value
+	subtract = kehillah_courtier_ceiling_value
+	min = 0
+}
+# Scope: a Kehillah leader. The families-over-room part of the above.
+kehillah_settlers_overflow_households_people_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { kehillah_household_crowded_trigger = yes }
+			add = {
+				value = kehillah_household_count_value
+				subtract = kehillah_household_cap_value
+				multiply = kehillah_settlers_people_per_household
+			}
+		}
+	}
 }
 
 # Exiles resettling (2026-10-13): what a community founded by exiles

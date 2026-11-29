@@ -21,21 +21,74 @@ kehillah_household_pillar_cap = 100
 # Prosperity (was 3), 3 at Healthy, 4 at Flourishing, 5 at Legendary
 # (was 5 from Flourishing). The founding seed still makes three families,
 # so a poor community simply does not grow until it prospers.
+#
+# 2026-11-29 (court pressure and population spec 2.3, Daniel approved):
+# room now comes from the Synagogue, not from Prosperity -- 2, plus 1 per
+# Synagogue tier (up to 7). The old Prosperity cap was circular: families
+# make Affluence, and Affluence made room for families. A community needs
+# a bigger synagogue to hold more families. Outside arrivals still stop
+# at room; grown sons may still set up households up to
+# kehillah_household_crowded_limit_value, so a community can outgrow its
+# synagogue and become crowded (kehillah_household_crowded_trigger).
+kehillah_household_room_base = 2
 kehillah_household_cap_value = {
-	value = 2
-	if = {
-		limit = { has_variable = kehillah_var_prosperity var:kehillah_var_prosperity >= kehillah_band_healthy_threshold }
-		add = 1
-	}
-	if = {
-		limit = { has_variable = kehillah_var_prosperity var:kehillah_var_prosperity >= kehillah_band_flourishing_threshold }
-		add = 1
-	}
-	if = {
-		limit = { has_variable = kehillah_var_prosperity var:kehillah_var_prosperity >= kehillah_band_legendary_threshold }
-		add = 1
+	value = kehillah_household_room_base
+	holder ?= {
+		domicile ?= {
+			if = {
+				limit = { has_domicile_building_or_higher = kehillah_synagogue_01 }
+				add = 1
+			}
+			if = {
+				limit = { has_domicile_building_or_higher = kehillah_synagogue_02 }
+				add = 1
+			}
+			if = {
+				limit = { has_domicile_building_or_higher = kehillah_synagogue_03 }
+				add = 1
+			}
+			if = {
+				limit = { has_domicile_building_or_higher = kehillah_synagogue_04 }
+				add = 1
+			}
+			if = {
+				limit = { has_domicile_building_or_higher = kehillah_synagogue_05 }
+				add = 1
+			}
+		}
 	}
 }
+
+# Scope: a community title. How far past its room a community can grow
+# from within (grown sons heading households of their own).
+kehillah_household_crowded_allowance = 2
+kehillah_household_crowded_limit_value = {
+	value = kehillah_household_cap_value
+	add = kehillah_household_crowded_allowance
+}
+# Yearly percent chance a grown son heads a household while the
+# synagogue is already full.
+kehillah_household_crowded_promotion_chance = 20
+# Added to the yearly departure chance while crowded.
+kehillah_household_crowded_departure_chance = 15
+
+# Scope: a Kehillah leader. A plain headcount ceiling for engine safety,
+# not a gameplay limit: births and arrivals stop above it so a court
+# cannot grow without bound. Replaces V33's courtier capacity in play.
+kehillah_courtier_ceiling_value = {
+	value = 12
+	primary_title ?= {
+		add = {
+			value = kehillah_household_cap_value
+			multiply = 6
+		}
+	}
+}
+
+# Scope: a Kehillah leader. People in a settlers' party: four for each
+# family over room, or the headcount over the ceiling if that is more;
+# at least one.
+kehillah_settlers_people_per_household = 4
 
 # Scope: a Kehillah leader. How large a new householder family is, 1-4
 # (kehillah_household_add_family_effect). At the bookmark the community's
@@ -155,6 +208,11 @@ kehillah_household_departure_chance_value = {
 	if = {
 		limit = { kehillah_expulsion_pending_trigger = yes }
 		add = 35
+	}
+	# 2026-11-29: a community that has outgrown its synagogue.
+	if = {
+		limit = { primary_title ?= { kehillah_household_crowded_trigger = yes } }
+		add = kehillah_household_crowded_departure_chance
 	}
 }
 
