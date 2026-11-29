@@ -37,7 +37,7 @@ def name(b): return "KehillahBusiness" + "".join(x.title() for x in b["key"].spl
 
 
 def sync_court_position_icons():
-    """GetIcon resolves the position key's DDS; reuse existing art byte for byte."""
+    """GetIcon resolves the position key's DDS; copy each canonical source byte for byte."""
     icons = {position(b): b["icon_source"] for b in BUSINESSES}
     icons.update(CATALOG.get("other_position_icons", {}))
     for key, source_path in icons.items():
@@ -50,6 +50,8 @@ def sync_court_position_icons():
 
 
 def main():
+    from kehillah_profession_icons import build_icons
+    build_icons()
     sync_court_position_icons()
     triggers = HEADER + """# Character scope. A current registered non-leading head, not a generic courtier.
 kehillah_business_worker_trigger = {
@@ -96,7 +98,9 @@ kehillah_has_business_position_trigger = { OR = {
            "kehillah_business_family_free_tt": "A household can operate only one business. A voluntarily dismissed household must finish its two-year commitment before taking another appointment.",
            "kehillah_businesses_effect_desc": "Operates this business at its built tier: goods and operating income stop while vacant. Household wealth grows through its livelihood; no additional salary is paid. This is economic employment, not a communal office.",
            "kehillah_businesses_output": "Output: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_output_cached_value')))|0] · Operating income: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_income_cached_value')))|2] [gold_i]/month",
-           "kehillah_businesses_terms": "Unpaid appointments · One business per household",
+           "kehillah_businesses_available": "Available households: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
+           "kehillah_business_base_income_tt": "#T Business output and base income#!\\nVacant rows show what the built tier would produce with an operator. Operating rows show current base output/income. Craft Row fees and income modifiers are counted separately in your total income. Appointments have no salary.",
+           "kehillah_businesses_terms": "One business per household · Unpaid appointments",
            "kehillah_businesses_commitment": "An appointment commits the household for two years. It may be dismissed at any time, but voluntary dismissal does not permit immediate reassignment. Death, loss of eligibility or forced vacancy releases the commitment."}
 
     goods = sorted({g for b in BUSINESSES for row in b["track"] + b["extra"] for g in row["goods"]})
@@ -278,6 +282,16 @@ kehillah_business_{k}_staffed_trigger = {{
         product_text = (f"[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_{k}_output_cached_value')|0] {product} · " if product else "")
         loc[f"kehillah_business_details_{k}"] = product_text + f"Operating income: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_{k}_income_cached_value')|2] [gold_i]/month"
         loc[f"kehillah_business_details_{k}"] = loc[f"kehillah_business_details_{k}"].replace("Character.GetPrimaryTitle", "DomicileWindow.GetCharacter.GetPrimaryTitle")
+        potential_product = (f"{product.title()} +[ROOT.Char.MakeScope.ScriptValue('kehillah_business_{k}_output_potential_value')|0] · " if product else "")
+        loc[f"kehillah_business_{k}_forecast"] = "When staffed: " + potential_product + f"[ROOT.Char.MakeScope.ScriptValue('kehillah_business_{k}_income_potential_value')|2] [gold_i]/month"
+        actual_product = (f"{product.title()} [ROOT.Char.MakeScope.ScriptValue('kehillah_business_{k}_output_value')|0] · " if product else "")
+        loc[f"kehillah_business_{k}_actual"] = "Operating: " + actual_product + f"[ROOT.Char.MakeScope.ScriptValue('kehillah_business_{k}_income_value')|2] [gold_i]/month"
+        custom += f"""{name(b)}Economics = {{
+ type = character
+ text = {{ trigger = {{ kehillah_business_{k}_staffed_trigger = yes }} localization_key = kehillah_business_{k}_actual }}
+ text = {{ trigger = {{ always = yes }} localization_key = kehillah_business_{k}_forecast fallback = yes }}
+}}
+"""
         scripted_gui += f"kehillah_business_{k}_visible = {{ scope = character is_shown = {{ kehillah_business_{k}_built_trigger = yes }} }}\n"
         custom += f"""{name(b)}Status = {{
  type = character
@@ -375,45 +389,56 @@ KehillahBusiness{k}Roster = {{
 def business_gui(b):
     """Inspector/tooltip pieces use native appointment/replacement dialogs."""
     k, pos = b["key"], position(b)
-    controls = f"""type kehillah_business_controls_{k} = hbox {{
+    controls = f"""type kehillah_business_controls_{k} = vbox {{
  spacing = 4
+ ignoreinvisible = yes
  button_standard = {{
-  size = {{ 100 28 }}
+  size = {{ 130 28 }}
   visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
   enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]"
   text = "kehillah_businesses_appoint"
   tooltip = "kehillah_business_{k}_appoint_tt"
   onclick = "[GetCourtPositionType('{pos}').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
  }}
- hbox = {{
+ vbox = {{
   visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
   datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
   spacing = 4
-  button_standard = {{ size = {{ 100 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_replace" onclick = "[CourtPosition.OpenReplaceWindow]" }}
-  button_standard = {{ size = {{ 90 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_dismiss" onclick = "[CourtPosition.OpenRevokeConfirmation]" }}
+  button_standard = {{ size = {{ 130 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_replace" onclick = "[CourtPosition.OpenReplaceWindow]" }}
+  button_standard = {{ size = {{ 130 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_dismiss" onclick = "[CourtPosition.OpenRevokeConfirmation]" }}
  }}
 }}
 """
-    return controls + f""" type kehillah_business_row_{k} = vbox {{
- size = {{ 510 168 }}
- minimumsize = {{ 510 168 }}
- spacing = 4
+    return controls + f""" type kehillah_business_row_{k} = widget {{
+ size = {{ 516 104 }}
  background = {{ using = Background_Area_Dark }}
  datacontext = "[GetCourtPositionType('{pos}')]"
  hbox = {{
-  spacing = 8
-  icon = {{ size = {{ 24 24 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" alwaystransparent = yes }}
-  text_single = {{ size = {{ 470 26 }} autoresize = no text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
- }}
- hbox = {{
-  spacing = 6
-  portrait_head_small = {{ size = {{ 64 64 }} datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]" }}
-  vbox = {{
-   text_multi = {{ size = {{ 420 42 }} autoresize = no text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
-   kehillah_business_controls_{k} = {{}}
+  position = {{ 8 6 }}
+  size = {{ 480 92 }}
+  spacing = 10
+  ignoreinvisible = yes
+  icon = {{
+   size = {{ 40 40 }}
+   visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
+   texture = "gfx/interface/icons/court_position_types/{pos}.dds"
+   alwaystransparent = yes
   }}
+  portrait_head_small = {{
+   size = {{ 40 40 }}
+   visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
+   datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
+  }}
+  vbox = {{
+   size = {{ 280 92 }}
+   maximumsize = {{ 280 92 }}
+   spacing = 2
+   text_single = {{ size = {{ 280 22 }} autoresize = no text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
+   text_multi = {{ size = {{ 280 30 }} autoresize = no text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
+   text_multi = {{ size = {{ 280 36 }} autoresize = no text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
+  }}
+  kehillah_business_controls_{k} = {{}}
  }}
- text_multi = {{ size = {{ 500 42 }} autoresize = no text = "kehillah_business_details_{k}" using = Font_Size_Small }}
 }}
 type kehillah_business_inspector_{k} = vbox {{
  visible = "[DomicileBuilding.HasParameter('kehillah_business_{k}')]"
@@ -451,16 +476,19 @@ def roster_gui(businesses):
 """
     return """ type kehillah_business_roster = vbox {
  spacing = 6
- text_multi = { size = { 530 34 } autoresize = no text = "kehillah_businesses_intro" using = Font_Size_Small }
- text_single = { text = "kehillah_businesses_summary" using = Font_Size_Medium tooltip = "kehillah_business_economy_tt" }
- text_multi = { size = { 530 40 } autoresize = no text = "[DomicileWindow.GetCharacter.Custom('KehillahBusinessNextStep')]" using = Font_Size_Small }
- text_multi = { size = { 530 26 } autoresize = no text = "kehillah_businesses_terms" tooltip = "kehillah_businesses_commitment" using = Font_Size_Small }
+ hbox = {
+  spacing = 8
+  text_single = { size = { 290 26 } autoresize = no text = "kehillah_businesses_summary" using = Font_Size_Medium tooltip = "kehillah_business_economy_tt" }
+  text_single = { size = { 232 26 } autoresize = no text = "kehillah_businesses_available" using = Font_Size_Small }
+ }
+ text_multi = { size = { 520 36 } autoresize = no text = "[DomicileWindow.GetCharacter.Custom('KehillahBusinessNextStep')]" using = Font_Size_Small }
+ text_multi = { size = { 520 24 } autoresize = no text = "kehillah_businesses_terms" tooltip = "kehillah_businesses_commitment" using = Font_Size_Small }
  text_multi = { visible = "[Not(DataModelHasItems(Title.MakeScope.GetList('kehillah_businesses')))]" size = { 540 50 } text = "kehillah_businesses_none" }
  scrollbox = {
-  size = { 540 390 }
+  size = { 532 440 }
   blockoverride "scrollbox_content" {
    vbox = {
-    spacing = 8
+    spacing = 6
     ignoreinvisible = yes
 """ + rows + """
    }

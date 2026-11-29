@@ -148,6 +148,31 @@ class BusinessPositionsTest(unittest.TestCase):
             target = ROOT / "gfx/interface/icons/court_position_types" / (key + ".dds")
             self.assertEqual(target.read_bytes(), (ROOT / source).read_bytes())
 
+    def test_profession_icons_have_bright_foregrounds_and_editable_vectors(self):
+        from PIL import Image
+        for b in BUSINESSES:
+            source=ROOT / b["icon_source"]
+            self.assertTrue(source.with_suffix(".svg").is_file())
+            with Image.open(source) as im:
+                self.assertEqual(im.size,(70,70))
+                raw=im.convert("RGBA").tobytes()
+                all_pixels=list(zip(raw[0::4],raw[1::4],raw[2::4],raw[3::4]))
+                pixels=[p for p in all_pixels if p[3]>200]
+                self.assertTrue(pixels)
+                self.assertGreater(sum(max(p[:3])>180 for p in pixels)/len(pixels),0.4)
+                self.assertLess(sum(p[3]>0 for p in all_pixels),70*70)
+
+    def test_vacant_forecasts_read_built_tier_potential_not_zero_cache(self):
+        loc=read(GENERATED[7]);custom=read(GENERATED[5])
+        for b in BUSINESSES:
+            k=b["key"]
+            line=next(x for x in loc.splitlines() if x.lstrip().startswith(f"kehillah_business_{k}_forecast:"))
+            self.assertIn(f"kehillah_business_{k}_income_potential_value",line)
+            self.assertNotIn("cached_value",line)
+            self.assertIn("When staffed:",line)
+        self.assertIn("Communal Banker",loc)
+        self.assertIn("KehillahBusinessDyersEconomics",custom)
+
     def test_generator_is_idempotent(self):
         generated = GENERATED + ["gfx/interface/icons/court_position_types/kehillah_business_" + b["key"] + "_position.dds" for b in BUSINESSES]
         generated += ["gfx/interface/icons/court_position_types/" + key + ".dds" for key in CAT["other_position_icons"]]
