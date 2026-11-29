@@ -1,0 +1,171 @@
+﻿# =====================================================================
+# DEAD AND HISTORICAL LEADERS' STYLE (2026-11-29, Daniel's request).
+#
+# Problem: a dead Kehillah leader read as the vanilla "Duke"/"Duchess".
+# A dead character has no government and no domicile, so every living
+# entry in common/flavorization/kehillah_title_holders.txt stops
+# matching at death. The 2026-11-15 "dead" entries key on the leader
+# flags instead, but two gaps remained:
+#
+#   1. Leaders who died BEFORE the bookmark (title history holders) never
+#      ran kehillah_update_leader_flavor_effect, so they carry no flag.
+#   2. Ordinary character flags may not be readable on the dead. CK3
+#      keeps a separate dead-character flag store (add_dead_character_flag,
+#      has_dead_character_flag; vanilla uses it for legend protagonists'
+#      portraits). Writing the dead flag is safe either way.
+#
+# Fix: kehillah_flag_dead_past_leaders_effect, scope a Kehillah title,
+# gives each dead past holder a dead-character flag the dead flavor
+# entries read: always kehillah_leader_flag (Parnas), plus
+# kehillah_rabbinic_leader_flag (Rav) if he carries the Rabbi trait, and
+# the Gaon/Exilarch flag for the honorific Babylonian offices. It runs
+# once at game start over every authored title
+# (kehillah_flag_all_dead_past_leaders_effect, below) and on every change
+# of leader for that title (kehillah_on_title_gain), which is how
+# runtime-founded communities are covered.
+#
+# Gaon Ravina (Sura) never needed this: kehillah_historical_gaon_sura_male
+# keys on the TITLE (titles = { d_kehillah_sura }), and a dead character's
+# Causing Title is still his primary title, like vanilla's dead Caliph.
+# The new titles-keyed kehillah_dead_parnas_titled entry uses the same
+# route as a safety net for every authored title.
+#
+# Higher runtime offices (Nagid, Nasi, Rabbenu) are copied only if the
+# living flag is still visible on the dead character. If a dead Nagid
+# reads "Rav"/"Parnas" in a live test, ordinary flags are not visible on
+# the dead and the office needs an on_death snapshot; see ROADMAP.
+# =====================================================================
+
+kehillah_flag_dead_past_leaders_effect = {
+	save_scope_as = kehillah_dead_style_title
+	every_past_holder = {
+		limit = { is_alive = no }
+		add_dead_character_flag = { flag = kehillah_leader_flag years = 1000 }
+		if = {
+			limit = { has_trait = kehillah_rabbi_trait }
+			add_dead_character_flag = { flag = kehillah_rabbinic_leader_flag years = 1000 }
+		}
+		# The Babylonian offices: the Gaonate itself, and a rabbi at the
+		# head of Sura, Pumbedita or Kairouan (as the living rule in
+		# kehillah_update_leader_flavor_effect).
+		if = {
+			limit = {
+				OR = {
+					scope:kehillah_dead_style_title = title:d_kehillah_gaonate
+					AND = {
+						has_trait = kehillah_rabbi_trait
+						OR = {
+							scope:kehillah_dead_style_title = title:d_kehillah_sura
+							scope:kehillah_dead_style_title = title:d_kehillah_kairouan
+							scope:kehillah_dead_style_title = title:d_kehillah_pumbedita_academy
+						}
+					}
+				}
+			}
+			add_dead_character_flag = { flag = kehillah_gaon_flag years = 1000 }
+		}
+		if = {
+			limit = { scope:kehillah_dead_style_title = title:d_kehillah_exilarchate }
+			add_dead_character_flag = { flag = kehillah_exilarch_flag years = 1000 }
+		}
+	}
+}
+
+# Scope: none (game start). Every authored Kehillah title with a history,
+# from history/titles/ (adventurer companies and map-colour titles left
+# out). Titles vacant at the bookmark are included on purpose: their dead
+# holders are exactly the ones no living leader leads back to. Add new
+# authored titles here and to kehillah_dead_parnas_titled.
+kehillah_flag_all_dead_past_leaders_effect = {
+	title:d_kehillah_aleppo = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_alexandria = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_almeria = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_ascalon_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_attaleia_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_auxerre = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_baghdad = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_balkh = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_barcelona = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_bari = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_beziers = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_burgos = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_bury = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_calatayud = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_calatrava = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_cambridge = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_cologne = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_constantinople = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_cordoba = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_cyprus_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_damascus = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_denia = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_djerba = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_exilarchate = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_fez = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_fustat = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_gaonate = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_gerona = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_gharbiya_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_gloucester = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_granada = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_hamadan = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_historical_sanhedrin_tiberias = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_huesca = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_isfahan = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_jerusalem = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_kairouan = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_leon = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_lincoln = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_london_1178 = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_lucca = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_lucena = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_lunel = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_mahdia = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_mainz = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_malaga = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_marseille = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_mosul = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_narbonne = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_northampton = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_norwich = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_oria = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_orleans = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_otranto = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_oxford = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_palermo = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_paris = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_posquieres = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_praha = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_pumbedita = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_pumbedita_academy = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_qala_hammad = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_qumis_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_ramla_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_regensburg = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_rome = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_rouen = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_sale = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_salerno = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_salonica = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_sanaa = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_saragossa = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_seville = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_sijilmasa = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_speyer = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_sura = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_talavera_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_tarragona = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_thebes = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_tiberias = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_toledo = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_trebizond_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_troyes = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_tudela = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_tustar_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_tyre = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_vienna = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_wargla_karaites = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_winchester = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_worms = { kehillah_flag_dead_past_leaders_effect = yes }
+	title:d_kehillah_york_1178 = { kehillah_flag_dead_past_leaders_effect = yes }
+}
