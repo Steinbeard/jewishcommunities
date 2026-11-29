@@ -46,7 +46,10 @@ class BusinessAdviceTest(unittest.TestCase):
     def test_domain_tooltips_are_read_only_and_connect_to_the_businesses_tab(self):
         for path,key in [("localization/english/kehillah_breakdown_l_english.yml","KEHILLAH_BD_PROSPERITY_TOOLTIP"),("localization/english/kehillah_domain_l_english.yml","KEHILLAH_DOM_DRV_PROSPERITY_QUARTER_TT")]:
             line=next(x for x in read(path).splitlines() if x.lstrip().startswith(key+":"))
-            self.assertIn("KehillahBusinessDomainDetail",line)
+            # 2026-11-29: the posts/advice block repeated the household line; the
+            # Affluence tooltips now hold only the breakdown.
+            self.assertNotIn("KehillahBusinessDomainDetail",line)
+            self.assertIn("KehillahBdHouseholdsProsperity",line)
         loc=read("localization/english/kehillah_business_advice_l_english.yml")
         self.assertIn("staffing does not award instant Affluence",loc)
         self.assertNotIn("Execute(",loc)
