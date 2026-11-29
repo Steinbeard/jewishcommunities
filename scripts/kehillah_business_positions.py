@@ -51,6 +51,7 @@ def sync_court_position_icons():
 
 def main():
     from kehillah_profession_icons import build_icons
+    from kehillah_posts_extensions import build_posts_extensions, planning_gui
     build_icons()
     sync_court_position_icons()
     triggers = HEADER + """# Character scope. A current registered non-leading head, not a generic courtier.
@@ -87,20 +88,20 @@ kehillah_has_business_position_trigger = { OR = {
     gui = HEADER + "types KehillahBusinesses {\n"
     custom = HEADER
     scripted_gui = HEADER
-    loc = {"kehillah_business_vacancy_badge_tt": "Vacant business — appoint a Ba’al Bayit to enable its production and operating income.", "kehillah_businesses_header": "Businesses", "kehillah_businesses_households": "Households",
-           "kehillah_businesses_summary": "Businesses operating: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_staffed_count_value')|0]/[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_built_count_value')|0]",
+    loc = {"kehillah_business_vacancy_badge_tt": "Vacant business — appoint a Ba’al Bayit to enable its production and operating income.", "kehillah_businesses_header": "Posts", "kehillah_businesses_households": "Households",
+           "kehillah_businesses_summary": "Posts filled: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_staffed_count_value')|0]/[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_built_count_value')|0]",
            "kehillah_businesses_intro": "A household operates each business. Vacant premises produce no goods or operating income.",
            "kehillah_businesses_appoint": "Appoint", "kehillah_businesses_replace": "Replace",
-           "domicile_building_parameter_kehillah_business_infrastructure": "Provides premises for family-operated trades; operating fees require at least one staffed productive business",
-           "kehillah_businesses_dismiss": "Dismiss", "kehillah_businesses_manage": "Manage businesses",
-           "kehillah_businesses_none": "No assignable businesses built. Construct a market, productive trade, scriptorium, Bankers’ Row or Funduq.",
+           "domicile_building_parameter_kehillah_business_infrastructure": "Creates room for household posts: build a trade in an internal slot, then appoint its head in Posts. Craft Row itself creates no extra post; operating fees require a staffed productive business",
+           "kehillah_businesses_dismiss": "Dismiss", "kehillah_businesses_manage": "Manage posts",
+           "kehillah_businesses_none": "No posts unlocked. Open Plan posts to find premises that create work for households.",
            "kehillah_business_worker_tt": "Must be a current non-leading Ba’al Bayit of this community, free and able to work.",
-           "kehillah_business_family_free_tt": "A household can operate only one business. A voluntarily dismissed household must finish its two-year commitment before taking another appointment.",
+           "kehillah_business_family_free_tt": "A household can hold only one post. A voluntarily dismissed household must finish its two-year commitment before taking another appointment.",
            "kehillah_businesses_effect_desc": "Operates this business at its built tier: goods and operating income stop while vacant. Household wealth grows through its livelihood; no additional salary is paid. This is economic employment, not a communal office.",
            "kehillah_businesses_output": "Output: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_output_cached_value')))|0] · Operating income: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_income_cached_value')))|2] [gold_i]/month",
            "kehillah_businesses_available": "Available households: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
-           "kehillah_business_base_income_tt": "#T Business output and base income#!\\nVacant rows show what the built tier would produce with an operator. Operating rows show current base output/income. Craft Row fees and income modifiers are counted separately in your total income. Appointments have no salary.",
-           "kehillah_businesses_terms": "One business per household · Unpaid appointments",
+           "kehillah_business_base_income_tt": "#T Business output and base income#!\\nVacant commercial rows show the built tier’s base output/income. Operating income includes the incumbent’s personal practice premium (+10% Practiced, +20% Seasoned); goods stay unchanged. Institutional rows show their own pillar/piety contribution. Craft Row fees and other income modifiers are separate. Appointments have no salary.",
+           "kehillah_businesses_terms": "One post per household · Experience grows through service",
            "kehillah_businesses_commitment": "An appointment commits the household for two years. It may be dismissed at any time, but voluntary dismissal does not permit immediate reassignment. Death, loss of eligibility or forced vacancy releases the commitment."}
 
     goods = sorted({g for b in BUSINESSES for row in b["track"] + b["extra"] for g in row["goods"]})
@@ -134,12 +135,13 @@ kehillah_has_business_position_trigger = { OR = {
    }
   }
 """
-    clear_income = "kehillah_business_clear_income_effect = {\n"
+    clear_income = "kehillah_business_clear_income_effect = {\n kehillah_posts_clear_benefits_effect = yes\n"
     ai = "kehillah_business_auto_staff_effect = {\n"
     revoke = "kehillah_business_revoke_all_effect = {\n"
     for b in BUSINESSES:
         k = b["key"]
         pos = position(b)
+        skill = b.get("skill", "stewardship")
         available = "OR = { " + " ".join(built(x) for x in b["track"] + b["extra"]) + " }"
         triggers += f"""kehillah_business_{k}_appointment_available_trigger = {{
  kehillah_business_{k}_built_trigger = yes
@@ -172,11 +174,11 @@ kehillah_business_{k}_staffed_trigger = {{
         positions += f"""{pos} = {{
  sort_order = 300
  max_available_positions = 1
- skill = stewardship
+ skill = {skill}
  court_position_asset = {{ animation = personality_content background = "gfx/interface/illustrations/event_scenes/market_west.dds" }}
  opinion = {{ value = 0 }}
  aptitude_level_breakpoints = {{ 20 40 60 80 }}
- aptitude = {{ value = 0 add = {{ value = stewardship multiply = 4 max = 100 desc = court_position_skill_stewardship }} }}
+ aptitude = {{ value = kehillah_post_{k}_aptitude_value }}
  is_shown = {{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
  valid_position = {{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
  is_shown_character = {{ scope:employee = {{ kehillah_business_worker_trigger = yes }} }}
@@ -184,7 +186,7 @@ kehillah_business_{k}_staffed_trigger = {{
  salary = {{ gold = 0 }}
  received_salary = {{ gold = 0 }}
  revoke_cost = {{ gold = 0 prestige = 0 piety = 0 }}
- custom_employer_modifier_description = kehillah_businesses_effect_desc
+ custom_employer_modifier_description = kehillah_post_{k}_effects_desc
  on_court_position_received = {{
   scope:employee.house ?= {{ set_variable = {{ name = kehillah_household_assignment_cooldown value = yes years = 2 }} }}
   scope:liege = {{ trigger_event = kehillah_business.1 }}
@@ -199,7 +201,7 @@ kehillah_business_{k}_staffed_trigger = {{
   scope:liege = {{ trigger_event = kehillah_business.1 }}
  }}
  ai_position_score = {{ value = 50 }}
- ai_candidate_score = {{ value = 300 add = scope:employee.stewardship }}
+ ai_candidate_score = {{ value = 300 add = scope:employee.kehillah_post_{k}_aptitude_value }}
 }}
 """
         for term, field in [("income", "income"), ("output", "goods")]:
@@ -211,7 +213,8 @@ kehillah_business_{k}_staffed_trigger = {{
                 val = row[field] if term == "income" else sum(row[field].values())
                 values += f" if = {{ limit = {{ {built(row)} }} add = {val:g} }}\n"
             values += "}\n"
-            values += f"kehillah_business_{k}_{term}_value = {{ value = 0 if = {{ limit = {{ kehillah_business_{k}_staffed_trigger = yes }} value = kehillah_business_{k}_{term}_potential_value }} }}\n"
+            premium = f" multiply = kehillah_post_{k}_multiplier_value" if term == "income" else ""
+            values += f"kehillah_business_{k}_{term}_value = {{ value = 0 if = {{ limit = {{ kehillah_business_{k}_staffed_trigger = yes }} value = kehillah_business_{k}_{term}_potential_value{premium} }} }}\n"
             values += f"kehillah_business_{k}_{term}_cached_value = {{ value = 0 if = {{ limit = {{ has_variable = kehillah_business_{k}_{term} }} value = var:kehillah_business_{k}_{term} }} }}\n"
         # Income tiers are native character modifiers, one highest tier plus optional annex income.
         for idx, row in enumerate(b["track"] + b["extra"]):
@@ -276,8 +279,8 @@ kehillah_business_{k}_staffed_trigger = {{
         loc[f"kehillah_business_{k}_ready"] = "Vacant — operator available"
         loc[f"kehillah_business_{k}_opportunity"] = f"{b['label']} has an eligible household. Appoint its Ba’al Bayit to restore this business’s output and operating income."
         loc[f"kehillah_business_{k}_appoint_tt"] = f"#T Appoint: {b['label']}#!\\nThe native picker checks current Ba’al Bayit status, ability to work, household membership and existing business commitments. One business per household; no salary.\\n\\nA voluntarily dismissed household must finish its two-year commitment before accepting another business."
-        loc[f"kehillah_business_{k}_operating"] = f"Operated by [ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.GetHouse.GetNameNoTooltip]"
-        loc[f"domicile_building_parameter_kehillah_business_{k}"] = f"Family business: {b['label']} — appoint a Ba’al Bayit to operate it"
+        loc[f"kehillah_business_{k}_operating"] = f"[ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.GetHouse.GetNameNoTooltip] · [ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.Custom('KehillahPost{k.title()}Stage')]"
+        loc[f"domicile_building_parameter_kehillah_business_{k}"] = f"Unlocks household post: {b['title']}. Appoint in Communal economy → Posts; higher tiers improve this same post"
         product = ", ".join(sorted({g.replace('_', ' ') for row in b['track'] + b['extra'] for g in row['goods']}))
         product_text = (f"[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_{k}_output_cached_value')|0] {product} · " if product else "")
         loc[f"kehillah_business_details_{k}"] = product_text + f"Operating income: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_{k}_income_cached_value')|2] [gold_i]/month"
@@ -335,6 +338,7 @@ KehillahBusiness{k}Roster = {{
   domicile.domicile_location = { save_scope_as = kh_business_new_site kehillah_business_rebuild_site_effect = yes }
   primary_title = { set_variable = { name = kehillah_business_last_site value = scope:kh_business_new_site } }
  }
+ kehillah_posts_refresh_effect = yes
  remove_variable = kehillah_business_refreshing
  }
 }
@@ -370,7 +374,7 @@ KehillahBusiness{k}Roster = {{
     effects += " remove_variable = kh_business_remainder\n}\n"
     values += "kehillah_business_built_count_value = { value = 0 if = { limit = { has_variable = kehillah_business_built } value = var:kehillah_business_built } }\n"
     values += "kehillah_business_staffed_count_value = { value = 0 if = { limit = { has_variable = kehillah_business_staffed } value = var:kehillah_business_staffed } }\n"
-    gui += roster_gui(BUSINESSES) + "}\n"
+    gui += roster_gui(BUSINESSES) + planning_gui(BUSINESSES) + "}\n"
     # Revocation uses the active 1.21 block form, not the stale shorthand in _court_positions.info.
     for b in BUSINESSES:
         pos = position(b)
@@ -383,6 +387,7 @@ KehillahBusiness{k}Roster = {{
     write("common/modifiers/kehillah_business_modifiers.txt", modifiers)
     write("common/customizable_localization/kehillah_business_custom_loc.txt", custom, True)
     write("gui/kehillah_businesses.gui", gui)
+    build_posts_extensions(CATALOG, write, loc)
     write("localization/english/kehillah_business_l_english.yml", "l_english:\n" + "".join(f' {k}:0 "{v}"\n' for k, v in loc.items()), True)
 
 
@@ -447,6 +452,7 @@ type kehillah_business_inspector_{k} = vbox {{
  spacing = 3
  text_multi = {{ size = {{ 480 40 }} autoresize = no text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small }}
  text_multi = {{ size = {{ 480 38 }} autoresize = no text = "kehillah_business_details_{k}" using = Font_Size_Small }}
+ text_single = {{ visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]" text = "kehillah_post_{k}_progress" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
  hbox = {{ spacing = 8
   portrait_head_small = {{ size = {{ 64 64 }} datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]" }}
   kehillah_business_controls_{k} = {{}}
@@ -476,16 +482,23 @@ def roster_gui(businesses):
 """
     return """ type kehillah_business_roster = vbox {
  spacing = 6
+ ignoreinvisible = yes
  hbox = {
   spacing = 8
   text_single = { size = { 290 26 } autoresize = no text = "kehillah_businesses_summary" using = Font_Size_Medium tooltip = "kehillah_business_economy_tt" }
   text_single = { size = { 232 26 } autoresize = no text = "kehillah_businesses_available" using = Font_Size_Small }
  }
  text_multi = { size = { 520 36 } autoresize = no text = "[DomicileWindow.GetCharacter.Custom('KehillahBusinessNextStep')]" using = Font_Size_Small }
- text_multi = { size = { 520 24 } autoresize = no text = "kehillah_businesses_terms" tooltip = "kehillah_businesses_commitment" using = Font_Size_Small }
+ hbox = {
+  spacing = 8
+  button_standard = { size = { 150 28 } text = "kehillah_posts_current" onclick = "[GetVariableSystem.Clear('kehillah_posts_plan')]" }
+  button_standard = { size = { 150 28 } text = "kehillah_posts_plan" tooltip = "kehillah_posts_plan_tt" onclick = "[GetVariableSystem.Set('kehillah_posts_plan','yes')]" }
+ }
+ kehillah_posts_planning = { visible = "[GetVariableSystem.Exists('kehillah_posts_plan')]" }
  text_multi = { visible = "[Not(DataModelHasItems(Title.MakeScope.GetList('kehillah_businesses')))]" size = { 540 50 } text = "kehillah_businesses_none" }
  scrollbox = {
-  size = { 532 440 }
+  visible = "[Not(GetVariableSystem.Exists('kehillah_posts_plan'))]"
+  size = { 532 420 }
   blockoverride "scrollbox_content" {
    vbox = {
     spacing = 6

@@ -1,0 +1,120 @@
+﻿# Hidden console-only probes. Disposable campaigns only: .3 sets tutor experience.
+namespace = kehillah_posts_debug
+
+kehillah_posts_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_household_refresh_effect = yes
+		save_scope_value_as = { name = tutor_greatness value = kehillah_post_tutor_institution_value }
+		save_scope_value_as = { name = tutor_piety value = kehillah_post_tutor_piety_value }
+		save_scope_value_as = { name = provisioner_stability value = kehillah_post_provisioner_institution_value }
+		primary_title = {
+			save_scope_value_as = { name = built_posts value = kehillah_business_built_count_value }
+			save_scope_value_as = { name = staffed_posts value = kehillah_business_staffed_count_value }
+		}
+		debug_log = "POSTS report: baseline contributions and staffing in scopes"
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_posts_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_household_refresh_effect = yes
+		clear_saved_scope = posts_candidate
+		random_courtier = {
+			limit = { can_be_employed_as = kehillah_business_tutor_position }
+			save_scope_as = posts_candidate
+		}
+		if = {
+			limit = { exists = scope:posts_candidate NOT = { employs_court_position = kehillah_business_tutor_position } }
+			appoint_court_position = { recipient = scope:posts_candidate court_position = kehillah_business_tutor_position }
+			kehillah_household_refresh_effect = yes
+			if = { limit = { kehillah_business_tutor_staffed_trigger = yes kehillah_post_tutor_institution_value > 0 kehillah_post_tutor_piety_value > 0 } debug_log = "POSTS tutor hire/contribution PASS" }
+			else = { debug_log = "POSTS tutor hire/contribution FAIL" }
+		}
+		else = { debug_log = "POSTS tutor hire UNRUN: premises absent, occupied or no native eligible head" }
+		trigger_event = kehillah_posts_debug.1
+	}
+}
+
+kehillah_posts_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_business_tutor_staffed_trigger = yes }
+			random_court_position_holder = {
+				type = kehillah_business_tutor_position
+				set_variable = { name = kehillah_post_tutor_experience value = 31 }
+				remove_variable = kehillah_post_practiced_recently
+			}
+			kehillah_posts_practice_effect = yes
+			random_court_position_holder = {
+				type = kehillah_business_tutor_position
+				save_scope_value_as = { name = posts_once value = kehillah_post_tutor_experience_value }
+			}
+			kehillah_posts_practice_effect = yes
+			random_court_position_holder = {
+				type = kehillah_business_tutor_position
+				if = { limit = { kehillah_post_tutor_experience_value = scope:posts_once kehillah_post_tutor_experience_value >= 32 kehillah_post_tutor_experience_value <= 37 } debug_log = "POSTS practice/duplicate guard PASS" }
+				else = { debug_log = "POSTS practice/duplicate guard FAIL" }
+				set_variable = { name = kehillah_post_tutor_experience value = 99 }
+				remove_variable = kehillah_post_practiced_recently
+			}
+			kehillah_posts_practice_effect = yes
+			random_court_position_holder = {
+				type = kehillah_business_tutor_position
+				if = { limit = { kehillah_post_tutor_experience_value = 100 } debug_log = "POSTS experience cap PASS" }
+				else = { debug_log = "POSTS experience cap FAIL" }
+			}
+			kehillah_household_refresh_effect = yes
+			save_scope_value_as = { name = posts_expected value = { value = kehillah_post_tutor_institution_potential_value multiply = 1.2 } }
+			if = { limit = { kehillah_post_tutor_institution_value = scope:posts_expected } debug_log = "POSTS seasoned contribution PASS" }
+			else = { debug_log = "POSTS seasoned contribution FAIL" }
+			if = { limit = { OR = { has_character_modifier = kehillah_post_tutor_piety_0_seasoned has_character_modifier = kehillah_post_tutor_piety_1_seasoned has_character_modifier = kehillah_post_tutor_piety_2_seasoned has_character_modifier = kehillah_post_tutor_piety_3_seasoned has_character_modifier = kehillah_post_tutor_piety_4_seasoned } } debug_log = "POSTS native piety modifier PASS" }
+			else = { debug_log = "POSTS native piety modifier FAIL" }
+			trigger_event = kehillah_posts_debug.1
+		}
+		else = { debug_log = "POSTS practice UNRUN: hire tutor with .2 first" }
+	}
+}
+
+kehillah_posts_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		clear_saved_scope = posts_revokee
+		random_court_position_holder = { type = kehillah_business_tutor_position save_scope_as = posts_revokee }
+		if = {
+			limit = { exists = scope:posts_revokee }
+			scope:posts_revokee = { save_scope_value_as = { name = posts_saved_experience value = kehillah_post_tutor_experience_value } }
+			revoke_court_position = { recipient = scope:posts_revokee court_position = kehillah_business_tutor_position }
+			kehillah_household_refresh_effect = yes
+			if = { limit = { kehillah_post_tutor_institution_value = 0 kehillah_post_tutor_piety_value = 0 scope:posts_revokee = { kehillah_post_tutor_experience_value = scope:posts_saved_experience } } debug_log = "POSTS vacancy/experience retention PASS" }
+			else = { debug_log = "POSTS vacancy/experience retention FAIL" }
+		}
+		else = { debug_log = "POSTS revoke UNRUN: no tutor" }
+	}
+}
+
+kehillah_posts_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_household_refresh_effect = yes
+		clear_saved_scope = posts_candidate
+		random_courtier = { limit = { can_be_employed_as = kehillah_business_provisioner_position } save_scope_as = posts_candidate }
+		if = {
+			limit = { exists = scope:posts_candidate NOT = { employs_court_position = kehillah_business_provisioner_position } }
+			appoint_court_position = { recipient = scope:posts_candidate court_position = kehillah_business_provisioner_position }
+			kehillah_household_refresh_effect = yes
+			if = { limit = { kehillah_post_provisioner_institution_value > 0 } debug_log = "POSTS provisioner hire/contribution PASS" }
+			else = { debug_log = "POSTS provisioner hire/contribution FAIL" }
+		}
+		else = { debug_log = "POSTS provisioner hire UNRUN: premises absent, occupied or no eligible head" }
+		trigger_event = kehillah_posts_debug.1
+	}
+}

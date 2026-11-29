@@ -12,6 +12,7 @@ from test_kehillah_household_economy import ROOT, block, read
 CAT = json.loads(read("scripts/kehillah_business_catalog.json"))
 BUSINESSES = CAT["businesses"]
 GENERATED = [
+    # Existing indices below intentionally refer to the legacy outputs.
     "common/court_positions/types/kehillah_business_positions.txt",
     "common/scripted_triggers/kehillah_business_triggers.txt",
     "common/script_values/kehillah_business_values.txt",
@@ -27,7 +28,7 @@ GENERATED = [
 class BusinessPositionsTest(unittest.TestCase):
     def test_every_business_has_one_unpaid_native_position_and_complete_callbacks(self):
         positions = read(GENERATED[0])
-        self.assertEqual(len(BUSINESSES), 12)
+        self.assertEqual(len(BUSINESSES), 14)
         for business in BUSINESSES:
             body = block(positions, f"kehillah_business_{business['key']}_position")
             self.assertIn("max_available_positions = 1", body)
@@ -167,14 +168,20 @@ class BusinessPositionsTest(unittest.TestCase):
         for b in BUSINESSES:
             k=b["key"]
             line=next(x for x in loc.splitlines() if x.lstrip().startswith(f"kehillah_business_{k}_forecast:"))
-            self.assertIn(f"kehillah_business_{k}_income_potential_value",line)
+            self.assertIn(f"kehillah_post_{k}_institution_potential_value" if "pillar" in b else f"kehillah_business_{k}_income_potential_value",line)
             self.assertNotIn("cached_value",line)
             self.assertIn("When staffed:",line)
         self.assertIn("Communal Banker",loc)
         self.assertIn("KehillahBusinessDyersEconomics",custom)
 
     def test_generator_is_idempotent(self):
-        generated = GENERATED + ["gfx/interface/icons/court_position_types/kehillah_business_" + b["key"] + "_position.dds" for b in BUSINESSES]
+        generated = GENERATED + [
+            "common/script_values/kehillah_posts_values.txt",
+            "common/scripted_effects/kehillah_posts_effects.txt",
+            "common/modifiers/kehillah_posts_modifiers.txt",
+            "common/customizable_localization/kehillah_posts_custom_loc.txt",
+            "common/scripted_guis/kehillah_posts_gui.txt",
+        ] + ["gfx/interface/icons/court_position_types/kehillah_business_" + b["key"] + "_position.dds" for b in BUSINESSES]
         generated += ["gfx/interface/icons/court_position_types/" + key + ".dds" for key in CAT["other_position_icons"]]
         before = {p: hashlib.sha256((ROOT / p).read_bytes()).digest() for p in generated}
         subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/kehillah_business_positions.py")], check=True)
