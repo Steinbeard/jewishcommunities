@@ -13,13 +13,8 @@ kehillah_business_market_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_market_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_dyers_position
 					has_court_position = kehillah_business_silk_weavers_position
@@ -36,26 +31,41 @@ kehillah_business_market_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_market_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_market_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_market_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_market_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_dyers_position = {
 	sort_order = 300
@@ -71,13 +81,8 @@ kehillah_business_dyers_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_dyers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_silk_weavers_position
@@ -94,26 +99,41 @@ kehillah_business_dyers_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_dyers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_dyers_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_dyers_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_dyers_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_silk_weavers_position = {
 	sort_order = 300
@@ -129,13 +149,8 @@ kehillah_business_silk_weavers_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_silk_weavers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -152,26 +167,41 @@ kehillah_business_silk_weavers_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_silk_weavers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_silk_weavers_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_silk_weavers_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_silk_weavers_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_goldsmiths_position = {
 	sort_order = 300
@@ -187,13 +217,8 @@ kehillah_business_goldsmiths_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_goldsmiths_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -210,26 +235,41 @@ kehillah_business_goldsmiths_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_goldsmiths_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_goldsmiths_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_goldsmiths_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_goldsmiths_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_tanners_position = {
 	sort_order = 300
@@ -245,13 +285,8 @@ kehillah_business_tanners_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_tanners_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -268,26 +303,41 @@ kehillah_business_tanners_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_tanners_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_tanners_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_tanners_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_tanners_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_glassmakers_position = {
 	sort_order = 300
@@ -303,13 +353,8 @@ kehillah_business_glassmakers_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_glassmakers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -326,26 +371,41 @@ kehillah_business_glassmakers_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_glassmakers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_glassmakers_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_glassmakers_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_glassmakers_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_clothiers_position = {
 	sort_order = 300
@@ -361,13 +421,8 @@ kehillah_business_clothiers_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_clothiers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -384,26 +439,41 @@ kehillah_business_clothiers_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_clothiers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_clothiers_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_clothiers_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_clothiers_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_apothecaries_position = {
 	sort_order = 300
@@ -419,13 +489,8 @@ kehillah_business_apothecaries_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_apothecaries_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -442,26 +507,41 @@ kehillah_business_apothecaries_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_apothecaries_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_apothecaries_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_apothecaries_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_apothecaries_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_winery_position = {
 	sort_order = 300
@@ -477,13 +557,8 @@ kehillah_business_winery_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_winery_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -500,26 +575,41 @@ kehillah_business_winery_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_winery_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_winery_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_winery_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_winery_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_copyists_position = {
 	sort_order = 300
@@ -535,13 +625,8 @@ kehillah_business_copyists_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_copyists_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -558,26 +643,41 @@ kehillah_business_copyists_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_copyists_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_copyists_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_copyists_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_copyists_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_bankers_position = {
 	sort_order = 300
@@ -593,13 +693,8 @@ kehillah_business_bankers_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_bankers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -616,26 +711,41 @@ kehillah_business_bankers_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_bankers_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_bankers_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_bankers_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_bankers_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_factor_position = {
 	sort_order = 300
@@ -651,13 +761,8 @@ kehillah_business_factor_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_factor_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -674,26 +779,41 @@ kehillah_business_factor_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_factor_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_factor_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_factor_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_factor_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_tutor_position = {
 	sort_order = 300
@@ -709,13 +829,8 @@ kehillah_business_tutor_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_tutor_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -732,26 +847,41 @@ kehillah_business_tutor_position = {
 					has_court_position = kehillah_business_provisioner_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_tutor_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_tutor_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_tutor_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_tutor_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }
 kehillah_business_provisioner_position = {
 	sort_order = 300
@@ -767,13 +897,8 @@ kehillah_business_provisioner_position = {
 	valid_character = { scope:employee = {
 			custom_tooltip = { text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }
 			is_courtier_of = scope:liege
-			house.var:kehillah_household_of = scope:liege.primary_title
 			custom_tooltip = {
-				text = kehillah_business_family_free_tt
-				OR = { has_court_position = kehillah_business_provisioner_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
-				house = {
-					NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
-				}
+				text = kehillah_business_one_post_tt
 				NOR = {
 					has_court_position = kehillah_business_market_position
 					has_court_position = kehillah_business_dyers_position
@@ -790,24 +915,39 @@ kehillah_business_provisioner_position = {
 					has_court_position = kehillah_business_tutor_position
 				}
 			}
+			trigger_if = {
+				limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } }
+				custom_tooltip = {
+					text = kehillah_business_family_free_tt
+					OR = { has_court_position = kehillah_business_provisioner_position house = { NOT = { has_variable = kehillah_household_assignment_cooldown } } }
+					house = {
+						NOT = { any_house_member = { kehillah_has_business_position_trigger = yes NOT = { this = scope:employee } } }
+					}
+				}
+			}
 		} }
 	salary = { gold = 0 }
 	received_salary = { gold = 0 }
 	revoke_cost = { gold = 0 prestige = 0 piety = 0 }
 	custom_employer_modifier_description = kehillah_post_provisioner_effects_desc
 	on_court_position_received = {
-		scope:employee.house ?= { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { set_variable = { name = kehillah_household_assignment_cooldown value = yes years = 2 } } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_revoked = { scope:liege = { trigger_event = kehillah_business.1 } }
 	on_court_position_invalidated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	on_court_position_vacated = {
-		scope:employee.house ?= { remove_variable = kehillah_household_assignment_cooldown }
+		scope:employee = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } house = { remove_variable = kehillah_household_assignment_cooldown } } }
 		scope:liege = { trigger_event = kehillah_business.1 }
 	}
 	ai_position_score = { value = 50 }
-	ai_candidate_score = { value = 300 add = scope:employee.kehillah_post_provisioner_aptitude_value }
+	# The AI prefers a household member, whose household gains a livelihood.
+	ai_candidate_score = {
+		value = 300
+		add = scope:employee.kehillah_post_provisioner_aptitude_value
+		if = { limit = { scope:employee = { kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title } } } add = 100 }
+	}
 }

@@ -70,7 +70,7 @@ kehillah_posts_practice_effect = {
         'kehillah_posts_new': 'New',
         'kehillah_posts_practiced': 'Practiced',
         'kehillah_posts_seasoned': 'Seasoned',
-        'kehillah_posts_unlocked_t': 'A household post is ready',
+        'kehillah_posts_unlocked_t': 'A post is ready',
     })
     for b in posts:
         k, skill = b['key'], b['skill']
@@ -142,7 +142,7 @@ kehillah_post_{k}_multiplier_value = {{
             benefit = 'When staffed: ' + ' · '.join(x for x in [products, gold] if x)
         loc[f'kehillah_post_{k}_plan_benefit'] = benefit
         loc[f'kehillah_post_{k}_effects_desc'] = f"Runs the {b['label']} for the community, without salary. Draws on {skill.title()}, and grows more skilled with years in the post."
-        loc[f'kehillah_post_{k}_unlocked_d'] = f"{b['label']} unlocks {b['title']}. Appoint a household in Community → Posts."
+        loc[f'kehillah_post_{k}_unlocked_d'] = f"{b['label']} unlocks {b['title']}. Appoint someone in Community → Posts."
         loc[f'kehillah_business_{k}_appoint_tt'] += f"\\n\\nDraws on {skill.title()}. Diligent and {affinity.title()} holders learn faster, Lazy and Impatient ones slower. Practiced and Seasoned holders bring more."
         # A separate inspector line displays the exact personal progress, not only a stage.
         loc[f'kehillah_post_{k}_progress'] = f"Practice: [DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.MakeScope.ScriptValue('kehillah_post_{k}_experience_value')|0]/100 · +[DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.MakeScope.ScriptValue('kehillah_post_{k}_growth_value')|1]/season"
@@ -185,7 +185,7 @@ kehillah_post_{k}_multiplier_value = {{
                 loc[f'kehillah_business_{k}_{mode}'] = f"{prefix}: [ROOT.Char.Custom('{size_name}')]"
                 if first['piety']:
                     loc[f'kehillah_business_{k}_{mode}'] += f" · [ROOT.Char.MakeScope.ScriptValue('kehillah_post_{k}_piety{suffix}_value')|2] [piety_i]/month"
-            loc[f'kehillah_business_{k}_opportunity'] = f"{b['title']} has an eligible household. Appoint in Posts to support {b['pillar'].title()}."
+            loc[f'kehillah_business_{k}_opportunity'] = f"{b['title']} has someone eligible. Appoint in Posts to support {b['pillar'].title()}."
         else:
             for n, row in enumerate(b['track'] + b['extra']):
                 for stage, premium in [('practiced', .1), ('seasoned', .2)]:
