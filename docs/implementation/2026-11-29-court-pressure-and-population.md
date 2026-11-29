@@ -103,6 +103,16 @@
 - **Room on the Households panel.** That GUI was being edited by the posts session. Room shows in the families and crowded rows and on the Synagogue instead.
 - **Authority has no bar of its own.** It is a breakdown row and a closing-screen line, as agreed.
 
+## First live test (Daniel, 2026-11-29)
+
+The game was booted at 02:09, during the build, so it ran on hot-reloaded files. Most court lines in that `error.log` come from half-written files (unknown triggers, missing loc keys) and do not recur after a full restart. Found and fixed:
+- **Blank names in the response line** ("ERROR:[kbd_response_loser.GetFirstName]"). Custom loc cannot see the event's saved scopes. The loser and winner, and the two cast litigants, are now also kept as variables on the leader (`kehillah_court_response_loser`/`_winner`, `kehillah_court_cast_a`/`_b`), and the lines read those.
+- **The alert stayed up after a sitting.** It now hides while the Bet Din is on cooldown, since the planner can do nothing then.
+- **The Shtadlan was the appellant** and was offered to argue against himself. That option is now hidden when the two are the same person. Debug `.6` no longer picks a councillor.
+- **`kehillah_court_debug.1` printed blank numbers,** because `debug_log` does not fill in bracketed values. It is now a popup showing the numbers.
+
+**Open: pressure against the cooldown.** The Bet Din sits every 3 years (1 under Scholarly leadership), with 3 cases a sitting. Growth of 1 + 0.5 a family is 36+ over one cooldown for five families, while a sitting of three good rulings relieves 30. The backlog ratchets up between sittings unless most rulings are great. Calibration needs Daniel's call.
+
 ## Live checklist (for Daniel; a test save)
 
 1. **Boot and baseline.** Boot `bm_1066_kehillah_worms`, play `d_kehillah_worms`, and hover Stability.
