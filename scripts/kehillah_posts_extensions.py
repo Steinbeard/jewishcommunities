@@ -20,6 +20,9 @@ def planning_gui(posts):
  margin = {{ 8 6 }}
  spacing = 3
  background = {{ using = Background_Area_Dark }}
+ # 2026-11-29 live sweep: cards were content-sized (~340, the Copyist's long
+ # line made it wider); a 468-wide strut gives every card 484 (8 + 468 + 8).
+ widget = {{ size = {{ 468 0 }} }}
  text_single = {{ layoutpolicy_horizontal = expanding align = left|nobaseline text = "kehillah_post_{k}_plan_title" using = Font_Size_Medium }}
  text_multi = {{ max_width = 468 autoresize = yes align = left|nobaseline text = "kehillah_post_{k}_where" using = Font_Size_Small }}
  text_multi = {{ max_width = 468 autoresize = yes align = left|nobaseline text = "kehillah_post_{k}_plan_benefit" using = Font_Size_Small }}
@@ -45,9 +48,9 @@ def planning_gui(posts):
  spacing = 6
  ignoreinvisible = yes
  text_multi = { max_width = 496 autoresize = yes text = "kehillah_posts_planning_intro" using = Font_Size_Small }
- scrollbox = { size = { 504 390 }
+ scrollbox = { size = { 504 450 }
   blockoverride "scrollbox_content" { vbox = { spacing = 8 ignoreinvisible = yes
-''' + rows + ' } }\n }\n}\n'
+''' + rows + ' widget = { size = { 10 120 } }\n } }\n }\n}\n'  # round 5: last card stayed cut at full scroll
 
 
 def build_posts_extensions(catalog, write, loc):

@@ -480,9 +480,9 @@ def business_gui(b):
   visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
   datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
  }}
- text_single = {{ position = {{ 66 6 }} size = {{ 296 22 }} autoresize = no align = left|nobaseline text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
- text_single = {{ position = {{ 66 28 }} size = {{ 296 18 }} autoresize = no align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
- text_multi = {{ position = {{ 66 46 }} size = {{ 296 32 }} autoresize = no align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
+ text_single = {{ position = {{ 66 4 }} size = {{ 296 20 }} autoresize = no align = left|nobaseline text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
+ text_single = {{ position = {{ 66 24 }} size = {{ 296 18 }} autoresize = no align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
+ text_multi = {{ position = {{ 66 42 }} max_width = 296 autoresize = yes align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
  widget = {{
   position = {{ 366 6 }}
   size = {{ 110 68 }}
@@ -539,12 +539,15 @@ def roster_gui(businesses):
  text_multi = { visible = "[Not(DataModelHasItems(Title.MakeScope.GetList('kehillah_businesses')))]" max_width = 496 autoresize = yes text = "kehillah_businesses_none" }
  scrollbox = {
   visible = "[Not(GetVariableSystem.Exists('kehillah_posts_plan'))]"
-  size = { 504 390 }
+  size = { 504 450 }
   blockoverride "scrollbox_content" {
    vbox = {
     spacing = 6
     ignoreinvisible = yes
 """ + rows + """
+    # 2026-11-29 live sweep, round 3: the last row stayed half-clipped at full
+    # scroll, so the scroll range runs on past it.
+    widget = { size = { 10 60 } }
    }
   }
  }

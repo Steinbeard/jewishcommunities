@@ -1,5 +1,19 @@
 # Roadmap
 
+**Live sweep 2026-11-29, Daniel's request; six Sonnet rounds, all found UI bugs FIXED and re-verified live:** [the log](docs/testing/2026-11-29-live-test-sweep.md) and [downscaled screenshots](docs/testing/screenshots/2026-11-29-live-sweep/). Fixed:
+- the Posts tab (buttons over text, drifting columns, last row and last Plan card cut, uneven cards);
+- the red "Requires" lines;
+- offices missing from building tooltips;
+- six raw-key loc typos;
+- the Community header jumping between tabs;
+- stale household and advice text;
+- the error floods: `cp:` council links (148–178), `change_variable` on unset sparks (28), the no-mother founding news (30) and 54 files without a BOM.
+
+**Open for Daniel:**
+- the regional news toast flood in the first winter;
+- court-window clutter at full build-out (an Offices pane);
+- pre-existing crisis-phase, rival-credit and yeshiva-tenet errors.
+
 **Posts open to every courtier SOURCE BUILT 2026-11-29, Daniel's request; live test UNRUN:** [the spec](docs/spec/2026-11-29-posts-open-to-all-courtiers.md) supersedes the Ba'al Bayit-only rule. Any Jewish adult courtier may hold one of the fourteen household posts, one per person. A member of a registered household (head, wife or son) still earns that household its livelihood and shares one post with the rest of the household. Anyone else runs the premises for its output only. The AI prefers household members. 32 focused checks pass; xTiger adds no finding.
 
 **Communal offices SOURCE BUILT 2026-11-29, Daniel's request; live test UNRUN:** [the spec](docs/spec/2026-11-29-communal-offices.md) adds 46 native court positions, one for each Quarter building, upgrade tier and internal building that had no post (Shammash, Chazzan, Darshan, Ne'eman, Bodek, Gatekeeper, Gabbai of the Kuppah, Keeper of Books, and more), generated from `scripts/kehillah_office_catalog.json`. Any adult same-faith courtier may hold one office, so the posts do not compete for the few households. Each gives an aptitude-scaled native modifier, and Stability/Greatness offices add a small pillar term to the buildings row while filled. Offices are non-political (excluded from the civic trigger). xTiger adds no finding. [Test checklist](docs/testing/2026-11-29-communal-offices-test-checklist.md). Open: balance, candidacy notables, an Offices pane, real icons.
