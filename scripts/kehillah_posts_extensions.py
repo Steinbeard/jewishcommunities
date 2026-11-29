@@ -45,7 +45,7 @@ def planning_gui(posts):
  spacing = 6
  ignoreinvisible = yes
  text_multi = { max_width = 496 autoresize = yes text = "kehillah_posts_planning_intro" using = Font_Size_Small }
- scrollbox = { size = { 504 500 }
+ scrollbox = { size = { 504 460 }
   blockoverride "scrollbox_content" { vbox = { spacing = 8 ignoreinvisible = yes
 ''' + rows + ' } }\n }\n}\n'
 

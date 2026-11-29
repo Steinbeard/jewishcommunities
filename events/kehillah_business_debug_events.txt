@@ -1,5 +1,5 @@
 ﻿# Console only, disposable campaign. .1 report; .2 prepare Dyers' premises;
-# .3 hire a valid Ba'al Bayit natively; .4 revoke; .5 report a second refresh.
+# .3 hire natively (a household member first); .4 revoke; .5 report a second refresh.
 namespace = kehillah_business_debug
 
 kehillah_business_debug.1 = {
@@ -16,10 +16,14 @@ kehillah_business_debug.1 = {
 				limit = { exists = var:kehillah_business_dyers_operator }
 				var:kehillah_business_dyers_operator = {
 					save_scope_as = business_operator
-					house = {
-						save_scope_value_as = { name = business_family_wealth value = var:kehillah_household_wealth }
-						save_scope_value_as = { name = business_family_category value = var:kehillah_household_assignment }
-						save_scope_value_as = { name = business_family_seats value = var:kehillah_household_seats }
+					# 2026-11-29: a post holder may have no house, or a house outside the register.
+					if = {
+						limit = { house ?= { has_variable = kehillah_household_wealth } }
+						house = {
+							save_scope_value_as = { name = business_family_wealth value = var:kehillah_household_wealth }
+							save_scope_value_as = { name = business_family_category value = var:kehillah_household_assignment }
+							save_scope_value_as = { name = business_family_seats value = var:kehillah_household_seats }
+						}
 					}
 				}
 			}
@@ -51,10 +55,19 @@ kehillah_business_debug.3 = {
 	immediate = {
 		kehillah_household_refresh_effect = yes
 		clear_saved_scope = business_candidate
+		primary_title = { save_scope_as = business_title }
+		# A household member first (the seat check is about them); anyone eligible otherwise.
 		random_courtier = {
-			limit = { can_be_employed_as = kehillah_business_dyers_position }
+			limit = { can_be_employed_as = kehillah_business_dyers_position kehillah_business_household_member_of_trigger = { TITLE = scope:business_title } }
 			save_scope_as = business_candidate
 			house = { save_scope_value_as = { name = business_seats_before value = var:kehillah_household_seats } }
+		}
+		if = {
+			limit = { NOT = { exists = scope:business_candidate } }
+			random_courtier = {
+				limit = { can_be_employed_as = kehillah_business_dyers_position }
+				save_scope_as = business_candidate
+			}
 		}
 		if = {
 			limit = { exists = scope:business_candidate NOT = { employs_court_position = kehillah_business_dyers_position } }
@@ -62,7 +75,11 @@ kehillah_business_debug.3 = {
 			kehillah_household_refresh_effect = yes
 			if = { limit = { kehillah_business_dyers_staffed_trigger = yes } debug_log = "BUSINESS hire PASS" }
 			else = { debug_log = "BUSINESS hire FAIL" }
-			if = { limit = { scope:business_candidate.house = { var:kehillah_household_seats = scope:business_seats_before } } debug_log = "BUSINESS political-seat isolation PASS" }
+			if = {
+				limit = { NOT = { exists = scope:business_seats_before } }
+				debug_log = "BUSINESS political-seat isolation UNRUN candidate outside the households"
+			}
+			else_if = { limit = { scope:business_candidate.house = { var:kehillah_household_seats = scope:business_seats_before } } debug_log = "BUSINESS political-seat isolation PASS" }
 			else = { debug_log = "BUSINESS political-seat isolation FAIL" }
 		}
 		else = { debug_log = "BUSINESS hire UNRUN no eligible free household or already staffed" }

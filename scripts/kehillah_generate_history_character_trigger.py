@@ -32,5 +32,5 @@ lines = [
 ]
 lines += [f"\t\tthis = character:{key}" for key in ids]
 lines += ["\t}", "}", ""]
-OUT.write_text("\n".join(lines), encoding="utf-8")
+OUT.write_text("\n".join(lines), encoding="utf-8-sig")  # 2026-11-29: CK3 wants a BOM
 print(f"{len(ids)} characters -> {OUT}")

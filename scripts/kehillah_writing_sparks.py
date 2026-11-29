@@ -763,7 +763,9 @@ def effects() -> str:
         # 2026-11-25: a lifetime tally, which some historical Great Work
         # paths ask for (landmarks.deeds).
         out += [f"kehillah_spark_from_deed_{deed}_effect = {{",
-                f"\tchange_variable = {{ name = kehillah_deed_{deed}_count add = 1 }}",
+                # 2026-11-29 live sweep: change_variable on an unset variable logs
+                # an error, so count up from the reader value instead.
+                f"\tset_variable = {{ name = kehillah_deed_{deed}_count value = {{ value = kehillah_deed_{deed}_count_value add = 1 }} }}",
                 "\tif = {",
                 f"\t\tlimit = {{ kehillah_sefer_can_write_trigger = yes {cond} }}",
                 f"\t\trandom = {{ chance = {chance}",
@@ -819,7 +821,7 @@ def effects() -> str:
         # A mastered commentary: craft for the discipline, a little more Rabbi
         # experience, and a popup naming both.
         out += [f"kehillah_spark_commentary_{disc}_effect = {{",
-                f"\tchange_variable = {{ name = kehillah_commentaries_{disc} add = 1 }}",
+                f"\tset_variable = {{ name = kehillah_commentaries_{disc} value = {{ value = kehillah_spark_{disc}_commentaries_value add = 1 }} }}",
                 f"\tset_variable = {{ name = kehillah_spark_just_craft value = flag:{disc} days = 5 }}",
                 f"\tif = {{ limit = {{ has_trait = kehillah_rabbi_trait }} add_trait_xp = {{ trait = kehillah_rabbi_trait track = {disc} value = {CRAFT_XP} }} }}",
                 "\t" + toast("craft", disc),

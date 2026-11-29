@@ -458,35 +458,47 @@ def business_gui(b):
  }}
 }}
 """
-    # 2026-11-29: rows fit the 500-unit area the Quarter window leaves uncovered; a
-    # fixed-width text column with top-left icon, no blank rows between lines.
+    # 2026-11-29: rows fit the 500-unit area the Quarter window leaves uncovered.
+    # Live test (2026-11-29 sweep): the right-anchored controls landed mid-row over
+    # the text, so the row is now one fixed-width hbox: picture 52, text 298,
+    # controls 110 (6 + 52 + 8 + 298 + 8 + 110 = 482 of 484). No anchors, no expand.
     return controls + f""" type kehillah_business_row_{k} = widget {{
  size = {{ 484 80 }}
  background = {{ using = Background_Area_Dark }}
  datacontext = "[GetCourtPositionType('{pos}')]"
- icon = {{
-  position = {{ 10 10 }}
-  size = {{ 40 40 }}
-  visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
-  texture = "gfx/interface/icons/court_position_types/{pos}.dds"
-  alwaystransparent = yes
+ hbox = {{
+  position = {{ 6 0 }}
+  size = {{ 476 80 }}
+  spacing = 8
+  widget = {{
+   size = {{ 52 52 }}
+   icon = {{
+    position = {{ 6 6 }}
+    size = {{ 40 40 }}
+    visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
+    texture = "gfx/interface/icons/court_position_types/{pos}.dds"
+    alwaystransparent = yes
+   }}
+   portrait_head_small = {{
+    size = {{ 52 52 }}
+    visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
+    datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
+   }}
+  }}
+  vbox = {{
+   size = {{ 298 70 }}
+   layoutpolicy_horizontal = fixed
+   spacing = 1
+   text_single = {{ layoutpolicy_horizontal = expanding max_width = 298 align = left|nobaseline text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
+   text_single = {{ layoutpolicy_horizontal = expanding max_width = 298 align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
+   text_multi = {{ layoutpolicy_horizontal = expanding max_width = 298 autoresize = yes align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
+   expand = {{}}
+  }}
+  widget = {{
+   size = {{ 110 70 }}
+   kehillah_business_controls_{k} = {{ parentanchor = vcenter }}
+  }}
  }}
- portrait_head_small = {{
-  position = {{ 4 4 }}
-  size = {{ 52 52 }}
-  visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
-  datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
- }}
- vbox = {{
-  position = {{ 62 6 }}
-  size = {{ 300 68 }}
-  spacing = 1
-  text_single = {{ layoutpolicy_horizontal = expanding align = left|nobaseline text = "kehillah_business_label_{k}" using = Font_Size_Medium }}
-  text_single = {{ layoutpolicy_horizontal = expanding align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
-  text_multi = {{ max_width = 300 autoresize = yes align = left|nobaseline text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
-  expand = {{}}
- }}
- kehillah_business_controls_{k} = {{ parentanchor = right|vcenter position = {{ -10 0 }} }}
 }}
 type kehillah_business_inspector_{k} = vbox {{
  visible = "[DomicileBuilding.HasParameter('kehillah_business_{k}')]"
@@ -538,7 +550,7 @@ def roster_gui(businesses):
  text_multi = { visible = "[Not(DataModelHasItems(Title.MakeScope.GetList('kehillah_businesses')))]" max_width = 496 autoresize = yes text = "kehillah_businesses_none" }
  scrollbox = {
   visible = "[Not(GetVariableSystem.Exists('kehillah_posts_plan'))]"
-  size = { 504 540 }
+  size = { 504 460 }
   blockoverride "scrollbox_content" {
    vbox = {
     spacing = 6
