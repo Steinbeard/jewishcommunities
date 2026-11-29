@@ -1,0 +1,38 @@
+﻿# =====================================================================
+# Bet Din planner options (2026-11-29, Daniel's request: "look into how
+# vanilla activities add extra amenities and do one as a test"). The
+# options themselves are in common/activities/activity_types/
+# kehillah_bet_din_conference.txt (kehillah_bet_din_option_length).
+# =====================================================================
+
+# Extra Piety, on top of kehillah_bet_din_host_piety_cost (100), for a
+# longer sitting. Monday and Thursday hears 4 cases; a full week hears 5.
+# First-pass numbers: a longer sitting should be a real Piety decision.
+kehillah_bet_din_length_two_days_piety_cost = 75
+kehillah_bet_din_length_full_week_piety_cost = 175
+
+# AI leaders choose a longer sitting only with Piety to spare (the base
+# cost, the option's cost, and a reserve).
+kehillah_bet_din_length_ai_two_days_piety = 400
+kehillah_bet_din_length_ai_full_week_piety = 700
+
+# Scope: the sitting (activity), inside the involved_activity block of
+# kehillah_bet_din_record_case_result_effect. A sitting's score is the sum
+# of its cases' tier values (great 2, good 1, poor -1), and the session
+# thresholds (landmark 5, strong 3, adequate 1) assume three cases. Each
+# case therefore counts 3 / cases-in-the-sitting: 1 for a single day,
+# 0.75 for Monday and Thursday, 0.6 for a full week. The progress bar
+# (gui/activity_window_widgets/kehillah_bet_din_progress.gui, max 5) and
+# the thresholds stay as they are. A sitting with no length variable (one
+# begun before this option existed, or a console-fired case) counts 1.
+kehillah_bet_din_case_score_scale_value = {
+	value = 1
+	if = {
+		limit = {
+			exists = var:kehillah_bet_din_docket_length
+			var:kehillah_bet_din_docket_length > 0
+		}
+		value = 3
+		divide = var:kehillah_bet_din_docket_length
+	}
+}
