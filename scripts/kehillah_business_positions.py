@@ -393,7 +393,7 @@ def business_gui(b):
  spacing = 4
  ignoreinvisible = yes
  button_standard = {{
-  size = {{ 130 28 }}
+  size = {{ 110 28 }}
   visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]"
   enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]"
   text = "kehillah_businesses_appoint"
@@ -404,8 +404,8 @@ def business_gui(b):
   visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
   datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
   spacing = 4
-  button_standard = {{ size = {{ 130 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_replace" onclick = "[CourtPosition.OpenReplaceWindow]" }}
-  button_standard = {{ size = {{ 130 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_dismiss" onclick = "[CourtPosition.OpenRevokeConfirmation]" }}
+  button_standard = {{ size = {{ 110 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_replace" onclick = "[CourtPosition.OpenReplaceWindow]" }}
+  button_standard = {{ size = {{ 110 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_dismiss" onclick = "[CourtPosition.OpenRevokeConfirmation]" }}
  }}
 }}
 """
@@ -415,7 +415,7 @@ def business_gui(b):
  datacontext = "[GetCourtPositionType('{pos}')]"
  hbox = {{
   position = {{ 8 6 }}
-  size = {{ 480 92 }}
+  size = {{ 460 92 }}
   spacing = 10
   ignoreinvisible = yes
   icon = {{
