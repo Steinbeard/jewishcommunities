@@ -474,9 +474,12 @@ def business_gui(b):
   texture = "gfx/interface/icons/court_position_types/{pos}.dds"
   alwaystransparent = yes
  }}
+ # 2026-11-29 (Daniel): resizing portrait_head_small clipped through the row
+ # border, because its inner 80x100 portrait keeps its size and is bottom-
+ # anchored. Keep the native 85x90 widget and scale it: 51x54, top at 10.
  portrait_head_small = {{
-  position = {{ 6 14 }}
-  size = {{ 52 52 }}
+  position = {{ 6 16 }}
+  scale = 0.6
   visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
   datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]"
  }}
@@ -498,7 +501,9 @@ type kehillah_business_inspector_{k} = vbox {{
  text_multi = {{ max_width = 480 autoresize = yes text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
  text_single = {{ visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]" text = "kehillah_post_{k}_progress" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
  hbox = {{ spacing = 8
-  portrait_head_small = {{ size = {{ 64 64 }} datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]" }}
+  widget = {{ size = {{ 64 72 }}
+   portrait_head_small = {{ position = {{ 2 8 }} scale = 0.7 datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}')]" }}
+  }}
   kehillah_business_controls_{k} = {{}}
  }}
 }}
