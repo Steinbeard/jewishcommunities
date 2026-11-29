@@ -1,0 +1,201 @@
+﻿# =====================================================================
+# CASTING LITIGANTS (2026-11-29, Daniel's approved design)
+# Spec: docs/spec/2026-11-29-court-pressure-and-population.md, section 5.
+#
+# Replaces the body of kehillah_bet_din_pick_litigants_effect, the generic
+# picker 118 cases use. Cases stay random; who stands before the court is
+# no longer:
+#   - two random courtiers (it could cast the leader's own wife or son);
+#   - always from this court (a small community saw the same faces).
+#
+# The pool, as one weighted list:
+#   1. this community's courtiers, except the leading household;
+#   2. courtiers of other communities of the same faith in diplomatic
+#      range, at a lower weight (disputes between communities came before
+#      the larger court);
+#   3. failing both, a party invented for the case, created in the pool
+#      at the community's town, not into the court.
+# Never cast: a player, a ruler or adventurer, a player's spouse or close
+# family (kehillah_court_protected_party_trigger); the bench; anyone
+# already cast at this sitting, while the pool allows.
+#
+# Weights: litigant A favours hard natures, household heads and heads of
+# Struggling households; litigant B favours A's rival, someone who thinks
+# ill of A, someone of a different culture (different customs), and hard
+# natures. The reason the two were cast is kept on the activity
+# (kehillah_court_cast_reason) for one line of the case's opening text
+# (KehillahDinCastingLine).
+#
+# Scope: the convening leader, in a case's opening event.
+# =====================================================================
+
+kehillah_court_cast_litigants_effect = {
+	# Who may not be cast for this case.
+	add_to_list = kbd_cast_exclude
+	involved_activity ?= {
+		var:kehillah_bet_din_judge2 ?= { add_to_list = kbd_cast_exclude }
+		var:kehillah_bet_din_judge3 ?= { add_to_list = kbd_cast_exclude }
+		every_in_list = {
+			variable = kehillah_court_cast_this_sitting
+			add_to_list = kbd_cast_exclude
+		}
+	}
+
+	# The pool: this court, then nearby communities.
+	every_courtier = {
+		limit = { kehillah_court_castable_trigger = { LEADER = root } }
+		add_to_list = kbd_cast_pool
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			NOT = { holder = root }
+			holder = {
+				government_has_flag = government_is_kehillah
+				faith = root.faith
+				in_diplomatic_range = root
+			}
+		}
+		holder = {
+			every_courtier = {
+				limit = {
+					is_jewish_character_trigger = yes
+					kehillah_court_castable_trigger = { LEADER = root }
+				}
+				add_to_list = kbd_cast_pool
+			}
+		}
+	}
+
+	# Litigant A.
+	random_in_list = {
+		list = kbd_cast_pool
+		weight = {
+			base = 10
+			modifier = { add = 15 kehillah_court_hard_nature_trigger = yes }
+			modifier = { add = 10 kehillah_court_household_head_trigger = yes }
+			modifier = { add = 10 kehillah_court_struggling_head_trigger = yes }
+			modifier = { add = 10 any_relation = { type = rival } }
+			modifier = { factor = 0.4 NOT = { is_courtier_of = root } }
+		}
+		save_scope_as = kbd_tmp_litigant_a
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_tmp_litigant_a } }
+		kehillah_court_invent_party_effect = { SCOPE = kbd_tmp_litigant_a }
+	}
+
+	# Litigant B: of another family than A where the pool allows.
+	random_in_list = {
+		list = kbd_cast_pool
+		limit = {
+			NOT = { this = scope:kbd_tmp_litigant_a }
+			OR = {
+				NOT = { exists = dynasty }
+				NOT = { exists = scope:kbd_tmp_litigant_a.dynasty }
+				NOT = { dynasty = scope:kbd_tmp_litigant_a.dynasty }
+			}
+		}
+		weight = {
+			base = 10
+			modifier = { add = 40 has_relation_rival = scope:kbd_tmp_litigant_a }
+			modifier = { add = 20 opinion = { target = scope:kbd_tmp_litigant_a value < -20 } }
+			modifier = { add = 10 NOT = { culture = scope:kbd_tmp_litigant_a.culture } }
+			modifier = { add = 10 kehillah_court_hard_nature_trigger = yes }
+			modifier = { factor = 0.4 NOT = { is_courtier_of = root } }
+		}
+		save_scope_as = kbd_tmp_litigant_b
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_tmp_litigant_b } }
+		random_in_list = {
+			list = kbd_cast_pool
+			limit = { NOT = { this = scope:kbd_tmp_litigant_a } }
+			save_scope_as = kbd_tmp_litigant_b
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_tmp_litigant_b } }
+		kehillah_court_invent_party_effect = { SCOPE = kbd_tmp_litigant_b }
+	}
+
+	# Why these two: one line in the case's opening text.
+	involved_activity ?= {
+		set_variable = { name = kehillah_court_cast_reason value = 0 }
+		if = {
+			limit = { scope:kbd_tmp_litigant_a = { has_relation_rival = scope:kbd_tmp_litigant_b } }
+			set_variable = { name = kehillah_court_cast_reason value = 1 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					scope:kbd_tmp_litigant_a = { opinion = { target = scope:kbd_tmp_litigant_b value < -20 } }
+					scope:kbd_tmp_litigant_b = { opinion = { target = scope:kbd_tmp_litigant_a value < -20 } }
+				}
+			}
+			set_variable = { name = kehillah_court_cast_reason value = 2 }
+		}
+		else_if = {
+			limit = {
+				scope:kbd_tmp_litigant_b = {
+					exists = employer
+					NOT = { is_courtier_of = root }
+					employer = { government_has_flag = government_is_kehillah }
+				}
+			}
+			set_variable = { name = kehillah_court_cast_reason value = 3 }
+		}
+		else_if = {
+			limit = { NOT = { scope:kbd_tmp_litigant_a.culture = scope:kbd_tmp_litigant_b.culture } }
+			set_variable = { name = kehillah_court_cast_reason value = 4 }
+		}
+		else_if = {
+			limit = { scope:kbd_tmp_litigant_a = { kehillah_court_hard_nature_trigger = yes } }
+			set_variable = { name = kehillah_court_cast_reason value = 5 }
+		}
+		else_if = {
+			limit = { scope:kbd_tmp_litigant_b = { kehillah_court_hard_nature_trigger = yes } }
+			set_variable = { name = kehillah_court_cast_reason value = 6 }
+		}
+
+		set_variable = { name = kehillah_bet_din_litigant_a value = scope:kbd_tmp_litigant_a }
+		set_variable = { name = kehillah_bet_din_litigant_b value = scope:kbd_tmp_litigant_b }
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_litigant_a }
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_litigant_b }
+	}
+}
+
+# Scope: the convening leader. A party invented for the case, for a court
+# too small to supply one: a local Jew, created in the pool at the
+# community's town rather than into the court, so a thin community does
+# not fill up with strangers. Saved as scope:$SCOPE$.
+kehillah_court_invent_party_effect = {
+	kehillah_save_courtier_culture_effect = { LEADER = root }
+	if = {
+		limit = { exists = domicile.domicile_location }
+		create_character = {
+			dynasty = generate
+			age = { 25 55 }
+			gender_female_chance = 50
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			location = root.domicile.domicile_location
+			save_scope_as = $SCOPE$
+		}
+	}
+	else = {
+		# No town to stand in: the old fallback, into the court.
+		create_character = {
+			dynasty = generate
+			age = { 25 55 }
+			gender_female_chance = 50
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = $SCOPE$
+		}
+	}
+}

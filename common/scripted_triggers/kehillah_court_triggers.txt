@@ -56,3 +56,59 @@ kehillah_court_pressure_alert_trigger = {
 		}
 	}
 }
+
+# =====================================================================
+# CASTING LITIGANTS (2026-11-29, court pressure spec 5). See
+# common/scripted_effects/kehillah_court_casting_effects.txt.
+# =====================================================================
+
+# Scope: a character. Never cast as a litigant (Daniel, 2026-11-29): a
+# player, anyone who is or could be played (rulers, adventurers), and a
+# player's spouse or close family. Case effects can hurt a litigant.
+kehillah_court_protected_party_trigger = {
+	OR = {
+		is_ai = no
+		is_ruler = yes
+		any_spouse = { is_ai = no }
+		any_close_family_member = { is_ai = no }
+	}
+}
+
+# Scope: a candidate litigant. $LEADER$ = the convening leader. An adult,
+# free, not protected, not the leader or the leading household, and not
+# excluded for this case (kbd_cast_exclude: the bench and anyone already
+# cast at this sitting).
+kehillah_court_castable_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	NOT = { this = $LEADER$ }
+	NOT = { kehillah_court_protected_party_trigger = yes }
+	NOT = { is_in_list = kbd_cast_exclude }
+	NOT = {
+		AND = {
+			exists = house
+			exists = $LEADER$.house
+			house = $LEADER$.house
+		}
+	}
+}
+
+# Scope: a character. The living head of a household on any community's
+# register.
+kehillah_court_household_head_trigger = {
+	exists = house
+	house = {
+		exists = var:kehillah_household_head
+		var:kehillah_household_head = prev
+	}
+}
+
+# Scope: a character. Head of a household whose wealth is Struggling.
+kehillah_court_struggling_head_trigger = {
+	kehillah_court_household_head_trigger = yes
+	house = {
+		has_variable = kehillah_household_wealth
+		var:kehillah_household_wealth < 25
+	}
+}

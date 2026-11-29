@@ -110,69 +110,12 @@
 # ---------------------------------------------------------------------
 
 kehillah_bet_din_pick_litigants_effect = {
-	random_courtier = {
-		limit = {
-			is_adult = yes
-			is_imprisoned = no
-		}
-		save_scope_as = kbd_tmp_litigant_a
-	}
-	# 2026-10-16 soak: a small or single-family court has no second adult
-	# courtier of another dynasty, so a scope was never saved and the
-	# litigant variable stayed unset (log: "Failed to fetch variable for
-	# kehillah_bet_din_litigant_a/b"; the case text then had no names). Fall
-	# back to any other adult courtier, then to a townsperson created into
-	# the court, so both litigants always exist.
-	if = {
-		limit = { NOT = { exists = scope:kbd_tmp_litigant_a } }
-		kehillah_save_courtier_culture_effect = { LEADER = root } # 2026-11-10: local Jewish culture
-		create_character = {
-			dynasty = generate
-			age = { 25 55 }
-			gender_female_chance = 50
-			faith = root.faith
-			culture = scope:kehillah_courtier_culture
-			random_traits = yes
-			employer = root
-			save_scope_as = kbd_tmp_litigant_a
-		}
-	}
-	random_courtier = {
-		limit = {
-			is_adult = yes
-			is_imprisoned = no
-			NOT = { this = scope:kbd_tmp_litigant_a }
-			NOT = { dynasty = scope:kbd_tmp_litigant_a.dynasty }
-		}
-		save_scope_as = kbd_tmp_litigant_b
-	}
-	if = {
-		limit = { NOT = { exists = scope:kbd_tmp_litigant_b } }
-		random_courtier = {
-			limit = {
-				is_adult = yes
-				is_imprisoned = no
-				NOT = { this = scope:kbd_tmp_litigant_a }
-			}
-			save_scope_as = kbd_tmp_litigant_b
-		}
-	}
-	if = {
-		limit = { NOT = { exists = scope:kbd_tmp_litigant_b } }
-		kehillah_save_courtier_culture_effect = { LEADER = root } # 2026-11-10: local Jewish culture
-		create_character = {
-			dynasty = generate
-			age = { 25 55 }
-			gender_female_chance = 50
-			faith = root.faith
-			culture = scope:kehillah_courtier_culture
-			random_traits = yes
-			employer = root
-			save_scope_as = kbd_tmp_litigant_b
-		}
-	}
-	involved_activity = { set_variable = { name = kehillah_bet_din_litigant_a value = scope:kbd_tmp_litigant_a } }
-	involved_activity = { set_variable = { name = kehillah_bet_din_litigant_b value = scope:kbd_tmp_litigant_b } }
+	# 2026-11-29: cast by personality and relations, from this court and
+	# nearby communities, never a player or a player's family, and never
+	# the leading household (common/scripted_effects/
+	# kehillah_court_casting_effects.txt). The old body picked two random
+	# courtiers, which could cast the leader's own wife or son.
+	kehillah_court_cast_litigants_effect = yes
 }
 
 # ---------------------------------------------------------------------
@@ -4190,6 +4133,13 @@ kehillah_bet_din_advance_docket_effect = {
 			progress_activity_phase_after = { days = 1 }
 			# 2026-11-11: the next case starts with no named authority.
 			kehillah_din_clear_citation_effect = yes
+			# 2026-11-29: nor with the last case's reason for its litigants
+			# (KehillahDinCastingLine), which a case without litigants would
+			# otherwise show with blank names.
+			if = {
+				limit = { has_variable = kehillah_court_cast_reason }
+				remove_variable = kehillah_court_cast_reason
+			}
 		}
 	}
 }
