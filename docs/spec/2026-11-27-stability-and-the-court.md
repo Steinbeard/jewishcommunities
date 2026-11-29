@@ -1,4 +1,4 @@
-**Status:** PROPOSAL, 2026-11-27, Daniel's request after a gameplay review of Stability and Greatness.
+**Status:** SUPERSEDED 2026-11-29 by [court pressure and population](2026-11-29-court-pressure-and-population.md), which drops this spec's computed quarrels, neglect factor, rivalry escalation, newcomer rule, small docket and settlers' compact, and keeps its hearing guarantee, pillar separation, authority, compliance, jurisdiction effects and floor/Synagogue changes. Kept for its reasoning. Originally: PROPOSAL, 2026-11-27, Daniel's request after a gameplay review of Stability and Greatness.
 **Revised the same day** after Daniel's review: cases stay random but are weighted toward, and cast from,
 real character dynamics, instead of the first draft's stored dispute slots. **Revised again 2026-11-28**
 after a walkthrough of a founded community's first decade: a gentler untested court (§5.1), one step of
