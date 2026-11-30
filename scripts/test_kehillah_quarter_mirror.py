@@ -90,8 +90,11 @@ class QuarterMirrorTest(unittest.TestCase):
         self.assertNotIn("replace_building_effect", s)
         for k in m.PRIMARIES[:-1]:
             self.assertIn(f"upgrade_building_effect = {k}", s)
-        for k in m.PRIMARIES[1:]:
-            self.assertIn(f"downgrade_building_effect = {k}", s)
+        # downgrade_building_effect failed on the primary and destroyed it too
+        # (Daniel, live): a step down is a rebuild, then a climb.
+        self.assertNotIn("downgrade_building_effect", s)
+        self.assertIn("save_scope_value_as = { name = kh_qm_rebuild value = yes }", s)
+        self.assertIn("exists = scope:kh_qm_rebuild", s)
         for k in m.PRIMARIES:
             self.assertNotIn(f"remove_building = {k}", s)
             self.assertNotIn(f"add_building = {k}", s)

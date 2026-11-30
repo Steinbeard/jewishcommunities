@@ -93,7 +93,10 @@ Daniel suggested that the district's top-level building should be the Synagogue.
 
 **Safety net.** If the district ever has no primary (laid out empty, or a failed tier change), the sync removes the district and lays it out again once. That path was live-proven in round 2. The sync then climbs back and re-places the yeshiva if the Quarter has one. A global flag prevents recursion.
 
-**Live status.**
-- **Upgrade: PASS** (Daniel).
-- **Downgrade and the rebuild guard: UNRUN.** `kehillah_qm_debug.4` lowers the Synagogue to test the downgrade.
+**Live status (Daniel, fresh game, 21:20).**
+- **Boot climb to Sha'ar HaShamayim: PASS.**
+- **Tracks survive every rebuild: PASS.**
+- **`downgrade_building_effect` on the primary: FAIL.** It logs "cannot be constructed" and destroys the primary, just like `replace_building_effect`. The rebuild guard caught each of three step-downs: V→IV, IV→III and III→II all ended on the right tier.
+- **Fix:** the sync no longer calls the downgrade. A step down asks for the rebuild directly: the district is laid out again at tier I and climbs back. The outcome is the same, without the error.
+- The rebuild-based step-down itself is not yet re-run live.
 

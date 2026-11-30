@@ -229,7 +229,11 @@ def ensure_primary():
     for target in reversed(range(1, n + 1)):
         head = "if" if target == n else ("else" if target == 1 else "else_if")
         cond = f"\t\tlimit = {{ {any_community_has(dom[target - 1])} }}\n" if target > 1 else ""
-        body = "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j]} }} downgrade_building_effect = {keys[j]} }}\n" for j in reversed(range(target, n)))
+        # Too high: downgrade_building_effect fails on a primary and destroys it
+        # (Daniel, live 2026-11-29), so ask for a rebuild instead: the district
+        # is laid out again at tier I and the next pass climbs to the target.
+        body = (f"\t\tif = {{ limit = {{ has_building_or_higher = {keys[target]} }} save_scope_value_as = {{ name = kh_qm_rebuild value = yes }} }}\n"
+                if target < n else "")
         body += "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j]} }} upgrade_building_effect = {keys[j]} }}\n" for j in range(0, target - 1))
         out += f"\t{head} = {{\n{cond}{body}\t}}\n"
     return out
@@ -293,12 +297,16 @@ kehillah_quarter_mirror_sync_effect = {{
     sync += f"""			}}
 		}}
 		remove_global_variable = {FLAG}
-		# A district with no primary has no slots (laid out empty, or a failed
-		# tier change). Lay it out again once and let the next pass climb back.
+		# Rebuild once: the Synagogue must step down (no working downgrade), or
+		# the district has no primary and so no slots (laid out empty). It is
+		# laid out again at tier I and the place effect's own sync climbs back.
 		if = {{
 			limit = {{
 				NOT = {{ has_global_variable = {REBUILDING} }}
-				scope:kh_qm_province = {{ any_built_regular_district = {{ {district} NOT = {{ has_building_or_higher = {PRIMARY} }} }} }}
+				OR = {{
+					exists = scope:kh_qm_rebuild
+					scope:kh_qm_province = {{ any_built_regular_district = {{ {district} NOT = {{ has_building_or_higher = {PRIMARY} }} }} }}
+				}}
 			}}
 			set_global_variable = {REBUILDING}
 			scope:kh_qm_province = {{ random_built_regular_district = {{ limit = {{ {district} }} remove_district = yes }} }}
@@ -308,7 +316,7 @@ kehillah_quarter_mirror_sync_effect = {{
 				kehillah_place_yeshiva_map_building_effect = yes
 			}}
 			remove_global_variable = {REBUILDING}
-			debug_log = "kehillah_quarter_mirror_sync_effect: the district had no primary and was laid out again"
+			debug_log = "kehillah_quarter_mirror_sync_effect: the district was laid out again (Synagogue stepped down, or no primary)"
 		}}
 	}}
 }}

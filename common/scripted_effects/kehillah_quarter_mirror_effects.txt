@@ -22,30 +22,24 @@ kehillah_quarter_mirror_sync_effect = {
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_04 } } }
-					if = { limit = { has_building = kehillah_jewish_quarter_05 } downgrade_building_effect = kehillah_jewish_quarter_05 }
+					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_05 } save_scope_value_as = { name = kh_qm_rebuild value = yes } }
 					if = { limit = { has_building = kehillah_jewish_quarter_01 } upgrade_building_effect = kehillah_jewish_quarter_01 }
 					if = { limit = { has_building = kehillah_jewish_quarter_02 } upgrade_building_effect = kehillah_jewish_quarter_02 }
 					if = { limit = { has_building = kehillah_jewish_quarter_03 } upgrade_building_effect = kehillah_jewish_quarter_03 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_03 } } }
-					if = { limit = { has_building = kehillah_jewish_quarter_05 } downgrade_building_effect = kehillah_jewish_quarter_05 }
-					if = { limit = { has_building = kehillah_jewish_quarter_04 } downgrade_building_effect = kehillah_jewish_quarter_04 }
+					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_04 } save_scope_value_as = { name = kh_qm_rebuild value = yes } }
 					if = { limit = { has_building = kehillah_jewish_quarter_01 } upgrade_building_effect = kehillah_jewish_quarter_01 }
 					if = { limit = { has_building = kehillah_jewish_quarter_02 } upgrade_building_effect = kehillah_jewish_quarter_02 }
 				}
 				else_if = {
 					limit = { any_in_global_list = { variable = kehillah_registered_communities holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = kehillah_synagogue_02 } } }
-					if = { limit = { has_building = kehillah_jewish_quarter_05 } downgrade_building_effect = kehillah_jewish_quarter_05 }
-					if = { limit = { has_building = kehillah_jewish_quarter_04 } downgrade_building_effect = kehillah_jewish_quarter_04 }
-					if = { limit = { has_building = kehillah_jewish_quarter_03 } downgrade_building_effect = kehillah_jewish_quarter_03 }
+					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_03 } save_scope_value_as = { name = kh_qm_rebuild value = yes } }
 					if = { limit = { has_building = kehillah_jewish_quarter_01 } upgrade_building_effect = kehillah_jewish_quarter_01 }
 				}
 				else = {
-					if = { limit = { has_building = kehillah_jewish_quarter_05 } downgrade_building_effect = kehillah_jewish_quarter_05 }
-					if = { limit = { has_building = kehillah_jewish_quarter_04 } downgrade_building_effect = kehillah_jewish_quarter_04 }
-					if = { limit = { has_building = kehillah_jewish_quarter_03 } downgrade_building_effect = kehillah_jewish_quarter_03 }
-					if = { limit = { has_building = kehillah_jewish_quarter_02 } downgrade_building_effect = kehillah_jewish_quarter_02 }
+					if = { limit = { has_building_or_higher = kehillah_jewish_quarter_02 } save_scope_value_as = { name = kh_qm_rebuild value = yes } }
 				}
 				# Retired synagogue chain (2026-11-29)
 				if = { limit = { has_building = kehillah_qd_synagogue_01 } remove_building = kehillah_qd_synagogue_01 }
@@ -176,12 +170,16 @@ kehillah_quarter_mirror_sync_effect = {
 			}
 		}
 		remove_global_variable = kehillah_placing_quarter_mirror
-		# A district with no primary has no slots (laid out empty, or a failed
-		# tier change). Lay it out again once and let the next pass climb back.
+		# Rebuild once: the Synagogue must step down (no working downgrade), or
+		# the district has no primary and so no slots (laid out empty). It is
+		# laid out again at tier I and the place effect's own sync climbs back.
 		if = {
 			limit = {
 				NOT = { has_global_variable = kehillah_qm_rebuilding }
-				scope:kh_qm_province = { any_built_regular_district = { district_type = district_type:kehillah_jewish_quarter_district NOT = { has_building_or_higher = kehillah_jewish_quarter_01 } } }
+				OR = {
+					exists = scope:kh_qm_rebuild
+					scope:kh_qm_province = { any_built_regular_district = { district_type = district_type:kehillah_jewish_quarter_district NOT = { has_building_or_higher = kehillah_jewish_quarter_01 } } }
+				}
 			}
 			set_global_variable = kehillah_qm_rebuilding
 			scope:kh_qm_province = { random_built_regular_district = { limit = { district_type = district_type:kehillah_jewish_quarter_district } remove_district = yes } }
@@ -191,7 +189,7 @@ kehillah_quarter_mirror_sync_effect = {
 				kehillah_place_yeshiva_map_building_effect = yes
 			}
 			remove_global_variable = kehillah_qm_rebuilding
-			debug_log = "kehillah_quarter_mirror_sync_effect: the district had no primary and was laid out again"
+			debug_log = "kehillah_quarter_mirror_sync_effect: the district was laid out again (Synagogue stepped down, or no primary)"
 		}
 	}
 }
