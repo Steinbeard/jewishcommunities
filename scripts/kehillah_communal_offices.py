@@ -169,12 +169,7 @@ kehillah_office_pillar_large = 6
         # Neutral, not #N: the live sweep (2026-11-29) found the red line read as unmet.
         loc.append(f' {pos(o)}_desc:0 "{desc}\\n\\nRequires the #EMP {o["where"]}#!. One communal office per person."')
         loc.append(f' kehillah_office_{k}_requires_tt:0 "The community has the #EMP {o["where"]}#!"')
-        # Building tooltip line. The parameter sits on the office's building and on
-        # every higher tier of the same track (added 2026-11-29; asserted below).
-        loc.append(f' domicile_building_parameter_kehillah_office_{k}:0 "Opens communal office: {o["title"]} (court positions)"')
-    buildings_text = (ROOT / "common/domiciles/buildings/kehillah_domicile_buildings.txt").read_text(encoding="utf-8-sig")
-    for o in OFFICES:
-        assert f"kehillah_office_{o['key']} = yes" in buildings_text, f"building parameter missing for {o['key']}"
+    # Building tooltip lines come from kehillah_building_roles.py.
     write("localization/english/kehillah_communal_offices_l_english.yml", "\n".join(loc) + "\n")
 
     # GetIcon resolves gfx/interface/icons/court_position_types/<key>.dds.

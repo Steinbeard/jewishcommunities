@@ -1,5 +1,7 @@
 # Roadmap
 
+**Building tooltips list positions once (Daniel, 2026-11-29) SOURCE BUILT; live check UNRUN:** each Quarter building shows one "Unlocks:" list, and every position name opens its court-position tooltip. After changing which buildings open a position, run `python -X utf8 scripts/kehillah_building_roles.py` (before the office and post generators).
+
 **Jewish quarter district mirrors the Quarter: BUILT and LIVE-TESTED 2026-11-29 (Daniel chose fixed slots):** [the spec](docs/spec/2026-11-29-quarter-district-mirror.md) and [screenshots](docs/testing/screenshots/2026-11-29-quarter-mirror/).
 - The host-map district now shows the community's Synagogue, Market, Hekdesh, Workshops, Bankers' Row and Funduq, tier for tier, each with its own market needs. One sync effect, with the domicile as the only source of truth, runs quarterly and on every finished building.
 - The primary ("Jewish Lane") is fixed, with 7 slots.

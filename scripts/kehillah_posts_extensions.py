@@ -10,6 +10,16 @@ def good_name(g):
     return GOOD_NAMES.get(g, g.replace("_", " "))
 
 
+def parent_test(parameter):
+    """GUI test for the premises a post sits in (Craft Row keeps its own parameter)."""
+    from kehillah_building_roles import has_parameter_expr
+    subject = "DomicileBuildingSlot.GetBuilding"
+    role = parameter.removeprefix("kehillah_business_")
+    if role in (parameter, "infrastructure"):
+        return f"{subject}.HasParameter('{parameter}')"
+    return has_parameter_expr(role, subject)
+
+
 def planning_gui(posts):
     rows = ''
     for b in posts:
@@ -34,7 +44,7 @@ def planning_gui(posts):
   }}
   hbox = {{ datamodel = "[DomicileWindow.GetBuildingSlots]"
    item = {{ button_standard = {{
-    visible = "[DomicileBuildingSlot.GetBuilding.HasParameter('{b['parent_parameter']}')]"
+    visible = "[{parent_test(b['parent_parameter'])}]"
     size = {{ 170 28 }} text = "kehillah_posts_review_parent"
     onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]"
     onclick = "[GetVariableSystem.Set('show_building_panel','true')]"

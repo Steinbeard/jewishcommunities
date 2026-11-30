@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kehillah_posts_extensions import good_name
+from kehillah_building_roles import has_parameter_expr
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = json.loads((ROOT / "scripts/kehillah_business_catalog.json").read_text(encoding="utf-8"))
@@ -323,7 +324,6 @@ kehillah_business_{k}_staffed_trigger = {{
         loc[f"kehillah_business_{k}_opportunity"] = f"Someone at court can fill the vacant post at the #high {b['label']}#!."
         loc[f"kehillah_business_{k}_appoint_tt"] = f"#T Appoint: {b['title']}#!\\nAny Jewish adult at court, free and able to work. One post per person and per household; no salary.\\n\\nGiven to a member of one of the community’s households, the post also earns that household its livelihood. A household dismissed at its own request waits two years before taking another post."
         loc[f"kehillah_business_{k}_operating"] = f"[ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.GetShortUIName] · [ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.Custom('KehillahPost{k.title()}Stage')]"
-        loc[f"domicile_building_parameter_kehillah_business_{k}"] = f"Unlocks household post: {b['title']}"
         product = ", ".join(sorted({good_name(g) for row in b['track'] + b['extra'] for g in row['goods']}))
         # A post with no gold at any tier (the Scriptorium) never shows "0.00 gold".
         has_gold = any(row["income"] for row in b["track"] + b["extra"])
@@ -493,7 +493,7 @@ def business_gui(b):
  }}
 }}
 type kehillah_business_inspector_{k} = vbox {{
- visible = "[DomicileBuilding.HasParameter('kehillah_business_{k}')]"
+ visible = "[{has_parameter_expr(k)}]"
  datacontext = "[DomicileWindow.GetCharacter]"
  datacontext = "[GetCourtPositionType('{pos}')]"
  spacing = 3
@@ -508,7 +508,7 @@ type kehillah_business_inspector_{k} = vbox {{
  }}
 }}
  type kehillah_business_pin_{k} = text_single {{
- visible = "[DomicileBuilding.HasParameter('kehillah_business_{k}')]"
+ visible = "[{has_parameter_expr(k)}]"
  datacontext = "[DomicileWindow.GetCharacter]"
  text = "[Character.Custom('{name(b)}Status')]"
  using = Font_Size_Small

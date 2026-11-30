@@ -79,7 +79,7 @@ class HouseholdPostsTest(unittest.TestCase):
             self.assertIn(f'kehillah_post_{k}_plan_benefit:', loc)
             self.assertIn(f'kehillah_post_{k}_unbuilt', gui)
             self.assertIn(f'kehillah_post_{k}_unlocked_d', effects)
-            self.assertIn('Unlocks household post: ' + b['title'], loc)
+            self.assertIn(f"GetCourtPositionType('kehillah_business_{k}_position').GetName", read('localization/english/kehillah_building_roles_l_english.yml'))
         self.assertIn('DomicileWindow.SelectBuildingSlot(DomicileBuildingSlot.Self)', gui)
         self.assertNotIn('add_domicile_building', gui)
         self.assertNotIn('appoint_court_position', gui)

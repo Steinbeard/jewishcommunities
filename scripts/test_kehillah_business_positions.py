@@ -64,7 +64,7 @@ class BusinessPositionsTest(unittest.TestCase):
                 body = block(buildings, row["building"])
                 self.assertNotRegex(body, r"(?m)^\s*domicile_monthly_gold_add\s*=")
                 self.assertNotRegex(body, r"trade_good_\w+_production_add\s*=")
-                self.assertIn(f"kehillah_business_{business['key']} = yes", body)
+                self.assertRegex(body, rf"kehillah_roles__(?:\w+__)?{business['key']}(?:__\w+)? = yes")
 
     def test_tier_income_preserves_original_inheritance_and_annexes(self):
         modifiers = read(GENERATED[4])
