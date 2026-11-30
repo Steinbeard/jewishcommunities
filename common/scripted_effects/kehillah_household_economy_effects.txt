@@ -64,40 +64,47 @@ kehillah_household_change_wealth_effect = {
 # Character scope, only from quarterly pulse. 80-day guard prevents accidental
 # double settlement, including debug probes and the same-day succession refresh.
 kehillah_household_economy_quarter_effect = {
-	if = {
-		limit = { primary_title ?= { NOT = { has_variable = kehillah_household_paid_recently } } }
-		primary_title = {
-			set_variable = { name = kehillah_household_paid_recently value = yes days = 80 }
-			every_in_list = {
-				variable = kehillah_households
-				limit = { kehillah_household_economic_trigger = yes }
-				set_variable = { name = kehillah_household_wealth value = kehillah_household_next_wealth_value }
-				# With the DLC, native routes already pay the leader. Only a
-				# running route permits this small household fortune roll; no extra gold.
-				if = {
-					limit = {
-						var:kehillah_household_has_venture = 1
-						any_house_member = {
-							is_trader = yes
-							is_courtier_of = prev.var:kehillah_household_of.holder
-						}
-						var:kehillah_household_of.holder = {
-							has_dlc_feature = silk_and_silver
-							merchant_current_trade_routes_value > 0
-						}
-					}
-					kehillah_household_native_fortune_effect = yes
-				}
-				save_scope_value_as = { name = kh_household_due value = kehillah_household_due_quarter_value }
-				save_scope_value_as = { name = kh_household_retained value = kehillah_household_retained_quarter_value }
-				var:kehillah_household_of.holder = { add_gold = scope:kh_household_due }
-				var:kehillah_household_head = { add_gold = scope:kh_household_retained }
-			}
-		}
-		kehillah_resident_support_settle_effect = yes
-		kehillah_posts_practice_effect = yes
-		kehillah_household_refresh_effect = yes
+	# KE_EMP_BRANCH
+	if = { limit = { kehillah_employment_enabled_trigger = yes }
+		kehillah_employment_quarter_effect = yes
 	}
+	else = {
+		if = {
+			limit = { primary_title ?= { NOT = { has_variable = kehillah_household_paid_recently } } }
+			primary_title = {
+				set_variable = { name = kehillah_household_paid_recently value = yes days = 80 }
+				every_in_list = {
+					variable = kehillah_households
+					limit = { kehillah_household_economic_trigger = yes }
+					set_variable = { name = kehillah_household_wealth value = kehillah_household_next_wealth_value }
+					# With the DLC, native routes already pay the leader. Only a
+					# running route permits this small household fortune roll; no extra gold.
+					if = {
+						limit = {
+							var:kehillah_household_has_venture = 1
+							any_house_member = {
+								is_trader = yes
+								is_courtier_of = prev.var:kehillah_household_of.holder
+							}
+							var:kehillah_household_of.holder = {
+								has_dlc_feature = silk_and_silver
+								merchant_current_trade_routes_value > 0
+							}
+						}
+						kehillah_household_native_fortune_effect = yes
+					}
+					save_scope_value_as = { name = kh_household_due value = kehillah_household_due_quarter_value }
+					save_scope_value_as = { name = kh_household_retained value = kehillah_household_retained_quarter_value }
+					var:kehillah_household_of.holder = { add_gold = scope:kh_household_due }
+					var:kehillah_household_head = { add_gold = scope:kh_household_retained }
+				}
+			}
+			kehillah_resident_support_settle_effect = yes
+			kehillah_posts_practice_effect = yes
+			kehillah_household_refresh_effect = yes
+		}
+	}
+	# KE_EMP_END
 }
 
 # Native route income is not exposed as a reliable per-family result hook.
@@ -113,31 +120,38 @@ kehillah_household_native_fortune_effect = {
 # No-DLC venture: one independent roll per assigned family, replacing the
 # old aggregate chance. The community gets gold only on success, once.
 kehillah_household_abstract_ventures_effect = {
- if = {
-  limit = { NOT = { has_dlc_feature = silk_and_silver } primary_title ?= { NOT = { has_variable = kehillah_household_ventured_recently } } }
-  primary_title = { set_variable = { name = kehillah_household_ventured_recently value = yes days = 80 } save_scope_as = kh_venture_title }
-  save_scope_as = kh_venture_leader
-  if = { limit = { kehillah_business_factor_staffed_trigger = yes }
-   random_court_position_holder = {
-    type = kehillah_business_factor_position
-    save_scope_as = kh_venture_head
-    while = {
-     count = scope:kh_venture_leader.kehillah_household_venture_capacity_value
-     random_list = {
-      15 = {
-       if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title } } house = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_gain } } }
-       scope:kh_venture_leader = { send_interface_toast = {
-        type = event_toast_text_and_effect_good title = kehillah_economy_venture_success_t desc = kehillah_economy_venture_success_d left_icon = scope:kh_venture_head add_gold = kehillah_trade_venture_gold_value
-       } }
-      }
-      5 = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title } } house = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_loss } } } }
-      80 = { }
-     }
-    }
-   }
-  }
-  kehillah_household_refresh_effect = yes
- }
+	# KE_EMP_BRANCH
+	if = { limit = { kehillah_employment_enabled_trigger = yes }
+		# Actual loans/routes keep their existing transactions; no generic seasonal gold payout.
+	}
+	else = {
+		if = {
+			limit = { NOT = { has_dlc_feature = silk_and_silver } primary_title ?= { NOT = { has_variable = kehillah_household_ventured_recently } } }
+			primary_title = { set_variable = { name = kehillah_household_ventured_recently value = yes days = 80 } save_scope_as = kh_venture_title }
+			save_scope_as = kh_venture_leader
+			if = { limit = { kehillah_business_factor_staffed_trigger = yes }
+				random_court_position_holder = {
+					type = kehillah_business_factor_position
+					save_scope_as = kh_venture_head
+					while = {
+						count = scope:kh_venture_leader.kehillah_household_venture_capacity_value
+						random_list = {
+							15 = {
+								if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title } } house = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_gain } } }
+								scope:kh_venture_leader = { send_interface_toast = {
+										type = event_toast_text_and_effect_good title = kehillah_economy_venture_success_t desc = kehillah_economy_venture_success_d left_icon = scope:kh_venture_head add_gold = kehillah_trade_venture_gold_value
+									} }
+							}
+							5 = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title } } house = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_loss } } } }
+							80 = { }
+						}
+					}
+				}
+			}
+			kehillah_household_refresh_effect = yes
+		}
+	}
+	# KE_EMP_END
 }
 
 # Fair success replaces the direct Affluence moment, and names its beneficiary.
@@ -191,6 +205,14 @@ kehillah_household_credit_loss_effect = {
 # AI uses the same capacity validation as players and stays at Ordinary
 # assessment. No special merchant government or DLC is needed.
 kehillah_household_economy_ai_effect = {
-	kehillah_business_auto_staff_effect = yes
-	kehillah_household_refresh_effect = yes
+	# KE_EMP_BRANCH
+	if = { limit = { kehillah_employment_enabled_trigger = yes }
+		kehillah_employment_auto_staff_effect = yes
+		kehillah_business_refresh_effect = yes
+	}
+	else = {
+		kehillah_business_auto_staff_effect = yes
+		kehillah_household_refresh_effect = yes
+	}
+	# KE_EMP_END
 }

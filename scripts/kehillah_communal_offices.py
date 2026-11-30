@@ -185,3 +185,5 @@ kehillah_office_pillar_large = 6
 
 if __name__ == "__main__":
     main()
+    from kehillah_employment import generate
+    generate() # Keep the experimental economy overlay after regeneration.

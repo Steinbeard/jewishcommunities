@@ -341,7 +341,7 @@
 					onclick = "[GetVariableSystem.Clear( 'bookmark_disciples' )]"
 					onclick = "[GetVariableSystem.Clear( 'bookmark_debtors' )]"
 					onclick = "[GetVariableSystem.Clear( 'bookmark_artifacts' )]"
-					onclick = "[GetScriptedGui('kehillah_economy_refresh').Execute(GuiScope.SetRoot( GetPlayer.MakeScope ).End)]"
+					onclick = "[GetScriptedGui('kehillah_economy_refresh').Execute(GuiScope.SetRoot( DomicileWindow.GetCharacter.MakeScope ).End)]"
 					onclick = "[GetVariableSystem.Set( 'kehillah_households_panel_open', 'yes' )]"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_businesses_tab' )]"
 					tooltip = "kehillah_economy_open_tt"
@@ -2344,7 +2344,8 @@
 	}
 	widget = {
 		name = "kehillah_domicile_households"
-		visible = "[And(DomicileWindow.GetCharacter.IsLocalPlayer,GetVariableSystem.Exists('kehillah_households_panel_open'))]"
+		# 2026-11-29: shown for any community's Quarter (view only outside your own).
+		visible = "[And(DomicileWindow.GetCharacter.GetGovernment.IsType('kehillah_government'),GetVariableSystem.Exists('kehillah_households_panel_open'))]"
 		parentanchor = left
 		allow_outside = yes
 		size = { 600 690 }
@@ -2364,6 +2365,9 @@
 				blockoverride "header_text" { text = "kehillah_economy_header" max_width = 452 }
 				blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" }
 			}
+			kehillah_employment_body = { visible = "[GetScriptedGui('kehillah_employment_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" }
+			vbox = {
+			 visible = "[Not(GetScriptedGui('kehillah_employment_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End))]"
 			hbox = {
 				spacing = 8
 				button_standard = { size = { 244 28 } text = "kehillah_businesses_households" down = "[Not(GetVariableSystem.Exists('kehillah_businesses_tab'))]" onclick = "[GetVariableSystem.Clear('kehillah_businesses_tab')]" }
@@ -2371,6 +2375,7 @@
 			}
 			kehillah_household_economy_body = { visible = "[Not(GetVariableSystem.Exists('kehillah_businesses_tab'))]" }
 			kehillah_business_roster = { visible = "[GetVariableSystem.Exists('kehillah_businesses_tab')]" }
+			} # Legacy economy body
 			# 2026-11-29 live sweep: pins the content to the top, so the header
 			# and tab buttons stay put when the tabs change height.
 			expand = {}
@@ -2379,7 +2384,7 @@
 
 	button_standard = {
 		# 2026-11-29: hidden while a side panel or the building panel is open, where it covered their buttons.
-		visible = "[And(And(DomicileWindow.GetCharacter.IsLocalPlayer,DomicileWindow.GetCharacter.GetGovernment.IsType('kehillah_government')),Not(Or(GetVariableSystem.Exists('show_building_panel'),Or(GetVariableSystem.Exists('kehillah_households_panel_open'),GetVariableSystem.Exists('kehillah_lib_panel_open')))))]"
+		visible = "[And(DomicileWindow.GetCharacter.GetGovernment.IsType('kehillah_government'),Not(Or(GetVariableSystem.Exists('show_building_panel'),Or(GetVariableSystem.Exists('kehillah_households_panel_open'),GetVariableSystem.Exists('kehillah_lib_panel_open')))))]"
 		datacontext = "[DomicileWindow.GetCharacter]"
 		parentanchor = bottom|right
 		position = { -25 -12 }
@@ -2394,7 +2399,7 @@
 		onclick = "[GetVariableSystem.Clear('bookmark_followers')]"
 		onclick = "[GetVariableSystem.Clear('bookmark_disciples')]"
 		onclick = "[GetVariableSystem.Clear('bookmark_patrons')]"
-		onclick = "[GetScriptedGui('kehillah_economy_refresh').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+		onclick = "[GetScriptedGui('kehillah_economy_refresh').Execute(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
 		onclick = "[GetVariableSystem.Set('kehillah_households_panel_open','yes')]"
 		onclick = "[GetVariableSystem.Set('kehillah_businesses_tab','yes')]"
 	}
@@ -4550,7 +4555,7 @@ types DomicileWindowTypes {
 
 				button_standard = {
 					size = { 150 30 }
-					visible = "[And(DomicileWindow.GetCharacter.IsLocalPlayer,DomicileBuilding.HasParameter('kehillah_household_management'))]"
+					visible = "[And(DomicileWindow.GetCharacter.GetGovernment.IsType('kehillah_government'),DomicileBuilding.HasParameter('kehillah_household_management'))]"
 					text = "kehillah_economy_header"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
 					onclick = "[GetVariableSystem.Clear( 'show_building_panel' )]"
@@ -4560,7 +4565,7 @@ types DomicileWindowTypes {
 					onclick = "[GetVariableSystem.Clear( 'bookmark_disciples' )]"
 					onclick = "[GetVariableSystem.Clear( 'bookmark_debtors' )]"
 					onclick = "[GetVariableSystem.Clear( 'bookmark_artifacts' )]"
-					onclick = "[GetScriptedGui('kehillah_economy_refresh').Execute(GuiScope.SetRoot( GetPlayer.MakeScope ).End)]"
+					onclick = "[GetScriptedGui('kehillah_economy_refresh').Execute(GuiScope.SetRoot( DomicileWindow.GetCharacter.MakeScope ).End)]"
 					onclick = "[GetVariableSystem.Set( 'kehillah_households_panel_open', 'yes' )]"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_businesses_tab' )]"
 				}

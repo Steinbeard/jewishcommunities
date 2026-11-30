@@ -1,0 +1,57 @@
+
+# Counts use the same adult resident cohort as the People list; no household gate.
+kehillah_employment_adults_value = { value = 0 every_courtier = { limit = { is_adult = yes is_jewish_character_trigger = yes } add = 1 } }
+kehillah_employment_workers_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes } add = 1 } }
+kehillah_employment_employed_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes kehillah_employment_has_job_trigger = yes } add = 1 } }
+kehillah_employment_grace_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_has_job_trigger = yes } has_variable = kehillah_employment_arrival_grace } add = 1 } }
+kehillah_employment_unemployed_value = { value = kehillah_employment_workers_value subtract = kehillah_employment_employed_value subtract = kehillah_employment_grace_value min = 0 }
+kehillah_employment_funding_value = { value = 1 if = { limit = { primary_title ?= { has_variable = kehillah_employment_funding } } value = primary_title.var:kehillah_employment_funding } min = 0 max = 1 }
+kehillah_employment_wages_value = { value = kehillah_employment_employed_value multiply = kehillah_employment_wage_month }
+kehillah_employment_upkeep_value = { value = kehillah_employment_adults_value multiply = kehillah_employment_upkeep_month }
+kehillah_employment_surplus_value = { value = kehillah_employment_gold_value subtract = kehillah_employment_wages_value subtract = kehillah_employment_upkeep_value }
+kehillah_employment_relief_value = {
+ value = kehillah_employment_adults_value subtract = kehillah_employment_employed_value
+ add = { value = 1 subtract = kehillah_employment_funding_value multiply = kehillah_employment_employed_value }
+ multiply = kehillah_employment_relief_month
+ multiply = { value = 1 subtract = { value = kehillah_employment_care_value divide = 200 max = 0.5 } }
+ min = 0
+}
+kehillah_employment_giving_value = { value = kehillah_employment_surplus_value min = 0 multiply = 0.1 min = kehillah_employment_relief_value }
+kehillah_employment_retained_value = { value = kehillah_employment_surplus_value subtract = kehillah_employment_giving_value }
+kehillah_employment_security_value = {
+ value = 0
+ if = { limit = { kehillah_employment_workers_value > 0 }
+  value = kehillah_employment_employed_value divide = kehillah_employment_workers_value multiply = kehillah_employment_funding_value multiply = 120
+ }
+}
+kehillah_employment_hardship_value = { value = kehillah_employment_unemployed_value add = { value = 1 subtract = kehillah_employment_funding_value multiply = kehillah_employment_employed_value } multiply = 6 }
+kehillah_employment_context_value = {
+ value = 0
+ add = kehillah_bd_charter_economic_privileges_value
+ add = kehillah_bd_charter_construction_value
+ add = kehillah_bd_charter_market_access_value
+ add = kehillah_bd_war_prosperity_value
+ add = kehillah_bd_restrictions_prosperity_value
+ add = kehillah_bd_debts_prosperity_value
+ min = -100 max = 100
+}
+kehillah_employment_baseline_value = {
+ value = 150 add = kehillah_employment_affluence_value add = kehillah_employment_security_value subtract = kehillah_employment_hardship_value add = kehillah_employment_context_value min = 0 max = 1000
+}
+kehillah_employment_available_cash_value = { value = gold min = 0 }
+kehillah_employment_upkeep_quarter_value = { value = kehillah_employment_upkeep_value multiply = 3 max = kehillah_employment_available_cash_value }
+kehillah_employment_payable_workers_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes kehillah_employment_has_job_trigger = yes NOT = { has_variable = kehillah_employment_paid_recently } } add = 1 } }
+kehillah_employment_wage_quarter_value = { value = kehillah_employment_payable_workers_value multiply = kehillah_employment_wage_month multiply = 3 }
+kehillah_employment_aid_budget_value = { value = kehillah_employment_retained_value min = 0 multiply = 12 max = { value = gold multiply = 0.1 min = 0 } }
+
+kehillah_employment_last_pay_value = { value = 0 if = { limit = { primary_title ?= { has_variable = kehillah_employment_last_pay } } value = primary_title.var:kehillah_employment_last_pay } }
+
+kehillah_employment_last_due_value = { value = 0 if = { limit = { primary_title ?= { has_variable = kehillah_employment_last_due } } value = primary_title.var:kehillah_employment_last_due } }
+
+kehillah_employment_last_upkeep_value = { value = 0 if = { limit = { primary_title ?= { has_variable = kehillah_employment_last_upkeep } } value = primary_title.var:kehillah_employment_last_upkeep } }
+
+kehillah_employment_last_giving_value = { value = 0 if = { limit = { primary_title ?= { has_variable = kehillah_employment_last_giving } } value = primary_title.var:kehillah_employment_last_giving } }
+
+kehillah_employment_last_giving_due_value = { value = 0 if = { limit = { primary_title ?= { has_variable = kehillah_employment_last_giving_due } } value = primary_title.var:kehillah_employment_last_giving_due } }
+
+kehillah_employment_total_purses_value = { value = gold every_courtier = { limit = { is_adult = yes is_jewish_character_trigger = yes } add = gold } }
