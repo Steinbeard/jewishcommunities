@@ -87,10 +87,18 @@ COMMUNITIES = [
      "A Midland community at the crossroads of the royal roads."),
     ("bury", "c_suffolk", (125, 105, 115), "brown", "Bury St Edmunds", "Bury Jewish", 1170,
      "A community living under the abbey of St Edmund, lending to the monks."),
+    # 2026-11-29 (Daniel): Jaen, home of the Ibn Shaprut family, in 867 and 1066. Founding
+    # year approximate; no record before Hasdai's grandfather Ezra. Lost to the Almohads in 1169.
+    ("jaen", "c_andujar", (165, 115, 75), "green", "Jaén", "Jiennense Jewish", 850,
+     "A small Andalusi community in the olive country, the home of the Ibn Shaprut family, where Hasdai's father is said to have built a synagogue."),
 ]
 
 # Bookmark holders. A string ID reuses an existing character; a tuple makes a new leader:
 # (id, name, culture, skill, rabbi, birth, death, dynasty, note)
+# 867 (added 2026-11-29): its seats end in 900, as the hand-written 867 titles do.
+H867 = {
+    "jaen": "9002101",        # Ezra ibn Shaprut, Hasdai's grandfather
+}
 H1066 = {
     "saragossa": "9002097",   # Bahya ibn Paquda
     "seville": "9002099",     # Judah ibn Bal'am
@@ -109,6 +117,7 @@ H1066 = {
     "sijilmasa": (9001260, "Shlomo", "maaravi", "stewardship", False, 1020, 1090, None, "representative"),
     "sale": (9001261, "Yosef", "maaravi", "learning", True, 1022, 1090, None, "representative"),
     "almeria": (9001262, "Moshe", "sephardi", "stewardship", False, 1020, 1090, None, "representative"),
+    "jaen": (9001272, "Shmuel", "sephardi", "stewardship", False, 1022, 1090, None, "representative"),
 }
 H1178 = {
     "thebes": (9001220, "Kuti", "romaniote", "learning", True, 1120, 1190, None, "Benjamin's chief rabbi of Thebes"),
@@ -175,6 +184,9 @@ def main():
 }}
 """)
         lines = [f"\n{t} = {{", f"\t{founded}.1.1 = {{ effect = {{ set_variable = {{ name = kehillah_founded_year value = {founded} }} }} }}"]
+        if key in H867:
+            lines.append(f"	867.1.1 = {{ liege = 0 holder = {holder_id(H867[key])} {GOV} }}")
+            lines.append("	900.1.1 = { holder = 0 }")
         if key in H1066:
             lines.append(f"\t1066.9.15 = {{ liege = 0 holder = {holder_id(H1066[key])} {GOV} }}")
             lines.append("\t1100.1.1 = { holder = 0 }")
@@ -202,7 +214,7 @@ def main():
         reg.append(f"\ttitle:{t} ?= {{ kehillah_register_start_community_effect = yes }}")
         seed.append(f"\ttitle:{t} = {{ kehillah_history_seed_authored_title_effect = yes }}")
 
-    for book in (H1066, H1178):
+    for book in (H867, H1066, H1178):
         for key, h in book.items():
             if isinstance(h, str):
                 continue
