@@ -188,7 +188,7 @@ kehillah_post_{k}_multiplier_value = {{
                 loc[f'kehillah_business_{k}_{mode}'] = f"{prefix}: [ROOT.Char.Custom('{size_name}')]"
                 if first['piety']:
                     loc[f'kehillah_business_{k}_{mode}'] += f" · [ROOT.Char.MakeScope.ScriptValue('kehillah_post_{k}_piety{suffix}_value')|2] [piety_i]/month"
-            loc[f'kehillah_business_{k}_opportunity'] = f"{b['title']} has someone eligible. Appoint in Posts to support {b['pillar'].title()}."
+            loc[f'kehillah_business_{k}_opportunity'] = f"Someone at court can fill the vacant post of #high {b['title']}#!."
         else:
             for n, row in enumerate(b['track'] + b['extra']):
                 for stage, premium in [('practiced', .1), ('seasoned', .2)]:

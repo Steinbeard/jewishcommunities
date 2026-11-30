@@ -42,3 +42,15 @@ where they differ. No government, succession or title-history change.
    hidden while the panel is open and returns when it closes.
 6. Hover the Market Stalls slot: no status text beside the name.
 7. After hovering each new tooltip, `error.log` has no new `kehillah` lines.
+
+## Addendum, 2026-11-29: alert and card fixes (live check UNRUN)
+
+From a second screenshot review. Supersedes the alert click and card layout above.
+
+- The vacant-post alert is now “A post is vacant”: one sentence naming the post, no rules
+  text. Clicking it opens the native appoint window for that post, not the bare Quarter.
+- Household cards are 112 high (was 100) with fixed line positions, so the money line fits.
+- Household portraits keep the native widget and are scaled to 0.8, as on the Posts tab.
+
+Check: the alert names the same post as the window it opens; four card lines sit inside the
+card; no portrait crosses its card; `error.log` has no new `kehillah` lines.

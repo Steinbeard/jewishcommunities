@@ -20,6 +20,11 @@ class BusinessAdviceTest(unittest.TestCase):
         self.assertNotIn("set_variable",actions)
         self.assertNotIn("trigger_event",actions)
         self.assertIn("kehillah_business_alert_open_quarter_effect = yes",actions)
+        self.assertIn("kehillah_business_alert_appoint_effect = yes",staff)
+        appoint=block(read("common/scripted_effects/kehillah_business_advice_effects.txt"),"kehillah_business_alert_appoint_effect")
+        for b in BUSINESSES:
+            k=b["key"]
+            self.assertIn(f"limit = {{ kehillah_business_{k}_appointment_available_trigger = yes }} open_appoint_court_position_window = kehillah_business_{k}_position",appoint)
         view=read("common/scripted_effects/kehillah_business_advice_effects.txt")
         self.assertIn("close_view = { view = my_realm player = root }",view)
         self.assertIn("open_view_data = { view = domicile player = root }",view)
