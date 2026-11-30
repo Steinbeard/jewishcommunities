@@ -1,0 +1,1269 @@
+<div id="kehillah-employment-rebuild">
+  <style>
+    #kehillah-employment-rebuild { display: grid; gap: calc(var(--font-size-base) * .85); color: var(--foreground); }
+    #kehillah-employment-rebuild .outputs { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .8); }
+    #kehillah-employment-rebuild details > div { margin-top: calc(var(--font-size-base) * .5); }
+    #kehillah-employment-rebuild .metric-context { margin-top: calc(var(--font-size-base) * .25); }
+  </style>
+  <div class="viz-controls">
+    <label class="form-label" for="keh-mix">Starting mix
+      <select class="form-select" id="keh-mix"><option value="commercial">Commercial</option><option value="scholarly">Scholarly</option><option value="protected">Fortified</option></select>
+    </label>
+    <label class="form-label" for="keh-adults">Adult workers
+      <input class="form-control" id="keh-adults" type="number" min="0" max="120" step="1" value="20">
+    </label>
+  </div>
+  <div class="viz-grid" aria-live="polite">
+    <div class="card viz-stat"><div>Affluence</div><div class="viz-stat-value tabular-nums" id="keh-affluence">657</div><div class="text-small metric-context" id="keh-band">Healthy</div></div>
+    <div class="card viz-stat"><div>Retained income</div><div class="viz-stat-value tabular-nums" id="keh-income">1.69</div><div class="text-small metric-context">Gold/month, after wages, upkeep and giving</div></div>
+    <div class="card viz-stat"><div>Without a job</div><div class="viz-stat-value tabular-nums" id="keh-without">0</div><div class="text-small metric-context" id="keh-filled">20 staffed posts</div></div>
+  </div>
+  <div id="keh-error" role="alert" class="text-destructive" hidden></div>
+  <div class="viz-controls" id="keh-job-inputs" aria-label="Staffed posts by field"></div>
+  <div class="outputs tabular-nums" aria-live="polite">
+    <span id="keh-learning">Greatness 37</span><span id="keh-stability">Stability 40</span><span id="keh-access">Connections 34</span><span id="keh-protection">Protection 0</span>
+  </div>
+  <details>
+    <summary>Worker aptitude, supplies and funding</summary>
+    <div class="viz-controls">
+      <label class="form-label" for="keh-aptitude">Average aptitude <span id="keh-aptitude-label" class="tabular-nums">60/100</span>
+        <input class="form-range" id="keh-aptitude" type="range" min="0" max="100" step="1" value="60">
+      </label>
+      <label class="form-label" for="keh-supply">Relevant supplies met <span id="keh-supply-label" class="tabular-nums">100%</span>
+        <input class="form-range" id="keh-supply" type="range" min="0" max="100" step="5" value="100">
+      </label>
+      <label class="form-label" for="keh-funding">Wages funded <span id="keh-funding-label" class="tabular-nums">100%</span>
+        <input class="form-range" id="keh-funding" type="range" min="0" max="100" step="5" value="100">
+      </label>
+      <label class="form-label" for="keh-ceiling">Kahal House
+        <select class="form-select" id="keh-ceiling"><option value="400">Not built</option><option value="700" selected>Tier I</option><option value="950">Tier II</option><option value="100000">Tier III</option></select>
+      </label>
+    </div>
+  </details>
+  <div class="text-small text-muted">Proposed snapshot model · field-average job weights · premises assumed built; native construction limits not simulated</div>
+  <script type="application/json" id="keh-model-data">{
+  "status": "PROPOSED BALANCE MODEL — not loaded by CK3",
+  "version": 1,
+  "roles": [
+    {
+      "id": "market",
+      "position": "kehillah_business_market_position",
+      "title": "Market Steward",
+      "premises": "Market",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "dyers",
+      "position": "kehillah_business_dyers_position",
+      "title": "Master Dyer",
+      "premises": "Craft Row → Dyers’ Workshop",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "silk_weavers",
+      "position": "kehillah_business_silk_weavers_position",
+      "title": "Master Silk Weaver",
+      "premises": "Craft Row → Silk Weavers",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "goldsmiths",
+      "position": "kehillah_business_goldsmiths_position",
+      "title": "Master Goldsmith",
+      "premises": "Craft Row → Goldsmiths",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "tanners",
+      "position": "kehillah_business_tanners_position",
+      "title": "Master Tanner",
+      "premises": "Craft Row → Tannery",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "glassmakers",
+      "position": "kehillah_business_glassmakers_position",
+      "title": "Master Glassmaker",
+      "premises": "Craft Row → Glassworks",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "clothiers",
+      "position": "kehillah_business_clothiers_position",
+      "title": "Master Clothier",
+      "premises": "Craft Row → Clothiers",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "apothecaries",
+      "position": "kehillah_business_apothecaries_position",
+      "title": "Master Apothecary",
+      "premises": "Craft Row → Apothecary",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "winery",
+      "position": "kehillah_business_winery_position",
+      "title": "Vintner",
+      "premises": "Market → Kosher Winery",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "copyists",
+      "position": "kehillah_business_copyists_position",
+      "title": "Master Copyist",
+      "premises": "Synagogue → Sofer’s Room II, or Beit Midrash → Copyists",
+      "family": "scholarship",
+      "affluence": 16,
+      "greatness": 12,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.1,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "bankers",
+      "position": "kehillah_business_bankers_position",
+      "title": "Communal Banker",
+      "premises": "Bankers’ Row",
+      "family": "commerce",
+      "affluence": 32,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.3,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "factor",
+      "position": "kehillah_business_factor_position",
+      "title": "Factor",
+      "premises": "Funduq",
+      "family": "commerce",
+      "affluence": 30,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.25,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "tutor",
+      "position": "kehillah_business_tutor_position",
+      "title": "Study-house Tutor",
+      "premises": "Beit Midrash",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "provisioner",
+      "position": "kehillah_business_provisioner_position",
+      "title": "Hekdesh Provisioner",
+      "premises": "Hekdesh",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "shammash",
+      "position": "kehillah_office_shammash_position",
+      "title": "Shammash",
+      "premises": "Prayer House",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "chazzan",
+      "position": "kehillah_office_chazzan_position",
+      "title": "Chazzan",
+      "premises": "Prayer Hall",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "synagogue_gabbai",
+      "position": "kehillah_office_synagogue_gabbai_position",
+      "title": "Gabbai of the Synagogue",
+      "premises": "Communal Synagogue",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "darshan",
+      "position": "kehillah_office_darshan_position",
+      "title": "Darshan",
+      "premises": "Great Synagogue",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "paytan",
+      "position": "kehillah_office_paytan_position",
+      "title": "Paytan",
+      "premises": "Sha'ar HaShamayim",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "maggid",
+      "position": "kehillah_office_maggid_position",
+      "title": "Maggid",
+      "premises": "Beit Midrash",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "resh_kallah",
+      "position": "kehillah_office_resh_kallah_position",
+      "title": "Resh Kallah",
+      "premises": "Academy",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "resh_sidra",
+      "position": "kehillah_office_resh_sidra_position",
+      "title": "Resh Sidra",
+      "premises": "Metivta",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "neeman",
+      "position": "kehillah_office_neeman_position",
+      "title": "Ne'eman",
+      "premises": "Kahal Room",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "kahal_shamash",
+      "position": "kehillah_office_kahal_shamash_position",
+      "title": "Shamash of the Kahal",
+      "premises": "Kahal House",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "tov_ha_ir",
+      "position": "kehillah_office_tov_ha_ir_position",
+      "title": "Tov ha-Ir",
+      "premises": "Council Hall",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "hospice_keeper",
+      "position": "kehillah_office_hospice_keeper_position",
+      "title": "Hospice Keeper",
+      "premises": "Hekdesh and Hospice",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "rofe",
+      "position": "kehillah_office_rofe_position",
+      "title": "Rofe",
+      "premises": "Hospital",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 20,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "bodek",
+      "position": "kehillah_office_bodek_position",
+      "title": "Bodek",
+      "premises": "Butchers' Hall",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "market_inspector",
+      "position": "kehillah_office_market_inspector_position",
+      "title": "Inspector of Weights",
+      "premises": "Kosher Market",
+      "family": "administration",
+      "affluence": 16,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "broker",
+      "position": "kehillah_office_broker_position",
+      "title": "Sarsur",
+      "premises": "Market Hall",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "guild_warden",
+      "position": "kehillah_office_guild_warden_position",
+      "title": "Warden of the Crafts",
+      "premises": "Guild Hall",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "assayer",
+      "position": "kehillah_office_assayer_position",
+      "title": "Assayer",
+      "premises": "Bankers' Row",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "bill_broker",
+      "position": "kehillah_office_bill_broker_position",
+      "title": "Bill Broker",
+      "premises": "The Exchange",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "funduq_keeper",
+      "position": "kehillah_office_funduq_keeper_position",
+      "title": "Keeper of the Funduq",
+      "premises": "Funduq",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "dragoman",
+      "position": "kehillah_office_dragoman_position",
+      "title": "Dragoman",
+      "premises": "Trading House",
+      "family": "diplomacy",
+      "affluence": 8,
+      "greatness": 5,
+      "stability": 5,
+      "access": 12,
+      "protection": 0,
+      "gold": 0.04,
+      "needs": [
+        "correspondence and travel supplies"
+      ]
+    },
+    {
+      "id": "gatekeeper",
+      "position": "kehillah_office_gatekeeper_position",
+      "title": "Gatekeeper",
+      "premises": "Gates and Night Watch",
+      "family": "defense",
+      "affluence": 2,
+      "greatness": 0,
+      "stability": 12,
+      "access": 0,
+      "protection": 12,
+      "gold": 0,
+      "needs": []
+    },
+    {
+      "id": "watch_captain",
+      "position": "kehillah_office_watch_captain_position",
+      "title": "Captain of the Watch",
+      "premises": "Quarter Wall",
+      "family": "defense",
+      "affluence": 2,
+      "greatness": 0,
+      "stability": 12,
+      "access": 0,
+      "protection": 20,
+      "gold": 0,
+      "needs": []
+    },
+    {
+      "id": "wall_warden",
+      "position": "kehillah_office_wall_warden_position",
+      "title": "Warden of the Walls",
+      "premises": "Fortified Quarter",
+      "family": "defense",
+      "affluence": 2,
+      "greatness": 0,
+      "stability": 12,
+      "access": 0,
+      "protection": 12,
+      "gold": 0,
+      "needs": []
+    },
+    {
+      "id": "chirographer",
+      "position": "kehillah_office_chirographer_position",
+      "title": "Chirographer",
+      "premises": "Bond Chest",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "pledge_keeper",
+      "position": "kehillah_office_pledge_keeper_position",
+      "title": "Pledge Keeper",
+      "premises": "Pledge Store",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "court_agent",
+      "position": "kehillah_office_court_agent_position",
+      "title": "Court Agent",
+      "premises": "Court Jew's Office",
+      "family": "diplomacy",
+      "affluence": 8,
+      "greatness": 5,
+      "stability": 5,
+      "access": 20,
+      "protection": 0,
+      "gold": 0.04,
+      "needs": [
+        "correspondence and travel supplies"
+      ]
+    },
+    {
+      "id": "kuppah_collector",
+      "position": "kehillah_office_kuppah_collector_position",
+      "title": "Gabbai of the Kuppah",
+      "premises": "Kuppah",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "tamchui_steward",
+      "position": "kehillah_office_tamchui_steward_position",
+      "title": "Gabbai of the Tamchui",
+      "premises": "Tamchui",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "hostel_keeper",
+      "position": "kehillah_office_hostel_keeper_position",
+      "title": "Hostel Keeper",
+      "premises": "Hostel",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "chevra_kadisha",
+      "position": "kehillah_office_chevra_kadisha_position",
+      "title": "Gabbai of the Chevra Kadisha",
+      "premises": "Burial Society",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "watch_sergeant",
+      "position": "kehillah_office_watch_sergeant_position",
+      "title": "Sergeant of the Watch",
+      "premises": "Watch House",
+      "family": "defense",
+      "affluence": 2,
+      "greatness": 0,
+      "stability": 12,
+      "access": 0,
+      "protection": 12,
+      "gold": 0,
+      "needs": []
+    },
+    {
+      "id": "strong_room_keeper",
+      "position": "kehillah_office_strong_room_keeper_position",
+      "title": "Keeper of the Strong Room",
+      "premises": "Strong Room",
+      "family": "defense",
+      "affluence": 2,
+      "greatness": 0,
+      "stability": 12,
+      "access": 0,
+      "protection": 12,
+      "gold": 0,
+      "needs": []
+    },
+    {
+      "id": "tower_warden",
+      "position": "kehillah_office_tower_warden_position",
+      "title": "Tower Warden",
+      "premises": "Refuge Tower",
+      "family": "defense",
+      "affluence": 2,
+      "greatness": 0,
+      "stability": 12,
+      "access": 0,
+      "protection": 12,
+      "gold": 0,
+      "needs": []
+    },
+    {
+      "id": "master_baker",
+      "position": "kehillah_office_master_baker_position",
+      "title": "Master Baker",
+      "premises": "Matzah Bakery",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "communal_scribe",
+      "position": "kehillah_office_communal_scribe_position",
+      "title": "Communal Scribe",
+      "premises": "Pinkas",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "tax_assessor",
+      "position": "kehillah_office_tax_assessor_position",
+      "title": "Tax Assessor",
+      "premises": "Tax Assessors",
+      "family": "administration",
+      "affluence": 16,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "archivist",
+      "position": "kehillah_office_archivist_position",
+      "title": "Keeper of Privileges",
+      "premises": "Archive of Privileges",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "bet_din_shamash",
+      "position": "kehillah_office_bet_din_shamash_position",
+      "title": "Shamash of the Bet Din",
+      "premises": "Bet Din Chamber",
+      "family": "administration",
+      "affluence": 10,
+      "greatness": 0,
+      "stability": 10,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.06,
+      "needs": []
+    },
+    {
+      "id": "genizah_keeper",
+      "position": "kehillah_office_genizah_keeper_position",
+      "title": "Genizah Keeper",
+      "premises": "Genizah",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "shaliach",
+      "position": "kehillah_office_shaliach_position",
+      "title": "Shaliach",
+      "premises": "Diaspora Network",
+      "family": "diplomacy",
+      "affluence": 8,
+      "greatness": 5,
+      "stability": 5,
+      "access": 12,
+      "protection": 0,
+      "gold": 0.04,
+      "needs": [
+        "correspondence and travel supplies"
+      ]
+    },
+    {
+      "id": "fair_agent",
+      "position": "kehillah_office_fair_agent_position",
+      "title": "Fair Agent",
+      "premises": "Fair Stalls",
+      "family": "commerce",
+      "affluence": 26,
+      "greatness": 0,
+      "stability": 0,
+      "access": 3,
+      "protection": 0,
+      "gold": 0.22,
+      "needs": [
+        "market access and parent-track supplies"
+      ]
+    },
+    {
+      "id": "librarian",
+      "position": "kehillah_office_librarian_position",
+      "title": "Keeper of Books",
+      "premises": "Book Room",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "kollel_head",
+      "position": "kehillah_office_kollel_head_position",
+      "title": "Head of the Kollel",
+      "premises": "Kollel",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "students_proctor",
+      "position": "kehillah_office_students_proctor_position",
+      "title": "Proctor of Students",
+      "premises": "Students' Hall",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "responsa_clerk",
+      "position": "kehillah_office_responsa_clerk_position",
+      "title": "Responsa Clerk",
+      "premises": "Responsa Office",
+      "family": "scholarship",
+      "affluence": 6,
+      "greatness": 16,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "rosh_yeshiva",
+      "title": "Rosh Yeshiva",
+      "premises": "Yeshiva III",
+      "position": "rosh_yeshiva_kehillah_position",
+      "family": "scholarship",
+      "affluence": 4,
+      "greatness": 28,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.02,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "sofer",
+      "title": "Sofer",
+      "premises": "Sofer’s Room under Beit Midrash (proposed move)",
+      "position": "sofer_kehillah_position",
+      "family": "scholarship",
+      "affluence": 8,
+      "greatness": 20,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.03,
+      "needs": [
+        "books/paper"
+      ]
+    },
+    {
+      "id": "shochet",
+      "title": "Shochet",
+      "premises": "Kosher Market / Slaughterhouse",
+      "position": "shochet_kehillah_position",
+      "family": "craft",
+      "affluence": 24,
+      "greatness": 0,
+      "stability": 0,
+      "access": 0,
+      "protection": 0,
+      "gold": 0.16,
+      "needs": [
+        "parent-track production supplies"
+      ]
+    },
+    {
+      "id": "gabbai_tzedakah",
+      "title": "Gabbai Tzedakah",
+      "premises": "Hekdesh",
+      "position": "gabbai_tzedakah_kehillah_position",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    },
+    {
+      "id": "mikvah_attendant",
+      "title": "Mikvah Attendant",
+      "premises": "Mikvah",
+      "position": "mikvah_attendant_kehillah_position",
+      "family": "care",
+      "affluence": 3,
+      "greatness": 0,
+      "stability": 14,
+      "access": 0,
+      "protection": 0,
+      "gold": 0,
+      "needs": [
+        "cereals",
+        "medicaments"
+      ]
+    }
+  ],
+  "parameters": {
+    "footing": 150,
+    "employment_bonus": 120,
+    "unemployment_penalty": 6,
+    "wage": 0.04,
+    "resident_upkeep": 0.01,
+    "relief_per_person": 0.02,
+    "surplus_giving_share": 0.1,
+    "overflow": 0.25
+  },
+  "scenarios": {
+    "commercial": {
+      "label": "Commercial",
+      "adults": 20,
+      "grace": 0,
+      "aptitude": 60,
+      "supply": 1,
+      "funding": 1,
+      "ceiling": 700,
+      "jobs": {
+        "commerce": 8,
+        "craft": 6,
+        "scholarship": 2,
+        "care": 1,
+        "administration": 2,
+        "diplomacy": 1,
+        "defense": 0
+      }
+    },
+    "scholarly": {
+      "label": "Scholarly",
+      "adults": 20,
+      "grace": 0,
+      "aptitude": 60,
+      "supply": 1,
+      "funding": 1,
+      "ceiling": 700,
+      "jobs": {
+        "commerce": 3,
+        "craft": 2,
+        "scholarship": 10,
+        "care": 2,
+        "administration": 2,
+        "diplomacy": 1,
+        "defense": 0
+      }
+    },
+    "protected": {
+      "label": "Fortified",
+      "adults": 20,
+      "grace": 0,
+      "aptitude": 60,
+      "supply": 1,
+      "funding": 1,
+      "ceiling": 700,
+      "jobs": {
+        "commerce": 4,
+        "craft": 3,
+        "scholarship": 3,
+        "care": 2,
+        "administration": 2,
+        "diplomacy": 2,
+        "defense": 4
+      }
+    }
+  }
+}
+</script>
+  <script>/* Proposed balance algebra only. This file is not loaded by CK3. */
+(function (root) {
+  'use strict';
+  const families = ['commerce', 'craft', 'scholarship', 'care', 'administration', 'diplomacy', 'defense'];
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  function calculate(data, state) {
+    const p = data.parameters;
+    const adults = Number(state.adults);
+    const grace = Number(state.grace || 0);
+    const dependents = Number(state.dependents || 0);
+    const aptitude = Number(state.aptitude);
+    const supply = Number(state.supply);
+    const funding = Number(state.funding);
+    const ceiling = Number(state.ceiling);
+    if (![adults, grace, dependents].every(n => Number.isInteger(n) && n >= 0) ||
+        ![aptitude, supply, funding, ceiling].every(Number.isFinite) ||
+        aptitude < 0 || aptitude > 100 || supply < 0 || supply > 1 || funding < 0 || funding > 1 || ceiling < 0) {
+      throw new Error('Use nonnegative whole resident counts and valid aptitude, supply and funding values.');
+    }
+    const quality = .5 + .75 * aptitude / 100;
+    const totals = { affluence: 0, greatness: 0, stability: 0, access: 0, protection: 0, gold: 0 };
+    let employed = 0;
+    for (const family of families) {
+      const roles = data.roles.filter(r => r.family === family);
+      const count = Number(state.jobs[family] || 0);
+      if (!Number.isInteger(count) || count < 0 || count > roles.length) throw new Error('Staffed jobs must fit the role catalog.');
+      employed += count;
+      // Family means make this a mix comparison, not a claim that a particular
+      // legal native building layout has been chosen or that annex limits pass.
+      for (const key of Object.keys(totals)) {
+        const mean = roles.reduce((sum, r) => sum + r[key], 0) / roles.length;
+        const suppliedMean = roles.reduce((sum, r) => sum + r[key] * (r.needs.length ? supply : 1), 0) / roles.length;
+        totals[key] += count * (mean === 0 ? 0 : suppliedMean) * quality * funding;
+      }
+    }
+    if (employed > adults) throw new Error('There are more staffed jobs than adult workers.');
+    const unfilledPeople = adults - employed;
+    if (grace > unfilledPeople) throw new Error('Grace residents must be among the people without jobs.');
+    const longUnemployed = unfilledPeople - grace;
+    const unsupportedWorkers = employed * (1 - funding);
+    const security = adults ? p.employment_bonus * employed * funding / adults : 0;
+    const hardship = p.unemployment_penalty * (longUnemployed + unsupportedWorkers);
+    const raw = clamp(p.footing + totals.affluence + security - hardship, 0, 1000);
+    const shown = raw <= ceiling ? raw : ceiling + (raw - ceiling) * p.overflow;
+    const wageDue = p.wage * employed;
+    const wagesPaid = wageDue * funding;
+    const upkeep = p.resident_upkeep * (adults + dependents);
+    const preAid = totals.gold - wagesPaid - upkeep;
+    const unsupported = unfilledPeople + unsupportedWorkers + dependents;
+    // Relief efficiency is a separate care service, not every source of Stability.
+    const careRoles = data.roles.filter(r => r.family === 'care');
+    const careService = Number(state.jobs.care || 0) * careRoles.reduce((s, r) => s + r.stability, 0) / careRoles.length * quality * supply * funding;
+    const reliefEfficiency = Math.max(.5, 1 / (1 + careService / 100));
+    const reliefNeed = unsupported * p.relief_per_person * reliefEfficiency;
+    const givingExpectation = Math.max(reliefNeed, Math.max(preAid, 0) * p.surplus_giving_share);
+    const net = preAid - givingExpectation;
+    const band = shown >= 950 ? 'Legendary' : shown >= 700 ? 'Flourishing' : shown >= 400 ? 'Healthy' : shown >= 150 ? 'Strained' : 'Crisis';
+    return { adults, employed, longUnemployed, grace, quality, security, hardship, raw, shown, band,
+      wageDue, wagesPaid, unpaidWages: wageDue - wagesPaid, upkeep, preAid, reliefNeed, givingExpectation,
+      net, totals, careService, reliefEfficiency };
+  }
+  const api = { calculate, families };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.KehillahEmploymentPrototype = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+  <script>
+  (function () {
+    'use strict';
+    const root = document.getElementById('kehillah-employment-rebuild');
+    const el = id => root.querySelector('#' + id);
+    const data = JSON.parse(el('keh-model-data').textContent);
+    const model = globalThis.KehillahEmploymentPrototype;
+    const names = { commerce: 'Commerce', craft: 'Crafts', scholarship: 'Learning and worship', care: 'Care and relief', administration: 'Administration', diplomacy: 'Diplomacy', defense: 'Protection' };
+    let state = JSON.parse(JSON.stringify(data.scenarios.commercial));
+    let profile = 'commercial';
+    for (const family of model.families) {
+      const label = document.createElement('label');
+      label.className = 'form-label';
+      label.htmlFor = 'keh-jobs-' + family;
+      label.append(document.createTextNode(names[family] + ' · staffed posts'));
+      const input = document.createElement('input');
+      input.id = label.htmlFor;
+      input.type = 'number'; input.min = '0'; input.step = '1';
+      input.max = String(data.roles.filter(r => r.family === family).length);
+      input.className = 'form-control';
+      label.append(input); el('keh-job-inputs').append(label);
+      input.addEventListener('input', () => { state.jobs[family] = Number(input.value); paint(); remember(); });
+    }
+    function paint() {
+      el('keh-aptitude-label').textContent = state.aptitude + '/100';
+      el('keh-supply-label').textContent = Math.round(state.supply * 100) + '%';
+      el('keh-funding-label').textContent = Math.round(state.funding * 100) + '%';
+      try {
+        const r = model.calculate(data, state);
+        el('keh-error').hidden = true;
+        el('keh-affluence').textContent = Math.round(r.shown);
+        el('keh-band').textContent = r.band;
+        el('keh-income').textContent = r.net.toFixed(2);
+        el('keh-without').textContent = r.adults - r.employed;
+        el('keh-filled').textContent = r.employed + ' posts · ' + Math.round(r.employed * state.funding) + ' full-wage equivalents';
+        el('keh-learning').textContent = 'Greatness ' + Math.round(r.totals.greatness);
+        el('keh-stability').textContent = 'Stability ' + Math.round(r.totals.stability);
+        el('keh-access').textContent = 'Connections ' + Math.round(r.totals.access);
+        el('keh-protection').textContent = 'Protection ' + Math.round(r.totals.protection);
+      } catch (error) {
+        el('keh-error').textContent = error.message;
+        el('keh-error').hidden = false;
+        for (const id of ['keh-affluence', 'keh-band', 'keh-income', 'keh-without', 'keh-filled', 'keh-learning', 'keh-stability', 'keh-access', 'keh-protection']) el(id).textContent = '—';
+      }
+    }
+    function sync() {
+      el('keh-mix').value = profile;
+      el('keh-adults').value = state.adults;
+      el('keh-aptitude').value = state.aptitude;
+      el('keh-supply').value = state.supply * 100;
+      el('keh-funding').value = state.funding * 100;
+      el('keh-ceiling').value = state.ceiling;
+      for (const family of model.families) el('keh-jobs-' + family).value = state.jobs[family];
+      paint();
+    }
+    function remember() {
+      if (globalThis.openai && globalThis.openai.setWidgetState) globalThis.openai.setWidgetState({ modelContent: { version: 1, profile, state }, privateContent: null }).catch(() => {});
+    }
+    function restore(saved) {
+      const content = saved && saved.modelContent;
+      if (content && content.version === 1 && data.scenarios[content.profile]) {
+        try { model.calculate(data, content.state); state = JSON.parse(JSON.stringify(content.state)); profile = content.profile; } catch (_) {}
+      }
+      sync();
+    }
+    el('keh-mix').addEventListener('change', () => { profile = el('keh-mix').value; state = JSON.parse(JSON.stringify(data.scenarios[profile])); sync(); remember(); });
+    for (const [id, key, factor] of [['keh-adults', 'adults', 1], ['keh-aptitude', 'aptitude', 1], ['keh-supply', 'supply', .01], ['keh-funding', 'funding', .01], ['keh-ceiling', 'ceiling', 1]]) {
+      el(id).addEventListener('input', () => { state[key] = Number(el(id).value) * factor; paint(); remember(); });
+    }
+    restore(globalThis.openai && globalThis.openai.widgetState);
+    window.addEventListener('openai:set_globals', event => { if (event.detail && event.detail.globals && event.detail.globals.widgetState) restore(event.detail.globals.widgetState); });
+  })();
+  </script>
+</div>
