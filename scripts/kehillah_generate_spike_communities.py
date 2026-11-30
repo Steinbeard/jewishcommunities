@@ -99,6 +99,12 @@ COMMUNITIES = [
 H867 = {
     "jaen": "9002101",        # Ezra ibn Shaprut, Hasdai's grandfather
 }
+# Later holders of an 867 seat, (year, id or None for vacant). Replaces the default end in 900.
+# Each hand-over falls on the day the previous holder dies.
+H867_LATER = {
+    "jaen": [(905, "9002078"),   # Isaac ibn Shaprut, Hasdai's father, d. 950
+             (950, None)],       # vacant until the 1066 seat
+}
 H1066 = {
     "saragossa": "9002097",   # Bahya ibn Paquda
     "seville": "9002099",     # Judah ibn Bal'am
@@ -186,7 +192,11 @@ def main():
         lines = [f"\n{t} = {{", f"\t{founded}.1.1 = {{ effect = {{ set_variable = {{ name = kehillah_founded_year value = {founded} }} }} }}"]
         if key in H867:
             lines.append(f"	867.1.1 = {{ liege = 0 holder = {holder_id(H867[key])} {GOV} }}")
-            lines.append("	900.1.1 = { holder = 0 }")
+            for year, hid in H867_LATER.get(key, [(900, None)]):
+                if hid:
+                    lines.append(f"	{year}.1.1 = {{ liege = 0 holder = {hid} {GOV} }}")
+                else:
+                    lines.append(f"	{year}.1.1 = {{ holder = 0 }}")
         if key in H1066:
             lines.append(f"\t1066.9.15 = {{ liege = 0 holder = {holder_id(H1066[key])} {GOV} }}")
             lines.append("\t1100.1.1 = { holder = 0 }")
