@@ -1,0 +1,42 @@
+﻿# UI-safe derived state: no money, experience or asset growth.
+kehillah_resident_work_refresh_effect = {
+	primary_title = {
+		clear_variable_list = kehillah_resident_workers
+		every_in_list = {
+			variable = kehillah_households
+			# Retire family-wide commitments; relatives now have independent careers.
+			remove_variable = kehillah_household_assignment_cooldown
+			if = { limit = { var:kehillah_household_has_workshop = 1 } set_variable = { name = kehillah_household_assignment value = 1 } }
+			else_if = { limit = { var:kehillah_household_has_venture = 1 } set_variable = { name = kehillah_household_assignment value = 2 } }
+			else_if = { limit = { var:kehillah_household_has_credit = 1 } set_variable = { name = kehillah_household_assignment value = 3 } }
+			else_if = { limit = { var:kehillah_household_service_workers > 0 } set_variable = { name = kehillah_household_assignment value = 4 } }
+		}
+	}
+	every_courtier = {
+		limit = { kehillah_business_worker_trigger = yes }
+		scope:kh_business_title = { add_to_variable_list = { name = kehillah_resident_workers target = prev } }
+	}
+}
+# Character leader scope, called only from guarded quarterly household settlement.
+# A transfer from existing funds, not a salary modifier plus another payout.
+kehillah_resident_support_settle_effect = {
+	save_scope_as = kh_resident_pay_leader
+	primary_title = { save_scope_as = kh_resident_pay_title }
+	# Reserve against all due support, so court iteration order cannot favor anyone.
+	save_scope_value_as = { name = kh_resident_funded value = { value = 0 if = { limit = { gold >= kehillah_resident_support_due_value } value = 1 } } }
+	every_courtier = {
+		limit = {
+			kehillah_business_worker_trigger = yes
+			kehillah_has_business_position_trigger = yes
+			NOT = { kehillah_business_local_household_trigger = { TITLE = scope:kh_resident_pay_title } }
+			NOT = { has_variable = kehillah_resident_paid_recently }
+		}
+		# Attempt at most once per season, even when funds are insufficient.
+		set_variable = { name = kehillah_resident_paid_recently value = yes days = 80 }
+		if = {
+			limit = { scope:kh_resident_funded = 1 }
+			scope:kh_resident_pay_leader = { add_gold = { value = kehillah_resident_stipend_quarter_value multiply = -1 } }
+			add_gold = kehillah_resident_stipend_quarter_value
+		}
+	}
+}

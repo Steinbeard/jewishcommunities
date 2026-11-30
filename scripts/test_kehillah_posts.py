@@ -14,7 +14,7 @@ class HouseholdPostsTest(unittest.TestCase):
             pos = 'kehillah_business_' + k + '_position'
             body = block(positions, pos)
             self.assertIn('kehillah_business_worker_trigger = yes', body)
-            self.assertIn('kehillah_household_assignment_cooldown', body)
+            self.assertIn('kehillah_post_assignment_cooldown', body)
             self.assertIn('has_court_position = kehillah_business_dyers_position', body)
             self.assertIn('this = court_position_type:' + pos, civic)
         commercial = block(positions, 'kehillah_business_dyers_position')

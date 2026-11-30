@@ -60,6 +60,7 @@ def sync_court_position_icons():
 def main():
     from kehillah_profession_icons import build_icons
     from kehillah_posts_extensions import build_posts_extensions, planning_gui
+    from kehillah_resident_work import worker_cache, build_resident_work, people_gui
     build_icons()
     sync_court_position_icons()
     triggers = HEADER + """# Character scope. Anyone at court may run a post (2026-11-29, Daniel): an
@@ -68,18 +69,22 @@ def main():
 kehillah_business_worker_trigger = {
  is_alive = yes
  is_adult = yes
+ age >= 16
+ is_ruler = no
  is_imprisoned = no
  is_incapable = no
  is_jewish_character_trigger = yes
 }
-# Character scope. A member (not only the head) of one of $TITLE$'s registered,
-# non-ruling households: their post earns that household its livelihood, and
-# the household's members share one post between them.
+# Character scope. Local affiliation includes the leading family for UI/support.
+kehillah_business_local_household_trigger = {
+ # Compare from the employee scope: TITLE may be prev.primary_title in a value.
+ house.var:kehillah_household_of ?= $TITLE$
+ exists = house.var:kehillah_household_head
+}
+# Only a current non-leading registered household earns a shared wealth bonus.
 kehillah_business_household_member_of_trigger = {
- house ?= {
-  NOT = { has_variable = kehillah_household_ruling }
-  var:kehillah_household_of ?= $TITLE$
- }
+ kehillah_business_local_household_trigger = { TITLE = $TITLE$ }
+ house = { kehillah_household_economic_trigger = yes }
 }
 # Character scope. The old post rule: a current registered non-leading head.
 # Kept for the "available households" advice count.
@@ -121,14 +126,14 @@ kehillah_has_business_position_trigger = { OR = {
            "kehillah_businesses_dismiss": "Dismiss", "kehillah_businesses_manage": "Manage posts",
            "kehillah_businesses_none": "No posts unlocked. Open Plan posts to find premises that create work for households.",
            "kehillah_business_worker_tt": "Must be a Jewish adult at this court, free and able to work.",
-           "kehillah_business_family_free_tt": "The members of a household share one post between them. A household dismissed at its own request must finish its two-year commitment before taking another appointment.", "kehillah_business_one_post_tt": "Holds no other post.",
+           "kehillah_business_family_free_tt": "Each resident holds one post; relatives may serve independently.", "kehillah_business_one_post_tt": "Holds no other post.",
            "kehillah_businesses_effect_desc": "Operates this business at its built tier: goods and operating income stop while vacant. If the holder belongs to one of the community’s households, that household’s wealth grows through its livelihood; no salary is paid. This is economic employment, not a communal office.",
            "kehillah_businesses_output": "Output: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_output_cached_value')))|0] · Operating income: [Character.GetPrimaryTitle.MakeScope.ScriptValue(Concatenate('kehillah_business_', Concatenate(Scope.GetFlagName, '_income_cached_value')))|2] [gold_i]/month",
            "kehillah_businesses_available": "Households without a post: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
            "kehillah_businesses_roster_summary": "Posts filled: [Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_staffed_count_value')|0]/[Character.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_business_built_count_value')|0] · Households without a post: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_business_unassigned_count_value')|0]",
            "kehillah_business_base_income_tt": "#T What this post brings#!\\nWhat the post adds each month at the building’s current level. An experienced holder brings more. Posts pay no salary.",
            "kehillah_businesses_terms": "One post per person and per household · Experience grows through service",
-           "kehillah_businesses_commitment": "An appointment commits the household for two years. It may be dismissed at any time, but voluntary dismissal does not permit immediate reassignment. Death, loss of eligibility or forced vacancy releases the commitment."}
+           "kehillah_businesses_commitment": "An appointment commits the worker for two years. It may be dismissed at any time, but voluntary dismissal does not permit immediate reassignment. Death, loss of eligibility or forced vacancy releases the commitment."}
 
     goods = sorted({g for b in BUSINESSES for row in b["track"] + b["extra"] for g in row["goods"]})
     refresh = """kehillah_business_refresh_effect = {
@@ -158,6 +163,13 @@ kehillah_has_business_position_trigger = { OR = {
    every_in_list = {
     variable = kehillah_households
     set_variable = { name = kehillah_household_assignment value = 0 }
+    remove_variable = kehillah_household_assignment_cooldown
+    set_variable = { name = kehillah_household_commercial_workers value = 0 }
+    set_variable = { name = kehillah_household_service_workers value = 0 }
+    set_variable = { name = kehillah_household_strongest_work value = 0 }
+    set_variable = { name = kehillah_household_has_workshop value = 0 }
+    set_variable = { name = kehillah_household_has_venture value = 0 }
+    set_variable = { name = kehillah_household_has_credit value = 0 }
    }
   }
 """
@@ -192,15 +204,9 @@ kehillah_business_{k}_staffed_trigger = {{
   NOR = {{
 """ + "".join(f"   has_court_position = {position(other)}\n" for other in BUSINESSES if other != b) + f"""  }}
  }}
- trigger_if = {{
-  limit = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:liege.primary_title }} }}
-  custom_tooltip = {{
-   text = kehillah_business_family_free_tt
-   OR = {{ has_court_position = {pos} house = {{ NOT = {{ has_variable = kehillah_household_assignment_cooldown }} }} }}
-   house = {{
-    NOT = {{ any_house_member = {{ kehillah_has_business_position_trigger = yes NOT = {{ this = scope:employee }} }} }}
-   }}
-  }}
+ custom_tooltip = {{
+  text = kehillah_business_personal_commitment_tt
+  OR = {{ has_court_position = {pos} NOT = {{ has_variable = kehillah_post_assignment_cooldown }} }}
  }}
 }}"""
         positions += f"""{pos} = {{
@@ -220,24 +226,24 @@ kehillah_business_{k}_staffed_trigger = {{
  revoke_cost = {{ gold = 0 prestige = 0 piety = 0 }}
  custom_employer_modifier_description = kehillah_post_{k}_effects_desc
  on_court_position_received = {{
-  scope:employee = {{ if = {{ limit = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:liege.primary_title }} }} house = {{ set_variable = {{ name = kehillah_household_assignment_cooldown value = yes years = 2 }} }} }} }}
+  scope:employee = {{ set_variable = {{ name = kehillah_post_assignment_cooldown value = yes years = 2 }} }}
   scope:liege = {{ trigger_event = kehillah_business.1 }}
  }}
  on_court_position_revoked = {{ scope:liege = {{ trigger_event = kehillah_business.1 }} }}
  on_court_position_invalidated = {{
-  scope:employee = {{ if = {{ limit = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:liege.primary_title }} }} house = {{ remove_variable = kehillah_household_assignment_cooldown }} }} }}
+  scope:employee = {{ remove_variable = kehillah_post_assignment_cooldown }}
   scope:liege = {{ trigger_event = kehillah_business.1 }}
  }}
  on_court_position_vacated = {{
-  scope:employee = {{ if = {{ limit = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:liege.primary_title }} }} house = {{ remove_variable = kehillah_household_assignment_cooldown }} }} }}
+  scope:employee = {{ remove_variable = kehillah_post_assignment_cooldown }}
   scope:liege = {{ trigger_event = kehillah_business.1 }}
  }}
  ai_position_score = {{ value = 50 }}
- # The AI prefers a household member, whose household gains a livelihood.
+ # A small local affiliation preference; aptitude remains the main ranking.
  ai_candidate_score = {{
   value = 300
   add = scope:employee.kehillah_post_{k}_aptitude_value
-  if = {{ limit = {{ scope:employee = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:liege.primary_title }} }} }} add = 100 }}
+  if = {{ limit = {{ scope:employee = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:liege.primary_title }} }} }} add = 5 }}
  }}
 }}
 """
@@ -281,7 +287,7 @@ kehillah_business_{k}_staffed_trigger = {{
     random_court_position_holder = {{
      type = {pos}
      scope:kh_business_title = {{ set_variable = {{ name = kehillah_business_{k}_operator value = prev }} }}
-     if = {{ limit = {{ kehillah_business_household_member_of_trigger = {{ TITLE = scope:kh_business_title }} }} house = {{ set_variable = {{ name = kehillah_household_assignment value = {b['category']} }} }} }}
+{worker_cache(b)}
     }}
 """
         for idx in reversed(range(len(b["track"]))):
@@ -292,16 +298,11 @@ kehillah_business_{k}_staffed_trigger = {{
         ai += f""" if = {{
   limit = {{ kehillah_business_{k}_built_trigger = yes NOT = {{ employs_court_position = {pos} }} }}
   clear_saved_scope = kh_business_candidate
-  random_courtier = {{
-   limit = {{ can_be_employed_as = {pos} kehillah_business_household_member_of_trigger = {{ TITLE = scope:kh_business_staff_title }} }}
+  ordered_courtier = {{
+   limit = {{ can_be_employed_as = {pos} }}
+   order_by = kehillah_post_{k}_aptitude_value
+   max = 1
    save_scope_as = kh_business_candidate
-  }}
-  if = {{
-   limit = {{ NOT = {{ exists = scope:kh_business_candidate }} }}
-   random_courtier = {{
-    limit = {{ can_be_employed_as = {pos} }}
-    save_scope_as = kh_business_candidate
-   }}
   }}
   if = {{ limit = {{ exists = scope:kh_business_candidate }} appoint_court_position = {{ recipient = scope:kh_business_candidate court_position = {pos} }} clear_saved_scope = kh_business_candidate }}
  }}
@@ -309,6 +310,7 @@ kehillah_business_{k}_staffed_trigger = {{
         revoke += f""" if = {{
   limit = {{ has_court_position = {pos} }}
   save_scope_as = kh_business_revokee
+  remove_variable = kehillah_post_assignment_cooldown
   every_court_position_employer = {{
    limit = {{ scope:kh_business_revokee = {{ is_court_position_employer = {{ court_position = {pos} who = prev }} }} }}
    revoke_court_position = {{ recipient = scope:kh_business_revokee court_position = {pos} }}
@@ -322,7 +324,7 @@ kehillah_business_{k}_staffed_trigger = {{
         loc[f"kehillah_business_{k}_vacant"] = "Vacant — no one eligible"
         loc[f"kehillah_business_{k}_ready"] = "Vacant — operator available"
         loc[f"kehillah_business_{k}_opportunity"] = f"Someone at court can fill the vacant post at the #high {b['label']}#!."
-        loc[f"kehillah_business_{k}_appoint_tt"] = f"#T Appoint: {b['title']}#!\\nAny Jewish adult at court, free and able to work. One post per person and per household; no salary.\\n\\nGiven to a member of one of the community’s households, the post also earns that household its livelihood. A household dismissed at its own request waits two years before taking another post."
+        loc[f"kehillah_business_{k}_appoint_tt"] = f"#T Appoint: {b['title']}#!\\nAny Jewish resident aged 16+, free and able to work. One post per person; relatives may hold different posts. A voluntary dismissal retains this person’s two-year commitment.\\n\\nRegistered families pool their commercial earnings with diminishing returns. Institutional work supports its own pillar. Residents outside a local household receive communal support when affordable; their purse is not household productive wealth.\\n\\n[ROOT.Char.Custom('KehillahBusiness{k.title()}Affiliation')]"
         loc[f"kehillah_business_{k}_operating"] = f"[ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.GetShortUIName] · [ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.Custom('KehillahPost{k.title()}Stage')]"
         product = ", ".join(sorted({good_name(g) for row in b['track'] + b['extra'] for g in row['goods']}))
         # A post with no gold at any tier (the Scriptorium) never shows "0.00 gold".
@@ -382,6 +384,7 @@ KehillahBusiness{k}Roster = {{
   domicile.domicile_location = { save_scope_as = kh_business_new_site kehillah_business_rebuild_site_effect = yes }
   primary_title = { set_variable = { name = kehillah_business_last_site value = scope:kh_business_new_site } }
  }
+ kehillah_resident_work_refresh_effect = yes
  kehillah_posts_refresh_effect = yes
  remove_variable = kehillah_business_refreshing
  }
@@ -418,7 +421,7 @@ KehillahBusiness{k}Roster = {{
     effects += " remove_variable = kh_business_remainder\n}\n"
     values += "kehillah_business_built_count_value = { value = 0 if = { limit = { has_variable = kehillah_business_built } value = var:kehillah_business_built } }\n"
     values += "kehillah_business_staffed_count_value = { value = 0 if = { limit = { has_variable = kehillah_business_staffed } value = var:kehillah_business_staffed } }\n"
-    gui += roster_gui(BUSINESSES) + planning_gui(BUSINESSES) + "}\n"
+    gui += roster_gui(BUSINESSES) + planning_gui(BUSINESSES) + people_gui() + "}\n"
     # Revocation uses the active 1.21 block form, not the stale shorthand in _court_positions.info.
     for b in BUSINESSES:
         pos = position(b)
@@ -431,6 +434,7 @@ KehillahBusiness{k}Roster = {{
     write("common/modifiers/kehillah_business_modifiers.txt", modifiers)
     write("common/customizable_localization/kehillah_business_custom_loc.txt", custom, True)
     write("gui/kehillah_businesses.gui", gui)
+    build_resident_work(BUSINESSES, write, loc)
     build_posts_extensions(CATALOG, write, loc)
     write("localization/english/kehillah_business_l_english.yml", "l_english:\n" + "".join(f' {k}:0 "{v}"\n' for k, v in loc.items()), True)
 
@@ -499,6 +503,7 @@ type kehillah_business_inspector_{k} = vbox {{
  spacing = 3
  text_single = {{ text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Status')]" using = Font_Size_Small max_width = 480 }}
  text_multi = {{ max_width = 480 autoresize = yes text = "[DomicileWindow.GetCharacter.Custom('{name(b)}Economics')]" using = Font_Size_Small tooltip = "kehillah_business_base_income_tt" }}
+ text_single = {{ visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]" text = "[DomicileWindow.GetCharacter.Custom('KehillahBusiness{k.title()}Affiliation')]" using = Font_Size_Small }}
  text_single = {{ visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]" text = "kehillah_post_{k}_progress" using = Font_Size_Small tooltip = "kehillah_business_{k}_appoint_tt" }}
  hbox = {{ spacing = 8
   widget = {{ size = {{ 64 72 }}
@@ -535,15 +540,17 @@ def roster_gui(businesses):
  margin_left = 4
  hbox = {
   spacing = 8
-  text_single = { size = { 290 28 } autoresize = no align = left|nobaseline text = "kehillah_businesses_roster_summary" using = Font_Size_Small tooltip = "kehillah_business_economy_tt" }
-  button_standard = { size = { 96 26 } text = "kehillah_posts_current" down = "[Not(GetVariableSystem.Exists('kehillah_posts_plan'))]" onclick = "[GetVariableSystem.Clear('kehillah_posts_plan')]" }
-  button_standard = { size = { 96 26 } text = "kehillah_posts_plan" down = "[GetVariableSystem.Exists('kehillah_posts_plan')]" tooltip = "kehillah_posts_plan_tt" onclick = "[GetVariableSystem.Set('kehillah_posts_plan','yes')]" }
+  text_single = { size = { 244 28 } autoresize = no align = left|nobaseline text = "kehillah_businesses_roster_summary" using = Font_Size_Small tooltip = "kehillah_business_economy_tt" }
+  button_standard = { size = { 72 26 } text = "kehillah_posts_current" down = "[And(Not(GetVariableSystem.Exists('kehillah_posts_plan')),Not(GetVariableSystem.Exists('kehillah_posts_people')))]" onclick = "[GetVariableSystem.Clear('kehillah_posts_plan')]" onclick = "[GetVariableSystem.Clear('kehillah_posts_people')]" }
+  button_standard = { size = { 72 26 } text = "kehillah_posts_plan" down = "[GetVariableSystem.Exists('kehillah_posts_plan')]" tooltip = "kehillah_posts_plan_tt" onclick = "[GetVariableSystem.Set('kehillah_posts_plan','yes')]" onclick = "[GetVariableSystem.Clear('kehillah_posts_people')]" }
+  button_standard = { size = { 72 26 } text = "kehillah_posts_people" onclick = "[GetVariableSystem.Set('kehillah_posts_people','yes')]" onclick = "[GetVariableSystem.Clear('kehillah_posts_plan')]" }
  }
  text_multi = { max_width = 496 autoresize = yes text = "[DomicileWindow.GetCharacter.Custom('KehillahBusinessNextStep')]" using = Font_Size_Small }
  kehillah_posts_planning = { visible = "[GetVariableSystem.Exists('kehillah_posts_plan')]" }
+ kehillah_resident_people = { visible = "[GetVariableSystem.Exists('kehillah_posts_people')]" }
  text_multi = { visible = "[Not(DataModelHasItems(Title.MakeScope.GetList('kehillah_businesses')))]" max_width = 496 autoresize = yes text = "kehillah_businesses_none" }
  scrollbox = {
-  visible = "[Not(GetVariableSystem.Exists('kehillah_posts_plan'))]"
+  visible = "[And(Not(GetVariableSystem.Exists('kehillah_posts_plan')),Not(GetVariableSystem.Exists('kehillah_posts_people')))]"
   size = { 504 450 }
   blockoverride "scrollbox_content" {
    vbox = {

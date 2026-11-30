@@ -32,9 +32,9 @@ kehillah_household_economy_refresh_effect = {
 			variable = kehillah_households
 			if = {
 				limit = { kehillah_household_economic_trigger = yes }
-				if = { limit = { var:kehillah_household_assignment = 1 } scope:kh_ref_title = { change_variable = { name = kehillah_household_workshops_used add = 1 } } }
-				else_if = { limit = { var:kehillah_household_assignment = 2 } scope:kh_ref_title = { change_variable = { name = kehillah_household_ventures_used add = 1 } } }
-				else_if = { limit = { var:kehillah_household_assignment = 3 } scope:kh_ref_title = { change_variable = { name = kehillah_household_credit_used add = 1 } } }
+				if = { limit = { var:kehillah_household_has_workshop = 1 } scope:kh_ref_title = { change_variable = { name = kehillah_household_workshops_used add = 1 } } }
+				if = { limit = { var:kehillah_household_has_venture = 1 } scope:kh_ref_title = { change_variable = { name = kehillah_household_ventures_used add = 1 } } }
+				if = { limit = { var:kehillah_household_has_credit = 1 } scope:kh_ref_title = { change_variable = { name = kehillah_household_credit_used add = 1 } } }
 				var:kehillah_household_head = {
 					if = {
 						limit = { scope:kh_ref_title = { kehillah_household_assessment_value = 2 } }
@@ -76,7 +76,7 @@ kehillah_household_economy_quarter_effect = {
 				# running route permits this small household fortune roll; no extra gold.
 				if = {
 					limit = {
-						var:kehillah_household_assignment = 2
+						var:kehillah_household_has_venture = 1
 						any_house_member = {
 							is_trader = yes
 							is_courtier_of = prev.var:kehillah_household_of.holder
@@ -94,6 +94,7 @@ kehillah_household_economy_quarter_effect = {
 				var:kehillah_household_head = { add_gold = scope:kh_household_retained }
 			}
 		}
+		kehillah_resident_support_settle_effect = yes
 		kehillah_posts_practice_effect = yes
 		kehillah_household_refresh_effect = yes
 	}
@@ -112,40 +113,31 @@ kehillah_household_native_fortune_effect = {
 # No-DLC venture: one independent roll per assigned family, replacing the
 # old aggregate chance. The community gets gold only on success, once.
 kehillah_household_abstract_ventures_effect = {
-	if = {
-		limit = {
-			NOT = { has_dlc_feature = silk_and_silver }
-			primary_title ?= { NOT = { has_variable = kehillah_household_ventured_recently } }
-		}
-		primary_title = {
-			set_variable = { name = kehillah_household_ventured_recently value = yes days = 80 }
-			every_in_list = {
-				variable = kehillah_households
-				limit = { kehillah_household_economic_trigger = yes var:kehillah_household_assignment = 2 }
-				while = {
-					count = scope:kh_ref_leader.kehillah_household_venture_capacity_value
-					random_list = {
-						15 = {
-							kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_gain }
-							var:kehillah_household_head = { save_scope_as = kh_venture_head }
-							var:kehillah_household_of.holder = {
-								send_interface_toast = {
-									type = event_toast_text_and_effect_good
-									title = kehillah_economy_venture_success_t
-									desc = kehillah_economy_venture_success_d
-									left_icon = scope:kh_venture_head
-									add_gold = kehillah_trade_venture_gold_value
-								}
-							}
-						}
-						5 = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_loss } }
-						80 = { }
-					}
-				}
-			}
-		}
-		kehillah_household_refresh_effect = yes
-	}
+ if = {
+  limit = { NOT = { has_dlc_feature = silk_and_silver } primary_title ?= { NOT = { has_variable = kehillah_household_ventured_recently } } }
+  primary_title = { set_variable = { name = kehillah_household_ventured_recently value = yes days = 80 } save_scope_as = kh_venture_title }
+  save_scope_as = kh_venture_leader
+  if = { limit = { kehillah_business_factor_staffed_trigger = yes }
+   random_court_position_holder = {
+    type = kehillah_business_factor_position
+    save_scope_as = kh_venture_head
+    while = {
+     count = scope:kh_venture_leader.kehillah_household_venture_capacity_value
+     random_list = {
+      15 = {
+       if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title } } house = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_gain } } }
+       scope:kh_venture_leader = { send_interface_toast = {
+        type = event_toast_text_and_effect_good title = kehillah_economy_venture_success_t desc = kehillah_economy_venture_success_d left_icon = scope:kh_venture_head add_gold = kehillah_trade_venture_gold_value
+       } }
+      }
+      5 = { if = { limit = { kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title } } house = { kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_venture_loss } } } }
+      80 = { }
+     }
+    }
+   }
+  }
+  kehillah_household_refresh_effect = yes
+ }
 }
 
 # Fair success replaces the direct Affluence moment, and names its beneficiary.
@@ -177,7 +169,7 @@ kehillah_household_credit_repaid_effect = {
 	primary_title = {
 		every_in_list = {
 			variable = kehillah_households
-			limit = { kehillah_household_economic_trigger = yes var:kehillah_household_assignment = 3 }
+			limit = { kehillah_household_economic_trigger = yes var:kehillah_household_has_credit = 1 }
 			kehillah_household_change_wealth_effect = { AMOUNT = kehillah_household_credit_gain }
 		}
 	}
@@ -189,7 +181,7 @@ kehillah_household_credit_loss_effect = {
 	primary_title = {
 		every_in_list = {
 			variable = kehillah_households
-			limit = { kehillah_household_economic_trigger = yes var:kehillah_household_assignment = 3 }
+			limit = { kehillah_household_economic_trigger = yes var:kehillah_household_has_credit = 1 }
 			kehillah_household_change_wealth_effect = { AMOUNT = -10 }
 		}
 	}

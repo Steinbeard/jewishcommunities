@@ -35,14 +35,14 @@ class BusinessPositionsTest(unittest.TestCase):
             self.assertIn("salary = { gold = 0 }", body)
             self.assertIn("received_salary = { gold = 0 }", body)
             self.assertIn("kehillah_business_worker_trigger = yes", body)
-            # 2026-11-29: any Jewish courtier; a household member keeps one post per household.
+            # 2026-11-29 revision: employment and commitment belong to the person.
             self.assertNotIn("house.var:kehillah_household_of = scope:liege.primary_title", body)
             self.assertIn("kehillah_business_one_post_tt", body)
             self.assertIn("kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title }", body)
             for hook in ["received", "revoked", "invalidated", "vacated"]:
                 self.assertIn("trigger_event = kehillah_business.1", block(body, "on_court_position_" + hook))
-            self.assertIn("any_house_member", body)
-            self.assertIn("kehillah_household_assignment_cooldown", body)
+            self.assertNotIn("any_house_member", block(body, "valid_character"))
+            self.assertIn("kehillah_post_assignment_cooldown", body)
 
     def test_livelihood_only_for_this_communitys_households(self):
         # 2026-11-29: a holder outside the community's households runs the
@@ -205,6 +205,9 @@ class BusinessPositionsTest(unittest.TestCase):
             "common/modifiers/kehillah_posts_modifiers.txt",
             "common/customizable_localization/kehillah_posts_custom_loc.txt",
             "common/scripted_guis/kehillah_posts_gui.txt",
+            "common/script_values/kehillah_resident_work_values.txt",
+            "common/scripted_effects/kehillah_resident_work_effects.txt",
+            "common/customizable_localization/kehillah_resident_work_custom_loc.txt",
         ] + ["gfx/interface/icons/court_position_types/kehillah_business_" + b["key"] + "_position.dds" for b in BUSINESSES]
         generated += ["gfx/interface/icons/court_position_types/" + key + ".dds" for key in CAT["other_position_icons"]]
         before = {p: hashlib.sha256((ROOT / p).read_bytes()).digest() for p in generated}

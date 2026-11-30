@@ -40,13 +40,13 @@ class BusinessAdviceTest(unittest.TestCase):
         self.assertIn("final price and construction conditions",loc)
         self.assertIn("does not start construction or spend gold",loc)
 
-    def test_next_step_prioritizes_staffing_and_preserves_household_limits(self):
+    def test_next_step_prioritizes_staffing_and_personal_availability(self):
         x=read("common/customizable_localization/kehillah_business_advice_custom_loc.txt")
         x=block(x,"KehillahBusinessNextStep")
         self.assertLess(x.index("kehillah_business_staffing_advice_trigger"),x.index("kehillah_business_expansion_advice_trigger"))
         tr=block(read("common/scripted_triggers/kehillah_business_advice_triggers.txt"),"kehillah_business_unassigned_head_trigger")
-        self.assertIn("kehillah_household_assignment_cooldown",tr)
-        self.assertIn("any_house_member",tr)
+        self.assertIn("kehillah_post_assignment_cooldown",tr)
+        self.assertNotIn("any_house_member",tr)
 
     def test_domain_tooltips_are_read_only_and_connect_to_the_businesses_tab(self):
         for path,key in [("localization/english/kehillah_breakdown_l_english.yml","KEHILLAH_BD_PROSPERITY_TOOLTIP"),("localization/english/kehillah_domain_l_english.yml","KEHILLAH_DOM_DRV_PROSPERITY_QUARTER_TT")]:

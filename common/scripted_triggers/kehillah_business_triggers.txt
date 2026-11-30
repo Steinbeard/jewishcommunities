@@ -5,18 +5,22 @@
 kehillah_business_worker_trigger = {
 	is_alive = yes
 	is_adult = yes
+	age >= 16
+	is_ruler = no
 	is_imprisoned = no
 	is_incapable = no
 	is_jewish_character_trigger = yes
 }
-# Character scope. A member (not only the head) of one of $TITLE$'s registered,
-# non-ruling households: their post earns that household its livelihood, and
-# the household's members share one post between them.
+# Character scope. Local affiliation includes the leading family for UI/support.
+kehillah_business_local_household_trigger = {
+	# Compare from the employee scope: TITLE may be prev.primary_title in a value.
+	house.var:kehillah_household_of ?= $TITLE$
+	exists = house.var:kehillah_household_head
+}
+# Only a current non-leading registered household earns a shared wealth bonus.
 kehillah_business_household_member_of_trigger = {
-	house ?= {
-		NOT = { has_variable = kehillah_household_ruling }
-		var:kehillah_household_of ?= $TITLE$
-	}
+	kehillah_business_local_household_trigger = { TITLE = $TITLE$ }
+	house = { kehillah_household_economic_trigger = yes }
 }
 # Character scope. The old post rule: a current registered non-leading head.
 # Kept for the "available households" advice count.

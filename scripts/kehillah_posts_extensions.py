@@ -154,7 +154,7 @@ kehillah_post_{k}_multiplier_value = {{
             gold = f"{first['income']:g} [gold_i]/month" if first['income'] else ''
             benefit = 'When staffed: ' + ' · '.join(x for x in [products, gold] if x)
         loc[f'kehillah_post_{k}_plan_benefit'] = benefit
-        loc[f'kehillah_post_{k}_effects_desc'] = f"Runs the {b['label']} for the community, without salary. Draws on {skill.title()}, and grows more skilled with years in the post."
+        loc[f'kehillah_post_{k}_effects_desc'] = f"Runs the {b['label']} for the community, with a shared household livelihood or modest communal support. Draws on {skill.title()}, and grows more skilled with years in the post."
         loc[f'kehillah_post_{k}_unlocked_d'] = f"{b['label']} unlocks {b['title']}. Appoint someone in Community → Posts."
         loc[f'kehillah_business_{k}_appoint_tt'] += f"\\n\\nDraws on {skill.title()}. Diligent and {affinity.title()} holders learn faster, Lazy and Impatient ones slower. Practiced and Seasoned holders bring more."
         # A separate inspector line displays the exact personal progress, not only a stage.

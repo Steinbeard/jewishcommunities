@@ -93,7 +93,7 @@ class HouseholdEconomyTest(unittest.TestCase):
             self.assertNotIn("set_variable", action)
         self.assertIn("kehillah_business_worker_trigger = yes", positions)
         self.assertIn("kehillah_business_household_member_of_trigger = { TITLE = scope:liege.primary_title }", positions)
-        self.assertIn("kehillah_household_assignment_cooldown", positions)
+        self.assertIn("kehillah_post_assignment_cooldown", positions)
         self.assertIn("salary = { gold = 0 }", positions)
         self.assertIn("NOT = { has_variable = kehillah_household_ruling }", triggers)
 

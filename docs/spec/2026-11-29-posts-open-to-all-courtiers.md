@@ -1,5 +1,7 @@
 **Status:** SOURCE BUILT 2026-11-29, at Daniel's request ("making all courtiers and not just Baalei batim eligible"). 32 focused checks pass and xTiger adds no finding. **Live-tested in part 2026-11-29** ([live sweep](../testing/2026-11-29-live-test-sweep.md)): a lowborn holder runs a post with no household livelihood or errors, post and office together, roster names, and seat isolation all PASS. Not run: picker blocking lines, non-Jewish exclusion. The checklist is at the end. **Supersedes** the eligibility rule in [household posts](2026-11-29-household-posts-and-experience.md) ("current adult non-leading Ba'al Bayit eligibility, one household post") and the matching rule in [family-operated businesses](2026-11-27-family-operated-businesses.md). Everything else in those specs stands: unpaid native positions, the two-year commitment, experience and output.
 
+**Later revision, 2026-11-29:** [Resident work and household wealth](2026-11-29-resident-work-and-household-wealth.md) supersedes the family-wide employment/commitment limit, head-only counts, last-assignment livelihood and output-only treatment of unaffiliated workers below. The live results above describe the earlier revision only.
+
 # Posts open to every courtier
 
 ## Rules

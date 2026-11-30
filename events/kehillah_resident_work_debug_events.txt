@@ -1,0 +1,115 @@
+﻿# Console-only disposable fixtures. .2 creates two adult members of a local house;
+# .3 creates a lowborn worker and seeds a small communal test reserve if necessary.
+namespace = kehillah_resident_work_debug
+
+kehillah_resident_work_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_household_refresh_effect = yes
+		save_scope_value_as = { name = available_residents value = kehillah_business_unassigned_count_value }
+		save_scope_value_as = { name = resident_support_month value = kehillah_resident_support_cost_value }
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_households
+				save_scope_value_as = { name = commercial_workers value = kehillah_household_commercial_workers_value }
+				save_scope_value_as = { name = service_workers value = kehillah_household_service_workers_value }
+				save_scope_value_as = { name = shared_work_bonus value = kehillah_household_resident_work_value }
+				debug_log = "RESIDENT WORK family ledger"
+				debug_log_scopes = yes
+			}
+		}
+		debug_log = "RESIDENT WORK staffing/support report"
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_resident_work_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_household_refresh_effect = yes
+		save_scope_as = resident_probe_leader
+		clear_saved_scope = resident_probe_family
+		primary_title = {
+			random_in_list = {
+				variable = kehillah_households
+				limit = { kehillah_household_economic_trigger = yes NOT = { any_house_member = { kehillah_has_business_position_trigger = yes } } }
+				save_scope_as = resident_probe_family
+			}
+		}
+		if = {
+			limit = { exists = scope:resident_probe_family kehillah_business_market_built_trigger = yes kehillah_business_dyers_built_trigger = yes NOT = { employs_court_position = kehillah_business_market_position } NOT = { employs_court_position = kehillah_business_dyers_position } }
+			create_character = {
+				dynasty_house = scope:resident_probe_family
+				age = 20 faith = root.faith culture = root.culture employer = root
+				save_scope_as = resident_probe_a
+			}
+			create_character = {
+				dynasty_house = scope:resident_probe_family
+				age = 22 faith = root.faith culture = root.culture employer = root
+				save_scope_as = resident_probe_b
+			}
+			scope:resident_probe_a = { set_employer = scope:resident_probe_leader }
+			scope:resident_probe_b = { set_employer = scope:resident_probe_leader }
+			set_variable = { name = kehillah_resident_probe_a value = scope:resident_probe_a }
+			set_variable = { name = kehillah_resident_probe_b value = scope:resident_probe_b }
+			if = {
+				limit = { scope:resident_probe_a = { can_be_employed_as = kehillah_business_market_position } scope:resident_probe_b = { can_be_employed_as = kehillah_business_dyers_position } }
+				appoint_court_position = { recipient = scope:resident_probe_a court_position = kehillah_business_market_position }
+				appoint_court_position = { recipient = scope:resident_probe_b court_position = kehillah_business_dyers_position }
+				kehillah_household_refresh_effect = yes
+				if = { limit = { scope:resident_probe_family = { var:kehillah_household_commercial_workers = 2 } } debug_log = "RESIDENT WORK two non-head relatives PASS" }
+				else = { debug_log = "RESIDENT WORK two non-head relatives FAIL" }
+			}
+			else = { debug_log = "RESIDENT WORK native candidate check FAIL" }
+		}
+		else = { debug_log = "RESIDENT WORK two relatives UNRUN: needs vacant Market/Dyers and a family without posts" }
+		trigger_event = kehillah_resident_work_debug.1
+	}
+}
+
+kehillah_resident_work_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_household_refresh_effect = yes
+		save_scope_as = resident_probe_leader
+		if = {
+			limit = { kehillah_business_provisioner_built_trigger = yes NOT = { employs_court_position = kehillah_business_provisioner_position } }
+			create_character = { age = 25 faith = root.faith culture = root.culture employer = root save_scope_as = resident_probe_lowborn }
+			scope:resident_probe_lowborn = { set_employer = scope:resident_probe_leader }
+			if = {
+				limit = { scope:resident_probe_lowborn = { NOT = { exists = house } can_be_employed_as = kehillah_business_provisioner_position } }
+				appoint_court_position = { recipient = scope:resident_probe_lowborn court_position = kehillah_business_provisioner_position }
+				kehillah_household_refresh_effect = yes
+				if = { limit = { gold < 10 } add_gold = 10 }
+				save_scope_value_as = { name = resident_total_before value = { value = gold every_courtier = { add = gold } } }
+				kehillah_resident_support_settle_effect = yes
+				save_scope_value_as = { name = resident_total_after value = { value = gold every_courtier = { add = gold } } }
+				scope:resident_probe_lowborn = { save_scope_value_as = { name = resident_private_once value = gold } }
+				kehillah_resident_support_settle_effect = yes
+				scope:resident_probe_lowborn = { save_scope_value_as = { name = resident_private_twice value = gold } }
+				if = { limit = { scope:resident_total_before = scope:resident_total_after scope:resident_private_once = scope:resident_private_twice scope:resident_probe_lowborn = { has_variable = kehillah_resident_paid_recently } } debug_log = "RESIDENT WORK support conservation/duplicate guard PASS" }
+				else = { debug_log = "RESIDENT WORK support conservation/duplicate guard FAIL" }
+			}
+			else = { debug_log = "RESIDENT WORK lowborn fixture/candidate FAIL" }
+		}
+		else = { debug_log = "RESIDENT WORK support UNRUN: needs vacant Hekdesh Provisioner" }
+	}
+}
+
+kehillah_resident_work_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = var:kehillah_resident_probe_a exists = var:kehillah_resident_probe_b var:kehillah_resident_probe_a = { has_court_position = kehillah_business_market_position } }
+			revoke_court_position = { recipient = var:kehillah_resident_probe_a court_position = kehillah_business_market_position }
+			kehillah_household_refresh_effect = yes
+			if = { limit = { var:kehillah_resident_probe_a = { has_variable = kehillah_post_assignment_cooldown NOT = { can_be_employed_as = kehillah_business_market_position } } var:kehillah_resident_probe_b = { has_court_position = kehillah_business_dyers_position house = { var:kehillah_household_commercial_workers = 1 } } } debug_log = "RESIDENT WORK personal commitment/relative unaffected PASS" }
+			else = { debug_log = "RESIDENT WORK personal commitment/relative unaffected FAIL" }
+		}
+		else = { debug_log = "RESIDENT WORK commitment UNRUN: run .2 first" }
+	}
+}
