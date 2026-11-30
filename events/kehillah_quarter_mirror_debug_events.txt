@@ -4,11 +4,8 @@ namespace = kehillah_qm_debug
 #   event kehillah_qm_debug.1  sync now, then report every mirror building in the district
 #   event kehillah_qm_debug.2  lower Market Stalls and Hekdesh one tier each in the domicile, then .1 (test save only)
 #   event kehillah_qm_debug.3  add the next Market Stalls tier in the domicile, then .1
-#   Primary-upgrade probes (test save only; .7 restores):
-#   event kehillah_qm_debug.4  upgrade_building_effect on the primary
-#   event kehillah_qm_debug.5  add_building of tier II over the primary
-#   event kehillah_qm_debug.6  downgrade_building_effect tier II back to I
-#   event kehillah_qm_debug.7  remove the district and lay it out again, then sync
+#   event kehillah_qm_debug.4  lower the Synagogue one tier in the domicile, then .1 (tests the primary's downgrade)
+#   event kehillah_qm_debug.7  remove the district and lay it out again, then .1
 kehillah_qm_debug.1 = {
 	type = character_event
 	hidden = yes
@@ -19,14 +16,12 @@ kehillah_qm_debug.1 = {
 				if = { limit = { NOT = { province_has_district = kehillah_jewish_quarter_district } } debug_log = "QMIRROR no district" }
 				random_built_regular_district = {
 					limit = { district_type = district_type:kehillah_jewish_quarter_district }
-					if = { limit = { NOT = { has_building = kehillah_jewish_quarter_01 } } debug_log = "QMIRROR NO PRIMARY: district laid out empty" }
+					if = { limit = { NOT = { has_building_or_higher = kehillah_jewish_quarter_01 } } debug_log = "QMIRROR NO PRIMARY: district has no Synagogue building" }
 					if = { limit = { has_building = kehillah_jewish_quarter_01 } debug_log = "QMIRROR has kehillah_jewish_quarter_01" }
 					if = { limit = { has_building = kehillah_jewish_quarter_02 } debug_log = "QMIRROR has kehillah_jewish_quarter_02" }
-					if = { limit = { has_building = kehillah_qd_synagogue_01 } debug_log = "QMIRROR has kehillah_qd_synagogue_01" }
-					if = { limit = { has_building = kehillah_qd_synagogue_02 } debug_log = "QMIRROR has kehillah_qd_synagogue_02" }
-					if = { limit = { has_building = kehillah_qd_synagogue_03 } debug_log = "QMIRROR has kehillah_qd_synagogue_03" }
-					if = { limit = { has_building = kehillah_qd_synagogue_04 } debug_log = "QMIRROR has kehillah_qd_synagogue_04" }
-					if = { limit = { has_building = kehillah_qd_synagogue_05 } debug_log = "QMIRROR has kehillah_qd_synagogue_05" }
+					if = { limit = { has_building = kehillah_jewish_quarter_03 } debug_log = "QMIRROR has kehillah_jewish_quarter_03" }
+					if = { limit = { has_building = kehillah_jewish_quarter_04 } debug_log = "QMIRROR has kehillah_jewish_quarter_04" }
+					if = { limit = { has_building = kehillah_jewish_quarter_05 } debug_log = "QMIRROR has kehillah_jewish_quarter_05" }
 					if = { limit = { has_building = kehillah_qd_market_01 } debug_log = "QMIRROR has kehillah_qd_market_01" }
 					if = { limit = { has_building = kehillah_qd_market_02 } debug_log = "QMIRROR has kehillah_qd_market_02" }
 					if = { limit = { has_building = kehillah_qd_market_03 } debug_log = "QMIRROR has kehillah_qd_market_03" }
@@ -42,6 +37,11 @@ kehillah_qm_debug.1 = {
 					if = { limit = { has_building = kehillah_qd_funduq_01 } debug_log = "QMIRROR has kehillah_qd_funduq_01" }
 					if = { limit = { has_building = kehillah_qd_funduq_02 } debug_log = "QMIRROR has kehillah_qd_funduq_02" }
 					if = { limit = { has_building = kehillah_qd_funduq_03 } debug_log = "QMIRROR has kehillah_qd_funduq_03" }
+					if = { limit = { has_building = kehillah_qd_synagogue_01 } debug_log = "QMIRROR has kehillah_qd_synagogue_01" }
+					if = { limit = { has_building = kehillah_qd_synagogue_02 } debug_log = "QMIRROR has kehillah_qd_synagogue_02" }
+					if = { limit = { has_building = kehillah_qd_synagogue_03 } debug_log = "QMIRROR has kehillah_qd_synagogue_03" }
+					if = { limit = { has_building = kehillah_qd_synagogue_04 } debug_log = "QMIRROR has kehillah_qd_synagogue_04" }
+					if = { limit = { has_building = kehillah_qd_synagogue_05 } debug_log = "QMIRROR has kehillah_qd_synagogue_05" }
 				}
 			}
 		}
@@ -53,7 +53,7 @@ kehillah_qm_debug.2 = {
 	hidden = yes
 	immediate = {
 		domicile ?= {
-			# Lower the building actually standing (live test: the tier-I key errors above tier I).
+			# Lower the building actually standing (the tier-I key errors above tier I).
 			if = { limit = { has_domicile_building = kehillah_market_stalls_03 } lower_domicile_building_no_refund = kehillah_market_stalls_03 }
 			else_if = { limit = { has_domicile_building = kehillah_market_stalls_02 } lower_domicile_building_no_refund = kehillah_market_stalls_02 }
 			else_if = { limit = { has_domicile_building = kehillah_market_stalls_01 } lower_domicile_building_no_refund = kehillah_market_stalls_01 }
@@ -82,41 +82,14 @@ kehillah_qm_debug.4 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		debug_log = "QMIRROR debug.4 upgrade_building_effect on the primary"
-		set_global_variable = kehillah_placing_quarter_mirror
-		domicile ?= { domicile_location ?= { random_built_regular_district = {
-					limit = { district_type = district_type:kehillah_jewish_quarter_district  }
-					upgrade_building_effect = kehillah_jewish_quarter_01
-				} } }
-		remove_global_variable = kehillah_placing_quarter_mirror
-		trigger_event = kehillah_qm_debug.1
-	}
-}
-kehillah_qm_debug.5 = {
-	type = character_event
-	hidden = yes
-	immediate = {
-		debug_log = "QMIRROR debug.5 add_building of tier II over the primary"
-		set_global_variable = kehillah_placing_quarter_mirror
-		domicile ?= { domicile_location ?= { random_built_regular_district = {
-					limit = { district_type = district_type:kehillah_jewish_quarter_district has_building = kehillah_jewish_quarter_01 }
-					add_building = kehillah_jewish_quarter_02
-				} } }
-		remove_global_variable = kehillah_placing_quarter_mirror
-		trigger_event = kehillah_qm_debug.1
-	}
-}
-kehillah_qm_debug.6 = {
-	type = character_event
-	hidden = yes
-	immediate = {
-		debug_log = "QMIRROR debug.6 downgrade_building_effect tier II back to I"
-		set_global_variable = kehillah_placing_quarter_mirror
-		domicile ?= { domicile_location ?= { random_built_regular_district = {
-					limit = { district_type = district_type:kehillah_jewish_quarter_district has_building = kehillah_jewish_quarter_02 }
-					downgrade_building_effect = kehillah_jewish_quarter_02
-				} } }
-		remove_global_variable = kehillah_placing_quarter_mirror
+		domicile ?= {
+			if = { limit = { has_domicile_building = kehillah_synagogue_05 } lower_domicile_building_no_refund = kehillah_synagogue_05 }
+			else_if = { limit = { has_domicile_building = kehillah_synagogue_04 } lower_domicile_building_no_refund = kehillah_synagogue_04 }
+			else_if = { limit = { has_domicile_building = kehillah_synagogue_03 } lower_domicile_building_no_refund = kehillah_synagogue_03 }
+			else_if = { limit = { has_domicile_building = kehillah_synagogue_02 } lower_domicile_building_no_refund = kehillah_synagogue_02 }
+			else_if = { limit = { has_domicile_building = kehillah_synagogue_01 } lower_domicile_building_no_refund = kehillah_synagogue_01 }
+		}
+		debug_log = "QMIRROR debug.4 lowered the Synagogue"
 		trigger_event = kehillah_qm_debug.1
 	}
 }

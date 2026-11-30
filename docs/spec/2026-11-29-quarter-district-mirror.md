@@ -80,3 +80,20 @@ The host's map shows one Jewish quarter district, and a district holds only a fe
   - the two sync hooks;
   - the district description;
   - the primary renamed "Jewish Lane".
+
+## Addendum, 2026-11-29 evening: the Synagogue is the primary (Daniel)
+
+Daniel suggested that the district's top-level building should be the Synagogue. **This supersedes §2 and the synagogue row of §3 above.**
+
+**Why it now works.** Daniel tested `upgrade_building_effect` on the primary live, using a test-only tier II, and it raised the primary in place (Artisan Tax 0.25 → 0.30, slots kept). So the primary chain is back:
+- `kehillah_jewish_quarter_01`–`05` are the Synagogue: Prayer House, Prayer Hall, Communal Synagogue, Great Synagogue, Sha'ar HaShamayim. Tier I keeps the original four needs, and the higher tiers buy more. The key `_01` is kept so existing saves stay valid.
+- The sync uses `downgrade_building_effect` to step down, then `upgrade_building_effect` to step up.
+- The separate `kehillah_qd_synagogue` chain is retired. It stays defined but inert (`always = no`), so a save that holds one still loads, and the sync removes it.
+- Slots drop to **6**: the yeshiva plus five tracks.
+
+**Safety net.** If the district ever has no primary (laid out empty, or a failed tier change), the sync removes the district and lays it out again once. That path was live-proven in round 2. The sync then climbs back and re-places the yeshiva if the Quarter has one. A global flag prevents recursion.
+
+**Live status.**
+- **Upgrade: PASS** (Daniel).
+- **Downgrade and the rebuild guard: UNRUN.** `kehillah_qm_debug.4` lowers the Synagogue to test the downgrade.
+

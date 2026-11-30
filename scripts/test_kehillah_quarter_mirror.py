@@ -44,13 +44,13 @@ class QuarterMirrorTest(unittest.TestCase):
 
     def test_every_tier_maps_to_a_real_domicile_building(self):
         domicile = read("common/domiciles/buildings/kehillah_domicile_buildings.txt")
-        for t in m.TRACKS:
-            for d in t["domicile"]:
+        for doms in [m.PRIMARY_TIERS["domicile"]] + [t["domicile"] for t in m.TRACKS]:
+            for d in doms:
                 self.assertRegex(domicile, rf"(?m)^{d} = \{{")
 
     def test_chains_link_and_are_script_only(self):
         b = read(OUT[0])
-        for keys in [m.chain_keys(t) for t in m.TRACKS]:
+        for keys in [m.PRIMARIES] + [m.chain_keys(t) for t in m.TRACKS]:
             for i, k in enumerate(keys):
                 body = block(b, k)
                 self.assertIn(f"has_global_variable = {m.FLAG}", body)
@@ -59,14 +59,17 @@ class QuarterMirrorTest(unittest.TestCase):
                 else:
                     self.assertNotIn("next_building", body)
 
-    def test_primary_is_fixed_with_room_for_every_track(self):
-        body = block(read(OUT[0]), m.PRIMARY)
-        self.assertIn(f"building_slots_for_host_district = {1 + len(m.TRACKS)}", body)
-        # Only the test-only probe tier follows it.
-        self.assertNotIn("next_building", body.replace(f"next_building = {m.PROBE}", ""))
-        self.assertIn(f"has_global_variable = {m.FLAG}", body)
+    def test_the_synagogue_is_the_primary_with_room_for_every_track(self):
+        b = read(OUT[0])
+        for k in m.PRIMARIES:
+            self.assertIn(f"building_slots_for_host_district = {1 + len(m.TRACKS)}", block(b, k))
+        self.assertEqual(m.PRIMARY_TIERS["domicile"], [f"kehillah_synagogue_0{i}" for i in range(1, 6)])
+        self.assertNotIn("synagogue", [t["key"] for t in m.TRACKS])
         # Moved, not duplicated.
         self.assertNotRegex(read("common/buildings/kehillah_jewish_quarter_buildings.txt"), r"(?m)^kehillah_jewish_quarter_01 = \{")
+        # Retired chain: inert, never added, removed by the sync.
+        for k in m.LEGACY:
+            self.assertIn("can_construct_potential = { always = no }", block(b, k))
 
     def test_place_effect_sets_the_flag_around_the_layout(self):
         # Live 2026-11-29: without it the district was laid out empty.
@@ -80,20 +83,29 @@ class QuarterMirrorTest(unittest.TestCase):
         for t in m.TRACKS:
             self.assertIn(m.chain_keys(t)[0], d)
 
-    def test_sync_adds_and_removes_only_and_never_touches_the_primary(self):
+    def test_sync_steps_the_primary_and_rebuilds_a_lost_one(self):
         s = read(OUT[1])
-        # Live 2026-11-29: replace_building_effect refused every tier change and
-        # destroyed the primary it failed on.
+        # Live 2026-11-29: replace_building_effect refused every change and
+        # destroyed the primary; upgrade_building_effect raised it (Daniel).
         self.assertNotIn("replace_building_effect", s)
-        self.assertNotIn("upgrade_building_effect", s)
-        self.assertNotIn(f"remove_building = {m.PRIMARY}", s)
-        self.assertNotIn(f"add_building = {m.PRIMARY}", s)
+        for k in m.PRIMARIES[:-1]:
+            self.assertIn(f"upgrade_building_effect = {k}", s)
+        for k in m.PRIMARIES[1:]:
+            self.assertIn(f"downgrade_building_effect = {k}", s)
+        for k in m.PRIMARIES:
+            self.assertNotIn(f"remove_building = {k}", s)
+            self.assertNotIn(f"add_building = {k}", s)
         for t in m.TRACKS:
             for k in m.chain_keys(t):
                 self.assertIn(f"add_building = {k}", s)
                 self.assertIn(f"remove_building = {k}", s)
-        self.assertIn(f"has_building = {m.PRIMARY}", s)
+        for k in m.LEGACY:
+            self.assertIn(f"remove_building = {k}", s)
+            self.assertNotIn(f"add_building = {k}", s)
         self.assertIn(f"remove_global_variable = {m.FLAG}", s)
+        # One rebuild per pass, guarded against recursion.
+        self.assertIn(f"NOT = {{ has_global_variable = {m.REBUILDING} }}", s)
+        self.assertIn("remove_district = yes", s)
 
     def test_sync_is_hooked(self):
         self.assertIn("kehillah_quarter_mirror_sync_effect = yes", read("common/scripted_effects/kehillah_quarter_effects.txt"))
@@ -101,7 +113,7 @@ class QuarterMirrorTest(unittest.TestCase):
 
     def test_every_building_has_names(self):
         loc = read(OUT[3]) + read("localization/english/kehillah_community_inspector_l_english.yml")
-        for k in [m.PRIMARY] + [k for t in m.TRACKS for k in m.chain_keys(t)]:
+        for k in m.PRIMARIES + [k for t in m.TRACKS for k in m.chain_keys(t)] + m.LEGACY:
             for pre in ("building_", "building_type_"):
                 self.assertRegex(loc, rf"(?m)^ {pre}{k}:0 \"")
                 self.assertRegex(loc, rf"(?m)^ {pre}{k}_desc:0 \"")
