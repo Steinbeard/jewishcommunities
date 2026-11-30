@@ -4,6 +4,11 @@ namespace = kehillah_qm_debug
 #   event kehillah_qm_debug.1  sync now, then report every mirror building in the district
 #   event kehillah_qm_debug.2  lower Market Stalls and Hekdesh one tier each in the domicile, then .1 (test save only)
 #   event kehillah_qm_debug.3  add the next Market Stalls tier in the domicile, then .1
+#   Primary-upgrade probes (test save only; .7 restores):
+#   event kehillah_qm_debug.4  upgrade_building_effect on the primary
+#   event kehillah_qm_debug.5  add_building of tier II over the primary
+#   event kehillah_qm_debug.6  downgrade_building_effect tier II back to I
+#   event kehillah_qm_debug.7  remove the district and lay it out again, then sync
 kehillah_qm_debug.1 = {
 	type = character_event
 	hidden = yes
@@ -16,6 +21,7 @@ kehillah_qm_debug.1 = {
 					limit = { district_type = district_type:kehillah_jewish_quarter_district }
 					if = { limit = { NOT = { has_building = kehillah_jewish_quarter_01 } } debug_log = "QMIRROR NO PRIMARY: district laid out empty" }
 					if = { limit = { has_building = kehillah_jewish_quarter_01 } debug_log = "QMIRROR has kehillah_jewish_quarter_01" }
+					if = { limit = { has_building = kehillah_jewish_quarter_02 } debug_log = "QMIRROR has kehillah_jewish_quarter_02" }
 					if = { limit = { has_building = kehillah_qd_synagogue_01 } debug_log = "QMIRROR has kehillah_qd_synagogue_01" }
 					if = { limit = { has_building = kehillah_qd_synagogue_02 } debug_log = "QMIRROR has kehillah_qd_synagogue_02" }
 					if = { limit = { has_building = kehillah_qd_synagogue_03 } debug_log = "QMIRROR has kehillah_qd_synagogue_03" }
@@ -69,6 +75,61 @@ kehillah_qm_debug.3 = {
 			else_if = { limit = { NOT = { has_domicile_building_or_higher = kehillah_market_stalls_01 } } add_domicile_building = kehillah_market_stalls_01 }
 		}
 		debug_log = "QMIRROR debug.3 raised Market Stalls"
+		trigger_event = kehillah_qm_debug.1
+	}
+}
+kehillah_qm_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "QMIRROR debug.4 upgrade_building_effect on the primary"
+		set_global_variable = kehillah_placing_quarter_mirror
+		domicile ?= { domicile_location ?= { random_built_regular_district = {
+					limit = { district_type = district_type:kehillah_jewish_quarter_district  }
+					upgrade_building_effect = kehillah_jewish_quarter_01
+				} } }
+		remove_global_variable = kehillah_placing_quarter_mirror
+		trigger_event = kehillah_qm_debug.1
+	}
+}
+kehillah_qm_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "QMIRROR debug.5 add_building of tier II over the primary"
+		set_global_variable = kehillah_placing_quarter_mirror
+		domicile ?= { domicile_location ?= { random_built_regular_district = {
+					limit = { district_type = district_type:kehillah_jewish_quarter_district has_building = kehillah_jewish_quarter_01 }
+					add_building = kehillah_jewish_quarter_02
+				} } }
+		remove_global_variable = kehillah_placing_quarter_mirror
+		trigger_event = kehillah_qm_debug.1
+	}
+}
+kehillah_qm_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "QMIRROR debug.6 downgrade_building_effect tier II back to I"
+		set_global_variable = kehillah_placing_quarter_mirror
+		domicile ?= { domicile_location ?= { random_built_regular_district = {
+					limit = { district_type = district_type:kehillah_jewish_quarter_district has_building = kehillah_jewish_quarter_02 }
+					downgrade_building_effect = kehillah_jewish_quarter_02
+				} } }
+		remove_global_variable = kehillah_placing_quarter_mirror
+		trigger_event = kehillah_qm_debug.1
+	}
+}
+kehillah_qm_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "QMIRROR debug.7 restore: lay the district out again, then sync"
+		domicile ?= { domicile_location ?= { random_built_regular_district = {
+					limit = { district_type = district_type:kehillah_jewish_quarter_district }
+					remove_district = yes
+				} } }
+		kehillah_quarter_district_place_effect = yes
 		trigger_event = kehillah_qm_debug.1
 	}
 }

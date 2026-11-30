@@ -62,7 +62,8 @@ class QuarterMirrorTest(unittest.TestCase):
     def test_primary_is_fixed_with_room_for_every_track(self):
         body = block(read(OUT[0]), m.PRIMARY)
         self.assertIn(f"building_slots_for_host_district = {1 + len(m.TRACKS)}", body)
-        self.assertNotIn("next_building", body)
+        # Only the test-only probe tier follows it.
+        self.assertNotIn("next_building", body.replace(f"next_building = {m.PROBE}", ""))
         self.assertIn(f"has_global_variable = {m.FLAG}", body)
         # Moved, not duplicated.
         self.assertNotRegex(read("common/buildings/kehillah_jewish_quarter_buildings.txt"), r"(?m)^kehillah_jewish_quarter_01 = \{")
