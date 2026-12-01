@@ -117,7 +117,8 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('days = 180', effects)
         self.assertNotIn('kehillah_is_baal_bayit', effects)
         pane = read('gui/kehillah_employment.gui')
-        self.assertIn("GetList('kehillah_employment_people')", pane)
+        # 2026-12-01 side panel: no resident roster; the native picker lists people.
+        self.assertNotIn("GetList('kehillah_employment_people')", pane)
         self.assertNotIn('KehillahResidentAffiliation', pane)
         for r in gen.ROLES:
             self.assertIn("GetCourtPositionType('"+r['position']+"').OpenAppointWindow", pane)

@@ -29,3 +29,17 @@ The manager is a 600×690 panel anchored to the left of the Quarter window. It u
 ## Implementation
 
 `scripts/kehillah_workplace_ui.py` and `scripts/templates/kehillah_workplace_gui.txt` generate the panel, and `patch_window()` replaces the old overlay block in `gui/window_domicile.gui`. New generated values are `kehillah_wp_<building>_{gold,affluence,greatness,stability}_value`, which sum the existing per-job values, and new scripted GUIs are `kehillah_wp_<building>_any`. The legacy household pane and its gate are unchanged. `scripts/test_kehillah_workplace_ui.py` covers the new contracts: one fixed row per job, building order, bounded native controls, the side-panel geometry, per-building totals, and local-only fold state.
+
+## Later on 2026-12-01: Community Economy overview
+
+Daniel's review of the published captures asked for the scrollbar alignment to be fixed, a less plain overview, the name "Community Economy", and the resident list removed. These changes supersede items 1, 2 and 5 of the layout above.
+
+- **Name.** The panel is "Community Economy". The Quarter tab it shares with the legacy household pane now shows a tooltip that depends on the game rule (`KehillahEconomyTab`).
+- **Overview.**
+  - A banner using vanilla's western artisans'-street scene (`gdp_artisans_street_western`), centre-cropped with the vertical fade.
+  - Three stat tiles over the banner: Working, Without work, Vacancies.
+  - A staffing bar below the tiles (`kehillah_wp_staffed_share_value`).
+  - A dark box with net gold, coloured Affluence/Greatness/Stability labels, and the income/wages/upkeep/giving line, which now has no minus signs.
+- **Building headers** carry gold glyphs in `gfx/interface/icons/kehillah_workplaces/`. They were made from the black domicile-building silhouettes, which were unreadable on the dark headers.
+- **Alignment.** The overview and the rows share one 512px column inside a 536px scroll area, so the scrollbar sits just right of the rows.
+- **Residents section removed.** The native appointment window lists the residents. Settling-in grace is still in the mechanics; replacing it is proposed in [work beyond jobs, hardship and experience](2026-12-01-work-beyond-jobs-hardship-and-experience.md).

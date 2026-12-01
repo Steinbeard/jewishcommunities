@@ -71,17 +71,16 @@ class WorkplaceUI(unittest.TestCase):
         for term in ['gold', 'wages', 'upkeep', 'giving']:
             self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_money_line'])
         for term in ['affluence', 'greatness', 'stability']:
-            self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_pillar_line'])
+            self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_pillar_'+term])
 
     def test_folds_are_local_ui_state_only(self):
         text = self.ui['gui']
         self.assertIn("GetVariableSystem.Toggle('kehillah_wp_fold_", text)
-        self.assertIn("GetVariableSystem.Toggle('kehillah_wp_open_people')", text)
         self.assertNotIn('set_variable =', text)
         self.assertNotIn('trigger_event =', text)
 
-    def test_residents_and_experience_are_read_from_each_person(self):
-        self.assertIn("GetList('kehillah_employment_people')", self.ui['gui'])
+    def test_experience_is_read_from_each_person_and_no_resident_roster(self):
+        self.assertNotIn("GetList('kehillah_employment_people')", self.ui['gui'])
         for role in employment.ROLES:
             k = role['id']
             self.assertIn('Character.MakeScope.ScriptValue', self.ui['loc']['kehillah_wp_'+k+'_experience'])
@@ -98,6 +97,16 @@ class WorkplaceUI(unittest.TestCase):
         self.assertNotIn('1120', text)
         old = text[text.index('name = "kehillah_domicile_households"'):text.index('name = "kehillah_workplace_window"')]
         self.assertIn("Not(GetScriptedGui('kehillah_employment_visible')", old)
+
+    def test_overview_and_rows_share_one_column_beside_the_scrollbar(self):
+        text = self.ui['gui']
+        self.assertIn('scrollbox = { size = { 536 380 }', text)
+        self.assertIn('widget = { position = { 0 0 } size = { 512 124 }', text)
+        self.assertIn('widget = { position = { 0 130 } size = { 512 66 }', text)
+        self.assertEqual(text.count('button = { size = { 512 54 }'), len(GROUPS))
+        self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
+        self.assertEqual(self.ui['loc']['kehillah_wp_title'], 'Community Economy')
+        self.assertIn('kehillah_wp_staffed_share_value', self.ui['values'])
 
     def test_rows_fit_the_panel(self):
         text = self.ui['gui']
