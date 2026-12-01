@@ -32,8 +32,11 @@ name="Jewish Communities (Codex Test)"
 supported_version="1.20.*"
 path="$($repoRoot.Replace('\', '/'))"
 "@
-Set-Content -LiteralPath $modPath -Value $registration -Encoding utf8
-Set-Content -LiteralPath (Join-Path $profileRoot 'dlc_load.json') -Value '{"enabled_mods":["mod/jewishcommunities_codex.mod"],"disabled_dlcs":[]}' -Encoding utf8
+# Windows PowerShell 5.1's -Encoding utf8 writes a BOM, and CK3 then ignores the
+# mod list (2026-12-01 live check). Write both files as BOM-free UTF-8.
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($modPath, $registration, $utf8)
+[System.IO.File]::WriteAllText((Join-Path $profileRoot 'dlc_load.json'), '{"enabled_mods":["mod/jewishcommunities_codex.mod"],"disabled_dlcs":[]}', $utf8)
 
 $launchArgs = @('-debug_mode', '-develop', '-gdpr-compliant', "-userdir=$($profileRoot.Replace('\', '/'))")
 if ($Visible) {
