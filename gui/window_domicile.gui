@@ -2345,7 +2345,7 @@
 	widget = {
 		name = "kehillah_domicile_households"
 		# 2026-11-29: shown for any community's Quarter (view only outside your own).
-		visible = "[And(DomicileWindow.GetCharacter.GetGovernment.IsType('kehillah_government'),GetVariableSystem.Exists('kehillah_households_panel_open'))]"
+		visible = "[And(And(DomicileWindow.GetCharacter.GetGovernment.IsType('kehillah_government'),GetVariableSystem.Exists('kehillah_households_panel_open')),Not(GetScriptedGui('kehillah_employment_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)))]"
 		parentanchor = left
 		allow_outside = yes
 		size = { 600 690 }
@@ -2365,7 +2365,7 @@
 				blockoverride "header_text" { text = "kehillah_economy_header" max_width = 452 }
 				blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" }
 			}
-			kehillah_employment_body = { visible = "[GetScriptedGui('kehillah_employment_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" }
+
 			vbox = {
 			 visible = "[Not(GetScriptedGui('kehillah_employment_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End))]"
 			hbox = {
@@ -2381,6 +2381,32 @@
 			expand = {}
 		}
 	}
+
+ widget = {
+name = "kehillah_workplace_window"
+  visible = "[And(GetVariableSystem.Exists('kehillah_households_panel_open'),GetScriptedGui('kehillah_employment_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End))]"
+  parentanchor = center
+  size = { 1120 690 }
+  using = Window_Background
+  datacontext = "[DomicileWindow.GetCharacter]"
+  datacontext = "[DomicileWindow.GetCharacter.GetPrimaryTitle]"
+  vbox = {
+   using = Window_Margins
+   layoutpolicy_horizontal = expanding
+   layoutpolicy_vertical = expanding
+   spacing = 8
+   header_pattern = {
+    layoutpolicy_horizontal = expanding
+    blockoverride "header_text" { text = "kehillah_wp_title" max_width = 920 }
+    blockoverride "button_close" {
+     onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]"
+     onclick = "[GetVariableSystem.Clear('kehillah_wp_ledger')]"
+    }
+   }
+   kehillah_employment_body = { }
+  }
+  kehillah_workplace_finance = { parentanchor = bottom|right position = { -24 -60 } }
+ }
 
 	button_standard = {
 		# 2026-11-29: hidden while a side panel or the building panel is open, where it covered their buttons.

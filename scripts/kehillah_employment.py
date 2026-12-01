@@ -3,7 +3,9 @@
 Run after building-role, business and communal-office generators. No save conversion.
 """
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +25,29 @@ LEVELS = ['terrible', 'poor', 'average', 'good', 'excellent']
 def write(path, text):
     p = ROOT / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding='utf-8-sig' if p.suffix in ['txt', '.yml'] or p.suffix == '.txt' else 'utf-8', newline='\n')
+    save_text(p, text, encoding='utf-8-sig' if p.suffix in ['.txt', '.yml'] else 'utf-8')
+
+
+def save_text(path, text, encoding='utf-8-sig', newline='\n'):
+    """Write complete generated files atomically, skipping identical content.
+
+    Windows intermittently rejects reopening a just-rewritten destination.
+    A sibling temporary file also prevents a failed write truncating scripts.
+    """
+    path = Path(path)
+    assert path.resolve().is_relative_to(ROOT.resolve()), path
+    data = text.encode(encoding)
+    if path.exists() and path.read_bytes() == data:
+        return
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.kehillah-', suffix='.tmp', delete=False) as output:
+            temporary = Path(output.name)
+            output.write(data)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
 
 
 def loc_quote(value):
@@ -123,7 +147,7 @@ def patch_positions():
                                     lambda old, action=action: append_once(old, 'if = { limit = { kehillah_employment_enabled_trigger = yes }\n' + action + '\n}'))
             text = text[:a] + body + text[b:]
         if text != original:
-            path.write_text(text, encoding='utf-8-sig', newline='\n')
+            save_text(path, text, encoding='utf-8-sig', newline='\n')
     assert seen == set(targets), set(targets) - seen
 
 
@@ -143,7 +167,7 @@ def patch_block(path, key, new, trigger=False):
                 old = old[f[1]:f[2]]
             return '\n# KE_EMP_TRIGGER\ntrigger_if = { limit = { kehillah_employment_enabled_trigger = yes }\n' + new + '\n}\ntrigger_else = {\n' + old.strip() + '\n}\n'
         return branch(old, new)
-    p.write_text(replace_body(text, key, wrap), encoding='utf-8-sig', newline='\n')
+    save_text(p, replace_body(text, key, wrap), encoding='utf-8-sig', newline='\n')
 
 
 def integrate():
@@ -154,7 +178,7 @@ def integrate():
     text = replace_body(text, 'kehillah_business_clear_income_effect', lambda old: append_once(old, 'kehillah_employment_clear_income_effect = yes'))
     text = replace_body(text, 'kehillah_business_refresh_effect', lambda old: append_once(old,
         'if = { limit = { kehillah_employment_enabled_trigger = yes } kehillah_employment_refresh_effect = yes }'))
-    path.write_text(text, encoding='utf-8-sig', newline='\n')
+    save_text(path, text, encoding='utf-8-sig', newline='\n')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_quarter_effect', 'kehillah_employment_quarter_effect = yes')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_ai_effect', 'kehillah_employment_auto_staff_effect = yes\nkehillah_business_refresh_effect = yes')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_abstract_ventures_effect', '# Actual loans/routes keep their existing transactions; no generic seasonal gold payout.')
@@ -188,7 +212,7 @@ def integrate():
             return "government_has_flag = government_is_kehillah\nkehillah_aid_expected_giver_trigger = yes\ntrigger_if = { limit = { NOT = { kehillah_employment_enabled_trigger = yes } } NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } } }\nNOT = { has_variable = kehillah_emissary_cooldown }"
         body = replace_body(body, 'trigger', adjust)
         text = text[:f[1]] + body + text[f[2]:]
-    p.write_text(text,encoding='utf-8-sig',newline='\n')
+    save_text(p, text,encoding='utf-8-sig',newline='\n')
     # New pane uses the established Community entry points and preserves shared UI edits.
     p = ROOT / 'gui/window_domicile.gui'
     text = p.read_text(encoding='utf-8-sig')
@@ -197,7 +221,7 @@ def integrate():
         assert marker in text
         text = text.replace(marker, '\t\t\tkehillah_employment_body = { visible = "[GetScriptedGui(\'kehillah_employment_visible\').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" }\n\t\t\tvbox = {\n\t\t\t visible = "[Not(GetScriptedGui(\'kehillah_employment_visible\').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End))]"\n' + marker, 1)
         text = text.replace('\t\t\t# 2026-11-29 live sweep: pins', '\t\t\t} # Legacy economy body\n\t\t\t# 2026-11-29 live sweep: pins', 1)
-        p.write_text(text, encoding='utf-8-sig', newline='\n')
+        save_text(p, text, encoding='utf-8-sig', newline='\n')
 
 
 def reparent_scribes():
@@ -219,7 +243,7 @@ def reparent_scribes():
         restriction = 'domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_01 }' if old == 'kehillah_sofer_workshop_02' else 'always = no'
         body = replace_body(body, 'can_construct', lambda oldbody: append_once(oldbody, 'trigger_if = { limit = { kehillah_employment_enabled_trigger = yes } ' + restriction + ' }'))
         text = text[:f[1]] + body + text[f[2]:]
-    source.write_text(text, encoding='utf-8-sig', newline='\n')
+    save_text(source, text, encoding='utf-8-sig', newline='\n')
     for path, key, new in [('common/scripted_triggers/kehillah_business_triggers.txt', 'kehillah_business_copyists_built_trigger', 'OR = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_02 } domicile ?= { has_domicile_building_or_higher = kehillah_copyists_01 } }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_income_potential_value', 'value = 0.1 if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } } value = 0.25 }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_output_potential_value', 'value = 0 if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } } value = 2 }')]:
         patch_block(path, key, new, trigger='trigger' in path)
 
@@ -247,7 +271,7 @@ def patch_localization():
             legacy = match[1]
             # Persist the exact old text as a separate key in the owning localization file.
             text = re.sub(pattern, lambda m: ' ' + key + ':0 ' + json.dumps(wrapper) + '\n ' + legacykey + ':0 ' + legacy, text)
-            source.write_text(text, encoding='utf-8-sig', newline='\n')
+            save_text(source, text, encoding='utf-8-sig', newline='\n')
         loc += ' ' + key + '_employment_new:0 ' + loc_quote(fresh) + '\n'
         condition = 'holder = { kehillah_employment_enabled_trigger = yes }' if scope == 'title' else 'kehillah_employment_enabled_trigger = yes'
         custom += block(func, f'type = {"landed_title" if scope == "title" else scope}\ntext = {{ trigger = {{ {condition} }} localization_key = {key}_employment_new }}\ntext = {{ trigger = {{ always = yes }} localization_key = {legacykey} fallback = yes }}')
@@ -260,13 +284,13 @@ def patch_localization():
         text = text.replace('with a shared household livelihood or modest communal support.', 'with income and support governed by the selected community economy.')
         text = text.replace('Given to a household member, it also earns that family its livelihood.', 'Appoint a resident to operate the premises.')
         text = text.replace('Need more work for households?', 'Need more work for residents?')
-        source.write_text(text,encoding='utf-8-sig',newline='\n')
-    p.write_text(loc,encoding='utf-8-sig',newline='\n')
-    custompath.write_text(custom,encoding='utf-8-sig',newline='\n')
+        save_text(source, text,encoding='utf-8-sig',newline='\n')
+    save_text(p, loc,encoding='utf-8-sig',newline='\n')
+    save_text(custompath, custom,encoding='utf-8-sig',newline='\n')
 
 
 def format_outputs():
-    paths = [*ROOT.glob('common/**/kehillah_employment*.txt'), ROOT / 'events/kehillah_employment_events.txt']
+    paths = [*ROOT.glob('common/**/kehillah_employment*.txt'), ROOT / 'events/kehillah_employment_events.txt', ROOT / 'gui/kehillah_employment.gui']
     paths += [ROOT / 'common/court_positions/types' / n for n in ['kehillah_business_positions.txt', 'kehillah_communal_offices.txt', 'kehillah_minor_positions.txt', 'kehillah_officers.txt']]
     paths += [ROOT / p for p in ['common/domiciles/buildings/kehillah_domicile_buildings.txt', 'common/scripted_triggers/kehillah_business_triggers.txt', 'common/scripted_triggers/kehillah_business_advice_triggers.txt', 'common/script_values/kehillah_business_values.txt', 'common/on_action/kehillah_mutual_aid_on_actions.txt', 'common/script_values/kehillah_breakdown_values.txt', 'common/script_values/kehillah_communal_office_values.txt', 'common/script_values/kehillah_domain_view_values.txt', 'common/script_values/kehillah_mutual_aid_values.txt', 'common/script_values/kehillah_posts_values.txt', 'common/script_values/kehillah_script_values.txt', 'common/scripted_effects/kehillah_business_effects.txt', 'common/scripted_effects/kehillah_household_economy_effects.txt', 'common/scripted_triggers/kehillah_mutual_aid_triggers.txt']]
     for p in paths:
@@ -279,7 +303,7 @@ def format_outputs():
             lines.append('\t' * indent + stripped if stripped else '')
             depth += masked.count('{') - masked.count('}')
         assert depth == 0, (p, depth)
-        p.write_text('\n'.join(lines) + '\n', encoding='utf-8-sig', newline='\n')
+        save_text(p, '\n'.join(lines) + '\n', encoding='utf-8-sig', newline='\n')
 
 
 def generate():
@@ -306,9 +330,10 @@ kehillah_employment_productivity_value = {
         content = 'value = 1\n'
         if categories:
             content = 'value = 0.75\nif = { limit = { exists = domicile.domicile_location.barony.trade_market }\nvalue = 1\n'
-            for category in categories:
+            for category_index, category in enumerate(categories):
+                penalty = (round((category_index + 1) * 500 / len(categories)) - round(category_index * 500 / len(categories))) / 1000
                 content += ('if = { limit = { domicile.domicile_location.barony.trade_market = { '
-                            'trade_category_unfulfilled_need = { target = trade_good_category:trade_category_' + category + ' value >= 1 } } } subtract = ' + str(.5 / len(categories)) + ' }\n')
+                            'trade_category_unfulfilled_need = { target = trade_good_category:trade_category_' + category + ' value >= 1 } } } subtract = ' + format(penalty, '.3f') + ' }\n')
             content += '}\nmin = 0.5 max = 1'
         values += block('kehillah_employment_supply_' + key + '_value', content)
     modifiers = ''
@@ -323,9 +348,6 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
     practice = ''
     ai = ''
     summands = {key: [] for key in ['affluence', 'greatness', 'stability', 'gold', 'care', 'native_gold']}
-    gui = 'types KehillahEmployment {\n'
-    rows = ''
-    plan_rows = ''
     scripted_gui = block('kehillah_employment_visible', 'scope = character\nis_shown = { kehillah_employment_enabled_trigger = yes government_has_flag = government_is_kehillah }')
     office_by_id = {o['key']: o for o in json.loads((ROOT / 'scripts/kehillah_office_catalog.json').read_text(encoding='utf-8'))['offices']}
     for role in ROLES:
@@ -369,7 +391,7 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         if native_levels:
             body = f'value = 0\nif = {{ limit = {{ employs_court_position = {pos} }}\nvalue = {native_levels[0]}\n'
             for i, threshold in enumerate([80, 60, 40, 20]):
-                body += f'{"if" if i == 0 else "else_if"} = {{ limit = {{ kehillah_employment_{k}_aptitude_value >= {threshold} }} value = {native_levels[4-i]} }}\n'
+                body += f'{"if" if i == 0 else "else_if"} = {{ limit = {{ kehillah_employment_{k}_aptitude_value >= {threshold} }} value = {native_levels[4-i]:.6g} }}\n'
             values += block(f'kehillah_employment_{k}_native_gold_value', body + '}')
             summands['native_gold'].append(f'kehillah_employment_{k}_native_gold_value')
         for grade in ['novice', 'experienced', 'master']:
@@ -420,24 +442,15 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
         loc[f'kehillah_employment_{k}_detail'] = f"{role['family'].title()} · Income [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_gold_value')|2] [gold_i]/month"
         loc[f'kehillah_employment_{k}_tt'] = f"#T {role['title']}#!\\n{role['premises']}\\nOne job per resident. Wage: 0.04 gold/month, paid quarterly from communal funds.\\nSkill: {role['skill'].title()}; personal experience improves aptitude. Supplies and the previous wage settlement affect current effectiveness."
         loc[f'kehillah_employment_{k}_plan'] = role['title'] + ' · ' + role['premises']
-        rows += f'''widget = {{ visible = "[GetScriptedGui('kehillah_employment_{k}_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
- size = {{ 484 90 }} background = {{ using = Background_Area_Dark }}
- icon = {{ position = {{ 8 19 }} size = {{ 36 36 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
- text_single = {{ position = {{ 54 4 }} size = {{ 306 22 }} text = "{pos}" using = Font_Size_Medium }}
- text_single = {{ position = {{ 54 28 }} size = {{ 306 20 }} text = "[DomicileWindow.GetCharacter.Custom('KehillahEmployment{k.title()}State')]" using = Font_Size_Small tooltip = "kehillah_employment_{k}_tt" }}
- text_multi = {{ position = {{ 54 49 }} max_width = 306 autoresize = yes text = "kehillah_employment_{k}_detail" using = Font_Size_Small }}
- button_standard = {{ position = {{ 366 8 }} size = {{ 110 28 }} visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_appoint" tooltip = "kehillah_employment_{k}_tt" onclick = "[GetCourtPositionType('{pos}').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]" }}
- vbox = {{ position = {{ 366 6 }} spacing = 4 visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
-  datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
-  button_standard = {{ size = {{ 110 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_replace" onclick = "[CourtPosition.OpenReplaceWindow]" }}
-  button_standard = {{ size = {{ 110 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_dismiss" onclick = "[CourtPosition.OpenRevokeConfirmation]" }}
- }}
-}}
-'''
         loc[f'kehillah_employment_{k}_tt'] += f"\\nAffluence [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_affluence_value')|1] · Greatness [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_greatness_value')|1] · Stability [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_stability_value')|1]\\nAptitude [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_aptitude_value')|0]/100 · effectiveness [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_quality_value')|2]."
-        plan_rows += f'''text_multi = {{ visible = "[GetScriptedGui('kehillah_employment_{k}_unbuilt').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" max_width = 480 autoresize = yes text = "kehillah_employment_{k}_plan" using = Font_Size_Small }}\n'''
     for term, names in summands.items():
         values += block('kehillah_employment_' + term + '_value', 'value = 0\n' + '\n'.join('add = ' + name for name in names))
+    from kehillah_workplace_ui import build as build_workplaces
+    workplace_ui = build_workplaces(ROLES)
+    values += workplace_ui['values']
+    scripted_gui += workplace_ui['guis']
+    custom += workplace_ui['custom']
+    loc.update(workplace_ui['loc'])
     write('common/scripted_triggers/kehillah_employment_triggers.txt', triggers)
     write('common/scripted_guis/kehillah_employment_gui.txt', scripted_gui)
     write('common/customizable_localization/kehillah_employment_custom_loc.txt', custom)
@@ -471,13 +484,14 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     write('common/scripted_effects/kehillah_employment_effects.txt', effects + shared)
     values += (ROOT / 'scripts/templates/kehillah_employment_values.txt').read_text(encoding='utf-8')
     write('common/script_values/kehillah_employment_values.txt', values)
-    gui += (ROOT / 'scripts/templates/kehillah_employment_gui.txt').read_text(encoding='utf-8').replace('__ROWS__', rows).replace('__PLANS__', plan_rows)
-    write('gui/kehillah_employment.gui', gui + '}\n')
+    write('gui/kehillah_employment.gui', workplace_ui['gui'])
     loc.update(json.loads((ROOT / 'scripts/templates/kehillah_employment_localization.json').read_text(encoding='utf-8')))
     write('localization/english/kehillah_employment_l_english.yml', 'l_english:\n' + '\n'.join(' ' + k + ':0 ' + loc_quote(v) for k, v in loc.items()) + '\n')
     reparent_scribes()
     patch_positions()
     integrate()
+    from kehillah_workplace_ui import patch_window as patch_workplace_window
+    patch_workplace_window()
     patch_localization()
     format_outputs()
 
