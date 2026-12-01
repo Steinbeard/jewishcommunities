@@ -322,7 +322,7 @@ def generate():
     values = '''# Experimental economy, community leader scope unless marked.
 kehillah_employment_wage_month = 0.04
 kehillah_employment_upkeep_month = 0.01
-kehillah_employment_relief_month = 0.02
+kehillah_employment_relief_month = 0.03
 kehillah_employment_productivity_value = {
  value = 1
  if = { limit = { primary_title ?= { has_variable = kehillah_employment_funding } }
@@ -407,10 +407,19 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         for i, (threshold, q) in enumerate([(80, 1.25), (60, 1.0625), (40, .875), (20, .6875)]):
             qbody += f'{"if" if i == 0 else "else_if"} = {{ limit = {{ kehillah_employment_{k}_aptitude_value >= {threshold} }} value = {q} }}\n'
         values += block('kehillah_employment_' + k + '_quality_value', qbody)
-        for term in ['affluence', 'greatness', 'stability', 'gold', 'care']:
+        for term in ['gold', 'affluence', 'greatness', 'stability', 'care']:  # gold first: Affluence reads it
             base = role['stability'] if term == 'care' and role['family'] == 'care' else (0 if term == 'care' else role[term])
             scalar = role.get('income_potential') if term == 'gold' else None
             body = f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\nvalue = {scalar or base}\nmultiply = kehillah_employment_{k}_quality_value\n}}'
+            # Bankers and factors earn through loans and routes, which this cannot see.
+            earns = role.get('income_potential') or (role['family'] in ('commerce', 'craft') and role['gold'] > 0
+                                                     and k not in ('bankers', 'factor'))
+            if term == 'affluence' and earns:
+                # 2026-12-01 (Daniel): a commercial job's Affluence is what it earns,
+                # 100 points per gold a month, so its tier, the worker's skill and
+                # experience and its supplies all count (gold already carries quality).
+                base = 1
+                body = f'value = kehillah_employment_{k}_gold_value\nmultiply = 100\nmax = 60'
             name = f'kehillah_employment_{k}_{term}_value'
             values += block(name, body)
             if scalar or base:

@@ -136,6 +136,31 @@ Further details:
   - the Shochet office has no cattle → meat workshop yet;
   - the existing Silk Weaver doesn't yet split into a producer and an imported-silk finisher.
 
+## 10. Affluence follows what work earns (Daniel, 2026-12-01)
+
+**The problem:**
+- Each job's Affluence was a hand-set number unrelated to its gold. A silk weaver plus a bookbinder (30 Affluence, 0.20 gold) lost to a dairyman plus a shochet (42 Affluence, 0.24 gold).
+- Employment share alone could add 120, which outweighed what people actually did.
+
+**Decisions, built:**
+- **Earnings-based Affluence.** A commercial job's Affluence is 100 points per gold per month of its actual income, at most 60 per job (`kehillah_employment_<job>_affluence_value`). Income already includes the trade's tier and the worker's effectiveness (skill, experience up to +30 aptitude, and supply of inputs), so all of these raise both gold and Affluence.
+  - This covers every job with a business income, and the commerce and craft offices with a fixed income (broker, assayer, bodek, master baker, shochet and so on).
+  - Bankers and factors keep their hand-set Affluence, because their real earnings come through loans and routes.
+- **Income tiers by value and flavour:**
+
+  | Tier | Gold per month (tier I / II) | Trades |
+  |---|---|---|
+  | Luxury | 0.30 / 0.60 | silk weaver, goldsmith; spice seller 0.30; curtain maker 0.45 |
+  | Skilled | 0.15 / 0.30 | dyer, clothier, glassmaker, tanner, apothecary, vintner, copyist, parchment maker; bookbinder and metalsmith 0.15 |
+  | Staple | 0.06 / 0.12 | dairyman, fisherman, orchard keeper, olive presser, beekeeper; 0.06 for the tailor, shoemaker, soap maker, chandler, shochet and master baker |
+  | Builders | 0.04–0.05 | their value is the construction bonus |
+
+- **Employment share** now adds at most 60 (was 120). Output leads, but employment still matters.
+- **Supporting people without work costs money:** relief is 0.03 gold a month for each adult without work (was 0.02), paid quarterly with wages and upkeep. The panel labels it "relief & giving".
+- **Worked example** (average workers, inputs supplied):
+  - silk weaver ≈ 30 + bookbinder ≈ 15 → about 45 Affluence and 0.45 gold;
+  - dairyman ≈ 6 + shochet ≈ 6 → about 12 Affluence and 0.12 gold.
+
 ## 7. Next steps (in order)
 
 1. **More workshops:** shochet (cattle → meat), weaver (flax or wool → textiles), goldsmith (silver or gold → jewelry), vintner (a producer: wine, gated by county potential). Each is one `WORKSHOPS` row plus a district slot.

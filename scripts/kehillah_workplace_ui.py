@@ -192,7 +192,7 @@ def build(roles):
         'kehillah_wp_vacancies_tt': 'Unlocked jobs with no worker. Each building below lists its own.',
         'kehillah_wp_staffing_tt': 'Staffed: '+sv('kehillah_wp_staffed_value')+' of '+sv('kehillah_wp_built_value')+' unlocked jobs.',
         'kehillah_wp_net': f"Net [{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2] [gold_i]/month",
-        'kehillah_wp_money_line': 'Job income '+money('kehillah_employment_gold_value')+' · wages '+money('kehillah_employment_wages_value')+' · upkeep '+money('kehillah_employment_upkeep_value')+' · giving '+money('kehillah_employment_giving_value'),
+        'kehillah_wp_money_line': 'Job income '+money('kehillah_employment_gold_value')+' · wages '+money('kehillah_employment_wages_value')+' · upkeep '+money('kehillah_employment_upkeep_value')+' · relief & giving '+money('kehillah_employment_giving_value'),
         'kehillah_wp_pillar_affluence': '#color_green Affluence '+sv('kehillah_employment_affluence_value')+'#!',
         'kehillah_wp_pillar_greatness': '#color_yellow Greatness '+sv('kehillah_employment_greatness_value')+'#!',
         'kehillah_wp_pillar_stability': '#color_light_blue Stability '+sv('kehillah_employment_stability_value')+'#!',
