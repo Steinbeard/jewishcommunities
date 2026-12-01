@@ -41,9 +41,9 @@ def settle(cash, workers, adults, gross, care=0):
 
 class EmploymentContracts(unittest.TestCase):
     def test_catalog_is_all_existing_building_jobs_without_bridges(self):
-        self.assertEqual(len(gen.ROLES), 65)
-        self.assertEqual(len({r['position'] for r in gen.ROLES}), 65)
-        self.assertEqual(sum(r['kind'] == 'business' for r in gen.ROLES), 14)
+        self.assertEqual(len(gen.ROLES), 81)  # 65 + 16 trades (2026-12-01)
+        self.assertEqual(len({r['position'] for r in gen.ROLES}), 81)  # 65 + 16 trades (2026-12-01)
+        self.assertEqual(sum(r['kind'] == 'business' for r in gen.ROLES), 30)
         self.assertEqual(sum(r['kind'] == 'office' for r in gen.ROLES), 46)
         self.assertNotIn('treasurer_kehillah_position', {r['position'] for r in gen.ROLES})
 

@@ -44,6 +44,17 @@ def name(b): return "KehillahBusiness" + "".join(x.title() for x in b["key"].spl
 
 
 
+def scaling(b):
+    """Builders (kehillah_trades_catalog.json "employer"): a vanilla employer
+    bonus that grows with the holder's aptitude, which already includes the
+    supply of their material, so a wood or stone shortage weakens it."""
+    if not b.get("employer"):
+        return ""
+    levels = [("terrible", 0.2), ("poor", 0.4), ("average", 0.6), ("good", 0.8), ("excellent", 1.0)]
+    body = "".join(f"  {level} = {{ " + " ".join(f"{m} = {v * f:g}" for m, v in b["employer"].items()) + " }\n" for level, f in levels)
+    return f" scaling_employer_modifiers = {{\n{body} }}\n"
+
+
 def sync_court_position_icons():
     """GetIcon resolves the position key's DDS; copy each canonical source byte for byte."""
     icons = {position(b): b["icon_source"] for b in BUSINESSES}
@@ -217,7 +228,7 @@ kehillah_business_{k}_staffed_trigger = {{
  opinion = {{ value = 0 }}
  aptitude_level_breakpoints = {{ 20 40 60 80 }}
  aptitude = {{ value = kehillah_post_{k}_aptitude_value }}
- is_shown = {{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
+{scaling(b)} is_shown ={{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
  valid_position = {{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
  is_shown_character = {{ scope:employee = {{ kehillah_business_worker_trigger = yes }} }}
  valid_character = {{ {candidate} }}
@@ -409,8 +420,12 @@ KehillahBusiness{k}Roster = {{
    trigger_if = { limit = { exists = scope:kh_business_excluded_leader } NOT = { holder = scope:kh_business_excluded_leader } }
   }
 """
+    # A workshop's output comes from its district building's met need
+    # (kehillah_quarter_mirror.py WORKSHOPS), never from these modifiers too.
+    from kehillah_quarter_mirror import WORKSHOPS
+    district_output = {(w["key"], w["output"]) for w in WORKSHOPS}
     for b in BUSINESSES:
-        goodset = {g for row in b["track"] + b["extra"] for g in row["goods"]}
+        goodset = {g for row in b["track"] + b["extra"] for g in row["goods"] if (b["key"], g) not in district_output}
         for good in goodset:
             effects += f"  scope:kh_business_site = {{ change_variable = {{ name = kehillah_business_supply_{good} add = prev.holder.kehillah_business_{b['key']}_output_value }} }}\n"
     effects += " }\n"

@@ -61,9 +61,7 @@ def group_roles(roles):
 
 
 def role_return(role):
-    goods = {'dyers': 'Dyes', 'silk_weavers': 'Silk', 'goldsmiths': 'Jewelry',
-             'tanners': 'Leather', 'glassmakers': 'Glass', 'clothiers': 'Cloth',
-             'apothecaries': 'Medicaments', 'winery': 'Wine', 'copyists': 'Books'}
+    goods = GOODS
     key = role['id']
     if key in goods:
         return goods[key] + ' +' + sv(f'kehillah_business_{key}_output_potential_value')
@@ -82,9 +80,11 @@ PILLARS = [('affluence', 'Affluence'), ('greatness', 'Greatness'), ('stability',
 ICONS = {'market': 'kosher_market', 'craft': 'craft_row', 'study': 'beit_midrash',
          'care': 'hekdesh', 'synagogue': 'synagogue', 'kahal': 'kahal_house',
          'bankers': 'bankers_row', 'funduq': 'funduq', 'wall': 'wall_and_gates'}
-GOODS = {'dyers': 'Dyes', 'silk_weavers': 'Silk', 'goldsmiths': 'Jewelry',
+# 2026-12-01: the dyer finishes cloth; the new trades add their own goods.
+from kehillah_trades import output_labels
+GOODS = {'dyers': 'Dyed cloth', 'silk_weavers': 'Silk', 'goldsmiths': 'Jewelry',
          'tanners': 'Leather', 'glassmakers': 'Glass', 'clothiers': 'Cloth',
-         'apothecaries': 'Medicaments', 'winery': 'Wine', 'copyists': 'Books'}
+         'apothecaries': 'Medicaments', 'winery': 'Wine', 'copyists': 'Books', **output_labels()}
 
 
 def earns(role):

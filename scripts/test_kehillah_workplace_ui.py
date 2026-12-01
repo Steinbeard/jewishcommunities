@@ -19,8 +19,8 @@ class WorkplaceUI(unittest.TestCase):
     def test_all_jobs_have_exactly_one_real_workplace(self):
         groups = group_roles(employment.ROLES)
         ids = [r['id'] for members in groups.values() for r in members]
-        self.assertEqual(len(ids), 65)
-        self.assertEqual(len(set(ids)), 65)
+        self.assertEqual(len(ids), 81)  # 65 + 16 trades (2026-12-01)
+        self.assertEqual(len(set(ids)), 81)  # 65 + 16 trades (2026-12-01)
         mapping = {r['id']: k for k, members in groups.items() for r in members}
         for role, group in [('sofer', 'study'), ('copyists', 'study'), ('shochet', 'market'),
                             ('dyers', 'craft'), ('chirographer', 'bankers'), ('gabbai_tzedakah', 'care')]:
@@ -38,12 +38,12 @@ class WorkplaceUI(unittest.TestCase):
 
     def test_native_controls_are_bounded_and_use_vanilla_round_buttons(self):
         text = self.ui['gui']
-        self.assertEqual(text.count('size = { 66 64 }'), 65)
-        self.assertEqual(text.count('[CourtPosition.OpenReplaceWindow]'), 65)
-        self.assertEqual(text.count('[CourtPosition.OpenRevokeConfirmation]'), 65)
-        self.assertEqual(text.count('.OpenAppointWindow('), 65)
-        self.assertEqual(text.count('button_change = {'), 65)
-        self.assertEqual(text.count('button_cancel = {'), 65)
+        self.assertEqual(text.count('size = { 66 64 }'), 81)
+        self.assertEqual(text.count('[CourtPosition.OpenReplaceWindow]'), 81)
+        self.assertEqual(text.count('[CourtPosition.OpenRevokeConfirmation]'), 81)
+        self.assertEqual(text.count('.OpenAppointWindow('), 81)
+        self.assertEqual(text.count('button_change = {'), 81)
+        self.assertEqual(text.count('button_cancel = {'), 81)
         self.assertNotIn('add_gold', text)
         self.assertNotIn('.Execute(', text)
 

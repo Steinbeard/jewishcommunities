@@ -28,7 +28,7 @@ GENERATED = [
 class BusinessPositionsTest(unittest.TestCase):
     def test_every_business_has_one_unpaid_native_position_and_complete_callbacks(self):
         positions = read(GENERATED[0])
-        self.assertEqual(len(BUSINESSES), 14)
+        self.assertEqual(len(BUSINESSES), 30)  # 14 + 16 trades (2026-12-01)
         for business in BUSINESSES:
             body = block(positions, f"kehillah_business_{business['key']}_position")
             self.assertIn("max_available_positions = 1", body)

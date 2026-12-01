@@ -11,6 +11,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'scripts/kehillah_employment_catalog.json').read_text(encoding='utf-8'))
 ROLES = DATA['roles']
+import sys
+sys.path.insert(0, str(ROOT / 'scripts'))
+from kehillah_quarter_mirror import WORKSHOPS
+# 2026-12-01: a workshop job's supplies are its own district building's met
+# need (read back as that building's output), not the broad category guess.
+WORKSHOP_BY_ID = {w['key']: w for w in WORKSHOPS if w.get('output')}  # services and builders: kehillah_trades.service_rows()
+for _role in ROLES:
+    if _role['id'] in WORKSHOP_BY_ID:
+        _role['supply'] = 'workshop_' + _role['id']
 for _role in ROLES:
     if _role['id'] == 'sofer':
         _role['buildings'] += ['kehillah_study_sofer_01', 'kehillah_study_sofer_02']
@@ -336,6 +345,30 @@ kehillah_employment_productivity_value = {
                             'trade_category_unfulfilled_need = { target = trade_good_category:trade_category_' + category + ' value >= 1 } } } subtract = ' + format(penalty, '.3f') + ' }\n')
             content += '}\nmin = 0.5 max = 1'
         values += block('kehillah_employment_supply_' + key + '_value', content)
+    for w in WORKSHOP_BY_ID.values():
+        # Full effectiveness only while the workshop's need is met, which shows as
+        # its output on the quarter's province (live probe 2026-12-01). Without
+        # the building (no worker yet) the job is idle anyway.
+        content = 'value = 0.5\n'
+        for tier, building in reversed(list(enumerate(w['domicile']))):
+            head = 'if' if tier == len(w['domicile']) - 1 else 'else_if'
+            content += (f'{head} = {{ limit = {{ domicile ?= {{ has_domicile_building_or_higher = {building} }} '
+                        f'domicile.domicile_location ?= {{ production_of_trade_good_type = {{ target = trade_good_type:trade_good_{w["output"]} '
+                        f'value >= {w["output_amount"][tier]} }} }} }} value = 1 }}\n')
+        content += 'min = 0.5 max = 1'
+        values += block('kehillah_employment_supply_workshop_' + w['key'] + '_value', content)
+    # Services and builders make no good to read back, so they read the town
+    # market's shortage of each specific input (kehillah_trades_catalog.json).
+    from kehillah_trades import service_rows
+    for t in service_rows():
+        content = 'value = 0.75\nif = { limit = { exists = domicile.domicile_location.barony.trade_market }\nvalue = 1\n'
+        for good, _ in t['inputs']:
+            trig = 'trade_category_unfulfilled_need' if good.startswith('trade_category_') else 'trade_good_unfulfilled_need'
+            target = ('trade_good_category:' if good.startswith('trade_category_') else 'trade_good_type:') + good
+            content += (f'if = {{ limit = {{ domicile.domicile_location.barony.trade_market = {{ {trig} = '
+                        f'{{ target = {target} value >= 1 }} }} }} subtract = {0.5 / len(t["inputs"]):g} }}\n')
+        content += '}\nmin = 0.5 max = 1'
+        values += block('kehillah_employment_supply_service_' + t['key'] + '_value', content)
     modifiers = ''
     loc = {}
     custom = block('KehillahEmploymentWorkerState', """type = character
