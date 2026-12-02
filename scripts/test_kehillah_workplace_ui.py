@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 import kehillah_employment as employment
 from kehillah_workplace_ui import GROUPS, build, group_roles
+import kehillah_workplace_ui as ui
 
 
 class WorkplaceUI(unittest.TestCase):
@@ -51,14 +52,19 @@ class WorkplaceUI(unittest.TestCase):
     def test_rows_show_actual_contribution_when_staffed_and_a_forecast_when_vacant(self):
         loc = self.ui['loc']
         self.assertIn('kehillah_employment_market_gold_value', loc['kehillah_wp_market_now'])
-        self.assertIn('kehillah_employment_market_affluence_value', loc['kehillah_wp_market_now'])
-        self.assertNotIn('Greatness', loc['kehillah_wp_market_now'])
-        self.assertIn('kehillah_wp_market_base_income_value', loc['kehillah_wp_market_open'])
-        # 2026-12-02: one format for every row; goods made are in the job tooltip.
+        # 2026-12-02 (Daniel): pillars are icons with tooltips, not words; an
+        # empty post's tax is a range because it depends on who takes it.
+        self.assertIn('kehillah_employment_market_affluence_value', loc['kehillah_wp_market_affluence_now'])
+        self.assertNotIn('Affluence', loc['kehillah_wp_market_now'])
+        self.assertIn('kehillah_wp_market_tax_low_value', loc['kehillah_wp_market_open'])
+        self.assertIn('kehillah_wp_market_tax_high_value', loc['kehillah_wp_market_open'])
+        self.assertIn('kehillah_wp_market_tax_low_value = {\nvalue = kehillah_wp_market_base_income_value multiply = 0.5', self.ui['values'])
         self.assertNotIn('output_potential_value', loc['kehillah_wp_dyers_now'])
-        self.assertIn('Would add', loc['kehillah_wp_dyers_open'])
-        self.assertIn('kehillah_wp_dyers_base_income_value', loc['kehillah_wp_dyers_open'])
-        self.assertIn('worker_aptitude_value', loc['kehillah_wp_dyers_holder'])
+        self.assertNotIn('Would add', loc['kehillah_wp_dyers_open'])
+        # Vanilla's coloured aptitude level (Terrible ... Excellent) and its tooltip.
+        self.assertIn('CourtPosition.GetAptitudeText', loc['kehillah_wp_dyers_holder'])
+        self.assertEqual(self.ui['gui'].count('court_position_aptitude_breakdown_tooltip'), 93)
+        self.assertIn('tooltip = "kehillah_wp_adds_affluence"', self.ui['gui'])
         self.assertIn('Greatness', self.ui['loc'].get('kehillah_wp_study_tt', ''))
         self.assertNotIn('ScriptValue', loc['kehillah_wp_gatekeeper_open'].split('·')[-1])
 
@@ -112,9 +118,12 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('scrollbox = { size = { 536 330 }', text)
         # 2026-12-02: no picture; counts, the balance bar and three pillar cards.
         self.assertNotIn('gdp_artisans_street', text)
-        self.assertIn('widget = { position = { 0 50 } size = { 512 88 }', text)
-        self.assertEqual(text.count('layoutstretchfactor_horizontal'), 4)
-        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 3 + 93)
+        self.assertIn('widget = { position = { 0 37 } size = { 512 61 }', text)
+        self.assertIn('blockoverride "scrollbox_margins" { margin = { 0 3 } margin_right = 12 }', text)
+        self.assertNotIn('layoutstretchfactor_horizontal', text)
+        # The three pillar cards, then one per pillar icon on a filled row.
+        icons = sum(len(ui.moves(r)) for r in employment.ROLES)
+        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 3 + icons)
         self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS))
         self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
         self.assertIn('RepeatedItem(', text)
@@ -125,6 +134,7 @@ class WorkplaceUI(unittest.TestCase):
     def test_students_and_traders_are_occupied_not_without_work(self):
         self.assertIn('kehillah_employment_occupied_trigger', self.ui['guis'])
         self.assertIn('subtract = kehillah_employment_occupied_value', self.ui['values'])
+        self.assertIn('kehillah_employment_occupied_value', self.ui['loc']['kehillah_wp_stat_working'])
         values = (ROOT/'common/script_values/kehillah_employment_values.txt').read_text(encoding='utf-8-sig')
         self.assertIn('value = kehillah_employment_adults_value subtract = kehillah_employment_occupied_value', values)
         effects = (ROOT/'common/scripted_effects/kehillah_employment_effects.txt').read_text(encoding='utf-8-sig')
