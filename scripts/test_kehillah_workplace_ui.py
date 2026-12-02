@@ -38,14 +38,15 @@ class WorkplaceUI(unittest.TestCase):
 
     def test_native_controls_are_bounded_and_use_vanilla_round_buttons(self):
         text = self.ui['gui']
-        self.assertEqual(text.count('size = { 66 64 }'), 81)
+        self.assertEqual(text.count('size = { 66 56 }'), 81)
         self.assertEqual(text.count('[CourtPosition.OpenReplaceWindow]'), 81)
         self.assertEqual(text.count('[CourtPosition.OpenRevokeConfirmation]'), 81)
         self.assertEqual(text.count('.OpenAppointWindow('), 81)
         self.assertEqual(text.count('button_change = {'), 81)
         self.assertEqual(text.count('button_cancel = {'), 81)
         self.assertNotIn('add_gold', text)
-        self.assertNotIn('.Execute(', text)
+        # The only gameplay action is the auto-staffing toggle (2026-12-01).
+        self.assertEqual(text.count('.Execute('), text.count("GetScriptedGui('kehillah_employment_auto_staffing').Execute("))
 
     def test_rows_show_actual_contribution_when_staffed_and_a_forecast_when_vacant(self):
         loc = self.ui['loc']
@@ -54,7 +55,7 @@ class WorkplaceUI(unittest.TestCase):
         self.assertNotIn('Greatness', loc['kehillah_wp_market_now'])
         self.assertIn('kehillah_wp_market_base_income_value', loc['kehillah_wp_market_open'])
         self.assertIn('output_potential_value', loc['kehillah_wp_dyers_now'])
-        self.assertIn('Greatness', loc['kehillah_wp_tutor_open'])
+        self.assertIn('Greatness', self.ui['loc'].get('kehillah_wp_study_tt', ''))
         self.assertNotIn('ScriptValue', loc['kehillah_wp_gatekeeper_open'].split('·')[-1])
 
     def test_buildings_and_community_show_money_and_pillar_totals(self):
@@ -62,14 +63,14 @@ class WorkplaceUI(unittest.TestCase):
         for key in GROUPS:
             self.assertIn(f'kehillah_wp_{key}_gold_value = {{', values)
             self.assertIn(f'kehillah_wp_{key}_staffed_value', loc[f'kehillah_wp_{key}_heading'])
-            self.assertTrue(loc[f'kehillah_wp_{key}_pillars'])
+            self.assertIn(GROUPS[key][0], loc[f'kehillah_wp_{key}_tt'])
         self.assertIn('add = kehillah_employment_market_affluence_value', values)
-        self.assertEqual(loc['kehillah_wp_wall_money'], '')
-        self.assertIn('Stability', loc['kehillah_wp_wall_pillars'])
-        self.assertNotIn('Greatness', loc['kehillah_wp_wall_pillars'])
+        self.assertNotIn('gold_i', loc['kehillah_wp_wall_money'])
+        self.assertIn('Stability', loc['kehillah_wp_wall_tt'])
+        self.assertNotIn('Greatness', loc['kehillah_wp_wall_tt'])
         self.assertIn('kehillah_employment_retained_value', loc['kehillah_wp_net'])
         for term in ['gold', 'wages', 'upkeep', 'giving']:
-            self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_money_line'])
+            self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_net_tt'])
         for term in ['affluence', 'greatness', 'stability']:
             self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_pillar_'+term])
 
@@ -101,9 +102,9 @@ class WorkplaceUI(unittest.TestCase):
     def test_overview_and_rows_share_one_column_beside_the_scrollbar(self):
         text = self.ui['gui']
         self.assertIn('scrollbox = { size = { 536 380 }', text)
-        self.assertIn('widget = { position = { 0 0 } size = { 512 124 }', text)
-        self.assertIn('widget = { position = { 0 130 } size = { 512 66 }', text)
-        self.assertEqual(text.count('button = { size = { 512 54 }'), len(GROUPS))
+        self.assertIn('widget = { position = { 0 0 } size = { 512 52 }', text)
+        self.assertIn('widget = { position = { 0 56 } size = { 512 82 }', text)
+        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS))
         self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
         self.assertEqual(self.ui['loc']['kehillah_wp_title'], 'Community Economy')
         self.assertIn('kehillah_wp_staffed_share_value', self.ui['values'])

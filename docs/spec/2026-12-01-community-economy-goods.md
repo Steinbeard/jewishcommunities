@@ -161,6 +161,28 @@ Further details:
   - silk weaver ≈ 30 + bookbinder ≈ 15 → about 45 Affluence and 0.45 gold;
   - dairyman ≈ 6 + shochet ≈ 6 → about 12 Affluence and 0.12 gold.
 
+## 11. Playtest round (Daniel, 2026-12-01 evening): money, staffing and the panel
+
+- **No pay for people running businesses.** Tradespeople keep household earnings: 1.7× the communal tax, paid to them each quarter (`kehillah_employment_household_pay_effect`, not from the treasury). The community's job income is now **communal taxes**. A tenth of gross earnings (0.3× the tax) is **ma'aser**, which meets relief for those without work first; the treasury covers only the rest.
+- **Communal officials** (offices that earn nothing) keep a 0.04/month salary (`kehillah_employment_salaried_job_trigger`). **Every adult** costs 0.02/month in basic needs (was 0.01). So filling a trade post never loses money, and experience raises both tax and Affluence.
+- **No reassignment commitment:** the two-year cooldown is gone. Per-trade experience always stayed on the person; only the stage badge leaves with the job.
+- **Residents find their own work** (`kehillah_employment_auto_staffing`, a checkbox, default on):
+  - each quarter, people without work take the open post that suits them best (`kehillah_employment_auto_staff_effect`);
+  - a new community is staffed on its first refresh;
+  - posts filled by hand are never undone.
+- **The test game rule is removed:** the employment economy is always on.
+- **Panel:**
+  - a 52px illustrated strip with the three counts;
+  - net, plus coloured pillar numbers with native breakdowns listing each job by name;
+  - a costs-versus-taxes bar and a coloured money line;
+  - one-line building headers (34px) and 56px job rows.
+- **Tooltips:**
+  - **job:** title, premises, skills, inputs, tax, household, pillars, effectiveness;
+  - **worker:** their own aptitude breakdown (`kehillah_employment_<job>_worker_aptitude_value`);
+  - **the counts, net and building headers:** short;
+  - **Domain pane Affluence:** in the Stability format.
+- **Food offices** (shochet, bodek, master baker) read their own cattle or grain shortage.
+
 ## 7. Next steps (in order)
 
 1. **More workshops:** shochet (cattle → meat), weaver (flax or wool → textiles), goldsmith (silver or gold → jewelry), vintner (a producer: wine, gated by county potential). Each is one `WORKSHOPS` row plus a district slot.

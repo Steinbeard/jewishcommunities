@@ -88,69 +88,79 @@ GOODS = {'dyers': 'Dyed cloth', 'silk_weavers': 'Silk', 'goldsmiths': 'Jewelry',
 
 
 def earns(role):
-    return bool(role.get('income_potential') or role['gold'])
+    """Matches kehillah_employment.earns: a trade pays communal taxes."""
+    return bool(role.get('income_potential') or (role['family'] in ('commerce', 'craft') and role['gold'] > 0
+                                                 and role['id'] not in ('bankers', 'factor')))
+
+
+COLOURS = {'affluence': 'color_green', 'greatness': 'color_yellow', 'stability': 'color_light_blue'}
+
+
+def pillar_numbers(role, value_name):
+    """Coloured numbers for only the pillars this job moves; the job tooltip names them."""
+    out = []
+    for term, _ in PILLARS:
+        if role[term] or (term == 'affluence' and earns(role)):
+            out.append(f"#{COLOURS[term]} +[{OWNER}.MakeScope.ScriptValue('{value_name(term)}')|0]#!")
+    return ' '.join(out)
 
 
 def contribution(role):
-    """What a staffed job adds now: money, goods and only the pillars it can move."""
+    """What a staffed job adds now: communal tax, its good, and coloured pillar numbers."""
     k = role['id']
     parts = []
     if earns(role):
         parts.append(f"+[{OWNER}.MakeScope.ScriptValue('kehillah_employment_{k}_gold_value')|2] [gold_i]")
     if k in GOODS:
         parts.append(GOODS[k] + ' +' + sv(f'kehillah_business_{k}_output_potential_value'))
-    for term, name in PILLARS:
-        if role[term]:
-            parts.append(name + ' ' + f"[{OWNER}.MakeScope.ScriptValue('kehillah_employment_{k}_{term}_value')|0]")
-    return ' · '.join(parts)
+    pillars = pillar_numbers(role, lambda term: f'kehillah_employment_{k}_{term}_value')
+    return ' · '.join(parts + ([pillars] if pillars else []))
 
 
 def vacancy(role):
-    """What an empty job would do; base income is a forecast before aptitude."""
+    """What an empty job would bring; base income is a forecast before aptitude."""
     k = role['id']
-    head = (f"About [{OWNER}.MakeScope.ScriptValue('kehillah_wp_{k}_base_income_value')|2] [gold_i]"
-            if earns(role) and k not in GOODS else role_return(role))
-    pillars = ', '.join(name for term, name in PILLARS if role[term])
-    return head + (' · ' + pillars if pillars else '')
+    if earns(role) and k not in GOODS:
+        return f"About +[{OWNER}.MakeScope.ScriptValue('kehillah_wp_{k}_base_income_value')|2] [gold_i]"
+    return role_return(role)
 
 
 def row(role):
-    """One fixed row per job. Filling or emptying it never moves the row."""
+    """One fixed row per job (56 tall). Filling or emptying it never moves the row."""
     k, pos = role['id'], role['position']
     employee = f"{OWNER}.GetCharacterEmployedAs('{pos}')"
     working = f'{employee}.IsValid'
     return f'''widget = {{
- size = {{ 512 64 }} visible = "[{shown('kehillah_employment_'+k+'_visible')}]"
+ size = {{ 512 56 }} visible = "[{shown('kehillah_employment_'+k+'_visible')}]"
  background = {{ using = Background_Area }}
- widget = {{ position = {{ 0 0 }} size = {{ 284 64 }} tooltip = "kehillah_employment_{k}_tt"
-  icon = {{ position = {{ 10 18 }} size = {{ 28 28 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
-  text_single = {{ position = {{ 46 8 }} size = {{ 236 24 }} autoresize = no align = left|nobaseline text = "{pos}" using = Font_Size_Medium }}
-  text_single = {{ position = {{ 46 36 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_now" using = Font_Size_Small visible = "[{working}]"
-   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{k}_gold_value')]" }} }}
-  }}
-  text_single = {{ position = {{ 46 36 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_open" using = Font_Size_Small visible = "[Not({working})]" }}
+ widget = {{ position = {{ 0 0 }} size = {{ 284 56 }} tooltip = "kehillah_employment_{k}_tt"
+  icon = {{ position = {{ 10 14 }} size = {{ 28 28 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
+  text_single = {{ position = {{ 46 6 }} size = {{ 236 24 }} autoresize = no align = left|nobaseline text = "{pos}" using = Font_Size_Medium }}
+  text_single = {{ position = {{ 46 31 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_now" using = Font_Size_Small visible = "[{working}]" }}
+  text_single = {{ position = {{ 46 31 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_open" using = Font_Size_Small visible = "[Not({working})]" }}
  }}
- widget = {{ position = {{ 288 0 }} size = {{ 150 64 }} visible = "[{working}]"
+ widget = {{ position = {{ 288 0 }} size = {{ 150 56 }} visible = "[{working}]"
   datacontext = "[{employee}]"
-  portrait_head_small = {{ position = {{ 0 4 }} scale = 0.62 }}
-  text_single = {{ position = {{ 58 10 }} size = {{ 92 22 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
-  text_single = {{ position = {{ 58 34 }} size = {{ 92 20 }} autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplace{k.title()}Grade')]" using = Font_Size_Small
-   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{k}_aptitude_value')]" }} }}
+  portrait_head_small = {{ position = {{ 0 3 }} scale = 0.55 }}
+  text_single = {{ position = {{ 52 7 }} size = {{ 98 22 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
+  # The worker's own aptitude, each factor a native breakdown line (their scope).
+  text_single = {{ position = {{ 52 30 }} size = {{ 98 20 }} autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplace{k.title()}Grade')]" using = Font_Size_Small
+   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_{k}_worker_aptitude_value')]" }} }}
   }}
  }}
- text_single = {{ position = {{ 296 21 }} size = {{ 96 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not({working})]" }}
- button_standard = {{ position = {{ 396 17 }} size = {{ 108 30 }} visible = "[Not({working})]" enabled = "[{OWNER}.IsLocalPlayer]" text = "kehillah_wp_appoint"
+ text_single = {{ position = {{ 296 17 }} size = {{ 96 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not({working})]" }}
+ button_standard = {{ position = {{ 396 13 }} size = {{ 108 30 }} visible = "[Not({working})]" enabled = "[{OWNER}.IsLocalPlayer]" text = "kehillah_wp_appoint"
   onclick = "[GetCourtPositionType('{pos}').OpenAppointWindow({OWNER}.Self)]"
  }}
  # A bounded widget owns the native CourtPosition context for both controls;
  # a zero-sized container made the occupied actions disappear (1 Dec).
- widget = {{ position = {{ 440 0 }} size = {{ 66 64 }} visible = "[{working}]"
+ widget = {{ position = {{ 440 0 }} size = {{ 66 56 }} visible = "[{working}]"
   datacontext = "[{employee}]"
   datacontext = "[{employee}.GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
-  button_round = {{ position = {{ 0 17 }} size = {{ 30 30 }} enabled = "[{OWNER}.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+  button_round = {{ position = {{ 0 13 }} size = {{ 30 30 }} enabled = "[{OWNER}.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
    button_change = {{ alwaystransparent = yes size = {{ 24 24 }} parentanchor = center }}
   }}
-  button_round = {{ position = {{ 34 17 }} size = {{ 30 30 }} enabled = "[{OWNER}.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+  button_round = {{ position = {{ 34 13 }} size = {{ 30 30 }} enabled = "[{OWNER}.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
    button_cancel = {{ alwaystransparent = yes size = {{ 24 24 }} parentanchor = center }}
   }}
  }}
@@ -159,18 +169,19 @@ def row(role):
 
 
 def section(key, members):
+    """One-line building header (34 tall): fold arrow, glyph, name and staffing,
+    then its taxes and coloured pillar totals on the right."""
     fold = f"GetVariableSystem.Exists('kehillah_wp_fold_{key}')"
     rows = ''.join(row(r) for r in members)
-    return f'''vbox = {{ spacing = 3 ignoreinvisible = yes visible = "[{shown('kehillah_wp_'+key+'_any')}]"
- button = {{ size = {{ 512 54 }} onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_{key}')]"
+    return f'''vbox = {{ spacing = 2 ignoreinvisible = yes visible = "[{shown('kehillah_wp_'+key+'_any')}]"
+ button = {{ size = {{ 512 34 }} onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_{key}')]" tooltip = "kehillah_wp_{key}_tt"
   background = {{ using = Background_Area_Dark }}
-  button_list_expand = {{ alwaystransparent = yes position = {{ 8 16 }} size = {{ 22 22 }} checked = "[Not({fold})]" }}
-  icon = {{ alwaystransparent = yes position = {{ 34 5 }} size = {{ 44 44 }} texture = "gfx/interface/icons/kehillah_workplaces/kehillah_wp_{ICONS[key]}.dds" }}
-  text_single = {{ position = {{ 86 5 }} size = {{ 250 26 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_heading" using = Font_Size_Medium }}
-  text_single = {{ position = {{ 336 5 }} size = {{ 166 26 }} autoresize = no align = right|nobaseline text = "kehillah_wp_{key}_money" using = Font_Size_Medium }}
-  text_single = {{ position = {{ 86 30 }} size = {{ 416 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_pillars" using = Font_Size_Small }}
+  button_list_expand = {{ alwaystransparent = yes position = {{ 6 6 }} size = {{ 22 22 }} checked = "[Not({fold})]" }}
+  icon = {{ alwaystransparent = yes position = {{ 32 3 }} size = {{ 28 28 }} texture = "gfx/interface/icons/kehillah_workplaces/kehillah_wp_{ICONS[key]}.dds" }}
+  text_single = {{ position = {{ 66 5 }} size = {{ 230 24 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_heading" using = Font_Size_Medium }}
+  text_single = {{ position = {{ 296 6 }} size = {{ 208 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_{key}_money" using = Font_Size_Small }}
  }}
- vbox = {{ spacing = 3 ignoreinvisible = yes visible = "[Not({fold})]"
+ vbox = {{ spacing = 2 ignoreinvisible = yes visible = "[Not({fold})]"
 {rows} }}
 }}
 '''
@@ -184,6 +195,10 @@ def build(roles):
 
     def money(key):
         return f"[{OWNER}.MakeScope.ScriptValue('{key}')|2] [gold_i]"
+
+    def num(key, fmt='0'):
+        return f"[{OWNER}.MakeScope.ScriptValue('{key}')|{fmt}]"
+    # 2026-12-01 (Daniel's playtest): short, data-led tooltips; coloured numbers.
     loc = {
         'kehillah_wp_title': 'Community Economy',
         'kehillah_wp_stat_working': sv('kehillah_employment_employed_value'),
@@ -192,18 +207,31 @@ def build(roles):
         'kehillah_wp_label_working': 'Working',
         'kehillah_wp_label_idle': 'Without work',
         'kehillah_wp_label_vacant': 'Vacancies',
-        'kehillah_wp_summary_tt': 'Able adult residents with and without a community job. The appointment window checks qualifications and existing commitments. Adults unable to work are dependents; children are excluded.',
-        'kehillah_wp_vacancies_tt': 'Unlocked jobs with no worker. Each building below lists its own.',
-        'kehillah_wp_staffing_tt': 'Staffed: '+sv('kehillah_wp_staffed_value')+' of '+sv('kehillah_wp_built_value')+' unlocked jobs.',
+        'kehillah_wp_working_tt': '#T Working#!\nTradespeople: '+num('kehillah_wp_trades_staffed_value')+', keeping their earnings and paying communal taxes\nCommunal officials: '+num('kehillah_employment_salaried_value')+', on a communal salary',
+        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence',
+        'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
         'kehillah_wp_net': f"Net [{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2] [gold_i]/month",
-        'kehillah_wp_money_line': 'Job income '+money('kehillah_employment_gold_value')+' · wages '+money('kehillah_employment_wages_value')+' · upkeep '+money('kehillah_employment_upkeep_value')+' · relief & giving '+money('kehillah_employment_giving_value'),
-        'kehillah_wp_pillar_affluence': '#color_green Affluence '+sv('kehillah_employment_affluence_value')+'#!',
-        'kehillah_wp_pillar_greatness': '#color_yellow Greatness '+sv('kehillah_employment_greatness_value')+'#!',
-        'kehillah_wp_pillar_stability': '#color_light_blue Stability '+sv('kehillah_employment_stability_value')+'#!',
-        'kehillah_wp_pillar_tt': 'From work: Affluence '+sv('kehillah_employment_affluence_value')+', Greatness '+sv('kehillah_employment_greatness_value')+', Stability '+sv('kehillah_employment_stability_value')+'.\nThe standing contribution of every staffed job to each pillar. A worker’s aptitude, experience and supplies change it.',
+        'kehillah_wp_net_tt': ('#T Community funds, each month#!'
+                               '\nCommunal taxes: #P +'+money('kehillah_employment_gold_value')+'#!'
+                               '\nSalaries: #N −'+money('kehillah_employment_wages_value')+'#!'
+                               '\nUpkeep: #N −'+money('kehillah_employment_upkeep_value')+'#!'
+                               '\nRelief beyond ma’aser: #N −'+money('kehillah_employment_giving_value')+'#!'
+                               '\n\nMa’aser (a tenth of trade earnings, to charity): '+money('kehillah_employment_maaser_value')
+                               + '\n#weak Settled each quarter.#!'),
+        'kehillah_wp_money_line': ('Taxes #P +'+money('kehillah_employment_gold_value')+'#!'
+                                   ' · Ma’aser #P +'+money('kehillah_employment_maaser_value')+'#!'
+                                   ' · Salaries #N −'+money('kehillah_employment_wages_value')+'#!'
+                                   ' · Basic needs #N −'+money('kehillah_employment_upkeep_value')+'#!'),
+        'kehillah_wp_costs_tt': 'Salaries, basic needs and relief beyond ma’aser take '+num('kehillah_wp_cost_share_value')+'% of communal taxes.',
+        'kehillah_wp_pillar_affluence': '#color_green +'+sv('kehillah_employment_affluence_value')+'#!',
+        'kehillah_wp_pillar_greatness': '#color_yellow +'+sv('kehillah_employment_greatness_value')+'#!',
+        'kehillah_wp_pillar_stability': '#color_light_blue +'+sv('kehillah_employment_stability_value')+'#!',
+        'kehillah_wp_auto': 'Residents find their own work',
+        'kehillah_wp_auto_tt': 'Each quarter, residents without work take the open post that suits them best. Posts you fill by hand are left alone.',
         'kehillah_wp_vacant': 'Vacant',
         'kehillah_wp_appoint': 'Appoint',
-        'kehillah_wp_commitment': 'Between appointments · previous commitment still applies',
+        'kehillah_wp_commitment': 'Between appointments',
+        'kehillah_wp_bd_household': 'Household earnings after taxes and ma’aser',
     }
     # Native breakdown lines (desc keys in kehillah_employment.py; 2026-12-01).
     loc.update({
@@ -229,11 +257,18 @@ def build(roles):
         guis += block('kehillah_wp_'+key+'_any', 'scope = character\nis_shown = { kehillah_wp_'+key+'_built_value > 0 }')
         for term in ['gold'] + [t for t, _ in PILLARS]:
             values += block(f'kehillah_wp_{key}_{term}_value', 'value = 0\n'+'\n'.join(f"add = kehillah_employment_{r['id']}_{term}_value" for r in members))
-        loc['kehillah_wp_'+key+'_heading'] = GROUPS[key][0]+' · '+sv(f'kehillah_wp_{key}_staffed_value')+'/'+sv(f'kehillah_wp_{key}_built_value')+' staffed'
-        loc['kehillah_wp_'+key+'_money'] = ('+'+money(f'kehillah_wp_{key}_gold_value')+'/month') if any(earns(r) for r in members) else ''
-        loc['kehillah_wp_'+key+'_pillars'] = ' · '.join(name+' '+sv(f'kehillah_wp_{key}_{term}_value') for term, name in PILLARS if any(r[term] for r in members))
+        loc['kehillah_wp_'+key+'_heading'] = GROUPS[key][0]+' · '+sv(f'kehillah_wp_{key}_staffed_value')+'/'+sv(f'kehillah_wp_{key}_built_value')
+        moves = [term for term, _ in PILLARS if any(r[term] or (term == 'affluence' and earns(r)) for r in members)]
+        coloured = ' '.join(f"#{COLOURS[term]} +"+sv(f'kehillah_wp_{key}_{term}_value')+'#!' for term in moves)
+        taxed = any(earns(r) for r in members)
+        loc['kehillah_wp_'+key+'_money'] = (('+'+money(f'kehillah_wp_{key}_gold_value')+'  ') if taxed else '') + coloured
+        loc['kehillah_wp_'+key+'_tt'] = ('#T '+GROUPS[key][0]+'#!\n'+sv(f'kehillah_wp_{key}_staffed_value')+' of '+sv(f'kehillah_wp_{key}_built_value')+' posts filled'
+            + (('\nCommunal taxes: #P +'+money(f'kehillah_wp_{key}_gold_value')+'#!/month') if taxed else '')
+            + ''.join(f'\n{name}: #P +'+sv(f'kehillah_wp_{key}_{term}_value')+'#!' for term, name in PILLARS if term in moves))
     for term in ['built', 'staffed', 'vacancies']:
         values += block('kehillah_wp_'+term+'_value', 'value = 0\n'+'\n'.join('add = kehillah_wp_'+k+'_'+term+'_value' for k in groups))
+    values += block('kehillah_wp_trades_staffed_value', 'value = 0\n' + '\n'.join(f"if = {{ limit = {{ kehillah_employment_{r['id']}_staffed_trigger = yes }} add = 1 }}" for r in roles if earns(r)))
+    values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
     values += block('kehillah_wp_staffed_share_value', 'value = 0\nif = { limit = { kehillah_wp_built_value > 0 } value = kehillah_wp_staffed_value multiply = 100 divide = kehillah_wp_built_value }\nmin = 0 max = 100')
     values += block('kehillah_wp_without_work_value', 'value = kehillah_employment_workers_value subtract = kehillah_employment_employed_value min = 0')
     for r in roles:

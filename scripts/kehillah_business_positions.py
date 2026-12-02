@@ -215,10 +215,6 @@ kehillah_business_{k}_staffed_trigger = {{
   NOR = {{
 """ + "".join(f"   has_court_position = {position(other)}\n" for other in BUSINESSES if other != b) + f"""  }}
  }}
- custom_tooltip = {{
-  text = kehillah_business_personal_commitment_tt
-  OR = {{ has_court_position = {pos} NOT = {{ has_variable = kehillah_post_assignment_cooldown }} }}
- }}
 }}"""
         positions += f"""{pos} = {{
  sort_order = 300
@@ -237,7 +233,6 @@ kehillah_business_{k}_staffed_trigger = {{
  revoke_cost = {{ gold = 0 prestige = 0 piety = 0 }}
  custom_employer_modifier_description = kehillah_post_{k}_effects_desc
  on_court_position_received = {{
-  scope:employee = {{ set_variable = {{ name = kehillah_post_assignment_cooldown value = yes years = 2 }} }}
   scope:liege = {{ trigger_event = kehillah_business.1 }}
  }}
  on_court_position_revoked = {{ scope:liege = {{ trigger_event = kehillah_business.1 }} }}

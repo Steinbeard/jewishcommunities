@@ -144,7 +144,9 @@ class EmploymentContracts(unittest.TestCase):
             self.assertNotIn('band_',body(vals,'kehillah_employment_'+k+'_value'))
         effect = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_quarter_effect')
         self.assertIn('max = kehillah_employment_available_cash_value',effect)
-        self.assertIn('multiply = 0.1',effect)
+        # 2026-12-01: ma'aser meets relief first; the treasury covers only the rest.
+        self.assertIn('kehillah_employment_giving_value multiply = 3', effect)
+        self.assertIn('subtract = kehillah_employment_maaser_value', body(vals, 'kehillah_employment_giving_value'))
 
     def test_signed_native_income_reconciliation_cannot_apply_both_signs(self):
         text = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_income_effect')

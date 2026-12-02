@@ -212,13 +212,15 @@ def main():
             svg.write_text(text, encoding="utf-8", newline="\n")
 
     text = BUILDINGS.read_text(encoding="utf-8-sig")
+    original = text
     block = BEGIN + "\n" + "".join(annex(t, i) for t in TRADES for i in range(len(t["income"]))) + END + "\n"
     if BEGIN in text:
         start, end = text.index(BEGIN), text.index(END) + len(END) + 1
         text = text[:start] + block + text[end:]
     else:
         text = text.rstrip("\n") + "\n\n" + block
-    BUILDINGS.write_text(text, encoding="utf-8-sig", newline="\n")
+    if text != original:  # a running game can hold the file; never rewrite it needlessly
+        BUILDINGS.write_text(text, encoding="utf-8-sig", newline="\n")
 
     (ROOT / "common/scripted_triggers/kehillah_trade_triggers.txt").write_text(triggers(), encoding="utf-8", newline="\n")
     loc = ["﻿l_english:"]
