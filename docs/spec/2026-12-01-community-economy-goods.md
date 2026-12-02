@@ -194,7 +194,13 @@ Further details:
   - Preserves Maker, Wax Refiner;
   - Saddler (everywhere but Iberia and the Maghreb) or Córdoban Leatherworker (Iberia and the Maghreb), through `requires`.
 - **Without work is clickable.** The count tile toggles a list at the top of the jobs scroll, made with vanilla widgets only. Each person shows portrait, name and state, filtered by `kehillah_wp_idle_person`.
-- **Not live-tested yet:** the specialists and the list are source-checked, and xTiger shows no new errors other than 1.21 false positives.
+- **Trade routes and yeshiva students in the same view** (Daniel, 2026-12-02):
+  - two more sections below the buildings;
+  - **Trade routes:** each route the community owns (`Character.GetTradeRoutes`): primary good, name, trader and monthly income, with vanilla's `trade_route_tooltip`. A last row opens the Trade window, since routes are still made and changed there.
+  - **Yeshiva students:** the roll on the title (`kehillah_yeshiva_students`), each marked present or away.
+- **Students and traders are occupied** (`kehillah_employment_occupied_trigger`): an enrolled student or a courtier assigned to a route draws no relief, adds no hardship, isn't listed as without work, and auto-staffing never takes them. You can still appoint one by hand.
+  - Relief, unemployment, hardship and the security ratio count them as occupied. The Working count still shows only post-holders; its tooltip lists students and traders separately.
+- **Not live-tested yet:** the specialists, the lists and the occupied rule are source-checked, and xTiger shows no new errors other than 1.21 false positives.
 
 ## 7. Next steps (in order)
 

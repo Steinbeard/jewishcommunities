@@ -3440,6 +3440,56 @@
 						}
 					}
 
+					# 2026-12-01 (Daniel): the community's trade routes, shown with vanilla's
+					# own route data and tooltip; routes are still managed in the Trade window.
+					vbox = { spacing = 2 ignoreinvisible = yes
+						visible = "[Or(GreaterThan_int32(DomicileWindow.GetCharacter.GetMaxTradeRouteCount, '(int32)0'), Not(IsDataModelEmpty(DomicileWindow.GetCharacter.GetTradeRoutes)))]"
+						button = { size = { 512 34 } onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_routes')]" tooltip = "kehillah_wp_routes_tt"
+							background = { using = Background_Area_Dark }
+							button_list_expand = { alwaystransparent = yes position = { 6 6 } size = { 22 22 } checked = "[Not(GetVariableSystem.Exists('kehillah_wp_fold_routes'))]" }
+							icon = { alwaystransparent = yes position = { 32 3 } size = { 28 28 } texture = "gfx/interface/icons/trade/icon_trade_route.dds" }
+							text_single = { position = { 66 5 } size = { 430 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_routes_heading" using = Font_Size_Medium alwaystransparent = yes }
+						}
+						vbox = { spacing = 2 ignoreinvisible = yes visible = "[Not(GetVariableSystem.Exists('kehillah_wp_fold_routes'))]"
+							vbox = { spacing = 2
+								datamodel = "[DomicileWindow.GetCharacter.GetTradeRoutes]"
+								item = { widget = { size = { 512 44 } background = { using = Background_Area }
+										tooltipwidget = { using = trade_route_tooltip }
+										icon = { visible = "[TradeRoute.HasPrimaryGood]" position = { 10 6 } size = { 32 32 } texture = "[TradeRoute.GetPrimaryGood.GetIcon]" }
+										text_single = { position = { 52 4 } size = { 300 20 } autoresize = no align = left|nobaseline text = "[TradeRoute.GetNameNoTooltip]" using = Font_Size_Small }
+										text_single = { position = { 52 22 } size = { 300 18 } autoresize = no align = left|nobaseline text = "kehillah_wp_route_trader" using = Font_Size_Small }
+										text_single = { position = { 356 12 } size = { 148 20 } autoresize = no align = right|nobaseline text = "TRADE_ROUTE_ENTRY_ACTUAL_PROFIT" using = Font_Size_Small }
+									} }
+							}
+							button = { size = { 512 30 } onclick = "[OpenGameView('trade_window')]" background = { using = Background_Area }
+								text_single = { position = { 12 4 } size = { 488 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_routes_open" using = Font_Size_Small default_format = "#clickable" alwaystransparent = yes }
+							}
+						}
+					}
+					# The yeshiva's students: occupied with study, so never counted as without work.
+					vbox = { spacing = 2 ignoreinvisible = yes visible = "[GetScriptedGui('kehillah_wp_yeshiva_any').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+						button = { size = { 512 34 } onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_yeshiva')]" tooltip = "kehillah_wp_yeshiva_tt"
+							background = { using = Background_Area_Dark }
+							button_list_expand = { alwaystransparent = yes position = { 6 6 } size = { 22 22 } checked = "[Not(GetVariableSystem.Exists('kehillah_wp_fold_yeshiva'))]" }
+							icon = { alwaystransparent = yes position = { 32 3 } size = { 28 28 } texture = "gfx/interface/icons/kehillah_workplaces/kehillah_wp_beit_midrash.dds" }
+							text_single = { position = { 66 5 } size = { 430 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_yeshiva_heading" using = Font_Size_Medium alwaystransparent = yes }
+						}
+						vbox = { spacing = 2 ignoreinvisible = yes visible = "[Not(GetVariableSystem.Exists('kehillah_wp_fold_yeshiva'))]"
+							vbox = { spacing = 2
+								datamodel = "[Title.MakeScope.GetList('kehillah_yeshiva_students')]"
+								item = { widget = {
+										datacontext = "[Scope.Char]"
+										size = { 512 44 } background = { using = Background_Area }
+										portrait_head_small = { position = { 6 0 } scale = 0.45 }
+										text_single = { position = { 52 4 } size = { 300 20 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+										text_single = { position = { 52 22 } size = { 450 18 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceStudentState')]" using = Font_Size_Small }
+									} }
+							}
+							widget = { visible = "[IsDataModelEmpty(Title.MakeScope.GetList('kehillah_yeshiva_students'))]" size = { 512 30 } background = { using = Background_Area }
+								text_single = { position = { 12 4 } size = { 488 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_yeshiva_empty" using = Font_Size_Small default_format = "#weak" }
+							}
+						}
+					}
 					widget = { size = { 10 80 } }
 				} }
 		}

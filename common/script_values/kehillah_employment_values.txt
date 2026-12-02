@@ -10215,7 +10215,7 @@ kehillah_wp_staffed_share_value = {
 	min = 0 max = 100
 }
 kehillah_wp_without_work_value = {
-	value = kehillah_employment_workers_value subtract = kehillah_employment_employed_value min = 0
+	value = kehillah_employment_workers_value subtract = kehillah_employment_occupied_value min = 0
 }
 kehillah_wp_market_base_income_value = {
 	value = kehillah_business_market_income_potential_value
@@ -10501,8 +10501,12 @@ kehillah_wp_mikvah_attendant_base_income_value = {
 kehillah_employment_adults_value = { value = 0 every_courtier = { limit = { is_adult = yes is_jewish_character_trigger = yes } add = 1 } }
 kehillah_employment_workers_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes } add = 1 } }
 kehillah_employment_employed_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes kehillah_employment_has_job_trigger = yes } add = 1 } }
-kehillah_employment_grace_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_has_job_trigger = yes } has_variable = kehillah_employment_arrival_grace } add = 1 } }
-kehillah_employment_unemployed_value = { value = kehillah_employment_workers_value subtract = kehillah_employment_employed_value subtract = kehillah_employment_grace_value min = 0 }
+# Students and traders: occupied without a post (2026-12-01).
+kehillah_employment_students_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes has_variable = kehillah_yeshiva_enrolled NOT = { kehillah_employment_has_job_trigger = yes } } add = 1 } }
+kehillah_employment_traders_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes exists = assigned_trade_route NOT = { has_variable = kehillah_yeshiva_enrolled } NOT = { kehillah_employment_has_job_trigger = yes } } add = 1 } }
+kehillah_employment_occupied_value = { value = kehillah_employment_employed_value add = kehillah_employment_students_value add = kehillah_employment_traders_value }
+kehillah_employment_grace_value = { value = 0 every_courtier = { limit = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes } has_variable = kehillah_employment_arrival_grace } add = 1 } }
+kehillah_employment_unemployed_value = { value = kehillah_employment_workers_value subtract = kehillah_employment_occupied_value subtract = kehillah_employment_grace_value min = 0 }
 kehillah_employment_funding_value = { value = 1 if = { limit = { primary_title ?= { has_variable = kehillah_employment_funding } } value = primary_title.var:kehillah_employment_funding } min = 0 max = 1 }
 # 2026-12-01 (Daniel): only communal officials draw a salary; tradespeople keep their
 # household earnings and pay communal taxes (the community's job income) and ma'aser.
@@ -10510,7 +10514,7 @@ kehillah_employment_wages_value = { value = kehillah_employment_salaried_value m
 kehillah_employment_upkeep_value = { value = kehillah_employment_adults_value multiply = kehillah_employment_upkeep_month }
 kehillah_employment_surplus_value = { value = kehillah_employment_gold_value subtract = kehillah_employment_wages_value subtract = kehillah_employment_upkeep_value }
 kehillah_employment_relief_value = {
-	value = kehillah_employment_adults_value subtract = kehillah_employment_employed_value
+	value = kehillah_employment_adults_value subtract = kehillah_employment_occupied_value
 	add = { value = 1 subtract = kehillah_employment_funding_value multiply = kehillah_employment_employed_value }
 	multiply = kehillah_employment_relief_month
 	multiply = { value = 1 subtract = { value = kehillah_employment_care_value divide = 200 max = 0.5 } }
@@ -10524,7 +10528,7 @@ kehillah_employment_retained_value = { value = kehillah_employment_surplus_value
 kehillah_employment_security_value = {
 	value = 0
 	if = { limit = { kehillah_employment_workers_value > 0 }
-		value = kehillah_employment_employed_value divide = kehillah_employment_workers_value multiply = kehillah_employment_funding_value multiply = 60
+		value = kehillah_employment_occupied_value divide = kehillah_employment_workers_value multiply = kehillah_employment_funding_value multiply = 60
 	}
 }
 kehillah_employment_hardship_value = { value = kehillah_employment_unemployed_value add = { value = 1 subtract = kehillah_employment_funding_value multiply = kehillah_employment_employed_value } multiply = 6 }

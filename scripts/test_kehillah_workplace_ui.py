@@ -105,8 +105,20 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('scrollbox = { size = { 536 380 }', text)
         self.assertIn('widget = { position = { 0 0 } size = { 512 52 }', text)
         self.assertIn('widget = { position = { 0 56 } size = { 512 82 }', text)
-        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS) + 1)  # + the Without work list
-        self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
+        # + the Without work list, trade routes and yeshiva students (2026-12-01)
+        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS) + 3)
+        self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS) + 1)
+        self.assertIn('[DomicileWindow.GetCharacter.GetTradeRoutes]', text)
+        self.assertIn('using = trade_route_tooltip', text)
+        self.assertIn("GetList('kehillah_yeshiva_students')", text)
+
+    def test_students_and_traders_are_occupied_not_without_work(self):
+        self.assertIn('kehillah_employment_occupied_trigger', self.ui['guis'])
+        self.assertIn('subtract = kehillah_employment_occupied_value', self.ui['values'])
+        values = (ROOT/'common/script_values/kehillah_employment_values.txt').read_text(encoding='utf-8-sig')
+        self.assertIn('value = kehillah_employment_adults_value subtract = kehillah_employment_occupied_value', values)
+        effects = (ROOT/'common/scripted_effects/kehillah_employment_effects.txt').read_text(encoding='utf-8-sig')
+        self.assertIn('NOT = { kehillah_employment_studying_or_trading_trigger = yes }', effects)
         self.assertEqual(self.ui['loc']['kehillah_wp_title'], 'Community Economy')
         self.assertIn('kehillah_wp_staffed_share_value', self.ui['values'])
 

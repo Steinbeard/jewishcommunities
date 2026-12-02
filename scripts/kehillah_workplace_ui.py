@@ -207,8 +207,9 @@ def build(roles):
         'kehillah_wp_label_working': 'Working',
         'kehillah_wp_label_idle': 'Without work',
         'kehillah_wp_label_vacant': 'Vacancies',
-        'kehillah_wp_working_tt': '#T Working#!\nTradespeople: '+num('kehillah_wp_trades_staffed_value')+', keeping their earnings and paying communal taxes\nCommunal officials: '+num('kehillah_employment_salaried_value')+', on a communal salary',
-        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to list them#!',
+        'kehillah_wp_working_tt': '#T Working#!\nTradespeople: '+num('kehillah_wp_trades_staffed_value')+', keeping their earnings and paying communal taxes\nCommunal officials: '+num('kehillah_employment_salaried_value')+', on a communal salary'
+            +'\n\nAlso occupied, without a post:\nYeshiva students: '+num('kehillah_employment_students_value')+'\nTraders on routes: '+num('kehillah_employment_traders_value'),
+        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post, study or route: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to list them#!',
         'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
         'kehillah_wp_net': f"Net [{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2] [gold_i]/month",
         'kehillah_wp_net_tt': ('#T Community funds, each month#!'
@@ -234,6 +235,20 @@ def build(roles):
         'kehillah_wp_bd_household': 'Household earnings after taxes and ma’aser',
         'kehillah_wp_bd_premises': 'Better premises',
         'kehillah_wp_idle_heading': 'Without work · '+sv('kehillah_wp_without_work_value'),
+        # 2026-12-01 (Daniel): routes and students in the same view.
+        'kehillah_wp_routes_heading': f"Trade routes · [{OWNER}.GetCurrentTradeRouteCount]/[{OWNER}.GetMaxTradeRouteCount]",
+        'kehillah_wp_routes_tt': '#T Trade routes#!\nRoutes the community runs, and who travels them. A trader on a route is occupied and draws no relief.',
+        'kehillah_wp_routes_open': 'Open the Trade window to found or change routes',
+        'kehillah_wp_route_trader': "[SelectLocalization(TradeRoute.GetTrader.IsValid, 'kehillah_wp_route_has_trader', 'kehillah_wp_route_no_trader')]",
+        'kehillah_wp_route_has_trader': 'Trader: [TradeRoute.GetTrader.GetShortUIName]',
+        'kehillah_wp_route_no_trader': '#weak No trader#!',
+        'kehillah_wp_yeshiva_heading': 'Yeshiva students · '+sv('kehillah_yeshiva_student_count_value'),
+        'kehillah_wp_yeshiva_tt': '#T Yeshiva students#!\nStudents enrolled here are occupied with study: they draw no relief and are never given a post automatically.',
+        'kehillah_wp_yeshiva_empty': 'No students enrolled.',
+        'kehillah_wp_person_student': 'Yeshiva student',
+        'kehillah_wp_person_trader': 'Trader on a route',
+        'kehillah_wp_student_here': 'Studying here',
+        'kehillah_wp_student_away': '#weak Away from the yeshiva#!',
     }
     # Native breakdown lines (desc keys in kehillah_employment.py; 2026-12-01).
     loc.update({
@@ -271,9 +286,13 @@ def build(roles):
         values += block('kehillah_wp_'+term+'_value', 'value = 0\n'+'\n'.join('add = kehillah_wp_'+k+'_'+term+'_value' for k in groups))
     values += block('kehillah_wp_trades_staffed_value', 'value = 0\n' + '\n'.join(f"if = {{ limit = {{ kehillah_employment_{r['id']}_staffed_trigger = yes }} add = 1 }}" for r in roles if earns(r)))
     values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
-    guis += block('kehillah_wp_idle_person', 'scope = character\nis_shown = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_has_job_trigger = yes } }')
+    guis += block('kehillah_wp_idle_person', 'scope = character\nis_shown = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes } }')
+    guis += block('kehillah_wp_yeshiva_any', 'scope = character\nis_shown = { kehillah_has_yeshiva_trigger = yes }')
+    custom += block('KehillahWorkplaceStudentState', '''type = character
+text = { trigger = { kehillah_yeshiva_student_present_trigger = yes } localization_key = kehillah_wp_student_here }
+text = { trigger = { always = yes } localization_key = kehillah_wp_student_away fallback = yes }''')
     values += block('kehillah_wp_staffed_share_value', 'value = 0\nif = { limit = { kehillah_wp_built_value > 0 } value = kehillah_wp_staffed_value multiply = 100 divide = kehillah_wp_built_value }\nmin = 0 max = 100')
-    values += block('kehillah_wp_without_work_value', 'value = kehillah_employment_workers_value subtract = kehillah_employment_employed_value min = 0')
+    values += block('kehillah_wp_without_work_value', 'value = kehillah_employment_workers_value subtract = kehillah_employment_occupied_value min = 0')
     for r in roles:
         k = r['id']
         loc['kehillah_wp_'+k+'_now'] = contribution(r)
@@ -298,6 +317,8 @@ text = { trigger = { always = yes } localization_key = kehillah_economy_open_tt 
     loc['kehillah_wp_person_employed'] = "[Character.Custom('KehillahWorkplaceOccupation')]"
     custom += block('KehillahWorkplacePersonState', '''type = character
 text = { trigger = { kehillah_employment_has_job_trigger = yes } localization_key = kehillah_wp_person_employed }
+text = { trigger = { has_variable = kehillah_yeshiva_enrolled } localization_key = kehillah_wp_person_student }
+text = { trigger = { exists = assigned_trade_route } localization_key = kehillah_wp_person_trader }
 text = { trigger = { NOT = { kehillah_business_worker_trigger = yes } } localization_key = kehillah_employment_dependent_state }
 text = { trigger = { has_variable = kehillah_post_assignment_cooldown } localization_key = kehillah_wp_commitment }
 text = { trigger = { has_variable = kehillah_employment_arrival_grace } localization_key = kehillah_employment_grace_state }

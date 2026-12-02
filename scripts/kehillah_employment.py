@@ -258,7 +258,7 @@ def integrate():
     vacancies = 'OR = { ' + ' '.join('AND = { kehillah_employment_' + r['id'] + '_built_trigger = yes NOT = { employs_court_position = ' + r['position'] + ' } }' for r in ROLES) + ' }'
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_staffing_advice_trigger', 'kehillah_business_advice_available_trigger = yes\n' + jobs_ready, trigger=True)
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_has_vacancy_trigger', vacancies, trigger=True)
-    patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_unassigned_head_trigger', 'kehillah_business_worker_trigger = yes NOT = { kehillah_employment_has_job_trigger = yes } NOT = { has_variable = kehillah_post_assignment_cooldown }', trigger=True)
+    patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_unassigned_head_trigger', 'kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes }', trigger=True)
     # Avoid band-triggered extra charity pressure in the new mode.
     p = ROOT / 'common/on_action/kehillah_mutual_aid_on_actions.txt'
     text = p.read_text(encoding='utf-8-sig')
@@ -382,6 +382,12 @@ def generate():
     # game rule is removed. The household-economy branches stay unreachable until removed.
     enabled = 'kehillah_employment_enabled_trigger = { always = yes }\n'
     triggers = enabled + block('kehillah_employment_has_job_trigger', 'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES) + '\n}')
+    # 2026-12-01 (Daniel): enrolled yeshiva students and traders on a route are
+    # occupied, not without work: no relief, no hardship, never auto-staffed.
+    triggers += block('kehillah_employment_studying_or_trading_trigger',
+                      'OR = {\nhas_variable = kehillah_yeshiva_enrolled\nexists = assigned_trade_route\n}')
+    triggers += block('kehillah_employment_occupied_trigger',
+                      'OR = {\nkehillah_employment_has_job_trigger = yes\nkehillah_employment_studying_or_trading_trigger = yes\n}')
     # Communal officials draw a salary; tradespeople live from their earnings.
     triggers += block('kehillah_employment_salaried_job_trigger',
                       'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES if not earns(r)) + '\n}')
@@ -557,7 +563,7 @@ effect = {
 '''
         ai += f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes NOT = {{ employs_court_position = {pos} }} }}
  clear_saved_scope = ke_job_candidate
- ordered_courtier = {{ limit = {{ can_be_employed_as = {pos} }} order_by = kehillah_employment_{k}_personal_aptitude_value max = 1 save_scope_as = ke_job_candidate }}
+ ordered_courtier = {{ limit = {{ can_be_employed_as = {pos} NOT = {{ kehillah_employment_studying_or_trading_trigger = yes }} }} order_by = kehillah_employment_{k}_personal_aptitude_value max = 1 save_scope_as = ke_job_candidate }}
  if = {{ limit = {{ exists = scope:ke_job_candidate }} appoint_court_position = {{ recipient = scope:ke_job_candidate court_position = {pos} }} }}
 }}
 '''
