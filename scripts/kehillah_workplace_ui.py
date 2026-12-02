@@ -125,14 +125,18 @@ def row(role):
  widget = {{ position = {{ 0 0 }} size = {{ 284 64 }} tooltip = "kehillah_employment_{k}_tt"
   icon = {{ position = {{ 10 18 }} size = {{ 28 28 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
   text_single = {{ position = {{ 46 8 }} size = {{ 236 24 }} autoresize = no align = left|nobaseline text = "{pos}" using = Font_Size_Medium }}
-  text_single = {{ position = {{ 46 36 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_now" using = Font_Size_Small visible = "[{working}]" }}
+  text_single = {{ position = {{ 46 36 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_now" using = Font_Size_Small visible = "[{working}]"
+   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{k}_gold_value')]" }} }}
+  }}
   text_single = {{ position = {{ 46 36 }} size = {{ 236 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_open" using = Font_Size_Small visible = "[Not({working})]" }}
  }}
  widget = {{ position = {{ 288 0 }} size = {{ 150 64 }} visible = "[{working}]"
   datacontext = "[{employee}]"
   portrait_head_small = {{ position = {{ 0 4 }} scale = 0.62 }}
   text_single = {{ position = {{ 58 10 }} size = {{ 92 22 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
-  text_single = {{ position = {{ 58 34 }} size = {{ 92 20 }} autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplace{k.title()}Grade')]" using = Font_Size_Small tooltip = "kehillah_wp_{k}_experience" }}
+  text_single = {{ position = {{ 58 34 }} size = {{ 92 20 }} autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplace{k.title()}Grade')]" using = Font_Size_Small
+   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{k}_aptitude_value')]" }} }}
+  }}
  }}
  text_single = {{ position = {{ 296 21 }} size = {{ 96 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not({working})]" }}
  button_standard = {{ position = {{ 396 17 }} size = {{ 108 30 }} visible = "[Not({working})]" enabled = "[{OWNER}.IsLocalPlayer]" text = "kehillah_wp_appoint"
@@ -201,6 +205,23 @@ def build(roles):
         'kehillah_wp_appoint': 'Appoint',
         'kehillah_wp_commitment': 'Between appointments · previous commitment still applies',
     }
+    # Native breakdown lines (desc keys in kehillah_employment.py; 2026-12-01).
+    loc.update({
+        'kehillah_wp_bd_experience': 'Experience in this trade',
+        'kehillah_wp_bd_diligent': '$trait_diligent$',
+        'kehillah_wp_bd_supplies': 'Supplies',
+        'kehillah_wp_bd_productivity': 'Wages paid last quarter',
+        'kehillah_wp_bd_effectiveness': 'Worker’s effectiveness',
+        'kehillah_wp_bd_earnings': 'Earnings (100 per [gold_i] a month)',
+        'kehillah_wp_bd_base_gold': 'Trade and premises',
+        'kehillah_wp_bd_base_affluence': 'The work itself',
+        'kehillah_wp_bd_base_greatness': 'The work itself',
+        'kehillah_wp_bd_base_stability': 'The work itself',
+        'kehillah_wp_bd_base_care': 'The work itself',
+    })
+    for r in roles:
+        loc[f"kehillah_wp_bd_suited_{r['good']}"] = f"$trait_{r['good']}$"
+        loc[f"kehillah_wp_bd_unsuited_{r['bad']}"] = f"$trait_{r['bad']}$"
     for key, members in groups.items():
         for term in ['built', 'staffed']:
             values += block(f'kehillah_wp_{key}_{term}_value', 'value = 0\n'+'\n'.join('if = { limit = { kehillah_employment_'+r['id']+'_'+term+'_trigger = yes } add = 1 }' for r in members))

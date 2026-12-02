@@ -20,6 +20,21 @@ WORKSHOP_BY_ID = {w['key']: w for w in WORKSHOPS if w.get('output')}  # services
 for _role in ROLES:
     if _role['id'] in WORKSHOP_BY_ID:
         _role['supply'] = 'workshop_' + _role['id']
+# Producers need no inputs: their only gate is the county's own potential
+# (the Vintner and Silk Weaver still had the broad market/craft check).
+PRODUCERS = {'winery', 'silk_weavers'}
+for _role in ROLES:
+    if _role['id'] in PRODUCERS:
+        _role['supply'] = 'none'
+# 2026-12-01 (Daniel): performance uses the job's skill; learning speed uses a
+# second skill by job family. A few jobs move to the skill that fits them.
+SKILL_OVERRIDES = {'chirographer': 'intrigue', 'tax_assessor': 'intrigue', 'court_agent': 'intrigue',
+                   'strong_room_keeper': 'martial'}
+LEARN_SKILL = {'craft': 'learning', 'commerce': 'diplomacy', 'scholarship': 'learning', 'administration': 'diplomacy',
+               'care': 'learning', 'defense': 'martial', 'diplomacy': 'intrigue'}
+for _role in ROLES:
+    _role['skill'] = SKILL_OVERRIDES.get(_role['id'], _role['skill'])
+    _role['learn'] = LEARN_SKILL[_role['family']]
 for _role in ROLES:
     if _role['id'] == 'sofer':
         _role['buildings'] += ['kehillah_study_sofer_01', 'kehillah_study_sofer_02']
@@ -317,7 +332,9 @@ def format_outputs():
 
 def generate():
     from kehillah_building_roles import has_parameter_expr
-    enabled = 'kehillah_employment_enabled_trigger = { has_game_rule = kehillah_employment_rebuild }\n'
+    # 2026-12-01 (Daniel): the employment economy is the only economy; the test
+    # game rule is removed. The household-economy branches stay unreachable until removed.
+    enabled = 'kehillah_employment_enabled_trigger = { always = yes }\n'
     triggers = enabled + block('kehillah_employment_has_job_trigger', 'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES) + '\n}')
     values = '''# Experimental economy, community leader scope unless marked.
 kehillah_employment_wage_month = 0.04
@@ -390,18 +407,24 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         triggers += block('kehillah_employment_' + k + '_staffed_trigger',
                           f'kehillah_employment_{k}_built_trigger = yes\nany_court_position_holder = {{ type = {pos} kehillah_business_worker_trigger = yes is_courtier_of = prev }}')
         values += block('kehillah_employment_' + k + '_experience_value', f'value = 0\nif = {{ limit = {{ has_variable = {exp} }} value = var:{exp} }}\nmin = 0 max = 100')
+        # Learning speed uses the job family's second skill (2026-12-01, Daniel).
         values += block('kehillah_employment_' + k + '_growth_value',
-                        f'value = 2\nadd = {{ value = {role["skill"]} divide = 10 max = 2 }}\n'
+                        f'value = 2\nadd = {{ value = {role["learn"]} divide = 10 max = 2 }}\n'
                         f'if = {{ limit = {{ has_trait = diligent }} add = 1 }}\nif = {{ limit = {{ has_trait = {role["good"]} }} add = 1 }}\n'
                         'if = { limit = { has_trait = lazy } subtract = 1 }\nif = { limit = { has_trait = impatient } subtract = 1 }\nmin = 1 max = 6')
-        values += block('kehillah_employment_' + k + '_personal_aptitude_value',
-                        f'value = 0\nadd = {{ value = {role["skill"]} multiply = 3 max = 60 }}\n'
-                        f'add = {{ value = kehillah_employment_{k}_experience_value multiply = 0.3 }}\n'
-                        f'if = {{ limit = {{ has_trait = {role["good"]} }} add = 5 }}\nif = {{ limit = {{ has_trait = diligent }} add = 5 }}\n'
-                        f'if = {{ limit = {{ has_trait = {role["bad"]} }} subtract = 10 }}\nmin = 0 max = 100')
+        # Every term carries a desc, so native breakdown tooltips (the court
+        # window's aptitude and GetScriptValueBreakdown in the panel) list it.
+        personal = (f'add = {{ value = {role["skill"]} multiply = 3 max = 60 desc = court_position_skill_{role["skill"]} }}\n'
+                    f'add = {{ value = kehillah_employment_{k}_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }}\n'
+                    f'if = {{ limit = {{ has_trait = {role["good"]} }} add = {{ value = 5 desc = kehillah_wp_bd_suited_{role["good"]} }} }}\n'
+                    f'if = {{ limit = {{ has_trait = diligent }} add = {{ value = 5 desc = kehillah_wp_bd_diligent }} }}\n'
+                    f'if = {{ limit = {{ has_trait = {role["bad"]} }} add = {{ value = -10 desc = kehillah_wp_bd_unsuited_{role["bad"]} }} }}\n')
+        values += block('kehillah_employment_' + k + '_personal_aptitude_value', 'value = 0\n' + personal + 'min = 0 max = 100')
         values += block('kehillah_employment_' + k + '_aptitude_value',
-                        f'value = 0\nevery_court_position_holder = {{ type = {pos} value = kehillah_employment_{k}_personal_aptitude_value }}\n'
-                        f'multiply = kehillah_employment_supply_{role["supply"]}_value\nmultiply = kehillah_employment_productivity_value\nmin = 0 max = 100')
+                        f'value = 0\nevery_court_position_holder = {{ type = {pos}\n'
+                        + personal +  # in the holder's scope
+                        f'}}\nmultiply = {{ value = kehillah_employment_supply_{role["supply"]}_value desc = kehillah_wp_bd_supplies }}\n'
+                        f'multiply = {{ value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }}\nmin = 0 max = 100')
         # These five Q bands match native aptitude breakpoints and do not multiply XP twice.
         qbody = 'value = 0.5\n'
         for i, (threshold, q) in enumerate([(80, 1.25), (60, 1.0625), (40, .875), (20, .6875)]):
@@ -410,7 +433,9 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         for term in ['gold', 'affluence', 'greatness', 'stability', 'care']:  # gold first: Affluence reads it
             base = role['stability'] if term == 'care' and role['family'] == 'care' else (0 if term == 'care' else role[term])
             scalar = role.get('income_potential') if term == 'gold' else None
-            body = f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\nvalue = {scalar or base}\nmultiply = kehillah_employment_{k}_quality_value\n}}'
+            body = (f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\n'
+                    f'add = {{ value = {scalar or base} desc = kehillah_wp_bd_base_{term} }}\n'
+                    f'multiply = {{ value = kehillah_employment_{k}_quality_value desc = kehillah_wp_bd_effectiveness }}\n}}')
             # Bankers and factors earn through loans and routes, which this cannot see.
             earns = role.get('income_potential') or (role['family'] in ('commerce', 'craft') and role['gold'] > 0
                                                      and k not in ('bankers', 'factor'))
@@ -419,7 +444,8 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
                 # 100 points per gold a month, so its tier, the worker's skill and
                 # experience and its supplies all count (gold already carries quality).
                 base = 1
-                body = f'value = kehillah_employment_{k}_gold_value\nmultiply = 100\nmax = 60'
+                body = (f'value = 0\nadd = {{ value = kehillah_employment_{k}_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }}\n'
+                        'max = 60')
             name = f'kehillah_employment_{k}_{term}_value'
             values += block(name, body)
             if scalar or base:

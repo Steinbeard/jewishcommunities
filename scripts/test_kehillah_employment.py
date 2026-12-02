@@ -47,9 +47,10 @@ class EmploymentContracts(unittest.TestCase):
         self.assertEqual(sum(r['kind'] == 'office' for r in gen.ROLES), 46)
         self.assertNotIn('treasurer_kehillah_position', {r['position'] for r in gen.ROLES})
 
-    def test_default_does_not_convert_a_campaign(self):
-        self.assertIn('default = kehillah_employment_legacy', read('common/game_rules/kehillah_employment_game_rules.txt'))
-        self.assertIn('has_game_rule = kehillah_employment_rebuild', read('common/scripted_triggers/kehillah_employment_triggers.txt'))
+    def test_employment_economy_is_always_on(self):
+        # 2026-12-01 (Daniel): the experimental game rule is removed.
+        self.assertFalse((ROOT/'common/game_rules/kehillah_employment_game_rules.txt').exists())
+        self.assertIn('kehillah_employment_enabled_trigger = { always = yes }', read('common/scripted_triggers/kehillah_employment_triggers.txt'))
 
     def test_every_native_role_has_complete_one_job_limit_and_legacy_aptitude(self):
         text = '\n'.join(p.read_text(encoding='utf-8-sig') for p in (ROOT/'common/court_positions/types').glob('*.txt'))
