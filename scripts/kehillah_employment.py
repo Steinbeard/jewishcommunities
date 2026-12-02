@@ -52,6 +52,16 @@ def personal_lines(role):
             f'if = {{ limit = {{ has_trait = {role["bad"]} }} add = {{ value = -10 desc = kehillah_wp_bd_unsuited_{role["bad"]} }} }}\n')
 
 
+def premises_line(role, domicile):
+    """Tier II of a trade's own building: better premises, +10 aptitude (2026-12-01,
+    replacing the income doubling; tier II also opens a specialist)."""
+    tier2 = [b for b in role['buildings'] if b.endswith('_02') and (b.startswith('kehillah_trade_') or b.startswith('kehillah_winery_'))]
+    if not tier2 or role.get('specialist') or role['id'] in ('copyists',):
+        return ''
+    return (f'if = {{ limit = {{ {domicile} ?= {{ has_domicile_building_or_higher = {tier2[0]} }} }} '
+            'add = { value = 10 desc = kehillah_wp_bd_premises } }\n')
+
+
 def earns(role):
     """A trade: its household keeps earnings and pays communal taxes and ma'aser.
     Everyone else is a communal official on a salary. Bankers and factors earn
@@ -201,7 +211,8 @@ def patch_positions():
 
 def built(role):
     parts = ['domicile ?= { has_domicile_building_or_higher = ' + b + ' }' for b in role['buildings']]
-    return parts[0] if len(parts) == 1 else 'OR = { ' + ' '.join(parts) + ' }'
+    out = parts[0] if len(parts) == 1 else 'OR = { ' + ' '.join(parts) + ' }'
+    return out + (' ' + role['requires'] if role.get('requires') else '')
 
 
 def patch_block(path, key, new, trigger=False):
@@ -469,7 +480,8 @@ effect = {
         values += block('kehillah_employment_' + k + '_aptitude_value',
                         f'value = 0\nevery_court_position_holder = {{ type = {pos}\n'
                         + personal +  # in the holder's scope
-                        f'}}\nmultiply = {{ value = kehillah_employment_supply_{role["supply"]}_value desc = kehillah_wp_bd_supplies }}\n'
+                        '}\n' + premises_line(role, 'domicile') +
+                        f'multiply = {{ value = kehillah_employment_supply_{role["supply"]}_value desc = kehillah_wp_bd_supplies }}\n'
                         f'multiply = {{ value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }}\nmin = 0 max = 100')
         # These five Q bands match native aptitude breakpoints and do not multiply XP twice.
         qbody = 'value = 0.5\n'
@@ -575,7 +587,7 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
         loc[f'kehillah_employment_{k}_plan'] = role['title'] + ' · ' + role['premises']
         # The worker's own aptitude, in their scope, for the native breakdown tooltip.
         values += block(f'kehillah_employment_{k}_worker_aptitude_value',
-                        'value = 0\n' + personal_lines(role) +
+                        'value = 0\n' + personal_lines(role) + premises_line(role, 'court_owner.domicile') +
                         f'if = {{ limit = {{ exists = court_owner }}\n'
                         f'multiply = {{ value = court_owner.kehillah_employment_supply_{role["supply"]}_value desc = kehillah_wp_bd_supplies }}\n'
                         f'multiply = {{ value = court_owner.kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }}\n}}\n'

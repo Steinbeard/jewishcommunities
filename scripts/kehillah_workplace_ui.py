@@ -208,7 +208,7 @@ def build(roles):
         'kehillah_wp_label_idle': 'Without work',
         'kehillah_wp_label_vacant': 'Vacancies',
         'kehillah_wp_working_tt': '#T Working#!\nTradespeople: '+num('kehillah_wp_trades_staffed_value')+', keeping their earnings and paying communal taxes\nCommunal officials: '+num('kehillah_employment_salaried_value')+', on a communal salary',
-        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence',
+        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to list them#!',
         'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
         'kehillah_wp_net': f"Net [{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2] [gold_i]/month",
         'kehillah_wp_net_tt': ('#T Community funds, each month#!'
@@ -232,6 +232,8 @@ def build(roles):
         'kehillah_wp_appoint': 'Appoint',
         'kehillah_wp_commitment': 'Between appointments',
         'kehillah_wp_bd_household': 'Household earnings after taxes and ma’aser',
+        'kehillah_wp_bd_premises': 'Better premises',
+        'kehillah_wp_idle_heading': 'Without work · '+sv('kehillah_wp_without_work_value'),
     }
     # Native breakdown lines (desc keys in kehillah_employment.py; 2026-12-01).
     loc.update({
@@ -269,6 +271,7 @@ def build(roles):
         values += block('kehillah_wp_'+term+'_value', 'value = 0\n'+'\n'.join('add = kehillah_wp_'+k+'_'+term+'_value' for k in groups))
     values += block('kehillah_wp_trades_staffed_value', 'value = 0\n' + '\n'.join(f"if = {{ limit = {{ kehillah_employment_{r['id']}_staffed_trigger = yes }} add = 1 }}" for r in roles if earns(r)))
     values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
+    guis += block('kehillah_wp_idle_person', 'scope = character\nis_shown = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_has_job_trigger = yes } }')
     values += block('kehillah_wp_staffed_share_value', 'value = 0\nif = { limit = { kehillah_wp_built_value > 0 } value = kehillah_wp_staffed_value multiply = 100 divide = kehillah_wp_built_value }\nmin = 0 max = 100')
     values += block('kehillah_wp_without_work_value', 'value = kehillah_employment_workers_value subtract = kehillah_employment_employed_value min = 0')
     for r in roles:

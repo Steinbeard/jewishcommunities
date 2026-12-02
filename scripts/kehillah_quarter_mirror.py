@@ -128,31 +128,32 @@ WORKSHOPS = [
     {"key": "tanners", "position": "kehillah_business_tanners_position", "icon": "guild_district",
      "domicile": ["kehillah_trade_tanners_01", "kehillah_trade_tanners_02"],
      "names": ["Jewish Tannery", "Jewish Tanners' Yard"],
-     "inputs": [["trade_good_cattle", [5, 10]]],
-     "output": "leather", "output_amount": [1, 2],
+     "inputs": [["trade_good_cattle", [5, 5]]],
+     "output": "leather", "output_amount": [1, 1],
      "descs": ["A tannery in the Jewish lane. Its master buys hides from the town's cattle market and sells leather back to it.",
                "A tanners' yard with its own pits, buying more hides and selling more leather."]},
-    # 2026-12-01 (Daniel): the cloth and gold trades become workshops too. The
+    # 2026-12-01 (Daniel): the cloth and gold trades become workshops too. Tier II
+    # opens a specialist instead of doubling a workshop's inputs and output. The
     # dyer finishes cloth: fabrics and dyes in, more (dearer) textiles out.
     {"key": "clothiers", "position": "kehillah_business_clothiers_position", "icon": "guild_district",
      "domicile": ["kehillah_trade_clothiers_01", "kehillah_trade_clothiers_02"],
      "names": ["Jewish Weavers", "Jewish Cloth Hall"],
-     "inputs": [["trade_category_fabrics", [5, 10]]],
-     "output": "textiles", "output_amount": [1, 2],
+     "inputs": [["trade_category_fabrics", [5, 5]]],
+     "output": "textiles", "output_amount": [1, 1],
      "descs": ["Weavers buying flax and wool from the town and selling cloth back to it.",
                "A cloth hall with looms enough to supply the town's tailors."]},
     {"key": "dyers", "position": "kehillah_business_dyers_position", "icon": "guild_district",
      "domicile": ["kehillah_trade_dyers_01", "kehillah_trade_dyers_02"],
      "names": ["Jewish Dyeworks", "Jewish Dyers' Hall"],
-     "inputs": [["trade_category_fabrics", [5, 10]], ["trade_good_dyes", [5, 10]]],
-     "output": "textiles", "output_amount": [2, 4],
+     "inputs": [["trade_category_fabrics", [5, 5]], ["trade_good_dyes", [5, 5]]],
+     "output": "textiles", "output_amount": [2, 2],
      "descs": ["Dyers finishing cloth in their vats: they need both fabric and dyes from the market.",
                "A dyers' hall whose coloured cloth is sold well beyond the town."]},
     {"key": "goldsmiths", "position": "kehillah_business_goldsmiths_position", "icon": "guild_district",
      "domicile": ["kehillah_trade_goldsmiths_01", "kehillah_trade_goldsmiths_02"],
      "names": ["Jewish Goldsmiths", "Jewish Goldsmiths' Row"],
-     "inputs": [["trade_category_precious_metals", [5, 10]]],
-     "output": "jewelry", "output_amount": [1, 2],
+     "inputs": [["trade_category_precious_metals", [5, 5]]],
+     "output": "jewelry", "output_amount": [1, 1],
      "descs": ["Goldsmiths working the town's silver and gold into jewellery.",
                "A goldsmiths' row whose work is bought by the host's court."]},
 ]
@@ -161,7 +162,7 @@ WORKSHOPS += _trade_workshops()
 # A district shows every slot, empty or not, so the workshops share a fixed
 # number: at most this many trades can be staffed at once (Craft Row's 4 and
 # the Market's 2 internal slots), so this always suffices.
-WORKSHOP_SLOTS = 6
+WORKSHOP_SLOTS = 12  # Craft Row 4 + Market 2 annexes, each with a tier-II specialist
 SLOTS = 1 + len(TRACKS) + WORKSHOP_SLOTS  # the yeshiva, one per mirrored track, the workshops
 
 

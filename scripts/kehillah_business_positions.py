@@ -191,7 +191,10 @@ kehillah_has_business_position_trigger = { OR = {
         k = b["key"]
         pos = position(b)
         skill = b.get("skill", "stewardship")
-        available = "OR = { " + " ".join(built(x) for x in b["track"] + b["extra"]) + " }"
+        gates = [built(x) for x in b["track"] + b["extra"]]
+        available = gates[0] if len(gates) == 1 else "OR = { " + " ".join(gates) + " }"
+        if b.get("requires"):  # a specialist limited to some regions (kehillah_trades_catalog.json)
+            available += " " + b["requires"]
         triggers += f"""kehillah_business_{k}_appointment_available_trigger = {{
  kehillah_business_{k}_built_trigger = yes
  NOT = {{ employs_court_position = {pos} }}

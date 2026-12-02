@@ -19,8 +19,8 @@ class WorkplaceUI(unittest.TestCase):
     def test_all_jobs_have_exactly_one_real_workplace(self):
         groups = group_roles(employment.ROLES)
         ids = [r['id'] for members in groups.values() for r in members]
-        self.assertEqual(len(ids), 81)  # 65 + 16 trades (2026-12-01)
-        self.assertEqual(len(set(ids)), 81)  # 65 + 16 trades (2026-12-01)
+        self.assertEqual(len(ids), 93)  # 65 + 16 trades + 12 specialists (2026-12-01)
+        self.assertEqual(len(set(ids)), 93)  # 65 + 16 trades + 12 specialists (2026-12-01)
         mapping = {r['id']: k for k, members in groups.items() for r in members}
         for role, group in [('sofer', 'study'), ('copyists', 'study'), ('shochet', 'market'),
                             ('dyers', 'craft'), ('chirographer', 'bankers'), ('gabbai_tzedakah', 'care')]:
@@ -38,12 +38,12 @@ class WorkplaceUI(unittest.TestCase):
 
     def test_native_controls_are_bounded_and_use_vanilla_round_buttons(self):
         text = self.ui['gui']
-        self.assertEqual(text.count('size = { 66 56 }'), 81)
-        self.assertEqual(text.count('[CourtPosition.OpenReplaceWindow]'), 81)
-        self.assertEqual(text.count('[CourtPosition.OpenRevokeConfirmation]'), 81)
-        self.assertEqual(text.count('.OpenAppointWindow('), 81)
-        self.assertEqual(text.count('button_change = {'), 81)
-        self.assertEqual(text.count('button_cancel = {'), 81)
+        self.assertEqual(text.count('size = { 66 56 }'), 93)
+        self.assertEqual(text.count('[CourtPosition.OpenReplaceWindow]'), 93)
+        self.assertEqual(text.count('[CourtPosition.OpenRevokeConfirmation]'), 93)
+        self.assertEqual(text.count('.OpenAppointWindow('), 93)
+        self.assertEqual(text.count('button_change = {'), 93)
+        self.assertEqual(text.count('button_cancel = {'), 93)
         self.assertNotIn('add_gold', text)
         # The only gameplay action is the auto-staffing toggle (2026-12-01).
         self.assertEqual(text.count('.Execute('), text.count("GetScriptedGui('kehillah_employment_auto_staffing').Execute("))
@@ -81,7 +81,8 @@ class WorkplaceUI(unittest.TestCase):
         self.assertNotIn('trigger_event =', text)
 
     def test_experience_is_read_from_each_person_and_no_resident_roster(self):
-        self.assertNotIn("GetList('kehillah_employment_people')", self.ui['gui'])
+        # Only the 'Without work' list reads the resident roster (2026-12-01).
+        self.assertEqual(self.ui['gui'].count("GetList('kehillah_employment_people')"), 1)
         for role in employment.ROLES:
             k = role['id']
             self.assertIn('Character.MakeScope.ScriptValue', self.ui['loc']['kehillah_wp_'+k+'_experience'])
@@ -104,7 +105,7 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('scrollbox = { size = { 536 380 }', text)
         self.assertIn('widget = { position = { 0 0 } size = { 512 52 }', text)
         self.assertIn('widget = { position = { 0 56 } size = { 512 82 }', text)
-        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS))
+        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS) + 1)  # + the Without work list
         self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
         self.assertEqual(self.ui['loc']['kehillah_wp_title'], 'Community Economy')
         self.assertIn('kehillah_wp_staffed_share_value', self.ui['values'])

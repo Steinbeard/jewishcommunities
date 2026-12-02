@@ -33,11 +33,16 @@ PARENTS = {
     "kehillah_workshops_01": {"label": "Craft Row", "tier2": "kehillah_workshops_02", "family": "craft",
                               "parameter": "kehillah_business_infrastructure"},
 }
-REGIONS = {"andalus_and_east": ["world_europe_west_iberia", "world_europe_south_italy", "world_europe_south_east",
+REGIONS = {"iberia_maghreb": ["world_europe_west_iberia", "world_africa_north", "world_europe_west_iberia",
+                             "world_africa_north", "world_europe_west_iberia", "world_africa_north"],
+           "andalus_and_east": ["world_europe_west_iberia", "world_europe_south_italy", "world_europe_south_east",
                                 "world_asia_minor", "world_middle_east", "world_africa_north"]}
 
 
 def annex_keys(t):
+    # A specialist (2026-12-01) is opened by its trade's tier-II building, not an annex of its own.
+    if "unlocked_by" in t:
+        return [t["unlocked_by"]]
     return [f"kehillah_trade_{t['key']}_0{i + 1}" for i in range(len(t["income"]))]
 
 
@@ -98,6 +103,14 @@ def annex(t, i):
 """
 
 
+def requires(t):
+    """A regional condition on a specialist: "iberia_maghreb" or "not:iberia_maghreb"."""
+    name = t["requires"]
+    if name.startswith("not:"):
+        return f"NOT = {{ kehillah_trade_{name[4:]}_trigger = yes }}"
+    return f"kehillah_trade_{name}_trigger = yes"
+
+
 def need_text(good):
     return good.replace("trade_good_", "").replace("trade_category_", "").replace("_", " ")
 
@@ -110,6 +123,8 @@ def business_row(t):
            "where": f"{PARENTS[t['parent']]['label']} → {t['label']}",
            "parent_parameter": PARENTS[t["parent"]]["parameter"], "skill": t["skill"], "affinity": t["good"],
            "source": "trades"}
+    if "requires" in t:
+        row["requires"] = requires(t)
     if "employer" in t:
         row["employer"] = t["employer"]
     return row
@@ -128,7 +143,9 @@ def role_row(t):
             "needs": [("supplied " + " and ".join(inputs)) if inputs else "the county's own " + need_text(t["potential"])],
             "skill": t["skill"], "good": t["good"], "bad": t["bad"], "buildings": annex_keys(t),
             "income_potential": f"kehillah_business_{t['key']}_income_potential_value",
-            "kind": "business", "worker_label": t["worker"], "supply": supply_key(t), "source": "trades"}
+            "kind": "business", "worker_label": t["worker"], "supply": supply_key(t), "source": "trades",
+            **({"requires": requires(t)} if "requires" in t else {}),
+            **({"specialist": True} if t.get("specialist") else {})}
 
 
 def workshop_rows():
@@ -213,7 +230,7 @@ def main():
 
     text = BUILDINGS.read_text(encoding="utf-8-sig")
     original = text
-    block = BEGIN + "\n" + "".join(annex(t, i) for t in TRADES for i in range(len(t["income"]))) + END + "\n"
+    block = BEGIN + "\n" + "".join(annex(t, i) for t in TRADES if "unlocked_by" not in t for i in range(len(t["income"]))) + END + "\n"
     if BEGIN in text:
         start, end = text.index(BEGIN), text.index(END) + len(END) + 1
         text = text[:start] + block + text[end:]
@@ -225,6 +242,8 @@ def main():
     (ROOT / "common/scripted_triggers/kehillah_trade_triggers.txt").write_text(triggers(), encoding="utf-8", newline="\n")
     loc = ["﻿l_english:"]
     for t in TRADES:
+        if "unlocked_by" in t:
+            continue
         for i, k in enumerate(annex_keys(t)):
             loc.append(f' {k}_domicile_building:0 "{t["label"]}{" II" if i else ""}"')
             loc.append(f' {k}_domicile_building_desc:0 "{t["descs"][min(i, len(t["descs"]) - 1)]}"')

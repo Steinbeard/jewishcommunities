@@ -183,6 +183,19 @@ Further details:
   - **Domain pane Affluence:** in the Stability format.
 - **Food offices** (shochet, bodek, master baker) read their own cattle or grain shortage.
 
+## 12. Specialists and the without-work list (Daniel, 2026-12-01 night)
+
+- **Tier II no longer doubles income.** A craft or producer building's second tier adds a **specialist**: a second, different post. It doesn't double the first post's output.
+  - The base post at tier II gets only a small +10 aptitude "Better premises".
+  - Income, inputs and output are the same at both tiers (flattened in the business, trade and mirror catalogues).
+- **The twelve specialists** are in `scripts/kehillah_trades_catalog.json`, with `specialist: true` and `unlocked_by: <tier-II building>`. Each has its own district workshop slot (`WORKSHOP_SLOTS = 12`) and no duplicate posts:
+  - Brocade Weaver, Gem Setter, Purple Dyer, Fuller;
+  - Glass-Bead Maker, Cellar Master, Perfumer, Fish Salter;
+  - Preserves Maker, Wax Refiner;
+  - Saddler (everywhere but Iberia and the Maghreb) or Córdoban Leatherworker (Iberia and the Maghreb), through `requires`.
+- **Without work is clickable.** The count tile toggles a list at the top of the jobs scroll, made with vanilla widgets only. Each person shows portrait, name and state, filtered by `kehillah_wp_idle_person`.
+- **Not live-tested yet:** the specialists and the list are source-checked, and xTiger shows no new errors other than 1.21 false positives.
+
 ## 7. Next steps (in order)
 
 1. **More workshops:** shochet (cattle → meat), weaver (flax or wool → textiles), goldsmith (silver or gold → jewelry), vintner (a producer: wine, gated by county potential). Each is one `WORKSHOPS` row plus a district slot.

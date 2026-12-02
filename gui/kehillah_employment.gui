@@ -17,9 +17,11 @@
 					text_single = { position = { 10 4 } size = { 46 32 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_working" using = Font_Size_Big }
 					text_single = { position = { 62 8 } size = { 96 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_label_working" using = Font_Size_Small }
 				}
-				widget = { position = { 175 6 } size = { 162 40 } background = { using = Background_Area_Dark } tooltip = "kehillah_wp_idle_tt"
-					text_single = { position = { 10 4 } size = { 46 32 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_idle" using = Font_Size_Big }
-					text_single = { position = { 62 8 } size = { 96 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_label_idle" using = Font_Size_Small }
+				# Click to list the people without work at the top of the jobs list.
+				button = { position = { 175 6 } size = { 162 40 } background = { using = Background_Area_Dark } tooltip = "kehillah_wp_idle_tt"
+					onclick = "[GetVariableSystem.Toggle('kehillah_wp_show_idle')]"
+					text_single = { position = { 10 4 } size = { 46 32 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_idle" using = Font_Size_Big alwaystransparent = yes }
+					text_single = { position = { 62 8 } size = { 96 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_label_idle" using = Font_Size_Small default_format = "#clickable" alwaystransparent = yes }
 				}
 				widget = { position = { 344 6 } size = { 162 40 } background = { using = Background_Area_Dark } tooltip = "kehillah_wp_vacancies_tt"
 					text_single = { position = { 10 4 } size = { 46 32 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_vacant" using = Font_Size_Big }
@@ -66,6 +68,23 @@
 		scrollbox = { size = { 536 380 }
 			layoutpolicy_vertical = expanding
 			blockoverride "scrollbox_content" { vbox = { spacing = 4 ignoreinvisible = yes
+					vbox = { spacing = 2 ignoreinvisible = yes visible = "[GetVariableSystem.Exists('kehillah_wp_show_idle')]"
+						button = { size = { 512 34 } onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" background = { using = Background_Area_Dark }
+							button_list_expand = { alwaystransparent = yes position = { 6 6 } size = { 22 22 } checked = yes }
+							text_single = { position = { 34 5 } size = { 470 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_idle_heading" using = Font_Size_Medium alwaystransparent = yes }
+						}
+						vbox = { spacing = 2
+							datamodel = "[Title.MakeScope.GetList('kehillah_employment_people')]"
+							item = { widget = {
+									datacontext = "[Scope.Char]"
+									visible = "[GetScriptedGui('kehillah_wp_idle_person').IsShown(GuiScope.SetRoot(Character.MakeScope).End)]"
+									size = { 512 44 } background = { using = Background_Area }
+									portrait_head_small = { position = { 6 0 } scale = 0.45 }
+									text_single = { position = { 52 4 } size = { 200 20 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									text_single = { position = { 52 22 } size = { 450 18 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePersonState')]" using = Font_Size_Small }
+								} }
+						}
+					}
 					vbox = { spacing = 2 ignoreinvisible = yes visible = "[GetScriptedGui('kehillah_wp_market_any').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
 						button = { size = { 512 34 } onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_market')]" tooltip = "kehillah_wp_market_tt"
 							background = { using = Background_Area_Dark }
@@ -347,6 +366,146 @@
 								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_spice_sellers_position').IsValid]"
 									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_spice_sellers_position')]"
 									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_spice_sellers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_spice_sellers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_cellar_masters_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_cellar_masters_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_cellar_masters_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_cellar_masters_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_cellar_masters_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_cellar_masters_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceCellar_MastersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_cellar_masters_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_cellar_masters_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cellar_masters_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_cellar_masters_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_preserves_makers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_preserves_makers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_preserves_makers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_preserves_makers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_preserves_makers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_preserves_makers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePreserves_MakersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_preserves_makers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_preserves_makers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_preserves_makers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_preserves_makers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_fish_salters_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_fish_salters_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_fish_salters_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_fish_salters_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_fish_salters_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_fish_salters_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceFish_SaltersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_fish_salters_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_fish_salters_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fish_salters_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_fish_salters_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_wax_refiners_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_wax_refiners_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_wax_refiners_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_wax_refiners_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_wax_refiners_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_wax_refiners_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceWax_RefinersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_wax_refiners_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_wax_refiners_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_wax_refiners_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_wax_refiners_position').Self)]"
 									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
 										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
 									}
@@ -1128,6 +1287,286 @@
 								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_stonemasons_position').IsValid]"
 									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_stonemasons_position')]"
 									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_stonemasons_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_stonemasons_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_brocade_weavers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_brocade_weavers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_brocade_weavers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_brocade_weavers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_brocade_weavers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_brocade_weavers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceBrocade_WeaversGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_brocade_weavers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_brocade_weavers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_brocade_weavers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_brocade_weavers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_gem_setters_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_gem_setters_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_gem_setters_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_gem_setters_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_gem_setters_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_gem_setters_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceGem_SettersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_gem_setters_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_gem_setters_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_gem_setters_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_gem_setters_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_purple_dyers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_purple_dyers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_purple_dyers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_purple_dyers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_purple_dyers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_purple_dyers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePurple_DyersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_purple_dyers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_purple_dyers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_purple_dyers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_purple_dyers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_fullers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_fullers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_fullers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_fullers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_fullers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_fullers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceFullersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_fullers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_fullers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_fullers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_fullers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_saddlers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_saddlers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_saddlers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_saddlers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_saddlers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_saddlers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceSaddlersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_saddlers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_saddlers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_saddlers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_saddlers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_cordoban_leatherworkers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_cordoban_leatherworkers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_cordoban_leatherworkers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_cordoban_leatherworkers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_cordoban_leatherworkers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_cordoban_leatherworkers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceCordoban_LeatherworkersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_cordoban_leatherworkers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_cordoban_leatherworkers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_cordoban_leatherworkers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_cordoban_leatherworkers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_bead_makers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_bead_makers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_bead_makers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_bead_makers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_bead_makers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_bead_makers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplaceBead_MakersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_bead_makers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_bead_makers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_bead_makers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_bead_makers_position').Self)]"
+									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+									button_round = { position = { 34 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+										button_cancel = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
+									}
+								}
+							}
+							widget = {
+								size = { 512 56 } visible = "[GetScriptedGui('kehillah_employment_perfumers_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+								background = { using = Background_Area }
+								widget = { position = { 0 0 } size = { 284 56 } tooltip = "kehillah_employment_perfumers_tt"
+									icon = { position = { 10 14 } size = { 28 28 } texture = "gfx/interface/icons/court_position_types/kehillah_business_perfumers_position.dds" }
+									text_single = { position = { 46 6 } size = { 236 24 } autoresize = no align = left|nobaseline text = "kehillah_business_perfumers_position" using = Font_Size_Medium }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_perfumers_now" using = Font_Size_Small visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').IsValid]" }
+									text_single = { position = { 46 31 } size = { 236 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_perfumers_open" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').IsValid)]" }
+								}
+								widget = { position = { 288 0 } size = { 150 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position')]"
+									portrait_head_small = { position = { 0 3 } scale = 0.55 }
+									text_single = { position = { 52 7 } size = { 98 22 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+									# The worker's own aptitude, each factor a native breakdown line (their scope).
+									text_single = { position = { 52 30 } size = { 98 20 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePerfumersGrade')]" using = Font_Size_Small
+										tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot(Character.MakeScope).GetScriptValueBreakdown('kehillah_employment_perfumers_worker_aptitude_value')]" } }
+									}
+								}
+								text_single = { position = { 296 17 } size = { 96 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').IsValid)]" }
+								button_standard = { position = { 396 13 } size = { 108 30 } visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_wp_appoint"
+									onclick = "[GetCourtPositionType('kehillah_business_perfumers_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]"
+								}
+								# A bounded widget owns the native CourtPosition context for both controls;
+								# a zero-sized container made the occupied actions disappear (1 Dec).
+								widget = { position = { 440 0 } size = { 66 56 } visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').IsValid]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position')]"
+									datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_perfumers_position').GetHeldCourtPositionByType(GetCourtPositionType('kehillah_business_perfumers_position').Self)]"
 									button_round = { position = { 0 13 } size = { 30 30 } enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
 										button_change = { alwaystransparent = yes size = { 24 24 } parentanchor = center }
 									}
