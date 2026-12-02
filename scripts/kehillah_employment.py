@@ -72,10 +72,20 @@ def good_name(token):
     return re.sub(r'^trade_(category|good)_', '', token).replace('_', ' ')
 
 
+UNPAID_BUSINESSES = {
+    b['key'] for b in json.loads((Path(__file__).resolve().parent / 'kehillah_business_catalog.json').read_text(encoding='utf-8'))['businesses']
+    if not any(t.get('income', 0) > 0 for t in b['track'] + b.get('extra', []))
+}
+
+
 def earns(role):
     """A trade: its household keeps earnings and pays communal taxes and ma'aser.
     Everyone else is a communal official on a salary. Bankers and factors earn
     through loans and routes, which this cannot see, so they stay salaried."""
+    # 2026-12-02: every business carries an income_potential reference, even
+    # the study-house tutor and hekdesh provisioner, whose income is zero.
+    if role.get('income_potential') and role['id'] in UNPAID_BUSINESSES:
+        return False
     return bool(role.get('income_potential') or (role['family'] in ('commerce', 'craft') and role['gold'] > 0
                                                  and role['id'] not in ('bankers', 'factor')))
 for _role in ROLES:

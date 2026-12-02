@@ -57,7 +57,11 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('kehillah_employment_market_affluence_value', loc['kehillah_wp_market_affluence_now'])
         self.assertNotIn('Affluence', loc['kehillah_wp_market_now'])
         self.assertIn('kehillah_wp_market_tax_low_value', loc['kehillah_wp_market_open'])
-        self.assertIn('kehillah_wp_market_tax_high_value', loc['kehillah_wp_market_open'])
+        # The least the post brings in, a Terrible holder's share (Daniel, 2026-12-02).
+        self.assertIn('(min)', loc['kehillah_wp_market_open'])
+        # Zero-income businesses are communal posts, not trades: no +0.00 gold.
+        self.assertEqual(loc['kehillah_wp_tutor_now'], '')
+        self.assertNotIn('hbox = { position = { 46 31 }', self.ui['gui'])
         self.assertIn('kehillah_wp_market_tax_low_value = {\nvalue = kehillah_wp_market_base_income_value multiply = 0.5', self.ui['values'])
         self.assertNotIn('output_potential_value', loc['kehillah_wp_dyers_now'])
         self.assertNotIn('Would add', loc['kehillah_wp_dyers_open'])
@@ -118,7 +122,8 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('scrollbox = { size = { 536 330 }', text)
         # 2026-12-02: no picture; counts, the balance bar and three pillar cards.
         self.assertNotIn('gdp_artisans_street', text)
-        self.assertIn('widget = { position = { 0 37 } size = { 512 61 }', text)
+        self.assertIn('widget = { position = { 0 37 } size = { 304 89 }', text)
+        self.assertIn('widget = { position = { 314 37 } size = { 198 89 }', text)
         self.assertIn('blockoverride "scrollbox_margins" { margin = { 0 3 } margin_right = 12 }', text)
         self.assertNotIn('layoutstretchfactor_horizontal', text)
         # The three pillar cards, then one per pillar icon on a filled row.

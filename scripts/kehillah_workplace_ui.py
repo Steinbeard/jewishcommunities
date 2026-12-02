@@ -94,18 +94,15 @@ GOODS = {'dyers': 'Dyed cloth', 'silk_weavers': 'Silk', 'goldsmiths': 'Jewelry',
 
 
 def earns(role):
-    """Matches kehillah_employment.earns: a trade pays communal taxes."""
-    return bool(role.get('income_potential') or (role['family'] in ('commerce', 'craft') and role['gold'] > 0
-                                                 and role['id'] not in ('bankers', 'factor')))
+    """The same rule as kehillah_employment.earns (imported late: that module calls this one)."""
+    from kehillah_employment import earns as employment_earns
+    return employment_earns(role)
 
 
-# Ledger entries read left to right, top to bottom.
-LEDGER_ENTRIES = {
-    'taxes': ('Taxes', 'kehillah_employment_gold_value', '|+=2'),
-    'wages': ('Salaries', 'kehillah_employment_wages_value', '|2'),
-    'upkeep': ('Basic needs', 'kehillah_employment_upkeep_value', '|2'),
-    'relief': ('Relief', 'kehillah_employment_giving_value', '|2'),
-}
+LEDGER_ENTRIES = (
+    ('taxes', 'Taxes', 'kehillah_employment_gold_value', 'kehillah_wp_seg_taxes_tt'),
+    ('expenses', 'Total expenses', 'kehillah_wp_expenses_value', 'kehillah_wp_expenses_tt'),
+)
 # Match the order and accent colors of the realm's community pillar cards.
 PILLAR_CARDS = [
     ('affluence', '0.537 0.710 0.584', 'texture = "gfx/interface/icons/prosperity_level_icons.dds" framesize = { 64 64 } frame = 3'),
@@ -138,42 +135,55 @@ def contribution(role):
 
 
 def vacancy(role):
-    """An empty post's tax as a range, because it depends on who takes it
-    (Daniel, 2026-12-02): a terrible worker at the low end, an excellent one at the top."""
+    """An empty post's tax at its lowest, a Terrible holder's (Daniel, 2026-12-02):
+    the least it brings in; a better holder pays more."""
     k = role['id']
     if earns(role):
-        return (f"+[{OWNER}.MakeScope.ScriptValue('kehillah_wp_{k}_tax_low_value')|2]–"
-                f"[{OWNER}.MakeScope.ScriptValue('kehillah_wp_{k}_tax_high_value')|2] [gold_i]")
+        return f"+[{OWNER}.MakeScope.ScriptValue('kehillah_wp_{k}_tax_low_value')|2] [gold_i] #weak (min)#!"
     return ''
 
 
+# Fixed positions on a row's second line and a header's right side: an hbox of
+# auto-sized text drifted below the row in the 2026-12-02 playtest.
+GOLD_FILLED, GOLD_EMPTY, LINE_X, LINE_Y = 66, 104, 46, 31
+
+
 def pillar_icons(role, working):
-    """One icon per pillar the post moves. Filled: icon, coloured number and the
-    job's native breakdown. Empty: the icon alone, its tooltip naming the pillar."""
+    """One icon per pillar the post moves, at fixed places after the tax. Filled:
+    icon, coloured number and the job's native breakdown. Empty: the icon alone,
+    its tooltip naming the pillar."""
     k = role['id']
     out = ''
+    filled_x = LINE_X + (GOLD_FILLED if earns(role) else 0)
+    empty_x = LINE_X + (GOLD_EMPTY if earns(role) else 0)
     for term in moves(role):
         value = f'kehillah_employment_{k}_{term}_value'
-        out += (f'  widget = {{ size = {{ 46 20 }} visible = "[{working}]"\n'
+        out += (f'  widget = {{ position = {{ {filled_x} {LINE_Y} }} size = {{ 50 20 }} visible = "[{working}]"\n'
                 f'   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown(\'{value}\')]" }} }}\n'
                 f'   icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
-                f'   text_single = {{ position = {{ 20 0 }} size = {{ 26 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_{term}_now" using = Font_Size_Small }}\n'
+                f'   text_single = {{ position = {{ 21 0 }} size = {{ 29 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_{term}_now" using = Font_Size_Small }}\n'
                 f'  }}\n'
-                f'  widget = {{ size = {{ 22 20 }} visible = "[Not({working})]" tooltip = "kehillah_wp_adds_{term}"\n'
+                f'  widget = {{ position = {{ {empty_x} {LINE_Y} }} size = {{ 22 20 }} visible = "[Not({working})]" tooltip = "kehillah_wp_adds_{term}"\n'
                 f'   icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
                 f'  }}\n')
+        filled_x += 52
+        empty_x += 24
     return out
 
 
 def header_icons(key, members):
-    """A building header's pillar totals, each an icon and a coloured number."""
-    out = ''
-    for term, _ in PILLARS:
-        if any(term in moves(r) for r in members):
-            out += (f'   widget = {{ size = {{ 46 20 }} tooltip = "kehillah_wp_{key}_{term}_tt"\n'
-                    f'    icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
-                    f'    text_single = {{ position = {{ 20 0 }} size = {{ 26 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_{term}_total" using = Font_Size_Small }}\n'
-                    f'   }}\n')
+    """A building header's pillar totals, right-aligned at fixed places; the tax
+    sits in the space before them."""
+    terms = [term for term, _ in PILLARS if any(term in moves(r) for r in members)]
+    out, right = '', 504
+    for term in reversed(terms):
+        right -= 50
+        out += (f'  widget = {{ position = {{ {right} 7 }} size = {{ 50 20 }} tooltip = "kehillah_wp_{key}_{term}_tt"\n'
+                f'   icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
+                f'   text_single = {{ position = {{ 21 0 }} size = {{ 29 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_{term}_total" using = Font_Size_Small }}\n'
+                f'  }}\n')
+    out += (f'  text_single = {{ position = {{ {right - 90} 7 }} size = {{ 84 20 }} autoresize = no align = right|nobaseline '
+            f'text = "kehillah_wp_{key}_money" using = Font_Size_Small }}\n')
     return out
 
 
@@ -211,12 +221,9 @@ def row(role):
  widget = {{ position = {{ 0 0 }} size = {{ 250 56 }} tooltip = "kehillah_employment_{k}_tt"
   icon = {{ position = {{ 10 14 }} size = {{ 28 28 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
   text_single = {{ position = {{ 46 6 }} size = {{ 202 24 }} autoresize = no align = left|nobaseline text = "{pos}" using = Font_Size_Medium }}
-  hbox = {{ position = {{ 46 31 }} size = {{ 202 20 }} spacing = 6 ignoreinvisible = yes
-   text_single = {{ text = "kehillah_wp_{k}_now" using = Font_Size_Small align = nobaseline visible = "[{working}]" }}
-   text_single = {{ text = "kehillah_wp_{k}_open" using = Font_Size_Small align = nobaseline visible = "[Not({working})]" }}
-{pillar_icons(role, working)}   expand = {{}}
-  }}
- }}
+  text_single = {{ position = {{ 46 31 }} size = {{ 104 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_now" using = Font_Size_Small visible = "[{working}]" }}
+  text_single = {{ position = {{ 46 31 }} size = {{ 104 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_open" using = Font_Size_Small visible = "[Not({working})]" }}
+{pillar_icons(role, working)} }}
  widget = {{ position = {{ 254 0 }} size = {{ 184 56 }} visible = "[{working}]"
   datacontext = "[{employee}]"
   datacontext = "[{employee}.GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
@@ -282,12 +289,8 @@ def section(key, members):
   background = {{ using = Background_Area_Dark }}
   button_list_expand = {{ alwaystransparent = yes position = {{ 6 6 }} size = {{ 22 22 }} checked = "[Not({fold})]" }}
   icon = {{ alwaystransparent = yes position = {{ 32 3 }} size = {{ 28 28 }} texture = "gfx/interface/icons/kehillah_workplaces/kehillah_wp_{ICONS[key]}.dds" }}
-  text_single = {{ position = {{ 66 5 }} size = {{ 230 24 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_heading" using = Font_Size_Medium }}
-  hbox = {{ position = {{ 296 6 }} size = {{ 208 22 }} spacing = 8 ignoreinvisible = yes
-   expand = {{}}
-   text_single = {{ text = "kehillah_wp_{key}_money" using = Font_Size_Small align = nobaseline }}
-{header_icons(key, members)}  }}
- }}
+  text_single = {{ position = {{ 66 5 }} size = {{ 196 24 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{key}_heading" using = Font_Size_Medium }}
+{header_icons(key, members)} }}
  vbox = {{ spacing = 2 ignoreinvisible = yes visible = "[Not({fold})]"
 {rows} }}
 }}
@@ -311,7 +314,7 @@ def build(roles):
         'kehillah_wp_stat_working': sv('kehillah_employment_occupied_value'),
         'kehillah_wp_stat_idle': sv('kehillah_wp_without_work_value'),
         'kehillah_wp_stat_vacant': sv('kehillah_wp_vacancies_value'),
-        'kehillah_wp_label_working': 'At work or study',
+        'kehillah_wp_label_working': 'Work or study',
         'kehillah_wp_label_idle': 'Without work',
         'kehillah_wp_label_vacant': 'Vacant posts',
         'kehillah_wp_working_tt': '#T Working or studying#!\nTradespeople: '+num('kehillah_wp_trades_staffed_value')+', keeping their earnings and paying communal taxes\nCommunal officials: '+num('kehillah_employment_salaried_value')+', on a communal salary'
@@ -328,13 +331,15 @@ def build(roles):
                                '\n\n#T Ma’aser#! is not the community’s money. Trading households give a tenth of their earnings ('+money('kehillah_employment_maaser_value')+') straight to the poor. It pays relief for those without work ('+money('kehillah_employment_relief_value')+') before the community has to.'
                                '\n#weak Settled each quarter.#!'),
         'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month.',
-        'kehillah_wp_seg_wages_tt': '#T Salaries#!\nCommunal officials ('+num('kehillah_employment_salaried_value')+') are paid from the community’s funds: #N −'+money('kehillah_employment_wages_value')+'#! a month. Tradespeople live on their own earnings.',
-        'kehillah_wp_seg_upkeep_tt': '#T Basic needs#!\nEvery adult resident ('+num('kehillah_employment_adults_value')+') costs the community a little each month: #N −'+money('kehillah_employment_upkeep_value')+'#!.',
-        'kehillah_wp_seg_relief_tt': '#T Relief#!\nRelief for those without work is '+money('kehillah_employment_relief_value')+' a month. Ma’aser pays the first '+money('kehillah_employment_maaser_value')+'; the community pays the rest: #N −'+money('kehillah_employment_giving_value')+'#!.',
+        'kehillah_wp_expenses_tt': ("#T Monthly expenses#!\n"
+            "Salaries: "+money('kehillah_employment_wages_value')+"\n"
+            "Basic needs: "+money('kehillah_employment_upkeep_value')+"\n"
+            "Relief paid from communal funds: "+money('kehillah_employment_giving_value')+
+            "\n\nMa'aser covers relief first. This total includes the portion paid by the community."),
         'kehillah_wp_card_affluence': 'Affluence',
         'kehillah_wp_card_greatness': 'Greatness',
         'kehillah_wp_card_stability': 'Stability',
-        'kehillah_wp_work_contributions': 'Contributions from work',
+        'kehillah_wp_work_contributions': 'From work',
         'kehillah_wp_pillar_affluence': '#color_green +'+sv('kehillah_employment_affluence_value')+'#!',
         'kehillah_wp_pillar_greatness': '#color_yellow +'+sv('kehillah_employment_greatness_value')+'#!',
         'kehillah_wp_pillar_stability': '#color_light_blue +'+sv('kehillah_employment_stability_value')+'#!',
@@ -465,27 +470,26 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
     grouped = ''.join(section(key, members) for key, members in groups.items())
     source = (ROOT/'scripts/templates/kehillah_workplace_gui.txt').read_text(encoding='utf-8')
     source = source.replace('__GROUPS__', grouped)
+    values += block('kehillah_wp_expenses_value',
+                    'value = kehillah_employment_gold_value subtract = kehillah_employment_retained_value')
     ledger_rows = ''
-    for index, (name, (label, value, fmt)) in enumerate(LEDGER_ENTRIES.items()):
+    for index, (name, label, value, tooltip) in enumerate(LEDGER_ENTRIES):
         loc[f'kehillah_wp_ledger_{name}_label'] = label
-        amount = f"[{OWNER}.MakeScope.ScriptValue('{value}'){fmt}]"
-        loc[f'kehillah_wp_ledger_{name}_amount'] = amount if name == 'taxes' else f'#N -{amount}#!'
-        x = 175 + (index % 2) * 167
-        y = 6 + (index // 2) * 24
-        ledger_rows += f'''   widget = {{ position = {{ {x} {y} }} size = {{ 157 24 }} tooltip = "kehillah_wp_seg_{name}_tt"
-    text_single = {{ position = {{ 0 0 }} size = {{ 97 24 }} autoresize = no align = left|nobaseline text = "kehillah_wp_ledger_{name}_label" using = Font_Size_Small alwaystransparent = yes }}
-    text_single = {{ position = {{ 97 0 }} size = {{ 60 24 }} autoresize = no align = right|nobaseline text = "kehillah_wp_ledger_{name}_amount" using = Font_Size_Medium alwaystransparent = yes }}
+        loc[f'kehillah_wp_ledger_{name}_amount'] = num(value, '2')
+        y = 38 + index * 23
+        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 284 23 }} tooltip = "{tooltip}"
+    text_single = {{ position = {{ 0 0 }} size = {{ 178 23 }} autoresize = no align = left|nobaseline text = "kehillah_wp_ledger_{name}_label" using = Font_Size_Small alwaystransparent = yes }}
+    text_single = {{ position = {{ 178 0 }} size = {{ 106 23 }} autoresize = no align = right|nobaseline text = "kehillah_wp_ledger_{name}_amount" using = Font_Size_Small alwaystransparent = yes }}
    }}
 '''
     cards = ''
     for i, (term, colour, icon) in enumerate(PILLAR_CARDS):
-        cards += f'''  widget = {{ position = {{ {i * 173} 121 }} size = {{ 166 32 }} background = {{ using = Background_Area_Dark }}
-   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{term}_value')]" }} }}
-   icon = {{ size = {{ 166 3 }} texture = "gfx/interface/colors/white.dds" color = {{ {colour} 1 }} alwaystransparent = yes }}
-   icon = {{ position = {{ 8 5 }} size = {{ 24 24 }} {icon} alwaystransparent = yes }}
-   text_single = {{ position = {{ 38 4 }} size = {{ 76 25 }} autoresize = no align = left|nobaseline text = "kehillah_wp_card_{term}" using = Font_Size_Small alwaystransparent = yes }}
-   text_single = {{ position = {{ 114 4 }} size = {{ 44 25 }} autoresize = no align = right|nobaseline text = "kehillah_wp_pillar_{term}" using = Font_Size_Medium alwaystransparent = yes }}
-  }}
+        cards += f'''   widget = {{ position = {{ 0 {23 + i * 22} }} size = {{ 198 22 }}
+    tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{term}_value')]" }} }}
+    icon = {{ position = {{ 7 1 }} size = {{ 20 20 }} {icon} alwaystransparent = yes }}
+    text_single = {{ position = {{ 33 0 }} size = {{ 101 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_card_{term}" using = Font_Size_Small fontcolor = {{ {colour} 1 }} alwaystransparent = yes }}
+    text_single = {{ position = {{ 134 0 }} size = {{ 56 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_pillar_{term}" using = Font_Size_Medium alwaystransparent = yes }}
+   }}
 '''
     source = source.replace('__LEDGER_ROWS__', ledger_rows.rstrip('\n')).replace('__PILLARS__', cards.rstrip('\n'))
     return dict(gui='types KehillahEmployment {\n'+source+'\n}\n', values=values, guis=guis, custom=custom, loc=loc)
