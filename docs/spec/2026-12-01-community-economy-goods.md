@@ -200,6 +200,21 @@ Further details:
   - **Yeshiva students:** the roll on the title (`kehillah_yeshiva_students`), each marked present or away.
 - **Students and traders are occupied** (`kehillah_employment_occupied_trigger`): an enrolled student or a courtier assigned to a route draws no relief, adds no hardship, isn't listed as without work, and auto-staffing never takes them. You can still appoint one by hand.
   - Relief, unemployment, hardship and the security ratio count them as occupied. The Working count still shows only post-holders; its tooltip lists students and traders separately.
+- **Playtest round, 2026-12-02 (Daniel):**
+  - **Header:** the picture strip is gone. Three counts with icons, then a balance bar in the Community Safety style:
+    - taxes fill from the left; salaries, basic needs and relief beyond ma'aser fill from the right, one coloured segment each;
+    - a marker at the midpoint, so past it costs outweigh taxes;
+    - a legend with amounts below the bar;
+    - then three pillar cards with native breakdowns.
+  - **Ma'aser isn't treasury income any more.** The households' tithe goes straight to the poor and pays relief before the community does. It appears only in the relief and net tooltips.
+  - **Without work opens its own window** beside the panel, instead of a list inside the panel.
+  - **Rows share one format.**
+    - A filled post shows its tax plus coloured pillar numbers.
+    - An empty post shows "Would add" with the tax at ordinary skill plus pillar names.
+    - Goods moved to the job tooltip, which now reads "Needs X from the market / Makes Y" from the district workshops, replacing the "parent-track production supplies" placeholder.
+    - The holder's line shows "Aptitude N · Stage", with the native breakdown on hover.
+  - **A Yeshiva section** holds the Rosh Yeshiva, students' proctor and responsa clerk, then the students. With the seat empty, an ordained leader is shown heading it himself (`kehillah_has_rosh_yeshiva_trigger`), and the seat isn't counted as a vacancy.
+  - **Trade routes:** one "An open route" row per free route slot (`RepeatedItem`), each opening the Trade window.
 - **Not live-tested yet:** the specialists, the lists and the occupied rule are source-checked, and xTiger shows no new errors other than 1.21 false positives.
 
 ## 7. Next steps (in order)

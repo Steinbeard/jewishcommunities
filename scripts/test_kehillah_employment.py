@@ -119,7 +119,8 @@ class EmploymentContracts(unittest.TestCase):
         self.assertNotIn('kehillah_is_baal_bayit', effects)
         pane = read('gui/kehillah_employment.gui')
         # 2026-12-01 side panel: no resident roster; the native picker lists people.
-        self.assertEqual(pane.count("GetList('kehillah_employment_people')"), 1)  # the Without work list
+        # 2026-12-02: the Without work list is its own window in window_domicile.gui.
+        self.assertEqual(pane.count("GetList('kehillah_employment_people')"), 0)
         self.assertNotIn('KehillahResidentAffiliation', pane)
         for r in gen.ROLES:
             self.assertIn("GetCourtPositionType('"+r['position']+"').OpenAppointWindow", pane)

@@ -54,7 +54,11 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('kehillah_employment_market_affluence_value', loc['kehillah_wp_market_now'])
         self.assertNotIn('Greatness', loc['kehillah_wp_market_now'])
         self.assertIn('kehillah_wp_market_base_income_value', loc['kehillah_wp_market_open'])
-        self.assertIn('output_potential_value', loc['kehillah_wp_dyers_now'])
+        # 2026-12-02: one format for every row; goods made are in the job tooltip.
+        self.assertNotIn('output_potential_value', loc['kehillah_wp_dyers_now'])
+        self.assertIn('Would add', loc['kehillah_wp_dyers_open'])
+        self.assertIn('kehillah_wp_dyers_base_income_value', loc['kehillah_wp_dyers_open'])
+        self.assertIn('worker_aptitude_value', loc['kehillah_wp_dyers_holder'])
         self.assertIn('Greatness', self.ui['loc'].get('kehillah_wp_study_tt', ''))
         self.assertNotIn('ScriptValue', loc['kehillah_wp_gatekeeper_open'].split('·')[-1])
 
@@ -81,8 +85,11 @@ class WorkplaceUI(unittest.TestCase):
         self.assertNotIn('trigger_event =', text)
 
     def test_experience_is_read_from_each_person_and_no_resident_roster(self):
-        # Only the 'Without work' list reads the resident roster (2026-12-01).
-        self.assertEqual(self.ui['gui'].count("GetList('kehillah_employment_people')"), 1)
+        # Only the Without work window reads the resident roster (2026-12-02).
+        self.assertEqual(self.ui['gui'].count("GetList('kehillah_employment_people')"), 0)
+        window = (ROOT/'gui/window_domicile.gui').read_text(encoding='utf-8-sig')
+        self.assertEqual(window.count("GetList('kehillah_employment_people')"), 1)
+        self.assertIn('name = "kehillah_workplace_idle_window"', window)
         for role in employment.ROLES:
             k = role['id']
             self.assertIn('Character.MakeScope.ScriptValue', self.ui['loc']['kehillah_wp_'+k+'_experience'])
@@ -102,12 +109,15 @@ class WorkplaceUI(unittest.TestCase):
 
     def test_overview_and_rows_share_one_column_beside_the_scrollbar(self):
         text = self.ui['gui']
-        self.assertIn('scrollbox = { size = { 536 380 }', text)
-        self.assertIn('widget = { position = { 0 0 } size = { 512 52 }', text)
-        self.assertIn('widget = { position = { 0 56 } size = { 512 82 }', text)
-        # + the Without work list, trade routes and yeshiva students (2026-12-01)
-        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS) + 3)
-        self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS) + 1)
+        self.assertIn('scrollbox = { size = { 536 330 }', text)
+        # 2026-12-02: no picture; counts, the balance bar and three pillar cards.
+        self.assertNotIn('gdp_artisans_street', text)
+        self.assertIn('widget = { position = { 0 50 } size = { 512 88 }', text)
+        self.assertEqual(text.count('layoutstretchfactor_horizontal'), 4)
+        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 3 + 93)
+        self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS))
+        self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
+        self.assertIn('RepeatedItem(', text)
         self.assertIn('[DomicileWindow.GetCharacter.GetTradeRoutes]', text)
         self.assertIn('using = trade_route_tooltip', text)
         self.assertIn("GetList('kehillah_yeshiva_students')", text)

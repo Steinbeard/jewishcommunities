@@ -62,6 +62,16 @@ def premises_line(role, domicile):
             'add = { value = 10 desc = kehillah_wp_bd_premises } }\n')
 
 
+def workshop_of(position):
+    """The Jewish quarter workshop this post works in, if any."""
+    return next((w for w in WORKSHOPS if w.get('position') == position), None)
+
+
+def good_name(token):
+    """trade_category_precious_metals -> precious metals; trade_good_cattle -> cattle."""
+    return re.sub(r'^trade_(category|good)_', '', token).replace('_', ' ')
+
+
 def earns(role):
     """A trade: its household keeps earnings and pays communal taxes and ma'aser.
     Everyone else is a communal official on a salary. Bankers and factors earn
@@ -577,7 +587,17 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
         # 2026-12-01 (Daniel): short, data-led, vanilla-style job tooltip.
         sv_ = lambda name, fmt: f"[DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_{name}')|{fmt}]"
         tt = f"#T {role['title']}#!\\n#weak {role['premises']}#!\\n[{role['skill']}|E], learns with [{role['learn']}|E]"
-        if role.get('supply', 'none') not in ('none', 'market', 'craft', 'books', 'care', 'banking', 'travel'):
+        # 2026-12-02: what the workshop buys and makes, from the district mirror;
+        # the old catch-all "parent-track production supplies" text is gone.
+        shop = workshop_of(pos)
+        if shop:
+            needs = ' and '.join(good_name(g) for g, _ in shop['inputs'])
+            if needs:
+                tt += f"\\nNeeds {needs} from the market"
+            if shop.get('output'):
+                tt += f"\\nMakes {good_name(shop['output'])}"
+        elif role.get('supply', 'none') not in ('none', 'market', 'craft', 'books', 'care', 'banking', 'travel') \
+                and not any('parent-track' in n for n in role['needs']):
             tt += f"\\nNeeds {', '.join(role['needs'])}".replace('supplied ', '')
         tt += '\\n'
         if earns(role):

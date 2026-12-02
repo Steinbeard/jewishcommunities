@@ -2404,9 +2404,49 @@
    header_pattern = {
     layoutpolicy_horizontal = expanding
     blockoverride "header_text" { text = "kehillah_wp_title" max_width = 452 }
-    blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" }
+    blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" }
    }
    kehillah_employment_body = { }
+  }
+  # 2026-12-02 (Daniel): Without work opens its own small window beside the
+  # panel, in the vanilla side-window style, listing those people.
+  widget = {
+   name = "kehillah_workplace_idle_window"
+   visible = "[GetVariableSystem.Exists('kehillah_wp_show_idle')]"
+   position = { 604 0 }
+   size = { 380 540 }
+   allow_outside = yes
+   using = Window_Background
+   state = { name = _show using = Animation_FadeIn_Quick }
+   vbox = {
+    using = Window_Margins
+    layoutpolicy_horizontal = expanding
+    layoutpolicy_vertical = expanding
+    spacing = 6
+    header_pattern = {
+     layoutpolicy_horizontal = expanding
+     blockoverride "header_text" { text = "kehillah_wp_idle_window" max_width = 260 }
+     blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" }
+    }
+    text_multi = { size = { 340 40 } autoresize = no text = "kehillah_wp_idle_none" using = Font_Size_Small default_format = "#weak"
+     visible = "[EqualTo_CFixedPoint(DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_wp_without_work_value'), '(CFixedPoint)0')]"
+    }
+    scrollbox = {
+     layoutpolicy_horizontal = expanding
+     layoutpolicy_vertical = expanding
+     blockoverride "scrollbox_content" { vbox = { spacing = 2 ignoreinvisible = yes
+      datamodel = "[DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.GetList('kehillah_employment_people')]"
+      item = { widget = {
+       datacontext = "[Scope.Char]"
+       visible = "[GetScriptedGui('kehillah_wp_idle_person').IsShown(GuiScope.SetRoot(Character.MakeScope).End)]"
+       size = { 330 48 } background = { using = Background_Area }
+       portrait_head_small = { position = { 4 1 } scale = 0.5 }
+       text_single = { position = { 54 5 } size = { 270 20 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
+       text_single = { position = { 54 25 } size = { 270 18 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePersonState')]" using = Font_Size_Small }
+      } }
+     } }
+    }
+   }
   }
  }
 
