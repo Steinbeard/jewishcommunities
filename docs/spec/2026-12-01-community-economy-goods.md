@@ -222,5 +222,8 @@ Further details:
 1. **More workshops:** shochet (cattle → meat), weaver (flax or wool → textiles), goldsmith (silver or gold → jewelry), vintner (a producer: wine, gated by county potential). Each is one `WORKSHOPS` row plus a district slot.
 2. **Our own route as an option:** a Funduq decision, "commission a supply route", that runs `create_commission_trade_route` for a workshop input the market lacks. S&S only; hidden otherwise.
 3. **Job value from the market:** the good's vanilla `base_price` × demand (need versus surplus) × county `prosperity_level` × aptitude.
-4. **Hardship from the start:** remove the settling-in grace; staff vacancies at game start.
+4. ~~**Hardship from the start:** remove the settling-in grace; staff vacancies at game start.~~ **Done 2026-12-02:**
+   - Vacancies have been staffed at start since 2026-12-01.
+   - The 180-day arrival timer is gone, and old saves' timers are cleared on the next refresh.
+   - It had been decided but never removed until Daniel caught it in a playtest.
 5. **Optional extras:** Merchant or Physician trait experience at Master; inspirations for Master craftsmen; our own sponsor-construction interaction.

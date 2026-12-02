@@ -416,7 +416,6 @@ text = { trigger = { has_variable = kehillah_yeshiva_enrolled } localization_key
 text = { trigger = { exists = assigned_trade_route } localization_key = kehillah_wp_person_trader }
 text = { trigger = { NOT = { kehillah_business_worker_trigger = yes } } localization_key = kehillah_employment_dependent_state }
 text = { trigger = { has_variable = kehillah_post_assignment_cooldown } localization_key = kehillah_wp_commitment }
-text = { trigger = { has_variable = kehillah_employment_arrival_grace } localization_key = kehillah_employment_grace_state }
 text = { trigger = { always = yes } localization_key = kehillah_employment_available_state fallback = yes }''')
     # Buildings keep one fixed order; staffing a job never reorders sections or rows.
     grouped = ''.join(section(key, members) for key, members in groups.items())

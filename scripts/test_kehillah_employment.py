@@ -115,7 +115,8 @@ class EmploymentContracts(unittest.TestCase):
     def test_people_has_no_household_badge_or_wage_discrimination(self):
         effects = body(read('common/scripted_effects/kehillah_employment_effects.txt'), 'kehillah_employment_refresh_effect')
         self.assertIn('is_adult = yes is_jewish_character_trigger = yes', effects)
-        self.assertIn('days = 180', effects)
+        # 2026-12-02 (Daniel): no settling-in grace; old timers are cleared.
+        self.assertNotIn('set_variable = { name = kehillah_employment_arrival_grace', effects)
         self.assertNotIn('kehillah_is_baal_bayit', effects)
         pane = read('gui/kehillah_employment.gui')
         # 2026-12-01 side panel: no resident roster; the native picker lists people.

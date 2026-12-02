@@ -456,7 +456,6 @@ kehillah_employment_productivity_value = {
     custom = block('KehillahEmploymentWorkerState', """type = character
 text = { trigger = { kehillah_employment_has_job_trigger = yes } localization_key = kehillah_employment_employed_state }
 text = { trigger = { NOT = { kehillah_business_worker_trigger = yes } } localization_key = kehillah_employment_dependent_state }
-text = { trigger = { has_variable = kehillah_employment_arrival_grace } localization_key = kehillah_employment_grace_state }
 text = { trigger = { always = yes } localization_key = kehillah_employment_available_state fallback = yes }""")
     clear_badges = ''
     refresh_roles = ''
