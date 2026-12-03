@@ -40,14 +40,14 @@ def planning_gui(posts):
  hbox = {{ spacing = 8
   button_standard = {{ size = {{ 140 28 }} text = "kehillah_posts_view_quarter"
    onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]"
-   onclick = "[GetVariableSystem.Clear('show_building_panel')]"
+   onclick = "[DomicileWindow.Clear('show_building_panel')]"
   }}
   hbox = {{ datamodel = "[DomicileWindow.GetBuildingSlots]"
    item = {{ button_standard = {{
     visible = "[{parent_test(b['parent_parameter'])}]"
     size = {{ 170 28 }} text = "kehillah_posts_review_parent"
     onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]"
-    onclick = "[GetVariableSystem.Set('show_building_panel','true')]"
+    onclick = "[DomicileWindow.Set('show_building_panel','true')]"
     onclick = "[DomicileWindow.SelectBuildingSlot(DomicileBuildingSlot.Self)]"
    }} }}
   }}

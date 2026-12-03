@@ -1,7 +1,7 @@
 """Copy merged results into the port worktree, keeping each file's original BOM and CRLF line endings."""
 import os, sys
 
-MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21-port"
+MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21.1-port"
 MERGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "merge")
 FILES = {
     "common/activities/activity_types/pilgrimage.txt": "merged",

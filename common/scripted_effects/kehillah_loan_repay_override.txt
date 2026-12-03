@@ -1,32 +1,75 @@
-﻿# CK3 1.21 override of repay_and_end_loan_story_effect from
-# common/scripted_effects/00_scripted_effects.txt (2026-11-20). The vanilla
+﻿# CK3 1.21.1 override of partially_repay_and_end_loan_story_effect from
+# common/scripted_effects/00_scripted_effects.txt (2026-12-03). The vanilla
 # body is copied verbatim; the only Kehillah addition is the marked
 # kehillah_community_loan_repaid_effect call, which gives a Kehillah lender
 # the repayment reward the old S8 ledger paid
-# (kehillah_community_loan_effects.txt). Every repayment in the game runs
-# through this effect (repay_loan_decision, Demand Repayment accepted, the
-# merchant bailiff), so this one hook catches them all.
+# (kehillah_community_loan_effects.txt).
+#
+# Up to 1.21.0.3 this file overrode repay_and_end_loan_story_effect. 1.21.1
+# made that effect a one-line call of this one (which also serves the new
+# Cut Losses option of Demand Repayment), so every repayment in the game
+# (repay_loan_decision, Demand Repayment, Cut Losses, the merchant bailiff)
+# now runs through here. The hook fires only on full repayment, as before.
 #
 # Refresh this copy if vanilla changes the effect in a later patch (the
 # same convention as kehillah_forced_conversion_override.txt).
 
-repay_and_end_loan_story_effect = { # to handle repayment centrally
+partially_repay_and_end_loan_story_effect = { # lender accepts AMOUNT and forgives the rest
 	save_temporary_scope_as = loan_temp
 	var:lender = { save_temporary_scope_as = lender_temp }
 	story_owner = { save_temporary_scope_as = debtor_temp }
+	save_temporary_scope_value_as = {
+		name = repaid_gold_temp
+		value = {
+			value = $AMOUNT$
+			max = scope:loan_temp.var:amount_owed
+		}
+	}
+	save_temporary_scope_value_as = {
+		name = forgiven_gold_temp
+		value = {
+			value = scope:loan_temp.var:amount_owed
+			subtract = scope:repaid_gold_temp
+		}
+	}
 	scope:lender_temp = {
 		send_interface_toast = {
 			type = event_toast_effect_neutral
-			title = loan_repaid_toast_title
+			title = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:forgiven_gold_temp > 0 }
+						desc = loan_settled_toast_title
+					}
+					desc = loan_repaid_toast_title
+				}
+			}
 			right_icon = scope:debtor_temp
 			scope:debtor_temp = {
 				send_interface_toast = {
 					type = event_toast_effect_neutral
-					title = loan_repaid_toast_title
+					title = {
+						first_valid = {
+							triggered_desc = {
+								trigger = { scope:forgiven_gold_temp > 0 }
+								desc = loan_settled_toast_title
+							}
+							desc = loan_repaid_toast_title
+						}
+					}
 					right_icon = scope:lender_temp
 					pay_short_term_gold = {
-						gold = scope:loan_temp.var:amount_owed
+						gold = scope:repaid_gold_temp
 						target = scope:lender_temp
+					}
+					if = {
+						limit = { scope:forgiven_gold_temp > 0 }
+						custom_description = {
+							text = gdp_loan_cut_losses_forgiven_tt
+							subject = scope:debtor_temp
+							object = scope:lender_temp
+							value = scope:forgiven_gold_temp
+						}
 					}
 				}
 			}
@@ -40,11 +83,15 @@ repay_and_end_loan_story_effect = { # to handle repayment centrally
 					value = lifestyle_merchant_xp_gain_minor_value
 				}
 				merchant_creditor_capstone_prestige_effect = yes
-				gdp_merchant_creditor_loan_acumen_effect = { GOLD = scope:loan_temp.var:amount_owed }
+				gdp_merchant_creditor_loan_acumen_effect = { GOLD = scope:repaid_gold_temp }
 			}
-			# KEHILLAH ADDITION: a community loan repaid.
+			# KEHILLAH ADDITION: a community loan repaid in full. A Cut Losses
+			# settlement (something forgiven) earns no reward.
 			if = {
-				limit = { scope:loan_temp = { has_variable = kehillah_lent_for } }
+				limit = {
+					scope:loan_temp = { has_variable = kehillah_lent_for }
+					scope:forgiven_gold_temp <= 0
+				}
 				kehillah_community_loan_repaid_effect = yes
 			}
 		}
