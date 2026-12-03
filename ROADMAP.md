@@ -1,5 +1,11 @@
 # Roadmap
 
+**Yeshiva enrolment and semicha SOURCE BUILT 2026-12-03, Daniel's request; xTiger and live check UNRUN:** [the spec and checklist](docs/spec/2026-12-03-yeshiva-enrolment-and-semicha.md).
+- Only bachurim (unmarried, 16–25, no post or seat) enrol on their own. The leader can **Send to the Yeshiva** or **Keep Him Home**.
+- AI semicha now needs Learning 13 and 30 track depth. A student not ready after four years goes home a **Lamdan**, a learned layman.
+- Local students stay on the household register.
+- Player students are unchanged.
+
 **CK3 1.21.1 port SOURCE BUILT 2026-12-03, Daniel's request; live check UNRUN:** [the port record and checklist](docs/implementation/2026-12-03-ck3-1.21.1-port.md). 20 whole-file and 108 by-name vanilla overrides were rebased against a 1.21.0.3 snapshot (`D:\ck3-base-1.21.0.3`). Key fixes: synagogue art (`judaism_religion` now `jewish_gfx`); 1.21.1's new Jewish appearance weights; the domicile building queue; the domicile window's move to window-local `DomicileWindow.*` state (bridge widget for our panels); loan repayment hook moved to `partially_repay_and_end_loan_story_effect`. xTiger errors equal unpatched master. Branch `ck3-1.21.1-port`.
 
 **Money and Quarter building audit 2026-12-03:** [source audit](docs/implementation/2026-12-03-money-and-building-audit.md) traces native work income, quarterly expenses and tribute, inventories direct building gold effects, and records the live reconciliation needed before rebalancing. The Community Economy label now says Work balance, with timing and exclusions explained; it is an estimate, not total treasury net. No building income or payment mechanics changed; runtime and tooltip rendering remain unverified.
