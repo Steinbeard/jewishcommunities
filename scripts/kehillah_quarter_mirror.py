@@ -117,7 +117,111 @@ TRACKS = [
                "A merchants' inn, with rooms, stables and storerooms for travelling traders.",
                "A trading house, whose agents travel from fair to fair."]},
 ]
-SLOTS = 1 + len(TRACKS)  # the yeshiva and one per mirrored track
+# Workshops (2026-12-01, docs/spec/2026-12-01-community-economy-goods.md). A
+# staffed craft job gets its own district building. Its input is a vanilla
+# trade_good_need; its output is that need's modifier, so the market gets the
+# processed good only while the input is actually supplied (local production or
+# imports on anyone's route). Live probe 2026-12-01: a district need's
+# modifiers apply only when met, and production_of_trade_good_type on the
+# province reads the result, which is how the job's effectiveness sees it.
+WORKSHOPS = [
+    {"key": "tanners", "position": "kehillah_business_tanners_position", "icon": "guild_district",
+     "domicile": ["kehillah_trade_tanners_01", "kehillah_trade_tanners_02"],
+     "names": ["Jewish Tannery", "Jewish Tanners' Yard"],
+     "inputs": [["trade_good_cattle", [5, 5]]],
+     "output": "leather", "output_amount": [1, 1],
+     "descs": ["A tannery in the Jewish lane. Its master buys hides from the town's cattle market and sells leather back to it.",
+               "A tanners' yard with its own pits, buying more hides and selling more leather."]},
+    # 2026-12-01 (Daniel): the cloth and gold trades become workshops too. Tier II
+    # opens a specialist instead of doubling a workshop's inputs and output. The
+    # dyer finishes cloth: fabrics and dyes in, more (dearer) textiles out.
+    {"key": "clothiers", "position": "kehillah_business_clothiers_position", "icon": "guild_district",
+     "domicile": ["kehillah_trade_clothiers_01", "kehillah_trade_clothiers_02"],
+     "names": ["Jewish Weavers", "Jewish Cloth Hall"],
+     "inputs": [["trade_category_fabrics", [5, 5]]],
+     "output": "textiles", "output_amount": [1, 1],
+     "descs": ["Weavers buying flax and wool from the town and selling cloth back to it.",
+               "A cloth hall with looms enough to supply the town's tailors."]},
+    {"key": "dyers", "position": "kehillah_business_dyers_position", "icon": "guild_district",
+     "domicile": ["kehillah_trade_dyers_01", "kehillah_trade_dyers_02"],
+     "names": ["Jewish Dyeworks", "Jewish Dyers' Hall"],
+     "inputs": [["trade_category_fabrics", [5, 5]], ["trade_good_dyes", [5, 5]]],
+     "output": "textiles", "output_amount": [2, 2],
+     "descs": ["Dyers finishing cloth in their vats: they need both fabric and dyes from the market.",
+               "A dyers' hall whose coloured cloth is sold well beyond the town."]},
+    {"key": "goldsmiths", "position": "kehillah_business_goldsmiths_position", "icon": "guild_district",
+     "domicile": ["kehillah_trade_goldsmiths_01", "kehillah_trade_goldsmiths_02"],
+     "names": ["Jewish Goldsmiths", "Jewish Goldsmiths' Row"],
+     "inputs": [["trade_category_precious_metals", [5, 5]]],
+     "output": "jewelry", "output_amount": [1, 1],
+     "descs": ["Goldsmiths working the town's silver and gold into jewellery.",
+               "A goldsmiths' row whose work is bought by the host's court."]},
+]
+from kehillah_trades import workshop_rows as _trade_workshops
+WORKSHOPS += _trade_workshops()
+# A district shows every slot, empty or not, so the workshops share a fixed
+# number: at most this many trades can be staffed at once (Craft Row's 4 and
+# the Market's 2 internal slots), so this always suffices.
+WORKSHOP_SLOTS = 12  # Craft Row 4 + Market 2 annexes, each with a tier-II specialist
+SLOTS = 1 + len(TRACKS) + WORKSHOP_SLOTS  # the yeshiva, one per mirrored track, the workshops
+
+
+def workshop_keys(w):
+    return [f"kehillah_qd_ws_{w['key']}_0{i + 1}" for i in range(len(w["domicile"]))]
+
+
+def workshop_block(w, i):
+    """Each input is a vanilla need. A workshop's output is split across its
+    needs' modifiers, so the full amount appears only while every input is met
+    (and script reads that back as the province's production of the output).
+    Services and builders have no output: their needs are demand only."""
+    keys = workshop_keys(w)
+    k, nxt = keys[i], (keys[i + 1] if i + 1 < len(keys) else None)
+    needs = ""
+    for good, amounts in w["inputs"]:
+        kind = "trade_good_category" if good.startswith("trade_category_") else "trade_good"
+        share = (f"\t\t\t\ttrade_good_{w['output']}_production_add = {w['output_amount'][i] / len(w['inputs']):g}\n"
+                 if w.get("output") else "")
+        needs += (f"\ttrade_good_need = {{\n\t\t{kind} = {good}\n\t\tamount = {amounts[min(i, len(amounts) - 1)]}\n"
+                  f"\t\tmodifiers = {{\n\t\t\tprovince_modifier = {{\n{share}\t\t\t\tmonthly_artisan_tax = 0.05\n"
+                  f"\t\t\t}}\n\t\t}}\n\t}}\n")
+    return f"""{k} = {{
+	construction_time = district_tier_1_construction_time
+	cost_gold = district_tier_1_cost
+	type_icon = "district_buildings/{w['icon']}.dds"
+
+	can_construct_potential = {{ has_global_variable = {FLAG} }}
+
+	# Inputs and output (docs/spec/2026-12-01-community-economy-goods.md section 4).
+{needs}{f"	next_building = {nxt}" if nxt else ""}
+	ai_value = {{
+		base = 0
+	}}
+}}
+
+"""
+
+
+def any_community_staffs(building, position):
+    return ("any_in_global_list = { variable = kehillah_registered_communities "
+            "holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = %s } "
+            "holder = { employs_court_position = %s } }" % (building, position))
+
+
+def ensure_workshop(w):
+    """District scope: the workshop stands at the highest tier a community here
+    has built AND staffs; with no worker it is removed (no input, no output)."""
+    keys, domicile, n = workshop_keys(w), w["domicile"], len(w["domicile"])
+    out = ""
+    for target in reversed(range(n + 1)):
+        head = "if" if target == n else ("else" if target == 0 else "else_if")
+        cond = f"\t\tlimit = {{ {any_community_staffs(domicile[target - 1], w['position'])} }}\n" if target else ""
+        body = "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j]} }} remove_building = {keys[j]} }}\n" for j in range(target, n))
+        if target:
+            body += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} }} add_building = {keys[0]} }}\n"
+            body += "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j - 1]} }} add_building = {keys[j]} }}\n" for j in range(1, target))
+        out += f"\t{head} = {{\n{cond}{body}\t}}\n"
+    return out
 
 # Retired 2026-11-29 the same day it shipped (the Synagogue moved into the
 # primary). Kept defined, inert and never added, so a save holding one still
@@ -272,6 +376,18 @@ def main():
     buildings += "".join(primary_block(i) for i in range(len(PRIMARIES)))
     for t in TRACKS:
         buildings += "".join(track_block(t, i) for i in range(len(t["domicile"])))
+    for w in WORKSHOPS:
+        buildings += "".join(workshop_block(w, i) for i in range(len(w["domicile"])))
+    # The district may only hold buildings it lists: keep every workshop's first
+    # tier in its list (live 2026-12-01: an unlisted workshop is never added).
+    dpath = ROOT / "common/districts/kehillah_jewish_quarter_districts.txt"
+    dtext = dpath.read_text(encoding="utf-8-sig")
+    marker = "\t\t# 2026-12-01: workshops, one per staffed craft job (needs-gated output).\n"
+    start = dtext.index(marker) + len(marker)
+    end = dtext.index("\t}", start)
+    listed = "".join(f"\t\t{workshop_keys(w)[0]}\n" for w in WORKSHOPS)
+    if dtext[start:end] != listed:
+        dpath.write_text(dtext[:start] + listed + dtext[end:], encoding="utf-8-sig", newline="\n")
     buildings += "".join(legacy_block(i) for i in range(len(LEGACY)))
     (ROOT / "common/buildings/kehillah_quarter_mirror_buildings.txt").write_text(buildings, encoding="utf-8-sig", newline="\n")
 
@@ -294,6 +410,8 @@ kehillah_quarter_mirror_sync_effect = {{
     sync += "# Retired synagogue chain (2026-11-29)\n" + "".join(f"if = {{ limit = {{ has_building = {k} }} remove_building = {k} }}\n" for k in LEGACY)
     for t in TRACKS:
         sync += f"# {t['where']}\n" + ensure(t)
+    for w in WORKSHOPS:
+        sync += f"# Workshop: {w['names'][0]} (built and staffed)\n" + ensure_workshop(w)
     sync += f"""			}}
 		}}
 		remove_global_variable = {FLAG}
@@ -325,7 +443,7 @@ kehillah_quarter_mirror_sync_effect = {{
 
     # Console-only probes (repo convention: one hidden debug file per feature).
     report = "".join(f"if = {{ limit = {{ has_building = {k} }} debug_log = \"QMIRROR has {k}\" }}\n"
-                     for k in PRIMARIES + [k for t in TRACKS for k in chain_keys(t)] + LEGACY)
+                     for k in PRIMARIES + [k for t in TRACKS for k in chain_keys(t)] + [k for w in WORKSHOPS for k in workshop_keys(w)] + LEGACY)
     lower = "".join(
         "".join(f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ has_domicile_building = {k} }} lower_domicile_building_no_refund = {k} }}\n"
                 for i, k in enumerate(reversed(doms)))
@@ -418,6 +536,9 @@ trigger_event = kehillah_qm_debug.1
         for i, k in enumerate(chain_keys(t)):
             named(k, t["names"][i], f'{t["descs"][i]} It stands for the community\'s {t["where"]} in its Quarter, with {t["annexes"]}.')
             loc.append(f' {k}_enabled_tt:0 "The community keeps its #EMP {t["where"]}#! at this level"')
+    for w in WORKSHOPS:
+        for i, k in enumerate(workshop_keys(w)):
+            named(k, w["names"][i], f'{w["descs"][i]} It stands while the community employs its worker; its output reaches the market only while its supplies do.')
     for k in LEGACY:
         named(k, "Synagogue (retired)", "No longer used: the Synagogue is the quarter's main building.")
     (ROOT / "localization/english/kehillah_quarter_mirror_l_english.yml").write_text("\n".join(loc) + "\n", encoding="utf-8-sig", newline="\n")

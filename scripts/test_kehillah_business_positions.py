@@ -28,7 +28,7 @@ GENERATED = [
 class BusinessPositionsTest(unittest.TestCase):
     def test_every_business_has_one_unpaid_native_position_and_complete_callbacks(self):
         positions = read(GENERATED[0])
-        self.assertEqual(len(BUSINESSES), 14)
+        self.assertEqual(len(BUSINESSES), 42)  # 14 + 16 trades + 12 specialists (2026-12-01)
         for business in BUSINESSES:
             body = block(positions, f"kehillah_business_{business['key']}_position")
             self.assertIn("max_available_positions = 1", body)
@@ -69,7 +69,7 @@ class BusinessPositionsTest(unittest.TestCase):
     def test_tier_income_preserves_original_inheritance_and_annexes(self):
         modifiers = read(GENERATED[4])
         catalog = {b["key"]: b for b in BUSINESSES}
-        self.assertEqual([r["income"] for r in catalog["dyers"]["track"]], [0.1, 0.25])
+        self.assertEqual([r["income"] for r in catalog["dyers"]["track"]], [0.15, 0.15])  # tier II opens a specialist  # skilled tier (2026-12-01)
         self.assertEqual([r["income"] for r in catalog["bankers"]["track"]], [0.3, 0.7, 1.2])
         self.assertEqual(sum(r["goods"].get("books_paper", 0) for r in catalog["copyists"]["track"] + catalog["copyists"]["extra"]), 2)
         for b in BUSINESSES:
@@ -137,7 +137,7 @@ class BusinessPositionsTest(unittest.TestCase):
         self.assertNotIn("Localize(Concatenate", gui)
         for b in BUSINESSES:
             self.assertIn(f"GetCourtPositionType('kehillah_business_{b['key']}_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)", gui)
-            self.assertIn(f"kehillah_business_inspector_{b['key']} = {{}}", domicile)
+            self.assertNotIn(f"kehillah_business_inspector_{b['key']} = {{}}", domicile)
             # 2026-11-29: status no longer sits beside the name in the building tooltip header.
             self.assertNotIn(f"kehillah_business_pin_{b['key']} = {{}}", domicile)
         self.assertIn("kehillah_businesses_summary", domicile)

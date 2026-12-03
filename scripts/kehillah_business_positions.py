@@ -44,6 +44,17 @@ def name(b): return "KehillahBusiness" + "".join(x.title() for x in b["key"].spl
 
 
 
+def scaling(b):
+    """Builders (kehillah_trades_catalog.json "employer"): a vanilla employer
+    bonus that grows with the holder's aptitude, which already includes the
+    supply of their material, so a wood or stone shortage weakens it."""
+    if not b.get("employer"):
+        return ""
+    levels = [("terrible", 0.2), ("poor", 0.4), ("average", 0.6), ("good", 0.8), ("excellent", 1.0)]
+    body = "".join(f"  {level} = {{ " + " ".join(f"{m} = {v * f:g}" for m, v in b["employer"].items()) + " }\n" for level, f in levels)
+    return f" scaling_employer_modifiers = {{\n{body} }}\n"
+
+
 def sync_court_position_icons():
     """GetIcon resolves the position key's DDS; copy each canonical source byte for byte."""
     icons = {position(b): b["icon_source"] for b in BUSINESSES}
@@ -180,7 +191,10 @@ kehillah_has_business_position_trigger = { OR = {
         k = b["key"]
         pos = position(b)
         skill = b.get("skill", "stewardship")
-        available = "OR = { " + " ".join(built(x) for x in b["track"] + b["extra"]) + " }"
+        gates = [built(x) for x in b["track"] + b["extra"]]
+        available = gates[0] if len(gates) == 1 else "OR = { " + " ".join(gates) + " }"
+        if b.get("requires"):  # a specialist limited to some regions (kehillah_trades_catalog.json)
+            available += " " + b["requires"]
         triggers += f"""kehillah_business_{k}_appointment_available_trigger = {{
  kehillah_business_{k}_built_trigger = yes
  NOT = {{ employs_court_position = {pos} }}
@@ -196,17 +210,14 @@ kehillah_business_{k}_staffed_trigger = {{
  }}
 }}
 """
-        candidate = f"""scope:employee = {{
+        clergy_requirement = "kehillah_officer_clergy_gender_trigger = yes " if k == "tutor" else ""
+        candidate = f"""{clergy_requirement}scope:employee = {{
  custom_tooltip = {{ text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }}
  is_courtier_of = scope:liege
  custom_tooltip = {{
   text = kehillah_business_one_post_tt
   NOR = {{
 """ + "".join(f"   has_court_position = {position(other)}\n" for other in BUSINESSES if other != b) + f"""  }}
- }}
- custom_tooltip = {{
-  text = kehillah_business_personal_commitment_tt
-  OR = {{ has_court_position = {pos} NOT = {{ has_variable = kehillah_post_assignment_cooldown }} }}
  }}
 }}"""
         positions += f"""{pos} = {{
@@ -217,7 +228,7 @@ kehillah_business_{k}_staffed_trigger = {{
  opinion = {{ value = 0 }}
  aptitude_level_breakpoints = {{ 20 40 60 80 }}
  aptitude = {{ value = kehillah_post_{k}_aptitude_value }}
- is_shown = {{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
+{scaling(b)} is_shown ={{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
  valid_position = {{ government_has_flag = government_is_kehillah kehillah_business_{k}_built_trigger = yes }}
  is_shown_character = {{ scope:employee = {{ kehillah_business_worker_trigger = yes }} }}
  valid_character = {{ {candidate} }}
@@ -226,7 +237,6 @@ kehillah_business_{k}_staffed_trigger = {{
  revoke_cost = {{ gold = 0 prestige = 0 piety = 0 }}
  custom_employer_modifier_description = kehillah_post_{k}_effects_desc
  on_court_position_received = {{
-  scope:employee = {{ set_variable = {{ name = kehillah_post_assignment_cooldown value = yes years = 2 }} }}
   scope:liege = {{ trigger_event = kehillah_business.1 }}
  }}
  on_court_position_revoked = {{ scope:liege = {{ trigger_event = kehillah_business.1 }} }}
@@ -320,11 +330,15 @@ kehillah_business_{k}_staffed_trigger = {{
         # Display names use actual native positions. Never read a missing cached operator.
         loc[pos] = b["title"]
         loc[pos + "_desc"] = f"Runs the {b['label']}. Any Jewish adult at court may take this post. A member of one of the community’s households also earns that household its livelihood."
+        if k == "tutor":
+            loc[pos + "_desc"] = "Teaches in the Beit Midrash. The faith's Clerical Gender doctrine determines eligibility."
         loc[f"kehillah_business_label_{k}"] = b["label"]
         loc[f"kehillah_business_{k}_vacant"] = "Vacant — no one eligible"
         loc[f"kehillah_business_{k}_ready"] = "Vacant — operator available"
         loc[f"kehillah_business_{k}_opportunity"] = f"Someone at court can fill the vacant post at the #high {b['label']}#!."
         loc[f"kehillah_business_{k}_appoint_tt"] = f"#T Appoint: {b['title']}#!\\nAny Jewish resident aged 16+, free and able to work. One post per person; relatives may hold different posts. A voluntary dismissal retains this person’s two-year commitment.\\n\\nRegistered families pool their commercial earnings with diminishing returns. Institutional work supports its own pillar. Residents outside a local household receive communal support when affordable; their purse is not household productive wealth.\\n\\n[ROOT.Char.Custom('KehillahBusiness{k.title()}Affiliation')]"
+        if k == "tutor":
+            loc[f"kehillah_business_{k}_appoint_tt"] = loc[f"kehillah_business_{k}_appoint_tt"].replace("Any Jewish resident aged 16+, free and able to work.", "Jewish residents aged 16+ who meet the faith's Clerical Gender doctrine and are free and able to work.")
         loc[f"kehillah_business_{k}_operating"] = f"[ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.GetShortUIName] · [ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.Custom('KehillahPost{k.title()}Stage')]"
         product = ", ".join(sorted({good_name(g) for row in b['track'] + b['extra'] for g in row['goods']}))
         # A post with no gold at any tier (the Scriptorium) never shows "0.00 gold".
@@ -409,8 +423,12 @@ KehillahBusiness{k}Roster = {{
    trigger_if = { limit = { exists = scope:kh_business_excluded_leader } NOT = { holder = scope:kh_business_excluded_leader } }
   }
 """
+    # A workshop's output comes from its district building's met need
+    # (kehillah_quarter_mirror.py WORKSHOPS), never from these modifiers too.
+    from kehillah_quarter_mirror import WORKSHOPS
+    district_output = {(w["key"], w["output"]) for w in WORKSHOPS}
     for b in BUSINESSES:
-        goodset = {g for row in b["track"] + b["extra"] for g in row["goods"]}
+        goodset = {g for row in b["track"] + b["extra"] for g in row["goods"] if (b["key"], g) not in district_output}
         for good in goodset:
             effects += f"  scope:kh_business_site = {{ change_variable = {{ name = kehillah_business_supply_{good} add = prev.holder.kehillah_business_{b['key']}_output_value }} }}\n"
     effects += " }\n"

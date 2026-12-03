@@ -1,16 +1,61 @@
 
+# Native dismissals use the revoke hook. Cleanup and migrating households can also revoke posts.
+kehillah_employment_hold_vacancy_effect = {
+ if = {
+  limit = {
+   is_ai = no
+   NOT = { has_variable = kehillah_business_refreshing }
+   scope:employee ?= { NOT = { has_character_flag = kehillah_household_migrating } }
+  }
+  primary_title ?= { set_variable = $HELD_VACANCY$ }
+ }
+}
+
+kehillah_employment_release_vacancy_effect = {
+ primary_title ?= {
+  if = { limit = { has_variable = $HELD_VACANCY$ } remove_variable = $HELD_VACANCY$ }
+ }
+}
+
+kehillah_employment_fill_vacancy_effect = {
+ if = {
+  limit = {
+   NOT = { employs_court_position = $POSITION$ }
+   primary_title ?= { NOT = { has_variable = $HELD_VACANCY$ } }
+  }
+  court_position_type:$POSITION$ = { save_scope_as = ke_job_position_type }
+  clear_saved_scope = ke_job_candidate
+  ordered_court_position_candidate = {
+   court_position_type = scope:ke_job_position_type
+   limit = { NOT = { kehillah_employment_studying_or_trading_trigger = yes } }
+   order_by = aptitude_score:$POSITION$
+   max = 1
+   check_range_bounds = no
+   save_scope_as = ke_job_candidate
+  }
+  if = {
+   limit = { exists = scope:ke_job_candidate }
+   appoint_court_position = { recipient = scope:ke_job_candidate court_position = scope:ke_job_position_type }
+  }
+ }
+}
+
 # Refresh has no money/practice side effects. Existing business refresh owns goods/site cleanup.
 kehillah_employment_refresh_effect = {
  if = { limit = { kehillah_employment_enabled_trigger = yes government_has_flag = government_is_kehillah exists = primary_title }
   save_scope_as = ke_employer
   primary_title = { clear_variable_list = kehillah_employment_people }
   every_courtier = { limit = { is_adult = yes is_jewish_character_trigger = yes }
-   if = { limit = { NOT = { has_character_flag = kehillah_employment_seen } }
-    add_character_flag = kehillah_employment_seen
-    set_variable = { name = kehillah_employment_arrival_grace value = yes days = 180 }
-   }
+   # 2026-12-02 (Daniel): no settling-in grace; hardship counts from the start.
+   # Clears the timer from saves made before the change.
+   if = { limit = { has_variable = kehillah_employment_arrival_grace } remove_variable = kehillah_employment_arrival_grace }
    scope:ke_employer.primary_title = { add_to_variable_list = { name = kehillah_employment_people target = prev } }
    if = { limit = { NOT = { kehillah_employment_has_job_trigger = yes } } kehillah_employment_clear_badges_effect = yes }
+  }
+  # A new community starts at work: one staffing pass the first time it is seen.
+  if = { limit = { NOT = { has_global_variable = kehillah_start_staffing_deferred } primary_title = { NOT = { has_variable = kehillah_employment_started } } }
+   primary_title = { set_variable = kehillah_employment_started }
+   if = { limit = { primary_title = { NOT = { has_variable = kehillah_employment_manual_staffing } } } kehillah_employment_auto_staff_effect = yes }
   }
   kehillah_business_clear_income_effect = yes
   kehillah_employment_roles_refresh_effect = yes
@@ -36,7 +81,7 @@ kehillah_employment_quarter_effect = {
   set_variable = { name = ke_em_person_pay value = { value = kehillah_employment_wage_month multiply = 3 multiply = var:ke_em_funding } }
   set_variable = { name = ke_em_paid value = 0 }
   every_courtier = {
-   limit = { kehillah_business_worker_trigger = yes kehillah_employment_has_job_trigger = yes NOT = { has_variable = kehillah_employment_paid_recently } }
+   limit = { kehillah_business_worker_trigger = yes kehillah_employment_salaried_job_trigger = yes NOT = { has_variable = kehillah_employment_paid_recently } }
    set_variable = { name = kehillah_employment_paid_recently value = yes days = 80 }
    add_gold = scope:ke_employer.var:ke_em_person_pay
    scope:ke_employer = {
@@ -49,13 +94,17 @@ kehillah_employment_quarter_effect = {
    set_variable = { name = kehillah_employment_last_pay value = scope:ke_employer.var:ke_em_paid }
    set_variable = { name = kehillah_employment_last_due value = scope:ke_employer.var:ke_em_wage_due }
   }
-  set_variable = { name = ke_em_giving_due value = { value = var:ke_em_gross subtract = { value = var:ke_em_paid divide = 3 } subtract = kehillah_employment_upkeep_value min = 0 multiply = 0.1 min = kehillah_employment_relief_value multiply = 3 } }
+  # Households keep their trade earnings (never from the treasury): kehillah_employment_household_pay_effect.
+  kehillah_employment_household_pay_effect = yes
+  set_variable = { name = ke_em_giving_due value = { value = kehillah_employment_giving_value multiply = 3 } }
   set_variable = { name = ke_em_given value = { value = var:ke_em_giving_due max = kehillah_employment_available_cash_value } }
   add_gold = { value = var:ke_em_given multiply = -1 }
   primary_title = {
    set_variable = { name = kehillah_employment_last_giving value = scope:ke_employer.var:ke_em_given }
    set_variable = { name = kehillah_employment_last_giving_due value = scope:ke_employer.var:ke_em_giving_due }
   }
+  # Residents find their own work unless the community appoints by hand (default on).
+  if = { limit = { primary_title = { NOT = { has_variable = kehillah_employment_manual_staffing } } } kehillah_employment_auto_staff_effect = yes }
   kehillah_employment_practice_effect = yes
   kehillah_business_refresh_effect = yes
   remove_variable = ke_em_gross

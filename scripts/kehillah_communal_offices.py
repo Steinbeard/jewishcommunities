@@ -55,6 +55,7 @@ def fmt(v):
 
 def position_block(o):
     k = o["key"]
+    clergy_requirement = "\n\t\tkehillah_officer_clergy_gender_trigger = yes" if o.get("clerical") else ""
     built = f"domicile ?= {{ has_domicile_building_or_higher = {o['building']} }}"
     modifier, base = KINDS[o["kind"]]
     scaling = "".join(f"\t\t{lvl} = {{ {modifier} = {fmt(base * (i + 1))} }}\n" for i, lvl in enumerate(LEVELS))
@@ -86,7 +87,7 @@ def position_block(o):
 	is_shown_character = {{
 		scope:employee = {{ is_incapable = no }}
 	}}
-	valid_character = {{
+	valid_character = {{{clergy_requirement}
 		scope:employee = {{
 			is_adult = yes
 			custom_tooltip = {{ text = kehillah_officer_same_faith_tt faith = scope:liege.faith }}

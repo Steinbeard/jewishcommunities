@@ -62,7 +62,7 @@ class QuarterMirrorTest(unittest.TestCase):
     def test_the_synagogue_is_the_primary_with_room_for_every_track(self):
         b = read(OUT[0])
         for k in m.PRIMARIES:
-            self.assertIn(f"building_slots_for_host_district = {1 + len(m.TRACKS)}", block(b, k))
+            self.assertIn(f"building_slots_for_host_district = {m.SLOTS}", block(b, k))
         self.assertEqual(m.PRIMARY_TIERS["domicile"], [f"kehillah_synagogue_0{i}" for i in range(1, 6)])
         self.assertNotIn("synagogue", [t["key"] for t in m.TRACKS])
         # Moved, not duplicated.

@@ -35,9 +35,27 @@ kehillah_qualified_rosh_yeshiva_trigger = {
 # leader himself or a courtier -- who could head a yeshiva?
 kehillah_has_qualified_rosh_yeshiva_candidate_trigger = {
 	OR = {
-		kehillah_qualified_rosh_yeshiva_trigger = yes
-		any_courtier = { kehillah_qualified_rosh_yeshiva_trigger = yes }
+		AND = {
+			kehillah_qualified_rosh_yeshiva_trigger = yes
+			kehillah_can_head_own_yeshiva_trigger = yes
+		}
+		any_courtier = { kehillah_qualified_rosh_yeshiva_courtier_trigger = yes }
 	}
+}
+
+# Scope: a courtier, with the community leader as prev. Used before the seat exists.
+kehillah_qualified_rosh_yeshiva_courtier_trigger = {
+	kehillah_qualified_rosh_yeshiva_trigger = yes
+	faith = prev.faith
+	save_temporary_scope_as = kehillah_prospective_rosh_yeshiva
+	prev.rite = { rite_has_allowed_gender_for_clergy = scope:kehillah_prospective_rosh_yeshiva }
+}
+
+# An eligible scholar can head their own community's yeshiva without drawing an office salary.
+kehillah_can_head_own_yeshiva_trigger = {
+	kehillah_ordained_or_karaite_trigger = yes
+	save_temporary_scope_as = kehillah_yeshiva_self_candidate
+	rite = { rite_has_allowed_gender_for_clergy = scope:kehillah_yeshiva_self_candidate }
 }
 
 # Scope: a Kehillah leader. Does the yeshiva have a head right now? The
@@ -47,8 +65,7 @@ kehillah_has_rosh_yeshiva_trigger = {
 	kehillah_has_yeshiva_trigger = yes
 	OR = {
 		employs_court_position = rosh_yeshiva_kehillah_position
-		# 2026-11-08: a Karaite leader heads his own academy, as a Rav does.
-		kehillah_ordained_or_karaite_trigger = yes
+		kehillah_can_head_own_yeshiva_trigger = yes
 	}
 }
 

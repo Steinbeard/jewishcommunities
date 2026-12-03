@@ -1,0 +1,95 @@
+type kehillah_workplace_input_strip = widget {
+ datacontext = "[DomicileWindow.GetCharacter.GetDomicile.GetLocation.GetTitle.GetTradeMarket]"
+}
+
+type kehillah_employment_body = vbox {
+ layoutpolicy_horizontal = expanding
+ layoutpolicy_vertical = expanding
+ spacing = 6
+ # Match the 512px job rows and leave the remaining width for the scrollbar.
+ widget = { size = { 536 159 }
+  widget = { position = { 0 0 } size = { 166 32 } tooltip = "kehillah_wp_working_tt"
+   text_single = { position = { 10 2 } size = { 112 28 } autoresize = no align = left|nobaseline text = "kehillah_wp_label_working" using = Font_Size_Small }
+   text_single = { position = { 122 2 } size = { 34 28 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_working" using = Font_Size_Big }
+  }
+  button = { position = { 173 0 } size = { 166 32 } background = { using = Background_Area } tooltip = "kehillah_wp_idle_tt"
+   onclick = "[GetVariableSystem.Toggle('kehillah_wp_show_idle')]"
+   text_single = { position = { 10 2 } size = { 112 28 } autoresize = no align = left|nobaseline text = "kehillah_wp_label_idle" using = Font_Size_Small default_format = "#clickable" alwaystransparent = yes }
+   text_single = { position = { 122 2 } size = { 34 28 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_idle" using = Font_Size_Big alwaystransparent = yes }
+  }
+  widget = { position = { 346 0 } size = { 166 32 } tooltip = "kehillah_wp_vacancies_tt"
+   text_single = { position = { 10 2 } size = { 112 28 } autoresize = no align = left|nobaseline text = "kehillah_wp_label_vacant" using = Font_Size_Small }
+   text_single = { position = { 122 2 } size = { 34 28 } autoresize = no align = right|nobaseline text = "kehillah_wp_stat_vacant" using = Font_Size_Big }
+  }
+
+  widget = { position = { 0 37 } size = { 248 89 } background = { using = Background_Area }
+   icon = { position = { 10 8 } size = { 3 11 } texture = "gfx/interface/colors/white.dds" color = { 0.843 0.741 0.525 1 } alwaystransparent = yes }
+   text_single = { position = { 21 3 } size = { 215 21 } autoresize = no align = left|nobaseline text = "kehillah_wp_monthly_gold" using = Font_Size_Small fontcolor = { 0.843 0.741 0.525 1 } }
+   widget = { position = { 10 23 } size = { 226 22 } tooltip = "kehillah_wp_net_tt"
+    icon = { position = { 0 1 } size = { 20 20 } texture = "gfx/interface/icons/icon_gold.dds" alwaystransparent = yes }
+    text_single = { position = { 26 0 } size = { 126 22 } autoresize = no align = left|nobaseline text = "kehillah_wp_balance_label" using = Font_Size_Small alwaystransparent = yes }
+    text_single = { position = { 152 0 } size = { 74 22 } autoresize = no align = right|nobaseline text = "kehillah_wp_net" using = Font_Size_Medium alwaystransparent = yes }
+   }
+__LEDGER_ROWS__
+  }
+
+  widget = { position = { 264 37 } size = { 248 89 } background = { using = Background_Area }
+   icon = { position = { 10 8 } size = { 3 11 } texture = "gfx/interface/colors/white.dds" color = { 0.576 0.667 0.757 1 } alwaystransparent = yes }
+   text_single = { position = { 21 3 } size = { 215 21 } autoresize = no align = left|nobaseline text = "kehillah_wp_work_contributions" using = Font_Size_Small fontcolor = { 0.576 0.667 0.757 1 } }
+__PILLARS__
+  }
+
+  widget = { position = { 0 131 } size = { 512 28 }
+   button_checkbox_label = {
+    position = { 0 0 }
+    onclick = "[GetScriptedGui('kehillah_employment_auto_staffing').Execute(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+    enabled = "[GetScriptedGui('kehillah_employment_auto_staffing').IsValid(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
+    tooltip = "kehillah_wp_auto_tt"
+    blockoverride "checkbox" { checked = "[GetScriptedGui('kehillah_employment_auto_staffing').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" }
+    blockoverride "text" { text = "kehillah_wp_auto" }
+   }
+  }
+ }
+ scrollbox = { size = { 536 330 }
+  layoutpolicy_vertical = expanding
+  blockoverride "scrollbox_margins" { margin = { 0 3 } margin_right = 12 }
+  blockoverride "scrollbox_content" { vbox = { spacing = 4 ignoreinvisible = yes
+__GROUPS__
+   # 2026-12-01 (Daniel): the community's trade routes, with vanilla's own route
+   # data and tooltip; routes are still made and changed in the Trade window.
+   vbox = { spacing = 2 ignoreinvisible = yes
+    visible = "[Or(GreaterThan_int32(DomicileWindow.GetCharacter.GetMaxTradeRouteCount, '(int32)0'), Not(IsDataModelEmpty(DomicileWindow.GetCharacter.GetTradeRoutes)))]"
+    widget = { size = { 512 34 } background = { using = Background_Area_Dark }
+     button = { position = { 0 0 } size = { 380 34 } onclick = "[GetVariableSystem.Toggle('kehillah_wp_fold_routes')]" tooltip = "kehillah_wp_routes_tt"
+      button_list_expand = { alwaystransparent = yes position = { 6 6 } size = { 22 22 } checked = "[Not(GetVariableSystem.Exists('kehillah_wp_fold_routes'))]" }
+      icon = { alwaystransparent = yes position = { 32 3 } size = { 28 28 } texture = "gfx/interface/icons/trade/icon_trade_route.dds" }
+      text_single = { position = { 66 5 } size = { 310 24 } autoresize = no align = left|nobaseline text = "kehillah_wp_routes_heading" using = Font_Size_Medium alwaystransparent = yes }
+     }
+     button_standard = { position = { 384 3 } size = { 122 28 } text = "kehillah_wp_routes_open" onclick = "[OpenGameView('trade_window')]" }
+    }
+    vbox = { spacing = 2 ignoreinvisible = yes visible = "[Not(GetVariableSystem.Exists('kehillah_wp_fold_routes'))]"
+     vbox = { spacing = 2
+      datamodel = "[DomicileWindow.GetCharacter.GetTradeRoutes]"
+      item = { widget = { size = { 512 44 } background = { using = Background_Area }
+       tooltipwidget = { using = trade_route_tooltip }
+       icon = { visible = "[TradeRoute.HasPrimaryGood]" position = { 10 6 } size = { 32 32 } texture = "[TradeRoute.GetPrimaryGood.GetIcon]" }
+       text_single = { position = { 52 4 } size = { 300 20 } autoresize = no align = left|nobaseline text = "[TradeRoute.GetNameNoTooltip]" using = Font_Size_Small }
+       text_single = { position = { 52 22 } size = { 300 18 } autoresize = no align = left|nobaseline text = "kehillah_wp_route_trader" using = Font_Size_Small }
+       text_single = { position = { 356 12 } size = { 148 20 } autoresize = no align = right|nobaseline text = "TRADE_ROUTE_ENTRY_ACTUAL_PROFIT" using = Font_Size_Small }
+      } }
+     }
+     # One row per route the community could still run (vanilla's RepeatedItem).
+     vbox = { spacing = 2
+      datamodel = "[RepeatedItem(Max_int32(Subtract_int32(DomicileWindow.GetCharacter.GetMaxTradeRouteCount, DomicileWindow.GetCharacter.GetCurrentTradeRouteCount), '(int32)0'))]"
+      item = { button = { size = { 512 44 } background = { using = Background_Area } onclick = "[OpenGameView('trade_window')]" tooltip = "kehillah_wp_route_free_tt"
+       icon = { position = { 10 6 } size = { 32 32 } texture = "gfx/interface/icons/trade/icon_trade_route.dds" alpha = 0.4 alwaystransparent = yes }
+       text_single = { position = { 52 12 } size = { 300 20 } autoresize = no align = left|nobaseline text = "kehillah_wp_route_free" using = Font_Size_Small default_format = "#weak" alwaystransparent = yes }
+       text_single = { position = { 356 12 } size = { 148 20 } autoresize = no align = right|nobaseline text = "kehillah_wp_route_found" using = Font_Size_Small default_format = "#clickable" alwaystransparent = yes }
+      } }
+     }
+    }
+   }
+   widget = { size = { 10 80 } }
+  } }
+ }
+}

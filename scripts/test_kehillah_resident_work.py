@@ -64,7 +64,8 @@ class ResidentWorkTest(unittest.TestCase):
             self.assertIn('is_courtier_of = scope:liege', eligibility)
             self.assertNotIn('any_house_member', eligibility)
             self.assertNotIn('household_assignment_cooldown', eligibility)
-            self.assertIn('kehillah_post_assignment_cooldown', eligibility)
+            # 2026-12-01 (Daniel): no reassignment commitment; a dismissed resident can work at once.
+            self.assertNotIn('NOT = { has_variable = kehillah_post_assignment_cooldown }', eligibility)
             self.assertNotIn('remove_variable = kehillah_post_assignment_cooldown', block(body, 'on_court_position_revoked'))
             for hook in ['invalidated', 'vacated']:
                 self.assertIn('remove_variable = kehillah_post_assignment_cooldown', block(body, 'on_court_position_' + hook))

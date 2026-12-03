@@ -3,12 +3,151 @@
 Run after building-role, business and communal-office generators. No save conversion.
 """
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / 'scripts/kehillah_employment_catalog.json').read_text(encoding='utf-8'))
 ROLES = DATA['roles']
+import sys
+sys.path.insert(0, str(ROOT / 'scripts'))
+from kehillah_quarter_mirror import WORKSHOPS
+from kehillah_trades import service_rows
+# 2026-12-01: a workshop job's supplies are its own district building's met
+# need (read back as that building's output), not the broad category guess.
+WORKSHOP_BY_ID = {w['key']: w for w in WORKSHOPS if w.get('output')}  # services and builders: kehillah_trades.service_rows()
+for _role in ROLES:
+    if _role['id'] in WORKSHOP_BY_ID:
+        _role['supply'] = 'workshop_' + _role['id']
+# Producers need no inputs: their only gate is the county's own potential
+# (the Vintner and Silk Weaver still had the broad market/craft check).
+PRODUCERS = {'winery', 'silk_weavers'}
+# Food offices read their own input's shortage, like services (2026-12-01).
+OFFICE_INPUTS = {'shochet': [['trade_good_cattle', [5]]], 'bodek': [['trade_good_cattle', [5]]],
+                 'master_baker': [['trade_category_cereals', [5]]]}
+MARKET_INPUTS = {'none': [], 'books': ['books'], 'care': ['cereals', 'medicaments'],
+                 'banking': ['precious_metals'], 'travel': ['beasts_of_burden', 'comforts'],
+                 'craft': ['fabrics', 'dyes', 'base_metals'], 'market': ['cereals']}
+SERVICE_INPUTS = {t['key']: t['inputs'] for t in service_rows()} | OFFICE_INPUTS
+SUPPLY_INPUTS = dict(MARKET_INPUTS)
+SUPPLY_INPUTS.update({f'workshop_{key}': [good for good, _ in shop['inputs']] for key, shop in WORKSHOP_BY_ID.items()})
+SUPPLY_INPUTS.update({f'service_{key}': [good for good, _ in inputs] for key, inputs in SERVICE_INPUTS.items()})
+for _role in ROLES:
+    if _role['id'] in PRODUCERS:
+        _role['supply'] = 'none'
+    if _role['id'] in OFFICE_INPUTS:
+        _role['supply'] = 'service_' + _role['id']
+# 2026-12-01 (Daniel): performance uses the job's skill; learning speed uses a
+# second skill by job family. A few jobs move to the skill that fits them.
+SKILL_OVERRIDES = {'chirographer': 'intrigue', 'tax_assessor': 'intrigue', 'court_agent': 'intrigue',
+                   'strong_room_keeper': 'martial'}
+LEARN_SKILL = {'craft': 'learning', 'commerce': 'diplomacy', 'scholarship': 'learning', 'administration': 'diplomacy',
+               'care': 'learning', 'defense': 'martial', 'diplomacy': 'intrigue'}
+for _role in ROLES:
+    _role['skill'] = SKILL_OVERRIDES.get(_role['id'], _role['skill'])
+    _role['learn'] = LEARN_SKILL[_role['family']]
+
+
+def personal_lines(role, include_experience=True):
+    """A worker's own aptitude terms, in the worker's scope, each with a desc."""
+    k = role['id']
+    return (f'add = {{ value = {role["skill"]} multiply = 3 max = 60 desc = court_position_skill_{role["skill"]} }}\n'
+            f'if = {{ limit = {{ has_trait = {role["good"]} }} add = {{ value = 5 desc = kehillah_wp_bd_suited_{role["good"]} }} }}\n'
+            f'if = {{ limit = {{ has_trait = diligent }} add = {{ value = 5 desc = kehillah_wp_bd_diligent }} }}\n'
+            f'if = {{ limit = {{ has_trait = {role["bad"]} }} add = {{ value = -10 desc = kehillah_wp_bd_unsuited_{role["bad"]} }} }}\n'
+            + (f'add = {{ value = kehillah_employment_{k}_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }}\n'
+               if include_experience else ''))
+
+
+def output_bands(score):
+    body = 'value = 0.5\n'
+    for index, (threshold, multiplier) in enumerate([(80, 1.25), (60, 1.0625), (40, .875), (20, .6875)]):
+        branch = 'if' if index == 0 else 'else_if'
+        body += f'{branch} = {{ limit = {{ {score} >= {threshold} }} value = {multiplier} }}\n'
+    return body
+
+
+def gold_breakdown(role):
+    """Attribute changes from base gold, holding funding fixed for the input effect."""
+    k, pos = role['id'], role['position']
+    prefix = f'kehillah_employment_{k}'
+    holder = lambda script: f'value = 0\nevery_court_position_holder = {{ type = {pos}\n{script}}}\n'
+    supplies = f'multiply = kehillah_employment_supply_{role["supply"]}_value\n'
+    funding = 'multiply = kehillah_employment_productivity_value\n'
+    premises = premises_line(role, 'domicile')
+    personal = holder(personal_lines(role))
+    scores = {
+        'personal_output': personal,
+        'premises_output': personal + premises,
+        'funded_output': personal + premises + funding,
+        'untrained_output': holder(personal_lines(role, include_experience=False)) + premises + supplies + funding,
+    }
+    values = ''
+    for name, score in scores.items():
+        values += block(f'{prefix}_{name}_score', score + 'min = 0 max = 100')
+        values += block(f'{prefix}_{name}_value', output_bands(f'{prefix}_{name}_score'))
+    comparisons = [
+        ('aptitude_gold_pct', 'personal_output', None),
+        ('premises_gold_pct', 'premises_output', 'personal_output'),
+        ('funding_gold_pct', 'funded_output', 'premises_output'),
+        ('supply_gold_pct', 'quality', 'funded_output'),
+        ('experience_gold_pct', 'quality', 'untrained_output'),
+    ]
+    for label, after, before in comparisons:
+        baseline = f'{prefix}_{before}_value' if before else '1'
+        values += block(f'{prefix}_{label}_value',
+                        f'value = {prefix}_{after}_value\nsubtract = {baseline}\nmultiply = 100')
+    return values
+
+
+def premises_line(role, domicile):
+    """Tier II of a trade's own building: better premises, +10 aptitude (2026-12-01,
+    replacing the income doubling; tier II also opens a specialist)."""
+    tier2 = [b for b in role['buildings'] if b.endswith('_02') and (b.startswith('kehillah_trade_') or b.startswith('kehillah_winery_'))]
+    if not tier2 or role.get('specialist') or role['id'] in ('copyists',):
+        return ''
+    return (f'if = {{ limit = {{ {domicile} ?= {{ has_domicile_building_or_higher = {tier2[0]} }} }} '
+            'add = { value = 10 desc = kehillah_wp_bd_premises } }\n')
+
+
+def workshop_of(position):
+    """The Jewish quarter workshop this post works in, if any."""
+    return next((w for w in WORKSHOPS if w.get('position') == position), None)
+
+
+def good_name(token):
+    """trade_category_precious_metals -> precious metals; trade_good_cattle -> cattle."""
+    return re.sub(r'^trade_(category|good)_', '', token).replace('_', ' ')
+
+
+def role_inputs(role):
+    return [good_name(token) for token in SUPPLY_INPUTS[role['supply']]]
+
+
+def role_input_requirements(role):
+    shop = workshop_of(role['position'])
+    amounts = {good: tiers[0] for good, tiers in shop['inputs'] if len(set(tiers)) == 1} if shop else {}
+    return [(token, amounts.get(token)) for token in SUPPLY_INPUTS[role['supply']]]
+
+
+UNPAID_BUSINESSES = {
+    b['key'] for b in json.loads((Path(__file__).resolve().parent / 'kehillah_business_catalog.json').read_text(encoding='utf-8'))['businesses']
+    if not any(t.get('income', 0) > 0 for t in b['track'] + b.get('extra', []))
+}
+
+
+def earns(role):
+    """A trade: its household keeps earnings and pays communal taxes and ma'aser.
+    Everyone else is a communal official on a salary. Bankers and factors earn
+    through loans and routes, which this cannot see, so they stay salaried."""
+    # 2026-12-02: every business carries an income_potential reference, even
+    # the study-house tutor and hekdesh provisioner, whose income is zero.
+    if role.get('income_potential') and role['id'] in UNPAID_BUSINESSES:
+        return False
+    return bool(role.get('income_potential') or (role['family'] in ('commerce', 'craft') and role['gold'] > 0
+                                                 and role['id'] not in ('bankers', 'factor')))
 for _role in ROLES:
     if _role['id'] == 'sofer':
         _role['buildings'] += ['kehillah_study_sofer_01', 'kehillah_study_sofer_02']
@@ -18,12 +157,35 @@ for _role in ROLES:
         _role['premises'] = 'Beit Midrash → Scriptorium'
 BITS = [2 ** n for n in range(16)]
 LEVELS = ['terrible', 'poor', 'average', 'good', 'excellent']
+WAGE_MONTH = 0.015
 
 
 def write(path, text):
     p = ROOT / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text, encoding='utf-8-sig' if p.suffix in ['txt', '.yml'] or p.suffix == '.txt' else 'utf-8', newline='\n')
+    save_text(p, text, encoding='utf-8-sig' if p.suffix in ['.txt', '.yml'] else 'utf-8')
+
+
+def save_text(path, text, encoding='utf-8-sig', newline='\n'):
+    """Write complete generated files atomically, skipping identical content.
+
+    Windows intermittently rejects reopening a just-rewritten destination.
+    A sibling temporary file also prevents a failed write truncating scripts.
+    """
+    path = Path(path)
+    assert path.resolve().is_relative_to(ROOT.resolve()), path
+    data = text.encode(encoding)
+    if path.exists() and path.read_bytes() == data:
+        return
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.kehillah-', suffix='.tmp', delete=False) as output:
+            temporary = Path(output.name)
+            output.write(data)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
 
 
 def loc_quote(value):
@@ -85,14 +247,12 @@ def patch_positions():
             body = text[a:b]
             k = role['id']
             body = replace_body(body, 'aptitude', lambda old: branch(old,
-                f'value = kehillah_employment_{k}_personal_aptitude_value\n'
-                f'multiply = employer.kehillah_employment_supply_{role["supply"]}_value\n'
-                'multiply = employer.kehillah_employment_productivity_value'))
+                f'value = kehillah_employment_{k}_personal_aptitude_value'))
             others = '\n'.join('has_court_position = ' + r['position'] for r in ROLES if r != role)
             extra = ('trigger_if = { limit = { kehillah_employment_enabled_trigger = yes }\n'
                      'scope:employee = { kehillah_business_worker_trigger = yes\n'
                      'is_courtier_of = scope:liege\ncustom_tooltip = { text = kehillah_employment_one_job_tt\nNOR = {\n' + others + '\n} }\n'
-                     f'OR = {{ has_court_position = {pos} NOT = {{ has_variable = kehillah_post_assignment_cooldown }} }}\n}}\n}}')
+                     '}\n}')
             body = replace_body(body, 'valid_character', lambda old: append_once(old, extra))
             for prop in ['salary', 'received_salary']:
                 if not span(body, prop):
@@ -111,25 +271,33 @@ def patch_positions():
                 body = replace_body(body, prop, money)
             for hook in ['received', 'revoked', 'invalidated', 'vacated']:
                 action = ''
+                held_vacancy = f'kehillah_employment_{k}_held_vacancy'
                 if hook == 'received':
-                    action += 'scope:employee = { set_variable = { name = kehillah_post_assignment_cooldown value = yes years = 2 } }\n'
+                    # 2026-12-01 (Daniel): no reassignment cooldown; a dismissed resident can work again at once.
+                    action += 'scope:employee ?= { remove_variable = kehillah_post_assignment_cooldown }\n'
                 else:
                     action += 'scope:employee ?= { kehillah_employment_clear_badges_effect = yes '
                     if hook in ['invalidated', 'vacated']:
                         action += 'remove_variable = kehillah_post_assignment_cooldown '
                     action += '}\n'
-                action += 'scope:liege ?= { trigger_event = kehillah_employment.1 }'
+                action += 'scope:liege ?= {\n'
+                if hook in ['received', 'vacated']:
+                    action += f'kehillah_employment_release_vacancy_effect = {{ HELD_VACANCY = {held_vacancy} }}\n'
+                elif hook == 'revoked':
+                    action += f'kehillah_employment_hold_vacancy_effect = {{ HELD_VACANCY = {held_vacancy} }}\n'
+                action += 'trigger_event = kehillah_employment.1\n}'
                 body = replace_body(body, 'on_court_position_' + hook,
                                     lambda old, action=action: append_once(old, 'if = { limit = { kehillah_employment_enabled_trigger = yes }\n' + action + '\n}'))
             text = text[:a] + body + text[b:]
         if text != original:
-            path.write_text(text, encoding='utf-8-sig', newline='\n')
+            save_text(path, text, encoding='utf-8-sig', newline='\n')
     assert seen == set(targets), set(targets) - seen
 
 
 def built(role):
     parts = ['domicile ?= { has_domicile_building_or_higher = ' + b + ' }' for b in role['buildings']]
-    return parts[0] if len(parts) == 1 else 'OR = { ' + ' '.join(parts) + ' }'
+    out = parts[0] if len(parts) == 1 else 'OR = { ' + ' '.join(parts) + ' }'
+    return out + (' ' + role['requires'] if role.get('requires') else '')
 
 
 def patch_block(path, key, new, trigger=False):
@@ -143,7 +311,7 @@ def patch_block(path, key, new, trigger=False):
                 old = old[f[1]:f[2]]
             return '\n# KE_EMP_TRIGGER\ntrigger_if = { limit = { kehillah_employment_enabled_trigger = yes }\n' + new + '\n}\ntrigger_else = {\n' + old.strip() + '\n}\n'
         return branch(old, new)
-    p.write_text(replace_body(text, key, wrap), encoding='utf-8-sig', newline='\n')
+    save_text(p, replace_body(text, key, wrap), encoding='utf-8-sig', newline='\n')
 
 
 def integrate():
@@ -154,7 +322,7 @@ def integrate():
     text = replace_body(text, 'kehillah_business_clear_income_effect', lambda old: append_once(old, 'kehillah_employment_clear_income_effect = yes'))
     text = replace_body(text, 'kehillah_business_refresh_effect', lambda old: append_once(old,
         'if = { limit = { kehillah_employment_enabled_trigger = yes } kehillah_employment_refresh_effect = yes }'))
-    path.write_text(text, encoding='utf-8-sig', newline='\n')
+    save_text(path, text, encoding='utf-8-sig', newline='\n')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_quarter_effect', 'kehillah_employment_quarter_effect = yes')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_ai_effect', 'kehillah_employment_auto_staff_effect = yes\nkehillah_business_refresh_effect = yes')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_abstract_ventures_effect', '# Actual loans/routes keep their existing transactions; no generic seasonal gold payout.')
@@ -175,7 +343,7 @@ def integrate():
     vacancies = 'OR = { ' + ' '.join('AND = { kehillah_employment_' + r['id'] + '_built_trigger = yes NOT = { employs_court_position = ' + r['position'] + ' } }' for r in ROLES) + ' }'
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_staffing_advice_trigger', 'kehillah_business_advice_available_trigger = yes\n' + jobs_ready, trigger=True)
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_has_vacancy_trigger', vacancies, trigger=True)
-    patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_unassigned_head_trigger', 'kehillah_business_worker_trigger = yes NOT = { kehillah_employment_has_job_trigger = yes } NOT = { has_variable = kehillah_post_assignment_cooldown }', trigger=True)
+    patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_unassigned_head_trigger', 'kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes }', trigger=True)
     # Avoid band-triggered extra charity pressure in the new mode.
     p = ROOT / 'common/on_action/kehillah_mutual_aid_on_actions.txt'
     text = p.read_text(encoding='utf-8-sig')
@@ -188,7 +356,7 @@ def integrate():
             return "government_has_flag = government_is_kehillah\nkehillah_aid_expected_giver_trigger = yes\ntrigger_if = { limit = { NOT = { kehillah_employment_enabled_trigger = yes } } NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } } }\nNOT = { has_variable = kehillah_emissary_cooldown }"
         body = replace_body(body, 'trigger', adjust)
         text = text[:f[1]] + body + text[f[2]:]
-    p.write_text(text,encoding='utf-8-sig',newline='\n')
+    save_text(p, text,encoding='utf-8-sig',newline='\n')
     # New pane uses the established Community entry points and preserves shared UI edits.
     p = ROOT / 'gui/window_domicile.gui'
     text = p.read_text(encoding='utf-8-sig')
@@ -197,7 +365,7 @@ def integrate():
         assert marker in text
         text = text.replace(marker, '\t\t\tkehillah_employment_body = { visible = "[GetScriptedGui(\'kehillah_employment_visible\').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" }\n\t\t\tvbox = {\n\t\t\t visible = "[Not(GetScriptedGui(\'kehillah_employment_visible\').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End))]"\n' + marker, 1)
         text = text.replace('\t\t\t# 2026-11-29 live sweep: pins', '\t\t\t} # Legacy economy body\n\t\t\t# 2026-11-29 live sweep: pins', 1)
-        p.write_text(text, encoding='utf-8-sig', newline='\n')
+        save_text(p, text, encoding='utf-8-sig', newline='\n')
 
 
 def reparent_scribes():
@@ -219,7 +387,7 @@ def reparent_scribes():
         restriction = 'domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_01 }' if old == 'kehillah_sofer_workshop_02' else 'always = no'
         body = replace_body(body, 'can_construct', lambda oldbody: append_once(oldbody, 'trigger_if = { limit = { kehillah_employment_enabled_trigger = yes } ' + restriction + ' }'))
         text = text[:f[1]] + body + text[f[2]:]
-    source.write_text(text, encoding='utf-8-sig', newline='\n')
+    save_text(source, text, encoding='utf-8-sig', newline='\n')
     for path, key, new in [('common/scripted_triggers/kehillah_business_triggers.txt', 'kehillah_business_copyists_built_trigger', 'OR = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_02 } domicile ?= { has_domicile_building_or_higher = kehillah_copyists_01 } }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_income_potential_value', 'value = 0.1 if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } } value = 0.25 }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_output_potential_value', 'value = 0 if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } } value = 2 }')]:
         patch_block(path, key, new, trigger='trigger' in path)
 
@@ -230,9 +398,20 @@ def patch_localization():
     custompath = ROOT / 'common/customizable_localization/kehillah_employment_custom_loc.txt'
     custom = custompath.read_text(encoding='utf-8-sig')
     common = json.loads((ROOT / 'scripts/templates/kehillah_employment_localization.json').read_text(encoding='utf-8'))
+
+    def sources(scope):
+        # 2026-12-01 (Daniel): the same short, signed lines as the Stability tooltip.
+        sv = lambda name, fmt='0': f"[{scope}.ScriptValue('kehillah_employment_{name}_value')|{fmt}]"
+        return (f"Base: #P +150#!\\nTrades: #P +{sv('affluence')}#!\\nEmployment: #P +{sv('security')}#!"
+                f"\\nHardship: #N −{sv('hardship')}#!\\nCharter and context: {sv('context', '+=0')}")
+    domain = ("#T Affluence [Title.Custom('KehillahProsperityScore')]#! [Title.Custom('KehillahHudProsperityTier')]"
+              "\\n#weak Baseline#! [Title.GetHolder.MakeScope.ScriptValue('kehillah_prosperity_baseline_value')|0], "
+              "[Title.GetHolder.Custom('KehillahBdProsperityDrift')][Title.GetHolder.Custom('KehillahBdProsperityDeeds')]"
+              "[Title.GetHolder.Custom('KehillahBdProsperityCushion')][Title.GetHolder.Custom('KehillahBdProsperityCeiling')]"
+              "\\n#weak Effect:#! [Title.Custom('KehillahBdCurrentEffectProsperity')]\\n\\n" + sources('Title.GetHolder.MakeScope'))
     pairs = [
-      ('localization/english/kehillah_breakdown_l_english.yml', 'KEHILLAH_BD_PROSPERITY_TOOLTIP', 'KehillahEmploymentAffluenceTooltip', 'title', common['kehillah_employment_affluence_tt'].replace('Character.MakeScope', 'Title.GetHolder.MakeScope') + "\\n[Title.GetHolder.Custom('KehillahBdProsperityDeeds')][Title.GetHolder.Custom('KehillahBdProsperityCushion')][Title.GetHolder.Custom('KehillahBdProsperityCeiling')]"),
-      ('localization/english/kehillah_business_advice_l_english.yml', 'kehillah_business_economy_tt', 'KehillahEmploymentEconomyTooltip', 'character', common['kehillah_employment_affluence_tt']),
+      ('localization/english/kehillah_breakdown_l_english.yml', 'KEHILLAH_BD_PROSPERITY_TOOLTIP', 'KehillahEmploymentAffluenceTooltip', 'title', domain),
+      ('localization/english/kehillah_business_advice_l_english.yml', 'kehillah_business_economy_tt', 'KehillahEmploymentEconomyTooltip', 'character', "#T Affluence from the economy#!\\n" + sources('Character.MakeScope')),
       ('localization/english/kehillah_business_l_english.yml', 'kehillah_businesses_summary', 'KehillahEmploymentSummary', 'character', "Employment: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_employed_value')|0] working · Manage community"),
     ]
     for path, key, func, scope, fresh in pairs:
@@ -247,7 +426,7 @@ def patch_localization():
             legacy = match[1]
             # Persist the exact old text as a separate key in the owning localization file.
             text = re.sub(pattern, lambda m: ' ' + key + ':0 ' + json.dumps(wrapper) + '\n ' + legacykey + ':0 ' + legacy, text)
-            source.write_text(text, encoding='utf-8-sig', newline='\n')
+            save_text(source, text, encoding='utf-8-sig', newline='\n')
         loc += ' ' + key + '_employment_new:0 ' + loc_quote(fresh) + '\n'
         condition = 'holder = { kehillah_employment_enabled_trigger = yes }' if scope == 'title' else 'kehillah_employment_enabled_trigger = yes'
         custom += block(func, f'type = {"landed_title" if scope == "title" else scope}\ntext = {{ trigger = {{ {condition} }} localization_key = {key}_employment_new }}\ntext = {{ trigger = {{ always = yes }} localization_key = {legacykey} fallback = yes }}')
@@ -260,13 +439,13 @@ def patch_localization():
         text = text.replace('with a shared household livelihood or modest communal support.', 'with income and support governed by the selected community economy.')
         text = text.replace('Given to a household member, it also earns that family its livelihood.', 'Appoint a resident to operate the premises.')
         text = text.replace('Need more work for households?', 'Need more work for residents?')
-        source.write_text(text,encoding='utf-8-sig',newline='\n')
-    p.write_text(loc,encoding='utf-8-sig',newline='\n')
-    custompath.write_text(custom,encoding='utf-8-sig',newline='\n')
+        save_text(source, text,encoding='utf-8-sig',newline='\n')
+    save_text(p, loc,encoding='utf-8-sig',newline='\n')
+    save_text(custompath, custom,encoding='utf-8-sig',newline='\n')
 
 
 def format_outputs():
-    paths = [*ROOT.glob('common/**/kehillah_employment*.txt'), ROOT / 'events/kehillah_employment_events.txt']
+    paths = [*ROOT.glob('common/**/kehillah_employment*.txt'), ROOT / 'events/kehillah_employment_events.txt', ROOT / 'gui/kehillah_employment.gui']
     paths += [ROOT / 'common/court_positions/types' / n for n in ['kehillah_business_positions.txt', 'kehillah_communal_offices.txt', 'kehillah_minor_positions.txt', 'kehillah_officers.txt']]
     paths += [ROOT / p for p in ['common/domiciles/buildings/kehillah_domicile_buildings.txt', 'common/scripted_triggers/kehillah_business_triggers.txt', 'common/scripted_triggers/kehillah_business_advice_triggers.txt', 'common/script_values/kehillah_business_values.txt', 'common/on_action/kehillah_mutual_aid_on_actions.txt', 'common/script_values/kehillah_breakdown_values.txt', 'common/script_values/kehillah_communal_office_values.txt', 'common/script_values/kehillah_domain_view_values.txt', 'common/script_values/kehillah_mutual_aid_values.txt', 'common/script_values/kehillah_posts_values.txt', 'common/script_values/kehillah_script_values.txt', 'common/scripted_effects/kehillah_business_effects.txt', 'common/scripted_effects/kehillah_household_economy_effects.txt', 'common/scripted_triggers/kehillah_mutual_aid_triggers.txt']]
     for p in paths:
@@ -279,18 +458,30 @@ def format_outputs():
             lines.append('\t' * indent + stripped if stripped else '')
             depth += masked.count('{') - masked.count('}')
         assert depth == 0, (p, depth)
-        p.write_text('\n'.join(lines) + '\n', encoding='utf-8-sig', newline='\n')
+        save_text(p, '\n'.join(lines) + '\n', encoding='utf-8-sig', newline='\n')
 
 
 def generate():
     from kehillah_building_roles import has_parameter_expr
-    enabled = 'kehillah_employment_enabled_trigger = { has_game_rule = kehillah_employment_rebuild }\n'
+    # 2026-12-01 (Daniel): the employment economy is the only economy; the test
+    # game rule is removed. The household-economy branches stay unreachable until removed.
+    enabled = 'kehillah_employment_enabled_trigger = { always = yes }\n'
     triggers = enabled + block('kehillah_employment_has_job_trigger', 'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES) + '\n}')
-    values = '''# Experimental economy, community leader scope unless marked.
-kehillah_employment_wage_month = 0.04
-kehillah_employment_upkeep_month = 0.01
-kehillah_employment_relief_month = 0.02
-kehillah_employment_productivity_value = {
+    # 2026-12-01 (Daniel): enrolled yeshiva students and traders on a route are
+    # occupied, not without work: no relief, no hardship, never auto-staffed.
+    triggers += block('kehillah_employment_studying_or_trading_trigger',
+                      'OR = {\nhas_variable = kehillah_yeshiva_enrolled\nexists = assigned_trade_route\n}')
+    triggers += block('kehillah_employment_occupied_trigger',
+                      'OR = {\nkehillah_employment_has_job_trigger = yes\nkehillah_employment_studying_or_trading_trigger = yes\n}')
+    # Communal officials draw a salary; tradespeople live from their earnings.
+    triggers += block('kehillah_employment_salaried_job_trigger',
+                      'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES if not earns(r)) + '\n}')
+    values = f'''# Employment economy, community leader scope unless marked.
+kehillah_employment_wage_month = {WAGE_MONTH}
+kehillah_employment_upkeep_month = 0.004
+kehillah_employment_relief_month = 0.012
+kehillah_employment_trade_local_custom_month = 0.16
+''' + '''kehillah_employment_productivity_value = {
  value = 1
  if = { limit = { primary_title ?= { has_variable = kehillah_employment_funding } }
   value = primary_title.var:kehillah_employment_funding multiply = 0.5 add = 0.5
@@ -299,34 +490,63 @@ kehillah_employment_productivity_value = {
 }
 '''
     # Coarse, source-backed market needs; absence is explicitly uncertain (0.75).
-    needs = {'none': [], 'books': ['books'], 'care': ['cereals', 'medicaments'],
-             'banking': ['precious_metals'], 'travel': ['beasts_of_burden', 'comforts'],
-             'craft': ['fabrics', 'dyes', 'base_metals'], 'market': ['cereals']}
-    for key, categories in needs.items():
+    for key, categories in MARKET_INPUTS.items():
         content = 'value = 1\n'
         if categories:
             content = 'value = 0.75\nif = { limit = { exists = domicile.domicile_location.barony.trade_market }\nvalue = 1\n'
-            for category in categories:
+            for category_index, category in enumerate(categories):
+                penalty = (round((category_index + 1) * 500 / len(categories)) - round(category_index * 500 / len(categories))) / 1000
                 content += ('if = { limit = { domicile.domicile_location.barony.trade_market = { '
-                            'trade_category_unfulfilled_need = { target = trade_good_category:trade_category_' + category + ' value >= 1 } } } subtract = ' + str(.5 / len(categories)) + ' }\n')
+                            'trade_category_unfulfilled_need = { target = trade_good_category:trade_category_' + category + ' value >= 1 } } } subtract = ' + format(penalty, '.3f') + ' }\n')
             content += '}\nmin = 0.5 max = 1'
         values += block('kehillah_employment_supply_' + key + '_value', content)
+    for w in WORKSHOP_BY_ID.values():
+        # Full effectiveness only while the workshop's need is met, which shows as
+        # its output on the quarter's province (live probe 2026-12-01). Without
+        # the building (no worker yet) the job is idle anyway.
+        content = 'value = 0.5\n'
+        for tier, building in reversed(list(enumerate(w['domicile']))):
+            head = 'if' if tier == len(w['domicile']) - 1 else 'else_if'
+            content += (f'{head} = {{ limit = {{ domicile ?= {{ has_domicile_building_or_higher = {building} }} '
+                        f'domicile.domicile_location ?= {{ production_of_trade_good_type = {{ target = trade_good_type:trade_good_{w["output"]} '
+                        f'value >= {w["output_amount"][tier]} }} }} }} value = 1 }}\n')
+        content += 'min = 0.5 max = 1'
+        values += block('kehillah_employment_supply_workshop_' + w['key'] + '_value', content)
+    # Services and builders make no good to read back, so they read the town
+    # market's shortage of each specific input (kehillah_trades_catalog.json).
+    for key, inputs in SERVICE_INPUTS.items():
+        content = 'value = 0.75\nif = { limit = { exists = domicile.domicile_location.barony.trade_market }\nvalue = 1\n'
+        for good, _ in inputs:
+            trig = 'trade_category_unfulfilled_need' if good.startswith('trade_category_') else 'trade_good_unfulfilled_need'
+            target = ('trade_good_category:' if good.startswith('trade_category_') else 'trade_good_type:') + good
+            content += (f'if = {{ limit = {{ domicile.domicile_location.barony.trade_market = {{ {trig} = '
+                        f'{{ target = {target} value >= 1 }} }} }} subtract = {0.5 / len(inputs):g} }}\n')
+        content += '}\nmin = 0.5 max = 1'
+        values += block('kehillah_employment_supply_service_' + key + '_value', content)
     modifiers = ''
     loc = {}
     custom = block('KehillahEmploymentWorkerState', """type = character
 text = { trigger = { kehillah_employment_has_job_trigger = yes } localization_key = kehillah_employment_employed_state }
 text = { trigger = { NOT = { kehillah_business_worker_trigger = yes } } localization_key = kehillah_employment_dependent_state }
-text = { trigger = { has_variable = kehillah_employment_arrival_grace } localization_key = kehillah_employment_grace_state }
 text = { trigger = { always = yes } localization_key = kehillah_employment_available_state fallback = yes }""")
     clear_badges = ''
     refresh_roles = ''
     practice = ''
     ai = ''
     summands = {key: [] for key in ['affluence', 'greatness', 'stability', 'gold', 'care', 'native_gold']}
-    gui = 'types KehillahEmployment {\n'
-    rows = ''
-    plan_rows = ''
     scripted_gui = block('kehillah_employment_visible', 'scope = character\nis_shown = { kehillah_employment_enabled_trigger = yes government_has_flag = government_is_kehillah }')
+    # 2026-12-01 (Daniel): residents find their own work by default. Off means the
+    # leader appoints everyone; manual appointments are never undone either way.
+    scripted_gui += block('kehillah_employment_auto_staffing', '''scope = character
+is_shown = { primary_title ?= { NOT = { has_variable = kehillah_employment_manual_staffing } } }
+is_valid = { is_ai = no }
+effect = {
+ if = { limit = { primary_title ?= { has_variable = kehillah_employment_manual_staffing } }
+  primary_title = { remove_variable = kehillah_employment_manual_staffing }
+  kehillah_employment_auto_staff_effect = yes
+ }
+ else = { primary_title ?= { set_variable = kehillah_employment_manual_staffing } }
+}''')
     office_by_id = {o['key']: o for o in json.loads((ROOT / 'scripts/kehillah_office_catalog.json').read_text(encoding='utf-8'))['offices']}
     for role in ROLES:
         k, pos = role['id'], role['position']
@@ -335,31 +555,52 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         triggers += block('kehillah_employment_' + k + '_staffed_trigger',
                           f'kehillah_employment_{k}_built_trigger = yes\nany_court_position_holder = {{ type = {pos} kehillah_business_worker_trigger = yes is_courtier_of = prev }}')
         values += block('kehillah_employment_' + k + '_experience_value', f'value = 0\nif = {{ limit = {{ has_variable = {exp} }} value = var:{exp} }}\nmin = 0 max = 100')
+        # Learning speed uses the job family's second skill (2026-12-01, Daniel).
         values += block('kehillah_employment_' + k + '_growth_value',
-                        f'value = 2\nadd = {{ value = {role["skill"]} divide = 10 max = 2 }}\n'
+                        f'value = 2\nadd = {{ value = {role["learn"]} divide = 10 max = 2 }}\n'
                         f'if = {{ limit = {{ has_trait = diligent }} add = 1 }}\nif = {{ limit = {{ has_trait = {role["good"]} }} add = 1 }}\n'
                         'if = { limit = { has_trait = lazy } subtract = 1 }\nif = { limit = { has_trait = impatient } subtract = 1 }\nmin = 1 max = 6')
-        values += block('kehillah_employment_' + k + '_personal_aptitude_value',
-                        f'value = 0\nadd = {{ value = {role["skill"]} multiply = 3 max = 60 }}\n'
-                        f'add = {{ value = kehillah_employment_{k}_experience_value multiply = 0.3 }}\n'
-                        f'if = {{ limit = {{ has_trait = {role["good"]} }} add = 5 }}\nif = {{ limit = {{ has_trait = diligent }} add = 5 }}\n'
-                        f'if = {{ limit = {{ has_trait = {role["bad"]} }} subtract = 10 }}\nmin = 0 max = 100')
+        values += block(f'kehillah_employment_{k}_monthly_xp_value',
+                        f'value = 100\nsubtract = kehillah_employment_{k}_experience_value\n'
+                        f'min = 0\nmax = kehillah_employment_{k}_growth_value\ndivide = 3')
+        # Every term carries a desc, so native breakdown tooltips (the court
+        # window's aptitude and GetScriptValueBreakdown in the panel) list it.
+        personal = personal_lines(role)
+        values += block('kehillah_employment_' + k + '_personal_aptitude_value', 'value = 0\n' + personal + 'min = 0 max = 100')
         values += block('kehillah_employment_' + k + '_aptitude_value',
-                        f'value = 0\nevery_court_position_holder = {{ type = {pos} value = kehillah_employment_{k}_personal_aptitude_value }}\n'
-                        f'multiply = kehillah_employment_supply_{role["supply"]}_value\nmultiply = kehillah_employment_productivity_value\nmin = 0 max = 100')
+                        f'value = 0\nevery_court_position_holder = {{ type = {pos}\n'
+                        + personal +  # in the holder's scope
+                        '}\n' + premises_line(role, 'domicile') +
+                        f'multiply = {{ value = kehillah_employment_supply_{role["supply"]}_value desc = kehillah_wp_bd_supplies }}\n'
+                        f'multiply = {{ value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }}\nmin = 0 max = 100')
         # These five Q bands match native aptitude breakpoints and do not multiply XP twice.
-        qbody = 'value = 0.5\n'
-        for i, (threshold, q) in enumerate([(80, 1.25), (60, 1.0625), (40, .875), (20, .6875)]):
-            qbody += f'{"if" if i == 0 else "else_if"} = {{ limit = {{ kehillah_employment_{k}_aptitude_value >= {threshold} }} value = {q} }}\n'
-        values += block('kehillah_employment_' + k + '_quality_value', qbody)
-        for term in ['affluence', 'greatness', 'stability', 'gold', 'care']:
+        values += block('kehillah_employment_' + k + '_quality_value', output_bands(f'kehillah_employment_{k}_aptitude_value'))
+        if earns(role):
+            values += gold_breakdown(role)
+        base_income = f'kehillah_wp_{k}_base_income_value'
+        income_potential = role.get('income_potential') or role['gold']
+        for term in ['gold', 'affluence', 'greatness', 'stability', 'care']:  # gold first: Affluence reads it
             base = role['stability'] if term == 'care' and role['family'] == 'care' else (0 if term == 'care' else role[term])
-            scalar = role.get('income_potential') if term == 'gold' else None
-            body = f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\nvalue = {scalar or base}\nmultiply = kehillah_employment_{k}_quality_value\n}}'
+            scalar = base_income if term == 'gold' and income_potential else None
+            body = (f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\n'
+                    f'add = {{ value = {scalar or base} desc = kehillah_wp_bd_base_{term} }}\n'
+                    f'multiply = {{ value = kehillah_employment_{k}_quality_value desc = kehillah_wp_bd_effectiveness }}\n}}')
+            if term == 'affluence' and earns(role):
+                # 2026-12-01 (Daniel): a commercial job's Affluence is what it earns,
+                # 100 points per gold a month, so its tier, the worker's skill and
+                # experience and its supplies all count (gold already carries quality).
+                base = 1
+                body = (f'value = 0\nadd = {{ value = kehillah_employment_{k}_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }}\n'
+                        'max = 60')
             name = f'kehillah_employment_{k}_{term}_value'
             values += block(name, body)
             if scalar or base:
                 summands[term].append(name)
+        if earns(role):
+            # Gross earnings are three times the communal tax: the household keeps
+            # 1.7 of it after taxes (1) and ma'aser (0.3, a tenth of gross).
+            values += block(f'kehillah_employment_{k}_household_value',
+                            f'value = 0\nadd = {{ value = kehillah_employment_{k}_gold_value multiply = 1.7 desc = kehillah_wp_bd_household }}')
         # Retained old native gold is cancelled once, rather than paid a second time.
         native_levels = None
         if k in office_by_id and office_by_id[k]['kind'] == 'gold':
@@ -367,9 +608,13 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         if k == 'shochet':
             native_levels = [.05 * (i + 1) for i in range(5)]
         if native_levels:
+            # Cancel the gold CK3 actually grants at the holder's personal aptitude.
+            values += block(f'kehillah_employment_{k}_holder_aptitude_value',
+                            f'value = 0\nevery_court_position_holder = {{ type = {pos} '
+                            f'add = kehillah_employment_{k}_personal_aptitude_value }}')
             body = f'value = 0\nif = {{ limit = {{ employs_court_position = {pos} }}\nvalue = {native_levels[0]}\n'
             for i, threshold in enumerate([80, 60, 40, 20]):
-                body += f'{"if" if i == 0 else "else_if"} = {{ limit = {{ kehillah_employment_{k}_aptitude_value >= {threshold} }} value = {native_levels[4-i]} }}\n'
+                body += f'{"if" if i == 0 else "else_if"} = {{ limit = {{ kehillah_employment_{k}_holder_aptitude_value >= {threshold} }} value = {native_levels[4-i]:.6g} }}\n'
             values += block(f'kehillah_employment_{k}_native_gold_value', body + '}')
             summands['native_gold'].append(f'kehillah_employment_{k}_native_gold_value')
         for grade in ['novice', 'experienced', 'master']:
@@ -405,10 +650,8 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
  }}
 }}
 '''
-        ai += f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes NOT = {{ employs_court_position = {pos} }} }}
- clear_saved_scope = ke_job_candidate
- ordered_courtier = {{ limit = {{ can_be_employed_as = {pos} }} order_by = kehillah_employment_{k}_personal_aptitude_value max = 1 save_scope_as = ke_job_candidate }}
- if = {{ limit = {{ exists = scope:ke_job_candidate }} appoint_court_position = {{ recipient = scope:ke_job_candidate court_position = {pos} }} }}
+        ai += f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes }}
+ kehillah_employment_fill_vacancy_effect = {{ POSITION = {pos} HELD_VACANCY = kehillah_employment_{k}_held_vacancy }}
 }}
 '''
         scripted_gui += block(f'kehillah_employment_{k}_visible', f'scope = character\nis_shown = {{ kehillah_employment_enabled_trigger = yes kehillah_employment_{k}_built_trigger = yes }}')
@@ -418,26 +661,62 @@ text = {{ trigger = {{ employs_court_position = {pos} }} localization_key = kehi
 text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_vacant fallback = yes }}''')
         loc[f'kehillah_employment_{k}_occupied'] = f"[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').GetShortUIName]"
         loc[f'kehillah_employment_{k}_detail'] = f"{role['family'].title()} · Income [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_gold_value')|2] [gold_i]/month"
-        loc[f'kehillah_employment_{k}_tt'] = f"#T {role['title']}#!\\n{role['premises']}\\nOne job per resident. Wage: 0.04 gold/month, paid quarterly from communal funds.\\nSkill: {role['skill'].title()}; personal experience improves aptitude. Supplies and the previous wage settlement affect current effectiveness."
+        # 2026-12-01 (Daniel): short, data-led, vanilla-style job tooltip.
+        sv_ = lambda name, fmt: f"[DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_{name}')|{fmt}]"
+        tt = f"#T {role['title']}#!\\n#weak {role['premises']}#!\\n[{role['skill']}|E], learns with [{role['learn']}|E]"
+        # 2026-12-02: what the workshop buys and makes, from the district mirror;
+        # the old catch-all "parent-track production supplies" text is gone.
+        shop = workshop_of(pos)
+        inputs = role_inputs(role)
+        if inputs:
+            tt += f"\\nNeeds {', '.join(inputs)} from the market"
+        if shop and shop.get('output'):
+            tt += f"\\nMakes {good_name(shop['output'])}"
+        tt += '\\n'
+        if earns(role):
+            tt += (f"\\nCommunal tax: #P +{sv_('gold_value', '2')}#! [gold_i]/month"
+                   f"\\nHousehold keeps: {sv_('household_value', '2')} [gold_i]/month")
+        else:
+            tt += f"\\nSalary: {WAGE_MONTH:g} [gold_i]/month from communal funds"
+        for term, name in [('affluence', 'Affluence'), ('greatness', 'Greatness'), ('stability', 'Stability')]:
+            if role[term] or (term == 'affluence' and earns(role)):
+                tt += f"\\n{name}: #P +{sv_(term + '_value', '0')}#!"
+        if earns(role):
+            base_gold = f"[DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_wp_{k}_base_income_value')|2]"
+            tt += f"\\nBase gold: {base_gold} [gold_i]/month"
+            employed = f"DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid"
+            factors_key = f'kehillah_employment_{k}_gold_factors'
+            tt += f"[AddLocalizationIf({employed}, '{factors_key}')]"
+            factors = '\\n#weak Changes as a share of base gold#!'
+            for factor, label in [('aptitude', 'Aptitude'), ('premises', 'Premises'),
+                                  ('funding', 'Funding'), ('supply', 'Missing inputs')]:
+                if factor == 'premises' and not premises_line(role, 'domicile'):
+                    continue
+                if factor == 'supply' and not inputs:
+                    continue
+                factors += f"\\n{label} {sv_(factor + '_gold_pct_value', '+=2')}%"
+            loc[factors_key] = factors
+        loc[f'kehillah_employment_{k}_tt'] = tt
         loc[f'kehillah_employment_{k}_plan'] = role['title'] + ' · ' + role['premises']
-        rows += f'''widget = {{ visible = "[GetScriptedGui('kehillah_employment_{k}_visible').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]"
- size = {{ 484 90 }} background = {{ using = Background_Area_Dark }}
- icon = {{ position = {{ 8 19 }} size = {{ 36 36 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
- text_single = {{ position = {{ 54 4 }} size = {{ 306 22 }} text = "{pos}" using = Font_Size_Medium }}
- text_single = {{ position = {{ 54 28 }} size = {{ 306 20 }} text = "[DomicileWindow.GetCharacter.Custom('KehillahEmployment{k.title()}State')]" using = Font_Size_Small tooltip = "kehillah_employment_{k}_tt" }}
- text_multi = {{ position = {{ 54 49 }} max_width = 306 autoresize = yes text = "kehillah_employment_{k}_detail" using = Font_Size_Small }}
- button_standard = {{ position = {{ 366 8 }} size = {{ 110 28 }} visible = "[Not(DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid)]" enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_appoint" tooltip = "kehillah_employment_{k}_tt" onclick = "[GetCourtPositionType('{pos}').OpenAppointWindow(DomicileWindow.GetCharacter.Self)]" }}
- vbox = {{ position = {{ 366 6 }} spacing = 4 visible = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid]"
-  datacontext = "[DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
-  button_standard = {{ size = {{ 110 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_replace" onclick = "[CourtPosition.OpenReplaceWindow]" }}
-  button_standard = {{ size = {{ 110 28 }} enabled = "[DomicileWindow.GetCharacter.IsLocalPlayer]" text = "kehillah_businesses_dismiss" onclick = "[CourtPosition.OpenRevokeConfirmation]" }}
- }}
-}}
-'''
-        loc[f'kehillah_employment_{k}_tt'] += f"\\nAffluence [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_affluence_value')|1] · Greatness [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_greatness_value')|1] · Stability [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_stability_value')|1]\\nAptitude [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_aptitude_value')|0]/100 · effectiveness [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_{k}_quality_value')|2]."
-        plan_rows += f'''text_multi = {{ visible = "[GetScriptedGui('kehillah_employment_{k}_unbuilt').IsShown(GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).End)]" max_width = 480 autoresize = yes text = "kehillah_employment_{k}_plan" using = Font_Size_Small }}\n'''
+    # Each staffed job is one named line, so a native breakdown tooltip of the
+    # total lists who contributes what (2026-12-01).
+    position_of = {r['id']: r['position'] for r in ROLES}
     for term, names in summands.items():
-        values += block('kehillah_employment_' + term + '_value', 'value = 0\n' + '\n'.join('add = ' + name for name in names))
+        lines = []
+        for name in names:
+            k = name[len('kehillah_employment_'):-len('_' + term + '_value')]
+            if k in position_of and term != 'native_gold':
+                lines.append(f'if = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }} '
+                             f'add = {{ value = {name} desc = {position_of[k]} }} }}')
+            else:
+                lines.append('add = ' + name)
+        values += block('kehillah_employment_' + term + '_value', 'value = 0\n' + '\n'.join(lines))
+    from kehillah_workplace_ui import build as build_workplaces
+    workplace_ui = build_workplaces(ROLES)
+    values += workplace_ui['values']
+    scripted_gui += workplace_ui['guis']
+    custom += workplace_ui['custom']
+    loc.update(workplace_ui['loc'])
     write('common/scripted_triggers/kehillah_employment_triggers.txt', triggers)
     write('common/scripted_guis/kehillah_employment_gui.txt', scripted_gui)
     write('common/customizable_localization/kehillah_employment_custom_loc.txt', custom)
@@ -467,17 +746,24 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     effects = apply_income + block('kehillah_employment_clear_badges_effect', clear_badges + 'remove_variable = kehillah_employment_job')
     effects += block('kehillah_employment_roles_refresh_effect', refresh_roles)
     effects += block('kehillah_employment_practice_effect', practice)
+    # Quarterly: each trading household receives its own earnings (not from the
+    # treasury). Leader scope, inside kehillah_employment_quarter_effect.
+    household = ''.join(f'if = {{ limit = {{ kehillah_employment_{r["id"]}_staffed_trigger = yes }}\n'
+                        f'every_court_position_holder = {{ type = {r["position"]} add_gold = {{ value = scope:ke_employer.kehillah_employment_{r["id"]}_household_value multiply = 3 }} }}\n}}\n'
+                        for r in ROLES if earns(r))
+    effects += block('kehillah_employment_household_pay_effect', household or 'debug_log = "no trades"')
     effects += block('kehillah_employment_auto_staff_effect', ai)
     write('common/scripted_effects/kehillah_employment_effects.txt', effects + shared)
     values += (ROOT / 'scripts/templates/kehillah_employment_values.txt').read_text(encoding='utf-8')
     write('common/script_values/kehillah_employment_values.txt', values)
-    gui += (ROOT / 'scripts/templates/kehillah_employment_gui.txt').read_text(encoding='utf-8').replace('__ROWS__', rows).replace('__PLANS__', plan_rows)
-    write('gui/kehillah_employment.gui', gui + '}\n')
+    write('gui/kehillah_employment.gui', workplace_ui['gui'])
     loc.update(json.loads((ROOT / 'scripts/templates/kehillah_employment_localization.json').read_text(encoding='utf-8')))
     write('localization/english/kehillah_employment_l_english.yml', 'l_english:\n' + '\n'.join(' ' + k + ':0 ' + loc_quote(v) for k, v in loc.items()) + '\n')
     reparent_scribes()
     patch_positions()
     integrate()
+    from kehillah_workplace_ui import patch_window as patch_workplace_window
+    patch_workplace_window()
     patch_localization()
     format_outputs()
 
