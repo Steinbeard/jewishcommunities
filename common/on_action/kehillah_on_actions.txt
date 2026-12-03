@@ -27,6 +27,8 @@ on_game_start_after_lobby = {
 
 kehillah_on_game_start = {
 	effect = {
+		# Defer first-refresh staffing until the bookmark's courts and buildings exist.
+		set_global_variable = { name = kehillah_start_staffing_deferred value = yes }
 		# MINHAG GEOGRAPHIC TAGGING, ADDED 2026-09-10 (v7 spec, supersedes
 		# v6 sections 1-2). Run FIRST, before any community-seeding call
 		# below, since kehillah_is_regional_greatness_leader_trigger and
@@ -473,6 +475,21 @@ kehillah_on_game_start = {
 		# (kehillah_quarter_effects.txt). Its slot comes from the province
 		# history edits; after the registry above, so every community is in it.
 		kehillah_quarter_district_game_start_effect = yes
+
+		# Staff once, while paused, after the bookmark's courts and buildings are ready.
+		remove_global_variable = kehillah_start_staffing_deferred
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			holder ?= {
+				if = {
+					limit = { kehillah_employment_enabled_trigger = yes government_has_flag = government_is_kehillah exists = domicile exists = primary_title }
+					primary_title = { set_variable = kehillah_employment_started }
+					if = { limit = { primary_title = { NOT = { has_variable = kehillah_employment_manual_staffing } } } kehillah_employment_auto_staff_effect = yes }
+					kehillah_quarter_mirror_sync_effect = yes
+					kehillah_business_refresh_effect = yes
+				}
+			}
+		}
 
 		# MAP VIEW, ADDED 2026-09-14 (v12). Must come AFTER every
 		# add_to_global_variable_list above -- it mirrors that registry

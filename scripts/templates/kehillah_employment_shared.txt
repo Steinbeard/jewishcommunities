@@ -1,4 +1,45 @@
 
+# Native dismissals use the revoke hook. Cleanup and migrating households can also revoke posts.
+kehillah_employment_hold_vacancy_effect = {
+ if = {
+  limit = {
+   is_ai = no
+   NOT = { has_variable = kehillah_business_refreshing }
+   scope:employee ?= { NOT = { has_character_flag = kehillah_household_migrating } }
+  }
+  primary_title ?= { set_variable = $HELD_VACANCY$ }
+ }
+}
+
+kehillah_employment_release_vacancy_effect = {
+ primary_title ?= {
+  if = { limit = { has_variable = $HELD_VACANCY$ } remove_variable = $HELD_VACANCY$ }
+ }
+}
+
+kehillah_employment_fill_vacancy_effect = {
+ if = {
+  limit = {
+   NOT = { employs_court_position = $POSITION$ }
+   primary_title ?= { NOT = { has_variable = $HELD_VACANCY$ } }
+  }
+  court_position_type:$POSITION$ = { save_scope_as = ke_job_position_type }
+  clear_saved_scope = ke_job_candidate
+  ordered_court_position_candidate = {
+   court_position_type = scope:ke_job_position_type
+   limit = { NOT = { kehillah_employment_studying_or_trading_trigger = yes } }
+   order_by = aptitude_score:$POSITION$
+   max = 1
+   check_range_bounds = no
+   save_scope_as = ke_job_candidate
+  }
+  if = {
+   limit = { exists = scope:ke_job_candidate }
+   appoint_court_position = { recipient = scope:ke_job_candidate court_position = scope:ke_job_position_type }
+  }
+ }
+}
+
 # Refresh has no money/practice side effects. Existing business refresh owns goods/site cleanup.
 kehillah_employment_refresh_effect = {
  if = { limit = { kehillah_employment_enabled_trigger = yes government_has_flag = government_is_kehillah exists = primary_title }
@@ -12,7 +53,7 @@ kehillah_employment_refresh_effect = {
    if = { limit = { NOT = { kehillah_employment_has_job_trigger = yes } } kehillah_employment_clear_badges_effect = yes }
   }
   # A new community starts at work: one staffing pass the first time it is seen.
-  if = { limit = { primary_title = { NOT = { has_variable = kehillah_employment_started } } }
+  if = { limit = { NOT = { has_global_variable = kehillah_start_staffing_deferred } primary_title = { NOT = { has_variable = kehillah_employment_started } } }
    primary_title = { set_variable = kehillah_employment_started }
    if = { limit = { primary_title = { NOT = { has_variable = kehillah_employment_manual_staffing } } } kehillah_employment_auto_staff_effect = yes }
   }

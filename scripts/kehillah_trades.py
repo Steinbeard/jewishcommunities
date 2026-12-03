@@ -249,7 +249,7 @@ def main():
             loc.append(f' {k}_domicile_building_desc:0 "{t["descs"][min(i, len(t["descs"]) - 1)]}"')
     (ROOT / "localization/english/kehillah_trades_l_english.yml").write_text("\n".join(loc) + "\n", encoding="utf-8", newline="\n")
 
-    # Three hand-maintained per-business lists (the household rule's UI): add
+    # Two hand-maintained per-business lists: add
     # each trade after the Provisioner, its last entry, once.
     def after_provisioner(path, line_for, encoding="utf-8-sig"):
         p = ROOT / path
@@ -260,7 +260,6 @@ def main():
         if missing:
             text = text.replace(anchor_line, anchor_line + "\n" + "\n".join(missing), 1)
             p.write_text(text, encoding=encoding, newline="\n")
-    after_provisioner("gui/window_domicile.gui", lambda k: f"kehillah_business_inspector_{k} = {{}}")
     after_provisioner("common/scripted_effects/kehillah_business_advice_effects.txt",
                       lambda k: f"else_if = {{ limit = {{ kehillah_business_{k}_appointment_available_trigger = yes }} open_appoint_court_position_window = kehillah_business_{k}_position }}")
     after_provisioner("common/customizable_localization/kehillah_business_advice_custom_loc.txt",

@@ -137,7 +137,7 @@ class BusinessPositionsTest(unittest.TestCase):
         self.assertNotIn("Localize(Concatenate", gui)
         for b in BUSINESSES:
             self.assertIn(f"GetCourtPositionType('kehillah_business_{b['key']}_position').OpenAppointWindow(DomicileWindow.GetCharacter.Self)", gui)
-            self.assertIn(f"kehillah_business_inspector_{b['key']} = {{}}", domicile)
+            self.assertNotIn(f"kehillah_business_inspector_{b['key']} = {{}}", domicile)
             # 2026-11-29: status no longer sits beside the name in the building tooltip header.
             self.assertNotIn(f"kehillah_business_pin_{b['key']} = {{}}", domicile)
         self.assertIn("kehillah_businesses_summary", domicile)

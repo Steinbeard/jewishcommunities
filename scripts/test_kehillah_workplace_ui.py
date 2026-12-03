@@ -49,6 +49,44 @@ class WorkplaceUI(unittest.TestCase):
         # The only gameplay action is the auto-staffing toggle (2026-12-01).
         self.assertEqual(text.count('.Execute('), text.count("GetScriptedGui('kehillah_employment_auto_staffing').Execute("))
 
+    def test_equal_height_rows_show_each_input_with_market_status(self):
+        text = self.ui['gui']
+        loc = self.ui['loc']
+        self.assertEqual(text.count('size = { 512 74 }'), len(employment.ROLES))
+        self.assertEqual(loc['kehillah_wp_dyers_input_0'], 'Fabrics')
+        self.assertEqual(loc['kehillah_wp_dyers_input_1'], 'Dyes')
+        for color in ('#P', '#color_yellow', '#N'):
+            self.assertIn(f'text = "kehillah_wp_dyers_input_1" using = Font_Size_Small default_format = "{color}"', text)
+        self.assertIn('GetUnfulfilledNeedForCategory', loc['kehillah_wp_dyers_input_0_coverage'])
+        self.assertIn('GetNetBalanceMagnitudeForGood', loc['kehillah_wp_dyers_input_1_coverage'])
+        self.assertIn('units of total demand covered', loc['kehillah_wp_dyers_input_1_coverage'])
+        self.assertIn('The workshop needs 5 units', loc['kehillah_wp_dyers_input_1_tt'])
+        self.assertIn('GetSurplusForGood', loc['kehillah_wp_dyers_input_1_spare_partial'])
+        self.assertIn('kehillah_wp_trade_good_dyes_spare_5', loc['kehillah_wp_dyers_input_1_tt'])
+        self.assertIn("GetCharacterEmployedAs('kehillah_business_dyers_position').IsValid", loc['kehillah_wp_dyers_input_1_tt'])
+        self.assertIn('kehillah_employment_dyers_supply_gold_pct_value', loc['kehillah_wp_dyers_input_gold_line'])
+        self.assertNotIn('kehillah_wp_winery_input_0', loc)
+        self.assertIn("GetBuildingType('kehillah_qd_ws_dyers_01').GetNeedsAtProvince", text)
+        self.assertIn("GetBuildingType('kehillah_qd_ws_dyers_02').GetNeedsAtProvince", text)
+        self.assertIn("GetBuildingType('kehillah_qd_market_02').GetNeedsAtProvince", text)
+        self.assertIn('hbox = { position = { 114 0 } size = { 36 19 } ignoreinvisible = yes', text)
+        self.assertIn('GUIBuildingNeedItem.GetCurrentlyConsumedAmount', text)
+        self.assertIn('$BUILDING_NEED_AMOUNT$', loc['kehillah_wp_dyers_input_1_delivery_tt'])
+        self.assertIn('kehillah_wp_dyers_input_gold_line', loc['kehillah_wp_dyers_input_1_delivery_tt'])
+        self.assertIn('has_building = kehillah_qd_ws_dyers_02', self.ui['guis'])
+
+    def test_experience_stage_has_its_own_xp_rate_and_gold_tooltip(self):
+        text = self.ui['gui']
+        tip = self.ui['loc']['kehillah_wp_dyers_experience']
+        self.assertIn('text = "kehillah_wp_dyers_experience_stage"', text)
+        self.assertIn('name = "kehillah_wp_aptitude_hover" position = { 45 31 } size = { 76 20 } alwaystransparent = no', text)
+        self.assertIn('name = "kehillah_wp_experience_hover" position = { 125 31 } size = { 59 20 } alwaystransparent = no', text)
+        self.assertIn('tooltip = "kehillah_wp_dyers_experience"', text)
+        self.assertIn('dyers_experience_value', tip)
+        self.assertIn('dyers_monthly_xp_value', tip)
+        self.assertIn('dyers_experience_gold_pct_value', tip)
+        self.assertNotIn('Gold from experience', self.ui['loc']['kehillah_wp_tutor_experience'])
+
     def test_rows_show_actual_contribution_when_staffed_and_a_forecast_when_vacant(self):
         loc = self.ui['loc']
         self.assertIn('kehillah_employment_market_gold_value', loc['kehillah_wp_market_now'])
@@ -122,13 +160,23 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('scrollbox = { size = { 536 330 }', text)
         # 2026-12-02: no picture; counts, the balance bar and three pillar cards.
         self.assertNotIn('gdp_artisans_street', text)
-        self.assertIn('widget = { position = { 0 37 } size = { 304 89 }', text)
-        self.assertIn('widget = { position = { 314 37 } size = { 198 89 }', text)
+        self.assertIn('size = { 248 89 } background = { using = Background_Area }', text)
+        self.assertIn('kehillah_wp_expenses_value', self.ui['loc']['kehillah_wp_ledger_expenses_amount'])
+        self.assertIn('subtract = kehillah_employment_retained_value', self.ui['values'])
+        for term in ('wages', 'upkeep', 'giving'):
+            self.assertIn(f'kehillah_employment_{term}_value', self.ui['loc']['kehillah_wp_expenses_tt'])
+        self.assertNotIn('kehillah_wp_ledger_relief_amount', text)
+        self.assertIn('widget = { position = { 0 37 } size = { 248 89 }', text)
+        self.assertIn('widget = { position = { 264 37 } size = { 248 89 }', text)
         self.assertIn('blockoverride "scrollbox_margins" { margin = { 0 3 } margin_right = 12 }', text)
         self.assertNotIn('layoutstretchfactor_horizontal', text)
         # The three pillar cards, then one per pillar icon on a filled row.
         icons = sum(len(ui.moves(r)) for r in employment.ROLES)
         self.assertEqual(text.count('widget_value_breakdown_tooltip'), 3 + icons)
+        for term, label in ui.PILLARS:
+            heading = f'kehillah_wp_{term}_breakdown_heading'
+            self.assertIn(f'blockoverride "header_text" {{ text = "{heading}" }}', text)
+            self.assertEqual(self.ui['loc'][heading], f'#{ui.COLOURS[term]} {label}#!')
         self.assertEqual(text.count('button = { size = { 512 34 }'), len(GROUPS))
         self.assertEqual(text.count('gfx/interface/icons/kehillah_workplaces/kehillah_wp_'), len(GROUPS))
         self.assertIn('RepeatedItem(', text)

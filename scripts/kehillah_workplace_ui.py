@@ -4,10 +4,14 @@ Called by kehillah_employment.py. GUI selections/folds live in VariableSystem,
 never in save-game economy variables. No treasury, practice or hiring effects.
 """
 import re
+from functools import reduce
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = 'DomicileWindow.GetCharacter'
+MARKET = 'TradeMarket'
+MARKET_SCOPE = 'domicile.domicile_location.barony.trade_market'
+ZERO = "'(CFixedPoint)0'"
 GROUPS = {
     'market': ('Market', 'kehillah_market_stalls_01'),
     'craft': ('Craft Row', 'kehillah_workshops_01'),
@@ -159,7 +163,9 @@ def pillar_icons(role, working):
     for term in moves(role):
         value = f'kehillah_employment_{k}_{term}_value'
         out += (f'  widget = {{ position = {{ {filled_x} {LINE_Y} }} size = {{ 50 20 }} visible = "[{working}]"\n'
-                f'   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown(\'{value}\')]" }} }}\n'
+                f'   tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown(\'{value}\')]"\n'
+                f'    blockoverride "header_text" {{ text = "kehillah_wp_{term}_breakdown_heading" }}\n'
+                f'   }} }}\n'
                 f'   icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
                 f'   text_single = {{ position = {{ 21 0 }} size = {{ 29 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_{term}_now" using = Font_Size_Small }}\n'
                 f'  }}\n'
@@ -210,13 +216,152 @@ def leader_heads(role, working):
 '''
 
 
-def row(role):
-    """One fixed row per job (56 tall). Filling or emptying it never moves the row."""
+def workshop_input_models(role):
+    from kehillah_employment import workshop_of
+    from kehillah_quarter_mirror import TRACKS, chain_keys, workshop_keys
+
+    shop = workshop_of(role['position'])
+    sources = workshop_keys(shop) if shop and shop['inputs'] else []
+    if role['id'] == 'market':
+        market_track = next(track for track in TRACKS if track['key'] == 'market')
+        sources = [key for key, needs in zip(chain_keys(market_track), market_track['needs'])
+                   if any(good == 'trade_category_cereals' for good, _ in needs)]
+    working = f"{OWNER}.GetCharacterEmployedAs('{role['position']}').IsValid"
+    province = OWNER + '.GetDomicile.GetLocation'
+    result = []
+    for building in sources:
+        check = 'kehillah_wp_' + building + '_exists'
+        model = f"GetBuildingType('{building}').GetNeedsAtProvince({province})"
+        visible = f'And3({working}, {shown(check)}, Not(IsDataModelEmpty({model})))'
+        result.append((building, check, model, visible))
+    return result
+
+
+def input_label(key, tooltip, condition, style, width):
+    return (f' text_single = {{ size = {{ {width} 19 }} autoresize = no align = left|nobaseline '
+            f'text = "{key}" using = Font_Size_Small default_format = "{style}" '
+            f'visible = "[{condition}]" tooltip = "{tooltip}" using = tooltip_se }}')
+
+
+def input_row(role, market_status):
+    from kehillah_employment import good_name, role_input_requirements
+    inputs = role_input_requirements(role)
+    if not inputs:
+        return ''
+    k = role['id']
+    widgets = [' text_single = { size = { 54 19 } autoresize = no align = left|nobaseline text = "kehillah_wp_inputs_label" using = Font_Size_Small default_format = "#weak" }']
+    models = workshop_input_models(role)
+    fallback = None
+    if models:
+        shown_native = (visible for _, _, _, visible in models)
+        any_native = reduce(lambda first, second: f'Or({first}, {second})', shown_native)
+        fallback = f'Not({any_native})'
+    market_exists = shown('kehillah_wp_input_market_exists')
+    x = 54
+    for index, (token, _) in enumerate(inputs):
+        key = f'kehillah_wp_{k}_input_{index}'
+        # Reserve space for the input's English label, then a short gap.
+        width = len(good_name(token)) * 7 + 8
+        full, some = market_status[index]
+        start = f' visible = "[{fallback}]"' if fallback else ''
+        widgets.append(f' widget = {{ position = {{ {x} 0 }} size = {{ {width} 19 }}{start}')
+        for condition, style in (
+            (f'And({market_exists}, {full})', '#P'),
+            (f'And3({market_exists}, Not({full}), {some})', '#color_yellow'),
+            (f'And3({market_exists}, Not({full}), Not({some}))', '#N'),
+            (f'Not({market_exists})', '#weak'),
+        ):
+            widgets.append(input_label(key, key + '_tt', condition, style, width))
+        widgets.append(' }')
+        category = not token.startswith('trade_good_')
+        if category and not token.startswith('trade_category_'):
+            token = 'trade_category_' + token
+        kind = 'TradeGoodCategory' if category else 'TradeGoodType'
+        match = f"ObjectsEqual(GUIBuildingNeedItem.Get{kind}.Self, Get{kind}('{token}').Self)"
+        match = f"And({'GUIBuildingNeedItem.IsCategoryNeed' if category else 'Not(GUIBuildingNeedItem.IsCategoryNeed)'}, {match})"
+        for _, _, model, visible in models:
+            widgets.append(f''' hbox = {{ position = {{ {x} 0 }} size = {{ {width} 19 }} ignoreinvisible = yes
+  visible = "[{visible}]" datamodel = "[{model}]"
+  item = {{ widget = {{ size = {{ {width} 19 }} visible = "[{match}]"
+{input_label(key, key + '_delivery_tt', 'GUIBuildingNeedItem.IsCompletelyFilled', '#P', width)}
+{input_label(key, key + '_delivery_tt', "And(Not(GUIBuildingNeedItem.IsCompletelyFilled), GreaterThan_CFixedPoint(GUIBuildingNeedItem.GetCurrentlyConsumedAmount, " + ZERO + "))", '#color_yellow', width)}
+{input_label(key, key + '_delivery_tt', "And(Not(GUIBuildingNeedItem.IsCompletelyFilled), Not(GreaterThan_CFixedPoint(GUIBuildingNeedItem.GetCurrentlyConsumedAmount, " + ZERO + ")))", '#N', width)}
+  }} }}
+ }}''')
+        x += width + 3
+    return ' kehillah_workplace_input_strip = { position = { 46 51 } size = { 458 19 }\n' + '\n'.join(widgets) + '\n }\n'
+
+
+def input_market_text(role, loc, checks):
+    from kehillah_employment import good_name, role_input_requirements
+
+    def market_check(token, suffix, condition):
+        key = f'kehillah_wp_{token}_{suffix}'
+        checks[key] = block(key, f'scope = character\nis_shown = {{ exists = {MARKET_SCOPE} {MARKET_SCOPE} = {{ {condition} }} }}')
+        return shown(key)
+
+    working = f"{OWNER}.GetCharacterEmployedAs('{role['position']}').IsValid"
+    checks['kehillah_wp_input_market_exists'] = block('kehillah_wp_input_market_exists',
+        f'scope = character\nis_shown = {{ exists = {MARKET_SCOPE} }}')
+    states = []
+    for index, (token, amount) in enumerate(role_input_requirements(role)):
+        key = f"kehillah_wp_{role['id']}_input_{index}"
+        label = good_name(token).capitalize()
+        category = not token.startswith('trade_good_')
+        if category and not token.startswith('trade_category_'):
+            token = 'trade_category_' + token
+        target = ('trade_good_category:' if category else 'trade_good_type:') + token
+        surplus = 'trade_category_surplus' if category else 'trade_good_surplus'
+        spare = market_check(token, 'spare', f'{surplus} = {{ target = {target} value > 0 }}')
+        enough = (market_check(token, f'spare_{amount}', f'{surplus} = {{ target = {target} value >= {amount} }}')
+                  if amount else spare)
+        if category:
+            good = f"GetTradeGoodCategory('{token}')"
+            demand = f'{MARKET}.GetNeedForCategory({good})'
+            shortage = f'{MARKET}.GetUnfulfilledNeedForCategory({good})'
+        else:
+            good = f"GetTradeGoodType('{token}')"
+            demand = f'{MARKET}.GetTradeBalanceForGood({good}).GetNeed'
+            lacks = market_check(token, 'shortage', f'trade_good_unfulfilled_need = {{ target = {target} value > 0 }}')
+            shortage = f'Select_CFixedPoint({lacks}, {MARKET}.GetNetBalanceMagnitudeForGood({good}), {ZERO})'
+
+        active = f'And({working}, GreaterThan_CFixedPoint({demand}, {ZERO}))'
+        met = f'Not(GreaterThan_CFixedPoint({shortage}, {ZERO}))'
+        partial = f'LessThan_CFixedPoint({shortage}, {demand})'
+        full = f'Or(And({active}, {met}), And(Not({active}), {enough}))'
+        some = f'Or(And({active}, {partial}), And(Not({active}), {spare}))'
+        states.append((full, some))
+        loc[key] = label
+
+        covered = f'Subtract_CFixedPoint({demand}, {shortage})'
+        forecast = f"Select_CString({enough}, '{key}_spare_full', Select_CString({spare}, '{key}_spare_partial', '{key}_spare_none'))"
+        details = f"Select_CString({active}, '{key}_coverage', {forecast})"
+        required = f'\nThe workshop needs {amount} units.' if amount else ''
+        effect = f"[AddLocalizationIf({working}, 'kehillah_wp_{role['id']}_input_gold_line')]" if earns(role) else ''
+        loc[key + '_tt'] = (f"#T {label}#!{required}\n"
+                            f"[SelectLocalization({shown('kehillah_wp_input_market_exists')}, {details}, 'kehillah_wp_input_no_market')]{effect}")
+        loc[key + '_delivery_tt'] = (f"#T {label}#!\n$BUILDING_NEED_AMOUNT$ supplied in "
+                                     f"[{OWNER}.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip].{effect}")
+        loc[key + '_coverage'] = f"[{covered}|1]/[{demand}|1] units of total demand covered in [{MARKET}.GetName]."
+        loc[key + '_spare_full'] = (f"[{MARKET}.GetName] has enough spare supply for this post." if amount
+                                    else f"[{MARKET}.GetName] has spare supply.")
+        loc[key + '_spare_partial'] = (f"[{MARKET}.GetName] has some spare supply, less than the {amount} units this workshop needs."
+                                       if amount else loc[key + '_spare_full'])
+        loc[key + '_spare_none'] = f"[{MARKET}.GetName] has no spare supply."
+        if not category:
+            remaining = f"[{MARKET}.GetSurplusForGood({good})|1]"
+            for state in ('full', 'partial'):
+                loc[f'{key}_spare_{state}'] += f"\n{remaining} units available."
+    return states
+
+
+def row(role, market_status):
+    """Align all jobs, including vacancies and jobs with no inputs."""
     k, pos = role['id'], role['position']
     employee = f"{OWNER}.GetCharacterEmployedAs('{pos}')"
     working = f'{employee}.IsValid'
     return f'''widget = {{
- size = {{ 512 56 }} visible = "[{shown('kehillah_employment_'+k+'_visible')}]"
+ size = {{ 512 74 }} visible = "[{shown('kehillah_employment_'+k+'_visible')}]"
  background = {{ using = Background_Area }}
  widget = {{ position = {{ 0 0 }} size = {{ 250 56 }} tooltip = "kehillah_employment_{k}_tt"
   icon = {{ position = {{ 10 14 }} size = {{ 28 28 }} texture = "gfx/interface/icons/court_position_types/{pos}.dds" }}
@@ -228,17 +373,19 @@ def row(role):
   datacontext = "[{employee}]"
   datacontext = "[{employee}.GetHeldCourtPositionByType(GetCourtPositionType('{pos}').Self)]"
   portrait_head_small = {{ position = {{ 0 3 }} scale = 0.55 }}
-  text_single = {{ position = {{ 52 7 }} size = {{ 130 22 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
-  # 2026-12-02 (Daniel): vanilla's coloured aptitude level, as the Court window
-  # shows it, with vanilla's aptitude breakdown; then the stage in this trade.
-  text_single = {{ position = {{ 52 30 }} size = {{ 130 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_{k}_holder" using = Font_Size_Small
+  text_single = {{ position = {{ 45 6 }} size = {{ 136 24 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
+  widget = {{ name = "kehillah_wp_aptitude_hover" position = {{ 45 31 }} size = {{ 76 20 }} alwaystransparent = no using = tooltip_se
+   text_single = {{ size = {{ 76 20 }} autoresize = no alwaystransparent = yes align = left|nobaseline text = "kehillah_wp_{k}_holder" using = Font_Size_Small }}
    tooltipwidget = {{ court_position_aptitude_breakdown_tooltip = {{ datacontext = "[CourtPosition.GetAptitudeTooltip]"
     blockoverride "header_text" {{ text = "COURT_POSITION_aptitude_description_position" }}
     blockoverride "modifier_list" {{ text = "[CourtPosition.GetEmployerBonuses]" }}
    }} }}
   }}
+  widget = {{ name = "kehillah_wp_experience_hover" position = {{ 125 31 }} size = {{ 59 20 }} alwaystransparent = no tooltip = "kehillah_wp_{k}_experience" using = tooltip_se
+   text_single = {{ size = {{ 59 20 }} autoresize = no alwaystransparent = yes align = left|nobaseline text = "kehillah_wp_{k}_experience_stage" using = Font_Size_Small default_format = "#low" }}
+  }}
  }}
-{leader_heads(role, working)} text_single = {{ position = {{ 262 17 }} size = {{ 120 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[{vacant_visible(role, working)}]" }}
+{input_row(role, market_status)}{leader_heads(role, working)} text_single = {{ position = {{ 262 17 }} size = {{ 120 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[{vacant_visible(role, working)}]" }}
  button_standard = {{ position = {{ 396 13 }} size = {{ 108 30 }} visible = "[Not({working})]" enabled = "[{OWNER}.IsLocalPlayer]" text = "kehillah_wp_appoint"
   onclick = "[GetCourtPositionType('{pos}').OpenAppointWindow({OWNER}.Self)]"
  }}
@@ -277,11 +424,11 @@ widget = { visible = "[IsDataModelEmpty(Title.MakeScope.GetList('kehillah_yeshiv
 '''
 
 
-def section(key, members):
+def section(key, members, market_status):
     """One-line building header (34 tall): fold arrow, glyph, name and staffing,
     then its taxes and coloured pillar totals on the right."""
     fold = f"GetVariableSystem.Exists('kehillah_wp_fold_{key}')"
-    rows = ''.join(row(r) for r in members)
+    rows = ''.join(row(r, market_status.get(r['id'], [])) for r in members)
     if key == 'yeshiva':
         rows += STUDENTS
     return f'''vbox = {{ spacing = 2 ignoreinvisible = yes visible = "[{shown('kehillah_wp_'+key+'_any')}]"
@@ -298,10 +445,13 @@ def section(key, members):
 
 
 def build(roles):
+    from kehillah_employment import role_input_requirements
     groups = group_roles(roles)
     values = ''
     guis = ''
     custom = ''
+    input_checks = {}
+    input_states = {}
 
     def money(key):
         return f"[{OWNER}.MakeScope.ScriptValue('{key}')|2] [gold_i]"
@@ -321,15 +471,16 @@ def build(roles):
             +'\n\nAlso occupied, without a post:\nYeshiva students: '+num('kehillah_employment_students_value')+'\nTraders on routes: '+num('kehillah_employment_traders_value'),
         'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post, study or route: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to see who they are#!',
         'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
-        'kehillah_wp_net': f"[{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2] [gold_i]",
-        'kehillah_wp_balance_label': 'Net gold per month',
-        'kehillah_wp_net_tt': ('#T The community’s funds, each month#!'
+        'kehillah_wp_net': f"[{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2]",
+        'kehillah_wp_monthly_gold': 'Monthly gold',
+        'kehillah_wp_balance_label': 'Work balance',
+        'kehillah_wp_net_tt': ('#T Estimated monthly work balance#!'
                                '\nCommunal taxes from trades: #P +'+money('kehillah_employment_gold_value')+'#!'
                                '\nSalaries of communal officials: #N −'+money('kehillah_employment_wages_value')+'#!'
                                '\nBasic needs, '+num('kehillah_employment_adults_value')+' adults: #N −'+money('kehillah_employment_upkeep_value')+'#!'
                                '\nRelief that ma’aser doesn’t cover: #N −'+money('kehillah_employment_giving_value')+'#!'
                                '\n\n#T Ma’aser#! is not the community’s money. Trading households give a tenth of their earnings ('+money('kehillah_employment_maaser_value')+') straight to the poor. It pays relief for those without work ('+money('kehillah_employment_relief_value')+') before the community has to.'
-                               '\n#weak Settled each quarter.#!'),
+                               '\n#weak Work income accrues monthly; these expenses are paid quarterly as funds allow. Building income, tribute and other income or expenses are not included.#!'),
         'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month.',
         'kehillah_wp_expenses_tt': ("#T Monthly expenses#!\n"
             "Salaries: "+money('kehillah_employment_wages_value')+"\n"
@@ -344,7 +495,7 @@ def build(roles):
         'kehillah_wp_pillar_greatness': '#color_yellow +'+sv('kehillah_employment_greatness_value')+'#!',
         'kehillah_wp_pillar_stability': '#color_light_blue +'+sv('kehillah_employment_stability_value')+'#!',
         'kehillah_wp_auto': 'Let residents fill vacant posts',
-        'kehillah_wp_auto_tt': 'Each quarter, residents without work take the open post that suits them best. Posts you fill by hand are left alone.',
+        'kehillah_wp_auto_tt': 'Each quarter, vacant posts go to the available residents with the highest aptitude for each job. If you dismiss someone, that post stays vacant until you appoint a replacement.',
         'kehillah_wp_vacant': 'Vacant',
         'kehillah_wp_appoint': 'Appoint',
         'kehillah_wp_commitment': 'Between appointments',
@@ -372,18 +523,23 @@ def build(roles):
         'kehillah_wp_student_here': 'Studying here',
         'kehillah_wp_student_away': '#weak Away from the yeshiva#!',
     }
+    loc.update({
+        'kehillah_wp_inputs_label': 'Inputs',
+        'kehillah_wp_input_no_market': 'Market supply data is unavailable here.',
+    })
     # Native breakdown lines (desc keys in kehillah_employment.py; 2026-12-01).
     loc.update({
         'kehillah_wp_bd_experience': 'Experience in this trade',
         'kehillah_wp_bd_diligent': '$trait_diligent$',
         'kehillah_wp_bd_supplies': 'Supplies',
         'kehillah_wp_bd_productivity': 'Wages paid last quarter',
-        'kehillah_wp_bd_effectiveness': 'Worker’s effectiveness',
+        'kehillah_wp_bd_local_custom': 'Local customers',
+        'kehillah_wp_bd_effectiveness': 'Work effectiveness',
         'kehillah_wp_bd_earnings': 'Earnings (100 per [gold_i] a month)',
         'kehillah_wp_bd_base_gold': 'Trade and premises',
-        'kehillah_wp_bd_base_affluence': 'The work itself',
-        'kehillah_wp_bd_base_greatness': 'The work itself',
-        'kehillah_wp_bd_base_stability': 'The work itself',
+        'kehillah_wp_bd_base_affluence': 'Base contribution',
+        'kehillah_wp_bd_base_greatness': 'Base contribution',
+        'kehillah_wp_bd_base_stability': 'Base contribution',
         'kehillah_wp_bd_base_care': 'The work itself',
     })
     for r in roles:
@@ -406,7 +562,8 @@ def build(roles):
         loc['kehillah_wp_'+key+'_money'] = ('+'+money(f'kehillah_wp_{key}_gold_value')) if taxed else ''
         for term, name in PILLARS:
             loc[f'kehillah_wp_{key}_{term}_total'] = f"#{COLOURS[term]} +"+sv(f'kehillah_wp_{key}_{term}_value')+'#!'
-            loc[f'kehillah_wp_{key}_{term}_tt'] = f'{name} from {GROUPS[key][0]}: #P +'+sv(f'kehillah_wp_{key}_{term}_value')+'#!'
+            loc[f'kehillah_wp_{key}_{term}_tt'] = (f"#{COLOURS[term]} {name}#! from {GROUPS[key][0]} "
+                                                   f"#{COLOURS[term]} +{sv(f'kehillah_wp_{key}_{term}_value')}#!")
         loc['kehillah_wp_'+key+'_tt'] = ('#T '+GROUPS[key][0]+'#!\n'+sv(f'kehillah_wp_{key}_staffed_value')+' of '+sv(f'kehillah_wp_{key}_built_value')+' posts filled'
             + (('\nCommunal taxes: #P +'+money(f'kehillah_wp_{key}_gold_value')+'#!/month') if taxed else '')
             + ''.join(f'\n{name}: #P +'+sv(f'kehillah_wp_{key}_{term}_value')+'#!' for term, name in PILLARS if term in moves))
@@ -424,9 +581,32 @@ text = { trigger = { always = yes } localization_key = kehillah_wp_student_away 
     for r in roles:
         k = r['id']
         loc['kehillah_wp_'+k+'_now'] = contribution(r)
+        if role_input_requirements(r):
+            input_states[k] = input_market_text(r, loc, input_checks)
+            for building, check, _, _ in workshop_input_models(r):
+                input_checks[check] = block(check, f'''scope = character
+is_shown = {{ domicile.domicile_location ?= {{ any_built_regular_district = {{
+ district_type = district_type:kehillah_jewish_quarter_district
+ has_building = {building}
+}} }} }}''')
+            if earns(r):
+                reason = 'Combined input effect' if len(input_states[k]) > 1 else 'Input effect'
+                loc[f'kehillah_wp_{k}_input_gold_line'] = (
+                    f"\n{reason} [{OWNER}.MakeScope.ScriptValue('kehillah_employment_{k}_supply_gold_pct_value')|+=2]% of base gold.")
         loc['kehillah_wp_'+k+'_open'] = vacancy(r)
-        loc['kehillah_wp_'+k+'_experience'] = "Experience: [Character.MakeScope.ScriptValue('kehillah_employment_"+k+"_experience_value')|0]/100. Experienced from 32, Master from 80."
-        values += block('kehillah_wp_'+k+'_base_income_value', 'value = '+(r.get('income_potential') or str(r['gold'])))
+        gold_effect = (f"\n\nGold from experience [{OWNER}.MakeScope.ScriptValue('kehillah_employment_{k}_experience_gold_pct_value')|+=2^]% of base"
+                       if earns(r) else '')
+        loc[f'kehillah_wp_{k}_experience'] = (
+            f"#T Experience · [Character.Custom('KehillahWorkplace{k.title()}Stage')]#!"
+            f"\n#V [Character.MakeScope.ScriptValue('kehillah_employment_{k}_experience_value')|1^] / 100#! XP"
+            f"\n#V [Character.MakeScope.ScriptValue('kehillah_employment_{k}_monthly_xp_value')|2^]#! XP/month #weak (gained quarterly)#!"
+            + gold_effect)
+        base_income = 'value = ' + (r.get('income_potential') or str(r['gold']))
+        # Each independent trade serves local customers. Specialist posts share
+        # their workshop's business and keep their existing income potential.
+        if earns(r) and not r.get('specialist'):
+            base_income += '\nadd = { value = kehillah_employment_trade_local_custom_month desc = kehillah_wp_bd_local_custom }'
+        values += block('kehillah_wp_'+k+'_base_income_value', base_income)
         grades = 'type = character\n'
         for grade, minimum in [('master', 80), ('experienced', 32)]:
             grades += f'text = {{ trigger = {{ kehillah_employment_{k}_experience_value >= {minimum} }} localization_key = kehillah_wp_{k}_stage_{grade} }}\n'
@@ -435,7 +615,8 @@ text = { trigger = { always = yes } localization_key = kehillah_wp_student_away 
         for grade in ['novice', 'experienced', 'master']:
             loc[f'kehillah_wp_{k}_stage_{grade}'] = grade.title()+" · [Character.MakeScope.ScriptValue('kehillah_employment_"+k+"_experience_value')|0]/100"
         # 2026-12-02: the row shows the holder's aptitude and stage together.
-        loc[f'kehillah_wp_{k}_holder'] = "[CourtPosition.GetAptitudeText|V] · [Character.Custom('KehillahWorkplace"+k.title()+"Stage')]"
+        loc[f'kehillah_wp_{k}_holder'] = "[CourtPosition.GetAptitudeText|V]"
+        loc[f'kehillah_wp_{k}_experience_stage'] = f"[Character.Custom('KehillahWorkplace{k.title()}Stage')]"
         for term, _ in PILLARS:
             loc[f'kehillah_wp_{k}_{term}_now'] = f"#{COLOURS[term]} +[{OWNER}.MakeScope.ScriptValue('kehillah_employment_{k}_{term}_value')|0]#!"
         base = 'kehillah_wp_'+k+'_base_income_value'
@@ -449,7 +630,9 @@ text = { trigger = { always = yes } localization_key = kehillah_wp_student_away 
     for grade in ['novice', 'experienced', 'master']:
         loc['kehillah_wp_stage_'+grade] = grade.title()
     for term, name in PILLARS:
-        loc['kehillah_wp_adds_'+term] = f'Adds {name} once someone holds the post; how much depends on their aptitude.'
+        heading = f"#{COLOURS[term]} {name}#!"
+        loc[f'kehillah_wp_{term}_breakdown_heading'] = heading
+        loc[f'kehillah_wp_adds_{term}'] = f'#T {heading}#!\nA worker in this post contributes to {name}.'
     # The Quarter tab is shared with the legacy household pane; its tooltip follows the rule.
     custom += block('KehillahEconomyTab', '''type = character
 text = { trigger = { kehillah_employment_enabled_trigger = yes } localization_key = kehillah_wp_tab_employment }
@@ -467,7 +650,8 @@ text = { trigger = { NOT = { kehillah_business_worker_trigger = yes } } localiza
 text = { trigger = { has_variable = kehillah_post_assignment_cooldown } localization_key = kehillah_wp_commitment }
 text = { trigger = { always = yes } localization_key = kehillah_employment_available_state fallback = yes }''')
     # Buildings keep one fixed order; staffing a job never reorders sections or rows.
-    grouped = ''.join(section(key, members) for key, members in groups.items())
+    guis += ''.join(input_checks.values())
+    grouped = ''.join(section(key, members, input_states) for key, members in groups.items())
     source = (ROOT/'scripts/templates/kehillah_workplace_gui.txt').read_text(encoding='utf-8')
     source = source.replace('__GROUPS__', grouped)
     values += block('kehillah_wp_expenses_value',
@@ -476,19 +660,19 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
     for index, (name, label, value, tooltip) in enumerate(LEDGER_ENTRIES):
         loc[f'kehillah_wp_ledger_{name}_label'] = label
         loc[f'kehillah_wp_ledger_{name}_amount'] = num(value, '2')
-        y = 38 + index * 23
-        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 284 23 }} tooltip = "{tooltip}"
-    text_single = {{ position = {{ 0 0 }} size = {{ 178 23 }} autoresize = no align = left|nobaseline text = "kehillah_wp_ledger_{name}_label" using = Font_Size_Small alwaystransparent = yes }}
-    text_single = {{ position = {{ 178 0 }} size = {{ 106 23 }} autoresize = no align = right|nobaseline text = "kehillah_wp_ledger_{name}_amount" using = Font_Size_Small alwaystransparent = yes }}
+        y = 45 + index * 22
+        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 226 22 }} tooltip = "{tooltip}"
+    text_single = {{ position = {{ 26 0 }} size = {{ 126 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_ledger_{name}_label" using = Font_Size_Small alwaystransparent = yes }}
+    text_single = {{ position = {{ 152 0 }} size = {{ 74 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_ledger_{name}_amount" using = Font_Size_Small alwaystransparent = yes }}
    }}
 '''
     cards = ''
     for i, (term, colour, icon) in enumerate(PILLAR_CARDS):
-        cards += f'''   widget = {{ position = {{ 0 {23 + i * 22} }} size = {{ 198 22 }}
+        cards += f'''   widget = {{ position = {{ 10 {23 + i * 22} }} size = {{ 226 22 }}
     tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_{term}_value')]" }} }}
-    icon = {{ position = {{ 7 1 }} size = {{ 20 20 }} {icon} alwaystransparent = yes }}
-    text_single = {{ position = {{ 33 0 }} size = {{ 101 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_card_{term}" using = Font_Size_Small fontcolor = {{ {colour} 1 }} alwaystransparent = yes }}
-    text_single = {{ position = {{ 134 0 }} size = {{ 56 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_pillar_{term}" using = Font_Size_Medium alwaystransparent = yes }}
+    icon = {{ position = {{ 0 1 }} size = {{ 20 20 }} {icon} alwaystransparent = yes }}
+    text_single = {{ position = {{ 26 0 }} size = {{ 126 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_card_{term}" using = Font_Size_Small fontcolor = {{ {colour} 1 }} alwaystransparent = yes }}
+    text_single = {{ position = {{ 152 0 }} size = {{ 74 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_pillar_{term}" using = Font_Size_Medium alwaystransparent = yes }}
    }}
 '''
     source = source.replace('__LEDGER_ROWS__', ledger_rows.rstrip('\n')).replace('__PILLARS__', cards.rstrip('\n'))

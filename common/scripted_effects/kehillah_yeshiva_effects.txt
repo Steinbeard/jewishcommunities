@@ -21,7 +21,7 @@ kehillah_save_rosh_yeshiva_effect = {
 		}
 		else_if = {
 			# 2026-11-08: or a Karaite leader (kehillah_has_rosh_yeshiva_trigger).
-			limit = { kehillah_ordained_or_karaite_trigger = yes }
+			limit = { kehillah_can_head_own_yeshiva_trigger = yes }
 			save_scope_as = kehillah_rosh_yeshiva
 		}
 	}
@@ -82,17 +82,24 @@ kehillah_establish_yeshiva_effect = {
 		primary_title = { set_variable = { name = kehillah_yeshiva_specialization value = flag:parshanut } }
 	}
 
-	# A head. A Rav-leader heads it himself (leaving the seat empty);
+	# A qualified leader heads the academy (leaving the seat empty);
 	# otherwise the most learned qualified courtier is appointed.
 	if = {
 		limit = {
-			NOT = { has_trait = kehillah_rabbi_trait }
+			kehillah_can_head_own_yeshiva_trigger = no
 			NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
-			any_courtier = { kehillah_qualified_rosh_yeshiva_trigger = yes }
+			any_courtier = {
+				kehillah_qualified_rosh_yeshiva_courtier_trigger = yes
+				can_be_employed_as = rosh_yeshiva_kehillah_position
+			}
 		}
 		ordered_courtier = {
-			limit = { kehillah_qualified_rosh_yeshiva_trigger = yes }
+			limit = {
+				kehillah_qualified_rosh_yeshiva_courtier_trigger = yes
+				can_be_employed_as = rosh_yeshiva_kehillah_position
+			}
 			order_by = learning
+			max = 1
 			save_scope_as = kehillah_new_rosh_yeshiva
 		}
 		appoint_court_position = {
@@ -272,7 +279,7 @@ kehillah_seed_yeshiva_effect = {
 	kehillah_establish_yeshiva_effect = { FAME = $FAME$ }
 	if = {
 		limit = {
-			NOT = { has_trait = kehillah_rabbi_trait }
+			kehillah_can_head_own_yeshiva_trigger = no
 			NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
 		}
 		kehillah_save_courtier_culture_effect = { LEADER = scope:kehillah_leader } # 2026-11-10: local Jewish culture
@@ -284,7 +291,7 @@ kehillah_seed_yeshiva_effect = {
 			culture = scope:kehillah_courtier_culture
 			location = scope:kehillah_leader.domicile.domicile_location
 			random_traits = yes
-			gender_female_chance = 0
+			gender_female_chance = scope:kehillah_leader.kehillah_clergy_female_chance_value
 			trait = education_learning_4
 			trait = kehillah_rabbi_trait
 			learning = { 15 19 }

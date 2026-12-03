@@ -210,7 +210,8 @@ kehillah_business_{k}_staffed_trigger = {{
  }}
 }}
 """
-        candidate = f"""scope:employee = {{
+        clergy_requirement = "kehillah_officer_clergy_gender_trigger = yes " if k == "tutor" else ""
+        candidate = f"""{clergy_requirement}scope:employee = {{
  custom_tooltip = {{ text = kehillah_business_worker_tt kehillah_business_worker_trigger = yes }}
  is_courtier_of = scope:liege
  custom_tooltip = {{
@@ -329,11 +330,15 @@ kehillah_business_{k}_staffed_trigger = {{
         # Display names use actual native positions. Never read a missing cached operator.
         loc[pos] = b["title"]
         loc[pos + "_desc"] = f"Runs the {b['label']}. Any Jewish adult at court may take this post. A member of one of the community’s households also earns that household its livelihood."
+        if k == "tutor":
+            loc[pos + "_desc"] = "Teaches in the Beit Midrash. The faith's Clerical Gender doctrine determines eligibility."
         loc[f"kehillah_business_label_{k}"] = b["label"]
         loc[f"kehillah_business_{k}_vacant"] = "Vacant — no one eligible"
         loc[f"kehillah_business_{k}_ready"] = "Vacant — operator available"
         loc[f"kehillah_business_{k}_opportunity"] = f"Someone at court can fill the vacant post at the #high {b['label']}#!."
         loc[f"kehillah_business_{k}_appoint_tt"] = f"#T Appoint: {b['title']}#!\\nAny Jewish resident aged 16+, free and able to work. One post per person; relatives may hold different posts. A voluntary dismissal retains this person’s two-year commitment.\\n\\nRegistered families pool their commercial earnings with diminishing returns. Institutional work supports its own pillar. Residents outside a local household receive communal support when affordable; their purse is not household productive wealth.\\n\\n[ROOT.Char.Custom('KehillahBusiness{k.title()}Affiliation')]"
+        if k == "tutor":
+            loc[f"kehillah_business_{k}_appoint_tt"] = loc[f"kehillah_business_{k}_appoint_tt"].replace("Any Jewish resident aged 16+, free and able to work.", "Jewish residents aged 16+ who meet the faith's Clerical Gender doctrine and are free and able to work.")
         loc[f"kehillah_business_{k}_operating"] = f"[ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.GetShortUIName] · [ROOT.Char.GetPrimaryTitle.MakeScope.Var('kehillah_business_{k}_operator').Char.Custom('KehillahPost{k.title()}Stage')]"
         product = ", ".join(sorted({good_name(g) for row in b['track'] + b['extra'] for g in row['goods']}))
         # A post with no gold at any tier (the Scriptorium) never shows "0.00 gold".

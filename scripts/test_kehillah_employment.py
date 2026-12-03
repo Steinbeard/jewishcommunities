@@ -63,7 +63,9 @@ class EmploymentContracts(unittest.TestCase):
             aptitude = body(pos, 'aptitude')
             self.assertIn('# KE_EMP_BRANCH', aptitude)
             self.assertIn('else = {', aptitude)
-            self.assertIn('employer.kehillah_employment_productivity_value', aptitude)
+            self.assertIn(f"value = kehillah_employment_{role['id']}_personal_aptitude_value", aptitude)
+            self.assertNotIn('kehillah_employment_productivity_value', aptitude)
+            self.assertNotIn('kehillah_employment_supply_', aptitude)
             self.assertNotIn('scope:liege.kehillah_employment', aptitude)
 
     def test_old_salary_and_money_loops_are_guarded_together(self):
@@ -86,10 +88,117 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('kehillah_employment_practice_effect', q)
         self.assertNotIn('add_gold = kehillah_employment_gold_value', q)
 
+    def test_startup_staffing_runs_after_bookmark_setup_for_players_and_ai(self):
+        startup = body(read('common/on_action/kehillah_on_actions.txt'), 'kehillah_on_game_start')
+        self.assertLess(startup.index('kehillah_quarter_district_game_start_effect = yes'),
+                        startup.index('kehillah_employment_auto_staff_effect = yes'))
+        self.assertIn('kehillah_employment_manual_staffing', startup)
+        self.assertIn('set_global_variable = { name = kehillah_start_staffing_deferred', startup)
+        self.assertIn('remove_global_variable = kehillah_start_staffing_deferred', startup)
+        refresh = body(read('common/scripted_effects/kehillah_employment_effects.txt'), 'kehillah_employment_refresh_effect')
+        self.assertIn('NOT = { has_global_variable = kehillah_start_staffing_deferred }', refresh)
+        self.assertNotIn('id = kehillah_employment.2 days = 1', startup)
+
+    def test_working_conditions_affect_output_and_native_gold_tracks_personal_aptitude(self):
+        values = read('common/script_values/kehillah_employment_values.txt')
+        personal = body(values, 'kehillah_employment_dyers_personal_aptitude_value')
+        working = body(values, 'kehillah_employment_dyers_aptitude_value')
+        self.assertIn('kehillah_employment_dyers_experience_value', personal)
+        self.assertNotIn('supply_', personal)
+        self.assertIn('kehillah_employment_supply_workshop_dyers_value', working)
+        self.assertIn('kehillah_employment_productivity_value', working)
+        native_gold = body(values, 'kehillah_employment_shochet_native_gold_value')
+        self.assertIn('kehillah_employment_shochet_holder_aptitude_value', native_gold)
+        self.assertIn('kehillah_employment_shochet_personal_aptitude_value',
+                      body(values, 'kehillah_employment_shochet_holder_aptitude_value'))
+
+    def test_income_tooltips_attribute_actual_output_band_changes(self):
+        values = read('common/script_values/kehillah_employment_values.txt')
+        prefix = 'kehillah_employment_dyers_'
+        comparisons = {
+            'aptitude': ('personal_output', '1'),
+            'premises': ('premises_output', prefix + 'personal_output_value'),
+            'funding': ('funded_output', prefix + 'premises_output_value'),
+            'supply': ('quality', prefix + 'funded_output_value'),
+            'experience': ('quality', prefix + 'untrained_output_value'),
+        }
+        for key, (current, previous) in comparisons.items():
+            factor = body(values, prefix + key + '_gold_pct_value')
+            self.assertIn(f'value = {prefix}{current}_value', factor)
+            self.assertIn(f'subtract = {previous}', factor)
+        self.assertNotIn('dyers_experience_value', body(values, prefix + 'untrained_output_score'))
+        self.assertIn('divide = 3', body(values, prefix + 'monthly_xp_value'))
+        loc = read('localization/english/kehillah_employment_l_english.yml')
+        tip = next(line for line in loc.splitlines() if line.startswith(' kehillah_employment_dyers_tt:'))
+        self.assertIn("AddLocalizationIf(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_dyers_position').IsValid", tip)
+        factors = next(line for line in loc.splitlines() if line.startswith(' kehillah_employment_dyers_gold_factors:'))
+        self.assertIn('Missing inputs', factors)
+        self.assertNotIn('Effectiveness: x', tip)
+
+    def test_staffing_uses_native_eligibility_and_respects_dismissed_posts(self):
+        effects = read('common/scripted_effects/kehillah_employment_effects.txt')
+        auto_staff = body(effects, 'kehillah_employment_auto_staff_effect')
+        shared_helpers = effects[effects.index('\nkehillah_employment_hold_vacancy_effect = {'):]
+        vacancy = body(shared_helpers, 'kehillah_employment_fill_vacancy_effect')
+        candidate = body(vacancy, 'ordered_court_position_candidate')
+        self.assertIn('court_position_type:$POSITION$ = { save_scope_as = ke_job_position_type }', vacancy)
+        self.assertIn('court_position_type = scope:ke_job_position_type', candidate)
+        self.assertIn('order_by = aptitude_score:$POSITION$', candidate)
+        self.assertIn('NOT = { kehillah_employment_studying_or_trading_trigger = yes }', candidate)
+        self.assertIn('NOT = { employs_court_position = $POSITION$ }', vacancy)
+        self.assertIn('NOT = { has_variable = $HELD_VACANCY$ }', vacancy)
+        self.assertLess(vacancy.index('clear_saved_scope'), vacancy.index('ordered_court_position_candidate'))
+        hold = body(shared_helpers, 'kehillah_employment_hold_vacancy_effect')
+        self.assertIn('NOT = { has_variable = kehillah_business_refreshing }', hold)
+        self.assertIn('NOT = { has_character_flag = kehillah_household_migrating }', hold)
+        migration = body(read('common/scripted_effects/kehillah_household_effects.txt'), 'kehillah_household_migrate_effect')
+        self.assertLess(migration.index('add_character_flag = kehillah_household_migrating'),
+                        migration.index('kehillah_business_revoke_all_effect'))
+        self.assertLess(migration.index('kehillah_business_revoke_all_effect'),
+                        migration.index('remove_character_flag = kehillah_household_migrating'))
+
+        positions = '\n'.join(p.read_text(encoding='utf-8-sig') for p in (ROOT / 'common/court_positions/types').glob('kehillah_*.txt'))
+        for role in gen.ROLES:
+            post = role['position']
+            held = f'kehillah_employment_{role["id"]}_held_vacancy'
+            position = body(positions, post)
+            self.assertIn(f'POSITION = {post} HELD_VACANCY = {held}', auto_staff)
+            self.assertIn(f'hold_vacancy_effect = {{ HELD_VACANCY = {held} }}', body(position, 'on_court_position_revoked'))
+            for hook in ('received', 'vacated'):
+                self.assertIn(f'release_vacancy_effect = {{ HELD_VACANCY = {held} }}', body(position, f'on_court_position_{hook}'))
+
     def test_legacy_character_qualifications_survive(self):
         pos = body(read('common/court_positions/types/kehillah_officers.txt'), 'rosh_yeshiva_kehillah_position')
         self.assertIn('kehillah_ordained_or_karaite_trigger', pos)
         self.assertIn('always = no', body(read('common/court_positions/types/kehillah_officers.txt'), 'treasurer_kehillah_position'))
+
+    def test_gender_requirements_are_limited_to_designated_religious_posts(self):
+        prefix = 'common/court_positions/types/'
+        clergy_gate = 'kehillah_officer_clergy_gender_trigger = yes'
+        offices = read(prefix + 'kehillah_communal_offices.txt')
+        from kehillah_communal_offices import OFFICES, pos, position_block
+        clerical = {'shammash', 'synagogue_gabbai', 'bet_din_shamash', 'chazzan', 'darshan', 'maggid', 'resh_kallah', 'resh_sidra', 'kollel_head'}
+        for office in OFFICES:
+            eligible_by_doctrine = office['key'] in clerical
+            self.assertEqual(eligible_by_doctrine, clergy_gate in body(body(offices, pos(office)), 'valid_character'))
+            self.assertEqual(eligible_by_doctrine, clergy_gate in body(position_block(office), 'valid_character'))
+
+        minor = read(prefix + 'kehillah_minor_positions.txt')
+        self.assertIn('scope:employee = { is_female = yes }', body(body(minor, 'mikvah_attendant_kehillah_position'), 'valid_character'))
+        self.assertIn(clergy_gate, body(body(minor, 'sofer_kehillah_position'), 'valid_character'))
+        for filename, position in (('kehillah_officers.txt', 'rosh_yeshiva_kehillah_position'),
+                                   ('kehillah_adventurer_dayyan.txt', 'kehillah_adventurer_dayyan_position')):
+            self.assertIn(clergy_gate, body(body(read(prefix + filename), position), 'valid_character'))
+        for position in ('shochet_kehillah_position', 'gabbai_tzedakah_kehillah_position'):
+            self.assertNotIn(clergy_gate, body(body(minor, position), 'valid_character'))
+        businesses = read(prefix + 'kehillah_business_positions.txt')
+        self.assertIn(clergy_gate, body(body(businesses, 'kehillah_business_tutor_position'), 'valid_character'))
+        self.assertNotIn(clergy_gate, body(body(businesses, 'kehillah_business_copyists_position'), 'valid_character'))
+        self.assertIn('scope:liege.rite = { rite_has_allowed_gender_for_clergy = scope:employee }',
+                      body(read('common/scripted_triggers/kehillah_faith_practice_triggers.txt'), 'kehillah_officer_clergy_gender_trigger'))
+        search = body(read('common/scripted_triggers/kehillah_scripted_triggers.txt'), 'kehillah_rabbi_search_candidate_trigger')
+        self.assertIn('scope:kehillah_rabbi_seeker.rite = { rite_has_allowed_gender_for_clergy', search)
+        self.assertNotIn('kehillah_leadership_gender_eligible_trigger', search)
 
     def test_every_job_has_one_informational_badge_per_grade_and_own_xp(self):
         mods = read('common/modifiers/kehillah_employment_modifiers.txt')
@@ -185,6 +294,40 @@ class EmploymentContracts(unittest.TestCase):
             retained = gross*3 - (100-end)
             self.assertGreaterEqual(retained+1e-9,prior)
             prior = retained
+
+    def test_small_staffed_community_can_cover_its_costs(self):
+        values = read('common/script_values/kehillah_employment_values.txt')
+        businesses = read('common/script_values/kehillah_business_values.txt')
+
+        def number(source, key):
+            line = next(line for line in source.splitlines() if line.startswith(key + ' = '))
+            return float(line.split(' = ')[1])
+
+        def retained(adults, occupied, salaries, taxes):
+            wages = salaries * number(values, 'kehillah_employment_wage_month')
+            upkeep = adults * number(values, 'kehillah_employment_upkeep_month')
+            relief = (adults - occupied) * number(values, 'kehillah_employment_relief_month')
+            return taxes - wages - upkeep - max(0, relief - taxes * .3)
+
+        market_base = body(values, 'kehillah_wp_market_base_income_value')
+        self.assertIn('kehillah_business_market_income_potential_value', market_base)
+        self.assertIn('add = { value = kehillah_employment_trade_local_custom_month', market_base)
+        for role in gen.ROLES:
+            base_income = body(values, f"kehillah_wp_{role['id']}_base_income_value")
+            receives_local_income = 'kehillah_employment_trade_local_custom_month' in base_income
+            self.assertEqual(receives_local_income, gen.earns(role) and not role.get('specialist'), role['id'])
+        market_income = body(values, 'kehillah_employment_market_gold_value')
+        self.assertIn('kehillah_employment_market_staffed_trigger = yes', market_income)
+        self.assertIn('value = kehillah_wp_market_base_income_value', market_income)
+        self.assertIn('value = kehillah_employment_market_quality_value', market_income)
+        market_potential = body(businesses, 'kehillah_business_market_income_potential_value')
+        tier_one = next(line for line in market_potential.splitlines() if 'kehillah_market_stalls_01' in line)
+        base = float(tier_one.rsplit('value = ', 1)[1].split()[0])
+        extra_tax_at_minimum_aptitude = number(values, 'kehillah_employment_trade_local_custom_month') * .5
+        small_market_tax = base * .5 + extra_tax_at_minimum_aptitude
+        self.assertGreater(retained(10, 8, 7, .08 + extra_tax_at_minimum_aptitude), 0)
+        self.assertLess(retained(10, 7, 7, 0), 0)
+        self.assertGreater(retained(20, 20, 12, small_market_tax + .12 * 7), .5)
 
     def test_generated_localization_uses_real_ck3_line_break_escape(self):
         text = read('localization/english/kehillah_employment_l_english.yml')
