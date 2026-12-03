@@ -116,7 +116,69 @@ kehillah_yeshiva_enrollable_trigger = {
 		has_variable = kehillah_yeshiva_unfinished
 	}
 	NOT = { has_variable = kehillah_yeshiva_enrolled }
+	# 2026-12-03: a Lamdan has had his years on the benches.
+	NOT = { has_variable = kehillah_yeshiva_lamdan }
 	is_rabbinic_authority_jewish_trigger = yes
+}
+
+# =====================================================================
+# 2026-12-03: WHO STUDIES, AND WHAT SEMICHA ASKS
+# (docs/spec/2026-12-03-yeshiva-enrolment-and-semicha.md).
+# =====================================================================
+
+# Scope: a courtier. Enrols on his own in the quarterly tick: a bachur,
+# unmarried and young, with no post, office or council seat, not raised
+# to head a household, and not kept home by the leader. Anyone else who
+# is enrollable goes only when sent (kehillah_send_to_yeshiva_interaction).
+kehillah_yeshiva_auto_enrol_trigger = {
+	kehillah_yeshiva_enrollable_trigger = yes
+	is_ruler = no
+	is_married = no
+	age <= kehillah_yeshiva_auto_enrol_max_age
+	has_any_court_position = no
+	is_councillor = no
+	NOT = { has_variable = kehillah_baal_bayit_promoted }
+	NOT = { has_character_flag = kehillah_yeshiva_kept_home }
+}
+
+# Scope: a student. Deep enough in at least one track for semicha: his
+# banked study XP (no Rabbi trait yet) or, for an older save's student
+# who already wears the trait, the trait's own XP.
+kehillah_yeshiva_semicha_depth_trigger = {
+	OR = {
+		AND = {
+			has_variable = kehillah_banked_xp_talmudics
+			var:kehillah_banked_xp_talmudics >= kehillah_yeshiva_semicha_depth
+		}
+		AND = {
+			has_variable = kehillah_banked_xp_parshanut
+			var:kehillah_banked_xp_parshanut >= kehillah_yeshiva_semicha_depth
+		}
+		AND = {
+			has_variable = kehillah_banked_xp_hashkafa
+			var:kehillah_banked_xp_hashkafa >= kehillah_yeshiva_semicha_depth
+		}
+		has_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value >= kehillah_yeshiva_semicha_depth }
+		has_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value >= kehillah_yeshiva_semicha_depth }
+		has_trait_xp = { trait = kehillah_rabbi_trait track = hashkafa value >= kehillah_yeshiva_semicha_depth }
+	}
+}
+
+# Scope: an AI student at the yearly ordination. Two years on the benches,
+# the Learning, and the depth. (A player student is ordained by his own
+# mastery path, kehillah_yeshiva_player_ready_trigger.)
+kehillah_yeshiva_semicha_ready_trigger = {
+	var:kehillah_yeshiva_quarters >= kehillah_yeshiva_quarters_to_graduate
+	learning >= kehillah_yeshiva_semicha_learning
+	kehillah_yeshiva_semicha_depth_trigger = yes
+}
+
+# Scope: a character; root/scope:actor the Kehillah leader. Could the
+# leader send him to the community's own yeshiva? (Interaction gates.)
+kehillah_yeshiva_can_be_sent_trigger = {
+	kehillah_yeshiva_enrollable_trigger = yes
+	is_ruler = no
+	is_ai = yes
 }
 
 # Scope: an enrolled student. Is he at his yeshiva's town right now?
