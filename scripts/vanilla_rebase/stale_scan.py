@@ -5,8 +5,8 @@ usage: stale_scan.py OVERRIDES_JSON
 import json, os, re, sys
 from collections import Counter
 
-MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21-port"
-BASE = r"D:\ck3-base-1.20\game"
+MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21.1-port"
+BASE = r"D:\ck3-base-1.21.0.3\game"
 NEW = r"E:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III\game"
 raw = json.load(open(sys.argv[1], encoding="utf-8"))
 d = json.loads(raw[0]["text"]) if isinstance(raw, list) else raw

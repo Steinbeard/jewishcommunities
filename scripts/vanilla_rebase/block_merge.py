@@ -10,8 +10,8 @@ keeping the file's BOM and CRLF.
 import json, os, re, subprocess, sys
 from collections import defaultdict
 
-MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21-port"
-BASE = r"D:\ck3-base-1.20\game"
+MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21.1-port"
+BASE = r"D:\ck3-base-1.21.0.3\game"
 NEW = r"E:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III\game"
 
 src, outdir = sys.argv[1], sys.argv[2]

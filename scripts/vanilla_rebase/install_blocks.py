@@ -5,7 +5,7 @@ usage: install_blocks.py OVERRIDES_JSON BLOCKDIR key1,key2,...
 import json, os, re, sys
 from collections import defaultdict
 
-MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21-port"
+MOD = r"C:\Users\Daniel\Documents\Paradox Interactive\Crusader Kings III\mod\jewishcommunities-1.21.1-port"
 src, bdir, keys = sys.argv[1], sys.argv[2], sys.argv[3].split(",")
 raw = json.load(open(src, encoding="utf-8"))
 d = json.loads(raw[0]["text"]) if isinstance(raw, list) else raw
