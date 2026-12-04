@@ -259,6 +259,23 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('kehillah_employment_giving_value multiply = 3', effect)
         self.assertIn('subtract = kehillah_employment_maaser_value', body(vals, 'kehillah_employment_giving_value'))
 
+    def test_building_revenue_requires_staff_and_preserves_institutional_cost(self):
+        from kehillah_workplace_ui import BUILDING_JOB_INCOME
+        buildings = read('common/domiciles/buildings/kehillah_domicile_buildings.txt')
+        self.assertNotRegex(buildings, r'domicile_monthly_gold_add\s*=\s*(?!-)[0-9]')
+        self.assertNotIn('domicile_monthly_gold_mult', buildings)
+        self.assertIn('domicile_monthly_gold_add = -0.2', buildings)
+        values = read('common/script_values/kehillah_employment_values.txt')
+        for job, tiers in BUILDING_JOB_INCOME.items():
+            base = body(values, f'kehillah_wp_{job}_base_income_value')
+            for building, amount in tiers:
+                self.assertIn(f'has_domicile_building_or_higher = {building}', base)
+                self.assertIn(f'add = {amount}', base)
+            actual = body(values, f'kehillah_employment_{job}_gold_value')
+            self.assertIn(f'kehillah_employment_{job}_staffed_trigger = yes', actual)
+            self.assertIn(f'kehillah_wp_{job}_base_income_value', actual)
+            self.assertIn(f'kehillah_employment_{job}_quality_value', actual)
+
     def test_quarterly_costs_use_positive_deductions(self):
         for path in ['common/scripted_effects/kehillah_employment_effects.txt',
                      'scripts/templates/kehillah_employment_shared.txt']:
