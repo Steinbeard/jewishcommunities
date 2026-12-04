@@ -259,6 +259,15 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('kehillah_employment_giving_value multiply = 3', effect)
         self.assertIn('subtract = kehillah_employment_maaser_value', body(vals, 'kehillah_employment_giving_value'))
 
+    def test_quarterly_costs_use_positive_deductions(self):
+        for path in ['common/scripted_effects/kehillah_employment_effects.txt',
+                     'scripts/templates/kehillah_employment_shared.txt']:
+            effect = body(read(path), 'kehillah_employment_quarter_effect')
+            for amount in ['ke_em_upkeep', 'ke_em_person_pay', 'ke_em_given']:
+                self.assertIn(f'remove_short_term_gold = var:{amount}', effect)
+                self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect)
+            self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', effect)
+
     def test_signed_native_income_reconciliation_cannot_apply_both_signs(self):
         text = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_income_effect')
         self.assertIn('subtract = kehillah_employment_native_gold_value',text)
