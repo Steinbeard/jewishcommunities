@@ -117,7 +117,7 @@ class WorkplaceUI(unittest.TestCase):
             self.assertIn(f'kehillah_wp_{key}_staffed_value', loc[f'kehillah_wp_{key}_heading'])
             self.assertIn(GROUPS[key][0], loc[f'kehillah_wp_{key}_tt'])
         self.assertIn('add = kehillah_employment_market_affluence_value', values)
-        self.assertNotIn('gold_i', loc['kehillah_wp_wall_money'])
+        self.assertIn('gold_i', loc['kehillah_wp_wall_money'])  # A staffed strong-room keeper earns fees.
         self.assertIn('Stability', loc['kehillah_wp_wall_tt'])
         self.assertNotIn('Greatness', loc['kehillah_wp_wall_tt'])
         self.assertIn('kehillah_employment_retained_value', loc['kehillah_wp_net'])

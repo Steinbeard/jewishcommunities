@@ -578,7 +578,8 @@ effect = {
         if earns(role):
             values += gold_breakdown(role)
         base_income = f'kehillah_wp_{k}_base_income_value'
-        income_potential = role.get('income_potential') or role['gold']
+        from kehillah_workplace_ui import BUILDING_JOB_INCOME
+        income_potential = role.get('income_potential') or role['gold'] or k in BUILDING_JOB_INCOME
         for term in ['gold', 'affluence', 'greatness', 'stability', 'care']:  # gold first: Affluence reads it
             base = role['stability'] if term == 'care' and role['family'] == 'care' else (0 if term == 'care' else role[term])
             scalar = base_income if term == 'gold' and income_potential else None
