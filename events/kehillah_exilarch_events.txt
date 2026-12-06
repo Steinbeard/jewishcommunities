@@ -1,0 +1,393 @@
+﻿# =====================================================================
+# THE EXILARCHATE AND THE GEONIM -- 2026-12-06 (docs/spec/2026-12-06-
+# exilarchate-and-geonim.md). Effects: kehillah_exilarch_effects.txt.
+#   .0001 the caliph's audience: a new Exilarch asks to be confirmed.
+#         Root: the host. scope:kehillah_exilarch_seeker (read from
+#         global_var:kehillah_exilarchate_pending).
+#   .0002 a player host hears a petition to restore the office (Restore
+#         the Exilarchate). Root: the host. scope:kehillah_exilarch_seeker.
+#   .0010 the House of David: an elector's or prince's view of the count
+#         (the House of David decision).
+#   .0020 the Exilarch confirms a new Gaon. Root: the Exilarch.
+#         scope:kehillah_new_gaon.
+#   .0100 hidden: the Exilarchal seat has a new leader (on_title_gain).
+#   .0101 hidden: a Gaonate has a new leader (on_title_gain).
+# =====================================================================
+namespace = kehillah_exilarch
+
+# ---------------------------------------------------------------------
+# .0001 THE CALIPH'S AUDIENCE
+# ---------------------------------------------------------------------
+kehillah_exilarch.0001 = {
+	type = character_event
+	title = kehillah_exilarch.0001.t
+	desc = {
+		desc = kehillah_exilarch.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_exilarch_seeker = { is_child_of = scope:kehillah_exilarch_late } }
+				desc = kehillah_exilarch.0001.desc_son
+			}
+			desc = kehillah_exilarch.0001.desc_kin
+		}
+	}
+	theme = realm
+	override_background = { reference = throne_room }
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kehillah_exilarch_seeker
+		animation = personality_honorable
+	}
+
+	trigger = {
+		exists = global_var:kehillah_exilarchate_pending
+		global_var:kehillah_exilarchate_pending = {
+			is_alive = yes
+			primary_title ?= { kehillah_is_exilarch_seat_trigger = yes }
+		}
+	}
+
+	immediate = {
+		global_var:kehillah_exilarchate_pending = { save_scope_as = kehillah_exilarch_seeker }
+		# The late Exilarch, for the text: the seat's previous holder.
+		scope:kehillah_exilarch_seeker = {
+			if = {
+				limit = { exists = primary_title.previous_holder }
+				primary_title.previous_holder = { save_scope_as = kehillah_exilarch_late }
+			}
+			else = {
+				save_scope_as = kehillah_exilarch_late
+			}
+		}
+	}
+
+	# Confirm him, and take the customary gift.
+	option = {
+		name = kehillah_exilarch.0001.a
+		custom_tooltip = kehillah_exilarch.0001.a.tt
+		kehillah_exilarch_host_confirms_effect = { MODE = succession }
+		ai_chance = {
+			base = 70
+			modifier = { add = 20 has_trait = greedy }
+			modifier = { add = 20 kehillah_outlook_band_value >= 1 }
+			modifier = { add = -30 kehillah_outlook_band_value <= -1 }
+			opinion_modifier = { who = root opinion_target = scope:kehillah_exilarch_seeker multiplier = 0.5 }
+		}
+	}
+
+	# Confirm him and waive the gift (a player's grace).
+	option = {
+		name = kehillah_exilarch.0001.b
+		trigger = { is_ai = no }
+		custom_tooltip = kehillah_exilarch.0001.b.tt
+		add_prestige = minor_prestige_gain
+		kehillah_exilarch_host_confirms_effect = { MODE = gracious }
+	}
+
+	# Refuse. The office lapses.
+	option = {
+		name = kehillah_exilarch.0001.c
+		custom_tooltip = kehillah_exilarch.0001.c.tt
+		kehillah_exilarch_host_refuses_effect = yes
+		ai_chance = {
+			base = 10
+			modifier = { add = 40 kehillah_outlook_band_value <= -1 }
+			modifier = { add = 20 has_trait = zealous }
+			modifier = { add = 15 has_trait = paranoid }
+			opinion_modifier = { who = root opinion_target = scope:kehillah_exilarch_seeker multiplier = -0.5 }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0002 A PETITION TO RESTORE THE OFFICE (player host)
+# ---------------------------------------------------------------------
+kehillah_exilarch.0002 = {
+	type = character_event
+	title = kehillah_exilarch.0002.t
+	desc = kehillah_exilarch.0002.desc
+	theme = realm
+	override_background = { reference = throne_room }
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kehillah_exilarch_seeker
+		animation = personality_honorable
+	}
+
+	trigger = {
+		exists = scope:kehillah_exilarch_seeker
+		scope:kehillah_exilarch_seeker = { is_alive = yes }
+		NOT = { kehillah_exilarch_exists_trigger = yes }
+	}
+
+	immediate = {
+		save_scope_as = kehillah_exilarch_host
+	}
+
+	option = {
+		name = kehillah_exilarch.0002.a
+		custom_tooltip = kehillah_exilarch.0002.a.tt
+		add_gold = kehillah_exilarch_restore_gold_cost
+		kehillah_exilarch_host_confirms_effect = { MODE = restored }
+	}
+
+	option = {
+		name = kehillah_exilarch.0002.b
+		custom_tooltip = kehillah_exilarch.0002.b.tt
+		scope:kehillah_exilarch_seeker = {
+			add_gold = kehillah_exilarch_restore_gold_cost
+			add_opinion = { target = root modifier = disappointed_opinion opinion = -30 }
+			set_variable = { name = kehillah_exilarch_refused value = yes years = kehillah_exilarch_refused_wait_years }
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_exilarch_petition_refused_t
+				desc = kehillah_news_exilarch_petition_refused_d
+				left_icon = root
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0010 THE HOUSE OF DAVID
+# The present count: the Exilarch (left), the House's choice (right), the
+# runner-up (lower right). The options set the viewer's own vote.
+# ---------------------------------------------------------------------
+kehillah_exilarch.0010 = {
+	type = character_event
+	title = kehillah_exilarch.0010.t
+	desc = {
+		desc = kehillah_exilarch.0010.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { NOT = { exists = scope:kehillah_council_elect } }
+				desc = kehillah_exilarch.0010.desc_none
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_council_elect = root }
+				desc = kehillah_exilarch.0010.desc_you
+			}
+			desc = kehillah_exilarch.0010.desc_elect
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_council_runner }
+				desc = kehillah_exilarch.0010.desc_runner
+			}
+			desc = kehillah_exilarch.0010.desc_unopposed
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_exilarch_disputed_trigger = yes }
+				desc = kehillah_exilarch.0010.desc_disputed
+			}
+			desc = kehillah_exilarch.0010.desc_concord
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_council_backing }
+				desc = kehillah_exilarch.0010.desc_backing
+			}
+			triggered_desc = {
+				trigger = { kehillah_exilarch_is_elector_now_trigger = yes }
+				desc = kehillah_exilarch.0010.desc_free
+			}
+			desc = kehillah_exilarch.0010.desc_no_vote
+		}
+	}
+	theme = realm
+	override_background = { reference = temple }
+	left_portrait = {
+		character = scope:kehillah_council_exilarch
+		animation = personality_rational
+	}
+	right_portrait = {
+		trigger = { exists = scope:kehillah_council_elect }
+		character = scope:kehillah_council_elect
+		animation = personality_honorable
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_council_runner }
+		character = scope:kehillah_council_runner
+	}
+
+	trigger = { kehillah_exilarch_exists_trigger = yes }
+
+	immediate = {
+		kehillah_exilarch_count_effect = yes
+		title:d_kehillah_exilarchate.holder = { save_scope_as = kehillah_council_exilarch }
+		var:kehillah_exilarch_backing ?= { save_scope_as = kehillah_council_backing }
+		scope:kehillah_council_exilarch.primary_title ?= {
+			var:kehillah_exilarch_elect ?= { save_scope_as = kehillah_council_elect }
+		}
+		ordered_in_list = {
+			list = kehillah_exilarch_candidates
+			limit = {
+				NOT = { this = scope:kehillah_council_elect }
+				kehillah_exilarch_votes_value > 0
+			}
+			order_by = kehillah_exilarch_count_order_value
+			save_scope_as = kehillah_council_runner
+		}
+	}
+
+	# Back the House's choice.
+	option = {
+		name = kehillah_exilarch.0010.a
+		trigger = {
+			kehillah_exilarch_is_elector_now_trigger = yes
+			exists = scope:kehillah_council_elect
+			NOT = { scope:kehillah_council_elect = root }
+			NOT = { var:kehillah_exilarch_backing ?= scope:kehillah_council_elect }
+		}
+		custom_tooltip = kehillah_exilarch.0010.a.tt
+		set_variable = { name = kehillah_exilarch_backing value = scope:kehillah_council_elect }
+		hidden_effect = { kehillah_exilarch_count_effect = yes }
+	}
+
+	# Back the runner-up.
+	option = {
+		name = kehillah_exilarch.0010.b
+		trigger = {
+			kehillah_exilarch_is_elector_now_trigger = yes
+			exists = scope:kehillah_council_runner
+			NOT = { scope:kehillah_council_runner = root }
+			NOT = { var:kehillah_exilarch_backing ?= scope:kehillah_council_runner }
+		}
+		custom_tooltip = kehillah_exilarch.0010.b.tt
+		set_variable = { name = kehillah_exilarch_backing value = scope:kehillah_council_runner }
+		hidden_effect = { kehillah_exilarch_count_effect = yes }
+	}
+
+	# Stand yourself.
+	option = {
+		name = kehillah_exilarch.0010.c
+		trigger = {
+			kehillah_exilarch_is_elector_now_trigger = yes
+			kehillah_exilarch_is_candidate_now_trigger = yes
+			NOT = { var:kehillah_exilarch_backing ?= root }
+		}
+		custom_tooltip = kehillah_exilarch.0010.c.tt
+		set_variable = { name = kehillah_exilarch_backing value = root }
+		hidden_effect = { kehillah_exilarch_count_effect = yes }
+	}
+
+	# A Gaon withholds recognition, or gives it again.
+	option = {
+		name = kehillah_exilarch.0010.d
+		trigger = {
+			kehillah_is_gaon_trigger = yes
+			NOT = { kehillah_is_exilarch_trigger = yes }
+			NOT = { kehillah_gaon_withholds_trigger = yes }
+		}
+		custom_tooltip = kehillah_exilarch.0010.d.tt
+		kehillah_gaon_set_withholding_effect = { WITHHOLD = yes }
+	}
+	option = {
+		name = kehillah_exilarch.0010.e
+		trigger = { kehillah_gaon_withholds_trigger = yes }
+		custom_tooltip = kehillah_exilarch.0010.e.tt
+		kehillah_gaon_set_withholding_effect = { WITHHOLD = no }
+	}
+
+	# Leave it to the House: withdraw a declared choice.
+	option = {
+		name = kehillah_exilarch.0010.f
+		trigger = { exists = var:kehillah_exilarch_backing }
+		custom_tooltip = kehillah_exilarch.0010.f.tt
+		remove_variable = kehillah_exilarch_backing
+		hidden_effect = { kehillah_exilarch_count_effect = yes }
+	}
+
+	option = {
+		name = kehillah_exilarch.0010.g
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0020 THE EXILARCH CONFIRMS A NEW GAON
+# ---------------------------------------------------------------------
+kehillah_exilarch.0020 = {
+	type = character_event
+	title = kehillah_exilarch.0020.t
+	desc = kehillah_exilarch.0020.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kehillah_new_gaon
+		animation = personality_bold
+	}
+
+	trigger = {
+		kehillah_is_exilarch_trigger = yes
+		exists = scope:kehillah_new_gaon
+		scope:kehillah_new_gaon = {
+			is_alive = yes
+			kehillah_gaon_unconfirmed_trigger = yes
+		}
+	}
+
+	option = {
+		name = kehillah_exilarch.0020.a
+		custom_tooltip = kehillah_exilarch.0020.a.tt
+		kehillah_exilarch_confirm_gaon_effect = yes
+		ai_chance = {
+			base = 80
+			opinion_modifier = { who = root opinion_target = scope:kehillah_new_gaon multiplier = 0.5 }
+		}
+	}
+
+	# Make him wait: he must petition, and pay.
+	option = {
+		name = kehillah_exilarch.0020.b
+		custom_tooltip = kehillah_exilarch.0020.b.tt
+		ai_chance = {
+			base = 10
+			modifier = { add = 20 has_trait = arrogant }
+			modifier = { add = 20 has_trait = greedy }
+			opinion_modifier = { who = root opinion_target = scope:kehillah_new_gaon multiplier = -0.5 }
+		}
+	}
+
+	option = {
+		name = kehillah_exilarch.0020.c
+		custom_tooltip = kehillah_exilarch.0020.c.tt
+		kehillah_exilarch_refuse_gaon_effect = yes
+		ai_chance = {
+			base = 5
+			modifier = { add = 20 has_trait = vengeful }
+			opinion_modifier = { who = root opinion_target = scope:kehillah_new_gaon multiplier = -0.4 }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0100 / .0101 hidden title-gain checks
+# ---------------------------------------------------------------------
+kehillah_exilarch.0100 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "KEHILLAH_EXILARCH: seat succession check"
+		debug_log_scopes = yes
+		kehillah_exilarch_seat_succession_effect = yes
+	}
+}
+
+kehillah_exilarch.0101 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_leads_geonic_academy_trigger = yes }
+	immediate = {
+		kehillah_gaon_new_leader_effect = yes
+	}
+}

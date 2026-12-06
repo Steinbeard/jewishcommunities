@@ -1,0 +1,231 @@
+﻿# =====================================================================
+# THE EXILARCHATE AND THE GEONIM -- 2026-12-06
+# (docs/spec/2026-12-06-exilarchate-and-geonim.md).
+#
+# Data:
+#   d_kehillah_exilarchate              held beside the seat community
+#   global_var:kehillah_exilarch_seat   the Exilarchal seat (a community
+#                                       title), kept while the office lapses
+#   global_var:kehillah_exilarchate_lapsed_year / _lapse_reason
+#   global_var:kehillah_exilarchate_pending   a successor awaits the caliph
+#   seat title var:kehillah_exilarch_elect    the House of David's choice
+#   Exilarch var:kehillah_exilarch_of         the host who confirmed him
+#   elector var:kehillah_exilarch_backing     an elector's declared choice
+#   elector var:kehillah_exilarch_vote        his vote at the last count
+#   candidate var:kehillah_exilarch_votes     votes at the last count
+#   Gaonate title var:kehillah_gaon_withholds  its Gaon withholds
+#                                       recognition from the Exilarch
+#   Gaonate title var:kehillah_gaon_unconfirmed  the Exilarch has not
+#                                       confirmed its Gaon
+# =====================================================================
+
+# --- The office --------------------------------------------------------
+
+# Scope: a character. Holds the Exilarchate.
+kehillah_is_exilarch_trigger = {
+	has_title = title:d_kehillah_exilarchate
+}
+
+# Scope: any. Somebody is Exilarch.
+kehillah_exilarch_exists_trigger = {
+	exists = title:d_kehillah_exilarchate.holder
+}
+
+# Scope: any. No Exilarch, and none awaiting the caliph.
+kehillah_exilarchate_vacant_trigger = {
+	NOT = { exists = title:d_kehillah_exilarchate.holder }
+	NOT = { exists = global_var:kehillah_exilarchate_pending }
+}
+
+# Scope: a community title. It is the Exilarchal seat.
+kehillah_is_exilarch_seat_trigger = {
+	exists = global_var:kehillah_exilarch_seat
+	global_var:kehillah_exilarch_seat = this
+}
+
+# Scope: a character. A caliph: a landed Muslim ruler who heads his faith
+# (the Abbasid caliph for Sunni Islam, the Fatimid for the Isma'ilis).
+kehillah_is_caliph_trigger = {
+	is_landed = yes
+	religion = religion:islam_religion
+	exists = faith.religious_head
+	faith.religious_head = this
+}
+
+# Scope: a Kehillah leader. His community lies in a caliph's realm: the
+# county's holder is a caliph or answers to one.
+kehillah_exilarch_under_caliph_trigger = {
+	exists = domicile.domicile_location.county.holder
+	domicile.domicile_location.county.holder = {
+		OR = {
+			kehillah_is_caliph_trigger = yes
+			any_liege_or_above = { kehillah_is_caliph_trigger = yes }
+		}
+	}
+}
+
+# --- The House of David -----------------------------------------------
+
+# Scope: a character. A prince of the House of David who may hold the
+# office: a free, capable, adult Rabbanite man with the ben_david trait.
+kehillah_davidic_prince_trigger = {
+	has_trait = ben_david
+	is_male = yes
+	is_adult = yes
+	is_alive = yes
+	is_imprisoned = no
+	is_incapable = no
+	faith = faith:rabbinic_faith
+}
+
+# Scope: a character; scope:kehillah_exilarch_count_lord is the Exilarch
+# (or the seat's leader). He can stand: a Davidic prince within the seat's
+# succession pool -- the leader's close kin, an officer or councillor at
+# his court, or one who has declared for the seat.
+kehillah_exilarch_candidate_trigger = {
+	kehillah_davidic_prince_trigger = yes
+	NOT = { this = scope:kehillah_exilarch_count_lord }
+	OR = {
+		is_close_family_of = scope:kehillah_exilarch_count_lord
+		AND = {
+			employer ?= scope:kehillah_exilarch_count_lord
+			OR = {
+				has_any_court_position = yes
+				is_councillor = yes
+			}
+		}
+		AND = {
+			exists = scope:kehillah_exilarch_count_lord.primary_title
+			kehillah_cand_declared_for_trigger = { SEAT = scope:kehillah_exilarch_count_lord.primary_title }
+		}
+	}
+}
+
+# Scope: a character. A Gaon in the sense of the election and of
+# recognition: the leader of a community whose yeshiva is a Gaonate, of
+# the Rabbanite faith.
+kehillah_is_gaon_trigger = {
+	is_ruler = yes
+	faith = faith:rabbinic_faith
+	kehillah_leads_geonic_academy_trigger = yes
+}
+
+# Scope: a character; scope:kehillah_exilarch_count_lord saved. He votes
+# in the House of David: the Exilarch himself, a Gaon, or a Davidic prince
+# who leads a community. The engine's own elections let only rulers vote,
+# and this one follows that rule.
+kehillah_exilarch_elector_trigger = {
+	is_alive = yes
+	faith = faith:rabbinic_faith
+	OR = {
+		this = scope:kehillah_exilarch_count_lord
+		kehillah_is_gaon_trigger = yes
+		AND = {
+			has_trait = ben_david
+			is_adult = yes
+			government_has_flag = government_is_kehillah
+			primary_title ?= { is_kehillah_title_trigger = yes }
+		}
+	}
+}
+
+# Scope: a character. He votes in the present Exilarch's House of David.
+kehillah_exilarch_is_elector_now_trigger = {
+	kehillah_exilarch_exists_trigger = yes
+	title:d_kehillah_exilarchate.holder = { save_temporary_scope_as = kehillah_exilarch_count_lord }
+	kehillah_exilarch_elector_trigger = yes
+}
+
+# Scope: a character. He may stand to succeed the present Exilarch.
+kehillah_exilarch_is_candidate_now_trigger = {
+	kehillah_exilarch_exists_trigger = yes
+	title:d_kehillah_exilarchate.holder = { save_temporary_scope_as = kehillah_exilarch_count_lord }
+	kehillah_exilarch_candidate_trigger = yes
+}
+
+# --- The Geonim and the Exilarch --------------------------------------
+
+# Scope: a Kehillah leader. His Gaonate withholds recognition.
+kehillah_gaon_withholds_trigger = {
+	primary_title ?= { has_variable = kehillah_gaon_withholds }
+}
+
+# Scope: a Kehillah leader. His Gaonate's Gaon awaits the Exilarch.
+kehillah_gaon_unconfirmed_trigger = {
+	primary_title ?= { has_variable = kehillah_gaon_unconfirmed }
+}
+
+# Scope: a character. Some Gaon of his faith withholds recognition.
+kehillah_exilarch_disputed_trigger = {
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		has_variable = kehillah_gaon_withholds
+		holder ?= { kehillah_is_gaon_trigger = yes }
+	}
+}
+
+# Scope: a Davidic prince seeking the office. Recognition: either no
+# Gaonate of his faith stands, or at least one Gaon thinks well enough of
+# him (opinion 0 or more) and does not withhold.
+kehillah_exilarch_geonim_accept_trigger = {
+	save_temporary_scope_as = kehillah_exilarch_seeker
+	OR = {
+		NOT = {
+			any_in_global_list = {
+				variable = kehillah_registered_communities
+				holder ?= { kehillah_is_gaon_trigger = yes }
+			}
+		}
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			holder ?= {
+				kehillah_is_gaon_trigger = yes
+				NOT = { this = scope:kehillah_exilarch_seeker }
+				opinion = { target = scope:kehillah_exilarch_seeker value >= 0 }
+			}
+		}
+		# A Davidic prince who is himself a Gaon (Hezekiah, 1038).
+		kehillah_is_gaon_trigger = yes
+	}
+}
+
+# Scope: a host (caliph or lord). Willing to name this Davidic prince
+# (scope:kehillah_exilarch_seeker): he thinks well of him and is not cold
+# toward the Jews.
+kehillah_exilarch_host_willing_trigger = {
+	opinion = { target = scope:kehillah_exilarch_seeker value >= kehillah_exilarch_host_min_opinion }
+	kehillah_outlook_band_value >= 0
+}
+
+# Scope: a Kehillah leader. The Exilarch's reach: a community of the
+# Exilarch's faith (scope:kehillah_exilarch_lord), not his own, in a realm
+# of the host's religion with no Nagid of its own, whose leader does not
+# withhold recognition.
+kehillah_exilarch_reshut_trigger = {
+	NOT = { this = scope:kehillah_exilarch_lord }
+	faith = scope:kehillah_exilarch_lord.faith
+	government_has_flag = government_is_kehillah
+	exists = domicile.domicile_location.county.holder.top_liege
+	domicile.domicile_location.county.holder.top_liege = {
+		religion = scope:kehillah_exilarch_lord_host.religion
+		OR = {
+			NOT = { kehillah_realm_nagid_filled_trigger = yes }
+			primary_title.var:kehillah_nagid_holder ?= scope:kehillah_exilarch_lord
+		}
+	}
+	NOT = { kehillah_gaon_withholds_trigger = yes }
+}
+
+# --- The head of rite (section 8) -------------------------------------
+
+# Scope: a character. May hold the headship as the senior Gaon: a rabbi
+# who leads a Gaonate and heads its yeshiva himself, of a rite that
+# recognises the Sages.
+kehillah_gaon_may_head_rite_trigger = {
+	kehillah_is_gaon_trigger = yes
+	has_trait = kehillah_rabbi_trait
+	is_adult = yes
+	is_incapable = no
+	NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
+	kehillah_recognizes_gaonic_authority_trigger = yes
+}

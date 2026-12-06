@@ -1,0 +1,178 @@
+﻿# =====================================================================
+# THE EXILARCHATE AND THE GEONIM -- 2026-12-06
+# (docs/spec/2026-12-06-exilarchate-and-geonim.md).
+# =====================================================================
+
+# --- Restore the Exilarchate (section 6) ---
+kehillah_exilarch_restore_gold_cost = 300
+kehillah_exilarch_restore_prestige_cost = 500
+# Restoring at the last Exilarchal seat: the community remembers.
+kehillah_exilarch_restore_seat_prestige_cost = 250
+# A host names a Davidic prince only if he thinks this well of him.
+kehillah_exilarch_host_min_opinion = 0
+# Years before a refused prince may petition again.
+kehillah_exilarch_refused_wait_years = 5
+
+# Scope: a Kehillah leader. Prestige for Restore the Exilarchate.
+kehillah_exilarch_restore_prestige_value = {
+	value = kehillah_exilarch_restore_prestige_cost
+	if = {
+		limit = {
+			exists = global_var:kehillah_exilarch_seat
+			primary_title ?= { this = global_var:kehillah_exilarch_seat }
+		}
+		value = kehillah_exilarch_restore_seat_prestige_cost
+	}
+}
+
+# Scope: a Davidic prince asking for confirmation. The gift the caliph's
+# court expects (the Nagid's fee, a little more).
+kehillah_exilarch_fee_value = {
+	value = medium_gold_value
+	multiply = 1.5
+	round = yes
+}
+
+# --- The House of David (section 4) ---
+# The House's choice at the seat's appointment succession.
+kehillah_exilarch_elect_score = 400
+# Vote strength.
+kehillah_exilarch_vote_exilarch = 2
+kehillah_exilarch_vote_gaon = 2
+kehillah_exilarch_vote_prince = 1
+
+# Scope: an elector (scope:kehillah_exilarch_elector). His vote strength.
+kehillah_exilarch_vote_strength_value = {
+	value = kehillah_exilarch_vote_prince
+	if = {
+		limit = { this = scope:kehillah_exilarch_count_lord }
+		value = kehillah_exilarch_vote_exilarch
+	}
+	else_if = {
+		limit = { kehillah_is_gaon_trigger = yes }
+		value = kehillah_exilarch_vote_gaon
+	}
+}
+
+# Scope: a candidate; scope:kehillah_exilarch_elector (the voter) and
+# scope:kehillah_exilarch_count_lord (the Exilarch) saved. How much this
+# voter favours him. Descent first, then the voter's regard, then merit.
+kehillah_exilarch_vote_score_value = {
+	value = 0
+	# A voter's declared choice (the Back for Exilarch interaction) decides.
+	if = {
+		limit = { scope:kehillah_exilarch_elector.var:kehillah_exilarch_backing ?= this }
+		add = 10000
+	}
+	# The line of the Exilarchs. A Gaon who withholds recognition votes
+	# against the Exilarch's own kin.
+	add = {
+		value = 0
+		if = {
+			limit = { is_child_of = scope:kehillah_exilarch_count_lord }
+			value = 100
+		}
+		else_if = {
+			limit = { is_sibling_of = scope:kehillah_exilarch_count_lord }
+			value = 60
+		}
+		else_if = {
+			limit = { is_grandchild_of = scope:kehillah_exilarch_count_lord }
+			value = 50
+		}
+		else_if = {
+			limit = { is_close_or_extended_family_of = scope:kehillah_exilarch_count_lord }
+			value = 25
+		}
+		if = {
+			limit = { scope:kehillah_exilarch_elector = { kehillah_gaon_withholds_trigger = yes } }
+			multiply = -1
+		}
+	}
+	# The voter's regard for him.
+	add = "reverse_opinion(scope:kehillah_exilarch_elector)"
+	# Merit: learning and diplomacy, and standing.
+	add = { value = learning multiply = 2 }
+	add = { value = diplomacy multiply = 2 }
+	add = { value = prestige_level multiply = 10 }
+	# A Gaon favours one who studied at, or headed, his academy.
+	if = {
+		limit = {
+			scope:kehillah_exilarch_elector = { kehillah_is_gaon_trigger = yes }
+			exists = var:kehillah_alma_mater
+			var:kehillah_alma_mater = scope:kehillah_exilarch_elector.primary_title
+		}
+		add = 50
+	}
+	# A prince who votes thinks well of his own claim.
+	if = {
+		limit = { this = scope:kehillah_exilarch_elector }
+		add = 40
+	}
+}
+
+# Scope: a candidate. Votes at the last count.
+kehillah_exilarch_votes_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_exilarch_votes }
+		value = var:kehillah_exilarch_votes
+	}
+}
+
+# Scope: a candidate; scope:kehillah_exilarch_count_lord saved. Order of
+# the count: votes, then the Exilarch's own regard as tie-break.
+kehillah_exilarch_count_order_value = {
+	value = kehillah_exilarch_votes_value
+	multiply = 1000
+	add = "reverse_opinion(scope:kehillah_exilarch_count_lord)"
+	add = 200
+}
+
+# --- The Exilarch's reach (section 7) ---
+# Dues: a twentieth of a community's yearly income.
+kehillah_exilarch_dues_share = 0.05
+
+# Scope: a Kehillah leader in the Exilarch's reach. His yearly dues,
+# never more than he holds.
+kehillah_exilarch_dues_value = {
+	value = monthly_character_income
+	multiply = 12
+	multiply = kehillah_exilarch_dues_share
+	min = 0
+	if = {
+		limit = { gold > 0 }
+		max = gold
+	}
+	else = {
+		value = 0
+	}
+	round = yes
+}
+# Stability a community under the Exilarch's protection gains each year.
+kehillah_exilarch_reshut_stability = 3
+
+# --- The Geonim (section 7) ---
+# Renown an unconfirmed Gaon's academy loses each quarter.
+kehillah_gaon_unconfirmed_decay = 1
+# Gold a Gaon offers with a petition for confirmation.
+kehillah_gaon_petition_gold = 50
+# An AI Gaon may withhold recognition at this opinion of the Exilarch or
+# below, and give it again at this opinion or above.
+kehillah_gaon_withhold_opinion = -40
+kehillah_gaon_reconcile_opinion = 20
+
+# --- The head of rite (section 8) ---
+# A Gaon displaces the senior Gaon as head of rite when his academy's
+# renown exceeds the holder's by this much.
+kehillah_senior_gaon_eclipse_margin = 40
+
+# Scope: a community title whose leader may head the rite. Seniority:
+# the academy's renown.
+kehillah_senior_gaon_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_yeshiva_fame }
+		value = var:kehillah_yeshiva_fame
+	}
+}

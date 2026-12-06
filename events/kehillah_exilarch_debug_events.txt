@@ -1,7 +1,8 @@
-﻿# Console only: run as the claimant in a disposable campaign.
+﻿# Console only: run in a disposable campaign.
 # Event 1 reports state. For event 2, set the character variable
-# kehillah_claim_debug_target to any claimed community title; event 3
-# grants the vacant Exilarchate to a qualifying Ben David leader.
+# kehillah_claim_debug_target to any claimed community title. Event 3
+# installs a Davidic leader as Exilarch; 4 runs the yearly pulse; 5
+# reports the office and the House of David; 6 kills the Exilarch.
 namespace = kehillah_exilarch_debug
 
 kehillah_exilarch_debug.1 = {
@@ -37,19 +38,82 @@ kehillah_exilarch_debug.2 = {
 	}
 }
 
+# 2026-12-06: install the scoped Davidic leader as Exilarch (the caliph's
+# confirmation without the audience).
 kehillah_exilarch_debug.3 = {
 	type = character_event
 	hidden = yes
 	trigger = {
-		is_jewish_character_trigger = yes
-		has_trait = ben_david
+		kehillah_davidic_prince_trigger = yes
 		government_has_flag = government_is_kehillah
-		primary_title = { is_kehillah_title_trigger = yes }
-		NOT = { exists = title:d_kehillah_exilarchate.holder }
+		primary_title ?= { is_kehillah_title_trigger = yes }
+		NOT = { kehillah_exilarch_exists_trigger = yes }
 	}
 	immediate = {
-		kehillah_grant_exilarchate_effect = yes
-		debug_log = "KEHILLAH_EXILARCH_PROBE: recognized"
+		kehillah_exilarch_find_host_effect = yes
+		kehillah_exilarch_install_effect = yes
+		debug_log = "KEHILLAH_EXILARCH_PROBE: installed"
 		debug_log_scopes = yes
+	}
+}
+
+# Run the yearly pulse now (dues, the Geonim, the count, the senior Gaon).
+kehillah_exilarch_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_exilarch_yearly_effect = yes
+		debug_log = "KEHILLAH_EXILARCH_PROBE: yearly run"
+	}
+}
+
+# Report: the office, the seat, the elect, and every candidate's votes.
+kehillah_exilarch_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "KEHILLAH_EXILARCH_REPORT: begin"
+		title:d_kehillah_exilarchate.holder ?= {
+			debug_log = "KEHILLAH_EXILARCH_REPORT: the Exilarch"
+			debug_log_scopes = yes
+		}
+		global_var:kehillah_exilarch_seat ?= {
+			debug_log = "KEHILLAH_EXILARCH_REPORT: the seat"
+			debug_log_scopes = yes
+			var:kehillah_exilarch_elect ?= {
+				debug_log = "KEHILLAH_EXILARCH_REPORT: the elect"
+				debug_log_scopes = yes
+			}
+		}
+		if = {
+			limit = { exists = global_var:kehillah_exilarchate_lapsed_year }
+			debug_log = "KEHILLAH_EXILARCH_REPORT: lapsed"
+		}
+		global_var:kehillah_exilarchate_pending ?= {
+			debug_log = "KEHILLAH_EXILARCH_REPORT: pending"
+			debug_log_scopes = yes
+		}
+		kehillah_exilarch_count_effect = yes
+		every_in_list = {
+			list = kehillah_exilarch_candidates
+			debug_log = "KEHILLAH_EXILARCH_REPORT: candidate"
+			debug_log_scopes = yes
+		}
+		title:d_kehillah_gaonate.holder ?= {
+			debug_log = "KEHILLAH_EXILARCH_REPORT: head of rite"
+			debug_log_scopes = yes
+		}
+	}
+}
+
+# Kill the Exilarch, to test the succession.
+kehillah_exilarch_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		title:d_kehillah_exilarchate.holder ?= {
+			debug_log = "KEHILLAH_EXILARCH_PROBE: the Exilarch dies"
+			death = { death_reason = death_natural_causes }
+		}
 	}
 }

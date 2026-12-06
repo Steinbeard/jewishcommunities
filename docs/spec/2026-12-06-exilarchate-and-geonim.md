@@ -1,5 +1,6 @@
-**Status:** proposal, 2026-12-06. Not built. Daniel's direction in the conversation of 2026-12-06; the open
-choices are in section 9. Supersedes the mechanism of
+﻿**Status:** BUILT 2026-12-06 (section 10), Daniel's request to "finish building a really excellent pass of
+everything"; xTiger clean against baseline; 50-year soak pending. The open choices of section 9 took the defaults
+named there (section 10 lists them). Supersedes the mechanism of
 [community claims and Exilarch recognition](2026-11-16-community-claims-and-exilarch-recognition.md) (Press the
 Exilarch Claim) and of [the Nagid spec](2026-10-30-the-nagid.md) section 12. Builds on
 [yeshiva academies and reach](2026-12-05-yeshiva-academies-and-reach.md) (Gaonates).
@@ -180,3 +181,63 @@ Geonim") so that "a Gaonate" means only an academy.
 3. **Dues.** A share of income from communities that count him as Head of the Jews: how large? Proposed 5%.
 4. **Dayyanim of the Exile (power 3):** in or out?
 5. **867 Exilarch:** author a historical Ben David (the line of Natronai and Hisdai), or a representative one?
+
+## 10. As built (2026-12-06)
+
+Daniel asked for the whole pass, then a 50-year soak. The section 9 choices took these defaults: electors as in
+section 4; **any caliph** (a landed Muslim ruler who heads his faith) can confirm; dues a **twentieth** of a
+community's yearly income; **no Dayyanim** power; a **representative Davidic Exilarch for 867**.
+
+**Files.** `common/scripted_triggers/kehillah_exilarch_triggers.txt` (data model in its header),
+`common/script_values/kehillah_exilarch_values.txt`, `common/scripted_effects/kehillah_exilarch_effects.txt`,
+`common/modifiers/kehillah_exilarch_modifiers.txt`, `common/decisions/kehillah_exilarch_decisions.txt`,
+`common/character_interactions/kehillah_exilarch_interactions.txt`, `common/on_action/kehillah_exilarch_on_actions.txt`,
+`events/kehillah_exilarch_events.txt`, `localization/english/kehillah_exilarch_l_english.yml`. Press the Exilarch Claim
+(its decision, `kehillah_grant_exilarchate_effect` and its loc) is removed.
+
+**The office.** `d_kehillah_exilarchate` is held beside the seat community (`global_var:kehillah_exilarch_seat`). The
+Exilarch carries `kehillah_exilarch_modifier` (2 Prestige and 1 Influence a month, +2 Diplomacy, +5 general and +10
+dynasty opinion: above a Nagid's 1 and 0.5). Installing him where the host is an independent ruler and the seat is
+its realm seat also makes him its Nagid.
+
+**The House of David** (`kehillah_exilarch_count_effect`, yearly and on any vote change). Candidates: Davidic princes
+among the Exilarch's close kin, his officers and councillors, and any who declared for his seat. Electors: the
+Exilarch (2), each Gaon (2), each Davidic prince leading a community (1). Each elector votes for the candidate he
+scores highest (`kehillah_exilarch_vote_score_value`): a declared backing (+10000), descent from the Exilarch (son
+100, brother 60, grandson 50, kin 25; reversed for a Gaon who withholds recognition), the elector's opinion, learning
+and diplomacy x2, prestige level x10, an alumnus of the Gaon's academy +50, himself +40. The winner is stored on the
+seat as `kehillah_exilarch_elect`, and the seat's appointment succession gives him **+400**
+(`kehillah_score_exilarch_elect_desc`), which makes the count the succession.
+
+**Succession.** The title dies with the Exilarch. A day after the seat changes hands (`kehillah_exilarch.0100`), a
+Davidic successor asks the host for confirmation (`kehillah_exilarch.0001`: confirm with the gift, 1.5 x medium
+gold; a player may waive it; or refuse); anyone else, and the office lapses (`no_heir`). Refusal lapses it
+(`refused`) and the prince may not petition again for five years. Yearly catch-ups: a stale pending successor, a
+lost seat (`seat_lost`), an unfit Exilarch (`deposed`), and a missed check.
+
+**Restore the Exilarchate** (decision): a Davidic man leading a community, under a caliph or as Nagid; the host
+thinks well of him (opinion 0, outlook not hostile) or he is Nagid; at least one Gaon thinks well of him, or no
+Gaonate stands; Greatness Healthy; 300 gold and 500 prestige (250 at the last seat). An AI host answers at once; a
+player host holds an audience (`kehillah_exilarch.0002`) and refunds the gold if he refuses.
+
+**Powers.** Yearly, communities of his faith in realms of the host's religion with no Nagid of their own come under
+his seal (`kehillah_exilarch_reshut_modifier`, +3 Stability) and pay him a twentieth of a year's income. New Geonim
+(on taking a Gaonate's seat, or proclaiming or restoring one) await his confirmation (`kehillah_exilarch.0020`:
+confirm, make him wait, refuse); an unconfirmed Gaonate loses 1 renown a quarter. Interactions: Back for Exilarch,
+Withhold Recognition, Recognize the Exilarch, Ask for Recognition, Confirm as Gaon, Petition for Confirmation. A Gaon
+who withholds costs the Exilarch 1 Prestige a month (`kehillah_exilarch_disputed_modifier`). AI Geonim withhold at
+opinion -40 or below and reconcile at 20 or above, by chance; an AI Exilarch relents toward a Gaon he kept waiting.
+
+**The senior Gaon** (`kehillah_senior_gaon_yearly_effect`). The head-of-rite title, now named *The Headship of the
+Sages*, goes to the most renowned Gaon who heads his own Gaonate, and passes to another Gaon whose academy outshines
+his by 40 renown. A merit holder who is not a Gaon (Rabbenu) keeps it for life. Merit letters go out only when no
+Gaon can hold it. Establish the Office of the Gaon is retired.
+
+**Bookmarks.** 867: Yehuda of Baghdad is a representative Davidic Exilarch, installed on day three, with his sons
+Zakkai (ambitious, diplomat) and Natronai (a learned rabbi) at court as the House's candidates; Zakkai is David ben
+Zakkai's father. 1066: Baghdad is the seat, lapsed since Hezekiah (1058, `line_broken`); David ben Hezekiah is the
+landless claimant. 1178: lapsed since 1175 (`disputed`) under Shmuel ben Eli Gaon; Zakkai the Nasi of Mosul is a
+Davidic prince.
+
+**Debug.** `kehillah_exilarch_debug.3` installs, `.4` runs the yearly pulse, `.5` reports the office, seat, elect
+and candidates, `.6` kills the Exilarch.
