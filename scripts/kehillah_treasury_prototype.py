@@ -26,6 +26,9 @@ def build(destination, with_treasury_flag=False):
     write('common/modifiers/kehillah_treasury_probe_modifiers.txt', '''kehillah_treasury_probe_domicile = { domicile_monthly_gold_add = 1 }
 kehillah_treasury_probe_salary = { monthly_treasury_from_salary_budget_base = 1 }
 kehillah_treasury_probe_liege = { monthly_treasury_from_liege_add = 1 }
+kehillah_treasury_probe_non_vassals = { monthly_treasury_from_non_vassals = 1 }
+kehillah_treasury_probe_vassals = { monthly_treasury_from_vassals = 1 }
+kehillah_treasury_probe_private = { monthly_income = 1 }
 ''')
     write('common/script_values/kehillah_treasury_probe_values.txt', '''kehillah_treasury_probe_gold_balance = { value = monthly_character_balance }
 kehillah_treasury_probe_treasury_income = { value = monthly_character_treasury_income }
@@ -50,6 +53,12 @@ scope:ke_treasury_worker = { save_scope_value_as = { name = ke_probe_worker_afte
         8: 'remove_character_modifier = kehillah_treasury_probe_salary\n' + snapshot,
         9: 'add_character_modifier = kehillah_treasury_probe_liege\n' + snapshot,
         10: 'remove_character_modifier = kehillah_treasury_probe_liege\n' + snapshot,
+        11: 'add_character_modifier = kehillah_treasury_probe_non_vassals\n' + snapshot,
+        12: 'remove_character_modifier = kehillah_treasury_probe_non_vassals\n' + snapshot,
+        13: 'add_character_modifier = kehillah_treasury_probe_vassals\n' + snapshot,
+        14: 'remove_character_modifier = kehillah_treasury_probe_vassals\n' + snapshot,
+        15: 'add_character_modifier = kehillah_treasury_probe_private\n' + snapshot,
+        16: 'remove_character_modifier = kehillah_treasury_probe_private\n' + snapshot,
     }
     events = 'namespace = kehillah_treasury_probe\n'
     for number, effect in actions.items():
