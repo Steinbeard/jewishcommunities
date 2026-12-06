@@ -40,6 +40,8 @@ kehillah_establish_yeshiva_effect = {
 	# Must come first: the Yeshiva tier's can_construct reads it, and
 	# add_domicile_building honours can_construct.
 	primary_title = { set_variable = kehillah_yeshiva_founded }
+	# 2026-12-05 academies: the yeshiva is named for its seat.
+	kehillah_academy_init_name_effect = yes
 	domicile = {
 		if = {
 			limit = { NOT = { has_domicile_building_or_higher = kehillah_beit_midrash_01 } }
@@ -257,6 +259,9 @@ kehillah_yeshiva_quarterly_effect = {
 			}
 		}
 	}
+	# 2026-12-05 academies (docs/spec/2026-12-05-yeshiva-academies-and-reach.md):
+	# the county record, the headless count, and the Persian struggle.
+	kehillah_academy_quarterly_effect = yes
 }
 
 # ---------------------------------------------------------------------
@@ -403,11 +408,19 @@ kehillah_place_alumnus_effect = {
 	# reused the second's destination when no seat was left (live
 	# 2026-10-11).
 	clear_saved_scope = kehillah_alumnus_destination
+	primary_title = { save_scope_as = kehillah_alumnus_from }
 	random_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
 			exists = holder
 			NOT = { this = prev.primary_title }
+			# 2026-12-05: alumni go home only within the yeshiva's reach, and
+			# never less than the nearby band (a Modest yeshiva's students
+			# still come from its neighbours).
+			OR = {
+				kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_alumnus_from }
+				kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_alumnus_from SQ = kehillah_yeshiva_reach_respected_sq }
+			}
 			NOT = { has_variable = kehillah_alumnus_incoming }
 			holder = {
 				NOT = { exists = cp:councillor_court_chaplain }
@@ -859,6 +872,8 @@ kehillah_yeshiva_tick_effect = {
 			add = kehillah_sheelah_follower_arrival_value
 			# 2026-11-25: the Dayyan's Teach the Community.
 			add = kehillah_teach_community_students_value
+			# 2026-12-05: the communities in its reach that have no yeshiva.
+			add = kehillah_yeshiva_catchment_arrival_value
 		}
 		kehillah_yeshiva_travelling_student_effect = yes
 		}

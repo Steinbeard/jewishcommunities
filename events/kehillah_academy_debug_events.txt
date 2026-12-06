@@ -1,0 +1,157 @@
+﻿# =====================================================================
+# YESHIVA ACADEMIES -- console-only debug probes, 2026-12-05
+# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md section 9). Fire on
+# a Kehillah leader with `event kehillah_academy_debug.<n>`. Hidden; they
+# write to debug.log. .2/.3/.4/.6 change state on purpose.
+#
+#   .1  every academy, seated and scattered (read-only)
+#   .2  scatter root's own academy now (its seat record is marked failed
+#       and the yearly check runs)
+#   .3  root's yeshiva has had no head for five years (claimable)
+#   .4  run the yearly academy check now
+#   .5  every yeshiva's tier, reach count and catchment (read-only)
+#   .6  open Restore an Academy for root now (kehillah_academy.0001)
+# =====================================================================
+
+namespace = kehillah_academy_debug
+
+kehillah_academy_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_academy_debug.1: SEATED ACADEMIES -- START"
+		every_in_global_list = {
+			variable = kehillah_academy_seat_counties
+			debug_log = "kehillah_academy_debug.1: seated academy (county, then vars)"
+			debug_log_scopes = yes
+			if = {
+				limit = { has_variable = kehillah_academy_geonic }
+				debug_log = "kehillah_academy_debug.1:   GEONIC"
+			}
+			if = {
+				limit = { exists = var:kehillah_academy_last_seat }
+				var:kehillah_academy_last_seat = {
+					debug_log = "kehillah_academy_debug.1:   seat title"
+					debug_log_scopes = yes
+					if = {
+						limit = { has_variable = kehillah_yeshiva_restored }
+						debug_log = "kehillah_academy_debug.1:   RESTORED name"
+					}
+					if = {
+						limit = { has_variable = kehillah_yeshiva_headless_quarters }
+						debug_log = "kehillah_academy_debug.1:   has headless quarters"
+					}
+				}
+			}
+			if = {
+				limit = { kehillah_academy_seat_alive_trigger = yes }
+				debug_log = "kehillah_academy_debug.1:   seat ALIVE"
+			}
+			else = { debug_log = "kehillah_academy_debug.1:   seat FAILED (scatters at the yearly check)" }
+		}
+		debug_log = "kehillah_academy_debug.1: SCATTERED ACADEMIES"
+		every_in_global_list = {
+			variable = kehillah_scattered_academies
+			debug_log = "kehillah_academy_debug.1: scattered academy (county, then vars)"
+			debug_log_scopes = yes
+			if = {
+				limit = { has_variable = kehillah_scattered_geonic }
+				debug_log = "kehillah_academy_debug.1:   GEONIC"
+			}
+		}
+		if = {
+			limit = { kehillah_leads_geonic_academy_trigger = yes }
+			debug_log = "kehillah_academy_debug.1: root LEADS A GEONIC ACADEMY"
+		}
+		else = { debug_log = "kehillah_academy_debug.1: root does not lead a geonic academy" }
+		if = {
+			limit = { has_character_flag = kehillah_gaon_flag }
+			debug_log = "kehillah_academy_debug.1: root is styled GAON"
+		}
+		if = {
+			limit = { kehillah_academy_any_offer_trigger = yes }
+			debug_log = "kehillah_academy_debug.1: root HAS an academy to restore"
+		}
+		if = {
+			limit = { kehillah_under_persian_struggle_trigger = yes }
+			debug_log = "kehillah_academy_debug.1: root is UNDER THE PERSIAN STRUGGLE"
+		}
+		debug_log = "kehillah_academy_debug.1: END"
+	}
+}
+
+kehillah_academy_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_has_yeshiva_trigger = yes
+				exists = domicile.domicile_location.county
+			}
+			kehillah_academy_mirror_effect = yes
+			domicile.domicile_location.county = { kehillah_academy_scatter_effect = yes }
+			debug_log = "kehillah_academy_debug.2: root's academy scattered (its yeshiva stands, now nameless until next quarter)"
+			primary_title = {
+				remove_variable = kehillah_yeshiva_name_county
+				remove_variable = kehillah_yeshiva_name_key
+				remove_variable = kehillah_yeshiva_geonic
+				remove_variable = kehillah_yeshiva_restored
+			}
+			kehillah_update_leader_flavor_effect = yes
+		}
+		else = { debug_log = "kehillah_academy_debug.2: root has no yeshiva" }
+	}
+}
+
+kehillah_academy_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= {
+			set_variable = { name = kehillah_yeshiva_headless_quarters value = kehillah_academy_headless_quarters_to_claim }
+		}
+		kehillah_academy_mirror_effect = yes
+		debug_log = "kehillah_academy_debug.3: root's yeshiva is headless for five years (claimable by a connected leader)"
+	}
+}
+
+kehillah_academy_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_academy_yearly_effect = yes
+		debug_log = "kehillah_academy_debug.4: yearly academy check ran"
+	}
+}
+
+kehillah_academy_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_academy_debug.5: REACH -- START"
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { holder ?= { kehillah_has_yeshiva_trigger = yes } }
+			holder = {
+				save_scope_value_as = { name = kehillah_debug_tier value = kehillah_yeshiva_fame_tier_value }
+				save_scope_value_as = { name = kehillah_debug_reach value = kehillah_yeshiva_reach_count_value }
+				save_scope_value_as = { name = kehillah_debug_catchment value = kehillah_yeshiva_catchment_count_value }
+				debug_log = "kehillah_academy_debug.5: yeshiva (see kehillah_debug_tier / _reach / _catchment)"
+				debug_log_scopes = yes
+			}
+		}
+		debug_log = "kehillah_academy_debug.5: END"
+	}
+}
+
+kehillah_academy_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		add_gold = 600
+		add_prestige = 200
+		trigger_event = kehillah_academy.0001
+		debug_log = "kehillah_academy_debug.6: Restore an Academy opened for root (gold and prestige granted)"
+	}
+}

@@ -1,0 +1,175 @@
+﻿# =====================================================================
+# YESHIVA ACADEMIES AND REACH -- 2026-12-05
+# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md). Tunable numbers.
+# =====================================================================
+
+# --- Reach (section 2). Squared map-pixel distances: vanilla's bands
+# (common/script_values/00_distance_values.txt). Illustrious reaches the
+# whole faith and needs no number.
+kehillah_yeshiva_reach_respected_sq = { value = squared_distance_medium }
+kehillah_yeshiva_reach_renowned_sq = { value = squared_distance_large }
+
+# Travelling students: each season, +1 point of arrival chance per
+# same-faith community in reach that has no yeshiva of its own, at most 10.
+kehillah_yeshiva_catchment_each = 1
+kehillah_yeshiva_catchment_cap = 10
+
+# Scope: a Kehillah leader with a yeshiva. Communities of his faith, other
+# than his own, that his yeshiva reaches and that have no yeshiva.
+kehillah_yeshiva_catchment_count_value = {
+	value = 0
+	if = {
+		limit = {
+			kehillah_has_yeshiva_trigger = yes
+			exists = primary_title
+		}
+		primary_title = { save_temporary_scope_as = kehillah_catchment_seat }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = scope:kehillah_catchment_seat }
+				exists = holder
+				holder = {
+					faith = scope:kehillah_catchment_seat.holder.faith
+					kehillah_has_yeshiva_trigger = no
+				}
+				kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_catchment_seat }
+			}
+			add = 1
+		}
+	}
+}
+
+# Scope: a Kehillah leader. The arrival-chance term.
+kehillah_yeshiva_catchment_arrival_value = {
+	value = kehillah_yeshiva_catchment_count_value
+	max = kehillah_yeshiva_catchment_cap
+	multiply = kehillah_yeshiva_catchment_each
+}
+
+# Scope: a Kehillah leader. Every same-faith community the yeshiva reaches,
+# own excluded (debug report only).
+kehillah_yeshiva_reach_count_value = {
+	value = 0
+	if = {
+		limit = {
+			kehillah_has_yeshiva_trigger = yes
+			exists = primary_title
+		}
+		primary_title = { save_temporary_scope_as = kehillah_reach_seat }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = scope:kehillah_reach_seat }
+				exists = holder
+				holder = { faith = scope:kehillah_reach_seat.holder.faith }
+				kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_reach_seat }
+			}
+			add = 1
+		}
+	}
+}
+
+# Scope: a posek's community TITLE (an AI she'elah candidate). Extra weight
+# when his yeshiva reaches the asker: the flat yeshiva weight once per
+# tier, so with the flat weight itself the total is weight x (tier + 1).
+kehillah_sheelah_ai_reach_bonus_value = {
+	value = 0
+	if = {
+		limit = { holder ?= { kehillah_yeshiva_fame_tier_value >= 3 } }
+		value = 3
+	}
+	else_if = {
+		limit = { holder ?= { kehillah_yeshiva_fame_tier_value >= 2 } }
+		value = 2
+	}
+	else_if = {
+		limit = { holder ?= { kehillah_yeshiva_fame_tier_value >= 1 } }
+		value = 1
+	}
+	multiply = kehillah_sheelah_ai_yeshiva_weight
+}
+
+# --- The academy record (section 3).
+# Quarters without a head before a living academy may be taken up by
+# another community (the invitation).
+kehillah_academy_headless_quarters_to_claim = 20
+# Share of the academy's last renown a restorer receives (never lowering
+# his own).
+kehillah_academy_restore_fame_share = 0.6
+# Share of its renown the old seat of a claimed living academy keeps.
+kehillah_academy_claimed_seat_fame_share = 0.25
+# Yearly fading of a scattered academy's renown.
+kehillah_academy_scattered_fade = 3
+# Costs.
+kehillah_academy_restore_prestige_cost = 100
+kehillah_academy_restore_gold_cost = 150
+kehillah_academy_restore_found_gold_cost = 500
+
+# Scope: a Kehillah leader. Gold for Restore an Academy: more when it also
+# founds the yeshiva.
+kehillah_academy_restore_gold_value = {
+	value = kehillah_academy_restore_gold_cost
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = no }
+		value = kehillah_academy_restore_found_gold_cost
+	}
+}
+
+# Scope: a county holding a scattered academy. The renown a restorer
+# receives (his own is never lowered).
+kehillah_scattered_offered_fame_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_scattered_fame }
+		value = var:kehillah_scattered_fame
+	}
+	multiply = kehillah_academy_restore_fame_share
+	round = yes
+}
+# Scope: a county holding a seated academy's mirror (a claimed academy).
+kehillah_claimable_offered_fame_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_academy_fame }
+		value = var:kehillah_academy_fame
+	}
+	multiply = kehillah_academy_restore_fame_share
+	round = yes
+}
+
+# Order for the restore offer: geonic academies first, then renown.
+# Scope: a county holding a scattered academy.
+kehillah_scattered_offer_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_scattered_geonic }
+		add = 1000
+	}
+	if = {
+		limit = { has_variable = kehillah_scattered_fame }
+		add = var:kehillah_scattered_fame
+	}
+}
+# Scope: a county holding a seated academy's mirror.
+kehillah_claimable_offer_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_academy_geonic }
+		add = 1000
+	}
+	if = {
+		limit = { has_variable = kehillah_academy_fame }
+		add = var:kehillah_academy_fame
+	}
+}
+
+# --- 867 seeds (section 7). Sura's 867 seed is kehillah_yeshiva_fame_
+# seed_sura_867 in kehillah_yeshiva_values.txt.
+kehillah_yeshiva_fame_seed_pumbedita_867 = 145
+# 1178: the revived academy of Baghdad (Samuel ben Ali).
+kehillah_yeshiva_fame_seed_baghdad_1178 = 100
+
+# --- The Persian struggle (section 6). Quarterly renown.
+kehillah_yeshiva_persian_stabilisation_fame = 1
+kehillah_yeshiva_persian_unrest_decay = 1

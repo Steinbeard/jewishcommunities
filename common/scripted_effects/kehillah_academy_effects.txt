@@ -1,0 +1,475 @@
+﻿# =====================================================================
+# YESHIVA ACADEMIES -- 2026-12-05
+# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md section 3).
+#
+# Vars on the community title (the seat):
+#   kehillah_yeshiva_name_county   county the name comes from
+#   kehillah_yeshiva_name_key      flag: sura / pumbedita / eretz_yisrael /
+#                                  baghdad (authored names), else unset
+#   kehillah_yeshiva_geonic        yes: a geonic academy
+#   kehillah_yeshiva_restored      yes: carries a name from elsewhere
+#   kehillah_yeshiva_headless_quarters  quarters without a head
+# Vars on the seat's county (the durable record; a destroyed title loses
+# its variables), the county on global list kehillah_academy_seat_counties:
+#   kehillah_academy_name_county / _name_key / _geonic / _fame /
+#   _last_seat / _last_head / _faith
+# A scattered academy, the county on kehillah_scattered_academies:
+#   kehillah_scattered_name_county / _name_key / _geonic / _fame /
+#   _last_seat / _last_head / _faith / _year
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader. His yeshiva takes its own county's name if it
+# has none yet (new foundings; yeshivot from saves before 2026-12-05).
+# ---------------------------------------------------------------------
+kehillah_academy_init_name_effect = {
+	if = {
+		limit = {
+			kehillah_has_yeshiva_trigger = yes
+			exists = primary_title
+			exists = domicile.domicile_location.county
+			primary_title = { NOT = { has_variable = kehillah_yeshiva_name_county } }
+		}
+		domicile.domicile_location.county = { save_scope_as = kehillah_init_name_county }
+		primary_title = {
+			set_variable = { name = kehillah_yeshiva_name_county value = scope:kehillah_init_name_county }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader with a seeded yeshiva. KEY = sura, pumbedita,
+# eretz_yisrael or baghdad. The closed geonic set (section 4): only the
+# bookmark seeds call this.
+# ---------------------------------------------------------------------
+kehillah_academy_mark_geonic_effect = {
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = yes }
+		kehillah_academy_init_name_effect = yes
+		primary_title = {
+			set_variable = kehillah_yeshiva_geonic
+			set_variable = { name = kehillah_yeshiva_name_key value = flag:$KEY$ }
+		}
+		kehillah_update_leader_flavor_effect = yes
+		kehillah_academy_mirror_effect = yes
+		debug_log = "kehillah_academy_mark_geonic_effect: a geonic academy"
+		debug_log_scopes = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader. Writes his academy's record onto his seat's
+# county and keeps the county on kehillah_academy_seat_counties. Quarterly,
+# and whenever the name changes.
+# ---------------------------------------------------------------------
+kehillah_academy_mirror_effect = {
+	if = {
+		limit = {
+			kehillah_has_yeshiva_trigger = yes
+			exists = primary_title
+			exists = domicile.domicile_location.county
+		}
+		kehillah_academy_init_name_effect = yes
+		save_scope_as = kehillah_mirror_leader
+		primary_title = { save_scope_as = kehillah_mirror_seat }
+		clear_saved_scope = kehillah_rosh_yeshiva
+		kehillah_save_rosh_yeshiva_effect = yes
+		# Two communities in one county (a Rabbanite and a Karaite one, say):
+		# the county records the living academy with more renown, so the two
+		# do not overwrite each other every quarter.
+		if = {
+			limit = {
+				domicile.domicile_location.county = {
+					OR = {
+						NOT = { exists = var:kehillah_academy_last_seat }
+						var:kehillah_academy_last_seat = scope:kehillah_mirror_seat
+						NOT = { kehillah_academy_seat_alive_trigger = yes }
+						NOT = { exists = var:kehillah_academy_fame }
+						AND = {
+							exists = scope:kehillah_mirror_seat.var:kehillah_yeshiva_fame
+							var:kehillah_academy_fame <= scope:kehillah_mirror_seat.var:kehillah_yeshiva_fame
+						}
+					}
+				}
+			}
+			kehillah_academy_mirror_write_effect = yes
+		}
+	}
+}
+
+# Scope: a Kehillah leader, from kehillah_academy_mirror_effect (scope:
+# kehillah_mirror_leader, kehillah_mirror_seat, kehillah_rosh_yeshiva saved).
+kehillah_academy_mirror_write_effect = {
+	if = {
+		limit = { exists = domicile.domicile_location.county }
+		domicile.domicile_location.county = {
+			set_variable = { name = kehillah_academy_name_county value = scope:kehillah_mirror_seat.var:kehillah_yeshiva_name_county }
+			if = {
+				limit = { scope:kehillah_mirror_seat = { has_variable = kehillah_yeshiva_name_key } }
+				set_variable = { name = kehillah_academy_name_key value = scope:kehillah_mirror_seat.var:kehillah_yeshiva_name_key }
+			}
+			else = { remove_variable = kehillah_academy_name_key }
+			if = {
+				limit = { scope:kehillah_mirror_seat = { has_variable = kehillah_yeshiva_geonic } }
+				set_variable = kehillah_academy_geonic
+			}
+			else = { remove_variable = kehillah_academy_geonic }
+			if = {
+				limit = { scope:kehillah_mirror_seat = { has_variable = kehillah_yeshiva_fame } }
+				set_variable = { name = kehillah_academy_fame value = scope:kehillah_mirror_seat.var:kehillah_yeshiva_fame }
+			}
+			else = { set_variable = { name = kehillah_academy_fame value = 0 } }
+			set_variable = { name = kehillah_academy_last_seat value = scope:kehillah_mirror_seat }
+			set_variable = { name = kehillah_academy_faith value = scope:kehillah_mirror_leader.faith }
+			if = {
+				limit = { exists = scope:kehillah_rosh_yeshiva }
+				set_variable = { name = kehillah_academy_last_head value = scope:kehillah_rosh_yeshiva }
+			}
+			if = {
+				limit = {
+					NOT = {
+						is_target_in_global_variable_list = {
+							name = kehillah_academy_seat_counties
+							target = this
+						}
+					}
+				}
+				add_to_global_variable_list = { name = kehillah_academy_seat_counties target = this }
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader with a yeshiva. From the quarterly pulse
+# (kehillah_yeshiva_quarterly_effect): the mirror, the headless count, and
+# the Persian struggle (section 6).
+# ---------------------------------------------------------------------
+kehillah_academy_quarterly_effect = {
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = yes }
+		kehillah_academy_mirror_effect = yes
+		# Headless: no appointed Rosh Yeshiva and a leader who cannot head it.
+		if = {
+			limit = { kehillah_has_rosh_yeshiva_trigger = yes }
+			primary_title = { remove_variable = kehillah_yeshiva_headless_quarters }
+		}
+		else = {
+			primary_title = {
+				if = {
+					limit = { NOT = { has_variable = kehillah_yeshiva_headless_quarters } }
+					set_variable = { name = kehillah_yeshiva_headless_quarters value = 0 }
+				}
+				change_variable = { name = kehillah_yeshiva_headless_quarters add = 1 }
+			}
+		}
+		# The Iranian Intermezzo: a settled caliphate sustains its academies;
+		# unrest wears them down.
+		if = {
+			limit = { kehillah_under_persian_struggle_trigger = yes }
+			if = {
+				limit = { struggle:persian_struggle = { is_struggle_phase = struggle_persia_phase_stabilisation } }
+				kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_yeshiva_persian_stabilisation_fame }
+			}
+			else_if = {
+				limit = { struggle:persian_struggle = { is_struggle_phase = struggle_persia_phase_unrest } }
+				primary_title = {
+					change_variable = { name = kehillah_yeshiva_fame subtract = kehillah_yeshiva_persian_unrest_decay }
+					clamp_variable = { name = kehillah_yeshiva_fame min = 0 max = kehillah_yeshiva_fame_max }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a county on kehillah_academy_seat_counties whose seat failed. The
+# academy is scattered: its record moves to the county's scattered set.
+# ---------------------------------------------------------------------
+kehillah_academy_scatter_effect = {
+	save_scope_as = kehillah_scatter_county
+	set_variable = { name = kehillah_scattered_name_county value = var:kehillah_academy_name_county }
+	if = {
+		limit = { has_variable = kehillah_academy_name_key }
+		set_variable = { name = kehillah_scattered_name_key value = var:kehillah_academy_name_key }
+	}
+	else = { remove_variable = kehillah_scattered_name_key }
+	if = {
+		limit = { has_variable = kehillah_academy_geonic }
+		set_variable = kehillah_scattered_geonic
+	}
+	else = { remove_variable = kehillah_scattered_geonic }
+	set_variable = { name = kehillah_scattered_fame value = var:kehillah_academy_fame }
+	if = {
+		limit = { exists = var:kehillah_academy_last_seat }
+		set_variable = { name = kehillah_scattered_last_seat value = var:kehillah_academy_last_seat }
+	}
+	else = { remove_variable = kehillah_scattered_last_seat }
+	if = {
+		limit = { exists = var:kehillah_academy_last_head }
+		set_variable = { name = kehillah_scattered_last_head value = var:kehillah_academy_last_head }
+	}
+	else = { remove_variable = kehillah_scattered_last_head }
+	set_variable = { name = kehillah_scattered_faith value = var:kehillah_academy_faith }
+	set_variable = { name = kehillah_scattered_year value = current_year }
+	if = {
+		limit = {
+			NOT = {
+				is_target_in_global_variable_list = {
+					name = kehillah_scattered_academies
+					target = this
+				}
+			}
+		}
+		add_to_global_variable_list = { name = kehillah_scattered_academies target = this }
+	}
+	# A Gaon's office bound to the fallen seat lapses to merit (the yearly
+	# Gaonate check would also catch a seat with no holder).
+	if = {
+		limit = {
+			exists = global_var:kehillah_gaonate_office_academy
+			exists = var:kehillah_academy_last_seat
+			global_var:kehillah_gaonate_office_academy = var:kehillah_academy_last_seat
+		}
+		remove_global_variable = kehillah_gaonate_office_academy
+		kehillah_gaonate_set_mode_effect = yes
+		debug_log = "KEHILLAH_ACADEMY: the Gaon's office lapsed with its academy"
+	}
+	kehillah_academy_clear_seat_record_effect = yes
+	every_player = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			faith = scope:kehillah_scatter_county.var:kehillah_scattered_faith
+		}
+		send_interface_message = {
+			type = msg_kehillah_community_news
+			title = kehillah_news_academy_scattered_t
+			desc = kehillah_news_academy_scattered_d
+		}
+	}
+	debug_log = "KEHILLAH_ACADEMY: an academy is scattered"
+	debug_log_scopes = yes
+}
+
+# Scope: a county. Removes the seated-academy mirror.
+kehillah_academy_clear_seat_record_effect = {
+	remove_variable = kehillah_academy_name_county
+	remove_variable = kehillah_academy_name_key
+	remove_variable = kehillah_academy_geonic
+	remove_variable = kehillah_academy_fame
+	remove_variable = kehillah_academy_last_seat
+	remove_variable = kehillah_academy_last_head
+	remove_variable = kehillah_academy_faith
+	remove_list_global_variable = { name = kehillah_academy_seat_counties target = this }
+}
+
+# Scope: a county. Removes the scattered record.
+kehillah_academy_clear_scattered_record_effect = {
+	remove_variable = kehillah_scattered_name_county
+	remove_variable = kehillah_scattered_name_key
+	remove_variable = kehillah_scattered_geonic
+	remove_variable = kehillah_scattered_fame
+	remove_variable = kehillah_scattered_last_seat
+	remove_variable = kehillah_scattered_last_head
+	remove_variable = kehillah_scattered_faith
+	remove_variable = kehillah_scattered_year
+	remove_list_global_variable = { name = kehillah_scattered_academies target = this }
+}
+
+# ---------------------------------------------------------------------
+# Yearly (yearly_global_pulse, kehillah_academy_on_actions.txt).
+# 1. Seats that failed scatter their academies. 2. Scattered renown fades;
+# an ordinary academy is forgotten at 0, a geonic one never.
+# ---------------------------------------------------------------------
+kehillah_academy_yearly_effect = {
+	every_in_global_list = {
+		variable = kehillah_academy_seat_counties
+		limit = { NOT = { kehillah_academy_seat_alive_trigger = yes } }
+		add_to_list = kehillah_academies_ending
+	}
+	every_in_list = {
+		list = kehillah_academies_ending
+		kehillah_academy_scatter_effect = yes
+	}
+	every_in_global_list = {
+		variable = kehillah_scattered_academies
+		if = {
+			limit = { has_variable = kehillah_scattered_fame }
+			change_variable = { name = kehillah_scattered_fame subtract = kehillah_academy_scattered_fade }
+			clamp_variable = { name = kehillah_scattered_fame min = 0 max = kehillah_yeshiva_fame_max }
+		}
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_scattered_geonic }
+				OR = {
+					NOT = { has_variable = kehillah_scattered_fame }
+					var:kehillah_scattered_fame <= 0
+				}
+			}
+			add_to_list = kehillah_academies_forgotten
+		}
+	}
+	every_in_list = {
+		list = kehillah_academies_forgotten
+		kehillah_academy_clear_scattered_record_effect = yes
+		debug_log = "KEHILLAH_ACADEMY: a scattered academy is forgotten"
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader (kehillah_academy.0001's immediate). Picks the
+# best academy he could restore or take up: geonic first, then renown.
+# Saves scope:kehillah_academy_offer (the county), scope:kehillah_academy_
+# offer_seat (a claimed academy's living seat), and the scope value
+# kehillah_academy_offer_mode (flag:scattered or flag:claimed).
+# ---------------------------------------------------------------------
+kehillah_academy_pick_offer_effect = {
+	save_scope_as = kehillah_restorer
+	ordered_in_global_list = {
+		variable = kehillah_scattered_academies
+		limit = { kehillah_academy_scattered_candidate_trigger = yes }
+		order_by = kehillah_scattered_offer_order_value
+		save_scope_as = kehillah_offer_scattered
+	}
+	ordered_in_global_list = {
+		variable = kehillah_academy_seat_counties
+		limit = { kehillah_academy_claimable_candidate_trigger = yes }
+		order_by = kehillah_claimable_offer_order_value
+		save_scope_as = kehillah_offer_claimed
+	}
+	if = {
+		limit = { exists = scope:kehillah_offer_scattered }
+		scope:kehillah_offer_scattered = {
+			save_scope_value_as = { name = kehillah_offer_scattered_order value = kehillah_scattered_offer_order_value }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_offer_claimed }
+		scope:kehillah_offer_claimed = {
+			save_scope_value_as = { name = kehillah_offer_claimed_order value = kehillah_claimable_offer_order_value }
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_offer_scattered
+			OR = {
+				NOT = { exists = scope:kehillah_offer_claimed }
+				scope:kehillah_offer_scattered_order >= scope:kehillah_offer_claimed_order
+			}
+		}
+		scope:kehillah_offer_scattered = { save_scope_as = kehillah_academy_offer }
+		save_scope_value_as = { name = kehillah_academy_offer_mode value = flag:scattered }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_offer_claimed }
+		scope:kehillah_offer_claimed = { save_scope_as = kehillah_academy_offer }
+		scope:kehillah_offer_claimed.var:kehillah_academy_last_seat = { save_scope_as = kehillah_academy_offer_seat }
+		save_scope_value_as = { name = kehillah_academy_offer_mode value = flag:claimed }
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: the restorer, after kehillah_academy_pick_offer_effect. His
+# yeshiva (founded now if he has none) takes the academy's name, its
+# geonic mark, and up to kehillah_academy_restore_fame_share of its
+# renown. A claimed academy's old seat keeps its benches as an ordinary
+# yeshiva of its own county, at kehillah_academy_claimed_seat_fame_share of
+# its renown.
+# ---------------------------------------------------------------------
+kehillah_academy_restore_effect = {
+	save_scope_as = kehillah_restorer
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = no }
+		kehillah_establish_yeshiva_effect = { FAME = 0 }
+	}
+	primary_title = { save_scope_as = kehillah_restore_seat }
+	if = {
+		limit = { scope:kehillah_academy_offer_mode = flag:scattered }
+		scope:kehillah_academy_offer = {
+			save_scope_value_as = { name = kehillah_restore_fame value = kehillah_scattered_offered_fame_value }
+		}
+		scope:kehillah_restore_seat = {
+			set_variable = { name = kehillah_yeshiva_name_county value = scope:kehillah_academy_offer.var:kehillah_scattered_name_county }
+			if = {
+				limit = { scope:kehillah_academy_offer = { has_variable = kehillah_scattered_name_key } }
+				set_variable = { name = kehillah_yeshiva_name_key value = scope:kehillah_academy_offer.var:kehillah_scattered_name_key }
+			}
+			else = { remove_variable = kehillah_yeshiva_name_key }
+			if = {
+				limit = { scope:kehillah_academy_offer = { has_variable = kehillah_scattered_geonic } }
+				set_variable = kehillah_yeshiva_geonic
+			}
+		}
+		scope:kehillah_academy_offer = { kehillah_academy_clear_scattered_record_effect = yes }
+	}
+	else = {
+		scope:kehillah_academy_offer = {
+			save_scope_value_as = { name = kehillah_restore_fame value = kehillah_claimable_offered_fame_value }
+		}
+		scope:kehillah_restore_seat = {
+			set_variable = { name = kehillah_yeshiva_name_county value = scope:kehillah_academy_offer_seat.var:kehillah_yeshiva_name_county }
+			if = {
+				limit = { scope:kehillah_academy_offer_seat = { has_variable = kehillah_yeshiva_name_key } }
+				set_variable = { name = kehillah_yeshiva_name_key value = scope:kehillah_academy_offer_seat.var:kehillah_yeshiva_name_key }
+			}
+			else = { remove_variable = kehillah_yeshiva_name_key }
+			if = {
+				limit = { scope:kehillah_academy_offer_seat = { has_variable = kehillah_yeshiva_geonic } }
+				set_variable = kehillah_yeshiva_geonic
+			}
+		}
+		# The old seat keeps its benches under its own county's name.
+		scope:kehillah_academy_offer_seat = {
+			set_variable = { name = kehillah_yeshiva_name_county value = scope:kehillah_academy_offer }
+			remove_variable = kehillah_yeshiva_name_key
+			remove_variable = kehillah_yeshiva_geonic
+			remove_variable = kehillah_yeshiva_restored
+			remove_variable = kehillah_yeshiva_headless_quarters
+			if = {
+				limit = { has_variable = kehillah_yeshiva_fame }
+				change_variable = { name = kehillah_yeshiva_fame multiply = kehillah_academy_claimed_seat_fame_share }
+			}
+		}
+		if = {
+			limit = {
+				exists = global_var:kehillah_gaonate_office_academy
+				global_var:kehillah_gaonate_office_academy = scope:kehillah_academy_offer_seat
+			}
+			remove_global_variable = kehillah_gaonate_office_academy
+			kehillah_gaonate_set_mode_effect = yes
+		}
+		scope:kehillah_academy_offer_seat.holder = {
+			kehillah_update_leader_flavor_effect = yes
+			kehillah_academy_mirror_effect = yes
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_academy_claimed_from_t
+				desc = kehillah_news_academy_claimed_from_d
+				left_icon = scope:kehillah_restorer
+			}
+		}
+	}
+	scope:kehillah_restore_seat = {
+		set_variable = kehillah_yeshiva_restored
+		remove_variable = kehillah_yeshiva_headless_quarters
+		if = {
+			limit = { NOT = { has_variable = kehillah_yeshiva_fame } }
+			set_variable = { name = kehillah_yeshiva_fame value = 0 }
+		}
+		if = {
+			limit = { var:kehillah_yeshiva_fame < scope:kehillah_restore_fame }
+			set_variable = { name = kehillah_yeshiva_fame value = scope:kehillah_restore_fame }
+		}
+	}
+	kehillah_yeshiva_check_tier_effect = yes
+	kehillah_place_yeshiva_map_building_effect = yes
+	kehillah_update_leader_flavor_effect = yes
+	kehillah_academy_mirror_effect = yes
+	kehillah_notify_region_players_effect = {
+		TYPE = msg_kehillah_community_news
+		TITLE = kehillah_news_academy_restored_t
+		DESC = kehillah_news_academy_restored_d
+	}
+	debug_log = "KEHILLAH_ACADEMY: an academy restored"
+	debug_log_scopes = yes
+}

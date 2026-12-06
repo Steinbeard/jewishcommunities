@@ -1,0 +1,197 @@
+﻿# =====================================================================
+# YESHIVA ACADEMIES AND REACH -- 2026-12-05
+# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md).
+#
+# A yeshiva's name lives on its community's title
+# (kehillah_yeshiva_name_county, _name_key, _geonic, _restored) and is
+# mirrored each quarter onto its seat's county (kehillah_academy_*), the
+# durable record. An academy whose seat fails is "scattered"
+# (kehillah_scattered_* on the same county).
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# REACH (section 2)
+# ---------------------------------------------------------------------
+
+# Scope: a community title. SEAT: a SAVED scope naming the yeshiva's
+# community title (never prev/this: the test changes scope inside).
+# Modest reaches only its own community; Respected the medium distance band;
+# Renowned the large band; Illustrious every community.
+kehillah_title_in_yeshiva_reach_trigger = {
+	exists = $SEAT$.holder
+	$SEAT$.holder = { kehillah_has_yeshiva_trigger = yes }
+	OR = {
+		this = $SEAT$
+		$SEAT$.holder = { kehillah_yeshiva_fame_tier_value >= 3 }
+		AND = {
+			$SEAT$.holder = { kehillah_yeshiva_fame_tier_value = 2 }
+			kehillah_title_near_seat_trigger = { SEAT = $SEAT$ SQ = kehillah_yeshiva_reach_renowned_sq }
+		}
+		AND = {
+			$SEAT$.holder = { kehillah_yeshiva_fame_tier_value = 1 }
+			kehillah_title_near_seat_trigger = { SEAT = $SEAT$ SQ = kehillah_yeshiva_reach_respected_sq }
+		}
+	}
+}
+
+# Scope: a community title. Its leader's quarter lies within SQ (squared
+# map pixels) of SEAT's leader's quarter.
+kehillah_title_near_seat_trigger = {
+	exists = holder.domicile.domicile_location
+	exists = $SEAT$.holder.domicile.domicile_location
+	holder.domicile.domicile_location = {
+		squared_distance = {
+			target = $SEAT$.holder.domicile.domicile_location
+			value <= $SQ$
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# GEONIC STATUS (section 4)
+# ---------------------------------------------------------------------
+
+# Scope: a character. His community's yeshiva carries the geonic mark.
+# Replaces the 2026-10-19 title list (Sura, Baghdad) in
+# kehillah_gaonate_triggers.txt, which this file now defines instead.
+kehillah_leads_geonic_academy_trigger = {
+	kehillah_has_yeshiva_trigger = yes
+	primary_title ?= { has_variable = kehillah_yeshiva_geonic }
+}
+
+# ---------------------------------------------------------------------
+# THE PERSIAN STRUGGLE (section 6). OPTIONAL DLC (FP3), as the Iberian
+# trigger is for FP2.
+# ---------------------------------------------------------------------
+
+# Scope: a Kehillah leader. His quarter lies in the struggle's region while
+# the struggle runs.
+kehillah_under_persian_struggle_trigger = {
+	has_fp3_dlc_trigger = yes
+	exists = struggle:persian_struggle
+	government_has_flag = government_is_kehillah
+	domicile.domicile_location ?= {
+		OR = {
+			geographical_region = world_persian_empire
+			geographical_region = ghw_region_kurdistan
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE ACADEMY RECORD (section 3)
+# ---------------------------------------------------------------------
+
+# Scope: a county with a seated academy's mirror. Its seat still stands:
+# the community has a leader whose yeshiva stands in this county.
+kehillah_academy_seat_alive_trigger = {
+	save_temporary_scope_as = kehillah_alive_check_county
+	exists = var:kehillah_academy_last_seat
+	exists = var:kehillah_academy_last_seat.holder
+	var:kehillah_academy_last_seat.holder = {
+		kehillah_has_yeshiva_trigger = yes
+		domicile.domicile_location.county ?= scope:kehillah_alive_check_county
+	}
+}
+
+# Scope: a Kehillah leader. His yeshiva may take up another academy's name:
+# it carries only its own name and has a head; or he could found one (the
+# Found a Yeshiva gates, Stability and Greatness aside).
+kehillah_academy_can_receive_trigger = {
+	government_has_flag = government_is_kehillah
+	is_ruler = yes
+	exists = domicile
+	exists = primary_title
+	OR = {
+		AND = {
+			kehillah_has_yeshiva_trigger = yes
+			kehillah_has_rosh_yeshiva_trigger = yes
+			primary_title = {
+				NOT = { has_variable = kehillah_yeshiva_restored }
+				NOT = { has_variable = kehillah_yeshiva_geonic }
+			}
+		}
+		AND = {
+			kehillah_has_yeshiva_trigger = no
+			domicile = { has_domicile_building_or_higher = kehillah_beit_midrash_02 }
+			primary_title = { kehillah_lib_foundations_complete_trigger = yes }
+			OR = {
+				kehillah_founding_rosh_yeshiva_trigger = yes
+				any_courtier = { kehillah_founding_rosh_yeshiva_trigger = yes }
+			}
+		}
+	}
+}
+
+# Scope: a county holding an academy record. REC: academy (seated mirror)
+# or scattered. scope:kehillah_restorer is the would-be restorer. One of:
+# he or a member of his court was its last head; he or a member of his court
+# studied there; or his quarter lies near the academy's county.
+kehillah_academy_connected_trigger = {
+	save_temporary_scope_as = kehillah_connected_rec
+	OR = {
+		var:kehillah_$REC$_last_head ?= scope:kehillah_restorer
+		var:kehillah_$REC$_last_head ?= {
+			is_alive = yes
+			employer ?= scope:kehillah_restorer
+		}
+		AND = {
+			exists = var:kehillah_$REC$_last_seat
+			scope:kehillah_restorer.var:kehillah_alma_mater ?= scope:kehillah_connected_rec.var:kehillah_$REC$_last_seat
+		}
+		AND = {
+			exists = var:kehillah_$REC$_last_seat
+			scope:kehillah_restorer = {
+				any_courtier = { var:kehillah_alma_mater ?= scope:kehillah_connected_rec.var:kehillah_$REC$_last_seat }
+			}
+		}
+		AND = {
+			exists = scope:kehillah_restorer.domicile.domicile_location
+			title_province = {
+				squared_distance = {
+					target = scope:kehillah_restorer.domicile.domicile_location
+					value <= kehillah_yeshiva_reach_respected_sq
+				}
+			}
+		}
+	}
+}
+
+# Scope: a county on kehillah_scattered_academies. scope:kehillah_restorer
+# could restore it.
+kehillah_academy_scattered_candidate_trigger = {
+	has_variable = kehillah_scattered_name_county
+	var:kehillah_scattered_faith ?= scope:kehillah_restorer.faith
+	kehillah_academy_connected_trigger = { REC = scattered }
+}
+
+# Scope: a county on kehillah_academy_seat_counties. Its academy still
+# stands but has had no head for kehillah_academy_headless_quarters_to_claim
+# quarters, and scope:kehillah_restorer could take it up (the invitation).
+kehillah_academy_claimable_candidate_trigger = {
+	save_temporary_scope_as = kehillah_claim_check_county
+	kehillah_academy_seat_alive_trigger = yes
+	NOT = { var:kehillah_academy_last_seat = scope:kehillah_restorer.primary_title }
+	var:kehillah_academy_last_seat.holder = { faith = scope:kehillah_restorer.faith }
+	var:kehillah_academy_last_seat = {
+		has_variable = kehillah_yeshiva_headless_quarters
+		var:kehillah_yeshiva_headless_quarters >= kehillah_academy_headless_quarters_to_claim
+	}
+	kehillah_academy_connected_trigger = { REC = academy }
+}
+
+# Scope: a Kehillah leader. Some academy is his to restore or take up.
+# Saves scope:kehillah_restorer.
+kehillah_academy_any_offer_trigger = {
+	save_temporary_scope_as = kehillah_restorer
+	OR = {
+		any_in_global_list = {
+			variable = kehillah_scattered_academies
+			kehillah_academy_scattered_candidate_trigger = yes
+		}
+		any_in_global_list = {
+			variable = kehillah_academy_seat_counties
+			kehillah_academy_claimable_candidate_trigger = yes
+		}
+	}
+}

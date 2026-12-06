@@ -1,0 +1,80 @@
+﻿# =====================================================================
+# YESHIVA ACADEMIES -- 2026-12-05
+# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md section 3).
+#
+#   .0001  Restore an Academy: the best academy this leader could take up,
+#          from kehillah_restore_academy_decision.
+# =====================================================================
+
+namespace = kehillah_academy
+
+kehillah_academy.0001 = {
+	type = character_event
+	title = kehillah_academy.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_academy_offer
+					scope:kehillah_academy_offer_mode = flag:claimed
+				}
+				desc = kehillah_academy.0001.desc_claimed
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_academy_offer }
+				desc = kehillah_academy.0001.desc_scattered
+			}
+			desc = kehillah_academy.0001.desc_none
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:kehillah_academy_offer
+				kehillah_has_yeshiva_trigger = no
+			}
+			desc = kehillah_academy.0001.desc_founds
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kehillah_academy_offer_seat.holder
+		animation = worry
+		trigger = { exists = scope:kehillah_academy_offer_seat.holder }
+	}
+
+	immediate = {
+		kehillah_academy_pick_offer_effect = yes
+	}
+
+	# Restore it.
+	option = {
+		name = kehillah_academy.0001.a
+		trigger = {
+			exists = scope:kehillah_academy_offer
+			kehillah_academy_can_receive_trigger = yes
+			prestige >= kehillah_academy_restore_prestige_cost
+			gold >= kehillah_academy_restore_gold_value
+		}
+		remove_short_term_gold = kehillah_academy_restore_gold_value
+		add_prestige = {
+			value = kehillah_academy_restore_prestige_cost
+			multiply = -1
+		}
+		custom_tooltip = kehillah_academy.0001.a.tt
+		hidden_effect = { kehillah_academy_restore_effect = yes }
+		ai_chance = {
+			base = 90
+		}
+	}
+
+	# Decline.
+	option = {
+		name = kehillah_academy.0001.b
+		ai_chance = {
+			base = 10
+		}
+	}
+}

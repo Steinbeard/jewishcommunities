@@ -280,7 +280,17 @@ kehillah_sheelah_ai_pulse_effect = {
 					exists = holder
 					holder = {
 						kehillah_sheelah_posek_trigger = { ASKER = scope:kehillah_sheelah_ai_asker }
-						in_diplomatic_range = scope:kehillah_sheelah_ai_asker
+					}
+					# 2026-12-05 academies: a posek in diplomatic range, or one
+					# whose yeshiva's reach takes in the asker's community.
+					OR = {
+						holder = { in_diplomatic_range = scope:kehillah_sheelah_ai_asker }
+						AND = {
+							save_temporary_scope_as = kehillah_sheelah_cand_seat
+							scope:kehillah_sheelah_ai_asker.primary_title = {
+								kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_sheelah_cand_seat }
+							}
+						}
 					}
 				}
 				weight = {
@@ -321,6 +331,15 @@ kehillah_sheelah_ai_pulse_effect = {
 					modifier = {
 						add = kehillah_sheelah_ai_yeshiva_weight
 						holder = { kehillah_has_yeshiva_trigger = yes }
+					}
+					# 2026-12-05 academies: a great yeshiva whose reach takes in
+					# the asker draws its letters (more for a higher tier).
+					modifier = {
+						add = kehillah_sheelah_ai_reach_bonus_value
+						save_temporary_scope_as = kehillah_sheelah_cand_seat
+						scope:kehillah_sheelah_ai_asker.primary_title = {
+							kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_sheelah_cand_seat }
+						}
 					}
 					modifier = {
 						add = kehillah_sheelah_ai_alma_mater_weight
