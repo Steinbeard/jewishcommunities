@@ -210,7 +210,7 @@ seat as `kehillah_exilarch_elect`, and the seat's appointment succession gives h
 (`kehillah_score_exilarch_elect_desc`), which makes the count the succession.
 
 **Succession.** The title dies with the Exilarch. A day after the seat changes hands (`kehillah_exilarch.0100`), a
-Davidic successor asks the host for confirmation (`kehillah_exilarch.0001`: confirm with the gift, 1.5 x medium
+Davidic successor asks the host for confirmation three days later (`kehillah_exilarch.0001`: confirm with the gift, 1.5 x medium
 gold; a player may waive it; or refuse); anyone else, and the office lapses (`no_heir`). Refusal lapses it
 (`refused`) and the prince may not petition again for five years. Yearly catch-ups: a stale pending successor, a
 lost seat (`seat_lost`), an unfit Exilarch (`deposed`), and a missed check.
@@ -220,7 +220,8 @@ thinks well of him (opinion 0, outlook not hostile) or he is Nagid; at least one
 Gaonate stands; Greatness Healthy; 300 gold and 500 prestige (250 at the last seat). An AI host answers at once; a
 player host holds an audience (`kehillah_exilarch.0002`) and refunds the gold if he refuses.
 
-**Powers.** Yearly, communities of his faith in realms of the host's religion with no Nagid of their own come under
+**Powers.** Yearly, communities of his faith in realms of the host's own faith (a Sunni caliph's Exilarch has no writ
+in Fatimid Egypt) with no Nagid of their own come under
 his seal (`kehillah_exilarch_reshut_modifier`, +3 Stability) and pay him a twentieth of a year's income. New Geonim
 (on taking a Gaonate's seat, or proclaiming or restoring one) await his confirmation (`kehillah_exilarch.0020`:
 confirm, make him wait, refuse); an unconfirmed Gaonate loses 1 renown a quarter. Interactions: Back for Exilarch,

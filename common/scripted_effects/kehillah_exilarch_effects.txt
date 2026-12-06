@@ -23,9 +23,20 @@
 # ---------------------------------------------------------------------
 kehillah_exilarch_find_host_effect = {
 	clear_saved_scope = kehillah_exilarch_host
+	clear_saved_scope = kehillah_exilarch_host_county
+	# His quarter's county; a leader who has only just taken the seat may not
+	# have a quarter yet, so the seat's own county stands in.
 	if = {
-		limit = { exists = domicile.domicile_location.county.holder }
-		domicile.domicile_location.county.holder = {
+		limit = { exists = domicile.domicile_location.county }
+		domicile.domicile_location.county = { save_scope_as = kehillah_exilarch_host_county }
+	}
+	else_if = {
+		limit = { exists = primary_title.title_capital_county }
+		primary_title.title_capital_county = { save_scope_as = kehillah_exilarch_host_county }
+	}
+	if = {
+		limit = { exists = scope:kehillah_exilarch_host_county.holder }
+		scope:kehillah_exilarch_host_county.holder = {
 			if = {
 				limit = { kehillah_is_caliph_trigger = yes }
 				save_scope_as = kehillah_exilarch_host
@@ -66,8 +77,8 @@ kehillah_exilarch_install_effect = {
 	resolve_title_and_vassal_change = scope:kehillah_exilarch_office_change
 	set_primary_title_to = scope:kehillah_new_exilarch_seat
 	if = {
-		limit = { exists = domicile.domicile_location.county }
-		title:d_kehillah_exilarchate = { set_capital_county = scope:kehillah_new_exilarch.domicile.domicile_location.county }
+		limit = { exists = scope:kehillah_new_exilarch_seat.title_capital_county }
+		title:d_kehillah_exilarchate = { set_capital_county = scope:kehillah_new_exilarch_seat.title_capital_county }
 	}
 	set_global_variable = { name = kehillah_exilarch_seat value = scope:kehillah_new_exilarch_seat }
 	remove_global_variable = kehillah_exilarchate_pending
