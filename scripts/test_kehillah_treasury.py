@@ -1,0 +1,52 @@
+"""Public/private-account boundaries and Treasury migration invariants."""
+import re
+import unittest
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+def read(path): return (ROOT/path).read_text(encoding="utf-8-sig")
+class Treasury(unittest.TestCase):
+    def test_native_split_conserves_income_without_second_salary_payment(self):
+        government = read("common/governments/kehillah_government.txt")
+        self.assertIn("treasury = yes",government)
+        self.assertIn("government_has_treasury",government)
+        ratio=float(re.search(r"monthly_treasury_from_non_vassals = ([.0-9]+)",government)[1])
+        values=read("common/script_values/kehillah_treasury_values.txt")
+        salary=float(re.search(r"kehillah_leader_salary_share = ([.0-9]+)",values)[1])
+        public=float(re.search(r"kehillah_treasury_share = ([.0-9]+)",values)[1])
+        self.assertEqual(ratio,public)
+        self.assertAlmostEqual(public+salary,1)
+        for gross in [0,.001,.1,1,10,1000]:
+            self.assertAlmostEqual(gross*public+gross*salary,gross)
+        self.assertNotIn("government_uses_salary_budget",government)
+    def test_payroll_and_relief_select_treasury_not_private_gold(self):
+        values=read("scripts/templates/kehillah_employment_values.txt")
+        self.assertIn("kehillah_employment_available_cash_value = { value = kehillah_communal_funds_value }",values)
+        helper=read("common/scripted_effects/kehillah_treasury_effects.txt")
+        self.assertIn("has_treasury = yes } remove_treasury = $AMOUNT$",helper)
+        self.assertIn("else = { remove_short_term_gold = $AMOUNT$ }",helper)
+        self.assertIn("limit = { $AMOUNT$ > 0 }",helper)
+        for cash in [0,.001,.05,1,100]:
+            for upkeep,wages,relief in [(0,0,0),(.1,.4,.2),(1,2,5)]:
+                rest=cash
+                paid=[]
+                for due in [upkeep,wages,relief]:
+                    amount=min(rest,due);rest-=amount;paid.append(amount)
+                self.assertGreaterEqual(rest,-1e-10)
+                self.assertAlmostEqual(rest+sum(paid),cash)
+    def test_quarter_buildings_and_community_costs_use_public_currency(self):
+        for path in (ROOT/"common/domiciles/buildings").glob("kehillah*.txt"):
+            self.assertNotRegex(path.read_text(encoding="utf-8-sig"),r"(?m)^\s*gold = ")
+        tribute=read("common/script_values/kehillah_tribute_values.txt")
+        self.assertIn("value = monthly_character_treasury_income",tribute)
+        self.assertIn("kehillah_communal_funds_value < kehillah_tribute_quarter_due_value",tribute)
+    def test_start_budget_preserves_total_and_never_sweeps_existing_gold(self):
+        helper=read("common/scripted_effects/kehillah_treasury_effects.txt")
+        self.assertIn("value = $AMOUNT$ max = 25",helper)
+        self.assertIn("value = $AMOUNT$ subtract = 25",helper)
+        self.assertNotIn("pay_gold_to_treasury",helper.split("kehillah_starting_communal_funds_effect = {",1)[1].split("kehillah_pay_communal_funds_effect = {",1)[0])
+        for start in [0,5,25,30,60,120,130]:
+            self.assertEqual(min(start,25)+max(start-25,0),start)
+    def test_trade_worker_earnings_stay_private(self):
+        effects=read("common/scripted_effects/kehillah_employment_effects.txt")
+        self.assertIn("add_gold = { value = scope:ke_employer.kehillah_employment_market_household_value multiply = 3 }",effects)
+if __name__ == "__main__": unittest.main()

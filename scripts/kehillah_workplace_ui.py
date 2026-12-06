@@ -488,19 +488,24 @@ def build(roles):
         'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post, study or route: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to see who they are#!',
         'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
         'kehillah_wp_net': f"[{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2]",
-        'kehillah_wp_monthly_gold': 'Monthly gold',
+        'kehillah_wp_monthly_gold': 'Community Treasury',
         'kehillah_wp_balance_label': 'Work balance',
         'kehillah_wp_net_tt': ('#T Estimated monthly work balance#!'
                                '\nCommunal taxes from trades: #P +'+money('kehillah_employment_gold_value')+'#!'
-                               '\nSalaries of communal officials: #N −'+money('kehillah_employment_wages_value')+'#!'
-                               '\nBasic needs, '+num('kehillah_employment_adults_value')+' adults: #N −'+money('kehillah_employment_upkeep_value')+'#!'
+                               '\nTo Treasury from work (95%): #P +'+money('kehillah_employment_treasury_work_value')+'#!'
+                               '\nLeadership salary from work (5%): '+money('kehillah_employment_leader_work_salary_value')
+                               +'\nSalaries of communal officials: #N −'+money('kehillah_employment_wages_value')+'#!'
+                               '\nBasic needs, '+num('kehillah_employment_adults_value')+' adults: #N −'+money('kehillah_employment_needs_value')+'#!'
+                               '\nInstitutional upkeep: #N −'+money('kehillah_institutional_upkeep_value')+'#!'
                                '\nRelief that ma’aser doesn’t cover: #N −'+money('kehillah_employment_giving_value')+'#!'
                                '\n\n#T Ma’aser#! is not the community’s money. Trading households give a tenth of their earnings ('+money('kehillah_employment_maaser_value')+') straight to the poor. It pays relief for those without work ('+money('kehillah_employment_relief_value')+') before the community has to.'
-                               '\n#weak Work income accrues monthly; these expenses are paid quarterly as funds allow. Building income, tribute and other income or expenses are not included.#!'),
-        'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month.',
-        'kehillah_wp_expenses_tt': ("#T Monthly expenses#!\n"
+                               '\n#weak 95% of normal community income enters Treasury; 5% is the leader’s salary in personal gold. Staff pay, basic needs, institutional upkeep and relief are paid quarterly from Treasury as funds allow. This work estimate excludes native income modifiers, tribute and other flows; use the vanilla Treasury tooltip for native recurring income.#!'),
+        'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month before the 95% Treasury / 5% leadership split.',
+        'kehillah_wp_expenses_tt': ("#T Monthly allocation and expenses#!\n"
+            "Leadership share (5%): "+money('kehillah_employment_leader_work_salary_value')+"\n"
             "Salaries: "+money('kehillah_employment_wages_value')+"\n"
-            "Basic needs: "+money('kehillah_employment_upkeep_value')+"\n"
+            "Basic needs: "+money('kehillah_employment_needs_value')+"\n"
+            "Institutional upkeep: "+money('kehillah_institutional_upkeep_value')+"\n"
             "Relief paid from communal funds: "+money('kehillah_employment_giving_value')+
             "\n\nMa'aser covers relief first. This total includes the portion paid by the community."),
         'kehillah_wp_card_affluence': 'Affluence',
@@ -586,7 +591,7 @@ def build(roles):
     for term in ['built', 'staffed', 'vacancies']:
         values += block('kehillah_wp_'+term+'_value', 'value = 0\n'+'\n'.join('add = kehillah_wp_'+k+'_'+term+'_value' for k in groups))
     values += block('kehillah_wp_trades_staffed_value', 'value = 0\n' + '\n'.join(f"if = {{ limit = {{ kehillah_employment_{r['id']}_staffed_trigger = yes }} add = 1 }}" for r in roles if earns(r)))
-    values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
+    values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value add = kehillah_employment_leader_work_salary_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
     guis += block('kehillah_wp_idle_person', 'scope = character\nis_shown = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes } }')
     guis += block('kehillah_wp_leader_heads_yeshiva', 'scope = character\nis_shown = { NOT = { employs_court_position = rosh_yeshiva_kehillah_position } kehillah_has_rosh_yeshiva_trigger = yes }')
     custom += block('KehillahWorkplaceStudentState', '''type = character

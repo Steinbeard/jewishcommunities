@@ -264,7 +264,9 @@ class EmploymentContracts(unittest.TestCase):
         buildings = read('common/domiciles/buildings/kehillah_domicile_buildings.txt')
         self.assertNotRegex(buildings, r'domicile_monthly_gold_add\s*=\s*(?!-)[0-9]')
         self.assertNotIn('domicile_monthly_gold_mult', buildings)
-        self.assertIn('domicile_monthly_gold_add = -0.2', buildings)
+        self.assertNotIn('domicile_monthly_gold_add', buildings)
+        self.assertIn('add = 0.2', read('common/script_values/kehillah_treasury_values.txt'))
+        self.assertIn('add = kehillah_institutional_upkeep_value', read('scripts/templates/kehillah_employment_values.txt'))
         values = read('common/script_values/kehillah_employment_values.txt')
         for job, tiers in BUILDING_JOB_INCOME.items():
             base = body(values, f'kehillah_wp_{job}_base_income_value')
@@ -281,7 +283,7 @@ class EmploymentContracts(unittest.TestCase):
                      'scripts/templates/kehillah_employment_shared.txt']:
             effect = body(read(path), 'kehillah_employment_quarter_effect')
             for amount in ['ke_em_upkeep', 'ke_em_person_pay', 'ke_em_given']:
-                self.assertIn(f'remove_short_term_gold = var:{amount}', effect)
+                self.assertIn(f'kehillah_spend_communal_funds_effect = {{ AMOUNT = var:{amount} }}', effect)
                 self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect)
             self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', effect)
 

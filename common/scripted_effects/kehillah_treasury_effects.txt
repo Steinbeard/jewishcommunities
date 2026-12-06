@@ -1,0 +1,32 @@
+﻿# Public money only. Vanilla also guards parameter values before applying zero-sensitive effects.
+kehillah_spend_communal_funds_effect = {
+ if = { limit = { $AMOUNT$ > 0 }
+  if = { limit = { government_has_flag = government_is_kehillah has_treasury = yes } remove_treasury = $AMOUNT$ }
+  else = { remove_short_term_gold = $AMOUNT$ }
+ }
+}
+kehillah_receive_communal_funds_effect = {
+ if = { limit = { $AMOUNT$ > 0 }
+  if = { limit = { government_has_flag = government_is_kehillah has_treasury = yes } add_treasury = $AMOUNT$ }
+  else = { add_gold = $AMOUNT$ }
+ }
+}
+# Authored start funds retain their total. Existing save purses are never swept.
+kehillah_starting_communal_funds_effect = {
+ if = { limit = { has_treasury = yes }
+  if = { limit = { $AMOUNT$ > 0 } add_gold = { value = $AMOUNT$ max = 25 } }
+  if = { limit = { $AMOUNT$ > 25 } add_treasury = { value = $AMOUNT$ subtract = 25 } }
+ }
+ else_if = { limit = { $AMOUNT$ > 0 } add_gold = $AMOUNT$ }
+}
+kehillah_pay_communal_funds_effect = {
+ if = { limit = { $AMOUNT$ > 0 }
+  if = { limit = { government_has_flag = government_is_kehillah has_treasury = yes }
+   pay_treasury = { target = $TARGET$ value = $AMOUNT$ }
+  }
+  else_if = { limit = { $TARGET$ = { has_treasury = yes } }
+   pay_gold_to_treasury = { target = $TARGET$ value = $AMOUNT$ }
+  }
+  else = { pay_short_term_gold = { target = $TARGET$ gold = $AMOUNT$ } }
+ }
+}
