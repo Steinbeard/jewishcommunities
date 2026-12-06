@@ -502,8 +502,8 @@ kehillah_aid_lapse_effect = {
 	}
 	if = {
 		limit = {
-			var:kehillah_aid_kind ?= flag:ransom
 			is_alive = yes
+			var:kehillah_aid_kind ?= flag:ransom
 			var:kehillah_aid_raised > 0
 		}
 		add_gold = var:kehillah_aid_raised
@@ -511,9 +511,8 @@ kehillah_aid_lapse_effect = {
 	kehillah_aid_close_effect = yes
 }
 
-# Scope: the needy character. Clears the need.
-kehillah_aid_close_effect = {
-	remove_list_global_variable = { name = kehillah_aid_needs target = this }
+# Scope: the needy character, alive. The need's own variables and lists.
+kehillah_aid_clear_need_variables_effect = {
 	if = { limit = { has_variable = kehillah_aid_kind } remove_variable = kehillah_aid_kind }
 	if = { limit = { has_variable = kehillah_aid_open } remove_variable = kehillah_aid_open }
 	if = { limit = { has_variable = kehillah_aid_reminder_wait } remove_variable = kehillah_aid_reminder_wait }
@@ -531,6 +530,13 @@ kehillah_aid_close_effect = {
 	clear_variable_list = kehillah_aid_givers
 	clear_variable_list = kehillah_aid_refusers
 	clear_variable_list = kehillah_aid_reminded
+}
+
+# Scope: the needy character. Clears the need.
+kehillah_aid_close_effect = {
+	remove_list_global_variable = { name = kehillah_aid_needs target = this }
+	# A dead subject's variables went with him; only the list entry remains.
+	if = { limit = { is_alive = yes } kehillah_aid_clear_need_variables_effect = yes }
 }
 
 # ---------------------------------------------------------------------------
@@ -611,6 +617,9 @@ kehillah_aid_quarterly_effect = {
 			every_in_global_list = {
 				variable = kehillah_aid_needs
 				limit = {
+					# 2026-12-06: a needy character can die between yearly sweeps;
+					# a dead character holds no variables (soak error at this line).
+					is_alive = yes
 					save_temporary_scope_as = kehillah_aid_need
 					is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_seat }
 					scope:kehillah_aid_leader = {
@@ -706,6 +715,7 @@ kehillah_aid_quarterly_effect = {
 			every_in_global_list = {
 				variable = kehillah_aid_needs
 				limit = {
+					is_alive = yes
 					is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_seat }
 					NOT = { has_variable = kehillah_aid_reminder_wait }
 					NOT = { is_target_in_variable_list = { name = kehillah_aid_reminded target = scope:kehillah_aid_seat } }
