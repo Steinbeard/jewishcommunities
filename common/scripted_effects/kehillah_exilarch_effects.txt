@@ -92,12 +92,25 @@ kehillah_exilarch_install_effect = {
 		limit = { NOT = { has_character_modifier = kehillah_exilarch_modifier } }
 		add_character_modifier = { modifier = kehillah_exilarch_modifier }
 	}
+	# The Exilarch is not under his own writ: drop the reshut modifier a
+	# prince carried as one of his communities (soak, 2026-12-06).
+	if = {
+		limit = { has_character_modifier = kehillah_exilarch_reshut_modifier }
+		remove_character_modifier = kehillah_exilarch_reshut_modifier
+	}
+	# The House of David now elects to the seat (kehillah_exilarch_
+	# succession_law, the engine's own election).
+	scope:kehillah_new_exilarch_seat = {
+		if = {
+			limit = { NOT = { has_title_law = kehillah_exilarch_succession_law } }
+			add_title_law = kehillah_exilarch_succession_law
+		}
+	}
 	remove_variable = kehillah_exilarch_refused
 	kehillah_update_leader_flavor_effect = yes
 	hidden_effect = {
 		kehillah_exilarch_nagid_link_effect = yes
 		kehillah_exilarch_refresh_dispute_effect = yes
-		kehillah_exilarch_count_effect = yes
 	}
 	debug_log = "KEHILLAH_EXILARCH: installed"
 	debug_log_scopes = yes
@@ -162,7 +175,13 @@ kehillah_exilarch_lapse_effect = {
 	set_global_variable = { name = kehillah_exilarchate_lapse_reason value = flag:$REASON$ }
 	remove_global_variable = kehillah_exilarchate_pending
 	title:d_kehillah_exilarchate.holder ?= { kehillah_exilarch_strip_effect = yes }
-	global_var:kehillah_exilarch_seat ?= { remove_variable = kehillah_exilarch_elect }
+	# The seat goes back to the ordinary communal appointment.
+	global_var:kehillah_exilarch_seat ?= {
+		if = {
+			limit = { has_title_law = kehillah_exilarch_succession_law }
+			remove_title_law = kehillah_exilarch_succession_law
+		}
+	}
 	# With no Exilarch there is nobody to confirm or to defy.
 	every_in_global_list = {
 		variable = kehillah_registered_communities
@@ -194,134 +213,6 @@ kehillah_exilarch_announce_effect = {
 			desc = $DESC$
 			left_icon = scope:kehillah_news_exilarch
 		}
-	}
-}
-
-# ---------------------------------------------------------------------
-# THE HOUSE OF DAVID (section 4). Scope: any. Counts the votes for the
-# present Exilarch's successor and records the elect on the seat. The
-# seat's appointment succession (kehillah_leadership) gives the elect a
-# decisive bonus, so the count is the succession.
-# ---------------------------------------------------------------------
-kehillah_exilarch_count_effect = {
-	if = {
-		limit = { kehillah_exilarch_exists_trigger = yes }
-		title:d_kehillah_exilarchate.holder = {
-			save_scope_as = kehillah_exilarch_count_lord
-			primary_title ?= { save_scope_as = kehillah_exilarch_count_seat }
-		}
-		# Candidates: his kin, his officers and councillors, and any prince
-		# who has declared for the seat.
-		scope:kehillah_exilarch_count_lord = {
-			every_close_family_member = {
-				limit = { kehillah_exilarch_candidate_trigger = yes }
-				add_to_list = kehillah_exilarch_candidates
-			}
-			every_courtier = {
-				limit = {
-					kehillah_exilarch_candidate_trigger = yes
-					NOT = { is_in_list = kehillah_exilarch_candidates }
-				}
-				add_to_list = kehillah_exilarch_candidates
-			}
-		}
-		every_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = {
-				holder ?= {
-					kehillah_exilarch_candidate_trigger = yes
-					NOT = { is_in_list = kehillah_exilarch_candidates }
-				}
-			}
-			holder = { add_to_list = kehillah_exilarch_candidates }
-		}
-		every_in_list = {
-			list = kehillah_exilarch_candidates
-			set_variable = { name = kehillah_exilarch_votes value = 0 }
-		}
-		# Electors: the Exilarch, the Geonim, and the princes who lead
-		# communities.
-		scope:kehillah_exilarch_count_lord = { add_to_list = kehillah_exilarch_electors }
-		every_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = {
-				holder ?= {
-					kehillah_exilarch_elector_trigger = yes
-					NOT = { is_in_list = kehillah_exilarch_electors }
-				}
-			}
-			holder = { add_to_list = kehillah_exilarch_electors }
-		}
-		every_in_list = {
-			list = kehillah_exilarch_electors
-			save_scope_as = kehillah_exilarch_elector
-			save_scope_value_as = { name = kehillah_exilarch_strength value = kehillah_exilarch_vote_strength_value }
-			remove_variable = kehillah_exilarch_vote
-			clear_saved_scope = kehillah_exilarch_choice
-			# A backing for someone no longer standing falls away.
-			if = {
-				limit = {
-					exists = var:kehillah_exilarch_backing
-					NOT = { var:kehillah_exilarch_backing = { is_in_list = kehillah_exilarch_candidates } }
-				}
-				remove_variable = kehillah_exilarch_backing
-			}
-			ordered_in_list = {
-				list = kehillah_exilarch_candidates
-				order_by = kehillah_exilarch_vote_score_value
-				save_scope_as = kehillah_exilarch_choice
-			}
-			if = {
-				limit = { exists = scope:kehillah_exilarch_choice }
-				set_variable = { name = kehillah_exilarch_vote value = scope:kehillah_exilarch_choice }
-				scope:kehillah_exilarch_choice = {
-					change_variable = { name = kehillah_exilarch_votes add = scope:kehillah_exilarch_strength }
-				}
-			}
-		}
-		clear_saved_scope = kehillah_exilarch_winner
-		ordered_in_list = {
-			list = kehillah_exilarch_candidates
-			order_by = kehillah_exilarch_count_order_value
-			save_scope_as = kehillah_exilarch_winner
-		}
-		scope:kehillah_exilarch_count_seat ?= {
-			if = {
-				limit = { exists = scope:kehillah_exilarch_winner }
-				if = {
-					limit = { NOT = { var:kehillah_exilarch_elect ?= scope:kehillah_exilarch_winner } }
-					set_variable = { name = kehillah_exilarch_elect value = scope:kehillah_exilarch_winner }
-					# The House's choice is news to the Exilarch and to the
-					# prince himself, if they are players.
-					scope:kehillah_exilarch_count_lord = {
-						if = {
-							limit = { is_ai = no }
-							send_interface_message = {
-								type = msg_kehillah_community_news
-								title = kehillah_news_exilarch_elect_t
-								desc = kehillah_news_exilarch_elect_d
-								left_icon = scope:kehillah_exilarch_winner
-							}
-						}
-					}
-					scope:kehillah_exilarch_winner = {
-						if = {
-							limit = { is_ai = no }
-							send_interface_message = {
-								type = msg_kehillah_community_news
-								title = kehillah_news_exilarch_elect_you_t
-								desc = kehillah_news_exilarch_elect_you_d
-								left_icon = scope:kehillah_exilarch_count_lord
-							}
-						}
-					}
-				}
-			}
-			else = {
-				remove_variable = kehillah_exilarch_elect
-			}
-		}
-		debug_log = "KEHILLAH_EXILARCH: the House of David counted"
 	}
 }
 
@@ -392,7 +283,6 @@ kehillah_exilarch_seat_succession_effect = {
 			NOT = { exists = global_var:kehillah_exilarchate_pending }
 			NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
 		}
-		primary_title = { remove_variable = kehillah_exilarch_elect }
 		if = {
 			limit = { kehillah_davidic_prince_trigger = yes }
 			kehillah_exilarch_request_confirmation_effect = yes
@@ -517,7 +407,6 @@ kehillah_exilarch_yearly_effect = {
 				kehillah_exilarch_reshut_effect = yes
 				kehillah_exilarch_geonim_ai_yearly_effect = yes
 				kehillah_exilarch_refresh_dispute_effect = yes
-				kehillah_exilarch_count_effect = yes
 			}
 		}
 	}
@@ -731,7 +620,8 @@ kehillah_gaon_set_withholding_effect = {
 	title:d_kehillah_exilarchate.holder ?= {
 		kehillah_exilarch_refresh_dispute_effect = yes
 	}
-	kehillah_exilarch_count_effect = yes
+	# His vote in the House of David turns with his recognition.
+	scope:kehillah_defiant_gaon = { recalculate_succession_election_vote = yes }
 }
 
 # =====================================================================

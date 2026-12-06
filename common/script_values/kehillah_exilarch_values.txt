@@ -42,99 +42,27 @@ kehillah_exilarch_installation_gold_value = {
 kehillah_exilarch_installation_stability = 25
 
 # --- The House of David (section 4) ---
-# The House's choice at the seat's appointment succession.
-kehillah_exilarch_elect_score = 400
-# Vote strength.
-kehillah_exilarch_vote_exilarch = 2
-kehillah_exilarch_vote_gaon = 2
-kehillah_exilarch_vote_prince = 1
+# The election itself, its electors and its scores, are the engine's:
+# common/succession_election/kehillah_house_of_david_elective.txt.
 
-# Scope: an elector (scope:kehillah_exilarch_elector). His vote strength.
-kehillah_exilarch_vote_strength_value = {
-	value = kehillah_exilarch_vote_prince
-	if = {
-		limit = { this = scope:kehillah_exilarch_count_lord }
-		value = kehillah_exilarch_vote_exilarch
-	}
-	else_if = {
-		limit = { kehillah_is_gaon_trigger = yes }
-		value = kehillah_exilarch_vote_gaon
-	}
-}
-
-# Scope: a candidate; scope:kehillah_exilarch_elector (the voter) and
-# scope:kehillah_exilarch_count_lord (the Exilarch) saved. How much this
-# voter favours him. Descent first, then the voter's regard, then merit.
-kehillah_exilarch_vote_score_value = {
+# Scope: the seat title. Its electors.
+kehillah_hod_electors_value = {
 	value = 0
-	# A voter's declared choice (the Back for Exilarch interaction) decides.
-	if = {
-		limit = { scope:kehillah_exilarch_elector.var:kehillah_exilarch_backing ?= this }
-		add = 10000
-	}
-	# The line of the Exilarchs. A Gaon who withholds recognition votes
-	# against the Exilarch's own kin.
-	add = {
-		value = 0
-		if = {
-			limit = { is_child_of = scope:kehillah_exilarch_count_lord }
-			value = 100
-		}
-		else_if = {
-			limit = { is_sibling_of = scope:kehillah_exilarch_count_lord }
-			value = 60
-		}
-		else_if = {
-			limit = { is_grandchild_of = scope:kehillah_exilarch_count_lord }
-			value = 50
-		}
-		else_if = {
-			limit = { is_close_or_extended_family_of = scope:kehillah_exilarch_count_lord }
-			value = 25
-		}
-		if = {
-			limit = { scope:kehillah_exilarch_elector = { kehillah_gaon_withholds_trigger = yes } }
-			multiply = -1
-		}
-	}
-	# The voter's regard for him.
-	add = "reverse_opinion(scope:kehillah_exilarch_elector)"
-	# Merit: learning and diplomacy, and standing.
-	add = { value = learning multiply = 2 }
-	add = { value = diplomacy multiply = 2 }
-	add = { value = prestige_level multiply = 10 }
-	# A Gaon favours one who studied at, or headed, his academy.
-	if = {
-		limit = {
-			scope:kehillah_exilarch_elector = { kehillah_is_gaon_trigger = yes }
-			exists = var:kehillah_alma_mater
-			var:kehillah_alma_mater = scope:kehillah_exilarch_elector.primary_title
-		}
-		add = 50
-	}
-	# A prince who votes thinks well of his own claim.
-	if = {
-		limit = { this = scope:kehillah_exilarch_elector }
-		add = 40
-	}
+	every_elector = { add = 1 }
 }
 
-# Scope: a candidate. Votes at the last count.
-kehillah_exilarch_votes_value = {
+# Scope: a candidate; scope:kehillah_council_seat saved. How many electors
+# vote for him (heads, not vote strength: the engine weighs the votes).
+kehillah_hod_backers_value = {
 	value = 0
-	if = {
-		limit = { has_variable = kehillah_exilarch_votes }
-		value = var:kehillah_exilarch_votes
+	scope:kehillah_council_seat = {
+		every_elector = {
+			limit = {
+				root = { has_election_vote_of = { who = prev title = scope:kehillah_council_seat } }
+			}
+			add = 1
+		}
 	}
-}
-
-# Scope: a candidate; scope:kehillah_exilarch_count_lord saved. Order of
-# the count: votes, then the Exilarch's own regard as tie-break.
-kehillah_exilarch_count_order_value = {
-	value = kehillah_exilarch_votes_value
-	multiply = 1000
-	add = "reverse_opinion(scope:kehillah_exilarch_count_lord)"
-	add = 200
 }
 
 # --- The Exilarch's reach (section 7) ---

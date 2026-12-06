@@ -1,0 +1,187 @@
+﻿# =====================================================================
+# THE HOUSE OF DAVID -- 2026-12-06. Electing the Exilarch's successor
+# (kehillah_exilarch_succession_law). Like the Holy Roman Empire's
+# princely_elective (01_princely_elective.txt), a small college of rulers
+# with unequal votes chooses among the House:
+#
+#   Electors (the engine allows only rulers):
+#     - the Exilarch himself (holder), 2 votes
+#     - the Geonim: Rabbanite rulers who head a Gaonate (rabbis are clergy
+#       in this mod, so same_faith_clergy finds them), 2 votes each
+#     - the princes of David who lead a community (holder_dynasty), 1
+#   Candidates: the princes of David (kehillah_davidic_prince_trigger) of
+#     the Exilarch's dynasty and his family.
+#
+# The scores below are how AI electors vote. They follow the old customs:
+# the Exilarch's own line first, then the elector's regard and the
+# candidate's learning; a Gaon leans to a son of his academy and against
+# the line of an Exilarch he refuses; and nobody wants a prince the Geonim
+# reject or the caliph would refuse.
+# =====================================================================
+kehillah_house_of_david_elective = {
+	elector_vote_strength = {
+		base = 1
+		modifier = {
+			desc = kehillah_hod_vote_strength_exilarch
+			add = 1
+			this = scope:holder
+		}
+		modifier = {
+			desc = kehillah_hod_vote_strength_gaon
+			add = 1
+			this != scope:holder
+			kehillah_is_gaon_trigger = yes
+		}
+	}
+
+	electors = {
+		limit = {
+			is_alive = yes
+			is_adult = yes
+			faith = faith:rabbinic_faith
+		}
+		character_sets = {
+			kehillah_hod_exilarch = {
+				type = holder
+			}
+			kehillah_hod_geonim = {
+				type = same_faith_clergy
+				limit = {
+					is_ruler = yes
+					kehillah_is_gaon_trigger = yes
+				}
+			}
+			kehillah_hod_princes = {
+				type = holder_dynasty
+				limit = {
+					is_ruler = yes
+					has_trait = ben_david
+					government_has_flag = government_is_kehillah
+					primary_title ?= { is_kehillah_title_trigger = yes }
+				}
+			}
+		}
+	}
+
+	candidates = {
+		limit = {
+			kehillah_davidic_prince_trigger = yes
+		}
+		character_sets = {
+			kehillah_hod_house = {
+				type = holder_dynasty
+			}
+			kehillah_hod_family = {
+				type = holder_close_or_extended_family
+			}
+		}
+	}
+
+	# root = the elector, scope:candidate = the candidate, scope:holder =
+	# the Exilarch, scope:holder_candidate = his own choice.
+	candidate_score = {
+		base = 0
+		# A prince who votes thinks well of his own claim.
+		modifier = {
+			add = 40
+			scope:candidate = root
+		}
+		# The line of the Exilarchs: his sons, then his brothers and
+		# grandsons, then his kin.
+		modifier = {
+			add = 100
+			scope:candidate = { is_child_of = scope:holder }
+			kehillah_gaon_withholds_trigger = no
+		}
+		modifier = {
+			add = 50
+			scope:candidate = {
+				OR = {
+					is_sibling_of = scope:holder
+					is_grandchild_of = scope:holder
+				}
+			}
+			kehillah_gaon_withholds_trigger = no
+		}
+		modifier = {
+			add = 25
+			scope:candidate = {
+				NOR = {
+					is_child_of = scope:holder
+					is_sibling_of = scope:holder
+					is_grandchild_of = scope:holder
+				}
+				is_close_or_extended_family_of = scope:holder
+			}
+			kehillah_gaon_withholds_trigger = no
+		}
+		# A Gaon who refuses the Exilarch votes against his kin.
+		modifier = {
+			add = -75
+			kehillah_gaon_withholds_trigger = yes
+			scope:candidate = { is_close_or_extended_family_of = scope:holder }
+		}
+		# The Exilarch's own choice.
+		modifier = {
+			add = 30
+			exists = scope:holder_candidate
+			scope:candidate = scope:holder_candidate
+		}
+		# Learning and diplomacy, and standing.
+		modifier = {
+			add = {
+				value = scope:candidate.learning
+				multiply = 2
+			}
+		}
+		modifier = {
+			add = {
+				value = scope:candidate.diplomacy
+				multiply = 2
+			}
+		}
+		modifier = {
+			add = {
+				value = scope:candidate.prestige_level
+				multiply = 10
+			}
+		}
+		# A Gaon favours a son of his academy.
+		modifier = {
+			add = 50
+			kehillah_is_gaon_trigger = yes
+			exists = primary_title
+			scope:candidate.var:kehillah_alma_mater ?= root.primary_title
+		}
+		# Regard, never of himself (an opinion check against oneself floods
+		# error.log; see kehillah_sanhedrin_elective.txt).
+		modifier = {
+			add = 15
+			NOT = { scope:candidate = root }
+			opinion = { target = scope:candidate value >= 25 }
+		}
+		modifier = {
+			add = 15
+			NOT = { scope:candidate = root }
+			opinion = { target = scope:candidate value >= 60 }
+		}
+		modifier = {
+			add = -25
+			NOT = { scope:candidate = root }
+			opinion = { target = scope:candidate value <= -25 }
+		}
+		# A prince the Geonim will not recognize cannot hold the office.
+		modifier = {
+			add = -150
+			scope:candidate = { kehillah_exilarch_geonim_accept_trigger = no }
+		}
+		# Nor one the caliph would refuse.
+		modifier = {
+			add = -60
+			scope:holder.var:kehillah_exilarch_of ?= {
+				is_alive = yes
+				opinion = { target = scope:candidate value < kehillah_exilarch_host_min_opinion }
+			}
+		}
+	}
+}

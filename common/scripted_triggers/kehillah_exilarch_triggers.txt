@@ -8,11 +8,10 @@
 #                                       title), kept while the office lapses
 #   global_var:kehillah_exilarchate_lapsed_year / _lapse_reason
 #   global_var:kehillah_exilarchate_pending   a successor awaits the caliph
-#   seat title var:kehillah_exilarch_elect    the House of David's choice
 #   Exilarch var:kehillah_exilarch_of         the host who confirmed him
-#   elector var:kehillah_exilarch_backing     an elector's declared choice
-#   elector var:kehillah_exilarch_vote        his vote at the last count
-#   candidate var:kehillah_exilarch_votes     votes at the last count
+#   seat title law kehillah_exilarch_succession_law  the House of David
+#                                       elects to the seat (the engine's
+#                                       election, its electors and votes)
 #   Gaonate title var:kehillah_gaon_withholds  its Gaon withholds
 #                                       recognition from the Exilarch
 #   Gaonate title var:kehillah_gaon_unconfirmed  the Exilarch has not
@@ -77,29 +76,6 @@ kehillah_davidic_prince_trigger = {
 	faith = faith:rabbinic_faith
 }
 
-# Scope: a character; scope:kehillah_exilarch_count_lord is the Exilarch
-# (or the seat's leader). He can stand: a Davidic prince within the seat's
-# succession pool -- the leader's close kin, an officer or councillor at
-# his court, or one who has declared for the seat.
-kehillah_exilarch_candidate_trigger = {
-	kehillah_davidic_prince_trigger = yes
-	NOT = { this = scope:kehillah_exilarch_count_lord }
-	OR = {
-		is_close_family_of = scope:kehillah_exilarch_count_lord
-		AND = {
-			employer ?= scope:kehillah_exilarch_count_lord
-			OR = {
-				has_any_court_position = yes
-				is_councillor = yes
-			}
-		}
-		AND = {
-			exists = scope:kehillah_exilarch_count_lord.primary_title
-			kehillah_cand_declared_for_trigger = { SEAT = scope:kehillah_exilarch_count_lord.primary_title }
-		}
-	}
-}
-
 # Scope: a character. A Gaon in the sense of the election and of
 # recognition: the leader of a community whose yeshiva is a Gaonate, of
 # the Rabbanite faith.
@@ -109,37 +85,23 @@ kehillah_is_gaon_trigger = {
 	kehillah_leads_geonic_academy_trigger = yes
 }
 
-# Scope: a character; scope:kehillah_exilarch_count_lord saved. He votes
-# in the House of David: the Exilarch himself, a Gaon, or a Davidic prince
-# who leads a community. The engine's own elections let only rulers vote,
-# and this one follows that rule.
-kehillah_exilarch_elector_trigger = {
-	is_alive = yes
-	faith = faith:rabbinic_faith
-	OR = {
-		this = scope:kehillah_exilarch_count_lord
-		kehillah_is_gaon_trigger = yes
-		AND = {
-			has_trait = ben_david
-			is_adult = yes
-			government_has_flag = government_is_kehillah
-			primary_title ?= { is_kehillah_title_trigger = yes }
-		}
+# Scope: a character. He votes in the House of David's election to the
+# Exilarchal seat (kehillah_house_of_david_elective).
+kehillah_exilarch_is_elector_now_trigger = {
+	kehillah_exilarch_exists_trigger = yes
+	save_temporary_scope_as = kehillah_exilarch_voter
+	global_var:kehillah_exilarch_seat ?= {
+		any_elector = { this = scope:kehillah_exilarch_voter }
 	}
 }
 
-# Scope: a character. He votes in the present Exilarch's House of David.
-kehillah_exilarch_is_elector_now_trigger = {
-	kehillah_exilarch_exists_trigger = yes
-	title:d_kehillah_exilarchate.holder = { save_temporary_scope_as = kehillah_exilarch_count_lord }
-	kehillah_exilarch_elector_trigger = yes
-}
-
-# Scope: a character. He may stand to succeed the present Exilarch.
+# Scope: a character. He stands in that election.
 kehillah_exilarch_is_candidate_now_trigger = {
 	kehillah_exilarch_exists_trigger = yes
-	title:d_kehillah_exilarchate.holder = { save_temporary_scope_as = kehillah_exilarch_count_lord }
-	kehillah_exilarch_candidate_trigger = yes
+	save_temporary_scope_as = kehillah_exilarch_voter
+	global_var:kehillah_exilarch_seat ?= {
+		any_election_candidate = { this = scope:kehillah_exilarch_voter }
+	}
 }
 
 # --- The Geonim and the Exilarch --------------------------------------
