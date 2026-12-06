@@ -46,6 +46,16 @@ class Treasury(unittest.TestCase):
         self.assertNotIn("pay_gold_to_treasury",helper.split("kehillah_starting_communal_funds_effect = {",1)[1].split("kehillah_pay_communal_funds_effect = {",1)[0])
         for start in [0,5,25,30,60,120,130]:
             self.assertEqual(min(start,25)+max(start-25,0),start)
+    def test_income_refresh_follows_title_without_settling_twice(self):
+        hooks=read("common/on_action/kehillah_treasury_on_actions.txt")
+        self.assertIn("on_title_gain",hooks)
+        self.assertIn("scope:title = { is_kehillah_title_trigger = yes }",hooks)
+        self.assertNotIn("on_game_start",hooks)
+        self.assertEqual(hooks.count("id = kehillah_treasury.1 days = 2"),1)
+        event=read("events/kehillah_treasury_events.txt")
+        self.assertIn("kehillah_business_refresh_effect = yes",event)
+        for effect in ["add_gold =", "add_treasury =", "kehillah_employment_quarter_effect =", "kehillah_employment_practice_effect ="]:
+            self.assertNotIn(effect,event)
     def test_trade_worker_earnings_stay_private(self):
         effects=read("common/scripted_effects/kehillah_employment_effects.txt")
         self.assertIn("add_gold = { value = scope:ke_employer.kehillah_employment_market_household_value multiply = 3 }",effects)

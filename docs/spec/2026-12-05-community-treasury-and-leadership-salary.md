@@ -12,7 +12,7 @@ The Quarter and all its annexes cost Treasury (`treasury_or_gold` resource, fall
 
 Authored starting bankrolls retain their total: up to25 is personal, the remainder public (Worms120 becomes25 personal +95 Treasury). Existing `kehillah_start_configured` guards prevent reapplying these start grants. Existing saves keep their personal gold; no ambiguous historical purse is swept into the Treasury automatically. A repeatable, voluntary Contribute to the Communal Chest decision transfers up to25 gold from the leader to Treasury using a single native conserved transfer, with no automatic decision cost added. Newly created communities use the same setup paths where those authored grants apply.
 
-Treasury follows the primary title under the engine's native mechanism; succession/reload requires the live check below. Laws and succession script are not changed. Prior personal-gold succession behavior is not a Treasury persistence pass.
+Treasury follows the primary title under the engine's native mechanism; appointment succession and exact balance persistence across save/reload passed the live check. A two-day title-gain callback refreshes the successor’s character income modifiers after initialization, without moving funds or settling bills. This corrected a confirmed successor income gap and passed an automatic live check. Laws and succession candidate selection are not changed. An attempted `on_game_start` save-load repair did not fire and was removed; existing stale saves rely on ordinary quarterly/appointment refreshes, and refreshed-modifier save/reload remains unrun. Prior personal-gold succession behavior is not a Treasury persistence pass.
 
 ## UI and accounting
 
@@ -25,3 +25,7 @@ Console-only `kehillah_treasury_debug.1` logs public/private balances, native in
 ## Live-driven corrections
 
 The first Terra round verified approximately95/5 native income, guarded duplicate settlement and private-purse isolation at zero Treasury, but exposed the engine rejecting even zero `remove_treasury` amounts as negative. All public receive/spend/transfer helpers now skip nonpositive values, using the same parameter comparison pattern as vanilla artifact effects. The first round also showed the native split shares an artificial -10 domicile loss; the known production negative modifier (Kollel) was moved into quarterly public institutional upkeep as described above. Neither finding is concealed by a source-only pass; the corrected round must retest them. The code exposes salary as a native retained share, not a second minted payment.
+
+## Wrap-up, 2026-12-06
+
+Daniel ended testing and requested a report. The automatic successor refresh and final native income/ledger UI passed; screenshots are saved locally with [hashes](../testing/2026-12-06-community-treasury-captures.json). Testing-site publication and the last refreshed-successor income save/reload check remain pending. See the [completed audit report](../testing/2026-12-05-community-treasury-live-check.md) for actual results and limitations.
