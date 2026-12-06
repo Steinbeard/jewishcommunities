@@ -64,7 +64,10 @@ class Revival(unittest.TestCase):
 
     def test_sacrifice_reward_has_one_payment_cap_and_personal_increment(self):
         effect = block(source('common/scripted_effects/kehillah_revival_effects.txt'), 'kehillah_complete_sacrifice_intent_effect')
-        self.assertEqual(effect.count('add_gold ='), 1)
+        # 2026-12-06: the offering is charged once, with a positive removal; the engine
+        # refuses a negative add_gold and moves no gold.
+        self.assertEqual(effect.count('remove_short_term_gold = minor_gold_value'), 1)
+        self.assertNotIn('add_gold', effect)
         self.assertIn('gold >= minor_gold_value', effect)
         self.assertIn('kehillah_sacrifice_destination_trigger = yes', effect)
         self.assertIn('NOT = { var:kehillah_sacrifice_reward_year ?= current_year }', effect)
@@ -93,7 +96,8 @@ class Revival(unittest.TestCase):
     def test_mission_pledge_and_reckoning_are_not_passive_piety(self):
         events = source('events/kehillah_revival_events.txt')
         pledge = block(events, 'kehillah_revival.0002')
-        self.assertIn('value = scope:kehillah_messianic_pledge multiply = -1', pledge)
+        self.assertIn('remove_short_term_gold = scope:kehillah_messianic_pledge', pledge)
+        self.assertNotIn('multiply = -1', pledge)
         self.assertIn('add_gold = scope:kehillah_messianic_pledge', pledge)
         self.assertIn('kehillah_messianic_mission_active', pledge)
         reckoning = block(events, 'kehillah_revival.0005')

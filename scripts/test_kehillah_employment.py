@@ -221,6 +221,28 @@ class EmploymentContracts(unittest.TestCase):
         old = body(read('common/script_values/kehillah_script_values.txt'), 'kehillah_prosperity_baseline_value')
         self.assertEqual(body(old, 'if').count('value = kehillah_employment_baseline_value'), 1)
 
+    def test_hardship_is_a_bounded_share_of_workers(self):
+        # 2026-12-06, Exilarchate soak: 6 per idle adult, unbounded, pinned 21 of 56
+        # communities (46-230 able adults, few posts) at Affluence 0.
+        for path in ['common/script_values/kehillah_employment_values.txt',
+                     'scripts/templates/kehillah_employment_values.txt']:
+            text = read(path)
+            self.assertIn('kehillah_employment_hardship_rate = 120', text)
+            hardship = body(text, 'kehillah_employment_hardship_value')
+            self.assertIn('kehillah_employment_workers_value > 0', hardship)
+            self.assertIn('divide = kehillah_employment_workers_value', hardship)
+            self.assertIn('max = 1', hardship)
+            self.assertIn('multiply = kehillah_employment_hardship_rate', hardship)
+            self.assertNotIn('multiply = 6', hardship)
+
+        def share_rule(workers, idle, employed=0, funding=1):
+            return 0 if not workers else min(1, (idle + (1 - funding) * employed) / workers) * 120
+        self.assertEqual(share_rule(20, 5), 6 * 5)            # the size the old rate was tuned for
+        self.assertLessEqual(share_rule(163, 135, 28), 120)  # Lucca, 917: was 810
+        self.assertEqual(share_rule(10, 0, 10, funding=0), 120)
+        self.assertLess(share_rule(40, 10), share_rule(40, 11))  # every idle adult still counts
+        self.assertEqual(share_rule(0, 0), 0)
+
     def test_people_has_no_household_badge_or_wage_discrimination(self):
         effects = body(read('common/scripted_effects/kehillah_employment_effects.txt'), 'kehillah_employment_refresh_effect')
         self.assertIn('is_adult = yes is_jewish_character_trigger = yes', effects)
@@ -258,6 +280,15 @@ class EmploymentContracts(unittest.TestCase):
         # 2026-12-01: ma'aser meets relief first; the treasury covers only the rest.
         self.assertIn('kehillah_employment_giving_value multiply = 3', effect)
         self.assertIn('subtract = kehillah_employment_maaser_value', body(vals, 'kehillah_employment_giving_value'))
+
+    def test_quarterly_costs_use_positive_deductions(self):
+        for path in ['common/scripted_effects/kehillah_employment_effects.txt',
+                     'scripts/templates/kehillah_employment_shared.txt']:
+            effect = body(read(path), 'kehillah_employment_quarter_effect')
+            for amount in ['ke_em_upkeep', 'ke_em_person_pay', 'ke_em_given']:
+                self.assertIn(f'remove_short_term_gold = var:{amount}', effect)
+                self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect)
+            self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', effect)
 
     def test_signed_native_income_reconciliation_cannot_apply_both_signs(self):
         text = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_income_effect')
