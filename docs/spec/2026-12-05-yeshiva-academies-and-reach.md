@@ -157,6 +157,7 @@ Debug events in `events/kehillah_academy_debug_events.txt`:
 - `.3`: make the player's yeshiva headless for five years.
 - `.4`: run the yearly check now.
 - `.5`: report the reach of every yeshiva.
+- `.6`: grant gold and prestige and open Restore an Academy for the player.
 
 Live checks:
 
