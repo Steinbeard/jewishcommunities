@@ -1,5 +1,5 @@
 **Status:** design and first build 2026-12-05, Daniel's request ("do a yeshiva mechanic rebuild as you see fit").
-Source-built and xTiger-checked; **live check pending** (handed to a testing agent the same day). Amends
+Source-built and xTiger-checked; **live check attempted 2026-12-05 but blocked: another agent's CK3 was running, so only xTiger ran (no academy findings); still pending, see [the log](../testing/2026-12-05-yeshiva-academies-live-check.md)**. Amends
 [the 2026-11-22 yeshiva rework](2026-11-22-yeshiva-rework.md) and [V29](v29-yeshiva.md); changes the
 academy rules of [V47](v47-gaon-and-the-seat-of-the-sanhedrin.md) ("Establish the Office of the Gaon" and the
 Gaon style). Design discussion: the Bavel conversation of 2026-12-04/05, where Daniel asked to keep the general
