@@ -1,4 +1,4 @@
-﻿**Status:** BUILT 2026-12-06 (section 10), Daniel's request to "finish building a really excellent pass of
+﻿**Status:** BUILT 2026-12-06 (section 10); REDESIGN AGREED, NOT BUILT (section 11), Daniel's request to "finish building a really excellent pass of
 everything"; xTiger clean against baseline; 50-year soak PASS ([soak report](../testing/2026-12-06-exilarchate-soak.md)). After the soak the
 succession was rebuilt on the engine's own election (section 10, "The House of David"), at Daniel's request to use
 the base game's succession systems. The open choices of section 9 took the defaults
