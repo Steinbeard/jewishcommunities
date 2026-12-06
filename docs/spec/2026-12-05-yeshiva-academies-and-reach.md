@@ -1,5 +1,5 @@
 **Status:** design and first build 2026-12-05, Daniel's request ("do a yeshiva mechanic rebuild as you see fit").
-Source-built and xTiger-checked; **live check run 2026-12-05 (867 and 1066 bookmarks): PASS on checks 1-7, one loc bug fixed (a literal newline hid the reach line in the renown tooltip); decision window, a yearly-check scatter and a restore onto another community not exercised. See [the log](../testing/2026-12-05-yeshiva-academies-live-check.md)**. Amends
+Source-built and xTiger-checked; **live check run 2026-12-05 (867 and 1066 bookmarks): PASS on checks 1-7, one loc bug fixed (a literal newline hid the reach line in the renown tooltip); round 2 the same evening (restore onto another community, claim, decision window, reach text, 3 quarters of play, a real scatter) also PASS; the 1 January pulse and an AI restorer were not reached. See [the log](../testing/2026-12-05-yeshiva-academies-live-check.md)**. Amends
 [the 2026-11-22 yeshiva rework](2026-11-22-yeshiva-rework.md) and [V29](v29-yeshiva.md); changes the
 academy rules of [V47](v47-gaon-and-the-seat-of-the-sanhedrin.md) ("Establish the Office of the Gaon" and the
 Gaon style). Design discussion: the Bavel conversation of 2026-12-04/05, where Daniel asked to keep the general

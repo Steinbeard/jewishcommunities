@@ -43,3 +43,35 @@
 - The decision window's shown/valid state in the UI (only the trigger was evaluated).
 - Illustrious and Renowned reach text rendering.
 - The first quarterly pulse's effects, the AI she'elot pulse and alumni homes.
+
+## Round 2 (same evening): moves, claim, decision, reach text, time, a real scatter
+
+**Status: PASS on all seven items; no new bugs.** Captures (11): [gallery](https://steinbeard.github.io/jewishcommunities-playtests/#yeshiva-academies-dec05), originals in `C:\Users\Daniel\Documents\ck3-playtest-captures\2026-12-05-yeshiva-academies\`. The gallery commit `f69f7a8` on `gh-pages` is local only: the push to `origin gh-pages` was refused by the tool's permission check, so the site is **not yet live** and the anchor does not resolve until Daniel pushes (or approves a push).
+
+Method: one launch of `bm_867_kehillah` playing `d_kehillah_baghdad` (the Exilarch as the player), PID 19316, closed by PID. The xtiger stdio client drove `ck3_script`, `ck3_click` and `ck3_keys`; a mouse-move shim was used for tooltips. State forced by test scripts is marked below.
+
+1. **Move to another community: PASS.** Exilarch given a yeshiva by script (`kehillah_establish_yeshiva_effect`, fame 10), Sura scattered with `.2`, `.6` on the Exilarch, option a.
+   - Baghdad's seat carries `kehillah_yeshiva_name_key = sura`, the geonic mark and the restored mark; its renown is 90 = max(10, 60% of 150).
+   - Sura's county holds no scattered record (`.1` lists none).
+   - The Exilarch **gets** `kehillah_gaon_flag` (rabbi trait, heads the yeshiva himself, no appointed Rosh) and leads a geonic academy. Clearing the geonic mark by script removed the flag.
+   - Seen: the event (names Sura), the "An Academy Scattered" message, and the panel "The Academy of Sura, Renowned" with Head Gaon Yehuda. The restorer gets no "Academy Restored" message (the effect skips him by design, `kehillah_community_news_effects.txt:39-45`), so that message was never seen.
+2. **Claim: PASS.** Jerusalem made headless by `.3`; the Exilarch's restored/geonic marks were cleared by script so he could receive, he was linked to Jerusalem as an old student, and Pumbedita's scattered record was cleared so the claim won the offer. The event used the claimed text ("Gaon Saadya keeps the benches, but not the name").
+   - Option a: Baghdad takes the Land of Israel name and geonic mark at 150 (his own renown kept, above 60% of 80).
+   - Jerusalem keeps its yeshiva under its own county's name at 20 (25% of 80), no geonic mark, headless counter cleared, and Saadya loses the Gaon style.
+   - The bad-news message goes to the AI holder, so it was not seen on screen.
+3. **Decision: PASS.** "Restore an Academy" is shown in Community Decisions (greyed for the Exilarch, whose academy already carries a restored name). The window renders all lines: Adult, not imprisoned, "Our yeshiva carries only its own name and has a head, or we could found one" (unmet), 100 Prestige and 150 Gold (500 if it founds our yeshiva).
+4. **Reach text: PASS.** Renowned ("from far away, across several lands") and Illustrious ("from the whole Jewish world", renown raised by script to tier 3). This was the line the earlier loc fix restored.
+5. **Time: PASS.** About 8.5 months of play (1 Jan to 12 Sep 867, three quarters).
+   - Persian struggle (FP3): active, phase **Unrest**. Renown fell 1 a quarter in the region: Sura 150 to 147, Pumbedita 145 to 142, Baghdad 150 to 147. Jerusalem, outside the region, rose from 20 to 24.
+   - Records kept: the debug-scattered Sura and Pumbedita seats re-registered as plain Kufa and Anbar academies at the quarterly pulse (as the debug event warns); no headless counters.
+   - `kehillah_place_alumnus_effect`: no line (no graduate went home in this time).
+   - She'elot: two AI she'elot sent (Kairouan to the Exilarch, Bari to Rome). Both senders were within diplomatic range, so none beyond range was seen. The Kairouan one reached the player and was captured.
+6. **Real yearly scatter: PASS.** Jerusalem's yeshiva building was removed by script (`remove_domicile_building_no_refund`; no titles or successions touched), the seat read as not alive, and `.4` (yearly check run by hand) moved the record to the scattered list with the message. The living academies were untouched. The natural 1 January pulse was not waited for.
+7. **error.log: PASS.** No new academy, yeshiva, loc or GUI lines. New noise is pre-existing: negative `add_gold` in `kehillah_employment_effects.txt:3189/3203/3216`, `pam_effects.txt:14940` tooltips, sofer workshop requirements, and my own `title:`-less probe line.
+
+**Observations (not fixed):**
+- A debug-scattered seat (`.2`) leaves a standing yeshiva that re-registers as a plain academy; real scatters happen only when the building is gone, so this is a debug artefact.
+- The Gaon style lags a mark change until the next style pass (`.1` can say "styled GAON" for a leader who no longer leads one).
+- Starting the game as a non-Gaon Exilarch with no yeshiva, he "cannot receive" until he founds one; the founding gates in `kehillah_academy_can_receive_trigger` were not exercised.
+
+**Not verified:** the 1 January pulse itself, an AI restorer (option weights), alumni going home, and the gallery on the live site (push refused).
