@@ -1,51 +1,131 @@
 ﻿# =====================================================================
-# RESTORE AN ACADEMY -- 2026-12-05
-# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md section 3).
+# THE GAONATES -- 2026-12-06 (docs/spec/2026-12-05-yeshiva-academies-and-
+# reach.md section 3, as revised by Daniel on 2026-12-06).
 #
-# Shown only while some academy is this leader's to take up: a scattered
-# academy, or a living one that has had no head for five years, with a
-# connection (its last head or one of its students at his court, or his
-# community near its old seat). The event (kehillah_academy.0001) names the
-# best one; the leader restores it or declines, and pays only on restoring.
+# A Gaonate here is a geonic academy: a yeshiva carrying the geonic mark,
+# whose head is styled Gaon. Not the head-of-rite title d_kehillah_gaonate.
+#
+#   kehillah_create_gaonate_decision   Proclaim a Gaonate: very hard. An
+#       Illustrious yeshiva for ten years, a head learned in two tracks,
+#       a Flourishing community, and a heavy price.
+#   kehillah_restore_gaonate_decision  Restore a Gaonate: a little easier,
+#       for a community at or near the site of a fallen Gaonate (the
+#       scattered geonic record on a county). The academy's old name and
+#       standing come back with it.
+#
+# Both are bounded by kehillah_gaonate_max_living living Gaonates of one
+# faith. They replace the 2026-12-05 Restore an Academy (and its claim on
+# headless academies), which Daniel found too cheap and too loose.
 # =====================================================================
 
-kehillah_restore_academy_decision = {
+kehillah_create_gaonate_decision = {
 	picture = {
-		reference = "gfx/interface/illustrations/decisions/decision_misc.dds"
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
 	}
-
-	decision_group_type = kehillah
-	sort_order = 88
+	decision_group_type = major
+	sort_order = 86
 	ai_check_interval = 60
 
 	is_shown = {
-		government_has_flag = government_is_kehillah
-		is_ruler = yes
-		exists = domicile
-		kehillah_academy_any_offer_trigger = yes
+		kehillah_gaonate_may_seek_trigger = yes
+		# Hidden for a community that could restore one instead: it sees
+		# Restore a Gaonate, the easier way.
+		NOT = { kehillah_gaonate_any_restorable_trigger = yes }
+	}
+
+	is_valid_showing_failures_only = {
+		is_adult = yes
+		is_imprisoned = no
 	}
 
 	is_valid = {
-		is_adult = yes
-		is_imprisoned = no
 		custom_description = {
-			text = kehillah_restore_academy_receive_tt
-			kehillah_academy_can_receive_trigger = yes
+			text = kehillah_gaonate_illustrious_years_tt
+			kehillah_gaonate_illustrious_long_trigger = yes
 		}
 		custom_description = {
-			text = kehillah_restore_academy_prestige_tt
-			prestige >= kehillah_academy_restore_prestige_cost
+			text = kehillah_gaonate_head_two_tracks_tt
+			kehillah_gaonate_head_two_tracks_trigger = yes
 		}
 		custom_description = {
-			text = kehillah_restore_academy_gold_tt
-			gold >= kehillah_academy_restore_gold_value
+			text = kehillah_gaonate_flourishing_tt
+			kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold }
+		}
+		custom_description = {
+			text = kehillah_gaonate_room_tt
+			kehillah_gaonate_room_trigger = yes
 		}
 	}
 
+	cost = {
+		gold = kehillah_gaonate_create_gold_cost
+		prestige = kehillah_gaonate_create_prestige_cost
+		piety = kehillah_gaonate_create_piety_cost
+	}
+
 	effect = {
-		custom_tooltip = kehillah_restore_academy_effect_tt
+		custom_tooltip = kehillah_create_gaonate_effect_tt
+		hidden_effect = { kehillah_gaonate_proclaim_effect = yes }
+	}
+
+	ai_potential = {
+		government_has_flag = government_is_kehillah
+		is_ruler = yes
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+kehillah_restore_gaonate_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
+	}
+	decision_group_type = major
+	sort_order = 86
+	ai_check_interval = 36
+
+	is_shown = {
+		kehillah_gaonate_may_seek_trigger = yes
+		kehillah_gaonate_any_restorable_trigger = yes
+	}
+
+	is_valid_showing_failures_only = {
+		is_adult = yes
+		is_imprisoned = no
+	}
+
+	is_valid = {
+		custom_description = {
+			text = kehillah_gaonate_renowned_tt
+			kehillah_yeshiva_fame_tier_value >= 2
+		}
+		custom_description = {
+			text = kehillah_gaonate_has_head_tt
+			kehillah_has_rosh_yeshiva_trigger = yes
+		}
+		custom_description = {
+			text = kehillah_gaonate_healthy_tt
+			kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold }
+		}
+		custom_description = {
+			text = kehillah_gaonate_room_tt
+			kehillah_gaonate_room_trigger = yes
+		}
+	}
+
+	cost = {
+		gold = kehillah_gaonate_restore_gold_cost
+		prestige = kehillah_gaonate_restore_prestige_cost
+		piety = kehillah_gaonate_restore_piety_cost
+	}
+
+	effect = {
+		custom_tooltip = kehillah_restore_gaonate_effect_tt
 		hidden_effect = {
-			trigger_event = kehillah_academy.0001
+			kehillah_gaonate_pick_restorable_effect = yes
+			kehillah_gaonate_restore_effect = yes
 		}
 	}
 
@@ -55,10 +135,6 @@ kehillah_restore_academy_decision = {
 	}
 
 	ai_will_do = {
-		base = 60
-		modifier = {
-			factor = 0
-			short_term_gold < kehillah_academy_restore_gold_value
-		}
+		base = 100
 	}
 }

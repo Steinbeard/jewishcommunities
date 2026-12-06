@@ -7,10 +7,12 @@
 #   .1  every academy, seated and scattered (read-only)
 #   .2  scatter root's own academy now (its seat record is marked failed
 #       and the yearly check runs)
-#   .3  root's yeshiva has had no head for five years (claimable)
+#   .3  root's yeshiva has been Illustrious for ten years (Proclaim a
+#       Gaonate's renown gate)
 #   .4  run the yearly academy check now
 #   .5  every yeshiva's tier, reach count and catchment (read-only)
-#   .6  open Restore an Academy for root now (kehillah_academy.0001)
+#   .6  grant root the Gaonate decisions' costs and log which one is open
+#   .7  seed the historical fallen Gaonates now (as on day two)
 # =====================================================================
 
 namespace = kehillah_academy_debug
@@ -34,12 +36,8 @@ kehillah_academy_debug.1 = {
 					debug_log = "kehillah_academy_debug.1:   seat title"
 					debug_log_scopes = yes
 					if = {
-						limit = { has_variable = kehillah_yeshiva_restored }
-						debug_log = "kehillah_academy_debug.1:   RESTORED name"
-					}
-					if = {
-						limit = { has_variable = kehillah_yeshiva_headless_quarters }
-						debug_log = "kehillah_academy_debug.1:   has headless quarters"
+						limit = { has_variable = kehillah_yeshiva_illustrious_since }
+						debug_log = "kehillah_academy_debug.1:   Illustrious since kehillah_yeshiva_illustrious_since"
 					}
 				}
 			}
@@ -69,8 +67,8 @@ kehillah_academy_debug.1 = {
 			debug_log = "kehillah_academy_debug.1: root is styled GAON"
 		}
 		if = {
-			limit = { kehillah_academy_any_offer_trigger = yes }
-			debug_log = "kehillah_academy_debug.1: root HAS an academy to restore"
+			limit = { kehillah_gaonate_any_restorable_trigger = yes }
+			debug_log = "kehillah_academy_debug.1: root HAS a fallen Gaonate to restore"
 		}
 		if = {
 			limit = { kehillah_under_persian_struggle_trigger = yes }
@@ -96,7 +94,6 @@ kehillah_academy_debug.2 = {
 				remove_variable = kehillah_yeshiva_name_county
 				remove_variable = kehillah_yeshiva_name_key
 				remove_variable = kehillah_yeshiva_geonic
-				remove_variable = kehillah_yeshiva_restored
 			}
 			kehillah_update_leader_flavor_effect = yes
 		}
@@ -109,10 +106,11 @@ kehillah_academy_debug.3 = {
 	hidden = yes
 	immediate = {
 		primary_title ?= {
-			set_variable = { name = kehillah_yeshiva_headless_quarters value = kehillah_academy_headless_quarters_to_claim }
+			set_variable = { name = kehillah_yeshiva_fame value = 160 }
+			set_variable = { name = kehillah_yeshiva_illustrious_since value = kehillah_gaonate_illustrious_by_year_value }
 		}
-		kehillah_academy_mirror_effect = yes
-		debug_log = "kehillah_academy_debug.3: root's yeshiva is headless for five years (claimable by a connected leader)"
+		kehillah_yeshiva_check_tier_effect = yes
+		debug_log = "kehillah_academy_debug.3: root's yeshiva is Illustrious (160) and has been for ten years"
 	}
 }
 
@@ -149,9 +147,41 @@ kehillah_academy_debug.6 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		add_gold = 600
-		add_prestige = 200
-		trigger_event = kehillah_academy.0001
-		debug_log = "kehillah_academy_debug.6: Restore an Academy opened for root (gold and prestige granted)"
+		add_gold = 1000
+		add_prestige = 1000
+		add_piety = 500
+		if = {
+			limit = { kehillah_gaonate_may_seek_trigger = yes }
+			debug_log = "kehillah_academy_debug.6: root MAY SEEK a Gaonate"
+		}
+		else = { debug_log = "kehillah_academy_debug.6: root may not seek a Gaonate (not rabbinic, no yeshiva, or already geonic)" }
+		if = {
+			limit = { kehillah_gaonate_any_restorable_trigger = yes }
+			debug_log = "kehillah_academy_debug.6: root sees RESTORE a Gaonate"
+		}
+		else = { debug_log = "kehillah_academy_debug.6: root sees PROCLAIM a Gaonate" }
+		if = {
+			limit = { kehillah_gaonate_room_trigger = yes }
+			debug_log = "kehillah_academy_debug.6: room for another Gaonate of root's faith"
+		}
+		else = { debug_log = "kehillah_academy_debug.6: NO room: three Gaonates of root's faith stand" }
+		if = {
+			limit = { kehillah_gaonate_illustrious_long_trigger = yes }
+			debug_log = "kehillah_academy_debug.6: Illustrious for ten years: yes"
+		}
+		if = {
+			limit = { kehillah_gaonate_head_two_tracks_trigger = yes }
+			debug_log = "kehillah_academy_debug.6: head learned in two tracks: yes"
+		}
+		debug_log = "kehillah_academy_debug.6: gold, prestige and piety granted"
+	}
+}
+
+kehillah_academy_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_gaonate_seed_historic_effect = yes
+		debug_log = "kehillah_academy_debug.7: historical fallen Gaonates seeded where none lives"
 	}
 }

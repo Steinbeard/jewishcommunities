@@ -94,104 +94,90 @@ kehillah_academy_seat_alive_trigger = {
 	}
 }
 
-# Scope: a Kehillah leader. His yeshiva may take up another academy's name:
-# it carries only its own name and has a head; or he could found one (the
-# Found a Yeshiva gates, Stability and Greatness aside).
-kehillah_academy_can_receive_trigger = {
+# ---------------------------------------------------------------------
+# THE GAONATES (section 3, revised 2026-12-06): Proclaim a Gaonate and
+# Restore a Gaonate (kehillah_academy_decisions.txt).
+# ---------------------------------------------------------------------
+
+# Scope: a Kehillah leader. Could seek a Gaonate at all: a rabbinic
+# community that recognises the Geonim, with a yeshiva not yet geonic.
+kehillah_gaonate_may_seek_trigger = {
 	government_has_flag = government_is_kehillah
 	is_ruler = yes
 	exists = domicile
 	exists = primary_title
-	OR = {
-		AND = {
-			kehillah_has_yeshiva_trigger = yes
-			kehillah_has_rosh_yeshiva_trigger = yes
-			primary_title = {
-				NOT = { has_variable = kehillah_yeshiva_restored }
-				NOT = { has_variable = kehillah_yeshiva_geonic }
-			}
-		}
-		AND = {
-			kehillah_has_yeshiva_trigger = no
-			domicile = { has_domicile_building_or_higher = kehillah_beit_midrash_02 }
-			primary_title = { kehillah_lib_foundations_complete_trigger = yes }
-			OR = {
-				kehillah_founding_rosh_yeshiva_trigger = yes
-				any_courtier = { kehillah_founding_rosh_yeshiva_trigger = yes }
-			}
-		}
-	}
+	kehillah_recognizes_gaonic_authority_trigger = yes
+	kehillah_has_yeshiva_trigger = yes
+	primary_title = { NOT = { has_variable = kehillah_yeshiva_geonic } }
 }
 
-# Scope: a county holding an academy record. REC: academy (seated mirror)
-# or scattered. scope:kehillah_restorer is the would-be restorer. One of:
-# he or a member of his court was its last head; he or a member of his court
-# studied there; or his quarter lies near the academy's county.
-kehillah_academy_connected_trigger = {
-	save_temporary_scope_as = kehillah_connected_rec
-	OR = {
-		var:kehillah_$REC$_last_head ?= scope:kehillah_restorer
-		var:kehillah_$REC$_last_head ?= {
-			is_alive = yes
-			employer ?= scope:kehillah_restorer
-		}
-		AND = {
-			exists = var:kehillah_$REC$_last_seat
-			scope:kehillah_restorer.var:kehillah_alma_mater ?= scope:kehillah_connected_rec.var:kehillah_$REC$_last_seat
-		}
-		AND = {
-			exists = var:kehillah_$REC$_last_seat
-			scope:kehillah_restorer = {
-				any_courtier = { var:kehillah_alma_mater ?= scope:kehillah_connected_rec.var:kehillah_$REC$_last_seat }
-			}
-		}
-		AND = {
-			exists = scope:kehillah_restorer.domicile.domicile_location
-			title_province = {
-				squared_distance = {
-					target = scope:kehillah_restorer.domicile.domicile_location
-					value <= kehillah_yeshiva_reach_respected_sq
-				}
-			}
-		}
-	}
-}
-
-# Scope: a county on kehillah_scattered_academies. scope:kehillah_restorer
-# could restore it.
-kehillah_academy_scattered_candidate_trigger = {
-	has_variable = kehillah_scattered_name_county
-	var:kehillah_scattered_faith ?= scope:kehillah_restorer.faith
-	kehillah_academy_connected_trigger = { REC = scattered }
-}
-
-# Scope: a county on kehillah_academy_seat_counties. Its academy still
-# stands but has had no head for kehillah_academy_headless_quarters_to_claim
-# quarters, and scope:kehillah_restorer could take it up (the invitation).
-kehillah_academy_claimable_candidate_trigger = {
-	save_temporary_scope_as = kehillah_claim_check_county
-	kehillah_academy_seat_alive_trigger = yes
-	NOT = { var:kehillah_academy_last_seat = scope:kehillah_restorer.primary_title }
-	var:kehillah_academy_last_seat.holder = { faith = scope:kehillah_restorer.faith }
-	var:kehillah_academy_last_seat = {
-		has_variable = kehillah_yeshiva_headless_quarters
-		var:kehillah_yeshiva_headless_quarters >= kehillah_academy_headless_quarters_to_claim
-	}
-	kehillah_academy_connected_trigger = { REC = academy }
-}
-
-# Scope: a Kehillah leader. Some academy is his to restore or take up.
-# Saves scope:kehillah_restorer.
-kehillah_academy_any_offer_trigger = {
-	save_temporary_scope_as = kehillah_restorer
-	OR = {
-		any_in_global_list = {
-			variable = kehillah_scattered_academies
-			kehillah_academy_scattered_candidate_trigger = yes
-		}
+# Scope: a Kehillah leader. Fewer than kehillah_gaonate_max_living Gaonates
+# of his faith stand now.
+kehillah_gaonate_room_trigger = {
+	save_temporary_scope_as = kehillah_gaonate_room_leader
+	NOT = {
 		any_in_global_list = {
 			variable = kehillah_academy_seat_counties
-			kehillah_academy_claimable_candidate_trigger = yes
+			count >= kehillah_gaonate_max_living
+			has_variable = kehillah_academy_geonic
+			var:kehillah_academy_faith ?= scope:kehillah_gaonate_room_leader.faith
+			kehillah_academy_seat_alive_trigger = yes
 		}
+	}
+}
+
+# Scope: a Kehillah leader. His yeshiva has been Illustrious for
+# kehillah_gaonate_illustrious_years without a break.
+kehillah_gaonate_illustrious_long_trigger = {
+	kehillah_yeshiva_fame_tier_value >= 3
+	primary_title ?= {
+		exists = var:kehillah_yeshiva_illustrious_since
+		var:kehillah_yeshiva_illustrious_since <= kehillah_gaonate_illustrious_by_year_value
+	}
+}
+
+# Scope: a Kehillah leader. Whoever heads his yeshiva (his Rosh Yeshiva,
+# else himself) is learned in two of the rabbi's three tracks.
+kehillah_gaonate_head_two_tracks_trigger = {
+	OR = {
+		AND = {
+			employs_court_position = rosh_yeshiva_kehillah_position
+			any_court_position_holder = {
+				type = rosh_yeshiva_kehillah_position
+				kehillah_head_of_rite_two_tracks_trigger = yes
+			}
+		}
+		AND = {
+			NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
+			kehillah_qualified_rosh_yeshiva_trigger = yes
+			kehillah_head_of_rite_two_tracks_trigger = yes
+		}
+	}
+}
+
+# Scope: a county on kehillah_scattered_academies. scope:kehillah_gaonate_
+# restorer could restore it: a fallen Gaonate of his faith, in his own
+# county or near it (the Respected reach).
+kehillah_gaonate_restorable_trigger = {
+	has_variable = kehillah_scattered_geonic
+	var:kehillah_scattered_faith ?= scope:kehillah_gaonate_restorer.faith
+	exists = scope:kehillah_gaonate_restorer.domicile.domicile_location
+	OR = {
+		this = scope:kehillah_gaonate_restorer.domicile.domicile_location.county
+		title_province = {
+			squared_distance = {
+				target = scope:kehillah_gaonate_restorer.domicile.domicile_location
+				value <= kehillah_yeshiva_reach_respected_sq
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader. Some fallen Gaonate is his to restore.
+kehillah_gaonate_any_restorable_trigger = {
+	save_temporary_scope_as = kehillah_gaonate_restorer
+	any_in_global_list = {
+		variable = kehillah_scattered_academies
+		kehillah_gaonate_restorable_trigger = yes
 	}
 }

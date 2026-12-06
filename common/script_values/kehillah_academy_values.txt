@@ -90,34 +90,36 @@ kehillah_sheelah_ai_reach_bonus_value = {
 	multiply = kehillah_sheelah_ai_yeshiva_weight
 }
 
-# --- The academy record (section 3).
-# Quarters without a head before a living academy may be taken up by
-# another community (the invitation).
-kehillah_academy_headless_quarters_to_claim = 20
-# Share of the academy's last renown a restorer receives (never lowering
-# his own).
+# --- The academy record and the Gaonates (section 3, revised 2026-12-06).
+# Share of a fallen Gaonate's last renown its restorer receives (never
+# lowering his own).
 kehillah_academy_restore_fame_share = 0.6
-# Share of its renown the old seat of a claimed living academy keeps.
-kehillah_academy_claimed_seat_fame_share = 0.25
-# Yearly fading of a scattered academy's renown.
+# Yearly fading of a fallen Gaonate's renown.
 kehillah_academy_scattered_fade = 3
-# Costs.
-kehillah_academy_restore_prestige_cost = 100
-kehillah_academy_restore_gold_cost = 150
-kehillah_academy_restore_found_gold_cost = 500
+# A historical Gaonate seeded as fallen at a bookmark that has no living
+# academy of that name (Sura, Pumbedita, the Land of Israel).
+kehillah_gaonate_historic_seed_fame = 80
 
-# Scope: a Kehillah leader. Gold for Restore an Academy: more when it also
-# founds the yeshiva.
-kehillah_academy_restore_gold_value = {
-	value = kehillah_academy_restore_gold_cost
-	if = {
-		limit = { kehillah_has_yeshiva_trigger = no }
-		value = kehillah_academy_restore_found_gold_cost
-	}
+# At most this many living Gaonates of one faith (Sura, Pumbedita and the
+# Land of Israel were three).
+kehillah_gaonate_max_living = 3
+# Proclaim a Gaonate: Illustrious this many years without a break.
+kehillah_gaonate_illustrious_years = 10
+kehillah_gaonate_illustrious_by_year_value = {
+	value = current_year
+	subtract = kehillah_gaonate_illustrious_years
 }
+# Renown the proclamation itself brings.
+kehillah_gaonate_proclaim_fame = 20
+# Costs. Restoring is about half of proclaiming.
+kehillah_gaonate_create_gold_cost = 1000
+kehillah_gaonate_create_prestige_cost = 1000
+kehillah_gaonate_create_piety_cost = 500
+kehillah_gaonate_restore_gold_cost = 400
+kehillah_gaonate_restore_prestige_cost = 500
+kehillah_gaonate_restore_piety_cost = 250
 
-# Scope: a county holding a scattered academy. The renown a restorer
-# receives (his own is never lowered).
+# Scope: a county holding a fallen Gaonate. The renown its restorer receives.
 kehillah_scattered_offered_fame_value = {
 	value = 0
 	if = {
@@ -127,40 +129,18 @@ kehillah_scattered_offered_fame_value = {
 	multiply = kehillah_academy_restore_fame_share
 	round = yes
 }
-# Scope: a county holding a seated academy's mirror (a claimed academy).
-kehillah_claimable_offered_fame_value = {
-	value = 0
-	if = {
-		limit = { has_variable = kehillah_academy_fame }
-		value = var:kehillah_academy_fame
-	}
-	multiply = kehillah_academy_restore_fame_share
-	round = yes
-}
 
-# Order for the restore offer: geonic academies first, then renown.
-# Scope: a county holding a scattered academy.
-kehillah_scattered_offer_order_value = {
+# Scope: a county holding a fallen Gaonate; scope:kehillah_gaonate_restorer
+# saved. One in his own county first, then renown.
+kehillah_gaonate_restore_order_value = {
 	value = 0
 	if = {
-		limit = { has_variable = kehillah_scattered_geonic }
+		limit = { this = scope:kehillah_gaonate_restorer.domicile.domicile_location.county }
 		add = 1000
 	}
 	if = {
 		limit = { has_variable = kehillah_scattered_fame }
 		add = var:kehillah_scattered_fame
-	}
-}
-# Scope: a county holding a seated academy's mirror.
-kehillah_claimable_offer_order_value = {
-	value = 0
-	if = {
-		limit = { has_variable = kehillah_academy_geonic }
-		add = 1000
-	}
-	if = {
-		limit = { has_variable = kehillah_academy_fame }
-		add = var:kehillah_academy_fame
 	}
 }
 
