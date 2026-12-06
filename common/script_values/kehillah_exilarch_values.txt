@@ -33,6 +33,50 @@ kehillah_exilarch_fee_value = {
 	round = yes
 }
 
+# Scope: a Davidic prince asking for confirmation. The gift he chose
+# (var:kehillah_exilarch_gift, kehillah_exilarch.0040): none, the
+# customary gift, or a lavish one (twice the customary).
+kehillah_exilarch_gift_value = {
+	value = 0
+	if = {
+		limit = { var:kehillah_exilarch_gift ?= flag:lavish }
+		value = kehillah_exilarch_lavish_gift_value
+	}
+	else_if = {
+		limit = { var:kehillah_exilarch_gift ?= flag:customary }
+		value = kehillah_exilarch_fee_value
+	}
+	round = yes
+}
+
+# The lavish gift (kehillah_exilarch.0040 option b): twice the customary.
+kehillah_exilarch_lavish_gift_value = {
+	value = kehillah_exilarch_fee_value
+	multiply = 2
+	round = yes
+}
+
+# Years an Exilarch may await confirmation before the office lapses.
+kehillah_exilarch_await_years = 3
+# Days a prince is given to reach the court before the audience is held
+# by letter (kehillah_exilarch.0042).
+kehillah_exilarch_journey_days = 240
+# Days an AI prince's audience takes: the journey, abstracted.
+kehillah_exilarch_ai_audience_days = 30
+# Days a letter takes when a prince does not travel.
+kehillah_exilarch_letter_days = 45
+
+# Scope: a Kehillah leader. Gold for Restore the Exilarchate: half again
+# as much under a ruler who is not a caliph.
+kehillah_exilarch_restore_gold_value = {
+	value = kehillah_exilarch_restore_gold_cost
+	if = {
+		limit = { NOT = { kehillah_exilarch_under_caliph_trigger = yes } }
+		multiply = 1.5
+	}
+	round = yes
+}
+
 # The installation (kehillah_exilarch.0030): a lavish one's price, and a
 # plain one's Stability.
 kehillah_exilarch_installation_gold_value = {
@@ -44,6 +88,23 @@ kehillah_exilarch_installation_stability = 25
 # --- The House of David (section 4) ---
 # The election itself, its electors and its scores, are the engine's:
 # common/succession_election/kehillah_house_of_david_elective.txt.
+
+# The two Geonim of the Exile: the rabbi leaders of the two greatest
+# yeshivot near the seat (kehillah_exilarch_geonim_refresh_effect).
+# Scope: a community title. Its rank: a Gaonate first, then renown.
+kehillah_exilarch_geonim_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_yeshiva_fame }
+		value = var:kehillah_yeshiva_fame
+	}
+	if = {
+		limit = { has_variable = kehillah_yeshiva_geonic }
+		add = 1000
+	}
+}
+# AI electors' score for a candidate under age.
+kehillah_hod_minor_penalty = -80
 
 # Scope: the seat title. Its electors.
 kehillah_hod_electors_value = {

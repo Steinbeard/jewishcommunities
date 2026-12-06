@@ -4,11 +4,11 @@
 # (kehillah_press_exilarch_claim_decision), which Daniel found flat.
 #
 #   kehillah_restore_exilarchate_decision  a Davidic prince who leads a
-#       community, under a caliph or as his realm's Head of the Jews,
-#       asks his host to name him Exilarch. The Geonim must not stand
-#       against him. The host's answer is immediate for an AI host
-#       (kehillah_exilarch_host_willing_trigger is in is_valid) and an
-#       audience for a player (kehillah_exilarch.0002).
+#       community, under a caliph or as the Head of the Jews of an empire,
+#       asks his host to name him Exilarch (section 11). The Geonim must
+#       not stand against him. He pays now, goes to court (or writes:
+#       kehillah_exilarch.0040 for a player), and the host hears him there
+#       (kehillah_exilarch.0002); refused, his gold is returned.
 #   kehillah_house_of_david_decision  the House of David: who will
 #       succeed the Exilarch, and the viewer's own vote (kehillah_
 #       exilarch.0010).
@@ -46,14 +46,16 @@ kehillah_restore_exilarchate_decision = {
 			text = kehillah_restore_exilarchate_host_tt
 			OR = {
 				kehillah_exilarch_under_caliph_trigger = yes
-				kehillah_is_nagid_trigger = yes
+				AND = {
+					kehillah_is_nagid_trigger = yes
+					domicile.domicile_location.county.holder.top_liege ?= { highest_held_title_tier >= tier_empire }
+				}
 			}
 		}
 		custom_description = {
 			text = kehillah_restore_exilarchate_willing_tt
 			save_temporary_scope_as = kehillah_exilarch_seeker
 			OR = {
-				kehillah_is_nagid_trigger = yes
 				primary_title.title_capital_county.holder ?= {
 					OR = {
 						AND = {
@@ -65,6 +67,11 @@ kehillah_restore_exilarchate_decision = {
 							kehillah_exilarch_host_willing_trigger = yes
 						}
 					}
+				}
+				AND = {
+					NOT = { kehillah_exilarch_under_caliph_trigger = yes }
+					kehillah_is_nagid_trigger = yes
+					domicile.domicile_location.county.holder.top_liege ?= { kehillah_exilarch_host_willing_trigger = yes }
 				}
 			}
 		}
@@ -83,30 +90,16 @@ kehillah_restore_exilarchate_decision = {
 	}
 
 	cost = {
-		gold = kehillah_exilarch_restore_gold_cost
+		gold = kehillah_exilarch_restore_gold_value
 		prestige = kehillah_exilarch_restore_prestige_value
 	}
 
 	effect = {
 		custom_tooltip = kehillah_restore_exilarchate_effect_tt
-		save_scope_as = kehillah_exilarch_seeker
-		kehillah_exilarch_find_host_effect = yes
-		if = {
-			limit = {
-				exists = scope:kehillah_exilarch_host
-				scope:kehillah_exilarch_host = { is_ai = no }
-			}
-			custom_tooltip = kehillah_restore_exilarchate_audience_tt
-			scope:kehillah_exilarch_host = { trigger_event = kehillah_exilarch.0002 }
-		}
-		else_if = {
-			limit = { exists = scope:kehillah_exilarch_host }
-			hidden_effect = {
-				scope:kehillah_exilarch_host = {
-					add_gold = kehillah_exilarch_restore_gold_cost
-					kehillah_exilarch_host_confirms_effect = { MODE = restored }
-				}
-			}
+		custom_tooltip = kehillah_restore_exilarchate_audience_tt
+		hidden_effect = {
+			set_variable = { name = kehillah_exilarch_restore_paid value = kehillah_exilarch_restore_gold_value }
+			kehillah_exilarch_seek_confirmation_effect = { MODE = restored }
 		}
 	}
 

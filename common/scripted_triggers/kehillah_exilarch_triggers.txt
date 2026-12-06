@@ -3,15 +3,29 @@
 # (docs/spec/2026-12-06-exilarchate-and-geonim.md).
 #
 # Data:
-#   d_kehillah_exilarchate              held beside the seat community
+#   d_kehillah_exilarchate              held beside the seat community;
+#                                       passes at death to the House's
+#                                       choice (section 11), destroyed only
+#                                       when the office lapses
 #   global_var:kehillah_exilarch_seat   the Exilarchal seat (a community
 #                                       title), kept while the office lapses
 #   global_var:kehillah_exilarchate_lapsed_year / _lapse_reason
-#   global_var:kehillah_exilarchate_pending   a successor awaits the caliph
+#   global_var:kehillah_exilarchate_pending   a prince is on his way to (or
+#                                       awaits) an audience: an Exilarch
+#                                       seeking confirmation, or a restorer
+#   global_list kehillah_exilarch_geonim  the two Geonim of the Exile, the
+#                                       House's scholarly electors
 #   Exilarch var:kehillah_exilarch_of         the host who confirmed him
-#   seat title law kehillah_exilarch_succession_law  the House of David
-#                                       elects to the seat (the engine's
-#                                       election, its electors and votes)
+#   Exilarch var:kehillah_exilarch_awaiting   the year he began to await
+#                                       confirmation (no Prince of the Exile
+#                                       modifier while he does)
+#   prince var:kehillah_exilarch_seek_mode    succession, new_host, restored
+#   prince var:kehillah_exilarch_gift         none, customary, lavish
+#   prince var:kehillah_exilarch_seek_host    the ruler he goes to
+#   Exilarch var:kehillah_exilarch_deferred   the host put him off a year
+#   title law kehillah_exilarch_succession_law  on the seat and on the
+#                                       Exilarchate: the House of David
+#                                       elects (the engine's election)
 #   Gaonate title var:kehillah_gaon_withholds  its Gaon withholds
 #                                       recognition from the Exilarch
 #   Gaonate title var:kehillah_gaon_unconfirmed  the Exilarch has not
@@ -23,6 +37,29 @@
 # Scope: a character. Holds the Exilarchate.
 kehillah_is_exilarch_trigger = {
 	has_title = title:d_kehillah_exilarchate
+}
+
+# Scope: a character. The Exilarch, confirmed by his host: his powers
+# work. An Exilarch who awaits confirmation holds the title and the style
+# only.
+kehillah_exilarch_confirmed_trigger = {
+	has_title = title:d_kehillah_exilarchate
+	has_character_modifier = kehillah_exilarch_modifier
+}
+
+# Scope: a character. Holds the Exilarchate, unconfirmed.
+kehillah_exilarch_awaiting_trigger = {
+	has_title = title:d_kehillah_exilarchate
+	NOT = { has_character_modifier = kehillah_exilarch_modifier }
+}
+
+# Scope: a title. The House of David's law may stand on it: the seat, or
+# the Exilarchate itself.
+kehillah_exilarch_law_title_trigger = {
+	OR = {
+		this = title:d_kehillah_exilarchate
+		kehillah_is_exilarch_seat_trigger = yes
+	}
 }
 
 # Scope: any. Somebody is Exilarch.
@@ -76,8 +113,53 @@ kehillah_davidic_prince_trigger = {
 	faith = faith:rabbinic_faith
 }
 
-# Scope: a character. A Gaon in the sense of the election and of
-# recognition: the leader of a community whose yeshiva is a Gaonate, of
+# Scope: a character. A prince of David who may succeed to the office:
+# as kehillah_davidic_prince_trigger, but a boy may succeed under a
+# regent (section 11). Ben David is the one real test.
+kehillah_davidic_heir_trigger = {
+	has_trait = ben_david
+	is_male = yes
+	is_alive = yes
+	is_imprisoned = no
+	faith = faith:rabbinic_faith
+}
+
+# Scope: a character. One of the two Geonim of the Exile: the rabbi
+# leader of one of the two greatest yeshivot near the seat, who votes in
+# the House of David with two voices (kehillah_exilarch_geonim_refresh_
+# effect keeps the list).
+kehillah_exilarch_geon_elector_trigger = {
+	is_target_in_global_variable_list = { name = kehillah_exilarch_geonim target = this }
+}
+
+# Scope: a community title. Its leader may be one of the two Geonim of the
+# Exile: a living adult rabbi of the Rabbanite faith, at the head of a
+# community with a yeshiva, not the Exilarchal seat itself.
+kehillah_exilarch_geon_seat_trigger = {
+	NOT = { kehillah_is_exilarch_seat_trigger = yes }
+	exists = holder
+	holder = {
+		is_alive = yes
+		is_adult = yes
+		faith = faith:rabbinic_faith
+		has_trait = kehillah_rabbi_trait
+		kehillah_has_yeshiva_trigger = yes
+		NOT = { has_title = title:d_kehillah_exilarchate }
+	}
+}
+
+# Scope: a Kehillah leader. The confirmed Exilarch is the Nagid of his
+# host's realm wherever his community lies in it (section 11.3), so a
+# move of the realm's capital does not unseat him.
+kehillah_exilarch_nagid_trigger = {
+	kehillah_exilarch_confirmed_trigger = yes
+	is_adult = yes
+	exists = var:kehillah_exilarch_of
+	domicile.domicile_location.county.holder.top_liege ?= var:kehillah_exilarch_of
+}
+
+# Scope: a character. A Gaon in the sense of recognition (confirmation,
+# withholding): the leader of a community whose yeshiva is a Gaonate, of
 # the Rabbanite faith.
 kehillah_is_gaon_trigger = {
 	is_ruler = yes
@@ -129,7 +211,7 @@ kehillah_exilarch_disputed_trigger = {
 # Gaonate of his faith stands, or at least one Gaon thinks well enough of
 # him (opinion 0 or more) and does not withhold.
 kehillah_exilarch_geonim_accept_trigger = {
-	save_temporary_scope_as = kehillah_exilarch_seeker
+	save_temporary_scope_as = kehillah_exilarch_accept_subject
 	OR = {
 		NOT = {
 			any_in_global_list = {
@@ -141,8 +223,8 @@ kehillah_exilarch_geonim_accept_trigger = {
 			variable = kehillah_registered_communities
 			holder ?= {
 				kehillah_is_gaon_trigger = yes
-				NOT = { this = scope:kehillah_exilarch_seeker }
-				opinion = { target = scope:kehillah_exilarch_seeker value >= 0 }
+				NOT = { this = scope:kehillah_exilarch_accept_subject }
+				opinion = { target = scope:kehillah_exilarch_accept_subject value >= 0 }
 			}
 		}
 		# A Davidic prince who is himself a Gaon (Hezekiah, 1038).

@@ -3,23 +3,27 @@
 # (docs/spec/2026-12-06-exilarchate-and-geonim.md). Data: see
 # common/scripted_triggers/kehillah_exilarch_triggers.txt.
 #
-# The life of the office:
-#   install    the caliph confirms a Davidic prince (succession or Restore)
-#   count      each year, and whenever a vote changes, the House of David
-#              names the Exilarch's likely successor (the "elect"), whom
-#              the seat's appointment succession then strongly prefers
-#   succession the seat passes; a Davidic successor asks the caliph to
-#              confirm him (kehillah_exilarch.0001); anyone else, or a
-#              refusal, and the office lapses
-#   lapse      the title goes, the seat is remembered; a Davidic prince
-#              may Restore the Exilarchate later
+# The life of the office (section 11):
+#   take       a son of David takes the Exilarchate and his community
+#              becomes the seat; the House of David's law on both
+#   confirm    his host (a caliph above him, else an emperor) confirms
+#              him after a journey to court: the powers. Within the host's
+#              realm he is also its Nagid
+#   succession the House elects; at the death a son of David keeps the
+#              title, awaiting confirmation; anyone else, and it lapses
+#   new host   his community comes under another realm: he must be
+#              confirmed again
+#   lapse      refusal, no heir, no confirmation in three years, or an
+#              unfit Exilarch: the title is destroyed, the seat remembered;
+#              a son of David may Restore the Exilarchate later
 # Replaces kehillah_grant_exilarchate_effect (Press the Exilarch Claim).
 # =====================================================================
 
 # ---------------------------------------------------------------------
 # Scope: a Kehillah leader. Saves scope:kehillah_exilarch_host, the ruler
 # who would confirm him: a caliph who holds his county or stands above
-# its holder; else the county's top liege.
+# its holder; else the county's top liege, if an emperor (section 11.3:
+# the office is universal, so only an empire may host it).
 # ---------------------------------------------------------------------
 kehillah_exilarch_find_host_effect = {
 	clear_saved_scope = kehillah_exilarch_host
@@ -49,7 +53,10 @@ kehillah_exilarch_find_host_effect = {
 				}
 			}
 			else_if = {
-				limit = { exists = top_liege }
+				limit = {
+					exists = top_liege
+					top_liege = { highest_held_title_tier >= tier_empire }
+				}
 				top_liege = { save_scope_as = kehillah_exilarch_host }
 			}
 		}
@@ -57,36 +64,81 @@ kehillah_exilarch_find_host_effect = {
 }
 
 # ---------------------------------------------------------------------
-# Scope: a Davidic Kehillah leader; scope:kehillah_exilarch_host may be
-# saved. He becomes Exilarch, his community the Exilarchal seat.
+# Scope: a son of David. He takes the Exilarchate if he does not hold it
+# yet, and his community becomes the Exilarchal seat, with the House of
+# David's law on both titles. He has no powers until his host confirms
+# him (kehillah_exilarch_confirm_office_effect).
 # ---------------------------------------------------------------------
-kehillah_exilarch_install_effect = {
+kehillah_exilarch_take_office_effect = {
 	save_scope_as = kehillah_new_exilarch
 	primary_title = { save_scope_as = kehillah_new_exilarch_seat }
-	create_title_and_vassal_change = {
-		type = created
-		save_scope_as = kehillah_exilarch_office_change
-		add_claim_on_loss = no
-	}
-	title:d_kehillah_exilarchate = {
-		change_title_holder = {
-			holder = scope:kehillah_new_exilarch
-			change = scope:kehillah_exilarch_office_change
+	if = {
+		limit = { NOT = { has_title = title:d_kehillah_exilarchate } }
+		if = {
+			limit = { exists = title:d_kehillah_exilarchate.holder }
+			# The House chose him, but the Exilarchate went elsewhere (two
+			# elections can part ways on a tie or a player's vote).
+			create_title_and_vassal_change = {
+				type = election
+				save_scope_as = kehillah_exilarch_office_change
+				add_claim_on_loss = no
+			}
 		}
+		else = {
+			create_title_and_vassal_change = {
+				type = created
+				save_scope_as = kehillah_exilarch_office_change
+				add_claim_on_loss = no
+			}
+		}
+		title:d_kehillah_exilarchate = {
+			change_title_holder = {
+				holder = scope:kehillah_new_exilarch
+				change = scope:kehillah_exilarch_office_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:kehillah_exilarch_office_change
+		set_primary_title_to = scope:kehillah_new_exilarch_seat
 	}
-	resolve_title_and_vassal_change = scope:kehillah_exilarch_office_change
-	set_primary_title_to = scope:kehillah_new_exilarch_seat
 	if = {
 		limit = { exists = scope:kehillah_new_exilarch_seat.title_capital_county }
 		title:d_kehillah_exilarchate = { set_capital_county = scope:kehillah_new_exilarch_seat.title_capital_county }
 	}
 	set_global_variable = { name = kehillah_exilarch_seat value = scope:kehillah_new_exilarch_seat }
-	remove_global_variable = kehillah_exilarchate_pending
 	remove_global_variable = kehillah_exilarchate_lapsed_year
 	remove_global_variable = kehillah_exilarchate_lapse_reason
+	# The House of David elects to the seat and to the office alike.
+	scope:kehillah_new_exilarch_seat = {
+		if = {
+			limit = { NOT = { has_title_law = kehillah_exilarch_succession_law } }
+			add_title_law = kehillah_exilarch_succession_law
+		}
+	}
+	title:d_kehillah_exilarchate = {
+		if = {
+			limit = { NOT = { has_title_law = kehillah_exilarch_succession_law } }
+			add_title_law = kehillah_exilarch_succession_law
+		}
+	}
+	kehillah_update_leader_flavor_effect = yes
+	hidden_effect = { kehillah_exilarch_geonim_refresh_effect = yes }
+	debug_log = "KEHILLAH_EXILARCH: takes the office"
+	debug_log_scopes = yes
+}
+
+# ---------------------------------------------------------------------
+# Scope: the Exilarch, holding the title; scope:kehillah_exilarch_host may
+# be saved. His host confirms him: the powers of the office.
+# ---------------------------------------------------------------------
+kehillah_exilarch_confirm_office_effect = {
+	remove_variable = kehillah_exilarch_awaiting
+	remove_variable = kehillah_exilarch_deferred
+	remove_variable = kehillah_exilarch_refused
+	kehillah_exilarch_clear_seeking_effect = yes
 	if = {
 		limit = { exists = scope:kehillah_exilarch_host }
 		set_variable = { name = kehillah_exilarch_of value = scope:kehillah_exilarch_host }
+		set_variable = { name = kehillah_exilarch_of_realm value = scope:kehillah_exilarch_host.primary_title }
 	}
 	if = {
 		limit = { NOT = { has_character_modifier = kehillah_exilarch_modifier } }
@@ -98,52 +150,55 @@ kehillah_exilarch_install_effect = {
 		limit = { has_character_modifier = kehillah_exilarch_reshut_modifier }
 		remove_character_modifier = kehillah_exilarch_reshut_modifier
 	}
-	# The House of David now elects to the seat (kehillah_exilarch_
-	# succession_law, the engine's own election).
-	scope:kehillah_new_exilarch_seat = {
-		if = {
-			limit = { NOT = { has_title_law = kehillah_exilarch_succession_law } }
-			add_title_law = kehillah_exilarch_succession_law
-		}
-	}
-	remove_variable = kehillah_exilarch_refused
 	kehillah_update_leader_flavor_effect = yes
 	hidden_effect = {
 		kehillah_exilarch_nagid_link_effect = yes
 		kehillah_exilarch_refresh_dispute_effect = yes
 	}
-	debug_log = "KEHILLAH_EXILARCH: installed"
+	debug_log = "KEHILLAH_EXILARCH: confirmed"
 	debug_log_scopes = yes
 }
 
-# ---------------------------------------------------------------------
-# Scope: the new Exilarch; scope:kehillah_exilarch_host may be saved.
-# Where the host rules his own realm and the Exilarch's community is its
-# seat, the Exilarch is also its Head of the Jews (the Nagid office,
-# founded if need be). Under a caliph who is himself a vassal (Baghdad
-# under the Seljuks), the realm's Nagid stays the sultan's affair.
-# ---------------------------------------------------------------------
-kehillah_exilarch_nagid_link_effect = {
+# Scope: a son of David; scope:kehillah_exilarch_host may be saved. Takes
+# the office and is confirmed at once (the bookmark's Exilarch, debug).
+kehillah_exilarch_install_effect = {
+	kehillah_exilarch_take_office_effect = yes
+	kehillah_exilarch_confirm_office_effect = yes
+}
+
+# Scope: the Exilarch. He holds the title but lacks (or has lost) his
+# host's confirmation: the powers sleep until a host confirms him.
+# MODE: succession (the House's choice) or new_host (his community has a
+# new master).
+kehillah_exilarch_begin_awaiting_effect = {
 	if = {
-		limit = {
-			exists = scope:kehillah_exilarch_host
-			scope:kehillah_exilarch_host = {
-				is_independent_ruler = yes
-				kehillah_nagid_office_may_persist_trigger = yes
-				kehillah_can_hold_settlement_law_trigger = yes
-			}
-			kehillah_is_realm_seat_trigger = yes
-			NOT = { kehillah_is_nagid_trigger = yes }
-		}
-		save_scope_as = kehillah_nagid_seat_leader
-		scope:kehillah_exilarch_host = {
-			if = {
-				limit = { NOT = { kehillah_realm_has_nagid_office_trigger = yes } }
-				kehillah_nagid_found_office_effect = yes
-			}
-			kehillah_nagid_appoint_and_pick_effect = yes
-		}
+		limit = { has_character_modifier = kehillah_exilarch_modifier }
+		remove_character_modifier = kehillah_exilarch_modifier
 	}
+	if = {
+		limit = { has_character_modifier = kehillah_exilarch_disputed_modifier }
+		remove_character_modifier = kehillah_exilarch_disputed_modifier
+	}
+	remove_variable = kehillah_exilarch_of
+	remove_variable = kehillah_exilarch_of_realm
+	if = {
+		limit = { NOT = { has_variable = kehillah_exilarch_awaiting } }
+		set_variable = { name = kehillah_exilarch_awaiting value = current_year }
+	}
+	set_variable = { name = kehillah_exilarch_seek_mode value = flag:$MODE$ }
+	kehillah_update_leader_flavor_effect = yes
+}
+
+# Scope: a prince. Forgets an audience he sought or held.
+kehillah_exilarch_clear_seeking_effect = {
+	if = {
+		limit = { global_var:kehillah_exilarchate_pending ?= this }
+		remove_global_variable = kehillah_exilarchate_pending
+	}
+	remove_variable = kehillah_exilarch_seek_host
+	remove_variable = kehillah_exilarch_gift
+	remove_variable = kehillah_exilarch_by_letter
+	remove_variable = kehillah_exilarch_audience_set
 }
 
 # ---------------------------------------------------------------------
@@ -159,6 +214,11 @@ kehillah_exilarch_strip_effect = {
 		remove_character_modifier = kehillah_exilarch_disputed_modifier
 	}
 	remove_variable = kehillah_exilarch_of
+	remove_variable = kehillah_exilarch_of_realm
+	remove_variable = kehillah_exilarch_awaiting
+	remove_variable = kehillah_exilarch_deferred
+	remove_variable = kehillah_exilarch_seek_mode
+	kehillah_exilarch_clear_seeking_effect = yes
 	if = {
 		limit = { has_title = title:d_kehillah_exilarchate }
 		destroy_title = title:d_kehillah_exilarchate
@@ -167,14 +227,18 @@ kehillah_exilarch_strip_effect = {
 }
 
 # ---------------------------------------------------------------------
-# The office lapses. REASON: no_heir, refused, seat_lost, deposed.
-# Scope: any.
+# The office lapses. REASON: no_heir, refused, seat_lost, deposed,
+# no_host, unconfirmed. Scope: any.
 # ---------------------------------------------------------------------
 kehillah_exilarch_lapse_effect = {
 	set_global_variable = { name = kehillah_exilarchate_lapsed_year value = current_year }
 	set_global_variable = { name = kehillah_exilarchate_lapse_reason value = flag:$REASON$ }
-	remove_global_variable = kehillah_exilarchate_pending
 	title:d_kehillah_exilarchate.holder ?= { kehillah_exilarch_strip_effect = yes }
+	if = {
+		limit = { exists = global_var:kehillah_exilarchate_pending }
+		global_var:kehillah_exilarchate_pending = { kehillah_exilarch_clear_seeking_effect = yes }
+	}
+	remove_global_variable = kehillah_exilarchate_pending
 	# The seat goes back to the ordinary communal appointment.
 	global_var:kehillah_exilarch_seat ?= {
 		if = {
@@ -196,7 +260,7 @@ kehillah_exilarch_lapse_effect = {
 			desc = kehillah_news_exilarchate_lapsed_$REASON$_d
 		}
 	}
-	debug_log = "KEHILLAH_EXILARCH: the office lapsed ($REASON$)"
+	debug_log = "KEHILLAH_EXILARCH: the office lapsed reason $REASON$"
 }
 
 # ---------------------------------------------------------------------
@@ -216,51 +280,167 @@ kehillah_exilarch_announce_effect = {
 	}
 }
 
-# ---------------------------------------------------------------------
-# Scope: a Davidic Kehillah leader who has just taken the seat while the
-# office is open. Asks the host to confirm him.
-# ---------------------------------------------------------------------
-kehillah_exilarch_request_confirmation_effect = {
+# =====================================================================
+# THE JOURNEY TO COURT (section 11.4). A prince seeks his host's
+# confirmation: an Exilarch the House has chosen (succession), one whose
+# community has a new master (new_host), or a prince restoring the office
+# (restored). A player chooses his gift and whether to go in person
+# (kehillah_exilarch.0040); he travels to the host's capital, and the
+# audience opens on arrival (.0041). An AI prince's journey is abstracted.
+# The audience: .0001 for an Exilarch, .0002 for a restorer.
+# =====================================================================
+
+# Scope: the prince. MODE: succession, new_host, restored.
+kehillah_exilarch_seek_confirmation_effect = {
 	save_scope_as = kehillah_exilarch_seeker
+	set_variable = { name = kehillah_exilarch_seek_mode value = flag:$MODE$ }
+	remove_variable = kehillah_exilarch_audience_set
 	kehillah_exilarch_find_host_effect = yes
 	if = {
 		limit = { exists = scope:kehillah_exilarch_host }
+		set_variable = { name = kehillah_exilarch_seek_host value = scope:kehillah_exilarch_host }
 		set_global_variable = { name = kehillah_exilarchate_pending value = scope:kehillah_exilarch_seeker }
-		scope:kehillah_exilarch_host = { trigger_event = kehillah_exilarch.0001 }
-		debug_log = "KEHILLAH_EXILARCH: confirmation asked"
+		if = {
+			limit = { is_ai = yes }
+			if = {
+				limit = { var:kehillah_exilarch_seek_mode ?= flag:restored }
+				set_variable = { name = kehillah_exilarch_gift value = flag:none }
+			}
+			else = {
+				set_variable = { name = kehillah_exilarch_gift value = flag:customary }
+			}
+			trigger_event = { id = kehillah_exilarch.0041 days = kehillah_exilarch_ai_audience_days }
+		}
+		else = {
+			trigger_event = kehillah_exilarch.0040
+		}
+		debug_log = "KEHILLAH_EXILARCH: seeks confirmation, mode $MODE$"
+		debug_log_scopes = yes
 	}
 	else = {
-		kehillah_exilarch_lapse_effect = { REASON = no_host }
+		debug_log = "KEHILLAH_EXILARCH: no host fit to confirm, mode $MODE$"
+		# A restorer's gold comes back.
+		if = {
+			limit = { has_variable = kehillah_exilarch_restore_paid }
+			add_gold = var:kehillah_exilarch_restore_paid
+			remove_variable = kehillah_exilarch_restore_paid
+			remove_variable = kehillah_exilarch_seek_mode
+		}
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_exilarch_no_host_t
+				desc = kehillah_news_exilarch_no_host_d
+			}
+		}
+	}
+}
+
+# Scope: the prince (a player), var:kehillah_exilarch_seek_host set. He
+# goes in person: the audience opens when he reaches the host's capital,
+# or soon if he is there already.
+kehillah_exilarch_journey_effect = {
+	var:kehillah_exilarch_seek_host = { save_scope_as = kehillah_exilarch_host }
+	if = {
+		limit = {
+			exists = scope:kehillah_exilarch_host.capital_province
+			OR = {
+				location ?= scope:kehillah_exilarch_host.capital_province
+				domicile.domicile_location ?= scope:kehillah_exilarch_host.capital_province
+			}
+		}
+		trigger_event = { id = kehillah_exilarch.0041 days = 3 }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_exilarch_host.capital_province }
+		start_travel_plan = {
+			destination = scope:kehillah_exilarch_host.capital_province
+			on_arrival_event = kehillah_exilarch.0041
+			on_arrival_destinations = all_but_last
+			on_travel_planner_cancel_on_action = kehillah_exilarch_journey_cancelled
+			return_trip = yes
+		}
+		# Safety net: an audience by letter if he never arrives.
+		trigger_event = { id = kehillah_exilarch.0042 days = kehillah_exilarch_journey_days }
+	}
+	else = {
+		kehillah_exilarch_letter_effect = yes
+	}
+}
+
+# Scope: the prince. He writes instead of going: a slower answer, and a
+# host less pleased.
+kehillah_exilarch_letter_effect = {
+	set_variable = { name = kehillah_exilarch_by_letter value = yes }
+	trigger_event = { id = kehillah_exilarch.0041 days = kehillah_exilarch_letter_days }
+}
+
+# Scope: the prince, at the court (or his letter arrived). Opens the
+# audience before his host, once.
+kehillah_exilarch_open_audience_effect = {
+	save_scope_as = kehillah_exilarch_seeker
+	set_variable = { name = kehillah_exilarch_audience_set value = yes }
+	# The host he set out for may be gone: whoever is host now hears him.
+	kehillah_exilarch_find_host_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_exilarch_host }
+		set_variable = { name = kehillah_exilarch_seek_host value = scope:kehillah_exilarch_host }
+		if = {
+			limit = { var:kehillah_exilarch_seek_mode ?= flag:restored }
+			scope:kehillah_exilarch_host = { trigger_event = kehillah_exilarch.0002 }
+		}
+		else = {
+			scope:kehillah_exilarch_host = { trigger_event = kehillah_exilarch.0001 }
+		}
+	}
+	else = {
+		kehillah_exilarch_clear_seeking_effect = yes
 	}
 }
 
 # ---------------------------------------------------------------------
 # Scope: the host in kehillah_exilarch.0001 or .0002; scope:kehillah_
 # exilarch_seeker saved. He confirms: the gift is paid, the office given.
-# MODE: succession (the fee is paid) or restored (the decision's cost was).
+# GIFT: yes (the seeker's chosen gift is paid) or no (waived, or the
+# restorer's gold already paid). NEWS: the announcement's key part
+# (succession, gracious, restored, new_host).
 # ---------------------------------------------------------------------
 kehillah_exilarch_host_confirms_effect = {
 	save_scope_as = kehillah_exilarch_host
 	scope:kehillah_exilarch_seeker = {
 		if = {
-			limit = { flag:$MODE$ = flag:succession }
+			limit = {
+				flag:$GIFT$ = flag:yes
+				kehillah_exilarch_gift_value > 0
+			}
 			pay_short_term_gold = {
 				target = scope:kehillah_exilarch_host
-				gold = kehillah_exilarch_fee_value
+				gold = kehillah_exilarch_gift_value
 			}
 		}
 		add_opinion = { target = scope:kehillah_exilarch_host modifier = grateful_opinion opinion = 20 }
-		kehillah_exilarch_install_effect = yes
-		kehillah_exilarch_announce_effect = {
-			TITLE = kehillah_news_exilarch_$MODE$_t
-			DESC = kehillah_news_exilarch_$MODE$_d
+		# The installation, for a new Exilarch (not a reconfirmation).
+		if = {
+			limit = { NOT = { var:kehillah_exilarch_seek_mode ?= flag:new_host } }
+			trigger_event = { id = kehillah_exilarch.0030 days = 7 }
 		}
-		trigger_event = { id = kehillah_exilarch.0030 days = 7 }
+		if = {
+			limit = { NOT = { has_title = title:d_kehillah_exilarchate } }
+			kehillah_exilarch_take_office_effect = yes
+		}
+		kehillah_exilarch_confirm_office_effect = yes
+		remove_variable = kehillah_exilarch_seek_mode
+		remove_variable = kehillah_exilarch_restore_paid
+		kehillah_exilarch_announce_effect = {
+			TITLE = kehillah_news_exilarch_$NEWS$_t
+			DESC = kehillah_news_exilarch_$NEWS$_d
+		}
 	}
 }
 
-# Scope: the host; scope:kehillah_exilarch_seeker saved. He refuses a
-# successor: the office lapses.
+# Scope: the host; scope:kehillah_exilarch_seeker saved, an Exilarch
+# awaiting confirmation. He refuses: the office lapses.
 kehillah_exilarch_host_refuses_effect = {
 	save_scope_as = kehillah_exilarch_host
 	scope:kehillah_exilarch_seeker = {
@@ -270,25 +450,119 @@ kehillah_exilarch_host_refuses_effect = {
 	kehillah_exilarch_lapse_effect = { REASON = refused }
 }
 
+# Scope: the host; scope:kehillah_exilarch_seeker saved, an Exilarch
+# awaiting confirmation. "Come back next year": he keeps the title and
+# waits; the yearly check sends him again after a year.
+kehillah_exilarch_host_defers_effect = {
+	save_scope_as = kehillah_exilarch_host
+	scope:kehillah_exilarch_seeker = {
+		kehillah_exilarch_clear_seeking_effect = yes
+		set_variable = { name = kehillah_exilarch_deferred value = yes years = 1 }
+		add_opinion = { target = scope:kehillah_exilarch_host modifier = disappointed_opinion opinion = -10 }
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_exilarch_deferred_t
+				desc = kehillah_news_exilarch_deferred_d
+				left_icon = scope:kehillah_exilarch_host
+			}
+		}
+	}
+}
+
 # ---------------------------------------------------------------------
-# Scope: the new leader of the Exilarchal seat, a day after he took it
-# (kehillah_exilarch.0100). If the office was held until now, its
-# succession: a Davidic prince asks the caliph; anyone else, and it lapses.
+# Scope: the Exilarch, as he dies (on_death), before his titles pass. A
+# son of David chosen by the House (his primary heir, the seat's elected
+# heir) will take the Exilarchate with the seat; anyone else, and the
+# office lapses now, so that no outsider ever holds it.
+# ---------------------------------------------------------------------
+kehillah_exilarch_on_death_effect = {
+	if = {
+		limit = { has_title = title:d_kehillah_exilarchate }
+		kehillah_exilarch_clear_seeking_effect = yes
+		if = {
+			limit = {
+				exists = primary_heir
+				primary_heir = { kehillah_davidic_heir_trigger = yes }
+			}
+			debug_log = "KEHILLAH_EXILARCH: the Exilarch dies; the House's choice takes up the office"
+			debug_log_scopes = yes
+		}
+		else = {
+			kehillah_exilarch_lapse_effect = { REASON = no_heir }
+		}
+	}
+	# A restorer on his way to court dies with his petition.
+	else_if = {
+		limit = { global_var:kehillah_exilarchate_pending ?= this }
+		kehillah_exilarch_clear_seeking_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: the new leader of the Exilarchal seat, three days after he took
+# it (kehillah_exilarch.0100). A son of David holds (or now takes) the
+# Exilarchate and goes to his host to be confirmed; anyone else, and the
+# office lapses.
 # ---------------------------------------------------------------------
 kehillah_exilarch_seat_succession_effect = {
 	if = {
 		limit = {
 			primary_title ?= { kehillah_is_exilarch_seat_trigger = yes }
-			NOT = { kehillah_exilarch_exists_trigger = yes }
-			NOT = { exists = global_var:kehillah_exilarchate_pending }
 			NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
+			NOT = { kehillah_exilarch_confirmed_trigger = yes }
 		}
 		if = {
-			limit = { kehillah_davidic_prince_trigger = yes }
-			kehillah_exilarch_request_confirmation_effect = yes
+			limit = { kehillah_davidic_heir_trigger = yes }
+			if = {
+				limit = { NOT = { has_title = title:d_kehillah_exilarchate } }
+				kehillah_exilarch_take_office_effect = yes
+			}
+			kehillah_exilarch_begin_awaiting_effect = { MODE = succession }
+			kehillah_exilarch_announce_effect = {
+				TITLE = kehillah_news_exilarch_awaiting_t
+				DESC = kehillah_news_exilarch_awaiting_d
+			}
+			if = {
+				limit = { NOT = { exists = global_var:kehillah_exilarchate_pending } }
+				kehillah_exilarch_seek_confirmation_effect = { MODE = succession }
+			}
 		}
 		else = {
 			kehillah_exilarch_lapse_effect = { REASON = no_heir }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: the new Exilarch; scope:kehillah_exilarch_host may be saved.
+# Where the host rules his own realm, the Exilarch is also its Head of the
+# Jews (the Nagid office, founded if need be), wherever his community lies
+# in it (section 11.3; kehillah_exilarch_nagid_trigger keeps him there when
+# the capital moves). Under a caliph who is himself a vassal (Baghdad
+# under the Seljuks), the realm's Nagid stays the sultan's affair.
+# ---------------------------------------------------------------------
+kehillah_exilarch_nagid_link_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_exilarch_host
+			scope:kehillah_exilarch_host = {
+				is_independent_ruler = yes
+				kehillah_nagid_office_may_persist_trigger = yes
+				kehillah_can_hold_settlement_law_trigger = yes
+			}
+			domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_exilarch_host
+			is_adult = yes
+			NOT = { kehillah_is_nagid_trigger = yes }
+		}
+		save_scope_as = kehillah_nagid_seat_leader
+		scope:kehillah_exilarch_host = {
+			if = {
+				limit = { NOT = { kehillah_realm_has_nagid_office_trigger = yes } }
+				kehillah_nagid_found_office_effect = yes
+			}
+			kehillah_nagid_appoint_and_pick_effect = yes
 		}
 	}
 }
@@ -300,7 +574,7 @@ kehillah_exilarch_seat_succession_effect = {
 kehillah_exilarch_refresh_dispute_effect = {
 	if = {
 		limit = {
-			kehillah_is_exilarch_trigger = yes
+			kehillah_exilarch_confirmed_trigger = yes
 			kehillah_exilarch_disputed_trigger = yes
 		}
 		if = {
@@ -379,6 +653,7 @@ kehillah_exilarch_reshut_effect = {
 # Yearly (yearly_global_pulse). Scope: any.
 # ---------------------------------------------------------------------
 kehillah_exilarch_yearly_effect = {
+	kehillah_exilarch_geonim_refresh_effect = yes
 	if = {
 		limit = { kehillah_exilarch_exists_trigger = yes }
 		title:d_kehillah_exilarchate.holder = {
@@ -397,39 +672,88 @@ kehillah_exilarch_yearly_effect = {
 				}
 				kehillah_exilarch_lapse_effect = { REASON = deposed }
 			}
-			else = {
-				# A new caliph inherits the old one's Exilarch.
+			# Confirmed: his host still stands, or a new one.
+			else_if = {
+				limit = { kehillah_exilarch_confirmed_trigger = yes }
 				kehillah_exilarch_find_host_effect = yes
 				if = {
-					limit = { exists = scope:kehillah_exilarch_host }
+					limit = {
+						exists = scope:kehillah_exilarch_host
+						OR = {
+							var:kehillah_exilarch_of ?= scope:kehillah_exilarch_host
+							# The same realm under a new ruler: his writ runs on (the
+							# realm's Nagid audience asks the new ruler to confirm
+							# the Nagid).
+							var:kehillah_exilarch_of_realm ?= scope:kehillah_exilarch_host.primary_title
+						}
+					}
 					set_variable = { name = kehillah_exilarch_of value = scope:kehillah_exilarch_host }
+					set_variable = { name = kehillah_exilarch_of_realm value = scope:kehillah_exilarch_host.primary_title }
+					kehillah_exilarch_reshut_effect = yes
+					kehillah_exilarch_geonim_ai_yearly_effect = yes
+					kehillah_exilarch_refresh_dispute_effect = yes
 				}
-				kehillah_exilarch_reshut_effect = yes
-				kehillah_exilarch_geonim_ai_yearly_effect = yes
-				kehillah_exilarch_refresh_dispute_effect = yes
+				# His community has a new master, or none fit to host him: he
+				# must be confirmed again.
+				else = {
+					kehillah_exilarch_begin_awaiting_effect = { MODE = new_host }
+					kehillah_exilarch_announce_effect = {
+						TITLE = kehillah_news_exilarch_new_master_t
+						DESC = kehillah_news_exilarch_new_master_d
+					}
+					kehillah_exilarch_seek_confirmation_effect = { MODE = new_host }
+				}
+			}
+			# Awaiting confirmation: three years, then the office lapses.
+			else_if = {
+				limit = {
+					has_variable = kehillah_exilarch_awaiting
+					current_year >= {
+						value = var:kehillah_exilarch_awaiting
+						add = kehillah_exilarch_await_years
+					}
+				}
+				kehillah_exilarch_lapse_effect = { REASON = unconfirmed }
+			}
+			# Awaiting, with no audience in hand: go (again) to the host.
+			else_if = {
+				limit = {
+					NOT = { global_var:kehillah_exilarchate_pending ?= this }
+					NOT = { has_variable = kehillah_exilarch_deferred }
+				}
+				if = {
+					limit = { NOT = { has_variable = kehillah_exilarch_awaiting } }
+					set_variable = { name = kehillah_exilarch_awaiting value = current_year }
+				}
+				if = {
+					limit = { var:kehillah_exilarch_seek_mode ?= flag:new_host }
+					kehillah_exilarch_seek_confirmation_effect = { MODE = new_host }
+				}
+				else = {
+					kehillah_exilarch_seek_confirmation_effect = { MODE = succession }
+				}
 			}
 		}
 	}
 	else = {
-		# A successor awaiting a caliph who is gone, or who has himself gone.
+		# A restorer who is gone, or no longer leads a community.
 		if = {
 			limit = {
 				exists = global_var:kehillah_exilarchate_pending
 				global_var:kehillah_exilarchate_pending = {
 					OR = {
 						is_alive = no
-						NOT = { primary_title ?= { kehillah_is_exilarch_seat_trigger = yes } }
+						NOT = { primary_title ?= { is_kehillah_title_trigger = yes } }
 					}
 				}
 			}
-			kehillah_exilarch_lapse_effect = { REASON = no_heir }
+			remove_global_variable = kehillah_exilarchate_pending
 		}
 		# The seat is gone.
-		else_if = {
+		if = {
 			limit = {
 				exists = global_var:kehillah_exilarch_seat
 				NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
-				NOT = { exists = global_var:kehillah_exilarchate_pending }
 				NOT = { exists = global_var:kehillah_exilarch_seat.holder }
 			}
 			kehillah_exilarch_lapse_effect = { REASON = seat_lost }
@@ -439,13 +763,82 @@ kehillah_exilarch_yearly_effect = {
 			limit = {
 				exists = global_var:kehillah_exilarch_seat
 				NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
-				NOT = { exists = global_var:kehillah_exilarchate_pending }
 				exists = global_var:kehillah_exilarch_seat.holder
 			}
 			global_var:kehillah_exilarch_seat.holder = { kehillah_exilarch_seat_succession_effect = yes }
 		}
 	}
 	kehillah_senior_gaon_yearly_effect = yes
+}
+
+# ---------------------------------------------------------------------
+# THE TWO GEONIM OF THE EXILE (section 11.5). Scope: any. The House of
+# David's scholarly electors: the rabbi leaders of the two greatest
+# yeshivot near the seat, Gaonates first, then by renown (Sura and
+# Pumbedita in 867). Fewer than two within medium distance: the search
+# widens to large distance, then to the whole faith. Kept as the global
+# list kehillah_exilarch_geonim, read by the election.
+# ---------------------------------------------------------------------
+kehillah_exilarch_geonim_refresh_effect = {
+	clear_global_variable_list = kehillah_exilarch_geonim
+	if = {
+		limit = {
+			exists = global_var:kehillah_exilarch_seat
+			exists = global_var:kehillah_exilarch_seat.holder
+			NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
+		}
+		global_var:kehillah_exilarch_seat = { save_scope_as = kehillah_geonim_seat }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_exilarch_geon_seat_trigger = yes
+				kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_geonim_seat SQ = kehillah_yeshiva_reach_respected_sq }
+			}
+			order_by = kehillah_exilarch_geonim_order_value
+			max = 2
+			check_range_bounds = no
+			holder = { add_to_global_variable_list = { name = kehillah_exilarch_geonim target = this } }
+		}
+		# Fewer than two: widen, one Geon at a time.
+		kehillah_exilarch_geonim_widen_effect = { SQ = kehillah_yeshiva_reach_renowned_sq }
+		kehillah_exilarch_geonim_widen_effect = { SQ = kehillah_yeshiva_reach_renowned_sq }
+		kehillah_exilarch_geonim_widen_any_effect = yes
+		kehillah_exilarch_geonim_widen_any_effect = yes
+	}
+}
+
+# Scope: any; scope:kehillah_geonim_seat saved. Adds the greatest yeshiva
+# within SQ not yet counted, while the list holds fewer than two.
+kehillah_exilarch_geonim_widen_effect = {
+	if = {
+		limit = { global_variable_list_size = { name = kehillah_exilarch_geonim value < 2 } }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_exilarch_geon_seat_trigger = yes
+				kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_geonim_seat SQ = $SQ$ }
+				NOT = { holder ?= { kehillah_exilarch_geon_elector_trigger = yes } }
+			}
+			order_by = kehillah_exilarch_geonim_order_value
+			holder = { add_to_global_variable_list = { name = kehillah_exilarch_geonim target = this } }
+		}
+	}
+}
+
+# As kehillah_exilarch_geonim_widen_effect, anywhere in the faith.
+kehillah_exilarch_geonim_widen_any_effect = {
+	if = {
+		limit = { global_variable_list_size = { name = kehillah_exilarch_geonim value < 2 } }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_exilarch_geon_seat_trigger = yes
+				NOT = { holder ?= { kehillah_exilarch_geon_elector_trigger = yes } }
+			}
+			order_by = kehillah_exilarch_geonim_order_value
+			holder = { add_to_global_variable_list = { name = kehillah_exilarch_geonim target = this } }
+		}
+	}
 }
 
 # =====================================================================
@@ -455,7 +848,8 @@ kehillah_exilarch_yearly_effect = {
 # ---------------------------------------------------------------------
 # Scope: the new leader of a Gaonate, a day after he took it
 # (kehillah_exilarch.0101). He starts with a clean slate; where there is
-# an Exilarch, he must be confirmed.
+# a confirmed Exilarch, he must be confirmed. The House's two Geonim of
+# the Exile are counted again.
 # ---------------------------------------------------------------------
 kehillah_gaon_new_leader_effect = {
 	primary_title ?= {
@@ -465,7 +859,7 @@ kehillah_gaon_new_leader_effect = {
 	if = {
 		limit = {
 			kehillah_is_gaon_trigger = yes
-			kehillah_exilarch_exists_trigger = yes
+			title:d_kehillah_exilarchate.holder ?= { kehillah_exilarch_confirmed_trigger = yes }
 			NOT = { kehillah_is_exilarch_trigger = yes }
 		}
 		save_scope_as = kehillah_new_gaon
@@ -473,6 +867,7 @@ kehillah_gaon_new_leader_effect = {
 		title:d_kehillah_exilarchate.holder = { trigger_event = kehillah_exilarch.0020 }
 	}
 	title:d_kehillah_exilarchate.holder ?= { kehillah_exilarch_refresh_dispute_effect = yes }
+	hidden_effect = { kehillah_exilarch_geonim_refresh_effect = yes }
 }
 
 # Scope: the Exilarch; scope:kehillah_new_gaon saved. He confirms.

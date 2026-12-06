@@ -6,11 +6,14 @@
 #
 #   Electors (the engine allows only rulers):
 #     - the Exilarch himself (holder), 2 votes
-#     - the Geonim: Rabbanite rulers who head a Gaonate (rabbis are clergy
-#       in this mod, so same_faith_clergy finds them), 2 votes each
+#     - the two Geonim of the Exile: the rabbi leaders of the two greatest
+#       yeshivot near the seat (global list kehillah_exilarch_geonim; in
+#       867 Sura and Pumbedita). Rabbis are clergy in this mod, so
+#       same_faith_clergy finds them. 2 votes each.
 #     - the princes of David who lead a community (holder_dynasty), 1
-#   Candidates: the princes of David (kehillah_davidic_prince_trigger) of
-#     the Exilarch's dynasty and his family.
+#   Candidates: the princes of David (kehillah_davidic_heir_trigger, a boy
+#     included, under a regent) of the Exilarch's dynasty and his family.
+#   The law stands on the seat and on the Exilarchate; both elect alike.
 #
 # The scores below are how AI electors vote. They follow the old customs:
 # the Exilarch's own line first, then the elector's regard and the
@@ -30,7 +33,7 @@ kehillah_house_of_david_elective = {
 			desc = kehillah_hod_vote_strength_gaon
 			add = 1
 			this != scope:holder
-			kehillah_is_gaon_trigger = yes
+			kehillah_exilarch_geon_elector_trigger = yes
 		}
 	}
 
@@ -48,7 +51,7 @@ kehillah_house_of_david_elective = {
 				type = same_faith_clergy
 				limit = {
 					is_ruler = yes
-					kehillah_is_gaon_trigger = yes
+					kehillah_exilarch_geon_elector_trigger = yes
 				}
 			}
 			kehillah_hod_princes = {
@@ -65,7 +68,7 @@ kehillah_house_of_david_elective = {
 
 	candidates = {
 		limit = {
-			kehillah_davidic_prince_trigger = yes
+			kehillah_davidic_heir_trigger = yes
 		}
 		character_sets = {
 			kehillah_hod_house = {
@@ -121,6 +124,11 @@ kehillah_house_of_david_elective = {
 			kehillah_gaon_withholds_trigger = yes
 			scope:candidate = { is_close_or_extended_family_of = scope:holder }
 		}
+		# A boy may stand, but the House prefers a man.
+		modifier = {
+			add = kehillah_hod_minor_penalty
+			scope:candidate = { is_adult = no }
+		}
 		# The Exilarch's own choice.
 		modifier = {
 			add = 30
@@ -146,10 +154,10 @@ kehillah_house_of_david_elective = {
 				multiply = 10
 			}
 		}
-		# A Gaon favours a son of his academy.
+		# A Gaon of the Exile favours a son of his academy.
 		modifier = {
 			add = 50
-			kehillah_is_gaon_trigger = yes
+			kehillah_exilarch_geon_elector_trigger = yes
 			exists = primary_title
 			scope:candidate.var:kehillah_alma_mater ?= root.primary_title
 		}

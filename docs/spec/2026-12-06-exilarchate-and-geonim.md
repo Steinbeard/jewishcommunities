@@ -262,7 +262,7 @@ Davidic prince.
 **Debug.** `kehillah_exilarch_debug.3` installs, `.4` runs the yearly pulse, `.5` reports the office, seat, the
 election's leader, electors and candidates, `.6` kills the Exilarch.
 
-## 11. Redesign: the Exilarch as the Nagid above the Nagids (Daniel, 2026-12-06, not built)
+## 11. Redesign: the Exilarch as the Nagid above the Nagids (Daniel, 2026-12-06; built, see 11.8)
 
 ### 11.1 What Daniel decided
 
@@ -337,3 +337,77 @@ One audience serves an ordinary Nagid and the Exilarch alike. The Exilarch's ver
    3. **Redeeming captives:** he ransoms Jewish captives anywhere.
    4. **The host's decree:** a privilege for every community under his writ.
    5. **Acknowledging Nagids:** a new Nagid of his faith seeks his acknowledgment.
+
+### 11.8 As built (2026-12-06)
+
+**Defaults taken for the open questions (11.7):**
+
+1. Princes of David who lead a community still vote (1 vote each).
+2. "Gaon of the Exile" (an elector) is a separate status. The geonic mark still decides the Gaon style and an academy's reach.
+3. An Exilarch awaiting confirmation lapses after **3 years** (`kehillah_exilarch_await_years`).
+4. New powers are deferred. The Exilarch keeps the powers of section 10, plus the Nagid office of his host's realm wherever his community lies in it.
+
+**The title.**
+
+- `d_kehillah_exilarchate` no longer has `destroy_on_succession`.
+- The House of David's law stands on both the seat and the Exilarchate (`kehillah_exilarch_law_title_trigger`), so the engine passes the two together to the House's choice. This replaces the planned hand-over inside `on_death`. Handing a landless title to a courtier mid-death risks the Kehillah government's Game Over.
+- `on_death` (`kehillah_exilarch_on_death_effect`): if the primary heir is not a son of David, the office lapses at once, so no outsider ever holds it.
+- `kehillah_exilarch.0100` (three days after the seat changes hands) reconciles any stray result and begins the new Exilarch's wait.
+- Candidates: `kehillah_davidic_heir_trigger` (Ben David, male, Rabbanite, free; a boy may stand). A minor gets `kehillah_hod_minor_penalty` (-80) on every vote.
+
+**The states.**
+
+- **Confirmed:** has the title and `kehillah_exilarch_modifier`.
+- **Awaiting:** has the title without the modifier. `var:kehillah_exilarch_awaiting` holds the year the wait began, and `var:kehillah_exilarch_seek_mode` holds succession, new_host or restored.
+- **Lapsed:** as section 10.
+
+**The host** (`kehillah_exilarch_find_host_effect`):
+
+- a caliph over the seat's county, at any tier;
+- otherwise the county's top liege, if he holds an empire;
+- otherwise no host. The Exilarch waits, and a player gets a message.
+
+**The journey and the audience.**
+
+- `kehillah_exilarch_seek_confirmation_effect` sets `global_var:kehillah_exilarchate_pending`.
+- **A player prince** gets `kehillah_exilarch.0040`. He chooses:
+  - in person with the customary gift;
+  - in person with a lavish gift (twice the customary; needs the gold);
+  - a letter.
+  
+  A restorer has paid already, so he gets no gift choice. In person starts a travel plan to the host's capital, and the audience opens on arrival (`.0041`). If he is already there, it opens in 3 days. A cancelled trip becomes a letter (`kehillah_exilarch_journey_cancelled`). `.0042` is a safety net after 240 days.
+- A letter takes 45 days.
+- **An AI prince's journey is abstracted:** 30 days, customary gift.
+- **The audience:** `.0001` for an Exilarch and `.0002` for a restorer. The host may:
+  - confirm, and take the gift;
+  - confirm and waive the gift (player hosts only);
+  - defer for a year (`.0001` only);
+  - refuse. The office lapses, and a restorer is refunded.
+- **The AI host weighs:**
+  - opinion;
+  - outlook;
+  - the gift: lavish +25, a letter or no gift -15;
+  - the Geonim: +10 if they accept him, -30 (and more likely to defer) if not.
+
+**Re-confirmation** (`kehillah_exilarch_yearly_effect`):
+
+- A confirmed Exilarch whose host has changed, to another character and another realm, begins awaiting again (new_host) and seeks the new host.
+- A new ruler of the same realm continues silently. The realm's Nagid audience handles the new ruler.
+- An awaiting Exilarch with no audience pending, who has not been deferred, seeks again every year. After 3 years the office lapses (unconfirmed).
+
+**The Nagid link.** `kehillah_nagid_can_hold_trigger` also accepts `kehillah_exilarch_nagid_trigger`: a confirmed adult Exilarch whose community lies anywhere in his host's realm. A move of the capital no longer unseats him.
+
+**Electors** (`kehillah_exilarch_geonim_refresh_effect`, yearly and on a new leader):
+
+- the two best-ranked yeshivot within `kehillah_yeshiva_reach_respected_sq` of the seat, ranked by fame +1000 if geonic;
+- widened to `_renowned_sq`, then to any distance, while fewer than two are found.
+
+Each must have a living adult Rabbanite rabbi leader with a yeshiva, not the seat. They are kept in `global_list kehillah_exilarch_geonim`.
+
+**Restore** (`kehillah_restore_exilarchate_decision`):
+
+- **Who:** a son of David under a caliph, or the Nagid of an empire.
+- **Cost:** `kehillah_exilarch_restore_gold_value` (300, x1.5 without a caliph), paid up front and kept in `var:kehillah_exilarch_restore_paid`. It goes to the host if he confirms, and back to the prince if he refuses or no host is found.
+
+**Not built.** The improved confirmation (gift, defer, journey) is for the Exilarch only. An ordinary Nagid keeps the existing audience (`kehillah_nagid.0001`). He is by definition the leader of the capital's community, so he needs no journey.
+
