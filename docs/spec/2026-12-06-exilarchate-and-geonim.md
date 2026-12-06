@@ -261,3 +261,79 @@ Davidic prince.
 
 **Debug.** `kehillah_exilarch_debug.3` installs, `.4` runs the yearly pulse, `.5` reports the office, seat, the
 election's leader, electors and candidates, `.6` kills the Exilarch.
+
+## 11. Redesign: the Exilarch as the Nagid above the Nagids (Daniel, 2026-12-06, not built)
+
+### 11.1 What Daniel decided
+
+- **There is only one Exilarch in the world.**
+- **The Exilarchate stays a special title.** It passes to an heir, by the House of David's election and by descent. It ties into the Nagid mechanic for confirmation: the Exilarch is a Nagid who holds the Exilarchate.
+- **The Nagid stays an office, not a title.** Its confirmation is improved for every Nagid, and the Exilarch uses the same confirmation.
+- **Ben David is the only test** for the Exilarch.
+- **Electors are the Exilarch and the two leading rabbis nearby.** That means the rabbi leaders of the two greatest yeshivot within medium distance of the seat, not every Gaonate in the world. In 867 these are Sura and Pumbedita. A later Exilarch, say in Byzantium, gets the two greatest yeshivot near his seat.
+- **A move of the realm's capital does not end the office.** Confirmation may instead require travel to the ruler.
+- **A Christian host can be acceptable as alternate history,** but it should be an empire, so that the office feels settled and universal.
+
+### 11.2 The title
+
+- **It is not destroyed on succession.** `d_kehillah_exilarchate` loses `destroy_on_succession`.
+- **It passes at death, before the engine passes on titles.** In `on_death`, the title goes straight to the seat's elected heir (`current_heir`) if he is Ben David. Any other heir means the office lapses, and an outsider never holds it, even for a day. Underage princes may stand, with a penalty so an adult wins when there is one, and a minor heir rules under a regent. The day-after check (`kehillah_exilarch.0100`) corrects any stray result.
+- **The House's election stays on the seat community.** The law there is built and tested. The Exilarchate passes with the seat.
+- **The office has three states:**
+  - **Confirmed:** the Exilarch has all his powers.
+  - **Awaiting confirmation:** he holds the title and the style, but his powers sleep. If the host refuses, the title is destroyed and the office lapses. Whether waiting has a time limit is open (11.7).
+  - **Lapsed:** there is no title, and a global record keeps the last seat and the year.
+
+### 11.3 The host
+
+- **The host is a caliph above the seat, if there is one.** That means a landed Muslim head of faith over the seat's county, at any tier. The Abbasid caliph of 1066, a Seljuk vassal, still qualifies.
+- **Otherwise the host is the seat's top liege, if he is of empire tier.** Under any lesser host the Exilarch cannot be confirmed. He keeps the title, awaiting confirmation, until his community comes under a fit host.
+- **In the host's realm, the Exilarch is the Nagid.** He takes the realm's Nagid office in place of the leader of the capital's community. Other realms keep their own Nagids.
+- **The office follows the title, not the capital.** A move of the host's capital does not touch it. A new host, from a new ruler or from the seat changing realms, calls for confirmation again (11.4).
+
+### 11.4 Confirmation, for every Nagid
+
+One audience serves an ordinary Nagid and the Exilarch alike. The Exilarch's version adds the Geonim's stance and the House's vote.
+
+- **When:**
+  - a new holder takes office;
+  - a new ruler succeeds;
+  - the seat passes into another realm;
+  - a Restore is attempted.
+- **Travel.** The holder travels to the ruler's court with a travel plan (`start_travel_plan`, as vanilla's petition to a head of faith does). The audience fires on arrival. No journey is needed if his community lies in the ruler's capital.
+- **The gift:** none, customary or lavish.
+- **The ruler's answer:** confirm, defer ("come back next year"), or refuse.
+- **The AI ruler weighs:**
+  - his opinion of the holder;
+  - his outlook toward the Jews;
+  - the gift;
+  - for an Exilarch, whether the Geonim stand behind him.
+
+### 11.5 Electors of the House of David
+
+- **The Exilarch:** 2 votes.
+- **The two Geonim of the Exile:** 2 votes each.
+  - **Who:** the rabbi leaders of the two most renowned yeshivot of his faith within `squared_distance_medium` of the seat. Each must head his own yeshiva, and Gaonates rank first.
+  - **Kept as a list:** a global list (`kehillah_exilarch_geonim`), recomputed yearly and whenever a yeshiva or leader changes. The election's elector filter checks the list.
+  - **Fallback:** if fewer than two qualify, the search widens to `squared_distance_large`, then to the whole faith.
+- **Princes of David who lead a community:** 1 vote each, if kept (11.7).
+- **If no yeshiva qualifies anywhere,** the House is the Exilarch alone, with any princes who vote. He is always an elector, so the election still produces an heir.
+
+### 11.6 Restoring the office
+
+- **Who:** a Ben David who leads a community, while there is no Exilarch.
+- **Where:** a community under a caliph, or a community that is the Nagid seat of an empire. That covers Baghdad, Fustat under the Fatimids, and Constantinople under the Byzantines.
+- **How:** he travels for the audience (11.4). The caliph is the proper host, so restoring under one costs less.
+- **The seat** becomes his community.
+
+### 11.7 Open questions
+
+1. Should princes of David who lead a community still vote, or should the House be only the Exilarch and the two Geonim?
+2. Should the Gaon style go to the two House electors, replacing the geonic mark? Or should the mark still decide the style and an academy's reach, with "elector" a separate status?
+3. Should an Exilarch awaiting confirmation lapse after some years (say 3), or wait without limit?
+4. Which new powers should the Exilarch get, to make him distinct from a Gaon? The Gaon is learning: teaching, rulings, students. The Exilarch is politics: courts, money, dealing with rulers. The candidates:
+   1. **Dayyanim of the Exile:** he appoints the judges of the communities under his writ.
+   2. **Intercession with foreign rulers:** he pleads for a community in crisis with its own ruler.
+   3. **Redeeming captives:** he ransoms Jewish captives anywhere.
+   4. **The host's decree:** a privilege for every community under his writ.
+   5. **Acknowledging Nagids:** a new Nagid of his faith seeks his acknowledgment.
