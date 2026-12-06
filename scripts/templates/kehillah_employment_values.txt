@@ -32,7 +32,22 @@ kehillah_employment_security_value = {
   value = kehillah_employment_occupied_value divide = kehillah_employment_workers_value multiply = kehillah_employment_funding_value multiply = 60
  }
 }
-kehillah_employment_hardship_value = { value = kehillah_employment_unemployed_value add = { value = 1 subtract = kehillah_employment_funding_value multiply = kehillah_employment_employed_value } multiply = 6 }
+# 2026-12-06 (Exilarchate soak 867-917): hardship is the SHARE of able adults without
+# funded work, times kehillah_employment_hardship_rate. The old 6 per idle adult had no
+# bound: in 917, 20 of 56 communities, most with 46-230 able adults and few posts, had a baseline of 0.
+# At 20 workers the share rule equals the old rate. It mirrors the security share above:
+# employment runs from +60 (all at funded work) to -120 (none).
+kehillah_employment_hardship_rate = 120
+kehillah_employment_hardship_value = {
+ value = 0
+ if = { limit = { kehillah_employment_workers_value > 0 }
+  value = kehillah_employment_unemployed_value
+  add = { value = 1 subtract = kehillah_employment_funding_value multiply = kehillah_employment_employed_value }
+  divide = kehillah_employment_workers_value
+  max = 1
+  multiply = kehillah_employment_hardship_rate
+ }
+}
 kehillah_employment_context_value = {
  value = 0
  add = kehillah_bd_charter_economic_privileges_value
