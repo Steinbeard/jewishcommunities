@@ -10,6 +10,9 @@
 #         (the House of David decision).
 #   .0020 the Exilarch confirms a new Gaon. Root: the Exilarch.
 #         scope:kehillah_new_gaon.
+#   .0030 the installation: a week after the caliph confirms him, the new
+#         Exilarch is installed (after Nathan the Babylonian's account of
+#         the Exilarch's installation in tenth-century Baghdad).
 #   .0100 hidden: the Exilarchal seat has a new leader (on_title_gain).
 #   .0101 hidden: a Gaonate has a new leader (on_title_gain).
 # =====================================================================
@@ -366,6 +369,96 @@ kehillah_exilarch.0020 = {
 			base = 5
 			modifier = { add = 20 has_trait = vengeful }
 			opinion_modifier = { who = root opinion_target = scope:kehillah_new_gaon multiplier = -0.4 }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0030 THE INSTALLATION
+# Nathan the Babylonian (tenth century) describes it: the community's
+# elders gather on Thursday; on the Sabbath the new Exilarch sits under a
+# canopy, the cantor and a choir of young men answer him, he reads from
+# the Torah and preaches, and the Geonim sit beside him; then he is
+# escorted home in procession. The choice is how lavish to be.
+# ---------------------------------------------------------------------
+kehillah_exilarch.0030 = {
+	type = character_event
+	title = kehillah_exilarch.0030.t
+	desc = kehillah_exilarch.0030.desc
+	theme = faith
+	override_background = { reference = temple }
+	left_portrait = {
+		character = root
+		animation = personality_honorable
+	}
+	right_portrait = {
+		trigger = { exists = scope:kehillah_installation_gaon }
+		character = scope:kehillah_installation_gaon
+		animation = happiness
+	}
+
+	trigger = { kehillah_is_exilarch_trigger = yes }
+
+	immediate = {
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					kehillah_is_gaon_trigger = yes
+					NOT = { this = root }
+				}
+			}
+			order_by = kehillah_senior_gaon_order_value
+			holder = { save_scope_as = kehillah_installation_gaon }
+		}
+	}
+
+	# A canopy of silk, and a gift for every academy.
+	option = {
+		name = kehillah_exilarch.0030.a
+		trigger = { gold >= kehillah_exilarch_installation_gold_value }
+		remove_short_term_gold = kehillah_exilarch_installation_gold_value
+		add_prestige = medium_prestige_gain
+		custom_tooltip = kehillah_exilarch.0030.a.tt
+		hidden_effect = {
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { holder ?= { kehillah_is_gaon_trigger = yes NOT = { this = root } } }
+				holder = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 has_trait = arrogant }
+			modifier = { add = 20 has_trait = gregarious }
+			modifier = { add = -30 has_trait = greedy }
+		}
+	}
+
+	# First to the caliph's palace, then to the synagogue.
+	option = {
+		name = kehillah_exilarch.0030.b
+		add_prestige = minor_prestige_gain
+		var:kehillah_exilarch_of ?= {
+			add_opinion = { target = root modifier = respect_opinion opinion = 15 }
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 has_trait = ambitious }
+			modifier = { add = 10 diplomacy >= 12 }
+		}
+	}
+
+	# A plain installation; the poor eat first.
+	option = {
+		name = kehillah_exilarch.0030.c
+		add_piety = medium_piety_gain
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_exilarch_installation_stability }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = humble }
+			modifier = { add = 20 has_trait = generous }
+			modifier = { add = 20 has_trait = greedy }
 		}
 	}
 }
