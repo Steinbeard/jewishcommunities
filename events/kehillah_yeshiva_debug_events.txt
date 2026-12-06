@@ -15,6 +15,10 @@
 #   .8  hold the yearly ordination now, whatever the month
 #   .9  the head's depth (V29 section 11), read-only
 #   .10 every present student masters a work now (V29 section 12 news)
+#   .11 who studies (2026-12-03), read-only: every courtier's enrolment
+#       status, and every student's semicha readiness
+#   .12 set up the 2026-12-03 screenshots: a married scholar to send, a
+#       student at the end of his years, then the yearly ordination
 # =====================================================================
 
 namespace = kehillah_yeshiva_debug
@@ -222,5 +226,83 @@ kehillah_yeshiva_debug.10 = {
 				kehillah_yeshiva_master_a_work_effect = yes
 			}
 		}
+	}
+}
+
+# 2026-12-03 (docs/spec/2026-12-03-yeshiva-enrolment-and-semicha.md).
+kehillah_yeshiva_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_yeshiva_debug.11: who studies -- START"
+		every_courtier = {
+			limit = { is_male = yes is_adult = yes }
+			if = { limit = { has_variable = kehillah_yeshiva_enrolled } debug_log = "kehillah_yeshiva_debug.11: [THIS.Char.GetFirstName] ENROLLED" }
+			else_if = { limit = { kehillah_yeshiva_auto_enrol_trigger = yes } debug_log = "kehillah_yeshiva_debug.11: [THIS.Char.GetFirstName] would enrol on his own" }
+			else_if = { limit = { kehillah_yeshiva_can_be_sent_trigger = yes } debug_log = "kehillah_yeshiva_debug.11: [THIS.Char.GetFirstName] could be sent" }
+			if = { limit = { has_variable = kehillah_yeshiva_lamdan } debug_log = "kehillah_yeshiva_debug.11: [THIS.Char.GetFirstName] is a LAMDAN" }
+			if = { limit = { has_character_flag = kehillah_yeshiva_kept_home } debug_log = "kehillah_yeshiva_debug.11: [THIS.Char.GetFirstName] kept home" }
+			if = { limit = { kehillah_householder_trigger = yes } debug_log = "kehillah_yeshiva_debug.11: [THIS.Char.GetFirstName] counts as a householder" }
+		}
+		primary_title ?= {
+			every_in_list = {
+				variable = kehillah_yeshiva_students
+				if = { limit = { kehillah_yeshiva_semicha_ready_trigger = yes } debug_log = "kehillah_yeshiva_debug.11: student [THIS.Char.GetFirstName] READY for semicha" }
+				else = { debug_log = "kehillah_yeshiva_debug.11: student [THIS.Char.GetFirstName] not ready (quarters [THIS.Char.MakeScope.Var('kehillah_yeshiva_quarters').GetValue|0], Learning [THIS.Char.GetSkill('learning')])" }
+			}
+		}
+		debug_log = "kehillah_yeshiva_debug.11: who studies -- END"
+	}
+}
+
+kehillah_yeshiva_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_yeshiva_debug.12: screenshot setup -- START"
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		# A married scholar: not a bachur, so he waits to be sent.
+		create_character = {
+			dynasty = generate
+			age = 32
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			location = root.domicile.domicile_location
+			gender_female_chance = 0
+			trait = education_learning_3
+			learning = 12
+			save_scope_as = kehillah_debug_married_scholar
+		}
+		add_courtier = scope:kehillah_debug_married_scholar
+		create_character = {
+			age = 28
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			location = root.domicile.domicile_location
+			gender_female_chance = 100
+			save_scope_as = kehillah_debug_scholar_wife
+		}
+		add_courtier = scope:kehillah_debug_scholar_wife
+		scope:kehillah_debug_married_scholar = { marry = scope:kehillah_debug_scholar_wife }
+		# A student at the end of his years, not ready for semicha.
+		create_character = {
+			dynasty = generate
+			age = 22
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			location = root.domicile.domicile_location
+			gender_female_chance = 0
+			learning = 9
+			save_scope_as = kehillah_debug_slow_student
+		}
+		add_courtier = scope:kehillah_debug_slow_student
+		primary_title = { save_scope_as = kehillah_enroll_title }
+		scope:kehillah_debug_slow_student = {
+			kehillah_yeshiva_enroll_effect = yes
+			set_variable = { name = kehillah_yeshiva_quarters value = 16 }
+		}
+		debug_log = "kehillah_yeshiva_debug.12: created the married scholar and the slow student; holding the ordination"
+		kehillah_yeshiva_graduation_effect = yes
+		debug_log = "kehillah_yeshiva_debug.12: screenshot setup -- END"
 	}
 }
