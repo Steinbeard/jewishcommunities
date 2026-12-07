@@ -1,0 +1,43 @@
+﻿# =====================================================================
+# THE STUDY POOL -- 2026-12-07. One pool of study events
+# (kehillah_yeshiva.0310-.0316, and the examination .0305) for two
+# settings: a student enrolled at a yeshiva, and a guest in the rows of
+# a Kallah (docs/spec/2026-12-06-the-kallah.md, section 6).
+# =====================================================================
+
+# Scope: a character. A guest (not the host) at a Kallah now.
+kehillah_study_at_kallah_trigger = {
+	exists = involved_activity
+	involved_activity = {
+		has_activity_type = activity_kehillah_kallah
+		NOT = { activity_host = root }
+	}
+}
+
+# Scope: a character. May the study pool reach him: enrolled at a
+# yeshiva, or sitting in the rows of a Kallah.
+kehillah_study_pool_trigger = {
+	OR = {
+		has_variable = kehillah_yeshiva_enrolled
+		kehillah_study_at_kallah_trigger = yes
+	}
+}
+
+# Scope: a character in the pool. At least $COUNT$ other living fellows:
+# the Kallah's other guests (not its host), else his yeshiva's roll.
+kehillah_study_peers_trigger = {
+	trigger_if = {
+		limit = { kehillah_study_at_kallah_trigger = yes }
+		involved_activity = {
+			any_attending_character = {
+				count >= $COUNT$
+				is_alive = yes
+				NOT = { this = root }
+				NOT = { this = root.involved_activity.activity_host }
+			}
+		}
+	}
+	trigger_else = {
+		kehillah_yeshiva_other_students_trigger = { COUNT = $COUNT$ }
+	}
+}

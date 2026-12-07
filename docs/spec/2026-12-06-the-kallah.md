@@ -129,3 +129,20 @@ A player is therefore invited to the Kallot of AI Gaonim (Sura and Pumbedita in 
 - Gold was too rich: the support option paid 100 gold for a 40-gold Kallah. The communities now send `kehillah_kallah_gift_per_community` (4) each, half again with Receive the Gifts. The generous seating pays 1 gold per guest (it was 2).
 
 **Not working: AI-hosted Kallot.** The landed stand-in (here the Caliph, for Pumbedita's Gaon) never plans the activity. In five months no handoff happened, and the Bet Din's AI Sittings, which use the same pattern, also made three attempts and no handoff in the same game. Player-hosted Kallot work; AI Gaonim do not host yet.
+
+## 6. One study pool with the yeshiva (2026-12-07)
+
+The Kallah reuses the yeshiva stay's study events instead of keeping its own. The shared pieces are in `kehillah_study_pool_triggers.txt` and `kehillah_study_pool_effects.txt`:
+
+- `kehillah_study_pool_trigger`: the character is enrolled at a yeshiva, or is a guest (not the host) at a Kallah.
+- `kehillah_study_peers_trigger` / `kehillah_study_peers_effect`: his fellows are the Kallah's other guests, or else his yeshiva's roll.
+- `kehillah_study_save_title_effect`: `scope:kehillah_study_title` is the Gaon's seat, or else his yeshiva.
+- `kehillah_study_pool_event_effect`: the random list that kehillah_yeshiva.0310 used to hold.
+
+What a player guest gets:
+
+- In the Tractate, kehillah_yeshiva.0310 once, and a second time with 50% chance. This draws from .0311 (what to study), .0312 (chavruta), .0313 (rebbe), .0314 (a dispute), .0315 (the newcomer) and .0316 (a hard passage).
+- If the Gaon examines strictly (.0010.a), the yeshiva's examination .0305, with the Gaon as examiner.
+- If the Gaon lets the rows dispute (.0010.c), the dispute .0314.
+
+Mastery toward semicha counts, and shows in the event text, only for a student enrolled at a yeshiva. `kehillah_yeshiva_log_effect` also writes to the Kallah's log. Two Kallah-specific descriptions live in the Kallah loc file: `kehillah_kallah_study_desc` and `kehillah_kallah_exam_guest_desc`. The Kallah's own pulse actions stay as they are, for the AI guests. This is lint-clean but not live-tested.

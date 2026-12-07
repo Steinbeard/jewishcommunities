@@ -1,0 +1,71 @@
+﻿# =====================================================================
+# THE STUDY POOL -- 2026-12-07. Shared by the yeshiva stay and the
+# Kallah; see kehillah_study_pool_triggers.txt.
+# =====================================================================
+
+# Scope: a character in the pool. His fellows, in the temporary list
+# kehillah_study_peers: the Kallah's other guests, else his yeshiva's roll.
+kehillah_study_peers_effect = {
+	if = {
+		limit = { kehillah_study_at_kallah_trigger = yes }
+		involved_activity = {
+			every_attending_character = {
+				limit = {
+					is_alive = yes
+					NOT = { this = root }
+					NOT = { this = root.involved_activity.activity_host }
+				}
+				add_to_temporary_list = kehillah_study_peers
+			}
+		}
+	}
+	else = {
+		var:kehillah_yeshiva_enrolled ?= {
+			every_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = {
+					is_alive = yes
+					NOT = { this = root }
+				}
+				add_to_temporary_list = kehillah_study_peers
+			}
+		}
+	}
+}
+
+# Scope: a character in the pool. The academy he studies at, as
+# scope:kehillah_study_title: the Kallah's Gaon's seat, else his yeshiva.
+kehillah_study_save_title_effect = {
+	if = {
+		limit = { kehillah_study_at_kallah_trigger = yes }
+		involved_activity.activity_host.primary_title ?= { save_scope_as = kehillah_study_title }
+	}
+	else = {
+		var:kehillah_yeshiva_enrolled ?= { save_scope_as = kehillah_study_title }
+	}
+}
+
+# Scope: a player in the pool. Sends him one study event at random
+# (kehillah_yeshiva.0310 is this, delayed).
+kehillah_study_pool_event_effect = {
+	random_list = {
+		30 = { trigger_event = kehillah_yeshiva.0311 }
+		15 = {
+			trigger = { any_relation = { type = kehillah_chavruta } }
+			trigger_event = kehillah_yeshiva.0312
+		}
+		15 = {
+			trigger = { any_relation = { type = kehillah_rebbe } }
+			trigger_event = kehillah_yeshiva.0313
+		}
+		15 = {
+			trigger = { kehillah_study_peers_trigger = { COUNT = 2 } }
+			trigger_event = kehillah_yeshiva.0314
+		}
+		10 = {
+			trigger = { kehillah_study_peers_trigger = { COUNT = 1 } }
+			trigger_event = kehillah_yeshiva.0315
+		}
+		15 = { trigger_event = kehillah_yeshiva.0316 }
+	}
+}

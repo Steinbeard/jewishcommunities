@@ -540,12 +540,20 @@ kehillah_yeshiva.0305 = {
 	desc = {
 		first_valid = {
 			triggered_desc = {
+				trigger = { kehillah_study_at_kallah_trigger = yes }
+				desc = kehillah_kallah_exam_guest_desc
+			}
+			triggered_desc = {
 				trigger = { exists = scope:kehillah_rosh_yeshiva }
 				desc = kehillah_yeshiva.0305.desc
 			}
 			desc = kehillah_yeshiva.0305.desc_no_head
 		}
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { has_variable = kehillah_yeshiva_enrolled }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
@@ -557,11 +565,18 @@ kehillah_yeshiva.0305 = {
 		character = root
 		animation = thinking
 	}
-	trigger = { has_variable = kehillah_yeshiva_enrolled }
+	# Also a Kallah's strict examination (kehillah_kallah.0010.a): the Gaon examines.
+	trigger = { kehillah_study_pool_trigger = yes }
 	immediate = {
-		var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_study_title }
+		kehillah_study_save_title_effect = yes
 		clear_saved_scope = kehillah_rosh_yeshiva
-		var:kehillah_yeshiva_enrolled.holder ?= { kehillah_save_rosh_yeshiva_effect = yes }
+		if = {
+			limit = { kehillah_study_at_kallah_trigger = yes }
+			involved_activity.activity_host = { save_scope_as = kehillah_rosh_yeshiva }
+		}
+		else = {
+			var:kehillah_yeshiva_enrolled.holder ?= { kehillah_save_rosh_yeshiva_effect = yes }
+		}
 		if = {
 			limit = { scope:kehillah_rosh_yeshiva ?= root }
 			clear_saved_scope = kehillah_rosh_yeshiva
@@ -656,29 +671,8 @@ kehillah_yeshiva.0306 = {
 kehillah_yeshiva.0310 = {
 	type = character_event
 	hidden = yes
-	trigger = { has_variable = kehillah_yeshiva_enrolled }
-	immediate = {
-		random_list = {
-			30 = { trigger_event = kehillah_yeshiva.0311 }
-			15 = {
-				trigger = { any_relation = { type = kehillah_chavruta } }
-				trigger_event = kehillah_yeshiva.0312
-			}
-			15 = {
-				trigger = { any_relation = { type = kehillah_rebbe } }
-				trigger_event = kehillah_yeshiva.0313
-			}
-			15 = {
-				trigger = { kehillah_yeshiva_other_students_trigger = { COUNT = 2 } }
-				trigger_event = kehillah_yeshiva.0314
-			}
-			10 = {
-				trigger = { kehillah_yeshiva_other_students_trigger = { COUNT = 1 } }
-				trigger_event = kehillah_yeshiva.0315
-			}
-			15 = { trigger_event = kehillah_yeshiva.0316 }
-		}
-	}
+	trigger = { kehillah_study_pool_trigger = yes }
+	immediate = { kehillah_study_pool_event_effect = yes }
 }
 
 # What to study this season. The yeshiva's specialization pays extra.
@@ -686,27 +680,35 @@ kehillah_yeshiva.0311 = {
 	type = character_event
 	title = kehillah_yeshiva.0311.t
 	desc = {
-		random_valid = {
-			desc = kehillah_yeshiva.0311.desc
-			desc = kehillah_yeshiva.0311.desc_2
-			desc = kehillah_yeshiva.0311.desc_3
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_study_at_kallah_trigger = yes }
+				desc = kehillah_kallah_study_desc
+			}
+			random_valid = {
+				desc = kehillah_yeshiva.0311.desc
+				desc = kehillah_yeshiva.0311.desc_2
+				desc = kehillah_yeshiva.0311.desc_3
+			}
 		}
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { has_variable = kehillah_yeshiva_enrolled }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
 		character = root
 		animation = thinking
 	}
-	trigger = { has_variable = kehillah_yeshiva_enrolled }
-	immediate = {
-		var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_study_title }
-	}
+	trigger = { kehillah_study_pool_trigger = yes }
+	immediate = { kehillah_study_save_title_effect = yes }
 	option = {
 		name = kehillah_yeshiva.0311.a
 		kehillah_add_rabbi_xp_effect = { TRACK = talmudics VALUE = 8 }
 		if = {
-			limit = { scope:kehillah_study_title = { var:kehillah_yeshiva_specialization ?= flag:talmudics } }
+			limit = { scope:kehillah_study_title ?= { var:kehillah_yeshiva_specialization ?= flag:talmudics } }
 			kehillah_add_rabbi_xp_effect = { TRACK = talmudics VALUE = 6 }
 		}
 	}
@@ -714,7 +716,7 @@ kehillah_yeshiva.0311 = {
 		name = kehillah_yeshiva.0311.b
 		kehillah_add_rabbi_xp_effect = { TRACK = parshanut VALUE = 8 }
 		if = {
-			limit = { scope:kehillah_study_title = { var:kehillah_yeshiva_specialization ?= flag:parshanut } }
+			limit = { scope:kehillah_study_title ?= { var:kehillah_yeshiva_specialization ?= flag:parshanut } }
 			kehillah_add_rabbi_xp_effect = { TRACK = parshanut VALUE = 6 }
 		}
 	}
@@ -722,7 +724,7 @@ kehillah_yeshiva.0311 = {
 		name = kehillah_yeshiva.0311.c
 		kehillah_add_rabbi_xp_effect = { TRACK = hashkafa VALUE = 8 }
 		if = {
-			limit = { scope:kehillah_study_title = { var:kehillah_yeshiva_specialization ?= flag:hashkafa } }
+			limit = { scope:kehillah_study_title ?= { var:kehillah_yeshiva_specialization ?= flag:hashkafa } }
 			kehillah_add_rabbi_xp_effect = { TRACK = hashkafa VALUE = 6 }
 		}
 	}
@@ -734,7 +736,11 @@ kehillah_yeshiva.0312 = {
 	title = kehillah_yeshiva.0312.t
 	desc = {
 		desc = kehillah_yeshiva.0312.desc
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { has_variable = kehillah_yeshiva_enrolled }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
@@ -774,7 +780,11 @@ kehillah_yeshiva.0313 = {
 	title = kehillah_yeshiva.0313.t
 	desc = {
 		desc = kehillah_yeshiva.0313.desc
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { has_variable = kehillah_yeshiva_enrolled }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
@@ -811,7 +821,11 @@ kehillah_yeshiva.0314 = {
 	title = kehillah_yeshiva.0314.t
 	desc = {
 		desc = kehillah_yeshiva.0314.desc
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { has_variable = kehillah_yeshiva_enrolled }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
@@ -823,28 +837,19 @@ kehillah_yeshiva.0314 = {
 		animation = personality_rational
 	}
 	trigger = {
-		has_variable = kehillah_yeshiva_enrolled
-		kehillah_yeshiva_other_students_trigger = { COUNT = 2 }
+		kehillah_study_pool_trigger = yes
+		kehillah_study_peers_trigger = { COUNT = 2 }
 	}
 	immediate = {
-		var:kehillah_yeshiva_enrolled = {
-			random_in_list = {
-				variable = kehillah_yeshiva_students
-				limit = {
-					is_alive = yes
-					NOT = { this = root }
-				}
-				save_scope_as = kehillah_disputant_1
-			}
-			random_in_list = {
-				variable = kehillah_yeshiva_students
-				limit = {
-					is_alive = yes
-					NOT = { this = root }
-					NOT = { this = scope:kehillah_disputant_1 }
-				}
-				save_scope_as = kehillah_disputant_2
-			}
+		kehillah_study_peers_effect = yes
+		random_in_list = {
+			list = kehillah_study_peers
+			save_scope_as = kehillah_disputant_1
+		}
+		random_in_list = {
+			list = kehillah_study_peers
+			limit = { NOT = { this = scope:kehillah_disputant_1 } }
+			save_scope_as = kehillah_disputant_2
 		}
 	}
 	option = {
@@ -875,7 +880,11 @@ kehillah_yeshiva.0315 = {
 	title = kehillah_yeshiva.0315.t
 	desc = {
 		desc = kehillah_yeshiva.0315.desc
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { has_variable = kehillah_yeshiva_enrolled }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
@@ -887,27 +896,26 @@ kehillah_yeshiva.0315 = {
 		animation = worry
 	}
 	trigger = {
-		has_variable = kehillah_yeshiva_enrolled
-		kehillah_yeshiva_other_students_trigger = { COUNT = 1 }
+		kehillah_study_pool_trigger = yes
+		kehillah_study_peers_trigger = { COUNT = 1 }
 	}
 	immediate = {
-		var:kehillah_yeshiva_enrolled = {
-			ordered_in_list = {
-				variable = kehillah_yeshiva_students
-				limit = {
-					is_alive = yes
-					NOT = { this = root }
+		kehillah_study_peers_effect = yes
+		ordered_in_list = {
+			list = kehillah_study_peers
+			# The one with the fewest seasons is the newest; then the youngest.
+			order_by = {
+				value = 100
+				if = {
+					limit = { has_variable = kehillah_yeshiva_quarters }
+					subtract = var:kehillah_yeshiva_quarters
 				}
-				# The one with the fewest seasons is the newest.
-				order_by = {
-					value = 100
-					if = {
-						limit = { has_variable = kehillah_yeshiva_quarters }
-						subtract = var:kehillah_yeshiva_quarters
-					}
+				subtract = {
+					value = age
+					multiply = 0.01
 				}
-				save_scope_as = kehillah_newcomer
 			}
+			save_scope_as = kehillah_newcomer
 		}
 	}
 	option = {
@@ -938,7 +946,11 @@ kehillah_yeshiva.0316 = {
 			}
 			desc = kehillah_yeshiva.0316.desc
 		}
-		desc = kehillah_yeshiva_progress_desc
+		# Mastery only means something on a yeshiva's roll (not at a Kallah).
+		triggered_desc = {
+			trigger = { kehillah_study_pool_trigger = yes }
+			desc = kehillah_yeshiva_progress_desc
+		}
 	}
 	theme = learning
 	left_portrait = {
