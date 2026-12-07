@@ -1,0 +1,69 @@
+﻿# =====================================================================
+# WANDERERS -- idle families spec step 4, 2026-12-07. See
+# kehillah_wanderer_effects.txt.
+# =====================================================================
+
+# Scope: a character on the kehillah_wanderers list. Still on the road:
+# alive, still Jewish, in no court (a guest at a gentile court still
+# counts), and not past the years a family keeps looking.
+kehillah_wanderer_active_trigger = {
+	is_alive = yes
+	has_variable = kehillah_wanderer
+	is_ruler = no
+	is_courtier = no
+	is_jewish_character_trigger = yes
+}
+
+# Scope: a wanderer. Could lead a founding: an adult man, free, with
+# enough others on the road nearby (himself counted).
+kehillah_wanderer_founder_trigger = {
+	kehillah_wanderer_active_trigger = yes
+	is_adult = yes
+	is_male = yes
+	is_imprisoned = no
+	exists = location
+	save_temporary_scope_as = kh_wanderer_gatherer
+	any_in_global_list = {
+		variable = kehillah_wanderers
+		count >= kehillah_wanderers_found_min_adults
+		kehillah_wanderer_active_trigger = yes
+		is_adult = yes
+		exists = location
+		location = {
+			squared_distance = {
+				target = scope:kh_wanderer_gatherer.location
+				value <= squared_distance_medium
+			}
+		}
+	}
+}
+
+# Scope: a wanderer; scope:kh_wanderer_founder and scope:kh_here_location
+# (where he stands) saved. An adult who would go with him.
+kehillah_wanderer_party_candidate_trigger = {
+	kehillah_wanderer_active_trigger = yes
+	is_adult = yes
+	is_imprisoned = no
+	NOT = { is_in_list = kh_wanderer_party }
+	exists = location
+	location = {
+		squared_distance = {
+			target = scope:kh_here_location
+			value <= squared_distance_medium
+		}
+	}
+}
+
+# Scope: a wanderer; scope:kh_wanderer saved. Travels with them: a spouse
+# or a child, also still on the road.
+kehillah_wanderer_family_of_trigger = {
+	kehillah_wanderer_active_trigger = yes
+	NOT = { this = scope:kh_wanderer }
+	OR = {
+		is_spouse_of = scope:kh_wanderer
+		AND = {
+			is_adult = no
+			is_child_of = scope:kh_wanderer
+		}
+	}
+}

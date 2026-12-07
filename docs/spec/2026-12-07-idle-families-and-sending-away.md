@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-07; steps 1-3 SOURCE BUILT 2026-12-07 (live test pending), steps 4-5 not built.
+**Status:** APPROVED BY DANIEL 2026-12-07; steps 1-4 SOURCE BUILT 2026-12-07 (live test pending), step 5 not built.
 Supersedes the room and crowding parts of
 [court pressure and population](2026-11-29-court-pressure-and-population.md) §2.3 (room from the
 Synagogue) and the V33 headcount ceiling. Adopts the tolerated-share rule from
@@ -144,12 +144,40 @@ Details settled while building:
 
   Run it, play 5-10 years, then run it again.
 
-## Step 4: wanderers (not built)
+## Step 4: wanderers (built 2026-12-07)
 
-Those sent to the pool go on a global list, so the pool itself is never scanned. Once a year each
-looks for a Jewish community with open jobs. Vanilla's guest system already takes them to gentile
-courts. When enough gather in one region (about 6 adults) and a county would take them, the best of
-them founds a community (`kehillah_found_with_founder_effect`) and the rest join.
+Those sent to the pool go on a global list, `kehillah_wanderers`, so the pool itself is never
+scanned. Each carries `kehillah_wanderer_from` (the community that sent them) and `kehillah_wanderer`,
+which lapses after 15 years. Vanilla's guest system already takes them to gentile courts. Once a year
+(`yearly_global_pulse`, `kehillah_wanderers_yearly_effect`) three things happen:
+
+1. **Cleanup.** The list drops the dead, anyone in a court or holding a title, anyone no longer
+   Jewish, and those whose 15 years have run out. A guest at a gentile court is still on the road.
+2. **Rejoining.** Each adult still on the road picks a community within `squared_distance_large`
+   that would take newcomers (`kehillah_household_can_take_newcomers_trigger`: not crowded, with an
+   open post), weighted toward nearer ones. The adult joins with any spouse and children also on
+   the road. A community takes **one family a year**. A newcomer does not fill a post at once, so
+   without this rule one community with a single open post could take the whole road.
+3. **Founding.** The ablest adult man (Stewardship + Diplomacy + Learning) with at least **6 adults
+   on the road** within `squared_distance_medium`, himself counted, looks for a county within the
+   same distance that passes `kehillah_founding_site_trigger`. That's the same site rule as Send
+   Out Settlers. If he finds one, he founds there through `kehillah_found_with_founder_effect`,
+   taking up to **8 adults**, ablest first, and their spouses and children. The community he came
+   from counts as the mother in the news, if it still has a holder. At most one founding a year.
+   The title is marked `kehillah_founded_by_wanderers`.
+
+**Decisions made here.**
+- Founders are men, like every other founding route (`kehillah_settlers_leader_candidate_trigger`).
+- The party cap keeps a new community from starting crowded and sending them straight back out.
+- No cost or pillar change: the families were already sent away.
+- A player leader gets a message when a family on the road joins them. A founding uses the existing
+  founding news.
+
+**Probes** (`events/kehillah_wanderer_debug_events.txt`): `.1` lists the road, `.2` runs the yearly
+pass, `.3` puts 7 adults on the road at the current community.
+
+**Not live-tested.** Founding goes through the same `create_adventurer_title` scaffold as Send Out
+Settlers and the merchant's factor; this route's founder is a pool character or a guest.
 
 ## Step 5: Grant a Jewish Charter (not built)
 

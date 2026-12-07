@@ -1,0 +1,89 @@
+﻿# =====================================================================
+# WANDERERS -- console probes (2026-12-07, idle families spec step 4).
+# Run on a Kehillah leader; read debug.log.
+#   event kehillah_wanderer_debug.1  -- list everyone on the road: still
+#                                       looking or not, age, where, whence,
+#                                       and whether he could lead a founding
+#   event kehillah_wanderer_debug.2  -- run the yearly pass now
+#   event kehillah_wanderer_debug.3  -- put 7 Jewish adults (5 men) on the
+#                                       road at this community, as if asked
+#                                       to leave, to test rejoining and
+#                                       founding with .2
+# =====================================================================
+namespace = kehillah_wanderer_debug
+
+kehillah_wanderer_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_wanderer_debug.1: on the road -- START"
+		every_in_global_list = {
+			variable = kehillah_wanderers
+			if = {
+				limit = { kehillah_wanderer_active_trigger = yes }
+				debug_log = "kehillah_wanderer_debug.1: [THIS.Char.GetFirstName] age [THIS.Char.GetAge] looking yes"
+			}
+			else = {
+				debug_log = "kehillah_wanderer_debug.1: [THIS.Char.GetFirstName] age [THIS.Char.GetAge] looking no (dropped next pass)"
+			}
+			if = {
+				limit = { exists = location }
+				debug_log = "kehillah_wanderer_debug.1:   at [THIS.Char.GetLocation.GetName]"
+			}
+			if = {
+				limit = { exists = var:kehillah_wanderer_from }
+				debug_log = "kehillah_wanderer_debug.1:   from [THIS.Char.MakeScope.Var('kehillah_wanderer_from').Title.GetName]"
+			}
+			if = {
+				limit = { kehillah_wanderer_founder_trigger = yes }
+				debug_log = "kehillah_wanderer_debug.1:   could found, leader value [THIS.Char.MakeScope.ScriptValue('kehillah_wanderer_leader_value')]"
+			}
+		}
+		debug_log = "kehillah_wanderer_debug.1: on the road -- END"
+	}
+}
+
+kehillah_wanderer_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_wanderers_yearly_effect = yes
+		debug_log = "kehillah_wanderer_debug.2: yearly pass run"
+	}
+}
+
+kehillah_wanderer_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kh_leave_leader
+		domicile.domicile_location = { save_scope_as = kh_here_location }
+		while = {
+			count = 5
+			create_character = {
+				faith = root.faith
+				culture = root.culture
+				age = { 25 45 }
+				gender_female_chance = 0
+				location = scope:kh_here_location
+				random_traits = yes
+				save_scope_as = kh_dbg_wanderer
+			}
+			scope:kh_dbg_wanderer = { kehillah_wanderer_debug_list_effect = yes }
+		}
+		while = {
+			count = 2
+			create_character = {
+				faith = root.faith
+				culture = root.culture
+				age = { 20 40 }
+				gender_female_chance = 100
+				location = scope:kh_here_location
+				random_traits = yes
+				save_scope_as = kh_dbg_wanderer
+			}
+			scope:kh_dbg_wanderer = { kehillah_wanderer_debug_list_effect = yes }
+		}
+		debug_log = "kehillah_wanderer_debug.3: 7 adults put on the road"
+	}
+}

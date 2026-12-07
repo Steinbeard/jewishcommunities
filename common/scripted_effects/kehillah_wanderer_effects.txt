@@ -1,0 +1,243 @@
+﻿# =====================================================================
+# WANDERERS -- idle families spec step 4 (docs/spec/2026-12-07-idle-
+# families-and-sending-away.md), 2026-12-07, Daniel: "maybe they look for
+# other communities to join as well as gentile courts? Maybe if a ton of
+# jews are in the wandering pool they have a chance of founding a new
+# community?"
+#
+# Families asked to leave with no community to take them go to the pool
+# (kehillah_leave_wander_effect) and onto the global kehillah_wanderers,
+# so the pool itself is never scanned. Once a year (kehillah_wanderer_on_
+# actions.txt):
+#   1. the list drops the dead, the settled and those past their years;
+#   2. each adult still on the road looks for a community within reach
+#      with open posts, and joins it with spouse and children -- one family
+#      per community a year, since a newcomer does not fill a post at once;
+#   3. if enough are gathered in one place and a county nearby would take
+#      Jews, the ablest man founds a community there and they go with him.
+#      One founding a year at most.
+# Vanilla's guest system already takes them to gentile courts; one who
+# becomes a courtier there leaves the list.
+# =====================================================================
+
+# Global scope (yearly_global_pulse).
+kehillah_wanderers_yearly_effect = {
+	kehillah_wanderers_cleanup_effect = yes
+	kehillah_wanderers_rejoin_effect = yes
+	kehillah_wanderers_found_effect = yes
+}
+
+# Global scope. Drops whoever is no longer on the road.
+kehillah_wanderers_cleanup_effect = {
+	every_in_global_list = {
+		variable = kehillah_wanderers
+		limit = { NOT = { kehillah_wanderer_active_trigger = yes } }
+		add_to_list = kh_wanderers_drop
+	}
+	every_in_list = {
+		list = kh_wanderers_drop
+		remove_list_global_variable = { name = kehillah_wanderers target = this }
+		if = {
+			limit = { has_variable = kehillah_wanderer }
+			remove_variable = kehillah_wanderer
+		}
+		if = {
+			limit = { has_variable = kehillah_wanderer_from }
+			remove_variable = kehillah_wanderer_from
+		}
+	}
+}
+
+# Global scope. Each adult on the road looks for a community to join.
+kehillah_wanderers_rejoin_effect = {
+	every_in_global_list = {
+		variable = kehillah_wanderers
+		limit = {
+			kehillah_wanderer_active_trigger = yes
+			is_adult = yes
+			exists = location
+		}
+		# A spouse who already went with an earlier family this pass is a
+		# courtier now; check again.
+		if = {
+			limit = { kehillah_wanderer_active_trigger = yes }
+			save_scope_as = kh_wanderer
+			location = { save_scope_as = kh_here_location }
+			clear_saved_scope = kh_wanderer_dest
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { is_in_list = kh_wanderer_takers }
+					kehillah_household_destination_open_trigger = yes
+					holder = { kehillah_household_can_take_newcomers_trigger = yes }
+					exists = holder.domicile.domicile_location
+					holder.domicile.domicile_location = {
+						squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+					}
+				}
+				weight = {
+					base = 1
+					modifier = { add = kehillah_household_distance_weight_value }
+				}
+				save_scope_as = kh_wanderer_dest
+			}
+			if = {
+				limit = { exists = scope:kh_wanderer_dest }
+				scope:kh_wanderer_dest = { add_to_list = kh_wanderer_takers }
+				kehillah_wanderer_join_effect = yes
+			}
+		}
+	}
+}
+
+# Scope: an adult wanderer (scope:kh_wanderer); scope:kh_wanderer_dest the
+# community that takes them. They join it with spouse and children.
+kehillah_wanderer_join_effect = {
+	# Spouse and children first: the family test reads the anchor.
+	every_in_global_list = {
+		variable = kehillah_wanderers
+		limit = { kehillah_wanderer_family_of_trigger = yes }
+		kehillah_wanderer_move_in_effect = yes
+	}
+	kehillah_wanderer_move_in_effect = yes
+	scope:kh_wanderer_dest.holder = {
+		kehillah_household_refresh_effect = yes
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = event_generic_neutral
+				title = kehillah_wanderers_joined_msg_title
+				desc = kehillah_wanderers_joined_msg_desc
+				left_icon = scope:kh_wanderer
+			}
+		}
+	}
+	debug_log = "kehillah_wanderer_join_effect: a family on the road joined a community"
+}
+
+# Scope: a wanderer; scope:kh_wanderer_dest saved. Joins its court.
+kehillah_wanderer_move_in_effect = {
+	save_scope_as = kh_wanderer_joiner
+	add_character_flag = kehillah_household_migrating
+	scope:kh_wanderer_dest.holder = { add_courtier = scope:kh_wanderer_joiner }
+	remove_character_flag = kehillah_household_migrating
+	remove_variable = kehillah_wanderer
+}
+
+# Global scope. If enough have gathered, the ablest founds a community.
+kehillah_wanderers_found_effect = {
+	ordered_in_global_list = {
+		variable = kehillah_wanderers
+		limit = { kehillah_wanderer_founder_trigger = yes }
+		order_by = kehillah_wanderer_leader_value
+		save_scope_as = kh_wanderer_founder
+	}
+	if = {
+		limit = { exists = scope:kh_wanderer_founder }
+		scope:kh_wanderer_founder.location = { save_scope_as = kh_here_location }
+		random_county = {
+			limit = {
+				title_province = {
+					squared_distance = { target = scope:kh_here_location value <= squared_distance_medium }
+				}
+				kehillah_founding_site_trigger = yes
+			}
+			weight = {
+				base = 1
+				modifier = {
+					add = 4
+					title_province = {
+						squared_distance = { target = scope:kh_here_location value <= squared_distance_small }
+					}
+				}
+			}
+			save_scope_as = kehillah_founding_county
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_founding_county }
+		scope:kh_wanderer_founder = {
+			# Where they came from: the news names it as the mother community.
+			if = {
+				limit = {
+					has_variable = kehillah_wanderer_from
+					exists = var:kehillah_wanderer_from.holder
+				}
+				var:kehillah_wanderer_from = {
+					save_scope_as = kehillah_mother_title
+					holder = { save_scope_as = kehillah_mother_leader }
+				}
+			}
+			# The party, chosen before he moves: the ablest adults nearby,
+			# with their spouses and children.
+			save_scope_as = kh_wanderer
+			add_to_list = kh_wanderer_party
+			every_in_global_list = {
+				variable = kehillah_wanderers
+				limit = { kehillah_wanderer_family_of_trigger = yes }
+				add_to_list = kh_wanderer_party
+			}
+			set_variable = { name = kh_wanderer_party_adults value = 1 }
+			while = {
+				limit = {
+					var:kh_wanderer_party_adults < kehillah_wanderers_found_party_max_adults
+					any_in_global_list = {
+						variable = kehillah_wanderers
+						kehillah_wanderer_party_candidate_trigger = yes
+					}
+				}
+				ordered_in_global_list = {
+					variable = kehillah_wanderers
+					limit = { kehillah_wanderer_party_candidate_trigger = yes }
+					order_by = kehillah_wanderer_leader_value
+					add_to_list = kh_wanderer_party
+					save_scope_as = kh_wanderer
+					every_in_global_list = {
+						variable = kehillah_wanderers
+						limit = {
+							kehillah_wanderer_family_of_trigger = yes
+							NOT = { is_in_list = kh_wanderer_party }
+						}
+						add_to_list = kh_wanderer_party
+					}
+				}
+				change_variable = { name = kh_wanderer_party_adults add = 1 }
+			}
+			remove_variable = kh_wanderer_party_adults
+			remove_variable = kehillah_wanderer
+			kehillah_found_with_founder_effect = yes
+		}
+		every_in_list = {
+			list = kh_wanderer_party
+			limit = {
+				NOT = { this = scope:kehillah_natural_founder }
+				is_alive = yes
+				NOT = { is_courtier_of = scope:kehillah_natural_founder }
+			}
+			save_scope_as = kehillah_settler
+			scope:kehillah_natural_founder = { add_courtier = scope:kehillah_settler }
+		}
+		every_in_list = {
+			list = kh_wanderer_party
+			if = {
+				limit = { has_variable = kehillah_wanderer }
+				remove_variable = kehillah_wanderer
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_new_community_title }
+			scope:kehillah_new_community_title = {
+				set_variable = { name = kehillah_founded_by_wanderers value = yes }
+			}
+		}
+		debug_log = "kehillah_wanderers_found_effect: families on the road founded a community"
+	}
+}
+
+# Debug only (kehillah_wanderer_debug.3). Scope: a pool character;
+# scope:kh_leave_leader saved. Lists them as asked to leave by that leader.
+kehillah_wanderer_debug_list_effect = {
+	set_variable = { name = kehillah_wanderer_from value = scope:kh_leave_leader.primary_title }
+	set_variable = { name = kehillah_wanderer value = yes years = 15 }
+	add_to_global_variable_list = { name = kehillah_wanderers target = this }
+}

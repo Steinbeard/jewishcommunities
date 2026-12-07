@@ -1,5 +1,16 @@
 ﻿# Roadmap
 
+**Wanderers rejoin or found SOURCE BUILT 2026-12-07, Daniel's request; xTiger: one false positive (a 1.21 `trade_market` scope); live test pending:** step 4 of [idle families and sending away](docs/spec/2026-12-07-idle-families-and-sending-away.md). Families asked to leave with nowhere to go are on the global `kehillah_wanderers` list for up to 15 years, and the yearly pass works through it in three stages:
+- **Rejoin:** each adult looks for a community within reach that is not crowded and has an open post, and joins it with spouse and children. Each community takes one family a year.
+- **Found:** when 6 adults are on the road close together and a county nearby passes the Send Out Settlers site rule, the ablest man founds a community there with up to 8 adults and their families. At most one founding a year.
+- **Elsewhere:** vanilla guests still go to gentile courts; one who becomes a courtier leaves the list.
+
+**Live test:**
+1. On a Kehillah leader, run `event kehillah_wanderer_debug.3`, which puts 7 adults on the road.
+2. Run `event kehillah_wanderer_debug.1`, then `.2`, then `.1` again, and check debug.log.
+3. Families should either join a nearby community with open posts (a player leader gets a "Families from the Road" message) or found a new community nearby, with the usual founding news.
+4. Check error.log stayed clean.
+
 **Book merchants PROPOSED 2026-12-07, Daniel's request; not built, awaiting approval:** [the spec](docs/spec/2026-12-07-book-merchants.md). Dealers visit communities now and then with 2-3 named books for sale. Each price is built from rarity (how many registered libraries hold the work), demand in the rite, whether the dealer is a specialist or a non-Jewish house, the copy's condition, and its origin, plus a Stewardship haggle duel. The gold goes to the dealer. Seek a copy (V48) is unchanged and stays the reliable route. Slices: (1) visiting dealers, for players and AI; (2) redeeming looted books (pidyon sefarim) with provenance; (3) player merchants buying stock at book centres and selling it to communities for gold.
 
 **Second-tier jobs BUILT 2026-12-07, Daniel's request; xTiger: only the known 1.21 datafunction false positives every trade line shares; live check pending:** three trade second tiers that raised output without opening a post now open one, like every other trade's second tier. Olive Press II opens the **Oil Merchant** (Oil Store; sells oil, Stewardship). Dairy II opens the **Butter Maker** (Butter Churns; cattle and salt). Parchment Makers II opens the **Ink Maker** (Ink Works; dyes, Learning). They're catalogue entries in `scripts/kehillah_trades_catalog.json` with their own profession icons, and the full generator chain was rerun (trades, icons, building roles, quarter mirror, business positions, employment). They also close step 3's known overreach in [idle families and sending away](docs/spec/2026-12-07-idle-families-and-sending-away.md). **Live check:** build Olive Press II, Dairy II or Parchment Makers II in the Quarter, then check that the new post shows in the Businesses window and the employment list, with its icon, and can be filled.
