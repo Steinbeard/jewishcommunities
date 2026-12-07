@@ -578,7 +578,8 @@ effect = {
         if earns(role):
             values += gold_breakdown(role)
         base_income = f'kehillah_wp_{k}_base_income_value'
-        income_potential = role.get('income_potential') or role['gold']
+        from kehillah_workplace_ui import BUILDING_JOB_INCOME
+        income_potential = role.get('income_potential') or role['gold'] or k in BUILDING_JOB_INCOME
         for term in ['gold', 'affluence', 'greatness', 'stability', 'care']:  # gold first: Affluence reads it
             base = role['stability'] if term == 'care' and role['family'] == 'care' else (0 if term == 'care' else role[term])
             scalar = base_income if term == 'gold' and income_potential else None
@@ -742,7 +743,7 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
         apply_income += '}\n'
     apply_income += 'remove_variable = ke_employment_income_remainder\n}\n'
     # Large common parts are hand-readable templates, still generated/idempotent.
-    shared = (ROOT / 'scripts/templates/kehillah_employment_shared.txt').read_text(encoding='utf-8')
+    shared = (ROOT / 'scripts/templates/kehillah_employment_shared.txt').read_text(encoding='utf-8-sig')
     effects = apply_income + block('kehillah_employment_clear_badges_effect', clear_badges + 'remove_variable = kehillah_employment_job')
     effects += block('kehillah_employment_roles_refresh_effect', refresh_roles)
     effects += block('kehillah_employment_practice_effect', practice)
@@ -765,6 +766,10 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     from kehillah_workplace_ui import patch_window as patch_workplace_window
     patch_workplace_window()
     patch_localization()
+    for building_file in (ROOT / 'common/domiciles/buildings').glob('kehillah*.txt'):
+        content = building_file.read_text(encoding='utf-8-sig')
+        content = re.sub(r'(?m)^(\s*)gold = ', r'\1treasury_or_gold = ', content)
+        save_text(building_file, content, encoding='utf-8-sig')
     format_outputs()
 
 

@@ -82,7 +82,7 @@ def annex(t, i):
 	}}
 
 	cost = {{
-		gold = kehillah_internal_cost_{i + 1}
+		treasury_or_gold = kehillah_internal_cost_{i + 1}
 	}}
 
 	parameters = {{

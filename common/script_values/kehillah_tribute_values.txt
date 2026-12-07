@@ -81,14 +81,11 @@ kehillah_tribute_rate_percent_value = {
 # RESTORED 2026-11-11, with the quarterly scripted transfer: the engine
 # tax never saw domicile income (see the contract file).
 
-# What the tribute is a share of: the leader's monthly gold balance,
-# the figure in the top bar. CHANGED 2026-11-11 (live, Rome): this was
-# monthly_character_income, which leaves out the Quarter's building
-# income -- it read about 0.23 against a top bar of +2.9, so a quarter's
-# tribute came to 0.14 gold. The balance is net of expenses, so a
-# community running at a loss pays nothing that month.
+# Tribute uses public native Treasury income (after the native leader share),
+# before quarterly communal bills. Non-Treasury fallback retains the prior gold base.
 kehillah_tribute_income_base_value = {
 	value = monthly_character_balance
+	if = { limit = { has_treasury = yes } value = monthly_character_treasury_income }
 	min = 0
 }
 
@@ -122,8 +119,8 @@ kehillah_tribute_quarter_due_value = {
 kehillah_tribute_quarter_paid_value = {
 	value = kehillah_tribute_quarter_due_value
 	if = {
-		limit = { gold < kehillah_tribute_quarter_due_value }
-		value = gold
+		limit = { kehillah_communal_funds_value < kehillah_tribute_quarter_due_value }
+		value = kehillah_communal_funds_value
 	}
 	min = 0
 }

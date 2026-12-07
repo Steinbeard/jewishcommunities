@@ -117,11 +117,11 @@ class WorkplaceUI(unittest.TestCase):
             self.assertIn(f'kehillah_wp_{key}_staffed_value', loc[f'kehillah_wp_{key}_heading'])
             self.assertIn(GROUPS[key][0], loc[f'kehillah_wp_{key}_tt'])
         self.assertIn('add = kehillah_employment_market_affluence_value', values)
-        self.assertNotIn('gold_i', loc['kehillah_wp_wall_money'])
+        self.assertIn('gold_i', loc['kehillah_wp_wall_money'])  # A staffed strong-room keeper earns fees.
         self.assertIn('Stability', loc['kehillah_wp_wall_tt'])
         self.assertNotIn('Greatness', loc['kehillah_wp_wall_tt'])
         self.assertIn('kehillah_employment_retained_value', loc['kehillah_wp_net'])
-        for term in ['gold', 'wages', 'upkeep', 'giving']:
+        for term in ['gold', 'wages', 'needs', 'giving']:
             self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_net_tt'])
         for term in ['affluence', 'greatness', 'stability']:
             self.assertIn(f'kehillah_employment_{term}_value', loc['kehillah_wp_pillar_'+term])
@@ -163,8 +163,11 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('size = { 248 89 } background = { using = Background_Area }', text)
         self.assertIn('kehillah_wp_expenses_value', self.ui['loc']['kehillah_wp_ledger_expenses_amount'])
         self.assertIn('subtract = kehillah_employment_retained_value', self.ui['values'])
-        for term in ('wages', 'upkeep', 'giving'):
+        for term in ('wages', 'needs', 'giving'):
             self.assertIn(f'kehillah_employment_{term}_value', self.ui['loc']['kehillah_wp_expenses_tt'])
+        self.assertIn('kehillah_institutional_upkeep_value', self.ui['loc']['kehillah_wp_expenses_tt'])
+        self.assertIn('kehillah_employment_leader_work_salary_value', self.ui['loc']['kehillah_wp_expenses_tt'])
+        self.assertIn('add = kehillah_employment_leader_work_salary_value multiply = 100', self.ui['values'])
         self.assertNotIn('kehillah_wp_ledger_relief_amount', text)
         self.assertIn('widget = { position = { 0 37 } size = { 248 89 }', text)
         self.assertIn('widget = { position = { 264 37 } size = { 248 89 }', text)
