@@ -4,6 +4,12 @@
 #   event kehillah_leave_debug.1  -- report crowding and whom the decision
 #                                    would choose, then forget the choice
 #   event kehillah_leave_debug.2  -- choose and send them (as the AI does)
+#   event kehillah_leave_debug.3  -- (step 3) every AI community: buildings
+#                                    now and at the last run, posts filled,
+#                                    idle, excess, the AI's post weight,
+#                                    crowded quarters, building under way.
+#                                    Run, play some years, run again: the
+#                                    "was" column shows whether the AI built.
 # =====================================================================
 namespace = kehillah_leave_debug
 
@@ -56,5 +62,45 @@ kehillah_leave_debug.2 = {
 		remove_treasury_or_gold = kehillah_leave_cost_value
 		kehillah_leave_go_effect = yes
 		debug_log = "kehillah_leave_debug.2: sent [ROOT.Char.MakeScope.Var('kehillah_leave_sent_count').GetValue] to communities, [ROOT.Char.MakeScope.Var('kehillah_leave_wander_count').GetValue] to the road; idle now [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')] excess [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_excess_value')]"
+	}
+}
+
+kehillah_leave_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_leave_debug.3: AI communities -- START"
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = { is_ai = yes }
+				exists = holder.domicile
+			}
+			save_scope_as = kh_probe_title
+			holder = { save_scope_as = kh_probe_leader }
+			# Count buildings: the engine gives num_domicile_buildings only
+			# as a comparison.
+			set_variable = { name = kehillah_dbg_buildings_now value = 0 }
+			while = {
+				limit = {
+					var:kehillah_dbg_buildings_now < 60
+					holder.domicile = { num_domicile_buildings > scope:kh_probe_title.var:kehillah_dbg_buildings_now }
+				}
+				change_variable = { name = kehillah_dbg_buildings_now add = 1 }
+			}
+			if = {
+				limit = { NOT = { has_variable = kehillah_dbg_buildings_was } }
+				set_variable = { name = kehillah_dbg_buildings_was value = var:kehillah_dbg_buildings_now }
+			}
+			if = {
+				limit = { holder.domicile = { has_ongoing_domicile_construction = yes } }
+				set_variable = { name = kehillah_dbg_building value = 1 }
+			}
+			else = { set_variable = { name = kehillah_dbg_building value = 0 } }
+			debug_log = "kehillah_leave_debug.3: [kh_probe_title.GetName] buildings [kh_probe_title.MakeScope.Var('kehillah_dbg_buildings_now').GetValue] was [kh_probe_title.MakeScope.Var('kehillah_dbg_buildings_was').GetValue] under-way [kh_probe_title.MakeScope.Var('kehillah_dbg_building').GetValue] employed [kh_probe_leader.MakeScope.ScriptValue('kehillah_employment_employed_value')] idle [kh_probe_leader.MakeScope.ScriptValue('kehillah_employment_unemployed_value')] tolerated [kh_probe_leader.MakeScope.ScriptValue('kehillah_idle_tolerated_value')] excess [kh_probe_leader.MakeScope.ScriptValue('kehillah_idle_excess_value')] post-weight [kh_probe_leader.MakeScope.ScriptValue('kehillah_ai_post_weight_calc_value')] crowded-quarters [kh_probe_leader.MakeScope.ScriptValue('kehillah_leave_crowded_quarters_value')] leave-weight [kh_probe_leader.MakeScope.ScriptValue('kehillah_leave_ai_will_do_value')] funds [kh_probe_leader.MakeScope.ScriptValue('kehillah_communal_funds_value')]"
+			set_variable = { name = kehillah_dbg_buildings_was value = var:kehillah_dbg_buildings_now }
+		}
+		debug_log = "kehillah_leave_debug.3: AI communities -- END"
 	}
 }

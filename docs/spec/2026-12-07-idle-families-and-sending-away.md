@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-07; steps 1 and 2 SOURCE BUILT 2026-12-07 (live test pending), steps 3-5 not built.
+**Status:** APPROVED BY DANIEL 2026-12-07; steps 1-3 SOURCE BUILT 2026-12-07 (live test pending), steps 4-5 not built.
 Supersedes the room and crowding parts of
 [court pressure and population](2026-11-29-court-pressure-and-population.md) §2.3 (room from the
 Synagogue) and the V33 headcount ceiling. Adopts the tolerated-share rule from
@@ -101,12 +101,42 @@ Details settled while building:
 - **Still not done:** automatic yearly departures still pick the poorest household. That stays as
   background drift.
 
-## Step 3: AI weights (not built)
+## Step 3: AI weights (SOURCE BUILT 2026-12-07)
 
 - **Job buildings:** a bonus scaled by the excess, and a penalty while posts sit empty.
-- **Send Out Settlers:** the excess feeds its AI weight (partly done in step 1).
+- **Send Out Settlers:** the excess feeds its AI weight. Step 1 already did this: the settlers'
+  overflow is now the excess.
 - **Debug probe:** reports buildings, jobs and idle people per AI community, so a soak can confirm
   the AI builds at all.
+
+**As built:**
+- **The weight.** Once a quarter, the pillar pulse stores `kehillah_ai_post_weight` on each AI
+  leader (`kehillah_ai_jobs_values.txt`), so the AI's many `ai_value` reads don't walk the court:
+  - when crowded: 6 + 4 per adult over the line, at most 40;
+  - when posts stand empty and no one is over the line: -3;
+  - otherwise: 0.
+- **Which buildings read it.** `add = kehillah_ai_new_posts_bonus_value` is in the `ai_value` of 98
+  buildings:
+  - every hand-written building whose role parameter names a post its predecessor lacks;
+  - Craft Row tiers 1-2, whose slots hold the trades;
+  - the two Sofer study rooms;
+  - all 22 generated trade annexes. Here the template in `scripts/kehillah_trades.py` changed too,
+    so a rerun keeps it.
+- **Known overreach.** Three generated second tiers (Olive Press II, Dairy II, Parchment Makers II)
+  raise output without a new post, yet still get the bonus. Mikvah II, the Slaughterhouse I and the
+  Wall Site don't.
+- **Scale.** The base values run 5-12, and 100 for the Synagogue, so a crowded community's job
+  buildings can outweigh its other choices several times over.
+- **Untested.** Nothing yet shows the AI builds Quarter buildings by `ai_value` at all. That is
+  what the probe is for.
+- **Probe** `event kehillah_leave_debug.3`. For each AI community it logs:
+  - buildings now, and at the last run;
+  - whether construction is under way;
+  - employed, idle, supported and excess adults;
+  - the post weight, the crowded quarters and the leave weight;
+  - funds.
+
+  Run it, play 5-10 years, then run it again.
 
 ## Step 4: wanderers (not built)
 

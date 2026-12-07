@@ -1,0 +1,50 @@
+﻿# =====================================================================
+# AI: BUILD FOR WORK (2026-12-07, docs/spec/2026-12-07-idle-families-and-
+# sending-away.md step 3). An AI community with more adults out of work
+# than it can support favours buildings that open posts. One with posts
+# already standing empty favours them less.
+#
+# The weight is worked out once a quarter (kehillah_quarterly_pillars_
+# effect) and kept on the AI leader as kehillah_ai_post_weight, because the
+# AI reads every building's ai_value many times and the count behind it
+# walks the whole court.
+# =====================================================================
+
+# Added for an idle community, and for each adult it cannot support,
+# up to the cap.
+kehillah_ai_post_weight_base = 6
+kehillah_ai_post_weight_per_idle = 4
+kehillah_ai_post_weight_max = 40
+# Taken away while posts stand empty and no one is idle.
+kehillah_ai_post_weight_vacancy = -3
+
+# Scope: a Kehillah leader. The weight to store this quarter.
+kehillah_ai_post_weight_calc_value = {
+	value = 0
+	if = {
+		limit = { kehillah_idle_excess_value > 0 }
+		value = kehillah_ai_post_weight_base
+		add = {
+			value = kehillah_idle_excess_value
+			multiply = kehillah_ai_post_weight_per_idle
+		}
+	}
+	else_if = {
+		limit = { kehillah_business_has_vacancy_trigger = yes }
+		value = kehillah_ai_post_weight_vacancy
+	}
+	max = kehillah_ai_post_weight_max
+}
+
+# Read in the ai_value of every Quarter building that opens a post (and
+# Craft Row, whose slots hold the trades). Scope: whatever the engine
+# gives an ai_value; scope:owner is the community's leader.
+kehillah_ai_new_posts_bonus_value = {
+	value = 0
+	scope:owner ?= {
+		if = {
+			limit = { has_variable = kehillah_ai_post_weight }
+			add = var:kehillah_ai_post_weight
+		}
+	}
+}

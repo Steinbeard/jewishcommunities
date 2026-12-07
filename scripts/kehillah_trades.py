@@ -91,6 +91,7 @@ def annex(t, i):
 
 	ai_value = {{
 		value = 5
+		add = kehillah_ai_new_posts_bonus_value
 	}}
 
 	asset = {{
