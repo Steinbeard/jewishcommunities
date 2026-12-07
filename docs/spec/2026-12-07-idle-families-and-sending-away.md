@@ -122,9 +122,15 @@ Details settled while building:
   - the two Sofer study rooms;
   - all 22 generated trade annexes. Here the template in `scripts/kehillah_trades.py` changed too,
     so a rerun keeps it.
-- **Known overreach.** Three generated second tiers (Olive Press II, Dairy II, Parchment Makers II)
-  raise output without a new post, yet still get the bonus. Mikvah II, the Slaughterhouse I and the
-  Wall Site don't.
+- **Known overreach (fixed the same day).** Three generated second tiers (Olive Press II, Dairy II,
+  Parchment Makers II) raised output without a new post, yet still got the bonus. Mikvah II, the
+  Slaughterhouse I and the Wall Site don't get it. Fixed by giving each its own specialist post, like the other
+  trades' second tiers:
+  - Olive Press II opens the Oil Merchant (Oil Store, sells oil);
+  - Dairy II opens the Butter Maker (Butter Churns, cattle and salt);
+  - Parchment Makers II opens the Ink Maker (Ink Works, dyes).
+
+  They were added to `scripts/kehillah_trades_catalog.json`, and the generator chain was rerun.
 - **Scale.** The base values run 5-12, and 100 for the Synagogue, so a crowded community's job
   buildings can outweigh its other choices several times over.
 - **Untested.** Nothing yet shows the AI builds Quarter buildings by `ai_value` at all. That is

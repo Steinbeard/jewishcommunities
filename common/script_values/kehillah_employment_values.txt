@@ -281,6 +281,31 @@ kehillah_employment_supply_service_wax_refiners_value = {
 	}
 	min = 0.5 max = 1
 }
+kehillah_employment_supply_service_oil_merchants_value = {
+	value = 0.75
+	if = { limit = { exists = domicile.domicile_location.barony.trade_market }
+		value = 1
+		if = { limit = { domicile.domicile_location.barony.trade_market = { trade_good_unfulfilled_need = { target = trade_good_type:trade_good_oil value >= 1 } } } subtract = 0.5 }
+	}
+	min = 0.5 max = 1
+}
+kehillah_employment_supply_service_butter_makers_value = {
+	value = 0.75
+	if = { limit = { exists = domicile.domicile_location.barony.trade_market }
+		value = 1
+		if = { limit = { domicile.domicile_location.barony.trade_market = { trade_good_unfulfilled_need = { target = trade_good_type:trade_good_cattle value >= 1 } } } subtract = 0.25 }
+		if = { limit = { domicile.domicile_location.barony.trade_market = { trade_good_unfulfilled_need = { target = trade_good_type:trade_good_salt value >= 1 } } } subtract = 0.25 }
+	}
+	min = 0.5 max = 1
+}
+kehillah_employment_supply_service_ink_makers_value = {
+	value = 0.75
+	if = { limit = { exists = domicile.domicile_location.barony.trade_market }
+		value = 1
+		if = { limit = { domicile.domicile_location.barony.trade_market = { trade_good_unfulfilled_need = { target = trade_good_type:trade_good_dyes value >= 1 } } } subtract = 0.5 }
+	}
+	min = 0.5 max = 1
+}
 kehillah_employment_supply_service_shochet_value = {
 	value = 0.75
 	if = { limit = { exists = domicile.domicile_location.barony.trade_market }
@@ -7963,6 +7988,579 @@ kehillah_employment_wax_refiners_household_value = {
 	value = 0
 	add = { value = kehillah_employment_wax_refiners_gold_value multiply = 1.7 desc = kehillah_wp_bd_household }
 }
+kehillah_employment_oil_merchants_experience_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_employment_oil_merchants_experience } value = var:kehillah_employment_oil_merchants_experience }
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_growth_value = {
+	value = 2
+	add = { value = diplomacy divide = 10 max = 2 }
+	if = { limit = { has_trait = diligent } add = 1 }
+	if = { limit = { has_trait = diligent } add = 1 }
+	if = { limit = { has_trait = lazy } subtract = 1 }
+	if = { limit = { has_trait = impatient } subtract = 1 }
+	min = 1 max = 6
+}
+kehillah_employment_oil_merchants_monthly_xp_value = {
+	value = 100
+	subtract = kehillah_employment_oil_merchants_experience_value
+	min = 0
+	max = kehillah_employment_oil_merchants_growth_value
+	divide = 3
+}
+kehillah_employment_oil_merchants_personal_aptitude_value = {
+	value = 0
+	add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+	if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+	if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+	if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+	add = { value = kehillah_employment_oil_merchants_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_aptitude_value = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_oil_merchants_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_oil_merchants_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	multiply = { value = kehillah_employment_supply_service_oil_merchants_value desc = kehillah_wp_bd_supplies }
+	multiply = { value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_quality_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_oil_merchants_aptitude_value >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_oil_merchants_aptitude_value >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_oil_merchants_aptitude_value >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_oil_merchants_aptitude_value >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_oil_merchants_personal_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_oil_merchants_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_oil_merchants_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_personal_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_oil_merchants_personal_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_oil_merchants_personal_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_oil_merchants_personal_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_oil_merchants_personal_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_oil_merchants_premises_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_oil_merchants_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_oil_merchants_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_premises_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_oil_merchants_premises_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_oil_merchants_premises_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_oil_merchants_premises_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_oil_merchants_premises_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_oil_merchants_funded_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_oil_merchants_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_oil_merchants_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	multiply = kehillah_employment_productivity_value
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_funded_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_oil_merchants_funded_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_oil_merchants_funded_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_oil_merchants_funded_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_oil_merchants_funded_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_oil_merchants_untrained_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_oil_merchants_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+	}
+	multiply = kehillah_employment_supply_service_oil_merchants_value
+	multiply = kehillah_employment_productivity_value
+	min = 0 max = 100
+}
+kehillah_employment_oil_merchants_untrained_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_oil_merchants_untrained_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_oil_merchants_untrained_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_oil_merchants_untrained_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_oil_merchants_untrained_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_oil_merchants_aptitude_gold_pct_value = {
+	value = kehillah_employment_oil_merchants_personal_output_value
+	subtract = 1
+	multiply = 100
+}
+kehillah_employment_oil_merchants_premises_gold_pct_value = {
+	value = kehillah_employment_oil_merchants_premises_output_value
+	subtract = kehillah_employment_oil_merchants_personal_output_value
+	multiply = 100
+}
+kehillah_employment_oil_merchants_funding_gold_pct_value = {
+	value = kehillah_employment_oil_merchants_funded_output_value
+	subtract = kehillah_employment_oil_merchants_premises_output_value
+	multiply = 100
+}
+kehillah_employment_oil_merchants_supply_gold_pct_value = {
+	value = kehillah_employment_oil_merchants_quality_value
+	subtract = kehillah_employment_oil_merchants_funded_output_value
+	multiply = 100
+}
+kehillah_employment_oil_merchants_experience_gold_pct_value = {
+	value = kehillah_employment_oil_merchants_quality_value
+	subtract = kehillah_employment_oil_merchants_untrained_output_value
+	multiply = 100
+}
+kehillah_employment_oil_merchants_gold_value = {
+	value = 0
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes }
+		add = { value = kehillah_wp_oil_merchants_base_income_value desc = kehillah_wp_bd_base_gold }
+		multiply = { value = kehillah_employment_oil_merchants_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_oil_merchants_affluence_value = {
+	value = 0
+	add = { value = kehillah_employment_oil_merchants_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }
+	max = 60
+}
+kehillah_employment_oil_merchants_greatness_value = {
+	value = 0
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_greatness }
+		multiply = { value = kehillah_employment_oil_merchants_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_oil_merchants_stability_value = {
+	value = 0
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_stability }
+		multiply = { value = kehillah_employment_oil_merchants_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_oil_merchants_care_value = {
+	value = 0
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_care }
+		multiply = { value = kehillah_employment_oil_merchants_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_oil_merchants_household_value = {
+	value = 0
+	add = { value = kehillah_employment_oil_merchants_gold_value multiply = 1.7 desc = kehillah_wp_bd_household }
+}
+kehillah_employment_butter_makers_experience_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_employment_butter_makers_experience } value = var:kehillah_employment_butter_makers_experience }
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_growth_value = {
+	value = 2
+	add = { value = diplomacy divide = 10 max = 2 }
+	if = { limit = { has_trait = diligent } add = 1 }
+	if = { limit = { has_trait = diligent } add = 1 }
+	if = { limit = { has_trait = lazy } subtract = 1 }
+	if = { limit = { has_trait = impatient } subtract = 1 }
+	min = 1 max = 6
+}
+kehillah_employment_butter_makers_monthly_xp_value = {
+	value = 100
+	subtract = kehillah_employment_butter_makers_experience_value
+	min = 0
+	max = kehillah_employment_butter_makers_growth_value
+	divide = 3
+}
+kehillah_employment_butter_makers_personal_aptitude_value = {
+	value = 0
+	add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+	if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+	if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+	if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+	add = { value = kehillah_employment_butter_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_aptitude_value = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_butter_makers_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_butter_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	multiply = { value = kehillah_employment_supply_service_butter_makers_value desc = kehillah_wp_bd_supplies }
+	multiply = { value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_quality_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_butter_makers_aptitude_value >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_butter_makers_aptitude_value >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_butter_makers_aptitude_value >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_butter_makers_aptitude_value >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_butter_makers_personal_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_butter_makers_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_butter_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_personal_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_butter_makers_personal_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_butter_makers_personal_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_butter_makers_personal_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_butter_makers_personal_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_butter_makers_premises_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_butter_makers_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_butter_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_premises_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_butter_makers_premises_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_butter_makers_premises_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_butter_makers_premises_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_butter_makers_premises_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_butter_makers_funded_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_butter_makers_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_butter_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	multiply = kehillah_employment_productivity_value
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_funded_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_butter_makers_funded_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_butter_makers_funded_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_butter_makers_funded_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_butter_makers_funded_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_butter_makers_untrained_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_butter_makers_position
+		add = { value = stewardship multiply = 3 max = 60 desc = court_position_skill_stewardship }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_suited_diligent } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+	}
+	multiply = kehillah_employment_supply_service_butter_makers_value
+	multiply = kehillah_employment_productivity_value
+	min = 0 max = 100
+}
+kehillah_employment_butter_makers_untrained_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_butter_makers_untrained_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_butter_makers_untrained_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_butter_makers_untrained_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_butter_makers_untrained_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_butter_makers_aptitude_gold_pct_value = {
+	value = kehillah_employment_butter_makers_personal_output_value
+	subtract = 1
+	multiply = 100
+}
+kehillah_employment_butter_makers_premises_gold_pct_value = {
+	value = kehillah_employment_butter_makers_premises_output_value
+	subtract = kehillah_employment_butter_makers_personal_output_value
+	multiply = 100
+}
+kehillah_employment_butter_makers_funding_gold_pct_value = {
+	value = kehillah_employment_butter_makers_funded_output_value
+	subtract = kehillah_employment_butter_makers_premises_output_value
+	multiply = 100
+}
+kehillah_employment_butter_makers_supply_gold_pct_value = {
+	value = kehillah_employment_butter_makers_quality_value
+	subtract = kehillah_employment_butter_makers_funded_output_value
+	multiply = 100
+}
+kehillah_employment_butter_makers_experience_gold_pct_value = {
+	value = kehillah_employment_butter_makers_quality_value
+	subtract = kehillah_employment_butter_makers_untrained_output_value
+	multiply = 100
+}
+kehillah_employment_butter_makers_gold_value = {
+	value = 0
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes }
+		add = { value = kehillah_wp_butter_makers_base_income_value desc = kehillah_wp_bd_base_gold }
+		multiply = { value = kehillah_employment_butter_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_butter_makers_affluence_value = {
+	value = 0
+	add = { value = kehillah_employment_butter_makers_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }
+	max = 60
+}
+kehillah_employment_butter_makers_greatness_value = {
+	value = 0
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_greatness }
+		multiply = { value = kehillah_employment_butter_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_butter_makers_stability_value = {
+	value = 0
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_stability }
+		multiply = { value = kehillah_employment_butter_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_butter_makers_care_value = {
+	value = 0
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_care }
+		multiply = { value = kehillah_employment_butter_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_butter_makers_household_value = {
+	value = 0
+	add = { value = kehillah_employment_butter_makers_gold_value multiply = 1.7 desc = kehillah_wp_bd_household }
+}
+kehillah_employment_ink_makers_experience_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_employment_ink_makers_experience } value = var:kehillah_employment_ink_makers_experience }
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_growth_value = {
+	value = 2
+	add = { value = learning divide = 10 max = 2 }
+	if = { limit = { has_trait = diligent } add = 1 }
+	if = { limit = { has_trait = patient } add = 1 }
+	if = { limit = { has_trait = lazy } subtract = 1 }
+	if = { limit = { has_trait = impatient } subtract = 1 }
+	min = 1 max = 6
+}
+kehillah_employment_ink_makers_monthly_xp_value = {
+	value = 100
+	subtract = kehillah_employment_ink_makers_experience_value
+	min = 0
+	max = kehillah_employment_ink_makers_growth_value
+	divide = 3
+}
+kehillah_employment_ink_makers_personal_aptitude_value = {
+	value = 0
+	add = { value = learning multiply = 3 max = 60 desc = court_position_skill_learning }
+	if = { limit = { has_trait = patient } add = { value = 5 desc = kehillah_wp_bd_suited_patient } }
+	if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+	if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+	add = { value = kehillah_employment_ink_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_aptitude_value = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_ink_makers_position
+		add = { value = learning multiply = 3 max = 60 desc = court_position_skill_learning }
+		if = { limit = { has_trait = patient } add = { value = 5 desc = kehillah_wp_bd_suited_patient } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_ink_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	multiply = { value = kehillah_employment_supply_service_ink_makers_value desc = kehillah_wp_bd_supplies }
+	multiply = { value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_quality_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_ink_makers_aptitude_value >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_ink_makers_aptitude_value >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_ink_makers_aptitude_value >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_ink_makers_aptitude_value >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_ink_makers_personal_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_ink_makers_position
+		add = { value = learning multiply = 3 max = 60 desc = court_position_skill_learning }
+		if = { limit = { has_trait = patient } add = { value = 5 desc = kehillah_wp_bd_suited_patient } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_ink_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_personal_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_ink_makers_personal_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_ink_makers_personal_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_ink_makers_personal_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_ink_makers_personal_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_ink_makers_premises_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_ink_makers_position
+		add = { value = learning multiply = 3 max = 60 desc = court_position_skill_learning }
+		if = { limit = { has_trait = patient } add = { value = 5 desc = kehillah_wp_bd_suited_patient } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_ink_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_premises_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_ink_makers_premises_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_ink_makers_premises_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_ink_makers_premises_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_ink_makers_premises_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_ink_makers_funded_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_ink_makers_position
+		add = { value = learning multiply = 3 max = 60 desc = court_position_skill_learning }
+		if = { limit = { has_trait = patient } add = { value = 5 desc = kehillah_wp_bd_suited_patient } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+		add = { value = kehillah_employment_ink_makers_experience_value multiply = 0.3 desc = kehillah_wp_bd_experience }
+	}
+	multiply = kehillah_employment_productivity_value
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_funded_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_ink_makers_funded_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_ink_makers_funded_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_ink_makers_funded_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_ink_makers_funded_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_ink_makers_untrained_output_score = {
+	value = 0
+	every_court_position_holder = { type = kehillah_business_ink_makers_position
+		add = { value = learning multiply = 3 max = 60 desc = court_position_skill_learning }
+		if = { limit = { has_trait = patient } add = { value = 5 desc = kehillah_wp_bd_suited_patient } }
+		if = { limit = { has_trait = diligent } add = { value = 5 desc = kehillah_wp_bd_diligent } }
+		if = { limit = { has_trait = lazy } add = { value = -10 desc = kehillah_wp_bd_unsuited_lazy } }
+	}
+	multiply = kehillah_employment_supply_service_ink_makers_value
+	multiply = kehillah_employment_productivity_value
+	min = 0 max = 100
+}
+kehillah_employment_ink_makers_untrained_output_value = {
+	value = 0.5
+	if = { limit = { kehillah_employment_ink_makers_untrained_output_score >= 80 } value = 1.25 }
+	else_if = { limit = { kehillah_employment_ink_makers_untrained_output_score >= 60 } value = 1.0625 }
+	else_if = { limit = { kehillah_employment_ink_makers_untrained_output_score >= 40 } value = 0.875 }
+	else_if = { limit = { kehillah_employment_ink_makers_untrained_output_score >= 20 } value = 0.6875 }
+
+}
+kehillah_employment_ink_makers_aptitude_gold_pct_value = {
+	value = kehillah_employment_ink_makers_personal_output_value
+	subtract = 1
+	multiply = 100
+}
+kehillah_employment_ink_makers_premises_gold_pct_value = {
+	value = kehillah_employment_ink_makers_premises_output_value
+	subtract = kehillah_employment_ink_makers_personal_output_value
+	multiply = 100
+}
+kehillah_employment_ink_makers_funding_gold_pct_value = {
+	value = kehillah_employment_ink_makers_funded_output_value
+	subtract = kehillah_employment_ink_makers_premises_output_value
+	multiply = 100
+}
+kehillah_employment_ink_makers_supply_gold_pct_value = {
+	value = kehillah_employment_ink_makers_quality_value
+	subtract = kehillah_employment_ink_makers_funded_output_value
+	multiply = 100
+}
+kehillah_employment_ink_makers_experience_gold_pct_value = {
+	value = kehillah_employment_ink_makers_quality_value
+	subtract = kehillah_employment_ink_makers_untrained_output_value
+	multiply = 100
+}
+kehillah_employment_ink_makers_gold_value = {
+	value = 0
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes }
+		add = { value = kehillah_wp_ink_makers_base_income_value desc = kehillah_wp_bd_base_gold }
+		multiply = { value = kehillah_employment_ink_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_ink_makers_affluence_value = {
+	value = 0
+	add = { value = kehillah_employment_ink_makers_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }
+	max = 60
+}
+kehillah_employment_ink_makers_greatness_value = {
+	value = 0
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_greatness }
+		multiply = { value = kehillah_employment_ink_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_ink_makers_stability_value = {
+	value = 0
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_stability }
+		multiply = { value = kehillah_employment_ink_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_ink_makers_care_value = {
+	value = 0
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes }
+		add = { value = 0 desc = kehillah_wp_bd_base_care }
+		multiply = { value = kehillah_employment_ink_makers_quality_value desc = kehillah_wp_bd_effectiveness }
+	}
+}
+kehillah_employment_ink_makers_household_value = {
+	value = 0
+	add = { value = kehillah_employment_ink_makers_gold_value multiply = 1.7 desc = kehillah_wp_bd_household }
+}
 kehillah_employment_shammash_experience_value = {
 	value = 0
 	if = { limit = { has_variable = kehillah_employment_shammash_experience } value = var:kehillah_employment_shammash_experience }
@@ -13506,6 +14104,9 @@ kehillah_employment_affluence_value = {
 	if = { limit = { kehillah_employment_preserves_makers_staffed_trigger = yes } add = { value = kehillah_employment_preserves_makers_affluence_value desc = kehillah_business_preserves_makers_position } }
 	if = { limit = { kehillah_employment_fish_salters_staffed_trigger = yes } add = { value = kehillah_employment_fish_salters_affluence_value desc = kehillah_business_fish_salters_position } }
 	if = { limit = { kehillah_employment_wax_refiners_staffed_trigger = yes } add = { value = kehillah_employment_wax_refiners_affluence_value desc = kehillah_business_wax_refiners_position } }
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes } add = { value = kehillah_employment_oil_merchants_affluence_value desc = kehillah_business_oil_merchants_position } }
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes } add = { value = kehillah_employment_butter_makers_affluence_value desc = kehillah_business_butter_makers_position } }
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes } add = { value = kehillah_employment_ink_makers_affluence_value desc = kehillah_business_ink_makers_position } }
 	if = { limit = { kehillah_employment_shammash_staffed_trigger = yes } add = { value = kehillah_employment_shammash_affluence_value desc = kehillah_office_shammash_position } }
 	if = { limit = { kehillah_employment_chazzan_staffed_trigger = yes } add = { value = kehillah_employment_chazzan_affluence_value desc = kehillah_office_chazzan_position } }
 	if = { limit = { kehillah_employment_synagogue_gabbai_staffed_trigger = yes } add = { value = kehillah_employment_synagogue_gabbai_affluence_value desc = kehillah_office_synagogue_gabbai_position } }
@@ -13660,6 +14261,9 @@ kehillah_employment_gold_value = {
 	if = { limit = { kehillah_employment_preserves_makers_staffed_trigger = yes } add = { value = kehillah_employment_preserves_makers_gold_value desc = kehillah_business_preserves_makers_position } }
 	if = { limit = { kehillah_employment_fish_salters_staffed_trigger = yes } add = { value = kehillah_employment_fish_salters_gold_value desc = kehillah_business_fish_salters_position } }
 	if = { limit = { kehillah_employment_wax_refiners_staffed_trigger = yes } add = { value = kehillah_employment_wax_refiners_gold_value desc = kehillah_business_wax_refiners_position } }
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes } add = { value = kehillah_employment_oil_merchants_gold_value desc = kehillah_business_oil_merchants_position } }
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes } add = { value = kehillah_employment_butter_makers_gold_value desc = kehillah_business_butter_makers_position } }
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes } add = { value = kehillah_employment_ink_makers_gold_value desc = kehillah_business_ink_makers_position } }
 	if = { limit = { kehillah_employment_shammash_staffed_trigger = yes } add = { value = kehillah_employment_shammash_gold_value desc = kehillah_office_shammash_position } }
 	if = { limit = { kehillah_employment_chazzan_staffed_trigger = yes } add = { value = kehillah_employment_chazzan_gold_value desc = kehillah_office_chazzan_position } }
 	if = { limit = { kehillah_employment_synagogue_gabbai_staffed_trigger = yes } add = { value = kehillah_employment_synagogue_gabbai_gold_value desc = kehillah_office_synagogue_gabbai_position } }
@@ -13740,6 +14344,8 @@ kehillah_wp_market_built_value = {
 	if = { limit = { kehillah_employment_preserves_makers_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_fish_salters_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_wax_refiners_built_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_oil_merchants_built_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_butter_makers_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_bodek_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_market_inspector_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_broker_built_trigger = yes } add = 1 }
@@ -13760,6 +14366,8 @@ kehillah_wp_market_staffed_value = {
 	if = { limit = { kehillah_employment_preserves_makers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_fish_salters_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_wax_refiners_staffed_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_bodek_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_market_inspector_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_broker_staffed_trigger = yes } add = 1 }
@@ -13783,6 +14391,8 @@ kehillah_wp_market_gold_value = {
 	add = kehillah_employment_preserves_makers_gold_value
 	add = kehillah_employment_fish_salters_gold_value
 	add = kehillah_employment_wax_refiners_gold_value
+	add = kehillah_employment_oil_merchants_gold_value
+	add = kehillah_employment_butter_makers_gold_value
 	add = kehillah_employment_bodek_gold_value
 	add = kehillah_employment_market_inspector_gold_value
 	add = kehillah_employment_broker_gold_value
@@ -13803,6 +14413,8 @@ kehillah_wp_market_affluence_value = {
 	add = kehillah_employment_preserves_makers_affluence_value
 	add = kehillah_employment_fish_salters_affluence_value
 	add = kehillah_employment_wax_refiners_affluence_value
+	add = kehillah_employment_oil_merchants_affluence_value
+	add = kehillah_employment_butter_makers_affluence_value
 	add = kehillah_employment_bodek_affluence_value
 	add = kehillah_employment_market_inspector_affluence_value
 	add = kehillah_employment_broker_affluence_value
@@ -13823,6 +14435,8 @@ kehillah_wp_market_greatness_value = {
 	add = kehillah_employment_preserves_makers_greatness_value
 	add = kehillah_employment_fish_salters_greatness_value
 	add = kehillah_employment_wax_refiners_greatness_value
+	add = kehillah_employment_oil_merchants_greatness_value
+	add = kehillah_employment_butter_makers_greatness_value
 	add = kehillah_employment_bodek_greatness_value
 	add = kehillah_employment_market_inspector_greatness_value
 	add = kehillah_employment_broker_greatness_value
@@ -13843,6 +14457,8 @@ kehillah_wp_market_stability_value = {
 	add = kehillah_employment_preserves_makers_stability_value
 	add = kehillah_employment_fish_salters_stability_value
 	add = kehillah_employment_wax_refiners_stability_value
+	add = kehillah_employment_oil_merchants_stability_value
+	add = kehillah_employment_butter_makers_stability_value
 	add = kehillah_employment_bodek_stability_value
 	add = kehillah_employment_market_inspector_stability_value
 	add = kehillah_employment_broker_stability_value
@@ -13876,6 +14492,7 @@ kehillah_wp_craft_built_value = {
 	if = { limit = { kehillah_employment_cordoban_leatherworkers_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_bead_makers_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_perfumers_built_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_ink_makers_built_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_guild_warden_built_trigger = yes } add = 1 }
 }
 kehillah_wp_craft_staffed_value = {
@@ -13905,6 +14522,7 @@ kehillah_wp_craft_staffed_value = {
 	if = { limit = { kehillah_employment_cordoban_leatherworkers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_bead_makers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_perfumers_staffed_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_guild_warden_staffed_trigger = yes } add = 1 }
 }
 kehillah_wp_craft_vacancies_value = {
@@ -13937,6 +14555,7 @@ kehillah_wp_craft_gold_value = {
 	add = kehillah_employment_cordoban_leatherworkers_gold_value
 	add = kehillah_employment_bead_makers_gold_value
 	add = kehillah_employment_perfumers_gold_value
+	add = kehillah_employment_ink_makers_gold_value
 	add = kehillah_employment_guild_warden_gold_value
 }
 kehillah_wp_craft_affluence_value = {
@@ -13966,6 +14585,7 @@ kehillah_wp_craft_affluence_value = {
 	add = kehillah_employment_cordoban_leatherworkers_affluence_value
 	add = kehillah_employment_bead_makers_affluence_value
 	add = kehillah_employment_perfumers_affluence_value
+	add = kehillah_employment_ink_makers_affluence_value
 	add = kehillah_employment_guild_warden_affluence_value
 }
 kehillah_wp_craft_greatness_value = {
@@ -13995,6 +14615,7 @@ kehillah_wp_craft_greatness_value = {
 	add = kehillah_employment_cordoban_leatherworkers_greatness_value
 	add = kehillah_employment_bead_makers_greatness_value
 	add = kehillah_employment_perfumers_greatness_value
+	add = kehillah_employment_ink_makers_greatness_value
 	add = kehillah_employment_guild_warden_greatness_value
 }
 kehillah_wp_craft_stability_value = {
@@ -14024,6 +14645,7 @@ kehillah_wp_craft_stability_value = {
 	add = kehillah_employment_cordoban_leatherworkers_stability_value
 	add = kehillah_employment_bead_makers_stability_value
 	add = kehillah_employment_perfumers_stability_value
+	add = kehillah_employment_ink_makers_stability_value
 	add = kehillah_employment_guild_warden_stability_value
 }
 kehillah_wp_study_built_value = {
@@ -14573,6 +15195,9 @@ kehillah_wp_trades_staffed_value = {
 	if = { limit = { kehillah_employment_preserves_makers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_fish_salters_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_wax_refiners_staffed_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_oil_merchants_staffed_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_butter_makers_staffed_trigger = yes } add = 1 }
+	if = { limit = { kehillah_employment_ink_makers_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_bodek_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_broker_staffed_trigger = yes } add = 1 }
 	if = { limit = { kehillah_employment_assayer_staffed_trigger = yes } add = 1 }
@@ -14999,6 +15624,33 @@ kehillah_wp_wax_refiners_tax_low_value = {
 }
 kehillah_wp_wax_refiners_tax_high_value = {
 	value = kehillah_wp_wax_refiners_base_income_value multiply = 1.25
+}
+kehillah_wp_oil_merchants_base_income_value = {
+	value = kehillah_business_oil_merchants_income_potential_value
+}
+kehillah_wp_oil_merchants_tax_low_value = {
+	value = kehillah_wp_oil_merchants_base_income_value multiply = 0.5
+}
+kehillah_wp_oil_merchants_tax_high_value = {
+	value = kehillah_wp_oil_merchants_base_income_value multiply = 1.25
+}
+kehillah_wp_butter_makers_base_income_value = {
+	value = kehillah_business_butter_makers_income_potential_value
+}
+kehillah_wp_butter_makers_tax_low_value = {
+	value = kehillah_wp_butter_makers_base_income_value multiply = 0.5
+}
+kehillah_wp_butter_makers_tax_high_value = {
+	value = kehillah_wp_butter_makers_base_income_value multiply = 1.25
+}
+kehillah_wp_ink_makers_base_income_value = {
+	value = kehillah_business_ink_makers_income_potential_value
+}
+kehillah_wp_ink_makers_tax_low_value = {
+	value = kehillah_wp_ink_makers_base_income_value multiply = 0.5
+}
+kehillah_wp_ink_makers_tax_high_value = {
+	value = kehillah_wp_ink_makers_base_income_value multiply = 1.25
 }
 kehillah_wp_shammash_base_income_value = {
 	value = 0.06
