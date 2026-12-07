@@ -1794,6 +1794,7 @@ kehillah_setup_jerusalem_start_effect = {
 		kehillah_record_quarter_effect = yes
 		kehillah_update_leader_flavor_effect = yes
 		kehillah_seed_yeshiva_effect = { FAME = kehillah_yeshiva_fame_seed_jerusalem }
+		kehillah_academy_mark_geonic_effect = { KEY = eretz_yisrael }
 	}
 }
 
@@ -1830,6 +1831,7 @@ kehillah_setup_sura_start_effect = {
 		kehillah_record_quarter_effect = yes
 		kehillah_update_leader_flavor_effect = yes
 		kehillah_seed_yeshiva_effect = { FAME = kehillah_yeshiva_fame_seed_sura }
+		kehillah_academy_mark_geonic_effect = { KEY = sura }
 	}
 }
 
@@ -1844,7 +1846,16 @@ kehillah_setup_pumbedita_start_effect = {
 		kehillah_seed_community_effect = yes
 		kehillah_record_quarter_effect = yes
 		kehillah_update_leader_flavor_effect = yes
-		kehillah_seed_yeshiva_effect = { FAME = kehillah_yeshiva_fame_seed_sura }
+		# 2026-12-05 academies: in 867 the academy of Pumbedita under
+		# Mattithiah Gaon, Illustrious; in 1066 the revived old site.
+		if = {
+			limit = { this = character:9000848 }
+			kehillah_seed_yeshiva_effect = { FAME = kehillah_yeshiva_fame_seed_pumbedita_867 }
+		}
+		else = {
+			kehillah_seed_yeshiva_effect = { FAME = kehillah_yeshiva_fame_seed_sura }
+		}
+		kehillah_academy_mark_geonic_effect = { KEY = pumbedita }
 	}
 }
 
@@ -2675,9 +2686,13 @@ kehillah_update_leader_flavor_effect = {
 	if = {
 		limit = {
 			OR = {
+				# 2026-12-05 academies: a rabbi who himself heads a geonic
+				# academy (Sura, Pumbedita, the Land of Israel, or a yeshiva
+				# that took up one of their names). Was Sura by title.
 				AND = {
 					has_trait = kehillah_rabbi_trait
-					primary_title ?= { this = title:d_kehillah_sura }
+					kehillah_leads_geonic_academy_trigger = yes
+					NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
 				}
 				AND = {
 					has_trait = kehillah_rabbi_trait

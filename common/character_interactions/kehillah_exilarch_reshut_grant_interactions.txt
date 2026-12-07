@@ -1,0 +1,133 @@
+﻿# =====================================================================
+# GRANT A RESHUT -- 2026-12-06 (docs/spec/2026-12-06-exilarchate-and-
+# geonim.md section 12).
+#
+# Under the Geonim the Exilarch licensed the judges and heads of the
+# communities in his districts: his reshut ("authority"). Here the
+# confirmed Exilarch grants or renews a reshut for the leader of a
+# community under his seal (kehillah_exilarch_reshut_modifier, the dues'
+# list, kehillah_exilarch_reshut_effect), and the leader owes him for it:
+# vanilla's granted_clerical_title_hook ("Debt of Investiture", the hook a
+# Head of Faith holds over a cleric he invested; it never expires). It
+# costs prestige (the Kehillah has no influence currency). Player actors
+# only.
+#
+# Replaces the first draft, "the Writ of the Exile" (a favor hook, also on
+# Davidic princes), which Daniel found too invented.
+# =====================================================================
+
+kehillah_exilarch_grant_reshut_interaction = {
+	icon = hook_icon
+	category = interaction_category_religion
+	common_interaction = no
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_exilarch_grant_reshut_interaction_desc
+	ai_min_reply_days = 3
+	ai_max_reply_days = 10
+	cooldown = { years = kehillah_exilarch_reshut_grant_cooldown_years }
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			kehillah_is_exilarch_trigger = yes
+			NOT = { this = scope:recipient }
+		}
+		scope:recipient = {
+			is_alive = yes
+			faith = scope:actor.faith
+			government_has_flag = government_is_kehillah
+			has_character_modifier = kehillah_exilarch_reshut_modifier
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			custom_tooltip = {
+				text = kehillah_exilarch_grant_reshut_unconfirmed_tt
+				kehillah_exilarch_confirmed_trigger = yes
+			}
+		}
+		scope:recipient = {
+			is_adult = yes
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_exilarch_grant_reshut_already_tt
+				NOT = { scope:actor = { has_hook = scope:recipient } }
+			}
+			custom_tooltip = {
+				text = kehillah_exilarch_grant_reshut_withholds_tt
+				NOT = { kehillah_gaon_withholds_trigger = yes }
+			}
+		}
+	}
+
+	cost = {
+		prestige = kehillah_exilarch_reshut_grant_prestige_cost
+	}
+
+	ai_accept = {
+		base = 10
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 1
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			add = -25
+			desc = kehillah_exilarch_grant_reshut_accept_gaon
+			scope:recipient = { kehillah_is_gaon_trigger = yes }
+		}
+		modifier = {
+			add = -30
+			desc = kehillah_exilarch_grant_reshut_accept_teacher_withholds
+			scope:recipient.var:kehillah_alma_mater ?= { has_variable = kehillah_gaon_withholds }
+		}
+		modifier = {
+			add = -15
+			desc = kehillah_exilarch_grant_reshut_accept_disputed
+			scope:actor = { kehillah_exilarch_disputed_trigger = yes }
+		}
+		modifier = {
+			add = 10
+			desc = kehillah_exilarch_grant_reshut_accept_davidic
+			scope:actor = { has_trait = ben_david }
+		}
+		modifier = {
+			add = 10
+			desc = kehillah_exilarch_grant_reshut_accept_just
+			scope:recipient = { has_trait = just }
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			add_hook = {
+				type = granted_clerical_title_hook
+				target = scope:recipient
+			}
+		}
+		scope:recipient = {
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_exilarch_reshut_grant_stability }
+			add_opinion = {
+				target = scope:actor
+				modifier = grateful_opinion
+				opinion = kehillah_exilarch_reshut_grant_opinion
+			}
+		}
+	}
+
+	on_decline = {
+		scope:actor = {
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_exilarch_reshut_refused_t
+				desc = kehillah_news_exilarch_reshut_refused_d
+				left_icon = scope:recipient
+			}
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}

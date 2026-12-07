@@ -1,0 +1,149 @@
+﻿# =====================================================================
+# THE KALLAH's guests -- 2026-12-06 (docs/spec/2026-12-06-the-kallah.md).
+# root = the planner. A landed stand-in may plan for an AI Gaon
+# (var:kehillah_kallah_stand_in_for), so every rule resolves the real
+# host first. Each rule adds to the list `characters`; CK3 checks
+# can_be_activity_guest again.
+# =====================================================================
+
+# The academy's disciples: its students and alumni, wherever they live.
+kehillah_kallah_invite_rule_disciples = {
+	effect = {
+		if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			var:kehillah_kallah_stand_in_for = { save_temporary_scope_as = kk_host }
+		}
+		else = { save_temporary_scope_as = kk_host }
+		scope:kk_host.primary_title ?= {
+			every_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = {
+					is_alive = yes
+					kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				}
+				add_to_list = characters
+			}
+		}
+		every_living_character = {
+			limit = {
+				var:kehillah_alma_mater ?= scope:kk_host.primary_title
+				kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				NOT = { is_in_list = characters }
+			}
+			add_to_list = characters
+		}
+	}
+}
+
+# Sages of the Exile: rabbis of the faith who lead, or live in, a
+# community in the academy's reach. The most learned first.
+kehillah_kallah_invite_rule_sages = {
+	effect = {
+		if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			var:kehillah_kallah_stand_in_for = { save_temporary_scope_as = kk_host }
+		}
+		else = { save_temporary_scope_as = kk_host }
+		every_independent_ruler = {
+			limit = {
+				kehillah_kallah_in_reach_trigger = { HOST = scope:kk_host }
+				faith = scope:kk_host.faith
+				NOT = { this = scope:kk_host }
+			}
+			if = {
+				limit = {
+					has_trait = kehillah_rabbi_trait
+					kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				}
+				add_to_temporary_list = kk_sages
+			}
+			every_courtier = {
+				limit = {
+					has_trait = kehillah_rabbi_trait
+					kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				}
+				add_to_temporary_list = kk_sages
+			}
+		}
+		ordered_in_list = {
+			list = kk_sages
+			limit = { NOT = { is_in_list = characters } }
+			order_by = learning
+			max = kehillah_kallah_sage_invites
+			check_range_bounds = no
+			add_to_list = characters
+		}
+	}
+}
+
+# Leaders of the communities in the academy's reach.
+kehillah_kallah_invite_rule_leaders = {
+	effect = {
+		if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			var:kehillah_kallah_stand_in_for = { save_temporary_scope_as = kk_host }
+		}
+		else = { save_temporary_scope_as = kk_host }
+		every_independent_ruler = {
+			limit = {
+				NOT = { this = scope:kk_host }
+				NOT = { is_in_list = characters }
+				kehillah_kallah_in_reach_trigger = { HOST = scope:kk_host }
+				kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+			}
+			add_to_list = characters
+		}
+	}
+}
+
+# The great of the Exile: the Exilarch, the Geonim of the Exile, and every
+# other Gaon of the faith.
+kehillah_kallah_invite_rule_great = {
+	effect = {
+		if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			var:kehillah_kallah_stand_in_for = { save_temporary_scope_as = kk_host }
+		}
+		else = { save_temporary_scope_as = kk_host }
+		title:d_kehillah_exilarchate.holder ?= {
+			if = {
+				limit = {
+					NOT = { is_in_list = characters }
+					kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				}
+				add_to_list = characters
+			}
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					kehillah_is_gaon_trigger = yes
+					NOT = { is_in_list = characters }
+					kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				}
+			}
+			holder = { add_to_list = characters }
+		}
+	}
+}
+
+# The host's own adult Jewish courtiers.
+kehillah_kallah_invite_rule_court = {
+	effect = {
+		if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			var:kehillah_kallah_stand_in_for = { save_temporary_scope_as = kk_host }
+		}
+		else = { save_temporary_scope_as = kk_host }
+		scope:kk_host = {
+			every_courtier = {
+				limit = {
+					NOT = { is_in_list = characters }
+					kehillah_kallah_may_attend_trigger = { HOST = scope:kk_host }
+				}
+				add_to_list = characters
+			}
+		}
+	}
+}

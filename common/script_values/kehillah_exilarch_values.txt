@@ -1,0 +1,200 @@
+﻿# =====================================================================
+# THE EXILARCHATE AND THE GEONIM -- 2026-12-06
+# (docs/spec/2026-12-06-exilarchate-and-geonim.md).
+# =====================================================================
+
+# --- Restore the Exilarchate (section 6) ---
+kehillah_exilarch_restore_gold_cost = 300
+kehillah_exilarch_restore_prestige_cost = 500
+# Restoring at the last Exilarchal seat: the community remembers.
+kehillah_exilarch_restore_seat_prestige_cost = 250
+# A host names a Davidic prince only if he thinks this well of him.
+kehillah_exilarch_host_min_opinion = 0
+# Years before a refused prince may petition again.
+kehillah_exilarch_refused_wait_years = 5
+
+# Scope: a Kehillah leader. Prestige for Restore the Exilarchate.
+kehillah_exilarch_restore_prestige_value = {
+	value = kehillah_exilarch_restore_prestige_cost
+	if = {
+		limit = {
+			exists = global_var:kehillah_exilarch_seat
+			primary_title ?= { this = global_var:kehillah_exilarch_seat }
+		}
+		value = kehillah_exilarch_restore_seat_prestige_cost
+	}
+}
+
+# Scope: a Davidic prince asking for confirmation. The gift the caliph's
+# court expects (the Nagid's fee, a little more).
+kehillah_exilarch_fee_value = {
+	value = medium_gold_value
+	multiply = 1.5
+	round = yes
+}
+
+# Scope: a Davidic prince asking for confirmation. The gift he chose
+# (var:kehillah_exilarch_gift, kehillah_exilarch.0040): none, the
+# customary gift, or a lavish one (twice the customary).
+kehillah_exilarch_gift_value = {
+	value = 0
+	if = {
+		limit = { var:kehillah_exilarch_gift ?= flag:lavish }
+		value = kehillah_exilarch_lavish_gift_value
+	}
+	else_if = {
+		limit = { var:kehillah_exilarch_gift ?= flag:customary }
+		value = kehillah_exilarch_fee_value
+	}
+	round = yes
+}
+
+# The lavish gift (kehillah_exilarch.0040 option b): twice the customary.
+kehillah_exilarch_lavish_gift_value = {
+	value = kehillah_exilarch_fee_value
+	multiply = 2
+	round = yes
+}
+
+# Years an Exilarch may await confirmation before the office lapses.
+kehillah_exilarch_await_years = 3
+# Days a prince is given to reach the court before the audience is held
+# by letter (kehillah_exilarch.0042).
+kehillah_exilarch_journey_days = 240
+# Days an AI prince's audience takes: the journey, abstracted.
+kehillah_exilarch_ai_audience_days = 30
+# Days a letter takes when a prince does not travel.
+kehillah_exilarch_letter_days = 45
+
+# Scope: a Kehillah leader. Gold for Restore the Exilarchate: half again
+# as much under a ruler who is not a caliph.
+kehillah_exilarch_restore_gold_value = {
+	value = kehillah_exilarch_restore_gold_cost
+	if = {
+		limit = { NOT = { kehillah_exilarch_under_caliph_trigger = yes } }
+		multiply = 1.5
+	}
+	round = yes
+}
+
+# The installation (kehillah_exilarch.0030): a lavish one's price, and a
+# plain one's Stability.
+kehillah_exilarch_installation_gold_value = {
+	value = medium_gold_value
+	round = yes
+}
+kehillah_exilarch_installation_stability = 25
+
+# --- The House of David (section 4) ---
+# The election itself, its electors and its scores, are the engine's:
+# common/succession_election/kehillah_house_of_david_elective.txt.
+
+# The two Geonim of the Exile: the rabbi leaders of the two greatest
+# yeshivot near the seat (kehillah_exilarch_geonim_refresh_effect).
+# Scope: a community title. Its rank: a Gaonate first, then renown.
+kehillah_exilarch_geonim_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_yeshiva_fame }
+		value = var:kehillah_yeshiva_fame
+	}
+	if = {
+		limit = { has_variable = kehillah_yeshiva_geonic }
+		add = 1000
+	}
+}
+# AI electors' score for a candidate under age.
+kehillah_hod_minor_penalty = -80
+
+# Scope: the seat title. Its electors.
+kehillah_hod_electors_value = {
+	value = 0
+	every_elector = { add = 1 }
+}
+
+# Scope: a candidate; scope:kehillah_council_seat saved. How many electors
+# vote for him (heads, not vote strength: the engine weighs the votes).
+kehillah_hod_backers_value = {
+	value = 0
+	scope:kehillah_council_seat = {
+		every_elector = {
+			limit = {
+				root = { has_election_vote_of = { who = prev title = scope:kehillah_council_seat } }
+			}
+			add = 1
+		}
+	}
+}
+
+# --- The Exilarch's reach (section 7) ---
+# Dues: a twentieth of a community's yearly income, plus a fixed sum by
+# its Greatness band (kehillah_dom_tier_greatness_value), never more than
+# it holds.
+kehillah_exilarch_dues_share = 0.05
+kehillah_exilarch_dues_crisis = 1
+kehillah_exilarch_dues_strained = 2
+kehillah_exilarch_dues_healthy = 4
+kehillah_exilarch_dues_flourishing = 6
+kehillah_exilarch_dues_legendary = 8
+
+# Scope: a Kehillah leader in the Exilarch's reach. His yearly dues,
+# never more than he holds.
+kehillah_exilarch_dues_value = {
+	value = kehillah_communal_native_income_value
+	multiply = 12
+	multiply = kehillah_exilarch_dues_share
+	min = 0
+	# 2026-12-06 (Daniel saw 14 communities pay 0 gold): a landless community
+	# earns about half a gold a month, so the twentieth alone rounded to 0.
+	# Each now also owes a fixed sum by its Greatness band: Crisis 1,
+	# Strained 2, Healthy 4, Flourishing 6, Legendary 8.
+	if = {
+		limit = { kehillah_dom_tier_greatness_value >= 5 }
+		add = kehillah_exilarch_dues_legendary
+	}
+	else_if = {
+		limit = { kehillah_dom_tier_greatness_value >= 4 }
+		add = kehillah_exilarch_dues_flourishing
+	}
+	else_if = {
+		limit = { kehillah_dom_tier_greatness_value >= 3 }
+		add = kehillah_exilarch_dues_healthy
+	}
+	else_if = {
+		limit = { kehillah_dom_tier_greatness_value >= 2 }
+		add = kehillah_exilarch_dues_strained
+	}
+	else = {
+		add = kehillah_exilarch_dues_crisis
+	}
+	round = yes
+	# Cap after rounding: even fractional public reserves must not be overdrawn.
+	max = kehillah_communal_funds_value
+}
+# Stability a community under the Exilarch's protection gains each year.
+kehillah_exilarch_reshut_stability = 3
+
+# --- The Geonim (section 7) ---
+# Renown an unconfirmed Gaon's academy loses each quarter.
+kehillah_gaon_unconfirmed_decay = 1
+# Gold a Gaon offers with a petition for confirmation.
+kehillah_gaon_petition_gold = 50
+# An AI Gaon may withhold recognition at this opinion of the Exilarch or
+# below, and give it again at this opinion or above.
+kehillah_gaon_withhold_opinion = -40
+kehillah_gaon_reconcile_opinion = 20
+
+# --- The head of rite (section 8) ---
+# A Gaon displaces the senior Gaon as head of rite when his academy's
+# renown exceeds the holder's by this much.
+kehillah_senior_gaon_eclipse_margin = 40
+
+# Scope: a community title whose leader may head the rite. Seniority:
+# the academy's renown.
+kehillah_senior_gaon_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_yeshiva_fame }
+		value = var:kehillah_yeshiva_fame
+	}
+}

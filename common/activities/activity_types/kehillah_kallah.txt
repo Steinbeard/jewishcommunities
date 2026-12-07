@@ -1,0 +1,371 @@
+﻿# =====================================================================
+# THE KALLAH -- 2026-12-06 (docs/spec/2026-12-06-the-kallah.md).
+#
+# The assembly month of a geonic academy: the Exile comes to the Gaon. A
+# Gaon (kehillah_kallah_can_host_trigger) hosts it at his own quarter;
+# many guests come (disciples, sages and leaders in the academy's reach,
+# the great of the Exile). Three phases: the Rows Are Seated (.0001), the
+# Tractate (the examination, .0010), the Questions of the Exile (.0020);
+# the close (.0099 for the host, kehillah_kallah_guest_close_effect for
+# each guest).
+#
+# AI Gaonim: CK3 never plans for a landless host, so a landed stand-in
+# plans it and on_start hands it over (the Bet Din's pattern,
+# docs/spec/2026-11-15-ai-hosted-sittings-via-stand-in.md; effects in
+# kehillah_kallah_effects.txt, events .0100/.0101).
+# =====================================================================
+
+activity_kehillah_kallah = {
+	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_kehillah_kallah.dds"
+
+	is_shown = {
+		trigger_if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			is_ai = yes
+			is_landed = yes
+			is_adult = yes
+		}
+		trigger_else = {
+			kehillah_kallah_can_host_trigger = yes
+		}
+	}
+
+	can_start_showing_failures_only = {
+		trigger_if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			custom_tooltip = {
+				text = kehillah_kallah_stand_in_cannot_host_tt
+				var:kehillah_kallah_stand_in_for = { kehillah_kallah_ai_can_host_trigger = yes }
+			}
+		}
+		trigger_else = {
+			NOT = { is_activity_type_on_cooldown = activity_kehillah_kallah }
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_no_hosting_during_crisis_tt
+				kehillah_no_crisis_blocks_hosting_trigger = yes
+			}
+		}
+	}
+
+	is_valid = {
+		scope:host = {
+			is_alive = yes
+			is_imprisoned = no
+			OR = {
+				government_has_flag = government_is_kehillah
+				has_variable = kehillah_kallah_stand_in_for
+			}
+		}
+	}
+
+	# The host's own quarter (landless: the Bet Din's venue filters).
+	province_filter = domicile_domain
+	ai_province_filter = domicile_realm
+	is_single_location = yes
+	max_province_icons = 1
+
+	is_location_valid = {
+		trigger_if = {
+			limit = { scope:host = { has_variable = kehillah_kallah_stand_in_for } }
+			this = scope:host.var:kehillah_kallah_stand_in_for.domicile.domicile_location
+		}
+		trigger_else = {
+			exists = scope:host.domicile
+			this = scope:host.domicile.domicile_location
+		}
+	}
+
+	ai_will_select_province = {
+		value = 10
+	}
+
+	cooldown = { months = kehillah_kallah_cooldown_months }
+
+	cost = {
+		treasury_or_gold = {
+			value = 0
+			if = {
+				limit = { government_has_flag = government_is_kehillah }
+				add = kehillah_kallah_gold_cost_value
+			}
+		}
+	}
+
+	ui_predicted_cost = {
+		treasury_or_gold = kehillah_kallah_gold_cost_value
+	}
+
+	on_start = {
+		if = {
+			limit = { scope:host = { has_variable = kehillah_kallah_stand_in_for } }
+			kehillah_kallah_stand_in_handoff_effect = yes
+		}
+	}
+
+	allow_zero_guest_invites = yes
+	open_invite = yes
+	max_guests = 100
+	max_guest_arrival_delay_time = { months = kehillah_kallah_arrival_months }
+
+	guest_invite_rules = {
+		defaults = {
+			1 = kehillah_kallah_invite_rule_disciples
+			1 = kehillah_kallah_invite_rule_great
+			2 = kehillah_kallah_invite_rule_sages
+			3 = kehillah_kallah_invite_rule_leaders
+			4 = kehillah_kallah_invite_rule_court
+		}
+	}
+
+	can_be_activity_guest = {
+		trigger_if = {
+			limit = { scope:host = { has_variable = kehillah_kallah_stand_in_for } }
+			kehillah_kallah_may_attend_trigger = { HOST = scope:host.var:kehillah_kallah_stand_in_for }
+		}
+		trigger_else = {
+			kehillah_kallah_may_attend_trigger = { HOST = scope:host }
+		}
+	}
+
+	guest_join_chance = {
+		base = 30
+		base_activity_modifier = yes
+		activity_guest_shared_ai_accept_modifier = yes
+		activity_guest_health_ai_accept_modifier = yes
+
+		modifier = {
+			kehillah_kallah_disciple_trigger = { HOST = scope:host }
+			add = 25
+			desc = KEHILLAH_KALLAH_GUEST_DISCIPLE
+		}
+		modifier = {
+			has_trait = kehillah_rabbi_trait
+			add = 15
+			desc = KEHILLAH_KALLAH_GUEST_RABBI
+		}
+		modifier = {
+			learning >= kehillah_kallah_guest_learning_threshold
+			add = 10
+			desc = KEHILLAH_KALLAH_GUEST_LEARNED
+		}
+		modifier = {
+			government_has_flag = government_is_kehillah
+			add = 10
+			desc = KEHILLAH_KALLAH_GUEST_LEADER
+		}
+		modifier = {
+			scope:minimal_travel_time > 60
+			add = -15
+			desc = KEHILLAH_KALLAH_GUEST_LONG_ROAD
+		}
+		modifier = {
+			scope:estimated_arrival_diff_days < 0
+			add = -30
+			desc = KEHILLAH_KALLAH_GUEST_WOULD_BE_LATE
+		}
+	}
+
+	###################
+	# GRAPHICS
+	###################
+	background = {
+		texture = "gfx/interface/illustrations/event_scenes/temple.dds"
+		environment = "environment_event_temple"
+		ambience = "event:/SFX/Events/Backgrounds/temple_generic"
+	}
+
+	# The Gaon, and the two most learned of the rows.
+	window_characters = {
+		host = {
+			camera = camera_event_center
+			effect = {
+				if = {
+					limit = { scope:host.location = scope:activity.activity_location }
+					scope:host = { add_to_list = characters }
+				}
+			}
+			scripted_animation = { animation = personality_rational }
+		}
+		guest = {
+			camera = camera_body_left
+			effect = {
+				if = {
+					limit = { scope:host.location = scope:activity.activity_location }
+					scope:activity = {
+						ordered_attending_character = {
+							limit = {
+								NOT = { this = scope:host }
+								location = scope:activity.activity_location
+							}
+							order_by = learning
+							position = 0
+							add_to_list = characters
+						}
+					}
+				}
+			}
+			scripted_animation = { animation = thinking }
+		}
+		guest = {
+			camera = camera_body_right
+			effect = {
+				if = {
+					limit = { scope:host.location = scope:activity.activity_location }
+					scope:activity = {
+						ordered_attending_character = {
+							limit = {
+								NOT = { this = scope:host }
+								location = scope:activity.activity_location
+							}
+							order_by = learning
+							position = 1
+							add_to_list = characters
+						}
+					}
+				}
+			}
+			scripted_animation = { animation = writing }
+		}
+	}
+
+	phases = {
+		# The guests arrive and are seated (the Gaon chooses the first row).
+		phase_kehillah_kallah_gathering = {
+			is_predefined = yes
+			order = 1
+			location_source = pickable
+
+			on_phase_active = {
+				if = {
+					limit = {
+						this = scope:host
+						scope:activity = { has_variable = kehillah_kallah_await_gathering }
+					}
+					# An AI Kallah's guests were added after planning: hold the
+					# rows until kehillah_kallah.0101 opens them.
+					scope:activity = {
+						set_variable = { name = kehillah_kallah_gathering_waiting value = yes }
+						progress_activity_phase_after = { days = kehillah_kallah_stand_in_gathering_days }
+					}
+				}
+				else_if = {
+					limit = { this = scope:host }
+					kehillah_kallah_open_gathering_effect = yes
+				}
+			}
+		}
+
+		# The month of study; the examination halfway through.
+		phase_kehillah_kallah_tractate = {
+			is_predefined = yes
+			order = 2
+			location_source = pickable
+
+			on_enter_phase = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = { progress_activity_phase_after = { days = 1 } }
+				}
+			}
+
+			on_phase_active = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = {
+						progress_activity_phase_after = { days = kehillah_kallah_tractate_days }
+					}
+					trigger_event = { id = kehillah_kallah.0010 days = kehillah_kallah_exam_days }
+				}
+			}
+		}
+
+		# The letters of the communities are read and answered.
+		phase_kehillah_kallah_questions = {
+			is_predefined = yes
+			order = 3
+			location_source = pickable
+
+			on_enter_phase = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = { progress_activity_phase_after = { days = 1 } }
+				}
+			}
+
+			on_phase_active = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = {
+						progress_activity_phase_after = { days = kehillah_kallah_questions_days }
+					}
+					trigger_event = { id = kehillah_kallah.0020 days = 2 }
+				}
+			}
+		}
+	}
+
+	# Once per attending character: the host's close, then each guest's.
+	on_complete = {
+		if = {
+			limit = { this = scope:host }
+			kehillah_kallah_host_close_effect = yes
+		}
+		else = {
+			kehillah_kallah_guest_close_effect = yes
+		}
+	}
+
+	pulse_actions = {
+		entries = {
+			kehillah_kallah_pulse_dispute
+			kehillah_kallah_pulse_brilliant
+		}
+	}
+
+	ai_will_do = {
+		value = 100
+		if = {
+			limit = {
+				is_ai = yes
+				has_character_flag = kehillah_kallah_ai_override
+			}
+			add = 10000
+		}
+	}
+
+	ai_check_interval = 12
+
+	host_intents = {
+		default = kehillah_kallah_expound_intent
+		intents = {
+			kehillah_kallah_expound_intent
+			kehillah_kallah_gifts_intent
+			kehillah_kallah_disciples_intent
+		}
+	}
+
+	guest_intents = {
+		default = kehillah_kallah_rows_intent
+		intents = {
+			kehillah_kallah_rows_intent
+			kehillah_kallah_question_intent
+			kehillah_kallah_first_row_intent
+			kehillah_kallah_make_friends_intent
+		}
+	}
+
+	guest_description = {
+		first_valid = {
+			triggered_desc = {
+				# scope:host may be unset here (vanilla never reads it): guard.
+				trigger = {
+					exists = scope:host
+					kehillah_kallah_disciple_trigger = { HOST = scope:host }
+				}
+				desc = activity_kehillah_kallah_guest_desc_disciple
+			}
+			desc = activity_kehillah_kallah_guest_desc_sage
+		}
+	}
+}

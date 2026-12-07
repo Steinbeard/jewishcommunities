@@ -1,0 +1,90 @@
+﻿# =====================================================================
+# WHO STUDIES (2026-12-03). docs/spec/2026-12-03-yeshiva-enrolment-and-
+# semicha.md.
+#
+# Only bachurim enrol on their own (kehillah_yeshiva_auto_enrol_trigger).
+# The leader of a community with a yeshiva decides about everyone else:
+#   - Send to the Yeshiva: any courtier who could study, married or older
+#     men included, once he holds no post, office or council seat;
+#   - Keep Him Home: a student of our own court leaves the benches (his
+#     study is kept) and is no longer enrolled on his own.
+# Player-facing only; the AI keeps the automatic rule.
+# =====================================================================
+
+kehillah_send_to_yeshiva_interaction = {
+	category = interaction_category_friendly
+	icon = religious
+	common_interaction = no
+	desc = kehillah_send_to_yeshiva_interaction_desc
+	auto_accept = yes
+	ai_frequency = 0
+
+	is_shown = {
+		scope:actor = {
+			government_has_flag = government_is_kehillah
+			is_ai = no
+			kehillah_has_yeshiva_trigger = yes
+		}
+		scope:recipient = {
+			NOT = { this = scope:actor }
+			is_courtier_of = scope:actor
+			kehillah_yeshiva_can_be_sent_trigger = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			custom_tooltip = {
+				text = kehillah_send_to_yeshiva_dormant_tt
+				NOT = { primary_title ?= { has_variable = kehillah_yeshiva_dormant } }
+			}
+		}
+		scope:recipient = {
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_send_to_yeshiva_post_tt
+				has_any_court_position = no
+				is_councillor = no
+			}
+		}
+	}
+
+	on_accept = {
+		scope:recipient = {
+			custom_tooltip = kehillah_send_to_yeshiva_effect_tt
+			hidden_effect = { kehillah_yeshiva_send_effect = yes }
+		}
+	}
+}
+
+kehillah_keep_home_from_yeshiva_interaction = {
+	category = interaction_category_friendly
+	icon = religious
+	common_interaction = no
+	desc = kehillah_keep_home_from_yeshiva_interaction_desc
+	auto_accept = yes
+	ai_frequency = 0
+
+	is_shown = {
+		scope:actor = {
+			government_has_flag = government_is_kehillah
+			is_ai = no
+			kehillah_has_yeshiva_trigger = yes
+		}
+		scope:recipient = {
+			NOT = { this = scope:actor }
+			is_ai = yes
+			is_courtier_of = scope:actor
+			var:kehillah_yeshiva_enrolled ?= scope:actor.primary_title
+			# A visiting student is his own family's to call home.
+			NOT = { has_character_flag = kehillah_visiting_student }
+		}
+	}
+
+	on_accept = {
+		scope:recipient = {
+			custom_tooltip = kehillah_keep_home_from_yeshiva_effect_tt
+			hidden_effect = { kehillah_yeshiva_keep_home_effect = yes }
+		}
+	}
+}

@@ -1,0 +1,183 @@
+﻿# =====================================================================
+# YESHIVA ACADEMIES AND REACH -- 2026-12-05
+# (docs/spec/2026-12-05-yeshiva-academies-and-reach.md).
+#
+# A yeshiva's name lives on its community's title
+# (kehillah_yeshiva_name_county, _name_key, _geonic, _restored) and is
+# mirrored each quarter onto its seat's county (kehillah_academy_*), the
+# durable record. An academy whose seat fails is "scattered"
+# (kehillah_scattered_* on the same county).
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# REACH (section 2)
+# ---------------------------------------------------------------------
+
+# Scope: a community title. SEAT: a SAVED scope naming the yeshiva's
+# community title (never prev/this: the test changes scope inside).
+# Modest reaches only its own community; Respected the medium distance band;
+# Renowned the large band; Illustrious every community.
+kehillah_title_in_yeshiva_reach_trigger = {
+	exists = $SEAT$.holder
+	$SEAT$.holder = { kehillah_has_yeshiva_trigger = yes }
+	OR = {
+		this = $SEAT$
+		$SEAT$.holder = { kehillah_yeshiva_fame_tier_value >= 3 }
+		AND = {
+			$SEAT$.holder = { kehillah_yeshiva_fame_tier_value = 2 }
+			kehillah_title_near_seat_trigger = { SEAT = $SEAT$ SQ = kehillah_yeshiva_reach_renowned_sq }
+		}
+		AND = {
+			$SEAT$.holder = { kehillah_yeshiva_fame_tier_value = 1 }
+			kehillah_title_near_seat_trigger = { SEAT = $SEAT$ SQ = kehillah_yeshiva_reach_respected_sq }
+		}
+	}
+}
+
+# Scope: a community title. Its leader's quarter lies within SQ (squared
+# map pixels) of SEAT's leader's quarter.
+kehillah_title_near_seat_trigger = {
+	exists = holder.domicile.domicile_location
+	exists = $SEAT$.holder.domicile.domicile_location
+	holder.domicile.domicile_location = {
+		squared_distance = {
+			target = $SEAT$.holder.domicile.domicile_location
+			value <= $SQ$
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# GEONIC STATUS (section 4)
+# ---------------------------------------------------------------------
+
+# Scope: a character. His community's yeshiva carries the geonic mark.
+# Replaces the 2026-10-19 title list (Sura, Baghdad) in
+# kehillah_gaonate_triggers.txt, which this file now defines instead.
+kehillah_leads_geonic_academy_trigger = {
+	kehillah_has_yeshiva_trigger = yes
+	primary_title ?= { has_variable = kehillah_yeshiva_geonic }
+}
+
+# ---------------------------------------------------------------------
+# THE PERSIAN STRUGGLE (section 6). OPTIONAL DLC (FP3), as the Iberian
+# trigger is for FP2.
+# ---------------------------------------------------------------------
+
+# Scope: a Kehillah leader. His quarter lies in the struggle's region while
+# the struggle runs.
+kehillah_under_persian_struggle_trigger = {
+	has_fp3_dlc_trigger = yes
+	exists = struggle:persian_struggle
+	government_has_flag = government_is_kehillah
+	domicile.domicile_location ?= {
+		OR = {
+			geographical_region = world_persian_empire
+			geographical_region = ghw_region_kurdistan
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE ACADEMY RECORD (section 3)
+# ---------------------------------------------------------------------
+
+# Scope: a county with a seated academy's mirror. Its seat still stands:
+# the community has a leader whose yeshiva stands in this county.
+kehillah_academy_seat_alive_trigger = {
+	save_temporary_scope_as = kehillah_alive_check_county
+	exists = var:kehillah_academy_last_seat
+	exists = var:kehillah_academy_last_seat.holder
+	var:kehillah_academy_last_seat.holder = {
+		kehillah_has_yeshiva_trigger = yes
+		domicile.domicile_location.county ?= scope:kehillah_alive_check_county
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE GAONATES (section 3, revised 2026-12-06): Proclaim a Gaonate and
+# Restore a Gaonate (kehillah_academy_decisions.txt).
+# ---------------------------------------------------------------------
+
+# Scope: a Kehillah leader. Could seek a Gaonate at all: a rabbinic
+# community that recognises the Geonim, with a yeshiva not yet geonic.
+kehillah_gaonate_may_seek_trigger = {
+	government_has_flag = government_is_kehillah
+	is_ruler = yes
+	exists = domicile
+	exists = primary_title
+	kehillah_recognizes_gaonic_authority_trigger = yes
+	kehillah_has_yeshiva_trigger = yes
+	primary_title = { NOT = { has_variable = kehillah_yeshiva_geonic } }
+}
+
+# Scope: a Kehillah leader. Fewer than kehillah_gaonate_max_living Gaonates
+# of his faith stand now.
+kehillah_gaonate_room_trigger = {
+	save_temporary_scope_as = kehillah_gaonate_room_leader
+	NOT = {
+		any_in_global_list = {
+			variable = kehillah_academy_seat_counties
+			count >= kehillah_gaonate_max_living
+			has_variable = kehillah_academy_geonic
+			var:kehillah_academy_faith ?= scope:kehillah_gaonate_room_leader.faith
+			kehillah_academy_seat_alive_trigger = yes
+		}
+	}
+}
+
+# Scope: a Kehillah leader. His yeshiva has been Illustrious for
+# kehillah_gaonate_illustrious_years without a break.
+kehillah_gaonate_illustrious_long_trigger = {
+	kehillah_yeshiva_fame_tier_value >= 3
+	primary_title ?= {
+		exists = var:kehillah_yeshiva_illustrious_since
+		var:kehillah_yeshiva_illustrious_since <= kehillah_gaonate_illustrious_by_year_value
+	}
+}
+
+# Scope: a Kehillah leader. Whoever heads his yeshiva (his Rosh Yeshiva,
+# else himself) is learned in two of the rabbi's three tracks.
+kehillah_gaonate_head_two_tracks_trigger = {
+	OR = {
+		AND = {
+			employs_court_position = rosh_yeshiva_kehillah_position
+			any_court_position_holder = {
+				type = rosh_yeshiva_kehillah_position
+				kehillah_head_of_rite_two_tracks_trigger = yes
+			}
+		}
+		AND = {
+			NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
+			kehillah_qualified_rosh_yeshiva_trigger = yes
+			kehillah_head_of_rite_two_tracks_trigger = yes
+		}
+	}
+}
+
+# Scope: a county on kehillah_scattered_academies. scope:kehillah_gaonate_
+# restorer could restore it: a fallen Gaonate of his faith, in his own
+# county or near it (the Respected reach).
+kehillah_gaonate_restorable_trigger = {
+	has_variable = kehillah_scattered_geonic
+	var:kehillah_scattered_faith ?= scope:kehillah_gaonate_restorer.faith
+	exists = scope:kehillah_gaonate_restorer.domicile.domicile_location
+	OR = {
+		this = scope:kehillah_gaonate_restorer.domicile.domicile_location.county
+		title_province = {
+			squared_distance = {
+				target = scope:kehillah_gaonate_restorer.domicile.domicile_location
+				value <= kehillah_yeshiva_reach_respected_sq
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader. Some fallen Gaonate is his to restore.
+kehillah_gaonate_any_restorable_trigger = {
+	save_temporary_scope_as = kehillah_gaonate_restorer
+	any_in_global_list = {
+		variable = kehillah_scattered_academies
+		kehillah_gaonate_restorable_trigger = yes
+	}
+}

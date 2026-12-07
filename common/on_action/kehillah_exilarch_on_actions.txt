@@ -1,0 +1,76 @@
+﻿# =====================================================================
+# THE EXILARCHATE AND THE GEONIM -- 2026-12-06 (docs/spec/2026-12-06-
+# exilarchate-and-geonim.md). Effects: common/scripted_effects/
+# kehillah_exilarch_effects.txt.
+# =====================================================================
+
+yearly_global_pulse = {
+	on_actions = { kehillah_exilarch_yearly }
+}
+
+kehillah_exilarch_yearly = {
+	effect = {
+		kehillah_exilarch_yearly_effect = yes
+	}
+}
+
+# A day after a community changes hands: the Exilarchal seat's succession
+# (kehillah_exilarch.0100, three days on), and a Gaonate's new Gaon
+# (kehillah_exilarch.0101, a day on): the old Exilarch's title is gone and
+# the new leader has his government and quarter.
+on_title_gain = {
+	on_actions = { kehillah_exilarch_on_title_gain }
+}
+
+kehillah_exilarch_on_title_gain = {
+	trigger = {
+		scope:title = { is_kehillah_title_trigger = yes }
+	}
+	effect = {
+		if = {
+			limit = { scope:title = { kehillah_is_exilarch_seat_trigger = yes } }
+			trigger_event = { id = kehillah_exilarch.0100 days = 3 }
+		}
+		if = {
+			limit = { scope:title = { has_variable = kehillah_yeshiva_geonic } }
+			trigger_event = { id = kehillah_exilarch.0101 days = 1 }
+		}
+	}
+}
+
+# The Exilarch dies, before his titles pass: if the House's choice is no
+# son of David, the office lapses now (kehillah_exilarch_on_death_effect).
+on_death = {
+	on_actions = { kehillah_exilarch_on_death }
+}
+
+kehillah_exilarch_on_death = {
+	effect = {
+		kehillah_exilarch_on_death_effect = yes
+	}
+}
+
+# A prince's journey to court is cut short (travel cancelled): he sends a
+# letter instead, and the audience opens when it arrives.
+kehillah_exilarch_journey_cancelled = {
+	trigger = {
+		global_var:kehillah_exilarchate_pending ?= root
+		NOT = { has_variable = kehillah_exilarch_audience_set }
+	}
+	effect = {
+		set_variable = { name = kehillah_exilarch_by_letter value = yes }
+		trigger_event = { id = kehillah_exilarch.0041 days = kehillah_exilarch_letter_days }
+	}
+}
+
+# Day three: Bavel at the bookmark (kehillah_exilarch_game_start_effect),
+# after the academies are seeded on day two.
+on_game_start_after_lobby = {
+	on_actions = { delay = { days = 3 } kehillah_exilarch_game_start }
+}
+
+kehillah_exilarch_game_start = {
+	effect = {
+		kehillah_exilarch_game_start_effect = yes
+	}
+}

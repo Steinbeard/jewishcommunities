@@ -40,6 +40,8 @@ kehillah_establish_yeshiva_effect = {
 	# Must come first: the Yeshiva tier's can_construct reads it, and
 	# add_domicile_building honours can_construct.
 	primary_title = { set_variable = kehillah_yeshiva_founded }
+	# 2026-12-05 academies: the yeshiva is named for its seat.
+	kehillah_academy_init_name_effect = yes
 	domicile = {
 		if = {
 			limit = { NOT = { has_domicile_building_or_higher = kehillah_beit_midrash_01 } }
@@ -257,6 +259,9 @@ kehillah_yeshiva_quarterly_effect = {
 			}
 		}
 	}
+	# 2026-12-05 academies (docs/spec/2026-12-05-yeshiva-academies-and-reach.md):
+	# the county record, the headless count, and the Persian struggle.
+	kehillah_academy_quarterly_effect = yes
 }
 
 # ---------------------------------------------------------------------
@@ -403,11 +408,19 @@ kehillah_place_alumnus_effect = {
 	# reused the second's destination when no seat was left (live
 	# 2026-10-11).
 	clear_saved_scope = kehillah_alumnus_destination
+	primary_title = { save_scope_as = kehillah_alumnus_from }
 	random_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
 			exists = holder
 			NOT = { this = prev.primary_title }
+			# 2026-12-05: alumni go home only within the yeshiva's reach, and
+			# never less than the nearby band (a Modest yeshiva's students
+			# still come from its neighbours).
+			OR = {
+				kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_alumnus_from }
+				kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_alumnus_from SQ = kehillah_yeshiva_reach_respected_sq }
+			}
 			NOT = { has_variable = kehillah_alumnus_incoming }
 			holder = {
 				NOT = { exists = cp:councillor_court_chaplain }
@@ -826,12 +839,11 @@ kehillah_yeshiva_tick_effect = {
 	save_scope_as = kehillah_tick_leader
 	scope:kehillah_tick_title = { save_scope_as = kehillah_enroll_title }
 
-	# 1. The court's own qualified young men enrol.
+	# 1. The court's own bachurim enrol. 2026-12-03: only unmarried young
+	# men with no post, office or seat; anyone else goes only when the
+	# leader sends him (kehillah_send_to_yeshiva_interaction).
 	every_courtier = {
-		limit = {
-			kehillah_yeshiva_enrollable_trigger = yes
-			is_ruler = no
-		}
+		limit = { kehillah_yeshiva_auto_enrol_trigger = yes }
 		kehillah_yeshiva_enroll_effect = yes
 	}
 
@@ -860,6 +872,8 @@ kehillah_yeshiva_tick_effect = {
 			add = kehillah_sheelah_follower_arrival_value
 			# 2026-11-25: the Dayyan's Teach the Community.
 			add = kehillah_teach_community_students_value
+			# 2026-12-05: the communities in its reach that have no yeshiva.
+			add = kehillah_yeshiva_catchment_arrival_value
 		}
 		kehillah_yeshiva_travelling_student_effect = yes
 		}
@@ -987,10 +1001,66 @@ kehillah_yeshiva_graduation_effect = {
 			limit = {
 				is_alive = yes
 				var:kehillah_yeshiva_enrolled ?= scope:kehillah_tick_title
-				var:kehillah_yeshiva_quarters >= kehillah_yeshiva_quarters_to_graduate
-				learning >= kehillah_ordination_learning_floor_value
+				OR = {
+					# 2026-12-03: an AI student needs the Learning and the
+					# depth, not only his two years.
+					AND = {
+						is_ai = yes
+						kehillah_yeshiva_semicha_ready_trigger = yes
+					}
+					# A player student keeps the old yearly rule (his own
+					# mastery path usually ordains him first).
+					AND = {
+						is_ai = no
+						var:kehillah_yeshiva_quarters >= kehillah_yeshiva_quarters_to_graduate
+						learning >= kehillah_ordination_learning_floor_value
+					}
+				}
 			}
 			add_to_list = kehillah_graduands
+		}
+		# 2026-12-03: an AI student who has had his years and is still not
+		# ready for semicha goes home a Lamdan, a learned layman.
+		every_in_list = {
+			variable = kehillah_yeshiva_students
+			limit = {
+				is_alive = yes
+				is_ai = yes
+				var:kehillah_yeshiva_enrolled ?= scope:kehillah_tick_title
+				var:kehillah_yeshiva_quarters >= kehillah_yeshiva_max_quarters
+				NOT = { kehillah_yeshiva_semicha_ready_trigger = yes }
+			}
+			add_to_list = kehillah_new_lamdanim
+		}
+	}
+	set_variable = { name = kehillah_last_lamdan_count value = 0 }
+	every_in_list = {
+		list = kehillah_new_lamdanim
+		kehillah_yeshiva_lamdan_effect = yes
+		scope:kehillah_tick_leader = { change_variable = { name = kehillah_last_lamdan_count add = 1 } }
+		save_scope_as = kehillah_some_lamdan
+	}
+	if = {
+		limit = {
+			is_ai = no
+			exists = scope:kehillah_some_lamdan
+		}
+		if = {
+			limit = { var:kehillah_last_lamdan_count > 1 }
+			send_interface_message = {
+				type = msg_kehillah_yeshiva_milestone
+				title = kehillah_yeshiva_msg_lamdanim_t
+				desc = kehillah_yeshiva_msg_lamdanim_d
+				left_icon = scope:kehillah_some_lamdan
+			}
+		}
+		else = {
+			send_interface_message = {
+				type = msg_kehillah_yeshiva_milestone
+				title = kehillah_yeshiva_msg_lamdanim_t
+				desc = kehillah_yeshiva_msg_lamdan_one_d
+				left_icon = scope:kehillah_some_lamdan
+			}
 		}
 	}
 	set_variable = { name = kehillah_last_class_size value = 0 }
@@ -1186,6 +1256,50 @@ kehillah_yeshiva_graduate_effect = {
 kehillah_yeshiva_withdraw_effect = {
 	kehillah_yeshiva_leave_effect = yes
 	set_variable = kehillah_yeshiva_unfinished
+}
+
+# =====================================================================
+# 2026-12-03: THE LAMDAN, AND THE LEADER'S SAY OVER WHO STUDIES
+# (docs/spec/2026-12-03-yeshiva-enrolment-and-semicha.md).
+# =====================================================================
+
+# Scope: a student who has had his years (kehillah_yeshiva_max_quarters)
+# without reaching semicha. scope:kehillah_tick_title = his yeshiva. He
+# goes home a learned layman: no Rabbi trait, but his banked study stays,
+# so a later Bet Din may still ordain him. A visiting student stays on as
+# a courtier and may now head a household.
+kehillah_yeshiva_lamdan_effect = {
+	kehillah_yeshiva_leave_effect = yes
+	set_variable = { name = kehillah_yeshiva_lamdan value = scope:kehillah_tick_title }
+	set_variable = { name = kehillah_alma_mater value = scope:kehillah_tick_title }
+	if = {
+		limit = { has_character_flag = kehillah_visiting_student }
+		remove_character_flag = kehillah_visiting_student
+	}
+	if = {
+		limit = { NOT = { has_character_modifier = kehillah_yeshiva_lamdan_modifier } }
+		add_character_modifier = kehillah_yeshiva_lamdan_modifier
+	}
+	debug_log = "kehillah_yeshiva_lamdan_effect: a student went home a Lamdan"
+}
+
+# Scope: the courtier sent; scope:actor the Kehillah leader. From
+# kehillah_send_to_yeshiva_interaction.
+kehillah_yeshiva_send_effect = {
+	if = {
+		limit = { has_character_flag = kehillah_yeshiva_kept_home }
+		remove_character_flag = kehillah_yeshiva_kept_home
+	}
+	scope:actor.primary_title = { save_scope_as = kehillah_enroll_title }
+	kehillah_yeshiva_enroll_effect = yes
+}
+
+# Scope: the student; scope:actor the Kehillah leader. From
+# kehillah_keep_home_from_yeshiva_interaction. He keeps his quarters and
+# study (as any withdrawal), and the tick no longer enrols him on its own.
+kehillah_yeshiva_keep_home_effect = {
+	kehillah_yeshiva_withdraw_effect = yes
+	add_character_flag = kehillah_yeshiva_kept_home
 }
 
 # kehillah_yeshiva_travel_to_effect RETIRED 2026-11-16: a one-way trip

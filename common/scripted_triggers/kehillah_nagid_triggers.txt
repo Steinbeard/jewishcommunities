@@ -46,11 +46,19 @@ kehillah_nagid_personally_qualified_trigger = {
 }
 
 # Scope: a Kehillah leader. May hold, or go on holding, the office of
-# the realm they live in: personally qualified, the realm's seat, the
-# realm has the office, and the community's Standing is at least Healthy.
+# the realm they live in: personally qualified and the realm's seat (or
+# the confirmed Exilarch, anywhere in his host's realm), the realm has the
+# office, and the community's Standing is at least Healthy.
 kehillah_nagid_can_hold_trigger = {
-	kehillah_nagid_personally_qualified_trigger = yes
-	kehillah_is_realm_seat_trigger = yes
+	OR = {
+		AND = {
+			kehillah_nagid_personally_qualified_trigger = yes
+			kehillah_is_realm_seat_trigger = yes
+		}
+		# The Exilarch is Nagid of his host's realm wherever his community
+		# lies in it (the Exilarchate spec, section 11.3).
+		kehillah_exilarch_nagid_trigger = yes
+	}
 	domicile.domicile_location.county.holder.top_liege ?= { kehillah_realm_has_nagid_office_trigger = yes }
 	primary_title ?= { kehillah_standing_value >= kehillah_nagid_retain_standing }
 }

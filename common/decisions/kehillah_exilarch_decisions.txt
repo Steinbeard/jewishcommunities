@@ -1,0 +1,143 @@
+﻿# =====================================================================
+# THE EXILARCHATE -- 2026-12-06 (docs/spec/2026-12-06-exilarchate-and-
+# geonim.md sections 4 and 6). Replace Press the Exilarch Claim
+# (kehillah_press_exilarch_claim_decision), which Daniel found flat.
+#
+#   kehillah_restore_exilarchate_decision  a Davidic prince who leads a
+#       community, under a caliph or as the Head of the Jews of an empire,
+#       asks his host to name him Exilarch (section 11). The Geonim must
+#       not stand against him. He pays now, goes to court (or writes:
+#       kehillah_exilarch.0040 for a player), and the host hears him there
+#       (kehillah_exilarch.0002); refused, his gold is returned.
+#   kehillah_house_of_david_decision  the House of David: who will
+#       succeed the Exilarch, and the viewer's own vote (kehillah_
+#       exilarch.0010).
+# =====================================================================
+
+kehillah_restore_exilarchate_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
+	}
+	decision_group_type = major
+	sort_order = 87
+	ai_check_interval = 24
+
+	is_shown = {
+		has_trait = ben_david
+		is_male = yes
+		faith = faith:rabbinic_faith
+		government_has_flag = government_is_kehillah
+		primary_title ?= { is_kehillah_title_trigger = yes }
+		NOT = { kehillah_exilarch_exists_trigger = yes }
+	}
+
+	is_valid_showing_failures_only = {
+		is_adult = yes
+		is_imprisoned = no
+		is_incapable = no
+	}
+
+	is_valid = {
+		custom_description = {
+			text = kehillah_restore_exilarchate_not_pending_tt
+			NOT = { exists = global_var:kehillah_exilarchate_pending }
+		}
+		custom_description = {
+			text = kehillah_restore_exilarchate_host_tt
+			OR = {
+				kehillah_exilarch_under_caliph_trigger = yes
+				AND = {
+					kehillah_is_nagid_trigger = yes
+					domicile.domicile_location.county.holder.top_liege ?= { highest_held_title_tier >= tier_empire }
+				}
+			}
+		}
+		custom_description = {
+			text = kehillah_restore_exilarchate_willing_tt
+			save_temporary_scope_as = kehillah_exilarch_seeker
+			OR = {
+				primary_title.title_capital_county.holder ?= {
+					OR = {
+						AND = {
+							kehillah_is_caliph_trigger = yes
+							kehillah_exilarch_host_willing_trigger = yes
+						}
+						any_liege_or_above = {
+							kehillah_is_caliph_trigger = yes
+							kehillah_exilarch_host_willing_trigger = yes
+						}
+					}
+				}
+				AND = {
+					NOT = { kehillah_exilarch_under_caliph_trigger = yes }
+					kehillah_is_nagid_trigger = yes
+					domicile.domicile_location.county.holder.top_liege ?= { kehillah_exilarch_host_willing_trigger = yes }
+				}
+			}
+		}
+		custom_description = {
+			text = kehillah_restore_exilarchate_geonim_tt
+			kehillah_exilarch_geonim_accept_trigger = yes
+		}
+		custom_description = {
+			text = kehillah_restore_exilarchate_refused_tt
+			NOT = { has_variable = kehillah_exilarch_refused }
+		}
+		custom_description = {
+			text = kehillah_restore_exilarchate_healthy_tt
+			kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold }
+		}
+	}
+
+	cost = {
+		treasury_or_gold = kehillah_exilarch_restore_gold_value
+		prestige = kehillah_exilarch_restore_prestige_value
+	}
+
+	effect = {
+		custom_tooltip = kehillah_restore_exilarchate_effect_tt
+		custom_tooltip = kehillah_restore_exilarchate_audience_tt
+		hidden_effect = {
+			set_variable = { name = kehillah_exilarch_restore_paid value = kehillah_exilarch_restore_gold_value }
+			kehillah_exilarch_seek_confirmation_effect = { MODE = restored }
+		}
+	}
+
+	ai_potential = {
+		is_ai = yes
+		has_trait = ben_david
+	}
+
+	ai_will_do = {
+		base = 60
+		modifier = { add = 30 has_trait = ambitious }
+		modifier = { add = 20 primary_title ?= { kehillah_is_exilarch_seat_trigger = yes } }
+		modifier = { add = -40 has_trait = content }
+		modifier = { add = -30 has_trait = humble }
+	}
+}
+
+kehillah_house_of_david_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+	}
+	decision_group_type = major
+	sort_order = 88
+
+	is_shown = {
+		kehillah_exilarch_exists_trigger = yes
+		OR = {
+			kehillah_is_exilarch_trigger = yes
+			kehillah_exilarch_is_elector_now_trigger = yes
+			kehillah_exilarch_is_candidate_now_trigger = yes
+		}
+	}
+
+	effect = {
+		custom_tooltip = kehillah_house_of_david_decision_effect_tt
+		trigger_event = kehillah_exilarch.0010
+	}
+
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
+}

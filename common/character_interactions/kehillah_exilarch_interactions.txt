@@ -1,0 +1,238 @@
+﻿# =====================================================================
+# THE EXILARCH, THE GEONIM AND THE HOUSE OF DAVID, person to person --
+# 2026-12-06 (docs/spec/2026-12-06-exilarchate-and-geonim.md sections 4
+# and 7).
+#
+#   (An elector's vote for the Exilarch's successor is cast in the seat's
+#   Succession view: kehillah_house_of_david_elective.)
+#   kehillah_gaon_withhold_interaction          a Gaon leaves the
+#                                               Exilarch's name out
+#   kehillah_gaon_recognize_interaction         ... and puts it back
+#   kehillah_exilarch_ask_recognition_interaction  the Exilarch courts a
+#                                               Gaon who withholds
+#   kehillah_exilarch_confirm_gaon_interaction  the Exilarch confirms a
+#                                               Gaon he kept waiting
+#   kehillah_gaon_petition_interaction          an unconfirmed Gaon asks,
+#                                               with a gift
+# Player actors only; the AI's side is in kehillah_exilarch.0020 and
+# kehillah_exilarch_geonim_ai_yearly_effect.
+# =====================================================================
+
+kehillah_gaon_withhold_interaction = {
+	icon = excommunication
+	category = interaction_category_hostile
+	common_interaction = no
+	use_diplomatic_range = no
+	desc = kehillah_gaon_withhold_interaction_desc
+	auto_accept = yes
+	cooldown = { years = 1 }
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			kehillah_is_gaon_trigger = yes
+			NOT = { kehillah_gaon_withholds_trigger = yes }
+			NOT = { this = scope:recipient }
+		}
+		scope:recipient = { kehillah_is_exilarch_trigger = yes }
+	}
+
+	on_accept = {
+		scope:actor = {
+			custom_tooltip = kehillah_gaon_withhold_effect_tt
+			kehillah_gaon_set_withholding_effect = { WITHHOLD = yes }
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}
+
+kehillah_gaon_recognize_interaction = {
+	icon = devoted
+	category = interaction_category_diplomacy
+	common_interaction = no
+	use_diplomatic_range = no
+	desc = kehillah_gaon_recognize_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			kehillah_gaon_withholds_trigger = yes
+		}
+		scope:recipient = { kehillah_is_exilarch_trigger = yes }
+	}
+
+	on_accept = {
+		scope:actor = {
+			custom_tooltip = kehillah_gaon_recognize_effect_tt
+			kehillah_gaon_set_withholding_effect = { WITHHOLD = no }
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}
+
+kehillah_exilarch_ask_recognition_interaction = {
+	icon = house_head_request_interaction
+	category = interaction_category_diplomacy
+	common_interaction = no
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_exilarch_ask_recognition_interaction_desc
+	ai_min_reply_days = 3
+	ai_max_reply_days = 10
+	cooldown_against_recipient = { years = 2 }
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			kehillah_is_exilarch_trigger = yes
+		}
+		scope:recipient = { kehillah_gaon_withholds_trigger = yes }
+	}
+
+	ai_accept = {
+		base = -20
+		opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 1 desc = AI_OPINION_REASON }
+		modifier = {
+			add = 20
+			desc = kehillah_exilarch_accept_learned
+			scope:actor = { learning >= 15 }
+		}
+		modifier = {
+			add = 15
+			desc = kehillah_exilarch_accept_alumnus
+			scope:actor.var:kehillah_alma_mater ?= scope:recipient.primary_title
+		}
+		modifier = {
+			add = -20
+			desc = kehillah_exilarch_accept_stubborn
+			scope:recipient = { has_trait = stubborn }
+		}
+		modifier = {
+			add = 15
+			desc = kehillah_exilarch_accept_forgiving
+			scope:recipient = { has_trait = forgiving }
+		}
+	}
+
+	on_accept = {
+		scope:recipient = {
+			kehillah_gaon_set_withholding_effect = { WITHHOLD = no }
+		}
+	}
+
+	on_decline = {
+		scope:actor = {
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_exilarch_rebuffed_t
+				desc = kehillah_news_exilarch_rebuffed_d
+				left_icon = scope:recipient
+			}
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}
+
+kehillah_exilarch_confirm_gaon_interaction = {
+	icon = coronation_interaction
+	category = interaction_category_diplomacy
+	common_interaction = no
+	use_diplomatic_range = no
+	desc = kehillah_exilarch_confirm_gaon_interaction_desc
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			kehillah_is_exilarch_trigger = yes
+		}
+		scope:recipient = {
+			kehillah_is_gaon_trigger = yes
+			kehillah_gaon_unconfirmed_trigger = yes
+		}
+	}
+
+	on_accept = {
+		scope:recipient = { save_scope_as = kehillah_new_gaon }
+		scope:actor = {
+			custom_tooltip = kehillah_exilarch_confirm_gaon_effect_tt
+			kehillah_exilarch_confirm_gaon_effect = yes
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}
+
+kehillah_gaon_petition_interaction = {
+	icon = house_head_request_interaction
+	category = interaction_category_diplomacy
+	common_interaction = no
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_gaon_petition_interaction_desc
+	ai_min_reply_days = 3
+	ai_max_reply_days = 10
+	cooldown_against_recipient = { years = 1 }
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			kehillah_gaon_unconfirmed_trigger = yes
+		}
+		scope:recipient = { kehillah_is_exilarch_trigger = yes }
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			custom_tooltip = {
+				text = kehillah_gaon_petition_gold_tt
+				kehillah_communal_funds_value >= kehillah_gaon_petition_gold
+			}
+		}
+	}
+
+	ai_accept = {
+		base = 10
+		opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 1 desc = AI_OPINION_REASON }
+		modifier = {
+			add = 15
+			desc = kehillah_gaon_petition_accept_gift
+			always = yes
+		}
+		modifier = {
+			add = 15
+			desc = kehillah_gaon_petition_accept_greedy
+			scope:recipient = { has_trait = greedy }
+		}
+		modifier = {
+			add = -25
+			desc = kehillah_gaon_petition_accept_withholds
+			scope:actor = { kehillah_gaon_withholds_trigger = yes }
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			kehillah_pay_communal_funds_effect = { TARGET = scope:recipient AMOUNT = kehillah_gaon_petition_gold }
+			save_scope_as = kehillah_new_gaon
+		}
+		scope:recipient = { kehillah_exilarch_confirm_gaon_effect = yes }
+	}
+
+	on_decline = {
+		scope:actor = {
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_gaon_petition_declined_t
+				desc = kehillah_news_gaon_petition_declined_d
+				left_icon = scope:recipient
+			}
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}

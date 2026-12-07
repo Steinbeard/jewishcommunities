@@ -1,0 +1,375 @@
+﻿# =====================================================================
+# THE KALLAH -- 2026-12-06 (docs/spec/2026-12-06-the-kallah.md).
+# Activity: common/activities/activity_types/kehillah_kallah.txt.
+# Events: events/kehillah_kallah_events.txt. Debug lines start
+# KEHILLAH_KALLAH.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# The rows are seated. Scope: the host; scope:activity saved. Counts who
+# came, notes the host's intent, and opens the seating (.0001).
+# ---------------------------------------------------------------------
+kehillah_kallah_open_gathering_effect = {
+	scope:activity = {
+		progress_activity_phase_after = { days = kehillah_kallah_gathering_days }
+		set_variable = { name = kehillah_kallah_attendance value = kehillah_kallah_attendance_count_value }
+	}
+	set_variable = {
+		name = kehillah_kallah_attendance
+		value = scope:activity.var:kehillah_kallah_attendance
+		days = 180
+	}
+	if = {
+		limit = { has_activity_intent = kehillah_kallah_gifts_intent }
+		set_variable = { name = kehillah_kallah_gifts_intent value = yes days = 180 }
+	}
+	debug_log = "KEHILLAH_KALLAH: the rows are seated"
+	debug_log_scopes = yes
+	trigger_event = kehillah_kallah.0001
+}
+
+# ---------------------------------------------------------------------
+# The close, for the host. Scope: the host; scope:activity saved (the
+# activity's on_complete). The disciples' intent acts now, while the
+# guests are still listed; the rest is the summary event (.0099).
+# ---------------------------------------------------------------------
+kehillah_kallah_host_close_effect = {
+	scope:activity = {
+		set_variable = { name = kehillah_kallah_attendance value = kehillah_kallah_attendance_count_value }
+	}
+	set_variable = {
+		name = kehillah_kallah_attendance
+		value = scope:activity.var:kehillah_kallah_attendance
+		days = 30
+	}
+	if = {
+		limit = { has_activity_intent = kehillah_kallah_expound_intent }
+		set_variable = { name = kehillah_kallah_expounded value = yes days = 30 }
+	}
+	if = {
+		limit = { has_activity_intent = kehillah_kallah_disciples_intent }
+		set_variable = { name = kehillah_kallah_raised_disciples value = yes days = 30 }
+		primary_title = { save_scope_as = kehillah_enroll_title }
+		scope:activity = {
+			ordered_attending_character = {
+				limit = {
+					is_courtier_of = scope:host
+					kehillah_yeshiva_enrollable_trigger = yes
+				}
+				order_by = learning
+				max = kehillah_kallah_disciples_max
+				check_range_bounds = no
+				kehillah_yeshiva_enroll_effect = yes
+			}
+			every_attending_character = {
+				limit = {
+					NOT = { this = scope:host }
+					var:kehillah_alma_mater ?= scope:host.primary_title
+				}
+				add_opinion = {
+					target = scope:host
+					modifier = respect_opinion
+					opinion = kehillah_kallah_disciples_alumni_opinion
+				}
+			}
+		}
+	}
+	add_character_flag = { flag = kehillah_kallah_ai_recently_held days = kehillah_kallah_ai_cooldown_days }
+	debug_log = "KEHILLAH_KALLAH: the Kallah closes"
+	debug_log_scopes = yes
+	trigger_event = kehillah_kallah.0099
+}
+
+# Scope: the host (kehillah_kallah.0099's option). The Kallah's rewards.
+kehillah_kallah_host_rewards_effect = {
+	kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_kallah_fame_value }
+	custom_tooltip = kehillah_kallah_fame_tt
+	# kehillah_change_pillar_effect reads AMOUNT in the title's scope, where
+	# the host's attendance variable is unset: save the number first (live
+	# test 2026-12-06).
+	save_scope_value_as = { name = kk_greatness value = kehillah_kallah_greatness_value }
+	kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kk_greatness }
+	add_prestige = kehillah_kallah_prestige_value
+	if = {
+		limit = { has_variable = kehillah_kallah_raised_disciples }
+		custom_tooltip = kehillah_kallah_disciples_tt
+	}
+	hidden_effect = {
+		remove_variable = kehillah_kallah_expounded
+		remove_variable = kehillah_kallah_raised_disciples
+		remove_variable = kehillah_kallah_gifts_intent
+	}
+}
+
+# ---------------------------------------------------------------------
+# The close, for a guest. Scope: the guest; scope:host and scope:activity
+# saved (the activity's on_complete).
+# ---------------------------------------------------------------------
+kehillah_kallah_guest_close_effect = {
+	# Study: Rabbi XP, more for one who sat in the rows or when the rows
+	# disputed; an enrolled student of this academy gains mastery.
+	save_scope_value_as = {
+		name = kk_xp
+		value = {
+			value = kehillah_kallah_guest_xp
+			if = {
+				limit = { has_activity_intent = kehillah_kallah_rows_intent }
+				add = kehillah_kallah_guest_xp_bonus
+			}
+			if = {
+				limit = { scope:activity = { has_variable = kehillah_kallah_disputation } }
+				add = kehillah_kallah_guest_xp_bonus
+			}
+		}
+	}
+	if = {
+		limit = { var:kehillah_yeshiva_enrolled ?= scope:host.primary_title }
+		kehillah_yeshiva_focus_xp_effect = { XP = scope:kk_xp }
+	}
+	else = {
+		kehillah_add_rabbi_xp_effect = { TRACK = talmudics VALUE = scope:kk_xp }
+	}
+	add_learning_lifestyle_xp = 100
+	add_opinion = {
+		target = scope:host
+		modifier = respect_opinion
+		opinion = kehillah_kallah_guest_opinion
+	}
+	# A community leader: his sages sat in the rows.
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_kallah_leader_greatness }
+		if = {
+			limit = { has_activity_intent = kehillah_kallah_question_intent }
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_kallah_question_stability }
+		}
+	}
+	# Seek the first row: a place among the Allufim.
+	if = {
+		limit = { has_activity_intent = kehillah_kallah_first_row_intent }
+		random = {
+			chance = kehillah_kallah_alluf_chance
+			modifier = { add = 15 learning >= 15 }
+			add_character_modifier = { modifier = kehillah_kallah_alluf_modifier years = 5 }
+			set_variable = { name = kehillah_kallah_named_alluf value = yes days = 30 }
+		}
+		add_prestige = minor_prestige_gain
+	}
+	# Make friends among the rows.
+	if = {
+		limit = { has_activity_intent = kehillah_kallah_make_friends_intent }
+		save_scope_as = kk_friend_seeker
+		scope:activity = {
+			random_attending_character = {
+				limit = {
+					NOT = { this = scope:kk_friend_seeker }
+					NOT = { has_relation_friend = scope:kk_friend_seeker }
+					NOT = { has_relation_rival = scope:kk_friend_seeker }
+					can_set_relation_friend_trigger = { CHARACTER = scope:kk_friend_seeker }
+				}
+				save_scope_as = kk_new_friend
+			}
+		}
+		scope:kk_new_friend ?= {
+			add_opinion = { target = scope:kk_friend_seeker modifier = respect_opinion opinion = 15 }
+			scope:kk_friend_seeker = {
+				add_opinion = { target = scope:kk_new_friend modifier = respect_opinion opinion = 15 }
+			}
+			random = {
+				chance = kehillah_kallah_friend_chance
+				set_relation_friend = { reason = friend_feast_bonding target = scope:kk_friend_seeker }
+			}
+		}
+	}
+	if = {
+		limit = { is_ai = no }
+		trigger_event = kehillah_kallah.0098
+	}
+}
+
+# =====================================================================
+# AI KALLOT, through a landed stand-in (the Bet Din's pattern).
+# =====================================================================
+
+# Scope: an AI Gaon who passes kehillah_kallah_ai_can_host_trigger.
+kehillah_kallah_ai_convene_effect = {
+	save_scope_as = kehillah_kk_ai_leader
+	if = {
+		limit = { is_landed = yes }
+		add_character_flag = { flag = kehillah_kallah_ai_override days = 60 }
+		debug_log = "KEHILLAH_KALLAH AI ATTEMPT direct (landed Gaon)"
+		ai_attempt_to_host_activity = activity_kehillah_kallah
+	}
+	else = {
+		kehillah_bet_din_ai_pick_stand_in_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_bd_ai_stand_in
+				scope:kehillah_bd_ai_stand_in = { NOT = { has_variable = kehillah_kallah_stand_in_for } }
+			}
+			scope:kehillah_bd_ai_stand_in = {
+				set_variable = {
+					name = kehillah_kallah_stand_in_for
+					value = scope:kehillah_kk_ai_leader
+					days = 60
+				}
+				add_character_flag = { flag = kehillah_kallah_ai_override days = 60 }
+				debug_log = "KEHILLAH_KALLAH AI ATTEMPT via stand-in; leader then stand-in follow"
+				scope:kehillah_kk_ai_leader = { debug_log_scopes = no }
+				debug_log_scopes = no
+				ai_attempt_to_host_activity = activity_kehillah_kallah
+			}
+		}
+		else = {
+			debug_log = "KEHILLAH_KALLAH AI NO_STAND_IN"
+			debug_log_scopes = no
+		}
+	}
+}
+
+# The handoff. root = the activity (on_start), scope:host = the stand-in.
+kehillah_kallah_stand_in_handoff_effect = {
+	scope:host = { save_scope_as = kehillah_kk_stand_in }
+	scope:kehillah_kk_stand_in.var:kehillah_kallah_stand_in_for = {
+		save_scope_as = kehillah_kk_ai_leader
+	}
+	if = {
+		limit = {
+			scope:kehillah_kk_ai_leader = {
+				is_alive = yes
+				is_imprisoned = no
+				government_has_flag = government_is_kehillah
+				NOT = { exists = involved_activity }
+				exists = domicile
+				domicile.domicile_location = root.activity_location
+			}
+		}
+		scope:kehillah_kk_ai_leader = { add_to_activity_without_travel = root }
+		set_activity_host = scope:kehillah_kk_ai_leader
+		if = {
+			limit = { scope:kehillah_kk_stand_in = { is_participant_in_activity = root } }
+			scope:kehillah_kk_stand_in = { remove_from_activity = root }
+		}
+		set_variable = { name = kehillah_kallah_via_stand_in value = scope:kehillah_kk_stand_in }
+		set_variable = { name = kehillah_kallah_await_gathering value = yes }
+		scope:kehillah_kk_stand_in = {
+			remove_variable = kehillah_kallah_stand_in_for
+			remove_character_flag = kehillah_kallah_ai_override
+		}
+		scope:kehillah_kk_ai_leader = {
+			kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_kallah_gold_cost_value }
+			trigger_event = kehillah_kallah.0100
+			trigger_event = {
+				id = kehillah_kallah.0101
+				days = kehillah_kallah_stand_in_gathering_days
+			}
+		}
+		if = {
+			limit = { activity_host = scope:kehillah_kk_ai_leader }
+			debug_log = "KEHILLAH_KALLAH AI HANDOFF PASS; leader then stand-in follow"
+		}
+		else = {
+			debug_log = "KEHILLAH_KALLAH AI HANDOFF FAIL host did not change; leader then stand-in follow"
+		}
+		scope:kehillah_kk_ai_leader = { debug_log_scopes = no }
+		scope:kehillah_kk_stand_in = { debug_log_scopes = no }
+	}
+	else = {
+		debug_log = "KEHILLAH_KALLAH AI HANDOFF ABORT the Gaon is unavailable or away"
+		scope:kehillah_kk_stand_in = {
+			remove_variable = kehillah_kallah_stand_in_for
+			remove_character_flag = kehillah_kallah_ai_override
+		}
+		invalidate_activity = root
+	}
+}
+
+# Scope: the AI Gaon, now host (.0100); scope:host and scope:activity
+# saved. His intent, his guests: AI disciples first, then sages and leaders
+# in reach, added outright; players who qualify are invited.
+kehillah_kallah_ai_gather_effect = {
+	random_list = {
+		50 = { set_activity_intent = kehillah_kallah_expound_intent }
+		25 = { set_activity_intent = kehillah_kallah_gifts_intent }
+		25 = { set_activity_intent = kehillah_kallah_disciples_intent }
+	}
+	primary_title ?= {
+		every_in_list = {
+			variable = kehillah_yeshiva_students
+			limit = {
+				is_alive = yes
+				kehillah_kallah_may_attend_trigger = { HOST = scope:host }
+			}
+			add_to_temporary_list = kk_ai_disciples
+		}
+	}
+	every_independent_ruler = {
+		limit = {
+			NOT = { this = scope:host }
+			kehillah_kallah_in_reach_trigger = { HOST = scope:host }
+			kehillah_kallah_may_attend_trigger = { HOST = scope:host }
+		}
+		add_to_temporary_list = kk_ai_reach
+		every_courtier = {
+			limit = {
+				has_trait = kehillah_rabbi_trait
+				kehillah_kallah_may_attend_trigger = { HOST = scope:host }
+			}
+			add_to_temporary_list = kk_ai_reach
+		}
+	}
+	every_in_list = {
+		list = kk_ai_disciples
+		limit = { kehillah_kallah_ai_guest_candidate_trigger = yes }
+		add_to_temporary_list = kk_ai_chosen
+	}
+	ordered_in_list = {
+		list = kk_ai_reach
+		limit = {
+			kehillah_kallah_ai_guest_candidate_trigger = yes
+			NOT = { is_in_list = kk_ai_chosen }
+		}
+		order_by = learning
+		max = kehillah_kallah_ai_forced_guests
+		check_range_bounds = no
+		add_to_temporary_list = kk_ai_chosen
+	}
+	ordered_in_list = {
+		list = kk_ai_chosen
+		order_by = learning
+		max = kehillah_kallah_ai_forced_guests
+		check_range_bounds = no
+		kehillah_kallah_ai_add_guest_effect = yes
+	}
+	# Players: disciples, those in reach, the Exilarch and the Geonim.
+	every_player = {
+		limit = {
+			NOT = { exists = involved_activity }
+			kehillah_kallah_may_attend_trigger = { HOST = scope:host }
+			OR = {
+				kehillah_kallah_disciple_trigger = { HOST = scope:host }
+				kehillah_kallah_in_reach_trigger = { HOST = scope:host }
+				has_title = title:d_kehillah_exilarchate
+				kehillah_is_gaon_trigger = yes
+				AND = {
+					has_trait = kehillah_rabbi_trait
+					in_diplomatic_range = scope:host
+				}
+			}
+		}
+		invite_to_activity = scope:activity
+		debug_log = "KEHILLAH_KALLAH AI INVITE player invited; player follows"
+		debug_log_scopes = no
+	}
+}
+
+# Scope: an AI guest; scope:activity saved.
+kehillah_kallah_ai_add_guest_effect = {
+	if = {
+		limit = { location = scope:activity.activity_location }
+		add_to_activity_without_travel = scope:activity
+	}
+	else = {
+		add_to_activity = scope:activity
+	}
+}

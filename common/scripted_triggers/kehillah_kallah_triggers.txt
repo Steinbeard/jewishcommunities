@@ -1,0 +1,71 @@
+﻿# =====================================================================
+# THE KALLAH -- 2026-12-06 (docs/spec/2026-12-06-the-kallah.md).
+# =====================================================================
+
+# Scope: a character. May hold a Kallah: a Gaon (the Rabbanite leader of a
+# community whose yeshiva bears the geonic mark), adult and free.
+kehillah_kallah_can_host_trigger = {
+	government_has_flag = government_is_kehillah
+	kehillah_is_gaon_trigger = yes
+	is_adult = yes
+	is_imprisoned = no
+}
+
+# Scope: an AI Gaon. May hold a Kallah this year (the yearly pulse).
+kehillah_kallah_ai_can_host_trigger = {
+	is_ai = yes
+	kehillah_kallah_can_host_trigger = yes
+	kehillah_no_crisis_blocks_hosting_trigger = yes
+	NOT = { has_character_flag = kehillah_kallah_ai_recently_held }
+	NOT = { exists = involved_activity }
+	is_travelling = no
+	exists = domicile
+	location = domicile.domicile_location
+	kehillah_communal_funds_value >= kehillah_kallah_gold_cost_value
+}
+
+# Scope: a character. May come to HOST's Kallah: a Jew of the host's faith,
+# adult and free.
+kehillah_kallah_may_attend_trigger = {
+	NOT = { this = $HOST$ }
+	is_jewish_character_trigger = yes
+	faith = $HOST$.faith
+	is_adult = yes
+	is_imprisoned = no
+}
+
+# Scope: a character. A disciple of HOST's academy: enrolled there, or
+# studied there.
+kehillah_kallah_disciple_trigger = {
+	exists = $HOST$.primary_title
+	OR = {
+		var:kehillah_yeshiva_enrolled ?= $HOST$.primary_title
+		var:kehillah_alma_mater ?= $HOST$.primary_title
+	}
+}
+
+# Scope: a Kehillah leader. His community lies in the reach of HOST's
+# academy (HOST: a saved scope).
+kehillah_kallah_in_reach_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	exists = $HOST$.primary_title
+	primary_title = {
+		save_temporary_scope_as = kehillah_kallah_reach_asker
+	}
+	$HOST$.primary_title = { save_temporary_scope_as = kehillah_kallah_reach_seat }
+	scope:kehillah_kallah_reach_asker = {
+		kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_kallah_reach_seat }
+	}
+}
+
+# Scope: an AI character. Free to be added to an AI Kallah.
+kehillah_kallah_ai_guest_candidate_trigger = {
+	is_ai = yes
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	NOT = { exists = involved_activity }
+	is_travelling = no
+	exists = location
+}
