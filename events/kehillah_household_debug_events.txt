@@ -33,11 +33,15 @@ kehillah_household_debug.1 = {
 				debug_log = "kehillah_household_debug.1: FLOOR PASS at least two households"
 			}
 			else = { debug_log = "kehillah_household_debug.1: FLOOR FAIL fewer than two households" }
+			# 2026-12-07: the synagogue's room is gone; report crowding by work.
 			if = {
-				limit = { kehillah_household_count_value <= kehillah_household_cap_value }
-				debug_log = "kehillah_household_debug.1: CAP PASS count within cap"
+				limit = { kehillah_household_crowded_trigger = no }
+				debug_log = "kehillah_household_debug.1: CROWDED no (idle adults within what the community carries)"
 			}
-			else = { debug_log = "kehillah_household_debug.1: CAP OVER count above cap (departures will trim it)" }
+			else = { debug_log = "kehillah_household_debug.1: CROWDED yes (too many without work; newcomers turned away)" }
+			holder = {
+				debug_log = "kehillah_household_debug.1: idle [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')] tolerated [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_tolerated_value')] excess [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_excess_value')]"
+			}
 			if = {
 				limit = { any_in_list = { variable = kehillah_households this = root.house } }
 				debug_log = "kehillah_household_debug.1: LEADER-HOUSE FAIL leader's own house is registered"
@@ -476,7 +480,7 @@ kehillah_household_debug.14 = {
 			limit = { kehillah_quarter_has_room_trigger = yes }
 			debug_log = "kehillah_household_debug.14: ROOM yes (yearly roll runs)"
 		}
-		else = { debug_log = "kehillah_household_debug.14: ROOM no (yearly roll skipped: courtiers at capacity)" }
+		else = { debug_log = "kehillah_household_debug.14: ROOM no (yearly roll skipped: too many without work)" }
 		primary_title = {
 			every_in_list = {
 				variable = kehillah_households
