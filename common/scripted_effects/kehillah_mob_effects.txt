@@ -969,15 +969,31 @@ kehillah_pogrom_effect = {
 			limit = { scope:kehillah_pogrom_title = { has_variable = kehillah_mob_scattered } }
 			kehillah_pogrom_plunder_one_effect = yes
 		}
+		# 2026-12-06: the mob also wrecks the Quarter's internal upgrades (annexes).
+		if = {
+			limit = { scope:kehillah_pogrom_severity >= kehillah_pogrom_wreck_annex_at }
+			kehillah_pogrom_wreck_annex_effect = yes
+		}
 		if = {
 			limit = { scope:kehillah_pogrom_severity >= 60 }
 			kehillah_pogrom_burn_synagogue_effect = yes
+		}
+		if = {
+			limit = { scope:kehillah_pogrom_severity >= kehillah_pogrom_wreck_second_annex_at }
+			kehillah_pogrom_wreck_annex_effect = yes
 		}
 		if = {
 			limit = { scope:kehillah_pogrom_severity >= 85 }
 			kehillah_pogrom_burn_learning_effect = yes
 		}
 	}
+	# 2026-12-06 (Daniel: "I haven't seen crises actually destroy or degrade any community
+	# buildings"): the title's record of the Quarter (kq_* variables, kehillah_record_quarter_effect)
+	# is what succession rebuilds the next leader's Quarter from, and it was only ever written when a
+	# building COMPLETED. A pogrom lowered the buildings but left the record at the old tiers, so the
+	# next succession (often this very night: an AI leader may fall) rebuilt everything that burned.
+	# Re-write the record from the damaged Quarter, and let the host-map district follow.
+	kehillah_pogrom_rerecord_quarter_effect = yes
 
 	# The treasury.
 	if = {
@@ -1053,7 +1069,6 @@ kehillah_pogrom_plunder_one_effect = {
 		10 = {
 			trigger = {
 				OR = {
-					has_domicile_building = kehillah_countinghouse_01
 					has_domicile_building = kehillah_countinghouse_02
 					has_domicile_building = kehillah_countinghouse_03
 				}
@@ -1063,7 +1078,6 @@ kehillah_pogrom_plunder_one_effect = {
 		10 = {
 			trigger = {
 				OR = {
-					has_domicile_building = kehillah_market_stalls_01
 					has_domicile_building = kehillah_market_stalls_02
 					has_domicile_building = kehillah_market_stalls_03
 				}
@@ -1073,7 +1087,6 @@ kehillah_pogrom_plunder_one_effect = {
 		10 = {
 			trigger = {
 				OR = {
-					has_domicile_building = kehillah_workshops_01
 					has_domicile_building = kehillah_workshops_02
 					has_domicile_building = kehillah_workshops_03
 				}
@@ -1083,7 +1096,6 @@ kehillah_pogrom_plunder_one_effect = {
 		10 = {
 			trigger = {
 				OR = {
-					has_domicile_building = kehillah_bankers_row_01
 					has_domicile_building = kehillah_bankers_row_02
 					has_domicile_building = kehillah_bankers_row_03
 				}
@@ -1093,7 +1105,6 @@ kehillah_pogrom_plunder_one_effect = {
 		10 = {
 			trigger = {
 				OR = {
-					has_domicile_building = kehillah_funduq_01
 					has_domicile_building = kehillah_funduq_02
 					has_domicile_building = kehillah_funduq_03
 				}
@@ -1105,6 +1116,9 @@ kehillah_pogrom_plunder_one_effect = {
 }
 
 # Scope: a domicile. The synagogue is burned (one tier).
+# 2026-12-06: never below the first tier. The Synagogue is the Quarter's main building and the host
+# of its internal annexes (mikvah, scribes, Bet Din chamber, genizah); destroying it outright would
+# orphan them. A tier-1 synagogue is gutted, not razed: nothing is lowered.
 kehillah_pogrom_burn_synagogue_effect = {
 	if = {
 		limit = { has_domicile_building = kehillah_synagogue_05 }
@@ -1126,25 +1140,25 @@ kehillah_pogrom_burn_synagogue_effect = {
 		lower_domicile_building_no_refund = kehillah_synagogue_02
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
 	}
-	else_if = {
-		limit = { has_domicile_building = kehillah_synagogue_01 }
-		lower_domicile_building_no_refund = kehillah_synagogue_01
-		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
-	}
 }
 
 # Scope: a domicile. The house of study or the scribes' workshop burns.
+# 2026-12-06: the house of study is a five-tier chain (it used to be read as three, so a Beit
+# Midrash at tier 4 or 5 never burned); it is lowered one tier but never razed, since it hosts the
+# learning annexes. A tier-1 scribes' workshop is removed, not lowered: as an internal annex its
+# previous_building is the Synagogue, so lowering it is not a step down its own chain.
 kehillah_pogrom_burn_learning_effect = {
 	random_list = {
 		10 = {
 			trigger = {
 				OR = {
-					has_domicile_building = kehillah_beit_midrash_01
 					has_domicile_building = kehillah_beit_midrash_02
 					has_domicile_building = kehillah_beit_midrash_03
+					has_domicile_building = kehillah_beit_midrash_04
+					has_domicile_building = kehillah_beit_midrash_05
 				}
 			}
-			kehillah_pogrom_lower_three_effect = { B = kehillah_beit_midrash }
+			kehillah_pogrom_lower_five_effect = { B = kehillah_beit_midrash }
 			# 2026-11-20 (Wall and Gates): a Strong Room hides the books.
 			if = {
 				limit = {
@@ -1163,14 +1177,7 @@ kehillah_pogrom_burn_learning_effect = {
 					has_domicile_building = kehillah_sofer_workshop_02
 				}
 			}
-			if = {
-				limit = { has_domicile_building = kehillah_sofer_workshop_02 }
-				lower_domicile_building_no_refund = kehillah_sofer_workshop_02
-			}
-			else = {
-				lower_domicile_building_no_refund = kehillah_sofer_workshop_01
-			}
-			scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+			kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_sofer_workshop }
 			# 2026-11-20 (Wall and Gates): a Strong Room hides the books.
 			if = {
 				limit = {
@@ -1186,7 +1193,9 @@ kehillah_pogrom_burn_learning_effect = {
 	}
 }
 
-# Scope: a domicile. Lower the highest tier of a three-tier chain B.
+# Scope: a domicile. Lower the highest tier of a three-tier chain B, never below the first: every
+# such chain (counting-house, market stalls, workshops, Bankers' Row, Funduq) hosts internal
+# annexes, which a razed host would orphan (2026-12-06).
 kehillah_pogrom_lower_three_effect = {
 	if = {
 		limit = { has_domicile_building = $B$_03 }
@@ -1198,10 +1207,195 @@ kehillah_pogrom_lower_three_effect = {
 		lower_domicile_building_no_refund = $B$_02
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
 	}
+}
+
+# Scope: a domicile. The same for a five-tier chain B (2026-12-06, the house of study).
+kehillah_pogrom_lower_five_effect = {
+	if = {
+		limit = { has_domicile_building = $B$_05 }
+		lower_domicile_building_no_refund = $B$_05
+		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
+	else_if = {
+		limit = { has_domicile_building = $B$_04 }
+		lower_domicile_building_no_refund = $B$_04
+		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
+	else_if = {
+		limit = { has_domicile_building = $B$_03 }
+		lower_domicile_building_no_refund = $B$_03
+		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
+	else_if = {
+		limit = { has_domicile_building = $B$_02 }
+		lower_domicile_building_no_refund = $B$_02
+		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# 2026-12-06: the Quarter's internal upgrades (annexes) are wrecked.
+#
+# Scope: a domicile. One annex the Quarter has, chosen at random, is wrecked: a two-tier annex
+# loses its upper tier, a one-tier annex (or a two-tier one at its first tier) is destroyed. The
+# first tier is removed with remove_domicile_building_no_refund, never lowered: an annex's first
+# tier names its host (the Synagogue, the counting-house ...) as previous_building, so "lowering" it
+# would not step down its own chain. Annexes have no dependants of their own, so removing one
+# orphans nothing. The list is common/domiciles/buildings/kehillah_domicile_buildings.txt's
+# slot_type = internal buildings; keep it in step.
+# ---------------------------------------------------------------------
+
+kehillah_pogrom_wreck_one_annex_effect = {
+	if = {
+		limit = { has_domicile_building = $B$ }
+		remove_domicile_building_no_refund = $B$
+		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
+}
+
+kehillah_pogrom_wreck_two_annex_effect = {
+	if = {
+		limit = { has_domicile_building = $B$_02 }
+		lower_domicile_building_no_refund = $B$_02
+		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
 	else_if = {
 		limit = { has_domicile_building = $B$_01 }
-		lower_domicile_building_no_refund = $B$_01
+		remove_domicile_building_no_refund = $B$_01
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+	}
+}
+
+kehillah_pogrom_wreck_annex_effect = {
+	random_list = {
+		# Two-tier annexes.
+		10 = { trigger = { OR = { has_domicile_building = kehillah_mikvah_01 has_domicile_building = kehillah_mikvah_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_mikvah } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_slaughterhouse_01 has_domicile_building = kehillah_slaughterhouse_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_slaughterhouse } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_winery_01 has_domicile_building = kehillah_winery_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_winery } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_dyers_01 has_domicile_building = kehillah_trade_dyers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_dyers } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_silk_weavers_01 has_domicile_building = kehillah_trade_silk_weavers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_silk_weavers } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_goldsmiths_01 has_domicile_building = kehillah_trade_goldsmiths_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_goldsmiths } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_tanners_01 has_domicile_building = kehillah_trade_tanners_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_tanners } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_glassmakers_01 has_domicile_building = kehillah_trade_glassmakers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_glassmakers } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_clothiers_01 has_domicile_building = kehillah_trade_clothiers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_clothiers } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_apothecaries_01 has_domicile_building = kehillah_trade_apothecaries_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_apothecaries } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_orchard_01 has_domicile_building = kehillah_trade_orchard_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_orchard } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_olive_press_01 has_domicile_building = kehillah_trade_olive_press_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_olive_press } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_beekeepers_01 has_domicile_building = kehillah_trade_beekeepers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_beekeepers } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_fishers_01 has_domicile_building = kehillah_trade_fishers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_fishers } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_dairy_01 has_domicile_building = kehillah_trade_dairy_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_dairy } }
+		10 = { trigger = { OR = { has_domicile_building = kehillah_trade_parchment_makers_01 has_domicile_building = kehillah_trade_parchment_makers_02 } } kehillah_pogrom_wreck_two_annex_effect = { B = kehillah_trade_parchment_makers } }
+		# One-tier annexes.
+		10 = { trigger = { has_domicile_building = kehillah_bet_din_chamber_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_bet_din_chamber_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_genizah_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_genizah_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_book_room_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_book_room_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_kollel_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_kollel_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_students_hall_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_students_hall_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_responsa_office_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_responsa_office_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_copyists_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_copyists_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_pinkas_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_pinkas_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_tax_assessors_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_tax_assessors_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_archive_privileges_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_archive_privileges_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_kuppah_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_kuppah_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_tamchui_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_tamchui_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_hostel_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_hostel_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_burial_society_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_burial_society_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_matzah_bakery_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_matzah_bakery_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_town_sales_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_town_sales_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_bond_chest_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_bond_chest_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_pledge_store_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_pledge_store_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_court_jew_office_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_court_jew_office_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_diaspora_network_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_diaspora_network_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_fair_stalls_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_fair_stalls_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_watch_house_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_watch_house_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_strong_room_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_strong_room_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_refuge_tower_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_refuge_tower_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_spice_sellers_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_spice_sellers_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_curtain_makers_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_curtain_makers_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_tailors_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_tailors_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_shoemakers_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_shoemakers_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_chandlers_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_chandlers_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_bookbinders_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_bookbinders_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_soap_makers_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_soap_makers_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_metalsmiths_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_metalsmiths_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_carpenters_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_carpenters_01 } }
+		10 = { trigger = { has_domicile_building = kehillah_trade_stonemasons_01 } kehillah_pogrom_wreck_one_annex_effect = { B = kehillah_trade_stonemasons_01 } }
+		1 = {}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 2026-12-06: after the damage, the title's record of the Quarter is written again.
+#
+# Scope: the struck community's leader. kehillah_record_quarter_effect only ever SETS a track's
+# variable when a building of that track stands; it never clears one. So each track the pogrom
+# could touch is forgotten first, and the record then writes back exactly what still stands.
+# Guarded on the Synagogue: a real Quarter always keeps at least its first tier (the pogrom never
+# razes it), so a domicile without one is not the community's Quarter and must not overwrite the
+# community's record.
+# ---------------------------------------------------------------------
+
+kehillah_pogrom_forget_track_effect = {
+	if = {
+		limit = { has_variable = $VAR$ }
+		remove_variable = $VAR$
+	}
+}
+
+kehillah_pogrom_rerecord_quarter_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			exists = primary_title
+			domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_01 }
+		}
+		primary_title = {
+			kehillah_pogrom_forget_track_effect = { VAR = kq_synagogue }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_bet_din_chamber }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_genizah }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_beit_midrash }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_book_room }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_kollel }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_students_hall }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_responsa_office }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_copyists }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_countinghouse }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_pinkas }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_tax_assessors }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_archive_privileges }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_mikvah }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_kuppah }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_tamchui }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_hostel }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_burial_society }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_sofer_workshop }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_market_stalls }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_matzah_bakery }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_town_sales }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_workshops }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_slaughterhouse }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_winery }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_dyers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_silk_weavers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_goldsmiths }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_tanners }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_glassmakers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_clothiers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_apothecaries }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_bankers_row }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_bond_chest }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_pledge_store }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_court_jew_office }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_funduq }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_diaspora_network }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_fair_stalls }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_watch_house }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_strong_room }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_refuge_tower }
+		}
+		kehillah_record_quarter_effect = yes
+		kehillah_quarter_mirror_sync_effect = yes
+		debug_log = "kehillah_pogrom_rerecord_quarter_effect: buildings lost [THIS.Char.MakeScope.Var('kehillah_pogrom_buildings').GetValue]; Quarter record rewritten"
 	}
 }
 

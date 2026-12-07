@@ -1,0 +1,40 @@
+﻿namespace = kehillah_pd_debug
+# 2026-12-06: console-only probes for a pogrom's damage to the Quarter (kehillah_pogrom_effect's
+# domicile block). Run on a Kehillah leader, ON A TEST SAVE: .2 really wrecks buildings.
+# Lines go to debug.log ("PDAMAGE ...").
+#   event kehillah_pd_debug.1  report the title's Quarter record (the tiers succession rebuilds)
+#   (run .1 first, for the record before the strike)
+#   event kehillah_pd_debug.2  strike the Quarter at severity 100 (plunder, two annexes, synagogue,
+#                              learning), rewrite the record, then .1. Compare the record with the
+#                              Quarter view: they must agree, and both must be lower than before.
+
+kehillah_pd_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= {
+			debug_log = "PDAMAGE record: synagogue [THIS.Title.MakeScope.Var('kq_synagogue').GetValue|0] beit_midrash [THIS.Title.MakeScope.Var('kq_beit_midrash').GetValue|0] countinghouse [THIS.Title.MakeScope.Var('kq_countinghouse').GetValue|0] market_stalls [THIS.Title.MakeScope.Var('kq_market_stalls').GetValue|0] workshops [THIS.Title.MakeScope.Var('kq_workshops').GetValue|0] mikvah [THIS.Title.MakeScope.Var('kq_mikvah').GetValue|0] sofer [THIS.Title.MakeScope.Var('kq_sofer_workshop').GetValue|0] kuppah [THIS.Title.MakeScope.Var('kq_kuppah').GetValue|0] bet_din_chamber [THIS.Title.MakeScope.Var('kq_bet_din_chamber').GetValue|0] genizah [THIS.Title.MakeScope.Var('kq_genizah').GetValue|0]"
+		}
+	}
+}
+
+kehillah_pd_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_pogrom_victim
+		primary_title = { save_scope_as = kehillah_pogrom_title }
+		save_scope_value_as = { name = kehillah_pogrom_severity value = 100 }
+		set_variable = { name = kehillah_pogrom_buildings value = 0 }
+		domicile ?= {
+			kehillah_pogrom_plunder_one_effect = yes
+			kehillah_pogrom_wreck_annex_effect = yes
+			kehillah_pogrom_burn_synagogue_effect = yes
+			kehillah_pogrom_wreck_annex_effect = yes
+			kehillah_pogrom_burn_learning_effect = yes
+		}
+		kehillah_pogrom_rerecord_quarter_effect = yes
+		debug_log = "PDAMAGE struck at severity 100: [THIS.Char.MakeScope.Var('kehillah_pogrom_buildings').GetValue|0] buildings lost"
+		trigger_event = kehillah_pd_debug.1
+	}
+}
