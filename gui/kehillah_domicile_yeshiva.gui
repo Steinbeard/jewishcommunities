@@ -1,0 +1,124 @@
+﻿# =====================================================================
+# THE YESHIVA PANEL -- the community's yeshiva as its own side panel of the
+# domicile window, beside the Library and Households. 2026-12-07 (Daniel:
+# "Yeshivas should have their own domicile pane separate from the library,
+# and should only show if the kehillah has a yeshiva").
+#
+# Before this, the same content was a "Yeshiva" page behind a Books/Yeshiva
+# tab bar inside kehillah_library_body (V29 sections 9-10, 2026-10-11). The
+# body below is that page moved here unchanged, less its title line: the
+# panel's header now carries the yeshiva's name.
+#
+# Instanced by gui/window_domicile.gui (kehillah_domicile_attached_yeshiva).
+# Datacontexts set by the instance: Character = the community's leader,
+# Title = their primary title.
+# =====================================================================
+
+types KehillahYeshiva
+{
+	### Renown, who heads it, what it teaches, and its students. All text --
+	### script values and custom loc on the community leader.
+	type kehillah_yeshiva_body = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		spacing = 2
+		ignoreinvisible = yes
+
+		widget = { size = { 4 6 } }
+		### Renown carries the Greatness note as a hover, not a line of
+		### its own; the student count lives in the Students heading.
+		text_single = {
+			text = "KEHILLAH_YESHIVA_RENOWN_LINE"
+			tooltip = "KEHILLAH_YESHIVA_GREATNESS_NOTE"
+		}
+		text_single = {
+			text = "KEHILLAH_YESHIVA_HEAD_LINE"
+		}
+		widget = { size = { 4 8 } }
+		divider_light = {
+			layoutpolicy_horizontal = expanding
+		}
+		### What it teaches. Another community's: a line of text. Your
+		### own: vanilla's filter-row buttons (button_standard_list,
+		### jomini_achievements_window.gui), clickable when the head can
+		### teach that subject (V29 section 11.3). The current focus is
+		### disabled, and a disabled button never shows `down` (live
+		### 2026-10-12: all three looked alike), so each button's TEXT
+		### carries its state -- bright for the current focus, plain for
+		### one you can switch to, grey for one you cannot -- and its
+		### tooltip opens with a status line.
+		text_single = {
+			visible = "[Not( Character.IsLocalPlayer )]"
+			text = "KEHILLAH_YESHIVA_PANEL_FOCUS"
+		}
+		text_single = {
+			visible = "[Character.IsLocalPlayer]"
+			default_format = "#high"
+			text = "KEHILLAH_YESHIVA_FOCUS_LABEL"
+		}
+		hbox = {
+			visible = "[Character.IsLocalPlayer]"
+			layoutpolicy_horizontal = expanding
+			spacing = 4
+
+			button_standard_list = {
+				size = { 160 28 }
+				text = "[Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_is_talmudics' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_TALMUDICS_ON' ), Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_talmudics' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_TALMUDICS' ), Localize( 'KEHILLAH_YESHIVA_FOCUS_TALMUDICS_OFF' ) ) )]"
+				tooltip = "[Concatenate( Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_is_talmudics' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_ON' ), Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_talmudics' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_CAN' ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_CANNOT' ) ) ), Localize( 'KEHILLAH_YESHIVA_FOCUS_TALMUDICS_TT' ) )]"
+				down = "[GetScriptedGui( 'kehillah_yeshiva_focus_is_talmudics' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				enabled = "[GetScriptedGui( 'kehillah_yeshiva_focus_talmudics' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				onclick = "[GetScriptedGui( 'kehillah_yeshiva_focus_talmudics' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+			button_standard_list = {
+				size = { 160 28 }
+				text = "[Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_is_parshanut' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_PARSHANUT_ON' ), Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_parshanut' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_PARSHANUT' ), Localize( 'KEHILLAH_YESHIVA_FOCUS_PARSHANUT_OFF' ) ) )]"
+				tooltip = "[Concatenate( Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_is_parshanut' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_ON' ), Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_parshanut' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_CAN' ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_CANNOT' ) ) ), Localize( 'KEHILLAH_YESHIVA_FOCUS_PARSHANUT_TT' ) )]"
+				down = "[GetScriptedGui( 'kehillah_yeshiva_focus_is_parshanut' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				enabled = "[GetScriptedGui( 'kehillah_yeshiva_focus_parshanut' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				onclick = "[GetScriptedGui( 'kehillah_yeshiva_focus_parshanut' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+			button_standard_list = {
+				size = { 160 28 }
+				text = "[Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_is_hashkafa' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_HASHKAFA_ON' ), Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_hashkafa' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_HASHKAFA' ), Localize( 'KEHILLAH_YESHIVA_FOCUS_HASHKAFA_OFF' ) ) )]"
+				tooltip = "[Concatenate( Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_is_hashkafa' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_ON' ), Select_CString( GetScriptedGui( 'kehillah_yeshiva_focus_hashkafa' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_CAN' ), Localize( 'KEHILLAH_YESHIVA_FOCUS_STATUS_CANNOT' ) ) ), Localize( 'KEHILLAH_YESHIVA_FOCUS_HASHKAFA_TT' ) )]"
+				down = "[GetScriptedGui( 'kehillah_yeshiva_focus_is_hashkafa' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				enabled = "[GetScriptedGui( 'kehillah_yeshiva_focus_hashkafa' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				onclick = "[GetScriptedGui( 'kehillah_yeshiva_focus_hashkafa' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+		}
+		### The students (V29 section 10.4), by portrait -- vanilla's own
+		### list-of-characters pattern (window_situation_list.gui).
+		widget = { size = { 4 8 } }
+		divider_light = {
+			layoutpolicy_horizontal = expanding
+			visible = "[DataModelHasItems( Title.MakeScope.GetList( 'kehillah_yeshiva_students' ) )]"
+		}
+		text_single = {
+			visible = "[DataModelHasItems( Title.MakeScope.GetList( 'kehillah_yeshiva_students' ) )]"
+			text = "KEHILLAH_YESHIVA_STUDENTS_HEADING"
+			default_format = "#high"
+		}
+		fixedgridbox = {
+			visible = "[DataModelHasItems( Title.MakeScope.GetList( 'kehillah_yeshiva_students' ) )]"
+			datamodel = "[Title.MakeScope.GetList( 'kehillah_yeshiva_students' )]"
+			# Rows of 4 across the 272px panel, as vanilla's own portrait
+			# grids (coronation_supporter_detractor_widget.gui): flipdirection
+			# fills rows first; without it the grid fills columns and
+			# overflows the panel (live test 2026-10-11).
+			addcolumn = 68
+			addrow = 96
+			flipdirection = yes
+			datamodel_wrap = 4
+
+			item = {
+				portrait_head_small = {
+					datacontext = "[Scope.Char]"
+				}
+			}
+		}
+		divider_light = {
+			layoutpolicy_horizontal = expanding
+		}
+		expand = {}
+	}
+}

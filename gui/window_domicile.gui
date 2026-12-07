@@ -353,11 +353,17 @@
 			}
 
 			### KEHILLAH LIBRARY (mod): stacks directly under the vanilla tabs
+			### 2026-12-07: 'kehillah_lib_panel_open' now means "the Library or
+			### the Yeshiva panel is open", and 'kehillah_yeshiva_view' picks
+			### which. Every vanilla tab and opener already clears the first, so
+			### both panels close with them. Both tabs Set rather than Toggle (a
+			### Toggle from the Yeshiva would close the Library), as Households does.
 			button_tab_vertical_bookmark = {
 				visible = "[DomicileWindow.GetCharacter.GetGovernment.IsType( 'kehillah_government' )]"
-				down = "[GetVariableSystem.Exists( 'kehillah_lib_panel_open' )]"
+				down = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) )]"
 				blockoverride "tab_button" {
-					onclick = "[GetVariableSystem.Toggle( 'kehillah_lib_panel_open' )]"
+					onclick = "[GetVariableSystem.Set( 'kehillah_lib_panel_open', 'yes' )]"
+					onclick = "[GetVariableSystem.Clear( 'kehillah_yeshiva_view' )]"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_households_panel_open' )]"
 					onclick = "[GetScriptedGui( 'kehillah_lib_cache_authors' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 					onclick = "[DomicileWindow.Clear( 'show_building_panel' )]"
@@ -369,14 +375,42 @@
 					onclick = "[DomicileWindow.Clear( 'bookmark_artifacts' )]"
 					tooltip = "KEHILLAH_LIB_PANEL_OPEN_TT"
 				}
-				blockoverride "tab_glow" { visible = "[GetVariableSystem.Exists( 'kehillah_lib_panel_open' )]" }
-				blockoverride "tab_active" { trigger_when = "[GetVariableSystem.Exists( 'kehillah_lib_panel_open' )]" }
-				blockoverride "tab_inactive" { trigger_when = "[Not( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ) )]" }
+				blockoverride "tab_glow" { visible = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) )]" }
+				blockoverride "tab_active" { trigger_when = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) )]" }
+				blockoverride "tab_inactive" { trigger_when = "[Not( And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) ) )]" }
 				blockoverride "tab_texture" {
 					texture = "gfx/interface/icons/domicile_building/domicile_building_library.dds"
-					down = "[GetVariableSystem.Exists( 'kehillah_lib_panel_open' )]"
+					down = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) )]"
 				}
-				blockoverride "tab_frame_texture" { down = "[GetVariableSystem.Exists( 'kehillah_lib_panel_open' )]" }
+				blockoverride "tab_frame_texture" { down = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) )]" }
+			}
+
+			### KEHILLAH YESHIVA (mod, 2026-12-07): only for a community with a
+			### yeshiva. Opens the shared side-panel slot in yeshiva view.
+			button_tab_vertical_bookmark = {
+				visible = "[And( DomicileWindow.GetCharacter.GetGovernment.IsType( 'kehillah_government' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) )]"
+				down = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), GetVariableSystem.Exists( 'kehillah_yeshiva_view' ) )]"
+				blockoverride "tab_button" {
+					onclick = "[GetVariableSystem.Set( 'kehillah_lib_panel_open', 'yes' )]"
+					onclick = "[GetVariableSystem.Set( 'kehillah_yeshiva_view', 'yes' )]"
+					onclick = "[GetVariableSystem.Clear( 'kehillah_households_panel_open' )]"
+					onclick = "[DomicileWindow.Clear( 'show_building_panel' )]"
+					onclick = "[DomicileWindow.Clear( 'bookmark_overview' )]"
+					onclick = "[DomicileWindow.Clear( 'bookmark_patrons' )]"
+					onclick = "[DomicileWindow.Clear( 'bookmark_followers' )]"
+					onclick = "[DomicileWindow.Clear( 'bookmark_disciples' )]"
+					onclick = "[DomicileWindow.Clear( 'bookmark_debtors' )]"
+					onclick = "[DomicileWindow.Clear( 'bookmark_artifacts' )]"
+					tooltip = "KEHILLAH_YESHIVA_PANEL_OPEN_TT"
+				}
+				blockoverride "tab_glow" { visible = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), GetVariableSystem.Exists( 'kehillah_yeshiva_view' ) )]" }
+				blockoverride "tab_active" { trigger_when = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), GetVariableSystem.Exists( 'kehillah_yeshiva_view' ) )]" }
+				blockoverride "tab_inactive" { trigger_when = "[Not( And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), GetVariableSystem.Exists( 'kehillah_yeshiva_view' ) ) )]" }
+				blockoverride "tab_texture" {
+					texture = "gfx/interface/icons/court_position_types/rosh_yeshiva_kehillah_position.dds"
+					down = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), GetVariableSystem.Exists( 'kehillah_yeshiva_view' ) )]"
+				}
+				blockoverride "tab_frame_texture" { down = "[And( GetVariableSystem.Exists( 'kehillah_lib_panel_open' ), GetVariableSystem.Exists( 'kehillah_yeshiva_view' ) )]" }
 			}
 		}
 	}
@@ -416,6 +450,7 @@
 		using = Animation_FadeOut_Quick
 		using = Sound_WindowHide_Standard
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
+		on_start = "[GetVariableSystem.Clear( 'kehillah_yeshiva_view' )]"
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_selected_work' )]"
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_picked_work' )]"
 		on_start = "[GetVariableSystem.Clear( 'kehillah_lib_parent_corpus' )]"
@@ -2311,7 +2346,8 @@
 	### the window's left edge, standard window background and margins.
 	widget = {
 		name = "kehillah_domicile_attached_library"
-		visible = "[And( DomicileWindow.GetCharacter.GetGovernment.IsType( 'kehillah_government' ), GetVariableSystem.Exists( 'kehillah_lib_panel_open' ) )]"
+		# 2026-12-07: hidden while the same slot shows the Yeshiva (below).
+		visible = "[And( And( DomicileWindow.GetCharacter.GetGovernment.IsType( 'kehillah_government' ), GetVariableSystem.Exists( 'kehillah_lib_panel_open' ) ), Not( And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) ) )]"
 		parentanchor = left
 		allow_outside = yes
 		size = { 600 690 }
@@ -2353,6 +2389,47 @@
 					onclick = "[GetVariableSystem.Clear( 'kehillah_households_panel_open' )]" }
 			}
 			kehillah_library_body = {}
+		}
+	}
+	# 2026-12-07: the Yeshiva, the Library's slot in yeshiva view. Same frame.
+	# Its body is gui/kehillah_domicile_yeshiva.gui.
+	widget = {
+		name = "kehillah_domicile_attached_yeshiva"
+		visible = "[And( And( DomicileWindow.GetCharacter.GetGovernment.IsType( 'kehillah_government' ), GetVariableSystem.Exists( 'kehillah_lib_panel_open' ) ), And( GetVariableSystem.Exists( 'kehillah_yeshiva_view' ), GreaterThan_CFixedPoint( DomicileWindow.GetCharacter.MakeScope.ScriptValue( 'kehillah_has_yeshiva_value' ), '(CFixedPoint)0' ) ) )]"
+		parentanchor = left
+		allow_outside = yes
+		size = { 600 690 }
+		position = { 0 1 }
+
+		using = Window_Background
+
+		state = {
+			name = _show
+			using = Animation_FadeIn_Quick
+			using = Sound_WindowShow_Standard
+		}
+		state = {
+			name = _hide
+			using = Animation_FadeOut_Quick
+			using = Sound_WindowHide_Standard
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			spacing = 4
+			datacontext = "[DomicileWindow.GetCharacter]"
+			datacontext = "[DomicileWindow.GetCharacter.GetPrimaryTitle]"
+
+			using = Window_Margins
+
+			header_pattern = {
+				layoutpolicy_horizontal = expanding
+				blockoverride "header_text" { text = "KEHILLAH_YESHIVA_TITLE" max_width = 452 }
+				blockoverride "button_close" { onclick = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
+					onclick = "[GetVariableSystem.Clear( 'kehillah_yeshiva_view' )]" }
+			}
+			kehillah_yeshiva_body = {}
 		}
 	}
 	widget = {
