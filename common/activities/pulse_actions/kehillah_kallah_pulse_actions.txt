@@ -1,0 +1,113 @@
+﻿# =====================================================================
+# THE KALLAH's pulse actions -- 2026-12-06 (docs/spec/2026-12-06-the-
+# kallah.md). root = the activity. Only while a phase is active.
+# =====================================================================
+
+# Two in the rows argue a point; one carries the hall.
+kehillah_kallah_pulse_dispute = {
+	icon = public
+
+	is_valid = {
+		is_current_phase_active = yes
+		any_attending_character = {
+			count >= 3
+			learning >= 6
+		}
+	}
+
+	weight = {
+		value = 1
+		every_attending_character = {
+			limit = { learning >= 6 }
+			add = 0.2
+		}
+		max = 6
+	}
+
+	effect = {
+		random_attending_character = {
+			limit = {
+				learning >= 6
+				NOT = { this = scope:activity.activity_host }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 1 learning >= 12 }
+			}
+			save_scope_as = kk_pulse_winner
+		}
+		random_attending_character = {
+			limit = {
+				learning >= 6
+				NOT = { this = scope:activity.activity_host }
+				NOT = { this = scope:kk_pulse_winner }
+			}
+			save_scope_as = kk_pulse_loser
+		}
+		if = {
+			limit = {
+				exists = scope:kk_pulse_winner
+				exists = scope:kk_pulse_loser
+			}
+			scope:kk_pulse_winner = {
+				add_prestige = minor_prestige_gain
+				add_opinion = { target = scope:kk_pulse_loser modifier = respect_opinion opinion = -5 }
+			}
+			scope:kk_pulse_loser = {
+				add_opinion = { target = scope:kk_pulse_winner modifier = angry_opinion opinion = -10 }
+			}
+			add_activity_log_entry = {
+				key = kehillah_kallah_pulse_dispute_log
+				tags = { pulse_action }
+				character = scope:kk_pulse_winner
+				target = scope:kk_pulse_loser
+			}
+		}
+	}
+}
+
+# A student's answer silences the hall.
+kehillah_kallah_pulse_brilliant = {
+	icon = public
+
+	is_valid = {
+		is_current_phase_active = yes
+		any_attending_character = {
+			count >= 2
+			age < 30
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		random_attending_character = {
+			limit = {
+				age < 30
+				NOT = { this = scope:activity.activity_host }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 1 learning >= 10 }
+			}
+			save_scope_as = kk_pulse_student
+		}
+		scope:kk_pulse_student ?= {
+			add_learning_lifestyle_xp = 50
+			kehillah_add_rabbi_xp_effect = { TRACK = talmudics VALUE = 3 }
+			scope:activity.activity_host = {
+				add_opinion = { target = scope:kk_pulse_student modifier = respect_opinion opinion = 10 }
+			}
+		}
+		if = {
+			limit = { exists = scope:kk_pulse_student }
+			add_activity_log_entry = {
+				key = kehillah_kallah_pulse_brilliant_log
+				tags = { pulse_action }
+				character = scope:kk_pulse_student
+			}
+		}
+	}
+}

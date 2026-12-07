@@ -127,8 +127,15 @@ kehillah_hod_backers_value = {
 }
 
 # --- The Exilarch's reach (section 7) ---
-# Dues: a twentieth of a community's yearly income.
+# Dues: a twentieth of a community's yearly income, plus a fixed sum by
+# its Greatness band (kehillah_dom_tier_greatness_value), never more than
+# it holds.
 kehillah_exilarch_dues_share = 0.05
+kehillah_exilarch_dues_crisis = 1
+kehillah_exilarch_dues_strained = 2
+kehillah_exilarch_dues_healthy = 4
+kehillah_exilarch_dues_flourishing = 6
+kehillah_exilarch_dues_legendary = 8
 
 # Scope: a Kehillah leader in the Exilarch's reach. His yearly dues,
 # never more than he holds.
@@ -137,6 +144,29 @@ kehillah_exilarch_dues_value = {
 	multiply = 12
 	multiply = kehillah_exilarch_dues_share
 	min = 0
+	# 2026-12-06 (Daniel saw 14 communities pay 0 gold): a landless community
+	# earns about half a gold a month, so the twentieth alone rounded to 0.
+	# Each now also owes a fixed sum by its Greatness band: Crisis 1,
+	# Strained 2, Healthy 4, Flourishing 6, Legendary 8.
+	if = {
+		limit = { kehillah_dom_tier_greatness_value >= 5 }
+		add = kehillah_exilarch_dues_legendary
+	}
+	else_if = {
+		limit = { kehillah_dom_tier_greatness_value >= 4 }
+		add = kehillah_exilarch_dues_flourishing
+	}
+	else_if = {
+		limit = { kehillah_dom_tier_greatness_value >= 3 }
+		add = kehillah_exilarch_dues_healthy
+	}
+	else_if = {
+		limit = { kehillah_dom_tier_greatness_value >= 2 }
+		add = kehillah_exilarch_dues_strained
+	}
+	else = {
+		add = kehillah_exilarch_dues_crisis
+	}
 	if = {
 		limit = { gold > 0 }
 		max = gold

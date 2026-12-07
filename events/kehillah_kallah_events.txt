@@ -1,0 +1,366 @@
+﻿# =====================================================================
+# THE KALLAH -- 2026-12-06 (docs/spec/2026-12-06-the-kallah.md).
+# Activity: common/activities/activity_types/kehillah_kallah.txt.
+#   .0001 the rows are seated (host)
+#   .0010 the examination, halfway through the Tractate (host)
+#   .0020 the questions of the Exile (host)
+#   .0098 a guest goes home (players)
+#   .0099 the Kallah closes (host)
+#   .0100 hidden: an AI Kallah has been handed to its Gaon
+#   .0101 hidden: an AI Kallah's guests have had time to gather
+# =====================================================================
+namespace = kehillah_kallah
+
+scripted_trigger kehillah_kallah_hosting_now_trigger = {
+	exists = involved_activity
+	involved_activity = {
+		has_activity_type = activity_kehillah_kallah
+		activity_host = root
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0001 THE ROWS ARE SEATED
+# ---------------------------------------------------------------------
+kehillah_kallah.0001 = {
+	type = activity_event
+	title = kehillah_kallah.0001.t
+	desc = kehillah_kallah.0001.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		trigger = { exists = scope:kk_first_sage }
+		character = scope:kk_first_sage
+		animation = personality_honorable
+	}
+
+	trigger = { kehillah_kallah_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		scope:activity = {
+			ordered_attending_character = {
+				limit = { NOT = { this = scope:host } }
+				order_by = learning
+				save_scope_as = kk_first_sage
+			}
+		}
+	}
+
+	# The most learned in front.
+	option = {
+		name = kehillah_kallah.0001.a
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_kallah_seat_learned_fame }
+		custom_tooltip = kehillah_kallah.0001.a.tt
+		ai_chance = {
+			base = 40
+			modifier = { add = 20 learning >= 15 }
+			modifier = { add = 15 has_trait = just }
+		}
+	}
+
+	# The most generous in front.
+	option = {
+		name = kehillah_kallah.0001.b
+		add_gold = kehillah_kallah_seat_gifts_value
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = greedy }
+			modifier = { add = 20 has_variable = kehillah_kallah_gifts_intent }
+		}
+	}
+
+	# The princes and leaders in front.
+	option = {
+		name = kehillah_kallah.0001.c
+		add_prestige = medium_prestige_gain
+		custom_tooltip = kehillah_kallah.0001.c.tt
+		hidden_effect = {
+			scope:activity = {
+				every_attending_character = {
+					limit = {
+						NOT = { this = scope:host }
+						is_ruler = yes
+					}
+					add_opinion = { target = scope:host modifier = respect_opinion opinion = 10 }
+				}
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 has_trait = ambitious }
+			modifier = { add = 10 has_trait = arrogant }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0010 THE EXAMINATION
+# ---------------------------------------------------------------------
+kehillah_kallah.0010 = {
+	type = activity_event
+	title = kehillah_kallah.0010.t
+	desc = kehillah_kallah.0010.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		trigger = { exists = scope:kk_examined }
+		character = scope:kk_examined
+		animation = worry
+	}
+
+	trigger = { kehillah_kallah_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		scope:activity = {
+			random_attending_character = {
+				limit = {
+					NOT = { this = scope:host }
+					age < 40
+				}
+				save_scope_as = kk_examined
+			}
+		}
+	}
+
+	# Examine every row strictly.
+	option = {
+		name = kehillah_kallah.0010.a
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_kallah_exam_strict_fame }
+		custom_tooltip = kehillah_kallah.0010.a.tt
+		add_piety = minor_piety_gain
+		hidden_effect = {
+			scope:activity = {
+				every_attending_character = {
+					limit = { NOT = { this = scope:host } }
+					add_stress = kehillah_kallah_exam_strict_stress
+				}
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 25 has_trait = diligent }
+			modifier = { add = 15 has_trait = arrogant }
+		}
+	}
+
+	# Teach gently.
+	option = {
+		name = kehillah_kallah.0010.b
+		custom_tooltip = kehillah_kallah.0010.b.tt
+		hidden_effect = {
+			scope:activity = {
+				every_attending_character = {
+					limit = { NOT = { this = scope:host } }
+					add_opinion = {
+						target = scope:host
+						modifier = grateful_opinion
+						opinion = kehillah_kallah_exam_gentle_opinion
+					}
+				}
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { add = 25 has_trait = compassionate }
+			modifier = { add = 15 has_trait = patient }
+		}
+	}
+
+	# Let the rows dispute among themselves.
+	option = {
+		name = kehillah_kallah.0010.c
+		custom_tooltip = kehillah_kallah.0010.c.tt
+		scope:activity = { set_variable = { name = kehillah_kallah_disputation value = yes } }
+		ai_chance = {
+			base = 30
+			modifier = { add = 20 has_trait = gregarious }
+			modifier = { add = 10 learning >= 15 }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0020 THE QUESTIONS OF THE EXILE
+# ---------------------------------------------------------------------
+kehillah_kallah.0020 = {
+	type = activity_event
+	title = kehillah_kallah.0020.t
+	desc = {
+		desc = kehillah_kallah.0020.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_kallah_questions ?= 0 }
+				desc = kehillah_kallah.0020.desc_none
+			}
+			desc = kehillah_kallah.0020.desc_some
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = { kehillah_kallah_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		primary_title = { save_scope_as = kk_seat }
+		set_variable = { name = kehillah_kallah_questions value = kehillah_kallah_questions_count_value days = 30 }
+		set_variable = { name = kehillah_kallah_donations value = kehillah_kallah_donations_value days = 30 }
+	}
+
+	# Answer every question.
+	option = {
+		name = kehillah_kallah.0020.a
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_kallah_answer_all_fame }
+		custom_tooltip = kehillah_kallah.0020.a.tt
+		add_piety = medium_piety_gain
+		hidden_effect = {
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { this = scope:kk_seat }
+					exists = holder
+					holder = { faith = scope:host.faith }
+					kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kk_seat }
+				}
+				holder = {
+					add_opinion = {
+						target = scope:host
+						modifier = grateful_opinion
+						opinion = kehillah_kallah_answer_all_opinion
+					}
+				}
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = { add = 20 has_trait = generous }
+			modifier = { add = 15 has_trait = zealous }
+		}
+	}
+
+	# Answer, and ask the communities to support the academy.
+	option = {
+		name = kehillah_kallah.0020.b
+		trigger = { NOT = { var:kehillah_kallah_questions ?= 0 } }
+		add_gold = var:kehillah_kallah_donations
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = greedy }
+			modifier = { add = 25 has_variable = kehillah_kallah_gifts_intent }
+		}
+	}
+
+	# Answer only the great communities.
+	option = {
+		name = kehillah_kallah.0020.c
+		add_prestige = major_prestige_gain
+		ai_chance = {
+			base = 20
+			modifier = { add = 20 has_trait = arrogant }
+			modifier = { add = 10 has_trait = ambitious }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0098 A GUEST GOES HOME (players)
+# ---------------------------------------------------------------------
+kehillah_kallah.0098 = {
+	type = character_event
+	title = kehillah_kallah.0098.t
+	desc = {
+		desc = kehillah_kallah.0098.desc
+		triggered_desc = {
+			trigger = { has_variable = kehillah_kallah_named_alluf }
+			desc = kehillah_kallah.0098.desc_alluf
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		trigger = { exists = scope:host }
+		character = scope:host
+		animation = personality_rational
+	}
+
+	option = {
+		name = kehillah_kallah.0098.a
+		remove_variable = kehillah_kallah_named_alluf
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0099 THE KALLAH CLOSES (host)
+# ---------------------------------------------------------------------
+kehillah_kallah.0099 = {
+	type = character_event
+	title = kehillah_kallah.0099.t
+	desc = kehillah_kallah.0099.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+
+	option = {
+		name = kehillah_kallah.0099.a
+		kehillah_kallah_host_rewards_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0100 / .0101 hidden: the AI Kallah
+# ---------------------------------------------------------------------
+kehillah_kallah.0100 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_kallah_hosting_now_trigger = yes }
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		kehillah_kallah_ai_gather_effect = yes
+		debug_log = "KEHILLAH_KALLAH AI GATHER done; host follows"
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_kallah.0101 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_kallah_hosting_now_trigger = yes
+		involved_activity = { has_variable = kehillah_kallah_await_gathering }
+	}
+	immediate = {
+		involved_activity = {
+			save_scope_as = activity
+			remove_variable = kehillah_kallah_await_gathering
+		}
+		save_scope_as = host
+		if = {
+			limit = { scope:activity = { has_variable = kehillah_kallah_gathering_waiting } }
+			scope:activity = { remove_variable = kehillah_kallah_gathering_waiting }
+			kehillah_kallah_open_gathering_effect = yes
+		}
+		else = {
+			debug_log = "KEHILLAH_KALLAH AI GATHERED phase 1 not active yet; it will seat the rows itself"
+		}
+	}
+}

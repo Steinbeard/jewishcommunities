@@ -411,3 +411,22 @@ Each must have a living adult Rabbanite rabbi leader with a yeshiva, not the sea
 
 **Not built.** The improved confirmation (gift, defer, journey) is for the Exilarch only. An ordinary Nagid keeps the existing audience (`kehillah_nagid.0001`). He is by definition the leader of the capital's community, so he needs no journey.
 
+
+## 12. Grant a Reshut (2026-12-06)
+
+Daniel approved the hook proposal, then found the first draft ("the Writ of the Exile", a generic favor hook, also usable on Davidic princes) too invented. He chose this historical framing instead. Under the Geonim, the Exilarch licensed the judges and heads of the communities in his districts: his *reshut*, "authority". The mod already calls the communities under his seal his reshut (`kehillah_exilarch_reshut_modifier`).
+
+- **Interaction:** `kehillah_exilarch_grant_reshut_interaction` (`common/character_interactions/kehillah_exilarch_reshut_grant_interactions.txt`), in the Religion category. Player Exilarchs only; the AI does not use it yet.
+- **Who:** the Exilarch, once the caliph has confirmed him. An Exilarch still awaiting confirmation sees it greyed out.
+- **On whom:** the leader of a community of his faith that is under his seal this year (`kehillah_exilarch_reshut_modifier`; communities with their own Nagid are outside it, as for the dues). The leader must be adult and free, not already hooked by him, and must not lead an academy that withholds recognition.
+- **Hook:** vanilla's `granted_clerical_title_hook`, "Debt of Investiture": the weak hook a Head of Faith holds over a cleric he invested. It never expires, so a leader can be licensed only once while the hook stands.
+- **Cost:** 150 prestige (`kehillah_exilarch_reshut_grant_prestige_cost`). The proposal said influence, but the Kehillah government has none (`government_has_influence` was removed on 2026-09-07). Cooldown: 1 year.
+- **Acceptance:** base +10, plus opinion. -25 if the recipient is a Gaon (an academy head takes no license from the Exilarch). -30 if his own academy (alma mater) withholds recognition. -15 if any Gaon disputes the office. +10 if the Exilarch is Ben David. +10 just.
+- **On accept:** the hook; the community gains +5 Stability; the leader +10 opinion of the Exilarch (grateful).
+- **On refusal:** a news message for the Exilarch.
+
+## 13. Dues fix (2026-12-06)
+
+Live test: 14 communities under the seal paid 0 gold in all. A landless community earns about half a gold a month, so a twentieth of a year's income rounds to 0. `kehillah_exilarch_dues_value` now adds a fixed sum by the community's Greatness band (`kehillah_dom_tier_greatness_value`): Crisis 1, Strained 2, Healthy 4, Flourishing 6, Legendary 8. It is still capped at what the community holds.
+
+Also fixed: the realm view's Head of the Jews line said "Exilarch Yehuda, his Physician" under the local lord's portrait, but "his" meant the top liege. It now reads "Physician to Caliph al-Mu'tazz" (`kehillah_rv_nagid_line_service`).

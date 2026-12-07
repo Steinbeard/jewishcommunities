@@ -1,0 +1,124 @@
+﻿# =====================================================================
+# THE KALLAH -- 2026-12-06 (docs/spec/2026-12-06-the-kallah.md).
+# =====================================================================
+
+# --- Timing ----------------------------------------------------------
+kehillah_kallah_cooldown_months = 12
+kehillah_kallah_gathering_days = 7
+kehillah_kallah_tractate_days = 30
+# The examination, this many days into the Tractate.
+kehillah_kallah_exam_days = 15
+kehillah_kallah_questions_days = 10
+kehillah_kallah_arrival_months = 2
+
+# --- Guests ----------------------------------------------------------
+# Sages of the Exile invited by name (best Learning first).
+kehillah_kallah_sage_invites = 30
+kehillah_kallah_guest_learning_threshold = 10
+
+# --- AI Kallot -------------------------------------------------------
+kehillah_kallah_ai_yearly_chance = 35
+# Gold each asking community sends with its question (.0020 option b).
+kehillah_kallah_gift_per_community = 4
+kehillah_kallah_ai_forced_guests = 20
+kehillah_kallah_stand_in_gathering_days = 60
+kehillah_kallah_ai_cooldown_days = 365
+
+# --- Rewards ---------------------------------------------------------
+kehillah_kallah_seat_learned_fame = 3
+kehillah_kallah_exam_strict_fame = 3
+kehillah_kallah_exam_strict_stress = 10
+kehillah_kallah_exam_gentle_opinion = 10
+kehillah_kallah_answer_all_fame = 3
+kehillah_kallah_answer_all_opinion = 10
+kehillah_kallah_guest_xp = 8
+kehillah_kallah_guest_xp_bonus = 8
+kehillah_kallah_guest_opinion = 10
+kehillah_kallah_leader_greatness = 5
+kehillah_kallah_question_stability = 10
+kehillah_kallah_alluf_chance = 25
+kehillah_kallah_friend_chance = 30
+kehillah_kallah_expound_fame = 5
+kehillah_kallah_disciples_max = 3
+kehillah_kallah_disciples_alumni_opinion = 15
+
+# Scope: the host. Feeding and housing the rows.
+kehillah_kallah_gold_cost_value = {
+	value = medium_gold_value
+	multiply = 2
+	round = yes
+}
+
+# Scope: an activity. Everyone present, host included.
+kehillah_kallah_attendance_count_value = {
+	value = 0
+	every_attending_character = { add = 1 }
+}
+
+# Scope: the host; var:kehillah_kallah_attendance set (the count at the
+# gathering). Renown at the close: 5 + 1 per 4 present, at most 25, and
+# +kehillah_kallah_expound_fame with Expound the Tractate.
+kehillah_kallah_fame_value = {
+	value = var:kehillah_kallah_attendance
+	divide = 4
+	floor = yes
+	add = 5
+	max = 25
+	if = {
+		limit = { has_variable = kehillah_kallah_expounded }
+		add = kehillah_kallah_expound_fame
+	}
+}
+
+# Scope: the host; var:kehillah_kallah_attendance set. The Greatness deed:
+# 10 + 1 per 3 present, at most 40.
+kehillah_kallah_greatness_value = {
+	value = var:kehillah_kallah_attendance
+	divide = 3
+	floor = yes
+	add = 10
+	max = 40
+}
+
+# Scope: the host; var:kehillah_kallah_attendance set. Prestige at the close.
+kehillah_kallah_prestige_value = {
+	value = var:kehillah_kallah_attendance
+	multiply = 3
+	add = 50
+	max = 300
+}
+
+# Scope: the host. Communities whose letters are read: the same-faith
+# communities in the academy's reach, at most 10.
+kehillah_kallah_questions_count_value = {
+	value = kehillah_yeshiva_reach_count_value
+	max = 10
+}
+
+# Scope: the host. The communities' gifts if he asks for support: per
+# asking community, half again with Welcome the Gifts of the Exile.
+# 2026-12-06 live test: minor_gold_value per community gave 100 gold for a
+# 40-gold Kallah, more than the Exilarch's whole year of dues (42). Now
+# kehillah_kallah_gift_per_community each.
+kehillah_kallah_donations_value = {
+	value = kehillah_kallah_questions_count_value
+	multiply = kehillah_kallah_gift_per_community
+	if = {
+		limit = { has_variable = kehillah_kallah_gifts_intent }
+		multiply = 1.5
+	}
+	min = 5
+	round = yes
+}
+
+# Scope: the host; var:kehillah_kallah_attendance set. The first row seated
+# by generosity: a gift from each who wanted a place.
+kehillah_kallah_seat_gifts_value = {
+	value = var:kehillah_kallah_attendance
+	if = {
+		limit = { has_variable = kehillah_kallah_gifts_intent }
+		multiply = 1.5
+	}
+	min = 5
+	round = yes
+}
