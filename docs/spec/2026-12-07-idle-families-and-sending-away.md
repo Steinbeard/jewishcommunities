@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-07; step 1 SOURCE BUILT 2026-12-07 (live test pending), steps 2-5 not built.
+**Status:** APPROVED BY DANIEL 2026-12-07; steps 1 and 2 SOURCE BUILT 2026-12-07 (live test pending), steps 3-5 not built.
 Supersedes the room and crowding parts of
 [court pressure and population](2026-11-29-court-pressure-and-population.md) §2.3 (room from the
 Synagogue) and the V33 headcount ceiling. Adopts the tolerated-share rule from
@@ -55,7 +55,7 @@ the excess. If a soak shows runaway courts, add a hidden flat guard then.
 **Known gap until step 2:** the automatic yearly departure still picks the poorest household, not
 the idle one.
 
-## Step 2: the alert and the decision (not built)
+## Step 2: the alert and the decision (SOURCE BUILT 2026-12-07)
 
 - **Alert** "Struggling to Support Unemployed Families" while crowded. It opens the decision.
 - **Decision** "Ask Families to Leave" sends exactly the excess, chosen automatically. Never chosen:
@@ -69,6 +69,37 @@ the idle one.
   - otherwise the pool, and onto a global "wanderers" list (step 4).
 - **AI:** builds first if it can. It takes the decision only after two quarterly checks in a row
   while crowded, with no affordable job building to start.
+
+**As built (2026-12-07):**
+
+| Piece | Where |
+|---|---|
+| Alert `action_kehillah_unemployed_families`, opens the decision | `common/important_actions/kehillah_leave_actions.txt` |
+| Decision `kehillah_ask_families_to_leave_decision` | `common/decisions/kehillah_leave_decisions.txt` |
+| Who may go, who is protected, who follows | `common/scripted_triggers/kehillah_leave_triggers.txt` |
+| Choosing, sending, the road | `common/scripted_effects/kehillah_leave_effects.txt` |
+| Order, fares, AI weight | `common/script_values/kehillah_leave_values.txt` |
+| The player's confirmation, `kehillah_leave.0001` | `events/kehillah_leave_events.txt` |
+| Console probes `kehillah_leave_debug.1` (report, sends no one) and `.2` (send) | `events/kehillah_leave_debug_events.txt` |
+
+Details settled while building:
+- **Who counts:** each adult who could work counts against the number to send, so an unemployed
+  spouse who goes along counts too. Children don't count.
+- **Order:** the least skilled go first. A family's head goes last.
+- **"Your family"** means the leader's house and close family, and their spouses. This is a broader
+  reading than close family alone, the conservative choice.
+- **Also protected:** anyone with any court position, councillors and students.
+- **Fare:** half of vanilla's `tiny_gold_value` for each adult, at least 2. The player pays it in the
+  confirmation event; the AI pays it when it decides.
+- **No Stability cost.** Kin who stay behind get "Sent my kin away" (-10 opinion of the leader,
+  fading over 5 years).
+- **Destinations:** another registered community within large distance that would take newcomers,
+  nearer ones likelier. Otherwise the person is moved to the pool at the Quarter's province, gets
+  `kehillah_wanderer_from`, and joins the global list `kehillah_wanderers`.
+- **The AI's counter:** the quarterly pulse keeps `kehillah_crowded_quarters` on the title and
+  clears it once the community is no longer crowded, or after sending people away.
+- **Still not done:** automatic yearly departures still pick the poorest household. That stays as
+  background drift.
 
 ## Step 3: AI weights (not built)
 

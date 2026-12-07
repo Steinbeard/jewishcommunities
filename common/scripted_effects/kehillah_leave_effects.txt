@@ -1,0 +1,199 @@
+﻿# =====================================================================
+# ASK FAMILIES TO LEAVE (2026-12-07, docs/spec/2026-12-07-idle-families-
+# and-sending-away.md step 2). A crowded community asks the adults it
+# cannot support to leave, with their families. Chosen automatically
+# (kehillah_leave_triggers.txt); each family goes to a community with
+# an open post within reach, or else takes to the road (the pool), where
+# it is listed in the global kehillah_wanderers for step 4.
+# =====================================================================
+
+# Scope: a Kehillah leader. Chooses who leaves: exactly the adults the
+# community cannot support (kehillah_idle_excess_value), most expendable
+# first, each with their family. Fills the variable list
+# kehillah_leave_party and sets kehillah_leave_adults (the adults
+# chosen). Changes nothing else; kehillah_leave_clear_effect undoes it.
+kehillah_leave_select_effect = {
+	save_scope_as = kh_leave_leader
+	kehillah_leave_clear_effect = yes
+	set_variable = { name = kehillah_leave_to_send value = kehillah_idle_excess_value }
+	set_variable = { name = kehillah_leave_adults value = 0 }
+	while = {
+		limit = {
+			var:kehillah_leave_to_send > 0
+			any_courtier = { kehillah_leave_candidate_trigger = yes }
+		}
+		ordered_courtier = {
+			limit = { kehillah_leave_candidate_trigger = yes }
+			order_by = kehillah_leave_priority_value
+			save_scope_as = kh_leave_anchor
+			kehillah_leave_add_effect = yes
+			# The family goes with them.
+			scope:kh_leave_leader = {
+				every_courtier = {
+					limit = { kehillah_leave_follower_trigger = yes }
+					set_variable = { name = kehillah_leave_with value = scope:kh_leave_anchor }
+					kehillah_leave_add_effect = yes
+				}
+			}
+		}
+	}
+	remove_variable = kehillah_leave_to_send
+}
+
+# Scope: a courtier chosen to leave. Lists them; an adult who could work
+# counts against the number to send.
+kehillah_leave_add_effect = {
+	scope:kh_leave_leader = {
+		add_to_variable_list = { name = kehillah_leave_party target = prev }
+	}
+	if = {
+		limit = { kehillah_business_worker_trigger = yes }
+		scope:kh_leave_leader = {
+			change_variable = { name = kehillah_leave_to_send add = -1 }
+			change_variable = { name = kehillah_leave_adults add = 1 }
+		}
+	}
+}
+
+# Scope: a Kehillah leader. Forgets a choice not carried out.
+kehillah_leave_clear_effect = {
+	if = {
+		limit = { has_variable_list = kehillah_leave_party }
+		every_in_list = {
+			variable = kehillah_leave_party
+			remove_variable = kehillah_leave_with
+		}
+		clear_variable_list = kehillah_leave_party
+	}
+	remove_variable = kehillah_leave_adults
+}
+
+# Scope: a Kehillah leader, after kehillah_leave_select_effect. Sends
+# them (the caller pays their fares, kehillah_leave_cost_value). Each family (a chosen adult and those who
+# go with them) travels together: to a community with an open post
+# within reach if there is one, otherwise onto the road.
+kehillah_leave_go_effect = {
+	save_scope_as = kh_leave_leader
+	if = {
+		limit = { exists = domicile.domicile_location }
+		domicile.domicile_location = { save_scope_as = kh_here_location }
+	}
+	else = {
+		location = { save_scope_as = kh_here_location }
+	}
+	set_variable = { name = kehillah_leave_sent_count value = 0 }
+	set_variable = { name = kehillah_leave_wander_count value = 0 }
+	every_in_list = {
+		variable = kehillah_leave_party
+		limit = {
+			NOT = { has_variable = kehillah_leave_with }
+			is_alive = yes
+			is_courtier_of = scope:kh_leave_leader
+		}
+		save_scope_as = kh_leave_anchor
+		clear_saved_scope = kh_leave_dest
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = scope:kh_leave_leader.primary_title }
+				kehillah_household_destination_open_trigger = yes
+				holder = { kehillah_household_can_take_newcomers_trigger = yes }
+				exists = holder.domicile.domicile_location
+				holder.domicile.domicile_location = {
+					squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+				}
+			}
+			weight = {
+				base = 1
+				modifier = { add = kehillah_household_distance_weight_value }
+			}
+			save_scope_as = kh_leave_dest
+		}
+		if = {
+			limit = { exists = scope:kh_leave_dest }
+			kehillah_leave_move_effect = { WHO = this }
+			scope:kh_leave_leader = {
+				every_in_list = {
+					variable = kehillah_leave_party
+					limit = {
+						has_variable = kehillah_leave_with
+						var:kehillah_leave_with = scope:kh_leave_anchor
+						is_alive = yes
+						is_courtier_of = scope:kh_leave_leader
+					}
+					kehillah_leave_move_effect = { WHO = this }
+				}
+			}
+			scope:kh_leave_dest.holder = { kehillah_household_refresh_effect = yes }
+		}
+		else = {
+			kehillah_leave_wander_effect = yes
+			scope:kh_leave_leader = {
+				every_in_list = {
+					variable = kehillah_leave_party
+					limit = {
+						has_variable = kehillah_leave_with
+						var:kehillah_leave_with = scope:kh_leave_anchor
+						is_alive = yes
+						is_courtier_of = scope:kh_leave_leader
+					}
+					kehillah_leave_wander_effect = yes
+				}
+			}
+		}
+	}
+	# Families whose head left re-form or lose their registration.
+	kehillah_household_refresh_effect = yes
+	# Those who stay think less of the leader for sending their kin away.
+	every_courtier = {
+		limit = {
+			is_adult = yes
+			is_ai = yes
+			any_close_family_member = {
+				scope:kh_leave_leader = {
+					is_target_in_variable_list = { name = kehillah_leave_party target = prev }
+				}
+			}
+		}
+		add_opinion = {
+			target = scope:kh_leave_leader
+			modifier = kehillah_sent_kin_away_opinion
+		}
+	}
+	primary_title = { remove_variable = kehillah_crowded_quarters }
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = event_generic_neutral
+			title = kehillah_leave_msg_title
+			desc = kehillah_leave_msg_desc
+			left_icon = scope:kh_leave_leader
+		}
+	}
+	debug_log = "kehillah_leave_go_effect: families asked to leave"
+	# The counts stay for the message; the next call resets them.
+	kehillah_leave_clear_effect = yes
+}
+
+# Scope: a Kehillah leader (scope:kh_leave_leader); scope:kh_leave_dest
+# the community that takes them. Moves $WHO$ there.
+kehillah_leave_move_effect = {
+	$WHO$ = {
+		remove_variable = kehillah_leave_with
+		add_character_flag = kehillah_household_migrating
+		set_employer = scope:kh_leave_dest.holder
+		remove_character_flag = kehillah_household_migrating
+	}
+	scope:kh_leave_leader = { change_variable = { name = kehillah_leave_sent_count add = 1 } }
+}
+
+# Scope: a courtier asked to leave, with nowhere to go. Takes to the road
+# where the community stands, and is listed as a wanderer (step 4 reads
+# the list: rejoining a community, or founding one).
+kehillah_leave_wander_effect = {
+	remove_variable = kehillah_leave_with
+	move_to_pool_at = scope:kh_here_location
+	set_variable = { name = kehillah_wanderer_from value = scope:kh_leave_leader.primary_title }
+	add_to_global_variable_list = { name = kehillah_wanderers target = this }
+	scope:kh_leave_leader = { change_variable = { name = kehillah_leave_wander_count add = 1 } }
+}

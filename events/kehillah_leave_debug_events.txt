@@ -1,0 +1,60 @@
+﻿# =====================================================================
+# ASK FAMILIES TO LEAVE -- console probes (2026-12-07, idle families spec
+# step 2). Run on a Kehillah leader; read debug.log.
+#   event kehillah_leave_debug.1  -- report crowding and whom the decision
+#                                    would choose, then forget the choice
+#   event kehillah_leave_debug.2  -- choose and send them (as the AI does)
+# =====================================================================
+namespace = kehillah_leave_debug
+
+kehillah_leave_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kh_leave_leader
+		debug_log = "kehillah_leave_debug.1: idle [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')] tolerated [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_tolerated_value')] excess [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_excess_value')] crowded quarters [ROOT.Char.MakeScope.ScriptValue('kehillah_leave_crowded_quarters_value')] AI weight [ROOT.Char.MakeScope.ScriptValue('kehillah_leave_ai_will_do_value')]"
+		if = {
+			limit = { kehillah_leave_has_candidate_trigger = yes }
+			debug_log = "kehillah_leave_debug.1: CANDIDATES yes"
+		}
+		else = { debug_log = "kehillah_leave_debug.1: CANDIDATES no" }
+		every_courtier = {
+			limit = { kehillah_leave_protected_trigger = yes }
+			debug_log = "kehillah_leave_debug.1: protected [THIS.Char.GetFirstName]"
+		}
+		kehillah_leave_select_effect = yes
+		debug_log = "kehillah_leave_debug.1: chosen adults [ROOT.Char.MakeScope.Var('kehillah_leave_adults').GetValue] fare [ROOT.Char.MakeScope.ScriptValue('kehillah_leave_cost_value')]"
+		every_in_list = {
+			variable = kehillah_leave_party
+			if = {
+				limit = { has_variable = kehillah_leave_with }
+				debug_log = "kehillah_leave_debug.1: goes with family [THIS.Char.GetFirstName], age [THIS.Char.GetAge]"
+			}
+			else = {
+				debug_log = "kehillah_leave_debug.1: chosen [THIS.Char.GetFirstName], age [THIS.Char.GetAge]"
+			}
+			# A chosen person must never work, nor be protected.
+			if = {
+				limit = { kehillah_employment_has_job_trigger = yes }
+				debug_log = "kehillah_leave_debug.1: FAIL a worker was chosen"
+			}
+			if = {
+				limit = { kehillah_leave_protected_trigger = yes }
+				debug_log = "kehillah_leave_debug.1: FAIL a protected person was chosen"
+			}
+		}
+		kehillah_leave_clear_effect = yes
+		debug_log = "kehillah_leave_debug.1: done (choice forgotten)"
+	}
+}
+
+kehillah_leave_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_leave_select_effect = yes
+		remove_treasury_or_gold = kehillah_leave_cost_value
+		kehillah_leave_go_effect = yes
+		debug_log = "kehillah_leave_debug.2: sent [ROOT.Char.MakeScope.Var('kehillah_leave_sent_count').GetValue] to communities, [ROOT.Char.MakeScope.Var('kehillah_leave_wander_count').GetValue] to the road; idle now [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')] excess [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_excess_value')]"
+	}
+}

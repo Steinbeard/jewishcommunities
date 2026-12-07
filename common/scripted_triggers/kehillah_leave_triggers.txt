@@ -1,0 +1,91 @@
+﻿# =====================================================================
+# ASK FAMILIES TO LEAVE (2026-12-07, docs/spec/2026-12-07-idle-families-
+# and-sending-away.md step 2). Who may be asked to leave a crowded
+# community. All take scope:kh_leave_leader, the community's leader.
+# =====================================================================
+
+# Scope: a courtier. Never asked to leave, nor taken along with someone
+# who is: players, the leader and his house and close family (and their
+# spouses), the player heir, anyone a player has pinned, anyone holding
+# a council seat or any court position, students and prisoners.
+kehillah_leave_protected_trigger = {
+	OR = {
+		is_ai = no
+		this = scope:kh_leave_leader
+		is_spouse_of = scope:kh_leave_leader
+		is_close_family_of = scope:kh_leave_leader
+		house ?= scope:kh_leave_leader.house
+		any_spouse = {
+			OR = {
+				this = scope:kh_leave_leader
+				is_close_family_of = scope:kh_leave_leader
+			}
+		}
+		scope:kh_leave_leader.player_heir ?= this
+		any_pinning_character = { always = yes }
+		is_councillor = yes
+		has_any_court_position = yes
+		has_variable = kehillah_yeshiva_enrolled
+		is_imprisoned = yes
+	}
+}
+
+# Scope: a courtier. Has a job at the leader's court.
+kehillah_leave_works_here_trigger = {
+	is_courtier_of = scope:kh_leave_leader
+	kehillah_employment_has_job_trigger = yes
+}
+
+# Scope: a courtier. Heads one of the community's registered families.
+kehillah_leave_household_head_trigger = {
+	house ?= {
+		has_variable = kehillah_household_head
+		var:kehillah_household_head = prev
+	}
+}
+
+# Scope: a courtier. Already chosen to leave.
+kehillah_leave_chosen_trigger = {
+	scope:kh_leave_leader = {
+		is_target_in_variable_list = { name = kehillah_leave_party target = prev }
+	}
+}
+
+# Scope: a courtier. An adult without work whom the community may ask to
+# leave. Never the spouse of someone who works here: a working family
+# stays together (Daniel 2026-12-07).
+kehillah_leave_candidate_trigger = {
+	is_courtier_of = scope:kh_leave_leader
+	kehillah_business_worker_trigger = yes
+	NOT = { kehillah_employment_occupied_trigger = yes }
+	NOT = { kehillah_leave_protected_trigger = yes }
+	NOT = { kehillah_leave_chosen_trigger = yes }
+	NOT = { any_spouse = { kehillah_leave_works_here_trigger = yes } }
+}
+
+# Scope: a courtier; scope:kh_leave_anchor the person chosen. Goes with
+# them: their spouse at court, unless they work here; their young children
+# at court, unless a parent works here.
+kehillah_leave_follower_trigger = {
+	is_courtier_of = scope:kh_leave_leader
+	NOT = { kehillah_leave_protected_trigger = yes }
+	NOT = { kehillah_leave_chosen_trigger = yes }
+	OR = {
+		AND = {
+			is_spouse_of = scope:kh_leave_anchor
+			NOT = { kehillah_employment_occupied_trigger = yes }
+		}
+		AND = {
+			is_adult = no
+			any_parent = { this = scope:kh_leave_anchor }
+			NOT = { any_parent = { kehillah_leave_works_here_trigger = yes } }
+		}
+	}
+}
+
+# Scope: a Kehillah leader. The decision can run: crowded, and at least
+# one person who may be asked to leave.
+kehillah_leave_has_candidate_trigger = {
+	save_temporary_scope_as = kh_leave_leader
+	any_courtier = { kehillah_leave_candidate_trigger = yes }
+}

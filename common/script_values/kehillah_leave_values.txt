@@ -1,0 +1,82 @@
+﻿# =====================================================================
+# ASK FAMILIES TO LEAVE (2026-12-07, idle families spec step 2).
+# =====================================================================
+
+# Scope: a courtier (a candidate). Who is asked first: higher goes
+# first. Those with fewer skills to offer go before the able, and a
+# family's head goes last, since his family's standing goes with him.
+kehillah_leave_priority_value = {
+	value = 100
+	subtract = diplomacy
+	subtract = stewardship
+	subtract = learning
+	subtract = martial
+	subtract = intrigue
+	if = {
+		limit = { kehillah_leave_household_head_trigger = yes }
+		subtract = 60
+	}
+	min = 1
+}
+
+# Scope: a Kehillah leader. Travel money for each adult who leaves.
+kehillah_leave_cost_per_adult_value = {
+	value = tiny_gold_value
+	divide = 2
+	min = 2
+}
+
+# Scope: a Kehillah leader. The decision's estimate, before anyone is
+# chosen: one fare for each adult the community cannot support.
+kehillah_leave_cost_estimate_value = {
+	value = kehillah_leave_cost_per_adult_value
+	multiply = kehillah_idle_excess_value
+	min = kehillah_leave_cost_per_adult_value
+}
+
+# Scope: a Kehillah leader, after kehillah_leave_select_effect. The fare
+# for the adults actually chosen.
+kehillah_leave_cost_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_leave_adults }
+		value = kehillah_leave_cost_per_adult_value
+		multiply = var:kehillah_leave_adults
+	}
+	min = 0
+}
+
+# Scope: a Kehillah leader. Quarters in a row it has been crowded
+# (counted in the quarterly pulse, kehillah_scripted_effects.txt).
+kehillah_leave_crowded_quarters_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_crowded_quarters }
+			value = var:kehillah_crowded_quarters
+		}
+	}
+}
+
+# Scope: an AI Kehillah leader. Percent weight for the decision. It
+# builds before it sends people away: only after two crowded quarters in
+# a row, and only once building cannot help (nothing under construction
+# and too little in hand to start), or after a year of crowding anyway.
+kehillah_leave_ai_will_do_value = {
+	value = 0
+	if = {
+		limit = { kehillah_leave_crowded_quarters_value >= 2 }
+		if = {
+			limit = {
+				OR = {
+					kehillah_leave_crowded_quarters_value >= 4
+					AND = {
+						domicile ?= { has_ongoing_domicile_construction = no }
+						treasury_or_gold < kehillah_business_craft_reserve_value
+					}
+				}
+			}
+			value = 100
+		}
+	}
+}

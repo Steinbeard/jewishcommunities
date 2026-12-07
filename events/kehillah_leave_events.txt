@@ -1,0 +1,83 @@
+﻿# =====================================================================
+# ASK FAMILIES TO LEAVE (2026-12-07, idle families spec step 2).
+# .0001: the player sees who was chosen and pays their fares, or thinks
+# again. Scope: the leader, after kehillah_leave_select_effect.
+# =====================================================================
+namespace = kehillah_leave
+
+kehillah_leave.0001 = {
+	type = character_event
+	title = kehillah_leave.0001.t
+	desc = kehillah_leave.0001.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		trigger = { exists = scope:kh_leave_first }
+		character = scope:kh_leave_first
+		animation = sadness
+	}
+	lower_center_portrait = {
+		trigger = { exists = scope:kh_leave_second }
+		character = scope:kh_leave_second
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kh_leave_third }
+		character = scope:kh_leave_third
+	}
+
+	immediate = {
+		save_scope_as = kh_leave_leader
+		ordered_in_list = {
+			variable = kehillah_leave_party
+			limit = { NOT = { has_variable = kehillah_leave_with } }
+			order_by = kehillah_leave_priority_value
+			position = 0
+			check_range_bounds = no
+			save_scope_as = kh_leave_first
+		}
+		ordered_in_list = {
+			variable = kehillah_leave_party
+			limit = { NOT = { has_variable = kehillah_leave_with } }
+			order_by = kehillah_leave_priority_value
+			position = 1
+			check_range_bounds = no
+			save_scope_as = kh_leave_second
+		}
+		ordered_in_list = {
+			variable = kehillah_leave_party
+			limit = { NOT = { has_variable = kehillah_leave_with } }
+			order_by = kehillah_leave_priority_value
+			position = 2
+			check_range_bounds = no
+			save_scope_as = kh_leave_third
+		}
+	}
+
+	# Send them, with their fares.
+	option = {
+		name = kehillah_leave.0001.a
+		trigger = {
+			treasury_or_gold >= kehillah_leave_cost_value
+		}
+		remove_treasury_or_gold = kehillah_leave_cost_value
+		custom_tooltip = kehillah_leave.0001.a.tt
+		hidden_effect = { kehillah_leave_go_effect = yes }
+	}
+
+	# Not yet.
+	option = {
+		name = kehillah_leave.0001.b
+		kehillah_leave_clear_effect = yes
+	}
+
+	after = {
+		# An event closed without a choice keeps no stale list.
+		if = {
+			limit = { has_variable_list = kehillah_leave_party }
+			kehillah_leave_clear_effect = yes
+		}
+	}
+}
