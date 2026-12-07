@@ -1,16 +1,20 @@
 ﻿# =====================================================================
-# GRANT A RESHUT -- 2026-12-06 (docs/spec/2026-12-06-exilarchate-and-
-# geonim.md section 12).
+# THE EXILARCH'S RESHUT -- 2026-12-06 (docs/spec/2026-12-06-exilarchate-
+# and-geonim.md section 12).
 #
 # Under the Geonim the Exilarch licensed the judges and heads of the
-# communities in his districts: his reshut ("authority"). Here the
-# confirmed Exilarch grants or renews a reshut for the leader of a
-# community under his seal (kehillah_exilarch_reshut_modifier, the dues'
-# list, kehillah_exilarch_reshut_effect), and the leader owes him for it:
-# vanilla's granted_clerical_title_hook ("Debt of Investiture", the hook a
-# Head of Faith holds over a cleric he invested; it never expires). It
-# costs prestige (the Kehillah has no influence currency). Player actors
-# only.
+# communities in his districts: his reshut ("authority"). A licensed
+# leader owes the Exilarch for it: vanilla's granted_clerical_title_hook
+# ("Debt of Investiture", the hook a Head of Faith holds over a cleric he
+# invested; it never expires), and his community gains Stability.
+#
+#   kehillah_exilarch_grant_reshut_interaction  the Exilarch offers one
+#                                               (costs him prestige)
+#   kehillah_seek_reshut_interaction            a leader under his seal
+#                                               asks for one (pays a fee)
+# AI leaders seek one too: kehillah_exilarch_reshut_seekers_effect
+# (yearly, kehillah_exilarch_reshut_on_actions.txt; a player Exilarch
+# decides in kehillah_exilarch_reshut.0001).
 #
 # Replaces the first draft, "the Writ of the Exile" (a favor hook, also on
 # Davidic princes), which Daniel found too invented.
@@ -102,20 +106,9 @@ kehillah_exilarch_grant_reshut_interaction = {
 	}
 
 	on_accept = {
-		scope:actor = {
-			add_hook = {
-				type = granted_clerical_title_hook
-				target = scope:recipient
-			}
-		}
-		scope:recipient = {
-			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_exilarch_reshut_grant_stability }
-			add_opinion = {
-				target = scope:actor
-				modifier = grateful_opinion
-				opinion = kehillah_exilarch_reshut_grant_opinion
-			}
-		}
+		scope:actor = { save_scope_as = kk_reshut_exilarch }
+		scope:recipient = { save_scope_as = kk_reshut_holder }
+		kehillah_exilarch_reshut_bestow_effect = yes
 	}
 
 	on_decline = {
@@ -124,6 +117,99 @@ kehillah_exilarch_grant_reshut_interaction = {
 				type = msg_kehillah_community_news_bad
 				title = kehillah_news_exilarch_reshut_refused_t
 				desc = kehillah_news_exilarch_reshut_refused_d
+				left_icon = scope:recipient
+			}
+		}
+	}
+
+	ai_will_do = { base = 0 }
+}
+
+# A leader under the Exilarch's seal asks him for a reshut, with a fee.
+kehillah_seek_reshut_interaction = {
+	icon = hook_icon
+	category = interaction_category_religion
+	common_interaction = no
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_seek_reshut_interaction_desc
+	ai_min_reply_days = 3
+	ai_max_reply_days = 10
+	cooldown = { years = kehillah_exilarch_reshut_grant_cooldown_years }
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			government_has_flag = government_is_kehillah
+			has_character_modifier = kehillah_exilarch_reshut_modifier
+			NOT = { this = scope:recipient }
+		}
+		scope:recipient = {
+			kehillah_is_exilarch_trigger = yes
+			faith = scope:actor.faith
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:recipient = {
+			custom_tooltip = {
+				text = kehillah_seek_reshut_unconfirmed_tt
+				kehillah_exilarch_confirmed_trigger = yes
+			}
+			custom_tooltip = {
+				text = kehillah_seek_reshut_already_tt
+				NOT = { has_hook = scope:actor }
+			}
+		}
+		scope:actor = {
+			is_adult = yes
+			custom_tooltip = {
+				text = kehillah_exilarch_grant_reshut_withholds_tt
+				NOT = { kehillah_gaon_withholds_trigger = yes }
+			}
+		}
+	}
+
+	cost = {
+		gold = kehillah_exilarch_reshut_fee
+	}
+
+	ai_accept = {
+		base = 30
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			add = 20
+			desc = kehillah_seek_reshut_accept_gaon
+			scope:actor = { kehillah_is_gaon_trigger = yes }
+		}
+		modifier = {
+			add = -30
+			desc = kehillah_seek_reshut_accept_rival
+			scope:recipient = { has_relation_rival = scope:actor }
+		}
+	}
+
+	on_accept = {
+		scope:recipient = {
+			save_scope_as = kk_reshut_exilarch
+			add_gold = kehillah_exilarch_reshut_fee
+		}
+		scope:actor = { save_scope_as = kk_reshut_holder }
+		kehillah_exilarch_reshut_bestow_effect = yes
+	}
+
+	on_decline = {
+		scope:actor = {
+			add_gold = kehillah_exilarch_reshut_fee
+			send_interface_message = {
+				type = msg_kehillah_community_news_bad
+				title = kehillah_news_seek_reshut_refused_t
+				desc = kehillah_news_seek_reshut_refused_d
 				left_icon = scope:recipient
 			}
 		}

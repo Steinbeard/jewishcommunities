@@ -1,0 +1,70 @@
+﻿# =====================================================================
+# THE EXILARCH'S RESHUT -- 2026-12-06 (kehillah_exilarch_reshut_grant_
+# interactions.txt).
+# =====================================================================
+
+# Scope: any. scope:kk_reshut_exilarch licenses scope:kk_reshut_holder:
+# a Debt of Investiture hook, a Moderate Stability bonus for the
+# community, and the leader's gratitude.
+kehillah_exilarch_reshut_bestow_effect = {
+	scope:kk_reshut_exilarch = {
+		add_hook = {
+			type = granted_clerical_title_hook
+			target = scope:kk_reshut_holder
+		}
+	}
+	scope:kk_reshut_holder = {
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_exilarch_reshut_grant_stability }
+		add_opinion = {
+			target = scope:kk_reshut_exilarch
+			modifier = grateful_opinion
+			opinion = kehillah_exilarch_reshut_grant_opinion
+		}
+	}
+}
+
+# Scope: the confirmed Exilarch (yearly). AI leaders under his seal ask
+# for a reshut. An AI Exilarch grants it at once; a player decides
+# (kehillah_exilarch_reshut.0001), one petition a year.
+kehillah_exilarch_reshut_seekers_effect = {
+	save_scope_as = kk_reshut_exilarch
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			holder ?= {
+				NOT = { this = scope:kk_reshut_exilarch }
+				faith = scope:kk_reshut_exilarch.faith
+				kehillah_exilarch_reshut_ai_seeker_trigger = yes
+			}
+		}
+		random = {
+			chance = kehillah_exilarch_reshut_ai_chance
+			holder = { add_to_temporary_list = kk_reshut_seekers }
+		}
+	}
+	if = {
+		limit = { is_ai = yes }
+		ordered_in_list = {
+			list = kk_reshut_seekers
+			order_by = gold
+			max = kehillah_exilarch_reshut_ai_max
+			check_range_bounds = no
+			save_scope_as = kk_reshut_holder
+			remove_short_term_gold = kehillah_exilarch_reshut_fee
+			scope:kk_reshut_exilarch = { add_gold = kehillah_exilarch_reshut_fee }
+			kehillah_exilarch_reshut_bestow_effect = yes
+			debug_log = "KEHILLAH_RESHUT AI granted; holder follows"
+			debug_log_scopes = no
+		}
+	}
+	else = {
+		random_in_list = {
+			list = kk_reshut_seekers
+			save_scope_as = kk_reshut_holder
+		}
+		if = {
+			limit = { exists = scope:kk_reshut_holder }
+			trigger_event = kehillah_exilarch_reshut.0001
+		}
+	}
+}
