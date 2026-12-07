@@ -28,4 +28,4 @@ The first Terra round verified approximately95/5 native income, guarded duplicat
 
 ## Wrap-up, 2026-12-06
 
-Daniel ended testing and requested a report. The automatic successor refresh and final native income/ledger UI passed; screenshots are saved locally with [hashes](../testing/2026-12-06-community-treasury-captures.json). Testing-site publication and the last refreshed-successor income save/reload check remain pending. See the [completed audit report](../testing/2026-12-05-community-treasury-live-check.md) for actual results and limitations.
+Daniel ended testing and requested a report. The automatic successor refresh and final native income/ledger UI passed; screenshots are saved locally with [hashes](../testing/2026-12-06-community-treasury-captures.json). The [testing-site gallery](https://steinbeard.github.io/jewishcommunities-playtests/#community-treasury-dec06) was subsequently published at Daniel’s request; the last refreshed-successor income save/reload check remains pending. See the [completed audit report](../testing/2026-12-05-community-treasury-live-check.md) for actual results and limitations.

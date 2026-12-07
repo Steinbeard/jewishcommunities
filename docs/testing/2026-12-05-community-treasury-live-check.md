@@ -1,4 +1,4 @@
-**Status:** WRAPPED UP 2026-12-06 at Daniel’s request. Core Treasury payments, native income UI, automatic successor income refresh and balance persistence passed live checks by Terra. Screenshots are saved locally; testing-site publication remains pending. Final refreshed-successor income save/reload, fresh-bookmark grants and a balance/AI soak were not completed. PR #93 remains unmerged.
+**Status:** WRAPPED UP 2026-12-06 at Daniel’s request. Core Treasury payments, native income UI, automatic successor income refresh and balance persistence passed live checks by Terra. Screenshots are saved locally and now [published to the testing site](https://steinbeard.github.io/jewishcommunities-playtests/#community-treasury-dec06). Final refreshed-successor income save/reload, fresh-bookmark grants and a balance/AI soak were not completed. PR #93 remains unmerged.
 
 # Community Treasury and leader salary
 
@@ -53,7 +53,7 @@ All11 original captures are saved in:
 
 [Capture manifest and SHA-256 hashes](2026-12-06-community-treasury-captures.json) records provenance and which images represent intermediate or final states. Despite their `.png` names, the originals contain JPEG bytes; preserve originals and use `.jpg` names if publishing them later. Reduced review copies are in the `review/` subfolder. Initial, corrected, manual-refresh and final-handoff debug/error logs are preserved beside the captures; logs contain pre-existing errors and are not globally clean.
 
-Daniel asked to wrap up and write a report before publication was completed. No Treasury images have been added to the [testing site](https://steinbeard.github.io/jewishcommunities-playtests/) in this session. The gallery repository’s existing, independently committed Yeshiva additions were preserved without edits or a push.
+At the initial wrap-up Daniel requested a report before publication was completed. He subsequently explicitly requested publication. The [Community Treasury gallery](https://steinbeard.github.io/jewishcommunities-playtests/#community-treasury-dec06) now presents eight annotated scenes and retains all11 byte-identical originals in its [public capture manifest](https://steinbeard.github.io/jewishcommunities-playtests/treasury-dec06-captures.json). Final native-income and ledger captures lead the section; the earlier stale-successor-income capture is labelled as a failed intermediate state. Gallery commit `5aec6b0` passed [GitHub Pages deployment](https://github.com/Steinbeard/jewishcommunities-playtests/actions/runs/47721220528). The live HTML, all11 original hashes and all8 previews were verified over HTTP. Existing Exilarchate and Yeshiva entries were preserved. No new game run was performed for publication.
 
 ### Remaining limits
 
