@@ -29,3 +29,7 @@ The first Terra round verified approximately95/5 native income, guarded duplicat
 ## Wrap-up, 2026-12-06
 
 Daniel ended testing and requested a report. The automatic successor refresh and final native income/ledger UI passed; screenshots are saved locally with [hashes](../testing/2026-12-06-community-treasury-captures.json). The [testing-site gallery](https://steinbeard.github.io/jewishcommunities-playtests/#community-treasury-dec06) was subsequently published at Daniel’s request; the last refreshed-successor income save/reload check remains pending. See the [completed audit report](../testing/2026-12-05-community-treasury-live-check.md) for actual results and limitations.
+
+## Main-worktree integration, 2026-12-06
+
+At Daniel’s request the Treasury code is reconciled with the newer institutions. Gaonate creation/restoration, Exilarch restoration/refunds, confirmation gifts, installation and Gaon petitions use public funds. Exilarch dues read communal income and cap the rounded bill against public reserves. Kallah hosting costs, AI affordability/debits and academy receipts use the same public account. This extends the account audit without changing institutional rates or election design. [Combined validation and preservation](../testing/2026-12-06-treasury-main-integration.md):46 targeted checks pass and actual-main validator diagnostics are unchanged; these newer transactions have not received an additional live test.

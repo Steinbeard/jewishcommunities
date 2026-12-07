@@ -59,4 +59,23 @@ class Treasury(unittest.TestCase):
     def test_trade_worker_earnings_stay_private(self):
         effects=read("common/scripted_effects/kehillah_employment_effects.txt")
         self.assertIn("add_gold = { value = scope:ke_employer.kehillah_employment_market_household_value multiply = 3 }",effects)
+    def test_new_public_institutions_keep_gates_payments_and_refunds_in_one_account(self):
+        dues=read("common/script_values/kehillah_exilarch_values.txt").split("kehillah_exilarch_dues_value = {",1)[1].split("# Stability",1)[0]
+        self.assertIn("value = kehillah_communal_native_income_value",dues)
+        self.assertGreater(dues.index("max = kehillah_communal_funds_value"),dues.index("round = yes"))
+        effects=read("common/scripted_effects/kehillah_exilarch_effects.txt")
+        self.assertIn("TARGET = scope:kehillah_exilarch_lord AMOUNT = scope:kehillah_exilarch_these_dues",effects)
+        self.assertIn("kehillah_receive_communal_funds_effect = { AMOUNT = var:kehillah_exilarch_restore_paid }",effects)
+        events=read("events/kehillah_exilarch_events.txt")
+        self.assertNotIn("add_gold = var:kehillah_exilarch_restore_paid",events)
+        self.assertIn("kehillah_communal_funds_value >= kehillah_exilarch_installation_gold_value",events)
+        self.assertIn("kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_exilarch_installation_gold_value }",events)
+        academy=read("common/decisions/kehillah_academy_decisions.txt")
+        for action in ["create","restore"]:
+            self.assertIn("treasury_or_gold = kehillah_gaonate_"+action+"_gold_cost",academy)
+        kallah=read("common/activities/activity_types/kehillah_kallah.txt")
+        self.assertIn("treasury_or_gold = {",kallah)
+        self.assertIn("treasury_or_gold = kehillah_kallah_gold_cost_value",kallah)
+        self.assertIn("kehillah_communal_funds_value >= kehillah_kallah_gold_cost_value",read("common/scripted_triggers/kehillah_kallah_triggers.txt"))
+        self.assertIn("kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_kallah_gold_cost_value }",read("common/scripted_effects/kehillah_kallah_effects.txt"))
 if __name__ == "__main__": unittest.main()
