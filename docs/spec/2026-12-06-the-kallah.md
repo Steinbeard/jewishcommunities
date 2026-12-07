@@ -128,7 +128,7 @@ A player is therefore invited to the Kallot of AI Gaonim (Sura and Pumbedita in 
 - The Greatness deed at the close read the attendance variable in the title's scope (`kehillah_change_pillar_effect` evaluates AMOUNT there). It now saves the number first.
 - Gold was too rich: the support option paid 100 gold for a 40-gold Kallah. The communities now send `kehillah_kallah_gift_per_community` (4) each, half again with Receive the Gifts. The generous seating pays 1 gold per guest (it was 2).
 
-**Not working: AI-hosted Kallot.** The landed stand-in (here the Caliph, for Pumbedita's Gaon) never plans the activity. In five months no handoff happened, and the Bet Din's AI Sittings, which use the same pattern, also made three attempts and no handoff in the same game. Player-hosted Kallot work; AI Gaonim do not host yet.
+**Unconfirmed: AI-hosted Kallot.** One five-month test saw the landed stand-in (the Caliph, for Pumbedita's Gaon) attempt the Kallah but saw no handoff. The handoff happens in on_start, after planning and up to two months of guest travel, so the window may simply have been too short. AI Bet Din sittings, which use the same stand-in workaround, have been seen in other games. Needs a longer watch before calling it broken.
 
 ## 6. One study pool with the yeshiva (2026-12-07)
 
