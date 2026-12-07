@@ -226,6 +226,48 @@ def writable_future(w):
     return not authored(w) and w.get("year", 0) > 867
 
 
+# 2026-12-06 (Daniel: commentaries on a whole Talmud; the Talmuds read as
+# commentary on the Mishnah). `commentary_on` names one work, or a corpus as
+# "corpus:<name>", whose covered volumes are those in the work's `sedarim`
+# (all of them when it lists none). `gemara_on` is the Talmud volumes' own
+# link to the Mishnah: shown in the ledger and the commentary index only, so
+# mastering a Talmud order still sparks as before (kehillah_writing_sparks.py
+# treats anything with `commentary_on` as a commentary).
+CORPUS_NAMES = {"bavli": "Talmud Bavli", "yerushalmi": "Talmud Yerushalmi", "tanakh": "Tanakh"}
+
+
+def volume_key(f):
+    """A corpus volume's own order or part: work_bavli_moed -> moed."""
+    return f.rsplit("_", 1)[1]
+
+
+def commentary_targets(w, works):
+    """The works a commentary glosses, in catalog order."""
+    t = w.get("commentary_on")
+    if not t:
+        return []
+    if t.startswith("corpus:"):
+        corpus = t.split(":", 1)[1]
+        covers = set(w.get("sedarim") or [])
+        return [k for k, v in works.items()
+                if v.get("corpus") == corpus and (not covers or volume_key(k) in covers)]
+    return [t]
+
+
+def commentary_label(w):
+    """Localization for what a commentary glosses."""
+    t = w.get("commentary_on", "")
+    if t.startswith("corpus:"):
+        return f"$kehillah_lib_corpus_name_{t.split(':', 1)[1]}$"
+    return f"$kehillah_lib_name_{t}$"
+
+
+def glossed_by(base, works):
+    """Every work that comments on `base`: commentaries, and Talmud volumes on the Mishnah."""
+    return [k for k, v in works.items()
+            if v.get("gemara_on") == base or (v.get("commentary_on") and base in commentary_targets(v, works))]
+
+
 def short(f):
     return f.removeprefix("work_")
 
@@ -1386,12 +1428,16 @@ def write_study_effects(order, works):
         w = works[f]
         if not writable_future(w):
             continue
-        target = w.get("commentary_on")
+        # 2026-12-06: a commentary may gloss a whole corpus ("corpus:bavli"); it
+        # then counts toward each volume it covers (commentary_targets).
+        targets = commentary_targets(w, works)
+        target = targets[0] if targets else None
         out.append(f"kehillah_sefer_count_commentary_target_{f}_effect = {{")
-        if target and target in noncanon:
-            out.append(f"\tkehillah_sefer_bump_counter_effect = {{ KEY = {target} COUNTER = commentaries }}")
-            out.append(f"\tkehillah_standing_add_reception_effect = {{ KEY = {target} AMOUNT = kehillah_reception_commentary_value }}")
-        else:
+        counted = [t for t in targets if t in noncanon]
+        for t in counted:
+            out.append(f"\tkehillah_sefer_bump_counter_effect = {{ KEY = {t} COUNTER = commentaries }}")
+            out.append(f"\tkehillah_standing_add_reception_effect = {{ KEY = {t} AMOUNT = kehillah_reception_commentary_value }}")
+        if not counted:
             out.append("\t# glosses a canonical text or nothing")
         out.append("}")
         out.append(f"kehillah_sefer_commentary_authority_{f}_effect = {{")
@@ -1914,7 +1960,7 @@ def write_loc(order, works):
 def write_prose_loc(order, works):
     lines = ["l_english:"]
     track = {"parshanut": "PARSHANUT", "talmudics": "TALMUDICS", "hashkafa": "HASHKAFA"}
-    commentary_targets = {w["commentary_on"] for w in works.values() if w.get("commentary_on")}
+    commentary_bases = {base for base in order if glossed_by(base, works)}
     for f in order:
         w = works[f]
         if authored(w):
@@ -1938,14 +1984,14 @@ def write_prose_loc(order, works):
         description = p["desc"]
         detail = p["detail"]
         if w.get("commentary_on"):
-            detail += f"\\n\\n#weak Commentary on $kehillah_lib_name_{w['commentary_on']}$#!"
+            detail += f"\\n\\n#weak Commentary on {commentary_label(w)}#!"
         if writable_future(w) and w.get("writing_title"):
             name = f"[GetPlayer.Custom('KehillahFutureTitle_{f}')]"
             description = f"[GetPlayer.Custom('KehillahFutureDesc_{f}')]"
             detail = f"[GetPlayer.Custom('KehillahFutureDetail_{f}')]"
             if w.get("commentary_on"):
-                detail += f"\\n\\n#weak Commentary on $kehillah_lib_name_{w['commentary_on']}$#!"
-        commentary_index = f"\\n\\n$kehillah_lib_commentaries_{f}$" if f in commentary_targets else ""
+                detail += f"\\n\\n#weak Commentary on {commentary_label(w)}#!"
+        commentary_index = f"\\n\\n$kehillah_lib_commentaries_{f}$" if f in commentary_bases else ""
         lines += [
             f' kehillah_lib_name_{f}:0 "{name}"',
             f' kehillah_lib_subject_{f}:0 "$KEHILLAH_LIB_TRACK_{t}$"',
@@ -1960,10 +2006,15 @@ def write_prose_loc(order, works):
 
 def write_commentary_index(order, works):
     """Show the commentaries currently in circulation on each base work hover."""
-    targets = {base: [key for key in order if works[key].get("commentary_on") == base]
-               for base in order if any(work.get("commentary_on") == base for work in works.values())}
+    # 2026-12-06: a corpus commentary is indexed under each volume it covers,
+    # and the Mishnah lists the Talmud volumes (glossed_by).
+    glosses = {base: set(glossed_by(base, works)) for base in order}
+    targets = {base: [key for key in order if key in glosses[base]]
+               for base in order if glosses[base]}
     custom = ["# Generated by scripts/kehillah_library_catalog.py."]
     loc = ["l_english:"]
+    loc += [f' kehillah_lib_corpus_name_{c}:0 "{name}"' for c, name in CORPUS_NAMES.items()]
+    emitted = set()  # a corpus commentary glosses many bases; define its item once
     for base, children in targets.items():
         custom += [f"KehillahCommentaryIndex_{base} = {{", "\ttype = character", "\ttext = {"]
         if len(children) == 1:
@@ -1978,7 +2029,8 @@ def write_commentary_index(order, works):
         loc += [f' kehillah_lib_commentaries_{base}:0 "[GetPlayer.Custom(\'KehillahCommentaryIndex_{base}\')]"',
                 f' kehillah_commentary_index_{base}_known:0 "#T Known commentaries#!{items}"',
                 f' kehillah_commentary_index_{base}_none:0 "#weak No commentary in circulation yet.#!"']
-        for child in children:
+        for child in (c for c in children if c not in emitted):
+            emitted.add(child)
             custom += [f"KehillahCommentaryItem_{child} = {{", "\ttype = character",
                        f"\ttext = {{ trigger = {{ kehillah_lib_available_{child}_trigger = yes }} localization_key = kehillah_commentary_item_{child}_known }}",
                        f"\ttext = {{ trigger = {{ always = no }} localization_key = kehillah_commentary_item_{child}_none fallback = yes }}", "}"]
