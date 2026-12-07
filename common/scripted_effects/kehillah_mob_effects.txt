@@ -757,6 +757,9 @@ kehillah_pogrom_effect = {
 	set_variable = { name = kehillah_pogrom_baptized value = 0 }
 	set_variable = { name = kehillah_pogrom_hostages value = 0 }
 	set_variable = { name = kehillah_pogrom_buildings value = 0 }
+	# 2026-12-07: who and what was lost, by name, for the report and the chronicle
+	# (scripts/kehillah_crisis_loss_lists.py).
+	scope:kehillah_pogrom_title = { kehillah_crisis_loss_clear_effect = yes }
 	debug_log = "kehillah_pogrom_effect: the pogrom"
 
 	# V41: the children given up by the neighbour are baptized together.
@@ -769,6 +772,8 @@ kehillah_pogrom_effect = {
 				is_jewish_character_trigger = yes
 			}
 			scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_baptized add = 1 } }
+			save_scope_as = kehillah_cl_person
+			kehillah_crisis_loss_add_effect = { KIND = convert ITEM = scope:kehillah_cl_person }
 			kehillah_anus_baptize_effect = yes
 			set_variable = { name = kehillah_anus value = scope:kehillah_pogrom_title }
 			scope:kehillah_pogrom_title = {
@@ -808,6 +813,8 @@ kehillah_pogrom_effect = {
 					limit = { NOT = { exists = scope:kehillah_pogrom_named_dead } }
 					save_scope_as = kehillah_pogrom_named_dead
 				}
+				save_scope_as = kehillah_cl_person
+				kehillah_crisis_loss_add_effect = { KIND = dead ITEM = scope:kehillah_cl_person }
 				death = { death_reason = death_murder killer = scope:kehillah_mob_leader }
 			}
 			0 = {
@@ -841,6 +848,8 @@ kehillah_pogrom_effect = {
 						limit = { NOT = { exists = scope:kehillah_pogrom_named_martyr } }
 						save_scope_as = kehillah_pogrom_named_martyr
 					}
+					save_scope_as = kehillah_cl_person
+					kehillah_crisis_loss_add_effect = { KIND = martyr ITEM = scope:kehillah_cl_person }
 					death = { death_reason = death_murder killer = scope:kehillah_mob_leader }
 				}
 				else = {
@@ -849,6 +858,8 @@ kehillah_pogrom_effect = {
 						limit = { NOT = { exists = scope:kehillah_pogrom_named_baptized } }
 						save_scope_as = kehillah_pogrom_named_baptized
 					}
+					save_scope_as = kehillah_cl_person
+					kehillah_crisis_loss_add_effect = { KIND = convert ITEM = scope:kehillah_cl_person }
 					kehillah_anus_baptize_effect = yes
 					set_variable = { name = kehillah_anus value = scope:kehillah_pogrom_title }
 					scope:kehillah_pogrom_title = {
@@ -868,6 +879,13 @@ kehillah_pogrom_effect = {
 				modifier = { add = { value = scope:kehillah_pogrom_victim.kehillah_pogrom_death_chance_value multiply = -1 } }
 				modifier = { add = { value = scope:kehillah_pogrom_victim.kehillah_pogrom_baptism_chance_value multiply = -1 } }
 				add_stress = major_stress_gain
+				# 2026-12-07: a survivor may be hurt in the attack.
+				random = {
+					chance = scope:kehillah_pogrom_victim.kehillah_pogrom_injury_chance_value
+					increase_wounds_no_death_effect = { REASON = fight }
+					save_scope_as = kehillah_cl_person
+					kehillah_crisis_loss_add_effect = { KIND = injured ITEM = scope:kehillah_cl_person }
+				}
 			}
 		}
 	}
@@ -911,6 +929,8 @@ kehillah_pogrom_effect = {
 			}
 		}
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_hostages add = 1 } }
+		save_scope_as = kehillah_cl_person
+		kehillah_crisis_loss_add_effect = { KIND = captive ITEM = scope:kehillah_cl_person }
 		}
 	}
 
@@ -959,15 +979,16 @@ kehillah_pogrom_effect = {
 		}
 	}
 
-	# The Jewish Quarter.
+	# The Jewish Quarter. 2026-12-07 (Daniel: "lower the damage thresholds a bit to see it happen
+	# more"): the thresholds are script values in kehillah_mob_values.txt.
 	domicile ?= {
 		if = {
-			limit = { scope:kehillah_pogrom_severity >= 30 }
-			kehillah_pogrom_plunder_one_effect = yes
+			limit = { scope:kehillah_pogrom_severity >= kehillah_pogrom_plunder_at }
+			kehillah_pogrom_plunder_or_wreck_effect = yes
 		}
 		if = {
 			limit = { scope:kehillah_pogrom_title = { has_variable = kehillah_mob_scattered } }
-			kehillah_pogrom_plunder_one_effect = yes
+			kehillah_pogrom_plunder_or_wreck_effect = yes
 		}
 		# 2026-12-06: the mob also wrecks the Quarter's internal upgrades (annexes).
 		if = {
@@ -975,7 +996,7 @@ kehillah_pogrom_effect = {
 			kehillah_pogrom_wreck_annex_effect = yes
 		}
 		if = {
-			limit = { scope:kehillah_pogrom_severity >= 60 }
+			limit = { scope:kehillah_pogrom_severity >= kehillah_pogrom_burn_synagogue_at }
 			kehillah_pogrom_burn_synagogue_effect = yes
 		}
 		if = {
@@ -983,7 +1004,7 @@ kehillah_pogrom_effect = {
 			kehillah_pogrom_wreck_annex_effect = yes
 		}
 		if = {
-			limit = { scope:kehillah_pogrom_severity >= 85 }
+			limit = { scope:kehillah_pogrom_severity >= kehillah_pogrom_burn_learning_at }
 			kehillah_pogrom_burn_learning_effect = yes
 		}
 	}
@@ -1061,6 +1082,32 @@ kehillah_pogrom_effect = {
 	trigger_event = kehillah_mob.0010
 }
 
+# Scope: a domicile (2026-12-07). Plunder an economy building that can still be lowered; where
+# every one stands at its first tier (or none is built), the mob wrecks an annex instead, so the
+# lowest damage band is never an empty roll.
+kehillah_pogrom_plunder_or_wreck_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_domicile_building = kehillah_countinghouse_02
+				has_domicile_building = kehillah_countinghouse_03
+				has_domicile_building = kehillah_market_stalls_02
+				has_domicile_building = kehillah_market_stalls_03
+				has_domicile_building = kehillah_workshops_02
+				has_domicile_building = kehillah_workshops_03
+				has_domicile_building = kehillah_bankers_row_02
+				has_domicile_building = kehillah_bankers_row_03
+				has_domicile_building = kehillah_funduq_02
+				has_domicile_building = kehillah_funduq_03
+			}
+		}
+		kehillah_pogrom_plunder_one_effect = yes
+	}
+	else = {
+		kehillah_pogrom_wreck_annex_effect = yes
+	}
+}
+
 # Scope: a domicile. Plunder: lower one of the counting-house, the market
 # stalls or the workshops (whichever stands), or (2026-11-20) Bankers' Row
 # or the Funduq.
@@ -1124,21 +1171,25 @@ kehillah_pogrom_burn_synagogue_effect = {
 		limit = { has_domicile_building = kehillah_synagogue_05 }
 		lower_domicile_building_no_refund = kehillah_synagogue_05
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:kehillah_synagogue_05 }
 	}
 	else_if = {
 		limit = { has_domicile_building = kehillah_synagogue_04 }
 		lower_domicile_building_no_refund = kehillah_synagogue_04
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:kehillah_synagogue_04 }
 	}
 	else_if = {
 		limit = { has_domicile_building = kehillah_synagogue_03 }
 		lower_domicile_building_no_refund = kehillah_synagogue_03
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:kehillah_synagogue_03 }
 	}
 	else_if = {
 		limit = { has_domicile_building = kehillah_synagogue_02 }
 		lower_domicile_building_no_refund = kehillah_synagogue_02
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:kehillah_synagogue_02 }
 	}
 }
 
@@ -1167,7 +1218,7 @@ kehillah_pogrom_burn_learning_effect = {
 						has_domicile_parameter = kehillah_has_genizah
 					}
 				}
-				scope:kehillah_pogrom_title = { set_variable = { name = kehillah_crisis_books_lost value = yes } }
+				kehillah_pogrom_burn_books_effect = yes
 			}
 		}
 		10 = {
@@ -1186,10 +1237,47 @@ kehillah_pogrom_burn_learning_effect = {
 						has_domicile_parameter = kehillah_has_genizah
 					}
 				}
-				scope:kehillah_pogrom_title = { set_variable = { name = kehillah_crisis_books_lost value = yes } }
+				kehillah_pogrom_burn_books_effect = yes
 			}
 		}
 		1 = {}
+	}
+}
+
+# Scope: any; needs scope:kehillah_pogrom_title and scope:kehillah_pogrom_severity (2026-12-07).
+# The books are real: two works (three from severity 90) leave the community's library, chosen at
+# random. The Tanakh is spared, because every library keeps it and the yearly pass re-seeds it.
+kehillah_pogrom_burn_books_effect = {
+	scope:kehillah_pogrom_title = {
+		set_variable = { name = kehillah_crisis_books_lost value = yes }
+		kehillah_pogrom_burn_one_book_effect = yes
+		kehillah_pogrom_burn_one_book_effect = yes
+		if = {
+			limit = { scope:kehillah_pogrom_severity >= 90 }
+			kehillah_pogrom_burn_one_book_effect = yes
+		}
+		kehillah_lib_refresh_cache_effect = yes
+	}
+}
+
+# Scope: the community title. One random work, if any, is burned and named.
+kehillah_pogrom_burn_one_book_effect = {
+	random_in_list = {
+		variable = kehillah_library_works
+		limit = {
+			NOR = {
+				this = flag:work_tanakh_torah
+				this = flag:work_tanakh_neviim
+				this = flag:work_tanakh_ketuvim
+			}
+		}
+		save_scope_as = kehillah_cl_book
+		scope:kehillah_pogrom_title = {
+			remove_list_variable = { name = kehillah_library_works target = scope:kehillah_cl_book }
+			remove_list_variable = { name = kehillah_library_worn target = scope:kehillah_cl_book }
+			remove_list_variable = { name = kehillah_library_fragile target = scope:kehillah_cl_book }
+		}
+		kehillah_crisis_loss_add_effect = { KIND = book ITEM = scope:kehillah_cl_book }
 	}
 }
 
@@ -1201,11 +1289,13 @@ kehillah_pogrom_lower_three_effect = {
 		limit = { has_domicile_building = $B$_03 }
 		lower_domicile_building_no_refund = $B$_03
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_03 }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B$_02 }
 		lower_domicile_building_no_refund = $B$_02
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_02 }
 	}
 }
 
@@ -1215,21 +1305,25 @@ kehillah_pogrom_lower_five_effect = {
 		limit = { has_domicile_building = $B$_05 }
 		lower_domicile_building_no_refund = $B$_05
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_05 }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B$_04 }
 		lower_domicile_building_no_refund = $B$_04
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_04 }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B$_03 }
 		lower_domicile_building_no_refund = $B$_03
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_03 }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B$_02 }
 		lower_domicile_building_no_refund = $B$_02
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_02 }
 	}
 }
 
@@ -1250,6 +1344,7 @@ kehillah_pogrom_wreck_one_annex_effect = {
 		limit = { has_domicile_building = $B$ }
 		remove_domicile_building_no_refund = $B$
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$ }
 	}
 }
 
@@ -1258,11 +1353,13 @@ kehillah_pogrom_wreck_two_annex_effect = {
 		limit = { has_domicile_building = $B$_02 }
 		lower_domicile_building_no_refund = $B$_02
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_02 }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B$_01 }
 		remove_domicile_building_no_refund = $B$_01
 		scope:kehillah_pogrom_victim = { change_variable = { name = kehillah_pogrom_buildings add = 1 } }
+		kehillah_crisis_loss_add_effect = { KIND = bld ITEM = flag:$B$_01 }
 	}
 }
 
