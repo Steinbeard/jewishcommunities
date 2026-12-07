@@ -3,26 +3,67 @@
 # pay to repair them? If they break they go to the genizah (just flavor and 5
 # piety)."). See docs/implementation/2026-11-24-sefer-condition-and-genizah.md.
 #
+# 2026-12-07 (Daniel: "I want you to be able to see how much longer your book
+# will last before it needs to be replaced"): wear is a lifespan, not a yearly
+# roll. Each held copy keeps kehillah_life_<work> on its library title: it starts
+# at kehillah_lib_copy_life_value (100) and loses kehillah_lib_wear_rate_value a
+# year (1; less with a Sofer's Workshop or Planned Cultivation). At or below
+# kehillah_lib_life_worn_value it is Worn, at or below kehillah_lib_life_fragile_
+# value Fragile, and at 0 it goes to the genizah. The average lifespan is the
+# old roll's (about a century), but now the years left can be shown:
+# kehillah_lib_years_left_<work> (generated). Mending restores the full span.
+#
 # A library title keeps two lists beside kehillah_library_works:
 #   kehillah_library_worn     works whose binding is worn
 #   kehillah_library_fragile  works falling apart; the next step loses them
 # A work in neither is sound. A lost work goes on kehillah_library_genizah,
 # a record only (nothing reads it yet).
-# The yearly roll for every work is generated:
+# The yearly pass over every work is generated:
 # kehillah_lib_wear_yearly_effect in kehillah_library_condition_generated_effects.txt.
 
-# Library title scope. $WORK$ wears one step.
-kehillah_lib_wear_step_effect = {
+# Library title scope. Gives a held copy of $KEY$ its lifespan the first time
+# the yearly pass sees it. The library's first pass (before kehillah_wear_life_
+# seeded is set) finds books of unknown age, so each gets a random span within
+# its condition's band; later arrivals are new copies with the full span.
+kehillah_lib_life_init_effect = {
 	if = {
-		limit = { is_target_in_variable_list = { name = kehillah_library_fragile target = $WORK$ } }
-		kehillah_lib_genizah_effect = { WORK = $WORK$ }
+		limit = { is_target_in_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ } }
+		set_variable = { name = kehillah_life_$KEY$ value = { integer_range = { min = 5 max = 34 } } }
 	}
 	else_if = {
-		limit = { is_target_in_variable_list = { name = kehillah_library_worn target = $WORK$ } }
-		remove_list_variable = { name = kehillah_library_worn target = $WORK$ }
-		add_to_variable_list = { name = kehillah_library_fragile target = $WORK$ }
+		limit = { is_target_in_variable_list = { name = kehillah_library_worn target = flag:$KEY$ } }
+		set_variable = { name = kehillah_life_$KEY$ value = { integer_range = { min = 35 max = 67 } } }
+	}
+	else_if = {
+		limit = { has_variable = kehillah_wear_life_seeded }
+		set_variable = { name = kehillah_life_$KEY$ value = kehillah_lib_copy_life_value }
+	}
+	else = {
+		set_variable = { name = kehillah_life_$KEY$ value = { integer_range = { min = 68 max = 100 } } }
+	}
+}
+
+# Library title scope. One year of wear on the held copy of $KEY$, and the
+# condition that follows from what is left of its life.
+kehillah_lib_life_tick_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_life_$KEY$ } }
+		kehillah_lib_life_init_effect = { KEY = $KEY$ }
+	}
+	change_variable = { name = kehillah_life_$KEY$ subtract = kehillah_lib_wear_rate_value }
+	if = {
+		limit = { var:kehillah_life_$KEY$ <= 0 }
+		kehillah_lib_genizah_effect = { KEY = $KEY$ }
+	}
+	else_if = {
+		limit = {
+			var:kehillah_life_$KEY$ <= kehillah_lib_life_fragile_value
+			NOT = { is_target_in_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ } }
+		}
+		remove_list_variable = { name = kehillah_library_worn target = flag:$KEY$ }
+		add_to_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ }
 		holder ?= {
-			set_variable = { name = kehillah_wear_work_loc value = $WORK$ }
+			set_variable = { name = kehillah_wear_work_loc value = flag:$KEY$ }
 			send_interface_message = {
 				type = msg_kehillah_sefer_wear
 				title = kehillah_lib_wear_fragile_t
@@ -31,24 +72,30 @@ kehillah_lib_wear_step_effect = {
 			}
 		}
 	}
-	else = {
-		add_to_variable_list = { name = kehillah_library_worn target = $WORK$ }
+	else_if = {
+		limit = {
+			var:kehillah_life_$KEY$ <= kehillah_lib_life_worn_value
+			NOT = { is_target_in_variable_list = { name = kehillah_library_worn target = flag:$KEY$ } }
+			NOT = { is_target_in_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ } }
+		}
+		add_to_variable_list = { name = kehillah_library_worn target = flag:$KEY$ }
 	}
 }
 
-# Library title scope. $WORK$ is past mending: it leaves the shelf and is laid
-# in the genizah, or buried where the community has none. Its holder gains
-# Piety for the honour shown a worn holy book.
+# Library title scope. The copy of $KEY$ is past mending: it leaves the shelf
+# and is laid in the genizah, or buried where the community has none. Its
+# holder gains Piety for the honour shown a worn holy book.
 kehillah_lib_genizah_effect = {
-	remove_list_variable = { name = kehillah_library_works target = $WORK$ }
-	remove_list_variable = { name = kehillah_library_worn target = $WORK$ }
-	remove_list_variable = { name = kehillah_library_fragile target = $WORK$ }
+	remove_list_variable = { name = kehillah_library_works target = flag:$KEY$ }
+	remove_list_variable = { name = kehillah_library_worn target = flag:$KEY$ }
+	remove_list_variable = { name = kehillah_library_fragile target = flag:$KEY$ }
+	remove_variable = kehillah_life_$KEY$
 	if = {
-		limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_genizah target = $WORK$ } } }
-		add_to_variable_list = { name = kehillah_library_genizah target = $WORK$ }
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_genizah target = flag:$KEY$ } } }
+		add_to_variable_list = { name = kehillah_library_genizah target = flag:$KEY$ }
 	}
 	holder ?= {
-		set_variable = { name = kehillah_wear_work_loc value = $WORK$ }
+		set_variable = { name = kehillah_wear_work_loc value = flag:$KEY$ }
 		if = {
 			limit = { domicile ?= { has_domicile_parameter = kehillah_has_genizah } }
 			send_interface_message = {
@@ -72,14 +119,15 @@ kehillah_lib_genizah_effect = {
 	kehillah_lib_refresh_cache_effect = yes
 }
 
-# Library title scope. Its holder pays to mend $WORK$, which becomes sound.
-# Used by the Repair button (kehillah_lib_repair_<work>) and by AI holders.
+# Library title scope. Its holder pays to mend $KEY$, which becomes sound and
+# good for its full span again. Used by the Mend button (kehillah_lib_repair_
+# <work>) and by AI holders.
 kehillah_lib_pay_and_repair_effect = {
 	save_scope_as = kehillah_repair_library
 	holder ?= {
-		set_variable = { name = kehillah_wear_work_loc value = $WORK$ }
+		set_variable = { name = kehillah_wear_work_loc value = flag:$KEY$ }
 		if = {
-			limit = { scope:kehillah_repair_library = { is_target_in_variable_list = { name = kehillah_library_fragile target = $WORK$ } } }
+			limit = { scope:kehillah_repair_library = { is_target_in_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ } } }
 			kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_lib_repair_fragile_cost_value }
 			custom_tooltip = kehillah_lib_repair_fragile_effect_tt
 		}
@@ -88,6 +136,7 @@ kehillah_lib_pay_and_repair_effect = {
 			custom_tooltip = kehillah_lib_repair_worn_effect_tt
 		}
 	}
-	remove_list_variable = { name = kehillah_library_worn target = $WORK$ }
-	remove_list_variable = { name = kehillah_library_fragile target = $WORK$ }
+	remove_list_variable = { name = kehillah_library_worn target = flag:$KEY$ }
+	remove_list_variable = { name = kehillah_library_fragile target = flag:$KEY$ }
+	set_variable = { name = kehillah_life_$KEY$ value = kehillah_lib_copy_life_value }
 }

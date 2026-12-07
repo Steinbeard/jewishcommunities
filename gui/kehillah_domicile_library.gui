@@ -720,8 +720,10 @@ types KehillahLibrary
 	# 2026-11-24: a book's condition in the library shown (needs Title in context).
 	# Empty by default in the hover card, so the ledger, the Learning window and
 	# the scheme widget -- which have no library -- never ask for it.
+	# 2026-12-07 (Daniel: "I want you to be able to see how much longer your book
+	# will last"): shown for every copy that wears, with its years left.
 	type kehillah_lib_condition_line = widget {
-		visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ), '(CFixedPoint)0' )]"
+		visible = "[And( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) )]"
 		size = { 380 22 }
 		text_single = { position = { 0 2 } text = "KEHILLAH_LIB_ROW_CONDITION" default_format = "#weak" }
 		icon = {
@@ -732,7 +734,7 @@ types KehillahLibrary
 		text_single = {
 			position = { 120 2 }
 			max_width = 260
-			text = "[Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) )]"
+			text = "[Concatenate( Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) ), Select_CString( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_LIB_LASTS_A' ), Concatenate( IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ) ) ), Localize( 'KEHILLAH_LIB_LASTS_B' ) ) ), Localize( 'KEHILLAH_LIB_LASTS_THIS_YEAR' ) ), '' ) )]"
 		}
 	}
 
@@ -2452,9 +2454,9 @@ types KehillahLibrary
 							text = "[Select_CString( GetScriptedGui( Concatenate( 'kehillah_lib_studied_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_LIB_MASTERY_YES' ), Localize( 'KEHILLAH_LIB_MASTERY_NO' ) )]"
 						}
 					}
-					### 2026-11-24: this copy's condition, once it is no longer sound.
+					### 2026-11-24: this copy's condition; since 2026-12-07 always, with its years left.
 					widget = {
-						visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ), '(CFixedPoint)0' )]"
+						visible = "[And( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ), '(CFixedPoint)0' ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ), '(CFixedPoint)0' ) )]"
 						layoutpolicy_horizontal = expanding
 						size = { 0 22 }
 						tooltip = "[Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_TT_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ) ) ) ) )]"
@@ -2462,8 +2464,8 @@ types KehillahLibrary
 						icon = { position = { 84 1 } size = { 20 20 } texture = "gfx/interface/icons/flat_icons/quality.dds" }
 						text_single = {
 							position = { 108 2 }
-							max_width = 160
-							text = "[Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ) ) ) ) )]"
+							max_width = 360
+							text = "[Concatenate( Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ) ) ) ) ), Select_CString( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ), '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_LIB_LASTS_A' ), Concatenate( IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_picked_work' ) ) ) ) ), Localize( 'KEHILLAH_LIB_LASTS_B' ) ) ), Localize( 'KEHILLAH_LIB_LASTS_THIS_YEAR' ) ), '' ) )]"
 						}
 					}
 					hbox = {
@@ -2836,8 +2838,8 @@ types KehillahLibrary
 						icon = { position = { 84 1 } size = { 20 20 } texture = "gfx/interface/icons/flat_icons/quality.dds" }
 						text_single = {
 							position = { 108 2 }
-							max_width = 160
-							text = "[Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', GetVariableSystem.Get( 'kehillah_lib_selected_work' ) ) ) ) ) ) )]"
+							max_width = 360
+							text = "[Concatenate( Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', GetVariableSystem.Get( 'kehillah_lib_selected_work' ) ) ) ) ) ) ), Select_CString( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_selected_work' ) ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_selected_work' ) ) ), '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_LIB_LASTS_A' ), Concatenate( IntToString( FixedPointToInt( Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', GetVariableSystem.Get( 'kehillah_lib_selected_work' ) ) ) ) ), Localize( 'KEHILLAH_LIB_LASTS_B' ) ) ), Localize( 'KEHILLAH_LIB_LASTS_THIS_YEAR' ) ), '' ) )]"
 						}
 					}
 					hbox = {

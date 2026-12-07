@@ -113,3 +113,57 @@ Use a disposable 1066 Worms save.
    They must not log anything, because the card's condition block is empty there.
 7. Look at another community's library from the map roster. The condition marks show, and no Mend
    button appears (you are not its holder).
+
+
+## 6. Addendum 2026-12-07: a lifespan instead of a yearly roll, and years left shown
+
+Daniel: "I think we don't display book wear and tear anywhere also, although I'm pretty sure we
+built it? I want you to be able to see how much longer your book will last before it needs to be
+replaced."
+
+The condition was shown only once a copy was Worn or Fragile, and under the yearly roll no one
+could say how long a copy had left. Wear is now a **lifespan**, with the same expected life as the
+roll it replaces:
+
+- Each held copy has a life, the title variable `kehillah_life_<work>`. A new copy starts at
+  `kehillah_lib_copy_life_value` (100).
+- Each yearly pass takes `kehillah_lib_wear_rate_value` from it: the old chance divided by 3. That
+  is 1 a year on an ordinary shelf, two thirds with a Sofer's Workshop, and a third with the perk
+  as well. Under the debug force (`kehillah_wear_debug.2`) the rate is 34, so one run is still one
+  step.
+- At 67 or less the copy is Worn (`kehillah_lib_life_worn_value`), at 34 or less Fragile
+  (`kehillah_lib_life_fragile_value`, with the existing message), and at 0 it goes to the genizah.
+  So an untended copy lasts about a century, or about 150 years with a Sofer's Workshop.
+- Mending (player or AI) restores the full 100.
+- **Seeding.** On a library's first pass after this change (before its title variable
+  `kehillah_wear_life_seeded` is set), each held copy gets a random life within its current
+  condition's band: Sound 68-100, Worn 35-67, Fragile 5-34. Existing saves keep their conditions,
+  and a library's starting books do not all wear out in the same year. Copies that arrive later
+  start at 100.
+- `kehillah_lib_years_left_<work>` (generated, library title scope) is life divided by rate,
+  rounded up, and at least 1. It is 0 for the Tanakh, which never wears.
+
+Where it is shown:
+
+- **Beit Midrash.** The work card's condition line now shows for every held copy that wears, for
+  example "Sound · about 73 years left". The quick-pick pane and the full book page show the same.
+  In the last year the line reads "may not last the year" in red.
+- **Sefarim Ledger.** The row's copy column shows Worn or Fragile in place of Held, and hovering it
+  gives "Your copy: Worn · about 41 years left". The card's Standing tab has a **Your copy**
+  section with the condition and years left, or "Not in your library" with the Seek button.
+- The condition tooltip (`KEHILLAH_LIB_CONDITION_TT_0`) explains the lifespan.
+
+Files: `kehillah_library_condition_effects.txt` (`kehillah_lib_life_init_effect`,
+`kehillah_lib_life_tick_effect`; `kehillah_lib_wear_step_effect` removed; the genizah and repair
+effects now take `KEY`), `kehillah_library_condition_values.txt`, `scripts/kehillah_library_condition.py`
+and its four outputs, `gui/kehillah_domicile_library.gui`, `gui/kehillah_sefarim_ledger.gui`, and the
+condition and ledger localization.
+
+Live checklist (unrun):
+
+1. Load an existing save. After a year, open the Beit Midrash and check that held books show years
+   left, and that Worn and Fragile books show fewer years than Sound ones.
+2. Run `event kehillah_wear_debug.2` once: Sound books become Worn, and their years left drop.
+3. Mend a Worn book: it shows Sound and about 100 years (about 150 with a Sofer's Workshop).
+4. Open the Sefarim Ledger. Hover a held book's copy column, then check the card's Your copy section
+   for a held work and for one you lack.

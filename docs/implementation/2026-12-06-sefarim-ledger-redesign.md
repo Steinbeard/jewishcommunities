@@ -103,3 +103,35 @@ Hand-written:
 7. Cycle Copies and Order.
 8. Check the Unknown band split at 867 and at 1066 in a Rabbanite rite. Karaite works should be from afar, and recent works new.
 9. Check the text on the renamed Berakhot and Niddah volumes in the Beit Midrash, at study, and at mastery.
+
+
+## Addendum 2026-12-07: the polish pass
+
+Daniel: "I checked out the UI. It looks good but not as great as your prototype! Can you iterate
+and improve to make it look cleaner?" The screenshot showed centered, oversized card text, rows as
+boxed buttons, band headers reading "- Unknown: newly written ... 1 works", "Banned" run into "and
+rise", the card's first line clipped under the tabs, cramped filters, and a long "How you can raise
+it" list. Changes (builder: a scratch script; the .gui is the maintained file):
+
+- **Rows** are one flat list button the full width of the list, with the spine, title, star,
+  mastered check, date, standing and copy drawn on it. Clicking anywhere on the row opens the card.
+  There are no dividers between rows. The date is weak text.
+- **Band headers** are flat: a fold arrow (`button_expand`), the band name in the medium font, and a
+  bare count on the right, ruled underneath. "works" is gone (`KEHILLAH_LEDGER_WORKS` removed).
+- **Set rows** follow the same pattern: a flat full-width button with a fold arrow.
+- **Overview chips** share the window's width, with the label on the left and the count on the
+  right. The filter buttons are narrower.
+- **The card** text is left-aligned (`kehillah_ledger_card_line` and `kehillah_ledger_card_text`).
+  Section headings are small, weak and ruled (`kehillah_ledger_card_heading`, now a vbox with a
+  `heading_text` block). The scrollbox has a top margin, so the first line clears the tabs.
+- **How you can raise it** is now one line ("Master +2 · Teach +5 · ..."). The full list, with the
+  shelf rule, is its tooltip (`KEHILLAH_LEDGER_RAISE_TT`). The Seek button moved to the new **Your
+  copy** section.
+- `KEHILLAH_LEDGER_RANGE_B` begins with a space before `#weak`, so the floor's name and "and rise"
+  no longer run together.
+- **Your copy** (sefer wear): see the 2026-12-07 addendum to
+  [sefer condition and genizah](2026-11-24-sefer-condition-and-genizah.md).
+
+Live check (unrun): compare the window to the prototype; check that clicking a row anywhere opens
+its card, that the star and Seek still take their own clicks, that the band arrows fold, and that
+the card's first line is not clipped.

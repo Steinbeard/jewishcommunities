@@ -16,9 +16,11 @@ Outputs:
   common/script_values/kehillah_library_condition_generated_values.txt
       kehillah_lib_condition_<flag> (library title scope): 0 sound, 1 worn,
       2 fragile. The GUI reads it by flag name.
+      kehillah_lib_years_left_<flag> (library title scope, 2026-12-07): years
+      the held copy lasts unmended before the genizah; 0 for the Tanakh.
   common/scripted_effects/kehillah_library_condition_generated_effects.txt
-      kehillah_lib_wear_yearly_effect (library title scope): the yearly wear
-      roll for every held work, the AI's repair of fragile works, and the
+      kehillah_lib_wear_yearly_effect (library title scope): a year of wear
+      (a lifespan) on every held work, the AI's repair of fragile works, and the
       cleanup of condition entries for works no longer held.
   common/scripted_guis/kehillah_library_condition_gui.txt
       kehillah_lib_repair_<flag>: the Repair button (scope:library).
@@ -75,6 +77,28 @@ def write_values(order, works):
             f"\telse_if = {{ limit = {{ {in_list(f, 'kehillah_library_fragile')} }} value = 2 }}",
             "}",
         ]
+    # 2026-12-07 (Daniel: "I want you to be able to see how much longer your
+    # book will last before it needs to be replaced").
+    out += ["", "# Library title scope. Years until the held copy goes to the genizah if",
+            "# no one mends it: what is left of its life over the yearly wear. Before",
+            "# the library's first yearly pass gives a copy its life, the top of its",
+            "# condition's band stands in. 0 for a work that never wears."]
+    for f in order:
+        out.append("")
+        if not wears(works[f]):
+            out.append(f"kehillah_lib_years_left_{f} = {{ value = 0 }}")
+            continue
+        out += [
+            f"kehillah_lib_years_left_{f} = {{",
+            "\tvalue = kehillah_lib_copy_life_value",
+            f"\tif = {{ limit = {{ has_variable = kehillah_life_{f} }} value = var:kehillah_life_{f} }}",
+            f"\telse_if = {{ limit = {{ {in_list(f, 'kehillah_library_fragile')} }} value = kehillah_lib_life_fragile_value }}",
+            f"\telse_if = {{ limit = {{ {in_list(f, 'kehillah_library_worn')} }} value = kehillah_lib_life_worn_value }}",
+            "\tdivide = kehillah_lib_wear_rate_value",
+            "\tceiling = yes",
+            "\tmin = 1",
+            "}",
+        ]
     write(VALUES, out)
 
 
@@ -83,9 +107,10 @@ def write_effects(order, works):
         "",
         "# Library title scope, once a year from kehillah_lib_yearly_library_effect.",
         "# A held work: an AI holder first mends it if it is fragile and he can",
-        "# spare the gold, then it rolls for wear. A work no longer held (lost to a",
-        "# cherem, a seizure or a sale) drops any condition it had, so a new copy",
-        "# arrives sound.",
+        "# spare the gold, then it wears a year (kehillah_lib_life_tick_effect;",
+        "# a lifespan since 2026-12-07, a yearly roll before). A work no longer held",
+        "# (lost to a cherem, a seizure or a sale) drops its condition and life, so",
+        "# a new copy arrives sound with its full span.",
         "kehillah_lib_wear_yearly_effect = {",
     ]
     for f in order:
@@ -99,25 +124,25 @@ def write_effects(order, works):
             f"\t\t\t\t{in_list(f, 'kehillah_library_fragile')}",
             "\t\t\t\tkehillah_lib_ai_will_repair_trigger = yes",
             "\t\t\t}",
-            f"\t\t\tkehillah_lib_pay_and_repair_effect = {{ WORK = flag:{f} }}",
+            f"\t\t\tkehillah_lib_pay_and_repair_effect = {{ KEY = {f} }}",
             "\t\t}",
-            "\t\trandom = {",
-            "\t\t\tchance = kehillah_lib_wear_chance_value",
-            f"\t\t\tkehillah_lib_wear_step_effect = {{ WORK = flag:{f} }}",
-            "\t\t}",
+            f"\t\tkehillah_lib_life_tick_effect = {{ KEY = {f} }}",
             "\t}",
             "\telse_if = {",
             "\t\tlimit = {",
             "\t\t\tOR = {",
+            f"\t\t\t\thas_variable = kehillah_life_{f}",
             f"\t\t\t\t{in_list(f, 'kehillah_library_worn')}",
             f"\t\t\t\t{in_list(f, 'kehillah_library_fragile')}",
             "\t\t\t}",
             "\t\t}",
             f"\t\tremove_list_variable = {{ name = kehillah_library_worn target = flag:{f} }}",
             f"\t\tremove_list_variable = {{ name = kehillah_library_fragile target = flag:{f} }}",
+            f"\t\tremove_variable = kehillah_life_{f}",
             "\t}",
         ]
-    out.append("}")
+    # Copies that arrive after the library's first pass are new: the full span.
+    out += ["\tset_variable = kehillah_wear_life_seeded", "}"]
     write(EFFECTS, out)
 
 
@@ -156,7 +181,7 @@ def write_gui(order, works):
             f"\t\tkehillah_lib_can_afford_repair_trigger = {{ WORK = flag:{f} }}",
             "\t}",
             "\teffect = {",
-            f"\t\tscope:library = {{ kehillah_lib_pay_and_repair_effect = {{ WORK = flag:{f} }} }}",
+            f"\t\tscope:library = {{ kehillah_lib_pay_and_repair_effect = {{ KEY = {f} }} }}",
             "\t}",
             "}",
         ]
