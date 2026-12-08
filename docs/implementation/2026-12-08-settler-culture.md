@@ -19,3 +19,16 @@ Existing communities are not changed.
 **Live test.** Send out settlers (ideally with a founder whose culture differs from the
 county's, via the debug founding events), pass two days, and check the new court's cultures
 and `debug.log` for `kehillah_founding.0001`.
+
+## Leaders take up the community's ways (same day, Daniel)
+
+Two decisions, shown only when they apply, after five years in the seat
+(`kehillah_new_in_seat`, set with the tenure record); AI weight 80, checked yearly.
+
+- **Culture:** never offered to a leader who has the county's Jewish culture. Otherwise it
+  takes the court's majority culture, or the county's if the court has no other majority.
+  The order prevents switching back and forth.
+- **Rite:** the rite of more than half the adult Jewish courtiers, within the same faith.
+- Only the leader and their under-16 children of the old culture or rite change.
+
+Leaders already recorded in an existing save have no waiting period.
