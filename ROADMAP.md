@@ -304,7 +304,8 @@ subject to revision after each phase.
 
 ## Head of Minhag Bavel (2026-12-08)
 
-**Status:** fixed in source, not yet verified in a new game.
+**Status:** verified live in a new 867 game by Daniel, 2026-12-08 (Amram Gaon of Sura heads
+Minhag Bavel). 1066 not yet checked.
 
 - In a 1066 game nobody held `d_kehillah_gaonate` although three Gaonim qualified: the
   day-three delayed on_action had not run its setup (cause unconfirmed). Day-two and
