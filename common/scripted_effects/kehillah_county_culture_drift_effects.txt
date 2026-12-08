@@ -1,0 +1,58 @@
+﻿# The county follows its community. 2026-12-08.
+# A community whose leader and most adult Jewish courtiers have kept a
+# culture other than the county's Jewish one for
+# kehillah_county_culture_drift_years makes it the county's.
+
+# Scope: none. Yearly, from kehillah_jewish_culture_transitions_pulse_effect.
+kehillah_county_culture_drift_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			exists = holder.domicile.domicile_location
+		}
+		save_temporary_scope_as = kh_drift_title
+		holder = { save_temporary_scope_as = kh_custom_member }
+		holder.domicile.domicile_location.county = { save_temporary_scope_as = kh_drift_county }
+		if = {
+			limit = {
+				scope:kh_custom_member.culture = { has_cultural_pillar = heritage_israelite }
+				# A county of an Israelite culture keeps its own.
+				NOT = { scope:kh_drift_county.culture = { has_cultural_pillar = heritage_israelite } }
+				NOT = { scope:kh_drift_county.var:kehillah_local_jewish_culture ?= scope:kh_custom_member.culture }
+				holder = { kehillah_court_culture_majority_value > 0 }
+			}
+			# Start again if the culture or the county has changed.
+			if = {
+				limit = {
+					NOT = {
+						AND = {
+							var:kehillah_drift_culture ?= scope:kh_custom_member.culture
+							var:kehillah_drift_county ?= scope:kh_drift_county
+						}
+					}
+				}
+				set_variable = { name = kehillah_drift_culture value = scope:kh_custom_member.culture }
+				set_variable = { name = kehillah_drift_county value = scope:kh_drift_county }
+				set_variable = { name = kehillah_drift_years value = 0 }
+			}
+			change_variable = { name = kehillah_drift_years add = 1 }
+			if = {
+				limit = { var:kehillah_drift_years >= kehillah_county_culture_drift_years }
+				scope:kh_drift_county = {
+					kehillah_set_native_jewish_culture_effect = { CULTURE = scope:kh_custom_member.culture }
+					kehillah_resolve_local_jewish_culture_effect = yes
+				}
+				remove_variable = kehillah_drift_culture
+				remove_variable = kehillah_drift_county
+				remove_variable = kehillah_drift_years
+				debug_log = "kehillah_county_culture_drift_effect: a county took its community's culture"
+			}
+		}
+		else = {
+			remove_variable = kehillah_drift_culture
+			remove_variable = kehillah_drift_county
+			remove_variable = kehillah_drift_years
+		}
+	}
+}

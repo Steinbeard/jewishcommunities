@@ -25,10 +25,14 @@ and `debug.log` for `kehillah_founding.0001`.
 Two decisions, shown only when they apply, after five years in the seat
 (`kehillah_new_in_seat`, set with the tenure record); AI weight 80, checked yearly.
 
-- **Culture:** never offered to a leader who has the county's Jewish culture. Otherwise it
-  takes the court's majority culture, or the county's if the court has no other majority.
-  The order prevents switching back and forth.
+- **Culture:** the culture of more than half the adult Jewish courtiers.
 - **Rite:** the rite of more than half the adult Jewish courtiers, within the same faith.
 - Only the leader and their under-16 children of the old culture or rite change.
 
 Leaders already recorded in an existing save have no waiting period.
+
+**Drift (revised the same day).** The first version also pulled leaders to the county's
+culture, which would have stopped communities drifting; that rule is removed. Instead,
+`kehillah_county_culture_drift_effect` (yearly) gives a county its community's culture once
+the leader and court majority have held it for 25 years. Counties whose own culture is
+Israelite are left alone.
