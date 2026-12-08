@@ -283,6 +283,17 @@ subject to revision after each phase.
 
 **Quarter building cost rebalance BUILT 2026-11-15; source/xTiger checked, live test pending:** completing every available Quarter line now costs 3,885 Gold rather than 6,280 (about 38% less; 3,835 rather than 6,205 from the standard Worms start, whose first Synagogue is built). Synagogue, Beit Midrash/Yeshiva, Mikvah, and Hekdesh also ask for modest Piety; Countinghouse upgrades and the Scriptorium ask for Prestige. Commercial buildings and the Slaughterhouse remain Gold-only, preserving an accessible route to rebuild the treasury. The values remain centralized in `kehillah_script_values.txt` for playtest tuning.
 
+## Head of Minhag Bavel (2026-12-08)
+
+**Status:** fixed in source, not yet verified in a new game.
+
+- In a 1066 game nobody held `d_kehillah_gaonate` although three Gaonim qualified: the
+  day-three delayed on_action had not run its setup (cause unconfirmed). Day-two and
+  day-three Gaonate setup now runs from `kehillah_exilarch.0102`.
+- Minhag Bavel is headed only from the academies of Sura, Pumbedita or Baghdad, and
+  takes the single headship before other rites. Synod nomination is not limited.
+- To verify: new 1066 game, pass 18 September; Sura or Pumbedita heads Bavel.
+
 ## Near-term TODO
 
 **Samaritan priestly succession and Jewish cleric names: BUILT 2026-11-25 (Daniel's request), xTiger-clean, NOT live-tested.**
