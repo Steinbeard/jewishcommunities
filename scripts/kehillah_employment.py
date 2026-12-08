@@ -748,7 +748,7 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
         for sign in (['plus', 'minus'] if natives else ['plus']):
             for unit, top, scale in [('gold', TAX_WHOLE_MAX, 1), ('cents', 99, 100)]:
                 for n in range(1, top + 1):
-                    mid = f'kehillah_employment_tax_{key}_{sign}_{unit}_{n}'
+                    mid = f'kehillah_communal_tax_{key}_{sign}_{unit}_{n}'
                     amount = n / scale * (1 if sign == 'plus' else -1)
                     modifiers += block(mid, f'domicile_monthly_gold_add = {amount:.2f}')
                     loc[mid] = f'Communal taxes: {label}' if sign == 'plus' else f"{label}: officers' fees listed above"
@@ -771,7 +771,7 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
             apply_income += (f'set_variable = {{ name = ke_tax_gold value = {{ value = var:ke_tax divide = 100 floor = yes max = {TAX_WHOLE_MAX} }} }}\n'
                              'set_variable = { name = ke_tax_cents value = { value = var:ke_tax subtract = { value = var:ke_tax_gold multiply = 100 } min = 0 max = 99 } }\n')
             for unit, top in [('gold', TAX_WHOLE_MAX), ('cents', 99)]:
-                apply_income += '\n'.join(('if' if n == 1 else 'else_if') + f' = {{ limit = {{ var:ke_tax_{unit} = {n} }} add_character_modifier = kehillah_employment_tax_{key}_{sign}_{unit}_{n} }}'
+                apply_income += '\n'.join(('if' if n == 1 else 'else_if') + f' = {{ limit = {{ var:ke_tax_{unit} = {n} }} add_character_modifier = kehillah_communal_tax_{key}_{sign}_{unit}_{n} }}'
                                           for n in range(1, top + 1)) + '\n'
             apply_income += '}\n'
     apply_income += ''.join(f'if = {{ limit = {{ has_variable = {v} }} remove_variable = {v} }}\n' for v in ['ke_tax', 'ke_tax_gold', 'ke_tax_cents']) + '}\n'

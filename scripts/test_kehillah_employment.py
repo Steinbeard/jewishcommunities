@@ -287,21 +287,25 @@ class EmploymentContracts(unittest.TestCase):
                 self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect)
             self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', effect)
 
-    def test_signed_native_income_reconciliation_cannot_apply_both_signs(self):
-        text = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_income_effect')
-        self.assertIn('subtract = kehillah_employment_native_gold_value',text)
-        negative, positive = body(text,'if'), body(text,'else')
-        self.assertIn('income_minus_1',negative)
-        self.assertNotIn('income_plus_',negative)
-        self.assertIn('income_plus_1',positive)
-        for amount in [-2.345,-.001,0,.001,.245,12.345]:
-            remain = int(abs(amount)*1000 + 1e-7)
-            reconstructed = 0
-            for bit in reversed(gen.BITS):
-                if remain >= bit:
-                    reconstructed += bit
-                    remain -= bit
-            self.assertAlmostEqual(math.copysign(reconstructed/1000,amount),amount,places=3)
+    def test_communal_taxes_are_named_per_workplace_and_net_of_native_gold(self):
+        # 2026-12-08: one or two named lines per workplace, not power-of-two pieces.
+        values = read('common/script_values/kehillah_employment_values.txt')
+        effect = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_income_effect')
+        clear = body(read('common/scripted_effects/kehillah_employment_effects.txt'),'kehillah_employment_clear_income_effect')
+        loc = read('localization/english/kehillah_employment_l_english.yml')
+        self.assertNotIn('kehillah_employment_income_plus_', effect)
+        self.assertIn('remove_character_modifier = kehillah_employment_income_plus_1 ', clear)  # legacy saves
+        kahal = body(values, 'kehillah_employment_tax_kahal_net_value')
+        self.assertIn('kehillah_wp_kahal_gold_value', kahal)
+        self.assertIn('subtract = kehillah_employment_neeman_native_gold_value', kahal)
+        self.assertIn('kehillah_communal_tax_kahal_minus_cents_1', effect)
+        self.assertIn('kehillah_communal_tax_market_plus_gold_1', effect)
+        self.assertIn('kehillah_communal_tax_kahal_plus_cents_99', clear)
+        self.assertIn('kehillah_communal_tax_market_plus_cents_1:0 "Communal taxes: Market"', loc)
+        for amount in [-2.34,-.01,0,.01,.24,1.66,12.34]:
+            cents = round(abs(amount)*100)
+            whole, rest = min(cents // 100, gen.TAX_WHOLE_MAX), cents % 100
+            self.assertAlmostEqual(math.copysign(whole + rest/100, amount), amount, places=2)
 
     def test_accounting_conservation_across_insolvency_and_population(self):
         for cash in [0,.001,.1,1,10,100]:
