@@ -265,8 +265,8 @@ yearly hook is one line in `kehillah_lib_yearly_library_effect`.
 ## Addendum 2 (2026-12-07): paying from the communal chest
 
 Daniel: buying books "can use the communal treasury and not just personal money". Dealer purchases
-now pay from the communal chest by default (`kehillah_spend_communal_funds_effect`). An event
-toggle lets the leader pay from his own purse instead, as a gift that gives minor Piety; only a
-Kehillah with a Treasury has it. The AI's limit is half its communal funds. The dealer is still
+now pay from the communal chest (`kehillah_spend_communal_funds_effect`). A leader who wants to pay
+himself moves gold into the Treasury through vanilla first; an own-purse toggle in the event was
+tried and removed the same day at Daniel's word. The AI's limit is half its communal funds. The dealer is still
 paid in gold. Seek a copy was moved to the communal chest at the same time; see
 [book contracts and the demand for books](2026-12-07-book-contracts-and-demand.md) §9.

@@ -5,9 +5,9 @@
 through contracts that merchants and adventurers see as contracts, and to model why a community
 wants a common or an obscure book. This document **supersedes section 9 (slice 3, player
 merchants)** of the book-merchants spec. Slice 1 (dealer visits) stays, and becomes the fallback
-here. Slice 2 (redeeming looted books) is unchanged. Section 7 leaves **one decision open for
-Daniel:** what replaces Seek a copy. Nothing here is approved for building until Daniel approves
-it. ROADMAP stays authoritative for status.
+here. Slice 2 (redeeming looted books) is unchanged. **Section 7 was decided by Daniel on 2026-12-07**
+(the section records his decisions and the proposed details). Nothing here is approved for
+building until Daniel approves it. ROADMAP stays authoritative for status.
 
 ## 1. What was checked, 2026-12-07
 
@@ -100,6 +100,9 @@ budget compared with his gold.
   region hold it; libraries elsewhere count for less. A poor haul draws only from common regional
   books. A good one reaches further: other regions, and Scarce works. An excellent haul may hold
   one rare find, a work no registered library holds.
+- **Missing foundational works come first** (Daniel, 2026-12-07). A work the buyer's rite ranks
+  Foundational or higher that the library lacks gets a large weight multiplier, so a haul usually
+  includes one when the region holds it. The same rule applies to slice 1's dealer visits.
 - The **leaning** multiplies the weights: in-demand works, rare works, or works the yeshiva
   teaches.
 - **The price** of each book uses slice 1's formula (rarity, demand, condition, origin). The
@@ -108,6 +111,8 @@ budget compared with his gold.
 - **Paying:**
   - a book within the budget is paid from what is held;
   - a book above it asks for the extra from the communal chest ("pay extra for a better book");
+  - a leader who wants to pay himself moves his own gold into the Treasury first, through
+    vanilla's own transfer; there is no separate own-purse option;
   - the unspent rest is refunded.
 
 ## 6. When nobody comes
@@ -118,25 +123,58 @@ haul**. He brings 2 books, worse condition, no rare find, and only common region
 budget pays as above. The fallback reuses slice 1's one travelling dealer per library, so no new
 character is made for each notice. If the community buys nothing, the budget is refunded in full.
 
-## 7. Replacing Seek a copy (OPEN, Daniel's decision)
+## 7. Keeping books on the shelf, and Seek a copy (DECIDED 2026-12-07)
 
-Seek a copy's remaining job is **reliability**: worn foundational books must be replaceable.
-Options, which can be combined:
+Seek a copy's remaining job was reliability: worn foundational books must be replaceable. Daniel
+decided on 2026-12-07 to spread that job over the pieces below, rather than adding a "re-copy"
+decision. The numbers are proposals to tune.
 
-- **a. Re-copy our own fragile copy** in the Sofer's Workshop, which gives a book the community
-  already owns a new life. With mending, this covers foundational texts without buying anything.
-- **b. Copy while visiting.** The library journey already has self-copy and hired-copyist stays.
-  A yeshiva visit could add a chance event to copy a book found there.
-- **c. Letters to the academies:** naming exactly the book you want, the old catalogue, as an
-  unlock. It could need the Keeper of Books office filled, a tier-2 Scriptorium, or a Learning
-  perk ("Network of Correspondents").
-- **d. A student's copy:** a graduate coming home brings a book he mastered. The sefer redesign
-  lists this route (§7.1 of [the sefer redesign](2026-11-08-sefer-system-redesign.md)); whether
-  it is built needs checking.
+### 7.1 The sofer mends books on his own
 
-**Recommended:** a + b + c, with contracts and dealers as the main way new books arrive.
-Whichever is chosen, the AI's acquisition decision (`kehillah_acquire_torah_work_decision`, which
-runs Seek a copy today) moves to posting notices.
+The **Master Copyist** post (the copyists trade: Sofer's Room II, or the Beit Midrash's Copyists),
+when filled, mends books each year by itself, as part of the yearly wear pass:
+
+- He restores a **yearly budget of life** spread over the most worn held copies, foundational works
+  first. The budget scales with his aptitude, about **8 to 20 years of life a year**.
+- That is **deliberately less than a large library loses.** Forty copies wearing 1 a year (two
+  thirds of that with a Sofer's Workshop) lose 27 to 40 years of life a year, so a sofer slows decay
+  but cannot stop it alone. A small library he can keep sound.
+- It costs nothing beyond his post: his wage is the price.
+
+### 7.2 An event when a copy is failing
+
+When a copy turns **Fragile**, the leader gets an event instead of today's message, "The binding
+of [work] is failing", with two options:
+
+- **Mend it** from the communal chest (today's mending cost, halved with a Sofer's Workshop);
+- **Let it be**: it goes to the genizah when its life runs out, as now.
+
+The Library's Repair button stays for mending at any time. Fragile only, not Worn, to avoid one
+event per book per decade. The AI keeps mending fragile books in script.
+
+### 7.3 Copying on a visit, made easier to find
+
+The Yeshiva Visit already lets the traveller copy a work home lacks
+([V49](v49-yeshiva-visit-from-the-library.md)). It is hard to discover. Proposed:
+
+- The **Missing Foundational Works** notice says that a missing work can be copied on a visit to a
+  community that holds it.
+- In the library, a missing foundational work's card puts **Travel to copy** at the top, with the
+  nearest holder first.
+- **Plan a Yeshiva Visit** suggests a missing foundational work first, before other works the
+  library lacks.
+
+### 7.4 Merchants bring what is missing
+
+Hauls and dealer stock favour missing foundational works (§5).
+
+### 7.5 Seek a copy becomes an unlock
+
+Seek a copy stays as it is (all routes, paid from the communal chest), but only for a community
+that has earned a network of correspondents. Proposed gate: **either** the leader has the
+**Scholarly Circles** perk, **or** the **Keeper of Books** office (Book Room) is filled. Without it,
+the Library's acquisition page explains what unlocks it and points to visits and merchants. The AI
+acquisition decision follows the same gate; ungated AI communities post notices (§3) instead.
 
 ## 8. Why a community wants a book: the demand model
 
@@ -198,16 +236,14 @@ follow them.
 Built 2026-12-07 with this proposal (Daniel: buying books "can use the communal treasury and not
 just personal money"):
 
-- **Dealer visits (slice 1)** pay from the communal chest by default, through
-  `kehillah_spend_communal_funds_effect`. The event has a toggle, "I will pay for these myself",
-  that switches purchases to the leader's own purse; a book bought that way is his gift to the Beit
-  Midrash and gives minor Piety. Only a Kehillah with a Treasury has the toggle. AI communities
-  spend at most half their communal funds.
+- **Dealer visits (slice 1)** pay from the communal chest, through
+  `kehillah_spend_communal_funds_effect`. AI communities spend at most half their communal funds.
+  A leader who wants to pay himself moves gold into the Treasury through vanilla first. (A brief
+  own-purse toggle in the event was removed the same day at Daniel's word.)
 - **Seek a copy** (all three routes and the distant network) now pays from the communal chest,
   and a source community's share goes to its chest
   (`kehillah_receive_communal_funds_effect`). The AI acquisition decision checks communal funds.
-- **Contracts (this document)** hold the budget from the communal chest, with the same
-  own-purse choice at posting.
+- **Contracts (this document)** hold the budget from the communal chest.
 
 ## 10. Build order once approved
 
@@ -217,7 +253,9 @@ just personal money"):
    regional weighting.
 3. The search events and the honest-or-dishonest choice (§4).
 4. The demand model (§8) for AI leanings and picks, the novelty Insight, and the lost state.
-5. Whatever is chosen in §7, and retiring Seek a copy.
+5. §7: the sofer's mending, the Fragile event, the clearer visit route, and the Seek a copy
+   gate. The foundational weighting for dealers (§5) can come earlier, as a small change to
+   slice 1.
 6. A long soak test of the spread (§8.4).
 
 Each step gets xTiger, a debug event, a live run through the contract's whole chain, and a test

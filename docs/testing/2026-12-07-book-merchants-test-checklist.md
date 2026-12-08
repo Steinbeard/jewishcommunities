@@ -1,6 +1,6 @@
 # Book merchants, slice 1: live test checklist
 
-**Status: UNRUN — 2026-12-07; treasury steps 9a-9d added the same day.** Source-built and xTiger-clean (no report on any new file). Spec:
+**Status: UNRUN — 2026-12-07; treasury steps 9a-9d added the same day, revised when the own-purse toggle was dropped.** Source-built and xTiger-clean (no report on any new file). Spec:
 [2026-12-07-book-merchants.md](../spec/2026-12-07-book-merchants.md), sections 2–7 and the build
 addendum. Record the results here when run.
 
@@ -34,11 +34,10 @@ note the `kehillah`-tagged lines already in `error.log`.
 
 9a. With a fresh visit open, note Isaac's gold and the Treasury. Buy a book. **Expect:** the
     Treasury falls by the price, Isaac's own gold is unchanged, and the dealer's gold rises.
-9b. Choose "I will pay for these myself" (shown only for a Kehillah with a Treasury). **Expect:**
-    the event reopens with "Let the communal chest pay" in its place. Buy a book. **Expect:**
-    Isaac's gold falls, the Treasury is unchanged, and Isaac gains a little Piety.
-9c. Spend the Treasury down below a book's price. **Expect:** that Buy option is greyed out under
-    the communal chest, and available again under the own-purse toggle if Isaac's gold covers it.
+9b. Spend the Treasury down below a book's price. **Expect:** that Buy option is greyed out even
+    if Isaac's own gold would cover it. Move gold into the Treasury through vanilla and reopen with
+    `.1`. **Expect:** the option is available.
+9c. (Removed: the own-purse toggle was dropped.)
 9d. Seek a copy: buy a surplus manuscript. **Expect:** the Treasury pays, not Isaac's gold, and
     the source community's Treasury (or gold, for a holder without one) receives its share.
 
