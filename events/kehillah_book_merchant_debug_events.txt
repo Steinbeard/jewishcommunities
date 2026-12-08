@@ -1,0 +1,115 @@
+﻿# Console-only debug events for the book merchants (slice 1).
+# Spec: docs/spec/2026-12-07-book-merchants.md, section 11. Fire from the
+# player's character in a debug game, e.g.  event kehillah_book_merchant_debug.1
+
+namespace = kehillah_book_merchant_debug
+
+# .1 A travelling dealer in books (a specialist, three items) visits now.
+kehillah_book_merchant_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_book_merchant_debug.1 START travelling dealer"
+		kehillah_lib_resolve_own_library_effect = yes
+		scope:kehillah_own_library_scope ?= {
+			kehillah_bm_visit_effect = { TRAVELLING = yes GENTILE = no }
+		}
+		debug_log_scopes = yes
+		debug_log = "kehillah_book_merchant_debug.1 END"
+	}
+}
+
+# .2 A non-Jewish merchant house visits now, if one is in range; otherwise
+# the usual order applies (logged).
+kehillah_book_merchant_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_book_merchant_debug.2 START non-Jewish house"
+		kehillah_lib_resolve_own_library_effect = yes
+		scope:kehillah_own_library_scope ?= {
+			kehillah_bm_visit_effect = { TRAVELLING = no GENTILE = yes }
+		}
+		if = {
+			limit = { NOT = { has_variable = kehillah_bm_gentile } }
+			debug_log = "kehillah_book_merchant_debug.2 no non-Jewish merchant house in range"
+		}
+		debug_log_scopes = yes
+		debug_log = "kehillah_book_merchant_debug.2 END"
+	}
+}
+
+# .3 Logs the open visit: each slot's price, multiplier, rarity and condition.
+kehillah_book_merchant_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_book_merchant_debug.3 START visit prices"
+		if = {
+			limit = { has_variable = kehillah_bm_work_1 }
+			save_scope_value_as = { name = slot_1_work value = var:kehillah_bm_work_1 }
+			save_scope_value_as = { name = slot_1_price value = kehillah_bm_price_1_value }
+			save_scope_value_as = { name = slot_1_mult value = kehillah_bm_price_mult_1_value }
+			save_scope_value_as = { name = slot_1_rarity value = var:kehillah_bm_rarity_1 }
+			save_scope_value_as = { name = slot_1_cond value = var:kehillah_bm_cond_1 }
+		}
+		if = {
+			limit = { has_variable = kehillah_bm_work_2 }
+			save_scope_value_as = { name = slot_2_work value = var:kehillah_bm_work_2 }
+			save_scope_value_as = { name = slot_2_price value = kehillah_bm_price_2_value }
+			save_scope_value_as = { name = slot_2_mult value = kehillah_bm_price_mult_2_value }
+			save_scope_value_as = { name = slot_2_rarity value = var:kehillah_bm_rarity_2 }
+			save_scope_value_as = { name = slot_2_cond value = var:kehillah_bm_cond_2 }
+		}
+		if = {
+			limit = { has_variable = kehillah_bm_work_3 }
+			save_scope_value_as = { name = slot_3_work value = var:kehillah_bm_work_3 }
+			save_scope_value_as = { name = slot_3_price value = kehillah_bm_price_3_value }
+			save_scope_value_as = { name = slot_3_mult value = kehillah_bm_price_mult_3_value }
+			save_scope_value_as = { name = slot_3_rarity value = var:kehillah_bm_rarity_3 }
+			save_scope_value_as = { name = slot_3_cond value = var:kehillah_bm_cond_3 }
+		}
+		save_scope_value_as = { name = seek_a_copy_price value = kehillah_sefer_price_major_value }
+		debug_log_scopes = yes
+		debug_log = "kehillah_book_merchant_debug.3 END"
+	}
+}
+
+# .4 Makes our community a well-known book-buyer (reputation 5).
+kehillah_book_merchant_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_lib_resolve_own_library_effect = yes
+		scope:kehillah_own_library_scope ?= {
+			set_variable = { name = kehillah_bm_rep value = 5 }
+			set_variable = { name = kehillah_bm_rep_hold value = yes years = kehillah_bm_rep_decay_years }
+			save_scope_value_as = { name = visit_chance value = kehillah_bm_visit_chance_value }
+		}
+		debug_log = "kehillah_book_merchant_debug.4 book-buyer reputation set to 5"
+		debug_log_scopes = yes
+	}
+}
+
+# .5 Sends a dealer to every AI library that may be visited now, ignoring the
+# yearly roll, and logs each library's stock count before and after.
+kehillah_book_merchant_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_book_merchant_debug.5 START AI visits"
+		every_in_global_list = {
+			variable = kehillah_libraries
+			limit = {
+				kehillah_bm_library_can_be_visited_trigger = yes
+				holder = { is_ai = yes }
+			}
+			save_scope_value_as = { name = works_before value = kehillah_lib_work_count_value }
+			kehillah_bm_visit_effect = { TRAVELLING = no GENTILE = no }
+			save_scope_value_as = { name = works_after value = kehillah_lib_work_count_value }
+			debug_log = "kehillah_book_merchant_debug.5 AI library visited"
+			debug_log_scopes = yes
+		}
+		debug_log = "kehillah_book_merchant_debug.5 END"
+	}
+}

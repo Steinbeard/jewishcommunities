@@ -1,0 +1,136 @@
+﻿# Book merchants: dealers come to the community (slice 1).
+# Spec: docs/spec/2026-12-07-book-merchants.md. The per-slot prices are
+# generated (kehillah_book_merchant_generated_values.txt).
+
+# ---- price: base by rarity, times Seek a copy's purchase price (section 5)
+kehillah_bm_base_common = 0.6
+kehillah_bm_base_scarce = 1.5
+kehillah_bm_base_unrecorded = 2.5
+
+# ---- price modifiers, summed onto 1
+kehillah_bm_mod_demand = 0.25
+kehillah_bm_mod_specialist = -0.15
+kehillah_bm_mod_gentile = 0.2
+kehillah_bm_mod_worn = -0.25
+kehillah_bm_mod_fragile = -0.5
+kehillah_bm_mod_far = 0.15
+kehillah_bm_mod_haggle_good = -0.2
+kehillah_bm_mod_haggle_poor = 0.15
+
+# Standing at or above this is "in demand" (8 Authoritative, 9+ canon).
+kehillah_bm_demand_standing = 8
+# Rarity bands by the number of registered libraries holding the work.
+kehillah_bm_common_holders = 6
+kehillah_bm_uncommon_holders = 3
+
+# Years between visits to one community, and the book-buyer reputation.
+kehillah_bm_cooldown_years = 2
+kehillah_bm_rep_max = 5
+kehillah_bm_rep_decay_years = 5
+
+# Percent chance that a travelling dealer comes even when a merchant house
+# is in range, so the specialists are met everywhere.
+kehillah_bm_travelling_anyway_chance = 30
+
+# Library title scope. Percent chance a dealer visits this year (section 3).
+kehillah_bm_visit_chance_value = {
+	value = 10
+	if = {
+		limit = { holder ?= { domicile ?= { has_domicile_building_or_higher = kehillah_countinghouse_01 } } }
+		add = 5
+	}
+	if = {
+		limit = { has_variable = kehillah_var_prosperity var:kehillah_var_prosperity >= kehillah_band_flourishing_threshold }
+		add = 5
+	}
+	if = {
+		limit = { has_variable = kehillah_var_prosperity var:kehillah_var_prosperity >= kehillah_band_legendary_threshold }
+		add = 5
+	}
+	if = {
+		limit = {
+			holder ?= {
+				OR = {
+					domicile ?= { domicile_location ?= { has_holding_type = city_holding } }
+					AND = {
+						NOT = { exists = domicile }
+						capital_province ?= { has_holding_type = city_holding }
+					}
+				}
+			}
+		}
+		add = 5
+	}
+	if = {
+		limit = { holder ?= { kehillah_has_yeshiva_trigger = yes } }
+		add = {
+			value = holder.kehillah_yeshiva_fame_tier_value
+			multiply = 2
+		}
+	}
+	if = {
+		limit = { has_variable = kehillah_bm_rep }
+		add = {
+			value = var:kehillah_bm_rep
+			multiply = 3
+		}
+	}
+	max = 40
+	min = 0
+}
+
+# Buyer character scope. Percent chance that a merchant house's factor turns
+# out to deal in books, decided once per house (section 2).
+kehillah_bm_house_specialist_chance_value = {
+	value = 15
+	add = {
+		value = scope:kehillah_bm_dealer.learning
+		multiply = 2
+	}
+	if = {
+		limit = { scope:kehillah_bm_dealer = { NOT = { is_jewish_character_trigger = yes } } }
+		multiply = 0.5
+	}
+	if = {
+		limit = { scope:kehillah_bm_lib = { has_variable = kehillah_bm_rep var:kehillah_bm_rep >= 3 } }
+		add = 20
+	}
+	max = 75
+	min = 0
+}
+
+# Buyer character scope. How much the AI wants stock slot N: demand first,
+# then rarity; 0 for an empty slot.
+kehillah_bm_ai_score_1_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_bm_work_1 }
+		value = 1
+		add = var:kehillah_bm_rarity_1
+		if = { limit = { has_variable = kehillah_bm_demand_1 } add = 10 }
+	}
+}
+kehillah_bm_ai_score_2_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_bm_work_2 }
+		value = 1
+		add = var:kehillah_bm_rarity_2
+		if = { limit = { has_variable = kehillah_bm_demand_2 } add = 10 }
+	}
+}
+kehillah_bm_ai_score_3_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_bm_work_3 }
+		value = 1
+		add = var:kehillah_bm_rarity_3
+		if = { limit = { has_variable = kehillah_bm_demand_3 } add = 10 }
+	}
+}
+
+# Buyer character scope. The most the AI pays: half its gold.
+kehillah_bm_ai_budget_value = {
+	value = gold
+	multiply = 0.5
+}

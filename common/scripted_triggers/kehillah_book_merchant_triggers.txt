@@ -1,0 +1,34 @@
+﻿# Book merchants (slice 1). Spec: docs/spec/2026-12-07-book-merchants.md.
+
+# Library title scope. Can a dealer visit this year? A Jewish holder whose
+# own library this is, an open library, and no visit in the last two years.
+kehillah_bm_library_can_be_visited_trigger = {
+	exists = holder
+	NOT = { has_variable = kehillah_library_sealed }
+	NOT = { has_variable = kehillah_bm_cooldown }
+	holder = {
+		is_jewish_character_trigger = yes
+		is_imprisoned = no
+		has_variable = kehillah_own_library
+	}
+	this = holder.var:kehillah_own_library
+}
+
+# Buyer character scope, in kehillah_book_merchant.0001. Is the visit still
+# good: the dealer alive and free, the library still ours?
+kehillah_bm_visit_valid_trigger = {
+	has_variable = kehillah_bm_dealer
+	has_variable = kehillah_bm_library
+	kehillah_bm_has_stock_trigger = yes
+	var:kehillah_bm_dealer = { is_alive = yes is_imprisoned = no }
+	var:kehillah_bm_library = { holder ?= root }
+}
+
+# Buyer character scope. Is any stock left?
+kehillah_bm_has_stock_trigger = {
+	OR = {
+		has_variable = kehillah_bm_work_1
+		has_variable = kehillah_bm_work_2
+		has_variable = kehillah_bm_work_3
+	}
+}

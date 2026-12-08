@@ -1,0 +1,184 @@
+﻿# Book merchants: a dealer in books comes to the community (slice 1).
+# Spec: docs/spec/2026-12-07-book-merchants.md. The visit and its stock are
+# set up by kehillah_bm_visit_effect (kehillah_book_merchant_effects.txt);
+# this event is the player's side of it. Buying a book reopens the event
+# with what is left.
+
+namespace = kehillah_book_merchant
+
+kehillah_book_merchant.0001 = {
+	type = character_event
+	title = kehillah_book_merchant.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = kehillah_bm_bought }
+				desc = kehillah_book_merchant.0001.desc_more
+			}
+			triggered_desc = {
+				trigger = { has_variable = kehillah_bm_radhanite }
+				desc = kehillah_book_merchant.0001.desc_radhanite
+			}
+			triggered_desc = {
+				trigger = { has_variable = kehillah_bm_travelling }
+				desc = kehillah_book_merchant.0001.desc_travelling
+			}
+			triggered_desc = {
+				trigger = { has_variable = kehillah_bm_gentile }
+				desc = kehillah_book_merchant.0001.desc_gentile
+			}
+			triggered_desc = {
+				trigger = { has_variable = kehillah_bm_specialist }
+				desc = kehillah_book_merchant.0001.desc_house_books
+			}
+			desc = kehillah_book_merchant.0001.desc_house
+		}
+		desc = kehillah_book_merchant.0001.desc_stock
+		triggered_desc = {
+			trigger = { has_variable = kehillah_bm_work_1 }
+			desc = kehillah_book_merchant.0001.desc_item_1
+		}
+		triggered_desc = {
+			trigger = { has_variable = kehillah_bm_work_2 }
+			desc = kehillah_book_merchant.0001.desc_item_2
+		}
+		triggered_desc = {
+			trigger = { has_variable = kehillah_bm_work_3 }
+			desc = kehillah_book_merchant.0001.desc_item_3
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kehillah_bm_dealer
+		animation = personality_rational
+	}
+
+	trigger = { kehillah_bm_visit_valid_trigger = yes }
+	on_trigger_fail = { kehillah_bm_clear_visit_effect = yes }
+
+	immediate = {
+		save_scope_as = kehillah_bm_buyer
+		var:kehillah_bm_dealer = { save_scope_as = kehillah_bm_dealer }
+		var:kehillah_bm_library = { save_scope_as = kehillah_bm_lib }
+	}
+
+	option = {
+		name = kehillah_book_merchant.0001.buy_1
+		trigger = {
+			has_variable = kehillah_bm_work_1
+			gold >= kehillah_bm_price_1_value
+		}
+		show_as_unavailable = { has_variable = kehillah_bm_work_1 }
+		kehillah_bm_price_factors_tt_effect = { N = 1 }
+		kehillah_bm_buy_effect = { N = 1 }
+		kehillah_bm_after_buy_effect = yes
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = kehillah_book_merchant.0001.buy_2
+		trigger = {
+			has_variable = kehillah_bm_work_2
+			gold >= kehillah_bm_price_2_value
+		}
+		show_as_unavailable = { has_variable = kehillah_bm_work_2 }
+		kehillah_bm_price_factors_tt_effect = { N = 2 }
+		kehillah_bm_buy_effect = { N = 2 }
+		kehillah_bm_after_buy_effect = yes
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = kehillah_book_merchant.0001.buy_3
+		trigger = {
+			has_variable = kehillah_bm_work_3
+			gold >= kehillah_bm_price_3_value
+		}
+		show_as_unavailable = { has_variable = kehillah_bm_work_3 }
+		kehillah_bm_price_factors_tt_effect = { N = 3 }
+		kehillah_bm_buy_effect = { N = 3 }
+		kehillah_bm_after_buy_effect = yes
+		ai_chance = { base = 0 }
+	}
+
+	# Haggle: once, before anything is bought. The result holds for every
+	# price of this visit; a poor one only costs more.
+	option = {
+		name = kehillah_book_merchant.0001.haggle
+		flavor = kehillah_book_merchant.0001.haggle.flavor
+		trigger = {
+			NOT = { has_variable = kehillah_bm_haggled }
+			NOT = { has_variable = kehillah_bm_bought }
+		}
+		duel = {
+			skill = stewardship
+			target = scope:kehillah_bm_dealer
+			40 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3.5
+					min = -39
+				}
+				desc = kehillah_book_merchant.0001.haggle_good
+				send_interface_toast = {
+					type = event_toast_text_and_effect_good
+					title = kehillah_toast_success
+					desc = kehillah_book_merchant.0001.haggle_good_desc
+					left_icon = root
+					right_icon = scope:kehillah_bm_dealer
+					custom_tooltip = kehillah_bm_tt_prices_lower
+					kehillah_bm_set_haggle_effect = { RESULT = 1 }
+				}
+			}
+			30 = {
+				desc = kehillah_book_merchant.0001.haggle_fair
+				send_interface_toast = {
+					type = event_toast_text_and_effect_neutral
+					title = kehillah_bm_toast_fair
+					desc = kehillah_book_merchant.0001.haggle_fair_desc
+					left_icon = root
+					right_icon = scope:kehillah_bm_dealer
+					custom_tooltip = kehillah_bm_tt_prices_same
+					kehillah_bm_set_haggle_effect = { RESULT = 0 }
+				}
+			}
+			30 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3.5
+					min = -29
+				}
+				desc = kehillah_book_merchant.0001.haggle_poor
+				send_interface_toast = {
+					type = event_toast_text_and_effect_bad
+					title = kehillah_toast_failure
+					desc = kehillah_book_merchant.0001.haggle_poor_desc
+					left_icon = root
+					right_icon = scope:kehillah_bm_dealer
+					custom_tooltip = kehillah_bm_tt_prices_higher
+					kehillah_bm_set_haggle_effect = { RESULT = -1 }
+				}
+			}
+		}
+		hidden_effect = { trigger_event = kehillah_book_merchant.0001 }
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = kehillah_book_merchant.0001.leave
+		trigger = { NOT = { has_variable = kehillah_bm_bought } }
+		kehillah_bm_clear_visit_effect = yes
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = kehillah_book_merchant.0001.done
+		trigger = { has_variable = kehillah_bm_bought }
+		kehillah_bm_clear_visit_effect = yes
+		ai_chance = { base = 100 }
+	}
+}
