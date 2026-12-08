@@ -1,0 +1,21 @@
+# Daughter communities keep the local culture
+
+**Status:** implemented 2026-12-08; source-checked, **not live-tested**.
+
+**Report.** Djerba's settlers founded an Ashkenazi community at Sfax. In the save, the
+founder (Yaakov Treves) was an Ashkenazi courtier of Djerba, and eight courtiers created on
+the founding date had Yaakov's culture. That the game itself creates them for the new title
+is an inference: no mod effect that does so was found.
+
+**Changes.**
+- `kehillah_settlers_leader_candidate_trigger`: only courtiers of the mother leader's culture
+  qualify, unless none could lead.
+- `kehillah_founding.0001`, one day after `kehillah_found_with_founder_effect`: houseless,
+  parentless courtiers of the founder's culture with no member variables take the county's
+  Jewish culture and the mother leader's rite.
+
+Existing communities are not changed.
+
+**Live test.** Send out settlers (ideally with a founder whose culture differs from the
+county's, via the debug founding events), pass two days, and check the new court's cultures
+and `debug.log` for `kehillah_founding.0001`.
