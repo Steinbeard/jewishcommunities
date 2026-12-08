@@ -1,0 +1,53 @@
+﻿# Sefer condition events (2026-12-08, Daniel: "if a book decays maybe you get
+# an event asking if you want to repair it for money from the communal chest").
+# Book contracts spec section 7.2 (docs/spec/2026-12-07-book-contracts-and-demand.md).
+# Fired by kehillah_lib_after_wear_effect (kehillah_library_condition_effects.txt)
+# for a human holder after the yearly wear pass, when copies turned fragile and
+# the Master Copyist did not save them. Replaces the old "A Book Falls Apart"
+# message. Saved scopes: kehillah_fragile_library. Holder variables:
+# kehillah_wear_work_loc (one of the works), kehillah_fragile_count.
+
+namespace = kehillah_library_condition
+
+kehillah_library_condition.0001 = {
+	type = character_event
+	title = kehillah_library_condition.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_fragile_count > 1 }
+				desc = kehillah_library_condition.0001.desc_many
+			}
+			desc = kehillah_library_condition.0001.desc_one
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = {
+		exists = scope:kehillah_fragile_library
+		has_variable = kehillah_fragile_count
+	}
+
+	option = {
+		name = kehillah_library_condition.0001.a
+		trigger = { kehillah_communal_funds_value >= kehillah_lib_mend_newly_fragile_cost_value }
+		show_as_unavailable = { always = yes }
+		scope:kehillah_fragile_library = { kehillah_lib_mend_newly_fragile_effect = yes }
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = kehillah_library_condition.0001.b
+		custom_tooltip = kehillah_library_condition.0001.b_tt
+		ai_chance = { base = 0 }
+	}
+
+	after = {
+		scope:kehillah_fragile_library ?= { clear_variable_list = kehillah_lib_newly_fragile }
+		remove_variable = kehillah_fragile_count
+	}
+}

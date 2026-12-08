@@ -1,6 +1,6 @@
 # Book merchants, slice 1: live test checklist
 
-**Status: UNRUN — 2026-12-07; treasury steps 9a-9d added the same day, revised when the own-purse toggle was dropped.** Source-built and xTiger-clean (no report on any new file). Spec:
+**Status: UNRUN — 2026-12-07; treasury steps 9a-9d added the same day, revised when the own-purse toggle was dropped; shelf-keeping steps 14-22 added 2026-12-08.** Source-built and xTiger-clean (no report on any new file). Spec:
 [2026-12-07-book-merchants.md](../spec/2026-12-07-book-merchants.md), sections 2–7 and the build
 addendum. Record the results here when run.
 
@@ -53,8 +53,39 @@ note the `kehillah`-tagged lines already in `error.log`.
 13. After the UI steps, check `error.log` for a tooltip flood (repeated loc or datafunction errors
     from the options).
 
+## Shelf-keeping (spec: book contracts section 7, added 2026-12-08)
+
+14. Without the Scholarly Circles perk and with no Keeper of Books, open the Library's acquisition
+    page. **Expect:** it opens; each Seek a copy is greyed out with the unlock line (perk or Keeper
+    of Books; otherwise a Yeshiva Visit or a dealer). Acquire a Foundational Work is greyed out the
+    same way.
+15. Appoint a Keeper of Books (or `add_perk = scholarly_circles_perk`). **Expect:** Seek a copy is
+    available again.
+16. With the library missing a foundational work that another library holds, run
+    `event kehillah_book_merchant_debug.1` five times. **Expect:** most visits list that work
+    first.
+17. Hover the Missing Foundational Works notice. **Expect:** the new last sentence about Yeshiva
+    Visits and dealers.
+18. Take Plan a Yeshiva Visit. **Expect:** the first suggestion is a missing foundational work.
+19. With a Master Copyist in post, `event kehillah_wear_debug.4`. **Expect:** `copyist=yes` and a
+    budget between 8 and 20. Run `kehillah_wear_debug.2` twice (books worn, then fragile), then
+    `kehillah_wear_debug.3`. **Expect:** `.4`'s log shows `mended_last_pass` above 0, and some
+    years-left figures on the shelf went up.
+20. Without a copyist, `kehillah_wear_debug.2` three times from sound is the genizah, so run it
+    twice, then `.3`. **Expect:** "The Bindings Are Failing" opens, naming one book and the count
+    if more than one. No "A Book Falls Apart" message.
+21. Hover "Send for the bookbinder". **Expect:** one communal-chest payment per book. Pick it.
+    **Expect:** the books are Sound with their full span. With too little in the chest, the option
+    is greyed out. Pick "Let them be for now" on another run: the books stay fragile and the Mend
+    button still works.
+22. After these, check `error.log` for lines naming `kehillah_lib_`, `kehillah_mend`,
+    `kehillah_library_condition` or `kehillah_journey_offer`. **Expect:** none.
+
 ## Known gaps (not bugs)
 
 - The stock is not yet weighted toward books held near the dealer's home.
 - AI purchases send no ledger news.
 - The book card does not yet record which dealer a copy was bought from.
+- The Library card of a missing foundational work does not yet put Travel to copy first
+  (spec section 7.3).
+- The AI's acquisition decision is not behind the Seek a copy gate yet.

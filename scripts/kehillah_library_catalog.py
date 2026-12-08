@@ -2786,6 +2786,8 @@ def write_acquisition_gui(order, works):
             "\t\tis_adult = yes",
             "\t\tis_imprisoned = no",
             "\t\tkehillah_lib_can_commission_trigger = yes",
+            # 2026-12-08 (Daniel): Seek a copy is an unlock (book contracts spec 7.5).
+            "\t\tkehillah_lib_seek_copy_unlocked_trigger = yes",
             "\t\tcustom_tooltip = {",
             "\t\t\ttext = kehillah_lib_seek_held_tt",
             f"\t\t\tvar:kehillah_own_library ?= {{ NOT = {{ {held(f)} }} }}",
@@ -2909,6 +2911,7 @@ def write_missing_foundation_files(order):
         "\tis_valid = {",
         "\t\tis_adult = yes",
         "\t\tis_imprisoned = no",
+        "\t\tkehillah_lib_seek_copy_unlocked_trigger = yes",
         "\t\tcustom_tooltip = {",
         "\t\t\ttext = kehillah_lib_seek_busy_tt",
         "\t\t\tprimary_title = { NOT = { has_variable_list = kehillah_library_commission_work } }",
@@ -3060,6 +3063,7 @@ def write_journey_effects(order, works):
         "kehillah_journey_build_offers_effect = {",
         "\tclear_variable_list = kehillah_journey_offer_works",
         "\tclear_variable_list = kehillah_journey_offer_priority",
+        "\tclear_variable_list = kehillah_journey_offer_foundational",
     ]
     for f in order:
         out += [
@@ -3078,6 +3082,23 @@ def write_journey_effects(order, works):
             f"\t\t\tlimit = {{ NOT = {{ var:kehillah_own_library ?= {{ {held(f)} }} }} }}",
             f"\t\t\tadd_to_variable_list = {{ name = kehillah_journey_offer_priority target = flag:{f} }}",
             "\t\t}",
+            "\t}",
+            # 2026-12-08 (Daniel: "make it clearer that you can visit a yeshiva
+            # to copy their books if you're missing e.g. foundational works";
+            # book contracts spec 7.3). A foundational work home lacks is
+            # suggested first, even if mastered: canon may be read again.
+            "\tif = {",
+            "\t\tlimit = {",
+            f"\t\t\tkehillah_lib_standing_{f} >= 9",
+            f"\t\t\tNOT = {{ var:kehillah_own_library ?= {{ {held(f)} }} }}",
+            "\t\t\tany_in_global_list = {",
+            "\t\t\t\tvariable = kehillah_libraries",
+            "\t\t\t\tNOT = { root.var:kehillah_own_library ?= this }",
+            "\t\t\t\texists = holder",
+            f"\t\t\t\t{held(f)}",
+            "\t\t\t}",
+            "\t\t}",
+            f"\t\tadd_to_variable_list = {{ name = kehillah_journey_offer_foundational target = flag:{f} }}",
             "\t}",
         ]
     out.append("}")

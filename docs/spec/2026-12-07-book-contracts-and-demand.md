@@ -1,6 +1,6 @@
 # Book contracts and the demand for books
 
-**Status: PROPOSAL, NOT BUILT — 2026-12-07.** Requested by Daniel on 2026-12-07, after slice 1 of
+**Status: PROPOSAL, NOT BUILT — 2026-12-07; section 7 BUILT 2026-12-08 (see the addendum at the end), live test unrun.** Requested by Daniel on 2026-12-07, after slice 1 of
 [book merchants](2026-12-07-book-merchants.md) was built. He asked to make book buying two-way,
 through contracts that merchants and adventurers see as contracts, and to model why a community
 wants a common or an obscure book. This document **supersedes section 9 (slice 3, player
@@ -123,7 +123,7 @@ haul**. He brings 2 books, worse condition, no rare find, and only common region
 budget pays as above. The fallback reuses slice 1's one travelling dealer per library, so no new
 character is made for each notice. If the community buys nothing, the budget is refunded in full.
 
-## 7. Keeping books on the shelf, and Seek a copy (DECIDED 2026-12-07)
+## 7. Keeping books on the shelf, and Seek a copy (DECIDED 2026-12-07, BUILT 2026-12-08)
 
 Seek a copy's remaining job was reliability: worn foundational books must be replaceable. Daniel
 decided on 2026-12-07 to spread that job over the pieces below, rather than adding a "re-copy"
@@ -260,3 +260,43 @@ just personal money"):
 
 Each step gets xTiger, a debug event, a live run through the contract's whole chain, and a test
 log, per the repo's testing rules.
+
+## Addendum 2026-12-08: section 7 as built
+
+Daniel said "Yes, build it" on 2026-12-08. Source-built and xTiger-clean (no report on any touched
+file); live test unrun, see
+[the checklist](../testing/2026-12-07-book-merchants-test-checklist.md), steps 14-22.
+
+- **7.1 The sofer's mending.** `kehillah_lib_after_wear_effect`
+  (`kehillah_library_condition_effects.txt`) runs after the yearly wear pass. With
+  `kehillah_employment_copyists_staffed_trigger`, the holder's budget is
+  `kehillah_lib_copyist_mend_budget_value` (8 + aptitude × 0.12, 8 to 20 years of life). The
+  generated `kehillah_lib_copyist_mend_effect` spends it in four passes: fragile foundational,
+  fragile, worn foundational, worn. Each copy gets at most 10 a year
+  (`kehillah_lib_copyist_mend_per_copy_value`), never past the full span, and at most one mending a
+  year. Its condition then follows its life back up. The library keeps `kehillah_mend_count`. There
+  is no message for the mending (a yearly one would be noise); the copy's years left show it.
+- **7.2 The Fragile event.** `kehillah_library_condition.0001` (new file
+  `events/kehillah_library_condition_events.txt`) replaces the "A Book Falls Apart" message for
+  human holders. Copies that turn fragile during the pass go on `kehillah_lib_newly_fragile`; the
+  copyist's mending strikes any he saves. One event a year names one book and the count. "Send for
+  the bookbinder" mends them all from the communal chest (`kehillah_lib_pay_and_repair_effect` per
+  copy, so the usual cost and Sofer's Workshop discount) and is greyed out unless the chest covers
+  all of them; the Library's Mend button still mends one at a time. The AI's own mending in the
+  wear pass is unchanged. The old message's loc keys stay, unused.
+- **7.3 The visit route.** The Missing Foundational Works notice now says a missing work can be
+  copied on a Yeshiva Visit or bought from a dealer. Plan a Yeshiva Visit
+  (`kehillah_learn_torah_journey.0010`) suggests a missing foundational work first
+  (`kehillah_journey_offer_foundational`), even one the leader has mastered, since canon may be read
+  again. **Not built:** putting Travel to copy at the top of a missing work's card in the Library;
+  that is a GUI change left for a later pass.
+- **7.4 Dealers.** `kehillah_bm_fill_foundational_slot_effect`: for a Kehillah leader, with
+  `kehillah_bm_found_first_chance` (75%), slot 1 is drawn from the notice's missing foundational
+  works (its first five, in catalog order) that another library holds. The slot code was refactored
+  into `kehillah_bm_accept_pick_effect`. Contract hauls do not exist yet; they should reuse it.
+- **7.5 The gate.** `kehillah_lib_seek_copy_unlocked_trigger`: a Kehillah leader needs the
+  Scholarly Circles perk or `kehillah_office_librarian_position` employed. It is on every per-work
+  Seek a copy action and on Acquire a Foundational Work (a player-only decision). The acquisition
+  page still opens, so the greyed-out button can explain the unlock. **Departures, for
+  conservatism:** landed Jewish rulers are not gated (they have no Keeper of Books office); the AI's
+  `kehillah_acquire_torah_work_decision` is not gated until contracts give the AI another route.

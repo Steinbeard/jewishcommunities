@@ -250,6 +250,15 @@ kehillah_bm_fill_stock_effect = {
 		}
 		set_variable = kehillah_bm_allow_rare
 	}
+	# 2026-12-08 (Daniel): dealers favour the foundational works a Kehillah
+	# lacks (book contracts spec, sections 5 and 7.4).
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		random = {
+			chance = kehillah_bm_found_first_chance
+			kehillah_bm_fill_foundational_slot_effect = yes
+		}
+	}
 	kehillah_bm_fill_slot_effect = { N = 1 }
 	kehillah_bm_fill_slot_effect = { N = 2 }
 	if = {
@@ -292,59 +301,112 @@ kehillah_bm_fill_slot_effect = {
 						has_variable = kehillah_bm_allow_rare
 					}
 				}
-				set_variable = { name = kehillah_bm_work_$N$ value = scope:kehillah_bm_pick }
-				# Rarity: 0 common, 1 uncommon, 2 scarce, 3 unrecorded.
+				kehillah_bm_accept_pick_effect = { N = $N$ }
+			}
+		}
+	}
+}
+
+# Buyer character scope (a Kehillah leader). Puts one of the library's missing
+# foundational works in slot 1, if another library holds one. The candidates
+# are the Missing Foundational Works notice's own (the first five in catalog
+# order), drawn at random; the chosen work is struck from the acquisition
+# candidates so the other slots cannot repeat it.
+kehillah_bm_fill_foundational_slot_effect = {
+	kehillah_lib_note_missing_foundations_effect = yes
+	clear_variable_list = kehillah_bm_found_pool
+	if = { limit = { has_variable = kehillah_lib_missing_found_1 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_1 } }
+	if = { limit = { has_variable = kehillah_lib_missing_found_2 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_2 } }
+	if = { limit = { has_variable = kehillah_lib_missing_found_3 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_3 } }
+	if = { limit = { has_variable = kehillah_lib_missing_found_4 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_4 } }
+	if = { limit = { has_variable = kehillah_lib_missing_found_5 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_5 } }
+	while = {
+		count = 5
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_bm_work_1 }
+				has_variable_list = kehillah_bm_found_pool
+			}
+			random_in_list = {
+				variable = kehillah_bm_found_pool
+				save_scope_as = kehillah_bm_pick
+			}
+			remove_list_variable = { name = kehillah_bm_found_pool target = scope:kehillah_bm_pick }
+			if = {
+				limit = {
+					scope:kehillah_bm_lib = {
+						is_target_in_variable_list = { name = kehillah_library_acquisition_candidates target = scope:kehillah_bm_pick }
+					}
+				}
+				kehillah_bm_read_standing_effect = yes
+				kehillah_bm_count_holders_effect = yes
 				if = {
-					limit = { var:kehillah_bm_pick_holders >= kehillah_bm_common_holders }
-					set_variable = { name = kehillah_bm_rarity_$N$ value = 0 }
-				}
-				else_if = {
-					limit = { var:kehillah_bm_pick_holders >= kehillah_bm_uncommon_holders }
-					set_variable = { name = kehillah_bm_rarity_$N$ value = 1 }
-				}
-				else_if = {
 					limit = { var:kehillah_bm_pick_holders > 0 }
-					set_variable = { name = kehillah_bm_rarity_$N$ value = 2 }
-				}
-				else = {
-					set_variable = { name = kehillah_bm_rarity_$N$ value = 3 }
-					remove_variable = kehillah_bm_allow_rare
-				}
-				if = {
-					limit = { var:kehillah_bm_pick_standing >= kehillah_bm_demand_standing }
-					set_variable = kehillah_bm_demand_$N$
-				}
-				# Origin: a copy from outside our minhag region, or from no
-				# known library at all, has come a long way.
-				if = {
-					limit = {
-						OR = {
-							NOT = { exists = scope:kehillah_bm_origin_holder }
-							AND = {
-								kehillah_has_known_minhag_region_trigger = yes
-								scope:kehillah_bm_origin_holder = { kehillah_has_known_minhag_region_trigger = yes }
-								NOT = { kehillah_shares_minhag_region_trigger = { OTHER = scope:kehillah_bm_origin_holder } }
-							}
-						}
+					scope:kehillah_bm_lib = {
+						remove_list_variable = { name = kehillah_library_acquisition_candidates target = scope:kehillah_bm_pick }
 					}
-					set_variable = kehillah_bm_far_$N$
-				}
-				# Condition: 0 sound, 1 worn, 2 fragile.
-				random_list = {
-					40 = {
-						modifier = { add = 30 has_variable = kehillah_bm_specialist }
-						set_variable = { name = kehillah_bm_cond_$N$ value = 0 }
-					}
-					40 = {
-						modifier = { add = -15 has_variable = kehillah_bm_specialist }
-						set_variable = { name = kehillah_bm_cond_$N$ value = 1 }
-					}
-					20 = {
-						modifier = { add = -15 has_variable = kehillah_bm_specialist }
-						set_variable = { name = kehillah_bm_cond_$N$ value = 2 }
-					}
+					kehillah_bm_accept_pick_effect = { N = 1 }
 				}
 			}
+		}
+	}
+	clear_variable_list = kehillah_bm_found_pool
+}
+
+# Buyer character scope. Puts scope:kehillah_bm_pick in slot N, with its
+# rarity, demand, origin and condition; kehillah_bm_read_standing_effect and
+# kehillah_bm_count_holders_effect have already run for the pick.
+kehillah_bm_accept_pick_effect = {
+	set_variable = { name = kehillah_bm_work_$N$ value = scope:kehillah_bm_pick }
+	# Rarity: 0 common, 1 uncommon, 2 scarce, 3 unrecorded.
+	if = {
+		limit = { var:kehillah_bm_pick_holders >= kehillah_bm_common_holders }
+		set_variable = { name = kehillah_bm_rarity_$N$ value = 0 }
+	}
+	else_if = {
+		limit = { var:kehillah_bm_pick_holders >= kehillah_bm_uncommon_holders }
+		set_variable = { name = kehillah_bm_rarity_$N$ value = 1 }
+	}
+	else_if = {
+		limit = { var:kehillah_bm_pick_holders > 0 }
+		set_variable = { name = kehillah_bm_rarity_$N$ value = 2 }
+	}
+	else = {
+		set_variable = { name = kehillah_bm_rarity_$N$ value = 3 }
+		remove_variable = kehillah_bm_allow_rare
+	}
+	if = {
+		limit = { var:kehillah_bm_pick_standing >= kehillah_bm_demand_standing }
+		set_variable = kehillah_bm_demand_$N$
+	}
+	# Origin: a copy from outside our minhag region, or from no
+	# known library at all, has come a long way.
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = scope:kehillah_bm_origin_holder }
+				AND = {
+					kehillah_has_known_minhag_region_trigger = yes
+					scope:kehillah_bm_origin_holder = { kehillah_has_known_minhag_region_trigger = yes }
+					NOT = { kehillah_shares_minhag_region_trigger = { OTHER = scope:kehillah_bm_origin_holder } }
+				}
+			}
+		}
+		set_variable = kehillah_bm_far_$N$
+	}
+	# Condition: 0 sound, 1 worn, 2 fragile.
+	random_list = {
+		40 = {
+			modifier = { add = 30 has_variable = kehillah_bm_specialist }
+			set_variable = { name = kehillah_bm_cond_$N$ value = 0 }
+		}
+		40 = {
+			modifier = { add = -15 has_variable = kehillah_bm_specialist }
+			set_variable = { name = kehillah_bm_cond_$N$ value = 1 }
+		}
+		20 = {
+			modifier = { add = -15 has_variable = kehillah_bm_specialist }
+			set_variable = { name = kehillah_bm_cond_$N$ value = 2 }
 		}
 	}
 }

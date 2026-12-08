@@ -2,7 +2,8 @@
 # docs/implementation/2026-11-24-sefer-condition-and-genizah.md
 #   event kehillah_wear_debug.1  log your library's books, worn, fragile and genizah counts, wear chance and repair costs (read-only)
 #   event kehillah_wear_debug.2  every book in your library wears one step now (run it three times to send books to the genizah)
-#   event kehillah_wear_debug.3  run your library's normal yearly wear roll once
+#   event kehillah_wear_debug.3  run your library's normal yearly wear roll once (with the copyist's mending and the fragile event since 2026-12-08)
+#   event kehillah_wear_debug.4  log the Master Copyist's budget and what he mended in the last pass (read-only)
 
 namespace = kehillah_wear_debug
 
@@ -48,8 +49,33 @@ kehillah_wear_debug.3 = {
 	hidden = yes
 	immediate = {
 		kehillah_lib_resolve_own_library_effect = yes
-		scope:kehillah_own_library_scope ?= { kehillah_lib_wear_yearly_effect = yes }
+		scope:kehillah_own_library_scope ?= {
+			kehillah_lib_wear_yearly_effect = yes
+			# 2026-12-08: the copyist's mending and the fragile event, as in the yearly pass.
+			kehillah_lib_after_wear_effect = yes
+		}
 		debug_log = "kehillah_wear_debug.3 ran one yearly wear roll"
+		trigger_event = kehillah_wear_debug.4
+	}
+}
+
+# 2026-12-08 (book contracts spec 7.1): whether a Master Copyist is in post,
+# his yearly budget, and how many copies he mended in the last pass. Read-only.
+kehillah_wear_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_lib_resolve_own_library_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_own_library_scope }
+			scope:kehillah_own_library_scope = { save_scope_as = kehillah_wear_debug_library }
+			if = {
+				limit = { kehillah_employment_copyists_staffed_trigger = yes }
+				debug_log = "kehillah_wear_debug.4 copyist=yes aptitude=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_copyists_aptitude_value')|0] budget=[ROOT.Char.MakeScope.ScriptValue('kehillah_lib_copyist_mend_budget_value')|0]"
+			}
+			else = { debug_log = "kehillah_wear_debug.4 copyist=no" }
+			debug_log = "kehillah_wear_debug.4 mended_last_pass=[kehillah_wear_debug_library.MakeScope.Var('kehillah_mend_count').GetValue|0] newly_fragile=[kehillah_wear_debug_library.MakeScope.ScriptValue('kehillah_lib_newly_fragile_count_value')|0]"
+		}
 		trigger_event = kehillah_wear_debug.1
 	}
 }
