@@ -106,3 +106,25 @@ are.
    Benveniste) are present. Seville, Málaga and the Qal'a are ash on the Jewish Communities map,
    ended under the Almohads.
 4. **Spanish communities:** the holders show Minhag Sepharad.
+
+## Addendum 2026-12-08: Tyre in 1066, Basra and Samarkand
+
+**Status: BUILT at Daniel's request. xTiger: only the two new `_article` tips. Not live-tested.**
+
+| Community | County | 867 (tier) | 1066 (tier) | 1178 (tier) |
+|---|---|---|---|---|
+| Tyre | `c_acre` | none | representative (2), new | R. Ephraim the Dayan (2) |
+| Basra | `c_basra` | representative | representative (3) | representative (3) |
+| Samarkand | `c_samarkand` | representative | representative (2) | R. Obadiah the Nasi (3) |
+
+- **Tyre in 1066** supersedes the "1178 only" row above and the spike's "hold Tyre for a later
+  decision". The academy still sits in Jerusalem; its move to Tyre is not built.
+- Founding years (Basra 640, Samarkand 700) are approximate. The 867 and 1066 Samarkand seats are
+  editorial: the source used here is Benjamin, about a century later.
+- Benjamin's counts (Basra 10,000, Samarkand 50,000) are treated as inflated, so neither is tier 4.
+- The Qal'a is now named "Kehillah of Qalaa Bhammad", after the map's barony.
+- A quarter starts in its county's main barony, so Tyre's is at Acre, and Basra's may not be in
+  `b_basra`.
+
+**Live checklist:** on each start date, Basra and Samarkand are in the ledger with a quarter; on
+1066 Tyre is too; `error.log` has nothing from the `kehillah_spike_*` files.

@@ -45,10 +45,10 @@ COMMUNITIES = [
      "An ancient Macedonian community of silk-weavers."),
     ("djerba", "c_djerba", (170, 140, 90), "green", "Djerba", "Djerban Jewish", 500,
      "An island community that by its own tradition dates from the First Temple."),
-    ("qala_hammad", "c_satif", (160, 120, 90), "brown", "the Qal'a of the Banu Hammad", "Hammadid Jewish", 1010,
+    ("qala_hammad", "c_satif", (160, 120, 90), "brown", "Qalaa Bhammad", "Hammadid Jewish", 1010,
      "The community of the Hammadid capital, where Isaac Alfasi was born."),
     ("tyre", "c_acre", (80, 120, 140), "blue_light", "Tyre", "Tyrian Jewish", 300,
-     "A coastal community of glass-makers and shipowners, once the refuge of the Palestinian academy."),
+     "A coastal community of glass-makers and shipowners on the road from the Land of Israel to Syria."),
     ("salerno", "c_salerno", (110, 100, 150), "red", "Salerno", "Salernitan Jewish", 900,
      "The largest Jewish community of southern Italy, beside the famous school of medicine."),
     ("marseille", "c_provence", (90, 130, 140), "green", "Marseille", "Massiliot Jewish", 576,
@@ -91,6 +91,11 @@ COMMUNITIES = [
     # year approximate; no record before Hasdai's grandfather Ezra. Lost to the Almohads in 1169.
     ("jaen", "c_andujar", (165, 115, 75), "green", "Jaén", "Jiennense Jewish", 850,
      "A small Andalusi community in the olive country, the home of the Ibn Shaprut family, where Hasdai's father is said to have built a synagogue."),
+    # 2026-12-08 (Daniel): the eastern gaps. Founding years are approximate anchors.
+    ("basra", "c_basra", (115, 125, 95), "red", "Basra", "Basran Jewish", 640,
+     "A trading community at the head of the Gulf, which Benjamin of Tudela counts among the large communities of Babylonia."),
+    ("samarkand", "c_samarkand", (95, 130, 150), "blue", "Samarkand", "Samarkandi Jewish", 700,
+     "A community of the great Sogdian caravan city, where Benjamin of Tudela reports many Jews under a nasi."),
 ]
 
 # Bookmark holders. A string ID reuses an existing character; a tuple makes a new leader:
@@ -98,6 +103,8 @@ COMMUNITIES = [
 # 867 (added 2026-11-29): its seats end in 900, as the hand-written 867 titles do.
 H867 = {
     "jaen": "9002101",        # Ezra ibn Shaprut, Hasdai's grandfather
+    "basra": (9001280, "Natan", "bavlim", "stewardship", False, 825, 895, None, "representative"),
+    "samarkand": (9001283, "Yosef", "radhanite", "stewardship", False, 828, 896, None, "representative"),
 }
 # Later holders of an 867 seat, (year, id or None for vacant). Replaces the default end in 900.
 # Each hand-over falls on the day the previous holder dies.
@@ -124,6 +131,9 @@ H1066 = {
     "sale": (9001261, "Yosef", "maaravi", "learning", True, 1022, 1090, None, "representative"),
     "almeria": (9001262, "Moshe", "sephardi", "stewardship", False, 1020, 1090, None, "representative"),
     "jaen": (9001272, "Shmuel", "sephardi", "stewardship", False, 1022, 1090, None, "representative"),
+    "tyre": (9001286, "Efraim", "mustarab", "learning", True, 1020, 1090, None, "representative"),
+    "basra": (9001281, "Sahl", "bavlim", "stewardship", False, 1022, 1090, None, "representative"),
+    "samarkand": (9001284, "Daniel", "radhanite", "stewardship", False, 1020, 1090, None, "representative"),
 }
 H1178 = {
     "thebes": (9001220, "Kuti", "romaniote", "learning", True, 1120, 1190, None, "Benjamin's chief rabbi of Thebes"),
@@ -155,6 +165,8 @@ H1178 = {
     "cambridge": (9001269, "Yitzhak", "ashkenazi", "stewardship", False, 1132, 1200, None, "representative"),
     "northampton": (9001270, "Avraham", "ashkenazi", "stewardship", False, 1130, 1200, None, "representative"),
     "bury": (9001271, "Shmuel", "ashkenazi", "stewardship", False, 1135, 1205, None, "representative"),
+    "basra": (9001282, "Yosef", "bavlim", "stewardship", False, 1128, 1198, None, "representative"),
+    "samarkand": (9001285, "Ovadyah", "radhanite", "diplomacy", True, 1120, 1190, None, "Benjamin's R. Obadiah the Nasi"),
 }
 
 GOV = "government = kehillah_government succession_laws = { kehillah_appointment_succession_law }"
