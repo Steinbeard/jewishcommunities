@@ -10,6 +10,9 @@
 #                                    crowded quarters, building under way.
 #                                    Run, play some years, run again: the
 #                                    "was" column shows whether the AI built.
+#   event kehillah_leave_debug.4  -- test setup: add 8 Jewish adults with
+#                                    no work to this court (6 single men and
+#                                    a married couple), to crowd it
 # =====================================================================
 namespace = kehillah_leave_debug
 
@@ -102,5 +105,43 @@ kehillah_leave_debug.3 = {
 			set_variable = { name = kehillah_dbg_buildings_was value = var:kehillah_dbg_buildings_now }
 		}
 		debug_log = "kehillah_leave_debug.3: AI communities -- END"
+	}
+}
+
+kehillah_leave_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		while = {
+			count = 6
+			create_character = {
+				faith = root.faith
+				culture = root.culture
+				age = { 20 45 }
+				gender_female_chance = 0
+				employer = root
+				random_traits = yes
+			}
+		}
+		create_character = {
+			faith = root.faith
+			culture = root.culture
+			age = { 25 40 }
+			gender_female_chance = 0
+			employer = root
+			random_traits = yes
+			save_scope_as = kh_dbg_husband
+		}
+		create_character = {
+			faith = root.faith
+			culture = root.culture
+			age = { 20 35 }
+			gender_female_chance = 100
+			employer = root
+			random_traits = yes
+			save_scope_as = kh_dbg_wife
+		}
+		scope:kh_dbg_husband = { marry = scope:kh_dbg_wife }
+		debug_log = "kehillah_leave_debug.4: 8 idle adults added; idle now [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')] tolerated [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_tolerated_value')] excess [ROOT.Char.MakeScope.ScriptValue('kehillah_idle_excess_value')]"
 	}
 }
