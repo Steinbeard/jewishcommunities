@@ -391,7 +391,17 @@ kehillah_bm_buy_effect = {
 	save_scope_value_as = { name = kehillah_bm_bought_price value = kehillah_bm_price_$N$_value }
 	# The cost line reads the value itself: a saved value is not yet set
 	# while the option's tooltip is drawn.
-	remove_short_term_gold = kehillah_bm_price_$N$_value
+	# 2026-12-07 (Daniel: buying books "can use the communal treasury and not
+	# just personal money"): the communal chest by default; the leader's own
+	# purse if he chose to give the book himself, which is a pious gift.
+	if = {
+		limit = { has_variable = kehillah_bm_pay_personal }
+		remove_short_term_gold = kehillah_bm_price_$N$_value
+		add_piety = minor_piety_gain
+	}
+	else = {
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bm_price_$N$_value }
+	}
 	custom_tooltip = kehillah_bm_tt_paid_to_dealer
 	custom_tooltip = kehillah_bm_buy_tt
 	hidden_effect = {
@@ -476,6 +486,7 @@ kehillah_bm_clear_visit_effect = {
 	remove_variable = kehillah_bm_haggle
 	remove_variable = kehillah_bm_haggled
 	remove_variable = kehillah_bm_bought
+	remove_variable = kehillah_bm_pay_personal
 	remove_variable = kehillah_bm_allow_rare
 	remove_variable = kehillah_bm_pick_standing
 	remove_variable = kehillah_bm_pick_holders
