@@ -1,5 +1,12 @@
 ﻿# Roadmap
 
+**Newcomers and the roster PROPOSED 2026-12-08, Daniel's request after a playtest ("I didn't know how to invite more people to come to my community to work the vineyard I just built"); spec awaiting approval, nothing built:** [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md), step 6 of idle families. It has three parts, all in the Employment window, and replaces the hidden yearly outside-arrival roll:
+- **A Newcomers setting** (Closed / Open / Recruiting): Recruiting costs a little each month and fills the roster faster.
+- **A roster of up to three families seeking a place:** real characters drawn from wanderers first, then crowded communities nearby, then idle households, and only then new families. The player takes in the ones they want for a fare.
+- **Send for a worker**, on each empty post: a family suited to that post arrives on the roster within weeks.
+
+The AI uses the setting and the roster. The build has four phases: script, window, buttons, AI. Section 8 lists the decisions for Daniel to confirm, chiefly that the roster is offers: a family the player passes over does not come anyway.
+
 **Wanderers rejoin or found SOURCE BUILT 2026-12-07, Daniel's request; xTiger: one false positive (a 1.21 `trade_market` scope); live test pending:** step 4 of [idle families and sending away](docs/spec/2026-12-07-idle-families-and-sending-away.md). Families asked to leave with nowhere to go are on the global `kehillah_wanderers` list for up to 15 years, and the yearly pass works through it in three stages:
 - **Rejoin:** each adult looks for a community within reach that is not crowded and has an open post, and joins it with spouse and children. Each community takes one family a year.
 - **Found:** when 6 adults are on the road close together and a county nearby passes the Send Out Settlers site rule, the ablest man founds a community there with up to 8 adults and their families. At most one founding a year.

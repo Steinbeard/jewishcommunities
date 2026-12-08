@@ -188,3 +188,9 @@ Jewish courtier may also petition through an event. This sits alongside Send Out
 
 **Risk:** the founding passes through title creation, the riskiest area of this mod. It needs a
 V13-style live test before it counts as done.
+
+## Step 6: newcomers (proposed 2026-12-08)
+
+The other half: posts with no one to fill them. A Newcomers setting, a roster of families seeking
+a place, and Send for a worker, all in the Employment window. It replaces the yearly outside-arrival
+roll. See [newcomers and the roster](2026-12-08-newcomers-and-the-roster.md); not approved, not built.
