@@ -1,4 +1,4 @@
-**Status:** PROPOSAL 2026-12-08, not approved, nothing built. This is step 6 of
+**Status:** PROPOSAL 2026-12-08, not approved, nothing built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -137,8 +137,12 @@ hand-written per post.
 - **The yearly outside-arrival roll goes.** In `kehillah_household_yearly_effect`, the `else_if` branch
   that calls `kehillah_household_recruit_effect = { EXTERNAL = yes }` is removed. The roster
   replaces it.
-- **Promotion stays where it belongs.** Growth from within (`EXTERNAL = no`, 40% a year) still
-  promotes a man at court to head a household. It no longer uses up an arrival.
+- **Promotion stays, on its own roll.** Daniel, 2026-12-08: the household system stays as it is,
+  including promotion and its spread across Greatness, Stability and Prosperity. "It's just
+  confusing that it can take an arrival slot." Growth from within (`EXTERNAL = no`, 40% a year)
+  keeps promoting a councillor or notable courtier to head a household. It's checked every year
+  on its own, whether or not a family arrives or leaves that year. Today it runs only in years with
+  no departure roll and no arrival roll. The roster never promotes anyone; it only brings people.
 - **Departure is unchanged.**
 - **Crowding wins.** A crowded community's roster stops filling and its Take them in buttons are
   invalid. Already-listed entries stay until they expire, in case work opens up again.
@@ -168,10 +172,48 @@ In the Employment window (`gui/kehillah_employment.gui`, generated):
 The GUI follows the recorded lessons: fixed-size rows, absolute fixed-size text, no `expand` in
 fixed-width boxes, padding at scrollbox ends, and a tooltip-error check in `error.log` after hovering.
 
+## 6a. Explaining households (added 2026-12-08)
+
+Daniel, 2026-12-08: the household system "is poorly communicated in game right now". He found
+the arrivals and the householder register hard to tell apart. Today the Households tab
+(`gui/kehillah_household_economy.gui`) shows each family's wealth, earners and money. Nothing in
+game says what a household is, how a family becomes one, or what it gives the community. The
+pillar it feeds appears only in the notice when it is first counted. No game rules change in this
+section; it only explains them.
+
+- **A short explanation at the top of the Households tab.** One line: "Householder families: N.
+  Each adds to the community by its calling." A **?** tooltip explains the rest in plain words:
+  - a household is a family with its own head at court: a man who is married or 25 or older;
+  - a family becomes one when a man sets up on his own (the yearly growth from within, for a
+    councillor or a notable courtier), when a family arrives, or when a man already at court comes
+    of age or marries;
+  - it stops being one when the family dies out, leaves, or leaves the faith;
+  - each family follows a calling, scholar, merchant or advocate, and adds to Greatness,
+    Prosperity or Stability through it. Your own family adds nothing; it leads.
+- **The calling on each family's row**, with the pillar it feeds. The pillar shows as a size
+  (minor, moderate and so on), never a number, per the pillar-sizes rule. The breakdown tooltip
+  shows the vanilla-style lines.
+- **The pillar breakdowns** already list household contributions. Their line names the households
+  ("Householder families: scholars"), so the two places read the same.
+- **Notices that say what happened.** Today all three cases arrive under one title, "A New
+  Householder Family". Each gets its own:
+  - **A Household of His Own**: a promotion;
+  - **A Family Arrives**: someone taken in from the roster or moving in;
+  - **Counted Among the Householders**: a man already at court comes of age or marries.
+
+  The descriptions keep their current text. The leaving notice is unchanged.
+- **The Employment window links to the Households tab** from the roster's text. Who works and
+  who counts as a household are separate, so each window says where the other one is.
+
 ## 7. Build order
 
 Each phase is committed on its own and tested before the next.
 
+0. **Explaining households (6a), and promotion on its own roll.** This phase stands alone, has no
+   risk and doesn't wait for the roster. It covers the tab's explanation line and tooltip, the
+   calling on each row, the breakdown wording and the three notice titles. It also moves growth
+   from within out of the `else` branch of `kehillah_household_yearly_effect`, so it's rolled every
+   year.
 1. **Script, no GUI:**
    - the setting variable (unset reads as Open);
    - roster slots and quarterly filling from the four sources;
