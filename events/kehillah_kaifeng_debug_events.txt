@@ -1,0 +1,48 @@
+﻿# Read-only. Run at a fresh bookmark after the first three days.
+namespace = kehillah_kaifeng_debug
+
+kehillah_kaifeng_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		title:d_kehillah_kaifeng = {
+			if = {
+				limit = { current_date < 1178.1.1 }
+				if = {
+					limit = {
+						NOT = { exists = holder }
+						NOT = { is_target_in_global_variable_list = { name = kehillah_registered_communities target = this } }
+					}
+					debug_log = "kaifeng_start: PASS earlier bookmark has no community"
+				}
+				else = { debug_log = "kaifeng_start: FAIL community present before 1178" }
+			}
+			else = {
+				if = {
+					limit = {
+						is_target_in_global_variable_list = { name = kehillah_registered_communities target = this }
+						holder ?= {
+							this = character:kehillah_kaifeng_yosef
+							is_playable_character = yes
+							culture = culture:radhanite
+							rite = rite:rabbinism
+							knows_language_of_culture = culture:han
+							domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_01 }
+							domicile.domicile_location.county = title:c_bianzhou
+						}
+					}
+					debug_log = "kaifeng_start: PASS registered leader, culture, rite, language, and synagogue at Kaifeng"
+				}
+				else = { debug_log = "kaifeng_start: FAIL leader, culture, rite, language, or domicile" }
+				if = {
+					limit = {
+						is_target_in_variable_list = { name = kehillah_library_works target = flag:work_tanakh_torah }
+						NOT = { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_moed } }
+					}
+					debug_log = "kaifeng_start: PASS opening library holds the Tanakh without a seeded Bavli volume"
+				}
+				else = { debug_log = "kaifeng_start: FAIL opening library" }
+			}
+		}
+	}
+}

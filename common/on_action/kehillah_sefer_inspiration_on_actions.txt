@@ -1,0 +1,50 @@
+yearly_playable_pulse = { on_actions = { kehillah_court_sefer_inspiration } }
+on_guest_arrived_from_pool = { on_actions = { kehillah_guest_sefer_inspiration } }
+on_join_court = { on_actions = { kehillah_new_courtier_sefer_inspiration } }
+
+kehillah_court_sefer_inspiration = {
+	trigger = {
+		has_ep1_dlc_trigger = yes
+		kehillah_sefer_inspiration_host_trigger = yes
+		NOT = { any_courtier_or_guest = { inspiration ?= { has_inspiration_type = kehillah_sefer_inspiration } } }
+	}
+	effect = {
+		random_courtier_or_guest = {
+			limit = { kehillah_sefer_inspiration_candidate_trigger = yes }
+			weight = {
+				base = 1
+				compare_modifier = { value = kehillah_sefer_inspiration_chance multiplier = 1 }
+			}
+			kehillah_try_sefer_inspiration_effect = yes
+		}
+	}
+}
+
+kehillah_guest_sefer_inspiration = {
+	trigger = {
+		has_ep1_dlc_trigger = yes
+		kehillah_sefer_inspiration_candidate_trigger = yes
+		scope:host ?= { kehillah_sefer_inspiration_host_trigger = yes }
+	}
+	effect = {
+		kehillah_arrival_sefer_inspiration_effect = { HOST = scope:host }
+	}
+}
+
+kehillah_new_courtier_sefer_inspiration = {
+	trigger = {
+		has_ep1_dlc_trigger = yes
+		kehillah_sefer_inspiration_candidate_trigger = yes
+		scope:new_employer ?= { kehillah_sefer_inspiration_host_trigger = yes }
+	}
+	effect = {
+		kehillah_arrival_sefer_inspiration_effect = { HOST = scope:new_employer }
+	}
+}
+
+kehillah_sefer_inspiration_book_events = {
+	random_events = {
+		3200 = 0
+		100 = kehillah_sefer_inspiration.0004
+	}
+}

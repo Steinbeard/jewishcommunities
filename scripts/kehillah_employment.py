@@ -156,6 +156,7 @@ for _role in ROLES:
         _role['buildings'] += ['kehillah_study_sofer_02']
         _role['premises'] = 'Beit Midrash → Scriptorium'
 BITS = [2 ** n for n in range(16)]
+TAX_WHOLE_MAX = 99  # largest whole-gold line per workplace (2026-12-08)
 LEVELS = ['terrible', 'poor', 'average', 'good', 'excellent']
 WAGE_MONTH = 0.015
 
@@ -721,27 +722,59 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     write('common/scripted_triggers/kehillah_employment_triggers.txt', triggers)
     write('common/scripted_guis/kehillah_employment_gui.txt', scripted_gui)
     write('common/customizable_localization/kehillah_employment_custom_loc.txt', custom)
+    # Legacy (before 2026-12-08): the whole tax total was split into anonymous
+    # power-of-two pieces, all labelled "Employment operating income". Still
+    # defined and still cleared so saves that carry them are cleaned up; no
+    # longer applied.
     for sign in ['plus', 'minus']:
         for bit in BITS:
             modifiers += block(f'kehillah_employment_income_{sign}_{bit}', f'domicile_monthly_gold_add = {bit / 1000 * (1 if sign == "plus" else -1):g}')
-            loc[f'kehillah_employment_income_{sign}_{bit}'] = 'Employment operating income' if sign == 'plus' else 'Employment income reconciliation'
+            loc[f'kehillah_employment_income_{sign}_{bit}'] = 'Communal taxes' if sign == 'plus' else 'Communal taxes (adjustment)'
+    # 2026-12-08: the domicile income tooltip names where the money comes from.
+    # Each workplace's communal taxes are one line ("Communal taxes: Market"),
+    # two once they pass a whole gold piece (whole gold, then hundredths). A
+    # modifier carries a fixed number, so each amount is picked from a table.
+    # Officers whose court position already grants native gold (shown under
+    # the officer's own name) are subtracted from their workplace's line; if
+    # that leaves the workplace negative it gets an "adjustment" line instead.
+    from kehillah_workplace_ui import group_roles, GROUPS
+    native_ids = {n[len('kehillah_employment_'):-len('_native_gold_value')] for n in summands['native_gold']}
+    tax_groups = {key: [r['id'] for r in members if r['id'] in native_ids] for key, members in group_roles(ROLES).items()}
+    tax_mods = []  # every table modifier, for the clear effect
+    for key, natives in tax_groups.items():
+        label = GROUPS[key][0]
+        values += block(f'kehillah_employment_tax_{key}_net_value', f'value = kehillah_wp_{key}_gold_value'
+                        + ''.join(f'\nsubtract = kehillah_employment_{k}_native_gold_value' for k in natives))
+        for sign in (['plus', 'minus'] if natives else ['plus']):
+            for unit, top, scale in [('gold', TAX_WHOLE_MAX, 1), ('cents', 99, 100)]:
+                for n in range(1, top + 1):
+                    mid = f'kehillah_employment_tax_{key}_{sign}_{unit}_{n}'
+                    amount = n / scale * (1 if sign == 'plus' else -1)
+                    modifiers += block(mid, f'domicile_monthly_gold_add = {amount:.2f}')
+                    loc[mid] = f'Communal taxes: {label}' if sign == 'plus' else f"{label}: officers' fees listed above"
+                    tax_mods.append(mid)
     write('common/modifiers/kehillah_employment_modifiers.txt', modifiers)
-    clear_income = '\n'.join(f'if = {{ limit = {{ has_character_modifier = kehillah_employment_income_{sign}_{bit} }} remove_character_modifier = kehillah_employment_income_{sign}_{bit} }}' for sign in ['plus', 'minus'] for bit in BITS)
+    legacy = [f'kehillah_employment_income_{sign}_{bit}' for sign in ['plus', 'minus'] for bit in BITS]
+    clear_income = '\n'.join(f'if = {{ limit = {{ has_character_modifier = {m} }} remove_character_modifier = {m} }}' for m in legacy + tax_mods)
     apply_income = '''kehillah_employment_clear_income_effect = {
 ''' + clear_income + '\n}\n'
     apply_income += '''kehillah_employment_income_effect = {
  kehillah_employment_clear_income_effect = yes
- set_variable = { name = ke_employment_income_remainder value = { value = kehillah_employment_gold_value subtract = kehillah_employment_native_gold_value multiply = 1000 } }
 '''
-    for sign in ['minus', 'plus']:
-        condition = 'var:ke_employment_income_remainder < 0' if sign == 'minus' else 'var:ke_employment_income_remainder >= 0'
-        apply_income += ('if = { limit = { ' + condition + ' }\n') if sign == 'minus' else 'else = {\n'
-        if sign == 'minus':
-            apply_income += 'change_variable = { name = ke_employment_income_remainder multiply = -1 }\n'
-        for bit in reversed(BITS):
-            apply_income += f'if = {{ limit = {{ var:ke_employment_income_remainder >= {bit} }} add_character_modifier = kehillah_employment_income_{sign}_{bit} change_variable = {{ name = ke_employment_income_remainder subtract = {bit} }} }}\n'
-        apply_income += '}\n'
-    apply_income += 'remove_variable = ke_employment_income_remainder\n}\n'
+    for key, natives in tax_groups.items():
+        apply_income += (f'set_variable = {{ name = ke_tax value = {{ value = kehillah_employment_tax_{key}_net_value multiply = 100 round = yes }} }}\n')
+        signs = [('plus', 'var:ke_tax > 0')] + ([('minus', 'var:ke_tax < 0')] if natives else [])
+        for i, (sign, condition) in enumerate(signs):
+            apply_income += ('if' if i == 0 else 'else_if') + ' = { limit = { ' + condition + ' }\n'
+            if sign == 'minus':
+                apply_income += 'change_variable = { name = ke_tax multiply = -1 }\n'
+            apply_income += (f'set_variable = {{ name = ke_tax_gold value = {{ value = var:ke_tax divide = 100 floor = yes max = {TAX_WHOLE_MAX} }} }}\n'
+                             'set_variable = { name = ke_tax_cents value = { value = var:ke_tax subtract = { value = var:ke_tax_gold multiply = 100 } min = 0 max = 99 } }\n')
+            for unit, top in [('gold', TAX_WHOLE_MAX), ('cents', 99)]:
+                apply_income += '\n'.join(('if' if n == 1 else 'else_if') + f' = {{ limit = {{ var:ke_tax_{unit} = {n} }} add_character_modifier = kehillah_employment_tax_{key}_{sign}_{unit}_{n} }}'
+                                          for n in range(1, top + 1)) + '\n'
+            apply_income += '}\n'
+    apply_income += ''.join(f'if = {{ limit = {{ has_variable = {v} }} remove_variable = {v} }}\n' for v in ['ke_tax', 'ke_tax_gold', 'ke_tax_cents']) + '}\n'
     # Large common parts are hand-readable templates, still generated/idempotent.
     shared = (ROOT / 'scripts/templates/kehillah_employment_shared.txt').read_text(encoding='utf-8-sig')
     effects = apply_income + block('kehillah_employment_clear_badges_effect', clear_badges + 'remove_variable = kehillah_employment_job')

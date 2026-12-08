@@ -40,46 +40,52 @@ kehillah_host_crime_effect = {
 
 # ---------------------------------------------------------------------
 # AI HOSTS. Scope: a Kehillah leader, from kehillah_quarterly_pulse.
-# Vanilla's AI only considers vassals and courtiers for imprisonment
-# (imprison_interaction's ai_targets), so an AI host never looks at a
-# Kehillah on its own. Once a quarter, a host holding a crime against
-# the leader may send the real interaction. send_threshold = decline
-# always sends it, so the recipient answers it: a player gets the
-# ordinary popup, an AI leader answers through vanilla's ai_accept, and
-# refusal runs the exile below either way.
+# The host's vanilla AI target list excludes the Kehillah's independent
+# court. Try the leader first, then one eligible Jewish adult courtier
+# for a non-Jewish host. Both use the same roll and native interaction.
 # ---------------------------------------------------------------------
 kehillah_host_arrest_ai_check_effect = {
-	save_scope_as = kehillah_arrest_suspect
 	if = {
-		limit = {
-			is_imprisoned = no
-			kehillah_host_charter_host_available_trigger = yes
-		}
-		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_arrest_host }
+		limit = { kehillah_host_charter_host_available_trigger = yes }
+		domicile.domicile_location.county.holder.top_liege = { save_temporary_scope_as = kehillah_arrest_host }
 		if = {
 			limit = {
 				scope:kehillah_arrest_host = {
 					is_ai = yes
 					is_imprisoned = no
-					has_imprisonment_reason = scope:kehillah_arrest_suspect
-					is_character_interaction_valid = {
-						recipient = scope:kehillah_arrest_suspect
-						interaction = imprison_interaction
-					}
 				}
 			}
-			random = {
-				chance = kehillah_host_arrest_quarterly_chance_value
-				debug_log = "kehillah_host_arrest_ai_check_effect: the host sends an arrest"
-				debug_log_scopes = yes
-				scope:kehillah_arrest_host = {
-					run_interaction = {
-						interaction = imprison_interaction
-						actor = scope:kehillah_arrest_host
-						recipient = scope:kehillah_arrest_suspect
-						send_threshold = decline
+			if = {
+				limit = { kehillah_host_can_send_arrest_trigger = yes }
+				kehillah_host_send_arrest_effect = { CHANCE = $CHANCE$ }
+			}
+			else_if = {
+				limit = { scope:kehillah_arrest_host = { is_jewish_character_trigger = no } }
+				random_courtier = {
+					limit = {
+						kehillah_host_arrest_courtier_available_trigger = yes
+						kehillah_host_can_send_arrest_trigger = yes
 					}
+					kehillah_host_send_arrest_effect = { CHANCE = $CHANCE$ }
 				}
+			}
+		}
+	}
+}
+
+# Scope: the selected suspect. Evaluate the arrest chance on the host.
+kehillah_host_send_arrest_effect = {
+	save_temporary_scope_as = kehillah_arrest_suspect
+	scope:kehillah_arrest_host = {
+		random = {
+			chance = $CHANCE$
+			debug_log = "kehillah_host_send_arrest_effect: the host sends an arrest"
+			debug_log_scopes = yes
+			run_interaction = {
+				interaction = imprison_interaction
+				actor = scope:kehillah_arrest_host
+				recipient = scope:kehillah_arrest_suspect
+				send_threshold = decline
 			}
 		}
 	}

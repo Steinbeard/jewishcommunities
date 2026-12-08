@@ -1,0 +1,77 @@
+# Native book patronage. Keep the sponsor's cost and rate of progress on
+# the same curve as book_inspiration.
+kehillah_sefer_inspiration = {
+	gold = {
+		value = basic_fund_inspiration_cost
+		if = {
+			limit = { exists = scope:inspiration_owner }
+			multiply = {
+				value = scope:inspiration_owner.book_inspiration_average_skill_value
+				multiply = scope:inspiration_owner.book_inspiration_average_skill_value
+				multiply = 0.01
+				multiply = inspiration_cost_skill_multiplier
+				min = 0.5
+				max = 3.0
+			}
+		}
+		if = {
+			limit = { scope:inspiration_sponsor.culture ?= { has_cultural_parameter = cheaper_book_inspiration } }
+			multiply = 0.5
+		}
+		round = yes
+	}
+	progress_chance = 75
+
+	is_valid = {
+		scope:inspiration_owner = {
+			is_jewish_character_trigger = yes
+			is_ruler = no
+			has_variable = kehillah_inspired_sefer_form
+		}
+	}
+	is_sponsor_valid = { ep1_is_sponsor_valid_inspiration_basic = yes }
+	can_sponsor = {
+		ep1_can_sponsor_inspiration_basic = yes
+		character_merchant_law_allows_inspiration_sponsorship_trigger = yes
+	}
+	on_sponsor = {
+		scope:inspiration_owner = {
+			add_character_flag = { flag = fund_book_inspiration_event_cooldown days = 60 }
+			set_variable = { name = book_subject value = flag:learning }
+		}
+		scope:inspiration_sponsor = {
+			on_sponsored_inspiration_effect = yes
+			trigger_event = kehillah_sefer_inspiration.0001
+		}
+	}
+	on_monthly = {
+		scope:inspiration_sponsor = {
+			trigger_event = { on_action = inspiration_maintenance_events }
+			trigger_event = { on_action = inspiration_ongoing_events }
+			trigger_event = { on_action = kehillah_sefer_inspiration_book_events }
+		}
+	}
+	on_complete = {
+		scope:inspiration_owner = {
+			# The native artifact formula dispatches by this value even for
+			# a completed inspiration. It applies the book's Learning bonus.
+			set_variable = { name = created_artifact_type value = flag:book }
+			grant_inspiration_reward_effect = yes
+			trigger_event = kehillah_sefer_inspiration.0002
+		}
+	}
+	on_owner_death = {
+		save_scope_value_as = { name = book_inspiration value = yes }
+		scope:inspiration_sponsor ?= { trigger_event = { on_action = inspiration_invalidated_events } }
+	}
+	on_sponsor_invalidated = {
+		save_scope_value_as = { name = book_inspiration value = yes }
+		scope:inspiration_sponsor ?= { trigger_event = { on_action = inspiration_invalidated_events } }
+	}
+	on_invalidated = {
+		scope:inspiration_owner ?= {
+			remove_variable = kehillah_inspired_sefer_form
+			remove_variable = kehillah_inspired_sefer_genre
+		}
+	}
+}
