@@ -1,5 +1,14 @@
 ﻿# Roadmap
 
+**Households explained, promotion on its own roll SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no new reports in the touched files; live check pending:** phase 0 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md), section 6a.
+- **Promotion is separate from arrivals.** Promoting a councillor or notable courtier to head his own household is rolled every year on its own, instead of only in a year with no departure or arrival roll. An arrival now always brings a family and never promotes anyone.
+- **The Households tab explains itself.** A new top line reads "Householder families: N. Each adds to the community by its calling." Its tooltip says what a household is and how a family becomes one or stops being one.
+- **Each family's card has a Calling line:** scholars give Greatness and spokesmen Stability, each shown as a size; merchants add Affluence through their wealth alone. The card grew from 112 to 134 high, and the list from 560 to 526 to make room.
+- **Breakdown labels match the tab:** "Householder families, scholars" and so on.
+- **Three notice titles** replace "A New Householder Family": "A Household of His Own", "A Family Arrives" and "Counted Among the Householders".
+
+**Live check:** open the Households tab and hover the top line and a Calling line; check no text is clipped and `error.log` has no new lines. Then play a few years and read the notice titles as families are counted, promoted or arrive.
+
 **Newcomers and the roster APPROVED 2026-12-09 (proposed 2026-12-08 after Daniel's playtest: "I didn't know how to invite more people to come to my community to work the vineyard I just built"); nothing built:** [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md), step 6 of idle families. It has three parts, all in the Employment window, and replaces the hidden yearly outside-arrival roll:
 - **A Newcomers setting** (Closed / Open / Recruiting): Recruiting costs a little each month and fills the roster faster.
 - **A roster of up to three families seeking a place:** real characters drawn from wanderers first, then crowded communities nearby, then idle households, and only then new families. The player takes in the ones they want for a fare.

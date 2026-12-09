@@ -596,9 +596,11 @@ kehillah_household_promote_effect = {
 #   3. a family from another community (AI-led, nearby or under
 #      pressure likelier, and only one without a seat or office);
 #   4. a newcomer generated for the purpose.
-# $EXTERNAL$ = yes allows steps 3-4; the yearly pass allows them only
-# when the host realm and Prosperity draw settlers. Announces the result
-# to a player leader with a side notification.
+# $EXTERNAL$ = no is growth from within: steps 1-2 only. $EXTERNAL$ = yes
+# is an arrival: steps 3-4 only (2026-12-08, newcomers spec phase 0:
+# promotion no longer takes an arrival's slot; Daniel: "it's just
+# confusing that it can take an arrival slot"). Announces the result to
+# a player leader with a side notification.
 # ---------------------------------------------------------------------
 kehillah_household_recruit_effect = {
 	save_scope_as = kh_rec_leader
@@ -608,16 +610,20 @@ kehillah_household_recruit_effect = {
 		domicile.domicile_location = { save_scope_as = kh_here_location }
 	}
 	if = {
-		limit = { any_councillor = { kehillah_household_promotable_trigger = yes } }
+		limit = {
+			NOT = { always = $EXTERNAL$ }
+			any_councillor = { kehillah_household_promotable_trigger = yes }
+		}
 		ordered_councillor = {
 			limit = { kehillah_household_promotable_trigger = yes }
 			order_by = kehillah_household_promotion_score_value
 			kehillah_household_promote_effect = { LEADER = scope:kh_rec_leader }
 		}
-		kehillah_household_announce_effect = { DESC = kehillah_household_promoted_msg_desc }
+		kehillah_household_announce_effect = { TITLE = kehillah_household_own_msg_title DESC = kehillah_household_promoted_msg_desc }
 	}
 	else_if = {
 		limit = {
+			NOT = { always = $EXTERNAL$ }
 			any_courtier = {
 				kehillah_household_promotable_trigger = yes
 				kehillah_household_notable_trigger = yes
@@ -631,7 +637,7 @@ kehillah_household_recruit_effect = {
 			order_by = kehillah_household_promotion_score_value
 			kehillah_household_promote_effect = { LEADER = scope:kh_rec_leader }
 		}
-		kehillah_household_announce_effect = { DESC = kehillah_household_promoted_msg_desc }
+		kehillah_household_announce_effect = { TITLE = kehillah_household_own_msg_title DESC = kehillah_household_promoted_msg_desc }
 	}
 	else_if = {
 		limit = { always = $EXTERNAL$ }
@@ -644,7 +650,7 @@ kehillah_household_recruit_effect = {
 				FROM = scope:kh_arr_origin.holder
 				TO = scope:kh_rec_leader
 			}
-			kehillah_household_announce_effect = { DESC = kehillah_household_moved_in_msg_desc }
+			kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_household_moved_in_msg_desc }
 			scope:kh_arr_origin.holder = {
 				kehillah_household_refresh_effect = yes
 				if = {
@@ -665,10 +671,10 @@ kehillah_household_recruit_effect = {
 			if = {
 				limit = { exists = scope:kh_arr_origin }
 				scope:kh_new_head.house = { set_variable = { name = kehillah_household_origin value = scope:kh_arr_origin } }
-				kehillah_household_announce_effect = { DESC = kehillah_household_newcomer_from_msg_desc }
+				kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_household_newcomer_from_msg_desc }
 			}
 			else = {
-				kehillah_household_announce_effect = { DESC = kehillah_household_newcomer_msg_desc }
+				kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_household_newcomer_msg_desc }
 			}
 		}
 	}
@@ -686,7 +692,7 @@ kehillah_household_announce_effect = {
 			}
 			send_interface_message = {
 				type = msg_kehillah_household_joined
-				title = kehillah_household_counted_msg_title
+				title = $TITLE$
 				desc = $DESC$
 				left_icon = scope:kh_note_head
 			}
@@ -816,7 +822,7 @@ kehillah_household_leave_effect = {
 				limit = { is_ai = no }
 				send_interface_message = {
 					type = msg_kehillah_household_joined
-					title = kehillah_household_counted_msg_title
+					title = kehillah_household_arrives_msg_title
 					desc = kehillah_household_arrived_msg_desc
 					left_icon = scope:kh_note_head
 				}
@@ -916,14 +922,13 @@ kehillah_household_yearly_effect = {
 				kehillah_household_recruit_effect = { EXTERNAL = yes }
 			}
 		}
-		# The community grows from within even when no one would come from
-		# outside. A grown son heading his own household adds no one, so
-		# crowding does not stop it.
-		else = {
-			random = {
-				chance = kehillah_household_promotion_chance
-				kehillah_household_recruit_effect = { EXTERNAL = no }
-			}
+		# The community grows from within. A grown son heading his own
+		# household adds no one, so crowding does not stop it. 2026-12-08
+		# (newcomers spec phase 0): rolled every year on its own, not only in
+		# a year with no departure or arrival roll; an arrival never promotes.
+		random = {
+			chance = kehillah_household_promotion_chance
+			kehillah_household_recruit_effect = { EXTERNAL = no }
 		}
 	}
 	# Household births prototype (kehillah_household_birth_effects.txt).
