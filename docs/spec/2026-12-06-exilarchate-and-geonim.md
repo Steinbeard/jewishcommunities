@@ -227,6 +227,12 @@ view, a player elector votes there, and the AI votes by the scores below.
 - The House of David decision opens `kehillah_exilarch.0010`, which reads the election (`current_heir`, the
   runner-up, the count of electors and of each man's votes) and sends an elector to the Succession view. Removed: the
   scripted count, the stored elect, the +400 appointment score, Back for Exilarch, and the elect news.
+  - **2026-12-08: removed (Daniel).** The decision and `kehillah_exilarch.0010` are gone. The event only
+    repeated what the seat's own Succession view shows, under Major Decisions, and the vote could not be cast
+    in it. A Gaon withholds or restores recognition through the existing character interactions
+    (`kehillah_exilarch_interactions.txt`). Also removed: `kehillah_exilarch_is_elector_now_trigger`,
+    `kehillah_exilarch_is_candidate_now_trigger`, `kehillah_hod_electors_value` and
+    `kehillah_hod_backers_value`, which only the event used.
 
 **Succession.** The title dies with the Exilarch. A day after the seat changes hands (`kehillah_exilarch.0100`), a
 Davidic successor asks the host for confirmation three days later (`kehillah_exilarch.0001`: confirm with the gift, 1.5 x medium
