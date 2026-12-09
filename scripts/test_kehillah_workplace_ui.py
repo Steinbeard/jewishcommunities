@@ -175,7 +175,7 @@ class WorkplaceUI(unittest.TestCase):
         self.assertNotIn('layoutstretchfactor_horizontal', text)
         # The three pillar cards, then one per pillar icon on a filled row.
         icons = sum(len(ui.moves(r)) for r in employment.ROLES)
-        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 3 + icons)
+        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 4 + icons)
         for term, label in ui.PILLARS:
             heading = f'kehillah_wp_{term}_breakdown_heading'
             self.assertIn(f'blockoverride "header_text" {{ text = "{heading}" }}', text)
