@@ -46,9 +46,39 @@ Confirm live.
 2. 867 start as any landed interloper (for example a Christian or Jewish ruler in the region): the
    vanilla interloper paragraph shows with the Caliph's name filled in.
 
-## Open question, not acted on
+## Sides (added 2026-12-09)
 
-The screenshot showed the **detractor** paragraph, so the Gaon carries `fp3_struggle_detractor`
-(assigned by the struggle's join logic). A side trait sets a Gaon against the Caliph, which is odd
-for an academy head. Whether Kehillah leaders should be kept out of the side traits is a design
-call left for Daniel.
+**Problem.** Vanilla's `on_join` gives every participant a side trait: supporter only to the Caliph
+and his Sunni subjects, detractor to everyone else. So every Jewish leader in the region, the Gaon
+of Sura included, started as an opponent of the Caliph. That reverses history: the Exilarch and
+the geonim depended on caliphal recognition and an orderly Baghdad, and a generation later Jewish
+court bankers financed al-Muqtadir's government.
+
+**Decision (Daniel, 2026-12-09): a community sides with its host.** `always supporter` was
+rejected because the struggle region covers all of Iran; a community in Isfahan or Nishapur lives
+under a Tahirid, Saffarid or Samanid lord, not the Caliph.
+
+- Side source: the host (`domicile.domicile_location.county.holder.top_liege`), or, if the host
+  has no side trait, the county's own holder.
+- Source is a supporter → the Kehillah leader is a supporter (Sura, Pumbedita and the Exilarch
+  under the Caliph). Source is a detractor → detractor. Neither has a side → no trait.
+- Players follow the same rule; there is no free choice for now. (Vanilla's own switch, the
+  Friday-prayer decision, is Muslim-only anyway.)
+
+**Build.** `kehillah_persian_struggle_side_sync_effect`
+(`common/scripted_effects/kehillah_persian_struggle_effects.txt`), run at game start for every
+Kehillah participant and every quarter for every Kehillah leader while the struggle exists
+(`common/on_action/kehillah_persian_struggle_on_actions.txt`). Vanilla can still change a side
+through persuasion interactions and the AI switching loop (`fp3_struggle.0001`); rather than
+override those vanilla files, the quarterly re-sync puts the side back. The change is silent: no
+message, no catalyst.
+
+**Debug.** `event kehillah_persian_struggle_debug.1` re-syncs every Kehillah participant and logs
+`KEHILLAH persian side: matches host PASS/FAIL` with scopes.
+
+**Live check (for Daniel), 867 start:**
+
+1. As the Gaon of Sura: his character shows the supporter trait from day one (the Caliph is a
+   supporter), and the intro shows the Kehillah paragraph.
+2. Console `event kehillah_persian_struggle_debug.1`: every line in `debug.log` is PASS.
+3. Play a year: no new `error.log` lines tagged with these files.

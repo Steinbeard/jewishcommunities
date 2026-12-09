@@ -1,0 +1,99 @@
+﻿# =====================================================================
+# A Kehillah takes its host's side in the Iranian Intermezzo.
+# docs/implementation/2026-12-08-iranian-intermezzo-intro.md, "Sides".
+#
+# Vanilla gives every participant a side trait when it joins
+# (persian_struggle on_join): supporter only for the Caliph's own Sunni
+# subjects, detractor for everyone else, so every Jewish leader in the
+# region started as a detractor. A community has no stake of its own in
+# who rules from Baghdad; it stands where its protector stands.
+#
+# Host = domicile.domicile_location.county.holder.top_liege, the mod's
+# usual host (kehillah_host_charter_host_available_trigger). If the top
+# liege has taken no side, the county's own holder is used. If neither
+# has, the community takes no side.
+#
+# Vanilla can also change a side through interactions and the AI's
+# switching loop (fp3_struggle.0001). Rather than override each, this is
+# re-applied every quarter (kehillah_persian_struggle_on_actions.txt).
+#
+# Scope: a character.
+# =====================================================================
+
+kehillah_persian_struggle_side_sync_effect = {
+	if = {
+		limit = {
+			is_kehillah_leader_trigger = yes
+			exists = struggle:persian_struggle
+			any_character_struggle = { is_struggle_type = persian_struggle }
+		}
+		# The game-start loop calls this for several leaders in one effect;
+		# don't let one leader's host carry over to the next.
+		clear_saved_scope = kehillah_struggle_side_source
+		# Which side the host stands on.
+		if = {
+			limit = {
+				kehillah_host_charter_host_available_trigger = yes
+				domicile.domicile_location.county.holder.top_liege = {
+					OR = {
+						has_trait = fp3_struggle_supporter
+						has_trait = fp3_struggle_detractor
+					}
+				}
+			}
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_struggle_side_source }
+		}
+		else_if = {
+			limit = {
+				exists = domicile.domicile_location.county.holder
+				NOT = { domicile.domicile_location.county.holder = { this = PREV } }
+				domicile.domicile_location.county.holder = {
+					OR = {
+						has_trait = fp3_struggle_supporter
+						has_trait = fp3_struggle_detractor
+					}
+				}
+			}
+			domicile.domicile_location.county.holder = { save_scope_as = kehillah_struggle_side_source }
+		}
+
+		if = {
+			limit = {
+				exists = scope:kehillah_struggle_side_source
+				scope:kehillah_struggle_side_source = { has_trait = fp3_struggle_supporter }
+			}
+			if = {
+				limit = { has_trait = fp3_struggle_detractor }
+				remove_trait = fp3_struggle_detractor
+			}
+			if = {
+				limit = { NOT = { has_trait = fp3_struggle_supporter } }
+				add_trait = fp3_struggle_supporter
+			}
+		}
+		else_if = {
+			limit = {
+				exists = scope:kehillah_struggle_side_source
+				scope:kehillah_struggle_side_source = { has_trait = fp3_struggle_detractor }
+			}
+			if = {
+				limit = { has_trait = fp3_struggle_supporter }
+				remove_trait = fp3_struggle_supporter
+			}
+			if = {
+				limit = { NOT = { has_trait = fp3_struggle_detractor } }
+				add_trait = fp3_struggle_detractor
+			}
+		}
+		else = {
+			if = {
+				limit = { has_trait = fp3_struggle_supporter }
+				remove_trait = fp3_struggle_supporter
+			}
+			if = {
+				limit = { has_trait = fp3_struggle_detractor }
+				remove_trait = fp3_struggle_detractor
+			}
+		}
+	}
+}

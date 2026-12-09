@@ -1,0 +1,58 @@
+﻿namespace = kehillah_persian_struggle_debug
+
+# Console, 867 start: event kehillah_persian_struggle_debug.1
+# Re-runs the side sync for every Kehillah leader in the Iranian
+# Intermezzo and logs, per leader, whether its side matches its host's.
+kehillah_persian_struggle_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = struggle:persian_struggle } }
+			debug_log = "KEHILLAH persian side: no Iranian Intermezzo running"
+		}
+		else = {
+			struggle:persian_struggle = {
+				every_involved_ruler = {
+					limit = { is_kehillah_leader_trigger = yes }
+					kehillah_persian_struggle_debug_check_effect = yes
+				}
+				every_interloper_ruler = {
+					limit = { is_kehillah_leader_trigger = yes }
+					kehillah_persian_struggle_debug_check_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader in the struggle.
+scripted_effect kehillah_persian_struggle_debug_check_effect = {
+	kehillah_persian_struggle_side_sync_effect = yes
+	debug_log_scopes = yes
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					exists = scope:kehillah_struggle_side_source
+					scope:kehillah_struggle_side_source = { has_trait = fp3_struggle_supporter }
+					has_trait = fp3_struggle_supporter
+					NOT = { has_trait = fp3_struggle_detractor }
+				}
+				AND = {
+					exists = scope:kehillah_struggle_side_source
+					scope:kehillah_struggle_side_source = { has_trait = fp3_struggle_detractor }
+					has_trait = fp3_struggle_detractor
+					NOT = { has_trait = fp3_struggle_supporter }
+				}
+				AND = {
+					NOT = { exists = scope:kehillah_struggle_side_source }
+					NOT = { has_trait = fp3_struggle_supporter }
+					NOT = { has_trait = fp3_struggle_detractor }
+				}
+			}
+		}
+		debug_log = "KEHILLAH persian side: matches host PASS"
+	}
+	else = { debug_log = "KEHILLAH persian side: does not match host FAIL" }
+}
