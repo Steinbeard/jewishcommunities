@@ -80,3 +80,50 @@ kehillah_roster_can_take_in_trigger = {
 		treasury_or_gold >= scope:kh_ros_fare
 	}
 }
+
+# Scope: a Kehillah leader. Slot $N$ holds a family he can take in now,
+# for the window's Take them in button (phase 2, 2026-12-09). Split in
+# two so the button's tooltip says which part fails.
+kehillah_roster_slot_valid_trigger = {
+	primary_title ?= { save_temporary_scope_as = kh_ros_title }
+	exists = scope:kh_ros_title.var:kehillah_roster_$N$
+	scope:kh_ros_title.var:kehillah_roster_$N$ = { kehillah_roster_entry_valid_trigger = yes }
+}
+kehillah_roster_slot_affordable_trigger = {
+	primary_title ?= { save_temporary_scope_as = kh_ros_title }
+	exists = scope:kh_ros_title.var:kehillah_roster_$N$
+	scope:kh_ros_title.var:kehillah_roster_$N$ = {
+		save_temporary_scope_as = kh_ros_head
+		save_temporary_scope_value_as = { name = kh_ros_fare value = kehillah_roster_fare_value }
+	}
+	OR = {
+		scope:kh_ros_head.var:kehillah_roster_source ?= flag:crowded
+		treasury_or_gold >= scope:kh_ros_fare
+	}
+}
+
+# Scope: a Kehillah leader. Anyone listed.
+kehillah_roster_any_listed_trigger = {
+	primary_title ?= {
+		OR = {
+			has_variable = kehillah_roster_1
+			has_variable = kehillah_roster_2
+			has_variable = kehillah_roster_3
+		}
+	}
+}
+
+# Scope: a character. Their strongest skill among the four a family
+# brings to a quarter's work.
+kehillah_roster_best_learning_trigger = {
+	learning >= kehillah_roster_stewardship_value
+	learning >= kehillah_roster_diplomacy_value
+	learning >= kehillah_roster_martial_value
+}
+kehillah_roster_best_diplomacy_trigger = {
+	diplomacy >= kehillah_roster_stewardship_value
+	diplomacy >= kehillah_roster_martial_value
+}
+kehillah_roster_best_martial_trigger = {
+	martial >= kehillah_roster_stewardship_value
+}

@@ -1,5 +1,19 @@
 ﻿# Roadmap
 
+**Newcomers roster in the Employment window, SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no reports in the new files; Employment tests 25/25; live check pending:** phase 2 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
+
+**What it does:**
+- The Employment window has a **Newcomers** row under the auto-staffing switch: the chance a family comes this quarter (hover for its breakdown), and Closed / Open / Recruiting buttons. Closed lets listed families go on.
+- A **Seeking a Place** block heads the post list: up to three families, with origin, family size, best skill, months left and **Take them in** (fare in the tooltip). With nobody listed, one line says why.
+- The yearly outside-arrival roll is gone for players too, and wanderers no longer walk straight into a player's community: a player's families come only through the roster.
+- Built by `scripts/kehillah_newcomers_ui.py`. Also fixes the Employment tests' stale job counts from the second-tier jobs.
+
+**Live check:**
+1. Open the Quarter's Employment window: the Newcomers row and the roster block show, the buttons press, and the hover tooltips read cleanly.
+2. Use `event kehillah_newcomers_debug.2` to list a family, then check its row and press Take them in.
+3. Switch to Closed: the row empties with "Not seeking newcomers just now."
+4. Check `error.log` for tooltip errors after hovering.
+
 **Newcomers roster, script SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no reports in the new files; live check pending:** phase 1 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
 
 **What it does:**

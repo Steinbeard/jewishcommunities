@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-1 SOURCE BUILT 2026-12-09** (live checks pending); phases 2-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
+**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-2 SOURCE BUILT 2026-12-09** (live checks pending); phases 3-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -259,6 +259,24 @@ Each phase is committed on its own and tested before the next.
    - The setting has no control yet, except the `.4` probe. Switching to Closed clearing the roster
      comes with the control in phase 2.
 2. **The window:** the header control and the roster block, through the generator.
+
+   **As built (2026-12-09):**
+   - `scripts/kehillah_newcomers_ui.py` writes `gui/kehillah_newcomers.gui` (two types), its scripted
+     GUIs, custom loc and `kehillah_newcomers_ui_l_english.yml`. The Employment template places
+     them: the Newcomers row under the auto-staffing switch (the top block grows 159 → 191 px), and
+     the roster first in the post list. The Employment generator itself is unchanged.
+   - The Newcomers row: "Newcomers: N%" with the chance's breakdown as its tooltip, then three
+     buttons, Closed / Open / Recruiting, the current one pressed. Recruiting's tooltip gives the
+     monthly cost. Closed releases every listed family.
+   - The roster: a "Seeking a Place" heading, then up to three 56 px rows (portrait, name, origin,
+     adults and children, best skill, months left, Take them in). With nobody listed, one line
+     says why: Closed, the host bars settlement, crowded, every post filled, or simply none yet.
+   - Take them in's tooltip gives the fare (or "paid by" the crowded community) and, when it can't
+     be pressed, which requirement fails.
+   - **The interim rules are retired.** The yearly outside-arrival roll is removed for everyone,
+     and step 4's rejoin pass only fills AI communities. A player's families come only through
+     the roster.
+   - Not done here: Send for a worker (phase 3), the AI's own setting (phase 4).
 3. **Send for a worker:** the per-post buttons, through the generator.
 4. **The AI:** the setting and taking in. The step 3 soak probe (`kehillah_leave_debug.3`) gains the
    setting and roster columns.

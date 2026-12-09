@@ -41,9 +41,9 @@ def settle(cash, workers, adults, gross, care=0):
 
 class EmploymentContracts(unittest.TestCase):
     def test_catalog_is_all_existing_building_jobs_without_bridges(self):
-        self.assertEqual(len(gen.ROLES), 93)  # 65 + 16 trades + 12 specialists (2026-12-01)
-        self.assertEqual(len({r['position'] for r in gen.ROLES}), 93)  # 65 + 16 trades + 12 specialists (2026-12-01)
-        self.assertEqual(sum(r['kind'] == 'business' for r in gen.ROLES), 42)
+        self.assertEqual(len(gen.ROLES), 96)  # 65 + 16 trades + 12 specialists (2026-12-01) + 3 second-tier jobs (2026-12-07)
+        self.assertEqual(len({r['position'] for r in gen.ROLES}), 96)  # 65 + 16 trades + 12 specialists (2026-12-01) + 3 second-tier jobs (2026-12-07)
+        self.assertEqual(sum(r['kind'] == 'business' for r in gen.ROLES), 45)  # + 3 second-tier jobs (2026-12-07)
         self.assertEqual(sum(r['kind'] == 'office' for r in gen.ROLES), 46)
         self.assertNotIn('treasurer_kehillah_position', {r['position'] for r in gen.ROLES})
 
@@ -209,7 +209,8 @@ class EmploymentContracts(unittest.TestCase):
                 self.assertNotIn('gold', badge)
                 self.assertNotIn('aptitude', badge)
             self.assertIn(f'kehillah_employment_{r["id"]}_experience_value', vals)
-        self.assertNotIn('merchant', mods)
+        # No merchant badge; the oil merchants' own job name is fine (2026-12-07).
+        self.assertNotRegex(mods, r'\bmerchant')
 
     def test_basis_is_jobs_and_hardship_without_assets_or_duplicated_buildings(self):
         values = read('common/script_values/kehillah_employment_values.txt')
