@@ -43,8 +43,16 @@ kehillah_pogrom_refugees_effect = {
 			}
 			if = {
 				limit = { any_in_list = { list = kehillah_refugee_band count >= 1 } }
+				# Newcomers spec section 10 (2026-12-09): they leave the court they
+				# fled and set out; they don't wait at it.
+				every_in_list = {
+					list = kehillah_refugee_band
+					move_to_pool_at = scope:kehillah_refugee_from
+				}
 				scope:kehillah_refugee_haven = {
 					clear_variable_list = kehillah_refugees
+					clear_variable_list = kehillah_refugees_asked
+					set_variable = { name = kehillah_refugees_doors value = 1 }
 					every_in_list = {
 						list = kehillah_refugee_band
 						scope:kehillah_refugee_haven = { add_to_variable_list = { name = kehillah_refugees target = prev } }
@@ -73,9 +81,11 @@ kehillah_refugees_take_in_effect = {
 	hidden_effect = {
 		every_in_list = {
 			variable = kehillah_refugees
-			limit = { is_alive = yes }
+			limit = { kehillah_refugee_band_free_trigger = { HAVEN = root } }
 			save_scope_as = kehillah_refugee_member
 			root = { add_courtier = scope:kehillah_refugee_member }
+			# Section 10: sheltered, they can't be asked to leave for 5 years.
+			set_variable = { name = kehillah_sheltered_refugee value = yes years = 5 }
 		}
 	}
 	# Saved first: the pillar effect evaluates its amount on the title.
@@ -88,9 +98,109 @@ kehillah_refugees_take_in_effect = {
 # Scope: the haven's leader. Clear the band's variables.
 kehillah_refugees_clear_effect = {
 	clear_variable_list = kehillah_refugees
+	clear_variable_list = kehillah_refugees_asked
 	remove_variable = kehillah_refugees_from
 	remove_variable = kehillah_refugees_from_title
 	remove_variable = kehillah_refugees_families
+	if = { limit = { has_variable = kehillah_refugees_doors } remove_variable = kehillah_refugees_doors }
+	if = { limit = { has_variable = kehillah_refugees_last_from } remove_variable = kehillah_refugees_last_from }
+	if = { limit = { has_variable = kehillah_refugees_last_answer } remove_variable = kehillah_refugees_last_answer }
+}
+
+# ---------------------------------------------------------------------
+# Newcomers spec section 10 (2026-12-09, Daniel: "Maybe they approach
+# nearby communities and communities can tell them if they have space or
+# not"). Scope: a haven's leader who did not take the band in ($ANSWER$:
+# road, silver for the road; gate, the gate closed). The band walks on to
+# the nearest safe community not yet asked, at most three doors in all;
+# after the third, or with no door left, it takes to the road (step 4's
+# wanderers). Run from an option, before .0001's after clears the band.
+# ---------------------------------------------------------------------
+kehillah_refugees_next_door_effect = {
+	save_scope_as = kh_rb_refuser
+	domicile.domicile_location = { save_scope_as = kh_rb_here }
+	var:kehillah_refugees_from = { save_scope_as = kehillah_refugee_from }
+	if = {
+		limit = { exists = var:kehillah_refugees_from_title.holder }
+		var:kehillah_refugees_from_title.holder = { save_scope_as = kehillah_refugee_victim }
+	}
+	else = { save_scope_as = kehillah_refugee_victim }
+	# A band from a save made before 2026-12-09 has asked one door.
+	if = {
+		limit = { NOT = { has_variable = kehillah_refugees_doors } }
+		set_variable = { name = kehillah_refugees_doors value = 1 }
+	}
+	clear_saved_scope = kh_rb_next
+	if = {
+		limit = { var:kehillah_refugees_doors < 3 }
+		ordered_ruler = {
+			limit = {
+				kehillah_refugee_haven_trigger = yes
+				NOT = { this = scope:kh_rb_refuser }
+				NOT = {
+					scope:kh_rb_refuser = {
+						is_target_in_variable_list = { name = kehillah_refugees_asked target = prev.primary_title }
+					}
+				}
+			}
+			order_by = {
+				value = 0
+				subtract = "domicile.domicile_location.squared_distance(scope:kh_rb_here)"
+			}
+			save_scope_as = kh_rb_next
+		}
+	}
+	if = {
+		limit = { exists = scope:kh_rb_next }
+		scope:kh_rb_next = {
+			clear_variable_list = kehillah_refugees
+			clear_variable_list = kehillah_refugees_asked
+		}
+		every_in_list = {
+			variable = kehillah_refugees
+			limit = { kehillah_refugee_band_free_trigger = { HAVEN = scope:kh_rb_refuser } }
+			scope:kh_rb_next = { add_to_variable_list = { name = kehillah_refugees target = prev } }
+		}
+		every_in_list = {
+			variable = kehillah_refugees_asked
+			scope:kh_rb_next = { add_to_variable_list = { name = kehillah_refugees_asked target = prev } }
+		}
+		scope:kh_rb_next = {
+			add_to_variable_list = { name = kehillah_refugees_asked target = scope:kh_rb_refuser.primary_title }
+			set_variable = { name = kehillah_refugees_from value = scope:kehillah_refugee_from }
+			set_variable = { name = kehillah_refugees_from_title value = scope:kh_rb_refuser.var:kehillah_refugees_from_title }
+			set_variable = { name = kehillah_refugees_families value = scope:kh_rb_refuser.var:kehillah_refugees_families }
+			set_variable = { name = kehillah_refugees_doors value = scope:kh_rb_refuser.var:kehillah_refugees_doors }
+			change_variable = { name = kehillah_refugees_doors add = 1 }
+			set_variable = { name = kehillah_refugees_last_from value = scope:kh_rb_here }
+			set_variable = { name = kehillah_refugees_last_answer value = flag:$ANSWER$ }
+			trigger_event = { id = kehillah_refugee.0001 days = { 10 30 } }
+		}
+		debug_log = "kehillah_refugees_next_door_effect: the band walks on to the next door"
+		debug_log_scopes = yes
+	}
+	else = { kehillah_refugees_to_road_effect = yes }
+}
+
+# Scope: the last haven's leader. No one took the band in: they take to
+# the road from here, as wanderers who may yet find a place or found one.
+kehillah_refugees_to_road_effect = {
+	save_scope_as = kh_rb_last
+	every_in_list = {
+		variable = kehillah_refugees
+		limit = { kehillah_refugee_band_free_trigger = { HAVEN = scope:kh_rb_last } }
+		if = {
+			limit = { exists = scope:kh_rb_last.domicile.domicile_location }
+			move_to_pool_at = scope:kh_rb_last.domicile.domicile_location
+		}
+		if = {
+			limit = { exists = scope:kh_rb_last.var:kehillah_refugees_from_title }
+			set_variable = { name = kehillah_wanderer_from value = scope:kh_rb_last.var:kehillah_refugees_from_title }
+		}
+		set_variable = { name = kehillah_wanderer value = yes years = 15 }
+		add_to_global_variable_list = { name = kehillah_wanderers target = this }
+	}
+	debug_log = "kehillah_refugees_to_road_effect: no door took them in; the band takes to the road"
 }
 
 # Scope: the struck community's leader. One more of its people joins the

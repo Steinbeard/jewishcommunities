@@ -1,5 +1,20 @@
 ﻿# Roadmap
 
+**Refugees go door to door, SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no reports; live check pending:** phase 5, section 10 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
+
+**What changed after a pogrom:**
+- The band leaves the court it fled and asks the nearest safe community.
+- Silver for the road or Close the gate sends it on to the next nearest community not yet asked, up to three doors. After that it takes to the road as wanderers.
+- The event says how the last door answered ("The elders of Worms sent them on with silver for the road") and whether this quarter has room: work for N more hands, no work, or already crowded.
+- Refugees taken in can't be asked to leave for 5 years.
+- The AI's chance to take them in gets +30 with room and −20 when crowded.
+
+**Live check:**
+1. Run `event kehillah_refugee.0004`, so AI havens refuse.
+2. Run `event kehillah_refugee.0003`: the band comes to you. Check the room line, then close the gate.
+3. Watch debug.log for "walks on to the next door" twice, then "takes to the road".
+4. Run `.0004` again to switch the refusal back off.
+
 **Newcomers for AI communities, SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no new reports; live check pending:** phase 4 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
 
 **What AI communities do each quarter, before the roll:**

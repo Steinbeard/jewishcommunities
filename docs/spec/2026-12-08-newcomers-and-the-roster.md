@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-4 SOURCE BUILT 2026-12-09 (phase 3 replaced by best fit)** (live checks pending); phase 5 (refugees) not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
+**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **All phases SOURCE BUILT 2026-12-09 (phase 3 replaced by best fit)**; live checks pending. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -368,3 +368,15 @@ whatever the setting.
 **Phase:** after the roster's phase 4, as phase 5. It touches events with existing live history, so
 its live check fires a pogrom with `kehillah_refugee.0003` (the existing debug event, which can name
 the haven) and walks the band through three refusals to the road.
+
+**As built (2026-12-09):**
+- `kehillah_refugees_next_door_effect = { ANSWER = road|gate }` runs from options b and c. It sends the
+  band to the next door, or to the road (`kehillah_refugees_to_road_effect`). The band leaves the
+  court it fled at once (`move_to_pool_at`).
+- `kehillah_refugee_band_free_trigger` keeps a band member who was taken in elsewhere meanwhile
+  out of the band. It also accepts members still at the fled court, for bands from older saves.
+- If the haven no longer qualifies when `.0001` fires, the band takes to the road (on_trigger_fail).
+- Debug: `kehillah_refugee.0004` toggles a global variable that makes every AI haven close its gate,
+  so `.0003` can walk a band through three doors to the road.
+- Section 10.6 (a general band effect for other crises) is left for those crises' own specs; the
+  next-door effect already takes any band set up on a haven in this form.

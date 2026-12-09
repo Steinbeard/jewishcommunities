@@ -28,17 +28,19 @@ kehillah_refugee.0001 = {
 		has_variable = kehillah_refugees_from
 		any_in_list = {
 			variable = kehillah_refugees
-			is_alive = yes
+			kehillah_refugee_band_free_trigger = { HAVEN = root }
 		}
 	}
 	on_trigger_fail = {
+		# 2026-12-09: whoever is left of the band goes on the road.
+		kehillah_refugees_to_road_effect = yes
 		kehillah_refugees_clear_effect = yes
 	}
 	immediate = {
 		debug_log = "kehillah_refugee.0001: refugees at the gate"
 		random_in_list = {
 			variable = kehillah_refugees
-			limit = { is_alive = yes }
+			limit = { kehillah_refugee_band_free_trigger = { HAVEN = root } }
 			save_scope_as = kehillah_refugee_speaker
 		}
 		var:kehillah_refugees_from = { save_scope_as = kehillah_refugee_from }
@@ -66,6 +68,19 @@ kehillah_refugee.0001 = {
 				add = -30
 				primary_title = { var:kehillah_var_prosperity < 150 }
 			}
+			# Newcomers spec section 10 (2026-12-09): room weighs in.
+			modifier = {
+				add = 30
+				kehillah_household_can_take_newcomers_trigger = yes
+			}
+			modifier = {
+				add = -20
+				kehillah_community_crowded_trigger = yes
+			}
+			modifier = {
+				factor = 0
+				has_global_variable = kehillah_debug_refugees_refused
+			}
 		}
 	}
 
@@ -78,11 +93,16 @@ kehillah_refugee.0001 = {
 		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_refugee_road_greatness }
 		custom_tooltip = kehillah_refugee_road_tt
 		kehillah_giving_rep_change_effect = { AMOUNT = kehillah_giving_rep_road }
+		hidden_effect = { kehillah_refugees_next_door_effect = { ANSWER = road } }
 		ai_chance = {
 			base = 25
 			modifier = {
 				add = 20
 				has_trait = greedy
+			}
+			modifier = {
+				factor = 0
+				has_global_variable = kehillah_debug_refugees_refused
 			}
 		}
 	}
@@ -94,6 +114,7 @@ kehillah_refugee.0001 = {
 		add_stress = minor_stress_gain
 		custom_tooltip = kehillah_refugee_refuse_tt
 		kehillah_giving_rep_change_effect = { AMOUNT = kehillah_giving_rep_turn_away }
+		hidden_effect = { kehillah_refugees_next_door_effect = { ANSWER = gate } }
 		ai_chance = {
 			base = 10
 			modifier = {
@@ -124,6 +145,25 @@ kehillah_refugee.0002 = {
 	}
 	option = {
 		name = kehillah_refugee.0002.a
+	}
+}
+
+# Console: event kehillah_refugee.0004 -- every AI community refuses
+# refugees (gate) until run again, to walk a band through three doors to
+# the road (newcomers spec phase 5, 2026-12-09).
+kehillah_refugee.0004 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_global_variable = kehillah_debug_refugees_refused }
+			remove_global_variable = kehillah_debug_refugees_refused
+			debug_log = "kehillah_refugee.0004: AI havens decide as usual again"
+		}
+		else = {
+			set_global_variable = { name = kehillah_debug_refugees_refused value = yes }
+			debug_log = "kehillah_refugee.0004: every AI haven now closes its gate"
+		}
 	}
 }
 
