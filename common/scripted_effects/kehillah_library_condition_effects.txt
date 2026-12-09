@@ -62,15 +62,9 @@ kehillah_lib_life_tick_effect = {
 		}
 		remove_list_variable = { name = kehillah_library_worn target = flag:$KEY$ }
 		add_to_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ }
-		holder ?= {
-			set_variable = { name = kehillah_wear_work_loc value = flag:$KEY$ }
-			send_interface_message = {
-				type = msg_kehillah_sefer_wear
-				title = kehillah_lib_wear_fragile_t
-				desc = kehillah_lib_wear_fragile_d
-				left_icon = this
-			}
-		}
+		# 2026-12-08: an event after the yearly pass replaces the message
+		# (kehillah_lib_after_wear_effect, kehillah_library_condition.0001).
+		add_to_variable_list = { name = kehillah_lib_newly_fragile target = flag:$KEY$ }
 	}
 	else_if = {
 		limit = {
@@ -117,6 +111,88 @@ kehillah_lib_genizah_effect = {
 		}
 	}
 	kehillah_lib_refresh_cache_effect = yes
+}
+
+# 2026-12-08: library title scope. The Master Copyist mends the held copy of
+# $KEY$ (kehillah_lib_copyist_mend_effect, generated): up to kehillah_lib_
+# copyist_mend_per_copy_value years of life from what is left of the year's
+# budget (var kehillah_mend_budget), never past the full span; then the copy's
+# condition follows its life back up.
+kehillah_lib_copyist_mend_one_effect = {
+	set_variable = { name = kehillah_mend_amount value = kehillah_lib_copy_life_value }
+	change_variable = { name = kehillah_mend_amount subtract = var:kehillah_life_$KEY$ }
+	if = {
+		limit = { var:kehillah_mend_amount > kehillah_lib_copyist_mend_per_copy_value }
+		set_variable = { name = kehillah_mend_amount value = kehillah_lib_copyist_mend_per_copy_value }
+	}
+	if = {
+		limit = { var:kehillah_mend_amount > var:kehillah_mend_budget }
+		set_variable = { name = kehillah_mend_amount value = var:kehillah_mend_budget }
+	}
+	if = {
+		limit = { var:kehillah_mend_amount > 0 }
+		change_variable = { name = kehillah_life_$KEY$ add = var:kehillah_mend_amount }
+		change_variable = { name = kehillah_mend_budget subtract = var:kehillah_mend_amount }
+		change_variable = { name = kehillah_mend_count add = 1 }
+		add_to_variable_list = { name = kehillah_mended_this_year target = flag:$KEY$ }
+		if = {
+			limit = { var:kehillah_life_$KEY$ > kehillah_lib_life_worn_value }
+			remove_list_variable = { name = kehillah_library_worn target = flag:$KEY$ }
+			remove_list_variable = { name = kehillah_library_fragile target = flag:$KEY$ }
+			remove_list_variable = { name = kehillah_lib_newly_fragile target = flag:$KEY$ }
+		}
+		else_if = {
+			limit = {
+				var:kehillah_life_$KEY$ > kehillah_lib_life_fragile_value
+				is_target_in_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ }
+			}
+			remove_list_variable = { name = kehillah_library_fragile target = flag:$KEY$ }
+			remove_list_variable = { name = kehillah_lib_newly_fragile target = flag:$KEY$ }
+			add_to_variable_list = { name = kehillah_library_worn target = flag:$KEY$ }
+		}
+	}
+	remove_variable = kehillah_mend_amount
+}
+
+# 2026-12-08: library title scope, after kehillah_lib_wear_yearly_effect in the
+# yearly pass (kehillah_lib_yearly_library_effect).
+#  1. A Master Copyist in post mends some wear (book contracts spec 7.1). The
+#     library keeps var kehillah_mend_count, the copies he mended this year.
+#  2. A human holder whose copies turned fragile this year and were not saved
+#     by the copyist gets kehillah_library_condition.0001, offering to mend them
+#     from the communal chest (spec 7.2). The AI keeps mending fragile copies
+#     in the wear pass itself (kehillah_lib_ai_will_repair_trigger).
+kehillah_lib_after_wear_effect = {
+	set_variable = { name = kehillah_mend_count value = 0 }
+	if = {
+		limit = { holder ?= { kehillah_employment_copyists_staffed_trigger = yes } }
+		holder = { save_scope_value_as = { name = kehillah_mend_budget value = kehillah_lib_copyist_mend_budget_value } }
+		set_variable = { name = kehillah_mend_budget value = scope:kehillah_mend_budget }
+		clear_variable_list = kehillah_mended_this_year
+		kehillah_lib_copyist_mend_effect = yes
+		clear_variable_list = kehillah_mended_this_year
+		remove_variable = kehillah_mend_budget
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_lib_newly_fragile
+			holder ?= { is_ai = no }
+		}
+		save_scope_as = kehillah_fragile_library
+		save_scope_value_as = { name = kehillah_fragile_count value = kehillah_lib_newly_fragile_count_value }
+		random_in_list = {
+			variable = kehillah_lib_newly_fragile
+			save_scope_as = kehillah_fragile_first
+		}
+		holder = {
+			set_variable = { name = kehillah_wear_work_loc value = scope:kehillah_fragile_first }
+			set_variable = { name = kehillah_fragile_count value = scope:kehillah_fragile_count }
+			trigger_event = kehillah_library_condition.0001
+		}
+	}
+	else = {
+		clear_variable_list = kehillah_lib_newly_fragile
+	}
 }
 
 # Library title scope. Its holder pays to mend $KEY$, which becomes sound and

@@ -112,6 +112,9 @@ def write_effects(order, works):
         "# (lost to a cherem, a seizure or a sale) drops its condition and life, so",
         "# a new copy arrives sound with its full span.",
         "kehillah_lib_wear_yearly_effect = {",
+        "\t# 2026-12-08: the copies that turn fragile this year, for the holder's",
+        "\t# event (kehillah_lib_after_wear_effect).",
+        "\tclear_variable_list = kehillah_lib_newly_fragile",
     ]
     for f in order:
         if not wears(works[f]):
@@ -143,6 +146,60 @@ def write_effects(order, works):
         ]
     # Copies that arrive after the library's first pass are new: the full span.
     out += ["\tset_variable = kehillah_wear_life_seeded", "}"]
+
+    # 2026-12-08 (Daniel: "an assigned sofer can automatically repair books a
+    # bit, while maybe not enough to save all all the time"; book contracts
+    # spec 7.1). Four passes, most urgent first: fragile foundational, fragile,
+    # worn foundational, worn. Each copy is mended at most once a year.
+    out += [
+        "",
+        "# Library title scope, from kehillah_lib_after_wear_effect when the holder",
+        "# has a Master Copyist. Spends var kehillah_mend_budget (years of life) on",
+        "# the held copies, most urgent first: fragile foundational works, other",
+        "# fragile works, worn foundational works, other worn works. A copy is",
+        "# mended at most once a year (kehillah_mended_this_year).",
+        "kehillah_lib_copyist_mend_effect = {",
+    ]
+    passes = [("kehillah_library_fragile", True), ("kehillah_library_fragile", False),
+              ("kehillah_library_worn", True), ("kehillah_library_worn", False)]
+    for lst, found in passes:
+        out += ["\tif = {",
+                f"\t\tlimit = {{ var:kehillah_mend_budget > 0 has_variable_list = {lst} }}"]
+        for f in order:
+            if not wears(works[f]):
+                continue
+            cond = [f"var:kehillah_mend_budget > 0", in_list(f, lst), f"has_variable = kehillah_life_{f}",
+                    f"NOT = {{ {in_list(f, 'kehillah_mended_this_year')} }}"]
+            if found:
+                cond.append(f"holder ?= {{ kehillah_lib_standing_{f} >= 9 }}")
+            out += ["\t\tif = {",
+                    "\t\t\tlimit = {"] + [f"\t\t\t\t{c}" for c in cond] + [
+                    "\t\t\t}",
+                    f"\t\t\tkehillah_lib_copyist_mend_one_effect = {{ KEY = {f} }}",
+                    "\t\t}"]
+        out.append("\t}")
+    out.append("}")
+
+    # 2026-12-08 (Daniel: "if a book decays maybe you get an event asking if
+    # you want to repair it for money from the communal chest"; spec 7.2).
+    out += [
+        "",
+        "# Library title scope. The Mend option of kehillah_library_condition.0001:",
+        "# the holder pays to mend every copy that turned fragile this year and is",
+        "# still fragile.",
+        "kehillah_lib_mend_newly_fragile_effect = {",
+    ]
+    for f in order:
+        if not wears(works[f]):
+            continue
+        out += ["\tif = {",
+                "\t\tlimit = {",
+                f"\t\t\t{in_list(f, 'kehillah_lib_newly_fragile')}",
+                f"\t\t\t{in_list(f, 'kehillah_library_fragile')}",
+                "\t\t}",
+                f"\t\tkehillah_lib_pay_and_repair_effect = {{ KEY = {f} }}",
+                "\t}"]
+    out += ["\tclear_variable_list = kehillah_lib_newly_fragile", "}"]
     write(EFFECTS, out)
 
 

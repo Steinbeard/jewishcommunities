@@ -81,7 +81,7 @@ def bands_effect(order, works, sequence):
         "# Player scope, after kehillah_lib_catalog_works is rebuilt (and sorted) for the",
         "# rite the ledger shows. Splits it into the ledger's bands, keeping the list's",
         "# order: kehillah_ledger_band_<band> (works) and kehillah_ledger_band_<band>_sets",
-        "# (a set's head, flag:<corpus>, in the band of its first member, while the player",
+        "# (a set's head, flag:set_<corpus>, in the band of its first member, while the player",
         "# groups sets). kehillah_ledger_n_<band> counts the works of each band;",
         "# kehillah_ledger_set_<corpus> lists the known volumes of each set in canon order;",
         "# kehillah_ledger_recent the works that rose or fell in the rite these ten years.",
@@ -141,7 +141,7 @@ def bands_effect(order, works, sequence):
         for j, b in enumerate(BANDS):
             out += [f"\t\t\t\t\t{'if' if j == 0 else 'else_if'} = {{",
                     f"\t\t\t\t\t\tlimit = {{ is_target_in_variable_list = {{ name = kehillah_ledger_tmp_{b} target = prev }} }}",
-                    f"\t\t\t\t\t\tadd_to_variable_list = {{ name = kehillah_ledger_band_{b}_sets target = flag:{c} }}",
+                    f"\t\t\t\t\t\tadd_to_variable_list = {{ name = kehillah_ledger_band_{b}_sets target = flag:set_{c} }}",
                     "\t\t\t\t\t}"]
         out += ["\t\t\t\t}", "\t\t\t}"]
     for b in BANDS:
@@ -271,6 +271,8 @@ def gv(name):
 def loc(order, works):
     out = ["l_english:"]
     set_members = {c: [f for f in order if works[f].get("corpus") == c] for c in SETS}
+    # A set head's name, keyed by the flag the ledger holds for it.
+    out += [f' kehillah_ledger_set_{c}:0 "$kehillah_lib_corpus_name_{c}$"' for c in SETS]
     for f in order:
         w = works[f]
         # What it comments on.

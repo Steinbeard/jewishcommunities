@@ -394,3 +394,10 @@ buildings and killed ten asks for about 220.
   with the reason "We need a Shtadlan, free to travel, to carry the letters".
 - **His effect:** his diplomacy sets the AI bonus, as in 10.2.
 - **No travel:** he does not leave the council or go on a journey. A travel activity was judged overkill.
+
+## Addendum 2026-12-08: the crisis window has its own appeal decision
+
+The crisis window shows a listed decision to any viewer who passes `is_shown`, so a poor onlooker
+saw Write to the Communities under another community's crisis. The window now lists
+`kehillah_crisis_recovery_appeal_decision` (recovery only). The general decision is hidden during
+recovery. Not live-tested.

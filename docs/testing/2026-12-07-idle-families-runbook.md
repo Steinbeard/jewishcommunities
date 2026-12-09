@@ -50,6 +50,7 @@ so run them in order on one save.
 
 1. Unpause for a few days.
    - **Pass:** the top bar shows **Struggling to Support Unemployed Families**.
+   - **Pass:** its tooltip gives both numbers, with no `ERROR` (fixed 2026-12-08).
    - **Pass:** clicking it opens the **Ask Families to Leave** decision.
 2. Pin one idle adult in the character window: open the character and click the pin, the button
    that puts them in the pinned list.
@@ -61,7 +62,8 @@ so run them in order on one save.
      wife should show as `goes with family`.
 4. Take the decision. The event should show up to 3 portraits and a fare.
    - Choose **No**. **Pass:** nothing happens, and nobody leaves.
-   - Take the decision again and choose **Yes**. **Pass:** the fare is deducted. A message says how
+   - Take the decision again and choose **Yes**. **Pass:** the fare is deducted. A message in the
+     notification list (not a banner, since 2026-12-08) says how
      many went to other communities and how many took to the road. The chosen people are no
      longer in your court.
 5. Unpause a few days.

@@ -1,0 +1,63 @@
+﻿# Console only, in a disposable 867 campaign. Results go to debug.log.
+# event kehillah_apostasy_debug.1 checks Bodo and both religions' crime rules.
+# event kehillah_apostasy_debug.2 publicly converts Bodo to Islam for the probe,
+# then checks the Muslim crime and the removal of that crime on his return.
+namespace = kehillah_apostasy_debug
+
+kehillah_apostasy_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				character:9002070 = {
+					is_alive = yes
+					faith.religion = religion:judaism_religion
+					has_trait = kehillah_christian_apostate_trait
+					NOT = { has_trait = kehillah_muslim_apostate_trait }
+				}
+				title:k_papal_state.holder = { has_imprisonment_reason = character:9002070 }
+				title:e_arabia.holder = { NOT = { has_imprisonment_reason = character:9002070 } }
+			}
+			debug_log = "kehillah_apostasy_debug.1: PASS Bodo's Christian apostasy is a crime for the Pope only"
+		}
+		else = { debug_log = "kehillah_apostasy_debug.1: FAIL unexpected bookmark trait or imprisonment reason" }
+	}
+}
+
+kehillah_apostasy_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				character:9002070 = { is_alive = yes }
+				title:e_arabia.holder = { faith.religion = religion:islam_religion }
+			}
+			title:e_arabia.holder.rite = { save_scope_as = kehillah_apostasy_probe_muslim_rite }
+			character:9002070 = {
+				convert_to_rite_with_consequences_effect = { RITE = scope:kehillah_apostasy_probe_muslim_rite }
+				convert_to_rite_with_consequences_effect = { RITE = rite:rabbinism }
+			}
+			if = {
+				limit = {
+					character:9002070 = { has_trait = kehillah_muslim_apostate_trait }
+					title:e_arabia.holder = { has_imprisonment_reason = character:9002070 }
+				}
+				debug_log = "kehillah_apostasy_debug.2: PASS Muslim apostasy trait and imprisonment reason"
+			}
+			else = { debug_log = "kehillah_apostasy_debug.2: FAIL missing Muslim apostasy trait or imprisonment reason" }
+			character:9002070 = {
+				convert_to_rite_with_consequences_effect = { RITE = scope:kehillah_apostasy_probe_muslim_rite }
+			}
+			if = {
+				limit = {
+					character:9002070 = { NOT = { has_trait = kehillah_muslim_apostate_trait } }
+					title:e_arabia.holder = { NOT = { has_imprisonment_reason = character:9002070 } }
+				}
+				debug_log = "kehillah_apostasy_debug.2: PASS return to Islam cleared trait and imprisonment reason"
+			}
+			else = { debug_log = "kehillah_apostasy_debug.2: FAIL return did not clear the trait or crime" }
+		}
+	}
+}

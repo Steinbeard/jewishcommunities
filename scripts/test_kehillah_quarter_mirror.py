@@ -83,6 +83,28 @@ class QuarterMirrorTest(unittest.TestCase):
         for t in m.TRACKS:
             self.assertIn(m.chain_keys(t)[0], d)
 
+    def test_scholarly_parchment_uses_the_same_need_and_a_single_workshop_slot(self):
+        workshop = next(w for w in m.WORKSHOPS if w["key"] == "parchment_makers")
+        standard = m.workshop_keys(workshop)
+        scholarly = m.workshop_keys(workshop, scholarly=True)
+        buildings = read(OUT[0])
+        district = read("common/districts/kehillah_jewish_quarter_districts.txt")
+        sync = m.reindent(m.ensure_workshop(workshop))
+        self.assertIn(scholarly[0], district)
+        self.assertNotIn(scholarly[1], district)
+        for i, (ordinary_key, scholarly_key) in enumerate(zip(standard, scholarly)):
+            ordinary = block(buildings, ordinary_key)
+            boosted = block(buildings, scholarly_key)
+            need = "trade_good_need = {\n\t\ttrade_good = trade_good_cattle\n\t\tamount = 5"
+            self.assertIn(need, ordinary)
+            self.assertIn(need, boosted)
+            self.assertIn("trade_good_books_paper_production_add = 1\n", ordinary)
+            self.assertIn("trade_good_books_paper_production_add = 1.1\n", boosted)
+            self.assertIn(m.any_community_staffs(workshop["domicile"][i], workshop["position"], scholarly=True), sync)
+        self.assertIn(f"next_building = {scholarly[1]}", block(buildings, scholarly[0]))
+        for key in standard + scholarly:
+            self.assertIn(f"remove_building = {key}", sync.rsplit("\nelse = {", 1)[1])
+
     def test_sync_steps_the_primary_and_rebuilds_a_lost_one(self):
         s = read(OUT[1])
         # Live 2026-11-29: replace_building_effect refused every change and

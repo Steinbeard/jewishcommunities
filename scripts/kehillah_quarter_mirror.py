@@ -164,24 +164,35 @@ WORKSHOPS += _trade_workshops()
 # the Market's 2 internal slots), so this always suffices.
 WORKSHOP_SLOTS = 12  # Craft Row 4 + Market 2 annexes, each with a tier-II specialist
 SLOTS = 1 + len(TRACKS) + WORKSHOP_SLOTS  # the yeshiva, one per mirrored track, the workshops
+SCHOLARLY_WORKSHOP = "parchment_makers"
+SCHOLARLY_OUTPUT_BONUS = 0.10
 
 
-def workshop_keys(w):
-    return [f"kehillah_qd_ws_{w['key']}_0{i + 1}" for i in range(len(w["domicile"]))]
+def workshop_keys(w, scholarly=False):
+    suffix = "_scholarly" if scholarly else ""
+    return [f"kehillah_qd_ws_{w['key']}{suffix}_0{i + 1}" for i in range(len(w["domicile"]))]
 
 
-def workshop_block(w, i):
+def workshop_chains(w):
+    return (False, True) if w["key"] == SCHOLARLY_WORKSHOP else (False,)
+
+
+def workshop_block(w, i, scholarly=False):
     """Each input is a vanilla need. A workshop's output is split across its
     needs' modifiers, so the full amount appears only while every input is met
     (and script reads that back as the province's production of the output).
     Services and builders have no output: their needs are demand only."""
-    keys = workshop_keys(w)
+    keys = workshop_keys(w, scholarly)
     k, nxt = keys[i], (keys[i + 1] if i + 1 < len(keys) else None)
     needs = ""
     for good, amounts in w["inputs"]:
         kind = "trade_good_category" if good.startswith("trade_category_") else "trade_good"
-        share = (f"\t\t\t\ttrade_good_{w['output']}_production_add = {w['output_amount'][i] / len(w['inputs']):g}\n"
-                 if w.get("output") else "")
+        share = ""
+        if w.get("output"):
+            output = w["output_amount"][i] / len(w["inputs"])
+            if scholarly:
+                output *= 1 + SCHOLARLY_OUTPUT_BONUS
+            share = f"\t\t\t\ttrade_good_{w['output']}_production_add = {output:g}\n"
         needs += (f"\ttrade_good_need = {{\n\t\t{kind} = {good}\n\t\tamount = {amounts[min(i, len(amounts) - 1)]}\n"
                   f"\t\tmodifiers = {{\n\t\t\tprovince_modifier = {{\n{share}\t\t\t\tmonthly_artisan_tax = 0.05\n"
                   f"\t\t\t}}\n\t\t}}\n\t}}\n")
@@ -202,24 +213,39 @@ def workshop_block(w, i):
 """
 
 
-def any_community_staffs(building, position):
+def any_community_staffs(building, position, scholarly=False):
+    rite = " rite ?= { rite_has_tenet = tenet_kehillah_scholarly_study }" if scholarly else ""
     return ("any_in_global_list = { variable = kehillah_registered_communities "
             "holder.domicile ?= { domicile_location = scope:kh_qm_province has_domicile_building_or_higher = %s } "
-            "holder = { employs_court_position = %s } }" % (building, position))
+            "holder = { employs_court_position = %s%s } }" % (building, position, rite))
+
+
+def workshop_at_tier(keys, target):
+    out = "".join(f"\t\tif = {{ limit = {{ has_building = {key} }} remove_building = {key} }}\n"
+                  for key in keys[target:])
+    if target:
+        out += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} }} add_building = {keys[0]} }}\n"
+        out += "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j - 1]} }} add_building = {keys[j]} }}\n"
+                       for j in range(1, target))
+    return out
 
 
 def ensure_workshop(w):
     """District scope: the workshop stands at the highest tier a community here
     has built AND staffs; with no worker it is removed (no input, no output)."""
     keys, domicile, n = workshop_keys(w), w["domicile"], len(w["domicile"])
+    scholarly_keys = workshop_keys(w, scholarly=True) if w["key"] == SCHOLARLY_WORKSHOP else []
     out = ""
     for target in reversed(range(n + 1)):
         head = "if" if target == n else ("else" if target == 0 else "else_if")
         cond = f"\t\tlimit = {{ {any_community_staffs(domicile[target - 1], w['position'])} }}\n" if target else ""
-        body = "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j]} }} remove_building = {keys[j]} }}\n" for j in range(target, n))
-        if target:
-            body += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} }} add_building = {keys[0]} }}\n"
-            body += "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j - 1]} }} add_building = {keys[j]} }}\n" for j in range(1, target))
+        body = workshop_at_tier(scholarly_keys, 0) + workshop_at_tier(keys, target)
+        if scholarly_keys and target:
+            # Choose the variant only if a community qualifying at this tier has
+            # Scholarly Study as a rite tenet. Both variants use the same slot.
+            scholarly_staff = any_community_staffs(domicile[target - 1], w["position"], scholarly=True)
+            scholarly_body = workshop_at_tier(keys, 0) + workshop_at_tier(scholarly_keys, target)
+            body = f"if = {{\nlimit = {{ {scholarly_staff} }}\n{scholarly_body}}}\nelse = {{\n{body}}}\n"
         out += f"\t{head} = {{\n{cond}{body}\t}}\n"
     return out
 
@@ -377,7 +403,8 @@ def main():
     for t in TRACKS:
         buildings += "".join(track_block(t, i) for i in range(len(t["domicile"])))
     for w in WORKSHOPS:
-        buildings += "".join(workshop_block(w, i) for i in range(len(w["domicile"])))
+        for scholarly in workshop_chains(w):
+            buildings += "".join(workshop_block(w, i, scholarly) for i in range(len(w["domicile"])))
     # The district may only hold buildings it lists: keep every workshop's first
     # tier in its list (live 2026-12-01: an unlisted workshop is never added).
     dpath = ROOT / "common/districts/kehillah_jewish_quarter_districts.txt"
@@ -385,7 +412,8 @@ def main():
     marker = "\t\t# 2026-12-01: workshops, one per staffed craft job (needs-gated output).\n"
     start = dtext.index(marker) + len(marker)
     end = dtext.index("\t}", start)
-    listed = "".join(f"\t\t{workshop_keys(w)[0]}\n" for w in WORKSHOPS)
+    listed = "".join(f"\t\t{workshop_keys(w, scholarly)[0]}\n"
+                     for w in WORKSHOPS for scholarly in workshop_chains(w))
     if dtext[start:end] != listed:
         dpath.write_text(dtext[:start] + listed + dtext[end:], encoding="utf-8-sig", newline="\n")
     buildings += "".join(legacy_block(i) for i in range(len(LEGACY)))
@@ -442,8 +470,10 @@ kehillah_quarter_mirror_sync_effect = {{
     (ROOT / "common/scripted_effects/kehillah_quarter_mirror_effects.txt").write_text(reindent(sync), encoding="utf-8-sig", newline="\n")
 
     # Console-only probes (repo convention: one hidden debug file per feature).
+    all_workshop_keys = [k for w in WORKSHOPS for scholarly in workshop_chains(w)
+                         for k in workshop_keys(w, scholarly)]
     report = "".join(f"if = {{ limit = {{ has_building = {k} }} debug_log = \"QMIRROR has {k}\" }}\n"
-                     for k in PRIMARIES + [k for t in TRACKS for k in chain_keys(t)] + [k for w in WORKSHOPS for k in workshop_keys(w)] + LEGACY)
+                     for k in PRIMARIES + [k for t in TRACKS for k in chain_keys(t)] + all_workshop_keys + LEGACY)
     lower = "".join(
         "".join(f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ has_domicile_building = {k} }} lower_domicile_building_no_refund = {k} }}\n"
                 for i, k in enumerate(reversed(doms)))
@@ -537,8 +567,12 @@ trigger_event = kehillah_qm_debug.1
             named(k, t["names"][i], f'{t["descs"][i]} It stands for the community\'s {t["where"]} in its Quarter, with {t["annexes"]}.')
             loc.append(f' {k}_enabled_tt:0 "The community keeps its #EMP {t["where"]}#! at this level"')
     for w in WORKSHOPS:
-        for i, k in enumerate(workshop_keys(w)):
-            named(k, w["names"][i], f'{w["descs"][i]} It stands while the community employs its worker; its output reaches the market only while its supplies do.')
+        for scholarly in workshop_chains(w):
+            for i, k in enumerate(workshop_keys(w, scholarly)):
+                desc = f'{w["descs"][i]} It stands while the community employs its worker; its output reaches the market only while its supplies do.'
+                if scholarly:
+                    desc += f" Scholarly Study increases its Books & Paper output by {SCHOLARLY_OUTPUT_BONUS:.0%}."
+                named(k, w["names"][i], desc)
     for k in LEGACY:
         named(k, "Synagogue (retired)", "No longer used: the Synagogue is the quarter's main building.")
     (ROOT / "localization/english/kehillah_quarter_mirror_l_english.yml").write_text("\n".join(loc) + "\n", encoding="utf-8-sig", newline="\n")

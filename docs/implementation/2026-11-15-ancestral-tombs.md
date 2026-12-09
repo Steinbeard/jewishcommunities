@@ -1,5 +1,7 @@
 # Rachel Imenu and the Cave of Machpelah
 
+**2026-12-06 update:** The [historical Israelite faith](2026-12-06-gaonate-history.md) is now the character affiliation of Abraham and Rachel. Their tomb and registry effects still explicitly register them with Rabbinic Judaism.
+
 **Status: Built 2026-11-15 in the shared checkout; source checked; live registry/travel/save checks pending.**
 
 Daniel requested Rachel as a Tzaddeket and Kever Rachel, and/or Avraham's

@@ -9,6 +9,8 @@
 #   .3  run the AI arrest now (no chance roll); the leader gets the real
 #       popup. Needs an AI host and a crime (.2)
 #   .4  undo .2: remove both Kehillah crimes from the host
+#   .5  grant one courtier a crime and run normal AI selection at 100%
+#   .6  report that courtier's response 15 days later (scheduled by .5)
 # =====================================================================
 
 namespace = kehillah_arrest_debug
@@ -96,5 +98,75 @@ kehillah_arrest_debug.4 = {
 			}
 			debug_log = "kehillah_arrest_debug.4: removed the host's Kehillah crimes"
 		}
+	}
+}
+
+kehillah_arrest_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				kehillah_host_charter_host_available_trigger = yes
+				domicile.domicile_location.county.holder.top_liege = {
+					is_ai = yes
+					is_jewish_character_trigger = no
+					is_imprisoned = no
+				}
+			}
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_arrest_probe_host }
+			scope:kehillah_arrest_probe_host = { save_temporary_scope_as = kehillah_arrest_host }
+			if = {
+				limit = {
+					kehillah_host_can_send_arrest_trigger = no
+					NOT = {
+						any_courtier = {
+							kehillah_host_arrest_courtier_available_trigger = yes
+							kehillah_host_can_send_arrest_trigger = yes
+						}
+					}
+					any_courtier = { kehillah_host_arrest_courtier_available_trigger = yes }
+				}
+				random_courtier = {
+					limit = { kehillah_host_arrest_courtier_available_trigger = yes }
+					save_scope_as = kehillah_arrest_probe_courtier
+				}
+				scope:kehillah_arrest_probe_host = {
+					add_opinion = {
+						target = scope:kehillah_arrest_probe_courtier
+						modifier = kehillah_crime_defied_expulsion_opinion
+					}
+				}
+				if = {
+					limit = {
+						scope:kehillah_arrest_probe_courtier = { kehillah_host_can_send_arrest_trigger = yes }
+					}
+					debug_log = "kehillah_arrest_debug.5: PASS the host can arrest the charged courtier"
+					kehillah_host_arrest_ai_check_effect = { CHANCE = 100 }
+					trigger_event = { id = kehillah_arrest_debug.6 days = 15 }
+				}
+				else = { debug_log = "kehillah_arrest_debug.5: FAIL native interaction invalid after the charge" }
+			}
+			else = { debug_log = "kehillah_arrest_debug.5: SKIP use a clean court with an available Jewish adult" }
+		}
+		else = { debug_log = "kehillah_arrest_debug.5: SKIP requires an available non-Jewish AI host" }
+	}
+}
+
+kehillah_arrest_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				scope:kehillah_arrest_probe_courtier ?= { is_imprisoned_by = scope:kehillah_arrest_probe_host }
+			}
+			debug_log = "kehillah_arrest_debug.6: PASS the host imprisoned the targeted courtier"
+		}
+		else_if = {
+			limit = { scope:kehillah_arrest_probe_courtier ?= { NOT = { is_courtier_of = root } } }
+			debug_log = "kehillah_arrest_debug.6: PASS the targeted courtier left the court"
+		}
+		else = { debug_log = "kehillah_arrest_debug.6: FAIL the courtier remains at court and free" }
 	}
 }

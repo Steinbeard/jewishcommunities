@@ -1,8 +1,20 @@
-﻿# CK3 1.20 override of can_marry_character_trigger from
-# common/scripted_triggers/00_marriage_triggers.txt. The vanilla trigger no
-# longer enforces faith hostility, even for player proposals. Preserve its
-# full 1.20 body, adding only the final outside-Judaism check. Refresh this
-# override if vanilla changes can_marry_character_trigger in a later patch.
+﻿# CK3 1.21.1 by-name overrides from 00_marriage_triggers.txt.
+# Apply the same marriage doctrine to regular proposals, clergy and the spouse finder.
+
+# Scope: a prospective spouse. For mixed marriages, read the Jewish spouse's rite.
+kehillah_marriage_doctrine_allows_pair_trigger = {
+	trigger_if = {
+		limit = { faith.religion = religion:judaism_religion }
+		OR = {
+			$CHARACTER$ = { faith.religion = religion:judaism_religion }
+			rite = { rite_has_doctrine = kehillah_interfaith_marriage_permitted }
+		}
+	}
+	trigger_else_if = {
+		limit = { $CHARACTER$ = { faith.religion = religion:judaism_religion } }
+		$CHARACTER$.rite = { rite_has_doctrine = kehillah_interfaith_marriage_permitted }
+	}
+}
 
 can_marry_character_trigger = {
 	save_temporary_scope_as = can_marry_char_check
@@ -17,40 +29,107 @@ can_marry_character_trigger = {
 		}
 	}
 	trigger_if = {
-		limit = { $CHARACTER$ = { is_concubine = yes } }
+		limit = {
+			$CHARACTER$ = { is_concubine = yes }
+		}
 		$CHARACTER$ = { is_concubine_of = scope:can_marry_char_check }
 	}
 	trigger_if = {
-		limit = { is_concubine = yes }
+		limit = {
+			is_concubine = yes
+		}
 		is_concubine_of = $CHARACTER$
-		$CHARACTER$ = { could_marry_character_trigger = { CHARACTER = scope:can_marry_char_check } }
+		$CHARACTER$ = { could_marry_character_trigger = { CHARACTER = scope:can_marry_char_check } } #Gender, recent divorce, allowed to marry, no illegal incest etc.} If they're your concubine you're rules are the ones looked at
 	}
 	trigger_else = {
-		could_marry_character_trigger = { CHARACTER = $CHARACTER$ }
+		could_marry_character_trigger = { CHARACTER = $CHARACTER$ } #Gender, recent divorce, allowed to marry, no illegal incest etc.
 	}
-	# The restriction belongs to the Jewish prospective spouse, not the
-	# arranging rulers. Different Jewish faiths are still within Judaism.
+
+	custom_description = {
+		text = kehillah_interfaith_marriage_forbidden
+		subject = scope:can_marry_char_check
+		object = $CHARACTER$
+		kehillah_marriage_doctrine_allows_pair_trigger = { CHARACTER = $CHARACTER$ }
+	}
+}
+
+marriage_interaction_valid_target_trigger = {
+	# Clergy cannot marry if their faith doesn't allow it
+	trigger_if = {
+		limit = {
+			scope:secondary_actor = { is_clergy = yes }
+		}
+		custom_description = {
+			text = character_is_clergy_and_cannot_marry
+			subject = scope:secondary_actor
+			object = scope:secondary_recipient
+			scope:secondary_actor = { marriage_clergy_can_marry_trigger = yes }
+		}
+	}
+	trigger_else_if = {
+		limit = {
+			scope:secondary_recipient = { is_clergy = yes }
+		}
+		custom_description = {
+			text = character_is_clergy_and_cannot_marry
+			subject = scope:secondary_recipient
+			object = scope:secondary_actor
+			scope:secondary_recipient = { marriage_clergy_can_marry_trigger = yes }
+		}
+	}
+	#Marriage
+	trigger_else_if = {
+		limit = {
+			scope:secondary_actor = { is_adult = yes }
+			scope:secondary_recipient = { is_adult = yes }
+		}
+		scope:secondary_actor = {
+			custom_description = {
+				text = "can_marry_check_secondary_actor"
+				subject = scope:secondary_actor
+				object = scope:secondary_recipient
+				can_marry_character_trigger = { CHARACTER = scope:secondary_recipient } #Checks marriage status, betrothed, gender, consanguinity, faith hostility etc.
+			}
+		}
+	}
+	#Betrothal
+	trigger_else = {
+		scope:secondary_actor = {
+			custom_description = {
+				text = "can_betroth_check_secondary_actor"
+				subject = scope:secondary_actor
+				object = scope:secondary_recipient
+				can_marry_character_trigger = { CHARACTER = scope:secondary_recipient } #Checks marriage status, betrothed, gender, consanguinity, faith hostility etc.
+			}
+		}
+	}
+
+	# Vanilla's clergy branches skip can_marry_character_trigger.
 	trigger_if = {
 		limit = {
 			OR = {
-				AND = {
-					faith.religion = religion:judaism_religion
-					$CHARACTER$ = { faith.religion != religion:judaism_religion }
-				}
-				AND = {
-					faith.religion != religion:judaism_religion
-					$CHARACTER$ = { faith.religion = religion:judaism_religion }
-				}
+				scope:secondary_actor = { is_clergy = yes }
+				scope:secondary_recipient = { is_clergy = yes }
 			}
 		}
 		custom_description = {
 			text = kehillah_interfaith_marriage_forbidden
-			subject = scope:can_marry_char_check
-			object = $CHARACTER$
-			OR = {
-				rite = { rite_has_doctrine = kehillah_interfaith_marriage_permitted }
-				$CHARACTER$.rite = { rite_has_doctrine = kehillah_interfaith_marriage_permitted }
+			subject = scope:secondary_actor
+			object = scope:secondary_recipient
+			scope:secondary_actor = {
+				kehillah_marriage_doctrine_allows_pair_trigger = { CHARACTER = scope:secondary_recipient }
 			}
+		}
+	}
+
+	# If the actor is ai they will not pick a character already considered for concubinage
+	trigger_if = {
+		limit = {
+			scope:actor = { is_ai = yes }
+		}
+		NOR = {
+			scope:secondary_actor = { has_character_flag = has_been_offered_as_concubine }
+			scope:secondary_recipient = { has_character_flag = has_been_offered_as_concubine }
 		}
 	}
 }

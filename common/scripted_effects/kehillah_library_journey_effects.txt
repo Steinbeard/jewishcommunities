@@ -26,8 +26,17 @@ kehillah_journey_set_plan_effect = {
 # a work home lacks if there is one, else any unmastered work held
 # elsewhere. Removes the pick so the next suggestion differs, and saves a
 # community holding it. Scope: the planning character.
+# 2026-12-08 (book contracts spec 7.3): a foundational work home lacks comes
+# before any other.
 kehillah_journey_pick_offer_effect = {
 	if = {
+		limit = { any_in_list = { variable = kehillah_journey_offer_foundational } }
+		random_in_list = {
+			variable = kehillah_journey_offer_foundational
+			save_scope_as = kehillah_journey_offer_$N$_work
+		}
+	}
+	else_if = {
 		limit = { any_in_list = { variable = kehillah_journey_offer_priority } }
 		random_in_list = {
 			variable = kehillah_journey_offer_priority
@@ -43,6 +52,7 @@ kehillah_journey_pick_offer_effect = {
 	}
 	if = {
 		limit = { exists = scope:kehillah_journey_offer_$N$_work }
+		remove_list_variable = { name = kehillah_journey_offer_foundational target = scope:kehillah_journey_offer_$N$_work }
 		remove_list_variable = { name = kehillah_journey_offer_priority target = scope:kehillah_journey_offer_$N$_work }
 		remove_list_variable = { name = kehillah_journey_offer_works target = scope:kehillah_journey_offer_$N$_work }
 		set_variable = { name = kehillah_journey_offer_$N$_loc value = scope:kehillah_journey_offer_$N$_work }

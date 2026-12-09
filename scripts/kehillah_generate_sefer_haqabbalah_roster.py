@@ -25,6 +25,11 @@ HIST = ROOT / 'history' / 'characters'
 TRACKER = ROOT / 'docs' / 'data' / 'historical-character-tracker.csv'
 OUT_CHARS = HIST / 'kehillah_sefer_haqabbalah_figures.txt'
 OUT_WIVES = HIST / 'kehillah_sefer_haqabbalah_wives.txt'
+AUTHORED_HISTORIES = {
+    'kehillah_davidic_ancestry.txt',
+    'kehillah_exilarch_history.txt',
+    'kehillah_gaonate_history.txt',
+}
 TITLE_OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'title_blocks.txt'
 
 SURA_COURT = 9000736      # Amram Gaon, 867 holder of d_kehillah_sura
@@ -108,23 +113,22 @@ PUMB = [
     (9000850, 'Zemah', '872', '889', {'father': 9000845}),
     (9000851, 'Hai', '889', '896', {'note': 'Hai ben David; the roster gives c. 889/890 and a source inconsistency'}),
     (9000852, 'Kimoi', '896', '905', {'birth': 835}),
-    (9000853, 'Mebasser', '905', '917', {'birth': 862, 'father': 9000852}),
-    (9000854, 'Kohen Tzedek', '917', '922', {}),
-    (9000855, 'Zemah', '935', '937', {}),
-    (9000856, 'Hananiah', '937', '943', {'birth': 875}),
+    (9000853, 'Mebasser', '918', '926', {'birth': 862, 'father': 9000852}),
+    (9000854, 'Kohen Tzedek', '926', '936', {'birth': 869}),
+    (9000855, 'Zemah', '936', '938', {'birth': 887}),
+    (9000856, 'Hananiah', '938', '943', {'birth': 875}),
     (9000857, 'Aaron', '943', '960', {}),
     (9000858, 'Nehemiah', '960', '968', {'father': 9000854}),
     (9000859, 'Sherira', '968', '1004', {'birth': 906, 'death': '1006.7.1', 'father': 9000856, 'note': 'Sherira, author of the Iggeret; 906-1006 are the conventional dates'}),
     (9000860, 'Hai', '1004', '1038', {'birth': 939, 'death': '1038.7.1', 'father': 9000859, 'note': 'Hai ben Sherira, last great Gaon; 939-1038 are the conventional dates'}),
 ]
 
-# Exilarchs of the Geonic age (Baghdad). Dates beyond the Hezekiah line are
-# reconstructions; the staged roster supplies the order and the descent.
+# The Exilarchate's full succession is authored separately in history/titles.
 EXIL = [
-    (9000597, 'David', '921', '940', {'birth': 890, 'dynasty': 9000064, 'note': 'David ben Zakkai, who clashed with Saadia Gaon'}),
-    (9000599, 'Judah', None, None, {'birth': 920, 'death': '975.7.1', 'father': 9000597, 'dynasty': 9000064}),
-    (9000603, 'David', None, None, {'birth': 958, 'death': '1017.7.1', 'father': 9000599, 'dynasty': 9000064,
-                                    'note': 'the generation the staged roster omits between Judah and Hezekiah; Hezekiah is named "ben David ben Judah"'}),
+    (9000597, 'David', '921', '940', {'birth': 890, 'father': 9003210, 'dynasty': 9000064, 'note': 'David ben Zakkai, who clashed with Saadia Gaon'}),
+    (9000599, 'Judah', None, None, {'birth': 910, 'death': '941.2.1', 'father': 9000597, 'dynasty': 9000064}),
+    (9000603, 'David', None, None, {'birth': 958, 'death': '1017.7.1', 'father': 9000604, 'dynasty': 9000064,
+                                    'note': 'David ben Hezekiah, father of the final Pumbedita Gaon'}),
 ]
 HEZEKIAH = 9002053  # existing live character; gets father = 9000603 and holds Baghdad/Pumbedita 1038-1040
 
@@ -312,6 +316,8 @@ def children_of(father_id):
         if p.father == father_id:
             kids.append((p.birth, p.id, 'new'))
     for ident, (path, body) in existing.items():
+        if path.name in AUTHORED_HISTORIES:
+            continue
         if field(body, 'father') == str(father_id) and ident not in people:
             if mother_free(body):
                 kids.append((byear(body), ident, 'existing'))
@@ -361,10 +367,17 @@ for ident, (path, body) in existing.items():
         spouse_of[int(m.group(1))].add(ident)
 retro_fathers = []
 for ident, (path, body) in existing.items():
+    if path.name in AUTHORED_HISTORIES:
+        continue  # Authored pedigrees do not call for generated spouses.
     f = field(body, 'father')
     if f and f.isdigit() and mother_free(body):
         fid = int(f)
-        if fid in existing and not spouse_of[fid] and fid not in retro_fathers:
+        if (
+            fid in existing
+            and existing[fid][0].name not in AUTHORED_HISTORIES
+            and not spouse_of[fid]
+            and fid not in retro_fathers
+        ):
             retro_fathers.append(fid)
 retro_fathers.sort()
 
@@ -439,6 +452,8 @@ def traits(p, i):
         out.append('kohen')
     if p.levite:
         out.append('levite')
+    if p.kind == 'exilarch':
+        out.append('ben_david')
     return out + t
 
 
