@@ -1,0 +1,82 @@
+﻿# =====================================================================
+# NEWCOMERS AND THE ROSTER -- phase 1, 2026-12-09. See
+# kehillah_newcomers_effects.txt.
+# =====================================================================
+
+# Scope: a Kehillah leader. The Newcomers setting; unset reads as Open.
+kehillah_newcomers_closed_trigger = {
+	primary_title ?= { var:kehillah_newcomers_policy ?= flag:closed }
+}
+kehillah_newcomers_recruiting_trigger = {
+	primary_title ?= { var:kehillah_newcomers_policy ?= flag:recruiting }
+}
+
+# Scope: a Kehillah leader. A family may be listed now: a post stands
+# empty, the community is not crowded, the host allows Jews to settle,
+# and the community is not closed to newcomers.
+kehillah_newcomers_can_list_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	exists = domicile.domicile_location
+	NOT = { kehillah_newcomers_closed_trigger = yes }
+	kehillah_host_policy_allows_jewish_settlement_trigger = yes
+	kehillah_household_can_take_newcomers_trigger = yes
+}
+
+# Scope: a Kehillah leader. A free roster slot.
+kehillah_roster_has_free_slot_trigger = {
+	primary_title ?= {
+		OR = {
+			NOT = { has_variable = kehillah_roster_1 }
+			NOT = { has_variable = kehillah_roster_2 }
+			NOT = { has_variable = kehillah_roster_3 }
+		}
+	}
+}
+
+# Scope: a character. Not listed by any community.
+kehillah_roster_listable_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_jewish_character_trigger = yes
+	NOT = { has_variable = kehillah_roster_for }
+}
+
+# Scope: a listed family's head; scope:kh_ros_title saved. Still where
+# they were when listed, and still listed here.
+kehillah_roster_entry_valid_trigger = {
+	is_alive = yes
+	is_jewish_character_trigger = yes
+	var:kehillah_roster_for ?= scope:kh_ros_title
+	OR = {
+		AND = {
+			var:kehillah_roster_source ?= flag:road
+			kehillah_wanderer_active_trigger = yes
+		}
+		AND = {
+			var:kehillah_roster_source ?= flag:new
+			is_pool_character = yes
+		}
+		AND = {
+			OR = {
+				var:kehillah_roster_source ?= flag:crowded
+				var:kehillah_roster_source ?= flag:household
+			}
+			exists = var:kehillah_roster_origin.holder
+			is_courtier_of = var:kehillah_roster_origin.holder
+		}
+	}
+}
+
+# Scope: a Kehillah leader; scope:kh_ros_head the listed family's head
+# and scope:kh_ros_fare their fare saved. He can take them in now: a post
+# still stands empty, the community is not crowded, and he can pay the
+# fare (a crowded community pays its own).
+kehillah_roster_can_take_in_trigger = {
+	kehillah_household_can_take_newcomers_trigger = yes
+	OR = {
+		scope:kh_ros_head.var:kehillah_roster_source ?= flag:crowded
+		treasury_or_gold >= scope:kh_ros_fare
+	}
+}

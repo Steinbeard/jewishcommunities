@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phase 0 SOURCE BUILT 2026-12-09** (live check pending); phases 1-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
+**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-1 SOURCE BUILT 2026-12-09** (live checks pending); phases 2-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -240,6 +240,24 @@ Each phase is committed on its own and tested before the next.
 
    Console probes in `events/kehillah_newcomers_debug_events.txt`: `.1` reports the setting, fill
    chance and slots; `.2` fills one slot now; `.3` takes in slot 1; `.4` cycles the setting.
+
+   **As built (2026-12-09):**
+   - `kehillah_newcomers_*` values, triggers, effects, on_action and opinion; `.5` runs the
+     quarterly pass now.
+   - An entry counts its quarters down on the title (`kehillah_roster_N_left`, 3 quarters) instead
+     of using a timed variable. That way the expiry can act: a new family passed over is put on
+     the road (step 4).
+   - The fare covers the head and a living adult spouse; a new family counts as two, since he is
+     given a wife when he settles. Children travel free.
+   - **Interim until phase 2:** AI communities take in the first family they can each quarter
+     (phase 4 adds their setting) and no longer use the yearly arrival roll. A **player keeps the
+     old yearly roll** until phase 2 gives him the window, so arrivals never stop in between.
+     Phase 2 removes it for players too.
+   - Step 4's rejoin pass still sends wanderers straight into communities with open posts, player
+     ones included. Phase 2 limits it to AI communities, so a player's families come only through
+     the roster.
+   - The setting has no control yet, except the `.4` probe. Switching to Closed clearing the roster
+     comes with the control in phase 2.
 2. **The window:** the header control and the roster block, through the generator.
 3. **Send for a worker:** the per-post buttons, through the generator.
 4. **The AI:** the setting and taking in. The step 3 soak probe (`kehillah_leave_debug.3`) gains the

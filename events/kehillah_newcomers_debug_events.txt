@@ -1,0 +1,98 @@
+﻿# =====================================================================
+# NEWCOMERS AND THE ROSTER -- console probes (2026-12-09, phase 1).
+# Run on a Kehillah leader; read debug.log.
+#   event kehillah_newcomers_debug.1  -- the setting, the fill chance,
+#                                        whether a family can be listed,
+#                                        and each roster slot
+#   event kehillah_newcomers_debug.2  -- list a family now (a free slot
+#                                        is needed; the chance is skipped,
+#                                        the other conditions are not)
+#   event kehillah_newcomers_debug.3  -- take in the family in slot 1
+#   event kehillah_newcomers_debug.4  -- cycle the setting:
+#                                        Open -> Recruiting -> Closed -> Open
+#   event kehillah_newcomers_debug.5  -- run the quarterly pass now
+# =====================================================================
+namespace = kehillah_newcomers_debug
+
+kehillah_newcomers_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = { save_scope_as = kh_ros_title }
+		if = {
+			limit = { kehillah_newcomers_closed_trigger = yes }
+			debug_log = "kehillah_newcomers_debug.1: setting Closed"
+		}
+		else_if = {
+			limit = { kehillah_newcomers_recruiting_trigger = yes }
+			debug_log = "kehillah_newcomers_debug.1: setting Recruiting"
+		}
+		else = { debug_log = "kehillah_newcomers_debug.1: setting Open" }
+		debug_log = "kehillah_newcomers_debug.1: fill chance [ROOT.Char.MakeScope.ScriptValue('kehillah_newcomers_fill_chance_value')] upkeep [ROOT.Char.MakeScope.ScriptValue('kehillah_institutional_upkeep_value')]"
+		if = {
+			limit = { kehillah_newcomers_can_list_trigger = yes }
+			debug_log = "kehillah_newcomers_debug.1: CAN LIST yes"
+		}
+		else = { debug_log = "kehillah_newcomers_debug.1: CAN LIST no (closed, crowded, no empty post, or the host bars settlement)" }
+		kehillah_newcomers_debug_slot_effect = { N = 1 }
+		kehillah_newcomers_debug_slot_effect = { N = 2 }
+		kehillah_newcomers_debug_slot_effect = { N = 3 }
+	}
+}
+
+kehillah_newcomers_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kh_ros_leader
+		primary_title = { save_scope_as = kh_ros_title }
+		domicile.domicile_location = { save_scope_as = kh_here_location }
+		if = {
+			limit = {
+				kehillah_newcomers_can_list_trigger = yes
+				kehillah_roster_has_free_slot_trigger = yes
+			}
+			kehillah_roster_fill_effect = yes
+		}
+		else = { debug_log = "kehillah_newcomers_debug.2: cannot list now (no free slot, or debug.1 CAN LIST no)" }
+	}
+}
+
+kehillah_newcomers_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_newcomers_debug.3: funds before [ROOT.Char.MakeScope.ScriptValue('kehillah_communal_funds_value')] idle [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')]"
+		kehillah_roster_take_in_effect = { N = 1 }
+		debug_log = "kehillah_newcomers_debug.3: funds after [ROOT.Char.MakeScope.ScriptValue('kehillah_communal_funds_value')] idle [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_unemployed_value')]"
+	}
+}
+
+kehillah_newcomers_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = {
+			if = {
+				limit = { var:kehillah_newcomers_policy ?= flag:recruiting }
+				set_variable = { name = kehillah_newcomers_policy value = flag:closed }
+			}
+			else_if = {
+				limit = { var:kehillah_newcomers_policy ?= flag:closed }
+				set_variable = { name = kehillah_newcomers_policy value = flag:open }
+			}
+			else = { set_variable = { name = kehillah_newcomers_policy value = flag:recruiting } }
+		}
+		trigger_event = kehillah_newcomers_debug.1
+	}
+}
+
+kehillah_newcomers_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_newcomers_quarterly_effect = yes
+		debug_log = "kehillah_newcomers_debug.5: quarterly pass run"
+		trigger_event = kehillah_newcomers_debug.1
+	}
+}

@@ -1,0 +1,428 @@
+﻿# =====================================================================
+# NEWCOMERS AND THE ROSTER -- phase 1 (docs/spec/2026-12-08-newcomers-
+# and-the-roster.md), 2026-12-09, Daniel: "I didn't know how to invite
+# more people to come to my community to work the vineyard I just built!"
+#
+# A community's roster holds up to three families seeking a place, in
+# fixed slots on its title: kehillah_roster_1..3 (the family's head) and
+# kehillah_roster_N_left (quarters left). The head carries
+# kehillah_roster_for (the title), kehillah_roster_source (flag:road,
+# crowded, household or new) and, from another court,
+# kehillah_roster_origin (that community's title).
+#
+# Each quarter (kehillah_newcomers_on_actions.txt): entries that moved
+# on or ran out leave; while a post stands empty a family may be listed,
+# drawn first from those on the road, then from a crowded community's
+# idle, then from an ordinary family elsewhere, and only then a new one;
+# and an AI leader takes in the first family he can.
+#
+# The roster never turns anyone away (Daniel 2026-12-09): no Refuse, and
+# a family that leaves the roster has found a place or gone on.
+# =====================================================================
+
+# Scope: a Kehillah leader (quarterly_playable_pulse).
+kehillah_newcomers_quarterly_effect = {
+	save_scope_as = kh_ros_leader
+	primary_title = { save_scope_as = kh_ros_title }
+	domicile.domicile_location = { save_scope_as = kh_here_location }
+	kehillah_roster_check_slot_effect = { N = 1 }
+	kehillah_roster_check_slot_effect = { N = 2 }
+	kehillah_roster_check_slot_effect = { N = 3 }
+	if = {
+		limit = {
+			kehillah_newcomers_can_list_trigger = yes
+			kehillah_roster_has_free_slot_trigger = yes
+		}
+		random = {
+			chance = kehillah_newcomers_fill_chance_value
+			kehillah_roster_fill_effect = yes
+		}
+	}
+	# The AI takes in one family a quarter while a post stands empty.
+	# (Phase 4 gives it the Newcomers setting; until then it stays Open.)
+	if = {
+		limit = {
+			is_ai = yes
+			kehillah_household_can_take_newcomers_trigger = yes
+		}
+		if = {
+			limit = { scope:kh_ros_title = { has_variable = kehillah_roster_1 } }
+			kehillah_roster_take_in_effect = { N = 1 }
+		}
+		else_if = {
+			limit = { scope:kh_ros_title = { has_variable = kehillah_roster_2 } }
+			kehillah_roster_take_in_effect = { N = 2 }
+		}
+		else_if = {
+			limit = { scope:kh_ros_title = { has_variable = kehillah_roster_3 } }
+			kehillah_roster_take_in_effect = { N = 3 }
+		}
+	}
+}
+
+# Scope: a Kehillah leader; scope:kh_ros_title saved. Slot $N$ loses a
+# quarter; an entry that ran out, or whose family went elsewhere, leaves.
+kehillah_roster_check_slot_effect = {
+	if = {
+		limit = { scope:kh_ros_title = { has_variable = kehillah_roster_$N$ } }
+		scope:kh_ros_title.var:kehillah_roster_$N$ = { save_scope_as = kh_ros_head }
+		scope:kh_ros_title = {
+			if = {
+				limit = { has_variable = kehillah_roster_$N$_left }
+				change_variable = { name = kehillah_roster_$N$_left add = -1 }
+			}
+			else = { set_variable = { name = kehillah_roster_$N$_left value = 0 } }
+		}
+		if = {
+			limit = {
+				OR = {
+					scope:kh_ros_title.var:kehillah_roster_$N$_left <= 0
+					NOT = { scope:kh_ros_head = { kehillah_roster_entry_valid_trigger = yes } }
+				}
+			}
+			kehillah_roster_release_effect = { N = $N$ }
+		}
+	}
+}
+
+# Scope: any; scope:kh_ros_title saved. Empties slot $N$. A new family
+# passed over stays in the world, on the road (idle families step 4).
+kehillah_roster_release_effect = {
+	scope:kh_ros_title.var:kehillah_roster_$N$ ?= {
+		if = {
+			limit = { var:kehillah_roster_for ?= scope:kh_ros_title }
+			if = {
+				limit = {
+					var:kehillah_roster_source ?= flag:new
+					is_alive = yes
+					is_pool_character = yes
+				}
+				set_variable = { name = kehillah_wanderer value = yes years = 15 }
+				add_to_global_variable_list = { name = kehillah_wanderers target = this }
+			}
+			remove_variable = kehillah_roster_for
+			remove_variable = kehillah_roster_source
+			if = {
+				limit = { has_variable = kehillah_roster_origin }
+				remove_variable = kehillah_roster_origin
+			}
+		}
+	}
+	scope:kh_ros_title = {
+		remove_variable = kehillah_roster_$N$
+		if = {
+			limit = { has_variable = kehillah_roster_$N$_left }
+			remove_variable = kehillah_roster_$N$_left
+		}
+	}
+	debug_log = "kehillah_roster_release_effect: slot $N$ emptied"
+}
+
+# Scope: a Kehillah leader; scope:kh_ros_leader, kh_ros_title and
+# kh_here_location saved, and a free slot. Lists one family.
+kehillah_roster_fill_effect = {
+	clear_saved_scope = kh_ros_pick
+	clear_saved_scope = kh_ros_origin
+	# 1. Someone on the road nearby, asked to leave somewhere else.
+	random_in_global_list = {
+		variable = kehillah_wanderers
+		limit = {
+			kehillah_wanderer_active_trigger = yes
+			kehillah_roster_listable_trigger = yes
+			exists = location
+			location = {
+				squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+			}
+		}
+		save_scope_as = kh_ros_pick
+	}
+	if = {
+		limit = { exists = scope:kh_ros_pick }
+		scope:kh_ros_pick = { set_variable = { name = kehillah_roster_source value = flag:road } }
+	}
+	# 2. An idle family of a crowded community nearby -- one its Ask
+	#    Families to Leave would choose. Never from a player's court.
+	if = {
+		limit = { NOT = { exists = scope:kh_ros_pick } }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = scope:kh_ros_title }
+				exists = holder
+				holder = {
+					is_ai = yes
+					kehillah_community_crowded_trigger = yes
+					kehillah_leave_has_candidate_trigger = yes
+				}
+				exists = holder.domicile.domicile_location
+				holder.domicile.domicile_location = {
+					squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+				}
+			}
+			save_scope_as = kh_ros_origin
+		}
+		if = {
+			limit = { exists = scope:kh_ros_origin }
+			scope:kh_ros_origin.holder = {
+				save_scope_as = kh_leave_leader
+				ordered_courtier = {
+					limit = {
+						kehillah_leave_candidate_trigger = yes
+						kehillah_roster_listable_trigger = yes
+					}
+					order_by = kehillah_leave_priority_value
+					save_scope_as = kh_ros_pick
+				}
+			}
+			if = {
+				limit = { exists = scope:kh_ros_pick }
+				scope:kh_ros_pick = { set_variable = { name = kehillah_roster_source value = flag:crowded } }
+			}
+			else = { clear_saved_scope = kh_ros_origin }
+		}
+	}
+	# 3. An ordinary family of a community nearby, hoping for better: the
+	#    one most likely to move (no seat or office, least established).
+	if = {
+		limit = { NOT = { exists = scope:kh_ros_pick } }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = scope:kh_ros_title }
+				exists = holder
+				holder = { is_ai = yes }
+				exists = holder.domicile.domicile_location
+				holder.domicile.domicile_location = {
+					squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+				}
+			}
+			save_scope_as = kh_ros_origin
+		}
+		if = {
+			limit = { exists = scope:kh_ros_origin }
+			clear_saved_scope = kh_low_house
+			scope:kh_ros_origin = { kehillah_household_save_lowest_effect = yes }
+			scope:kh_low_house.var:kehillah_household_head ?= {
+				if = {
+					limit = {
+						kehillah_roster_listable_trigger = yes
+						is_courtier_of = scope:kh_ros_origin.holder
+					}
+					save_scope_as = kh_ros_pick
+					set_variable = { name = kehillah_roster_source value = flag:household }
+				}
+			}
+			if = {
+				limit = { NOT = { exists = scope:kh_ros_pick } }
+				clear_saved_scope = kh_ros_origin
+			}
+		}
+	}
+	# 4. A new family, come to ask whether there is work.
+	if = {
+		limit = { NOT = { exists = scope:kh_ros_pick } }
+		clear_saved_scope = kh_new_head
+		kehillah_household_create_head_effect = { LEADER = scope:kh_ros_leader LOCATION = scope:kh_here_location }
+		scope:kh_new_head ?= {
+			save_scope_as = kh_ros_pick
+			set_variable = { name = kehillah_roster_source value = flag:new }
+		}
+	}
+	# List them in the first free slot.
+	if = {
+		limit = { exists = scope:kh_ros_pick }
+		scope:kh_ros_pick = {
+			set_variable = { name = kehillah_roster_for value = scope:kh_ros_title }
+			if = {
+				limit = { exists = scope:kh_ros_origin }
+				set_variable = { name = kehillah_roster_origin value = scope:kh_ros_origin }
+			}
+		}
+		scope:kh_ros_title = {
+			if = {
+				limit = { NOT = { has_variable = kehillah_roster_1 } }
+				set_variable = { name = kehillah_roster_1 value = scope:kh_ros_pick }
+				set_variable = { name = kehillah_roster_1_left value = kehillah_roster_quarters }
+			}
+			else_if = {
+				limit = { NOT = { has_variable = kehillah_roster_2 } }
+				set_variable = { name = kehillah_roster_2 value = scope:kh_ros_pick }
+				set_variable = { name = kehillah_roster_2_left value = kehillah_roster_quarters }
+			}
+			else = {
+				set_variable = { name = kehillah_roster_3 value = scope:kh_ros_pick }
+				set_variable = { name = kehillah_roster_3_left value = kehillah_roster_quarters }
+			}
+		}
+		kehillah_roster_listed_notice_effect = yes
+		debug_log = "kehillah_roster_fill_effect: a family was listed"
+		debug_log_scopes = yes
+	}
+}
+
+# Scope: a Kehillah leader; scope:kh_ros_pick listed. Tells a player.
+kehillah_roster_listed_notice_effect = {
+	if = {
+		limit = { is_ai = no }
+		scope:kh_ros_pick = { save_scope_as = kh_note_head }
+		if = {
+			limit = { scope:kh_ros_pick.var:kehillah_roster_source ?= flag:road }
+			send_interface_message = {
+				type = msg_kehillah_household_joined
+				title = kehillah_roster_listed_msg_title
+				desc = kehillah_roster_listed_road_desc
+				left_icon = scope:kh_note_head
+			}
+		}
+		else_if = {
+			limit = { exists = scope:kh_ros_origin }
+			send_interface_message = {
+				type = msg_kehillah_household_joined
+				title = kehillah_roster_listed_msg_title
+				desc = kehillah_roster_listed_from_desc
+				left_icon = scope:kh_note_head
+			}
+		}
+		else = {
+			send_interface_message = {
+				type = msg_kehillah_household_joined
+				title = kehillah_roster_listed_msg_title
+				desc = kehillah_roster_listed_new_desc
+				left_icon = scope:kh_note_head
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader. Takes in the family in slot $N$, if it is
+# still where it was and he can: pays the fare (a crowded community pays
+# its own), moves them to his court, and lists them as householders.
+kehillah_roster_take_in_effect = {
+	save_scope_as = kh_ros_leader
+	save_scope_as = kh_rec_leader
+	primary_title = { save_scope_as = kh_ros_title }
+	clear_saved_scope = kh_ros_head
+	scope:kh_ros_title.var:kehillah_roster_$N$ ?= { save_scope_as = kh_ros_head }
+	if = {
+		limit = {
+			exists = scope:kh_ros_head
+			scope:kh_ros_head = { kehillah_roster_entry_valid_trigger = yes }
+		}
+		scope:kh_ros_head = { save_scope_value_as = { name = kh_ros_fare value = kehillah_roster_fare_value } }
+		if = {
+			limit = { kehillah_roster_can_take_in_trigger = yes }
+			kehillah_roster_move_in_effect = yes
+			kehillah_roster_release_effect = { N = $N$ }
+		}
+		else = {
+			debug_log = "kehillah_roster_take_in_effect: slot $N$ cannot be taken in now (no empty post, crowded, or no fare)"
+		}
+	}
+	else_if = {
+		limit = { scope:kh_ros_title = { has_variable = kehillah_roster_$N$ } }
+		kehillah_roster_release_effect = { N = $N$ }
+	}
+}
+
+# Scope: the leader taking them in; scope:kh_ros_head, kh_ros_leader,
+# kh_rec_leader, kh_ros_title and kh_ros_fare saved.
+kehillah_roster_move_in_effect = {
+	scope:kh_ros_head = { save_scope_as = kh_note_head }
+	clear_saved_scope = kh_arr_origin
+	scope:kh_ros_head.var:kehillah_roster_origin ?= { save_scope_as = kh_arr_origin }
+	# From a crowded community: it pays their fare, and its leader is
+	# grateful. The family -- an unoccupied spouse, young children with
+	# no parent working there -- goes with them, as Ask Families to Leave
+	# would send them.
+	if = {
+		limit = { scope:kh_ros_head.var:kehillah_roster_source ?= flag:crowded }
+		scope:kh_arr_origin.holder = {
+			save_scope_as = kh_leave_leader
+			remove_treasury_or_gold = scope:kh_ros_fare
+			add_opinion = {
+				target = scope:kh_ros_leader
+				modifier = kehillah_took_in_our_families_opinion
+			}
+		}
+		scope:kh_ros_head = { save_scope_as = kh_leave_anchor }
+		scope:kh_arr_origin.holder = {
+			every_courtier = {
+				limit = { kehillah_leave_follower_trigger = yes }
+				add_to_list = kh_ros_family
+			}
+		}
+		scope:kh_ros_head = { add_to_list = kh_ros_family }
+		every_in_list = {
+			list = kh_ros_family
+			save_scope_as = kh_ros_mover
+			add_character_flag = kehillah_household_migrating
+			scope:kh_ros_leader = { add_courtier = scope:kh_ros_mover }
+			remove_character_flag = kehillah_household_migrating
+		}
+		scope:kh_arr_origin.holder = { kehillah_household_refresh_effect = yes }
+		kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_roster_arrived_from_desc }
+	}
+	# A whole household from another community.
+	else_if = {
+		limit = { scope:kh_ros_head.var:kehillah_roster_source ?= flag:household }
+		remove_treasury_or_gold = scope:kh_ros_fare
+		kehillah_household_migrate_effect = {
+			HOUSE = scope:kh_ros_head.house
+			FROM = scope:kh_arr_origin.holder
+			TO = scope:kh_ros_leader
+		}
+		scope:kh_arr_origin.holder = { kehillah_household_refresh_effect = yes }
+		kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_household_moved_in_msg_desc }
+	}
+	# From the road, with a spouse and children also on it.
+	else_if = {
+		limit = { scope:kh_ros_head.var:kehillah_roster_source ?= flag:road }
+		remove_treasury_or_gold = scope:kh_ros_fare
+		scope:kh_ros_head = { save_scope_as = kh_wanderer }
+		scope:kh_ros_title = { save_scope_as = kh_wanderer_dest }
+		every_in_global_list = {
+			variable = kehillah_wanderers
+			limit = { kehillah_wanderer_family_of_trigger = yes }
+			kehillah_wanderer_move_in_effect = yes
+		}
+		scope:kh_ros_head = { kehillah_wanderer_move_in_effect = yes }
+		kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_roster_arrived_road_desc }
+	}
+	# A new family: a wife and children if he has none.
+	else = {
+		remove_treasury_or_gold = scope:kh_ros_fare
+		kehillah_household_settle_new_effect = { HEAD = scope:kh_ros_head LEADER = scope:kh_ros_leader }
+		kehillah_household_announce_effect = { TITLE = kehillah_household_arrives_msg_title DESC = kehillah_household_newcomer_msg_desc }
+	}
+	debug_log = "kehillah_roster_move_in_effect: a family was taken in"
+	debug_log_scopes = yes
+}
+
+# Debug only (kehillah_newcomers_debug.1). Scope: a Kehillah leader;
+# scope:kh_ros_title saved. Reports slot $N$.
+kehillah_newcomers_debug_slot_effect = {
+	if = {
+		limit = { scope:kh_ros_title = { has_variable = kehillah_roster_$N$ } }
+		scope:kh_ros_title.var:kehillah_roster_$N$ = { save_scope_as = kh_dbg_head }
+		debug_log = "kehillah_newcomers_debug.1: slot $N$ [kh_dbg_head.GetFirstName], age [kh_dbg_head.GetAge], quarters left [kh_ros_title.MakeScope.Var('kehillah_roster_$N$_left').GetValue], fare [kh_dbg_head.MakeScope.ScriptValue('kehillah_roster_fare_value')]"
+		if = {
+			limit = { scope:kh_dbg_head.var:kehillah_roster_source ?= flag:road }
+			debug_log = "kehillah_newcomers_debug.1:   from the road"
+		}
+		else_if = {
+			limit = { scope:kh_dbg_head.var:kehillah_roster_source ?= flag:crowded }
+			debug_log = "kehillah_newcomers_debug.1:   idle at a crowded community, [kh_dbg_head.MakeScope.Var('kehillah_roster_origin').Title.GetName]"
+		}
+		else_if = {
+			limit = { scope:kh_dbg_head.var:kehillah_roster_source ?= flag:household }
+			debug_log = "kehillah_newcomers_debug.1:   a family of [kh_dbg_head.MakeScope.Var('kehillah_roster_origin').Title.GetName]"
+		}
+		else = { debug_log = "kehillah_newcomers_debug.1:   a new family" }
+		if = {
+			limit = { scope:kh_dbg_head = { kehillah_roster_entry_valid_trigger = yes } }
+			debug_log = "kehillah_newcomers_debug.1:   still valid"
+		}
+		else = { debug_log = "kehillah_newcomers_debug.1:   NOT valid (leaves at the next pass)" }
+	}
+	else = { debug_log = "kehillah_newcomers_debug.1: slot $N$ empty" }
+}

@@ -1,5 +1,24 @@
 ﻿# Roadmap
 
+**Newcomers roster, script SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no reports in the new files; live check pending:** phase 1 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
+
+**What it does:**
+- Each quarter, while a post stands empty and the community isn't crowded or Closed, a family may be listed in one of three roster slots. They're drawn from the road first, then a crowded community's idle, then an ordinary family elsewhere, and only then a new family.
+- Entries stay 3 quarters.
+- Taking a family in pays the head's and spouse's fare. A crowded community pays its own fare, and its leader gains "Took in our families".
+- The Recruiting setting adds 0.3 a month to institutional upkeep.
+
+**Interim until phase 2:** AI communities take in from the roster and no longer use the yearly arrival roll. Players keep the old roll until the window exists.
+
+**Live check:** on a community with an empty post, use the `kehillah_newcomers_debug` events in debug.log:
+1. `.1` reports the setting, chance and slots.
+2. `.2` lists a family; `.1` again shows it.
+3. `.3` takes it in: funds fall, the family is at court, and "A Family Arrives" appears.
+4. `.4` cycles the setting.
+5. `.5` runs a quarter.
+
+Also play 1-2 years and check `error.log` and AI communities' courts.
+
 **Households explained, promotion on its own roll SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no new reports in the touched files; live check pending:** phase 0 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md), section 6a.
 - **Promotion is separate from arrivals.** Promoting a councillor or notable courtier to head his own household is rolled every year on its own, instead of only in a year with no departure or arrival roll. An arrival now always brings a family and never promotes anyone.
 - **The Households tab explains itself.** A new top line reads "Householder families: N. Each adds to the community by its calling." Its tooltip says what a household is and how a family becomes one or stops being one.

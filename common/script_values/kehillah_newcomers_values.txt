@@ -1,0 +1,60 @@
+﻿# =====================================================================
+# NEWCOMERS AND THE ROSTER -- phase 1 (docs/spec/2026-12-08-newcomers-
+# and-the-roster.md), 2026-12-09. Families seeking a place appear on a
+# community's roster while a post stands empty; the leader takes in the
+# ones he wants.
+# =====================================================================
+
+# Quarters an entry stays on the roster (3 = about 9 months).
+kehillah_roster_quarters = 3
+
+# Recruiting's monthly cost, added to kehillah_institutional_upkeep_value.
+kehillah_newcomers_recruiting_upkeep = 0.3
+
+# The opinion a crowded community's leader gains of the one who takes in
+# one of its idle families.
+kehillah_roster_crowded_opinion = 10
+
+# Scope: a Kehillah leader. Percent chance each quarter that a family is
+# listed. Open: the old yearly arrival chance spread over four quarters,
+# so Prosperity, the Kollel, the Diaspora Network, a scholarly leader and
+# an encouraging host all still pull. Recruiting: two and a half times
+# that, at least 50. Closed: none.
+kehillah_newcomers_fill_chance_value = {
+	value = kehillah_household_arrival_chance_value
+	divide = 4
+	if = {
+		limit = { kehillah_newcomers_recruiting_trigger = yes }
+		multiply = 2.5
+		min = 50
+	}
+	if = {
+		limit = { kehillah_newcomers_closed_trigger = yes }
+		value = 0
+	}
+	max = 100
+}
+
+# Scope: a listed family's head. Adults whose fare is paid: the head and
+# a living adult spouse. A new family's head is given a wife when he
+# settles, so he counts as two.
+kehillah_roster_family_adults_value = {
+	value = 1
+	every_spouse = {
+		limit = { is_alive = yes is_adult = yes }
+		add = 1
+	}
+	if = {
+		limit = {
+			var:kehillah_roster_source ?= flag:new
+			is_married = no
+		}
+		add = 1
+	}
+}
+
+# Scope: a listed family's head. Their fare.
+kehillah_roster_fare_value = {
+	value = kehillah_leave_cost_per_adult_value
+	multiply = kehillah_roster_family_adults_value
+}
