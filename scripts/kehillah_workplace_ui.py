@@ -485,7 +485,7 @@ def build(roles):
         'kehillah_wp_label_vacant': 'Vacant posts',
         'kehillah_wp_working_tt': '#T Working or studying#!\nTradespeople: '+num('kehillah_wp_trades_staffed_value')+', keeping their earnings and paying communal taxes\nCommunal officials: '+num('kehillah_employment_salaried_value')+', on a communal salary'
             +'\n\nAlso occupied, without a post:\nYeshiva students: '+num('kehillah_employment_students_value')+'\nTraders on routes: '+num('kehillah_employment_traders_value'),
-        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post, study or route: '+num('kehillah_wp_without_work_value')+'\nRelief: #N '+money('kehillah_employment_relief_value')+'#! a month, met first from ma’aser\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to see who they are#!',
+        'kehillah_wp_idle_tt': '#T Without work#!\nAble adults with no post, study or route: '+num('kehillah_wp_without_work_value')+'\nRelief from the Treasury: #N −'+money('kehillah_employment_giving_value')+'#! a month\nHardship: #N −'+num('kehillah_employment_hardship_value')+'#! Affluence\n\n#I Click to see who they are#!',
         'kehillah_wp_vacancies_tt': '#T Vacancies#!\nUnfilled posts: '+num('kehillah_wp_vacancies_value')+' of '+num('kehillah_wp_built_value'),
         'kehillah_wp_net': f"[{OWNER}.MakeScope.ScriptValue('kehillah_employment_retained_value')|+=2]",
         'kehillah_wp_monthly_gold': 'Community Treasury',
@@ -497,9 +497,8 @@ def build(roles):
                                +'\nSalaries of communal officials: #N −'+money('kehillah_employment_wages_value')+'#!'
                                '\nBasic needs, '+num('kehillah_employment_adults_value')+' adults: #N −'+money('kehillah_employment_needs_value')+'#!'
                                '\nInstitutional upkeep: #N −'+money('kehillah_institutional_upkeep_value')+'#!'
-                               '\nRelief that ma’aser doesn’t cover: #N −'+money('kehillah_employment_giving_value')+'#!'
-                               '\n\n#T Ma’aser#! is not the community’s money. Trading households give a tenth of their earnings ('+money('kehillah_employment_maaser_value')+') straight to the poor. It pays relief for those without work ('+money('kehillah_employment_relief_value')+') before the community has to.'
-                               '\n#weak 95% of normal community income enters Treasury; 5% is the leader’s salary in personal gold. Staff pay, basic needs, institutional upkeep and relief are paid quarterly from Treasury as funds allow. This work estimate excludes native income modifiers, tribute and other flows; use the vanilla Treasury tooltip for native recurring income.#!'),
+                               '\nRelief for those without work: #N −'+money('kehillah_employment_giving_value')+'#!'
+                               '\n\n#weak Paid quarterly from the Treasury as funds allow. Income from outside work, such as tribute, shows in the vanilla Treasury tooltip.#!'),
         'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month before the 95% Treasury / 5% leadership split.',
         'kehillah_wp_expenses_tt': ("#T Monthly allocation and expenses#!\n"
             "Leadership share (5%): "+money('kehillah_employment_leader_work_salary_value')+"\n"
@@ -520,7 +519,7 @@ def build(roles):
         'kehillah_wp_vacant': 'Vacant',
         'kehillah_wp_appoint': 'Appoint',
         'kehillah_wp_commitment': 'Between appointments',
-        'kehillah_wp_bd_household': 'Household earnings after taxes and ma’aser',
+        'kehillah_wp_bd_household': 'Household earnings after taxes and charity',
         'kehillah_wp_bd_premises': 'Better premises',
         'kehillah_wp_idle_heading': 'Without work · '+sv('kehillah_wp_without_work_value'),
         # 2026-12-01 (Daniel): routes and students in the same view.

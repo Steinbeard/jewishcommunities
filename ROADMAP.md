@@ -1,5 +1,18 @@
 ﻿# Roadmap
 
+**Newcomers card, best fit, and the work-balance tooltip, SOURCE BUILT 2026-12-09, Daniel's playtest; xTiger: no reports in the changed files; Employment tests 25/25; live check pending:** revises phase 2 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
+
+**Changes:**
+- **The setting is a card.** It's headed "Newcomers" at the top of the roster section, says "Families come: Often" in words (the breakdown is on hover), and holds the three buttons. The separate header row is gone.
+- **Send for a worker (phase 3) is dropped**, per Daniel: the roster is the only way families come. Instead, each listed family shows "Best fit: <post>, <aptitude level>". Its tooltip lists every empty post with the head's aptitude, and the listing notice ends with the same line.
+- **Ma'aser is no longer explained in the Employment tooltips.** The tooltips now say "Relief for those without work" and "Relief from the Treasury", and the footnote is shorter. The mechanic is unchanged: 30% of trade taxes still offsets relief.
+
+**Live check:**
+1. Open the Employment window and check the Newcomers card: its words, the breakdown on hover, and the buttons.
+2. List a family with `event kehillah_newcomers_debug.2`.
+3. Check its Best fit line and that line's tooltip, plus the notice.
+4. Check `error.log` after hovering.
+
 **Newcomers roster in the Employment window, SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no reports in the new files; Employment tests 25/25; live check pending:** phase 2 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
 
 **What it does:**

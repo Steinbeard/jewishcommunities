@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-2 SOURCE BUILT 2026-12-09** (live checks pending); phases 3-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
+**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-2 SOURCE BUILT 2026-12-09, and phase 3 replaced by best fit (built)** (live checks pending); phases 4-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -129,6 +129,8 @@ that the player sent a family off. Rules for the roster's text:
   so passing one over costs nothing in feeling.
 
 ## 3. Send for a worker
+
+**DROPPED 2026-12-09 (Daniel):** "Maybe just having the one recruitment path is enough. Maybe we could say in the new kehillah member arrival events what open posts each candidate would be best at, listing their aptitude." The roster is the only way families come. Instead, each listed family shows the empty post its head would fill best, with his aptitude (see phase 3 in section 7). The design below is kept for the record.
 
 A button on each **empty** post's row in the Employment window, beside Appoint.
 - **Cost:** a fixed sum, proposed as 3× a single adult's fare, plus the fare for the family when taken in.
@@ -276,8 +278,9 @@ Each phase is committed on its own and tested before the next.
    - **The interim rules are retired.** The yearly outside-arrival roll is removed for everyone,
      and step 4's rejoin pass only fills AI communities. A player's families come only through
      the roster.
-   - Not done here: Send for a worker (phase 3), the AI's own setting (phase 4).
-3. **Send for a worker:** the per-post buttons, through the generator.
+   - Not done here: the AI's own setting (phase 4).
+   - **Revised the same day after Daniel's playtest:** "Maybe we could use adjectives with a tooltip instead of a raw percentage? And it feels too much like just a line of text." The setting is now a card at the top of the roster section, headed "Newcomers". It says "Families come: Often" (Never, Rarely, Now and then, Often, Very often, from the quarterly chance), with the breakdown on hover, and the three buttons sit on the card. The header row under the auto-staffing switch is gone, so the window's top block is its old height again.
+3. ~~**Send for a worker:** the per-post buttons, through the generator.~~ **Replaced 2026-12-09 by best fit, SOURCE BUILT.** When a family is listed, and each quarter after, `kehillah_roster_fit_effect` records the empty post its head would fill best (highest personal aptitude among the community's vacant posts). The roster row says "Best fit: Market Steward, Good" (the court-position aptitude levels), and its tooltip lists every empty post with his aptitude for it. The "A Family Seeks a Place" notice ends with the same line.
 4. **The AI:** the setting and taking in. The step 3 soak probe (`kehillah_leave_debug.3`) gains the
    setting and roster columns.
 
