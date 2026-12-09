@@ -1,13 +1,27 @@
-**Status:** IN PROGRESS 2026-12-07, Daniel’s screenshot review. Clarifies native income labels and adds a named-job breakdown without changing income amounts, settlement, modifiers or Treasury conversion.
+**Status:** SOURCE BUILT 2026-12-08 and installed in the shared main worktree at Daniel’s request. Manual rendering validation is pending. No tooltip screenshots or live validation were obtained in the attempted automated run.
 
 # Explaining community income
 
-The native tooltip currently repeats “Employment operating income” because the existing work-income adjustment is encoded using several fixed-value modifiers. Those lines are parts of one calculation, rather than independent workplaces. Native office contributions or charges are listed separately, and native multipliers and the95/5 split operate at other levels of the breakdown.
+The native income list retains current master’s named workplace taxes, such as “Communal taxes: Market”. These names now link to a guide explaining staffed jobs, separate native office entries and the Community Economy breakdown. A second guide explains Affluence, the Gabbai’s revenue task, Stewardship, the95/5 Treasury split and quarterly expenses. The guides do not read player-specific values while describing another character.
 
-The presentation change gives work-income entries linked, readable names and labels tiny amounts as rounding. A scoped-independent game concept explains staffed jobs, the separate native office lines and where to inspect actual contributions. A second concept explains Affluence, the Gabbai’s revenue task, Stewardship, the Treasury share and quarterly expenses. Neither uses the player’s values when describing another character.
+Hovering the Taxes row in Community Economy opens the existing native script-value breakdown of communal receipts, listing each staffed income-producing job and its contribution. Individual job tooltips retain their worker, aptitude, experience, premises and supply information. Older combined income entries have readable linked labels until an ordinary income refresh replaces them with the existing workplace entries; tiny legacy entries are labelled as rounding.
 
-In Community Economy, hovering the Taxes row opens the existing native script-value breakdown of communal receipts. It lists each staffed income-producing job with its own contribution. The underlying value already filters out vacancies and names jobs; this change exposes that breakdown at the income total. Individual job tooltips retain their base-income, aptitude, experience, premises and supply information.
+The generators remain authoritative for the labels and Taxes hover. Income modifiers, numerical script values and accounting effects match current master exactly. This presentation change preserves the per-workplace implementation already delivered in commit `eab1cdd7`; it does not replace it with the older aggregate calculation.
 
-The generator remains authoritative for the repeated modifier labels and the Community Economy row. No modifier ID or number, accounting effect, court-position salary or income script value is changed. Existing saves gain the new labels after localization is loaded; the native top-bar rows remain separate entries.
+## Validation
 
-Validation and live rendering results will be recorded before delivery. Earlier [Treasury live checks](../testing/2026-12-05-community-treasury-live-check.md) and [integration](../testing/2026-12-06-treasury-main-integration.md) are context, not a rendering pass for these changes.
+xTiger comparison against an immutable `4b9fdc7c` baseline: baseline0 fatal/1064 errors/2169 warnings; tooltip build0 fatal/1055 errors/2135 warnings. No added fatal/error diagnostic heading; one additional scope-inference warning concerns unchanged `global_var:hchar_rashi`. Neither run is globally clean.
+
+The full46-check run identified five pre-existing stale catalogue/UI assertions (96 roles versus93, plus an overly broad `merchant` badge check). The workplace-name test was adapted to the new linked label and passes individually. The earlier failed run’s other results are not presented as a fully green suite. A canonical-text comparison confirms financial modifier definitions, script values and effects are unchanged.
+
+Terra prepared an isolated copy and launched PID28032, but the game was still initializing when shutdown was requested as Daniel took over manual validation. The shutdown completed before Daniel’s “don’t kill” message could cancel it. There was no tooltip rendering pass and no screenshot to publish. Startup logs are preserved under `C:/Users/Daniel/Documents/ck3-playtest-captures/2026-12-08-income-tooltips/`. No further game control is authorized by this installation step.
+
+## Manual check
+
+1. Restart CK3 with the normal main-worktree mod and load a community save.
+2. Hover the Treasury’s monthly income, then Other Sources and Domicile Buildings. After the usual income refresh, receipts should name workplaces such as Market or Kahal House.
+3. Lock the tooltip, then hover a workplace tax name. The Workplace Income explanation should open; its Income Modifiers and Treasury Share link should explain the modifiers and95/5 split.
+4. Open Jewish Quarter → Community Economy. Hover Taxes: check that the list names staffed jobs and shows their contributions, rather than repeating anonymous operating-income entries. This total is before native income modifiers and the95/5 split.
+5. Hover one job’s income to inspect its worker, aptitude, premises and supplies. Check that all tooltip text resolves, the list fits and remains readable, and no new parser error flood occurs.
+
+If an older save still shows combined entries, allow the normal quarterly/appointment refresh; in a disposable debug save, `event kehillah_employment.1` invokes the existing refresh without settling money. Advance a day for the native income cache. This optional console action was not run in the attempted test.

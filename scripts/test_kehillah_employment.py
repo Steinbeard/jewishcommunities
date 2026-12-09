@@ -301,7 +301,8 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('kehillah_communal_tax_kahal_minus_cents_1', effect)
         self.assertIn('kehillah_communal_tax_market_plus_gold_1', effect)
         self.assertIn('kehillah_communal_tax_kahal_plus_cents_99', clear)
-        self.assertIn('kehillah_communal_tax_market_plus_cents_1:0 "Communal taxes: Market"', loc)
+        market_line = next(line for line in loc.splitlines() if line.startswith(' kehillah_communal_tax_market_plus_cents_1:'))
+        self.assertIn("Concept('kehillah_work_income', 'Communal taxes: Market')", market_line)
         for amount in [-2.34,-.01,0,.01,.24,1.66,12.34]:
             cents = round(abs(amount)*100)
             whole, rest = min(cents // 100, gen.TAX_WHOLE_MAX), cents % 100

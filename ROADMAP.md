@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Income tooltip clarity SOURCE BUILT 2026-12-08, installed in main for Daniel’s manual validation:** Native workplace tax names link to explanations of staffed-job receipts, native office entries, modifiers and the95/5 split. Community Economy’s Taxes hover lists each staffed job’s contribution. Current per-workplace calculations and income amounts are preserved. No new validator error heading; rendering remains unverified. [Implementation and manual checklist](docs/implementation/2026-12-07-income-tooltip-clarity.md).
+
 **Newcomers and the roster PROPOSED 2026-12-08, Daniel's request after a playtest ("I didn't know how to invite more people to come to my community to work the vineyard I just built"); spec awaiting approval, nothing built:** [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md), step 6 of idle families. It has three parts, all in the Employment window, and replaces the hidden yearly outside-arrival roll:
 - **A Newcomers setting** (Closed / Open / Recruiting): Recruiting costs a little each month and fills the roster faster.
 - **A roster of up to three families seeking a place:** real characters drawn from wanderers first, then crowded communities nearby, then idle households, and only then new families. The player takes in the ones they want for a fare.
