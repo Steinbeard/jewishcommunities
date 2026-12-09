@@ -193,9 +193,7 @@ def card_effect(order, works):
 
     for f in order:
         w = works[f]
-        targets = catalog.commentary_targets(w, works)
-        if w.get("gemara_on"):
-            targets = [w["gemara_on"]] + targets
+        targets = catalog.shown_targets(w, works)
         body = []
         i = "\t\t\t"
         if targets:
@@ -292,6 +290,12 @@ def loc(order, works):
             parts.append(text)
         elif on:
             parts.append(f"$KEHILLAH_LEDGER_COMMENTARY_ON$ $kehillah_lib_name_{on}$")
+        on = w.get("expounds")
+        if on:
+            kinds = w.get("kinds") or []
+            label = "TARGUM_OF" if "targum" in kinds else "MIDRASH_ON" if "midrash" in kinds else "COMMENTARY_ON"
+            name = "corpus_name_" + on.split(":", 1)[1] if on.startswith("corpus:") else "name_" + on
+            parts.append(f"$KEHILLAH_LEDGER_{label}$ $kehillah_lib_{name}$")
         if parts:
             joined = "\\n".join(parts)
             out.append(f' kehillah_ledger_on_{f}:0 "{joined}"')

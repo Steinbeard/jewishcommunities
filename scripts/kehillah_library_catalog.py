@@ -233,6 +233,9 @@ def writable_future(w):
 # link to the Mishnah: shown in the ledger and the commentary index only, so
 # mastering a Talmud order still sparks as before (kehillah_writing_sparks.py
 # treats anything with `commentary_on` as a commentary).
+# 2026-12-08 (Daniel: Onkelos and the midrashim expound the Torah): `expounds`
+# is the same display-only link for translations, midrashim and the older
+# commentaries; same values as `commentary_on`.
 CORPUS_NAMES = {"bavli": "Talmud Bavli", "yerushalmi": "Talmud Yerushalmi", "tanakh": "Tanakh"}
 
 
@@ -241,9 +244,9 @@ def volume_key(f):
     return f.rsplit("_", 1)[1]
 
 
-def commentary_targets(w, works):
+def commentary_targets(w, works, key="commentary_on"):
     """The works a commentary glosses, in catalog order."""
-    t = w.get("commentary_on")
+    t = w.get(key)
     if not t:
         return []
     if t.startswith("corpus:"):
@@ -262,10 +265,15 @@ def commentary_label(w):
     return f"$kehillah_lib_name_{t}$"
 
 
+def shown_targets(w, works):
+    """Every work the ledger lists this one as being on."""
+    gemara = [w["gemara_on"]] if w.get("gemara_on") else []
+    return gemara + commentary_targets(w, works) + commentary_targets(w, works, "expounds")
+
+
 def glossed_by(base, works):
     """Every work that comments on `base`: commentaries, and Talmud volumes on the Mishnah."""
-    return [k for k, v in works.items()
-            if v.get("gemara_on") == base or (v.get("commentary_on") and base in commentary_targets(v, works))]
+    return [k for k, v in works.items() if base in shown_targets(v, works)]
 
 
 def short(f):
