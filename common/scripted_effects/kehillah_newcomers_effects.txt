@@ -28,6 +28,11 @@ kehillah_newcomers_quarterly_effect = {
 	kehillah_roster_check_slot_effect = { N = 1 }
 	kehillah_roster_check_slot_effect = { N = 2 }
 	kehillah_roster_check_slot_effect = { N = 3 }
+	# Phase 4 (2026-12-09): the AI chooses its setting before the roll.
+	if = {
+		limit = { is_ai = yes }
+		kehillah_newcomers_ai_policy_effect = yes
+	}
 	if = {
 		limit = {
 			kehillah_newcomers_can_list_trigger = yes
@@ -38,25 +43,58 @@ kehillah_newcomers_quarterly_effect = {
 			kehillah_roster_fill_effect = yes
 		}
 	}
-	# The AI takes in one family a quarter while a post stands empty.
-	# (Phase 4 gives it the Newcomers setting; until then it stays Open.)
+	# The AI takes in one family a quarter while a post stands empty: the
+	# first it can take in now and pay the fare for (phase 4, 2026-12-09).
 	if = {
 		limit = {
 			is_ai = yes
 			kehillah_household_can_take_newcomers_trigger = yes
 		}
 		if = {
-			limit = { scope:kh_ros_title = { has_variable = kehillah_roster_1 } }
+			limit = {
+				kehillah_roster_slot_valid_trigger = { N = 1 }
+				kehillah_roster_slot_affordable_trigger = { N = 1 }
+			}
 			kehillah_roster_take_in_effect = { N = 1 }
 		}
 		else_if = {
-			limit = { scope:kh_ros_title = { has_variable = kehillah_roster_2 } }
+			limit = {
+				kehillah_roster_slot_valid_trigger = { N = 2 }
+				kehillah_roster_slot_affordable_trigger = { N = 2 }
+			}
 			kehillah_roster_take_in_effect = { N = 2 }
 		}
 		else_if = {
-			limit = { scope:kh_ros_title = { has_variable = kehillah_roster_3 } }
+			limit = {
+				kehillah_roster_slot_valid_trigger = { N = 3 }
+				kehillah_roster_slot_affordable_trigger = { N = 3 }
+			}
 			kehillah_roster_take_in_effect = { N = 3 }
 		}
+	}
+}
+
+# Scope: an AI Kehillah leader. The Newcomers setting, each quarter
+# (spec section 5): Closed while crowded, Recruiting while a post stands
+# empty and the funds keep a reserve above the craft reserve, otherwise
+# Open. Closing for crowding keeps families already listed: they stay
+# until they expire, in case work opens up again (section 4).
+kehillah_newcomers_ai_policy_effect = {
+	primary_title ?= {
+		if = {
+			limit = { holder = { kehillah_community_crowded_trigger = yes } }
+			set_variable = { name = kehillah_newcomers_policy value = flag:closed }
+		}
+		else_if = {
+			limit = {
+				holder = {
+					kehillah_household_can_take_newcomers_trigger = yes
+					kehillah_communal_funds_value > kehillah_business_craft_reserve_value
+				}
+			}
+			set_variable = { name = kehillah_newcomers_policy value = flag:recruiting }
+		}
+		else = { set_variable = { name = kehillah_newcomers_policy value = flag:open } }
 	}
 }
 

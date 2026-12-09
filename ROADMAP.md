@@ -1,5 +1,13 @@
 ﻿# Roadmap
 
+**Newcomers for AI communities, SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no new reports; live check pending:** phase 4 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
+
+**What AI communities do each quarter, before the roll:**
+- They choose a setting: Closed while crowded (keeping families already listed); Recruiting while a post stands empty and funds are above the craft reserve; otherwise Open.
+- They take in the first listed family they can, paying its fare.
+
+**Live check:** run `kehillah_leave_debug.3` over a few game years. It now logs each AI community's setting and how many families are listed. Check that crowded communities read Closed, and that ones with empty posts and money go Recruiting and fill posts.
+
 **Newcomers card, best fit, and the work-balance tooltip, SOURCE BUILT 2026-12-09, Daniel's playtest; xTiger: no reports in the changed files; Employment tests 25/25; live check pending:** revises phase 2 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
 
 **Changes:**

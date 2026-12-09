@@ -1,4 +1,4 @@
-**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-2 SOURCE BUILT 2026-12-09, and phase 3 replaced by best fit (built)** (live checks pending); phases 4-5 not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
+**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). **Phases 0-4 SOURCE BUILT 2026-12-09 (phase 3 replaced by best fit)** (live checks pending); phase 5 (refugees) not built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -283,6 +283,14 @@ Each phase is committed on its own and tested before the next.
 3. ~~**Send for a worker:** the per-post buttons, through the generator.~~ **Replaced 2026-12-09 by best fit, SOURCE BUILT.** When a family is listed, and each quarter after, `kehillah_roster_fit_effect` records the empty post its head would fill best (highest personal aptitude among the community's vacant posts). The roster row says "Best fit: Market Steward, Good" (the court-position aptitude levels), and its tooltip lists every empty post with his aptitude for it. The "A Family Seeks a Place" notice ends with the same line.
 4. **The AI:** the setting and taking in. The step 3 soak probe (`kehillah_leave_debug.3`) gains the
    setting and roster columns.
+
+   **As built (2026-12-09):** `kehillah_newcomers_ai_policy_effect` runs at the start of the quarterly
+   pass, before the roll. The settings follow section 5: Closed while crowded; Recruiting while a post
+   stands empty, the quarter is not crowded, the host allows settlement, and communal funds exceed
+   `kehillah_business_craft_reserve_value`; Open otherwise. An AI that closes for crowding keeps the
+   families already listed (section 4), unlike the player's Closed button. Taking in now tries the
+   three slots in order and takes the first family it can take in and pay for, not just slot 1.
+   `kehillah_leave_debug.3` logs each AI community's setting and how many families are listed.
 
 ## 8. Decisions made here (Daniel to confirm or change)
 
