@@ -1,4 +1,4 @@
-**Status:** PROPOSAL 2026-12-08, not approved, nothing built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
+**Status:** APPROVED BY DANIEL 2026-12-09 ("This sounds good!"), with his additions the same day: the roster never turns anyone away (section 2), and refugees go door to door (section 10, approved in outline; its details are proposed here). Nothing built. Revised 2026-12-08 after Daniel kept the household system: promotion stays on its own roll (section 4), and section 6a explains households in game. This is step 6 of
 [idle families and sending away](2026-12-07-idle-families-and-sending-away.md), its other half.
 That spec answers "too many people, too few posts"; this one answers "posts and no one to fill them".
 Supersedes the **outside arrival** branch of `kehillah_household_yearly_effect` (the yearly
@@ -110,6 +110,23 @@ communities list the same family.
   (`msg_kehillah_household_joined` style, filter `kehillah_household_news`): "A family from Speyer
   seeks a place in the community." There's no popup event and no alert; the roster is something
   the player looks at when they choose to.
+
+### The roster never turns anyone away (Daniel, 2026-12-09)
+
+Daniel: "make sure the flavor isn't turning away desperate families if you're recruiting, that would
+feel bad as a kind community leader". So the roster has no Refuse button, and no text says or hints
+that the player sent a family off. Rules for the roster's text:
+- **Who is on the roster:** families **looking for a better livelihood** ("seeks a place", "hopes for
+  work at your vineyard"), never families in need. Desperate people come through refugees
+  (section 10), which is a real choice with real weight, and never through this list.
+- **When an entry leaves**, the text says where it went, never that it was refused: "has found a
+  place in Speyer", "has gone on to the communities along the Rhine", "stayed in Mainz after all".
+  A wanderer who leaves the roster is still on the road (step 4) and may yet settle somewhere,
+  which is true.
+- **Closed** reads as "not seeking newcomers just now", not "closed to them". Its tooltip says
+  families in need still come to the door (section 10).
+- **Under Recruiting**, the families are better off ("a skilled family", "come with their tools"),
+  so passing one over costs nothing in feeling.
 
 ## 3. Send for a worker
 
@@ -253,3 +270,54 @@ Each phase is committed on its own and tested before the next.
   slot, and Take them in re-checks before moving anyone.
 - **Generated GUI.** Errors show only on hover. Each phase's live check hovers every new control and
   reads `error.log`.
+
+## 10. Refugees: families in need knock on the door (added 2026-12-09)
+
+Daniel, 2026-12-09: "maybe there will be some cases where refugees from a crisis come but you need
+to turn them away. ... They don't necessarily need to be part of the recruitment system, but can be
+another source of settlers that happens dynamically. Maybe they approach nearby communities and
+communities can tell them if they have space or not."
+
+**Today (V39 section 8 / V41, `kehillah_refugee_effects.txt`):** after a pogrom of at least
+`kehillah_refugee_min_severity`, a band of up to three adults from the struck community walks to the
+**single nearest** safe community (`kehillah_refugee_haven_trigger`: not under mob threat or still
+mourning, within `squared_distance_huge`). That leader gets `kehillah_refugee.0001`:
+- **Take them in:** a Prosperity cost now, Greatness, and repayment years later (`.0002`);
+- **Give them silver for the road;**
+- **Close the gate.**
+
+Each choice carries the giving-reputation cost or reward already built. If refused, the band stays
+at the court it fled. Nothing more happens to them, and no second community is asked.
+
+**The revision.** Refugees stay outside the Newcomers setting and the roster; they come
+whatever the setting.
+
+1. **They go door to door.** The band asks the nearest safe community first. If it is refused
+   (silver for the road, or close the gate), it walks on to the next nearest one not yet asked:
+   at most three doors, 10–30 days apart. If no one takes them in, the band takes to the road and joins
+   the wanderers (step 4), still able to find a place or found one. Before setting out, they leave
+   the court they fled; they don't wait at it.
+2. **The door says whether there's room.** The `.0001` description gets one line, in words and not
+   numbers: "The quarter has work waiting for X more hands", "The quarter has no work for them; they
+   would add to those without it", or "The quarter is already crowded". Turning a band away when
+   there's room reads harder; taking them in when there isn't is the generous choice. The options'
+   effects are unchanged, and the outcomes stay in the vanilla tooltips.
+3. **Taking them in is always possible**, even when crowded. Mercy can override the arithmetic.
+   The taken-in refugees are **protected from Ask Families to Leave for 5 years**
+   (`kehillah_sheltered_refugee` with a 5-year timeout, added to `kehillah_leave_protected_trigger`).
+   A leader who sheltered them can't then pay them to go. They do count toward crowding, so the
+   alert may follow, and the answer is to build work.
+4. **Silver for the road helps them reach the next door.** The next leader's description says they
+   came with silver from you ("The elders of Worms sent them on with silver for the road"), and
+   Close the gate says so too ("Worms closed its gate to them"). Both are names, not judgements;
+   the existing reputation costs carry the judgement.
+5. **The AI weighs room.** The existing `ai_chance` for taking them in gains +30 when the haven has
+   open posts and isn't crowded, and −20 when it's crowded. Generosity traits still dominate.
+6. **More crises later, same path.** The door-to-door band is a general effect taking any band and
+   origin. Pogroms use it now; expulsions' ordinary members, war devastation or famine can use it
+   later, each in its own spec. Expulsion exiles keep their own path (V34 section 6), which follows
+   a leader who founds anew.
+
+**Phase:** after the roster's phase 4, as phase 5. It touches events with existing live history, so
+its live check fires a pogrom with `kehillah_refugee.0003` (the existing debug event, which can name
+the haven) and walks the band through three refusals to the road.
