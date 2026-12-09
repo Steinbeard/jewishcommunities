@@ -500,7 +500,8 @@ def build(roles):
                                '\nRelief that ma’aser doesn’t cover: #N −'+money('kehillah_employment_giving_value')+'#!'
                                '\n\n#T Ma’aser#! is not the community’s money. Trading households give a tenth of their earnings ('+money('kehillah_employment_maaser_value')+') straight to the poor. It pays relief for those without work ('+money('kehillah_employment_relief_value')+') before the community has to.'
                                '\n#weak 95% of normal community income enters Treasury; 5% is the leader’s salary in personal gold. Staff pay, basic needs, institutional upkeep and relief are paid quarterly from Treasury as funds allow. This work estimate excludes native income modifiers, tribute and other flows; use the vanilla Treasury tooltip for native recurring income.#!'),
-        'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month before the 95% Treasury / 5% leadership split.',
+        'kehillah_wp_seg_taxes_tt': '#T Communal receipts from staffed jobs#!\nTrades and income-producing posts contribute #P +'+money('kehillah_employment_gold_value')+'#! a month before [kehillah_income_modifiers|E] and the 95% Treasury / 5% leadership split.\n\nHover the Taxes row to see each staffed job’s contribution. Hover a job’s income to inspect its worker, aptitude, premises and supplies.',
+        'kehillah_wp_income_sources_heading': 'Income from staffed jobs',
         'kehillah_wp_expenses_tt': ("#T Monthly allocation and expenses#!\n"
             "Leadership share (5%): "+money('kehillah_employment_leader_work_salary_value')+"\n"
             "Salaries: "+money('kehillah_employment_wages_value')+"\n"
@@ -687,7 +688,13 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         loc[f'kehillah_wp_ledger_{name}_label'] = label
         loc[f'kehillah_wp_ledger_{name}_amount'] = num(value, '2')
         y = 45 + index * 22
-        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 226 22 }} tooltip = "{tooltip}"
+        if name == 'taxes':
+            hover = f'''tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_gold_value')]"
+    blockoverride "header_text" {{ text = "kehillah_wp_income_sources_heading" }}
+   }} }}'''
+        else:
+            hover = f'tooltip = "{tooltip}"'
+        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 226 22 }} {hover}
     text_single = {{ position = {{ 26 0 }} size = {{ 126 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_ledger_{name}_label" using = Font_Size_Small alwaystransparent = yes }}
     text_single = {{ position = {{ 152 0 }} size = {{ 74 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_ledger_{name}_amount" using = Font_Size_Small alwaystransparent = yes }}
    }}

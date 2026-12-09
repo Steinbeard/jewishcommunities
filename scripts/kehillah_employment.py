@@ -724,7 +724,11 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     for sign in ['plus', 'minus']:
         for bit in BITS:
             modifiers += block(f'kehillah_employment_income_{sign}_{bit}', f'domicile_monthly_gold_add = {bit / 1000 * (1 if sign == "plus" else -1):g}')
-            loc[f'kehillah_employment_income_{sign}_{bit}'] = 'Employment operating income' if sign == 'plus' else 'Employment income reconciliation'
+            label = ('Work income rounding' if bit < 5 else
+                     'Staffed workplace income' if sign == 'plus' else 'Work income adjustment')
+            key = f'kehillah_employment_income_{sign}_{bit}'
+            loc[key] = f"[Concept('kehillah_work_income', '{label}')|E]"
+            loc[key + '_desc'] = '$game_concept_kehillah_work_income_desc$'
     write('common/modifiers/kehillah_employment_modifiers.txt', modifiers)
     clear_income = '\n'.join(f'if = {{ limit = {{ has_character_modifier = kehillah_employment_income_{sign}_{bit} }} remove_character_modifier = kehillah_employment_income_{sign}_{bit} }}' for sign in ['plus', 'minus'] for bit in BITS)
     apply_income = '''kehillah_employment_clear_income_effect = {
