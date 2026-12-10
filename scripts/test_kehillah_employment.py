@@ -233,8 +233,10 @@ class EmploymentContracts(unittest.TestCase):
         # 2026-12-02: the Without work list is its own window in window_domicile.gui.
         self.assertEqual(pane.count("GetList('kehillah_employment_people')"), 0)
         self.assertNotIn('KehillahResidentAffiliation', pane)
+        # 2026-12-10: one shared row; each job is placed by its position type.
+        self.assertIn('[CourtPositionType.OpenAppointWindow(', pane)
         for r in gen.ROLES:
-            self.assertIn("GetCourtPositionType('"+r['position']+"').OpenAppointWindow", pane)
+            self.assertIn("GetCourtPositionType('"+r['position']+"')", pane)
 
     def test_scribes_move_without_deleting_original_ids(self):
         new = read('common/domiciles/buildings/kehillah_employment_buildings.txt')
@@ -302,7 +304,8 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('kehillah_communal_tax_kahal_minus_cents_1', effect)
         self.assertIn('kehillah_communal_tax_market_plus_gold_1', effect)
         self.assertIn('kehillah_communal_tax_kahal_plus_cents_99', clear)
-        self.assertIn('kehillah_communal_tax_market_plus_cents_1:0 "Communal taxes: Market"', loc)
+        market_line = next(line for line in loc.splitlines() if line.startswith(' kehillah_communal_tax_market_plus_cents_1:'))
+        self.assertIn("Concept('kehillah_work_income', 'Communal taxes: Market')", market_line)
         for amount in [-2.34,-.01,0,.01,.24,1.66,12.34]:
             cents = round(abs(amount)*100)
             whole, rest = min(cents // 100, gen.TAX_WHOLE_MAX), cents % 100

@@ -87,7 +87,7 @@ def role_return(role):
 
 
 PILLARS = [('affluence', 'Affluence'), ('greatness', 'Greatness'), ('stability', 'Stability')]
-ICONS = {'market': 'kosher_market', 'craft': 'craft_row', 'study': 'beit_midrash', 'yeshiva': 'beit_midrash',
+ICONS = {'market': 'kosher_market', 'craft': 'craft_row', 'study': 'beit_midrash', 'yeshiva': 'yeshiva',
          'care': 'hekdesh', 'synagogue': 'synagogue', 'kahal': 'kahal_house',
          'bankers': 'bankers_row', 'funduq': 'funduq', 'wall': 'wall_and_gates'}
 # 2026-12-01: the dyer finishes cloth; the new trades add their own goods.
@@ -371,8 +371,177 @@ def input_market_text(role, loc, checks):
     return states
 
 
+# 2026-12-10: one shared job row. The 1.3 MB of per-job GUI text this replaced
+# (93 pasted rows, each with its job's key baked into every expression) made
+# CK3 use ~20 GB while loading the interface and stall boot for minutes; one
+# type placed 93 times loads like no panel at all (D: probe boots, 10 Dec).
+# Each placement passes only its CourtPositionType; the row derives the job id
+# from loc (kehillah_wp_key_<position>) and reads every job-specific text,
+# value and flag through a computed name. Job-specific loc is parsed only when
+# shown, so moving the logic there costs nothing at load.
+POSKEY = 'CourtPositionType.GetKey'
+JOB = f"Localize(Concatenate('kehillah_wp_key_', {POSKEY}))"
+MARKET_GLOBAL = OWNER + '.GetDomicile.GetLocation.GetTitle.GetTradeMarket'
+NATIVE_SLOTS = 2
+
+
+def job_name(prefix, suffix):
+    return f"Concatenate(Concatenate('{prefix}', {JOB}), '{suffix}')"
+
+
+def job_loc(prefix, suffix):
+    return f"Localize({job_name(prefix, suffix)})"
+
+
+def job_flag(name):
+    return f"ObjectsEqual({job_loc('kehillah_wp_', '_f_' + name)}, 'yes')"
+
+
+def job_shown(name):
+    return f"GetScriptedGui({name}).IsShown(GuiScope.SetRoot({OWNER}.MakeScope).End)"
+
+
+def job_row_type():
+    employee = f'{OWNER}.GetCharacterEmployedAs({POSKEY})'
+    working = f'{employee}.IsValid'
+    held = f'{employee}.GetHeldCourtPositionByType(CourtPositionType.Self)'
+    rosh = f"And(ObjectsEqual({JOB}, 'rosh_yeshiva'), {LEADER_HEADS})"
+    income = job_flag('income')
+    pillars = ''
+    for term, _ in PILLARS:
+        pillars += (f'   widget = {{ size = {{ 52 20 }} visible = "[And({job_flag(term)}, {working})]"\n'
+                    f'    tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown({job_name("kehillah_employment_", "_" + term + "_value")})]"\n'
+                    f'     blockoverride "header_text" {{ text = "kehillah_wp_{term}_breakdown_heading" }}\n'
+                    f'    }} }}\n'
+                    f'    icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
+                    f'    text_single = {{ position = {{ 21 0 }} size = {{ 29 20 }} autoresize = no align = left|nobaseline text = "[{job_loc("kehillah_wp_", "_" + term + "_now")}]" using = Font_Size_Small }}\n'
+                    f'   }}\n'
+                    f'   widget = {{ size = {{ 24 20 }} visible = "[And({job_flag(term)}, Not({working}))]" tooltip = "kehillah_wp_adds_{term}"\n'
+                    f'    icon = {{ position = {{ 0 1 }} size = {{ 18 18 }} {ROW_ICONS[term]} }}\n'
+                    f'   }}\n')
+    province = OWNER + '.GetDomicile.GetLocation'
+    # A flowcontainer packs needs left to right; an hbox spread two needs to
+    # opposite ends of the strip (Daniel's live check, 2026-12-10).
+    natives, native_any = '', []
+    for slot in range(NATIVE_SLOTS):
+        building = job_loc('kehillah_wp_', f'_bld_{slot}')
+        model = f'GetBuildingType({building}).GetNeedsAtProvince({province})'
+        exists = job_shown(f"Concatenate(Concatenate('kehillah_wp_', {building}), '_exists')")
+        visible = f"And3(And({job_flag(f'native{slot}')}, {working}), {exists}, Not(IsDataModelEmpty({model})))"
+        native_any.append(visible)
+        natives += (f'  flowcontainer = {{ position = {{ 54 0 }} ignoreinvisible = yes spacing = 8 visible = "[{visible}]" datamodel = "[{model}]"\n'
+                    f'   item = {{ widget = {{ size = {{ 96 19 }} tooltip = "kehillah_wp_need_delivery_tt" using = tooltip_se\n'
+                    f'    text_single = {{ size = {{ 96 19 }} autoresize = no align = left|nobaseline text = "kehillah_wp_need_label" using = Font_Size_Small default_format = "#P" visible = "[GUIBuildingNeedItem.IsCompletelyFilled]" }}\n'
+                    f'    text_single = {{ size = {{ 96 19 }} autoresize = no align = left|nobaseline text = "kehillah_wp_need_label" using = Font_Size_Small default_format = "#color_yellow" visible = "[And(Not(GUIBuildingNeedItem.IsCompletelyFilled), GreaterThan_CFixedPoint(GUIBuildingNeedItem.GetCurrentlyConsumedAmount, {ZERO}))]" }}\n'
+                    f'    text_single = {{ size = {{ 96 19 }} autoresize = no align = left|nobaseline text = "kehillah_wp_need_label" using = Font_Size_Small default_format = "#N" visible = "[And(Not(GUIBuildingNeedItem.IsCompletelyFilled), Not(GreaterThan_CFixedPoint(GUIBuildingNeedItem.GetCurrentlyConsumedAmount, {ZERO})))]" }}\n'
+                    f'   }} }}\n'
+                    f'  }}\n')
+    fallback = f"And({job_flag('inputs')}, Not(Or({native_any[0]}, {native_any[1]})))"
+    return f'''type kehillah_wp_job_row = widget {{
+ size = {{ 512 74 }} visible = "[{job_shown(job_name('kehillah_employment_', '_visible'))}]"
+ background = {{ using = Background_Area }}
+ widget = {{ position = {{ 0 0 }} size = {{ 250 56 }} tooltip = "[{job_loc('kehillah_employment_', '_tt')}]"
+  icon = {{ position = {{ 10 14 }} size = {{ 28 28 }} texture = "[CourtPositionType.GetIcon]" }}
+  text_single = {{ position = {{ 46 6 }} size = {{ 202 24 }} autoresize = no align = left|nobaseline text = "[CourtPositionType.GetNameNoTooltip]" using = Font_Size_Medium }}
+  flowcontainer = {{ position = {{ {LINE_X} {LINE_Y} }} ignoreinvisible = yes
+   text_single = {{ size = {{ {GOLD_FILLED} 20 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_now')}]" using = Font_Size_Small visible = "[And({income}, {working})]" }}
+   text_single = {{ size = {{ {GOLD_EMPTY} 20 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_open')}]" using = Font_Size_Small visible = "[And({income}, Not({working}))]" }}
+{pillars}  }}
+ }}
+ widget = {{ position = {{ 254 0 }} size = {{ 184 56 }} visible = "[{working}]"
+  datacontext = "[{employee}]"
+  datacontext = "[{held}]"
+  portrait_head_small = {{ position = {{ 0 3 }} scale = 0.55 }}
+  text_single = {{ position = {{ 45 6 }} size = {{ 136 24 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
+  widget = {{ name = "kehillah_wp_aptitude_hover" position = {{ 45 31 }} size = {{ 76 20 }} alwaystransparent = no using = tooltip_se
+   text_single = {{ size = {{ 76 20 }} autoresize = no alwaystransparent = yes align = left|nobaseline text = "kehillah_wp_holder_aptitude" using = Font_Size_Small }}
+   tooltipwidget = {{ court_position_aptitude_breakdown_tooltip = {{ datacontext = "[CourtPosition.GetAptitudeTooltip]"
+    blockoverride "header_text" {{ text = "COURT_POSITION_aptitude_description_position" }}
+    blockoverride "modifier_list" {{ text = "[CourtPosition.GetEmployerBonuses]" }}
+   }} }}
+  }}
+  widget = {{ name = "kehillah_wp_experience_hover" position = {{ 125 31 }} size = {{ 59 20 }} alwaystransparent = no tooltip = "kehillah_wp_row_experience_tt" using = tooltip_se
+   text_single = {{ size = {{ 59 20 }} autoresize = no alwaystransparent = yes align = left|nobaseline text = "kehillah_wp_row_experience_stage" using = Font_Size_Small default_format = "#low" }}
+  }}
+ }}
+ kehillah_workplace_input_strip = {{ position = {{ 46 51 }} size = {{ 458 19 }} visible = "[{job_flag('inputs')}]"
+  text_single = {{ size = {{ 54 19 }} autoresize = no align = left|nobaseline text = "kehillah_wp_inputs_label" using = Font_Size_Small default_format = "#weak" }}
+  text_single = {{ position = {{ 54 0 }} size = {{ 404 19 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_inputs_market')}]" using = Font_Size_Small visible = "[{fallback}]" tooltip = "[{job_loc('kehillah_wp_', '_inputs_tt')}]" }}
+{natives} }}
+ widget = {{ position = {{ 254 0 }} size = {{ 140 56 }} visible = "[And(Not({working}), {rosh})]" tooltip = "kehillah_wp_leader_heads_tt"
+  datacontext = "[{OWNER}]"
+  portrait_head_small = {{ position = {{ 0 3 }} scale = 0.55 }}
+  text_single = {{ position = {{ 52 7 }} size = {{ 88 22 }} autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }}
+  text_single = {{ position = {{ 52 30 }} size = {{ 88 20 }} autoresize = no align = left|nobaseline text = "kehillah_wp_leader_heads" using = Font_Size_Small }}
+ }}
+ text_single = {{ position = {{ 262 17 }} size = {{ 120 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_vacant" using = Font_Size_Small visible = "[And(Not({working}), Not({rosh}))]" }}
+ button_standard = {{ position = {{ 396 13 }} size = {{ 108 30 }} visible = "[Not({working})]" enabled = "[{OWNER}.IsLocalPlayer]" text = "kehillah_wp_appoint"
+  onclick = "[CourtPositionType.OpenAppointWindow({OWNER}.Self)]"
+ }}
+ # A bounded widget owns the native CourtPosition context for both controls;
+ # a zero-sized container made the occupied actions disappear (1 Dec).
+ widget = {{ position = {{ 440 0 }} size = {{ 66 56 }} visible = "[{working}]"
+  datacontext = "[{employee}]"
+  datacontext = "[{held}]"
+  button_round = {{ position = {{ 0 13 }} size = {{ 30 30 }} enabled = "[{OWNER}.IsLocalPlayer]" onclick = "[CourtPosition.OpenReplaceWindow]" tooltip = "COURT_POSITION_REPLACE"
+   button_change = {{ alwaystransparent = yes size = {{ 24 24 }} parentanchor = center }}
+  }}
+  button_round = {{ position = {{ 34 13 }} size = {{ 30 30 }} enabled = "[{OWNER}.IsLocalPlayer]" onclick = "[CourtPosition.OpenRevokeConfirmation]" tooltip = "COURT_POSITION_REVOKE"
+   button_cancel = {{ alwaystransparent = yes size = {{ 24 24 }} parentanchor = center }}
+  }}
+ }}
+}}
+'''
+
+
+def job_row_loc(role, models, market_status, loc, placeholder):
+    """Per-job loc the shared row reads by computed name (2026-12-10)."""
+    from kehillah_employment import role_input_requirements
+    k, pos = role['id'], role['position']
+    yes = lambda b: 'yes' if b else 'no'
+    loc[f'kehillah_wp_key_{pos}'] = k
+    loc[f'kehillah_wp_stagefn_{pos}'] = f'KehillahWorkplace{k.title()}Stage'
+    loc[f'kehillah_wp_{k}_f_income'] = yes(has_income(role))
+    loc[f'kehillah_wp_{k}_f_earns'] = yes(earns(role))
+    for term, _ in PILLARS:
+        loc[f'kehillah_wp_{k}_f_{term}'] = yes(term in moves(role))
+    inputs = role_input_requirements(role)
+    loc[f'kehillah_wp_{k}_f_inputs'] = yes(inputs)
+    for slot in range(NATIVE_SLOTS):
+        loc[f'kehillah_wp_{k}_f_native{slot}'] = yes(slot < len(models))
+        loc[f'kehillah_wp_{k}_bld_{slot}'] = models[slot][0] if slot < len(models) else placeholder
+    loc.setdefault(f'kehillah_wp_{k}_input_gold_line', '')
+    if not inputs:
+        loc[f'kehillah_wp_{k}_inputs_market'] = ''
+        loc[f'kehillah_wp_{k}_inputs_tt'] = ''
+        return
+    market_exists = shown('kehillah_wp_input_market_exists')
+    parts, tips = [], []
+    for index, (full, some) in enumerate(market_status):
+        key = f'kehillah_wp_{k}_input_{index}'
+        label = loc[key]
+        for style, code in (('P', '#P'), ('Y', '#color_yellow'), ('N', '#N'), ('W', '#weak')):
+            loc[f'{key}_c{style}'] = f'{code} {label}#!'
+        pick = (f"SelectLocalization(And({market_exists}, {full}), '{key}_cP', "
+                f"SelectLocalization(And3({market_exists}, Not({full}), {some}), '{key}_cY', "
+                f"SelectLocalization({market_exists}, '{key}_cN', '{key}_cW')))")
+        parts.append(f'[{pick}]')
+        tips.append(f'${key}_tt$')
+    loc[f'kehillah_wp_{k}_inputs_market'] = '   '.join(parts).replace(MARKET + '.', MARKET_GLOBAL + '.')
+    loc[f'kehillah_wp_{k}_inputs_tt'] = '\n\n'.join(tips)
+    for name in list(loc):
+        if name.startswith(f'kehillah_wp_{k}_input_') and isinstance(loc[name], str):
+            loc[name] = loc[name].replace(MARKET + '.', MARKET_GLOBAL + '.')
+
+
 def row(role, market_status):
-    """Align all jobs, including vacancies and jobs with no inputs."""
+    """One placement of the shared job row (2026-12-10)."""
+    return f'''kehillah_wp_job_row = {{ datacontext = "[GetCourtPositionType('{role['position']}')]" }}
+'''
+
+
+def legacy_row(role, market_status):
+    """The pre-2026-12-10 pasted row, kept for reference; no longer emitted."""
     k, pos = role['id'], role['position']
     employee = f"{OWNER}.GetCharacterEmployedAs('{pos}')"
     working = f'{employee}.IsValid'
@@ -499,7 +668,8 @@ def build(roles):
                                '\nInstitutional upkeep: #N −'+money('kehillah_institutional_upkeep_value')+'#!'
                                '\nRelief for those without work: #N −'+money('kehillah_employment_giving_value')+'#!'
                                '\n\n#weak Paid quarterly from the Treasury as funds allow. Income from outside work, such as tribute, shows in the vanilla Treasury tooltip.#!'),
-        'kehillah_wp_seg_taxes_tt': '#T Communal taxes#!\nEach trade pays the community a share of what it earns: #P +'+money('kehillah_employment_gold_value')+'#! a month before the 95% Treasury / 5% leadership split.',
+        'kehillah_wp_seg_taxes_tt': '#T Communal receipts from staffed jobs#!\nTrades and income-producing posts contribute #P +'+money('kehillah_employment_gold_value')+'#! a month before [kehillah_income_modifiers|E] and the 95% Treasury / 5% leadership split.\n\nHover the Taxes row to see each staffed job’s contribution. Hover a job’s income to inspect its worker, aptitude, premises and supplies.',
+        'kehillah_wp_income_sources_heading': 'Income from staffed jobs',
         'kehillah_wp_expenses_tt': ("#T Monthly allocation and expenses#!\n"
             "Leadership share (5%): "+money('kehillah_employment_leader_work_salary_value')+"\n"
             "Salaries: "+money('kehillah_employment_wages_value')+"\n"
@@ -652,6 +822,29 @@ is_shown = {{ domicile.domicile_location ?= {{ any_built_regular_district = {{
             stages += f'text = {{ trigger = {{ kehillah_employment_{k}_experience_value >= {minimum} }} localization_key = kehillah_wp_stage_{grade} }}\n'
         stages += 'text = { trigger = { always = yes } localization_key = kehillah_wp_stage_novice fallback = yes }'
         custom += block('KehillahWorkplace'+k.title()+'Stage', stages)
+    # 2026-12-10: loc for the shared job row (see job_row_type).
+    placeholder = next(m[0] for r in roles for m in workshop_input_models(r))
+    for r in roles:
+        job_row_loc(r, workshop_input_models(r), input_states.get(r['id'], []), loc, placeholder)
+    stage = f"Character.Custom(Localize(Concatenate('kehillah_wp_stagefn_', {POSKEY})))"
+    loc.update({
+        'kehillah_wp_holder_aptitude': '[CourtPosition.GetAptitudeText|V]',
+        'kehillah_wp_row_experience_stage': f'[{stage}]',
+        'kehillah_wp_row_experience_tt': (
+            f"#T Experience · [{stage}]#!"
+            f"\n#V [Character.MakeScope.ScriptValue({job_name('kehillah_employment_', '_experience_value')})|1^] / 100#! XP"
+            f"\n#V [Character.MakeScope.ScriptValue({job_name('kehillah_employment_', '_monthly_xp_value')})|2^]#! XP/month #weak (gained quarterly)#!"
+            f"[SelectLocalization({job_flag('earns')}, 'kehillah_wp_row_experience_gold', 'kehillah_wp_row_empty')]"),
+        'kehillah_wp_row_experience_gold': (
+            f"\n\nGold from experience [{OWNER}.MakeScope.ScriptValue({job_name('kehillah_employment_', '_experience_gold_pct_value')})|+=2^]% of base"),
+        'kehillah_wp_row_empty': '',
+        'kehillah_wp_need_label': "[SelectLocalization(GUIBuildingNeedItem.IsCategoryNeed, 'kehillah_wp_need_cat', 'kehillah_wp_need_good')]",
+        'kehillah_wp_need_cat': '[GUIBuildingNeedItem.GetTradeGoodCategory.GetNameNoTooltip]',
+        'kehillah_wp_need_good': '[GUIBuildingNeedItem.GetTradeGoodType.GetNameNoTooltip]',
+        'kehillah_wp_need_delivery_tt': (
+            f"#T $kehillah_wp_need_label$#!\n$BUILDING_NEED_AMOUNT$ supplied in "
+            f"[{OWNER}.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip].[{job_loc('kehillah_wp_', '_input_gold_line')}]"),
+    })
     for grade in ['novice', 'experienced', 'master']:
         loc['kehillah_wp_stage_'+grade] = grade.title()
     for term, name in PILLARS:
@@ -686,7 +879,13 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
         loc[f'kehillah_wp_ledger_{name}_label'] = label
         loc[f'kehillah_wp_ledger_{name}_amount'] = num(value, '2')
         y = 45 + index * 22
-        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 226 22 }} tooltip = "{tooltip}"
+        if name == 'taxes':
+            hover = f'''tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown('kehillah_employment_gold_value')]"
+    blockoverride "header_text" {{ text = "kehillah_wp_income_sources_heading" }}
+   }} }}'''
+        else:
+            hover = f'tooltip = "{tooltip}"'
+        ledger_rows += f'''   widget = {{ position = {{ 10 {y} }} size = {{ 226 22 }} {hover}
     text_single = {{ position = {{ 26 0 }} size = {{ 126 22 }} autoresize = no align = left|nobaseline text = "kehillah_wp_ledger_{name}_label" using = Font_Size_Small alwaystransparent = yes }}
     text_single = {{ position = {{ 152 0 }} size = {{ 74 22 }} autoresize = no align = right|nobaseline text = "kehillah_wp_ledger_{name}_amount" using = Font_Size_Small alwaystransparent = yes }}
    }}
@@ -701,7 +900,7 @@ text = { trigger = { always = yes } localization_key = kehillah_employment_avail
    }}
 '''
     source = source.replace('__LEDGER_ROWS__', ledger_rows.rstrip('\n')).replace('__PILLARS__', cards.rstrip('\n'))
-    return dict(gui='types KehillahEmployment {\n'+source+'\n}\n', values=values, guis=guis, custom=custom, loc=loc)
+    return dict(gui='types KehillahEmployment {\n'+job_row_type()+source+'\n}\n', values=values, guis=guis, custom=custom, loc=loc)
 
 
 WINDOW = '''widget = {

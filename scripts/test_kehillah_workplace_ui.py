@@ -20,8 +20,8 @@ class WorkplaceUI(unittest.TestCase):
     def test_all_jobs_have_exactly_one_real_workplace(self):
         groups = group_roles(employment.ROLES)
         ids = [r['id'] for members in groups.values() for r in members]
-        self.assertEqual(len(ids), 93)  # 65 + 16 trades + 12 specialists (2026-12-01)
-        self.assertEqual(len(set(ids)), 93)  # 65 + 16 trades + 12 specialists (2026-12-01)
+        self.assertEqual(len(ids), len(employment.ROLES))
+        self.assertEqual(len(set(ids)), len(ids))
         mapping = {r['id']: k for k, members in groups.items() for r in members}
         for role, group in [('sofer', 'study'), ('copyists', 'study'), ('shochet', 'market'),
                             ('dyers', 'craft'), ('chirographer', 'bankers'), ('gabbai_tzedakah', 'care')]:
@@ -30,8 +30,12 @@ class WorkplaceUI(unittest.TestCase):
     def test_one_fixed_row_per_job_in_building_order(self):
         text = self.ui['gui']
         # A row is never duplicated into vacant/occupied variants that re-sort.
+        # 2026-12-10: one shared row type; each job is placed once by its position.
         for role in employment.ROLES:
-            self.assertEqual(text.count(f"'kehillah_employment_{role['id']}_visible'"), 1, role['id'])
+            self.assertEqual(text.count(f"GetCourtPositionType('{role['position']}')"), 1, role['id'])
+            self.assertEqual(self.ui['loc'][f"kehillah_wp_key_{role['position']}"], role['id'])
+        self.assertEqual(text.count('kehillah_wp_job_row = {'), len(employment.ROLES))
+        self.assertEqual(text.count('type kehillah_wp_job_row'), 1)
         order = [text.index(f"'kehillah_wp_{key}_any'") for key in GROUPS]
         self.assertEqual(order, sorted(order))
         self.assertNotIn('_vacant\')', text)
@@ -39,12 +43,10 @@ class WorkplaceUI(unittest.TestCase):
 
     def test_native_controls_are_bounded_and_use_vanilla_round_buttons(self):
         text = self.ui['gui']
-        self.assertEqual(text.count('size = { 66 56 }'), 93)
-        self.assertEqual(text.count('[CourtPosition.OpenReplaceWindow]'), 93)
-        self.assertEqual(text.count('[CourtPosition.OpenRevokeConfirmation]'), 93)
-        self.assertEqual(text.count('.OpenAppointWindow('), 93)
-        self.assertEqual(text.count('button_change = {'), 93)
-        self.assertEqual(text.count('button_cancel = {'), 93)
+        # 2026-12-10: the controls live once, in the shared row type.
+        for needle in ('size = { 66 56 }', '[CourtPosition.OpenReplaceWindow]', '[CourtPosition.OpenRevokeConfirmation]',
+                       '[CourtPositionType.OpenAppointWindow(', 'button_change = {', 'button_cancel = {'):
+            self.assertEqual(text.count(needle), 1, needle)
         self.assertNotIn('add_gold', text)
         # The only gameplay action is the auto-staffing toggle (2026-12-01).
         self.assertEqual(text.count('.Execute('), text.count("GetScriptedGui('kehillah_employment_auto_staffing').Execute("))
@@ -52,11 +54,19 @@ class WorkplaceUI(unittest.TestCase):
     def test_equal_height_rows_show_each_input_with_market_status(self):
         text = self.ui['gui']
         loc = self.ui['loc']
-        self.assertEqual(text.count('size = { 512 74 }'), len(employment.ROLES))
+        self.assertEqual(text.count('size = { 512 74 }'), 1)
         self.assertEqual(loc['kehillah_wp_dyers_input_0'], 'Fabrics')
         self.assertEqual(loc['kehillah_wp_dyers_input_1'], 'Dyes')
-        for color in ('#P', '#color_yellow', '#N'):
-            self.assertIn(f'text = "kehillah_wp_dyers_input_1" using = Font_Size_Small default_format = "{color}"', text)
+        # 2026-12-10: the market line is one loc string choosing each input's colour.
+        for style, color in (('P', '#P'), ('Y', '#color_yellow'), ('N', '#N'), ('W', '#weak')):
+            self.assertEqual(loc[f'kehillah_wp_dyers_input_1_c{style}'], f'{color} Dyes#!')
+            self.assertIn(f"'kehillah_wp_dyers_input_1_c{style}'", loc['kehillah_wp_dyers_inputs_market'])
+        # Loc read by computed name has no widget datacontext: no bare TradeMarket.
+        self.assertIsNone(re.search(r'(?<!Get)TradeMarket\.', loc['kehillah_wp_dyers_inputs_market']))
+        self.assertIsNone(re.search(r'(?<!Get)TradeMarket\.', loc['kehillah_wp_dyers_input_1_coverage']))
+        self.assertIn('$kehillah_wp_dyers_input_1_tt$', loc['kehillah_wp_dyers_inputs_tt'])
+        self.assertEqual(loc['kehillah_wp_dyers_f_inputs'], 'yes')
+        self.assertEqual(loc['kehillah_wp_winery_f_inputs'], 'no')
         self.assertIn('GetUnfulfilledNeedForCategory', loc['kehillah_wp_dyers_input_0_coverage'])
         self.assertIn('GetNetBalanceMagnitudeForGood', loc['kehillah_wp_dyers_input_1_coverage'])
         self.assertIn('units of total demand covered', loc['kehillah_wp_dyers_input_1_coverage'])
@@ -66,22 +76,26 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn("GetCharacterEmployedAs('kehillah_business_dyers_position').IsValid", loc['kehillah_wp_dyers_input_1_tt'])
         self.assertIn('kehillah_employment_dyers_supply_gold_pct_value', loc['kehillah_wp_dyers_input_gold_line'])
         self.assertNotIn('kehillah_wp_winery_input_0', loc)
-        self.assertIn("GetBuildingType('kehillah_qd_ws_dyers_01').GetNeedsAtProvince", text)
-        self.assertIn("GetBuildingType('kehillah_qd_ws_dyers_02').GetNeedsAtProvince", text)
-        self.assertIn("GetBuildingType('kehillah_qd_market_02').GetNeedsAtProvince", text)
-        self.assertIn('hbox = { position = { 114 0 } size = { 36 19 } ignoreinvisible = yes', text)
+        self.assertEqual(loc['kehillah_wp_dyers_bld_0'], 'kehillah_qd_ws_dyers_01')
+        self.assertEqual(loc['kehillah_wp_dyers_bld_1'], 'kehillah_qd_ws_dyers_02')
+        self.assertEqual(loc['kehillah_wp_market_bld_0'], 'kehillah_qd_market_02')
+        self.assertEqual(loc['kehillah_wp_dyers_f_native1'], 'yes')
+        self.assertEqual(text.count('.GetNeedsAtProvince('), 3 * ui.NATIVE_SLOTS)  # datamodel, its row and the fallback check
         self.assertIn('GUIBuildingNeedItem.GetCurrentlyConsumedAmount', text)
-        self.assertIn('$BUILDING_NEED_AMOUNT$', loc['kehillah_wp_dyers_input_1_delivery_tt'])
-        self.assertIn('kehillah_wp_dyers_input_gold_line', loc['kehillah_wp_dyers_input_1_delivery_tt'])
+        self.assertIn('$BUILDING_NEED_AMOUNT$', loc['kehillah_wp_need_delivery_tt'])
+        self.assertIn('_input_gold_line', loc['kehillah_wp_need_delivery_tt'])
         self.assertIn('has_building = kehillah_qd_ws_dyers_02', self.ui['guis'])
 
     def test_experience_stage_has_its_own_xp_rate_and_gold_tooltip(self):
         text = self.ui['gui']
         tip = self.ui['loc']['kehillah_wp_dyers_experience']
-        self.assertIn('text = "kehillah_wp_dyers_experience_stage"', text)
+        self.assertIn('text = "kehillah_wp_row_experience_stage"', text)
         self.assertIn('name = "kehillah_wp_aptitude_hover" position = { 45 31 } size = { 76 20 } alwaystransparent = no', text)
         self.assertIn('name = "kehillah_wp_experience_hover" position = { 125 31 } size = { 59 20 } alwaystransparent = no', text)
-        self.assertIn('tooltip = "kehillah_wp_dyers_experience"', text)
+        self.assertIn('tooltip = "kehillah_wp_row_experience_tt"', text)
+        self.assertIn('_experience_gold_pct_value', self.ui['loc']['kehillah_wp_row_experience_gold'])
+        self.assertEqual(self.ui['loc']['kehillah_wp_dyers_f_earns'], 'yes')
+        self.assertEqual(self.ui['loc']['kehillah_wp_tutor_f_earns'], 'no')
         self.assertIn('dyers_experience_value', tip)
         self.assertIn('dyers_monthly_xp_value', tip)
         self.assertIn('dyers_experience_gold_pct_value', tip)
@@ -105,7 +119,7 @@ class WorkplaceUI(unittest.TestCase):
         self.assertNotIn('Would add', loc['kehillah_wp_dyers_open'])
         # Vanilla's coloured aptitude level (Terrible ... Excellent) and its tooltip.
         self.assertIn('CourtPosition.GetAptitudeText', loc['kehillah_wp_dyers_holder'])
-        self.assertEqual(self.ui['gui'].count('court_position_aptitude_breakdown_tooltip'), 93)
+        self.assertEqual(self.ui['gui'].count('court_position_aptitude_breakdown_tooltip'), 1)
         self.assertIn('tooltip = "kehillah_wp_adds_affluence"', self.ui['gui'])
         self.assertIn('Greatness', self.ui['loc'].get('kehillah_wp_study_tt', ''))
         self.assertNotIn('ScriptValue', loc['kehillah_wp_gatekeeper_open'].split('·')[-1])
@@ -174,8 +188,10 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('blockoverride "scrollbox_margins" { margin = { 0 3 } margin_right = 12 }', text)
         self.assertNotIn('layoutstretchfactor_horizontal', text)
         # The three pillar cards, then one per pillar icon on a filled row.
-        icons = sum(len(ui.moves(r)) for r in employment.ROLES)
-        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 3 + icons)
+        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 4 + len(ui.PILLARS))
+        for r in employment.ROLES:
+            for term, _ in ui.PILLARS:
+                self.assertEqual(self.ui['loc'][f"kehillah_wp_{r['id']}_f_{term}"], 'yes' if term in ui.moves(r) else 'no')
         for term, label in ui.PILLARS:
             heading = f'kehillah_wp_{term}_breakdown_heading'
             self.assertIn(f'blockoverride "header_text" {{ text = "{heading}" }}', text)
