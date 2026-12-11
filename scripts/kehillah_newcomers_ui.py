@@ -37,8 +37,9 @@ ROLES = employment.ROLES
 # numbers (no odds in prose); the breakdown on hover has the arithmetic.
 # Retuned 2026-12-10 to the quarterly figures: a thriving quarter alone (8)
 # reads Now and then, Recruiting (50+) Very often.
-PACE = [('never', '<= 0', 'Never'), ('rarely', '< 5', 'Rarely'), ('sometimes', '< 15', 'Now and then'),
-        ('often', '< 35', 'Often'), ('very_often', None, 'Very often')]
+PACE = [('never', '<= 0', 'Never'), ('rarely', '< 5', 'Rarely'), ('sometimes', '< 15', 'Sometimes'),
+        ('often', '< 35', 'Often'), ('very_often', None, 'Frequently')]
+# 2026-12-10 (Daniel): one word each.
 # Court-position aptitude levels (aptitude_level_breakpoints = { 20 40 60 80 }).
 LEVELS = [('excellent', 80, 'Excellent'), ('good', 60, 'Good'), ('average', 40, 'Average'),
           ('poor', 20, 'Poor'), ('terrible', None, 'Terrible')]
@@ -228,6 +229,10 @@ def gui():
    widget = {{ position = {{ 21 30 }} size = {{ 183 22 }}
     tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot(DomicileWindow.GetCharacter.MakeScope).GetScriptValueBreakdown('kehillah_newcomers_fill_chance_value')]"
      blockoverride "header_text" {{ text = "kehillah_newcomers_chance_heading" }}
+     # 2026-12-10 (Daniel: "it's not clear what the chance means"): the total.
+     blockoverride "footer" {{
+      text_single = {{ position = {{ 10 0 }} text = "kehillah_newcomers_chance_total" default_format = "#T" }}
+     }}
     }} }}
     text_single = {{ position = {{ 0 0 }} size = {{ 183 22 }} autoresize = no align = left|nobaseline text = "kehillah_newcomers_pace" using = Font_Size_Small alwaystransparent = yes }}
    }}
@@ -247,7 +252,8 @@ def gui():
 def loc():
     L = {
         'kehillah_newcomers_pace': "Families come: [DomicileWindow.GetCharacter.Custom('KehillahNewcomersPace')]",
-        'kehillah_newcomers_chance_heading': 'Chance a family asks for a place this quarter',
+        'kehillah_newcomers_chance_heading': 'Chance a family asks for a place',
+        'kehillah_newcomers_chance_total': "Total: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_newcomers_fill_chance_value')|0]% each quarter",
         'kehillah_newcomers_closed': 'Closed',
         'kehillah_newcomers_open': 'Open',
         'kehillah_newcomers_recruiting': 'Recruiting',
