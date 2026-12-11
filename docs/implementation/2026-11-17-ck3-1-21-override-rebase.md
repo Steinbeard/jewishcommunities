@@ -75,3 +75,13 @@ Some overrides were copied from vanilla *before* 1.20 and lack lines vanilla has
 - **The uncommitted visit-bridge work** in the main tree moves the laamp decision override to
   `events/dlc/ep3/ep3_laamp_decision_events.txt`. That copy will need its own 1.21 rebase when it lands.
 - `descriptor.mod` still says 1.20; it is bumped when the port is boot-tested.
+
+## Addendum 2026-12-10: new whole-file override, `events/dlc/tgp/tgp_china_ministry_events.txt`
+
+Copied from 1.21.1.1, already on 1.21, so it needs no rebase now. The one change is
+`NOT = { government_has_flag = government_is_kehillah }` in `tgp_china_ministry.0100`'s trigger,
+marked with a `jewishcommunities:` comment, plus a header comment. It stops vanilla's yearly treasury-budget event
+from firing for Kehillah leaders. Their replacement is `kehillah_budget.0001`; see
+[2026-12-10-community-chest-budget.md](2026-12-10-community-chest-budget.md).
+**On the next game patch:** if vanilla changed this file, re-copy it and re-apply that one line. Don't line-merge it.
+xTiger's `strict-scopes` error at line ~182 (`scope:war_leader`) is vanilla's own code, not ours.
