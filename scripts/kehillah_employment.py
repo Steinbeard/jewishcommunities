@@ -403,7 +403,7 @@ def patch_localization():
     def sources(scope):
         # 2026-12-01 (Daniel): the same short, signed lines as the Stability tooltip.
         sv = lambda name, fmt='0': f"[{scope}.ScriptValue('kehillah_employment_{name}_value')|{fmt}]"
-        return (f"Base: #P +150#!\\nTrades: #P +{sv('affluence')}#!\\nEmployment: #P +{sv('security')}#!"
+        return (f"Base: #P +[{scope}.ScriptValue('kehillah_prosperity_baseline_floor_value')|0]#!\\nTrades: #P +{sv('affluence')}#!\\nEmployment: #P +{sv('security')}#!"
                 f"\\nHardship: #N −{sv('hardship')}#!\\nCharter and context: {sv('context', '+=0')}")
     domain = ("#T Affluence [Title.Custom('KehillahProsperityScore')]#! [Title.Custom('KehillahHudProsperityTier')]"
               "\\n#weak Baseline#! [Title.GetHolder.MakeScope.ScriptValue('kehillah_prosperity_baseline_value')|0], "

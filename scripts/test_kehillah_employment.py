@@ -215,7 +215,7 @@ class EmploymentContracts(unittest.TestCase):
     def test_basis_is_jobs_and_hardship_without_assets_or_duplicated_buildings(self):
         values = read('common/script_values/kehillah_employment_values.txt')
         baseline = body(values, 'kehillah_employment_baseline_value')
-        self.assertIn('value = 150', baseline)
+        self.assertIn('value = kehillah_prosperity_baseline_floor_value', baseline)
         self.assertIn('kehillah_employment_hardship_value', baseline)
         self.assertNotIn('household', baseline)
         self.assertNotIn('building', baseline)

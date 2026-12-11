@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Affluence footing raised 150 → 250, 2026-12-10, Daniel ("too low in general"); xTiger: no new reports; Employment tests 25/25; live check pending:** the employment baseline (footing + job earnings + funded employment − hardship + charter context) had dropped every old building, household, leader and town term but kept the old 150 footing, so a fully staffed Worms sat just under Healthy (~380) and a small founded community deep in Strained (~270). The footing is now `kehillah_prosperity_baseline_floor_value` = 250, the same as Stability's, and every Affluence tooltip reads it instead of a hardcoded 150. Estimates: Worms ~480 (Healthy), small founded ~370, a community with no work ~190. A founded community also starts at 250. If early communities still feel slow, the next lever is the earnings rate (100 Affluence per gold a month, at most 60 a job) in `scripts/kehillah_employment.py`. **Live check:** in a 1066 Worms start, hover Affluence in the Domain pane; Base should read +250 and the band Healthy within a few quarters.
+
 **Refugees go door to door, SOURCE BUILT 2026-12-09, Daniel's request; xTiger: no reports; live check pending:** phase 5, section 10 of [newcomers and the roster](docs/spec/2026-12-08-newcomers-and-the-roster.md).
 
 **What changed after a pogrom:**
