@@ -35,8 +35,10 @@ TITLE = 'DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope'
 ROLES = employment.ROLES
 # How often families come, from the quarterly chance (percent). Words, not
 # numbers (no odds in prose); the breakdown on hover has the arithmetic.
-PACE = [('never', '<= 0', 'Never'), ('rarely', '< 10', 'Rarely'), ('sometimes', '< 25', 'Now and then'),
-        ('often', '< 50', 'Often'), ('very_often', None, 'Very often')]
+# Retuned 2026-12-10 to the quarterly figures: a thriving quarter alone (8)
+# reads Now and then, Recruiting (50+) Very often.
+PACE = [('never', '<= 0', 'Never'), ('rarely', '< 5', 'Rarely'), ('sometimes', '< 15', 'Now and then'),
+        ('often', '< 35', 'Often'), ('very_often', None, 'Very often')]
 # Court-position aptitude levels (aptitude_level_breakpoints = { 20 40 60 80 }).
 LEVELS = [('excellent', 80, 'Excellent'), ('good', 60, 'Good'), ('average', 40, 'Average'),
           ('poor', 20, 'Poor'), ('terrible', None, 'Terrible')]

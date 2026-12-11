@@ -16,21 +16,71 @@ kehillah_newcomers_recruiting_upkeep = 0.3
 kehillah_roster_crowded_opinion = 10
 
 # Scope: a Kehillah leader. Percent chance each quarter that a family is
-# listed. Open: the old yearly arrival chance spread over four quarters,
-# so Prosperity, the Kollel, the Diaspora Network, a scholarly leader and
-# an encouraging host all still pull. Recruiting: two and a half times
-# that, at least 50. Closed: none.
+# listed. 2026-12-10 (Daniel: "Why does it say no chance of someone
+# arriving?"): every line carries a desc, so the Newcomers card's vanilla
+# breakdown names each reason instead of "None". Quarterly figures are the
+# old yearly arrival chance's parts (kehillah_household_arrival_chance_value,
+# no longer read) divided by four and rounded. Recruiting: two and a half
+# times, at least 50. Zero while families can't come, with the reason.
 kehillah_newcomers_fill_chance_value = {
-	value = kehillah_household_arrival_chance_value
-	divide = 4
+	value = 0
 	if = {
-		limit = { kehillah_newcomers_recruiting_trigger = yes }
-		multiply = 2.5
-		min = 50
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } }
+		add = { value = 8 desc = kehillah_nc_bd_prosperity_healthy }
+	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_strained_threshold } }
+		add = { value = 4 desc = kehillah_nc_bd_prosperity_strained }
+	}
+	else = { add = { value = 0 desc = kehillah_nc_bd_prosperity_low } }
+	if = {
+		limit = { primary_title = { kehillah_household_count_value < 2 } }
+		add = { value = 5 desc = kehillah_nc_bd_few_families }
 	}
 	if = {
+		limit = { has_character_modifier = kehillah_style_scholarly_modifier }
+		add = { value = 3 desc = kehillah_nc_bd_scholarly }
+	}
+	if = {
+		limit = { domicile ?= { has_domicile_parameter = kehillah_has_kollel } }
+		add = { value = 1 desc = kehillah_nc_bd_kollel }
+	}
+	if = {
+		limit = { domicile ?= { has_domicile_parameter = kehillah_has_students_hall } }
+		add = { value = 3 desc = kehillah_nc_bd_students_hall }
+	}
+	if = {
+		limit = { domicile ?= { has_domicile_parameter = kehillah_has_diaspora_network } }
+		add = { value = 3 desc = kehillah_nc_bd_diaspora_network }
+	}
+	if = {
+		limit = {
+			exists = domicile.domicile_location.county.holder.top_liege.primary_title
+			domicile.domicile_location.county.holder.top_liege.primary_title = { kehillah_jewish_settlement_policy_encouraged_trigger = yes }
+		}
+		multiply = { value = 1.5 desc = kehillah_nc_bd_host_encourages }
+	}
+	if = {
+		limit = { kehillah_newcomers_recruiting_trigger = yes }
+		multiply = { value = 2.5 desc = kehillah_nc_bd_recruiting }
+		min = { value = 50 desc = kehillah_nc_bd_recruiting_floor }
+	}
+	# Families can't come now: the reason, and nothing.
+	if = {
 		limit = { kehillah_newcomers_closed_trigger = yes }
-		value = 0
+		multiply = { value = 0 desc = kehillah_nc_bd_closed }
+	}
+	else_if = {
+		limit = { NOT = { kehillah_host_policy_allows_jewish_settlement_trigger = yes } }
+		multiply = { value = 0 desc = kehillah_nc_bd_host_bars }
+	}
+	else_if = {
+		limit = { kehillah_community_crowded_trigger = yes }
+		multiply = { value = 0 desc = kehillah_nc_bd_crowded }
+	}
+	else_if = {
+		limit = { NOT = { kehillah_business_has_vacancy_trigger = yes } }
+		multiply = { value = 0 desc = kehillah_nc_bd_no_post }
 	}
 	max = 100
 }
