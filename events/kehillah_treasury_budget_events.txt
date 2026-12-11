@@ -1,0 +1,157 @@
+﻿namespace = kehillah_budget
+
+# =====================================================================
+# The community chest: the Kehillah's own treasury-budget prompt.
+#
+# Added 2026-12-10. Vanilla's tgp_china_ministry.0100 (the imperial
+# treasury budget, fired yearly for every independent ruler with a
+# treasury) reached Kehillah leaders because the government has
+# treasury = yes. It now excludes government_is_kehillah (override in
+# events/dlc/tgp/tgp_china_ministry_events.txt) and this event takes its
+# place: same reasons to fire, same vanilla budget laws and enact
+# effects, framed as the Gabbai bringing the communal accounts.
+#
+# Salary funds the officers and councillors; military funds the watch
+# (men-at-arms). There is no ministry category outside Celestial
+# governments, so the three meritocratic budgets are the whole choice.
+#
+# The vanilla AI fallback in yearly_on_actions (enact_treasury_budgets)
+# still covers AI communities, and this event's ai_chance mirrors
+# vanilla's: the AI lets the Gabbai decide.
+#
+# kehillah_budget.0001 - the Gabbai brings the accounts
+# kehillah_budget.0002 - choose how to spend the community chest
+# =====================================================================
+
+kehillah_budget.0001 = {
+	type = character_event
+	title = kehillah_budget.0001.t
+	desc = {
+		desc = kehillah_budget.0001.intro
+		first_valid = {
+			triggered_desc = {
+				trigger = { monthly_character_treasury_balance < -50 }
+				desc = kehillah_budget.0001.deficit
+			}
+			triggered_desc = {
+				trigger = {
+					character_treasury_new_budget_capacity >= { value = character_treasury_budget_capacity multiply = 1.3 }
+				}
+				desc = kehillah_budget.0001.surplus
+			}
+			desc = kehillah_budget.0001.due
+		}
+	}
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = steward
+	}
+	right_portrait = {
+		character = scope:steward
+		animation = holding_scrolls
+	}
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		this = top_liege
+		has_treasury = yes
+		OR = {
+			is_ai = yes
+			is_travelling = no
+		}
+		OR = {
+			AND = {
+				is_ai = yes
+				treasury_months_since_budget_enact_date >= 60
+			}
+			treasury_months_since_budget_enact_date >= 96
+			character_treasury_new_budget_capacity >= { value = character_treasury_budget_capacity multiply = 1.3 }
+			monthly_character_treasury_balance < -50
+		}
+	}
+
+	immediate = {
+		save_scope_as = treasury_ruler
+		# The council Gabbai holds vanilla's steward seat for a Kehillah.
+		if = {
+			limit = { exists = cp:councillor_steward }
+			cp:councillor_steward = { save_scope_as = steward }
+		}
+		if = {
+			limit = { exists = scope:steward }
+			random_list = {
+				10 = {
+					trigger = { prefers_salary_favored_budget_trigger = { CHARACTER = scope:steward } }
+					save_scope_as = gabbai_prefers_salary
+				}
+				10 = {
+					trigger = { prefers_military_favored_budget_trigger = { CHARACTER = scope:steward } }
+					save_scope_as = gabbai_prefers_watch
+				}
+			}
+		}
+	}
+
+	option = { # Set it myself
+		name = kehillah_budget.0001.a
+		trigger_event = kehillah_budget.0002
+		ai_chance = { base = 0 }
+	}
+
+	option = { # Keep the allocations
+		name = kehillah_budget.0001.b
+		enact_treasury_budgets_no_costs_no_opinion_effects = yes
+		ai_chance = { base = 0 }
+	}
+
+	option = { # Leave it to the Gabbai
+		trigger = { exists = scope:steward }
+		name = kehillah_budget.0001.c
+		if = {
+			limit = { exists = scope:gabbai_prefers_salary }
+			tgp_treasury_enact_meritocratic_salary_budget_effect = yes
+		}
+		else_if = {
+			limit = { exists = scope:gabbai_prefers_watch }
+			tgp_treasury_enact_meritocratic_military_budget_effect = yes
+		}
+		else = {
+			tgp_treasury_enact_meritocratic_balanced_budget_effect = yes
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+kehillah_budget.0002 = {
+	type = character_event
+	title = kehillah_budget.0001.t
+	desc = kehillah_budget.0002.desc
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = steward
+	}
+	right_portrait = {
+		character = scope:steward
+		animation = holding_scrolls
+	}
+
+	option = { # Officers' wages
+		name = kehillah_budget.0002.a
+		flavor = kehillah_budget.0002.a.flavor
+		tgp_treasury_enact_meritocratic_salary_budget_effect = yes
+	}
+
+	option = { # The watch
+		name = kehillah_budget.0002.b
+		flavor = kehillah_budget.0002.b.flavor
+		tgp_treasury_enact_meritocratic_military_budget_effect = yes
+	}
+
+	option = { # Balanced
+		name = kehillah_budget.0002.c
+		flavor = kehillah_budget.0002.c.flavor
+		tgp_treasury_enact_meritocratic_balanced_budget_effect = yes
+	}
+}
