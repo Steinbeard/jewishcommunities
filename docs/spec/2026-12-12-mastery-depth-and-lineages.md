@@ -2,7 +2,8 @@
 
 **Status: Proposal, 2026-12-12. Not built. Direction agreed in discussion with Daniel (he likes
 mastery depth and wants teacher–student relationships to matter for readings); the numbers and
-the open questions at the end are not settled.** This is an addendum to
+the open questions at the end are not settled. Revised the same day: depth has no hard cap;
+teachers, commentaries and tools are aids that raise the chance, and can be bad (section 2).** This is an addendum to
 [Reading traditions](2026-12-10-reading-traditions.md) and its 2026-12-11 tenet revision. It
 supersedes, in that document:
 
@@ -88,31 +89,66 @@ has learned has a **depth** from 1 to 5:
 Every existing use of "mastered" (Bet Din citations, sermons, she'elot, ordination, writing
 sparks) reads depth 1 or more as mastered. Making them scale with depth is follow-up work.
 
-## 2. The depth cap: what lets you go deeper
+## 2. Aids: what makes the next step likely
 
-A course can only raise depth up to the reader's **cap** for that text and reading. The cap is the
-highest of these sources:
+**Revision (Daniel, 2026-12-12, same day): there is no hard cap on depth.** An earlier draft of this
+section capped depth by the best source of help. Daniel preferred a chance, for two reasons:
 
-| Source | Cap it gives |
-| --- | --- |
-| The reading is open to you (R0) | 1 |
-| **Tools** you have mastered for this reading (section 3) | 1 + number of tools, at most 4 |
-| **Your rebbe**, while you study under him (section 5) | his depth in this reading on this text |
-| **A tradition received** from a rebbe in an earlier course | the depth recorded then |
-| A teacher who is not your rebbe (Yeshiva Visit instructor, the Gaon of a Kallah, a visiting sage) | his depth − 1 |
-| A commentary carrying the reading on this text | its depth − 1 on the shelf; its depth if mastered |
-| Genius, or a rare insight event | +1 on top of the best source |
+- gathering commentaries and teachers to raise your odds of a deeper step is more fun than
+  unlocking a limit;
+- a chance allows **bad teachers and bad commentaries**, which a cap cannot.
 
-The cap explains why the loop has a shape:
+Any course can succeed at any depth. The help you have gathered decides how likely that is.
 
-- Teachers and books by others can carry you only as far as someone has already gone.
-- Your own tools and gifts are what take you further (section 4).
+**The chance for the step from depth d to d + 1** is:
 
-The tooltip names the source of the cap: "Depth cap 4: your rebbe, Isaac ha-Levi".
+- the existing base and preparation;
+- minus the step difficulty for d (section 1);
+- minus the frontier penalty, if d + 1 is past your rite's frontier (section 4);
+- plus the **aids**.
 
-The ceiling and odds model of section 6 still decides each course's chance. The cap decides
-whether the course can raise depth at all. A course at your cap is offered only as a reread
-(Piety, Fulfillment), and the card says what would lift the cap.
+Each aid is shown as its own named line in the breakdown, as the guide bonuses are today. The
+existing mastery cap on the total chance still applies, so no pile of aids makes a step certain.
+
+**Each aid has a quality and a reach.**
+
+- **Quality** is how good the help is, from below zero to high. It can be negative: a bad aid makes
+  you worse than studying alone.
+- **Reach** is how deep the aid itself goes in this reading on this text: a teacher's own depth, or
+  a commentary's recorded depth (section 6). An aid gives its full quality when its reach is at
+  least the depth you are trying for. It gives half if its reach is one step short and a quarter if
+  two short. Beyond that it gives nothing. Negative quality always counts in full: a confused guide
+  confuses you whatever you are studying for.
+
+**The aids, one line each:**
+
+| Aid | Counts | Quality comes from (draft) |
+| --- | --- | --- |
+| **Teacher.** Your rebbe if you study under him (section 5), otherwise the best instructor in reach: a Yeshiva Visit, the Gaon of a Kallah, a visiting sage | one | his Learning, Diplomacy and opinion of you, as in the 12-09 teacher ceiling; teaching traits (patient, humble and diligent help; impatient, arrogant and lazy hurt); a bonus for the rebbe bond |
+| **Commentary** on this text, carrying this reading | the best one, mastered or on the shelf | its recorded depth, its author's skill when writing it, and its standing in your rite. Mastered counts more than shelved. |
+| **Tools**: grammars, translations, codes and works of thought for this reading (section 3) | each, with diminishing returns: the second counts half, the third a quarter | a flat amount per tool, more if mastered than shelved |
+| **Received tradition** from a rebbe in earlier courses (section 5) | one | the depth recorded; behaves like a weaker teacher with that reach |
+| **Chavruta** | one | the flat 12-10 bonus; a partner who knows the reading counts more |
+| **Genius**, or an insight event | one | flat |
+
+**Why this keeps the loop's shape without a cap.** Teachers and commentaries help fully only up to
+their own depth. So past what anyone in your rite has reached, every aid of your rite is at least a
+step short and gives half or less. The frontier stays hard to cross. Only tools, which have no
+reach limit, and your own gifts carry full weight there.
+
+### Bad teachers and bad commentaries
+
+- **A bad teacher** is shallow (low reach), or has low Learning or poor teaching traits, or dislikes
+  you. His line can be near zero or negative. Your rebbe always counts when you study under him: you
+  cannot quietly ignore your own teacher. So a poor rebbe is a real problem, and leaving him has a
+  cost (section 5).
+- **A bad commentary** is shallow, or was written by an author of low skill, or has fallen to
+  Contested or below in your rite. A low-quality commentary is often still the only one you have,
+  so it is what you use. A commentary with negative quality is taken only if no better one is
+  available, and the card warns about it.
+- **Discovery (optional, see open questions).** A teacher's or commentary's quality could start
+  hidden, shown as a range ("a respected teacher, it is said"), and be revealed by studying with it
+  once. You would find out your rav is mediocre the way a student does.
 
 ## 3. Tools: how other books support the core texts
 
@@ -131,13 +167,10 @@ this in either of two ways:
 
   The catalog gets a short `supports` table for this. Commentaries already have targets.
 
-Tools do two things:
-
-- they raise the cap (section 2);
-- they keep their existing guide bonus to the chance.
-
-A tool only on the shelf gives the guide bonus, not the cap. A scholar who wants to go deep has to
-read the grammar, not just own it.
+Each tool is an aid line in the chance (section 2), with diminishing returns after the first.
+Tools have no reach limit, so they keep their full weight past the frontier. A tool on the shelf
+counts for less than a mastered one: a scholar who wants to go deep has to read the grammar, not
+just own it.
 
 This is the loop: the Torah sends you to other books, and they send you back to the Torah one step
 deeper. Book merchants and library journeys become the way a reading arrives from abroad. That is
@@ -156,9 +189,10 @@ holds it, the tradition is lost. This is rare, but it should be possible.
 
 - **Below the frontier** you are learning what your rite already knows. Teachers are the fast road
   (section 5).
-- **Past the frontier** no teacher or book of your rite can help, because none exists. Only your
-  own tools (which can reach 4), genius and insight get you there. There is also a further penalty
-  for unknown ground (`kehillah_frontier_penalty`, draft 10).
+- **Past the frontier** no teacher or commentary of your rite reaches that deep, because none
+  exists. They still help, but at half weight or less (section 2). Tools, genius and insight keep
+  their full weight. There is also a further penalty for unknown ground
+  (`kehillah_frontier_penalty`, draft 10). A step past the frontier is unlikely, not impossible.
 - **Crossing it** fires **"Beyond Your Teachers"**:
   - the frontier rises at once;
   - the rite's players get a toast ("In Ashkenaz, no one had read the plain sense of the Torah so
@@ -171,8 +205,8 @@ holds it, the tradition is lost. This is rare, but it should be possible.
 
 ### Peshat for Rabbanites
 
-Peshat joins the Rabbanite base readings in R1. It needs no special shallow cap: with no tools and
-a frontier of 1, a Rabbanite simply stays at depth 1.
+Peshat joins the Rabbanite base readings in R1. It needs no special rule to stay shallow: with no
+tools and a frontier of 1, a Rabbanite's chance of a second step is very low.
 
 Literalism keeps two roles:
 
@@ -191,17 +225,18 @@ These are proposed seed values, to check against the historical roster.
 
    Bavli Moed, Nashim and Nezikin stand at Iyyun 3, held by Isaac ben Judah and Isaac ha-Levi.
    Rashi starts at Torah Midrash 2, Torah Peshat 1 and Nashim Iyyun 2.
-2. **His teachers.** Under Isaac ha-Levi (his rebbe), his Iyyun on Nezikin climbs to 3 at the
-   speed of teacher-led study.
-3. **His tools.** He masters Onkelos, then Menahem's *Machberet*, then Dunash. That gives three
-   Peshat tools and a cap of 4. No one in Ashkenaz has gone past Peshat 1 on the Torah, so each
-   step from 2 onward is past the frontier: slow and hard, but within reach.
+2. **His teachers.** Isaac ha-Levi is his rebbe, a strong teacher who reaches Iyyun 3. Under him,
+   Rashi's chance of Iyyun 3 on Nezikin is good. A weaker local rav would have made it a long climb.
+3. **His tools.** He masters Onkelos, then Menahem's *Machberet*, then Dunash: three Peshat tool
+   lines in his chance. No one in Ashkenaz has gone past Peshat 1 on the Torah, so every step from
+   2 onward is past the frontier. His teachers barely help there; his tools carry him. Slow and
+   hard, but within reach.
 4. **The crossing.** At Peshat 2 he crosses the frontier. "Beyond Your Teachers" fires, he founds
    the school, and he is offered the commentary.
-5. **The commentary.** He writes it at Midrash 3 and Peshat 2 or 3 (section 6). It becomes the
-   carrier that lifts every Ashkenazi reader's cap and moves the frontier.
-6. **The next generation.** Rashbam, his talmid, studies under him to Peshat 3. Then, with his own
-   tools, Rashbam goes to 4: past his grandfather (section 5, point 4).
+5. **The commentary.** He writes it at Midrash 3 and Peshat 2 or 3 (section 6). It becomes a
+   high-quality aid for every Ashkenazi reader of the Torah, and it moves the frontier.
+6. **The next generation.** Rashbam, his talmid, reaches Peshat 3 under him with good odds. Then,
+   with his own tools, he goes to 4: past his grandfather (section 5, point 6).
 
 ## 5. Teachers and students
 
@@ -209,44 +244,50 @@ The relations already exist (`kehillah_rebbe`, `kehillah_talmid` and `kehillah_c
 `common/scripted_relations/kehillah_yeshiva_relations.txt`). The yeshiva assigns them and
 ordination uses them. Reading study does not use them yet. Here is how it would:
 
-1. **Your rebbe sets your cap.** A course counts as "under your rebbe" when all of these hold:
+1. **Your rebbe is your teacher aid.** A course counts as "under your rebbe" when all of these
+   hold:
    - you hold `kehillah_rebbe` toward him;
    - he is alive;
    - you are at his court or yeshiva: enrolled, or on a Yeshiva Visit there.
 
-   Your cap is then his depth (section 2). An instructor who is not your rebbe gives one less. This
-   is the best road below the frontier.
-2. **Traditions stay with you.** At the end of each course under him, the depth he could teach you
-   is recorded as received (`kehillah_received_<work>_<reading>`, only for pairs that have one).
-   After he dies or you leave, the record still holds your cap there.
-3. **Becoming a talmid.** The yeshiva already makes students. A new character interaction, "Ask to
+   He is then the teacher line of your chance (section 2), with a bonus for the bond. Another
+   instructor has no such bonus. A good rebbe is the best road below the frontier. A poor one
+   always counts while you study under him, so choosing a rebbe matters.
+2. **Traditions stay with you.** At the end of each course under him, his depth in that reading is
+   recorded as received (`kehillah_received_<work>_<reading>`, only for pairs that have one). After
+   he dies or you leave, it remains as a weaker aid line with that reach.
+3. **Leaving a rebbe.** You can end the relation, so a talmid of a poor teacher is not stuck. It
+   costs opinion with him and with his school, and you keep only what you received.
+4. **Becoming a talmid.** The yeshiva already makes students. A new character interaction, "Ask to
    Become His Talmid", reaches a scholar of your faith who holds a reading on a core text at least
    two steps deeper than you.
    - The AI's acceptance weighs opinion, the asker's Learning, and how many talmidim he already
      has (a soft cap).
-   - A student may have several rebbes. Rashi had three.
-4. **Teaching deepens the teacher.** Ta'anit 7a: much from my teachers, more from my colleagues,
+   - A student may have several rebbes. Rashi had three. Only the one you study under in a given
+     course is that course's teacher line.
+   - The interaction preview shows what you know of his quality as a teacher (section 2).
+5. **Teaching deepens the teacher.** Ta'anit 7a: much from my teachers, more from my colleagues,
    most from my students. Each depth step a talmid gains under you does two things:
    - it gives you `kehillah_teaching_insight`, a bonus to your next course in that reading on that
      text;
    - it gives you some Learning lifestyle XP.
 
    A scholar has a mechanical reason to take students.
-5. **Schools.** A scholar who crosses a frontier, or writes a commentary at depth 4 or more, founds
+6. **Schools.** A scholar who crosses a frontier, or writes a commentary at depth 4 or more, founds
    a school. His talmidim, and their talmidim, are "of the school of ..." by their primary rebbe.
    Schools:
    - show in the character tooltip;
    - give opinion between members;
    - form the sides of controversies (section 7).
-6. **The student goes further.** When a talmid passes his rebbe's depth in a reading, "The Student
+7. **The student goes further.** When a talmid passes his rebbe's depth in a reading, "The Student
    Goes Further" fires for both.
    - The rebbe may bless it: opinion up, and he gains teaching insight.
    - Or he may object. AI weight comes from pride, his tenets, and whether he holds the rival
      reading on that text deeper. Objecting sours the relation and can seed a controversy.
 
    This is Rashbam and Rashi, inside one family.
-7. **The chavruta stays a peer.** He adds progress and a small bonus, as on 12-10, and never raises
-   the cap.
+8. **The chavruta stays a peer.** He adds progress and a small aid line, as on 12-10, and is never
+   the teacher line.
 
 ## 6. Commentaries carry depth
 
@@ -255,16 +296,20 @@ recorded at the **author's depth** in that reading on the target when the book i
 catalog's historical commentaries get depths in the data. For example, Rashi on the Torah could
 carry Midrash 3 and Peshat 3; the numbers are to be settled.
 
-A commentary's depth then sets:
+It also records its **quality as a guide**, from the author's skill when writing it (Learning and
+the writing scheme's existing quality result). A deep reading set down by a careless author is
+still a poor guide.
 
-- the cap it gives readers (section 2);
-- its guide bonus to the chance, scaled by depth;
+A commentary's depth and quality then set:
+
+- its aid line for readers (section 2): depth is its reach, quality its weight;
 - its weight in the frontier, if its standing is Esteemed or higher;
 - its weight in Synod pressure for the reading's tenet (R3), scaled by depth and standing.
 
 This answers "what makes Rashi's commentary matter?" It is a teacher in a book. It brings readers
 without a master close to what a master would give them. The more the author gathered (depth,
-tools, received traditions), the more it gives the whole rite.
+tools, received traditions), the more it gives the whole rite. A shallow or careless commentary
+spreads too, and readers who have nothing better are stuck with it.
 
 ## 7. Controversies
 
@@ -294,12 +339,13 @@ Tradition could later weight disputations.
 - **Depth pips** (1–5) under each reading icon on the ledger card, the tooltip and the shelf
   ribbons. The 12-10 icon strips stay; pips are an overlay.
 - **The icon tooltip** shows:
-  - depth and cap, with the cap's source;
+  - your depth;
   - the frontier in your rite;
-  - the best way to raise the cap: a named tool, a named possible rebbe, or "No one in your rite
-    has gone further".
-- **The course card** in "The Text Before You" shows "Depth 2 → 3" and whether the step is past
-  the frontier.
+  - the best aid you lack: a named tool, a named possible rebbe or commentary, or "No one in your
+    rite has gone further".
+- **The course card** in "The Text Before You" shows "Depth 2 → 3", whether the step is past the
+  frontier, and the chance with each aid as its own line. A bad aid shows as a negative line ("Your
+  rav's confused teaching").
 - **The character tooltip** shows "of the school of ...". Rebbes and talmidim already show through
   the relations.
 
@@ -323,22 +369,27 @@ Tradition could later weight disputations.
 1. **Numbers:**
    - step difficulty;
    - frontier penalty;
-   - tool cap of 4 (should depth 5 need a rebbe or a genius?);
+   - aid quality ranges, the rebbe bond bonus, the reach falloff (full, half, quarter) and the tool
+     diminishing returns;
+   - how negative a bad aid can go;
    - the teaching-insight bonus.
-2. **Distance teaching.** Should a rebbe teach by letter, in the manner of a she'elah, at a lower
-   cap, or only in person?
-3. **The tension table** for section 7, written against the live tenet definitions.
-4. **Whether to scale existing uses with depth** (Bet Din reliability, sermon weight, she'elah
+2. **Distance teaching.** Should a rebbe teach by letter, in the manner of a she'elah, as a weaker
+   aid, or only in person?
+3. **Hidden quality.** Should a teacher's or commentary's quality start hidden, shown as a range
+   until you have studied with it once? It adds discovery, but also UI and save work.
+4. **The tension table** for section 7, written against the live tenet definitions.
+5. **Whether to scale existing uses with depth** (Bet Din reliability, sermon weight, she'elah
    Greatness), and in what order.
-5. **Historical seeds** for 867, 1066 and 1178 (frontiers per rite and the named scholars' depths),
-   checked against the roster and the catalog's dates. Rashi's Torah commentary is dated 1100 in
-   the catalog.
-6. **Depth 5.** Does it carry a trait, nickname or title ("Master of the Talmud")?
+6. **Historical seeds** for 867, 1066 and 1178 (frontiers per rite, the named scholars' depths and
+   teaching quality, and the catalog commentaries' depth and quality), checked against the roster
+   and the catalog's dates. Rashi's Torah commentary is dated 1100 in the catalog.
+7. **Depth 5.** Does it carry a trait, nickname or title ("Master of the Talmud")?
 
 ## Build order (when approved)
 
-1. Depth records and the cap from openness, tools and commentaries, with old masteries converted
-   to depth 1. Add a debug event logging a character's depths and caps.
+1. Depth records and the aid lines (teacher, commentary, tools, chavruta), with reach falloff and
+   quality, and old masteries converted to depth 1. Add a debug event logging a character's depths
+   and each aid line for the open course.
 2. The frontier: yearly recompute, "Beyond Your Teachers", and schools.
 3. Rebbe rules: the under-your-rebbe check, received traditions, teaching insight, the talmid
    interaction and "The Student Goes Further".
