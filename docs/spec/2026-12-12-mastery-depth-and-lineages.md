@@ -3,7 +3,9 @@
 **Status: Proposal, 2026-12-12. Not built. Direction agreed in discussion with Daniel (he likes
 mastery depth and wants teacher–student relationships to matter for readings); the numbers and
 the open questions at the end are not settled. Revised the same day: depth has no hard cap;
-teachers, commentaries and tools are aids that raise the chance, and can be bad (section 2).** This is an addendum to
+teachers, commentaries and tools are aids that raise the chance, and can be bad (section 2).
+Revised again the same day: core texts follow standing, not a fixed list, and a book can be
+received into a rite's canon (section 1); a full UI section (section 8).** This is an addendum to
 [Reading traditions](2026-12-10-reading-traditions.md) and its 2026-12-11 tenet revision. It
 supersedes, in that document:
 
@@ -88,6 +90,67 @@ has learned has a **depth** from 1 to 5:
 
 Every existing use of "mastered" (Bet Din citations, sermons, she'elot, ordination, writing
 sparks) reads depth 1 or more as mastered. Making them scale with depth is follow-up work.
+
+### Which books are core: a tier in your rite, not a fixed list
+
+**Today (checked 2026-12-12).** The build hard-codes core texts by catalog key:
+`is_core()` in `scripts/kehillah_mastery_methods.py` matches the Tanakh, Bavli and Yerushalmi
+keys. The 12-10 build record lists this as a departure from the spec. Two problems follow:
+
+- the Mishnah is not core, though R8 names it;
+- the core set is the same in every rite.
+
+**Proposed.** A text is core for a reader when its **standing in the reader's rite is Foundational
+or higher** (9–11 on the [one scale](2026-11-11-standing-one-scale.md)). Depth, the frontier and
+the reading gate then follow standing, not the key. So:
+
+- the Talmud is core for a Rabbanite and not for a Karaite (it stands at Rejected there);
+- once canon is set per rite (an open item of the one-scale spec), the Yerushalmi can be core in
+  Minhag Yerushalmi alone, and Anan's works core for Karaites.
+
+### Raising a book into the canon
+
+The one-scale spec makes Foundational "doctrine only", and notes that a climb into it (the Zohar's
+path) is proposed, not built. This system gives that climb a payoff, so it belongs here:
+
+- **How a book climbs.** A book at Authoritative in a rite can be proposed at the Synod for
+  reception into the canon, as an agenda item like a tenet reform. Possible requirements: a
+  frontier of 3 or more on it, enough masters, and no live Machloket over it. The Synod already
+  weights topics, so pressure comes from its standing, its masters and the tenets its readings
+  favour.
+- **What it gains.** In that rite it becomes a core text:
+  - it has depth, a frontier and the reading gate;
+  - every reading it affords is offered (the slot rule's top tier);
+  - it pays the sacred-study rewards (Piety, Fulfillment), as now for Authoritative and above.
+- **Its readings grow with commentary.** A canonized book should afford more than its authors put
+  in it. The readings it affords become its own readings plus the readings of every commentary
+  written on it that stands Esteemed or higher in the rite. The Mishneh Torah canonized in a rite
+  would gain Iyyun from the commentaries on it. A book in the canon is a book people keep writing
+  on.
+- **Losing canon.** A rite reform or a lost Machloket can drop it back to Authoritative.
+  Masteries and depths stay. As on 12-10, nothing is deleted; the book just stops being core.
+
+This is the controversy hook of section 7 on a larger scale. Canonizing a book of one school's
+reading is the biggest move a rite can make.
+
+### How many readings a lower book offers
+
+This is unchanged from the 12-10 slot rule:
+
+| Standing in your rite | Readings offered |
+| --- | --- |
+| Foundational and above | every reading it affords (and it is core: depth applies) |
+| Authoritative, Esteemed | two: its primary, then the one the rite holds most strongly |
+| Celebrated and below | its primary only |
+
+A lower book is studied once in each reading it offers: mastered or not, with no depth. Most books
+in the catalog afford only one reading anyway. 23 have a second, which opens at Esteemed. A book
+that rises from Celebrated to Esteemed opens its second reading. A book that falls closes readings
+not yet studied, and keeps those already mastered.
+
+**Data cost.** A dynamic core set means any work could carry depth. Depth and frontier storage must
+therefore be generic: a variable per (work, reading) pair, created only when set. Display has to
+come from shared widgets with computed values, not new generated branches per work (section 8).
 
 ## 2. Aids: what makes the next step likely
 
@@ -334,20 +397,123 @@ pressure.
 **Karaite–Rabbanite polemic** keeps its own route, Defence of Tradition (R6). Depth in Defence of
 Tradition could later weight disputations.
 
-## 8. What the player sees
+## 8. What the player sees: rethinking how mastery is shown
 
-- **Depth pips** (1–5) under each reading icon on the ledger card, the tooltip and the shelf
-  ribbons. The 12-10 icon strips stay; pips are an overlay.
-- **The icon tooltip** shows:
-  - your depth;
-  - the frontier in your rite;
-  - the best aid you lack: a named tool, a named possible rebbe or commentary, or "No one in your
-    rite has gone further".
-- **The course card** in "The Text Before You" shows "Depth 2 → 3", whether the step is past the
-  frontier, and the chance with each aid as its own line. A bad aid shows as a negative line ("Your
-  rav's confused teaching").
-- **The character tooltip** shows "of the school of ...". Rebbes and talmidim already show through
-  the relations.
+**Why it needs rethinking.** Today mastery shows as a ribbon or a green "Mastered", plus 12-10's
+family icons in three states and a "2/4" fraction. That suits collecting readings. It cannot show
+the things this system is about:
+
+- how deep you are;
+- how far your rite has gone;
+- what help you have gathered;
+- what would make the next step likelier.
+
+Mastery should read as **progress on a few great texts**, with ordinary books as the tools for it.
+
+### Principles
+
+1. **Two kinds of book, two looks.**
+   - A core text shows a **track** for each reading: depth pips and the rite's frontier.
+   - Any other book shows a single **seal**: the reading it taught you, filled when mastered.
+
+   The player should see at a glance which books are ladders and which are tools.
+2. **Depth and quality as words and pips, never numbers in prose.** Teacher and commentary
+   quality is a word: *Excellent, Good, Fair, Poor, Misleading*. Chances and every factor appear
+   only in vanilla breakdowns (`compare_modifier` style lines), as elsewhere in the mod.
+3. **Always say what would help.** Every depth view ends with the next step: a named teacher, book
+   or tool, or "No one in your rite has gone further".
+4. **The frontier is always visible** beside your own depth. Being past it should feel like an
+   achievement.
+
+### The reading track (the core of the design)
+
+One row per reading on a core text:
+
+`[family icon] Peshat   ● ● ○ ○ ○   ▲1`
+
+- **Pips** show your depth, in the family colour. Pips past the rite's frontier get a gold edge:
+  "you went where no one in your rite had gone".
+- **▲** marks the rite's frontier. Its tooltip names who holds it (a living master, or the
+  carrier book).
+- **State:**
+  - open but not begun: outline pips;
+  - foreign (learned in another rite): grey pips, italic name;
+  - opposed by your rite: the row is struck through, and its tooltip offers Defence of Tradition.
+- **Row tooltip:** depth name ("Versed"), the frontier, your best aid on this text and reading
+  with its quality word, and the best aid you lack.
+
+The track replaces the 12-10 three-state icon row and the fraction on core texts. It is one shared
+widget type driven by computed values (work, reading, depth, frontier, state), not text generated
+per work. The 2026-12 memory lesson on GUI text volume (1 MB of generated GUI cost a 26 GB boot)
+applies directly.
+
+### Where it appears
+
+| Surface | Core text | Other book |
+| --- | --- | --- |
+| **Ledger row** | the family icons, each with a small depth digit (Peshat 2, Midrash 3); a gold digit past the frontier | one seal icon, filled when mastered |
+| **Book card / detail panel** | the full reading tracks, then an **Aids** block (below) | its seal, and "Supports: Peshat on the Tanakh" for a tool, or "Guide to: Bavli Nashim (Iyyun 3, Good)" for a commentary |
+| **Shelf spine** | one ribbon per reading begun; the ribbon lengthens at depth 3 and gets a gold tassel at 5 | one ribbon when mastered, as now |
+| **Hover card** | the tracks only | the seal only |
+
+### The Aids block: your study circle for this text
+
+This is a new block on a core text's card. It lists what will count on your next course here, by
+reading:
+
+- **Teacher:** your rebbe's portrait and name, his quality word, and his reach ("reaches Iyyun 3").
+  A dimmed line shows the best teacher you could reach elsewhere ("At Mainz: Isaac ben Judah,
+  Excellent"), so a Yeshiva Visit or a talmid request has a reason.
+- **Commentaries:** each one on the text you own or have mastered, with its depth and quality
+  word. The one that will count is marked. A Misleading one carries a warning.
+- **Tools:** for each reading, the tools you have mastered or shelved, and one you lack, if a
+  merchant or a known library holds it.
+- **Received traditions,** and **chavruta**, as one line each.
+
+If hidden quality is adopted (open question 3), unknown aids show a reputation ("Reputed: Good")
+until you have studied with them.
+
+### Choosing a course ("The Text Before You")
+
+Each option is one reading: `Peshat · Versed → Learned`. A marker shows when the step is past the
+frontier. The tooltip is the vanilla breakdown:
+
+- base and preparation;
+- step difficulty;
+- frontier penalty;
+- each aid as its own named line, with its reach ("Isaac ha-Levi: full help", "Rashi on the Torah:
+  half, reaches only Peshat 2");
+- the total.
+
+A bad aid shows as a negative line ("Your rav's confused teaching").
+
+A reading at depth 5 is offered only as a reread, for Piety and Fulfillment. The scheme widget title
+becomes "Study Torah · Peshat, toward Learned".
+
+### Moments
+
+- **A depth step** gets a toast in the vanilla result style, with the depth name and pips.
+- **Crossing the frontier** ("Beyond Your Teachers") is a full event, plus a toast to the rite's
+  other players.
+- **"The Student Goes Further"** is an event for both characters.
+- **A book received into the canon** is a Synod outcome, plus a toast to the rite's players.
+
+### The rite and the scholar
+
+- **The Frontier of your rite.** This replaces the rite readings panel of the 12-10 library
+  toolbar button. It is a tooltip or small window listing each core text with its deepest reading
+  and who holds it, and readings rising within the last ten years. If it is a window, it needs a
+  `gui/scripted_widgets` entry, and a restart to load.
+- **The character tooltip** adds "of the school of ..." and the scholar's two or three deepest
+  readings ("Torah: Midrash 3, Peshat 2"). Rebbes and talmidim already show through the relations.
+- **Talmid request preview:** the teacher's quality word and reach in the readings you share.
+
+### Removed or replaced
+
+- The 12-10 three-state icon row and the "mastered/open" fraction on core texts. They stay on
+  two-reading lower books, where binary is still right.
+- The single green "Mastered" line on core texts.
+- The rite readings toolbar tooltip (replaced by the Frontier view above).
 
 ## 9. Saves and data cost
 
@@ -384,9 +550,15 @@ Tradition could later weight disputations.
    teaching quality, and the catalog commentaries' depth and quality), checked against the roster
    and the catalog's dates. Rashi's Torah commentary is dated 1100 in the catalog.
 7. **Depth 5.** Does it carry a trait, nickname or title ("Master of the Talmud")?
+8. **Canonization requirements.** What a book needs before the Synod can propose it for the canon
+   (frontier, masters, standing held for some years), and whether a Synod-less rite can canonize
+   by rite reform alone.
+9. **The Frontier view.** A tooltip, or its own small window?
 
 ## Build order (when approved)
 
+0. Core by standing: replace the key-prefix `is_core()` with Foundational-or-higher in the
+   reader's rite, and make depth and frontier storage generic per (work, reading).
 1. Depth records and the aid lines (teacher, commentary, tools, chavruta), with reach falloff and
    quality, and old masteries converted to depth 1. Add a debug event logging a character's depths
    and each aid line for the open course.
@@ -394,8 +566,16 @@ Tradition could later weight disputations.
 3. Rebbe rules: the under-your-rebbe check, received traditions, teaching insight, the talmid
    interaction and "The Student Goes Further".
 4. Commentary depth, then its effects on guide bonus, frontier and Synod pressure.
-5. UI: pips, tooltips and the course card.
+5. UI (section 8):
+   - the shared reading-track widget and the seal;
+   - the ledger digits and the book card tracks;
+   - the Aids block;
+   - the course options and breakdown;
+   - the toasts, then the Frontier view and the character tooltip lines.
+
+   Live-check boot memory and `error.log` after each surface.
 6. Controversy trigger (needs the tension table).
+7. Reception into the canon at the Synod, with readings from commentaries.
 
 Each step ships with its debug event and a clean xTiger run, and stays out of the succession and
 government-law code.
