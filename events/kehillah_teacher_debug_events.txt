@@ -1,0 +1,61 @@
+﻿namespace = kehillah_teacher_debug
+
+# Teacher and student probes, 2026-12-13
+# (docs/implementation/2026-12-13-teacher-student-relations-ui.md).
+# Console only. Results go to debug.log.
+#
+#   event kehillah_teacher_debug.1   read-only: the player's teacher, students,
+#                                     fellow students and former teachers.
+#   event kehillah_teacher_debug.2   WRITES: runs the fellow-student backfill
+#                                     again (every teacher's students linked).
+#   event kehillah_teacher_debug.3   opens "Our Teacher Is Gone" for the player
+#                                     with his living teacher standing in for
+#                                     the dead one. Read-only until an option
+#                                     is picked.
+
+kehillah_teacher_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "KEHILLAH_TEACHER .1 [ROOT.Char.GetName] students=[ROOT.Char.MakeScope.ScriptValue('kehillah_teacher_num_students_value')|0] fellows=[ROOT.Char.MakeScope.ScriptValue('kehillah_teacher_num_fellows_value')|0] former_teachers=[ROOT.Char.MakeScope.ScriptValue('kehillah_teacher_num_former_teachers_value')|0]"
+		every_relation = {
+			type = kehillah_rebbe
+			debug_log = "KEHILLAH_TEACHER .1 teacher: [THIS.Char.GetName], his students=[THIS.Char.MakeScope.ScriptValue('kehillah_teacher_num_students_value')|0]"
+		}
+		every_relation = {
+			type = kehillah_fellow_talmid
+			debug_log = "KEHILLAH_TEACHER .1 fellow: [THIS.Char.GetName]"
+		}
+		every_relation = {
+			type = kehillah_talmid
+			debug_log = "KEHILLAH_TEACHER .1 student: [THIS.Char.GetName], fellows=[THIS.Char.MakeScope.ScriptValue('kehillah_teacher_num_fellows_value')|0]"
+		}
+	}
+}
+
+kehillah_teacher_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_global_variable = kehillah_teacher_fellows_backfilled
+		trigger_event = { on_action = kehillah_teacher_fellows_backfill }
+		debug_log = "KEHILLAH_TEACHER .2 backfill sent"
+	}
+}
+
+kehillah_teacher_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_relation = {
+			type = kehillah_rebbe
+			save_scope_as = kehillah_dead_teacher
+		}
+		if = {
+			limit = { exists = scope:kehillah_dead_teacher }
+			trigger_event = kehillah_teacher.0001
+			debug_log = "KEHILLAH_TEACHER .3 opened for teacher [SCOPE.sC('kehillah_dead_teacher').GetName]"
+		}
+		else = { debug_log = "KEHILLAH_TEACHER .3 the player has no teacher" }
+	}
+}

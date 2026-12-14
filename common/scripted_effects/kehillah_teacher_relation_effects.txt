@@ -1,0 +1,64 @@
+﻿# =====================================================================
+# Teachers, students and fellow students -- 2026-12-13.
+# docs/implementation/2026-12-13-teacher-student-relations-ui.md.
+#
+# Modelled on vanilla's elder / disciple / fellow_disciple (All Under
+# Heaven, common/on_action/relations/relation_on_actions.txt): when a
+# student binds to a teacher, he becomes a fellow student of the teacher's
+# other students. The bond is hidden and kept for life.
+#
+# Relations (common/scripted_relations/kehillah_yeshiva_relations.txt):
+#   kehillah_talmid        held by the teacher toward each student
+#   kehillah_rebbe         held by the student toward his teacher
+#   kehillah_fellow_talmid two students of the same teacher (hidden)
+# =====================================================================
+
+# $STUDENT$ becomes a fellow student of every other current student of
+# $TEACHER$. Both are scopes (root, scope:target, a saved scope). Safe to
+# run more than once.
+kehillah_teacher_link_fellows_effect = {
+	$TEACHER$ = {
+		every_relation = {
+			type = kehillah_talmid
+			limit = {
+				is_alive = yes
+				NOT = { this = $STUDENT$ }
+				NOT = { has_relation_kehillah_fellow_talmid = $STUDENT$ }
+			}
+			set_relation_kehillah_fellow_talmid = $STUDENT$
+		}
+	}
+}
+
+# Scope: the student. $TEACHER$ (dead) goes on his former teachers, the
+# same list kehillah_depth_retire_teacher_effect keeps for a teacher he
+# left, so the book card and schools see him either way.
+kehillah_teacher_record_dead_teacher_effect = {
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_former_teachers target = $TEACHER$ } } }
+		add_to_variable_list = { name = kehillah_former_teachers target = $TEACHER$ }
+	}
+}
+
+# Scope: the student, in kehillah_teacher.0001. Saves the fellow student
+# best placed to carry on the dead teacher's teaching: a fellow who also
+# studied under him, more learned than the student and able to take a
+# student. scope:actor must be the student (the shared triggers read it).
+kehillah_teacher_save_fellow_heir_effect = {
+	ordered_relation = {
+		type = kehillah_fellow_talmid
+		limit = {
+			kehillah_depth_can_take_talmid_trigger = yes
+			learning > scope:actor.learning
+			# Studied under him: a former student, or (in the console
+			# preview, kehillah_teacher_debug.3, where he still lives) a
+			# current one.
+			OR = {
+				is_target_in_variable_list = { name = kehillah_former_teachers target = $TEACHER$ }
+				has_relation_kehillah_rebbe = $TEACHER$
+			}
+		}
+		order_by = learning
+		save_scope_as = kehillah_fellow_heir
+	}
+}

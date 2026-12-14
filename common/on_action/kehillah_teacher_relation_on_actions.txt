@@ -1,0 +1,71 @@
+﻿# =====================================================================
+# Teacher and student relation hooks -- 2026-12-13.
+# docs/implementation/2026-12-13-teacher-student-relations-ui.md.
+#
+# The engine generates on_set_relation_<r>, on_remove_relation_<r> and
+# on_death_relation_<r> for every relation (vanilla's note at the top of
+# common/on_action/relations/relation_on_actions.txt). In them root holds
+# the relation and scope:target is the other character; on a death, root
+# is the one who died (vanilla's on_death_relation_friend).
+# =====================================================================
+
+# Root = the teacher, scope:target = the new student.
+on_set_relation_kehillah_talmid = {
+	effect = {
+		kehillah_teacher_link_fellows_effect = { STUDENT = scope:target TEACHER = root }
+	}
+}
+
+# Root = the new student, scope:target = the teacher. Whichever side the
+# script set, one of these two runs; the effect is safe to run twice.
+on_set_relation_kehillah_rebbe = {
+	effect = {
+		kehillah_teacher_link_fellows_effect = { STUDENT = root TEACHER = scope:target }
+	}
+}
+
+# Root = the teacher, who died; scope:target = one of his students.
+on_death_relation_kehillah_talmid = {
+	effect = {
+		scope:target = {
+			kehillah_teacher_record_dead_teacher_effect = { TEACHER = root }
+		}
+		if = {
+			limit = {
+				scope:target = {
+					is_alive = yes
+					is_ai = no
+				}
+			}
+			save_scope_as = kehillah_dead_teacher
+			scope:target = {
+				trigger_event = { id = kehillah_teacher.0001 days = 3 }
+			}
+		}
+	}
+}
+
+# Saves from before 2026-12-13 hold students with no fellow-student links.
+# Once per game, at the first yearly pulse, link them.
+yearly_global_pulse = {
+	on_actions = { kehillah_teacher_fellows_backfill }
+}
+
+kehillah_teacher_fellows_backfill = {
+	trigger = {
+		NOT = { has_global_variable = kehillah_teacher_fellows_backfilled }
+	}
+	effect = {
+		set_global_variable = { name = kehillah_teacher_fellows_backfilled value = yes }
+		every_living_character = {
+			limit = { any_relation = { type = kehillah_talmid count >= 2 } }
+			save_temporary_scope_as = kehillah_backfill_teacher
+			every_relation = {
+				type = kehillah_talmid
+				save_temporary_scope_as = kehillah_backfill_student
+				kehillah_teacher_link_fellows_effect = { STUDENT = scope:kehillah_backfill_student TEACHER = scope:kehillah_backfill_teacher }
+			}
+		}
+		debug_log = "kehillah_teacher_fellows_backfill: fellow students linked"
+	}
+}

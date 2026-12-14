@@ -3,6 +3,8 @@
 # (CK3 1.20). One addition only: the realm-view chip in the realm block,
 # search "kehillah_realm_view_chip". On a game update, re-copy vanilla's
 # file and re-insert that block after the Treasury hbox.
+# 2026-12-13: Teacher, Students and Chavruta rows on the Relationships
+# tab; search "Jewish Communities mod (2026-12-13)".
 # Design: docs/spec/2026-10-28-realm-jewish-communities-view.md.
 ##########################################################################
 ######################################################
@@ -2916,7 +2918,7 @@ window = {
 
 				vbox = {
 					name = "relations_main_view"
-					visible = "[And( And( Not(CharacterWindow.AreRelationsExpanded( 'friends', 'rivals', 'lovers') ), Not(CharacterWindow.IsRelationExpanded('grudges')) ), Not(CharacterWindow.IsRelationExpanded('disciples')) ) ]"
+					visible = "[And( And( Not(CharacterWindow.AreRelationsExpanded( 'friends', 'rivals', 'lovers') ), Not(CharacterWindow.IsRelationExpanded('grudges')) ), And( Not(CharacterWindow.IsRelationExpanded('disciples')), Not(CharacterWindow.IsRelationExpanded('kehillah_students')) ) ) ]"
 
 					widget = {
 						name = "first_row"
@@ -3055,7 +3057,7 @@ window = {
 							### LOVERS 5 PORTRAITS
 							vbox_character_row_relationship_item = {
 								name = "lovers_no_diarchy"
-								visible = "[And( And( CharacterWindow.GetCharacter.IsAdult, Not( CharacterWindow.GetCharacter.HasActiveDiarchy ) ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ) )]"
+								visible = "[And( And( And( CharacterWindow.GetCharacter.IsAdult, Not( CharacterWindow.GetCharacter.HasActiveDiarchy ) ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ) ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_rebbe' ) ) ), '(int32)0' ) ) )]"
 								layoutpolicy_vertical = expanding
 								layoutpolicy_horizontal = expanding
 
@@ -3088,7 +3090,7 @@ window = {
 							### LOVERS 4 PORTRAITS (FOR WHEN REGENT OR ELDER PORTRAIT IS VISIBLE)
 							vbox_character_row_relationship_item = {
 								name = "lovers_diarchy"
-								visible = "[Or( And( And( CharacterWindow.GetCharacter.IsAdult, CharacterWindow.GetCharacter.HasActiveDiarchy ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ) ), And( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ), And( CharacterWindow.GetCharacter.IsAdult, Not( CharacterWindow.GetCharacter.HasActiveDiarchy ) ) ) )]"
+								visible = "[Or( And( Or( And( And( CharacterWindow.GetCharacter.IsAdult, CharacterWindow.GetCharacter.HasActiveDiarchy ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ) ), And( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ), And( CharacterWindow.GetCharacter.IsAdult, Not( CharacterWindow.GetCharacter.HasActiveDiarchy ) ) ) ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_rebbe' ) ) ), '(int32)0' ) ) ), And( And( CharacterWindow.GetCharacter.IsAdult, GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_rebbe' ) ) ), '(int32)0' ) ), And( Not( CharacterWindow.GetCharacter.HasActiveDiarchy ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ) ) ) )]"
 								layoutpolicy_vertical = expanding
 								layoutpolicy_horizontal = expanding
 
@@ -3121,7 +3123,7 @@ window = {
 							### LOVERS 3 PORTRAITS (FOR WHEN REGENT AND ELDER PORTRAIT IS VISIBLE)
 							vbox_character_row_relationship_item = {
 								name = "lovers_diarchy_and_elder"
-								visible = "[And( And( CharacterWindow.GetCharacter.IsAdult, CharacterWindow.GetCharacter.HasActiveDiarchy ), GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) )]"
+								visible = "[Or( And( And( CharacterWindow.GetCharacter.IsAdult, CharacterWindow.GetCharacter.HasActiveDiarchy ), GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ), And( And( CharacterWindow.GetCharacter.IsAdult, GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_rebbe' ) ) ), '(int32)0' ) ), Or( CharacterWindow.GetCharacter.HasActiveDiarchy, GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'elder' ) ) ), '(int32)0' ) ) ) )]"
 								layoutpolicy_vertical = expanding
 								layoutpolicy_horizontal = expanding
 
@@ -3282,6 +3284,31 @@ window = {
 								blockoverride "expand_button" {}
 							}
 
+							### Jewish Communities mod (2026-12-13): TEACHER PORTRAIT. Built like
+							### vanilla's Elder above; Lovers drop a slot while it shows.
+							### docs/implementation/2026-12-13-teacher-student-relations-ui.md.
+							vbox_character_row_item = {
+								name = "kehillah_teacher"
+								visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_rebbe' ) ) ), '(int32)0' )]"
+								layoutpolicy_vertical = expanding
+
+								blockoverride "minimum_width" {
+									min_width = 110
+								}
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_rebbe' ) )]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "KEHILLAH_TEACHER_LABEL"
+									max_width = 75
+								}
+
+								blockoverride "expand_button" {}
+							}
+
 							expand = {}
 						}
 					}
@@ -3297,7 +3324,7 @@ window = {
 							### FRIENDS 7 PORTRAITS
 							vbox_character_row_relationship_item = {
 								name = "friends"
-								visible = "[Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'disciple' ) ) ), '(int32)0' ) )]"
+								visible = "[And( Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'disciple' ) ) ), '(int32)0' ) ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)0' ) ) )]"
 								layoutpolicy_vertical = expanding
 								layoutpolicy_horizontal = expanding
 
@@ -3324,7 +3351,7 @@ window = {
 							### FRIENDS 4 PORTRAITS
 							vbox_character_row_relationship_item = {
 								name = "friends_with_disciples"
-								visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'disciple' ) ) ), '(int32)0' )]"
+								visible = "[Or( And( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'disciple' ) ) ), '(int32)0' ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)0' ) ) ), And( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)0' ), Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'disciple' ) ) ), '(int32)0' ) ) ) )]"
 								layoutpolicy_vertical = expanding
 								layoutpolicy_horizontal = expanding
 
@@ -3351,6 +3378,39 @@ window = {
 								blockoverride "gridbox_slots"
 								{
 									maxhorizontalslots = 4
+								}
+							}
+							### Jewish Communities mod (2026-12-13): FRIENDS 1 PORTRAIT, when
+							### both Disciples and Students show.
+							vbox_character_row_relationship_item = {
+								name = "kehillah_friends_with_disciples_and_students"
+								visible = "[And( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'disciple' ) ) ), '(int32)0' ), GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)0' ) )]"
+								layoutpolicy_vertical = expanding
+								layoutpolicy_horizontal = expanding
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[CharacterWindow.GetRelationsOfType( GetRelation( 'friend' ) )]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "FRIENDS_LABEL"
+								}
+
+								blockoverride "remaining_items"
+								{
+									visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'friend' ) ) ), '(int32)1' )]"
+									text = "[GetNumberAbove_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'friend' ) ) ), '(int32)1' )|=]"
+								}
+
+								blockoverride "expand_button_inside" {
+									visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'friend' ) ) ), '(int32)1' )]"
+									onclick = "[CharacterWindow.ToggleExpandedRelation( 'friends' )]"
+								}
+
+								blockoverride "gridbox_slots"
+								{
+									maxhorizontalslots = 1
 								}
 							}
 							### DISCIPLES PORTRAITS
@@ -3397,6 +3457,39 @@ window = {
 								}
 							}
 
+							### Jewish Communities mod (2026-12-13): STUDENTS PORTRAITS. Built like
+							### vanilla's Disciples above; Friends drop to 4 while it shows.
+							vbox_character_row_item = {
+								name = "kehillah_students"
+								visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)0' )]"
+								layoutpolicy_vertical = expanding
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) )]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "KEHILLAH_STUDENTS_LABEL"
+								}
+
+								blockoverride "remaining_items"
+								{
+									visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)3' )]"
+									text = "[GetNumberAbove_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)3' )|=]"
+								}
+
+								blockoverride "expand_button_inside" {
+									visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) ) ), '(int32)3' )]"
+									onclick = "[CharacterWindow.ToggleExpandedRelation( 'kehillah_students' )]"
+								}
+
+								blockoverride "gridbox_slots"
+								{
+									maxhorizontalslots = 3
+								}
+							}
+
 							expand = {}
 						}
 					}
@@ -3411,6 +3504,7 @@ window = {
 						hbox = {
 							vbox_character_row_relationship_item = {
 								name = "rivals"
+								visible = "[Not( GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_chavruta' ) ) ), '(int32)0' ) )]"
 								layoutpolicy_vertical = expanding
 								layoutpolicy_horizontal = expanding
 
@@ -3433,6 +3527,62 @@ window = {
 									visible = "[GreaterThan_int32( GetDataModelSize(CharacterWindow.GetRelationsOfType( GetRelation( 'rival' ) )), '(int32)7' )]"
 									onclick = "[CharacterWindow.ToggleExpandedRelation( 'rivals' )]"
 								}
+							}
+
+							### Jewish Communities mod (2026-12-13): RIVALS 6 PORTRAITS and the
+							### CHAVRUTA, the study partner (a peer, like a friend).
+							vbox_character_row_relationship_item = {
+								name = "kehillah_rivals_with_chavruta"
+								visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_chavruta' ) ) ), '(int32)0' )]"
+								layoutpolicy_vertical = expanding
+								layoutpolicy_horizontal = expanding
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[CharacterWindow.GetRelationsOfType( GetRelation( 'rival' ) )]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "RIVALS_LABEL"
+								}
+
+								blockoverride "remaining_items"
+								{
+									visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'rival' ) ) ), '(int32)6' )]"
+									text = "[GetNumberAbove_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'rival' ) ) ), '(int32)6' )|=]"
+								}
+
+								blockoverride "expand_button_inside" {
+									visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'rival' ) ) ), '(int32)6' )]"
+									onclick = "[CharacterWindow.ToggleExpandedRelation( 'rivals' )]"
+								}
+
+								blockoverride "gridbox_slots"
+								{
+									maxhorizontalslots = 6
+								}
+							}
+
+							vbox_character_row_item = {
+								name = "kehillah_chavruta"
+								visible = "[GreaterThan_int32( GetDataModelSize( CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_chavruta' ) ) ), '(int32)0' )]"
+								layoutpolicy_vertical = expanding
+
+								blockoverride "minimum_width" {
+									min_width = 110
+								}
+
+								blockoverride "portrait_datamodel" {
+									datamodel = "[CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_chavruta' ) )]"
+								}
+
+								blockoverride "header_text"
+								{
+									text = "KEHILLAH_CHAVRUTA_LABEL"
+									max_width = 75
+								}
+
+								blockoverride "expand_button" {}
 							}
 
 							vbox_character_row_relationship_item = {
@@ -3622,6 +3772,38 @@ window = {
 							blockoverride "expand_button_inside" {
 								onclick = "[CharacterWindow.ToggleExpandedRelation( 'disciples' )]"
 								down = "[CharacterWindow.IsRelationExpanded( 'disciples' )]"
+							}
+
+							blockoverride "gridbox_slots" {}
+						}
+					}
+				}
+
+				### Jewish Communities mod (2026-12-13): STUDENTS EXPANDED, like
+				### DISCIPLES EXPANDED above.
+				scrollbox = {
+					name = "kehillah_students_expanded"
+					visible = "[CharacterWindow.IsRelationExpanded( 'kehillah_students' )]"
+					size = { 100% 100% }
+
+					blockoverride "scrollbox_replace_vbox" {
+						vbox_character_row_relationship_item = {
+							name = "kehillah_students"
+							margin_top = 10
+							spacing = 5
+
+							blockoverride "portrait_datamodel" {
+								datamodel = "[CharacterWindow.GetRelationsOfType( GetRelation( 'kehillah_talmid' ) )]"
+							}
+
+							blockoverride "header_text"
+							{
+								text = "KEHILLAH_STUDENTS_LABEL"
+							}
+
+							blockoverride "expand_button_inside" {
+								onclick = "[CharacterWindow.ToggleExpandedRelation( 'kehillah_students' )]"
+								down = "[CharacterWindow.IsRelationExpanded( 'kehillah_students' )]"
 							}
 
 							blockoverride "gridbox_slots" {}

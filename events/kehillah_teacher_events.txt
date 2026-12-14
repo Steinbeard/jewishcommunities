@@ -1,0 +1,80 @@
+﻿# =====================================================================
+# Teachers and students -- 2026-12-13.
+# docs/implementation/2026-12-13-teacher-student-relations-ui.md.
+#
+#   .0001  your teacher has died. Sent to a player student, three days
+#          after, from on_death_relation_kehillah_talmid
+#          (common/on_action/kehillah_teacher_relation_on_actions.txt).
+#          Modelled on vanilla's tgp_china_career.0030, where a disciple
+#          whose elder died may follow a senior fellow disciple.
+# =====================================================================
+
+namespace = kehillah_teacher
+
+# Root = the student. scope:kehillah_dead_teacher = the teacher.
+kehillah_teacher.0001 = {
+	type = character_event
+	title = kehillah_teacher.0001.t
+	desc = {
+		desc = kehillah_teacher.0001.desc
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_fellow_heir }
+			desc = kehillah_teacher.0001.desc_heir
+		}
+	}
+	theme = learning
+
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:kehillah_dead_teacher
+		animation = dead
+	}
+	lower_left_portrait = {
+		character = scope:kehillah_fellow_heir
+		trigger = { exists = scope:kehillah_fellow_heir }
+	}
+
+	trigger = {
+		is_alive = yes
+		exists = scope:kehillah_dead_teacher
+	}
+
+	immediate = {
+		# The shared teacher triggers read the student as scope:actor.
+		save_scope_as = actor
+		kehillah_teacher_save_fellow_heir_effect = { TEACHER = scope:kehillah_dead_teacher }
+	}
+
+	# Study on under the fellow student who carries his teaching. In person
+	# only, as for Ask to Become His Student
+	# (docs/iteration/2026-12-13-teachers-and-students.md, part 3).
+	option = {
+		name = kehillah_teacher.0001.a
+		trigger = {
+			exists = scope:kehillah_fellow_heir
+			custom_description = {
+				text = kehillah_teacher_heir_in_person_tt
+				subject = scope:kehillah_fellow_heir
+				scope:kehillah_fellow_heir = { kehillah_depth_talmid_in_person_trigger = yes }
+			}
+		}
+		show_as_unavailable = {
+			exists = scope:kehillah_fellow_heir
+		}
+		kehillah_depth_bind_teacher_effect = {
+			STUDENT = root
+			TEACHER = scope:kehillah_fellow_heir
+			REASON = kehillah_relation_reason_fellow_heir
+		}
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = kehillah_teacher.0001.b
+		add_piety = minor_piety_gain
+		ai_chance = { base = 50 }
+	}
+}
