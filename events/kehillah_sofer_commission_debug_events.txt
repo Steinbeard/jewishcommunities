@@ -1,0 +1,47 @@
+﻿namespace = kehillah_sofer_commission_debug
+
+# .1 What the Sofer would offer now. Values appear in debug_log_scopes.
+kehillah_sofer_commission_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_lib_resolve_own_library_effect = yes
+		kehillah_sf_build_suggestions_effect = yes
+		save_scope_value_as = { name = sf_aptitude value = kehillah_employment_sofer_aptitude_value }
+		save_scope_value_as = { name = sf_level value = kehillah_sf_level_value }
+		save_scope_value_as = { name = sf_copy_slots value = kehillah_sf_copy_slots_value }
+		save_scope_value_as = { name = sf_cost value = kehillah_sf_job_cost_value }
+		save_scope_value_as = { name = sf_days value = kehillah_sf_copy_days_value }
+		save_scope_value_as = { name = sf_flaw value = kehillah_sf_flaw_chance_value }
+		if = { limit = { kehillah_employment_sofer_staffed_trigger = yes } debug_log = "SOFER staffed" } else = { debug_log = "SOFER not staffed" }
+		if = { limit = { kehillah_sf_sofer_free_trigger = yes } debug_log = "SOFER free" } else = { debug_log = "SOFER busy" }
+		if = { limit = { kehillah_sf_repair_available_trigger = yes } debug_log = "SOFER repair offered" } else = { debug_log = "SOFER no repair" }
+		if = { limit = { has_variable = kehillah_sf_work_1 } var:kehillah_sf_work_1 = { save_scope_as = sf_work_1 } var:kehillah_sf_src_1 = { save_scope_as = sf_src_1 } }
+		if = { limit = { has_variable = kehillah_sf_work_2 } var:kehillah_sf_work_2 = { save_scope_as = sf_work_2 } var:kehillah_sf_src_2 = { save_scope_as = sf_src_2 } }
+		if = { limit = { has_variable = kehillah_sf_work_3 } var:kehillah_sf_work_3 = { save_scope_as = sf_work_3 } var:kehillah_sf_src_3 = { save_scope_as = sf_src_3 } }
+		debug_log = "SOFER suggestions"
+		debug_log_scopes = yes
+		kehillah_sf_clear_effect = yes
+	}
+}
+
+# .2 Order the first suggestion as a flawed copy, arriving tomorrow. Free.
+kehillah_sofer_commission_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_lib_resolve_own_library_effect = yes
+		kehillah_sf_build_suggestions_effect = yes
+		if = {
+			limit = { has_variable = kehillah_sf_work_1 kehillah_sf_sofer_free_trigger = yes }
+			kehillah_sf_start_copy_effect = { N = 1 }
+			var:kehillah_own_library = {
+				set_variable = kehillah_library_commission_flawed
+				trigger_event = { id = kehillah_library.0003 days = 1 }
+			}
+			debug_log = "SOFER flawed copy ordered for tomorrow"
+		}
+		else = { debug_log = "SOFER flawed copy UNRUN: nothing to copy or Sofer busy" }
+		kehillah_sf_clear_effect = yes
+	}
+}

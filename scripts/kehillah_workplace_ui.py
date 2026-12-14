@@ -706,6 +706,7 @@ def build(roles):
         'kehillah_wp_leader_heads': 'Leads it himself',
         'kehillah_wp_leader_heads_tt': 'With the seat empty, the community’s ordained leader heads the yeshiva himself. Appoint a Rosh Yeshiva to free him.',
         'kehillah_wp_idle_window': 'Without work',
+        'kehillah_wp_idle_available': 'Available for work',
         'kehillah_wp_idle_none': 'Everyone able to work has a post, a place at the yeshiva or a route.',
         'kehillah_wp_yeshiva_empty': 'No students enrolled.',
         'kehillah_wp_person_student': 'Yeshiva student',
@@ -762,6 +763,10 @@ def build(roles):
     values += block('kehillah_wp_trades_staffed_value', 'value = 0\n' + '\n'.join(f"if = {{ limit = {{ kehillah_employment_{r['id']}_staffed_trigger = yes }} add = 1 }}" for r in roles if earns(r)))
     values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value add = kehillah_employment_leader_work_salary_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
     guis += block('kehillah_wp_idle_person', 'scope = character\nis_shown = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes } }')
+    guis += block('kehillah_wp_open_idle', '''scope = character
+saved_scopes = { community }
+is_valid = { exists = scope:community }
+effect = { set_variable = { name = kehillah_wp_idle_community value = scope:community } }''')
     guis += block('kehillah_wp_leader_heads_yeshiva', 'scope = character\nis_shown = { NOT = { employs_court_position = rosh_yeshiva_kehillah_position } kehillah_has_rosh_yeshiva_trigger = yes }')
     custom += block('KehillahWorkplaceStudentState', '''type = character
 text = { trigger = { kehillah_yeshiva_student_present_trigger = yes } localization_key = kehillah_wp_student_here }
@@ -866,7 +871,7 @@ text = { trigger = { has_variable = kehillah_yeshiva_enrolled } localization_key
 text = { trigger = { exists = assigned_trade_route } localization_key = kehillah_wp_person_trader }
 text = { trigger = { NOT = { kehillah_business_worker_trigger = yes } } localization_key = kehillah_employment_dependent_state }
 text = { trigger = { has_variable = kehillah_post_assignment_cooldown } localization_key = kehillah_wp_commitment }
-text = { trigger = { always = yes } localization_key = kehillah_employment_available_state fallback = yes }''')
+text = { trigger = { always = yes } localization_key = kehillah_wp_idle_available fallback = yes }''')
     # Buildings keep one fixed order; staffing a job never reorders sections or rows.
     guis += ''.join(input_checks.values())
     grouped = ''.join(section(key, members, input_states) for key, members in groups.items())
@@ -925,49 +930,9 @@ WINDOW = '''widget = {
    header_pattern = {
     layoutpolicy_horizontal = expanding
     blockoverride "header_text" { text = "kehillah_wp_title" max_width = 452 }
-    blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" }
+    blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" }
    }
    kehillah_employment_body = { }
-  }
-  # 2026-12-02 (Daniel): Without work opens its own small window beside the
-  # panel, in the vanilla side-window style, listing those people.
-  widget = {
-   name = "kehillah_workplace_idle_window"
-   visible = "[GetVariableSystem.Exists('kehillah_wp_show_idle')]"
-   position = { 604 0 }
-   size = { 380 540 }
-   allow_outside = yes
-   using = Window_Background
-   state = { name = _show using = Animation_FadeIn_Quick }
-   vbox = {
-    using = Window_Margins
-    layoutpolicy_horizontal = expanding
-    layoutpolicy_vertical = expanding
-    spacing = 6
-    header_pattern = {
-     layoutpolicy_horizontal = expanding
-     blockoverride "header_text" { text = "kehillah_wp_idle_window" max_width = 260 }
-     blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" }
-    }
-    text_multi = { size = { 340 40 } autoresize = no text = "kehillah_wp_idle_none" using = Font_Size_Small default_format = "#weak"
-     visible = "[EqualTo_CFixedPoint(DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_wp_without_work_value'), '(CFixedPoint)0')]"
-    }
-    scrollbox = {
-     layoutpolicy_horizontal = expanding
-     layoutpolicy_vertical = expanding
-     blockoverride "scrollbox_content" { vbox = { spacing = 2 ignoreinvisible = yes
-      datamodel = "[DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.GetList('kehillah_employment_people')]"
-      item = { widget = {
-       datacontext = "[Scope.Char]"
-       visible = "[GetScriptedGui('kehillah_wp_idle_person').IsShown(GuiScope.SetRoot(Character.MakeScope).End)]"
-       size = { 330 48 } background = { using = Background_Area }
-       portrait_head_small = { position = { 4 1 } scale = 0.5 }
-       text_single = { position = { 54 5 } size = { 270 20 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
-       text_single = { position = { 54 25 } size = { 270 18 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePersonState')]" using = Font_Size_Small }
-      } }
-     } }
-    }
-   }
   }
  }'''
 

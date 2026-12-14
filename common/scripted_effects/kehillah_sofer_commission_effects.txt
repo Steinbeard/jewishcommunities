@@ -1,0 +1,139 @@
+﻿# Sofer commissions (docs/spec/2026-12-11-sofer-suggestions.md).
+# Character scope: the community's leader. Suggestions are kept on the leader
+# as kehillah_sf_work_<N> (a work flag) and kehillah_sf_src_<N> (the lending
+# library title) while the Sofer's event is open, and cleared by every option.
+
+kehillah_sf_clear_effect = {
+	remove_variable = kehillah_sf_work_1
+	remove_variable = kehillah_sf_work_2
+	remove_variable = kehillah_sf_work_3
+	remove_variable = kehillah_sf_src_1
+	remove_variable = kehillah_sf_src_2
+	remove_variable = kehillah_sf_src_3
+	clear_variable_list = kehillah_sf_found_pool
+	clear_variable_list = kehillah_sf_other_pool
+}
+
+kehillah_sf_build_suggestions_effect = {
+	kehillah_sf_clear_effect = yes
+	kehillah_library_refresh_acquisition_candidates_effect = yes
+	save_scope_as = kehillah_bm_buyer
+	scope:kehillah_own_library_scope ?= {
+		save_scope_as = kehillah_bm_lib
+		every_in_list = {
+			variable = kehillah_library_acquisition_candidates
+			save_scope_as = kehillah_bm_pick
+			scope:kehillah_bm_buyer = {
+				kehillah_bm_read_standing_effect = yes
+				if = {
+					limit = {
+						var:kehillah_bm_pick_standing > 1
+						any_in_global_list = { variable = kehillah_libraries kehillah_sf_lender_trigger = yes }
+					}
+					if = {
+						limit = { var:kehillah_bm_pick_standing >= 9 }
+						add_to_variable_list = { name = kehillah_sf_found_pool target = scope:kehillah_bm_pick }
+					}
+					else = { add_to_variable_list = { name = kehillah_sf_other_pool target = scope:kehillah_bm_pick } }
+				}
+				remove_variable = kehillah_bm_pick_standing
+			}
+		}
+	}
+	kehillah_sf_pick_slot_effect = { N = 1 }
+	kehillah_sf_pick_slot_effect = { N = 2 }
+	kehillah_sf_pick_slot_effect = { N = 3 }
+	clear_variable_list = kehillah_sf_found_pool
+	clear_variable_list = kehillah_sf_other_pool
+}
+
+# Foundational works first, then the rest; a lender chosen at random.
+kehillah_sf_pick_slot_effect = {
+	if = {
+		limit = { kehillah_sf_copy_slots_value >= $N$ }
+		if = {
+			limit = { variable_list_size = { name = kehillah_sf_found_pool value > 0 } }
+			random_in_list = { variable = kehillah_sf_found_pool save_scope_as = kehillah_bm_pick }
+		}
+		else_if = {
+			limit = { variable_list_size = { name = kehillah_sf_other_pool value > 0 } }
+			random_in_list = { variable = kehillah_sf_other_pool save_scope_as = kehillah_bm_pick }
+		}
+		if = {
+			limit = { exists = scope:kehillah_bm_pick }
+			remove_list_variable = { name = kehillah_sf_found_pool target = scope:kehillah_bm_pick }
+			remove_list_variable = { name = kehillah_sf_other_pool target = scope:kehillah_bm_pick }
+			random_in_global_list = {
+				variable = kehillah_libraries
+				limit = { kehillah_sf_lender_trigger = yes }
+				save_scope_as = kehillah_sf_src
+			}
+			if = {
+				limit = { exists = scope:kehillah_sf_src }
+				set_variable = { name = kehillah_sf_work_$N$ value = scope:kehillah_bm_pick }
+				set_variable = { name = kehillah_sf_src_$N$ value = scope:kehillah_sf_src }
+			}
+			clear_saved_scope = kehillah_sf_src
+			clear_saved_scope = kehillah_bm_pick
+		}
+	}
+}
+
+# Start the copy in slot $N$ with the library's existing commission state, so
+# the Library shows its progress and kehillah_library.0003 delivers it.
+kehillah_sf_start_copy_effect = {
+	var:kehillah_sf_work_$N$ = { save_scope_as = kehillah_commission_work }
+	var:kehillah_sf_src_$N$ = { save_scope_as = kehillah_commission_source }
+	var:kehillah_own_library = {
+		clear_variable_list = kehillah_library_commission_work
+		add_to_variable_list = { name = kehillah_library_commission_work target = scope:kehillah_commission_work }
+		set_variable = { name = kehillah_library_commission_source value = scope:kehillah_commission_source }
+		remove_variable = kehillah_library_commission_purchase
+		remove_variable = kehillah_library_commission_external
+		remove_variable = kehillah_library_commission_distant
+		remove_variable = kehillah_library_commission_carried
+		remove_variable = kehillah_library_commission_flawed
+		trigger_event = { id = kehillah_library.0003 days = kehillah_sf_title_copy_days_value }
+		set_variable = { name = kehillah_library_commission_started value = kehillah_day_count_value }
+		set_variable = { name = kehillah_library_commission_length value = kehillah_sf_title_copy_days_value }
+	}
+	scope:kehillah_commission_source.holder ?= {
+		add_opinion = { target = root modifier = grateful_opinion opinion = 10 }
+	}
+}
+
+# The flaw is rolled when the copy is ordered and revealed when it arrives.
+kehillah_sf_roll_quality_effect = {
+	random_list = {
+		0 = {
+			modifier = { add = kehillah_sf_sound_chance_value }
+			custom_tooltip = kehillah_sf_copy_sound_tt
+		}
+		0 = {
+			modifier = { add = kehillah_sf_flaw_chance_value }
+			custom_tooltip = kehillah_sf_copy_flawed_tt
+			hidden_effect = { var:kehillah_own_library = { set_variable = kehillah_library_commission_flawed } }
+		}
+	}
+}
+
+# Library title scope. Three passes of the Master Copyist's mending (at most
+# 10 years a copy each), from scope:kehillah_sf_repair_budget years in all.
+# The yearly pass's own mend count is kept.
+kehillah_sf_repair_effect = {
+	set_variable = { name = kehillah_sf_kept_mend_count value = 0 }
+	if = { limit = { has_variable = kehillah_mend_count } set_variable = { name = kehillah_sf_kept_mend_count value = var:kehillah_mend_count } }
+	set_variable = { name = kehillah_mend_count value = 0 }
+	set_variable = { name = kehillah_mend_budget value = scope:kehillah_sf_repair_budget }
+	clear_variable_list = kehillah_mended_this_year
+	kehillah_lib_copyist_mend_effect = yes
+	clear_variable_list = kehillah_mended_this_year
+	kehillah_lib_copyist_mend_effect = yes
+	clear_variable_list = kehillah_mended_this_year
+	kehillah_lib_copyist_mend_effect = yes
+	clear_variable_list = kehillah_mended_this_year
+	set_variable = { name = kehillah_mend_count value = var:kehillah_sf_kept_mend_count }
+	remove_variable = kehillah_sf_kept_mend_count
+	remove_variable = kehillah_mend_budget
+	kehillah_lib_refresh_cache_effect = yes
+}

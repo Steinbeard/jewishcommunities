@@ -1,0 +1,72 @@
+﻿# Character scope. One accepted book job at a time; native owners are rulers.
+kehillah_bc_taker_trigger = {
+	is_adult = yes
+	is_alive = yes
+	is_imprisoned = no
+	NOT = { has_variable = kehillah_bc_job_library }
+	OR = {
+		government_has_flag = government_is_merchant
+		government_has_flag = government_is_landless_adventurer
+	}
+	exists = location
+}
+
+kehillah_bc_candidate_in_range_trigger = {
+	trigger_if = { limit = { is_ai = yes } is_travelling = no }
+	kehillah_bc_taker_trigger = yes
+	NOT = { this = scope:kehillah_bc_buyer }
+	scope:kehillah_bc_lib = { NOT = { is_target_in_variable_list = { name = kehillah_bc_offered_characters target = prev } } }
+	OR = {
+		AND = {
+			government_has_flag = government_is_merchant
+			location = { squared_distance = { target = scope:kehillah_bc_seat value <= squared_distance_large } }
+		}
+		AND = {
+			government_has_flag = government_is_landless_adventurer
+			location = { squared_distance = { target = scope:kehillah_bc_seat value <= 22500 } }
+		}
+	}
+}
+
+kehillah_bc_slot_buyable_trigger = {
+	has_variable = kehillah_bm_work_$N$
+	kehillah_bm_available_funds_value >= kehillah_bm_price_$N$_value
+	var:kehillah_bm_library = {
+		holder = prev
+		NOT = { is_target_in_variable_list = { name = kehillah_library_works target = prev.var:kehillah_bm_work_$N$ } }
+	}
+	kehillah_bc_slot_allowed_trigger = { N = $N$ }
+}
+# Contract scope. Never rely on the original employer remaining the title holder.
+kehillah_bc_offer_current_trigger = {
+	has_variable = kehillah_bc_library
+	has_variable = kehillah_bc_serial
+	var:kehillah_bc_library = {
+		has_variable = kehillah_bm_request_pending
+		var:kehillah_bc_phase = 1
+		var:kehillah_bc_serial = prev.var:kehillah_bc_serial
+		var:kehillah_bc_expires > current_date
+	}
+}
+# Taker scope. All delayed search/travel callbacks revalidate their job identity.
+kehillah_bc_job_current_trigger = {
+	has_variable = kehillah_bc_job_library
+	has_variable = kehillah_bc_job_serial
+	var:kehillah_bc_job_library = {
+		has_variable = kehillah_bm_request_pending
+		var:kehillah_bc_phase = 2
+		var:kehillah_bc_job_deadline > current_date
+		var:kehillah_bc_serial = prev.var:kehillah_bc_job_serial
+		var:kehillah_bc_taker = prev
+	}
+}
+
+# An event's captured identity must also match: a character can take another job
+# before an abandoned job's delayed callback reaches them.
+kehillah_bc_job_callback_current_trigger = {
+	kehillah_bc_job_current_trigger = yes
+	exists = scope:kehillah_bc_job_event_library
+	exists = scope:kehillah_bc_job_event_serial
+	var:kehillah_bc_job_library = scope:kehillah_bc_job_event_library
+	var:kehillah_bc_job_serial = scope:kehillah_bc_job_event_serial
+}

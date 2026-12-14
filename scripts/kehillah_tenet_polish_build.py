@@ -1,4 +1,4 @@
-"""Build one-time solidarity migration and starting-tenet familiarity.
+﻿"""Build one-time solidarity migration and starting-tenet familiarity.
 
 Faith status and personal knowledge are different 1.20 systems. History owns
 new-game statuses; this generator seeds familiarity only with teachings whose
@@ -30,17 +30,8 @@ def build():
                         f"                limit = {{ main_rite = {{ has_tenet_status = {{ tenet = {tenet} status = unknown }} }} }}",
                         f"                set_tenet_status = {{ tenet = tenet:{tenet} status = {status} }}", "            }"]
         out += ["        }"]
-    for old, new in (("tenet_kehillah_geonut", "tenet_religious_legal_pronouncements"),
-                     ("tenet_kehillah_pilpul", "tenet_kehillah_scholarly_study"),
-                     ("tenet_kehillah_minhag_avoteinu", COVENANT)):
-        out += ["        religion:judaism_religion = { every_faith = { every_faith_rite = {",
-                f"            if = {{ limit = {{ rite_has_tenet = {old} }}",
-                f"                remove_rite_tenet = {old}",
-                f"                if = {{ limit = {{ NOT = {{ rite_has_tenet = {new} }} }} add_rite_tenet = {new} }}"]
-        for fallback in ("tenet_kehillah_scholarly_study", COVENANT, "tenet_literalism", "tenet_adaptive"):
-            if fallback != new:
-                out += [f"                else_if = {{ limit = {{ NOT = {{ rite_has_tenet = {fallback} }} }} add_rite_tenet = {fallback} }}"]
-        out += ["            }", "        } } }"]
+    # 2026-12-11: the Ge'onut, Pilpul and Minhag Avoteinu migrations were removed with
+    # the retired tenets themselves (see kehillah_faith_revision_build.py).
     out += ["        religion:judaism_religion = {", "            every_faith = {",
             "                kehillah_sefer_quiet_rite_messages_effect = yes",
             "                if = {",
@@ -85,7 +76,6 @@ def build():
             "        }",
             "        every_living_character = {", "            if = {",
             "                limit = { is_jewish_character_trigger = yes }",
-            "                kehillah_faith_revision_personal_effect = yes",
             "                if = {", "                    limit = { has_personal_tenet = tenet_communal_identity }",
             "                    remove_personal_tenet = tenet_communal_identity", "                    if = {",
             f"                        limit = {{ NOT = {{ has_personal_tenet = {COVENANT} }} }}",

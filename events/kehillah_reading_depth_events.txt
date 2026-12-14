@@ -1,0 +1,123 @@
+﻿namespace = kehillah_depth
+
+# Mastery depth, 2026-12-12 (docs/spec/2026-12-12-mastery-depth-and-lineages.md).
+#
+# kehillah_depth.0001 -- BEYOND YOUR TEACHERS (spec section 4)
+# A reader takes a step of depth past his rite's frontier on a core text:
+# no one of his rite has read it so deep. He founds a school, and he may set
+# the reading down in writing (the 12-10 pioneer's commentary offer).
+# Fired from kehillah_depth_step_effect with var:kehillah_reading_pioneer_offer
+# (the reading's id) and var:kehillah_reading_pioneer_work.
+#
+# kehillah_depth.0003 -- THE STUDENT GOES FURTHER (spec section 5)
+# A talmid takes a step past his rebbe's own depth. Fired on the rebbe with
+# scope:kehillah_depth_talmid. A generous teacher is honoured by it; a proud
+# one hears it as a break with what he taught.
+
+kehillah_depth.0001 = {
+	type = character_event
+	title = kehillah_depth.0001.t
+	desc = kehillah_depth.0001.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	trigger = {
+		has_variable = kehillah_reading_pioneer_offer
+		has_variable = kehillah_reading_pioneer_work
+	}
+
+	option = {
+		name = kehillah_depth.0001.a
+		set_variable = { name = kehillah_reading_pioneer value = var:kehillah_reading_pioneer_offer }
+		custom_tooltip = kehillah_depth.0001.a.tt
+		kehillah_reading_pioneer_spark_effect = yes
+		ai_chance = { base = 90 }
+	}
+	option = {
+		name = kehillah_depth.0001.b
+		add_learning_lifestyle_xp = kehillah_depth_teaching_lifestyle_xp
+		ai_chance = { base = 10 }
+	}
+	after = {
+		remove_variable = kehillah_reading_pioneer_offer
+		remove_variable = kehillah_reading_pioneer_work
+	}
+}
+
+kehillah_depth.0003 = {
+	type = character_event
+	title = kehillah_depth.0003.t
+	desc = kehillah_depth.0003.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:kehillah_depth_talmid
+		animation = thinking
+	}
+	trigger = {
+		exists = scope:kehillah_depth_talmid
+		scope:kehillah_depth_talmid = { is_alive = yes }
+	}
+
+	# "From all my students I have learned": a teacher is honoured by it.
+	option = {
+		name = kehillah_depth.0003.a
+		add_prestige = minor_prestige_gain
+		reverse_add_opinion = {
+			target = scope:kehillah_depth_talmid
+			modifier = kehillah_depth_rebbe_proud_opinion
+		}
+		scope:kehillah_depth_talmid = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_text_and_effect_good
+					title = kehillah_depth.0003.toast_proud.t
+					left_icon = root
+					custom_tooltip = kehillah_depth.0003.toast_proud.tt
+				}
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = { add = 40 has_trait = humble }
+			modifier = { add = 20 has_trait = patient }
+			modifier = { add = -50 has_trait = arrogant }
+			modifier = { add = -30 has_trait = stubborn }
+		}
+	}
+	# He has strayed from what I taught him.
+	option = {
+		name = kehillah_depth.0003.b
+		add_opinion = {
+			target = scope:kehillah_depth_talmid
+			modifier = kehillah_depth_strayed_opinion
+		}
+		scope:kehillah_depth_talmid = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_text_and_effect_bad
+					title = kehillah_depth.0003.toast_strayed.t
+					left_icon = root
+					custom_tooltip = kehillah_depth.0003.toast_strayed.tt
+				}
+			}
+		}
+		ai_chance = {
+			base = 15
+			modifier = { add = 40 has_trait = arrogant }
+			modifier = { add = 20 has_trait = stubborn }
+			modifier = { add = 15 has_trait = zealous }
+		}
+	}
+	after = {
+		remove_variable = kehillah_depth_surpassed_method
+		remove_variable = kehillah_depth_surpassed_work
+	}
+}

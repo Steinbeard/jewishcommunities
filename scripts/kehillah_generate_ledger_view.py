@@ -186,8 +186,9 @@ def card_effect(order, works):
     out += ["\tif = {", "\t\tlimit = { exists = var:kehillah_ledger_card }"]
     first = True
 
-    def add(lst, g, ind):
-        return [f"{ind}if = {{", f"{ind}\tlimit = {{ {known(g)} }}",
+    def add(lst, g, ind, extra_condition=""):
+        conditions = " ".join(filter(None, [known(g), extra_condition]))
+        return [f"{ind}if = {{", f"{ind}\tlimit = {{ {conditions} }}",
                 f"{ind}\tadd_to_variable_list = {{ name = kehillah_ledger_card_{lst} target = flag:{g} }}",
                 f"{ind}\tset_variable = kehillah_ledger_card_has_{lst}", f"{ind}}}"]
 
@@ -206,9 +207,16 @@ def card_effect(order, works):
             body += [f"{i}every_in_list = {{", f"{i}\tvariable = kehillah_ledger_set_{w['corpus']}",
                      f"{i}\troot = {{ add_to_variable_list = {{ name = kehillah_ledger_card_set target = prev }} }}",
                      f"{i}}}", f"{i}set_variable = kehillah_ledger_card_has_set"]
-        for g in by_composer.get(w.get("composer_char"), []):
+        slug = w.get("composer_char")
+        for g in by_composer.get(slug, []):
             if g != f:
-                body += add("author", g, i)
+                character = catalog.AUTHOR_CHARACTERS[slug]
+                guards = [
+                    f"OR = {{ NOT = {{ has_global_variable = kehillah_wk_{key}_author }} "
+                    f"global_var:kehillah_wk_{key}_author ?= character:{character} }}"
+                    for key in (f, g) if catalog.writable_future(works[key])
+                ]
+                body += add("author", g, i, " ".join(guards))
         body += [f"{i}if = {{", f"{i}\tlimit = {{ has_global_variable = kehillah_wk_{f}_author }}",
                  f"{i}\tglobal_var:kehillah_wk_{f}_author = {{ save_scope_as = kehillah_ledger_card_author }}",
                  f"{i}\tkehillah_ledger_card_author_effect = yes", f"{i}}}"]

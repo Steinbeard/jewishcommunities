@@ -5,6 +5,67 @@
 # =====================================================================
 namespace = kehillah_review
 
+# A living author asks a reader who has already mastered their work.
+kehillah_review.0020 = {
+	type = character_event
+	title = kehillah_review.0020.t
+	desc = kehillah_review.0020.desc
+	theme = learning
+	left_portrait = { character = scope:kehillah_review_petitioner animation = personality_honorable }
+
+	trigger = { has_variable = kehillah_review_petition_work }
+
+	option = {
+		name = kehillah_review.0020.a
+		trigger = {
+			scope:kehillah_review_petitioner ?= { is_alive = yes }
+			kehillah_review_petition_valid_trigger = { MODE = haskamah WORK = var:kehillah_review_petition_work }
+		}
+		custom_tooltip = kehillah_review.0001.a.tt
+		kehillah_review_haskamah_dispatch_effect = { SOURCE = var:kehillah_review_petition_work }
+	}
+	option = { name = kehillah_review.0020.b }
+	after = { remove_variable = kehillah_review_petition_work }
+}
+
+# The Dayyan asks the community's leader for a public ban.
+kehillah_review.0021 = {
+	type = character_event
+	title = kehillah_review.0021.t
+	desc = kehillah_review.0021.desc
+	theme = faith
+	left_portrait = { character = scope:kehillah_review_petitioner animation = disapproval }
+
+	trigger = { has_variable = kehillah_review_petition_work }
+
+	option = {
+		name = kehillah_review.0021.a
+		trigger = {
+			government_has_flag = government_is_kehillah
+			kehillah_review_petition_valid_trigger = { MODE = cherem WORK = var:kehillah_review_petition_work }
+		}
+		custom_tooltip = kehillah_review.0002.a.tt
+		if = {
+			limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = var:kehillah_review_petition_work } }
+			kehillah_review_cherem_dispatch_effect = { SOURCE = var:kehillah_review_petition_work READ = read }
+		}
+		else = {
+			kehillah_review_cherem_dispatch_effect = { SOURCE = var:kehillah_review_petition_work READ = unread }
+		}
+	}
+	option = {
+		name = kehillah_review.0021.b
+		if = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				kehillah_review_petition_valid_trigger = { MODE = cherem WORK = var:kehillah_review_petition_work }
+			}
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_review_declined_cherem_stability }
+		}
+	}
+	after = { remove_variable = kehillah_review_petition_work }
+}
+
 # ---------------------------------------------------------------------
 # kehillah_review.0001 -- a haskamah. Root: the player (var:kehillah_review_work),
 # on mastering the book or from its page.

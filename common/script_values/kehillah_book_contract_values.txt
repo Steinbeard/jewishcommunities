@@ -1,0 +1,94 @@
+﻿# Buyer character scope: posted money is held on the library, never on its leader.
+kehillah_bc_budget_modest = { value = kehillah_sefer_price_major_value multiply = 1.5 round = yes }
+kehillah_bc_budget_generous = { value = kehillah_sefer_price_major_value multiply = 3 round = yes }
+kehillah_bc_budget_lavish = { value = kehillah_sefer_price_major_value multiply = 6 round = yes }
+kehillah_bc_finders_fee = {
+	value = var:kehillah_bc_budget
+	multiply = 0.05
+	max = var:kehillah_bc_escrow
+	round = yes
+}
+# Library title scope. Dates are stored as day values, as in vanilla.
+kehillah_bc_posted_offset = { value = 0 if = { limit = { has_variable = kehillah_bc_posted } value = var:kehillah_bc_posted subtract = current_date } }
+kehillah_bc_expiry_offset = { value = 0 if = { limit = { has_variable = kehillah_bc_expires } value = var:kehillah_bc_expires subtract = current_date } }
+kehillah_bc_escrow_value = { value = 0 if = { limit = { has_variable = kehillah_bc_escrow } add = var:kehillah_bc_escrow } }
+# Buyer scope; ordinary visits retain their existing funds check.
+kehillah_bm_available_funds_value = {
+	value = kehillah_communal_funds_value
+	if = {
+		limit = { has_variable = kehillah_bc_delivery }
+		add = var:kehillah_bm_library.kehillah_bc_escrow_value
+	}
+}
+# Taker character scope. The native random effect prints the actual chance.
+kehillah_bc_search_chance = {
+	value = 20
+	add = { value = learning multiply = 2 }
+	add = stewardship
+	if = { limit = { has_character_flag = kehillah_book_dealer } add = 20 }
+	min = 10
+	max = 90
+}
+kehillah_bc_accept_chance = {
+	value = 10
+	add = stewardship
+	if = { limit = { is_jewish_character_trigger = yes } add = 20 }
+	if = { limit = { has_character_flag = kehillah_book_dealer } add = 20 }
+	if = { limit = { location = { squared_distance = { target = scope:kehillah_bc_seat value <= squared_distance_medium } } } add = 20 }
+	if = { limit = { scope:kehillah_bc_lib.var:kehillah_bc_budget > gold } add = 15 }
+	max = 90
+}
+# Buyer scope, comparing the seller's Intrigue with the buyer's Learning.
+kehillah_bc_deception_chance = {
+	value = 50
+	add = { value = scope:kehillah_bm_dealer.intrigue multiply = 3 }
+	subtract = { value = learning multiply = 3 }
+	min = 5
+	max = 95
+}
+
+kehillah_bc_accepted_offset = { value = 0 if = { limit = { has_variable = kehillah_bc_accepted } value = var:kehillah_bc_accepted subtract = current_date } }
+kehillah_bc_delivery_deadline_offset = { value = 0 if = { limit = { has_variable = kehillah_bc_job_deadline } value = var:kehillah_bc_job_deadline subtract = current_date } }
+
+# 2026-12-13 (Daniel: "add a progress bar to the acquisition indicator"): the
+# bookcase plate's bar for an open merchant notice, 0 to 1, by stage. The
+# notice fills the first quarter as it ages toward its two-year deadline; a
+# contractor's search fills to 0.65 over a nominal 90 days (AI searches take
+# 60, a player's two or three rounds of 15-45); travelling is 0.75; the
+# fallback dealer's attempt 0.85; arrival and inspection full. Stages, not a
+# forecast: when the next stage starts is not known in advance.
+# Library title scope.
+kehillah_bc_progress_value = {
+	value = 0
+	if = {
+		limit = { var:kehillah_bc_phase ?= 1 }
+		value = 0
+		subtract = kehillah_bc_posted_offset
+		divide = 730
+		max = 1
+		multiply = 0.25
+	}
+	else_if = {
+		limit = { var:kehillah_bc_phase ?= 2 var:kehillah_bc_taker ?= { has_variable = kehillah_bc_ready } }
+		value = 0.75
+	}
+	else_if = {
+		limit = { var:kehillah_bc_phase ?= 2 }
+		value = 0
+		subtract = kehillah_bc_accepted_offset
+		divide = 90
+		max = 1
+		multiply = 0.4
+		add = 0.25
+	}
+	else_if = {
+		limit = { var:kehillah_bc_phase ?= 4 }
+		value = 0.85
+	}
+	else_if = {
+		limit = { has_variable = kehillah_bc_phase }
+		value = 1
+	}
+	min = 0
+	max = 1
+}

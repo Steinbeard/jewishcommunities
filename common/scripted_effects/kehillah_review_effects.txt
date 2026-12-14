@@ -53,6 +53,22 @@ kehillah_review_offer_haskamah_effect = {
 	if = {
 		limit = { kehillah_review_can_haskamah_$KEY$_trigger = yes }
 		if = {
+			limit = {
+				is_ai = no
+				NOT = { has_variable = kehillah_review_petition_work }
+				global_var:kehillah_wk_$KEY$_author ?= {
+					is_alive = yes
+					is_adult = yes
+					is_ai = yes
+					is_imprisoned = no
+					faith = prev.faith
+				}
+			}
+			set_variable = { name = kehillah_review_petition_work value = flag:$KEY$ days = 365 }
+			global_var:kehillah_wk_$KEY$_author = { save_scope_as = kehillah_review_petitioner }
+			trigger_event = { id = kehillah_review.0020 days = 1 }
+		}
+		else_if = {
 			limit = { is_ai = no }
 			set_variable = { name = kehillah_review_work value = flag:$KEY$ }
 			trigger_event = { id = kehillah_review.0001 days = 1 }
@@ -151,6 +167,41 @@ kehillah_review_unread_effect = {
 			}
 			kehillah_review_cherem_effect = { KEY = $KEY$ READ = unread }
 			change_global_variable = { name = kehillah_review_unread_this_year add = 1 }
+		}
+		kehillah_review_ask_for_cherem_effect = { KEY = $KEY$ }
+	}
+}
+
+# Scope: the yearly review pulse. A Dayyan asks his own leader about a recent book on their shelf.
+kehillah_review_ask_for_cherem_effect = {
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:$KEY$ }
+			holder ?= {
+				is_ai = no
+				government_has_flag = government_is_kehillah
+				primary_title = prev
+				kehillah_review_can_cherem_$KEY$_trigger = yes
+				kehillah_lib_standing_$KEY$ >= 2
+				NOR = {
+					has_variable = kehillah_review_petition_work
+					has_variable = kehillah_review_cherem_petition_cooldown
+					var:kehillah_review_cherem_last_petition ?= flag:$KEY$
+				}
+				cp:councillor_court_chaplain ?= {
+					is_alive = yes
+					faith = prev.faith
+					kehillah_review_objects_$KEY$_trigger = yes
+				}
+			}
+		}
+		holder = {
+			cp:councillor_court_chaplain = { save_scope_as = kehillah_review_petitioner }
+			set_variable = { name = kehillah_review_petition_work value = flag:$KEY$ days = 365 }
+			set_variable = { name = kehillah_review_cherem_petition_cooldown value = yes years = 4 }
+			set_variable = { name = kehillah_review_cherem_last_petition value = flag:$KEY$ years = 15 }
+			trigger_event = { id = kehillah_review.0021 days = 1 }
 		}
 	}
 }

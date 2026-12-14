@@ -1,0 +1,142 @@
+﻿# Seek New Books: merchants or our Sofer (docs/spec/2026-12-11-sofer-suggestions.md).
+namespace = kehillah_sofer_commission
+
+# The first screen, from the Seek New Books decision and the Library's book button.
+kehillah_sofer_commission.1 = {
+	type = character_event
+	title = kehillah_sofer_commission.1.t
+	desc = kehillah_sofer_commission.1.desc
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	immediate = {
+		kehillah_lib_resolve_own_library_effect = yes
+	}
+
+	option = {
+		name = kehillah_sofer_commission.1.merchant
+		trigger = {
+			NOT = { primary_title ?= { has_variable = kehillah_bm_request_pending } }
+			kehillah_bm_can_request_trigger = yes
+		}
+		show_as_unavailable = { NOT = { primary_title ?= { has_variable = kehillah_bm_request_pending } } }
+		trigger_event = kehillah_book_contract.10
+		ai_chance = {
+			base = 10
+			modifier = { add = 40 NOT = { kehillah_sf_can_commission_trigger = yes } }
+		}
+	}
+	option = {
+		name = kehillah_sofer_commission.1.review
+		trigger = { primary_title ?= { has_variable = kehillah_bm_request_pending } }
+		primary_title = { kehillah_bc_tick_effect = yes }
+		trigger_event = kehillah_book_contract.12
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = kehillah_sofer_commission.1.sofer
+		trigger = { kehillah_sf_can_commission_trigger = yes }
+		show_as_unavailable = { kehillah_employment_sofer_staffed_trigger = yes }
+		trigger_event = kehillah_sofer_commission.2
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_sofer_commission.1.none
+		ai_chance = { base = 1 }
+	}
+}
+
+# The Sofer's suggestions: copies of works held nearby, or a repair job.
+kehillah_sofer_commission.2 = {
+	type = character_event
+	title = kehillah_sofer_commission.2.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					NOT = { has_variable = kehillah_sf_work_1 }
+					NOT = { kehillah_sf_repair_available_trigger = yes }
+				}
+				desc = kehillah_sofer_commission.2.desc_nothing
+			}
+			desc = kehillah_sofer_commission.2.desc
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_sf_sofer animation = personality_rational }
+	immediate = {
+		kehillah_lib_resolve_own_library_effect = yes
+		random_court_position_holder = {
+			type = sofer_kehillah_position
+			save_scope_as = kehillah_sf_sofer
+		}
+		kehillah_sf_build_suggestions_effect = yes
+	}
+
+	option = {
+		name = kehillah_sofer_commission.2.copy_1
+		trigger = {
+			has_variable = kehillah_sf_work_1
+			custom_tooltip = { text = kehillah_sf_funds_tt kehillah_communal_funds_value >= kehillah_sf_job_cost_value }
+		}
+		show_as_unavailable = { has_variable = kehillah_sf_work_1 }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sf_job_cost_value }
+		custom_tooltip = kehillah_sf_copy_time_tt
+		hidden_effect = { kehillah_sf_start_copy_effect = { N = 1 } }
+		kehillah_sf_roll_quality_effect = yes
+		hidden_effect = { kehillah_sf_clear_effect = yes }
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = kehillah_sofer_commission.2.copy_2
+		trigger = {
+			has_variable = kehillah_sf_work_2
+			custom_tooltip = { text = kehillah_sf_funds_tt kehillah_communal_funds_value >= kehillah_sf_job_cost_value }
+		}
+		show_as_unavailable = { has_variable = kehillah_sf_work_2 }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sf_job_cost_value }
+		custom_tooltip = kehillah_sf_copy_time_tt
+		hidden_effect = { kehillah_sf_start_copy_effect = { N = 2 } }
+		kehillah_sf_roll_quality_effect = yes
+		hidden_effect = { kehillah_sf_clear_effect = yes }
+		ai_chance = { base = 10 }
+	}
+	option = {
+		name = kehillah_sofer_commission.2.copy_3
+		trigger = {
+			has_variable = kehillah_sf_work_3
+			custom_tooltip = { text = kehillah_sf_funds_tt kehillah_communal_funds_value >= kehillah_sf_job_cost_value }
+		}
+		show_as_unavailable = { has_variable = kehillah_sf_work_3 }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sf_job_cost_value }
+		custom_tooltip = kehillah_sf_copy_time_tt
+		hidden_effect = { kehillah_sf_start_copy_effect = { N = 3 } }
+		kehillah_sf_roll_quality_effect = yes
+		hidden_effect = { kehillah_sf_clear_effect = yes }
+		ai_chance = { base = 10 }
+	}
+	option = {
+		name = kehillah_sofer_commission.2.repair
+		trigger = {
+			kehillah_sf_repair_available_trigger = yes
+			custom_tooltip = { text = kehillah_sf_funds_tt kehillah_communal_funds_value >= kehillah_sf_job_cost_value }
+		}
+		show_as_unavailable = { kehillah_sf_repair_available_trigger = yes }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_sf_job_cost_value }
+		custom_tooltip = kehillah_sf_repair_tt
+		save_scope_value_as = { name = kehillah_sf_repair_budget value = kehillah_sf_repair_budget_value }
+		hidden_effect = {
+			var:kehillah_own_library = { kehillah_sf_repair_effect = yes }
+			kehillah_sf_clear_effect = yes
+		}
+		ai_chance = {
+			base = 20
+			modifier = { add = 60 var:kehillah_own_library ?= { variable_list_size = { name = kehillah_library_fragile value > 0 } } }
+		}
+	}
+	option = {
+		name = kehillah_sofer_commission.2.none
+		hidden_effect = { kehillah_sf_clear_effect = yes }
+		ai_chance = { base = 1 }
+	}
+}

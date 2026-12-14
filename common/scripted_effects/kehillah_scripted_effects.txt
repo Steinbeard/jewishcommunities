@@ -355,11 +355,14 @@ kehillah_record_quarter_effect = {
 				VAR = kq_burial_society
 				B1 = kehillah_burial_society_01
 			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_sofer_workshop
-				B1 = kehillah_sofer_workshop_01
-				B2 = kehillah_sofer_workshop_02
-			}
+			if = {
+                limit = { kehillah_sofer_facility_2_present_trigger = yes }
+                scope:kq_title = { set_variable = { name = kq_sofer_workshop value = 2 } }
+            }
+            else_if = {
+                limit = { kehillah_sofer_facility_1_present_trigger = yes }
+                scope:kq_title = { set_variable = { name = kq_sofer_workshop value = 1 } }
+            }
 			kehillah_record_track_3_effect = {
 				VAR = kq_market_stalls
 				B1 = kehillah_market_stalls_01
@@ -596,11 +599,21 @@ kehillah_restore_quarter_effect = {
 				VAR = kq_burial_society
 				B1 = kehillah_burial_society_01
 			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_sofer_workshop
-				B1 = kehillah_sofer_workshop_01
-				B2 = kehillah_sofer_workshop_02
-			}
+			if = {
+                limit = { has_domicile_building_or_higher = kehillah_sofer_workshop_01 }
+                kehillah_restore_track_2_effect = {
+                    VAR = kq_sofer_workshop
+                    B1 = kehillah_sofer_workshop_01
+                    B2 = kehillah_sofer_workshop_02
+                }
+            }
+            else = {
+                kehillah_restore_track_2_effect = {
+                    VAR = kq_sofer_workshop
+                    B1 = kehillah_study_sofer_01
+                    B2 = kehillah_study_sofer_02
+                }
+            }
 			kehillah_restore_track_3_effect = {
 				VAR = kq_market_stalls
 				B1 = kehillah_market_stalls_01
@@ -987,10 +1000,6 @@ kehillah_worms_developed_start_effect = {
 			limit = { NOT = { has_domicile_building_or_higher = kehillah_mikvah_01 } }
 			add_domicile_building = kehillah_mikvah_01
 		}
-		if = {
-			limit = { NOT = { has_domicile_building_or_higher = kehillah_sofer_workshop_01 } }
-			add_domicile_building = kehillah_sofer_workshop_01
-		}
 
 		# --- EXTERNAL SLOTS: all six freestanding families, one each.
 		# Six families, six slots -- flat base_external_slots = 6 from
@@ -1001,6 +1010,11 @@ kehillah_worms_developed_start_effect = {
 			limit = { NOT = { has_domicile_building_or_higher = kehillah_beit_midrash_01 } }
 			add_domicile_building = kehillah_beit_midrash_01
 		}
+		if = {
+			limit = { NOT = { kehillah_sofer_facility_1_present_trigger = yes } }
+			add_domicile_building = kehillah_study_sofer_01
+		}
+
 		if = {
 			limit = { NOT = { has_domicile_building_or_higher = kehillah_countinghouse_01 } }
 			add_domicile_building = kehillah_countinghouse_01

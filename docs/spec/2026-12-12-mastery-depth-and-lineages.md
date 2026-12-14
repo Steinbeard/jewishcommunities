@@ -1,11 +1,12 @@
 # Mastery depth, the rite's frontier, and teaching lineages
 
-**Status: Proposal, 2026-12-12. Not built. Direction agreed in discussion with Daniel (he likes
-mastery depth and wants teacher–student relationships to matter for readings); the numbers and
-the open questions at the end are not settled. Revised the same day: depth has no hard cap;
-teachers, commentaries and tools are aids that raise the chance, and can be bad (section 2).
-Revised again the same day: core texts follow standing, not a fixed list, and a book can be
-received into a rite's canon (section 1); a full UI section (section 8).** This is an addendum to
+**Status: Steps 0–5 built 2026-12-12 (Daniel: "Please implement"), source-checked and xTiger-clean,
+not yet live-tested; see "Build record" at the end for what was built, what departs from the
+text above, and what is deferred (controversies, canonization at the Synod). Proposal text
+first written 2026-12-12; revised the same day: depth has no hard cap; teachers, commentaries
+and tools are aids that raise the chance, and can be bad (section 2); core texts follow
+standing, not a fixed list, and a book can be received into a rite's canon (section 1); a full
+UI section (section 8).** This is an addendum to
 [Reading traditions](2026-12-10-reading-traditions.md) and its 2026-12-11 tenet revision. It
 supersedes, in that document:
 
@@ -265,6 +266,17 @@ holds it, the tradition is lost. This is rare, but it should be possible.
 
   This replaces the 12-10 pioneer event, which fired only when a rite did not hold a reading at
   all. Pioneering is now incremental: it can happen in a reading your rite has always held.
+
+**Addendum 2026-12-13: a floor from the rite's own tradition.** Daniel, seeing Rashi's first
+Iyyun step on Nashim marked as deeper than anyone in his rite had gone: "you expect me to believe
+Rashi is the first Ashkenazi person to become acquainted with Iyyun on the Talmud?" Generations
+studied a held reading without leaving a recorded master. So a third source joins the two above:
+
+- a reading the rite holds (state 2) has a frontier of at least 1 (Acquainted);
+- a reading central to the rite (state 3) has a frontier of at least 2 (Versed).
+
+Masters and carrier commentaries still raise it from there. It is built in
+`kehillah_depth_frontier_base_<work>_<reading>` by `scripts/kehillah_reading_depth.py`.
 
 ### Peshat for Rabbanites
 
@@ -579,3 +591,81 @@ becomes "Study Torah · Peshat, toward Learned".
 
 Each step ships with its debug event and a clean xTiger run, and stays out of the succession and
 government-law code.
+
+## Build record (2026-12-12)
+
+Built in one pass, steps 0–5 of the build order, on top of the uncommitted 12-09/12-10 reading
+system. Source-checked, xTiger-clean on every touched file, **not live-tested**: the checklist is
+[docs/testing/2026-12-12-mastery-depth-test-checklist.md](../testing/2026-12-12-mastery-depth-test-checklist.md).
+
+**Where it lives:**
+- Generator: `scripts/kehillah_reading_depth.py`, called from `write_methods`
+  (`kehillah_mastery_methods.py`) and from the three chance generators in
+  `kehillah_library_catalog.py` (`core_lines`). Output goes into the existing
+  `kehillah_mastery_methods_generated_*` files.
+- Hand-written: `kehillah_reading_depth_values.txt` (all the numbers), `_triggers.txt`,
+  `_effects.txt`, `_interactions.txt`, `_opinions.txt`, `events/kehillah_reading_depth_events.txt`,
+  `events/kehillah_reading_depth_debug_events.txt`, `kehillah_reading_depth_l_english.yml`.
+
+**What was built:**
+1. **Core by standing.** `kehillah_reading_<w>_core_trigger` = standing ≥ 9 in the reader's
+   rite, for every work with a reading profile (44 works, not only the 14 the old
+   `is_core()` listed). A Synod can raise one by setting the rite variable `kehillah_canon_<w>`,
+   which the standing values read as Foundational; nothing sets it yet (step 7).
+2. **Depth and the odds.** Depth 0–5 per (work, reading), legacy masteries count 1. On a core
+   text the preparation is capped at `kehillah_depth_prep_ceiling` (35, genius 45), the 12-09 aid
+   ceilings and aid bonuses switch off, and the chance gets named breakdown lines: depth held,
+   past the frontier, rebbe or best teacher, best commentary (by name), tools, received
+   tradition, teaching insight, genius, chavruta. Reach falloff is full / half / quarter / none;
+   negative quality counts in full.
+3. **Commentaries.** Quality is set by the commentary's standing in the reader's rite
+   (Authoritative +12 … Banned −8) plus a per-work bonus (Rashi, Tosafot, Ibn Ezra, Rabbenu
+   Hananel); a shelved, unmastered one counts 0.6. Reach comes from `GUIDE_DEPTH`. Translations
+   (Onkelos, Targum Jonathan, the Samaritan Targum) moved from guides to tools.
+4. **Commentaries written in play.** The book stores its author's depth on the target and a
+   quality from his Learning and traits; a reader who masters it keeps the best such guide's
+   quality and depth (`kehillah_wguide_q/d_<w>_<m>`). The deepest written commentary also sets a
+   floor under every rite's frontier. *Simplification:* that floor ignores the book's standing in
+   each rite.
+5. **The frontier.** A rite variable per (work, reading), recomputed yearly: reset to the deepest
+   carrier commentary at Esteemed or higher, then raised by every living master. Crossing it
+   moves it at once, founds a school (`kehillah_school` = self) and, for a player, fires
+   **Beyond Your Teachers** (`kehillah_depth.0001`), which carries the 12-10 pioneer's
+   commentary offer. The old pioneer event (`kehillah_reading.0001`, on a rite reading state of
+   Unknown or Emerging) is no longer fired.
+6. **Rebbe and talmid.** Uses the existing yeshiva relations. A rebbe is "here" when he shares
+   the talmid's court or heads or sits at his yeshiva or the library he is visiting. Then his
+   line replaces the best-teacher line, good or bad. Each step taught records a received
+   tradition, gives the rebbe teaching insight (spent on his next step) and Learning lifestyle
+   experience, and passes on his school. A talmid going past his rebbe's own depth fires **The
+   Student Goes Further** (`kehillah_depth.0003`) on the rebbe: proud or "strayed". New
+   interactions: **Ask to Become His Talmid** and **Leave Your Rebbe**.
+7. **Rewards.** A step of depth on a text already mastered pays the first-mastery XP ladder,
+   Piety and Fulfillment instead of the reread's token amounts, with its own result line.
+8. **Peshat is Rabbanite.** `kehillah_reading_known_pshat_trigger` is true in any Rabbanite rite.
+   *Knock-on fix:* a Rabbanite's Torah commentary used to be Peshat whenever he knew Peshat; it is
+   now Peshat only when his Peshat on the Torah is deeper than his Midrash (or he pioneered it).
+9. **Seeds (1066).** Isaac ha-Levi (Worms) and Isaac ben Judah (Mainz): Iyyun 3 on Moed, Nashim
+   and Nezikin and Midrash 3 on the Torah, each heading a school. Rashi: Torah Midrash 2 and
+   Peshat 1, Nashim Iyyun 2, talmid of both, with their Iyyun and Midrash as received
+   traditions. So Ashkenaz's Torah Peshat frontier starts at Rashi's own 1, and his second step
+   in Peshat crosses it.
+10. **UI.** Library rows: each reading name carries its depth digit (green when you pioneered
+    it); its tooltip adds your depth, your rite's deepest and whether you went further. Book
+    cards: an **Aids** row (teacher, commentary and tools as quality words). Course options:
+    "Depth: Versed → Learned", and a line when the step goes past the frontier.
+
+**Deferred, and why:**
+- **Controversy trigger (step 6):** needs the tension table (open question 4).
+- **Canonization at the Synod (step 7):** the standing hook exists (`kehillah_canon_<w>`); the
+  motion, its requirements (open question 8) and canonized books gaining commentary readings
+  are not built.
+- **UI still to do:** the pip track and ▲ frontier widget, seals for tool books, shelf ribbons,
+  the Frontier view, toasts to other players of the rite when a frontier moves, and the
+  character tooltip's "of the school of …". The data for each is in place (values above).
+- **Seeds for 867 and 1178**, and for old saves' named scholars (open question 6).
+- **Opinion between members of one school**, distance teaching (open question 2), hidden quality
+  (open question 3).
+
+**Watch:** the generated values file grew from about 1.9 MB to about 3.7 MB. Boot memory and time
+should be checked in the first live test.

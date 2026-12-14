@@ -6,8 +6,7 @@ through contracts that merchants and adventurers see as contracts, and to model 
 wants a common or an obscure book. This document **supersedes section 9 (slice 3, player
 merchants)** of the book-merchants spec. Slice 1 (dealer visits) stays, and becomes the fallback
 here. Slice 2 (redeeming looted books) is unchanged. **Section 7 was decided by Daniel on 2026-12-07**
-(the section records his decisions and the proposed details). Nothing here is approved for
-building until Daniel approves it. ROADMAP stays authoritative for status.
+(the section records his decisions and the proposed details). Daniel approved the full contract flow on 2026-12-09 ("Please complete the whole contract flow"). ROADMAP stays authoritative for status.
 
 ## 1. What was checked, 2026-12-07
 
@@ -247,6 +246,13 @@ just personal money"):
 
 ## 10. Build order once approved
 
+**2026-12-08 flow amendment (Daniel: "Could you implement this?"):** an ordinary
+requested-dealer route now bridges the scholarly unlock, with a Library alert
+destination and hidden scholarly actions until unlocked. It reuses dealer visits
+and has no upfront payment; the native contracts and budgets below remain proposed.
+See [implementation and explicit scope](../implementation/2026-12-08-book-acquisition-flow.md).
+This supersedes section 7.5's greyed-out acquisition-page presentation.
+
 1. The live check from §1 (merchants without the DLC).
 2. The contract type, posting decision, status line, AI offering and acceptance, and the expiry
    fallback (§3, §4 without the search events, §6). The haul (§5) uses slice 1's stock code with
@@ -300,3 +306,16 @@ file); live test unrun, see
   page still opens, so the greyed-out button can explain the unlock. **Departures, for
   conservatism:** landed Jewish rulers are not gated (they have no Keeper of Books office); the AI's
   `kehillah_acquire_torah_work_decision` is not gated until contracts give the AI another route.
+
+## Addendum 2026-12-10: one taker, one copy
+
+Daniel, 2026-12-10: "only be able to buy one book, and only one person should be able to respond
+to your open contract." Built, not yet live-tested:
+
+- **One taker.** AI candidates no longer accept the moment their offer is made. After every
+  offer exists, `kehillah_bc_offer_effect` lets at most one AI accept; the accepting contract
+  invalidates the rest, as before. A player's offer is still a message they may accept.
+- **One copy.** A contract delivery ends after one purchase (`kehillah_bm_after_buy_effect`);
+  the AI's settle loop stops after one too. The buy option says so (`kehillah_bc_one_copy_tt`).
+  Unspent escrow is refunded through the existing settle step. Ordinary dealer visits still
+  sell several books.

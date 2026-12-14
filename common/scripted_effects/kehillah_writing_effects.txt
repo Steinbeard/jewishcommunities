@@ -65,6 +65,40 @@ kehillah_spark_option_hint_effect = {
 	custom_tooltip = kehillah_spark_used_up_tt
 }
 
+# Scope: the author, after genre and form have been selected.
+kehillah_writing_set_manuscript_language_and_target_effect = {
+	if = {
+		limit = { var:kehillah_book_genre ?= flag:talmudics knows_language = language_aramaic }
+		set_variable = { name = kehillah_book_lang value = flag:aramaic }
+	}
+	else = { set_variable = { name = kehillah_book_lang value = flag:hebrew } }
+	if = {
+		limit = { var:kehillah_writing_form ?= flag:responsa kehillah_has_good_bet_din_memory_trigger = yes }
+		set_variable = { name = kehillah_book_bet_din_inspiration value = yes }
+	}
+	if = {
+		limit = { var:kehillah_writing_form ?= flag:torah }
+		set_variable = { name = kehillah_book_comment_on value = flag:work_tanakh_torah }
+	}
+	else_if = {
+		limit = { var:kehillah_writing_form ?= flag:midrash }
+		set_variable = { name = kehillah_book_comment_on value = flag:work_genesis_rabbah }
+	}
+	else_if = {
+		limit = { var:kehillah_writing_form ?= flag:talmud }
+		if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nezikin } } set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_nezikin } }
+		else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nashim } } set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_nashim } }
+		else = { set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_moed } }
+	}
+	else_if = {
+		limit = { var:kehillah_writing_form ?= flag:yerushalmi }
+		if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nezikin } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_nezikin } }
+		else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_zeraim } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_zeraim } }
+		else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nashim } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_nashim } }
+		else = { set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_moed } }
+	}
+}
+
 kehillah_writing_start_effect = {
 	remove_variable = kehillah_writing_pending
 	# 2026-11-24 fix (Daniel: a scheme "ended without notifying me"): a second
@@ -86,36 +120,7 @@ kehillah_writing_start_effect = {
 		set_variable = { name = kehillah_writing_recent value = yes days = 365 }
 		set_variable = { name = kehillah_writing_phase value = 0 }
 		set_variable = { name = kehillah_book_tally value = kehillah_writing_start_quality_value }
-		if = {
-			limit = { var:kehillah_book_genre ?= flag:talmudics knows_language = language_aramaic }
-			set_variable = { name = kehillah_book_lang value = flag:aramaic }
-		}
-		else = { set_variable = { name = kehillah_book_lang value = flag:hebrew } }
-		if = {
-			limit = { var:kehillah_writing_form ?= flag:responsa kehillah_has_good_bet_din_memory_trigger = yes }
-			set_variable = { name = kehillah_book_bet_din_inspiration value = yes }
-		}
-		if = {
-			limit = { var:kehillah_writing_form ?= flag:torah }
-			set_variable = { name = kehillah_book_comment_on value = flag:work_tanakh_torah }
-		}
-		else_if = {
-			limit = { var:kehillah_writing_form ?= flag:midrash }
-			set_variable = { name = kehillah_book_comment_on value = flag:work_genesis_rabbah }
-		}
-		else_if = {
-			limit = { var:kehillah_writing_form ?= flag:talmud }
-			if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nezikin } } set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_nezikin } }
-			else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nashim } } set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_nashim } }
-			else = { set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_moed } }
-		}
-		else_if = {
-			limit = { var:kehillah_writing_form ?= flag:yerushalmi }
-			if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nezikin } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_nezikin } }
-			else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_zeraim } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_zeraim } }
-			else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nashim } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_nashim } }
-			else = { set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_moed } }
-		}
+		kehillah_writing_set_manuscript_language_and_target_effect = yes
 		start_scheme = { type = kehillah_writing target_character = root }
 		trigger_event = { id = kehillah_writing.0011 days = 1 }
 	}

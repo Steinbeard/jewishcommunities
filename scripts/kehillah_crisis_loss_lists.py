@@ -95,7 +95,7 @@ def write_effects():
 
 
 def building_keys():
-    text = BUILDINGS.read_text(encoding="utf-8-sig")
+    text = (BUILDINGS.read_text(encoding="utf-8-sig") + "\n" + (BUILDINGS.parent / "kehillah_employment_buildings.txt").read_text(encoding="utf-8-sig"))
     return re.findall(r"^(kehillah_[a-z0-9_]+) = \{", text, flags=re.M)
 
 

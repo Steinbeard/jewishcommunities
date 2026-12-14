@@ -1,0 +1,99 @@
+﻿# Scope: an author and their prospective host. Keep guest and courtier
+# arrival on the same cooldown.
+kehillah_arrival_sefer_inspiration_effect = {
+	if = {
+		limit = {
+			$HOST$ = {
+				NOT = { any_courtier_or_guest = { inspiration ?= { has_inspiration_type = kehillah_sefer_inspiration } } }
+			}
+		}
+		kehillah_try_sefer_inspiration_effect = yes
+	}
+}
+
+kehillah_try_sefer_inspiration_effect = {
+	add_character_flag = { flag = kehillah_sefer_inspiration_checked days = 180 }
+	save_temporary_scope_as = kehillah_inspired_sefer_candidate
+	random = {
+		chance = kehillah_sefer_inspiration_roll_chance
+		kehillah_create_sefer_inspiration_effect = yes
+	}
+}
+
+kehillah_create_sefer_inspiration_effect = {
+	kehillah_choose_inspired_sefer_effect = yes
+	create_inspiration = kehillah_sefer_inspiration
+}
+
+kehillah_set_inspired_sefer_effect = {
+	set_variable = { name = kehillah_inspired_sefer_form value = flag:$FORM$ }
+	set_variable = { name = kehillah_inspired_sefer_genre value = flag:$GENRE$ }
+}
+
+# Scope: the author in the native completion callback. Book quality and
+# book content quality have already been rolled by the vanilla artifact effect.
+kehillah_catalogue_inspired_sefer_effect = {
+	set_variable = { name = kehillah_writing_form value = scope:kehillah_sefer_completed_form }
+	set_variable = { name = kehillah_book_genre value = scope:kehillah_sefer_completed_genre }
+	kehillah_writing_set_manuscript_language_and_target_effect = yes
+	if = {
+		limit = {
+			var:kehillah_book_lang ?= flag:hebrew
+			NOT = { knows_language = language_israelite }
+		}
+		set_variable = { name = kehillah_book_lang value = flag:vernacular }
+	}
+	if = {
+		limit = { scope:newly_created_artifact = { rarity = illustrious } }
+		set_variable = { name = kehillah_book_tier value = flag:illustrious }
+	}
+	else = {
+		set_variable = { name = kehillah_book_tier value = flag:famed }
+	}
+
+	# Patronage can fund the same historical works, but the author must
+	# qualify under the existing form, mastery and landmark requirements.
+	random = {
+		chance = kehillah_inspired_sefer_landmark_chance
+		kehillah_writing_select_landmark_effect = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = kehillah_book_named_work
+				kehillah_spark_ledger_slot_free_trigger = yes
+			}
+		}
+		scope:inspiration_sponsor = {
+			kehillah_lib_refresh_own_library_effect = yes
+			var:kehillah_own_library ?= {
+				save_scope_as = kehillah_sefer_patron_library
+			}
+		}
+		remove_variable = kehillah_sefer_book_library
+		kehillah_sefer_finish_written_work_effect = yes
+		scope:newly_created_artifact = {
+			set_variable = { name = kehillah_artifact_work value = root.var:kehillah_sefer_my_latest_work }
+			kehillah_writing_register_manuscript_effect = yes
+			kehillah_writing_set_landmark_artifact_identity_effect = yes
+		}
+		var:kehillah_sefer_book_library ?= { save_scope_as = kehillah_inspired_sefer_shelf }
+		kehillah_ledger_news_announce_effect = yes
+	}
+	remove_variable = kehillah_writing_form
+	remove_variable = kehillah_writing_landmark
+	remove_variable = kehillah_book_bet_din_inspiration
+	remove_variable = kehillah_book_genre
+	remove_variable = kehillah_book_comment_on
+	remove_variable = kehillah_book_lang
+	remove_variable = kehillah_book_tier
+}
+
+# Vanilla's generic inspiration events write their adjustments to the
+# author. Clear them when this project ends, including when it is abandoned.
+kehillah_clear_sefer_inspiration_quality_effect = {
+	remove_variable = artifact_quality
+	remove_variable = book_content_quality
+	remove_character_flag = fund_book_inspiration_event_cooldown
+	remove_character_flag = kehillah_inspired_sefer_reviewed
+}

@@ -1,0 +1,126 @@
+# Copy this file into the active CK3 user directory's run folder.
+# With the game paused, enter: run kehillah_rite_head_probe.txt
+# Results go to debug.log under KEHILLAH_RITE_HEAD_PROBE.
+root = {
+	hidden_effect = {
+		debug_log = "KEHILLAH_RITE_HEAD_PROBE BEGIN"
+		title:d_kehillah_gaonate.holder ?= {
+			save_scope_as = rite_probe_gaonate_holder
+			debug_log = "KEHILLAH_RITE_HEAD_PROBE override holder: [SCOPE.sC('rite_probe_gaonate_holder').GetNameNoTooltip]"
+		}
+		faith:rabbinic_faith = {
+			religious_head ?= {
+				save_scope_as = rite_probe_faith_head
+				debug_log = "KEHILLAH_RITE_HEAD_PROBE head of faith: [SCOPE.sC('rite_probe_faith_head').GetNameNoTooltip]"
+			}
+			every_faith_rite = { force_refresh_head_of_rite = yes }
+			every_faith_rite = {
+				save_scope_as = rite_probe_inspected
+				if = {
+					limit = { exists = head_of_rite }
+					head_of_rite = {
+						save_scope_as = rite_probe_native_head
+						debug_log = "KEHILLAH_RITE_HEAD_PROBE native head: [SCOPE.sC('rite_probe_native_head').GetNameNoTooltip]"
+						debug_log_scopes = yes
+						if = {
+							limit = {
+								faith = faith:rabbinic_faith
+								rite = scope:rite_probe_inspected
+								government_has_flag = government_is_kehillah
+								is_landed = no
+							}
+							if = {
+								limit = { NOT = { exists = scope:rite_probe_first_native } }
+								save_scope_as = rite_probe_first_native
+							}
+							else_if = {
+								limit = { NOT = { this = scope:rite_probe_first_native } }
+								save_scope_as = rite_probe_second_native
+							}
+						}
+					}
+				}
+				else = {
+					debug_log = "KEHILLAH_RITE_HEAD_PROBE native head: vacant"
+					debug_log_scopes = yes
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:rite_probe_second_native }
+			debug_log = "KEHILLAH_RITE_HEAD_PROBE NATIVE PASS: two distinct landless Kehillah heads serving their own rites"
+		}
+		else = {
+			debug_log = "KEHILLAH_RITE_HEAD_PROBE NATIVE NOT OBSERVED: fewer than two landless Kehillah heads serving their own rites in this save"
+		}
+
+		# Sample two living leaders of different rites from the existing registry.
+		# They are test data for storage, so the office's merit rules are irrelevant here.
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					is_alive = yes
+					is_landed = no
+					government_has_flag = government_is_kehillah
+					faith = faith:rabbinic_faith
+					exists = rite
+				}
+			}
+			holder = {
+				if = {
+					limit = { NOT = { exists = scope:rite_probe_candidate_a } }
+					save_scope_as = rite_probe_candidate_a
+					rite = { save_scope_as = rite_probe_a }
+				}
+				else_if = {
+					limit = {
+						NOT = { exists = scope:rite_probe_candidate_b }
+						NOT = { rite = scope:rite_probe_a }
+					}
+					save_scope_as = rite_probe_candidate_b
+					rite = { save_scope_as = rite_probe_b }
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:rite_probe_candidate_b }
+			debug_log = "KEHILLAH_RITE_HEAD_PROBE sample A: [SCOPE.sC('rite_probe_candidate_a').GetNameNoTooltip]"
+			debug_log = "KEHILLAH_RITE_HEAD_PROBE sample B: [SCOPE.sC('rite_probe_candidate_b').GetNameNoTooltip]"
+			debug_log_scopes = yes
+			scope:rite_probe_a = {
+				set_variable = { name = kehillah_rite_head_probe_holder value = scope:rite_probe_candidate_a days = 1 }
+			}
+			scope:rite_probe_b = {
+				set_variable = { name = kehillah_rite_head_probe_holder value = scope:rite_probe_candidate_b days = 1 }
+			}
+			if = {
+				limit = {
+					scope:rite_probe_a.var:kehillah_rite_head_probe_holder ?= scope:rite_probe_candidate_a
+					scope:rite_probe_b.var:kehillah_rite_head_probe_holder ?= scope:rite_probe_candidate_b
+				}
+				debug_log = "KEHILLAH_RITE_HEAD_PROBE STORAGE PASS: both rites return their own character"
+				scope:rite_probe_a = { remove_variable = kehillah_rite_head_probe_holder }
+				if = {
+					limit = {
+						NOT = { exists = scope:rite_probe_a.var:kehillah_rite_head_probe_holder }
+						scope:rite_probe_b.var:kehillah_rite_head_probe_holder ?= scope:rite_probe_candidate_b
+					}
+					debug_log = "KEHILLAH_RITE_HEAD_PROBE VACANCY PASS: clearing rite A leaves rite B's character in place"
+				}
+				else = {
+					debug_log = "KEHILLAH_RITE_HEAD_PROBE VACANCY FAIL: clearing rite A did not leave rite B intact"
+				}
+			}
+			else = {
+				debug_log = "KEHILLAH_RITE_HEAD_PROBE STORAGE FAIL: rite variables did not return both expected characters"
+				scope:rite_probe_a = { remove_variable = kehillah_rite_head_probe_holder }
+			}
+			scope:rite_probe_b = { remove_variable = kehillah_rite_head_probe_holder }
+		}
+		else = {
+			debug_log = "KEHILLAH_RITE_HEAD_PROBE STORAGE SKIPPED: no two registered landless Kehillah leaders of different Rabbinic rites"
+		}
+		debug_log = "KEHILLAH_RITE_HEAD_PROBE END"
+	}
+}

@@ -1,0 +1,233 @@
+﻿# Buyer scope; same physical-copy and price mechanics as an ordinary dealer visit.
+kehillah_bc_fill_haul_effect = {
+	kehillah_library_refresh_acquisition_candidates_effect = yes
+	kehillah_bm_fill_foundational_slot_effect = yes
+	clear_variable_list = kehillah_bc_pool
+	clear_variable_list = kehillah_bc_unrecorded_pool
+	clear_variable_list = kehillah_bc_regional_pool
+	clear_variable_list = kehillah_bc_rare_pool
+	clear_variable_list = kehillah_bc_study_pool
+	clear_variable_list = kehillah_bc_demand_pool
+	scope:kehillah_bm_lib = {
+		every_in_list = {
+			variable = kehillah_library_acquisition_candidates
+			save_scope_as = kehillah_bm_pick
+			scope:kehillah_bm_buyer = {
+				kehillah_bm_read_standing_effect = yes
+				kehillah_bm_count_holders_effect = yes
+				kehillah_bc_read_genre_effect = yes
+				remove_variable = kehillah_bc_regional_pick
+				if = {
+					limit = {
+						any_in_global_list = {
+							variable = kehillah_libraries
+							is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_pick }
+							holder ?= { kehillah_shares_minhag_region_trigger = { OTHER = scope:kehillah_bm_buyer } }
+						}
+					}
+					set_variable = kehillah_bc_regional_pick
+				}
+				if = {
+					limit = {
+						var:kehillah_bm_pick_standing > 1
+						OR = {
+							var:kehillah_bm_pick_holders > 0
+							scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 4 NOT = { has_variable = kehillah_bc_fallback } }
+						}
+						OR = {
+							AND = { var:kehillah_bm_pick_holders >= kehillah_bm_common_holders has_variable = kehillah_bc_regional_pick }
+							scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 2 NOT = { has_variable = kehillah_bc_fallback } }
+						}
+					}
+					add_to_variable_list = { name = kehillah_bc_pool target = scope:kehillah_bm_pick }
+					if = { limit = { var:kehillah_bm_pick_holders = 0 } add_to_variable_list = { name = kehillah_bc_unrecorded_pool target = scope:kehillah_bm_pick } }
+					if = { limit = { var:kehillah_bm_pick_standing >= 8 } add_to_variable_list = { name = kehillah_bc_demand_pool target = scope:kehillah_bm_pick } }
+					if = { limit = { var:kehillah_bm_pick_holders < kehillah_bm_common_holders } add_to_variable_list = { name = kehillah_bc_rare_pool target = scope:kehillah_bm_pick } }
+					if = {
+						limit = {
+							any_in_global_list = {
+								variable = kehillah_libraries
+								is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_pick }
+								holder ?= { kehillah_shares_minhag_region_trigger = { OTHER = scope:kehillah_bm_buyer } }
+							}
+						}
+						add_to_variable_list = { name = kehillah_bc_regional_pool target = scope:kehillah_bm_pick }
+					}
+					if = {
+						limit = {
+							OR = {
+								AND = { var:kehillah_bc_pick_genre = 1 scope:kehillah_bm_lib = { var:kehillah_yeshiva_specialization ?= flag:parshanut } }
+								AND = { var:kehillah_bc_pick_genre = 2 scope:kehillah_bm_lib = { var:kehillah_yeshiva_specialization ?= flag:talmudics } }
+								AND = { var:kehillah_bc_pick_genre = 3 scope:kehillah_bm_lib = { var:kehillah_yeshiva_specialization ?= flag:machshavah } }
+							}
+						}
+						add_to_variable_list = { name = kehillah_bc_study_pool target = scope:kehillah_bm_pick }
+					}
+				}
+			}
+		}
+	}
+	kehillah_bc_fill_slot_effect = { N = 1 }
+	kehillah_bc_fill_slot_effect = { N = 2 }
+	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 2 } } kehillah_bc_fill_slot_effect = { N = 3 } }
+	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 4 } } kehillah_bc_fill_slot_effect = { N = 4 } }
+	kehillah_bc_condition_effect = { N = 1 }
+	kehillah_bc_condition_effect = { N = 2 }
+	kehillah_bc_condition_effect = { N = 3 }
+	kehillah_bc_condition_effect = { N = 4 }
+	# The search replaces buyer-side haggling on a commissioned haul.
+	set_variable = kehillah_bm_haggled
+	set_variable = { name = kehillah_bm_haggle value = 0 }
+	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 3 } } set_variable = { name = kehillah_bm_haggle value = 1 } }
+	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality <= 1 } } set_variable = { name = kehillah_bm_haggle value = -1 } }
+	if = {
+		limit = { scope:kehillah_bm_lib = { var:kehillah_bc_taker ?= { has_variable = kehillah_bc_dishonest } } has_variable = kehillah_bm_work_1 }
+		random = {
+			chance = kehillah_bc_deception_chance
+			# One falsely described copy: expose immediately on a failed check.
+			set_variable = { name = kehillah_bc_false_copy value = scope:kehillah_bm_lib.var:kehillah_bc_taker.var:kehillah_bc_dishonest }
+			set_variable = { name = kehillah_bm_cond_1 value = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = kehillah_bc_false_copy } }
+			scope:kehillah_bm_lib = {
+				if = { limit = { has_variable = kehillah_bc_fraud_due } kehillah_bc_expose_fraud_effect = yes }
+				set_variable = kehillah_bc_fraud_caught
+				set_variable = { name = kehillah_bc_fraud_due value = current_date }
+				set_variable = { name = kehillah_bc_fraud_seller value = scope:kehillah_bm_dealer }
+				set_variable = { name = kehillah_bc_fraud_type value = 0 }
+				kehillah_bc_expose_fraud_effect = yes
+			}
+			custom_tooltip = kehillah_bc_fraud_caught_tt
+		}
+	}
+}
+
+# 2026-12-11: merchants lean rare and distant; nearby works are the Sofer's
+# (docs/spec/2026-12-11-sofer-suggestions.md). Regional 60 -> 20, rare 10 -> 40.
+# Bias by separate pools, then choose a work uniformly within that pool. No
+# hard-coded titles, duplicate slots, or future/banned books enter any pool.
+kehillah_bc_fill_slot_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_bm_work_$N$ } has_variable_list = kehillah_bc_pool }
+		random_list = {
+			20 = { random_in_list = { variable = kehillah_bc_pool save_scope_as = kehillah_bm_pick } }
+			20 = {
+				trigger = { has_variable_list = kehillah_bc_regional_pool }
+				random_in_list = { variable = kehillah_bc_regional_pool save_scope_as = kehillah_bm_pick }
+			}
+			10 = {
+				trigger = { has_variable_list = kehillah_bc_demand_pool }
+				modifier = { factor = 8 scope:kehillah_bm_lib = { var:kehillah_bc_leaning = 1 } }
+				random_in_list = { variable = kehillah_bc_demand_pool save_scope_as = kehillah_bm_pick }
+			}
+			40 = {
+				trigger = { has_variable_list = kehillah_bc_rare_pool }
+				modifier = { factor = 8 scope:kehillah_bm_lib = { var:kehillah_bc_leaning = 2 } }
+				random_in_list = { variable = kehillah_bc_rare_pool save_scope_as = kehillah_bm_pick }
+			}
+			10 = {
+				trigger = { has_variable_list = kehillah_bc_study_pool }
+				modifier = { factor = 8 scope:kehillah_bm_lib = { var:kehillah_bc_leaning = 3 } }
+				random_in_list = { variable = kehillah_bc_study_pool save_scope_as = kehillah_bm_pick }
+			}
+		}
+		kehillah_bm_read_standing_effect = yes
+		kehillah_bm_count_holders_effect = yes
+		kehillah_bm_accept_pick_effect = { N = $N$ }
+		if = {
+			limit = { var:kehillah_bm_pick_holders = 0 }
+			every_in_list = {
+				variable = kehillah_bc_unrecorded_pool
+				save_scope_as = kehillah_bc_unrecorded_pick
+				scope:kehillah_bm_buyer = {
+					remove_list_variable = { name = kehillah_bc_pool target = scope:kehillah_bc_unrecorded_pick }
+					remove_list_variable = { name = kehillah_bc_regional_pool target = scope:kehillah_bc_unrecorded_pick }
+					remove_list_variable = { name = kehillah_bc_rare_pool target = scope:kehillah_bc_unrecorded_pick }
+					remove_list_variable = { name = kehillah_bc_study_pool target = scope:kehillah_bc_unrecorded_pick }
+					remove_list_variable = { name = kehillah_bc_demand_pool target = scope:kehillah_bc_unrecorded_pick }
+				}
+			}
+			clear_variable_list = kehillah_bc_unrecorded_pool
+		}
+		remove_list_variable = { name = kehillah_bc_pool target = scope:kehillah_bm_pick }
+		remove_list_variable = { name = kehillah_bc_regional_pool target = scope:kehillah_bm_pick }
+		remove_list_variable = { name = kehillah_bc_rare_pool target = scope:kehillah_bm_pick }
+		remove_list_variable = { name = kehillah_bc_study_pool target = scope:kehillah_bm_pick }
+		remove_list_variable = { name = kehillah_bc_demand_pool target = scope:kehillah_bm_pick }
+	}
+}
+
+kehillah_bc_condition_effect = {
+	if = {
+		limit = { has_variable = kehillah_bm_work_$N$ }
+		set_variable = { name = kehillah_bm_cond_$N$ value = 2 }
+		if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 2 } } set_variable = { name = kehillah_bm_cond_$N$ value = 1 } }
+		if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 4 } } set_variable = { name = kehillah_bm_cond_$N$ value = 0 } }
+	}
+}
+
+# Buyer scope. Price is covered first from escrow, then from approved extra funds.
+# The original buy effect credits the seller once; this helper ONLY funds it.
+kehillah_bc_pay_effect = {
+	if = {
+		limit = { has_variable = kehillah_bc_delivery }
+		save_scope_value_as = { name = kehillah_bc_from_escrow value = { value = kehillah_bm_price_$N$_value max = var:kehillah_bm_library.var:kehillah_bc_escrow } }
+		save_scope_value_as = { name = kehillah_bc_extra value = { value = kehillah_bm_price_$N$_value subtract = scope:kehillah_bc_from_escrow } }
+		var:kehillah_bm_library = {
+			change_variable = { name = kehillah_bc_escrow subtract = scope:kehillah_bc_from_escrow }
+			change_variable = { name = kehillah_bc_spent add = scope:kehillah_bm_bought_price }
+		}
+		kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_bc_extra }
+		custom_tooltip = kehillah_bc_paid_from_budget_tt
+	}
+	else = { kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bm_price_$N$_value } }
+}
+
+# Run AFTER the ordinary copy-add effect. The public description was false, not
+# the underlying physical condition. A forgery is removed when exposed later.
+kehillah_bc_record_false_copy_effect = {
+	if = {
+		limit = { has_variable = kehillah_bc_false_copy var:kehillah_bm_work_$N$ ?= var:kehillah_bm_work_1 }
+		var:kehillah_bm_library = {
+			if = { limit = { has_variable = kehillah_bc_fraud_due } kehillah_bc_expose_fraud_effect = yes }
+			set_variable = { name = kehillah_bc_fraud_due value = { value = current_date add = 180 } }
+			set_variable = { name = kehillah_bc_fraud_seller value = scope:kehillah_bm_dealer }
+			set_variable = { name = kehillah_bc_fraud_work value = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
+			set_variable = { name = kehillah_bc_fraud_type value = prev.var:kehillah_bc_false_copy }
+			add_to_variable_list = { name = kehillah_library_fragile target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
+		}
+		remove_variable = kehillah_bc_false_copy
+	}
+}
+
+# Title scope. The quarterly/title-owned check survives the original buyer's death.
+kehillah_bc_expose_fraud_effect = {
+	if = {
+		limit = { exists = holder }
+		save_scope_as = kehillah_bc_lib
+		var:kehillah_bc_fraud_seller = { save_scope_as = kehillah_bc_fraud_seller }
+		if = {
+			limit = { var:kehillah_bc_fraud_type = 2 }
+			remove_list_variable = { name = kehillah_library_works target = var:kehillah_bc_fraud_work }
+			remove_list_variable = { name = kehillah_library_fragile target = var:kehillah_bc_fraud_work }
+			remove_list_variable = { name = kehillah_library_worn target = var:kehillah_bc_fraud_work }
+		}
+		holder = {
+			if = {
+				limit = { scope:kehillah_bc_fraud_seller = { is_alive = yes } }
+				add_opinion = { target = scope:kehillah_bc_fraud_seller modifier = angry_opinion opinion = -40 }
+			}
+			if = { limit = { is_ai = no } trigger_event = kehillah_book_contract.120 }
+		}
+		var:kehillah_bc_fraud_seller = {
+			if = {
+				limit = { is_alive = yes }
+				add_prestige = -50
+				add_piety = -50
+				if = { limit = { is_jewish_character_trigger = yes } random = { chance = 25 add_trait = excommunicated } }
+			}
+		}
+		remove_variable = kehillah_bc_fraud_due
+	}
+}

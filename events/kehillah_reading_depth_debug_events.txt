@@ -1,0 +1,66 @@
+﻿namespace = kehillah_depth_debug
+
+# Mastery depth probes, 2026-12-12 (docs/spec/2026-12-12-mastery-depth-and-
+# lineages.md). Console only. Results go to debug.log.
+#
+#   event kehillah_depth_debug.1   read-only: the player's depths (with the
+#                                   frontier) and, if a course is open, every
+#                                   aid line of its reading and its chance.
+#   event kehillah_depth_debug.2   read-only: Rashi (9000201), his rebbes and
+#                                   the Ashkenazi frontier on Torah and Nashim.
+#   event kehillah_depth_debug.3   recompute every rite's frontier now.
+#   event kehillah_depth_debug.4   WRITES: one step of Peshat on the Torah for
+#                                   the player, through the real step effect.
+
+kehillah_depth_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "KEHILLAH_DEPTH .1 [ROOT.Char.GetName] school=[ROOT.Char.MakeScope.Var('kehillah_school').Char.GetName] insight=[ROOT.Char.MakeScope.Var('kehillah_teaching_insight').GetValue|0]"
+		kehillah_depth_debug_log_effect = yes
+		if = {
+			limit = { kehillah_depth_rebbe_here_trigger = yes }
+			debug_log = "KEHILLAH_DEPTH .1 a rebbe is here"
+		}
+		else = { debug_log = "KEHILLAH_DEPTH .1 no rebbe here" }
+		every_relation = {
+			type = kehillah_rebbe
+			debug_log = "KEHILLAH_DEPTH .1 rebbe: [THIS.Char.GetName], learning [THIS.Char.GetSkill('learning')|0]"
+		}
+	}
+}
+
+kehillah_depth_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		character:9000201 ?= {
+			debug_log = "KEHILLAH_DEPTH .2 Rashi alive=[THIS.Char.IsAlive] torah midrash=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_midrash_depth')|0] pshat=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_depth')|0] nashim iyyun=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_nashim_iyyun_depth')|0]"
+			debug_log = "KEHILLAH_DEPTH .2 frontier torah midrash=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_midrash_frontier')|0] pshat=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_frontier')|0] nashim iyyun=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_nashim_iyyun_frontier')|0]"
+			debug_log = "KEHILLAH_DEPTH .2 received moed iyyun=[THIS.Char.MakeScope.Var('kehillah_received_work_bavli_moed_iyyun').GetValue|0] torah midrash=[THIS.Char.MakeScope.Var('kehillah_received_work_tanakh_torah_midrash').GetValue|0]"
+			every_relation = {
+				type = kehillah_rebbe
+				debug_log = "KEHILLAH_DEPTH .2 Rashi's rebbe: [THIS.Char.GetName], moed iyyun=[THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_moed_iyyun_depth')|0]"
+			}
+		}
+	}
+}
+
+kehillah_depth_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_depth_update_frontiers_effect = yes
+		debug_log = "KEHILLAH_DEPTH .3 frontiers recomputed; player torah pshat frontier=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_frontier')|0]"
+	}
+}
+
+kehillah_depth_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "KEHILLAH_DEPTH .4 before: torah pshat depth=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_depth')|0] frontier=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_frontier')|0]"
+		kehillah_depth_step_effect = { W = work_tanakh_torah M = pshat ID = 2 REPORT = yes }
+		debug_log = "KEHILLAH_DEPTH .4 after: torah pshat depth=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_depth')|0] frontier=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_torah_pshat_frontier')|0] pioneered=[ROOT.Char.MakeScope.Var('kehillah_depth_first_work_tanakh_torah_pshat').GetValue|0]"
+	}
+}

@@ -1,0 +1,92 @@
+﻿# Scope: the reader. Guidance must cover this exact volume and method.
+kehillah_reading_teacher_available_trigger = {
+	OR = {
+		# 2026-12-10: a chavruta or Dayyan is a peer, not a teacher. The Gaon of a
+		# Kallah attended in the last two years teaches what he knows.
+		AND = {
+			NOT = { has_variable = kehillah_reading_visit_library }
+			var:kehillah_kallah_master ?= { kehillah_reading_$WORK$_$METHOD$_teacher_trigger = yes }
+		}
+		AND = {
+			NOT = { has_variable = kehillah_reading_visit_library }
+			OR = {
+				any_court_position_holder = {
+					type = rosh_yeshiva_kehillah_position
+					kehillah_reading_$WORK$_$METHOD$_teacher_trigger = yes
+				}
+				AND = {
+					exists = scope:kehillah_rosh_yeshiva
+					scope:kehillah_rosh_yeshiva = { kehillah_reading_$WORK$_$METHOD$_teacher_trigger = yes }
+				}
+				AND = {
+					has_variable = kehillah_yeshiva_enrolled
+					var:kehillah_yeshiva_enrolled ?= {
+						holder ?= { kehillah_reading_yeshiva_teacher_trigger = { WORK = $WORK$ METHOD = $METHOD$ } }
+					}
+				}
+			}
+		}
+		AND = {
+			has_variable = kehillah_reading_visit_library
+			var:kehillah_reading_visit_library ?= {
+				holder ?= { kehillah_reading_yeshiva_teacher_trigger = { WORK = $WORK$ METHOD = $METHOD$ } }
+			}
+		}
+	}
+}
+
+# Scope: the head of the community whose yeshiva the reader is attending.
+kehillah_reading_yeshiva_teacher_trigger = {
+	kehillah_has_yeshiva_trigger = yes
+	OR = {
+		any_court_position_holder = {
+			type = rosh_yeshiva_kehillah_position
+			kehillah_reading_$WORK$_$METHOD$_teacher_trigger = yes
+		}
+		AND = {
+			NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
+			kehillah_can_head_own_yeshiva_trigger = yes
+			kehillah_reading_$WORK$_$METHOD$_teacher_trigger = yes
+		}
+	}
+}
+
+kehillah_reading_mastered_aid_trigger = {
+	kehillah_lib_available_$WORK$_trigger = yes
+	is_target_in_variable_list = { name = kehillah_mastered_works target = flag:$WORK$ }
+}
+
+kehillah_reading_shelf_aid_trigger = {
+	kehillah_lib_available_$WORK$_trigger = yes
+	kehillah_lib_fluency_$WORK$ = 1
+	OR = {
+		kehillah_study_commentary_copy_trigger = { WORK = flag:$WORK$ }
+		var:kehillah_yeshiva_enrolled ?= {
+			exists = holder
+			NOT = { has_variable = kehillah_library_sealed }
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:$WORK$ }
+		}
+		var:kehillah_reading_visit_library ?= {
+			NOT = { has_variable = kehillah_library_sealed }
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:$WORK$ }
+		}
+	}
+}
+
+# 2026-12-13: the open course offers at least one reading (one option in
+# kehillah_study_torah.0002). Scope: the reader.
+kehillah_current_reading_has_any_trigger = {
+	OR = {
+		kehillah_current_reading_allows_midrash_trigger = yes
+		kehillah_current_reading_allows_pshat_trigger = yes
+		kehillah_current_reading_allows_homiletics_trigger = yes
+		kehillah_current_reading_allows_esoteric_trigger = yes
+		kehillah_current_reading_allows_iyyun_trigger = yes
+		kehillah_current_reading_allows_pesak_trigger = yes
+		kehillah_current_reading_allows_aggadah_trigger = yes
+		kehillah_current_reading_allows_philosophy_trigger = yes
+		kehillah_current_reading_allows_tradition_trigger = yes
+		kehillah_current_reading_allows_devotion_trigger = yes
+		kehillah_current_reading_allows_mysticism_trigger = yes
+	}
+}

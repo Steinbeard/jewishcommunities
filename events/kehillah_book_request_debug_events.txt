@@ -1,0 +1,40 @@
+﻿namespace = kehillah_book_request_debug
+
+# .1 starts the real request; .2 delivers it immediately; .3 reports state.
+kehillah_book_request_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_bm_can_request_trigger = yes }
+			kehillah_bm_request_effect = yes
+			debug_log = "book_request: request posted"
+		}
+		else = { debug_log = "book_request: request blocked" }
+	}
+}
+kehillah_book_request_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = {
+			remove_variable = kehillah_bm_request_wait
+			kehillah_bm_deliver_request_effect = yes
+		}
+	}
+}
+kehillah_book_request_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { primary_title = { has_variable = kehillah_bm_request_pending } }
+			debug_log = "book_request: pending on community title"
+		}
+		if = {
+			limit = { has_variable = kehillah_bm_work_1 }
+			debug_log = "book_request: first stock slot present"
+		}
+		debug_log_scopes = yes
+	}
+}

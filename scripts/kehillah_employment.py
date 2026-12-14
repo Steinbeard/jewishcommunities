@@ -325,7 +325,7 @@ def integrate():
         'if = { limit = { kehillah_employment_enabled_trigger = yes } kehillah_employment_refresh_effect = yes }'))
     save_text(path, text, encoding='utf-8-sig', newline='\n')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_quarter_effect', 'kehillah_employment_quarter_effect = yes')
-    patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_ai_effect', 'kehillah_employment_auto_staff_effect = yes\nkehillah_business_refresh_effect = yes')
+    patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_ai_effect', 'kehillah_employment_periodic_auto_staff_effect = yes\nkehillah_business_refresh_effect = yes')
     patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_abstract_ventures_effect', '# Actual loans/routes keep their existing transactions; no generic seasonal gold payout.')
     patch_block('common/script_values/kehillah_script_values.txt', 'kehillah_prosperity_baseline_value', 'value = kehillah_employment_baseline_value')
     for key, value in [('kehillah_offices_stability_value', 'stability'), ('kehillah_offices_greatness_value', 'greatness')]:
@@ -378,6 +378,8 @@ def reparent_scribes():
         body = text[f[1]:f[2]]
         body = re.sub(r'previous_building\s*=\s*\w+', 'previous_building = ' + parent, body, count=1)
         body = replace_body(body, 'can_construct', lambda oldbody: append_once(oldbody, 'kehillah_employment_enabled_trigger = yes\nNOT = { domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_01 } }'))
+        if 'allowed_domicile_types' not in body:
+            body = '\nallowed_domicile_types = { kehillah_quarter }\n' + body
         # Strip the old gate marker inherited on repeat generation.
         body = body.replace('trigger_if = { limit = { kehillah_employment_enabled_trigger = yes } always = no }', '')
         clones += block(new, body)
@@ -386,10 +388,14 @@ def reparent_scribes():
         f = span(text, old)
         body = text[f[1]:f[2]]
         restriction = 'domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_01 }' if old == 'kehillah_sofer_workshop_02' else 'always = no'
+        if old == 'kehillah_sofer_workshop_01':
+            body = re.sub(r'\n[ \t]*allowed_domicile_types\s*=\s*\{[^}]*\}', '', body)
+        elif old == 'kehillah_sofer_workshop_02' and 'allowed_domicile_types' not in body:
+            body = '\nallowed_domicile_types = { kehillah_quarter }\n' + body
         body = replace_body(body, 'can_construct', lambda oldbody: append_once(oldbody, 'trigger_if = { limit = { kehillah_employment_enabled_trigger = yes } ' + restriction + ' }'))
         text = text[:f[1]] + body + text[f[2]:]
     save_text(source, text, encoding='utf-8-sig', newline='\n')
-    for path, key, new in [('common/scripted_triggers/kehillah_business_triggers.txt', 'kehillah_business_copyists_built_trigger', 'OR = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_02 } domicile ?= { has_domicile_building_or_higher = kehillah_copyists_01 } }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_income_potential_value', 'value = 0.1 if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } } value = 0.25 }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_output_potential_value', 'value = 0 if = { limit = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } } value = 2 }')]:
+    for path, key, new in [('common/scripted_triggers/kehillah_business_triggers.txt', 'kehillah_business_copyists_built_trigger', 'OR = { domicile ?= { has_domicile_building_or_higher = kehillah_study_sofer_02 } domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_02 } domicile ?= { has_domicile_building_or_higher = kehillah_copyists_01 } }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_income_potential_value', 'value = 0.1 if = { limit = { domicile ?= { kehillah_sofer_facility_2_present_trigger = yes } } value = 0.25 }'), ('common/script_values/kehillah_business_values.txt', 'kehillah_business_copyists_output_potential_value', 'value = 0 if = { limit = { domicile ?= { kehillah_sofer_facility_2_present_trigger = yes } } value = 2 }')]:
         patch_block(path, key, new, trigger='trigger' in path)
 
 
@@ -433,6 +439,7 @@ def patch_localization():
         custom += block(func, f'type = {"landed_title" if scope == "title" else scope}\ntext = {{ trigger = {{ {condition} }} localization_key = {key}_employment_new }}\ntext = {{ trigger = {{ always = yes }} localization_key = {legacykey} fallback = yes }}')
     for key, label in [('kehillah_study_sofer_01', 'Sofer’s Room'), ('kehillah_study_sofer_02', 'Scriptorium')]:
         loc += ' ' + key + ':0 ' + json.dumps(label,ensure_ascii=False) + '\n'
+        loc += ' ' + key + '_domicile_building:0 ' + json.dumps(label,ensure_ascii=False) + '\n'
         loc += ' ' + key + '_domicile_building_desc:0 "A room in the Beit Midrash for the community’s scribes. Opens employment through the existing Sofer and Copyist roles."\n'
     for path in ['localization/english/kehillah_business_l_english.yml', 'localization/english/kehillah_business_advice_l_english.yml', 'localization/english/kehillah_communal_offices_l_english.yml']:
         source = ROOT / path
@@ -729,7 +736,11 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     for sign in ['plus', 'minus']:
         for bit in BITS:
             modifiers += block(f'kehillah_employment_income_{sign}_{bit}', f'domicile_monthly_gold_add = {bit / 1000 * (1 if sign == "plus" else -1):g}')
-            loc[f'kehillah_employment_income_{sign}_{bit}'] = 'Communal taxes' if sign == 'plus' else 'Communal taxes (adjustment)'
+            label = ('Work income rounding' if bit < 5 else
+                     'Staffed workplace income' if sign == 'plus' else 'Work income adjustment')
+            key = f'kehillah_employment_income_{sign}_{bit}'
+            loc[key] = f"[Concept('kehillah_work_income', '{label}')|E]"
+            loc[key + '_desc'] = '$game_concept_kehillah_work_income_desc$'
     # 2026-12-08: the domicile income tooltip names where the money comes from.
     # Each workplace's communal taxes are one line ("Communal taxes: Market"),
     # two once they pass a whole gold piece (whole gold, then hundredths). A
@@ -751,7 +762,8 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
                     mid = f'kehillah_communal_tax_{key}_{sign}_{unit}_{n}'
                     amount = n / scale * (1 if sign == 'plus' else -1)
                     modifiers += block(mid, f'domicile_monthly_gold_add = {amount:.2f}')
-                    loc[mid] = f'Communal taxes: {label}' if sign == 'plus' else f"{label}: officers' fees listed above"
+                    tax_label = f'Communal taxes: {label}' if sign == 'plus' else f"{label}: officers’ fees listed above"
+                    loc[mid] = f"[Concept('kehillah_work_income', '{tax_label}')|E]"
                     tax_mods.append(mid)
     write('common/modifiers/kehillah_employment_modifiers.txt', modifiers)
     legacy = [f'kehillah_employment_income_{sign}_{bit}' for sign in ['plus', 'minus'] for bit in BITS]
@@ -794,6 +806,10 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     loc.update(json.loads((ROOT / 'scripts/templates/kehillah_employment_localization.json').read_text(encoding='utf-8')))
     write('localization/english/kehillah_employment_l_english.yml', 'l_english:\n' + '\n'.join(' ' + k + ':0 ' + loc_quote(v) for k, v in loc.items()) + '\n')
     reparent_scribes()
+    p = ROOT / 'common/scripted_triggers/kehillah_employment_triggers.txt'
+    text = p.read_text(encoding='utf-8-sig')
+    text = replace_body(text, 'kehillah_employment_sofer_built_trigger', lambda _: 'domicile ?= { kehillah_sofer_facility_1_present_trigger = yes }')
+    save_text(p, text)
     patch_positions()
     integrate()
     from kehillah_workplace_ui import patch_window as patch_workplace_window

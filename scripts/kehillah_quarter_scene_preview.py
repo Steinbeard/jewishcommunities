@@ -49,7 +49,8 @@ def render(region: str, developed: bool) -> Image.Image:
             # unlock these two positions in order.
             continue
         level = "s3" if developed else "s0" if family == "wall" else "s1"
-        sprite = Image.open(GFX / f"kehillah_quarter_v4_{family}_{region}_{level}.dds").convert("RGBA")
+        stem = f"kehillah_quarter_v4_{family}"
+        sprite = Image.open(GFX / f"{stem}_{region}_{level}.dds").convert("RGBA")
         x, y, width, height = geometry(slot)
         scene.alpha_composite(sprite.resize((width, height), Image.Resampling.LANCZOS), (x, y))
     return scene.convert("RGB")

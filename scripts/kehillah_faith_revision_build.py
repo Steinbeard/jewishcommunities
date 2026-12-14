@@ -7,15 +7,10 @@ untouched. This table also documents the deterministic personal-tenet mapping.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LEGACY = {
-    "tenet_talmud_torah": "tenet_kehillah_scholarly_study",
-    "tenet_baalei_hamiqra": "tenet_literalism",
-    "tenet_kehillah_emunah_temimah": "tenet_unrelenting_faith",
-    "tenet_kehillah_pesak": "tenet_religious_legal_pronouncements",
-    "tenet_kehillah_pilpul": "tenet_kehillah_scholarly_study",
-    "tenet_kehillah_geonut": "tenet_religious_legal_pronouncements",
-    "tenet_kehillah_minhag_avoteinu": "tenet_kehillah_covenant_community",
-}
+# 2026-12-11 (Daniel): the seven retired tenets (Talmud Torah, Ba'alei
+# ha-Miqra, Emunah Temimah, Pesak, Pilpul, Ge'onut, Minhag Avoteinu) were
+# deleted outright, with their save migration. Saves from before the
+# 2026-11-14 faith revision that still hold one are no longer supported.
 ROSTERS = {
     "rabbinism": ("tenet_religious_legal_pronouncements", "tenet_kehillah_scholarly_study", "tenet_kehillah_covenant_community"),
     "minhag_ashkenaz": ("tenet_asceticism", "tenet_kehillah_scholarly_study", "tenet_kehillah_covenant_community"),
@@ -31,12 +26,6 @@ ROSTERS = {
 # Only these exact old default triplets are replaced wholesale. Reformed rites
 # retain all their non-retired choices.
 OLD_ROSTERS = {
-    "rabbinism": ("tenet_legalism", "tenet_kehillah_geonut", "tenet_talmud_torah"),
-    "minhag_ashkenaz": ("tenet_legalism", "tenet_asceticism", "tenet_talmud_torah"),
-    "minhag_sepharad": ("tenet_legalism", "tenet_religious_legal_pronouncements", "tenet_talmud_torah"),
-    "minhag_yerushalmi": ("tenet_legalism", "tenet_ritual_celebrations", "tenet_talmud_torah"),
-    "merkabah": ("tenet_esotericism", "tenet_inner_journey", "tenet_talmud_torah"),
-    "karaism": ("tenet_communal_identity", "tenet_baalei_hamiqra", "tenet_legalism"),
     "haymanot": ("tenet_communal_identity", "tenet_religious_legal_pronouncements", "tenet_asceticism"),
     "malabarism": ("tenet_communal_identity", "tenet_religious_legal_pronouncements", "tenet_eastern_syncretism"),
     "kabarism": ("tenet_religious_legal_pronouncements", "tenet_legalism", "tenet_communal_identity"),
@@ -116,33 +105,8 @@ def build():
         migrate += [f"                        remove_rite_tenet = {t}" for t in old]
         migrate += [f"                        add_rite_tenet = {t}" for t in ROSTERS[rite]]
         migrate += ["                    }"]
-    for old, new in LEGACY.items():
-        migrate += ["                    if = {", f"                        limit = {{ rite_has_tenet = {old} }}",
-                    f"                        remove_rite_tenet = {old}",
-                    "                        if = {", f"                            limit = {{ NOT = {{ rite_has_tenet = {new} }} }}",
-                    f"                            add_rite_tenet = {new}", "                        }"]
-        # Converged retired cores still leave three distinct choices. At most
-        # one of these fallbacks is added for the one removed legacy core.
-        for fallback in ("tenet_communal_identity", "tenet_literalism", STUDY, LITURGY):
-            migrate += ["                        else_if = {", f"                            limit = {{ NOT = {{ rite_has_tenet = {fallback} }} }}",
-                        f"                            add_rite_tenet = {fallback}", "                        }"]
-        migrate += ["                    }"]
     migrate += ["                    kehillah_standing_refresh_ceilings_rite_effect = yes", "                }", "            }", "        }",
-                "        every_living_character = {", "            kehillah_faith_revision_personal_effect = yes", "        }", "    }", "}",
-                "kehillah_faith_revision_personal_effect = {"]
-    for old, new in LEGACY.items():
-        migrate += ["    if = {", f"        limit = {{ has_personal_tenet = {old} }}",
-                    f"        remove_personal_tenet = {old}", "        if = {",
-                    f"            limit = {{ NOT = {{ has_personal_tenet = {new} }} }}",
-                    f"            force_set_personal_tenet = {new}", "        }", "    }",
-                    "    if = {", f"        limit = {{ has_variable = kehillah_leaning_{old} }}",
-                    f"        remove_variable = kehillah_leaning_{old}",
-                    f"        set_variable = {{ name = kehillah_leaning_{new} value = yes }}", "    }",
-                    "    if = {", f"        limit = {{ is_target_in_variable_list = {{ name = kehillah_book_tenets target = flag:{old} }} }}",
-                    f"        remove_list_variable = {{ name = kehillah_book_tenets target = flag:{old} }}",
-                    "        if = {", f"            limit = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_book_tenets target = flag:{new} }} }} }}",
-                    f"            add_to_variable_list = {{ name = kehillah_book_tenets target = flag:{new} }}", "        }", "    }"]
-    migrate += ["}"]
+                "    }", "}"]
     write("history/faiths/kehillah_baalei_hamiqra_faith_history.txt", "\n".join(history))
     write("common/scripted_effects/kehillah_faith_revision_migration_effects.txt", "\n".join(migrate))
     write("common/on_action/kehillah_faith_revision_on_actions.txt", """# Fresh games read history; only existing saves perform a runtime migration.

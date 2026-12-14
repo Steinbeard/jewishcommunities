@@ -1,0 +1,387 @@
+﻿# Title-owned notice: phase 1 offered, 2 accepted/searching, 3 inspecting,
+# 4 awaiting fallback, 5 refund awaiting a living recipient. Serial never resets.
+# All accounting debits escrow BEFORE paying; close removes pending BEFORE callbacks.
+
+kehillah_bc_post_effect = {
+	if = {
+		limit = { kehillah_bm_can_request_trigger = yes kehillah_communal_funds_value >= $BUDGET$ }
+		kehillah_spend_communal_funds_effect = { AMOUNT = $BUDGET$ }
+		save_scope_as = kehillah_bc_buyer
+		primary_title = {
+			save_scope_as = kehillah_bc_lib
+			if = { limit = { NOT = { has_variable = kehillah_bc_serial } } set_variable = { name = kehillah_bc_serial value = 0 } }
+			change_variable = { name = kehillah_bc_serial add = 1 }
+			set_variable = kehillah_bm_request_pending
+			set_variable = { name = kehillah_bc_phase value = 1 }
+			set_variable = { name = kehillah_bc_escrow value = $BUDGET$ }
+			set_variable = { name = kehillah_bc_budget value = $BUDGET$ }
+			set_variable = { name = kehillah_bc_spent value = 0 }
+			remove_variable = kehillah_bc_accepted
+			remove_variable = kehillah_bc_job_deadline
+			set_variable = { name = kehillah_bc_leaning value = $LEANING$ }
+			set_variable = { name = kehillah_bc_posted value = current_date }
+			set_variable = { name = kehillah_bc_expires value = { value = current_date add = 730 } }
+			set_variable = { name = kehillah_bc_poster value = scope:kehillah_bc_buyer }
+			set_variable = { name = kehillah_bc_employer value = scope:kehillah_bc_buyer }
+			set_variable = { name = kehillah_bm_request_cooldown value = yes years = 1 }
+			remove_variable = kehillah_bm_request_wait
+			remove_variable = kehillah_bc_taker
+			remove_variable = kehillah_bc_contract
+			remove_variable = kehillah_bc_fallback
+			remove_variable = kehillah_bc_legacy_request
+			remove_variable = kehillah_bc_no_finders_fee
+			remove_variable = kehillah_bc_fraud_caught
+			clear_variable_list = kehillah_bc_offers
+			clear_variable_list = kehillah_bc_offered_characters
+			add_to_global_variable_list = { name = kehillah_bc_notices target = this }
+			kehillah_bc_offer_effect = yes
+		}
+		# Saved scopes retain the title and serial, not merely the original leader.
+		save_scope_value_as = { name = kehillah_bc_callback_serial value = scope:kehillah_bc_lib.var:kehillah_bc_serial }
+		trigger_event = { id = kehillah_book_contract.2 days = 730 }
+	}
+}
+
+# Library scope. Offer to players in range and a bounded nearest pool of AI houses/camps.
+kehillah_bc_offer_effect = {
+	if = {
+		limit = { var:kehillah_bc_phase ?= 1 exists = holder }
+		save_scope_as = kehillah_bc_lib
+		holder = { save_scope_as = kehillah_bc_buyer kehillah_bm_save_seat_effect = yes }
+		if = {
+			limit = { exists = scope:kehillah_bm_seat }
+			scope:kehillah_bm_seat = { save_scope_as = kehillah_bc_seat }
+			every_ruler = {
+				limit = { is_ai = no kehillah_bc_candidate_in_range_trigger = yes }
+				kehillah_bc_create_offer_effect = yes
+			}
+			ordered_ruler = {
+				government_type_filter = government_type:merchant_government
+				limit = { is_ai = yes is_jewish_character_trigger = yes kehillah_bc_candidate_in_range_trigger = yes }
+				order_by = { value = 0 subtract = "location.squared_distance(scope:kehillah_bc_seat)" }
+				max = 3
+				check_range_bounds = no
+				kehillah_bc_create_offer_effect = yes
+			}
+			ordered_ruler = {
+				government_type_filter = government_type:merchant_government
+				limit = { is_ai = yes kehillah_bc_candidate_in_range_trigger = yes }
+				order_by = { value = 0 subtract = "location.squared_distance(scope:kehillah_bc_seat)" }
+				max = 3
+				check_range_bounds = no
+				kehillah_bc_create_offer_effect = yes
+			}
+			ordered_ruler = {
+				government_type_filter = government_type:landless_adventurer_government
+				limit = { is_ai = yes kehillah_bc_candidate_in_range_trigger = yes }
+				order_by = { value = 0 subtract = "location.squared_distance(scope:kehillah_bc_seat)" }
+				max = 3
+				check_range_bounds = no
+				kehillah_bc_create_offer_effect = yes
+			}
+			if = {
+				limit = { var:kehillah_bc_phase = 1 }
+				random_in_list = {
+					variable = kehillah_bc_offers
+					limit = { task_contract_taker = { is_ai = yes is_travelling = no kehillah_bc_taker_trigger = yes } }
+					save_scope_as = kehillah_bc_offer
+					task_contract_taker = { random = { chance = kehillah_bc_accept_chance accept_task_contract = scope:kehillah_bc_offer } }
+				}
+			}
+
+		}
+	}
+}
+
+# Candidate character scope. On-create stores the title and this notice's serial.
+kehillah_bc_create_offer_effect = {
+	if = {
+		limit = { scope:kehillah_bc_lib = { var:kehillah_bc_phase = 1 } }
+		save_scope_as = kehillah_bc_candidate
+		scope:kehillah_bc_lib = { add_to_variable_list = { name = kehillah_bc_offered_characters target = scope:kehillah_bc_candidate } }
+		create_task_contract = {
+			task_contract_type = kehillah_book_supply_contract
+			task_contract_tier = 1
+			location = scope:kehillah_bc_seat
+			task_contract_employer = scope:kehillah_bc_buyer
+			save_scope_as = kehillah_bc_offer
+		}
+		scope:kehillah_bc_offer = {
+			set_variable = { name = kehillah_bc_library value = scope:kehillah_bc_lib }
+			set_variable = { name = kehillah_bc_serial value = scope:kehillah_bc_lib.var:kehillah_bc_serial }
+			set_variable = { name = kehillah_bc_quality value = 0 }
+		}
+		scope:kehillah_bc_lib = { add_to_variable_list = { name = kehillah_bc_offers target = scope:kehillah_bc_offer } }
+		# 2026-12-10 (Daniel: "only one person should be able to respond to
+		# your open contract"): no AI accepts here. Once every offer exists,
+		# kehillah_bc_offer_effect lets at most one AI taker accept.
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = event_generic_good
+				title = kehillah_bc_offer_message
+				desc = kehillah_bc_offer_message_desc
+				right_icon = scope:kehillah_bc_buyer
+			}
+		}
+	}
+}
+
+# Native contract scope. Exactly one taker wins; all sibling offers become invalid.
+kehillah_bc_accept_effect = {
+	save_scope_as = kehillah_bc_native_contract
+	if = {
+		limit = { kehillah_bc_offer_current_trigger = yes task_contract_taker = { kehillah_bc_taker_trigger = yes } }
+		var:kehillah_bc_library = {
+			save_scope_as = kehillah_bc_lib
+			set_variable = { name = kehillah_bc_phase value = 2 }
+			set_variable = { name = kehillah_bc_accepted value = current_date }
+			set_variable = { name = kehillah_bc_job_deadline value = { value = current_date add = 730 } }
+			set_variable = { name = kehillah_bc_contract value = scope:kehillah_bc_native_contract }
+			set_variable = { name = kehillah_bc_taker value = scope:kehillah_bc_native_contract.task_contract_taker }
+			remove_list_variable = { name = kehillah_bc_offers target = scope:kehillah_bc_native_contract }
+			every_in_list = {
+				variable = kehillah_bc_offers
+				limit = { NOT = { this = scope:kehillah_bc_native_contract } }
+				invalidate_contract = yes
+			}
+			clear_variable_list = kehillah_bc_offers
+		}
+		task_contract_taker = {
+			set_variable = { name = kehillah_bc_job_library value = scope:kehillah_bc_lib }
+			set_variable = { name = kehillah_bc_job_serial value = scope:kehillah_bc_lib.var:kehillah_bc_serial }
+			set_variable = { name = kehillah_bc_search_score value = 0 }
+			set_variable = { name = kehillah_bc_search_round value = 0 }
+			remove_variable = kehillah_bc_dishonest
+			var:kehillah_bc_job_library = { save_scope_as = kehillah_bc_job_event_library }
+			save_scope_value_as = { name = kehillah_bc_job_event_serial value = var:kehillah_bc_job_serial }
+			save_scope_value_as = { name = kehillah_bc_callback_serial value = var:kehillah_bc_job_serial }
+			trigger_event = { id = kehillah_book_contract.2 days = 730 }
+			if = {
+				limit = { is_ai = yes }
+				# AI uses the same two search rolls, without visible event windows.
+				random = { chance = kehillah_bc_search_chance change_variable = { name = kehillah_bc_search_score add = 2 } }
+				random = { chance = kehillah_bc_search_chance change_variable = { name = kehillah_bc_search_score add = 2 } }
+				if = {
+					limit = { OR = { has_trait = deceitful has_trait = greedy } NOT = { has_trait = honest } }
+					random = { chance = 15 set_variable = { name = kehillah_bc_dishonest value = 1 } }
+				}
+				trigger_event = { id = kehillah_book_contract.105 days = 60 }
+			}
+			else = { trigger_event = kehillah_book_contract.100 }
+		}
+	}
+	else = { invalidate_contract = yes }
+}
+
+# Library scope. No money moves when a taker fails; the fallback inherits escrow.
+kehillah_bc_fail_effect = {
+	if = {
+		limit = { has_variable = kehillah_bm_request_pending }
+		set_variable = { name = kehillah_bc_phase value = 4 }
+		set_variable = kehillah_bc_fallback
+		if = {
+			limit = { has_variable = kehillah_bc_taker }
+			var:kehillah_bc_taker = { kehillah_bc_clear_job_effect = yes }
+		}
+		var:kehillah_bc_contract ?= { invalidate_contract = yes }
+		remove_variable = kehillah_bc_contract
+		remove_variable = kehillah_bc_taker
+	}
+}
+
+kehillah_bc_clear_job_effect = {
+	remove_variable = kehillah_bc_job_library
+	remove_variable = kehillah_bc_job_serial
+	remove_variable = kehillah_bc_search_score
+	remove_variable = kehillah_bc_search_round
+	remove_variable = kehillah_bc_dishonest
+	remove_variable = kehillah_bc_ready
+}
+
+# Taker scope, after searching. Uses native travel, never a timed teleport.
+kehillah_bc_travel_effect = {
+	if = {
+		limit = { kehillah_bc_job_current_trigger = yes is_travelling = no }
+		var:kehillah_bc_job_library = { save_scope_as = kehillah_bc_job_event_library }
+		save_scope_value_as = { name = kehillah_bc_job_event_serial value = var:kehillah_bc_job_serial }
+		clear_saved_scope = kehillah_bm_seat
+		var:kehillah_bc_job_library = {
+			save_scope_as = kehillah_bc_lib
+			holder = { kehillah_bm_save_seat_effect = yes }
+		}
+		if = {
+			limit = { exists = scope:kehillah_bm_seat }
+			if = {
+				limit = { location = scope:kehillah_bm_seat }
+				trigger_event = kehillah_book_contract.106
+			}
+			else = {
+				start_travel_plan = {
+					destination = scope:kehillah_bm_seat
+					on_arrival_event = kehillah_book_contract.106
+					on_travel_planner_cancel_event = kehillah_book_contract.107
+					on_arrival_destinations = all_but_last
+				}
+			}
+		}
+	}
+}
+
+# Library scope. Resolve the current holder on arrival, including after succession.
+kehillah_bc_begin_delivery_effect = {
+	if = {
+		limit = { has_variable = kehillah_bm_request_pending OR = { var:kehillah_bc_phase = 2 var:kehillah_bc_phase = 4 } NOT = { has_variable = kehillah_library_sealed } exists = holder holder = { is_adult = yes is_imprisoned = no NOT = { has_variable = kehillah_bm_dealer } } }
+		clear_saved_scope = kehillah_bm_dealer
+		save_scope_as = kehillah_bc_lib
+		save_scope_as = kehillah_bm_lib
+		holder = {
+			save_scope_as = kehillah_bm_buyer
+			kehillah_bm_clear_visit_effect = yes
+			kehillah_bm_save_seat_effect = yes
+		}
+		if = {
+			limit = { has_variable = kehillah_bc_fallback }
+			kehillah_bm_travelling_dealer_effect = yes
+			set_variable = { name = kehillah_bc_quality value = 0 }
+		}
+		else = { var:kehillah_bc_taker = { save_scope_as = kehillah_bm_dealer } }
+		if = {
+			limit = { exists = scope:kehillah_bm_dealer }
+			set_variable = { name = kehillah_bc_phase value = 3 }
+			set_variable = { name = kehillah_bc_inspector value = holder }
+			scope:kehillah_bm_buyer = {
+				set_variable = kehillah_bc_delivery
+				set_variable = { name = kehillah_bm_library value = scope:kehillah_bc_lib }
+				set_variable = { name = kehillah_bm_dealer value = scope:kehillah_bm_dealer }
+				if = { limit = { scope:kehillah_bm_dealer = { has_character_flag = kehillah_book_dealer } } set_variable = kehillah_bm_specialist }
+				kehillah_bc_fill_haul_effect = yes
+				if = {
+					limit = { kehillah_bm_has_stock_trigger = no }
+					scope:kehillah_bc_lib = { set_variable = kehillah_bc_no_finders_fee }
+					kehillah_bc_settle_visit_effect = yes
+					kehillah_bm_clear_visit_effect = yes
+					if = { limit = { is_ai = no } trigger_event = kehillah_book_request.2 }
+				}
+				else_if = { limit = { is_ai = yes } kehillah_bm_ai_settle_effect = yes }
+				else = { trigger_event = kehillah_book_merchant.0001 }
+			}
+		}
+	}
+}
+
+# Title scope. Quarterly and expiry callbacks converge here; stale serials are ignored upstream.
+kehillah_bc_tick_effect = {
+	if = {
+		limit = { has_variable = kehillah_bm_request_pending NOT = { has_variable = kehillah_bc_phase } }
+		set_variable = { name = kehillah_bc_serial value = 1 }
+		# Existing free dealer requests are honoured once, with zero escrow.
+		set_variable = kehillah_bc_legacy_request
+		set_variable = { name = kehillah_bc_phase value = 4 }
+		set_variable = { name = kehillah_bc_escrow value = 0 }
+		set_variable = { name = kehillah_bc_budget value = 0 }
+		set_variable = { name = kehillah_bc_spent value = 0 }
+		set_variable = { name = kehillah_bc_leaning value = 0 }
+		set_variable = { name = kehillah_bc_posted value = current_date }
+		set_variable = { name = kehillah_bc_expires value = current_date }
+		set_variable = kehillah_bc_fallback
+	}
+	if = {
+		limit = { has_variable = kehillah_bm_request_pending }
+		if = {
+			limit = { holder ?= { NOT = { government_has_flag = government_is_kehillah } } }
+			kehillah_bc_refund_close_effect = yes
+		}
+		else_if = {
+			limit = { OR = { AND = { var:kehillah_bc_phase = 1 var:kehillah_bc_expires <= current_date } AND = { var:kehillah_bc_phase = 2 var:kehillah_bc_job_deadline <= current_date } } }
+			kehillah_bc_fail_effect = yes
+		}
+		else_if = {
+			limit = { var:kehillah_bc_phase = 2 var:kehillah_bc_taker ?= { OR = { is_alive = no is_imprisoned = yes } } }
+			kehillah_bc_fail_effect = yes
+		}
+		if = {
+			limit = { var:kehillah_bc_phase = 1 }
+			if = {
+				limit = { exists = holder NOT = { var:kehillah_bc_employer = holder } }
+				set_variable = { name = kehillah_bc_employer value = holder }
+				every_in_list = { variable = kehillah_bc_offers invalidate_contract = yes }
+				clear_variable_list = kehillah_bc_offers
+				clear_variable_list = kehillah_bc_offered_characters
+			}
+			kehillah_bc_offer_effect = yes
+		}
+		else_if = {
+			limit = { var:kehillah_bc_phase = 4 NOT = { has_variable = kehillah_bm_request_wait } NOT = { has_variable = kehillah_library_sealed } }
+			kehillah_bc_begin_delivery_effect = yes
+		}
+		else_if = {
+			limit = { var:kehillah_bc_phase = 2 var:kehillah_bc_taker ?= { has_variable = kehillah_bc_ready is_travelling = no } }
+			var:kehillah_bc_taker = { kehillah_bc_travel_effect = yes }
+		}
+		else_if = {
+			limit = { var:kehillah_bc_phase = 5 }
+			kehillah_bc_refund_close_effect = yes
+		}
+		else_if = {
+			limit = { var:kehillah_bc_phase = 3 exists = holder NOT = { var:kehillah_bc_inspector = holder } }
+			# An old holder's event cannot spend the successor's funds.
+			kehillah_bc_refund_close_effect = yes
+		}
+	}
+	if = { limit = { has_variable = kehillah_bc_fraud_due var:kehillah_bc_fraud_due <= current_date } kehillah_bc_expose_fraud_effect = yes }
+}
+
+# Buyer scope. Called from every visit exit, including event-trigger failure.
+kehillah_bc_settle_visit_effect = {
+	if = {
+		limit = { has_variable = kehillah_bc_delivery has_variable = kehillah_bm_library }
+		save_scope_as = kehillah_bc_inspector
+		var:kehillah_bm_library = {
+			if = {
+				limit = { has_variable = kehillah_bm_request_pending var:kehillah_bc_phase = 3 var:kehillah_bc_inspector = scope:kehillah_bc_inspector }
+				if = {
+					limit = { var:kehillah_bc_spent = 0 NOT = { has_variable = kehillah_bc_fallback } NOT = { has_variable = kehillah_bc_no_finders_fee } var:kehillah_bc_taker ?= { is_alive = yes } exists = var:kehillah_bc_taker }
+					save_scope_value_as = { name = kehillah_bc_fee value = kehillah_bc_finders_fee }
+					change_variable = { name = kehillah_bc_escrow subtract = scope:kehillah_bc_fee }
+					var:kehillah_bc_taker = { if = { limit = { is_alive = yes } add_gold = scope:kehillah_bc_fee } }
+				}
+				if = {
+					limit = { has_variable = kehillah_bc_contract var:kehillah_bc_taker ?= { is_alive = yes } }
+					var:kehillah_bc_contract = { set_variable = { name = kehillah_bc_quality value = prev.var:kehillah_bc_quality } complete_task_contract = kehillah_bc_delivered }
+					remove_variable = kehillah_bc_contract
+				}
+				kehillah_bc_refund_close_effect = yes
+			}
+		}
+	}
+}
+
+# Library scope. Refund exactly once, to the current communal owner.
+kehillah_bc_refund_close_effect = {
+	if = {
+		limit = { has_variable = kehillah_bm_request_pending }
+		save_scope_as = kehillah_bc_lib
+		clear_saved_scope = kehillah_bc_refund_recipient
+		if = { limit = { exists = holder } holder = { save_scope_as = kehillah_bc_refund_recipient } }
+		else_if = { limit = { var:kehillah_bc_poster ?= { is_alive = yes } } var:kehillah_bc_poster = { save_scope_as = kehillah_bc_refund_recipient } }
+		if = {
+			limit = { exists = scope:kehillah_bc_refund_recipient }
+			remove_variable = kehillah_bm_request_pending
+			set_variable = { name = kehillah_bc_phase value = 0 }
+			save_scope_value_as = { name = kehillah_bc_refund value = var:kehillah_bc_escrow }
+			set_variable = { name = kehillah_bc_escrow value = 0 }
+			scope:kehillah_bc_refund_recipient = { kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_refund } }
+			var:kehillah_bc_taker ?= { kehillah_bc_clear_job_effect = yes }
+			var:kehillah_bc_contract ?= { invalidate_contract = yes }
+			every_in_list = { variable = kehillah_bc_offers invalidate_contract = yes }
+			clear_variable_list = kehillah_bc_offers
+			clear_variable_list = kehillah_bc_offered_characters
+			remove_variable = kehillah_bc_contract
+			remove_variable = kehillah_bc_taker
+			remove_variable = kehillah_bc_inspector
+			remove_list_global_variable = { name = kehillah_bc_notices target = this }
+		}
+		else = { set_variable = { name = kehillah_bc_phase value = 5 } }
+	}
+}

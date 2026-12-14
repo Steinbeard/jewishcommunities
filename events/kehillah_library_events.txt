@@ -252,7 +252,7 @@ kehillah_library.0002 = {
 		kehillah_lib_can_commission_trigger = yes
 		exists = scope:kehillah_commission_work
 		var:kehillah_own_library = {
-			NOT = { has_variable_list = kehillah_library_commission_work }
+			kehillah_lib_acquisition_free_trigger = yes
 			is_target_in_variable_list = {
 				name = kehillah_library_acquisition_candidates
 				target = scope:kehillah_commission_work
@@ -362,7 +362,7 @@ kehillah_library.0005 = {
 		exists = var:kehillah_commission_source_choice
 		exists = var:kehillah_commission_work_choice
 		var:kehillah_own_library = {
-			NOT = { has_variable_list = kehillah_library_commission_work }
+			kehillah_lib_acquisition_free_trigger = yes
 			is_target_in_variable_list = { name = kehillah_library_acquisition_candidates target = root.var:kehillah_commission_work_choice }
 			NOT = { is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_commission_work_choice } }
 		}
@@ -450,7 +450,7 @@ kehillah_library.0005 = {
 			custom_tooltip = {
 				text = kehillah_library.0005.local.requires_copyist_tt
 				OR = {
-					domicile ?= { has_domicile_building_or_higher = kehillah_sofer_workshop_01 }
+					domicile ?= { kehillah_sofer_facility_1_present_trigger = yes }
 					# 2026-11-08: a landed library's Beit Midrash keeps its own copyists.
 					var:kehillah_own_library.title_province ?= { has_building_or_higher = kehillah_temple_beit_midrash_01 }
 				}
@@ -519,6 +519,12 @@ kehillah_library.0003 = {
 					NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_commission_work } }
 				}
 				add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_commission_work }
+				# 2026-12-11: a Sofer's commission can arrive flawed (kehillah_sf_roll_quality_effect).
+				if = {
+					limit = { has_variable = kehillah_library_commission_flawed }
+					add_to_variable_list = { name = kehillah_library_worn target = scope:kehillah_commission_work }
+					holder ?= { set_variable = kehillah_commission_flawed_loc }
+				}
 			}
 			if = {
 				limit = { exists = holder exists = scope:kehillah_commission_work }
@@ -536,17 +542,22 @@ kehillah_library.0003 = {
 		remove_variable = kehillah_library_commission_external
 		remove_variable = kehillah_library_commission_started
 		remove_variable = kehillah_library_commission_length
+		remove_variable = kehillah_library_commission_flawed
 	}
 }
 
 kehillah_library.0004 = {
 	type = character_event
 	title = kehillah_library.0004.t
-	desc = kehillah_library.0004.desc
+	desc = {
+		desc = kehillah_library.0004.desc
+		triggered_desc = { trigger = { has_variable = kehillah_commission_flawed_loc } desc = kehillah_library.0004.flawed }
+	}
 	theme = faith
 	left_portrait = { character = root animation = personality_zealous }
 	option = {
 		name = kehillah_library.0004.a
 		remove_variable = kehillah_commission_work_loc
+		remove_variable = kehillah_commission_flawed_loc
 	}
 }

@@ -1,0 +1,35 @@
+﻿# Sofer commissions (docs/spec/2026-12-11-sofer-suggestions.md). Character scope.
+
+# Our library is not already waiting on a copy.
+kehillah_sf_sofer_free_trigger = {
+	custom_tooltip = {
+		text = kehillah_sf_sofer_busy_tt
+		NOT = { var:kehillah_own_library ?= { kehillah_lib_acquisition_free_trigger = no } }
+	}
+}
+
+# A Sofer good enough to rebind (level 2+) and copies that need it.
+kehillah_sf_repair_available_trigger = {
+	kehillah_sf_level_value >= 2
+	var:kehillah_own_library ?= {
+		OR = {
+			variable_list_size = { name = kehillah_library_worn value > 0 }
+			variable_list_size = { name = kehillah_library_fragile value > 0 }
+		}
+	}
+}
+
+# The second screen: a Sofer in post, free, with a library to work for.
+kehillah_sf_can_commission_trigger = {
+	kehillah_employment_sofer_staffed_trigger = yes
+	exists = var:kehillah_own_library
+	kehillah_sf_sofer_free_trigger = yes
+}
+
+# Library title scope. A library, other than ours, in our minhag region, that holds scope:kehillah_bm_pick.
+kehillah_sf_lender_trigger = {
+	NOT = { this = scope:kehillah_bm_lib }
+	exists = holder
+	is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_pick }
+	holder = { kehillah_shares_minhag_region_trigger = { OTHER = scope:kehillah_bm_buyer } }
+}

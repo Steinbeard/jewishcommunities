@@ -1,0 +1,99 @@
+﻿# =====================================================================
+# MASTERY DEPTH -- rebbe and school triggers (2026-12-12).
+# docs/spec/2026-12-12-mastery-depth-and-lineages.md, section 5.
+# Relations (kehillah_yeshiva_relations.txt): the student holds
+# kehillah_rebbe toward his teacher; the teacher holds kehillah_talmid.
+# =====================================================================
+
+# Rebbe scope; scope:kehillah_reading_student is the talmid. The rebbe
+# teaches him now: they share a court (either one may be the ruler), or
+# the rebbe heads or sits at the yeshiva the talmid is enrolled at or
+# the library he is visiting.
+kehillah_depth_rebbe_is_here_trigger = {
+	is_alive = yes
+	is_imprisoned = no
+	has_relation_kehillah_talmid = scope:kehillah_reading_student
+	OR = {
+		this = scope:kehillah_reading_student.host
+		host ?= scope:kehillah_reading_student
+		host ?= scope:kehillah_reading_student.host
+		AND = {
+			exists = scope:kehillah_reading_student.var:kehillah_yeshiva_enrolled.holder
+			OR = {
+				this = scope:kehillah_reading_student.var:kehillah_yeshiva_enrolled.holder
+				host ?= scope:kehillah_reading_student.var:kehillah_yeshiva_enrolled.holder
+			}
+		}
+		AND = {
+			exists = scope:kehillah_reading_student.var:kehillah_reading_visit_library.holder
+			OR = {
+				this = scope:kehillah_reading_student.var:kehillah_reading_visit_library.holder
+				host ?= scope:kehillah_reading_student.var:kehillah_reading_visit_library.holder
+			}
+		}
+	}
+}
+
+# Reader scope: one of his rebbes teaches him now.
+kehillah_depth_rebbe_here_trigger = {
+	save_temporary_scope_as = kehillah_reading_student
+	any_relation = {
+		type = kehillah_rebbe
+		kehillah_depth_rebbe_is_here_trigger = yes
+	}
+}
+
+# Reader scope: he has a living rebbe at all.
+kehillah_depth_has_rebbe_trigger = {
+	any_relation = { type = kehillah_rebbe is_alive = yes }
+}
+
+# Character scope: he belongs to a school (founded or inherited).
+kehillah_depth_has_school_trigger = {
+	exists = var:kehillah_school
+}
+
+# Character scope; $OTHER$ a character: the two belong to the same school.
+kehillah_depth_same_school_trigger = {
+	exists = var:kehillah_school
+	exists = $OTHER$.var:kehillah_school
+	var:kehillah_school = $OTHER$.var:kehillah_school
+}
+
+# Recipient scope (the would-be teacher); scope:actor the student. In
+# person only (2026-12-13, Daniel): they share a court, or the actor is
+# enrolled at or visiting a yeshiva or library he heads or sits at, or
+# they stand in the same place (a Yeshiva Visit, a journey).
+kehillah_depth_talmid_in_person_trigger = {
+	OR = {
+		this = scope:actor.host
+		host ?= scope:actor
+		host ?= scope:actor.host
+		location ?= { this = scope:actor.location }
+		AND = {
+			exists = scope:actor.var:kehillah_yeshiva_enrolled.holder
+			OR = {
+				this = scope:actor.var:kehillah_yeshiva_enrolled.holder
+				host ?= scope:actor.var:kehillah_yeshiva_enrolled.holder
+			}
+		}
+		AND = {
+			exists = scope:actor.var:kehillah_reading_visit_library.holder
+			OR = {
+				this = scope:actor.var:kehillah_reading_visit_library.holder
+				host ?= scope:actor.var:kehillah_reading_visit_library.holder
+			}
+		}
+	}
+}
+
+# scope:recipient could take scope:actor as his talmid (the interaction).
+kehillah_depth_can_take_talmid_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	learning >= kehillah_depth_talmid_min_teacher_learning
+	faith.religion = religion:judaism_religion
+	NOT = { has_relation_kehillah_talmid = scope:actor }
+	NOT = { this = scope:actor }
+}

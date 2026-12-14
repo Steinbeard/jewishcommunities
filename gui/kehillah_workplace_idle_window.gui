@@ -1,0 +1,92 @@
+window = {
+	name = "kehillah_workplace_idle_window"
+	parentanchor = center
+	size = { 380 540 }
+	layer = top
+	using = Window_Movable
+	using = Window_Background
+	using = Window_Decoration_Spike
+	filter_mouse = all
+
+	visible_at_creation = no
+	visible = "[And(And(IsInGame, GetPlayer.IsValid), And(IsDefaultGUIMode, And(GetVariableSystem.Exists('kehillah_wp_show_idle'), GetPlayer.MakeScope.Var('kehillah_wp_idle_community').Title.GetHolder.IsValid)))]"
+	datacontext = "[GetPlayer.MakeScope.Var('kehillah_wp_idle_community').Title]"
+
+	state = {
+		name = _show
+		using = Animation_FadeIn_Quick
+		using = Sound_WindowShow_Standard
+		on_finish = "[PdxGuiWidget.StackTop]"
+	}
+	state = {
+		name = _hide
+		using = Animation_FadeOut_Quick
+		using = Sound_WindowHide_Standard
+	}
+	state = {
+		name = raise_idle_window
+		trigger_when = "[GetVariableSystem.Exists('kehillah_wp_raise_idle')]"
+		on_start = "[PdxGuiWidget.StackTop]"
+		on_start = "[GetVariableSystem.Clear('kehillah_wp_raise_idle')]"
+	}
+
+	vbox = {
+		using = Window_Margins
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		spacing = 6
+
+		header_pattern = {
+			layoutpolicy_horizontal = expanding
+			blockoverride "header_text" { text = "kehillah_wp_idle_window" max_width = 260 }
+			blockoverride "button_close" {
+				onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]"
+			}
+		}
+		text_multi = {
+			size = { 340 40 }
+			autoresize = no
+			text = "kehillah_wp_idle_none"
+			using = Font_Size_Small
+			default_format = "#weak"
+			visible = "[EqualTo_CFixedPoint(Title.GetHolder.MakeScope.ScriptValue('kehillah_wp_without_work_value'), '(CFixedPoint)0')]"
+		}
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			blockoverride "scrollbox_content" {
+				vbox = {
+					spacing = 2
+					ignoreinvisible = yes
+					datamodel = "[Title.MakeScope.GetList('kehillah_employment_people')]"
+					item = {
+						widget = {
+							datacontext = "[Scope.Char]"
+							visible = "[GetScriptedGui('kehillah_wp_idle_person').IsShown(GuiScope.SetRoot(Character.MakeScope).End)]"
+							size = { 330 48 }
+							background = { using = Background_Area }
+							portrait_head_small = { position = { 4 1 } scale = 0.5 }
+							text_single = {
+								position = { 54 5 }
+								size = { 270 20 }
+								autoresize = no
+								align = left|nobaseline
+								text = "[Character.GetShortUIName]"
+								using = Font_Size_Small
+							}
+							text_single = {
+								position = { 54 25 }
+								size = { 270 18 }
+								autoresize = no
+								align = left|nobaseline
+								text = "[Character.Custom('KehillahWorkplacePersonState')]"
+								using = Font_Size_Small
+								default_format = "#weak"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

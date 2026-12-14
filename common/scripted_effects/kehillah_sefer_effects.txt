@@ -373,7 +373,20 @@ kehillah_sefer_bump_counter_effect = {
 kehillah_standing_seed_work_effect = {
 	if = {
 		limit = { NOT = { has_variable = kehillah_standing_$KEY$ } }
+		# 2026-12-10: a new rite inherits from the rite it diverged from
+		# (origin_rite), as spec 2026-11-08 section 3.5 says; the faith's
+		# main rite is the fallback when the origin has no standing yet.
 		if = {
+			limit = {
+				origin_rite ?= {
+					NOT = { this = prev }
+					has_variable = kehillah_standing_$KEY$
+				}
+			}
+			set_variable = { name = kehillah_standing_$KEY$ value = origin_rite.var:kehillah_standing_$KEY$ }
+			set_variable = { name = kehillah_reception_$KEY$ value = origin_rite.var:kehillah_reception_$KEY$ }
+		}
+		else_if = {
 			limit = {
 				NOT = { this = faith.main_rite }
 				faith.main_rite ?= { has_variable = kehillah_standing_$KEY$ }
@@ -998,6 +1011,7 @@ kehillah_sefer_seed_all_rites_effect = {
 
 # Scope: none. Once a year, from yearly_global_pulse.
 kehillah_sefer_yearly_effect = {
+	kehillah_seed_rhineland_talmud_study_effect = yes
 	# An older save predating the faith-history entries needs one-time status
 	# migration. Fresh starts set the ready flag during game start and never
 	# write initial statuses after the lobby (which sends Rite Changed toasts).

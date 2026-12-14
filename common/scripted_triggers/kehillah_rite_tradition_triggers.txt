@@ -26,12 +26,42 @@ kehillah_rite_rabbanite_trigger = {
 # The Palestinian rite receives the Yerushalmi as its foundational Talmudic
 # corpus; all other Rabbinic rites in this pass use the Bavli as canon.
 kehillah_rite_minhag_yerushalmi_trigger = {
-	this = rite:minhag_yerushalmi
+	# 2026-12-13: set by the rite's Canon doctrine. A rite with no Canon
+	# doctrine (a save begun before it, a dynamic rite) falls back to the rite.
+	OR = {
+		rite_has_doctrine = kehillah_canon_yerushalmi_doctrine
+		AND = {
+			NOT = { kehillah_rite_has_canon_doctrine_trigger = yes }
+			this = rite:minhag_yerushalmi
+		}
+	}
 }
 
 kehillah_rite_bavli_trigger = {
-	kehillah_rite_rabbanite_trigger = yes
-	NOT = { this = rite:minhag_yerushalmi }
+	# 2026-12-13: the Babylonian Canon doctrine; with no Canon doctrine, any
+	# Rabbinic rite but the Palestinian one, as before.
+	OR = {
+		rite_has_doctrine = kehillah_canon_bavli_doctrine
+		# The Hekhalot canon holds the Bavli too.
+		rite_has_doctrine = kehillah_canon_hekhalot_doctrine
+		AND = {
+			NOT = { kehillah_rite_has_canon_doctrine_trigger = yes }
+			kehillah_rite_rabbanite_trigger = yes
+			NOT = { this = rite:minhag_yerushalmi }
+		}
+	}
+}
+
+# Rite scope: it holds one of the Canon doctrines (kehillah_canon_doctrines.txt).
+kehillah_rite_has_canon_doctrine_trigger = {
+	OR = {
+		rite_has_doctrine = kehillah_canon_bavli_doctrine
+		rite_has_doctrine = kehillah_canon_hekhalot_doctrine
+		rite_has_doctrine = kehillah_canon_yerushalmi_doctrine
+		rite_has_doctrine = kehillah_canon_orit_doctrine
+		rite_has_doctrine = kehillah_canon_scripture_doctrine
+		rite_has_doctrine = kehillah_canon_samaritan_doctrine
+	}
 }
 
 # Scripture alone, no Oral Torah (Karaite rites).

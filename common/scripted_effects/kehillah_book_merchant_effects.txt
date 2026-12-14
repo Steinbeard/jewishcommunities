@@ -14,6 +14,7 @@
 # Yearly hook. Library title scope.
 # ---------------------------------------------------------------------
 kehillah_bm_yearly_effect = {
+	kehillah_bm_deliver_request_effect = yes
 	# A reputation fades a step every five years without a purchase.
 	if = {
 		limit = {
@@ -40,39 +41,47 @@ kehillah_bm_yearly_effect = {
 # are for the debug events; the yearly roll passes no and no.
 # ---------------------------------------------------------------------
 kehillah_bm_visit_effect = {
-	# Saved scopes outlive one library of the yearly loop: start clean.
-	clear_saved_scope = kehillah_bm_dealer
-	clear_saved_scope = kehillah_bm_seat
-	clear_saved_scope = kehillah_bm_pick
-	clear_saved_scope = kehillah_bm_origin_holder
-	save_scope_as = kehillah_bm_lib
-	holder = { save_scope_as = kehillah_bm_buyer }
-	set_variable = { name = kehillah_bm_cooldown value = yes years = kehillah_bm_cooldown_years }
-	scope:kehillah_bm_buyer = {
-		kehillah_bm_clear_visit_effect = yes
-		kehillah_bm_save_seat_effect = yes
-	}
 	if = {
-		limit = { exists = scope:kehillah_bm_seat }
-		kehillah_bm_choose_dealer_effect = { TRAVELLING = $TRAVELLING$ GENTILE = $GENTILE$ }
-	}
-	if = {
-		limit = { exists = scope:kehillah_bm_dealer }
+		limit = { NOT = { has_variable = kehillah_bm_request_pending } }
+		# Saved scopes outlive one library of the yearly loop: start clean.
+		clear_saved_scope = kehillah_bm_dealer
+		clear_saved_scope = kehillah_bm_seat
+		clear_saved_scope = kehillah_bm_pick
+		clear_saved_scope = kehillah_bm_origin_holder
+		save_scope_as = kehillah_bm_lib
+		holder = { save_scope_as = kehillah_bm_buyer }
+		set_variable = { name = kehillah_bm_cooldown value = yes years = kehillah_bm_cooldown_years }
 		scope:kehillah_bm_buyer = {
-			set_variable = { name = kehillah_bm_dealer value = scope:kehillah_bm_dealer }
-			set_variable = { name = kehillah_bm_library value = scope:kehillah_bm_lib }
-			kehillah_bm_fill_stock_effect = yes
-			if = {
-				limit = { NOT = { has_variable = kehillah_bm_work_1 } }
-				debug_log = "kehillah_book_merchant: the dealer had nothing this community lacks"
-				kehillah_bm_clear_visit_effect = yes
-			}
-			else_if = {
-				limit = { is_ai = yes }
-				kehillah_bm_ai_settle_effect = yes
-			}
-			else = {
-				trigger_event = kehillah_book_merchant.0001
+			kehillah_bm_clear_visit_effect = yes
+
+			kehillah_bm_save_seat_effect = yes
+		}
+		if = {
+			limit = { exists = scope:kehillah_bm_seat }
+			kehillah_bm_choose_dealer_effect = { TRAVELLING = $TRAVELLING$ GENTILE = $GENTILE$ }
+		}
+		if = {
+			limit = { exists = scope:kehillah_bm_dealer }
+			scope:kehillah_bm_buyer = {
+				set_variable = { name = kehillah_bm_dealer value = scope:kehillah_bm_dealer }
+				set_variable = { name = kehillah_bm_library value = scope:kehillah_bm_lib }
+				kehillah_bm_fill_stock_effect = yes
+				if = {
+					limit = { NOT = { has_variable = kehillah_bm_work_1 } }
+					debug_log = "kehillah_book_merchant: the dealer had nothing this community lacks"
+					if = {
+						limit = { is_ai = no has_variable = kehillah_bm_requested_visit }
+						trigger_event = kehillah_book_request.2
+					}
+					kehillah_bm_clear_visit_effect = yes
+				}
+				else_if = {
+					limit = { is_ai = yes }
+					kehillah_bm_ai_settle_effect = yes
+				}
+				else = {
+					trigger_event = kehillah_book_merchant.0001
+				}
 			}
 		}
 	}
@@ -81,6 +90,7 @@ kehillah_bm_visit_effect = {
 # Buyer character scope. The province the dealer comes to: the Quarter's
 # location, else the capital, else wherever the buyer is.
 kehillah_bm_save_seat_effect = {
+	clear_saved_scope = kehillah_bm_seat
 	if = {
 		limit = { domicile ?= { exists = domicile_location } }
 		domicile.domicile_location = { save_scope_as = kehillah_bm_seat }
@@ -254,9 +264,15 @@ kehillah_bm_fill_stock_effect = {
 	# lacks (book contracts spec, sections 5 and 7.4).
 	if = {
 		limit = { government_has_flag = government_is_kehillah }
-		random = {
-			chance = kehillah_bm_found_first_chance
+		if = {
+			limit = { has_variable = kehillah_bm_requested_visit }
 			kehillah_bm_fill_foundational_slot_effect = yes
+		}
+		else = {
+			random = {
+				chance = kehillah_bm_found_first_chance
+				kehillah_bm_fill_foundational_slot_effect = yes
+			}
 		}
 	}
 	kehillah_bm_fill_slot_effect = { N = 1 }
@@ -307,50 +323,35 @@ kehillah_bm_fill_slot_effect = {
 	}
 }
 
-# Buyer character scope (a Kehillah leader). Puts one of the library's missing
-# foundational works in slot 1, if another library holds one. The candidates
-# are the Missing Foundational Works notice's own (the first five in catalog
-# order), drawn at random; the chosen work is struck from the acquisition
-# candidates so the other slots cannot repeat it.
+# The complete missing-foundations list uses the alert's availability/standing
+# rules, including Tanakh volumes, rather than its five display slots or the
+# acquisition catalog (which excludes Tanakh). Requested visits always run it.
 kehillah_bm_fill_foundational_slot_effect = {
 	kehillah_lib_note_missing_foundations_effect = yes
-	clear_variable_list = kehillah_bm_found_pool
-	if = { limit = { has_variable = kehillah_lib_missing_found_1 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_1 } }
-	if = { limit = { has_variable = kehillah_lib_missing_found_2 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_2 } }
-	if = { limit = { has_variable = kehillah_lib_missing_found_3 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_3 } }
-	if = { limit = { has_variable = kehillah_lib_missing_found_4 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_4 } }
-	if = { limit = { has_variable = kehillah_lib_missing_found_5 } add_to_variable_list = { name = kehillah_bm_found_pool target = var:kehillah_lib_missing_found_5 } }
-	while = {
-		count = 5
-		if = {
-			limit = {
-				NOT = { has_variable = kehillah_bm_work_1 }
-				has_variable_list = kehillah_bm_found_pool
-			}
-			random_in_list = {
-				variable = kehillah_bm_found_pool
-				save_scope_as = kehillah_bm_pick
-			}
-			remove_list_variable = { name = kehillah_bm_found_pool target = scope:kehillah_bm_pick }
+	every_in_list = {
+		variable = kehillah_lib_missing_foundations
+		save_scope_as = kehillah_bm_pick
+		scope:kehillah_bm_buyer = {
 			if = {
-				limit = {
-					scope:kehillah_bm_lib = {
-						is_target_in_variable_list = { name = kehillah_library_acquisition_candidates target = scope:kehillah_bm_pick }
-					}
-				}
+				limit = { NOT = { has_variable = kehillah_bm_work_1 } }
 				kehillah_bm_read_standing_effect = yes
 				kehillah_bm_count_holders_effect = yes
 				if = {
 					limit = { var:kehillah_bm_pick_holders > 0 }
-					scope:kehillah_bm_lib = {
-						remove_list_variable = { name = kehillah_library_acquisition_candidates target = scope:kehillah_bm_pick }
-					}
 					kehillah_bm_accept_pick_effect = { N = 1 }
 				}
 			}
 		}
 	}
-	clear_variable_list = kehillah_bm_found_pool
+	if = {
+		limit = { has_variable = kehillah_bm_work_1 }
+		scope:kehillah_bm_lib = {
+			remove_list_variable = {
+				name = kehillah_library_acquisition_candidates
+				target = scope:kehillah_bm_buyer.var:kehillah_bm_work_1
+			}
+		}
+	}
 }
 
 # Buyer character scope. Puts scope:kehillah_bm_pick in slot N, with its
@@ -449,31 +450,35 @@ kehillah_bm_set_haggle_effect = {
 # The price goes to the dealer, the copy to the library.
 # ---------------------------------------------------------------------
 kehillah_bm_buy_effect = {
-	save_scope_value_as = { name = kehillah_bm_bought_work value = var:kehillah_bm_work_$N$ }
+	# 2026-12-10: copied into a variable, not save_scope_value_as. A saved
+	# scope value turns a flag held in a variable into the number 0, so the
+	# bought book never reached the shelf.
+	set_variable = { name = kehillah_bm_bought_work value = var:kehillah_bm_work_$N$ }
 	save_scope_value_as = { name = kehillah_bm_bought_price value = kehillah_bm_price_$N$_value }
 	# The cost line reads the value itself: a saved value is not yet set
 	# while the option's tooltip is drawn.
 	# 2026-12-07 (Daniel): books are bought from the communal chest. A leader
 	# who wants to pay himself moves his own gold into the Treasury first, as
 	# vanilla already allows.
-	kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bm_price_$N$_value }
+	kehillah_bc_pay_effect = { N = $N$ }
 	custom_tooltip = kehillah_bm_tt_paid_to_dealer
 	custom_tooltip = kehillah_bm_buy_tt
+	if = { limit = { has_variable = kehillah_bc_delivery } custom_tooltip = kehillah_bc_one_copy_tt }
 	hidden_effect = {
 		scope:kehillah_bm_dealer = { add_gold = scope:kehillah_bm_bought_price }
 		scope:kehillah_bm_lib = {
 			if = {
-				limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_bought_work } } }
-				add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_bought_work }
-				remove_list_variable = { name = kehillah_library_worn target = scope:kehillah_bm_bought_work }
-				remove_list_variable = { name = kehillah_library_fragile target = scope:kehillah_bm_bought_work }
+				limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work } } }
+				add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
+				remove_list_variable = { name = kehillah_library_worn target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
+				remove_list_variable = { name = kehillah_library_fragile target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
 				if = {
 					limit = { scope:kehillah_bm_buyer.var:kehillah_bm_cond_$N$ = 1 }
-					add_to_variable_list = { name = kehillah_library_worn target = scope:kehillah_bm_bought_work }
+					add_to_variable_list = { name = kehillah_library_worn target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
 				}
 				else_if = {
 					limit = { scope:kehillah_bm_buyer.var:kehillah_bm_cond_$N$ = 2 }
-					add_to_variable_list = { name = kehillah_library_fragile target = scope:kehillah_bm_bought_work }
+					add_to_variable_list = { name = kehillah_library_fragile target = scope:kehillah_bm_buyer.var:kehillah_bm_bought_work }
 				}
 			}
 			if = {
@@ -488,6 +493,12 @@ kehillah_bm_buy_effect = {
 			set_variable = { name = kehillah_bm_rep_hold value = yes years = kehillah_bm_rep_decay_years }
 		}
 		set_variable = kehillah_bm_bought
+		if = {
+			limit = { government_has_flag = government_is_kehillah }
+			kehillah_lib_note_missing_foundations_effect = yes
+		}
+		kehillah_bc_record_false_copy_effect = { N = $N$ }
+		remove_variable = kehillah_bm_bought_work
 		remove_variable = kehillah_bm_work_$N$
 		remove_variable = kehillah_bm_rarity_$N$
 		remove_variable = kehillah_bm_cond_$N$
@@ -503,35 +514,50 @@ kehillah_bm_buy_effect = {
 # At most one copy, the one it values most, if it costs under half its gold.
 # ---------------------------------------------------------------------
 kehillah_bm_ai_settle_effect = {
-	if = {
-		limit = {
-			kehillah_bm_ai_score_1_value > 0
-			kehillah_bm_ai_score_1_value >= kehillah_bm_ai_score_2_value
-			kehillah_bm_ai_score_1_value >= kehillah_bm_ai_score_3_value
-			kehillah_bm_price_1_value <= kehillah_bm_ai_budget_value
+	while = {
+		count = 4
+		if = {
+		limit = { NOT = { AND = { has_variable = kehillah_bc_delivery has_variable = kehillah_bm_bought } } }
+		random_list = {
+			10 = {
+				trigger = { kehillah_bc_slot_buyable_trigger = { N = 1 } kehillah_bm_price_1_value <= kehillah_bm_ai_budget_value }
+				modifier = { factor = 5 has_variable = kehillah_bm_demand_1 }
+				kehillah_bm_buy_effect = { N = 1 }
+			}
+			10 = {
+				trigger = { kehillah_bc_slot_buyable_trigger = { N = 2 } kehillah_bm_price_2_value <= kehillah_bm_ai_budget_value }
+				modifier = { factor = 5 has_variable = kehillah_bm_demand_2 }
+				kehillah_bm_buy_effect = { N = 2 }
+			}
+			10 = {
+				trigger = { kehillah_bc_slot_buyable_trigger = { N = 3 } kehillah_bm_price_3_value <= kehillah_bm_ai_budget_value }
+				modifier = { factor = 5 has_variable = kehillah_bm_demand_3 }
+				kehillah_bm_buy_effect = { N = 3 }
+			}
+			10 = {
+				trigger = { kehillah_bc_slot_buyable_trigger = { N = 4 } kehillah_bm_price_4_value <= kehillah_bm_ai_budget_value }
+				modifier = { factor = 5 has_variable = kehillah_bm_demand_4 }
+				kehillah_bm_buy_effect = { N = 4 }
+			}
+			1 = { }
 		}
-		kehillah_bm_buy_effect = { N = 1 }
-	}
-	else_if = {
-		limit = {
-			kehillah_bm_ai_score_2_value > 0
-			kehillah_bm_ai_score_2_value >= kehillah_bm_ai_score_3_value
-			kehillah_bm_price_2_value <= kehillah_bm_ai_budget_value
 		}
-		kehillah_bm_buy_effect = { N = 2 }
-	}
-	else_if = {
-		limit = {
-			kehillah_bm_ai_score_3_value > 0
-			kehillah_bm_price_3_value <= kehillah_bm_ai_budget_value
-		}
-		kehillah_bm_buy_effect = { N = 3 }
 	}
 	kehillah_bm_clear_visit_effect = yes
 }
 
 # Buyer character scope. Ends a visit: every kehillah_bm_* marker goes.
 kehillah_bm_clear_visit_effect = {
+	kehillah_bc_settle_visit_effect = yes
+	remove_variable = kehillah_bc_delivery
+	remove_variable = kehillah_bc_false_copy
+	clear_variable_list = kehillah_bc_pool
+	clear_variable_list = kehillah_bc_unrecorded_pool
+	clear_variable_list = kehillah_bc_regional_pool
+	clear_variable_list = kehillah_bc_rare_pool
+	clear_variable_list = kehillah_bc_study_pool
+	clear_variable_list = kehillah_bc_demand_pool
+	remove_variable = kehillah_bm_requested_visit
 	remove_variable = kehillah_bm_dealer
 	remove_variable = kehillah_bm_library
 	remove_variable = kehillah_bm_specialist
@@ -547,6 +573,7 @@ kehillah_bm_clear_visit_effect = {
 	kehillah_bm_clear_slot_effect = { N = 1 }
 	kehillah_bm_clear_slot_effect = { N = 2 }
 	kehillah_bm_clear_slot_effect = { N = 3 }
+	kehillah_bm_clear_slot_effect = { N = 4 }
 }
 
 kehillah_bm_clear_slot_effect = {
@@ -619,11 +646,13 @@ kehillah_bm_price_factors_tt_effect = {
 	}
 }
 
-# After a purchase: show what is left, or end the visit.
+# After a purchase: show what is left, or end the visit. A contract delivery
+# sells one copy only (2026-12-10, Daniel: "you should only be able to buy one
+# book").
 kehillah_bm_after_buy_effect = {
 	hidden_effect = {
 		if = {
-			limit = { kehillah_bm_has_stock_trigger = yes }
+			limit = { kehillah_bm_has_stock_trigger = yes NOT = { has_variable = kehillah_bc_delivery } }
 			trigger_event = kehillah_book_merchant.0001
 		}
 		else = {

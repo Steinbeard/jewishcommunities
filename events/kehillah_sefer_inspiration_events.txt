@@ -1,0 +1,123 @@
+﻿namespace = kehillah_sefer_inspiration
+
+# Native sponsorship has already charged the patron and begun progress.
+kehillah_sefer_inspiration.0001 = {
+	type = character_event
+	title = kehillah_sefer_inspiration.0001.t
+	desc = kehillah_sefer_inspiration.0001.desc
+	theme = learning
+	left_portrait = scope:inspiration_owner
+	trigger = { is_ai = no }
+	option = { name = kehillah_sefer_inspiration.0001.a }
+}
+
+# Scope: the author. Native scopes include the sponsor, the inspiration
+# and invested gold, just as for the base game's book completion.
+kehillah_sefer_inspiration.0002 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = scope:inspiration_sponsor
+				exists = scope:kehillah_sefer_completed_form
+			}
+			# The vanilla quality calculation recognizes a completed book
+			# by this flag and applies its normal Learning bonus.
+			set_variable = { name = created_artifact_type value = flag:book }
+			create_artifact_book_effect = {
+				OWNER = scope:inspiration_sponsor
+				CREATOR = root
+				SET_SUBJECT = flag:learning
+				SET_TOPIC = flag:no
+			}
+			scope:newly_created_artifact ?= {
+				root = {
+					set_variable = { name = kehillah_writing_ordinary_form value = scope:kehillah_sefer_completed_form }
+				}
+				kehillah_writing_set_ordinary_artifact_identity_effect = yes
+				root = { remove_variable = kehillah_writing_ordinary_form }
+			}
+			if = {
+				limit = {
+					scope:newly_created_artifact ?= {
+						OR = { rarity = famed rarity = illustrious }
+					}
+					scope:book_content_quality >= kehillah_inspired_sefer_great_content
+					NOT = { kehillah_writing_busy_trigger = yes }
+				}
+				kehillah_catalogue_inspired_sefer_effect = yes
+			}
+			if = {
+				limit = { exists = scope:newly_created_artifact }
+				scope:inspiration_sponsor = { trigger_event = kehillah_sefer_inspiration.0003 }
+			}
+			scope:inspiration_sponsor = {
+				remove_variable = quality
+				remove_variable = wealth
+				remove_variable = book_content_quality
+			}
+		}
+		kehillah_clear_sefer_inspiration_quality_effect = yes
+		remove_variable = kehillah_inspired_sefer_form
+		remove_variable = kehillah_inspired_sefer_genre
+	}
+}
+
+kehillah_sefer_inspiration.0003 = {
+	type = character_event
+	title = kehillah_sefer_inspiration.0003.t
+	desc = {
+		desc = kehillah_sefer_inspiration.0003.desc
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_inspired_sefer_shelf }
+			desc = kehillah_sefer_inspiration.0003.shelf
+		}
+	}
+	theme = inspiration_complete
+	left_portrait = scope:inspiration_owner
+	artifact = { target = scope:newly_created_artifact position = lower_center_portrait }
+	trigger = { is_ai = no }
+	option = { name = kehillah_sefer_inspiration.0003.a }
+}
+
+# The book-specific wise visitor event is restricted to vanilla types.
+# Give this track its own manuscript review with the same quality changes
+# as the vanilla book events.
+kehillah_sefer_inspiration.0004 = {
+	type = character_event
+	title = kehillah_sefer_inspiration.0004.t
+	desc = kehillah_sefer_inspiration.0004.desc
+	theme = learning
+	left_portrait = scope:inspiration_owner
+	trigger = {
+		scope:inspiration ?= { has_inspiration_type = kehillah_sefer_inspiration }
+		scope:inspiration_owner ?= {
+			NOT = { has_character_flag = fund_book_inspiration_event_cooldown }
+			NOT = { has_character_flag = kehillah_inspired_sefer_reviewed }
+		}
+	}
+	immediate = {
+		scope:inspiration_owner = {
+			add_character_flag = { flag = fund_book_inspiration_event_cooldown days = { 30 60 } }
+			add_character_flag = { flag = kehillah_inspired_sefer_reviewed years = 10 }
+		}
+	}
+	option = {
+		name = kehillah_sefer_inspiration.0004.a
+		trigger = { gold >= minor_gold_value }
+		if = {
+			limit = { scope:inspiration ?= { has_inspiration_type = kehillah_sefer_inspiration } }
+			remove_short_term_gold = minor_gold_value
+			scope:inspiration_owner = {
+				change_artifact_quality_effect = { AMOUNT = 4 }
+				change_artifact_book_content_quality_effect = { AMOUNT = 4 }
+			}
+		}
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_sefer_inspiration.0004.b
+		ai_chance = { base = 25 }
+	}
+}

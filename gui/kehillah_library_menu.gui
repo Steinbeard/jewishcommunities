@@ -1,0 +1,244 @@
+# Library utilities live in the collection row, away from the title and close control.
+types KehillahLibraryMenu
+{
+ type kehillah_library_utility_button = button_standard_hover {
+  block "utility_size" { size = { 124 32 } }
+  hbox = {
+   size = { 100% 100% }
+   block "utility_inset" { margin_left = 8 }
+   spacing = 7
+   alwaystransparent = yes
+   icon = {
+    size = { 26 26 }
+    alwaystransparent = yes
+    block "utility_icon" {}
+   }
+   text_single = {
+    autoresize = yes
+    align = left|nobaseline
+    default_format = "#clickable"
+    alwaystransparent = yes
+    block "utility_label" {}
+   }
+   expand = {}
+  }
+ }
+ ### 2026-12-12 (library UI review, item 1): the same frameless hover button as the links, so the
+ ### bar reads as one strip; the count of missing foundational works is a badge on the coin icon.
+ type kehillah_library_acquire_button = button_standard_hover {
+  size = { 100% 100% }
+  state = {
+   name = _show
+   on_start = "[GetScriptedGui( 'kehillah_bm_refresh_missing' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+  }
+  hbox = {
+   size = { 100% 100% }
+   spacing = 10
+   alwaystransparent = yes
+   expand = {}
+   widget = {
+    size = { 26 26 }
+    alwaystransparent = yes
+    icon = {
+     size = { 26 26 }
+     alwaystransparent = yes
+     block "utility_icon" {}
+    }
+    block "utility_extra" {}
+   }
+   text_single = {
+    autoresize = yes
+    align = left|nobaseline
+    default_format = "#clickable"
+    alwaystransparent = yes
+    block "utility_label" {}
+   }
+   expand = {}
+  }
+  tooltipwidget = {
+			widget = {
+				using = GeneralTooltipSetup
+				using = DefaultTooltipBackground
+				alwaystransparent = no
+				vbox = {
+					set_parent_size_to_minimum = yes
+					margin = { 20 12 }
+					spacing = 6
+					ignoreinvisible = yes
+					text_multi = {
+						autoresize = yes
+						max_width = 380
+						text = "[Select_CString( Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet, Localize( 'KEHILLAH_BC_VIEW_CONTRACT' ), Localize( 'KEHILLAH_LIBRARY_MENU_ACQUIRE' ) )]"
+						default_format = "#high;bold"
+					}
+					text_multi = {
+						visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_foundational_missing_count_value' ), '(CFixedPoint)0' )]"
+						autoresize = yes
+						max_width = 380
+						text = "KEHILLAH_BM_MISSING_FOUNDATIONS"
+					}
+					text_multi = {
+						visible = "[Not( And( Title.MakeScope.Var( 'kehillah_bc_phase' ).IsSet, Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet ) )]"
+						autoresize = yes
+						max_width = 380
+						text = "[Select_CString( Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet, Localize( 'KEHILLAH_BM_REQUEST_PENDING' ), Localize( 'KEHILLAH_BM_SHORTCUT_TT' ) )]"
+					}
+					text_multi = {
+						visible = "[And( And( Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet, Title.MakeScope.Var( 'kehillah_bc_phase' ).IsSet ), Not( Title.MakeScope.Var( 'kehillah_bc_legacy_request' ).IsSet ) )]"
+						autoresize = yes
+						max_width = 380
+						text = "KEHILLAH_BC_STATUS_DETAILS"
+					}
+					text_multi = {
+						visible = "[And( Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet, Title.MakeScope.Var( 'kehillah_bc_legacy_request' ).IsSet )]"
+						autoresize = yes
+						max_width = 380
+						text = "kehillah_bc_legacy_desc"
+					}
+					text_multi = {
+						visible = "[And( Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet, Title.MakeScope.Var( 'kehillah_bc_taker' ).IsSet )]"
+						autoresize = yes
+						max_width = 380
+						text = "KEHILLAH_BC_STATUS_TAKER"
+					}
+					text_multi = {
+						visible = "[Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet]"
+						autoresize = yes
+						max_width = 380
+						text = "KEHILLAH_BC_STATUS_CLICK"
+					}
+				}
+			}
+
+		}
+ }
+
+ ### 2026-12-10: the rite readings panel (docs/spec/2026-12-10-reading-traditions.md,
+ ### section 7): the family legend, then each reading's state in the player's rite.
+ ### Shown on the "Readings" label of the library cards and panels.
+ type kehillah_reading_rite_tooltip = widget {
+  using = GeneralTooltipSetup
+  alwaystransparent = no
+  using = DefaultTooltipBackground
+  vbox = {
+   set_parent_size_to_minimum = yes
+   margin = { 20 12 }
+   spacing = 3
+   text_single = { text = "KEHILLAH_LIB_RITE_READINGS" default_format = "#T" }
+   text_multi = { text = "KEHILLAH_LIB_RITE_READINGS_TT" max_width = 340 autoresize = yes default_format = "#weak" }
+   vbox = {
+    layoutpolicy_horizontal = expanding
+    spacing = 2
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_midrash_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_midrash' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_midrash' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_pshat_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_pshat' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_pshat' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_homiletics_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_homiletics' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_homiletics' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_esoteric_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_esoteric' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_esoteric' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_iyyun_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_iyyun' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_iyyun' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_pesak_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_pesak' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_pesak' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_aggadah_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_aggadah' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_aggadah' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_philosophy_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_philosophy' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_philosophy' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_tradition_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_tradition' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_tradition' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_devotion_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_devotion' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_devotion' ) ) ) ) ) )]" }
+    text_single = { layoutpolicy_horizontal = expanding align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_reading_panel_mysticism_', Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_state_mysticism' ) ) ), IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_reading_rite_trend_mysticism' ) ) ) ) ) )]" }
+   }
+  }
+ }
+
+ type kehillah_library_utilities = widget {
+  layoutpolicy_horizontal = expanding
+  size = { 100% 42 }
+  background = {
+   texture = "gfx/interface/icons/kehillah_library/kehillah_lib_caption_plate.dds"
+   spriteType = Corneredstretched
+   spriteborder = { 8 8 }
+  }
+  # Keep each action above its own third of the genre row, even when an action is hidden.
+  widget = {
+   parentanchor = left|vcenter
+   widgetanchor = left|vcenter
+   size = { 33% 32 }
+   kehillah_library_utility_button = {
+    name = "kehillah_library_menu_studies"
+    tooltip = "KEHILLAH_LIBRARY_STUDIES_TT"
+    visible = "[GetScriptedGui( 'kehillah_learning_shown' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+    blockoverride "utility_size" { size = { 100% 100% } }
+    blockoverride "utility_inset" { expand = {} }
+    blockoverride "utility_icon" { texture = "gfx/interface/icons/icon_skill_learning.dds" }
+    blockoverride "utility_label" { text = "KEHILLAH_LIB_BTN_STUDIES" }
+				onclick = "[GetVariableSystem.Clear( 'kehillah_lib_window_open' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
+				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope ).End )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_learning_open', 'yes' )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_learning_raise', 'yes' )]"
+   }
+  }
+  widget = {
+   parentanchor = hcenter|vcenter
+   widgetanchor = hcenter|vcenter
+   size = { 33% 32 }
+   kehillah_library_utility_button = {
+    name = "kehillah_library_menu_books"
+    tooltip = "KEHILLAH_LIBRARY_BOOKS_TT"
+    blockoverride "utility_size" { size = { 100% 100% } }
+    blockoverride "utility_inset" { expand = {} }
+    blockoverride "utility_icon" { texture = "gfx/interface/icons/artifact/artifact_chronicle.dds" }
+    blockoverride "utility_label" { text = "KEHILLAH_LIB_BTN_LEDGER" }
+				onclick = "[GetVariableSystem.Clear( 'kehillah_lib_window_open' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_selected_work' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
+				onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
+   }
+  }
+  widget = {
+   parentanchor = right|vcenter
+   widgetanchor = right|vcenter
+   size = { 33% 32 }
+   visible = "[And( Character.IsLocalPlayer, GetScriptedGui( 'kehillah_bm_request' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+   kehillah_library_acquire_button = {
+    name = "kehillah_library_menu_acquire"
+    visible = "[Not( Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet )]"
+    datacontext = "[GetDecisionWithKey( 'kehillah_seek_book_merchant_decision' )]"
+    blockoverride "utility_icon" { texture = "gfx/interface/icons/icon_gold.dds" }
+    blockoverride "utility_label" { text = "KEHILLAH_LIB_BTN_ACQUIRE" }
+    blockoverride "utility_extra" {
+     ### The badge: how many foundational works the library lacks (named in the tooltip).
+     widget = {
+      visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_foundational_missing_count_value' ), '(CFixedPoint)0' )]"
+      parentanchor = top|right
+      widgetanchor = top|right
+      position = { 4 -3 }
+      size = { 16 16 }
+      alwaystransparent = yes
+      background = { texture = "gfx/interface/colors/red.dds" alpha = 0.85 }
+      text_single = {
+       size = { 100% 100% }
+       align = center|nobaseline
+       using = Font_Size_Small
+       default_format = "#high;bold"
+       alwaystransparent = yes
+       text = "KEHILLAH_LIB_BTN_MISSING"
+      }
+     }
+    }
+				onclick = "[GetVariableSystem.Clear( 'kehillah_lib_window_open' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
+				onclick = "[OpenGameViewData( 'decision_detail', Decision.Self )]"
+   }
+   kehillah_library_acquire_button = {
+    name = "kehillah_library_menu_contract"
+    visible = "[Title.MakeScope.Var( 'kehillah_bm_request_pending' ).IsSet]"
+    blockoverride "utility_icon" {
+     texture = "gfx/interface/icons/artifact/artifact_scroll.dds"
+     framesize = { 240 240 }
+     frame = 1
+    }
+    blockoverride "utility_label" { text = "KEHILLAH_LIB_BTN_CONTRACT" }
+				onclick = "[GetScriptedGui( 'kehillah_bc_review' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+   }
+  }
+ }
+
+}

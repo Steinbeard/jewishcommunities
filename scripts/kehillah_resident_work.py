@@ -29,7 +29,7 @@ def people_gui():
     datacontext = "[Scope.Char]"
     size = { 484 108 }
     background = { using = Background_Area_Dark }
-    portrait_head_small = { position = { 6 16 } scale = 0.6 datacontext = "[Character.Self]" }
+    portrait_head_small = { position = { 6 16 } scale = 0.6 }
     text_single = { position = { 66 4 } size = { 406 22 } autoresize = no text = "[Character.GetShortUIName]" using = Font_Size_Medium }
     text_single = { position = { 66 28 } size = { 406 20 } autoresize = no text = "[Character.Custom('KehillahResidentWorkState')]" using = Font_Size_Small }
     text_single = { position = { 66 50 } size = { 406 20 } autoresize = no text = "[Character.Custom('KehillahResidentAffiliation')]" using = Font_Size_Small tooltip = "kehillah_resident_support_tt" }

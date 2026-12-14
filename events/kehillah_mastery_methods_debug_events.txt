@@ -1,0 +1,477 @@
+﻿namespace = kehillah_mastery_methods_debug
+
+# Read-only probe. Use the same reader before and after adding a guide or teacher.
+kehillah_mastery_methods_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_reading_work_bavli_nezikin_aid = 0 }
+			debug_log = "Nezikin: unaided"
+		}
+		else_if = {
+			limit = { kehillah_reading_work_bavli_nezikin_aid = 3 }
+			debug_log = "Nezikin: teacher"
+		}
+		else = { debug_log = "Nezikin: companion work" }
+		if = {
+			limit = { kehillah_reading_work_tanakh_torah_method = 1 }
+			debug_log = "Torah: Midrashic Reading"
+		}
+		else_if = {
+			limit = { kehillah_reading_work_tanakh_torah_method = 2 }
+			debug_log = "Torah: Peshat"
+		}
+	}
+}
+
+# 2026-12-10, reading traditions. Logs every Jewish rite's state and score for
+# each reading. Read-only. Run from any character: event kehillah_mastery_methods_debug.2
+kehillah_mastery_methods_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		# 2026-12-10 fix: the first version printed values through loc data functions,
+		# which fail in debug_log on a rite. States and score bands come from triggers.
+		if = { limit = { has_global_variable = kehillah_reading_traditions_seeded } debug_log = "Reading traditions: seeded" }
+		else = { debug_log = "Reading traditions: NOT seeded (no game-start or yearly pass yet)" }
+		religion:judaism_religion = {
+			every_faith = {
+				every_faith_rite = {
+					limit = { is_inactive_rite = no }
+					debug_log = "Reading traditions, rite (name on the scope line below):"
+					debug_log_scopes = yes
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_midrash } } debug_log = "midrash: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_midrash = 3 }
+						if = { limit = { var:kehillah_reading_score_midrash >= 45 } debug_log = "midrash: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 20 } debug_log = "midrash: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 8 } debug_log = "midrash: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 1 } debug_log = "midrash: Normative, score 1-7" }
+						else = { debug_log = "midrash: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_midrash = 2 }
+						if = { limit = { var:kehillah_reading_score_midrash >= 45 } debug_log = "midrash: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 20 } debug_log = "midrash: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 8 } debug_log = "midrash: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 1 } debug_log = "midrash: Recognized, score 1-7" }
+						else = { debug_log = "midrash: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_midrash = 1 }
+						if = { limit = { var:kehillah_reading_score_midrash >= 45 } debug_log = "midrash: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 20 } debug_log = "midrash: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 8 } debug_log = "midrash: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 1 } debug_log = "midrash: Emerging, score 1-7" }
+						else = { debug_log = "midrash: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_midrash = 0 }
+						if = { limit = { var:kehillah_reading_score_midrash >= 45 } debug_log = "midrash: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 20 } debug_log = "midrash: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 8 } debug_log = "midrash: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_midrash >= 1 } debug_log = "midrash: Unknown, score 1-7" }
+						else = { debug_log = "midrash: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_pshat } } debug_log = "pshat: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_pshat = 3 }
+						if = { limit = { var:kehillah_reading_score_pshat >= 45 } debug_log = "pshat: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 20 } debug_log = "pshat: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 8 } debug_log = "pshat: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 1 } debug_log = "pshat: Normative, score 1-7" }
+						else = { debug_log = "pshat: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_pshat = 2 }
+						if = { limit = { var:kehillah_reading_score_pshat >= 45 } debug_log = "pshat: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 20 } debug_log = "pshat: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 8 } debug_log = "pshat: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 1 } debug_log = "pshat: Recognized, score 1-7" }
+						else = { debug_log = "pshat: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_pshat = 1 }
+						if = { limit = { var:kehillah_reading_score_pshat >= 45 } debug_log = "pshat: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 20 } debug_log = "pshat: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 8 } debug_log = "pshat: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 1 } debug_log = "pshat: Emerging, score 1-7" }
+						else = { debug_log = "pshat: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_pshat = 0 }
+						if = { limit = { var:kehillah_reading_score_pshat >= 45 } debug_log = "pshat: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 20 } debug_log = "pshat: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 8 } debug_log = "pshat: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pshat >= 1 } debug_log = "pshat: Unknown, score 1-7" }
+						else = { debug_log = "pshat: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_homiletics } } debug_log = "homiletics: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_homiletics = 3 }
+						if = { limit = { var:kehillah_reading_score_homiletics >= 45 } debug_log = "homiletics: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 20 } debug_log = "homiletics: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 8 } debug_log = "homiletics: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 1 } debug_log = "homiletics: Normative, score 1-7" }
+						else = { debug_log = "homiletics: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_homiletics = 2 }
+						if = { limit = { var:kehillah_reading_score_homiletics >= 45 } debug_log = "homiletics: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 20 } debug_log = "homiletics: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 8 } debug_log = "homiletics: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 1 } debug_log = "homiletics: Recognized, score 1-7" }
+						else = { debug_log = "homiletics: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_homiletics = 1 }
+						if = { limit = { var:kehillah_reading_score_homiletics >= 45 } debug_log = "homiletics: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 20 } debug_log = "homiletics: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 8 } debug_log = "homiletics: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 1 } debug_log = "homiletics: Emerging, score 1-7" }
+						else = { debug_log = "homiletics: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_homiletics = 0 }
+						if = { limit = { var:kehillah_reading_score_homiletics >= 45 } debug_log = "homiletics: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 20 } debug_log = "homiletics: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 8 } debug_log = "homiletics: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_homiletics >= 1 } debug_log = "homiletics: Unknown, score 1-7" }
+						else = { debug_log = "homiletics: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_esoteric } } debug_log = "esoteric: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_esoteric = 3 }
+						if = { limit = { var:kehillah_reading_score_esoteric >= 45 } debug_log = "esoteric: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 20 } debug_log = "esoteric: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 8 } debug_log = "esoteric: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 1 } debug_log = "esoteric: Normative, score 1-7" }
+						else = { debug_log = "esoteric: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_esoteric = 2 }
+						if = { limit = { var:kehillah_reading_score_esoteric >= 45 } debug_log = "esoteric: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 20 } debug_log = "esoteric: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 8 } debug_log = "esoteric: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 1 } debug_log = "esoteric: Recognized, score 1-7" }
+						else = { debug_log = "esoteric: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_esoteric = 1 }
+						if = { limit = { var:kehillah_reading_score_esoteric >= 45 } debug_log = "esoteric: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 20 } debug_log = "esoteric: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 8 } debug_log = "esoteric: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 1 } debug_log = "esoteric: Emerging, score 1-7" }
+						else = { debug_log = "esoteric: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_esoteric = 0 }
+						if = { limit = { var:kehillah_reading_score_esoteric >= 45 } debug_log = "esoteric: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 20 } debug_log = "esoteric: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 8 } debug_log = "esoteric: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_esoteric >= 1 } debug_log = "esoteric: Unknown, score 1-7" }
+						else = { debug_log = "esoteric: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_iyyun } } debug_log = "iyyun: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_iyyun = 3 }
+						if = { limit = { var:kehillah_reading_score_iyyun >= 45 } debug_log = "iyyun: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 20 } debug_log = "iyyun: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 8 } debug_log = "iyyun: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 1 } debug_log = "iyyun: Normative, score 1-7" }
+						else = { debug_log = "iyyun: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_iyyun = 2 }
+						if = { limit = { var:kehillah_reading_score_iyyun >= 45 } debug_log = "iyyun: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 20 } debug_log = "iyyun: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 8 } debug_log = "iyyun: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 1 } debug_log = "iyyun: Recognized, score 1-7" }
+						else = { debug_log = "iyyun: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_iyyun = 1 }
+						if = { limit = { var:kehillah_reading_score_iyyun >= 45 } debug_log = "iyyun: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 20 } debug_log = "iyyun: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 8 } debug_log = "iyyun: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 1 } debug_log = "iyyun: Emerging, score 1-7" }
+						else = { debug_log = "iyyun: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_iyyun = 0 }
+						if = { limit = { var:kehillah_reading_score_iyyun >= 45 } debug_log = "iyyun: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 20 } debug_log = "iyyun: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 8 } debug_log = "iyyun: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_iyyun >= 1 } debug_log = "iyyun: Unknown, score 1-7" }
+						else = { debug_log = "iyyun: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_pesak } } debug_log = "pesak: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_pesak = 3 }
+						if = { limit = { var:kehillah_reading_score_pesak >= 45 } debug_log = "pesak: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 20 } debug_log = "pesak: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 8 } debug_log = "pesak: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 1 } debug_log = "pesak: Normative, score 1-7" }
+						else = { debug_log = "pesak: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_pesak = 2 }
+						if = { limit = { var:kehillah_reading_score_pesak >= 45 } debug_log = "pesak: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 20 } debug_log = "pesak: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 8 } debug_log = "pesak: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 1 } debug_log = "pesak: Recognized, score 1-7" }
+						else = { debug_log = "pesak: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_pesak = 1 }
+						if = { limit = { var:kehillah_reading_score_pesak >= 45 } debug_log = "pesak: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 20 } debug_log = "pesak: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 8 } debug_log = "pesak: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 1 } debug_log = "pesak: Emerging, score 1-7" }
+						else = { debug_log = "pesak: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_pesak = 0 }
+						if = { limit = { var:kehillah_reading_score_pesak >= 45 } debug_log = "pesak: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 20 } debug_log = "pesak: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 8 } debug_log = "pesak: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_pesak >= 1 } debug_log = "pesak: Unknown, score 1-7" }
+						else = { debug_log = "pesak: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_aggadah } } debug_log = "aggadah: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_aggadah = 3 }
+						if = { limit = { var:kehillah_reading_score_aggadah >= 45 } debug_log = "aggadah: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 20 } debug_log = "aggadah: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 8 } debug_log = "aggadah: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 1 } debug_log = "aggadah: Normative, score 1-7" }
+						else = { debug_log = "aggadah: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_aggadah = 2 }
+						if = { limit = { var:kehillah_reading_score_aggadah >= 45 } debug_log = "aggadah: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 20 } debug_log = "aggadah: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 8 } debug_log = "aggadah: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 1 } debug_log = "aggadah: Recognized, score 1-7" }
+						else = { debug_log = "aggadah: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_aggadah = 1 }
+						if = { limit = { var:kehillah_reading_score_aggadah >= 45 } debug_log = "aggadah: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 20 } debug_log = "aggadah: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 8 } debug_log = "aggadah: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 1 } debug_log = "aggadah: Emerging, score 1-7" }
+						else = { debug_log = "aggadah: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_aggadah = 0 }
+						if = { limit = { var:kehillah_reading_score_aggadah >= 45 } debug_log = "aggadah: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 20 } debug_log = "aggadah: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 8 } debug_log = "aggadah: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_aggadah >= 1 } debug_log = "aggadah: Unknown, score 1-7" }
+						else = { debug_log = "aggadah: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_philosophy } } debug_log = "philosophy: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_philosophy = 3 }
+						if = { limit = { var:kehillah_reading_score_philosophy >= 45 } debug_log = "philosophy: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 20 } debug_log = "philosophy: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 8 } debug_log = "philosophy: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 1 } debug_log = "philosophy: Normative, score 1-7" }
+						else = { debug_log = "philosophy: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_philosophy = 2 }
+						if = { limit = { var:kehillah_reading_score_philosophy >= 45 } debug_log = "philosophy: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 20 } debug_log = "philosophy: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 8 } debug_log = "philosophy: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 1 } debug_log = "philosophy: Recognized, score 1-7" }
+						else = { debug_log = "philosophy: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_philosophy = 1 }
+						if = { limit = { var:kehillah_reading_score_philosophy >= 45 } debug_log = "philosophy: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 20 } debug_log = "philosophy: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 8 } debug_log = "philosophy: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 1 } debug_log = "philosophy: Emerging, score 1-7" }
+						else = { debug_log = "philosophy: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_philosophy = 0 }
+						if = { limit = { var:kehillah_reading_score_philosophy >= 45 } debug_log = "philosophy: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 20 } debug_log = "philosophy: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 8 } debug_log = "philosophy: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_philosophy >= 1 } debug_log = "philosophy: Unknown, score 1-7" }
+						else = { debug_log = "philosophy: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_tradition } } debug_log = "tradition: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_tradition = 3 }
+						if = { limit = { var:kehillah_reading_score_tradition >= 45 } debug_log = "tradition: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 20 } debug_log = "tradition: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 8 } debug_log = "tradition: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 1 } debug_log = "tradition: Normative, score 1-7" }
+						else = { debug_log = "tradition: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_tradition = 2 }
+						if = { limit = { var:kehillah_reading_score_tradition >= 45 } debug_log = "tradition: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 20 } debug_log = "tradition: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 8 } debug_log = "tradition: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 1 } debug_log = "tradition: Recognized, score 1-7" }
+						else = { debug_log = "tradition: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_tradition = 1 }
+						if = { limit = { var:kehillah_reading_score_tradition >= 45 } debug_log = "tradition: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 20 } debug_log = "tradition: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 8 } debug_log = "tradition: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 1 } debug_log = "tradition: Emerging, score 1-7" }
+						else = { debug_log = "tradition: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_tradition = 0 }
+						if = { limit = { var:kehillah_reading_score_tradition >= 45 } debug_log = "tradition: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 20 } debug_log = "tradition: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 8 } debug_log = "tradition: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_tradition >= 1 } debug_log = "tradition: Unknown, score 1-7" }
+						else = { debug_log = "tradition: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_devotion } } debug_log = "devotion: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_devotion = 3 }
+						if = { limit = { var:kehillah_reading_score_devotion >= 45 } debug_log = "devotion: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 20 } debug_log = "devotion: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 8 } debug_log = "devotion: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 1 } debug_log = "devotion: Normative, score 1-7" }
+						else = { debug_log = "devotion: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_devotion = 2 }
+						if = { limit = { var:kehillah_reading_score_devotion >= 45 } debug_log = "devotion: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 20 } debug_log = "devotion: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 8 } debug_log = "devotion: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 1 } debug_log = "devotion: Recognized, score 1-7" }
+						else = { debug_log = "devotion: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_devotion = 1 }
+						if = { limit = { var:kehillah_reading_score_devotion >= 45 } debug_log = "devotion: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 20 } debug_log = "devotion: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 8 } debug_log = "devotion: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 1 } debug_log = "devotion: Emerging, score 1-7" }
+						else = { debug_log = "devotion: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_devotion = 0 }
+						if = { limit = { var:kehillah_reading_score_devotion >= 45 } debug_log = "devotion: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 20 } debug_log = "devotion: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 8 } debug_log = "devotion: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_devotion >= 1 } debug_log = "devotion: Unknown, score 1-7" }
+						else = { debug_log = "devotion: Unknown, score 0" }
+					}
+					if = { limit = { NOT = { has_variable = kehillah_reading_state_mysticism } } debug_log = "mysticism: UNSET" }
+					else_if = { limit = { var:kehillah_reading_state_mysticism = 3 }
+						if = { limit = { var:kehillah_reading_score_mysticism >= 45 } debug_log = "mysticism: Normative, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 20 } debug_log = "mysticism: Normative, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 8 } debug_log = "mysticism: Normative, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 1 } debug_log = "mysticism: Normative, score 1-7" }
+						else = { debug_log = "mysticism: Normative, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_mysticism = 2 }
+						if = { limit = { var:kehillah_reading_score_mysticism >= 45 } debug_log = "mysticism: Recognized, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 20 } debug_log = "mysticism: Recognized, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 8 } debug_log = "mysticism: Recognized, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 1 } debug_log = "mysticism: Recognized, score 1-7" }
+						else = { debug_log = "mysticism: Recognized, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_mysticism = 1 }
+						if = { limit = { var:kehillah_reading_score_mysticism >= 45 } debug_log = "mysticism: Emerging, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 20 } debug_log = "mysticism: Emerging, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 8 } debug_log = "mysticism: Emerging, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 1 } debug_log = "mysticism: Emerging, score 1-7" }
+						else = { debug_log = "mysticism: Emerging, score 0" }
+					}
+					else_if = { limit = { var:kehillah_reading_state_mysticism = 0 }
+						if = { limit = { var:kehillah_reading_score_mysticism >= 45 } debug_log = "mysticism: Unknown, score 45+" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 20 } debug_log = "mysticism: Unknown, score 20-44" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 8 } debug_log = "mysticism: Unknown, score 8-19" }
+						else_if = { limit = { var:kehillah_reading_score_mysticism >= 1 } debug_log = "mysticism: Unknown, score 1-7" }
+						else = { debug_log = "mysticism: Unknown, score 0" }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Force a yearly update now (toasts included), then log. Changes the save.
+kehillah_mastery_methods_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_reading_update_all_rites_effect = { SILENT = no }
+		trigger_event = kehillah_mastery_methods_debug.2
+	}
+}
+
+# 2026-12-10, pioneers. Offers the first-of-its-kind writing spark for Peshat on
+# the Torah, as if just mastered: event kehillah_mastery_methods_debug.4
+kehillah_mastery_methods_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_variable = { name = kehillah_reading_pioneer_offer value = 2 days = 60 }
+		set_variable = { name = kehillah_reading_pioneer_work value = flag:work_tanakh_torah days = 60 }
+		trigger_event = kehillah_reading.0001
+	}
+}
+
+# 2026-12-10, the visiting sage. Needs an open course on a core text. Finds a
+# master of its reading and fires the event, skipping the monthly roll; logs
+# when none exists: event kehillah_mastery_methods_debug.5
+kehillah_mastery_methods_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_current_reading_core_trigger = yes }
+			kehillah_reading_find_sage_effect = yes
+			if = {
+				limit = { exists = scope:kehillah_reading_sage }
+				set_variable = { name = kehillah_reading_sage_offer value = scope:kehillah_reading_sage days = 30 }
+				trigger_event = kehillah_reading.0002
+			}
+			else = { debug_log = "Visiting sage: no living master of this reading on this work" }
+		}
+		else = { debug_log = "Visiting sage: no open course on a core text" }
+	}
+}
+
+# 2026-12-10 runbook helpers (docs/testing/2026-12-10-reading-traditions-runbook.md).
+# Disposable save only: these change the save.
+#
+# .6 masters the open course's chosen reading now, as a successful roll would,
+# with the pioneer check. The course itself keeps running.
+kehillah_mastery_methods_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_variable = kehillah_study_current_work }
+			kehillah_record_reading_method_effect = { WORK = var:kehillah_study_current_work REPORT = yes }
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastered_works target = var:kehillah_study_current_work } } }
+				add_to_variable_list = { name = kehillah_mastered_works target = var:kehillah_study_current_work }
+			}
+			debug_log = "Reading debug .6: open course recorded as mastered"
+		}
+		else = { debug_log = "Reading debug .6: no open course" }
+	}
+}
+
+# .7 makes the reader know Peshat personally (as if a carrier were mastered).
+kehillah_mastery_methods_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_reading_know_effect = { M = pshat }
+		debug_log = "Reading debug .7: Peshat known"
+	}
+}
+
+# .8 raises Genesis Rabbah and the Mishnah to Esteemed (7) in the reader's rite,
+# opening their second readings (Homiletical Reading, Pesak).
+kehillah_mastery_methods_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		rite ?= {
+			set_variable = { name = kehillah_standing_work_genesis_rabbah value = 7 }
+			set_variable = { name = kehillah_standing_work_mishnah value = 7 }
+		}
+		debug_log = "Reading debug .8: Genesis Rabbah and Mishnah set to Esteemed"
+	}
+}
+
+# .9 writes a Torah commentary at once through the real authorship path, and logs
+# the reading it carries (1 Midrash, 2 Peshat, 3 Homiletics; a pioneer's reading wins).
+kehillah_mastery_methods_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_variable = { name = kehillah_book_genre value = flag:parshanut }
+		set_variable = { name = kehillah_writing_form value = flag:torah }
+		set_variable = { name = kehillah_book_comment_on value = flag:work_tanakh_torah }
+		set_variable = { name = kehillah_book_lang value = flag:hebrew }
+		kehillah_sefer_finish_written_work_effect = yes
+		remove_variable = kehillah_writing_form
+		remove_variable = kehillah_book_genre
+		if = {
+			limit = { has_variable = kehillah_sefer_my_latest_work }
+			debug_log = "Reading debug .9: book written; check its card and the rite panel next year"
+		}
+		debug_log_scopes = yes
+	}
+}

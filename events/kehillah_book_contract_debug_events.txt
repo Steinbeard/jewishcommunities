@@ -1,0 +1,120 @@
+﻿namespace = kehillah_book_contract_debug
+
+# .1 Real posting and native offers; checks the actual communal debit.
+kehillah_book_contract_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_bm_can_request_trigger = yes kehillah_communal_funds_value >= 100 }
+			save_scope_value_as = { name = bc_expected_public value = { value = kehillah_communal_funds_value subtract = 100 } }
+			kehillah_bc_post_effect = { BUDGET = 100 LEANING = 1 }
+			if = { limit = { kehillah_communal_funds_value = scope:bc_expected_public } debug_log = "BOOK CONTRACT posting public debit PASS" }
+			else = { debug_log = "BOOK CONTRACT posting public debit FAIL" }
+		}
+		else = { debug_log = "BOOK CONTRACT posting UNRUN: request blocked or less than 100 communal funds" }
+	}
+}
+
+# .2 Inspect title state without changing it. Values appear in debug_log_scopes.
+kehillah_book_contract_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_value_as = { name = bc_public_funds value = kehillah_communal_funds_value }
+		primary_title = {
+			save_scope_value_as = { name = bc_phase value = var:kehillah_bc_phase }
+			save_scope_value_as = { name = bc_escrow value = var:kehillah_bc_escrow }
+			save_scope_value_as = { name = bc_spent value = var:kehillah_bc_spent }
+			save_scope_value_as = { name = bc_budget value = var:kehillah_bc_budget }
+			save_scope_value_as = { name = bc_serial value = var:kehillah_bc_serial }
+		}
+		debug_log = "BOOK CONTRACT state"
+		debug_log_scopes = yes
+	}
+}
+
+# .3 Actual cancellation and refund. Repeating this must not add money.
+kehillah_book_contract_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_value_as = { name = bc_expected_public value = { value = kehillah_communal_funds_value add = primary_title.kehillah_bc_escrow_value } }
+		primary_title = { kehillah_bc_refund_close_effect = yes }
+		if = { limit = { kehillah_communal_funds_value = scope:bc_expected_public } debug_log = "BOOK CONTRACT cancellation/refund PASS" }
+		else = { debug_log = "BOOK CONTRACT cancellation/refund FAIL" }
+	}
+}
+
+# .4 Payment/UI probe ONLY: skips searching/travel and presents an excellent haul.
+# This is explicitly not evidence that the native search/travel chain ran.
+kehillah_book_contract_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = {
+			if = {
+				limit = { var:kehillah_bc_phase = 2 }
+				set_variable = { name = kehillah_bc_quality value = 4 }
+				kehillah_bc_begin_delivery_effect = yes
+			}
+		}
+		debug_log = "BOOK CONTRACT delivery probe; native travel UNRUN by this probe"
+	}
+}
+
+# .5 Force the timeout path, preserving the reserved budget for the fallback.
+kehillah_book_contract_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = {
+			set_variable = { name = kehillah_bc_expires value = current_date }
+			set_variable = { name = kehillah_bc_job_deadline value = current_date }
+			kehillah_bc_tick_effect = yes
+		}
+	}
+}
+
+# .6 Run as a merchant/adventurer: offer one currently open notice to this owner.
+kehillah_book_contract_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_bc_taker_trigger = yes }
+			save_scope_as = kehillah_bc_candidate
+			random_in_global_list = {
+				variable = kehillah_bc_notices
+				limit = { var:kehillah_bc_phase = 1 exists = holder }
+				save_scope_as = kehillah_bc_lib
+				holder = { save_scope_as = kehillah_bc_buyer kehillah_bm_save_seat_effect = yes }
+				scope:kehillah_bm_seat = { save_scope_as = kehillah_bc_seat }
+				scope:kehillah_bc_candidate = { kehillah_bc_create_offer_effect = yes }
+			}
+		}
+	}
+}
+
+# .7 Buy slot 1 through the production payment effect, for a focused cash probe.
+kehillah_book_contract_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_bc_slot_buyable_trigger = { N = 1 } }
+			save_scope_as = kehillah_bm_buyer
+			var:kehillah_bm_library = { save_scope_as = kehillah_bm_lib }
+			var:kehillah_bm_dealer = { save_scope_as = kehillah_bm_dealer }
+			kehillah_bm_buy_effect = { N = 1 }
+			debug_log = "BOOK CONTRACT production purchase ran; inspect cash with .2"
+		}
+	}
+}
+
+# .8 Close the current inspection. Repeat, then .2, to check settlement idempotence.
+kehillah_book_contract_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_bm_clear_visit_effect = yes }
+}

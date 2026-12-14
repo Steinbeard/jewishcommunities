@@ -164,8 +164,12 @@ kehillah_sefer_write_authored_work_effect = {
 	# 2026-11-25: the scholarship hub's profile lists the author's other works.
 	add_to_variable_list = { name = kehillah_written_works target = flag:$SLOT$ }
 	kehillah_sefer_place_written_work_effect = { KEY = $SLOT$ }
+	# 2026-12-10: the reading the book carries (docs/spec/2026-12-10-reading-traditions.md).
+	kehillah_reading_choose_authored_effect = { SLOT = $SLOT$ }
 	if = {
 		limit = { has_variable = kehillah_book_comment_on }
+		# 2026-12-12: the commentary records how deep its author went (docs/spec/2026-12-12-mastery-depth-and-lineages.md, section 6).
+		kehillah_depth_record_written_guide_effect = { SLOT = $SLOT$ }
 		kehillah_sefer_count_commentary_dispatch_effect = yes
 	}
 }
@@ -373,6 +377,15 @@ kehillah_sefer_forget_slot_effect = {
 kehillah_sefer_find_book_library_effect = {
 	save_scope_as = kehillah_sefer_book_author
 	if = {
+		limit = {
+			scope:kehillah_sefer_patron_library ?= {
+				exists = holder
+				NOT = { has_variable = kehillah_library_sealed }
+			}
+		}
+		scope:kehillah_sefer_patron_library = { save_scope_as = kehillah_sefer_book_library }
+	}
+	else_if = {
 		limit = { var:kehillah_own_library ?= { exists = holder } }
 		var:kehillah_own_library = { save_scope_as = kehillah_sefer_book_library }
 	}

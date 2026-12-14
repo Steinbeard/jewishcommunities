@@ -48,8 +48,10 @@ class WorkplaceUI(unittest.TestCase):
                        '[CourtPositionType.OpenAppointWindow(', 'button_change = {', 'button_cancel = {'):
             self.assertEqual(text.count(needle), 1, needle)
         self.assertNotIn('add_gold', text)
-        # The only gameplay action is the auto-staffing toggle (2026-12-01).
-        self.assertEqual(text.count('.Execute('), text.count("GetScriptedGui('kehillah_employment_auto_staffing').Execute("))
+        # Apart from opening the roster, the controls only execute auto-staffing.
+        self.assertEqual(text.count('.Execute('), 2)
+        self.assertIn("GetScriptedGui('kehillah_employment_auto_staffing').Execute(", text)
+        self.assertIn("GetScriptedGui('kehillah_wp_open_idle').Execute(", text)
 
     def test_equal_height_rows_show_each_input_with_market_status(self):
         text = self.ui['gui']
@@ -149,9 +151,14 @@ class WorkplaceUI(unittest.TestCase):
     def test_experience_is_read_from_each_person_and_no_resident_roster(self):
         # Only the Without work window reads the resident roster (2026-12-02).
         self.assertEqual(self.ui['gui'].count("GetList('kehillah_employment_people')"), 0)
-        window = (ROOT/'gui/window_domicile.gui').read_text(encoding='utf-8-sig')
-        self.assertEqual(window.count("GetList('kehillah_employment_people')"), 1)
+        domicile = (ROOT/'gui/window_domicile.gui').read_text(encoding='utf-8-sig')
+        self.assertNotIn("GetList('kehillah_employment_people')", domicile)
+        window = (ROOT/'gui/kehillah_workplace_idle_window.gui').read_text(encoding='utf-8-sig')
+        self.assertIn("Title.MakeScope.GetList('kehillah_employment_people')", window)
         self.assertIn('name = "kehillah_workplace_idle_window"', window)
+        self.assertNotIn('DomicileWindow', window)
+        self.assertIn('layer = top', window)
+        self.assertEqual(self.ui['loc']['kehillah_wp_idle_available'], 'Available for work')
         for role in employment.ROLES:
             k = role['id']
             self.assertIn('Character.MakeScope.ScriptValue', self.ui['loc']['kehillah_wp_'+k+'_experience'])

@@ -1,4 +1,4 @@
-﻿window = {
+window = {
 	datacontext = "[DomicileWindow.GetDomicile]"
 	datacontext = "[DomicileWindow.GetDomicileSettings]"
 	datacontext = "[DomicileWindow.GetCharacter]"
@@ -536,8 +536,10 @@
 				widget = {
 					visible = "[DomicileSceneItem.IsBuilding]"
 					datacontext = "[DomicileSceneItem.GetBuildingSlot]"
-					# This is a mystical magic number - but it's needed for offset
-					position = { 92 67 }
+					# Align the building coordinate system with the background.
+					size = { 1206 556 }
+					parentanchor = center
+					position = { 0 -2 }
 					allow_outside = yes
 
 					domicile_building_button = {
@@ -997,7 +999,7 @@
 			parentanchor = vcenter
 			widgetanchor = right
 			position = "[Select_CVector2f( DomicileWindow.IsRightPanelSwitchedLeft, '(CVector2f)-780,0', '(CVector2f)0,0' )]"
-		
+
 			using = right_side_panels
 		}
 	}
@@ -2357,6 +2359,7 @@
 
 		state = {
 			name = _show
+			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_domicile_actions_menu' )]"
 			using = Animation_FadeIn_Quick
 			using = Sound_WindowShow_Standard
 			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_selected_work' )]"
@@ -2369,6 +2372,7 @@
 		}
 		state = {
 			name = _hide
+			on_start = "[GetVariableSystem.Clear( 'kehillah_lib_domicile_actions_menu' )]"
 			using = Animation_FadeOut_Quick
 			using = Sound_WindowHide_Standard
 		}
@@ -2384,12 +2388,15 @@
 
 			header_pattern = {
 				layoutpolicy_horizontal = expanding
-				blockoverride "header_text" { text = "KEHILLAH_LIB_HEADER" max_width = 452 }
+				blockoverride "header_text" { text = "KEHILLAH_LIB_HEADER" max_width = 360 }
 				blockoverride "button_close" { onclick = "[GetVariableSystem.Clear( 'kehillah_lib_panel_open' )]"
 					onclick = "[GetVariableSystem.Clear( 'kehillah_households_panel_open' )]" }
+
+
 			}
 			kehillah_library_body = {}
 		}
+
 	}
 	# 2026-12-07: the Yeshiva, the Library's slot in yeshiva view. Same frame.
 	# Its body is gui/kehillah_domicile_yeshiva.gui.
@@ -2494,49 +2501,9 @@
    header_pattern = {
     layoutpolicy_horizontal = expanding
     blockoverride "header_text" { text = "kehillah_wp_title" max_width = 452 }
-    blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" }
+    blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_households_panel_open')]" }
    }
    kehillah_employment_body = { }
-  }
-  # 2026-12-02 (Daniel): Without work opens its own small window beside the
-  # panel, in the vanilla side-window style, listing those people.
-  widget = {
-   name = "kehillah_workplace_idle_window"
-   visible = "[GetVariableSystem.Exists('kehillah_wp_show_idle')]"
-   position = { 604 0 }
-   size = { 380 540 }
-   allow_outside = yes
-   using = Window_Background
-   state = { name = _show using = Animation_FadeIn_Quick }
-   vbox = {
-    using = Window_Margins
-    layoutpolicy_horizontal = expanding
-    layoutpolicy_vertical = expanding
-    spacing = 6
-    header_pattern = {
-     layoutpolicy_horizontal = expanding
-     blockoverride "header_text" { text = "kehillah_wp_idle_window" max_width = 260 }
-     blockoverride "button_close" { onclick = "[GetVariableSystem.Clear('kehillah_wp_show_idle')]" }
-    }
-    text_multi = { size = { 340 40 } autoresize = no text = "kehillah_wp_idle_none" using = Font_Size_Small default_format = "#weak"
-     visible = "[EqualTo_CFixedPoint(DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_wp_without_work_value'), '(CFixedPoint)0')]"
-    }
-    scrollbox = {
-     layoutpolicy_horizontal = expanding
-     layoutpolicy_vertical = expanding
-     blockoverride "scrollbox_content" { vbox = { spacing = 2 ignoreinvisible = yes
-      datamodel = "[DomicileWindow.GetCharacter.GetPrimaryTitle.MakeScope.GetList('kehillah_employment_people')]"
-      item = { widget = {
-       datacontext = "[Scope.Char]"
-       visible = "[GetScriptedGui('kehillah_wp_idle_person').IsShown(GuiScope.SetRoot(Character.MakeScope).End)]"
-       size = { 330 48 } background = { using = Background_Area }
-       portrait_head_small = { position = { 4 1 } scale = 0.5 }
-       text_single = { position = { 54 5 } size = { 270 20 } autoresize = no align = left|nobaseline text = "[Character.GetShortUIName]" using = Font_Size_Small }
-       text_single = { position = { 54 25 } size = { 270 18 } autoresize = no align = left|nobaseline text = "[Character.Custom('KehillahWorkplacePersonState')]" using = Font_Size_Small }
-      } }
-     } }
-    }
-   }
   }
  }
 
@@ -2826,7 +2793,7 @@ types DomicileWindowTypes {
 			position = { -5 2 }
 			size = { 20 24 }
 			tooltip = "kehillah_business_vacancy_badge_tt"
-			text_single = { text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
+			text_single = { raw_text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
 		}
 
 		name = "building_banner_merchant"
@@ -2981,7 +2948,7 @@ types DomicileWindowTypes {
 			position = { -5 2 }
 			size = { 20 24 }
 			tooltip = "kehillah_business_vacancy_badge_tt"
-			text_single = { text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
+			text_single = { raw_text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
 		}
 
 		name = "building_banner_asia_merchant"
@@ -3142,7 +3109,7 @@ types DomicileWindowTypes {
 			position = { -5 2 }
 			size = { 20 24 }
 			tooltip = "kehillah_business_vacancy_badge_tt"
-			text_single = { text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
+			text_single = { raw_text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
 		}
 
 		name = "building_slot"
@@ -3471,7 +3438,7 @@ types DomicileWindowTypes {
 			position = { -5 2 }
 			size = { 20 24 }
 			tooltip = "kehillah_business_vacancy_badge_tt"
-			text_single = { text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
+			text_single = { raw_text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
 		}
 
 		name = "building_banner"
@@ -3745,7 +3712,7 @@ types DomicileWindowTypes {
 			position = { -5 2 }
 			size = { 20 24 }
 			tooltip = "kehillah_business_vacancy_badge_tt"
-			text_single = { text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
+			text_single = { raw_text = "!" color = { 0.95 0.5 0.25 1 } using = Font_Size_Big }
 		}
 
 		name = "building_banner_asia"
@@ -4181,7 +4148,7 @@ types DomicileWindowTypes {
 				tooltip = "[DomicileBuilding.GetBuildTooltip( Character.Self )]"
 				using = tooltip_ne
 			}
-			
+
 			# "Add" Queue state
 			button_standard = {
 				name = "queue_construct_button"
@@ -4538,7 +4505,7 @@ types DomicileWindowTypes {
 									datacontext = "[DomicileBuilding.GetAsset( DomicileWindow.GetDomicile.Self )]"
 								}
 							}
-							
+
 							### Internal Slot In Queue ###
 							button = {
 								name = "internal_slot_in_queue"
@@ -4966,12 +4933,12 @@ types DomicileWindowTypes {
 				### Upgrade Buttons ###
 				hbox = {
 					spacing = 10
-					
+
 					# Default (not queue!) state
 					hbox = {
 						visible = "[IsValidCommand( Domicile.BuildBuilding( DomicileBuilding.Self, DomicileWindow.Self ) )]"
 						spacing = 10
-						
+
 						button_standard = {
 							name = "construct_button"
 							size = { 155 33 }
@@ -6335,7 +6302,7 @@ types DomicileWindowTypes
 				alpha = 0
 			}
 		}
-		
+
 		button_artifact = {
 			name = "equipped_artifact_button"
 			datacontext = "[InventorySlot.GetArtifact]"

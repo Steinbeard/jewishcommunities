@@ -515,8 +515,8 @@ kehillah_study_specific_work_effect = {
 	# 2026-11-24 (Daniel: list the rewards on kehillah_study_torah.0001's options):
 	# what this reading gives is recorded for kehillah_study_torah_rewards_tt_effect.
 	kehillah_study_reward_reset_effect = { TRACK = $TRACK$ }
-	kehillah_language_scholar_ensure_effect = yes
 	remove_variable = kehillah_study_mastery_roll
+	remove_variable = kehillah_study_learned_method
 	# 2026-11-13: the Studying Torah scheme rolls its own success chance (which
 	# is this book's mastery chance) at completion and leaves the verdict in
 	# kehillah_study_scheme_result (1 mastered, 0 not). The travel journey has no
@@ -535,6 +535,14 @@ kehillah_study_specific_work_effect = {
 			set_variable = { name = kehillah_study_mastery_roll value = yes }
 		}
 	}
+	# 2026-12-12: set again by a step of depth on a core text (kehillah_depth_step_effect).
+	remove_variable = kehillah_study_depth_step
+	remove_variable = kehillah_study_depth_method
+	if = {
+		limit = { has_variable = kehillah_study_mastery_roll }
+		kehillah_record_reading_method_effect = { WORK = $WORK$ REPORT = yes }
+	}
+	kehillah_language_scholar_ensure_effect = yes
 	if = {
 		limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = $WORK$ } }
 		set_variable = { name = kehillah_learn_torah_repeat value = 1 }
@@ -560,6 +568,9 @@ kehillah_study_specific_work_effect = {
 			hidden_effect = { if = { limit = { has_variable = kehillah_study_chavrusa } kehillah_spark_mark_route_effect = { DISC = $TRACK$ ROUTE = chavrusa } } }
 			# 2026-11-24: a reread (canon only) is devotion: Piety, and now and then
 			# an idea for a book of one's own; the Rabbinic XP below is token.
+			# 2026-12-12: a step of depth on a core text is real progress: it pays
+			# the first-mastery ladder by standing (docs/spec/2026-12-12-mastery-
+			# depth-and-lineages.md, section 2), below in place of the token XP.
 			add_piety = kehillah_reread_piety_value
 			hidden_effect = {
 				random = {
@@ -568,6 +579,10 @@ kehillah_study_specific_work_effect = {
 				}
 			}
 			if = {
+				limit = { has_variable = kehillah_study_depth_step }
+				kehillah_study_depth_step_xp_effect = { KEY = $KEY$ TRACK = $TRACK$ }
+			}
+			else_if = {
 				limit = { has_trait = kehillah_rabbi_trait }
 				add_trait_xp = { trait = kehillah_rabbi_trait track = $TRACK$ value = kehillah_learn_torah_xp_repeat_pass }
 				kehillah_study_reward_xp_effect = { XP = kehillah_learn_torah_xp_repeat_pass }
@@ -625,11 +640,15 @@ kehillah_study_specific_work_effect = {
 				limit = { NOT = { is_target_in_variable_list = { name = kehillah_apprentice_fields target = flag:$TRACK$ } } }
 				add_to_variable_list = { name = kehillah_apprentice_fields target = flag:$TRACK$ }
 			}
-			# Snapshot the first-mastery reward in the reader's rite: 3 XP,
-			# +1 for Celebrated or higher, +1 more for Foundational or higher.
-			set_variable = { name = kehillah_study_mastery_xp value = kehillah_learn_torah_xp_pass }
-			if = { limit = { kehillah_lib_standing_$KEY$ >= 6 } change_variable = { name = kehillah_study_mastery_xp add = 1 } }
-			if = { limit = { kehillah_lib_standing_$KEY$ >= 9 } change_variable = { name = kehillah_study_mastery_xp add = 1 } }
+			# Snapshot the first-mastery reward in the reader's rite.
+			# 2026-12-11 (Daniel approved): a clear ladder by the book's standing
+			# in the reader's rite, replacing 3 XP +1 Celebrated +1 Foundational
+			# (kehillah_study_standing_reward_values.txt).
+			set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_low }
+			if = { limit = { kehillah_lib_standing_$KEY$ >= 9 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_foundational } }
+			else_if = { limit = { kehillah_lib_standing_$KEY$ >= 8 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_authoritative } }
+			else_if = { limit = { kehillah_lib_standing_$KEY$ >= 7 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_esteemed } }
+			else_if = { limit = { kehillah_lib_standing_$KEY$ >= 5 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_popular } }
 			if = {
 				limit = { has_trait = kehillah_rabbi_trait }
 				add_trait_xp = { trait = kehillah_rabbi_trait track = $TRACK$ value = var:kehillah_study_mastery_xp }
@@ -687,19 +706,34 @@ kehillah_study_specific_work_effect = {
 
 	# Torah learning is open to lay readers under this tenet. The bonus is
 	# paid for understanding a work, not for acquiring the Rabbi trait.
+	# 2026-12-11 (Daniel approved): Piety and Spiritual Fulfillment come only
+	# from sacred study, a book at kehillah_study_sacred_standing or higher in
+	# the reader's rite. Mastering a lesser book is learning: it pays Learning
+	# lifestyle experience in place of the Piety.
 	if = {
 		limit = { kehillah_talmud_torah_follower_trigger = yes }
 		if = {
-			limit = { var:kehillah_study_torah_last_result = 1 }
-			add_piety = kehillah_talmud_torah_first_mastery_piety
+			limit = {
+				OR = {
+					var:kehillah_study_torah_last_result = 1
+					has_variable = kehillah_study_depth_step
+				}
+			}
+			if = {
+				limit = { kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing }
+				add_piety = kehillah_talmud_torah_first_mastery_piety
+			}
 			add_learning_lifestyle_xp = kehillah_talmud_torah_first_mastery_learning_xp
-			set_variable = { name = kehillah_study_reward_lifestyle value = kehillah_talmud_torah_first_mastery_learning_xp }
+			kehillah_study_reward_lifestyle_effect = { XP = kehillah_talmud_torah_first_mastery_learning_xp }
 		}
 		else_if = {
 			limit = { var:kehillah_study_torah_last_result = 2 }
-			add_piety = kehillah_talmud_torah_repeat_mastery_piety
+			if = {
+				limit = { kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing }
+				add_piety = kehillah_talmud_torah_repeat_mastery_piety
+			}
 			add_learning_lifestyle_xp = kehillah_talmud_torah_repeat_mastery_learning_xp
-			set_variable = { name = kehillah_study_reward_lifestyle value = kehillah_talmud_torah_repeat_mastery_learning_xp }
+			kehillah_study_reward_lifestyle_effect = { XP = kehillah_talmud_torah_repeat_mastery_learning_xp }
 		}
 	}
 
@@ -710,7 +744,11 @@ kehillah_study_specific_work_effect = {
 	if = {
 		limit = {
 			is_playable_character = yes
-			var:kehillah_study_torah_last_result = 1
+			OR = {
+				var:kehillah_study_torah_last_result = 1
+				has_variable = kehillah_study_depth_step
+			}
+			kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing
 		}
 		change_spiritual_fulfillment = minor_spiritual_fulfillment_value
 		set_variable = { name = kehillah_study_reward_fulfillment value = 1 }
@@ -719,12 +757,22 @@ kehillah_study_specific_work_effect = {
 		limit = {
 			is_playable_character = yes
 			var:kehillah_study_torah_last_result = 2
+			kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing
 		}
 		change_spiritual_fulfillment = miniscule_spiritual_fulfillment_value
 		set_variable = { name = kehillah_study_reward_fulfillment value = 2 }
 	}
 
-	add_piety = minor_piety_gain
+	# 2026-12-11: the base Piety of a reading likewise only for sacred study;
+	# a lesser book gives Learning lifestyle experience instead.
+	if = {
+		limit = { kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing }
+		add_piety = minor_piety_gain
+	}
+	else = {
+		add_learning_lifestyle_xp = kehillah_study_learning_in_place_of_piety
+		kehillah_study_reward_lifestyle_effect = { XP = kehillah_study_learning_in_place_of_piety }
+	}
 	# 2026-11-10: reading as practice in the work's languages (header above).
 	# Revision 5: only a mastered reading counts toward learning it.
 	if = {
@@ -1016,11 +1064,14 @@ kehillah_lib_study_start_course_effect = {
 	if = {
 		limit = { kehillah_study_waiting_for_choice_trigger = yes }
 		remove_variable = kehillah_study_choose_later
+		remove_variable = kehillah_study_opening_paid
 	}
 	else = {
 		remove_variable = kehillah_study_choose_later
 		add_piety = -10
 		start_scheme = { type = kehillah_study_torah target_character = root }
+		# 2026-12-13: refunded if the reader backs out in .0002 (Never mind).
+		set_variable = { name = kehillah_study_opening_paid value = 1 }
 	}
 	kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
 	set_variable = { name = kehillah_study_current_work_id value = $WORK_ID$ }

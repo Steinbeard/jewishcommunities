@@ -20,15 +20,15 @@ class TenetFixes(unittest.TestCase):
         self.assertIn('rite_has_tenet = tenet_kehillah_covenant_community', upgrade)
         self.assertIn('remove_rite_tenet = tenet_legalism', upgrade)
 
-    def test_retired_geonut_pilpul_and_minhag_have_no_effects(self):
-        text = source('common/religion/tenet_types/kehillah_sefer_tenets.txt')
-        for key in ('tenet_kehillah_geonut', 'tenet_kehillah_pilpul', 'tenet_kehillah_minhag_avoteinu'):
-            data = child(parse(block(text, key)), key)
-            fields = {x[0] for x in data}
-            self.assertFalse(fields & {'traits', 'parameters', 'personal_tenet_parameters', 'character_modifier', 'personal_tenet_modifier'})
-            self.assertIn(('visible', '=', 'no'), data)
-            self.assertIn(('always', '=', 'no'), child(data, 'is_shown'))
-            self.assertIn(('always', '=', 'no'), child(data, 'can_pick'))
+    def test_retired_tenets_are_deleted(self):
+        # 2026-12-11 (Daniel): the seven retired tenets were deleted outright.
+        retired = ('tenet_talmud_torah', 'tenet_baalei_hamiqra', 'tenet_kehillah_emunah_temimah',
+                   'tenet_kehillah_pesak', 'tenet_kehillah_pilpul', 'tenet_kehillah_geonut',
+                   'tenet_kehillah_minhag_avoteinu')
+        for path in (ROOT / 'common').rglob('*.txt'):
+            text = path.read_text(encoding='utf-8-sig')
+            for key in retired:
+                self.assertNotRegex(text, r'\b' + key + r'\b', f'{key} still in {path}')
         witness = child(parse(source('common/religion/tenet_types/kehillah_tenet_types.txt')), 'tenet_kehillah_kiddush_hashem')
         traits = child(witness, 'traits')
         self.assertEqual({x[0] for x in child(traits, 'virtues')}, {'brave', 'zealous'})
@@ -43,7 +43,8 @@ class TenetFixes(unittest.TestCase):
         self.assertNotIn('kehillah_sacred_study ', text)
         self.assertNotIn('kehillah_sacred_study_decision = {', source('common/decisions/kehillah_faith_practice_decisions.txt'))
         law = source('common/religion/tenet_types/kehillah_legal_pronouncements_override.txt')
-        self.assertIn('kehillah_rabbi_trait = { weight = 15', law)
+        # 2026-12-06: Rabbi left Religious Law, which non-Jewish faiths share.
+        self.assertNotIn('kehillah_rabbi_trait', law.split('virtues')[1].split('sins')[0])
 
     def test_historical_context_is_a_short_glossary_link(self):
         referenced = set()
@@ -80,13 +81,9 @@ class TenetFixes(unittest.TestCase):
                 self.assertEqual(image.mode, 'RGBA')
                 self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
 
-    def test_retired_identity_tenets_are_hidden_and_unselectable(self):
-        for path, key in (('kehillah_baalei_hamiqra_tenets.txt', 'tenet_baalei_hamiqra'),
-                          ('kehillah_talmud_torah_tenets.txt', 'tenet_talmud_torah')):
-            data = child(parse(block(source('common/religion/tenet_types/' + path), key)), key)
-            self.assertIn(('visible', '=', 'no'), data)
-            self.assertIn(('always', '=', 'no'), child(data, 'is_shown'))
-            self.assertIn(('always', '=', 'no'), child(data, 'can_pick'))
+    def test_retired_identity_tenet_files_are_gone(self):
+        for path in ('kehillah_baalei_hamiqra_tenets.txt', 'kehillah_talmud_torah_tenets.txt'):
+            self.assertFalse((ROOT / 'common/religion/tenet_types' / path).exists())
 
 
 if __name__ == '__main__':

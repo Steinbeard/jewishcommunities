@@ -14,9 +14,8 @@ kehillah_roster_recruit_effect = {
 	}
 }
 
-# $PERSON$ is the ID of an already recruited courtier, $SEAT$ the council
-# position, $TRADE$ their house's communal work.
-kehillah_roster_seat_effect = {
+# Register the recruited courtier's household separately from any appointment.
+kehillah_roster_register_household_effect = {
 	$PERSON$ ?= {
 		if = {
 			limit = { is_alive = yes is_courtier_of = scope:kehillah_leader }
@@ -24,6 +23,12 @@ kehillah_roster_seat_effect = {
 			house = { set_variable = { name = kehillah_household_trade value = flag:$TRADE$ } }
 		}
 	}
+}
+
+# $PERSON$ is the ID of an already recruited courtier, $SEAT$ the lay council
+# position, $TRADE$ their house's communal work.
+kehillah_roster_seat_effect = {
+	kehillah_roster_register_household_effect = { PERSON = $PERSON$ TRADE = $TRADE$ }
 	scope:kehillah_leader = {
 		if = {
 			limit = { NOT = { exists = cp:$SEAT$ } $PERSON$ ?= { is_alive = yes is_courtier_of = scope:kehillah_leader } }
@@ -32,11 +37,29 @@ kehillah_roster_seat_effect = {
 	}
 }
 
+kehillah_roster_dayyan_effect = {
+	kehillah_roster_register_household_effect = { PERSON = $PERSON$ TRADE = scholar }
+	scope:kehillah_leader = {
+		if = {
+			limit = {
+				NOT = { exists = cp:councillor_court_chaplain }
+				$PERSON$ ?= {
+					is_alive = yes
+					is_courtier_of = scope:kehillah_leader
+					kehillah_ordained_or_karaite_trigger = yes
+					can_be_court_chaplain_trigger = { COURT_OWNER = scope:kehillah_leader }
+				}
+			}
+			assign_councillor_type = { type = councillor_court_chaplain target = $PERSON$ remove_existing_councillor = no }
+		}
+	}
+}
+
 kehillah_seed_historical_courtiers_effect = {
 	if = {
 		limit = { primary_title = title:d_kehillah_speyer }
 		kehillah_roster_recruit_effect = { PERSON = character:9002087 }
-		kehillah_roster_seat_effect = { PERSON = character:9002087 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002087 }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_troyes }
@@ -47,7 +70,7 @@ kehillah_seed_historical_courtiers_effect = {
 		kehillah_roster_recruit_effect = { PERSON = character:9002007 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002009 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002010 }
-		kehillah_roster_seat_effect = { PERSON = character:9002000 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002000 }
 		kehillah_roster_seat_effect = { PERSON = character:9002009 SEAT = councillor_chancellor TRADE = advocate }
 	}
 	if = {
@@ -63,20 +86,20 @@ kehillah_seed_historical_courtiers_effect = {
 		kehillah_roster_recruit_effect = { PERSON = character:9002017 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002019 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002055 }
-		kehillah_roster_seat_effect = { PERSON = character:9002019 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002019 }
 		kehillah_roster_seat_effect = { PERSON = character:9002012 SEAT = councillor_steward TRADE = merchant }
 		kehillah_roster_seat_effect = { PERSON = character:9000231 SEAT = councillor_chancellor TRADE = advocate }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_cordoba }
 		kehillah_roster_recruit_effect = { PERSON = character:9002018 }
-		kehillah_roster_seat_effect = { PERSON = character:9002018 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002018 }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_lucena }
 		kehillah_roster_recruit_effect = { PERSON = character:9002022 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002079 }
-		kehillah_roster_seat_effect = { PERSON = character:9002079 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002079 }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_mahdia }
@@ -84,14 +107,14 @@ kehillah_seed_historical_courtiers_effect = {
 		kehillah_roster_recruit_effect = { PERSON = character:9002027 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002030 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002031 }
-		kehillah_roster_seat_effect = { PERSON = character:9002026 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002026 }
 		kehillah_roster_seat_effect = { PERSON = character:9002027 SEAT = councillor_chancellor TRADE = advocate }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_narbonne }
 		kehillah_roster_recruit_effect = { PERSON = character:9002036 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002037 }
-		kehillah_roster_seat_effect = { PERSON = character:9002036 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002036 }
 		kehillah_roster_seat_effect = { PERSON = character:9002037 SEAT = councillor_chancellor TRADE = advocate }
 	}
 	if = {
@@ -101,14 +124,14 @@ kehillah_seed_historical_courtiers_effect = {
 		kehillah_roster_recruit_effect = { PERSON = character:9002041 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002042 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002043 }
-		kehillah_roster_seat_effect = { PERSON = character:9002039 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002039 }
 		kehillah_roster_seat_effect = { PERSON = character:9002040 SEAT = councillor_steward TRADE = merchant }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_bari }
 		kehillah_roster_recruit_effect = { PERSON = character:9002044 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002074 }
-		kehillah_roster_seat_effect = { PERSON = character:9002044 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002044 }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_palermo }
@@ -119,7 +142,7 @@ kehillah_seed_historical_courtiers_effect = {
 		limit = { primary_title = title:d_kehillah_constantinople }
 		kehillah_roster_recruit_effect = { PERSON = character:9002045 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002046 }
-		kehillah_roster_seat_effect = { PERSON = character:9002046 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002046 }
 	}
 	if = {
 		limit = { primary_title = title:d_kehillah_fustat }
@@ -127,7 +150,7 @@ kehillah_seed_historical_courtiers_effect = {
 		kehillah_roster_recruit_effect = { PERSON = character:9002049 }
 		kehillah_roster_recruit_effect = { PERSON = character:9001342 }
 		kehillah_roster_seat_effect = { PERSON = character:9002048 SEAT = councillor_steward TRADE = merchant }
-		kehillah_roster_seat_effect = { PERSON = character:9002049 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002049 }
 		kehillah_roster_seat_effect = { PERSON = character:9001342 SEAT = councillor_chancellor TRADE = advocate }
 	}
 	if = {
@@ -164,7 +187,7 @@ kehillah_seed_historical_courtiers_effect = {
 		kehillah_roster_recruit_effect = { PERSON = character:9002064 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002065 }
 		kehillah_roster_recruit_effect = { PERSON = character:9002066 }
-		kehillah_roster_seat_effect = { PERSON = character:9002061 SEAT = councillor_court_chaplain TRADE = scholar }
+		kehillah_roster_dayyan_effect = { PERSON = character:9002061 }
 		kehillah_roster_seat_effect = { PERSON = character:9002063 SEAT = councillor_steward TRADE = merchant }
 	}
 }

@@ -35,13 +35,14 @@
 @ledger_row_w = 592
 @ledger_card_w = 480
 types KehillahSefarimLedger
-{	### One work in the list: binding, title, the watch star, a check when you have
-	### mastered it, date, standing in the shown rite (with + or - when it moved
-	### these ten years), and your copy: Held (or its wear, Worn or Fragile; the
-	### hover gives the years it has left), Sought, or Seek. The whole row is one
-	### flat list button that opens the card; the rest sits on it.
+{	### One work in the list: binding, title, date, standing in the shown rite (with
+	### an arrow when it moved these ten years), your study (2026-12-13: the compact
+	### readings widget), and your copy: Held (or its wear; the hover gives the years
+	### it has left), Sought or Missing, with Seek at the row's end. The whole row is
+	### one flat list button that opens the card; the rest sits on it. The watch star
+	### went to the card, as a labelled Watch toggle (library redesign, item 27).
 	type kehillah_ledger_work_row = vbox {
-		visible = "[And( Not( GetVariableSystem.Exists( Concatenate( 'kehillah_ledger_hide_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_genre_', Scope.GetFlagName ) ) ) ) ) ) ), And( Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_status' ) ), Or( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'all' ), Or( And( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'held' ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), Or( And( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'missing' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), And( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'sought' ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ) ) ) ) ), And( Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_only_watched' ) ), GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', Scope.GetFlagName ) ).IsSet ), And( Or( Not( GetPlayer.MakeScope.Var( 'kehillah_ledger_only_disputed' ).IsSet ), GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_dsp_', Scope.GetFlagName ) ).IsSet ), Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_only_recent' ) ), GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).Rite.MakeScope.Var( Concatenate( 'kehillah_recent_', Scope.GetFlagName ) ).IsSet ) ) ) ) )]"
+		visible = "[And( Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_only_studied' ) ), Or( GetScriptedGui( Concatenate( 'kehillah_lib_studied_', Scope.GetFlagName ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_best_code_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ) ), And( Not( GetVariableSystem.Exists( Concatenate( 'kehillah_ledger_hide_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_genre_', Scope.GetFlagName ) ) ) ) ) ) ), And( Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_status' ) ), Or( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'all' ), Or( And( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'held' ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), Or( And( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'missing' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), And( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'sought' ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ) ) ) ) ), And( Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_only_watched' ) ), GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', Scope.GetFlagName ) ).IsSet ), And( Or( Not( GetPlayer.MakeScope.Var( 'kehillah_ledger_only_disputed' ).IsSet ), GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_dsp_', Scope.GetFlagName ) ).IsSet ), Or( Not( GetVariableSystem.Exists( 'kehillah_ledger_only_recent' ) ), GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).Rite.MakeScope.Var( Concatenate( 'kehillah_recent_', Scope.GetFlagName ) ).IsSet ) ) ) ) ) )]"
 		layoutpolicy_horizontal = expanding
 		widget = {
 			size = { @ledger_row_w 40 }
@@ -49,6 +50,9 @@ types KehillahSefarimLedger
 				size = { 100% 38 }
 				parentanchor = vcenter
 				down = "[EqualTo_string( GetVariableSystem.Get( 'kehillah_ledger_selected_work' ), Scope.GetFlagName )]"
+				### 2026-12-12 (library UI review, item 31): the hover card opens under the row, left-aligned, so it
+				### stays over the list and never covers the card beside it.
+				using = tooltip_se
 				tooltipwidget = { kehillah_library_work_tooltip = { blockoverride "rank_value" { text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).ScriptValue( Concatenate( 'kehillah_lib_rite_standing_', Scope.GetFlagName ) ) ) ) ) )]" } blockoverride "owner_line" {} } }
 				onclick = "[GetVariableSystem.Set( 'kehillah_ledger_selected_work', Scope.GetFlagName )]"
 				onclick = "[GetScriptedGui( Concatenate( 'kehillah_ledger_pick_', Scope.GetFlagName ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
@@ -62,84 +66,138 @@ types KehillahSefarimLedger
 				parentanchor = left|vcenter
 				position = { 32 0 }
 				text = "[Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) )]"
-				max_width = 236
+				max_width = 184
 				alwaystransparent = yes
-			}
-			kehillah_ledger_watch_star = {
-				parentanchor = left|vcenter
-				position = { 272 0 }
-			}
-			icon = {
-				visible = "[GetScriptedGui( Concatenate( 'kehillah_lib_studied_', Scope.GetFlagName ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-				parentanchor = left|vcenter
-				position = { 296 0 }
-				size = { 18 18 }
-				texture = "gfx/interface/icons/symbols/icon_check.dds"
-				tooltip = "KEHILLAH_SEFARIM_MASTERED_TT"
 			}
 			text_single = {
 				parentanchor = left|vcenter
-				position = { 320 0 }
+				position = { 222 0 }
 				text = "[Localize( Concatenate( 'kehillah_lib_year_text_', Scope.GetFlagName ) )]"
 				default_format = "#weak"
-				max_width = 66
+				max_width = 64
 				alwaystransparent = yes
 			}
+			### 2026-12-13 (library redesign, items 26 and 27): standing in the rising colour ramp; a small
+			### arrow after it when it rose or fell in this rite these ten years.
 			text_single = {
 				parentanchor = left|vcenter
-				position = { 390 0 }
+				position = { 290 0 }
 				text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).ScriptValue( Concatenate( 'kehillah_lib_rite_standing_', Scope.GetFlagName ) ) ) ) ) )]"
-				max_width = 112
+				max_width = 100
 				alwaystransparent = yes
 			}
 			text_single = {
 				visible = "[GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).Rite.MakeScope.Var( Concatenate( 'kehillah_recent_', Scope.GetFlagName ) ).IsSet]"
 				parentanchor = left|vcenter
-				position = { 504 0 }
+				position = { 392 0 }
 				text = "[Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).Rite.MakeScope.Var( Concatenate( 'kehillah_recent_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)0' ), Localize( 'KEHILLAH_LEDGER_ROW_ROSE' ), Localize( 'KEHILLAH_LEDGER_ROW_FELL' ) )]"
 				tooltip = "KEHILLAH_LEDGER_ROW_MOVED_TT"
 			}
-			text_single = {
-				visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' )]"
+			### 2026-12-13 (item 29): Your study, the readings widget in compact form: on a core text each
+			### reading begun with its depth (gold past your rite's deepest); on any other book, the mark
+			### of each reading you have mastered.
+			hbox = {
 				parentanchor = left|vcenter
-				position = { 524 0 }
-				text = "[Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) ), Localize( 'KEHILLAH_SEFARIM_HELD' ) )]"
-				tooltip = "[Concatenate( Localize( 'KEHILLAH_LEDGER_YOUR_COPY' ), Concatenate( Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_LIB_LASTS_A' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ) ) ), Localize( 'KEHILLAH_LIB_LASTS_B' ) ) ), Localize( 'KEHILLAH_LIB_LASTS_THIS_YEAR' ) ), '' ) ) )]"
-				max_width = 64
+				position = { 408 0 }
+				spacing = 2
+				ignoreinvisible = yes
+				hbox = {
+					visible = "[Or( And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) ), And( Not( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ) ), Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) ) ) )]"
+					spacing = 1
+					alwaystransparent = no
+					tooltip = "[Concatenate( Localize( Concatenate( 'kehillah_reading_tip_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_1' ) ) ) ) ) ), Select_CString( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), Localize( Concatenate( 'kehillah_reading_tipd_', IntToString( Modulo_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ) ) ) ), '' ) )]"
+					icon = {
+						size = { 13 13 }
+						texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds"
+						framesize = { 16 16 }
+						frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]"
+						alwaystransparent = yes
+					}
+					text_single = {
+						visible = "[And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) )]"
+						text = "[Select_CString( And( GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10' ), '(int32)10' ), '(int32)0' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100' ), '(int32)10' ), Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10' ), '(int32)10' ) ) ), Concatenate( '#bold;color_yellow ', Concatenate( IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100' ), '(int32)10' ) ), '#!' ) ), IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100' ), '(int32)10' ) ) )]"
+						alwaystransparent = yes
+					}
+					widget = { size = { 4 4 } }
+				}
+				hbox = {
+					visible = "[Or( And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) ), And( Not( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ) ), Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) ) ) )]"
+					spacing = 1
+					alwaystransparent = no
+					tooltip = "[Concatenate( Localize( Concatenate( 'kehillah_reading_tip_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_2' ) ) ) ) ) ), Select_CString( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), Localize( Concatenate( 'kehillah_reading_tipd_', IntToString( Modulo_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ) ) ) ), '' ) )]"
+					icon = {
+						size = { 13 13 }
+						texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds"
+						framesize = { 16 16 }
+						frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]"
+						alwaystransparent = yes
+					}
+					text_single = {
+						visible = "[And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) )]"
+						text = "[Select_CString( And( GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10' ), '(int32)10' ), '(int32)0' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100' ), '(int32)10' ), Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10' ), '(int32)10' ) ) ), Concatenate( '#bold;color_yellow ', Concatenate( IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100' ), '(int32)10' ) ), '#!' ) ), IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100' ), '(int32)10' ) ) )]"
+						alwaystransparent = yes
+					}
+					widget = { size = { 4 4 } }
+				}
+				hbox = {
+					visible = "[Or( And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) ), And( Not( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ) ), Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) ) ) )]"
+					spacing = 1
+					alwaystransparent = no
+					tooltip = "[Concatenate( Localize( Concatenate( 'kehillah_reading_tip_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_3' ) ) ) ) ) ), Select_CString( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), Localize( Concatenate( 'kehillah_reading_tipd_', IntToString( Modulo_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)1000' ) ) ) ), '' ) )]"
+					icon = {
+						size = { 13 13 }
+						texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds"
+						framesize = { 16 16 }
+						frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]"
+						alwaystransparent = yes
+					}
+					text_single = {
+						visible = "[And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) )]"
+						text = "[Select_CString( And( GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)10' ), '(int32)10' ), '(int32)0' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)100' ), '(int32)10' ), Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)10' ), '(int32)10' ) ) ), Concatenate( '#bold;color_yellow ', Concatenate( IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)100' ), '(int32)10' ) ), '#!' ) ), IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_3' ) ) ), '(int32)100' ), '(int32)10' ) ) )]"
+						alwaystransparent = yes
+					}
+					widget = { size = { 4 4 } }
+				}
+				hbox = {
+					visible = "[Or( And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) ), And( Not( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ) ), Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) ) ) )]"
+					spacing = 1
+					alwaystransparent = no
+					tooltip = "[Concatenate( Localize( Concatenate( 'kehillah_reading_tip_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_4' ) ) ) ) ) ), Select_CString( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), Localize( Concatenate( 'kehillah_reading_tipd_', IntToString( Modulo_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)1000' ) ) ) ), '' ) )]"
+					icon = {
+						size = { 13 13 }
+						texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds"
+						framesize = { 16 16 }
+						frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]"
+						alwaystransparent = yes
+					}
+					text_single = {
+						visible = "[And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)100' ), '(int32)10' ), '(int32)0' ) )]"
+						text = "[Select_CString( And( GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)10' ), '(int32)10' ), '(int32)0' ), GreaterThan_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)100' ), '(int32)10' ), Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)10' ), '(int32)10' ) ) ), Concatenate( '#bold;color_yellow ', Concatenate( IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)100' ), '(int32)10' ) ), '#!' ) ), IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_4' ) ) ), '(int32)100' ), '(int32)10' ) ) )]"
+						alwaystransparent = yes
+					}
+					widget = { size = { 4 4 } }
+				}
 			}
+			### 2026-12-13 (item 28): your copy as status text only (Held or its wear, Sought, Missing);
+			### Seek is the row's action at its end.
 			text_single = {
-				visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' )]"
 				parentanchor = left|vcenter
-				position = { 524 0 }
-				text = "KEHILLAH_SEFARIM_SOUGHT"
-				default_format = "#weak"
-				max_width = 64
-				alwaystransparent = yes
+				position = { 500 0 }
+				max_width = 52
+				text = "[Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) ), Localize( 'KEHILLAH_LEDGER_COPY_HELD' ) ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Localize( 'KEHILLAH_LEDGER_COPY_SOUGHT_SHORT' ), Localize( 'KEHILLAH_LEDGER_COPY_MISSING' ) ) )]"
+				tooltip = "[Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Concatenate( Localize( 'KEHILLAH_LEDGER_YOUR_COPY' ), Concatenate( Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_LIB_LASTS_A' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ) ) ), Localize( 'KEHILLAH_LIB_LASTS_B' ) ) ), Localize( 'KEHILLAH_LIB_LASTS_THIS_YEAR' ) ), '' ) ) ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Localize( 'KEHILLAH_LEDGER_COPY_SOUGHT_TT' ), Localize( 'KEHILLAH_LEDGER_COPY_MISSING_TT' ) ) )]"
 			}
 			button_standard_list = {
-				visible = "[And( EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) )]"
+				visible = "[And( Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ) )]"
 				parentanchor = left|vcenter
-				position = { 520 0 }
-				size = { 70 28 }
+				position = { 552 0 }
+				size = { 40 26 }
 				text = "KEHILLAH_LEDGER_SEEK_SHORT"
 				tooltip = "[Select_CString( GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', Scope.GetFlagName ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_SEFARIM_SEEK_TT' ), Concatenate( Localize( 'KEHILLAH_SEFARIM_SEEK_BLOCKED' ), GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', Scope.GetFlagName ) ).IsValidTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
 				using = tooltip_se
 				enabled = "[GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', Scope.GetFlagName ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 				onclick = "[GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', Scope.GetFlagName ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 			}
-		}
-	}
-	### The watch star (Scope = the work). A watched work's rise or fall in your
-	### rite reaches you as a message (kehillah_ledger_tell_watchers_effect).
-	type kehillah_ledger_watch_star = button {
-		size = { 22 22 }
-		tooltip = "[Select_CString( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', Scope.GetFlagName ) ).IsSet, Localize( 'KEHILLAH_LEDGER_UNWATCH_TT' ), Localize( 'KEHILLAH_LEDGER_WATCH_TT' ) )]"
-		onclick = "[GetScriptedGui( Concatenate( 'kehillah_ledger_watch_', Scope.GetFlagName ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-		icon = {
-			size = { 22 22 }
-			texture = "gfx/interface/icons/flat_icons/star.dds"
-			alpha = "[Select_float( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', Scope.GetFlagName ) ).IsSet, '(float)1', '(float)0.25' )]"
-			alwaystransparent = yes
 		}
 	}
 	### A set (Scope = flag:set_bavli, set_yerushalmi or set_tanakh; a bare corpus
@@ -338,11 +396,18 @@ window = {
 		name = _show
 		using = Animation_FadeIn_Quick
 		using = Sound_WindowShow_Standard
+		on_finish = "[PdxGuiWidget.StackTop]"
 	}
 	state = {
 		name = _hide
 		using = Animation_FadeOut_Quick
 		using = Sound_WindowHide_Standard
+	}
+	state = {
+		name = raise_sefarim_ledger
+		trigger_when = "[GetVariableSystem.Exists('kehillah_sefarim_ledger_raise')]"
+		on_start = "[PdxGuiWidget.StackTop]"
+		on_start = "[GetVariableSystem.Clear('kehillah_sefarim_ledger_raise')]"
 	}
 
 	vbox = {
@@ -420,148 +485,85 @@ window = {
 				}
 			}
 		}
-		### One line of filters.
+		### 2026-12-13 (library redesign, item 24): one filter bar in three labelled parts: how the
+		### list is grouped, what it shows, and its order. The eight counted chips went: the band
+		### headers carry the counts and fold on a click; "Moved lately" is a Show-only toggle.
 		hbox = {
 			layoutpolicy_horizontal = expanding
-			spacing = 4
-			text_single = { text = "KEHILLAH_SEFARIM_SHOW" default_format = "#weak" }
+			spacing = 3
+			text_single = { text = "KEHILLAH_LEDGER_GROUP_BY" default_format = "#weak" }
 			button_standard_list = {
-				size = { 96 28 }
+				size = { 116 28 }
+				text = "[Select_CString( GetPlayer.MakeScope.Var( 'kehillah_ledger_group_sets' ).IsSet, Localize( 'KEHILLAH_LEDGER_GROUP_SETS' ), Localize( 'KEHILLAH_LEDGER_GROUP_STANDING' ) )]"
+				tooltip = "KEHILLAH_LEDGER_SETS_FILTER_TT"
+				onclick = "[GetScriptedGui( 'kehillah_ledger_toggle_sets' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+			}
+			widget = { size = { 12 4 } }
+			text_single = { text = "KEHILLAH_LEDGER_SHOW_ONLY" default_format = "#weak" }
+			button_standard_list = {
+				size = { 86 28 }
 				text = "KEHILLAH_LIB_TRACK_PARSHANUT"
 				tooltip = "KEHILLAH_SEFARIM_TOGGLE_TT"
 				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_hide_1' ) )]"
 				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_hide_1' )]"
 			}
 			button_standard_list = {
-				size = { 96 28 }
+				size = { 86 28 }
 				text = "KEHILLAH_LIB_TRACK_TALMUDICS"
 				tooltip = "KEHILLAH_SEFARIM_TOGGLE_TT"
 				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_hide_2' ) )]"
 				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_hide_2' )]"
 			}
 			button_standard_list = {
-				size = { 96 28 }
+				size = { 86 28 }
 				text = "KEHILLAH_LIB_TRACK_HASHKAFA"
 				tooltip = "KEHILLAH_SEFARIM_TOGGLE_TT"
 				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_hide_3' ) )]"
 				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_hide_3' )]"
 			}
-			widget = { size = { 10 4 } }
-			text_single = { text = "KEHILLAH_SEFARIM_COPIES_FILTER" default_format = "#weak" }
+			widget = { size = { 4 4 } }
 			button_standard_list = {
-				size = { 112 28 }
-				text = "[Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'held' ), Localize( 'KEHILLAH_SEFARIM_HELD_FILTER' ), Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'missing' ), Localize( 'KEHILLAH_SEFARIM_MISSING_FILTER' ), Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'sought' ), Localize( 'KEHILLAH_SEFARIM_SOUGHT_FILTER' ), Localize( 'KEHILLAH_SEFARIM_ALL' ) ) ) )]"
+				size = { 104 28 }
+				text = "[Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'held' ), Localize( 'KEHILLAH_SEFARIM_HELD_FILTER' ), Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'missing' ), Localize( 'KEHILLAH_SEFARIM_MISSING_FILTER' ), Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'sought' ), Localize( 'KEHILLAH_SEFARIM_SOUGHT_FILTER' ), Localize( 'KEHILLAH_LEDGER_ANY_COPY' ) ) ) )]"
 				tooltip = "KEHILLAH_LEDGER_COPIES_TT"
+				down = "[And( GetVariableSystem.Exists( 'kehillah_ledger_status' ), Not( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'all' ) ) )]"
 				onclick = "[GetVariableSystem.Set( 'kehillah_ledger_status', Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'held' ), 'missing', Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'missing' ), 'sought', Select_CString( GetVariableSystem.HasValue( 'kehillah_ledger_status', 'sought' ), 'all', 'held' ) ) ) )]"
 			}
-			widget = { size = { 10 4 } }
 			button_standard_list = {
-				size = { 92 28 }
+				size = { 80 28 }
 				text = "KEHILLAH_LEDGER_WATCHED_FILTER"
 				tooltip = "KEHILLAH_LEDGER_WATCHED_FILTER_TT"
 				down = "[GetVariableSystem.Exists( 'kehillah_ledger_only_watched' )]"
 				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_only_watched' )]"
 			}
 			button_standard_list = {
-				size = { 92 28 }
+				size = { 80 28 }
 				text = "KEHILLAH_LEDGER_DISPUTED_FILTER"
 				tooltip = "KEHILLAH_LEDGER_DISPUTED_FILTER_TT"
 				down = "[GetPlayer.MakeScope.Var( 'kehillah_ledger_only_disputed' ).IsSet]"
 				onclick = "[GetScriptedGui( 'kehillah_ledger_toggle_disputed' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 			}
 			button_standard_list = {
-				size = { 76 28 }
-				text = "KEHILLAH_LEDGER_SETS_FILTER"
-				tooltip = "KEHILLAH_LEDGER_SETS_FILTER_TT"
-				down = "[GetPlayer.MakeScope.Var( 'kehillah_ledger_group_sets' ).IsSet]"
-				onclick = "[GetScriptedGui( 'kehillah_ledger_toggle_sets' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				size = { 104 28 }
+				text = "[Concatenate( Localize( 'KEHILLAH_LEDGER_RECENT_A' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_recent' ).GetValue ) ), Localize( 'KEHILLAH_LEDGER_RECENT_B' ) ) )]"
+				tooltip = "KEHILLAH_LEDGER_RECENT_FILTER_TT"
+				down = "[GetVariableSystem.Exists( 'kehillah_ledger_only_recent' )]"
+				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_only_recent' )]"
+			}
+			button_standard_list = {
+				size = { 80 28 }
+				text = "KEHILLAH_LEDGER_STUDIED_FILTER"
+				tooltip = "KEHILLAH_LEDGER_STUDIED_FILTER_TT"
+				down = "[GetVariableSystem.Exists( 'kehillah_ledger_only_studied' )]"
+				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_only_studied' )]"
 			}
 			expand = {}
 			text_single = { text = "KEHILLAH_SEFARIM_SORT" default_format = "#weak" }
 			button_standard_list = {
-				size = { 120 28 }
+				size = { 104 28 }
 				text = "[Select_CString( GetPlayer.MakeScope.Var( 'kehillah_ledger_by_name' ).IsSet, Localize( 'KEHILLAH_SEFARIM_SORT_NAME' ), Select_CString( GetPlayer.MakeScope.Var( 'kehillah_ledger_by_rank' ).IsSet, Localize( 'KEHILLAH_LEDGER_SORT_RANK' ), Localize( 'KEHILLAH_SEFARIM_SORT_DATE' ) ) )]"
 				tooltip = "KEHILLAH_LEDGER_ORDER_TT"
 				onclick = "[GetScriptedGui( 'kehillah_ledger_cycle_order' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-			}
-		}
-
-		### The overview: each band's count (a click folds it) and what moved lately.
-		hbox = {
-			layoutpolicy_horizontal = expanding
-			spacing = 3
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_HOLY" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_holy' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_HOLY_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_holy' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_holy' )]"
-			}
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_IMPORTANT" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_important' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_IMPORTANT_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_important' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_important' )]"
-			}
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_NEW" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_new' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_NEW_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_new' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_new' )]"
-			}
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_DISTANT" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_distant' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_DISTANT_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_distant' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_distant' )]"
-			}
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_NEGLECTED" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_neglected' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_NEGLECTED_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_neglected' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_neglected' )]"
-			}
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_CONTESTED" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_contested' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_CONTESTED_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_contested' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_contested' )]"
-			}
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_REJECTED" max_width = 86 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_rejected' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_BAND_REJECTED_TT"
-				down = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_fold_rejected' ) )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_fold_rejected' )]"
-			}
-			widget = { size = { 6 4 } }
-			button_standard_list = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 30 }
-				text_single = { parentanchor = left|vcenter position = { 10 0 } text = "KEHILLAH_LEDGER_CHIP_RECENT" max_width = 100 alwaystransparent = yes }
-				text_single = { parentanchor = right|vcenter position = { -10 0 } text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_n_recent' ).GetValue ) )]" default_format = "#high" alwaystransparent = yes }
-				tooltip = "KEHILLAH_LEDGER_RECENT_FILTER_TT"
-				down = "[GetVariableSystem.Exists( 'kehillah_ledger_only_recent' )]"
-				onclick = "[GetVariableSystem.Toggle( 'kehillah_ledger_only_recent' )]"
 			}
 		}
 		widget = { size = { 4 2 } }
@@ -571,6 +573,9 @@ window = {
 			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = expanding
 			spacing = 12
+			### 2026-12-12 (library UI review, item 32): clear of the frame's foot, so the last row of either
+			### scrollbox is not drawn under it.
+			margin_bottom = 12
 
 			vbox = {
 				size = { @ledger_list_w 0 }
@@ -579,9 +584,10 @@ window = {
 				widget = {
 					size = { @ledger_list_w 22 }
 					text_single = { position = { 32 2 } text = "KEHILLAH_SEFARIM_COL_WORK" default_format = "#weak" }
-					text_single = { position = { 320 2 } text = "KEHILLAH_SEFARIM_COL_WRITTEN" default_format = "#weak" }
-					text_single = { position = { 390 2 } text = "KEHILLAH_SEFARIM_COL_STANDING" default_format = "#weak" tooltip = "KEHILLAH_LIB_LADDER_TT" }
-					text_single = { position = { 524 2 } text = "KEHILLAH_SEFARIM_COL_COPY" default_format = "#weak" }
+					text_single = { position = { 222 2 } text = "KEHILLAH_SEFARIM_COL_WRITTEN" default_format = "#weak" }
+					text_single = { position = { 290 2 } text = "KEHILLAH_SEFARIM_COL_STANDING" default_format = "#weak" tooltip = "KEHILLAH_LIB_LADDER_TT" }
+					text_single = { position = { 408 2 } text = "KEHILLAH_LEDGER_COL_STUDY" default_format = "#weak" tooltip = "KEHILLAH_LEDGER_COL_STUDY_TT" }
+					text_single = { position = { 500 2 } text = "KEHILLAH_SEFARIM_COL_COPY" default_format = "#weak" }
 				}
 				scrollbox = {
 					layoutpolicy_horizontal = expanding
@@ -679,7 +685,7 @@ window = {
 				visible = "[Not( GetVariableSystem.Exists( 'kehillah_ledger_selected_work' ) )]"
 				size = { @ledger_card_w 0 }
 				layoutpolicy_vertical = expanding
-				using = Background_Area
+				background = { using = Background_Area }
 				margin = { 20 20 }
 				kehillah_ledger_card_text = {
 					text = "KEHILLAH_LEDGER_CARD_EMPTY"
@@ -693,49 +699,44 @@ window = {
 				visible = "[GetVariableSystem.Exists( 'kehillah_ledger_selected_work' )]"
 				size = { @ledger_card_w 0 }
 				layoutpolicy_vertical = expanding
-				using = Background_Area
+				background = { using = Background_Area }
 				margin = { 16 12 }
 				spacing = 3
 				ignoreinvisible = yes
 
-				hbox = {
+				### 2026-12-13 (library redesign, item 30): the shared book card (gui/kehillah_domicile_library.gui,
+				### kehillah_book_card), standing as the shown rite sees it; the watch star became a
+				### labelled Watch toggle in its header (item 27).
+				kehillah_book_card = {
 					layoutpolicy_horizontal = expanding
-					spacing = 6
-					text_single = {
-						text = "[Localize( Concatenate( 'kehillah_lib_name_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) )]"
-						default_format = "#high"
-						using = Font_Size_Medium
-						max_width = 370
+					datacontext = "[GetGlobalVariable( Concatenate( Concatenate( 'kehillah_wk_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ), '_card' ) )]"
+					blockoverride "card_width" { widget = { size = { 448 1 } } }
+					blockoverride "rank_value" {
+						text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).ScriptValue( Concatenate( 'kehillah_lib_rite_standing_', Scope.GetFlagName ) ) ) ) ) )]"
 					}
-					expand = {}
-					button = {
-						size = { 22 22 }
-						tooltip = "[Select_CString( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsSet, Localize( 'KEHILLAH_LEDGER_UNWATCH_TT' ), Localize( 'KEHILLAH_LEDGER_WATCH_TT' ) )]"
-						onclick = "[GetScriptedGui( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						icon = {
-							size = { 22 22 }
-							texture = "gfx/interface/icons/flat_icons/star.dds"
-							alpha = "[Select_float( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsSet, '(float)1', '(float)0.2' )]"
-							alwaystransparent = yes
+					blockoverride "owner_line" {}
+					blockoverride "header_buttons" {
+						button_standard_list = {
+							size = { 86 26 }
+							text = "[Select_CString( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsSet, Localize( 'KEHILLAH_LEDGER_WATCHING' ), Localize( 'KEHILLAH_LEDGER_WATCH' ) )]"
+							down = "[GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsSet]"
+							tooltip = "[Select_CString( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsSet, Localize( 'KEHILLAH_LEDGER_UNWATCH_TT' ), Localize( 'KEHILLAH_LEDGER_WATCH_TT' ) )]"
+							onclick = "[GetScriptedGui( Concatenate( 'kehillah_ledger_watch_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						}
+						button_close = {
+							size = { 26 26 }
+							tooltip = "KEHILLAH_SEFARIM_CARD_CLOSE"
+							onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_selected_work' )]"
 						}
 					}
-					button_close = {
-						size = { 26 26 }
-						tooltip = "KEHILLAH_SEFARIM_CARD_CLOSE"
-						onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_selected_work' )]"
+					blockoverride "rebbe_depth" { text = "[Localize( Concatenate( 'kehillah_reading_short_', IntToString( FixedPointToInt( Scope.Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_best_code_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ) ) ) )]" }
+					blockoverride "description" {
+						widget = { size = { 4 3 } }
+						kehillah_ledger_card_text = {
+							text = "[Localize( Concatenate( 'kehillah_lib_desc_', Scope.GetFlagName ) )]"
+							tooltip = "[Localize( Concatenate( 'kehillah_lib_detail_', Scope.GetFlagName ) )]"
+						}
 					}
-				}
-				kehillah_ledger_card_line = {
-					text = "[Concatenate( Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_author_ready_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ), '(CFixedPoint)0' ), Localize( Concatenate( 'kehillah_lib_byline_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ), Localize( Concatenate( 'kehillah_lib_byline_plain_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ), Concatenate( ' · ', Localize( Concatenate( 'kehillah_lib_year_text_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ) )]"
-				}
-				kehillah_ledger_card_line = {
-					text = "[Concatenate( Localize( Concatenate( 'kehillah_lib_place_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ), Concatenate( ' · ', Concatenate( Localize( Concatenate( 'kehillah_lib_language_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ), Localize( Concatenate( 'KEHILLAH_LIB_FLUENCY_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_fluency_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ) ) ) ) ) ) )]"
-					tooltip = "[Concatenate( Concatenate( '#T ', Localize( Concatenate( 'kehillah_lib_language_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ), Concatenate( Localize( 'KEHILLAH_LIB_TT_TITLE_END' ), Localize( Concatenate( 'KEHILLAH_LIB_LANG_TT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_fluency_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ) ) ) ) ) ) )]"
-					default_format = "#weak"
-				}
-				kehillah_ledger_card_text = {
-					text = "[Localize( Concatenate( 'kehillah_lib_desc_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) )]"
-					tooltip = "[Localize( Concatenate( 'kehillah_lib_detail_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) )]"
 				}
 				widget = { size = { 4 6 } }
 

@@ -1,0 +1,86 @@
+﻿namespace = kehillah_reading
+
+# Reading traditions, 2026-12-10 (docs/spec/2026-12-10-reading-traditions.md).
+#
+# kehillah_reading.0001 -- THE FIRST OF ITS KIND (spec section 5)
+# A reader masters a reading on a core text that their rite holds only as
+# Unknown or Emerging. Fired from kehillah_record_reading_method_effect with
+# var:kehillah_reading_pioneer_offer (the reading's id) and
+# var:kehillah_reading_pioneer_work. Accepting sets var:kehillah_reading_pioneer:
+# the next book the reader writes carries this reading and gains reception
+# (kehillah_reading_choose_authored_effect).
+kehillah_reading.0001 = {
+	type = character_event
+	title = kehillah_reading.0001.t
+	desc = kehillah_reading.0001.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	trigger = {
+		has_variable = kehillah_reading_pioneer_offer
+		NOT = { has_variable = kehillah_reading_pioneer }
+	}
+
+	option = {
+		name = kehillah_reading.0001.a
+		set_variable = { name = kehillah_reading_pioneer value = var:kehillah_reading_pioneer_offer }
+		custom_tooltip = kehillah_reading.0001.a.tt
+		kehillah_reading_pioneer_spark_effect = yes
+		ai_chance = { base = 90 }
+	}
+	option = {
+		name = kehillah_reading.0001.b
+		ai_chance = { base = 10 }
+	}
+	after = {
+		remove_variable = kehillah_reading_pioneer_offer
+		remove_variable = kehillah_reading_pioneer_work
+	}
+}
+
+# kehillah_reading.0002 -- A SAGE PASSES THROUGH (spec section 6, the exceptional path)
+# A reader on a core text with no teacher. var:kehillah_reading_sage_offer is a
+# living master of the course's reading on that work
+# (kehillah_reading_visiting_sage_roll_effect). Accepting makes him the teacher
+# of this course (kehillah_reading_<work>_<reading>_teacher_ceiling).
+kehillah_reading.0002 = {
+	type = character_event
+	title = kehillah_reading.0002.t
+	desc = kehillah_reading.0002.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kehillah_reading_sage
+		animation = personality_honorable
+	}
+	trigger = {
+		var:kehillah_reading_sage_offer ?= { is_alive = yes }
+		kehillah_current_reading_core_trigger = yes
+	}
+	immediate = {
+		var:kehillah_reading_sage_offer = { save_scope_as = kehillah_reading_sage }
+	}
+
+	option = {
+		name = kehillah_reading.0002.a
+		set_variable = { name = kehillah_reading_visiting_sage value = scope:kehillah_reading_sage years = 1 }
+		set_variable = { name = kehillah_reading_visiting_sage_work value = var:kehillah_study_current_work years = 1 }
+		custom_tooltip = kehillah_reading.0002.a.tt
+		scope:kehillah_reading_sage = {
+			add_opinion = { target = root modifier = respect_opinion opinion = 10 }
+		}
+		ai_chance = { base = 90 }
+	}
+	option = {
+		name = kehillah_reading.0002.b
+		ai_chance = { base = 10 }
+	}
+	after = {
+		remove_variable = kehillah_reading_sage_offer
+	}
+}

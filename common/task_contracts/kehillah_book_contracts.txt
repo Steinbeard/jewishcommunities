@@ -1,0 +1,62 @@
+﻿# A native, personally offered contract. Shared title escrow arbitrates the winner.
+kehillah_book_supply_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/artifact/artifact_book.dds"
+	desc = kehillah_book_supply_contract_desc
+	task_contract_request = kehillah_book_supply_contract_request
+	travel = yes
+	is_criminal = no
+	use_diplomatic_range = no
+	valid_to_create = {
+		kehillah_bc_taker_trigger = yes
+		scope:employer ?= { government_has_flag = government_is_kehillah }
+	}
+	valid_to_accept = {
+		kehillah_bc_taker_trigger = yes
+		scope:employer ?= { primary_title ?= { var:kehillah_bc_phase = 1 has_variable = kehillah_bm_request_pending } }
+	}
+	valid_to_keep = { kehillah_bc_offer_current_trigger = yes }
+	valid_to_continue = {
+		has_variable = kehillah_bc_library
+		var:kehillah_bc_library = {
+			has_variable = kehillah_bm_request_pending
+			var:kehillah_bc_serial = prev.var:kehillah_bc_serial
+			OR = { var:kehillah_bc_phase = 3 AND = { var:kehillah_bc_phase = 2 var:kehillah_bc_job_deadline > current_date } }
+		}
+		task_contract_taker = { is_alive = yes is_imprisoned = no }
+	}
+	on_create = {}
+	on_accepted = { kehillah_bc_accept_effect = yes }
+	on_invalidated = {
+		if = {
+			limit = { has_variable = kehillah_bc_library }
+			var:kehillah_bc_library = {
+				if = {
+					limit = {
+						has_variable = kehillah_bm_request_pending
+						var:kehillah_bc_serial = prev.var:kehillah_bc_serial
+						var:kehillah_bc_contract ?= prev
+						OR = { var:kehillah_bc_phase = 2 var:kehillah_bc_phase = 3 }
+					}
+					remove_variable = kehillah_bc_contract
+				if = { limit = { var:kehillah_bc_phase = 2 } kehillah_bc_fail_effect = yes }
+				else = { kehillah_bc_refund_close_effect = yes }
+				}
+			}
+		}
+	}
+	on_completed = {}
+	should_show_toast_on_complete = yes
+	task_contract_reward = {
+		kehillah_bc_delivered = {
+			visible = yes
+			positive = yes
+			should_print_on_complete = yes
+			effect = {
+				custom_tooltip = kehillah_bc_reward_tt
+				task_contract_taker = { add_prestige = { value = 25 add = { value = prev.var:kehillah_bc_quality multiply = 15 } } }
+			}
+		}
+	}
+	weight = { value = 0 }
+}
