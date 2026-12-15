@@ -816,3 +816,43 @@ Source-checked and xTiger-clean (no new reports). Not live-tested.
 6. After three Iyyun steps on the Talmud, the character has "Analysis I".
 7. As a Karaite, finish Bavli Nezikin: no Read offer of Iyyun.
 8. `error.log` stays clean through study, the toast and the modifier.
+
+### Stage 4: teachers and fervour (2026-12-15)
+
+Source-checked and xTiger-clean (no new reports). Not live-tested.
+
+**Built:**
+- **A rebbe teaches (H).** A course is any successful Read or reread. When a student finishes one
+  where his rebbe is (`kehillah_depth_rebbe_is_here_trigger`: at his court, his host's, or the
+  yeshiva he is enrolled at), the rebbe may teach him a reading
+  (`kehillah_reading_teacher_offer_effect`).
+  - It is the reading the rebbe has gone deepest in (`kehillah_reading_strength_<m>`, his pips in
+    its core tracks) that is not yet open to the student and that the student's rite does not
+    reject.
+  - A player gets `kehillah_reading_read.0003`, "As My Rebbe Reads", with the Read event's options,
+    tenets included. The AI is persuaded on the same roll as for a book.
+  - The offer uses its own variables (`kehillah_teach_offer`, `kehillah_teach_teacher`), so a
+    book's offer from the same course is never overwritten.
+- **The fervour pulse.** A first Read of a fervour book (Emunot ve-De'ot, the Kuzari, Toldot Yeshu,
+  Sefer ha-Berit, Sefer ha-Qabbalah) counts for the reader's faith
+  (`kehillah_fervour_read_effect`, `common/scripted_effects/kehillah_fervour_effects.txt`). Each
+  year the faith gains one fervour per 20 reads, at most 3, as one line in its fervour history
+  ("Works defending the faith read among its scholars"), and the count resets.
+
+**Departures:**
+- **The rebbe must have depth in the reading.** One he holds but never studied deeply has no
+  strength to teach from.
+- **One offer every three years** (`kehillah_teach_offer_cd`), taken or not, so that each course
+  under the same rebbe doesn't repeat it.
+- **Reads count once.** Only a first Read counts for fervour, in line with one Read per book.
+
+**Checklist:**
+1. A lay Ashkenazi student enrolled at a yeshiva, whose rebbe has Sod depth on the Torah (`event
+   kehillah_mastery_methods_debug.2` shows it), finishes a course: "As My Rebbe Reads" offers Sod,
+   with an Esotericism option.
+2. Taking it: the Torah's Sod track opens for the student. A course within three years brings no
+   second offer.
+3. Read the Kuzari as a player, then `event kread.5` (the yearly pulse now): no fervour line for
+   one read. `event kread.4` (twenty reads for your faith), then `event kread.5`: +1 fervour and a
+   line in the faith's fervour history; `debug.log` shows the before and after.
+4. `error.log` stays clean through the course, the event and the pulse.

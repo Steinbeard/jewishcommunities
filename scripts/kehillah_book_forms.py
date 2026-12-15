@@ -168,6 +168,8 @@ LEARNING_LARGE = {f"work_{k}" for k in (
     "sefer_yosippon", "josephus_jewish_war", "galen_de_usu_partium")}
 LEARNING_SMALL = {"work_seder_olam_rabbah", "work_kitab_alanwar"}
 TRAITS = {"mysticism": "lifestyle_mystic", "poetry": "lifestyle_poet", "science": "lifestyle_physician"}
+# Stage 4: the fervour books (Decisions; C, D5, D6), counted for the reader's faith each year.
+FERVOUR = {f"work_{k}" for k in ("emunot_vedeot", "kuzari", "toldot_yeshu", "sefer_haberit", "sefer_haqabbalah")}
 
 
 def read_reward_lines(key):
@@ -188,6 +190,8 @@ def read_reward_lines(key):
                 f"\telse = {{ add_trait = {trait} }}"]
     if key == "work_sefer_yosippon":
         out += ["\tkehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_kiddush_hashem }"]
+    if key in FERVOUR:
+        out += ["\tfaith = { kehillah_fervour_read_effect = yes }"]
     return out
 
 

@@ -55,6 +55,12 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
                  for m, n in ids.items()]
     triggers += ["\t}", "}"]
 
+    # ---- Stage 4 (H): a reader's strength in each reading, his pips in its tracks ----
+    values += ["", "# Character scope: total depth in one reading's core tracks; a rebbe teaches his strongest (H)."]
+    for m in ids:
+        parts = [f"kehillah_reading_{key}_{m}_depth" for key, profile in profiles.items() if is_target(key) and m in profile]
+        values += [f"kehillah_reading_strength_{m} = {{", "\tvalue = 0", *[f"\tadd = {p}" for p in parts], "}"]
+
     # ---- E2: pips per family, and the modifier ----
     values += ["", "# Reader scope: total depth in each reading family's core tracks (study rework E2)."]
     effects += ["", "# Reader scope: set the reading-family modifiers from the reader's pips (study rework E2).",

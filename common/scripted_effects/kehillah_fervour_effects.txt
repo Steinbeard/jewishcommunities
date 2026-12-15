@@ -1,0 +1,34 @@
+﻿# The fervour books' yearly pulse (docs/spec/2026-12-14-study-rework.md, Decisions and
+# stage 4). Each first Read of a fervour book (Emunot ve-De'ot, the Kuzari, Toldot Yeshu,
+# Sefer ha-Berit, Sefer ha-Qabbalah; scripts/kehillah_book_forms.py FERVOUR) counts for the
+# reader's faith, player and AI alike. Once a year each faith gains whole points, one per
+# kehillah_fervour_reads_per_point reads and at most kehillah_fervour_pulse_max, shown as one
+# line in its fervour history, and the count resets.
+
+# Faith scope: one Read (kehillah_book_read_<work>_effect).
+kehillah_fervour_read_effect = {
+	if = {
+		limit = { has_variable = kehillah_fervour_reads }
+		change_variable = { name = kehillah_fervour_reads add = 1 }
+	}
+	else = {
+		set_variable = { name = kehillah_fervour_reads value = 1 }
+		add_to_global_variable_list = { name = kehillah_fervour_faiths target = this }
+	}
+}
+
+# Global scope, yearly (kehillah_sefer_yearly_pulse).
+kehillah_fervour_yearly_effect = {
+	every_in_global_list = {
+		variable = kehillah_fervour_faiths
+		if = {
+			limit = { kehillah_fervour_pulse_value >= 1 }
+			change_fervor = {
+				value = kehillah_fervour_pulse_value
+				desc = kehillah_fervor_gain_books
+			}
+		}
+		remove_variable = kehillah_fervour_reads
+	}
+	clear_global_variable_list = kehillah_fervour_faiths
+}

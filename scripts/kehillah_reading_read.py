@@ -12,6 +12,12 @@ it again. The AI is persuaded on a roll (kehillah_read_ai_persuaded_chance).
 kehillah_reading_read.0002 offers Religious Scholar to a lay reader who finishes a book
 Authoritative or higher in his rite (B1).
 
+kehillah_reading_read.0003 (stage 4, H): finishing a course under his rebbe, where the rebbe is
+(kehillah_depth_rebbe_is_here_trigger), a student may learn the rebbe's strongest reading that
+is not yet open to him: the one he has gone deepest in across the core texts
+(kehillah_reading_strength_<m>). Same options as the Read event. One offer every few years
+(kehillah_teach_offer_cd).
+
 Generated into events/kehillah_reading_read_generated_events.txt; its effects, triggers,
 custom loc and loc go into the mastery-methods generated files with the rest.
 """
@@ -41,15 +47,22 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
 
     # ---- Reader scope: is the offered reading opposed? (kehillah_reading_know_by_id_effect
     # is generated with the notices, scripts/kehillah_reading_traditions.py.) ----
-    triggers += ["", "# Reader scope: the rite rejects the reading the Read event offers.",
-                 "kehillah_read_offer_opposed_trigger = {", "\tOR = {"]
-    triggers += [f"\t\tAND = {{ var:kehillah_read_offer ?= {number} rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }}"
-                 for method, number in ids.items()]
-    triggers += ["\t}", "}"]
+    # The teacher's offer (.0003) keeps its own variables (kehillah_teach_offer), so that a
+    # book's offer and a rebbe's from the same course never overwrite each other.
+    for name, var, what in (("kehillah_read_offer_opposed_trigger", "kehillah_read_offer", "the Read event"),
+                            ("kehillah_teach_offer_opposed_trigger", "kehillah_teach_offer", "his rebbe")):
+        triggers += ["", f"# Reader scope: the rite rejects the reading {what} offers.", f"{name} = {{", "\tOR = {"]
+        triggers += [f"\t\tAND = {{ var:{var} ?= {number} rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }}"
+                     for method, number in ids.items()]
+        triggers += ["\t}", "}"]
 
     # ---- Custom loc: the offered reading and book ----
     custom += ["KehillahReadOfferReading = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ var:kehillah_read_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"
+               for method, number in ids.items()]
+    custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_name_default }", "}",
+               "KehillahTeachOfferReading = {", "\ttype = character"]
+    custom += [f"\ttext = {{ trigger = {{ var:kehillah_teach_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"
                for method, number in ids.items()]
     custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_name_default }", "}",
                "KehillahReadOfferWork = {", "\ttype = character"]
@@ -59,6 +72,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
 
     reading = "#V [GetPlayer.Custom('KehillahReadOfferReading')]#!"
     work = "#EMP [GetPlayer.Custom('KehillahReadOfferWork')]#!"
+    teach = "#V [GetPlayer.Custom('KehillahTeachOfferReading')]#!"
     loc += [
         ' kehillah_reading_read.0001.t:0 "A Way of Reading"',
         f' kehillah_reading_read.0001.desc:0 "You come to the end of {work}. Its pages read the text by way of {reading}, and that way of reading stays with you after the book is closed."',
@@ -72,7 +86,57 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
         ' kehillah_reading_read.0002.desc:0 "The book you have just finished is one your rite holds among its highest, and you read it as the learned do. No yeshiva has ordained you, but the study has made you a scholar all the same."',
         ' kehillah_reading_read.0002.a:0 "I will give my days to learning."',
         ' kehillah_reading_read.0002.b:0 "It was one book. My life lies elsewhere."',
+        ' kehillah_reading_read.0003.t:0 "As My Rebbe Reads"',
+        f' kehillah_reading_read.0003.desc:0 "Through the long course under [kehillah_read_rebbe.GetName], you have watched him open the text by way of {teach}, the way he has gone deepest in. Now you find yourself reading as he reads."',
+        f' kehillah_reading_teach_learn_tt:0 "You learn a new [kehillah_reading|E], {teach}, and can study the core texts through it."',
+        f' kehillah_reading_teach_favour_tt:0 "With this [personal_tenet|E], {teach} is a favoured [kehillah_reading|E] for you."',
+        ' kehillah_reading_read.0003.a:0 "His way of reading has taken hold of me."',
+        ' kehillah_reading_read.0003.b:0 "I learn it from him, to answer it."',
+        ' kehillah_reading_read.0003.c:0 "I keep to the way I was first taught."',
     ]
+
+    # ---- Stage 4 (H): the rebbe's strongest reading not yet open to the student ----
+    effects += ["", "# Reader scope, after a successful course (kehillah_library_effects.txt). His rebbe, where",
+                "# the rebbe is, may teach him the reading the rebbe has gone deepest in that is not yet open",
+                "# to him and that his rite does not reject (study rework H, stage 4).",
+                "kehillah_reading_teacher_offer_effect = {",
+                "\tsave_temporary_scope_as = kehillah_reading_student",
+                "\tif = {",
+                "\t\tlimit = {",
+                "\t\t\tNOT = { has_variable = kehillah_teach_offer_cd }",
+                "\t\t\tany_relation = { type = kehillah_rebbe kehillah_depth_rebbe_is_here_trigger = yes }",
+                "\t\t}",
+                "\t\trandom_relation = { type = kehillah_rebbe limit = { kehillah_depth_rebbe_is_here_trigger = yes } save_temporary_scope_as = kehillah_teach_rebbe }",
+                "\t\tset_variable = { name = kehillah_teach_best value = 0 }",
+                "\t\tset_variable = { name = kehillah_teach_pick value = 0 }"]
+    for method, number in ids.items():
+        effects += ["\t\tscope:kehillah_teach_rebbe = {",
+                    f"\t\t\tsave_temporary_scope_value_as = {{ name = kehillah_teach_strength value = kehillah_reading_strength_{method} }}",
+                    "\t\t}",
+                    "\t\tif = {",
+                    f"\t\t\tlimit = {{ scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_{method}_trigger = no "
+                    f"NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} }}",
+                    "\t\t\tset_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }",
+                    f"\t\t\tset_variable = {{ name = kehillah_teach_pick value = {number} }}",
+                    "\t\t}"]
+    effects += ["\t\tif = {",
+                "\t\t\tlimit = { var:kehillah_teach_pick > 0 }",
+                "\t\t\tset_variable = { name = kehillah_teach_offer_cd value = yes years = 3 }",
+                "\t\t\tif = {",
+                "\t\t\t\tlimit = { is_ai = no }",
+                "\t\t\t\tset_variable = { name = kehillah_teach_offer value = var:kehillah_teach_pick }",
+                "\t\t\t\tset_variable = { name = kehillah_teach_teacher value = scope:kehillah_teach_rebbe }",
+                "\t\t\t\ttrigger_event = { id = kehillah_reading_read.0003 days = 1 }",
+                "\t\t\t}",
+                "\t\t\telse = {",
+                "\t\t\t\trandom = { chance = kehillah_read_ai_persuaded_chance kehillah_reading_know_by_id_effect = { ID = var:kehillah_teach_pick } }",
+                "\t\t\t}",
+                "\t\t}",
+                "\t\tremove_variable = kehillah_teach_best",
+                "\t\tremove_variable = kehillah_teach_pick",
+                "\t}",
+                "}"]
+
 
     ev = ["﻿namespace = kehillah_reading_read", "",
           "# GENERATED by scripts/kehillah_reading_read.py -- edit the generator, not this file.",
@@ -89,20 +153,26 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
           "\t\ttrigger = { kehillah_read_offer_opposed_trigger = no }",
           "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_read_offer }",
           "\t\tcustom_tooltip = kehillah_reading_read_learn_tt", "\t}"]
+    def tenet_options(var="kehillah_read_offer", kind="read"):
+        out = []
+        for tenet in tenets_in_order():
+            readings = [m for m, ts in FAVOURED_BY.items() if tenet in ts]
+            offered = " ".join(f"var:{var} = {ids[m]}" for m in readings)
+            offered = offered if len(readings) == 1 else f"OR = {{ {offered} }}"
+            out += ["\toption = {", f"\t\tname = kehillah_reading_read.0001.{tenet}",
+                    "\t\ttrigger = {", f"\t\t\tkehillah_{kind}_offer_opposed_trigger = no", f"\t\t\t{offered}",
+                    "\t\t\tis_playable_character = yes", f"\t\t\tNOT = {{ has_personal_tenet = {tenet} }}",
+                    f"\t\t\tNOT = {{ rite ?= {{ rite_has_tenet = {tenet} }} }}", "\t\t}",
+                    f"\t\tkehillah_reading_know_by_id_effect = {{ ID = var:{var} }}",
+                    f"\t\tcustom_tooltip = kehillah_reading_{kind}_learn_tt",
+                    f"\t\tif = {{ limit = {{ NOT = {{ knows_tenet = {tenet} }} }} add_known_tenet = {tenet} }}",
+                    f"\t\tkehillah_minds_adopt_tenet_effect = {{ TENET = {tenet} }}",
+                    f"\t\tcustom_tooltip = kehillah_reading_{kind}_favour_tt", "\t}"]
+        return out
+
     for tenet in tenets_in_order():
-        readings = [m for m, ts in FAVOURED_BY.items() if tenet in ts]
-        offered = " ".join(f"var:kehillah_read_offer = {ids[m]}" for m in readings)
-        offered = offered if len(readings) == 1 else f"OR = {{ {offered} }}"
-        ev += ["\toption = {", f"\t\tname = kehillah_reading_read.0001.{tenet}",
-               "\t\ttrigger = {", "\t\t\tkehillah_read_offer_opposed_trigger = no", f"\t\t\t{offered}",
-               "\t\t\tis_playable_character = yes", f"\t\t\tNOT = {{ has_personal_tenet = {tenet} }}",
-               f"\t\t\tNOT = {{ rite ?= {{ rite_has_tenet = {tenet} }} }}", "\t\t}",
-               "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_read_offer }",
-               "\t\tcustom_tooltip = kehillah_reading_read_learn_tt",
-               f"\t\tif = {{ limit = {{ NOT = {{ knows_tenet = {tenet} }} }} add_known_tenet = {tenet} }}",
-               f"\t\tkehillah_minds_adopt_tenet_effect = {{ TENET = {tenet} }}",
-               "\t\tcustom_tooltip = kehillah_reading_read_favour_tt", "\t}"]
         loc += [f' kehillah_reading_read.0001.{tenet}:0 "It has taken hold of me, and I will live by {tenet_link(tenet)}."']
+    ev += tenet_options()
     ev += ["\toption = { name = kehillah_reading_read.0001.b }",
            "\toption = { name = kehillah_reading_read.0001.c }", "",
            "\tafter = {", "\t\tremove_variable = kehillah_read_offer", "\t\tremove_variable = kehillah_read_offer_work", "\t}", "}", "",
@@ -113,6 +183,23 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
            "\tleft_portrait = { character = root animation = thinking }",
            "\ttrigger = { NOT = { has_trait = lifestyle_scholar } NOT = { has_trait = kehillah_rabbi_trait } }",
            "\toption = { name = kehillah_reading_read.0002.a add_trait = lifestyle_scholar }",
-           "\toption = { name = kehillah_reading_read.0002.b }", "}", ""]
+           "\toption = { name = kehillah_reading_read.0002.b }", "}", "",
+           "# Stage 4 (H): a course finished under his rebbe. Set by kehillah_reading_teacher_offer_effect:",
+           "# var:kehillah_teach_offer (reading id) and var:kehillah_teach_teacher (the rebbe).",
+           "kehillah_reading_read.0003 = {", "\ttype = character_event", "\ttitle = kehillah_reading_read.0003.t",
+           "\tdesc = {", "\t\tdesc = kehillah_reading_read.0003.desc",
+           "\t\ttriggered_desc = { trigger = { kehillah_teach_offer_opposed_trigger = yes } desc = kehillah_reading_read.0001.opposed }",
+           "\t}", "\ttheme = learning", "\tleft_portrait = { character = root animation = thinking }",
+           "\tright_portrait = { character = scope:kehillah_read_rebbe animation = personality_rational }",
+           "\ttrigger = { has_variable = kehillah_teach_offer exists = var:kehillah_teach_teacher }",
+           "\timmediate = { var:kehillah_teach_teacher = { save_scope_as = kehillah_read_rebbe } }", "",
+           "\toption = {", "\t\tname = kehillah_reading_read.0003.a",
+           "\t\ttrigger = { kehillah_teach_offer_opposed_trigger = no }",
+           "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_teach_offer }",
+           "\t\tcustom_tooltip = kehillah_reading_teach_learn_tt", "\t}",
+           *tenet_options("kehillah_teach_offer", "teach"),
+           "\toption = { name = kehillah_reading_read.0003.b }",
+           "\toption = { name = kehillah_reading_read.0003.c }", "",
+           "\tafter = {", "\t\tremove_variable = kehillah_teach_offer", "\t\tremove_variable = kehillah_teach_teacher", "\t}", "}", ""]
     with open(EVENTS, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(ev))
