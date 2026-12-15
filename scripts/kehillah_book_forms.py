@@ -279,15 +279,22 @@ def step_families(key, track_readings):
     return out
 
 
+# 2026-12-15 (Daniel: "make this reward breakdown less confusing"): one intro line says the
+# rule once; then each reading gets a heading line (icon, name, the reader's steps) and a
+# short ladder of thresholds, instead of one long sentence per family.
 def step_lines(key, track_readings):
-    from kehillah_reading_rewards import NAMES
-    out = []
+    from kehillah_reading_rewards import FAMILIES, ORIT_ONLY
+    out = ["#weak Every step deeper in a core text counts. Steps from all the core texts add up, "
+           "and the bonus lasts.#!"]
     for fam, here, levels in step_families(key, track_readings):
-        lv = lambda i: f"#V [GetPlayer.MakeScope.ScriptValue('kehillah_reading_family_{fam}_level_{i}')|0]#!"
-        out.append(f"{name_list([reading_link(m) for m in here])}: each step counts toward {NAMES[fam]}, "
-                   f"{level_text(levels[0])} at {lv(1)} steps across the core texts, {level_text(levels[1])} at {lv(2)}, "
-                   f"{level_text(levels[2])} at {lv(3)}. "
-                   f"#weak You have [GetPlayer.MakeScope.ScriptValue('kehillah_reading_family_pips_{fam}')|0].#!")
+        lv = lambda i: f"[GetPlayer.MakeScope.ScriptValue('kehillah_reading_family_{fam}_level_{i}')|0]"
+        pips = f"[GetPlayer.MakeScope.ScriptValue('kehillah_reading_family_pips_{fam}')|0]"
+        others = [m for m in FAMILIES[fam][0] if m not in here and (m not in ORIT_ONLY or key == "work_orit")]
+        shared = f" #weak (with {name_list([reading_link(m) for m in others])})#!" if others else ""
+        out.append(f"@{FAMILY_ICON[fam]}! {name_list([reading_link(m) for m in here])}{shared}: "
+                   f"you have #V {pips}#! steps")
+        out.append("    " + "   ·   ".join(f"{lv(i + 1)}{' steps' if i == 0 else ''}: {level_text(levels[i])}"
+                                           for i in range(3)))
     return out
 
 
