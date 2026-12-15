@@ -54,7 +54,7 @@ credits and generates the cache used by the shelf and ledger.
 import json
 import re
 from pathlib import Path
-from kehillah_mastery_methods import METHODS, has_profile, known, method_terms, profiles_for, write_methods
+from kehillah_mastery_methods import METHODS, has_profile, is_core, known, method_terms, profiles_for, write_methods
 from kehillah_reading_depth import NOT_GUIDES, depth_chance_lines
 
 
@@ -2878,6 +2878,20 @@ def depth_lines(track, ind):
     ]
 
 
+def favour_factors(reading, profile):
+    """2026-12-14 study rework, stage 1 (reading-traditions R2, R6): on a core text, a tenet that
+    favours the course's reading (the rite's or the reader's own) gives the larger bonus; a reading
+    the rite holds without one gives the slight bonus."""
+    out = []
+    for method in profile:
+        n = METHODS[method][0]
+        out += [(f"{reading}_method = {n} kehillah_reading_favoured_{method}_trigger = yes",
+                 "kehillah_reading_favoured_bonus", "kehillah_reading_favoured_label"),
+                (f"{reading}_method = {n} NOT = {{ kehillah_reading_favoured_{method}_trigger = yes }} kehillah_reading_rite_state_{method} >= 2",
+                 "kehillah_reading_held_bonus", "kehillah_reading_held_label")]
+    return out
+
+
 def talmud_chance_lines(f, w, profile):
     """Render the same factor list as raw preparation and as visible chance contributions."""
     reading = f"kehillah_reading_{f}"
@@ -2891,8 +2905,8 @@ def talmud_chance_lines(f, w, profile):
         ("is_rabbinic_authority_jewish_trigger = yes NOT = { has_personal_tenet = tenet_kehillah_scholarly_study }", "kehillah_scholarly_reading_bonus_value", "KEHILLAH_LIB_CHANCE_SCHOLARLY_STUDY"),
         (f"{reading}_method = {iyyun}", "4", "kehillah_reading_name_iyyun"),
         (f"{reading}_method = {iyyun} has_trait_xp = {{ trait = kehillah_rabbi_trait track = talmudics value >= 30 }}", "6", "KEHILLAH_LIB_CHANCE_DEPTH_TALMUDICS"),
-        (f"{reading}_method = {pesak} has_personal_tenet = tenet_religious_legal_pronouncements", "12", "kehillah_reading_pesak_personal"),
-        (f"{reading}_method = {pesak} NOT = {{ has_personal_tenet = tenet_religious_legal_pronouncements }} rite ?= {{ rite_has_tenet = tenet_religious_legal_pronouncements }}", "6", "kehillah_reading_pesak_rite"),
+        # 2026-12-14: Religious Law's bonus to Pesak is now the generic favoured line (favour_factors).
+        *favour_factors(reading, profile),
         (f"{reading}_method = {pesak} kehillah_deed_ruling_count_value >= 2", "5", "kehillah_reading_ruling_experience"),
         (f"{reading}_method = {aggadah}", "-3", "kehillah_reading_name_aggadah"),
         (f"{reading}_method = {aggadah} has_trait_xp = {{ trait = kehillah_rabbi_trait track = parshanut value >= 30 }}", "9", "KEHILLAH_LIB_CHANCE_DEPTH_PARSHANUT"),
@@ -2933,6 +2947,7 @@ def scripture_chance_lines(f, w, profile):
         ("NOT = { is_rabbinic_authority_jewish_trigger = yes }", "kehillah_scholarly_reading_bonus_value", "KEHILLAH_LIB_CHANCE_SCHOLARLY_STUDY"),
         ("", "kehillah_literal_reading_bonus_value", "KEHILLAH_LIB_CHANCE_LITERAL_STUDY"),
         *[(f"{reading}_method = {METHODS[method][0]}", f"kehillah_reading_affinity_{method}", f"kehillah_reading_name_{method}") for method in profile],
+        *favour_factors(reading, profile),
         ("has_trait = diligent", "kehillah_study_chance_trait", "trait_diligent"),
         ("has_trait = lifestyle_scholar", "kehillah_study_chance_trait", "trait_lifestyle_scholar"),
         ("has_trait = theologian", "kehillah_study_chance_trait_minor", "trait_theologian"),
@@ -2958,7 +2973,8 @@ def mastery_chance_lines(f, w, works, profile=None):
     is the chance a reading ends in mastery, as a breakdown whose terms the
     book detail and the Learn Torah picker show."""
     T = '"KEHILLAH_LIB_CHANCE_TERM_FORMAT"'
-    talmud = bool(profile) and w.get("corpus") in {"bavli", "yerushalmi", "tanakh"}
+    # 2026-12-14 study rework: the Mishnah is a core text too (is_core).
+    talmud = bool(profile) and is_core(f)
     base = "kehillah_study_chance_base"
     # 2026-12-10: a work with a second reading keeps the ordinary model and its commentaries.
     if profile and f not in SECONDARY:
@@ -3145,7 +3161,7 @@ def write_language_files(order, works):
         vals += tongue_lines(f, w)
         # 2026-12-13: the chance as four groups for the Study tooltip (kehillah_chance_groups.py).
         vals += regroup(mastery_chance_lines(f, w, works, profiles.get(f)), f)
-        if not (profiles.get(f) and w.get("corpus") in {"bavli", "yerushalmi", "tanakh"}):
+        if not (profiles.get(f) and is_core(f)):
             vals += [f"kehillah_lib_preparation_ceiling_{f} = 0", f"kehillah_lib_preparation_aid_{f} = 0"]
         effs += ["}"]
     # 2026-11-13: the Studying Torah scheme's panel shows this as its success

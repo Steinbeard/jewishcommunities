@@ -9,6 +9,8 @@ FAMILY = {
     "midrash": "exposition", "pshat": "analysis", "homiletics": "preaching",
     "esoteric": "esoteric", "iyyun": "analysis", "pesak": "law", "aggadah": "preaching",
     "philosophy": "analysis", "tradition": "law", "devotion": "preaching", "mysticism": "esoteric",
+    # 2026-12-14 study rework: Remez, the R of PaRDeS (philosophical allegory).
+    "remez": "analysis",
 }
 FAMILY_FORMAT = {
     "analysis": "color_light_blue", "law": "color_light_red", "preaching": "color_goldy_yellow",
@@ -23,14 +25,67 @@ FAMILY_FORMAT = {
 SHORT_NAME = {
     "midrash": "Midrash", "pshat": "Peshat", "homiletics": "Homiletics", "esoteric": "Sod",
     "iyyun": "Iyyun", "pesak": "Pesak", "aggadah": "Aggadah", "philosophy": "Philosophy",
-    "tradition": "Tradition", "devotion": "Devotion", "mysticism": "Mysticism",
+    "tradition": "Tradition", "devotion": "Devotion", "mysticism": "Mysticism", "remez": "Remez",
 }
 
 FAMILY_NAME = {
     "analysis": "Analysis", "law": "Law", "preaching": "Preaching",
     "exposition": "Exposition", "esoteric": "Esoteric",
 }
-STATE_NAME = ("Unknown", "Emerging", "Recognized", "Normative")
+# 2026-12-14 study rework, stage 1 (docs/spec/2026-12-14-study-rework.md): a rite's
+# state in a reading is no longer a yearly score. It is computed from the rite's
+# tradition and tenets (reading-traditions R1): 0 not held (or opposed), 2 held (a base
+# reading of the tradition), 3 favoured (a tenet of the rite favours it). 1 is unused.
+STATE_NAME = ("Not held", "Not held", "Held", "Favoured")
+
+# The tradition layer (R1, with Peshat Rabbanite per the 2026-12-12 mastery-depth spec).
+# Each tradition's trigger is rite scope (common/scripted_triggers/kehillah_rite_tradition_triggers.txt).
+TRADITIONS = {
+    "rabbanite": "kehillah_rite_rabbanite_trigger = yes",
+    "toric": "kehillah_rite_toric_trigger = yes",
+    "samaritan": "kehillah_rite_samaritan_trigger = yes",
+    "priestly": "kehillah_rite_haymanot_trigger = yes",
+}
+BASE = {
+    "rabbanite": ("pshat", "midrash", "homiletics", "aggadah", "iyyun", "pesak"),
+    "toric": ("pshat", "iyyun"),
+    "samaritan": ("pshat",),
+    "priestly": ("pshat", "devotion", "tradition"),
+}
+# R6: Karaite and Samaritan traditions oppose derash. A reading the rite opposes is
+# closed to its members, whatever they hold or learned (they keep it as foreign).
+OPPOSES = {"toric": ("midrash", "aggadah"), "samaritan": ("midrash", "aggadah")}
+# The tenet layer (R1 table, with Remez for Reasoned Theology, study-rework E3).
+FAVOURED_BY = {
+    "midrash": ("tenet_kehillah_scholarly_study",), "iyyun": ("tenet_kehillah_scholarly_study",),
+    "aggadah": ("tenet_kehillah_scholarly_study",),
+    "pshat": ("tenet_literalism",),
+    "pesak": ("tenet_religious_legal_pronouncements",), "tradition": ("tenet_religious_legal_pronouncements",),
+    "remez": ("tenet_kehillah_hokhmah",), "philosophy": ("tenet_kehillah_hokhmah",),
+    "homiletics": ("tenet_kehillah_covenant_community",),
+    "devotion": ("tenet_kehillah_sacred_liturgy", "tenet_asceticism"),
+    "esoteric": ("tenet_esotericism",), "mysticism": ("tenet_esotericism",),
+}
+OPPOSABLE = tuple(sorted({m for ms in OPPOSES.values() for m in ms}))
+
+
+def base_trigger(method):
+    """Rite scope: the rite's tradition gives this reading."""
+    parts = [TRADITIONS[tr] for tr, ms in BASE.items() if method in ms]
+    return "always = no" if not parts else parts[0] if len(parts) == 1 else "OR = { " + " ".join(parts) + " }"
+
+
+def oppose_trigger(method):
+    """Rite scope: the rite's tradition opposes this reading."""
+    parts = [TRADITIONS[tr] for tr, ms in OPPOSES.items() if method in ms]
+    return "always = no" if not parts else parts[0] if len(parts) == 1 else "OR = { " + " ".join(parts) + " }"
+
+
+def favour_trigger(method, personal=False):
+    """Rite scope (or, with personal, character scope): a tenet favours this reading."""
+    test = "has_personal_tenet" if personal else "rite_has_tenet"
+    parts = [f"{test} = {tenet}" for tenet in FAVOURED_BY.get(method, ())]
+    return "always = no" if not parts else parts[0] if len(parts) == 1 else "OR = { " + " ".join(parts) + " }"
 # 2026-12-13: the one-line "what it is" of the shared reading tooltip.
 about_short = {
     "analysis": "What the text says, and why it says it.",
@@ -65,8 +120,12 @@ PRIMARY = {
     "ramban_torah": "esoteric",
     **dict.fromkeys(("sefer_habahir", "shiur_qomah", "sefer_harazim"), "mysticism"),
     **dict.fromkeys((
-        "mekor_hayyim", "theology_of_aristotle", "galen_de_usu_partium", "philo_allegorical",
-        "milhamot_hashem", "etz_hayyim_karaite", "ibn_tibbon_moreh", "memar_marqah"), "philosophy"),
+        "galen_de_usu_partium", "etz_hayyim_karaite", "memar_marqah"), "philosophy"),
+    # 2026-12-14 study rework (D5): allegorical philosophy teaches Remez, which opens the
+    # Torah's Remez track; rationalist works keep Philosophy.
+    **dict.fromkeys((
+        "mekor_hayyim", "theology_of_aristotle", "philo_allegorical", "milhamot_hashem",
+        "ibn_tibbon_moreh"), "remez"),
     **dict.fromkeys((
         "sefer_hasidim", "maalot_hamiddot", "avot_derabbi_natan", "diwan_dunash",
         "diwan_samuel_hanagid", "diwan_ibn_gabirol", "defter"), "devotion"),
@@ -101,16 +160,6 @@ def icon_frame(method, state):
 # Authored works: the reading a book carries, set when it is written (by its form,
 # or the pioneer reading of its author). Stored as global kehillah_wk_<slot>_reading.
 AUTHORED_PREFIX = "work_authored_"
-
-# A rite that rejects the Oral Torah or derash keeps these readings at Emerging.
-SCRIPTURE_ONLY_BLOCK = ("midrash", "aggadah", "iyyun")
-ESOTERIC = ("esoteric", "mysticism")
-THRESHOLDS = (8, 20, 45)      # Emerging, Recognized, Normative
-FALL_BELOW = (5, 13, 30)      # leave Emerging, Recognized, Normative
-WEIGHTS = ((9, "kehillah_reading_weight_canon"), (8, "kehillah_reading_weight_authoritative"),
-           (7, "kehillah_reading_weight_esteemed"), (6, "kehillah_reading_weight_celebrated"),
-           (5, "kehillah_reading_weight_popular"))
-
 
 def readings_of(key, profiles):
     """The readings a work affords, primary first."""
@@ -191,8 +240,10 @@ def write_reading_notices(methods, carry, authored, effects, loc):
     ]
     for state in range(4):
         effects.append(f"\t\t\ttriggered_desc = {{ trigger = {{ scope:kr_notice_state = {state} }} desc = kehillah_reading_notice_$M$_state_{state} }}")
+    # 2026-12-14: the state comes from the rite's tradition and tenets; say which.
+    for state in (0, 2, 3):
+        effects.append(f"\t\t\ttriggered_desc = {{ trigger = {{ scope:kr_notice_state = {state} }} desc = kehillah_reading_notice_cause_{state} }}")
     effects += [
-        "\t\t\tdesc = kehillah_reading_notice_scholars",
         "\t\t\ttriggered_desc = { trigger = { scope:kr_notice_books > 0 } desc = kehillah_reading_notice_books }",
         "\t\t}",
         "\t}",
@@ -215,7 +266,7 @@ def write_reading_notices(methods, carry, authored, effects, loc):
             f' kehillah_reading_notice_fall_{method}:0 "{name} Loses Status in {rite}"',
         ]
         for state, state_name in enumerate(STATE_NAME):
-            loc.append(f' kehillah_reading_notice_{method}_state_{state}:0 "{subject} is now {state_name} in the rite."')
+            loc.append(f' kehillah_reading_notice_{method}_state_{state}:0 "{subject} is now {state_name.lower()} in the rite."')
         effects.append(f"kehillah_reading_notice_books_{method}_effect = {{")
         for key in carry.get(method, ()):
             effects.append(f"\tkehillah_reading_notice_book_effect = {{ WORK = {key} INDEX = {book_ids[key]} }}")
@@ -227,6 +278,9 @@ def write_reading_notices(methods, carry, authored, effects, loc):
         ' message_filter_kehillah_reading_milestone:0 "Rite Reading Milestones"',
         ' message_filter_kehillah_reading_milestone_desc:0 "A reading method gains or loses status in your rite."',
         ' kehillah_reading_notice_scholars:0 "\\nLiving scholars in the rite who have mastered it: [SCOPE.GetValue(\'kr_notice_scholars\')|0]"',
+        ' kehillah_reading_notice_cause_0:0 "\\nNeither the rite\'s tradition nor its tenets hold it now. Members who learned it from a book or a teacher can still study it."',
+        ' kehillah_reading_notice_cause_2:0 "\\nIt is a base reading of the rite\'s tradition, open to every member."',
+        ' kehillah_reading_notice_cause_3:0 "\\nA tenet of the rite favours it: every member can study it, with a bonus."',
         f' kehillah_reading_notice_books:0 "\\nSupporting works: [SCOPE.GetValue(\'kr_notice_books\')|0], including [{book}] ([{tier}])."',
     ]
     loc += [f' kehillah_reading_notice_book_{index}:0 "$kehillah_lib_name_{key}$"' for key, index in book_ids.items()]
@@ -239,41 +293,17 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     authored = [key for key in order if key.startswith(AUTHORED_PREFIX)]
     ids = {method: number for method, (number, _) in methods.items()}
 
-    # ---- Authored works: each written book carries one reading ----------------
-    for key in authored:
-        weight = " ".join(
-            f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ kehillah_lib_rite_standing_{key} >= {tier} }} value = {name} }}"
-            for i, (tier, name) in enumerate(WEIGHTS))
-        values += [f"kehillah_reading_authored_weight_{key} = {{ value = 0 if = {{ limit = {{ kehillah_lib_available_{key}_trigger = yes }} {weight} }} }}"]
-
-    # ---- Rite scope: trend scores ------------------------------------------
-    values += ["", "# ---- Reading traditions: rite scope (2026-12-10) ----",
-               "kehillah_reading_weight_canon = 12", "kehillah_reading_weight_authoritative = 8",
-               "kehillah_reading_weight_esteemed = 5", "kehillah_reading_weight_celebrated = 3",
-               "kehillah_reading_weight_popular = 1", "kehillah_reading_master_weight = 2",
-               "kehillah_reading_master_cap = 20"]
-    for index, threshold in enumerate(THRESHOLDS, 1):
-        values += [f"kehillah_reading_threshold_{index} = {threshold}"]
-    for index, threshold in enumerate(FALL_BELOW, 1):
-        values += [f"kehillah_reading_fall_below_{index} = {threshold}"]
-    # 2026-12-11: the score is split into its parts (classic books, books
-    # written in play, scholars) so the debug window can show each.
+    # ---- Rite scope: holds (2026-12-14 study rework, stage 1) -------------------
+    # Replaces the 2026-12-10 trend score (reading-traditions R5). A rite holds a reading
+    # from its tradition, and a tenet of the rite favours it; its tradition may oppose it.
+    values += ["", "# ---- Reading traditions: rite scope, holds from tradition and tenets (2026-12-14) ----"]
     for method in methods:
-        values += [f"kehillah_reading_trend_{method} = {{ value = kehillah_reading_books_{method} add = kehillah_reading_new_books_{method} add = kehillah_reading_scholars_{method} }}"]
-        values += [f"kehillah_reading_books_{method} = {{", "\tvalue = 0"]
-        for key in carry.get(method, []):
-            weight = " ".join(
-                f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ kehillah_lib_rite_standing_{key} >= {tier} }} value = {name} }}"
-                for i, (tier, name) in enumerate(WEIGHTS))
-            values += [f"\tif = {{ limit = {{ kehillah_lib_available_{key}_trigger = yes }} add = {{ value = 0 {weight} }} }}"]
-        values += ["}", f"kehillah_reading_new_books_{method} = {{", "\tvalue = 0"]
-        for key in authored:
-            values += [f"\tif = {{ limit = {{ global_var:kehillah_wk_{key}_reading ?= {ids[method]} }} add = kehillah_reading_authored_weight_{key} }}"]
-        values += ["}", f"kehillah_reading_scholars_{method} = {{", "\tvalue = 0", "\tadd = {", "\t\tvalue = 0",
-                   "\t\tif = {", "\t\t\tlimit = { save_temporary_scope_as = kehillah_reading_trend_rite }",
-                   f"\t\t\tevery_in_global_list = {{ variable = kehillah_reading_masters_{method} "
-                   "limit = { is_alive = yes rite ?= scope:kehillah_reading_trend_rite } add = kehillah_reading_master_weight }",
-                   "\t\t}", "\t\tmax = kehillah_reading_master_cap", "\t}", "}"]
+        triggers += [f"kehillah_rite_reading_base_{method}_trigger = {{ {base_trigger(method)} }}",
+                     f"kehillah_rite_reading_favoured_{method}_trigger = {{ {favour_trigger(method)} }}"]
+        values += [f"kehillah_rite_reading_hold_{method} = {{", "\tvalue = 0",
+                   f"\tif = {{ limit = {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} value = 0 }}",
+                   f"\telse_if = {{ limit = {{ kehillah_rite_reading_favoured_{method}_trigger = yes }} value = 3 }}",
+                   f"\telse_if = {{ limit = {{ kehillah_rite_reading_base_{method}_trigger = yes }} value = 2 }}", "}"]
 
     # ---- Rite scope: the yearly update ---------------------------------------
     effects += ["", "# ---- Reading traditions: rite scope. SILENT = yes at game start (no hysteresis, no toasts). ----",
@@ -282,33 +312,12 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         effects += [f"\tkehillah_reading_update_one_state_effect = {{ M = {method} METHOD = {ids[method]} SILENT = $SILENT$ }}"]
     effects += ["}", ""]
     # One reading: score, doctrine cap, hysteresis, then a toast to the rite's players on change.
+    # 2026-12-14: the stored state follows the hold. It is kept only so a change (a tenet
+    # taken up or dropped at the Synod) toasts the rite's players at the next reckoning.
     effects += ["kehillah_reading_update_one_state_effect = {",
-                "\tset_local_variable = { name = kr_score value = kehillah_reading_trend_$M$ }",
-                "\t# The rite readings panel's arrow compares this year's score with last year's.",
-                "\tif = { limit = { has_variable = kehillah_reading_score_$M$ } set_variable = { name = kehillah_reading_prev_score_$M$ value = var:kehillah_reading_score_$M$ } }",
-                "\telse = { set_variable = { name = kehillah_reading_prev_score_$M$ value = local_var:kr_score } }",
-                "\tset_variable = { name = kehillah_reading_score_$M$ value = local_var:kr_score }",
-                "\tset_local_variable = { name = kr_target value = 0 }",
-                "\tif = { limit = { local_var:kr_score >= kehillah_reading_threshold_1 } set_local_variable = { name = kr_target value = 1 } }",
-                "\tif = { limit = { local_var:kr_score >= kehillah_reading_threshold_2 } set_local_variable = { name = kr_target value = 2 } }",
-                "\tif = { limit = { local_var:kr_score >= kehillah_reading_threshold_3 } set_local_variable = { name = kr_target value = 3 } }",
-                "\tif = { limit = { kehillah_reading_doctrine_caps_$M$_trigger = yes local_var:kr_target > 1 } set_local_variable = { name = kr_target value = 1 } }",
                 "\tset_local_variable = { name = kr_old value = 0 }",
                 "\tif = { limit = { has_variable = kehillah_reading_state_$M$ } set_local_variable = { name = kr_old value = var:kehillah_reading_state_$M$ } }",
-                "\tset_local_variable = { name = kr_new value = local_var:kr_old }",
-                "\tif = { limit = { always = $SILENT$ } set_local_variable = { name = kr_new value = local_var:kr_target } }",
-                "\telse_if = { limit = { local_var:kr_target > local_var:kr_old } set_local_variable = { name = kr_new value = local_var:kr_target } }",
-                "\telse_if = {",
-                "\t\tlimit = {",
-                "\t\t\tlocal_var:kr_target < local_var:kr_old",
-                "\t\t\tOR = {",
-                "\t\t\t\tAND = { local_var:kr_old = 3 local_var:kr_score < kehillah_reading_fall_below_3 }",
-                "\t\t\t\tAND = { local_var:kr_old = 2 local_var:kr_score < kehillah_reading_fall_below_2 }",
-                "\t\t\t\tAND = { local_var:kr_old = 1 local_var:kr_score < kehillah_reading_fall_below_1 }",
-                "\t\t\t}",
-                "\t\t}",
-                "\t\tset_local_variable = { name = kr_new value = local_var:kr_target }",
-                "\t}",
+                "\tset_local_variable = { name = kr_new value = kehillah_rite_reading_hold_$M$ }",
                 "\tset_variable = { name = kehillah_reading_state_$M$ value = local_var:kr_new }",
                 "\tif = {",
                 "\t\tlimit = { NOT = { always = $SILENT$ } NOT = { local_var:kr_new = local_var:kr_old } }",
@@ -319,15 +328,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "\t\t}",
                 "\t}",
                 "}", ""]
+    # 2026-12-14: the rite's tradition opposes the reading (R6). Rite scope.
     for method in methods:
-        cap = []
-        if method in SCRIPTURE_ONLY_BLOCK:
-            cap.append("kehillah_rite_toric_trigger = yes")
-            cap.append("kehillah_rite_samaritan_trigger = yes")
-        if method in ESOTERIC:
-            cap.append("NOT = { rite_has_tenet = tenet_esotericism }")
-        body = ("always = no" if not cap else cap[0] if len(cap) == 1 else "OR = { " + " ".join(cap) + " }")
-        triggers += [f"kehillah_reading_doctrine_caps_{method}_trigger = {{ {body} }}"]
+        triggers += [f"kehillah_reading_doctrine_caps_{method}_trigger = {{ {oppose_trigger(method)} }}"]
     write_reading_notices(methods, carry, authored, effects, loc)
     effects += ["# Every living Jewish rite. Global scope.",
                 "kehillah_reading_update_all_rites_effect = {",
@@ -356,25 +359,23 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     # ---- Character scope: rite state, knowledge ------------------------------
     values += ["", "# ---- Reading traditions: character scope ----"]
     for method in methods:
+        # 2026-12-14: computed live from the rite's tenets, so a tenet taken up at the Synod
+        # opens its reading at once. The trend (rising/falling) is gone with the score.
         values += [f"kehillah_reading_rite_state_{method} = {{", "\tvalue = 0",
-                   f"\tif = {{ limit = {{ rite ?= {{ has_variable = kehillah_reading_state_{method} }} }} value = rite.var:kehillah_reading_state_{method} }}", "}",
-                   # 0 steady, 1 rising, 2 falling (this year's score against last year's).
-                   f"kehillah_reading_rite_trend_{method} = {{", "\tvalue = 0",
-                   f"\tif = {{ limit = {{ rite ?= {{ has_variable = kehillah_reading_prev_score_{method} "
-                   f"var:kehillah_reading_score_{method} > var:kehillah_reading_prev_score_{method} }} }} value = 1 }}",
-                   f"\telse_if = {{ limit = {{ rite ?= {{ has_variable = kehillah_reading_prev_score_{method} "
-                   f"var:kehillah_reading_score_{method} < var:kehillah_reading_prev_score_{method} }} }} value = 2 }}", "}"]
+                   f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = no kehillah_rite_reading_favoured_{method}_trigger = yes }} }} value = 3 }}",
+                   f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = no kehillah_rite_reading_base_{method}_trigger = yes }} }} value = 2 }}", "}",
+                   f"kehillah_reading_rite_trend_{method} = {{ value = 0 }}"]
+        # Study rework H (2026-12-14): open unless the rite opposes it, when the rite holds it,
+        # the character holds a tenet that favours it, or the character learned it (from a
+        # book or a teacher), whether or not they took its tenet.
         personal = f"is_target_in_variable_list = {{ name = kehillah_known_readings target = flag:{method} }}"
-        extra = ""
-        if method in ESOTERIC:
-            # A personal Esotericism opens what the rite holds only as Emerging.
-            extra = f" AND = {{ has_personal_tenet = tenet_esotericism kehillah_reading_rite_state_{method} >= 1 }}"
-        if method == "pshat":
-            # 2026-12-12 (docs/spec/2026-12-12-mastery-depth-and-lineages.md, section 4):
-            # Peshat is a base reading of the Rabbanite tradition. Without grammars
-            # or a teacher it stays shallow: its depth is the hard part, not access.
-            extra += " rite ?= { kehillah_rite_rabbanite_trigger = yes }"
-        triggers += [f"kehillah_reading_known_{method}_trigger = {{ OR = {{ kehillah_reading_rite_state_{method} >= 2 {personal}{extra} }} }}"]
+        tenet = favour_trigger(method, personal=True)
+        tenet = "" if tenet == "always = no" else f" {tenet}"
+        triggers += [f"kehillah_reading_known_{method}_trigger = {{ NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} "
+                     f"OR = {{ kehillah_reading_rite_state_{method} >= 2 {personal}{tenet} }} }}",
+                     # Favoured for this reader: the rite's tenet or the reader's own (R2).
+                     f"kehillah_reading_favoured_{method}_trigger = {{ NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} "
+                     f"OR = {{ kehillah_reading_rite_state_{method} >= 3{tenet} }} }}"]
 
     # Reader scope: the study partner knows the reading of the open course.
     triggers += ["kehillah_reading_partner_knows_current_trigger = {", "\tOR = {"]
@@ -417,7 +418,8 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             for i, (method, number) in enumerate(ids.items()):
                 values += [f"\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ {reading} ?= {number} }}",
                            f"\t\tvalue = {number * 10 + 1}",
-                           f"\t\tif = {{ limit = {{ {mastered} kehillah_reading_rite_state_{method} >= 2 }} value = {number * 10 + 2} }}",
+                           # 2026-12-14 study rework H: foreign only where the rite opposes it.
+                           f"\t\tif = {{ limit = {{ {mastered} {known_trigger(method)} }} value = {number * 10 + 2} }}",
                            f"\t\telse_if = {{ limit = {{ {mastered} }} value = {number * 10 + 3} }}", "\t}"]
             values += ["}"]
             values += [f"kehillah_lib_reading_slot_{key}_{slot} = {{ value = 0 }}" for slot in range(2, 5)]
@@ -461,7 +463,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 mastered = f"OR = {{ {mastered} {legacy} }}"
             offered = (f"kehillah_reading_{key}_{method}_offered_trigger = yes" if key in profiles else "always = yes")
             values += [f"kehillah_lib_reading_slot_{key}_{slot} = {{", "\tvalue = 0",
-                       f"\tif = {{ limit = {{ {mastered} kehillah_reading_rite_state_{method} >= 2 }} value = {number * 10 + 2} }}",
+                       # 2026-12-14 study rework H: a learned reading stays yours after a conversion;
+                       # it is foreign (state 3) only where the new rite's tradition rejects it.
+                       f"\tif = {{ limit = {{ {mastered} {known_trigger(method)} }} value = {number * 10 + 2} }}",
                        f"\telse_if = {{ limit = {{ {mastered} }} value = {number * 10 + 3} }}",
                        f"\telse_if = {{ limit = {{ {offered} }} value = {number * 10 + 1} }}",
                        *([f"\telse = {{ value = {number * 10 + 4} }}"] if key in profiles else []), "}"]
@@ -611,7 +615,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         head = f"#T {name}#! #weak · {fam}#!\\n{about_short[FAMILY[method]]}"
         loc += [f' kehillah_reading_tip_{number * 10 + 1}:0 "{head}"',
                 f' kehillah_reading_tip_{number * 10 + 2}:0 "{head}\\n\\nYou have #high mastered#! this reading."',
-                f' kehillah_reading_tip_{number * 10 + 3}:0 "{head}\\n\\nYou learned it, but your present rite does not hold it."',
+                f' kehillah_reading_tip_{number * 10 + 3}:0 "{head}\\n\\nYou learned it, but your present rite\'s tradition rejects it."',
                 f' kehillah_reading_tip_{number * 10 + 4}:0 "#T {name}: Locked#!"']
         for d in range(1, 6):
             loc += [f' kehillah_study_deepest_{number * 10 + d}:0 "Deepest in {name}: #high {depth_word[d]}#!"',
@@ -744,12 +748,12 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         "exposition": "A reading of exposition: Scripture opened verse by verse through the sages' midrash.",
         "esoteric": "An esoteric reading: the hidden order beneath the words, kept for the few.",
     }
-    status = {1: "#weak open to study#!", 2: "#P mastered#!", 3: "#weak #I mastered, foreign to your present rite#!#!", 4: "#N unknown to you#!"}
+    status = {1: "#weak open to study#!", 2: "#P mastered#!", 3: "#weak #I mastered, rejected by your present rite#!#!", 4: "#N unknown to you#!"}
     # 2026-12-11: help lines link the reading concepts (common/game_concepts/kehillah_reading_concepts.txt).
     help_line = {1: "A master who knows this reading, or a commentary written in it, helps most. See [kehillah_reading|E].",
                  2: "You can teach it to others who study this work.",
-                 3: "Your present rite does not hold this reading. It counts again if your rite comes to [kehillah_reading_recognition|E] it.",
-                 4: "You cannot study this work this way yet. It opens once your rite holds the reading as [kehillah_reading_recognized|E], or you learn it by mastering a book that carries it, and the book has enough [kehillah_book_standing|E] in your rite to carry it."}
+                 3: "Your present rite's tradition rejects this reading. You keep what you learned, but cannot study through it while you belong to this rite.",
+                 4: "You cannot study this work this way yet. It opens when your rite holds the reading, you hold a tenet that favours it, or you learn it from a book that teaches it, and the book has enough [kehillah_book_standing|E] in your rite to offer it."}
     for method, (number, label) in methods.items():
         fmt = FAMILY_FORMAT[FAMILY[method]]
         for state in (1, 2, 3, 4):
@@ -765,10 +769,10 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             for trend, text in trend_text.items():
                 loc += [f' kehillah_reading_panel_{method}_{state}{trend}:0 "{name}: {state_label}{text}"']
     loc += [' KEHILLAH_LIB_RITE_READINGS:0 "Readings of your rite"',
-            ' KEHILLAH_LIB_RITE_READINGS_TT:0 "A [kehillah_reading|E] is a way of studying a book. Each work names its readings in their colours: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet.\\n\\nYour rite opens a reading to everyone once it is [kehillah_reading_recognized|E]. That happens as the books that practise it gain [kehillah_book_standing|E] and scholars master it. Each 1 January it is reckoned again.\\n\\nYou can also learn a reading yourself, by mastering a book that carries it. A [kehillah_reading_pioneer|E] who does can carry it into your rite."',
+            ' KEHILLAH_LIB_RITE_READINGS_TT:0 "A [kehillah_reading|E] is a way of studying a book. Each work names its readings in their colours: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet.\\n\\nYour rite [kehillah_reading_recognized|E] some readings from its tradition, and a tenet of the rite favours others. A held reading is open to every member.\\n\\nYou can also learn a reading yourself, from a book that teaches it or from a teacher. It stays open to you unless your rite\'s tradition rejects it. A [kehillah_reading_pioneer|E] who goes further than anyone in your rite can carry it into your rite."',
             ' KEHILLAH_LIB_ROW_READINGS_LABEL:0 "Readings"',
             ' KEHILLAH_LIB_READINGS_NONE:0 "#weak None open to you yet#!"',
-            ' KEHILLAH_LIB_READINGS_NONE_TT:0 "This work offers no [kehillah_reading|E] you can study yet. A reading opens when your rite holds it as [kehillah_reading_recognized|E] or when you have learned it by mastering another book that carries it, and when this book has enough [kehillah_book_standing|E] in your rite to carry it."',
+            ' KEHILLAH_LIB_READINGS_NONE_TT:0 "This work offers no [kehillah_reading|E] you can study yet. A reading opens when your rite [kehillah_reading_recognized|E] it, when you hold a tenet that favours it, or when you have learned it from a book or a teacher, and when this book has enough [kehillah_book_standing|E] in your rite to carry it."',
             ' KEHILLAH_LIB_READING_FRACTION_TT:0 "Readings of this work you have mastered, of those open to you."']
     loc += [' KEHILLAH_LIB_ROW_READINGS:0 "Readings"',
             ' KEHILLAH_LIB_ROW_READINGS_TT:0 "The ways this work can be read: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet. Hover a name for its reading. See [kehillah_reading|E]."']
@@ -783,50 +787,20 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
 # Hidden from play: nothing fires these events. Generated into
 # events/kehillah_reading_debug_generated_events.txt.
 def write_debug_window(methods, carry, ids, values, effects, loc):
+    # 2026-12-14 study rework, stage 1: the score is gone (reading-traditions R5); the
+    # window lists what the rite holds and the source of each hold.
     import os
-    parts = ("books", "new_books", "scholars")
-    effects += ["# Rite scope: a snapshot of every reading's score parts for the debug window.",
-                "kehillah_reading_debug_snapshot_effect = {"]
-    for method in methods:
-        for part in parts:
-            effects += [f"\tset_variable = {{ name = kehillah_dbg_{part}_{method} value = kehillah_reading_{part}_{method} }}"]
-    effects += ["}", ""]
-    values += ["", "# ---- Reading traditions: debug window (character scope) ----"]
-    for method in methods:
-        for part in parts + ("score",):
-            var = f"kehillah_dbg_{part}_{method}" if part != "score" else f"kehillah_reading_score_{method}"
-            values += [f"kehillah_reading_dbg_{part}_{method} = {{ value = 0 if = {{ limit = {{ rite ?= {{ has_variable = {var} }} }} value = rite.var:{var} }} }}"]
-    books = sorted({key for keys in carry.values() for key in keys})
-    for key in books:
-        weight = " ".join(
-            f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ kehillah_lib_standing_{key} >= {tier} }} value = {name} }}"
-            for i, (tier, name) in enumerate(WEIGHTS))
-        values += [f"kehillah_reading_dbg_weight_{key} = {{ value = 0 {weight} }}"]
-        loc += [f' kehillah_reading_dbg_book_{key}:0 "    $kehillah_lib_name_{key}$ #weak ([Localize( Concatenate( \'KEHILLAH_STANDING_\', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( \'kehillah_lib_standing_{key}\' ) ) ) ) )])#! +[GetPlayer.MakeScope.ScriptValue( \'kehillah_reading_dbg_weight_{key}\' )|0]\\n"']
-    sv = lambda name: f"[GetPlayer.MakeScope.ScriptValue( \'{name}\' )|0]"
+    loc += [' kehillah_reading_debug.1.t:0 "Debug: How Your Rite Reads"',
+            ' kehillah_reading_debug.1.desc:0 "What your rite holds, from its tradition and its tenets. Held readings are open to every member; favoured ones also get a bonus."',
+            ' kehillah_reading_debug.1.recompute:0 "Reckon again now (like 1 January)"',
+            ' kehillah_reading_debug.1.close:0 "Close"',
+            ' kehillah_reading_dbg_src_base:0 " #weak (base reading of the tradition)#!"',
+            ' kehillah_reading_dbg_src_tenet:0 " #weak (a tenet of the rite favours it)#!"',
+            ' kehillah_reading_dbg_src_opposed:0 " #N (the tradition rejects it)#!"']
     for method, (number, label) in methods.items():
         fmt = FAMILY_FORMAT[FAMILY[method]]
         state = f"[Localize( Concatenate( \'kehillah_reading_state_name_\', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( \'kehillah_reading_rite_state_{method}\' ) ) ) ) )]"
-        trend = f"[Localize( Concatenate( \'kehillah_reading_dbg_trend_\', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( \'kehillah_reading_rite_trend_{method}\' ) ) ) ) )]"
-        loc += [f' kehillah_reading_dbg_line_{method}:0 "#{fmt} {label}#! #weak ({FAMILY_NAME[FAMILY[method]]})#!: #bold {state}#!{trend} · score {sv("kehillah_reading_dbg_score_" + method)} #weak (last reckoned)#!\\n    now: books {sv("kehillah_reading_dbg_books_" + method)} + new books {sv("kehillah_reading_dbg_new_books_" + method)} + scholars {sv("kehillah_reading_dbg_scholars_" + method)}\\n"',
-                f' kehillah_reading_dbg_cap_{method}:0 "    #N Capped at Emerging by your rite\'s doctrine.#!\\n"',
-                f' kehillah_reading_dbg_head_{method}:0 "\\n#{fmt} #bold {label}#!#!\\n"',
-                f' kehillah_reading_dbg_tail_{method}:0 "    #weak Books written in play: +{sv("kehillah_reading_dbg_new_books_" + method)} · Scholars of your rite who mastered it: +{sv("kehillah_reading_dbg_scholars_" + method)} (2 each, at most 20)#!\\n"']
-    loc += [' kehillah_reading_dbg_trend_0:0 ""', ' kehillah_reading_dbg_trend_1:0 " #P rising#!"', ' kehillah_reading_dbg_trend_2:0 " #N falling#!"',
-            ' kehillah_reading_debug.1.t:0 "Debug: How Your Rite Reads"',
-            ' kehillah_reading_debug.1.desc:0 "Each reading\'s state in your rite, and the score behind it, as of the last 1 January reckoning.\\n#weak Score: Emerging at 8, Recognized at 20, Normative at 45. A reading only falls when the score drops a third below its threshold (5, 13, 30), so the state can sit above what the score alone would give. Books count by their standing in your rite: Foundational and above 12, Authoritative 8, Esteemed 5, Celebrated 3, Popular 1, lower 0.#!\\n\\n"',
-            ' kehillah_reading_debug.1.recompute:0 "Reckon again now (like 1 January)"',
-            ' kehillah_reading_debug.1.close:0 "Close"',
-            ' kehillah_reading_debug.back:0 "Back to the overview"',
-            ' kehillah_reading_debug.none:0 "#weak No book of this reading exists in the world yet.#!\\n"']
-    fams = []
-    for method in methods:
-        if FAMILY[method] not in fams:
-            fams.append(FAMILY[method])
-    for n, fam in enumerate(fams, 2):
-        loc += [f' kehillah_reading_debug.{n}.t:0 "Debug: The Books Behind {FAMILY_NAME[fam]}"',
-                f' kehillah_reading_debug.{n}.desc:0 "Every book that carries a reading of this family, as it counts in your rite: its standing here, then what it adds to the reading\'s score. Books that are not yet written are left out.\\n"',
-                f' kehillah_reading_debug.open_{fam}:0 "The books behind #{FAMILY_FORMAT[fam]} {FAMILY_NAME[fam]}#!"']
+        loc += [f' kehillah_reading_dbg_line_{method}:0 "\\n#{fmt} {label}#! #weak ({FAMILY_NAME[FAMILY[method]]})#!: #bold {state}#!"']
     ev = ["\ufeffnamespace = kehillah_reading_debug", "",
           "# GENERATED by scripts/kehillah_reading_traditions.py (write_debug_window).",
           "# Console only: `event kehillah_reading_debug.1`. Nothing in play fires these.", ""]
@@ -834,30 +808,14 @@ def write_debug_window(methods, carry, ids, values, effects, loc):
            "\tdesc = {", "\t\tdesc = kehillah_reading_debug.1.desc"]
     for method in methods:
         ev += [f"\t\tdesc = kehillah_reading_dbg_line_{method}",
-               f"\t\ttriggered_desc = {{ trigger = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} desc = kehillah_reading_dbg_cap_{method} }}"]
+               f"\t\ttriggered_desc = {{ trigger = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} desc = kehillah_reading_dbg_src_opposed }}",
+               f"\t\ttriggered_desc = {{ trigger = {{ kehillah_reading_rite_state_{method} = 3 }} desc = kehillah_reading_dbg_src_tenet }}",
+               f"\t\ttriggered_desc = {{ trigger = {{ kehillah_reading_rite_state_{method} = 2 }} desc = kehillah_reading_dbg_src_base }}"]
     ev += ["\t}", "\ttheme = learning", "\tleft_portrait = root",
-           "\timmediate = { rite ?= { kehillah_reading_debug_snapshot_effect = yes } }"]
-    for n, fam in enumerate(fams, 2):
-        ev += [f"\toption = {{ name = kehillah_reading_debug.open_{fam} trigger_event = kehillah_reading_debug.{n} }}"]
-    ev += ["\toption = {", "\t\tname = kehillah_reading_debug.1.recompute",
+           "\toption = {", "\t\tname = kehillah_reading_debug.1.recompute",
            "\t\tkehillah_reading_update_all_rites_effect = { SILENT = no }",
            "\t\ttrigger_event = kehillah_reading_debug.1", "\t}",
            "\toption = { name = kehillah_reading_debug.1.close }", "}", ""]
-    for n, fam in enumerate(fams, 2):
-        ev += [f"kehillah_reading_debug.{n} = {{", "\ttype = character_event", f"\ttitle = kehillah_reading_debug.{n}.t",
-               "\tdesc = {", f"\t\tdesc = kehillah_reading_debug.{n}.desc"]
-        for method in [m for m in methods if FAMILY[m] == fam]:
-            ev += [f"\t\tdesc = kehillah_reading_dbg_head_{method}"]
-            keys = carry.get(method, [])
-            for key in keys:
-                ev += [f"\t\ttriggered_desc = {{ trigger = {{ kehillah_lib_available_{key}_trigger = yes }} desc = kehillah_reading_dbg_book_{key} }}"]
-            if not keys:
-                ev += ["\t\tdesc = kehillah_reading_debug.none"]
-            ev += [f"\t\tdesc = kehillah_reading_dbg_tail_{method}"]
-        ev += ["\t}", "\ttheme = learning", "\tleft_portrait = root",
-               "\timmediate = { rite ?= { kehillah_reading_debug_snapshot_effect = yes } }",
-               "\toption = { name = kehillah_reading_debug.back trigger_event = kehillah_reading_debug.1 }",
-               "\toption = { name = kehillah_reading_debug.1.close }", "}", ""]
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "events", "kehillah_reading_debug_generated_events.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(ev))

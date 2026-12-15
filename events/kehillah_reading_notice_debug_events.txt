@@ -17,39 +17,24 @@ kread.1 = {
 }
 
 # Console only: event kread.2
-# Adds up to ten new masters among adult courtiers of the player's rite,
-# then runs the normal Midrash recognition update.
+# 2026-12-14 study rework: the rite's state follows its tradition and tenets, not a
+# score of masters. Runs the reckoning for every reading of the player's rite, with
+# toasts, and logs the Midrash hold.
 kread.2 = {
 	type = character_event
 	hidden = yes
 
 	immediate = {
-		rite ?= { save_scope_as = kread_test_rite }
-		if = {
-			limit = { exists = scope:kread_test_rite }
-			set_local_variable = { name = kread_new_masters value = 0 }
-			every_courtier = {
-				limit = {
-					is_alive = yes
-					is_adult = yes
-					rite ?= scope:kread_test_rite
-					local_var:kread_new_masters < 10
-					NOT = { is_target_in_global_variable_list = { name = kehillah_reading_masters_midrash target = this } }
-				}
-				kehillah_reading_learn_effect = { M = midrash WORK = work_genesis_rabbah }
-				change_local_variable = { name = kread_new_masters add = 1 }
-			}
-			save_scope_value_as = { name = kread_added value = local_var:kread_new_masters }
-			scope:kread_test_rite = {
-				kehillah_reading_update_one_state_effect = { M = midrash METHOD = 1 SILENT = no }
-				debug_log = "KREAD .2 added=[SCOPE.GetValue('kread_added')|0] score=[THIS.Var('kehillah_reading_score_midrash').GetValue|0] state=[THIS.Var('kehillah_reading_state_midrash').GetValue|0]"
-			}
+		rite ?= {
+			kehillah_reading_update_rite_states_effect = { SILENT = no }
+			debug_log = "KREAD .2 midrash hold=[THIS.Var('kehillah_reading_state_midrash').GetValue|0]"
 		}
 	}
 }
 
 # Console only: event kread.3
-# Replays a real rise from Unknown using the rite's current score.
+# Replays a rise from Not held: clears the stored Midrash state and reckons again, so a
+# rite that holds Midrash toasts its players.
 kread.3 = {
 	type = character_event
 	hidden = yes
@@ -57,11 +42,11 @@ kread.3 = {
 	immediate = {
 		rite ?= {
 			if = {
-				limit = { kehillah_reading_trend_midrash >= kehillah_reading_threshold_1 }
+				limit = { kehillah_rite_reading_hold_midrash >= 2 }
 				set_variable = { name = kehillah_reading_state_midrash value = 0 }
 				kehillah_reading_update_one_state_effect = { M = midrash METHOD = 1 SILENT = no }
 			}
-			else = { debug_log = "KREAD .3: Midrash score below the Emerging threshold of 8." }
+			else = { debug_log = "KREAD .3: the rite does not hold Midrash." }
 		}
 	}
 }

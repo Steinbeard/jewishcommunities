@@ -280,8 +280,9 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
             # become acquainted with Iyyun on the Talmud?"): a reading the rite holds has been
             # studied by generations nobody recorded. Held (state 2): at least Acquainted; central
             # to the rite (state 3): at least Versed. Masters and commentaries raise it from there.
-            lines += [f"\tif = {{ limit = {{ has_variable = kehillah_reading_state_{method} var:kehillah_reading_state_{method} >= 2 }} min = 1 }}",
-                      f"\tif = {{ limit = {{ has_variable = kehillah_reading_state_{method} var:kehillah_reading_state_{method} >= 3 }} min = 2 }}"]
+            # 2026-12-14 study rework: the hold is computed from tradition and tenets (rite scope).
+            lines += [f"\tif = {{ limit = {{ kehillah_rite_reading_hold_{method} >= 2 }} min = 1 }}",
+                      f"\tif = {{ limit = {{ kehillah_rite_reading_hold_{method} >= 3 }} min = 2 }}"]
             for s in guides_for(key, method, profiles):
                 lines += [f"\tif = {{ limit = {{ kehillah_lib_available_{s}_trigger = yes kehillah_lib_rite_standing_{s} >= 7 }} min = {guide_depth(s, method)} }}"]
             lines += [f"\tif = {{ limit = {{ has_global_variable = kehillah_wguide_depth_{key}_{method} }} min = global_var:kehillah_wguide_depth_{key}_{method} }}", "}"]

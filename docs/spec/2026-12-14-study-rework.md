@@ -600,3 +600,60 @@ xTiger, committed on its own and given a live checklist. Later stages build on e
 
 The Bet Din citation rework that uses depth in Law
 ([Bet Din topics](2026-12-14-bet-din-topics.md)) comes after this build.
+
+## Build record
+
+### Stage 1, part 1: holds, the opening rule, Remez and the track sets (2026-12-15)
+
+Source-checked and xTiger-clean (no new reports against the 2026-12-14 baseline). Not live-tested.
+
+**Built:**
+- **Holds replace the rite score** (`scripts/kehillah_reading_traditions.py`). A rite's state in a
+  reading is computed from its tradition (`BASE`, `OPPOSES`) and its tenets (`FAVOURED_BY`):
+  0 not held, 2 held, 3 favoured. `kehillah_reading_rite_state_<m>` (character scope) and
+  `kehillah_rite_reading_hold_<m>` (rite scope) read it live, so a tenet taken up at the Synod
+  opens its reading at once. The score, its parts, thresholds, hysteresis and trend are gone; the
+  trend value stays at 0 for the GUI that reads it.
+- **The stored state** (`kehillah_reading_state_<m>`) is kept only for the toast: the yearly
+  reckoning compares it with the hold and tells the rite's players when it changes. The toast now
+  says why: base reading, a tenet of the rite, or neither.
+- **Opposition:** `kehillah_reading_doctrine_caps_<m>_trigger` (same name) is now the tradition's
+  rejection: Karaite and Samaritan traditions reject Midrash and Aggadah.
+- **The opening rule (H):** `kehillah_reading_known_<m>_trigger` is true unless the rite rejects
+  the reading, when the rite holds it, the character holds a tenet that favours it, or the
+  character learned it. A learned reading shows as foreign only where the rite rejects it.
+- **Favoured and held lines** in every study chance: +10 when a tenet favours the reading (the
+  rite's or your own), +3 when the rite holds it without one
+  (`kehillah_reading_favoured_bonus`, `kehillah_reading_held_bonus`). The tenet terms inside the
+  old affinities (Literalism, Esotericism, Religious Law, Reasoned Theology) moved into these lines.
+- **Remez** (id 12, Analysis): favoured by Reasoned Theology, with its option in the study event,
+  its chance preview, its Learning-window block and its loc.
+- **Track sets:** the Torah is Peshat, Remez, Midrash, Sod; Nevi'im is Peshat, Midrash,
+  Homiletics, Sod; Ketuvim is Peshat, Midrash, Homiletics; **the Mishnah is a core text** with
+  Iyyun and Pesak.
+- **The debug window** (`event kehillah_reading_debug.1`) lists holds and their sources;
+  `event kehillah_mastery_methods_debug.2` logs them for every rite; `kread.2` and `kread.3` rerun
+  the reckoning.
+
+**Departures from the text above:**
+- **Allegorical philosophy teaches Remez**, not Philosophy (Philo, both Moreh, Mekor Hayyim,
+  Theology of Aristotle, Milhamot). D5's "Teaches" column said Philosophy, but Philosophy has no
+  core track, so being persuaded would have opened nothing. Rationalist works keep Philosophy.
+- **Peshat is a Rabbanite base reading**, as the 2026-12-12 mastery-depth spec decided; E3's list
+  copied R1 from before that decision.
+- **Scholarly Study's and Literalism's general study bonuses** on the Talmud and the Tanakh stay as
+  they were. They are the tenets' own rewards, separate from the favoured line.
+
+**Not yet built in stage 1:** depth caps by tier, Authoritative books' single track, and the end of
+the slot rule and the second readings of lesser books (`SECONDARY`, `THOUGHT`).
+
+**Live checklist (Worms 1066, Minhag Ashkenaz):**
+1. `event kehillah_reading_debug.1`: Ashkenaz holds Peshat, Midrash, Homiletics, Aggadah, Iyyun and
+   Pesak; any tenet of the rite shows its readings as favoured.
+2. Seder Rav Amram's card: Pesak is open. Devotion stays closed, and its lock tooltip names the
+   routes in (the rite, a book or teacher, Sacred Liturgy or Asceticism).
+3. The Torah's card: four tracks, in PaRDeS order. Remez is closed without Reasoned Theology, Sod
+   without Esotericism. Nevi'im shows Homiletics. The Mishnah shows Iyyun and Pesak.
+4. Study the Torah: the reading options include Remez when it is open; the chance breakdown shows
+   "A tenet favours this reading" or "Your rite holds this reading".
+5. `error.log` stays clean after opening the library, the Learning window and the study event.

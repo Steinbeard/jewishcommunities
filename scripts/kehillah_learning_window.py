@@ -14,8 +14,8 @@ library already generates (kehillah_lib_reading_view/slot/faith_<work>_<n>)
 on the character shown. Nothing here is generated per work in the GUI.
 """
 
-from kehillah_reading_traditions import (AUTHORED_PREFIX, ESOTERIC, FAMILY, FAMILY_INDEX, FAMILY_NAME,
-                                         SCRIPTURE_ONLY_BLOCK, SHORT_NAME, STATE_NAME, about_short,
+from kehillah_reading_traditions import (AUTHORED_PREFIX, FAMILY, FAMILY_INDEX, FAMILY_NAME, FAVOURED_BY, OPPOSABLE,
+                                         SHORT_NAME, STATE_NAME, about_short,
                                          known_trigger, readings_of)
 
 DEPTH = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
@@ -125,7 +125,7 @@ def write_learning(root, write, header, methods, profiles, order):
                        f"\t\tvalue = {number * 1000}",
                        f"\t\tif = {{ limit = {{ NOT = {{ {known_trigger(method)} }} }}",
                        f"\t\t\tadd = {{ value = kehillah_reading_rite_state_{method} multiply = 100 }}"]
-            if method in SCRIPTURE_ONLY_BLOCK or method in ESOTERIC:
+            if method in OPPOSABLE:
                 values += [f"\t\t\tif = {{ limit = {{ {cap} }} add = 2 }}",
                            "\t\t\telse = { add = 1 }"]
             else:
@@ -151,18 +151,17 @@ def write_learning(root, write, header, methods, profiles, order):
             if standing_code:
                 loc += [f' kehillah_reading_lock_tt_{base}:0 "\\n\\n{standing_reason}"']
             for state, status in enumerate(STATE_NAME[:2]):
-                lines = ["None of these conditions is met:",
-                         f"• The rite recognizes {name} (currently #high {status}#!).",
-                         f"• This scholar has mastered another work through {name}."]
-                if method in ESOTERIC:
-                    lines += [f"• This scholar personally follows $tenet_esotericism_name$ and {name} is at least Emerging in the rite."]
-                if method == "pshat":
-                    lines += ["• The rite has the $temple_authority_rabbinic_doctrine_name$ doctrine, which grants access to Peshat."]
+                # 2026-12-14 study rework H: every route in, named.
+                lines = ["None of these is true yet:",
+                         f"• The rite holds {name}.",
+                         f"• This scholar learned {name} from a book or a teacher."]
+                tenets = FAVOURED_BY.get(method, ())
+                if tenets:
+                    names = " or ".join(f"${tenet}_name$" for tenet in tenets)
+                    lines += [f"• This scholar holds {names}, which favours {name}."]
                 cap_reason = ""
-                if method in SCRIPTURE_ONLY_BLOCK:
-                    cap_reason = f"The rite's scriptural tradition caps {name} at Emerging."
-                if method in ESOTERIC:
-                    cap_reason = f"The rite needs $tenet_esotericism_name$ to recognize {name}."
+                if method in OPPOSABLE:
+                    cap_reason = f"The rite's tradition rejects {name}: its members cannot study through it."
                 for reason in (1, 2) if cap_reason else (1,):
                     paragraphs = ["\\n".join(lines)]
                     if reason == 2:

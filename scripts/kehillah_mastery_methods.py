@@ -11,17 +11,24 @@ METHODS = {
     "iyyun": (5, "Iyyun"), "pesak": (6, "Pesak"), "aggadah": (7, "Aggadah"),
     "philosophy": (8, "Philosophy and Theology"), "tradition": (9, "Defence of Tradition"),
     "devotion": (10, "Ethics and Devotion"), "mysticism": (11, "Mysticism"),
+    # 2026-12-14 study rework (docs/spec/2026-12-14-study-rework.md, D1/E3): the R of
+    # PaRDeS, philosophical allegory, favoured by Reasoned Theology.
+    "remez": (12, "Remez"),
 }
 
+# 2026-12-14 study rework (spec D1): the Torah's tracks are PaRDeS, in that order;
+# Homiletics moves to the Prophets and Writings, where preaching worked (the haftarah).
+# The Mishnah becomes a core text with Iyyun and Pesak.
 SCRIPTURE = {
     "work_tanakh_torah": {
-        "midrash": ("work_genesis_rabbah", "work_rashi_torah"),
         "pshat": ("work_ibn_ezra_torah", "work_rashi_torah", "work_sefer_hamivhar", "work_yefet_commentary", "work_targum_onkelos"),
-        "homiletics": ("work_tanhuma", "work_genesis_rabbah"),
+        "remez": (),
+        "midrash": ("work_genesis_rabbah", "work_rashi_torah", "work_tanhuma"),
         "esoteric": ("work_ramban_torah", "work_zohar"),
     },
-    "work_tanakh_neviim": {"midrash": (), "pshat": ("work_yefet_commentary",), "homiletics": (), "esoteric": ("work_hekhalot_rabbati",)},
-    "work_tanakh_ketuvim": {"midrash": (), "pshat": ("work_yefet_commentary",), "homiletics": ()},
+    "work_tanakh_neviim": {"pshat": ("work_yefet_commentary",), "midrash": (), "homiletics": ("work_pesikta_derav_kahana",), "esoteric": ("work_hekhalot_rabbati",)},
+    "work_tanakh_ketuvim": {"pshat": ("work_yefet_commentary",), "midrash": ("work_lamentations_rabbah",), "homiletics": ()},
+    "work_mishnah": {"iyyun": ("work_tosefta",), "pesak": ()},
 }
 
 THOUGHT = {
@@ -65,7 +72,7 @@ def has_profile(key):
 
 def is_core(key):
     """Core texts: the preparation-ceiling model (Tanakh and Talmuds)."""
-    return key.startswith(("work_bavli_", "work_yerushalmi_", "work_tanakh_"))
+    return key == "work_mishnah" or key.startswith(("work_bavli_", "work_yerushalmi_", "work_tanakh_"))
 
 
 def method_terms(key, profile):
@@ -77,6 +84,11 @@ def method_terms(key, profile):
         # The selected mode's own line identifies the approach in the shared odds breakdown.
         affinity = f"kehillah_reading_affinity_{method}"
         out += [f"\tif = {{ limit = {{ {name}_method = {number} }} add = {{ value = {affinity} desc = kehillah_reading_name_{method} {fmt} }} }}"]
+        # 2026-12-14 study rework, stage 1 (reading-traditions R2 and R6): a tenet that favours
+        # the reading, the rite's or the reader's own, gives the larger bonus; a reading the
+        # rite holds without a tenet gives a slight one; one only learned gives neither.
+        out += [f"\tif = {{ limit = {{ {name}_method = {number} kehillah_reading_favoured_{method}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_label {fmt} }} }}",
+                f"\telse_if = {{ limit = {{ {name}_method = {number} kehillah_reading_rite_state_{method} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {fmt} }} }}"]
     # 2026-12-12: on a core text the depth aid lines replace these bonuses.
     noncore = f"NOT = {{ {name}_core_trigger = yes }}"
     out += [f"\tif = {{ limit = {{ {noncore} {name}_aid = 3 }} add = {{ value = kehillah_reading_teacher_specialized desc = kehillah_reading_teacher_label {fmt} }} }}"]
