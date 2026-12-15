@@ -172,6 +172,16 @@ SUMMARY = [("learning", "", "Learning"), ("stewardship", "", "Stewardship"), ("d
            ("xp_diplomacy", "%", "Diplomacy XP"), ("xp_intrigue", "%", "Intrigue XP")]
 
 
+# 2026-12-15 (Daniel's polish): the card lists each skill once, its flat bonus and its XP together,
+# then Piety and Stress loss. (group, flat key or None, XP key or None, icon, word)
+GROUPS = [("learning", "learning", "xp_learning", "skill_learning_icon", "Learning"),
+          ("stewardship", "stewardship", "xp_stewardship", "skill_stewardship_icon", "Stewardship"),
+          ("diplomacy", "diplomacy", "xp_diplomacy", "skill_diplomacy_icon", "Diplomacy"),
+          ("intrigue", "intrigue", "xp_intrigue", "skill_intrigue_icon", "Intrigue"),
+          ("piety", "piety", None, "piety_icon", "Piety"),
+          ("stress", "stress", None, "stress_loss_icon", "Stress loss")]
+
+
 def summary_parts(m, level, xp, kind):
     """[(summary key, script-value expression)] for one track. LEVEL is the flat level (0-2), XP the
     XP tier, KIND the number of flat levels: each a value name or a number."""
@@ -253,6 +263,10 @@ def summary_values(key, earned, total):
         out += [f"kehillah_book_rw_e_{k}_{key} = {{ value = 0 {' '.join(f'add = {x}' for x in e)} }}",
                 f"kehillah_book_rw_t_{k}_{key} = {{ value = 0 {' '.join(f'add = {x}' for x in t)} }}",
                 f"kehillah_book_rw_r_{k}_{key} = {{ value = kehillah_book_rw_t_{k}_{key} subtract = kehillah_book_rw_e_{k}_{key} }}"]
+    for g, flat, xpk, _i, _w in GROUPS:
+        for p in ("e", "r"):
+            out += [f"kehillah_book_rw_{p}_g_{g}_{key} = {{ value = kehillah_book_rw_{p}_{flat}_{key}"
+                    + (f" add = kehillah_book_rw_{p}_{xpk}_{key}" if xpk else "") + " }"]
     out += [f"kehillah_book_rw_e_any_{key} = {{ value = 0 {' '.join(f'add = kehillah_book_rw_e_{k}_{key}' for k, _u, _w in SUMMARY)} }}",
             f"kehillah_book_rw_r_any_{key} = {{ value = 0 {' '.join(f'add = kehillah_book_rw_r_{k}_{key}' for k, _u, _w in SUMMARY)} }}"]
     return out
@@ -261,4 +275,5 @@ def summary_values(key, earned, total):
 def summary_zero_values(key):
     """The same values, all 0, for a book with no depth tracks."""
     return ([f"kehillah_book_rw_{p}_{k}_{key} = {{ value = 0 }}" for k, _u, _w in SUMMARY for p in ("e", "r")]
+            + [f"kehillah_book_rw_{p}_g_{g}_{key} = {{ value = 0 }}" for g, *_ in GROUPS for p in ("e", "r")]
             + [f"kehillah_book_rw_e_any_{key} = {{ value = 0 }}", f"kehillah_book_rw_r_any_{key} = {{ value = 0 }}"])

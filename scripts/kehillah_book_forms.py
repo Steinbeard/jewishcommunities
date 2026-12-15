@@ -269,9 +269,9 @@ def level_text(level):
 # hover is a rule line by the book's kind in your rite, then two summary lines the GUI builds from
 # kehillah_book_rw_<e|r>_<stat>_<work> (kehillah_reading_rewards.SUMMARY). Each reading's own
 # ladder is in its track tooltip (kehillah_track_ladder_<reading id>_<max depth>).
-RULE = {0: "Every level of a reading gives lasting lifestyle XP in its skill.",
-        1: "Every level of a reading gives lasting lifestyle XP in its skill; the last level adds a further bonus.",
-        2: "Every level of a reading gives lasting lifestyle XP in its skill; the last two levels add a further bonus."}
+RULE = {0: "Each level gives lasting XP in its skill.",
+        1: "Each level gives lasting XP; the last gives more.",
+        2: "Each level gives lasting XP; the last two give more."}
 
 
 def ladder_loc(methods):
@@ -414,12 +414,15 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             ' KEHILLAH_LIB_SPACE:0 " "']
     from kehillah_track_chance import track_profiles
     tracks = track_profiles(root, methods)
-    from kehillah_reading_rewards import SUMMARY, summary_zero_values
+    from kehillah_reading_rewards import GROUPS, SUMMARY, summary_zero_values
     loc += [' KEHILLAH_BOOK_STEPS_HEAD:0 "#T Going deeper#!"', ' kehillah_book_steps_none:0 ""',
             *[f' KEHILLAH_BOOK_RULE_{k}:0 "#weak {v}#!"' for k, v in RULE.items()],
             ' KEHILLAH_RW_EARNED:0 "#T Earned:#!"', ' KEHILLAH_RW_LEFT:0 "#T Still to earn:#!"',
-            ' KEHILLAH_RW_PLUS:0 "   +"',
-            *[f' KEHILLAH_RW_U_{k}:0 "{u} {w}"' for k, u, w in SUMMARY]]
+            ' KEHILLAH_RW_SEP:0 "  ·  "', ' KEHILLAH_RW_LEAD:0 "  "',
+            ' KEHILLAH_RW_XP_OPEN:0 " (+"', ' KEHILLAH_RW_XP_CLOSE:0 "% XP)"',
+            *[f' KEHILLAH_RW_I_{g}:0 "@{i}! +"' for g, _f, _x, i, _w in GROUPS],
+            *[f' KEHILLAH_RW_W_{g}:0 "{"%" if not x else ""} {w}"' for g, _f, x, _i, w in GROUPS],
+            *[f' KEHILLAH_RW_XPW_{g}:0 "% {w} XP"' for g, _f, x, _i, w in GROUPS if x]]
     loc += ladder_loc(methods)
     for key in order:
         lines = gives_lines(key)
