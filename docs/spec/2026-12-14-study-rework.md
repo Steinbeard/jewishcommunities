@@ -1044,3 +1044,57 @@ xTiger-clean: no new reports. Not live-tested.
 2. Each option's tooltip shows what it does. A check's outcomes show in the vanilla duel layout,
    and the roll ends in a toast.
 3. The course's closing event has the "how" sentence: with a chavruta, it names them.
+
+## Build record: the review of 2026-12-15 (card, tooltips, events, chosen chavruta)
+
+Daniel reviewed the first screenshot run (`docs/testing/2026-12-15-study-rework-screenshot-log.md`)
+and asked for everything below. Commits `8dc56338` (card and tooltips) and the one after it
+(events and chavruta).
+
+**Card and tooltips** (F2, superseding the "What helps your study" block and "When read"):
+- The library tab's card shows your study as one sentence; hovering it shows the rows. The other
+  views keep the rows (type `kehillah_book_readings`).
+- "Reward:" and an icon for each kind of reward replace "When read". The hover gives exact
+  numbers, read from the script values.
+- The track tooltip is left-aligned and ends with the next step's chance and its breakdown. Each
+  group in a breakdown lists its terms beneath it.
+- A locked track names no book.
+
+**Chosen chavruta** (supersedes the per-course random partner of 2026-11-25 and 2026-12-10):
+- **Choosing a partner.** You choose from your court:
+  - when a course opens, `kehillah_study_course.0050` names the three most learned candidates and
+    the bonus each would bring;
+  - at any time, the "Ask to Study Together" interaction.
+
+  "Study alone for now" stops the offer for 3 years.
+- **The partnership.** It lasts until one partner dies, leaves the court and the place, or is
+  imprisoned, or until you end it by interaction.
+  - Each course finished together adds +1 to the chance, up to +5.
+  - From the third course together, each finished course has a 25% chance of making the two
+    friends.
+- **Where it shows.** The Learning window shows the partner. A Dayyan on "Learn in Chavruta"
+  stands in only when you have no partner. Nobody is ever picked at random.
+
+**Course moments rewritten**:
+- **People.** Every person in a moment is a real character, saved in `immediate` and shown in a
+  portrait. If no such person exists, the option that needs them is hidden.
+- **The question at court.** .0004 is now "A Question at Court". The guest is a non-Jew at the
+  court of the lord who holds the county, or that lord; it works under any faith.
+- **One moment per reading:**
+  - Peshat: a word found nowhere else (.0007);
+  - Remez: an allegory (.0008);
+  - Midrash and homiletics: a Shabbat sermon (.0009);
+  - Iyyun: two passages that disagree (.0010);
+  - Devotion (.0011);
+  - mysticism: the fast (.0012);
+  - Sod: the dream (.0005);
+  - Pesak: the case at the door (.0006).
+
+  Each has weight 2 in the course's pulse.
+- **Retired.** `kehillah_study_torah.0004` (A Companion in Study) left the pulse.
+- **Text.** The text was rewritten to Daniel's notes: concrete, naming the book and the people,
+  with no aphorisms. The sermon and moments with a student use `diplomacy` or `learning` duels.
+- **Debug.** `kread.13`–`kread.18` fire .0007–.0012 in a running course. `kread.19` offers a
+  partner, and `kread.20` logs the partnership.
+
+Not live-tested.

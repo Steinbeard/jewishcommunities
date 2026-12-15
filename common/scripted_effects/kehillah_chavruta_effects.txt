@@ -1,0 +1,124 @@
+﻿# 2026-12-15: the chosen chavruta (kehillah_chavruta_triggers.txt). The reader keeps
+# var:kehillah_chavruta_partner and var:kehillah_chavruta_courses; the partner keeps the same
+# two variables pointing back. A course reads with the partner through the existing
+# var:kehillah_study_chavrusa, set when the reader picks a reading in kehillah_study_torah.0002.
+
+# Scope: the reader. Ends the partnership on both sides.
+kehillah_chavruta_end_effect = {
+	save_scope_as = kehillah_chavruta_reader
+	var:kehillah_chavruta_partner ?= {
+		save_scope_as = kehillah_chavruta_former
+		remove_variable = kehillah_chavruta_partner
+		remove_variable = kehillah_chavruta_courses
+		remove_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
+	}
+	if = {
+		limit = { exists = scope:kehillah_chavruta_former }
+		remove_opinion = { target = scope:kehillah_chavruta_former modifier = kehillah_chavruta_opinion }
+	}
+	remove_variable = kehillah_chavruta_partner
+	remove_variable = kehillah_chavruta_courses
+}
+
+# Scope: the reader. $PARTNER$ becomes the reader's study partner, for every course from now.
+kehillah_chavruta_bind_effect = {
+	save_scope_as = kehillah_chavruta_reader
+	$PARTNER$ = { save_scope_as = kehillah_chavruta_new }
+	if = {
+		limit = {
+			exists = var:kehillah_chavruta_partner
+			NOT = { var:kehillah_chavruta_partner = scope:kehillah_chavruta_new }
+		}
+		kehillah_chavruta_end_effect = yes
+	}
+	custom_tooltip = kehillah_chavruta_bind_tt
+	hidden_effect = {
+		set_variable = { name = kehillah_chavruta_partner value = scope:kehillah_chavruta_new }
+		set_variable = { name = kehillah_chavruta_courses value = 0 }
+		remove_variable = kehillah_chavruta_asked
+	}
+	add_opinion = { target = scope:kehillah_chavruta_new modifier = kehillah_chavruta_opinion }
+	scope:kehillah_chavruta_new = {
+		hidden_effect = {
+			set_variable = { name = kehillah_chavruta_partner value = scope:kehillah_chavruta_reader }
+			set_variable = { name = kehillah_chavruta_courses value = 0 }
+		}
+		add_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
+	}
+}
+
+# Scope: the reader. A partner who has died, left, or been imprisoned is no longer one.
+kehillah_chavruta_check_effect = {
+	save_scope_as = kehillah_chavruta_reader
+	if = {
+		limit = {
+			exists = var:kehillah_chavruta_partner
+			NOT = { var:kehillah_chavruta_partner = { kehillah_chavruta_can_partner_trigger = { READER = scope:kehillah_chavruta_reader } } }
+		}
+		var:kehillah_chavruta_partner = { save_scope_as = kehillah_chavruta_former }
+		if = {
+			limit = { is_ai = no }
+			send_interface_toast = {
+				type = event_toast_effect_neutral
+				title = kehillah_chavruta_ended_title
+				left_icon = scope:kehillah_chavruta_former
+				custom_tooltip = kehillah_chavruta_ended_tt
+			}
+		}
+		kehillah_chavruta_end_effect = yes
+	}
+}
+
+# Scope: the reader, as a course of study ends (kehillah_study_torah's on_phase_completed).
+# A course read with the partner counts toward the partnership, and may make them friends.
+kehillah_chavruta_course_done_effect = {
+	save_scope_as = kehillah_chavruta_reader
+	if = {
+		limit = {
+			exists = var:kehillah_chavruta_partner
+			var:kehillah_study_chavrusa ?= var:kehillah_chavruta_partner
+		}
+		change_variable = { name = kehillah_chavruta_courses add = 1 }
+		var:kehillah_chavruta_partner = { change_variable = { name = kehillah_chavruta_courses add = 1 } }
+		if = {
+			limit = {
+				var:kehillah_chavruta_courses >= kehillah_chavruta_friend_courses
+				NOT = { has_relation_friend = var:kehillah_chavruta_partner }
+				can_set_relation_friend_trigger = { CHARACTER = var:kehillah_chavruta_partner }
+			}
+			random = {
+				chance = kehillah_chavruta_friend_chance
+				set_relation_friend = { target = var:kehillah_chavruta_partner reason = kehillah_chavruta_friend_reason }
+			}
+		}
+	}
+}
+
+# Scope: the reader. Every way into a new course goes through here: with no partner and
+# someone in the household to ask, kehillah_study_course.0050 comes first, then the opening
+# event kehillah_study_torah.0002.
+kehillah_study_open_course_effect = {
+	kehillah_chavruta_check_effect = yes
+	save_scope_as = kehillah_chavruta_reader
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { exists = var:kehillah_chavruta_partner }
+			NOT = { has_variable = kehillah_chavruta_asked }
+			NOT = { cp:councillor_court_chaplain ?= { is_performing_council_task = task_kehillah_learn_chavruta } }
+			any_courtier = { kehillah_chavruta_candidate_trigger = { READER = scope:kehillah_chavruta_reader } }
+		}
+		trigger_event = kehillah_study_course.0050
+	}
+	else = { trigger_event = kehillah_study_torah.0002 }
+}
+
+# Scope: the reader, in kehillah_study_course.0050. The chance each candidate would add.
+kehillah_chavruta_preview_effect = {
+	if = {
+		limit = { exists = $WHO$ }
+		set_variable = { name = kehillah_study_chavrusa value = $WHO$ }
+		set_variable = { name = kehillah_chavruta_preview_$N$ value = kehillah_study_chavrusa_bonus_value }
+		remove_variable = kehillah_study_chavrusa
+	}
+}

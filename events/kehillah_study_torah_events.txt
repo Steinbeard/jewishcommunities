@@ -264,7 +264,7 @@ kehillah_study_torah.0001 = {
 				has_variable = kehillah_study_current_work_id
 				kehillah_current_reading_has_choice_trigger = yes
 			}
-			trigger_event = kehillah_study_torah.0002
+			kehillah_study_open_course_effect = yes # 2026-12-15: offers a chavruta first (kehillah_chavruta_effects.txt)
 		}
 	}
 }
@@ -320,8 +320,15 @@ kehillah_study_torah.0002 = {
 		remove_variable = kehillah_study_chavrusa
 		remove_variable = kehillah_study_method
 		remove_variable = kehillah_study_method_work
-		# 2026-11-25: a Dayyan on Learn in Chavruta is the partner.
+		# 2026-12-15 (Daniel: the partner was "super random and janky"): the partner you chose
+		# (kehillah_chavruta_effects.txt); without one, a Dayyan on Learn in Chavruta (2026-11-25).
+		# No one is picked at random any more.
+		kehillah_chavruta_check_effect = yes
 		if = {
+			limit = { exists = var:kehillah_chavruta_partner }
+			var:kehillah_chavruta_partner = { save_scope_as = kehillah_study_chavrusa_candidate }
+		}
+		else_if = {
 			limit = {
 				cp:councillor_court_chaplain ?= {
 					is_performing_council_task = task_kehillah_learn_chavruta
@@ -330,13 +337,6 @@ kehillah_study_torah.0002 = {
 				}
 			}
 			cp:councillor_court_chaplain = { save_scope_as = kehillah_study_chavrusa_candidate }
-		}
-		else = {
-			random_courtier = {
-				limit = { is_adult = yes is_imprisoned = no learning >= 10 is_jewish_character_trigger = yes }
-				weight = { base = 1 modifier = { add = 4 has_relation_friend = root } }
-				save_scope_as = kehillah_study_chavrusa_candidate
-			}
 		}
 		# 2026-12-10: each option shows its own odds.
 		kehillah_reading_preview_methods_effect = yes

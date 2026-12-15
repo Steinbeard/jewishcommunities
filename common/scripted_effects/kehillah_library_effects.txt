@@ -1115,7 +1115,7 @@ kehillah_lib_study_start_course_effect = {
 	kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
 	set_variable = { name = kehillah_study_current_work_id value = $WORK_ID$ }
 	kehillah_study_sync_current_work_effect = yes
-	trigger_event = kehillah_study_torah.0002
+	kehillah_study_open_course_effect = yes # 2026-12-15: offers a chavruta first (kehillah_chavruta_effects.txt)
 }
 
 # 2026-11-11 (Daniel: "make the learn button able to replace the current scheme
@@ -1146,7 +1146,7 @@ kehillah_study_torah_switch_book_effect = {
 		remove_variable = kehillah_study_torah_mastery_bonus
 		remove_variable = kehillah_study_choose_later
 		kehillah_study_torah_clear_offers_effect = yes
-		trigger_event = kehillah_study_torah.0002
+		kehillah_study_open_course_effect = yes # 2026-12-15: offers a chavruta first (kehillah_chavruta_effects.txt)
 	}
 	remove_variable = kehillah_study_pending_work_id
 	remove_variable = kehillah_study_pending_library
@@ -1243,34 +1243,55 @@ kehillah_study_torah_monthly_effect = {
 					random = {
 						chance = 3
 						set_variable = { name = kehillah_study_torah_pulse_seen value = 1 }
+						save_scope_as = kehillah_course_reader
 						random_list = {
 							1 = { trigger_event = kehillah_study_torah.0003 }
-							1 = { trigger_event = kehillah_study_torah.0004 }
+							# 2026-12-15: .0004 (A Companion in Study) left the list: the chosen chavruta replaced it.
 							1 = { trigger_event = kehillah_study_torah.0005 }
 							1 = { trigger_event = kehillah_study_torah.0006 }
 							1 = { trigger_event = kehillah_study_torah.0007 }
-							# 2026-12-15 study rework (F3): moments in a course.
+							# 2026-12-15 study rework (F3, rewritten): moments in a course, with real people.
 							1 = { trigger_event = kehillah_study_course.0001 }
 							1 = { trigger_event = kehillah_study_course.0003 }
-							1 = {
-								trigger = { var:kehillah_study_chavrusa ?= { is_alive = yes } }
+							2 = {
+								trigger = { exists = var:kehillah_chavruta_partner var:kehillah_study_chavrusa ?= var:kehillah_chavruta_partner }
 								trigger_event = kehillah_study_course.0002
 							}
 							1 = {
-								trigger = {
-									exists = location.county
-									location.county.faith.religion = religion:christianity_religion
-									NOT = { location.county.culture = culture }
-								}
+								trigger = { kehillah_course_guest_available_trigger = { READER = scope:kehillah_course_reader } }
 								trigger_event = kehillah_study_course.0004
 							}
-							1 = {
+							2 = {
 								trigger = { kehillah_reading_current_method = 4 }
 								trigger_event = kehillah_study_course.0005
 							}
-							1 = {
+							2 = {
 								trigger = { kehillah_reading_current_method = 6 }
 								trigger_event = kehillah_study_course.0006
+							}
+							2 = {
+								trigger = { kehillah_reading_current_method = 2 }
+								trigger_event = kehillah_study_course.0007
+							}
+							2 = {
+								trigger = { kehillah_reading_current_method = 12 }
+								trigger_event = kehillah_study_course.0008
+							}
+							2 = {
+								trigger = { OR = { kehillah_reading_current_method = 1 kehillah_reading_current_method = 3 } }
+								trigger_event = kehillah_study_course.0009
+							}
+							2 = {
+								trigger = { kehillah_reading_current_method = 5 }
+								trigger_event = kehillah_study_course.0010
+							}
+							2 = {
+								trigger = { kehillah_reading_current_method = 10 }
+								trigger_event = kehillah_study_course.0011
+							}
+							2 = {
+								trigger = { kehillah_reading_current_method = 11 }
+								trigger_event = kehillah_study_course.0012
 							}
 						}
 					}
