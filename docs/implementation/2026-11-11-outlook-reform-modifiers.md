@@ -24,3 +24,13 @@ Maliki Dhimma is shared by the Almoravids and their taifa contemporaries. The
 early Almoravid movement's reformist political programme is therefore shown as
 a character modifier, not a new rite or a permanent dynasty rule. It ends
 with the ruler unless a future event deliberately grants it to another ruler.
+
+## 2026-12-15: zeal no longer warms a reforming ruler
+
+A zealous ruler under a protective teaching gets +10. That applied to Abu Bakr
+too, which lifted him to Indifferent, so the Kehillah of Fez opened with an
+ordinary covenant (free construction) and a neutral letter. A ruler with either
+reform modifier now gets no zeal bonus. Abu Bakr should read Cold, which seals
+construction, jurisdiction and market access one rung worse and uses the Cold
+letter. This supersedes the "preserves his former total" note above. Charters
+already sealed in a running save keep their terms. Not live-tested.
