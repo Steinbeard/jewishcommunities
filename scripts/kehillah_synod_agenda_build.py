@@ -59,7 +59,7 @@ def build():
     }
     option = {
         name = kehillah_synod_authority
-        trigger = { OR = { kehillah_synod_can_propose_head_trigger = yes kehillah_synod_can_propose_herem_person_trigger = yes } }
+        trigger = { kehillah_synod_can_propose_herem_person_trigger = yes }
         custom_tooltip = kehillah_synod_authority_tt
         trigger_event = kehillah_synod.0110
         ai_chance = { base = 50 }
@@ -67,7 +67,7 @@ def build():
     option = {
         name = kehillah_synod_kind_none
         custom_tooltip = kehillah_synod_kind_none_tt
-        ai_chance = { base = 0 modifier = { add = 100 NOT = { kehillah_reform_any_motion_trigger = yes } NOT = { kehillah_synod_has_law_motion_trigger = yes } NOT = { kehillah_synod_can_propose_head_trigger = yes } NOT = { kehillah_synod_can_propose_herem_person_trigger = yes } } }
+        ai_chance = { base = 0 modifier = { add = 100 NOT = { kehillah_reform_any_motion_trigger = yes } NOT = { kehillah_synod_has_law_motion_trigger = yes } NOT = { kehillah_synod_can_propose_herem_person_trigger = yes } } }
     }
 ''')
     # Retain old IDs as safe exits for event windows queued before the rework.
@@ -94,13 +94,6 @@ def build():
         }
     }
     option = {
-        name = kehillah_synod_kind_headship
-        trigger = { kehillah_synod_can_propose_head_trigger = yes }
-        custom_tooltip = kehillah_synod_headship_choice_tt
-        trigger_event = kehillah_synod.0108
-        ai_chance = { base = 50 }
-    }
-    option = {
         name = kehillah_synod_sanction_named
         trigger = { exists = scope:kehillah_synod_herem_target kehillah_synod_can_propose_herem_person_trigger = yes }
         custom_tooltip = kehillah_synod_sanction_tt
@@ -110,45 +103,11 @@ def build():
     }
     option = { name = kehillah_synod_kind_back trigger_event = kehillah_synod.0100 ai_chance = { base = 0 } }
 ''')
-    body = r'''
+    text = replace_block(text, 'kehillah_synod.0108', r'''
     type = character_event
-    title = kehillah_synod.0108.t
-    desc = kehillah_synod.0108.desc
-    theme = learning
-    trigger = { exists = involved_activity }
-    immediate = {
-        remove_variable = kehillah_synod_candidate_1
-        remove_variable = kehillah_synod_candidate_2
-        remove_variable = kehillah_synod_candidate_3
-        involved_activity = {
-            ordered_attending_character = {
-                limit = { kehillah_synod_head_candidate_trigger = { HOST = root } }
-                order_by = { value = 0 primary_title = { add = kehillah_head_of_rite_title_score_value } }
-                max = 3
-                check_range_bounds = no
-                if = { limit = { NOT = { exists = root.var:kehillah_synod_candidate_1 } } root = { set_variable = { name = kehillah_synod_candidate_1 value = prev } } }
-                else_if = { limit = { NOT = { exists = root.var:kehillah_synod_candidate_2 } } root = { set_variable = { name = kehillah_synod_candidate_2 value = prev } } }
-                else = { root = { set_variable = { name = kehillah_synod_candidate_3 value = prev } } }
-            }
-        }
-        var:kehillah_synod_candidate_1 ?= { save_scope_as = kehillah_synod_candidate_1 }
-        var:kehillah_synod_candidate_2 ?= { save_scope_as = kehillah_synod_candidate_2 }
-        var:kehillah_synod_candidate_3 ?= { save_scope_as = kehillah_synod_candidate_3 }
-    }
-'''
-    for i in range(1, 4):
-        body += f'''
-    option = {{
-        name = kehillah_synod_nominate_{i}
-        trigger = {{ exists = var:kehillah_synod_candidate_{i} kehillah_synod_rite_headship_open_trigger = yes }}
-        custom_tooltip = kehillah_synod_nominate_tt
-        involved_activity = {{ set_variable = {{ name = kehillah_synod_nominee value = root.var:kehillah_synod_candidate_{i} }} }}
-        kehillah_synod_put_motion_effect = {{ MOTION = flag:head_of_rite }}
-        ai_chance = {{ base = {50 if i == 1 else 10} }}
-    }}
-'''
-    body += '    option = { name = kehillah_synod_kind_back trigger_event = kehillah_synod.0110 ai_chance = { base = 0 } }\n'
-    text = replace_block(text, 'kehillah_synod.0108', body)
+    hidden = yes
+    immediate = { trigger_event = kehillah_synod.0110 }
+''')
     body = r'''
     type = character_event
     title = kehillah_synod.0109.t
@@ -331,10 +290,10 @@ def build():
         'kehillah_synod.0100.desc': 'The ordinary cases are concluded. The delegates may now vote on one proposal: a tenet, a change to our rite’s practice, or the exercise of communal authority.\\n\\nChoose a matter with a concrete consequence. You may also close the sitting without a proposal.',
         'kehillah_synod_kind_law': 'Rite practice',
         'kehillah_synod_practice_category_tt': 'Change a doctrine of your rite: marriage, conversion policy, or clergy eligibility. Only alternatives allowed by the game are offered.',
-        'kehillah_synod_authority': 'Leadership and discipline',
-        'kehillah_synod_authority_tt': 'Nominate an eligible academy head, or put a named leader already in Niddui before the delegates for Herem.',
-        'kehillah_synod.0110.t': 'Leadership and Discipline',
-        'kehillah_synod.0110.desc': 'The gathering may recognise a head for a headless rite, or pronounce Herem on a leader already in Niddui. Only matters with an eligible candidate or target appear.',
+        'kehillah_synod_authority': 'Discipline',
+        'kehillah_synod_authority_tt': 'Ask the delegates to pronounce Herem on a named leader already in Niddui.',
+        'kehillah_synod.0110.t': 'Discipline',
+        'kehillah_synod.0110.desc': 'The delegates may pronounce Herem on a leader who is already in Niddui.',
         'kehillah_synod_sanction_named': 'Pronounce Herem on [kehillah_synod_herem_target.GetName].',
         'kehillah_synod_sanction_tt': 'If passed and still valid, applies the existing Herem system to this named leader. This is a personal sanction, not a new doctrine.',
         'kehillah_synod_headship_choice_tt': 'Choose among up to three eligible attending academy heads, ranked by the existing headship merit score.',

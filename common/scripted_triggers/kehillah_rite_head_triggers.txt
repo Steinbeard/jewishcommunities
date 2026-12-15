@@ -1,0 +1,97 @@
+﻿# Rite-scoped offices. An institutional office resolves through its seat;
+# a scholarly or lay office belongs to the selected character.
+kehillah_is_yerushalmi_rite_trigger = {
+	exists = global_var:kehillah_minhag_yerushalmi_founded
+	this = rite:minhag_yerushalmi
+}
+
+kehillah_has_scholarly_rite_leadership_trigger = {
+	OR = {
+		rite_has_doctrine = kehillah_recognition_of_sages
+		rite_has_doctrine = kehillah_open_scholarly_leadership
+	}
+}
+
+kehillah_has_managed_rite_leadership_trigger = {
+	OR = {
+		kehillah_has_scholarly_rite_leadership_trigger = yes
+		rite_has_doctrine = kehillah_geonic_leadership
+		rite_has_doctrine = kehillah_lay_rite_leadership
+	}
+}
+
+# Character scope. OFFICE is the rite whose candidates are being assessed.
+kehillah_rite_leader_eligible_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_incapable = no
+	rite = $OFFICE$
+	trigger_if = {
+		limit = { $OFFICE$ = { rite_has_doctrine = kehillah_geonic_leadership } }
+		government_has_flag = government_is_kehillah
+		kehillah_leads_geonic_academy_trigger = yes
+		has_trait = kehillah_rabbi_trait
+	}
+	trigger_else_if = {
+		limit = { $OFFICE$ = { kehillah_has_scholarly_rite_leadership_trigger = yes } }
+		has_trait = kehillah_rabbi_trait
+		learning >= 15
+		OR = {
+			government_has_flag = government_is_kehillah
+			is_landed = yes
+			AND = {
+				$OFFICE$ = { rite_has_doctrine = kehillah_open_scholarly_leadership }
+				OR = {
+					government_has_flag = government_is_landless_adventurer
+					government_has_flag = government_is_merchant
+				}
+			}
+		}
+	}
+	trigger_else = {
+		OR = { government_has_flag = government_is_kehillah is_landed = yes }
+		prestige_level >= 2
+	}
+}
+
+kehillah_has_appointed_rite_head_trigger = {
+	rite_has_doctrine = kehillah_geonic_leadership
+	var:kehillah_rite_head_seat.holder ?= {
+		kehillah_rite_leader_eligible_trigger = { OFFICE = prev }
+		primary_title = prev.var:kehillah_rite_head_seat
+	}
+}
+
+kehillah_has_personal_rite_head_trigger = {
+	OR = {
+		kehillah_has_scholarly_rite_leadership_trigger = yes
+		rite_has_doctrine = kehillah_lay_rite_leadership
+	}
+	var:kehillah_rite_head_person ?= { kehillah_rite_leader_eligible_trigger = { OFFICE = prev } }
+}
+
+kehillah_is_rite_head_trigger = {
+	trigger_if = {
+		limit = { rite_has_doctrine = kehillah_geonic_leadership }
+		kehillah_has_appointed_rite_head_trigger = yes
+		var:kehillah_rite_head_seat.holder ?= $HEAD$
+	}
+	trigger_else_if = {
+		limit = { kehillah_has_managed_rite_leadership_trigger = yes }
+		kehillah_has_personal_rite_head_trigger = yes
+		var:kehillah_rite_head_person ?= $HEAD$
+	}
+	trigger_else = { head_of_rite ?= $HEAD$ }
+}
+
+kehillah_is_geonic_rite_head_trigger = {
+	rite ?= {
+		rite_has_doctrine = kehillah_geonic_leadership
+		kehillah_is_rite_head_trigger = { HEAD = prev }
+	}
+}
+
+# Lay heads represent their communities without clerical jurisdiction.
+kehillah_rite_head_has_clerical_authority_trigger = {
+	NOT = { rite_has_doctrine = kehillah_lay_rite_leadership }
+}

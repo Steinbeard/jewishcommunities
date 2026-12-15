@@ -2,6 +2,7 @@
 
 from kehillah_reading_traditions import FAMILY, FAMILY_NAME, PRIMARY, SECONDARY, write_traditions
 from kehillah_reading_depth import write_depth
+from kehillah_learning_window import write_learning
 
 # Stable IDs, saved on the reader while a course is open.
 METHODS = {
@@ -275,3 +276,5 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
     custom += d_custom
     write(root / "common/customizable_localization/kehillah_mastery_methods_custom_loc.txt", custom)
     write(root / "localization/english/kehillah_mastery_methods_generated_l_english.yml", loc)
+    # 2026-12-14: the Learning window's lists, values and loc (own files).
+    write_learning(root, write, header, METHODS, profiles, order)

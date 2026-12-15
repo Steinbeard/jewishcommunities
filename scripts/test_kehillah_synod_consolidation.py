@@ -80,12 +80,14 @@ class SynodConsolidation(unittest.TestCase):
             self.assertIn('TENET = scope:kehillah_reform_chosen_topic', chosen)
             self.assertNotIn('TENET = var:', chosen)
 
-    def test_practice_and_headship_are_bounded_real_choices(self):
+    def test_practice_is_bounded_and_agenda_omits_head_appointment(self):
         text = source('events/kehillah_synod_events.txt')
-        for event in ('0108', '0109'):
-            tree = child(parse(block(text, 'kehillah_synod.' + event)), 'kehillah_synod.' + event)
-            self.assertEqual(sum(k == 'option' for k, _, _ in tree), 4)
-        self.assertIn('primary_title = { add = kehillah_head_of_rite_title_score_value }', block(text, 'kehillah_synod.0108'))
+        practice_tree = child(parse(block(text, 'kehillah_synod.0109')), 'kehillah_synod.0109')
+        self.assertEqual(sum(k == 'option' for k, _, _ in practice_tree), 4)
+        self.assertNotIn('kehillah_synod.0108', block(text, 'kehillah_synod.0110'))
+        self.assertNotIn('MOTION = flag:head_of_rite', text)
+        triggers = source('common/scripted_triggers/kehillah_synod_triggers.txt')
+        self.assertNotIn('headship_open', block(triggers, 'kehillah_synod_has_open_takkanah_trigger'))
         practice = block(text, 'kehillah_synod.0109')
         self.assertNotIn('doctrine_divorce_approval', practice)
         self.assertNotIn('doctrine_funeral_', practice)
@@ -120,9 +122,30 @@ class SynodConsolidation(unittest.TestCase):
         effects = source('common/scripted_effects/kehillah_synod_effects.txt')
         head = effects[effects.index('limit = { scope:kehillah_synod_takkanah = flag:head_of_rite }'):]
         head = head[:head.index('# 2026-11-25 dynamic agenda: common undertakings')]
-        check = 'has_title = title:d_kehillah_gaonate exists = rite.head_of_rite rite.head_of_rite = this'
-        self.assertLess(head.index('kehillah_gaonate_grant_effect'), head.index(check))
-        self.assertLess(head.index(check), head.index('name = kehillah_synod_applied value = yes'))
+        self.assertIn('kehillah_synod_head_lapsed_tt', head)
+        self.assertNotIn('kehillah_gaonate_grant_effect', head)
+
+    def test_player_and_ai_synod_gate_use_the_same_scholarly_office(self):
+        gate = 'kehillah_scholarly_rite_head_can_convene_trigger'
+        for path, key in (
+            ('common/activities/intents/kehillah_synod_intents.txt', 'kehillah_bet_din_synod_intent'),
+            ('common/scripted_triggers/kehillah_bet_din_ai_triggers.txt', 'kehillah_bet_din_synod_intent_valid_trigger'),
+        ):
+            self.assertIn(gate, block(source(path), key))
+        actual = block(source('common/scripted_triggers/kehillah_synod_triggers.txt'), gate)
+        self.assertIn('kehillah_has_scholarly_rite_leadership_trigger = yes', actual)
+        self.assertIn('kehillah_is_rite_head_trigger', actual)
+
+    def test_geonic_vacancy_is_filled_from_eligible_same_rite_seats(self):
+        effects = source('common/scripted_effects/kehillah_rite_head_effects.txt')
+        choosing = block(effects, 'kehillah_choose_rite_leader_effect')
+        self.assertIn('NOT = { kehillah_has_appointed_rite_head_trigger = yes }', choosing)
+        self.assertIn('kehillah_rite_leader_eligible_trigger = { OFFICE = scope:kehillah_electing_rite }', choosing)
+        self.assertNotIn('title:d_kehillah_gaonate', choosing)
+        eligible = block(source('common/scripted_triggers/kehillah_rite_head_triggers.txt'), 'kehillah_rite_leader_eligible_trigger')
+        self.assertIn('rite = $OFFICE$', eligible)
+        self.assertIn('kehillah_leads_geonic_academy_trigger = yes', eligible)
+        self.assertNotIn('flag:eretz_yisrael', eligible)
 
     def test_rollcall_survives_activity_teardown_with_uncast_separate(self):
         close = block(source('common/scripted_effects/kehillah_synod_effects.txt'), 'kehillah_synod_prepare_closing_ruling_effect')
@@ -131,8 +154,7 @@ class SynodConsolidation(unittest.TestCase):
             self.assertIn('name = kehillah_synod_roll_' + side, close)
         self.assertIn('variable = kehillah_synod_electorate', close)
         loc = source('localization/english/kehillah_synod_votes_l_english.yml')
-        self.assertIn('kehillah_synod_result_head_unconfirmed', loc)
-        self.assertIn('kehillah_synod_result_head_appointed', loc)
+        self.assertIn('kehillah_synod_result_head_retired', loc)
         self.assertIn('Not cast:', loc)
 
 

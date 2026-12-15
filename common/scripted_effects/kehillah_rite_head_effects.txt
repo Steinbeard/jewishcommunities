@@ -1,0 +1,120 @@
+﻿# A recognizably Jewish custom rite inherits its creator's selection;
+# unconfigured Jewish rites use Lay Leadership. Migrate the old doctrine
+# on the three historical rites once without overriding later reforms.
+kehillah_refresh_rite_leadership_effect = {
+	religion:judaism_religion = {
+		every_faith = {
+			every_faith_rite = {
+				if = {
+					limit = { NOT = { has_variable = kehillah_rite_leadership_migrated } }
+					if = {
+						limit = {
+							rite_has_doctrine = kehillah_recognition_of_sages
+							OR = { this = rite:rabbinism kehillah_is_yerushalmi_rite_trigger = yes }
+						}
+						change_rite_doctrine = kehillah_geonic_leadership
+					}
+					else_if = {
+						limit = { rite_has_doctrine = kehillah_recognition_of_sages this = rite:merkabah }
+						change_rite_doctrine = kehillah_open_scholarly_leadership
+					}
+					set_variable = kehillah_rite_leadership_migrated
+				}
+				if = {
+					limit = { NOT = { kehillah_has_managed_rite_leadership_trigger = yes } }
+					change_rite_doctrine = kehillah_lay_rite_leadership
+				}
+				kehillah_choose_rite_leader_effect = yes
+			}
+		}
+	}
+}
+
+# Preserve the academy while its successor qualifies. A restored or newly
+# founded academy can fill the vacancy on the next reevaluation.
+kehillah_choose_rite_leader_effect = {
+	save_scope_as = kehillah_electing_rite
+	clear_saved_scope = kehillah_rite_leadership_candidate
+	if = {
+		limit = { rite_has_doctrine = kehillah_geonic_leadership }
+		remove_variable = kehillah_rite_head_person
+		if = {
+			limit = { NOT = { kehillah_has_appointed_rite_head_trigger = yes } }
+			remove_variable = kehillah_rite_head_seat
+			ordered_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					holder ?= {
+						primary_title = prev
+						kehillah_rite_leader_eligible_trigger = { OFFICE = scope:kehillah_electing_rite }
+					}
+				}
+				order_by = {
+					value = kehillah_senior_gaon_order_value
+					if = {
+						limit = {
+							scope:kehillah_electing_rite = { kehillah_is_yerushalmi_rite_trigger = yes }
+							var:kehillah_yeshiva_name_key ?= flag:eretz_yisrael
+						}
+						add = 20
+					}
+				}
+				position = 0
+				check_range_bounds = no
+				save_scope_as = kehillah_rite_leadership_candidate
+			}
+			if = {
+				limit = { exists = scope:kehillah_rite_leadership_candidate }
+				set_variable = { name = kehillah_rite_head_seat value = scope:kehillah_rite_leadership_candidate }
+			}
+		}
+	}
+	else = {
+		remove_variable = kehillah_rite_head_seat
+		faith = {
+			ordered_faith_character = {
+				limit = {
+					is_ruler = yes
+					kehillah_rite_leader_eligible_trigger = { OFFICE = scope:kehillah_electing_rite }
+				}
+				order_by = kehillah_rite_leader_merit_value
+				position = 0
+				check_range_bounds = no
+				save_scope_as = kehillah_rite_leadership_candidate
+			}
+		}
+		if = {
+			limit = { NOT = { kehillah_has_personal_rite_head_trigger = yes } }
+			remove_variable = kehillah_rite_head_person
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_rite_leadership_candidate
+				OR = {
+					NOT = { exists = var:kehillah_rite_head_person }
+					scope:kehillah_rite_leadership_candidate.kehillah_rite_leader_merit_value >= {
+						value = var:kehillah_rite_head_person.kehillah_rite_leader_merit_value
+						add = 10
+					}
+				}
+			}
+			set_variable = { name = kehillah_rite_head_person value = scope:kehillah_rite_leadership_candidate }
+		}
+	}
+}
+
+# Scope: a rite. HEAD: saved character scope used by the calling effect.
+kehillah_save_rite_head_effect = {
+	if = {
+		limit = { kehillah_has_appointed_rite_head_trigger = yes }
+		var:kehillah_rite_head_seat.holder = { save_scope_as = $HEAD$ }
+	}
+	else_if = {
+		limit = { kehillah_has_personal_rite_head_trigger = yes }
+		var:kehillah_rite_head_person = { save_scope_as = $HEAD$ }
+	}
+	else_if = {
+		limit = { NOT = { kehillah_has_managed_rite_leadership_trigger = yes } }
+		head_of_rite ?= { save_scope_as = $HEAD$ }
+	}
+}

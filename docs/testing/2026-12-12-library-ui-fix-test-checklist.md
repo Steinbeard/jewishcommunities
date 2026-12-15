@@ -343,4 +343,14 @@ Restart the game; a new game is needed for the doctrine to appear in the faith w
   - [ ] The "whole scale" line is gone.
 - [ ] `error.log`: nothing new about `GetRite`, `kehillah_lib_canon_doctrine`, `kehillah_canon`
   or `KEHILLAH_CANON_BY`.
+- [ ] (2026-12-14) The faith window shows the Canon group and its doctrine with a **book** icon, not the chalice.
+- [ ] Each doctrine's tooltip lists its books by tier.
+  - [ ] Hovering "The Torah" opens the Torah's book hover. Hovering "Divine" opens the Divine tier hover.
+  - [ ] Hovering "Babylonian Talmud" lists its six orders, each linked.
+  - [ ] These nested hovers open (lock the tooltip first if needed).
+- [ ] (2026-12-14) Each Canon doctrine's tooltip shows one line per tier ("Divine: The Torah", and so on), listing only canon books.
+- [ ] In a new game, the faith window's group is "Rabbinic Canon".
+  - [ ] It offers only Canon of the Chariot, Babylonian Canon and Canon of the Land of Israel.
+  - [ ] Karaism, Samaritan and Haymanot faiths show no Canon group.
+  - [ ] A Karaite's book standing hover names "Toraic Halakha Authority".
 

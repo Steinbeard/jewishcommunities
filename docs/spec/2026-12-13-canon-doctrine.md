@@ -1,6 +1,8 @@
 # Canon as a rite doctrine, and a standing hover about this book
 
 **Status:** BUILT 2026-12-13, xTiger-clean, not live-tested. Daniel's request of 2026-12-13.
+**Revised 2026-12-14:** the doctrine is now Rabbinic only, with three choices; see "Rabbinic only"
+below, which supersedes the six-doctrine table in "The doctrine" and the Hekhalot section's name.
 Supersedes, in content, one assumption of
 [2026-11-11-standing-one-scale.md](2026-11-11-standing-one-scale.md): "Canon is still by
 tradition, not yet by rite". Canon is now set by a rite doctrine.
@@ -78,6 +80,56 @@ field, so every system that treats canon as canon everywhere leaves them alone.
 - The rite's yearly reckoning still runs underneath, but it is not shown while the doctrine holds.
 - `kehillah_rite_bavli_trigger` holds for the Hekhalot Canon too, so Merkabah keeps the Bavli as
   canon.
+
+## Rabbinic only (2026-12-14)
+
+Daniel: "it's confusing that we have this in addition to the Rabbinic/Samaritan/Karaite things...
+Maybe some of the canon should be controlled by those? And this could control whether the
+Yerushalmi or Bavli and/or Hekhalot literature is considered foundational, as a rabbinic rite".
+Also: "rabbinic should know Scripture alone but not Orit Canon or Samaritan canon", and Scripture
+Alone should diverge enough to leave the faith.
+
+- **Two layers.** Vanilla's **Halakha Authority** (Rabbinic / Toraic / Samaritan / Kohenimic)
+  decides whether there is an Oral Torah at all. It already gives Karaites, Samaritans and the
+  Beta Israel their canons, so the Scripture Alone, Samaritan and Orit Canon doctrines are
+  **removed**. The Karaite, Malabar, Samaritan and Haymanot rites no longer carry a Canon doctrine.
+- **The group is renamed "Rabbinic Canon".** It is offered only when the faith has Rabbinic
+  Halakha Authority (`is_available_on_create`), and each doctrine `can_pick`s only with it
+  selected. It holds three doctrines:
+
+  | Doctrine | Foundational beside the Mishnah | Divergence |
+  |---|---|---|
+  | **Canon of the Chariot** (was "Hekhalot Canon") | Babylonian Talmud, Sefer Yetzirah, Hekhalot Rabbati | 0 |
+  | **Babylonian Canon** | Babylonian Talmud | 5 |
+  | **Canon of the Land of Israel** | Talmud of the Land of Israel | 10 |
+
+- **Leaving the Oral Torah** is changing Halakha Authority. That is vanilla's doctrine, a
+  `category` group whose doctrines carry divergence 50 each. A category group sums the two
+  compared doctrines, so Rabbinic against Toraic, Samaritan or Kohenimic is **100**. That is over
+  the heretical threshold (65) on its own, so no override is needed. (Corrected 2026-12-14: an
+  earlier note here read it as 50.)
+- **Who knows what.** A Rabbinic reformer sees only the three Rabbinic canons. Toraic and the
+  others stay in vanilla's own group.
+- **The standing hover** still names what sets a book's place. A Karaite now reads "Karaism's
+  Toraic Halakha Authority rejects the Oral Torah" (`KEHILLAH_CANON_BY_*_3..5`). Values 3–5 of
+  `kehillah_lib_canon_doctrine` now come only from the rite triggers.
+
+## Icon and descriptions (2026-12-14)
+
+Daniel: "change the icon for canon doctrines to a book", and "link the actual canon books and
+standing levels in the description".
+- **Icon:** the group and all six doctrines use an open-book silhouette, the same black
+  silhouette style as vanilla's. It was made from the outline of vanilla's books trade icon.
+  - `gfx/interface/icons/faith_doctrine_groups/kehillah_canon.dds`
+  - `gfx/interface/icons/faith_doctrines/kehillah_canon_doctrine.dds`
+- **Descriptions:** each says which books stand at which tier. For example: "The Torah is held
+  Divine. Nevi'im and Ketuvim are held Prophetic. The Mishnah and the Babylonian Talmud are
+  Foundational."
+  - Each book name is underlined (`#L`) and opens that book's own hover (`kehillah_lib_tt_<work>`).
+  - Each tier keeps its colour and opens its tier hover (`KEHILLAH_STANDING_TT_<n>`).
+  - "Babylonian Talmud" and "Talmud of the Land of Israel" open a hover that lists their orders,
+    each linked in turn.
+  - Each description ends with a link to the Standing glossary entry.
 
 ## The standing hover
 

@@ -12,6 +12,9 @@
 #   kehillah_teaching_insight     steps his students took under him, unspent
 #   kehillah_wguide_q/d_<w>_<m>   a commentary written in play: quality, depth
 #   kehillah_study_depth_step     the depth this reading reached (for the event)
+#   kehillah_received_from_<w>_<m> the teacher a received tradition came from (2026-12-14)
+#   kehillah_depth_pioneer_<w>_<m>  each depth he was first in his rite to reach, a digit each
+# Teacher: kehillah_students_taught (list), kehillah_steps_taught (2026-12-14, Learning window).
 # Rite: kehillah_frontier_<w>_<m>, kehillah_canon_<w> (received as Foundational).
 # =====================================================================
 
@@ -44,6 +47,8 @@ kehillah_depth_step_effect = {
 					}
 				}
 				set_variable = { name = kehillah_received_$W$_$M$ value = scope:kehillah_depth_rebbe_depth }
+				# 2026-12-14 (Learning window): and who taught it.
+				set_variable = { name = kehillah_received_from_$W$_$M$ value = scope:kehillah_depth_teaching_rebbe }
 			}
 			# He is of his rebbe's school until he founds his own.
 			if = {
@@ -59,6 +64,16 @@ kehillah_depth_step_effect = {
 		}
 		else = { set_variable = { name = kehillah_teaching_insight value = 1 } }
 		add_learning_lifestyle_xp = kehillah_depth_teaching_lifestyle_xp
+		# 2026-12-14 (Learning window): the students who took a step under him, and how many steps.
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_students_taught target = scope:kehillah_reading_student } } }
+			add_to_variable_list = { name = kehillah_students_taught target = scope:kehillah_reading_student }
+		}
+		if = {
+			limit = { has_variable = kehillah_steps_taught }
+			change_variable = { name = kehillah_steps_taught add = 1 }
+		}
+		else = { set_variable = { name = kehillah_steps_taught value = 1 } }
 		# The student goes further than his rebbe.
 		if = {
 			limit = {
@@ -83,6 +98,17 @@ kehillah_depth_step_effect = {
 		}
 		rite = { set_variable = { name = kehillah_frontier_$W$_$M$ value = scope:kehillah_depth_new } }
 		set_variable = { name = kehillah_depth_first_$W$_$M$ value = scope:kehillah_depth_new }
+		# 2026-12-14 (Learning window): every depth he was first to reach, one decimal digit
+		# each (units = depth 1), for the gold pips (kehillah_learn_pioneer_<w>_<n>).
+		if = {
+			limit = { NOT = { has_variable = kehillah_depth_pioneer_$W$_$M$ } }
+			set_variable = { name = kehillah_depth_pioneer_$W$_$M$ value = 0 }
+		}
+		if = { limit = { scope:kehillah_depth_new = 1 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 1 } }
+		else_if = { limit = { scope:kehillah_depth_new = 2 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 10 } }
+		else_if = { limit = { scope:kehillah_depth_new = 3 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 100 } }
+		else_if = { limit = { scope:kehillah_depth_new = 4 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 1000 } }
+		else_if = { limit = { scope:kehillah_depth_new = 5 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 10000 } }
 		# He founds a school of his own.
 		set_variable = { name = kehillah_school value = this }
 		if = {
@@ -292,6 +318,19 @@ kehillah_depth_seed_rhineland_effect = {
 				set_variable = { name = kehillah_received_work_bavli_nashim_iyyun value = 3 }
 				set_variable = { name = kehillah_received_work_bavli_nezikin_iyyun value = 3 }
 				set_variable = { name = kehillah_received_work_tanakh_torah_midrash value = 3 }
+				# 2026-12-14 (Learning window): who taught what. An assumption, approved with
+				# the mock-up: the Talmud from Isaac ben Judah at Mainz, the Torah's Midrash
+				# from Isaac ha-Levi at Worms.
+				if = {
+					limit = { exists = character:9000101 }
+					set_variable = { name = kehillah_received_from_work_bavli_moed_iyyun value = character:9000101 }
+					set_variable = { name = kehillah_received_from_work_bavli_nashim_iyyun value = character:9000101 }
+					set_variable = { name = kehillah_received_from_work_bavli_nezikin_iyyun value = character:9000101 }
+				}
+				if = {
+					limit = { exists = character:9000002 }
+					set_variable = { name = kehillah_received_from_work_tanakh_torah_midrash value = character:9000002 }
+				}
 			}
 		}
 	}

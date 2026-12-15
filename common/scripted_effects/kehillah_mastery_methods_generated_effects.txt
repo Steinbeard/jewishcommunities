@@ -1231,17 +1231,17 @@ kehillah_reading_pioneer_spark_effect = {
 
 # ---- Reading traditions: rite scope. SILENT = yes at game start (no hysteresis, no toasts). ----
 kehillah_reading_update_rite_states_effect = {
-	kehillah_reading_update_one_state_effect = { M = midrash SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = pshat SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = homiletics SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = esoteric SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = iyyun SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = pesak SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = aggadah SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = philosophy SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = tradition SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = devotion SILENT = $SILENT$ }
-	kehillah_reading_update_one_state_effect = { M = mysticism SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = midrash METHOD = 1 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = pshat METHOD = 2 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = homiletics METHOD = 3 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = esoteric METHOD = 4 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = iyyun METHOD = 5 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = pesak METHOD = 6 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = aggadah METHOD = 7 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = philosophy METHOD = 8 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = tradition METHOD = 9 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = devotion METHOD = 10 SILENT = $SILENT$ }
+	kehillah_reading_update_one_state_effect = { M = mysticism METHOD = 11 SILENT = $SILENT$ }
 }
 
 kehillah_reading_update_one_state_effect = {
@@ -1275,28 +1275,336 @@ kehillah_reading_update_one_state_effect = {
 	if = {
 		limit = { NOT = { always = $SILENT$ } NOT = { local_var:kr_new = local_var:kr_old } }
 		save_scope_as = kehillah_reading_changed_rite
-		every_player = {
-			limit = { rite ?= scope:kehillah_reading_changed_rite }
-			if = { limit = { local_var:kr_new > local_var:kr_old } kehillah_reading_toast_effect = { M = $M$ DIR = rise } }
-			else = { kehillah_reading_toast_effect = { M = $M$ DIR = fall } }
+		if = {
+			limit = { any_player = { rite ?= scope:kehillah_reading_changed_rite } }
+			kehillah_reading_notice_effect = { M = $M$ METHOD = $METHOD$ }
 		}
 	}
 }
 
-# Scope: a player whose rite's reading changed. local_var:kr_new is the new state.
-kehillah_reading_toast_effect = {
-	if = { limit = { local_var:kr_new = 0 } kehillah_reading_send_toast_effect = { M = $M$ DIR = $DIR$ STATE = 0 } }
-	else_if = { limit = { local_var:kr_new = 1 } kehillah_reading_send_toast_effect = { M = $M$ DIR = $DIR$ STATE = 1 } }
-	else_if = { limit = { local_var:kr_new = 2 } kehillah_reading_send_toast_effect = { M = $M$ DIR = $DIR$ STATE = 2 } }
-	else_if = { limit = { local_var:kr_new = 3 } kehillah_reading_send_toast_effect = { M = $M$ DIR = $DIR$ STATE = 3 } }
+kehillah_reading_notice_book_effect = {
+	if = {
+		limit = { kehillah_lib_available_$WORK$_trigger = yes kehillah_lib_rite_standing_$WORK$ >= 5 }
+		change_local_variable = { name = kr_notice_books add = 1 }
+		if = {
+			limit = { kehillah_lib_rite_standing_$WORK$ > local_var:kr_notice_tier }
+			set_local_variable = { name = kr_notice_tier value = kehillah_lib_rite_standing_$WORK$ }
+			save_scope_value_as = { name = kr_notice_book value = $INDEX$ }
+		}
+	}
 }
 
-kehillah_reading_send_toast_effect = {
-	send_interface_toast = {
-		type = event_toast_text_neutral
-		title = kehillah_reading_toast_$DIR$_$M$
-		desc = kehillah_reading_toast_state_$STATE$
+kehillah_reading_notice_effect = {
+	set_local_variable = { name = kr_notice_books value = 0 }
+	set_local_variable = { name = kr_notice_tier value = 0 }
+	set_local_variable = { name = kr_notice_scholars value = 0 }
+	every_in_global_list = {
+		variable = kehillah_reading_masters_$M$
+		limit = { is_alive = yes rite ?= scope:kehillah_reading_changed_rite }
+		change_local_variable = { name = kr_notice_scholars add = 1 }
 	}
+	kehillah_reading_notice_books_$M$_effect = yes
+	kehillah_reading_notice_authored_effect = { METHOD = $METHOD$ }
+	save_scope_value_as = { name = kr_notice_scholars value = local_var:kr_notice_scholars }
+	save_scope_value_as = { name = kr_notice_books value = local_var:kr_notice_books }
+	save_scope_value_as = { name = kr_notice_tier value = local_var:kr_notice_tier }
+	save_scope_value_as = { name = kr_notice_state value = local_var:kr_new }
+	every_player = {
+		limit = { rite ?= scope:kehillah_reading_changed_rite }
+		if = { limit = { local_var:kr_new > local_var:kr_old } kehillah_reading_send_notice_effect = { M = $M$ DIR = rise } }
+		else = { kehillah_reading_send_notice_effect = { M = $M$ DIR = fall } }
+	}
+}
+
+kehillah_reading_send_notice_effect = {
+	send_interface_message = {
+		type = msg_kehillah_reading_$DIR$
+		title = kehillah_reading_notice_$DIR$_$M$
+		desc = {
+			triggered_desc = { trigger = { scope:kr_notice_state = 0 } desc = kehillah_reading_notice_$M$_state_0 }
+			triggered_desc = { trigger = { scope:kr_notice_state = 1 } desc = kehillah_reading_notice_$M$_state_1 }
+			triggered_desc = { trigger = { scope:kr_notice_state = 2 } desc = kehillah_reading_notice_$M$_state_2 }
+			triggered_desc = { trigger = { scope:kr_notice_state = 3 } desc = kehillah_reading_notice_$M$_state_3 }
+			desc = kehillah_reading_notice_scholars
+			triggered_desc = { trigger = { scope:kr_notice_books > 0 } desc = kehillah_reading_notice_books }
+		}
+	}
+}
+
+kehillah_reading_notice_authored_effect = {
+	if = { limit = { global_var:kehillah_wk_work_authored_01_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_01 INDEX = 4 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_02_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_02 INDEX = 5 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_03_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_03 INDEX = 6 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_04_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_04 INDEX = 7 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_05_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_05 INDEX = 8 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_06_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_06 INDEX = 9 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_07_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_07 INDEX = 10 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_08_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_08 INDEX = 11 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_09_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_09 INDEX = 12 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_10_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_10 INDEX = 13 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_11_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_11 INDEX = 15 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_12_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_12 INDEX = 16 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_13_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_13 INDEX = 17 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_14_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_14 INDEX = 18 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_15_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_15 INDEX = 19 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_16_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_16 INDEX = 20 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_17_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_17 INDEX = 21 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_18_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_18 INDEX = 22 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_19_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_19 INDEX = 23 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_20_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_20 INDEX = 24 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_21_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_21 INDEX = 25 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_22_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_22 INDEX = 26 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_23_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_23 INDEX = 27 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_24_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_24 INDEX = 28 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_25_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_25 INDEX = 29 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_26_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_26 INDEX = 30 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_27_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_27 INDEX = 31 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_28_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_28 INDEX = 32 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_29_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_29 INDEX = 33 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_30_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_30 INDEX = 34 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_31_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_31 INDEX = 35 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_32_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_32 INDEX = 36 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_33_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_33 INDEX = 37 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_34_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_34 INDEX = 38 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_35_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_35 INDEX = 39 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_36_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_36 INDEX = 40 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_37_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_37 INDEX = 41 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_38_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_38 INDEX = 42 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_39_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_39 INDEX = 43 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_40_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_40 INDEX = 44 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_41_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_41 INDEX = 45 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_42_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_42 INDEX = 46 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_43_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_43 INDEX = 47 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_44_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_44 INDEX = 48 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_45_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_45 INDEX = 49 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_46_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_46 INDEX = 50 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_47_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_47 INDEX = 51 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_48_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_48 INDEX = 52 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_49_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_49 INDEX = 53 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_50_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_50 INDEX = 54 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_51_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_51 INDEX = 55 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_52_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_52 INDEX = 56 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_53_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_53 INDEX = 57 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_54_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_54 INDEX = 58 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_55_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_55 INDEX = 59 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_56_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_56 INDEX = 60 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_57_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_57 INDEX = 61 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_58_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_58 INDEX = 62 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_59_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_59 INDEX = 63 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_60_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_60 INDEX = 64 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_61_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_61 INDEX = 65 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_62_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_62 INDEX = 66 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_63_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_63 INDEX = 67 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_64_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_64 INDEX = 68 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_65_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_65 INDEX = 69 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_66_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_66 INDEX = 70 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_67_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_67 INDEX = 71 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_68_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_68 INDEX = 72 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_69_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_69 INDEX = 73 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_70_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_70 INDEX = 74 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_71_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_71 INDEX = 75 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_72_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_72 INDEX = 76 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_73_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_73 INDEX = 77 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_74_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_74 INDEX = 78 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_75_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_75 INDEX = 79 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_76_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_76 INDEX = 80 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_77_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_77 INDEX = 81 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_78_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_78 INDEX = 82 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_79_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_79 INDEX = 83 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_80_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_80 INDEX = 84 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_81_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_81 INDEX = 85 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_82_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_82 INDEX = 86 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_83_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_83 INDEX = 87 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_84_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_84 INDEX = 88 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_85_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_85 INDEX = 89 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_86_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_86 INDEX = 90 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_87_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_87 INDEX = 91 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_88_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_88 INDEX = 92 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_89_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_89 INDEX = 93 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_90_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_90 INDEX = 94 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_91_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_91 INDEX = 95 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_92_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_92 INDEX = 96 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_93_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_93 INDEX = 97 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_94_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_94 INDEX = 98 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_95_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_95 INDEX = 99 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_96_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_96 INDEX = 100 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_97_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_97 INDEX = 101 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_98_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_98 INDEX = 102 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_99_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_99 INDEX = 103 } }
+	if = { limit = { global_var:kehillah_wk_work_authored_100_reading ?= $METHOD$ } kehillah_reading_notice_book_effect = { WORK = work_authored_100 INDEX = 14 } }
+}
+
+kehillah_reading_notice_books_midrash_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_avot_derabbi_natan INDEX = 104 }
+	kehillah_reading_notice_book_effect = { WORK = work_genesis_rabbah INDEX = 120 }
+	kehillah_reading_notice_book_effect = { WORK = work_lamentations_rabbah INDEX = 129 }
+	kehillah_reading_notice_book_effect = { WORK = work_lekach_tov INDEX = 130 }
+	kehillah_reading_notice_book_effect = { WORK = work_leviticus_rabbah INDEX = 132 }
+	kehillah_reading_notice_book_effect = { WORK = work_mekhilta INDEX = 136 }
+	kehillah_reading_notice_book_effect = { WORK = work_pesikta_derav_kahana INDEX = 145 }
+	kehillah_reading_notice_book_effect = { WORK = work_pirkei_derabbi_eliezer INDEX = 147 }
+	kehillah_reading_notice_book_effect = { WORK = work_rashi_torah INDEX = 152 }
+	kehillah_reading_notice_book_effect = { WORK = work_seder_olam_rabbah INDEX = 158 }
+	kehillah_reading_notice_book_effect = { WORK = work_sifra INDEX = 171 }
+	kehillah_reading_notice_book_effect = { WORK = work_sifre_deuteronomy INDEX = 172 }
+	kehillah_reading_notice_book_effect = { WORK = work_sifre_numbers INDEX = 173 }
+	kehillah_reading_notice_book_effect = { WORK = work_tanhuma INDEX = 175 }
+	kehillah_reading_notice_book_effect = { WORK = work_targum_pseudo_jonathan INDEX = 178 }
+}
+
+kehillah_reading_notice_books_pshat_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_agron_david_al_fasi INDEX = 1 }
+	kehillah_reading_notice_book_effect = { WORK = work_ibn_ezra_torah INDEX = 124 }
+	kehillah_reading_notice_book_effect = { WORK = work_lekach_tov INDEX = 130 }
+	kehillah_reading_notice_book_effect = { WORK = work_orit INDEX = 144 }
+	kehillah_reading_notice_book_effect = { WORK = work_radak_shorashim INDEX = 149 }
+	kehillah_reading_notice_book_effect = { WORK = work_ramban_torah INDEX = 150 }
+	kehillah_reading_notice_book_effect = { WORK = work_rashi_torah INDEX = 152 }
+	kehillah_reading_notice_book_effect = { WORK = work_salmon_ben_jeroham_commentary INDEX = 155 }
+	kehillah_reading_notice_book_effect = { WORK = work_samaritan_pentateuch INDEX = 156 }
+	kehillah_reading_notice_book_effect = { WORK = work_samaritan_targum INDEX = 157 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_hamivhar INDEX = 164 }
+	kehillah_reading_notice_book_effect = { WORK = work_targum_jonathan INDEX = 176 }
+	kehillah_reading_notice_book_effect = { WORK = work_targum_onkelos INDEX = 177 }
+	kehillah_reading_notice_book_effect = { WORK = work_yefet_commentary INDEX = 184 }
+}
+
+kehillah_reading_notice_books_homiletics_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_genesis_rabbah INDEX = 120 }
+	kehillah_reading_notice_book_effect = { WORK = work_leviticus_rabbah INDEX = 132 }
+	kehillah_reading_notice_book_effect = { WORK = work_pesikta_derav_kahana INDEX = 145 }
+	kehillah_reading_notice_book_effect = { WORK = work_tanhuma INDEX = 175 }
+}
+
+kehillah_reading_notice_books_esoteric_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_hekhalot_rabbati INDEX = 122 }
+	kehillah_reading_notice_book_effect = { WORK = work_ibn_ezra_torah INDEX = 124 }
+	kehillah_reading_notice_book_effect = { WORK = work_ramban_torah INDEX = 150 }
+	kehillah_reading_notice_book_effect = { WORK = work_zohar INDEX = 189 }
+}
+
+kehillah_reading_notice_books_iyyun_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_kodashim INDEX = 105 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_moed INDEX = 106 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_nashim INDEX = 107 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_nezikin INDEX = 108 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_tahorot INDEX = 109 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_zeraim INDEX = 110 }
+	kehillah_reading_notice_book_effect = { WORK = work_mishnah INDEX = 140 }
+	kehillah_reading_notice_book_effect = { WORK = work_rabbenu_hananel INDEX = 148 }
+	kehillah_reading_notice_book_effect = { WORK = work_rashi_talmud INDEX = 151 }
+	kehillah_reading_notice_book_effect = { WORK = work_siponto_zeraim INDEX = 174 }
+	kehillah_reading_notice_book_effect = { WORK = work_tosafot INDEX = 182 }
+	kehillah_reading_notice_book_effect = { WORK = work_tosefta INDEX = 183 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_moed INDEX = 185 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_nashim INDEX = 186 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_nezikin INDEX = 187 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_zeraim INDEX = 188 }
+}
+
+kehillah_reading_notice_books_pesak_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_anan_sefer_hamitzvot INDEX = 2 }
+	kehillah_reading_notice_book_effect = { WORK = work_arbaah_turim INDEX = 3 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_kodashim INDEX = 105 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_moed INDEX = 106 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_nashim INDEX = 107 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_nezikin INDEX = 108 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_tahorot INDEX = 109 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_zeraim INDEX = 110 }
+	kehillah_reading_notice_book_effect = { WORK = work_eshkol_hakofer INDEX = 117 }
+	kehillah_reading_notice_book_effect = { WORK = work_halakhot_gedolot INDEX = 121 }
+	kehillah_reading_notice_book_effect = { WORK = work_hilkhot_harif INDEX = 123 }
+	kehillah_reading_notice_book_effect = { WORK = work_kitab_alanwar INDEX = 127 }
+	kehillah_reading_notice_book_effect = { WORK = work_levi_ben_yefet_mitzvot INDEX = 131 }
+	kehillah_reading_notice_book_effect = { WORK = work_machzor_vitry INDEX = 134 }
+	kehillah_reading_notice_book_effect = { WORK = work_maggid_mishneh INDEX = 135 }
+	kehillah_reading_notice_book_effect = { WORK = work_mekhilta INDEX = 136 }
+	kehillah_reading_notice_book_effect = { WORK = work_mishnah INDEX = 140 }
+	kehillah_reading_notice_book_effect = { WORK = work_mishneh_torah INDEX = 141 }
+	kehillah_reading_notice_book_effect = { WORK = work_or_zarua INDEX = 143 }
+	kehillah_reading_notice_book_effect = { WORK = work_responsa_maharam INDEX = 153 }
+	kehillah_reading_notice_book_effect = { WORK = work_responsa_rashba INDEX = 154 }
+	kehillah_reading_notice_book_effect = { WORK = work_seder_rav_amram INDEX = 159 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_hachinukh INDEX = 162 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_hamanhig INDEX = 163 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_hamivhar INDEX = 164 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_hasidim INDEX = 167 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_mitzvot_gadol INDEX = 168 }
+	kehillah_reading_notice_book_effect = { WORK = work_sifra INDEX = 171 }
+	kehillah_reading_notice_book_effect = { WORK = work_teezaza_sanbat INDEX = 179 }
+	kehillah_reading_notice_book_effect = { WORK = work_tosafot INDEX = 182 }
+	kehillah_reading_notice_book_effect = { WORK = work_yefet_commentary INDEX = 184 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_moed INDEX = 185 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_nashim INDEX = 186 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_nezikin INDEX = 187 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_zeraim INDEX = 188 }
+}
+
+kehillah_reading_notice_books_aggadah_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_kodashim INDEX = 105 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_moed INDEX = 106 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_nashim INDEX = 107 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_nezikin INDEX = 108 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_tahorot INDEX = 109 }
+	kehillah_reading_notice_book_effect = { WORK = work_bavli_zeraim INDEX = 110 }
+	kehillah_reading_notice_book_effect = { WORK = work_pirkei_derabbi_eliezer INDEX = 147 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_moed INDEX = 185 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_nashim INDEX = 186 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_nezikin INDEX = 187 }
+	kehillah_reading_notice_book_effect = { WORK = work_yerushalmi_zeraim INDEX = 188 }
+}
+
+kehillah_reading_notice_books_philosophy_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_chovot_halevavot INDEX = 111 }
+	kehillah_reading_notice_book_effect = { WORK = work_emunot_vedeot INDEX = 116 }
+	kehillah_reading_notice_book_effect = { WORK = work_etz_hayyim_karaite INDEX = 118 }
+	kehillah_reading_notice_book_effect = { WORK = work_galen_de_usu_partium INDEX = 119 }
+	kehillah_reading_notice_book_effect = { WORK = work_ibn_tibbon_moreh INDEX = 125 }
+	kehillah_reading_notice_book_effect = { WORK = work_kitab_alanwar INDEX = 127 }
+	kehillah_reading_notice_book_effect = { WORK = work_kuzari INDEX = 128 }
+	kehillah_reading_notice_book_effect = { WORK = work_mekor_hayyim INDEX = 137 }
+	kehillah_reading_notice_book_effect = { WORK = work_memar_marqah INDEX = 138 }
+	kehillah_reading_notice_book_effect = { WORK = work_milhamot_hashem INDEX = 139 }
+	kehillah_reading_notice_book_effect = { WORK = work_mishneh_torah INDEX = 141 }
+	kehillah_reading_notice_book_effect = { WORK = work_moreh_nevukhim INDEX = 142 }
+	kehillah_reading_notice_book_effect = { WORK = work_philo_allegorical INDEX = 146 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_haqabbalah INDEX = 165 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_yetzirah INDEX = 169 }
+	kehillah_reading_notice_book_effect = { WORK = work_theology_of_aristotle INDEX = 180 }
+}
+
+kehillah_reading_notice_books_tradition_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_emunot_vedeot INDEX = 116 }
+	kehillah_reading_notice_book_effect = { WORK = work_iggeret_rav_sherira INDEX = 126 }
+	kehillah_reading_notice_book_effect = { WORK = work_kuzari INDEX = 128 }
+	kehillah_reading_notice_book_effect = { WORK = work_moreh_nevukhim INDEX = 142 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_haberit INDEX = 161 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_haqabbalah INDEX = 165 }
+	kehillah_reading_notice_book_effect = { WORK = work_toldot_yeshu INDEX = 181 }
+}
+
+kehillah_reading_notice_books_devotion_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_avot_derabbi_natan INDEX = 104 }
+	kehillah_reading_notice_book_effect = { WORK = work_chovot_halevavot INDEX = 111 }
+	kehillah_reading_notice_book_effect = { WORK = work_defter INDEX = 112 }
+	kehillah_reading_notice_book_effect = { WORK = work_diwan_dunash INDEX = 113 }
+	kehillah_reading_notice_book_effect = { WORK = work_diwan_ibn_gabirol INDEX = 114 }
+	kehillah_reading_notice_book_effect = { WORK = work_diwan_samuel_hanagid INDEX = 115 }
+	kehillah_reading_notice_book_effect = { WORK = work_maalot_hamiddot INDEX = 133 }
+	kehillah_reading_notice_book_effect = { WORK = work_machzor_vitry INDEX = 134 }
+	kehillah_reading_notice_book_effect = { WORK = work_seder_rav_amram INDEX = 159 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_hasidim INDEX = 167 }
+	kehillah_reading_notice_book_effect = { WORK = work_zohar INDEX = 189 }
+}
+
+kehillah_reading_notice_books_mysticism_effect = {
+	kehillah_reading_notice_book_effect = { WORK = work_hekhalot_rabbati INDEX = 122 }
+	kehillah_reading_notice_book_effect = { WORK = work_mekor_hayyim INDEX = 137 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_habahir INDEX = 160 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_harazim INDEX = 166 }
+	kehillah_reading_notice_book_effect = { WORK = work_sefer_yetzirah INDEX = 169 }
+	kehillah_reading_notice_book_effect = { WORK = work_shiur_qomah INDEX = 170 }
+	kehillah_reading_notice_book_effect = { WORK = work_zohar INDEX = 189 }
 }
 
 # Every living Jewish rite. Global scope.

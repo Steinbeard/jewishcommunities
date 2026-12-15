@@ -1089,8 +1089,9 @@ def canon_view_lines(order, works):
       kehillah_lib_canon_masters_<flag>: scholars who have mastered it (the gate's count)."""
     out = ["", "# ---- the standing hover (character scope; 2026-12-13, canon_view_lines)."]
     # 2026-12-13 (Daniel: "Minhag Ashkenaz's Rabbinic Canon doctrine sets Torah as Divine"):
-    # the viewer rite's Canon doctrine, 1 Babylonian, 2 Land of Israel, 3 Scripture Alone,
-    # 4 Samaritan, 5 Orit, 6 Hekhalot; 0 none (a non-Jewish rite). The doctrine itself first; then the
+    # what sets the viewer rite's canon: the Rabbinic Canon doctrine, 1 Babylonian, 2 Land of
+    # Israel, 6 Chariot; or (2026-12-14) vanilla's Halakha Authority, 3 Toraic, 4 Samaritan,
+    # 5 Kohenimic (the Beta Israel); 0 none (a non-Jewish rite). The doctrine itself first; then the
     # old fallbacks for a rite without one (a save begun before it, a dynamic rite).
     out += [
         "kehillah_lib_canon_doctrine = {",
@@ -1098,9 +1099,6 @@ def canon_view_lines(order, works):
         "\tif = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_hekhalot_doctrine } } value = 6 }",
         "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_bavli_doctrine } } value = 1 }",
         "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_yerushalmi_doctrine } } value = 2 }",
-        "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_scripture_doctrine } } value = 3 }",
-        "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_samaritan_doctrine } } value = 4 }",
-        "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_orit_doctrine } } value = 5 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_minhag_yerushalmi_trigger = yes } } value = 2 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_bavli_trigger = yes } } value = 1 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_toric_trigger = yes } } value = 3 }",
@@ -2201,7 +2199,7 @@ def write_loc(order, works):
         elif w.get("year_text"):
             lines.append(f' kehillah_lib_year_text_{f}:0 "{w["year_text"]}"')
         else:
-            lines.append(f' kehillah_lib_year_text_{f}:0 "c. {w["year"]}"')
+            lines.append(f' kehillah_lib_year_text_{f}:0 "{w["year"]}"')
         lines.append(f' kehillah_lib_summary_{f}:0 "Work of {subject}"')
         if w.get("canon"):
             who_line = f"{w['credit']} {{who}}."

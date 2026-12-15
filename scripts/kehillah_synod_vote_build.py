@@ -32,18 +32,7 @@ def build():
         first_valid = {
             triggered_desc = { trigger = { scope:kehillah_synod_outcome = flag:no_quorum } desc = kehillah_synod.0103.desc.no_quorum }
             triggered_desc = { trigger = { scope:kehillah_synod_outcome = flag:failed } desc = kehillah_synod.0103.desc.failed }
-            triggered_desc = {
-                trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite scope:kehillah_synod_applied ?= yes }
-                desc = kehillah_synod_result_head_appointed
-            }
-            triggered_desc = {
-                trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite scope:kehillah_synod_nominee ?= { has_title = title:d_kehillah_gaonate exists = rite.head_of_rite rite.head_of_rite = this } }
-                desc = kehillah_synod_result_head_already
-            }
-            triggered_desc = {
-                trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite scope:kehillah_synod_nominee ?= { has_title = title:d_kehillah_gaonate } }
-                desc = kehillah_synod_result_head_unconfirmed
-            }
+            triggered_desc = { trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite } desc = kehillah_synod_result_head_retired }
             triggered_desc = { trigger = { scope:kehillah_synod_applied ?= yes } desc = kehillah_synod_result_enacted }
             desc = kehillah_synod_result_lapsed
         }
@@ -123,31 +112,6 @@ def build():
     marker = '\tdebug_log = "KEHILLAH_SYNOD: closing ruling captured"'
     if 'name = kehillah_synod_result_for' not in text:
         text = text.replace(marker, snapshot + marker, 1)
-    # Confirm both actual title ownership and native head-of-rite recognition.
-    head_old = '''\t\t\tscope:kehillah_synod_nominee = {
-\t\t\t\tcustom_tooltip = kehillah_synod_head_named_tt
-\t\t\t\tsave_scope_value_as = { name = kehillah_synod_applied value = yes }
-\t\t\t\thidden_effect = { kehillah_gaonate_grant_effect = yes }
-\t\t\t}
-\t\t\tkehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_synod_passed_greatness }'''
-    head_new = r'''
-            scope:kehillah_synod_nominee = {
-                hidden_effect = { kehillah_gaonate_grant_effect = yes }
-                if = {
-                    limit = { has_title = title:d_kehillah_gaonate exists = rite.head_of_rite rite.head_of_rite = this }
-                    save_scope_value_as = { name = kehillah_synod_applied value = yes }
-                    custom_tooltip = kehillah_synod_head_named_tt
-                    debug_log = "KEHILLAH_SYNOD: title and engine headship confirmed"
-                }
-                else = { custom_tooltip = kehillah_synod_head_unconfirmed_tt debug_log = "KEHILLAH_SYNOD: headship grant not confirmed" }
-            }
-            if = {
-                limit = { scope:kehillah_synod_applied ?= yes }
-                kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_synod_passed_greatness }
-            }'''
-    text = text.replace(head_old, head_new, 1)
-    text = text.replace('has_title = title:d_kehillah_gaonate rite.head_of_rite ?= this',
-                        'has_title = title:d_kehillah_gaonate exists = rite.head_of_rite rite.head_of_rite = this')
     # The sponsor's already-counted supporting vote also belongs in the activity log.
     sponsor = 'involved_activity ?= { set_variable = { name = kehillah_synod_takkanah value = $MOTION$ } }'
     text = text.replace(sponsor, '''involved_activity ?= {
@@ -201,14 +165,12 @@ kehillah_synod_rollcall_tooltip_effect = {
         'kehillah_synod_vote_against_log_title': 'A Vote Against',
         'kehillah_synod_vote_for_toast': '[kehillah_synod_voter.GetTitledFirstName] votes for the proposal',
         'kehillah_synod_vote_against_toast': '[kehillah_synod_voter.GetTitledFirstName] votes against the proposal',
-        'kehillah_synod_result_head_appointed': 'The motion carried. [kehillah_synod_nominee.GetTitledFirstName] has received the Gaonate and is now recognised as head of the rite. The appointment is already in effect. Open the rite’s page to see its Head of Rite; this is distinct from the faith’s religious head.',
-        'kehillah_synod_result_head_unconfirmed': 'The motion carried and [kehillah_synod_nominee.GetTitledFirstName] holds the Gaonate, but the game has not registered the nominee as head of the rite. The appointment could not be confirmed.',
-        'kehillah_synod_result_head_already': 'The motion carried. [kehillah_synod_nominee.GetTitledFirstName] already holds the Gaonate and is recognised as head of the rite, so no new appointment was needed.',
         'kehillah_synod_result_enacted': 'The motion carried and the ruling is already in effect.',
         'kehillah_synod_result_lapsed': 'The motion carried, but the proposal no longer met its requirements when the sitting closed. It was not enacted.',
         'kehillah_synod_result_tally': '\\n\\nFor: [ROOT.Char.MakeScope.Var(\'kehillah_synod_result_for\').GetValue|0]   Against: [ROOT.Char.MakeScope.Var(\'kehillah_synod_result_against\').GetValue|0]   Not cast: [ROOT.Char.MakeScope.Var(\'kehillah_synod_result_uncast\').GetValue|0]\\n\\nHover Record the ruling for the named roll call. Individual votes are also recorded in the activity log. As sponsor, the host’s vote supports the proposal.',
         'kehillah_synod.0103.a': 'Record the ruling.',
         'kehillah_synod_result_recorded_tt': 'Acknowledges the result. Valid rulings have already taken effect; this button does not grant the office.',
+        'kehillah_synod_result_head_retired': 'The motion lapses. The rite now recognizes its head automatically.',
         'kehillah_synod_roll_for_header': 'Voted for:',
         'kehillah_synod_roll_against_header': 'Voted against:',
         'kehillah_synod_roll_uncast_header': 'Did not cast a vote:',

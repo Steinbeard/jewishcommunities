@@ -1,0 +1,57 @@
+﻿namespace = kehillah_rite_head_debug
+
+# Existing saves: backfill the seat immediately and report recognized authority.
+kehillah_rite_head_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_refresh_rite_leadership_effect = yes
+		rite:minhag_yerushalmi ?= {
+			kehillah_save_rite_head_effect = { HEAD = kehillah_debug_jerusalem_head }
+		}
+		if = {
+			limit = {
+				scope:kehillah_debug_jerusalem_head ?= {
+					kehillah_cherem_authority_trigger = yes
+					kehillah_is_geonic_rite_head_trigger = yes
+				}
+			}
+			debug_log = "KEHILLAH YERUSHALMI HEAD: current Gaon has rite authority"
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "KEHILLAH YERUSHALMI HEAD: vacant or authority check failed" }
+	}
+}
+
+# List the effective officeholders and their Synod/Kallah authority.
+kehillah_rite_head_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_refresh_rite_leadership_effect = yes
+		religion:judaism_religion = {
+			every_faith = {
+				every_faith_rite = {
+					limit = { kehillah_has_managed_rite_leadership_trigger = yes }
+					clear_saved_scope = kehillah_debug_rite_head
+					save_scope_as = kehillah_debug_inspected_rite
+					kehillah_save_rite_head_effect = { HEAD = kehillah_debug_rite_head }
+					if = {
+						limit = { scope:kehillah_debug_rite_head ?= { kehillah_scholarly_rite_head_can_convene_trigger = yes } }
+						debug_log = "KEHILLAH RITE LEADERSHIP: scholarly head can convene Synods"
+					}
+					else_if = {
+						limit = { scope:kehillah_debug_rite_head ?= { kehillah_is_geonic_rite_head_trigger = yes } }
+						debug_log = "KEHILLAH RITE LEADERSHIP: Geonic head recognized"
+					}
+					else_if = {
+						limit = { exists = scope:kehillah_debug_rite_head }
+						debug_log = "KEHILLAH RITE LEADERSHIP: lay head recognized"
+					}
+					else = { debug_log = "KEHILLAH RITE LEADERSHIP: vacant" }
+					debug_log_scopes = yes
+				}
+			}
+		}
+	}
+}

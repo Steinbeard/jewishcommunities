@@ -82,61 +82,7 @@ kehillah_synod.0003 = {
 # ---------------------------------------------------------------------
 kehillah_synod.0005 = {
 	type = character_event
-	title = kehillah_synod.0005.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { kehillah_is_minhag_ashkenaz_trigger = yes }
-				desc = kehillah_synod.0005.desc.ashkenaz
-			}
-			desc = kehillah_synod.0005.desc.rabbinic
-		}
-	}
-	theme = learning
-
-	left_portrait = {
-		character = root
-		animation = reading
-	}
-
-	trigger = {
-		kehillah_head_of_rite_merit_trigger = yes
-	}
-
-	# Accept.
-	option = {
-		name = kehillah_synod.0005.a
-		if = {
-			limit = { kehillah_is_minhag_ashkenaz_trigger = yes }
-			custom_tooltip = kehillah_seek_head_of_rite_effect_rabbenu_tt
-		}
-		else = {
-			custom_tooltip = kehillah_seek_head_of_rite_effect_gaon_tt
-		}
-		hidden_effect = { kehillah_gaonate_grant_effect = yes }
-		ai_chance = {
-			base = 70
-			modifier = { add = -50 has_trait = humble }
-			modifier = { add = 30 has_trait = ambitious }
-			modifier = { add = 20 has_trait = arrogant }
-		}
-	}
-
-	# Decline in humility.
-	option = {
-		name = kehillah_synod.0005.b
-		add_piety = major_piety_gain
-		add_character_flag = {
-			flag = kehillah_declined_head_of_rite
-			years = kehillah_head_of_rite_declined_years
-		}
-		custom_tooltip = kehillah_synod.0005.b.tt
-		ai_chance = {
-			base = 30
-			modifier = { add = 60 has_trait = humble }
-			modifier = { add = 20 has_trait = content }
-		}
-	}
+	hidden = yes
 }
 
 # ---------------------------------------------------------------------
@@ -248,7 +194,7 @@ kehillah_synod.0100 = {
     }
     option = {
         name = kehillah_synod_authority
-        trigger = { OR = { kehillah_synod_can_propose_head_trigger = yes kehillah_synod_can_propose_herem_person_trigger = yes } }
+        trigger = { kehillah_synod_can_propose_herem_person_trigger = yes }
         custom_tooltip = kehillah_synod_authority_tt
         trigger_event = kehillah_synod.0110
         ai_chance = { base = 50 }
@@ -256,7 +202,7 @@ kehillah_synod.0100 = {
     option = {
         name = kehillah_synod_kind_none
         custom_tooltip = kehillah_synod_kind_none_tt
-        ai_chance = { base = 0 modifier = { add = 100 NOT = { kehillah_reform_any_motion_trigger = yes } NOT = { kehillah_synod_has_law_motion_trigger = yes } NOT = { kehillah_synod_can_propose_head_trigger = yes } NOT = { kehillah_synod_can_propose_herem_person_trigger = yes } } }
+        ai_chance = { base = 0 modifier = { add = 100 NOT = { kehillah_reform_any_motion_trigger = yes } NOT = { kehillah_synod_has_law_motion_trigger = yes } NOT = { kehillah_synod_can_propose_herem_person_trigger = yes } } }
     }
 }
 
@@ -286,57 +232,8 @@ kehillah_synod.0107 = {
 # ---------------------------------------------------------------------
 kehillah_synod.0108 = {
     type = character_event
-    title = kehillah_synod.0108.t
-    desc = kehillah_synod.0108.desc
-    theme = learning
-    trigger = { exists = involved_activity }
-    immediate = {
-        remove_variable = kehillah_synod_candidate_1
-        remove_variable = kehillah_synod_candidate_2
-        remove_variable = kehillah_synod_candidate_3
-        involved_activity = {
-            ordered_attending_character = {
-                limit = { kehillah_synod_head_candidate_trigger = { HOST = root } }
-                order_by = { value = 0 primary_title = { add = kehillah_head_of_rite_title_score_value } }
-                max = 3
-                check_range_bounds = no
-                if = { limit = { NOT = { exists = root.var:kehillah_synod_candidate_1 } } root = { set_variable = { name = kehillah_synod_candidate_1 value = prev } } }
-                else_if = { limit = { NOT = { exists = root.var:kehillah_synod_candidate_2 } } root = { set_variable = { name = kehillah_synod_candidate_2 value = prev } } }
-                else = { root = { set_variable = { name = kehillah_synod_candidate_3 value = prev } } }
-            }
-        }
-        var:kehillah_synod_candidate_1 ?= { save_scope_as = kehillah_synod_candidate_1 }
-        var:kehillah_synod_candidate_2 ?= { save_scope_as = kehillah_synod_candidate_2 }
-        var:kehillah_synod_candidate_3 ?= { save_scope_as = kehillah_synod_candidate_3 }
-    }
-
-    option = {
-        name = kehillah_synod_nominate_1
-        trigger = { exists = var:kehillah_synod_candidate_1 kehillah_synod_rite_headship_open_trigger = yes }
-        custom_tooltip = kehillah_synod_nominate_tt
-        involved_activity = { set_variable = { name = kehillah_synod_nominee value = root.var:kehillah_synod_candidate_1 } }
-        kehillah_synod_put_motion_effect = { MOTION = flag:head_of_rite }
-        ai_chance = { base = 50 }
-    }
-
-    option = {
-        name = kehillah_synod_nominate_2
-        trigger = { exists = var:kehillah_synod_candidate_2 kehillah_synod_rite_headship_open_trigger = yes }
-        custom_tooltip = kehillah_synod_nominate_tt
-        involved_activity = { set_variable = { name = kehillah_synod_nominee value = root.var:kehillah_synod_candidate_2 } }
-        kehillah_synod_put_motion_effect = { MOTION = flag:head_of_rite }
-        ai_chance = { base = 10 }
-    }
-
-    option = {
-        name = kehillah_synod_nominate_3
-        trigger = { exists = var:kehillah_synod_candidate_3 kehillah_synod_rite_headship_open_trigger = yes }
-        custom_tooltip = kehillah_synod_nominate_tt
-        involved_activity = { set_variable = { name = kehillah_synod_nominee value = root.var:kehillah_synod_candidate_3 } }
-        kehillah_synod_put_motion_effect = { MOTION = flag:head_of_rite }
-        ai_chance = { base = 10 }
-    }
-    option = { name = kehillah_synod_kind_back trigger_event = kehillah_synod.0110 ai_chance = { base = 0 } }
+    hidden = yes
+    immediate = { trigger_event = kehillah_synod.0110 }
 }
 
 # ---------------------------------------------------------------------
@@ -854,18 +751,7 @@ kehillah_synod.0103 = {
         first_valid = {
             triggered_desc = { trigger = { scope:kehillah_synod_outcome = flag:no_quorum } desc = kehillah_synod.0103.desc.no_quorum }
             triggered_desc = { trigger = { scope:kehillah_synod_outcome = flag:failed } desc = kehillah_synod.0103.desc.failed }
-            triggered_desc = {
-                trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite scope:kehillah_synod_applied ?= yes }
-                desc = kehillah_synod_result_head_appointed
-            }
-            triggered_desc = {
-                trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite scope:kehillah_synod_nominee ?= { has_title = title:d_kehillah_gaonate exists = rite.head_of_rite rite.head_of_rite = this } }
-                desc = kehillah_synod_result_head_already
-            }
-            triggered_desc = {
-                trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite scope:kehillah_synod_nominee ?= { has_title = title:d_kehillah_gaonate } }
-                desc = kehillah_synod_result_head_unconfirmed
-            }
+            triggered_desc = { trigger = { scope:kehillah_synod_takkanah = flag:head_of_rite } desc = kehillah_synod_result_head_retired }
             triggered_desc = { trigger = { scope:kehillah_synod_applied ?= yes } desc = kehillah_synod_result_enacted }
             desc = kehillah_synod_result_lapsed
         }
@@ -914,13 +800,6 @@ kehillah_synod.0110 = {
             check_range_bounds = no
             save_scope_as = kehillah_synod_herem_target
         }
-    }
-    option = {
-        name = kehillah_synod_kind_headship
-        trigger = { kehillah_synod_can_propose_head_trigger = yes }
-        custom_tooltip = kehillah_synod_headship_choice_tt
-        trigger_event = kehillah_synod.0108
-        ai_chance = { base = 50 }
     }
     option = {
         name = kehillah_synod_sanction_named

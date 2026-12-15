@@ -109,6 +109,24 @@ kehillah_reading_preview_one_method_effect = {
 		}
 		set_variable = { name = kehillah_reading_preview_chance_$METHOD$ value = { value = kehillah_lib_study_scheme_chance add = kehillah_study_chavrusa_bonus_value min = 0 max = 100 } }
 		set_variable = { name = kehillah_reading_preview_aid_$METHOD$ value = kehillah_reading_current_aid }
+		# 2026-12-13 (Daniel: specific values, not descriptions): the four chance
+		# groups of the Study button, the partner's bonus, and what the limits cut.
+		set_variable = { name = kehillah_reading_preview_g1_$METHOD$ value = kehillah_reading_current_chance_g1 }
+		set_variable = { name = kehillah_reading_preview_g2_$METHOD$ value = kehillah_reading_current_chance_g2 }
+		set_variable = { name = kehillah_reading_preview_g3_$METHOD$ value = kehillah_reading_current_chance_g3 }
+		set_variable = { name = kehillah_reading_preview_g4_$METHOD$ value = kehillah_reading_current_chance_g4 }
+		set_variable = { name = kehillah_reading_preview_partner_$METHOD$ value = kehillah_study_chavrusa_bonus_value }
+		set_variable = {
+			name = kehillah_reading_preview_limit_$METHOD$
+			value = {
+				value = var:kehillah_reading_preview_chance_$METHOD$
+				subtract = var:kehillah_reading_preview_g1_$METHOD$
+				subtract = var:kehillah_reading_preview_g2_$METHOD$
+				subtract = var:kehillah_reading_preview_g3_$METHOD$
+				subtract = var:kehillah_reading_preview_g4_$METHOD$
+				subtract = var:kehillah_reading_preview_partner_$METHOD$
+			}
+		}
 		remove_variable = kehillah_study_chavrusa
 	}
 }
@@ -117,34 +135,42 @@ kehillah_reading_clear_preview_effect = {
 	remove_variable = kehillah_reading_preview_default
 	remove_variable = kehillah_reading_preview_solo
 	remove_variable = kehillah_reading_preview_partner
-	remove_variable = kehillah_reading_preview_chance_1
-	remove_variable = kehillah_reading_preview_chance_2
-	remove_variable = kehillah_reading_preview_chance_3
-	remove_variable = kehillah_reading_preview_chance_4
-	remove_variable = kehillah_reading_preview_chance_5
-	remove_variable = kehillah_reading_preview_chance_6
-	remove_variable = kehillah_reading_preview_chance_7
-	remove_variable = kehillah_reading_preview_chance_8
-	remove_variable = kehillah_reading_preview_chance_9
-	remove_variable = kehillah_reading_preview_chance_10
-	remove_variable = kehillah_reading_preview_chance_11
-	remove_variable = kehillah_reading_preview_aid_1
-	remove_variable = kehillah_reading_preview_aid_2
-	remove_variable = kehillah_reading_preview_aid_3
-	remove_variable = kehillah_reading_preview_aid_4
-	remove_variable = kehillah_reading_preview_aid_5
-	remove_variable = kehillah_reading_preview_aid_6
-	remove_variable = kehillah_reading_preview_aid_7
-	remove_variable = kehillah_reading_preview_aid_8
-	remove_variable = kehillah_reading_preview_aid_9
-	remove_variable = kehillah_reading_preview_aid_10
-	remove_variable = kehillah_reading_preview_aid_11
+	kehillah_reading_clear_one_preview_effect = { METHOD = 1 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 2 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 3 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 4 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 5 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 6 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 7 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 8 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 9 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 10 }
+	kehillah_reading_clear_one_preview_effect = { METHOD = 11 }
 }
 
-# Option tooltip: the previewed chance, the strongest aid, the suggested
-# method, a reading already mastered, and how the reader's background bears.
+kehillah_reading_clear_one_preview_effect = {
+	remove_variable = kehillah_reading_preview_chance_$METHOD$
+	remove_variable = kehillah_reading_preview_aid_$METHOD$
+	remove_variable = kehillah_reading_preview_g1_$METHOD$
+	remove_variable = kehillah_reading_preview_g2_$METHOD$
+	remove_variable = kehillah_reading_preview_g3_$METHOD$
+	remove_variable = kehillah_reading_preview_g4_$METHOD$
+	remove_variable = kehillah_reading_preview_partner_$METHOD$
+	remove_variable = kehillah_reading_preview_limit_$METHOD$
+}
+
+# Option tooltip: the previewed chance and its four groups in numbers, the
+# depth step, the strongest aid, the suggested method, a reading already mastered.
 kehillah_reading_method_option_tt_effect = {
 	custom_tooltip = kehillah_reading_option_chance_$METHOD$
+	# 2026-12-13 (Daniel: specific values, not descriptions). Replaces the
+	# "your background suits / works against" lines: the same terms, as numbers.
+	if = { limit = { NOT = { var:kehillah_reading_preview_g1_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g1_$METHOD$ }
+	if = { limit = { NOT = { var:kehillah_reading_preview_g2_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g2_$METHOD$ }
+	if = { limit = { NOT = { var:kehillah_reading_preview_g3_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g3_$METHOD$ }
+	if = { limit = { NOT = { var:kehillah_reading_preview_g4_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g4_$METHOD$ }
+	if = { limit = { has_variable = kehillah_reading_preview_partner_$METHOD$ var:kehillah_reading_preview_partner_$METHOD$ > 0 } custom_tooltip = kehillah_reading_option_partner_$METHOD$ }
+	if = { limit = { NOT = { var:kehillah_reading_preview_limit_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_limit_$METHOD$ }
 	# 2026-12-12: on a core text, the step of depth this course tries for.
 	if = {
 		limit = { kehillah_current_reading_core_trigger = yes }
@@ -163,8 +189,6 @@ kehillah_reading_method_option_tt_effect = {
 	else_if = { limit = { var:kehillah_reading_preview_aid_$METHOD$ ?= 2 } custom_tooltip = kehillah_reading_option_aid_mastered }
 	else_if = { limit = { var:kehillah_reading_preview_aid_$METHOD$ ?= 1 } custom_tooltip = kehillah_reading_option_aid_copy }
 	else = { custom_tooltip = kehillah_reading_option_aid_none }
-	if = { limit = { kehillah_reading_affinity_$NAME$ >= 8 } custom_tooltip = kehillah_reading_option_fit_good }
-	else_if = { limit = { kehillah_reading_affinity_$NAME$ < 0 } custom_tooltip = kehillah_reading_option_fit_poor }
 	if = { limit = { var:kehillah_reading_preview_default ?= $METHOD$ } custom_tooltip = kehillah_reading_option_suggested }
 	# 2026-12-12: on a core text a known reading goes deeper; the depth line says so.
 	if = {

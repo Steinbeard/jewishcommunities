@@ -145,6 +145,93 @@ def known_trigger(method):
     return f"kehillah_reading_known_{method}_trigger = yes"
 
 
+def write_reading_notices(methods, carry, authored, effects, loc):
+    # Snapshot the contributors only when a rite changes state. The scholar
+    # count is uncapped, while the recognition score still caps its weight.
+    book_keys = sorted(set(authored).union(*carry.values()))
+    book_ids = {key: index for index, key in enumerate(book_keys, 1)}
+    effects += [
+        "kehillah_reading_notice_book_effect = {",
+        "\tif = {",
+        "\t\tlimit = { kehillah_lib_available_$WORK$_trigger = yes kehillah_lib_rite_standing_$WORK$ >= 5 }",
+        "\t\tchange_local_variable = { name = kr_notice_books add = 1 }",
+        "\t\tif = {",
+        "\t\t\tlimit = { kehillah_lib_rite_standing_$WORK$ > local_var:kr_notice_tier }",
+        "\t\t\tset_local_variable = { name = kr_notice_tier value = kehillah_lib_rite_standing_$WORK$ }",
+        "\t\t\tsave_scope_value_as = { name = kr_notice_book value = $INDEX$ }",
+        "\t\t}",
+        "\t}",
+        "}", "",
+        "kehillah_reading_notice_effect = {",
+        "\tset_local_variable = { name = kr_notice_books value = 0 }",
+        "\tset_local_variable = { name = kr_notice_tier value = 0 }",
+        "\tset_local_variable = { name = kr_notice_scholars value = 0 }",
+        "\tevery_in_global_list = {",
+        "\t\tvariable = kehillah_reading_masters_$M$",
+        "\t\tlimit = { is_alive = yes rite ?= scope:kehillah_reading_changed_rite }",
+        "\t\tchange_local_variable = { name = kr_notice_scholars add = 1 }",
+        "\t}",
+        "\tkehillah_reading_notice_books_$M$_effect = yes",
+        "\tkehillah_reading_notice_authored_effect = { METHOD = $METHOD$ }",
+        "\tsave_scope_value_as = { name = kr_notice_scholars value = local_var:kr_notice_scholars }",
+        "\tsave_scope_value_as = { name = kr_notice_books value = local_var:kr_notice_books }",
+        "\tsave_scope_value_as = { name = kr_notice_tier value = local_var:kr_notice_tier }",
+        "\tsave_scope_value_as = { name = kr_notice_state value = local_var:kr_new }",
+        "\tevery_player = {",
+        "\t\tlimit = { rite ?= scope:kehillah_reading_changed_rite }",
+        "\t\tif = { limit = { local_var:kr_new > local_var:kr_old } kehillah_reading_send_notice_effect = { M = $M$ DIR = rise } }",
+        "\t\telse = { kehillah_reading_send_notice_effect = { M = $M$ DIR = fall } }",
+        "\t}",
+        "}", "",
+        "kehillah_reading_send_notice_effect = {",
+        "\tsend_interface_message = {",
+        "\t\ttype = msg_kehillah_reading_$DIR$",
+        "\t\ttitle = kehillah_reading_notice_$DIR$_$M$",
+        "\t\tdesc = {",
+    ]
+    for state in range(4):
+        effects.append(f"\t\t\ttriggered_desc = {{ trigger = {{ scope:kr_notice_state = {state} }} desc = kehillah_reading_notice_$M$_state_{state} }}")
+    effects += [
+        "\t\t\tdesc = kehillah_reading_notice_scholars",
+        "\t\t\ttriggered_desc = { trigger = { scope:kr_notice_books > 0 } desc = kehillah_reading_notice_books }",
+        "\t\t}",
+        "\t}",
+        "}", "",
+    ]
+    effects.append("kehillah_reading_notice_authored_effect = {")
+    for key in authored:
+        effects.append(f"\tif = {{ limit = {{ global_var:kehillah_wk_{key}_reading ?= $METHOD$ }} kehillah_reading_notice_book_effect = {{ WORK = {key} INDEX = {book_ids[key]} }} }}")
+    effects += ["}", ""]
+
+    rite = "[ROOT.Char.GetRite.GetNameNoTooltip]"
+    for method, (_, label) in methods.items():
+        name = "Midrashic Interpretation" if method == "midrash" else label
+        subject = (
+            "Midrashic study of #tooltip:kehillah_lib_tt_work_tanakh_torah #L Torah#!#!"
+            if method == "midrash" else name
+        )
+        loc += [
+            f' kehillah_reading_notice_rise_{method}:0 "{name} Gains Status in {rite}"',
+            f' kehillah_reading_notice_fall_{method}:0 "{name} Loses Status in {rite}"',
+        ]
+        for state, state_name in enumerate(STATE_NAME):
+            loc.append(f' kehillah_reading_notice_{method}_state_{state}:0 "{subject} is now {state_name} in the rite."')
+        effects.append(f"kehillah_reading_notice_books_{method}_effect = {{")
+        for key in carry.get(method, ()):
+            effects.append(f"\tkehillah_reading_notice_book_effect = {{ WORK = {key} INDEX = {book_ids[key]} }}")
+        effects += ["}", ""]
+
+    book = "Localize(Concatenate('kehillah_reading_notice_book_', IntToString(FixedPointToInt(SCOPE.GetValue('kr_notice_book')))))"
+    tier = "Localize(Concatenate('KEHILLAH_STANDING_', IntToString(FixedPointToInt(SCOPE.GetValue('kr_notice_tier')))))"
+    loc += [
+        ' message_filter_kehillah_reading_milestone:0 "Rite Reading Milestones"',
+        ' message_filter_kehillah_reading_milestone_desc:0 "A reading method gains or loses status in your rite."',
+        ' kehillah_reading_notice_scholars:0 "\\nLiving scholars in the rite who have mastered it: [SCOPE.GetValue(\'kr_notice_scholars\')|0]"',
+        f' kehillah_reading_notice_books:0 "\\nSupporting works: [SCOPE.GetValue(\'kr_notice_books\')|0], including [{book}] ([{tier}])."',
+    ]
+    loc += [f' kehillah_reading_notice_book_{index}:0 "$kehillah_lib_name_{key}$"' for key, index in book_ids.items()]
+
+
 def write_traditions(methods, profiles, works, order, values, triggers, effects, loc, custom, header):
     assert set(FAMILY) == set(methods) == set(SHORT_NAME)
     assert all(key in works for key in PRIMARY), [k for k in PRIMARY if k not in works]
@@ -192,7 +279,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     effects += ["", "# ---- Reading traditions: rite scope. SILENT = yes at game start (no hysteresis, no toasts). ----",
                 "kehillah_reading_update_rite_states_effect = {"]
     for method in methods:
-        effects += [f"\tkehillah_reading_update_one_state_effect = {{ M = {method} SILENT = $SILENT$ }}"]
+        effects += [f"\tkehillah_reading_update_one_state_effect = {{ M = {method} METHOD = {ids[method]} SILENT = $SILENT$ }}"]
     effects += ["}", ""]
     # One reading: score, doctrine cap, hysteresis, then a toast to the rite's players on change.
     effects += ["kehillah_reading_update_one_state_effect = {",
@@ -226,10 +313,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "\tif = {",
                 "\t\tlimit = { NOT = { always = $SILENT$ } NOT = { local_var:kr_new = local_var:kr_old } }",
                 "\t\tsave_scope_as = kehillah_reading_changed_rite",
-                "\t\tevery_player = {",
-                "\t\t\tlimit = { rite ?= scope:kehillah_reading_changed_rite }",
-                "\t\t\tif = { limit = { local_var:kr_new > local_var:kr_old } kehillah_reading_toast_effect = { M = $M$ DIR = rise } }",
-                "\t\t\telse = { kehillah_reading_toast_effect = { M = $M$ DIR = fall } }",
+                "\t\tif = {",
+                "\t\t\tlimit = { any_player = { rite ?= scope:kehillah_reading_changed_rite } }",
+                "\t\t\tkehillah_reading_notice_effect = { M = $M$ METHOD = $METHOD$ }",
                 "\t\t}",
                 "\t}",
                 "}", ""]
@@ -242,19 +328,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             cap.append("NOT = { rite_has_tenet = tenet_esotericism }")
         body = ("always = no" if not cap else cap[0] if len(cap) == 1 else "OR = { " + " ".join(cap) + " }")
         triggers += [f"kehillah_reading_doctrine_caps_{method}_trigger = {{ {body} }}"]
-    # Choose the new state's description before sending the toast.
-    effects += ["# Scope: a player whose rite's reading changed. local_var:kr_new is the new state.",
-                "kehillah_reading_toast_effect = {"]
-    for state in range(4):
-        branch = "if" if state == 0 else "else_if"
-        effects += [f"\t{branch} = {{ limit = {{ local_var:kr_new = {state} }} "
-                    f"kehillah_reading_send_toast_effect = {{ M = $M$ DIR = $DIR$ STATE = {state} }} }}"]
-    effects += ["}", "", "kehillah_reading_send_toast_effect = {",
-                "\tsend_interface_toast = {",
-                "\t\ttype = event_toast_text_neutral",
-                "\t\ttitle = kehillah_reading_toast_$DIR$_$M$",
-                "\t\tdesc = kehillah_reading_toast_state_$STATE$",
-                "\t}", "}", ""]
+    write_reading_notices(methods, carry, authored, effects, loc)
     effects += ["# Every living Jewish rite. Global scope.",
                 "kehillah_reading_update_all_rites_effect = {",
                 "\treligion:judaism_religion = {",
@@ -538,7 +612,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         loc += [f' kehillah_reading_tip_{number * 10 + 1}:0 "{head}"',
                 f' kehillah_reading_tip_{number * 10 + 2}:0 "{head}\\n\\nYou have #high mastered#! this reading."',
                 f' kehillah_reading_tip_{number * 10 + 3}:0 "{head}\\n\\nYou learned it, but your present rite does not hold it."',
-                f' kehillah_reading_tip_{number * 10 + 4}:0 "{head}\\n\\n#weak Opens when your rite recognises {name}, or when you master a book that carries it.#!"']
+                f' kehillah_reading_tip_{number * 10 + 4}:0 "#T {name}: Locked#!"']
         for d in range(1, 6):
             loc += [f' kehillah_study_deepest_{number * 10 + d}:0 "Deepest in {name}: #high {depth_word[d]}#!"',
                     f' kehillah_reading_short_{number * 10 + d}:0 "{name} {d}"']
@@ -572,7 +646,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 f' kehillah_pip_tt_{k * 10 + 2}:0 "#T {w}#!\\nYou reached it first in your rite."',
                 f' kehillah_pip_tt_{k * 10 + 3}:0 "#T {w}#!\\nKnown in your rite. A teacher of your rite who reached it can teach it."',
                 f' kehillah_pip_tt_{k * 10 + 4}:0 "#T {w}#!\\nNot reached in your rite. Reached in another rite of your faith: "',
-                f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nNo one of your rite has reached it yet. Studying for it carries the frontier penalty."']
+                f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nNo one of your rite has reached it yet. Studying for it carries a #N -[GetPlayer.MakeScope.ScriptValue(\'kehillah_depth_frontier_penalty\')|0]%#! frontier penalty."']
     loc += [' KEHILLAH_PIP_TT_END:0 "."']
     # The depth part of the tooltip on a core text: depth * 100 + frontier * 10 + received.
     for d in range(0, 6):
@@ -659,9 +733,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 f' kehillah_reading_name_{number * 10 + 2}:0 "@check_icon!#{fmt} {SHORT_NAME[method]}#!"',
                 f' kehillah_reading_name_{number * 10 + 3}:0 "@check_icon!#weak;italic {SHORT_NAME[method]}#!"',
                 f' kehillah_reading_name_{number * 10 + 4}:0 "#weak {SHORT_NAME[method]}#!"',
-                f' kehillah_reading_family_{method}:0 "{FAMILY_NAME[FAMILY[method]]}"',
-                f' kehillah_reading_toast_rise_{method}:0 "{label} gains ground in your rite"',
-                f' kehillah_reading_toast_fall_{method}:0 "{label} loses ground in your rite"']
+                f' kehillah_reading_family_{method}:0 "{FAMILY_NAME[FAMILY[method]]}"']
     for state, label in enumerate(STATE_NAME):
         loc += [f' kehillah_reading_state_name_{state}:0 "{label}"']
     # Family icons: one tooltip per slot code (reading x state).
@@ -698,11 +770,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             ' KEHILLAH_LIB_READINGS_NONE:0 "#weak None open to you yet#!"',
             ' KEHILLAH_LIB_READINGS_NONE_TT:0 "This work offers no [kehillah_reading|E] you can study yet. A reading opens when your rite holds it as [kehillah_reading_recognized|E] or when you have learned it by mastering another book that carries it, and when this book has enough [kehillah_book_standing|E] in your rite to carry it."',
             ' KEHILLAH_LIB_READING_FRACTION_TT:0 "Readings of this work you have mastered, of those open to you."']
-    loc += [' kehillah_reading_toast_state_0:0 "This reading is now Unknown in your rite. Your rite no longer grants access to study through it."',
-            ' kehillah_reading_toast_state_1:0 "This reading is now Emerging in your rite. At this standing, study access usually comes from personal knowledge of the method."',
-            ' kehillah_reading_toast_state_2:0 "This reading is now Recognized. Anyone in your rite can use it to study eligible works."',
-            ' kehillah_reading_toast_state_3:0 "This reading is now Normative. It is an established practice in your rite, and anyone in the rite can use it to study eligible works."',
-            ' KEHILLAH_LIB_ROW_READINGS:0 "Readings"',
+    loc += [' KEHILLAH_LIB_ROW_READINGS:0 "Readings"',
             ' KEHILLAH_LIB_ROW_READINGS_TT:0 "The ways this work can be read: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet. Hover a name for its reading. See [kehillah_reading|E]."']
 
     write_debug_window(methods, carry, ids, values, effects, loc)

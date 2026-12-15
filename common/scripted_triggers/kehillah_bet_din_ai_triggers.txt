@@ -9,11 +9,28 @@
 # to the activity there without travel.
 kehillah_bet_din_ai_can_convene_trigger = {
 	is_ai = yes
-	kehillah_can_convene_bet_din_trigger = yes
+	OR = {
+		kehillah_can_convene_bet_din_trigger = yes
+		AND = {
+			kehillah_bet_din_synod_intent_valid_trigger = yes
+			kehillah_no_crisis_blocks_hosting_trigger = yes
+			is_imprisoned = no
+			NOT = { exists = involved_activity }
+			NOT = { is_activity_type_on_cooldown = activity_kehillah_bet_din_conference }
+		}
+	}
 	NOT = { has_character_flag = kehillah_bet_din_ai_recently_convened }
 	is_travelling = no
-	exists = domicile
-	location = domicile.domicile_location
+	OR = {
+		AND = {
+			is_landed = yes
+			NOT = { government_has_flag = government_is_kehillah }
+		}
+		AND = {
+			exists = domicile
+			location = domicile.domicile_location
+		}
+	}
 }
 
 # A landed AI who can plan a Sitting on a community's behalf. Scope: the
@@ -34,9 +51,8 @@ kehillah_bet_din_stand_in_trigger = {
 # sitting, because set_activity_intent errors on an invalid intent.
 # KEEP IN STEP WITH THAT INTENT. Scope: the host.
 kehillah_bet_din_synod_intent_valid_trigger = {
-	government_has_flag = government_is_kehillah
 	NOT = { kehillah_is_sanhedrin_head_trigger = yes }
-	kehillah_synod_greatness_gate_trigger = yes
+	kehillah_scholarly_rite_head_can_convene_trigger = yes
 	kehillah_synod_region_has_quorum_trigger = yes
 	kehillah_synod_has_open_takkanah_trigger = yes
 	NOT = { has_variable = kehillah_synod_cooldown }
