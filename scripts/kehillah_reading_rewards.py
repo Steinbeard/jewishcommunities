@@ -61,6 +61,44 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
         parts = [f"kehillah_reading_{key}_{m}_depth" for key, profile in profiles.items() if is_target(key) and m in profile]
         values += [f"kehillah_reading_strength_{m} = {{", "\tvalue = 0", *[f"\tadd = {p}" for p in parts], "}"]
 
+    # ---- Stage 5 (F2): why a reading is open, for the track tooltip ----
+    # kehillah_reading_why_id_<id> (character scope): 0 not open; 1+i the rite holds tenet i of
+    # FAVOURED_BY[m]; 10 the rite holds it as a base reading; 20+i he holds tenet i himself;
+    # 30 learned from a teacher, 31 from a book, 32 learned otherwise (a sacred text, a save).
+    # The tooltip reads kehillah_reading_why_<id * 100 + code>.
+    from kehillah_reading_traditions import FAVOURED_BY, SHORT_NAME
+    values += ["", "# Character scope: why a reading is open to him, for the track tooltip (study rework F2).",
+               "kehillah_reading_why_id_0 = { value = 0 }"]
+    effects += ["", "# Reader scope: note where he learned reading ID (KIND = book or teacher), for the track",
+                "# tooltip (study rework F2).", "kehillah_reading_note_source_effect = {"]
+    for m, n in ids.items():
+        tenets = FAVOURED_BY.get(m, ())
+        values += [f"kehillah_reading_why_id_{n} = {{", "\tvalue = 0", f"\tif = {{ limit = {{ kehillah_reading_known_{m}_trigger = yes }}"]
+        chain = "if"
+        for i, tenet in enumerate(tenets):
+            values += [f"\t\t{chain} = {{ limit = {{ rite ?= {{ rite_has_tenet = {tenet} }} kehillah_reading_rite_state_{m} >= 3 }} value = {1 + i} }}"]
+            chain = "else_if"
+        values += [f"\t\t{chain} = {{ limit = {{ kehillah_reading_rite_state_{m} >= 2 }} value = 10 }}"]
+        for i, tenet in enumerate(tenets):
+            values += [f"\t\telse_if = {{ limit = {{ has_personal_tenet = {tenet} }} value = {20 + i} }}"]
+        values += [f"\t\telse_if = {{ limit = {{ has_variable = kehillah_reading_teacher_{m} }} value = 30 }}",
+                   f"\t\telse_if = {{ limit = {{ has_variable = kehillah_reading_book_{m} }} value = 31 }}",
+                   "\t\telse = { value = 32 }", "\t}", "}"]
+        effects += [f"\t{'if' if n == 1 else 'else_if'} = {{ limit = {{ $ID$ = {n} }} set_variable = {{ name = kehillah_reading_$KIND$_{m} value = yes }} }}"]
+        name = f"[kehillah_reading_{m}|E]"
+        base = n * 100
+        loc += [f' kehillah_reading_why_{base}:0 ""']
+        for i, tenet in enumerate(tenets):
+            link = f"[GetDoctrine('{tenet}').GetName( GetPlayer.GetFaith )]"
+            loc += [f' kehillah_reading_why_{base + 1 + i}:0 "\\nOpen: your rite holds {link}, which favours {name}."',
+                    f' kehillah_reading_why_{base + 20 + i}:0 "\\nOpen: you hold {link}, which favours {name}."']
+        loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: your rite holds {name}, a base reading of its tradition."',
+                f' kehillah_reading_why_{base + 30}:0 "\\nOpen: you learned {name} from your teacher."',
+                f' kehillah_reading_why_{base + 31}:0 "\\nOpen: you learned {name} from a book."',
+                f' kehillah_reading_why_{base + 32}:0 "\\nOpen: you have learned {name}."']
+    effects += ["}"]
+    loc += [' kehillah_reading_why_0:0 ""']
+
     # ---- E2: pips per family, and the modifier ----
     values += ["", "# Reader scope: total depth in each reading family's core tracks (study rework E2)."]
     effects += ["", "# Reader scope: set the reading-family modifiers from the reader's pips (study rework E2).",

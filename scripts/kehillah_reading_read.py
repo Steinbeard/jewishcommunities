@@ -152,6 +152,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
           "\toption = {", "\t\tname = kehillah_reading_read.0001.a",
           "\t\ttrigger = { kehillah_read_offer_opposed_trigger = no }",
           "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_read_offer }",
+          "\t\tkehillah_reading_note_source_effect = { ID = var:kehillah_read_offer KIND = book }",
           "\t\tcustom_tooltip = kehillah_reading_read_learn_tt", "\t}"]
     def tenet_options(var="kehillah_read_offer", kind="read"):
         out = []
@@ -164,6 +165,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
                     "\t\t\tis_playable_character = yes", f"\t\t\tNOT = {{ has_personal_tenet = {tenet} }}",
                     f"\t\t\tNOT = {{ rite ?= {{ rite_has_tenet = {tenet} }} }}", "\t\t}",
                     f"\t\tkehillah_reading_know_by_id_effect = {{ ID = var:{var} }}",
+                    f"\t\tkehillah_reading_note_source_effect = {{ ID = var:{var} KIND = {'book' if kind == 'read' else 'teacher'} }}",
                     f"\t\tcustom_tooltip = kehillah_reading_{kind}_learn_tt",
                     f"\t\tif = {{ limit = {{ NOT = {{ knows_tenet = {tenet} }} }} add_known_tenet = {tenet} }}",
                     f"\t\tkehillah_minds_adopt_tenet_effect = {{ TENET = {tenet} }}",
@@ -196,6 +198,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
            "\toption = {", "\t\tname = kehillah_reading_read.0003.a",
            "\t\ttrigger = { kehillah_teach_offer_opposed_trigger = no }",
            "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_teach_offer }",
+           "\t\tkehillah_reading_note_source_effect = { ID = var:kehillah_teach_offer KIND = teacher }",
            "\t\tcustom_tooltip = kehillah_reading_teach_learn_tt", "\t}",
            *tenet_options("kehillah_teach_offer", "teach"),
            "\toption = { name = kehillah_reading_read.0003.b }",

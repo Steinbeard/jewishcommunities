@@ -856,3 +856,61 @@ Source-checked and xTiger-clean (no new reports). Not live-tested.
    one read. `event kread.4` (twenty reads for your faith), then `event kread.5`: +1 fervour and a
    line in the faith's fervour history; `debug.log` shows the before and after.
 4. `error.log` stays clean through the course, the event and the pulse.
+
+### Stage 5, part 1: the book card and the track tooltip (2026-12-15)
+
+Source-checked and xTiger-clean (no new reports). The script tests fail exactly as on the previous
+commit (12, none in this work). Not live-tested. This is GUI work, so the checklist matters more
+than usual.
+
+**Built:**
+- **A concept for each reading** (`kehillah_reading_<m>`, under Reading). Every reading named in
+  the new text links to it: its family and a one-line description.
+- **"When read" on the book card** (`gui/kehillah_domicile_library.gui`, `kehillah_book_card`).
+  An unread book lists:
+  - its study bonuses as sizes, e.g. "Large bonus to studying the Torah through Peshat"
+    (`kehillah_book_gives_<work>`);
+  - what a first Read pays, shown by the game itself from the reward effect (a never-executed
+    scripted GUI per work, `kehillah_book_when_read_<work>`, through BuildTooltip).
+
+  With a copy on your shelf, a line says half of the study bonuses already apply. A Read book
+  shows "Read ✓"; its hover lists what lasts, the study bonuses.
+- **Why a track is open** (F2 block 2). Each track tooltip has an "Open:" line naming the source:
+  - your rite's tenet that favours it (linked);
+  - your rite's base reading;
+  - your own tenet;
+  - learned from your teacher, or from a book.
+
+  The Read and teacher events record which (`kehillah_reading_note_source_effect`).
+- **A closed track names every route in.** For example: "To open Sod: read a book that teaches it
+  (Ramban on the Torah), study under a teacher who has it, or take up Esotericism, yourself or as
+  a rite." An opposed track says only that the tradition rejects it, since no route opens it.
+- **The reach language is gone.** "A teacher or commentary that reaches Versed" became one "Helps"
+  line: commentaries on this book, other books of its family, your rebbe, and a tenet that favours
+  it.
+- **Rebbe rows** in the track tooltip put the name on its own line, with his depth and where he
+  is below it, so "Rav Isaac of Kehillah of Wo…" no longer cuts off.
+
+**Left for stage 5, part 2:**
+- the core-text card's size line ("Your books give you a large bonus to Midrash"), and its
+  breakdown on hover;
+- block 3: depth as "1 of 5", the next step's chance per track, and the frontier holder's name;
+- naming the actual book or teacher a reading was learned from (only the kind is shown now);
+- F3: the completion event built from parts, and the mid-course study events.
+
+**Checklist:**
+1. Hover Rashi on the Torah (unread, not held): "When read" lists a large Peshat and a medium
+   Midrash bonus on the Torah. Its Read rewards, if any, show below in the game's own format.
+2. Hover a book on your shelf but unread: "On your shelf now: half of these study bonuses." Hover
+   one you have Read: "Read ✓", and its hover lists the bonuses under "What it gives you".
+3. Hover Sefer Yetzirah unread: "When read" shows the Mystic trait (or Mystic XP) and the Sod
+   bonus.
+4. Hover the Torah's Peshat track (Ashkenaz): "Open: your rite holds Peshat, a base reading of its
+   tradition." Sod without Esotericism shows the "To open Sod" sentence.
+5. As a Karaite, the Torah's Midrash track: only "The rite's tradition rejects Midrash."
+6. Learn a reading through the Read event, then hover its track: "Open: you learned … from a
+   book."
+7. Rebbe rows in a core track's tooltip: full name on one line, nothing cut off.
+8. The reading names in the new text are links, and their tooltips show the family and
+   description.
+9. `error.log` stays clean after hovering cards and tracks (tooltip-only errors flood here first).

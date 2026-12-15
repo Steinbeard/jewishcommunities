@@ -673,10 +673,11 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                     lines.append(f"Received from a teacher: #V {depth_word[r]}#!")
                 if d >= 5:
                     lines.append("#weak Nothing deeper remains in this reading.#!")
+                # 2026-12-14 study rework (F2): commentaries no longer have a reach.
                 elif f and d >= f:
-                    lines.append(f"#weak Would help: a teacher or commentary that reaches {depth_word[d + 1]}. Past your rite's deepest, each step is harder.#!")
+                    lines.append("#weak Helps: commentaries on this book, other books of its family, your rebbe, and a tenet that favours it. Past your rite's deepest, each step is harder.#!")
                 else:
-                    lines.append(f"#weak Would help: a teacher or commentary that reaches {depth_word[d + 1]}.#!")
+                    lines.append("#weak Helps: commentaries on this book, other books of its family, your rebbe, and a tenet that favours it.#!")
                 body = "\\n".join(lines)
                 loc += [f' kehillah_reading_tipd_{d * 100 + f * 10 + r}:0 "\\n\\n{body}"']
     loc += [' KEHILLAH_READINGS_TRACK_LEGEND:0 "#weak Pips: your depth · mark: your rite\'s deepest#!"',

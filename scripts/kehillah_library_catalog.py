@@ -4018,8 +4018,12 @@ def write_minds_files(order, works):
     write(MINDS_EFFECTS, eff)
     write(MINDS_CUSTOM_LOC, list(HEADER) + work_name_custom_loc(order, "KehillahMindsWork", "kehillah_minds_work"))
     # 2026-12-14 study rework, stage 3: what each book pays on its first Read (C, D).
-    from kehillah_book_forms import write_read_rewards
+    from kehillah_book_forms import write_read_rewards, write_card_lines
     write_read_rewards(order, ROOT / "common/scripted_effects/kehillah_book_read_generated_effects.txt")
+    # Stage 5 (F): the reading concepts and what the book card says a book gives.
+    from kehillah_reading_traditions import FAMILY, FAMILY_NAME, SHORT_NAME
+    from kehillah_mastery_methods import METHODS
+    write_card_lines(ROOT, order, METHODS, SHORT_NAME, FAMILY, FAMILY_NAME)
 
 
 # ---------------------------------------------------------------------------

@@ -14,7 +14,7 @@ library already generates (kehillah_lib_reading_view/slot/faith_<work>_<n>)
 on the character shown. Nothing here is generated per work in the GUI.
 """
 
-from kehillah_reading_traditions import (AUTHORED_PREFIX, FAMILY, FAMILY_INDEX, FAMILY_NAME, FAVOURED_BY, OPPOSABLE,
+from kehillah_reading_traditions import (AUTHORED_PREFIX, FAMILY, FAMILY_INDEX, FAMILY_NAME, FAVOURED_BY, OPPOSABLE, PRIMARY,
                                          SHORT_NAME, STATE_NAME, about_short,
                                          known_trigger, readings_of)
 
@@ -149,21 +149,23 @@ def write_learning(root, write, header, methods, profiles, order):
             if standing_code:
                 loc += [f' kehillah_reading_lock_tt_{base}:0 "\\n\\n{standing_reason}"']
             for state, status in enumerate(STATE_NAME[:2]):
-                # 2026-12-14 study rework H: every route in, named.
-                lines = ["None of these is true yet:",
-                         f"• The rite holds {name}.",
-                         f"• This scholar learned {name} from a book or a teacher."]
+                # 2026-12-14 study rework H, F2: every route in, named, with the books that teach it.
+                teachers = [k for k, m in PRIMARY.items() if m == method][:3]
+                books = f" ({', '.join(f'$kehillah_lib_name_{k}$' for k in teachers)})" if teachers else ""
                 tenets = FAVOURED_BY.get(method, ())
+                routes = [f"read a book that teaches it{books}", "study under a teacher who has it"]
                 if tenets:
                     names = " or ".join(f"${tenet}_name$" for tenet in tenets)
-                    lines += [f"• This scholar holds {names}, which favours {name}."]
+                    routes.append(f"take up {names}, yourself or as a rite")
+                else:
+                    routes.append("belong to a rite that holds it")
+                lines = [f"To open {name}: " + ", ".join(routes[:-1]) + ", or " + routes[-1] + "."]
                 cap_reason = ""
                 if method in OPPOSABLE:
                     cap_reason = f"The rite's tradition rejects {name}: its members cannot study through it."
                 for reason in (1, 2) if cap_reason else (1,):
-                    paragraphs = ["\\n".join(lines)]
-                    if reason == 2:
-                        paragraphs.append(cap_reason)
+                    # An opposed reading has no way in (H: opposition is unchanged).
+                    paragraphs = [cap_reason] if reason == 2 else ["\\n".join(lines)]
                     if standing_reason:
                         paragraphs.append(standing_reason)
                     body = "\\n\\n".join(paragraphs)
