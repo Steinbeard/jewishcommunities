@@ -378,6 +378,9 @@ more than any Talmud step (75), which reflects the Torah's rank.
 
 ### E2. What each track gives you to keep [decided in principle; Analysis, Law and Preaching decided]
 
+> **Superseded 2026-12-15** by "E2 revised: lasting rewards per book" at the end of this doc. The
+> family totals below are no longer added to characters.
+
 So that depth means more than a payout, each **reading family** gives a lasting modifier. It grows
 with your **total pips** in that family's tracks, across every core text: **3 pips** for level I,
 **8** for level II, **15** for level III. One modifier per family, shown in the character's modifier
@@ -1139,3 +1142,70 @@ Left as they are:
 - **Remez and Devotion moments** were not reached in the test, for lack of a course read that way.
 - **Pre-existing layout error.** The 11 errors at `gui/kehillah_learning_window.gui:577`, a flow
   container with a vbox child, predate this work.
+
+## E2 revised: lasting rewards per book (2026-12-15) [decided]
+
+**Supersedes E2.** Daniel, on seeing the card count Peshat steps from the Torah under an unstudied
+Ketuvim: rewards should be per book, "like a reward for finishing a level". The rewards of each tier
+should get better, the last two tiers give +1 and +2 to a skill, and the Talmud gives less than the
+Torah because there are more Talmud orders.
+
+**The rule.** Every depth track (one book, read one way) has its own lasting modifier, named for the
+book and the reading ("The Torah: Peshat I"). How much it gives follows the book's deepest level in
+your rite (its standing, stage 1 part 2):
+
+| Book's deepest level | Example | Lasting reward |
+|---|---|---|
+| 5 (Divine) or 4 (Prophetic) | Torah; Nevi'im, Ketuvim | +1 at the second-to-last level, +2 at the last |
+| 3 (Foundational) | the Mishnah, each Talmud order | +1 at the last level only |
+| 2 (Authoritative) | Halakhot Gedolot | none; the book's study bonuses are its reward |
+
+The one-off rewards of each step (E) are unchanged, and already grow with depth (Piety 25 × the
+depth reached, XP, frontier prestige, the siyum at the last level).
+
+**What each reading gives** (E2's pairing kept):
+
+| Readings | Level I | Level II |
+|---|---|---|
+| Peshat, Remez, Iyyun, Philosophy | +1 Learning | +2 Learning |
+| Pesak, Tradition | +1 Stewardship | +2 Stewardship |
+| Homiletics, Aggadah, Devotion | +1 Diplomacy | +2 Diplomacy |
+| Midrash | +5% monthly Piety | +10% monthly Piety |
+| Sod, Mysticism | +10% Stress loss, +1 Intrigue | +20% Stress loss, +2 Intrigue |
+
+A Foundational book's single reward is Level I.
+
+**The ceiling.** A scholar who finishes everything gets, roughly:
+- Learning: Peshat in the Torah, Nevi'im and Ketuvim (+6), Remez in the Torah (+2), and Iyyun in the
+  Mishnah and the six Bavli orders (+7);
+- Stewardship: Pesak in seven Foundational books (+7).
+
+That is a lifetime's work (each Talmud track is three levels; a Torah track five), so it is left as
+is. If it proves too much, the levers are the Foundational +1 or a cap per stat.
+
+**The card.** The reward hover ("Going deeper") shows only this book: each track, your level in it,
+and what its last levels give ("Peshat: level 2 of 5", then "level 4: +1 Learning · level 5: +2
+Learning").
+
+**Built (2026-12-15).** `scripts/kehillah_reading_rewards.py` (`write_track_rewards`):
+- the modifiers go to `common/modifiers/kehillah_track_reward_modifiers.txt`;
+- the values are `kehillah_track_reward_kind_<work>` (2, 1, 0), `kehillah_track_reward_first_<work>`
+  and `kehillah_track_reward_level_<work>_<reading>`;
+- `kehillah_track_reward_update_effect` sets them. It runs from
+  `kehillah_reading_family_modifiers_update_effect`, which now only removes the old family
+  modifiers. Their definitions stay, so a saved game that has them loads.
+
+The card is built by `scripts/kehillah_book_forms.py` (`step_lines`, `kehillah_book_steps_<work>_<kind>`).
+The reward hover now shows for any book whose tracks reward you in your rite.
+
+**Not handled yet.** The modifiers are only re-set on a depth step. A change in a book's standing
+(the Synod) does not re-set them until the reader's next step.
+
+**Checklist:**
+1. Ketuvim card, unstudied: "Going deeper" lists Peshat, Midrash and Homiletics at level 0 of 4,
+   each with "level 3: … · level 4: …". There are no counts from other books.
+2. A Talmud order's card: one line per track, "level 3: +1 …".
+3. Take a Torah Peshat track to depth 4 (study, or set `kehillah_depth_work_tanakh_torah_pshat` and run a step): the character gains "The Torah: Peshat I" (+1
+   Learning); at 5 it becomes "The Torah: Peshat II".
+4. A character who had a family modifier (Analysis I) loses it on their next depth step.
+
