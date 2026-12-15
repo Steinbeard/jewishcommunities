@@ -236,6 +236,17 @@ READING_ABOUT = {
 SIZE_WORD = {S: "Small", M: "Medium", L: "Large"}
 
 
+# 2026-12-15 (Daniel: the reward must read as "a precise mechanical reward backed by the game"):
+# each study bonus shows its number, read from the script value it adds, so the two cannot drift.
+def bonus_pct(size, shelf=False):
+    value = f"kehillah_study_{'shelf' if shelf else 'bonus'}_{size}"
+    return f"#P +[GetPlayer.MakeScope.ScriptValue('{value}')|0]%#!"
+
+
+def bonus_text(size):
+    return f"{bonus_pct(size)} (on your shelf unread: {bonus_pct(size, True)})"
+
+
 def reading_link(m):
     return f"[kehillah_reading_{m}|E]"
 
@@ -265,16 +276,18 @@ def gives_lines(key):
     out = []
     for targets, readings in COMMENTARY.get(key, ()):
         for m, size in readings.items():
-            out.append(f"{SIZE_WORD[size]} bonus to studying {target_names(targets)} through {reading_link(m)}")
+            out.append(f"{bonus_text(size)} to each step of {reading_link(m)} on {target_names(targets)}")
     fam = FAMILY.get(key, {})
     by_size = {}
     for m, size in fam.items():
         by_size.setdefault(size, []).append(m)
     for size in (L, M, S):
         if size in by_size:
-            out.append(f"{SIZE_WORD[size]} bonus to {name_list([reading_link(m) for m in by_size[size]])} on every core text")
+            out.append(f"{bonus_text(size)} to each step of {name_list([reading_link(m) for m in by_size[size]])} "
+                       "on every core text, with other books of its family, up to "
+                       "#P +[GetPlayer.MakeScope.ScriptValue('kehillah_study_family_bonus_max')|0]%#!")
     if FORMS.get(key) == "grammar":
-        out.append("Small bonus to reading every Hebrew book")
+        out.append("#P +[GetPlayer.MakeScope.ScriptValue('kehillah_book_grammar_bonus')|0]%#! to the chance of mastering every Hebrew book")
     # Lasting effects that are not study bonuses (D6).
     out += {
         "work_toldot_yeshu": ["Its readers have their answers ready when the friars come preaching",
@@ -283,6 +296,37 @@ def gives_lines(key):
         "work_cochin_copper_plates": ["Your Shtadlan's petitions for a better charter succeed more often"],
     }.get(key, [])
     return out
+
+
+# 2026-12-15 (Daniel: "maybe just reward: icons and the tooltip shows the detailed mechanical
+# rewards"): one icon per kind of reward, in a fixed order; the card's hover gives the numbers.
+EXTRA_ICONS = {"work_sefer_haberit": ["opinion_icon"], "work_sefer_haqabbalah": ["opinion_icon", "religious_icon"],
+               "work_iggeret_rav_sherira": ["opinion_icon"], "work_josephus_jewish_war": ["opinion_icon"],
+               "work_diwan_samuel_hanagid": ["martial_lifestyle_icon", "opinion_icon"],
+               "work_toldot_yeshu": ["religious_icon"], "work_cochin_copper_plates": ["diplomacy_lifestyle_icon"]}
+
+
+def reward_icons(key):
+    form = FORMS.get(key)
+    icons = []
+    if gives_lines(key):
+        icons.append("skill_learning_icon")
+    if key in LEARNING_LARGE or key in LEARNING_SMALL:
+        icons.append("learning_lifestyle_icon")
+    if form == "liturgy":
+        icons.append("piety_icon")
+    if form == "ethics":
+        icons.append("stress_loss_icon")
+    if form == "poetry" or key == "work_sefer_yosippon":
+        icons.append("prestige_icon")
+    if form in TRAITS or key == "work_sefer_yosippon":
+        icons.append("lifestyle_icon")
+    if key in FERVOUR:
+        icons.append("fervor_icon")
+    for icon in EXTRA_ICONS.get(key, []):
+        if icon not in icons:
+            icons.append(icon)
+    return icons
 
 
 def write_card_lines(root, order, methods, short_name, family_of, family_name):
@@ -305,7 +349,14 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
     loc += [' KEHILLAH_BOOK_WHEN_READ:0 "When read"',
             ' KEHILLAH_BOOK_SHELF_HALF:0 "On your shelf now: half of these study bonuses."',
             ' KEHILLAH_BOOK_READ_MARK:0 "Read @check_icon!"',
-            ' KEHILLAH_BOOK_LASTING_HEAD:0 "#T What it gives you#!\\n"']
+            ' KEHILLAH_BOOK_LASTING_HEAD:0 "#T What it gives you#!\\n"',
+            ' KEHILLAH_BOOK_REWARD_HEAD:0 "#weak Reward:#!"',
+            ' KEHILLAH_BOOK_REWARD_READ:0 "#weak Read @check_icon!  Reward:#!"',
+            ' KEHILLAH_BOOK_FIRST_READ_HEAD:0 "#T When you first read it#!"',
+            ' KEHILLAH_BOOK_STUDY_HEAD:0 "#T While you study, from now on#!"',
+            ' KEHILLAH_BOOK_STUDY_HEAD_READ:0 "#T While you study#!"',
+            ' kehillah_book_reward_icons_none:0 ""',
+            ' KEHILLAH_LIB_SPACE:0 " "']
     for key in order:
         lines = gives_lines(key)
         rewards = bool(read_reward_lines(key))
@@ -317,7 +368,8 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
         else:
             values += [f"kehillah_book_read_state_{key} = {{ value = 0 }}"]
         body = "\\n".join(lines)
-        loc += [f' kehillah_book_gives_{key}:0 "{body}"']
+        loc += [f' kehillah_book_gives_{key}:0 "{body}"',
+                f' kehillah_book_reward_icons_{key}:0 "{" ".join("@" + i + "!" for i in reward_icons(key))}"']
         guis += [f"kehillah_book_when_read_{key} = {{", "\tscope = character",
                  f"\teffect = {{ kehillah_book_read_{key}_effect = yes }}", "}"]
     # Any scope: is this work Karaite? (Sefer ha-Qabbalah's readers review those with more weight.)

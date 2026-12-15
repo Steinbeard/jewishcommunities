@@ -149,17 +149,16 @@ def write_learning(root, write, header, methods, profiles, order):
             if standing_code:
                 loc += [f' kehillah_reading_lock_tt_{base}:0 "\\n\\n{standing_reason}"']
             for state, status in enumerate(STATE_NAME[:2]):
-                # 2026-12-14 study rework H, F2: every route in, named, with the books that teach it.
-                teachers = [k for k, m in PRIMARY.items() if m == method][:3]
-                books = f" ({', '.join(f'$kehillah_lib_name_{k}$' for k in teachers)})" if teachers else ""
+                # 2026-12-14 study rework H, F2: every route in. 2026-12-15 (Daniel): no book named,
+                # since the books that teach a reading may not be written yet at the start.
                 tenets = FAVOURED_BY.get(method, ())
-                routes = [f"read a book that teaches it{books}", "study under a teacher who has it"]
+                routes = ["from a teacher who knows it", "from a commentary that teaches it"]
                 if tenets:
-                    names = " or ".join(f"${tenet}_name$" for tenet in tenets)
-                    routes.append(f"hold {names}, yourself or through your rite")
+                    names = " or ".join(f"#V ${tenet}_name$#!" for tenet in tenets)
+                    routes.append(f"by taking up {names}, yourself or through your rite")
                 else:
-                    routes.append("belong to a rite that holds it")
-                lines = [f"To open {name}: " + ", ".join(routes[:-1]) + ", or " + routes[-1] + "."]
+                    routes.append("by joining a rite that holds it")
+                lines = [f"#weak Not open to you.#! Learn {name} " + ", ".join(routes[:-1]) + ", or " + routes[-1] + "."]
                 cap_reason = ""
                 if method in OPPOSABLE:
                     cap_reason = f"The rite's tradition rejects {name}: its members cannot study through it."

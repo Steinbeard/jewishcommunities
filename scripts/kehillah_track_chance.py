@@ -3,8 +3,8 @@
 A core text's chance for the next step depends on the reading the course uses
 (kehillah_reading_<w>_method). The track tooltip shows the chance for every track, so this
 clones the chance chain of each core-text work once per reading: every value that depends on
-the method, with the method fixed (`always = yes/no`), the dead branches dropped and the
-breakdown descs removed. The clones are named <value>_t<reading id>.
+the method, with the method fixed (`always = yes/no`), the dead branches dropped. Breakdown descs are
+kept (2026-12-15) for the track tooltip. The clones are named <value>_t<reading id>.
 
 Run after kehillah_library_catalog.py (it calls write_track_chances at the end).
 """
@@ -124,9 +124,7 @@ def simplify(nodes):
     while i < len(nodes):
         k = nodes[i][0]
         if k != "if":
-            if k in ("desc", "format"):
-                i += 1
-                continue
+            # 2026-12-15: descs kept, so each track's tooltip can break its chance down.
             out.append(nodes[i])
             i += 1
             continue
@@ -289,6 +287,74 @@ def help_lines(w, m, family):
     return out
 
 
+# 2026-12-15 (Daniel: the library tab's card shows your study as a sentence, "You have read
+# this book. You are acquainted with Peshat and versed in Midrash.", the rows on its hover):
+#   kehillah_lib_sum_<w>_<n>      0, or reading id * 10 + your depth on a core text, or id * 10 + 9
+#                                 for a reading you read another book through
+#   kehillah_lib_sum_sep_<w>_<n>  what goes before slot n: 0 nothing, 1 ", ", 2 " and "
+#   kehillah_lib_sum_lead_<w>     0 not studied, 1 read only, 2 core tracks, 3 read and core
+#                                 tracks, 4 read through readings (a book that is not a core text)
+SUM_WORD = {1: "acquainted with", 2: "versed in", 3: "learned in", 4: "expert in", 5: "a master of"}
+
+
+def any_of(terms):
+    return "" if not terms else terms[0] if len(terms) == 1 else "OR = { " + " ".join(terms) + " }"
+
+
+def summary_values(root, tracks, names):
+    vals = ["", "# The card's study sentence (summary_values)."]
+    for w, slots in slot_readings(root).items():
+        core = f"kehillah_reading_{w}_core_trigger = yes" if w in tracks else "always = no"
+        for n in range(1, 5):
+            mid = slots.get(n, 0)
+            m = names.get(mid)
+            key = f"{w}_{n}"
+            if not m:
+                vals += [f"kehillah_lib_sum_{key} = 0"]
+                continue
+            body = [f"kehillah_lib_sum_{key} = {{", "	value = 0"]
+            if m in tracks.get(w, ()):
+                part = f"kehillah_reading_{w}_{m}"
+                body += [f"	if = {{ limit = {{ {core} {part}_depth > 0 }} value = {{ value = {part}_depth max = 5 add = {mid * 10} }} }}",
+                         f"	else_if = {{ limit = {{ NOT = {{ {core} }} kehillah_lib_reading_slot_{key} = {mid * 10 + 2} }} value = {mid * 10 + 9} }}"]
+            else:
+                body += [f"	if = {{ limit = {{ NOT = {{ {core} }} kehillah_lib_reading_slot_{key} = {mid * 10 + 2} }} value = {mid * 10 + 9} }}"]
+            vals += body + ["}"]
+        for n in range(2, 5):
+            before = any_of([f"kehillah_lib_sum_{w}_{k} > 0" for k in range(1, n)])
+            after = any_of([f"kehillah_lib_sum_{w}_{k} > 0" for k in range(n + 1, 5)])
+            line = (f"kehillah_lib_sum_sep_{w}_{n} = {{ value = 0 if = {{ limit = {{ kehillah_lib_sum_{w}_{n} > 0 {before} }} value = 2 ")
+            if after:
+                line += f"if = {{ limit = {{ {after} }} value = 1 }} "
+            vals += [line + "} }"]
+        anyone = " ".join(f"kehillah_lib_sum_{w}_{k} > 0" for k in range(1, 5))
+        read = f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{w} }}"
+        vals += [f"kehillah_lib_sum_lead_{w} = {{", "	value = 0",
+                 f"	if = {{ limit = {{ {read} }} value = 1 }}",
+                 f"	if = {{ limit = {{ OR = {{ {anyone} }} }}",
+                 f"		if = {{ limit = {{ {core} }} value = 2 if = {{ limit = {{ {read} }} value = 3 }} }}",
+                 "		else = { value = 4 }", "	}", "}"]
+    return vals
+
+
+def summary_loc(methods):
+    loc = [' kehillah_lib_sum_lead_0:0 "#weak You have not studied this book.#!"',
+           ' kehillah_lib_sum_lead_1:0 "You have read this book."',
+           ' kehillah_lib_sum_lead_2:0 "You are "',
+           ' kehillah_lib_sum_lead_3:0 "You have read this book. You are "',
+           ' kehillah_lib_sum_lead_4:0 "You have read it through "',
+           ' kehillah_lib_sum_end_0:0 ""', ' kehillah_lib_sum_end_1:0 ""',
+           ' kehillah_lib_sum_end_2:0 "."', ' kehillah_lib_sum_end_3:0 "."', ' kehillah_lib_sum_end_4:0 "."',
+           ' kehillah_lib_sum_sep_0:0 ""', ' kehillah_lib_sum_sep_1:0 ", "', ' kehillah_lib_sum_sep_2:0 " and "',
+           ' kehillah_lib_sum_0:0 ""', ' KEHILLAH_LIB_SUM_HINT:0 "#weak Hover for each reading of this book.#!"']
+    for m, (n, _) in methods.items():
+        name = f"#V $game_concept_kehillah_reading_{m}$#!"
+        for d, word in SUM_WORD.items():
+            loc += [f' kehillah_lib_sum_{n * 10 + d}:0 "{word} {name}"']
+        loc += [f' kehillah_lib_sum_{n * 10 + 9}:0 "{name}"']
+    return loc
+
+
 def write_track_slots(root, methods):
     from kehillah_reading_traditions import FAMILY
     root = Path(root)
@@ -308,7 +374,7 @@ def write_track_slots(root, methods):
             m = names.get(mid)
             key = f"{w}_{n}"
             if not m or m not in tracks.get(w, ()):
-                vals += [f"kehillah_lib_track_you_{key} = 0", f"kehillah_lib_step_chance_{key} = 0",
+                vals += [f"kehillah_lib_track_you_{key} = 0", f"kehillah_lib_step_chance_{key} = 0", f"kehillah_lib_step_bd_{key} = 0",
                          f"kehillah_lib_frontier_named_{key} = 0", f"kehillah_lib_help_{key} = 0",
                          f"kehillah_lib_help_size_{key} = 0"]
                 continue
@@ -321,10 +387,18 @@ def write_track_slots(root, methods):
                      f"kehillah_lib_help_{key} = {{", "\tvalue = 0", "\tif = {",
                      f"\t\tlimit = {{ {core} {part}_offered_trigger = yes }}"]
             vals += help_lines(w, m, FAMILY)
+            # 2026-12-15: the track tooltip's breakdown of the next step's chance (every slot has
+            # one, so the GUI can name it for any row).
+            g = f"kehillah_lib_chance_g{{}}_{w}_t{mid}"
+            step_bd = [f"kehillah_lib_step_bd_{key} = {{"]
+            for i, label in enumerate(("YOU", "BOOK", "STAND", "HELP"), 1):
+                step_bd += [f"\tadd = {{ value = {g.format(i)} desc = KEHILLAH_CHANCE_GROUP_{label} }}"]
+            step_bd += ["\tmin = kehillah_study_chance_min", "\tmax = kehillah_study_chance_max", "}"]
             vals += ["\t}", "}",
                      f"kehillah_lib_help_size_{key} = {{ value = 0 if = {{ limit = {{ kehillah_lib_help_{key} >= kehillah_track_help_large }} value = 3 }} "
                      f"else_if = {{ limit = {{ kehillah_lib_help_{key} >= kehillah_track_help_medium }} value = 2 }} "
-                     f"else_if = {{ limit = {{ kehillah_lib_help_{key} > 0 }} value = 1 }} }}"]
+                     f"else_if = {{ limit = {{ kehillah_lib_help_{key} > 0 }} value = 1 }} }}"] + step_bd
+    vals += summary_values(root, tracks, names)
     (root / SLOTS_OUT).write_bytes(("\n".join(vals) + "\n").replace("\n", "\r\n").encode("utf-8"))
 
     loc = ["\ufeffl_english:", " # GENERATED by scripts/kehillah_track_chance.py -- edit the generator, not this file.",
@@ -334,7 +408,9 @@ def write_track_slots(root, methods):
             word = f"#V {DEPTH_WORD[d]}#!" if d else "#weak not begun#!"
             tail = " Nothing deeper remains in this book." if d == mx else ""
             loc += [f' kehillah_track_you_{d * 10 + mx}:0 "\\n\\nYou: {word} ({d} of {mx}).{tail}"']
-    loc += [' KEHILLAH_TRACK_NEXT:0 " Chance of the next step: #V "', ' KEHILLAH_TRACK_NEXT_END:0 "%#!"',
+    loc += [' KEHILLAH_TRACK_NEXT:0 "Chance of the next step: #V "', ' KEHILLAH_TRACK_NEXT_END:0 "%#!"',
+            ' KEHILLAH_TRACK_NEXT_NONE:0 "#weak You have gone as deep as this book goes.#!"',
+            ' KEHILLAH_TRACK_NEXT_NL:0 "\\nChance of the next step: #V "',
             ' KEHILLAH_TRACK_REACHED_BY:0 ", reached by "']
     for f in range(0, 6):
         word = f"#V {DEPTH_WORD[f]}#!" if f else "#weak no one yet#!"
@@ -349,4 +425,5 @@ def write_track_slots(root, methods):
         for s in (1, 2, 3):
             loc += [f' kehillah_help_line_{n * 10 + s}:0 "{SIZE_WORD[s].capitalize()} bonus to [kehillah_reading_{m}|E]"']
     loc += [' kehillah_help_line_0:0 ""']
+    loc += summary_loc(methods)
     (root / LOC_OUT).write_bytes(("\n".join(loc) + "\n").encode("utf-8"))
