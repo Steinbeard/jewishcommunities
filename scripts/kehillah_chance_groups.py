@@ -33,7 +33,8 @@ _EXACT = {
     "KEHILLAH_DEPTH_CHANCE_RECEIVED": 4, "KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN": 4,
     "KEHILLAH_DEPTH_CHANCE_CHAVRUTA": 4, "kehillah_reading_teacher_label": 4,
 }
-_PREFIX = [("kehillah_reading_name_", 2), ("kehillah_depth_guide_", 4),
+# 2026-12-14 study rework (B3): the standing and demanding-book terms are the book's.
+_PREFIX = [("kehillah_reading_name_", 2), ("KEHILLAH_READ_", 2), ("kehillah_depth_guide_", 4),
            ("kehillah_reading_mastered_", 4), ("kehillah_reading_copy_", 4),
            ("kehillah_commentary_", 4)]
 

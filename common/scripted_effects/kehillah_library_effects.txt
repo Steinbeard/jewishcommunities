@@ -670,6 +670,29 @@ kehillah_study_specific_work_effect = {
 				}
 			}
 			remove_variable = kehillah_study_mastery_xp
+			# 2026-12-14 study rework (B1): a Jew who is neither a rabbi nor a Religious
+			# Scholar, finishing a book Authoritative or higher in his rite, is offered
+			# Religious Scholar (kehillah_reading_read.0002). AI yeshiva students wait
+			# for semicha instead.
+			if = {
+				limit = {
+					NOT = { has_trait = kehillah_rabbi_trait }
+					NOT = { has_trait = lifestyle_scholar }
+					kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing
+					is_jewish_character_trigger = yes
+				}
+				if = {
+					limit = { is_ai = no }
+					hidden_effect = { trigger_event = kehillah_reading_read.0002 }
+				}
+				else_if = {
+					limit = { NOT = { has_variable = kehillah_yeshiva_enrolled } }
+					random = {
+						chance = kehillah_read_ai_scholar_chance
+						add_trait = lifestyle_scholar
+					}
+				}
+			}
 			custom_tooltip = kehillah_study_torah.pass.tt
 		}
 		else = {
@@ -763,15 +786,12 @@ kehillah_study_specific_work_effect = {
 		set_variable = { name = kehillah_study_reward_fulfillment value = 2 }
 	}
 
-	# 2026-12-11: the base Piety of a reading likewise only for sacred study;
-	# a lesser book gives Learning lifestyle experience instead.
+	# 2026-12-11: the base Piety of a reading likewise only for sacred study.
+	# 2026-12-14 study rework (B2): the +15 Learning lifestyle XP a lesser book
+	# gave in its place is removed; Learning XP becomes a per-form reward.
 	if = {
 		limit = { kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing }
 		add_piety = minor_piety_gain
-	}
-	else = {
-		add_learning_lifestyle_xp = kehillah_study_learning_in_place_of_piety
-		kehillah_study_reward_lifestyle_effect = { XP = kehillah_study_learning_in_place_of_piety }
 	}
 	# 2026-11-10: reading as practice in the work's languages (header above).
 	# Revision 5: only a mastered reading counts toward learning it.

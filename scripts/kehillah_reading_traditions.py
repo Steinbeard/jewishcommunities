@@ -775,6 +775,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             ' KEHILLAH_LIB_ROW_READINGS_TT:0 "The ways this work can be read: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet. Hover a name for its reading. See [kehillah_reading|E]."']
 
     write_debug_window(methods, carry, ids, values, effects, loc)
+    # 2026-12-14 study rework, stage 2: the Read event (scripts/kehillah_reading_read.py).
+    from kehillah_reading_read import write_read_event
+    write_read_event(methods, order, triggers, effects, loc, custom)
 
 
 # ---- Debug window (2026-12-11, Daniel: "build some UI to help me understand

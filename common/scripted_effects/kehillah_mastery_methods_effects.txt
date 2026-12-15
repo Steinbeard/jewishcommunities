@@ -377,3 +377,27 @@ kehillah_reading_visiting_sage_roll_effect = {
 		}
 	}
 }
+
+# 2026-12-14 study rework, stage 2 (docs/spec/2026-12-14-study-rework.md, Decisions
+# and H). Reader scope, from kehillah_record_reading_method_effect: a successful Read
+# of a book below Foundational in the reader's rite, in reading $M$ (id $ID$). Until he
+# learns the reading, each Read offers it: a player through kehillah_reading_read.0001,
+# the AI on a roll (never a reading his rite rejects).
+kehillah_reading_read_offer_effect = {
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_known_readings target = flag:$M$ } } }
+		if = {
+			limit = { is_ai = no }
+			set_variable = { name = kehillah_read_offer value = $ID$ }
+			set_variable = { name = kehillah_read_offer_work value = flag:$WORK$ }
+			hidden_effect = { trigger_event = kehillah_reading_read.0001 }
+		}
+		else_if = {
+			limit = { NOT = { rite ?= { kehillah_reading_doctrine_caps_$M$_trigger = yes } } }
+			random = {
+				chance = kehillah_read_ai_persuaded_chance
+				kehillah_reading_know_effect = { M = $M$ }
+			}
+		}
+	}
+}

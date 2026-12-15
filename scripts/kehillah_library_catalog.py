@@ -2877,6 +2877,14 @@ def depth_lines(track, ind):
     ]
 
 
+# 2026-12-14 study rework (B3, C): the forms that offer a trait -- mysticism (Mystic),
+# poetry (Poet), science (Physician) -- are demanding Reads.
+DEMANDING = {f"work_{key}" for key in (
+    "sefer_yetzirah", "hekhalot_rabbati", "shiur_qomah", "sefer_harazim", "sefer_habahir", "zohar",
+    "diwan_dunash", "diwan_samuel_hanagid", "diwan_ibn_gabirol",
+    "galen_de_usu_partium")}
+
+
 def favour_factors(reading, profile):
     """2026-12-14 study rework, stage 1 (reading-traditions R2, R6): on a core text, a tenet that
     favours the course's reading (the rite's or the reader's own) gives the larger bonus; a reading
@@ -3057,25 +3065,29 @@ def mastery_chance_lines(f, w, works, profile=None):
         # hardens the reading -- a well-established text has its commentaries and
         # teachers, an obscure or contested one does not. Scale: 0 Anathema ..
         # 4 Obscure, 5 Popular .. 8 Authoritative, 9+ Foundational and canon.
+        # 2026-12-14 study rework (B3): one rung per band, Popular and Celebrated 0.
         "\tif = {",
         f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 8 }}",
-        f"\t\tadd = {{ value = kehillah_study_chance_standing_high desc = KEHILLAH_LIB_CHANCE_STANDING_HIGH format = {T} }}",
+        f"\t\tadd = {{ value = kehillah_read_standing_authoritative desc = KEHILLAH_READ_STANDING_AUTHORITATIVE format = {T} }}",
         "\t}",
         "\telse_if = {",
-        f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 6 }}",
-        f"\t\tadd = {{ value = kehillah_study_chance_standing_mid desc = KEHILLAH_LIB_CHANCE_STANDING_MID format = {T} }}",
+        f"\t\tlimit = {{ kehillah_lib_standing_{f} = 7 }}",
+        f"\t\tadd = {{ value = kehillah_read_standing_esteemed desc = KEHILLAH_READ_STANDING_ESTEEMED format = {T} }}",
         "\t}",
         "\telse_if = {",
-        f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 5 }}",
-        f"\t\tadd = {{ value = kehillah_study_chance_standing_low desc = KEHILLAH_LIB_CHANCE_STANDING_LOW format = {T} }}",
+        f"\t\tlimit = {{ kehillah_lib_standing_{f} = 4 }}",
+        f"\t\tsubtract = {{ value = kehillah_read_standing_obscure desc = KEHILLAH_READ_STANDING_OBSCURE format = {T} }}",
         "\t}",
         "\telse_if = {",
-        f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 3 }}",
-        f"\t\tsubtract = {{ value = kehillah_study_chance_standing_obscure desc = KEHILLAH_LIB_CHANCE_STANDING_OBSCURE format = {T} }}",
+        f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 2 kehillah_lib_standing_{f} <= 3 }}",
+        f"\t\tsubtract = {{ value = kehillah_read_standing_contested desc = KEHILLAH_READ_STANDING_CONTESTED format = {T} }}",
         "\t}",
-        "\telse = {",
-        f"\t\tsubtract = {{ value = kehillah_study_chance_standing_rejected desc = KEHILLAH_LIB_CHANCE_STANDING_REJECTED format = {T} }}",
+        "\telse_if = {",
+        f"\t\tlimit = {{ kehillah_lib_standing_{f} <= 1 }}",
+        f"\t\tsubtract = {{ value = kehillah_read_standing_banned desc = KEHILLAH_READ_STANDING_BANNED format = {T} }}",
         "\t}",
+        # 2026-12-14 study rework (B3): a book that offers a trait is a demanding Read.
+        *([f"\tsubtract = {{ value = kehillah_read_demanding desc = KEHILLAH_READ_DEMANDING format = {T} }}"] if f in DEMANDING else []),
         f"\tif = {{ limit = {{ has_trait = diligent }} add = {{ value = kehillah_study_chance_trait desc = trait_diligent format = {T} }} }}",
         f"\tif = {{ limit = {{ has_trait = lazy }} subtract = {{ value = kehillah_study_chance_trait desc = trait_lazy format = {T} }} }}",
         f"\tif = {{ limit = {{ has_trait = lifestyle_scholar }} add = {{ value = kehillah_study_chance_trait desc = trait_lifestyle_scholar format = {T} }} }}",

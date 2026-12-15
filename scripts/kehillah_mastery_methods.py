@@ -203,10 +203,16 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
                         f"\t\tadd_to_variable_list = {{ name = kehillah_mastery_{method}_works target = flag:{key} }}",
                         f"\t\tif = {{ limit = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} }} add_to_variable_list = {{ name = kehillah_mastery_typed_first_works target = flag:{key} }} }}",
                         f"\t\tif = {{ limit = {{ always = $REPORT$ }} set_variable = {{ name = kehillah_study_learned_method value = {number} }} }}",
-                        f"\t\tkehillah_reading_know_effect = {{ M = {method} }}"]
+                        # 2026-12-14 study rework, stage 2: a sacred text (Foundational or higher in
+                        # the rite) is read only through a reading already open, which it records.
+                        f"\t\tif = {{ limit = {{ {name}_sacred_trigger = yes }} kehillah_reading_know_effect = {{ M = {method} }} }}"]
             # 2026-12-12: the 12-10 pioneer event (rite state Unknown or Emerging) is
             # replaced by crossing the rite's frontier (kehillah_depth_crossed_effect).
             effects += ["\t}"]
+            # Any other book offers its reading through the Read event, on every successful
+            # Read until the reader learns it (scripts/kehillah_reading_read.py).
+            effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {name}_sacred_trigger = no }} "
+                        f"kehillah_reading_read_offer_effect = {{ M = {method} ID = {number} WORK = {key} }} }}"]
     effects += ["\tkehillah_record_primary_reading_effect = { WORK = $WORK$ }", "}"]
     for method in METHODS:
         works = [key for key, profile in profiles.items() if method in profile]
