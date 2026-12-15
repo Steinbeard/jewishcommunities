@@ -571,7 +571,11 @@ kehillah_study_specific_work_effect = {
 			# 2026-12-12: a step of depth on a core text is real progress: it pays
 			# the first-mastery ladder by standing (docs/spec/2026-12-12-mastery-
 			# depth-and-lineages.md, section 2), below in place of the token XP.
-			add_piety = kehillah_reread_piety_value
+			# 2026-12-14 study rework (E): a step of depth pays its own Piety instead.
+			if = {
+				limit = { NOT = { has_variable = kehillah_study_depth_step } }
+				add_piety = kehillah_reread_piety_value
+			}
 			hidden_effect = {
 				random = {
 					chance = kehillah_reread_spark_chance
@@ -580,7 +584,7 @@ kehillah_study_specific_work_effect = {
 			}
 			if = {
 				limit = { has_variable = kehillah_study_depth_step }
-				kehillah_study_depth_step_xp_effect = { KEY = $KEY$ TRACK = $TRACK$ }
+				kehillah_study_depth_step_xp_effect = { TRACK = $TRACK$ }
 			}
 			else_if = {
 				limit = { has_trait = kehillah_rabbi_trait }
@@ -790,7 +794,11 @@ kehillah_study_specific_work_effect = {
 	# 2026-12-14 study rework (B2): the +15 Learning lifestyle XP a lesser book
 	# gave in its place is removed; Learning XP becomes a per-form reward.
 	if = {
-		limit = { kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing }
+		limit = {
+			kehillah_lib_standing_$KEY$ >= kehillah_study_sacred_standing
+			# 2026-12-14 study rework (E): a reread's step of depth pays 25 x depth instead.
+			NOT = { AND = { has_variable = kehillah_study_depth_step var:kehillah_learn_torah_repeat ?= 1 } }
+		}
 		add_piety = minor_piety_gain
 	}
 	# 2026-11-10: reading as practice in the work's languages (header above).

@@ -36,7 +36,7 @@ _EXACT = {
 # 2026-12-14 study rework (B3): the standing and demanding-book terms are the book's.
 _PREFIX = [("kehillah_reading_name_", 2), ("KEHILLAH_READ_", 2), ("kehillah_depth_guide_", 4),
            ("kehillah_reading_mastered_", 4), ("kehillah_reading_copy_", 4),
-           ("kehillah_commentary_", 4)]
+           ("kehillah_commentary_", 4), ("KEHILLAH_DEPTH_CHANCE_FAMILY_", 4)]
 
 
 def group_of(desc):

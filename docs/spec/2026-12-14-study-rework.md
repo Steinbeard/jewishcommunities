@@ -742,3 +742,77 @@ Source-checked and xTiger-clean (no new reports). Not live-tested.
 5. A first Read of the Torah pays 150 Piety; a Popular book pays no Learning XP.
 6. Sefer Yetzirah's chance breakdown shows "A demanding book".
 7. `error.log` stays clean through the event and its tenet option.
+
+### Stage 3: what books give (2026-12-15)
+
+Source-checked and xTiger-clean (no new reports). Not live-tested.
+
+**Built:**
+- **The `form` field.** Every one of the 95 historical works in `scripts/kehillah_library_catalog.json`
+  has a `form` (`scripts/kehillah_book_forms.py`, which writes it and fails on a work without one).
+  The demanding books (B3) now come from it: mysticism, poetry and science.
+- **Commentary bonuses (D2).** Each commentary, translation and midrash collection on a core text's
+  track is its own line in that track's depth chance: small, medium or large (+5, +10, +15) once
+  read, half from the shelf (+2, +5, +7), all stacking. They replace the best-guide chain and the
+  tools line of 2026-12-12. A commentary written in play keeps its own line.
+- **Family bonuses (C).** Other books give one line per track, "Other books of the Law family" and
+  the like, aimed at a reading family: codes and responsa Law (Pesak); liturgy (not Sefer
+  ha-Manhig), ethics, poetry and the Kuzari Preaching (Homiletics, Aggadah); allegorical philosophy
+  Remez; rationalist philosophy Analysis (Peshat, Iyyun); mysticism Sod; grammars Peshat. The
+  extras of D3–D7 are in: Kitab al-Anwar's Analysis, the Mishneh Torah's Remez, Mekor Hayyim's Sod,
+  the Zohar's medium Sod.
+- **When read, once (C, D3–D7),** through `kehillah_book_read_<work>_effect`
+  (`common/scripted_effects/kehillah_book_read_generated_effects.txt`), on a first Read:
+  - +50 Learning XP: allegorical and rationalist philosophy, the four history books D6 names, and
+    Galen; +25: Kitab al-Anwar and Seder Olam Rabbah;
+  - liturgy +25 Piety; ethics lose minor stress; poetry and Sefer Yosippon minor prestige;
+  - mysticism the Mystic trait, poetry the Poet trait, Galen the Physician trait, or their XP when
+    the trait is held;
+  - Sefer Yosippon makes Kiddush Hashem known;
+  - a grammar read gives +5 to reading every Hebrew book ("A Hebrew grammar you have read");
+  - the responsa are a weaker citation in the Bet Din (`CITE_WEAKER_WORKS`), as the Mishnah is.
+- **E3's opposition on the Oral Torah.** Karaite and Samaritan rites oppose Iyyun on the Mishnah and
+  the Talmuds, and a Read there brings no offer.
+- **Books that teach nothing.** Iggeret Rav Sherira, Sefer ha-Qabbalah, Sefer ha-Berit, Toldot
+  Yeshu and Galen bring no Read event.
+- **Depth steps (E).** A step pays 5 XP whatever the tier (`kehillah_depth_step_xp`), as Rabbi XP or
+  banked, and Religious Scholar XP for a scholar; Talmud Torah's +1 as before. Piety is 25 × the
+  depth reached, ×1.5 in a reading a tenet favours (the rite's or the reader's own). It replaces
+  the reread's +30 and the base Piety on that reread. Fulfillment, Talmud Torah's Piety and Learning
+  XP, and the 25% spark were already paid per step.
+- **The siyum.** Reaching a track's deepest step gives medium prestige, with a toast for a player.
+- **The family modifiers (E2):** `kehillah_reading_family_<family>_<1-3>`
+  (`common/modifiers/kehillah_reading_family_modifiers.txt`), set after every step from the pips
+  in that family's tracks.
+
+**Departures:**
+- **The family bonus is capped** at +15 a track (`kehillah_study_family_bonus_max`). Without a cap,
+  fifteen codes would add +75 to Pesak on every Talmud order.
+- **Thresholds for Exposition and Sod.** Their tracks can't reach 15 pips: Midrash holds at most 13
+  (Torah 5, Prophets 4, Writings 4) and Sod 9 (Torah 5, Prophets 4). Exposition is 3/7/12 and
+  Esoteric 2/5/8, so Sod's Intrigue, at level III, takes near-full depth on both. All thresholds are
+  tunables in `kehillah_study_bonus_values.txt`.
+- **Grammars help Hebrew.** The Agron is written in Judeo-Arabic but is a dictionary of Hebrew, so
+  both grammars help Hebrew books.
+- **The Mekhilta's Pesak on the Torah** is dropped: the Torah has no Pesak track.
+- **The Memar Marqah** (Samaritan theology, missing from D) has the form `theology`, with no
+  rewards yet.
+- **Waiting for their systems** (D6's note says each must be checked first):
+  - the opinion bonuses: Sefer ha-Berit, Sefer ha-Qabbalah, Iggeret Rav Sherira and Josephus;
+  - Toldot Yeshu's apostasy resistance and danger;
+  - the charter terms, the review weight and the recognition claims;
+  - Samuel ha-Nagid's war-poems event;
+  - the fervour books, which are stage 4.
+
+**Checklist:**
+1. The Torah's Peshat step chance, with Rashi on the Torah read: "Rashi on the Torah, read" at large.
+   With Targum Onkelos on the shelf, unread: "Targum Onkelos, on your shelf" at half.
+2. Bavli Moed's Pesak chance, with two codes read: one "Other books of the Law family" line, at
+   twice small.
+3. Read Machzor Vitry: +25 Piety. Read Sefer Yetzirah as a non-mystic: the Mystic trait. Read
+   Sefer ha-Shorashim, then any Hebrew book: its chance shows "A Hebrew grammar you have read".
+4. A Torah depth step from 2 to 3 pays 75 Piety, or 112 under Literalism (Peshat); no +30 reread line.
+5. The Talmud track's third step: "A Siyum" toast, and medium prestige.
+6. After three Iyyun steps on the Talmud, the character has "Analysis I".
+7. As a Karaite, finish Bavli Nezikin: no Read offer of Iyyun.
+8. `error.log` stays clean through study, the toast and the modifier.

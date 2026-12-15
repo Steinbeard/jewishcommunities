@@ -183,6 +183,16 @@ def single_primary(profiles):
     return {key: method for key, method in PRIMARY.items() if key not in profiles}
 
 
+def is_oral_torah(key):
+    """The works on which Karaite and Samaritan traditions oppose Iyyun (spec E3)."""
+    return key == "work_mishnah" or key.startswith(("work_bavli_", "work_yerushalmi_"))
+
+
+# Spec D6-D7: books that teach no reading ("—"); their Read offers none.
+NO_TEACH = {f"work_{key}" for key in (
+    "iggeret_rav_sherira", "sefer_haqabbalah", "sefer_haberit", "toldot_yeshu", "galen_de_usu_partium")}
+
+
 def known_trigger(method):
     return f"kehillah_reading_known_{method}_trigger = yes"
 
@@ -385,6 +395,10 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         methods_here = list(profile)
         for index, method in enumerate(methods_here):
             opposed = f"rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }}"
+            # Spec E3: Karaite and Samaritan traditions also oppose Iyyun on the Oral Torah.
+            if method == "iyyun" and is_oral_torah(key):
+                opposed = (f"rite ?= {{ OR = {{ kehillah_reading_doctrine_caps_{method}_trigger = yes "
+                           "kehillah_rite_toric_trigger = yes kehillah_rite_samaritan_trigger = yes } }")
             if index == 0:
                 gate = f"OR = {{ {name}_sacred_trigger = no {known_trigger(method)} }}"
             else:
@@ -778,6 +792,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     # 2026-12-14 study rework, stage 2: the Read event (scripts/kehillah_reading_read.py).
     from kehillah_reading_read import write_read_event
     write_read_event(methods, order, triggers, effects, loc, custom)
+    # Stage 3: depth-step Piety and the reading-family modifiers (scripts/kehillah_reading_rewards.py).
+    from kehillah_reading_rewards import write_rewards
+    write_rewards(methods, profiles, values, triggers, effects, loc)
 
 
 # ---- Debug window (2026-12-11, Daniel: "build some UI to help me understand

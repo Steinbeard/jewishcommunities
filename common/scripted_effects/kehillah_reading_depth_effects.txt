@@ -122,6 +122,24 @@ kehillah_depth_step_effect = {
 			set_variable = { name = kehillah_reading_pioneer value = $ID$ }
 		}
 	}
+	# 2026-12-14 study rework, stage 3 (E): completing a track, as deep as this book goes
+	# in his rite, is a siyum: medium prestige, and a toast for a player.
+	if = {
+		limit = { scope:kehillah_depth_new >= kehillah_reading_$W$_max_depth }
+		if = {
+			limit = { always = $REPORT$ is_ai = no }
+			send_interface_toast = {
+				type = event_toast_text_and_effect_good
+				title = kehillah_depth_siyum_t
+				desc = kehillah_depth_siyum_d
+				left_icon = this
+				add_prestige = medium_prestige_gain
+			}
+		}
+		else = { add_prestige = medium_prestige_gain }
+	}
+	# E2: the reading-family modifiers follow his pips.
+	kehillah_reading_family_modifiers_update_effect = yes
 }
 
 # Character scope: raise his rite's frontier on W/M to his own depth.
@@ -354,12 +372,24 @@ kehillah_depth_seed_rhineland_teacher_effect = {
 # Reader scope, from kehillah_study_specific_work_effect: a step of depth on
 # a core text he had already mastered pays the first-mastery ladder by the
 # book's standing in his rite (kehillah_study_standing_reward_values.txt).
+# 2026-12-14 study rework, stage 3 (E): every step pays the same XP whatever the tier
+# (kehillah_depth_step_xp, and Talmud Torah's +1 as before), and Piety of 25 x the depth
+# reached, x1.5 in a reading a tenet favours. This Piety replaces a reread's own and the
+# base. Talmud Torah's Piety and Learning XP, the Fulfillment and the spark stay where they
+# were (kehillah_library_effects.txt).
 kehillah_study_depth_step_xp_effect = {
-	set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_low }
-	if = { limit = { kehillah_lib_standing_$KEY$ >= 9 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_foundational } }
-	else_if = { limit = { kehillah_lib_standing_$KEY$ >= 8 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_authoritative } }
-	else_if = { limit = { kehillah_lib_standing_$KEY$ >= 7 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_esteemed } }
-	else_if = { limit = { kehillah_lib_standing_$KEY$ >= 5 } set_variable = { name = kehillah_study_mastery_xp value = kehillah_study_mastery_xp_by_standing_popular } }
+	set_variable = { name = kehillah_study_mastery_xp value = kehillah_depth_step_xp }
+	if = {
+		limit = { kehillah_talmud_torah_follower_trigger = yes }
+		change_variable = { name = kehillah_study_mastery_xp add = kehillah_talmud_torah_rabbi_xp_repeat_mastery }
+	}
+	if = {
+		limit = { kehillah_study_depth_method_favoured_trigger = yes }
+		add_piety = { value = var:kehillah_study_depth_step multiply = kehillah_depth_step_piety multiply = kehillah_depth_favoured_piety_mult }
+	}
+	else = {
+		add_piety = { value = var:kehillah_study_depth_step multiply = kehillah_depth_step_piety }
+	}
 	if = {
 		limit = { has_trait = kehillah_rabbi_trait }
 		add_trait_xp = { trait = kehillah_rabbi_trait track = $TRACK$ value = var:kehillah_study_mastery_xp }

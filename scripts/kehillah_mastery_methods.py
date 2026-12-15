@@ -1,6 +1,6 @@
 """Generate reading methods for selected canonical and theological texts."""
 
-from kehillah_reading_traditions import FAMILY, FAMILY_NAME, PRIMARY, write_traditions
+from kehillah_reading_traditions import FAMILY, FAMILY_NAME, NO_TEACH, PRIMARY, is_oral_torah, write_traditions
 from kehillah_reading_depth import write_depth
 from kehillah_learning_window import write_learning
 
@@ -211,8 +211,13 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
             effects += ["\t}"]
             # Any other book offers its reading through the Read event, on every successful
             # Read until the reader learns it (scripts/kehillah_reading_read.py).
-            effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {name}_sacred_trigger = no }} "
-                        f"kehillah_reading_read_offer_effect = {{ M = {method} ID = {number} WORK = {key} }} }}"]
+            # Books that teach no reading (spec D6-D7) offer none; Iyyun on the Oral Torah is
+            # opposed by Karaite and Samaritan traditions (E3).
+            oral = (" NOT = { rite ?= { OR = { kehillah_rite_toric_trigger = yes kehillah_rite_samaritan_trigger = yes } } }"
+                    if is_oral_torah(key) and method == "iyyun" else "")
+            if key not in NO_TEACH:
+                effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {name}_sacred_trigger = no{oral} }} "
+                            f"kehillah_reading_read_offer_effect = {{ M = {method} ID = {number} WORK = {key} }} }}"]
     effects += ["\tkehillah_record_primary_reading_effect = { WORK = $WORK$ }", "}"]
     for method in METHODS:
         works = [key for key, profile in profiles.items() if method in profile]

@@ -28,6 +28,9 @@ The hand-written half is in kehillah_reading_depth_* files (values, triggers,
 effects, events).
 """
 
+from kehillah_book_forms import commentaries_on, family_on
+from kehillah_reading_traditions import FAMILY
+
 DEPTH_NAMES = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
 
 # Commentaries on their targets: how deep each goes in the readings it carries
@@ -253,6 +256,16 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                        f"\telse_if = {{ limit = {{ {part}_tools_score >= 1 }} value = kehillah_depth_tool_unit }}",
                        f"\telse_if = {{ limit = {{ {part}_tools_score >= 0.5 }} value = {{ value = kehillah_depth_tool_unit multiply = 0.5 }} }}", "}"]
             values += [f"{part}_tools_count = {{ value = {part}_tools_score }}"]
+            # 2026-12-14 study rework, stage 3 (C): other books of this reading's family, read
+            # (full) or on the shelf (half), summed and capped.
+            fam = family_on(key, method)
+            if fam:
+                values += [f"{part}_family_line = {{", "\tvalue = 0"]
+                for s, size in fam:
+                    if s in works:
+                        values += [f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} add = kehillah_study_bonus_{size} }}",
+                                   f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} add = kehillah_study_shelf_{size} }}"]
+                values += ["\tmax = kehillah_study_family_bonus_max", "}"]
             # A tradition received from a rebbe who is not here now.
             values += [f"{part}_received_line = {{", "\tvalue = 0",
                        f"\tif = {{ limit = {{ has_variable = kehillah_received_{key}_{method} NOT = {{ kehillah_depth_rebbe_here_trigger = yes }} }}",
@@ -403,6 +416,16 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     # ---- Localization: the guide lines' names ----
     for s in sources_all:
         loc += [f' kehillah_depth_guide_{s}:0 "$kehillah_lib_name_{s}$"']
+    # 2026-12-14 study rework, stage 3: the commentary and family lines' names.
+    from kehillah_book_forms import COMMENTARY
+    for s in COMMENTARY:
+        if s in works:
+            loc += [f' kehillah_commentary_read_{s}:0 "$kehillah_lib_name_{s}$, read"',
+                    f' kehillah_commentary_shelf_{s}:0 "$kehillah_lib_name_{s}$, on your shelf"']
+    family_names = {"analysis": "Analysis", "law": "Law", "preaching": "Preaching",
+                    "exposition": "Exposition", "esoteric": "Esoteric"}
+    for fam, label in family_names.items():
+        loc += [f' KEHILLAH_DEPTH_CHANCE_FAMILY_{fam.upper()}:0 "Other books of the {label} [kehillah_reading_family|E]"']
     return step
 
 
@@ -419,12 +442,18 @@ def depth_chance_lines(f, profile, methods, profiles_guides):
                 f"\t\t\tif = {{ limit = {{ {part}_target > {part}_frontier }} subtract = {{ value = kehillah_depth_frontier_penalty desc = KEHILLAH_DEPTH_CHANCE_FRONTIER {T} }} }}",
                 f"\t\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_REBBE {T} }} }}",
                 f"\t\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_TEACHER {T} }} }}"]
-        chain = "if"
-        for s in profiles_guides(method):
-            out += [f"\t\t\t{chain} = {{ limit = {{ NOT = {{ {part}_guide_line = 0 }} {part}_guide_{s} >= {part}_guide_line }} add = {{ value = {part}_guide_line desc = kehillah_depth_guide_{s} {T} }} }}"]
-            chain = "else_if"
-        out += [f"\t\t\t{chain} = {{ limit = {{ NOT = {{ {part}_guide_line = 0 }} }} add = {{ value = {part}_guide_line desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
-                f"\t\t\tif = {{ limit = {{ {part}_tools_line > 0 }} add = {{ value = {part}_tools_line desc = KEHILLAH_DEPTH_CHANCE_TOOLS {T} }} }}",
+        # 2026-12-14 study rework, stage 3 (D2, C): each commentary on this track is a line of
+        # its own, in full once read and at half from the shelf, and they stack; other books
+        # of the reading's family give one capped line. They replace the 12-12 best-guide and
+        # tools lines. A commentary written in play keeps its own line.
+        for s, size in commentaries_on(f, method):
+            out += [f"\t\t\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} "
+                    f"add = {{ value = kehillah_study_bonus_{size} desc = kehillah_commentary_read_{s} {T} }} }}",
+                    f"\t\t\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} "
+                    f"add = {{ value = kehillah_study_shelf_{size} desc = kehillah_commentary_shelf_{s} {T} }} }}"]
+        if family_on(f, method):
+            out += [f"\t\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_DEPTH_CHANCE_FAMILY_{FAMILY[method].upper()} {T} }} }}"]
+        out += [f"\t\t\tif = {{ limit = {{ {part}_guide_written > -100 }} add = {{ value = {part}_guide_written desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
                 f"\t\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_DEPTH_CHANCE_RECEIVED {T} }} }}",
                 "\t\t}"]
     out += [f"\t\tif = {{ limit = {{ has_variable = kehillah_teaching_insight }} add = {{ value = {{ value = var:kehillah_teaching_insight multiply = kehillah_depth_teaching_insight_bonus }} desc = KEHILLAH_DEPTH_CHANCE_TEACHING {T} }} }}",

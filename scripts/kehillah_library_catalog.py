@@ -214,6 +214,9 @@ AUTHOR_CHARACTERS = {}
 
 
 def load():
+    # 2026-12-14 study rework, stage 3: the catalog's `form` field (scripts/kehillah_book_forms.py).
+    from kehillah_book_forms import set_forms
+    set_forms(CATALOG)
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
     AUTHOR_NAMES.clear()
     AUTHOR_NAMES.update(data["author_names"])
@@ -2879,10 +2882,10 @@ def depth_lines(track, ind):
 
 # 2026-12-14 study rework (B3, C): the forms that offer a trait -- mysticism (Mystic),
 # poetry (Poet), science (Physician) -- are demanding Reads.
-DEMANDING = {f"work_{key}" for key in (
-    "sefer_yetzirah", "hekhalot_rabbati", "shiur_qomah", "sefer_harazim", "sefer_habahir", "zohar",
-    "diwan_dunash", "diwan_samuel_hanagid", "diwan_ibn_gabirol",
-    "galen_de_usu_partium")}
+# 2026-12-14 study rework, stage 3: the demanding forms (C), from the catalog's `form`.
+from kehillah_book_forms import FORMS as _FORMS
+DEMANDING = {key for key, form in _FORMS.items() if form in ("mysticism", "poetry", "science")}
+assert len(DEMANDING) == 10, sorted(DEMANDING)
 
 
 def favour_factors(reading, profile):
@@ -3086,6 +3089,11 @@ def mastery_chance_lines(f, w, works, profile=None):
         f"\t\tlimit = {{ kehillah_lib_standing_{f} <= 1 }}",
         f"\t\tsubtract = {{ value = kehillah_read_standing_banned desc = KEHILLAH_READ_STANDING_BANNED format = {T} }}",
         "\t}",
+        # 2026-12-14 study rework (C, D7): a grammar of Hebrew read helps every Hebrew book.
+        *([f"\tif = {{ limit = {{ OR = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:work_radak_shorashim }} "
+           f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:work_agron_david_al_fasi }} }} }} "
+           f"add = {{ value = kehillah_book_grammar_bonus desc = KEHILLAH_READ_GRAMMAR format = {T} }} }}"]
+          if not authored(w) and work_language(f, w) == "hebrew" and f not in ("work_radak_shorashim", "work_agron_david_al_fasi") else []),
         # 2026-12-14 study rework (B3): a book that offers a trait is a demanding Read.
         *([f"\tsubtract = {{ value = kehillah_read_demanding desc = KEHILLAH_READ_DEMANDING format = {T} }}"] if f in DEMANDING else []),
         f"\tif = {{ limit = {{ has_trait = diligent }} add = {{ value = kehillah_study_chance_trait desc = trait_diligent format = {T} }} }}",
@@ -3699,7 +3707,8 @@ def bench_effect_lines(order, works):
 # Works the Bet Din ranks below their standing when naming its authority:
 # each needs kehillah_din_cite_standing_<work> in
 # common/script_values/kehillah_bet_din_sources_values.txt.
-CITE_WEAKER_WORKS = {"work_mishnah"}
+# 2026-12-14 study rework (C, D3): responsa are a weaker citation too.
+CITE_WEAKER_WORKS = {"work_mishnah", "work_responsa_maharam", "work_responsa_rashba"}
 
 
 def write_citation_files(order, works):
@@ -4008,6 +4017,9 @@ def write_minds_files(order, works):
     eff.append("}")
     write(MINDS_EFFECTS, eff)
     write(MINDS_CUSTOM_LOC, list(HEADER) + work_name_custom_loc(order, "KehillahMindsWork", "kehillah_minds_work"))
+    # 2026-12-14 study rework, stage 3: what each book pays on its first Read (C, D).
+    from kehillah_book_forms import write_read_rewards
+    write_read_rewards(order, ROOT / "common/scripted_effects/kehillah_book_read_generated_effects.txt")
 
 
 # ---------------------------------------------------------------------------
