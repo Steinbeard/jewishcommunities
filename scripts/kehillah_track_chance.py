@@ -305,6 +305,7 @@ def summary_values(root, tracks, names):
     vals = ["", "# The card's study sentence (summary_values)."]
     for w, slots in slot_readings(root).items():
         core = f"kehillah_reading_{w}_core_trigger = yes" if w in tracks else "always = no"
+        kind = {}
         for n in range(1, 5):
             mid = slots.get(n, 0)
             m = names.get(mid)
@@ -312,13 +313,32 @@ def summary_values(root, tracks, names):
             if not m:
                 vals += [f"kehillah_lib_sum_{key} = 0"]
                 continue
-            body = [f"kehillah_lib_sum_{key} = {{", "	value = 0"]
             if m in tracks.get(w, ()):
+                kind[n] = "track"
                 part = f"kehillah_reading_{w}_{m}"
-                body += [f"	if = {{ limit = {{ {core} {part}_depth > 0 }} value = {{ value = {part}_depth max = 5 add = {mid * 10} }} }}",
-                         f"	else_if = {{ limit = {{ NOT = {{ {core} }} kehillah_lib_reading_slot_{key} = {mid * 10 + 2} }} value = {mid * 10 + 9} }}"]
+                # 2026-12-15 (second screenshot run: "acquainted with Iyyun and acquainted with
+                # Pesak"): a reading at the same depth as the reading named just before it drops
+                # the word (1000 + id * 10 + depth), so the sentence reads "acquainted with Iyyun
+                # and Pesak".
+                vals += [f"kehillah_lib_sum_raw_{key} = {{", "	value = 0",
+                         f"	if = {{ limit = {{ {core} {part}_depth > 0 }} value = {{ value = {part}_depth max = 5 add = {mid * 10} }} }}",
+                         f"	else_if = {{ limit = {{ NOT = {{ {core} }} kehillah_lib_reading_slot_{key} = {mid * 10 + 2} }} value = {mid * 10 + 9} }}", "}",
+                         f"kehillah_lib_sum_d_{key} = {{ value = kehillah_lib_sum_raw_{key} modulo = 10 }}"]
+                body = [f"kehillah_lib_sum_{key} = {{", f"	value = kehillah_lib_sum_raw_{key}"]
+                chain = []
+                for k in range(n - 1, 0, -1):
+                    if kind.get(k) == "track":
+                        chain.append(f"if = {{ limit = {{ kehillah_lib_sum_raw_{w}_{k} > 0 }} "
+                                     f"if = {{ limit = {{ kehillah_lib_sum_d_{w}_{k} = kehillah_lib_sum_d_{key} kehillah_lib_sum_d_{key} <= 5 }} add = 1000 }} }}")
+                    elif kind.get(k) == "other":
+                        chain.append(f"if = {{ limit = {{ kehillah_lib_sum_{w}_{k} > 0 }} add = 0 }}")
+                if chain:
+                    body += [f"	if = {{ limit = {{ kehillah_lib_sum_raw_{key} > 0 }}",
+                             "		" + chain[0]] + ["		else_" + c for c in chain[1:]] + ["	}"]
             else:
-                body += [f"	if = {{ limit = {{ NOT = {{ {core} }} kehillah_lib_reading_slot_{key} = {mid * 10 + 2} }} value = {mid * 10 + 9} }}"]
+                kind[n] = "other"
+                body = [f"kehillah_lib_sum_{key} = {{", "	value = 0",
+                        f"	if = {{ limit = {{ NOT = {{ {core} }} kehillah_lib_reading_slot_{key} = {mid * 10 + 2} }} value = {mid * 10 + 9} }}"]
             vals += body + ["}"]
         for n in range(2, 5):
             before = any_of([f"kehillah_lib_sum_{w}_{k} > 0" for k in range(1, n)])
@@ -352,6 +372,8 @@ def summary_loc(methods):
         for d, word in SUM_WORD.items():
             loc += [f' kehillah_lib_sum_{n * 10 + d}:0 "{word} {name}"']
         loc += [f' kehillah_lib_sum_{n * 10 + 9}:0 "{name}"']
+        for d in SUM_WORD:
+            loc += [f' kehillah_lib_sum_{1000 + n * 10 + d}:0 "{name}"']
     return loc
 
 
@@ -368,6 +390,7 @@ def write_track_slots(root, methods):
             "#   kehillah_lib_help_<w>_<n>             what helps on that track, each source a line",
             "#   kehillah_lib_help_size_<w>_<n>        0 none, 1 small, 2 medium, 3 large",
             "kehillah_track_help_medium = 8", "kehillah_track_help_large = 15", ""]
+    stubs = set()
     for w, slots in slot_readings(root).items():
         for n in range(1, 5):
             mid = slots.get(n, 0)
@@ -377,6 +400,12 @@ def write_track_slots(root, methods):
                 vals += [f"kehillah_lib_track_you_{key} = 0", f"kehillah_lib_step_chance_{key} = 0", f"kehillah_lib_step_bd_{key} = 0",
                          f"kehillah_lib_frontier_named_{key} = 0", f"kehillah_lib_help_{key} = 0",
                          f"kehillah_lib_help_size_{key} = 0"]
+                # 2026-12-15: the track tooltip names each group's own value,
+                # kehillah_lib_chance_g<N>_<w>_t<reading id>, so its terms list under it. A row
+                # with no track still needs the names to exist.
+                if (w, mid) not in stubs:
+                    stubs.add((w, mid))
+                    vals += [f"kehillah_lib_chance_g{i}_{w}_t{mid} = 0" for i in range(1, 5)]
                 continue
             part = f"kehillah_reading_{w}_{m}"
             core = f"kehillah_reading_{w}_core_trigger = yes"
@@ -412,6 +441,12 @@ def write_track_slots(root, methods):
             ' KEHILLAH_TRACK_NEXT_NONE:0 "#weak You have gone as deep as this book goes.#!"',
             ' KEHILLAH_TRACK_NEXT_NL:0 "\\nChance of the next step: #V "',
             ' KEHILLAH_TRACK_REACHED_BY:0 ", reached by "']
+    # 2026-12-15: each group's total in the track tooltip (slot n, group g). Kept in loc so the
+    # trailing % is not raw GUI text ("Unlocalized text" in error.log).
+    for n in range(1, 5):
+        for g in range(1, 5):
+            loc += [f' KEHILLAH_TRACK_G{g}_S{n}:0 "[GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( Concatenate( \'kehillah_lib_chance_g{g}_\', Scope.GetFlagName ), \'_t\' ), '
+                    f'IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( \'kehillah_lib_reading_slot_\', Scope.GetFlagName ), \'_{n}\' ) ) ), \'(int32)10\' ) ) ) )|=+0]%"']
     for f in range(0, 6):
         word = f"#V {DEPTH_WORD[f]}#!" if f else "#weak no one yet#!"
         loc += [f' kehillah_track_rite_{f}:0 "Your rite\'s deepest: {word}"']

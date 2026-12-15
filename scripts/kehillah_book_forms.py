@@ -218,7 +218,8 @@ def write_read_rewards(order, path):
 # to its own concept (kehillah_reading_<m>, generated here). The first-Read rewards are shown
 # by the game itself, from a scripted GUI per work whose effect is kehillah_book_read_<work>_effect
 # (BuildTooltip). kehillah_book_read_state_<work>, for the card: units 1 read, 2 on your shelf
-# unread; +10 when it has study bonuses; +100 when it has first-Read rewards.
+# unread; +10 when it has study bonuses; +100 when it has first-Read rewards; +1000 on a core
+# text, whose steps count toward the reading-family modifiers.
 READING_ABOUT = {
     "midrash": "Scripture opened verse by verse through the sages' midrash.",
     "pshat": "The plain sense of the verse, read word by word and in its context.",
@@ -243,8 +244,51 @@ def bonus_pct(size, shelf=False):
     return f"#P +[GetPlayer.MakeScope.ScriptValue('{value}')|0]%#!"
 
 
-def bonus_text(size):
-    return f"{bonus_pct(size)} (on your shelf unread: {bonus_pct(size, True)})"
+def bonus_text(size, read=False):
+    # 2026-12-15 (second screenshot run): a book you have read gives the full bonus; the shelf
+    # half is only worth naming before.
+    return bonus_pct(size) if read else f"{bonus_pct(size)} (on your shelf unread: {bonus_pct(size, True)})"
+
+
+# 2026-12-15 (second screenshot run: a read core text showed no Reward line): what each step
+# deeper in a core text counts toward, the reading-family modifiers
+# (scripts/kehillah_reading_rewards.py, FAMILIES), with the reader's own count.
+FAMILY_ICON = {"analysis": "skill_learning_icon", "law": "skill_stewardship_icon", "preaching": "skill_diplomacy_icon",
+               "exposition": "piety_icon", "esoteric": "stress_loss_icon"}
+STAT_WORD = {"learning": "Learning", "stewardship": "Stewardship", "diplomacy": "Diplomacy", "intrigue": "Intrigue",
+             "monthly_piety_gain_mult": "monthly Piety", "stress_loss_mult": "Stress loss"}
+
+
+def level_text(level):
+    parts = []
+    for k, v in level.items():
+        if k.endswith("_mult"):
+            parts.append(f"#P +{round(float(v) * 100)}%#! {STAT_WORD[k]}")
+        else:
+            parts.append(f"#P +{v}#! {STAT_WORD[k]}")
+    return " and ".join(parts)
+
+
+def step_families(key, track_readings):
+    from kehillah_reading_rewards import FAMILIES, ORIT_ONLY
+    out = []
+    for fam, (readings, _icon, levels) in FAMILIES.items():
+        here = [m for m in track_readings if m in readings and (m not in ORIT_ONLY or key == "work_orit")]
+        if here:
+            out.append((fam, here, levels))
+    return out
+
+
+def step_lines(key, track_readings):
+    from kehillah_reading_rewards import NAMES
+    out = []
+    for fam, here, levels in step_families(key, track_readings):
+        lv = lambda i: f"#V [GetPlayer.MakeScope.ScriptValue('kehillah_reading_family_{fam}_level_{i}')|0]#!"
+        out.append(f"{name_list([reading_link(m) for m in here])}: each step counts toward {NAMES[fam]}, "
+                   f"{level_text(levels[0])} at {lv(1)} steps across the core texts, {level_text(levels[1])} at {lv(2)}, "
+                   f"{level_text(levels[2])} at {lv(3)}. "
+                   f"#weak You have [GetPlayer.MakeScope.ScriptValue('kehillah_reading_family_pips_{fam}')|0].#!")
+    return out
 
 
 def reading_link(m):
@@ -272,18 +316,18 @@ def target_names(targets):
     return name_list(parts)
 
 
-def gives_lines(key):
+def gives_lines(key, read=False):
     out = []
     for targets, readings in COMMENTARY.get(key, ()):
         for m, size in readings.items():
-            out.append(f"{bonus_text(size)} to each step of {reading_link(m)} on {target_names(targets)}")
+            out.append(f"{bonus_text(size, read)} to each step of {reading_link(m)} on {target_names(targets)}")
     fam = FAMILY.get(key, {})
     by_size = {}
     for m, size in fam.items():
         by_size.setdefault(size, []).append(m)
     for size in (L, M, S):
         if size in by_size:
-            out.append(f"{bonus_text(size)} to each step of {name_list([reading_link(m) for m in by_size[size]])} "
+            out.append(f"{bonus_text(size, read)} to each step of {name_list([reading_link(m) for m in by_size[size]])} "
                        "on every core text, with other books of its family, up to "
                        "#P +[GetPlayer.MakeScope.ScriptValue('kehillah_study_family_bonus_max')|0]%#!")
     if FORMS.get(key) == "grammar":
@@ -357,10 +401,16 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             ' KEHILLAH_BOOK_STUDY_HEAD_READ:0 "#T While you study#!"',
             ' kehillah_book_reward_icons_none:0 ""',
             ' KEHILLAH_LIB_SPACE:0 " "']
+    from kehillah_track_chance import track_profiles
+    tracks = track_profiles(root, methods)
+    loc += [' KEHILLAH_BOOK_STEPS_HEAD:0 "#T Each step deeper#!"', ' kehillah_book_steps_none:0 ""']
     for key in order:
         lines = gives_lines(key)
         rewards = bool(read_reward_lines(key))
-        static = (10 if lines else 0) + (100 if rewards else 0)
+        steps = step_lines(key, tracks.get(key, ())) if is_target(key) else []
+        static = (10 if lines else 0) + (100 if rewards else 0) + (1000 if steps else 0)
+        loc += [f' kehillah_book_steps_{key}:0 "{chr(92) + "n" if False else ""}{(chr(92) + "n").join(steps)}"',
+                f' kehillah_book_gives_read_{key}:0 "{(chr(92) + "n").join(gives_lines(key, True))}"']
         if static:
             values += [f"kehillah_book_read_state_{key} = {{", f"\tvalue = {static}",
                        f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} add = 1 }}",
@@ -369,7 +419,7 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             values += [f"kehillah_book_read_state_{key} = {{ value = 0 }}"]
         body = "\\n".join(lines)
         loc += [f' kehillah_book_gives_{key}:0 "{body}"',
-                f' kehillah_book_reward_icons_{key}:0 "{" ".join("@" + i + "!" for i in reward_icons(key))}"']
+                f' kehillah_book_reward_icons_{key}:0 "{" ".join("@" + i + "!" for i in reward_icons(key) + [FAMILY_ICON[f] for f, _h, _l in step_families(key, tracks.get(key, ())) if is_target(key) and FAMILY_ICON[f] not in reward_icons(key)])}"']
         guis += [f"kehillah_book_when_read_{key} = {{", "\tscope = character",
                  f"\teffect = {{ kehillah_book_read_{key}_effect = yes }}", "}"]
     # Any scope: is this work Karaite? (Sefer ha-Qabbalah's readers review those with more weight.)

@@ -1098,3 +1098,44 @@ and asked for everything below. Commits `8dc56338` (card and tooltips) and the o
   partner, and `kread.20` logs the partnership.
 
 Not live-tested.
+
+## Fixes from the second screenshot run (2026-12-15)
+
+Log: `docs/testing/2026-12-15-study-rework-screenshot-log-2.md`. Fixed:
+- **Breakdown terms.** A group added by name (`add = { value = kehillah_lib_chance_g1_... desc = ... }`)
+  keeps its terms to itself, so the track tooltip showed bare group lines. Each group now reads its
+  own value's breakdown (`kehillah_chance_group` in `gui/kehillah_language_breakdown.gui`), with its
+  terms indented beneath.
+  - Rows with no track get zero stubs, so every name exists.
+  - The Study button's tooltip lists the terms inline too. Its group hovers keep the explanation.
+- **Alignment and error.log.**
+  - The track tooltip's lines fill the width, so nothing is centred.
+  - The group totals moved into loc keys, ending the five "Unlocalized text" errors.
+- **Wording.**
+  - "You have gone as deep as this book goes" now shows only on a finished track, not under a
+    locked one.
+  - The summary drops a repeated depth word: "acquainted with Iyyun and Pesak".
+- **Rewards.**
+  - A core text's Reward line shows the reading-family modifiers each step deeper counts toward,
+    with your own count (`kehillah_book_steps_<work>`, read state +1000).
+  - A read book's reward hover drops the "on your shelf unread" note.
+- **Course text.**
+  - The scheme is "Course of Study", not "Studying Torah".
+  - The course options say "Guide to this reading" rather than "Best help", so "none" no longer
+    sits beside a study partner.
+- **Bugs.**
+  - The Targum Onkelos option of `kehillah_study_course.0007` has a localized requirement.
+  - The Learning window's Chavruta line is held to the plate's 300 px, so it no longer widens it
+    over the portrait.
+- **The she'elah hint.** It now points to the passage letter. See
+  `docs/spec/2026-12-15-teachers-and-sheelot.md`, section 7.
+
+Left as they are:
+- **The middle-click lock.** Opening a track's tooltip from inside the summary's hover needs
+  vanilla's tooltip lock (middle-click, or holding still). Nested tooltips work this way
+  everywhere in the game.
+- **Flat course options.** The course-start options keep flat group lines: an event option's
+  tooltip cannot hold a breakdown widget. The terms are on the Study button.
+- **Remez and Devotion moments** were not reached in the test, for lack of a course read that way.
+- **Pre-existing layout error.** The 11 errors at `gui/kehillah_learning_window.gui:577`, a flow
+  container with a vbox child, predate this work.
