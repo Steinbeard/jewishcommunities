@@ -625,7 +625,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 f' kehillah_reading_plain_{number * 10 + 4}:0 "#weak {name}#!"']
         head = f"#T {name}#! #weak · {fam}#!\\n{about_short[FAMILY[method]]}"
         loc += [f' kehillah_reading_tip_{number * 10 + 1}:0 "{head}"',
-                f' kehillah_reading_tip_{number * 10 + 2}:0 "{head}\\n\\nYou have #high mastered#! this reading."',
+                f' kehillah_reading_tip_{number * 10 + 2}:0 "{head}\\n\\nYou have read this book this way."',
                 f' kehillah_reading_tip_{number * 10 + 3}:0 "{head}\\n\\nYou learned it, but your present rite\'s tradition rejects it."',
                 f' kehillah_reading_tip_{number * 10 + 4}:0 "#T {name}: Locked#!"']
         for d in range(1, 6):

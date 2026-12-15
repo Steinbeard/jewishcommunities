@@ -39,7 +39,8 @@ def tenets_in_order():
 
 
 def tenet_link(tenet):
-    return f"[GetDoctrine('{tenet}').GetName( GetPlayer.GetFaith )]"
+    # 1.21: tenets are tenet types, not doctrines (GetDoctrine printed a blank, live run 2026-12-15).
+    return f"[GetTenetType('{tenet}').GetName( GetPlayer.GetRite )]"
 
 
 def write_read_event(methods, order, triggers, effects, loc, custom):

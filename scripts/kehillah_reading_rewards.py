@@ -89,7 +89,7 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
         base = n * 100
         loc += [f' kehillah_reading_why_{base}:0 ""']
         for i, tenet in enumerate(tenets):
-            link = f"[GetDoctrine('{tenet}').GetName( GetPlayer.GetFaith )]"
+            link = f"[GetTenetType('{tenet}').GetName( GetPlayer.GetRite )]"
             loc += [f' kehillah_reading_why_{base + 1 + i}:0 "\\nOpen: your rite holds {link}, which favours {name}."',
                     f' kehillah_reading_why_{base + 20 + i}:0 "\\nOpen: you hold {link}, which favours {name}."']
         loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: your rite holds {name}, a base reading of its tradition."',
