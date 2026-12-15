@@ -644,8 +644,6 @@ Source-checked and xTiger-clean (no new reports against the 2026-12-14 baseline)
 - **Scholarly Study's and Literalism's general study bonuses** on the Talmud and the Tanakh stay as
   they were. They are the tenets' own rewards, separate from the favoured line.
 
-**Not yet built in stage 1:** depth caps by tier, Authoritative books' single track, and the end of
-the slot rule and the second readings of lesser books (`SECONDARY`, `THOUGHT`).
 
 **Live checklist (Worms 1066, Minhag Ashkenaz):**
 1. `event kehillah_reading_debug.1`: Ashkenaz holds Peshat, Midrash, Homiletics, Aggadah, Iyyun and
@@ -657,3 +655,35 @@ the slot rule and the second readings of lesser books (`SECONDARY`, `THOUGHT`).
 4. Study the Torah: the reading options include Remez when it is open; the chance breakdown shows
    "A tenet favours this reading" or "Your rite holds this reading".
 5. `error.log` stays clean after opening the library, the Learning window and the study event.
+
+### Stage 1, part 2: depth by tier, one track per book (2026-12-15)
+
+Source-checked and xTiger-clean (no new reports). Not live-tested.
+
+**Built:**
+- **Depth by tier.** A work has depth tracks while it stands Authoritative or higher in the
+  reader's rite (`kehillah_reading_<w>_core_trigger`, now standing 8+). Its deepest step is
+  `kehillah_reading_<w>_max_depth`, the standing minus 6: Divine 5, Prophetic 4, Foundational 3,
+  Authoritative 2. Steps stop there, and the study option's depth line reads "as deep as this
+  book goes in your rite" at the cap. Depths already past a new cap in a saved game are kept; they
+  just go no deeper.
+- **One track per book.** Every book in `PRIMARY` has one track, in the reading it teaches. The
+  second readings (`SECONDARY`) and the two-reading works of thought (`THOUGHT`) are gone. The works
+  of thought teach, per D5–D7: Emunot ve-De'ot Philosophy, the Moreh Remez, the Kuzari Homiletics,
+  Hovot ha-Levavot Devotion, and Sefer Yetzirah, Hekhalot Rabbati and the Zohar Mysticism.
+- **The slot rule is gone.** A sacred text (Foundational or higher in the rite,
+  `kehillah_reading_<w>_sacred_trigger`) offers each of its readings that is open to the reader.
+  Any other book offers its main reading unless the rite rejects it. The Learning window's lock
+  tooltip says so for the extra tracks of a sacred text read where it is not sacred.
+- **The Samaritan Torah and the Orit** are core texts (D1): Peshat for the Samaritan Torah, and
+  Peshat, Devotion and Tradition for the Orit. Each is Divine only in its own rite; elsewhere it
+  is a lesser book offering Peshat.
+- Lesser books keep the ordinary chance and the commentaries on them; only the sacred texts use the
+  preparation model.
+
+**Checklist (adds to part 1's):**
+6. A Talmud order's study option at depth 3 shows "as deep as this book goes"; the Torah's goes
+   to 5.
+7. An Authoritative book (Halakhot Gedolot in Ashkenaz) shows one depth track, Pesak, stopping at
+   2. An Esteemed book shows a reading but no depth.
+8. The Kuzari's and the Zohar's cards each show one reading.

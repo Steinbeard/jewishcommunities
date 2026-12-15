@@ -118,7 +118,6 @@ def write_learning(root, write, header, methods, profiles, order):
             lock_methods.add(method)
             number = ids[method]
             closed = number * 10 + 4
-            rank = f"kehillah_reading_{key}_{method}_rank"
             cap = f"rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }}"
             values += [f"{lock} = {{", "\tvalue = 0", "\tif = {",
                        f"\t\tlimit = {{ kehillah_lib_reading_slot_{key}_{n} = {closed} }}",
@@ -131,14 +130,13 @@ def write_learning(root, write, header, methods, profiles, order):
             else:
                 values += ["\t\t\tadd = 1"]
             values += ["\t\t}",
-                       f"\t\tif = {{ limit = {{ {rank} >= kehillah_reading_{key}_slots }}",
-                       f"\t\t\tif = {{ limit = {{ {rank} >= 2 }} add = 20 }}",
-                       "\t\t\telse = { add = 10 }", "\t\t}", "\t}", "}"]
+                       # 2026-12-14 study rework: below Foundational a book offers only its main reading.
+                       *([f"\t\tif = {{ limit = {{ kehillah_reading_{key}_sacred_trigger = no }} add = 20 }}"] if n > 1 else []),
+                       "\t}", "}"]
 
     standing = {
         0: "",
-        10: "This book still needs #high $KEHILLAH_STANDING_7$#! standing to offer this track.",
-        20: "This book still needs #high $KEHILLAH_STANDING_9$#! standing to offer this track.",
+        20: "Below #high $KEHILLAH_STANDING_9$#! standing in your rite, a book offers only the reading it teaches.",
     }
     loc += [' kehillah_reading_lock_tt_0:0 ""',
             ' kehillah_reading_lock_rite:0 "\\n#weak Rite:#! "']

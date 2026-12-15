@@ -61,7 +61,6 @@ from kehillah_reading_depth import NOT_GUIDES, depth_chance_lines
 def core_lines(f, profile):
     """2026-12-12: the core-text depth and aid lines (scripts/kehillah_reading_depth.py)."""
     return depth_chance_lines(f, profile, METHODS, lambda m: [s for s in profile[m] if s not in NOT_GUIDES])
-from kehillah_reading_traditions import SECONDARY
 from kehillah_chance_groups import regroup
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -2977,7 +2976,7 @@ def mastery_chance_lines(f, w, works, profile=None):
     talmud = bool(profile) and is_core(f)
     base = "kehillah_study_chance_base"
     # 2026-12-10: a work with a second reading keeps the ordinary model and its commentaries.
-    if profile and f not in SECONDARY:
+    if profile and is_core(f):
         base = "kehillah_reading_base_specialized"
 
     out = [f"kehillah_lib_tenet_fit_{f} = {{", "\tvalue = 0"]
@@ -2999,7 +2998,8 @@ def mastery_chance_lines(f, w, works, profile=None):
     out += ["\t}"]
     if profile:
         out += method_terms(f, profile)
-    if not profile or f in SECONDARY:
+    # 2026-12-14 study rework: every book but the sacred texts keeps the commentaries on it.
+    if not profile or not is_core(f):
         out += study_commentary_terms(f, works)
     if authored(w):
         for n, t in enumerate(TRACKS, start=1):

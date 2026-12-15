@@ -130,23 +130,16 @@ PRIMARY = {
         "sefer_hasidim", "maalot_hamiddot", "avot_derabbi_natan", "diwan_dunash",
         "diwan_samuel_hanagid", "diwan_ibn_gabirol", "defter"), "devotion"),
     **dict.fromkeys(("iggeret_rav_sherira", "sefer_haqabbalah", "sefer_haberit", "toldot_yeshu"), "tradition"),
+    # 2026-12-14 study rework (spec D5-D7): the works of thought had two-reading profiles
+    # (THOUGHT, scripts/kehillah_mastery_methods.py); each now teaches one main reading.
+    "emunot_vedeot": "philosophy", "moreh_nevukhim": "remez", "kuzari": "homiletics",
+    "chovot_halevavot": "devotion",
+    **dict.fromkeys(("sefer_yetzirah", "hekhalot_rabbati", "zohar"), "mysticism"),
 }
 PRIMARY = {f"work_{key}": method for key, method in PRIMARY.items()}
 
-# 2026-12-10: a second reading, of another family, that a work opens once it is
-# Esteemed or better in the reader's rite (the slot rule of spec section 3). These
-# works become two-reading profiles; the rest keep their one reading.
-SECONDARY = {f"work_{key}": method for key, method in {
-    "rashi_torah": "midrash", "ibn_ezra_torah": "esoteric", "ramban_torah": "pshat",
-    "lekach_tov": "pshat", "yefet_commentary": "pesak", "sefer_hamivhar": "pesak",
-    "genesis_rabbah": "homiletics", "leviticus_rabbah": "homiletics", "tanhuma": "midrash",
-    "pesikta_derav_kahana": "midrash", "pirkei_derabbi_eliezer": "aggadah", "mekhilta": "pesak",
-    "sifra": "pesak", "mishnah": "pesak", "tosafot": "pesak", "avot_derabbi_natan": "midrash",
-    "mishneh_torah": "philosophy", "seder_rav_amram": "devotion", "machzor_vitry": "devotion",
-    "kitab_alanwar": "philosophy", "sefer_haqabbalah": "philosophy", "sefer_hasidim": "pesak",
-    "mekor_hayyim": "mysticism",
-}.items()}
-assert all(FAMILY[SECONDARY[key]] != FAMILY[PRIMARY[key]] for key in SECONDARY), "second reading shares a family"
+# 2026-12-14 study rework: the second readings of 2026-12-10 (SECONDARY, the slot rule of
+# spec section 3) are gone. A book teaches one reading; the sacred texts keep their tracks.
 
 # Family frames on the icon and ribbon strips: frame = (family - 1) * 3 + state,
 # state 1 offered (outline), 2 mastered (filled), 3 foreign (dim).
@@ -383,16 +376,20 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     triggers += ["\t}", "}"]
 
     # ---- Character scope: what each multi-reading work offers -----------------
+    # 2026-12-14 study rework, stage 1: a sacred text (Foundational or higher in the reader's
+    # rite) offers each of its readings that is open to the reader (R0 step 4, loosened by H).
+    # Any other book offers its main reading, which it teaches, unless the rite rejects it.
+    # This replaces the slot rule (section 3).
     for key, profile in profiles.items():
         name = f"kehillah_reading_{key}"
-        values += [f"{name}_slots = {{", "\tvalue = 1",
-                   f"\tif = {{ limit = {{ kehillah_lib_standing_{key} >= 9 }} value = 9 }}",
-                   f"\telse_if = {{ limit = {{ kehillah_lib_standing_{key} >= 7 }} value = 2 }}", "}"]
         methods_here = list(profile)
         for index, method in enumerate(methods_here):
-            values += [f"{name}_{method}_rank = {{", "\tvalue = 0",
-                       *[f"\tif = {{ limit = {{ {known_trigger(prior)} }} add = 1 }}" for prior in methods_here[:index]], "}"]
-            triggers += [f"{name}_{method}_offered_trigger = {{ {known_trigger(method)} {name}_{method}_rank < {name}_slots }}"]
+            opposed = f"rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }}"
+            if index == 0:
+                gate = f"OR = {{ {name}_sacred_trigger = no {known_trigger(method)} }}"
+            else:
+                gate = f"{name}_sacred_trigger = yes {known_trigger(method)}"
+            triggers += [f"{name}_{method}_offered_trigger = {{ NOT = {{ {opposed} }} {gate} }}"]
         values += [f"{name}_offered_count = {{", "\tvalue = 0",
                    *[f"\tif = {{ limit = {{ {name}_{method}_offered_trigger = yes }} add = 1 }}" for method in methods_here], "}"]
     triggers += ["# The open course offers a choice of two readings or more.",

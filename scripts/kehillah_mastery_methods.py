@@ -1,6 +1,6 @@
 """Generate reading methods for selected canonical and theological texts."""
 
-from kehillah_reading_traditions import FAMILY, FAMILY_NAME, PRIMARY, SECONDARY, write_traditions
+from kehillah_reading_traditions import FAMILY, FAMILY_NAME, PRIMARY, write_traditions
 from kehillah_reading_depth import write_depth
 from kehillah_learning_window import write_learning
 
@@ -29,21 +29,15 @@ SCRIPTURE = {
     "work_tanakh_neviim": {"pshat": ("work_yefet_commentary",), "midrash": (), "homiletics": ("work_pesikta_derav_kahana",), "esoteric": ("work_hekhalot_rabbati",)},
     "work_tanakh_ketuvim": {"pshat": ("work_yefet_commentary",), "midrash": ("work_lamentations_rabbah",), "homiletics": ()},
     "work_mishnah": {"iyyun": ("work_tosefta",), "pesak": ()},
-}
-
-THOUGHT = {
-    "work_emunot_vedeot": {"philosophy": (), "tradition": ()},
-    "work_moreh_nevukhim": {"philosophy": ("work_ibn_tibbon_moreh",), "tradition": ()},
-    "work_kuzari": {"tradition": (), "philosophy": ()},
-    "work_chovot_halevavot": {"devotion": (), "philosophy": ()},
-    "work_sefer_yetzirah": {"mysticism": (), "philosophy": ()},
-    "work_hekhalot_rabbati": {"mysticism": ()},
-    "work_zohar": {"mysticism": (), "devotion": ()},
+    # D1: the Samaritan Torah and the Orit are the core texts of their own rites (Divine
+    # there); elsewhere they are lesser books, offering only their main reading.
+    "work_samaritan_pentateuch": {"pshat": ("work_samaritan_targum",)},
+    "work_orit": {"pshat": (), "devotion": (), "tradition": ()},
 }
 
 
 def profiles_for(works, commentary_targets):
-    profiles = {**SCRIPTURE, **THOUGHT}
+    profiles = dict(SCRIPTURE)
     for key, work in works.items():
         if work.get("corpus") not in {"bavli", "yerushalmi"}:
             continue
@@ -54,9 +48,14 @@ def profiles_for(works, commentary_targets):
         # Nashim and Nezikin are the useful matches in the game's Bavli shelf.
         law = ("work_hilkhot_harif",) if work["corpus"] == "bavli" and volume in {"zeraim", "moed", "nashim", "nezikin"} else ()
         profiles[key] = {"iyyun": glosses, "pesak": law, "aggadah": ()}
-    # 2026-12-10: works with a second reading, opened at Esteemed standing.
-    for key, second in SECONDARY.items():
-        profiles[key] = {PRIMARY[key]: (), second: ()}
+    # 2026-12-14 study rework, stage 1: every other book has one track, in the reading it
+    # teaches. It has depth only while it stands Authoritative or higher in the reader's rite
+    # (kehillah_reading_<w>_core_trigger), capped at 2 there and 3 at Foundational. The
+    # second readings (SECONDARY) and the two-reading works of thought (THOUGHT) are gone:
+    # a book teaches one reading (spec Decisions).
+    for key, method in PRIMARY.items():
+        if key in works and key not in profiles:
+            profiles[key] = {method: ()}
     for profile in profiles.values():
         assert all(source in works for sources in profile.values() for source in sources)
     return profiles
@@ -67,7 +66,7 @@ def known(key, method):
 
 
 def has_profile(key):
-    return key in SCRIPTURE or key in THOUGHT or key in SECONDARY or key.startswith(("work_bavli_", "work_yerushalmi_"))
+    return key in SCRIPTURE or key in PRIMARY or key.startswith(("work_bavli_", "work_yerushalmi_"))
 
 
 def is_core(key):

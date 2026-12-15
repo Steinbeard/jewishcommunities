@@ -182,7 +182,13 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
 
     for key, profile in profiles.items():
         name = f"kehillah_reading_{key}"
-        triggers += [f"{name}_core_trigger = {{ kehillah_lib_standing_{key} >= 9 }}"]
+        # 2026-12-14 study rework, stage 1: a work has depth tracks while it stands
+        # Authoritative (8) or higher in the reader's rite; the sacred texts, Foundational (9)
+        # or higher, gate their readings (R0). The deepest step is the standing minus 6:
+        # Divine 5, Prophetic 4, Foundational 3, Authoritative 2.
+        triggers += [f"{name}_core_trigger = {{ kehillah_lib_standing_{key} >= 8 }}",
+                     f"{name}_sacred_trigger = {{ kehillah_lib_standing_{key} >= 9 }}"]
+        values += [f"{name}_max_depth = {{ value = 0 if = {{ limit = {{ kehillah_lib_standing_{key} >= 8 }} value = kehillah_lib_standing_{key} subtract = 6 max = 5 }} }}"]
         for index, method in enumerate(profile):
             part = f"{name}_{method}"
             legacy = legacy_first(key, method) if index == 0 else None
@@ -191,7 +197,7 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
             values += [f"{part}_depth = {{", "\tvalue = 0",
                        f"\tif = {{ limit = {{ has_variable = kehillah_depth_{key}_{method} }} value = var:kehillah_depth_{key}_{method} }}",
                        f"\telse_if = {{ limit = {{ {known_any} }} value = 1 }}", "}",
-                       f"{part}_target = {{ value = {part}_depth add = 1 max = 5 }}",
+                       f"{part}_target = {{ value = {part}_depth add = 1 max = {name}_max_depth }}",
                        f"{part}_frontier = {{ value = 0 if = {{ limit = {{ rite ?= {{ has_variable = kehillah_frontier_{key}_{method} }} }} value = rite.var:kehillah_frontier_{key}_{method} }} }}",
                        f"{part}_step_cost = {{ value = {part}_depth multiply = kehillah_depth_step_difficulty }}"]
             # Teacher scope: quality scaled by reach (a bad teacher hurts in full).
@@ -312,7 +318,7 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     step = []
     for key, profile in profiles.items():
         for method in profile:
-            step += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} kehillah_reading_{key}_method = {ids[method]} kehillah_reading_{key}_core_trigger = yes kehillah_reading_{key}_{method}_depth < 5 }}",
+            step += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} kehillah_reading_{key}_method = {ids[method]} kehillah_reading_{key}_core_trigger = yes kehillah_reading_{key}_{method}_depth < kehillah_reading_{key}_max_depth }}",
                      f"\t\tkehillah_depth_step_effect = {{ W = {key} M = {method} ID = {ids[method]} REPORT = $REPORT$ }}", "\t}"]
 
     # ---- The open course (reader scope): its depth, frontier and pioneering ----
@@ -323,6 +329,10 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
             values += [f"kehillah_reading_current_{what}_{method} = {{", "\tvalue = 0"]
             values += [f"\tif = {{ limit = {{ var:kehillah_study_current_work ?= flag:{key} }} value = kehillah_reading_{key}_{method}_{what} }}" for key in keys]
             values += ["}"]
+    # 2026-12-14 study rework: the deepest step the open course's work allows in the reader's rite.
+    values += ["kehillah_reading_current_max_depth = {", "\tvalue = 0",
+               *[f"\tif = {{ limit = {{ var:kehillah_study_current_work ?= flag:{key} }} value = kehillah_reading_{key}_max_depth }}" for key in profiles],
+               "}"]
     triggers += ["# Reader scope: the open course is on a core text in the reader's rite.",
                  "kehillah_current_reading_core_trigger = {", "\tOR = {",
                  *[f"\t\tAND = {{ var:kehillah_study_current_work ?= flag:{key} kehillah_reading_{key}_core_trigger = yes }}" for key in profiles],
