@@ -1,0 +1,602 @@
+# Study rework: reading a book, interpretation tracks and book rewards
+
+**Status: APPROVED 2026-12-14 (Daniel: "I think we are now ready to implement"). Building in
+stages; see "Build order" at the end, which records what is built.** Written that day as the
+"book rewards review" draft, at Daniel's request for "a full list of what the practical, concrete
+rewards for each read book and for each depth level of an interpretation track are for each book",
+and revised over two passes of his review. Part A records what the build paid **before** this
+rework, read from the code with its numbers. Parts B to H are the design.
+
+This supersedes, in content:
+- [reading traditions](2026-12-10-reading-traditions.md): the slot rule (section 3), the rite
+  score (section 4, already superseded by R1 to R5, which this rework builds), R6's "a tenet-linked
+  reading needs its tenet" and R0's gate 4(b) as the only personal route (see H), R8's
+  core/non-core split for lesser books, and section 8's conversion rule (see H);
+- [mastery depth](2026-12-12-mastery-depth-and-lineages.md): commentary reach as a depth ceiling
+  (commentaries give a bonus with no reach, C and D2), and per-reading masteries of lesser books
+  (one Read per book, below).
+
+Marks used below: **[decided]** Daniel agreed to it on 2026-12-14. **[proposed]** carried over
+without discussion; it is built as written unless Daniel changes it. *Follow-up* needs a mechanic
+that isn't mature yet, so it is not counted as a reward and is not part of this build.
+
+## Decisions (2026-12-14)
+
+**Reading a book**
+- **Every book has one Read checkmark**, in every rite, always open. Each reward is paid once, the
+  first time it is earned. A later conversion never pays it again. No save migration is needed.
+- **The first Read of a book below Foundational fires an event** offering the book's main reading.
+  The options are written in-world:
+  - persuaded: you learn the reading, and its track opens on core texts. You are also offered its
+    tenet, with a tooltip saying that holding it would favour the reading. Declining keeps the
+    reading open (H);
+  - reading it to answer it: concrete rewards come later, once reading against the grain is
+    developed;
+  - closing the book.
+
+  A rite that opposes the reading offers no "persuaded" option. A reread offers it again.
+- **A book teaches one reading and can boost up to two.**
+- **Standing sets how hard a lesser book is to Read, not what it gives.** A book's effects are
+  fixed. Rabbi XP and Piety still follow standing, as a reputation for reading what your rite
+  respects.
+- **Books that offer a trait, or a larger reward, are harder to Read.**
+
+**Interpretation tracks**
+- Tracks open once the book is Read. **Maximum depth by tier:** Divine 5, Prophetic 4, Foundational
+  3, Authoritative 2.
+- **The Torah's tracks are PaRDeS:** Peshat, **Remez** (new: philosophical allegory), Midrash and
+  Sod. **Homiletics moves to Nevi'im and Ketuvim**, where preaching worked, from the haftarah.
+- **Each depth step pays 5 XP**, paid or banked, whatever the standing. Going past your rite's
+  frontier gives prestige.
+
+**Study bonuses**
+- **Commentaries** (including translations and midrash collections):
+  - each has its own strength for each reading on its target, and they stack in full;
+  - a smaller bonus just from being on your shelf, and the full one once read. For a given book,
+    the read bonus replaces the shelf bonus, and the breakdown shows them as separate lines;
+  - the story is "you have learned to read the Talmud with Rashi", not "you read Rashi cover to
+    cover".
+- **Other books give weaker bonuses**, aimed at a **reading family** so that each one reaches a real
+  track:
+  - Analysis: Peshat, Iyyun (and Philosophy);
+  - Law: Pesak (and Tradition, for the Orit);
+  - Preaching: Homiletics, Aggadah (and Devotion, for the Orit);
+  - Exposition: Midrash;
+  - Esoteric: Sod (and Mysticism).
+- **Defence of Tradition and Philosophy are not study targets.** No core track carries them, except
+  Tradition on the Orit.
+
+**Other rewards**
+- **The non-rabbi fix:**
+  - A reader with neither the Rabbi nor the Religious Scholar trait who finishes an Authoritative
+    or higher book is offered **Religious Scholar**.
+  - **Every non-rabbi banks study XP by track** (parshanut, talmudics, hashkafa). At ordination the
+    bank becomes Rabbi track XP.
+- **Learning lifestyle XP is a per-book reward**, not a blanket one.
+- **Trait offers:** if you already have the trait, you get its XP instead.
+- **Fervour comes from a yearly pulse per faith.** Reads of fervour books are counted for each
+  faith, player and AI alike. Once a year the faith gains whole points (+1 per 20 reads, at most +3
+  a year) and the count resets. It shows as one described line in the faith's fervour history.
+
+**UI**
+- Every named concept (a reading, tenet, book, trait, tier or teacher) links to its tooltip.
+
+## A. What reading pays today (as built)
+
+From `kehillah_study_specific_work_effect` (`kehillah_library_effects.txt`),
+`kehillah_sefer_after_study_effect` (`kehillah_sefer_effects.txt`) and the values files.
+
+### A1. A first mastery
+
+| Reward | Who | Amount |
+|---|---|---|
+| Rabbi trait XP, on the book's genre track (parshanut, talmudics, hashkafa) | rabbis | by standing: Obscure and below **1**, Popular/Celebrated **2**, Esteemed **3**, Authoritative **4**, Foundational+ **5** |
+| The same XP, banked toward ordination | yeshiva students without the Rabbi trait | same ladder |
+| Religious Scholar XP | Karaites who already hold Religious Scholar | same ladder |
+| *(nothing)* | lay Rabbanites outside a yeshiva | the gap the non-rabbi fix closes |
+| Extra XP | followers of the Talmud Torah tenet | **+1** |
+| Piety | book Authoritative or higher in your rite | **+50** (base) **+25** (standing bonus); Talmud Torah followers **+25** more |
+| Piety | book Esteemed | **+10** |
+| Piety | book Contested or Rejected | **−15** |
+| Piety, plus a count toward cherem, plus a warning toast | book Banned or Anathema | **−50** |
+| Learning lifestyle XP | book below Authoritative | **+15** (in place of the base Piety) |
+| Learning lifestyle XP | Talmud Torah followers | **+40** |
+| Spiritual Fulfillment | players; book Authoritative or higher | **+3** |
+| Tenet fit | you hold a tenet the book argues for | **+25** Learning lifestyle XP, **+1** Fulfillment |
+| Tenet chafe | the book argues against your tenets | minor stress |
+| Heterodox reader modifier | reading against your rite | 10 years |
+| Tenets the book argues for | everyone | made known to you (`argues_for`) |
+| Writing spark | everyone | a chance at an idea for a book |
+| Language practice | everyone | counts toward learning the book's language |
+| Book's standing | everyone; book not canon | **+2** reception (**+4** if you are a rabbi or Karaite with Learning 15+) |
+| Yeshiva | students | counts toward semicha |
+| Bet Din | judges | the book can be cited on the orders it covers |
+| Sermons | preachers | the book fits sermon topics by its kind (Torah, commentary, targum, midrash, Prophets, Writings, poetry) |
+| A failed reading | everyone | **1** XP |
+
+### A2. A reread (canon only) and a depth step
+
+- **Reread:** **+30** Piety, a **25%** writing-spark chance, **1** XP. Talmud Torah followers get
+  **+10** Piety and **+20** Learning XP.
+- **A depth step on a core text** pays the first-mastery ladder again (5 XP at Foundational and
+  above), with the sacred Piety and Fulfillment.
+
+## B. Proposed: what every book pays on its first Read
+
+### B1. Who gets the XP
+
+The XP amount follows the book's standing, as today: Obscure and below **1**, Popular or Celebrated
+**2**, Esteemed **3**, Authoritative **4**, Foundational and above **5**. Talmud Torah followers get
+**+1**.
+
+| Reader | Gets |
+|---|---|
+| Rabbi | Rabbi trait XP on the book's track |
+| Non-rabbi of a Jewish faith | the same amount **banked** on the book's track, moved into Rabbi XP at ordination [decided] |
+| ... who also holds Religious Scholar | Religious Scholar XP as well, now [decided]. Religious Scholar is lost at ordination, since the two traits are opposites |
+| Non-rabbi without either trait, finishing an Authoritative or higher book | an event offering **Religious Scholar** [decided] |
+
+### B2. Piety, Fulfillment and Learning by standing
+
+These follow standing, as today [decided]:
+
+| Standing | Piety | Fulfillment (players) |
+|---|---|---|
+| Authoritative and above | **+75** | **+3** |
+| Esteemed | **+10** | — |
+| Popular to Obscure | — | — |
+| Contested, Rejected | **−15** | — |
+| Banned, Anathema | **−50**, a count toward cherem, a warning | — |
+
+- **Removed: the blanket +15 Learning lifestyle XP below Authoritative** [decided]. Learning XP
+  becomes a per-form or per-book reward (C, D).
+- **Kept** [proposed]: Talmud Torah's +40 Learning XP and +25 Piety, since they're the tenet's own
+  reward. Tenet fit or chafe, tenets made known, the writing spark, language practice, +2 to the
+  book's standing, and the semicha count all stay as today.
+
+### B3. How hard a Read is
+
+A Read is a roll, as today. Two new terms in the chance breakdown [decided in principle; the numbers
+are proposed]:
+
+| Term | Value |
+|---|---|
+| **Standing:** how many readers and glosses the book has in your rite | Authoritative and above **+10** · Esteemed **+5** · Popular or Celebrated **0** · Obscure **−5** · Contested or Rejected **−10** · Banned or Anathema **−15** |
+| **A demanding book:** it offers a trait or a larger reward | **−10** |
+
+The book's language, your Learning and your aids work as today.
+
+### B4. Core texts
+
+Reading a core text (scripture, the Talmud, the Mishnah, when Foundational or higher in your rite)
+gives the sacred reward above and opens its tracks. It gives no study bonus [decided]. **Divine texts
+pay more** [decided; the amount is proposed]: **the Torah pays +150 Piety in place of +75.**
+
+## C. Proposed: what each form adds
+
+Sizes, to be tuned in a values file: **small +5%, medium +10%, large +15%** to the chance of a
+depth step. A **shelf** copy gives half the size, rounded down (large +7, medium +5, small +2).
+Every bonus counts only when the reading is open to you.
+
+Learning lifestyle XP comes in two sizes: **+25** and **+50**.
+
+| Form | When read |
+|---|---|
+| **Commentary** | A bonus to its target in each reading it uses, at the book's own strength (D). Half from the shelf. Stacks in full. Sermons and Bet Din as today. |
+| **Translation** | As a commentary, usually Peshat on its target. Language practice as today. |
+| **Midrash collection** | As a commentary: Midrash on its book of the Torah; Homiletics on Nevi'im and Ketuvim where it is homiletical. Sermons as today. |
+| **Code** | A small Law bonus (Pesak on the Talmud and the Mishnah). Citable in the Bet Din on its orders, as today. *Follow-up: a stronger citation in the citation rework.* |
+| **Responsa** | A small Law bonus. Citable only on the orders it covers. That is already narrow in the data: Rashba and Maharam cover Moed, Nashim and Nezikin. A **weaker citation** (`CITE_WEAKER_WORKS`, as the Mishnah is). |
+| **Liturgy** | **+25** Piety. A small Preaching bonus. *Follow-up: festival hooks (G).* |
+| **Ethics** | A small Preaching bonus. **Lose minor stress.** *Follow-up: a "measure yourself" event about a sin trait.* |
+| **Philosophy, allegorical** | A small **Remez** bonus on the Torah. **+50** Learning XP. |
+| **Philosophy, rationalist** | A small Analysis bonus (Peshat, Iyyun). **+50** Learning XP. |
+| **Apologetic and polemic** | A **fervour book**: counted in the yearly pulse. Its own reward per book (D). |
+| **History** | **+50** Learning XP and minor prestige. Its own reward per book (D). |
+| **Mysticism** | A small Esoteric bonus (Sod). The **Mystic** trait, or Mystic XP if you have it. A demanding Read. Risk by standing, as today. |
+| **Poetry** | Minor prestige. A small Preaching bonus. The **Poet** trait, or Poet XP. A demanding Read. Sermons as today. |
+| **Grammar** | **+5 to reading every book in its language.** A small Peshat bonus. |
+| **Science** | The **Physician** trait, or Physician XP. **+50** Learning XP. A demanding Read. |
+
+Books written in play take their form from the writing scheme's kinds (`AUTHORED_KINDS`). The
+catalog gains a `form` field using the same list, extended with the forms above.
+
+## D. Every historical book
+
+**Standing** is the Rabbanite baseline in the catalog: Ashkenaz in 1066, before play moves it. It
+sets the XP (B1), the Piety (B2) and the difficulty (B3). **Strengths:** L large, M medium, S small.
+On the Torah, **Sod** is the catalog's `esoteric` reading and **Remez** is new.
+
+### D1. Core texts
+
+| Book | Standing | Tracks | Max depth |
+|---|---|---|---|
+| The Torah | Divine | Peshat, Remez, Midrash, Sod | 5 |
+| Nevi'im | Prophetic | Peshat, Midrash, Homiletics, Sod | 4 |
+| Ketuvim | Prophetic | Peshat, Midrash, Homiletics | 4 |
+| Mishnah | Foundational | Iyyun, Pesak | 3 |
+| Bavli, six orders | Foundational | Iyyun, Pesak, Aggadah | 3 |
+| Yerushalmi, four orders | Foundational | Iyyun, Pesak, Aggadah | 3 |
+| Samaritan Pentateuch | Obscure (core for Samaritans: Peshat) | Read only for Rabbanites | — |
+| Orit | Obscure (core for the Beta Israel: Peshat, Devotion, Tradition) | Read only for Rabbanites | — |
+
+### D2. Commentaries, translations and midrash
+
+| Book | Form | Standing | XP | Teaches | Study bonus when read (half from the shelf) | Also |
+|---|---|---|---|---|---|---|
+| Targum Onkelos | Translation | Authoritative | 4 | Peshat | Torah: Peshat **L** | |
+| Targum Jonathan | Translation | Authoritative | 4 | Peshat | Nevi'im: Peshat **M** | |
+| Targum Pseudo-Jonathan | Translation | Celebrated | 2 | Midrash | Torah: Midrash **M** | |
+| Samaritan Targum | Translation | Obscure | 1 | Peshat | Samaritan Pentateuch: Peshat **M** | |
+| Rashi on the Torah | Commentary | Popular | 2 | Peshat | Torah: Peshat **L**, Midrash **M** | |
+| Rashi on the Talmud | Commentary | Popular | 2 | Iyyun | every Bavli order: Iyyun **L** | Bet Din: all orders |
+| Rabbenu Hananel | Commentary | Celebrated | 2 | Iyyun | Bavli Moed, Nashim, Nezikin: Iyyun **M** | Bet Din: those orders |
+| Tosafot | Commentary | Popular | 2 | Iyyun | Bavli Moed, Nashim, Nezikin, Kodashim: Iyyun **L**, Pesak **M** | Bet Din: those orders |
+| Isaac of Siponto on Zeraim | Commentary | Popular | 2 | Iyyun | Mishnah and Bavli Zeraim: Iyyun **M** | Bet Din: Zeraim |
+| Tosefta | Commentary | Esteemed | 3 | Iyyun | Mishnah: Iyyun **M** | Bet Din: all orders |
+| Ibn Ezra on the Torah | Commentary | Celebrated | 2 | Peshat | Torah: Peshat **L**, Sod **S** | |
+| Ramban on the Torah | Commentary | Esteemed | 3 | Sod | Torah: Sod **L**, Peshat **M** | |
+| Yefet ben Eli | Commentary (Karaite) | Contested | 1 | Peshat | Torah, Nevi'im, Ketuvim: Peshat **M** | |
+| Salmon ben Jeroham | Commentary (Karaite) | Contested | 1 | Peshat | Nevi'im, Ketuvim: Peshat **M** | |
+| Sefer ha-Mivhar | Commentary (Karaite) | Contested | 1 | Peshat | Torah: Peshat **M** | |
+| Midrash Lekach Tov | Midrash | Popular | 2 | Midrash | Torah: Midrash **M**, Peshat **S** | |
+| Genesis Rabbah | Midrash | Esteemed | 3 | Midrash | Torah: Midrash **L** | |
+| Leviticus Rabbah | Midrash | Esteemed | 3 | Midrash | Torah: Midrash **M**; Nevi'im, Ketuvim: Homiletics **S** | |
+| Midrash Tanhuma | Midrash | Esteemed | 3 | Midrash | Torah: Midrash **L**; Nevi'im, Ketuvim: Homiletics **S** | |
+| Pesikta de-Rav Kahana | Midrash | Esteemed | 3 | Homiletics | Nevi'im: Homiletics **L**, Midrash **S** | |
+| Mekhilta | Midrash | Authoritative | 4 | Midrash | Torah: Midrash **M**, Pesak (Law) **S** | Bet Din: Moed, Nashim, Nezikin |
+| Sifra | Midrash | Authoritative | 4 | Midrash | Torah: Midrash **M** | Bet Din: Kodashim, Tahorot |
+| Sifre Numbers | Midrash | Authoritative | 4 | Midrash | Torah: Midrash **M** | Bet Din: four orders |
+| Sifre Deuteronomy | Midrash | Authoritative | 4 | Midrash | Torah: Midrash **M** | Bet Din: four orders |
+| Lamentations Rabbah | Midrash | Esteemed | 3 | Midrash | Ketuvim: Midrash **M**, Homiletics **S** | |
+| Pirkei de-Rabbi Eliezer | Midrash | Popular | 2 | Midrash | Torah: Midrash **M** | |
+| Seder Olam Rabbah | Midrash, chronology | Celebrated | 2 | Midrash | Torah, Nevi'im: Midrash **S** | +25 Learning XP |
+
+Changed from the first pass: Homiletics bonuses moved from the Torah to Nevi'im and Ketuvim, and the
+second bonuses on the Karaite commentaries (Pesak S) were dropped, since Pesak isn't a Torah track.
+
+### D3. Codes and responsa
+
+Each gives a small Law bonus (Pesak on the Talmud and the Mishnah) and is citable in the Bet Din on
+the orders listed.
+
+| Book | Form | Standing | XP | Teaches | Bet Din orders | Also |
+|---|---|---|---|---|---|---|
+| Halakhot Gedolot | Code | Authoritative | 4 | Pesak | all six | |
+| Halakhot of the Rif | Code | Popular | 2 | Pesak | all six | |
+| Mishneh Torah | Code | Popular | 2 | Pesak | all six | its first book is philosophy: small Remez bonus |
+| Sefer Mitzvot Gadol | Code | Celebrated | 2 | Pesak | all six | |
+| Or Zarua | Code | Celebrated | 2 | Pesak | all six | |
+| Sefer ha-Chinukh | Code | Celebrated | 2 | Pesak | all six | |
+| Arba'ah Turim | Code | Esteemed | 3 | Pesak | all six | |
+| Maggid Mishneh | Code (commentary on the Mishneh Torah) | Celebrated | 2 | Pesak | all six | |
+| Sefer ha-Mitzvot of Anan | Code (Karaite) | Banned | 1 | Pesak | all six | |
+| Kitab al-Anwar | Code (Karaite), rationalist | Rejected | 1 | Pesak | all six | small Analysis bonus · +25 Learning XP |
+| Levi ben Yefet's Sefer ha-Mitzvot | Code (Karaite) | Rejected | 1 | Pesak | all six | |
+| Eshkol ha-Kofer | Code (Karaite) | Banned | 1 | Pesak | all six | |
+| Te'ezaza Sanbat | Code (Beta Israel) | Obscure | 1 | Pesak | Moed | |
+| Responsa of the Maharam | Responsa | Celebrated | 2 | Pesak | Moed, Nashim, Nezikin | weaker citation |
+| Responsa of the Rashba | Responsa | Esteemed | 3 | Pesak | Moed, Nashim, Nezikin | weaker citation |
+
+### D4. Liturgy, ethics, poetry
+
+| Book | Form | Standing | XP | Teaches | When read |
+|---|---|---|---|---|---|
+| Seder Rav Amram | Liturgy | Esteemed | 3 | Pesak | +25 Piety · small Preaching bonus · Bet Din: Zeraim, Moed · *follow-up: Pesach Seder option* |
+| Machzor Vitry | Liturgy | Celebrated | 2 | Pesak | +25 Piety · small Preaching bonus · Bet Din: Zeraim, Moed · *follow-up: all festivals* |
+| Sefer ha-Manhig | Liturgy (minhag) | Popular | 2 | Pesak | +25 Piety · Bet Din: Moed · *follow-up: weight on minhag at the Synod* |
+| Defter | Liturgy (Samaritan hymns) | Obscure | 1 | Devotion | +25 Piety · small Preaching bonus |
+| Hovot ha-Levavot | Ethics | Celebrated | 2 | Devotion | small Preaching bonus · lose minor stress |
+| Sefer Hasidim | Ethics | Obscure | 1 | Devotion | small Preaching bonus · lose minor stress |
+| Ma'alot ha-Middot | Ethics | Popular | 2 | Devotion | small Preaching bonus · lose minor stress |
+| Avot de-Rabbi Natan | Ethics | Celebrated | 2 | Devotion | small Preaching bonus · lose minor stress |
+| Poems of Dunash ben Labrat | Poetry | Obscure | 1 | Devotion | minor prestige · small Preaching bonus · Poet trait or XP · demanding |
+| Diwan of Samuel ha-Nagid | Poetry | Popular | 2 | Devotion | the same · **a war-poems event**: the vizier-general's battle poems stir you. Take Blademaster XP if you have that trait, otherwise +2 prowess for 5 years. +10 opinion from your host's commanders |
+| Diwan of Solomon ibn Gabirol | Poetry | Celebrated | 2 | Devotion | the same |
+
+### D5. Philosophy
+
+| Book | Kind | Standing | XP | Teaches | When read |
+|---|---|---|---|---|---|
+| Philo's Allegorical Treatises | Allegorical | Obscure | 1 | Philosophy | small Remez bonus · +50 Learning XP |
+| Moreh Nevukhim (Arabic) | Allegorical | Obscure | 1 | Philosophy | small Remez bonus · +50 Learning XP |
+| Moreh Nevukhim (Ibn Tibbon) | Allegorical | Celebrated | 2 | Philosophy | small Remez bonus · +50 Learning XP |
+| Mekor Hayyim | Allegorical, Neoplatonic | Obscure | 1 | Philosophy | small Remez and Sod bonuses · +50 Learning XP |
+| Theology of Aristotle | Allegorical, Neoplatonic | Contested | 1 | Philosophy | small Remez bonus · +50 Learning XP |
+| Milhamot ha-Shem | Allegorical (cosmology) | Obscure | 1 | Philosophy | small Remez bonus · +50 Learning XP |
+| Emunot ve-De'ot | Rationalist | Esteemed | 3 | Philosophy | small Analysis bonus · +50 Learning XP · **fervour book** (it defends the faith against Karaites and sceptics) |
+| Etz Hayyim (Karaite) | Rationalist | Rejected | 1 | Philosophy | small Analysis bonus · +50 Learning XP |
+
+Philosophy is not a fervour form in general: the Maimonidean controversy split communities. Only
+Emunot ve-De'ot, an apologetic work, counts.
+
+### D6. Apologetic and polemic, history
+
+| Book | Form | Standing | XP | Teaches | When read |
+|---|---|---|---|---|---|
+| Kuzari | Apologetic | Celebrated | 2 | Homiletics | small Preaching bonus · **fervour book** |
+| Toldot Yeshu | Polemic | Contested | 1 | — | **fervour book** · resistance to Christian conversion pressure (apostasy) · **danger:** if an accusation reaches your library, owning it counts as evidence |
+| Sefer ha-Berit | Polemic | Obscure | 1 | — | **fervour book** · +10 opinion from your own faith's clergy |
+| Sefer ha-Qabbalah | History, anti-Karaite | Celebrated | 2 | — | **fervour book** · +50 Learning XP · your reviews of Karaite books count for more · +10 opinion from Rabbanite rabbis |
+| Iggeret Rav Sherira Gaon | History | Celebrated | 2 | — | +50 Learning XP · +10 opinion from the Gaon and the Exilarch · weight in recognition claims |
+| Sefer Yosippon | History | Celebrated | 2 | — | +50 Learning XP · minor prestige · makes Kiddush Hashem known |
+| The Jewish War (Josephus) | History | Obscure | 1 | — | +50 Learning XP · +15 opinion from learned Christians at your host's court, who prized Josephus |
+| Copper Plates of Joseph Rabban | History (a royal charter) | Obscure | 1 | — | better terms when negotiating your host charter |
+
+### D7. Mysticism, grammar, science
+
+| Book | Form | Standing | XP | Teaches | When read |
+|---|---|---|---|---|---|
+| Sefer Yetzirah | Mysticism | Popular | 2 | Mysticism | small Esoteric bonus · Mystic trait or XP · demanding |
+| Hekhalot Rabbati | Mysticism | Obscure | 1 | Mysticism | the same |
+| Shiur Qomah | Mysticism | Contested | 1 | Mysticism | the same |
+| Sefer ha-Razim | Mysticism (magic) | Rejected | 1 | Mysticism | the same |
+| Sefer ha-Bahir | Mysticism | Contested | 1 | Mysticism | the same |
+| Zohar | Mysticism | Obscure | 1 | Mysticism | the same, but a **medium** Esoteric bonus |
+| Agron of David al-Fasi | Grammar (Karaite) | Obscure | 1 | Peshat | +5 to reading every Hebrew book · small Peshat bonus |
+| Sefer ha-Shorashim | Grammar | Esteemed | 3 | Peshat | +5 to reading every Hebrew book · small Peshat bonus |
+| On the Usefulness of the Parts (Galen) | Science | Contested | 1 | — | Physician trait or XP · +50 Learning XP · demanding |
+
+Notes on the data:
+- Eleven books have no main reading in the catalog. The "Teaches" column fills some in. "—" means
+  the book teaches no reading: its Read event has only "close the book" and the form's rewards.
+- Some baselines are off for 1066: Rashi is already Popular, and the Mishneh Torah has a baseline
+  before 1180. The rewards read live standing, so this is a separate fix.
+- The opinion amounts and the charter, review and claims hooks need checking against those systems
+  before building. Each one names an existing system.
+
+## E. Interpretation tracks: what each depth step pays
+
+**Decided:**
+- **5 XP per step**, on any core track, whatever the tier. It is paid as Rabbi XP, or banked for a
+  non-rabbi, and is also Religious Scholar XP for a scholar.
+- **Prestige for reaching or passing your rite's frontier**, plus the pioneer writing spark (built).
+
+**Proposed** (carried over from today's build, or new):
+- **Piety rises with depth: 25 × the depth reached**, so 25, 50, 75, 100 and 125. **×1.5 if the
+  reading is favoured** by your rite's tenets or your own (E3). **+3 Fulfillment per step.**
+- **Talmud Torah followers: +1 XP, +25 Piety and +40 Learning XP per step**, as today.
+- **A writing-spark chance per step**, 25%, as a reread has today.
+- **Completing a track** (reaching its maximum): **medium prestige** and a *siyum* toast.
+  - A full Torah track at 5 is a lifetime's work.
+  - A Talmud track at 3 is quicker, but there are six orders.
+
+  *Follow-up:* a small siyum feast.
+- *Follow-up for the Bet Din citation rework:* depth in Pesak and Iyyun on an order strengthens
+  rulings on it.
+
+**Totals for one character** [proposed]:
+
+| | Steps | XP | Piety (none favoured) |
+|---|---|---|---|
+| The Torah, all four tracks to the top | 20 | 100 | 1,500 |
+| The six Bavli orders, all three tracks to the top | 54 | 270 | 2,700 |
+
+The Bavli's total is far larger. That is the "big but late" reward of a large canon. The
+small-canon reward (G) is what balances it. A single deep Torah step (125, or 187 if favoured) pays
+more than any Talmud step (75), which reflects the Torah's rank.
+
+### E2. What each track gives you to keep [decided in principle; Analysis, Law and Preaching decided]
+
+So that depth means more than a payout, each **reading family** gives a lasting modifier. It grows
+with your **total pips** in that family's tracks, across every core text: **3 pips** for level I,
+**8** for level II, **15** for level III. One modifier per family, shown in the character's modifier
+list, linked to the family's tooltip.
+
+| Family | Tracks counted | Level I / II / III |
+|---|---|---|
+| **Analysis** | Peshat, Remez, Iyyun | +1 / +2 / +3 Learning |
+| **Law** | Pesak (and Tradition, on the Orit) | +1 / +2 / +3 Stewardship. *Follow-up: stronger Bet Din rulings, in the citation rework* |
+| **Preaching** | Homiletics, Aggadah (and Devotion, on the Orit) | +1 / +2 / +3 Diplomacy |
+| **Exposition** | Midrash | +5% / +10% / +15% monthly Piety [decided] |
+| **Esoteric** | Sod | +10% / +20% / +30% stress loss, and **+2 Intrigue at level III** [decided] |
+
+The tracks also feel different because of where their pips come from:
+- **Law and Analysis** grow through the Talmud's six orders: many shallow tracks.
+- **Remez and Sod** grow only on the Torah and the Prophets: few tracks, but deep.
+- **Preaching** lives on Nevi'im, Ketuvim and the Talmud's Aggadah.
+
+This also answers part of the learning-skill question from earlier in the day: deep study, not
+holding a post, raises skills.
+
+### E3. Tracks and tenets [the R0–R2 rules, with Remez added]
+
+How tenets already interact with readings (reading-traditions R0–R2, approved 2026-12-11):
+- **Your rite holds a reading** when its tradition gives it as a base reading (Rabbanite: Midrash,
+  Homiletics, Aggadah, Iyyun, Pesak), or one of its tenets favours it. A held reading's track is
+  open to every member.
+- **Your own tenets** open the readings they favour, for you alone.
+- **A reading favoured by a tenet**, your rite's or your own, gets a bonus to your chance on its
+  track. It now also gets **×1.5 Piety per step** (E, above).
+- **A reading your rite opposes** is closed: Karaite and Samaritan traditions oppose Midrash,
+  Aggadah, and Iyyun on the Talmud.
+
+The tenet table, updated for the new tracks:
+
+| Tenet | Favours |
+|---|---|
+| Scholarly Study (Oral Torah) | Midrash, Iyyun, Aggadah |
+| Literalism | Peshat |
+| Religious Law | Pesak |
+| Reasoned Theology (Hokhmah) | **Remez** (was Philosophy) |
+| Covenant Community | Homiletics |
+| Sacred Liturgy; Asceticism | Devotion |
+| Esotericism | Sod |
+
+So a Rabbanite rite opens Remez only through Reasoned Theology, and Sod only through Esotericism.
+That's the shape of the Maimonidean controversy: a rite that takes up one of them is choosing a
+side. Holding both, through the rite or personally, is allowed and historical. Nachmanides was a
+kabbalist who tried to mediate the controversy in 1232; his Torah commentary carries Sod and Peshat.
+
+## F. UI text (draft)
+
+**An unread commentary.** Every named item links to its tooltip.
+> **When read**
+> Large bonus to studying the Torah through Peshat
+> Medium bonus to studying the Torah through Midrash
+> +2 Parshanut experience *(rabbis)*
+> *On your shelf now:* half of these bonuses
+
+**A Read book.** The checkmark's tooltip lists its lasting effects: the study bonuses, the Bet Din
+orders and any persistent modifier. One-off rewards aren't repeated.
+
+**A core text:**
+> **Your study of the Torah** · Read ✓
+> Midrash ●●○○○ Versed
+> Peshat ●○○○○ Acquainted
+> Your Yeshiva studies and the books you have read give you a **large** bonus to Midrash and a
+> **medium** bonus to Peshat.
+
+Hovering a size shows the breakdown: each book (read or on the shelf) and each named teacher, with
+its bonus.
+
+### F2. The track tooltip (polish pass, at the end of this work) [decided]
+
+Daniel, 2026-12-14, on the current Peshat tooltip: it is messy, and it should say concretely what
+makes a track available or not. Problems in today's tooltip:
+- the status sentence is vague ("your present rite does not hold it");
+- the reach language ("a commentary that reaches Versed") no longer applies, now that commentaries
+  have no reach;
+- lines overflow and cut off names ("Rav Isaac of Kehillah of Wo…");
+- three separate "help" lines repeat one another.
+
+The new tooltip has four blocks. Every name in it links to its own tooltip.
+1. **Heading:** the reading's name, its family and its one-line description.
+2. **Why it is open or closed.** It names the actual source, and for a closed track it names
+   **every route in**: your rite, a tenet, a book, or a teacher. The wording depends on the gate
+   rule in H. Examples:
+   - *Open:* "Minhag Ashkenaz holds Midrash: a base reading of the Rabbanite tradition."
+   - *Open:* "You learned Peshat from Rashi on the Torah."
+   - *Open:* "You learned Sod from your rebbe, Rav Isaac, at the Yeshiva of Worms."
+   - *Closed:* "To open Sod: read a book that teaches it (Ramban on the Torah, Sefer ha-Bahir),
+     study under a teacher who has it, or take up Esotericism."
+   - *Opposed:* "Karaite tradition rejects Midrash."
+3. **You:** your depth (Acquainted, 1 of 5), your chance for the next step, and your rite's
+   frontier with who holds it.
+4. **What helps:** the size line ("large bonus") with its breakdown: each book, read or on the
+   shelf, each teacher and each tenet. Names are on their own lines so they don't overflow.
+
+### F3. Study events [decided in direction]
+
+While this is built, the Torah study scheme gets better events:
+- **A completion event per work, built from parts:** the book, its standing in your rite, the
+  reading you used, how you studied (alone, with a chavruta, a teacher, or a commentary at your
+  elbow), the depth reached, and the place. It says what you learned. Today's completion text is
+  the starting point.
+- **Events during the course**, some with a choice. Ideas:
+  - a sugya you can't untangle;
+  - a night by the candle;
+  - your chavruta disagrees with you, and you defend your reading or yield;
+  - an error in your copy, using the condition system;
+  - a question that becomes a *she'elah*;
+  - a Christian neighbour asks about the book;
+  - a dream while studying Sod;
+  - a child's question, for Homiletics.
+- Option text is in-world, and effects go in tooltips.
+
+## H. Learning a reading from a teacher, and the gate rule [decided 2026-12-14]
+
+**Teachers teach readings** [decided 2026-12-14: part of this work]. Today a teacher is only an aid
+line (mastery-depth spec, section 5, not yet built). New:
+- Finishing a course under your rebbe, at his yeshiva or court, can teach you **his** strongest
+  reading that you don't know yet.
+- It works like a book's Read event, written in-world ("his way of reading the text takes hold of
+  you"), with the same options.
+
+**The gate rule, loosened** [decided 2026-12-14]. This supersedes reading-traditions R6's "a
+tenet-linked reading needs its tenet", and R0's gate 4(b) as the only personal route.
+- **Learning a reading from a book or a teacher opens its track on core texts**, whether or not you
+  take its tenet.
+- The same event **offers the tenet**, with a tooltip saying that holding it would favour the
+  reading: a bonus to your chance, and ×1.5 Piety per step. Declining keeps the reading open.
+- **A rite-level tenet** still opens the reading to every member, without anyone having to learn it
+  first.
+- **Opposition is unchanged.** A reading your rite opposes stays closed: Karaite tradition still
+  rejects Midrash.
+- **A conversion freezes only the readings your new rite opposes.** This replaces "tracks your new
+  rite doesn't offer show frozen".
+- **The gradient**, from R6: **favoured** by a tenet (yours or your rite's) gives the largest bonus
+  and ×1.5 Piety; **held** by your rite gives a small bonus; **known** only from a book or teacher
+  gives no bonus.
+
+Why it changed (Daniel and Claude, 2026-12-14):
+- Tenets now carry real weight of their own: the favoured bonus, the ×1.5 Piety, Synod pressure and
+  the rite-wide hold.
+- A "persuaded" option that left the track locked was a trap.
+- It's historical: Rashi practised Peshat without a doctrine of literalism.
+- The Maimonidean controversy is better carried by standing (banning the Moreh) and by which tenets
+  a rite holds.
+
+## G. Ideas and follow-ups
+
+- **Completing your canon.** Reading every core text of your rite pays a reward.
+  - A large canon pays big and late (the *siyum ha-Shas*).
+  - A small canon pays something different and lasting, earned sooner, so it is a legitimate
+    alternative.
+  - A depth version can come later.
+- **Festival hooks for liturgy:**
+  - a festival feast gains a "lead the service yourself" option;
+  - Seder Rav Amram, with the earliest full Haggadah, gives a Pesach Seder option;
+  - Machzor Vitry gives a smaller bonus at every festival;
+  - an officer who has read a liturgy turns the yearly holiday events into a little Stability.
+- **Reading to answer it:** concrete rewards once reading against the grain is developed.
+- **The yeshiva invitation:** a Rabbanite with a large bank of study XP is invited to study for
+  semicha (invitation letters).
+- **Piety sinks.** Study now pays a lot of Piety, so it needs uses:
+  - writing a sefer costs Piety, scaled by its form;
+  - rite reform and divergence at the Synod (vanilla already charges Piety);
+  - giving a *haskamah* (approbation) to another's book costs Piety;
+  - hosting a Kallah or endowing a yeshiva place.
+
+## Tunable defaults
+
+These were open when the design was approved. They are built at the values below, each in a values
+file, and tuned after a live test:
+1. The sizes: S/M/L at +5/+10/+15, the shelf at half, and the standing difficulty at −15 to +10.
+2. The fervour pulse: 20 reads per point, at most +3 a year.
+3. The family thresholds (E2): 3, 8 and 15 pips.
+
+## Build order
+
+Each stage is generated where the existing generators already generate (`scripts/`), checked with
+xTiger, committed on its own and given a live checklist. Later stages build on earlier ones.
+
+1. **The reading model.**
+   - The rite **holds** a reading from its tradition's base readings plus the tenets that favour it
+     (reading-traditions R1). This replaces the rite score, states, toasts and yearly update (R5).
+   - The tradition **opposes** readings (R6).
+   - A reading is **open** to a character on a core text when it isn't opposed, and the rite holds
+     it, the character holds a tenet favouring it, or the character has learned it (H).
+   - **Favoured** and **held** bonuses in the chance breakdown.
+   - **Remez** as a new reading (id 12, Analysis family), favoured by Reasoned Theology in place of
+     Philosophy.
+   - The track sets of D1: the Torah's PaRDeS, Homiletics on Nevi'im and Ketuvim.
+   - **Depth caps by tier:** the standing in the reader's rite minus 6, so Divine 5, Prophetic 4,
+     Foundational 3, Authoritative 2. An Authoritative book has one track, in its main reading.
+   - Conversion freezes only opposed readings.
+2. **Reading a book.**
+   - One Read per book (the existing mastered-works list), paid once ever.
+   - The Read event: persuaded, read to answer it, close the book. It offers the tenet.
+   - The standing and demanding-book terms in the chance (B3).
+   - The shared rewards (B1, B2, B4), the non-rabbi bank by track, the Religious Scholar offer,
+     and the bank's transfer at ordination.
+3. **What books give.**
+   - A catalog `form` field.
+   - Commentary bonuses by target and reading (D2), half from the shelf, stacking in full.
+   - Family bonuses from other forms (C).
+   - The per-book extras of D3 to D7, each against its named system, dropping any that needs a
+     mechanic not yet built.
+   - Depth-step rewards (E): 5 XP, Piety 25 × depth (×1.5 favoured), Fulfillment, the spark
+     chance, and track completion.
+   - The family modifiers (E2).
+4. **Teachers and fervour.**
+   - A rebbe teaches his strongest reading you don't know (H).
+   - The yearly fervour pulse per faith (Decisions).
+5. **Interface and events.**
+   - "When read" lists, the core-text card and its size breakdown (F).
+   - The four-block track tooltip (F2).
+   - The completion event built from parts, and the mid-course study events (F3).
+   - Every named concept links to its tooltip.
+
+The Bet Din citation rework that uses depth in Law
+([Bet Din topics](2026-12-14-bet-din-topics.md)) comes after this build.

@@ -1,5 +1,10 @@
 # Mastery depth, the rite's frontier, and teaching lineages
 
+> **2026-12-14: the [study rework](2026-12-14-study-rework.md) supersedes parts of this spec.**
+> Commentaries give a bonus to their target with no reach, stacking in full; depth is capped by the
+> text's tier (Divine 5, Prophetic 4, Foundational 3, Authoritative 2); and a rebbe teaches his
+> readings, not only aids your chance. Section 5's teacher aid and the frontier stand.
+
 **Status: Steps 0–5 built 2026-12-12 (Daniel: "Please implement"), source-checked and xTiger-clean,
 not yet live-tested; see "Build record" at the end for what was built, what departs from the
 text above, and what is deferred (controversies, canonization at the Synod). Proposal text

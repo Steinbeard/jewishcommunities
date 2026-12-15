@@ -1,5 +1,11 @@
 # Reading traditions: how readings exist, spread and are learned
 
+> **2026-12-14: the [study rework](2026-12-14-study-rework.md) supersedes parts of this spec.** It builds
+> the 2026-12-11 revision, and changes it: a reading learned from a book or a teacher opens its track
+> on core texts whether or not you take its tenet (replacing R6's "a tenet-linked reading needs its
+> tenet"), and a conversion freezes only readings the new rite opposes. The slot rule (section 3)
+> and R8's per-reading study of lesser books give way to one Read per book. See its section H.
+
 **Status: Revised 2026-12-11. Tenets replace the rite reading score (see "Revision 2026-12-11" below; approved in direction by Daniel, not yet built). Until it is built, the source still runs the score of section 4. Earlier status: full prototype (build steps 1–5) in source, 2026-12-10. xTiger reports nothing new. Not live-tested. Polish is deferred to the UI pass; see "Build record" and "Completion" at the end.** Daniel asked for a full prototype before UI polish. This revises [Reading methods and access to Talmud study](2026-12-09-reading-methods-and-talmud-study.md) in these areas: which methods a book offers, how odds and teachers work, and the commentary aids. Its record of methods on each work stays as it is. The UI section of [Showing reading methods](2026-12-10-reading-method-display.md) still applies. Its colours and ribbons now follow this document's families.
 
 ## Why
