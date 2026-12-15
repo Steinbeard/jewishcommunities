@@ -996,3 +996,51 @@ work. Not live-tested.
 4. Read a book through the Read event, or learn from a teacher. The Open line names the book or
    the teacher.
 5. `error.log` stays clean after hovering tracks, especially the "reached by" line.
+
+### F3: moments in a course, and how the course was read (2026-12-15)
+
+xTiger-clean: no new reports. Not live-tested.
+
+**Built:**
+- **How the course was read.** The course's closing event (kehillah_study_torah.0001) gains a
+  sentence on how it was read:
+  - across the table from your chavruta, named;
+  - on the yeshiva's benches;
+  - in another community's library;
+  - alone.
+
+  The book's own paragraph, the reading used and the depth reached were already there (the
+  mastered-book and depth-step texts).
+- **Six new moments** (`events/kehillah_study_course_events.txt`). They join the course's single
+  pulse, so a course still has at most one moment. Each has a trigger, so it comes only where it
+  fits:
+  1. *A Passage That Will Not Open* (any book): stay with it (a Learning check), take it to a
+     learned courtier, or read on.
+  2. *Across the Table* (with a chavruta): hold to your reading (a Learning duel against the
+     chavruta), concede, or go back to the text together.
+  3. *A Fault in the Copy*: restore the line (a Learning check), pay for another copy to compare,
+     or note it for the next reader.
+  4. *A Question from Next Door* (a Christian county of another culture): answer plainly, deflect,
+     or read a passage aloud. Each raises acceptance between the two cultures; reading aloud
+     raises it most, at a little Piety.
+  5. *What the Night Showed* (while reading Sod): write the dream down (an insight, and Mystic
+     experience for a Mystic), keep silent (less stress), or ask an elder (Piety).
+  6. *The Book and the Custom* (while reading for practice, Pesak): rule by the book (a Learning
+     check, for Prestige and Piety or a loss of face), keep the custom, or work through both.
+- Every roll ends in a toast. An insight is the course's existing "Insight during the course" line
+  (`kehillah_study_course_insight_effect`, with its own tooltip).
+- The Lamp Burns Low and A Child's Question already existed (kehillah_study_torah.0006 and .0007).
+
+**Departures:**
+- *A Fault in the Copy* does not touch the copy's condition. The condition is per work and per
+  library, so changing it would need a generated switch over every work. That is left for later.
+- *The Book and the Custom* does not open a real she'elah. The she'elah system needs a posek and a
+  community leader as asker, which a mid-course moment cannot assume.
+
+**Checklist:**
+1. Start a course, then console `event kread.7` through `kread.12`: each fires its moment inside
+   the running scheme. .0005 needs a Sod course and .0006 a Pesak course; otherwise their
+   trigger fails quietly.
+2. Each option's tooltip shows what it does. A check's outcomes show in the vanilla duel layout,
+   and the roll ends in a toast.
+3. The course's closing event has the "how" sentence: with a chavruta, it names them.

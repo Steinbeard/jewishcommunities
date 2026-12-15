@@ -1,0 +1,321 @@
+﻿# =====================================================================
+# Moments in a course of study (docs/spec/2026-12-14-study-rework.md, F3), 2026-12-15.
+# They join kehillah_study_torah.0003-.0007 in the course's single pulse
+# (kehillah_study_torah_monthly_effect: at most one a course). scope:scheme is the study
+# scheme. Option text names the act; what it does is in the tooltip. An "insight" is
+# var:kehillah_study_torah_mastery_bonus, which the course's chance shows as
+# "Insight during the course".
+# =====================================================================
+
+namespace = kehillah_study_course
+
+# ---------------------------------------------------------------------
+# .0001 -- A passage that will not open (any book)
+# ---------------------------------------------------------------------
+kehillah_study_course.0001 = {
+	type = character_event
+	title = kehillah_study_course.0001.t
+	desc = kehillah_study_course.0001.desc
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+
+	trigger = { has_variable = kehillah_study_current_work_id }
+
+	immediate = {
+		random_courtier = {
+			limit = { learning >= kehillah_study_course_mentor_learning NOT = { this = root } }
+			save_scope_as = kehillah_course_mentor
+		}
+	}
+
+	option = {
+		name = kehillah_study_course.0001.a
+		duel = {
+			skill = learning
+			value = decent_skill_rating
+			60 = {
+				compare_modifier = { value = scope:duel_value multiplier = 3 min = -50 }
+				desc = kehillah_study_course.0001.a.win
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_study_course.0001.a.win
+					left_icon = root
+					kehillah_study_course_insight_effect = yes
+					scope:scheme = { add_scheme_progress = 60 }
+				}
+			}
+			40 = {
+				compare_modifier = { value = scope:duel_value multiplier = -3 min = -30 }
+				desc = kehillah_study_course.0001.a.lose
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_study_course.0001.a.lose
+					left_icon = root
+					add_stress = minor_stress_gain
+					scope:scheme = { add_scheme_progress = 30 }
+				}
+			}
+		}
+	}
+	option = {
+		name = kehillah_study_course.0001.b
+		trigger = { exists = scope:kehillah_course_mentor }
+		kehillah_study_course_insight_effect = yes
+		scope:scheme = { add_scheme_progress = 30 }
+		scope:kehillah_course_mentor = { add_opinion = { target = root modifier = respect_opinion opinion = 10 } }
+	}
+	option = {
+		name = kehillah_study_course.0001.c
+		scope:scheme = { add_scheme_progress = 60 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0002 -- Your chavruta reads it otherwise
+# ---------------------------------------------------------------------
+kehillah_study_course.0002 = {
+	type = character_event
+	title = kehillah_study_course.0002.t
+	desc = kehillah_study_course.0002.desc
+	theme = learning
+	left_portrait = { character = root animation = debating }
+	right_portrait = { character = scope:kehillah_course_chavruta animation = debating }
+
+	trigger = {
+		has_variable = kehillah_study_current_work_id
+		var:kehillah_study_chavrusa ?= { is_alive = yes }
+	}
+
+	immediate = { var:kehillah_study_chavrusa = { save_scope_as = kehillah_course_chavruta } }
+
+	option = {
+		name = kehillah_study_course.0002.a
+		duel = {
+			skill = learning
+			target = scope:kehillah_course_chavruta
+			50 = {
+				compare_modifier = { value = scope:duel_value multiplier = 3 min = -40 }
+				desc = kehillah_study_course.0002.a.win
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_study_course.0002.a.win
+					left_icon = root
+					right_icon = scope:kehillah_course_chavruta
+					kehillah_study_course_insight_effect = yes
+					add_prestige = minor_prestige_gain
+				}
+			}
+			50 = {
+				compare_modifier = { value = scope:duel_value multiplier = -3 min = -40 }
+				desc = kehillah_study_course.0002.a.lose
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_study_course.0002.a.lose
+					left_icon = root
+					right_icon = scope:kehillah_course_chavruta
+					add_stress = minor_stress_gain
+				}
+			}
+		}
+	}
+	option = {
+		name = kehillah_study_course.0002.b
+		scope:kehillah_course_chavruta = { add_opinion = { target = root modifier = respect_opinion opinion = 15 } }
+		scope:scheme = { add_scheme_progress = 45 }
+	}
+	option = {
+		name = kehillah_study_course.0002.c
+		scope:scheme = { add_scheme_progress = 90 }
+		scope:kehillah_course_chavruta = { add_opinion = { target = root modifier = respect_opinion opinion = 5 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0003 -- A fault in the copy
+# ---------------------------------------------------------------------
+kehillah_study_course.0003 = {
+	type = character_event
+	title = kehillah_study_course.0003.t
+	desc = kehillah_study_course.0003.desc
+	theme = learning
+	left_portrait = { character = root animation = worry }
+
+	trigger = { has_variable = kehillah_study_current_work_id }
+
+	option = {
+		name = kehillah_study_course.0003.a
+		duel = {
+			skill = learning
+			value = decent_skill_rating
+			60 = {
+				compare_modifier = { value = scope:duel_value multiplier = 3 min = -50 }
+				desc = kehillah_study_course.0003.a.win
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_study_course.0003.a.win
+					left_icon = root
+					kehillah_study_course_insight_effect = yes
+					add_prestige = minor_prestige_gain
+				}
+			}
+			40 = {
+				compare_modifier = { value = scope:duel_value multiplier = -3 min = -30 }
+				desc = kehillah_study_course.0003.a.lose
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_study_course.0003.a.lose
+					left_icon = root
+					add_stress = minor_stress_gain
+				}
+			}
+		}
+	}
+	option = {
+		name = kehillah_study_course.0003.b
+		trigger = { short_term_gold >= minor_gold_value }
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		kehillah_study_course_insight_effect = yes
+		scope:scheme = { add_scheme_progress = 30 }
+	}
+	option = {
+		name = kehillah_study_course.0003.c
+		add_piety = minor_piety_gain
+		scope:scheme = { add_scheme_progress = 45 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0004 -- A question from next door (a Christian county of another culture)
+# ---------------------------------------------------------------------
+kehillah_study_course.0004 = {
+	type = character_event
+	title = kehillah_study_course.0004.t
+	desc = kehillah_study_course.0004.desc
+	theme = learning
+	left_portrait = { character = root animation = personality_rational }
+
+	trigger = {
+		has_variable = kehillah_study_current_work_id
+		exists = location.county
+		location.county.faith.religion = religion:christianity_religion
+		NOT = { location.county.culture = root.culture }
+	}
+
+	immediate = { location.county.culture = { save_scope_as = kehillah_course_town_culture } }
+
+	option = {
+		name = kehillah_study_course.0004.a
+		culture = {
+			change_cultural_acceptance = {
+				target = scope:kehillah_course_town_culture
+				value = kehillah_study_course_acceptance_small
+				desc = kehillah_study_course_acceptance_reason
+			}
+		}
+	}
+	option = {
+		name = kehillah_study_course.0004.b
+		scope:scheme = { add_scheme_progress = 30 }
+	}
+	option = {
+		name = kehillah_study_course.0004.c
+		culture = {
+			change_cultural_acceptance = {
+				target = scope:kehillah_course_town_culture
+				value = kehillah_study_course_acceptance_large
+				desc = kehillah_study_course_acceptance_reason
+			}
+		}
+		add_piety = minor_piety_loss
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0005 -- A dream, while reading Sod
+# ---------------------------------------------------------------------
+kehillah_study_course.0005 = {
+	type = character_event
+	title = kehillah_study_course.0005.t
+	desc = kehillah_study_course.0005.desc
+	theme = learning
+	left_portrait = { character = root animation = shock }
+
+	trigger = {
+		has_variable = kehillah_study_current_work_id
+		kehillah_reading_current_method = 4
+	}
+
+	option = {
+		name = kehillah_study_course.0005.a
+		kehillah_study_course_insight_effect = yes
+		if = {
+			limit = { has_trait = lifestyle_mystic }
+			add_trait_xp = { trait = lifestyle_mystic value = kehillah_book_trait_xp }
+		}
+	}
+	option = {
+		name = kehillah_study_course.0005.b
+		add_stress = minor_stress_loss
+	}
+	option = {
+		name = kehillah_study_course.0005.c
+		add_piety = minor_piety_gain
+		scope:scheme = { add_scheme_progress = 30 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0006 -- The book and the custom disagree (reading for practice, Pesak)
+# ---------------------------------------------------------------------
+kehillah_study_course.0006 = {
+	type = character_event
+	title = kehillah_study_course.0006.t
+	desc = kehillah_study_course.0006.desc
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+
+	trigger = {
+		has_variable = kehillah_study_current_work_id
+		kehillah_reading_current_method = 6
+	}
+
+	option = {
+		name = kehillah_study_course.0006.a
+		duel = {
+			skill = learning
+			value = decent_skill_rating
+			50 = {
+				compare_modifier = { value = scope:duel_value multiplier = 3 min = -40 }
+				desc = kehillah_study_course.0006.a.win
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_study_course.0006.a.win
+					left_icon = root
+					add_prestige = minor_prestige_gain
+					add_piety = minor_piety_gain
+				}
+			}
+			50 = {
+				compare_modifier = { value = scope:duel_value multiplier = -3 min = -40 }
+				desc = kehillah_study_course.0006.a.lose
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_study_course.0006.a.lose
+					left_icon = root
+					add_prestige = minor_prestige_loss
+				}
+			}
+		}
+	}
+	option = {
+		name = kehillah_study_course.0006.b
+		add_piety = minor_piety_gain
+		scope:scheme = { add_scheme_progress = 60 }
+	}
+	option = {
+		name = kehillah_study_course.0006.c
+		kehillah_study_course_insight_effect = yes
+		scope:scheme = { add_scheme_progress = 30 }
+	}
+}
