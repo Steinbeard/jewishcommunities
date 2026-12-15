@@ -1209,3 +1209,56 @@ The reward hover now shows for any book whose tracks reward you in your rite.
    Learning); at 5 it becomes "The Torah: Peshat II".
 4. A character who had a family modifier (Analysis I) loses it on their next depth step.
 
+### Every level pays, and a shorter card (2026-12-15, later the same day) [decided]
+
+**Amends the rule above.** Daniel: the hover had "too much info", and "we should give some bonus for
+all levels of mastery". Every level of a depth track now gives lasting **lifestyle XP** in the
+reading's skill: +5% per level (Peshat, Remez, Iyyun, Philosophy and Midrash speed Learning; Pesak
+and Tradition Stewardship; Homiletics, Aggadah and Devotion Diplomacy; Sod and Mysticism Intrigue).
+The last levels add the flat reward from the table above, and the XP stays at its highest.
+
+| Book's deepest level | Lower levels | Last levels |
+|---|---|---|
+| 5 (Torah) | 1-3: +5%, +10%, +15% XP | 4: also +1 · 5: also +2 |
+| 4 (Nevi'im, Ketuvim) | 1-2: +5%, +10% XP | 3: also +1 · 4: also +2 |
+| 3 (Mishnah, Talmud orders) | 1-2: +5%, +10% XP | 3: also +1 |
+| 2 (Authoritative) | 1-2: +5%, +10% XP | none |
+
+The thresholds above therefore move: Nevi'im and Ketuvim pay the flat reward at 3 and 4.
+
+**Stacking.** A great scholar could reach about +100% Learning XP across every book, very late. If
+that is too much, the lever is a smaller XP step (`XP_STEP`) on Foundational and Authoritative books.
+
+**The card's hover**, "Going deeper", is now three lines:
+- a rule line by the book's kind in your rite ("Every level of a reading gives lasting lifestyle XP
+  in its skill; the last two levels add a further bonus");
+- **Earned:** the book's rewards so far, summed per stat;
+- **Still to earn:** what is left, summed per stat.
+
+Each reading's own ladder ("Level 1: +5% Learning XP … Level 5: also +2 Learning") is in its track
+tooltip, under "You: …".
+
+**Built.**
+- In `write_track_rewards`, each track holds one modifier at a time, by state code
+  (XP tier × 10 + flat level: 10, 20, 30, 21, 22, 31, 32). That is 7 modifiers × 123 tracks.
+- The card's sums are `kehillah_book_rw_<e|t|r>_<stat>_<work>` (`SUMMARY`). The ladders are
+  `kehillah_track_ladder_<reading id>_<max depth>`.
+- A book with depth tracks of any kind shows the hover; the read state's +1000 is now
+  `max_depth > 0`.
+
+**Also (Daniel, on the Esteemed Tosefta's "Iyyun · Open").** On a book with no depth in your rite,
+the readings heading says "What it teaches", not "Your mastery". The word after the reading is "Not
+yet read" or "Read", not "Open" or "Mastered". Such a book is read or not read. If a Synod raised it
+to Authoritative, it would gain a two-level track. Depth gained while it stood higher is kept, but
+goes no deeper.
+
+**Checklist (replaces 1-3 above):**
+1. Torah hover, Rashi: the rule line; "Earned: +5% Learning XP …" from his Peshat 1 and Midrash 2;
+   "Still to earn" with the rest. A stat at 0 is left out.
+2. The Torah's Peshat track tooltip ends with the ladder: levels 1-3 XP, 4 and 5 "also +1/+2
+   Learning".
+3. A Talmud order: rule line "the last level adds a further bonus"; ladder 1-2 XP, 3 "also +1".
+4. The Tosefta: "What it teaches", "Iyyun · Not yet read".
+5. A depth step adds the track's modifier ("The Torah: Peshat") with the right XP. `error.log`
+   stays clean after hovering the reward line and the track tooltips.
+

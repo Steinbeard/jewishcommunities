@@ -265,27 +265,36 @@ def level_text(level):
     return " and ".join(parts)
 
 
-# 2026-12-15 (Daniel: rewards are per book, "like a reward for finishing a level"): each of the
-# book's depth tracks, your level in it, and what its last levels give
-# (kehillah_reading_rewards.write_track_rewards). KIND 2: +1 at the second-to-last level and +2 at
-# the last; KIND 1: +1 at the last.
-def step_lines(key, track_readings, kind):
-    from kehillah_reading_rewards import READING_STAT, STAT_ICON, STAT_LEVELS
+# 2026-12-15 (Daniel: "too much info"; every level should give something): the card's reward
+# hover is a rule line by the book's kind in your rite, then two summary lines the GUI builds from
+# kehillah_book_rw_<e|r>_<stat>_<work> (kehillah_reading_rewards.SUMMARY). Each reading's own
+# ladder is in its track tooltip (kehillah_track_ladder_<reading id>_<max depth>).
+RULE = {0: "Every level of a reading gives lasting lifestyle XP in its skill.",
+        1: "Every level of a reading gives lasting lifestyle XP in its skill; the last level adds a further bonus.",
+        2: "Every level of a reading gives lasting lifestyle XP in its skill; the last two levels add a further bonus."}
+
+
+def ladder_loc(methods):
+    """kehillah_track_ladder_<id>_<max depth>: one reading's rewards, level by level."""
+    from kehillah_reading_rewards import READING_STAT, STAT_LEVELS, XP_SKILL, XP_STEP
     out = []
-    first = f"#V [GetPlayer.MakeScope.ScriptValue('kehillah_track_reward_first_{key}')|0]#!"
-    top = f"#V [GetPlayer.MakeScope.ScriptValue('kehillah_reading_{key}_max_depth')|0]#!"
-    for m in track_readings:
-        stat = READING_STAT.get(m)
-        if not stat:
-            continue
-        depth = f"#V [GetPlayer.MakeScope.ScriptValue('kehillah_reading_{key}_{m}_depth')|0]#!"
-        levels = STAT_LEVELS[stat]
-        out.append(f"@{STAT_ICON[stat]}! {reading_link(m)}: level {depth} of {top}")
-        if kind == 2:
-            out.append(f"    level {first}: {level_text(levels[0])}   ·   level {top}: {level_text(levels[1])}")
-        else:
-            out.append(f"    level {top}: {level_text(levels[0])}")
+    for m, (number, _label) in methods.items():
+        for mx in range(6):
+            if m not in READING_STAT or mx == 0:
+                out.append(f' kehillah_track_ladder_{number}_{mx}:0 ""')
+                continue
+            kind = 2 if mx >= 4 else 1 if mx == 3 else 0
+            cap = mx - kind
+            xp = STAT_WORD_XP[XP_SKILL[m]]
+            parts = [f"Level {i}: #P +{i * XP_STEP}%#! {xp}" for i in range(1, cap + 1)]
+            for f in range(1, kind + 1):
+                parts.append(f"Level {cap + f}: also {level_text(STAT_LEVELS[READING_STAT[m]][f - 1])}")
+            out.append(f' kehillah_track_ladder_{number}_{mx}:0 "\\n\\n#weak Lasting reward by level:#!\\n' + "\\n".join(parts) + '"')
     return out
+
+
+STAT_WORD_XP = {"learning": "Learning XP", "stewardship": "Stewardship XP", "diplomacy": "Diplomacy XP",
+                "intrigue": "Intrigue XP"}
 
 
 def step_icons(key, track_readings):
@@ -405,22 +414,27 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             ' KEHILLAH_LIB_SPACE:0 " "']
     from kehillah_track_chance import track_profiles
     tracks = track_profiles(root, methods)
-    loc += [' KEHILLAH_BOOK_STEPS_HEAD:0 "#T Going deeper#!"', ' kehillah_book_steps_none:0 ""']
+    from kehillah_reading_rewards import SUMMARY, summary_zero_values
+    loc += [' KEHILLAH_BOOK_STEPS_HEAD:0 "#T Going deeper#!"', ' kehillah_book_steps_none:0 ""',
+            *[f' KEHILLAH_BOOK_RULE_{k}:0 "#weak {v}#!"' for k, v in RULE.items()],
+            ' KEHILLAH_RW_EARNED:0 "#T Earned:#!"', ' KEHILLAH_RW_LEFT:0 "#T Still to earn:#!"',
+            ' KEHILLAH_RW_PLUS:0 "   +"',
+            *[f' KEHILLAH_RW_U_{k}:0 "{u} {w}"' for k, u, w in SUMMARY]]
+    loc += ladder_loc(methods)
     for key in order:
         lines = gives_lines(key)
         rewards = bool(read_reward_lines(key))
-        steps = {k: step_lines(key, tracks.get(key, ()), k) for k in (1, 2)}
-        has_steps = bool(steps[1])
+        has_steps = key in tracks
         static = (10 if lines else 0) + (100 if rewards else 0)
-        loc += [f' kehillah_book_steps_{key}_{k}:0 "{(chr(92) + "n").join(v)}"' for k, v in steps.items()]
-        loc += [f' kehillah_book_steps_{key}_0:0 ""']
         if key not in tracks:
-            values += [f"kehillah_track_reward_kind_{key} = {{ value = 0 }}"]
+            # The card's reward lines and track ladders read these for every book.
+            values += [f"kehillah_track_reward_kind_{key} = {{ value = 0 }}", f"kehillah_reading_{key}_max_depth = {{ value = 0 }}",
+                       *summary_zero_values(key)]
         loc += [
                 f' kehillah_book_gives_read_{key}:0 "{(chr(92) + "n").join(gives_lines(key, True))}"']
         if static or has_steps:
             values += [f"kehillah_book_read_state_{key} = {{", f"\tvalue = {static}",
-                       *([f"\tif = {{ limit = {{ kehillah_track_reward_kind_{key} > 0 }} add = 1000 }}"] if has_steps else []),
+                       *([f"\tif = {{ limit = {{ kehillah_reading_{key}_max_depth > 0 }} add = 1000 }}"] if has_steps else []),
                        f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} add = 1 }}",
                        f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {key} }} }} add = 2 }}", "}"]
         else:

@@ -645,10 +645,12 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                     word = ""
                 elif state == 4:
                     word = "#weak Closed#!"
+                # 2026-12-15 (Daniel, on the Esteemed Tosefta's "Iyyun · Open"): a book with no
+                # depth in your rite is read or not read; "Open" read as a track.
                 elif state == 1:
-                    word = "#weak Open#!"
+                    word = "#weak Not yet read#!"
                 elif state == 2:
-                    word = "#high Mastered#!"
+                    word = "#high Read#!"
                 else:
                     word = "#weak;italic Another rite's#!"
                 loc += [f' kehillah_reading_word_{core * 100 + state * 10 + d}:0 "{word}"']
