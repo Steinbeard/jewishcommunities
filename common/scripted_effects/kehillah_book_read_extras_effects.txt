@@ -1,0 +1,101 @@
+﻿# What some books pay on a first Read, beyond their form (docs/spec/2026-12-14-study-rework.md,
+# D4 and D6; called from kehillah_book_read_<work>_effect, scripts/kehillah_book_forms.py).
+# Reader scope.
+
+# The court the reader lives at, and the lord his community lives under.
+kehillah_book_read_places_effect = {
+	if = { limit = { is_ruler = yes } save_scope_as = kehillah_book_court }
+	else_if = { limit = { exists = court_owner } court_owner = { save_scope_as = kehillah_book_court } }
+	if = {
+		limit = { exists = domicile.domicile_location.county.holder.top_liege }
+		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_book_host }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_book_court.domicile.domicile_location.county.holder.top_liege }
+		scope:kehillah_book_court.domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_book_host }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_book_court.top_liege }
+		scope:kehillah_book_court.top_liege = { save_scope_as = kehillah_book_host }
+	}
+}
+
+# Sefer ha-Berit (D6): the clergy of his own faith think better of him: its head, and the
+# rabbis at his court.
+kehillah_book_read_haberit_effect = {
+	save_scope_as = kehillah_book_reader
+	kehillah_book_read_places_effect = yes
+	faith.religious_head ?= {
+		if = { limit = { NOT = { this = scope:kehillah_book_reader } } add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_haberit_opinion } }
+	}
+	scope:kehillah_book_court ?= {
+		every_courtier = {
+			limit = { has_trait = kehillah_rabbi_trait faith = scope:kehillah_book_reader.faith NOT = { this = scope:kehillah_book_reader } }
+			add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_haberit_opinion }
+		}
+	}
+}
+
+# Sefer ha-Qabbalah (D6): Rabbanite rabbis at his court, and the Gaon. (His reviews of Karaite
+# books weigh more: kehillah_review_effects.txt.)
+kehillah_book_read_haqabbalah_effect = {
+	save_scope_as = kehillah_book_reader
+	kehillah_book_read_places_effect = yes
+	scope:kehillah_book_court ?= {
+		every_courtier = {
+			limit = { has_trait = kehillah_rabbi_trait rite ?= { kehillah_rite_rabbanite_trigger = yes } NOT = { this = scope:kehillah_book_reader } }
+			add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_haqabbalah_opinion }
+		}
+	}
+	title:d_kehillah_gaonate.holder ?= {
+		if = { limit = { NOT = { this = scope:kehillah_book_reader } } add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_haqabbalah_opinion } }
+	}
+}
+
+# Iggeret Rav Sherira Gaon (D6): the Gaon and the Exilarch. An AI Gaon weighs his opinion of
+# the Exilarch when recognising him, so an Exilarch who reads it gains there too.
+kehillah_book_read_sherira_effect = {
+	save_scope_as = kehillah_book_reader
+	title:d_kehillah_gaonate.holder ?= {
+		if = { limit = { NOT = { this = scope:kehillah_book_reader } } add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_sherira_opinion } }
+	}
+	title:d_kehillah_exilarchate.holder ?= {
+		if = { limit = { NOT = { this = scope:kehillah_book_reader } } add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_sherira_opinion } }
+	}
+}
+
+# The Jewish War (D6): learned Christians at his lord's court, who prized Josephus.
+kehillah_book_read_josephus_effect = {
+	save_scope_as = kehillah_book_reader
+	kehillah_book_read_places_effect = yes
+	scope:kehillah_book_host ?= {
+		if = {
+			limit = { faith.religion = religion:christianity_religion learning >= kehillah_book_learned_christian_learning NOT = { this = scope:kehillah_book_reader } }
+			add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_josephus_opinion }
+		}
+		every_courtier = {
+			limit = { faith.religion = religion:christianity_religion learning >= kehillah_book_learned_christian_learning }
+			add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_josephus_opinion }
+		}
+	}
+}
+
+# Samuel ha-Nagid's diwan (D4): the vizier-general's battle poems. Blademaster experience if he
+# has the trait, otherwise prowess for some years; his lord's knights think better of him.
+kehillah_book_read_nagid_effect = {
+	save_scope_as = kehillah_book_reader
+	kehillah_book_read_places_effect = yes
+	if = {
+		limit = { has_trait = lifestyle_blademaster }
+		add_trait_xp = { trait = lifestyle_blademaster value = kehillah_book_trait_xp }
+	}
+	else = {
+		add_character_modifier = { modifier = kehillah_war_poems_modifier years = kehillah_war_poems_years }
+	}
+	scope:kehillah_book_host ?= {
+		every_knight = {
+			limit = { NOT = { this = scope:kehillah_book_reader } }
+			add_opinion = { target = scope:kehillah_book_reader modifier = kehillah_read_nagid_opinion }
+		}
+	}
+}

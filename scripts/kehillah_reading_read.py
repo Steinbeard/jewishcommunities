@@ -86,13 +86,14 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
         ' kehillah_reading_read.0002.desc:0 "The book you have just finished is one your rite holds among its highest, and you read it as the learned do. No yeshiva has ordained you, but the study has made you a scholar all the same."',
         ' kehillah_reading_read.0002.a:0 "I will give my days to learning."',
         ' kehillah_reading_read.0002.b:0 "It was one book. My life lies elsewhere."',
-        ' kehillah_reading_read.0003.t:0 "As My Rebbe Reads"',
-        f' kehillah_reading_read.0003.desc:0 "Through the long course under [kehillah_read_rebbe.GetName], you have watched him open the text by way of {teach}, the way he has gone deepest in. Now you find yourself reading as he reads."',
+        # 2026-12-15 (Daniel): no "rebbe" in player text; a teacher passes on a method, not his depth.
+        ' kehillah_reading_read.0003.t:0 "A Method of Study"',
+        f' kehillah_reading_read.0003.desc:0 "Through the course under [kehillah_read_rebbe.GetTitledFirstName], the discussion kept turning to {teach}, the way of reading [kehillah_read_rebbe.GetFirstName] has given the most years to. By now you know how it works: what it asks of a verse, and what it finds there."',
         f' kehillah_reading_teach_learn_tt:0 "You learn a new [kehillah_reading|E], {teach}, and can study the core texts through it."',
         f' kehillah_reading_teach_favour_tt:0 "With this [personal_tenet|E], {teach} is a favoured [kehillah_reading|E] for you."',
-        ' kehillah_reading_read.0003.a:0 "His way of reading has taken hold of me."',
-        ' kehillah_reading_read.0003.b:0 "I learn it from him, to answer it."',
-        ' kehillah_reading_read.0003.c:0 "I keep to the way I was first taught."',
+        ' kehillah_reading_read.0003.a:0 "I will study this way myself."',
+        ' kehillah_reading_read.0003.b:0 "I learned it well enough to argue against it."',
+        ' kehillah_reading_read.0003.c:0 "It is not my way."',
     ]
 
     # ---- Stage 4 (H): the rebbe's strongest reading not yet open to the student ----
@@ -160,7 +161,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
             readings = [m for m, ts in FAVOURED_BY.items() if tenet in ts]
             offered = " ".join(f"var:{var} = {ids[m]}" for m in readings)
             offered = offered if len(readings) == 1 else f"OR = {{ {offered} }}"
-            out += ["\toption = {", f"\t\tname = kehillah_reading_read.0001.{tenet}",
+            out += ["\toption = {", f"\t\tname = kehillah_reading_read.{'0001' if kind == 'read' else '0003'}.{tenet}",
                     "\t\ttrigger = {", f"\t\t\tkehillah_{kind}_offer_opposed_trigger = no", f"\t\t\t{offered}",
                     "\t\t\tis_playable_character = yes", f"\t\t\tNOT = {{ has_personal_tenet = {tenet} }}",
                     f"\t\t\tNOT = {{ rite ?= {{ rite_has_tenet = {tenet} }} }}", "\t\t}",
@@ -173,7 +174,8 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
         return out
 
     for tenet in tenets_in_order():
-        loc += [f' kehillah_reading_read.0001.{tenet}:0 "It has taken hold of me, and I will live by {tenet_link(tenet)}."']
+        loc += [f' kehillah_reading_read.0001.{tenet}:0 "It has taken hold of me, and I will live by {tenet_link(tenet)}."',
+                f' kehillah_reading_read.0003.{tenet}:0 "I will study this way, and live by {tenet_link(tenet)}."']
     ev += tenet_options()
     ev += ["\toption = { name = kehillah_reading_read.0001.b }",
            "\toption = { name = kehillah_reading_read.0001.c }", "",

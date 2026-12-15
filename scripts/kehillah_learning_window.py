@@ -156,7 +156,7 @@ def write_learning(root, write, header, methods, profiles, order):
                 routes = [f"read a book that teaches it{books}", "study under a teacher who has it"]
                 if tenets:
                     names = " or ".join(f"${tenet}_name$" for tenet in tenets)
-                    routes.append(f"take up {names}, yourself or as a rite")
+                    routes.append(f"hold {names}, yourself or through your rite")
                 else:
                     routes.append("belong to a rite that holds it")
                 lines = [f"To open {name}: " + ", ".join(routes[:-1]) + ", or " + routes[-1] + "."]

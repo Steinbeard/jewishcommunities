@@ -132,4 +132,4 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
 
     # ---- E: completing a track (the siyum toast) ----
     loc += [' kehillah_depth_siyum_t:0 "A Siyum"',
-            " kehillah_depth_siyum_d:0 \"You have gone as deep in #V [GetPlayer.Custom('KehillahDepthStepReading')]#! on this book as your rite's learning reaches, and your community marks the siyum.\""]
+            " kehillah_depth_siyum_d:0 \"You have studied this book through #V [GetPlayer.Custom('KehillahDepthStepReading')]#! as deeply as your rite's learning goes. Your community holds a siyum in your honour.\""]
