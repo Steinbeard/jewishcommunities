@@ -914,3 +914,85 @@ than usual.
 8. The reading names in the new text are links, and their tooltips show the family and
    description.
 9. `error.log` stays clean after hovering cards and tracks (tooltip-only errors flood here first).
+
+### Copy fixes and the held-back book rewards (2026-12-15)
+
+Daniel, 2026-12-15, on the copy:
+- no "rebbe" in player text: it is anachronistic and wrong for non-Ashkenazi characters;
+- "As My Rebbe Reads" is infantilising;
+- a teacher passes on a *method*, not his depth.
+
+**Copy built:**
+- The teacher event (kehillah_reading_read.0003) is now "A Method of Study".
+  - It says what the student took from the course: how the reading works, what it asks of a
+    verse, and what it finds there.
+  - The reading opens at depth 0. Learning from a teacher never fast-tracks you to his depth.
+- Its options:
+  - "I will study this way myself."
+  - "I learned it well enough to argue against it."
+  - "It is not my way."
+  - The tenet options: "I will study this way, and live by X."
+- "Rebbe" stays only in internal identifiers. "Rebbetzin" spouse titles are kept.
+
+**Rewards built** (D4, D6; `common/scripted_effects/kehillah_book_read_extras_effects.txt`):
+
+| Book | What it pays |
+|---|---|
+| Toldot Yeshu | Accusations against the community are likelier while its library holds the book under a Christian lord (`kehillah_toldot_yeshu_accusation_chance`). The friars' mission never converts a courtier who has read it. |
+| Sefer ha-Berit | +10 opinion from the faith's head and from the rabbis of his faith at the reader's court. |
+| Sefer ha-Qabbalah | +10 opinion from Rabbanite rabbis at court and from the Gaon. The reader's haskamah or cherem on a Karaite book moves its reception ×1.5. |
+| Iggeret Rav Sherira | +10 opinion from the Gaon and from the Exilarch. An AI Gaon weighs his opinion when recognising an Exilarch. |
+| Josephus | +15 opinion from learned Christians (Learning 12+) at his lord's court. |
+| Samuel ha-Nagid's diwan | Blademaster XP if he has the trait, otherwise +2 prowess for five years; +10 opinion from his lord's knights. A direct reward, not an event. |
+| The Copper Plates | +10 to the Shtadlan's charter petition. |
+
+The book card lists the lasting ones.
+
+### Stage 5, part 2: the track tooltip's blocks 3 and 4 (2026-12-15)
+
+xTiger-clean: no new reports. The script tests fail as before: the same 12 failures, none in this
+work. Not live-tested.
+
+**Built:**
+- **Block 3: you.**
+  - "You: Versed (2 of 4)", measured against the book's own deepest step at its standing.
+  - The next step's chance on *this* track: `scripts/kehillah_track_chance.py` clones the
+    course's chance chain once per reading, with the reading fixed
+    (`kehillah_lib_mastery_chance_<w>_t<id>`, 123 tracks, about 0.9 MB of script values).
+  - At the deepest step: "Nothing deeper remains in this book."
+- **Your rite's deepest, and who reached it.**
+  - The rite records the character who set its frontier (`kehillah_frontier_holder_<w>_<m>`).
+    It is set by the step effect and by the yearly reckoning, and cleared by the reset.
+  - The tooltip says "Your rite's deepest: Expert, reached by Rav Isaac".
+  - A frontier that only a written commentary sets has no name.
+- **Block 4: what helps.**
+  - A size line: "What helps you here: a large bonus".
+  - Below it, every source on its own line with its share: each commentary read or on the shelf,
+    other books of the family, a teacher, a former teacher's gift, a commentary written in play,
+    and the rite's regard for the reading.
+  - The stale "Aids for a step deeper" line, from the 12-12 guide/tools codes, is gone.
+- **The card:** on a core text, "What helps your study", then one line per open track: "Large
+  bonus to Peshat".
+- **Sources by name.** The Read and teacher events record the book (a flag) and the teacher (a
+  character). The Open line says "you learned Peshat from Rashi on the Torah" or "from Rav
+  Isaac".
+- Per-slot values (`kehillah_track_slot_generated_values.txt`) exist for every work and slot, so
+  the GUI never asks for a value that is not there.
+- The ledger's compact tooltip gets blocks 3 and 4 as text. It does not name the frontier holder,
+  because that needs a variable lookup that is safe only in a gated widget.
+
+**Departures:**
+- F2 asked for a breakdown on hover of the card's size line. The breakdown is in the reading's own
+  hover; the card line's hover says so. A tooltip nested in a tooltip is fragile in CK3.
+- The help sizes are the card's own bands: large 15+, medium 8+, small above 0
+  (`kehillah_track_help_large` and `kehillah_track_help_medium`).
+
+**Checklist:**
+1. Hover the Torah's Peshat track as an Ashkenazi rabbi: "You: … (n of 5)", a chance, your rite's
+   deepest, and "What helps you here" with Rashi and Onkelos lines when you have them.
+2. Console `event kread.6`. The course's chance must equal the `t<id>` clone for its reading in
+   `debug.log`.
+3. Step a track past the rite's deepest. The hover then names you as the one who reached it.
+4. Read a book through the Read event, or learn from a teacher. The Open line names the book or
+   the teacher.
+5. `error.log` stays clean after hovering tracks, especially the "reached by" line.

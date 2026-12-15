@@ -664,22 +664,21 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nNo one of your rite has reached it yet. Studying for it carries a #N -[GetPlayer.MakeScope.ScriptValue(\'kehillah_depth_frontier_penalty\')|0]%#! frontier penalty."']
     loc += [' KEHILLAH_PIP_TT_END:0 "."']
     # The depth part of the tooltip on a core text: depth * 100 + frontier * 10 + received.
+    # 2026-12-15 (F2 blocks 3-4, stage 5 part 2): your depth "n of max" and the next step's
+    # chance, your rite's deepest and who reached it, and what helps are the track's own lines
+    # (scripts/kehillah_track_chance.py). What is left here: a former teacher's gift, and a
+    # warning when the next step passes your rite's deepest.
     for d in range(0, 6):
         for f in range(0, 6):
             for r in range(0, 6):
-                lines = [f"You: #V {depth_word[d]}#!" if d else "You: #weak not begun#!",
-                         f"Your rite's deepest: #V {depth_word[f]}#!" if f else "Your rite's deepest: #weak no one yet#!"]
+                lines = []
                 if r:
                     lines.append(f"Received from a teacher: #V {depth_word[r]}#!")
-                if d >= 5:
-                    lines.append("#weak Nothing deeper remains in this reading.#!")
-                # 2026-12-14 study rework (F2): commentaries no longer have a reach.
-                elif f and d >= f:
-                    lines.append("#weak Helps: commentaries on this book, other books of its family, your teacher, and a tenet that favours it. Past your rite's deepest, each step is harder.#!")
-                else:
-                    lines.append("#weak Helps: commentaries on this book, other books of its family, your teacher, and a tenet that favours it.#!")
+                if d < 5 and d >= f:
+                    lines.append("#weak The next step goes past your rite's deepest, so it is harder.#!")
                 body = "\\n".join(lines)
-                loc += [f' kehillah_reading_tipd_{d * 100 + f * 10 + r}:0 "\\n\\n{body}"']
+                loc += [f' kehillah_reading_tipd_{d * 100 + f * 10 + r}:0 "{body}"']
+    loc += [' KEHILLAH_TRACK_NL:0 "\\n"']
     loc += [' KEHILLAH_READINGS_TRACK_LEGEND:0 "#weak Pips: your depth · mark: your rite\'s deepest#!"',
             ' KEHILLAH_READINGS_TRACK_LEGEND_TT:0 "On a core text you go deeper in each reading, from Acquainted to Master. Filled pips are your depth. The mark under a pip is the deepest anyone of your rite has gone; pips past it are gold. See [kehillah_reading|E]."']
 

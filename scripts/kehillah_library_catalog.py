@@ -4324,4 +4324,10 @@ if __name__ == "__main__":
     write_review_files(order, works)
     write_stance_values(order, works)
     write_cherem_files(order, works)
+    # 2026-12-15 study rework, stage 5 part 2 (F2 blocks 3-4): read back the chance chain and the
+    # slot values written above, so these run last.
+    from kehillah_track_chance import write_track_chances, write_track_slots
+    from kehillah_mastery_methods import METHODS
+    write_track_chances(ROOT, METHODS)
+    write_track_slots(ROOT, METHODS)
     print(f"{len(order)} works -> catalog, standing, study, triggers, GUI and loc")

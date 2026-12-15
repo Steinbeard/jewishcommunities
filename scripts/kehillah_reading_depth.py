@@ -311,7 +311,9 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                 "kehillah_depth_reset_rite_frontiers_effect = {"]
     for key, profile in profiles.items():
         for method in profile:
-            effects += [f"\tset_variable = {{ name = kehillah_frontier_{key}_{method} value = kehillah_depth_frontier_base_{key}_{method} }}"]
+            effects += [f"\tset_variable = {{ name = kehillah_frontier_{key}_{method} value = kehillah_depth_frontier_base_{key}_{method} }}",
+                        # 2026-12-15 (F2 block 3): who reached it; set again by the living masters below.
+                        f"\tremove_variable = kehillah_frontier_holder_{key}_{method}"]
     effects += ["}", ""]
     # Character scope: a living master raises his rite's frontiers to his depths.
     for method in methods:

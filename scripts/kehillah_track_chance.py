@@ -1,0 +1,352 @@
+"""Per-track study chance (docs/spec/2026-12-14-study-rework.md, F2 block 3; stage 5 part 2).
+
+A core text's chance for the next step depends on the reading the course uses
+(kehillah_reading_<w>_method). The track tooltip shows the chance for every track, so this
+clones the chance chain of each core-text work once per reading: every value that depends on
+the method, with the method fixed (`always = yes/no`), the dead branches dropped and the
+breakdown descs removed. The clones are named <value>_t<reading id>.
+
+Run after kehillah_library_catalog.py (it calls write_track_chances at the end).
+"""
+import re
+from pathlib import Path
+
+SOURCES = ["common/script_values/kehillah_library_language_values.txt",
+           "common/script_values/kehillah_mastery_methods_generated_values.txt"]
+OUT = "common/script_values/kehillah_track_chance_generated_values.txt"
+
+TOKEN = re.compile(r'"[^"]*"|[<>!?]=|[={}<>]|[^\s={}<>!?"]+|[!?]')
+
+
+def tokenize(text):
+    text = re.sub(r"#[^\n]*", "", text)
+    return TOKEN.findall(text)
+
+
+def parse(tokens, i=0):
+    """A list of nodes: (key, op, value) or (None, None, bare). Value is a token or a list."""
+    out = []
+    while i < len(tokens):
+        t = tokens[i]
+        if t == "}":
+            return out, i + 1
+        if i + 1 < len(tokens) and tokens[i + 1] in ("=", "<", ">", "<=", ">=", "!=", "?="):
+            op = tokens[i + 1]
+            if tokens[i + 2] == "{":
+                sub, i = parse(tokens, i + 3)
+                out.append((t, op, sub))
+            else:
+                out.append((t, op, tokens[i + 2]))
+                i += 3
+        else:
+            out.append((None, None, t))
+            i += 1
+    return out, i
+
+
+def dump(nodes, depth=1):
+    lines = []
+    for k, op, v in nodes:
+        pad = "\t" * depth
+        if k is None:
+            lines.append(pad + v)
+        elif isinstance(v, list):
+            inner = dump(v, depth + 1)
+            flat = " ".join(x.strip() for x in inner)
+            if len(flat) < 200 and all("\n" not in x for x in inner):
+                lines.append(f"{pad}{k} {op} {{ {flat} }}" if flat else f"{pad}{k} {op} {{ }}")
+            else:
+                lines.append(f"{pad}{k} {op} {{")
+                lines += inner
+                lines.append(pad + "}")
+        else:
+            lines.append(f"{pad}{k} {op} {v}")
+    return lines
+
+
+def fix_method(nodes, tok, mid):
+    out = []
+    for k, op, v in nodes:
+        if k == tok and op == "=" and not isinstance(v, list):
+            out.append(("always", "=", "yes" if v == str(mid) else "no"))
+        elif isinstance(v, list):
+            out.append((k, op, fix_method(v, tok, mid)))
+        else:
+            out.append((k, op, v))
+    return out
+
+
+def cond(node):
+    """True, False or None (unknown) for an if/else_if node; and its limit with always=yes gone."""
+    k, op, v = node
+    limit = next((x for x in v if x[0] == "limit"), None)
+    if limit is None:
+        return True, None
+    items = [x for x in limit[2] if not (x[0] == "always" and x[2] == "yes")]
+    if any(x[0] == "always" and x[2] == "no" for x in items):
+        return False, items
+    if not items:
+        return True, items
+    return None, items
+
+
+def logic(nodes):
+    """Fold always = yes/no through AND, OR and NOT inside a trigger list."""
+    out = []
+    for k, op, v in nodes:
+        if isinstance(v, list) and k in ("AND", "OR", "NOT", "NOR", "NAND", "limit"):
+            v = logic(v)
+        if k in ("AND", "OR") and isinstance(v, list):
+            truth = [x for x in v if x[0] == "always"]
+            rest = [x for x in v if x[0] != "always"]
+            if k == "AND":
+                if any(x[2] == "no" for x in truth):
+                    out.append(("always", "=", "no")); continue
+                v = rest
+                if not v:
+                    out.append(("always", "=", "yes")); continue
+            else:
+                if any(x[2] == "yes" for x in truth):
+                    out.append(("always", "=", "yes")); continue
+                v = rest
+                if not v:
+                    out.append(("always", "=", "no")); continue
+            if len(v) == 1 and (k == "AND" or v[0][0] not in ("always",)):
+                if k == "AND" or len(v) == 1:
+                    out.append(v[0]); continue
+        out.append((k, op, v))
+    return out
+
+
+def simplify(nodes):
+    nodes = [(k, op, logic(v) if k == "limit" else (simplify(v) if isinstance(v, list) else v)) for k, op, v in nodes]
+    out, i = [], 0
+    while i < len(nodes):
+        k = nodes[i][0]
+        if k != "if":
+            if k in ("desc", "format"):
+                i += 1
+                continue
+            out.append(nodes[i])
+            i += 1
+            continue
+        chain = [nodes[i]]
+        i += 1
+        while i < len(nodes) and nodes[i][0] in ("else_if", "else"):
+            chain.append(nodes[i])
+            i += 1
+        kept = []
+        for node in chain:
+            if node[0] == "else":
+                kept.append((True, node, None))
+                break
+            c, items = cond(node)
+            if c is False:
+                continue
+            kept.append((c, node, items))
+            if c is True:
+                break
+        if not kept:
+            continue
+        c, node, items = kept[0]
+        body = [x for x in node[2] if x[0] != "limit"]
+        if c is True:
+            out += body
+            continue
+        out.append(("if", "=", [("limit", "=", items)] + body))
+        for c2, node2, items2 in kept[1:]:
+            body2 = [x for x in node2[2] if x[0] != "limit"]
+            if c2 is True:
+                out.append(("else", "=", body2))
+            else:
+                out.append(("else_if", "=", [("limit", "=", items2)] + body2))
+    # A later value = overwrites everything before it.
+    last = max((i for i, x in enumerate(out) if x[0] == "value"), default=0)
+    out = [x for x in out[:last] if x[0] == "limit"] + out[last:]
+    # add = { value = X } -> add = X
+    final = []
+    for k, op, v in out:
+        if k in ("add", "subtract", "multiply", "divide") and isinstance(v, list) and len(v) == 1 and v[0][0] == "value" and not isinstance(v[0][2], list):
+            final.append((k, op, v[0][2]))
+        else:
+            final.append((k, op, v))
+    return final
+
+
+def rename(nodes, names, suffix):
+    out = []
+    for k, op, v in nodes:
+        k2 = k + suffix if k in names else k
+        if isinstance(v, list):
+            out.append((k2, op, rename(v, names, suffix)))
+        else:
+            out.append((k2, op, v + suffix if v in names else v))
+    return out
+
+
+def load_defs(root):
+    defs = {}
+    pat = re.compile(r"^([A-Za-z0-9_]+) = (\{[^\n]*\})$|^([A-Za-z0-9_]+) = \{(\n.*?)^\}", re.S | re.M)
+    for rel in SOURCES:
+        t = (root / rel).read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+        for m in pat.finditer(t):
+            name = m.group(1) or m.group(3)
+            body = m.group(2) if m.group(1) else "{" + m.group(4) + "}"
+            defs[name] = body
+    return defs
+
+
+def track_profiles(root, methods):
+    """Work -> readings, for every depth track (its frontier value marks it)."""
+    t = (Path(root) / SOURCES[1]).read_text(encoding="utf-8-sig")
+    alt = "|".join(sorted(methods, key=len, reverse=True))
+    out = {}
+    for w, m in re.findall(rf"^kehillah_reading_(work_[a-z0-9_]+?)_({alt})_frontier = ", t, re.M):
+        out.setdefault(w, []).append(m)
+    return out
+
+
+def write_track_chances(root, methods):
+    """methods: reading -> (id, name)."""
+    root = Path(root)
+    profiles = track_profiles(root, methods)
+    defs = load_defs(root)
+    ident = re.compile(r"[A-Za-z0-9_]+")
+    out = ["﻿# GENERATED by scripts/kehillah_track_chance.py -- edit the generator, not this file.",
+           "# The next step's chance on each track of a core text (F2 block 3): the chance chain with",
+           "# the course's reading fixed. <value>_t<reading id>.", ""]
+    for w, readings in profiles.items():
+        tok = f"kehillah_reading_{w}_method"
+        rootname = f"kehillah_lib_mastery_chance_{w}"
+        if rootname not in defs:
+            continue
+        dep = {}
+
+        def depends(n, stack=()):
+            if n in dep:
+                return dep[n]
+            if n not in defs or n in stack:
+                return False
+            body = defs[n]
+            subs = [depends(x, stack + (n,)) for x in sorted(set(ident.findall(body))) if x in defs and x != n]
+            dep[n] = tok in body or any(subs)
+            return dep[n]
+
+        depends(rootname)
+        names = {n for n, d in dep.items() if d}
+        for m in readings:
+            mid = methods[m][0]
+            for n in sorted(names):
+                tree, _ = parse(tokenize(defs[n][1:-1]))
+                tree = simplify(fix_method(tree, tok, mid))
+                tree = rename(tree, names, f"_t{mid}")
+                out.append(f"{n}_t{mid} = {{")
+                out += dump(tree)
+                out.append("}")
+    text = "\n".join(out) + "\n"
+    (root / OUT).write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+    return len(text)
+
+
+# ---------------------------------------------------------------------------
+# The book card's per-slot values (F, F2 blocks 3 and 4). The card's reading rows are slots 1-4
+# (kehillah_lib_reading_slot_<w>_<n> = reading id * 10 + state); every value below exists for
+# every work and slot, 0 where the slot has no depth track, so the GUI never asks for a value
+# that is not there.
+SLOTS_OUT = "common/script_values/kehillah_track_slot_generated_values.txt"
+LOC_OUT = "localization/english/kehillah_track_slot_generated_l_english.yml"
+T = 'format = "KEHILLAH_LIB_CHANCE_TERM_FORMAT"'
+DEPTH_WORD = ["", "Acquainted", "Versed", "Learned", "Expert", "Master"]
+SIZE_WORD = ["", "small", "medium", "large"]
+
+
+def slot_readings(root):
+    """Work -> {slot n: reading id}, from the slot values."""
+    t = (Path(root) / SOURCES[1]).read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    out = {}
+    for w, n, body in re.findall(r"^kehillah_lib_reading_slot_(\w+?)_(\d) = \{(.*?)^\}", t, re.S | re.M):
+        ids = [int(v) // 10 for v in re.findall(r"value = (\d{2,})", body)]
+        out.setdefault(w, {})[int(n)] = ids[0] if ids else 0
+    return out
+
+
+def help_lines(w, m, family):
+    from kehillah_book_forms import commentaries_on, family_on
+    part = f"kehillah_reading_{w}_{m}"
+    out = [f"\t\tif = {{ limit = {{ kehillah_reading_favoured_{m}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_label {T} }} }}",
+           f"\t\telse_if = {{ limit = {{ kehillah_reading_rite_state_{m} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {T} }} }}",
+           f"\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_REBBE {T} }} }}",
+           f"\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_TEACHER {T} }} }}"]
+    for s, size in commentaries_on(w, m):
+        out += [f"\t\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} "
+                f"add = {{ value = kehillah_study_bonus_{size} desc = kehillah_commentary_read_{s} {T} }} }}",
+                f"\t\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} "
+                f"add = {{ value = kehillah_study_shelf_{size} desc = kehillah_commentary_shelf_{s} {T} }} }}"]
+    if family_on(w, m):
+        out += [f"\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_DEPTH_CHANCE_FAMILY_{family[m].upper()} {T} }} }}"]
+    out += [f"\t\tif = {{ limit = {{ {part}_guide_written > 0 }} add = {{ value = {part}_guide_written desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
+            f"\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_DEPTH_CHANCE_RECEIVED {T} }} }}"]
+    return out
+
+
+def write_track_slots(root, methods):
+    from kehillah_reading_traditions import FAMILY
+    root = Path(root)
+    tracks = track_profiles(root, methods)
+    names = {n: m for m, (n, _) in methods.items()}
+    vals = ["\ufeff# GENERATED by scripts/kehillah_track_chance.py -- edit the generator, not this file.",
+            "# The book card's reading rows, per slot (docs/spec/2026-12-14-study-rework.md, F2 blocks 3-4):",
+            "#   kehillah_lib_track_you_<w>_<n>        depth * 10 + the book's deepest step, on a core text",
+            "#   kehillah_lib_step_chance_<w>_<n>      1 + the next step's chance on that track (0: none)",
+            "#   kehillah_lib_frontier_named_<w>_<n>   1 when the rite records who reached its deepest",
+            "#   kehillah_lib_help_<w>_<n>             what helps on that track, each source a line",
+            "#   kehillah_lib_help_size_<w>_<n>        0 none, 1 small, 2 medium, 3 large",
+            "kehillah_track_help_medium = 8", "kehillah_track_help_large = 15", ""]
+    for w, slots in slot_readings(root).items():
+        for n in range(1, 5):
+            mid = slots.get(n, 0)
+            m = names.get(mid)
+            key = f"{w}_{n}"
+            if not m or m not in tracks.get(w, ()):
+                vals += [f"kehillah_lib_track_you_{key} = 0", f"kehillah_lib_step_chance_{key} = 0",
+                         f"kehillah_lib_frontier_named_{key} = 0", f"kehillah_lib_help_{key} = 0",
+                         f"kehillah_lib_help_size_{key} = 0"]
+                continue
+            part = f"kehillah_reading_{w}_{m}"
+            core = f"kehillah_reading_{w}_core_trigger = yes"
+            mx = f"kehillah_reading_{w}_max_depth"
+            vals += [f"kehillah_lib_track_you_{key} = {{ value = 0 if = {{ limit = {{ {core} {mx} > 0 }} value = {{ value = {part}_depth max = {mx} multiply = 10 add = {mx} }} }} }}",
+                     f"kehillah_lib_step_chance_{key} = {{ value = 0 if = {{ limit = {{ {core} {part}_offered_trigger = yes {part}_depth < {mx} }} value = kehillah_lib_mastery_chance_{w}_t{mid} add = 1 }} }}",
+                     f"kehillah_lib_frontier_named_{key} = {{ value = 0 if = {{ limit = {{ {core} rite ?= {{ has_variable = kehillah_frontier_holder_{w}_{m} }} }} value = 1 }} }}",
+                     f"kehillah_lib_help_{key} = {{", "\tvalue = 0", "\tif = {",
+                     f"\t\tlimit = {{ {core} {part}_offered_trigger = yes }}"]
+            vals += help_lines(w, m, FAMILY)
+            vals += ["\t}", "}",
+                     f"kehillah_lib_help_size_{key} = {{ value = 0 if = {{ limit = {{ kehillah_lib_help_{key} >= kehillah_track_help_large }} value = 3 }} "
+                     f"else_if = {{ limit = {{ kehillah_lib_help_{key} >= kehillah_track_help_medium }} value = 2 }} "
+                     f"else_if = {{ limit = {{ kehillah_lib_help_{key} > 0 }} value = 1 }} }}"]
+    (root / SLOTS_OUT).write_bytes(("\n".join(vals) + "\n").replace("\n", "\r\n").encode("utf-8"))
+
+    loc = ["\ufeffl_english:", " # GENERATED by scripts/kehillah_track_chance.py -- edit the generator, not this file.",
+           ' kehillah_track_you_0:0 ""']
+    for mx in range(1, 6):
+        for d in range(0, mx + 1):
+            word = f"#V {DEPTH_WORD[d]}#!" if d else "#weak not begun#!"
+            tail = " Nothing deeper remains in this book." if d == mx else ""
+            loc += [f' kehillah_track_you_{d * 10 + mx}:0 "\\n\\nYou: {word} ({d} of {mx}).{tail}"']
+    loc += [' KEHILLAH_TRACK_NEXT:0 " Chance of the next step: #V "', ' KEHILLAH_TRACK_NEXT_END:0 "%#!"',
+            ' KEHILLAH_TRACK_REACHED_BY:0 ", reached by "']
+    for f in range(0, 6):
+        word = f"#V {DEPTH_WORD[f]}#!" if f else "#weak no one yet#!"
+        loc += [f' kehillah_track_rite_{f}:0 "Your rite\'s deepest: {word}"']
+    loc += [' kehillah_track_help_size_0:0 "#weak Nothing helps you on this track yet. A commentary on this book, another book of its family, or a teacher who has gone further would.#!"']
+    for s in (1, 2, 3):
+        loc += [f' kehillah_track_help_size_{s}:0 "What helps you here: a #V {SIZE_WORD[s]}#! bonus"']
+    loc += [' KEHILLAH_CARD_HELP_HEAD:0 "#weak What helps your study#!"',
+            ' KEHILLAH_CARD_HELP_TT:0 "The commentaries you have read or have on your shelf, other books of the reading\'s family, your teacher, and your rite\'s regard for the reading. Hover the reading above for each one."']
+    for m, (n, _) in methods.items():
+        loc += [f' kehillah_reading_mkey_{n}:0 "{m}"']
+        for s in (1, 2, 3):
+            loc += [f' kehillah_help_line_{n * 10 + s}:0 "{SIZE_WORD[s].capitalize()} bonus to [kehillah_reading_{m}|E]"']
+    loc += [' kehillah_help_line_0:0 ""']
+    (root / LOC_OUT).write_bytes(("\n".join(loc) + "\n").encode("utf-8"))

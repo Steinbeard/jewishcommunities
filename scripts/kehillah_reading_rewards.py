@@ -84,7 +84,7 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
         values += [f"\t\telse_if = {{ limit = {{ has_variable = kehillah_reading_teacher_{m} }} value = 30 }}",
                    f"\t\telse_if = {{ limit = {{ has_variable = kehillah_reading_book_{m} }} value = 31 }}",
                    "\t\telse = { value = 32 }", "\t}", "}"]
-        effects += [f"\t{'if' if n == 1 else 'else_if'} = {{ limit = {{ $ID$ = {n} }} set_variable = {{ name = kehillah_reading_$KIND$_{m} value = yes }} }}"]
+        effects += [f"\t{'if' if n == 1 else 'else_if'} = {{ limit = {{ $ID$ = {n} }} set_variable = {{ name = kehillah_reading_$KIND$_{m} value = $SOURCE$ }} }}"]
         name = f"[kehillah_reading_{m}|E]"
         base = n * 100
         loc += [f' kehillah_reading_why_{base}:0 ""']
@@ -93,8 +93,9 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
             loc += [f' kehillah_reading_why_{base + 1 + i}:0 "\\nOpen: your rite holds {link}, which favours {name}."',
                     f' kehillah_reading_why_{base + 20 + i}:0 "\\nOpen: you hold {link}, which favours {name}."']
         loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: your rite holds {name}, a base reading of its tradition."',
-                f' kehillah_reading_why_{base + 30}:0 "\\nOpen: you learned {name} from your teacher."',
-                f' kehillah_reading_why_{base + 31}:0 "\\nOpen: you learned {name} from a book."',
+                # 2026-12-15 (F2 block 2): the teacher and the book by name.
+                f' kehillah_reading_why_{base + 30}:0 "\\nOpen: you learned {name} from [GetPlayer.MakeScope.Var(\'kehillah_reading_teacher_{m}\').GetCharacter.GetTitledFirstName]."',
+                f' kehillah_reading_why_{base + 31}:0 "\\nOpen: you learned {name} from #italic [Localize( Concatenate( \'kehillah_lib_name_\', GetPlayer.MakeScope.Var(\'kehillah_reading_book_{m}\').GetFlagName ) )]#!."',
                 f' kehillah_reading_why_{base + 32}:0 "\\nOpen: you have learned {name}."']
     effects += ["}"]
     loc += [' kehillah_reading_why_0:0 ""']
