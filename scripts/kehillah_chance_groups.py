@@ -25,7 +25,9 @@ _EXACT = {
     "KEHILLAH_LIB_CHANCE_BASE": 2, "KEHILLAH_LIB_CHANCE_STANDING_HIGH": 2,
     "KEHILLAH_LIB_CHANCE_STANDING_MID": 2, "KEHILLAH_LIB_CHANCE_STANDING_LOW": 2,
     "KEHILLAH_LIB_CHANCE_STANDING_OBSCURE": 2, "KEHILLAH_LIB_CHANCE_STANDING_REJECTED": 2,
-    "KEHILLAH_LIB_CHANCE_REREAD": 3, "KEHILLAH_DEPTH_CHANCE_STEP": 3,
+    # 2026-12-15 (Daniel: "Previously mastered" beside "Each step deeper is harder" read as two
+    # terms cancelling): having read the book this way is about the book, so it is the book's.
+    "KEHILLAH_LIB_CHANCE_REREAD": 2, "KEHILLAH_DEPTH_CHANCE_STEP": 3,
     "KEHILLAH_DEPTH_CHANCE_FRONTIER": 3, "kehillah_reading_course_insight_label": 3,
     "KEHILLAH_LIB_CHANCE_YESHIVA": 4, "KEHILLAH_LIB_CHANCE_DAYYAN": 4,
     "KEHILLAH_LIB_CHANCE_GUIDED": 4, "KEHILLAH_DEPTH_CHANCE_TOOLS": 4,

@@ -286,10 +286,14 @@ def ladder_loc(methods):
             kind = 2 if mx >= 4 else 1 if mx == 3 else 0
             cap = mx - kind
             xp = STAT_WORD_XP[XP_SKILL[m]]
-            parts = [f"Level {i}: #P +{i * XP_STEP}%#! {xp}" for i in range(1, cap + 1)]
-            for f in range(1, kind + 1):
-                parts.append(f"Level {cap + f}: also {level_text(STAT_LEVELS[READING_STAT[m]][f - 1])}")
-            out.append(f' kehillah_track_ladder_{number}_{mx}:0 "\\n\\n#weak Lasting reward by level:#!\\n' + "\\n".join(parts) + '"')
+            # 2026-12-15 (Daniel: the five lines took too much space): two lines, as a vanilla
+            # modifier tooltip would put them.
+            lines = [f"Each level: #P +{XP_STEP}%#! {xp}, up to #P +{cap * XP_STEP}%#!" if cap > 1
+                     else f"Level 1: #P +{XP_STEP}%#! {xp}"]
+            if kind:
+                lines.append(" · ".join(f"Level {cap + f}: {level_text(STAT_LEVELS[READING_STAT[m]][f - 1])}"
+                                        for f in range(1, kind + 1)))
+            out.append(f' kehillah_track_ladder_{number}_{mx}:0 "\\n\\n#weak Lasting reward#!\\n' + "\\n".join(lines) + '"')
     return out
 
 

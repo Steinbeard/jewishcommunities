@@ -92,7 +92,7 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
             link = f"[GetTenetType('{tenet}').GetName( GetPlayer.GetRite )]"
             loc += [f' kehillah_reading_why_{base + 1 + i}:0 "\\nOpen: your rite holds {link}, which favours {name}."',
                     f' kehillah_reading_why_{base + 20 + i}:0 "\\nOpen: you hold {link}, which favours {name}."']
-        loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: your rite holds {name}, a base reading of its tradition."',
+        loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: [GetPlayer.GetFaith.GetName] holds {name} as a base reading."',
                 # 2026-12-15 (F2 block 2): the teacher and the book by name.
                 f' kehillah_reading_why_{base + 30}:0 "\\nOpen: you learned {name} from [GetPlayer.MakeScope.Var(\'kehillah_reading_teacher_{m}\').GetCharacter.GetTitledFirstName]."',
                 f' kehillah_reading_why_{base + 31}:0 "\\nOpen: you learned {name} from #italic [Localize( Concatenate( \'kehillah_lib_name_\', GetPlayer.MakeScope.Var(\'kehillah_reading_book_{m}\').GetFlagName ) )]#!."',

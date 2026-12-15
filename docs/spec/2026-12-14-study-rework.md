@@ -1262,3 +1262,32 @@ goes no deeper.
 5. A depth step adds the track's modifier ("The Torah: Peshat") with the right XP. `error.log`
    stays clean after hovering the reward line and the track tooltips.
 
+### Track tooltip polish and the absent teacher (2026-12-15) [decided]
+
+Daniel's notes on the Torah's Peshat tooltip.
+
+**The absent teacher.** "Do teachers not give you a bonus if they're not there? ... as if you read a
+living commentary."
+- Before, a rebbe who was away counted only through the tradition you received from him. That
+  needed a step taken in his presence (`kehillah_received_<w>_<m>`, quality 8).
+- Now a living rebbe who is away helps the way a commentary does. The help is his own teacher
+  quality, reaching as far as his own depth on that track, times `kehillah_depth_teacher_away_factor`
+  (0.5).
+- The line ("What your teacher taught you", Help group) takes the better of the received tradition
+  and the away rebbe.
+- With him at hand, the full teacher line applies as before.
+
+**The base-reading line** names the faith, with its tooltip: "Open: [faith] holds Peshat as a base
+reading."
+
+**The ladder** in the track tooltip is two lines, as a vanilla modifier tooltip would put them:
+"Each level: +5% Learning XP, up to +15%", then "Level 4: +1 Learning · Level 5: +2 Learning".
+
+**"Previously mastered"** sat in "Going deeper" beside "Each step deeper is harder". Together they
+read as cancelling.
+- It is the bonus for having read the book this way: a flat amount once you have begun the
+  track.
+- The penalty grows with each level you hold.
+- It now sits under **This book**, as "You have read it this way". "Going deeper" keeps only what
+  grows with depth: the step penalty and the frontier.
+

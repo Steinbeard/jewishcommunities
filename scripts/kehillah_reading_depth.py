@@ -267,11 +267,20 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                                    f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} add = kehillah_study_shelf_{size} }}"]
                 values += ["\tmax = kehillah_study_family_bonus_max", "}"]
             # A tradition received from a rebbe who is not here now.
+            # 2026-12-15 (Daniel: an absent teacher should still count, "as if you read a living
+            # commentary"): a rebbe who is away helps as his own depth reaches, at
+            # kehillah_depth_teacher_away_factor of his quality; the line is the better of the two.
+            values += [f"{part}_teacher_away = {{", "\tvalue = 0",
+                       "\tif = {", "\t\tlimit = { save_temporary_scope_as = kehillah_reading_student }",
+                       f"\t\tevery_relation = {{ type = kehillah_rebbe limit = {{ is_alive = yes NOT = {{ kehillah_depth_rebbe_is_here_trigger = yes }} }} min = {part}_teacher_away_reach }}",
+                       "\t}", "}",
+                       f"{part}_teacher_away_reach = {{ value = {part}_teacher_reach multiply = kehillah_depth_teacher_away_factor }}"]
             values += [f"{part}_received_line = {{", "\tvalue = 0",
-                       f"\tif = {{ limit = {{ has_variable = kehillah_received_{key}_{method} NOT = {{ kehillah_depth_rebbe_here_trigger = yes }} }}",
-                       "\t\tvalue = kehillah_depth_received_quality"]
-            values += reach_lines(part, lambda t, k=key, m=method: f"var:kehillah_received_{k}_{m} >= {t}", "\t\t", own_target)
-            values += ["\t}", "}"]
+                       "\tif = { limit = { NOT = { kehillah_depth_rebbe_here_trigger = yes } }",
+                       f"\t\tif = {{ limit = {{ has_variable = kehillah_received_{key}_{method} }}",
+                       "\t\t\tvalue = kehillah_depth_received_quality"]
+            values += reach_lines(part, lambda t, k=key, m=method: f"var:kehillah_received_{k}_{m} >= {t}", "\t\t\t", own_target)
+            values += ["\t\t}", f"\t\tmin = {part}_teacher_away", "\t}", "}"]
             # Aid bands for the library card (0 none, 1 misleading, 2 poor, 3 fair, 4 good, 5 excellent).
             for aid in ("teacher", "guide"):
                 values += [f"{part}_{aid}_band = {{", "\tvalue = 0",
