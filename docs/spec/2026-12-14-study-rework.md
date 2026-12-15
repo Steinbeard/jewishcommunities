@@ -1266,16 +1266,23 @@ goes no deeper.
 
 Daniel's notes on the Torah's Peshat tooltip.
 
-**The absent teacher.** "Do teachers not give you a bonus if they're not there? ... as if you read a
-living commentary."
-- Before, a rebbe who was away counted only through the tradition you received from him. That
-  needed a step taken in his presence (`kehillah_received_<w>_<m>`, quality 8).
-- Now a living rebbe who is away helps the way a commentary does. The help is his own teacher
-  quality, reaching as far as his own depth on that track, times `kehillah_depth_teacher_away_factor`
-  (0.5).
-- The line ("What your teacher taught you", Help group) takes the better of the received tradition
-  and the away rebbe.
-- With him at hand, the full teacher line applies as before.
+**The absent teacher.** Daniel first asked: "Do teachers not give you a bonus if they're not
+there? ... as if you read a living commentary".
+- dc2e9d36 made any living rebbe who was away help at half his quality.
+- Daniel then corrected it: "it should actually be like a commentary only if you studied it with
+  him", and asked to seed that for characters who start with a teacher. dc2e9d36's away line is
+  taken back out.
+
+The rule is as before: a rebbe who is away counts only through what you received from him. That is
+`kehillah_received_<w>_<m>`, set when a step is taken in his presence (quality 8, reaching his
+depth then). The line is now named "What your teacher taught you", under Help.
+
+**Seeded at the bookmark** (`kehillah_depth_seed_received_effect`, run from
+`kehillah_library_on_game_start` after the Rhineland seed). Every living character with a
+`kehillah_rebbe` has received, on each track both of them have begun, his teacher's depth there,
+as if each step had been taken in his presence. An existing received value is kept. At Worms 1066,
+Rashi's teachers hold Talmud Iyyun and the Torah's Midrash, which the Rhineland seed already sets.
+His Torah Peshat stays without a received line, because neither teacher has begun it.
 
 **The base-reading line** names the faith, with its tooltip: "Open: [faith] holds Peshat as a base
 reading."

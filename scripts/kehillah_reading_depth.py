@@ -267,20 +267,14 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                                    f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} add = kehillah_study_shelf_{size} }}"]
                 values += ["\tmax = kehillah_study_family_bonus_max", "}"]
             # A tradition received from a rebbe who is not here now.
-            # 2026-12-15 (Daniel: an absent teacher should still count, "as if you read a living
-            # commentary"): a rebbe who is away helps as his own depth reaches, at
-            # kehillah_depth_teacher_away_factor of his quality; the line is the better of the two.
-            values += [f"{part}_teacher_away = {{", "\tvalue = 0",
-                       "\tif = {", "\t\tlimit = { save_temporary_scope_as = kehillah_reading_student }",
-                       f"\t\tevery_relation = {{ type = kehillah_rebbe limit = {{ is_alive = yes NOT = {{ kehillah_depth_rebbe_is_here_trigger = yes }} }} min = {part}_teacher_away_reach }}",
-                       "\t}", "}",
-                       f"{part}_teacher_away_reach = {{ value = {part}_teacher_reach multiply = kehillah_depth_teacher_away_factor }}"]
+            # 2026-12-15: the line names "your teacher" (a rebbe away now counts only through what
+            # you studied with him; Daniel: "it should actually be like a commentary only if you
+            # studied it with him").
             values += [f"{part}_received_line = {{", "\tvalue = 0",
-                       "\tif = { limit = { NOT = { kehillah_depth_rebbe_here_trigger = yes } }",
-                       f"\t\tif = {{ limit = {{ has_variable = kehillah_received_{key}_{method} }}",
-                       "\t\t\tvalue = kehillah_depth_received_quality"]
-            values += reach_lines(part, lambda t, k=key, m=method: f"var:kehillah_received_{k}_{m} >= {t}", "\t\t\t", own_target)
-            values += ["\t\t}", f"\t\tmin = {part}_teacher_away", "\t}", "}"]
+                       f"\tif = {{ limit = {{ has_variable = kehillah_received_{key}_{method} NOT = {{ kehillah_depth_rebbe_here_trigger = yes }} }}",
+                       "\t\tvalue = kehillah_depth_received_quality"]
+            values += reach_lines(part, lambda t, k=key, m=method: f"var:kehillah_received_{k}_{m} >= {t}", "\t\t", own_target)
+            values += ["\t}", "}"]
             # Aid bands for the library card (0 none, 1 misleading, 2 poor, 3 fair, 4 good, 5 excellent).
             for aid in ("teacher", "guide"):
                 values += [f"{part}_{aid}_band = {{", "\tvalue = 0",
@@ -315,6 +309,18 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                 lines += [f"\tif = {{ limit = {{ kehillah_lib_available_{s}_trigger = yes kehillah_lib_rite_standing_{s} >= 7 }} min = {guide_depth(s, method)} }}"]
             lines += [f"\tif = {{ limit = {{ has_global_variable = kehillah_wguide_depth_{key}_{method} }} min = global_var:kehillah_wguide_depth_{key}_{method} }}", "}"]
             values += lines
+    # 2026-12-15 (Daniel: "seed that on characters who start with a teacher"): at the bookmark, a
+    # student has received from his teacher every track both of them have begun, as if each
+    # step had been taken in his presence. Student scope; scope:kehillah_depth_seed_rebbe.
+    effects += ["", "# Student scope: what he has received from scope:kehillah_depth_seed_rebbe at the bookmark (2026-12-15).",
+                "kehillah_depth_seed_received_effect = {"]
+    for key, profile in profiles.items():
+        for method in profile:
+            d = f"kehillah_reading_{key}_{method}_depth"
+            effects += [f"\tif = {{ limit = {{ NOT = {{ has_variable = kehillah_received_{key}_{method} }} {d} > 0 scope:kehillah_depth_seed_rebbe = {{ {d} > 0 }} }}",
+                        f"\t\tset_variable = {{ name = kehillah_received_{key}_{method} value = scope:kehillah_depth_seed_rebbe.{d} }}",
+                        f"\t\tset_variable = {{ name = kehillah_received_from_{key}_{method} value = scope:kehillah_depth_seed_rebbe }}", "\t}"]
+    effects += ["}"]
     effects += ["", "# ---- Mastery depth (2026-12-12, scripts/kehillah_reading_depth.py) ----",
                 "# Rite scope: reset every frontier to its carrier commentaries.",
                 "kehillah_depth_reset_rite_frontiers_effect = {"]
