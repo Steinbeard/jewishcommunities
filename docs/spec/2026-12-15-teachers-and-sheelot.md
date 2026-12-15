@@ -9,6 +9,10 @@ Related: [the kallah](2026-12-06-the-kallah.md), the
 [yeshiva rework](2026-11-22-yeshiva-rework.md) (alumni), and the
 [teacher and student relations](../implementation/2026-12-13-teacher-student-relations-ui.md) as built.
 
+**2026-12-15 addendum:** [Learning journeys](2026-12-15-learning-journeys.md) supplies the teachers
+and students this note assumes. Students travel to a teacher by one activity, and its section 6.5
+settles section 3.2 here (a teacher is someone you stayed with).
+
 # Teachers and she'elot
 
 ## 1. Daniel's idea (2026-12-15)
