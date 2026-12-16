@@ -16,8 +16,12 @@ kehillah_plan_yeshiva_visit_decision = {
 	ai_check_interval = 0
 
 	is_shown = {
-		# 2026-12-16 (learning journeys 1, 14.9 item 4): open to any adult Jew.
-		kehillah_journey_visitor_trigger = yes
+		# 2026-12-16 (learning journeys 1, 14.9 item 4): open to any adult Jew;
+		# and, since the merge, to a player who may go up for a term.
+		OR = {
+			kehillah_journey_visitor_trigger = yes
+			kehillah_visit_term_possible_trigger = yes
+		}
 	}
 
 	is_valid = {
@@ -26,15 +30,20 @@ kehillah_plan_yeshiva_visit_decision = {
 			text = kehillah_convene_bet_din_busy_tt
 			NOT = { exists = involved_activity }
 		}
-		custom_tooltip = {
-			text = kehillah_plan_yeshiva_visit_cooldown_tt
-			NOT = { is_activity_type_on_cooldown = activity_kehillah_learn_torah_journey }
 		}
-	}
 
+	# 2026-12-16 (Daniel: "merge the two yeshiva journeys"): straight to the
+	# planner, which asks the purpose first: a term, or a book. Go Up for a
+	# Yeshiva Term and Return to the Yeshiva are retired into this. The book
+	# suggestions of kehillah_learn_torah_journey.0010 now come on arrival
+	# (kehillah_learn_torah_journey.0001's suggest options).
 	effect = {
 		custom_tooltip = kehillah_plan_yeshiva_visit_decision_effect_tt
-		trigger_event = kehillah_learn_torah_journey.0010
+		open_view_data = {
+			view = activity_list_detail_host_window
+			data = activity_type:activity_kehillah_learn_torah_journey
+			player = root
+		}
 	}
 
 	ai_will_do = {

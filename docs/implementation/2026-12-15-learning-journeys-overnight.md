@@ -662,3 +662,45 @@ is played.
    rite, the second keeps it, and the yeshiva's rite now shows as known either way.
 3. A courtier of another faith at a yeshiva court is never auto-enrolled, and "Send to the
    Yeshiva" does not show on him.
+
+### Follow-up, 2026-12-16: one Yeshiva Visit (supersedes "Two activity types, not one" above)
+
+> "We have two activities for Enrolling in Semicha and Yeshiva visit??? I thought we combined
+> them!! ... Definitely merge the two yeshiva journeys"
+
+**The departure was wrong.** The planner cannot change destinations by *intent*, but it can by
+*special option*. `is_location_valid` sees `scope:special_option`, which is how vanilla's hunt
+shows falconry and legendary hunts different places.
+
+**What changed:**
+- **One activity** (`activity_kehillah_learn_torah_journey`, still "Yeshiva Visit"). The planner
+  asks the purpose first:
+  - **A Term under a Teacher** (`kehillah_visit_term`): yeshivot of your faith that run terms, or
+    your own if you are enrolled.
+  - **A Book in Its Library** (`kehillah_visit_book`): any library with a work you have not
+    mastered, or the one picked in the Library.
+
+  Each option shows why it is unavailable. The term's stay, enrolment, term-end check and
+  portraits are unchanged, and now run under the term option.
+- **The old term activity** (`activity_kehillah_yeshiva_study`) and its header art are deleted.
+  Every check of it now reads `kehillah_yeshiva_term_visit_trigger`.
+- **The book visit's one-year wait** is a host variable (`kehillah_book_visit_cooldown`), no longer
+  the activity cooldown, so it never blocks a student's next term.
+- **One decision: Plan a Yeshiva Visit** opens the planner.
+  - Go Up for a Yeshiva Term and Return to the Yeshiva are retired. Leave the Yeshiva stays.
+  - Lost: Return's "major" notice to a student who was drawn away from the benches.
+  - `kehillah_learn_torah_journey.0010` (book suggestions before travel) is no longer called. The
+    arrival event already suggests books.
+- **The intent** reads "Learn". The semicha progress widget shows to an enrolled student.
+- **Option art** is copied from vanilla: imperial examination (learning) and pious pilgrimage.
+
+**Live-test checklist:**
+1. Plan a Yeshiva Visit: the planner asks the purpose.
+   - A Term pins only yeshivot that run terms.
+   - A Book pins libraries.
+   - An enrolled student sees only his own yeshiva for a term.
+2. Go for a term. You enrol on arrival, the term runs, and the end-of-term event fires. Semicha's
+   road home ends the stay.
+3. Go for a book. One course, then home, and a second book visit waits a year. A term is still
+   allowed in that year.
+4. Check `error.log` after opening the planner: no lines about missing option art or loc.

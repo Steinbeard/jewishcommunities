@@ -113,9 +113,12 @@ class TempleHoldings(unittest.TestCase):
         self.assertNotIn('flag:work_', unmastered)
 
     def test_planner_start_arrival_and_score_reach_it(self):
-        activity = source(ACTIVITY)
-        self.assertEqual(activity.count('kehillah_journey_landed_library_trigger = yes'), 4)
-        self.assertIn('add = kehillah_journey_landed_library_score_value', activity)
+        # 2026-12-16: the merged activity reads its book destinations and score
+        # from kehillah_visit_book_location_trigger and kehillah_visit_province_score_value.
+        location = block(source('common/scripted_triggers/kehillah_library_journey_triggers.txt'), 'kehillah_visit_book_location_trigger')
+        self.assertEqual(location.count('kehillah_journey_landed_library_trigger = yes'), 2)
+        self.assertIn('kehillah_visit_book_location_trigger = yes', source(ACTIVITY))
+        self.assertIn('add = kehillah_journey_landed_library_score_value', block(source('common/script_values/kehillah_script_values.txt'), 'kehillah_visit_province_score_value'))
         arrival = block(source(EVENTS), 'kehillah_learn_torah_journey.0001')
         self.assertIn('variable = kehillah_libraries', arrival)
         self.assertIn('title_province = root.location', arrival)

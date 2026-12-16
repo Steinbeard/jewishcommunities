@@ -14,11 +14,11 @@ WIDGET = 'gui/activity_window_widgets/kehillah_yeshiva_semicha_progress.gui'
 
 class SemichaEstimate(unittest.TestCase):
     def test_the_window_shows_the_widget(self):
-        activity = source('common/activities/activity_types/kehillah_yeshiva_study.txt')
+        activity = source('common/activities/activity_types/kehillah_learn_torah_journey.txt')
         self.assertIn('kehillah_yeshiva_semicha_progress = "activity_plugin_widgets_summary"', activity)
         widget = source(WIDGET)
         self.assertIn('name = "kehillah_yeshiva_semicha_progress"', widget)
-        self.assertIn("'activity_kehillah_yeshiva_study'", widget)
+        self.assertIn("'activity_kehillah_learn_torah_journey'", widget)
 
     def test_the_window_reads_only_stored_variables(self):
         # GUI-read script values that touch unset variables flood error.log.

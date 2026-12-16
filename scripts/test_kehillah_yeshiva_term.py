@@ -50,7 +50,8 @@ class TermCalendar(unittest.TestCase):
 
 class TermActivity(unittest.TestCase):
     def test_activity_holds_a_term_and_checks_its_end(self):
-        activity = source('common/activities/activity_types/kehillah_yeshiva_study.txt')
+        activity = (source('common/activities/activity_types/kehillah_learn_torah_journey.txt')
+                    + source('common/scripted_triggers/kehillah_library_journey_triggers.txt'))
         self.assertIn('kehillah_yeshiva_term_ceiling_days', activity)
         self.assertNotIn('kehillah_yeshiva_study_hold_days }', activity)
         self.assertIn('kehillah_yeshiva_join_term_effect = yes', activity)

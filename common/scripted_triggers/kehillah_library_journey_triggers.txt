@@ -34,7 +34,7 @@ kehillah_journey_can_plan_trigger = {
 	# 2026-12-16: any adult Jew (kehillah_journey_visitor_trigger).
 	kehillah_journey_visitor_trigger = yes
 	is_imprisoned = no
-	NOT = { is_activity_type_on_cooldown = activity_kehillah_learn_torah_journey }
+	NOT = { has_variable = kehillah_book_visit_cooldown } # 2026-12-16: was the activity cooldown
 	kehillah_no_crisis_blocks_hosting_trigger = yes
 }
 
@@ -85,3 +85,115 @@ kehillah_journey_library_has_unmastered_trigger = {
 	}
 }
 
+# =====================================================================
+# THE YESHIVA VISIT'S TWO PURPOSES -- 2026-12-16 (Daniel: "merge the two
+# yeshiva journeys"). activity_kehillah_learn_torah_journey's special
+# options kehillah_visit_term and kehillah_visit_book.
+# =====================================================================
+
+# Scope: an activity. Is it a Yeshiva Visit for a term under a teacher?
+kehillah_yeshiva_term_visit_trigger = {
+	has_activity_type = activity_kehillah_learn_torah_journey
+	has_activity_option = { category = special_type option = kehillah_visit_term }
+}
+
+# Scope: a character. Could he go up for a term: a player who may enrol,
+# or an enrolled student who is away from his yeshiva?
+kehillah_visit_term_possible_trigger = {
+	is_ai = no
+	OR = {
+		kehillah_yeshiva_enrollable_trigger = yes
+		AND = {
+			has_variable = kehillah_yeshiva_enrolled
+			kehillah_yeshiva_student_present_trigger = no
+		}
+	}
+}
+
+# Scope: a province, scope:host the visitor. A term: his own yeshiva if he
+# is enrolled, else any yeshiva of his faith that runs terms.
+kehillah_visit_term_location_trigger = {
+	OR = {
+		AND = {
+			scope:host = { has_variable = kehillah_yeshiva_enrolled }
+			scope:host.var:kehillah_yeshiva_enrolled.holder ?= {
+				domicile ?= { domicile_location = root }
+			}
+		}
+		AND = {
+			scope:host = { NOT = { has_variable = kehillah_yeshiva_enrolled } }
+			any_in_global_list = {
+				variable = kehillah_registered_communities
+				exists = holder
+				holder = {
+					kehillah_yeshiva_runs_terms_trigger = yes
+					faith = scope:host.faith
+					domicile.domicile_location = root
+				}
+			}
+		}
+	}
+}
+
+# Scope: a province, scope:host the visitor. A book: the library chosen in
+# the Library while that plan holds, else any other library with a work he
+# has not mastered (a community's, or a temple holding's).
+kehillah_visit_book_location_trigger = {
+	OR = {
+		AND = {
+			scope:host = { kehillah_journey_plan_valid_trigger = yes }
+			scope:host.var:kehillah_journey_plan_title ?= {
+				kehillah_journey_landed_library_trigger = yes
+				title_province = root
+			}
+		}
+		AND = {
+			NOT = { scope:host = { kehillah_journey_plan_valid_trigger = yes } }
+			any_in_global_list = {
+				variable = kehillah_libraries
+				title_province = root
+				kehillah_journey_landed_library_trigger = yes
+				NOT = { holder = scope:host }
+				kehillah_journey_library_has_unmastered_trigger = { READER = scope:host }
+			}
+		}
+		AND = {
+			scope:host = { kehillah_journey_plan_valid_trigger = yes }
+			scope:host.var:kehillah_journey_plan_title ?= { holder ?= { domicile ?= { domicile_location = root } } }
+		}
+		AND = {
+			NOT = { scope:host = { kehillah_journey_plan_valid_trigger = yes } }
+			any_in_global_list = {
+				variable = kehillah_registered_communities
+				NOT = { this = scope:host.primary_title }
+				exists = holder
+				holder = {
+					domicile.domicile_location = root
+					primary_title = { kehillah_journey_library_has_unmastered_trigger = { READER = scope:host } }
+				}
+			}
+		}
+	}
+}
+
+# Scope: a character. Is there any library worth a book visit?
+kehillah_visit_book_anywhere_trigger = {
+	save_temporary_scope_as = kehillah_visit_reader
+	OR = {
+		kehillah_journey_plan_valid_trigger = yes
+		any_in_global_list = {
+			variable = kehillah_libraries
+			kehillah_journey_landed_library_trigger = yes
+			NOT = { holder = scope:kehillah_visit_reader }
+			kehillah_journey_library_has_unmastered_trigger = { READER = scope:kehillah_visit_reader }
+		}
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			NOT = { this = scope:kehillah_visit_reader.primary_title }
+			exists = holder
+			holder = {
+				primary_title = { kehillah_journey_library_has_unmastered_trigger = { READER = scope:kehillah_visit_reader } }
+			}
+		}
+	}
+}

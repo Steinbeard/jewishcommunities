@@ -1,0 +1,53 @@
+"""One Yeshiva Visit with two purposes (2026-12-16, Daniel: "merge the two yeshiva journeys")."""
+import unittest
+from pathlib import Path
+from test_kehillah_tenet_polish import source, block
+
+ACT = 'common/activities/activity_types/kehillah_learn_torah_journey.txt'
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class OneVisit(unittest.TestCase):
+    def test_the_old_term_activity_is_gone(self):
+        self.assertFalse((ROOT / 'common/activities/activity_types/kehillah_yeshiva_study.txt').exists())
+        for path in ('common', 'events', 'gui'):
+            for f in (ROOT / path).rglob('*.*'):
+                if f.suffix in ('.txt', '.gui'):
+                    text = f.read_text(encoding='utf-8-sig', errors='ignore')
+                    lines = [l for l in text.splitlines() if 'activity_kehillah_yeshiva_study' in l and not l.strip().startswith('#')]
+                    self.assertEqual(lines, [], str(f))
+
+    def test_purpose_picks_the_destinations(self):
+        act = source(ACT)
+        self.assertIn('special_option_category = special_type', act)
+        self.assertIn('kehillah_visit_term = {', act)
+        self.assertIn('kehillah_visit_book = {', act)
+        self.assertIn('scope:special_option ?= flag:kehillah_visit_term', act)
+        self.assertIn('kehillah_visit_term_location_trigger = yes', act)
+        self.assertIn('kehillah_visit_book_location_trigger = yes', act)
+        self.assertNotIn('cooldown = {', act)
+        self.assertIn('kehillah_book_visit_cooldown', act)
+
+    def test_option_art_exists(self):
+        for name in ('kehillah_visit_term', 'kehillah_visit_book'):
+            self.assertTrue((ROOT / 'gfx/interface/illustrations/activity_types' / (name + '.dds')).exists())
+            self.assertTrue((ROOT / 'gfx/interface/icons/activity_types' / (name + '_icon.dds')).exists())
+
+    def test_one_decision_opens_the_planner(self):
+        dec = source('common/decisions/kehillah_yeshiva_decisions.txt')
+        self.assertNotIn('kehillah_study_at_yeshiva_decision = {', dec)
+        self.assertNotIn('kehillah_return_to_yeshiva_decision = {', dec)
+        self.assertIn('kehillah_leave_yeshiva_decision = {', dec)
+        visit = block(source('common/decisions/kehillah_yeshiva_visit_decisions.txt'), 'kehillah_plan_yeshiva_visit_decision')
+        self.assertIn('data = activity_type:activity_kehillah_learn_torah_journey', visit)
+        self.assertIn('kehillah_visit_term_possible_trigger = yes', visit)
+
+    def test_loc(self):
+        loc = source('localization/english/kehillah_yeshiva_visit_l_english.yml')
+        for key in ('kehillah_visit_term', 'kehillah_visit_term_desc', 'kehillah_visit_book', 'kehillah_visit_book_desc',
+                    'kehillah_visit_term_eligible_tt'):
+            self.assertEqual(loc.count(' ' + key + ':0 "'), 1, key)
+
+
+if __name__ == '__main__':
+    unittest.main()

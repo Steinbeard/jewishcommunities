@@ -11,8 +11,12 @@ class WholeCatalogue(unittest.TestCase):
     def test_no_hard_coded_works_left_in_the_activity(self):
         activity = source(ACTIVITY)
         self.assertNotIn('flag:work_', activity)
-        self.assertEqual(activity.count('kehillah_journey_library_has_unmastered_trigger'), 4)
-        self.assertIn('add = holder.primary_title.kehillah_journey_landed_library_score_value', activity)
+        # 2026-12-16: the checks moved to the merged visit's triggers and score.
+        triggers = source('common/scripted_triggers/kehillah_library_journey_triggers.txt')
+        self.assertEqual(block(triggers, 'kehillah_visit_book_location_trigger').count('kehillah_journey_library_has_unmastered_trigger'), 2)
+        self.assertEqual(block(triggers, 'kehillah_visit_book_anywhere_trigger').count('kehillah_journey_library_has_unmastered_trigger'), 2)
+        self.assertIn('add = holder.primary_title.kehillah_journey_landed_library_score_value',
+                      block(source('common/script_values/kehillah_script_values.txt'), 'kehillah_visit_province_score_value'))
 
     def test_trigger_and_score_loop_the_library(self):
         trigger = block(source('common/scripted_triggers/kehillah_library_journey_triggers.txt'),
