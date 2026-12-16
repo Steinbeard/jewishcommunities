@@ -21,7 +21,7 @@
 # Reader scope. One step of depth on core text W in reading M (id ID), from
 # kehillah_record_reading_method_effect; REPORT = no on the yeshiva's benches.
 kehillah_depth_step_effect = {
-	kehillah_depth_keep_one_teacher_effect = yes
+	kehillah_depth_cap_teachers_effect = yes
 	save_temporary_scope_as = kehillah_reading_student
 	set_variable = { name = kehillah_depth_$W$_$M$ value = kehillah_reading_$W$_$M$_target }
 	set_variable = { name = kehillah_study_depth_step value = var:kehillah_depth_$W$_$M$ }
@@ -215,18 +215,32 @@ kehillah_depth_take_talmid_effect = {
 # list, and what he taught stays as received traditions
 # (kehillah_received_<w>_<m>). docs/iteration/2026-12-13-teachers-and-students.md.
 # $STUDENT$ and $TEACHER$: saved scopes. $REASON$: a relation reason key.
+#
+# 2026-12-16 (Daniel: "I thought we agreed to take away the 1 teacher limit";
+# learning journeys 6.5): up to kehillah_depth_max_teachers (3) living
+# teachers. Binding a fourth retires the least learned of the others. The
+# one bound last is primary (var:kehillah_primary_teacher): the one events
+# and letters name. The study bonus still comes from the best teacher
+# present, never a sum, so teachers do not stack.
 kehillah_depth_bind_teacher_effect = {
 	$STUDENT$ = {
 		while = {
-			limit = { any_relation = { type = kehillah_rebbe NOT = { this = $TEACHER$ } } }
+			limit = {
+				any_relation = {
+					type = kehillah_rebbe
+					NOT = { this = $TEACHER$ }
+					count >= kehillah_depth_max_teachers
+				}
+			}
 			ordered_relation = {
 				type = kehillah_rebbe
 				limit = { NOT = { this = $TEACHER$ } }
-				order_by = learning
+				order_by = kehillah_depth_teacher_gives_way_value
 				save_temporary_scope_as = kehillah_depth_old_teacher
 			}
 			kehillah_depth_retire_teacher_effect = { TEACHER = scope:kehillah_depth_old_teacher }
 		}
+		set_variable = { name = kehillah_primary_teacher value = $TEACHER$ }
 	}
 	$TEACHER$ = {
 		if = {
@@ -243,34 +257,59 @@ kehillah_depth_retire_teacher_effect = {
 		add_to_variable_list = { name = kehillah_former_teachers target = $TEACHER$ }
 	}
 	remove_relation_kehillah_rebbe = $TEACHER$
+	# 2026-12-16: a new primary, if the primary went.
+	if = {
+		limit = { var:kehillah_primary_teacher ?= $TEACHER$ }
+		remove_variable = kehillah_primary_teacher
+	}
+	kehillah_depth_ensure_primary_teacher_effect = yes
 }
 
-# Student scope: saves from before the rule may hold several teachers. Keep
-# the one teaching him here, else the most learned; the rest become former
-# teachers. Run at the start of each step of depth, and from the console.
-kehillah_depth_keep_one_teacher_effect = {
+# Student scope: he has a primary teacher if he has any. The most learned
+# living one takes the place of a primary who died or left.
+kehillah_depth_ensure_primary_teacher_effect = {
 	if = {
-		limit = { any_relation = { type = kehillah_rebbe count >= 2 } }
-		save_temporary_scope_as = kehillah_reading_student
-		save_temporary_scope_as = kehillah_depth_keep_student
-		if = {
-			limit = { any_relation = { type = kehillah_rebbe kehillah_depth_rebbe_is_here_trigger = yes } }
-			ordered_relation = {
-				type = kehillah_rebbe
-				limit = { kehillah_depth_rebbe_is_here_trigger = yes }
-				order_by = learning
-				save_temporary_scope_as = kehillah_depth_kept_teacher
-			}
+		limit = {
+			has_variable = kehillah_primary_teacher
+			NOT = { has_relation_kehillah_rebbe = var:kehillah_primary_teacher }
 		}
-		else = {
-			ordered_relation = {
-				type = kehillah_rebbe
-				order_by = learning
-				save_temporary_scope_as = kehillah_depth_kept_teacher
-			}
-		}
-		kehillah_depth_bind_teacher_effect = { STUDENT = scope:kehillah_depth_keep_student TEACHER = scope:kehillah_depth_kept_teacher REASON = kehillah_relation_reason_history }
+		remove_variable = kehillah_primary_teacher
 	}
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_primary_teacher }
+			any_relation = { type = kehillah_rebbe is_alive = yes }
+		}
+		ordered_relation = {
+			type = kehillah_rebbe
+			limit = { is_alive = yes }
+			order_by = learning
+			save_temporary_scope_as = kehillah_depth_new_primary
+		}
+		set_variable = { name = kehillah_primary_teacher value = scope:kehillah_depth_new_primary }
+	}
+}
+
+# Student scope: saves from before 2026-12-16 may hold one teacher with no
+# primary; older saves may hold more than three. Keep three, the least
+# learned giving way, and make sure one is primary. Run at the start of
+# each step of depth, in place of the old one-teacher rule.
+kehillah_depth_cap_teachers_effect = {
+	while = {
+		limit = {
+			any_relation = {
+				type = kehillah_rebbe
+				count > kehillah_depth_max_teachers
+			}
+		}
+		ordered_relation = {
+			type = kehillah_rebbe
+			order_by = kehillah_depth_teacher_gives_way_value
+			save_temporary_scope_as = kehillah_depth_old_teacher
+		}
+		kehillah_depth_retire_teacher_effect = { TEACHER = scope:kehillah_depth_old_teacher }
+	}
+	kehillah_depth_ensure_primary_teacher_effect = yes
 }
 
 # ---- Seeds (history grants depth without paying study rewards) ----

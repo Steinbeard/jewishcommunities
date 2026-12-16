@@ -1,0 +1,97 @@
+"""The semicha estimate in the Yeshiva Visit term, and up to three teachers
+(2026-12-16, Daniel; learning journeys 6.5). Static checks; the live check is in
+docs/implementation/2026-12-15-learning-journeys-overnight.md.
+"""
+import re
+import unittest
+from test_kehillah_tenet_polish import source, block
+
+VALUES = 'common/script_values/kehillah_yeshiva_values.txt'
+TERM = 'common/scripted_effects/kehillah_yeshiva_term_effects.txt'
+DEPTH = 'common/scripted_effects/kehillah_reading_depth_effects.txt'
+WIDGET = 'gui/activity_window_widgets/kehillah_yeshiva_semicha_progress.gui'
+
+
+class SemichaEstimate(unittest.TestCase):
+    def test_the_window_shows_the_widget(self):
+        activity = source('common/activities/activity_types/kehillah_yeshiva_study.txt')
+        self.assertIn('kehillah_yeshiva_semicha_progress = "activity_plugin_widgets_summary"', activity)
+        widget = source(WIDGET)
+        self.assertIn('name = "kehillah_yeshiva_semicha_progress"', widget)
+        self.assertIn("'activity_kehillah_yeshiva_study'", widget)
+
+    def test_the_window_reads_only_stored_variables(self):
+        # GUI-read script values that touch unset variables flood error.log.
+        widget = source(WIDGET)
+        self.assertNotIn('ScriptValue', widget)
+        self.assertIn("Var( 'kehillah_yeshiva_est_percent' )", widget)
+
+    def test_estimate_uses_the_yeshivas_own_sums(self):
+        update = block(source(TERM), 'kehillah_yeshiva_update_estimate_effect')
+        for need in ('kehillah_head_teaching_xp', 'kehillah_yeshiva_paced_season_mastery_value',
+                     'kehillah_yeshiva_ready_in_seasons_value', 'kehillah_yeshiva_ready_year_value',
+                     'kehillah_yeshiva_ready_season_value', 'kehillah_yeshiva_mastery_percent_value'):
+            self.assertIn(need, update)
+        ready = block(source(VALUES), 'kehillah_yeshiva_ready_month_value')
+        self.assertIn('kehillah_yeshiva_seasons_left_value', ready)
+        self.assertIn('kehillah_yeshiva_ready_term_end_month_value', ready)
+
+    def test_estimate_is_refreshed(self):
+        term = source(TERM)
+        self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', block(term, 'kehillah_yeshiva_join_term_effect'))
+        self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', block(term, 'kehillah_yeshiva_term_end_check_effect'))
+        self.assertIn('kehillah_yeshiva_update_estimate_effect = yes', source('common/scripted_effects/kehillah_yeshiva_effects.txt'))
+
+    def test_term_end_months(self):
+        # Mirror the script: a summer term 2y ends in July of y, a winter term 2y-1 in February of y.
+        def end_month(n):
+            half = n // 2
+            return half * 12 + 6 + (7 if n - half * 2 == 1 else 0)
+        self.assertEqual(divmod(end_month(2 * 1067), 12), (1067, 6))
+        self.assertEqual(divmod(end_month(2 * 1068 - 1), 12), (1068, 1))
+
+    def test_a_return_does_not_count_a_missed_term(self):
+        join = block(source(TERM), 'kehillah_yeshiva_join_term_effect')
+        self.assertIn('var:kehillah_yeshiva_last_term_counted < kehillah_yeshiva_last_finished_term_value', join)
+
+    def test_custom_loc_guards_its_reads(self):
+        custom = source('common/customizable_localization/kehillah_yeshiva_custom_loc.txt')
+        ready = custom[custom.index('KehillahYeshivaReadyWhen = {'):]
+        for read in re.findall(r'var:(kehillah_yeshiva_est_\w+)', ready):
+            self.assertIn('has_variable = ' + read, ready)
+
+
+class ThreeTeachers(unittest.TestCase):
+    def test_binding_keeps_up_to_three(self):
+        values = source('common/script_values/kehillah_reading_depth_values.txt')
+        self.assertIn('kehillah_depth_max_teachers = 3', values)
+        bind = block(source(DEPTH), 'kehillah_depth_bind_teacher_effect')
+        self.assertIn('count >= kehillah_depth_max_teachers', bind)
+        self.assertIn('order_by = kehillah_depth_teacher_gives_way_value', bind)
+        self.assertIn('kehillah_primary_teacher', bind)
+
+    def test_one_teacher_rule_is_gone(self):
+        self.assertNotIn('kehillah_depth_keep_one_teacher_effect', source(DEPTH))
+        step = block(source(DEPTH), 'kehillah_depth_step_effect')
+        self.assertIn('kehillah_depth_cap_teachers_effect = yes', step)
+
+    def test_a_primary_always_follows(self):
+        depth = source(DEPTH)
+        self.assertIn('kehillah_depth_ensure_primary_teacher_effect = yes', block(depth, 'kehillah_depth_retire_teacher_effect'))
+        self.assertIn('kehillah_depth_ensure_primary_teacher_effect = yes', block(depth, 'kehillah_depth_cap_teachers_effect'))
+
+    def test_interaction_retires_only_at_the_cap(self):
+        interaction = source('common/character_interactions/kehillah_reading_depth_interactions.txt')
+        self.assertIn('count >= kehillah_depth_max_teachers', interaction)
+        self.assertIn('kehillah_ask_to_become_talmid_primary_tt', interaction)
+        loc = source('localization/english/kehillah_reading_depth_l_english.yml')
+        self.assertIn('You already have three teachers', loc)
+
+    def test_events_name_the_primary(self):
+        events = source('events/kehillah_yeshiva_events.txt')
+        self.assertNotIn('random_relation = {\n\t\t\ttype = kehillah_rebbe', events.replace('\r\n', '\n'))
+        self.assertEqual(events.count('var:kehillah_primary_teacher ?= { save_scope_as = kehillah_my_rebbe }'), 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

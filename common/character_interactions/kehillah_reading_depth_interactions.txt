@@ -58,13 +58,25 @@ kehillah_ask_to_become_talmid_interaction = {
 	on_accept = {
 		scope:actor = {
 			custom_tooltip = kehillah_ask_to_become_talmid_effect_tt
-			# One teacher at a time: the current one becomes a former teacher.
+			custom_tooltip = kehillah_ask_to_become_talmid_primary_tt
+			# 2026-12-16 (learning journeys 6.5): up to three teachers. Only
+			# a fourth makes the least learned of the others a former teacher.
 			if = {
-				limit = { any_relation = { type = kehillah_rebbe NOT = { this = scope:recipient } } }
-				custom_tooltip = kehillah_ask_to_become_talmid_replaces_tt
-				every_relation = {
+				limit = {
+					any_relation = {
+						type = kehillah_rebbe
+						NOT = { this = scope:recipient }
+						count >= kehillah_depth_max_teachers
+					}
+				}
+				ordered_relation = {
 					type = kehillah_rebbe
 					limit = { NOT = { this = scope:recipient } }
+					order_by = kehillah_depth_teacher_gives_way_value
+					save_scope_as = kehillah_depth_giving_way
+				}
+				custom_tooltip = kehillah_ask_to_become_talmid_replaces_tt
+				scope:kehillah_depth_giving_way = {
 					add_opinion = { target = scope:actor modifier = kehillah_depth_left_my_teaching_opinion }
 				}
 			}

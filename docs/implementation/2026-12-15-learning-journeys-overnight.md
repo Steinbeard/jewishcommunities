@@ -55,6 +55,7 @@ it departs from the spec.
 - **Slices 4-6:** the Yeshiva Visit term, book visits, and disciples and students. Each replaces
   a live system (Study at a Yeshiva, Learn Torah journeys, background enrolment). I stopped
   before them rather than leave one half-converted overnight.
+  BUILT 2026-12-16 in an interactive session: see the slice 4-6 sections below.
 
 ## Addendum 2026-12-16: the 1178 start reworked (Daniel)
 
@@ -381,3 +382,66 @@ is an okay limit").
 2. The copy event offers only when the library has a Sofer's Workshop. Choosing a book takes half
    the usual borrow price, and the library's bookcase shows the copy in progress.
 3. The copy arrives (`kehillah_library.0003`) after the stated time.
+
+## Follow-up, 2026-12-16: the semicha estimate; up to three teachers
+
+**Status:** built, source-checked and xTiger-clean; not live-tested.
+
+> "Do we show progress towards semicha in the activity anywhere? Does vanilla show progress in any
+> activity? And do we show players an accurate estimate of how long it might take them?"
+>
+> "I thought we agreed to take away the 1 teacher limit?" (then: "Yes.")
+
+**The estimate.** Before this, mastery and terms showed only in the yeshiva events' text, with no
+estimate of when the student would be ready.
+- **Where it shows.** The term's activity window now has a progress panel, as vanilla's University
+  Visit and Imperial Examination do (`activity_window_widgets`, the summary slot):
+  - a bar for mastery toward semicha;
+  - the line "Toward semicha: by the summer of 1068, if you stay on the benches".
+  The tooltip gives mastery and the mastery gained a season, the pace of study, the seasons still
+  to study, the terms completed, and the Learning needed. The same "Semicha: ..." phrase is added
+  to the progress text of the yeshiva events.
+- **How it is worked out.** It uses the yeshiva's own sums (`kehillah_yeshiva_update_estimate_effect`):
+  - mastery left ÷ the season's mastery at his pace (the head's teaching in his focus, as the
+    tick computes it), rounded up to seasons;
+  - the end of the term that completes his two terms (a winter term ends in February, a summer
+    term in July);
+  - whichever comes later. If his Learning is below the floor, it says so instead.
+- **Why stored.** It is computed in script on arrival, at each season's study and each month of
+  the term, and stored on the student (`var:kehillah_yeshiva_est_*`). The window only reads those
+  variables. Script values the GUI evaluates log errors when they touch unset variables, and the
+  season's mastery needs the head's teaching saved as a scope.
+- **Caveats.** It assumes he stays on the benches. Event rewards bring it sooner, as the tooltip
+  says.
+- **A bug fixed on the way.** A student who left and came back had the first term-end after his
+  return counted even if he was away for it. Arrival now sets the last counted term to the last
+  finished one.
+
+**Up to three teachers** (learning journeys 6.5, which settles teachers-and-she'elot 3.2; the
+2026-12-13 one-teacher rule is superseded):
+- **Taking a teacher**, by asking or by enrolling at a yeshiva, keeps the others up to three
+  (`kehillah_depth_max_teachers`). A fourth makes the least learned of the others a former teacher.
+  Only that one is offended.
+- **The primary teacher** (`var:kehillah_primary_teacher`) is the one taken last. If he dies or
+  leaves, the most learned living teacher takes his place (`kehillah_depth_ensure_primary_teacher_effect`).
+  The yeshiva events that name "your teacher" (`kehillah_yeshiva.0313`, `.0316`) use him. She'elot
+  will too once they go to teachers.
+- **No stacking.** The study bonus is unchanged: the best teacher present, never a sum.
+  Received traditions remain the deepest received.
+- **Old saves.** The old trim to one teacher at each step of depth now trims to three and sets a
+  primary (`kehillah_depth_cap_teachers_effect`).
+- The character window's row reads "Teachers" and shows each teacher's portrait.
+
+**Live-test checklist (estimate and teachers):**
+1. Start a term. The activity window shows the bar and "Toward semicha: by the <season> of
+   <year>". The tooltip's numbers match the yeshiva event's progress text. The year prints as
+   "1068", with no thousands separator.
+2. Over a season, the bar moves and the estimate holds or moves sooner. A slow, lazy student's
+   estimate is later than a quick one's.
+3. With Learning under 8, the line says "once your Learning reaches 8".
+4. Leave for a term and come back: the term you missed is not counted.
+5. Ask a second and a third scholar to take you as talmid. All three show in the Teachers row,
+   and the interaction says the new one becomes primary. Ask a fourth: the tooltip names the
+   least learned, who becomes a former teacher and is offended.
+6. The Teachers row with three portraits fits beside the other relation rows.
+7. error.log has no new `kehillah` lines after hovering the panel for a while.
