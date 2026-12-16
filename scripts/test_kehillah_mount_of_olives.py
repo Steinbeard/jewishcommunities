@@ -10,7 +10,7 @@ from test_kehillah_tenet_polish import source, block
 class MountOfOlives(unittest.TestCase):
     def test_host_is_the_gaon_of_the_land_of_israel(self):
         trigger = block(source('common/scripted_triggers/kehillah_olives_triggers.txt'), 'kehillah_olives_can_host_trigger')
-        for need in ('kehillah_leads_geonic_academy_trigger = yes', 'flag:eretz_yisrael', 'has_trait = kehillah_rabbi_trait',
+        for need in ('kehillah_leads_geonic_academy_trigger = yes', 'flag:eretz_yisrael', 'flag:land_of_israel', 'has_trait = kehillah_rabbi_trait',
                      'domicile.domicile_location.county = title:c_jerusalem'):
             self.assertIn(need, trigger)
 

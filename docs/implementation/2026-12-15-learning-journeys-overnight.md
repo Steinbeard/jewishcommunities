@@ -92,6 +92,14 @@ two playable leaders share one city.
 - **Generated list.** `kehillah_history_character_triggers.txt` was regenerated with the new
   characters. Another session has uncommitted work in that file, so it is not in this commit.
 
+**Fustat's own name (2026-12-16, Daniel).** The Shamiyyin seat holds a fourth geonic name,
+`land_of_israel`, shown as "the Gaonate of the Land of Israel". Damascus keeps "Eretz HaTzvi".
+Historically both men claimed the same academy, so the two labels are a readability liberty. The
+geonic-name triggers, the name custom loc and the Mount of Olives accept both. A fallen
+`land_of_israel` seat leaves a record that a community nearby can take up, as with the others.
+Another session's uncommitted rite-head election gives +20 to `eretz_yisrael` for the Yerushalmi
+rite; it does not count `land_of_israel`, which favours Damascus. That may be what we want.
+
 **Ideas for later (not built):**
 - An anti-Exilarch, like an anti-pope: a rival Davidic claimant recognised by part of the world.
 - The Fustat feud: Sar Shalom against Maimonides (the *Megillat Zuta* quarrel) as gameplay.
@@ -106,8 +114,8 @@ two playable leaders share one city.
 2. Samuel of Mosul leads the Kehillah of Baghdad and holds the Exilarchate.
 3. Shmuel ben Eli is Gaon of Pumbedita, has a Metivta, and can host the Kallah.
 4. Sura has a small yeshiva, holds the name, and its seat is vacant.
-5. Ezra leads Damascus and Sar Shalom ben Moses leads the Kehillah of the Shamiyyin at Giza. Both
-   are Gaonim of Eretz HaTzvi.
+5. Ezra leads Damascus as Gaon of Eretz HaTzvi. Sar Shalom ben Moses leads the Kehillah of the
+   Shamiyyin at Giza as Gaon of the Land of Israel.
 6. Ezra's brother Sar Shalom is in his court.
 7. Sar Shalom ben Moses does not also hold the archive title "Palestinian Gaonate".
 8. Jerusalem has no community, and the ledger lists it as destroyed in 1099.

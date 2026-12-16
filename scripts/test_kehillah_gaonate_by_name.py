@@ -9,7 +9,7 @@ class GaonateByName(unittest.TestCase):
     def test_three_names_and_a_filled_seat(self):
         triggers = source('common/scripted_triggers/kehillah_academy_triggers.txt')
         names = block(triggers, 'kehillah_title_holds_geonic_name_trigger')
-        for key in ('sura', 'pumbedita', 'eretz_yisrael'):
+        for key in ('sura', 'pumbedita', 'eretz_yisrael', 'land_of_israel'):
             self.assertIn('flag:' + key, names)
         self.assertNotIn('flag:baghdad', names)
         filled = block(triggers, 'kehillah_gaonate_seat_filled_trigger')
@@ -52,6 +52,7 @@ class GaonateByName(unittest.TestCase):
         self.assertIn('primary_title = title:d_kehillah_damascus', world)
         self.assertIn('primary_title = title:d_kehillah_fustat_shamiyyin', world)
         self.assertIn('kehillah_academy_mark_geonic_effect = { KEY = eretz_yisrael }', world)
+        self.assertIn('kehillah_academy_mark_geonic_effect = { KEY = land_of_israel }', world)
         self.assertNotIn('KEY = baghdad', world)
 
     def test_1178_holders(self):
