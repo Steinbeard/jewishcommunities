@@ -1,5 +1,5 @@
-**Status:** PROPOSAL, 2026-12-15, revised the same day after Daniel's answers (section 12 supersedes
-the named parts of sections 3, 5, 6 and 7). Nothing here is built. Written at Daniel's request ("Write the
+**Status:** PROPOSAL, 2026-12-15, revised twice the same day after Daniel's answers (sections 12 and 13
+supersede the named parts of earlier sections). Nothing here is built. Written at Daniel's request ("Write the
 spec") after a design conversation the same day. It extends
 [Teachers and she'elot](2026-12-15-teachers-and-sheelot.md), whose students and teachers it
 supplies. Once built, it **replaces three systems**:
@@ -474,3 +474,158 @@ What slice 1 needs instead:
 3. **A check that a Kehillah quarter can host a travel activity** for a visitor who is not its
    leader. The Kallah and the Bet Din already host guests there, so this is likely fine. Confirm it
    in the first live test of slice 1, not before.
+
+## 13. Second revision: one ladder, semicha by tier, vanilla regency (2026-12-15)
+
+This section supersedes the named parts of sections 5, 10 and 12 where they differ.
+
+### 13.1 The yeshiva today has four scales
+
+Daniel: "It feels confusing having the building upgrade track and Yeshiva reputation and greatness
+all separately."
+
+| Scale | Where | What it does |
+|---|---|---|
+| **Building line** | Cheder, Beit Midrash, Yeshiva, Academy, Metivta (`kehillah_beit_midrash_01`-`05`) | The Greatness ceiling. Offices: rosh yeshiva, resh kallah, resh sidra. Tier 3 is "having a yeshiva" (`kehillah_has_yeshiva_trigger`), founded by the Found a Yeshiva decision. Tier 4 and up hold a library and host travelling scholars. |
+| **Fame and its renown tiers** | `kehillah_yeshiva_fame` (0-200) on the title: Modest, Respected (40), Renowned (80), Illustrious (140) | Reach, the travelling students' quality, the visiting scholar, alumni placement. It decays each quarter, faster when Stability is low. |
+| **Greatness** | the pillar | Fame adds to it (half the fame, capped). |
+| **Map building** | Yeshiva / Great Yeshiva in the quarter district | Raised to Great Yeshiva at Illustrious renown. |
+
+The Gaonate decisions read the renown tier (Illustrious for ten years), not the building.
+
+### 13.2 Proposal: one ladder
+
+**The building line is the only tier.**
+- Renown tiers lose their names.
+- Reach moves to the building: Yeshiva, nearby communities; Academy, several lands; Metivta, the
+  whole Jewish world.
+- The map building follows the line: Yeshiva at tier 3, Great Yeshiva at Metivta.
+
+**Fame stays, as a number with two jobs:**
+- **It gates the next tier.** An Academy needs fame X, a Metivta fame Y, on top of today's
+  Greatness gate. A yeshiva climbs by drawing students, not only by paying.
+- **It sets how full the benches are.** Students come in proportion to fame, within the
+  tier's cap. A yeshiva whose fame decays keeps its building but empties. Buildings never
+  downgrade.
+
+**Greatness stays the community's pillar.** Fame feeds it, as now.
+
+**Shown to the player:** the tier's name; one fame bar toward the next tier; "N of M places
+filled".
+
+**The Gaon reads the Metivta and the seats (12.5).** It no longer reads Illustrious-for-ten-years.
+
+This removes one of the four scales (the renown tier names) and gives fame a clear role. Reach
+moves to the ladder the player builds.
+
+### 13.3 Semicha by rite and by tier
+
+**History** (11th century; general scholarship):
+- **Classical semicha** was conferred only in the Land of Israel, and lapsed in late antiquity.
+  Babylonian sages were styled *Rav*, not *Rabbi*, for that reason.
+- **The geonic academies, Babylonian and Palestinian,** conferred formal titles instead.
+  - A Gaon named a scholar *haver* (fellow of the academy) or *alluf* (head of a row).
+  - In Babylonia this was announced at the kallah.
+  - These were real, public ranks.
+- **Ashkenaz and Sepharad** had no formal ordination. A scholar ruled because his teacher let
+  him (*heter hora'ah*, permission to decide) and the communities accepted him. The Ashkenazi
+  *morenu* title came in the fourteenth century.
+- **Karaites** had no ordination at all.
+
+**Daniel's idea fits this:** the grandeur follows the yeshiva's tier.
+- **Metivta (geonic academy):** a formal title.
+  - The semicha event is grand, conferred by the Gaon, ideally at the Kallah.
+  - The student is named *Haver* of the academy, as a visible title or rank.
+- **Yeshiva and Academy:** informal.
+  - The teacher gives permission to rule, in the voice Daniel suggested: "You have learned a lot
+    and I trust you to make good judgments grounded in the tradition I have taught you."
+  - He gets the same Rabbi trait as at a Metivta.
+- **Karaites:** no semicha event. A teacher's recognition as *maskil* (a learned teacher), with no
+  ordination.
+
+**Mechanics are identical across tiers:** the same Rabbi trait and the same rights. Only the
+event's grandeur and the *Haver* title differ.
+
+### 13.4 Destinations, again (replaces the table in 12.4)
+
+| Tier | Study a book | A term with a teacher |
+|---|---|---|
+| Cheder | no | no |
+| Beit Midrash | yes | **no** |
+| Yeshiva, Academy, Metivta | yes | yes |
+
+A term needs a real yeshiva (tier 3 and up).
+
+### 13.5 AI students simulate the activity
+
+Daniel: "AI should probably actually be guests that simulate the activity."
+
+- **An AI student** moves to the teacher's court as a **guest** and joins the roll.
+- His terms tick on the yeshiva's quarterly pulse, which already runs enrolment and graduation.
+- He never holds a travel activity.
+- **The player sees him** in the cohort events and in the Disciple and Student lists, as now.
+
+This keeps most of the living yeshiva's code (`kehillah_yeshiva_effects.txt`). Only the way
+students get there changes, from a background enrolment to a guest arriving. So section 7's
+"retire the background enrolment" becomes **"rebuild the background enrolment as guests"**.
+
+### 13.6 The regency: vanilla's, switched on (replaces 12.7's proposal)
+
+Daniel: "Let's just enable powersharing to happen for kehillah leaders too so that someone steps in
+while they're away ... I don't know if we need our own custom events for the regent abusing
+power."
+
+**The plan:**
+- A travel-start on_action for Kehillah leaders does what vanilla's `diarchy.0002` does for landed
+  rulers: `try_start_diarchy = temporary_regency`.
+- Vanilla's `diarchy.0112` already ends it on return.
+- This covers every journey, not only the Yeshiva Visit, which is what Daniel asked for.
+- **No custom diarchy type and no abuse events.** This drops 5's `kehillah_acting_parnas` and
+  12.7's power table.
+- **Why our own on_action:** vanilla's `basic_eligible_for_diarchy_trigger` is not overridden, so
+  vanilla files stay untouched.
+
+**What a travelling leader is locked out of today:**
+- convening the Bet Din (`NOT = { exists = involved_activity }`);
+- vanilla's one-activity-at-a-time rule.
+
+Nothing else in the mod's decisions checks travel. The regency adds no lockout; the leader can
+still dismiss the regent.
+
+**The small slice that remains** (it was slice 2):
+1. Add the on_action.
+2. Live-check it: the regency starts on a real journey and ends on return; the diarchy panel; a
+   month of play; whether `diarchy.0101` and the vizierate politicking events fire for a Kehillah.
+3. Accept or block **Syphon Treasury**. It unlocks at swing 0, so an AI regent can use it at once.
+   That is vanilla's flavour, and it is the one item to decide after the live check.
+
+### 13.7 The visitor check (drops 12.8 item 3)
+
+12.8 asked to check that a quarter can host a visitor who is not its leader. **The Yeshiva Visit
+already does this:** the visitor owns the activity, and its location is the other community. Since
+AI students no longer use the activity (13.5), no AI-hosted activity is needed either. That
+avoids the landed stand-in workaround the Kallah and the Bet Din need for AI hosts. No separate
+check.
+
+### 13.8 The Kallah's record
+
+- **Built** 2026-12-06.
+- **Live-tested by an agent on the 867 bookmark** (playing Amram Gaon of Sura): 20 came, all four
+  phases ran, fame +15 at the close, and four bugs were fixed (section 5 of the Kallah spec).
+- **Not live-tested:**
+  - AI-hosted Kallot: one five-month watch saw an attempt but no handoff;
+  - the shared study pool (2026-12-07).
+- **Daniel has not reviewed it in play.** Before the Gaon rework leans on it, it needs Daniel's
+  playthrough: play a Gaon and hold one.
+
+### 13.9 Slices, revised (replaces section 10)
+
+1. **One ladder** (13.2): fame gates tiers, reach by building, renown names retired, the Gaonate
+   reads the Metivta.
+2. **The Yeshiva Visit term for the player** (12.2): cohorts, the term calendar, semicha by tier
+   (13.3), Study at a Yeshiva retired.
+3. **The regency** (13.6).
+4. **Book visits** without the copy, plus the copy event (section 4); open to non-Kehillah Jews.
+5. **Disciples and students** (12.6), with AI students as guests (13.5).
+6. **The Gaon by seats** (12.5), after Daniel reviews the Kallah (13.8).
+7. **The rosh yeshiva** (section 8).
