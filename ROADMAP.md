@@ -1,5 +1,7 @@
 # Roadmap
 
+**Petahiah of Regensburg 2026-12-16, source built.** The 1178 bookmark adds a travelling scholar with a story for visiting Jewish communities and writing his travels through the Sefer scheme. [Design and live checks](docs/implementation/2026-12-16-petahiah-travels.md).
+
 **Sefer writing access 2026-12-16, source built.** Jewish readers can earn Sparks and write through book access regardless of government. Merchants can start Learn Torah, and the Library Study button uses the same access rules. A writer can carry an earned Spark away from the library. [Design and verification](docs/implementation/2026-12-16-sefer-writing-access.md).
 
 **Study rework APPROVED 2026-12-14, building in stages.** One Read per book, paid once ever, with an in-world event that teaches the book's reading and offers its tenet. Interpretation tracks on core texts, capped by tier (Divine 5, Prophetic 4, Foundational 3, Authoritative 2); the Torah's tracks become PaRDeS, with a new Remez reading. Rites hold readings from their tradition and tenets, replacing the rite score; a reading learned from a book or a teacher opens its track without the tenet. Commentaries give stacking bonuses to their targets; other books give family bonuses and their own rewards; non-rabbis bank study XP and can become Religious Scholars; deep study gives lasting family modifiers. Tooltips and study events are reworked last. [Spec and build order](docs/spec/2026-12-14-study-rework.md). The Seder Rav Amram double lock is the old rite score, removed in stage 1.
