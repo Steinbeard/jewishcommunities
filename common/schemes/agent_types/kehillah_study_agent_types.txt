@@ -1,0 +1,110 @@
+﻿# =====================================================================
+# THE STUDY SCHEME'S TWO AGENT SLOTS -- 2026-12-16 (Daniel: "Let's change
+# chavruta and teacher to be agent slots in the study scheme!").
+# docs/implementation/2026-12-16-study-agents.md.
+#
+# The scheme window shows each agent's contribution broken down line by
+# line (vanilla's "aptitude"). At home the reader fills them freely from his
+# court; on a Yeshiva Visit they are assigned (force_add_to_agent_slot).
+# kehillah_study_sync_agents_effect copies who sits in them to the
+# variables the reading system reads (kehillah_chavruta_partner,
+# kehillah_study_chavrusa, kehillah_study_teacher_agent).
+# =====================================================================
+
+# The chavruta: argues every line with you. Mastery of the book (the
+# scheme's success chance is the mastery roll), by his aptitude in the
+# discipline being read -- what the old chavrusa factor gave.
+kehillah_agent_chavruta = {
+	valid_agent_for_slot = {
+		kehillah_chavruta_can_partner_trigger = { READER = scope:owner }
+	}
+	contribution_type = success_chance
+	contribution = {
+		value = 0
+		if = {
+			limit = { scope:owner = { kehillah_spark_studying_parshanut_trigger = yes } }
+			add = {
+				value = kehillah_writing_parshanut_aptitude_value
+				desc = KEHILLAH_AGENT_CHAVRUTA_PARSHANUT
+			}
+		}
+		else_if = {
+			limit = { scope:owner = { kehillah_spark_studying_talmudics_trigger = yes } }
+			add = {
+				value = kehillah_writing_talmudics_aptitude_value
+				desc = KEHILLAH_AGENT_CHAVRUTA_TALMUDICS
+			}
+		}
+		else = {
+			add = {
+				value = kehillah_writing_machshava_aptitude_value
+				desc = KEHILLAH_AGENT_CHAVRUTA_MACHSHAVA
+			}
+		}
+		if = {
+			limit = { has_relation_friend = scope:owner }
+			add = {
+				value = kehillah_agent_chavruta_friend_bonus
+				desc = KEHILLAH_AGENT_CHAVRUTA_FRIEND
+			}
+		}
+		max = agent_scheme_contributor_max
+		min = agent_scheme_contributor_min
+	}
+}
+
+# The teacher: shows you how to read, and carries you through the book
+# faster. Speed here; how well he teaches this book's reading is in the
+# mastery roll itself (the reading system's teacher line, which now reads
+# this slot: kehillah_depth_rebbe_is_here_trigger, kehillah_reading_depth.py).
+# Daniel: a rosh yeshiva or rabbi heading a house of study, the rabbinic
+# holder of a Jewish temple holding, or a learned Karaite layman.
+kehillah_agent_teacher = {
+	valid_agent_for_slot = {
+		NOT = { this = scope:owner }
+		kehillah_study_teacher_eligible_trigger = yes
+	}
+	contribution_type = speed
+	contribution = {
+		value = 0
+		add = {
+			value = learning
+			multiply = agent_3to1_3_skill_mult_value
+			ceiling = yes
+			max = agent_max_skill_value
+			desc = scheme_agent_aptitude.skill.learning
+		}
+		if = {
+			limit = { has_trait = diligent }
+			add = { value = agent_trait_bonus_t3_value desc = scheme_agent_aptitude.trait.diligent }
+		}
+		if = {
+			limit = { has_trait = patient }
+			add = { value = agent_trait_bonus_t3_value desc = scheme_agent_aptitude.trait.patient }
+		}
+		if = {
+			limit = { has_trait = humble }
+			add = { value = agent_trait_bonus_t2_value desc = scheme_agent_aptitude.trait.humble }
+		}
+		if = {
+			limit = { has_relation_kehillah_talmid = scope:owner }
+			add = { value = kehillah_agent_teacher_rebbe_bonus desc = KEHILLAH_AGENT_TEACHER_REBBE }
+		}
+		if = {
+			limit = { has_trait = lazy }
+			add = { value = agent_trait_malus_t2_value desc = scheme_agent_aptitude.trait.lazy }
+		}
+		if = {
+			limit = { has_trait = impatient }
+			add = { value = agent_trait_malus_t3_value desc = scheme_agent_aptitude.trait.impatient }
+		}
+		if = {
+			limit = { has_trait = arrogant }
+			add = { value = agent_trait_malus_t2_value desc = scheme_agent_aptitude.trait.arrogant }
+		}
+		max = agent_scheme_contributor_max
+		min = agent_scheme_contributor_min
+		# Speed: a negative contribution shortens the phase (vanilla's agent_wrangler_speed).
+		multiply = -1
+	}
+}

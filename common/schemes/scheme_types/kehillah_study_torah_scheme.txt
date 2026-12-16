@@ -113,6 +113,45 @@ kehillah_study_torah = {
 		kehillah_study_torah_has_accessible_library_trigger = { CHARACTER = scope:owner }
 	}
 
+	# 2026-12-16 (Daniel): a chavruta and a teacher as agents
+	# (common/schemes/agent_types/kehillah_study_agent_types.txt). At home
+	# the reader picks them from his court; on a Yeshiva Visit they are
+	# assigned. Each slot says who may fill it (valid_agent_for_slot).
+	agent_leave_threshold = -25
+	# A Jew asked to study with you: glad to, unless he dislikes you.
+	agent_join_chance = {
+		base = 50
+		modifier = {
+			add = {
+				value = "opinion(scope:owner)"
+				multiply = 0.5
+			}
+			desc = KEHILLAH_STUDY_AGENT_JOIN_OPINION
+		}
+		modifier = {
+			add = 25
+			desc = KEHILLAH_STUDY_AGENT_JOIN_BOUND
+			OR = {
+				has_relation_friend = scope:owner
+				has_relation_kehillah_talmid = scope:owner
+				has_relation_kehillah_rebbe = scope:owner
+				var:kehillah_chavruta_partner ?= scope:owner
+			}
+		}
+		modifier = {
+			add = 15
+			desc = KEHILLAH_STUDY_AGENT_JOIN_LEARNED
+			learning >= kehillah_agent_karaite_teacher_min_learning
+		}
+	}
+	valid_agent = {
+		is_adult = yes
+		is_imprisoned = no
+		is_jewish_character_trigger = yes
+	}
+	agent_groups_owner_perspective = { courtiers guests }
+
+
 	# Prediction only. base_odds_prediction_target_is_char_
 	# value is the same vanilla value learn_language_scheme.txt itself uses
 	# for its own (also target_type = character) odds_prediction.
@@ -131,11 +170,9 @@ kehillah_study_torah = {
 			add = scope:owner.kehillah_lib_study_scheme_chance
 			desc = KEHILLAH_STUDY_TORAH_COMPLETION_FACTOR
 		}
-		modifier = {
-			add = scope:owner.kehillah_study_chavrusa_bonus_value
-			desc = KEHILLAH_STUDY_TORAH_CHAVRUSA_FACTOR
-			scope:owner = { has_variable = kehillah_study_chavrusa }
-		}
+		# 2026-12-16: the chavruta is an agent now; his slot's contribution
+		# replaces the old KEHILLAH_STUDY_TORAH_CHAVRUSA_FACTOR line.
+
 		# 2026-11-16: a student on his yeshiva's benches, with its teachers.
 		# 2026-12-16 (learning journeys 12.4): by the yeshiva's tier.
 		modifier = {
@@ -204,6 +241,8 @@ kehillah_study_torah = {
 			}
 			else = { remove_variable = kehillah_study_learned_method }
 			remove_variable = kehillah_study_torah_pulse_seen
+			# 2026-12-16: who sat in the slots this course.
+			kehillah_study_sync_agents_effect = yes
 			# 2026-12-15: a course read with the chosen partner counts toward the partnership.
 			kehillah_chavruta_course_done_effect = yes
 			# 2026-11-11: a new course may raise a new objection (reviews).
@@ -217,13 +256,16 @@ kehillah_study_torah = {
 	# (gui/kehillah_scheme_widget.gui), which cannot read the scheme's type key.
 	on_start = {
 		set_variable = kehillah_is_study_scheme
+		kehillah_study_add_agent_slots_effect = yes
 	}
 
 	on_monthly = {
 		save_scope_as = scheme
 		set_variable = kehillah_is_study_scheme
+		kehillah_study_add_agent_slots_effect = yes
 		scheme_owner = {
 			save_scope_as = owner
+			kehillah_study_sync_agents_effect = yes
 			# Saves made before 2026-11-12 can retain the former "choose later"
 			# targetless continuation. Retire it on the next monthly tick; new
 			# choices end the scheme directly in event .0001.

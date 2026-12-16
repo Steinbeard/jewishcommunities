@@ -1,0 +1,62 @@
+﻿# =====================================================================
+# THE STUDY SCHEME'S AGENTS -- 2026-12-16. Scope: the reader, with
+# scope:scheme his kehillah_study_torah scheme. Run monthly and at the end
+# of each book (the scheme's on_monthly and on_phase_completed).
+#
+# Copies the slots to what the rest of the mod reads:
+#   - the chavruta slot -> var:kehillah_chavruta_partner (the partnership:
+#     courses together, friendship, opinion; kehillah_chavruta_effects.txt)
+#     and var:kehillah_study_chavrusa (this course's partner);
+#   - the teacher slot -> var:kehillah_study_teacher_agent (the reading
+#     system's present teacher: kehillah_depth_rebbe_is_here_trigger and
+#     the generated teacher lines).
+# =====================================================================
+kehillah_study_sync_agents_effect = {
+	save_scope_as = kehillah_study_agent_reader
+	scope:scheme = {
+		random_scheme_agent_slot = {
+			limit = { is_agent_slot_type = kehillah_agent_chavruta is_filled = yes }
+			slot_character = { save_scope_as = kehillah_study_agent_chavruta }
+		}
+		random_scheme_agent_slot = {
+			limit = { is_agent_slot_type = kehillah_agent_teacher is_filled = yes }
+			slot_character = { save_scope_as = kehillah_study_agent_teacher }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_study_agent_chavruta }
+		if = {
+			limit = { NOT = { var:kehillah_chavruta_partner ?= scope:kehillah_study_agent_chavruta } }
+			hidden_effect = { kehillah_chavruta_bind_effect = { PARTNER = scope:kehillah_study_agent_chavruta } }
+		}
+		set_variable = { name = kehillah_study_chavrusa value = scope:kehillah_study_agent_chavruta }
+	}
+	else = {
+		if = {
+			limit = { exists = var:kehillah_chavruta_partner }
+			hidden_effect = { kehillah_chavruta_end_effect = yes }
+		}
+		remove_variable = kehillah_study_chavrusa
+	}
+	if = {
+		limit = { exists = scope:kehillah_study_agent_teacher }
+		set_variable = { name = kehillah_study_teacher_agent value = scope:kehillah_study_agent_teacher }
+	}
+	else = { remove_variable = kehillah_study_teacher_agent }
+}
+
+# Scope: a kehillah_study_torah scheme. Its two slots, once (also for a
+# scheme begun before 2026-12-16, from its next monthly tick). An AI reader
+# fills them as vanilla fills an AI's agents.
+kehillah_study_add_agent_slots_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_study_agent_slots } }
+		set_variable = kehillah_study_agent_slots
+		add_agent_slot = kehillah_agent_chavruta
+		add_agent_slot = kehillah_agent_teacher
+		if = {
+			limit = { scheme_owner = { is_ai = yes } }
+			auto_assign_scheme_agents = yes
+		}
+	}
+}

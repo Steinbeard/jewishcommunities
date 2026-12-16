@@ -156,11 +156,15 @@ def other_teacher_lines(key, method):
             # "Failed to fetch variable" each time the book card evaluates this (48,000 lines a session).
             f"\t\t\tif = {{ limit = {{ has_variable = kehillah_kallah_master }} var:kehillah_kallah_master = {{ if = {{ limit = {{ {qualifies} }} {apply} }} }} }}",
             f"\t\t\tif = {{ limit = {{ var:kehillah_reading_visiting_sage_work ?= flag:{key} }} var:kehillah_reading_visiting_sage ?= {{ if = {{ limit = {{ {qualifies} }} {apply} }} }} }}",
-            f"\t\t\t{appointed}",
+            # 2026-12-16 (Daniel: teacher as a study-scheme agent slot): a player's
+            # roshim teach him only from the slot (below); an AI reader keeps them.
+            f"\t\t\tif = {{ limit = {{ is_ai = yes }} {appointed} }}",
             f"\t\t\tif = {{ limit = {{ exists = scope:kehillah_rosh_yeshiva }} scope:kehillah_rosh_yeshiva = {{ if = {{ limit = {{ {qualifies} }} {apply} }} }} }}",
-            f"\t\t\tif = {{ limit = {{ has_variable = kehillah_yeshiva_enrolled }} var:kehillah_yeshiva_enrolled ?= {{ holder ?= {{ {yeshiva} }} }} }}",
+            f"\t\t\tif = {{ limit = {{ is_ai = yes has_variable = kehillah_yeshiva_enrolled }} var:kehillah_yeshiva_enrolled ?= {{ holder ?= {{ {yeshiva} }} }} }}",
             "\t\t}",
-            f"\t\telse = {{ var:kehillah_reading_visit_library ?= {{ holder ?= {{ {yeshiva} }} }} }}",
+            f"\t\telse_if = {{ limit = {{ is_ai = yes }} var:kehillah_reading_visit_library ?= {{ holder ?= {{ {yeshiva} }} }} }}",
+            # The teacher in the study scheme's slot (kehillah_study_sync_agents_effect).
+            f"\t\tif = {{ limit = {{ has_variable = kehillah_study_teacher_agent }} var:kehillah_study_teacher_agent = {{ if = {{ limit = {{ {qualifies} }} {apply} }} }} }}",
             "\t}", "}"]
 
 

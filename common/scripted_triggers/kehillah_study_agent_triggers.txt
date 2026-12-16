@@ -1,0 +1,35 @@
+﻿# 2026-12-16 (Daniel): who may sit in the study scheme's teacher slot
+# (common/schemes/agent_types/kehillah_study_agent_types.txt). "Teachers
+# should probably need to be roshei bet midrash or the rabbinic (or layman
+# with a learning floor for Karaites) holder of a Jewish temple holding."
+# Scope: the would-be teacher.
+kehillah_study_teacher_eligible_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_jewish_character_trigger = yes
+	OR = {
+		# A rosh yeshiva.
+		has_court_position = rosh_yeshiva_kehillah_position
+		# The rav at the head of a community's house of study.
+		AND = {
+			government_has_flag = government_is_kehillah
+			kehillah_is_ordained_rabbi_trigger = yes
+			primary_title ?= { kehillah_lib_is_library_title_trigger = yes }
+		}
+		# The rabbi who holds a Jewish temple holding.
+		AND = {
+			kehillah_is_ordained_rabbi_trigger = yes
+			any_held_title = {
+				tier = tier_barony
+				title_province ?= { has_holding_type = church_holding }
+			}
+		}
+		# A learned Karaite layman.
+		AND = {
+			kehillah_is_karaite_character_trigger = yes
+			learning >= kehillah_agent_karaite_teacher_min_learning
+		}
+	}
+}

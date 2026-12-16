@@ -13,6 +13,21 @@ kehillah_depth_rebbe_is_here_trigger = {
 	is_alive = yes
 	is_imprisoned = no
 	has_relation_kehillah_talmid = scope:kehillah_reading_student
+	# 2026-12-16 (Daniel): a player's teacher is the one in his study
+	# scheme's teacher slot (kehillah_study_sync_agents_effect). An AI
+	# reader's rebbe still counts wherever he is near, as before.
+	OR = {
+		scope:kehillah_reading_student.var:kehillah_study_teacher_agent ?= this
+		AND = {
+			scope:kehillah_reading_student = { is_ai = yes }
+			kehillah_depth_rebbe_nearby_trigger = yes
+		}
+	}
+}
+
+# Scope: a rebbe; scope:kehillah_reading_student his talmid. Is he near
+# enough to teach (the rule before 2026-12-16, now for AI readers)?
+kehillah_depth_rebbe_nearby_trigger = {
 	OR = {
 		this = scope:kehillah_reading_student.host
 		host ?= scope:kehillah_reading_student
