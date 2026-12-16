@@ -698,15 +698,24 @@ kehillah_learn_torah_journey.0006 = {
 
 	option = {
 		name = kehillah_learn_torah_journey.0006.c
-		custom_tooltip = kehillah_learn_torah_journey.0001.d.tt
+		# 2026-12-16: a course at this house goes on; only a one-sitting visit ends here.
+		if = {
+			limit = { NOT = { has_character_modifier = kehillah_visit_study_modifier } }
+			custom_tooltip = kehillah_learn_torah_journey.0001.d.tt
+		}
 		ai_chance = { base = 20 }
 	}
 
 	after = {
 		remove_variable = kehillah_journey_offer_1_loc
 		remove_variable = kehillah_journey_offer_2_loc
+		# 2026-12-16 (Daniel): the copy offer does not end a visit whose course
+		# of study is still running here (kehillah_learn_torah_journey.0008).
 		if = {
-			limit = { exists = involved_activity }
+			limit = {
+				exists = involved_activity
+				NOT = { has_character_modifier = kehillah_visit_study_modifier }
+			}
 			involved_activity = {
 				progress_activity_phase_after = { days = 1 }
 			}
@@ -890,6 +899,10 @@ kehillah_learn_torah_journey.0008 = {
 		}
 		# A Karaite teacher may still name a Karaite visitor maskil.
 		kehillah_journey_maskil_check_effect = yes
+		# And the copy offer, as after a one-sitting study (.0006 leaves the
+		# visit running while the course is).
+		kehillah_journey_copy_offer_effect = yes
+		remove_variable = kehillah_journey_copy_offered
 		trigger_event = { id = kehillah_learn_torah_journey.0030 days = 1 }
 	}
 }

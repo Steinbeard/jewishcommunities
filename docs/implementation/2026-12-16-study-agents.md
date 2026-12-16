@@ -64,9 +64,12 @@ one-sitting study (`.0007`, kept for AI visitors):
 - `kehillah_visit_study_modifier` gives the same -60-day phases as a term's benches;
 - the Karaite maskil check still runs.
 
-The copy offer (`.0006`) is not raised on this path, because its `after` block ends the visit.
-The book visit's ceiling went from 30 to 365 days (`kehillah_visit_book_ceiling_days`), so the
-visit waits for the course. Every one-sitting path still ends the visit itself.
+The copy offer (`.0006`) is raised on this path too. Its `after` block used to end the visit,
+which was right when the visit was one sitting; it now does so only when no course is running
+here (Daniel, 2026-12-16: ending the visit there is not necessary).
+The book visit's ceiling went from 30 to 365 days (`kehillah_visit_book_ceiling_days`): the
+longest the whole visit can last, not a gap between the scheme's phases. It lets the visit wait
+for the course. Every one-sitting path still ends the visit itself.
 
 **A term already ran the scheme** (`kehillah_yeshiva_begin_sefer_effect`, from `kehillah_yeshiva.0301`).
 It now goes through the same arrival event before the text opens.
