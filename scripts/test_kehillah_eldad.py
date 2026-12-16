@@ -33,6 +33,21 @@ class EldadStoryTests(unittest.TestCase):
         self.assertIn("name = kehillah_eldad_rebuffed value = yes years = 3", events)
         self.assertIn("name = kehillah_eldad_story_finished value = yes", events)
 
+    def test_dan_rite_is_optional_dynamic_and_reused(self):
+        effect = read("common/scripted_effects/kehillah_eldad_effects.txt")
+        self.assertIn("exists = global_var:kehillah_eldad_dan_rite", effect)
+        self.assertIn("set_character_rite = global_var:kehillah_eldad_dan_rite", effect)
+        self.assertIn("create_dynamic_rite = {", effect)
+        self.assertIn("target_divergence = 0", effect)
+        self.assertIn("value = scope:kehillah_eldad_new_rite", effect)
+        events = read("events/kehillah_eldad_events.txt")
+        self.assertIn("trigger = { faith = faith:rabbinic_faith }", events)
+        self.assertIn("kehillah_eldad_found_dan_rite_effect = yes", events)
+        self.assertIn("ai_chance = { base = 0 }", events)
+        rite_defs = ROOT / "common/religion/rite_types"
+        for path in rite_defs.glob("*.txt"):
+            self.assertNotIn("kehillah_minhag_dan", path.read_text(encoding="utf-8-sig"))
+
     def test_all_eldad_event_localization_exists(self):
         import re
         events = read("events/kehillah_eldad_events.txt") + read("events/kehillah_visit_events.txt")

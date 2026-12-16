@@ -22,3 +22,43 @@ kehillah_eldad_welcome_effect = {
   }
  }
 }
+
+# Eldad alone may found this campaign-specific rite. Store the object itself,
+# so retries or probes rejoin it instead of creating a duplicate. No scripted
+# rite type is registered at startup; no community is converted here.
+kehillah_eldad_found_dan_rite_effect = {
+ if = {
+  limit = { this = character:9001112 faith = faith:rabbinic_faith }
+  if = {
+   limit = { exists = global_var:kehillah_eldad_dan_rite }
+   set_character_rite = global_var:kehillah_eldad_dan_rite
+  }
+  else = {
+   create_dynamic_rite = {
+    save_scope_as = kehillah_eldad_new_rite
+    convert = yes
+    target_divergence = 0
+    include_unknown = no
+    override_tenets_first = no
+   }
+   scope:kehillah_eldad_new_rite ?= {
+    set_rite_name = {
+     name = kehillah_minhag_dan
+     adjective = kehillah_minhag_dan_adj
+     adherent = kehillah_minhag_dan_adherent
+     adherent_plural = kehillah_minhag_dan_adherent_plural
+     desc = kehillah_minhag_dan_desc
+    }
+    if = {
+     limit = { NOT = { has_variable = kehillah_standing_ready } }
+     kehillah_standing_seed_rite_effect = yes
+    }
+   }
+   if = {
+    limit = { exists = scope:kehillah_eldad_new_rite }
+    set_global_variable = { name = kehillah_eldad_dan_rite value = scope:kehillah_eldad_new_rite }
+    kehillah_reading_update_new_rites_effect = yes
+   }
+  }
+ }
+}

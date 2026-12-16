@@ -74,3 +74,35 @@ kehillah_eldad_debug.5 = {
   }
  }
 }
+
+# .6: run twice on a disposable Eldad save; logs created/reused object and
+# tests identity on a second invocation. It bypasses the story's three visits.
+kehillah_eldad_debug.6 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 faith = faith:rabbinic_faith }
+   if = { limit = { exists = global_var:kehillah_eldad_dan_rite } debug_log = "kehillah_eldad_debug.6: before=existing" }
+   else = { debug_log = "kehillah_eldad_debug.6: before=absent" }
+   kehillah_eldad_found_dan_rite_effect = yes
+   if = {
+    limit = { exists = global_var:kehillah_eldad_dan_rite rite = global_var:kehillah_eldad_dan_rite }
+    debug_log = "kehillah_eldad_debug.6: after=stored-and-selected [ROOT.Char.GetRite.GetName]"
+   }
+   else = { debug_log = "kehillah_eldad_debug.6: FAIL missing or not selected" }
+   global_var:kehillah_eldad_dan_rite ?= { save_scope_as = kehillah_eldad_first_rite }
+   kehillah_eldad_found_dan_rite_effect = yes
+   if = {
+    limit = {
+     exists = scope:kehillah_eldad_first_rite
+     scope:kehillah_eldad_first_rite = global_var:kehillah_eldad_dan_rite
+     rite = global_var:kehillah_eldad_dan_rite
+    }
+    debug_log = "kehillah_eldad_debug.6: repeat=same-object-and-selected [ROOT.Char.GetRite.GetName]"
+   }
+   else = { debug_log = "kehillah_eldad_debug.6: FAIL repeat mismatch" }
+  }
+  else = { debug_log = "kehillah_eldad_debug.6: requires Rabbinic Eldad" }
+ }
+}
