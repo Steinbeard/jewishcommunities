@@ -82,8 +82,9 @@ class TenetPolish(unittest.TestCase):
             self.assertIn(parameter, text)
         self.assertIn("prosperity_growth_factor = 0.1", text)
         self.assertNotIn("kehillah_covenant_aid", text)
-        action = block(source("common/character_interactions/kehillah_covenant_aid_interactions.txt"), "kehillah_covenant_aid_interaction")
-        self.assertIn(("always", "=", "no"), child(child(parse(action), "kehillah_covenant_aid_interaction"), "is_shown"))
+        # 2026-12-16 (Daniel: "combine the aid interactions"): the retired Offer
+        # Communal Aid is deleted; Send Aid is the one aid interaction.
+        self.assertFalse((ROOT / "common/character_interactions/kehillah_covenant_aid_interactions.txt").exists())
         self.assertNotIn("kehillah_covenant_service_reward_effect", source("events/kehillah_crisis_network_events.txt"))
 
     def test_reviewed_status_corrections_are_explicit(self):
