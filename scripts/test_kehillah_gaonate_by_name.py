@@ -41,16 +41,43 @@ class GaonateByName(unittest.TestCase):
         setup = source('common/scripted_effects/kehillah_scripted_effects.txt')
         sura = block(setup, 'kehillah_setup_sura_start_effect')
         self.assertIn('kehillah_academy_mark_name_effect = { KEY = sura }', sura)
-        self.assertIn('kehillah_academy_mark_geonic_effect = { KEY = sura }', sura)
+        self.assertNotIn('kehillah_academy_mark_geonic_effect', sura)
         pumbedita = block(setup, 'kehillah_setup_pumbedita_start_effect')
         self.assertIn('kehillah_academy_mark_name_effect = { KEY = pumbedita }', pumbedita)
+        self.assertIn('kehillah_academy_mark_geonic_effect = { KEY = pumbedita }', pumbedita)
         jerusalem = block(setup, 'kehillah_setup_jerusalem_start_effect')
-        self.assertIn('kehillah_academy_mark_name_effect = { KEY = eretz_yisrael }', jerusalem)
         self.assertIn('kehillah_academy_mark_geonic_effect = { KEY = eretz_yisrael }', jerusalem)
-        self.assertIn('kehillah_academy_mark_name_effect = { KEY = baghdad }', source('common/scripted_effects/kehillah_world_start_effects.txt'))
+        self.assertNotIn('current_year', jerusalem)
+        world = block(source('common/scripted_effects/kehillah_world_start_effects.txt'), 'kehillah_setup_world_start_effect')
+        self.assertIn('primary_title = title:d_kehillah_damascus', world)
+        self.assertIn('primary_title = title:d_kehillah_fustat_shamiyyin', world)
+        self.assertIn('kehillah_academy_mark_geonic_effect = { KEY = eretz_yisrael }', world)
+        self.assertNotIn('KEY = baghdad', world)
+
+    def test_1178_holders(self):
+        """2026-12-16 (Daniel): the Exilarch in Baghdad, Samuel ben Eli at
+        Pumbedita, Sura small, Jerusalem destroyed, two Palestinian Gaonim."""
         titles = source('history/titles/kehillah_titles.txt')
-        self.assertIn('holder = 9001460', block(titles, 'd_kehillah_sura'))
-        self.assertIn('holder = 9001461', block(titles, 'd_kehillah_pumbedita'))
+        self.assertIn('1178.1.1 = { liege = 0 holder = 9000618 ', block(titles, 'd_kehillah_baghdad'))
+        self.assertIn('1178.1.1 = { liege = 0 holder = 9001122 ', block(titles, 'd_kehillah_pumbedita'))
+        self.assertIn('1178.1.1 = { liege = 0 holder = 9001460 ', block(titles, 'd_kehillah_sura'))
+        self.assertNotIn('1178.1.1', block(titles, 'd_kehillah_jerusalem'))
+        world = source('history/titles/kehillah_world_titles.txt')
+        self.assertIn('holder = 9001462 ', block(world, 'd_kehillah_damascus'))
+        self.assertIn('1178.1.1 = { liege = 0 holder = 9000978 ', block(world, 'd_kehillah_fustat_shamiyyin'))
+        archive = source('history/titles/kehillah_historical_gaonate_history.txt')
+        self.assertIn('1178.9.30 = { holder = 0 }', block(archive, 'd_kehillah_palestinian_gaonate'))
+        office = source('history/titles/kehillah_historical_office_titles.txt')
+        self.assertNotIn('1179.1.1', office)
+        self.assertIn('1178.10.2 = { liege = 0 holder = 9000618 ', office)
+        self.assertNotIn('9001461 = {', source('history/characters/kehillah_gaonim_1178.txt'))
+        bookmark = source('common/bookmarks/bookmarks/kehillah_bookmarks.txt')
+        self.assertIn('title = d_kehillah_pumbedita', bookmark)
+        history = source('common/scripted_effects/kehillah_community_history_effects.txt')
+        self.assertIn('title:c_jerusalem = { kehillah_history_seed_historical_loss_effect', history)
+        self.assertNotIn('title:c_jerusalem = { kehillah_history_seed_historical_refounding_effect', history)
+        self.assertIn('title:d_kehillah_fustat_shamiyyin ?= { kehillah_register_start_community_effect = yes }',
+                      source('common/on_action/kehillah_on_actions.txt'))
 
 
 if __name__ == '__main__':

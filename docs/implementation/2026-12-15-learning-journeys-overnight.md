@@ -51,8 +51,51 @@ it departs from the spec.
   crash history, and needs Daniel's playtest.
 - **The rosh yeshiva invitations (section 8).**
 - **Syphon Treasury (13.6 item 3).** It is left as vanilla's: an AI regent can use it at swing 0.
-- **Baghdad in 1178 (14.13).** Should Samuel ben Eli's academy carry Pumbedita's name instead of
-  Anbar's representative Gaon?
+- **Baghdad in 1178 (14.13).** RESOLVED 2026-12-16: see the addendum below.
 - **Slices 4-6:** the Yeshiva Visit term, book visits, and disciples and students. Each replaces
   a live system (Study at a Yeshiva, Learn Torah journeys, background enrolment). I stopped
   before them rather than leave one half-converted overnight.
+
+## Addendum 2026-12-16: the 1178 start reworked (Daniel)
+
+This supersedes the 1178 placements in spec 14.13 and in slice 3a above. Daniel's direction: put
+the historical people where the mechanics need them, and use a nearby county "like a suburb" when
+two playable leaders share one city.
+
+| Seat in 1178 | Before | Now |
+|---|---|---|
+| Baghdad | Samuel ben Eli, an Academy | Samuel of Mosul (9000618), made Exilarch by the game start |
+| Pumbedita (Anbar) | Nahum, an invented Gaon | Samuel ben Eli (9001122), Gaon; his academy claimed Pumbedita's succession |
+| Sura (Kufa) | Yosef, an invented Gaon | Yosef, leader of a small community; the seat stands vacant |
+| Jerusalem | Shlomo, the name held with the seat vacant | No community; destroyed in 1099, with no refounding |
+| Damascus | Shmuel, a representative leader | Ezra ben Abraham (9001462), Gaon of Eretz HaTzvi |
+| Giza, new title `d_kehillah_fustat_shamiyyin` | none | Sar Shalom ben Moses ha-Levi (9000978), the Fustat claimant |
+
+**How it works:**
+- **Exilarch.** The game start already installs a Davidic Baghdad leader as Exilarch when the
+  office is empty (the 867 path). Samuel was given diplomacy 11 and an education trait. The
+  office record now places him at 1178.10.2 instead of 1179.1.1.
+- **Mosul.** Zakkai ha-Nasi (9001221), Davidic, already leads Mosul in 1178 with the regional
+  nasi style. The rival claimant of 1174, David ben Hodaya, is not modelled.
+- **Two Gaonim of Eretz HaTzvi.** Both seats hold the name `eretz_yisrael` and are seeded as
+  Metivtot. The yearly check treats each seat on its own, so no new mechanism was needed. The
+  academy's display name changed from "the Land of Israel" to "Eretz HaTzvi" in every bookmark.
+- **Ezra's family.** His brother Sar Shalom ben Abraham (9001463) is his av bet din. Their father
+  Abraham ben Mazhir (9001464) is dead. Their dates are estimates.
+- **The archive title.** The Palestinian Gaonate archive title used to give Sar Shalom ben Moses
+  its seat at the 1178 start, because its vacancy fell before 1178.10.1. That is fixed.
+- **The Mount of Olives.** It now needs the host's quarter to be in Jerusalem, so neither Gaon in
+  exile can hold it in 1178.
+- **Destruction records.** I checked all 71 communities living in 1178. The Almohad losses
+  already have records; Jerusalem was the only one still counted as living.
+- **Bookmark.** Samuel ben Eli's bookmark entry now shows Pumbedita.
+- **Generated list.** `kehillah_history_character_triggers.txt` was regenerated with the new
+  characters. Another session has uncommitted work in that file, so it is not in this commit.
+
+**Ideas for later (not built):**
+- An anti-Exilarch, like an anti-pope: a rival Davidic claimant recognised by part of the world.
+- The Fustat feud: Sar Shalom against Maimonides (the *Megillat Zuta* quarrel) as gameplay.
+- Rival claims to one geonic name as a mechanic. Today two holders simply coexist.
+- Maimonides leads Fustat in 1178, but the Geniza evidence makes Sar Shalom head of Egypt's Jews
+  from 1171. Not changed.
+
