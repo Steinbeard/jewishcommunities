@@ -1,0 +1,93 @@
+﻿# =====================================================================
+# WHO MAY LEAD THE COMMUNITY -- 2026-12-16. Group:
+# common/law_groups/kehillah_leadership_gender_law_groups.txt.
+#
+# Men only (the default), or Egalitarian. Egalitarian is locked by the
+# leader's rite: it can be passed and kept only while the rite's gender
+# doctrine is equal or female-dominated. If the rite changes, the law
+# falls back to the default. The succession score reads it through
+# kehillah_leadership_gender_eligible_for_trigger, which also needs the
+# woman's own rite to allow it.
+#
+# on_after_pass mirrors the law in a variable on the community's title, so
+# the score can read it at the moment of succession, when the holder is
+# dying. The trigger checks the holder's law too, where he exists.
+# =====================================================================
+
+kehillah_leadership_men_law = {
+	law_group_type = kehillah_leadership_gender
+	index = 0
+
+	potential = { government_has_flag = government_is_kehillah is_ruler = yes }
+	can_have = { government_has_flag = government_is_kehillah is_ruler = yes }
+	can_keep = { government_has_flag = government_is_kehillah is_ruler = yes }
+
+	can_pass = {
+		custom_tooltip = {
+			text = kehillah_leadership_law_cooldown_tt
+			NOT = { primary_title ?= { has_variable = kehillah_leadership_law_cooldown } }
+		}
+	}
+
+	pass_cost = {
+		prestige = medium_prestige_value
+	}
+
+	on_after_pass = {
+		primary_title ?= {
+			remove_variable = kehillah_egalitarian_leadership
+			set_variable = { name = kehillah_leadership_law_cooldown years = 10 }
+		}
+	}
+
+	ai_will_do = {
+		value = 0
+		if = {
+			limit = { NOT = { rite ?= { kehillah_rite_allows_egalitarian_leadership_trigger = yes } } }
+			value = 100
+		}
+	}
+}
+
+kehillah_leadership_egalitarian_law = {
+	law_group_type = kehillah_leadership_gender
+	index = 1
+
+	potential = { government_has_flag = government_is_kehillah is_ruler = yes }
+	can_have = { government_has_flag = government_is_kehillah is_ruler = yes }
+	can_keep = {
+		government_has_flag = government_is_kehillah
+		is_ruler = yes
+		rite ?= { kehillah_rite_allows_egalitarian_leadership_trigger = yes }
+	}
+
+	can_pass = {
+		custom_tooltip = {
+			text = kehillah_egalitarian_leadership_doctrine_tt
+			rite ?= { kehillah_rite_allows_egalitarian_leadership_trigger = yes }
+		}
+		custom_tooltip = {
+			text = kehillah_leadership_law_cooldown_tt
+			NOT = { primary_title ?= { has_variable = kehillah_leadership_law_cooldown } }
+		}
+	}
+
+	pass_cost = {
+		prestige = medium_prestige_value
+	}
+
+	on_after_pass = {
+		primary_title ?= {
+			set_variable = kehillah_egalitarian_leadership
+			set_variable = { name = kehillah_leadership_law_cooldown years = 10 }
+		}
+	}
+
+	ai_will_do = {
+		value = 0
+		if = {
+			limit = { rite ?= { kehillah_rite_allows_egalitarian_leadership_trigger = yes } }
+			value = 50
+		}
+	}
+}

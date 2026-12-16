@@ -3,7 +3,6 @@ import unittest
 from test_kehillah_tenet_polish import source, block
 
 TRIG = 'common/scripted_triggers/kehillah_scripted_triggers.txt'
-DEC = 'common/decisions/kehillah_egalitarian_leadership_decisions.txt'
 
 
 class EgalitarianLeadership(unittest.TestCase):
@@ -25,19 +24,31 @@ class EgalitarianLeadership(unittest.TestCase):
         self.assertIn('kehillah_leadership_gender_eligible_for_trigger = { SEAT = scope:actor.primary_title }',
                       source('common/character_interactions/kehillah_character_interactions.txt'))
 
-    def test_no_new_engine_law(self):
-        # section 8 of the implementation doc: mod-defined succession laws crashed the game
-        self.assertNotIn('law_group_type', source(DEC))
+    def test_a_law_locked_by_doctrine(self):
+        group = source('common/law_groups/kehillah_leadership_gender_law_groups.txt')
+        self.assertIn('default = kehillah_leadership_men_law', group)
+        laws = source('common/laws/kehillah_leadership_gender_laws.txt')
+        egal = block(laws, 'kehillah_leadership_egalitarian_law')
+        self.assertIn('law_group_type = kehillah_leadership_gender', egal)
+        # passed and kept only under an allowing doctrine
+        self.assertEqual(egal.count('kehillah_rite_allows_egalitarian_leadership_trigger = yes'), 3)
+        self.assertIn('set_variable = kehillah_egalitarian_leadership', egal)
+        self.assertIn('remove_variable = kehillah_egalitarian_leadership', block(laws, 'kehillah_leadership_men_law'))
 
-    def test_decisions_and_loc(self):
-        dec = source(DEC)
-        self.assertIn('set_variable = kehillah_egalitarian_leadership', dec)
-        self.assertIn('remove_variable = kehillah_egalitarian_leadership', dec)
+    def test_no_decision_left(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        self.assertFalse((root / 'common/decisions/kehillah_egalitarian_leadership_decisions.txt').exists())
+
+    def test_trigger_honours_a_reverted_law(self):
+        gate = block(source(TRIG), 'kehillah_leadership_gender_eligible_for_trigger')
+        self.assertIn('has_realm_law = kehillah_leadership_men_law', gate)
+
+    def test_loc(self):
         loc = source('localization/english/kehillah_egalitarian_leadership_l_english.yml')
-        for key in ('kehillah_adopt_egalitarian_leadership_decision', 'kehillah_adopt_egalitarian_leadership_decision_desc',
-                    'kehillah_adopt_egalitarian_leadership_decision_tooltip', 'kehillah_adopt_egalitarian_leadership_decision_confirm',
-                    'kehillah_repeal_egalitarian_leadership_decision', 'kehillah_egalitarian_leadership_doctrine_tt',
-                    'kehillah_egalitarian_leadership_cooldown_tt'):
+        for key in ('kehillah_leadership_gender', 'kehillah_leadership_men_law', 'kehillah_leadership_men_law_effects',
+                    'kehillah_leadership_egalitarian_law', 'kehillah_leadership_egalitarian_law_effects',
+                    'kehillah_egalitarian_leadership_doctrine_tt', 'kehillah_leadership_law_cooldown_tt'):
             self.assertEqual(loc.count(' ' + key + ':0 "'), 1, key)
 
 

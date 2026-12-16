@@ -29,13 +29,14 @@ class RitePull(unittest.TestCase):
             self.assertEqual(loc.count(' ' + key + ':0 "'), 1, key)
 
 
-class NoOtherFaith(unittest.TestCase):
-    def test_every_enrolment_path_matches_faith(self):
-        tick = block(source(EFF), 'kehillah_yeshiva_tick_effect')
-        self.assertIn('faith = root.faith', tick)
-        self.assertIn('faith = scope:actor.faith', source('common/character_interactions/kehillah_yeshiva_interactions.txt'))
+class OwnCourtIgnoresFaith(unittest.TestCase):
+    """Daniel, later the same day: "Enrollment at your own court is probably fine
+    regardless of faith". Only Send Abroad keeps the faith check."""
+
+    def test_only_abroad_checks_faith(self):
         self.assertIn('faith = scope:actor.faith', source('common/character_interactions/kehillah_yeshiva_abroad_interactions.txt'))
-        self.assertIn('faith = scope:host.faith', source('common/scripted_effects/kehillah_kallah_effects.txt'))
+        self.assertNotIn('faith = scope:actor.faith', source('common/character_interactions/kehillah_yeshiva_interactions.txt'))
+        self.assertNotIn('faith = scope:host.faith', source('common/scripted_effects/kehillah_kallah_effects.txt'))
 
 
 if __name__ == '__main__':
