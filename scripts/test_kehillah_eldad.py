@@ -24,7 +24,13 @@ class EldadStoryTests(unittest.TestCase):
         events = read("events/kehillah_eldad_events.txt")
         self.assertIn("gold >= 10", events)
         self.assertIn("pay_short_term_gold = { target = root gold = 10 }", events)
-        self.assertIn("name = kehillah_eldad_rebuffed value = yes years = 2", events)
+        self.assertIn("skill = intrigue", events)
+        self.assertIn("value = scope:kehillah_visit_leader.learning", events)
+        self.assertIn("trigger_event = kehillah_eldad.0002", events)
+        self.assertIn("trigger_event = kehillah_eldad.0005", events)
+        self.assertIn("trigger_event = kehillah_eldad.0003", events)
+        self.assertIn("name = kehillah_eldad_rebuffed value = yes years = 1", events)
+        self.assertIn("name = kehillah_eldad_rebuffed value = yes years = 3", events)
         self.assertIn("name = kehillah_eldad_story_finished value = yes", events)
 
     def test_all_eldad_event_localization_exists(self):
