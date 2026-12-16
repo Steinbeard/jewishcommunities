@@ -446,6 +446,11 @@ kehillah_yeshiva_enroll_effect = {
 	# student earns it after his first season present on the benches
 	# (kehillah_yeshiva_study_quarter_effect), not when he signs up.
 	set_variable = { name = kehillah_yeshiva_enrolled value = scope:kehillah_enroll_title }
+	# 2026-12-16 (learning journeys 12.2): terms already over do not count.
+	if = {
+		limit = { NOT = { has_variable = kehillah_yeshiva_last_term_counted } }
+		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+	}
 	# A returning student keeps his quarters; a new one starts at 0.
 	if = {
 		limit = { has_variable = kehillah_yeshiva_unfinished }
@@ -531,6 +536,8 @@ kehillah_yeshiva_study_quarter_effect = {
 	# 2026-11-16: the Rabbi trait comes only with semicha. Until then
 	# study XP is banked (kehillah_add_rabbi_xp_effect).
 	change_variable = { name = kehillah_yeshiva_quarters add = 1 }
+	# 2026-12-16 (learning journeys 12.2): a term that has ended counts.
+	kehillah_yeshiva_count_terms_effect = yes
 	# Which subjects he has not yet mastered, to notice the quarter he does.
 	if = {
 		limit = { NOT = { has_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value >= kehillah_rosh_yeshiva_min_track_xp } } }
@@ -788,9 +795,11 @@ kehillah_yeshiva_focus_xp_effect = {
 
 # Scope: a player student. Ends the stay that holds him at his yeshiva
 # (activity_kehillah_yeshiva_study); the game then sends him home on its
-# own. Used by semicha's road home and by Leave the Yeshiva.
+# own. Used by semicha's road home and by Leave the Yeshiva. 2026-12-16:
+# his stay's term is forgotten; his count of terms is kept.
 kehillah_yeshiva_end_stay_effect = {
 	kehillah_yeshiva_leave_benches_effect = yes
+	remove_variable = kehillah_yeshiva_term
 	if = {
 		limit = {
 			involved_activity ?= {
@@ -1215,6 +1224,20 @@ kehillah_yeshiva_graduate_effect = {
 	save_scope_as = kehillah_graduate
 	kehillah_yeshiva_leave_effect = yes
 	set_variable = { name = kehillah_alma_mater value = scope:kehillah_tick_title }
+	# 2026-12-16 (learning journeys 14.6): a geonic academy names its graduate
+	# a Haver, a fellow of the academy. Elsewhere his teacher gives him leave
+	# to rule; the Rabbi trait and its rights are the same.
+	if = {
+		limit = {
+			scope:kehillah_tick_title = { has_variable = kehillah_yeshiva_geonic }
+			NOT = { has_character_modifier = kehillah_olives_haver_modifier }
+		}
+		add_character_modifier = kehillah_olives_haver_modifier
+	}
+	remove_variable = kehillah_yeshiva_terms
+	remove_variable = kehillah_yeshiva_last_term_counted
+	remove_variable = kehillah_yeshiva_term
+	remove_variable = kehillah_yeshiva_cohort
 	scope:kehillah_tick_title = { save_scope_as = kehillah_semicha_community }
 	kehillah_grant_semicha_effect = yes
 	debug_log = "kehillah_yeshiva_graduate_effect: a student received semicha"

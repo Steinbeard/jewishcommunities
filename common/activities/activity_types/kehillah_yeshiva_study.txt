@@ -26,6 +26,17 @@
 # A student enrols on arrival, not when he sets out. A Kehillah leader
 # whose own community holds the yeshiva is already present at home: the
 # activity ends at once, he stays enrolled and studies from home.
+#
+# 2026-12-16 -- THE YESHIVA TERM (docs/spec/2026-12-15-learning-journeys.md
+# 12.2, 14.9 item 3). This is now the Yeshiva Visit's term with a teacher;
+# "Study at a Yeshiva" is retired as a name. A stay is for one term: winter
+# (about November-February) or summer (about May-July). He arrives for the
+# term in progress or the next to open, and the end of that term asks
+# whether he stays for the next (kehillah_yeshiva.0330). Semicha needs two
+# terms and his mastery. Only a yeshiva with a teacher who holds semicha
+# takes students for a term (kehillah_yeshiva_runs_terms_trigger). It stays
+# a separate activity type from the book visit (activity_kehillah_learn_
+# torah_journey): the planner cannot change its destinations by intent.
 # =====================================================================
 
 activity_kehillah_yeshiva_study = {
@@ -82,7 +93,7 @@ activity_kehillah_yeshiva_study = {
 						variable = kehillah_registered_communities
 						exists = holder
 						holder = {
-							kehillah_has_yeshiva_trigger = yes
+							kehillah_yeshiva_runs_terms_trigger = yes
 							faith = scope:host.faith
 							domicile.domicile_location = root
 						}
@@ -119,7 +130,7 @@ activity_kehillah_yeshiva_study = {
 			# Then the phase holds him here for the course of study.
 			on_phase_active = {
 				scope:activity = {
-					progress_activity_phase_after = { days = kehillah_yeshiva_study_hold_days }
+					progress_activity_phase_after = { days = kehillah_yeshiva_term_ceiling_days }
 				}
 				scope:host = {
 					if = {
@@ -148,6 +159,7 @@ activity_kehillah_yeshiva_study = {
 						# 2026-11-16: on the benches -- his Learn Torah course
 						# reads this yeshiva's library, faster.
 						kehillah_yeshiva_take_benches_effect = yes
+						kehillah_yeshiva_join_term_effect = yes
 						trigger_event = kehillah_yeshiva.0301
 					}
 					# Not enrolled after all (the yeshiva closed on the way):
@@ -164,6 +176,14 @@ activity_kehillah_yeshiva_study = {
 						}
 						scope:activity = { progress_activity_phase_after = { days = 1 } }
 					}
+				}
+			}
+
+			# 2026-12-16: the end of his term.
+			on_monthly_pulse = {
+				if = {
+					limit = { this = scope:host }
+					kehillah_yeshiva_term_end_check_effect = yes
 				}
 			}
 		}

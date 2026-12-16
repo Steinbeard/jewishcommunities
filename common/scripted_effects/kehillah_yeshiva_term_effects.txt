@@ -1,0 +1,85 @@
+﻿# =====================================================================
+# THE YESHIVA TERM -- 2026-12-16 (docs/spec/2026-12-15-learning-journeys.md
+# 12.2, 14.9 item 3). The values are in kehillah_yeshiva_values.txt.
+#
+# Vars on the student:
+#   kehillah_yeshiva_terms             terms completed on the benches
+#   kehillah_yeshiva_last_term_counted the last term he was counted for
+#   kehillah_yeshiva_term              the term his stay is for (a stay)
+#   kehillah_yeshiva_cohort            the term he arrived for
+# =====================================================================
+
+# Scope: a student, present on the benches. Counts the last term that has
+# ended, once. Called from the quarterly study tick and at the end of a
+# stay's term, so a student at home is counted as well as a visitor.
+kehillah_yeshiva_count_terms_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_yeshiva_last_term_counted } }
+		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+	}
+	else_if = {
+		limit = { var:kehillah_yeshiva_last_term_counted < kehillah_yeshiva_last_finished_term_value }
+		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+		if = {
+			limit = { has_variable = kehillah_yeshiva_terms }
+			change_variable = { name = kehillah_yeshiva_terms add = 1 }
+		}
+		else = {
+			set_variable = { name = kehillah_yeshiva_terms value = 1 }
+		}
+		debug_log = "kehillah_yeshiva_count_terms_effect: a term completed"
+		debug_log_scopes = yes
+	}
+}
+
+# Scope: a player student who has just arrived on the benches. His stay is
+# for the term in progress, or the next to open; the students who arrive
+# for one term are its cohort.
+kehillah_yeshiva_join_term_effect = {
+	set_variable = { name = kehillah_yeshiva_term value = kehillah_yeshiva_next_term_value }
+	set_variable = { name = kehillah_yeshiva_cohort value = kehillah_yeshiva_next_term_value }
+	if = {
+		limit = { NOT = { has_variable = kehillah_yeshiva_last_term_counted } }
+		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+	}
+}
+
+# Scope: a player student holding a stay (the activity's monthly pulse).
+# When the term he stays for has ended: he is counted, then ordained if he
+# is ready, or asked whether to stay for the next term.
+kehillah_yeshiva_term_end_check_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_yeshiva_term
+			has_variable = kehillah_yeshiva_enrolled
+			kehillah_yeshiva_student_present_trigger = yes
+			kehillah_yeshiva_last_finished_term_value >= var:kehillah_yeshiva_term
+		}
+		remove_variable = kehillah_yeshiva_term
+		kehillah_yeshiva_count_terms_effect = yes
+		if = {
+			limit = { kehillah_yeshiva_player_ready_trigger = yes }
+			var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_tick_title }
+			var:kehillah_yeshiva_enrolled.holder ?= { save_scope_as = kehillah_tick_leader }
+			kehillah_yeshiva_graduate_effect = yes
+		}
+		else = {
+			trigger_event = kehillah_yeshiva.0330
+		}
+	}
+}
+
+# Scope: a player student at the end of a term, choosing to stay. His stay
+# now runs to the end of the next term.
+kehillah_yeshiva_stay_next_term_effect = {
+	set_variable = { name = kehillah_yeshiva_term value = kehillah_yeshiva_next_term_value }
+	if = {
+		limit = {
+			involved_activity ?= {
+				has_activity_type = activity_kehillah_yeshiva_study
+				activity_host = root
+			}
+		}
+		involved_activity = { progress_activity_phase_after = { days = kehillah_yeshiva_term_ceiling_days } }
+	}
+}

@@ -122,3 +122,68 @@ rite; it does not count `land_of_israel`, which favours Damascus. That may be wh
 9. Neither Gaon can plan the Assembly on the Mount of Olives.
 10. In 1066, Jerusalem's Gaon can still plan it.
 11. error.log has no new `kehillah` lines after a month of play.
+
+## Slice 4, 2026-12-16: the Yeshiva Visit term
+
+**Status:** built, source-checked and xTiger-clean; not live-tested (Daniel tests at the end).
+
+The spec's 14.9 item 3: a term with a teacher (12.2), cohorts, semicha by academy (14.6), shiur
+quality by tier (12.4).
+
+**How it works:**
+- The old "Study at a Yeshiva" planner (`activity_kehillah_yeshiva_study`) is now the term. Its
+  name is "Yeshiva Visit: A Term"; the decision is "Go Up for a Yeshiva Term".
+- The calendar is two terms a year: winter (November to February) and summer (May to July). The
+  months between are the kallah months. Terms are numbered in `kehillah_yeshiva_next_term_value`
+  (summer of year Y is 2Y; the winter that opens in November of Y is 2Y+1).
+- A player who arrives joins the term in progress, or the next to open. Arriving late is allowed.
+  His cohort is the term he arrived for (`kehillah_yeshiva_cohort`).
+- The stay holds him to the end of that term. The activity's monthly pulse checks it
+  (`kehillah_yeshiva_term_end_check_effect`). At the end he is counted a term. If he is ready he
+  receives semicha at once. Otherwise the new event `kehillah_yeshiva.0330` asks him to stay for
+  the next term or go home. Going home keeps his place on the roll and his count of terms.
+- Semicha needs two terms (`kehillah_yeshiva_semicha_min_terms`) and the old mastery. Seasons no
+  longer count towards it.
+- A student who studies at home, in his own community's yeshiva, is counted by the quarterly study
+  tick, the same way.
+- Only a yeshiva with a teacher who holds semicha takes students for a term: the leader, or his
+  rosh yeshiva (`kehillah_yeshiva_runs_terms_trigger`, 12.3). It needs tier 3 or higher (13.4).
+- A geonic academy names its graduate a Haver. He gets the existing `kehillah_olives_haver_modifier`,
+  and the semicha event reads his name "among its Haverim". Elsewhere the teacher's words stay as
+  they were. The Rabbi trait and its rights are the same either way (14.6).
+- The study-scheme bonus on the benches is now by tier: Yeshiva +10, Academy +15, Metivta +20.
+  It was a flat +15.
+
+**Departures from the spec:**
+- **Two activity types, not one with two intents.** The planner's `is_location_valid` cannot read
+  the chosen intent, so the term and the book visit cannot show different destinations from one
+  activity. They stay `activity_kehillah_yeshiva_study` (the term) and
+  `activity_kehillah_learn_torah_journey` (books). Both are named as Yeshiva Visits.
+- **Karaites' Maskil event (14.7) waits for slice 5.** The spec gives Karaites only the book
+  visit (12.5), so they never enter a term. Their teacher's recognition belongs with book visits.
+- **The cohort is recorded, not yet used.** `kehillah_study_peers_trigger` still reads the whole
+  roll. Slice 6 brings the AI students who would make a cohort different from the roll.
+- **The Haver modifier is the Mount of Olives one, renamed in its description.** It is one mark
+  for any geonic academy's Haver, rather than a second modifier with the same effect.
+- **The leave and return decisions stay.** "Leave the Yeshiva" and "Return to the Yeshiva" still
+  work, and the quarter count still drives the season events. Only the name and the semicha rule
+  changed. This is the reversible choice; retiring them can follow once the term is live-tested.
+
+**Old saves (spec section 9):** a student enrolled before this change has no count of terms. He
+starts counting from the next term to end, so he needs two more terms for semicha.
+
+**Live-test checklist (slice 4):**
+1. Worms 1066: the decision reads "Go Up for a Yeshiva Term", and the planner's title is "Yeshiva
+   Visit: A Term".
+2. The planner pins only yeshivot whose leader or rosh yeshiva holds semicha.
+3. Arrive in August or later: the event at the end of February asks whether to stay. Arrive in
+   March to July: it asks at the start of August.
+4. "I will keep my place on the benches" keeps him there through the next term. Check that the
+   stay does not end early: the second `progress_activity_phase_after` call must reset the
+   phase's timer, as the semicha "linger" option already relies on.
+5. "I will go home" sends him home, and the study tooltip still shows his terms.
+6. After two terms with enough mastery, semicha comes at the term's end. At Pumbedita (1178) or
+   another geonic academy, the event reads "among its Haverim" and he gains "Haver of the Academy".
+7. Studying a sefer on the benches shows the tier line ("The benches of a Metivta") in the scheme's
+   success breakdown.
+8. error.log has no new `kehillah` lines.

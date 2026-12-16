@@ -354,6 +354,7 @@ kehillah_yeshiva.0210 = {
 #   .0314  a dispute on the benches
 #   .0315  the newcomer
 #   .0316  a hard passage
+#   .0330  the end of a term: stay for the next, or go home (2026-12-16)
 # Every study event ends with how many seasons are left before semicha
 # (kehillah_yeshiva_progress_desc).
 # =====================================================================
@@ -456,8 +457,17 @@ kehillah_yeshiva.0301 = {
 kehillah_yeshiva.0302 = {
 	type = character_event
 	title = kehillah_yeshiva.0302.t
+	# 2026-12-16 (learning journeys 14.6): a geonic academy names him a
+	# Haver; any other yeshiva's teacher gives him leave to rule.
 	desc = {
 		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_semicha_rosh
+					scope:kehillah_study_title ?= { has_variable = kehillah_yeshiva_geonic }
+				}
+				desc = kehillah_yeshiva.0302.desc_haver
+			}
 			triggered_desc = {
 				trigger = { exists = scope:kehillah_semicha_rosh }
 				desc = kehillah_yeshiva.0302.desc
@@ -1086,5 +1096,58 @@ kehillah_yeshiva.0320 = {
 		custom_tooltip = kehillah_yeshiva.0320.c.tt
 		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_yeshiva_lord_graduate_prosperity }
 		ai_chance = { base = 0 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0330 -- the end of a term (2026-12-16, docs/spec/2026-12-15-learning-
+# journeys.md 12.2). Root = a player student holding a stay, not yet ready
+# for semicha (kehillah_yeshiva_term_end_check_effect). Stay for the next
+# term, or go home; his place on the roll is kept either way.
+# ---------------------------------------------------------------------
+kehillah_yeshiva.0330 = {
+	type = character_event
+	title = kehillah_yeshiva.0330.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_term_rosh }
+				desc = kehillah_yeshiva.0330.desc
+			}
+			desc = kehillah_yeshiva.0330.desc_no_head
+		}
+		desc = kehillah_yeshiva_progress_desc
+	}
+	theme = learning
+	left_portrait = {
+		character = scope:kehillah_term_rosh
+		animation = personality_rational
+		trigger = { exists = scope:kehillah_term_rosh }
+	}
+	right_portrait = {
+		character = root
+		animation = thinking
+	}
+	immediate = {
+		var:kehillah_yeshiva_enrolled ?= { save_scope_as = kehillah_study_title }
+		clear_saved_scope = kehillah_rosh_yeshiva
+		var:kehillah_yeshiva_enrolled.holder ?= { kehillah_save_rosh_yeshiva_effect = yes }
+		if = {
+			limit = {
+				exists = scope:kehillah_rosh_yeshiva
+				NOT = { scope:kehillah_rosh_yeshiva = root }
+			}
+			scope:kehillah_rosh_yeshiva = { save_scope_as = kehillah_term_rosh }
+		}
+	}
+	option = {
+		name = kehillah_yeshiva.0330.a
+		custom_tooltip = kehillah_yeshiva_term_stay_tt
+		kehillah_yeshiva_stay_next_term_effect = yes
+	}
+	option = {
+		name = kehillah_yeshiva.0330.b
+		custom_tooltip = kehillah_yeshiva_term_home_tt
+		kehillah_yeshiva_end_stay_effect = yes
 	}
 }

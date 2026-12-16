@@ -209,8 +209,26 @@ kehillah_yeshiva_other_students_trigger = {
 kehillah_yeshiva_player_ready_trigger = {
 	has_variable = kehillah_yeshiva_mastery
 	var:kehillah_yeshiva_mastery >= kehillah_yeshiva_semicha_mastery
-	var:kehillah_yeshiva_quarters >= kehillah_yeshiva_semicha_min_seasons
+	# 2026-12-16 (learning journeys 6.4, 12.2): enough terms, not seasons.
+	has_variable = kehillah_yeshiva_terms
+	var:kehillah_yeshiva_terms >= kehillah_yeshiva_semicha_min_terms
 	learning >= kehillah_ordination_learning_floor_value
+}
+
+# 2026-12-16 (learning journeys 12.3, 13.4): Scope: a Kehillah leader. His
+# community takes students for a term: a yeshiva (tier 3 and up) and a
+# teacher who holds semicha, the leader or the rosh yeshiva. Karaites have
+# no term (12.5); their yeshivot are visited for books.
+kehillah_yeshiva_runs_terms_trigger = {
+	kehillah_has_yeshiva_trigger = yes
+	is_rabbinic_authority_jewish_trigger = yes
+	OR = {
+		kehillah_is_ordained_rabbi_trigger = yes
+		any_court_position_holder = {
+			type = rosh_yeshiva_kehillah_position
+			kehillah_is_ordained_rabbi_trigger = yes
+		}
+	}
 }
 
 # Scope: a character. Is there any yeshiva of his faith to go to?
@@ -219,7 +237,8 @@ kehillah_any_yeshiva_for_me_trigger = {
 		variable = kehillah_registered_communities
 		exists = holder
 		holder = {
-			kehillah_has_yeshiva_trigger = yes
+			# 2026-12-16: one that takes students for a term.
+			kehillah_yeshiva_runs_terms_trigger = yes
 			faith = root.faith
 		}
 	}
