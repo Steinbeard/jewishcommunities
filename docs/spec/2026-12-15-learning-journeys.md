@@ -1,4 +1,4 @@
-**Status:** PROPOSAL, 2026-12-15, revised twice the same day after Daniel's answers (sections 12 and 13
+**Status:** PROPOSAL, 2026-12-15, revised three times the same day after Daniel's answers (sections 12-14
 supersede the named parts of earlier sections). Nothing here is built. Written at Daniel's request ("Write the
 spec") after a design conversation the same day. It extends
 [Teachers and she'elot](2026-12-15-teachers-and-sheelot.md), whose students and teachers it
@@ -628,4 +628,186 @@ check.
 4. **Book visits** without the copy, plus the copy event (section 4); open to non-Kehillah Jews.
 5. **Disciples and students** (12.6), with AI students as guests (13.5).
 6. **The Gaon by seats** (12.5), after Daniel reviews the Kallah (13.8).
+7. **The rosh yeshiva** (section 8).
+
+## 14. Third revision: the building is the yeshiva (2026-12-15)
+
+This section supersedes the named parts of sections 12 and 13 where they differ.
+
+### 14.1 No Found a Yeshiva decision
+
+Daniel: "do we need 'Found a Yeshiva'? ... we probably don't need a decision, just the building."
+
+- **Retire `kehillah_found_yeshiva_decision`.** Tier 3 of the Beit Midrash line is built from the
+  domicile menu again, like every other tier.
+- **The decision's gates move into the tier's `can_construct`:**
+  - Stability Healthy;
+  - Greatness Strained;
+  - the community's library holds its foundations (the Shas, or for Karaites the Tanakh and
+    founding works);
+  - a qualified head, the leader or a courtier.
+- **The seeding** of a rosh yeshiva in `kehillah_seed_yeshiva_effect`, and the placement of the
+  first rosh yeshiva, move to the building's on-complete.
+
+**What each tier is:**
+
+| Tier | Building | What it is |
+|---|---|---|
+| 3 | Yeshiva | a teacher students travel to for a term |
+| 4 | Academy | a regional academy, like Lucena under Alfasi |
+| 5 | Metivta | an academy of the first rank, like Sura and Pumbedita |
+
+### 14.2 The map building matches the domicile exactly
+
+Daniel: "I want the holding district buildings to match exactly what's in the domicile."
+
+- The quarter district already mirrors the synagogue, market, hekdesh and other buildings tier for
+  tier (`kehillah_quarter_mirror_effects.txt`, `kehillah_qd_synagogue_01`-`05`).
+- **Add `kehillah_qd_beit_midrash_01`-`05` to the mirror.**
+- **Retire** `kehillah_quarter_yeshiva_01` / `_02` (Yeshiva / Great Yeshiva) and
+  `kehillah_raise_great_yeshiva_effect`.
+
+### 14.3 Fame: one job, plus the AI's reasons
+
+Daniel: "greatness and fame is way too much ... just fame as a gate to upgrading the Yeshiva makes
+sense."
+
+**Fame gates the next tier:**
+- **Academy:** fame X;
+- **Metivta:** fame Y;
+- both on top of the Greatness gate.
+
+**Fame no longer adds to Greatness.** Remove the fame term
+(`kehillah_bd_yeshiva_fame_value`, the KehillahBdYeshiva row). Greatness gets the line's flat
+per-tier term, as now, plus its deeds.
+
+**Crises lower the building and fame gates its rebuilding.**
+- A pogrom already lowers the Beit Midrash one tier and never razes it
+  (`kehillah_pogrom_burn_learning_effect`).
+- With fame as the gate, a community whose fame has decayed must earn it back to rebuild. That is
+  the decline Daniel wants.
+- **Fame still decays,** faster under low Stability, as now.
+
+**Tier and fame do different jobs:**
+- **The tier sets what a student gets:**
+  - the study bonus;
+  - the cap on places;
+  - reach;
+  - the number of teachers.
+- **Fame is the yeshiva's name.** It draws people.
+
+**One destination score.** The player's planner and the AI's weighting use the same score:
+- tier bonus, plus fame, plus teacher quality, minus distance;
+- the player sees its parts in the planner;
+- the AI uses it as the chance that a student comes.
+
+**Renown tier names retired** (13.2 stands). Reach moves to the building (13.2).
+
+### 14.4 Jerusalem, the Gaonates and grandfathering
+
+**History, 1066:**
+- **The Palestinian academy** in Jerusalem, under Elijah ha-Kohen Gaon, was the most prestigious
+  academy still standing. It moved to Tyre after the Seljuk conquest (1071), and later to Fustat.
+- **The Babylonian Gaonate** had declined since Hai Gaon's death (1038). Sura had effectively ended
+  about 1034, and Pumbedita (in Baghdad) lingered.
+- The mod's fame seeds already say this: Jerusalem 80, Baghdad 20, Sura 15.
+
+**Proposal: grandfathering.**
+- **A geonic academy keeps its mark while it stands at Academy or above.** A new Gaonate needs a
+  Metivta and a free seat (12.5).
+- Grandfathered academies count toward their tradition's seats.
+- An academy that falls below Academy loses the mark. It becomes a fallen Gaonate, which can be
+  restored as now.
+
+**Proposed starting tiers (for Daniel to confirm):**
+
+| Start | Community | Tier | Geonic |
+|---|---|---|---|
+| 1066 | Jerusalem | Metivta | yes (Palestinian) |
+| 1066 | Baghdad (Pumbedita) | Academy | yes, grandfathered |
+| 1066 | Lucena | Academy | no |
+| 1066 | Worms, Fustat, Narbonne | Yeshiva | no |
+| 867 | Sura, Pumbedita | Metivta | yes |
+
+**Is Jerusalem a Metivta in 1066?** Historically, yes: it was the one Gaonate still at full
+strength. Making it an Academy with a grandfathered mark is the alternative if a Metivta in 1066
+feels too strong.
+
+### 14.5 Rav, Haver, Alluf
+
+- **Rav stays the style of every rabbi.** It is the familiar word, and in the period it was used both
+  for ordained scholars and for respected learned men.
+- **Haver**, a fellow of a geonic academy:
+  - a mark the Gaon confers at a Metivta with the geonic mark;
+  - shown in the Rabbi trait's tooltip and as a character modifier ("Haver of the Academy of
+    Sura");
+  - its effect is that his teshuvot and his voice in the sanhedrin and the synod carry more weight.
+    Exact numbers come when it is built.
+  - It does not replace Rav in his name.
+- **Alluf**, the head of a row: the **Resh Kallah** office, which tiers 4-5 already unlock. At a
+  geonic academy its holder is styled Alluf, by its loc only.
+
+### 14.6 What a student receives: by the academy, not the rite
+
+Daniel: "Should this be gated on rite or on tier or on both? ... it would be weird for a Bavli
+practitioner to get semicha from a small local yeshiva in say Damascus when they really should be
+becoming a Haver at Baghdad."
+
+**Gate on the academy**, not the rite:
+
+| Where he studied | What he receives |
+|---|---|
+| A geonic academy (Metivta or grandfathered) | **Haver**, plus the Rabbi trait. A grand event: conferred by the Gaon, at the Kallah if one is held. |
+| Any other yeshiva (tier 3-5) | **Heter hora'ah**, permission to rule, plus the Rabbi trait. A personal event in the teacher's voice. |
+| Karaite teachers | no Rabbi trait (14.7) |
+
+- **Why the rite should not gate it:** a Bavli student who studies in Damascus historically *did*
+  get leave to rule from his teacher. What he misses is the Haver.
+- **That honour is the reason to travel** to Baghdad or Jerusalem. The rule rewards the trip
+  instead of forbidding the shortcut.
+- **Mechanics are the same either way:** the same Rabbi trait and the same rights. The Haver mark
+  is the only extra.
+
+### 14.7 Karaites
+
+- **No semicha event.**
+- When a Karaite teacher judges a student learned enough (the same terms-and-depth rule), a short
+  event names him **Maskil** (a learned teacher). He gains vanilla's Religious Scholar trait
+  (`lifestyle_scholar`), which Karaite scholarship already uses in place of the Rabbi trait
+  (`kehillah_karaite_scholar_xp_trigger`).
+- Karaite students still have a reason to study with teachers: the reading traditions they
+  receive (the received-teaching tracking).
+
+### 14.8 The regency, extended to imprisonment
+
+Daniel: "Should we have the regent take over when the player is imprisoned too?"
+
+**Yes.** Vanilla does this for landed rulers (`diarchy.0001` from `on_imprison`). Like the travel
+case, its eligibility trigger excludes a Kehillah, so we add the same on our own on_action:
+- **On imprisonment** (including the host's arrest of a leader), start `temporary_regency`.
+- **On release, end it.** Vanilla does not end a regency on release from prison; its landed
+  rulers dismiss the regent through the interaction. We end it ourselves on
+  `on_release_from_prison`.
+
+**The penalty comes for free.**
+- While the leader is away or in prison he cannot convene the Bet Din.
+- Court pressure (`kehillah_court_pressure`, 2026-11-29) still grows each quarter, and it is a
+  Stability baseline term. So Stability falls on its own.
+- The Dayyan's small hearings between sittings slow this, as now.
+- No new penalty is needed.
+
+### 14.9 Slices, revised (replaces 13.9)
+
+1. **The building is the yeshiva:**
+   - retire Found a Yeshiva and move its gates into tier 3 (14.1);
+   - fame gates tiers 4-5 and no longer adds to Greatness (14.3);
+   - reach by building and renown names retired (13.2);
+   - the map mirror (14.2);
+   - grandfathered Gaonates and the start tiers (14.4).
+2. **The regency:** travel and imprisonment (13.6, 14.8).
+3. **The Yeshiva Visit term** for the player, with cohorts (12.2) and the semicha events by
+   academy (14.6, 14.7).
+4. **Book visits** without the copy; open to non-Kehillah Jews.
+5. **Disciples and students**, with AI students as guests (12.6, 13.5).
+6. **The Gaon by seats, Haver and Alluf** (12.5, 14.5), after Daniel reviews the Kallah.
 7. **The rosh yeshiva** (section 8).
