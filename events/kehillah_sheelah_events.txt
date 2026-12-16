@@ -296,12 +296,31 @@ kehillah_sheelah.0011 = {
 			add_opinion = { target = root modifier = respect_opinion opinion = 20 }
 		}
 		kehillah_study_help_reply_effect = { QUALITY = 2 }
-		ai_chance = { base = 80 }
+		ai_chance = {
+			base = 80
+			# 2026-12-16 (teachers-and-she'elot 3.1): his own student, and
+			# one he thinks well of, gets the whole argument more often.
+			modifier = {
+				add = kehillah_study_help_own_student_full_chance
+				kehillah_study_help_is_teacher_of_trigger = { STUDENT = scope:kehillah_study_student }
+			}
+			opinion_modifier = {
+				who = root
+				opinion_target = scope:kehillah_study_student
+				multiplier = 0.5
+			}
+		}
 	}
 	option = {
 		name = kehillah_sheelah.0011.c
 		kehillah_study_help_reply_effect = { QUALITY = 0 }
-		ai_chance = { base = 5 }
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				kehillah_study_help_is_teacher_of_trigger = { STUDENT = scope:kehillah_study_student }
+			}
+		}
 	}
 }
 
@@ -521,5 +540,67 @@ kehillah_sheelah.0003 = {
 			}
 			kehillah_sheelah_reply_effect = { QUALITY = 1 }
 		}
+	}
+}
+
+# =====================================================================
+# 2026-12-16 (Daniel: "Students write to you"; teachers-and-she'elot 3.3,
+# learning journeys 12.6). A student of the player writes about a passage
+# of a work the player has mastered. A disciple's letter is told as his.
+# kehillah_student_letter_effect sets var:kehillah_student_letter_from.
+# =====================================================================
+kehillah_sheelah.0031 = {
+	type = character_event
+	title = kehillah_sheelah.0031.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_relation_kehillah_disciple = scope:kehillah_letter_student }
+				desc = kehillah_sheelah.0031.desc_disciple
+			}
+			desc = kehillah_sheelah.0031.desc
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_letter_student animation = personality_rational }
+
+	trigger = {
+		has_variable = kehillah_student_letter_from
+		var:kehillah_student_letter_from = { is_alive = yes }
+	}
+
+	immediate = {
+		var:kehillah_student_letter_from = { save_scope_as = kehillah_letter_student }
+		remove_variable = kehillah_student_letter_from
+	}
+
+	option = {
+		name = kehillah_sheelah.0031.a
+		add_learning_lifestyle_xp = kehillah_student_letter_brief_xp
+		scope:kehillah_letter_student = {
+			add_opinion = { target = root modifier = respect_opinion opinion = 10 }
+			add_learning_lifestyle_xp = kehillah_student_letter_student_xp
+		}
+		ai_chance = { base = 60 }
+	}
+	option = {
+		name = kehillah_sheelah.0031.b
+		trigger = { learning >= kehillah_study_help_commentary_learning }
+		show_as_unavailable = { always = yes }
+		add_learning_lifestyle_xp = kehillah_student_letter_full_xp
+		add_stress = minor_stress_gain
+		scope:kehillah_letter_student = {
+			add_opinion = { target = root modifier = respect_opinion opinion = 20 }
+			add_learning_lifestyle_xp = kehillah_student_letter_student_full_xp
+		}
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_sheelah.0031.c
+		scope:kehillah_letter_student = {
+			add_opinion = { target = root modifier = disappointed_opinion opinion = -10 }
+		}
+		ai_chance = { base = 5 }
 	}
 }

@@ -151,12 +151,50 @@ kehillah_study_help_can_ask_trigger = {
 }
 
 # Scope: a would-be teacher. STUDENT: the asking student.
+# 2026-12-16 (Daniel: "you should just be able to send sheelot to your
+# teachers and maybe the head of your rite and the mainline rite of your
+# faith"; docs/spec/2026-12-15-teachers-and-sheelot.md section 8). Was: any
+# ordained rabbi of his faith.
 kehillah_study_help_teacher_trigger = {
 	NOT = { this = $STUDENT$ }
 	is_alive = yes
 	exists = faith
 	faith = $STUDENT$.faith
-	kehillah_ordained_or_karaite_trigger = yes
+	OR = {
+		kehillah_study_help_is_teacher_of_trigger = { STUDENT = $STUDENT$ }
+		kehillah_study_help_is_rite_head_for_trigger = { STUDENT = $STUDENT$ }
+	}
+}
+
+# Scope: a character. He teaches $STUDENT$ now, or taught him and lives.
+kehillah_study_help_is_teacher_of_trigger = {
+	OR = {
+		has_relation_kehillah_talmid = $STUDENT$
+		AND = {
+			save_temporary_scope_as = kehillah_study_help_former
+			$STUDENT$ = {
+				has_variable_list = kehillah_former_teachers
+				is_target_in_variable_list = { name = kehillah_former_teachers target = scope:kehillah_study_help_former }
+			}
+		}
+	}
+}
+
+# Scope: a character. He heads $STUDENT$'s rite, or his faith's main rite,
+# with a rabbi's authority (not a lay head).
+kehillah_study_help_is_rite_head_for_trigger = {
+	has_trait = kehillah_rabbi_trait
+	save_temporary_scope_as = kehillah_study_help_addressee
+	OR = {
+		$STUDENT$.rite ?= {
+			kehillah_rite_head_has_clerical_authority_trigger = yes
+			kehillah_is_rite_head_trigger = { HEAD = scope:kehillah_study_help_addressee }
+		}
+		$STUDENT$.faith.main_rite ?= {
+			kehillah_rite_head_has_clerical_authority_trigger = yes
+			kehillah_is_rite_head_trigger = { HEAD = scope:kehillah_study_help_addressee }
+		}
+	}
 }
 
 # Scope: a character. A community's leader, not one of its courtiers: a
@@ -204,4 +242,13 @@ kehillah_sheelah_rite_pull_trigger = {
 	exists = rite
 	exists = primary_title.var:kehillah_sheelah_follows.holder.rite
 	NOT = { rite = primary_title.var:kehillah_sheelah_follows.holder.rite }
+}
+
+# 2026-12-16: Scope: a student of a player teacher. Could he write to him?
+kehillah_student_letter_writer_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
 }

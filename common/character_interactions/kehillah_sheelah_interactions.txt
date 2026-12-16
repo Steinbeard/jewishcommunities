@@ -127,7 +127,11 @@ kehillah_send_sheelah_interaction = {
 					text = kehillah_study_help_cooldown_tt
 					NOT = { has_variable = kehillah_study_help_cooldown }
 				}
-				gold >= kehillah_study_help_gift_value
+				# 2026-12-16: a teacher asks no gift; a rite head does.
+				trigger_if = {
+					limit = { NOT = { scope:recipient = { kehillah_study_help_is_teacher_of_trigger = { STUDENT = scope:actor } } } }
+					gold >= kehillah_study_help_gift_value
+				}
 			}
 			scope:recipient = {
 				custom_tooltip = {
@@ -166,7 +170,14 @@ kehillah_send_sheelah_interaction = {
 			scope:recipient = { save_scope_as = kehillah_study_teacher }
 			scope:actor = {
 				custom_tooltip = kehillah_study_help_send_tt
-				remove_short_term_gold = kehillah_study_help_gift_value
+				# 2026-12-16: a teacher asks no gift; a rite head does.
+				if = {
+					limit = { scope:recipient = { kehillah_study_help_is_teacher_of_trigger = { STUDENT = scope:actor } } }
+					custom_tooltip = kehillah_study_help_teacher_free_tt
+				}
+				else = {
+					remove_short_term_gold = kehillah_study_help_gift_value
+				}
 				hidden_effect = { kehillah_study_help_send_effect = yes }
 			}
 		}

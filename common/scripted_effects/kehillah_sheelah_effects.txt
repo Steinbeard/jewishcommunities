@@ -377,6 +377,40 @@ kehillah_sheelah_ai_pulse_effect = {
 							kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_sheelah_cand_seat }
 						}
 					}
+					# 2026-12-16 (Daniel; teachers-and-she'elot 3.3): a
+					# community writes first to the teacher of its leader or
+					# of a rabbi at its court, most of all to his teacher of
+					# a disciple.
+					modifier = {
+						add = kehillah_sheelah_ai_talmid_weight
+						holder = {
+							any_relation = {
+								type = kehillah_talmid
+								OR = {
+									this = scope:kehillah_sheelah_ai_asker
+									AND = {
+										is_courtier_of = scope:kehillah_sheelah_ai_asker
+										has_trait = kehillah_rabbi_trait
+									}
+								}
+							}
+						}
+					}
+					modifier = {
+						add = kehillah_sheelah_ai_disciple_weight
+						holder = {
+							any_relation = {
+								type = kehillah_disciple
+								OR = {
+									this = scope:kehillah_sheelah_ai_asker
+									AND = {
+										is_courtier_of = scope:kehillah_sheelah_ai_asker
+										has_trait = kehillah_rabbi_trait
+									}
+								}
+							}
+						}
+					}
 					modifier = {
 						add = kehillah_sheelah_ai_alma_mater_weight
 						OR = {
@@ -404,7 +438,11 @@ kehillah_study_help_send_effect = {
 	set_variable = { name = kehillah_study_help_work value = var:kehillah_study_current_work_id days = kehillah_study_help_pending_days }
 	save_scope_value_as = { name = kehillah_study_help_gift value = kehillah_study_help_gift_value }
 	scope:kehillah_study_teacher = {
-		add_gold = scope:kehillah_study_help_gift
+		# 2026-12-16: a teacher is sent no gift.
+		if = {
+			limit = { NOT = { kehillah_study_help_is_teacher_of_trigger = { STUDENT = scope:kehillah_study_student } } }
+			add_gold = scope:kehillah_study_help_gift
+		}
 		set_variable = { name = kehillah_study_help_pending_from value = scope:kehillah_study_student days = kehillah_study_help_pending_days }
 		trigger_event = { id = kehillah_sheelah.0011 days = { 10 20 } }
 	}
@@ -431,5 +469,61 @@ kehillah_sheelah_soak_count_effect = {
 	}
 	else = {
 		set_global_variable = { name = $NAME$ value = 1 }
+	}
+}
+
+# 2026-12-16 (Daniel: "Students write to you"). Scope: a player teacher, from
+# the yearly pulse. A disciple writes first and more often; else any
+# student. The letter names a work the teacher has mastered, as students
+# ask the teacher about what he knows. Fires kehillah_sheelah.0031.
+kehillah_student_letter_effect = {
+	save_scope_as = kehillah_letter_teacher
+	if = {
+		limit = {
+			any_relation = {
+				type = kehillah_disciple
+				kehillah_student_letter_writer_trigger = yes
+			}
+		}
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_student_letter_disciple_chance }
+				random_relation = {
+					type = kehillah_disciple
+					limit = { kehillah_student_letter_writer_trigger = yes }
+					save_scope_as = kehillah_letter_student
+				}
+			}
+			0 = {
+				modifier = { add = { value = 100 subtract = kehillah_student_letter_disciple_chance } }
+			}
+		}
+	}
+	else = {
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_student_letter_chance }
+				random_relation = {
+					type = kehillah_talmid
+					limit = { kehillah_student_letter_writer_trigger = yes }
+					save_scope_as = kehillah_letter_student
+				}
+			}
+			0 = {
+				modifier = { add = { value = 100 subtract = kehillah_student_letter_chance } }
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_letter_student }
+		random_in_list = {
+			variable = kehillah_mastered_works
+			save_scope_as = kehillah_letter_work
+		}
+		scope:kehillah_letter_student = {
+			set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_letter_work days = 120 }
+		}
+		set_variable = { name = kehillah_student_letter_from value = scope:kehillah_letter_student days = 120 }
+		trigger_event = { id = kehillah_sheelah.0031 days = { 1 60 } }
 	}
 }

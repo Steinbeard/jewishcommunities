@@ -165,7 +165,7 @@ to any rabbi of his faith. He writes to:
 - the head of his own rite;
 - the head of his faith's main rite, when that is a different person.
 
-Not built yet. What it needs:
+**Built 2026-12-16** (see the learning-journeys implementation note, "Ready-to-build batch", part 1), with 3.3's talmid weight and student letters. What it needed:
 - the passage letter's recipient gate (`kehillah_study_help_teacher_trigger`) narrowed to those
   three;
 - a rite head to point at. Another session is building rite heads (`kehillah_rite_head_*`, not
