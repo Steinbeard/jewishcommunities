@@ -182,3 +182,79 @@ kehillah_gaonate_any_restorable_trigger = {
 		kehillah_gaonate_restorable_trigger = yes
 	}
 }
+
+# ---------------------------------------------------------------------
+# GAONATES BY NAME -- 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md
+# 14.11). A Gaonate is one of three named academies: Sura, Pumbedita (the
+# Babylonian tradition) and the Land of Israel (the Palestinian). A
+# community holding the name is a living Gaonate while its seat is filled
+# (kehillah_gaonate_seat_filled_trigger); else the seat stands vacant.
+# Recognition and the taking up of a fallen name are yearly
+# (kehillah_gaonate_by_name_yearly_effect). Proclaim and Restore a
+# Gaonate are retired.
+# ---------------------------------------------------------------------
+
+# Scope: a community title. Its yeshiva carries one of the three names.
+kehillah_title_holds_geonic_name_trigger = {
+	OR = {
+		var:kehillah_yeshiva_name_key ?= flag:sura
+		var:kehillah_yeshiva_name_key ?= flag:pumbedita
+		var:kehillah_yeshiva_name_key ?= flag:eretz_yisrael
+	}
+}
+
+# Scope: a community title. Its yeshiva carries a Babylonian name (the
+# Kallah's academies, 14.12).
+kehillah_title_holds_babylonian_name_trigger = {
+	OR = {
+		var:kehillah_yeshiva_name_key ?= flag:sura
+		var:kehillah_yeshiva_name_key ?= flag:pumbedita
+	}
+}
+
+# Scope: a county with a fallen Gaonate's record. It is one of the three.
+kehillah_scattered_geonic_name_trigger = {
+	has_variable = kehillah_scattered_geonic
+	OR = {
+		var:kehillah_scattered_name_key ?= flag:sura
+		var:kehillah_scattered_name_key ?= flag:pumbedita
+		var:kehillah_scattered_name_key ?= flag:eretz_yisrael
+	}
+}
+
+# Scope: a county with a seated academy's record. It carries one of the
+# three names (so it is remembered when it falls, even with its seat
+# vacant).
+kehillah_academy_record_geonic_name_trigger = {
+	OR = {
+		var:kehillah_academy_name_key ?= flag:sura
+		var:kehillah_academy_name_key ?= flag:pumbedita
+		var:kehillah_academy_name_key ?= flag:eretz_yisrael
+	}
+}
+
+# Scope: a Kehillah leader. His seat is filled: a Metivta, and he is a
+# qualified rabbi of a rite that recognises the Geonim. A lay leader
+# leaves the seat vacant until a rabbi leads.
+kehillah_gaonate_seat_filled_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	kehillah_has_yeshiva_trigger = yes
+	kehillah_yeshiva_rank_value >= 3
+	has_trait = kehillah_rabbi_trait
+	kehillah_recognizes_gaonic_authority_trigger = yes
+	rite ?= { rite_has_doctrine = kehillah_geonic_leadership }
+}
+
+# Scope: a Kehillah leader (scope:kehillah_gaonate_offer: a fallen
+# Gaonate's county). He may take up its name: his seat would be filled,
+# his yeshiva has no geonic name yet, and the fallen site is his own
+# county or near it.
+kehillah_gaonate_may_take_up_trigger = {
+	kehillah_gaonate_seat_filled_trigger = yes
+	primary_title = {
+		NOT = { kehillah_title_holds_geonic_name_trigger = yes }
+	}
+	save_temporary_scope_as = kehillah_gaonate_restorer
+	scope:kehillah_gaonate_offer = { kehillah_gaonate_restorable_trigger = yes }
+}

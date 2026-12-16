@@ -70,9 +70,11 @@ class Treasury(unittest.TestCase):
         self.assertNotIn("add_gold = var:kehillah_exilarch_restore_paid",events)
         self.assertIn("kehillah_communal_funds_value >= kehillah_exilarch_installation_gold_value",events)
         self.assertIn("kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_exilarch_installation_gold_value }",events)
+        # 2026-12-15: Proclaim and Restore a Gaonate retired (learning
+        # journeys 14.11); a Gaonate is recognised by name, with no price.
         academy=read("common/decisions/kehillah_academy_decisions.txt")
-        for action in ["create","restore"]:
-            self.assertIn("treasury_or_gold = kehillah_gaonate_"+action+"_gold_cost",academy)
+        self.assertNotIn("kehillah_create_gaonate_decision = {",academy)
+        self.assertNotIn("kehillah_restore_gaonate_decision = {",academy)
         kallah=read("common/activities/activity_types/kehillah_kallah.txt")
         self.assertIn("treasury_or_gold = {",kallah)
         self.assertIn("treasury_or_gold = kehillah_kallah_gold_cost_value",kallah)

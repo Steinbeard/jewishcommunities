@@ -39,6 +39,27 @@ kehillah_academy_init_name_effect = {
 
 # ---------------------------------------------------------------------
 # Scope: a Kehillah leader with a seeded yeshiva. KEY = sura, pumbedita,
+# eretz_yisrael or baghdad. 2026-12-15 (learning journeys 14.10-14.13):
+# the name alone, for an academy whose geonic seat stands vacant at its
+# start (Sura and Pumbedita in 1066) or which is no Gaonate (Baghdad in
+# 1178). The yearly check fills a named seat when it can.
+# ---------------------------------------------------------------------
+kehillah_academy_mark_name_effect = {
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = yes }
+		kehillah_academy_init_name_effect = yes
+		primary_title = {
+			set_variable = { name = kehillah_yeshiva_name_key value = flag:$KEY$ }
+		}
+		kehillah_update_leader_flavor_effect = yes
+		kehillah_academy_mirror_effect = yes
+		debug_log = "kehillah_academy_mark_name_effect: a named academy"
+		debug_log_scopes = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader with a seeded yeshiva. KEY = sura, pumbedita,
 # eretz_yisrael or baghdad. The closed geonic set (section 4): only the
 # bookmark seeds call this.
 # ---------------------------------------------------------------------
@@ -197,8 +218,15 @@ kehillah_academy_quarterly_effect = {
 # ---------------------------------------------------------------------
 kehillah_academy_scatter_effect = {
 	save_scope_as = kehillah_scatter_county
+	# 2026-12-15 (14.11): a named academy is remembered even when its seat
+	# stood vacant.
 	if = {
-		limit = { has_variable = kehillah_academy_geonic }
+		limit = {
+			OR = {
+				has_variable = kehillah_academy_geonic
+				kehillah_academy_record_geonic_name_trigger = yes
+			}
+		}
 		kehillah_academy_scatter_geonic_effect = yes
 	}
 	kehillah_academy_clear_seat_record_effect = yes
@@ -216,11 +244,9 @@ kehillah_academy_scatter_geonic_effect = {
 		set_variable = { name = kehillah_scattered_name_key value = var:kehillah_academy_name_key }
 	}
 	else = { remove_variable = kehillah_scattered_name_key }
-	if = {
-		limit = { has_variable = kehillah_academy_geonic }
-		set_variable = kehillah_scattered_geonic
-	}
-	else = { remove_variable = kehillah_scattered_geonic }
+	# Only a Gaonate (or a geonic name) is scattered, so it is always
+	# remembered as one (2026-12-15).
+	set_variable = kehillah_scattered_geonic
 	set_variable = { name = kehillah_scattered_fame value = var:kehillah_academy_fame }
 	if = {
 		limit = { exists = var:kehillah_academy_last_seat }
@@ -330,6 +356,8 @@ kehillah_academy_yearly_effect = {
 		list = kehillah_academies_forgotten
 		kehillah_academy_clear_scattered_record_effect = yes
 	}
+	# 2026-12-15 (14.11): the Gaonates by name.
+	kehillah_gaonate_by_name_yearly_effect = yes
 }
 
 
@@ -490,4 +518,145 @@ kehillah_gaonate_seed_one_effect = {
 		}
 		debug_log = "KEHILLAH_ACADEMY: a historical Gaonate seeded as fallen ($KEY$)"
 	}
+}
+
+# =====================================================================
+# GAONATES BY NAME -- 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md
+# 14.11). Replaces Proclaim and Restore a Gaonate (retired decisions).
+# =====================================================================
+
+# Yearly (kehillah_academy_yearly_effect).
+# 1. A community holding one of the three names: its seat is filled when
+#    it has a Metivta and a rabbi leads it; it stands vacant otherwise. A
+#    geonic mark on any other academy (an old save's proclaimed Gaonate)
+#    lapses.
+# 2. A fallen name is taken up by a community whose seat would be filled,
+#    at the site or near it: the one in the site's own county first.
+kehillah_gaonate_by_name_yearly_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			OR = {
+				has_variable = kehillah_yeshiva_geonic
+				kehillah_title_holds_geonic_name_trigger = yes
+			}
+		}
+		add_to_list = kehillah_gaonate_named_seats
+	}
+	every_in_list = {
+		list = kehillah_gaonate_named_seats
+		save_scope_as = kehillah_gaonate_seat_title
+		holder = {
+			if = {
+				limit = {
+					scope:kehillah_gaonate_seat_title = {
+						kehillah_title_holds_geonic_name_trigger = yes
+						NOT = { has_variable = kehillah_yeshiva_geonic }
+					}
+					kehillah_gaonate_seat_filled_trigger = yes
+				}
+				kehillah_gaonate_recognise_effect = yes
+			}
+			else_if = {
+				limit = {
+					scope:kehillah_gaonate_seat_title = { has_variable = kehillah_yeshiva_geonic }
+					OR = {
+						scope:kehillah_gaonate_seat_title = {
+							NOT = { kehillah_title_holds_geonic_name_trigger = yes }
+						}
+						NOT = { kehillah_gaonate_seat_filled_trigger = yes }
+					}
+				}
+				kehillah_gaonate_vacate_effect = yes
+			}
+		}
+	}
+	every_in_global_list = {
+		variable = kehillah_scattered_academies
+		limit = { kehillah_scattered_geonic_name_trigger = yes }
+		add_to_list = kehillah_gaonate_fallen_names
+	}
+	every_in_list = {
+		list = kehillah_gaonate_fallen_names
+		save_scope_as = kehillah_gaonate_offer
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = { kehillah_gaonate_may_take_up_trigger = yes }
+			}
+			order_by = kehillah_gaonate_take_up_order_value
+			holder = { save_scope_as = kehillah_gaonate_taker }
+		}
+		if = {
+			limit = { exists = scope:kehillah_gaonate_taker }
+			scope:kehillah_gaonate_taker = {
+				kehillah_gaonate_restore_effect = yes
+				if = {
+					limit = { is_ai = no }
+					trigger_event = kehillah_gaonate_name.0001
+				}
+			}
+		}
+		clear_saved_scope = kehillah_gaonate_taker
+		clear_saved_scope = kehillah_gaonate_offer
+	}
+}
+
+# Scope: a Kehillah leader whose community holds a geonic name and whose
+# seat is now filled. He is its Gaon.
+kehillah_gaonate_recognise_effect = {
+	save_scope_as = kehillah_gaonate_founder
+	primary_title = {
+		set_variable = kehillah_yeshiva_geonic
+		save_scope_as = kehillah_news_title
+	}
+	kehillah_gaonate_after_change_effect = yes
+	kehillah_gaonate_tell_faith_effect = {
+		TITLE = kehillah_news_gaonate_recognised_t
+		DESC = kehillah_news_gaonate_recognised_d
+	}
+	if = {
+		limit = { is_ai = no }
+		trigger_event = kehillah_gaonate_name.0001
+	}
+	debug_log = "KEHILLAH_ACADEMY: a geonic seat filled"
+	debug_log_scopes = yes
+}
+
+# Scope: a Kehillah leader whose Gaonate's seat is no longer filled (a lay
+# leader, the Metivta lost) or whose academy carries no geonic name. The
+# name stays with the community; the seat stands vacant.
+kehillah_gaonate_vacate_effect = {
+	save_scope_as = kehillah_gaonate_founder
+	primary_title = {
+		remove_variable = kehillah_yeshiva_geonic
+		save_scope_as = kehillah_news_title
+	}
+	# A Gaon's office bound to this academy lapses to merit, as when a
+	# Gaonate falls (kehillah_academy_scatter_geonic_effect).
+	if = {
+		limit = {
+			exists = global_var:kehillah_gaonate_office_academy
+			global_var:kehillah_gaonate_office_academy = scope:kehillah_news_title
+		}
+		remove_global_variable = kehillah_gaonate_office_academy
+		kehillah_gaonate_set_mode_effect = yes
+	}
+	kehillah_update_leader_flavor_effect = yes
+	kehillah_academy_mirror_effect = yes
+	if = {
+		limit = { scope:kehillah_news_title = { kehillah_title_holds_geonic_name_trigger = yes } }
+		kehillah_gaonate_tell_faith_effect = {
+			TITLE = kehillah_news_gaonate_vacant_t
+			DESC = kehillah_news_gaonate_vacant_d
+		}
+		if = {
+			limit = { is_ai = no }
+			trigger_event = kehillah_gaonate_name.0002
+		}
+	}
+	debug_log = "KEHILLAH_ACADEMY: a geonic seat stands vacant"
+	debug_log_scopes = yes
 }
