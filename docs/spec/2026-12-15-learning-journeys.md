@@ -857,3 +857,79 @@ This replaces the Baghdad (Pumbedita) row of 14.4's start table:
 |---|---|---|---|
 | 1066 | Sura (Kufa), Pumbedita (Anbar) | Yeshiva | fallen Gaonate, seat vacant |
 | 1066 | Baghdad | Yeshiva | no |
+
+### 14.11 Gaonates by name: no decisions (Daniel's questions, 2026-12-15)
+
+This section supersedes 12.5's "highest-fame Metivta gets the open seat" and 14.4's grandfathering
+rule.
+
+**The problem.** With seats open to any Metivta, a community far from Babylonia could take a seat
+before Sura or Pumbedita rebuild. Historically the Gaonate was never a rank any great yeshiva could
+reach. It belonged to three named academies: Sura, Pumbedita and the Land of Israel.
+
+**Rule: a Gaonate is one of the three named academies, recognised automatically.**
+- **The seats are the names:** Sura, Pumbedita (the Babylonian tradition) and Eretz Yisrael (the
+  Palestinian). No other community becomes a Gaonate. This gives 12.5's two-plus-one with no seat
+  counting.
+- **A community holds a name** by founding or keeping its academy there, or by carrying the name
+  onward. The existing academy-name machinery (2026-12-05-yeshiva-academies-and-reach.md, section
+  3) records a fallen academy on its county, and lets a community in the same county or nearby
+  take up the name. That is how Sura and Pumbedita move to Baghdad in play.
+- **The name becomes a living Gaonate when:**
+  - its community has a **Metivta**;
+  - its leader is a **qualified rabbi of a Rabbanite rite**. A lay leader leaves the seat vacant
+    until a rabbi leads.
+- **The check** runs on the yearly academy pulse, with an event to the community and a notice to
+  the Jewish world.
+- **When the conditions lapse,** the name falls again, as now.
+- **Taking up a fallen name** stays a quiet step: an event, not a decision with a price, for a
+  community with a Metivta within range of the fallen site. Of all such communities, the one in
+  the site's own county is preferred, as now.
+
+**Retire both decisions:** `kehillah_create_gaonate_decision` (Proclaim a Gaonate) and
+`kehillah_restore_gaonate_decision` (Restore a Gaonate). Grandfathering (14.4) is no longer
+needed: Jerusalem has a Metivta, and fallen names can be restored.
+
+**Succession weight.** Today nothing in the candidacy values weights a geonic seat. A Gaonate
+holder only counts as a "great rabbi" when standing elsewhere (`kehillah_cand_great_rabbi_trigger`).
+**Proposal:**
+- in a community that holds a geonic name, the rabbi track terms of a candidate's score
+  (`kehillah_candidacy_values.txt`) **count double**;
+- a candidate without the Rabbi trait takes a penalty there.
+
+This keeps the Gaonate in rabbis' hands through normal succession. It is a change in the
+succession area, so it needs a live playtest.
+
+**Note on names.** The head-of-rite title `d_kehillah_gaonate` is a different thing (see the comment
+in `kehillah_academy_decisions.txt`). This section is about academies only.
+
+### 14.12 Starts, the Kallah and fame balance
+
+**Starting Gaonates:**
+
+| Start | Living Gaonates | Fallen, restorable |
+|---|---|---|
+| 867 | Sura, Pumbedita (Metivtot) | -- |
+| 1066 | Eretz Yisrael at Jerusalem (Metivta) | Sura (Kufa), Pumbedita (Anbar) |
+| 1178 | Baghdad (Samuel ben Eli's academy, Metivta) | Sura, Eretz Yisrael |
+
+**1178 is not three living Metivtot.**
+- Samuel ben Eli's Baghdad academy is the one Babylonian Gaonate well attested then; the
+  existing 1178 setup already marks only Baghdad geonic.
+- The Palestinian academy had left Jerusalem (1071) for Tyre and then Fustat, and had faded by the
+  twelfth century.
+- The seeds already leave Sura and Eretz Yisrael restorable in 1178.
+
+**Jerusalem in 1066: a Metivta.** Daniel agreed.
+
+**The Kallah: Babylonian only.** The kallah months were a Babylonian institution.
+- **Limit the Kallah** to Gaonates of the Babylonian tradition (Sura and Pumbedita).
+- **The Palestinian academy's own gathering** was the assembly on the Mount of Olives at Hoshana
+  Rabbah. There the academy proclaimed the year's calendar, announced the titles it conferred, and
+  pronounced its bans. A later slice can make it a variant of the same activity, with its own
+  phases and its own date (Sukkot). Until then, Jerusalem holds neither.
+
+**Fame balance.** Probably off. One term of ordinations gave +29 in an earlier test (V29), and
+decay is only 1-2 a quarter. Retune it in slice 1, against the new gates. Proposal: reuse the old
+tier lines as the gates, **Academy at fame 80, Metivta at 140**. Then tune the per-ordination
+gain and the decay so that a strong yeshiva climbs from Yeshiva to Academy in roughly a generation.
