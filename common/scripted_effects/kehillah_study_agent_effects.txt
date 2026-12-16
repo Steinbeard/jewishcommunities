@@ -60,3 +60,156 @@ kehillah_study_add_agent_slots_effect = {
 		}
 	}
 }
+
+# 2026-12-16 (Daniel): agents ON A YESHIVA VISIT. Assigned, not chosen
+# freely: the teacher is the house's rosh yeshiva (or its holder, if he may
+# teach), and the chavruta comes from the teacher's court and the fellow
+# students (kehillah_learn_torah_journey.0030).
+
+# Scope: a kehillah_study_torah scheme. Empties both slots: a slot is emptied
+# by removing it and adding it again.
+kehillah_study_clear_agent_slots_effect = {
+	random_scheme_agent_slot = {
+		limit = { is_agent_slot_type = kehillah_agent_chavruta }
+		save_scope_as = kehillah_study_old_chavruta_slot
+	}
+	random_scheme_agent_slot = {
+		limit = { is_agent_slot_type = kehillah_agent_teacher }
+		save_scope_as = kehillah_study_old_teacher_slot
+	}
+	if = {
+		limit = { exists = scope:kehillah_study_old_chavruta_slot }
+		remove_agent_slot = scope:kehillah_study_old_chavruta_slot
+	}
+	if = {
+		limit = { exists = scope:kehillah_study_old_teacher_slot }
+		remove_agent_slot = scope:kehillah_study_old_teacher_slot
+	}
+	add_agent_slot = kehillah_agent_chavruta
+	add_agent_slot = kehillah_agent_teacher
+	set_variable = kehillah_study_agent_slots
+}
+
+# Scope: the reader. Puts $AGENT$ in his study scheme's empty $SLOT$ slot,
+# if he may sit there.
+kehillah_study_force_agent_effect = {
+	random_scheme = {
+		type = kehillah_study_torah
+		random_scheme_agent_slot = {
+			limit = {
+				is_agent_slot_type = $SLOT$
+				is_filled = no
+			}
+			save_scope_as = kehillah_force_$SLOT$
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_force_$SLOT$
+			$AGENT$ = { is_valid_as_agent_in_slot = scope:kehillah_force_$SLOT$ }
+		}
+		$AGENT$ = {
+			force_add_to_agent_slot = {
+				agent_slot = scope:kehillah_force_$SLOT$
+				days = kehillah_visit_agent_days
+			}
+		}
+	}
+}
+
+# Scope: the reader, at the library he is visiting (var:kehillah_study_library).
+# Saves scope:kehillah_visit_teacher and up to three candidate chavrutas,
+# scope:kehillah_visit_fellow_1..3, the first the teacher's own pick.
+kehillah_visit_find_agents_effect = {
+	save_scope_as = kehillah_visit_reader
+	var:kehillah_study_library.holder ?= {
+		save_scope_as = kehillah_visit_host
+		kehillah_save_rosh_yeshiva_effect = yes
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_rosh_yeshiva
+			scope:kehillah_rosh_yeshiva = {
+				NOT = { this = scope:kehillah_visit_reader }
+				kehillah_study_teacher_eligible_trigger = yes
+			}
+		}
+		scope:kehillah_rosh_yeshiva = { save_scope_as = kehillah_visit_teacher }
+	}
+	else_if = {
+		limit = {
+			exists = scope:kehillah_visit_host
+			scope:kehillah_visit_host = {
+				NOT = { this = scope:kehillah_visit_reader }
+				kehillah_study_teacher_eligible_trigger = yes
+			}
+		}
+		scope:kehillah_visit_host = { save_scope_as = kehillah_visit_teacher }
+	}
+	# The pool: the host's court and guests, and the yeshiva's students.
+	if = {
+		limit = { exists = scope:kehillah_visit_host }
+		scope:kehillah_visit_host = {
+			every_courtier = { add_to_temporary_list = kehillah_visit_pool }
+			every_pool_guest = { add_to_temporary_list = kehillah_visit_pool }
+		}
+	}
+	var:kehillah_study_library ?= {
+		every_in_list = {
+			variable = kehillah_yeshiva_students
+			limit = { NOT = { is_in_list = kehillah_visit_pool } }
+			add_to_temporary_list = kehillah_visit_pool
+		}
+	}
+	ordered_in_list = {
+		list = kehillah_visit_pool
+		limit = { kehillah_visit_fellow_trigger = yes }
+		order_by = kehillah_visit_fellow_score_value
+		position = 0
+		check_range_bounds = no
+		save_scope_as = kehillah_visit_fellow_1
+	}
+	ordered_in_list = {
+		list = kehillah_visit_pool
+		limit = { kehillah_visit_fellow_trigger = yes }
+		order_by = kehillah_visit_fellow_score_value
+		position = 1
+		check_range_bounds = no
+		save_scope_as = kehillah_visit_fellow_2
+	}
+	ordered_in_list = {
+		list = kehillah_visit_pool
+		limit = { kehillah_visit_fellow_trigger = yes }
+		order_by = kehillah_visit_fellow_score_value
+		position = 2
+		check_range_bounds = no
+		save_scope_as = kehillah_visit_fellow_3
+	}
+}
+
+# Scope: the visitor, as the visit ends (the activity's on_complete and
+# on_invalidated). The visit's shorter phases, its library and the agents it
+# assigned go; the course goes on at home, where he chooses his own.
+kehillah_visit_leave_effect = {
+	if = {
+		limit = { has_character_modifier = kehillah_visit_study_modifier }
+		remove_character_modifier = kehillah_visit_study_modifier
+	}
+	if = {
+		limit = {
+			exists = var:kehillah_visit_library
+			var:kehillah_study_library ?= var:kehillah_visit_library
+		}
+		remove_variable = kehillah_study_library
+	}
+	remove_variable = kehillah_visit_library
+	if = {
+		limit = { has_variable = kehillah_visit_agents }
+		remove_variable = kehillah_visit_agents
+		every_scheme = {
+			type = kehillah_study_torah
+			kehillah_study_clear_agent_slots_effect = yes
+		}
+		remove_variable = kehillah_study_teacher_agent
+	}
+}

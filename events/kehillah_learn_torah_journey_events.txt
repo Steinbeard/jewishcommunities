@@ -847,3 +847,254 @@ kehillah_learn_torah_journey.0020 = {
 		remove_variable = kehillah_maskil_visits
 	}
 }
+
+# ---------------------------------------------------------------------
+# kehillah_learn_torah_journey.0008 -- A COURSE AT THIS HOUSE (hidden)
+# 2026-12-16 (Daniel: "cleanly incorporate the schemes into the yeshiva
+# visit"). A player's study choice on a book visit (kehillah_journey_study_
+# work_effect) starts or turns his study scheme to that work, read from this
+# library, with the visit's shorter phases (kehillah_visit_study_modifier).
+# The visit lasts until he finishes it and goes home (kehillah_study_
+# torah.0001.go_home) or the ceiling. Root = the visitor; scope:kehillah_
+# journey_destination_title the library, from the arrival chain.
+# ---------------------------------------------------------------------
+
+kehillah_learn_torah_journey.0008 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = { exists = scope:kehillah_journey_destination_title }
+			set_variable = { name = kehillah_study_library value = scope:kehillah_journey_destination_title }
+			set_variable = { name = kehillah_visit_library value = scope:kehillah_journey_destination_title }
+		}
+		kehillah_journey_set_work_id_effect = yes
+		remove_variable = kehillah_journey_studied_work
+		remove_variable = kehillah_study_choose_later
+		if = {
+			limit = { NOT = { any_scheme = { type = kehillah_study_torah } } }
+			start_scheme = { type = kehillah_study_torah target_character = root }
+		}
+		else = {
+			every_scheme = {
+				type = kehillah_study_torah
+				reset_scheme_progress = yes
+			}
+		}
+		kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+		kehillah_study_sync_current_work_effect = yes
+		if = {
+			limit = { NOT = { has_character_modifier = kehillah_visit_study_modifier } }
+			add_character_modifier = kehillah_visit_study_modifier
+		}
+		# A Karaite teacher may still name a Karaite visitor maskil.
+		kehillah_journey_maskil_check_effect = yes
+		trigger_event = { id = kehillah_learn_torah_journey.0030 days = 1 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# kehillah_learn_torah_journey.0030 -- TEACHER AND CHAVRUTA
+# 2026-12-16 (Daniel: "on a yeshiva activity it's assigned and from your
+# teacher and fellow students"). On a Yeshiva Visit the study scheme's agents
+# are assigned here: the house's rosh yeshiva teaches you, and you sit with
+# a fellow student. On a term, the rosh pairs you; on a book visit you choose
+# among the readers at the tables. Opens the text after (.0002).
+# Root = the visitor, his course already begun at this library.
+# ---------------------------------------------------------------------
+
+kehillah_learn_torah_journey.0030 = {
+	type = character_event
+	title = kehillah_learn_torah_journey.0030.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					has_character_modifier = kehillah_yeshiva_benches_modifier
+					exists = scope:kehillah_visit_teacher
+					exists = scope:kehillah_visit_fellow_1
+				}
+				desc = kehillah_learn_torah_journey.0030.desc_term
+			}
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_visit_teacher
+					exists = scope:kehillah_visit_fellow_1
+				}
+				desc = kehillah_learn_torah_journey.0030.desc_book
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_teacher }
+				desc = kehillah_learn_torah_journey.0030.desc_teacher_only
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_fellow_1 }
+				desc = kehillah_learn_torah_journey.0030.desc_fellows_only
+			}
+			desc = kehillah_learn_torah_journey.0030.desc_alone
+		}
+	}
+	theme = learning
+
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kehillah_visit_teacher
+		animation = personality_rational
+		trigger = { exists = scope:kehillah_visit_teacher }
+	}
+	lower_left_portrait = {
+		character = scope:kehillah_visit_fellow_1
+		trigger = { exists = scope:kehillah_visit_fellow_1 }
+	}
+	lower_center_portrait = {
+		character = scope:kehillah_visit_fellow_2
+		trigger = {
+			exists = scope:kehillah_visit_fellow_2
+			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
+		}
+	}
+	lower_right_portrait = {
+		character = scope:kehillah_visit_fellow_3
+		trigger = {
+			exists = scope:kehillah_visit_fellow_3
+			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
+		}
+	}
+
+	trigger = {
+		is_ai = no
+		any_scheme = { type = kehillah_study_torah }
+	}
+
+	immediate = {
+		random_scheme = {
+			type = kehillah_study_torah
+			kehillah_study_clear_agent_slots_effect = yes
+		}
+		set_variable = kehillah_visit_agents
+		kehillah_visit_find_agents_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_teacher }
+			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher }
+		}
+	}
+
+	# The first: on a term, the rosh's own pairing.
+	option = {
+		name = kehillah_learn_torah_journey.0030.a
+		trigger = { exists = scope:kehillah_visit_fellow_1 }
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta }
+	}
+	option = {
+		name = kehillah_learn_torah_journey.0030.b
+		trigger = {
+			exists = scope:kehillah_visit_fellow_2
+			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
+		}
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_2 SLOT = kehillah_agent_chavruta }
+	}
+	option = {
+		name = kehillah_learn_torah_journey.0030.c
+		trigger = {
+			exists = scope:kehillah_visit_fellow_3
+			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
+		}
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_3 SLOT = kehillah_agent_chavruta }
+	}
+	option = {
+		name = kehillah_learn_torah_journey.0030.alone
+		custom_tooltip = kehillah_learn_torah_journey.0030.alone_tt
+	}
+
+	after = {
+		random_scheme = {
+			type = kehillah_study_torah
+			save_scope_as = scheme
+		}
+		if = {
+			limit = { exists = scope:scheme }
+			kehillah_study_sync_agents_effect = yes
+		}
+		kehillah_study_open_course_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# kehillah_learn_torah_journey.0031 -- THE NEXT BOOK, FROM YOUR TEACHER
+# 2026-12-16 (Daniel: "your teacher tells you what to study"). A student on
+# his yeshiva's benches finishes a book; instead of choosing from the shelf
+# (kehillah_study_torah.0001), the teacher in his scheme sets the next one
+# from the yeshiva's library. Fired from the scheme's on_phase_completed.
+# ---------------------------------------------------------------------
+
+kehillah_learn_torah_journey.0031 = {
+	type = character_event
+	title = kehillah_learn_torah_journey.0031.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = kehillah_study_current_work_id }
+				desc = kehillah_learn_torah_journey.0031.desc
+			}
+			desc = kehillah_learn_torah_journey.0031.desc_none
+		}
+	}
+	theme = learning
+
+	left_portrait = {
+		character = scope:kehillah_visit_teacher
+		animation = personality_rational
+		trigger = { exists = scope:kehillah_visit_teacher }
+	}
+	right_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	immediate = {
+		var:kehillah_study_teacher_agent ?= { save_scope_as = kehillah_visit_teacher }
+		kehillah_study_torah_clear_offers_effect = yes
+		kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+		remove_variable = kehillah_study_current_work_id
+		if = {
+			limit = { exists = scope:kehillah_study_torah_library }
+			hidden_effect = {
+				kehillah_study_torah_pick_next_work_effect = { LIBRARY = scope:kehillah_study_torah_library }
+			}
+		}
+		kehillah_study_sync_current_work_effect = yes
+	}
+
+	option = {
+		name = kehillah_learn_torah_journey.0031.a
+		trigger = { has_variable = kehillah_study_current_work_id }
+		kehillah_study_torah_rewards_tt_effect = yes
+		remove_variable = kehillah_study_choose_later
+	}
+	# Nothing left on these shelves for him: the course ends, as at home.
+	option = {
+		name = kehillah_learn_torah_journey.0031.none
+		trigger = { NOT = { has_variable = kehillah_study_current_work_id } }
+		kehillah_study_torah_rewards_tt_effect = yes
+		remove_variable = kehillah_study_choose_later
+		random_scheme = {
+			type = kehillah_study_torah
+			end_scheme = yes
+		}
+	}
+
+	after = {
+		remove_variable = kehillah_study_learned_method
+		if = {
+			limit = {
+				has_variable = kehillah_study_current_work_id
+				kehillah_current_reading_has_choice_trigger = yes
+			}
+			kehillah_study_open_course_effect = yes
+		}
+	}
+}

@@ -55,6 +55,49 @@ class StudyAgents(unittest.TestCase):
                     "kehillah_agent_teacher", "kehillah_agent_teacher_i", "kehillah_agent_teacher_desc"):
             self.assertRegex(loc, rf"(?m)^ {key}:0 ")
 
+    def test_book_visit_runs_scheme_for_players(self):
+        eff = read("common/scripted_effects/kehillah_library_journey_effects.txt")
+        block = eff[eff.index("kehillah_journey_study_work_effect = {"):]
+        block = block[:block.index("\n}\n")]
+        self.assertIn("kehillah_visit_runs_scheme_trigger = yes", block)
+        self.assertIn("kehillah_learn_torah_journey.0008", block)
+        self.assertIn("kehillah_learn_torah_journey.0007", block)
+        ev = read("events/kehillah_learn_torah_journey_events.txt")
+        e8 = ev[ev.index("kehillah_learn_torah_journey.0008 = {"):ev.index("kehillah_learn_torah_journey.0030 = {")]
+        for part in ("kehillah_journey_set_work_id_effect = yes", "start_scheme", "kehillah_visit_study_modifier",
+                     "kehillah_learn_torah_journey.0030"):
+            self.assertIn(part, e8)
+        gen = read("common/scripted_effects/kehillah_library_journey_generated_effects.txt")
+        self.assertIn("kehillah_journey_set_work_id_effect = {", gen)
+
+    def test_visit_ids_match_the_shelf(self):
+        gen = read("common/scripted_effects/kehillah_library_journey_generated_effects.txt")
+        block = gen[gen.index("kehillah_journey_set_work_id_effect = {"):]
+        ids = dict(re.findall(r"flag:(work_\w+) \}\n\t\tset_variable = \{ name = kehillah_study_current_work_id value = (\d+) \}", block.replace("\r", "")))
+        gui = read("common/scripted_guis/kehillah_library_study_gui.txt")
+        shelf = dict(re.findall(r"kehillah_lib_study_(work_\w+) = \{[\s\S]*?WORK_ID = (\d+)", gui))
+        self.assertGreater(len(ids), 20)
+        for work, i in shelf.items():
+            if work in ids:
+                self.assertEqual(ids[work], i, work)
+
+    def test_visit_assigns_agents_and_term_teacher_sets_book(self):
+        ev = read("events/kehillah_learn_torah_journey_events.txt")
+        e30 = ev[ev.index("kehillah_learn_torah_journey.0030 = {"):ev.index("kehillah_learn_torah_journey.0031 = {")]
+        self.assertIn("kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher }", e30)
+        self.assertIn("kehillah_study_open_course_effect = yes", e30)
+        sch = read("common/schemes/scheme_types/kehillah_study_torah_scheme.txt")
+        self.assertIn("kehillah_visit_teacher_sets_book_trigger = yes", sch)
+        yes = read("common/scripted_effects/kehillah_yeshiva_effects.txt")
+        self.assertIn("id = kehillah_learn_torah_journey.0030 days = 1", yes)
+
+    def test_visit_end_clears(self):
+        act = read("common/activities/activity_types/kehillah_learn_torah_journey.txt")
+        self.assertEqual(act.count("kehillah_visit_leave_effect = yes"), 2)
+        self.assertIn("days = kehillah_visit_book_ceiling_days", act)
+        ev = read("events/kehillah_study_torah_events.txt")
+        self.assertIn("name = kehillah_study_torah.0001.go_home", ev)
+
 
 if __name__ == "__main__":
     unittest.main()

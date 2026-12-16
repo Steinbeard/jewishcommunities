@@ -3448,6 +3448,20 @@ def write_journey_effects(order, works):
         "\tremove_variable = kehillah_reading_visit_library",
         "}",
         "",
+        "# 2026-12-16 (Daniel: the study scheme on a Yeshiva Visit): the scheme's",
+        "# numeric id for the work in kehillah_journey_studied_work. Scope: the traveller.",
+        "kehillah_journey_set_work_id_effect = {",
+    ]
+    for i, f in enumerate(order, start=1):
+        out += [
+            f"\t{'if' if i == 1 else 'else_if'} = {{",
+            f"\t\tlimit = {{ var:kehillah_journey_studied_work ?= flag:{f} }}",
+            f"\t\tset_variable = {{ name = kehillah_study_current_work_id value = {i} }}",
+            "\t}",
+        ]
+    out += [
+        "}",
+        "",
         "# Rebuild the traveller's list of works worth a journey: held by another",
         "# library and not yet mastered; works his own library lacks go on the",
         "# priority list. Scope: the traveller.",
