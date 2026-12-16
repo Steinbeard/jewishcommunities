@@ -1,4 +1,5 @@
-**Status:** PROPOSAL, 2026-12-15. Nothing here is built. Written at Daniel's request ("Write the
+**Status:** PROPOSAL, 2026-12-15, revised the same day after Daniel's answers (section 12 supersedes
+the named parts of sections 3, 5, 6 and 7). Nothing here is built. Written at Daniel's request ("Write the
 spec") after a design conversation the same day. It extends
 [Teachers and she'elot](2026-12-15-teachers-and-sheelot.md), whose students and teachers it
 supplies. Once built, it **replaces three systems**:
@@ -240,14 +241,236 @@ No migration:
 
 Before slice 1, a Sonnet agent should run the current Yeshiva Visit and Study at a Yeshiva in
 game against the study rework, and note what works and what is rough. That is a free-standing
-check; it does not block writing this spec.
+check; it does not block writing this spec. **Dropped 2026-12-15 (section 12.8).**
 
-## 11. Open questions for Daniel
+## 11. Open questions for Daniel (answered 2026-12-15, see section 12)
 
-1. **The activity's name.** "Go Up to Learn" (*la'alot*), or keep "Yeshiva Visit"?
-2. **Zman length.** 5-6 months, or tie it to the calendar (Tishrei to Nisan, Nisan to Elul)?
-3. **Who may teach without semicha.** May a learned layman take students for Torah reading (the
-   Cheder tier) without semicha, while semicha is needed to teach Talmud and to ordain?
-4. **The muvhak count.** Is 3-5 right, and should it grow with the yeshiva tier?
-5. **A leader studying abroad for years.** Should a regency that runs long enough make the
-   community restless (Stability falling), or call him home with an event?
+1. The activity's name. **Keep "Yeshiva Visit".**
+2. Zman length. **Two terms a year on the calendar, joined as a cohort.**
+3. Teaching without semicha. **A layman teaches the Cheder; a yeshiva needs a rabbi** (12.3).
+4. The muvhak count. **3-5 to start; renamed** (12.6).
+5. A leader away for years. **Answered by vanilla's own power swing** (12.7).
+
+## 12. Revision after Daniel's answers (2026-12-15)
+
+This section supersedes the named parts of sections 3, 5, 6 and 7 where they differ.
+
+### 12.1 The name
+
+The activity stays the **Yeshiva Visit**. "Go Up to Learn" is dropped.
+
+### 12.2 Terms and cohorts (replaces the zman length in section 3)
+
+Daniel: "a zman fitting the Jewish calendar ... with 2 semesters a year ... You'd travel and join a
+cohort for the semester."
+
+**Two terms a year.** Dates use Gregorian month approximations, the way the holiday system already
+places the festivals:
+
+| Term | Hebrew months | About |
+|---|---|---|
+| **Winter zman** | Cheshvan to Shevat | November to February |
+| *Adar kallah* | Adar | March |
+| **Summer zman** | Iyar to Tammuz | May to July |
+| *Elul kallah* | Elul | August to September |
+
+**The gaps are the kallah months.** This is historical: in Babylonia the academies filled in Adar
+and Elul, between the terms, with men who worked the rest of the year. A Gaon's Kallah (12.5)
+falls in those months, so it never competes with a term.
+
+**Joining a term:**
+- A player plans the visit any time. He travels to arrive before the term opens, and stays to its
+  end.
+- Everyone who arrives for the same term is **one cohort**. The cohort gives the chavruta,
+  dispute and newcomer events their cast (the existing study pool, `kehillah_study_peers_trigger`).
+- Arriving after the term has opened is allowed, but the late student misses its first events.
+
+**How long each kind of student stays:**
+- **The player:** one term at a time. At its end, an event asks whether to stay for the next.
+- **AI and courtier students:** several terms. A talmid usually stays two to four years before
+  semicha, so the benches are never empty.
+- **Semicha:** the same rule for everyone, enough terms **and** enough depth (section 6.4). The
+  player gets there faster because he chooses how he studies, through the study events; AI
+  students simply stay longer.
+
+**Long stays as guests.** An AI student staying for years should not hold a travel activity that
+long. He moves to the teacher's court as a **guest** (vanilla's guest system) and stays on the
+roll. Only the player and short visits use the activity itself. This keeps the number of live
+activities small.
+
+### 12.3 Who teaches: history and mechanics (replaces section 6.1)
+
+**History:**
+- In medieval Ashkenaz the cheder's teacher, the **melamed**, was a hired layman. Children learned
+  to read the Torah, then Mishnah, from him.
+- A yeshiva was led by a recognised scholar. In 1066 Ashkenaz had no formal ordination; the
+  *morenu* semicha appears there in the fourteenth century. A head was a rabbi because the
+  communities recognised him.
+- The mod already uses semicha as its mark of that recognition, so the rule below keeps it.
+
+**The rule:**
+- **Cheder:** a learned layman (the existing tutor role) teaches. No semicha is needed.
+- **Beit Midrash and up:** a teacher who takes students for a term needs semicha.
+- **A Rabbanite community with no one holding semicha** cannot run terms. Its leader invites a
+  rabbi through the existing **Rabbi Search**.
+
+**The Cheder has no visiting students.** Daniel was right: cheder pupils are the community's own
+children. It is never a Yeshiva Visit destination. It improves the education of the community's
+children (the tutor), as it does now.
+
+### 12.4 Destinations by tier (replaces section 6.2)
+
+The host community's quarter is the destination, and its tier sets what it offers:
+
+| Tier | Book visit | Terms with a teacher | Who comes |
+|---|---|---|---|
+| Cheder | no | no | the community's children only |
+| Beit Midrash | yes: its library | yes, if a rabbi with semicha teaches | the community and its near neighbours |
+| Yeshiva | yes | yes | nearby communities |
+| Academy | yes | yes | several lands |
+| Metivta | yes | yes | the whole Jewish world |
+
+**What a higher tier gives a student.** Each item shows in the planner as a reason to pick this
+destination:
+- **Shiur quality:** a factor in the study chance breakdown, in the same group as the teacher line
+  (for example "The benches of an Academy"). Small at Beit Midrash, larger at each tier.
+- **A bigger cohort:** more peers, so chavruta and dispute events are more likely.
+- **Reach:** where students come from.
+- **More teachers:** the yeshiva's heads of rows teach alongside the rosh yeshiva, so a student can
+  find a teacher with depth in the book he wants.
+
+The library's own books stay with the library, not the tier.
+
+**What it gives the host:** a higher student cap, and more Greatness from his students and
+alumni (the existing yeshiva fame).
+
+**AI destination choice** weighs the same things the planner shows the player: tier, teacher
+quality and books held, against distance.
+
+### 12.5 Karaites, the Kallah and the Gaon
+
+**Karaites (the Baalei ha-Miqra rite):**
+- Karaites have no semicha and no Talmud course, so for them the Yeshiva Visit has only the
+  **book** intent.
+- Lay teachers are allowed at every tier.
+- The building line and its catchment apply as for Rabbanites, with no Gaon at the top.
+
+**The Kallah stays its own activity.** It is built and live-tested. It is the Gaon's assembly in
+the kallah months between terms, and it draws far more guests than any term. A student studying
+for a term at a Metivta is invited to its Kallah as one of "the academy's disciples" (an existing
+invitation rule). The Kallah is not flipped into a visit.
+
+**The Gaon: recognition by the Metivta.**
+- **Today** the Gaonate is a decision: an Illustrious yeshiva held for ten years, a head learned in
+  two tracks, a Flourishing community, and a cap of `kehillah_gaonate_max_living` (3) living
+  Gaonates per faith.
+- **Daniel's proposal,** which I agree with:
+  - **A Metivta is required.**
+  - **The head is Rabbanite.**
+  - **Seats are limited by tradition:**
+    - **two** for the Babylonian Talmud tradition: Minhag Ashkenaz, Minhag Sepharad and the
+      base Rabbanite rite (historically Sura and Pumbedita);
+    - **one** for Minhag Yerushalmi (historically the Palestinian Gaon).
+- **How it happens:**
+  - When a seat is open, the Metivta of that tradition with the highest fame gets an event: the
+    communities write to its head as Gaon.
+  - The recognition stays with the academy. Whoever heads it is the Gaon.
+  - An academy that drops below Metivta loses the mark at the next yearly check.
+  - Restoring a fallen Gaonate (Sura, Pumbedita) stays as the decision it is now, and takes
+    priority for an open seat.
+- **Why this works:** the seats bound it, so the late game cannot fill with Gaonim, and the
+  Metivta becomes the visible goal of the building line.
+- **Before building:** read the Exilarchate redesign (2026-12-06-exilarchate-and-geonim.md,
+  section 11). Its electors are "the rabbi leaders of the two greatest yeshivot" near the seat. Check
+  how the Gaon decisions feed it, and keep the electors working.
+
+### 12.6 Principal disciples (replaces the naming in 6.3)
+
+**The name.** *Talmid muvhak* is a real Talmudic term (Bava Metzia 33a: the teacher from whom
+one learned most of his wisdom), but it is obscure to most players. Proposal:
+- the relation on the teacher's side is **Disciple**; everyone else on the roll is a **Student**;
+- the term *talmid muvhak* appears in the Disciple tooltip as the concept behind it.
+
+**The student's side.** Daniel: "From a student perspective it should probably look like the same
+relationship." A disciple and a student both see their teacher as **Teacher**. The difference shows
+only on the teacher's side.
+
+**Events and notifications:**
+- **The teacher:**
+  - with a **Disciple**: full events, including the she'elot he sends and his milestones (semicha,
+    first teshuvah, a book he writes);
+  - with any other **Student**: a side notification, filterable, as vanilla's message settings
+    allow.
+- **The student:** the same events whether he is a disciple or not. The player as a student is
+  never told he is "only" on the roll.
+
+**The count** starts at 3-5 for balancing. Whether it grows with the yeshiva tier is decided after
+play.
+
+### 12.7 The regency: what vanilla already does (adds to section 5)
+
+Read from vanilla, 2026-12-15:
+
+**Vanilla never starts a regency for a Kehillah leader by itself.**
+- Its automatic travel regency (`diarchy.0002`, fired from the travel start on_action) checks
+  `basic_eligible_for_diarchy_trigger`.
+- That trigger needs `is_landed_or_landless_administrative_or_theocratic`.
+- A Kehillah leader is landless and not administrative, a republic or a theocracy, so he fails it.
+  A regency happens only when our script starts one.
+
+**It ends on return.** On travel's end vanilla fires `diarchy.0112`, which dismisses a temporary
+regency through `liege_dismiss_temporary_regency_interaction` when it can. Our own type needs its
+own end, from the activity.
+
+**Takeover by the power swing is slow.**
+- The swing moves toward the type's balance at `DIARCHY_MONTHLY_POWER_CHANGE` = 0.25 a month.
+  For `temporary_regency` that balance is 100.
+- A term (about 4 months) moves it about 1 point, and two years about 6.
+- Diarch Imprison unlocks at 33, about 11 years of absence; Entrench Regency at 100, about
+  33 years.
+- Absence alone is not a takeover risk.
+
+**The real risks:**
+- **Syphon Treasury unlocks at swing 0.** An AI regent could drain the community's treasury on his
+  first day. Our own type must not have it.
+- **Politicking events.** `on_entered_diarchy` fires for any diarchy type. It runs `diarchy.0101`
+  at 3-9 months, the vizierate politicking cycle at 6-18 months and `vizierate.0501`. Most check
+  their own diarchy types, but each needs checking for a Kehillah.
+
+**Question 5, answered with the swing.** Give `kehillah_acting_parnas` its own power levels,
+reached by staying away:
+
+| Power | About | What happens |
+|---|---|---|
+| 0 | at once | he keeps the peace and hears cases (communal mandates) |
+| 33 | about a year | he acts on his own authority; the council starts writing to the leader |
+| 66 | about two years | an event calls the leader home; ignoring it costs Stability |
+
+The exact timings come from our own `swing_balance` value. There is no Entrench, and no change of
+title. If the leader dies abroad, normal succession runs, and the acting parnas can stand for the
+seat like anyone else.
+
+**Live checks before slice 2:**
+- the diarchy panel behind "Swing the Scales of Power";
+- a month passing with the regency active;
+- `diarchy.0101` and the vizierate events under a Kehillah;
+- opinion modifiers on appointing and dismissing;
+- that the line of succession is unchanged.
+
+### 12.8 Before the rework: no audit of the old activities
+
+Daniel asked whether to spend tokens auditing the current Yeshiva Visit and Study at a Yeshiva.
+**No.** Both are being replaced, so an audit would mostly describe code about to be deleted. This
+drops the audit suggested at the end of section 10.
+
+What slice 1 needs instead:
+1. **The regency live check** (12.7), a short Sonnet probe, before slice 2 rather than slice 1.
+2. **A source read of what slice 1 reuses** (no game needed):
+   - the study pool and cohort triggers;
+   - the received-teaching tracking;
+   - the semicha events;
+   - the Library's other-libraries roster;
+   - how the Kallah sets up a landless venue (`province_filter = domicile_domain`).
+3. **A check that a Kehillah quarter can host a travel activity** for a visitor who is not its
+   leader. The Kallah and the Bet Din already host guests there, so this is likely fine. Confirm it
+   in the first live test of slice 1, not before.
