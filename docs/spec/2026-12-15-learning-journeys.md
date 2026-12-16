@@ -811,3 +811,49 @@ case, its eligibility trigger excludes a Kehillah, so we add the same on our own
 5. **Disciples and students**, with AI students as guests (12.6, 13.5).
 6. **The Gaon by seats, Haver and Alluf** (12.5, 14.5), after Daniel reviews the Kallah.
 7. **The rosh yeshiva** (section 8).
+
+### 14.10 Fame moves both ways; Sura and Pumbedita in 1066 (Daniel's questions, 2026-12-15)
+
+**Fame already goes up and down. Unchanged.**
+- **It rises** with:
+  - ordinations: +3 each (`kehillah_yeshiva_fame_per_ordination`);
+  - alumni taking a Dayyan seat elsewhere: +2;
+  - a Kallah: +15 at its close.
+- **It falls** every quarter: 1 while Stability is Healthy, 2 below it.
+- **What changes is what the fall means:**
+  - the building never drops for lack of fame;
+  - its benches empty;
+  - it cannot climb, or rebuild after a crisis, until fame comes back (14.3).
+
+**The 1066 Babylonian academies: both seats vacant.**
+- **The history:** Sura's line of geonim ended about 1034. Pumbedita's ended within a few years of
+  Hai Gaon's death (1038). No Gaon of either is attested for 1066. The Baghdad academy was revived
+  in the twelfth century (Samuel ben Eli, the 1178 bookmark's Gaon).
+- **Today's build:** the mod already labels both 1066 communities as gameplay liberties
+  (`sura_1066.txt`, Natan of Anbar in `baghdad_1066.txt`). Both carry a living geonic mark at very
+  low fame.
+
+**Proposal:**
+- **Sura and Pumbedita start as Yeshivot (tier 3) without a living geonic mark.** Each holds a
+  **fallen Gaonate** record (`kehillah_scattered_*` on its county), so it is first in line to
+  **Restore a Gaonate**.
+- **Their leaders stay,** as the representative scholars they are now, styled Rav, not Gaon.
+- **Both Babylonian seats (12.5) are open in 1066.** Reviving the Babylonian Gaonate becomes a goal
+  open to Sura, Pumbedita, Baghdad, or anyone with a Metivta, which is how history went.
+- **Jerusalem** stays the one living Gaonate in 1066 (14.4).
+
+**What this touches:**
+- **The Exilarch's electors** are "the two greatest yeshivot" near the seat, read by greatness,
+  not by the geonic mark (2026-12-06-exilarchate-and-geonim.md, 11.1). They are unaffected; this
+  must be checked when building.
+- **The Kallah** needs a Gaon host, so in 1066 only Jerusalem can hold one until a Babylonian seat
+  is filled. This is historically loose: the kallah was a Babylonian institution. It is acceptable
+  as a first pass.
+- **The 867 start keeps both academies** as living Metivtot (Sura, Pumbedita).
+
+This replaces the Baghdad (Pumbedita) row of 14.4's start table:
+
+| Start | Community | Tier | Geonic |
+|---|---|---|---|
+| 1066 | Sura (Kufa), Pumbedita (Anbar) | Yeshiva | fallen Gaonate, seat vacant |
+| 1066 | Baghdad | Yeshiva | no |
