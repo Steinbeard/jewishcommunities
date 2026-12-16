@@ -1,0 +1,62 @@
+﻿# Console-only probes for the regency (2026-12-15,
+# docs/spec/2026-12-15-learning-journeys.md sections 13.6 and 14.8); never
+# called by gameplay. Play a Kehillah leader, then:
+#   event kehillah_regency_debug.1  -- report the leader's power-sharing
+#   event kehillah_regency_debug.2  -- start the regency as a journey or a
+#                                      prison would, then report
+#   event kehillah_regency_debug.3  -- run the end check (ends it if home
+#                                      and free), then report
+namespace = kehillah_regency_debug
+
+kehillah_regency_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_diarchy_type = temporary_regency }
+			debug_log = "kehillah_regency_debug.1: TEMPORARY REGENCY active"
+			diarch ?= { save_scope_as = kehillah_regency_debug_regent }
+		}
+		else_if = {
+			limit = { has_active_diarchy = yes }
+			debug_log = "kehillah_regency_debug.1: another power-sharing is active"
+		}
+		else = { debug_log = "kehillah_regency_debug.1: no regency" }
+		if = {
+			limit = { kehillah_regency_may_start_trigger = yes }
+			debug_log = "kehillah_regency_debug.1: a regency MAY start"
+		}
+		else = { debug_log = "kehillah_regency_debug.1: a regency may not start" }
+		if = {
+			limit = { is_travelling = yes }
+			debug_log = "kehillah_regency_debug.1: travelling"
+		}
+		if = {
+			limit = { is_imprisoned = yes }
+			debug_log = "kehillah_regency_debug.1: imprisoned"
+		}
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_regency_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_regency_may_start_trigger = yes }
+			kehillah_regency_start_effect = yes
+		}
+		else = { debug_log = "kehillah_regency_debug.2: may not start" }
+		trigger_event = kehillah_regency_debug.1
+	}
+}
+
+kehillah_regency_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_regency_end_if_home_effect = yes
+		trigger_event = kehillah_regency_debug.1
+	}
+}

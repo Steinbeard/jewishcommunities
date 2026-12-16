@@ -1,0 +1,65 @@
+﻿# =====================================================================
+# THE REGENCY -- 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md
+# sections 13.6 and 14.8).
+#
+# Vanilla never starts a regency for a Kehillah leader: its travel
+# (diarchy.0002) and prison (diarchy.0001) regencies check
+# basic_eligible_for_diarchy_trigger, which needs a landed, administrative
+# or theocratic ruler. These on_actions do the same for a Kehillah leader,
+# with vanilla's own temporary_regency, and leave vanilla's files alone.
+# Effects: common/scripted_effects/kehillah_regency_effects.txt.
+#
+# The regency ends when the leader is home and free: vanilla's
+# diarchy.0112 dismisses it a day after a completed journey; the checks
+# below also end it after an aborted journey and on release from prison,
+# which vanilla does not (it leaves a landed ruler to dismiss the regent).
+# =====================================================================
+
+# Vanilla code on-action (its own trigger: is_ruler = yes).
+on_travel_plan_start = {
+	on_actions = { kehillah_regency_on_travel_start }
+}
+kehillah_regency_on_travel_start = {
+	trigger = { kehillah_regency_may_start_trigger = yes }
+	effect = {
+		kehillah_regency_start_effect = yes
+		debug_log = "kehillah_regency: a Kehillah leader set out"
+	}
+}
+
+on_travel_plan_complete = {
+	on_actions = { kehillah_regency_on_travel_end }
+}
+on_travel_plan_abort = {
+	on_actions = { kehillah_regency_on_travel_end }
+}
+kehillah_regency_on_travel_end = {
+	trigger = { government_has_flag = government_is_kehillah }
+	# After vanilla's diarchy.0112 (one day): only a regency it left behind.
+	effect = {
+		trigger_event = { id = kehillah_regency.0001 days = 2 }
+	}
+}
+
+# Vanilla code on-action: root is the prisoner.
+on_imprison = {
+	on_actions = { kehillah_regency_on_imprison }
+}
+kehillah_regency_on_imprison = {
+	trigger = { kehillah_regency_may_start_trigger = yes }
+	effect = {
+		kehillah_regency_start_effect = yes
+		debug_log = "kehillah_regency: a Kehillah leader imprisoned"
+	}
+}
+
+# Vanilla code on-action: root is the released character.
+on_release_from_prison = {
+	on_actions = { kehillah_regency_on_release }
+}
+kehillah_regency_on_release = {
+	trigger = { government_has_flag = government_is_kehillah }
+	effect = {
+		trigger_event = { id = kehillah_regency.0001 days = 1 }
+	}
+}
