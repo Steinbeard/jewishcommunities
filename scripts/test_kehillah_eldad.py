@@ -1,0 +1,39 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8-sig")
+
+class EldadStoryTests(unittest.TestCase):
+    def test_story_has_safe_start_and_end(self):
+        effect = read("common/scripted_effects/kehillah_eldad_effects.txt")
+        self.assertIn("NOT = { owns_story_of_type = story_kehillah_eldad }", effect)
+        self.assertIn("NOT = { has_variable = kehillah_eldad_story_finished }", effect)
+        self.assertIn("var:kehillah_eldad_believing_communities >= 3", effect)
+        cycle = read("common/story_cycles/kehillah_eldad_story_cycle.txt")
+        self.assertIn("on_owner_death = { end_story = yes }", cycle)
+        self.assertIn("max = 3", cycle)
+
+    def test_visit_and_outcomes_guard_distinct_communities_and_funds(self):
+        visit = read("events/kehillah_visit_events.txt")
+        self.assertIn("this = character:9001112", visit)
+        self.assertIn("NOT = { has_variable = kehillah_eldad_received }", visit)
+        self.assertIn("NOT = { has_variable = kehillah_eldad_rebuffed }", visit)
+        events = read("events/kehillah_eldad_events.txt")
+        self.assertIn("gold >= 10", events)
+        self.assertIn("pay_short_term_gold = { target = root gold = 10 }", events)
+        self.assertIn("name = kehillah_eldad_rebuffed value = yes years = 2", events)
+        self.assertIn("name = kehillah_eldad_story_finished value = yes", events)
+
+    def test_all_eldad_event_localization_exists(self):
+        import re
+        events = read("events/kehillah_eldad_events.txt") + read("events/kehillah_visit_events.txt")
+        keys = set(re.findall(r"(?:title|desc|name) = (kehillah_eldad\.[a-zA-Z0-9_.]+)", events))
+        loc = read("localization/english/kehillah_eldad_l_english.yml")
+        for key in keys:
+            self.assertRegex(loc, rf"(?m)^ {re.escape(key)}:0 ")
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,36 @@
+﻿namespace = kehillah_eldad_debug
+# Console-only: event kehillah_eldad_debug.1 as Eldad logs progress.
+kehillah_eldad_debug.1 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  debug_log = "kehillah_eldad_debug: inspection"
+  if = {
+   limit = { owns_story_of_type = story_kehillah_eldad }
+   random_owned_story = {
+    type = story_kehillah_eldad
+    if = { limit = { var:kehillah_eldad_believing_communities = 0 } debug_log = "kehillah_eldad_debug: communities=0" }
+    if = { limit = { var:kehillah_eldad_believing_communities = 1 } debug_log = "kehillah_eldad_debug: communities=1" }
+    if = { limit = { var:kehillah_eldad_believing_communities = 2 } debug_log = "kehillah_eldad_debug: communities=2" }
+    if = { limit = { var:kehillah_eldad_believing_communities >= 3 } debug_log = "kehillah_eldad_debug: communities=3+" }
+   }
+  }
+  if = { limit = { has_variable = kehillah_eldad_story_finished } debug_log = "kehillah_eldad_debug: finished" }
+ }
+}
+
+# .2 opens the story against Kairouan when it has a living holder.
+kehillah_eldad_debug.2 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 title:d_kehillah_kairouan.holder ?= { is_alive = yes } }
+   kehillah_eldad_start_effect = yes
+   title:d_kehillah_kairouan = { save_scope_as = kehillah_visit_title }
+   title:d_kehillah_kairouan.holder = { save_scope_as = kehillah_visit_leader }
+   trigger_event = kehillah_eldad.0001
+  }
+  else = { debug_log = "kehillah_eldad_debug: .2 needs Eldad and a Kairouan holder" }
+ }
+}
