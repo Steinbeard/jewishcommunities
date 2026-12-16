@@ -1269,6 +1269,27 @@ kehillah_yeshiva_graduate_effect = {
 		limit = { is_ai = no }
 		trigger_event = kehillah_yeshiva.0302
 	}
+	# 2026-12-16 (Daniel): a student his family sent abroad always comes
+	# home, ordained, and the family hears of it.
+	else_if = {
+		limit = {
+			has_variable = kehillah_yeshiva_sent_by_family
+			NOT = { scope:kehillah_valedictorian ?= this }
+		}
+		if = {
+			limit = { var:kehillah_yeshiva_sent_by_family = { is_ai = no is_alive = yes } }
+			var:kehillah_yeshiva_sent_by_family = {
+				send_interface_message = {
+					type = msg_kehillah_yeshiva_milestone
+					title = kehillah_send_abroad_home_msg_t
+					desc = kehillah_send_abroad_home_msg_d
+					left_icon = scope:kehillah_graduate
+				}
+			}
+		}
+		remove_character_flag = kehillah_visiting_student
+		kehillah_yeshiva_send_student_home_effect = yes
+	}
 	# A visiting AI student goes home to a community that needs a Dayyan --
 	# except the graduate whose path the player leader is about to choose.
 	else_if = {

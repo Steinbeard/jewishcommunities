@@ -77,6 +77,7 @@ kehillah_yeshiva_send_student_home_effect = {
 		scope:kehillah_tick_leader = { add_courtier = scope:kehillah_returning_student }
 	}
 	remove_variable = kehillah_student_home
+	remove_variable = kehillah_yeshiva_sent_by_family
 }
 
 # Scope: a Kehillah leader with a yeshiva, in the tick, with
@@ -116,4 +117,31 @@ kehillah_yeshiva_name_disciple_effect = {
 			}
 		}
 	}
+}
+
+# 2026-12-16 (Daniel): Scope: the courtier sent abroad. scope:actor his
+# leader, scope:kehillah_abroad_seat the yeshiva's community. He goes as a
+# guest; var:kehillah_yeshiva_sent_by_family keeps him from being placed
+# elsewhere on graduation (kehillah_yeshiva_graduate_effect): he always
+# comes home.
+kehillah_yeshiva_send_abroad_effect = {
+	save_scope_as = kehillah_abroad_student
+	if = {
+		limit = { has_character_flag = kehillah_yeshiva_kept_home }
+		remove_character_flag = kehillah_yeshiva_kept_home
+	}
+	scope:kehillah_abroad_seat.holder = {
+		add_gold = kehillah_yeshiva_abroad_cost_value
+		add_visiting_courtier = scope:kehillah_abroad_student
+	}
+	if = {
+		limit = { exists = scope:actor.primary_title }
+		set_variable = { name = kehillah_student_home value = scope:actor.primary_title }
+	}
+	set_variable = { name = kehillah_yeshiva_sent_by_family value = scope:actor }
+	add_character_flag = kehillah_visiting_student
+	scope:kehillah_abroad_seat = { save_scope_as = kehillah_enroll_title }
+	kehillah_yeshiva_enroll_effect = yes
+	debug_log = "kehillah_yeshiva_send_abroad_effect: a student was sent to a yeshiva abroad"
+	debug_log_scopes = yes
 }

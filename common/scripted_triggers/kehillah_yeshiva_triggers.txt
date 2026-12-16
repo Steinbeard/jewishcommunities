@@ -371,3 +371,61 @@ kehillah_disciple_can_carry_school_trigger = {
 		learning >= kehillah_depth_talmid_min_teacher_learning
 	}
 }
+
+# =====================================================================
+# 2026-12-16 (Daniel: "Can you send them to a yeshiva? What about other
+# courtiers?"): SENDING A STUDENT ABROAD (kehillah_send_to_yeshiva_abroad_
+# interaction). Any Jewish player ruler, Kehillah or landed.
+# =====================================================================
+
+# Scope: a registered community title. Is its yeshiva one $SENDER$ could
+# send a student to: another leader's, running terms, his faith, with a
+# place free, not dormant, and within the yeshiva's reach of $SENDER$?
+kehillah_yeshiva_abroad_seat_trigger = {
+	exists = holder
+	holder = {
+		NOT = { this = $SENDER$ }
+		faith = $SENDER$.faith
+		kehillah_yeshiva_runs_terms_trigger = yes
+		kehillah_yeshiva_has_student_place_trigger = yes
+	}
+	NOT = { has_variable = kehillah_yeshiva_dormant }
+	kehillah_yeshiva_abroad_in_reach_trigger = { SENDER = $SENDER$ }
+}
+
+# Scope: a registered community title with a yeshiva. Is $SENDER$ within
+# its reach (kehillah_title_in_yeshiva_reach_trigger's bands, measured
+# from where he is, so a landed ruler with no domicile counts too)? Every
+# yeshiva reaches at least the nearby band.
+kehillah_yeshiva_abroad_in_reach_trigger = {
+	exists = holder.domicile.domicile_location
+	exists = $SENDER$.location
+	save_temporary_scope_as = kehillah_abroad_seat_test
+	OR = {
+		holder = { kehillah_yeshiva_rank_value >= 3 }
+		AND = {
+			holder = { kehillah_yeshiva_rank_value = 2 }
+			$SENDER$.location = {
+				squared_distance = {
+					target = scope:kehillah_abroad_seat_test.holder.domicile.domicile_location
+					value <= kehillah_yeshiva_reach_renowned_sq
+				}
+			}
+		}
+		$SENDER$.location = {
+			squared_distance = {
+				target = scope:kehillah_abroad_seat_test.holder.domicile.domicile_location
+				value <= kehillah_yeshiva_reach_respected_sq
+			}
+		}
+	}
+}
+
+# Scope: a character. Is there any yeshiva abroad he could send a student to?
+kehillah_yeshiva_abroad_exists_trigger = {
+	save_temporary_scope_as = kehillah_abroad_sender_test
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		kehillah_yeshiva_abroad_seat_trigger = { SENDER = scope:kehillah_abroad_sender_test }
+	}
+}

@@ -536,3 +536,37 @@ The window reads only values the build effect sets on the viewer, as before.
    present. On a leader without one, no roll line.
 2. A named Disciple shows in his own row above the students, marked "Disciple".
 3. With no students at all, "No students yet." still shows; with only a Disciple, it does not.
+
+### Part 4: sending a student to a yeshiva abroad
+
+> "How can a player's children become rabbis? Can you send them to a yeshiva? What about other
+> courtiers?"
+
+New interaction **Send to a Yeshiva Abroad**
+(`common/character_interactions/kehillah_yeshiva_abroad_interactions.txt`):
+- **Who:** any Jewish player ruler, a Kehillah leader or landed, can use it on a courtier who
+  could study (a son, or anyone else who is able, unpostered and not yet ordained).
+- **Where:** the best yeshiva that runs terms, has a place, is not dormant and reaches him. Best
+  means highest rank, then most fame (`kehillah_yeshiva_abroad_score_value`). Reach uses the
+  yeshiva's own bands, measured from where the ruler is, so a landed ruler with no domicile counts:
+  - an Illustrious yeshiva reaches anywhere;
+  - a Renowned one reaches the large band;
+  - any yeshiva reaches the medium band.
+
+  A leader with his own yeshiva may still send abroad; his own is never chosen.
+- **Cost:** 25 gold × era, paid to the host leader for his keep.
+- **Terms:** he goes as a guest, like a travelling student (13.5). On semicha he always comes home,
+  never placed at another community, and the family gets a "Home with Semicha" notice. A student
+  who runs out of years comes home a Lamdan, as before.
+- **Not built:** calling a student home early, and the AI sending its own sons abroad; AI
+  communities still use the catchment rule.
+
+**Live-test checklist (part 4):**
+1. As Worms, right-click an unmarried son of 16+ with Learning 9+: "Send to a Yeshiva Abroad"
+   shows. Its tooltip names the yeshiva and its leader. Check the name is not blank: the scope is
+   saved in on_accept.
+2. Accept: the gold goes, and he appears as a guest at that court and on its roll.
+3. Debug-ordain him through the term tick: he returns to Worms' court with the Rabbi trait, and the
+   notice fires.
+4. With no yeshiva in reach, the option shows greyed with "A yeshiva of your faith within reach has
+   a place free".

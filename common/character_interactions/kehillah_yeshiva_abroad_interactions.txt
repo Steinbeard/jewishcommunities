@@ -1,0 +1,73 @@
+﻿# =====================================================================
+# SEND TO A YESHIVA ABROAD -- 2026-12-16 (Daniel: "How can a player's
+# children become rabbis? Can you send them to a yeshiva? What about other
+# courtiers?"). docs/implementation/2026-12-15-learning-journeys-overnight.md,
+# "Ready-to-build batch", part 4.
+#
+# Any Jewish player ruler, landed or a Kehillah leader, may send a courtier
+# who could study to the best yeshiva within reach that has a place: rank
+# first, then fame. He goes as a guest, at a price paid to its leader, and
+# comes home when he is ordained or has had his years
+# (kehillah_yeshiva_send_student_home_effect). A leader with his own
+# yeshiva may still send abroad: a better one may be in reach.
+# =====================================================================
+
+kehillah_send_to_yeshiva_abroad_interaction = {
+	category = interaction_category_friendly
+	icon = religious
+	common_interaction = no
+	desc = kehillah_send_to_yeshiva_abroad_interaction_desc
+	auto_accept = yes
+	ai_frequency = 0
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			is_rabbinic_authority_jewish_trigger = yes
+		}
+		scope:recipient = {
+			NOT = { this = scope:actor }
+			is_courtier_of = scope:actor
+			kehillah_yeshiva_can_be_sent_trigger = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			custom_tooltip = {
+				text = kehillah_send_abroad_none_tt
+				kehillah_yeshiva_abroad_exists_trigger = yes
+			}
+			gold >= kehillah_yeshiva_abroad_cost_value
+		}
+		scope:recipient = {
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_send_to_yeshiva_post_tt
+				has_any_court_position = no
+				is_councillor = no
+			}
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			ordered_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_yeshiva_abroad_seat_trigger = { SENDER = scope:actor } }
+				order_by = kehillah_yeshiva_abroad_score_value
+				save_scope_as = kehillah_abroad_seat
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_abroad_seat }
+			scope:actor = {
+				remove_short_term_gold = kehillah_yeshiva_abroad_cost_value
+			}
+			scope:recipient = {
+				custom_tooltip = kehillah_send_abroad_effect_tt
+				hidden_effect = { kehillah_yeshiva_send_abroad_effect = yes }
+			}
+		}
+	}
+}
