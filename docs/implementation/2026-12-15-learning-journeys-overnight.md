@@ -570,3 +570,28 @@ New interaction **Send to a Yeshiva Abroad**
    notice fires.
 4. With no yeshiva in reach, the option shows greyed with "A yeshiva of your faith within reach has
    a place free".
+
+### Part 5: book visits use the whole catalogue
+
+Until now the Yeshiva Visit judged a library only by the 23 works it began with: the activity's
+can-start and location checks, the planner's province score, and the temple-holding helpers.
+A library holding only later works looked empty.
+- `kehillah_journey_library_has_unmastered_trigger` and
+  `kehillah_journey_landed_library_score_value` now loop over the library's own
+  `kehillah_library_works` list, so every one of the 195 catalogue works counts. The activity's
+  three hard-coded 23-work blocks call them instead (about 350 lines gone).
+- **On arrival** with no book planned, the host's shelves suggest two works the visitor has not
+  mastered, drawn from everything it holds ("Take down the Sefer ha-Ittim"). These sit beside the
+  three track options, which still list their older works.
+- The generated study effect now takes the work as a parameter
+  (`kehillah_journey_study_chosen_work_effect = { WORK = ... }`). The planned-book effect is a thin
+  wrapper over it. The generator `scripts/kehillah_library_catalog.py` was changed to match, and
+  only its journey-effects output was regenerated.
+- **Not changed:** the three track menus (.0002–.0004) still list their hand-picked works.
+
+**Live-test checklist (part 5):**
+1. Give a community library only a later work (say the Sefer ha-Ittim), with nothing else the
+   player lacks. The Yeshiva Visit can start, and that community shows on the planner map.
+2. Arrive with no planned book. Two "Take down …" options name real works, not blank text, and
+   taking one starts its study as the planned book does.
+3. A planned visit still shows "Take up …, the book you came for", and works.

@@ -3469,12 +3469,18 @@ def write_journey_effects(order, works):
         "# Study the work chosen before the journey. Scope: the traveller, in the",
         "# arrival event, with scope:kehillah_journey_planned_work saved.",
         "kehillah_journey_study_planned_work_effect = {",
+        "\tkehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_planned_work }",
+        "}",
+        "",
+        "# 2026-12-16: study WORK, a saved work flag (the planned work, or one the",
+        "# arrival event suggests from the host's shelves). Scope: the traveller.",
+        "kehillah_journey_study_chosen_work_effect = {",
     ]
     for i, f in enumerate(order):
         w = works[f]
         out += [
             f"\t{'if' if i == 0 else 'else_if'} = {{",
-            f"\t\tlimit = {{ scope:kehillah_journey_planned_work = flag:{f} }}",
+            f"\t\tlimit = {{ $WORK$ = flag:{f} }}",
             f"\t\tcustom_tooltip = {study_tt_key(f, w)}",
             f"\t\tkehillah_journey_study_work_effect = {{ WORK = flag:{f} }}",
             "\t}",

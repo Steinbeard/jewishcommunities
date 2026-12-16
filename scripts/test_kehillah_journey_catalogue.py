@@ -1,0 +1,45 @@
+"""Book visits use the whole catalogue (2026-12-16, Daniel)."""
+import unittest
+from test_kehillah_tenet_polish import source, block
+
+ACTIVITY = 'common/activities/activity_types/kehillah_learn_torah_journey.txt'
+EVENTS = 'events/kehillah_learn_torah_journey_events.txt'
+GENERATED = 'common/scripted_effects/kehillah_library_journey_generated_effects.txt'
+
+
+class WholeCatalogue(unittest.TestCase):
+    def test_no_hard_coded_works_left_in_the_activity(self):
+        activity = source(ACTIVITY)
+        self.assertNotIn('flag:work_', activity)
+        self.assertEqual(activity.count('kehillah_journey_library_has_unmastered_trigger'), 4)
+        self.assertIn('add = holder.primary_title.kehillah_journey_landed_library_score_value', activity)
+
+    def test_trigger_and_score_loop_the_library(self):
+        trigger = block(source('common/scripted_triggers/kehillah_library_journey_triggers.txt'),
+                        'kehillah_journey_library_has_unmastered_trigger')
+        self.assertIn('any_in_list', trigger)
+        score = block(source('common/script_values/kehillah_library_values.txt'),
+                      'kehillah_journey_landed_library_score_value')
+        self.assertIn('every_in_list', score)
+        self.assertNotIn('flag:work_', score)
+
+    def test_study_effect_covers_every_catalogue_work(self):
+        chosen = block(source(GENERATED), 'kehillah_journey_study_chosen_work_effect')
+        n = chosen.count('limit = { $WORK$ = flag:')
+        self.assertGreaterEqual(n, 195)
+        planned = block(source(GENERATED), 'kehillah_journey_study_planned_work_effect')
+        self.assertIn('WORK = scope:kehillah_journey_planned_work', planned)
+
+    def test_arrival_suggests_two_works_from_the_shelf(self):
+        arrival = block(source(EVENTS), 'kehillah_learn_torah_journey.0001')
+        self.assertIn('save_scope_as = kehillah_journey_suggest_1_work', arrival)
+        self.assertIn('save_scope_as = kehillah_journey_suggest_2_work', arrival)
+        self.assertIn('kehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_suggest_1_work }', arrival)
+        self.assertIn('kehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_suggest_2_work }', arrival)
+        loc = source('localization/english/kehillah_yeshiva_visit_l_english.yml')
+        self.assertIn("KehillahJourneyOffer1Name", loc)
+        self.assertIn("KehillahJourneyOffer2Name", loc)
+
+
+if __name__ == '__main__':
+    unittest.main()

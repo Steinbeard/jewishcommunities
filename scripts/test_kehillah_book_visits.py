@@ -108,7 +108,9 @@ class TempleHoldings(unittest.TestCase):
                      'kehillah_library_sealed'):
             self.assertIn(need, landed)
         unmastered = block(source(TRIGGERS), 'kehillah_journey_library_has_unmastered_trigger')
-        self.assertEqual(unmastered.count('$READER$'), 23)
+        # 2026-12-16: every work the library holds, not the 23 legacy works.
+        self.assertIn('variable = kehillah_library_works', unmastered)
+        self.assertNotIn('flag:work_', unmastered)
 
     def test_planner_start_arrival_and_score_reach_it(self):
         activity = source(ACTIVITY)

@@ -150,6 +150,40 @@ kehillah_learn_torah_journey.0001 = {
 			involved_activity.var:kehillah_journey_work = { save_scope_as = kehillah_journey_planned_work }
 			set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_journey_planned_work }
 		}
+		# 2026-12-16 (Daniel): with no book planned, the host's shelves
+		# suggest two works of the whole catalogue the visitor has not
+		# mastered, beside the three tracks' older lists.
+		if = {
+			limit = {
+				NOT = { exists = scope:kehillah_journey_planned_work }
+				exists = scope:kehillah_journey_destination_title
+			}
+			scope:kehillah_journey_destination_title = {
+				random_in_list = {
+					variable = kehillah_library_works
+					limit = { NOT = { root = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } } }
+					save_scope_as = kehillah_journey_suggest_1_work
+				}
+			}
+			if = {
+				limit = { exists = scope:kehillah_journey_suggest_1_work }
+				set_variable = { name = kehillah_journey_offer_1_loc value = scope:kehillah_journey_suggest_1_work days = 30 }
+				scope:kehillah_journey_destination_title = {
+					random_in_list = {
+						variable = kehillah_library_works
+						limit = {
+							NOT = { this = scope:kehillah_journey_suggest_1_work }
+							NOT = { root = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+						}
+						save_scope_as = kehillah_journey_suggest_2_work
+					}
+				}
+			}
+			if = {
+				limit = { exists = scope:kehillah_journey_suggest_2_work }
+				set_variable = { name = kehillah_journey_offer_2_loc value = scope:kehillah_journey_suggest_2_work days = 30 }
+			}
+		}
 	}
 
 	# V49: STUDY THE BOOK YOU CAME FOR. Shown instead of the three shelf
@@ -169,6 +203,25 @@ kehillah_learn_torah_journey.0001 = {
 		set_variable = { name = kehillah_learn_torah_journey_chaining value = 1 }
 		trigger_event = kehillah_learn_torah_journey.0005
 		ai_chance = { base = 0 }
+	}
+
+	# 2026-12-16 (Daniel): two works from the host's shelves, from the
+	# whole catalogue.
+	option = {
+		name = kehillah_learn_torah_journey.0001.suggest_1
+		trigger = { exists = scope:kehillah_journey_suggest_1_work }
+		set_variable = { name = kehillah_learn_torah_journey_chaining value = 1 }
+		set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_journey_suggest_1_work }
+		kehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_suggest_1_work }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = kehillah_learn_torah_journey.0001.suggest_2
+		trigger = { exists = scope:kehillah_journey_suggest_2_work }
+		set_variable = { name = kehillah_learn_torah_journey_chaining value = 1 }
+		set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_journey_suggest_2_work }
+		kehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_suggest_2_work }
+		ai_chance = { base = 20 }
 	}
 
 	# PARSHANUT.
