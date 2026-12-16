@@ -55,7 +55,7 @@ kehillah_rabbi_ordination_candidate_trigger = {
 	is_imprisoned = no
 	is_incapable = no
 	is_rabbinic_authority_jewish_trigger = yes
-	kehillah_leadership_gender_eligible_trigger = yes
+	kehillah_clerical_gender_eligible_trigger = yes # 2026-12-16
 	learning >= kehillah_ordination_learning_floor_value
 }
 
@@ -67,7 +67,7 @@ kehillah_rabbi_ordination_foundation_candidate_trigger = {
 	is_imprisoned = no
 	is_incapable = no
 	is_rabbinic_authority_jewish_trigger = yes
-	kehillah_leadership_gender_eligible_trigger = yes
+	kehillah_clerical_gender_eligible_trigger = yes # 2026-12-16
 	learning >= kehillah_ordination_foundation_learning_floor_value
 }
 
@@ -297,7 +297,7 @@ kehillah_semicha_institution_available_trigger = {
 kehillah_rabbinic_guardian_trigger = {
 	has_trait = kehillah_rabbi_trait
 	is_rabbinic_authority_jewish_trigger = yes
-	kehillah_leadership_gender_eligible_trigger = yes
+	kehillah_clerical_gender_eligible_trigger = yes # 2026-12-16
 }
 
 # Scope: the PUPIL. Section 3.3: "The pupil must share that
@@ -342,6 +342,32 @@ kehillah_mentor_endorses_trigger = {
 		AND = {
 			has_trait = cynical
 			has_trait = arbitrary
+		}
+	}
+}
+
+# =====================================================================
+# 2026-12-16 (Daniel: "Can we put female students and rabbis gated by the
+# appropriate faith doctrine?"). Scope: a character. May he or she study
+# for semicha and be a rabbi, under his or her rite's clerical-gender
+# doctrine? rite_has_allowed_gender_for_clergy, the same 1.21 test the
+# officer posts use (kehillah_officer_clergy_gender_trigger). Judaism's
+# default, male only, keeps the old rule.
+# The egalitarian game rule still opens it to everyone, as
+# kehillah_leadership_gender_eligible_trigger did for rabbis until now.
+# Leadership succession keeps its own trigger.
+# =====================================================================
+kehillah_clerical_gender_eligible_trigger = {
+	OR = {
+		exists = global_var:kehillah_egalitarian_succession
+		AND = {
+			exists = rite
+			save_temporary_scope_as = kehillah_clergy_gender_test
+			rite = { rite_has_allowed_gender_for_clergy = scope:kehillah_clergy_gender_test }
+		}
+		AND = {
+			NOT = { exists = rite }
+			is_female = no
 		}
 	}
 }

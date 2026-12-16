@@ -595,3 +595,37 @@ A library holding only later works looked empty.
 2. Arrive with no planned book. Two "Take down …" options name real works, not blank text, and
    taking one starts its study as the planned book does.
 3. A planned visit still shows "Take up …, the book you came for", and works.
+
+### Part 6: women students and rabbis, by the rite's doctrine
+
+> "Can we put female students and rabbis gated by the appropriate faith doctrine?"
+
+New `kehillah_clerical_gender_eligible_trigger` (`kehillah_ordination_triggers.txt`) asks the
+character's own rite `rite_has_allowed_gender_for_clergy`. That is the 1.21 test the officer posts
+already use, and the clerical-gender doctrine (male only / either / female only) decides it.
+- **Where it applies:**
+  - yeshiva enrolment (it replaces `is_male = yes`), so sending, auto-enrolment, travelling students
+    and Send Abroad all follow it;
+  - the ordination candidate, foundation and guardian checks;
+  - the Bet Din: lay judges, Seek Semicha and the semicha offer;
+  - scholar guests.
+- **Default unchanged:** Judaism's default, male only, gives the old behaviour, and the egalitarian
+  game rule still opens rabbinic office to everyone, as before.
+- **Not touched:** leadership succession and the endorsement interaction keep
+  `kehillah_leadership_gender_eligible_trigger`. That is a government-law question in the highest-
+  risk subsystem, not a clergy one.
+- **Generated students:** a student the yeshiva generates is a woman 0%, 50% or 100% of the time,
+  following the host rite's doctrine, as vanilla generates clergy.
+- **Loc:** the enrolment loc, semicha, and "A Student Stands Out" no longer assume "he". "Keep Him
+  Home" is now "Keep Home from the Yeshiva".
+
+The rest of the yeshiva and journey prose still says "he" in many places; it reads correctly under
+Judaism's default doctrine and needs a sweep before a reformed faith with clerical gender "either"
+is played.
+
+**Live-test checklist (part 6):**
+1. Default Judaism: a daughter of 16 with Learning 9+ gets no "Send to the Yeshiva".
+2. Reform the faith (or set the rite's doctrine in the console) to clerical gender "either". The
+   same daughter can be sent, and her tooltip pronouns read "she" and "her".
+3. Under "either", a generated travelling student is sometimes a woman, and the roll and Learning
+   window show her.
