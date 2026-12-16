@@ -187,3 +187,78 @@ starts counting from the next term to end, so he needs two more terms for semich
 7. Studying a sefer on the benches shows the tier line ("The benches of a Metivta") in the scheme's
    success breakdown.
 8. error.log has no new `kehillah` lines.
+
+## Slice 5, 2026-12-16: book visits
+
+**Status:** built, source-checked and xTiger-clean; not live-tested (Daniel tests at the end).
+
+The spec's 14.9 item 4: book visits without the always-offered copy (section 4), open to every Jew
+(section 1). Two additions: Daniel's temple holdings (below), and the Karaite Maskil (14.7), moved
+here from slice 4.
+
+**How it works:**
+- **Who goes.** Any adult Jew can plan the book visit (`kehillah_journey_visitor_trigger`): a
+  Kehillah leader, a landed Jewish ruler or an adventurer, rabbi or not. Before, only Kehillah
+  rabbis and Karaites could. Studying a book abroad already worked for non-rabbis
+  (`kehillah_study_non_rabbi_xp_effect`).
+- **The copy is occasional.** After studying, `kehillah_journey_copy_offer_effect` checks three
+  things:
+  - the visitor has a library of his own, a Kehillah's or a landed one (`var:kehillah_own_library`);
+  - that library has no acquisition underway;
+  - the host's library holds books his own lacks.
+  If all three hold, the event comes up half the time (`kehillah_journey_copy_offer_chance`).
+- **The copy event.** `kehillah_learn_torah_journey.0006`, rewritten, names up to two of those
+  books, foundational works first. Choosing one opens the ordinary Acquire Books route choice
+  (`kehillah_library.0005`): buy it, have their scribes copy it, or borrow the exemplar for his own
+  sofer.
+- **What was retired.** The old self-copy and hired-scribe stays, `kehillah_journey_carry_copy_effect`,
+  `kehillah_journey_can_carry_copy_trigger` and their four values.
+- **Temple holdings (Daniel, 2026-12-16: "include temple holdings that are advanced enough as
+  valid read book targets").** Section 3 of the spec already named them. A landed library can be
+  a destination when:
+  - it is a temple holding with at least a **House of Study** (`kehillah_temple_beit_midrash_02`,
+    the level that can seat a yeshiva);
+  - it is held by a Jew and is not sealed;
+  - it holds a work the visitor has not mastered.
+  It shows in the planner, scored by its unmastered works, and in the start check. A plan made in
+  the Library's "Held in Other Libraries" roster now works for it too. The arrival event finds it
+  when no Kehillah sits in that province, and its holder is the host in the portraits.
+  **The threshold is one line** in `kehillah_journey_landed_library_trigger`. A plain Beit Midrash
+  (`_01`) would match the Kehillah side, where a Beit Midrash already allows book visits (13.4).
+- **The Maskil (14.7).** A Karaite who visits a Karaite teacher's library counts the visit
+  (`kehillah_maskil_visits`). On the second (`kehillah_maskil_min_visits`), with Learning at the
+  ordination floor, the teacher names him maskil (`kehillah_learn_torah_journey.0020`). He gains
+  Religious Scholar (`lifestyle_scholar`), or 20 XP in it if he has it already. There is no Rabbi
+  trait and no semicha event.
+
+**Departures from the spec:**
+- **Two suggestions, not "two or three".** The event reuses the planning event's two offer slots
+  and their names.
+- **All three acquisition routes, not only sofer-borrows.** Section 4 names the sofer-borrows
+  route. The event opens the ordinary route choice instead, so a visitor without his own scribe
+  can still buy or commission the copy. Nothing new is built for the copy.
+- **The Maskil counts visits, not terms.** Karaites have no term (12.5). Two visits with a Karaite
+  teacher stand in for 14.7's "same terms-and-depth rule".
+- **The 23 works.** Destinations are still judged by the 23 works the Yeshiva Visit has always
+  checked, not the whole catalog. Temple libraries use the same list
+  (`kehillah_journey_library_has_unmastered_trigger`). Widening it to the catalog is a separate
+  change.
+
+**Old saves:** nothing stored changes shape. A visit in progress when the save loads finishes
+under the new copy rule.
+
+**Live-test checklist (slice 5):**
+1. A landed Jewish ruler (or a non-rabbi Kehillah leader) sees "Plan a Yeshiva Visit" and can
+   start the book visit.
+2. A Christian ruler does not see it.
+3. A temple holding with a House of Study and an unmastered work is pinned in the planner. One with
+   only a Beit Midrash is not.
+4. Arrive at a temple holding: the arrival event shows its holder and offers its books.
+5. After studying, with your library lacking books the host holds, the copy event comes up about
+   half the time. It names two books, and each opens "How Shall We Acquire It?".
+6. With an acquisition already underway, the copy event never comes up, and the visit ends after
+   the study.
+7. A Karaite visiting a Karaite teacher twice, with Learning 8 or more, is named maskil and gains
+   Religious Scholar.
+8. error.log has no new `kehillah` lines, in particular no "Failed to fetch variable" from the
+   planner's tooltips.

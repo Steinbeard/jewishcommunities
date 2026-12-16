@@ -85,38 +85,129 @@ kehillah_journey_study_work_effect = {
 	trigger_event = kehillah_learn_torah_journey.0007
 }
 
-# The last step of every study choice abroad: offer a copy when one can be
-# carried home, otherwise end the visit. Scope: the traveller.
+# The last step of every study choice abroad. 2026-12-16 (learning journeys
+# section 4, 14.7): a Karaite teacher may name a Karaite visitor maskil, and
+# the visit may raise the copy event; otherwise the visit ends.
+# Scope: the traveller.
 kehillah_journey_finish_study_effect = {
+	kehillah_journey_maskil_check_effect = yes
+	kehillah_journey_copy_offer_effect = yes
 	if = {
-		limit = { kehillah_journey_can_carry_copy_trigger = yes }
-		set_variable = { name = kehillah_journey_work_loc value = var:kehillah_journey_studied_work }
-		trigger_event = kehillah_learn_torah_journey.0006
-	}
-	else_if = {
-		limit = { exists = involved_activity }
+		limit = {
+			NOT = { has_variable = kehillah_journey_copy_offered }
+			exists = involved_activity
+		}
 		involved_activity = {
 			progress_activity_phase_after = { days = 1 }
 		}
 	}
+	remove_variable = kehillah_journey_copy_offered
 }
 
-# Start the title-owned acquisition for the copy the traveller brings home.
-# It reuses V48's pending-commission state and its title-scoped delivery
-# event, so the copy survives the traveller's death or a succession on the
-# road. $DAYS$ is how long until it reaches the shelves.
-# Scope: the traveller, with scope:kehillah_journey_destination_title saved.
-kehillah_journey_carry_copy_effect = {
-	primary_title = {
-		clear_variable_list = kehillah_library_commission_work
-		add_to_variable_list = { name = kehillah_library_commission_work target = root.var:kehillah_journey_studied_work }
-		set_variable = { name = kehillah_library_commission_source value = scope:kehillah_journey_destination_title }
-		set_variable = kehillah_library_commission_carried
-		remove_variable = kehillah_library_commission_purchase
-		remove_variable = kehillah_library_commission_external
-		remove_variable = kehillah_library_commission_distant
-		trigger_event = { id = kehillah_library.0003 days = $DAYS$ }
-		set_variable = { name = kehillah_library_commission_started value = kehillah_day_count_value }
-		set_variable = { name = kehillah_library_commission_length value = $DAYS$ }
+# 2026-12-16 (learning journeys section 4): THE COPY AS AN OCCASIONAL EVENT.
+# Raised, at kehillah_journey_copy_offer_chance, when the visitor has a
+# library of his own (a Kehillah's, or a landed Jew's) with no acquisition
+# underway, and the library he is visiting holds books his lacks. Suggests
+# two of them, foundational works first, for kehillah_learn_torah_journey.
+# 0006. Scope: the traveller, in the arrival chain, with
+# scope:kehillah_journey_destination_title saved.
+kehillah_journey_copy_offer_effect = {
+	save_scope_as = kehillah_bm_buyer
+	clear_variable_list = kehillah_journey_offer_works
+	clear_variable_list = kehillah_journey_offer_priority
+	clear_variable_list = kehillah_journey_offer_foundational
+	kehillah_library_refresh_acquisition_candidates_effect = yes
+	if = {
+		limit = {
+			exists = scope:kehillah_journey_destination_title
+			exists = scope:kehillah_own_library_scope
+			NOT = { scope:kehillah_own_library_scope = scope:kehillah_journey_destination_title }
+			scope:kehillah_own_library_scope = { kehillah_lib_acquisition_free_trigger = yes }
+		}
+		scope:kehillah_own_library_scope = {
+			every_in_list = {
+				variable = kehillah_library_acquisition_candidates
+				save_scope_as = kehillah_bm_pick
+				if = {
+					limit = {
+						scope:kehillah_journey_destination_title = {
+							is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bm_pick }
+						}
+					}
+					scope:kehillah_bm_buyer = {
+						kehillah_bm_read_standing_effect = yes
+						if = {
+							limit = { var:kehillah_bm_pick_standing >= 9 }
+							add_to_variable_list = { name = kehillah_journey_offer_foundational target = scope:kehillah_bm_pick }
+						}
+						else = {
+							add_to_variable_list = { name = kehillah_journey_offer_works target = scope:kehillah_bm_pick }
+						}
+						remove_variable = kehillah_bm_pick_standing
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable_list = kehillah_journey_offer_foundational
+				has_variable_list = kehillah_journey_offer_works
+			}
+		}
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_journey_copy_offer_chance }
+				kehillah_journey_pick_offer_effect = { N = 1 }
+				kehillah_journey_pick_offer_effect = { N = 2 }
+				set_variable = kehillah_journey_copy_offered
+				trigger_event = kehillah_learn_torah_journey.0006
+			}
+			0 = {
+				modifier = { add = kehillah_journey_no_copy_offer_chance }
+			}
+		}
+	}
+	clear_variable_list = kehillah_journey_offer_works
+	clear_variable_list = kehillah_journey_offer_priority
+	clear_variable_list = kehillah_journey_offer_foundational
+}
+
+# 2026-12-16 (learning journeys 14.7): THE MASKIL. Karaites have no semicha.
+# A Karaite visitor who has studied with a Karaite teacher on
+# kehillah_maskil_min_visits visits, and whose Learning reaches the
+# ordination floor, is named maskil by that teacher (kehillah_learn_torah_
+# journey.0020). Scope: the traveller, with scope:kehillah_journey_host saved.
+kehillah_journey_maskil_check_effect = {
+	if = {
+		limit = {
+			kehillah_is_karaite_character_trigger = yes
+			NOT = { has_variable = kehillah_maskil }
+			exists = scope:kehillah_journey_host
+			scope:kehillah_journey_host = {
+				NOT = { this = root }
+				kehillah_is_karaite_character_trigger = yes
+			}
+		}
+		if = {
+			limit = { has_variable = kehillah_maskil_visits }
+			change_variable = { name = kehillah_maskil_visits add = 1 }
+		}
+		else = {
+			set_variable = { name = kehillah_maskil_visits value = 1 }
+		}
+		if = {
+			limit = {
+				var:kehillah_maskil_visits >= kehillah_maskil_min_visits
+				learning >= kehillah_ordination_learning_floor_value
+			}
+			scope:kehillah_journey_host = { save_scope_as = kehillah_maskil_teacher }
+			trigger_event = kehillah_learn_torah_journey.0020
+		}
 	}
 }
+
+# RETIRED 2026-12-16: kehillah_journey_carry_copy_effect, with the
+# always-offered copy. A copy now goes through Acquire Books
+# (kehillah_library.0005), from kehillah_learn_torah_journey.0006.

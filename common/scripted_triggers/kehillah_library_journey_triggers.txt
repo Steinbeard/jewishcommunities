@@ -3,15 +3,22 @@
 # request. See docs/spec/v49-yeshiva-visit-from-the-library.md.
 # =====================================================================
 
+# 2026-12-16 (docs/spec/2026-12-15-learning-journeys.md 1, 14.9 item 4):
+# who may make a book visit. Any adult Jew, Kehillah or not, rabbi or not:
+# "This could be open to non-Kehillah characters to visit a yeshiva too
+# (and it should be open to them)." Scope: the character.
+kehillah_journey_visitor_trigger = {
+	is_adult = yes
+	faith.religion = religion:judaism_religion
+}
+
 # May this character plan a Yeshiva Visit now? Mirrors the activity's own
 # is_shown plus the start blockers, so the Library's travel button and the
 # planning decision are disabled for exactly the cases the planner refuses.
 # Scope: the character.
 kehillah_journey_can_plan_trigger = {
-	government_has_flag = government_is_kehillah
-	# 2026-11-08: or any Karaite (Karaites have no clergy).
-	kehillah_rabbi_or_karaite_trigger = yes
-	is_adult = yes
+	# 2026-12-16: any adult Jew (kehillah_journey_visitor_trigger).
+	kehillah_journey_visitor_trigger = yes
 	is_imprisoned = no
 	NOT = { is_activity_type_on_cooldown = activity_kehillah_learn_torah_journey }
 	kehillah_no_crisis_blocks_hosting_trigger = yes
@@ -34,19 +41,121 @@ kehillah_journey_plan_valid_trigger = {
 	}
 }
 
-# After studying a work abroad, can the traveller carry a copy home? The
-# destination must hold it, home must lack it, and home must not already
-# have an acquisition underway (V48 allows one at a time).
-# Scope: the traveller, inside the journey's arrival chain with
-# scope:kehillah_journey_destination_title saved.
-kehillah_journey_can_carry_copy_trigger = {
-	has_variable = kehillah_journey_studied_work
-	exists = scope:kehillah_journey_destination_title
-	scope:kehillah_journey_destination_title = {
-		is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_journey_studied_work }
-	}
-	primary_title = {
-		kehillah_lib_acquisition_free_trigger = yes
-		NOT = { is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_journey_studied_work } }
+# RETIRED 2026-12-16: kehillah_journey_can_carry_copy_trigger. The copy is
+# now an occasional event (learning journeys section 4); its conditions are
+# in kehillah_journey_copy_offer_effect.
+
+# 2026-12-16 (Daniel: "include temple holdings that are advanced enough as
+# valid read book targets"; learning journeys section 3 already named "the
+# domicile or temple holding of a Jewish ruler whose library has it").
+# Scope: a library title (kehillah_libraries). A landed library a Jew may
+# visit for its books: a temple holding with at least a House of Study
+# (kehillah_temple_beit_midrash_02), held by a Jew, not sealed. Change the
+# building here to move the threshold.
+kehillah_journey_landed_library_trigger = {
+	exists = holder
+	NOT = { has_variable = kehillah_library_sealed }
+	holder = { faith.religion = religion:judaism_religion }
+	title_province ?= { has_building_or_higher = kehillah_temple_beit_midrash_02 }
+}
+
+# Scope: a library title. Does it hold a work $READER$ has not mastered?
+# The same works the Yeshiva Visit has always checked
+# (activity_kehillah_learn_torah_journey's can_start), as one trigger.
+kehillah_journey_library_has_unmastered_trigger = {
+	OR = {
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_targum_onkelos }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_targum_onkelos } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_mekhilta }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_mekhilta } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_genesis_rabbah }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_genesis_rabbah } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_pirkei_derabbi_eliezer }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_pirkei_derabbi_eliezer } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_mishnah }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_mishnah } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_zeraim }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_zeraim } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_moed }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_moed } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_nashim }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nashim } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_nezikin }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nezikin } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_kodashim }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_kodashim } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_bavli_tahorot }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_tahorot } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_yerushalmi_zeraim }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_zeraim } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_yerushalmi_moed }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_moed } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_yerushalmi_nashim }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nashim } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_yerushalmi_nezikin }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nezikin } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_halakhot_gedolot }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_halakhot_gedolot } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_sefer_yetzirah }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_sefer_yetzirah } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_hekhalot_rabbati }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_hekhalot_rabbati } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_shiur_qomah }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_shiur_qomah } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_sefer_harazim }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_sefer_harazim } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_emunot_vedeot }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_emunot_vedeot } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_chovot_halevavot }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_chovot_halevavot } } }
+		}
+		AND = {
+			is_target_in_variable_list = { name = kehillah_library_works target = flag:work_kuzari }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_kuzari } } }
+		}
 	}
 }
+

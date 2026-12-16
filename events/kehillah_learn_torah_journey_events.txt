@@ -89,8 +89,10 @@ kehillah_learn_torah_journey.0001 = {
 		trigger = { exists = scope:kehillah_journey_host }
 	}
 
+	# 2026-12-16 (learning journeys 14.9 item 4): any Jew, not only a
+	# Kehillah leader.
 	trigger = {
-		government_has_flag = government_is_kehillah
+		faith.religion = religion:judaism_religion
 	}
 
 	# Finds which registered community's own domicile sits exactly at
@@ -113,6 +115,18 @@ kehillah_learn_torah_journey.0001 = {
 				holder = { domicile.domicile_location = root.location }
 			}
 			save_scope_as = kehillah_journey_destination_title
+		}
+		# 2026-12-16 (Daniel): or a temple holding's library here.
+		if = {
+			limit = { NOT = { exists = scope:kehillah_journey_destination_title } }
+			random_in_global_list = {
+				variable = kehillah_libraries
+				limit = {
+					title_province = root.location
+					kehillah_journey_landed_library_trigger = yes
+				}
+				save_scope_as = kehillah_journey_destination_title
+			}
 		}
 		if = {
 			limit = { exists = scope:kehillah_journey_destination_title.holder }
@@ -565,12 +579,14 @@ kehillah_learn_torah_journey.0005 = {
 }
 
 # ---------------------------------------------------------------------
-# kehillah_learn_torah_journey.0006 -- A COPY TO CARRY HOME
-# Offered after studying a work home lacks. Copying it yourself is cheap
-# but keeps you here for months; hiring the host's scribes needs their
-# Sofer's Workshop and costs more but is quick. Either way the copy is a
-# title-owned V48 acquisition (kehillah_journey_carry_copy_effect), so it
-# reaches the shelves even if the traveller does not.
+# kehillah_learn_torah_journey.0006 -- BOOKS YOUR LIBRARY LACKS
+# REWRITTEN 2026-12-16 (docs/spec/2026-12-15-learning-journeys.md section
+# 4). Was: a copy of the work just studied, offered after every study, made
+# by your own hand or the host's scribes. Now: an occasional event
+# (kehillah_journey_copy_offer_effect) naming up to two books the host's
+# library holds and yours lacks. Choosing one opens the ordinary Acquire
+# Books route choice (kehillah_library.0005), so the copy is an ordinary
+# acquisition, one at a time. Every option ends the visit.
 # ---------------------------------------------------------------------
 
 kehillah_learn_torah_journey.0006 = {
@@ -589,7 +605,7 @@ kehillah_learn_torah_journey.0006 = {
 
 	left_portrait = {
 		character = root
-		animation = personality_zealous
+		animation = thinking
 	}
 	right_portrait = {
 		character = scope:kehillah_journey_host
@@ -597,78 +613,43 @@ kehillah_learn_torah_journey.0006 = {
 		trigger = { exists = scope:kehillah_journey_host }
 	}
 
-	# Copy the exemplar yourself.
 	option = {
 		name = kehillah_learn_torah_journey.0006.a
-		trigger = { gold >= minor_gold_value }
-		remove_short_term_gold = minor_gold_value
-		kehillah_journey_carry_copy_effect = { DAYS = kehillah_journey_self_copy_days }
-		set_variable = { name = kehillah_journey_copy_stay value = 1 }
-		if = {
-			limit = { exists = scope:kehillah_journey_host }
-			scope:kehillah_journey_host = {
-				add_opinion = { target = root modifier = grateful_opinion opinion = 10 }
-			}
-		}
-		custom_tooltip = kehillah_learn_torah_journey.0006.a.tt
+		trigger = { exists = scope:kehillah_journey_offer_1_work }
+		custom_tooltip = kehillah_learn_torah_journey.0006.copy_tt
+		set_variable = { name = kehillah_commission_source_choice value = scope:kehillah_journey_destination_title }
+		set_variable = { name = kehillah_commission_work_choice value = scope:kehillah_journey_offer_1_work }
+		set_variable = { name = kehillah_commission_work_loc value = scope:kehillah_journey_offer_1_work }
+		trigger_event = kehillah_library.0005
 		ai_chance = { base = 50 }
 	}
 
-	# Hire their scribes.
 	option = {
 		name = kehillah_learn_torah_journey.0006.b
-		trigger = {
-			gold >= medium_gold_value
-			custom_tooltip = {
-				text = kehillah_learn_torah_journey.0006.b.needs_sofer_tt
-				scope:kehillah_journey_destination_title.holder ?= {
-					domicile ?= { kehillah_sofer_facility_1_present_trigger = yes }
-				}
-			}
-		}
-		# Live test 2026-10-21: hidden, the option was invisible wherever the
-		# host lacked a Sofer's Workshop. Shown disabled, it says why.
-		show_as_unavailable = { always = yes }
-		remove_short_term_gold = medium_gold_value
-		kehillah_journey_carry_copy_effect = { DAYS = kehillah_journey_hired_copy_days }
-		set_variable = { name = kehillah_journey_copy_stay value = 2 }
-		scope:kehillah_journey_destination_title.holder = {
-			add_gold = minor_gold_value
-			add_opinion = { target = root modifier = grateful_opinion opinion = 15 }
-		}
-		custom_tooltip = kehillah_learn_torah_journey.0006.b.tt
-		ai_chance = { base = 50 }
+		trigger = { exists = scope:kehillah_journey_offer_2_work }
+		custom_tooltip = kehillah_learn_torah_journey.0006.copy_tt
+		set_variable = { name = kehillah_commission_source_choice value = scope:kehillah_journey_destination_title }
+		set_variable = { name = kehillah_commission_work_choice value = scope:kehillah_journey_offer_2_work }
+		set_variable = { name = kehillah_commission_work_loc value = scope:kehillah_journey_offer_2_work }
+		trigger_event = kehillah_library.0005
+		ai_chance = { base = 30 }
 	}
 
 	option = {
 		name = kehillah_learn_torah_journey.0006.c
 		custom_tooltip = kehillah_learn_torah_journey.0001.d.tt
-		ai_chance = { base = 10 }
+		ai_chance = { base = 20 }
 	}
 
-	# Every option ends the visit; a copy made here lengthens the stay.
 	after = {
+		remove_variable = kehillah_journey_offer_1_loc
+		remove_variable = kehillah_journey_offer_2_loc
 		if = {
 			limit = { exists = involved_activity }
-			if = {
-				limit = { var:kehillah_journey_copy_stay ?= 1 }
-				involved_activity = {
-					progress_activity_phase_after = { days = kehillah_journey_self_copy_stay_days }
-				}
-			}
-			else_if = {
-				limit = { var:kehillah_journey_copy_stay ?= 2 }
-				involved_activity = {
-					progress_activity_phase_after = { days = kehillah_journey_hired_copy_stay_days }
-				}
-			}
-			else = {
-				involved_activity = {
-					progress_activity_phase_after = { days = 1 }
-				}
+			involved_activity = {
+				progress_activity_phase_after = { days = 1 }
 			}
 		}
-		remove_variable = kehillah_journey_copy_stay
 	}
 }
 
@@ -764,5 +745,44 @@ kehillah_learn_torah_journey.0007 = {
 	immediate = {
 		kehillah_journey_resolve_study_effect = yes
 		kehillah_journey_finish_study_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# kehillah_learn_torah_journey.0020 -- THE MASKIL (2026-12-16,
+# docs/spec/2026-12-15-learning-journeys.md 14.7). Karaites have no
+# semicha. A Karaite teacher names a Karaite visitor maskil, a learned
+# teacher, from kehillah_journey_maskil_check_effect. Root = the visitor;
+# scope:kehillah_maskil_teacher = the teacher he studied with.
+# ---------------------------------------------------------------------
+
+kehillah_learn_torah_journey.0020 = {
+	type = character_event
+	title = kehillah_learn_torah_journey.0020.t
+	desc = kehillah_learn_torah_journey.0020.desc
+	theme = learning
+
+	left_portrait = {
+		character = scope:kehillah_maskil_teacher
+		animation = happiness
+	}
+	right_portrait = {
+		character = root
+		animation = happiness
+	}
+
+	trigger = { exists = scope:kehillah_maskil_teacher }
+
+	option = {
+		name = kehillah_learn_torah_journey.0020.a
+		if = {
+			limit = { has_trait = lifestyle_scholar }
+			add_trait_xp = { trait = lifestyle_scholar value = kehillah_maskil_scholar_xp }
+		}
+		else = {
+			add_trait = lifestyle_scholar
+		}
+		set_variable = { name = kehillah_maskil value = scope:kehillah_maskil_teacher }
+		remove_variable = kehillah_maskil_visits
 	}
 }

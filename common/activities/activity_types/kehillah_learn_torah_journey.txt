@@ -77,6 +77,14 @@
 # host-travels case specifically. Flagged here exactly the way this
 # mod's own gui/scripted_widgets/ uncertainty was flagged before its own
 # live-test closed it (docs/spec/gui-spike-community-list.md §4).
+#
+# 2026-12-16 -- BOOK VISITS (docs/spec/2026-12-15-learning-journeys.md 1,
+# section 4, 14.9 item 4). Any adult Jew may now set out, Kehillah or not,
+# rabbi or not (kehillah_journey_visitor_trigger). The copy is no longer
+# offered after every study: it is an occasional event, and it hands off to
+# the ordinary Acquire Books acquisition (kehillah_journey_copy_offer_effect).
+# A term with a teacher is the other Yeshiva Visit,
+# activity_kehillah_yeshiva_study.
 # =====================================================================
 
 activity_kehillah_learn_torah_journey = {
@@ -86,10 +94,8 @@ activity_kehillah_learn_torah_journey = {
 	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_kehillah_learn_torah_journey.dds"
 
 	is_shown = {
-		government_has_flag = government_is_kehillah
-		# 2026-11-08: or any Karaite (Karaites have no clergy).
-		kehillah_rabbi_or_karaite_trigger = yes
-		is_adult = yes
+		# 2026-12-16 (learning journeys 1, 14.9 item 4): open to any adult Jew.
+		kehillah_journey_visitor_trigger = yes
 	}
 
 	can_start_showing_failures_only = {
@@ -105,6 +111,13 @@ activity_kehillah_learn_torah_journey = {
 			OR = {
 				# V49: a destination chosen in the Library is enough on its own.
 				kehillah_journey_plan_valid_trigger = yes
+				# 2026-12-16 (Daniel): or a temple holding's library.
+				any_in_global_list = {
+					variable = kehillah_libraries
+					kehillah_journey_landed_library_trigger = yes
+					NOT = { holder = root }
+					kehillah_journey_library_has_unmastered_trigger = { READER = root }
+				}
 				any_in_global_list = {
 					variable = kehillah_registered_communities
 					NOT = { this = root.primary_title }
@@ -214,7 +227,8 @@ activity_kehillah_learn_torah_journey = {
 		scope:host = {
 			is_alive = yes
 			is_imprisoned = no
-			government_has_flag = government_is_kehillah
+			# 2026-12-16: any Jew (was: a Kehillah leader).
+			faith.religion = religion:judaism_religion
 		}
 	}
 
@@ -243,6 +257,25 @@ activity_kehillah_learn_torah_journey = {
 			# V49: while a Library-chosen plan is valid it is the only destination;
 			# otherwise any registered library with a work the host has not mastered.
 			OR = {
+				# 2026-12-16 (Daniel): a temple holding's library, planned in
+				# the Library or chosen here (kehillah_journey_landed_library_trigger).
+				AND = {
+					scope:host = { kehillah_journey_plan_valid_trigger = yes }
+					scope:host.var:kehillah_journey_plan_title ?= {
+						kehillah_journey_landed_library_trigger = yes
+						title_province = root
+					}
+				}
+				AND = {
+					NOT = { scope:host = { kehillah_journey_plan_valid_trigger = yes } }
+					any_in_global_list = {
+						variable = kehillah_libraries
+						title_province = root
+						kehillah_journey_landed_library_trigger = yes
+						NOT = { holder = scope:host }
+						kehillah_journey_library_has_unmastered_trigger = { READER = scope:host }
+					}
+				}
 				AND = {
 					scope:host = { kehillah_journey_plan_valid_trigger = yes }
 					scope:host.var:kehillah_journey_plan_title ?= { holder ?= { domicile ?= { domicile_location = root } } }
@@ -408,6 +441,15 @@ activity_kehillah_learn_torah_journey = {
 	# confirmed vanilla idiom actually is.
 	province_score = {
 		value = 0
+		# 2026-12-16 (Daniel): a temple holding's library.
+		every_in_global_list = {
+			variable = kehillah_libraries
+			limit = {
+				title_province = root
+				kehillah_journey_landed_library_trigger = yes
+			}
+			add = kehillah_journey_landed_library_score_value
+		}
 		every_in_global_list = {
 			variable = kehillah_registered_communities
 			limit = {
