@@ -67,10 +67,33 @@ PRIMARY_TIERS = {
 PRIMARY = PRIMARY_TIERS["keys"][0]
 PRIMARIES = PRIMARY_TIERS["keys"]
 
-# Track chains. (The yeshiva already mirrors the Beit Midrash from Yeshiva up:
-# kehillah_yeshiva_effects.txt.) The Kahal and the Wall are not mirrored:
-# neither touches the market.
+# Track chains. The Kahal and the Wall are not mirrored: neither touches the
+# market. 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md 14.2): the
+# Beit Midrash line is mirrored tier for tier, Cheder to Metivta, in place of
+# the old Yeshiva / Great Yeshiva map buildings (kehillah_quarter_yeshiva_01/02,
+# now retired: the sync removes them).
+BEIT_MIDRASH_MODS = []
+for prosperity, prestige, learning in ((0.02, 0, 0), (0.05, 0, 0), (0.1, 0.2, 0), (0.15, 0.35, 0), (0.2, 0.5, 1)):
+    m = f"\tcounty_modifier = {{\n\t\tprosperity_growth = {prosperity}\n\t}}\n"
+    if prestige or learning:
+        m += "\tcharacter_modifier = {\n"
+        m += f"\t\tmonthly_prestige = {prestige}\n" if prestige else ""
+        m += f"\t\tlearning = {learning}\n" if learning else ""
+        m += "\t}\n"
+    BEIT_MIDRASH_MODS.append(m)
 TRACKS = [
+    {"key": "beit_midrash", "icon": "university", "icon_path": "special_buildings/university.dds",
+     "domicile": [f"kehillah_beit_midrash_0{i}" for i in range(1, 6)],
+     "names": ["Cheder", "Beit Midrash", "Yeshiva", "Academy", "Metivta"],
+     "where": "Beit Midrash",
+     "annexes": "its library, its benches and its teachers",
+     "mods": BEIT_MIDRASH_MODS,
+     "needs": [[], [("trade_category_books", 5)], [("trade_category_books", 5)], [("trade_category_books", 10)], [("trade_category_books", 10)]],
+     "descs": ["A schoolroom where the community's children learn to read the Torah.",
+               "A house of study with tables for several teachers and shelves for the community's books.",
+               "A yeshiva that draws students from the communities around it.",
+               "An academy whose students come from several lands.",
+               "An academy of the first rank, in the line of Sura and Pumbedita. The whole Jewish world sends it students and questions."]},
     {"key": "market", "icon": "market_district", "domicile": ["kehillah_market_stalls_01", "kehillah_market_stalls_02", "kehillah_market_stalls_03"],
      "names": ["Jewish Market Stalls", "Kosher Market", "Jewish Market Hall"],
      "where": "Market",
@@ -163,7 +186,10 @@ WORKSHOPS += _trade_workshops()
 # number: at most this many trades can be staffed at once (Craft Row's 4 and
 # the Market's 2 internal slots), so this always suffices.
 WORKSHOP_SLOTS = 12  # Craft Row 4 + Market 2 annexes, each with a tier-II specialist
-SLOTS = 1 + len(TRACKS) + WORKSHOP_SLOTS  # the yeshiva, one per mirrored track, the workshops
+SLOTS = len(TRACKS) + WORKSHOP_SLOTS  # one per mirrored track (the Beit Midrash among them), the workshops
+# Retired 2026-12-15: the old yeshiva map buildings. Defined inert in
+# common/buildings/kehillah_jewish_quarter_buildings.txt; the sync removes them.
+RETIRED_YESHIVA = ["kehillah_quarter_yeshiva_02", "kehillah_quarter_yeshiva_01"]
 SCHOLARLY_WORKSHOP = "parchment_makers"
 SCHOLARLY_OUTPUT_BONUS = 0.10
 
@@ -306,14 +332,16 @@ def track_block(t, i):
     k, nxt = keys[i], (keys[i + 1] if i + 1 < len(keys) else None)
     has_tax = "tax" in t
     needs = "".join(need(g, a, 0.05 if has_tax else 0) for g, a in t["needs"][i])
-    if has_tax:
+    if "mods" in t:
+        mods = t["mods"][i]
+    elif has_tax:
         mods = f"\tprovince_modifier = {{\n\t\tmonthly_artisan_tax = {t['tax'][i]}\n\t}}\n"
     else:
         mods = f"\tcounty_modifier = {{\n\t\tepidemic_resistance = {t['county'][i]}\n\t}}\n"
     return f"""{k} = {{
 	construction_time = district_tier_1_construction_time
 	cost_gold = district_tier_1_cost
-	type_icon = "district_buildings/{t['icon']}.dds"
+	type_icon = "{t.get('icon_path', f"district_buildings/{t['icon']}.dds")}"
 
 	can_construct_potential = {{ has_global_variable = {FLAG} }}
 	is_enabled = {{
@@ -436,6 +464,7 @@ kehillah_quarter_mirror_sync_effect = {{
 				# The Synagogue is the primary building.
 {ensure_primary()}"""
     sync += "# Retired synagogue chain (2026-11-29)\n" + "".join(f"if = {{ limit = {{ has_building = {k} }} remove_building = {k} }}\n" for k in LEGACY)
+    sync += "# Retired yeshiva map buildings (2026-12-15)\n" + "".join(f"if = {{ limit = {{ has_building = {k} }} remove_building = {k} }}\n" for k in RETIRED_YESHIVA)
     for t in TRACKS:
         sync += f"# {t['where']}\n" + ensure(t)
     for w in WORKSHOPS:
@@ -457,10 +486,6 @@ kehillah_quarter_mirror_sync_effect = {{
 			set_global_variable = {REBUILDING}
 			scope:kh_qm_province = {{ random_built_regular_district = {{ limit = {{ {district} }} remove_district = yes }} }}
 			kehillah_quarter_district_place_effect = yes
-			if = {{
-				limit = {{ domicile ?= {{ has_domicile_building_or_higher = kehillah_beit_midrash_03 }} }}
-				kehillah_place_yeshiva_map_building_effect = yes
-			}}
 			remove_global_variable = {REBUILDING}
 			debug_log = "kehillah_quarter_mirror_sync_effect: the district was laid out again (Synagogue stepped down, or no primary)"
 		}}

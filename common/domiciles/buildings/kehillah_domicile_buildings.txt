@@ -770,22 +770,48 @@ kehillah_beit_midrash_03 = {
 	allowed_domicile_types = { kehillah_quarter }
 	previous_building = kehillah_beit_midrash_02
 
-	# V29 (2026-10-11): a Yeshiva is FOUNDED, not built -- through
-	# kehillah_found_yeshiva_decision (common/decisions/
-	# kehillah_yeshiva_decisions.txt), whose gates are Stability Healthy,
-	# Greatness Strained and a qualified head.
-	#
-	# add_domicile_building DOES honour can_construct (live 2026-10-11: an
-	# `always = no` here made the founding itself fail). So the gate is the
-	# title variable kehillah_yeshiva_founded, which the founding and the
-	# Worms seed set BEFORE adding the building. Being on the title, it also
-	# lets succession's restore (kehillah_restore_quarter_effect) rebuild it,
-	# and it means a founded community whose tier was lost can rebuild from
-	# the menu. Root is the domicile's owner.
+	# 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md 14.1): built from
+	# the domicile menu again. The retired Found a Yeshiva decision's gates
+	# live here: Stability Healthy, Greatness Strained, the library's
+	# foundations, and a qualified head (the leader or a courtier). The
+	# founding itself (name, fame, head, news) runs when the building
+	# completes (kehillah_on_domicile_building_completed).
+	# Waived while a start seeds or a succession restores the Quarter
+	# (kehillah_quarter_seeding), and for a community whose yeshiva was
+	# already founded (kehillah_yeshiva_founded on the title: the game-start
+	# seeds set it before adding the building; add_domicile_building honours
+	# can_construct). Root is the domicile's owner.
 	can_construct = {
-		custom_tooltip = {
-			text = kehillah_yeshiva_founded_by_decision_tt
-			primary_title ?= { has_variable = kehillah_yeshiva_founded }
+		trigger_if = {
+			limit = {
+				NOR = {
+					has_global_variable = kehillah_quarter_seeding
+					primary_title ?= { has_variable = kehillah_yeshiva_founded }
+				}
+			}
+			custom_tooltip = {
+				text = kehillah_found_yeshiva_stability_tt
+				kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_healthy_threshold }
+			}
+			custom_tooltip = {
+				text = kehillah_found_yeshiva_greatness_tt
+				kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_strained_threshold }
+			}
+			custom_tooltip = {
+				text = kehillah_found_yeshiva_head_tt
+				kehillah_has_qualified_rosh_yeshiva_candidate_trigger = yes
+			}
+			custom_tooltip = {
+				text = kehillah_found_yeshiva_shas_tt
+				primary_title = { kehillah_lib_foundations_complete_trigger = yes }
+			}
+			custom_tooltip = {
+				text = kehillah_found_yeshiva_head_shas_tt
+				OR = {
+					kehillah_founding_rosh_yeshiva_trigger = yes
+					any_courtier = { kehillah_founding_rosh_yeshiva_trigger = yes }
+				}
+			}
 		}
 	}
 
@@ -1996,6 +2022,15 @@ kehillah_beit_midrash_04 = {
 				kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold }
 			}
 		}
+		# 2026-12-15 (learning journeys 14.3): the yeshiva's fame gates the
+		# climb, and the rebuilding after a crisis lowers it.
+		custom_tooltip = {
+			text = kehillah_yeshiva_fame_gate_academy_tt
+			OR = {
+				has_global_variable = kehillah_quarter_seeding
+				kehillah_yeshiva_fame_value >= kehillah_yeshiva_fame_gate_academy
+			}
+		}
 	}
 
 	cost = {
@@ -2074,6 +2109,15 @@ kehillah_beit_midrash_05 = {
 			OR = {
 				has_global_variable = kehillah_quarter_seeding
 				kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold }
+			}
+		}
+		# 2026-12-15 (learning journeys 14.3): the yeshiva's fame gates the
+		# climb, and the rebuilding after a crisis lowers it.
+		custom_tooltip = {
+			text = kehillah_yeshiva_fame_gate_metivta_tt
+			OR = {
+				has_global_variable = kehillah_quarter_seeding
+				kehillah_yeshiva_fame_value >= kehillah_yeshiva_fame_gate_metivta
 			}
 		}
 	}

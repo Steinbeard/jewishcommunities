@@ -115,52 +115,59 @@ kehillah_establish_yeshiva_effect = {
 # ---------------------------------------------------------------------
 # kehillah_place_yeshiva_map_building_effect. Scope: a Kehillah leader.
 #
-# The yeshiva's public face (V29 section 3.5): since 2026-11-22 a building
-# inside the community's own Jewish quarter district
-# (docs/spec/2026-11-22-yeshiva-rework.md section 2), not a great or special
-# district of its own. The quarter has a building slot for it
-# (kehillah_jewish_quarter_01), so it never takes the host's room. A yeshiva
-# of Renowned standing or more (tier 3) is the Great Yeshiva at once.
-# The quarter is placed first if it is missing: yeshivot are seeded at game
-# start before the quarter pass in kehillah_on_game_start.
+# 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md 14.2): the yeshiva's
+# face on the host's map is the Beit Midrash chain of the quarter district's
+# mirror (kehillah_qd_beit_midrash_01-05), tier for tier with the domicile.
+# The name is kept for its callers. Placing the quarter syncs the mirror.
 # ---------------------------------------------------------------------
 kehillah_place_yeshiva_map_building_effect = {
-	save_scope_as = kehillah_yeshiva_place_leader
 	kehillah_quarter_district_place_effect = yes
-	set_global_variable = kehillah_placing_quarter_yeshiva
-	domicile ?= {
-		domicile_location ?= {
-			random_built_regular_district = {
-				limit = { district_type = district_type:kehillah_jewish_quarter_district }
-				if = {
-					limit = { NOT = { has_building_or_higher = kehillah_quarter_yeshiva_01 } }
-					add_building = kehillah_quarter_yeshiva_01
-				}
-				if = {
-					limit = {
-						has_building = kehillah_quarter_yeshiva_01
-						scope:kehillah_yeshiva_place_leader = { kehillah_yeshiva_fame_tier_value >= 3 }
-					}
-					add_building = kehillah_quarter_yeshiva_02
-				}
-			}
-			if = {
-				limit = { has_building_or_higher = kehillah_quarter_yeshiva_01 }
-				debug_log = "kehillah_place_yeshiva_map_building_effect: the yeshiva stands in the Jewish quarter"
-			}
-			else = {
-				debug_log = "kehillah_place_yeshiva_map_building_effect: NO yeshiva building (no Jewish quarter district)"
-			}
-		}
-	}
-	remove_global_variable = kehillah_placing_quarter_yeshiva
 }
 
 # ---------------------------------------------------------------------
-# kehillah_found_yeshiva_effect. Scope: a Kehillah leader. The decision's
-# effect (common/decisions/kehillah_yeshiva_decisions.txt).
+# kehillah_seed_academy_tier_effect / kehillah_seed_metivta_tier_effect.
+# Scope: a Kehillah leader whose yeshiva has just been seeded
+# (kehillah_seed_yeshiva_effect). 2026-12-15 (learning journeys 14.4):
+# the starting rank of a great academy, raised past the fame and Greatness
+# gates the way a start or a restore raises any tier (kehillah_quarter_
+# seeding). The rank is recorded silently, as the first sight of a seeded
+# yeshiva is (kehillah_yeshiva_check_tier_effect).
+# ---------------------------------------------------------------------
+kehillah_seed_academy_tier_effect = {
+	if = {
+		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_03 NOT = { has_domicile_building_or_higher = kehillah_beit_midrash_04 } } }
+		set_global_variable = { name = kehillah_quarter_seeding value = yes }
+		domicile = { add_domicile_building = kehillah_beit_midrash_04 }
+		remove_global_variable = kehillah_quarter_seeding
+	}
+	kehillah_seed_yeshiva_rank_settle_effect = yes
+}
+kehillah_seed_metivta_tier_effect = {
+	kehillah_seed_academy_tier_effect = yes
+	if = {
+		limit = { domicile ?= { has_domicile_building = kehillah_beit_midrash_04 } }
+		set_global_variable = { name = kehillah_quarter_seeding value = yes }
+		domicile = { add_domicile_building = kehillah_beit_midrash_05 }
+		remove_global_variable = kehillah_quarter_seeding
+	}
+	kehillah_seed_yeshiva_rank_settle_effect = yes
+}
+kehillah_seed_yeshiva_rank_settle_effect = {
+	kehillah_record_quarter_effect = yes
+	kehillah_place_yeshiva_map_building_effect = yes
+	save_scope_as = kehillah_seed_rank_leader
+	primary_title = { set_variable = { name = kehillah_yeshiva_tier_seen value = scope:kehillah_seed_rank_leader.kehillah_yeshiva_rank_value } }
+	debug_log = "kehillah_seed_yeshiva_rank_settle_effect: starting rank set"
+}
+
+# ---------------------------------------------------------------------
+# kehillah_found_yeshiva_effect. Scope: a Kehillah leader. The founding,
+# when the Yeshiva tier is first built.
 # ---------------------------------------------------------------------
 kehillah_found_yeshiva_effect = {
+	# 2026-12-15 (learning journeys 14.1): run once, when the Yeshiva tier
+	# (kehillah_beit_midrash_03) is first completed from the domicile menu
+	# (kehillah_on_domicile_building_completed). Found a Yeshiva is retired.
 	kehillah_establish_yeshiva_effect = { FAME = kehillah_yeshiva_fame_on_founding }
 	trigger_event = kehillah_yeshiva.0001
 	# A founding draws scholars (V29 section 3.1): ordained rabbis come
@@ -320,10 +327,10 @@ kehillah_seed_yeshiva_effect = {
 # the rest of section 9, was retired for section 10 the same day.)
 # =====================================================================
 
-# Scope: a Kehillah leader. Notices a fame tier crossed upward, sends the
-# message, and at Illustrious raises the hall to the Great Yeshiva. The
-# highest tier reached is remembered on the title, so falling back and
-# climbing again does not repeat the notice.
+# Scope: a Kehillah leader. Notices the yeshiva's rank (its building,
+# 2026-12-15) crossed upward and sends the message. The highest rank reached
+# is remembered on the title, so rebuilding after a loss does not repeat the
+# notice. Called on fame changes and on every finished domicile building.
 kehillah_yeshiva_check_tier_effect = {
 	# Not `root`: this can run through another character's scope (a
 	# graduating student's), where root is not the leader.
@@ -335,28 +342,24 @@ kehillah_yeshiva_check_tier_effect = {
 		# 2026-10-11: a spurious notice fired on the first fame change).
 		if = {
 			limit = { primary_title = { NOT = { has_variable = kehillah_yeshiva_tier_seen } } }
-			primary_title = { set_variable = { name = kehillah_yeshiva_tier_seen value = scope:kehillah_tier_leader.kehillah_yeshiva_fame_tier_value } }
+			primary_title = { set_variable = { name = kehillah_yeshiva_tier_seen value = scope:kehillah_tier_leader.kehillah_yeshiva_rank_value } }
 		}
 		if = {
 			limit = {
 				primary_title = { has_variable = kehillah_yeshiva_tier_seen }
-				kehillah_yeshiva_fame_tier_value > primary_title.var:kehillah_yeshiva_tier_seen
+				kehillah_yeshiva_rank_value > primary_title.var:kehillah_yeshiva_tier_seen
 			}
-			primary_title = { set_variable = { name = kehillah_yeshiva_tier_seen value = scope:kehillah_tier_leader.kehillah_yeshiva_fame_tier_value } }
+			primary_title = { set_variable = { name = kehillah_yeshiva_tier_seen value = scope:kehillah_tier_leader.kehillah_yeshiva_rank_value } }
 			send_interface_message = {
 				type = msg_kehillah_band_improved
 				title = kehillah_yeshiva_tier_msg_title
 				desc = kehillah_yeshiva_tier_msg_desc
 				left_icon = scope:kehillah_tier_leader
 			}
-			if = {
-				limit = { kehillah_yeshiva_fame_tier_value >= 3 }
-				kehillah_raise_great_yeshiva_effect = yes
-			}
-			# Community news (2026-10-12): Renowned and Illustrious are heard
+			# Community news (2026-10-12): an Academy or a Metivta is heard
 			# across the region.
 			if = {
-				limit = { kehillah_yeshiva_fame_tier_value >= 2 }
+				limit = { kehillah_yeshiva_rank_value >= 2 }
 				kehillah_notify_region_players_effect = {
 					TYPE = msg_kehillah_community_news
 					TITLE = kehillah_news_yeshiva_tier_t
@@ -367,32 +370,8 @@ kehillah_yeshiva_check_tier_effect = {
 	}
 }
 
-# Scope: a Kehillah leader. The yeshiva becomes the Great Yeshiva: its
-# building in the Jewish quarter district goes up a level (2026-11-22,
-# docs/spec/2026-11-22-yeshiva-rework.md section 2; vanilla's
-# add_next_temple_tier_effect upgrades the same way).
-kehillah_raise_great_yeshiva_effect = {
-	set_global_variable = kehillah_placing_quarter_yeshiva
-	domicile ?= {
-		domicile_location ?= {
-			random_built_regular_district = {
-				limit = {
-					district_type = district_type:kehillah_jewish_quarter_district
-					has_building = kehillah_quarter_yeshiva_01
-				}
-				add_building = kehillah_quarter_yeshiva_02
-			}
-			if = {
-				limit = { has_building = kehillah_quarter_yeshiva_02 }
-				debug_log = "kehillah_raise_great_yeshiva_effect: the Great Yeshiva stands"
-			}
-			else = {
-				debug_log = "kehillah_raise_great_yeshiva_effect: could NOT raise the Great Yeshiva"
-			}
-		}
-	}
-	remove_global_variable = kehillah_placing_quarter_yeshiva
-}
+# kehillah_raise_great_yeshiva_effect retired 2026-12-15: the mirror follows
+# the Beit Midrash line tier for tier.
 
 # Scope: a Kehillah leader. scope:kehillah_graduate is a newly
 # ordained VISITING student: he goes home to a community with no Dayyan
@@ -860,15 +839,15 @@ kehillah_yeshiva_tick_effect = {
 		chance = {
 			value = kehillah_yeshiva_arrival_chance_modest
 			if = {
-				limit = { kehillah_yeshiva_fame_tier_value >= 3 }
+				limit = { kehillah_yeshiva_rank_value >= 3 }
 				value = kehillah_yeshiva_arrival_chance_illustrious
 			}
 			else_if = {
-				limit = { kehillah_yeshiva_fame_tier_value >= 2 }
+				limit = { kehillah_yeshiva_rank_value >= 2 }
 				value = kehillah_yeshiva_arrival_chance_renowned
 			}
 			else_if = {
-				limit = { kehillah_yeshiva_fame_tier_value >= 1 }
+				limit = { kehillah_yeshiva_rank_value >= 1 }
 				value = kehillah_yeshiva_arrival_chance_respected
 			}
 			# 2026-11-22: communities our alumni lead send their students here.
@@ -979,12 +958,12 @@ kehillah_yeshiva_graduation_effect = {
 	# 2026-11-22 (yeshiva rework slice 3): a renowned yeshiva draws a
 	# learned scholar now and then (kehillah_yeshiva.0011).
 	if = {
-		limit = { kehillah_yeshiva_fame_tier_value >= 2 }
+		limit = { kehillah_yeshiva_rank_value >= 2 }
 		random = {
 			chance = {
 				value = kehillah_yeshiva_scholar_chance_renowned
 				if = {
-					limit = { kehillah_yeshiva_fame_tier_value >= 3 }
+					limit = { kehillah_yeshiva_rank_value >= 3 }
 					value = kehillah_yeshiva_scholar_chance_illustrious
 				}
 			}
@@ -1208,7 +1187,7 @@ kehillah_yeshiva_travelling_student_effect = {
 	# 2026-11-22 (yeshiva rework slice 3): renown draws better students.
 	# Renowned: +2 Learning and the next education tier; Illustrious: +4.
 	if = {
-		limit = { kehillah_yeshiva_fame_tier_value >= 2 }
+		limit = { kehillah_yeshiva_rank_value >= 2 }
 		scope:kehillah_new_student = {
 			add_learning_skill = kehillah_yeshiva_renowned_student_learning
 			if = {
@@ -1219,7 +1198,7 @@ kehillah_yeshiva_travelling_student_effect = {
 		}
 	}
 	if = {
-		limit = { kehillah_yeshiva_fame_tier_value >= 3 }
+		limit = { kehillah_yeshiva_rank_value >= 3 }
 		scope:kehillah_new_student = {
 			add_learning_skill = kehillah_yeshiva_renowned_student_learning
 		}

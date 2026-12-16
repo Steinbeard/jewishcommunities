@@ -54,53 +54,42 @@ kehillah_yeshiva_fame_decay_stable = 1
 # -4 its seeded fame bled away in four years.
 kehillah_yeshiva_fame_decay_troubled = 2
 
-# Scope: the Kehillah leader. The growing Greatness term (V29 section
-# 3.1): half the fame, capped so one yeshiva cannot carry a community.
-# Added to the Greatness baseline on top of the Beit Midrash line's flat
-# +150, and shown as its own breakdown row (KehillahBdYeshiva).
-kehillah_bd_yeshiva_fame_value = {
-	value = 0
-	if = {
-		limit = {
-			kehillah_has_yeshiva_trigger = yes
-			primary_title ?= { has_variable = kehillah_yeshiva_fame }
-		}
-		add = primary_title.var:kehillah_yeshiva_fame
-		multiply = 0.5
-		max = 100
-	}
-}
+# 2026-12-15 (docs/spec/2026-12-15-learning-journeys.md 14.3): the yeshiva's
+# fame no longer adds to Greatness (kehillah_bd_yeshiva_fame_value retired).
+# Greatness gets the Beit Midrash line's flat per-tier term and its deeds.
 
 # =====================================================================
 # V29 section 9 (2026-10-11): renown tiers and alumni (Hold a Zman, also
 # section 9, was retired for section 10). docs/spec/v29-yeshiva.md.
 # =====================================================================
 
-# Fame tiers (kehillah_yeshiva_fame_tier_value): Modest / Respected /
-# Renowned / Illustrious.
-kehillah_yeshiva_tier_respected = 40
-kehillah_yeshiva_tier_renowned = 80
-kehillah_yeshiva_tier_illustrious = 140
+# 2026-12-15 (learning journeys 13.2, 14.3): ONE LADDER. The building is
+# the yeshiva's tier; fame no longer has named tiers of its own. Fame gates
+# the climb: an Academy (kehillah_beit_midrash_04) needs this much fame, a
+# Metivta (_05) this much, on top of the Greatness gate. They reuse the old
+# Renowned and Illustrious lines. Rebuilding after a crisis meets them again.
+kehillah_yeshiva_fame_gate_academy = 80
+kehillah_yeshiva_fame_gate_metivta = 140
 
-# Scope: a Kehillah leader. 0 Modest, 1 Respected, 2 Renowned,
-# 3 Illustrious (0 also without a yeshiva).
-kehillah_yeshiva_fame_tier_value = {
+# Scope: a Kehillah leader. The yeshiva's rank, read from the building
+# (it used to be read from fame, as kehillah_yeshiva_rank_value):
+# 0 no yeshiva, 1 Yeshiva, 2 Academy, 3 Metivta. Every consumer of the old
+# fame tier (reach, the travelling students' quality, the scholar of renown,
+# she'elot weight) now follows the ladder the player builds.
+kehillah_yeshiva_rank_value = {
 	value = 0
 	if = {
-		limit = {
-			kehillah_has_yeshiva_trigger = yes
-			primary_title ?= { has_variable = kehillah_yeshiva_fame }
-		}
+		limit = { exists = domicile }
 		if = {
-			limit = { primary_title.var:kehillah_yeshiva_fame >= kehillah_yeshiva_tier_illustrious }
+			limit = { domicile = { has_domicile_building_or_higher = kehillah_beit_midrash_05 } }
 			value = 3
 		}
 		else_if = {
-			limit = { primary_title.var:kehillah_yeshiva_fame >= kehillah_yeshiva_tier_renowned }
+			limit = { domicile = { has_domicile_building_or_higher = kehillah_beit_midrash_04 } }
 			value = 2
 		}
 		else_if = {
-			limit = { primary_title.var:kehillah_yeshiva_fame >= kehillah_yeshiva_tier_respected }
+			limit = { domicile = { has_domicile_building_or_higher = kehillah_beit_midrash_03 } }
 			value = 1
 		}
 	}
@@ -109,8 +98,7 @@ kehillah_yeshiva_fame_tier_value = {
 # An alumnus taking a Dayyan seat elsewhere.
 kehillah_yeshiva_fame_per_alumnus = 2
 
-# Scope: a Kehillah leader. Fame still needed for the next tier (0 at
-# Illustrious). Drives the words of KehillahYeshivaNextTier.
+# Scope: a Kehillah leader. The yeshiva's fame (0 without one).
 kehillah_yeshiva_fame_value = {
 	value = 0
 	if = {
@@ -118,21 +106,18 @@ kehillah_yeshiva_fame_value = {
 		value = primary_title.var:kehillah_yeshiva_fame
 	}
 }
+# Scope: a Kehillah leader. Fame still needed to build the next tier (0 at
+# a Metivta, and 0 once the gate is met). Drives KehillahYeshivaNextTier.
 kehillah_yeshiva_fame_to_next_value = {
 	value = 0
 	if = {
-		limit = { kehillah_yeshiva_fame_tier_value = 0 }
-		value = kehillah_yeshiva_tier_respected
+		limit = { kehillah_yeshiva_rank_value = 1 }
+		value = kehillah_yeshiva_fame_gate_academy
 		subtract = kehillah_yeshiva_fame_value
 	}
 	else_if = {
-		limit = { kehillah_yeshiva_fame_tier_value = 1 }
-		value = kehillah_yeshiva_tier_renowned
-		subtract = kehillah_yeshiva_fame_value
-	}
-	else_if = {
-		limit = { kehillah_yeshiva_fame_tier_value = 2 }
-		value = kehillah_yeshiva_tier_illustrious
+		limit = { kehillah_yeshiva_rank_value = 2 }
+		value = kehillah_yeshiva_fame_gate_metivta
 		subtract = kehillah_yeshiva_fame_value
 	}
 	min = 0
