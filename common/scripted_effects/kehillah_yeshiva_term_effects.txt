@@ -38,10 +38,18 @@ kehillah_yeshiva_count_terms_effect = {
 kehillah_yeshiva_join_term_effect = {
 	set_variable = { name = kehillah_yeshiva_term value = kehillah_yeshiva_next_term_value }
 	set_variable = { name = kehillah_yeshiva_cohort value = kehillah_yeshiva_next_term_value }
+	# 2026-12-16: a term that ended while he was away does not count (was:
+	# the first check after a return counted one).
 	if = {
-		limit = { NOT = { has_variable = kehillah_yeshiva_last_term_counted } }
+		limit = {
+			OR = {
+				NOT = { has_variable = kehillah_yeshiva_last_term_counted }
+				var:kehillah_yeshiva_last_term_counted < kehillah_yeshiva_last_finished_term_value
+			}
+		}
 		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
 	}
+	kehillah_yeshiva_update_estimate_effect = yes
 }
 
 # Scope: a player student holding a stay (the activity's monthly pulse).
@@ -67,6 +75,8 @@ kehillah_yeshiva_term_end_check_effect = {
 			trigger_event = kehillah_yeshiva.0330
 		}
 	}
+	# 2026-12-16: the estimate, each month of the term.
+	kehillah_yeshiva_update_estimate_effect = yes
 }
 
 # Scope: a player student at the end of a term, choosing to stay. His stay
@@ -81,5 +91,31 @@ kehillah_yeshiva_stay_next_term_effect = {
 			}
 		}
 		involved_activity = { progress_activity_phase_after = { days = kehillah_yeshiva_term_ceiling_days } }
+	}
+}
+
+# 2026-12-16 (Daniel: "do we show players an accurate estimate of how long it
+# might take them?"). Scope: a player student. Stores the semicha estimate
+# for the activity window (gui/activity_window_widgets/
+# kehillah_yeshiva_semicha_progress.gui) and the progress text: on arrival,
+# each month of the term (the activity's monthly pulse) and each season.
+kehillah_yeshiva_update_estimate_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_variable = kehillah_yeshiva_enrolled
+		}
+		var:kehillah_yeshiva_enrolled.holder ?= {
+			save_scope_value_as = { name = kehillah_head_teaching_xp value = kehillah_yeshiva_head_teaching_xp_value }
+		}
+		if = {
+			limit = { exists = scope:kehillah_head_teaching_xp }
+			set_variable = { name = kehillah_yeshiva_est_per_season value = kehillah_yeshiva_paced_season_mastery_value }
+			set_variable = { name = kehillah_yeshiva_est_seasons value = kehillah_yeshiva_ready_in_seasons_value }
+			set_variable = { name = kehillah_yeshiva_est_year value = kehillah_yeshiva_ready_year_value }
+			set_variable = { name = kehillah_yeshiva_est_season value = kehillah_yeshiva_ready_season_value }
+			set_variable = { name = kehillah_yeshiva_est_percent value = kehillah_yeshiva_mastery_percent_value }
+			set_variable = { name = kehillah_yeshiva_est_pace value = kehillah_yeshiva_aptitude_value }
+		}
 	}
 }

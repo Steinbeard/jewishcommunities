@@ -107,5 +107,33 @@ class SemichaByAcademy(unittest.TestCase):
             self.assertEqual(scheme.count('add = ' + need), 1)
 
 
+class PaceOfStudy(unittest.TestCase):
+    """2026-12-16 (Daniel): semicha easier or harder by traits and Learning."""
+
+    def test_aptitude_reads_traits_and_learning(self):
+        aptitude = block(source('common/script_values/kehillah_yeshiva_values.txt'), 'kehillah_yeshiva_aptitude_value')
+        for need in ('learning', 'diligent', 'lazy', 'patient', 'impatient', 'intellect_good_3', 'intellect_bad_3',
+                     'min = 50', 'max = 200'):
+            self.assertIn(need, aptitude)
+
+    def test_players_and_ai_both_study_at_their_pace(self):
+        effects = source('common/scripted_effects/kehillah_yeshiva_effects.txt')
+        self.assertIn('add = kehillah_yeshiva_paced_season_mastery_value', effects)
+        self.assertNotIn('add = kehillah_yeshiva_season_mastery_value }', effects)
+        ready = block(source('common/scripted_triggers/kehillah_yeshiva_triggers.txt'), 'kehillah_yeshiva_semicha_ready_trigger')
+        self.assertIn('kehillah_yeshiva_paced_quarters_value', ready)
+        values = source('common/script_values/kehillah_yeshiva_values.txt')
+        paced = block(values, 'kehillah_yeshiva_paced_quarters_value')
+        top = int(re.search(r'max = (\d+)', paced).group(1))
+        lamdan = int(re.search(r'kehillah_yeshiva_max_quarters = (\d+)', values).group(1))
+        self.assertLess(top, lamdan)
+
+    def test_pace_is_shown(self):
+        loc = source('localization/english/kehillah_yeshiva_l_english.yml')
+        self.assertIn("[ROOT.Char.Custom('KehillahYeshivaPace')]", loc)
+        custom = source('common/customizable_localization/kehillah_yeshiva_custom_loc.txt')
+        self.assertIn('KehillahYeshivaPace = {', custom)
+
+
 if __name__ == '__main__':
     unittest.main()
