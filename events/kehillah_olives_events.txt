@@ -1,0 +1,253 @@
+﻿# =====================================================================
+# THE ASSEMBLY ON THE MOUNT OF OLIVES -- 2026-12-15
+# (docs/spec/2026-12-15-learning-journeys.md 14.13).
+# Activity: common/activities/activity_types/kehillah_mount_of_olives.txt.
+#   .0001 the procession (host)
+#   .0010 the proclamation of the year (host)
+#   .0020 titles and bans (host)
+#   .0098 a guest goes home (players)
+#   .0099 the Assembly closes (host)
+# =====================================================================
+namespace = kehillah_olives
+
+# ---------------------------------------------------------------------
+# .0001 THE PROCESSION
+# ---------------------------------------------------------------------
+kehillah_olives.0001 = {
+	type = activity_event
+	title = kehillah_olives.0001.t
+	desc = kehillah_olives.0001.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = personality_honorable
+	}
+	right_portrait = {
+		trigger = { exists = scope:ko_elder }
+		character = scope:ko_elder
+		animation = prayer_standing
+	}
+
+	trigger = { kehillah_olives_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		scope:activity = {
+			ordered_attending_character = {
+				limit = { NOT = { this = scope:host } }
+				order_by = age
+				save_scope_as = ko_elder
+			}
+		}
+	}
+
+	# The Gaon walks at the head of the circuit.
+	option = {
+		name = kehillah_olives.0001.a
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_olives_procession_fame }
+		add_prestige = minor_prestige_gain
+		stress_impact = { humble = minor_stress_impact_gain }
+		ai_chance = { base = 50 }
+	}
+
+	# The oldest of the pilgrims walks in front.
+	option = {
+		name = kehillah_olives.0001.b
+		trigger = { exists = scope:ko_elder }
+		add_piety = medium_piety_gain
+		scope:ko_elder = {
+			add_opinion = { target = scope:host modifier = respect_opinion opinion = 20 }
+		}
+		stress_impact = { arrogant = minor_stress_impact_gain }
+		ai_chance = { base = 50 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0010 THE PROCLAMATION OF THE YEAR
+# ---------------------------------------------------------------------
+kehillah_olives.0010 = {
+	type = activity_event
+	title = kehillah_olives.0010.t
+	desc = kehillah_olives.0010.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = { kehillah_olives_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		primary_title = { save_scope_as = ko_seat }
+	}
+
+	# Proclaim it from the Mount, as the academy always has.
+	option = {
+		name = kehillah_olives.0010.a
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_olives_proclaim_fame }
+		add_piety = minor_piety_gain
+		ai_chance = { base = 50 }
+	}
+
+	# Send the year in letters to the communities abroad as well.
+	option = {
+		name = kehillah_olives.0010.b
+		custom_tooltip = kehillah_olives.0010.b.tt
+		hidden_effect = {
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { this = scope:ko_seat }
+					exists = holder
+					holder = { faith = scope:host.faith }
+					kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:ko_seat }
+				}
+				holder = {
+					add_opinion = {
+						target = scope:host
+						modifier = grateful_opinion
+						opinion = kehillah_olives_letters_opinion
+					}
+				}
+			}
+		}
+		ai_chance = { base = 50 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0020 TITLES AND BANS
+# ---------------------------------------------------------------------
+kehillah_olives.0020 = {
+	type = activity_event
+	title = kehillah_olives.0020.t
+	desc = kehillah_olives.0020.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = personality_honorable
+	}
+	right_portrait = {
+		trigger = { exists = scope:ko_haver }
+		character = scope:ko_haver
+		animation = happiness
+	}
+
+	trigger = { kehillah_olives_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+		scope:activity = {
+			ordered_attending_character = {
+				limit = {
+					NOT = { this = scope:host }
+					has_trait = kehillah_rabbi_trait
+				}
+				order_by = learning
+				save_scope_as = ko_haver
+			}
+		}
+	}
+
+	# Read the name of the new Haver first.
+	option = {
+		name = kehillah_olives.0020.a
+		trigger = { exists = scope:ko_haver }
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_olives_haver_fame }
+		scope:ko_haver = {
+			kehillah_olives_name_haver_effect = yes
+			add_opinion = { target = scope:host modifier = respect_opinion opinion = 20 }
+		}
+		ai_chance = { base = 40 }
+	}
+
+	# Read the ban on the Karaites, as the assembly has done each year.
+	option = {
+		name = kehillah_olives.0020.b
+		add_piety = medium_piety_gain
+		custom_tooltip = kehillah_olives.0020.b.tt
+		hidden_effect = {
+			every_living_character = {
+				limit = {
+					kehillah_is_karaite_character_trigger = yes
+					OR = {
+						government_has_flag = government_is_kehillah
+						has_trait = kehillah_rabbi_trait
+					}
+				}
+				add_opinion = {
+					target = scope:host
+					modifier = angry_opinion
+					opinion = kehillah_olives_karaite_ban_opinion
+				}
+			}
+		}
+		stress_impact = { compassionate = minor_stress_impact_gain }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = zealous }
+		}
+	}
+
+	# Read only the bans on those who broke the communities' ordinances.
+	option = {
+		name = kehillah_olives.0020.c
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_kallah_question_stability }
+		stress_impact = { zealous = minor_stress_impact_gain }
+		ai_chance = { base = 30 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0098 A GUEST GOES HOME (players)
+# ---------------------------------------------------------------------
+kehillah_olives.0098 = {
+	type = character_event
+	title = kehillah_olives.0098.t
+	desc = {
+		desc = kehillah_olives.0098.desc
+		triggered_desc = {
+			trigger = { has_variable = kehillah_olives_named_haver }
+			desc = kehillah_olives.0098.desc_haver
+		}
+	}
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		trigger = { exists = scope:host }
+		character = scope:host
+		animation = personality_honorable
+	}
+
+	option = {
+		name = kehillah_olives.0098.a
+		remove_variable = kehillah_olives_named_haver
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0099 THE ASSEMBLY CLOSES (host)
+# ---------------------------------------------------------------------
+kehillah_olives.0099 = {
+	type = character_event
+	title = kehillah_olives.0099.t
+	desc = kehillah_olives.0099.desc
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+
+	option = {
+		name = kehillah_olives.0099.a
+		kehillah_olives_host_rewards_effect = yes
+	}
+}

@@ -1,0 +1,88 @@
+﻿# =====================================================================
+# THE ASSEMBLY ON THE MOUNT OF OLIVES -- 2026-12-15
+# (docs/spec/2026-12-15-learning-journeys.md 14.13).
+# =====================================================================
+
+# Scope: the host (the activity's on_complete; scope:activity saved).
+kehillah_olives_host_close_effect = {
+	set_variable = {
+		name = kehillah_kallah_attendance
+		value = scope:activity.var:kehillah_kallah_attendance
+		days = 30
+	}
+	if = {
+		limit = { has_activity_intent = kehillah_olives_proclaim_intent }
+		set_variable = { name = kehillah_olives_proclaimed value = yes days = 30 }
+	}
+	if = {
+		limit = { has_activity_intent = kehillah_olives_gifts_intent }
+		set_variable = { name = kehillah_olives_gifts_intent value = yes days = 30 }
+	}
+	debug_log = "KEHILLAH_OLIVES: the Assembly closes"
+	debug_log_scopes = yes
+	trigger_event = kehillah_olives.0099
+}
+
+# Scope: the host (kehillah_olives.0099's option). The Kallah's rewards
+# (fame, Greatness, prestige, for the number who came), the gifts, and
+# the Proclaim the Year intent's renown.
+kehillah_olives_host_rewards_effect = {
+	kehillah_kallah_host_rewards_effect = yes
+	if = {
+		limit = { has_variable = kehillah_olives_proclaimed }
+		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_olives_proclaim_intent_fame }
+	}
+	save_scope_value_as = { name = ko_gifts value = kehillah_olives_gifts_value }
+	kehillah_receive_communal_funds_effect = { AMOUNT = scope:ko_gifts }
+	hidden_effect = {
+		remove_variable = kehillah_olives_proclaimed
+		remove_variable = kehillah_olives_gifts_intent
+	}
+}
+
+# Scope: a guest (the activity's on_complete; scope:host, scope:activity
+# saved).
+kehillah_olives_guest_close_effect = {
+	add_piety = minor_piety_gain
+	if = {
+		limit = { has_activity_intent = kehillah_olives_procession_intent }
+		add_piety = minor_piety_gain
+	}
+	if = {
+		limit = { has_trait = kehillah_rabbi_trait }
+		kehillah_add_rabbi_xp_effect = { TRACK = talmudics VALUE = kehillah_olives_guest_xp }
+	}
+	add_learning_lifestyle_xp = 50
+	add_opinion = {
+		target = scope:host
+		modifier = respect_opinion
+		opinion = kehillah_kallah_guest_opinion
+	}
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_kallah_leader_greatness }
+	}
+	# Named Haver, by the Gaon (the titles of .0020), or now at the close.
+	if = {
+		limit = { NOT = { has_variable = kehillah_olives_named_haver } }
+		random = {
+			chance = kehillah_olives_haver_chance
+			modifier = {
+				has_activity_intent = kehillah_olives_haver_intent
+				add = kehillah_olives_haver_intent_chance
+			}
+			modifier = { add = 15 learning >= 15 }
+			kehillah_olives_name_haver_effect = yes
+		}
+	}
+	if = {
+		limit = { is_ai = no }
+		trigger_event = kehillah_olives.0098
+	}
+}
+
+# Scope: a guest named Haver of the academy of the Land of Israel.
+kehillah_olives_name_haver_effect = {
+	add_character_modifier = { modifier = kehillah_olives_haver_modifier years = 10 }
+	set_variable = { name = kehillah_olives_named_haver value = yes days = 30 }
+}
