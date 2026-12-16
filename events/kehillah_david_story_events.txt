@@ -1,0 +1,79 @@
+﻿namespace = kehillah_david_story
+
+# A scene for the 1066 adventurer; starts on new games or yearly backfill.
+kehillah_david_story.0001 = {
+ type = character_event
+ window = fullscreen_event
+ queue_icon = "gfx/interface/icons/splash_icons/splash_byzantine.dds"
+ title = kehillah_david_story.0001.t
+ desc = kehillah_david_story.0001.desc
+ theme = laamp
+ override_background = { reference = ep3_fullscreen_adventurer_positive }
+ left_portrait = { character = root animation = personality_rational }
+ trigger = { this = character:9001102 is_alive = yes is_ai = no NOT = { has_variable = kehillah_david_story_intro_seen } }
+ immediate = { set_variable = { name = kehillah_david_story_intro_seen value = yes } }
+ option = { name = kehillah_david_story.0001.a }
+}
+
+# Arrival opens a conversation, but does not grant the community seat.
+kehillah_david_story.0002 = {
+ type = character_event
+ title = kehillah_david_story.0002.t
+ desc = {
+  first_valid = {
+   triggered_desc = {
+    trigger = { exists = scope:kehillah_david_baghdad_leader }
+    desc = kehillah_david_story.0002.desc
+   }
+   desc = kehillah_david_story.0002.desc_no_leader
+  }
+ }
+ theme = realm
+ left_portrait = { character = root animation = personality_rational }
+ right_portrait = { trigger = { exists = scope:kehillah_david_baghdad_leader } character = scope:kehillah_david_baghdad_leader animation = personality_honorable }
+ immediate = { title:d_kehillah_baghdad.holder ?= { save_scope_as = kehillah_david_baghdad_leader } }
+ option = {
+  name = kehillah_david_story.0002.a
+  trigger = { exists = scope:kehillah_david_baghdad_leader scope:kehillah_david_baghdad_leader = { NOT = { this = root } } }
+  scope:kehillah_david_baghdad_leader = { add_opinion = { target = root modifier = respect_opinion opinion = 10 } }
+ }
+ option = { name = kehillah_david_story.0002.b add_prestige = 35 }
+}
+
+# Winning Baghdad is a milestone; confirmation remains a separate process.
+kehillah_david_story.0003 = {
+ type = character_event
+ title = kehillah_david_story.0003.t
+ desc = kehillah_david_story.0003.desc
+ theme = realm
+ left_portrait = { character = root animation = personality_rational }
+ option = { name = kehillah_david_story.0003.a add_prestige = 35 }
+ option = { name = kehillah_david_story.0003.b add_piety = 35 }
+}
+
+kehillah_david_story.0004 = {
+ type = character_event
+ title = kehillah_david_story.0004.t
+ desc = {
+  first_valid = {
+   triggered_desc = {
+    trigger = { exists = scope:kehillah_david_confirming_ruler }
+    desc = kehillah_david_story.0004.desc_confirmed
+   }
+   desc = kehillah_david_story.0004.desc
+  }
+ }
+ theme = realm
+ left_portrait = { character = root animation = personality_rational }
+ right_portrait = {
+  trigger = { exists = scope:kehillah_david_confirming_ruler }
+  character = scope:kehillah_david_confirming_ruler
+ }
+ immediate = { var:kehillah_exilarch_of ?= { save_scope_as = kehillah_david_confirming_ruler } }
+ option = {
+  name = kehillah_david_story.0004.a
+  add_prestige = 150
+  set_variable = { name = kehillah_david_story_finished value = yes }
+  random_owned_story = { type = story_kehillah_david_exile end_story = yes }
+ }
+}
