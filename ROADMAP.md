@@ -1,6 +1,6 @@
 # Roadmap
 
-**Petahiah of Regensburg 2026-12-16, source built.** The 1178 bookmark adds a travelling scholar with a story for visiting Jewish communities and writing his travels through the Sefer scheme. [Design and live checks](docs/implementation/2026-12-16-petahiah-travels.md).
+**Petahiah of Regensburg 2026-12-16, source built.** The 1178 bookmark adds a travelling scholar with a story for visiting Jewish communities and writing his travels through the Sefer scheme. The visit tooltip names the community and shows how many notes the visit will add. [Design and live checks](docs/implementation/2026-12-16-petahiah-travels.md).
 
 **Sefer writing access 2026-12-16, source built.** Jewish readers can earn Sparks and write through book access regardless of government. Merchants can start Learn Torah, and the Library Study button uses the same access rules. A writer can carry an earned Spark away from the library. [Design and verification](docs/implementation/2026-12-16-sefer-writing-access.md).
 
