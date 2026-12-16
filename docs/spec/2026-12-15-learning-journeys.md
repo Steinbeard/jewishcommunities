@@ -933,3 +933,71 @@ in `kehillah_academy_decisions.txt`). This section is about academies only.
 decay is only 1-2 a quarter. Retune it in slice 1, against the new gates. Proposal: reuse the old
 tier lines as the gates, **Academy at fame 80, Metivta at 140**. Then tune the per-ordination
 gain and the decay so that a strong yeshiva climbs from Yeshiva to Academy in roughly a generation.
+
+### 14.13 1178 compromise and the Mount of Olives (Daniel, 2026-12-15)
+
+**1178: Sura and Pumbedita live at their old sites.** Daniel: "keep Sura and Pumbedita's
+historical sites in their respective counties. I know that's not historical, but it's a compromise
+so that we can still have the full dynamic between a playable Exilarch and the two Gaonim."
+
+This replaces the 1178 row of 14.12:
+
+| Start | Living Gaonates | Fallen, restorable |
+|---|---|---|
+| 1178 | Sura (Kufa), Pumbedita (Anbar), both Metivtot | Eretz Yisrael |
+
+**What this needs:**
+- Representative Gaonim at Kufa and Anbar, labelled as liberties in their history files, as the
+  1066 figures are now.
+- **Baghdad:** Samuel ben Eli's academy stays a non-geonic Academy. He keeps the head-of-rite
+  title `d_kehillah_gaonate` he holds now.
+- **Open for Daniel:** historically he was *the* Gaon of his day. If that matters more than the
+  compromise, his academy could carry Pumbedita's name in Baghdad instead of Anbar's.
+
+**The Assembly on the Mount of Olives.** It is the Palestinian Gaonate's equivalent of the Kallah,
+built as a variant of the same activity.
+- **Host:** the Gaon of the Eretz Yisrael Gaonate.
+- **Date:** Hoshana Rabbah, the seventh day of Sukkot. Planned to open in the Sukkot window that
+  the holiday system already uses: Gregorian September to October.
+- **Where:** the host's own quarter, as the Kallah. The pilgrimage up the Mount is the event
+  scenes' setting, not a map location.
+- **The phases** follow the historical assembly:
+  1. **The Procession.** The circuit of the Mount, the academy and the pilgrims together.
+  2. **The Proclamation of the Year.** The academy fixes and announces the calendar: the
+     festivals and the leap year. This was the Palestinian academy's prerogative.
+  3. **Titles and Bans.**
+     - The Gaon announces the titles the academy confers: the *Haver* of 14.5, here at its
+       historical home.
+     - He pronounces the year's bans.
+     - The ban on the Karaites, read every year by the Rabbanite assembly, is an option with real
+       consequences for Karaite relations. Its prose stays concrete and non-gratuitous (event
+       prose rules).
+  4. **The close:** gifts from the communities of the Land and the diaspora; fame; Greatness.
+- **Reuse:** the Kallah's guest rules, close rewards and study-pool hooks, with its own loc,
+  phases and the three phase events.
+- **The Kallah itself** is limited to the Babylonian Gaonates (14.12).
+
+### 14.14 Overnight run (2026-12-15)
+
+Daniel asked whether to work through the slices autonomously overnight.
+
+**Order:**
+1. The building is the yeshiva (14.9 slice 1).
+2. The regency: travel and imprisonment.
+3. The 1178 compromise and the Mount of Olives assembly (14.13).
+4. The Yeshiva Visit term.
+5. Book visits.
+6. Disciples and students.
+
+**Held for Daniel**, because each changes succession and needs a playtest:
+- the Gaon-by-name candidacy weighting (14.11);
+- the rosh yeshiva invitations (section 8).
+
+**Each slice gets:**
+- its own commit;
+- xTiger, compared against the baseline;
+- pytest;
+- a Sonnet live check where the slice needs one, run only if no other CK3 is open.
+
+A slice that cannot be finished cleanly stops the run at the last good commit, with a note in
+BLOCKERS.md.
