@@ -41,12 +41,24 @@ class EldadStoryTests(unittest.TestCase):
         self.assertIn("target_divergence = 0", effect)
         self.assertIn("value = scope:kehillah_eldad_new_rite", effect)
         events = read("events/kehillah_eldad_events.txt")
-        self.assertIn("trigger = { faith = faith:rabbinic_faith }", events)
+        self.assertIn("trigger = { faith = faith:rabbinic_faith NOT = { exists = global_var:kehillah_eldad_dan_rite } }", events)
         self.assertIn("kehillah_eldad_found_dan_rite_effect = yes", events)
         self.assertIn("ai_chance = { base = 0 }", events)
         rite_defs = ROOT / "common/religion/rite_types"
         for path in rite_defs.glob("*.txt"):
             self.assertNotIn("kehillah_minhag_dan", path.read_text(encoding="utf-8-sig"))
+
+    def test_opening_is_player_only_and_offers_rite_without_ending_story(self):
+        start = read("common/on_action/kehillah_eldad_on_actions.txt")
+        self.assertIn("is_ai = no", start)
+        self.assertIn("id = kehillah_eldad.0006 days = 1", start)
+        events = read("events/kehillah_eldad_events.txt")
+        opening = events.split("kehillah_eldad.0006 = {", 1)[1]
+        self.assertIn("window = fullscreen_event", opening)
+        self.assertIn("is_ai = no", opening)
+        self.assertIn("NOT = { has_variable = kehillah_eldad_opening_seen }", opening)
+        self.assertIn("kehillah_eldad_found_dan_rite_effect = yes", opening)
+        self.assertNotIn("kehillah_eldad_story_finished", opening)
 
     def test_all_eldad_event_localization_exists(self):
         import re
