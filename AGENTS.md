@@ -49,9 +49,8 @@ tells you whether what follows is shipped, proposed, or abandoned.
   build.
 - **`docs/implementation/v1-kehillah-implementation.md`** — records where the actual build
   **departs** from spec, and why. This is the authoritative account of what the code really does,
-  including crash history. **Read this before touching succession, government laws, or title
-  history** — that subsystem has crashed the game multiple times (see its sections 6 and 8); the
-  fixes and the still-open issues are recorded there.
+  including the history of past fixes. Read the section on the area you're touching before
+  changing it.
 - **`docs/scenarios/worms-1066.md`** — the concrete playable start: setting, dates, IDs, verified
   against installed game files.
 - **`docs/iteration/v1-iteration-notes.md`** — captured review notes, not decisions. Nothing here
@@ -93,10 +92,12 @@ it's the one deliberately kept current.
 ## Implementation approach
 
 1. Check ROADMAP.md for current phase and status before starting anything.
-2. Check the implementation doc for whether the area you're touching has known crash history or
-   an already-recorded departure from spec. Succession/government-law code is the highest-risk
-   area in this codebase — treat any change there as needing extra care and a live playtest
-   before considering it done, not just a script-syntax check.
+2. Check the implementation doc for whether the area you're touching has an already-recorded
+   departure from spec. Succession and government-law code is ordinary game code: build it the way
+   the feature calls for (a real law on the laws tab, vanilla mechanisms), not around it. Its old
+   crashes (implementation doc sections 6 and 8) were fixed long ago; they are not a reason to
+   avoid laws or engine features. (Daniel, 2026-12-16: the old "highest-risk area" warning had led
+   agents to bad design decisions.)
 3. Prefer extending existing patterns (scripted triggers/effects, script_values for tunable
    numbers, the pillar-variable system) over inventing new mechanisms for something an existing
    one already almost does.

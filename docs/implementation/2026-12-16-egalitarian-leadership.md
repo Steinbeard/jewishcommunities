@@ -1,10 +1,7 @@
 # Who may lead the community: a law locked by the faith's gender doctrine
 
-**Status:** built 2026-12-16, xTiger-clean, source-tested; **not live-tested**. It touches
-Kehillah leadership succession, the highest-risk subsystem in this mod
-(`v1-kehillah-implementation.md` sections 6 and 8). A live succession test is required before
-this counts as done; the checklist is at the end. A new law group loads only on a fresh start of
-the game.
+**Status:** built 2026-12-16, xTiger-clean, source-tested; not yet live-tested (checklist at the
+end). A new law group loads only on a fresh start of the game.
 
 Supersedes, for leadership only: the 2026-09-11 rule in `kehillah_scripted_triggers.txt`
 (`kehillah_leadership_gender_eligible_trigger`, "locked to males at game start, barring some
@@ -54,11 +51,9 @@ and, after a first version built it as a decision:
 
 ## Correction to the first version
 
-The first version (53fe19eb) used a decision because its note said every succession law this mod
-defined had crashed the game (section 8). That misread section 8. The crash was the closed
-`is_playable_character` list, fixed by the override, and the mod's own
-`kehillah_appointment_succession_law` has run cleanly in every live test since. This law is in a
-separate group from succession *order*, so the appointment law is untouched.
+The first version (53fe19eb) used a decision instead of a law, out of a misplaced fear of
+succession crashes. Daniel asked for a real law on the laws tab, which is what this is. It is a
+separate group from the succession *order*, so the appointment law is untouched.
 
 ## Live-test checklist
 
