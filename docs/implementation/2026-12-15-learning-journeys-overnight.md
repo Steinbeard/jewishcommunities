@@ -581,7 +581,7 @@ A library holding only later works looked empty.
   `kehillah_library_works` list, so every one of the 195 catalogue works counts. The activity's
   three hard-coded 23-work blocks call them instead (about 350 lines gone).
 - **On arrival** with no book planned, the host's shelves suggest two works the visitor has not
-  mastered, drawn from everything it holds ("Take down the Sefer ha-Ittim"). These sit beside the
+  mastered, drawn from everything it holds ("Take down the Sefer ha-Chinukh"). These sit beside the
   three track options, which still list their older works.
 - The generated study effect now takes the work as a parameter
   (`kehillah_journey_study_chosen_work_effect = { WORK = ... }`). The planned-book effect is a thin
@@ -590,7 +590,7 @@ A library holding only later works looked empty.
 - **Not changed:** the three track menus (.0002–.0004) still list their hand-picked works.
 
 **Live-test checklist (part 5):**
-1. Give a community library only a later work (say the Sefer ha-Ittim), with nothing else the
+1. Give a community library only a later work (say the Sefer ha-Chinukh), with nothing else the
    player lacks. The Yeshiva Visit can start, and that community shows on the planner map.
 2. Arrive with no planned book. Two "Take down …" options name real works, not blank text, and
    taking one starts its study as the planned book does.
