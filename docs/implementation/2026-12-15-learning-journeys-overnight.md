@@ -519,3 +519,20 @@ Learning journeys 6.3 and 12.6 (`common/scripted_effects/kehillah_disciple_effec
 2. Give the disciple a Kehillah title: "Your Disciple Leads a Community" fires once.
 3. Kill an AI teacher with a disciple and two students: both students show the disciple as Teacher.
    With the player as the disciple, "The School Passes to You" shows the number.
+
+### Part 3: the roll in the Learning window
+
+Learning journeys 6.3 and 13.2. The Learning window's Students section
+(`gui/kehillah_learning_window.gui`, built by `kehillah_learning_build_effect`) now shows:
+- **"Yeshiva roll: 12 of 16"** for a Kehillah leader with a yeshiva, or for its rosh yeshiva. Its
+  tooltip says places grow with tier and Greatness, and that no student arrives while it is full.
+- **"Students who hold semicha: N"**, of his current students.
+- **His Disciples first**, marked "Disciple", then the other students and former students.
+
+The window reads only values the build effect sets on the viewer, as before.
+
+**Live-test checklist (part 3):**
+1. Open the Learning window on a leader with a Yeshiva: the roll line matches the students
+   present. On a leader without one, no roll line.
+2. A named Disciple shows in his own row above the students, marked "Disciple".
+3. With no students at all, "No students yet." still shows; with only a Disciple, it does not.

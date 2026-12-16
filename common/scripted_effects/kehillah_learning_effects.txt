@@ -14,7 +14,10 @@
 #   kehillah_learning_received         slots with a tradition received, teacher known
 #   kehillah_learning_received_anon    the same, teacher not recorded
 #   kehillah_learning_teachers         his current teacher
-#   kehillah_learning_students         his current students
+#   kehillah_learning_disciples        his current disciples (2026-12-16)
+#   kehillah_learning_students         his current students who are not disciples
+#   kehillah_learning_roll, _roll_cap  his yeshiva's roll and places (0 cap: none)
+#   kehillah_learning_ordained_students  his current students who hold semicha
 #   kehillah_learning_former_students  students who took a step under him, now gone
 #   kehillah_learning_core_count, _other_count, _readings_held, _steps_taught
 #   kehillah_learning_school           his school's founder (himself if none)
@@ -30,7 +33,11 @@ kehillah_learning_build_effect = {
 	clear_variable_list = kehillah_learning_received_anon
 	clear_variable_list = kehillah_learning_teachers
 	clear_variable_list = kehillah_learning_students
+	clear_variable_list = kehillah_learning_disciples
 	clear_variable_list = kehillah_learning_former_students
+	set_variable = { name = kehillah_learning_roll value = 0 }
+	set_variable = { name = kehillah_learning_roll_cap value = 0 }
+	set_variable = { name = kehillah_learning_ordained_students value = 0 }
 	set_variable = { name = kehillah_learning_core_count value = 0 }
 	set_variable = { name = kehillah_learning_steps_taught value = 0 }
 	set_variable = { name = kehillah_learning_school_state value = 0 }
@@ -51,10 +58,54 @@ kehillah_learning_build_effect = {
 			save_temporary_scope_as = kehillah_learning_person
 			scope:kehillah_learning_viewer = { add_to_variable_list = { name = kehillah_learning_teachers target = scope:kehillah_learning_person } }
 		}
+		# 2026-12-16 (learning journeys 6.3): disciples listed apart, and
+		# how many of his students hold semicha.
 		every_relation = {
 			type = kehillah_talmid
 			save_temporary_scope_as = kehillah_learning_person
-			scope:kehillah_learning_viewer = { add_to_variable_list = { name = kehillah_learning_students target = scope:kehillah_learning_person } }
+			if = {
+				limit = { scope:kehillah_learning_reader = { has_relation_kehillah_disciple = scope:kehillah_learning_person } }
+				scope:kehillah_learning_viewer = { add_to_variable_list = { name = kehillah_learning_disciples target = scope:kehillah_learning_person } }
+			}
+			else = {
+				scope:kehillah_learning_viewer = { add_to_variable_list = { name = kehillah_learning_students target = scope:kehillah_learning_person } }
+			}
+			if = {
+				limit = { has_trait = kehillah_rabbi_trait }
+				scope:kehillah_learning_viewer = {
+					set_variable = { name = kehillah_learning_ordained_students value = { value = var:kehillah_learning_ordained_students add = 1 } }
+				}
+			}
+		}
+		# 2026-12-16 (learning journeys 6.3, 13.2): the yeshiva he leads or
+		# heads, its roll and its places.
+		if = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ruler = yes
+				kehillah_has_yeshiva_trigger = yes
+			}
+			save_temporary_scope_value_as = { name = kehillah_learning_roll_now value = kehillah_yeshiva_roll_count_value }
+			save_temporary_scope_value_as = { name = kehillah_learning_roll_places value = kehillah_yeshiva_student_cap_value }
+			scope:kehillah_learning_viewer = {
+				set_variable = { name = kehillah_learning_roll value = scope:kehillah_learning_roll_now }
+				set_variable = { name = kehillah_learning_roll_cap value = scope:kehillah_learning_roll_places }
+			}
+		}
+		else_if = {
+			limit = {
+				has_court_position = rosh_yeshiva_kehillah_position
+				exists = employer
+				employer = { kehillah_has_yeshiva_trigger = yes }
+			}
+			employer = {
+				save_temporary_scope_value_as = { name = kehillah_learning_roll_now value = kehillah_yeshiva_roll_count_value }
+				save_temporary_scope_value_as = { name = kehillah_learning_roll_places value = kehillah_yeshiva_student_cap_value }
+			}
+			scope:kehillah_learning_viewer = {
+				set_variable = { name = kehillah_learning_roll value = scope:kehillah_learning_roll_now }
+				set_variable = { name = kehillah_learning_roll_cap value = scope:kehillah_learning_roll_places }
+			}
 		}
 		if = {
 			limit = { has_variable_list = kehillah_students_taught }
