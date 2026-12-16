@@ -119,3 +119,35 @@ county. So a foreign rosh cannot follow you home.
    names it, from the yeshiva's library.
 9. Probe: does `force_add_to_agent_slot` work in an event's `immediate` on a scheme started the
    day before? Does a slot removed and re-added come back empty?
+
+## 4. Fixes from the first live test (2026-12-16)
+
+Log: [docs/testing/2026-12-16-study-agents-live-test/](../testing/2026-12-16-study-agents-live-test/2026-12-16-live-playtest-log.md).
+
+- **The book visit's course froze.** An activity counts as travelling for its whole length, and the
+  scheme froze while travelling. Now `freeze_scheme_when_traveling = no`, so a reader keeps
+  reading on the road.
+- **The slots were invisible.** The scheme is basic, to keep its book card, and the scheme widget
+  hid the members button and list for basic schemes. They now show for the study scheme
+  (`gui/kehillah_scheme_widget.gui`).
+- **Vanilla debug text in option tooltips.** Vanilla's effect text for agent slots lacks the
+  perspectives an option tooltip needs, so it showed "BUG: missing perspective". The slot effects
+  are now hidden, with our own lines ("X becomes your Chavruta while you stay").
+- **The visit's partnership outlived the visit.** It now ends when you leave.
+- **Term errors.** The student-present trigger is null-safe; it had logged more than a thousand
+  errors from the planner. The season mastery value reads the focus from a saved scope, not root.
+  A sefer mastered on a term is counted and logged: before, `change_variable` failed on an unset
+  variable and the log entry had no character.
+- **Next-book event on a visit.** "Choose later, at the Beit Midrash" is hidden, since you take
+  your leave instead.
+- **Text and art.**
+  - The no-teacher note now says this way of reading is unknown to your teacher and your
+    commentaries.
+  - The phase is "Sessions of Study".
+  - The planner's rewards are listed.
+  - The point-of-interest tooltip has text.
+  - Book contracts are named by employer.
+  - The law icons and both purpose images come from vanilla art.
+- **Left as vanilla.** The planner's "Host a Yeshiva Visit" title and its intro click, and
+  "-1 remaining" on a solo activity. Vanilla's own Pilgrimage reads the same way, and changing
+  them would mean overriding shared vanilla UI text for every activity.

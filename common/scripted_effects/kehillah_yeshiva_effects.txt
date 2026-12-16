@@ -728,8 +728,17 @@ kehillah_yeshiva_sefer_mastered_effect = {
 			has_variable = kehillah_yeshiva_enrolled
 			kehillah_yeshiva_student_present_trigger = yes
 		}
-		change_variable = { name = kehillah_yeshiva_mastery add = kehillah_yeshiva_sefer_mastery_points }
-		change_variable = { name = kehillah_yeshiva_sefarim add = 1 }
+		# 2026-12-16 (live test): change_variable on an unset variable failed.
+		if = {
+			limit = { has_variable = kehillah_yeshiva_mastery }
+			change_variable = { name = kehillah_yeshiva_mastery add = kehillah_yeshiva_sefer_mastery_points }
+		}
+		else = { set_variable = { name = kehillah_yeshiva_mastery value = kehillah_yeshiva_sefer_mastery_points } }
+		if = {
+			limit = { has_variable = kehillah_yeshiva_sefarim }
+			change_variable = { name = kehillah_yeshiva_sefarim add = 1 }
+		}
+		else = { set_variable = { name = kehillah_yeshiva_sefarim value = 1 } }
 		kehillah_yeshiva_log_effect = { KEY = kehillah_yeshiva_log_sefer }
 		debug_log = "kehillah_yeshiva_sefer_mastered_effect: a student mastered a sefer at his yeshiva"
 	}
@@ -752,6 +761,9 @@ kehillah_study_non_rabbi_xp_effect = {
 # Scope: a player student. Writes $KEY$ in the Activity Log of the stay
 # that holds him at his yeshiva, or of the Kallah he sits in.
 kehillah_yeshiva_log_effect = {
+	# 2026-12-16 (live test): root is not the student when this runs from the
+	# study scheme; the entry names the scope it is called in.
+	save_scope_as = kehillah_yeshiva_log_character
 	if = {
 		limit = {
 			involved_activity ?= {
@@ -765,7 +777,7 @@ kehillah_yeshiva_log_effect = {
 			add_activity_log_entry = {
 				key = $KEY$
 				score = 25
-				character = root
+				character = scope:kehillah_yeshiva_log_character
 			}
 		}
 	}

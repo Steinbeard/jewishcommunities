@@ -186,9 +186,15 @@ kehillah_yeshiva_can_be_sent_trigger = {
 # Scope: an enrolled student. Is he at his yeshiva's town right now?
 # Study counts only while present (V29 section 10.2).
 kehillah_yeshiva_student_present_trigger = {
+	# 2026-12-16 (live test): null-safe; the planner checks this for every
+	# player, enrolled or not, and logged thousands of errors.
 	has_variable = kehillah_yeshiva_enrolled
-	exists = var:kehillah_yeshiva_enrolled.holder.domicile
-	location = var:kehillah_yeshiva_enrolled.holder.domicile.domicile_location
+	save_temporary_scope_as = kehillah_present_student
+	var:kehillah_yeshiva_enrolled ?= {
+		holder ?= {
+			domicile ?= { domicile_location = scope:kehillah_present_student.location }
+		}
+	}
 }
 
 # Scope: an enrolled student. Are there at least $COUNT$ other living

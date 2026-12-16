@@ -52,11 +52,13 @@ kehillah_study_add_agent_slots_effect = {
 	if = {
 		limit = { NOT = { has_variable = kehillah_study_agent_slots } }
 		set_variable = kehillah_study_agent_slots
-		add_agent_slot = kehillah_agent_chavruta
-		add_agent_slot = kehillah_agent_teacher
-		if = {
-			limit = { scheme_owner = { is_ai = yes } }
-			auto_assign_scheme_agents = yes
+		hidden_effect = {
+			add_agent_slot = kehillah_agent_chavruta
+			add_agent_slot = kehillah_agent_teacher
+			if = {
+				limit = { scheme_owner = { is_ai = yes } }
+				auto_assign_scheme_agents = yes
+			}
 		}
 	}
 }
@@ -77,17 +79,19 @@ kehillah_study_clear_agent_slots_effect = {
 		limit = { is_agent_slot_type = kehillah_agent_teacher }
 		save_scope_as = kehillah_study_old_teacher_slot
 	}
-	if = {
-		limit = { exists = scope:kehillah_study_old_chavruta_slot }
-		remove_agent_slot = scope:kehillah_study_old_chavruta_slot
+	hidden_effect = {
+		if = {
+			limit = { exists = scope:kehillah_study_old_chavruta_slot }
+			remove_agent_slot = scope:kehillah_study_old_chavruta_slot
+		}
+		if = {
+			limit = { exists = scope:kehillah_study_old_teacher_slot }
+			remove_agent_slot = scope:kehillah_study_old_teacher_slot
+		}
+		add_agent_slot = kehillah_agent_chavruta
+		add_agent_slot = kehillah_agent_teacher
+		set_variable = kehillah_study_agent_slots
 	}
-	if = {
-		limit = { exists = scope:kehillah_study_old_teacher_slot }
-		remove_agent_slot = scope:kehillah_study_old_teacher_slot
-	}
-	add_agent_slot = kehillah_agent_chavruta
-	add_agent_slot = kehillah_agent_teacher
-	set_variable = kehillah_study_agent_slots
 }
 
 # Scope: the reader. Puts $AGENT$ in his study scheme's empty $SLOT$ slot,
@@ -109,9 +113,13 @@ kehillah_study_force_agent_effect = {
 			$AGENT$ = { is_valid_as_agent_in_slot = scope:kehillah_force_$SLOT$ }
 		}
 		$AGENT$ = {
-			force_add_to_agent_slot = {
-				agent_slot = scope:kehillah_force_$SLOT$
-				days = kehillah_visit_agent_days
+			save_scope_as = kehillah_force_agent
+			custom_tooltip = kehillah_study_force_$SLOT$_tt
+			hidden_effect = {
+				force_add_to_agent_slot = {
+					agent_slot = scope:kehillah_force_$SLOT$
+					days = kehillah_visit_agent_days
+				}
 			}
 		}
 	}
@@ -211,5 +219,11 @@ kehillah_visit_leave_effect = {
 			kehillah_study_clear_agent_slots_effect = yes
 		}
 		remove_variable = kehillah_study_teacher_agent
+		# 2026-12-16 (live test): the partnership of the visit ends with it.
+		remove_variable = kehillah_study_chavrusa
+		if = {
+			limit = { exists = var:kehillah_chavruta_partner }
+			kehillah_chavruta_end_effect = yes
+		}
 	}
 }
