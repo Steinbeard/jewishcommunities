@@ -70,16 +70,9 @@ kehillah_study_can_read_library_trigger = {
 	}
 }
 
-# Scope: a character. May start a selected-book study from the Library.
-# Mirrors the Learn Torah decision: an ordained rabbi, or a lay reader of a
-# rite with Talmud Torah, with no course already running.
+# Scope: a character. The selected library's access rules apply separately.
+# A reader's government does not decide whether they may study a book there.
 kehillah_lib_can_start_selected_study_trigger = {
-	OR = {
-		government_has_flag = government_is_kehillah
-		kehillah_is_jewish_landed_ruler_trigger = yes
-		# 2026-11-08: adventurers read the libraries of the county they are in.
-		has_government = landless_adventurer_government
-	}
 	kehillah_torah_reader_eligible_trigger = yes
 	is_adult = yes
 	is_imprisoned = no
@@ -335,12 +328,20 @@ kehillah_sefer_author_knows_tenet_trigger = {
 	}
 }
 
-# Scope: a character. May write a sefer: a Kehillah leader or a landed
-# Jewish ruler (2026-11-08: landed rulers take part in the Sefer system).
+# Scope: a character. A Jewish reader with access to books may earn Sparks
+# and write. What they have already learned or conceived travels with them.
+# Community leaders and landed Jewish rulers keep their existing access.
 kehillah_sefer_can_write_trigger = {
+	is_jewish_character_trigger = yes
 	OR = {
 		government_has_flag = government_is_kehillah
 		kehillah_is_jewish_landed_ruler_trigger = yes
+		kehillah_has_any_spark_trigger = yes
+		has_variable_list = kehillah_mastered_works
+		AND = {
+			save_temporary_scope_as = kehillah_prospective_author
+			kehillah_study_torah_has_accessible_library_trigger = { CHARACTER = scope:kehillah_prospective_author }
+		}
 	}
 }
 
