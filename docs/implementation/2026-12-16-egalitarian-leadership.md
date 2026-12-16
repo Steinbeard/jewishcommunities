@@ -24,17 +24,17 @@ and, after a first version built it as a decision:
   (`common/law_groups/kehillah_leadership_gender_law_groups.txt`,
   `common/laws/kehillah_leadership_gender_laws.txt`). It shows the same way the settlement-policy
   laws already do.
-  - **Men Lead** is the default.
-  - **Men and Women Lead** can be passed and kept only while the leader's rite has the gender
-    doctrine *equal* or *female-dominated*. If the rite changes, the engine drops it back to Men
-    Lead.
+  - **Patriarchal** is the default.
+  - **Egalitarian** can be passed and kept only while the leader's rite has the gender
+    doctrine *equal* or *female-dominated*. If the rite changes, the engine drops it back to
+    Patriarchal.
   - Either change costs medium prestige, and the community can't change again for ten years. AI
     leaders pass the law their doctrine favours.
 - **The check:** `kehillah_leadership_gender_eligible_for_trigger = { SEAT = ... }` makes a woman
   eligible only when all three hold:
   - the community holds the egalitarian law (a title variable its `on_after_pass` sets, so it can
     still be read at the moment of succession);
-  - the holder does not now have Men Lead;
+  - the holder does not now have Patriarchal;
   - her own rite allows it.
 
   Otherwise the old rule applies. It is read by:
@@ -57,12 +57,12 @@ separate group from the succession *order*, so the appointment law is untouched.
 
 ## Live-test checklist
 
-1. Boot Worms 1066 to a clean start. The laws tab shows "Leadership of the Community: Men Lead",
-   and "Men and Women Lead" is locked with the doctrine requirement.
+1. Boot Worms 1066 to a clean start. The laws tab shows "Leadership of the Community: Patriarchal",
+   and "Egalitarian" is locked with the doctrine requirement.
 2. In the console, give the player's rite `doctrine_gender_equal`, or reform the faith. Pass the
    egalitarian law: the prestige goes, and `d_kehillah_worms` has the variable.
 3. Kill the leader with an adult daughter of Learning higher than every man in the pool. She is
    chosen, the game continues as her, and error.log gains no `kehillah` lines.
-4. Set the rite back to male-dominated. The law falls back to Men Lead, and a man is chosen at the
+4. Set the rite back to male-dominated. The law falls back to Patriarchal, and a man is chosen at the
    next succession.
 5. After passing, Endorse Successor accepts a woman of an equal rite.
