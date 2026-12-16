@@ -26,8 +26,9 @@ class ClericalGender(unittest.TestCase):
                       block(source('events/kehillah_bet_din_semicha_events.txt'), 'kehillah_bet_din_semicha.0001'))
 
     def test_succession_keeps_its_own_rule(self):
-        self.assertIn('kehillah_leadership_gender_eligible_trigger = yes',
-                      source('common/succession_appointment/kehillah_leadership.txt'))
+        succession = source('common/succession_appointment/kehillah_leadership.txt')
+        self.assertIn('kehillah_leadership_gender_eligible_for_trigger', succession)
+        self.assertNotIn('kehillah_clerical_gender_eligible_trigger', succession)
 
     def test_generated_students_follow_the_rite(self):
         self.assertIn('gender_female_chance = kehillah_yeshiva_student_female_chance_value',
