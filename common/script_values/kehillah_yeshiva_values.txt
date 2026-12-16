@@ -517,3 +517,62 @@ kehillah_yeshiva_roll_count_value = {
 		}
 	}
 }
+
+# =====================================================================
+# APTITUDE -- 2026-12-16 (Daniel: "Can we make getting semicha easier or
+# harder depending on personality traits and learning?"). A student's pace
+# of study, in percent of the usual. It scales a player student's mastery
+# each season and the years an AI student needs before the yearly
+# ordination. The Learning floor for semicha is unchanged.
+# =====================================================================
+
+# Scope: a student. 100 is the usual pace; 50 to 200.
+kehillah_yeshiva_aptitude_value = {
+	value = 100
+	# Learning: 3 points a point away from 10.
+	add = {
+		value = learning
+		subtract = 10
+		multiply = 3
+		min = -30
+		max = 45
+	}
+	if = { limit = { has_trait = diligent } add = 20 }
+	if = { limit = { has_trait = lazy } add = -20 }
+	if = { limit = { has_trait = patient } add = 10 }
+	if = { limit = { has_trait = impatient } add = -10 }
+	if = { limit = { has_trait = ambitious } add = 10 }
+	if = { limit = { has_trait = intellect_good_1 } add = 10 }
+	else_if = { limit = { has_trait = intellect_good_2 } add = 20 }
+	else_if = { limit = { has_trait = intellect_good_3 } add = 30 }
+	if = { limit = { has_trait = intellect_bad_1 } add = -15 }
+	else_if = { limit = { has_trait = intellect_bad_2 } add = -25 }
+	else_if = { limit = { has_trait = intellect_bad_3 } add = -35 }
+	min = 50
+	max = 200
+}
+
+# Scope: a player student in the tick. His season's mastery at his pace.
+kehillah_yeshiva_paced_season_mastery_value = {
+	value = kehillah_yeshiva_season_mastery_value
+	multiply = kehillah_yeshiva_aptitude_value
+	divide = 100
+	round = yes
+	min = 1
+}
+
+# Scope: an AI student. Seasons on the benches before the yearly
+# ordination, at his pace: 8 at the usual pace, 4 at the quickest, at
+# most 14 (the Lamdan limit is 16).
+kehillah_yeshiva_paced_quarters_value = {
+	value = kehillah_yeshiva_quarters_to_graduate
+	multiply = 100
+	divide = kehillah_yeshiva_aptitude_value
+	round = yes
+	min = 4
+	max = 14
+}
+
+# The pace words shown with a student's progress.
+kehillah_yeshiva_pace_quick_min = 130
+kehillah_yeshiva_pace_slow_max = 80

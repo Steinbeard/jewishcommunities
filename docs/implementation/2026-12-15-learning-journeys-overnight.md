@@ -335,3 +335,49 @@ home recorded and stays where he is when he leaves. The cap counts him.
 6. A guest who becomes a Lamdan returns home too.
 7. Guests do not wander off before graduating. Watch one through a year.
 8. error.log has no new `kehillah` lines.
+
+## Follow-up, 2026-12-16: pace of study; the copy event starts the sofer
+
+**Status:** built, source-checked and xTiger-clean; not live-tested.
+
+Daniel's review of slices 4 to 6:
+
+> "Can we make getting semicha easier or harder depending on personality traits and learning?"
+
+**Pace of study** (`kehillah_yeshiva_aptitude_value`, 50 to 200, usual 100):
+- Learning: 3 a point above or below 10 (-30 to +45).
+- Diligent +20, lazy -20; patient +10, impatient -10; ambitious +10.
+- Intelligence: quick +10, intelligent +20, genius +30. Slow -15, stupid -25, imbecile -35.
+
+It works on both kinds of student:
+- A player student's mastery each season is scaled by it (`kehillah_yeshiva_paced_season_mastery_value`).
+  A genius with Learning 20 masters at about twice the usual rate; a lazy, slow one at about half.
+- An AI student's seasons before the yearly ordination are 8 × 100 ÷ pace
+  (`kehillah_yeshiva_paced_quarters_value`), 4 to 14. The Lamdan limit stays 16.
+- The two-term minimum and the Learning floor are unchanged, so no one is ordained in one term.
+
+The yeshiva progress line shows the pace as quick, steady or slow (`KehillahYeshivaPace`; quick at
+130 and above, slow below 80).
+
+> "This should be an opportunity to have your sofer immediately start copying the book that's
+> mentioned, maybe for a discount relative to the normal flow?"
+
+**The copy event** (`kehillah_learn_torah_journey.0006`) no longer opens Acquire Books' route
+choice:
+- Choosing a book has your sofer borrow the host's exemplar and start the copy at once
+  (`kehillah_journey_start_sofer_copy_effect`). This is Acquire Books' borrow route
+  (`kehillah_library.0005`, option c), at half its price (`kehillah_journey_copy_discount = 0.5`).
+- It takes the same time: about 18 months, or 9 with a Scriptorium or a Great House of Study.
+- The event comes only when your library has a copyist: a Sofer's Workshop in the quarter, or a
+  Beit Midrash on a landed library (`kehillah_journey_has_copyist_trigger`).
+- The host is grateful (+10), as with the borrow route.
+
+**The temple threshold** stays at a House of Study (Daniel, same day: "a mid-tier house of study
+is an okay limit").
+
+**Live-test checklist (follow-up):**
+1. A genius, diligent student with high Learning shows "quick" and reaches semicha in about two
+   terms. A slow, lazy one shows "slow".
+2. The copy event offers only when the library has a Sofer's Workshop. Choosing a book takes half
+   the usual borrow price, and the library's bookcase shows the copy in progress.
+3. The copy arrives (`kehillah_library.0003`) after the stated time.

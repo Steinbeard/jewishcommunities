@@ -49,11 +49,25 @@ class CopyIsOccasional(unittest.TestCase):
         self.assertNotIn('kehillah_journey_carry_copy_effect = {', effects)
         self.assertNotIn('kehillah_journey_can_carry_copy_trigger = {', source(TRIGGERS))
 
-    def test_copy_event_opens_ordinary_acquisition(self):
+    def test_copy_event_starts_the_sofer_at_a_discount(self):
+        # 2026-12-16 (Daniel): the sofer starts at once, not Acquire Books' route choice.
         event = block(source(EVENTS), 'kehillah_learn_torah_journey.0006')
-        self.assertEqual(event.count('trigger_event = kehillah_library.0005'), 2)
-        self.assertIn('kehillah_commission_source_choice', event)
+        self.assertNotIn('kehillah_library.0005', event)
+        self.assertEqual(event.count('kehillah_journey_start_sofer_copy_effect'), 2)
+        self.assertEqual(event.count('kehillah_communal_funds_value >= kehillah_journey_copy_price_value'), 2)
         self.assertNotIn('kehillah_journey_carry_copy_effect', event)
+        start = block(source(EFFECTS), 'kehillah_journey_start_sofer_copy_effect')
+        for need in ('AMOUNT = kehillah_journey_copy_price_value', 'kehillah_library_commission_work',
+                     'trigger_event = { id = kehillah_library.0003 days = kehillah_library_scriptorium_copy_days }',
+                     'trigger_event = { id = kehillah_library.0003 days = kehillah_library_local_copy_days }'):
+            self.assertIn(need, start)
+        values = source('common/script_values/kehillah_library_values.txt')
+        price = block(values, 'kehillah_journey_copy_price_value')
+        self.assertIn('kehillah_sefer_price_minor_value', price)
+        discount = float(re.search(r'kehillah_journey_copy_discount = ([\d.]+)', values).group(1))
+        self.assertLess(discount, 1)
+        offer = block(source(EFFECTS), 'kehillah_journey_copy_offer_effect')
+        self.assertIn('kehillah_journey_has_copyist_trigger = yes', offer)
 
     def test_retired_values_are_gone(self):
         values = source('common/script_values/kehillah_library_values.txt')

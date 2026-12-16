@@ -153,3 +153,24 @@ Each slice gets debug events in the `kehillah_sheelah_debug` namespace, and a li
   leader. It says you can write to a rabbi of your faith about a passage, which is the existing
   passage letter. It now shows for any reader of a Talmud text who has no guide to the reading,
   not only a leader, since the passage letter is open to every reader.
+
+## 8. Daniel's direction (2026-12-16)
+
+> "I think maybe you should just be able to send sheelot to your teachers and maybe the head of
+> your rite and the mainline rite of your faith"
+
+This answers open question 1 (section 6) for the passage letter: **no**, a reader no longer writes
+to any rabbi of his faith. He writes to:
+- his teacher, or a living former teacher;
+- the head of his own rite;
+- the head of his faith's main rite, when that is a different person.
+
+Not built yet. What it needs:
+- the passage letter's recipient gate (`kehillah_study_help_teacher_trigger`) narrowed to those
+  three;
+- a rite head to point at. Another session is building rite heads (`kehillah_rite_head_*`, not
+  yet committed on 2026-12-16), so this waits for that;
+- the gold gift dropped for a teacher, and kept for a rite head.
+
+The case letter (leader to leader, about a community's dispute) is not covered by Daniel's note,
+and stays as it is until he says otherwise.

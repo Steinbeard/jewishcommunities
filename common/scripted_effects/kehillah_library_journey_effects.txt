@@ -123,6 +123,8 @@ kehillah_journey_copy_offer_effect = {
 			exists = scope:kehillah_own_library_scope
 			NOT = { scope:kehillah_own_library_scope = scope:kehillah_journey_destination_title }
 			scope:kehillah_own_library_scope = { kehillah_lib_acquisition_free_trigger = yes }
+			# 2026-12-16 (Daniel): the event starts his own sofer's copy.
+			kehillah_journey_has_copyist_trigger = yes
 		}
 		scope:kehillah_own_library_scope = {
 			every_in_list = {
@@ -172,6 +174,46 @@ kehillah_journey_copy_offer_effect = {
 	clear_variable_list = kehillah_journey_offer_works
 	clear_variable_list = kehillah_journey_offer_priority
 	clear_variable_list = kehillah_journey_offer_foundational
+}
+
+# 2026-12-16 (Daniel: "an opportunity to have your sofer immediately start
+# copying the book that's mentioned, maybe for a discount relative to the
+# normal flow"). Scope: the traveller, with scope:kehillah_journey_
+# destination_title saved and var:kehillah_own_library resolved. $WORK$ =
+# the work. His sofer borrows the host's exemplar and starts the copy now,
+# as Acquire Books' borrow route does (kehillah_library.0005, option c),
+# at kehillah_journey_copy_price_value; the library shows its progress and
+# kehillah_library.0003 delivers it.
+kehillah_journey_start_sofer_copy_effect = {
+	kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_journey_copy_price_value }
+	var:kehillah_own_library = {
+		clear_variable_list = kehillah_library_commission_work
+		add_to_variable_list = { name = kehillah_library_commission_work target = $WORK$ }
+		set_variable = { name = kehillah_library_commission_source value = scope:kehillah_journey_destination_title }
+		remove_variable = kehillah_library_commission_purchase
+		remove_variable = kehillah_library_commission_external
+		remove_variable = kehillah_library_commission_distant
+		remove_variable = kehillah_library_commission_carried
+		if = {
+			limit = {
+				OR = {
+					root = { domicile ?= { has_domicile_parameter = kehillah_has_scriptorium } }
+					title_province ?= { has_building_or_higher = kehillah_temple_beit_midrash_03 }
+				}
+			}
+			trigger_event = { id = kehillah_library.0003 days = kehillah_library_scriptorium_copy_days }
+			set_variable = { name = kehillah_library_commission_started value = kehillah_day_count_value }
+			set_variable = { name = kehillah_library_commission_length value = kehillah_library_scriptorium_copy_days }
+		}
+		else = {
+			trigger_event = { id = kehillah_library.0003 days = kehillah_library_local_copy_days }
+			set_variable = { name = kehillah_library_commission_started value = kehillah_day_count_value }
+			set_variable = { name = kehillah_library_commission_length value = kehillah_library_local_copy_days }
+		}
+	}
+	scope:kehillah_journey_destination_title.holder ?= {
+		add_opinion = { target = root modifier = grateful_opinion opinion = 10 }
+	}
 }
 
 # 2026-12-16 (learning journeys 14.7): THE MASKIL. Karaites have no semicha.
