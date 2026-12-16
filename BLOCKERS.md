@@ -1,4 +1,28 @@
-﻿## 2026-11-15 - County library relocation: live verification and Git delivery blocked
+﻿## 2026-12-16 ~00:20 - Learning journeys overnight run: four slices done, decisions for Daniel
+
+Built, live-checked and pushed: slice 1, the building is the yeshiva (9609270b); slice 2, the
+regency (435f163e); slice 3a, Gaonates by name and the 1178 compromise (5f7ed421); slice 3b, the
+Mount of Olives (f8ec7595). See docs/implementation/2026-12-15-learning-journeys-overnight.md
+and docs/testing/2026-12-15-learning-journeys-overnight-log.md. ROADMAP.md was not updated
+because another session has uncommitted edits in it; add a line when that lands.
+
+Needed from Daniel:
+- **Syphon Treasury.** It stays vanilla's under the new regency, so an AI regent can drain the
+  community treasury from day one. Keep it, or block it for Kehillah?
+- **Baghdad in 1178.** It is now a non-geonic Academy, next to living Gaonim at Kufa and Anbar.
+  Should Samuel ben Eli's academy carry Pumbedita's name instead?
+- **Held for your playtest (spec 14.14):** the candidacy weighting for geonic seats, and the rosh
+  yeshiva invitations.
+- **Slices 4-6 not started.** Each replaces a live system: the Yeshiva Visit term, book visits,
+  and disciples and students. I stopped before leaving one half-converted overnight.
+- **Not live-tested:**
+  - taking up a fallen name from a scattered record (no start has one);
+  - the aborted-journey regency path;
+  - the Mount of Olives guest event (.0098);
+  - the Exilarch's elector ranking now that Sura and Pumbedita are not geonic in 1066.
+- **Placeholder art.** The Mount of Olives uses copies of the Kallah's icons and header.
+
+## 2026-11-15 - County library relocation: live verification and Git delivery blocked
 
 ## 2026-11-26 - Synod consolidation: live verification and publication pending
 
