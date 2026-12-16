@@ -18,7 +18,7 @@ xTiger is a CK3 1.20 fork of ck3-tiger with an MCP server. It is installed at `D
 
 ## Start a CK3 instance for xTiger
 
-Use this when no suitable CK3 process is running. A Luna tester runs these live-game
+Use this when no suitable CK3 process is running. A Terra tester runs these live-game
 steps for Codex; the parent Codex agent does not take over CK3. Inspect process ownership
 first, and never attach to or stop another agent's game:
 
