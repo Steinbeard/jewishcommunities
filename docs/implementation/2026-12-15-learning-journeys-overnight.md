@@ -445,3 +445,49 @@ estimate of when the student would be ready.
    least learned, who becomes a former teacher and is offended.
 6. The Teachers row with three portraits fits beside the other relation rows.
 7. error.log has no new `kehillah` lines after hovering the panel for a while.
+
+## Ready-to-build batch, 2026-12-16 (Daniel: "Please build everything you listed under ready to build")
+
+**Status:** built, source-checked and xTiger-clean; not live-tested. One commit per part.
+
+> "The teacher bonuses are per study track right? Is it best teacher for the study track or always
+> the same teacher who's used for a bonus?"
+
+Answer, from the code: a course's teacher bonus is worked out per text and per reading (peshat,
+midrash, iyyun and so on), not per track. For each, it takes the **best teacher present** for that
+reading (`kehillah_reading_<work>_<reading>_teacher_rebbe`, the highest reach among the student's
+present teachers), never a sum. The yeshiva's own seasonal study is separate: it follows the
+yeshiva head's depth in the student's chosen track.
+
+### Part 1: letters
+
+- **Passage letters go to your teachers and rite heads** (teachers-and-she'elot section 8). The
+  "Send a She'elah" passage option is offered to:
+  - a current teacher, or a living former teacher (`kehillah_study_help_is_teacher_of_trigger`);
+  - the head of the student's rite, or of his faith's main rite, if a rabbi with clerical
+    authority (`kehillah_study_help_is_rite_head_for_trigger`; a lay rite head is not asked).
+  Any other rabbi is no longer offered. A teacher asks no gift; a rite head keeps the gold gift.
+- **An AI teacher answers his own student fully more often** (+60, and half his opinion of the
+  student) and never declines him (`kehillah_sheelah.0011`).
+- **Students write to you first** (3.3). An AI community choosing a posek for a case adds weight
+  6 for a posek whose student leads it or is a rabbi at its court, and 4 more if that student is
+  his disciple.
+- **A student's letter to a player teacher** (`kehillah_sheelah.0031`, from
+  `common/on_action/kehillah_student_letter_on_actions.txt`). Once a year, a player who teaches may
+  hear from a student: a disciple 70% of years, else any student 40%. The letter asks about a work
+  the player has mastered. Explain (Learning experience both ways, respect), write out the whole
+  argument (Learning 15; more of both, some stress), or let him work it out (his opinion falls).
+- **Not built:** the passage letter's answer chance is not shown as a number in the interaction,
+  and a full answer from a teacher does not yet move the student toward the teacher's strongest
+  reading (3.1).
+- The reading hint now names your teachers and the rite heads.
+
+**Live-test checklist (part 1):**
+1. Reading a Talmud text with a teacher alive: "Send a She'elah" shows on the teacher, and the
+   tooltip says he asks no gift. It does not show on an unrelated rabbi.
+2. It shows on the head of your rite (Geonic: the seat's holder). Sending costs the gift.
+3. Right-click a few characters with the menu open; error.log gains no "var" lines from the rite
+   head check.
+4. Debug: set a player as teacher of an AI student, fire the yearly pulse
+   (`trigger_event` via `kehillah_student_letter_effect`), and see "A Letter from Your Student"
+   name a work the player has mastered.
