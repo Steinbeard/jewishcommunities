@@ -99,3 +99,18 @@ two playable leaders share one city.
 - Maimonides leads Fustat in 1178, but the Geniza evidence makes Sar Shalom head of Egypt's Jews
   from 1171. Not changed.
 
+
+**Live-test checklist (new 1178 game, `bm_1178_kehillah`):**
+1. The bookmark screen shows Shmuel ben Eli under "Gaon, Kehillah of Pumbedita". His pin sits
+   near Baghdad.
+2. Samuel of Mosul leads the Kehillah of Baghdad and holds the Exilarchate.
+3. Shmuel ben Eli is Gaon of Pumbedita, has a Metivta, and can host the Kallah.
+4. Sura has a small yeshiva, holds the name, and its seat is vacant.
+5. Ezra leads Damascus and Sar Shalom ben Moses leads the Kehillah of the Shamiyyin at Giza. Both
+   are Gaonim of Eretz HaTzvi.
+6. Ezra's brother Sar Shalom is in his court.
+7. Sar Shalom ben Moses does not also hold the archive title "Palestinian Gaonate".
+8. Jerusalem has no community, and the ledger lists it as destroyed in 1099.
+9. Neither Gaon can plan the Assembly on the Mount of Olives.
+10. In 1066, Jerusalem's Gaon can still plan it.
+11. error.log has no new `kehillah` lines after a month of play.
