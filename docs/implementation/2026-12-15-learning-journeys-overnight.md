@@ -629,3 +629,36 @@ is played.
    same daughter can be sent, and her tooltip pronouns read "she" and "her".
 3. Under "either", a generated travelling student is sometimes a woman, and the roll and Learning
    window show her.
+
+### Follow-up, 2026-12-16: a yeshiva's rite, and no yeshiva of another faith
+
+> "yeshiva study should influence your rite! It would make sense for a student to visit a Bavli
+> yeshiva and come back Bavli right? Oh I'm realizing students really shouldn't go to yeshivot of
+> another Jewish faith though. Maybe they can go for the reading intent??"
+
+- **Rite pull** (`kehillah_yeshiva_rite_pull_effect`):
+  - **When:** a student leaving a yeshiva whose community's leader keeps another rite of the
+    student's own faith.
+  - **Every such student** comes to know that rite.
+  - **An AI student** takes it up always with semicha, and half the time as a Lamdan.
+  - **A player student** chooses, two days after leaving (`kehillah_yeshiva.0344`, "The Customs
+    of …").
+
+  This works alongside the community-level pull of she'elot (`kehillah_sheelah.0021`), and uses
+  the same effects.
+- **No yeshiva of another faith.** The player's study planner, travelling students and Send
+  Abroad already required the same faith. Three paths did not, and now do:
+  - auto-enrolment at the student's own court;
+  - Send to the Yeshiva;
+  - a kallah's disciples.
+- **The reading intent across faiths needs nothing new.** The book visit has no faith check:
+  any Jew may study another Jewish faith's library as a guest. That is the "visit for reading"
+  path Daniel describes, and it changes no one's rite.
+
+**Live-test checklist:**
+1. Enrol an AI Ashkenazi student at a yeshiva led by someone of another rite of the same faith, and
+   ordain him. He comes home in its rite.
+2. A player student who graduates there gets "The Customs of …". The first option changes the
+   rite, the second keeps it, and the yeshiva's rite now shows as known either way.
+3. A courtier of another faith at a yeshiva court is never auto-enrolled, and "Send to the
+   Yeshiva" does not show on him.

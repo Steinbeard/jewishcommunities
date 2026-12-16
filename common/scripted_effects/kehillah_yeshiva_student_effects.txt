@@ -145,3 +145,35 @@ kehillah_yeshiva_send_abroad_effect = {
 	debug_log = "kehillah_yeshiva_send_abroad_effect: a student was sent to a yeshiva abroad"
 	debug_log_scopes = yes
 }
+
+# 2026-12-16 (Daniel: "It would make sense for a student to visit a Bavli
+# yeshiva and come back Bavli right?"). Scope: a student leaving his yeshiva,
+# scope:kehillah_tick_title its community. If its leader keeps another rite
+# of the student's own faith, the student comes to know it, and takes it up:
+# an AI student at $CHANCE$ percent, a player by choosing
+# (kehillah_yeshiva.0344). Like the community's rite pull
+# (kehillah_sheelah_adopt_rite_effect), set_character_rite + add_known_rite.
+kehillah_yeshiva_rite_pull_effect = {
+	if = {
+		limit = {
+			exists = rite
+			exists = scope:kehillah_tick_title.holder
+			scope:kehillah_tick_title.holder = { exists = rite }
+			faith = scope:kehillah_tick_title.holder.faith
+			NOT = { rite = scope:kehillah_tick_title.holder.rite }
+		}
+		add_known_rite = scope:kehillah_tick_title.holder.rite
+		if = {
+			limit = { is_ai = no }
+			set_variable = { name = kehillah_yeshiva_rite_from value = scope:kehillah_tick_title days = 60 }
+			trigger_event = { id = kehillah_yeshiva.0344 days = 2 }
+		}
+		else = {
+			random = {
+				chance = $CHANCE$
+				set_character_rite = scope:kehillah_tick_title.holder.rite
+				debug_log = "kehillah_yeshiva_rite_pull_effect: a student took up his yeshiva's rite"
+			}
+		}
+	}
+}
