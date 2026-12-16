@@ -491,3 +491,31 @@ yeshiva head's depth in the student's chosen track.
 4. Debug: set a player as teacher of an AI student, fire the yearly pulse
    (`trigger_event` via `kehillah_student_letter_effect`), and see "A Letter from Your Student"
    name a work the player has mastered.
+
+### Part 2: what a Disciple does
+
+Learning journeys 6.3 and 12.6 (`common/scripted_effects/kehillah_disciple_effects.txt`,
+`common/on_action/kehillah_disciple_on_actions.txt`):
+- **Letters** (part 1): a disciple writes to a player teacher 70% of years against 40% for another
+  student, and weighs 4 more when his community picks a posek.
+- **Milestones.** A player teacher gets a full event when his disciple:
+  - is ordained (`kehillah_yeshiva.0341`, from `kehillah_grant_semicha_effect`, so every route to
+    semicha that uses it): bless him (piety), or send a gift (gold, prestige, more of his regard);
+  - comes to lead a Kehillah (`kehillah_yeshiva.0342`, on title gain).
+
+  For any other student the same news is a notice under the yeshiva news filter, which the player
+  can mute.
+- **The school carried on.** When a teacher dies, his most learned living disciple who could take a
+  talmid (ordained, or Learning 12) carries on his school. Every student of his with no other
+  living teacher takes the disciple as teacher, and a disciple with no school takes the dead
+  teacher's. A player heir is told in `kehillah_yeshiva.0343`; a player student gets a notice.
+- **Not built:** first teshuvah and a book written as milestones (there is no single moment for
+  either yet), and preferring a disciple as the next rosh yeshiva (that belongs with the rosh
+  yeshiva work, spec section 8).
+
+**Live-test checklist (part 2):**
+1. Debug: make the player teacher of an AI student, name him Disciple (`kehillah_yeshiva.0340`),
+   ordain him. "Your Disciple Is Ordained" fires. Ordain a non-disciple student: a notice instead.
+2. Give the disciple a Kehillah title: "Your Disciple Leads a Community" fires once.
+3. Kill an AI teacher with a disciple and two students: both students show the disciple as Teacher.
+   With the player as the disciple, "The School Passes to You" shows the number.
