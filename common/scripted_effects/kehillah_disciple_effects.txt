@@ -1,0 +1,100 @@
+﻿# =====================================================================
+# WHAT A DISCIPLE DOES -- 2026-12-16 (Daniel: "Please build everything you
+# listed under ready to build"; docs/spec/2026-12-15-learning-journeys.md
+# 6.3, 12.6). A teacher holds kehillah_disciple toward a few students
+# (kehillah_yeshiva_name_disciple_effect). Besides writing to him first
+# (kehillah_sheelah_effects.txt), a disciple's milestones reach a player
+# teacher as events, any other student's as a filterable notice, and when
+# the teacher dies his most learned disciple carries on the school.
+# =====================================================================
+
+# Scope: the student at a milestone. Each living player teacher of his hears
+# of it: EVENT if the student is his disciple, else a notice (MSG_T, MSG_D,
+# the yeshiva news filter).
+kehillah_disciple_milestone_news_effect = {
+	save_scope_as = kehillah_milestone_student
+	every_relation = {
+		type = kehillah_rebbe
+		limit = {
+			is_ai = no
+			is_alive = yes
+		}
+		if = {
+			limit = { has_relation_kehillah_disciple = scope:kehillah_milestone_student }
+			trigger_event = $EVENT$
+		}
+		else = {
+			send_interface_message = {
+				type = msg_kehillah_yeshiva_milestone
+				title = $MSG_T$
+				desc = $MSG_D$
+				left_icon = scope:kehillah_milestone_student
+			}
+		}
+	}
+}
+
+# Scope: a teacher who has died (on_death). His most learned disciple who can
+# teach carries on his school: each of his students with no other living
+# teacher takes the disciple as teacher. A player heir is told
+# (kehillah_yeshiva.0343); a player student gets a notice.
+kehillah_disciple_carry_school_effect = {
+	save_scope_as = kehillah_school_teacher_dead
+	ordered_relation = {
+		type = kehillah_disciple
+		limit = {
+			is_alive = yes
+			kehillah_disciple_can_carry_school_trigger = yes
+		}
+		order_by = learning
+		save_scope_as = kehillah_school_heir
+	}
+	if = {
+		limit = { exists = scope:kehillah_school_heir }
+		scope:kehillah_school_heir = {
+			set_variable = { name = kehillah_school_heir_of value = scope:kehillah_school_teacher_dead }
+			set_variable = { name = kehillah_school_heir_students value = 0 }
+			if = {
+				limit = {
+					NOT = { has_variable = kehillah_school }
+					exists = scope:kehillah_school_teacher_dead.var:kehillah_school
+				}
+				set_variable = { name = kehillah_school value = scope:kehillah_school_teacher_dead.var:kehillah_school }
+			}
+		}
+		every_relation = {
+			type = kehillah_talmid
+			limit = {
+				is_alive = yes
+				NOT = { this = scope:kehillah_school_heir }
+				NOT = {
+					any_relation = {
+						type = kehillah_rebbe
+						is_alive = yes
+						NOT = { this = scope:kehillah_school_teacher_dead }
+					}
+				}
+			}
+			save_scope_as = kehillah_school_orphan
+			kehillah_depth_bind_teacher_effect = { STUDENT = scope:kehillah_school_orphan TEACHER = scope:kehillah_school_heir REASON = kehillah_relation_reason_school_heir }
+			scope:kehillah_school_heir = {
+				set_variable = { name = kehillah_school_heir_students value = { value = var:kehillah_school_heir_students add = 1 } }
+			}
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_yeshiva_milestone
+					title = kehillah_school_heir_msg_t
+					desc = kehillah_school_heir_msg_d
+					left_icon = scope:kehillah_school_heir
+				}
+			}
+		}
+		scope:kehillah_school_heir = {
+			if = {
+				limit = { is_ai = no }
+				trigger_event = kehillah_yeshiva.0343
+			}
+		}
+	}
+}
