@@ -262,3 +262,76 @@ under the new copy rule.
    Religious Scholar.
 8. error.log has no new `kehillah` lines, in particular no "Failed to fetch variable" from the
    planner's tooltips.
+
+## Slice 6, 2026-12-16: disciples and students
+
+**Status:** built, source-checked and xTiger-clean; not live-tested (Daniel tests at the end).
+
+The spec's 14.9 item 5: Disciples (12.6), the student cap (6.3), AI students as guests from the
+catchment (13.5).
+
+**How it works:**
+- **The Disciple** (`kehillah_disciple`, 12.6). It is a new relation pair:
+  - The teacher holds "Disciple" toward a few students. Its tooltip names the concept, *talmid
+    muvhak*.
+  - The student's side (`kehillah_disciple_teacher`) is hidden, so a disciple sees his teacher as
+    Teacher, the same as any student.
+  - Every student, disciple or not, keeps the Student relation (`kehillah_talmid`).
+- **How a Disciple is named.** Each quarter, the yeshiva's teacher (its rosh yeshiva, or the leader
+  who teaches) may name one, while he has fewer than three (`kehillah_disciple_cap`). He picks his
+  most learned student who:
+  - has been on the benches a year (`kehillah_disciple_min_quarters`);
+  - is present;
+  - is nobody's disciple yet.
+  A player teacher is asked in the new event `kehillah_yeshiva.0340`, "A Student Stands Out".
+  Turning him down keeps that student from being asked about for two years. An AI teacher names
+  his disciple without an event. The player as a student is never told whether he is a disciple
+  (12.6).
+- **The cap** (`kehillah_yeshiva_student_cap_value`, 6.3) is the travelling students a yeshiva
+  takes: 4 at a Yeshiva, 8 at an Academy, 16 at a Metivta, plus one for every 5 Greatness. A
+  Metivta at Greatness 100 takes 36. Arrivals stop when the roll is full. The community's own
+  bachurim still enrol from home and are not held back by it.
+- **AI students as guests** (13.5). A travelling student is now a real bachur, a young unmarried
+  courtier with no post, from a community that is all of these:
+  - AI-led;
+  - of the same faith;
+  - within the yeshiva's reach (or the nearby band);
+  - without a yeshiva of its own.
+  He comes as a **guest** (`add_visiting_courtier`), and his teacher's Student relation, a special
+  guest, keeps him at the court. His home is recorded (`kehillah_student_home`). When he is
+  ordained, he takes a Dayyan's seat if one is open, as before; otherwise he goes home. A Lamdan
+  goes home too. A generated student, as before but now also a guest, comes only when no
+  community can send one. If he has nowhere to go, he stays on as a courtier, as travelling
+  students always did.
+
+**Departures from the spec:**
+- **No Disciple row in the Relationships tab.** Disciples show as a relation on the character and
+  in his tooltip. They are also counted among the Students row, which already lists every
+  `kehillah_talmid`. A separate row would need another change to `window_character.gui`.
+- **No count and list in the Learning window** ("34 students; 6 have semicha"). The cap is
+  enforced but not yet shown. Section 13.2's "N of M places filled" belongs with that window.
+- **What a Disciple does is not built yet.** The spec gives disciples more she'elot, the carrying
+  on of the teacher's school, and full events for their milestones. The relation and the naming are
+  in place for those to read; each is a small follow-up.
+- **A notification for every other student** (12.6) is the existing arrival news, unchanged.
+- **The courtiers' auto-enrolment** is kept. Section 7 retired it, but 13.5 rebuilt it as
+  guests. The home bachurim are not travelling students, so they stay as they were.
+- **Players' courtiers never travel.** Only AI-led communities send students, so nobody leaves a
+  player's court without the player's say.
+
+**Old saves:** a travelling student enrolled before this is a courtier, not a guest. He has no
+home recorded and stays where he is when he leaves. The cap counts him.
+
+**Live-test checklist (slice 6):**
+1. At a Yeshiva-tier community, over a few years, travelling students arrive from nearby
+   communities without a yeshiva. Each shows in the court window as a guest (the teacher's
+   "Student"), not a courtier, and the community he came from has one bachur fewer.
+2. Arrivals stop once the roll reaches the cap (4 plus Greatness ÷ 5 at a Yeshiva).
+3. A player rosh yeshiva (or a teaching leader) gets "A Student Stands Out" for a student with a
+   year on the benches. Accepting shows "Disciple" on that student. The student's own view still
+   shows only "Teacher".
+4. No more than three Disciples at once. A refused student is not asked about again for two years.
+5. A guest student ordained without a Dayyan's seat to go to returns to his home community's court.
+6. A guest who becomes a Lamdan returns home too.
+7. Guests do not wander off before graduating. Watch one through a year.
+8. error.log has no new `kehillah` lines.

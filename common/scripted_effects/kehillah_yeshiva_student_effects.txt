@@ -1,0 +1,119 @@
+﻿# =====================================================================
+# DISCIPLES AND STUDENTS -- 2026-12-16 (docs/spec/2026-12-15-learning-
+# journeys.md 6.3, 12.6, 13.5; 14.9 item 5). Called from the yeshiva's
+# quarterly tick (kehillah_yeshiva_tick_effect).
+# =====================================================================
+
+# Scope: a Kehillah leader with a yeshiva, in the tick (scope:kehillah_tick_
+# title, scope:kehillah_enroll_title saved). A travelling student arrives:
+# a real bachur, from an AI-led community of the same faith within the
+# yeshiva's reach that has no yeshiva of its own -- its catchment
+# (kehillah_yeshiva_catchment_count_value). He comes as a guest and goes
+# home after (kehillah_yeshiva_send_student_home_effect). With no such
+# bachur, a generated student comes instead.
+kehillah_yeshiva_travelling_student_effect = {
+	primary_title = { save_scope_as = kehillah_student_seat }
+	clear_saved_scope = kehillah_new_student
+	clear_saved_scope = kehillah_student_home
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			NOT = { this = scope:kehillah_student_seat }
+			exists = holder
+			holder = {
+				is_ai = yes
+				faith = scope:kehillah_student_seat.holder.faith
+				kehillah_has_yeshiva_trigger = no
+				any_courtier = { kehillah_yeshiva_sendable_student_trigger = yes }
+			}
+			OR = {
+				kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_student_seat }
+				kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_student_seat SQ = kehillah_yeshiva_reach_respected_sq }
+			}
+		}
+		save_scope_as = kehillah_student_home
+		holder = {
+			random_courtier = {
+				limit = { kehillah_yeshiva_sendable_student_trigger = yes }
+				save_scope_as = kehillah_new_student
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_new_student }
+		add_visiting_courtier = scope:kehillah_new_student
+		scope:kehillah_new_student = {
+			set_variable = { name = kehillah_student_home value = scope:kehillah_student_home }
+			add_character_flag = kehillah_visiting_student
+			kehillah_yeshiva_enroll_effect = yes
+		}
+		debug_log = "kehillah_yeshiva_travelling_student_effect: a bachur came from a community in reach"
+		debug_log_scopes = yes
+	}
+	else = {
+		kehillah_yeshiva_generated_student_effect = yes
+	}
+}
+
+# Scope: a student leaving his yeshiva, with scope:kehillah_tick_leader
+# saved. A guest whose home community still has a leader goes back to its
+# court. A guest with no home to go to (a generated student) stays on as
+# the yeshiva leader's courtier, as travelling students always did. Anyone
+# else stays where he is.
+kehillah_yeshiva_send_student_home_effect = {
+	save_scope_as = kehillah_returning_student
+	if = {
+		limit = {
+			is_foreign_court_or_pool_guest = yes
+			exists = var:kehillah_student_home.holder
+		}
+		var:kehillah_student_home.holder = { add_courtier = scope:kehillah_returning_student }
+	}
+	else_if = {
+		limit = {
+			is_foreign_court_or_pool_guest = yes
+			exists = scope:kehillah_tick_leader
+		}
+		scope:kehillah_tick_leader = { add_courtier = scope:kehillah_returning_student }
+	}
+	remove_variable = kehillah_student_home
+}
+
+# Scope: a Kehillah leader with a yeshiva, in the tick, with
+# scope:kehillah_rosh_yeshiva saved (the yeshiva's teacher: the rosh
+# yeshiva, or the leader). The teacher names his most learned eligible
+# student a Disciple, while he has fewer than kehillah_disciple_cap. A
+# player teacher is asked (kehillah_yeshiva.0340); an AI teacher simply
+# names him.
+kehillah_yeshiva_name_disciple_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_rosh_yeshiva
+			scope:kehillah_rosh_yeshiva = {
+				NOT = { any_relation = { type = kehillah_disciple count >= kehillah_disciple_cap } }
+				any_relation = {
+					type = kehillah_talmid
+					kehillah_yeshiva_disciple_candidate_trigger = yes
+				}
+			}
+		}
+		scope:kehillah_rosh_yeshiva = {
+			ordered_relation = {
+				type = kehillah_talmid
+				limit = { kehillah_yeshiva_disciple_candidate_trigger = yes }
+				order_by = learning
+				save_scope_as = kehillah_new_disciple
+			}
+			if = {
+				limit = { is_ai = no }
+				trigger_event = kehillah_yeshiva.0340
+			}
+			else = {
+				hidden_effect = {
+					set_relation_kehillah_disciple = { target = scope:kehillah_new_disciple reason = kehillah_relation_reason_disciple }
+				}
+				debug_log = "kehillah_yeshiva_name_disciple_effect: a teacher named a disciple"
+			}
+		}
+	}
+}

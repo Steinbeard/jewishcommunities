@@ -455,3 +455,65 @@ kehillah_yeshiva_term_ceiling_days = 250
 kehillah_yeshiva_shiur_bonus_yeshiva = 10
 kehillah_yeshiva_shiur_bonus_academy = 15
 kehillah_yeshiva_shiur_bonus_metivta = 20
+
+# =====================================================================
+# DISCIPLES AND THE STUDENT CAP -- 2026-12-16 (docs/spec/2026-12-15-
+# learning-journeys.md 6.3, 12.6, 13.5).
+# =====================================================================
+
+# Disciples a teacher keeps at once (12.6: "starts at 3-5"), and the
+# quarters on the benches before a student can be named one.
+kehillah_disciple_cap = 3
+kehillah_disciple_min_quarters = 4
+# A student the player teacher passed over is not asked about again for
+# this long.
+kehillah_disciple_passed_years = 2
+
+# Travelling students the yeshiva takes, by tier, plus one place for every
+# kehillah_yeshiva_student_cap_greatness_per points of Greatness. A Metivta
+# at Greatness 100 takes 36. The community's own bachurim are not counted
+# against it.
+kehillah_yeshiva_student_cap_yeshiva = 4
+kehillah_yeshiva_student_cap_academy = 8
+kehillah_yeshiva_student_cap_metivta = 16
+kehillah_yeshiva_student_cap_greatness_per = 5
+
+# Scope: a Kehillah leader. How many students his yeshiva takes.
+kehillah_yeshiva_student_cap_value = {
+	value = 0
+	if = {
+		limit = { kehillah_yeshiva_rank_value >= 3 }
+		value = kehillah_yeshiva_student_cap_metivta
+	}
+	else_if = {
+		limit = { kehillah_yeshiva_rank_value >= 2 }
+		value = kehillah_yeshiva_student_cap_academy
+	}
+	else_if = {
+		limit = { kehillah_has_yeshiva_trigger = yes }
+		value = kehillah_yeshiva_student_cap_yeshiva
+	}
+	if = {
+		limit = {
+			kehillah_has_yeshiva_trigger = yes
+			primary_title ?= { has_variable = kehillah_var_greatness }
+		}
+		add = {
+			value = primary_title.var:kehillah_var_greatness
+			divide = kehillah_yeshiva_student_cap_greatness_per
+			floor = yes
+		}
+	}
+}
+
+# Scope: a Kehillah leader. The living students on his yeshiva's roll.
+kehillah_yeshiva_roll_count_value = {
+	value = 0
+	primary_title ?= {
+		every_in_list = {
+			variable = kehillah_yeshiva_students
+			limit = { is_alive = yes }
+			add = 1
+		}
+	}
+}

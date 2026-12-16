@@ -842,8 +842,13 @@ kehillah_yeshiva_tick_effect = {
 
 	# 2. A travelling student may arrive, drawn by renown -- if the
 	# quarter has room for him (V33 soft population limit).
+	# 2026-12-16 (learning journeys 6.3): and the yeshiva has a place
+	# (kehillah_yeshiva_student_cap_value: tier and Greatness).
 	if = {
-		limit = { kehillah_quarter_has_room_trigger = yes }
+		limit = {
+			kehillah_quarter_has_room_trigger = yes
+			kehillah_yeshiva_has_student_place_trigger = yes
+		}
 		random = {
 		chance = {
 			value = kehillah_yeshiva_arrival_chance_modest
@@ -930,6 +935,10 @@ kehillah_yeshiva_tick_effect = {
 			remove_list_variable = { name = kehillah_yeshiva_students target = scope:kehillah_stale_talmid }
 		}
 	}
+
+	# 3c. 2026-12-16 (learning journeys 12.6): the teacher may name one
+	# Disciple a quarter, up to kehillah_disciple_cap.
+	kehillah_yeshiva_name_disciple_effect = yes
 
 	# 3b. A player student whose mastery is complete is ordained now, at
 	# any season (2026-11-16). After the roll walk, since ordination takes
@@ -1177,7 +1186,11 @@ kehillah_yeshiva_seed_head_depth_effect = {
 }
 
 # Scope: a Kehillah leader. A travelling student arrives and enrols.
-kehillah_yeshiva_travelling_student_effect = {
+# 2026-12-16 (learning journeys 13.5): first a real bachur from a
+# community in reach (kehillah_yeshiva_travelling_student_effect, below);
+# this generated student only when none can come. He is a guest, not a
+# courtier, held at the court by his teacher's Student relation.
+kehillah_yeshiva_generated_student_effect = {
 	kehillah_save_courtier_culture_effect = { LEADER = root } # 2026-11-10: local Jewish culture
 	create_character = {
 		dynasty = generate
@@ -1192,7 +1205,7 @@ kehillah_yeshiva_travelling_student_effect = {
 		learning = { 9 12 }
 		save_scope_as = kehillah_new_student
 	}
-	add_courtier = scope:kehillah_new_student
+	add_visiting_courtier = scope:kehillah_new_student
 	# 2026-11-22 (yeshiva rework slice 3): renown draws better students.
 	# Renowned: +2 Learning and the next education tier; Illustrious: +4.
 	if = {
@@ -1255,6 +1268,8 @@ kehillah_yeshiva_graduate_effect = {
 			NOT = { scope:kehillah_valedictorian ?= this }
 		}
 		scope:kehillah_tick_leader = { kehillah_place_alumnus_effect = yes }
+		# 2026-12-16: no seat for him elsewhere: he goes home.
+		kehillah_yeshiva_send_student_home_effect = yes
 	}
 }
 
@@ -1282,6 +1297,8 @@ kehillah_yeshiva_lamdan_effect = {
 	if = {
 		limit = { has_character_flag = kehillah_visiting_student }
 		remove_character_flag = kehillah_visiting_student
+		# 2026-12-16: a guest from another community goes home.
+		kehillah_yeshiva_send_student_home_effect = yes
 	}
 	if = {
 		limit = { NOT = { has_character_modifier = kehillah_yeshiva_lamdan_modifier } }
