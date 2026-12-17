@@ -1,0 +1,121 @@
+﻿namespace = kehillah_eldad_debug
+# Console-only: event kehillah_eldad_debug.1 as Eldad logs progress.
+kehillah_eldad_debug.1 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  debug_log = "kehillah_eldad_debug: inspection"
+  if = {
+   limit = { owns_story_of_type = story_kehillah_eldad }
+   random_owned_story = {
+    type = story_kehillah_eldad
+    if = { limit = { var:kehillah_eldad_believing_communities = 0 } debug_log = "kehillah_eldad_debug: communities=0" }
+    if = { limit = { var:kehillah_eldad_believing_communities = 1 } debug_log = "kehillah_eldad_debug: communities=1" }
+    if = { limit = { var:kehillah_eldad_believing_communities = 2 } debug_log = "kehillah_eldad_debug: communities=2" }
+    if = { limit = { var:kehillah_eldad_believing_communities >= 3 } debug_log = "kehillah_eldad_debug: communities=3+" }
+   }
+  }
+  if = { limit = { has_variable = kehillah_eldad_story_finished } debug_log = "kehillah_eldad_debug: finished" }
+ }
+}
+
+# .2 opens the story against Kairouan when it has a living holder.
+kehillah_eldad_debug.2 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 title:d_kehillah_kairouan.holder ?= { is_alive = yes } }
+   kehillah_eldad_start_effect = yes
+   title:d_kehillah_kairouan = { save_scope_as = kehillah_visit_title }
+   title:d_kehillah_kairouan.holder = { save_scope_as = kehillah_visit_leader }
+   trigger_event = kehillah_eldad.0001
+  }
+  else = { debug_log = "kehillah_eldad_debug: .2 needs Eldad and a Kairouan holder" }
+ }
+}
+
+# .3/.4/.5 force the three outcomes for UI checks. They bypass normal
+# visit eligibility and are intended only for disposable test saves.
+kehillah_eldad_debug.3 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 title:d_kehillah_kairouan.holder ?= { is_alive = yes } }
+   kehillah_eldad_start_effect = yes
+   title:d_kehillah_kairouan = { save_scope_as = kehillah_visit_title }
+   title:d_kehillah_kairouan.holder = { save_scope_as = kehillah_visit_leader }
+   trigger_event = kehillah_eldad.0002
+  }
+ }
+}
+kehillah_eldad_debug.4 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 title:d_kehillah_kairouan.holder ?= { is_alive = yes } }
+   title:d_kehillah_kairouan = { save_scope_as = kehillah_visit_title }
+   title:d_kehillah_kairouan.holder = { save_scope_as = kehillah_visit_leader }
+   trigger_event = kehillah_eldad.0005
+  }
+ }
+}
+kehillah_eldad_debug.5 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 title:d_kehillah_kairouan.holder ?= { is_alive = yes } }
+   title:d_kehillah_kairouan = { save_scope_as = kehillah_visit_title }
+   title:d_kehillah_kairouan.holder = { save_scope_as = kehillah_visit_leader }
+   trigger_event = kehillah_eldad.0003
+  }
+ }
+}
+
+# .6: run twice on a disposable Eldad save; logs created/reused object and
+# tests identity on a second invocation. It bypasses the story's three visits.
+kehillah_eldad_debug.6 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 faith = faith:rabbinic_faith }
+   if = { limit = { exists = global_var:kehillah_eldad_dan_rite } debug_log = "kehillah_eldad_debug.6: before=existing" }
+   else = { debug_log = "kehillah_eldad_debug.6: before=absent" }
+   kehillah_eldad_found_dan_rite_effect = yes
+   if = {
+    limit = { exists = global_var:kehillah_eldad_dan_rite rite = global_var:kehillah_eldad_dan_rite }
+    debug_log = "kehillah_eldad_debug.6: after=stored-and-selected [ROOT.Char.GetRite.GetName]"
+   }
+   else = { debug_log = "kehillah_eldad_debug.6: FAIL missing or not selected" }
+   global_var:kehillah_eldad_dan_rite ?= { save_scope_as = kehillah_eldad_first_rite }
+   kehillah_eldad_found_dan_rite_effect = yes
+   if = {
+    limit = {
+     exists = scope:kehillah_eldad_first_rite
+     scope:kehillah_eldad_first_rite = global_var:kehillah_eldad_dan_rite
+     rite = global_var:kehillah_eldad_dan_rite
+    }
+    debug_log = "kehillah_eldad_debug.6: repeat=same-object-and-selected [ROOT.Char.GetRite.GetName]"
+   }
+   else = { debug_log = "kehillah_eldad_debug.6: FAIL repeat mismatch" }
+  }
+  else = { debug_log = "kehillah_eldad_debug.6: requires Rabbinic Eldad" }
+ }
+}
+
+# .7 reopens the introduction on a disposable player Eldad save.
+kehillah_eldad_debug.7 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  if = {
+   limit = { this = character:9001112 is_ai = no is_alive = yes has_government = landless_adventurer_government }
+   remove_variable = kehillah_eldad_opening_seen
+   trigger_event = kehillah_eldad.0006
+  }
+ }
+}

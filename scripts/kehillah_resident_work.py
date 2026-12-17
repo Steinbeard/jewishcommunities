@@ -147,7 +147,7 @@ kehillah_resident_support_settle_effect = {
   set_variable = { name = kehillah_resident_paid_recently value = yes days = 80 }
   if = {
    limit = { scope:kh_resident_funded = 1 }
-   scope:kh_resident_pay_leader = { add_gold = { value = kehillah_resident_stipend_quarter_value multiply = -1 } }
+   scope:kh_resident_pay_leader = { remove_short_term_gold = kehillah_resident_stipend_quarter_value }
    add_gold = kehillah_resident_stipend_quarter_value
   }
  }
