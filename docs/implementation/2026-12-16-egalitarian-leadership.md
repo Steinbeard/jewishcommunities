@@ -66,3 +66,42 @@ separate group from the succession *order*, so the appointment law is untouched.
 4. Set the rite back to male-dominated. The law falls back to Patriarchal, and a man is chosen at the
    next succession.
 5. After passing, Endorse Successor accepts a woman of an equal rite.
+
+## Folded into vanilla's gender law (2026-12-16, after the second live test)
+
+**Supersedes the law group above.** The second live test
+([log](../testing/2026-12-16-second-live-test/2026-12-16-second-live-test-log.md), L) chose the
+leader's daughter as intended, then gave the player Game Over ("no Player Heir"). The realm still had
+vanilla's Male Preference gender law, and the engine reads that law for the player's heirs, so two
+laws decided the same thing and disagreed.
+
+In 1.20, vanilla hides its gender succession laws (Male Only, Male Preference, Equal, Female
+Preference, Female Only) from the laws menu. It sets them from the rite's doctrine and drops them
+when the doctrine changes. That is the behaviour our law was built for. Daniel: "That's okay if
+that's how vanilla realms work too."
+
+- **Removed:**
+  - the "Leadership of the Community" group and its two laws, their loc and icons;
+  - the title variable `kehillah_egalitarian_leadership`;
+  - the ten-year cooldown.
+- **`kehillah_leadership_gender_eligible_for_trigger`:** a woman is eligible when two things hold:
+  - the seat's holder has Equal or a female gender law
+    (`kehillah_holder_has_egalitarian_gender_law_trigger`);
+  - her own rite's doctrine is equal or female-dominated.
+
+  With no holder, her rite alone decides.
+- **Unchanged:**
+  - The same three consumers read it.
+  - The game-rule hook still applies.
+  - Female-dominated laws give equal eligibility, not a women-only leadership.
+- **No player choice:** the community follows its rite, the way vanilla realms do.
+
+### Live-test checklist (replaces the one above)
+
+1. Worms 1066, default rite: the laws tab's Gender Law reads Male Preference. A daughter is never
+   chosen.
+2. Give the rite `doctrine_gender_equal` and let a month pass, or set `equal_law` by console if
+   vanilla has not yet. The holder has Equal.
+3. Kill the leader with an adult daughter of Learning far above every candidate. She is chosen,
+   **the game continues as her**, and error.log gains no `kehillah` lines.
+4. Set the rite back to male-dominated. Vanilla drops Equal, and a man is chosen next time.

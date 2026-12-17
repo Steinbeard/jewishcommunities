@@ -1014,14 +1014,34 @@ kehillah_leadership_gender_eligible_trigger = {
 # egalitarian_law (laws tab), not a decision. Its on_after_pass sets the
 # title variable read here; a holder who now has the men-only law (the
 # engine's fallback when the rite changes) closes it again.
+# 2026-12-16, live test: folded into vanilla's gender succession law
+# (Daniel: "That's okay if that's how vanilla realms work too"). In 1.20
+# vanilla hides that law and sets it from the rite's doctrine; a second
+# law of our own disagreed with it, and the engine, reading vanilla's Male
+# Preference, gave the player Game Over when a daughter was chosen. A woman
+# is now eligible when the seat's holder has Equal or a female law, and her
+# own rite allows it. With no holder (an interregnum), her rite decides.
 kehillah_leadership_gender_eligible_for_trigger = {
 	OR = {
 		kehillah_leadership_gender_eligible_trigger = yes
 		AND = {
-			$SEAT$ ?= { has_variable = kehillah_egalitarian_leadership }
-			NOT = { $SEAT$.holder ?= { has_realm_law = kehillah_leadership_men_law } }
 			rite ?= { kehillah_rite_allows_egalitarian_leadership_trigger = yes }
+			trigger_if = {
+				limit = { exists = $SEAT$.holder }
+				$SEAT$.holder = { kehillah_holder_has_egalitarian_gender_law_trigger = yes }
+			}
 		}
+	}
+}
+
+# Scope: a character. Does vanilla's gender succession law let women inherit
+# on equal or better terms? Female-dominated laws give women equal
+# eligibility here, not a women-only leadership.
+kehillah_holder_has_egalitarian_gender_law_trigger = {
+	OR = {
+		has_realm_law = equal_law
+		has_realm_law = female_preference_law
+		has_realm_law = female_only_law
 	}
 }
 
