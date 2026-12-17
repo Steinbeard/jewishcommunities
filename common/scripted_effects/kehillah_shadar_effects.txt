@@ -1,0 +1,84 @@
+﻿# Scope: the leader receiving kehillah_mutual_aid.0001. Saves
+# scope:kehillah_shadar, in this order:
+#   1. the one who came before (primary title var:kehillah_shadar);
+#   2. a courtier of a community in the Land of Israel;
+#   3. someone invented in the Jerusalem pool, when no such courtier exists.
+# Sets kehillah_shadar_from_community (scope) when they belong to a court there.
+kehillah_pick_shadar_effect = {
+	save_scope_as = kehillah_shadar_recipient
+	primary_title = {
+		var:kehillah_shadar ?= {
+			if = {
+				limit = {
+					kehillah_shadar_fit_trigger = { RECIPIENT = scope:kehillah_shadar_recipient }
+					OR = {
+						liege ?= { kehillah_lives_in_land_of_israel_trigger = yes government_has_flag = government_is_kehillah }
+						AND = {
+							has_character_flag = kehillah_invented_shadar
+							is_courtier = no
+						}
+					}
+				}
+				save_scope_as = kehillah_shadar
+			}
+		}
+	}
+
+	if = {
+		limit = { NOT = { exists = scope:kehillah_shadar } }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					NOT = { this = scope:kehillah_shadar_recipient }
+					government_has_flag = government_is_kehillah
+					kehillah_lives_in_land_of_israel_trigger = yes
+				}
+			}
+			holder = {
+				every_courtier = {
+					limit = { kehillah_shadar_fit_trigger = { RECIPIENT = scope:kehillah_shadar_recipient } }
+					add_to_temporary_list = kehillah_shadar_pool
+				}
+			}
+		}
+		# The learned and the well-spoken are the ones sent.
+		random_in_list = {
+			list = kehillah_shadar_pool
+			weight = {
+				base = 1
+				modifier = { add = 3 learning >= 10 }
+				modifier = { add = 3 diplomacy >= 10 }
+			}
+			save_scope_as = kehillah_shadar
+		}
+	}
+
+	if = {
+		limit = { NOT = { exists = scope:kehillah_shadar } }
+		create_character = {
+			dynasty = generate
+			age = { 30 55 }
+			gender = male
+			faith = scope:kehillah_shadar_recipient.faith
+			culture = culture:bavlim
+			random_traits = yes
+			location = title:c_jerusalem.title_province
+			save_scope_as = kehillah_shadar
+		}
+		scope:kehillah_shadar = { add_character_flag = kehillah_invented_shadar }
+	}
+
+	primary_title = {
+		set_variable = { name = kehillah_shadar value = scope:kehillah_shadar }
+	}
+
+	scope:kehillah_shadar = {
+		if = {
+			limit = {
+				liege ?= { kehillah_lives_in_land_of_israel_trigger = yes government_has_flag = government_is_kehillah }
+			}
+			liege.primary_title = { save_scope_as = kehillah_shadar_from_community }
+		}
+	}
+}
