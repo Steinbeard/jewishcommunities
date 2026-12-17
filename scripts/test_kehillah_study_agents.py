@@ -110,6 +110,13 @@ class StudyAgents(unittest.TestCase):
         self.assertIn("SLOT = kehillah_agent_chavruta DAYS = 1", leave)
         agents = read("common/schemes/agent_types/kehillah_study_agent_types.txt")
         self.assertIn("NOT = { is_courtier_of = scope:owner }", agents)
+        self.assertIn("has_variable = kehillah_visit_host_chavruta", agents)
+        ev = read("events/kehillah_learn_torah_journey_events.txt")
+        e32 = ev[ev.index("kehillah_learn_torah_journey.0032 = {"):]
+        self.assertIn("kehillah_study_clear_teacher_slot_effect = yes", e32)
+        self.assertNotIn("kehillah_study_clear_agent_slots_effect", e32)
+        e30 = ev[ev.index("kehillah_learn_torah_journey.0030 = {"):ev.index("kehillah_learn_torah_journey.0031 = {")]
+        self.assertIn("set_variable = kehillah_visit_host_chavruta", e30)
         check = read("common/scripted_effects/kehillah_chavruta_effects.txt")
         self.assertIn("NOT = { has_variable = kehillah_visit_agents }", check)
 

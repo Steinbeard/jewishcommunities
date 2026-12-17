@@ -942,7 +942,9 @@ kehillah_learn_torah_journey.0008 = {
 		# visit running while the course is).
 		kehillah_journey_copy_offer_effect = yes
 		remove_variable = kehillah_journey_copy_offered
-		trigger_event = { id = kehillah_learn_torah_journey.0030 days = 1 }
+		# 2026-12-16 (Daniel: "you don't need to be assigned a chavruta if
+		# you're just visiting"): the house's teacher only, then the book.
+		trigger_event = { id = kehillah_learn_torah_journey.0032 days = 1 }
 	}
 }
 
@@ -969,13 +971,7 @@ kehillah_learn_torah_journey.0030 = {
 				}
 				desc = kehillah_learn_torah_journey.0030.desc_term
 			}
-			triggered_desc = {
-				trigger = {
-					exists = scope:kehillah_visit_teacher
-					exists = scope:kehillah_visit_fellow_1
-				}
-				desc = kehillah_learn_torah_journey.0030.desc_book
-			}
+			
 			triggered_desc = {
 				trigger = { exists = scope:kehillah_visit_teacher }
 				desc = kehillah_learn_torah_journey.0030.desc_teacher_only
@@ -1002,20 +998,7 @@ kehillah_learn_torah_journey.0030 = {
 		character = scope:kehillah_visit_fellow_1
 		trigger = { exists = scope:kehillah_visit_fellow_1 }
 	}
-	lower_center_portrait = {
-		character = scope:kehillah_visit_fellow_2
-		trigger = {
-			exists = scope:kehillah_visit_fellow_2
-			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
-		}
-	}
-	lower_right_portrait = {
-		character = scope:kehillah_visit_fellow_3
-		trigger = {
-			exists = scope:kehillah_visit_fellow_3
-			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
-		}
-	}
+	
 
 	trigger = {
 		is_ai = no
@@ -1028,6 +1011,9 @@ kehillah_learn_torah_journey.0030 = {
 			kehillah_study_clear_agent_slots_effect = yes
 		}
 		set_variable = kehillah_visit_agents
+		# A student is paired by his rosh (Daniel: "being a student should
+		# assign you a chavruta"); kehillah_agent_chavruta reads this.
+		set_variable = kehillah_visit_host_chavruta
 		kehillah_visit_find_agents_effect = yes
 		if = {
 			limit = { exists = scope:kehillah_visit_teacher }
@@ -1041,22 +1027,7 @@ kehillah_learn_torah_journey.0030 = {
 		trigger = { exists = scope:kehillah_visit_fellow_1 }
 		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
 	}
-	option = {
-		name = kehillah_learn_torah_journey.0030.b
-		trigger = {
-			exists = scope:kehillah_visit_fellow_2
-			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
-		}
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_2 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
-	}
-	option = {
-		name = kehillah_learn_torah_journey.0030.c
-		trigger = {
-			exists = scope:kehillah_visit_fellow_3
-			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
-		}
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_3 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
-	}
+	
 	option = {
 		name = kehillah_learn_torah_journey.0030.alone
 		custom_tooltip = kehillah_learn_torah_journey.0030.alone_tt
@@ -1148,5 +1119,53 @@ kehillah_learn_torah_journey.0031 = {
 			}
 			kehillah_study_open_course_effect = yes
 		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# kehillah_learn_torah_journey.0032 -- A BOOK VISIT'S TEACHER (hidden)
+# 2026-12-16 (Daniel: "you don't need to be assigned a chavruta if you're
+# just visiting"). Fired by .0008. The house's teacher takes his seat (a
+# toast says who); the chavruta seat stays open, for one of the house's
+# readers if you invite him (kehillah_agent_chavruta). Then the book opens.
+# A term pairs you instead (.0030, from kehillah_yeshiva_begin_sefer_effect).
+# ---------------------------------------------------------------------
+kehillah_learn_torah_journey.0032 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		is_ai = no
+		any_scheme = { type = kehillah_study_torah }
+	}
+
+	immediate = {
+		# Daniel: "Maybe you could assign your own travel companion." The
+		# chavruta seat is left as it is: whoever travels with you, or one
+		# of the house's readers you invite.
+		random_scheme = {
+			type = kehillah_study_torah
+			kehillah_study_clear_teacher_slot_effect = yes
+		}
+		set_variable = kehillah_visit_agents
+		kehillah_visit_find_agents_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_teacher }
+			send_interface_toast = {
+				type = event_toast_effect_neutral
+				title = kehillah_learn_torah_journey.0032.t
+				left_icon = scope:kehillah_visit_teacher
+				kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher DAYS = kehillah_visit_agent_days }
+			}
+		}
+		random_scheme = {
+			type = kehillah_study_torah
+			save_scope_as = scheme
+		}
+		if = {
+			limit = { exists = scope:scheme }
+			kehillah_study_sync_agents_effect = yes
+		}
+		kehillah_study_open_course_effect = yes
 	}
 }

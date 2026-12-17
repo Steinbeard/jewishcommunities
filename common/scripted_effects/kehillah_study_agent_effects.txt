@@ -119,6 +119,23 @@ kehillah_study_clear_agent_slots_effect = {
 	}
 }
 
+# Scope: a kehillah_study_torah scheme. Empties the teacher's seat only (a
+# book visit: the house's teacher sits there; your chavruta stays).
+kehillah_study_clear_teacher_slot_effect = {
+	random_scheme_agent_slot = {
+		limit = { is_agent_slot_type = kehillah_agent_teacher }
+		save_scope_as = kehillah_study_old_teacher_slot
+	}
+	hidden_effect = {
+		if = {
+			limit = { exists = scope:kehillah_study_old_teacher_slot }
+			remove_agent_slot = scope:kehillah_study_old_teacher_slot
+		}
+		add_agent_slot = kehillah_agent_teacher
+		set_variable = kehillah_study_agent_slots
+	}
+}
+
 # Scope: the reader. Puts $AGENT$ in his study scheme's empty $SLOT$ slot,
 # if he may sit there, held there $DAYS$ days.
 kehillah_study_force_agent_effect = {
@@ -240,6 +257,7 @@ kehillah_visit_leave_effect = {
 	if = {
 		limit = { has_variable = kehillah_visit_agents }
 		remove_variable = kehillah_visit_agents
+		remove_variable = kehillah_visit_host_chavruta
 		every_scheme = {
 			type = kehillah_study_torah
 			kehillah_study_clear_agent_slots_effect = yes

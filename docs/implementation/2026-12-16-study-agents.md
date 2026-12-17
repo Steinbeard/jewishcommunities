@@ -193,3 +193,21 @@ Daniel, asked whether your home chavruta comes along on a visit: "Host provides 
 - Your home book and its progress return, within a few percent.
 - The invite tooltip on the study scheme has no "against". A vanilla hostile scheme still has it.
 - The card's chavruta number equals the slot's contribution in the scheme tooltip.
+
+### 5a. A reader is not a student (2026-12-16, later)
+
+Daniel: "I think you don't need to be assigned a chavruta if you're just visiting … Like not being a
+student, just reading books. Maybe you could assign your own travel companion. But being a student
+should assign you a chavruta I think." This supersedes section 5's first point for book visits.
+
+- **Book visit ("Study Books"):**
+  - No "Benches and Partners" event.
+  - The new hidden event `.0032` seats the house's teacher, with a toast naming him, and opens the
+    book.
+  - The chavruta seat stays as it was. Anyone where you are can sit in it: someone who travels with
+    you, or one of the house's readers you invite.
+  - A home partner left at home is still your partner, and is seated again when you return.
+- **Term ("Enroll as a Student"):**
+  - `.0030` pairs you with the rosh's choice, or you read alone. Its two other choices, which were
+    for book visits, are gone.
+  - The var `kehillah_visit_host_chavruta` keeps your own court out of the seat.
