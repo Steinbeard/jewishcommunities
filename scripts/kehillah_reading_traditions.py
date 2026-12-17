@@ -557,6 +557,16 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                               f"\t\t\tif = {{ limit = {{ has_variable = kehillah_received_{key}_{method} }} add = var:kehillah_received_{key}_{method} }}",
                               "\t\t}"]
             values += lines + ["\t}", "}"]
+    # 2026-12-16 (Daniel: an Authoritative book showed five pips): the deepest step the
+    # slot's book allows in the viewer's rite, so the GUI draws only those pips. 0 when
+    # the slot is empty, authored, or the book has no depth.
+    for key in order:
+        readings = readings_of(key, profiles) if not key.startswith(AUTHORED_PREFIX) else []
+        for slot in range(1, 5):
+            if key in profiles and slot <= len(readings):
+                values += [f"kehillah_lib_reading_max_{key}_{slot} = {{ value = kehillah_reading_{key}_max_depth }}"]
+            else:
+                values += [f"kehillah_lib_reading_max_{key}_{slot} = {{ value = 0 }}"]
     # Your study on a core text: the deepest reading, as reading id * 10 + depth (0 when
     # none is begun or the work is not a core text for him); and the depth alone, which
     # orders the living masters (kehillah_lib_readers_<work>).
