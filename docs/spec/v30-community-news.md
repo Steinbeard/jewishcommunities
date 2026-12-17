@@ -54,3 +54,7 @@ above it was changed.
 
 The aim is a few entries a year. If live play shows more, fold the lower rows into a yearly
 "letters from the communities" digest.
+
+## Addendum 2026-12-17: charter revisions are realm-only
+
+"A Charter Revised" about another community now reaches only players whose Kehillah is in the same realm (same top liege over the quarter), not everyone in diplomatic range. Supersedes the diplomatic-range rule for this one notice; other community news is unchanged. Your own community's revision notice is unchanged.
