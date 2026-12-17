@@ -154,8 +154,8 @@ See **[docs/testing/automation-shim-guide.md](docs/testing/automation-shim-guide
 full mechanics and philosophy; summary:
 
 - **Codex must not use computer control for live tests.** Delegate every live-game test only to
-  a subagent running the Luna model. Codex itself must not take screenshots or other screen
-  captures unless Daniel explicitly asks for them. If a Luna subagent is unavailable, defer the
+  a subagent running the Terra model. Codex itself must not take screenshots or other screen
+  captures unless Daniel explicitly asks for them. If a Terra subagent is unavailable, defer the
   live test and report that it remains pending; do not substitute another model or run it inline.
 
 - **GUI modding research:** Daniel approved consulting the CK3 Mod Co-op Discord's GUI modding
@@ -193,11 +193,11 @@ full mechanics and philosophy; summary:
   the trigger than by playing to that state. Live-test only what source-reading can't settle.
 - **Use a scripted live probe when engine behavior is the question.** Source reading and
   xTiger validation cannot establish that a dynamic rite is created, saved, selected, or
-  reused at runtime. For such changes, have the Luna tester run a small `ck3_script`/
+  reused at runtime. For such changes, have the Terra tester run a small `ck3_script`/
   `ck3_events` probe where the MCP tools are available: set up the state, log the relevant
   objects before and after, repeat the action, and compare identities. Check `error.log`
   against the boot baseline. Record an unavailable tool or blocked game as an unrun test,
-  never as a pass. The Luna-only live-control rule above still applies.
+  never as a pass. The Terra-only live-control rule above still applies.
 - **When you do need the live game, script it before you screenshot it.** Source-reading first, a
   `debug_log`/`run <file>.txt` probe second (see below), and mouse+screenshot only for questions
   that are genuinely about *rendering* — does a tooltip show real text, does an option's wording
@@ -243,7 +243,7 @@ full mechanics and philosophy; summary:
   (`game_tests_background: false`). **Read
   [docs/testing/xtiger-mcp-guide.md](docs/testing/xtiger-mcp-guide.md) first.** It has this mod's
   arguments and the lessons from the first run:
-  - If no Codex-owned CK3 is running for a scripted probe, the Luna tester should
+  - If no Codex-owned CK3 is running for a scripted probe, the Terra tester should
     inspect process ownership, start `scripts/kehillah_isolated_ck3_test.ps1 -Visible`
     from the worktree under test, verify its PID, `-userdir`, mod mount, and log
     baseline, then let xTiger attach. If its console cannot open, record the probe

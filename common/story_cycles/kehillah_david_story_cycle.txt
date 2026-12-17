@@ -1,0 +1,67 @@
+﻿# David ben Hezekiah: the story follows existing claim and recognition
+# mechanics; it never transfers a title or changes a succession law.
+story_kehillah_david_exile = {
+ visible = yes
+ icon = { reference = "gfx/interface/icons/artifact/artifact_chronicle.dds" }
+ visualization = {
+  decisions = { kehillah_restore_exilarchate_decision }
+  basic_counter = {
+   variable_name = "kehillah_david_story_phase"
+   min = 0
+   max = 3
+   label = KEHILLAH_DAVID_STORY_PROGRESS
+  }
+ }
+ on_setup = { set_variable = { name = kehillah_david_story_phase value = 0 } }
+ on_owner_death = { end_story = yes }
+ on_end = { debug_log = "kehillah_david_story: ended" }
+ effect_group = {
+  months = 1
+  first_valid = {
+   # The historical goal needs both Baghdad and confirmed office, not
+   # just an unconfirmed titular claim or another community's exilarchate.
+   triggered_effect = {
+    trigger = {
+     var:kehillah_david_story_phase < 3
+     story_owner = {
+      is_alive = yes
+      is_ai = no
+      has_title = title:d_kehillah_baghdad
+      kehillah_exilarch_confirmed_trigger = yes
+     }
+    }
+    effect = {
+     set_variable = { name = kehillah_david_story_phase value = 3 }
+     story_owner = { trigger_event = kehillah_david_story.0004 }
+    }
+   }
+   triggered_effect = {
+    trigger = {
+     var:kehillah_david_story_phase < 2
+     story_owner = { is_alive = yes is_ai = no has_title = title:d_kehillah_baghdad }
+    }
+    effect = {
+     set_variable = { name = kehillah_david_story_phase value = 2 }
+     story_owner = { trigger_event = kehillah_david_story.0003 }
+    }
+   }
+   triggered_effect = {
+    trigger = {
+     var:kehillah_david_story_phase < 1
+     story_owner = {
+      is_alive = yes
+      is_ai = no
+      has_government = landless_adventurer_government
+      NOT = { has_title = title:d_kehillah_baghdad }
+      exists = title:d_kehillah_baghdad.holder
+      location.county = title:d_kehillah_baghdad.title_capital_county
+     }
+    }
+    effect = {
+     set_variable = { name = kehillah_david_story_phase value = 1 }
+     story_owner = { trigger_event = kehillah_david_story.0002 }
+    }
+   }
+  }
+ }
+}
