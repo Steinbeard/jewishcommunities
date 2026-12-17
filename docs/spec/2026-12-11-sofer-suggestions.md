@@ -108,3 +108,9 @@ bar.
 - Live check pending: post a notice and confirm that the Sofer and Seek a copy
   are greyed out with the tooltip, and that the plate and bar show. Then start
   a Sofer copy and confirm that Seek New Books is unavailable.
+
+**Addendum 2026-12-17 (Daniel):** each offer now shows the book's standing in the leader's rite in
+its option text, and its standing, subject and readings in the tooltip. Foundational works that no
+library in the region can lend are named under the Sofer's words (up to six). One Banned or Anathema
+work may be offered as a fourth option, styled dangerous, with the cherem that reading it earns; the
+AI never takes it. This supersedes the earlier rule that the Sofer offers only standing 2 and above.

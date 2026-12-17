@@ -10,6 +10,20 @@ kehillah_sf_clear_effect = {
 	remove_variable = kehillah_sf_src_1
 	remove_variable = kehillah_sf_src_2
 	remove_variable = kehillah_sf_src_3
+	remove_variable = kehillah_sf_work_4
+	remove_variable = kehillah_sf_src_4
+	remove_variable = kehillah_sf_standing_1
+	remove_variable = kehillah_sf_standing_2
+	remove_variable = kehillah_sf_standing_3
+	remove_variable = kehillah_sf_standing_4
+	remove_variable = kehillah_sf_gap_1
+	remove_variable = kehillah_sf_gap_2
+	remove_variable = kehillah_sf_gap_3
+	remove_variable = kehillah_sf_gap_4
+	remove_variable = kehillah_sf_gap_5
+	remove_variable = kehillah_sf_gap_6
+	remove_variable = kehillah_sf_gap_more
+	clear_variable_list = kehillah_sf_banned_pool
 	clear_variable_list = kehillah_sf_found_pool
 	clear_variable_list = kehillah_sf_other_pool
 }
@@ -26,15 +40,22 @@ kehillah_sf_build_suggestions_effect = {
 			scope:kehillah_bm_buyer = {
 				kehillah_bm_read_standing_effect = yes
 				if = {
-					limit = {
-						var:kehillah_bm_pick_standing > 1
-						any_in_global_list = { variable = kehillah_libraries kehillah_sf_lender_trigger = yes }
-					}
+					limit = { any_in_global_list = { variable = kehillah_libraries kehillah_sf_lender_trigger = yes } }
 					if = {
 						limit = { var:kehillah_bm_pick_standing >= 9 }
 						add_to_variable_list = { name = kehillah_sf_found_pool target = scope:kehillah_bm_pick }
 					}
-					else = { add_to_variable_list = { name = kehillah_sf_other_pool target = scope:kehillah_bm_pick } }
+					else_if = {
+						limit = { var:kehillah_bm_pick_standing > 1 }
+						add_to_variable_list = { name = kehillah_sf_other_pool target = scope:kehillah_bm_pick }
+					}
+					# 2026-12-17 (Daniel): one Banned or Anathema work may be offered, marked dangerous.
+					else = { add_to_variable_list = { name = kehillah_sf_banned_pool target = scope:kehillah_bm_pick } }
+				}
+				# A foundational work nobody in the region can lend is named on the screen.
+				else_if = {
+					limit = { var:kehillah_bm_pick_standing >= 9 }
+					kehillah_sf_note_gap_effect = yes
 				}
 				remove_variable = kehillah_bm_pick_standing
 			}
@@ -43,8 +64,17 @@ kehillah_sf_build_suggestions_effect = {
 	kehillah_sf_pick_slot_effect = { N = 1 }
 	kehillah_sf_pick_slot_effect = { N = 2 }
 	kehillah_sf_pick_slot_effect = { N = 3 }
+	if = {
+		limit = {
+			kehillah_sf_copy_slots_value >= 1
+			any_in_list = { variable = kehillah_sf_banned_pool count >= 1 }
+		}
+		random_in_list = { variable = kehillah_sf_banned_pool save_scope_as = kehillah_bm_pick }
+		kehillah_sf_fill_slot_effect = { N = 4 }
+	}
 	clear_variable_list = kehillah_sf_found_pool
 	clear_variable_list = kehillah_sf_other_pool
+	clear_variable_list = kehillah_sf_banned_pool
 }
 
 # Foundational works first, then the rest; a lender chosen at random.
@@ -63,20 +93,67 @@ kehillah_sf_pick_slot_effect = {
 			limit = { exists = scope:kehillah_bm_pick }
 			remove_list_variable = { name = kehillah_sf_found_pool target = scope:kehillah_bm_pick }
 			remove_list_variable = { name = kehillah_sf_other_pool target = scope:kehillah_bm_pick }
-			random_in_global_list = {
-				variable = kehillah_libraries
-				limit = { kehillah_sf_lender_trigger = yes }
-				save_scope_as = kehillah_sf_src
-			}
-			if = {
-				limit = { exists = scope:kehillah_sf_src }
-				set_variable = { name = kehillah_sf_work_$N$ value = scope:kehillah_bm_pick }
-				set_variable = { name = kehillah_sf_src_$N$ value = scope:kehillah_sf_src }
-			}
-			clear_saved_scope = kehillah_sf_src
-			clear_saved_scope = kehillah_bm_pick
+			kehillah_sf_fill_slot_effect = { N = $N$ }
 		}
 	}
+}
+
+# Record the work in scope:kehillah_bm_pick as offer $N$, with a lender and
+# its standing in the leader's rite.
+kehillah_sf_fill_slot_effect = {
+	random_in_global_list = {
+		variable = kehillah_libraries
+		limit = { kehillah_sf_lender_trigger = yes }
+		save_scope_as = kehillah_sf_src
+	}
+	if = {
+		limit = { exists = scope:kehillah_sf_src }
+		set_variable = { name = kehillah_sf_work_$N$ value = scope:kehillah_bm_pick }
+		set_variable = { name = kehillah_sf_src_$N$ value = scope:kehillah_sf_src }
+		kehillah_bm_read_standing_effect = yes
+		if = { limit = { var:kehillah_bm_pick_standing = 0 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s0 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 1 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s1 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 2 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s2 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 3 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s3 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 4 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s4 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 5 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s5 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 6 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s6 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 7 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s7 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing = 8 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s8 } }
+		else_if = { limit = { var:kehillah_bm_pick_standing >= 9 } set_variable = { name = kehillah_sf_standing_$N$ value = flag:kehillah_sf_s9 } }
+		remove_variable = kehillah_bm_pick_standing
+	}
+	clear_saved_scope = kehillah_sf_src
+	clear_saved_scope = kehillah_bm_pick
+}
+
+# Foundational works no neighbour holds, in catalogue order, six named.
+kehillah_sf_note_gap_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_sf_gap_1 } }
+		set_variable = { name = kehillah_sf_gap_1 value = scope:kehillah_bm_pick }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_sf_gap_2 } }
+		set_variable = { name = kehillah_sf_gap_2 value = scope:kehillah_bm_pick }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_sf_gap_3 } }
+		set_variable = { name = kehillah_sf_gap_3 value = scope:kehillah_bm_pick }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_sf_gap_4 } }
+		set_variable = { name = kehillah_sf_gap_4 value = scope:kehillah_bm_pick }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_sf_gap_5 } }
+		set_variable = { name = kehillah_sf_gap_5 value = scope:kehillah_bm_pick }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_sf_gap_6 } }
+		set_variable = { name = kehillah_sf_gap_6 value = scope:kehillah_bm_pick }
+	}
+	else = { set_variable = kehillah_sf_gap_more }
 }
 
 # Start the copy in slot $N$ with the library's existing commission state, so
