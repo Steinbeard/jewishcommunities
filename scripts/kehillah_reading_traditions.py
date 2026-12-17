@@ -257,7 +257,8 @@ def write_reading_notices(methods, carry, authored, effects, loc):
         effects.append(f"\tif = {{ limit = {{ global_var:kehillah_wk_{key}_reading ?= $METHOD$ }} kehillah_reading_notice_book_effect = {{ WORK = {key} INDEX = {book_ids[key]} }} }}")
     effects += ["}", ""]
 
-    rite = "[ROOT.Char.GetRite.GetNameNoTooltip]"
+    # 2026-12-16: the message runs in rite scope, where ROOT.Char is empty; name the saved rite.
+    rite = "[kehillah_reading_changed_rite.GetNameNoTooltip]"
     for method, (_, label) in methods.items():
         name = "Midrashic Interpretation" if method == "midrash" else label
         subject = (
@@ -319,11 +320,14 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     # taken up or dropped at the Synod) toasts the rite's players at the next reckoning.
     effects += ["kehillah_reading_update_one_state_effect = {",
                 "\tset_local_variable = { name = kr_old value = 0 }",
-                "\tif = { limit = { has_variable = kehillah_reading_state_$M$ } set_local_variable = { name = kr_old value = var:kehillah_reading_state_$M$ } }",
+                # 2026-12-16 (Daniel: seven "Gains Status" notices at once, a rite first scored at a
+                # yearly reckoning): a reading with no stored state is recorded silently, as at game start.
+                "\tset_local_variable = { name = kr_seen value = 0 }",
+                "\tif = { limit = { has_variable = kehillah_reading_state_$M$ } set_local_variable = { name = kr_old value = var:kehillah_reading_state_$M$ } set_local_variable = { name = kr_seen value = 1 } }",
                 "\tset_local_variable = { name = kr_new value = kehillah_rite_reading_hold_$M$ }",
                 "\tset_variable = { name = kehillah_reading_state_$M$ value = local_var:kr_new }",
                 "\tif = {",
-                "\t\tlimit = { NOT = { always = $SILENT$ } NOT = { local_var:kr_new = local_var:kr_old } }",
+                "\t\tlimit = { NOT = { always = $SILENT$ } local_var:kr_seen = 1 NOT = { local_var:kr_new = local_var:kr_old } }",
                 "\t\tsave_scope_as = kehillah_reading_changed_rite",
                 "\t\tif = {",
                 "\t\t\tlimit = { any_player = { rite ?= scope:kehillah_reading_changed_rite } }",
