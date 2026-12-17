@@ -17,28 +17,54 @@
 kehillah_agent_chavruta = {
 	valid_agent_for_slot = {
 		kehillah_chavruta_can_partner_trigger = { READER = scope:owner }
+		# 2026-12-16 (Daniel: "Host provides one"): away, a reader of the
+		# house you are visiting, not one of your own court.
+		trigger_if = {
+			limit = { scope:owner = { has_variable = kehillah_visit_agents } }
+			NOT = { is_courtier_of = scope:owner }
+			location = scope:owner.location
+		}
 	}
 	contribution_type = success_chance
 	contribution = {
 		value = 0
+		# 2026-12-16 (live test): the same lines as the course card's chavruta
+		# line (kehillah_study_chavrusa_bonus_value), so both show one number.
 		if = {
 			limit = { scope:owner = { kehillah_spark_studying_parshanut_trigger = yes } }
 			add = {
-				value = kehillah_writing_parshanut_aptitude_value
+				value = kehillah_agent_chavruta_aptitude_value
 				desc = KEHILLAH_AGENT_CHAVRUTA_PARSHANUT
 			}
 		}
 		else_if = {
 			limit = { scope:owner = { kehillah_spark_studying_talmudics_trigger = yes } }
 			add = {
-				value = kehillah_writing_talmudics_aptitude_value
+				value = kehillah_agent_chavruta_aptitude_value
 				desc = KEHILLAH_AGENT_CHAVRUTA_TALMUDICS
 			}
 		}
 		else = {
 			add = {
-				value = kehillah_writing_machshava_aptitude_value
+				value = kehillah_agent_chavruta_aptitude_value
 				desc = KEHILLAH_AGENT_CHAVRUTA_MACHSHAVA
+			}
+		}
+		if = {
+			limit = {
+				scope:owner.var:kehillah_study_chavrusa ?= this
+				scope:owner = { kehillah_reading_partner_knows_current_trigger = yes }
+			}
+			add = {
+				value = kehillah_reading_partner_knows_bonus
+				desc = KEHILLAH_AGENT_CHAVRUTA_KNOWS
+			}
+		}
+		if = {
+			limit = { scope:owner.var:kehillah_study_chavrusa ?= this }
+			add = {
+				value = scope:owner.kehillah_chavruta_together_bonus_value
+				desc = KEHILLAH_AGENT_CHAVRUTA_TOGETHER
 			}
 		}
 		if = {

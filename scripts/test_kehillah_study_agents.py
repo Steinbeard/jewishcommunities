@@ -84,7 +84,7 @@ class StudyAgents(unittest.TestCase):
     def test_visit_assigns_agents_and_term_teacher_sets_book(self):
         ev = read("events/kehillah_learn_torah_journey_events.txt")
         e30 = ev[ev.index("kehillah_learn_torah_journey.0030 = {"):ev.index("kehillah_learn_torah_journey.0031 = {")]
-        self.assertIn("kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher }", e30)
+        self.assertIn("kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher DAYS = kehillah_visit_agent_days }", e30)
         self.assertIn("kehillah_study_open_course_effect = yes", e30)
         sch = read("common/schemes/scheme_types/kehillah_study_torah_scheme.txt")
         self.assertIn("kehillah_visit_teacher_sets_book_trigger = yes", sch)
@@ -97,6 +97,37 @@ class StudyAgents(unittest.TestCase):
         self.assertIn("days = kehillah_visit_book_ceiling_days", act)
         ev = read("events/kehillah_study_torah_events.txt")
         self.assertIn("name = kehillah_study_torah.0001.go_home", ev)
+
+
+    def test_host_provides_the_chavruta(self):
+        # 2026-12-16 (Daniel: "Host provides one").
+        eff = read("common/scripted_effects/kehillah_study_agent_effects.txt")
+        sync = eff[eff.index("kehillah_study_sync_agents_effect = {"):eff.index("kehillah_study_add_agent_slots_effect = {")]
+        self.assertIn("NOT = { has_variable = kehillah_visit_agents }", sync)
+        self.assertIn("NOT = { has_variable = kehillah_chavruta_returning }", sync)
+        leave = eff[eff.index("kehillah_visit_leave_effect = {"):]
+        self.assertNotIn("kehillah_chavruta_end_effect", leave)
+        self.assertIn("SLOT = kehillah_agent_chavruta DAYS = 1", leave)
+        agents = read("common/schemes/agent_types/kehillah_study_agent_types.txt")
+        self.assertIn("NOT = { is_courtier_of = scope:owner }", agents)
+        check = read("common/scripted_effects/kehillah_chavruta_effects.txt")
+        self.assertIn("NOT = { has_variable = kehillah_visit_agents }", check)
+
+    def test_visit_keeps_the_home_book(self):
+        ev = read("events/kehillah_learn_torah_journey_events.txt")
+        e08 = ev[ev.index("kehillah_learn_torah_journey.0008 = {"):ev.index("kehillah_learn_torah_journey.0030 = {")]
+        self.assertLess(e08.index("name = kehillah_visit_home_work_id"), e08.index("kehillah_journey_set_work_id_effect = yes"))
+        self.assertIn("scheme_progress", e08)
+        leave = read("common/scripted_effects/kehillah_study_agent_effects.txt")
+        self.assertIn("multiply = scope:kehillah_visit_leaver.var:kehillah_visit_home_progress", leave)
+
+    def test_chavruta_card_and_slot_agree(self):
+        agents = read("common/schemes/agent_types/kehillah_study_agent_types.txt")
+        self.assertEqual(agents.count("value = kehillah_agent_chavruta_aptitude_value"), 3)
+        self.assertIn("kehillah_reading_partner_knows_bonus", agents)
+        self.assertIn("kehillah_chavruta_together_bonus_value", agents)
+        card = read("common/script_values/kehillah_writing_values.txt")
+        self.assertIn("add = kehillah_agent_chavruta_friend_bonus", card)
 
 
 if __name__ == "__main__":

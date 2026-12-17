@@ -13,6 +13,17 @@
 # =====================================================================
 kehillah_study_sync_agents_effect = {
 	save_scope_as = kehillah_study_agent_reader
+	# 2026-12-16 (Daniel: "Host provides one"): back from a visit, the home
+	# partner takes his seat again once he can (kehillah_visit_leave_effect).
+	if = {
+		limit = {
+			has_variable = kehillah_chavruta_returning
+			NOT = { has_variable = kehillah_visit_agents }
+			exists = var:kehillah_chavruta_partner
+		}
+		var:kehillah_chavruta_partner = { save_scope_as = kehillah_study_returning_partner }
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_study_returning_partner SLOT = kehillah_agent_chavruta DAYS = 1 }
+	}
 	scope:scheme = {
 		random_scheme_agent_slot = {
 			limit = { is_agent_slot_type = kehillah_agent_chavruta is_filled = yes }
@@ -23,17 +34,31 @@ kehillah_study_sync_agents_effect = {
 			slot_character = { save_scope_as = kehillah_study_agent_teacher }
 		}
 	}
+	# On a visit (or a term) the host's chavruta studies with you for the
+	# stay: no lasting partnership, and the one at home is kept for your
+	# return. At home, the slot is the partnership.
 	if = {
 		limit = { exists = scope:kehillah_study_agent_chavruta }
 		if = {
-			limit = { NOT = { var:kehillah_chavruta_partner ?= scope:kehillah_study_agent_chavruta } }
+			limit = {
+				NOT = { has_variable = kehillah_visit_agents }
+				NOT = { var:kehillah_chavruta_partner ?= scope:kehillah_study_agent_chavruta }
+			}
 			hidden_effect = { kehillah_chavruta_bind_effect = { PARTNER = scope:kehillah_study_agent_chavruta } }
 		}
 		set_variable = { name = kehillah_study_chavrusa value = scope:kehillah_study_agent_chavruta }
+		if = {
+			limit = { var:kehillah_chavruta_partner ?= scope:kehillah_study_agent_chavruta }
+			remove_variable = kehillah_chavruta_returning
+		}
 	}
 	else = {
 		if = {
-			limit = { exists = var:kehillah_chavruta_partner }
+			limit = {
+				exists = var:kehillah_chavruta_partner
+				NOT = { has_variable = kehillah_visit_agents }
+				NOT = { has_variable = kehillah_chavruta_returning }
+			}
 			hidden_effect = { kehillah_chavruta_end_effect = yes }
 		}
 		remove_variable = kehillah_study_chavrusa
@@ -95,7 +120,7 @@ kehillah_study_clear_agent_slots_effect = {
 }
 
 # Scope: the reader. Puts $AGENT$ in his study scheme's empty $SLOT$ slot,
-# if he may sit there.
+# if he may sit there, held there $DAYS$ days.
 kehillah_study_force_agent_effect = {
 	random_scheme = {
 		type = kehillah_study_torah
@@ -118,7 +143,7 @@ kehillah_study_force_agent_effect = {
 			hidden_effect = {
 				force_add_to_agent_slot = {
 					agent_slot = scope:kehillah_force_$SLOT$
-					days = kehillah_visit_agent_days
+					days = $DAYS$
 				}
 			}
 		}
@@ -199,6 +224,7 @@ kehillah_visit_find_agents_effect = {
 # on_invalidated). The visit's shorter phases, its library and the agents it
 # assigned go; the course goes on at home, where he chooses his own.
 kehillah_visit_leave_effect = {
+	save_scope_as = kehillah_visit_leaver
 	if = {
 		limit = { has_character_modifier = kehillah_visit_study_modifier }
 		remove_character_modifier = kehillah_visit_study_modifier
@@ -219,11 +245,45 @@ kehillah_visit_leave_effect = {
 			kehillah_study_clear_agent_slots_effect = yes
 		}
 		remove_variable = kehillah_study_teacher_agent
-		# 2026-12-16 (live test): the partnership of the visit ends with it.
+		# The visit's chavruta leaves with it (he was never a lasting
+		# partner); the one at home sits down again (Daniel: "Host provides
+		# one"). If he cannot yet (away, not of your court), the monthly sync
+		# keeps trying while kehillah_chavruta_returning lasts.
 		remove_variable = kehillah_study_chavrusa
 		if = {
 			limit = { exists = var:kehillah_chavruta_partner }
-			kehillah_chavruta_end_effect = yes
+			set_variable = { name = kehillah_chavruta_returning days = 180 }
+			var:kehillah_chavruta_partner = { save_scope_as = kehillah_study_returning_partner }
+			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_study_returning_partner SLOT = kehillah_agent_chavruta DAYS = 1 }
 		}
+	}
+	# The book you were reading at home, where you left it
+	# (kehillah_learn_torah_journey.0008 kept it).
+	if = {
+		limit = { has_variable = kehillah_visit_home_work_id }
+		set_variable = { name = kehillah_study_current_work_id value = var:kehillah_visit_home_work_id }
+		if = {
+			limit = { has_variable = kehillah_visit_home_method }
+			set_variable = { name = kehillah_study_method value = var:kehillah_visit_home_method }
+			set_variable = { name = kehillah_study_method_work value = var:kehillah_visit_home_method_work }
+		}
+		else = {
+			remove_variable = kehillah_study_method
+			remove_variable = kehillah_study_method_work
+		}
+		kehillah_study_torah_resolve_library_effect = { CHARACTER = scope:kehillah_visit_leaver }
+		kehillah_study_sync_current_work_effect = yes
+		random_scheme = {
+			type = kehillah_study_torah
+			reset_scheme_progress = yes
+			add_scheme_progress = {
+				value = scheme_phase_duration
+				multiply = scope:kehillah_visit_leaver.var:kehillah_visit_home_progress
+			}
+		}
+		remove_variable = kehillah_visit_home_work_id
+		remove_variable = kehillah_visit_home_progress
+		remove_variable = kehillah_visit_home_method
+		remove_variable = kehillah_visit_home_method_work
 	}
 }

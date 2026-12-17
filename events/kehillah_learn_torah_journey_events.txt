@@ -878,12 +878,51 @@ kehillah_learn_torah_journey.0008 = {
 			set_variable = { name = kehillah_study_library value = scope:kehillah_journey_destination_title }
 			set_variable = { name = kehillah_visit_library value = scope:kehillah_journey_destination_title }
 		}
+		# 2026-12-16: the book you were reading at home is kept, with how far
+		# you had come in it, and given back when you leave
+		# (kehillah_visit_leave_effect). Choosing the same book here reads on.
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_visit_home_work_id }
+				has_variable = kehillah_study_current_work_id
+				any_scheme = { type = kehillah_study_torah }
+			}
+			set_variable = { name = kehillah_visit_home_work_id value = var:kehillah_study_current_work_id }
+			if = {
+				limit = { has_variable = kehillah_study_method }
+				set_variable = { name = kehillah_visit_home_method value = var:kehillah_study_method }
+				set_variable = { name = kehillah_visit_home_method_work value = var:kehillah_study_method_work }
+			}
+			random_scheme = {
+				type = kehillah_study_torah
+				save_scope_as = kehillah_visit_home_scheme
+			}
+			set_variable = {
+				name = kehillah_visit_home_progress
+				value = {
+					value = scope:kehillah_visit_home_scheme.scheme_progress
+					divide = {
+						value = scope:kehillah_visit_home_scheme.scheme_phase_duration
+						min = 1
+					}
+					max = 1
+				}
+			}
+		}
 		kehillah_journey_set_work_id_effect = yes
 		remove_variable = kehillah_journey_studied_work
 		remove_variable = kehillah_study_choose_later
 		if = {
 			limit = { NOT = { any_scheme = { type = kehillah_study_torah } } }
 			start_scheme = { type = kehillah_study_torah target_character = root }
+		}
+		else_if = {
+			limit = { var:kehillah_study_current_work_id ?= var:kehillah_visit_home_work_id }
+			# The same book: read on from where you were; nothing to give back.
+			remove_variable = kehillah_visit_home_work_id
+			remove_variable = kehillah_visit_home_progress
+			remove_variable = kehillah_visit_home_method
+			remove_variable = kehillah_visit_home_method_work
 		}
 		else = {
 			every_scheme = {
@@ -992,7 +1031,7 @@ kehillah_learn_torah_journey.0030 = {
 		kehillah_visit_find_agents_effect = yes
 		if = {
 			limit = { exists = scope:kehillah_visit_teacher }
-			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher }
+			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher DAYS = kehillah_visit_agent_days }
 		}
 	}
 
@@ -1000,7 +1039,7 @@ kehillah_learn_torah_journey.0030 = {
 	option = {
 		name = kehillah_learn_torah_journey.0030.a
 		trigger = { exists = scope:kehillah_visit_fellow_1 }
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta }
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
 	}
 	option = {
 		name = kehillah_learn_torah_journey.0030.b
@@ -1008,7 +1047,7 @@ kehillah_learn_torah_journey.0030 = {
 			exists = scope:kehillah_visit_fellow_2
 			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
 		}
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_2 SLOT = kehillah_agent_chavruta }
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_2 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
 	}
 	option = {
 		name = kehillah_learn_torah_journey.0030.c
@@ -1016,7 +1055,7 @@ kehillah_learn_torah_journey.0030 = {
 			exists = scope:kehillah_visit_fellow_3
 			NOT = { has_character_modifier = kehillah_yeshiva_benches_modifier }
 		}
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_3 SLOT = kehillah_agent_chavruta }
+		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_3 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
 	}
 	option = {
 		name = kehillah_learn_torah_journey.0030.alone

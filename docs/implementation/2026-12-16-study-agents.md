@@ -151,3 +151,45 @@ Log: [docs/testing/2026-12-16-study-agents-live-test/](../testing/2026-12-16-stu
 - **Left as vanilla.** The planner's "Host a Yeshiva Visit" title and its intro click, and
   "-1 remaining" on a solo activity. Vanilla's own Pilgrimage reads the same way, and changing
   them would mean overriding shared vanilla UI text for every activity.
+
+## 5. The host provides the chavruta; flow fixes (2026-12-16, after the second live test)
+
+Daniel, asked whether your home chavruta comes along on a visit: "Host provides one."
+
+- **On a visit or a term, the chavruta slot is filled from the host's house:**
+  - The house's readers fill it ("Benches and Partners", or the slot UI). Your own courtiers can't
+    sit in it while you're away.
+  - That reader studies with you for the stay. He doesn't become a lasting partnership
+    (`kehillah_study_sync_agents_effect` binds only at home).
+  - Your home partnership is kept. The partnership check that ends a partnership with someone who
+    has left waits while you're away.
+- **On leaving:**
+  - Your home partner is put back in the slot.
+  - If he can't sit yet, because he's away and not of your court, the monthly sync keeps trying for
+    180 days (`kehillah_chavruta_returning`).
+- **Your home book is kept:**
+  - On arrival, `.0008` records the book you were reading, your reading of it, and how far you had
+    come, as a fraction of the phase.
+  - `kehillah_visit_leave_effect` gives them back.
+  - Choosing the same book at the house reads on from where you were.
+- **One chavruta number:**
+  - The course card's line and the slot's contribution now use the same formula: aptitude
+    (−10)/3 from +2 to +12, plus +5 if he knows your reading, plus courses studied together, plus
+    +5 if he's your friend.
+  - The card names him: "Your chavruta, Rav X".
+- **Visit pace:** −30 phase days, not −60. At −60, a book took about two months with a teacher. Now
+  a year's stay is three or four books. A term's benches stay at −60.
+- **Text:**
+  - Vanilla's agent-invite line drops "against X" when a scheme targets its owner
+    (`localization/english/replace/kehillah_scheme_agent_text_l_english.yml`). xTiger flags
+    `GetTargetCharacter` there, but vanilla's own line uses the same chain.
+  - Course events name people with their titles.
+  - The interaction is "End Chavruta".
+
+**Live-test checklist:**
+- A home partner, then a visit: the host's reader is seated, and the home partner is still your
+  partner (Learning window, or `var:kehillah_chavruta_partner`).
+- On leaving, he's back in the slot.
+- Your home book and its progress return, within a few percent.
+- The invite tooltip on the study scheme has no "against". A vanilla hostile scheme still has it.
+- The card's chavruta number equals the slot's contribution in the scheme tooltip.
