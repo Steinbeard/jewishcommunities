@@ -1,0 +1,5 @@
+# David ben Hezekiah story: isolated boot attempt, 2026-12-16
+
+**Status:** BLOCKED; no story event or gameplay was verified.
+
+A Terra tester inspected ownership, launched this checkout with an isolated `david-story` userdir, verified PID 22092 and saw initialization progress in its debug log. The xTiger CK3 MCP tools were unavailable. The selected game window's screenshot was obscured by a Claude window; the tester could not safely identify a title bar or direct fallback input to CK3, and the available computer-control API exposed no window-move operation. No game input was sent. After rechecking the PID and userdir the tester stopped only that process. A fresh retry was not attempted because the tester could not safely resolve the same window-control limitation. No playable 1066 state, opening, milestone, recognition, save/reload, or clean post-boot error baseline was observed. See the [implementation checklist](../implementation/2026-12-16-david-exilarch-story.md) for the unrun tests.
