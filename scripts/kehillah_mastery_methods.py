@@ -197,9 +197,15 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
         # 2026-12-10: a reread is worth it only for a reading offered and not yet mastered.
         news = [f"AND = {{ {name}_{method}_offered_trigger = yes NOT = {{ {known(key, method)} }} }}" for method in profile]
         triggers += [f"{name}_has_new_method_trigger = {{", "\t" + (news[0] if len(news) == 1 else "OR = { " + " ".join(news) + " }"), "}"]
+        # 2026-12-16 (Daniel, option 2): on a book core in the reader's rite, the first
+        # Read is plain: no reading recorded or offered, no depth. Tracks open after it.
+        read_before = f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }}"
+        tracks = f"OR = {{ {name}_core_trigger = no {read_before} }}"
+        effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_core_trigger = yes NOT = {{ {read_before} }} }} "
+                    f"add_to_variable_list = {{ name = kehillah_mastery_typed_first_works target = flag:{key} }} }}"]
         for method in profile:
             number = METHODS[method][0]
-            effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} NOT = {{ {known(key, method)} }} }}",
+            effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {tracks} NOT = {{ {known(key, method)} }} }}",
                         f"\t\tadd_to_variable_list = {{ name = kehillah_mastery_{method}_works target = flag:{key} }}",
                         f"\t\tif = {{ limit = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} }} add_to_variable_list = {{ name = kehillah_mastery_typed_first_works target = flag:{key} }} }}",
                         f"\t\tif = {{ limit = {{ always = $REPORT$ }} set_variable = {{ name = kehillah_study_learned_method value = {number} }} }}",
@@ -216,7 +222,7 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
             oral = (" NOT = { rite ?= { OR = { kehillah_rite_toric_trigger = yes kehillah_rite_samaritan_trigger = yes } } }"
                     if is_oral_torah(key) and method == "iyyun" else "")
             if key not in NO_TEACH:
-                effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {name}_sacred_trigger = no{oral} }} "
+                effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {tracks} {name}_sacred_trigger = no{oral} }} "
                             f"kehillah_reading_read_offer_effect = {{ M = {method} ID = {number} WORK = {key} }} }}"]
     effects += ["\tkehillah_record_primary_reading_effect = { WORK = $WORK$ }", "}"]
     for method in METHODS:

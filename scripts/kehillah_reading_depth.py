@@ -352,7 +352,11 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     step = []
     for key, profile in profiles.items():
         for method in profile:
-            step += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} kehillah_reading_{key}_method = {ids[method]} kehillah_reading_{key}_core_trigger = yes kehillah_reading_{key}_{method}_depth < kehillah_reading_{key}_max_depth }}",
+            # 2026-12-16 (Daniel, option 2): tracks open once the book is Read. Every
+            # caller records the reading before it adds the book to kehillah_mastered_works,
+            # so a book on that list here was Read on an earlier course.
+            step += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} kehillah_reading_{key}_method = {ids[method]} kehillah_reading_{key}_core_trigger = yes "
+                     f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} kehillah_reading_{key}_{method}_depth < kehillah_reading_{key}_max_depth }}",
                      f"\t\tkehillah_depth_step_effect = {{ W = {key} M = {method} ID = {ids[method]} REPORT = $REPORT$ }}", "\t}"]
 
     # ---- The open course (reader scope): its depth, frontier and pioneering ----
