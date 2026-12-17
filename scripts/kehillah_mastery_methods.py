@@ -229,7 +229,12 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
     triggers += ["\t}", "}"]
     talmud = [key for key in profiles if key.startswith(("work_bavli_", "work_yerushalmi_"))]
     triggers += ["kehillah_current_talmud_unguided_trigger = {", "\tOR = {"]
-    triggers += [f"\t\tAND = {{ var:kehillah_study_current_work ?= flag:{key} kehillah_reading_{key}_aid = 0 }}" for key in talmud]
+    # 2026-12-16 (Daniel: the note says my teacher doesn't know "this way of
+    # reading" before I have chosen one). Shown when no reading the book
+    # offers has a teacher or commentary for you, so it holds before choosing.
+    triggers += [f"\t\tAND = {{ var:kehillah_study_current_work ?= flag:{key} "
+                 + " ".join(f"kehillah_reading_{key}_{m}_aid = 0" for m in profiles[key])
+                 + " }" for key in talmud]
     triggers += ["\t}", "}"]
     # 2026-12-10: the opening event previews each method's odds through these.
     values += ["# Reader scope: the open course's method and its aid, whatever the work.",

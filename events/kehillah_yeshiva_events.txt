@@ -1115,6 +1115,11 @@ kehillah_yeshiva.0330 = {
 			}
 			desc = kehillah_yeshiva.0330.desc_no_head
 		}
+		# 2026-12-16: a weak term draws a warning.
+		triggered_desc = {
+			trigger = { var:kehillah_yeshiva_weak_terms ?= 1 }
+			desc = kehillah_yeshiva.0330.desc_warning
+		}
 		desc = kehillah_yeshiva_progress_desc
 	}
 	theme = learning
@@ -1300,5 +1305,51 @@ kehillah_yeshiva.0344 = {
 	}
 	option = {
 		name = kehillah_yeshiva.0344.b
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0331 -- sent home (2026-12-16, Daniel: "everyone gets in but you can be
+# sent home without semicha if you fail"). Root = a player student whose
+# second term in a row was weak (kehillah_yeshiva_judge_term_effect).
+# ---------------------------------------------------------------------
+kehillah_yeshiva.0331 = {
+	type = character_event
+	title = kehillah_yeshiva.0331.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_term_rosh }
+				desc = kehillah_yeshiva.0331.desc
+			}
+			desc = kehillah_yeshiva.0331.desc_no_head
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = scope:kehillah_term_rosh
+		animation = disapproval
+		trigger = { exists = scope:kehillah_term_rosh }
+	}
+	right_portrait = {
+		character = root
+		animation = shame
+	}
+	immediate = {
+		var:kehillah_yeshiva_enrolled ?= { save_scope_as = kehillah_study_title }
+		clear_saved_scope = kehillah_rosh_yeshiva
+		var:kehillah_yeshiva_enrolled.holder ?= { kehillah_save_rosh_yeshiva_effect = yes }
+		if = {
+			limit = {
+				exists = scope:kehillah_rosh_yeshiva
+				NOT = { scope:kehillah_rosh_yeshiva = root }
+			}
+			scope:kehillah_rosh_yeshiva = { save_scope_as = kehillah_term_rosh }
+		}
+	}
+	option = {
+		name = kehillah_yeshiva.0331.a
+		custom_tooltip = kehillah_yeshiva.0331.a.tt
+		hidden_effect = { kehillah_yeshiva_sent_home_effect = yes }
 	}
 }

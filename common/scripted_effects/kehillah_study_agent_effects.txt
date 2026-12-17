@@ -305,3 +305,37 @@ kehillah_visit_leave_effect = {
 		remove_variable = kehillah_visit_home_method_work
 	}
 }
+
+# 2026-12-16 (Daniel: "a teacher relationship should happen as part of a
+# yeshiva visit activity (or through the AI equivalent) with a certain chance
+# for the yeshiva enrollment intent and a low but possible chance during a
+# normal book visit"). A term makes its rosh your teacher (the yeshiva's
+# tick). On a book visit, each book read with the house's teacher may end
+# with him taking you on: a player is asked (kehillah_learn_torah_journey.
+# 0033), an AI reader simply becomes his student.
+# Scope: the reader. $TEACHER$: the house's teacher.
+kehillah_visit_maybe_take_teacher_effect = {
+	save_scope_as = kehillah_visit_new_talmid
+	if = {
+		limit = {
+			exists = $TEACHER$
+			$TEACHER$ = {
+				NOT = { this = scope:kehillah_visit_new_talmid }
+				is_alive = yes
+				kehillah_study_teacher_eligible_trigger = yes
+				NOT = { has_relation_kehillah_talmid = scope:kehillah_visit_new_talmid }
+			}
+		}
+		random = {
+			chance = kehillah_visit_book_teacher_chance
+			$TEACHER$ = { save_scope_as = kehillah_visit_new_rebbe }
+			if = {
+				limit = { is_ai = no }
+				trigger_event = { id = kehillah_learn_torah_journey.0033 days = 2 }
+			}
+			else = {
+				kehillah_depth_bind_teacher_effect = { STUDENT = scope:kehillah_visit_new_talmid TEACHER = scope:kehillah_visit_new_rebbe REASON = kehillah_relation_reason_visit }
+			}
+		}
+	}
+}

@@ -2,7 +2,8 @@
 import unittest
 from test_kehillah_tenet_polish import source, block
 
-INTERACTION = 'common/character_interactions/kehillah_yeshiva_abroad_interactions.txt'
+# 2026-12-16: one Send to a Yeshiva now carries the abroad option.
+INTERACTION = 'common/character_interactions/kehillah_yeshiva_interactions.txt'
 TRIGGERS = 'common/scripted_triggers/kehillah_yeshiva_triggers.txt'
 STUDENT = 'common/scripted_effects/kehillah_yeshiva_student_effects.txt'
 
@@ -45,7 +46,7 @@ class SendAbroad(unittest.TestCase):
 
     def test_loc(self):
         loc = source('localization/english/kehillah_yeshiva_enrolment_l_english.yml')
-        for key in ('kehillah_send_to_yeshiva_abroad_interaction', 'kehillah_send_to_yeshiva_abroad_interaction_desc',
+        for key in ('kehillah_send_option_abroad', 'kehillah_send_abroad_faith_tt',
                     'kehillah_send_abroad_effect_tt', 'kehillah_send_abroad_none_tt',
                     'kehillah_send_abroad_home_msg_t', 'kehillah_send_abroad_home_msg_d'):
             self.assertEqual(loc.count(' ' + key + ':0 "'), 1, key)

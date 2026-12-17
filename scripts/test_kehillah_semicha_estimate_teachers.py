@@ -80,12 +80,14 @@ class ThreeTeachers(unittest.TestCase):
         self.assertIn('kehillah_depth_ensure_primary_teacher_effect = yes', block(depth, 'kehillah_depth_retire_teacher_effect'))
         self.assertIn('kehillah_depth_ensure_primary_teacher_effect = yes', block(depth, 'kehillah_depth_cap_teachers_effect'))
 
-    def test_interaction_retires_only_at_the_cap(self):
+    def test_ask_interaction_retired(self):
+        # 2026-12-16 (Daniel): teachers come from visits, not an interaction;
+        # the bind still keeps at most three.
         interaction = source('common/character_interactions/kehillah_reading_depth_interactions.txt')
-        self.assertIn('count >= kehillah_depth_max_teachers', interaction)
-        self.assertIn('kehillah_ask_to_become_talmid_primary_tt', interaction)
-        loc = source('localization/english/kehillah_reading_depth_l_english.yml')
-        self.assertIn('You already have three teachers', loc)
+        self.assertNotIn('kehillah_ask_to_become_talmid_interaction = {', interaction)
+        self.assertIn('kehillah_leave_rebbe_interaction = {', interaction)
+        depth = source('common/scripted_effects/kehillah_reading_depth_effects.txt')
+        self.assertIn('kehillah_depth_max_teachers', block(depth, 'kehillah_depth_bind_teacher_effect'))
 
     def test_events_name_the_primary(self):
         events = source('events/kehillah_yeshiva_events.txt')

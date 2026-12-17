@@ -11,19 +11,24 @@
 # Player-facing only; the AI keeps the automatic rule.
 # =====================================================================
 
+# 2026-12-16 (Daniel: "make it a single interaction where they can either go
+# to your own yeshiva or a foreign yeshiva ... model this based on 'ask to
+# take vows' ... where someone may need to agree too"). Replaces Send to the
+# Yeshiva and Send to a Yeshiva Abroad. Any Jewish player ruler; the
+# courtier agrees or not (ai_accept), unless a parent or head of house
+# insists, which he resents.
 kehillah_send_to_yeshiva_interaction = {
 	category = interaction_category_friendly
 	icon = religious
 	common_interaction = no
 	desc = kehillah_send_to_yeshiva_interaction_desc
-	auto_accept = yes
+	cooldown_against_recipient = { years = 1 }
 	ai_frequency = 0
 
 	is_shown = {
 		scope:actor = {
-			government_has_flag = government_is_kehillah
 			is_ai = no
-			kehillah_has_yeshiva_trigger = yes
+			is_rabbinic_authority_jewish_trigger = yes
 		}
 		scope:recipient = {
 			NOT = { this = scope:actor }
@@ -33,12 +38,6 @@ kehillah_send_to_yeshiva_interaction = {
 	}
 
 	is_valid_showing_failures_only = {
-		scope:actor = {
-			custom_tooltip = {
-				text = kehillah_send_to_yeshiva_dormant_tt
-				NOT = { primary_title ?= { has_variable = kehillah_yeshiva_dormant } }
-			}
-		}
 		scope:recipient = {
 			is_imprisoned = no
 			custom_tooltip = {
@@ -47,12 +46,184 @@ kehillah_send_to_yeshiva_interaction = {
 				is_councillor = no
 			}
 		}
+		custom_tooltip = {
+			text = kehillah_send_to_yeshiva_choose_tt
+			OR = {
+				scope:own_yeshiva = yes
+				scope:yeshiva_abroad = yes
+			}
+		}
+		custom_tooltip = {
+			text = kehillah_send_to_yeshiva_one_tt
+			NOT = {
+				AND = {
+					scope:own_yeshiva = yes
+					scope:yeshiva_abroad = yes
+				}
+			}
+		}
+	}
+
+	# Our own yeshiva. Enrolment at home asks nothing of his faith.
+	send_option = {
+		is_shown = { scope:actor = { kehillah_has_yeshiva_trigger = yes } }
+		is_valid = {
+			scope:actor = {
+				custom_tooltip = {
+					text = kehillah_send_to_yeshiva_dormant_tt
+					NOT = { primary_title ?= { has_variable = kehillah_yeshiva_dormant } }
+				}
+			}
+		}
+		flag = own_yeshiva
+		localization = kehillah_send_option_own
+	}
+	# The most renowned yeshiva of our faith in reach with a place free.
+	send_option = {
+		is_valid = {
+			scope:actor = {
+				custom_tooltip = {
+					text = kehillah_send_abroad_none_tt
+					kehillah_yeshiva_abroad_exists_trigger = yes
+				}
+				gold >= kehillah_yeshiva_abroad_cost_value
+			}
+			scope:recipient = {
+				custom_tooltip = {
+					text = kehillah_send_abroad_faith_tt
+					faith = scope:actor.faith
+				}
+			}
+		}
+		flag = yeshiva_abroad
+		localization = kehillah_send_option_abroad
+	}
+	# A parent or the head of the house may insist.
+	send_option = {
+		is_valid = {
+			scope:actor = {
+				custom_tooltip = {
+					text = parent_or_dynast_tt
+					OR = {
+						is_parent_of = scope:recipient
+						AND = {
+							exists = dynasty
+							is_dynast = yes
+							scope:recipient.dynasty ?= scope:actor.dynasty
+						}
+					}
+				}
+			}
+		}
+		flag = insist
+		localization = kehillah_send_option_insist
+	}
+	send_options_exclusive = no
+
+	auto_accept = {
+		custom_description = {
+			text = kehillah_send_insist_auto_accept
+			subject = scope:actor
+			object = scope:recipient
+			scope:insist = yes
+		}
+	}
+
+	ai_accept = {
+		base = 0
+		opinion_modifier = {
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.5
+			desc = AI_OPINION_REASON
+		}
+		modifier = {
+			add = 30
+			scope:recipient = {
+				is_married = no
+				age <= kehillah_yeshiva_auto_enrol_max_age
+			}
+			desc = kehillah_send_reason_young
+		}
+		modifier = {
+			add = -30
+			scope:recipient = { is_married = yes }
+			desc = kehillah_send_reason_married
+		}
+		modifier = {
+			add = {
+				value = scope:recipient.learning
+				multiply = 2
+				max = 30
+			}
+			desc = kehillah_send_reason_learning
+		}
+		modifier = {
+			add = 15
+			scope:recipient = { has_trait = diligent }
+			desc = kehillah_send_reason_diligent
+		}
+		modifier = {
+			add = -20
+			scope:recipient = { has_trait = lazy }
+			desc = kehillah_send_reason_lazy
+		}
+		modifier = {
+			add = {
+				value = scope:recipient.ai_zeal
+				divide = 2
+			}
+			desc = kehillah_send_reason_zeal
+		}
+		modifier = {
+			add = 15
+			scope:actor = { is_parent_of = scope:recipient }
+			desc = kehillah_send_reason_parent
+		}
+		modifier = {
+			add = -15
+			scope:yeshiva_abroad = yes
+			desc = kehillah_send_reason_far
+		}
 	}
 
 	on_accept = {
-		scope:recipient = {
-			custom_tooltip = kehillah_send_to_yeshiva_effect_tt
-			hidden_effect = { kehillah_yeshiva_send_effect = yes }
+		if = {
+			limit = { scope:insist = yes }
+			scope:recipient = {
+				add_opinion = {
+					target = scope:actor
+					modifier = kehillah_sent_to_yeshiva_insisted_opinion
+				}
+			}
+		}
+		if = {
+			limit = { scope:own_yeshiva = yes }
+			scope:recipient = {
+				custom_tooltip = kehillah_send_to_yeshiva_effect_tt
+				hidden_effect = { kehillah_yeshiva_send_effect = yes }
+			}
+		}
+		else_if = {
+			limit = { scope:yeshiva_abroad = yes }
+			scope:actor = {
+				ordered_in_global_list = {
+					variable = kehillah_registered_communities
+					limit = { kehillah_yeshiva_abroad_seat_trigger = { SENDER = scope:actor } }
+					order_by = kehillah_yeshiva_abroad_score_value
+					save_scope_as = kehillah_abroad_seat
+				}
+			}
+			if = {
+				limit = { exists = scope:kehillah_abroad_seat }
+				scope:actor = {
+					remove_short_term_gold = kehillah_yeshiva_abroad_cost_value
+				}
+				scope:recipient = {
+					custom_tooltip = kehillah_send_abroad_effect_tt
+					hidden_effect = { kehillah_yeshiva_send_abroad_effect = yes }
+				}
+			}
 		}
 	}
 }

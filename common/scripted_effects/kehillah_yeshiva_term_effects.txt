@@ -49,6 +49,7 @@ kehillah_yeshiva_join_term_effect = {
 		}
 		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
 	}
+	kehillah_yeshiva_mark_term_start_effect = yes
 	kehillah_yeshiva_update_estimate_effect = yes
 }
 
@@ -65,11 +66,17 @@ kehillah_yeshiva_term_end_check_effect = {
 		}
 		remove_variable = kehillah_yeshiva_term
 		kehillah_yeshiva_count_terms_effect = yes
+		kehillah_yeshiva_judge_term_effect = yes
 		if = {
 			limit = { kehillah_yeshiva_player_ready_trigger = yes }
 			var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_tick_title }
 			var:kehillah_yeshiva_enrolled.holder ?= { save_scope_as = kehillah_tick_leader }
 			kehillah_yeshiva_graduate_effect = yes
+		}
+		# 2026-12-16: a second weak term in a row, and the rosh sends him home.
+		else_if = {
+			limit = { var:kehillah_yeshiva_weak_terms ?= kehillah_yeshiva_weak_terms_limit }
+			trigger_event = kehillah_yeshiva.0331
 		}
 		else = {
 			trigger_event = kehillah_yeshiva.0330
@@ -83,6 +90,7 @@ kehillah_yeshiva_term_end_check_effect = {
 # now runs to the end of the next term.
 kehillah_yeshiva_stay_next_term_effect = {
 	set_variable = { name = kehillah_yeshiva_term value = kehillah_yeshiva_next_term_value }
+	kehillah_yeshiva_mark_term_start_effect = yes
 	if = {
 		limit = {
 			involved_activity ?= {
@@ -117,5 +125,56 @@ kehillah_yeshiva_update_estimate_effect = {
 			set_variable = { name = kehillah_yeshiva_est_percent value = kehillah_yeshiva_mastery_percent_value }
 			set_variable = { name = kehillah_yeshiva_est_pace value = kehillah_yeshiva_aptitude_value }
 		}
+	}
+}
+
+# 2026-12-16 (Daniel: "everyone gets in but you can be sent home without
+# semicha if you fail"). Scope: a player student. Where his mastery stood as
+# the term began.
+kehillah_yeshiva_mark_term_start_effect = {
+	if = {
+		limit = { has_variable = kehillah_yeshiva_mastery }
+		set_variable = { name = kehillah_yeshiva_term_start_mastery value = var:kehillah_yeshiva_mastery }
+	}
+	else = {
+		set_variable = { name = kehillah_yeshiva_term_start_mastery value = 0 }
+	}
+}
+
+# Scope: a player student whose term has just ended. A term in which he
+# gained less than kehillah_yeshiva_term_pass_mastery is weak; the first draws
+# his rosh's warning (kehillah_yeshiva.0330), the second in a row sends him
+# home (kehillah_yeshiva.0331). A good term clears the count.
+kehillah_yeshiva_judge_term_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_yeshiva_term_start_mastery
+			kehillah_yeshiva_term_gain_value < kehillah_yeshiva_term_pass_mastery
+		}
+		if = {
+			limit = { has_variable = kehillah_yeshiva_weak_terms }
+			change_variable = { name = kehillah_yeshiva_weak_terms add = 1 }
+		}
+		else = {
+			set_variable = { name = kehillah_yeshiva_weak_terms value = 1 }
+		}
+	}
+	else = {
+		remove_variable = kehillah_yeshiva_weak_terms
+	}
+	kehillah_yeshiva_mark_term_start_effect = yes
+}
+
+# Scope: a player student his rosh sends home (kehillah_yeshiva.0331). He
+# goes home a Lamdan, as an AI student who has had his years does: no
+# semicha, his study kept, so a Bet Din may still ordain him.
+kehillah_yeshiva_sent_home_effect = {
+	var:kehillah_yeshiva_enrolled ?= { save_scope_as = kehillah_tick_title }
+	remove_variable = kehillah_yeshiva_weak_terms
+	remove_variable = kehillah_yeshiva_term_start_mastery
+	kehillah_yeshiva_end_stay_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_tick_title }
+		kehillah_yeshiva_lamdan_effect = yes
 	}
 }

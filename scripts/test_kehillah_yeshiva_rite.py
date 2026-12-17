@@ -34,8 +34,11 @@ class OwnCourtIgnoresFaith(unittest.TestCase):
     regardless of faith". Only Send Abroad keeps the faith check."""
 
     def test_only_abroad_checks_faith(self):
-        self.assertIn('faith = scope:actor.faith', source('common/character_interactions/kehillah_yeshiva_abroad_interactions.txt'))
-        self.assertNotIn('faith = scope:actor.faith', source('common/character_interactions/kehillah_yeshiva_interactions.txt'))
+        # 2026-12-16: one interaction; only its abroad option checks faith.
+        text = source('common/character_interactions/kehillah_yeshiva_interactions.txt')
+        abroad = text[text.index('flag = own_yeshiva'):text.index('flag = yeshiva_abroad')]
+        self.assertIn('faith = scope:actor.faith', abroad)
+        self.assertEqual(text.count('faith = scope:actor.faith'), 1)
         self.assertNotIn('faith = scope:host.faith', source('common/scripted_effects/kehillah_kallah_effects.txt'))
 
 

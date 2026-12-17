@@ -2,7 +2,11 @@
 # REBBE AND TALMID (2026-12-12). docs/spec/2026-12-12-mastery-depth-and-
 # lineages.md, section 5.
 #
-#   Ask to Become His Talmid: the actor asks a learned Jew to take him on.
+#   Ask to Become His Talmid: RETIRED 2026-12-16 (Daniel: "We'd be dropping
+#     the ask to become a student interaction altogether right?"). A teacher
+#     is now gained in person on a Yeshiva Visit: the rosh on a term, by
+#     chance on a book visit (kehillah_visit_maybe_take_teacher_effect).
+#   (Was:) the actor asks a learned Jew to take him on.
 #     While they share a court, a yeshiva or a library, the rebbe's line in
 #     every course is his own (a good rebbe lifts the student, a bad one
 #     holds him back), and what he teaches stays after they part.
@@ -13,124 +17,6 @@
 #     rebbe and his other students take it ill.
 # The yeshiva makes the same relation on its own (kehillah_yeshiva_effects).
 # =====================================================================
-
-kehillah_ask_to_become_talmid_interaction = {
-	category = interaction_category_friendly
-	icon = religious
-	common_interaction = no
-	desc = kehillah_ask_to_become_talmid_interaction_desc
-	cooldown_against_recipient = { years = 2 }
-	ai_frequency = 0
-
-	is_shown = {
-		scope:actor = {
-			is_ai = no
-			faith.religion = religion:judaism_religion
-			NOT = { this = scope:recipient }
-		}
-		scope:recipient = {
-			faith.religion = religion:judaism_religion
-			is_adult = yes
-			NOT = { has_relation_kehillah_talmid = scope:actor }
-		}
-	}
-
-	is_valid_showing_failures_only = {
-		scope:recipient = {
-			is_imprisoned = no
-			custom_tooltip = {
-				text = kehillah_ask_to_become_talmid_learning_tt
-				learning >= kehillah_depth_talmid_min_teacher_learning
-			}
-		}
-		scope:actor = {
-			custom_tooltip = {
-				text = kehillah_ask_to_become_talmid_not_own_student_tt
-				NOT = { has_relation_kehillah_talmid = scope:recipient }
-			}
-		}
-		custom_tooltip = {
-			text = kehillah_ask_to_become_talmid_in_person_tt
-			scope:recipient = { kehillah_depth_talmid_in_person_trigger = yes }
-		}
-	}
-
-	on_accept = {
-		scope:actor = {
-			custom_tooltip = kehillah_ask_to_become_talmid_effect_tt
-			custom_tooltip = kehillah_ask_to_become_talmid_primary_tt
-			# 2026-12-16 (learning journeys 6.5): up to three teachers. Only
-			# a fourth makes the least learned of the others a former teacher.
-			if = {
-				limit = {
-					any_relation = {
-						type = kehillah_rebbe
-						NOT = { this = scope:recipient }
-						count >= kehillah_depth_max_teachers
-					}
-				}
-				ordered_relation = {
-					type = kehillah_rebbe
-					limit = { NOT = { this = scope:recipient } }
-					order_by = kehillah_depth_teacher_gives_way_value
-					save_scope_as = kehillah_depth_giving_way
-				}
-				custom_tooltip = kehillah_ask_to_become_talmid_replaces_tt
-				scope:kehillah_depth_giving_way = {
-					add_opinion = { target = scope:actor modifier = kehillah_depth_left_my_teaching_opinion }
-				}
-			}
-		}
-		hidden_effect = { kehillah_depth_take_talmid_effect = yes }
-	}
-
-	ai_accept = {
-		base = 0
-		opinion_modifier = {
-			who = scope:recipient
-			opinion_target = scope:actor
-			multiplier = 1
-			desc = AI_OPINION_REASON
-		}
-		# A student who already learns well is worth teaching.
-		modifier = {
-			add = 15
-			desc = kehillah_ask_to_become_talmid_promising_reason
-			scope:actor = { learning >= 10 }
-		}
-		modifier = {
-			add = 15
-			desc = kehillah_ask_to_become_talmid_same_court_reason
-			scope:actor = { host ?= scope:recipient.host }
-		}
-		modifier = {
-			add = 20
-			desc = kehillah_ask_to_become_talmid_humble_reason
-			scope:recipient = { has_trait = humble }
-		}
-		modifier = {
-			add = 10
-			desc = kehillah_ask_to_become_talmid_patient_reason
-			scope:recipient = { has_trait = patient }
-		}
-		modifier = {
-			add = -25
-			desc = kehillah_ask_to_become_talmid_arrogant_reason
-			scope:recipient = { has_trait = arrogant }
-		}
-		modifier = {
-			add = -20
-			desc = kehillah_ask_to_become_talmid_lazy_reason
-			scope:recipient = { has_trait = lazy }
-		}
-		# A rabbi of another rite will not teach outside it lightly.
-		modifier = {
-			add = -30
-			desc = kehillah_ask_to_become_talmid_other_faith_reason
-			NOT = { scope:actor.faith = scope:recipient.faith }
-		}
-	}
-}
 
 kehillah_leave_rebbe_interaction = {
 	category = interaction_category_friendly

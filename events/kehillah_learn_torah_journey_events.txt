@@ -814,6 +814,20 @@ kehillah_learn_torah_journey.0007 = {
 
 	immediate = {
 		kehillah_journey_resolve_study_effect = yes
+		# 2026-12-16: an AI reader's book visit, as a player's: the house's
+		# teacher may take him on (kehillah_visit_maybe_take_teacher_effect).
+		if = {
+			limit = {
+				is_ai = yes
+				exists = scope:kehillah_journey_destination_title
+			}
+			clear_saved_scope = kehillah_rosh_yeshiva
+			scope:kehillah_journey_destination_title.holder ?= { kehillah_save_rosh_yeshiva_effect = yes }
+			if = {
+				limit = { exists = scope:kehillah_rosh_yeshiva }
+				kehillah_visit_maybe_take_teacher_effect = { TEACHER = scope:kehillah_rosh_yeshiva }
+			}
+		}
 		kehillah_journey_finish_study_effect = yes
 	}
 }
@@ -1167,5 +1181,47 @@ kehillah_learn_torah_journey.0032 = {
 			kehillah_study_sync_agents_effect = yes
 		}
 		kehillah_study_open_course_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# kehillah_learn_torah_journey.0033 -- HE OFFERS TO TEACH YOU
+# 2026-12-16 (Daniel: a teacher "with ... a low but possible chance during a
+# normal book visit"). Root = a player reader who has finished a book on a
+# book visit with the house's teacher; scope:kehillah_visit_new_rebbe = him
+# (kehillah_visit_maybe_take_teacher_effect).
+# ---------------------------------------------------------------------
+kehillah_learn_torah_journey.0033 = {
+	type = character_event
+	title = kehillah_learn_torah_journey.0033.t
+	desc = kehillah_learn_torah_journey.0033.desc
+	theme = learning
+	left_portrait = {
+		character = scope:kehillah_visit_new_rebbe
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = root
+		animation = thinking
+	}
+	trigger = {
+		exists = scope:kehillah_visit_new_rebbe
+		scope:kehillah_visit_new_rebbe = {
+			is_alive = yes
+			NOT = { has_relation_kehillah_talmid = root }
+		}
+	}
+	immediate = {
+		save_scope_as = kehillah_visit_new_talmid
+	}
+	option = {
+		name = kehillah_learn_torah_journey.0033.a
+		custom_tooltip = kehillah_learn_torah_journey.0033.a.tt
+		hidden_effect = {
+			kehillah_depth_bind_teacher_effect = { STUDENT = scope:kehillah_visit_new_talmid TEACHER = scope:kehillah_visit_new_rebbe REASON = kehillah_relation_reason_visit }
+		}
+	}
+	option = {
+		name = kehillah_learn_torah_journey.0033.b
 	}
 }
