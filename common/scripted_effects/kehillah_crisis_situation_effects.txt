@@ -204,6 +204,16 @@ kehillah_crisis_situation_sync_inner_effect = {
 # of its drivers: the agitator's work, ill times, those who shield us.
 kehillah_crisis_race_monthly_effect = {
  if = {
+  limit = { situation_current_phase = kehillah_crisis_armed }
+  situation_sub_region:kehillah_crisis_area ?= {
+   save_temporary_scope_value_as = { name = kehillah_armed_held_points value = phase_takeover_points:kehillah_crisis_held }
+  }
+ }
+ if = {
+  limit = { exists = scope:kehillah_armed_held_points }
+  var:kehillah_crisis_title ?= { set_variable = { name = kehillah_crisis_prior_held_progress value = scope:kehillah_armed_held_points } }
+ }
+ if = {
   limit = { kehillah_crisis_race_running_trigger = yes }
   kehillah_crisis_store_push_effect = yes
   # The month's push toward the host, told to the leader (kehillah_crisis_pressure_toast_effect).
@@ -722,9 +732,10 @@ kehillah_crisis_struck_start_effect = {
  debug_log = "kehillah_community_crisis: Quarter struck phase entered"
  kehillah_crisis_phase_toast_effect = { TYPE = msg_kehillah_crisis_begins PHASE = struck }
  var:kehillah_crisis_title.holder ?= { trigger_event = { id = kehillah_crisis_chronicle.0001 days = 1 } }
- situation_sub_region:kehillah_crisis_area = { save_temporary_scope_value_as = { name = kehillah_prepared_near_miss value = phase_takeover_points:kehillah_crisis_held } }
+ # 2026-12-16 (live test): the held race's points are recorded monthly during
+ # the siege (kehillah_crisis_race_monthly_effect); once struck has begun,
+ # held is no longer a future phase and cannot be read.
  var:kehillah_crisis_title ?= {
-  set_variable = { name = kehillah_crisis_prior_held_progress value = scope:kehillah_prepared_near_miss }
   kehillah_crisis_struck_reckoning_effect = yes
  }
  if = {
