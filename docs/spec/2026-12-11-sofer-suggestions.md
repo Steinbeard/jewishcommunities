@@ -114,3 +114,5 @@ its option text, and its standing, subject and readings in the tooltip. Foundati
 library in the region can lend are named under the Sofer's words (up to six). One Banned or Anathema
 work may be offered as a fourth option, styled dangerous, with the cherem that reading it earns; the
 AI never takes it. This supersedes the earlier rule that the Sofer offers only standing 2 and above.
+Revised the same day: options read as before (title and lender); the offered works are also listed
+above them with their standing, and each name opens the Library's Sefer card on hover.
