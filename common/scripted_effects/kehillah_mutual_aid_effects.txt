@@ -357,6 +357,7 @@ kehillah_aid_complete_effect = {
 	else = { save_scope_as = kehillah_aid_hook_target }
 	if = {
 		limit = { var:kehillah_aid_kind = flag:ransom }
+		save_scope_value_as = { name = kehillah_aid_completed_ransom value = flag:ransom }
 		kehillah_aid_tell_givers_effect = { TITLE = kehillah_aid_done_ransom_t DESC = kehillah_aid_done_ransom_d }
 		imprisoner ?= { save_scope_as = kehillah_aid_captor }
 		# Close first: the release below fires on_release_from_prison, which
@@ -429,11 +430,22 @@ kehillah_aid_complete_effect = {
 		}
 		if = {
 			limit = { is_ai = no }
-			send_interface_message = {
-				type = msg_kehillah_news_money
-				title = kehillah_aid_patron_t
-				desc = kehillah_aid_patron_d
-				left_icon = scope:kehillah_aid_need
+			if = {
+				limit = { exists = scope:kehillah_aid_completed_ransom }
+				send_interface_message = {
+					type = msg_kehillah_news_money
+					title = kehillah_aid_done_ransom_t
+					desc = kehillah_aid_done_ransom_patron_d
+					left_icon = scope:kehillah_aid_need
+				}
+			}
+			else = {
+				send_interface_message = {
+					type = msg_kehillah_news_money
+					title = kehillah_aid_patron_t
+					desc = kehillah_aid_patron_d
+					left_icon = scope:kehillah_aid_need
+				}
 			}
 		}
 	}
@@ -447,7 +459,7 @@ kehillah_aid_tell_givers_effect = {
 		variable = kehillah_aid_givers
 		holder ?= {
 			if = {
-				limit = { is_ai = no }
+				limit = { is_ai = no NOT = { this ?= scope:kehillah_aid_patron } }
 				send_interface_message = {
 					type = msg_kehillah_news_money
 					title = $TITLE$

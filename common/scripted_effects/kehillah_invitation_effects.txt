@@ -46,7 +46,8 @@ kehillah_open_door_review_effect = {
 # Scope: the host ruler, just raised to Encouraged (end of kehillah_
 # raise_jewish_settlement_policy_effect), or taking Invite Jewish Settlers,
 # or the Norman conqueror; scope:kehillah_policy_realm saved. The
-# invitation: open for 20 years across the realm.
+# invitation: open for up to five years for one named county, with a
+# separate twenty-year invitation renewal cooldown.
 # 2026-11-25 (docs/spec/2026-11-25-invitation-letters.md): it also names
 # one county -- the best founding site of his own domain -- and calls the
 # three communities nearest it by name. A player community called gets the
@@ -59,17 +60,25 @@ kehillah_invitation_issue_effect = {
 	save_scope_as = kehillah_policy_host
 	primary_title = {
 		save_scope_as = kehillah_policy_realm
-		set_variable = { name = kehillah_invitation_open value = yes years = 20 }
+        # A named invitation lasts five years; renewal pacing is separate.
+        set_variable = { name = kehillah_invitation_open value = yes years = kehillah_invitation_call_years }
+        set_variable = { name = kehillah_invitation_cooldown value = yes years = 20 }
 	}
 	clear_saved_scope = kehillah_call_county
-	ordered_realm_county = {
-		limit = {
-			holder = scope:kehillah_policy_host
-			kehillah_founding_site_base_trigger = yes
-		}
-		order_by = kehillah_invitation_site_score_value
-		save_scope_as = kehillah_call_county
-	}
+    if = {
+        limit = { capital_county ?= { kehillah_founding_site_base_trigger = yes } }
+        capital_county = { save_scope_as = kehillah_call_county }
+    }
+    else = {
+        ordered_realm_county = {
+            limit = {
+                holder = scope:kehillah_policy_host
+                kehillah_founding_site_base_trigger = yes
+            }
+            order_by = kehillah_invitation_site_score_value
+            save_scope_as = kehillah_call_county
+        }
+    }
 	if = {
 		limit = { NOT = { exists = scope:kehillah_call_county } }
 		ordered_realm_county = {
@@ -115,22 +124,37 @@ kehillah_invitation_issue_effect = {
 			check_range_bounds = no
 			kehillah_invitation_deliver_letter_effect = yes
 		}
-	}
-	every_player = {
-		limit = {
-			government_has_flag = government_is_kehillah
-			in_diplomatic_range = scope:kehillah_policy_host
-			NOT = { is_in_list = kehillah_invitation_called }
-		}
-		send_interface_message = {
-			type = msg_kehillah_news_move
-			title = kehillah_news_invitation_t
-			desc = kehillah_news_invitation_d
-			left_icon = scope:kehillah_policy_host
-		}
-	}
-	debug_log_scopes = yes
-	debug_log = "kehillah_invitation_issue_effect: a ruler invites Jewish settlers"
+        every_player = {
+            limit = {
+                government_has_flag = government_is_kehillah
+                NOT = { is_in_list = kehillah_invitation_called }
+                OR = {
+                    domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_policy_host
+                    domicile.domicile_location ?= {
+                        squared_distance = { target = scope:kehillah_call_province value <= squared_distance_small }
+                    }
+                }
+            }
+            send_interface_message = {
+                type = msg_kehillah_news_move
+                title = kehillah_news_invitation_t
+                desc = kehillah_news_invitation_d
+                left_icon = scope:kehillah_policy_host
+            }
+        }
+    }
+    else = {
+        # No vacant site: no invitation, no news.
+        primary_title = {
+            remove_variable = kehillah_invitation_open
+            remove_variable = kehillah_invitation_county
+        }
+    }
+    if = {
+        limit = { exists = scope:kehillah_call_county }
+        debug_log_scopes = yes
+        debug_log = "kehillah_invitation_issue_effect: a ruler invites Jewish settlers"
+    }
 }
 
 # Scope: the mother community's leader; scope:kehillah_call_county,
@@ -360,6 +384,7 @@ kehillah_invitation_merchant_go_effect = {
 	save_scope_as = kehillah_mother_leader
 	clear_saved_scope = kehillah_mother_title
 	set_variable = { name = kehillah_settlers_to_send value = kehillah_invitation_party_min }
+    change_variable = { name = kehillah_settlers_to_send add = -1 }
 	scope:kehillah_settlers_leader = {
 		every_close_family_member = {
 			limit = {
@@ -369,21 +394,29 @@ kehillah_invitation_merchant_go_effect = {
 				NOT = { is_spouse_of = scope:kehillah_mother_leader }
 			}
 			add_to_list = kehillah_settlers_party
+            if = {
+                limit = { is_adult = yes }
+                scope:kehillah_mother_leader = { change_variable = { name = kehillah_settlers_to_send add = -1 } }
+            }
 		}
 	}
 	while = {
 		limit = {
 			var:kehillah_settlers_to_send > 0
-			any_courtier = { kehillah_settlers_follower_candidate_trigger = yes }
+			any_courtier = { is_adult = yes kehillah_settlers_follower_candidate_trigger = yes }
 		}
 		random_courtier = {
-			limit = { kehillah_settlers_follower_candidate_trigger = yes }
+			limit = { is_adult = yes kehillah_settlers_follower_candidate_trigger = yes }
 			add_to_list = kehillah_settlers_party
 		}
 		change_variable = { name = kehillah_settlers_to_send add = -1 }
 	}
 	remove_variable = kehillah_settlers_to_send
 	scope:kehillah_settlers_leader = { kehillah_found_with_founder_effect = yes }
+    if = {
+        limit = { is_ai = yes }
+        kehillah_ai_founding_record_effect = yes
+    }
 	every_in_list = {
 		list = kehillah_settlers_party
 		limit = { NOT = { is_courtier_of = scope:kehillah_natural_founder } }
@@ -403,7 +436,12 @@ kehillah_invitation_answered_effect = {
 	if = {
 		limit = {
 			exists = primary_title
-			domicile.domicile_location.county.holder.top_liege.primary_title ?= { has_variable = kehillah_invitation_open }
+            exists = domicile.domicile_location.county
+            save_temporary_scope_as = kh_invitation_new_leader
+            domicile.domicile_location.county.holder.top_liege.primary_title ?= {
+                has_variable = kehillah_invitation_open
+                var:kehillah_invitation_county ?= scope:kh_invitation_new_leader.domicile.domicile_location.county
+            }
 		}
 		save_scope_as = kehillah_answering_leader
 		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_inviter }
@@ -419,6 +457,7 @@ kehillah_invitation_answered_effect = {
 			if = {
 				limit = { var:kehillah_invitation_county ?= scope:kehillah_invited_county }
 				remove_variable = kehillah_invitation_county
+                remove_variable = kehillah_invitation_open
 			}
 		}
 		scope:kehillah_inviter = {
@@ -550,7 +589,10 @@ kehillah_invitation_adventurer_effect = {
 	save_scope_as = kehillah_drawn_adventurer
 	random_independent_ruler = {
 		limit = {
-			primary_title = { has_variable = kehillah_invitation_open }
+			primary_title = {
+                has_variable = kehillah_invitation_open
+                has_variable = kehillah_invitation_county
+            }
 			exists = capital_province
 			capital_province = {
 				squared_distance = {
@@ -559,10 +601,12 @@ kehillah_invitation_adventurer_effect = {
 				}
 			}
 		}
-		random_realm_county = {
-			limit = { kehillah_founding_site_trigger = yes }
-			title_province = { save_scope_as = kehillah_invited_site }
-		}
+        primary_title.var:kehillah_invitation_county ?= {
+            if = {
+                limit = { kehillah_founding_site_trigger = yes }
+                title_province = { save_scope_as = kehillah_invited_site }
+            }
+        }
 	}
 	if = {
 		limit = { exists = scope:kehillah_invited_site }

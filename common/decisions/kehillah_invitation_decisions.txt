@@ -38,6 +38,10 @@ kehillah_invite_jewish_settlers_decision = {
 		custom_tooltip = {
 			text = kehillah_invite_jewish_settlers_already_open_tt
 			NOT = { primary_title = { has_variable = kehillah_invitation_open } }
+        }
+        custom_tooltip = {
+            text = kehillah_invite_jewish_settlers_cooldown_tt
+            NOT = { primary_title = { has_variable = kehillah_invitation_cooldown } }
 		}
 		custom_tooltip = {
 			text = kehillah_invite_jewish_settlers_crisis_active_tt
@@ -52,23 +56,32 @@ kehillah_invite_jewish_settlers_decision = {
 		hidden_effect = { kehillah_invitation_issue_effect = yes }
 	}
 
-	ai_potential = { always = yes }
+	ai_potential = {
+        kehillah_can_hold_settlement_law_trigger = yes
+        primary_title = { kehillah_jewish_settlement_policy_encouraged_trigger = yes }
+        kehillah_ai_invitation_eligible_trigger = yes
+    }
 
 	ai_will_do = {
-		base = 10
+		base = 2
 		# "Towns and markets to fill" (V34 section 7's motive).
-		modifier = { add = 20 stewardship >= 12 }
-		modifier = { add = 10 has_trait = ambitious }
-		modifier = { add = 10 has_trait = greedy }
+		modifier = { add = 5 stewardship >= 12 }
+		modifier = { add = 5 has_trait = ambitious }
+		modifier = { add = 5 has_trait = greedy }
 		# A capital with no community of its own: the realm has no seat
 		# of its Jews yet (Nagid spec section 4).
 		modifier = {
-			add = 30
+			add = 45
 			exists = capital_county
 			capital_county = { NOT = { kehillah_inspector_county_occupied_trigger = yes } }
 		}
 		modifier = { add = 10 kehillah_outlook_protector_trigger = yes }
 		# 2026-11-20: he needs credit and has no Jewish lenders.
-		modifier = { add = 25 kehillah_wants_jewish_credit_trigger = yes }
+		modifier = { add = 10 kehillah_wants_jewish_credit_trigger = yes }
+        modifier = {
+            factor = 0.25
+            kehillah_ruler_hosts_a_community_trigger = yes
+            capital_county ?= { kehillah_inspector_county_occupied_trigger = yes }
+        }
 	}
 }

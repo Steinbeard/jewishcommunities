@@ -43,9 +43,14 @@ kehillah_open_door_candidate_trigger = {
 	# V44 (2026-10-15, 20-year soak: eleven invitations in fifteen years,
 	# from Pisa to Kairouan): well-disposed or better, with a concrete
 	# reason, and Jews just over the border.
-	kehillah_outlook_on_jews_value >= kehillah_invitation_min_outlook
-	kehillah_invitation_motive_value > 0
-	kehillah_open_door_near_community_trigger = yes
+    OR = {
+        kehillah_outlook_on_jews_value >= kehillah_invitation_min_outlook
+        AND = {
+            kehillah_outlook_on_jews_value >= 0
+            kehillah_invitation_motive_value > 0
+        }
+    }
+    kehillah_open_door_near_community_trigger = yes
 }
 
 # Scope: a ruler. Some county of his realm lies within
@@ -76,7 +81,11 @@ kehillah_open_door_near_community_trigger = {
 # destination in a realm whose lord has an open invitation.
 kehillah_settlers_invited_destination_trigger = {
 	kehillah_settlers_destination_trigger = yes
-	holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+    save_temporary_scope_as = kh_invited_destination
+    holder.top_liege.primary_title = {
+        has_variable = kehillah_invitation_open
+        var:kehillah_invitation_county ?= scope:kh_invited_destination
+    }
 }
 
 # Scope: a ruler; scope:kehillah_suitor_leader (a Kehillah leader) saved.
@@ -140,8 +149,14 @@ kehillah_invitation_callable_community_trigger = {
 # and no community has been founded there yet.
 kehillah_invitation_call_open_trigger = {
 	exists = scope:kehillah_call_county
-	scope:kehillah_policy_realm = { var:kehillah_invitation_county ?= scope:kehillah_call_county }
-	scope:kehillah_call_county = { kehillah_founding_site_base_trigger = yes }
+	scope:kehillah_policy_realm = {
+        has_variable = kehillah_invitation_open
+        var:kehillah_invitation_county ?= scope:kehillah_call_county
+    }
+    scope:kehillah_call_county = {
+        kehillah_founding_site_base_trigger = yes
+        holder.top_liege.primary_title ?= scope:kehillah_policy_realm
+    }
 }
 
 # Scope: a Kehillah leader; the call's scopes saved. Can this community
@@ -159,7 +174,7 @@ kehillah_invitation_can_answer_trigger = {
 		text = kehillah_settlers_cooldown_tt
 		primary_title = { NOT = { has_variable = kehillah_settlers_cooldown } }
 	}
-	gold >= kehillah_invitation_send_cost_value
+    treasury_or_gold >= kehillah_invitation_send_cost_value
 	is_available_adult = yes
 }
 
@@ -244,4 +259,56 @@ kehillah_invitation_band_can_found_trigger = {
 	}
 	gold >= kehillah_invitation_band_found_cost_value
 	is_available_adult = yes
+}
+
+# Scope: inviting ruler. AI hosts still welcome a capital community, even
+# when other counties already have one. A filled capital needs stronger motive.
+kehillah_ai_invitation_eligible_trigger = {
+    NOT = { primary_title = { has_variable = kehillah_invitation_cooldown } }
+    NOT = { primary_title = { has_variable = kehillah_invitation_open } }
+    OR = {
+        AND = {
+            capital_county ?= { kehillah_founding_site_base_trigger = yes }
+            OR = {
+                kehillah_outlook_on_jews_value >= kehillah_invitation_min_outlook
+                AND = {
+                    kehillah_outlook_on_jews_value >= 0
+                    kehillah_invitation_motive_value > 0
+                }
+            }
+        }
+        AND = {
+            kehillah_outlook_on_jews_value >= kehillah_invitation_min_outlook
+            kehillah_invitation_motive_value >= 2
+        }
+    }
+}
+
+# Scope: summoned AI. Player-issued invitations and Norman England are
+# intentional exceptions to world pacing. A closed named call never passes.
+kehillah_ai_invitation_pacing_trigger = {
+    OR = {
+        kehillah_ai_founding_available_trigger = yes
+        scope:kehillah_policy_host ?= { is_ai = no }
+        scope:kehillah_policy_realm ?= { has_variable = kehillah_norman_special_invitation }
+    }
+}
+
+# Scope: an AI adventurer at his prospective place of settlement.
+kehillah_ai_adventurer_founding_allowed_trigger = {
+    OR = {
+        has_variable = kehillah_exiles_from
+        kehillah_ai_founding_available_trigger = yes
+        location.county.holder.top_liege.primary_title ?= { has_variable = kehillah_norman_special_invitation }
+        AND = {
+            save_temporary_scope_as = kh_invited_adventurer
+            location.county.holder.top_liege ?= {
+                is_ai = no
+                primary_title = {
+                    has_variable = kehillah_invitation_open
+                    var:kehillah_invitation_county ?= scope:kh_invited_adventurer.location.county
+                }
+            }
+        }
+    }
 }

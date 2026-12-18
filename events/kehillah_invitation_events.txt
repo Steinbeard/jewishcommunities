@@ -241,7 +241,16 @@ kehillah_invitation.0010 = {
 	hidden = yes
 	immediate = {
 		domicile ?= { move_domicile = root.location }
-		add_character_flag = { flag = kehillah_answered_invitation_flag years = 5 }
+        save_scope_as = kh_arrived_invitation_band
+        if = {
+            limit = {
+                location.county.holder.top_liege.primary_title ?= {
+                    has_variable = kehillah_invitation_open
+                    var:kehillah_invitation_county ?= scope:kh_arrived_invitation_band.location.county
+                }
+            }
+            add_character_flag = { flag = kehillah_answered_invitation_flag years = 5 }
+        }
 		debug_log = "kehillah_invitation.0010: a Jewish adventurer has come to an inviting realm"
 	}
 }
@@ -255,15 +264,22 @@ kehillah_invitation.0020 = {
 	type = character_event
 	hidden = yes
 	trigger = {
+        is_ai = yes
 		kehillah_invitation_call_open_trigger = yes
 	}
 	immediate = {
+        if = {
+            limit = { NOT = { kehillah_ai_invitation_pacing_trigger = yes } }
+            trigger_event = { id = kehillah_invitation.0020 days = { 240 360 } }
+        }
+        else = {
 		kehillah_invitation_letter_setup_effect = yes
 		if = {
 			limit = {
 				government_has_flag = government_is_kehillah
 				exists = primary_title
 				kehillah_invitation_can_answer_trigger = yes
+                kehillah_ai_invitation_party_ready_trigger = yes
 				OR = {
 					exists = scope:kehillah_settlers_lead_baal
 					exists = scope:kehillah_settlers_lead_rabbi
@@ -304,6 +320,7 @@ kehillah_invitation.0020 = {
 				has_government = merchant_government
 				exists = scope:kehillah_settlers_lead_merchant
 				kehillah_invitation_merchant_can_answer_trigger = yes
+                kehillah_ai_invitation_party_ready_trigger = yes
 			}
 			random = {
 				chance = kehillah_invitation_ai_merchant_chance
@@ -314,6 +331,7 @@ kehillah_invitation.0020 = {
 			}
 		}
 		debug_log_scopes = yes
+        }
 	}
 }
 

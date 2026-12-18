@@ -81,14 +81,14 @@ kehillah_found_with_founder_effect = {
 	# community, and the usual text named one (15 loc errors in 1.5 years).
 	if = {
 		limit = { exists = scope:kehillah_mother_title }
-		kehillah_notify_region_players_effect = {
+		kehillah_notify_founding_players_effect = {
 			TYPE = msg_kehillah_news_move
 			TITLE = kehillah_news_founded_t
 			DESC = kehillah_news_founded_d
 		}
 	}
 	else = {
-		kehillah_notify_region_players_effect = {
+		kehillah_notify_founding_players_effect = {
 			TYPE = msg_kehillah_news_move
 			TITLE = kehillah_news_founded_t
 			DESC = kehillah_news_founded_no_mother_d
@@ -171,13 +171,13 @@ kehillah_settlers_pick_effect = {
 				# V34 section 7: an open invitation.
 				modifier = {
 					add = 8
-					holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+					kehillah_settlers_invited_destination_trigger = yes
 				}
 				# The Nagid spec section 6: an invitation draws settlers above all
 				# to the inviting ruler's capital, the seat of the realm's Jews.
 				modifier = {
 					add = 8
-					holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+					kehillah_settlers_invited_destination_trigger = yes
 					holder.top_liege.capital_county ?= this
 				}
 				modifier = {
@@ -221,13 +221,13 @@ kehillah_settlers_pick_effect = {
 			# V34 section 7: an open invitation.
 			modifier = {
 				add = 8
-				holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+				kehillah_settlers_invited_destination_trigger = yes
 			}
 			# The Nagid spec section 6: an invitation draws settlers above all
 			# to the inviting ruler's capital, the seat of the realm's Jews.
 			modifier = {
 				add = 8
-				holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+				kehillah_settlers_invited_destination_trigger = yes
 				holder.top_liege.capital_county ?= this
 			}
 			modifier = {
@@ -274,13 +274,13 @@ kehillah_settlers_pick_effect = {
 			# V34 section 7: an open invitation.
 			modifier = {
 				add = 8
-				holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+				kehillah_settlers_invited_destination_trigger = yes
 			}
 			# The Nagid spec section 6: an invitation draws settlers above all
 			# to the inviting ruler's capital, the seat of the realm's Jews.
 			modifier = {
 				add = 8
-				holder.top_liege.primary_title = { has_variable = kehillah_invitation_open }
+				kehillah_settlers_invited_destination_trigger = yes
 				holder.top_liege.capital_county ?= this
 			}
 			modifier = {
@@ -352,6 +352,7 @@ kehillah_settlers_go_effect = {
 	primary_title = {
 		save_scope_as = kehillah_mother_title
 		set_variable = { name = kehillah_settlers_cooldown value = yes years = kehillah_settlers_cooldown_years }
+        remove_variable = kehillah_founding_pressure_quarters
 	}
 	# The party: exactly the overflow (Daniel 2026-10-13) -- his own
 	# household first, then others, until the quarter is back to capacity.
@@ -370,18 +371,28 @@ kehillah_settlers_go_effect = {
 				NOT = { this = scope:kehillah_mother_leader }
 				NOT = { is_close_family_of = scope:kehillah_mother_leader }
 				NOT = { is_spouse_of = scope:kehillah_mother_leader }
+                trigger_if = {
+                    limit = { exists = scope:kehillah_organic_ai_settlers }
+                    OR = {
+                        is_adult = no
+                        NOT = { kehillah_employment_occupied_trigger = yes }
+                    }
+                }
 			}
 			add_to_list = kehillah_settlers_party
-			scope:kehillah_mother_leader = { change_variable = { name = kehillah_settlers_to_send add = -1 } }
+            if = {
+                limit = { is_adult = yes }
+                scope:kehillah_mother_leader = { change_variable = { name = kehillah_settlers_to_send add = -1 } }
+            }
 		}
 	}
 	while = {
 		limit = {
 			var:kehillah_settlers_to_send > 0
-			any_courtier = { kehillah_settlers_follower_candidate_trigger = yes }
+			any_courtier = { kehillah_settlers_adult_party_candidate_trigger = yes }
 		}
 		random_courtier = {
-			limit = { kehillah_settlers_follower_candidate_trigger = yes }
+			limit = { kehillah_settlers_adult_party_candidate_trigger = yes }
 			weight = {
 				base = 1
 				modifier = { add = 2 is_adult = yes }
@@ -419,11 +430,36 @@ kehillah_settlers_go_effect = {
 				}
 			}
 			add_to_list = kehillah_settlers_party
+            save_scope_as = kehillah_settler_anchor
+            scope:kehillah_mother_leader = {
+                every_courtier = {
+                    limit = {
+                        kehillah_settlers_follower_candidate_trigger = yes
+                        OR = {
+                            AND = { is_spouse_of = scope:kehillah_settler_anchor NOT = { kehillah_employment_occupied_trigger = yes } }
+                            AND = {
+                                is_adult = no
+                                any_parent = { this = scope:kehillah_settler_anchor }
+                                NOT = { any_parent = { kehillah_employment_has_job_trigger = yes } }
+                            }
+                        }
+                    }
+                    add_to_list = kehillah_settlers_party
+                    if = {
+                        limit = { is_adult = yes }
+                        scope:kehillah_mother_leader = { change_variable = { name = kehillah_settlers_to_send add = -1 } }
+                    }
+                }
+            }
 		}
 		change_variable = { name = kehillah_settlers_to_send add = -1 }
 	}
 	remove_variable = kehillah_settlers_to_send
 	scope:kehillah_settlers_leader = { kehillah_found_with_founder_effect = yes }
+    if = {
+        limit = { is_ai = yes }
+        kehillah_ai_founding_record_effect = yes
+    }
 	every_in_list = {
 		list = kehillah_settlers_party
 		# His household follows him when he takes the title; re-adding them
@@ -481,4 +517,13 @@ kehillah_natural_founding_effect = {
 	else = {
 		debug_log = "kehillah_natural_founding_effect: no mother community or no welcoming county"
 	}
+}
+
+# Scope-independent; called by the AI decision/letter/wanderer route after founding.
+kehillah_ai_founding_record_effect = {
+    set_global_variable = {
+        name = kehillah_ai_founding_cooldown
+        value = yes
+        years = kehillah_ai_founding_interval_years
+    }
 }

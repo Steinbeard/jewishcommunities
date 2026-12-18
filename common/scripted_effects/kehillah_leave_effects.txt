@@ -96,6 +96,7 @@ kehillah_leave_go_effect = {
 			variable = kehillah_registered_communities
 			limit = {
 				NOT = { this = scope:kh_leave_leader.primary_title }
+                NOT = { is_in_list = kh_leave_takers }
 				kehillah_household_destination_open_trigger = yes
 				holder = { kehillah_household_can_take_newcomers_trigger = yes }
 				exists = holder.domicile.domicile_location
@@ -111,6 +112,8 @@ kehillah_leave_go_effect = {
 		}
 		if = {
 			limit = { exists = scope:kh_leave_dest }
+            # Don't fill a single still-unassigned vacancy with several families.
+            scope:kh_leave_dest = { add_to_list = kh_leave_takers }
 			kehillah_leave_move_effect = { WHO = this }
 			scope:kh_leave_leader = {
 				every_in_list = {
@@ -160,7 +163,10 @@ kehillah_leave_go_effect = {
 			modifier = kehillah_sent_kin_away_opinion
 		}
 	}
-	primary_title = { remove_variable = kehillah_crowded_quarters }
+	primary_title = {
+        remove_variable = kehillah_crowded_quarters
+        remove_variable = kehillah_founding_pressure_quarters
+    }
 	if = {
 		limit = { is_ai = no }
 		send_interface_message = {

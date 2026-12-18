@@ -86,6 +86,7 @@ kehillah_roster_fit_effect = {
 '''
     for r in ROLES:
         out += (f'\tif = {{\n\t\tlimit = {{\n\t\t\tscope:kh_ros_leader = {{ {vacant(r)} }}\n'
+                f'\t\t\tkehillah_arrival_{r["id"]}_candidate_trigger = {{ LEADER = scope:kh_ros_leader }}\n'
                 f'\t\t\t{aptitude(r)} > var:kehillah_roster_fit_aptitude\n\t\t}}\n'
                 f'\t\tset_variable = {{ name = kehillah_roster_fit value = flag:{r["id"]} }}\n'
                 f'\t\tset_variable = {{ name = kehillah_roster_fit_aptitude value = {aptitude(r)} }}\n\t}}\n')
@@ -124,10 +125,11 @@ is_shown = {{ primary_title ?= {{ has_variable = kehillah_roster_{n} }} }}
 is_valid = {{
 \tis_ai = no
 \tcustom_tooltip = {{ text = kehillah_roster_take_in_gone_tt kehillah_roster_slot_valid_trigger = {{ N = {n} }} }}
-\tcustom_tooltip = {{ text = kehillah_roster_take_in_room_tt kehillah_household_can_take_newcomers_trigger = yes }}
-\tcustom_tooltip = {{ text = kehillah_roster_take_in_fare_tt kehillah_roster_slot_affordable_trigger = {{ N = {n} }} }}
 }}
-effect = {{ kehillah_roster_take_in_effect = {{ N = {n} }} }}''')
+effect = {{
+ primary_title.var:kehillah_roster_{n} = {{ save_scope_as = kh_note_head }}
+ kehillah_arrival_open_effect = yes
+}}''')
     return out
 
 
@@ -174,7 +176,7 @@ text = { trigger = { always = yes } localization_key = kehillah_roster_empty_ope
     # the best-fit tooltip; empty where the post is filled or not built.
     for r in ROLES:
         out += block(f'KehillahRosterPost_{r["id"]}', f'''type = character
-text = {{ trigger = {{ exists = var:kehillah_roster_for.holder var:kehillah_roster_for.holder = {{ {vacant(r)} }} }} localization_key = kehillah_roster_post_{r["id"]} }}
+text = {{ trigger = {{ exists = var:kehillah_roster_for.holder kehillah_arrival_{r["id"]}_candidate_trigger = {{ LEADER = var:kehillah_roster_for.holder }} }} localization_key = kehillah_roster_post_{r["id"]} }}
 text = {{ trigger = {{ always = yes }} localization_key = kehillah_roster_post_hidden fallback = yes }}''')
     return out
 
@@ -267,7 +269,7 @@ def loc():
         'kehillah_roster_origin_new': 'Newly come to the region',
         'kehillah_roster_fare_paid': "Fare: paid by [ROOT.Char.MakeScope.Var('kehillah_roster_origin').Title.GetNameNoTooltip], glad of the room",
         'kehillah_roster_fare_ours': "Fare: @gold_icon! [ROOT.Char.MakeScope.ScriptValue('kehillah_roster_fare_value')|1]",
-        'kehillah_roster_take_in': 'Take them in',
+        'kehillah_roster_take_in': 'Meet them',
         'kehillah_roster_take_in_gone_tt': 'This family is still where they were',
         'kehillah_roster_take_in_room_tt': 'A post stands empty and the quarter is not crowded',
         'kehillah_roster_take_in_fare_tt': 'We can pay their fare',
@@ -291,12 +293,12 @@ def loc():
     posts = ''.join(f"[ROOT.Char.Custom('KehillahRosterPost_{r['id']}')]" for r in ROLES)
     for r in ROLES:
         L[f'kehillah_roster_fit_{r["id"]}'] = f"Best fit: ${r['position']}$, [ROOT.Char.Custom('KehillahRosterFitLevel')]"
-        L[f'kehillah_roster_post_{r["id"]}'] = f"\n${r['position']}$: aptitude [ROOT.Char.MakeScope.ScriptValue('{aptitude(r)}')|0]"
+        L[f'kehillah_roster_post_{r["id"]}'] = f"\n${r['position']}$: [ROOT.Char.Custom('KehillahArrivalAptitude_{r['id']}')]"
     L['kehillah_roster_fit_list'] = '#T Empty posts#!\nHow well they would do in each:' + posts
     for n in SLOTS:
         head = f"{TITLE}.Var('kehillah_roster_{n}').Char"
         L[f'kehillah_roster_months_{n}'] = f"[DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_roster_{n}_months_value')|0] months left"
-        L[f'kehillah_roster_take_in_tt_{n}'] = ("#T Take them in#!\nThe family settles in our quarter and is counted among its householders.\n"
+        L[f'kehillah_roster_take_in_tt_{n}'] = ("#T Meet the family#!\nDiscuss their circumstances, suitable work, and whether to welcome them.\n"
                                                 f"[{head}.Custom('KehillahRosterFare')]\n")
         L[f'kehillah_roster_fit_tt_{n}'] = '#T Empty posts#!\nHow well they would do in each:' + posts.replace('ROOT.Char', head)
     del L['kehillah_roster_fit_list']

@@ -96,6 +96,16 @@ kehillah_settlers_destination_trigger = {
 # learned rabbi, a man of the leader's own house.
 kehillah_settlers_leader_candidate_trigger = {
 	kehillah_settlers_leader_eligible_trigger = yes
+    trigger_if = {
+        limit = { scope:kehillah_mother_leader ?= { is_ai = yes } }
+        is_councillor = no
+        has_any_court_position = no
+    }
+    trigger_if = {
+        limit = { exists = scope:kehillah_organic_ai_settlers }
+        scope:kehillah_mother_leader = { save_temporary_scope_as = kh_leave_leader }
+        kehillah_leave_candidate_trigger = yes
+    }
 	# 2026-12-08 (Daniel): a man of the leader's own culture goes; an
 	# outsider only when no such man could (an Ashkenazi founded Sfax
 	# for Djerba).
@@ -138,8 +148,79 @@ kehillah_settlers_follower_candidate_trigger = {
 	NOT = { this = scope:kehillah_settlers_leader }
 	NOT = { has_variable = kehillah_yeshiva_enrolled }
 	NOT = { is_councillor = yes }
+    NOT = { has_any_court_position = yes }
+    is_ruler = no
 	NOT = { scope:kehillah_mother_leader.player_heir ?= this }
 	NOT = { is_close_family_of = scope:kehillah_mother_leader }
 	# A wife is not "close family" to CK3 (live 2026-10-13: Isaac's left).
 	NOT = { is_spouse_of = scope:kehillah_mother_leader }
+}
+
+# Scope: a community leader. Can families move into an existing community?
+# Same site and distance gates as Ask Families to Leave.
+kehillah_migration_destination_available_trigger = {
+    exists = domicile.domicile_location
+    save_temporary_scope_as = kh_migration_source
+    any_in_global_list = {
+        variable = kehillah_registered_communities
+        NOT = { this = scope:kh_migration_source.primary_title }
+        kehillah_household_destination_open_trigger = yes
+        holder = { kehillah_household_can_take_newcomers_trigger = yes }
+        exists = holder.domicile.domicile_location
+        holder.domicile.domicile_location = {
+            squared_distance = { target = scope:kh_migration_source.domicile.domicile_location value <= squared_distance_large }
+        }
+    }
+}
+
+# Scope-independent shared rate limit, set only by actual AI voluntary founding.
+kehillah_ai_founding_available_trigger = {
+    NOT = { has_global_variable = kehillah_ai_founding_cooldown }
+}
+
+# Scope: a Kehillah leader. A viable party is at least four unoccupied
+# working-age adults, not a solitary founder or a family of children.
+kehillah_ai_organic_founding_ready_trigger = {
+    kehillah_ai_founding_available_trigger = yes
+    kehillah_idle_excess_value >= kehillah_ai_founding_min_adults
+    primary_title ?= {
+        has_variable = kehillah_founding_pressure_quarters
+        var:kehillah_founding_pressure_quarters >= kehillah_ai_founding_crowded_quarters
+    }
+    NOT = { kehillah_migration_destination_available_trigger = yes }
+    save_temporary_scope_as = kh_leave_leader
+    any_courtier = {
+        count >= kehillah_ai_founding_min_adults
+        kehillah_leave_candidate_trigger = yes
+    }
+    save_temporary_scope_as = kehillah_mother_leader
+    any_courtier = {
+        kehillah_leave_candidate_trigger = yes
+        kehillah_settlers_leader_eligible_trigger = yes
+    }
+}
+
+# Scope: prospective settler from a community or merchant court.
+# Keep the minimum party adult and exclude people protected from departure.
+kehillah_ai_invitation_party_ready_trigger = {
+    save_temporary_scope_as = kehillah_mother_leader
+    any_courtier = {
+        count >= kehillah_ai_founding_min_adults
+        is_adult = yes
+        kehillah_settlers_follower_candidate_trigger = yes
+    }
+}
+
+# Scope: a possible extra adult settler; mother and founder saved.
+kehillah_settlers_adult_party_candidate_trigger = {
+    is_adult = yes
+    kehillah_settlers_follower_candidate_trigger = yes
+    trigger_if = {
+        limit = {
+            scope:kehillah_mother_leader = { is_ai = yes }
+            NOT = { exists = scope:kehillah_settlers_invited }
+        }
+        scope:kehillah_mother_leader = { save_temporary_scope_as = kh_leave_leader }
+        kehillah_leave_candidate_trigger = yes
+    }
 }
