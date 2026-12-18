@@ -20,8 +20,6 @@ FAMILIES = {
     "workshops": ("workshops", range(1, 4)),
     "bankers_row": ("bankers_row", range(1, 4)),
     "funduq": ("funduq", range(1, 4)),
-    "wall": ("wall", range(1, 4)),
-    "wall_site": ("wall", range(0, 1)),
 }
 ASSET = re.compile(r"(?ms)^\tasset = \{\r?\n.*?^\t\}")
 LINE = re.compile(r'(?m)^(\t\t(?:texture|intersectionmask_texture) = ")[^"]+("\r?$)')
@@ -82,8 +80,8 @@ def main() -> None:
             for start, stop, new_asset in reversed(replacements):
                 section = section[:start] + new_asset + section[stop:]
             content = content[:head.start()] + section + content[end:]
-    if count != 64:
-        raise ValueError(f"Expected 64 regional asset references, got {count}")
+    if count != 56:
+        raise ValueError(f"Expected 56 regional asset references, got {count}")
     with BUILDINGS.open("w", encoding="utf-8", newline="") as file:
         file.write(content)
     print(f"Wired {count} regional Quarter art references")

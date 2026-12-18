@@ -10,6 +10,8 @@ ASSETS = Path(__file__).resolve().parents[1] / "gfx/interface/window_domiciles"
 SIZE = 512
 # The original slot was 15% of the 1206px painting. The new slot is 27.5%.
 ORIGINAL_WIDTH = round(SIZE * 15 / 27.5)
+
+
 def save_pair(texture: Image.Image, mask: Image.Image, name: str) -> None:
     texture.save(ASSETS / f"{name}.dds", pixel_format="DXT5")
     mask.save(ASSETS / f"{name}_mask.png")
@@ -32,13 +34,10 @@ def main() -> None:
     args = parser.parse_args()
     vanilla = args.game_directory / "gfx/interface/window_domiciles"
     for stage in range(4):
-        for region, season, x, y in (
-            ("western", "", 0, 0),
-            ("western", "_winter", 0, 0),
-            ("mena", "", 0, 0),
-        ):
-            suffix = f"{region}_s{stage}{season}"
-            pack(ASSETS, f"kehillah_quarter_v4_wall_{suffix}", f"kehillah_quarter_gate_{suffix}", x, y)
+        # The MENA gates are authored on the wider canvas. Keep their road alignment.
+        for season in ("", "_winter"):
+            suffix = f"western_s{stage}{season}"
+            pack(ASSETS, f"kehillah_quarter_v4_wall_{suffix}", f"kehillah_quarter_gate_{suffix}")
     pack(vanilla, "estate_grassland_empty_03", "kehillah_quarter_gate_plot")
     pack(vanilla, "estate_building_construction_western", "kehillah_quarter_gate_construction")
     pack(vanilla, "estate_building_barracks_mena", "kehillah_quarter_gate_asian")
