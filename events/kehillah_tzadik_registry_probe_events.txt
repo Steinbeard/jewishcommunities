@@ -1,0 +1,32 @@
+﻿namespace = kehillah_tzadik_probe
+
+# Console: event kehillah_tzadik_probe.1. Tests Avraham only; this may register
+# him with Rabbinic Judaism, so use a disposable save. See debug.log for results.
+kehillah_tzadik_probe.1 = {
+    type = character_event
+    hidden = yes
+    immediate = {
+        debug_log = "TZADIK PROBE begin"
+        if = { limit = { exists = character:kehillah_avraham_avinu } debug_log = "TZADIK PROBE Avraham exists" }
+        else = { debug_log = "TZADIK PROBE Avraham MISSING" }
+        if = { limit = { exists = faith:rabbinic_faith } debug_log = "TZADIK PROBE Rabbinic faith exists" }
+        else = { debug_log = "TZADIK PROBE Rabbinic faith MISSING" }
+        if = { limit = { province:5965 = { has_holding = yes } } debug_log = "TZADIK PROBE Jerusalem has holding" }
+        else = { debug_log = "TZADIK PROBE Jerusalem has NO holding" }
+        if = {
+            limit = { exists = character:kehillah_avraham_avinu exists = faith:rabbinic_faith }
+            if = { limit = { character:kehillah_avraham_avinu = { is_alive = no } } debug_log = "TZADIK PROBE Avraham dead" }
+            else = { debug_log = "TZADIK PROBE Avraham alive" }
+            if = { limit = { character:kehillah_avraham_avinu = { has_trait = saint } } debug_log = "TZADIK PROBE trait present" }
+            else = { debug_log = "TZADIK PROBE trait MISSING" }
+            if = { limit = { faith:rabbinic_faith = { has_saint_character = character:kehillah_avraham_avinu } } debug_log = "TZADIK PROBE already registered" }
+            else = {
+                debug_log = "TZADIK PROBE trying existing call"
+                faith:rabbinic_faith = { add_saint = { character = character:kehillah_avraham_avinu burial_province = province:5965 } }
+                if = { limit = { faith:rabbinic_faith = { has_saint_character = character:kehillah_avraham_avinu } } debug_log = "TZADIK PROBE existing call SUCCEEDED" }
+                else = { debug_log = "TZADIK PROBE existing call FAILED" }
+            }
+        }
+        debug_log = "TZADIK PROBE end"
+    }
+}
