@@ -12,9 +12,13 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 TYPE = (ROOT / "common/domiciles/types/kehillah_domicile_types.txt").read_text(encoding="utf-8-sig")
+GUI = (ROOT / "gui/window_domicile.gui").read_text(encoding="utf-8-sig")
 GFX = ROOT / "gfx/interface/window_domiciles"
 OUT = ROOT / "docs/implementation/assets/kehillah_quarter_v5_layout_preview.png"
 SCENE = (1206, 556)
+# The Sura render matches the outer scene dimensions for building percentages,
+# measured from the painted layer's origin.
+SLOT_CANVAS = tuple(map(int, re.search(r'name = "domicile_scene".*?size = \{ (\d+) (\d+) \}', GUI, re.S).groups()))
 SLOTS = (
     ("main_slot", "synagogue"),
     ("external_slot_1", "beit_midrash"),
@@ -36,7 +40,7 @@ def geometry(slot: str) -> tuple[int, int, int, int]:
     if not position or not size:
         raise ValueError(f"Missing geometry for {slot}")
     return tuple(round(float(value) * dimension / 100) for value, dimension in zip(
-        (*position.groups(), *size.groups()), (*SCENE, *SCENE)
+        (*position.groups(), *size.groups()), (*SLOT_CANVAS, *SLOT_CANVAS)
     ))
 
 
@@ -49,7 +53,7 @@ def render(region: str, developed: bool) -> Image.Image:
             # unlock these two positions in order.
             continue
         level = "s3" if developed else "s0" if family == "wall" else "s1"
-        stem = f"kehillah_quarter_v4_{family}"
+        stem = "kehillah_quarter_gate" if family == "wall" and region == "mena" else f"kehillah_quarter_v4_{family}"
         sprite = Image.open(GFX / f"{stem}_{region}_{level}.dds").convert("RGBA")
         x, y, width, height = geometry(slot)
         scene.alpha_composite(sprite.resize((width, height), Image.Resampling.LANCZOS), (x, y))

@@ -85,6 +85,35 @@ kehillah_journey_library_has_unmastered_trigger = {
 	}
 }
 
+# Scope: a potential teacher at a visit destination.
+kehillah_visit_teacher_available_trigger = {
+	this != $READER$
+	is_travelling = no
+	kehillah_study_teacher_eligible_trigger = yes
+}
+
+kehillah_visit_new_teacher_trigger = {
+	kehillah_visit_teacher_available_trigger = { READER = $READER$ }
+	NOT = { has_relation_kehillah_talmid = $READER$ }
+	NOT = { has_relation_kehillah_rebbe = $READER$ }
+}
+
+# Scope: a library title. Either the appointed teacher or the holder
+# can make a new teaching relationship available here.
+kehillah_visit_house_has_new_teacher_trigger = {
+	holder ?= {
+		OR = {
+			AND = {
+				kehillah_has_yeshiva_trigger = yes
+				court_position:rosh_yeshiva_kehillah_position ?= {
+					kehillah_visit_new_teacher_trigger = { READER = $READER$ }
+				}
+			}
+			kehillah_visit_new_teacher_trigger = { READER = $READER$ }
+		}
+	}
+}
+
 # =====================================================================
 # THE YESHIVA VISIT'S TWO PURPOSES -- 2026-12-16 (Daniel: "merge the two
 # yeshiva journeys"). activity_kehillah_learn_torah_journey's special
@@ -135,9 +164,9 @@ kehillah_visit_term_location_trigger = {
 	}
 }
 
-# Scope: a province, scope:host the visitor. A book: the library chosen in
-# the Library while that plan holds, else any other library with a work he
-# has not mastered (a community's, or a temple holding's).
+# Scope: a province, scope:host the visitor. Respect the Library's
+# selected destination. Otherwise allow another house with a teacher or
+# a work the visitor has not mastered.
 kehillah_visit_book_location_trigger = {
 	OR = {
 		AND = {
@@ -154,7 +183,10 @@ kehillah_visit_book_location_trigger = {
 				title_province = root
 				kehillah_journey_landed_library_trigger = yes
 				NOT = { holder = scope:host }
-				kehillah_journey_library_has_unmastered_trigger = { READER = scope:host }
+				OR = {
+					kehillah_journey_library_has_unmastered_trigger = { READER = scope:host }
+					kehillah_visit_house_has_new_teacher_trigger = { READER = scope:host }
+				}
 			}
 		}
 		AND = {
@@ -169,7 +201,10 @@ kehillah_visit_book_location_trigger = {
 				exists = holder
 				holder = {
 					domicile.domicile_location = root
-					primary_title = { kehillah_journey_library_has_unmastered_trigger = { READER = scope:host } }
+				}
+				OR = {
+					kehillah_journey_library_has_unmastered_trigger = { READER = scope:host }
+					kehillah_visit_house_has_new_teacher_trigger = { READER = scope:host }
 				}
 			}
 		}
@@ -185,14 +220,18 @@ kehillah_visit_book_anywhere_trigger = {
 			variable = kehillah_libraries
 			kehillah_journey_landed_library_trigger = yes
 			NOT = { holder = scope:kehillah_visit_reader }
-			kehillah_journey_library_has_unmastered_trigger = { READER = scope:kehillah_visit_reader }
+			OR = {
+				kehillah_journey_library_has_unmastered_trigger = { READER = scope:kehillah_visit_reader }
+				kehillah_visit_house_has_new_teacher_trigger = { READER = scope:kehillah_visit_reader }
+			}
 		}
 		any_in_global_list = {
 			variable = kehillah_registered_communities
 			NOT = { this = scope:kehillah_visit_reader.primary_title }
 			exists = holder
-			holder = {
-				primary_title = { kehillah_journey_library_has_unmastered_trigger = { READER = scope:kehillah_visit_reader } }
+			OR = {
+				kehillah_journey_library_has_unmastered_trigger = { READER = scope:kehillah_visit_reader }
+				kehillah_visit_house_has_new_teacher_trigger = { READER = scope:kehillah_visit_reader }
 			}
 		}
 	}

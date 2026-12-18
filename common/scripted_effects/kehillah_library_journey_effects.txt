@@ -259,3 +259,41 @@ kehillah_journey_maskil_check_effect = {
 # RETIRED 2026-12-16: kehillah_journey_carry_copy_effect, with the
 # always-offered copy. A copy now goes through Acquire Books
 # (kehillah_library.0005), from kehillah_learn_torah_journey.0006.
+
+# Scope: the host of a house of study.
+kehillah_visit_find_new_teacher_effect = {
+	kehillah_visit_find_teacher_effect = { READER = $READER$ ELIGIBLE = kehillah_visit_new_teacher_trigger }
+}
+
+kehillah_visit_find_teacher_effect = {
+	if = {
+		limit = {
+			kehillah_has_yeshiva_trigger = yes
+			court_position:rosh_yeshiva_kehillah_position ?= {
+				$ELIGIBLE$ = { READER = $READER$ }
+			}
+		}
+		court_position:rosh_yeshiva_kehillah_position = { save_scope_as = kehillah_visit_arrival_teacher }
+	}
+	else_if = {
+		limit = { $ELIGIBLE$ = { READER = $READER$ } }
+		save_scope_as = kehillah_visit_arrival_teacher
+	}
+}
+
+# Scope: the house's library. Use the same shelf order for the map and
+# the arrival choices, checking against the visitor's own reading.
+kehillah_visit_select_readings_effect = {
+	every_in_list = {
+		variable = kehillah_library_works
+		limit = {
+			NOT = { exists = scope:kehillah_journey_suggest_2_work }
+			NOT = { $READER$ = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_journey_suggest_1_work } }
+			save_scope_as = kehillah_journey_suggest_1_work
+		}
+		else = { save_scope_as = kehillah_journey_suggest_2_work }
+	}
+}

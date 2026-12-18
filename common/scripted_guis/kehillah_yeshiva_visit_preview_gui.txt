@@ -1,0 +1,82 @@
+# Read-only map preview. Localization calls BuildTooltip, never Execute.
+kehillah_yeshiva_visit_preview = {
+	scope = character
+	saved_scopes = { province }
+
+	effect = {
+		if = {
+			limit = {
+				kehillah_journey_plan_valid_trigger = yes
+				var:kehillah_journey_plan_title ?= {
+					OR = {
+						title_province = scope:province
+						holder ?= { domicile ?= { domicile_location = scope:province } }
+					}
+				}
+			}
+			var:kehillah_journey_plan_title = {
+				save_scope_as = kehillah_visit_preview_house
+			}
+			var:kehillah_journey_plan_work = {
+				save_scope_as = kehillah_visit_preview_work
+			}
+		}
+		else = {
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					this != root.primary_title
+					holder ?= { domicile ?= { domicile_location = scope:province } }
+					NOT = { exists = scope:kehillah_visit_preview_house }
+				}
+				save_scope_as = kehillah_visit_preview_house
+			}
+			if = {
+				limit = { NOT = { exists = scope:kehillah_visit_preview_house } }
+				every_in_global_list = {
+					variable = kehillah_libraries
+					limit = {
+						title_province = scope:province
+						kehillah_journey_landed_library_trigger = yes
+						holder != root
+						NOT = { exists = scope:kehillah_visit_preview_house }
+					}
+					save_scope_as = kehillah_visit_preview_house
+				}
+			}
+		}
+
+		scope:kehillah_visit_preview_house.holder ?= {
+			kehillah_visit_find_new_teacher_effect = { READER = root }
+			if = {
+				limit = { NOT = { exists = scope:kehillah_visit_arrival_teacher } }
+				kehillah_visit_find_teacher_effect = {
+					READER = root
+					ELIGIBLE = kehillah_visit_teacher_available_trigger
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_visit_arrival_teacher }
+			custom_tooltip = kehillah_visit_pin_teacher
+		}
+
+		if = {
+			limit = { exists = scope:kehillah_visit_preview_work }
+			custom_tooltip = kehillah_visit_pin_planned_work
+		}
+		else = {
+			scope:kehillah_visit_preview_house ?= {
+				kehillah_visit_select_readings_effect = { READER = root }
+			}
+			if = {
+				limit = { exists = scope:kehillah_journey_suggest_2_work }
+				custom_tooltip = kehillah_visit_pin_two_works
+			}
+			else_if = {
+				limit = { exists = scope:kehillah_journey_suggest_1_work }
+				custom_tooltip = kehillah_visit_pin_work
+			}
+		}
+	}
+}

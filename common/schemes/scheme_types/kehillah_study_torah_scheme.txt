@@ -1,4 +1,4 @@
-﻿# =====================================================================
+# =====================================================================
 # kehillah_study_torah -- ADDED 2026-09-19 at user request ("implement
 # Learn Torah as a continuous scheme... it seems like that's the parallel
 # to the base game designs"). Replaces kehillah_learn_torah_decision's
@@ -52,10 +52,10 @@ kehillah_study_torah = {
 	# for the whole visit. A reader keeps reading on the road.
 	freeze_scheme_when_traveling = no
 
-	# A reading takes roughly four to eight months across ordinary Learning
-	# scores. Learning shortens the course as well as improving the separate
-	# per-book mastery roll when the reading ends.
-	speed_per_skill_point = -5
+	# 2026-12-17: Learning shortens a course gently. The former -5 days per
+	# point, combined with teacher speed and a head start, could collapse it
+	# to days. A first Read receives a one-time quarter-course head start.
+	speed_per_skill_point = -1
 	spymaster_speed_per_skill_point = 0
 	uses_resistance = no
 
@@ -159,50 +159,13 @@ kehillah_study_torah = {
 		min = 0
 	}
 
-	# The native scheme tooltip is a completion indicator, not the mastery
-	# roll. Use a named modifier instead of an opaque "Base +100" so that the
-	# panel itself explains both its meaning and where the player can inspect
-	# the real, book-specific calculation.
+	# The forecast shares this scripted subtotal. CK3 applies native agents,
+	# scheme modifiers and final limits before the resolution roll.
 	base_success_chance = {
 		base = 0
 		modifier = {
-			add = scope:owner.kehillah_lib_study_scheme_chance
-			desc = KEHILLAH_STUDY_TORAH_COMPLETION_FACTOR
-		}
-		# 2026-12-16: the chavruta is an agent now; his slot's contribution
-		# replaces the old KEHILLAH_STUDY_TORAH_CHAVRUSA_FACTOR line.
-
-		# 2026-11-16: a student on his yeshiva's benches, with its teachers.
-		# 2026-12-16 (learning journeys 12.4): by the yeshiva's tier.
-		modifier = {
-			add = kehillah_yeshiva_shiur_bonus_metivta
-			desc = KEHILLAH_STUDY_TORAH_SHIUR_METIVTA
-			scope:owner = {
-				has_character_modifier = kehillah_yeshiva_benches_modifier
-				var:kehillah_yeshiva_enrolled.holder ?= { kehillah_yeshiva_rank_value >= 3 }
-			}
-		}
-		modifier = {
-			add = kehillah_yeshiva_shiur_bonus_academy
-			desc = KEHILLAH_STUDY_TORAH_SHIUR_ACADEMY
-			scope:owner = {
-				has_character_modifier = kehillah_yeshiva_benches_modifier
-				var:kehillah_yeshiva_enrolled.holder ?= { kehillah_yeshiva_rank_value = 2 }
-			}
-		}
-		modifier = {
-			add = kehillah_yeshiva_shiur_bonus_yeshiva
-			desc = KEHILLAH_STUDY_TORAH_YESHIVA_FACTOR
-			scope:owner = {
-				has_character_modifier = kehillah_yeshiva_benches_modifier
-				NOT = { var:kehillah_yeshiva_enrolled.holder ?= { kehillah_yeshiva_rank_value >= 2 } }
-			}
-		}
-		# 2026-11-24: commentaries mastered in this book's discipline.
-		modifier = {
-			add = scope:owner.kehillah_spark_study_craft_chance_value
-			desc = KEHILLAH_SPARK_CRAFT_FACTOR
-			scope:owner = { kehillah_spark_study_craft_chance_value > 0 }
+			add = scope:owner.kehillah_study_course_base_chance
+			desc = KEHILLAH_STUDY_COURSE_BASE_CHANCE
 		}
 	}
 
@@ -211,6 +174,8 @@ kehillah_study_torah = {
 		save_scope_as = scheme
 		scheme_owner = { save_scope_as = owner }
 		scope:owner = {
+			remove_variable = kehillah_study_finished_depth
+			remove_variable = kehillah_study_finished_result
 			# Resolve before opening the completion event so its description can
 			# say whether the text was mastered or needs another reading.
 			if = {
@@ -218,12 +183,12 @@ kehillah_study_torah = {
 				# Only unprofiled works retain the old guaranteed result. The
 				# reading methods include the insight in their normal capped odds.
 				kehillah_study_sync_current_work_effect = yes
+				kehillah_study_sync_agents_effect = yes
+				kehillah_study_capture_course_effect = yes
+				kehillah_study_capture_depth_attempt_effect = yes
 				remove_variable = kehillah_study_scheme_result
 				if = {
-					limit = {
-						has_variable = kehillah_study_torah_mastery_bonus
-						NOT = { kehillah_current_reading_has_methods_trigger = yes }
-					}
+					limit = { kehillah_study_course_guaranteed = 1 }
 					set_variable = { name = kehillah_study_scheme_result value = 1 }
 				}
 				else = {
@@ -236,12 +201,24 @@ kehillah_study_torah = {
 						set_variable = { name = kehillah_study_scheme_result value = 0 }
 					}
 				}
+				# The resolver consumes the transient scheme verdict.
+				set_variable = { name = kehillah_study_finished_result value = var:kehillah_study_scheme_result }
 				kehillah_study_torah_resolve_current_work_effect = yes
+				if = {
+					limit = { var:kehillah_study_finished_result ?= 1 }
+					if = {
+						limit = { has_variable = kehillah_study_depth_step }
+						set_variable = { name = kehillah_study_finished_depth value = var:kehillah_study_depth_step }
+					}
+					else = { remove_variable = kehillah_study_finished_depth }
+				}
+				if = {
+					limit = { has_variable = kehillah_study_forbidden_result }
+					remove_variable = kehillah_study_finished_depth
+				}
 			}
 			else = { remove_variable = kehillah_study_learned_method }
 			remove_variable = kehillah_study_torah_pulse_seen
-			# 2026-12-16: who sat in the slots this course.
-			kehillah_study_sync_agents_effect = yes
 			# 2026-12-15: a course read with the chosen partner counts toward the partnership.
 			kehillah_chavruta_course_done_effect = yes
 			# 2026-12-16: on a book visit, the house's teacher may take you on.
@@ -256,12 +233,7 @@ kehillah_study_torah = {
 			}
 			# 2026-11-11: a new course may raise a new objection (reviews).
 			remove_variable = kehillah_review_objection_seen
-			# 2026-12-16 (Daniel): on a term, the teacher sets the next book.
-			if = {
-				limit = { kehillah_visit_teacher_sets_book_trigger = yes }
-				trigger_event = kehillah_learn_torah_journey.0031
-			}
-			else = { trigger_event = kehillah_study_torah.0001 }
+			trigger_event = kehillah_study_torah.0001
 		}
 		reset_scheme_progress = yes
 	}

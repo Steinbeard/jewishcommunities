@@ -126,6 +126,29 @@ def teacher_ceiling_lines(key, method):
             "\t}", "}"]
 
 
+READING_ACTION = {
+    "midrash": "Interpret through Midrash",
+    "pshat": "Read for the plain sense",
+    "homiletics": "Draw out a lesson",
+    "esoteric": "Seek the hidden meaning",
+    "iyyun": "Analyze the arguments",
+    "pesak": "Draw out the rulings",
+    "aggadah": "Explore the stories",
+    "philosophy": "Examine the ideas",
+    "tradition": "Trace the tradition",
+    "devotion": "Read for devotion",
+    "mysticism": "Seek the mysteries",
+    "remez": "Follow the allusions",
+}
+
+
+def reading_option_label(method, number, action):
+    depth = f"GetPlayer.MakeScope.ScriptValue('kehillah_reading_current_depth_{method}')"
+    cap = "GetPlayer.MakeScope.ScriptValue('kehillah_reading_current_max_depth')"
+    complete = f"GreaterThanOrEqualTo_CFixedPoint({depth}, {cap})"
+    return f"{action}. [SelectLocalization({complete}, 'kehillah_reading_track_complete', '')]"
+
+
 def write_methods(root, write, header, profiles, order=(), works_all=None):
     values = header + ["# Reader scope. A selected method and its strongest applicable aid."]
     triggers = header + ["# Reader scope: supported methods and revisiting a work."]
@@ -265,7 +288,8 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
                 "kehillah_reading_pioneer_spark_effect = {"]
     for key in core:
         form = "torah" if key.startswith("work_tanakh_") else "yerushalmi" if key.startswith("work_yerushalmi_") else "talmud"
-        effects += [f"\tif = {{ limit = {{ var:kehillah_reading_pioneer_work ?= flag:{key} }} kehillah_spark_offer_{form}_effect = {{ WORK = flag:{key} }} }}"]
+        disc = "parshanut" if form == "torah" else "talmudics"
+        effects += [f"\tif = {{ limit = {{ var:kehillah_reading_pioneer_work ?= flag:{key} }} kehillah_spark_set_{form}_effect = {{ WORK = flag:{key} }} set_variable = {{ name = kehillah_spark_{disc}_tier value = 3 }} }}"]
     effects += ["}"]
     loc = ["l_english:"]
     sources = sorted({source for profile in profiles.values() for aids in profile.values() for source in aids})
@@ -273,18 +297,16 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
         loc += [f' kehillah_reading_mastered_{source}:0 "Mastered $kehillah_lib_name_{source}$"',
                 f' kehillah_reading_copy_{source}:0 "$kehillah_lib_name_{source}$ on hand"']
     custom = header + ["KehillahLearnedReadingMethod = {", "\ttype = character"]
-    for method, (number, label) in METHODS.items():
-        loc += [f' kehillah_reading_choose_{method}:0 "Study for {FAMILY_NAME[FAMILY[method]]}: {label}"']
+    for method, (number, _) in METHODS.items():
+        option = reading_option_label(method, number, READING_ACTION[method])
+        loc += [f' kehillah_reading_choose_{method}:0 "{option}"']
         custom += [f"\ttext = {{ trigger = {{ var:kehillah_study_learned_method ?= {number} }} localization_key = kehillah_reading_name_{method} }}"]
     custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_name_default }", "}"]
-    # Scheme widget title suffix: the open course's method, empty for other works.
-    custom += ["KehillahCurrentReadingSuffix = {", "\ttype = character",
-               "\ttext = { trigger = { NOT = { kehillah_current_reading_has_methods_trigger = yes } } localization_key = kehillah_reading_suffix_none }"]
-    custom += [f"\ttext = {{ trigger = {{ kehillah_reading_current_method = {number} }} localization_key = kehillah_reading_suffix_{method} }}"
-               for method, (number, _) in METHODS.items()]
-    custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_suffix_none }", "}"]
-    loc += [f' kehillah_reading_suffix_{method}:0 " · {FAMILY_NAME[FAMILY[method]]} ({label})"' for method, (_, label) in METHODS.items()]
-    loc += [' kehillah_reading_suffix_none:0 ""']
+    # A first Read is Fundamentals; only later core courses name a reading and depth.
+    from kehillah_study_presentation import suffix_lines
+    suffix_custom, suffix_loc = suffix_lines(METHODS)
+    custom += suffix_custom
+    loc += suffix_loc
     # 2026-12-10: the pioneer's reading and the open course's reading, by name.
     custom += ["KehillahPioneerReading = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ var:kehillah_reading_pioneer_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"

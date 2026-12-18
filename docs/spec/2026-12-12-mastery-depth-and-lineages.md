@@ -285,6 +285,9 @@ Masters and carrier commentaries still raise it from there. It is built in
 
 ### Peshat for Rabbanites
 
+> **2026-12-18:** superseded. Peshat is no longer a Rabbanite base reading; see
+> [One base reading per genre](2026-12-14-study-rework.md#one-base-reading-per-genre-2026-12-18-decided).
+
 Peshat joins the Rabbanite base readings in R1. It needs no special rule to stay shallow: with no
 tools and a frontier of 1, a Rabbanite's chance of a second step is very low.
 

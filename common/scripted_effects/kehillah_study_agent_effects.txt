@@ -239,7 +239,8 @@ kehillah_visit_find_agents_effect = {
 
 # Scope: the visitor, as the visit ends (the activity's on_complete and
 # on_invalidated). The visit's shorter phases, its library and the agents it
-# assigned go; the course goes on at home, where he chooses his own.
+# assigned go. A saved home reading resumes. An unfinished visit reading
+# can continue only if another accessible library has its book.
 kehillah_visit_leave_effect = {
 	save_scope_as = kehillah_visit_leaver
 	if = {
@@ -251,6 +252,7 @@ kehillah_visit_leave_effect = {
 			exists = var:kehillah_visit_library
 			var:kehillah_study_library ?= var:kehillah_visit_library
 		}
+		var:kehillah_visit_library = { save_scope_as = kehillah_departed_study_library }
 		remove_variable = kehillah_study_library
 	}
 	remove_variable = kehillah_visit_library
@@ -304,6 +306,45 @@ kehillah_visit_leave_effect = {
 		remove_variable = kehillah_visit_home_method
 		remove_variable = kehillah_visit_home_method_work
 	}
+	else_if = {
+		limit = {
+			exists = scope:kehillah_departed_study_library
+			has_variable = kehillah_study_current_work_id
+			any_scheme = { type = kehillah_study_torah }
+		}
+		kehillah_study_torah_find_library_effect = { CHARACTER = scope:kehillah_visit_leaver }
+		if = {
+			limit = {
+				exists = scope:kehillah_study_torah_library
+				NOT = { scope:kehillah_study_torah_library = scope:kehillah_departed_study_library }
+				kehillah_study_can_read_library_trigger = { CHARACTER = scope:kehillah_visit_leaver LIBRARY = scope:kehillah_study_torah_library }
+				kehillah_study_torah_current_work_still_owned_trigger = { LIBRARY = scope:kehillah_study_torah_library }
+			}
+			set_variable = { name = kehillah_study_library value = scope:kehillah_study_torah_library }
+		}
+		else = {
+			kehillah_study_sync_current_work_effect = yes
+			if = {
+				limit = { is_ai = no exists = var:kehillah_study_current_work }
+				kehillah_save_work_flag_effect = { VAR = var:kehillah_study_current_work NAME = kehillah_interrupted_study_work }
+				send_interface_message = {
+					type = msg_kehillah_study_interrupted
+					title = kehillah_study_visit_ended_title
+					desc = kehillah_study_visit_ended_desc
+				}
+			}
+			every_scheme = {
+				type = kehillah_study_torah
+				end_scheme = yes
+			}
+			remove_variable = kehillah_study_current_work_id
+			remove_variable = kehillah_study_torah_pulse_seen
+			remove_variable = kehillah_study_torah_mastery_bonus
+			remove_variable = kehillah_review_objection_seen
+			kehillah_study_sync_current_work_effect = yes
+			kehillah_study_torah_clear_offers_effect = yes
+		}
+	}
 }
 
 # 2026-12-16 (Daniel: "a teacher relationship should happen as part of a
@@ -320,10 +361,7 @@ kehillah_visit_maybe_take_teacher_effect = {
 		limit = {
 			exists = $TEACHER$
 			$TEACHER$ = {
-				NOT = { this = scope:kehillah_visit_new_talmid }
-				is_alive = yes
-				kehillah_study_teacher_eligible_trigger = yes
-				NOT = { has_relation_kehillah_talmid = scope:kehillah_visit_new_talmid }
+				kehillah_visit_new_teacher_trigger = { READER = scope:kehillah_visit_new_talmid }
 			}
 		}
 		random = {

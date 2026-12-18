@@ -1,0 +1,111 @@
+# Scope: the reader. The completed work and its result remain available
+# from the resolution event. Suggestions belong to this menu only.
+kehillah_study_guidance_prepare_effect = {
+	kehillah_study_guidance_clear_effect = yes
+	kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+	set_variable = { name = kehillah_study_guidance_same_chance value = -1 }
+	set_variable = { name = kehillah_study_guidance_other_chance value = 50 }
+	if = {
+		limit = {
+			kehillah_study_guidance_current_available_trigger = yes
+			var:kehillah_study_finished_kind ?= 2
+			NOT = { has_variable = kehillah_study_forbidden_result }
+		}
+		kehillah_study_guidance_sample_methods_effect = yes
+		if = {
+			limit = { has_variable = kehillah_study_guidance_same_method }
+			set_variable = { name = kehillah_study_continue_method value = var:kehillah_study_guidance_same_method }
+			kehillah_study_recommend_commentary_effect = yes
+			kehillah_study_guidance_take_commentary_effect = { GENRE = 1 }
+			kehillah_study_guidance_take_commentary_effect = { GENRE = 2 }
+			kehillah_study_guidance_take_commentary_effect = { GENRE = 3 }
+			if = {
+				limit = { kehillah_journey_can_plan_trigger = yes NOT = { exists = involved_activity } is_travelling = no }
+				kehillah_study_guidance_find_teacher_effect = yes
+			}
+			if = {
+				limit = {
+					NOT = { has_variable = kehillah_study_guidance_book }
+					kehillah_bm_can_request_trigger = yes
+					kehillah_communal_funds_value >= kehillah_bc_search_fee
+				}
+				kehillah_study_guidance_find_request_effect = yes
+			}
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_study_guidance_book }
+			NOT = { has_variable = kehillah_study_guidance_other_method }
+			NOT = { exists = scope:kehillah_guidance_teacher }
+			NOT = { has_variable = kehillah_study_guidance_request }
+			scope:kehillah_study_torah_library ?= { NOT = { has_variable = kehillah_library_sealed } }
+		}
+		kehillah_study_guidance_find_authoritative_effect = yes
+	}
+}
+
+kehillah_study_guidance_take_commentary_effect = {
+	if = {
+		limit = { has_variable = kehillah_study_commentary_offer_$GENRE$ NOT = { has_variable = kehillah_study_guidance_book } }
+		set_variable = { name = kehillah_study_guidance_book value = var:kehillah_study_offer_$GENRE$_work }
+		set_variable = { name = kehillah_study_guidance_book_id value = var:kehillah_study_offer_$GENRE$ }
+		set_variable = kehillah_study_guidance_commentary
+	}
+}
+
+# The destination houses a copy of the book. Use the same teacher priority as
+# arrival: an eligible appointed rosh yeshiva, otherwise the eligible host.
+kehillah_study_guidance_find_teacher_effect = {
+	random_in_global_list = {
+		variable = kehillah_libraries
+		limit = {
+			kehillah_study_guidance_destination_trigger = yes
+			holder ?= { kehillah_study_guidance_host_helps_trigger = yes }
+		}
+		save_scope_as = kehillah_guidance_destination
+		holder = {
+			if = {
+				limit = { kehillah_study_guidance_has_eligible_rosh_trigger = yes }
+				court_position:rosh_yeshiva_kehillah_position = { save_scope_as = kehillah_guidance_teacher }
+			}
+			else = { save_scope_as = kehillah_guidance_teacher }
+		}
+	}
+}
+
+kehillah_study_guidance_continue_effect = {
+	hidden_effect = {
+		remove_variable = kehillah_study_choose_later
+		if = {
+			limit = { has_variable = $METHOD$ }
+			set_variable = { name = kehillah_study_method value = var:$METHOD$ }
+			set_variable = { name = kehillah_study_method_work value = var:kehillah_study_current_work }
+		}
+		else = { kehillah_study_open_course_effect = yes }
+	}
+}
+
+kehillah_study_guidance_close_course_effect = {
+	hidden_effect = {
+		remove_variable = kehillah_study_learned_method
+		kehillah_study_close_result_course_effect = yes
+	}
+}
+
+kehillah_study_guidance_clear_effect = {
+	kehillah_study_torah_clear_offers_effect = yes
+	remove_variable = kehillah_study_commentary_offer_1
+	remove_variable = kehillah_study_commentary_offer_2
+	remove_variable = kehillah_study_commentary_offer_3
+	remove_variable = kehillah_study_continue_method
+	remove_variable = kehillah_study_guidance_same_method
+	remove_variable = kehillah_study_guidance_same_chance
+	remove_variable = kehillah_study_guidance_other_method
+	remove_variable = kehillah_study_guidance_other_chance
+	remove_variable = kehillah_study_guidance_sample
+	remove_variable = kehillah_study_guidance_book
+	remove_variable = kehillah_study_guidance_book_id
+	remove_variable = kehillah_study_guidance_commentary
+	remove_variable = kehillah_study_guidance_request
+}

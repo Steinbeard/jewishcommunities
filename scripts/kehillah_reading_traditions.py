@@ -38,7 +38,8 @@ FAMILY_NAME = {
 # reading of the tradition), 3 favoured (a tenet of the rite favours it). 1 is unused.
 STATE_NAME = ("Not held", "Not held", "Held", "Favoured")
 
-# The tradition layer (R1, with Peshat Rabbanite per the 2026-12-12 mastery-depth spec).
+# The tradition layer (R1). 2026-12-18 (Daniel): ONE base reading per genre, in the order of
+# GENRE_READINGS. Everything else opens through a tenet, a book or a teacher.
 # Each tradition's trigger is rite scope (common/scripted_triggers/kehillah_rite_tradition_triggers.txt).
 TRADITIONS = {
     "rabbanite": "kehillah_rite_rabbanite_trigger = yes",
@@ -47,11 +48,20 @@ TRADITIONS = {
     "priestly": "kehillah_rite_haymanot_trigger = yes",
 }
 BASE = {
-    "rabbanite": ("pshat", "midrash", "homiletics", "aggadah", "iyyun", "pesak"),
-    "toric": ("pshat", "iyyun"),
-    "samaritan": ("pshat",),
-    "priestly": ("pshat", "devotion", "tradition"),
+    "rabbanite": ("midrash", "iyyun", "devotion"),
+    "toric": ("pshat", "iyyun", "philosophy"),
+    "samaritan": ("pshat", "tradition", "philosophy"),
+    "priestly": ("pshat", "tradition", "devotion"),
 }
+# The genre each reading counts under (the rite readings tooltip and the one-base rule).
+GENRE_READINGS = {
+    "parshanut": ("pshat", "remez", "midrash", "homiletics", "esoteric"),
+    "talmudics": ("iyyun", "pesak", "aggadah", "tradition"),
+    "machshavah": ("philosophy", "devotion", "mysticism"),
+}
+GENRE_OF = {m: g for g, ms in GENRE_READINGS.items() for m in ms}
+assert set(GENRE_OF) == set(FAMILY)
+assert all(tuple(GENRE_OF[m] for m in ms) == tuple(GENRE_READINGS) for ms in BASE.values())
 # R6: Karaite and Samaritan traditions oppose derash. A reading the rite opposes is
 # closed to its members, whatever they hold or learned (they keep it as foreign).
 OPPOSES = {"toric": ("midrash", "aggadah"), "samaritan": ("midrash", "aggadah")}
@@ -197,6 +207,35 @@ def known_trigger(method):
     return f"kehillah_reading_known_{method}_trigger = yes"
 
 
+def write_rite_panel(values, loc):
+    """The rite readings tooltip (gui type kehillah_reading_rite_tooltip): per genre, the base
+    reading and the readings a tenet of the rite favours. Each value is a bit mask over
+    GENRE_READINGS[genre]; the text is kehillah_rite_reads_<genre>_<mask>."""
+    values += ["", "# Rite readings tooltip: bit masks per genre (character scope, 2026-12-18)."]
+    for genre, methods in GENRE_READINGS.items():
+        for kind in ("base", "favoured"):
+            values += [f"kehillah_rite_reads_{genre}_{kind} = {{", "\tvalue = 0"]
+            values += [f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = no "
+                       f"kehillah_rite_reading_{kind}_{m}_trigger = yes }} }} add = {2 ** i} }}" for i, m in enumerate(methods)]
+            values += ["}"]
+        loc += [f' kehillah_rite_reads_{genre}_0:0 "#weak None#!"']
+        for mask in range(1, 2 ** len(methods)):
+            names = ", ".join(f"[kehillah_reading_{m}|E]" for i, m in enumerate(methods) if mask >> i & 1)
+            loc += [f' kehillah_rite_reads_{genre}_{mask}:0 "{names}"']
+    values += ["# 1 when the rite's tradition rejects Midrash and Aggadah.",
+               "kehillah_rite_reads_rejects = { value = 0 if = { limit = { rite ?= { kehillah_reading_doctrine_caps_midrash_trigger = yes } } value = 1 } }"]
+    loc += [' KEHILLAH_LIB_RITE_READINGS:0 "Readings of [GetPlayer.GetRite.GetNameNoTooltip]"',
+            ' KEHILLAH_LIB_RITE_READINGS_TT:0 "Open to every member of the rite."',
+            ' KEHILLAH_LIB_RITE_READINGS_GENRE:0 "#weak Genre#!"',
+            ' KEHILLAH_LIB_RITE_READINGS_BASE:0 "#weak Base#!"',
+            ' KEHILLAH_LIB_RITE_READINGS_FAVOURED:0 "#weak Favoured by a tenet#!"',
+            ' KEHILLAH_LIB_RITE_READINGS_PARSHANUT:0 "[kehillah_parshanut|E]"',
+            ' KEHILLAH_LIB_RITE_READINGS_TALMUDICS:0 "[kehillah_talmudics|E]"',
+            ' KEHILLAH_LIB_RITE_READINGS_MACHSHAVAH:0 "[kehillah_machshavah|E]"',
+            ' KEHILLAH_LIB_RITE_READINGS_REJECTS:0 "#N Rejected:#! [kehillah_reading_midrash|E], [kehillah_reading_aggadah|E]"',
+            ' KEHILLAH_LIB_RITE_READINGS_OTHERS:0 "Learn any other [kehillah_reading|E] from a book, a teacher or a tenet of your own."']
+
+
 def write_reading_notices(methods, carry, authored, effects, loc):
     # Snapshot the contributors only when a rite changes state. The scholar
     # count is uncapped, while the recognition score still caps its weight.
@@ -283,7 +322,7 @@ def write_reading_notices(methods, carry, authored, effects, loc):
         ' message_filter_kehillah_reading_milestone_desc:0 "A reading method gains or loses status in your rite."',
         ' kehillah_reading_notice_scholars:0 "\\nLiving scholars in the rite who have mastered it: [SCOPE.GetValue(\'kr_notice_scholars\')|0]"',
         ' kehillah_reading_notice_cause_0:0 "\\nNeither the rite\'s tradition nor its tenets hold it now. Members who learned it from a book or a teacher can still study it."',
-        ' kehillah_reading_notice_cause_2:0 "\\nIt is a base reading of the rite\'s tradition, open to every member."',
+        ' kehillah_reading_notice_cause_2:0 "\\nIt is the rite\'s base reading in its genre, open to every member."',
         ' kehillah_reading_notice_cause_3:0 "\\nA tenet of the rite favours it: every member can study it, with a bonus."',
         f' kehillah_reading_notice_books:0 "\\nSupporting works: [SCOPE.GetValue(\'kr_notice_books\')|0], including [{book}] ([{tier}])."',
     ]
@@ -367,11 +406,10 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     values += ["", "# ---- Reading traditions: character scope ----"]
     for method in methods:
         # 2026-12-14: computed live from the rite's tenets, so a tenet taken up at the Synod
-        # opens its reading at once. The trend (rising/falling) is gone with the score.
+        # opens its reading at once.
         values += [f"kehillah_reading_rite_state_{method} = {{", "\tvalue = 0",
                    f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = no kehillah_rite_reading_favoured_{method}_trigger = yes }} }} value = 3 }}",
-                   f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = no kehillah_rite_reading_base_{method}_trigger = yes }} }} value = 2 }}", "}",
-                   f"kehillah_reading_rite_trend_{method} = {{ value = 0 }}"]
+                   f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = no kehillah_rite_reading_base_{method}_trigger = yes }} }} value = 2 }}", "}"]
         # Study rework H (2026-12-14): open unless the rite opposes it, when the rite holds it,
         # the character holds a tenet that favours it, or the character learned it (from a
         # book or a teacher), whether or not they took its tenet.
@@ -675,9 +713,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         w = depth_word[k]
         loc += [f' kehillah_pip_tt_{k * 10 + 1}:0 "#T {w}#!\\nYou have reached it."',
                 f' kehillah_pip_tt_{k * 10 + 2}:0 "#T {w}#!\\nYou reached it first in your rite."',
-                f' kehillah_pip_tt_{k * 10 + 3}:0 "#T {w}#!\\nKnown in your rite. A teacher of your rite who reached it can teach it."',
+                f' kehillah_pip_tt_{k * 10 + 3}:0 "#T {w}#!\\nKnown in your rite. Relevant commentaries or a qualified teacher may help you reach it."',
                 f' kehillah_pip_tt_{k * 10 + 4}:0 "#T {w}#!\\nNot reached in your rite. Reached in another rite of your faith: "',
-                f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nNo one of your rite has reached it yet. Studying for it carries a #N -[GetPlayer.MakeScope.ScriptValue(\'kehillah_depth_frontier_penalty\')|0]%#! frontier penalty."']
+                f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nThis depth is not currently preserved in your rite. Studying for it carries a #N -[GetPlayer.MakeScope.ScriptValue(\'kehillah_depth_frontier_penalty\')|0]%#! frontier penalty."']
     loc += [' KEHILLAH_PIP_TT_END:0 "."']
     # The depth part of the tooltip on a core text: depth * 100 + frontier * 10 + received.
     # 2026-12-15 (F2 blocks 3-4, stage 5 part 2): your depth "n of max" and the next step's
@@ -786,17 +824,8 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         for state in (1, 2, 3, 4):
             loc += [f' kehillah_reading_icon_tt_{number * 10 + state}:0 "#{fmt} {FAMILY_NAME[FAMILY[method]]}#! · {label}, {status[state]}\\n{about[FAMILY[method]]}\\n#weak {help_line[state]}#!"']
     loc += [' kehillah_reading_icon_tt_0:0 ""', ' kehillah_reading_name_0:0 ""']
-    # Rite readings panel: one line per reading, state and trend (0 steady, 1 rising, 2 falling).
-    trend_text = {0: "", 1: " #P rising#!", 2: " #N falling#!"}
-    for method, (number, label) in methods.items():
-        fmt = FAMILY_FORMAT[FAMILY[method]]
-        for state, state_label in enumerate(STATE_NAME):
-            fam = FAMILY_NAME[FAMILY[method]]
-            name = f"#{fmt} {fam}#! · {label}" if state >= 2 else f"#weak {fam} · {label}#!"
-            for trend, text in trend_text.items():
-                loc += [f' kehillah_reading_panel_{method}_{state}{trend}:0 "{name}: {state_label}{text}"']
-    loc += [' KEHILLAH_LIB_RITE_READINGS:0 "Readings of your rite"',
-            ' KEHILLAH_LIB_RITE_READINGS_TT:0 "A [kehillah_reading|E] is a way of studying a book. Each work names its readings in their colours: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet.\\n\\nYour rite [kehillah_reading_recognized|E] some readings from its tradition, and a tenet of the rite favours others. A held reading is open to every member.\\n\\nYou can also learn a reading yourself, from a book that teaches it or from a teacher. It stays open to you unless your rite\'s tradition rejects it. A [kehillah_reading_pioneer|E] who goes further than anyone in your rite can carry it into your rite."',
+    write_rite_panel(values, loc)
+    loc += [
             ' KEHILLAH_LIB_ROW_READINGS_LABEL:0 "Readings"',
             ' KEHILLAH_LIB_READINGS_NONE:0 "#weak None open to you yet#!"',
             ' KEHILLAH_LIB_READINGS_NONE_TT:0 "This work offers no [kehillah_reading|E] you can study yet. A reading opens when your rite [kehillah_reading_recognized|E] it, when you hold a tenet that favours it, or when you have learned it from a book or a teacher, and when this book has enough [kehillah_book_standing|E] in your rite to carry it."',

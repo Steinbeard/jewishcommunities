@@ -168,6 +168,18 @@ def other_teacher_lines(key, method):
             "\t}", "}"]
 
 
+def authored_frontier_lines(profiles, ids):
+    out = ["# Rite scope: only Esteemed original commentaries contribute to established knowledge.", "kehillah_depth_accepted_authored_frontiers_effect = {"]
+    for n in range(1, 101):
+        slot = f"work_authored_{n:02d}"
+        out += [f"\tif = {{ limit = {{ has_global_variable = kehillah_wk_{slot}_guide_depth kehillah_lib_available_{slot}_trigger = yes kehillah_lib_rite_standing_{slot} >= 7 }} kehillah_depth_dispatch_accepted_guide_effect = {{ SLOT = {slot} }} }}"]
+    out += ["}", "", "kehillah_depth_dispatch_accepted_guide_effect = {"]
+    for key, profile in profiles.items():
+        for method in profile:
+            out += [f"\tif = {{ limit = {{ global_var:kehillah_wk_$SLOT$_guide_on ?= flag:{key} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} kehillah_depth_accept_written_frontier_effect = {{ SLOT = $SLOT$ W = {key} M = {method} }} }}"]
+    return out + ["}", ""]
+
+
 def write_depth(methods, profiles, works, values, triggers, effects, loc, custom, legacy_first):
     """legacy_first(key, method) is the trigger that counts a pre-reading mastery
     of the work's first reading as mastered (the 12-10 teacher rule)."""
@@ -302,16 +314,14 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     for key, profile in profiles.items():
         for method in profile:
             lines = [f"kehillah_depth_frontier_base_{key}_{method} = {{", "\tvalue = 0"]
-            # 2026-12-13 (Daniel: "you expect me to believe Rashi is the first Ashkenazi person to
-            # become acquainted with Iyyun on the Talmud?"): a reading the rite holds has been
-            # studied by generations nobody recorded. Held (state 2): at least Acquainted; central
-            # to the rite (state 3): at least Versed. Masters and commentaries raise it from there.
-            # 2026-12-14 study rework: the hold is computed from tradition and tenets (rite scope).
-            lines += [f"\tif = {{ limit = {{ kehillah_rite_reading_hold_{method} >= 2 }} min = 1 }}",
-                      f"\tif = {{ limit = {{ kehillah_rite_reading_hold_{method} >= 3 }} min = 2 }}"]
-            for s in guides_for(key, method, profiles):
-                lines += [f"\tif = {{ limit = {{ kehillah_lib_available_{s}_trigger = yes kehillah_lib_rite_standing_{s} >= 7 }} min = {guide_depth(s, method)} }}"]
-            lines += [f"\tif = {{ limit = {{ has_global_variable = kehillah_wguide_depth_{key}_{method} }} min = global_var:kehillah_wguide_depth_{key}_{method} }}", "}"]
+            # Established traditions represent earlier scholars not in the character roster.
+            canonical = key.startswith(("work_tanakh_", "work_bavli_", "work_yerushalmi_")) or key in {"work_mishnah", "work_orit", "work_samaritan_pentateuch"}
+            lines += [f"\tif = {{ limit = {{ kehillah_rite_reading_hold_{method} >= 2 kehillah_lib_rite_standing_{key} >= 8 }} min = {2 if canonical else 1} }}",
+                      f"\tif = {{ limit = {{ kehillah_rite_reading_hold_{method} >= 3 kehillah_lib_rite_standing_{key} >= 8 }} min = {3 if canonical else 2} }}"]
+            for source in profiles[key][method]:
+                # Translations remain tools in the personal chance calculation, but preserve textual knowledge.
+                lines += [f"\tif = {{ limit = {{ kehillah_lib_available_{source}_trigger = yes kehillah_lib_rite_standing_{source} >= 7 }} min = {guide_depth(source, method)} }}"]
+            lines += ["}"]
             values += lines
     # 2026-12-15 (Daniel: "seed that on characters who start with a teacher"): at the bookmark, a
     # student has received from his teacher every track both of them have begun, as if each
@@ -330,10 +340,9 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                 "kehillah_depth_reset_rite_frontiers_effect = {"]
     for key, profile in profiles.items():
         for method in profile:
-            effects += [f"\tset_variable = {{ name = kehillah_frontier_{key}_{method} value = kehillah_depth_frontier_base_{key}_{method} }}",
-                        # 2026-12-15 (F2 block 3): who reached it; set again by the living masters below.
-                        f"\tremove_variable = kehillah_frontier_holder_{key}_{method}"]
-    effects += ["}", ""]
+            effects += [f"\tkehillah_depth_reset_one_frontier_effect = {{ W = {key} M = {method} }}"]
+    effects += ["\tkehillah_depth_accepted_authored_frontiers_effect = yes", "}", ""]
+    effects += authored_frontier_lines(profiles, ids)
     # Character scope: a living master raises his rite's frontiers to his depths.
     for method in methods:
         keys = [key for key, profile in profiles.items() if method in profile]

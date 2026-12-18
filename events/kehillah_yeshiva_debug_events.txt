@@ -309,3 +309,31 @@ kehillah_yeshiva_debug.12 = {
 		debug_log = "kehillah_yeshiva_debug.12: screenshot setup -- END"
 	}
 }
+
+# Logs the visit routes and teacher candidates without altering the save.
+kehillah_yeshiva_debug.13 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = { kehillah_visit_term_possible_trigger = yes }
+			debug_log = "Yeshiva Visit: eligible for a semicha term"
+		}
+		else = { debug_log = "Yeshiva Visit: ineligible for a semicha term" }
+		if = {
+			limit = { kehillah_visit_book_anywhere_trigger = yes }
+			debug_log = "Yeshiva Visit: Seek Knowledge has a destination"
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				this != root.primary_title
+				kehillah_visit_house_has_new_teacher_trigger = { READER = root }
+			}
+			holder = { kehillah_visit_find_new_teacher_effect = { READER = root } }
+			save_scope_as = kehillah_visit_debug_house
+			debug_log = "Yeshiva Visit: [kehillah_visit_debug_house.GetName] offers [kehillah_visit_arrival_teacher.GetName]"
+		}
+	}
+}

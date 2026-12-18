@@ -1,0 +1,113 @@
+**Status:** Source implemented 2026-12-17; runtime and visual checks pending.
+
+# Fundamentals, interpretation and course pacing
+
+Daniel requested compact Read/Unread status beside Mastery tracks, distinct course names,
+first-reading opening and completion text, outcome-specific completion titles and slower
+fundamentals. He also asked how vanilla Confucian study uses scheme phases.
+
+The shared card now puts `Read` with a checkmark, or `Unread`, on the existing reading header
+line. Its hover explains the distinction. The standalone status row is removed, including
+the visible raw `KEHILLAH_LEDGER_UNREAD` key shown in the review screenshot. The new compact
+status keys live in the existing book-card localization file.
+
+Scheme panel titles use the current work's status in the reader's rite:
+
+| Course | Display |
+| --- | --- |
+| First reading of a core work | Study: The Torah (Fundamentals) |
+| Later interpretation | Study: The Torah (Midrash I), or (Peshat IV) |
+| Work below Authoritative | Study: Iggeret Sherira Gaon |
+
+The suffix checks core standing first, then first-Read status, before consulting a method.
+Consequently the automatic method used internally for preparation does not label an initial
+course as interpretation. Later courses show their next target depth in Roman numerals,
+capped at the book's current maximum. Generator and generated suffixes change together.
+
+The Text Before You explicitly introduces fundamentals on a first core reading. The home
+completion event distinguishes a successful or failed first Read from a gained or failed
+interpretation depth. The first Read does not claim mastery or grant track depth. Titles
+include Fundamentals Understood, Fundamentals Still Unclear, Interpretation Deepened and
+Interpretation Unfinished; lesser books and rereads have their own success/failure titles.
+First-Read completion branches precede the old book-specific mastery prose. Existing
+result codes distinguish first success/failure from repeat success/failure, so no additional
+saved result state is introduced.
+
+## Duration correction
+
+This supersedes the half-course head start documented in
+[the first-Read implementation](2026-12-16-first-read.md). The former settings combined
+240 base days, minus five days per Learning point, a teacher contribution up to 100 days,
+and a 50% progress credit. Those combined bonuses could reduce a course to a few days.
+
+Learning now removes one day per point, teacher speed is capped at 30 days, and a first
+Read receives a 25% progress credit. The credit resets progress first, preventing repeated
+openings from stacking it. For Learning 10–60 with the maximum teacher speed contribution,
+the base calculation leaves roughly 113–150 days after the credit. Other scheme modifiers,
+monthly craft progress and course events can still change the actual time. Existing elapsed
+progress is not reset merely by loading these changes; test pacing on a fresh course.
+
+## Phases
+
+The installed 1.21.2 vanilla source at
+`E:/Program Files (x86)/Steam/steamapps/common/Crusader Kings III/game/common/schemes/scheme_types/tgp_study_scheme.txt`
+uses `on_phase_completed` to roll a result and `reset_scheme_progress = yes` to begin another
+cycle in the same scheme. This mod already uses that pattern. Daniel's follow-up direction
+retains one current course and progress cycle, followed by its result and the next course
+choice; no additional stages inside a course or automatic climb through tracks are added.
+
+## Verification
+
+Four presentation regression scenarios pass: unread core/default Midrash, lesser work,
+selected Peshat on a read core, and first-Read success/failure titles after the Read has been
+recorded. The existing forecast regression also passes; edited Python generators compile.
+xTiger before/after: 0 fatal, 1061 errors, 3261 warnings, 37 untidy, 156 tips, unchanged.
+The shared checkout has substantial existing work; these counts are a baseline comparison.
+
+Console `event kehillah_study_presentation_debug.1` logs the current suffix, target depth
+and result title without changing state. Pending live checks: first Torah course and failure,
+successful fundamentals with no track pip, Midrash I and Peshat IV courses, a lesser work,
+compact tooltip height and a newly started course's displayed time. Live controls remain
+unavailable under the previously recorded process-ownership restriction. Yeshiva teacher
+assignment events retain their distinct next-book presentation.
+
+## Reading-option tooltip details, 2026-12-17
+
+**Status:** Source implemented and validated; live rendering pending.
+
+Daniel requested the method's access source, actual study aids and personal aptitude
+factors in the opening event's choice tooltip. Option labels are now plain actions; the
+Low/Medium/High odds labels and duplicated method prefix are removed. Completed tracks
+retain their completion marker. Chance and depth gained remain at the top of the hover.
+
+The tooltip then gives:
+
+- How you know the method: the rite and tenet, a personal tenet, or recorded teacher/book.
+  Recorded teacher and book sources are also shown when the primary route is the rite.
+  Older knowledge without a recorded source uses the existing generic learned-method line.
+- Your aptitude: Learning, traits, tenets, language, experience and method familiarity,
+  with descriptions from the actual fixed-method chance graph.
+- The work and this depth: base difficulty, standing, repeat/depth/frontier effects.
+- Your aids: teaching, commentaries already read, shelf copies, other books, written guides
+  and received instruction where they actually contribute. Assigned teacher and study partner
+  names are shown separately; an assignment alone does not claim that the teacher knows the method.
+- Partner contribution and the existing limit adjustment, after the other factors.
+
+The UI uses `MakeScope.GetScriptValueDesc`, verified in installed vanilla tournament
+aptitude and dynastic-cycle movement-power localization. The new derived presentation
+values select the method-specific `_t<id>` chance graph, so hovering Peshat does not
+accidentally describe the automatically selected Midrash method. The method-affinity term
+moves from the presentation's book group into personal aptitude with its original preparation
+scalar intact. The roll and preview values are unchanged. Handwritten affinity values gain
+source descriptions only; an AST audit confirms identical arithmetic and conditions in all
+12 readings. The inherited base-reading source line now names the rite rather than the faith.
+
+`scripts/kehillah_study_option_tooltips.py` generates the derived values and tooltip keys;
+the catalog generator calls it after writing track chances. Two regression tests cover the
+subtotal transfer and retention of unrelated factors. All seven presentation/forecast tests
+pass and xTiger remains at the same 1061 errors/3261 warnings with no new reports.
+Console `event kehillah_study_presentation_debug.2` logs the Midrash and Peshat access code,
+aptitude and aid source descriptions for the current book without modifying it. Live checks
+remain pending under the previously recorded process-ownership restriction. Verify nested
+breakdown expansion, long lists of commentaries, rite/personal-tenet access, named recorded
+sources, a zero-aid track, and different methods with different sources in the opening event.

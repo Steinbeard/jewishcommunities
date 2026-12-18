@@ -36,8 +36,11 @@ class WholeCatalogue(unittest.TestCase):
 
     def test_arrival_suggests_two_works_from_the_shelf(self):
         arrival = block(source(EVENTS), 'kehillah_learn_torah_journey.0001')
-        self.assertIn('save_scope_as = kehillah_journey_suggest_1_work', arrival)
-        self.assertIn('save_scope_as = kehillah_journey_suggest_2_work', arrival)
+        self.assertIn('kehillah_visit_select_readings_effect = { READER = root }', arrival)
+        selection = block(source('common/scripted_effects/kehillah_library_journey_effects.txt'),
+                          'kehillah_visit_select_readings_effect')
+        self.assertIn('save_scope_as = kehillah_journey_suggest_1_work', selection)
+        self.assertIn('save_scope_as = kehillah_journey_suggest_2_work', selection)
         self.assertIn('kehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_suggest_1_work }', arrival)
         self.assertIn('kehillah_journey_study_chosen_work_effect = { WORK = scope:kehillah_journey_suggest_2_work }', arrival)
         loc = source('localization/english/kehillah_yeshiva_visit_l_english.yml')

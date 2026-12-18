@@ -1,0 +1,70 @@
+﻿# Study completion awards a Great Work idea, without committing to writing.
+kehillah_study_pioneer_grant_effect = {
+    set_variable = kehillah_study_pioneer_silent
+    kehillah_reading_pioneer_spark_effect = yes
+    # Store the reading on the actual spark, not a single character-wide pointer.
+    if = {
+        limit = { var:kehillah_spark_parshanut_work ?= var:kehillah_reading_pioneer_work var:kehillah_spark_parshanut_tier ?= 3 }
+        set_variable = { name = kehillah_spark_parshanut_pioneer_reading value = var:kehillah_reading_pioneer_offer }
+    }
+    else_if = {
+        limit = { var:kehillah_spark_talmudics_work ?= var:kehillah_reading_pioneer_work var:kehillah_spark_talmudics_tier ?= 3 }
+        set_variable = { name = kehillah_spark_talmudics_pioneer_reading value = var:kehillah_reading_pioneer_offer }
+    }
+    remove_variable = kehillah_study_pioneer_silent
+    set_variable = kehillah_study_pioneer_granted
+}
+
+kehillah_study_pioneer_clear_effect = {
+    remove_variable = kehillah_reading_pioneer_offer
+    remove_variable = kehillah_reading_pioneer_work
+    remove_variable = kehillah_study_pioneer_granted
+}
+
+# Teacher scope: three different students must actually reach the advanced
+# reading under a Rosh Yeshiva who pioneered that same work and method.
+kehillah_school_record_teaching_effect = {
+    if = {
+        limit = {
+            NOT = { var:kehillah_school ?= this }
+            has_variable = kehillah_depth_first_$W$_$M$
+            scope:kehillah_depth_new >= 3
+            scope:kehillah_depth_new >= var:kehillah_depth_first_$W$_$M$
+            scope:kehillah_depth_rebbe_depth >= scope:kehillah_depth_new
+            OR = {
+                has_court_position = rosh_yeshiva_kehillah_position
+                AND = {
+                    kehillah_has_yeshiva_trigger = yes
+                    kehillah_can_head_own_yeshiva_trigger = yes
+                    NOT = { employs_court_position = rosh_yeshiva_kehillah_position }
+                }
+            }
+            NOT = { is_target_in_variable_list = { name = kehillah_school_taught_$W$_$M$ target = scope:kehillah_reading_student } }
+        }
+        add_to_variable_list = { name = kehillah_school_taught_$W$_$M$ target = scope:kehillah_reading_student }
+        if = {
+            limit = { has_variable = kehillah_school_taught_count_$W$_$M$ }
+            change_variable = { name = kehillah_school_taught_count_$W$_$M$ add = 1 }
+        }
+        else = { set_variable = { name = kehillah_school_taught_count_$W$_$M$ value = 1 } }
+        if = {
+            limit = { var:kehillah_school_taught_count_$W$_$M$ >= kehillah_school_teaching_students_required }
+            save_temporary_scope_as = kehillah_school_teaching_founder
+            set_variable = { name = kehillah_school value = this }
+            every_in_list = {
+                variable = kehillah_school_taught_$W$_$M$
+                limit = { is_alive = yes NOT = { var:kehillah_school ?= this } }
+                set_variable = { name = kehillah_school value = scope:kehillah_school_teaching_founder }
+            }
+            if = {
+                limit = { is_ai = no }
+                send_interface_message = {
+                    type = msg_kehillah_yeshiva_milestone
+                    title = KEHILLAH_TEACHING_SCHOOL_FOUNDED_TITLE
+                    desc = KEHILLAH_TEACHING_SCHOOL_FOUNDED_DESC
+                    left_icon = this
+                }
+            }
+        }
+    }
+}

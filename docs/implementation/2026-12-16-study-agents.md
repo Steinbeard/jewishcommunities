@@ -211,3 +211,24 @@ should assign you a chavruta I think." This supersedes section 5's first point f
   - `.0030` pairs you with the rosh's choice, or you read alone. Its two other choices, which were
     for book visits, are gone.
   - The var `kehillah_visit_host_chavruta` keeps your own court out of the seat.
+
+## Scheme panel cleanup, 2026-12-17
+
+**Status:** Source fixed; live rendering pending.
+
+Daniel's screenshot showed a top-level Chavrusa portrait while the native Chavruta agent slot
+was empty. The old `kehillah_study_chavrusa_slot` widget was still present in
+`gui/kehillah_scheme_widget.gui`. It read the character's cached course-partner variable,
+independently of agent-slot occupancy. The agent migration did not remove that older widget;
+its display was not evidence that the character occupied the native agent slot.
+
+The old portrait and its separate success-tooltip supplement are removed. The native agent
+slots remain the presentation of participation and contributions. The scheme title again
+composes the already-loaded scheme/book/reading localization directly in GUI, avoiding the
+raw `KEHILLAH_STUDY_COURSE_TITLE` key shown in the same screenshot. Its source generator uses
+the same title expression. No partnership, slot assignment or roll calculation is changed.
+
+Source checks: the GUI has no `kehillah_study_chavrusa` cache references, generator compilation
+passes and the edited files pass whitespace checks. xTiger matches the session baseline
+of 0 fatal / 1061 errors / 3261 warnings, with no new reports. Visual check remains pending under the recorded
+process-ownership restriction; check an empty and filled agent slot after reloading the GUI.

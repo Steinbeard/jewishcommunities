@@ -62,8 +62,11 @@ class StudentsWriteToYou(unittest.TestCase):
                     'kehillah_study_help_teacher_free_tt'):
             self.assertEqual(loc.count(' ' + key + ':0 "'), 1, key)
 
-    def test_hint_names_teachers(self):
-        self.assertIn('one of your teachers', source('localization/english/kehillah_mastery_methods_l_english.yml'))
+    def test_passage_letters_are_presented_in_the_interaction(self):
+        opener = block(source('events/kehillah_study_torah_events.txt'), 'kehillah_study_torah.0002')
+        self.assertNotIn('kehillah_reading_sheelah_hint', opener)
+        loc = source('localization/english/kehillah_sheelah_l_english.yml')
+        self.assertIn("a passage from [actor.Custom('KehillahStudyCurrentWorkName')]", loc)
 
 
 if __name__ == '__main__':

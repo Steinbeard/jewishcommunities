@@ -65,6 +65,27 @@ Read shorter.
    - A later course is a plain reread again.
 4. **Sefer Yetzirah in a Merkabah rite with Hekhalot canon:**
    - The first course is a plain Read.
-   - The second shows "Study for Esoteric: Mysticism" as a real track.
+   - The second shows "Mysticism" with course odds as a real track.
 5. **A character with existing depth** keeps it, and goes straight to the reading options on books
    they have already Read.
+
+## Choosing a reading
+
+**Status:** built 2026-12-16, live rendering pending.
+
+The first course introduces the book and offers a plain Read. Later courses on a core text ask how
+you will study the book. Each available reading shows its own course odds from the same preview
+as its tooltip. Low is below 40%, Medium is 40% to below 70%, and High is 70% or more. A reading at
+its depth cap says Track complete. The tooltip identifies the next step and suggests a teacher or
+commentary for the same text and reading when there is no guide.
+
+The course starts as soon as the player chooses an option. The selected reading carries into
+course events and determines which track advances on success. Passage questions are available
+through Send a She'elah while the course is active. Its passage option names the current work.
+Books below core standing use plain readings. A successful first Read of such a book can
+introduce its reading in the follow-up event.
+
+For the rendering check, open a first Read with a chavruta, then reopen the Bavli's Seder Nashim
+after reading it. Compare the Iyyun, Pesak and Aggadah buttons to their tooltips, including a
+completed track. Check a core text with no open reading, and a reader for whom Remez is the only
+available reading. After starting the course, check Send a She'elah on an eligible teacher.

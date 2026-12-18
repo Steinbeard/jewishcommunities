@@ -1,4 +1,4 @@
-﻿# =====================================================================
+# =====================================================================
 # Learn Torah -- the travel journey. ADDED 2026-09-15 at user request
 # ("implement the travel to study a book"). REWRITTEN the same day, at
 # further user request ("studying should happen when you reach the
@@ -69,6 +69,10 @@ kehillah_learn_torah_journey.0001 = {
 	type = character_event
 	title = kehillah_learn_torah_journey.0001.t
 	desc = {
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_visit_arrival_teacher }
+			desc = kehillah_learn_torah_journey.0001.desc.teacher
+		}
 		first_valid = {
 			triggered_desc = {
 				trigger = { exists = scope:kehillah_journey_host }
@@ -79,6 +83,7 @@ kehillah_learn_torah_journey.0001 = {
 	}
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -108,13 +113,31 @@ kehillah_learn_torah_journey.0001 = {
 	# entry ever matches, since two communities cannot share a domicile
 	# location.
 	immediate = {
-		every_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = {
-				exists = holder
-				holder = { domicile.domicile_location = root.location }
+		involved_activity.var:kehillah_journey_title ?= {
+			if = {
+				limit = {
+					exists = holder
+					OR = {
+						holder ?= { domicile ?= { domicile_location = root.location } }
+						AND = {
+							title_province = root.location
+							kehillah_journey_landed_library_trigger = yes
+						}
+					}
+				}
+				save_scope_as = kehillah_journey_destination_title
 			}
-			save_scope_as = kehillah_journey_destination_title
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_journey_destination_title } }
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { this = root.primary_title }
+					holder ?= { domicile ?= { domicile_location = root.location } }
+				}
+				save_scope_as = kehillah_journey_destination_title
+			}
 		}
 		# 2026-12-16 (Daniel): or a temple holding's library here.
 		if = {
@@ -124,13 +147,17 @@ kehillah_learn_torah_journey.0001 = {
 				limit = {
 					title_province = root.location
 					kehillah_journey_landed_library_trigger = yes
+					NOT = { holder = root }
 				}
 				save_scope_as = kehillah_journey_destination_title
 			}
 		}
 		if = {
 			limit = { exists = scope:kehillah_journey_destination_title.holder }
-			scope:kehillah_journey_destination_title.holder = { save_scope_as = kehillah_journey_host }
+			scope:kehillah_journey_destination_title.holder = {
+				save_scope_as = kehillah_journey_host
+				kehillah_visit_find_new_teacher_effect = { READER = root }
+			}
 		}
 		# V49: the book chosen in the Library before setting out, if this is
 		# the community it was planned for and the copy is still here.
@@ -158,32 +185,30 @@ kehillah_learn_torah_journey.0001 = {
 				NOT = { exists = scope:kehillah_journey_planned_work }
 				exists = scope:kehillah_journey_destination_title
 			}
-			scope:kehillah_journey_destination_title = {
-				random_in_list = {
-					variable = kehillah_library_works
-					limit = { NOT = { root = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } } }
-					save_scope_as = kehillah_journey_suggest_1_work
-				}
-			}
+			scope:kehillah_journey_destination_title = { kehillah_visit_select_readings_effect = { READER = root } }
 			if = {
 				limit = { exists = scope:kehillah_journey_suggest_1_work }
 				set_variable = { name = kehillah_journey_offer_1_loc value = scope:kehillah_journey_suggest_1_work days = 30 }
-				scope:kehillah_journey_destination_title = {
-					random_in_list = {
-						variable = kehillah_library_works
-						limit = {
-							NOT = { this = scope:kehillah_journey_suggest_1_work }
-							NOT = { root = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
-						}
-						save_scope_as = kehillah_journey_suggest_2_work
-					}
-				}
 			}
 			if = {
 				limit = { exists = scope:kehillah_journey_suggest_2_work }
 				set_variable = { name = kehillah_journey_offer_2_loc value = scope:kehillah_journey_suggest_2_work days = 30 }
 			}
 		}
+	}
+
+	option = {
+		name = kehillah_learn_torah_journey.0001.teacher
+		trigger = {
+			scope:kehillah_visit_arrival_teacher ?= {
+				kehillah_visit_new_teacher_trigger = { READER = root }
+			}
+		}
+		custom_tooltip = kehillah_learn_torah_journey.0001.teacher.tt
+		hidden_effect = {
+			kehillah_depth_bind_teacher_effect = { STUDENT = root TEACHER = scope:kehillah_visit_arrival_teacher REASON = kehillah_relation_reason_visit }
+		}
+		ai_chance = { base = 20 }
 	}
 
 	# V49: STUDY THE BOOK YOU CAME FOR. Shown instead of the three shelf
@@ -340,6 +365,7 @@ kehillah_learn_torah_journey.0002 = {
 	}
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -393,6 +419,7 @@ kehillah_learn_torah_journey.0003 = {
 	}
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -494,6 +521,7 @@ kehillah_learn_torah_journey.0004 = {
 	}
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -576,6 +604,7 @@ kehillah_learn_torah_journey.0005 = {
 	desc = kehillah_learn_torah_journey.0005.desc
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -658,6 +687,7 @@ kehillah_learn_torah_journey.0006 = {
 	}
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -746,6 +776,7 @@ kehillah_learn_torah_journey.0010 = {
 	}
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -1071,16 +1102,9 @@ kehillah_learn_torah_journey.0030 = {
 kehillah_learn_torah_journey.0031 = {
 	type = character_event
 	title = kehillah_learn_torah_journey.0031.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { has_variable = kehillah_study_current_work_id }
-				desc = kehillah_learn_torah_journey.0031.desc
-			}
-			desc = kehillah_learn_torah_journey.0031.desc_none
-		}
-	}
+	desc = KEHILLAH_STUDY_TEACHER_NEXT_DESC
 	theme = learning
+    override_background = { reference = gdp_jewish_temple }
 
 	left_portrait = {
 		character = scope:kehillah_visit_teacher
@@ -1096,6 +1120,9 @@ kehillah_learn_torah_journey.0031 = {
 		var:kehillah_study_teacher_agent ?= { save_scope_as = kehillah_visit_teacher }
 		kehillah_study_torah_clear_offers_effect = yes
 		kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+		set_variable = { name = kehillah_study_teacher_previous_id value = var:kehillah_study_current_work_id }
+		set_variable = { name = kehillah_study_teacher_previous_work value = var:kehillah_study_current_work }
+		remove_variable = kehillah_study_teacher_next_id
 		remove_variable = kehillah_study_current_work_id
 		if = {
 			limit = { exists = scope:kehillah_study_torah_library }
@@ -1103,37 +1130,47 @@ kehillah_learn_torah_journey.0031 = {
 				kehillah_study_torah_pick_next_work_effect = { LIBRARY = scope:kehillah_study_torah_library }
 			}
 		}
-		kehillah_study_sync_current_work_effect = yes
-	}
+        if = { limit = { has_variable = kehillah_study_current_work_id }
+            set_variable = { name = kehillah_study_teacher_next_id value = var:kehillah_study_current_work_id }
+            kehillah_study_sync_current_work_effect = yes
+            set_variable = { name = kehillah_study_teacher_next_work value = var:kehillah_study_current_work }
+        }
+        set_variable = { name = kehillah_study_current_work_id value = var:kehillah_study_teacher_previous_id }
+        set_variable = { name = kehillah_study_current_work value = var:kehillah_study_teacher_previous_work }
+        kehillah_study_prepare_continuation_effect = yes
+    }
 
+    option = {
+        name = KEHILLAH_STUDY_CONTINUE
+        trigger = { has_variable = kehillah_study_continue_method NOR = { var:kehillah_study_torah_last_result ?= 0 var:kehillah_study_torah_last_result ?= 3 } }
+        custom_tooltip = KEHILLAH_STUDY_CONTINUE_TT
+        kehillah_study_guidance_continue_effect = { METHOD = kehillah_study_continue_method }
+        ai_chance = { base = 30 }
+    }
+    option = {
+        name = kehillah_study_guidance_retry
+        trigger = { OR = { var:kehillah_study_torah_last_result ?= 0 var:kehillah_study_torah_last_result ?= 3 } }
+        kehillah_study_guidance_continue_effect = { METHOD = kehillah_study_continue_method }
+        ai_chance = { base = 20 }
+    }
+    option = { name = KEHILLAH_STUDY_PREPARE trigger = { is_ai = no } custom_tooltip = KEHILLAH_STUDY_PREPARE_TT kehillah_study_defer_effect = yes ai_chance = { base = 0 } }
 	option = {
-		name = kehillah_learn_torah_journey.0031.a
-		trigger = { has_variable = kehillah_study_current_work_id }
-		kehillah_study_torah_rewards_tt_effect = yes
+		name = KEHILLAH_STUDY_TEACHER_ASSIGNMENT
+		trigger = { has_variable = kehillah_study_teacher_next_id }
+		custom_tooltip = KEHILLAH_STUDY_TEACHER_ASSIGNMENT_TT
+		set_variable = { name = kehillah_study_current_work_id value = var:kehillah_study_teacher_next_id }
+		kehillah_study_sync_current_work_effect = yes
 		remove_variable = kehillah_study_choose_later
+		if = { limit = { kehillah_current_reading_has_choice_trigger = yes } kehillah_study_open_course_effect = yes }
 	}
 	# Nothing left on these shelves for him: the course ends, as at home.
 	option = {
-		name = kehillah_learn_torah_journey.0031.none
-		trigger = { NOT = { has_variable = kehillah_study_current_work_id } }
-		kehillah_study_torah_rewards_tt_effect = yes
-		remove_variable = kehillah_study_choose_later
-		random_scheme = {
-			type = kehillah_study_torah
-			end_scheme = yes
-		}
+		name = KEHILLAH_STUDY_RESULT_CLOSE
+		hidden_effect = { kehillah_study_close_result_course_effect = yes }
+		ai_chance = { base = 1 }
 	}
 
-	after = {
-		remove_variable = kehillah_study_learned_method
-		if = {
-			limit = {
-				has_variable = kehillah_study_current_work_id
-				kehillah_current_reading_has_choice_trigger = yes
-			}
-			kehillah_study_open_course_effect = yes
-		}
-	}
+	after = { remove_variable = kehillah_study_learned_method }
 }
 
 # ---------------------------------------------------------------------
@@ -1165,10 +1202,7 @@ kehillah_learn_torah_journey.0032 = {
 		kehillah_visit_find_agents_effect = yes
 		if = {
 			limit = { exists = scope:kehillah_visit_teacher }
-			send_interface_toast = {
-				type = event_toast_effect_neutral
-				title = kehillah_learn_torah_journey.0032.t
-				left_icon = scope:kehillah_visit_teacher
+			hidden_effect = {
 				kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher DAYS = kehillah_visit_agent_days }
 			}
 		}
@@ -1179,6 +1213,19 @@ kehillah_learn_torah_journey.0032 = {
 		if = {
 			limit = { exists = scope:scheme }
 			kehillah_study_sync_agents_effect = yes
+			if = {
+				limit = {
+					is_ai = no
+					exists = scope:kehillah_visit_teacher
+					var:kehillah_study_teacher_agent ?= scope:kehillah_visit_teacher
+				}
+				send_interface_message = {
+					type = msg_kehillah_yeshiva_arrival
+					title = kehillah_learn_torah_journey.0032.t
+					desc = kehillah_learn_torah_journey.0032.desc
+					left_icon = scope:kehillah_visit_teacher
+				}
+			}
 		}
 		kehillah_study_open_course_effect = yes
 	}
@@ -1205,10 +1252,8 @@ kehillah_learn_torah_journey.0033 = {
 		animation = thinking
 	}
 	trigger = {
-		exists = scope:kehillah_visit_new_rebbe
-		scope:kehillah_visit_new_rebbe = {
-			is_alive = yes
-			NOT = { has_relation_kehillah_talmid = root }
+		scope:kehillah_visit_new_rebbe ?= {
+			kehillah_visit_new_teacher_trigger = { READER = root }
 		}
 	}
 	immediate = {

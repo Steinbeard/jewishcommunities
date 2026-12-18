@@ -1298,3 +1298,35 @@ read as cancelling.
 - It now sits under **This book**, as "You have read it this way". "Going deeper" keeps only what
   grows with depth: the step penalty and the frontier.
 
+## One base reading per genre (2026-12-18) [decided]
+
+**Status: built 2026-12-18; live check pending.** Daniel: "each only has ONE base reading per genre
+(Talmudics, Parshanut, Machshavah)", with Midrash for Rabbinic Jews and Peshat kept for Rashi.
+This supersedes the base readings in E3, the table in R1 of
+[reading traditions](2026-12-10-reading-traditions.md), and "Peshat for Rabbanites" in
+[mastery depth](2026-12-12-mastery-depth-and-lineages.md).
+
+| Tradition | Parshanut | Talmudics | Machshavah |
+| --- | --- | --- | --- |
+| Rabbanite | Midrash | Iyyun | Devotion |
+| Karaite | Peshat | Iyyun | Philosophy |
+| Samaritan | Peshat | Tradition | Philosophy |
+| Beta Israel | Peshat | Tradition | Devotion |
+
+Daniel set the rule and Rabbanite Midrash. The other cells are Claude's choices: Karaite Iyyun keeps
+the 2026-12-11 decision (their law is analysis, not Pesak), and Karaite and Samaritan Philosophy
+follows their own books of thought (Etz Hayyim, Memar Marqah).
+
+- **Every other reading** opens through a tenet, a book or a teacher, as before. Tenets now separate
+  the rites: Pesak on the Talmud is open to Sepharad (Religious Law) but not to Ashkenaz, and
+  Aggadah to Ashkenaz (Oral Torah) but not to Sepharad.
+- **Peshat for Rabbanites** comes from a book. Targum Onkelos and Targum Jonathan are Authoritative,
+  not Foundational, so any Rabbanite can study them and learn it.
+- **Rashi** starts having read Targum Onkelos (Peshat, Acquainted), recorded as where he learned
+  Peshat. He keeps his Peshat on the Torah.
+- **The rite readings tooltip** is a table: genre, base reading, readings favoured by a tenet, then
+  any the tradition rejects. Readings not open through the rite are no longer listed.
+
+**Live check:** as Rashi in a new 1066 game, hover the subject line of a library card for the table;
+the Torah's Peshat track should say he learned it from Targum Onkelos; a Talmud volume's Pesak track
+should be closed.

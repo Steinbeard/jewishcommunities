@@ -1,4 +1,4 @@
-﻿# =====================================================================
+# =====================================================================
 # Learn Torah, the scheme -- the events. ADDED 2026-09-19. See common/
 # schemes/scheme_types/kehillah_study_torah_scheme.txt for the scheme
 # itself and common/scripted_effects/kehillah_library_effects.txt's own
@@ -37,6 +37,24 @@ kehillah_study_torah.0001 = {
 				trigger = { has_variable = kehillah_study_forbidden_result }
 				desc = kehillah_study_torah.0001.forbidden_desc
 			}
+            # An authored result takes precedence over every generic depth/reread paragraph.
+            triggered_desc = {
+                trigger = { kehillah_study_has_authored_result_trigger = yes }
+                desc = KEHILLAH_STUDY_AUTHORED_RESULT
+            }
+            # A first Read establishes the fundamentals, with no interpretation depth.
+            triggered_desc = {
+                trigger = { var:kehillah_study_torah_last_result ?= 1 kehillah_current_reading_core_trigger = yes }
+                desc = kehillah_study_fundamentals_success_desc
+            }
+            triggered_desc = {
+                trigger = { var:kehillah_study_torah_last_result ?= 0 kehillah_current_reading_core_trigger = yes }
+                desc = kehillah_study_fundamentals_failure_desc
+            }
+            triggered_desc = {
+                trigger = { var:kehillah_study_torah_last_result ?= 3 kehillah_current_tracks_open_trigger = yes }
+                desc = kehillah_study_track_failure_desc
+            }
 			# 2026-12-12: a step of depth on a core text (docs/spec/2026-12-12-mastery-depth-and-lineages.md).
 			triggered_desc = {
 				trigger = {
@@ -85,74 +103,41 @@ kehillah_study_torah.0001 = {
 			}
 			desc = kehillah_study_torah.0001.desc
 		}
-		# 2026-12-15 study rework (F3): how the course was read.
 		triggered_desc = {
-			trigger = {
-				has_variable = kehillah_study_torah_last_result
-				NOT = { has_variable = kehillah_study_choose_later }
-				NOT = { has_variable = kehillah_study_forbidden_result }
-			}
-			desc = {
-				first_valid = {
-					triggered_desc = {
-						trigger = { var:kehillah_study_chavrusa ?= { is_alive = yes } }
-						desc = kehillah_study_torah.0001.how_chavruta
-					}
-					triggered_desc = {
-						trigger = { has_character_modifier = kehillah_yeshiva_benches_modifier }
-						desc = kehillah_study_torah.0001.how_yeshiva
-					}
-					triggered_desc = {
-						trigger = { has_variable = kehillah_reading_visit_library }
-						desc = kehillah_study_torah.0001.how_visit
-					}
-					desc = kehillah_study_torah.0001.how_alone
-				}
-			}
+			trigger = { NOT = { kehillah_study_has_authored_result_trigger = yes } }
+			desc = KEHILLAH_STUDY_FINISHED_PEOPLE
 		}
 		triggered_desc = {
 			trigger = { has_variable = kehillah_study_learned_method }
 			desc = kehillah_reading_specialization_gained
 		}
-		# Talmud Torah honours the hours of a first mastery.
 		triggered_desc = {
-			trigger = {
-				var:kehillah_study_torah_last_result ?= 1
-				kehillah_talmud_torah_follower_trigger = yes
-			}
-			desc = kehillah_study_torah.0001.mastered_talmud_torah_honor
-		}
-		# 2026-11-24 (Daniel: a spark from study "wasn't communicated clearly"):
-		# what this reading did for writing -- a new idea, a competing one, or a
-		# commentary's craft.
-		triggered_desc = {
-			trigger = { has_variable = kehillah_spark_just_gained }
-			desc = kehillah_study_torah.0001.spark_gained
+			trigger = { has_variable = kehillah_study_depth_step has_variable = kehillah_study_finished_depth }
+			desc = KEHILLAH_STUDY_DEPTH_ATTAINED
 		}
 		triggered_desc = {
-			trigger = { has_variable = kehillah_spark_just_competing }
-			desc = kehillah_study_torah.0001.spark_competing
+			trigger = { has_variable = kehillah_study_depth_pioneered has_variable = kehillah_study_depth_step }
+			desc = KEHILLAH_STUDY_PIONEER_DESC
 		}
 		triggered_desc = {
-			trigger = { has_variable = kehillah_spark_just_craft }
-			desc = kehillah_study_torah.0001.spark_craft
+			trigger = { kehillah_study_pioneer_pending_trigger = yes kehillah_study_pioneer_slot_occupied_trigger = yes }
+			desc = KEHILLAH_STUDY_PIONEER_CONFLICT_DESC
+		}
+		triggered_desc = {
+			trigger = { has_variable = kehillah_study_finished_depth var:kehillah_study_finished_result ?= 0 }
+			desc = KEHILLAH_STUDY_DEPTH_ELUDED
 		}
 	}
+
+    widget = {
+        is_shown = { has_variable = kehillah_study_finished_work has_variable = kehillah_study_torah_last_result }
+        gui = "event_window_widget_kehillah_study_result"
+        container = "custom_widgets_container"
+    }
 	theme = faith
 
-	# 2026-11-24 (Daniel: "a link that opens up the spark UI"): a button under
-	# the text opens the Learning window on its Sparks tab.
-	widget = {
-		is_shown = {
-			OR = {
-				has_variable = kehillah_spark_just_gained
-				has_variable = kehillah_spark_just_competing
-			}
-		}
-		gui = "event_window_widget_kehillah_sparks"
-		container = "custom_widgets_container"
-	}
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -168,126 +153,107 @@ kehillah_study_torah.0001 = {
 		is_jewish_character_trigger = yes
 	}
 
-	# 2026-11-11 (Daniel: "We ought to fix this 'Next book' random chance flow ...
-	# offer one option of each genre that you haven't read, if you have one
-	# available, and also a 'come back later to choose' option"). The next book
-	# is no longer drawn at random behind one option. Re-resolve which library
-	# applies NOW (a moved capital or a relocated adventurer may mean different
-	# shelves; kehillah_study_torah_resolve_library_effect's header, common/
-	# scripted_effects/kehillah_library_effects.txt), then offer, per genre, one
-	# work it holds that the reader has not mastered (kehillah_study_torah_offer_
-	# effect, generated by scripts/kehillah_library_catalog.py). CHARACTER = root
-	# is safe: a character_event's root is the character throughout.
 	immediate = {
-		kehillah_study_torah_clear_offers_effect = yes
-		kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+		remove_variable = kehillah_study_read_opened
 		if = {
-			limit = {
-				exists = scope:kehillah_study_torah_library
-				# 2026-11-24: a reread is for canon (Foundational and up) only.
-				kehillah_study_torah_has_readable_work_trigger = { LIBRARY = scope:kehillah_study_torah_library }
-				kehillah_owns_any_torah_work_trigger = { LIBRARY = scope:kehillah_study_torah_library }
+			limit = { is_ai = no kehillah_study_pioneer_pending_trigger = yes NOT = { kehillah_study_pioneer_slot_occupied_trigger = yes } }
+			kehillah_study_pioneer_grant_effect = yes
+		}
+		if = {
+			limit = { var:kehillah_study_finished_kind ?= 1 var:kehillah_study_torah_last_result ?= 1 }
+			set_variable = kehillah_study_read_opened
+		}
+	}
+
+	option = {
+		name = KEHILLAH_STUDY_PIONEER_REPLACE
+		trigger = { is_ai = no kehillah_study_pioneer_pending_trigger = yes kehillah_study_pioneer_slot_occupied_trigger = yes }
+		kehillah_study_result_acknowledge_effect = yes
+		custom_tooltip = KEHILLAH_STUDY_PIONEER_REPLACE_TT
+		hidden_effect = {
+			kehillah_study_pioneer_grant_effect = yes
+			if = {
+				limit = { exists = scope:scheme has_variable = kehillah_study_current_work_id }
+				if = {
+					limit = { kehillah_visit_teacher_sets_book_trigger = yes }
+					trigger_event = kehillah_learn_torah_journey.0031
+				}
+				else = { trigger_event = kehillah_study_guidance.0001 }
 			}
-			kehillah_study_torah_offer_effect = { LIBRARY = scope:kehillah_study_torah_library }
+			else = { kehillah_study_close_result_course_effect = yes }
 		}
+		ai_chance = { base = 0 }
 	}
 
-	# One option per genre with an unmastered book on the shelf. Each names its
-	# book; its tooltip is that book's own "You take up X" line.
 	option = {
-		name = kehillah_study_torah.0001.genre_1
-		# 2026-11-24: what the reading gave, as effect lines.
-		kehillah_study_torah_rewards_tt_effect = yes
-		trigger = { has_variable = kehillah_study_offer_1 }
-		remove_variable = kehillah_study_choose_later
-		kehillah_study_torah_take_offer_effect = { GENRE = 1 }
-		kehillah_study_torah_clear_offers_effect = yes
-		ai_chance = { base = 10 }
-	}
-	option = {
-		name = kehillah_study_torah.0001.genre_2
-		# 2026-11-24: what the reading gave, as effect lines.
-		kehillah_study_torah_rewards_tt_effect = yes
-		trigger = { has_variable = kehillah_study_offer_2 }
-		remove_variable = kehillah_study_choose_later
-		kehillah_study_torah_take_offer_effect = { GENRE = 2 }
-		kehillah_study_torah_clear_offers_effect = yes
-		ai_chance = { base = 10 }
-	}
-	option = {
-		name = kehillah_study_torah.0001.genre_3
-		# 2026-11-24: what the reading gave, as effect lines.
-		kehillah_study_torah_rewards_tt_effect = yes
-		trigger = { has_variable = kehillah_study_offer_3 }
-		remove_variable = kehillah_study_choose_later
-		kehillah_study_torah_take_offer_effect = { GENRE = 3 }
-		kehillah_study_torah_clear_offers_effect = yes
-		ai_chance = { base = 10 }
-	}
-
-	# Every book on the shelf is mastered: read one again, drawn as before
-	# (the old picker, Tanakh and Talmud twice as likely).
-	option = {
-		name = kehillah_study_torah.0001.a
-		# 2026-11-24: what the reading gave, as effect lines.
-		kehillah_study_torah_rewards_tt_effect = yes
-		trigger = {
-			NOT = { has_variable = kehillah_study_offer_1 }
-			NOT = { has_variable = kehillah_study_offer_2 }
-			NOT = { has_variable = kehillah_study_offer_3 }
-			exists = scope:kehillah_study_torah_library
+		name = KEHILLAH_STUDY_RESULT_NEXT
+		trigger = { is_ai = no exists = scope:scheme has_variable = kehillah_study_current_work_id }
+		kehillah_study_result_acknowledge_effect = yes
+		if = { limit = { kehillah_study_pioneer_pending_trigger = yes } custom_tooltip = KEHILLAH_STUDY_PIONEER_KEEP_TT }
+		if = {
+			limit = { kehillah_visit_teacher_sets_book_trigger = yes }
+			trigger_event = kehillah_learn_torah_journey.0031
 		}
-		remove_variable = kehillah_study_choose_later
-		kehillah_study_torah_pick_next_work_effect = { LIBRARY = scope:kehillah_study_torah_library }
-		kehillah_study_torah_clear_offers_effect = yes
-		ai_chance = { base = 10 }
+		else = { trigger_event = kehillah_study_guidance.0001 }
+		ai_chance = { base = 0 }
 	}
 
-	# 2026-12-16 (Daniel): on a Yeshiva Visit, the shelves above are this
-	# house's; or he takes his leave, which ends the visit and the course.
+	option = {
+		name = KEHILLAH_STUDY_RESULT_CLOSE
+		trigger = { is_ai = no }
+		kehillah_study_result_acknowledge_effect = yes
+		if = { limit = { kehillah_study_pioneer_pending_trigger = yes } custom_tooltip = KEHILLAH_STUDY_PIONEER_KEEP_TT }
+		hidden_effect = { kehillah_study_close_result_course_effect = yes }
+		ai_chance = { base = 0 }
+	}
+
 	option = {
 		name = kehillah_study_torah.0001.go_home
-		trigger = {
-			has_character_modifier = kehillah_visit_study_modifier
-			exists = involved_activity
-		}
-		kehillah_study_torah_rewards_tt_effect = yes
-		remove_variable = kehillah_study_current_work_id
-		remove_variable = kehillah_study_choose_later
-		kehillah_study_torah_clear_offers_effect = yes
-		scope:scheme = { end_scheme = yes }
+		trigger = { is_ai = no has_character_modifier = kehillah_visit_study_modifier exists = involved_activity }
+		kehillah_study_result_acknowledge_effect = yes
+		if = { limit = { kehillah_study_pioneer_pending_trigger = yes } custom_tooltip = KEHILLAH_STUDY_PIONEER_KEEP_TT }
 		custom_tooltip = kehillah_study_torah.0001.go_home_tt
+		hidden_effect = { kehillah_study_close_result_course_effect = yes }
 		involved_activity = { progress_activity_phase_after = { days = 1 } }
 		ai_chance = { base = 0 }
 	}
 
-	# Choose later ends this course rather than leaving a targetless scheme in
-	# the Personal Schemes panel. A shelf selection begins a named course later.
 	option = {
-		name = kehillah_study_torah.0001.later
-		# 2026-12-16 (live test): on a visit, "Take your leave" instead.
-		trigger = { NOT = { has_character_modifier = kehillah_visit_study_modifier } }
-
-		# 2026-11-24: what the reading gave, as effect lines.
-		kehillah_study_torah_rewards_tt_effect = yes
-		remove_variable = kehillah_study_current_work_id
-		remove_variable = kehillah_study_choose_later
-		kehillah_study_torah_clear_offers_effect = yes
-		scope:scheme = { end_scheme = yes }
-		custom_tooltip = kehillah_study_torah.0001.later_tt
-		ai_chance = { base = 0 }
-	}
-	after = {
-		remove_variable = kehillah_study_learned_method
-		if = {
-			limit = {
-				is_ai = no
-				has_variable = kehillah_study_current_work_id
-				kehillah_current_reading_has_choice_trigger = yes
+		name = KEHILLAH_STUDY_RESULT_NEXT
+		trigger = { is_ai = yes }
+		hidden_effect = {
+			if = {
+				limit = { kehillah_visit_teacher_sets_book_trigger = yes }
+				trigger_event = kehillah_learn_torah_journey.0031
 			}
-			kehillah_study_open_course_effect = yes # 2026-12-15: offers a chavruta first (kehillah_chavruta_effects.txt)
+			else = {
+				kehillah_study_torah_clear_offers_effect = yes
+				kehillah_study_prepare_continuation_effect = yes
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_variable = kehillah_study_continue_method }
+							has_variable = kehillah_study_forbidden_result
+						}
+					}
+					remove_variable = kehillah_study_current_work_id
+					kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+					if = {
+						limit = { exists = scope:kehillah_study_torah_library }
+						kehillah_study_torah_pick_next_work_effect = { LIBRARY = scope:kehillah_study_torah_library }
+						kehillah_study_sync_current_work_effect = yes
+					}
+				}
+				if = {
+					limit = { NOT = { has_variable = kehillah_study_current_work_id } }
+					kehillah_study_close_result_course_effect = yes
+				}
+			}
 		}
+		ai_chance = { base = 100 }
 	}
+
+	after = { remove_variable = kehillah_study_learned_method kehillah_study_pioneer_clear_effect = yes }
 }
 
 # ---------------------------------------------------------------------
@@ -299,6 +265,7 @@ kehillah_study_torah.0002 = {
 	title = kehillah_study_torah.0002.t
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -309,27 +276,30 @@ kehillah_study_torah.0002 = {
 	# the first 22 works by ID and fall back to the Kuzari, so every work added to
 	# the catalog later -- the Torah itself among them -- opened as the Kuzari.
 	desc = {
+		desc = KEHILLAH_STUDY_OPENING_CONTEXT
 		desc = kehillah_study_torah.0002.desc
+        triggered_desc = {
+            trigger = { kehillah_current_first_read_trigger = yes kehillah_current_reading_core_trigger = yes }
+            desc = kehillah_study_fundamentals_opening_desc
+        }
 		triggered_desc = {
-			trigger = { kehillah_current_talmud_unguided_trigger = yes } # 2026-12-15: the passage letter is open to any reader, not only a leader
-			desc = kehillah_reading_sheelah_hint
+			trigger = {
+				kehillah_current_tracks_open_trigger = yes
+				kehillah_current_reading_has_any_trigger = yes
+			}
+			desc = kehillah_reading_choose_prompt
 		}
 		# 2026-12-13: a core text with no reading open offers no study
 		# (docs/spec/2026-12-10-reading-traditions.md, line 141).
 		triggered_desc = {
 			trigger = {
-				kehillah_current_reading_core_trigger = yes
+				kehillah_current_tracks_open_trigger = yes
 				kehillah_current_reading_has_any_trigger = no
 			}
 			desc = kehillah_reading_no_open_reading
 		}
-		triggered_desc = {
-			trigger = {
-				exists = scope:kehillah_study_chavrusa_candidate
-				kehillah_current_reading_has_any_trigger = yes
-			}
-			desc = kehillah_reading_partner_ready
-		}
+		desc = KEHILLAH_STUDY_OPEN_PEOPLE
+
 	}
 
 	# BROADENED 2026-09-19, same-day follow-up -- see kehillah_study_torah.
@@ -338,27 +308,27 @@ kehillah_study_torah.0002 = {
 		is_jewish_character_trigger = yes
 	}
 	immediate = {
+        kehillah_study_ensure_moshe_nickname_effect = yes
+        kehillah_study_sync_current_work_effect = yes
 		remove_variable = kehillah_study_chavrusa
 		remove_variable = kehillah_study_method
 		remove_variable = kehillah_study_method_work
-		# 2026-12-15 (Daniel: the partner was "super random and janky"): the partner you chose
-		# (kehillah_chavruta_effects.txt); without one, a Dayyan on Learn in Chavruta (2026-11-25).
-		# No one is picked at random any more.
-		kehillah_chavruta_check_effect = yes
-		if = {
-			limit = { exists = var:kehillah_chavruta_partner }
-			var:kehillah_chavruta_partner = { save_scope_as = kehillah_study_chavrusa_candidate }
-		}
-		else_if = {
-			limit = {
-				cp:councillor_court_chaplain ?= {
-					is_performing_council_task = task_kehillah_learn_chavruta
-					is_adult = yes
-					is_imprisoned = no
-				}
-			}
-			cp:councillor_court_chaplain = { save_scope_as = kehillah_study_chavrusa_candidate }
-		}
+        remove_variable = kehillah_study_open_partner
+        remove_variable = kehillah_study_open_teacher
+        save_scope_as = kehillah_open_reader
+        every_scheme = {
+            limit = { scheme_type = kehillah_study_torah }
+            random_scheme_agent_slot = {
+                limit = { is_agent_slot_type = kehillah_agent_chavruta is_filled = yes }
+                slot_character = { save_scope_as = kehillah_study_chavrusa_candidate }
+                scope:kehillah_open_reader = { set_variable = { name = kehillah_study_open_partner value = scope:kehillah_study_chavrusa_candidate } }
+            }
+            random_scheme_agent_slot = {
+                limit = { is_agent_slot_type = kehillah_agent_teacher is_filled = yes }
+                slot_character = { save_scope_as = kehillah_open_teacher }
+                scope:kehillah_open_reader = { set_variable = { name = kehillah_study_open_teacher value = scope:kehillah_open_teacher } }
+            }
+        }
 		# 2026-12-10: each option shows its own odds.
 		kehillah_reading_preview_methods_effect = yes
 	}
@@ -463,28 +433,20 @@ kehillah_study_torah.0002 = {
 				kehillah_current_tracks_open_trigger = no
 			}
 		}
+        custom_tooltip = KEHILLAH_STUDY_READ_BEGIN
+        flavor = KEHILLAH_STUDY_READ_DETAILS
+
 		if = {
-			limit = { kehillah_current_reading_core_trigger = yes }
-			custom_tooltip = kehillah_reading_option_first_read
-		}
-		else_if = {
-			limit = { kehillah_current_reading_has_any_trigger = yes }
-			custom_tooltip = kehillah_reading_option_lesser_read
-		}
-		else = {
-			custom_tooltip = kehillah_reading_option_plain_read
-		}
-		if = {
-			limit = { exists = scope:kehillah_study_chavrusa_candidate }
+			limit = { exists = var:kehillah_study_open_partner }
 			set_variable = { name = kehillah_study_chavrusa value = scope:kehillah_study_chavrusa_candidate }
 			custom_tooltip = kehillah_reading_study_with_partner
 		}
 		if = {
 			limit = { kehillah_current_first_read_trigger = yes }
-			custom_tooltip = kehillah_reading_option_first_read_short
 			hidden_effect = {
 				every_scheme = {
 					type = kehillah_study_torah
+					reset_scheme_progress = yes
 					add_scheme_progress = {
 						value = scheme_phase_duration
 						multiply = kehillah_study_first_read_head_start
@@ -502,7 +464,10 @@ kehillah_study_torah.0002 = {
 		trigger = { is_ai = no }
 		if = {
 			limit = { var:kehillah_study_opening_paid ?= 1 }
-			add_piety = kehillah_learn_torah_piety_cost
+			custom_description_no_bullet = {
+                text = KEHILLAH_STUDY_OPENING_REFUND
+                add_piety = kehillah_learn_torah_piety_cost
+            }
 		}
 		remove_variable = kehillah_study_current_work_id
 		remove_variable = kehillah_study_choose_later
@@ -512,7 +477,7 @@ kehillah_study_torah.0002 = {
 			type = kehillah_study_torah
 			end_scheme = yes
 		}
-		custom_tooltip = kehillah_study_torah.0002.never_mind_tt
+		flavor = kehillah_study_torah.0002.never_mind_tt
 		ai_chance = { base = 0 }
 	}
 
@@ -530,6 +495,7 @@ kehillah_study_torah.0003 = {
 	title = kehillah_study_torah.0003.t
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -582,6 +548,7 @@ kehillah_study_torah.0004 = {
 	title = kehillah_study_torah.0004.t
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -652,6 +619,7 @@ kehillah_study_torah.0005 = {
 	desc = kehillah_study_torah.0005.desc
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -689,6 +657,7 @@ kehillah_study_torah.0006 = {
 	desc = kehillah_study_torah.0006.desc
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -728,6 +697,7 @@ kehillah_study_torah.0007 = {
 	desc = kehillah_study_torah.0007.desc
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -778,6 +748,7 @@ kehillah_study_torah.0008 = {
 	desc = kehillah_study_torah.0008.desc
 	theme = faith
 
+	override_background = { reference = gdp_jewish_temple }
 	left_portrait = {
 		character = root
 		animation = thinking
@@ -798,4 +769,89 @@ kehillah_study_torah.0008 = {
 		remove_variable = kehillah_study_pending_work_id
 		remove_variable = kehillah_study_pending_library
 	}
+}
+
+# A preparation pause closes the finished scheme without spending or acquiring anything.
+kehillah_study_torah.0009 = {
+    type = character_event
+    title = KEHILLAH_STUDY_PREPARE_TITLE
+    desc = KEHILLAH_STUDY_PREPARE_DESC
+    theme = learning
+    override_background = { reference = gdp_jewish_temple }
+    left_portrait = { character = root animation = thinking }
+    trigger = { has_variable = kehillah_study_deferred_work }
+    widget = { gui = "event_window_widget_kehillah_study_prepare" container = "custom_widgets_container" }
+    option = { name = KEHILLAH_STUDY_PREPARE_CLOSE }
+}
+
+# Focused next-book chooser: two explained recommendations, preparation, and back.
+kehillah_study_torah.0010 = {
+    type = character_event
+    title = KEHILLAH_STUDY_ALTERNATIVES_TITLE
+    theme = learning
+    override_background = { reference = gdp_jewish_temple }
+    left_portrait = { character = root animation = thinking }
+    desc = {
+        desc = KEHILLAH_STUDY_ALTERNATIVES_DESC
+        triggered_desc = { trigger = { OR = { var:kehillah_study_offer_primary ?= 1 var:kehillah_study_offer_secondary ?= 1 } } desc = KEHILLAH_STUDY_OFFER_CONTEXT_1 }
+        triggered_desc = { trigger = { OR = { var:kehillah_study_offer_primary ?= 2 var:kehillah_study_offer_secondary ?= 2 } } desc = KEHILLAH_STUDY_OFFER_CONTEXT_2 }
+        triggered_desc = { trigger = { OR = { var:kehillah_study_offer_primary ?= 3 var:kehillah_study_offer_secondary ?= 3 } } desc = KEHILLAH_STUDY_OFFER_CONTEXT_3 }
+    }
+    immediate = { kehillah_study_select_alternatives_effect = yes }
+    option = {
+        name = KEHILLAH_STUDY_PREPARE
+        trigger = { is_ai = no has_variable = kehillah_study_current_work_id }
+        custom_tooltip = KEHILLAH_STUDY_PREPARE_TT
+        kehillah_study_defer_effect = yes
+        ai_chance = { base = 0 }
+    }
+	option = {
+		name = KEHILLAH_STUDY_OFFER_ACTION_1
+		# 2026-11-24: what the reading gave, as effect lines.
+		trigger = { OR = { var:kehillah_study_offer_primary ?= 1 var:kehillah_study_offer_secondary ?= 1 } }
+		remove_variable = kehillah_study_choose_later
+		custom_tooltip = KEHILLAH_STUDY_OFFER_1_TT
+		hidden_effect = { kehillah_study_torah_take_offer_effect = { GENRE = 1 } }
+		kehillah_study_torah_clear_offers_effect = yes
+		set_variable = kehillah_study_alternative_selected
+        remove_variable = kehillah_study_choosing_alternative
+        ai_chance = { base = 10 }
+	}
+	option = {
+		name = KEHILLAH_STUDY_OFFER_ACTION_2
+		# 2026-11-24: what the reading gave, as effect lines.
+		trigger = { OR = { var:kehillah_study_offer_primary ?= 2 var:kehillah_study_offer_secondary ?= 2 } }
+		remove_variable = kehillah_study_choose_later
+		custom_tooltip = KEHILLAH_STUDY_OFFER_2_TT
+		hidden_effect = { kehillah_study_torah_take_offer_effect = { GENRE = 2 } }
+		kehillah_study_torah_clear_offers_effect = yes
+		set_variable = kehillah_study_alternative_selected
+        remove_variable = kehillah_study_choosing_alternative
+        ai_chance = { base = 10 }
+	}
+	option = {
+		name = KEHILLAH_STUDY_OFFER_ACTION_3
+		# 2026-11-24: what the reading gave, as effect lines.
+		trigger = { OR = { var:kehillah_study_offer_primary ?= 3 var:kehillah_study_offer_secondary ?= 3 } }
+		remove_variable = kehillah_study_choose_later
+		custom_tooltip = KEHILLAH_STUDY_OFFER_3_TT
+		hidden_effect = { kehillah_study_torah_take_offer_effect = { GENRE = 3 } }
+		kehillah_study_torah_clear_offers_effect = yes
+		set_variable = kehillah_study_alternative_selected
+        remove_variable = kehillah_study_choosing_alternative
+        ai_chance = { base = 10 }
+	}
+    option = {
+        name = KEHILLAH_STUDY_ALTERNATIVES_BACK
+        remove_variable = kehillah_study_choosing_alternative
+        trigger_event = kehillah_study_guidance.0001
+        ai_chance = { base = 0 }
+    }
+    after = {
+        if = {
+            limit = { has_variable = kehillah_study_alternative_selected has_variable = kehillah_study_current_work_id }
+            remove_variable = kehillah_study_alternative_selected
+            kehillah_study_open_course_effect = yes
+        }
+    }
 }

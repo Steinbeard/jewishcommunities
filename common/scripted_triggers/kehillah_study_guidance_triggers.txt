@@ -1,0 +1,54 @@
+kehillah_study_guidance_current_available_trigger = {
+	exists = scope:scheme
+	has_variable = kehillah_study_current_work_id
+	scope:kehillah_study_torah_library ?= {
+		NOT = { has_variable = kehillah_library_sealed }
+		is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_study_current_work }
+	}
+}
+
+kehillah_study_guidance_has_eligible_rosh_trigger = {
+	kehillah_has_yeshiva_trigger = yes
+	employs_court_position = rosh_yeshiva_kehillah_position
+	court_position:rosh_yeshiva_kehillah_position ?= {
+		NOT = { this = root }
+		kehillah_study_teacher_eligible_trigger = yes
+	}
+}
+
+kehillah_study_guidance_host_helps_trigger = {
+	trigger_if = {
+		limit = { kehillah_study_guidance_has_eligible_rosh_trigger = yes }
+		court_position:rosh_yeshiva_kehillah_position ?= { kehillah_study_guidance_teacher_depth_trigger = yes }
+	}
+	trigger_else = {
+		NOT = { this = root }
+		kehillah_study_teacher_eligible_trigger = yes
+		kehillah_study_guidance_teacher_depth_trigger = yes
+	}
+}
+
+kehillah_study_guidance_destination_trigger = {
+	NOT = { this = root.primary_title }
+	NOT = { this = scope:kehillah_study_torah_library }
+	NOT = { has_variable = kehillah_library_sealed }
+	is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_study_finished_work }
+	OR = {
+		kehillah_journey_landed_library_trigger = yes
+		holder ?= { government_has_flag = government_is_kehillah domicile ?= { exists = domicile_location } }
+	}
+}
+
+kehillah_study_guidance_visit_available_trigger = {
+	kehillah_journey_can_plan_trigger = yes
+	is_travelling = no
+	NOT = { exists = involved_activity }
+	scope:kehillah_guidance_destination ?= { kehillah_study_guidance_destination_trigger = yes }
+	scope:kehillah_guidance_teacher ?= { kehillah_study_teacher_eligible_trigger = yes }
+}
+
+kehillah_study_guidance_request_available_trigger = {
+	has_variable = kehillah_study_guidance_request
+	kehillah_bm_can_request_trigger = yes
+	kehillah_communal_funds_value >= kehillah_bc_search_fee
+}

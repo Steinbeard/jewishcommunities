@@ -74,6 +74,7 @@ kehillah_depth_step_effect = {
 			change_variable = { name = kehillah_steps_taught add = 1 }
 		}
 		else = { set_variable = { name = kehillah_steps_taught value = 1 } }
+		kehillah_school_record_teaching_effect = { W = $W$ M = $M$ }
 		# The student goes further than his rebbe.
 		if = {
 			limit = {
@@ -90,11 +91,17 @@ kehillah_depth_step_effect = {
 		}
 	}
 
-	# Past the deepest anyone in his rite has gone: the rite's frontier moves.
+	if = { limit = { exists = rite } rite = { kehillah_depth_remember_frontier_effect = { W = $W$ M = $M$ } } }
+	# A meaningful new all-time record creates an opportunity to write.
 	if = {
 		limit = {
 			exists = rite
+			scope:kehillah_depth_new >= 3
 			scope:kehillah_depth_new > kehillah_reading_$W$_$M$_frontier
+			OR = {
+				NOT = { rite = { has_variable = kehillah_record_$W$_$M$ } }
+				scope:kehillah_depth_new > rite.var:kehillah_record_$W$_$M$
+			}
 		}
 		save_scope_as = kehillah_depth_pioneer
 		rite = {
@@ -103,36 +110,44 @@ kehillah_depth_step_effect = {
 			set_variable = { name = kehillah_frontier_holder_$W$_$M$ value = scope:kehillah_depth_pioneer }
 		}
 		set_variable = { name = kehillah_depth_first_$W$_$M$ value = scope:kehillah_depth_new }
+		# 2026-12-17: the completion event says so (cleared with kehillah_study_depth_step).
+		set_variable = kehillah_study_depth_pioneered
 		# 2026-12-14 (Learning window): every depth he was first to reach, one decimal digit
 		# each (units = depth 1), for the gold pips (kehillah_learn_pioneer_<w>_<n>).
 		if = {
 			limit = { NOT = { has_variable = kehillah_depth_pioneer_$W$_$M$ } }
 			set_variable = { name = kehillah_depth_pioneer_$W$_$M$ value = 0 }
 		}
-		if = { limit = { scope:kehillah_depth_new = 1 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 1 } }
-		else_if = { limit = { scope:kehillah_depth_new = 2 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 10 } }
-		else_if = { limit = { scope:kehillah_depth_new = 3 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 100 } }
+		if = { limit = { scope:kehillah_depth_new = 3 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 100 } }
 		else_if = { limit = { scope:kehillah_depth_new = 4 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 1000 } }
 		else_if = { limit = { scope:kehillah_depth_new = 5 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 10000 } }
-		# He founds a school of his own.
-		set_variable = { name = kehillah_school value = this }
+		# A new interpretation creates a writing opportunity, not a school.
 		if = {
 			limit = { always = $REPORT$ is_ai = no }
 			set_variable = { name = kehillah_reading_pioneer_offer value = $ID$ days = 60 }
 			set_variable = { name = kehillah_reading_pioneer_work value = flag:$W$ days = 60 }
-			trigger_event = { id = kehillah_depth.0001 days = 3 }
+			# The study completion resolves this offer before the next course.
 		}
 		else = {
-			# An AI scholar takes up the pen without being asked.
-			set_variable = { name = kehillah_reading_pioneer value = $ID$ }
+			# AI and silent yeshiva study have no completion choice.
+			set_variable = { name = kehillah_reading_pioneer_offer value = $ID$ }
+			set_variable = { name = kehillah_reading_pioneer_work value = flag:$W$ }
+			if = {
+				limit = { kehillah_depth_pioneer_can_write_trigger = yes OR = { is_ai = yes NOT = { kehillah_study_pioneer_slot_occupied_trigger = yes } } }
+				kehillah_study_pioneer_grant_effect = yes
+			}
+			kehillah_study_pioneer_clear_effect = yes
 		}
 	}
+	if = { limit = { exists = rite } kehillah_depth_raise_frontier_effect = { W = $W$ M = $M$ } }
 	# 2026-12-14 study rework, stage 3 (E): completing a track, as deep as this book goes
 	# in his rite, is a siyum: medium prestige, and a toast for a player.
 	if = {
 		limit = { scope:kehillah_depth_new >= kehillah_reading_$W$_max_depth }
+		set_variable = kehillah_study_depth_siyum
 		if = {
 			limit = { always = $REPORT$ is_ai = no }
+			save_scope_value_as = { name = kehillah_siyum_work value = flag:$W$ }
 			send_interface_toast = {
 				type = event_toast_text_and_effect_good
 				title = kehillah_depth_siyum_t
@@ -153,6 +168,10 @@ kehillah_depth_raise_frontier_effect = {
 	save_scope_as = kehillah_depth_holder
 	rite = {
 		if = {
+			limit = { OR = { NOT = { has_variable = kehillah_living_$W$_$M$ } var:kehillah_living_$W$_$M$ < scope:kehillah_depth_master } }
+			set_variable = { name = kehillah_living_$W$_$M$ value = scope:kehillah_depth_master }
+		}
+		if = {
 			limit = {
 				OR = {
 					NOT = { has_variable = kehillah_frontier_$W$_$M$ }
@@ -162,7 +181,39 @@ kehillah_depth_raise_frontier_effect = {
 			set_variable = { name = kehillah_frontier_$W$_$M$ value = scope:kehillah_depth_master }
 			set_variable = { name = kehillah_frontier_holder_$W$_$M$ value = scope:kehillah_depth_holder }
 		}
+		kehillah_depth_remember_frontier_effect = { W = $W$ M = $M$ }
 	}
+}
+
+# Rite scope. Record the greatest known depth without ever lowering it.
+kehillah_depth_remember_frontier_effect = {
+	if = {
+		limit = { has_variable = kehillah_frontier_$W$_$M$ OR = { NOT = { has_variable = kehillah_record_$W$_$M$ } var:kehillah_record_$W$_$M$ < var:kehillah_frontier_$W$_$M$ } }
+		set_variable = { name = kehillah_record_$W$_$M$ value = var:kehillah_frontier_$W$_$M$ }
+	}
+}
+
+# Rite scope. Rebuild knowledge from accepted written sources, independently of living scholars.
+kehillah_depth_reset_one_frontier_effect = {
+	kehillah_depth_remember_frontier_effect = { W = $W$ M = $M$ }
+	set_variable = { name = kehillah_established_$W$_$M$ value = kehillah_depth_frontier_base_$W$_$M$ }
+	set_variable = { name = kehillah_frontier_$W$_$M$ value = var:kehillah_established_$W$_$M$ }
+	set_variable = { name = kehillah_living_$W$_$M$ value = 0 }
+	remove_variable = kehillah_frontier_holder_$W$_$M$
+	kehillah_depth_remember_frontier_effect = { W = $W$ M = $M$ }
+}
+
+# Rite scope. An accepted, extant original commentary adds to its written tradition.
+kehillah_depth_accept_written_frontier_effect = {
+	if = {
+		limit = { global_var:kehillah_wk_$SLOT$_guide_depth > var:kehillah_established_$W$_$M$ }
+		set_variable = { name = kehillah_established_$W$_$M$ value = global_var:kehillah_wk_$SLOT$_guide_depth }
+	}
+	if = {
+		limit = { var:kehillah_established_$W$_$M$ > var:kehillah_frontier_$W$_$M$ }
+		set_variable = { name = kehillah_frontier_$W$_$M$ value = var:kehillah_established_$W$_$M$ }
+	}
+	kehillah_depth_remember_frontier_effect = { W = $W$ M = $M$ }
 }
 
 # ---- Commentaries written in play (spec section 6) ----
@@ -174,16 +225,7 @@ kehillah_depth_written_guide_store_effect = {
 		value = { value = kehillah_reading_$W$_$M$_depth min = 1 }
 	}
 	set_global_variable = { name = kehillah_wk_$SLOT$_guide_quality value = kehillah_depth_written_guide_quality }
-	# The deepest written commentary on W/M sets a floor under every frontier.
-	if = {
-		limit = {
-			OR = {
-				NOT = { has_global_variable = kehillah_wguide_depth_$W$_$M$ }
-				global_var:kehillah_wguide_depth_$W$_$M$ < global_var:kehillah_wk_$SLOT$_guide_depth
-			}
-		}
-		set_global_variable = { name = kehillah_wguide_depth_$W$_$M$ value = global_var:kehillah_wk_$SLOT$_guide_depth }
-	}
+
 }
 
 # Reader scope: he has mastered the written commentary $SLOT$ on W/M. He keeps
@@ -323,6 +365,7 @@ kehillah_depth_seed_effect = {
 		limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:$W$ } } }
 		add_to_variable_list = { name = kehillah_mastered_works target = flag:$W$ }
 	}
+	if = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastery_typed_first_works target = flag:$W$ } } } add_to_variable_list = { name = kehillah_mastery_typed_first_works target = flag:$W$ } }
 	kehillah_reading_learn_effect = { M = $M$ WORK = $W$ }
 	if = {
 		limit = {
@@ -341,14 +384,17 @@ kehillah_depth_seed_effect = {
 
 # The Rhineland in 1066 (docs/scenarios/worms-1066.md). Rashi, about 26, has
 # studied at Mainz and Worms: Torah with midrash, the beginnings of its plain
-# sense, and Nashim. His teachers are the deepest readers of their day there.
+# sense, and Nashim. 2026-12-18 (Daniel): Peshat is no base reading of Ashkenaz, so
+# he learned it from Targum Onkelos, which he has read. His teachers are the deepest readers of their day there.
 kehillah_depth_seed_rhineland_effect = {
 	character:9000201 ?= {
 		if = {
 			limit = { is_alive = yes }
-			kehillah_depth_seed_effect = { W = work_tanakh_torah M = midrash D = 2 }
-			kehillah_depth_seed_effect = { W = work_tanakh_torah M = pshat D = 1 }
-			kehillah_depth_seed_effect = { W = work_bavli_nashim M = iyyun D = 2 }
+			kehillah_depth_background_track_effect = { W = work_tanakh_torah M = midrash D = 2 TRACK = parshanut }
+			kehillah_depth_seed_effect = { W = work_targum_onkelos M = pshat D = 1 }
+			kehillah_reading_note_source_effect = { ID = 2 KIND = book SOURCE = flag:work_targum_onkelos }
+			kehillah_depth_background_track_effect = { W = work_tanakh_torah M = pshat D = 1 TRACK = parshanut }
+			kehillah_depth_background_track_effect = { W = work_bavli_nashim M = iyyun D = 2 TRACK = talmudics }
 		}
 	}
 	character:9000002 ?= { kehillah_depth_seed_rhineland_teacher_effect = yes }
@@ -398,20 +444,16 @@ kehillah_depth_seed_rhineland_effect = {
 			}
 		}
 	}
-	kehillah_depth_update_frontiers_effect = yes
 }
 
 kehillah_depth_seed_rhineland_teacher_effect = {
 	if = {
 		limit = { is_alive = yes }
-		kehillah_depth_seed_effect = { W = work_bavli_moed M = iyyun D = 3 }
-		kehillah_depth_seed_effect = { W = work_bavli_nashim M = iyyun D = 3 }
-		kehillah_depth_seed_effect = { W = work_bavli_nezikin M = iyyun D = 3 }
-		kehillah_depth_seed_effect = { W = work_tanakh_torah M = midrash D = 3 }
-		if = {
-			limit = { NOT = { exists = var:kehillah_school } }
-			set_variable = { name = kehillah_school value = this }
-		}
+		kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 3 TRACK = talmudics }
+		kehillah_depth_background_track_effect = { W = work_bavli_nashim M = iyyun D = 3 TRACK = talmudics }
+		kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = iyyun D = 3 TRACK = talmudics }
+		kehillah_depth_background_track_effect = { W = work_tanakh_torah M = midrash D = 3 TRACK = parshanut }
+		kehillah_depth_background_track_effect = { W = work_tanakh_torah M = pshat D = 3 TRACK = parshanut }
 	}
 }
 

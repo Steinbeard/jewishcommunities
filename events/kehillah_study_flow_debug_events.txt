@@ -1,0 +1,70 @@
+﻿namespace = kehillah_study_flow_debug
+
+# Console only: derived preview state changes; no reward, progress, or success roll.
+# Run after a completed-course result is open, then repeat to check stability.
+kehillah_study_flow_debug.1 = {
+    type = character_event
+    hidden = yes
+    immediate = {
+        if = {
+            limit = { has_variable = kehillah_study_finished_work has_variable = kehillah_study_current_work_id }
+            debug_log = "STUDY FLOW before work=[ROOT.Char.Custom('KehillahStudyCurrentWorkName')] method=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_current_method')]"
+            kehillah_study_prepare_continuation_effect = yes
+            debug_log = "STUDY FLOW completed=[ROOT.Char.Custom('KehillahStudyFinishedWorkName')] result=[ROOT.Char.Custom('KehillahStudyFinishedGoal')] people=[ROOT.Char.Custom('KehillahStudyFinishedParticipants')]"
+            if = {
+                limit = { has_variable = kehillah_study_continue_method }
+                debug_log = "STUDY FLOW next=[ROOT.Char.Custom('KehillahStudyNextMethod')] depth=[ROOT.Char.MakeScope.ScriptValue('kehillah_study_next_target')] chance=[ROOT.Char.MakeScope.Var('kehillah_study_continue_chance').GetValue]"
+            }
+            else = { debug_log = "STUDY FLOW no eligible deeper course" }
+            debug_log = "STUDY FLOW after work=[ROOT.Char.Custom('KehillahStudyCurrentWorkName')] method=[ROOT.Char.MakeScope.ScriptValue('kehillah_reading_current_method')]"
+        }
+        else = { debug_log = "STUDY FLOW open a completed-course result first" }
+    }
+}
+
+# Console only. Inspect the snapshot before choosing a result response.
+kehillah_study_flow_debug.2 = {
+    type = character_event
+    hidden = yes
+    immediate = {
+        if = {
+            limit = { has_variable = kehillah_study_finished_depth has_variable = kehillah_study_finished_result }
+            debug_log = "STUDY RESULT work=[ROOT.Char.Custom('KehillahStudyFinishedWorkName')] method=[ROOT.Char.MakeScope.Var('kehillah_study_finished_method').GetValue] tier=[ROOT.Char.MakeScope.Var('kehillah_study_finished_depth').GetValue] passed=[ROOT.Char.MakeScope.Var('kehillah_study_finished_result').GetValue]"
+            debug_log = "STUDY RESULT passage=[ROOT.Char.Custom('KehillahTorahBreakthrough')][ROOT.Char.Custom('KehillahCoreBreakthrough')]"
+        }
+        else = { debug_log = "STUDY RESULT no attempted mastery tier in the last completed course" }
+    }
+}
+
+# Console only: reconstruct written/living knowledge without altering personal mastery.
+kehillah_study_flow_debug.3 = {
+    type = character_event
+    hidden = yes
+    immediate = {
+        kehillah_depth_update_frontiers_effect = yes
+        rite ?= {
+            debug_log = "TORAH PESHAT established=[ROOT.Char.GetRite.MakeScope.Var('kehillah_established_work_tanakh_torah_pshat').GetValue] living=[ROOT.Char.GetRite.MakeScope.Var('kehillah_living_work_tanakh_torah_pshat').GetValue] historic=[ROOT.Char.GetRite.MakeScope.Var('kehillah_record_work_tanakh_torah_pshat').GetValue]"
+        }
+    }
+}
+
+# Console only: read the current pioneer result and one teaching-school track.
+kehillah_study_flow_debug.4 = {
+    type = character_event
+    hidden = yes
+    immediate = {
+        if = { limit = { has_variable = kehillah_study_depth_pioneered } debug_log = "PIONEER new frontier" }
+        if = { limit = { kehillah_study_pioneer_pending_trigger = yes } debug_log = "PIONEER pending" }
+        if = { limit = { kehillah_study_pioneer_slot_occupied_trigger = yes } debug_log = "PIONEER occupied" }
+        if = { limit = { has_variable = kehillah_study_pioneer_granted } debug_log = "PIONEER granted" }
+        if = {
+            limit = { has_variable = kehillah_spark_parshanut_pioneer_reading }
+            debug_log = "PIONEER reading on Parshanut Spark=[ROOT.Char.MakeScope.Var('kehillah_spark_parshanut_pioneer_reading').GetValue]"
+        }
+        if = {
+            limit = { has_variable = kehillah_school_taught_count_work_tanakh_torah_pshat }
+            debug_log = "PIONEER Torah Peshat students=[ROOT.Char.MakeScope.Var('kehillah_school_taught_count_work_tanakh_torah_pshat').GetValue]"
+        }
+        if = { limit = { var:kehillah_school ?= this } debug_log = "PIONEER owns school" }
+    }
+}

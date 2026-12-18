@@ -33,6 +33,28 @@ class OneVisit(unittest.TestCase):
             self.assertTrue((ROOT / 'gfx/interface/illustrations/activity_types' / (name + '.dds')).exists())
             self.assertTrue((ROOT / 'gfx/interface/icons/activity_types' / (name + '_icon.dds')).exists())
 
+    def test_map_preview_is_specific_to_the_purpose(self):
+        description = block(source(ACT), '\tprovince_description')
+        for label in ('term', 'knowledge'):
+            self.assertIn('kehillah_visit_pin_' + label, description)
+        preview = source('common/scripted_guis/kehillah_yeshiva_visit_preview_gui.txt')
+        for label in ('teacher', 'planned_work', 'two_works'):
+            self.assertIn('kehillah_visit_pin_' + label, preview)
+        self.assertIn('kehillah_visit_select_readings_effect', preview)
+
+    def test_a_teacher_can_make_a_destination_worth_visiting(self):
+        triggers = source('common/scripted_triggers/kehillah_library_journey_triggers.txt')
+        for key in ('kehillah_visit_book_location_trigger', 'kehillah_visit_book_anywhere_trigger'):
+            route = block(triggers, key)
+            self.assertIn('kehillah_visit_house_has_new_teacher_trigger', route)
+            self.assertIn('kehillah_journey_library_has_unmastered_trigger', route)
+        teacher = block(triggers, 'kehillah_visit_new_teacher_trigger')
+        self.assertIn('NOT = { has_relation_kehillah_talmid', teacher)
+        self.assertIn('NOT = { has_relation_kehillah_rebbe', teacher)
+        arrival = block(source('events/kehillah_learn_torah_journey_events.txt'), 'kehillah_learn_torah_journey.0001')
+        self.assertIn('kehillah_visit_find_new_teacher_effect = { READER = root }', arrival)
+        self.assertIn('STUDENT = root TEACHER = scope:kehillah_visit_arrival_teacher', arrival)
+
     def test_one_decision_opens_the_planner(self):
         dec = source('common/decisions/kehillah_yeshiva_decisions.txt')
         self.assertNotIn('kehillah_study_at_yeshiva_decision = {', dec)

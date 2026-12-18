@@ -66,7 +66,7 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
     # FAVOURED_BY[m]; 10 the rite holds it as a base reading; 20+i he holds tenet i himself;
     # 30 learned from a teacher, 31 from a book, 32 learned otherwise (a sacred text, a save).
     # The tooltip reads kehillah_reading_why_<id * 100 + code>.
-    from kehillah_reading_traditions import FAVOURED_BY, SHORT_NAME
+    from kehillah_reading_traditions import FAVOURED_BY, GENRE_OF, SHORT_NAME
     values += ["", "# Character scope: why a reading is open to him, for the track tooltip (study rework F2).",
                "kehillah_reading_why_id_0 = { value = 0 }"]
     effects += ["", "# Reader scope: note where he learned reading ID (KIND = book or teacher), for the track",
@@ -92,7 +92,7 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
             link = f"[GetTenetType('{tenet}').GetName( GetPlayer.GetRite )]"
             loc += [f' kehillah_reading_why_{base + 1 + i}:0 "\\nOpen: your rite holds {link}, which favours {name}."',
                     f' kehillah_reading_why_{base + 20 + i}:0 "\\nOpen: you hold {link}, which favours {name}."']
-        loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: [GetPlayer.GetFaith.GetName] holds {name} as a base reading."',
+        loc += [f' kehillah_reading_why_{base + 10}:0 "\\nOpen: [GetPlayer.GetRite.GetName] holds {name} as its base reading in [kehillah_{GENRE_OF[m]}|E]."',
                 # 2026-12-15 (F2 block 2): the teacher and the book by name.
                 f' kehillah_reading_why_{base + 30}:0 "\\nOpen: you learned {name} from [GetPlayer.MakeScope.Var(\'kehillah_reading_teacher_{m}\').GetCharacter.GetTitledFirstName]."',
                 f' kehillah_reading_why_{base + 31}:0 "\\nOpen: you learned {name} from #italic [Localize( Concatenate( \'kehillah_lib_name_\', GetPlayer.MakeScope.Var(\'kehillah_reading_book_{m}\').GetFlagName ) )]#!."',
@@ -129,8 +129,8 @@ def write_rewards(methods, profiles, values, triggers, effects, loc):
     write_track_rewards(profiles, values, effects, loc)
 
     # ---- E: completing a track (the siyum toast) ----
-    loc += [' kehillah_depth_siyum_t:0 "A Siyum"',
-            " kehillah_depth_siyum_d:0 \"You have studied this book through #V [GetPlayer.Custom('KehillahDepthStepReading')]#! as deeply as your rite's learning goes. Your community holds a siyum in your honour.\""]
+    loc += [' kehillah_depth_siyum_t:0 "Siyum Held"',
+            " kehillah_depth_siyum_d:0 \"You completed the #V [GetPlayer.Custom('KehillahDepthStepReading')]#! reading track for #italic [Localize(Concatenate('kehillah_lib_name_', SCOPE.GetFlagName('kehillah_siyum_work')))]#!.\""]
 
 
 # ---- 2026-12-15 (Daniel): lasting rewards per book, at every level ----

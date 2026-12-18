@@ -234,6 +234,8 @@ def write_track_chances(root, methods):
         names = {n for n, d in dep.items() if d}
         for m in readings:
             mid = methods[m][0]
+            fixed = {n: simplify(fix_method(parse(tokenize(defs[n][1:-1]))[0], tok, mid))
+                     for n in dep}
             for n in sorted(names):
                 tree, _ = parse(tokenize(defs[n][1:-1]))
                 tree = simplify(fix_method(tree, tok, mid))
@@ -241,6 +243,40 @@ def write_track_chances(root, methods):
                 out.append(f"{n}_t{mid} = {{")
                 out += dump(tree)
                 out.append("}")
+            # Forecast a particular depth with today's preparation. Only the student's
+            # target and step cost change; teachers retain their actual depth.
+            part = f"kehillah_reading_{w}_{m}"
+            target, cost = part + "_target", part + "_step_cost"
+            fixed.update({target: [("value", "=", "1")],
+                          cost: [("value", "=", "0")]})
+            reachable = {rootname}
+            pending = [rootname]
+            while pending:
+                current = pending.pop()
+                for dependency in set(ident.findall(" ".join(dump(fixed[current])))) & fixed.keys():
+                    if dependency not in reachable:
+                        reachable.add(dependency)
+                        pending.append(dependency)
+            fixed = {n: tree for n, tree in fixed.items() if n in reachable}
+            depth_dep = {target, cost} & reachable
+            while True:
+                more = {n for n, tree in fixed.items()
+                        if set(ident.findall(" ".join(dump(tree)))) & depth_dep}
+                if more <= depth_dep:
+                    break
+                depth_dep |= more
+            for d in range(1, 6):
+                suffix = f"_t{mid}_d{d}"
+                for n in sorted(depth_dep):
+                    tree = fixed[n]
+                    if n == target:
+                        tree = [("value", "=", str(d))]
+                    elif n == cost:
+                        tree = [("value", "=", str(d - 1)),
+                                ("multiply", "=", "kehillah_depth_step_difficulty")]
+                    tree = rename(tree, depth_dep, suffix)
+                    tree = rename(tree, names - depth_dep, f"_t{mid}")
+                    out += [f"{n}{suffix} = {{", *dump(tree), "}"]
     text = "\n".join(out) + "\n"
     (root / OUT).write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
     return len(text)
@@ -397,6 +433,7 @@ def write_track_slots(root, methods):
             m = names.get(mid)
             key = f"{w}_{n}"
             if not m or m not in tracks.get(w, ()):
+                vals += [f"kehillah_lib_pip_chance_{key}_d{d} = 0" for d in range(1, 6)]
                 vals += [f"kehillah_lib_track_you_{key} = 0", f"kehillah_lib_step_chance_{key} = 0", f"kehillah_lib_step_bd_{key} = 0",
                          f"kehillah_lib_frontier_named_{key} = 0", f"kehillah_lib_help_{key} = 0",
                          f"kehillah_lib_help_size_{key} = 0"]
@@ -410,11 +447,13 @@ def write_track_slots(root, methods):
             part = f"kehillah_reading_{w}_{m}"
             core = f"kehillah_reading_{w}_core_trigger = yes"
             mx = f"kehillah_reading_{w}_max_depth"
+            for d in range(1, 6):
+                vals += [f"kehillah_lib_pip_chance_{key}_d{d} = {{ value = 0 if = {{ limit = {{ {core} {part}_offered_trigger = yes {part}_depth < {d} {mx} >= {d} }} value = kehillah_lib_mastery_chance_{w}_t{mid}_d{d} add = 1 }} }}"]
             vals += [f"kehillah_lib_track_you_{key} = {{ value = 0 if = {{ limit = {{ {core} {mx} > 0 }} value = {{ value = {part}_depth max = {mx} multiply = 10 add = {mx} }} }} }}",
                      f"kehillah_lib_step_chance_{key} = {{ value = 0 if = {{ limit = {{ {core} {part}_offered_trigger = yes {part}_depth < {mx} }} value = kehillah_lib_mastery_chance_{w}_t{mid} add = 1 }} }}",
                      f"kehillah_lib_frontier_named_{key} = {{ value = 0 if = {{ limit = {{ {core} rite ?= {{ has_variable = kehillah_frontier_holder_{w}_{m} }} }} value = 1 }} }}",
                      f"kehillah_lib_help_{key} = {{", "\tvalue = 0", "\tif = {",
-                     f"\t\tlimit = {{ {core} {part}_offered_trigger = yes }}"]
+                     f"\t\tlimit = {{ {core} }}"]
             vals += help_lines(w, m, FAMILY)
             # 2026-12-15: the track tooltip's breakdown of the next step's chance (every slot has
             # one, so the GUI can name it for any row).

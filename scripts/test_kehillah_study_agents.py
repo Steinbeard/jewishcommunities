@@ -87,7 +87,12 @@ class StudyAgents(unittest.TestCase):
         self.assertIn("kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_teacher SLOT = kehillah_agent_teacher DAYS = kehillah_visit_agent_days }", e30)
         self.assertIn("kehillah_study_open_course_effect = yes", e30)
         sch = read("common/schemes/scheme_types/kehillah_study_torah_scheme.txt")
-        self.assertIn("kehillah_visit_teacher_sets_book_trigger = yes", sch)
+        self.assertIn("trigger_event = kehillah_study_torah.0001", sch)
+        self.assertNotIn("trigger_event = kehillah_learn_torah_journey.0031", sch)
+        result = read("events/kehillah_study_torah_events.txt").split("kehillah_study_torah.0002 = {")[0]
+        self.assertIn("kehillah_visit_teacher_sets_book_trigger = yes", result)
+        self.assertIn("trigger_event = kehillah_learn_torah_journey.0031", result)
+        self.assertIn("trigger_event = kehillah_study_guidance.0001", result)
         yes = read("common/scripted_effects/kehillah_yeshiva_effects.txt")
         self.assertIn("id = kehillah_learn_torah_journey.0030 days = 1", yes)
 

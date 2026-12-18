@@ -54,6 +54,9 @@ Worked example: Rashi in 1066 Ashkenaz.
 
 A rite **holds** a reading (the old Recognized) when its **tradition** gives it as a base reading, or when it holds a tenet that favours that reading.
 
+> **2026-12-18:** the table below is superseded. Each tradition now has one base reading per genre; see
+> [One base reading per genre](2026-12-14-study-rework.md#one-base-reading-per-genre-2026-12-18-decided).
+
 **Base readings belong to the tradition, not to each rite** (Daniel, 2026-12-11; a per-rite table was drafted and rejected as less clean). The tradition is the rite's existing Temple Authority doctrine (`kehillah_rite_tradition_triggers.txt`). So a rite founded in play keeps its parent's base readings unless its tradition changes. Rites then differ through their tenets.
 
 | Tradition (doctrine) | Rites today | Base readings |

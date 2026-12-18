@@ -149,7 +149,8 @@ types IntrigueWindow
 					# Jewish Communities 2026-11-15: the study scheme names its book.
 					text_single = {
 						visible = "[And( Scheme.MakeScope.Var( 'kehillah_is_study_scheme' ).IsSet, GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).IsSet )]"
-						text = "[Concatenate( Concatenate( Concatenate( Localize( 'kehillah_study_torah' ), ': ' ), Localize( Concatenate( 'kehillah_lib_name_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ) ), GetPlayer.Custom( 'KehillahCurrentReadingSuffix' ) )]"
+						text = "[Concatenate( Concatenate( Localize( 'kehillah_study_torah' ), ': ' ), Concatenate( GetPlayer.Custom( 'KehillahStudySchemeWorkName' ), GetPlayer.Custom( 'KehillahCurrentReadingSuffix' ) ) )]"
+						tooltip = "[Localize( Concatenate( 'KEHILLAH_STUDY_SCHEME_METHOD_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_scheme_display_method' ) ) ) ) )]"
 						using = Font_Size_Medium
 						align = nobaseline
 						max_width = 430
@@ -375,36 +376,6 @@ types IntrigueWindow
 					}
 				}
 
-					# Jewish Communities 2026-11-24: the chavrusa studying alongside, beside
-					# the book. Hover for the character card; the bonus to the mastery chance
-					# is itemised in the success-chance tooltip.
-					widget = {
-						visible = "[And( And( Scheme.MakeScope.Var( 'kehillah_is_study_scheme' ).IsSet, GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).IsSet ), GetPlayer.MakeScope.Var( 'kehillah_study_chavrusa' ).IsSet )]"
-						name = "kehillah_study_chavrusa_slot"
-						size = { 100 150 }
-
-						vbox = {
-							parentanchor = top|hcenter
-							margin_top = 20
-							spacing = 2
-
-							container = {
-								datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_study_chavrusa' ).Char]"
-								selectable_target_portrait_widget = {
-									blockoverride "empty_slot" {}
-									blockoverride "filled_slot" {}
-								}
-							}
-
-							text_single = {
-								text = "KEHILLAH_STUDY_CHAVRUSA_ROLE"
-								align = nobaseline
-								max_width = 100
-								tooltip = "KEHILLAH_STUDY_CHAVRUSA_ROLE_DESC"
-							}
-						}
-					}
-
 				vbox  = {
 					layoutpolicy_horizontal = expanding
 					layoutpolicy_vertical = expanding
@@ -512,59 +483,96 @@ types IntrigueWindow
 								layoutpolicy_horizontal = expanding
 								spacing = 5
 
-								# Jewish Communities 2026-11-15: the same breakdown the Beit Midrash's
-								# Study button shows, so it cannot drift from the roll.
 								tooltipwidget = {
 									kehillah_mastery_chance_breakdown_tooltip = {
-										datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( Concatenate( 'kehillah_lib_mastery_chance_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )]"
+										blockoverride "total" {
+											text_single = {
+												layoutpolicy_horizontal = expanding
+												text = "[Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_guaranteed' ), '(CFixedPoint)1' ), '100%', Localize( 'SCHEME_WIDGET_SUCCESS_CHANCE' ) )]"
+												default_format = "#T"
+											}
+										}
 										blockoverride "preparation" {
 											kehillah_mastery_preparation_line = {
 												blockoverride "ceiling" {
-													visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_preparation_ceiling_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' )]"
+													visible = "[And( Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_guaranteed' ), '(CFixedPoint)1' ) ), GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_preparation_ceiling_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' ) )]"
 													text = "[Concatenate( Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_preparation_aid_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)3' ), Localize( 'kehillah_reading_preparation_teacher' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_preparation_aid_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' ), Localize( 'kehillah_reading_preparation_commentary' ), Localize( 'kehillah_reading_preparation_solo' ) ) ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_preparation_ceiling_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ) ) ), '%' ) )]"
 												}
 											}
 										}
-
-										blockoverride "total" {
+										blockoverride "chance_terms" {
 											text_single = {
-												layoutpolicy_horizontal = expanding
-												text = "[Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_scheme_total_chance_value' ) ) ), '%' )]"
-												default_format = "#T"
+												visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_guaranteed' ), '(CFixedPoint)1' )]"
+												text = "KEHILLAH_STUDY_GUIDED_CHANCE"
 											}
-										}
-										blockoverride "extra" {
-											hbox = {
-												visible = "[GetPlayer.MakeScope.Var( 'kehillah_study_chavrusa' ).IsSet]"
+											vbox = {
+												visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_guaranteed' ), '(CFixedPoint)1' ) )]"
 												layoutpolicy_horizontal = expanding
-												spacing = 12
-												text_single = { text = "KEHILLAH_STUDY_TORAH_CHAVRUSA_FACTOR" max_width = 330 }
-												expand = {}
-												text_single = {
-													align = right
-													text = "[GetPlayer.MakeScope.ScriptValue( 'kehillah_study_chavrusa_bonus_value' )|=+0]%"
+												ignoreinvisible = yes
+												spacing = 3
+												margin_top = 4
+												kehillah_chance_group = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g1_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' ) )]"
+													datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( Concatenate( 'kehillah_lib_chance_g1_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )]"
+													blockoverride "group_name" { text = "KEHILLAH_CHANCE_GROUP_YOU" }
+													blockoverride "group_value" { text = "[GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g1_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )|=+1]%" }
 												}
-											}
-											hbox = {
-												visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_yeshiva_applied_value' ), '(CFixedPoint)0' )]"
-												layoutpolicy_horizontal = expanding
-												spacing = 12
-												text_single = { text = "KEHILLAH_STUDY_TORAH_YESHIVA_FACTOR" max_width = 330 }
-												expand = {}
-												text_single = {
-													align = right
-													text = "[GetPlayer.MakeScope.ScriptValue( 'kehillah_study_yeshiva_applied_value' )|=+0]%"
+												kehillah_chance_group = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g2_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' ) )]"
+													datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( Concatenate( 'kehillah_lib_chance_g2_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )]"
+													blockoverride "group_name" { text = "KEHILLAH_CHANCE_GROUP_BOOK" }
+													blockoverride "group_value" { text = "[GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g2_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )|=+1]%" }
 												}
-											}
-											hbox = {
-												visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_spark_study_craft_chance_value' ), '(CFixedPoint)0' )]"
-												layoutpolicy_horizontal = expanding
-												spacing = 12
-												text_single = { text = "KEHILLAH_SPARK_CRAFT_FACTOR" max_width = 330 }
-												expand = {}
-												text_single = {
-													align = right
-													text = "[GetPlayer.MakeScope.ScriptValue( 'kehillah_spark_study_craft_chance_value' )|=+0]%"
+												kehillah_chance_group = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g3_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' ) )]"
+													datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( Concatenate( 'kehillah_lib_chance_g3_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )]"
+													blockoverride "group_name" { text = "KEHILLAH_CHANCE_GROUP_STAND" }
+													blockoverride "group_value" { text = "[GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g3_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )|=+1]%" }
+												}
+												kehillah_chance_group = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g4_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ), '(CFixedPoint)0' ) )]"
+													datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( Concatenate( 'kehillah_lib_chance_g4_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )]"
+													blockoverride "group_name" { text = "KEHILLAH_CHANCE_GROUP_HELP" }
+													blockoverride "group_value" { text = "[GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_chance_g4_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) )|=+1]%" }
+												}
+												hbox = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_book_chance_limit_adjustment' ), '(CFixedPoint)0' ) )]"
+													layoutpolicy_horizontal = expanding
+													spacing = 12
+													text_single = { text = "KEHILLAH_STUDY_BOOK_CHANCE_LIMIT" max_width = 330 }
+													expand = {}
+													text_single = { text = "[GetPlayer.MakeScope.ScriptValue( 'kehillah_study_book_chance_limit_adjustment' )|=+1]%" align = right }
+												}
+												hbox = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_yeshiva_applied_value' ), '(CFixedPoint)0' ) )]"
+													layoutpolicy_horizontal = expanding
+													spacing = 12
+													text_single = { text = "KEHILLAH_STUDY_TORAH_YESHIVA_FACTOR" max_width = 330 }
+													expand = {}
+													text_single = { text = "[GetPlayer.MakeScope.ScriptValue( 'kehillah_study_yeshiva_applied_value' )|=+1]%" align = right }
+												}
+												hbox = {
+													visible = "[Not( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_craft_chance' ), '(CFixedPoint)0' ) )]"
+													layoutpolicy_horizontal = expanding
+													spacing = 12
+													text_single = { text = "KEHILLAH_SPARK_CRAFT_FACTOR" max_width = 330 }
+													expand = {}
+													text_single = { text = "[GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_craft_chance' )|=+1]%" align = right }
+												}
+												hbox = {
+													tooltip = "SCHEME_WINDOW_SUCCESS_BASIC_TOOLTIP"
+													layoutpolicy_horizontal = expanding
+													spacing = 12
+													text_single = { text = "KEHILLAH_STUDY_NATIVE_CHANCE_ADJUSTMENT" max_width = 330 }
+													expand = {}
+													text_single = { text = "[Scheme.MakeScope.ScriptValue( 'kehillah_study_native_chance_adjustment' )|=+1]%" align = right }
+												}
+												text_multi = {
+													layoutpolicy_horizontal = expanding
+													max_width = 400
+													autoresize = yes
+													text = "KEHILLAH_STUDY_SCHEME_CHANCE_PRECISION"
+													default_format = "#weak"
 												}
 											}
 										}
@@ -580,7 +588,7 @@ types IntrigueWindow
 
 								text_single = {
 									name = "success_chance"
-									text = "SCHEME_WINDOW_SUCCESS_CHANCE"
+									text = "[Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_study_course_guaranteed' ), '(CFixedPoint)1' ), Localize( 'KEHILLAH_STUDY_GUIDED_SUCCESS_CHANCE' ), Localize( 'SCHEME_WINDOW_SUCCESS_CHANCE' ) )]"
 									align = nobaseline
 									max_width = 310
 								}
