@@ -8,7 +8,6 @@ import re
 import unittest
 
 from kehillah_holiday_revision_build import block
-from kehillah_library_catalog import TENET_INDEX, dynamic_tenet_branches
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -177,6 +176,8 @@ class FaithRevision(unittest.TestCase):
             s["cores"].clear(); self.assertEqual(number(chance, s), festive)
 
     def test_stable_numeric_slots_and_no_double_argument(self):
+        from kehillah_library_catalog import TENET_INDEX, dynamic_tenet_branches
+
         self.assertEqual(TENET_INDEX, [
             "tenet_kehillah_scholarly_study", "tenet_literalism", "tenet_kehillah_hokhmah",
             "tenet_unrelenting_faith", "tenet_religious_legal_pronouncements", "tenet_kehillah_scholarly_study",

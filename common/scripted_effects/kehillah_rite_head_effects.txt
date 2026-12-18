@@ -6,19 +6,32 @@ kehillah_refresh_rite_leadership_effect = {
 		every_faith = {
 			every_faith_rite = {
 				if = {
-					limit = { NOT = { has_variable = kehillah_rite_leadership_migrated } }
+					# Older saves could mark this migration complete while the
+					# newly introduced doctrines were missing from their rules.
+					limit = { NOT = { has_variable = kehillah_rite_leadership_defaults_applied } }
 					if = {
 						limit = {
-							rite_has_doctrine = kehillah_recognition_of_sages
 							OR = { this = rite:rabbinism kehillah_is_yerushalmi_rite_trigger = yes }
+							kehillah_rite_has_legacy_leadership_default_trigger = yes
 						}
 						change_rite_doctrine = kehillah_geonic_leadership
+						if = {
+							limit = { rite_has_doctrine = kehillah_geonic_leadership }
+							set_variable = kehillah_rite_leadership_defaults_applied
+						}
 					}
 					else_if = {
-						limit = { rite_has_doctrine = kehillah_recognition_of_sages this = rite:merkabah }
+						limit = {
+							this = rite:merkabah
+							kehillah_rite_has_legacy_leadership_default_trigger = yes
+						}
 						change_rite_doctrine = kehillah_open_scholarly_leadership
+						if = {
+							limit = { rite_has_doctrine = kehillah_open_scholarly_leadership }
+							set_variable = kehillah_rite_leadership_defaults_applied
+						}
 					}
-					set_variable = kehillah_rite_leadership_migrated
+					else = { set_variable = kehillah_rite_leadership_defaults_applied }
 				}
 				if = {
 					limit = { NOT = { kehillah_has_managed_rite_leadership_trigger = yes } }

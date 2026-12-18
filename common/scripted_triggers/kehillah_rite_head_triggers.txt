@@ -20,6 +20,15 @@ kehillah_has_managed_rite_leadership_trigger = {
 	}
 }
 
+# Scope: a historical rite whose own default was missing in older saves.
+kehillah_rite_has_legacy_leadership_default_trigger = {
+	OR = {
+		rite_has_doctrine = kehillah_recognition_of_sages
+		rite_has_doctrine = kehillah_lay_rite_leadership
+		NOT = { kehillah_has_managed_rite_leadership_trigger = yes }
+	}
+}
+
 # Character scope. OFFICE is the rite whose candidates are being assessed.
 kehillah_rite_leader_eligible_trigger = {
 	is_alive = yes
@@ -56,9 +65,12 @@ kehillah_rite_leader_eligible_trigger = {
 
 kehillah_has_appointed_rite_head_trigger = {
 	rite_has_doctrine = kehillah_geonic_leadership
-	var:kehillah_rite_head_seat.holder ?= {
-		kehillah_rite_leader_eligible_trigger = { OFFICE = prev }
-		primary_title = prev.var:kehillah_rite_head_seat
+	save_temporary_scope_as = kehillah_geonic_office_rite
+	var:kehillah_rite_head_seat ?= {
+		holder ?= {
+			kehillah_rite_leader_eligible_trigger = { OFFICE = scope:kehillah_geonic_office_rite }
+			primary_title = prev
+		}
 	}
 }
 

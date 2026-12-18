@@ -147,6 +147,26 @@ class SynodConsolidation(unittest.TestCase):
         self.assertIn('kehillah_leads_geonic_academy_trigger = yes', eligible)
         self.assertNotIn('flag:eretz_yisrael', eligible)
 
+    def test_older_historical_rites_repair_lay_defaults_once(self):
+        effects = source('common/scripted_effects/kehillah_rite_head_effects.txt')
+        refresh = block(effects, 'kehillah_refresh_rite_leadership_effect')
+        self.assertIn('NOT = { has_variable = kehillah_rite_leadership_defaults_applied }', refresh)
+        self.assertIn('this = rite:rabbinism kehillah_is_yerushalmi_rite_trigger = yes', refresh)
+        self.assertIn('this = rite:merkabah', refresh)
+        self.assertIn('kehillah_rite_has_legacy_leadership_default_trigger = yes', refresh)
+        self.assertIn('set_variable = kehillah_rite_leadership_defaults_applied', refresh)
+        triggers = source('common/scripted_triggers/kehillah_rite_head_triggers.txt')
+        self.assertIn('rite_has_doctrine = kehillah_lay_rite_leadership',
+                      block(triggers, 'kehillah_rite_has_legacy_leadership_default_trigger'))
+
+    def test_faith_window_reads_the_viewed_rites_own_head(self):
+        gui = source('gui/window_faith.gui')
+        self.assertIn("Rite.MakeScope.Var( 'kehillah_rite_head_seat' ).Title.GetHolder", gui)
+        self.assertIn("Rite.MakeScope.Var( 'kehillah_rite_head_person' ).Char", gui)
+        for state in ('geonic', 'personal', 'vacant', 'managed'):
+            self.assertIn(f"GetScriptedGui( 'kehillah_faith_{state}_rite_head' ).IsShown( "
+                          "GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'rite', Rite.MakeScope ).End )", gui)
+
     def test_rollcall_survives_activity_teardown_with_uncast_separate(self):
         close = block(source('common/scripted_effects/kehillah_synod_effects.txt'), 'kehillah_synod_prepare_closing_ruling_effect')
         for side in ('for', 'against', 'uncast'):
