@@ -1,0 +1,119 @@
+# Shabbat autonomous playtest, 2026-12-18 onward
+
+**Status: IN PROGRESS, 2026-12-18.** An unattended weekend session (Daniel's request, 2026-12-18):
+Opus testers play the live game through the xTiger tools; the lead session judges their reports,
+fixes what they find, and sends the next tester. The testers were told not to trust ROADMAP for
+what should exist, because its backlog notes are known to be stale. Method per
+[xtiger-mcp-guide.md](xtiger-mcp-guide.md).
+
+## Before testing
+
+- The shared checkout held 394 uncommitted files from sessions that could not write to `.git`
+  (BLOCKERS, 2026-12-16 and 12-17). 286 were committed in seven topical commits and pushed
+  (`a8afb868`..`6a6ddcd6`). Files other sessions were still saving were left alone.
+- **Left untracked on purpose:** `docs/testing/screenshots/2026-12-15-study-rework` and
+  `-study-rework-2` (653 MB of raw PNGs, about 9 MB each) and `sofer-tiger-validation.tmp`.
+  Daniel to decide whether the screenshots are downscaled, committed or deleted.
+- xTiger on the tree: 1,353 errors, almost all 1.21 trade and district tokens the 1.20 validator
+  does not know. It is of little use as a baseline until it is updated; the live `error.log` is.
+
+## Pass 1: Worms 1066 as a new player, 15 Sep 1066 to 22 Dec 1068
+
+**Conditions.** Two boots. Another session rewrote about 130 generated library files twice while
+the game ran (16:23 and 16:30-16:35). The first boot hung in hot reload and was killed; the second
+froze for 15 minutes, recovered, and its `error.log` then stopped updating. So tooltip error
+counts exist only for the first boot, and the second boot may have run half-reloaded files.
+
+### Bugs found
+
+| # | Bug | State |
+|---|---|---|
+| 1 | Sermon: hovering a topic option logged 2,487 script errors (`kehillah_sermon_pick_portion_effect`) and 829 "Failed to fetch variable 'kehillah_sermon_best'". The text search ran inside `hidden_effect`, which the tooltip still evaluates. | FIXED `e3aefc78`: the search runs from hidden events `.0005` and `.0006`. |
+| 2 | Sermon: the delivery tooltip showed "60% chance of:" with nothing under it (the sequel's roll). | FIXED `e3aefc78`. |
+| 3 | Community Chest: choosing a budget cost 400 prestige, shown nowhere. Vanilla's effect uses `add_realm_law`, which charges each budget law's pass cost. | FIXED `e3aefc78`: `kehillah_budget_enact_effect` uses `add_realm_law_skip_effects`. |
+| 4 | Householder meal: "You lose 10 gold", but gold did not change. `add_gold = -10` is a script error. | FIXED `ffc1cb40`. |
+| 5 | Sitting of the Bet Din: the activity list said "Average Cost: No Cost"; the planner charged 100 Piety. | FIXED `ffc1cb40` (`ui_predicted_cost`). |
+| 6 | Learn Torah's refund line logged a missing `KEHILLAH_STUDY_OPENING_REFUND_first`. | FIXED `e3aefc78`. |
+| 7 | "will send **its** tithe to us" of a person. | FIXED `e3aefc78`. |
+| 8 | `kehillah_persian_struggle_debug_check_effect` unknown (inline effect defined after use). | FIXED `e3aefc78`. |
+| 9 | Bet Din: in all three cases both litigants got "Ruled Against Me with a Weak Judgment" (-25), even on a ruling labelled Fair. Option tooltips show "Diplomacy Skill ()" with empty parentheses. Consequence lines named rulings the player did not choose. | DIAGNOSED and FIXED in pass 2, below. |
+| 10 | Declare War is enabled on the host ruler for the landless leader (Independence War, 0 troops). | FIXED after pass 2, below. |
+| 11 | Lifestyle: a focus could not be chosen; "No Lifestyle Chosen" never clears. | NOT A BUG: the focus card's header is the button, its body is not. A UI trap, see pass 2. |
+| 12 | Greatness fell from 820 to 745 in a year with nothing on screen to say why. | EXPLAINED in pass 2 (the Beit Midrash's ceiling); the tooltip's sums are still OPEN. |
+| 13 | Sermon's text step: "I will preach myself" promises a choice of texts; on the tzedakah topic none was offered. Likely no mastered work fitted the topic, which the player cannot see. | CONFIRMED by design: of the leader's four mastered works only the Torah fits a topic, and only "the portion". Still invisible to the player; OPEN. |
+| 14 | Buildings: Sha'ar HaShamayim's tooltip says it unlocks the Darshan; the Darshan's appoint window says "Requires the Great Synagogue". About 11 court posts cannot be filled at the start (missing buildings, all ten courtiers employed). | OPEN. |
+| 15 | Text and layout: clipped "Works mastered" / "Foundationa" on the Learning panel; Greatness label truncated to "Flouri..."; "Hardship: -0"; Write a Sefer's Effects box empty; vanilla swan-and-castle art on Deliver a Sermon and Plan a Yeshiva Visit; "Host a Yeshiva Visit" as the window title for a visitor. | OPEN. |
+| 16 | Flavor that ignores the situation: a she'elah from Jaén about a Rhine boatman; "walks home with you" while the player was away at Cologne; accusation toasts about Granada and Lunel reaching Worms; six "A Charter Revised" toasts in two months, all about other communities. | OPEN. |
+
+Baseline noise seen on every boot, not yet looked at: about 40 `KehillahFutureTitle_*` custom-loc
+keys logging "Object of type 'character' is not valid"; `create_character` "Must specify gender
+data" (3); `learn_language` "Already knows language" (13); `add_opinion` given both a monthly
+change and a duration; missing texture `phase_kehillah_handoff_probe.dds`; dozens of unknown loc
+keys `kehillah_study_torah.<disc>.<work>_tt` on the second boot.
+
+### How it played (the tester's verdict, condensed)
+
+- **Pacing.** The first six weeks are crowded (Bet Din docket, householders, the charter,
+  students, sparks). After that, long empty stretches: November-December 1066, and June-December
+  1068 with no mod event at all. Once the opening queue is spent the player waits on timers
+  (writing took 13 months; the yeshiva visit was set for 11).
+- **Pillars.** Stability reached its cap within four months and then did nothing. Prosperity
+  barely moved after two buildings. Greatness moved mostly because of one book. The tester never
+  understood why the pillars drifted between events.
+- **Money.** Personal gold stayed at 25-30 for two years (+0.1 a month) and was never needed.
+- **What worked.** The Quarter's art; the book dealer's haggle-and-buy; the writing project's
+  mid-course choice and payoff; the Rouen she'elah's "Why they wrote to you"; "Before the Fast";
+  "Weigh Their Seat"; "A Community in Need".
+- **What felt thin.** The Bet Din (punishes everyone, explains nothing); the she'elah (you pick
+  an effort level, never an answer); the yeshiva visit (travel, one failed read, a conclusion
+  screen listing no rewards); toasts about other communities; nothing saying what to aim for once
+  the opening is done.
+
+## Pass 2: verify and probe, one boot, about 22 minutes
+
+`error.log` stayed live throughout; no hang. The tester killed the leader by script, so the
+figures after the succession belong to the successor.
+
+### The first fixes, re-run live
+
+| Fix | Result |
+|---|---|
+| Sermon | PASS. Every topic and the delivery hovered: no script errors, no empty "60% chance of:". With a fitting work the text step appears, and a second text is offered after the first. |
+| Community Chest | PASS. Prestige 1200 through every choice; the laws change (35/55, 55/35, 45/45). |
+| Householder meal | PASS. Gold 25 to 15. |
+| Bet Din cost in the activity list | PASS. "Average Cost: piety 100". |
+| Learn Torah refund line | PASS. Piety came back as 11, not 10; unexplained. |
+
+### What pass 2 found, and what was done
+
+| # | Finding | State |
+|---|---|---|
+| 17 | **Bet Din opinions were right; the tooltip lied.** The closing events call `kehillah_din_case_party_response_effect` from `immediate`, and the option's "has happened" list is built from the state before `immediate` runs: direction and favour unset, the tally still the last case's. It printed "Ruled Against Me with a Weak Judgment" for both litigants every time. | FIXED: the effect is hidden. The portraits show the real change. |
+| 18 | "Diplomacy Skill ()": `kehillah_din_argument_*_factors_tt` read `ROOT.Char`, blank in option tooltips. 6,600 loc errors in one sitting. | FIXED: `GetPlayer`. |
+| 19 | **"A Place in the Quarter" (`kehillah_arrival.1`)**: with the event open, 16,747 script errors in twenty seconds. Each option ran the whole admission inside `hidden_effect`, which the tooltip still simulates. | FIXED: options set `var:kehillah_arrival_choice` and fire hidden `kehillah_arrival.10`. The generator `scripts/kehillah_arrival_audiences.py` has the same change, but was **not re-run**; the events file was patched in place. |
+| 20 | Declare War on the host: the community is an unlanded tributary, and vanilla's `tributary_independence_war` was open to it (90 prestige, 0 troops against 6,678). | FIXED: an override of that one casus belli excludes Kehillah leaders. Re-copy it when the game updates. |
+| 21 | Succession removed the budget laws ("no longer valid"), and nothing restored them until the next yearly prompt. | FIXED: the last budget is remembered on the title; hidden `kehillah_budget.0003` restores it three days after the title changes hands. |
+| 22 | The death screen says "No Player Heir!" under the named successor. | OPEN. |
+| 23 | Loan Gold checks the leader's own gold ("You do not have 360 gold" with 14 in hand and 203 in the chest), so it is never usable. | OPEN: wants a decision on lending from the chest. |
+| 24 | Pillar tooltips do not add up: Greatness "Baseline 670, deeds +115, losses -3" beside a value of 722; Stability 874 - 780 - 14 beside 88. The ceiling's compression is never a line. | OPEN. |
+| 25 | A pillar in the Crisis band gives a toast and a red label, and nothing to do. It fades alone in about two quarters. | OPEN: design. |
+| 26 | The sitting's close says "A failed docket." beside "Cases settled at this sitting: Stability Major bonus" and "Succeeded Intent: Justice". | OPEN. |
+| 27 | More tooltip-time errors in the Bet Din's source events (`kehillah_din_bench_add_effect`, `kehillah_din_citation_effects.txt` 583-603): 265 per sitting. | OPEN. |
+| 28 | Succession candidate list shows a woman at score -99990 instead of leaving her out. | OPEN. |
+
+### Systems seen for the first time
+
+- **Succession** played through cleanly: the game continued as the successor with no new errors;
+  treasury, pillars, buildings and the leadership style carried over. The tester called it the
+  strongest of the systems it saw: the candidate list with score breakdowns is readable.
+- **Leadership styles** (Laws tab) read well from their hovers. Choosing one enacts at once, with
+  no confirmation and no cost shown.
+- **Mutual aid**: no community had a need in a fresh 1066 game. With a need opened by script the
+  letter and Send Aid worked.
+- **Lending** could not be reached (item 23); the Debtors panel only appears once a debtor exists.
+
+## After pass 2: Days of the Community
+
+The dead stretches are structural: nothing recurring reaches a peaceful player more than about
+once a year. A first pool of seven everyday events on a quarterly draw was built:
+[the spec](../spec/2026-12-18-days-of-the-community.md).

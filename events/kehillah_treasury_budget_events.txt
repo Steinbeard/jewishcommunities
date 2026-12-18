@@ -155,3 +155,36 @@ kehillah_budget.0002 = {
 		kehillah_budget_enact_effect = { KIND = balanced SALARY = 45 MILITARY = 45 }
 	}
 }
+
+# kehillah_budget.0003 -- hidden: a new leader takes up the community's
+# budget (2026-12-18). Root: the new holder of a Kehillah title, three
+# days after he gained it. Does nothing if he already has a budget.
+kehillah_budget.0003 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		has_treasury = yes
+		exists = primary_title
+		NOR = {
+			has_realm_law = budget_allocation_salary_35
+			has_realm_law = budget_allocation_salary_45
+			has_realm_law = budget_allocation_salary_55
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { primary_title.var:kehillah_budget_kind ?= flag:salary }
+			kehillah_budget_enact_effect = { KIND = salary SALARY = 55 MILITARY = 35 }
+		}
+		else_if = {
+			limit = { primary_title.var:kehillah_budget_kind ?= flag:military }
+			kehillah_budget_enact_effect = { KIND = military SALARY = 35 MILITARY = 55 }
+		}
+		else = {
+			kehillah_budget_enact_effect = { KIND = balanced SALARY = 45 MILITARY = 45 }
+		}
+	}
+}
