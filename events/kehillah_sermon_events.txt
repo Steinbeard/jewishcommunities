@@ -42,7 +42,10 @@ kehillah_sermon.0001 = {
 	option = {
 		name = kehillah_sermon.0001.portion
 		show_as_tooltip = { kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = root.var:kehillah_sermon_base } }
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = portion } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:portion }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = {
 			base = 30
 			modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } }
@@ -51,7 +54,10 @@ kehillah_sermon.0001 = {
 	option = {
 		name = kehillah_sermon.0001.neighbours
 		show_as_tooltip = { kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = root.var:kehillah_sermon_base } }
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = neighbours } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:neighbours }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = {
 			base = 30
 			modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_healthy_threshold } } }
@@ -60,7 +66,10 @@ kehillah_sermon.0001 = {
 	option = {
 		name = kehillah_sermon.0001.tzedakah
 		show_as_tooltip = { kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = root.var:kehillah_sermon_base } }
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = tzedakah } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:tzedakah }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = {
 			base = 30
 			modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } } }
@@ -74,7 +83,10 @@ kehillah_sermon.0001 = {
 		show_as_tooltip = {
 			scope:kehillah_sermon_host ?= { add_opinion = { target = root modifier = respect_opinion opinion = root.var:kehillah_sermon_base } }
 		}
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = peace } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:peace }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = {
 			base = 15
 			modifier = { add = 25 scope:kehillah_sermon_host ?= { opinion = { target = root value < 0 } } }
@@ -87,7 +99,10 @@ kehillah_sermon.0001 = {
 			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = root.var:kehillah_sermon_base }
 			add_stress = kehillah_sermon_trouble_stress
 		}
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = trouble } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:trouble }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = { base = 80 }
 	}
 }
@@ -266,6 +281,60 @@ kehillah_sermon.0004 = {
 }
 
 # ---------------------------------------------------------------------
+# kehillah_sermon.0005 -- hidden: the topic is chosen (2026-12-18). The
+# options of .0001 and .0010 set var:kehillah_sermon_topic and fire this.
+# The search for texts uses local variables, which fail when the game
+# builds an option's tooltip (hidden_effect does not stop that): the live
+# test of 2026-12-18 logged 2,487 errors from one tooltip.
+# ---------------------------------------------------------------------
+kehillah_sermon.0005 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = { var:kehillah_sermon_topic ?= flag:portion }
+			kehillah_sermon_choose_topic_effect = { TOPIC = portion }
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_topic ?= flag:neighbours }
+			kehillah_sermon_choose_topic_effect = { TOPIC = neighbours }
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_topic ?= flag:tzedakah }
+			kehillah_sermon_choose_topic_effect = { TOPIC = tzedakah }
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_topic ?= flag:peace }
+			kehillah_sermon_choose_topic_effect = { TOPIC = peace }
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_topic ?= flag:trouble }
+			kehillah_sermon_choose_topic_effect = { TOPIC = trouble }
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_topic ?= flag:guest }
+			kehillah_sermon_choose_topic_effect = { TOPIC = guest }
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_topic ?= flag:appeal }
+			kehillah_sermon_choose_topic_effect = { TOPIC = appeal }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# kehillah_sermon.0006 -- hidden: look for the second text (2026-12-18),
+# for the same reason as .0005. Root: the holder.
+# ---------------------------------------------------------------------
+kehillah_sermon.0006 = {
+	type = character_event
+	hidden = yes
+
+	immediate = { kehillah_sermon_next_text_by_topic_effect = yes }
+}
+
+# ---------------------------------------------------------------------
 # kehillah_sermon.0010 -- a maggid's sermon: the topic. Root: the maggid.
 # ---------------------------------------------------------------------
 kehillah_sermon.0010 = {
@@ -294,7 +363,10 @@ kehillah_sermon.0010 = {
 		show_as_tooltip = {
 			add_prestige = { value = root.var:kehillah_sermon_base multiply = kehillah_sermon_guest_prestige_mult }
 		}
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = guest } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:guest }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = { base = 50 }
 	}
 	option = {
@@ -302,7 +374,10 @@ kehillah_sermon.0010 = {
 		show_as_tooltip = {
 			add_gold = { value = root.var:kehillah_sermon_base divide = kehillah_sermon_appeal_gold_divisor }
 		}
-		hidden_effect = { kehillah_sermon_choose_topic_effect = { TOPIC = appeal } }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:appeal }
+			trigger_event = kehillah_sermon.0005
+		}
 		ai_chance = {
 			base = 30
 			modifier = { add = 40 gold < 25 }

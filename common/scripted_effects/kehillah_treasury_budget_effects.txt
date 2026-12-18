@@ -1,0 +1,24 @@
+﻿# The community chest's budgets (events/kehillah_treasury_budget_events.txt).
+#
+# 2026-12-18: vanilla's tgp_treasury_enact_meritocratic_*_budget_effect uses
+# add_realm_law, which charges each budget law's pass_cost. Two laws change,
+# so the leader lost 400 prestige that no tooltip showed (live test,
+# 2026-12-18). These are the same effects with add_realm_law_skip_effects:
+# setting the chest's shares at the yearly accounts costs nothing.
+#
+# Scope: the Kehillah leader. $KIND$ is salary, military or balanced (it
+# names vanilla's description); $SALARY$ and $MILITARY$ are the shares.
+kehillah_budget_enact_effect = {
+	custom_tooltip = {
+		text = tgp_treasury_enact_meritocratic_$KIND$_budget_desc
+		if = {
+			limit = { NOT = { has_realm_law = budget_allocation_salary_$SALARY$ } }
+			add_realm_law_skip_effects = budget_allocation_salary_$SALARY$
+		}
+		if = {
+			limit = { NOT = { has_realm_law = budget_allocation_military_$MILITARY$ } }
+			add_realm_law_skip_effects = budget_allocation_military_$MILITARY$
+		}
+		enact_treasury_budgets_no_costs = yes
+	}
+}
