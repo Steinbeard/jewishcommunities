@@ -53,3 +53,10 @@ against missing characters rather than claiming a verified migration.
   both travel names/toasts, generic relic-decision exclusion, and save/reload.
 - Git staging failed with `.git/index.lock: Permission denied`. No branch switch,
   commit, push or PR; unrelated edits and the current branch were preserved.
+
+
+## 2026-12-15 registry repair — source built, live check pending
+
+The first registration of a saint requires both the saint trait and a burial province with a holding, per the installed `pam_canonize_saint_effect` and `effects.log`. The five later additions supplied no province. Avraham was blocked whenever Hebron was empty (the installed 867 and 1066 starts); his retry repeated that same condition. Jerusalem has a holding at the bookmarks. Avraham, Yitzchak and Yaakov use Hebron when it has a holding and otherwise use Jerusalem only as an engine registration placeholder; Moshe, Aharon and Akiva also use the placeholder. A character-scoped marker hides placeholder locations in the saint-card GUI rather than claiming those figures were buried in Jerusalem. Rachel retains her pre-existing Bethlehem-road representation in Jerusalem's county. The exact reason Rachel was absent from the reported save is not yet established.
+
+Each seed restores the saint trait on an existing character, supplies a province on first registration, prevents relic charges and is idempotent. A yearly retry handles existing saves with the characters present, including empty Hebron. Reloading changed scripts may require a game restart. Run `event kehillah_ancestral_tombs_debug.2` to repair immediately and log each character as REGISTERED, NOT REGISTERED or CHARACTER MISSING. In an existing and fresh 867 or 1066 game, check the faith Tzadikim count, entries, hidden placeholder locations and relic count; check 1178's Hebron location and save/reload. Registration, marker rendering and save migration remain unverified live.

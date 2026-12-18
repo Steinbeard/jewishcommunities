@@ -1,4 +1,34 @@
-﻿## 2026-12-16 ~00:20 - Learning journeys overnight run: four slices done, decisions for Daniel
+## 2026-12-17 - Arrival audiences publication and live check
+
+Newcomer/refugee employment audiences are implemented in the shared checkout.
+Six source checks pass. Live checks remain pending: Terra could not inspect CK3
+process ownership (CIM access denied) and has no CK3/xTiger control tools.
+Local fetch failed on read-only `.git/FETCH_HEAD`; GitHub confirmed remote master
+matches local HEAD, but branch creation through the connector returned HTTP 403,
+“Resource not accessible by integration.” No commit, push or PR was possible.
+Publish only the arrival/newcomer files and this unit's ROADMAP entry; preserve
+all unrelated work. See docs/implementation/2026-12-17-arrival-audiences.md.
+
+## 2026-12-17 - Study course presentation follow-up
+
+The same publication restriction also applies to the reading-option tooltip follow-up:
+source/provenance, expanded aptitude and aid breakdowns, and plain option labels are in the
+shared checkout. Seven regression checks pass, and xTiger reports no new errors or warnings.
+
+Fundamentals/track naming, compact Read status, outcome titles and pacing changes are in
+the shared checkout. Fetch still fails with `.git/FETCH_HEAD: Permission denied`; the
+read-only repository metadata prevents a local branch commit and PR publication. Preserve
+concurrent changes when staging. See docs/implementation/2026-12-17-study-course-presentation.md.
+
+## 2026-12-16 - Ledger implementation: repository metadata is read-only
+
+Ledger changes are present in the shared checkout; source checks pass and the visual check
+remains pending. Fetching origin failed with `.git/FETCH_HEAD: Permission denied` under the
+current managed file permissions, which expose `.git` as read-only. A feature-branch commit
+and pull request could not be completed. Preserve concurrent edits when staging this unit.
+See docs/implementation/2026-12-16-ledger-proficiency.md.
+
+## 2026-12-16 ~00:20 - Learning journeys overnight run: four slices done, decisions for Daniel
 
 Built, live-checked and pushed: slice 1, the building is the yeshiva (9609270b); slice 2, the
 regency (435f163e); slice 3a, Gaonates by name and the 1178 compromise (5f7ed421); slice 3b, the

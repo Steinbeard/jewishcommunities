@@ -18,6 +18,7 @@ kehillah_founding_debug.2 = {
 	hidden = yes
 	immediate = {
 		debug_log = "kehillah_founding_debug.2: send out settlers now"
+        save_scope_value_as = { name = kh_force_settlers_debug value = yes }
 		trigger_event = kehillah_settlers.0004
 	}
 }
@@ -101,4 +102,41 @@ kehillah_founding_debug.3 = {
 		}
 		debug_log = "kehillah_founding_debug.3: settlers gates -- END"
 	}
+}
+
+# Console: event kehillah_founding_debug.4 -- read-only pacing/migration
+# report for every registered community. Compare before/after a 5-10 year soak.
+kehillah_founding_debug.4 = {
+    type = character_event
+    hidden = yes
+    immediate = {
+        if = {
+            limit = { kehillah_ai_founding_available_trigger = yes }
+            debug_log = "kehillah_founding_debug.4: global AI voluntary founding OPEN"
+        }
+        else = { debug_log = "kehillah_founding_debug.4: global AI voluntary founding COOLDOWN" }
+        every_in_global_list = {
+            variable = kehillah_registered_communities
+            limit = { exists = holder.domicile.domicile_location }
+            holder = {
+                save_scope_as = kh_founding_probe_leader
+                debug_log = "kehillah_founding_debug.4: [kh_founding_probe_leader.GetName] excess [kh_founding_probe_leader.MakeScope.ScriptValue('kehillah_idle_excess_value')] leave weight [kh_founding_probe_leader.MakeScope.ScriptValue('kehillah_leave_ai_will_do_value')]"
+                if = {
+                    limit = { kehillah_migration_destination_available_trigger = yes }
+                    debug_log = "kehillah_founding_debug.4: migration destination AVAILABLE"
+                }
+                else = { debug_log = "kehillah_founding_debug.4: migration destination NONE" }
+                if = {
+                    limit = { kehillah_ai_organic_founding_ready_trigger = yes }
+                    debug_log = "kehillah_founding_debug.4: organic founding READY"
+                }
+                else = { debug_log = "kehillah_founding_debug.4: organic founding BLOCKED" }
+                if = {
+                    limit = { primary_title = { has_variable = kehillah_founding_pressure_quarters } }
+                    debug_log = "kehillah_founding_debug.4: sustained pressure quarters [kh_founding_probe_leader.GetPrimaryTitle.MakeScope.Var('kehillah_founding_pressure_quarters').GetValue]"
+                }
+            }
+        }
+        debug_log = "kehillah_founding_debug.4: END"
+    }
 }

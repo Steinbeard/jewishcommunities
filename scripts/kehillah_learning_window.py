@@ -213,9 +213,9 @@ def write_learning(root, write, header, methods, profiles, order):
     # The pips: 1 reached, 2 reached first in the rite, 3 known in the rite,
     # 4 reached only in another rite of the faith (its name follows), 5 by no one.
     pip_line = {1: "Reached.", 2: "Reached first in the rite.",
-                3: "Known in the rite, not yet reached. A teacher of the rite who reached it can teach it.",
+                3: "Known in the rite, not yet reached. Relevant commentaries or a qualified teacher may help you reach it.",
                 4: "Not reached in the rite. Reached in another rite of the faith: ",
-                5: "No one of the faith has reached it yet."}
+                5: "This depth is not currently preserved in your faith."}
     for k in range(1, 6):
         for state, line in pip_line.items():
             loc += [f' kehillah_learn_pip_tt_{k * 10 + state}:0 "#T {DEPTH[k]}#!\\n{line}"']

@@ -1,0 +1,202 @@
+﻿# One-time bookmark learning; no study rewards, pioneer flags, or school creation.
+kehillah_depth_background_read_effect = {
+    if = {
+        limit = { kehillah_reading_$W$_core_trigger = yes kehillah_lib_available_$W$_trigger = yes NOT = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:$W$ } } }
+        if = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_studied_works target = flag:$W$ } } } add_to_variable_list = { name = kehillah_studied_works target = flag:$W$ } }
+        add_to_variable_list = { name = kehillah_mastered_works target = flag:$W$ }
+        add_to_variable_list = { name = kehillah_mastery_typed_first_works target = flag:$W$ }
+        if = { limit = { has_trait = kehillah_rabbi_trait } add_trait_xp = { trait = kehillah_rabbi_trait track = $TRACK$ value = kehillah_study_mastery_xp_by_standing_foundational } }
+        if = { limit = { NOT = { is_target_in_global_variable_list = { name = kehillah_sefer_masters target = this } } } add_to_global_variable_list = { name = kehillah_sefer_masters target = this } }
+    }
+}
+
+# Also used for curated masters, whose historically plausible method need not be widespread.
+kehillah_depth_background_track_effect = {
+    if = {
+        limit = { kehillah_reading_$W$_core_trigger = yes kehillah_lib_available_$W$_trigger = yes NOT = { rite ?= { kehillah_reading_doctrine_caps_$M$_trigger = yes } } }
+        kehillah_depth_background_read_effect = { W = $W$ TRACK = $TRACK$ }
+        save_temporary_scope_value_as = { name = kehillah_seed_target value = { value = $D$ max = kehillah_reading_$W$_max_depth } }
+        if = {
+            limit = { scope:kehillah_seed_target > kehillah_reading_$W$_$M$_depth }
+            if = { limit = { has_trait = kehillah_rabbi_trait } add_trait_xp = { trait = kehillah_rabbi_trait track = $TRACK$ value = { value = scope:kehillah_seed_target subtract = kehillah_reading_$W$_$M$_depth multiply = kehillah_depth_step_xp } } }
+            kehillah_depth_seed_effect = { W = $W$ M = $M$ D = scope:kehillah_seed_target }
+        }
+    }
+}
+
+kehillah_depth_background_adult_effect = {
+    # Ordinary adults know their own sacred scripture; advanced study varies with learning and vocation.
+    if = { limit = { kehillah_reading_work_tanakh_torah_core_trigger = yes } kehillah_depth_background_read_effect = { W = work_tanakh_torah TRACK = parshanut } }
+    else_if = { limit = { kehillah_reading_work_samaritan_pentateuch_core_trigger = yes } kehillah_depth_background_read_effect = { W = work_samaritan_pentateuch TRACK = parshanut } }
+    else_if = { limit = { kehillah_reading_work_orit_core_trigger = yes } kehillah_depth_background_read_effect = { W = work_orit TRACK = parshanut } }
+    set_variable = { name = kehillah_seed_depth value = 1 }
+    if = { limit = { OR = { learning >= 12 has_trait = kehillah_rabbi_trait has_trait = erudite has_trait = education_learning_3 has_trait = education_learning_4 } } set_variable = { name = kehillah_seed_depth value = 2 } }
+    if = { limit = { age >= 30 learning >= 18 OR = { has_trait = kehillah_rabbi_trait has_trait = erudite has_trait = education_learning_4 } } set_variable = { name = kehillah_seed_depth value = 3 } }
+    if = { limit = { learning >= 14 OR = { has_court_position = rosh_yeshiva_kehillah_position any_relation = { type = kehillah_talmid } } } set_variable = { name = kehillah_seed_depth value = 3 } }
+    if = { limit = { age >= 45 learning >= 24 has_trait = kehillah_rabbi_trait } set_variable = { name = kehillah_seed_depth value = 4 } }
+    random_list = {
+        1 = { }
+        25 = { trigger = { learning < 10 NOT = { has_trait = kehillah_rabbi_trait } } }
+
+        30 = { trigger = { kehillah_reading_work_tanakh_torah_core_trigger = yes kehillah_lib_available_work_tanakh_torah_trigger = yes kehillah_reading_work_tanakh_torah_pshat_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_torah M = pshat D = var:kehillah_seed_depth TRACK = parshanut } }
+        30 = { trigger = { kehillah_reading_work_tanakh_torah_core_trigger = yes kehillah_lib_available_work_tanakh_torah_trigger = yes kehillah_reading_work_tanakh_torah_midrash_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_torah M = midrash D = var:kehillah_seed_depth TRACK = parshanut } }
+        8 = { trigger = { kehillah_reading_work_tanakh_torah_core_trigger = yes kehillah_lib_available_work_tanakh_torah_trigger = yes kehillah_reading_work_tanakh_torah_remez_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_torah M = remez D = var:kehillah_seed_depth TRACK = parshanut } }
+        8 = { trigger = { kehillah_reading_work_tanakh_torah_core_trigger = yes kehillah_lib_available_work_tanakh_torah_trigger = yes kehillah_reading_work_tanakh_torah_esoteric_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_torah M = esoteric D = var:kehillah_seed_depth TRACK = parshanut } }
+        30 = { trigger = { kehillah_reading_work_samaritan_pentateuch_core_trigger = yes kehillah_lib_available_work_samaritan_pentateuch_trigger = yes kehillah_reading_work_samaritan_pentateuch_pshat_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_samaritan_pentateuch M = pshat D = var:kehillah_seed_depth TRACK = parshanut } }
+        30 = { trigger = { kehillah_reading_work_orit_core_trigger = yes kehillah_lib_available_work_orit_trigger = yes kehillah_reading_work_orit_pshat_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_orit M = pshat D = var:kehillah_seed_depth TRACK = parshanut } }
+        30 = { trigger = { kehillah_reading_work_orit_core_trigger = yes kehillah_lib_available_work_orit_trigger = yes kehillah_reading_work_orit_devotion_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_orit M = devotion D = var:kehillah_seed_depth TRACK = parshanut } }
+        8 = { trigger = { kehillah_reading_work_orit_core_trigger = yes kehillah_lib_available_work_orit_trigger = yes kehillah_reading_work_orit_tradition_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_orit M = tradition D = var:kehillah_seed_depth TRACK = parshanut } }
+    }
+    if = {
+        limit = { OR = { learning >= 12 has_trait = kehillah_rabbi_trait has_trait = erudite } }
+        random_list = {
+            5 = { }
+            10 = { trigger = { kehillah_reading_work_tanakh_neviim_core_trigger = yes kehillah_lib_available_work_tanakh_neviim_trigger = yes kehillah_reading_work_tanakh_neviim_pshat_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_neviim M = pshat D = var:kehillah_seed_depth TRACK = parshanut } }
+            10 = { trigger = { kehillah_reading_work_tanakh_neviim_core_trigger = yes kehillah_lib_available_work_tanakh_neviim_trigger = yes kehillah_reading_work_tanakh_neviim_midrash_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_neviim M = midrash D = var:kehillah_seed_depth TRACK = parshanut } }
+            10 = { trigger = { kehillah_reading_work_tanakh_neviim_core_trigger = yes kehillah_lib_available_work_tanakh_neviim_trigger = yes kehillah_reading_work_tanakh_neviim_homiletics_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_neviim M = homiletics D = var:kehillah_seed_depth TRACK = parshanut } }
+            10 = { trigger = { kehillah_reading_work_tanakh_ketuvim_core_trigger = yes kehillah_lib_available_work_tanakh_ketuvim_trigger = yes kehillah_reading_work_tanakh_ketuvim_pshat_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_ketuvim M = pshat D = var:kehillah_seed_depth TRACK = parshanut } }
+            10 = { trigger = { kehillah_reading_work_tanakh_ketuvim_core_trigger = yes kehillah_lib_available_work_tanakh_ketuvim_trigger = yes kehillah_reading_work_tanakh_ketuvim_midrash_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_ketuvim M = midrash D = var:kehillah_seed_depth TRACK = parshanut } }
+            10 = { trigger = { kehillah_reading_work_tanakh_ketuvim_core_trigger = yes kehillah_lib_available_work_tanakh_ketuvim_trigger = yes kehillah_reading_work_tanakh_ketuvim_homiletics_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_tanakh_ketuvim M = homiletics D = var:kehillah_seed_depth TRACK = parshanut } }
+            10 = { trigger = { kehillah_reading_work_mishnah_core_trigger = yes kehillah_lib_available_work_mishnah_trigger = yes kehillah_reading_work_mishnah_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_mishnah M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_mishnah_core_trigger = yes kehillah_lib_available_work_mishnah_trigger = yes kehillah_reading_work_mishnah_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_mishnah M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_zeraim_core_trigger = yes kehillah_lib_available_work_bavli_zeraim_trigger = yes kehillah_reading_work_bavli_zeraim_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_zeraim M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_zeraim_core_trigger = yes kehillah_lib_available_work_bavli_zeraim_trigger = yes kehillah_reading_work_bavli_zeraim_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_zeraim M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_moed_core_trigger = yes kehillah_lib_available_work_bavli_moed_trigger = yes kehillah_reading_work_bavli_moed_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_moed_core_trigger = yes kehillah_lib_available_work_bavli_moed_trigger = yes kehillah_reading_work_bavli_moed_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_moed M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_nashim_core_trigger = yes kehillah_lib_available_work_bavli_nashim_trigger = yes kehillah_reading_work_bavli_nashim_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_nashim M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_nashim_core_trigger = yes kehillah_lib_available_work_bavli_nashim_trigger = yes kehillah_reading_work_bavli_nashim_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_nashim M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_nezikin_core_trigger = yes kehillah_lib_available_work_bavli_nezikin_trigger = yes kehillah_reading_work_bavli_nezikin_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_nezikin_core_trigger = yes kehillah_lib_available_work_bavli_nezikin_trigger = yes kehillah_reading_work_bavli_nezikin_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_kodashim_core_trigger = yes kehillah_lib_available_work_bavli_kodashim_trigger = yes kehillah_reading_work_bavli_kodashim_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_kodashim M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_kodashim_core_trigger = yes kehillah_lib_available_work_bavli_kodashim_trigger = yes kehillah_reading_work_bavli_kodashim_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_kodashim M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_tahorot_core_trigger = yes kehillah_lib_available_work_bavli_tahorot_trigger = yes kehillah_reading_work_bavli_tahorot_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_tahorot M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_bavli_tahorot_core_trigger = yes kehillah_lib_available_work_bavli_tahorot_trigger = yes kehillah_reading_work_bavli_tahorot_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_bavli_tahorot M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_zeraim_core_trigger = yes kehillah_lib_available_work_yerushalmi_zeraim_trigger = yes kehillah_reading_work_yerushalmi_zeraim_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_zeraim M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_zeraim_core_trigger = yes kehillah_lib_available_work_yerushalmi_zeraim_trigger = yes kehillah_reading_work_yerushalmi_zeraim_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_zeraim M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_moed_core_trigger = yes kehillah_lib_available_work_yerushalmi_moed_trigger = yes kehillah_reading_work_yerushalmi_moed_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_moed M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_moed_core_trigger = yes kehillah_lib_available_work_yerushalmi_moed_trigger = yes kehillah_reading_work_yerushalmi_moed_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_moed M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_nashim_core_trigger = yes kehillah_lib_available_work_yerushalmi_nashim_trigger = yes kehillah_reading_work_yerushalmi_nashim_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_nashim M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_nashim_core_trigger = yes kehillah_lib_available_work_yerushalmi_nashim_trigger = yes kehillah_reading_work_yerushalmi_nashim_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_nashim M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_nezikin_core_trigger = yes kehillah_lib_available_work_yerushalmi_nezikin_trigger = yes kehillah_reading_work_yerushalmi_nezikin_iyyun_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_nezikin M = iyyun D = var:kehillah_seed_depth TRACK = talmudics } }
+            10 = { trigger = { kehillah_reading_work_yerushalmi_nezikin_core_trigger = yes kehillah_lib_available_work_yerushalmi_nezikin_trigger = yes kehillah_reading_work_yerushalmi_nezikin_pesak_offered_trigger = yes } kehillah_depth_background_track_effect = { W = work_yerushalmi_nezikin M = pesak D = var:kehillah_seed_depth TRACK = talmudics } }
+        }
+    }
+    remove_variable = kehillah_seed_depth
+}
+
+# Named specialists: tiers are gameplay estimates calibrated to the bookmark, not historical measurements.
+kehillah_depth_seed_named_scholars_effect = {
+    character:9000736 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_zeraim M = iyyun D = 3 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_tanakh_torah M = midrash D = 3 TRACK = parshanut }
+        }
+    }
+    # Mattithiah of Pumbedita and Malka, the future Sura Gaon, in the 867 roster.
+    character:9000848 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nashim M = iyyun D = 4 TRACK = talmudics }
+        }
+    }
+    character:9000739 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 3 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_zeraim M = pesak D = 3 TRACK = talmudics }
+        }
+    }
+    character:9001114 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_tanakh_torah M = pshat D = 4 TRACK = parshanut }
+            kehillah_depth_background_track_effect = { W = work_tanakh_neviim M = pshat D = 4 TRACK = parshanut }
+            kehillah_depth_background_track_effect = { W = work_tanakh_ketuvim M = pshat D = 3 TRACK = parshanut }
+        }
+    }
+    character:9001101 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nashim M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = iyyun D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_mishnah M = pesak D = 3 TRACK = talmudics }
+        }
+    }
+    character:9000219 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 3 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_zeraim M = pesak D = 3 TRACK = talmudics }
+        }
+    }
+    character:9002019 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_zeraim M = iyyun D = 3 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 3 TRACK = talmudics }
+        }
+    }
+    character:9002085 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = iyyun D = 2 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = pesak D = 2 TRACK = talmudics }
+        }
+    }
+    character:9003203 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 2 TRACK = talmudics }
+        }
+    }
+    character:9002076 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_tanakh_torah M = remez D = 3 TRACK = hashkafa }
+        }
+    }
+    character:9001122 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = iyyun D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nashim M = pesak D = 4 TRACK = talmudics }
+        }
+    }
+    character:9001123 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = iyyun D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nashim M = iyyun D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = iyyun D = 4 TRACK = talmudics }
+        }
+    }
+    character:9001124 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_tanakh_torah M = esoteric D = 3 TRACK = hashkafa }
+            kehillah_depth_background_track_effect = { W = work_tanakh_torah M = midrash D = 3 TRACK = parshanut }
+        }
+    }
+    character:9001125 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_mishnah M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = pesak D = 4 TRACK = talmudics }
+        }
+    }
+    character:maimonides_1 ?= {
+        if = { limit = { is_alive = yes is_adult = yes }
+            kehillah_depth_background_track_effect = { W = work_tanakh_torah M = remez D = 4 TRACK = hashkafa }
+            kehillah_depth_background_track_effect = { W = work_mishnah M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nezikin M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_moed M = pesak D = 4 TRACK = talmudics }
+            kehillah_depth_background_track_effect = { W = work_bavli_nashim M = pesak D = 4 TRACK = talmudics }
+        }
+    }
+}
+
+kehillah_depth_initialize_bookmark_effect = {
+    if = {
+        limit = { NOT = { has_global_variable = kehillah_depth_bookmark_initialized } }
+        set_global_variable = { name = kehillah_depth_bookmark_initialized value = yes }
+        kehillah_depth_seed_rhineland_effect = yes
+        kehillah_depth_seed_named_scholars_effect = yes
+        every_living_character = {
+            limit = { is_adult = yes faith.religion = religion:judaism_religion exists = rite NOT = { OR = { this = character:9000201 this = character:9000002 this = character:9000101 } } }
+            kehillah_depth_background_adult_effect = yes
+        }
+        kehillah_depth_update_frontiers_effect = yes
+    }
+}

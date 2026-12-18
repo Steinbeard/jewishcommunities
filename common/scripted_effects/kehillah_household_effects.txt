@@ -211,15 +211,19 @@ kehillah_household_refresh_effect = {
 						NOT = { has_variable = kehillah_household_ruling }
 						exists = var:kehillah_household_head
 					}
+					# The audience reads kh_note_head; give a caller's own back
+					# afterwards (2026-12-18: a newcomer's post and roster
+					# entry went to whoever was counted here).
+					clear_saved_scope = kh_ref_keep_note
+					scope:kh_note_head ?= { save_scope_as = kh_ref_keep_note }
 					var:kehillah_household_head = { save_scope_as = kh_note_head }
 					scope:kh_ref_leader = {
-						send_interface_message = {
-							type = msg_kehillah_household_joined
-							title = kehillah_household_counted_msg_title
-							desc = kehillah_household_counted_msg_desc
-							left_icon = scope:kh_note_head
+						if = {
+							limit = { is_ai = no }
+							trigger_event = { id = kehillah_householder_audience.1 days = 1 }
 						}
 					}
+					scope:kh_ref_keep_note ?= { save_scope_as = kh_note_head }
 				}
 			}
 			scope:kh_ref_title = { add_to_variable_list = { name = kehillah_households target = scope:kh_ref_house } }
@@ -242,6 +246,14 @@ kehillah_household_refresh_effect = {
 					}
 				}
 			}
+		}
+
+		# Empty the list: it outlives this effect, so a second community
+		# refreshed in the same chain would count this one's families as
+		# its own (2026-12-18).
+		every_in_list = {
+			list = kh_ref_seen
+			remove_from_list = kh_ref_seen
 		}
 
 		# 5. THE MARKER follows the head: anyone at court still carrying it
