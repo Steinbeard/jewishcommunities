@@ -95,7 +95,7 @@ figures after the succession belong to the successor.
 | 21 | Succession removed the budget laws ("no longer valid"), and nothing restored them until the next yearly prompt. | FIXED: the last budget is remembered on the title; hidden `kehillah_budget.0003` restores it three days after the title changes hands. |
 | 22 | The death screen says "No Player Heir!" under the named successor. | OPEN. |
 | 23 | Loan Gold checks the leader's own gold ("You do not have 360 gold" with 14 in hand and 203 in the chest), so it is never usable. | OPEN: wants a decision on lending from the chest. |
-| 24 | Pillar tooltips do not add up: Greatness "Baseline 670, deeds +115, losses -3" beside a value of 722; Stability 874 - 780 - 14 beside 88. The ceiling's compression is never a line. | OPEN. |
+| 24 | Pillar tooltips do not add up: Greatness "Baseline 670, deeds +115, losses -3" beside a value of 722; Stability 874 - 780 - 14 beside 88. The ceiling's compression is never a line. | FIXED after pass 3: a "Held back by the limit" line (`kehillah_*_ceiling_held_value`), so the lines sum. Not yet seen live. |
 | 25 | A pillar in the Crisis band gives a toast and a red label, and nothing to do. It fades alone in about two quarters. | OPEN: design. |
 | 26 | The sitting's close says "A failed docket." beside "Cases settled at this sitting: Stability Major bonus" and "Succeeded Intent: Justice". | OPEN. |
 | 27 | More tooltip-time errors in the Bet Din's source events (`kehillah_din_bench_add_effect`, `kehillah_din_citation_effects.txt` 583-603): 265 per sitting. | OPEN. |
@@ -117,3 +117,61 @@ figures after the succession belong to the successor.
 The dead stretches are structural: nothing recurring reaches a peaceful player more than about
 once a year. A first pool of seven everyday events on a quarterly draw was built:
 [the spec](../spec/2026-12-18-days-of-the-community.md).
+
+## Pass 3: the new events, and the second batch re-run. Two boots, about 35 minutes
+
+`error.log` stopped recording in both boots: CK3 stops writing after about 100,000 errors, and
+the arrival flood below reached that. The year of ordinary play at the end has no error counts.
+
+### Second batch, re-run live
+
+| Fix | Result |
+|---|---|
+| Bet Din closing tooltip | PASS. No false "Ruled Against Me" lines. The litigants' portraits show the real change. |
+| Bet Din "Skill (N)" | PASS. "Learning Skill (36)"; no loc data errors. |
+| Arrival: admit with a post | PASS. Yeshayahu Bacharach admitted with his family and holds Tov ha-Ir. |
+| Arrival: plain welcome | PASS. The window stayed up with a red cross until clicked again (its trigger fails once she is a courtier). |
+| Arrival: no tooltip flood | **FAIL.** The admission errors are gone, but 29,460 errors in 22 seconds remained from `kehillah_jewish_settlement_policy_allowed_trigger` (reads a variable beside its own `has_variable` check; a tooltip evaluates both). FIXED after the pass with `trigger_if`; also guarded the temporary `kh_ros_title` that collided with the saved one. Needs one more live look. |
+| No Declare War on the host | PASS. "You do not have a Casus Belli on Kaiser Heinrich IV". |
+| Budget through succession | PASS. Salary 55 / military 35 back on the successor within the month. |
+
+### Days of the Community, first run
+
+All seven events loaded without errors, rendered with the right portraits, and did what their
+tooltips said (treasury, gold, piety, opinions, pillars and skills checked by probe). Changes
+made from the tester's notes:
+
+- **`.0004` could never offer the Shtadlan**: the court post it looked for was retired in v26.
+  It now uses the council's chancellor seat. The duel showed "71% - The Due Is Lifted" and a toast.
+- **The draw did not spread.** Every event arrived in the first three days of a quarter; the
+  delay inside `random_events` had no effect. The pulse now calls the draw through a delayed
+  `trigger_event`. Chance raised to 80% and the repeat interval cut to three years, after a
+  twelve-month gap in the 18-month test (three events in all).
+- **Casting.** An 18-year-old was "a householder with his own table"; the Dayyan stood as the
+  man claiming a seat by family right; the Dayyan and study-house tutor was the father who
+  "needs another pair of hands". Householders are now 25 or older and not on the council; the
+  seat's elder is at least ten years older and clearly less learned; the boy's father is not a
+  scholar.
+- **Options with an obvious best.** The gift to the lord now costs prestige as well as gold; the
+  free "his father's trade" disappoints the boy; teaching one's own child gives more than
+  handing him to the Dayyan. `.0005`'s personal payment is still strictly better than the
+  chest's when the leader has 25 gold, which he rarely does.
+- **`.0007` is now for sons**: the first-lessons custom described is the boys'.
+
+Not changed: two people named Amos in one event (the guest's name is random); the pillar shown
+as "Affluence" (that is the Prosperity pillar's display name everywhere).
+
+**The tester's verdict:** `.0002`, `.0003` and `.0004` are worth having; `.0001` is fine but
+mild. The pool helps the dead stretches a little and does not remove them (nothing from 3 July
+to 17 September 1067).
+
+### New findings from pass 3
+
+| # | Finding | State |
+|---|---|---|
+| 29 | Succession breaks the tributary contract with the host: "Tributary Invalidated", -37 opinion on the new leader, then a charter re-confirmation. | OPEN: check whether intended. |
+| 30 | "Charter Revised" toasts arrive six at a time (5 Dec-3 Jan; 7 Mar-4 Apr 1067). | OPEN. |
+| 31 | "Attack on the Quarter", "Community in Crisis" and "Community Scattered" about other communities arrive as toasts the player cannot tell from news of his own quarter. | OPEN. |
+| 32 | Planning a Sitting logs 973 tooltip errors: 768 from `kehillah_is_sanhedrin_head_trigger` (`kehillah_synod_triggers.txt:44`, global `kehillah_sanhedrin_seat` unset), 48 from `kehillah_rite_head_triggers.txt:82`, and 1,488 "scope dependent values in localization inside an any trigger" from `kehillah_reform_triggers.txt:20,60`. | OPEN. |
+| 33 | "A House Among the Householders" fires once per new courtier, seven in a row for created courtiers. "A Community in Need" twice in five weeks. | OPEN. |
+| 34 | `add_dead_character_flag` on a living character (`kehillah_dead_leader_style_on_actions.txt:34`); `remove_character_flag` on a dead scope (6). | OPEN. |

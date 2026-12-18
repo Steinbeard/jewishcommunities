@@ -30,11 +30,11 @@ replaced them, and nothing took their place as ordinary, unprompted business.
 A quarterly draw of small matters that reach the leader between the larger events.
 
 - **The draw.** `kehillah_days_pulse` hangs on `quarterly_playable_pulse`, for a player Kehillah
-  leader only. Each quarter it has a 65% chance to pick one event, delivered 5 to 75 days later.
-  That is about 2.6 a year before gates.
+  leader only. Each quarter it has an 80% chance to pick one event, delivered 5 to 75 days later.
+  That is about 3.2 a year before gates.
 - **Gates.** The leader is at home (not travelling, not in an activity), free, and the community
   has no mob threat or running crisis. Each event needs its people to exist, and does not return
-  for four years (`kehillah_days_repeat_years`).
+  for three years (`kehillah_days_repeat_years`).
 - **People.** Every person in an event is a living character with a portrait: an officer by his
   post, a householder of the community, the holder of the county, the leader's own child. Nothing
   names the host's faith, so the events work under any host.
@@ -55,6 +55,15 @@ A quarterly draw of small matters that reach the leader between the larger event
 `.0002` also answers a second finding: at the start about eleven posts stand empty and every
 courtier is already employed. A learned stranger who stays is one more pair of hands.
 
+## Changes after the first live run (2026-12-18, pass 3)
+
+- The pulse calls the draw (`kehillah_days_draw`) through a delayed `trigger_event`; a delay
+  inside `random_events` did not spread the events. Chance 80%, repeat interval three years.
+- The Shtadlan in `.0004` is the council's chancellor; the court post of that name is retired.
+- A householder is 25 or older and not a councillor. `.0003`'s elder is at least ten years older
+  and clearly the lesser scholar. `.0006`'s father is not a scholar. `.0007` is for sons.
+- Options that were strictly best now carry a price.
+
 ## Files
 
 - `events/kehillah_days_events.txt`
@@ -66,8 +75,8 @@ Any event can be fired from the console: `event kehillah_days.0001`.
 
 ## Open for Daniel
 
-- **Seven events repeat.** With a four-year interval the pool can supply about 1.75 a year, so
-  the draw is short of its 2.6. It needs to roughly double to feel varied. Candidates not built:
+- **Seven events repeat.** With a three-year interval the pool can supply about 2.3 a year at
+  most, and Worms starts without a Shochet or Sofer, so fewer. It needs to roughly double. Candidates not built:
   the mikveh in a dry summer, lamps for the winter, a wedding without a dowry, the Dayyan asking
   leave to travel, a death in a householder's family.
 - **The prose is mine, unreviewed.** It follows the standing notes (concrete, first person, real

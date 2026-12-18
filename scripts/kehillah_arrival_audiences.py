@@ -89,7 +89,7 @@ kehillah_arrival_family_to_follow_trigger = {
 # Leader scope. Admission is an explicit choice even without work/room.
 kehillah_arrival_can_admit_trigger = {
  exists = scope:kh_note_head
- primary_title = { save_temporary_scope_as = kh_ros_title }
+ trigger_if = { limit = { NOT = { exists = scope:kh_ros_title } } primary_title = { save_temporary_scope_as = kh_ros_title } }
  scope:kh_note_head = { kehillah_roster_entry_valid_trigger = yes }
  kehillah_host_policy_allows_jewish_settlement_trigger = yes
  OR = {
@@ -331,7 +331,7 @@ def events():
  desc = kehillah_arrival.1.desc
  trigger = {
   government_has_flag = government_is_kehillah
-  primary_title = { save_temporary_scope_as = kh_ros_title }
+  trigger_if = { limit = { NOT = { exists = scope:kh_ros_title } } primary_title = { save_temporary_scope_as = kh_ros_title } }
   exists = scope:kh_note_head
   scope:kh_note_head = { kehillah_roster_entry_valid_trigger = yes }
  }

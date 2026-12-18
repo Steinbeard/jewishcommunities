@@ -19,7 +19,8 @@
 #   .0001  The Shochet's Knives        (the Shochet)
 #   .0002  A Stranger Before the Sabbath (a scholar on the road)
 #   .0003  The Seat by the Ark         (two householders)
-#   .0004  A Due at the Gate           (the lord of the county; the Shtadlan)
+#   .0004  A Due at the Gate           (the lord of the county; the Shtadlan,
+#          who is the council's chancellor)
 #   .0005  A Letter in the Scroll      (the Sofer)
 #   .0006  A Boy at His Books          (a householder and his son)
 #   .0007  The First Letters           (the leader's own child)
@@ -28,12 +29,25 @@
 # Scope: a courtier. A householder of root's community who can stand in
 # an event beside the leader.
 scripted_trigger kehillah_days_householder_trigger = {
-	is_adult = yes
+	age >= 25
 	is_ai = yes
 	is_imprisoned = no
 	NOT = { has_trait = incapable }
 	NOT = { is_close_family_of = root }
+	# Not one of the leader's own council: the Dayyan is not a petitioner.
+	NOT = { is_councillor_of = root }
 	house ?= { var:kehillah_household_of ?= root.primary_title }
+}
+
+# Scope: a courtier; scope:kh_days_first is the learned man who wants the
+# seat by the ark. The rival: of another house, at least ten years older,
+# and plainly the lesser scholar.
+scripted_trigger kehillah_days_seat_elder_trigger = {
+	kehillah_days_householder_trigger = yes
+	is_male = yes
+	NOT = { house = scope:kh_days_first.house }
+	age >= { value = scope:kh_days_first.age add = 10 }
+	learning < { value = scope:kh_days_first.learning subtract = 3 }
 }
 
 # Scope: the leader. He is at home and at peace enough for small matters.
@@ -188,41 +202,25 @@ kehillah_days.0003 = {
 			kehillah_days_householder_trigger = yes
 			is_male = yes
 			save_temporary_scope_as = kh_days_first
-			root = {
-				any_courtier = {
-					kehillah_days_householder_trigger = yes
-					is_male = yes
-					NOT = { house = scope:kh_days_first.house }
-				}
-			}
+			root = { any_courtier = { kehillah_days_seat_elder_trigger = yes } }
 		}
 	}
 
 	immediate = {
 		add_character_flag = { flag = kehillah_days_0003_recent years = kehillah_days_repeat_years }
-		# The more learned of the householders who has a rival from another house.
-		ordered_courtier = {
+		# A learned householder, and an older, less learned man of another house.
+		random_courtier = {
 			limit = {
 				kehillah_days_householder_trigger = yes
 				is_male = yes
 				save_temporary_scope_as = kh_days_first
-				root = {
-					any_courtier = {
-						kehillah_days_householder_trigger = yes
-						is_male = yes
-						NOT = { house = scope:kh_days_first.house }
-					}
-				}
+				root = { any_courtier = { kehillah_days_seat_elder_trigger = yes } }
 			}
-			order_by = learning
 			save_scope_as = kh_days_scholar
+			save_scope_as = kh_days_first
 		}
 		ordered_courtier = {
-			limit = {
-				kehillah_days_householder_trigger = yes
-				is_male = yes
-				NOT = { house = scope:kh_days_scholar.house }
-			}
+			limit = { kehillah_days_seat_elder_trigger = yes }
 			order_by = age
 			save_scope_as = kh_days_elder
 		}
@@ -287,10 +285,14 @@ kehillah_days.0004 = {
 	immediate = {
 		add_character_flag = { flag = kehillah_days_0004_recent years = kehillah_days_repeat_years }
 		domicile.domicile_location.county.holder = { save_scope_as = kh_days_lord }
-		random_court_position_holder = {
-			type = shtadlan_kehillah_position
-			limit = { is_imprisoned = no }
-			save_scope_as = kh_days_shtadlan
+		# The Shtadlan holds the council's chancellor seat; the court post of
+		# that name was retired in v26.
+		if = {
+			limit = {
+				exists = cp:councillor_chancellor
+				cp:councillor_chancellor = { is_imprisoned = no NOT = { this = root } }
+			}
+			cp:councillor_chancellor = { save_scope_as = kh_days_shtadlan }
 		}
 	}
 
@@ -344,6 +346,8 @@ kehillah_days.0004 = {
 		name = kehillah_days.0004.c
 		trigger = { gold >= kehillah_days_gift_cost }
 		remove_short_term_gold = kehillah_days_gift_cost
+		# Cap in hand: cheaper than the due, and seen by the whole street.
+		add_prestige = minor_prestige_loss
 		scope:kh_days_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
 	}
 	# Let the carters unload outside.
@@ -420,6 +424,7 @@ kehillah_days.0006 = {
 		any_courtier = {
 			kehillah_days_householder_trigger = yes
 			is_male = yes
+			learning < 14
 			any_child = {
 				is_male = yes
 				is_alive = yes
@@ -437,6 +442,7 @@ kehillah_days.0006 = {
 			limit = {
 				kehillah_days_householder_trigger = yes
 				is_male = yes
+				learning < 14
 				any_child = {
 					is_male = yes
 					is_alive = yes
@@ -490,7 +496,10 @@ kehillah_days.0006 = {
 	option = {
 		name = kehillah_days.0006.c
 		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_gain }
-		scope:kh_days_son = { add_stewardship_skill = 1 }
+		scope:kh_days_son = {
+			add_stewardship_skill = 1
+			add_opinion = { target = root modifier = disappointed_opinion opinion = -15 }
+		}
 	}
 }
 
@@ -519,6 +528,7 @@ kehillah_days.0007 = {
 	trigger = {
 		kehillah_days_leader_trigger = yes
 		any_child = {
+			is_male = yes
 			is_alive = yes
 			age >= 5
 			age <= 7
@@ -530,6 +540,7 @@ kehillah_days.0007 = {
 	immediate = {
 		random_child = {
 			limit = {
+				is_male = yes
 				is_alive = yes
 				age >= 5
 				age <= 7
@@ -553,7 +564,7 @@ kehillah_days.0007 = {
 		name = kehillah_days.0007.a
 		add_stress = minor_stress_gain
 		scope:kh_days_child = {
-			add_learning_skill = 1
+			add_learning_skill = 2
 			add_opinion = { target = root modifier = love_opinion opinion = 20 }
 		}
 	}

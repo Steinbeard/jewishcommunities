@@ -77,21 +77,22 @@ kehillah_holds_decreed_ban_trigger = {
 }
 
 kehillah_jewish_settlement_policy_allowed_trigger = {
-	OR = {
-		AND = {
-			has_variable = kehillah_jewish_settlement_policy
-			var:kehillah_jewish_settlement_policy >= 2
-		}
-		AND = {
-			NOT = { has_variable = kehillah_jewish_settlement_policy }
-			OR = {
-				NOT = { has_global_variable = kehillah_settlement_laws_ready }
-				NOT = {
-					holder ?= {
-						OR = {
-							has_realm_law = kehillah_jewish_settlement_discouraged
-							kehillah_holds_decreed_ban_trigger = yes
-						}
+	# 2026-12-18: trigger_if, not OR of ANDs. A tooltip evaluates every branch,
+	# so reading the variable beside its own has_variable check logged an
+	# error on each frame an arrival event was open (29,460 in 22 seconds,
+	# live test 2026-12-18). The logic is unchanged.
+	trigger_if = {
+		limit = { has_variable = kehillah_jewish_settlement_policy }
+		var:kehillah_jewish_settlement_policy >= 2
+	}
+	trigger_else = {
+		OR = {
+			NOT = { has_global_variable = kehillah_settlement_laws_ready }
+			NOT = {
+				holder ?= {
+					OR = {
+						has_realm_law = kehillah_jewish_settlement_discouraged
+						kehillah_holds_decreed_ban_trigger = yes
 					}
 				}
 			}
@@ -101,10 +102,7 @@ kehillah_jewish_settlement_policy_allowed_trigger = {
 
 kehillah_jewish_settlement_policy_discouraged_trigger = {
 	OR = {
-		AND = {
-			has_variable = kehillah_jewish_settlement_policy
-			var:kehillah_jewish_settlement_policy = 1
-		}
+		var:kehillah_jewish_settlement_policy ?= 1
 		AND = {
 			NOT = { has_variable = kehillah_jewish_settlement_policy }
 			has_global_variable = kehillah_settlement_laws_ready
