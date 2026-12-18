@@ -1,4 +1,4 @@
-# Native book contracts
+﻿# Native book contracts
 
 **Status: SOURCE BUILT 2026-12-09; automated script/accounting checks pass;
 live contract, travel and rendering checks UNRUN.** Daniel explicitly requested
@@ -185,3 +185,33 @@ Final xTiger comparison: baseline and final both report 0 fatal, 1050 errors,
 source-line shifts. Existing 1.21/version-mismatch findings are unchanged.
 Both regression suites pass (6 + 5 checks); touched tracked files pass
 `git diff --check`. This does not substitute for the live checklist above.
+
+## 2026-12-16: acquisition eligibility correction
+
+**Status: SOURCE FIXED; runtime tooltip check pending.** Seek New Books had an
+explicit OR branch accepting `kehillah_bm_request_pending`, because its menu also
+reviewed the current contract. Posting itself already rejected duplicate notices.
+The decision now requires an adult, free leader, an open library, and the existing
+`kehillah_lib_acquisition_free_trigger` (neither pending contract nor copy commission).
+One localized line describes each library condition and another wraps the merchant/
+Sofer alternatives, suppressing internal variable/list localization. The same entry
+conditions guard the request effect and opening event. Review remains available
+through the Library's dedicated Book Contract button.
+
+Validation: contract accounting tests 6/6; request tests 4/5. The remaining request
+test expects `tooltipwidget` inside the Library acquisition button, but the current
+menu layout does not contain that structure; neither that GUI nor its test changed
+in this fix. Live rendering is unrun. Git fetch failed because `.git/FETCH_HEAD`
+is read-only in this session, so a feature branch, commit and PR cannot be created
+here; the source changes remain in the shared checkout with unrelated work preserved.
+
+Validator comparison: xTiger before/after totals are identical: 0 fatal, 1061 errors,
+3261 warnings, 37 untidy and 156 tips (existing game-version baseline).
+
+### Three-book presentation cap — 2026-12-17
+
+**Status: SOURCE UPDATED; live rendering pending.** Supersedes the four-work maximum above: deliveries offer at most three works so the expanded descriptions fit the event. Poor searches still offer two; quality 2+ offers three. Excellent searches retain their condition and rarity advantages. The fourth purchase option and description are removed; old slot cleanup remains for save compatibility.
+
+### Search fee and faster sourcing — 2026-12-17
+
+**Status: SOURCE UPDATED; runtime checks pending.** Supersedes upfront purchase reserves for new requests. A fixed 5-gold nonrefundable search fee is charged only when the search instructions are confirmed. New escrow is zero; the selected book is paid from communal funds on arrival. Existing funded notices retain their escrow and refund accounting. With zero escrow there is no additional refusal fee. Search starts on acceptance: AI takes 14 days, player rounds 7 days (copying leads 14). Untaken notices fall back after 30 days; accepted jobs expire after 180 days. Native travel adds distance-dependent time. Sofer base copying remains 270/540 days. Arrival prose describes the apparent haul quality; deception can still conceal defects. Search quality no longer silently modifies prices; explicit Stewardship bargaining is available on commissioned deliveries too.

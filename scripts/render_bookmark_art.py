@@ -39,7 +39,6 @@ CITIES = {
     "fustat": (2766.2, 2827.6),    # c_cairo
     "baghdad": (3378.1, 2537.0),
     "speyer": (1406.1, 1511.8),
-    "regensburg": (1626.3, 1555.3),
     "posquieres": (1167.0, 1873.1),  # c_uses
     "toledo": (732.5, 2186.8),
     "itil": (3414.6, 1615.9),      # province 620, the Khagan's capital
@@ -97,8 +96,7 @@ BOOKMARKS = {
                     ("Mitzrayim", (2700, 2990)), ("Bavel", (3280, 2790))),
         "seats": (("speyer", "Speyer", (-110, -6)), ("troyes", "Troyes", (-100, 4)),
                   ("posquieres", "Posquières", (-150, -6)), ("toledo", "Toledo", (-40, 16)),
-                  ("fustat", "Fustat", (-80, 18)), ("baghdad", "Baghdad", (-60, -42)),
-                  ("regensburg", "Regensburg", (22, -6))),
+                  ("fustat", "Fustat", (-80, 18)), ("baghdad", "Baghdad", (-60, -42))),
         "characters": {
             "bookmark_kehillah_fustat_rambam": "fustat",
             "bookmark_kehillah_baghdad_samuel": "baghdad",
@@ -106,7 +104,6 @@ BOOKMARKS = {
             "bookmark_kehillah_speyer_judah": "speyer",
             "bookmark_kehillah_posquieres_raavad": "posquieres",
             "bookmark_kehillah_toledo_shoshan": "toledo",
-            "bookmark_kehillah_petahiah": "regensburg",
         },
         "button": (900, 500),
     },

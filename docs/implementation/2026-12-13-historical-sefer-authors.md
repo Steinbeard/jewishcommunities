@@ -17,3 +17,10 @@ The catalog generator emits character links and its cache from the same registry
 Run `event kehillah_library_authors_debug.1` in a fresh 1178 campaign. Check the Torah, Neviim, Ketuvim, *Mekor Hayyim*, Ibn Gabirol's *Diwan*, and an anonymous work in the shelf and ledger. Check that an alternative author's work shows the actual writer and that a legacy save without an author record displays a text credit.
 
 **2026-12-13 playtest correction.** Each work displays one credited individual or “Anonymous.” The Torah credits Moses, Neviim uses Joshua ben Nun as a representative, and Ketuvim uses Ezra the Scribe as a representative. Their book cards use native character buttons addressed by history ID. Their underlying attribution traditions are recorded above. Other collective works with no representative credit display “Anonymous.”
+
+
+## Moshe Rabbenu characterization, 2026-12-17
+
+At Daniel's request, the existing `kehillah_sefer_author_moses` character now has the given name Moshe and the native nickname Rabbenu. His Learning education is five-star (`education_learning_5`), with Stuttering, Just, Humble and Wrathful traits. Wrathful is an authored characterization explicitly suggested by Daniel; it is not a new historical claim. His existing Saint, Possessed and Levite traits and genealogy are preserved. This updates the existing character rather than introducing another Moses; historical author and event character links retain their identity. History changes require a new campaign to populate the revised traits and nickname.
+
+Character source checks confirm one education trait and the requested personality, speech and nickname entries. xTiger retained the baseline of 0 fatal reports, 1295 errors and 3302 warnings. Its only new suggestion was a nickname description, now supplied. The changed files pass `git diff --check`; character rendering remains untested.

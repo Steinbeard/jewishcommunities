@@ -538,6 +538,9 @@ kehillah_study_specific_work_effect = {
 	# 2026-12-12: set again by a step of depth on a core text (kehillah_depth_step_effect).
 	remove_variable = kehillah_study_depth_step
 	remove_variable = kehillah_study_depth_method
+	remove_variable = kehillah_study_depth_pioneered
+	kehillah_study_pioneer_clear_effect = yes
+	remove_variable = kehillah_study_depth_siyum
 	if = {
 		limit = { has_variable = kehillah_study_mastery_roll }
 		kehillah_record_reading_method_effect = { WORK = $WORK$ REPORT = yes }
@@ -577,9 +580,9 @@ kehillah_study_specific_work_effect = {
 				add_piety = kehillah_reread_piety_value
 			}
 			hidden_effect = {
-				random = {
-					chance = kehillah_reread_spark_chance
-					kehillah_spark_from_study_effect = { WORK = $WORK$ TRACK = $TRACK$ }
+				if = {
+					limit = { NOT = { has_variable = kehillah_study_depth_pioneered } }
+					random = { chance = kehillah_reread_spark_chance kehillah_spark_from_study_effect = { WORK = $WORK$ TRACK = $TRACK$ } }
 				}
 			}
 			if = {
@@ -1172,7 +1175,7 @@ kehillah_study_torah_resolve_library_effect = {
 # If the specific work currently being read is no longer owned (donated
 # away mid-read, per the library panel's own new donate-for-piety action
 # -- OR simply because a moved capital/wandered-off adventurer now resolves
-# a DIFFERENT community's library entirely), toast the player and re-pick
+# a DIFFERENT community's library entirely), notify the player and re-pick
 # immediately rather than let scheme_progress keep building toward a book
 # that no longer exists to reward. Progress itself is left untouched -- it
 # represents time spent at the Beit Midrash, not attachment to one
@@ -1199,10 +1202,14 @@ kehillah_study_torah_monthly_effect = {
 			limit = { exists = scope:kehillah_study_torah_library }
 			if = {
 				limit = { NOT = { kehillah_study_torah_current_work_still_owned_trigger = { LIBRARY = scope:kehillah_study_torah_library } } }
-				send_interface_toast = {
-					title = kehillah_study_torah_book_lost_title
-					custom_tooltip = kehillah_study_torah_book_lost_tt
-					left_icon = this
+				if = {
+					limit = { is_ai = no exists = var:kehillah_study_current_work }
+					kehillah_save_work_flag_effect = { VAR = var:kehillah_study_current_work NAME = kehillah_interrupted_study_work }
+					send_interface_message = {
+						type = msg_kehillah_study_interrupted
+						title = kehillah_study_torah_book_lost_title
+						desc = kehillah_study_torah_book_lost_desc
+					}
 				}
 				kehillah_study_torah_pick_next_work_effect = { LIBRARY = scope:kehillah_study_torah_library }
 			}
@@ -1262,35 +1269,35 @@ kehillah_study_torah_monthly_effect = {
 								trigger_event = kehillah_study_course.0004
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 4 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 4 }
 								trigger_event = kehillah_study_course.0005
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 6 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 6 }
 								trigger_event = kehillah_study_course.0006
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 2 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 2 }
 								trigger_event = kehillah_study_course.0007
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 12 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 12 }
 								trigger_event = kehillah_study_course.0008
 							}
 							2 = {
-								trigger = { OR = { kehillah_reading_current_method = 1 kehillah_reading_current_method = 3 } }
+								trigger = { kehillah_current_tracks_open_trigger = yes OR = { kehillah_reading_current_method = 1 kehillah_reading_current_method = 3 } }
 								trigger_event = kehillah_study_course.0009
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 5 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 5 }
 								trigger_event = kehillah_study_course.0010
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 10 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 10 }
 								trigger_event = kehillah_study_course.0011
 							}
 							2 = {
-								trigger = { kehillah_reading_current_method = 11 }
+								trigger = { kehillah_current_tracks_open_trigger = yes kehillah_reading_current_method = 11 }
 								trigger_event = kehillah_study_course.0012
 							}
 						}

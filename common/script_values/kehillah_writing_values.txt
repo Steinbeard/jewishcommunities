@@ -206,7 +206,7 @@ kehillah_spark_debug_paths_hashkafa_value = { value = 0 every_in_list = { variab
 kehillah_study_scheme_total_chance_value = {
 	value = kehillah_lib_study_scheme_chance
 	if = { limit = { has_variable = kehillah_study_chavrusa } add = kehillah_study_chavrusa_bonus_value }
-	if = { limit = { has_character_modifier = kehillah_yeshiva_benches_modifier } add = kehillah_yeshiva_sefer_success_bonus }
+	add = kehillah_study_yeshiva_applied_value
 	if = { limit = { kehillah_spark_study_craft_chance_value > 0 } add = kehillah_spark_study_craft_chance_value }
 	min = 0
 	max = 95
@@ -215,5 +215,10 @@ kehillah_study_scheme_total_chance_value = {
 # The yeshiva-benches bonus as it applies to this reader (0 if not on its benches).
 kehillah_study_yeshiva_applied_value = {
 	value = 0
-	if = { limit = { has_character_modifier = kehillah_yeshiva_benches_modifier } add = kehillah_yeshiva_sefer_success_bonus }
+	if = {
+		limit = { has_character_modifier = kehillah_yeshiva_benches_modifier }
+		if = { limit = { var:kehillah_yeshiva_enrolled.holder ?= { kehillah_yeshiva_rank_value >= 3 } } add = kehillah_yeshiva_shiur_bonus_metivta }
+		else_if = { limit = { var:kehillah_yeshiva_enrolled.holder ?= { kehillah_yeshiva_rank_value = 2 } } add = kehillah_yeshiva_shiur_bonus_academy }
+		else = { add = kehillah_yeshiva_shiur_bonus_yeshiva }
+	}
 }

@@ -1,4 +1,4 @@
-"""Execute the production financial effects with native currency operations stubbed.
+﻿"""Execute the production financial effects with native currency operations stubbed.
 
 This checks script arithmetic and closure ordering, not CK3's contract/travel engine.
 """
@@ -180,6 +180,13 @@ class BookContractFinance(unittest.TestCase):
         f.env['kehillah_bm_dealer'] = seller
         f.library = library
         return f, buyer, seller, library
+
+    def test_fee_search_refusal_has_no_second_fee(self):
+        f, buyer, seller, lib = self.setup_case(public=95, escrow=0, budget=5)
+        lib.variables['kehillah_bc_fee_search'] = True
+        f.run(f.functions['kehillah_bc_settle_visit_effect'], buyer)
+        self.assertEqual(buyer.wallet, 95)
+        self.assertEqual(seller.wallet, 10)
 
     def test_real_payment_script_conserves_funds_across_escrow_and_extra(self):
         for public, escrow, price in itertools.product([0, 20, 1000], [0, 1, 40, 100], [1, 25, 100, 175]):

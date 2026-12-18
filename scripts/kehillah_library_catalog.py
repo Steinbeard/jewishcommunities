@@ -2702,6 +2702,13 @@ def short_byline(w):
     return w["composer"]
 
 
+def author_byline_name(text):
+    """Keep the linked personal name and nickname without titles in book bylines."""
+    return text.replace('.GetShortUINameNoTooltip', '.GetFirstNameNoTooltip').replace(
+        '.GetShortUIName', '.GetFirstNameNicknamed'
+    )
+
+
 def write_ledger_loc(order, works):
     """Per-work lines of the Sefarim ledger: place, language, author, tenets."""
     lines = ["l_english:"]
@@ -2713,7 +2720,7 @@ def write_ledger_loc(order, works):
                 # 2026-11-10: the language its author chose (Sefer languages).
                 f' kehillah_lib_language_{f}:0 "[GetPlayer.Custom(\'KehillahAuthoredLang{int(f.split("_")[-1]):02d}\')]"',
                 f' kehillah_lib_lang_vernacular_{f}:0 "[GetGlobalVariable(\'kehillah_wk_{f}_lang_culture\').Culture.GetName] vernacular"',
-                f' kehillah_lib_byline_{f}:0 "{written_author_link(f)}"',
+                f' kehillah_lib_byline_{f}:0 "{author_byline_name(written_author_link(f))}"',
                 f' kehillah_lib_byline_plain_{f}:0 "$KEHILLAH_SEFARIM_AUTHOR_UNKNOWN$"',
                 f' kehillah_lib_tenets_{f}:0 "$KEHILLAH_SEFARIM_TENETS_AUTHORED$"',
                 f' kehillah_lib_class_{f}:0 "{w["rank_name"]}"',
@@ -2723,9 +2730,9 @@ def write_ledger_loc(order, works):
             plain = historical_author_credit(w)
             byline = historical_or_written_credit(f) if writable_future(w) else historical_author_credit(w, linked=True)
             if writable_future(w):
-                lines.append(f' kehillah_lib_credit_written_{f}:0 "{written_author_link(f)}"')
+                lines.append(f' kehillah_lib_credit_written_{f}:0 "{author_byline_name(written_author_link(f))}"')
                 if w.get("composer_char"):
-                    lines.append(f' kehillah_lib_credit_historical_{f}:0 "{historical_author_credit(w, linked=True)}"')
+                    lines.append(f' kehillah_lib_credit_historical_{f}:0 "{author_byline_name(historical_author_credit(w, linked=True))}"')
         elif needs_writing(w):
             byline = written_author_link(f)
             # 2026-11-11: the short, capitalised name (short_byline) for the Author column.
@@ -2742,7 +2749,7 @@ def write_ledger_loc(order, works):
         lines += [
             f' kehillah_lib_place_{f}:0 "{w.get("place", "")}"',
             f' kehillah_lib_language_{f}:0 "{w.get("language", "")}"',
-            f' kehillah_lib_byline_{f}:0 "{byline}"',
+            f' kehillah_lib_byline_{f}:0 "{author_byline_name(byline)}"',
             f' kehillah_lib_byline_plain_{f}:0 "{plain}"',
             f' kehillah_lib_tenets_{f}:0 "{text or "$KEHILLAH_SEFARIM_TENETS_NONE$"}"',
             f' kehillah_lib_class_{f}:0 "{w["rank_name"]}"',
@@ -2902,6 +2909,20 @@ def favour_factors(reading, profile):
     return out
 
 
+def same_method_reread_limit(work, profile):
+    """Keep familiarity for an ordinary reread, excluding courses that can add a depth pip."""
+    reading = f"kehillah_reading_{work}"
+    read = held(work, "", "kehillah_mastered_works")
+    branches = []
+    for method in profile:
+        advancing = f"{reading}_core_trigger = yes {read} {reading}_{method}_depth < {reading}_max_depth"
+        branches.append(
+            f"AND = {{ {reading}_method = {METHODS[method][0]} {known(work, method)} "
+            f"NAND = {{ {advancing} }} }}"
+        )
+    return branches[0] if len(branches) == 1 else "OR = { " + " ".join(branches) + " }"
+
+
 def talmud_chance_lines(f, w, profile):
     """Render the same factor list as raw preparation and as visible chance contributions."""
     reading = f"kehillah_reading_{f}"
@@ -2927,7 +2948,7 @@ def talmud_chance_lines(f, w, profile):
         ("has_trait = diligent", "kehillah_study_chance_trait", "trait_diligent"),
         ("has_trait = lifestyle_scholar", "kehillah_study_chance_trait", "trait_lifestyle_scholar"),
         ("has_trait = theologian", "kehillah_study_chance_trait_minor", "trait_theologian"),
-        ("OR = { " + " ".join(f"AND = {{ {reading}_method = {METHODS[method][0]} {known(f, method)} }}" for method in profile) + " }", "kehillah_study_chance_reread", "KEHILLAH_LIB_CHANCE_REREAD"),
+        (same_method_reread_limit(f, profile), "kehillah_study_chance_reread", "KEHILLAH_LIB_CHANCE_REREAD"),
         (f"has_variable = kehillah_study_torah_mastery_bonus var:kehillah_study_current_work ?= flag:{f} NOT = {{ has_variable = kehillah_reading_visit_library }}", "kehillah_reading_course_insight", "kehillah_reading_course_insight_label"),
     ]
     raw = [f"{reading}_preparation = {{", "\tvalue = 0"]
@@ -2961,7 +2982,7 @@ def scripture_chance_lines(f, w, profile):
         ("has_trait = diligent", "kehillah_study_chance_trait", "trait_diligent"),
         ("has_trait = lifestyle_scholar", "kehillah_study_chance_trait", "trait_lifestyle_scholar"),
         ("has_trait = theologian", "kehillah_study_chance_trait_minor", "trait_theologian"),
-        ("OR = { " + " ".join(f"AND = {{ {reading}_method = {METHODS[method][0]} {known(f, method)} }}" for method in profile) + " }", "kehillah_study_chance_reread", "KEHILLAH_LIB_CHANCE_REREAD"),
+        (same_method_reread_limit(f, profile), "kehillah_study_chance_reread", "KEHILLAH_LIB_CHANCE_REREAD"),
         (f"has_variable = kehillah_study_torah_mastery_bonus var:kehillah_study_current_work ?= flag:{f} NOT = {{ has_variable = kehillah_reading_visit_library }}", "kehillah_reading_course_insight", "kehillah_reading_course_insight_label"),
     ]
     raw = [f"{reading}_preparation = {{", "\tvalue = 0"]
@@ -3102,8 +3123,7 @@ def mastery_chance_lines(f, w, works, profile=None):
         f"\tif = {{ limit = {{ has_trait = theologian }} add = {{ value = kehillah_study_chance_trait_minor desc = trait_theologian format = {T} }} }}",
     ]
     if profile:
-        reread = [f"AND = {{ kehillah_reading_{f}_method = {METHODS[method][0]} {known(f, method)} }}" for method in profile]
-        same_method = reread[0] if len(reread) == 1 else "OR = { " + " ".join(reread) + " }"
+        same_method = same_method_reread_limit(f, profile)
         out += [f"\tif = {{ limit = {{ {same_method} }} add = {{ value = kehillah_study_chance_reread desc = KEHILLAH_LIB_CHANCE_REREAD format = {T} }} }}",
                 f"\tif = {{ limit = {{ has_variable = kehillah_study_torah_mastery_bonus var:kehillah_study_current_work ?= flag:{f} NOT = {{ has_variable = kehillah_reading_visit_library }} }} add = {{ value = kehillah_reading_course_insight desc = kehillah_reading_course_insight_label format = {T} }} }}"]
         out += core_lines(f, profile)
@@ -3184,14 +3204,64 @@ def write_language_files(order, works):
         if not (profiles.get(f) and is_core(f)):
             vals += [f"kehillah_lib_preparation_ceiling_{f} = 0", f"kehillah_lib_preparation_aid_{f} = 0"]
         effs += ["}"]
-    # 2026-11-13: the Studying Torah scheme's panel shows this as its success
-    # chance, so it is the same number as the book's "Chance to master".
-    vals += ["", "# Character scope: the reader. The mastery chance of the book the numeric",
-             "# kehillah_study_current_work_id names (0 when none is chosen)."]
-    vals += ["kehillah_lib_study_scheme_chance = {", "\tvalue = 0"]
+    vals += ["", "# Character scope. Book-only subtotal for the current selection.",
+             "kehillah_lib_study_scheme_chance = {", "\tvalue = 0"]
     for i, f in enumerate(order, start=1):
         vals += [f"\tif = {{ limit = {{ var:kehillah_study_current_work_id ?= {i} }} add = kehillah_lib_mastery_chance_{f} }}"]
-    vals += ["}"]
+    vals += ["}", "", "kehillah_study_book_chance_limit_adjustment = {",
+             "\tvalue = kehillah_lib_study_scheme_chance"]
+    for i, f in enumerate(order, start=1):
+        groups = " ".join(f"subtract = kehillah_lib_chance_g{g}_{f}" for g in range(1, 5))
+        vals += [f"\tif = {{ limit = {{ var:kehillah_study_current_work_id ?= {i} }} {groups} }}"]
+    vals += ["}", "",
+             "# Character scope. The shared input to the native scheme and course forecast.",
+             "# Synchronized teacher/chavruta aids in the book subtotal count in both.",
+             "kehillah_study_course_base_chance = {",
+             "\tvalue = kehillah_lib_study_scheme_chance",
+             "\tadd = kehillah_study_yeshiva_applied_value",
+             "\tadd = kehillah_study_course_craft_chance",
+             "}", "",
+             "kehillah_study_course_craft_chance = {",
+             "\tvalue = kehillah_spark_study_craft_chance_value",
+             "\tmin = 0",
+             "}", "",
+             "# Character scope. Select the work id/flag and method/work flag before evaluating.",
+             "# Forecast assumes the assigned slots and ordinary limits remain in place.",
+             "# Other native scheme modifiers and live limit changes can affect the active chance.",
+             "kehillah_study_next_course_chance = {",
+             "\tvalue = 0",
+             "\tif = { limit = { has_variable = kehillah_study_current_work_id }",
+             "\t\tvalue = kehillah_study_course_base_chance",
+             "\t\tadd = kehillah_study_course_partner_chance",
+             "\t\tmin = 0",
+             "\t\tmax = kehillah_study_chance_max",
+             "\t\tif = { limit = { kehillah_study_course_guaranteed = 1 } value = 100 }",
+             "\t}",
+             "}", "",
+             "kehillah_study_course_partner_chance = {",
+             "\tvalue = 0",
+             "\tif = {",
+             "\t\tlimit = { exists = var:kehillah_study_chavrusa }",
+             "\t\tvalue = kehillah_study_chavrusa_bonus_value",
+             "\t\tmax = agent_scheme_contributor_max",
+             "\t\tmin = agent_scheme_contributor_min",
+             "\t}",
+             "}", "",
+             "# Character scope. Existing completion override for guided works without methods.",
+             "kehillah_study_course_guaranteed = {",
+             "\tvalue = 0",
+             "\tif = { limit = { has_variable = kehillah_study_torah_mastery_bonus NOT = { kehillah_current_reading_has_methods_trigger = yes } } value = 1 }",
+             "}", "",
+             "# Scheme scope. Net native contributions and limits after the shared subtotal.",
+             "kehillah_study_native_chance_adjustment = {",
+             "\tvalue = scheme_success_chance",
+             "\tsubtract = scheme_owner.kehillah_study_course_base_chance",
+             "}", "",
+             "# Character scope. The scheme heading only explains a displayed method.",
+             "kehillah_study_scheme_display_method = {",
+             "\tvalue = 0",
+             "\tif = { limit = { kehillah_current_reading_core_trigger = yes kehillah_current_first_read_trigger = no } value = kehillah_reading_current_method }",
+             "}"]
     effs += ["", "# Yearly, from kehillah_sefer_yearly_effect: every written book in its author's",
              "# own tongue takes that tongue's current prestige (vanilla court languages).",
              "kehillah_language_refresh_all_prestige_effect = {"]
@@ -4294,4 +4364,12 @@ if __name__ == "__main__":
     from kehillah_mastery_methods import METHODS
     write_track_chances(ROOT, METHODS)
     write_track_slots(ROOT, METHODS)
+    from kehillah_study_option_tooltips import generate as generate_study_option_tooltips
+    generate_study_option_tooltips(ROOT)
+    from kehillah_study_flow import generate as generate_study_flow
+    from kehillah_study_guidance import generate as generate_study_guidance
+    from kehillah_study_narrative import apply as apply_study_narrative
+    generate_study_flow(ROOT)
+    generate_study_guidance()
+    apply_study_narrative(ROOT)
     print(f"{len(order)} works -> catalog, standing, study, triggers, GUI and loc")

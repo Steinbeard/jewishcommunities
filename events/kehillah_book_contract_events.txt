@@ -23,36 +23,12 @@ kehillah_book_contract.10 = {
 
 
  option = {
-  name = kehillah_bc_budget_modest_option
-  trigger = { custom_tooltip = { text = kehillah_bc_funds_modest_tt kehillah_communal_funds_value >= kehillah_bc_budget_modest } trigger_if = { limit = { is_ai = yes } kehillah_bm_ai_budget_value >= kehillah_bc_budget_modest } }
+  name = kehillah_bc_send_search
+  trigger = { kehillah_communal_funds_value >= kehillah_bc_search_fee }
   show_as_unavailable = { always = yes }
-  save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_budget_modest }
-  kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bc_budget_modest }
-  custom_tooltip = kehillah_bc_refund_unspent_tt
+  save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_search_fee }
   trigger_event = kehillah_book_contract.11
-  ai_chance = { base = 80 }
- }
-
- option = {
-  name = kehillah_bc_budget_generous_option
-  trigger = { custom_tooltip = { text = kehillah_bc_funds_generous_tt kehillah_communal_funds_value >= kehillah_bc_budget_generous } trigger_if = { limit = { is_ai = yes } kehillah_bm_ai_budget_value >= kehillah_bc_budget_generous } }
-  show_as_unavailable = { always = yes }
-  save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_budget_generous }
-  kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bc_budget_generous }
-  custom_tooltip = kehillah_bc_refund_unspent_tt
-  trigger_event = kehillah_book_contract.11
-  ai_chance = { base = 10 }
- }
-
- option = {
-  name = kehillah_bc_budget_lavish_option
-  trigger = { custom_tooltip = { text = kehillah_bc_funds_lavish_tt kehillah_communal_funds_value >= kehillah_bc_budget_lavish } trigger_if = { limit = { is_ai = yes } kehillah_bm_ai_budget_value >= kehillah_bc_budget_lavish } }
-  show_as_unavailable = { always = yes }
-  save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_budget_lavish }
-  kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bc_budget_lavish }
-  custom_tooltip = kehillah_bc_refund_unspent_tt
-  trigger_event = kehillah_book_contract.11
-  ai_chance = { base = 10 }
+  ai_chance = { base = 100 }
  }
  option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }
 }
@@ -69,10 +45,9 @@ kehillah_book_contract.11 = {
   name = kehillah_bc_leaning_any
 
   custom_tooltip = kehillah_bc_leaning_any_tt
-  # The budget was taken on the previous screen: return it, then post (which takes it
-  # again). If posting fails, the money simply stays in the chest.
+  # Charge the nonrefundable search fee only on final confirmation.
+  show_as_tooltip = { kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget } }
   hidden_effect = {
-   kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget }
    kehillah_bc_post_effect = { BUDGET = scope:kehillah_bc_selected_budget LEANING = 0 }
   }
   ai_chance = { base = 10  }
@@ -82,10 +57,9 @@ kehillah_book_contract.11 = {
   name = kehillah_bc_leaning_demand
 
   custom_tooltip = kehillah_bc_leaning_demand_tt
-  # The budget was taken on the previous screen: return it, then post (which takes it
-  # again). If posting fails, the money simply stays in the chest.
+  # Charge the nonrefundable search fee only on final confirmation.
+  show_as_tooltip = { kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget } }
   hidden_effect = {
-   kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget }
    kehillah_bc_post_effect = { BUDGET = scope:kehillah_bc_selected_budget LEANING = 1 }
   }
   ai_chance = { base = 60 modifier = { factor = 3 primary_title = { kehillah_lib_foundational_missing_count_value > 0 } } }
@@ -95,22 +69,22 @@ kehillah_book_contract.11 = {
   name = kehillah_bc_leaning_study
   trigger = { kehillah_has_yeshiva_trigger = yes primary_title = { has_variable = kehillah_yeshiva_specialization } }
   custom_tooltip = kehillah_bc_leaning_study_tt
-  # The budget was taken on the previous screen: return it, then post (which takes it
-  # again). If posting fails, the money simply stays in the chest.
+  # Charge the nonrefundable search fee only on final confirmation.
+  show_as_tooltip = { kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget } }
   hidden_effect = {
-   kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget }
    kehillah_bc_post_effect = { BUDGET = scope:kehillah_bc_selected_budget LEANING = 3 }
   }
   ai_chance = { base = 10 modifier = { factor = 3 OR = { has_trait = erudite has_trait = kehillah_rabbi_trait } } }
  }
- option = { name = kehillah_bc_cancel_setup kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget } ai_chance = { base = 0 } }
+ option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }
 }
 
 kehillah_book_contract.12 = {
  type = character_event
  title = kehillah_bc_status_title
  desc = {
-  first_valid = { triggered_desc = { trigger = { primary_title = { OR = { has_variable = kehillah_bc_legacy_request NOT = { has_variable = kehillah_bc_phase } } } } desc = kehillah_bc_legacy_desc } desc = kehillah_bc_status_desc }
+  triggered_desc = { trigger = { primary_title = { has_variable = kehillah_bc_fee_search } } desc = kehillah_bc_fee_status_desc }
+  first_valid = { triggered_desc = { trigger = { primary_title = { has_variable = kehillah_bc_fee_search } } desc = kehillah_bc_fee_status_blank } triggered_desc = { trigger = { primary_title = { OR = { has_variable = kehillah_bc_legacy_request NOT = { has_variable = kehillah_bc_phase } } } } desc = kehillah_bc_legacy_desc } desc = kehillah_bc_status_desc }
   triggered_desc = { trigger = { primary_title = { has_variable = kehillah_bc_taker } } desc = kehillah_bc_status_taker }
  }
  theme = learning

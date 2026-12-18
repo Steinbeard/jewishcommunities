@@ -18,6 +18,8 @@ kehillah_writing_clear_draft_effect = {
 	remove_variable = kehillah_book_lang
 	remove_variable = kehillah_book_work
 	remove_variable = kehillah_writing_ordinary_form
+	remove_variable = kehillah_writing_comment_target
+	remove_variable = kehillah_writing_pioneer_reading
 	remove_variable = kehillah_writing_spark_tier
 	remove_variable = kehillah_writing_original
 }
@@ -28,7 +30,18 @@ kehillah_writing_choose_project_effect = {
 	set_variable = { name = kehillah_writing_pending value = yes days = 5 }
 	set_variable = { name = kehillah_writing_form value = flag:$FORM$ }
 	set_variable = { name = kehillah_book_genre value = flag:$GENRE$ }
+	remove_variable = kehillah_writing_comment_target
+	remove_variable = kehillah_writing_pioneer_reading
 	set_variable = { name = kehillah_writing_spark_tier value = var:kehillah_spark_$DISC$_tier }
+	if = {
+		limit = { has_variable = kehillah_spark_$DISC$_pioneer_reading var:kehillah_spark_$DISC$_tier ?= 3 }
+		set_variable = { name = kehillah_writing_comment_target value = var:kehillah_spark_$DISC$_work }
+		set_variable = { name = kehillah_writing_pioneer_reading value = var:kehillah_spark_$DISC$_pioneer_reading }
+	}
+	else_if = {
+		limit = { has_variable = kehillah_reading_pioneer_target var:kehillah_spark_$DISC$_work ?= var:kehillah_reading_pioneer_target var:kehillah_spark_$DISC$_tier ?= 3 }
+		set_variable = { name = kehillah_writing_comment_target value = var:kehillah_reading_pioneer_target }
+	}
 	remove_variable ?= kehillah_petahiah_writing_travels
 	if = {
 		limit = {
@@ -85,6 +98,10 @@ kehillah_writing_set_manuscript_language_and_target_effect = {
 		set_variable = { name = kehillah_book_bet_din_inspiration value = yes }
 	}
 	if = {
+		limit = { has_variable = kehillah_writing_comment_target }
+		set_variable = { name = kehillah_book_comment_on value = var:kehillah_writing_comment_target }
+	}
+	else_if = {
 		limit = { var:kehillah_writing_form ?= flag:torah }
 		set_variable = { name = kehillah_book_comment_on value = flag:work_tanakh_torah }
 	}
@@ -148,10 +165,27 @@ kehillah_writing_start_effect = {
 	else = {
 		if = {
 			limit = { is_ai = no }
+			save_scope_value_as = { name = kehillah_writing_required_piety value = kehillah_rabbi_book_piety_cost }
 			send_interface_toast = {
 				type = event_toast_text_bad
 				title = kehillah_writing_cannot_start_t
-				desc = kehillah_writing_cannot_start_desc
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { NOT = { has_variable = kehillah_writing_form } }
+							desc = kehillah_writing_cannot_start_form_desc
+						}
+						triggered_desc = {
+							trigger = { piety < kehillah_rabbi_book_piety_cost }
+							desc = kehillah_writing_cannot_start_piety_desc
+						}
+						triggered_desc = {
+							trigger = { any_scheme = { type = kehillah_writing } }
+							desc = kehillah_writing_cannot_start_active_desc
+						}
+						desc = kehillah_writing_cannot_start_desc
+					}
+				}
 				left_icon = root
 			}
 		}
@@ -196,6 +230,7 @@ kehillah_writing_end_study_effect = {
 # var:kehillah_writing_result_*, which kehillah_writing.0302 reports; its
 # option applies the reward (deferred through kehillah_writing_defer_reward).
 kehillah_writing_clear_result_effect = {
+	remove_variable = kehillah_writing_result_school
 	remove_variable = kehillah_writing_result_quality
 	remove_variable = kehillah_writing_result_spark_tier
 	remove_variable = kehillah_writing_result_partner
@@ -277,6 +312,13 @@ kehillah_writing_finish_effect = {
 				}
 			}
 		}
+		# A pioneer project is about the selected text and method, not any landmark of its genre.
+		if = {
+			limit = { has_variable = kehillah_writing_comment_target has_variable = kehillah_book_named_work NOT = { kehillah_pioneer_named_work_matches_trigger = yes } }
+			remove_variable = kehillah_book_named_work
+			remove_variable = kehillah_writing_landmark
+			set_variable = { name = kehillah_writing_result_landmark value = flag:no_niche }
+		}
 		remove_variable = kehillah_sefer_my_latest_work
 		if = {
 			limit = { has_variable = kehillah_book_named_work }
@@ -317,6 +359,16 @@ kehillah_writing_finish_effect = {
 			scope:newly_created_artifact ?= {
 				kehillah_writing_set_ordinary_artifact_identity_effect = yes
 			}
+		}
+		if = {
+			limit = {
+				var:kehillah_writing_spark_tier ?= 3
+				has_variable = kehillah_sefer_my_latest_work
+				OR = { var:kehillah_writing_result_ledger ?= flag:landmark var:kehillah_writing_result_ledger ?= flag:original }
+				NOT = { var:kehillah_school ?= this }
+			}
+			set_variable = { name = kehillah_school value = this }
+			set_variable = kehillah_writing_result_school
 		}
 		if = {
 			limit = { exists = scope:newly_created_artifact }

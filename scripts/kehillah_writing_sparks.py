@@ -627,7 +627,7 @@ def toast(kind: str, disc: str) -> str:
     # 2026-11-24 (Daniel): a new or ripened spark's toast opens the Sparks when
     # clicked (msg_kehillah_spark_toast's flag, gui/hud_notification_templates.gui).
     kind_type = "event_toast_text_good" if kind == "craft" else "msg_kehillah_spark_toast"
-    return (f"if = {{ limit = {{ is_ai = no }} send_interface_toast = {{ type = {kind_type} "
+    return (f"if = {{ limit = {{ is_ai = no NOT = {{ has_variable = kehillah_study_pioneer_silent }} }} send_interface_toast = {{ type = {kind_type} "
             f"title = kehillah_spark_{kind}_toast_t desc = kehillah_spark_{kind}_{disc}_toast left_icon = this }} }}")
 
 
@@ -642,6 +642,7 @@ def effects() -> str:
                 f"\tremove_variable = kehillah_spark_{disc}_base",
                 f"\tremove_variable = kehillah_spark_{disc}_apt",
                 f"\tremove_variable = kehillah_spark_{disc}_ready_told",
+                f"\tremove_variable = kehillah_spark_{disc}_pioneer_reading",
                 f"\tclear_variable_list = kehillah_spark_{disc}_paths"]
         out += [f"\tremove_variable = kehillah_spark_{disc}_did_{r}" for r in ACTION_ROUTES]
         out.append("}")

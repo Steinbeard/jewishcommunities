@@ -13,14 +13,20 @@ kehillah_bc_post_effect = {
 			change_variable = { name = kehillah_bc_serial add = 1 }
 			set_variable = kehillah_bm_request_pending
 			set_variable = { name = kehillah_bc_phase value = 1 }
-			set_variable = { name = kehillah_bc_escrow value = $BUDGET$ }
+			set_variable = { name = kehillah_bc_escrow value = 0 }
+			set_variable = kehillah_bc_fee_search
 			set_variable = { name = kehillah_bc_budget value = $BUDGET$ }
 			set_variable = { name = kehillah_bc_spent value = 0 }
 			remove_variable = kehillah_bc_accepted
 			remove_variable = kehillah_bc_job_deadline
 			set_variable = { name = kehillah_bc_leaning value = $LEANING$ }
+			remove_variable = kehillah_bc_requested_work
+			if = {
+				limit = { var:kehillah_bc_leaning = 4 exists = scope:kehillah_bc_requested_work }
+				set_variable = { name = kehillah_bc_requested_work value = scope:kehillah_bc_requested_work }
+			}
 			set_variable = { name = kehillah_bc_posted value = current_date }
-			set_variable = { name = kehillah_bc_expires value = { value = current_date add = 730 } }
+			set_variable = { name = kehillah_bc_expires value = { value = current_date add = 30 } }
 			set_variable = { name = kehillah_bc_poster value = scope:kehillah_bc_buyer }
 			set_variable = { name = kehillah_bc_employer value = scope:kehillah_bc_buyer }
 			set_variable = { name = kehillah_bm_request_cooldown value = yes years = 1 }
@@ -38,7 +44,7 @@ kehillah_bc_post_effect = {
 		}
 		# Saved scopes retain the title and serial, not merely the original leader.
 		save_scope_value_as = { name = kehillah_bc_callback_serial value = scope:kehillah_bc_lib.var:kehillah_bc_serial }
-		trigger_event = { id = kehillah_book_contract.2 days = 730 }
+		trigger_event = { id = kehillah_book_contract.2 days = 30 }
 	}
 }
 
@@ -136,7 +142,7 @@ kehillah_bc_accept_effect = {
 			save_scope_as = kehillah_bc_lib
 			set_variable = { name = kehillah_bc_phase value = 2 }
 			set_variable = { name = kehillah_bc_accepted value = current_date }
-			set_variable = { name = kehillah_bc_job_deadline value = { value = current_date add = 730 } }
+			set_variable = { name = kehillah_bc_job_deadline value = { value = current_date add = 180 } }
 			set_variable = { name = kehillah_bc_contract value = scope:kehillah_bc_native_contract }
 			set_variable = { name = kehillah_bc_taker value = scope:kehillah_bc_native_contract.task_contract_taker }
 			remove_list_variable = { name = kehillah_bc_offers target = scope:kehillah_bc_native_contract }
@@ -156,7 +162,7 @@ kehillah_bc_accept_effect = {
 			var:kehillah_bc_job_library = { save_scope_as = kehillah_bc_job_event_library }
 			save_scope_value_as = { name = kehillah_bc_job_event_serial value = var:kehillah_bc_job_serial }
 			save_scope_value_as = { name = kehillah_bc_callback_serial value = var:kehillah_bc_job_serial }
-			trigger_event = { id = kehillah_book_contract.2 days = 730 }
+			trigger_event = { id = kehillah_book_contract.2 days = 180 }
 			if = {
 				limit = { is_ai = yes }
 				# AI uses the same two search rolls, without visible event windows.
@@ -166,7 +172,7 @@ kehillah_bc_accept_effect = {
 					limit = { OR = { has_trait = deceitful has_trait = greedy } NOT = { has_trait = honest } }
 					random = { chance = 15 set_variable = { name = kehillah_bc_dishonest value = 1 } }
 				}
-				trigger_event = { id = kehillah_book_contract.105 days = 60 }
+				trigger_event = { id = kehillah_book_contract.105 days = 14 }
 			}
 			else = { trigger_event = kehillah_book_contract.100 }
 		}
@@ -380,6 +386,7 @@ kehillah_bc_refund_close_effect = {
 			remove_variable = kehillah_bc_contract
 			remove_variable = kehillah_bc_taker
 			remove_variable = kehillah_bc_inspector
+			remove_variable = kehillah_bc_requested_work
 			remove_list_global_variable = { name = kehillah_bc_notices target = this }
 		}
 		else = { set_variable = { name = kehillah_bc_phase value = 5 } }

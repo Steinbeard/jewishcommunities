@@ -70,16 +70,11 @@ kehillah_bc_fill_haul_effect = {
 	kehillah_bc_fill_slot_effect = { N = 1 }
 	kehillah_bc_fill_slot_effect = { N = 2 }
 	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 2 } } kehillah_bc_fill_slot_effect = { N = 3 } }
-	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 4 } } kehillah_bc_fill_slot_effect = { N = 4 } }
 	kehillah_bc_condition_effect = { N = 1 }
 	kehillah_bc_condition_effect = { N = 2 }
 	kehillah_bc_condition_effect = { N = 3 }
-	kehillah_bc_condition_effect = { N = 4 }
-	# The search replaces buyer-side haggling on a commissioned haul.
-	set_variable = kehillah_bm_haggled
+	# Search quality governs supply and condition, not an automatic price adjustment.
 	set_variable = { name = kehillah_bm_haggle value = 0 }
-	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality >= 3 } } set_variable = { name = kehillah_bm_haggle value = 1 } }
-	if = { limit = { scope:kehillah_bm_lib = { var:kehillah_bc_quality <= 1 } } set_variable = { name = kehillah_bm_haggle value = -1 } }
 	if = {
 		limit = { scope:kehillah_bm_lib = { var:kehillah_bc_taker ?= { has_variable = kehillah_bc_dishonest } } has_variable = kehillah_bm_work_1 }
 		random = {
@@ -110,7 +105,20 @@ kehillah_bc_fill_haul_effect = {
 kehillah_bc_fill_slot_effect = {
 	if = {
 		limit = { NOT = { has_variable = kehillah_bm_work_$N$ } has_variable_list = kehillah_bc_pool }
-		random_list = {
+		# Prioritise a requested commentary only if ordinary stock rules found it.
+		# The usual picks still fill out the rest of the merchant's selection.
+		if = {
+			limit = {
+				scope:kehillah_bm_lib ?= { has_variable = kehillah_bc_requested_work }
+				is_target_in_variable_list = { name = kehillah_bc_pool target = scope:kehillah_bm_lib.var:kehillah_bc_requested_work }
+			}
+			random_in_list = {
+				variable = kehillah_bc_pool
+				limit = { this = scope:kehillah_bm_lib.var:kehillah_bc_requested_work }
+				save_scope_as = kehillah_bm_pick
+			}
+		}
+		else = { random_list = {
 			20 = { random_in_list = { variable = kehillah_bc_pool save_scope_as = kehillah_bm_pick } }
 			20 = {
 				trigger = { has_variable_list = kehillah_bc_regional_pool }
@@ -131,7 +139,7 @@ kehillah_bc_fill_slot_effect = {
 				modifier = { factor = 8 scope:kehillah_bm_lib = { var:kehillah_bc_leaning = 3 } }
 				random_in_list = { variable = kehillah_bc_study_pool save_scope_as = kehillah_bm_pick }
 			}
-		}
+		} }
 		kehillah_bm_read_standing_effect = yes
 		kehillah_bm_count_holders_effect = yes
 		kehillah_bm_accept_pick_effect = { N = $N$ }
@@ -179,7 +187,6 @@ kehillah_bc_pay_effect = {
 			change_variable = { name = kehillah_bc_spent add = scope:kehillah_bm_bought_price }
 		}
 		kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_bc_extra }
-		custom_tooltip = kehillah_bc_paid_from_budget_tt
 	}
 	else = { kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bm_price_$N$_value } }
 }

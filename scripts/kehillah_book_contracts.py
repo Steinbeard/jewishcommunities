@@ -51,18 +51,15 @@ kehillah_book_contract.10 = {
  left_portrait = { character = root animation = thinking }
  trigger = { kehillah_bm_can_request_trigger = yes }
 ''']
-    for budget in ['modest', 'generous', 'lavish']:
-        events.append(f'''
- option = {{
-  name = kehillah_bc_budget_{budget}_option
-  trigger = {{ custom_tooltip = {{ text = kehillah_bc_funds_{budget}_tt kehillah_communal_funds_value >= kehillah_bc_budget_{budget} }} trigger_if = {{ limit = {{ is_ai = yes }} kehillah_bm_ai_budget_value >= kehillah_bc_budget_{budget} }} }}
-  show_as_unavailable = {{ always = yes }}
-  save_scope_value_as = {{ name = kehillah_bc_selected_budget value = kehillah_bc_budget_{budget} }}
-  kehillah_spend_communal_funds_effect = {{ AMOUNT = kehillah_bc_budget_{budget} }}
-  custom_tooltip = kehillah_bc_refund_unspent_tt
+    events.append("""
+ option = {
+  name = kehillah_bc_send_search
+  trigger = { kehillah_communal_funds_value >= kehillah_bc_search_fee }
+  show_as_unavailable = { always = yes }
+  save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_search_fee }
   trigger_event = kehillah_book_contract.11
-  ai_chance = {{ base = {'80' if budget == 'modest' else '10'} }}
- }}''')
+  ai_chance = { base = 100 }
+ }""")
     events += [' option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }', '}', '''
 kehillah_book_contract.11 = {
  type = character_event
@@ -81,20 +78,20 @@ kehillah_book_contract.11 = {
   name = kehillah_bc_leaning_{leaning}
   {study_gate}
   custom_tooltip = kehillah_bc_leaning_{leaning}_tt
-  # The budget was taken on the previous screen: return it, then post (which takes it
-  # again). If posting fails, the money simply stays in the chest.
+  # Charge the nonrefundable search fee only on final confirmation.
+  show_as_tooltip = {{ kehillah_spend_communal_funds_effect = {{ AMOUNT = scope:kehillah_bc_selected_budget }} }}
   hidden_effect = {{
-   kehillah_receive_communal_funds_effect = {{ AMOUNT = scope:kehillah_bc_selected_budget }}
    kehillah_bc_post_effect = {{ BUDGET = scope:kehillah_bc_selected_budget LEANING = {number} }}
   }}
   ai_chance = {{ base = {'60' if number == 1 else '10'} {taste} }}
  }}''')
-    events += [' option = { name = kehillah_bc_cancel_setup kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_selected_budget } ai_chance = { base = 0 } }', '}', '''
+    events += [' option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }', '}', '''
 kehillah_book_contract.12 = {
  type = character_event
  title = kehillah_bc_status_title
  desc = {
-  first_valid = { triggered_desc = { trigger = { primary_title = { OR = { has_variable = kehillah_bc_legacy_request NOT = { has_variable = kehillah_bc_phase } } } } desc = kehillah_bc_legacy_desc } desc = kehillah_bc_status_desc }
+  triggered_desc = { trigger = { primary_title = { has_variable = kehillah_bc_fee_search } } desc = kehillah_bc_fee_status_desc }
+  first_valid = { triggered_desc = { trigger = { primary_title = { has_variable = kehillah_bc_fee_search } } desc = kehillah_bc_fee_status_blank } triggered_desc = { trigger = { primary_title = { OR = { has_variable = kehillah_bc_legacy_request NOT = { has_variable = kehillah_bc_phase } } } } desc = kehillah_bc_legacy_desc } desc = kehillah_bc_status_desc }
   triggered_desc = { trigger = { primary_title = { has_variable = kehillah_bc_taker } } desc = kehillah_bc_status_taker }
  }
  theme = learning

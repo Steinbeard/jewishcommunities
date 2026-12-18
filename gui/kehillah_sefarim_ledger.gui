@@ -1,4 +1,4 @@
-﻿# =====================================================================
+# =====================================================================
 # THE SEFARIM LEDGER, redesigned (2026-12-06, Daniel: "I like your suggestions!
 # Please build them"; the prototype of 2026-12-06 is the claude.ai artifact
 # "Ledger of Sefarim -- prototype"). Every work the shown rite knows, in bands,
@@ -188,7 +188,7 @@ types KehillahSefarimLedger
 				tooltip = "[Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Concatenate( Localize( 'KEHILLAH_LEDGER_YOUR_COPY' ), Concatenate( Localize( Concatenate( 'KEHILLAH_LIB_CONDITION_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_condition_', Scope.GetFlagName ) ) ) ) ) ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ), '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_LIB_LASTS_A' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_years_left_', Scope.GetFlagName ) ) ) ), Localize( 'KEHILLAH_LIB_LASTS_B' ) ) ), Localize( 'KEHILLAH_LIB_LASTS_THIS_YEAR' ) ), '' ) ) ), Select_CString( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ), Localize( 'KEHILLAH_LEDGER_COPY_SOUGHT_TT' ), Localize( 'KEHILLAH_LEDGER_COPY_MISSING_TT' ) ) )]"
 			}
 			button_standard_list = {
-				visible = "[And( Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ) )]"
+				visible = "[And( GetScriptedGui( 'kehillah_lib_seek_copy_unlocked' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), And( Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_held_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ), Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_own_library' ).Title.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_sought_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) ) ) )]"
 				parentanchor = left|vcenter
 				position = { 552 0 }
 				size = { 40 26 }
@@ -243,11 +243,14 @@ types KehillahSefarimLedger
 			hbox = {
 				parentanchor = left|vcenter
 				position = { 322 0 }
+				size = { 232 46 }
+				layoutpolicy_horizontal = fixed
 				spacing = 2
 				datamodel = "[GetPlayer.MakeScope.GetList( Concatenate( 'kehillah_ledger_', Scope.GetFlagName ) )]"
 				item = {
 					button = {
 						size = { 20 46 }
+						layoutpolicy_horizontal = fixed
 						tooltip = "[Concatenate( Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ), Concatenate( ' -- ', Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_ledger_rite' ).ScriptValue( Concatenate( 'kehillah_lib_rite_standing_', Scope.GetFlagName ) ) ) ) ) ) ) )]"
 						onclick = "[GetVariableSystem.Set( 'kehillah_ledger_selected_work', Scope.GetFlagName )]"
 						onclick = "[GetScriptedGui( Concatenate( 'kehillah_ledger_pick_', Scope.GetFlagName ) ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
@@ -378,7 +381,7 @@ window = {
 	parentanchor = top|hcenter
 	widgetanchor = top|hcenter
 	position = { 0 60 }
-	size = { 1180 830 }
+	size = { 1320 830 }
 	movable = yes
 	resizable = no
 	layer = top
@@ -844,6 +847,7 @@ window = {
 									expand = {}
 									button_standard_list = {
 										size = { 140 28 }
+										visible = "[GetScriptedGui( 'kehillah_lib_seek_copy_unlocked' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 										text = "KEHILLAH_SEFARIM_SEEK"
 										tooltip = "[Select_CString( GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), Localize( 'KEHILLAH_SEFARIM_SEEK_TT' ), Concatenate( Localize( 'KEHILLAH_SEFARIM_SEEK_BLOCKED' ), GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsValidTooltip( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
 										enabled = "[GetScriptedGui( Concatenate( 'kehillah_lib_acquire_', GetVariableSystem.Get( 'kehillah_ledger_selected_work' ) ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"

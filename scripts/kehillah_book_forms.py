@@ -244,10 +244,14 @@ def bonus_pct(size, shelf=False):
     return f"#P +[GetPlayer.MakeScope.ScriptValue('{value}')|0]%#!"
 
 
-def bonus_text(size, read=False):
-    # 2026-12-15 (second screenshot run): a book you have read gives the full bonus; the shelf
-    # half is only worth naming before.
-    return bonus_pct(size) if read else f"{bonus_pct(size)} (on your shelf unread: {bonus_pct(size, True)})"
+def study_bonus_line(size, description, read=False, family=False):
+    lines = [f"• {description}: {bonus_pct(size)}" + (" #weak after reading#!" if not read else "")]
+    if not read:
+        lines.append(f"  #weak Unread on your shelf:#! {bonus_pct(size, True)}")
+    if family:
+        lines.append("  #weak Combined family bonus cap:#! "
+                     "#P +[GetPlayer.MakeScope.ScriptValue('kehillah_study_family_bonus_max')|0]%#!")
+    return "\\n".join(lines)
 
 
 # The words for a modifier's stats, in the card's reward lines.
@@ -335,16 +339,15 @@ def gives_lines(key, read=False):
     out = []
     for targets, readings in COMMENTARY.get(key, ()):
         for m, size in readings.items():
-            out.append(f"{bonus_text(size, read)} to each step of {reading_link(m)} on {target_names(targets)}")
+            out.append(study_bonus_line(size, f"Each step of {reading_link(m)} on {target_names(targets)}", read))
     fam = FAMILY.get(key, {})
     by_size = {}
     for m, size in fam.items():
         by_size.setdefault(size, []).append(m)
     for size in (L, M, S):
         if size in by_size:
-            out.append(f"{bonus_text(size, read)} to each step of {name_list([reading_link(m) for m in by_size[size]])} "
-                       "on every core text, with other books of its family, up to "
-                       "#P +[GetPlayer.MakeScope.ScriptValue('kehillah_study_family_bonus_max')|0]%#!")
+            out.append(study_bonus_line(size, f"Each step of {name_list([reading_link(m) for m in by_size[size]])} "
+                                        "on every core text", read, family=True))
     if FORMS.get(key) == "grammar":
         out.append("#P +[GetPlayer.MakeScope.ScriptValue('kehillah_book_grammar_bonus')|0]%#! to the chance of mastering every Hebrew book")
     # Lasting effects that are not study bonuses (D6).
@@ -411,9 +414,9 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             ' KEHILLAH_BOOK_LASTING_HEAD:0 "#T What it gives you#!\\n"',
             ' KEHILLAH_BOOK_REWARD_HEAD:0 "#weak Reward:#!"',
             ' KEHILLAH_BOOK_REWARD_READ:0 "#weak Read @check_icon!  Reward:#!"',
-            ' KEHILLAH_BOOK_FIRST_READ_HEAD:0 "#T When you first read it#!"',
-            ' KEHILLAH_BOOK_STUDY_HEAD:0 "#T While you study, from now on#!"',
-            ' KEHILLAH_BOOK_STUDY_HEAD_READ:0 "#T While you study#!"',
+            ' KEHILLAH_BOOK_FIRST_READ_HEAD:0 "#T First read#!"',
+            ' KEHILLAH_BOOK_STUDY_HEAD:0 "#T Study benefits#!"',
+            ' KEHILLAH_BOOK_STUDY_HEAD_READ:0 "#T Study benefits#!"',
             ' kehillah_book_reward_icons_none:0 ""',
             ' KEHILLAH_LIB_SPACE:0 " "']
     from kehillah_track_chance import track_profiles
