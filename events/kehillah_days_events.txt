@@ -14,9 +14,10 @@
 #
 # MEMORY AND SPACING (2026-12-19, after the 15-year test; docs/spec/
 # 2026-12-19-everyday-events-memory-and-pool.md). Each event calls
-# kehillah_days_mark_effect, which sets two flags on the leader:
-#   kehillah_days_<id>_recent  for kehillah_days_repeat_years: not drawn again
-#   kehillah_days_<id>_seen    for good: an event this leader has not seen is
+# kehillah_days_mark_effect, which sets two marks:
+#   kehillah_days_<id>_recent  on the community's title (so it outlives the
+#                              leader), for kehillah_days_repeat_years: not drawn again
+#   kehillah_days_<id>_seen    a flag on the leader, for good: an event this leader has not seen is
 #                              drawn five times as readily (weight_multiplier)
 # Outcomes that should last are kept on the community's title, so they
 # outlive the leader:
@@ -162,7 +163,9 @@ kehillah_days.0001 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0001_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0001_recent } }
+		# New knives are not "ground year after year" (pass 11).
+		NOT = { primary_title ?= { has_variable = kehillah_days_knives_new } }
 		any_court_position_holder = {
 			type = shochet_kehillah_position
 			is_imprisoned = no
@@ -196,12 +199,14 @@ kehillah_days.0001 = {
 		remove_treasury_or_gold = kehillah_days_small_cost
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
 		scope:kh_days_shochet = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+		hidden_effect = { primary_title ?= { set_variable = { name = kehillah_days_knives_new value = yes years = kehillah_days_knives_last_years } } }
 	}
 	# Those who eat meat pay for them.
 	option = {
 		name = kehillah_days.0001.b
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
 		scope:kh_days_shochet = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		hidden_effect = { primary_title ?= { set_variable = { name = kehillah_days_knives_new value = yes years = kehillah_days_knives_last_years } } }
 	}
 	# The old blades will serve.
 	option = {
@@ -233,7 +238,7 @@ kehillah_days.0002 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0002_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0002_recent } }
 	}
 
 	weight_multiplier = {
@@ -316,7 +321,7 @@ kehillah_days.0003 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0003_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0003_recent } }
 		primary_title = {
 			NOT = { has_variable = kehillah_days_seat_sold }
 			trigger_if = {
@@ -440,7 +445,7 @@ kehillah_days.0004 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0004_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0004_recent } }
 		exists = domicile.domicile_location.county.holder
 		domicile.domicile_location.county.holder = {
 			NOT = { this = root }
@@ -570,7 +575,7 @@ kehillah_days.0005 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0005_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0005_recent } }
 		primary_title = { NOT = { has_variable = kehillah_days_scroll_sheet_new } }
 		any_court_position_holder = { type = sofer_kehillah_position is_imprisoned = no }
 	}
@@ -659,7 +664,7 @@ kehillah_days.0006 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0006_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0006_recent } }
 		any_courtier = {
 			kehillah_days_householder_trigger = yes
 			is_male = yes
@@ -840,7 +845,7 @@ kehillah_days.0008 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0008_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0008_recent } }
 		# The jars are counted as the nights draw in (it came in August).
 		OR = { current_month >= 9 current_month <= 1 }
 		exists = cp:councillor_steward
@@ -891,7 +896,7 @@ kehillah_days.0009 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0009_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0009_recent } }
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { is_imprisoned = no NOT = { this = root } }
 	}
@@ -941,7 +946,7 @@ kehillah_days.0010 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0010_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0010_recent } }
 		exists = cp:councillor_chancellor
 		cp:councillor_chancellor = { is_imprisoned = no NOT = { this = root } }
 		treasury_or_gold >= kehillah_days_due_cost
@@ -1023,7 +1028,7 @@ kehillah_days.0011 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0011_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0011_recent } }
 		NOT = { kehillah_is_karaite_character_trigger = yes }
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
@@ -1105,7 +1110,7 @@ kehillah_days.0012 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0012_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0012_recent } }
 		current_month >= 8
 		current_month <= 9
 		exists = cp:councillor_steward
@@ -1169,7 +1174,7 @@ kehillah_days.0013 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0013_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0013_recent } }
 		domicile = { has_domicile_building_or_higher = kehillah_mikvah_01 }
 		any_court_position_holder = {
 			type = mikvah_attendant_kehillah_position
@@ -1228,7 +1233,7 @@ kehillah_days.0014 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0014_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0014_recent } }
 		kehillah_days_years_trigger = { YEARS = 4 }
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
@@ -1320,7 +1325,7 @@ kehillah_days.0015 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0015_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0015_recent } }
 		OR = {
 			any_court_position_holder = {
 				type = kehillah_office_chevra_kadisha_position
@@ -1389,7 +1394,7 @@ kehillah_days.0016 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0016_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0016_recent } }
 		any_courtier = { kehillah_days_bride_trigger = yes }
 	}
 
@@ -1493,7 +1498,7 @@ kehillah_days.0017 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0017_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0017_recent } }
 		OR = {
 			kehillah_days_years_trigger = { YEARS = 6 }
 			primary_title = {
@@ -1596,7 +1601,7 @@ kehillah_days.0018 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0018_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0018_recent } }
 		current_month >= 2
 		current_month <= 3
 		exists = cp:councillor_court_chaplain
@@ -1649,7 +1654,7 @@ kehillah_days.0019 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0019_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0019_recent } }
 		domicile = { has_domicile_building_or_higher = kehillah_wall_01 }
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
@@ -1692,8 +1697,27 @@ kehillah_days.0019 = {
 	# A pledge now, the money after the harvest.
 	option = {
 		name = kehillah_days.0019.c
+		custom_tooltip = kehillah_days.0019.c.tt
 		scope:kh_days_householder = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 		scope:kh_days_gabbai = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		hidden_effect = { trigger_event = { id = kehillah_days.0119 months = 6 } }
+	}
+}
+
+# .0119 -- hidden. Six months after the pledge in .0019 the share is paid
+# into the chest (pass 11: the pledge never paid). The house pays whether
+# or not the man is still living; a leader who has since left office or
+# died gets nothing, the event having been queued on him.
+kehillah_days.0119 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_days_leader_trigger = yes }
+	immediate = {
+		send_interface_toast = {
+			type = event_toast_effect_good
+			title = kehillah_days.0119.t
+			add_treasury_or_gold = kehillah_days_small_cost
+		}
 	}
 }
 
@@ -1711,11 +1735,14 @@ kehillah_days.0020 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0020_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0020_recent } }
 		any_councillor = {
 			age >= 60
 			is_ai = yes
 			kehillah_days_officer_trigger = yes
+			# Not the leader's own house: the text is of a colleague (pass 11).
+			NOT = { is_spouse_of = root }
+			NOT = { is_close_family_of = root }
 		}
 	}
 
@@ -1731,6 +1758,8 @@ kehillah_days.0020 = {
 				age >= 60
 				is_ai = yes
 				kehillah_days_officer_trigger = yes
+				NOT = { is_spouse_of = root }
+				NOT = { is_close_family_of = root }
 			}
 			order_by = age
 			save_scope_as = kh_days_old
@@ -1775,7 +1804,7 @@ kehillah_days.0021 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0021_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0021_recent } }
 		treasury_or_gold >= kehillah_days_full_chest
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
@@ -1827,7 +1856,7 @@ kehillah_days.0022 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { has_character_flag = kehillah_days_0022_recent }
+		NOT = { primary_title ?= { has_variable = kehillah_days_0022_recent } }
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
 		any_courtier = { kehillah_days_newcomer_trigger = yes }

@@ -2,11 +2,16 @@
 # docs/spec/2026-12-19-everyday-events-memory-and-pool.md.
 
 # Scope: the leader. Marks everyday event $ID$ (four digits) as fired:
-#   kehillah_days_<id>_recent  not drawn again for kehillah_days_repeat_years
-#   kehillah_days_<id>_seen    for good; an event this leader has not seen
-#                              is drawn five times as readily
+#   kehillah_days_<id>_recent  a timed variable on the community's title:
+#                              not drawn again for kehillah_days_repeat_years,
+#                              under this leader or the next (pass 11: as a
+#                              flag on the leader it was lost at each
+#                              succession and events came back within a year)
+#   kehillah_days_<id>_seen    a flag on the leader, for good; an event this
+#                              leader has not seen is drawn five times as
+#                              readily
 kehillah_days_mark_effect = {
-	add_character_flag = { flag = kehillah_days_$ID$_recent years = kehillah_days_repeat_years }
+	primary_title ?= { set_variable = { name = kehillah_days_$ID$_recent value = yes years = kehillah_days_repeat_years } }
 	add_character_flag = kehillah_days_$ID$_seen
 }
 
@@ -61,9 +66,10 @@ kehillah_days_debug_reset_effect = {
 		if = { limit = { has_variable = kehillah_days_seat_given } remove_variable = kehillah_days_seat_given }
 		if = { limit = { has_variable = kehillah_days_scroll_sheet_new } remove_variable = kehillah_days_scroll_sheet_new }
 		if = { limit = { has_variable = kehillah_days_scroll_last } remove_variable = kehillah_days_scroll_last }
+		if = { limit = { has_variable = kehillah_days_knives_new } remove_variable = kehillah_days_knives_new }
 	}
 }
 kehillah_days_debug_forget_effect = {
-	if = { limit = { has_character_flag = kehillah_days_$ID$_recent } remove_character_flag = kehillah_days_$ID$_recent }
+	primary_title ?= { if = { limit = { has_variable = kehillah_days_$ID$_recent } remove_variable = kehillah_days_$ID$_recent } }
 	if = { limit = { has_character_flag = kehillah_days_$ID$_seen } remove_character_flag = kehillah_days_$ID$_seen }
 }

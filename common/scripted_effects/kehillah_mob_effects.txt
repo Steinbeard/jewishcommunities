@@ -450,7 +450,25 @@ kehillah_mob_step_toward_effect = {
 		save_scope_as = kehillah_mob_stepping_army
 		location = { save_scope_as = kehillah_mob_here }
 	}
+	# 2026-12-19 (pass 11): a host on water has no county to step from
+	# (error.log: "Could not fetch title/province from scope 'county'").
+	# It is put ashore at the town.
 	if = {
+		limit = {
+			exists = scope:kehillah_mob_here
+			scope:kehillah_mob_here = {
+				OR = {
+					is_sea_province = yes
+					is_river_province = yes
+				}
+			}
+		}
+		every_army = {
+			limit = { is_army_in_combat = no }
+			set_army_location = scope:kehillah_mob_target_province
+		}
+	}
+	else_if = {
 		limit = {
 			exists = scope:kehillah_mob_here
 			NOT = { scope:kehillah_mob_here = scope:kehillah_mob_target_province }
