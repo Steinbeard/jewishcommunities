@@ -451,3 +451,57 @@ the tester's own probes and console firings of events whose people did not exist
 | 94 | A new leader who held a council post leaves it empty, and so does the widow: council 6 to 4, and Stability baseline 881 to 737 at the first death (Shtadlan +90 gone, host outlook +68 to +15). | OPEN: design (see BLOCKERS, Shtadlan cliff). |
 | 95 | `.0022` says "who settled among us this year" of a man who arrived eleven months earlier; "The Redeemed" says the scholars are "already arguing with her in the study house" of a woman; the Shochet was a woman in both firings of `.0001`. | OPEN: prose and casting, for review. |
 | 96 | Console `imprison` opens no ransom need; firing an everyday event by console without its people logs 3 to 16 thousand lines. | Console only; left. |
+
+## Pass 12: Fustat 1178 under a Muslim host, five years and one forced succession (1 Oct 1178 to 14 Oct 1183)
+
+One boot as the Kehillah of Fustat (the leader is Maimonides; Sultan Yusuf is the host). The
+tester verified `af48cd35`, played four years, ended the leader's life by console on 6 Nov 1182
+and played eleven months as Rav Netaniel. `error.log` 5,708 lines at load, 90,700 at the end,
+mostly console noise.
+
+| Date | Purse | Chest | Piety | Prestige | Affluence (baseline) | Stability (baseline) | Greatness (baseline) | Courtiers |
+|---|---|---|---|---|---|---|---|---|
+| 1 Oct 1178 | 25 | 135 | 750 | 900 | 539 (539) | 794 (794) | 678 (710) | 16 |
+| Jan 1180 | 2 | 117 | 955 | 966 | 540 (543) | 877 (858) | 771 (833) | 17 |
+| Jan 1182 | 5 | 75 | 1110 | 1208 | 570 (572) | 934 (924) | 784 (911) | 22 |
+| 14 Oct 1183 (successor) | 2 | 67 | 441 | 718 | 615 (604) | 970 (955) | 794 (938) | 27 |
+
+**Verified live (PASS)**
+
+- #86: no "can not be a default intent" line at load.
+- #82: seventeen `kehillah_days_<id>_recent` marks and `kehillah_days_knives_new` were on the
+  title before the death and nine days after it; no everyday event repeated in the next eleven
+  months. (None fired at all for the successor in that time, so the draw itself was not seen.)
+- #83: the pledge tooltip reads "His share is paid into the chest in six months". The chest rose
+  by about the share; the toast itself was not seen.
+- Debug events `.3` and `.5` print no loc error.
+- Succession: charter letter in the successor's name with the Islamic framing; heir card shown.
+  "He debug." in the death window is the console kill's death reason, not mod text (#93 closed).
+- Good Muslim-host text: the charter letter ("In the name of God, the Compassionate, the
+  Merciful ... people of the covenant"), "Men of Sultan Yusuf have set a table at the gate of our
+  street", "Recommend him to Sultan Yusuf".
+
+**Found in pass 12**
+
+| # | Finding | State |
+|---|---|---|
+| 97 | A Nagid who dies in office stays the realm's holder until the next quarterly pulse; the late clean-up logs `remove_variable` on a dead scope (`kehillah_nagid_effects.txt:172`). | FIXED `d58b596e` (vacated at death). Not run live. |
+| 98 | A dead study partner left in the scheme's chavruta slot was bound again each month: about 425 lines in a month (`kehillah_chavruta_effects.txt:44-50`, `kehillah_study_torah_events.txt:231`). | FIXED `d58b596e`. |
+| 99 | `add_courtier` "already in that court" (6), `add_known_rite` "not playable" (4), "Undefined event target kehillah_mother_title" (3). Closes #91's first two. | FIXED `d58b596e`. |
+| 100 | One charter term named "Jizya: Customary Tribute", "Tribute 20%", "Tribute" and "Tribute Obligation" (#68). | FIXED `83200b2a` (a jizya contract for Muslim hosts). |
+| 101 | Sultan Yusuf accepted "Tribute: None" at +73 for 30 gold. | FIXED `83200b2a` (the waived level is never valid under a Muslim host). A design change: see BLOCKERS. |
+| 102 | "A Charter Revised" toast: "The lord of the Kehillah of Fustat ... Watch: Host Protection Pledged". Day-one petition block reads as if finished. | FIXED `83200b2a`. No letter still comes with a revision (#79 OPEN). |
+| 103 | Loan Gold tooltips: "short of  Gold", "a Loan of  Gold" (vanilla text has no number). The interaction sat under "2 more...". | FIXED `a53a44c5`. |
+| 104 | Only three rulers in the world could borrow; the host cannot. Vanilla's rule: in debt, or a warlike or builder AI short of funds with no Treasury. | OPEN: design; options in the lending doc, section 9. |
+| 105 | "Declare War" is enabled for a community leader on a foreign ruler. Vanilla holy, claim and de jure wars have no gate for a Kehillah. Not tried. | OPEN: pass 13 lists the casus belli offered. |
+| 106 | Bet Din close: "A failed docket ... Stability: Minor penalty" beside "Some of the waiting cases were settled. Stability: Major bonus". | FIXED `d7eda058` (one account; sizes in the tooltip). |
+| 107 | The same outsider was complainant in cases 1 and 3 of one sitting. | Hardened `d7eda058`; cause not found. |
+| 108 | "The Butcher's Knife" names a communal slaughterer "Yehuda" who does not exist. | FIXED `d7eda058` (drawn only with a Shochet, who is cast). Four other cases describe a party by a role the cast character may not have; listed in the commit's agent notes, not changed. |
+| 109 | "Rival Charitable Societies" offered only Berakhot and its facts contradicted its rewarded ruling. | FIXED `d7eda058`. Five other charity cases are still filed under Zeraim and will offer Berakhot: OPEN. |
+| 110 | "Failed to read key reference" twice at every Bet Din start (passes 4, 11, 12), no script location. | OPEN: not traced. |
+| 111 | Greatness sat near 790 for three years under the Beit Midrash limit of 700 while its baseline rose to 930; nothing prompts the upgrade. Prestige has no use. Purse 1-6 gold all game. | OPEN: design. |
+| 112 | The synod is reachable only through the swap icon beside "Intent: Justice" on the sitting planner. | OPEN: design (also in the long-game doc). |
+| 113 | Fustat's cast: no Shochet; Gabbai Immanuel "Gans" is Ashkenazi with Minhag Ashkenaz; Maimonides is housed as "Moshe Kimhi"; Samuel ben David of Baghdad is named Nagid under the Abbasid caliph (Baghdad had an Exilarch). | OPEN: history files, for review. |
+| 114 | Saladin's war over Egypt gave the Cairo community no event. News toasts from Rome, Rouen, Troyes, Orleans, Speyer, Leon and Northampton arrive in Cairo. | OPEN: design (range is Daniel's 2026-10-12 decision). |
+| 115 | The Last Hour (Yom Kippur) dated 6 Aug 1180; the Graduating Class tooltip gives the join-the-court line twice; `kehillah_writing_scheme.txt:37,81` scheme errors (3 lines). | OPEN. |
+| 116 | No everyday event for the successor in eleven months; two silent stretches of five months or more before that. | OPEN: watch in pass 13 (17 of 21 events were inside their five-year wait). |

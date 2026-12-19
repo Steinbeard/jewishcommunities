@@ -1,7 +1,7 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Eleven Opus live playtests (ten of Worms 1066, one that also played Fustat 1178; pass 10 was a
-fifteen-year soak, pass 11 forced two successions), each followed by fixes. Everything is on `master`, pushed,
+Twelve Opus live playtests (Worms 1066, and Fustat 1178 in passes 9 and 12; pass 10 was a
+fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
 has uncommitted changes in it.
@@ -40,7 +40,24 @@ has uncommitted changes in it.
    the crisis contribution use the chest; the Domain bars say when a pillar has no limit; the
    Bet Din Justice intent lost its `is_valid` (the game rejected it as a default at every load).
 
+10. **Jizya** (`83200b2a`, after the Fustat pass) - under a Muslim host the tribute term is its own
+    contract, named Jizya everywhere, and its waived level can never be petitioned for: Sultan
+    Yusuf had abolished it for 30 gold. To undo: put `kehillah_charter_tribute` back in the Muslim
+    group in `kehillah_host_charter_prototype_groups.txt`. Untested on a save made before it.
+11. **Bet Din, fifth round** (`d7eda058`) - the close reads as one account; the Butcher's Knife and
+    the barnacle geese need a real Shochet and cast him; Rival Charitable Societies refiled.
+12. **Nagid** (`d58b596e`) - the office is vacated the day its holder dies.
+
 **Needs your decision (not built):**
+
+- **Fustat** (pass 12 in the playtest log): Greatness is held at its Beit Midrash limit for years
+  with no prompt to build; nothing to spend prestige on; the purse is 1-6 gold all game; the synod
+  is behind a small icon; no event for a war on the host; the cast has no Shochet, an Ashkenazi
+  Gabbai, and Maimonides housed as "Kimhi".
+- **Who can borrow from the chest**: three rulers in the world in 1180. Options in
+  `docs/spec/2026-12-18-lending-playtest-fixes.md`, section 9.
+- **A community leader can open Declare War on a foreign ruler** (holy, claim and de jure wars are
+  ungated). Closing it means overriding each casus belli.
 
 - **Six proposals from the fifteen-year soak** are in
   `docs/iteration/2026-12-19-long-game-analysis.md`: let danger scale with success (Worms sits at
