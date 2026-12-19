@@ -8,14 +8,19 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+# 2026-12-19 (pass 13): the months a scene may fire in were three wide, so
+# the Day of Atonement fell in early August and the New Year at the end of
+# October. Narrowed to the Julian months each festival fell in during the
+# 9th to 12th centuries. (Generated files were patched to match; this
+# script was not re-run.)
 SCENES = {
-    1: ("seventh_month", (8, 9, 10)), 2: ("seventh_month", (8, 9, 10)),
-    3: ("passover", (3, 4, 5)), 4: ("passover", (3, 4, 5)),
-    5: ("hanukkah", (11, 12, 1)), 6: ("hanukkah", (11, 12, 1)),
-    7: ("purim", (2, 3, 4)), 8: ("purim", (2, 3, 4)),
-    9: ("atonement", (8, 9, 10)), 10: ("atonement", (8, 9, 10)),
-    11: ("booths", (8, 9, 10)), 12: ("booths", (8, 9, 10)),
-    13: ("weeks", (5, 6, 7)),
+    1: ("seventh_month", (9,)), 2: ("seventh_month", (9,)),
+    3: ("passover", (3, 4)), 4: ("passover", (3, 4)),
+    5: ("hanukkah", (11, 12)), 6: ("hanukkah", (11, 12)),
+    7: ("purim", (2, 3)), 8: ("purim", (2, 3)),
+    9: ("atonement", (9, 10)), 10: ("atonement", (9, 10)),
+    11: ("booths", (9, 10)), 12: ("booths", (9, 10)),
+    13: ("weeks", (5, 6)),
 }
 
 

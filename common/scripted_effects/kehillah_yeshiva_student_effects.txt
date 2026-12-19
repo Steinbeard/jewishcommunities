@@ -68,7 +68,10 @@ kehillah_yeshiva_send_student_home_effect = {
 			exists = var:kehillah_student_home.holder
 			# 2026-12-19 (pass 12): not if he is already there ("Trying to
 			# put character in the court they're already in", six times).
-			NOT = { host ?= var:kehillah_student_home.holder }
+			# (pass 13: "host ?=" is not a comparison the game accepts.)
+			var:kehillah_student_home.holder = {
+				NOT = { any_courtier_or_guest = { this = scope:kehillah_returning_student } }
+			}
 		}
 		var:kehillah_student_home.holder = { add_courtier = scope:kehillah_returning_student }
 	}
@@ -76,6 +79,9 @@ kehillah_yeshiva_send_student_home_effect = {
 		limit = {
 			is_foreign_court_or_pool_guest = yes
 			exists = scope:kehillah_tick_leader
+			scope:kehillah_tick_leader = {
+				NOT = { any_courtier_or_guest = { this = scope:kehillah_returning_student } }
+			}
 		}
 		scope:kehillah_tick_leader = { add_courtier = scope:kehillah_returning_student }
 	}
