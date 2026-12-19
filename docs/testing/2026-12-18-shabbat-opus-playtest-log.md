@@ -223,3 +223,34 @@ read well and ask a real choice between two people, but at under two a year, wit
 stretches of three to five months with nothing to decide are what play feels like. Most worth
 doing next: the Bet Din ruling text (35-37); more everyday events; some pressure on gold and
 on Stability.
+
+## Pass 5: the Bet Din after its first fix round, arrivals, new everyday events
+
+Two boots (the first lost its `error.log` to the planner flood below); played to 2 Jan 1069.
+Between passes 4 and 5 a source-only fix round changed 163 Bet Din files (commit `620b58c4`).
+
+| Check | Result |
+|---|---|
+| Argument odds sum to their factors | PASS, six cases; "The Dayyan prepared the court: +10 chance" listed. |
+| No `ERROR:` or blank names on ruling screens | PASS. |
+| Record option shows the ruling given, sized | PASS for the four standard cases. FAIL for Dowry and Agunah (older-style events): "No immediate effects", and no pillar moved. |
+| Ruling and close screens log no errors | PASS: 0 lines; the `landed_title` and unset-variable groups are gone. |
+| Closing sentence matches the cooldown | PASS. But the Laws tab said "The Bet Din sits every year" with no style chosen, where the rule is three years. |
+| Road arrivals log nothing | PASS: two road arrivals and one from Orleans, 0 lines each. |
+| No false "Held back by the limit" on day one | PASS. |
+| `.0008`, `.0009`, `.0010` everyday events | PASS on effects. The fair won one time in four; the Shochet text said "He" of a woman; one option label overflowed. Five events in two years; longest gap 6.7 months. |
+
+### Found in pass 5
+
+| # | Finding | State |
+|---|---|---|
+| 46 | Resting the mouse on the Bet Din entry of the Activities window: about 69,000 lines in two minutes from `kehillah_reform_triggers.txt:20,60`; this stopped `error.log`. | FIXED (`ff264562`): the any-tenet iterators sit behind custom tooltips. Pass 6 to confirm. |
+| 47 | Judgment label contradicts the facts text: "(Fair judgment) ... A blanket cancellation punished a valid panel." | FIXED in source (`30780149`): the label is how well the ruling was argued; the text faults a ruling only when it was given. |
+| 48 | Failed docket close: bonus in the text, penalty in the tooltip, no change applied. | FIXED in source: one net line, "From next season". Stability moves through its baseline at the quarterly tick, by design. |
+| 49 | After a failed docket the activity reports "Succeeded Intent: Justice". | OPEN: `auto_complete = yes` in `kehillah_bet_din_intents.txt`. |
+| 50 | Older-style cases (Dowry, Agunah and eleven more) showed and did nothing on a poorly argued ruling. | FIXED in source: consequence lines shown; a poor ruling in cases 1-7 costs a little Greatness (`kehillah_bet_din_legacy_poor_greatness_change`). |
+| 51 | Citation options gave no reason for their odds. | FIXED in source: two factor lines. |
+| 52 | The bench bonus is discarded when the panel's weight overwrites the tally, the likely cause of three "Weak" labels in a row. | OPEN: a balance question. |
+| 53 | A leadership style chosen after a sitting does not shorten that sitting's cooldown. | OPEN. |
+| 54 | A filled post (Sofer) was offered to the next arrival. "A Dealer in Books" offered a book its text did not describe. "The Graduating Class" opens with a numeral. A "New Dayyan" toast on day two for a Dayyan already in office. The game paused itself four times with no event. | OPEN. |
+| 55 | Community Chest: "Keep the allocations as they are." claimed to enact a new budget. Settlers readiness check: 150 errors. "the The Kehillah". | FIXED (`ff264562`). |
