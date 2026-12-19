@@ -19,6 +19,8 @@ kehillah_leave_select_effect = {
 	set_variable = { name = kehillah_leave_adults value = 0 }
 	while = {
 		limit = {
+			# Guarded: a preview never sets the variable (2026-12-19, pass 18).
+			has_variable = kehillah_leave_to_send
 			var:kehillah_leave_to_send > 0
 			any_courtier = { kehillah_leave_candidate_trigger = yes }
 		}
@@ -37,7 +39,7 @@ kehillah_leave_select_effect = {
 			}
 		}
 	}
-	remove_variable = kehillah_leave_to_send
+	if = { limit = { has_variable = kehillah_leave_to_send } remove_variable = kehillah_leave_to_send }
 }
 
 # Scope: a courtier chosen to leave. Lists them; an adult who could work
@@ -49,8 +51,14 @@ kehillah_leave_add_effect = {
 	if = {
 		limit = { kehillah_business_worker_trigger = yes }
 		scope:kh_leave_leader = {
-			change_variable = { name = kehillah_leave_to_send add = -1 }
-			change_variable = { name = kehillah_leave_adults add = 1 }
+			if = {
+				limit = { has_variable = kehillah_leave_to_send }
+				change_variable = { name = kehillah_leave_to_send add = -1 }
+			}
+			if = {
+				limit = { has_variable = kehillah_leave_adults }
+				change_variable = { name = kehillah_leave_adults add = 1 }
+			}
 		}
 	}
 }
@@ -61,11 +69,11 @@ kehillah_leave_clear_effect = {
 		limit = { has_variable_list = kehillah_leave_party }
 		every_in_list = {
 			variable = kehillah_leave_party
-			remove_variable = kehillah_leave_with
+			if = { limit = { has_variable = kehillah_leave_with } remove_variable = kehillah_leave_with }
 		}
 		clear_variable_list = kehillah_leave_party
 	}
-	remove_variable = kehillah_leave_adults
+	if = { limit = { has_variable = kehillah_leave_adults } remove_variable = kehillah_leave_adults }
 }
 
 # Scope: a Kehillah leader, after kehillah_leave_select_effect. Sends

@@ -1,6 +1,6 @@
 ﻿# Console only. Use on a player Kehillah leader, then read debug.log.
 # The everyday events themselves fire from the console by id:
-#   event kehillah_days.0001 ... event kehillah_days.0022
+#   event kehillah_days.0001 ... event kehillah_days.0033
 # (the console ignores an event's trigger, so its people may be missing).
 #
 #   event kehillah_days_debug.1   forget every cooldown, every "seen" mark and
@@ -14,6 +14,13 @@
 #   event kehillah_days_debug.5   mark a random adult male courtier as newly
 #                                 arrived, for .0022 and the householder
 #                                 audience's newcomer line
+#   event kehillah_days_debug.6   make .0004, .0010, .0011 and .0013 look
+#                                 shown twice here, so the next showing
+#                                 (event kehillah_days.0004 ...) uses the
+#                                 second text
+#   event kehillah_days_debug.7   run the fallback draw with the "old
+#                                 events allowed" mark set, as
+#                                 kehillah_days_retry does on its roll
 namespace = kehillah_days_debug
 
 kehillah_days_debug.1 = {
@@ -117,5 +124,27 @@ kehillah_days_debug.5 = {
 			debug_log = "DAYS newcomer marked (see kh_days_dbg_new above)"
 		}
 		else = { debug_log = "DAYS newcomer: no adult male courtier to mark" }
+	}
+}
+
+kehillah_days_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_days_debug_twice_effect = { ID = 0004 }
+		kehillah_days_debug_twice_effect = { ID = 0010 }
+		kehillah_days_debug_twice_effect = { ID = 0011 }
+		kehillah_days_debug_twice_effect = { ID = 0013 }
+		debug_log = "DAYS .0004, .0010, .0011, .0013 marked as shown twice"
+	}
+}
+
+kehillah_days_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		add_character_flag = { flag = kehillah_days_old_ok days = 2 }
+		trigger_event = { on_action = kehillah_days_draw }
+		debug_log = "DAYS fallback draw run (old events allowed)"
 	}
 }

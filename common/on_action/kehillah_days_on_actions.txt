@@ -19,6 +19,12 @@
 # is eligible the quarter passes with no event: the draw does not repeat
 # to fill it. The pulse also keeps the events' bookkeeping
 # (kehillah_days_bookkeeping_effect).
+# 2026-12-19, pass 18 (25-year soak: nine events four or five times each by 1091,
+# and quiet quarters after the 1085 succession). The gap now grows with
+# the showings, a successor is held back only by a short gap, and an
+# event that has had all its showings returns only from the fallback
+# below (kehillah_days_mark_effect, kehillah_days_due_trigger). The pool
+# is thirty-three.
 quarterly_playable_pulse = {
 	on_actions = { kehillah_days_pulse }
 }
@@ -65,6 +71,17 @@ kehillah_days_draw = {
 		100 = kehillah_days.0020
 		100 = kehillah_days.0021
 		100 = kehillah_days.0022
+		100 = kehillah_days.0023
+		100 = kehillah_days.0024
+		100 = kehillah_days.0025
+		100 = kehillah_days.0026
+		100 = kehillah_days.0027
+		100 = kehillah_days.0028
+		100 = kehillah_days.0029
+		100 = kehillah_days.0030
+		100 = kehillah_days.0031
+		100 = kehillah_days.0032
+		100 = kehillah_days.0033
 	}
 	fallback = kehillah_days_retry
 }
@@ -73,10 +90,29 @@ kehillah_days_retry = {
 	trigger = {
 		government_has_flag = government_is_kehillah
 		is_ai = no
-		NOT = { has_character_flag = kehillah_days_retried }
 	}
 	effect = {
-		add_character_flag = { flag = kehillah_days_retried days = 80 }
-		trigger_event = { on_action = kehillah_days_draw days = { 20 35 } }
+		# 2026-12-19, pass 18: the leader is at home and nothing was eligible. Now
+		# and then an event that has had all its showings here comes round
+		# once more (kehillah_days_due_trigger reads kehillah_days_old_ok).
+		if = {
+			limit = {
+				is_imprisoned = no
+				is_travelling = no
+				NOT = { exists = involved_activity }
+				NOT = { has_character_flag = kehillah_days_old_tried }
+			}
+			add_character_flag = { flag = kehillah_days_old_tried days = 80 }
+			random = {
+				chance = kehillah_days_old_chance
+				add_character_flag = { flag = kehillah_days_old_ok days = 2 }
+				trigger_event = { on_action = kehillah_days_draw }
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_character_flag = kehillah_days_retried } }
+			add_character_flag = { flag = kehillah_days_retried days = 80 }
+			trigger_event = { on_action = kehillah_days_draw days = { 20 35 } }
+		}
 	}
 }

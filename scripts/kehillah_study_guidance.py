@@ -29,14 +29,15 @@ def generate():
             f"\t\t\tset_variable = {{ name = kehillah_study_guidance_same_method value = {number} }}",
             "\t\t\tset_variable = { name = kehillah_study_guidance_same_chance value = var:kehillah_study_guidance_sample }",
             "\t\t}",
-            "\t\telse_if = { limit = { var:kehillah_study_guidance_sample > var:kehillah_study_guidance_other_chance }",
+            "\t\telse_if = { limit = { trigger_if = { limit = { has_variable = kehillah_study_guidance_sample has_variable = kehillah_study_guidance_other_chance } var:kehillah_study_guidance_sample > var:kehillah_study_guidance_other_chance } trigger_else = { always = no } }",
             f"\t\t\tset_variable = {{ name = kehillah_study_guidance_other_method value = {number} }}",
             "\t\t\tset_variable = { name = kehillah_study_guidance_other_chance value = var:kehillah_study_guidance_sample }",
             "\t\t}",
             "\t}",
         ])
     effects.extend([
-        "\tif = { limit = { var:kehillah_study_guidance_other_chance <= var:kehillah_study_guidance_same_chance }",
+        "\t# 2026-12-19, pass 18: guarded. The result event's option previews this effect, and a preview sets no variables.",
+        "\tif = { limit = { trigger_if = { limit = { has_variable = kehillah_study_guidance_other_chance has_variable = kehillah_study_guidance_same_chance } var:kehillah_study_guidance_other_chance <= var:kehillah_study_guidance_same_chance } trigger_else = { always = no } }",
         "\t\tremove_variable = kehillah_study_guidance_other_method",
         "\t}",
         "\tset_variable = { name = kehillah_study_method value = var:kehillah_study_finished_method }",

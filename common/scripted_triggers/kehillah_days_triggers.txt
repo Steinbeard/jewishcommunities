@@ -12,3 +12,28 @@ kehillah_days_years_trigger = {
 	}
 	trigger_else = { always = no }
 }
+
+# Scope: the leader. Everyday event $ID$ (four digits) may be drawn now.
+# The marks are set by kehillah_days_mark_effect on the community's title.
+# 2026-12-19, pass 18 (25-year soak):
+#   - nobody gets it again within kehillah_days_successor_gap_years;
+#   - a leader who has seen it waits kehillah_days_repeat_years after its
+#     first showing here and kehillah_days_repeat_years_later after any
+#     later one;
+#   - once it has been shown kehillah_days_fresh_showings times here, a
+#     leader who has seen it gets it only from the fallback draw, which
+#     sets kehillah_days_old_ok (kehillah_days_retry);
+#   - a successor has seen nothing, so for him only the short gap counts:
+#     he is not left with an empty pool because his predecessor used it up.
+kehillah_days_due_trigger = {
+	NOT = { primary_title ?= { has_variable = kehillah_days_$ID$_fresh } }
+	trigger_if = {
+		limit = { has_character_flag = kehillah_days_$ID$_seen }
+		NOT = { primary_title ?= { has_variable = kehillah_days_$ID$_recent } }
+		NOT = { primary_title ?= { has_variable = kehillah_days_$ID$_rest } }
+		trigger_if = {
+			limit = { primary_title ?= { has_variable = kehillah_days_$ID$_spent } }
+			has_character_flag = kehillah_days_old_ok
+		}
+	}
+}

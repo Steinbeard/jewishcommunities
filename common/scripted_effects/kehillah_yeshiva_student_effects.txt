@@ -71,6 +71,15 @@ kehillah_yeshiva_send_student_home_effect = {
 			# (pass 13: "host ?=" is not a comparison the game accepts.)
 			var:kehillah_student_home.holder = {
 				NOT = { any_courtier_or_guest = { this = scope:kehillah_returning_student } }
+				# 2026-12-19, pass 18 (pass 18: the same error again, from this
+				# line). He may himself hold his home title by now, or be
+				# the holder's courtier away as a guest.
+				NOT = { this = scope:kehillah_returning_student }
+			}
+			NOT = { is_courtier_of = var:kehillah_student_home.holder }
+			trigger_if = {
+				limit = { exists = court_owner }
+				NOT = { court_owner = var:kehillah_student_home.holder }
 			}
 		}
 		var:kehillah_student_home.holder = { add_courtier = scope:kehillah_returning_student }
@@ -101,21 +110,34 @@ kehillah_yeshiva_name_disciple_effect = {
 			exists = scope:kehillah_rosh_yeshiva
 			scope:kehillah_rosh_yeshiva = {
 				NOT = { any_relation = { type = kehillah_disciple count >= kehillah_disciple_cap } }
+				# 2026-12-19, pass 18: a player is asked once in
+				# kehillah_disciple_ask_gap_years, and never twice about
+				# one student (the flag is set in kehillah_yeshiva.0340).
+				trigger_if = {
+					limit = { is_ai = no }
+					NOT = { has_variable = kehillah_disciple_asked_lately }
+				}
 				any_relation = {
 					type = kehillah_talmid
 					kehillah_yeshiva_disciple_candidate_trigger = yes
+					NOT = { has_character_flag = kehillah_disciple_asked_about }
 				}
 			}
 		}
 		scope:kehillah_rosh_yeshiva = {
 			ordered_relation = {
 				type = kehillah_talmid
-				limit = { kehillah_yeshiva_disciple_candidate_trigger = yes }
+				limit = {
+					kehillah_yeshiva_disciple_candidate_trigger = yes
+					NOT = { has_character_flag = kehillah_disciple_asked_about }
+				}
 				order_by = learning
 				save_scope_as = kehillah_new_disciple
 			}
 			if = {
 				limit = { is_ai = no }
+				set_variable = { name = kehillah_disciple_asked_lately value = yes years = kehillah_disciple_ask_gap_years }
+				scope:kehillah_new_disciple = { add_character_flag = kehillah_disciple_asked_about }
 				trigger_event = kehillah_yeshiva.0340
 			}
 			else = {

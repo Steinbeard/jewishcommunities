@@ -38,21 +38,42 @@ kehillah_leave.0001 = {
 			check_range_bounds = no
 			save_scope_as = kh_leave_first
 		}
-		ordered_in_list = {
-			variable = kehillah_leave_party
-			limit = { NOT = { has_variable = kehillah_leave_with } }
-			order_by = kehillah_leave_priority_value
-			position = 1
-			check_range_bounds = no
-			save_scope_as = kh_leave_second
+		# 2026-12-19, pass 18: a position past the end of the list logs "Given position
+		# was bigger than the list" even with check_range_bounds = no, so the
+		# second and third are only asked for when they are there.
+		if = {
+			limit = {
+				any_in_list = {
+					variable = kehillah_leave_party
+					count >= 2
+					NOT = { has_variable = kehillah_leave_with }
+				}
+			}
+			ordered_in_list = {
+				variable = kehillah_leave_party
+				limit = { NOT = { has_variable = kehillah_leave_with } }
+				order_by = kehillah_leave_priority_value
+				position = 1
+				check_range_bounds = no
+				save_scope_as = kh_leave_second
+			}
 		}
-		ordered_in_list = {
-			variable = kehillah_leave_party
-			limit = { NOT = { has_variable = kehillah_leave_with } }
-			order_by = kehillah_leave_priority_value
-			position = 2
-			check_range_bounds = no
-			save_scope_as = kh_leave_third
+		if = {
+			limit = {
+				any_in_list = {
+					variable = kehillah_leave_party
+					count >= 3
+					NOT = { has_variable = kehillah_leave_with }
+				}
+			}
+			ordered_in_list = {
+				variable = kehillah_leave_party
+				limit = { NOT = { has_variable = kehillah_leave_with } }
+				order_by = kehillah_leave_priority_value
+				position = 2
+				check_range_bounds = no
+				save_scope_as = kh_leave_third
+			}
 		}
 	}
 
@@ -64,20 +85,64 @@ kehillah_leave.0001 = {
 		}
 		remove_treasury_or_gold = kehillah_leave_cost_value
 		custom_tooltip = kehillah_leave.0001.a.tt
-		hidden_effect = { kehillah_leave_go_effect = yes }
+		# 2026-12-19, pass 18 (25-year soak, 30 Aug 1074: 69,300 error lines in five
+		# seconds with this event open). The game walks an option's
+		# hidden_effect to build its tooltip, every frame, and the departure
+		# rebuilds every household and business. It now runs once, in hidden
+		# event .0002; here only a flag is set and the event fired.
+		hidden_effect = {
+			add_character_flag = kehillah_leave_going
+			trigger_event = kehillah_leave.0002
+		}
 	}
 
-	# Not yet.
+	# Not yet. (`after` forgets the list.)
 	option = {
 		name = kehillah_leave.0001.b
-		kehillah_leave_clear_effect = yes
 	}
 
 	after = {
-		# An event closed without a choice keeps no stale list.
+		# An event closed without a choice keeps no stale list. Not when
+		# they are going: .0002 needs the list and clears it itself.
+		if = {
+			limit = {
+				has_variable_list = kehillah_leave_party
+				NOT = { has_character_flag = kehillah_leave_going }
+			}
+			kehillah_leave_clear_effect = yes
+		}
+	}
+}
+
+# kehillah_leave.0002 -- hidden: the families go. Root: the leader, with
+# kehillah_leave_party filled by kehillah_leave_select_effect.
+kehillah_leave.0002 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_character_flag = kehillah_leave_going
 		if = {
 			limit = { has_variable_list = kehillah_leave_party }
-			kehillah_leave_clear_effect = yes
+			kehillah_leave_go_effect = yes
+		}
+	}
+}
+
+# kehillah_leave.0003 -- hidden: the elders draw up the list (from the
+# decision, whose effect is also walked for its tooltip). A player then
+# sees it in .0001; the AI pays and sends them at once.
+kehillah_leave.0003 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_leave_select_effect = yes
+		if = {
+			limit = { is_ai = no }
+			trigger_event = kehillah_leave.0001
+		}
+		else = {
+			remove_treasury_or_gold = kehillah_leave_cost_value
+			kehillah_leave_go_effect = yes
 		}
 	}
 }

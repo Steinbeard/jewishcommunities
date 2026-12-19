@@ -19,6 +19,13 @@
 #                              leader), for kehillah_days_repeat_years: not drawn again
 #   kehillah_days_<id>_seen    a flag on the leader, for good: an event this leader has not seen is
 #                              drawn five times as readily (weight_multiplier)
+# 2026-12-19, pass 18 (25-year soak): the gap now grows with the showings, counted
+# on the title; see kehillah_days_mark_effect and kehillah_days_due_trigger
+# (common/scripted_effects/kehillah_days_effects.txt, common/
+# scripted_triggers/kehillah_days_triggers.txt). .0004, .0011 and .0013
+# have a second text for later showings (kehillah_days_<id>_again on the
+# title), and .0010 names other goods under a Muslim lord or in a Muslim
+# county.
 # Outcomes that should last are kept on the community's title, so they
 # outlive the leader:
 #   kehillah_days_seat_holder  who was given the seat by the ark (.0003)
@@ -163,7 +170,7 @@ kehillah_days.0001 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0001_recent } }
+		kehillah_days_due_trigger = { ID = 0001 }
 		# New knives are not "ground year after year" (pass 11).
 		NOT = { primary_title ?= { has_variable = kehillah_days_knives_new } }
 		any_court_position_holder = {
@@ -238,7 +245,7 @@ kehillah_days.0002 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0002_recent } }
+		kehillah_days_due_trigger = { ID = 0002 }
 	}
 
 	weight_multiplier = {
@@ -321,7 +328,7 @@ kehillah_days.0003 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0003_recent } }
+		kehillah_days_due_trigger = { ID = 0003 }
 		primary_title = {
 			NOT = { has_variable = kehillah_days_seat_sold }
 			trigger_if = {
@@ -430,7 +437,13 @@ kehillah_days.0004 = {
 	type = character_event
 	title = kehillah_days.0004.t
 	desc = {
-		desc = kehillah_days.0004.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_days_0004_again } }
+				desc = kehillah_days.0004.desc_again
+			}
+			desc = kehillah_days.0004.desc
+		}
 		first_valid = {
 			triggered_desc = {
 				trigger = { exists = scope:kh_days_shtadlan }
@@ -445,7 +458,7 @@ kehillah_days.0004 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0004_recent } }
+		kehillah_days_due_trigger = { ID = 0004 }
 		exists = domicile.domicile_location.county.holder
 		domicile.domicile_location.county.holder = {
 			NOT = { this = root }
@@ -575,7 +588,7 @@ kehillah_days.0005 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0005_recent } }
+		kehillah_days_due_trigger = { ID = 0005 }
 		primary_title = { NOT = { has_variable = kehillah_days_scroll_sheet_new } }
 		any_court_position_holder = { type = sofer_kehillah_position is_imprisoned = no }
 	}
@@ -664,7 +677,7 @@ kehillah_days.0006 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0006_recent } }
+		kehillah_days_due_trigger = { ID = 0006 }
 		any_courtier = {
 			kehillah_days_householder_trigger = yes
 			is_male = yes
@@ -845,7 +858,7 @@ kehillah_days.0008 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0008_recent } }
+		kehillah_days_due_trigger = { ID = 0008 }
 		# The jars are counted as the nights draw in (it came in August).
 		OR = { current_month >= 9 current_month <= 1 }
 		exists = cp:councillor_steward
@@ -896,7 +909,7 @@ kehillah_days.0009 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0009_recent } }
+		kehillah_days_due_trigger = { ID = 0009 }
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { is_imprisoned = no NOT = { this = root } }
 	}
@@ -939,14 +952,30 @@ kehillah_days.0009 = {
 kehillah_days.0010 = {
 	type = character_event
 	title = kehillah_days.0010.t
-	desc = kehillah_days.0010.desc
+	# 2026-12-19, pass 18: "cloth and wine" was offered under Muslim lords and in
+	# Iraq in 867. Under a Muslim lord, or in a Muslim county, the wagon
+	# carries linen and dyed leather.
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						domicile.domicile_location.county.holder.top_liege.faith.religion ?= religion:islam_religion
+						domicile.domicile_location.county.faith.religion ?= religion:islam_religion
+					}
+				}
+				desc = kehillah_days.0010.desc_dry
+			}
+			desc = kehillah_days.0010.desc
+		}
+	}
 	theme = stewardship
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kh_days_shtadlan animation = personality_bold }
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0010_recent } }
+		kehillah_days_due_trigger = { ID = 0010 }
 		exists = cp:councillor_chancellor
 		cp:councillor_chancellor = { is_imprisoned = no NOT = { this = root } }
 		treasury_or_gold >= kehillah_days_due_cost
@@ -1021,14 +1050,22 @@ kehillah_days.0010 = {
 kehillah_days.0011 = {
 	type = character_event
 	title = kehillah_days.0011.t
-	desc = kehillah_days.0011.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_days_0011_again } }
+				desc = kehillah_days.0011.desc_again
+			}
+			desc = kehillah_days.0011.desc
+		}
+	}
 	theme = faith
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kh_days_dayyan animation = worry }
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0011_recent } }
+		kehillah_days_due_trigger = { ID = 0011 }
 		NOT = { kehillah_is_karaite_character_trigger = yes }
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
@@ -1110,7 +1147,7 @@ kehillah_days.0012 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0012_recent } }
+		kehillah_days_due_trigger = { ID = 0012 }
 		current_month >= 8
 		current_month <= 9
 		exists = cp:councillor_steward
@@ -1167,14 +1204,22 @@ kehillah_days.0012 = {
 kehillah_days.0013 = {
 	type = character_event
 	title = kehillah_days.0013.t
-	desc = kehillah_days.0013.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_days_0013_again } }
+				desc = kehillah_days.0013.desc_again
+			}
+			desc = kehillah_days.0013.desc
+		}
+	}
 	theme = faith
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kh_days_attendant animation = worry }
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0013_recent } }
+		kehillah_days_due_trigger = { ID = 0013 }
 		domicile = { has_domicile_building_or_higher = kehillah_mikvah_01 }
 		any_court_position_holder = {
 			type = mikvah_attendant_kehillah_position
@@ -1233,7 +1278,7 @@ kehillah_days.0014 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0014_recent } }
+		kehillah_days_due_trigger = { ID = 0014 }
 		kehillah_days_years_trigger = { YEARS = 4 }
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
@@ -1325,7 +1370,7 @@ kehillah_days.0015 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0015_recent } }
+		kehillah_days_due_trigger = { ID = 0015 }
 		OR = {
 			any_court_position_holder = {
 				type = kehillah_office_chevra_kadisha_position
@@ -1394,7 +1439,7 @@ kehillah_days.0016 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0016_recent } }
+		kehillah_days_due_trigger = { ID = 0016 }
 		any_courtier = { kehillah_days_bride_trigger = yes }
 	}
 
@@ -1498,7 +1543,7 @@ kehillah_days.0017 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0017_recent } }
+		kehillah_days_due_trigger = { ID = 0017 }
 		OR = {
 			kehillah_days_years_trigger = { YEARS = 6 }
 			primary_title = {
@@ -1601,7 +1646,7 @@ kehillah_days.0018 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0018_recent } }
+		kehillah_days_due_trigger = { ID = 0018 }
 		current_month >= 2
 		current_month <= 3
 		exists = cp:councillor_court_chaplain
@@ -1654,7 +1699,7 @@ kehillah_days.0019 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0019_recent } }
+		kehillah_days_due_trigger = { ID = 0019 }
 		domicile = { has_domicile_building_or_higher = kehillah_wall_01 }
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
@@ -1735,7 +1780,7 @@ kehillah_days.0020 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0020_recent } }
+		kehillah_days_due_trigger = { ID = 0020 }
 		any_councillor = {
 			age >= 60
 			is_ai = yes
@@ -1804,7 +1849,7 @@ kehillah_days.0021 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0021_recent } }
+		kehillah_days_due_trigger = { ID = 0021 }
 		treasury_or_gold >= kehillah_days_full_chest
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
@@ -1856,7 +1901,7 @@ kehillah_days.0022 = {
 
 	trigger = {
 		kehillah_days_leader_trigger = yes
-		NOT = { primary_title ?= { has_variable = kehillah_days_0022_recent } }
+		kehillah_days_due_trigger = { ID = 0022 }
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
 		any_courtier = { kehillah_days_newcomer_trigger = yes }
@@ -1924,5 +1969,1171 @@ kehillah_days.0022 = {
 				}
 			}
 		}
+	}
+}
+
+# =====================================================================
+# 2026-12-19, pass 18 (25-year soak, pass 18): eleven more. By 1091 the same nine
+# events had each come four or five times. Several of these key on what
+# a grown community has (a market row, a hostel, a Rofe, a Chazzan, a
+# book room), so they are not there to be used up in the first years.
+# Nothing names the host's faith or the weather.
+#   .0023  A Loan on a Handshake       (two householders of two houses)
+#   .0024  A Stranger Asks to Join Us  (a man of the town, the Dayyan;
+#          three years of the draw; a county not of our faith)
+#   .0025  The Nurse from the Town     (an infant and its parent, the
+#          lord, the Shtadlan)
+#   .0026  Sparks in the Lane          (the Gabbai, a householder; no
+#          watch house yet)
+#   .0027  A Book on Loan              (the leader of another community,
+#          the Sofer; a book room or a Sofer's workshop)
+#   .0028  The Orphan's Trade          (a fatherless boy, a householder)
+#   .0029  The Reader's Desk           (the Chazzan, fifty-five or more,
+#          and a younger man)
+#   .0030  The Physician Is Sent For   (the Rofe, the lord)
+#   .0031  Light Weights               (a householder, the Inspector of
+#          Weights or the Gabbai; market stalls)
+#   .0032  A Child Lost on Market Day  (a child and its parent)
+#   .0033  A Stranger's Grave          (the hostel or hospice keeper, or
+#          the Gabbai; a hostel or a hekdesh)
+# =====================================================================
+
+# Scope: a courtier. A man who can stand in an event and is no officer
+# of the council.
+scripted_trigger kehillah_days_plain_man_trigger = {
+	is_male = yes
+	is_adult = yes
+	is_ai = yes
+	is_imprisoned = no
+	NOT = { has_trait = incapable }
+	NOT = { is_councillor_of = root }
+}
+
+# Scope: a courtier. A fatherless boy of the community.
+scripted_trigger kehillah_days_orphan_trigger = {
+	is_male = yes
+	is_ai = yes
+	age >= 8
+	age <= 13
+	is_imprisoned = no
+	NOT = { is_close_family_of = root }
+	NOT = { father ?= { is_alive = yes } }
+	NOT = { has_character_flag = kehillah_days_apprenticed }
+}
+
+# Scope: a courtier. A small child with a parent in the community.
+scripted_trigger kehillah_days_small_child_trigger = {
+	is_ai = yes
+	is_imprisoned = no
+	NOT = { is_close_family_of = root }
+	OR = {
+		mother ?= { is_alive = yes is_courtier_of = root is_imprisoned = no is_ai = yes }
+		father ?= { is_alive = yes is_courtier_of = root is_imprisoned = no is_ai = yes }
+	}
+}
+
+# Scope: a character with a living parent at root's court
+# (kehillah_days_small_child_trigger). Saves the parent, the mother first.
+scripted_effect kehillah_days_save_parent_effect = {
+	if = {
+		limit = { mother ?= { is_alive = yes is_courtier_of = root is_imprisoned = no is_ai = yes } }
+		mother = { save_scope_as = kh_days_parent }
+	}
+	else = {
+		father = { save_scope_as = kh_days_parent }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0023 -- A Loan on a Handshake. Root: the leader. Two householders of
+# two houses; no deed, no witnesses.
+# ---------------------------------------------------------------------
+kehillah_days.0023 = {
+	type = character_event
+	title = kehillah_days.0023.t
+	desc = kehillah_days.0023.desc
+	theme = stewardship
+	left_portrait = { character = scope:kh_days_lender animation = disapproval }
+	right_portrait = { character = scope:kh_days_debtor animation = worry }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0023 }
+		any_courtier = {
+			kehillah_days_householder_trigger = yes
+			is_male = yes
+			save_temporary_scope_as = kh_days_tmp
+			root = {
+				any_courtier = {
+					kehillah_days_householder_trigger = yes
+					is_male = yes
+					NOT = { house = scope:kh_days_tmp.house }
+				}
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0023_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0023 }
+		random_courtier = {
+			limit = {
+				kehillah_days_householder_trigger = yes
+				is_male = yes
+				save_temporary_scope_as = kh_days_tmp
+				root = {
+					any_courtier = {
+						kehillah_days_householder_trigger = yes
+						is_male = yes
+						NOT = { house = scope:kh_days_tmp.house }
+					}
+				}
+			}
+			save_scope_as = kh_days_lender
+		}
+		random_courtier = {
+			limit = {
+				kehillah_days_householder_trigger = yes
+				is_male = yes
+				NOT = { house = scope:kh_days_lender.house }
+			}
+			save_scope_as = kh_days_debtor
+		}
+	}
+
+	# He pays what is claimed, in three parts.
+	option = {
+		name = kehillah_days.0023.a
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_lender = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		scope:kh_days_debtor = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+	# The chest pays the lender; the debtor owes the community.
+	option = {
+		name = kehillah_days.0023.b
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		scope:kh_days_lender = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		scope:kh_days_debtor = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	}
+	# I find the sum between their two sums.
+	option = {
+		name = kehillah_days.0023.c
+		duel = {
+			skill = diplomacy
+			value = average_skill_rating
+			50 = {
+				desc = kehillah_days.0023.c.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0023.c.success
+					left_icon = scope:kh_days_lender
+					right_icon = scope:kh_days_debtor
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_moderate_gain }
+					scope:kh_days_lender = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+					scope:kh_days_debtor = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+				}
+			}
+			50 = {
+				desc = kehillah_days.0023.c.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0023.c.failure
+					left_icon = scope:kh_days_lender
+					right_icon = scope:kh_days_debtor
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+					scope:kh_days_lender = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+					scope:kh_days_debtor = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0024 -- A Stranger Asks to Join Us. Root: the leader. A man of the
+# town, of the county's own faith, asks to be taken in. Only where the
+# county is not of our religion, and once the draw has run three years.
+# The man is made here; if he is taught he takes our faith and joins the
+# court.
+# ---------------------------------------------------------------------
+kehillah_days.0024 = {
+	type = character_event
+	title = kehillah_days.0024.t
+	desc = kehillah_days.0024.desc
+	theme = faith
+	left_portrait = { character = scope:kh_days_seeker animation = personality_zealous }
+	right_portrait = { character = scope:kh_days_dayyan animation = worry }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0024 }
+		kehillah_days_years_trigger = { YEARS = 3 }
+		exists = cp:councillor_court_chaplain
+		cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
+		exists = domicile.domicile_location.county.holder
+		domicile.domicile_location.county = {
+			NOT = { faith.religion = root.faith.religion }
+			holder = {
+				NOT = { this = root }
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				NOT = { faith.religion = root.faith.religion }
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0024_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0024 }
+		cp:councillor_court_chaplain = { save_scope_as = kh_days_dayyan }
+		domicile.domicile_location.county.holder = { save_scope_as = kh_days_lord }
+		create_character = {
+			location = root.domicile.domicile_location
+			gender = male
+			age = { 20 38 }
+			faith = root.domicile.domicile_location.county.faith
+			culture = root.domicile.domicile_location.county.culture
+			learning = { min_template_decent_skill max_template_high_skill }
+			random_traits = yes
+			save_scope_as = kh_days_seeker
+		}
+	}
+
+	# The Dayyan teaches him; after a year he is one of us.
+	option = {
+		name = kehillah_days.0024.a
+		add_piety = medium_piety_gain
+		custom_tooltip = kehillah_days.0024.a.tt
+		hidden_effect = {
+			scope:kh_days_seeker = { set_character_faith = root.faith }
+			add_courtier = scope:kh_days_seeker
+			scope:kh_days_seeker = { add_character_flag = { flag = kehillah_recent_arrival years = 1 } }
+		}
+		random_list = {
+			65 = {
+				desc = kehillah_days.0024.a.quiet
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0024.a.quiet
+					left_icon = scope:kh_days_seeker
+					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+				}
+			}
+			35 = {
+				desc = kehillah_days.0024.a.heard
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0024.a.heard
+					left_icon = scope:kh_days_lord
+					right_icon = scope:kh_days_seeker
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_moderate_loss }
+					scope:kh_days_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+				}
+			}
+		}
+	}
+	# Bread and a letter to a community where no one knows him.
+	option = {
+		name = kehillah_days.0024.b
+		trigger = { gold >= kehillah_days_gift_cost }
+		remove_short_term_gold = kehillah_days_gift_cost
+		add_piety = minor_piety_gain
+	}
+	# It cannot be done here.
+	option = {
+		name = kehillah_days.0024.c
+		add_piety = minor_piety_loss
+		scope:kh_days_dayyan = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0025 -- The Nurse from the Town. Root: the leader. An infant of the
+# community and its parent; the lord's officer forbids a woman of the
+# town to nurse in our houses. Only under a lord not of our religion.
+# ---------------------------------------------------------------------
+kehillah_days.0025 = {
+	type = character_event
+	title = kehillah_days.0025.t
+	desc = {
+		desc = kehillah_days.0025.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kh_days_shtadlan }
+				desc = kehillah_days.0025.desc_shtadlan
+			}
+			desc = kehillah_days.0025.desc_alone
+		}
+	}
+	theme = family
+	left_portrait = { character = scope:kh_days_parent animation = worry }
+	right_portrait = { character = scope:kh_days_lord animation = personality_callous }
+	lower_right_portrait = { character = scope:kh_days_infant }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0025 }
+		any_courtier = {
+			age < 2
+			kehillah_days_small_child_trigger = yes
+		}
+		exists = domicile.domicile_location.county.holder
+		domicile.domicile_location.county.holder = {
+			NOT = { this = root }
+			is_ai = yes
+			is_adult = yes
+			is_imprisoned = no
+			NOT = { faith.religion = root.faith.religion }
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0025_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0025 }
+		domicile.domicile_location.county.holder = { save_scope_as = kh_days_lord }
+		random_courtier = {
+			limit = {
+				age < 2
+				kehillah_days_small_child_trigger = yes
+			}
+			save_scope_as = kh_days_infant
+			kehillah_days_save_parent_effect = yes
+		}
+		if = {
+			limit = {
+				exists = cp:councillor_chancellor
+				cp:councillor_chancellor = { is_imprisoned = no NOT = { this = root } NOT = { this = scope:kh_days_parent } }
+			}
+			cp:councillor_chancellor = { save_scope_as = kh_days_shtadlan }
+		}
+	}
+
+	# The chest buys a licence from the officer.
+	option = {
+		name = kehillah_days.0025.a
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		scope:kh_days_parent = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+	}
+	# The Shtadlan goes up to the hall.
+	option = {
+		name = kehillah_days.0025.b
+		trigger = { exists = scope:kh_days_shtadlan }
+		scope:kh_days_shtadlan = {
+			duel = {
+				skill = diplomacy
+				target = scope:kh_days_lord
+				50 = {
+					desc = kehillah_days.0025.b.success
+					compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+					root = {
+						send_interface_toast = {
+							type = event_toast_effect_good
+							title = kehillah_days.0025.b.success
+							left_icon = scope:kh_days_shtadlan
+							right_icon = scope:kh_days_lord
+							kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+							scope:kh_days_parent = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+						}
+					}
+				}
+				50 = {
+					desc = kehillah_days.0025.b.failure
+					compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+					root = {
+						send_interface_toast = {
+							type = event_toast_effect_bad
+							title = kehillah_days.0025.b.failure
+							left_icon = scope:kh_days_shtadlan
+							right_icon = scope:kh_days_lord
+							kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+							scope:kh_days_parent = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+						}
+					}
+				}
+			}
+		}
+	}
+	# I pay a woman of our own street.
+	option = {
+		name = kehillah_days.0025.c
+		trigger = { gold >= kehillah_days_table_cost }
+		remove_short_term_gold = kehillah_days_table_cost
+		add_piety = minor_piety_gain
+		scope:kh_days_parent = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+	}
+	# The child is weaned early.
+	option = {
+		name = kehillah_days.0025.d
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_parent = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0026 -- Sparks in the Lane. Root: the leader. A kitchen fire in a
+# householder's house; the Gabbai wants a night watch. Only while the
+# community has no watch house.
+# ---------------------------------------------------------------------
+kehillah_days.0026 = {
+	type = character_event
+	title = kehillah_days.0026.t
+	desc = kehillah_days.0026.desc
+	theme = stewardship
+	left_portrait = { character = scope:kh_days_gabbai animation = worry }
+	right_portrait = { character = scope:kh_days_householder animation = shame }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0026 }
+		NOT = { domicile = { has_domicile_building_or_higher = kehillah_watch_house_01 } }
+		exists = cp:councillor_steward
+		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
+		any_courtier = { kehillah_days_householder_trigger = yes }
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0026_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0026 }
+		cp:councillor_steward = { save_scope_as = kh_days_gabbai }
+		random_courtier = {
+			limit = { kehillah_days_householder_trigger = yes }
+			save_scope_as = kh_days_householder
+		}
+	}
+
+	# The chest hires two watchmen.
+	option = {
+		name = kehillah_days.0026.a
+		trigger = { treasury_or_gold >= kehillah_days_due_cost }
+		remove_treasury_or_gold = kehillah_days_due_cost
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_moderate_gain }
+		scope:kh_days_gabbai = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+	# Every house takes its night.
+	option = {
+		name = kehillah_days.0026.b
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_loss }
+	}
+	# Every house minds its own hearth.
+	option = {
+		name = kehillah_days.0026.c
+		scope:kh_days_gabbai = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		random_list = {
+			70 = {
+				desc = kehillah_days.0026.c.quiet
+				send_interface_toast = {
+					type = event_toast_effect_neutral
+					title = kehillah_days.0026.c.quiet
+					left_icon = scope:kh_days_gabbai
+					custom_tooltip = kehillah_days.0026.c.quiet.tt
+				}
+			}
+			30 = {
+				desc = kehillah_days.0026.c.fire
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0026.c.fire
+					left_icon = scope:kh_days_householder
+					kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_moderate_loss }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0027 -- A Book on Loan. Root: the leader. The leader of another
+# community asks for a book to copy. Only with a book room or a Sofer's
+# workshop.
+# ---------------------------------------------------------------------
+kehillah_days.0027 = {
+	type = character_event
+	title = kehillah_days.0027.t
+	desc = {
+		desc = kehillah_days.0027.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kh_days_sofer }
+				desc = kehillah_days.0027.desc_sofer
+			}
+			desc = kehillah_days.0027.desc_alone
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kh_days_borrower animation = personality_rational }
+	lower_right_portrait = { character = scope:kh_days_sofer }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0027 }
+		domicile = {
+			OR = {
+				has_domicile_building_or_higher = kehillah_book_room_01
+				has_domicile_building_or_higher = kehillah_sofer_workshop_01
+			}
+		}
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			NOT = { this = root.primary_title }
+			exists = holder
+			holder = {
+				NOT = { this = root }
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				government_has_flag = government_is_kehillah
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0027_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0027 }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = root.primary_title }
+				exists = holder
+				holder = {
+					NOT = { this = root }
+					is_ai = yes
+					is_adult = yes
+					is_imprisoned = no
+					government_has_flag = government_is_kehillah
+				}
+			}
+			save_scope_as = kh_days_far
+			holder = { save_scope_as = kh_days_borrower }
+		}
+		random_court_position_holder = {
+			type = sofer_kehillah_position
+			limit = { is_imprisoned = no NOT = { this = root } }
+			save_scope_as = kh_days_sofer
+		}
+	}
+
+	# Send the book.
+	option = {
+		name = kehillah_days.0027.a
+		scope:kh_days_borrower = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+		random_list = {
+			75 = {
+				desc = kehillah_days.0027.a.home
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0027.a.home
+					left_icon = scope:kh_days_borrower
+					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_moderate_gain }
+				}
+			}
+			25 = {
+				desc = kehillah_days.0027.a.spoiled
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0027.a.spoiled
+					left_icon = scope:kh_days_borrower
+					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
+				}
+			}
+		}
+	}
+	# Our Sofer copies it here; they pay for the skins.
+	option = {
+		name = kehillah_days.0027.b
+		trigger = { exists = scope:kh_days_sofer }
+		add_treasury_or_gold = kehillah_days_fine_income
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_borrower = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+	# Our books do not leave the street.
+	option = {
+		name = kehillah_days.0027.c
+		scope:kh_days_borrower = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0028 -- The Orphan's Trade. Root: the leader. A fatherless boy of the
+# community and a householder who would take him as an apprentice. Once
+# for each boy.
+# ---------------------------------------------------------------------
+kehillah_days.0028 = {
+	type = character_event
+	title = kehillah_days.0028.t
+	desc = kehillah_days.0028.desc
+	theme = family
+	left_portrait = { character = scope:kh_days_master animation = personality_honorable }
+	right_portrait = { character = scope:kh_days_orphan animation = personality_content }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0028 }
+		any_courtier = { kehillah_days_orphan_trigger = yes }
+		any_courtier = {
+			kehillah_days_householder_trigger = yes
+			is_male = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0028_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0028 }
+		random_courtier = {
+			limit = { kehillah_days_orphan_trigger = yes }
+			add_character_flag = kehillah_days_apprenticed
+			save_scope_as = kh_days_orphan
+		}
+		random_courtier = {
+			limit = {
+				kehillah_days_householder_trigger = yes
+				is_male = yes
+			}
+			save_scope_as = kh_days_master
+		}
+	}
+
+	# The chest pays the fee; the boy learns a trade.
+	option = {
+		name = kehillah_days.0028.a
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_master = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		scope:kh_days_orphan = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	}
+	# He stays on the bench; the chest pays his teacher.
+	option = {
+		name = kehillah_days.0028.b
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_master = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		scope:kh_days_orphan = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	}
+	# He eats at my table until he is grown.
+	option = {
+		name = kehillah_days.0028.c
+		trigger = { gold >= kehillah_days_table_cost }
+		remove_short_term_gold = kehillah_days_table_cost
+		add_piety = medium_piety_gain
+		scope:kh_days_orphan = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+	}
+	# The master takes him without the fee.
+	option = {
+		name = kehillah_days.0028.d
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_master = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0029 -- The Reader's Desk. Root: the leader. An old Chazzan whose
+# voice is failing, and a younger man the street would rather hear.
+# ---------------------------------------------------------------------
+kehillah_days.0029 = {
+	type = character_event
+	title = kehillah_days.0029.t
+	desc = kehillah_days.0029.desc
+	theme = faith
+	left_portrait = { character = scope:kh_days_chazzan animation = personality_honorable }
+	right_portrait = { character = scope:kh_days_singer animation = personality_bold }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0029 }
+		any_court_position_holder = {
+			type = kehillah_office_chazzan_position
+			is_male = yes
+			age >= 55
+			is_imprisoned = no
+			NOT = { has_trait = incapable }
+			NOT = { this = root }
+		}
+		any_courtier = {
+			kehillah_days_plain_man_trigger = yes
+			age <= 40
+			NOT = { has_court_position = kehillah_office_chazzan_position }
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0029_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0029 }
+		random_court_position_holder = {
+			type = kehillah_office_chazzan_position
+			limit = {
+				is_male = yes
+				age >= 55
+				is_imprisoned = no
+				NOT = { has_trait = incapable }
+				NOT = { this = root }
+			}
+			save_scope_as = kh_days_chazzan
+		}
+		random_courtier = {
+			limit = {
+				kehillah_days_plain_man_trigger = yes
+				age <= 40
+				NOT = { has_court_position = kehillah_office_chazzan_position }
+			}
+			save_scope_as = kh_days_singer
+		}
+	}
+
+	# The desk is the old man's.
+	option = {
+		name = kehillah_days.0029.a
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_chazzan = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+	}
+	# The younger man leads this festival.
+	option = {
+		name = kehillah_days.0029.b
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_chazzan = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+		scope:kh_days_singer = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+	}
+	# The old man opens; the younger takes it from the reading on.
+	option = {
+		name = kehillah_days.0029.c
+		duel = {
+			skill = diplomacy
+			value = average_skill_rating
+			50 = {
+				desc = kehillah_days.0029.c.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0029.c.success
+					left_icon = scope:kh_days_chazzan
+					right_icon = scope:kh_days_singer
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+					scope:kh_days_chazzan = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+					scope:kh_days_singer = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+				}
+			}
+			50 = {
+				desc = kehillah_days.0029.c.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0029.c.failure
+					left_icon = scope:kh_days_chazzan
+					right_icon = scope:kh_days_singer
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+					scope:kh_days_chazzan = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0030 -- The Physician Is Sent For. Root: the leader. The lord's hall
+# sends for the community's Rofe while he has sick of our own.
+# ---------------------------------------------------------------------
+kehillah_days.0030 = {
+	type = character_event
+	title = kehillah_days.0030.t
+	desc = kehillah_days.0030.desc
+	theme = medicine
+	left_portrait = { character = scope:kh_days_rofe animation = thinking }
+	right_portrait = { character = scope:kh_days_lord animation = worry }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0030 }
+		any_court_position_holder = {
+			type = kehillah_office_rofe_position
+			is_imprisoned = no
+			NOT = { has_trait = incapable }
+			NOT = { this = root }
+		}
+		exists = domicile.domicile_location.county.holder
+		domicile.domicile_location.county.holder = {
+			NOT = { this = root }
+			is_ai = yes
+			is_adult = yes
+			is_imprisoned = no
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0030_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0030 }
+		domicile.domicile_location.county.holder = { save_scope_as = kh_days_lord }
+		random_court_position_holder = {
+			type = kehillah_office_rofe_position
+			limit = {
+				is_imprisoned = no
+				NOT = { has_trait = incapable }
+				NOT = { this = root }
+			}
+			save_scope_as = kh_days_rofe
+		}
+	}
+
+	# The Rofe goes to the hall at once.
+	option = {
+		name = kehillah_days.0030.a
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_rofe = {
+			duel = {
+				skill = learning
+				value = average_skill_rating
+				50 = {
+					desc = kehillah_days.0030.a.success
+					compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+					root = {
+						send_interface_toast = {
+							type = event_toast_effect_good
+							title = kehillah_days.0030.a.success
+							left_icon = scope:kh_days_rofe
+							right_icon = scope:kh_days_lord
+							scope:kh_days_lord = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+							kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+						}
+					}
+				}
+				50 = {
+					desc = kehillah_days.0030.a.failure
+					compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+					root = {
+						send_interface_toast = {
+							type = event_toast_effect_bad
+							title = kehillah_days.0030.a.failure
+							left_icon = scope:kh_days_rofe
+							right_icon = scope:kh_days_lord
+							scope:kh_days_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+						}
+					}
+				}
+			}
+		}
+	}
+	# He comes when our own sick are out of danger.
+	option = {
+		name = kehillah_days.0030.b
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		scope:kh_days_rofe = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0031 -- Light Weights. Root: the leader. A householder's weight is
+# found short. Only with market stalls. The finder is the Inspector of
+# Weights, or the Gabbai.
+# ---------------------------------------------------------------------
+kehillah_days.0031 = {
+	type = character_event
+	title = kehillah_days.0031.t
+	desc = kehillah_days.0031.desc
+	theme = stewardship
+	left_portrait = { character = scope:kh_days_inspector animation = disapproval }
+	right_portrait = { character = scope:kh_days_seller animation = shame }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0031 }
+		domicile = { has_domicile_building_or_higher = kehillah_market_stalls_01 }
+		OR = {
+			any_court_position_holder = {
+				type = kehillah_office_market_inspector_position
+				is_imprisoned = no
+				NOT = { this = root }
+			}
+			AND = {
+				exists = cp:councillor_steward
+				cp:councillor_steward = { kehillah_days_officer_trigger = yes }
+			}
+		}
+		any_courtier = {
+			kehillah_days_householder_trigger = yes
+			NOT = { has_court_position = kehillah_office_market_inspector_position }
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0031_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0031 }
+		random_court_position_holder = {
+			type = kehillah_office_market_inspector_position
+			limit = { is_imprisoned = no NOT = { this = root } }
+			save_scope_as = kh_days_inspector
+		}
+		if = {
+			limit = { NOT = { exists = scope:kh_days_inspector } }
+			cp:councillor_steward = { save_scope_as = kh_days_inspector }
+		}
+		random_courtier = {
+			limit = {
+				kehillah_days_householder_trigger = yes
+				NOT = { has_court_position = kehillah_office_market_inspector_position }
+			}
+			save_scope_as = kh_days_seller
+		}
+	}
+
+	# A fine before the congregation; the fine goes to the chest.
+	option = {
+		name = kehillah_days.0031.a
+		add_treasury_or_gold = kehillah_days_fine_income
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_seller = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+	}
+	# The weight is changed tonight and no one hears of it.
+	option = {
+		name = kehillah_days.0031.b
+		scope:kh_days_seller = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+		scope:kh_days_inspector = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		random_list = {
+			70 = {
+				desc = kehillah_days.0031.b.quiet
+				send_interface_toast = {
+					type = event_toast_effect_neutral
+					title = kehillah_days.0031.b.quiet
+					left_icon = scope:kh_days_seller
+					custom_tooltip = kehillah_days.0031.b.quiet.tt
+				}
+			}
+			30 = {
+				desc = kehillah_days.0031.b.heard
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0031.b.heard
+					left_icon = scope:kh_days_seller
+					kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_moderate_loss }
+				}
+			}
+		}
+	}
+	# Every weight in the row is tested, his first.
+	option = {
+		name = kehillah_days.0031.c
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_moderate_gain }
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_seller = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0032 -- A Child Lost on Market Day. Root: the leader. A child of the
+# community, four to nine, and its parent. The child is always found.
+# ---------------------------------------------------------------------
+kehillah_days.0032 = {
+	type = character_event
+	title = kehillah_days.0032.t
+	desc = kehillah_days.0032.desc
+	theme = family
+	left_portrait = { character = scope:kh_days_parent animation = fear }
+	right_portrait = { character = scope:kh_days_child }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0032 }
+		any_courtier = {
+			age >= 4
+			age <= 9
+			kehillah_days_small_child_trigger = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0032_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0032 }
+		random_courtier = {
+			limit = {
+				age >= 4
+				age <= 9
+				kehillah_days_small_child_trigger = yes
+			}
+			save_scope_as = kh_days_child
+			kehillah_days_save_parent_effect = yes
+		}
+	}
+
+	# Every man in the street goes out to search.
+	option = {
+		name = kehillah_days.0032.a
+		custom_tooltip = kehillah_days.0032.found.tt
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_parent = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+	}
+	# Coin to the town crier and the gate wardens.
+	option = {
+		name = kehillah_days.0032.b
+		trigger = { treasury_or_gold >= kehillah_days_gift_cost }
+		remove_treasury_or_gold = kehillah_days_gift_cost
+		custom_tooltip = kehillah_days.0032.found.tt
+		scope:kh_days_parent = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	}
+	# I go myself and ask at every gate.
+	option = {
+		name = kehillah_days.0032.c
+		custom_tooltip = kehillah_days.0032.found.tt
+		duel = {
+			skill = diplomacy
+			value = average_skill_rating
+			50 = {
+				desc = kehillah_days.0032.c.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0032.c.success
+					left_icon = scope:kh_days_child
+					add_prestige = minor_prestige_gain
+					scope:kh_days_parent = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+				}
+			}
+			50 = {
+				desc = kehillah_days.0032.c.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0032.c.failure
+					left_icon = scope:kh_days_child
+					add_prestige = minor_prestige_loss
+					scope:kh_days_parent = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0033 -- A Stranger's Grave. Root: the leader. A traveller has died in
+# the hostel without a name. Only with a hostel or a hekdesh. The keeper
+# is the Hostel Keeper, the Hospice Keeper, or the Gabbai.
+# ---------------------------------------------------------------------
+kehillah_days.0033 = {
+	type = character_event
+	title = kehillah_days.0033.t
+	desc = kehillah_days.0033.desc
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kh_days_keeper animation = sadness }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0033 }
+		domicile = {
+			OR = {
+				has_domicile_building_or_higher = kehillah_hostel_01
+				has_domicile_building_or_higher = kehillah_hekdesh_01
+			}
+		}
+		OR = {
+			any_court_position_holder = {
+				type = kehillah_office_hostel_keeper_position
+				is_imprisoned = no
+				NOT = { this = root }
+			}
+			any_court_position_holder = {
+				type = kehillah_office_hospice_keeper_position
+				is_imprisoned = no
+				NOT = { this = root }
+			}
+			AND = {
+				exists = cp:councillor_steward
+				cp:councillor_steward = { kehillah_days_officer_trigger = yes }
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0033_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0033 }
+		random_court_position_holder = {
+			type = kehillah_office_hostel_keeper_position
+			limit = { is_imprisoned = no NOT = { this = root } }
+			save_scope_as = kh_days_keeper
+		}
+		if = {
+			limit = { NOT = { exists = scope:kh_days_keeper } }
+			random_court_position_holder = {
+				type = kehillah_office_hospice_keeper_position
+				limit = { is_imprisoned = no NOT = { this = root } }
+				save_scope_as = kh_days_keeper
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:kh_days_keeper } }
+			cp:councillor_steward = { save_scope_as = kh_days_keeper }
+		}
+	}
+
+	# The chest buries him.
+	option = {
+		name = kehillah_days.0033.a
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_keeper = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+	# I say the mourner's prayer for him myself, the whole year.
+	option = {
+		name = kehillah_days.0033.b
+		add_piety = medium_piety_gain
+		add_stress = minor_stress_gain
+	}
+	# His people must be told: copies of the seal go out on every road.
+	option = {
+		name = kehillah_days.0033.c
+		trigger = { gold >= kehillah_days_gift_cost }
+		remove_short_term_gold = kehillah_days_gift_cost
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
 	}
 }
