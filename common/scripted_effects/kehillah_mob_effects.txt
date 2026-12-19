@@ -835,6 +835,8 @@ kehillah_pogrom_effect = {
 				}
 				save_scope_as = kehillah_cl_person
 				kehillah_crisis_loss_add_effect = { KIND = dead ITEM = scope:kehillah_cl_person }
+				# 2026-12-19 (pass 18): the leader's own kin, for the closing chronicle.
+				kehillah_crisis_record_kin_dead_effect = yes
 				death = { death_reason = death_murder killer = scope:kehillah_mob_leader }
 			}
 			0 = {
@@ -995,6 +997,8 @@ kehillah_pogrom_effect = {
 				}
 				change_variable = { name = kehillah_pogrom_hostages add = 1 }
 				set_variable = { name = kehillah_pogrom_leader_taken value = yes }
+				# 2026-12-19 (pass 18): remembered on the community, for the closing chronicle.
+				scope:kehillah_pogrom_title ?= { set_variable = { name = kehillah_crisis_leader_taken value = scope:kehillah_pogrom_victim } }
 			}
 		}
 	}
@@ -2317,5 +2321,48 @@ kehillah_mob_show_standing_measures_effect = {
 	if = {
 		limit = { primary_title = { has_variable = kehillah_mob_scattered } }
 		custom_tooltip = kehillah_mob_standing_escort_tt
+	}
+}
+
+# 2026-12-19 (pass 18). Scope: a courtier about to die in the attack; scope:kehillah_pogrom_victim
+# is the leader and scope:kehillah_pogrom_title his community. The first two of the leader's close
+# kin are remembered by name and by what they were to him (the closing chronicle names only the
+# first four dead, so a son could go unnamed among ten).
+kehillah_crisis_record_kin_dead_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_pogrom_victim
+			exists = scope:kehillah_pogrom_title
+			NOT = { this = scope:kehillah_pogrom_victim }
+			OR = {
+				is_close_family_of = scope:kehillah_pogrom_victim
+				is_spouse_of = scope:kehillah_pogrom_victim
+			}
+		}
+		save_scope_as = kehillah_cl_kin
+		if = {
+			limit = { scope:kehillah_pogrom_title = { NOT = { has_variable = kehillah_crisis_kin_dead_1 } } }
+			kehillah_crisis_record_kin_slot_effect = { SLOT = 1 }
+		}
+		else_if = {
+			limit = { scope:kehillah_pogrom_title = { NOT = { has_variable = kehillah_crisis_kin_dead_2 } } }
+			kehillah_crisis_record_kin_slot_effect = { SLOT = 2 }
+		}
+	}
+}
+kehillah_crisis_record_kin_slot_effect = {
+	scope:kehillah_pogrom_title = {
+		set_variable = { name = kehillah_crisis_kin_dead_$SLOT$ value = scope:kehillah_cl_kin }
+		set_variable = { name = kehillah_crisis_kin_leader value = scope:kehillah_pogrom_victim }
+		if = { limit = { scope:kehillah_cl_kin = { is_child_of = scope:kehillah_pogrom_victim is_female = no } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:son } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_child_of = scope:kehillah_pogrom_victim } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:daughter } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_spouse_of = scope:kehillah_pogrom_victim is_female = yes } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:wife } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_spouse_of = scope:kehillah_pogrom_victim } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:husband } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_parent_of = scope:kehillah_pogrom_victim is_female = yes } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:mother } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_parent_of = scope:kehillah_pogrom_victim } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:father } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_sibling_of = scope:kehillah_pogrom_victim is_female = yes } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:sister } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_sibling_of = scope:kehillah_pogrom_victim } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:brother } }
+		else_if = { limit = { scope:kehillah_cl_kin = { is_female = yes } } set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:kinswoman } }
+		else = { set_variable = { name = kehillah_crisis_kin_word_$SLOT$ value = flag:kinsman } }
 	}
 }

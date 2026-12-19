@@ -337,3 +337,52 @@ kehillah_aftermath.0094 = {
 		scope:kehillah_aftermath_title.holder ?= { trigger_event = kehillah_aftermath.0004 }
 	}
 }
+
+# 2026-12-19 (playtest pass 18). The wrecked buildings, half a year after the crisis closed
+# (kehillah_crisis_post_end_cooldown_effect), and then once a year, three times at most. It names
+# what was wrecked (the crisis's loss list) and sends the leader to the Jewish Quarter view, where
+# rebuilding is ordered at the usual cost. It does not build by script: the loss list holds the
+# buildings as flags, and construct_domicile_building needs a literal key, so a script rebuild would
+# need a table over every building and tier. It also cannot see whether a wrecked building has been
+# raised again; the first answer tells it so.
+# Scope: the community leader.
+kehillah_aftermath.0005 = {
+	type = character_event
+	title = kehillah_aftermath.0005.t
+	desc = kehillah_aftermath.0005.desc
+	theme = stewardship
+	left_portrait = { character = root animation = worry }
+	trigger = {
+		government_has_flag = government_is_kehillah
+		primary_title ?= {
+			has_variable = kehillah_cl_bld_n
+			has_variable = kehillah_crisis_rebuild_reminders
+			var:kehillah_crisis_rebuild_reminders < 3
+			NOT = { has_variable = kehillah_crisis_rebuild_settled }
+			# Not while a new danger is upon the quarter.
+			OR = {
+				NOT = { has_variable = kehillah_crisis_stage }
+				has_variable = kehillah_crisis_situation_done
+			}
+		}
+	}
+	immediate = {
+		primary_title = { change_variable = { name = kehillah_crisis_rebuild_reminders add = 1 } }
+	}
+	# We build again.
+	option = {
+		name = kehillah_aftermath.0005.a
+		custom_tooltip = kehillah_aftermath.0005.a.tt
+		primary_title = { set_variable = { name = kehillah_crisis_rebuild_settled value = yes } }
+	}
+	# Not this year.
+	option = {
+		name = kehillah_aftermath.0005.b
+		if = {
+			limit = { primary_title = { var:kehillah_crisis_rebuild_reminders < 3 } }
+			custom_tooltip = kehillah_aftermath.0005.b.tt
+			trigger_event = { id = kehillah_aftermath.0005 days = 365 }
+		}
+		else = { custom_tooltip = kehillah_aftermath.0005.b.last_tt }
+	}
+}
