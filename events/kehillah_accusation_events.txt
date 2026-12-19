@@ -286,12 +286,21 @@ kehillah_accusation.0001 = {
 			set_variable = { name = kehillah_accusation_tale value = flag:blood_libel years = 1 }
 			if = {
 				limit = { current_year >= kehillah_accusation_desecration_year }
-				random = {
-					chance = 40
+				# 2026-12-19 (pass 19): not the charge this community answered last time.
+				if = {
+					limit = { primary_title.var:kehillah_accusation_last_tale ?= flag:blood_libel }
 					set_variable = { name = kehillah_accusation_tale value = flag:desecration years = 1 }
+				}
+				else_if = {
+					limit = { NOT = { primary_title.var:kehillah_accusation_last_tale ?= flag:desecration } }
+					random = {
+						chance = 40
+						set_variable = { name = kehillah_accusation_tale value = flag:desecration years = 1 }
+					}
 				}
 			}
 		}
+		primary_title ?= { set_variable = { name = kehillah_accusation_last_tale value = root.var:kehillah_accusation_tale } }
 		# 2026-11-01: where, who swears to it, and whom they name (kehillah_accusation_roll_effect).
 		# 2026-12-18: hidden; the witness joining the lord's court printed in the options' tooltips.
 		hidden_effect = { kehillah_accusation_roll_effect = yes }

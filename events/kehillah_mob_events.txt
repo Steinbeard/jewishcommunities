@@ -298,9 +298,9 @@ kehillah_mob.0003 = {
 				modifier = { add = kehillah_mob_last_bribe_chance_value }
 				desc = kehillah_mob_bribe_taken
 				custom_tooltip = kehillah_mob_bribe_taken_tt
-				hidden_effect = {
-					scope:kehillah_mob_leader = { kehillah_mob_bought_off_effect = yes }
-				}
+				# 2026-12-19 (pass 19): in a hidden follow-up event; the effect loops over rulers, wars
+				# and players, and an option's tooltip walks hidden_effect.
+				trigger_event = kehillah_mob.0190
 			}
 			0 = {
 				modifier = { add = kehillah_mob_last_bribe_fail_value }
@@ -625,6 +625,10 @@ kehillah_mob.0010 = {
 								root = { set_variable = { name = kehillah_pogrom_leader_fell value = yes } }
 							}
 							else = {
+								# 2026-12-19 (pass 19): a hostage killed unransomed may be the leader's kin.
+								root = { save_scope_as = kehillah_pogrom_victim }
+								root.primary_title ?= { save_scope_as = kehillah_pogrom_title }
+								kehillah_crisis_record_kin_dead_effect = yes
 								death = { death_reason = death_murder killer = scope:kehillah_mob_leader }
 							}
 						}
@@ -2600,7 +2604,8 @@ kehillah_mob.0141 = {
 				limit = { has_variable = kehillah_mob_away }
 				remove_variable = kehillah_mob_away
 			}
-			hidden_effect = { primary_title = { kehillah_mob_turned_aside_effect = yes } }
+			# 2026-12-19 (pass 19): in a hidden follow-up event, for the same reason as kehillah_mob.0190.
+			trigger_event = kehillah_mob.0191
 		}
 		else = {
 			kehillah_mob_back_to_hub_effect = yes
@@ -2712,5 +2717,23 @@ kehillah_mob.0150 = {
 	option = {
 		name = kehillah_mob.0150.c
 		trigger_event = kehillah_mob.0100
+	}
+}
+
+# 2026-12-19 (playtest pass 19). Hidden follow-ups for two heavy effects that ran inside options
+# (kehillah_mob.0003.b, kehillah_mob.0141.a). Scope: the community leader, with
+# scope:kehillah_mob_leader carried over from the scene.
+kehillah_mob.0190 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		scope:kehillah_mob_leader ?= { kehillah_mob_bought_off_effect = yes }
+	}
+}
+kehillah_mob.0191 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= { kehillah_mob_turned_aside_effect = yes }
 	}
 }
