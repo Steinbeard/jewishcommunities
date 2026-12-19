@@ -116,6 +116,22 @@ kehillah_bet_din_pick_litigants_effect = {
 	# kehillah_court_casting_effects.txt). The old body picked two random
 	# courtiers, which could cast the leader's own wife or son.
 	kehillah_court_cast_litigants_effect = yes
+	# 2026-12-19 (pass 17): error.log once showed a case opening with both
+	# parties unset (kehillah_bet_din.0071), and the source shows no way for
+	# the casting to come back empty. If it happens again, debug.log names
+	# the character the event fired for.
+	if = {
+		limit = {
+			NOT = {
+				AND = {
+					exists = involved_activity.var:kehillah_bet_din_litigant_a
+					exists = involved_activity.var:kehillah_bet_din_litigant_b
+				}
+			}
+		}
+		debug_log = "KEHILLAH_BD CAST FAILED no litigants after casting; root follows"
+		debug_log_scopes = no
+	}
 }
 
 # ---------------------------------------------------------------------
@@ -3852,6 +3868,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 111 -- The Widow Against the Tax Farmer (BD-218).
 		10 = {
             trigger = {
+            	kehillah_court_has_widow_party_trigger = yes	# 2026-12-19: the widow is a real widow of this court
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1

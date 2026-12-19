@@ -88,6 +88,15 @@ kehillah_court_castable_trigger = {
 	NOT = { this = $LEADER$ }
 	NOT = { kehillah_court_protected_party_trigger = yes }
 	NOT = { is_in_list = kbd_cast_exclude }
+	# 2026-12-19 (pass 17): not of a co-judge's household.
+	trigger_if = {
+		limit = { exists = scope:kbd_cast_judge2 }
+		NOT = { kehillah_court_tied_to_judge_trigger = { JUDGE = scope:kbd_cast_judge2 } }
+	}
+	trigger_if = {
+		limit = { exists = scope:kbd_cast_judge3 }
+		NOT = { kehillah_court_tied_to_judge_trigger = { JUDGE = scope:kbd_cast_judge3 } }
+	}
 	# 2026-12-19 (pass 12): the sitting's own record is asked as well as the
 	# temporary list built from it; a party stood twice in one sitting.
 	NOT = { $LEADER$.involved_activity ?= { is_target_in_variable_list = { name = kehillah_court_cast_this_sitting target = prev } } }
@@ -292,4 +301,49 @@ kehillah_court_near_leader_trigger = {
 			value <= kehillah_court_outsider_near_sq
 		}
 	}
+}
+
+# 2026-12-19 (pass 17). Scope: a candidate party. $JUDGE$ = a sitting
+# co-judge. His spouse, his close family, or one of his own court: he
+# cannot judge their case, so they are not cast while he sits.
+kehillah_court_tied_to_judge_trigger = {
+	OR = {
+		is_spouse_of = $JUDGE$
+		is_close_family_of = $JUDGE$
+		is_courtier_of = $JUDGE$
+		employer ?= $JUDGE$
+	}
+}
+
+# 2026-12-19 (pass 17). Scope: a courtier of the convening leader. A widow
+# who can stand before the court: castable (never the leader's household, a
+# protected party, a judge's household or someone already cast), unmarried,
+# with a dead husband.
+kehillah_court_widow_party_trigger = {
+	is_female = yes
+	is_married = no
+	any_spouse = { even_if_dead = yes is_alive = no }
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	NOT = { this = $LEADER$ }
+	NOT = { kehillah_court_protected_party_trigger = yes }
+	trigger_if = {
+		limit = { exists = scope:kbd_cast_judge2 }
+		NOT = { kehillah_court_tied_to_judge_trigger = { JUDGE = scope:kbd_cast_judge2 } }
+	}
+	trigger_if = {
+		limit = { exists = scope:kbd_cast_judge3 }
+		NOT = { kehillah_court_tied_to_judge_trigger = { JUDGE = scope:kbd_cast_judge3 } }
+	}
+}
+
+# Scope: the convening leader. The court has such a widow.
+kehillah_court_has_widow_party_trigger = {
+	save_temporary_scope_as = kbd_post_leader
+	involved_activity ?= {
+		var:kehillah_bet_din_judge2 ?= { save_temporary_scope_as = kbd_cast_judge2 }
+		var:kehillah_bet_din_judge3 ?= { save_temporary_scope_as = kbd_cast_judge3 }
+	}
+	any_courtier = { kehillah_court_widow_party_trigger = { LEADER = scope:kbd_post_leader } }
 }

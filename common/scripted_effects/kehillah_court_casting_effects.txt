@@ -37,6 +37,16 @@ kehillah_court_cast_litigants_effect = {
 	# exclusion again itself.
 	if = { limit = { exists = scope:kbd_tmp_litigant_a } clear_saved_scope = kbd_tmp_litigant_a }
 	if = { limit = { exists = scope:kbd_tmp_litigant_b } clear_saved_scope = kbd_tmp_litigant_b }
+	# 2026-12-19 (pass 17): a co-judge sat on a case between his wife and his
+	# own Gabbai. The two co-judges are kept as scopes for
+	# kehillah_court_castable_trigger, which refuses their spouses, close
+	# family and courtiers.
+	if = { limit = { exists = scope:kbd_cast_judge2 } clear_saved_scope = kbd_cast_judge2 }
+	if = { limit = { exists = scope:kbd_cast_judge3 } clear_saved_scope = kbd_cast_judge3 }
+	involved_activity ?= {
+		var:kehillah_bet_din_judge2 ?= { save_scope_as = kbd_cast_judge2 }
+		var:kehillah_bet_din_judge3 ?= { save_scope_as = kbd_cast_judge3 }
+	}
 	# Who may not be cast for this case.
 	add_to_list = kbd_cast_exclude
 	involved_activity ?= {
@@ -311,5 +321,53 @@ kehillah_court_cast_post_holder_as_b_effect = {
 			set_variable = { name = kehillah_court_cast_reason value = 0 }
 		}
 		set_variable = { name = kehillah_court_cast_b value = scope:kbd_tmp_post_holder }
+	}
+}
+
+# 2026-12-19 (pass 17): "The Widow Against the Tax Farmer" cast a woman with
+# a living husband. A real widow of this court stands as litigant B; the
+# draw admits the case only where there is one
+# (kehillah_court_has_widow_party_trigger). Called after
+# kehillah_bet_din_pick_litigants_effect, like
+# kehillah_court_cast_post_holder_as_b_effect above, and it keeps the same
+# record. Scope: the convening leader.
+kehillah_court_cast_widow_as_b_effect = {
+	if = { limit = { exists = scope:kbd_tmp_widow } clear_saved_scope = kbd_tmp_widow }
+	if = { limit = { exists = scope:kbd_cast_judge2 } clear_saved_scope = kbd_cast_judge2 }
+	if = { limit = { exists = scope:kbd_cast_judge3 } clear_saved_scope = kbd_cast_judge3 }
+	involved_activity ?= {
+		var:kehillah_bet_din_judge2 ?= { save_scope_as = kbd_cast_judge2 }
+		var:kehillah_bet_din_judge3 ?= { save_scope_as = kbd_cast_judge3 }
+	}
+	random_courtier = {
+		limit = { kehillah_court_widow_party_trigger = { LEADER = root } }
+		save_scope_as = kbd_tmp_widow
+	}
+	if = {
+		limit = {
+			exists = scope:kbd_tmp_widow
+			exists = involved_activity.var:kehillah_bet_din_litigant_a
+			exists = involved_activity.var:kehillah_bet_din_litigant_b
+			NOT = { involved_activity.var:kehillah_bet_din_litigant_b = scope:kbd_tmp_widow }
+		}
+		if = {
+			limit = { involved_activity.var:kehillah_bet_din_litigant_a = scope:kbd_tmp_widow }
+			involved_activity = {
+				set_variable = { name = kehillah_bet_din_litigant_a value = var:kehillah_bet_din_litigant_b }
+				if = { limit = { has_variable = kehillah_court_cast_a_outsider } remove_variable = kehillah_court_cast_a_outsider }
+				if = {
+					limit = { has_variable = kehillah_court_cast_b_outsider }
+					set_variable = { name = kehillah_court_cast_a_outsider value = 1 }
+				}
+			}
+			set_variable = { name = kehillah_court_cast_a value = involved_activity.var:kehillah_bet_din_litigant_a }
+		}
+		involved_activity = {
+			set_variable = { name = kehillah_bet_din_litigant_b value = scope:kbd_tmp_widow }
+			add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_widow }
+			if = { limit = { has_variable = kehillah_court_cast_b_outsider } remove_variable = kehillah_court_cast_b_outsider }
+			set_variable = { name = kehillah_court_cast_reason value = 0 }
+		}
+		set_variable = { name = kehillah_court_cast_b value = scope:kbd_tmp_widow }
 	}
 }
