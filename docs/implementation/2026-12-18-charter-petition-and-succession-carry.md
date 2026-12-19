@@ -101,6 +101,19 @@ acceptance factors that [v15](../spec/v15-host-charter.md) §1 left to vanilla.
   quarterly `kehillah_host_outlook_watch_effect`. `kehillah_succession_set_host_ref_effect` now
   writes it at the title gain and again a day later.
 
+## Fourth pass, 2026-12-19 (playtest pass 12, Fustat 1178; source only)
+
+- **Jizya.** Under a Muslim host the tribute term is a contract of its own, `kehillah_charter_jizya`
+  (in `kehillah_host_charter_tribute_contracts.txt`), listed in the Muslim charter group in place
+  of `kehillah_charter_tribute`. Its rungs carry the tribute's flags, so the cache and the rate
+  read both alike. Its first rung, Jizya Waived, is never valid (reason in the tooltip), so
+  neither the player nor the AI can petition the jizya away. A kept "none" is written back as
+  Customary. **Saves:** a charter sealed under the old Muslim group has no jizya row until it is
+  re-sealed; not tested.
+- **Names.** The Laws tab, the letter, the Domain income row and its tooltip read Jizya under a
+  Muslim host (`KehillahCharterLabelTribute`, `KehillahCharterNoticeTribute`).
+- **"A Charter Revised"** names the host by title and name, and its term labels match the Laws tab.
+
 ## Live checks
 
 See the session report; in short: petition and read the Laws panel two days later; kill the

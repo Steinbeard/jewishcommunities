@@ -411,6 +411,7 @@ kehillah_charter_write_kept_terms_effect = {
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_community_security VAR = kehillah_charter_kept_security INVERT = no }
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_jurisdiction VAR = kehillah_charter_kept_jurisdiction INVERT = no }
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_text_censorship VAR = kehillah_charter_kept_text_study INVERT = yes }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_tribute VAR = kehillah_charter_kept_tribute INVERT = no }
 	}
 	else_if = {
 		limit = { has_subject_contract_group = kehillah_muslim_host_charter_prototype }
@@ -418,13 +419,26 @@ kehillah_charter_write_kept_terms_effect = {
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_community_security VAR = kehillah_charter_kept_security INVERT = no }
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_jurisdiction VAR = kehillah_charter_kept_jurisdiction INVERT = no }
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_market_access VAR = kehillah_charter_kept_market_access INVERT = no }
+		# 2026-12-19: under a Muslim host the tribute is the jizya
+		# (kehillah_charter_jizya), which is never waived: a kept "none"
+		# from an older charter is written back as Customary.
+		if = {
+			limit = { primary_title = { has_variable = kehillah_charter_kept_tribute } }
+			if = {
+				limit = { primary_title = { var:kehillah_charter_kept_tribute >= 2 } }
+				tributary_contract_set_obligation_level = { type = kehillah_charter_jizya level = 2 }
+			}
+			else = {
+				tributary_contract_set_obligation_level = { type = kehillah_charter_jizya level = 1 }
+			}
+		}
 	}
 	else_if = {
 		limit = { has_subject_contract_group = kehillah_host_charter }
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_moneylending_rights VAR = kehillah_charter_kept_lending INVERT = no }
 		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_quarter_rights VAR = kehillah_charter_kept_walled INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_tribute VAR = kehillah_charter_kept_tribute INVERT = no }
 	}
-	kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_tribute VAR = kehillah_charter_kept_tribute INVERT = no }
 }
 
 # Scope: a community title. Copies cache row $ROW$ to its kept twin, or
@@ -846,6 +860,14 @@ kehillah_refresh_charter_state_cache_effect = {
 		# changed, not the reason a script recorded: a worse charter under a
 		# "protection renewed" reason read as a renewal (live 2026-12-18).
 		save_scope_as = kehillah_news_leader
+		# 2026-12-19: the notice names the host (title and name), not "the lord".
+		if = {
+			limit = { exists = suzerain }
+			suzerain = { save_scope_as = kehillah_news_host }
+		}
+		else = {
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_news_host }
+		}
 		primary_title = {
 			save_scope_as = kehillah_news_title
 			set_variable = { name = kehillah_charter_change_direction value = kehillah_charter_terms_net_change_value }
