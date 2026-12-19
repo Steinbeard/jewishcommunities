@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Twelve Opus live playtests (Worms 1066, and Fustat 1178 in passes 9 and 12; pass 10 was a
+Thirteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in pass 13; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -48,7 +48,20 @@ has uncommitted changes in it.
     the barnacle geese need a real Shochet and cast him; Rival Charitable Societies refiled.
 12. **Nagid** (`d58b596e`) - the office is vacated the day its holder dies.
 
+13. **After the Sura pass** (`6a488c85`, `df121f36`, `d2df0e8a`) - six Bet Din cases are gated by
+    year, host faith or region (the agunah case now only in Germania and Francia, because its text
+    names the Rhine); outsider parties come from nearby communities first; holiday scenes fire only
+    in the months the festival fell in; a tribute or jizya change is announced by toast; the mood
+    and revision toasts say "the ruler".
+
 **Needs your decision (not built):**
+
+- **The 867 start** (pass 13 in the playtest log) loads and plays. It needs: mastered works for
+  the Gaon of Sura that match the docket (he has Moed, Zeraim and the Torah; most cases are
+  Nezikin and Nashim); a look at why Sura's chest drains and its purse earns nothing; and a
+  period pass (the Fair wagon, "Shtadlan", "Gaon Hananel" in 867, Gothic art).
+- **A correct, well-argued ruling still costs Stability**: each case charges a fixed cost by which
+  ruling was given. It reads as a contradiction beside "the facts bear out the court's ruling".
 
 - **Fustat** (pass 12 in the playtest log): Greatness is held at its Beit Midrash limit for years
   with no prompt to build; nothing to spend prestige on; the purse is 1-6 gold all game; the synod
@@ -56,8 +69,8 @@ has uncommitted changes in it.
   Gabbai, and Maimonides housed as "Kimhi".
 - **Who can borrow from the chest**: three rulers in the world in 1180. Options in
   `docs/spec/2026-12-18-lending-playtest-fixes.md`, section 9.
-- **A community leader can open Declare War on a foreign ruler** (holy, claim and de jure wars are
-  ungated). Closing it means overriding each casus belli.
+- **Declare War for a community leader**: pass 13 found only the debug-mode casus belli offered,
+  so this looks like a debug artifact, checked on one ruler.
 
 - **Six proposals from the fifteen-year soak** are in
   `docs/iteration/2026-12-19-long-game-analysis.md`: let danger scale with success (Worms sits at

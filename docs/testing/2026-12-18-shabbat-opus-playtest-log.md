@@ -505,3 +505,61 @@ mostly console noise.
 | 114 | Saladin's war over Egypt gave the Cairo community no event. News toasts from Rome, Rouen, Troyes, Orleans, Speyer, Leon and Northampton arrive in Cairo. | OPEN: design (range is Daniel's 2026-10-12 decision). |
 | 115 | The Last Hour (Yom Kippur) dated 6 Aug 1180; the Graduating Class tooltip gives the join-the-court line twice; `kehillah_writing_scheme.txt:37,81` scheme errors (3 lines). | OPEN. |
 | 116 | No everyday event for the successor in eleven months; two silent stretches of five months or more before that. | OPEN: watch in pass 13 (17 of 21 events were inside their five-year wait). |
+
+## Pass 13: the pass-12 fixes run live in Fustat; the 867 start at Sura played for four years
+
+Two boots. Boot 1, Fustat (1 Oct 1178 to 3 Jul 1179), checked `83200b2a`, `a53a44c5`, `d7eda058`
+and `d58b596e`. Its `error.log` stopped being written at 30.1 MB (about 31 Dec 1178 in the game),
+so nothing after that date was logged, the player's death included. Boot 2, the Kehillah of Sura
+(1 Jan 867 to 16 Jan 871), is the first playtest of the 867 bookmark: 5,701 lines at load,
+39,730 at the end.
+
+**Verified live in Fustat (PASS)**
+
+- #100, #101: "Jizya / Customary Jizya" on the Laws tab, "Jizya 20%" on the Domain row, the letter
+  and the contract window; "Jizya Waived" greyed with "A Muslim ruler does not waive a
+  community's jizya"; the charge is unchanged (0.2 and 0.3 of income).
+- #102: "Sultan Yusuf has revised the charter of the Kehillah of Fustat: Security: Unarmed
+  Community (was Licensed Communal Watch)". Day-one wait line and the chest cost on the button.
+- #103: Loan Gold first in the list; 94 in the window and both options; no errors.
+- #97: `kehillah_nagid_holder` cleared the day the Nagid died; the successor named two months on.
+- #107, #108: three cases, six different parties by ID; no Shochet case without a Shochet.
+- #105: on the host Declare War is greyed ("You do not have a Casus Belli"); on the king of
+  Makuria the only casus belli offered was "(DEBUG) Debug War". The leak looks like a debug-mode
+  artifact. One foreign ruler was checked.
+
+**Sura, 867**
+
+| Date | Purse | Chest | Affluence (baseline) | Stability (baseline) | Greatness (baseline) | Piety | Prestige | Courtiers | Posts |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 Jan 867 | 25 | 135 | 364 (364) | 431 (526) | 853 (905) | 650 | 1200 | 12 | 7 |
+| 7 Jan 869 | 41 | 125 | 387 (379) | 462 (624) | 1137 (1100) | 935 | 1221 | 16 | 10 |
+| 16 Jan 871 | 52 | 48 | 383 (327) | 462 (581) | 1211 (1086) | 1186 | 1327 | 18 | 10 |
+
+The start loads in under two minutes and the community is set up: Gaon Amram, the charter letter
+from Caliph al-Mu'tazz on day four, the posts Resh Kallah and Resh Sidra, "Our yeshiva is a
+Metivta", the academy "Established in 225", an Exilarch at Baghdad and no Nagid. Bet Din, study,
+the yeshiva, she'elot, arrivals and holidays all ran. Popups: about 13 in 867, 10 in 868, 6 in
+869, 4 in 870, with four silent stretches of three to five months.
+
+**Found in pass 13**
+
+| # | Finding | State |
+|---|---|---|
+| 117 | #98 was incomplete: a dead partner stayed in the study scheme's seat and the scheme's values read him daily, 49,112 lines in 80 days (`kehillah_library_corpus_values.txt:35-140`, `kehillah_writing_mastery_values.txt:149-286`); the course stalled at 46%. Probably what stopped `error.log`. | FIXED `df121f36` (the seat is emptied at the monthly sync). Not run live. |
+| 118 | The pass-12 guard `host ?= ...` was not valid script ("untyped trigger", `kehillah_yeshiva_effects.txt:1352`). | FIXED `df121f36`. |
+| 119 | No toast when only the jizya level changes; the Laws tab and rate lag up to a quarter. | FIXED `d2df0e8a` for scripted changes. A host using vanilla's own window still waits for the quarterly read. |
+| 120 | "The community did not meet the lord's demands" and "The Lord Grows Colder" for a Sultan and a Caliph. | FIXED `d2df0e8a` ("the ruler"). |
+| 121 | The Petition cost line shows, and Request Change is enabled, with nothing changed. | Reworded `d2df0e8a`; the enabled button is vanilla's window. |
+| 122 | Ruling panel: "ERROR:[kbd_litigant_b.GetSheHe] betrayed a fellow Jew to gentile hands." (`kehillah_bet_din.0051.a`). | FIXED `6a488c85`. |
+| 123 | 867: a she'elah about barnacle geese "from the northern sea". | FIXED `6a488c85` (not before 1150; five other cases gated by year, host faith or region in `kehillah_din_era_triggers.txt`). The agunah case now appears only in Germania and Francia because its text names the Rhine. |
+| 124 | Parties at a Kufa sitting from Alexandria, Jerusalem, Rome and Balkh; in Fustat from Calatayud. The only test was diplomatic range. | FIXED `6a488c85` (near communities first). |
+| 125 | The same student letter (Yehuda, Berakhot) three years running. | FIXED `6a488c85` (not the last letter's work; one work, one letter in five years). |
+| 126 | Holidays out of season: Rosh Hashanah 30 Oct 867, Yom Kippur 20 Aug 868 and 4 Aug 870 (and 6 Aug 1180 in pass 12). The windows were three months wide. | FIXED `df121f36`. |
+| 127 | The Gaon of Sura sees "No work you have mastered speaks to this case" on nearly every case: he is seeded with Bavli Moed, Bavli Zeraim and the Torah, and 83 of 114 cases are Nezikin or Nashim. | OPEN: for Daniel (`kehillah_depth_background_effects.txt`, `kehillah_depth_seed_named_scholars_effect`). |
+| 128 | A well-argued ruling the facts bear out still shows "a minor penalty to Stability": each case charges a fixed pillar cost by which ruling was given. "The Charity Chest" takes 10 from the purse when the court rules for relief, whichever option the player argued. | By design; reads as a contradiction. OPEN: for Daniel. |
+| 129 | 867 anachronisms left: "A Wagon for the Fair ... cloth and wine"; the post "Shtadlan"; "prayer book"; Kairouan's leader "Gaon Hananel" (d. 1055); "Gaon Saadya's Dayyan" (b. 882); a litigant "Rav Bonaventura"; Gothic windows in the Bet Din and study art; "Dov Ber" in 1178 Cairo. | OPEN. |
+| 130 | Sura: the chest falls 135 to 48 in four years, the purse earns +0.0 a month, and Stability sits 75 to 160 below its baseline throughout. | OPEN: not traced. |
+| 131 | "Your Disciple Is Ordained": "Yehuda writes from Kehillah of Sura" of a man at the player's own court. A contract reward line shows ": 2" with no label. The no-interest loan option shows a Piety icon with no amount. | OPEN. |
+| 132 | "untyped trigger [Scoped object of type 'character' is not valid]" at `kehillah_yeshiva_events.txt:96,106` and `kehillah_scripted_effects.txt:3248` (2 each); `invalidate_contract` missing a third-person line (`kehillah_task_contract_events.txt:417`). | OPEN. |
+| 133 | The failed-docket close text (#106) has still not been seen live: both sittings were adequate. | To check. |
