@@ -118,7 +118,16 @@ kehillah_loan_money_interaction = {
 	send_option = {
 		flag = open
 		localization = loan_money_interaction_open_interest
-		current_description = loan_money_interaction_open_interest_desc
+		current_description = {
+			first_valid = {
+				# Vanilla's text states its own rate; ours is higher here.
+				triggered_desc = {
+					trigger = { scope:actor = { kehillah_loan_better_terms_rate_value > 0 } }
+					desc = kehillah_loan_money_open_interest_better_desc
+				}
+				desc = loan_money_interaction_open_interest_desc
+			}
+		}
 		is_shown = {
 			NOT = {
 				scope:actor = {
@@ -218,33 +227,11 @@ kehillah_loan_money_interaction = {
 				custom_tooltip = kehillah_loan_money_from_chest_tt
 			}
 		}
-		# The better terms the community writes on an open-interest loan (the
-		# lending table, the Pledge Chest) are added as the loan is taken up,
-		# out of sight; say so here.
-		if = {
-			limit = {
-				scope:instrument = flag:open
-				scope:actor = { kehillah_loan_better_terms_rate_value > 0 }
-			}
-			save_scope_value_as = {
-				name = kehillah_loan_better_terms_shown
-				value = {
-					value = scope:kehillah_loan_gold_principal
-					multiply = {
-						value = 1
-						add = gdp_loan_open_interest_rate_value
-					}
-					multiply = scope:actor.kehillah_loan_better_terms_rate_value
-					round = yes
-				}
-			}
-			custom_description = {
-				text = kehillah_loan_better_terms_tt
-				subject = scope:recipient
-				object = scope:actor
-				value = scope:kehillah_loan_better_terms_shown
-			}
-		}
+		# 2026-12-18 (second pass): the better terms the community writes (the
+		# lending table, the Pledge Chest) are inside the interest rate itself
+		# (common/script_values/kehillah_loan_interest_rate_override.txt), so
+		# vanilla's own "will owe" line, its toast and the debt all carry one
+		# figure. Nothing is added afterwards.
 		hidden_effect = {
 			# 2026-11-20: the loan belongs to the community, not the man
 			# (kehillah_community_loan_effects.txt).

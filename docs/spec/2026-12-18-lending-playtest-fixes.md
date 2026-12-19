@@ -138,6 +138,8 @@ gone and Demand Repayment is on the debtor's right-click menu.
 - `events/kehillah_banking_debug_events.txt` (new probe `kehillah_banking_debug.3`)
 - `localization/english/kehillah_lending_l_english.yml`
 - `localization/english/replace/kehillah_debtor_roll_l_english.yml` (new)
+- `common/script_values/kehillah_loan_interest_rate_override.txt` (new, second pass)
+- `events/kehillah_loan_events.txt` (second pass)
 
 ## 7. Live checklist
 
@@ -157,3 +159,43 @@ Worms 1066, a test save.
    gold is unchanged; the toast has "The gold goes to the communal chest".
 7. Put a ruler below −25 gold with a chest that covers it: the principal is his debt plus a
    little, as before.
+
+## 8. Second pass, after the first live test (2026-12-18)
+
+**Status:** BUILT UNATTENDED 2026-12-18, source-read only. The first live test passed the loop
+(interest toggle, the chest pays and is repaid, the probe, the roll's date line) and found five
+follow-ups. This section supersedes the "Also" bullet about a better-terms line in section 3.
+
+1. **One figure for the debt (design decision).** The window and toast promised 412; the roll and
+   the repayment were 433. The lending table's and Pledge Chest's better terms were added to the
+   debt after vanilla had already stated it. They are now part of the interest rate that vanilla's
+   loan effects read: an override of `gdp_loan_open_interest_rate_value`
+   (`common/script_values/kehillah_loan_interest_rate_override.txt`), vanilla's 0.25 plus one
+   marked addition for a Kehillah lender. The sum is as before, vanilla's rate compounded with
+   the community's terms, except that it is no longer rounded on its own. Vanilla's "will owe"
+   line, its toast, the roll and the repayment now read one number. The separate better-terms
+   line, and its missing `_global` text, are gone. Where the community's terms apply, the
+   open-interest option uses a text of its own that states no rate.
+   - This applies to every open-interest loan a Kehillah leader makes, the loan contract included.
+   - A loan the leader comes by later (inherited, transferred) is no longer raised on adoption.
+2. **The repayment reward runs outside the toast.** The 1,650 errors came from the household
+   refresh being drawn as the repayment toast's tooltip: a tooltip does not run `set_variable`, so
+   the refresh read variables it had not set. The reward now runs from a hidden event
+   (`kehillah_loan_challenge.0900`). The household reward is kept for chest loans: it is the
+   lending-table households' share, the old ledger's Prosperity reward.
+   - The same errors will appear wherever `kehillah_household_refresh_effect` is called inside a
+     toast, message or shown option. That is a matter for the business files, not for lending.
+   - The Quarter gaining buildings is the refresh doing its ordinary work; the quarterly pulse
+     runs the same refresh.
+3. **A notice on repayment.** Vanilla's override does send the lender a "Loan Repaid" toast. The
+   test did not see one, and source reading does not say why. A chest loan now also sends the
+   leader a message, "A Loan Repaid".
+4. **The roll's date line is shorter** ("Due <date>"), so the location beside it is not cut off.
+
+**Live checks for this pass.**
+1. With a staffed Bankers' Row, lend at open interest. The window's "will owe" figure, the toast,
+   the Debtor Roll's "Owed" and the sum the chest receives on repayment are the same number. No
+   "missing localization" text.
+2. `event kehillah_debug.40`: `error.log` gains no `kh_business_remainder` or `ke_tax` lines; the
+   message "A Loan Repaid" arrives; Greatness still rises.
+3. The roll row reads "Located in <place>" in full, with "Due <date>" beside it.

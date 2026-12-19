@@ -97,15 +97,35 @@ partially_repay_and_end_loan_story_effect = { # lender accepts AMOUNT and forgiv
 					kehillah_loan_proceeds_to_chest_effect = { AMOUNT = scope:repaid_gold_temp }
 				}
 				custom_tooltip = kehillah_loan_repaid_to_chest_tt
+				# 2026-12-18 (second pass): a lasting notice beside vanilla's
+				# toast, which a live test did not see.
+				if = {
+					limit = { is_ai = no }
+					hidden_effect = {
+						scope:debtor_temp = { save_scope_as = kehillah_loan_repaid_debtor }
+						send_interface_message = {
+							type = msg_kehillah_news_money
+							title = kehillah_loan_repaid_chest_t
+							desc = kehillah_loan_repaid_chest_d
+							left_icon = scope:kehillah_loan_repaid_debtor
+						}
+					}
+				}
 			}
 			# KEHILLAH ADDITION: a community loan repaid in full. A Cut Losses
 			# settlement (something forgiven) earns no reward.
+			# 2026-12-18 (second pass, live test: 1,650 errors on repayment):
+			# everything in a toast is also drawn as its tooltip, and a
+			# tooltip does not run set_variable, so the household refresh
+			# behind the reward read variables it had "just set". The reward
+			# now runs from a hidden event, which no tooltip looks into
+			# (events/kehillah_loan_events.txt).
 			if = {
 				limit = {
 					scope:loan_temp = { has_variable = kehillah_lent_for }
 					scope:forgiven_gold_temp <= 0
 				}
-				kehillah_community_loan_repaid_effect = yes
+				hidden_effect = { trigger_event = { id = kehillah_loan_challenge.0900 } }
 			}
 		}
 	}

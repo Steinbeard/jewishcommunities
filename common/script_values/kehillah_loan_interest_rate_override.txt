@@ -1,0 +1,31 @@
+﻿# 2026-12-18. Override of vanilla 1.21.2's gdp_loan_open_interest_rate_value
+# (common/script_values/gdp_merchant_values.txt: value = 0.25). Vanilla's body
+# plus one marked addition. docs/spec/2026-12-18-lending-playtest-fixes.md.
+#
+# Vanilla reads this in loan_open_interest_effect, increase_existing_loan_effect
+# and gdp_loan_open_interest_premium_value: the "will owe" line, the toast and
+# the debt all come from it. A Kehillah lender's better terms (the lending
+# table, the Pledge Chest, the lending households:
+# kehillah_loan_better_terms_rate_value) used to be added to the debt after
+# the loan was made, so the window promised less than was owed. They are now
+# part of the rate, compounding on vanilla's as before: (1.25 x (1 + terms)) - 1.
+# scope:lender_temp is the lender in each of the vanilla effects that read this.
+# Refresh if vanilla changes the value.
+gdp_loan_open_interest_rate_value = {
+	value = 0.25
+	# KEHILLAH ADDITION
+	if = {
+		limit = {
+			scope:lender_temp ?= {
+				government_has_flag = government_is_kehillah
+				kehillah_loan_better_terms_rate_value > 0
+			}
+		}
+		add = 1
+		multiply = {
+			value = 1
+			add = scope:lender_temp.kehillah_loan_better_terms_rate_value
+		}
+		subtract = 1
+	}
+}
