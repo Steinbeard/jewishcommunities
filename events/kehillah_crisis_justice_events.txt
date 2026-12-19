@@ -14,6 +14,7 @@ kehillah_crisis_justice.0100 = {
  trigger = { var:kehillah_crisis_justice_title ?= { var:kehillah_crisis_epoch = root.var:kehillah_crisis_justice_epoch } }
  immediate = {
   var:kehillah_crisis_justice_title ?= { save_scope_as = kehillah_justice_title }
+  scope:kehillah_justice_title.holder ?= { save_scope_as = kehillah_justice_leader }
   scope:kehillah_justice_title.var:kehillah_crisis_last_agitator ?= { if = { limit = { is_alive = yes } save_scope_as = kehillah_justice_agitator } }
  }
  option = {
@@ -49,7 +50,21 @@ kehillah_crisis_justice.0100 = {
   scope:kehillah_justice_title = { set_variable = { name = kehillah_crisis_justice_fate value = flag:unpunished } }
   ai_chance = { base = 25 modifier = { add = 35 has_trait = arbitrary } modifier = { add = 25 kehillah_outlook_band_value <= -2 } modifier = { add = 20 opinion = { target = scope:kehillah_justice_title.holder value <= -35 } } }
  }
- after = { remove_variable = kehillah_crisis_justice_title remove_variable = kehillah_crisis_justice_epoch }
+ # 2026-12-19 (pass 17): the closing chronicle told of a rebuke the player had never been shown.
+ after = {
+  scope:kehillah_justice_leader ?= {
+   if = {
+    limit = { is_ai = no }
+    send_interface_message = {
+     type = msg_kehillah_news_court
+     title = kehillah_crisis_justice.0100.t
+     desc = kehillah_crisis_justice.news_d
+     left_icon = root
+    }
+   }
+  }
+  remove_variable = kehillah_crisis_justice_title remove_variable = kehillah_crisis_justice_epoch
+ }
 }
 
 # Recovery alone can reopen the question if the ruler initially refused justice.
