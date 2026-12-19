@@ -66,6 +66,9 @@ kehillah_yeshiva_send_student_home_effect = {
 		limit = {
 			is_foreign_court_or_pool_guest = yes
 			exists = var:kehillah_student_home.holder
+			# 2026-12-19 (pass 12): not if he is already there ("Trying to
+			# put character in the court they're already in", six times).
+			NOT = { host ?= var:kehillah_student_home.holder }
 		}
 		var:kehillah_student_home.holder = { add_courtier = scope:kehillah_returning_student }
 	}
@@ -163,8 +166,10 @@ kehillah_yeshiva_rite_pull_effect = {
 			NOT = { rite = scope:kehillah_tick_title.holder.rite }
 		}
 		# 2026-12-16 (live test): only a playable character can know a rite.
+		# 2026-12-19 (pass 12): is_playable_character passed a lowborn
+		# courtier and the effect still refused him; a ruler is the test.
 		if = {
-			limit = { is_playable_character = yes }
+			limit = { is_ruler = yes }
 			add_known_rite = scope:kehillah_tick_title.holder.rite
 		}
 		if = {
