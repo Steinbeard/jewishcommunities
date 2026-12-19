@@ -64,6 +64,13 @@ courtier is already employed. A learned stranger who stays is one more pair of h
   and clearly the lesser scholar. `.0006`'s father is not a scholar. `.0007` is for sons.
 - Options that were strictly best now carry a price.
 
+## Changes after the second live run (2026-12-18, pass 4)
+
+Four events arrived in 26 months, with five empty quarters in a row. Added `.0008` Oil for the
+Winter, `.0009` Talk in the Courtyard and `.0010` A Wagon for the Fair, each cast from a council
+seat so it is nearly always available. Repeat interval two years. Personal-gold costs cut to 5
+and 8, because the leader's gold stays under 10.
+
 ## Files
 
 - `events/kehillah_days_events.txt`

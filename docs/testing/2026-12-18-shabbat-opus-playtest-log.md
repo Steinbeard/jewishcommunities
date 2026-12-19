@@ -175,3 +175,51 @@ to 17 September 1067).
 | 32 | Planning a Sitting logs 973 tooltip errors: 768 from `kehillah_is_sanhedrin_head_trigger` (`kehillah_synod_triggers.txt:44`, global `kehillah_sanhedrin_seat` unset), 48 from `kehillah_rite_head_triggers.txt:82`, and 1,488 "scope dependent values in localization inside an any trigger" from `kehillah_reform_triggers.txt:20,60`. | OPEN. |
 | 33 | "A House Among the Householders" fires once per new courtier, seven in a row for created courtiers. "A Community in Need" twice in five weeks. | OPEN. |
 | 34 | `add_dead_character_flag` on a living character (`kehillah_dead_leader_style_on_actions.txt:34`); `remove_character_flag` on a dead scope (6). | OPEN. |
+
+## Pass 4: verification and 26 months of ordinary play (15 Sep 1066 to 12 Nov 1068)
+
+One boot, about 30 minutes. `error.log` stayed live to the end (554,000 lines).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Arrival tooltip flood | **FAIL on the second arrival.** The first (a family from another community) logged nothing in 30 seconds of hovering. The second (a wanderer from the road) logged 85,832 errors in two minutes from `kehillah_roster_entry_valid_trigger` (`kehillah_newcomers_triggers.txt:67`): the `crowded`/`household` branch reads `var:kehillah_roster_origin`, which a road family does not have, and a tooltip evaluates every branch. FIXED after the pass with `trigger_if`. Third fix to this event; needs a road arrival to confirm. |
+| Pillar tooltip sums | PASS: 704 + 247 - 5 - 182 = 764 against 763 shown. But on day one it showed "Held back by the limit -40" with the pillar below its limit. FIXED after the pass: the line shows only while the pillar stands at or above the limit. |
+| Days of the Community spread | PASS: days 34-55 of their quarters. But only four events in 26 months, and five empty quarters in a row. |
+| `.0004` Shtadlan | PASS: named, sent, "78% The Due Is Lifted", toast shown. |
+
+### Changes after the pass
+
+- Three more everyday events cast from the council, which every community has, so the draw is
+  rarely empty: `.0008` Oil for the Winter (the Gabbai), `.0009` Talk in the Courtyard (the
+  Dayyan), `.0010` A Wagon for the Fair (the Shtadlan; a Stewardship roll with the chest's money).
+  Repeat interval cut to two years. Not yet seen live.
+- Personal-gold costs cut (table 5, gift 8): the leader's gold sat at 5 to 7 for most of two
+  years, so those options were never offered.
+- `.0003` no longer says the elder's father was promised the seat: the elder cast was a man who
+  had arrived five weeks earlier.
+- Sitting planner: `kehillah_is_sanhedrin_head_trigger` and
+  `kehillah_has_personal_rite_head_trigger` use `trigger_if` (1,536 errors per opening).
+
+### New findings from pass 4 (all OPEN)
+
+| # | Finding |
+|---|---|
+| 35 | Bet Din: "The benches leaned toward Hold ERROR:[kbd_litigant_a.GetFirstName]'s family to the letter of the agreement." Literal error text on screen after the Dowry ruling. |
+| 36 | Bet Din: "The benches leaned toward..." names a ruling no judge argued for in three of six cases, and the minority's in two more. "Has Happened" describes a ruling the player did not choose in four cases, once with a raw number ("costs 2 Stability"). |
+| 37 | Bet Din argument odds are 10 points above the listed factors ("Base 38, Learning +20, Talmudic training +6" shown as 74%). |
+| 38 | "The Bet Din will not sit again for some years yet" against a twelve-month cooldown. Sermon: "unavailable for 6 months" against "A year has passed". |
+| 39 | Gold does not move: +0.1 a month, 5 to 7 for most of two years. Every real cost is the chest's. |
+| 40 | Stability reached 955 (Legendary) in 18 months and 992 in 26 with nothing pulling it down. |
+| 41 | Longest stretches with nothing to decide: 4.8 months (Nov 1067 to Mar 1068), 4 months, 3 months. |
+| 42 | Toasts about other communities: three for Granada on one day ("1 are dead, 1 were forced to convert, and 0 were taken captive."), six "A Charter Revised", distant "New Leadership". |
+| 43 | Distribute Tzedakah changes treasury and piety with no notice. Learn Torah charges piety on selecting the book, before confirming. Write a Sefer has an empty Effects box. |
+| 44 | Arrival: "She would be coming alone" against a toast "with her family"; every post offered shows "(Poor aptitude)". |
+| 45 | Error groups in ordinary play: `kehillah_bet_din_events.txt:3172,3177` into `kehillah_bet_din_scripted_effects.txt:4195` (1,030, "landed_title is not valid"); `kehillah_din_citation_effects.txt:413,477,524,548` (about 160 each); `kehillah_settlers_triggers.txt:148` (147); missing script value `kehillah_track_reward_code_work_tanakh_neviim_` (90); `kehillah_rabbi_book_decisions.txt:56` and `kehillah_writing_spark_generated_effects.txt:770,804` (69 each); `kehillah_reform_triggers.txt:20-60` "scope dependent values in localization inside an any trigger" (about 3,000 per planner opening). |
+
+**The tester's verdict:** there is now a thin game between the big events. The everyday events
+read well and ask a real choice between two people, but at under two a year, with gold frozen,
+stretches of three to five months with nothing to decide are what play feels like. Most worth
+doing next: the Bet Din ruling text (35-37); more everyday events; some pressure on gold and
+on Stability.

@@ -63,8 +63,19 @@ kehillah_roster_entry_valid_trigger = {
 				var:kehillah_roster_source ?= flag:crowded
 				var:kehillah_roster_source ?= flag:household
 			}
-			exists = var:kehillah_roster_origin.holder
-			is_courtier_of = var:kehillah_roster_origin.holder
+			# 2026-12-18: trigger_if. A tooltip evaluates every line of an AND, so
+			# for a family from the road these two read the unset origin on each
+			# frame an arrival event was open (85,832 errors in two minutes, live
+			# test 2026-12-18). The logic is unchanged.
+			trigger_if = {
+				limit = { has_variable = kehillah_roster_origin }
+				trigger_if = {
+					limit = { exists = var:kehillah_roster_origin.holder }
+					is_courtier_of = var:kehillah_roster_origin.holder
+				}
+				trigger_else = { always = no }
+			}
+			trigger_else = { always = no }
 		}
 	}
 }

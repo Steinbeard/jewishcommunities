@@ -24,6 +24,11 @@
 #   .0005  A Letter in the Scroll      (the Sofer)
 #   .0006  A Boy at His Books          (a householder and his son)
 #   .0007  The First Letters           (the leader's own child)
+#   .0008  Oil for the Winter          (the Gabbai, the council's steward)
+#   .0009  Talk in the Courtyard       (the Dayyan)
+#   .0010  A Wagon for the Fair        (the Shtadlan)
+# .0008-.0010 (2026-12-18, after the fourth live test) are cast from the
+# council, which every community has, so the draw is rarely empty.
 # =====================================================================
 
 # Scope: a courtier. A householder of root's community who can stand in
@@ -579,5 +584,162 @@ kehillah_days.0007 = {
 	option = {
 		name = kehillah_days.0007.c
 		scope:kh_days_child = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0008 -- Oil for the Winter. Root: the leader. The Gabbai is the
+# council's steward.
+# ---------------------------------------------------------------------
+kehillah_days.0008 = {
+	type = character_event
+	title = kehillah_days.0008.t
+	desc = kehillah_days.0008.desc
+	theme = stewardship
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kh_days_gabbai animation = steward }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		NOT = { has_character_flag = kehillah_days_0008_recent }
+		exists = cp:councillor_steward
+		cp:councillor_steward = { is_imprisoned = no NOT = { this = root } }
+	}
+
+	immediate = {
+		add_character_flag = { flag = kehillah_days_0008_recent years = kehillah_days_repeat_years }
+		cp:councillor_steward = { save_scope_as = kh_days_gabbai }
+	}
+
+	# The chest buys the oil.
+	option = {
+		name = kehillah_days.0008.a
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+	}
+	# Each house brings its measure.
+	option = {
+		name = kehillah_days.0008.b
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_gabbai = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+	# One lamp at the reader's desk.
+	option = {
+		name = kehillah_days.0008.c
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0009 -- Talk in the Courtyard. Root: the leader. The Dayyan is the
+# council's chaplain seat.
+# ---------------------------------------------------------------------
+kehillah_days.0009 = {
+	type = character_event
+	title = kehillah_days.0009.t
+	desc = kehillah_days.0009.desc
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kh_days_dayyan animation = disapproval }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		NOT = { has_character_flag = kehillah_days_0009_recent }
+		exists = cp:councillor_court_chaplain
+		cp:councillor_court_chaplain = { is_imprisoned = no NOT = { this = root } }
+	}
+
+	immediate = {
+		add_character_flag = { flag = kehillah_days_0009_recent years = kehillah_days_repeat_years }
+		cp:councillor_court_chaplain = { save_scope_as = kh_days_dayyan }
+	}
+
+	# I will stand at the door myself.
+	option = {
+		name = kehillah_days.0009.a
+		add_stress = minor_stress_gain
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_dayyan = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+	# A fine to the charity chest.
+	option = {
+		name = kehillah_days.0009.b
+		add_treasury_or_gold = kehillah_days_fine_income
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_dayyan = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	}
+	# Men have always talked there.
+	option = {
+		name = kehillah_days.0009.c
+		scope:kh_days_dayyan = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0010 -- A Wagon for the Fair. Root: the leader. The Shtadlan (the
+# council's chancellor) proposes it and goes; his Stewardship decides it.
+# ---------------------------------------------------------------------
+kehillah_days.0010 = {
+	type = character_event
+	title = kehillah_days.0010.t
+	desc = kehillah_days.0010.desc
+	theme = stewardship
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kh_days_shtadlan animation = personality_bold }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		NOT = { has_character_flag = kehillah_days_0010_recent }
+		exists = cp:councillor_chancellor
+		cp:councillor_chancellor = { is_imprisoned = no NOT = { this = root } }
+		treasury_or_gold >= kehillah_days_due_cost
+	}
+
+	immediate = {
+		add_character_flag = { flag = kehillah_days_0010_recent years = kehillah_days_repeat_years }
+		cp:councillor_chancellor = { save_scope_as = kh_days_shtadlan }
+	}
+
+	# The chest stakes the wagon.
+	option = {
+		name = kehillah_days.0010.a
+		remove_treasury_or_gold = kehillah_days_due_cost
+		scope:kh_days_shtadlan = {
+			duel = {
+				skill = stewardship
+				value = decent_skill_rating
+				50 = {
+					desc = kehillah_days.0010.a.success
+					compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+					root = {
+						send_interface_toast = {
+							type = event_toast_effect_good
+							title = kehillah_days.0010.a.success
+							left_icon = scope:kh_days_shtadlan
+							add_treasury_or_gold = kehillah_days_fair_return
+							kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_gain }
+						}
+					}
+				}
+				50 = {
+					desc = kehillah_days.0010.a.failure
+					compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+					root = {
+						send_interface_toast = {
+							type = event_toast_effect_bad
+							title = kehillah_days.0010.a.failure
+							left_icon = scope:kh_days_shtadlan
+							add_treasury_or_gold = kehillah_days_fair_salvage
+						}
+					}
+				}
+			}
+		}
+	}
+	# Not with the community's money.
+	option = {
+		name = kehillah_days.0010.b
+		scope:kh_days_shtadlan = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 	}
 }
