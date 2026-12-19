@@ -88,6 +88,9 @@ kehillah_court_castable_trigger = {
 	NOT = { this = $LEADER$ }
 	NOT = { kehillah_court_protected_party_trigger = yes }
 	NOT = { is_in_list = kbd_cast_exclude }
+	# 2026-12-19 (pass 12): the sitting's own record is asked as well as the
+	# temporary list built from it; a party stood twice in one sitting.
+	NOT = { $LEADER$.involved_activity ?= { is_target_in_variable_list = { name = kehillah_court_cast_this_sitting target = prev } } }
 	NOT = {
 		AND = {
 			exists = house
@@ -244,4 +247,35 @@ kehillah_court_outsider_to_trigger = {
 	NOT = { is_pool_guest_of = $LEADER$ }
 	NOT = { liege ?= $LEADER$ }
 	NOT = { court_owner ?= $LEADER$ }
+}
+
+# 2026-12-19 (pass 12): "The Butcher's Knife" named a communal slaughterer
+# in a community with no Shochet. A case about a post holder is heard only
+# where the post is held, and its holder stands as the second party.
+# Scope: a post holder. $LEADER$ = the convening leader. Never the leader, a
+# protected party (kehillah_court_protected_party_trigger) or the bench.
+kehillah_court_post_party_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	NOT = { this = $LEADER$ }
+	NOT = { kehillah_court_protected_party_trigger = yes }
+	NOT = {
+		$LEADER$.involved_activity ?= {
+			OR = {
+				var:kehillah_bet_din_judge2 ?= prev
+				var:kehillah_bet_din_judge3 ?= prev
+			}
+		}
+	}
+}
+
+# Scope: the convening leader. The community has a Shochet who can stand
+# before the court.
+kehillah_court_has_shochet_party_trigger = {
+	save_temporary_scope_as = kbd_post_leader
+	any_court_position_holder = {
+		type = shochet_kehillah_position
+		kehillah_court_post_party_trigger = { LEADER = scope:kbd_post_leader }
+	}
 }

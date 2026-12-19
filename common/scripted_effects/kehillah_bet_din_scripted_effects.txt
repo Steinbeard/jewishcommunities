@@ -312,8 +312,26 @@ kehillah_bet_din_pick_agunah_litigants_effect = {
 		}
 		save_scope_as = kbd_tmp_litigant_b
 	}
+	# 2026-12-19 (pass 12): and a man not yet cast at this sitting, when there is one.
+	random_courtier = {
+		limit = {
+			is_adult = yes
+			is_male = yes
+			is_imprisoned = no
+			NOT = { this = scope:kbd_tmp_litigant_a }
+			NOT = { dynasty = scope:kbd_tmp_litigant_a.dynasty }
+			NOT = { root.involved_activity ?= { is_target_in_variable_list = { name = kehillah_court_cast_this_sitting target = prev } } }
+		}
+		save_scope_as = kbd_tmp_litigant_b
+	}
 	involved_activity = { set_variable = { name = kehillah_bet_din_litigant_a value = scope:kbd_tmp_litigant_a } }
 	involved_activity = { set_variable = { name = kehillah_bet_din_litigant_b value = scope:kbd_tmp_litigant_b } }
+	# 2026-12-19 (pass 12): these two count as cast at this sitting, so the
+	# general picker does not call them again in a later case.
+	involved_activity = {
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_litigant_a }
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_litigant_b }
+	}
 }
 
 # ---------------------------------------------------------------------
@@ -454,6 +472,12 @@ kehillah_bet_din_pick_recalcitrant_husband_litigants_effect = {
 
 	involved_activity = { set_variable = { name = kehillah_bet_din_litigant_a value = scope:kbd_tmp_litigant_a } }
 	involved_activity = { set_variable = { name = kehillah_bet_din_litigant_b value = scope:kbd_tmp_litigant_b } }
+	# 2026-12-19 (pass 12): these two count as cast at this sitting, so the
+	# general picker does not call them again in a later case.
+	involved_activity = {
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_litigant_a }
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_tmp_litigant_b }
+	}
 }
 
 # ---------------------------------------------------------------------
@@ -1792,6 +1816,7 @@ kehillah_bet_din_draw_case_effect = {
 		10 = {
 			trigger = {
 				kehillah_has_dispute_candidates_trigger = yes
+				kehillah_court_has_shochet_party_trigger = yes	# 2026-12-19: the text names the communal slaughterer
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case11 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case11 } } } } }
 			}
 			scope:activity = {
@@ -1841,6 +1866,7 @@ kehillah_bet_din_draw_case_effect = {
 		10 = {
 			trigger = {
 				kehillah_has_dispute_candidates_trigger = yes
+				kehillah_court_has_shochet_party_trigger = yes	# 2026-12-19: the text names the communal slaughterer
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case14 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case14 } } } } }
 			}
 			scope:activity = {
