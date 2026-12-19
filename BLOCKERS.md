@@ -1,3 +1,60 @@
+## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
+
+Eight Opus live playtests of Worms 1066, each followed by fixes. Everything is on `master`, pushed,
+in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
+`docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
+has uncommitted changes in it.
+
+**Decisions made without you (each easy to revert; please review):**
+
+1. **Days of the Community** - a new feature: ten everyday events for the leader, drawn each
+   quarter (`kehillah_days_*`, spec `docs/spec/2026-12-18-days-of-the-community.md`). Built because
+   a peaceful Worms player got one or two popups a year. To remove: delete the four files.
+2. **Lending from the chest** - Loan Gold pays from and is repaid into the communal chest, and the
+   better terms sit in the open-interest rate (a vanilla script value is overridden for a Kehillah
+   lender). `docs/spec/2026-12-18-lending-playtest-fixes.md`.
+3. **Charter** - the vanilla tributary-contract interaction is overridden (re-sync on vanilla
+   updates); petitions charge the chest; terms are kept across succession within one realm; new
+   acceptance factors with guessed numbers; realm charter news thinned.
+   `docs/implementation/2026-12-18-charter-petition-and-succession-carry.md`.
+4. **Bet Din** - three source rounds over about 300 files: the benches add weight only to a
+   position a judge argued; a poorly argued ruling in the seven oldest cases costs a little
+   Greatness (`kehillah_bet_din_legacy_poor_greatness_change`); the Justice intent completes only
+   for an adequate docket; the label reads "strongly / fairly / weakly argued".
+5. **Attack on the quarter** - plunder is taken from the chest at the old share (it took the
+   leader's purse, which holds 5-25 gold); 44% of the chest in the lost run. Aftermath texts follow
+   the recorded losses. A tributary-independence war on the host is no longer offered to a Kehillah.
+
+**Needs your decision (not built):**
+
+- **The attack cannot be won on points by a normal community.** At the gates an open quarter gains
+  25 toward Struck every four days; a full defence reached Held 70 and lost in twelve days. The
+  options now say so. Retune choices: (A) barricade 10 to 14 and shelter 8 to 12, as the spec's
+  ranges allow; (B) make a failed Seek Protection count, or allow a second round of actions at the
+  gates. Table of sources in the playtest log's pass 8 notes and the commit `b771321c`.
+- **Personal gold never moves** (+0.1 a month, 5-25 all game), so every real cost is the chest's.
+- **Stability reaches Legendary in 18 months** with nothing pulling it down.
+- **A pillar in Crisis gives the player nothing to do** (by spec: warning, then collapse).
+- **Loans have no term or default** (vanilla); a proposal is in the lending doc.
+- **Shtadlan seat empty = -90 Stability baseline at once** (seen at succession when the Shtadlan
+  became leader).
+- **653 MB of screenshots** in `docs/testing/screenshots/2026-12-15-study-rework*` are untracked;
+  not committed.
+
+**Known loose ends:**
+
+- Generators patched but not re-run: `kehillah_arrival_audiences.py`, `kehillah_reform_build.py`,
+  `kehillah_library_catalog.py` (citation files), `kehillah_docket_batch40_data.py`. Not patched:
+  `kehillah_generate_argument_panel_loc.py` (two new label keys; regenerating undoes them).
+- Several commits swept in other sessions' uncommitted changes to files they shared with a fix
+  (`kehillah_din_argument_panel_custom_loc.txt`, `kehillah_library_catalog.py`, the citation
+  effects, `kehillah_mutual_aid_l_english.yml`). About 130 other files from other sessions are
+  still uncommitted and untouched.
+- The last source rounds (commits `b771321c`, `43873dce`, `b54096d0`) are xTiger-clean and not yet
+  run live unless the playtest log has a pass 9.
+- Open findings, with file and line, are in the playtest log: Nagid yearly errors, the charter
+  letter ending at its Tribute line, vanilla war letters, "the The First Case", and others.
+
 ## 2026-12-17 - Arrival audiences publication and live check
 
 Newcomer/refugee employment audiences are implemented in the shared checkout.
