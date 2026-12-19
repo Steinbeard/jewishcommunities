@@ -112,3 +112,18 @@ leader's faith and joins the court.
   the title's full gaps) is what left the 1085 successor with an empty pool.
 - `.0024`: conversion to Judaism was unlawful under Christian and Muslim rule alike; the event says
   only "the law of this land forbids it". It does not fire where the county or lord is Jewish.
+
+## Addendum, pass 19 (2026-12-19): fixes after the first live firing
+
+All eleven events fired live and passed on cast, pronouns, rolls and toasts. Source-only fixes since:
+
+- New casts exclude the leader's spouse, close and extended family, his heir, and anyone who arrived
+  within the year (`kehillah_days_outsider_trigger`): .0023, .0026, .0028 (the master), .0029, .0031.
+- .0027: the book is one from the community's shelf, named in the text; a community within reach is
+  asked first; the Sofer's offer needs his workshop; the book's return is told half a year later by
+  hidden `kehillah_days.0127`.
+- .0028 names the boy's teacher when there is a Study-house Tutor. .0011's first option follows the
+  second text. .0013's second text needs its attendant.
+- Wording: .0023.b no longer says the debtor owes the community (nothing tracked it); .0026 pays
+  the watch "for the year" and its roll speaks of a second fire, not a year; .0031.a and .0033.c shortened.
+- `kehillah_days_mark_effect` reads its count behind `trigger_if` (three log lines from a tooltip walk).

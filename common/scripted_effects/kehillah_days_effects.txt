@@ -30,16 +30,33 @@ kehillah_days_mark_effect = {
 			limit = { NOT = { has_variable = kehillah_days_$ID$_count } }
 			set_variable = { name = kehillah_days_$ID$_count value = 0 }
 		}
-		change_variable = { name = kehillah_days_$ID$_count add = 1 }
+		if = {
+			limit = { has_variable = kehillah_days_$ID$_count }
+			change_variable = { name = kehillah_days_$ID$_count add = 1 }
+		}
 		set_variable = { name = kehillah_days_$ID$_fresh value = yes years = kehillah_days_successor_gap_years }
 		set_variable = { name = kehillah_days_$ID$_recent value = yes years = kehillah_days_repeat_years }
+		# Pass 19: the reads sit behind trigger_if. When this effect is walked
+		# for a tooltip nothing has been set, and a bare read logged an error.
 		if = {
-			limit = { var:kehillah_days_$ID$_count >= 2 }
+			limit = {
+				trigger_if = {
+					limit = { has_variable = kehillah_days_$ID$_count }
+					var:kehillah_days_$ID$_count >= 2
+				}
+				trigger_else = { always = no }
+			}
 			set_variable = { name = kehillah_days_$ID$_rest value = yes years = kehillah_days_repeat_years_later }
 			set_variable = { name = kehillah_days_$ID$_again value = yes }
 		}
 		if = {
-			limit = { var:kehillah_days_$ID$_count >= kehillah_days_fresh_showings }
+			limit = {
+				trigger_if = {
+					limit = { has_variable = kehillah_days_$ID$_count }
+					var:kehillah_days_$ID$_count >= kehillah_days_fresh_showings
+				}
+				trigger_else = { always = no }
+			}
 			set_variable = { name = kehillah_days_$ID$_spent value = yes }
 		}
 	}
