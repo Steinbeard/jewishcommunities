@@ -254,3 +254,33 @@ Between passes 4 and 5 a source-only fix round changed 163 Bet Din files (commit
 | 53 | A leadership style chosen after a sitting does not shorten that sitting's cooldown. | OPEN. |
 | 54 | A filled post (Sofer) was offered to the next arrival. "A Dealer in Books" offered a book its text did not describe. "The Graduating Class" opens with a numeral. A "New Dayyan" toast on day two for a Dayyan already in office. The game paused itself four times with no event. | OPEN. |
 | 55 | Community Chest: "Keep the allocations as they are." claimed to enact a new budget. Settlers readiness check: 150 errors. "the The Kehillah". | FIXED (`ff264562`). |
+
+## Pass 6: second Bet Din round verified; lending, crisis, charter, aid and succession played
+
+One boot, 15 Sep 1066 to 7 Nov 1068; `error.log` live throughout. Full notes with exact text were
+taken by the tester; the findings are below.
+
+| Check | Result |
+|---|---|
+| Activities window / planner flood (#46) | PASS: 0 lines. |
+| Laws tab, no style | PASS: "The Bet Din sits every three years". |
+| Argument and citation odds | PASS. "Your argument: 74 chance" lacks a % sign; 74 + 19 shown as 90 with no word on the cap. |
+| Ruling screen (#47) | **FAIL**: labels appear, but no facts paragraph and no benches line in any of three cases; one record line named an inquiry where the text settled the case. |
+| Dowry closing (#50) | PASS on the effect (Greatness -4) and its line; no tier line. |
+| Sitting close (#48) | Text and tooltip agree, but a failed docket states a Stability **bonus**, and the baseline then fell. |
+| `kehillah_din_best` errors | **Still present**, once per case (`kehillah_din_citation_generated_effects.txt:2269,4640,6957`). |
+| Community Chest "Keep" (#55) | PASS on the text. No budget law exists before or after at game start ("Unallocated 100%"). |
+| Everyday events | Three a year, longest gap 3.5 months; none during a sitting or the crisis. "Oil for the Winter" came in August. |
+
+### Systems played for the first time
+
+| # | Finding | State |
+|---|---|---|
+| 56 | **Lending.** Unreachable in play: no ruler in the realm was in debt enough, and the leader never has the gold. The interest choice is ignored (always "Interest Free"; acceptance lists both "+25 no interest" and "-15 interest"). 3,072 errors from `kehillah_lending_interactions.txt:95` (`kehillah_charter_cache_lending` unset). The Debtor Roll shows no due date; no repayment or default in 21 months. | OPEN |
+| 57 | **Crisis band.** Stability set to 20: one event, "The Community Frays", one option, no effects. Nothing to do. | OPEN |
+| 58 | **Attack on the quarter.** About fifteen real choices, most with visible odds: the most playable of the new systems. But "Quarter Struck" fired with the quarter ahead 80 to 79; each Contribute Gold click logs `change_variable ... Type: empty` (`kehillah_crisis_phase_effects.txt:15`) and the row reads "+15 x17" for +1 a click. | OPEN |
+| 59 | **Attack text contradicts itself.** "After the Attack": "no deaths, no wounded, no forced conversions, and nothing lost", then "families who carried their wounded", "The fire took the roof of the synagogue and half the houses". Losses never shown: Stability -40, Greatness -10, Prosperity -50, gold -48. "In the Attack's Wake" says few protections after a watch, guards, a refuge and 17 contributions. "slept for 220 nights" after about 60. "Petition the lord's superior" goes to the lord himself. War letters are vanilla ("To the loathsome Rav Isaac"). "Preacher Wolfram of the The Host". | OPEN |
+| 60 | **Charter petition.** Opens the vanilla contract window; the trade was accepted and paid for, but the Laws-tab charter panel kept the old terms, and the successor's charter letter re-sealed the old terms. No mod factors in acceptance. | OPEN |
+| 61 | **Mutual aid** works (Lunel; favor hook followed). A far community's appeal says "We are among the neighbours they have written to". | OPEN (minor) |
+| 62 | **Succession** carried treasury, pillars and posts; score breakdown sums and matches the style. Vanilla text remains: "Preferred by these Vassal Stances", "No Player Heir!", "Tributary Invalidated" (the contract in fact survives), death text "He debug. ... rarely leaving his castle." Stability jumped +50 unexplained. | OPEN |
+| 63 | Errors: `kehillah_yeshiva.0340.b.tt` data error (490); `kehillah_host_arrest_triggers.txt:75` null title (34); crisis groups (`kehillah_crisis_effects.txt:353`, `kehillah_crisis_network_effects.txt:72`, `kehillah_crisis_network_events.txt:80`, `kehillah_crisis_situation_effects.txt:686`, `kehillah_accusation_effects.txt:197,261,277`); `kehillah_book_contract_effects.txt:191` (12); `kehillah_quarter_mirror_effects.txt:360` (3). | OPEN |
