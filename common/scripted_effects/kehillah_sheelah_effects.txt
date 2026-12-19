@@ -14,7 +14,7 @@ kehillah_sheelah_send_effect = {
 	set_variable = { name = kehillah_sheelah_cooldown value = yes days = kehillah_sheelah_cooldown_days }
 	random_list = {
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 1 } }
-		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 2 } }
+		1 = { trigger = { kehillah_din_case_2_era_trigger = yes } save_scope_value_as = { name = kehillah_sheelah_case value = 2 } }	# 2026-12-19: kehillah_din_era_triggers.txt
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 3 } }
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 4 } }
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 5 } }
@@ -26,7 +26,7 @@ kehillah_sheelah_send_effect = {
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 11 } }
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 12 } }
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 13 } }
-		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 14 } }
+		1 = { trigger = { kehillah_din_case_14_era_trigger = yes } save_scope_value_as = { name = kehillah_sheelah_case value = 14 } }	# 2026-12-19: kehillah_din_era_triggers.txt
 	}
 	# 2026-11-23 (Daniel): the cost is prestige, taken by the caller (the
 	# interaction shows it; the AI pulse takes it). No gold changes hands.
@@ -517,14 +517,23 @@ kehillah_student_letter_effect = {
 	}
 	if = {
 		limit = { exists = scope:kehillah_letter_student }
+		# 2026-12-19 (pass 13): not the work the last letter asked about.
+		# At Sura the same letter on Berakhot came three years running,
+		# word for word. A teacher with one mastered work gets one letter
+		# on it in five years.
 		random_in_list = {
 			variable = kehillah_mastered_works
+			limit = { NOT = { scope:kehillah_letter_teacher.var:kehillah_student_letter_last_work ?= this } }
 			save_scope_as = kehillah_letter_work
 		}
-		scope:kehillah_letter_student = {
-			set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_letter_work days = 120 }
+		if = {
+			limit = { exists = scope:kehillah_letter_work }
+			scope:kehillah_letter_student = {
+				set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_letter_work days = 120 }
+			}
+			set_variable = { name = kehillah_student_letter_from value = scope:kehillah_letter_student days = 120 }
+			set_variable = { name = kehillah_student_letter_last_work value = scope:kehillah_letter_work years = 5 }
+			trigger_event = { id = kehillah_sheelah.0031 days = { 1 60 } }
 		}
-		set_variable = { name = kehillah_student_letter_from value = scope:kehillah_letter_student days = 120 }
-		trigger_event = { id = kehillah_sheelah.0031 days = { 1 60 } }
 	}
 }

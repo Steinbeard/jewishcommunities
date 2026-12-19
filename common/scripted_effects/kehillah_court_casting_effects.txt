@@ -53,6 +53,11 @@ kehillah_court_cast_litigants_effect = {
 		limit = { kehillah_court_castable_trigger = { LEADER = root } }
 		add_to_list = kbd_cast_pool
 	}
+	# 2026-12-19 (pass 13): the only test of distance was diplomatic range,
+	# so Kufa heard Rome against Balkh. Nearer communities first: those whose
+	# quarter lies within kehillah_court_outsider_near_sq of this one. The
+	# farther ones join the pool only when it would otherwise hold fewer than
+	# two parties.
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
@@ -62,6 +67,7 @@ kehillah_court_cast_litigants_effect = {
 				government_has_flag = government_is_kehillah
 				faith = root.faith
 				in_diplomatic_range = root
+				kehillah_court_near_leader_trigger = { LEADER = root }
 			}
 		}
 		holder = {
@@ -71,6 +77,31 @@ kehillah_court_cast_litigants_effect = {
 					kehillah_court_castable_trigger = { LEADER = root }
 				}
 				add_to_list = kbd_cast_pool
+			}
+		}
+	}
+	if = {
+		limit = { list_size = { name = kbd_cast_pool value < 2 } }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				NOT = { holder = root }
+				holder = {
+					government_has_flag = government_is_kehillah
+					faith = root.faith
+					in_diplomatic_range = root
+					NOT = { kehillah_court_near_leader_trigger = { LEADER = root } }
+				}
+			}
+			holder = {
+				every_courtier = {
+					limit = {
+						is_jewish_character_trigger = yes
+						kehillah_court_castable_trigger = { LEADER = root }
+					}
+					add_to_list = kbd_cast_pool
+				}
 			}
 		}
 	}
