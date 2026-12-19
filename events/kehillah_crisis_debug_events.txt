@@ -7,6 +7,15 @@ kehillah_crisis_debug.1 = {
  trigger = { government_has_flag = government_is_kehillah }
  immediate = {
   add_gold = 500
+  # 2026-12-19: a second run in the same game was blocked by the year's rest after a finished
+  # crisis (kehillah_crisis_post_end_cooldown, kehillah_crisis_can_offer_intro_trigger) and
+  # logged only the line below. Clear the cooldowns; say so when a crisis is still open.
+  primary_title = {
+   if = { limit = { has_variable = kehillah_crisis_post_end_cooldown } remove_variable = kehillah_crisis_post_end_cooldown debug_log = "kehillah_crisis_debug.1: cleared the post-crisis cooldown" }
+   if = { limit = { has_variable = kehillah_crisis_opening_cooldown } remove_variable = kehillah_crisis_opening_cooldown debug_log = "kehillah_crisis_debug.1: cleared the opening cooldown" }
+   if = { limit = { has_variable = kehillah_crisis_stage NOT = { has_variable = kehillah_crisis_situation_done } } debug_log = "kehillah_crisis_debug.1: BLOCKED, the last crisis is still open (finish its Recovery or judgement first)" }
+   if = { limit = { has_variable = kehillah_crisis_intro_pending } debug_log = "kehillah_crisis_debug.1: BLOCKED, a crisis opening is already waiting to be acknowledged" }
+  }
   if = { limit = { primary_title = { NOT = { has_variable = kehillah_mob_threat } } } kehillah_mob_local_warning_effect = yes }
   primary_title.var:kehillah_mob_threat ?= { set_variable = { name = kehillah_mob_preach_days value = 90 } }
   debug_log = "kehillah_crisis_debug.1: isolated warning; Military Community Safety should show no war"

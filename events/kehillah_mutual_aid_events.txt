@@ -140,6 +140,8 @@ kehillah_mutual_aid.0002 = {
 	trigger = {
 		exists = scope:kehillah_aid_need
 		kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_need }
+		# 2026-12-19: a captive's own community is not asked as a neighbour.
+		scope:kehillah_aid_need = { NOT = { var:kehillah_aid_home_title ?= root.primary_title } }
 	}
 
 	# Our share.
@@ -173,8 +175,14 @@ kehillah_mutual_aid.0002 = {
 			text = kehillah_mutual_aid.0002.b
 		}
 		trigger = {
-			kehillah_aid_my_share_value < scope:kehillah_aid_need.kehillah_aid_remaining_value
-			kehillah_communal_funds_value >= scope:kehillah_aid_need.kehillah_aid_remaining_value
+			custom_tooltip = {
+				text = kehillah_mutual_aid.0002.b_more_needed_tt
+				kehillah_aid_my_share_value < scope:kehillah_aid_need.kehillah_aid_remaining_value
+			}
+			custom_tooltip = {
+				text = kehillah_mutual_aid.0002.b_chest_covers_tt
+				kehillah_communal_funds_value >= scope:kehillah_aid_need.kehillah_aid_remaining_value
+			}
 		}
 		kehillah_aid_give_effect = { NEED = scope:kehillah_aid_need AMOUNT = scope:kehillah_aid_need.kehillah_aid_remaining_value }
 		ai_chance = { base = 10 modifier = { add = 20 has_trait = generous } }
@@ -204,10 +212,8 @@ kehillah_mutual_aid.0003 = {
 	title = kehillah_mutual_aid.0003.t
 	desc = {
 		desc = kehillah_mutual_aid.0003.desc
-		first_valid = {
-			triggered_desc = { trigger = { scope:kehillah_aid_need.learning >= 12 } desc = kehillah_mutual_aid.0003.desc_learned }
-			desc = kehillah_mutual_aid.0003.desc_plain
-		}
+		triggered_desc = { trigger = { scope:kehillah_aid_need.learning >= 12 } desc = kehillah_mutual_aid.0003.desc_learned }
+		triggered_desc = { trigger = { scope:kehillah_aid_need.learning >= 12 current_date >= 1001.1.1 } desc = kehillah_mutual_aid.0003.desc_four_captives }
 	}
 	theme = faith
 	left_portrait = {
@@ -230,10 +236,22 @@ kehillah_mutual_aid.0003 = {
 		}
 	}
 
-	# Welcome him.
+	immediate = {
+		# The arrival audiences' post matching and tooltips read these.
+		save_scope_as = kh_ros_leader
+		scope:kehillah_aid_need = {
+			save_scope_as = kh_note_head
+			kehillah_roster_fit_effect = yes
+		}
+		set_variable = { name = kehillah_arrival_candidate value = scope:kehillah_aid_need }
+	}
+
+	# Welcome him, and give him the empty post that suits him best.
 	option = {
 		name = kehillah_mutual_aid.0003.a
 		add_courtier = scope:kehillah_aid_need
+		hidden_effect = { scope:kehillah_aid_need = { remove_variable = kehillah_wanderer } }
+		kehillah_arrival_appoint_best_effect = yes
 		if = {
 			limit = { scope:kehillah_aid_need.learning >= 12 }
 			kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_aid_patron_greatness }
@@ -247,6 +265,8 @@ kehillah_mutual_aid.0003 = {
 		name = kehillah_mutual_aid.0003.b
 		ai_chance = { base = 30 }
 	}
+
+	after = { remove_variable = kehillah_arrival_candidate }
 }
 
 # ---------------------------------------------------------------------------
@@ -301,6 +321,7 @@ kehillah_mutual_aid.0010 = {
 
 	trigger = {
 		exists = primary_title
+		kehillah_aid_may_appeal_trigger = yes
 		NOT = { has_variable = kehillah_aid_kind }
 	}
 
