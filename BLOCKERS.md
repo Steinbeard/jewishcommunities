@@ -1,6 +1,7 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Eight Opus live playtests of Worms 1066, each followed by fixes. Everything is on `master`, pushed,
+Eleven Opus live playtests (ten of Worms 1066, one that also played Fustat 1178; pass 10 was a
+fifteen-year soak, pass 11 forced two successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
 has uncommitted changes in it.
@@ -25,7 +26,32 @@ has uncommitted changes in it.
    leader's purse, which holds 5-25 gold); 44% of the chest in the lost run. Aftermath texts follow
    the recorded losses. A tributary-independence war on the host is no longer offered to a Kehillah.
 
+6. **Everyday events, second round** (`4398167b`, `af48cd35`; spec
+   `docs/spec/2026-12-19-everyday-events-memory-and-pool.md`) - twelve more events
+   (`kehillah_days.0011`-`.0022`); events remember their outcome; a drawn event waits five years
+   (the mark is on the community, so it survives succession) and unseen events are five times as
+   likely. All prose is unreviewed. Three historical details to check: selling festival honours
+   by 1066, the Sabbath-end custom, the five letter confusions in the scroll event.
+7. **Bet Din, fourth round** (`2a53043c`) - the close sentence names the standing band; marks read
+   "argued it well / poorly" and "strongly supported / supported / weakly supported"; a sitting
+   does not redraw a case it has heard; outsiders are real outsiders.
+8. **Arrival audience** - at most two post offers, read from a stored ranking.
+9. **Smaller changes** - redeemed captives leave the captor's court; the sermon's hekdesh pledge and
+   the crisis contribution use the chest; the Domain bars say when a pillar has no limit; the
+   Bet Din Justice intent lost its `is_valid` (the game rejected it as a default at every load).
+
 **Needs your decision (not built):**
+
+- **Six proposals from the fifteen-year soak** are in
+  `docs/iteration/2026-12-19-long-game-analysis.md`: let danger scale with success (Worms sits at
+  the floor, about 1% a year), let the court keep up with households (Stability's baseline fell
+  832 to 578 unannounced), announce a falling baseline, open the realm office to the lord's own
+  community (the Nagid cannot happen at Worms: Henry IV's capital is Goslar), reprice the late
+  buildings, and give piety and prestige something to buy.
+- **Study repeats** (student letters and "let the shelf choose" re-offer mastered books): traced,
+  not edited, because study is another session's area. Lines are in the playtest log, #80.
+- **A leader who held a post leaves it empty on taking office**, and so does the widow: at the
+  first forced succession Stability's baseline fell 881 to 737 in a day.
 
 - **The attack cannot be won on points by a normal community.** At the gates an open quarter gains
   25 toward Struck every four days; a full defence reached Held 70 and lost in twelve days. The

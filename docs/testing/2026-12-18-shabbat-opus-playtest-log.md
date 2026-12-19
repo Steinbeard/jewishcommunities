@@ -402,3 +402,52 @@ did not open the Hekdesh until 1079, so cheap upgrades may have sat unused.
 | 79 | Charter changed by toast only; a drop to Licensed Watch between 1069 and 1080 was never announced. "Academy Completed" names "The Academy" for a building queued as "Metivta". | OPEN. |
 | 80 | Student letters and "let the shelf choose" repeat the same book (Yerushalmi Moed 4 times). Sermon "Jacob before Esau ... The sermon will stand on Nevi'im." "Elijah's Book of Glosses, a work of Book of Glosses." Learn Torah: "I start Study Scheme against Rav Isaac". Write a Sefer: empty Effects box; 70 to 84 errors per use at `kehillah_writing_spark_generated_effects.txt:710,770,803,804`. | OPEN (study and writing are another session's area). |
 | 81 | The sermon sequel's "pledge" pays 20 into the purse though it reads as money for the hekdesh. | OPEN. |
+
+## Pass 11: the pass-10 fixes run live; two forced successions (15 Sep 1066 to 10 Jul 1071)
+
+One boot on Worms. The tester checked each fix from `d7ed8b6e`, `2a53043c`, `4398167b` and
+`4f0c2312`, then ended the leader's life by console twice (22 Feb 1070, 20 May 1071) and played
+on as each successor. `error.log` 5,719 lines at load, 126,990 at the end; most of the growth is
+the tester's own probes and console firings of events whose people did not exist.
+
+**Verified live (PASS)**
+
+- #71 aid appeal: 0 new lines in 20 seconds with an appeal open (was 70,000).
+- #73 study result window: 0 new lines (was about 1,000).
+- #75 "A Place in the Quarter": with a vacant post and the auto-fill box unticked, the offer is
+  clickable and seats the arrival in the post. With the box ticked (the default) and no vacant
+  post, the audience shows two options, which is correct.
+- #76 everyday events: all twelve new events fired and resolved with readable tooltips and no
+  error lines. The Seat stayed away while its holder lived; the Scroll did not repeat a passage;
+  the Community Chest opening followed the stored chest in all three cases (no review, lower,
+  higher). Pace under one leader: 13 events in 39 months.
+- #77 Bet Din: the close sentence agreed with the standing shown before, twice ("still
+  Respected, though it has gained some ground"; "has fallen. The Bet Din is now Heeded"); every
+  party "from another community" was one; the second sitting drew three new cases.
+- #78 redeemed captives: two redeemed, both shown as "Your Courtier / Located in Worms".
+- Domain tab: no "100000", no phantom Gabbai Tzedakah line, and the terms sum to the baseline
+  in four checks (one off by a single point from rounding).
+- `kehillah_sermon.0020` names two real householders in portraits.
+- Succession, twice: the death window, the new leader's toast and Stability bonus, and the
+  charter letter re-sealed in the successor's name all appeared. Title memory (seat holder,
+  scroll sheet, Shochet state, stored budget) carried over.
+
+**Found in pass 11**
+
+| # | Finding | State |
+|---|---|---|
+| 82 | Everyday events returned 10 to 30 months after their last firing once a new leader took office: the five-year mark was a flag on the leader. | FIXED `af48cd35` (a timed variable on the title). Not run live. |
+| 83 | `.0019` A Share of the Wall: "a pledge now, the money after the harvest" never paid. | FIXED `af48cd35` (the chest is paid six months later, with a toast). |
+| 84 | `.0020` The Stairs cast the leader's wife as "the oldest councillor". | FIXED `af48cd35` (never the spouse or close family). |
+| 85 | `.0001` Knives: "ground on the same stone year after year" a few months after the chest paid for new ones. | FIXED `af48cd35` (stays away 12 years after a new set). |
+| 86 | Load error: `kehillah_bet_din_justice_intent` "can not be a default intent, it contains triggers". Older than this run. | FIXED `af48cd35` (is_valid removed; every host passes it). |
+| 87 | Dead Nagid: "remove_character_flag: scope is dead" (`kehillah_nagid_effects.txt` rank clear). | FIXED `af48cd35`. |
+| 88 | Mob step: "Could not fetch title/province from scope 'county'" (`kehillah_mob_effects.txt:458`), a host on water. | FIXED `af48cd35` (put ashore at the town). The cause is inferred. |
+| 89 | Book contract job clear, mother-community judge trigger, Sofer commission `variable_list_size`: unset-variable errors. | FIXED `af48cd35`. |
+| 90 | `add_dead_character_flag` on a living character from `on_death` (`kehillah_dead_leader_style_on_actions.txt:34`): the wife is still alive when `on_death` runs, so her style flag is never set this way. | OPEN. |
+| 91 | `add_courtier` "already in that court" (`kehillah_yeshiva_student_effects.txt:70`); `add_known_rite` "not playable" at `:168` despite its guard; a range directive inside `kehillah_coin_flip_trigger`. One line each. | OPEN. |
+| 92 | After the second death the Succession tab shows only a sentence ("The community has named Boaz ...") and no heir card; after the first it showed the heir. Two "Law Removed" feed items at the second death. | OPEN: not traced. |
+| 93 | The death window's text contained "He debug." Possibly from the console kill. The death window says "Rav Yonah", the vacated-post toast "Parnas Yonah". | OPEN. |
+| 94 | A new leader who held a council post leaves it empty, and so does the widow: council 6 to 4, and Stability baseline 881 to 737 at the first death (Shtadlan +90 gone, host outlook +68 to +15). | OPEN: design (see BLOCKERS, Shtadlan cliff). |
+| 95 | `.0022` says "who settled among us this year" of a man who arrived eleven months earlier; "The Redeemed" says the scholars are "already arguing with her in the study house" of a woman; the Shochet was a woman in both firings of `.0001`. | OPEN: prose and casting, for review. |
+| 96 | Console `imprison` opens no ransom need; firing an everyday event by console without its people logs 3 to 16 thousand lines. | Console only; left. |
