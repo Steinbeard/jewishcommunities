@@ -770,3 +770,69 @@ tourmarch at the gate. Chest changes all matched events.
 | 180 | Oria's families: Sforno, Norzi, Da Pisa (15th-16th century), Ibn Shaprut; a Sephardi heir; "the Ben Shefatiah Company". Quarter art shows half-timbered houses; decision art a swan boat and a Gothic castle. | OPEN. The quarter stands in Lecce because the map has no Oria barony. |
 | 181 | Oria: a sermon failed (+12 stress) where the tooltip promised only a bonus. "A Request for Rare Goods" ended "Contract Completed - Failure" 17 days after it was taken, with no event. "Families come: Never - the quarter is crowded" on day 1. "I start Study Scheme against Rav Shefatiah". Write a Sefer's Effects box is empty. | OPEN. |
 | 182 | Granada chest: +50 on 15-17 Oct and +50 on 21 Nov, unexplained by any event text. | OPEN. |
+
+## Pass 18: Bet Din fixes verified; Worms played for 25 years (1066 to 1091)
+
+Boot 1 held Bet Din sittings at Worms to check `22ac5fd7`. Boot 2 played Worms from 15 Sep 1066 to
+2 Jan 1091 with read-only probes. **Error logging stopped on 5 Sep 1079** (the 100,000-line cap;
+about 69,300 of them came in five seconds on 30 Aug 1074, #183) and `debug.log` stopped at 100 MB
+in Aug 1089, so there is no error data for 1079-1091 and no script probe after Feb 1087. The
+1096 crusade was not reached. Speed: about six real minutes a game year, start and end.
+
+**Verified live (PASS)**
+
+- #175: over about 35 cases no party was a co-judge's spouse, close family or courtier.
+- #176: "The court ruled against what the facts proved." only on rulings against the facts; with
+  them "The facts bear out the court's ruling."; by inquiry "The court did not rule ahead of the
+  facts." "Cite: The Mishnah." / "The Mishnah cited: +19% chance". The failed close names the
+  co-judges. No "KEHILLAH_BD CAST FAILED". The Widow case was never drawn.
+
+**Worms over 25 years**
+
+| Date | Leader, age | Purse / chest | Piety / prestige | Courtiers | Danger | Affluence | Stability | Greatness |
+|---|---|---|---|---|---|---|---|---|
+| Sep 1066 | Isaac HaLevi 66 | 25 / 195 | 650 / 1200 | 24 | 0 | 554 | 787 | 680 |
+| Oct 1070 | 70 | 18 / 84 | 1651 / 2248 | 32 | 0 | 576 | 977 | 780 |
+| Aug 1074 | 74 | 32 / 94 | 2494 / 2398 | 30 | 82 | 568 | 865 | 785 |
+| Sep 1079 | 79 | 41 / 213 | 4550 / 3412 | 14 | 36 | 346 | 748 | 810 |
+| Jun 1084 | 84, senile | 45 / 98 | 6252 / 3897 | 15 | 31 | 356 | 680 | 817 |
+| Feb 1087 | Rav Levi 54 | 206 / 32 | 1303 / 342 | 18 | 8 | 432 | 811 | 820 |
+| Jan 1091 | Levi 57 | 202 / 47 | 2460 / 754 | - | Calm 1% | 459 | 877 | 845 |
+
+World: 61 communities in 1066, 56 in 1087; none Flourishing at the start, 18 Flourishing and 6
+Legendary by 1087; no absurd chests or ages.
+
+- **Crises reach the player** (the long-game doc predicted none): "An Accusation" 3 Apr 1078, then
+  "The Host's Assault on the Jewish Quarter" (1,320 men; breached; the leader imprisoned, a
+  regency; ten dead with his son Noach; two buildings wrecked; Affluence -240). "The Servants'
+  Decree" Jul 1083, enforced. Captive-redemption chains in 1080, 1085, 1089 worked.
+- **Succession** 28 Jul 1085: Isaac died at 85; Rav Levi, the Dayyan hired in 1079, was chosen
+  over Isaac's son. Posts and charter carried over; no stuck popup.
+- **Long-game doc predictions:** Stability baseline falls with the backlog CONFIRMED ("Cases
+  awaiting the Bet Din (mounting) -90", every close 1079-1088); Greatness above its limit
+  CONFIRMED (baseline 1008, limit 700, shown 780-845 for twenty years); Affluence follows posts
+  CONFIRMED (Strained for four and a half years after the crisis emptied nine posts); no crisis
+  reaches the player REFUTED; Nagid and synod unreachable at Worms CONFIRMED by absence; piety and
+  prestige pile up CONFIRMED (650 to 6252; 1200 to 3897); overcrowding without warning CONFIRMED.
+- **Repetition:** everyday events every four to five years from 1072, by 1091 five showings each
+  of Due at the Gate, Cord Across the Street, Mark in the Pool, Stranger Before the Sabbath, Wagon
+  for the Fair, Place in the Quarter; "A Letter from Your Student" 13 times by 1084. The Bet Din
+  docket did not repeat a case in 27. Flat from about year 13 to year 20.
+
+**Found in pass 18**
+
+| # | Finding | State |
+|---|---|---|
+| 183 | "Ask Families to Leave": the option's tooltip ran the whole departure effect every frame (`kehillah_leave_events.txt:67` into `kehillah_leave_effects.txt:130,149`): about 69,300 error lines in five seconds. | FIXED `b1c8286a` (the work runs in a hidden event after the choice). Not run live. |
+| 184 | Bet Din and sermon cooldowns reset at succession: a sitting was open four months after the last. | FIXED `9e50efdb` (also marked on the community's title). |
+| 185 | The backlog cannot be brought down: growth about 40-48 in three years at eight households against 30-40 settled by a strong docket. | REBALANCED `9e50efdb`: a ruling settles the larger of its fixed amount and a share of what waits (great 40%, good 25%, poor 5%). Great-good-good settles at "light"; three good hold level. For review. |
+| 186 | With a senile leader the player's view lost three of three and nothing said why. | FIXED `9e50efdb` (one line under the judges' marks when the ruling goes against the player). |
+| 187 | `kehillah_bet_din.0071` errors from the "Hear the case." tooltip (#177 explained); `change_spiritual_fulfillment` on a non-ruler (`kehillah_library_effects.txt:783`); "Its standing has fallen"; five case openings gendered before casting; the same officers as parties in five cases. | FIXED `9e50efdb` (a party is weighted at a tenth for six years). |
+| 188 | Two attack scenes with an empty title. The chronicle omitted the leader's imprisonment and his son's death. "Comfort them..." offered seven years after the crisis. "resolved outcome2$" in `debug.log`. | FIXED `b7cbc07b`. |
+| 189 | The Market and Craft Row stayed wrecked thirteen years with no prompt. | BUILT `b7cbc07b`: "The Benches Still Stand Empty" 180 days after, yearly, three times; it points to the Quarter view and does not rebuild by script. |
+| 190 | "The charter has lapsed" three weeks after the re-seal at succession. | Reworded `b7cbc07b` ("The Old Host Charter Is Void"); the notice is the engine's and cannot be reordered. |
+| 191 | Everyday events repeat with identical text; a successor's first two years were quiet. | BUILT `b1c8286a`: the gap grows with showings (5, then 10 years, then fallback only; a new leader waits 2); eleven new events `kehillah_days.0023`-`.0033`; second texts for three; `docs/spec/2026-12-19-everyday-events-growing-gap.md`. Prose unreviewed. |
+| 192 | "A Student Stands Out" every 4-12 months; the student letter yearly. | FIXED `b1c8286a` (once in three years, never the same student; a letter per student once in three years, per teacher once in two). |
+| 193 | Study-choice screen: `kehillah_study_guidance_generated.txt:159` and about 200 loc data errors each opening. | FIXED `b1c8286a` (generator patched, not re-run). |
+| 194 | "Others Come Forward" options without tooltips. | Not reproduced in source; watch. |
+| 195 | No build-up toward 1096: crusade danger exists only while a crusade is live. Danger 82 in 1074 is about 8% a quarter. Piety and prestige have no use. The Greatness limit hides twenty years of growth. "Step Down and Take to the Road" names the son, not the merit heir. Decision art for the Bet Din shows a Chinese court. "Before the East" put Yom Kippur in late October. Write a Sefer's Effects box is empty. | OPEN: design and text. |

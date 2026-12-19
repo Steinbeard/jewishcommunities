@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Seventeen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 to 17; Oria 867 in pass 17; pass 10 was a
+Eighteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 to 17; Oria 867 in pass 17; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -70,7 +70,17 @@ has uncommitted changes in it.
     Widow case needs a real widow; every ruling the facts fault says so; chain scenes cannot show
     twice.
 
+18. **After the 25-year Worms run** - the court backlog can now be worked down by strong sittings
+    (a share of the waiting cases per ruling); Bet Din and sermon cooldowns belong to the
+    community; everyday events space out with each showing and eleven new ones were written; a
+    reminder to rebuild after an attack.
+
 **Needs your decision (not built):**
+
+- **The long game** (pass 18, Worms 1066-1091) goes flat in years 13-20. Proposed: a preaching
+  build-up in the Rhineland and northern France from about 1094 to 1096; uses for piety and
+  prestige; a look at the Greatness limit (baseline 1008 against 700, the shown value frozen for
+  twenty years).
 
 - **Oria 867** (pass 17) promises "the emperor's decree" in its bookmark and has no Basil content
   at all; three years passed at 1% danger with months of silence. Its name list carries
