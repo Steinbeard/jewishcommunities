@@ -88,6 +88,19 @@ acceptance factors that [v15](../spec/v15-host-charter.md) §1 left to vanilla.
   leader (`kehillah_bd_host_attitude_value`, +10 band to -30 band). Both are terms working as
   written.
 
+## Third pass, 2026-12-19 (after the live run of ff284ff5; source only)
+
+- **Charter letter.** The closing sentence and the outlook footer were separate desc parts after
+  the terms and were never renamed or gated; live, the body showed about eleven lines and no more,
+  so they were never seen. The sanction now ends the opening paragraph, before the terms; the
+  footer is one line (the outlook); the advice on revising is the option's tooltip.
+  **Assumption:** the letter body does not scroll in practice. Not established from source.
+- **Succession tab.** For a Kehillah player the empty "Player Heir" header and the "Titles lost
+  on succession" block are hidden.
+- **Domain tab host line.** It reads `kehillah_host_ref` on the leader, written only by the
+  quarterly `kehillah_host_outlook_watch_effect`. `kehillah_succession_set_host_ref_effect` now
+  writes it at the title gain and again a day later.
+
 ## Live checks
 
 See the session report; in short: petition and read the Laws panel two days later; kill the
