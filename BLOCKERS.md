@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Fourteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in pass 13; Toledo 1178 in pass 14; pass 10 was a
+Fifteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in pass 15; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -58,7 +58,14 @@ has uncommitted changes in it.
     the House of David election law shows only on the Exilarch's seat; "near" for Bet Din parties
     is tighter.
 
+15. **Granada 1066** - the start's own chain (the verses, the night of 30 December) was being shut
+    out by an ordinary decree crisis rolled on day 5. Granada is now reserved for its chain until
+    the night is done.
+
 **Needs your decision (not built):**
+
+- **The Nagid and vizier have nothing to do** (pass 15, Granada): after the appointment week the
+  office is one modifier. No decision, interaction, request from the ruler, cost or pay.
 
 - **Sura's 867 economy** is explained in `docs/iteration/2026-12-19-sura-867-economy-analysis.md`:
   the starting-buildings table covers only 1066 and 1178, so Sura has a first-tier Synagogue

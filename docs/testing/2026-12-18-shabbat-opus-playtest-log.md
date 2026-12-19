@@ -623,3 +623,55 @@ months.
 | 145 | `add_known_tenet` on a non-playable character (`kehillah_sefer_effects.txt:680`); `move_to_pool_at` "already in pool" (`kehillah_mob_events.txt:607`); `add_courtier` "already in the court" at `kehillah_yeshiva_student_effects.txt:76` (the second branch, guarded in `df121f36`; this boot predates nothing, so watch); #90 still open. | OPEN. |
 | 146 | A tribute change inside the 120 days after a sealing is silent when made by a debug event or through vanilla's own window; scripted host revisions bypass the quiet period. | By design. |
 | 147 | "Zvi and Isaac leave with disputes still being argued outside the court" names the co-judges, not litigants. "A Student Stands Out" five times in two years, the same student twice. Samuel ibn Tibbon holds a post in Toledo (he lived in Lunel). | OPEN. |
+
+## Pass 15: the Sura fixes run live; Granada 1066 played for three years as the Nagid
+
+Two boots, neither reached the error cap. Boot 1, Sura (1 Jan 867 to 4 Nov 868), checked
+`6db299e7` and `d195871a` and ran the probes the Sura analysis asked for. Boot 2, the Kehillah of
+Granada under Emir Badis (15 Sep 1066 to 16 Nov 1069), is the first playtest of that start. No mod
+script error was logged during normal play in either boot.
+
+**Verified live (PASS)**
+
+- #138: nobody holds the Rosh Yeshiva post under the Gaon at Sura or Pumbedita after two
+  quarterly pulses; `kehillah_gaon_may_head_rite_trigger` is true; the House of David law is on
+  neither title.
+- #135: with the Learning window on another scholar, killing her returned the window to "Gaon
+  Amram's Learning" with no new error lines (78,690 in pass 14).
+- #136: Sura's parties came from the player's court, Basra and Baghdad.
+- #134: "Emir Badis has revised the charter of the Kehillah of Granada: Jizya: Heavy Jizya (was
+  Customary Jizya)" and the reverse, no "ERROR:".
+- The Sura analysis, confirmed: primary title `d_kehillah_sura`; "Stability 442 ... Baseline 568 /
+  Held back by the limit -126: above 400, from the Synagogue". After Synagogue II (25 gold, 10
+  piety, from the chest) Stability went 448 to 570 in a quarter and its limit to 550. The ledger
+  shows taxes 0.48 and expenses 0.20 a month; no tribute or Exilarch-dues line appears anywhere
+  in the UI, though the chest's fall fits about 7 a year being taken.
+
+**Granada, 1066**
+
+| Date | Purse | Chest | Affluence | Stability | Greatness | Danger | Piety | Prestige |
+|---|---|---|---|---|---|---|---|---|
+| 15 Sep 1066 | 25 | 165 | 480 | 710 | 477 | Uneasy 7% | 350 | 900 |
+| 31 Jan 1068 | 26 | 168 | 516 | 837 | 554 | Tense 13% | 406 | 968 |
+| 16 Nov 1069 | 24 | 35 | 558 | 867 | 585 | Calm 1% | 488 | 1283 |
+
+"The Dhimma Covenant", Generous, with Jizya named correctly. The player is named Nagid and vizier
+on 20 Sep 1066 and the jizya goes from 20% to 25%. "Your Father's Office" (22 Sep) is specific and
+good. A generic decree crisis, "The Ghiyar", ran 20 Sep 1066 to 19 Jan 1067 and played well (a
+real choice, a visible tally, "The Decree Is Withdrawn"). Popups: about 6 a year.
+
+**Found in pass 15**
+
+| # | Finding | State |
+|---|---|---|
+| 148 | Granada's own 1066 chain (`events/kehillah_granada_events.txt`: the verses, the emir's confidence, the night of 30 December) never ran. "A Copy of the Verses" was queued for 15 Oct and failed its trigger because the ordinary decree crisis, started on day 5, was open; nothing retried. 30 Dec 1066 passed with an eruv repair. | FIXED `b145e1c9` (Granada is reserved for its chain until the night is done, or 1 Mar 1067; the verses may still open their own crisis). Not run live. |
+| 149 | The decree's first option, "Joseph petitions the lord to withdraw it": Joseph is the Shtadlan, Joseph Ibn Ezra, not the leader Yosef. | FIXED `b145e1c9` (full name and post). |
+| 150 | Hanukkah scene on 14 Nov 1069. A boy named Esav in "A Boy at His Books". | FIXED `e4693bab` (December only; Esav, Lavan, Nimrod and Lot removed from the given-name lists). |
+| 151 | Being Nagid and vizier gives the player nothing to do after the first week: one modifier (prestige +1, influence +0.5 a month), no decision, interaction, request or cost. The decree is issued two days after the appointment and the vizier has no option of his own in it. | OPEN: design. |
+| 152 | The realm header reads "Suzerain: King Sancho II" under Emir Badis all game. | OPEN: not traced. |
+| 153 | The chest went from 14 to -5.93 (25 Mar to 1 Apr 1069) with no event; the tester suspects a vanilla court-physician fee ("You pay 10") charged to the chest. | OPEN. |
+| 154 | "News of an Appeal": "the richer communities are asked to ransom her; we were not asked", to the tenth richest community. The rule is an aid budget of at least 10 (or Healthy Affluence), not wealth rank (`kehillah_mutual_aid_triggers.txt:72-80`). | OPEN: wording against rule, for Daniel. |
+| 155 | "The Widow Against the Tax Farmer" cast a woman with a living husband; its ruling "collector takes the sum" stands beside the proved fact that the register exempts the holding (as #128). The Bet Din decision picture at Sura shows Chinese officials. "Master Shelomoh of the Sassoon Company" in 868. "Shtadlan in post +90" at Sura in 867. | OPEN. |
+| 156 | Sura's Stability breakdown: host's outlook "Well-disposed (15) +32" in 867 and "Indifferent (10) +45" in 868. The chest tooltip lists "Generous -10%" as income and "Monthly Expenses: No values". The Gaonate can be made the primary title with one click. Building cost line "3 months" beside "4 months left". | OPEN. |
+| 157 | One line "gfx/interface/icons/situation_types/.dds not found" when the decree situation ended. | OPEN: one harmless line. |
+| 158 | Holidays: none in 22 months at Sura; only Hanukkah in three years at Granada (#143). | OPEN. |
