@@ -7,10 +7,14 @@
 kehillah_chavruta_end_effect = {
 	save_scope_as = kehillah_chavruta_reader
 	var:kehillah_chavruta_partner ?= {
-		save_scope_as = kehillah_chavruta_former
-		remove_variable = kehillah_chavruta_partner
-		remove_variable = kehillah_chavruta_courses
-		remove_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
+		# 2026-12-19: a dead partner holds no variables.
+		if = {
+			limit = { is_alive = yes }
+			save_scope_as = kehillah_chavruta_former
+			remove_variable = kehillah_chavruta_partner
+			remove_variable = kehillah_chavruta_courses
+			remove_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
+		}
 	}
 	if = {
 		limit = { exists = scope:kehillah_chavruta_former }
@@ -96,6 +100,20 @@ kehillah_chavruta_check_effect = {
 	}
 }
 
+# Scope: a living reader whose partner, scope:kehillah_chavruta_dead, has died.
+kehillah_chavruta_forget_dead_effect = {
+	if = {
+		limit = { var:kehillah_chavruta_partner ?= scope:kehillah_chavruta_dead }
+		remove_opinion = { target = scope:kehillah_chavruta_dead modifier = kehillah_chavruta_opinion }
+		remove_variable = kehillah_chavruta_partner
+		remove_variable = kehillah_chavruta_courses
+	}
+	if = {
+		limit = { var:kehillah_study_chavrusa ?= scope:kehillah_chavruta_dead }
+		remove_variable = kehillah_study_chavrusa
+	}
+}
+
 # Scope: the reader, as a course of study ends (kehillah_study_torah's on_phase_completed).
 # A course read with the partner counts toward the partnership, and may make them friends.
 kehillah_chavruta_course_done_effect = {
@@ -103,6 +121,7 @@ kehillah_chavruta_course_done_effect = {
 	if = {
 		limit = {
 			exists = var:kehillah_chavruta_partner
+			var:kehillah_chavruta_partner = { is_alive = yes }
 			var:kehillah_study_chavrusa ?= var:kehillah_chavruta_partner
 		}
 		change_variable = { name = kehillah_chavruta_courses add = 1 }

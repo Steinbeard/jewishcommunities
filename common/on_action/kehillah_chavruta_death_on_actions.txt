@@ -1,0 +1,33 @@
+﻿# 2026-12-19: a study partner who dies is dropped. A dead character holds
+# no variables, and every later read through the reader's stored partner
+# logged "This scope doesn't support variables ... weak" (1,332 lines on one
+# finished course in the tenth live test).
+on_death = {
+	on_actions = { kehillah_chavruta_partner_death }
+}
+
+kehillah_chavruta_partner_death = {
+	effect = {
+		save_scope_as = kehillah_chavruta_dead
+		# The chosen partner holds a pointer back.
+		if = {
+			limit = { has_variable = kehillah_chavruta_partner }
+			var:kehillah_chavruta_partner = {
+				if = {
+					limit = { is_alive = yes }
+					kehillah_chavruta_forget_dead_effect = yes
+				}
+			}
+		}
+		# A partner for one course holds none: look among the players.
+		every_player = {
+			limit = {
+				OR = {
+					var:kehillah_study_chavrusa ?= scope:kehillah_chavruta_dead
+					var:kehillah_chavruta_partner ?= scope:kehillah_chavruta_dead
+				}
+			}
+			kehillah_chavruta_forget_dead_effect = yes
+		}
+	}
+}

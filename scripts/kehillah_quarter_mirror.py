@@ -250,7 +250,7 @@ def workshop_at_tier(keys, target):
     out = "".join(f"\t\tif = {{ limit = {{ has_building = {key} }} remove_building = {key} }}\n"
                   for key in keys[target:])
     if target:
-        out += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} }} add_building = {keys[0]} }}\n"
+        out += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} free_building_slots > 0 }} add_building = {keys[0]} }}\n"
         out += "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j - 1]} }} add_building = {keys[j]} }}\n"
                        for j in range(1, target))
     return out
@@ -407,7 +407,7 @@ def ensure(t):
         cond = f"\t\tlimit = {{ {any_community_has(domicile[target - 1])} }}\n" if target else ""
         body = "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j]} }} remove_building = {keys[j]} }}\n" for j in range(target, n))
         if target:
-            body += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} }} add_building = {keys[0]} }}\n"
+            body += f"\t\tif = {{ limit = {{ NOT = {{ has_building_or_higher = {keys[0]} }} free_building_slots > 0 }} add_building = {keys[0]} }}\n"
             body += "".join(f"\t\tif = {{ limit = {{ has_building = {keys[j - 1]} }} add_building = {keys[j]} }}\n" for j in range(1, target))
         out += f"\t{head} = {{\n{cond}{body}\t}}\n"
     return out

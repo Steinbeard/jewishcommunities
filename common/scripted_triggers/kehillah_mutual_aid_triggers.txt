@@ -83,8 +83,14 @@ kehillah_aid_expected_giver_trigger = {
 # other communities for help (Strained Prosperity or worse), or is
 # recovering from an attack.
 kehillah_aid_may_appeal_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
 	OR = {
-		kehillah_aid_expected_giver_trigger = no
+		# A small giving budget does not make a Healthy community destitute.
+		primary_title = {
+			has_variable = kehillah_var_prosperity
+			var:kehillah_var_prosperity < kehillah_band_healthy_threshold
+		}
 		kehillah_crisis_recovery_open_trigger = yes
 	}
 }
@@ -104,15 +110,22 @@ kehillah_is_captive_to_redeem_trigger = {
 # kehillah_aid_gratitude_years. The title var kehillah_aid_grateful_to sits
 # on the community that was helped and names its patron's title.
 kehillah_aid_grateful_to_need_trigger = {
+	# 2026-12-19: a tooltip reads every line, so the reads sit behind
+	# trigger_if (one open appeal logged 70,000 lines in the tenth live test).
 	has_variable = kehillah_aid_grateful_to
-	OR = {
-		AND = {
-			exists = $NEED$.var:kehillah_aid_for_title
-			var:kehillah_aid_grateful_to = $NEED$.var:kehillah_aid_for_title
-		}
-		AND = {
-			exists = $NEED$.var:kehillah_aid_home_title
-			var:kehillah_aid_grateful_to = $NEED$.var:kehillah_aid_home_title
+	trigger_if = {
+		limit = { has_variable = kehillah_aid_grateful_to }
+		OR = {
+			trigger_if = {
+				limit = { $NEED$ = { has_variable = kehillah_aid_for_title } }
+				var:kehillah_aid_grateful_to = $NEED$.var:kehillah_aid_for_title
+			}
+			trigger_else = { always = no }
+			trigger_if = {
+				limit = { $NEED$ = { has_variable = kehillah_aid_home_title } }
+				var:kehillah_aid_grateful_to = $NEED$.var:kehillah_aid_home_title
+			}
+			trigger_else = { always = no }
 		}
 	}
 }
