@@ -5,6 +5,12 @@
  text = { trigger = { primary_title.var:kehillah_crisis_opening ?= flag:accusation } localization_key = kehillah_chronicle_open_accusation }
  text = { trigger = { primary_title.var:kehillah_crisis_opening ?= flag:debts } localization_key = kehillah_chronicle_open_debts }
  text = { trigger = { primary_title.var:kehillah_crisis_opening ?= flag:holy_week } localization_key = kehillah_chronicle_open_holy_week }
+ # 2026-12-18: the mob's cleanup forgets the opening before Recovery opens; the ledger keeps it.
+ text = { trigger = { primary_title.var:kehillah_crisis_sl_opening ?= flag:vizier } localization_key = kehillah_chronicle_open_vizier }
+ text = { trigger = { primary_title.var:kehillah_crisis_sl_opening ?= flag:crusade } localization_key = kehillah_chronicle_open_crusade }
+ text = { trigger = { primary_title.var:kehillah_crisis_sl_opening ?= flag:accusation } localization_key = kehillah_chronicle_open_accusation }
+ text = { trigger = { primary_title.var:kehillah_crisis_sl_opening ?= flag:debts } localization_key = kehillah_chronicle_open_debts }
+ text = { trigger = { primary_title.var:kehillah_crisis_sl_opening ?= flag:holy_week } localization_key = kehillah_chronicle_open_holy_week }
  text = { trigger = { always = yes } localization_key = kehillah_chronicle_open_generic fallback = yes }
 }
 KehillahCrisisDevelopmentBeat = {
@@ -61,19 +67,41 @@ KehillahCrisisCaseBeat = {
 }
 KehillahCrisisArmedBeat = {
  type = character
- text = { trigger = { primary_title ?= { has_variable = kehillah_mob_men_by } } localization_key = kehillah_chronicle_men }
- text = { trigger = { primary_title ?= { has_variable = kehillah_mob_refuge } } localization_key = kehillah_chronicle_refuge }
+ # 2026-12-18 (live test: "few new protections" after a refuge, a watch and hired guards): by the
+ # time Recovery opens the mob's cleanup has removed kehillah_mob_men_by, _refuge, _defended and
+ # _armed, so every beat fell to its "nothing was done" line. The ledger written as the quarter
+ # was struck or held (kehillah_crisis_sl_*, kehillah_crisis_protection_ledger_effect) survives.
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_mob_men_by var:kehillah_crisis_sl_men ?= flag:won } } } localization_key = kehillah_chronicle_men }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_mob_refuge var:kehillah_crisis_sl_refuge ?= flag:won } } } localization_key = kehillah_chronicle_refuge }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_mob_condemned var:kehillah_crisis_sl_condemned ?= flag:won } } } localization_key = kehillah_chronicle_condemned }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_mob_scattered var:kehillah_crisis_sl_escort ?= flag:won } } } localization_key = kehillah_chronicle_escort }
  # 2026-11-07: barricades and the bargain print in the Defense and Parley beats; listing them
  # here too printed the same sentence twice.
  text = { trigger = { always = yes } localization_key = kehillah_chronicle_no_armed fallback = yes }
 }
 KehillahCrisisArmedDefenseBeat = {
  type = character
- text = { trigger = { primary_title ?= { has_variable = kehillah_crisis_barred } } localization_key = kehillah_chronicle_barred }
- text = { trigger = { primary_title ?= { has_variable = kehillah_mob_defended } } localization_key = kehillah_chronicle_watch }
- text = { trigger = { primary_title ?= { has_variable = kehillah_crisis_retreat_ready } } localization_key = kehillah_chronicle_retreat }
- text = { trigger = { primary_title ?= { has_variable = kehillah_crisis_sheltered } } localization_key = kehillah_chronicle_sheltered }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_crisis_barred var:kehillah_crisis_sl_bar ?= flag:won } } } localization_key = kehillah_chronicle_barred }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_mob_defended var:kehillah_crisis_sl_watch ?= flag:won } } } localization_key = kehillah_chronicle_watch }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_mob_armed var:kehillah_crisis_sl_arms ?= flag:won } } } localization_key = kehillah_chronicle_armed }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_crisis_retreat_ready var:kehillah_crisis_sl_retreat ?= flag:won } } } localization_key = kehillah_chronicle_retreat }
+ text = { trigger = { primary_title ?= { OR = { has_variable = kehillah_crisis_sheltered var:kehillah_crisis_sl_shelter ?= flag:won } } } localization_key = kehillah_chronicle_sheltered }
  text = { trigger = { always = yes } localization_key = kehillah_chronicle_no_defense fallback = yes }
+}
+# 2026-12-18: what the communal chest paid while the host came (Contribute Gold). Empty when
+# nothing was paid. Appended to the held, struck and recovery openers.
+KehillahCrisisArmedFundsBeat = {
+ type = character
+ text = {
+  trigger = {
+   primary_title ?= {
+    trigger_if = { limit = { has_variable = kehillah_crisis_paid_points } var:kehillah_crisis_paid_points >= 1 }
+    trigger_else = { always = no }
+   }
+  }
+  localization_key = kehillah_chronicle_funds_paid
+ }
+ text = { trigger = { always = yes } localization_key = kehillah_chronicle_empty fallback = yes }
 }
 KehillahCrisisArmedParleyBeat = {
  type = character

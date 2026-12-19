@@ -22,15 +22,27 @@ scripted_trigger kehillah_aftermath_valid_trigger = {
 
 # Scope: the leader. Who the survivors' scene is about.
 scripted_effect kehillah_aftermath_survivor_scopes_effect = {
-	# A child of the community whose father was killed.
-	random_courtier = {
+	# A child of the community whose father was killed. 2026-12-18: only when the attack killed
+	# someone (the title's named list of the dead); a father dead of anything else in an attack
+	# that killed no one was told as "killed in the street".
+	if = {
 		limit = {
-			is_alive = yes
-			is_adult = no
-			is_jewish_character_trigger = yes
-			father ?= { is_alive = no }
+			primary_title = {
+				OR = {
+					has_variable = kehillah_cl_dead_n
+					has_variable = kehillah_cl_martyr_n
+				}
+			}
 		}
-		save_scope_as = kehillah_aftermath_orphan
+		random_courtier = {
+			limit = {
+				is_alive = yes
+				is_adult = no
+				is_jewish_character_trigger = yes
+				father ?= { is_alive = no }
+			}
+			save_scope_as = kehillah_aftermath_orphan
+		}
 	}
 	# One who was baptized, or said the words, and has come back to the
 	# edge of the community.
@@ -93,7 +105,12 @@ kehillah_aftermath.0002 = {
 				trigger = { exists = scope:kehillah_aftermath_orphan }
 				desc = kehillah_aftermath.0002.desc_orphan
 			}
-			desc = kehillah_aftermath.0002.desc
+			# 2026-12-18: "the houses that are still standing" only when something was wrecked.
+			triggered_desc = {
+				trigger = { primary_title = { has_variable = kehillah_cl_bld_n } }
+				desc = kehillah_aftermath.0002.desc
+			}
+			desc = kehillah_aftermath.0002.desc_unharmed
 		}
 	}
 	theme = faith
@@ -125,7 +142,11 @@ kehillah_aftermath.0002 = {
 	}
 	# The families will take them into their houses.
 	option = {
-		name = kehillah_aftermath.0002.b
+		name = {
+			trigger = { primary_title = { has_variable = kehillah_cl_bld_n } }
+			text = kehillah_aftermath.0002.b
+		}
+		name = { text = kehillah_aftermath.0002.b_unharmed }
 		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_aftermath_houses_greatness }
 		ai_chance = { base = 30 }
 	}
@@ -140,7 +161,21 @@ kehillah_aftermath.0002 = {
 kehillah_aftermath.0003 = {
 	type = character_event
 	title = kehillah_aftermath.0003.t
-	desc = kehillah_aftermath.0003.desc
+	# 2026-12-18: the synagogue's roof only when it burned; other wreckage by name; and a quarter
+	# that lost no building rebuilds its trade, not its walls.
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title = { has_variable = kehillah_pogrom_synagogue_burned } }
+				desc = kehillah_aftermath.0003.desc
+			}
+			triggered_desc = {
+				trigger = { primary_title = { has_variable = kehillah_cl_bld_n } }
+				desc = kehillah_aftermath.0003.desc_wrecked
+			}
+			desc = kehillah_aftermath.0003.desc_unharmed
+		}
+	}
 	theme = stewardship
 	left_portrait = {
 		character = root
@@ -163,7 +198,15 @@ kehillah_aftermath.0003 = {
 
 	# The synagogue first.
 	option = {
-		name = kehillah_aftermath.0003.a
+		name = {
+			trigger = { primary_title = { has_variable = kehillah_pogrom_synagogue_burned } }
+			text = kehillah_aftermath.0003.a
+		}
+		name = {
+			trigger = { primary_title = { has_variable = kehillah_cl_bld_n } }
+			text = kehillah_aftermath.0003.a_wrecked
+		}
+		name = { text = kehillah_aftermath.0003.a_unharmed }
 		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_aftermath_synagogue_greatness }
 		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_aftermath_synagogue_prosperity }
 		ai_chance = { base = 40 }
@@ -178,7 +221,11 @@ kehillah_aftermath.0003 = {
 	# Ask the lord for timber from his forests.
 	option = {
 		name = kehillah_aftermath.0003.c
-		trigger = { exists = scope:kehillah_aftermath_lord }
+		# 2026-12-18: timber is for a quarter with something to rebuild.
+		trigger = {
+			exists = scope:kehillah_aftermath_lord
+			primary_title = { has_variable = kehillah_cl_bld_n }
+		}
 		random_list = {
 			40 = {
 				desc = kehillah_aftermath_timber_given

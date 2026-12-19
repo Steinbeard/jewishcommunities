@@ -571,6 +571,32 @@ kehillah_crisis_armed_race_add_effect = {
   var:kehillah_crisis_situation = {
    set_variable = { name = $CATALYST$_pts value = $POINTS$ }
    $CATALYST$_trigger_effect = { NOTICE = yes }
+   kehillah_crisis_armed_mirror_effect = yes
+  }
+ }
+}
+
+# Root: the situation (2026-12-18). Copies both tracks of the Armed race onto the title, after
+# every push and every 4-day tick of the host. Before, Quarter held was copied once a month
+# (kehillah_crisis_race_monthly_effect), so the struck reckoning read a figure up to a month old
+# and everything paid or won since then (the live test's thirteen contributions) eased nothing;
+# and Quarter struck was read in Quarter held's own on_start, where it is no longer a future phase
+# ("phase 'kehillah_crisis_held' doesn't have 'kehillah_crisis_struck' as a future phase"). Does
+# nothing once the phase has moved on: the last copy made while Armed stands.
+kehillah_crisis_armed_mirror_effect = {
+ if = {
+  limit = { situation_current_phase = kehillah_crisis_armed exists = var:kehillah_crisis_title }
+  situation_sub_region:kehillah_crisis_area ?= {
+   save_temporary_scope_value_as = { name = kehillah_armed_held_now value = phase_takeover_points:kehillah_crisis_held }
+   save_temporary_scope_value_as = { name = kehillah_armed_struck_now value = phase_takeover_points:kehillah_crisis_struck }
+  }
+  if = {
+   limit = { exists = scope:kehillah_armed_held_now }
+   var:kehillah_crisis_title = { set_variable = { name = kehillah_crisis_prior_held_progress value = scope:kehillah_armed_held_now } }
+  }
+  if = {
+   limit = { exists = scope:kehillah_armed_struck_now }
+   var:kehillah_crisis_title = { set_variable = { name = kehillah_crisis_struck_progress_now value = scope:kehillah_armed_struck_now } }
   }
  }
 }
@@ -587,6 +613,7 @@ kehillah_crisis_struck_tick_effect = {
    set_variable = { name = kehillah_crisis_tick_points value = $POINTS$ }
    set_variable = { name = $CATALYST$_pts value = var:kehillah_crisis_tick_points }
    $CATALYST$_trigger_effect = { NOTICE = no }
+   kehillah_crisis_armed_mirror_effect = yes
    var:kehillah_crisis_title ?= {
     # Live test 2 (2026-11-01): change_variable fails on a variable that does not exist yet.
     if = {
@@ -674,6 +701,7 @@ kehillah_crisis_armed_seed_effect = {
   limit = { var:kehillah_crisis_prepared_catalyst_pts > 0 }
   kehillah_crisis_prepared_catalyst_trigger_effect = { NOTICE = yes }
  }
+ kehillah_crisis_armed_mirror_effect = yes
 }
 
 # Root: the situation, as Quarter held begins. If the race (not an event) brought it, the host
@@ -683,9 +711,15 @@ kehillah_crisis_held_start_effect = {
  debug_log = "kehillah_community_crisis: Quarter held phase entered"
  kehillah_crisis_phase_toast_effect = { TYPE = msg_kehillah_crisis_spared PHASE = held }
  var:kehillah_crisis_title.holder ?= { trigger_event = { id = kehillah_crisis_chronicle.0001 days = 1 } }
- situation_sub_region:kehillah_crisis_area = { save_temporary_scope_value_as = { name = kehillah_struck_near_miss value = phase_takeover_points:kehillah_crisis_struck } }
+ # 2026-12-18: Quarter struck is not a future phase of Quarter held, so it cannot be read here
+ # (error.log, every time a quarter held). The last copy made while the host's race still ran
+ # (kehillah_crisis_armed_mirror_effect) is the near miss.
  var:kehillah_crisis_title ?= {
-  set_variable = { name = kehillah_crisis_prior_struck_progress value = scope:kehillah_struck_near_miss }
+  set_variable = { name = kehillah_crisis_prior_struck_progress value = 0 }
+  if = {
+   limit = { has_variable = kehillah_crisis_struck_progress_now }
+   set_variable = { name = kehillah_crisis_prior_struck_progress value = var:kehillah_crisis_struck_progress_now }
+  }
   if = { limit = { var:kehillah_crisis_prior_struck_progress >= 75 } holder ?= { kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = -10 } kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = -5 } } set_variable = { name = kehillah_crisis_outer_damage value = yes } }
   else_if = { limit = { var:kehillah_crisis_prior_struck_progress >= 40 } holder ?= { kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = -5 } } set_variable = { name = kehillah_crisis_outer_damage value = yes } }
  }

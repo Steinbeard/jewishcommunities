@@ -211,6 +211,7 @@ kehillah_mob.0003 = {
 	# Stand at the gate.
 	option = {
 		name = kehillah_mob.0003.a
+		kehillah_mob_show_standing_measures_effect = yes
 		duel = {
 			skill = prowess
 			target = scope:kehillah_mob_leader
@@ -393,6 +394,7 @@ kehillah_mob.0003 = {
 	# Bar the doors and pray.
 	option = {
 		name = kehillah_mob.0003.d
+		kehillah_mob_show_standing_measures_effect = yes
 		add_piety = minor_piety_gain
 		primary_title = { hidden_effect = { kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_crisis_held_prayer_points } } custom_tooltip = kehillah_crisis_tt_held_small }
 		ai_chance = { base = 10 }
@@ -531,6 +533,7 @@ kehillah_mob.0010 = {
 			gold >= kehillah_pogrom_ransom_cost_value
 		}
 		show_as_unavailable = { var:kehillah_pogrom_hostages > 0 }
+		kehillah_pogrom_show_losses_effect = yes
 		remove_short_term_gold = kehillah_pogrom_ransom_cost_value
 		custom_tooltip = kehillah_mob_ransomed_tt
 		hidden_effect = {
@@ -545,6 +548,7 @@ kehillah_mob.0010 = {
 	option = {
 		name = kehillah_mob.0010.defer
 		trigger = { var:kehillah_pogrom_hostages > 0 is_imprisoned = no scope:kehillah_mob_leader = { is_alive = yes } }
+		kehillah_pogrom_show_losses_effect = yes
 		primary_title = {
 			set_variable = { name = kehillah_crisis_captives_unresolved value = yes }
 			set_variable = { name = kehillah_crisis_captive_holder value = scope:kehillah_mob_leader }
@@ -559,6 +563,7 @@ kehillah_mob.0010 = {
 	option = {
 		name = kehillah_mob.0010.b
 		trigger = { var:kehillah_pogrom_hostages > 0 }
+		kehillah_pogrom_show_losses_effect = yes
 		custom_tooltip = kehillah_mob_not_ransomed_tt
 		hidden_effect = {
 			scope:kehillah_mob_leader ?= {
@@ -609,10 +614,21 @@ kehillah_mob.0010 = {
 		ai_chance = { base = 20 }
 	}
 
-	# We will remember them.
+	# We will remember them. 2026-12-18: only when someone died or was taken to the font; an
+	# attack that killed no one closes on what it did take.
 	option = {
-		name = kehillah_mob.0010.c
+		name = {
+			trigger = {
+				OR = {
+					var:kehillah_pogrom_dead > 0
+					var:kehillah_pogrom_baptized > 0
+				}
+			}
+			text = kehillah_mob.0010.c
+		}
+		name = { text = kehillah_mob.0010.c_none }
 		trigger = { var:kehillah_pogrom_hostages <= 0 }
+		kehillah_pogrom_show_losses_effect = yes
 		ai_chance = { base = 100 }
 	}
 

@@ -748,6 +748,8 @@ kehillah_pogrom_effect = {
 		save_scope_as = kehillah_children_title
 		set_variable = { name = kehillah_mob_struck value = yes }
 		set_variable = { name = kehillah_pogrom_recent_news value = yes years = 2 }
+		# 2026-12-18: set again below only if the synagogue burns (kehillah_aftermath.0003 reads it).
+		if = { limit = { has_variable = kehillah_pogrom_synagogue_burned } remove_variable = kehillah_pogrom_synagogue_burned }
 	}
 	domicile.domicile_location ?= { save_scope_as = kehillah_children_town }
 	save_scope_value_as = { name = kehillah_pogrom_severity value = kehillah_mob_severity_value }
@@ -1016,14 +1018,20 @@ kehillah_pogrom_effect = {
 	# Re-write the record from the damaged Quarter, and let the host-map district follow.
 	kehillah_pogrom_rerecord_quarter_effect = yes
 
-	# The treasury.
+	# The treasury. 2026-12-18: the amount is recorded, so the report (kehillah_mob.0010) can
+	# show it; it used to be taken with no line anywhere.
+	set_variable = { name = kehillah_pogrom_last_gold value = 0 }
 	if = {
 		limit = { gold > 0 }
-		remove_short_term_gold = {
-			value = gold
-			multiply = scope:kehillah_pogrom_severity
-			divide = 150
+		set_variable = {
+			name = kehillah_pogrom_last_gold
+			value = {
+				value = gold
+				multiply = scope:kehillah_pogrom_severity
+				divide = 150
+			}
 		}
+		remove_short_term_gold = var:kehillah_pogrom_last_gold
 	}
 
 	# The pillars.
@@ -1042,6 +1050,7 @@ kehillah_pogrom_effect = {
 	}
 	set_variable = { name = kehillah_pogrom_last_prosperity value = kehillah_pogrom_prosperity_loss_value }
 	set_variable = { name = kehillah_pogrom_last_stability value = kehillah_pogrom_stability_loss_value }
+	set_variable = { name = kehillah_pogrom_last_greatness value = kehillah_pogrom_greatness_loss_value }
 	# Snapshot actual losses on the title before succession or forced conversion changes the holder.
 	primary_title = {
 	 set_variable = { name = kehillah_crisis_loss_dead value = scope:kehillah_pogrom_victim.var:kehillah_pogrom_dead }
@@ -1167,6 +1176,20 @@ kehillah_pogrom_plunder_one_effect = {
 # of its internal annexes (mikvah, scribes, Bet Din chamber, genizah); destroying it outright would
 # orphan them. A tier-1 synagogue is gutted, not razed: nothing is lowered.
 kehillah_pogrom_burn_synagogue_effect = {
+	# 2026-12-18: recorded on the title, so "Rebuilding" speaks of the synagogue's roof only when
+	# it burned.
+	if = {
+		limit = {
+			exists = scope:kehillah_pogrom_title
+			OR = {
+				has_domicile_building = kehillah_synagogue_05
+				has_domicile_building = kehillah_synagogue_04
+				has_domicile_building = kehillah_synagogue_03
+				has_domicile_building = kehillah_synagogue_02
+			}
+		}
+		scope:kehillah_pogrom_title = { set_variable = { name = kehillah_pogrom_synagogue_burned value = yes years = 2 } }
+	}
 	if = {
 		limit = { has_domicile_building = kehillah_synagogue_05 }
 		lower_domicile_building_no_refund = kehillah_synagogue_05
@@ -2183,5 +2206,74 @@ kehillah_mob_thin_host_effect = {
 				subtract = $FRACTION$
 			}
 		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 2026-12-18 (live test: Stability, Prosperity, Greatness and gold were taken by the attack and
+# shown nowhere). Scope: the struck leader, in the report's options (kehillah_mob.0010). Tooltip
+# only: kehillah_pogrom_effect has already applied the losses and recorded them as
+# kehillah_pogrom_last_<pillar> and kehillah_pogrom_last_gold. The pillar lines use the same size
+# bands and the same keys as kehillah_change_pillar_effect.
+# ---------------------------------------------------------------------
+kehillah_pogrom_show_losses_effect = {
+	custom_tooltip = kehillah_pogrom_losses_header_tt
+	kehillah_pogrom_show_pillar_loss_effect = { PILLAR = stability }
+	kehillah_pogrom_show_pillar_loss_effect = { PILLAR = prosperity }
+	kehillah_pogrom_show_pillar_loss_effect = { PILLAR = greatness }
+	if = {
+		limit = { has_variable = kehillah_pogrom_last_gold }
+		if = {
+			limit = { var:kehillah_pogrom_last_gold >= 1 }
+			custom_tooltip = kehillah_pogrom_losses_gold_tt
+		}
+	}
+}
+kehillah_pogrom_show_pillar_loss_effect = {
+	if = {
+		limit = { has_variable = kehillah_pogrom_last_$PILLAR$ }
+		if = {
+			limit = {
+				var:kehillah_pogrom_last_$PILLAR$ < 0
+				var:kehillah_pogrom_last_$PILLAR$ >= kehillah_pillar_change_minor_band_neg
+			}
+			custom_tooltip = kehillah_$PILLAR$_penalty_minor_tt
+		}
+		else_if = {
+			limit = {
+				var:kehillah_pogrom_last_$PILLAR$ < 0
+				var:kehillah_pogrom_last_$PILLAR$ >= kehillah_pillar_change_moderate_band_neg
+			}
+			custom_tooltip = kehillah_$PILLAR$_penalty_moderate_tt
+		}
+		else_if = {
+			limit = {
+				var:kehillah_pogrom_last_$PILLAR$ < 0
+				var:kehillah_pogrom_last_$PILLAR$ >= kehillah_pillar_change_major_band_neg
+			}
+			custom_tooltip = kehillah_$PILLAR$_penalty_major_tt
+		}
+		else_if = {
+			limit = { var:kehillah_pogrom_last_$PILLAR$ < 0 }
+			custom_tooltip = kehillah_$PILLAR$_penalty_severe_tt
+		}
+	}
+}
+
+# 2026-12-18. Scope: a Kehillah leader, in an option of the host's arrival (kehillah_mob.0003).
+# Tooltip only: names the measures won earlier that are still in force (the "Lasting:" lines of
+# Seek Protection and Defend the Quarter), so the player sees them where they matter.
+kehillah_mob_show_standing_measures_effect = {
+	if = {
+		limit = { primary_title = { has_variable = kehillah_mob_refuge } }
+		custom_tooltip = kehillah_mob_standing_refuge_tt
+	}
+	if = {
+		limit = { primary_title = { has_variable = kehillah_mob_defended } }
+		custom_tooltip = kehillah_mob_standing_guards_tt
+	}
+	if = {
+		limit = { primary_title = { has_variable = kehillah_mob_scattered } }
+		custom_tooltip = kehillah_mob_standing_escort_tt
 	}
 }
