@@ -98,6 +98,35 @@ kehillah_maintain_host_charter_effect = {
 # on that later start it rightly receives the new host's fresh offer.
 # ---------------------------------------------------------------------
 kehillah_start_fresh_host_charter_effect = {
+	# 2026-12-18: a charter re-made for the SAME realm keeps its terms. The
+	# engine ends the tributary contract when the community's leader changes
+	# ("Tributary Invalidated"; tributary_heir_succession does not carry it,
+	# as the successor is not yet an independent ruler when the engine
+	# looks), and this effect then seals a new one. Before this, the new
+	# one took the realm policy's defaults, so a term won by petition, a
+	# favour or a crisis was lost at every succession (live 2026-12-18).
+	# The terms last read from the contract are kept on the title
+	# (kehillah_charter_kept_*, written by the cache refresh below) with the
+	# realm they were sealed under; if that realm is this host's, the
+	# marker tells kehillah_apply_fresh_charter_policy_effect (regional
+	# charters) or kehillah_charter_revision.0002 (the basic charter) to
+	# write them back. A new realm (conquest, migration) gets no marker and
+	# a fresh offer, as before. The quiet marker keeps the hand-over out
+	# of "A Charter Revised".
+	if = {
+		limit = {
+			exists = scope:kehillah_host.primary_title
+			primary_title = {
+				has_variable = kehillah_charter_kept_realm
+				var:kehillah_charter_kept_realm = scope:kehillah_host.primary_title
+			}
+		}
+		primary_title = {
+			set_variable = { name = kehillah_charter_carry_terms value = yes days = 30 }
+			set_variable = { name = kehillah_charter_carry_quiet value = yes days = 10 }
+		}
+		debug_log = "kehillah_start_fresh_host_charter_effect: same realm, the kept terms will be written back"
+	}
 	if = {
 		limit = {
 			scope:kehillah_host = { religion = religion:christianity_religion }
@@ -133,6 +162,11 @@ kehillah_start_fresh_host_charter_effect = {
 		# the following day so the basic charter immediately informs pillars
 		# and the Laws/map displays, without sending a Christian/Muslim letter.
 		trigger_event = { id = kehillah_settlement_conditions.0009 days = 1 }
+		# 2026-12-18: and write back the kept terms, if this is the same realm.
+		if = {
+			limit = { primary_title = { has_variable = kehillah_charter_carry_terms } }
+			trigger_event = { id = kehillah_charter_revision.0002 days = 1 }
+		}
 		debug_log = "kehillah_start_fresh_host_charter_effect: basic other-tradition host charter established"
 	}
 }
@@ -291,7 +325,18 @@ kehillah_charter_write_row_effect = {
 # (kehillah_charter_rungs_effect above).
 kehillah_apply_fresh_charter_policy_effect = {
 	domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_policy_host }
+	# 2026-12-18: a charter re-made for the same realm (a new community
+	# leader) takes the terms the old one held, not the policy's defaults.
+	# See kehillah_start_fresh_host_charter_effect. A realm policy change
+	# (kehillah_notify_communities_of_policy_change_effect) carries no
+	# marker and still re-applies the defaults, as V34 intends.
 	if = {
+		limit = { primary_title = { has_variable = kehillah_charter_carry_terms } }
+		kehillah_charter_write_kept_terms_effect = yes
+		primary_title = { remove_variable = kehillah_charter_carry_terms }
+		debug_log = "kehillah_apply_fresh_charter_policy_effect: wrote the kept terms into the re-made charter"
+	}
+	else_if = {
 		limit = { has_subject_contract_group = kehillah_christian_host_charter_prototype }
 		kehillah_charter_rungs_effect = { HOST = scope:kehillah_policy_host MUSLIM = no }
 		kehillah_charter_write_row_effect = { TYPE = kehillah_christian_quarter_building_rights VAR = kehillah_g_construction INVERT = yes }
@@ -306,6 +351,87 @@ kehillah_apply_fresh_charter_policy_effect = {
 		kehillah_charter_write_row_effect = { TYPE = kehillah_muslim_community_security VAR = kehillah_g_security INVERT = no }
 		kehillah_charter_write_row_effect = { TYPE = kehillah_muslim_jurisdiction VAR = kehillah_g_jurisdiction INVERT = no }
 		kehillah_charter_write_row_effect = { TYPE = kehillah_muslim_market_access VAR = kehillah_g_fourth INVERT = no }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The kept terms (2026-12-18). Scope: a Kehillah tributary.
+#
+# kehillah_charter_kept_* on the community title are a copy of the charter
+# cache taken at every read of a live contract, with the realm (the
+# suzerain's primary title) it was read under. They outlive the contract;
+# the cache does not (it is cleared when the charter is gone). Same
+# numbering as the cache: construction is the obligation level (0 Free ..
+# 2 Forbidden), text_study is 2 - level, every other row is its level.
+#
+# kehillah_charter_write_kept_row_effect writes one row. $VAR$: the kept
+# variable. $INVERT$ = yes where level = 2 - value (text censorship).
+# A row with no kept value is left at whatever the contract holds.
+# ---------------------------------------------------------------------
+kehillah_charter_write_kept_row_effect = {
+	if = {
+		limit = { primary_title = { has_variable = $VAR$ } }
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						always = $INVERT$
+						primary_title = { var:$VAR$ >= 2 }
+					}
+					AND = {
+						NOT = { always = $INVERT$ }
+						primary_title = { var:$VAR$ <= 0 }
+					}
+				}
+			}
+			tributary_contract_set_obligation_level = { type = $TYPE$ level = 0 }
+		}
+		else_if = {
+			limit = { primary_title = { var:$VAR$ = 1 } }
+			tributary_contract_set_obligation_level = { type = $TYPE$ level = 1 }
+		}
+		else = {
+			tributary_contract_set_obligation_level = { type = $TYPE$ level = 2 }
+		}
+	}
+}
+
+# Writes every kept row of the community's current charter group, and the
+# tribute, which all three groups share. Like every contract write it
+# commits a tick later; read it back the next day.
+kehillah_charter_write_kept_terms_effect = {
+	if = {
+		limit = { has_subject_contract_group = kehillah_christian_host_charter_prototype }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_quarter_building_rights VAR = kehillah_charter_kept_construction INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_community_security VAR = kehillah_charter_kept_security INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_jurisdiction VAR = kehillah_charter_kept_jurisdiction INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_christian_text_censorship VAR = kehillah_charter_kept_text_study INVERT = yes }
+	}
+	else_if = {
+		limit = { has_subject_contract_group = kehillah_muslim_host_charter_prototype }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_quarter_building_rights VAR = kehillah_charter_kept_construction INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_community_security VAR = kehillah_charter_kept_security INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_jurisdiction VAR = kehillah_charter_kept_jurisdiction INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_muslim_market_access VAR = kehillah_charter_kept_market_access INVERT = no }
+	}
+	else_if = {
+		limit = { has_subject_contract_group = kehillah_host_charter }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_moneylending_rights VAR = kehillah_charter_kept_lending INVERT = no }
+		kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_quarter_rights VAR = kehillah_charter_kept_walled INVERT = no }
+	}
+	kehillah_charter_write_kept_row_effect = { TYPE = kehillah_charter_tribute VAR = kehillah_charter_kept_tribute INVERT = no }
+}
+
+# Scope: a community title. Copies cache row $ROW$ to its kept twin, or
+# clears the twin when the charter has no such row.
+kehillah_charter_keep_row_effect = {
+	if = {
+		limit = { has_variable = kehillah_charter_cache_$ROW$ }
+		set_variable = { name = kehillah_charter_kept_$ROW$ value = var:kehillah_charter_cache_$ROW$ }
+	}
+	else_if = {
+		limit = { has_variable = kehillah_charter_kept_$ROW$ }
+		remove_variable = kehillah_charter_kept_$ROW$
 	}
 }
 
@@ -637,6 +763,44 @@ kehillah_refresh_charter_state_cache_effect = {
 		}
 	}
 
+	# 2026-12-18: keep the terms just read, with the realm they stand under,
+	# for a charter re-made after the leader changes (see
+	# kehillah_start_fresh_host_charter_effect). Only from a live contract,
+	# and not while a re-made one still waits for its kept terms: on those
+	# days it holds only defaults.
+	if = {
+		limit = {
+			is_tributary = yes
+			exists = suzerain
+			OR = {
+				has_subject_contract_group = kehillah_host_charter
+				has_subject_contract_group = kehillah_christian_host_charter_prototype
+				has_subject_contract_group = kehillah_muslim_host_charter_prototype
+			}
+			primary_title = { NOT = { has_variable = kehillah_charter_carry_terms } }
+		}
+		suzerain = {
+			if = {
+				limit = { exists = primary_title }
+				primary_title = { save_temporary_scope_as = kehillah_charter_kept_realm_title }
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_charter_kept_realm_title }
+			primary_title = {
+				set_variable = { name = kehillah_charter_kept_realm value = scope:kehillah_charter_kept_realm_title }
+				kehillah_charter_keep_row_effect = { ROW = construction }
+				kehillah_charter_keep_row_effect = { ROW = security }
+				kehillah_charter_keep_row_effect = { ROW = jurisdiction }
+				kehillah_charter_keep_row_effect = { ROW = text_study }
+				kehillah_charter_keep_row_effect = { ROW = market_access }
+				kehillah_charter_keep_row_effect = { ROW = tribute }
+				kehillah_charter_keep_row_effect = { ROW = lending }
+				kehillah_charter_keep_row_effect = { ROW = walled }
+			}
+		}
+	}
+
 	# A charter just filled (game start, founding, or a new lord's fresh
 	# charter) has its policy defaults written days later
 	# (kehillah_apply_fresh_charter_policy_effect). That settling-in is not
@@ -657,11 +821,52 @@ kehillah_refresh_charter_state_cache_effect = {
 				has_variable = kehillah_charter_prev_terms
 				has_variable = kehillah_charter_cache_construction
 				OR = {
-					NOT = { has_variable = kehillah_charter_fresh }
+					AND = {
+						NOT = { has_variable = kehillah_charter_fresh }
+						# 2026-12-18: nor is a charter re-made on its old terms
+						# for a new leader, nor the community's own accepted
+						# petition, which vanilla has already announced.
+						NOT = { has_variable = kehillah_charter_carry_quiet }
+						NOT = { has_variable = kehillah_charter_petition_quiet }
+					}
 					# V36: a revision the lord forced is always news.
 					has_variable = kehillah_charter_forced_revision
 				}
 				NOT = { var:kehillah_charter_prev_terms = kehillah_charter_terms_signature_value }
+			}
+		}
+		# 2026-12-18: which way the terms moved, for the length of this read
+		# (kehillah_charter_terms_net_change_value: above 0 better, below 0
+		# worse). The notice's styling and its reason line follow what
+		# changed, not the reason a script recorded: a worse charter under a
+		# "protection renewed" reason read as a renewal (live 2026-12-18).
+		save_scope_as = kehillah_news_leader
+		primary_title = {
+			save_scope_as = kehillah_news_title
+			set_variable = { name = kehillah_charter_change_direction value = kehillah_charter_terms_net_change_value }
+		}
+		# 2026-12-18: other players of the realm hear of it only when the lord
+		# forced or granted the change (a crisis, refused demands, a favour,
+		# a move against the Talmud), and at most once in
+		# kehillah_charter_realm_news_quiet_years for each community. Before
+		# this every changed read was realm news: one policy change re-seals
+		# every charter in the realm, and each community's own quarterly read
+		# then reported it (live 2026-12-18: six notices in three weeks, twice).
+		# The policy change is announced once by its own notice.
+		if = {
+			limit = {
+				primary_title = {
+					has_variable = kehillah_charter_forced_revision
+					NOT = { has_variable = kehillah_charter_realm_news_sent }
+				}
+			}
+			primary_title = {
+				set_variable = { name = kehillah_charter_realm_news_sent value = yes years = kehillah_charter_realm_news_quiet_years }
+			}
+			kehillah_notify_realm_players_effect = {
+				TYPE = msg_kehillah_news_law
+				TITLE = kehillah_news_charter_t
+				DESC = kehillah_news_charter_revised_d
 			}
 		}
 		primary_title = {
@@ -670,32 +875,26 @@ kehillah_refresh_charter_state_cache_effect = {
 				remove_variable = kehillah_charter_forced_revision
 			}
 		}
-		kehillah_notify_realm_players_effect = {
-			TYPE = msg_kehillah_news_law
-			TITLE = kehillah_news_charter_t
-			DESC = kehillah_news_charter_d
-		}
 		# V36 (2026-10-13): and its own player, who needs it most (a forced
-		# revision, kehillah_charter_worsen_one_term_effect). 2026-11-23: good
-		# styling for a term the lord granted, bad for one taken, neutral for
-		# a revision with no recorded reason (the lord's own renegotiation).
+		# revision, kehillah_charter_worsen_one_term_effect). Good styling
+		# for a better charter, bad for a worse one, neutral for a mixed one.
 		if = {
 			limit = { is_ai = no }
 			if = {
-				limit = { primary_title = { has_variable = kehillah_charter_change_good } }
+				limit = { primary_title = { var:kehillah_charter_change_direction > 0 } }
 				send_interface_message = {
 					type = msg_kehillah_news_law_good
 					title = kehillah_news_charter_t
-					desc = kehillah_news_charter_d
+					desc = kehillah_news_charter_revised_d
 					left_icon = domicile.domicile_location.county.holder.top_liege
 				}
 			}
 			else_if = {
-				limit = { primary_title = { has_variable = kehillah_charter_change_reason } }
+				limit = { primary_title = { var:kehillah_charter_change_direction < 0 } }
 				send_interface_message = {
 					type = msg_kehillah_news_law_bad
 					title = kehillah_news_charter_t
-					desc = kehillah_news_charter_d
+					desc = kehillah_news_charter_revised_d
 					left_icon = domicile.domicile_location.county.holder.top_liege
 				}
 			}
@@ -703,11 +902,12 @@ kehillah_refresh_charter_state_cache_effect = {
 				send_interface_message = {
 					type = msg_kehillah_news_law
 					title = kehillah_news_charter_t
-					desc = kehillah_news_charter_d
+					desc = kehillah_news_charter_revised_d
 					left_icon = domicile.domicile_location.county.holder.top_liege
 				}
 			}
 		}
+		primary_title = { remove_variable = kehillah_charter_change_direction }
 	}
 	# 2026-11-23: a reason belongs to the one revision it explains. The
 	# contract changes at once, so this read is the one that reported it.

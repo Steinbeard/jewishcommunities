@@ -1,0 +1,60 @@
+﻿namespace = kehillah_charter_revision
+
+# =====================================================================
+# Charter revision hand-offs (2026-12-18). See
+# docs/implementation/2026-12-18-charter-petition-and-succession-carry.md.
+# Hidden; both run on a Kehillah leader.
+# =====================================================================
+
+# The day after an accepted Petition to Revise
+# (kehillah_charter_petition_interactions.txt), or after .0002 below: the
+# obligation writes have committed, so the title cache, the terms kept for
+# a successor, the Laws panel and the pillars can follow the contract now
+# and not at the next quarterly read.
+kehillah_charter_revision.0001 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_tributary = yes
+				exists = primary_title
+				OR = {
+					has_subject_contract_group = kehillah_host_charter
+					has_subject_contract_group = kehillah_christian_host_charter_prototype
+					has_subject_contract_group = kehillah_muslim_host_charter_prototype
+				}
+			}
+			kehillah_refresh_charter_state_cache_effect = yes
+			debug_log = "kehillah_charter_revision.0001: re-read the charter after a revision"
+		}
+		else = {
+			debug_log = "kehillah_charter_revision.0001: no charter to re-read"
+		}
+	}
+}
+
+# The basic (neither Christian nor Muslim) charter, re-made for the same
+# realm: its kept terms are written the day after start_tributary, as
+# kehillah_settlement_conditions.0002 does for the regional charters, and
+# read back a day later.
+kehillah_charter_revision.0002 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_tributary = yes
+				has_subject_contract_group = kehillah_host_charter
+				exists = primary_title
+				primary_title = { has_variable = kehillah_charter_carry_terms }
+			}
+			kehillah_charter_write_kept_terms_effect = yes
+			primary_title = { remove_variable = kehillah_charter_carry_terms }
+			trigger_event = { id = kehillah_charter_revision.0001 days = 1 }
+			debug_log = "kehillah_charter_revision.0002: wrote the kept terms into the re-made basic charter"
+		}
+	}
+}

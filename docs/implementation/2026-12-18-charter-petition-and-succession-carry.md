@@ -1,0 +1,75 @@
+# Charter petition, kept terms and succession notices
+
+**Status: SOURCE BUILT 2026-12-18; not run live, not yet checked with xTiger.** Fixes for items
+60 and 62 (and 22, 29) of [the 2026-12-18 playtest log](../testing/2026-12-18-shabbat-opus-playtest-log.md).
+Corrects [v15-host-charter.md](../spec/v15-host-charter.md) §3 and
+[v16](../spec/v16-jewish-settlement-policy-and-charters.md) §"Inheritance" on one point: vanilla's
+`tributary_heir_succession` does **not** carry a Kehillah's charter to the next leader. Adds
+acceptance factors that [v15](../spec/v15-host-charter.md) §1 left to vanilla.
+
+## What was wrong
+
+1. **The charter cache followed the contract only once a quarter.** CK3 has no on_action for a
+   subject-contract change, so an accepted Petition to Revise reached
+   `kehillah_charter_cache_*` at the next `kehillah_quarterly_pulse`. The Laws panel, the pillars
+   and the news all read the cache.
+2. **Every succession re-sealed the realm policy's defaults.** The engine ends the tributary
+   contract when the community's leader changes (the "Tributary Invalidated" toast; the group
+   already sets `tributary_heir_succession = yes`, and the engine applies it only "if they can be,
+   e.g. they are independent", which an appointed successor is not at that moment).
+   `kehillah_on_title_gain` then calls `kehillah_maintain_host_charter_effect`, which finds no
+   contract and starts a fresh one, and `kehillah_apply_fresh_charter_policy_effect` writes the
+   policy defaults. Any term won by petition, favour or crisis was lost.
+3. **"A Charter Revised" gave a reason that did not match the change.** The reason is recorded by
+   the script that meant to change one term; the news reports everything that differs since the
+   last read.
+4. **Other communities' revisions were realm news on every changed read.** One policy change
+   re-applies the defaults to every charter in the realm, and each community's own quarterly read
+   then reported it to every player in the realm.
+
+## What changed
+
+- **Kept terms.** Each read of a live contract copies the cache to `kehillah_charter_kept_*` on the
+  title, with `kehillah_charter_kept_realm` (the suzerain's primary title). When
+  `kehillah_start_fresh_host_charter_effect` seals a charter for a host whose primary title is that
+  realm, it sets `kehillah_charter_carry_terms`; the day-one writer then writes the kept terms
+  (tribute included) and not the policy defaults. The basic charter (hosts neither Christian nor
+  Muslim) does the same through `kehillah_charter_revision.0002`. A different realm gets a fresh
+  offer as before. A realm policy change still re-applies defaults to existing charters (V34).
+  **Assumption:** a new leader keeps the old terms exactly; the Shtadlan's sealing bonus in
+  `kehillah_charter_rungs_effect` applies only to a truly fresh charter.
+- **Petition re-read.** `common/character_interactions/kehillah_charter_petition_interactions.txt`
+  overrides vanilla's `subject_modify_tributary_contract_interaction` (verbatim but for two marked
+  blocks). `on_accept` queues `kehillah_charter_revision.0001` for the next day, which re-reads the
+  contract. The host's side (`suzerain_modify_tributary_contract_interaction`) is not overridden.
+- **Acceptance factors** (same override, Kehillah petitioners only): the lord's outlook band
+  (Protective +20, Well-disposed +10, Cold -10, Hostile -20), the Shtadlan's Diplomacy (2 for each
+  point above 8, -10 to +20), and +10 while he performs Petition the Host. Numbers are in
+  `kehillah_charter_revision_values.txt`. **Assumption:** these are first values, not tuned.
+- **News.** The notice's styling and reason follow `kehillah_charter_terms_net_change_value`.
+  A worse charter under a protection reason reads "The danger has passed, but the lord's protection
+  now comes on harder terms." Other players in the realm hear of a community's revision only when
+  the lord forced or granted it, at most once in three years for each community. A community's own
+  player still hears of every change, except his own accepted petition and the re-sealing for a
+  new leader.
+- **Succession wording.** "Tributary Invalidated" and "No Player Heir!" are replaced through
+  conditional custom locs that return vanilla's text for everyone else.
+- **Confidence toast.** `kehillah_on_title_gain` has always added 50 Stability for a new leader.
+  `kehillah_succession_notice.0001` now tells the player ("Stability: Major bonus").
+
+## Not changed here, with the patch
+
+- **Death text "rarely leaving his castle".** `KehillahSuccessionText` and
+  `KehillahSuccessionHeirMotion` (`common/customizable_localization/kehillah_death_screen_custom_loc.txt`)
+  test `has_character_flag = kehillah_leader_flag` on the dead leader. The live result says an
+  ordinary flag is not read on the dead. Change each of the three triggers to
+  `OR = { has_character_flag = kehillah_leader_flag has_dead_character_flag = kehillah_leader_flag }`;
+  `kehillah_flag_dead_past_leaders_effect` already writes the dead flag at the title change.
+- **"Preferred by these Vassal Stances".** `gui/window_my_realm.gui` lines 5537 and 5552: add
+  `Not( GetPlayer.GetGovernment.HasGovernmentFlag( 'government_is_kehillah' ) )` to both `visible`
+  conditions.
+
+## Live checks
+
+See the session report; in short: petition and read the Laws panel two days later; kill the
+leader and read the successor's letter; read the two toasts; watch a quarter of realm news.

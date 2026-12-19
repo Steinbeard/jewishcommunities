@@ -1,0 +1,439 @@
+﻿# =====================================================================
+# CK3 1.21.2 override of subject_modify_tributary_contract_interaction
+# from common/character_interactions/00_modifiy_vassal_contract.txt: the
+# window "Petition to Revise" opens from the Laws tab. The body is
+# vanilla's VERBATIM except the two blocks marked KEHILLAH CHANGE.
+#
+# Why (live playtest 2026-12-18, items 60 and 62 of
+# docs/testing/2026-12-18-shabbat-opus-playtest-log.md; see
+# docs/implementation/2026-12-18-charter-petition-and-succession-carry.md):
+#
+# 1. CK3 has no on_action for a subject-contract change, so a petition the
+#    lord accepted reached the charter cache only at the next quarterly
+#    read. The Laws panel showed the old terms until then. on_accept now
+#    queues kehillah_charter_revision.0001 for the next day.
+# 2. The acceptance breakdown had no Kehillah factor. ai_accept now adds
+#    the lord's outlook on the Jews and the Shtadlan's diplomacy, each
+#    behind a Kehillah-petitioner check.
+#
+# The host's side (suzerain_modify_tributary_contract_interaction) is not
+# overridden; a change made there still waits for the quarterly read.
+#
+# Refresh this copy if vanilla changes the interaction in a later patch.
+# =====================================================================
+
+subject_modify_tributary_contract_interaction = {
+	special_interaction = vassal_modify_vassal_contract
+	interface = modify_vassal_contract
+	category = interaction_category_vassal
+	interface_priority = 65
+	common_interaction = yes
+	icon = icon_contract_modification_single
+
+	send_name = "subject_modify_tributary_contract_interaction_send"
+	desc = subject_modify_tributary_contract_interaction_desc
+	notification_text = MODIFY_VASSAL_CONTRACT_NOTIFICATION_TO_LIEGE
+
+	is_shown = {
+		scope:puppet_or_actor = {
+			is_tributary_of = scope:recipient # excludes vassals by default
+			subject_contract_has_modifiable_obligations = yes
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		scope:puppet_or_actor = {
+			is_travelling = no
+		}
+		NOT = { scope:recipient = { is_at_war_with = scope:puppet_or_actor } }
+	}
+
+	can_send = {
+		#Mandala gets special treatment
+		trigger_if = {
+			limit = {
+				scope:recipient = { government_has_flag = government_is_mandala }
+			}
+			custom_tooltip = {
+				text = subject_modify_subject_contract_mandala_cooldown
+				NOT = {
+					scope:puppet_or_actor = { var:subject_recently_adjusted_mandala_subject_contract ?= scope:recipient }
+				}
+			}
+			# You can afford the cost if there is one
+			scope:puppet_or_actor = {
+				has_changed_contract_obligation_trigger = yes
+				trigger_if = {
+					limit = { scope:hook = no } # no cost
+					trigger_if = {
+						limit = { subject_standing < 0 } # this means we don't use subject standing
+						trigger_if = {
+							limit = {
+								government_has_flag = government_is_nomadic
+								scope:recipient = { government_has_flag = government_is_nomadic }
+							}
+							domicile.herd >= domicile.major_herd_value
+						}
+						trigger_else = {
+							gold >= major_gold_value
+						}
+					}
+					trigger_else = {
+						subject_standing > 20
+					}
+				}
+			}
+		}
+		trigger_else_if = { #If you're blocked we don't want to show anything else (we don't really use this for admin, but we'll keep the logic, just in case)
+			limit = {
+				scope:puppet_or_actor = {
+					subject_contract_is_blocked_from_modification = yes
+				}
+			}
+			scope:puppet_or_actor = {
+				subject_contract_is_blocked_from_modification = no
+			}
+		}
+		trigger_else = {
+			scope:puppet_or_actor = {
+				has_changed_contract_obligation_trigger = yes
+			}
+			# There is no cooldown present - To make sure we somehow don't show both cooldowns at the same time, we split them into separate triggers
+			trigger_if = {
+				limit = {
+					scope:puppet_or_actor = {
+						has_variable = tributary_modify_contract_cooldown
+					}
+				}
+				custom_tooltip = {
+					text = tributary_modify_contract_cooldown_desc
+					scope:puppet_or_actor = {
+						NOT = { has_variable = tributary_modify_contract_cooldown }
+					}
+				}
+			}
+			trigger_else = {
+				custom_tooltip = {
+					text = tributary_modify_contract_cooldown_desc
+					scope:puppet_or_actor = {
+						NOT = { has_variable = tributary_modify_contract_cooldown }
+					}
+				}
+			}
+
+			# You can afford the cost if there is one
+			scope:puppet_or_actor = {
+				trigger_if = {
+					limit = { scope:hook = no } # no cost
+					trigger_if = {
+						limit = { subject_standing < 0 } # this means we don't use subject standing
+						trigger_if = {
+							limit = {
+								government_has_flag = government_is_nomadic
+								scope:recipient = { government_has_flag = government_is_nomadic }
+							}
+							domicile.herd >= domicile.major_herd_value
+						}
+						trigger_else = {
+							gold >= major_gold_value
+						}
+					}
+					trigger_else = {
+						subject_standing > 20
+					}
+				}
+			}
+		}
+	}
+
+	auto_accept = {
+		custom_tooltip = {
+			text = nomad_vassal_force_obligation_change_desc
+			scope:hook = yes
+		}
+	}
+
+	on_accept = {
+		# Enact changes
+		scope:puppet_or_actor = {
+			send_interface_message = {
+				type = msg_vassal_contract_change
+				title = modify_vassal_contract_interaction_notification
+				right_icon = scope:recipient
+
+				# If you use a hook - Spend it
+				if = {
+					limit = { always = scope:hook }
+					use_hook = scope:recipient
+				}
+				else_if = {
+					limit = { always = scope:gold }
+					pay_short_term_gold = {
+						target = scope:recipient
+						gold = 100
+					}
+				}
+				else = {
+					if = {
+						limit = { subject_standing < 0 } # this means we don't use subject standing
+						if = {
+							limit = {
+								government_has_flag = government_is_nomadic
+								scope:recipient = { government_has_flag = government_is_nomadic }
+							}
+							pay_herd = {
+								target = scope:recipient
+								value = domicile.major_herd_value
+							}
+						}
+						else = {
+							if = {
+								limit = {
+									NOT = { government_has_flag = government_is_merchant }
+								}
+								pay_short_term_gold = {
+									target = scope:recipient
+									gold = major_gold_value
+								}
+							}
+						}
+					}
+					else = {
+						if = { # the subject tilting the contract in their favor costs Subject Standing
+							limit = { scope:new_value < 0 }
+							add_subject_standing = {
+								value = 10
+								multiply = scope:new_value
+							}
+						}
+					}
+				}
+
+				# Activate cooldown - To prevent liege from changing it too soon
+				hidden_effect = {
+					set_variable = {
+						name = tributary_modify_contract_cooldown
+						value = yes
+						years = tributary_modify_contract_cooldown_value
+					}
+				}
+				set_variable = {
+					name = subject_recently_adjusted_mandala_subject_contract
+					value = scope:recipient
+					years = mandala_vassal_obligation_cooldown_years
+				}
+
+				every_in_list = {
+					list = changed_obligations
+
+					save_scope_as = obligation
+
+					scope:puppet_or_actor = {
+						tributary_contract_set_obligation_level = {
+							type = scope:obligation.subject_contract_type
+							level = scope:obligation
+						}
+					}
+				}
+			}
+		}
+
+		# If there's a diarch involved, and they called in their change, that gets flagged.
+		diarch_changed_own_contract_effect = yes
+
+		# KEHILLAH CHANGE 1 of 2: a Kehillah's petition re-reads its charter the
+		# next day, when the obligation writes above have committed, so the Laws
+		# panel, the pillars and the terms kept for the successor follow the
+		# contract at once (kehillah_charter_revision.0001). The quiet marker
+		# stops "A Charter Revised" repeating vanilla's own notice.
+		hidden_effect = {
+			scope:puppet_or_actor = {
+				if = {
+					limit = { government_has_flag = government_is_kehillah }
+					primary_title ?= {
+						set_variable = { name = kehillah_charter_petition_quiet value = yes days = 5 }
+					}
+					trigger_event = { id = kehillah_charter_revision.0001 days = 1 }
+				}
+			}
+		}
+	}
+
+	on_decline = {
+		# Activate cooldown - You may only ask for it to be changed every so often (this mostly exists for MP, since you cannot send it to the AI unless they accept)
+		hidden_effect = {
+			scope:puppet_or_actor = {
+				set_variable = {
+					name = tributary_modify_contract_cooldown
+					value = yes
+					years = tributary_modify_contract_cooldown_value
+				}
+			}
+		}
+	}
+
+	# Send Options
+	# Hook
+	send_option = {
+		is_valid = {
+			scope:puppet_or_actor = {
+				has_usable_hook = scope:recipient
+			}
+		}
+		flag = hook
+		localization = SCHEME_HOOK
+	}
+	send_option = {
+		is_shown = {
+			scope:puppet_or_actor = { is_diarch_of_target = scope:recipient }
+			scope:recipient = { has_diarchy_parameter = diarch_gets_a_free_change_on_vassal_contract }
+		}
+		is_valid = {
+			scope:puppet_or_actor = {
+				trigger_if = {
+					limit = { has_variable_list = diarch_contract_rights_used_list }
+					NOT = {
+						is_target_in_variable_list = {
+							name = diarch_contract_rights_used_list
+							target = scope:recipient
+						}
+					}
+				}
+			}
+			scope:recipient = { has_diarchy_active_parameter = diarch_gets_a_free_change_on_vassal_contract }
+		}
+		flag = diarch
+		localization = CALL_IN_DIARCH_RIGHTS
+	}
+	send_option = {
+		is_shown = {
+			scope:actor = {
+				government_has_flag = government_is_merchant
+			}
+		}
+		is_valid = {
+			scope:actor = {
+
+			}
+		}
+		flag = gold
+		localization = REQUEST_CONTRACT_CHANGE_GOLD
+	}
+	should_use_extra_icon = {
+		scope:puppet_or_actor = { has_usable_hook = scope:recipient }
+	}
+	extra_icon = "gfx/interface/icons/character_interactions/hook_icon.dds"
+	send_options_exclusive = no
+
+	ai_accept = {
+		base = -25
+
+		# Opinion Factor
+		opinion_modifier = {
+			trigger = { NOT = { scope:actor = { government_has_flag = government_is_merchant } } }
+			who = scope:recipient
+			opinion_target = scope:puppet_or_actor
+			multiplier = 1
+			desc = AI_OPINION_REASON
+		}
+
+		opinion_modifier = {
+			trigger = { scope:actor = { government_has_flag = government_is_merchant } }
+			who = scope:recipient
+			opinion_target = scope:actor
+			multiplier = 0.75
+			desc = AI_OPINION_REASON
+		}
+
+		modifier = {
+			add = {
+				add = scope:new_value
+				multiply = -20 #Overlord favoring options have a negative score
+				if = { # the Chinese Emperor cares less since they get tribute through missions as well
+					limit = {
+						scope:new_value < 0
+						scope:puppet_or_actor = {
+							OR = {
+								has_subject_contract_group = tributary_celestial
+								has_subject_contract_group = tributary_hegemonic
+							}
+						}
+					}
+					multiply = 0.5
+				}
+				if = { # For merchants, it is a bit rougher making a difference, to see if we can force them to use gold
+					limit = {
+						scope:actor = {
+							has_subject_contract_group = tributary_merchant
+						}
+					}
+					multiply = 3
+				}
+			}
+			desc = AI_CONTRACT_BALANCE
+		}
+		modifier = {
+			scope:gold = yes
+			add = 20
+			desc = AI_GOLD_BALANCE
+		}
+
+		modifier = {
+			add = 15
+			desc = exclusive_contracts_perk_acceptance
+			scope:actor = {
+				government_has_flag = government_is_merchant
+				has_perk = forced_vassalage_perk
+			}
+		}
+
+		# KEHILLAH CHANGE 2 of 2: a community's petition also weighs the lord's
+		# outlook on the Jews (kehillah_outlook_band_value) and the Shtadlan who
+		# carries it. Every line needs a Kehillah petitioner, so no other
+		# tributary's breakdown changes.
+		modifier = {
+			add = kehillah_charter_petition_outlook_protective_accept
+			desc = kehillah_charter_petition_accept_outlook_protective
+			scope:puppet_or_actor = { government_has_flag = government_is_kehillah }
+			scope:recipient = { kehillah_outlook_band_value >= 2 }
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_well_disposed_accept
+			desc = kehillah_charter_petition_accept_outlook_well_disposed
+			scope:puppet_or_actor = { government_has_flag = government_is_kehillah }
+			scope:recipient = { kehillah_outlook_band_value = 1 }
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_cold_accept
+			desc = kehillah_charter_petition_accept_outlook_cold
+			scope:puppet_or_actor = { government_has_flag = government_is_kehillah }
+			scope:recipient = { kehillah_outlook_band_value = -1 }
+		}
+		modifier = {
+			add = kehillah_charter_petition_outlook_hostile_accept
+			desc = kehillah_charter_petition_accept_outlook_hostile
+			scope:puppet_or_actor = { government_has_flag = government_is_kehillah }
+			scope:recipient = { kehillah_outlook_band_value <= -2 }
+		}
+		modifier = {
+			add = scope:puppet_or_actor.kehillah_charter_petition_shtadlan_accept_value
+			desc = kehillah_charter_petition_accept_shtadlan
+			scope:puppet_or_actor = {
+				government_has_flag = government_is_kehillah
+				any_councillor = { has_council_position = councillor_chancellor }
+				NOT = { kehillah_charter_petition_shtadlan_accept_value = 0 }
+			}
+		}
+		modifier = {
+			add = kehillah_charter_petition_shtadlan_task_accept
+			desc = kehillah_charter_petition_accept_shtadlan_task
+			scope:puppet_or_actor = {
+				government_has_flag = government_is_kehillah
+				any_councillor = {
+					has_council_position = councillor_chancellor
+					is_performing_council_task = task_kehillah_petition_host
+				}
+			}
+		}
+	}
+}
