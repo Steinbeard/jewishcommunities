@@ -199,3 +199,20 @@ follow-ups. This section supersedes the "Also" bullet about a better-terms line 
 2. `event kehillah_debug.40`: `error.log` gains no `kh_business_remainder` or `ke_tax` lines; the
    message "A Loan Repaid" arrives; Greatness still rises.
 3. The roll row reads "Located in <place>" in full, with "Due <date>" beside it.
+
+## 9. Playtest pass 12 (Fustat 1178), 2026-12-19
+
+**Status:** BUILT UNATTENDED 2026-12-19, source-read only.
+
+- **Blank amounts.** Vanilla's Loan Gold texts name no sum: "a Loan of", then the gold icon and
+  the word. That read as a missing number. Loan Gold now has its own description and option
+  texts with the principal in them, and its own wording for the two "short of gold" conditions.
+- **Where it sits.** `common_interaction = yes`, as vanilla's, so it is in the main list.
+- **Who may borrow (not changed; a design choice).** A ruler in range who is in debt (−25 or
+  less), or has the warlike AI personality, no Treasury, a war chest not yet full, and is at
+  peace, or has a builder AI personality, no Treasury, and less than about a year's income in
+  hand. Nothing in this mod excludes the host. A host with gold in hand and neither personality,
+  or with a Treasury, is not a borrower under vanilla's rules. Options:
+  1. the host and his liege may always borrow when they hold less than the principal;
+  2. drop the personality tests, so any ruler in range short of a year's income may borrow;
+  3. admit rulers with a Treasury, testing the Treasury where vanilla tests gold.
