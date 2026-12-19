@@ -297,3 +297,16 @@ One boot; no load errors from the new override and replace-loc files; `error.log
 | Bet Din with 12 guests | "What the facts proved" and "From the benches" on each standard case; record lines fit; close shows a size beside each sentence and the option only the pending penalty; baseline 735.5 to 729.5; "Failed Intent Justice" after a failed docket; 0 errors. **Open:** the Dowry case keeps the old layout; "Judah's father" of a man; a litigant named "Rav"; "the The First Case". |
 | Attack (lost) | Losses shown as sizes and correct (Stability -176, Prosperity -220, Greatness -22, purse -148); burial and final summary match; no Contribute Gold errors. **Open:** "In the Attack's Wake" still denies the barred gates and credits chest-paid watchmen; Contribute Gold and "Pay 20 gold" took no gold; a rebuild appeal is opened for the player without notice, so the decision reads "We already have an appeal open"; "the community chest is nearly empty" at 2,322; "The synagogue and its school first" with the synagogue unharmed. |
 | Other | Nagid yearly errors (`kehillah_nagid_effects.txt:171,172,407,664-667,826`); two sons both named "Zecharya ben Isaac HaLevi"; "A Letter in the Scroll": the tester read the chest option's "You lose 25" as the purse; the script charges the chest (`remove_treasury_or_gold`), and earlier passes measured it. |
+
+## Pass 8: follow-ups run live; the attack played twice with a normal chest (19 Dec, after midnight)
+
+Two boots; no load errors from the vanilla script-value override or the gui edits; `error.log` live.
+
+| Area | Result |
+|---|---|
+| Lending | **PASS, ready.** "will owe you 430" in the window, the toast and the roll; repayment +430 exactly; 0 errors; "Loan Repaid" toast and "A Loan Repaid" message; roll row unclipped with "Due 30 September, 1068"; interest-free owed equals the principal. |
+| Charter petition | **PASS.** Disabled on day one with its reason; charges the chest 30; every acceptance line numbered and summing; the panel shows the new terms. |
+| Succession | Death screen and toasts right; the successor's letter has its Tribute line; the baseline fell 10 (successor was the Dayyan; the earlier -130 was the Shtadlan's seat emptying). **Open:** the charter letter ends at the Tribute line, with no closing sentence or outlook footer; after succession the tab shows "Title lost to Mishael: Not part of my Dynasty" under the named-successor line; the Domain tab's "Living under ..." line goes blank. |
+| Attack, full defence | **Lost.** Every action used and 25 contributions (94 of a 185 chest): Held 70 against Struck 25 at the gates, then one "+50 toward Quarter struck" and "Quarter Struck". Texts afterwards matched what was done. Plunder 5. |
+| Attack, no defence | Plunder 96 of 219 (44%), purse untouched; Stability 753 to 449, Affluence 487 to 169. Appeal message and lock text right. **Open:** "The Quarter Is Ready: The watch is posted" fired with nothing done; "Redeem the captives" charged the purse; "A Captive to Redeem" then asked the community to ransom its own courtier as a neighbour; red "(!) You can take up this Personal Tenet". |
+| Other | `Duplicate localization key 'KEHILLAH_LEARNING_AT'`; `kehillah_yeshiva.0340.b.tt` data error (1,117 on hover); missing loc at `kehillah_mutual_aid_events.txt:176`. |
