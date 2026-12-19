@@ -228,8 +228,8 @@ kehillah_bet_din.0414 = {
 		desc = kehillah_din_argument_panel_lead
 
 		first_valid = {
-			triggered_desc = { trigger = { involved_activity.var:kehillah_bet_din_case41_direction = 1 } desc = kehillah_bet_din.0414.outcome_1 }
-			triggered_desc = { trigger = { involved_activity.var:kehillah_bet_din_case41_direction = 2 } desc = kehillah_bet_din.0414.outcome_2 }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_bet_din_case41_direction ?= 1 } desc = kehillah_bet_din.0414.outcome_1 }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_bet_din_case41_direction ?= 2 } desc = kehillah_bet_din.0414.outcome_2 }
 			desc = kehillah_bet_din.0414.outcome_3
 		}
 		first_valid = {
@@ -245,19 +245,22 @@ kehillah_bet_din.0414 = {
 	lower_right_portrait = { character = scope:kbd_litigant_b animation = disapproval }
 	trigger = { exists = involved_activity involved_activity.var:kehillah_din_case = 41 }
 	immediate = {
+		# 2026-12-18: hidden. The "has happened" list of an immediate block is built
+		# before the block runs, so it named a ruling from unset variables.
+		hidden_effect = {
 		kehillah_din_count_argument_panel_effect = { CASE = 41 FACT = shop_use_allowed }
 		# The hidden fact changes the risk of the first and third rulings.
 		# The investigation remains the dependable, costlier middle course.
 		if = {
-			limit = { involved_activity.var:kehillah_din_case41_shop_use_allowed = 1 involved_activity.var:kehillah_bet_din_case41_direction = 1 }
+			limit = { involved_activity.var:kehillah_din_case41_shop_use_allowed = 1 involved_activity.var:kehillah_bet_din_case41_direction ?= 1 }
 			involved_activity = { change_variable = { name = kehillah_bet_din_tally subtract = 6 } }
 		}
 		else_if = {
-			limit = { involved_activity.var:kehillah_din_case41_shop_use_allowed = 0 involved_activity.var:kehillah_bet_din_case41_direction = 3 }
+			limit = { involved_activity.var:kehillah_din_case41_shop_use_allowed = 0 involved_activity.var:kehillah_bet_din_case41_direction ?= 3 }
 			involved_activity = { change_variable = { name = kehillah_bet_din_tally subtract = 2 } }
 		}
 		if = {
-			limit = { involved_activity.var:kehillah_bet_din_case41_direction = 3 }
+			limit = { involved_activity.var:kehillah_bet_din_case41_direction ?= 3 }
 			involved_activity = { change_variable = { name = kehillah_bet_din_tally subtract = 3 } }
 		}
 		if = {
@@ -277,12 +280,12 @@ kehillah_bet_din.0414 = {
 			kehillah_bet_din_record_case_result_effect = { SCORE = -1 CASE = 41 TIER = poor TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
 		}
 		if = {
-			limit = { involved_activity.var:kehillah_bet_din_case41_direction = 1 }
+			limit = { involved_activity.var:kehillah_bet_din_case41_direction ?= 1 }
 			involved_activity.var:kehillah_bet_din_convening_title = { change_variable = { name = kehillah_var_stability subtract = 8 } }
 			custom_tooltip = kehillah_din_case41_one_tt
 		}
 		else_if = {
-			limit = { involved_activity.var:kehillah_bet_din_case41_direction = 2 }
+			limit = { involved_activity.var:kehillah_bet_din_case41_direction ?= 2 }
 			involved_activity.var:kehillah_bet_din_convening_title = { change_variable = { name = kehillah_var_stability subtract = 4 } }
 			custom_tooltip = kehillah_din_case41_two_tt
 		}
@@ -291,8 +294,16 @@ kehillah_bet_din.0414 = {
 			custom_tooltip = kehillah_din_case41_three_tt
 		}
 		kehillah_din_case_party_response_effect = { DIRECTION = kehillah_bet_din_case41_direction }
+		}
 	}
-	option = { name = kehillah_din_record ai_chance = { base = 30 } }
+	option = {
+		name = kehillah_din_record
+		# 2026-12-18: the ruling's cost, read here after immediate has run.
+		if = { limit = { involved_activity.var:kehillah_bet_din_case41_direction ?= 1 } custom_tooltip = kehillah_din_case41_one_tt }
+		else_if = { limit = { involved_activity.var:kehillah_bet_din_case41_direction ?= 2 } custom_tooltip = kehillah_din_case41_two_tt }
+		else = { custom_tooltip = kehillah_din_case41_three_tt }
+		ai_chance = { base = 30 }
+	}
 	after = { kehillah_din_clear_argument_case_effect = yes kehillah_bet_din_advance_docket_effect = yes }
 }
 

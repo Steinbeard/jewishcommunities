@@ -418,7 +418,13 @@ kehillah_din_bench_case_effect = {
 		set_variable = { name = kehillah_din_bench_tally value = var:kehillah_din_bench_judges }
 		change_variable = { name = kehillah_din_bench_tally multiply = kehillah_din_bench_judge_tally }
 		if = {
-			limit = { var:kehillah_din_bench_judges >= 3 }
+			limit = {
+				trigger_if = {
+					limit = { has_variable = kehillah_din_bench_judges }
+					var:kehillah_din_bench_judges >= 3
+				}
+				trigger_else = { always = no }
+			}
 			change_variable = { name = kehillah_din_bench_tally add = kehillah_din_bench_full_tally }
 		}
 	}
@@ -552,6 +558,9 @@ kehillah_din_bench_order_effect = {
 # from the generated kehillah_din_bench_<seder>_effect). The first five are
 # shown, each with a mask of the judges who have mastered it: 1 the Av Beit
 # Din, 2 the second judge, 4 the third.
+# 2026-12-18: the count is read with ?=. The case's opening event calls this
+# from immediate, and its tooltip is built before set_variable has run, so a
+# bare read logged "Failed to fetch variable" five times for every work.
 kehillah_din_bench_add_effect = {
 	scope:kds_activity = {
 		change_variable = { name = kehillah_din_bench_count add = 1 }
@@ -580,27 +589,27 @@ kehillah_din_bench_add_effect = {
 	}
 	scope:kds_activity = {
 		if = {
-			limit = { var:kehillah_din_bench_count = 1 }
+			limit = { var:kehillah_din_bench_count ?= 1 }
 			set_variable = { name = kehillah_din_bench_work_1 value = flag:$WORK$ }
 			set_variable = { name = kehillah_din_bench_1_knowers value = var:kehillah_din_bench_mask }
 		}
 		else_if = {
-			limit = { var:kehillah_din_bench_count = 2 }
+			limit = { var:kehillah_din_bench_count ?= 2 }
 			set_variable = { name = kehillah_din_bench_work_2 value = flag:$WORK$ }
 			set_variable = { name = kehillah_din_bench_2_knowers value = var:kehillah_din_bench_mask }
 		}
 		else_if = {
-			limit = { var:kehillah_din_bench_count = 3 }
+			limit = { var:kehillah_din_bench_count ?= 3 }
 			set_variable = { name = kehillah_din_bench_work_3 value = flag:$WORK$ }
 			set_variable = { name = kehillah_din_bench_3_knowers value = var:kehillah_din_bench_mask }
 		}
 		else_if = {
-			limit = { var:kehillah_din_bench_count = 4 }
+			limit = { var:kehillah_din_bench_count ?= 4 }
 			set_variable = { name = kehillah_din_bench_work_4 value = flag:$WORK$ }
 			set_variable = { name = kehillah_din_bench_4_knowers value = var:kehillah_din_bench_mask }
 		}
 		else_if = {
-			limit = { var:kehillah_din_bench_count = 5 }
+			limit = { var:kehillah_din_bench_count ?= 5 }
 			set_variable = { name = kehillah_din_bench_work_5 value = flag:$WORK$ }
 			set_variable = { name = kehillah_din_bench_5_knowers value = var:kehillah_din_bench_mask }
 		}

@@ -7,6 +7,13 @@ kehillah_din_choose_argument_effect = {
 		limit = { has_variable = kehillah_bet_din_lay_seat }
 		custom_tooltip = kehillah_din_factor_lay_judge_tt
 	}
+	# 2026-12-18: the Dayyan's Prepare the Bet Din task was added to the chance
+	# (kehillah_bet_din_prepared_bonus_value) but never listed, so the odds
+	# shown stood up to 10 points above the listed factors.
+	if = {
+		limit = { kehillah_bet_din_prepared_bonus_value > 0 }
+		custom_tooltip = kehillah_din_factor_prepared_tt
+	}
 	set_variable = { name = kehillah_din_argument_tmp value = kehillah_din_argument_$LETTER$_chance_value }
 	involved_activity = {
 		set_variable = { name = kehillah_din_argument_seat value = $SEAT$ }
@@ -151,9 +158,12 @@ kehillah_din_count_argument_panel_effect = {
 		set_variable = { name = kehillah_bet_din_tally value = var:kehillah_din_panel_winning_weight }
 		# A well-supported ruling on the facts is worth more than a cautious
 		# investigation. Investigation preserves options but delays relief.
-		if = { limit = { var:kehillah_din_panel_winner = 1 var:kehillah_din_case$CASE$_$FACT$ = 0 } change_variable = { name = kehillah_bet_din_tally add = 12 } }
-		if = { limit = { var:kehillah_din_panel_winner = 3 var:kehillah_din_case$CASE$_$FACT$ = 1 } change_variable = { name = kehillah_bet_din_tally add = 12 } }
-		if = { limit = { var:kehillah_din_panel_winner = 2 } change_variable = { name = kehillah_bet_din_tally subtract = 4 } }
+		# 2026-12-18: ?= here and has_variable in the comparison below. The
+		# ruling event calls this from immediate, whose tooltip is built before
+		# the set_variable lines above have run; bare reads were logged.
+		if = { limit = { var:kehillah_din_panel_winner ?= 1 var:kehillah_din_case$CASE$_$FACT$ ?= 0 } change_variable = { name = kehillah_bet_din_tally add = 12 } }
+		if = { limit = { var:kehillah_din_panel_winner ?= 3 var:kehillah_din_case$CASE$_$FACT$ ?= 1 } change_variable = { name = kehillah_bet_din_tally add = 12 } }
+		if = { limit = { var:kehillah_din_panel_winner ?= 2 } change_variable = { name = kehillah_bet_din_tally subtract = 4 } }
 	}
 	set_variable = { name = kehillah_din_panel_display_1_position value = involved_activity.var:kehillah_din_vote_1_position }
 	set_variable = { name = kehillah_din_panel_display_2_position value = involved_activity.var:kehillah_din_vote_2_position }
@@ -179,11 +189,20 @@ kehillah_din_count_argument_seat_effect = {
 kehillah_din_compare_argument_position_effect = {
 	if = {
 		limit = {
-			OR = {
-				var:kehillah_din_panel_$POSITION$_weight > var:kehillah_din_panel_winning_weight
-				AND = { var:kehillah_din_panel_$POSITION$_weight = var:kehillah_din_panel_winning_weight var:kehillah_din_panel_$POSITION$_votes > var:kehillah_din_panel_winning_votes }
-				AND = { var:kehillah_din_panel_$POSITION$_weight = var:kehillah_din_panel_winning_weight var:kehillah_din_panel_$POSITION$_votes = var:kehillah_din_panel_winning_votes var:kehillah_din_vote_1_position = $POSITION$ }
+			trigger_if = {
+				limit = {
+					has_variable = kehillah_din_panel_$POSITION$_weight
+					has_variable = kehillah_din_panel_$POSITION$_votes
+					has_variable = kehillah_din_panel_winning_weight
+					has_variable = kehillah_din_panel_winning_votes
+				}
+				OR = {
+					var:kehillah_din_panel_$POSITION$_weight > var:kehillah_din_panel_winning_weight
+					AND = { var:kehillah_din_panel_$POSITION$_weight = var:kehillah_din_panel_winning_weight var:kehillah_din_panel_$POSITION$_votes > var:kehillah_din_panel_winning_votes }
+					AND = { var:kehillah_din_panel_$POSITION$_weight = var:kehillah_din_panel_winning_weight var:kehillah_din_panel_$POSITION$_votes = var:kehillah_din_panel_winning_votes var:kehillah_din_vote_1_position ?= $POSITION$ }
+				}
 			}
+			trigger_else = { always = no }
 		}
 		set_variable = { name = kehillah_din_panel_winner value = $POSITION$ }
 		set_variable = { name = kehillah_din_panel_winning_weight value = var:kehillah_din_panel_$POSITION$_weight }
