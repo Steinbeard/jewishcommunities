@@ -46,7 +46,12 @@ class ArrivalContracts(unittest.TestCase):
         for role in arrival.emp.ROLES:
             pos = role['position']
             self.assertEqual(text.count(f'can_be_employed_as = {pos} '), 2)
-            self.assertEqual(text.count(f'NOT = {{ employs_court_position = {pos} }}'), 2)
+            # Twice in the option triggers (2026-12-19: the offer reads the stored
+            # ranking and the vacancy, not the whole candidate trigger), twice
+            # where the post is given.
+            self.assertEqual(text.count(f'NOT = {{ employs_court_position = {pos} }}'), 4)
+            self.assertNotIn(f'kehillah_arrival_{role["id"]}_candidate_trigger', text)
+        self.assertNotIn('kehillah_arrival_job_3', text)
         # Never expose every ineligible role as an unavailable event option.
         self.assertEqual(text.count('show_as_unavailable'), 1)
 
@@ -88,11 +93,16 @@ class ArrivalContracts(unittest.TestCase):
         text = read('events/kehillah_arrival_events.txt')
         options = text.split(' option = {')[1:]
         for option in options:
+            # An event's last option runs to the end of that event only.
+            option = option.split('\n}\n')[0]
             for effect in ('kehillah_arrival_admit_effect = yes', 'appoint_court_position = {'):
                 if effect in option:
                     self.assertLess(option.index('hidden_effect = {'), option.index(effect))
+        # Since 2026-12-18 admission runs once, in hidden event .10; every
+        # option that previews it fires that event.
         self.assertEqual(text.count('kehillah_arrival_admit_tt_effect = yes'),
-                         text.count('kehillah_arrival_admit_effect = yes'))
+                         text.count('trigger_event = kehillah_arrival.10'))
+        self.assertEqual(text.count('kehillah_arrival_admit_effect = yes'), 1)
 
     def test_the_newcomer_survives_the_move(self):
         # 2026-12-18: the household refresh repointed kh_note_head, so the

@@ -395,18 +395,110 @@ kehillah_sermon.0010 = {
 # ---------------------------------------------------------------------
 # .0020 -- neighbours: a quarrel brought to the leader.
 # ---------------------------------------------------------------------
+# 2026-12-19 (15-year test): "a dyer and a tanner who have not spoken since
+# the matter of the stream" came twice, word for word, with no names and no
+# portraits. The two are now courtiers of the community, in the portraits
+# and named; men who hold a trade post are preferred; and what lies between
+# them is one of three matters (a market pitch only if both hold a trade
+# post). With fewer than two such men the scene does not fire.
+# Scope: a courtier of root. He can be one of the two.
+scripted_trigger kehillah_sermon_quarreller_trigger = {
+	is_adult = yes
+	is_male = yes
+	is_ai = yes
+	is_imprisoned = no
+	NOT = { has_trait = incapable }
+	NOT = { is_close_family_of = root }
+	NOT = { is_councillor_of = root }
+	NOT = { kehillah_holds_communal_office_trigger = yes }
+}
+
 kehillah_sermon.0020 = {
 	type = character_event
 	title = kehillah_sermon.0020.t
-	desc = kehillah_sermon.0020.desc
+	desc = {
+		desc = kehillah_sermon.0020.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kh_quarrel_matter ?= flag:stall }
+				desc = kehillah_sermon.0020.desc_stall
+			}
+			triggered_desc = {
+				trigger = { scope:kh_quarrel_matter ?= flag:wall }
+				desc = kehillah_sermon.0020.desc_wall
+			}
+			desc = kehillah_sermon.0020.desc_loan
+		}
+		desc = kehillah_sermon.0020.desc_end
+	}
 	theme = learning
 	left_portrait = {
-		character = root
-		animation = personality_honorable
+		character = scope:kh_quarrel_first
+		animation = disapproval
 	}
+	right_portrait = {
+		character = scope:kh_quarrel_second
+		animation = stress
+	}
+	lower_left_portrait = { character = root }
 	trigger = {
 		is_ai = no
 		government_has_flag = government_is_kehillah
+		any_courtier = {
+			kehillah_sermon_quarreller_trigger = yes
+			save_temporary_scope_as = kh_quarrel_a
+			root = {
+				any_courtier = {
+					kehillah_sermon_quarreller_trigger = yes
+					NOT = { this = scope:kh_quarrel_a }
+					NOT = { is_close_family_of = scope:kh_quarrel_a }
+				}
+			}
+		}
+	}
+
+	immediate = {
+		random_courtier = {
+			limit = {
+				kehillah_sermon_quarreller_trigger = yes
+				save_temporary_scope_as = kh_quarrel_a
+				root = {
+					any_courtier = {
+						kehillah_sermon_quarreller_trigger = yes
+						NOT = { this = scope:kh_quarrel_a }
+						NOT = { is_close_family_of = scope:kh_quarrel_a }
+					}
+				}
+			}
+			weight = {
+				base = 1
+				modifier = { add = 20 kehillah_has_business_position_trigger = yes }
+			}
+			save_scope_as = kh_quarrel_first
+		}
+		random_courtier = {
+			limit = {
+				kehillah_sermon_quarreller_trigger = yes
+				NOT = { this = scope:kh_quarrel_first }
+				NOT = { is_close_family_of = scope:kh_quarrel_first }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 20 kehillah_has_business_position_trigger = yes }
+			}
+			save_scope_as = kh_quarrel_second
+		}
+		random_list = {
+			2 = {
+				trigger = {
+					scope:kh_quarrel_first = { kehillah_has_business_position_trigger = yes }
+					scope:kh_quarrel_second = { kehillah_has_business_position_trigger = yes }
+				}
+				save_scope_value_as = { name = kh_quarrel_matter value = flag:stall }
+			}
+			1 = { save_scope_value_as = { name = kh_quarrel_matter value = flag:wall } }
+			1 = { save_scope_value_as = { name = kh_quarrel_matter value = flag:loan } }
+		}
 	}
 
 	# Sit with them and hear each out.
@@ -414,6 +506,8 @@ kehillah_sermon.0020 = {
 		name = kehillah_sermon.0020.a
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sermon_aftermath_arbiter_stability }
 		add_stress = minor_stress_gain
+		scope:kh_quarrel_first = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		scope:kh_quarrel_second = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 		ai_chance = { base = 50 }
 	}
 	# Bind them to the community's court.

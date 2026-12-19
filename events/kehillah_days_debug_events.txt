@@ -1,0 +1,119 @@
+﻿# Console only. Use on a player Kehillah leader, then read debug.log.
+# The everyday events themselves fire from the console by id:
+#   event kehillah_days.0001 ... event kehillah_days.0022
+# (the console ignores an event's trigger, so its people may be missing).
+#
+#   event kehillah_days_debug.1   forget every cooldown, every "seen" mark and
+#                                 every stored outcome (seat, scroll)
+#   event kehillah_days_debug.2   make the community ten years into the draw
+#                                 and the Shochet settled in his post, so
+#                                 .0001, .0014 and .0017 are eligible
+#   event kehillah_days_debug.3   log what the draw remembers
+#   event kehillah_days_debug.4   run the draw now (the real on_action, with
+#                                 triggers, cooldowns and weights)
+#   event kehillah_days_debug.5   mark a random adult male courtier as newly
+#                                 arrived, for .0022 and the householder
+#                                 audience's newcomer line
+namespace = kehillah_days_debug
+
+kehillah_days_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_days_debug_reset_effect = yes
+		debug_log = "DAYS reset: cooldowns, seen marks, seat and scroll memory cleared"
+	}
+}
+
+kehillah_days_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title ?= {
+			set_variable = { name = kehillah_days_since_year value = { value = current_year subtract = 10 } }
+		}
+		every_court_position_holder = {
+			type = shochet_kehillah_position
+			set_variable = { name = kehillah_days_shochet_seen value = yes }
+			if = { limit = { has_variable = kehillah_days_shochet_new } remove_variable = kehillah_days_shochet_new }
+		}
+		debug_log = "DAYS aged: ten years into the draw; the Shochet is settled"
+	}
+}
+
+kehillah_days_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_days_years_trigger = { YEARS = 0 } }
+			save_scope_value_as = { name = kh_days_dbg_years value = kehillah_days_years_value }
+			debug_log_scopes = yes
+			debug_log = "DAYS years into the draw: see kh_days_dbg_years above"
+		}
+		else = { debug_log = "DAYS years into the draw: not started (no pulse yet)" }
+		if = {
+			limit = { primary_title ?= { has_variable = kehillah_days_seat_holder } }
+			primary_title.var:kehillah_days_seat_holder = { save_scope_as = kh_days_dbg_seat }
+			debug_log = "DAYS seat by the ark: held by [kh_days_dbg_seat.GetFirstName]"
+		}
+		else_if = {
+			limit = { primary_title ?= { has_variable = kehillah_days_seat_sold } }
+			debug_log = "DAYS seat by the ark: sold for the chest"
+		}
+		else = { debug_log = "DAYS seat by the ark: free" }
+		if = {
+			limit = { primary_title ?= { has_variable = kehillah_days_scroll_sheet_new } }
+			debug_log = "DAYS scroll: a sheet was replaced; no fault for now"
+		}
+		else = { debug_log = "DAYS scroll: a fault may be found" }
+		if = {
+			limit = {
+				any_court_position_holder = {
+					type = shochet_kehillah_position
+					has_variable = kehillah_days_shochet_seen
+					NOT = { has_variable = kehillah_days_shochet_new }
+				}
+			}
+			debug_log = "DAYS Shochet: settled in his post"
+		}
+		else = { debug_log = "DAYS Shochet: none, or new to his post" }
+		if = {
+			limit = { primary_title ?= { has_variable = kehillah_budget_last_chest } }
+			debug_log = "DAYS budget: the chest at the last review is stored"
+		}
+		else = { debug_log = "DAYS budget: no review stored yet" }
+	}
+}
+
+kehillah_days_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_days_bookkeeping_effect = yes
+		trigger_event = { on_action = kehillah_days_draw }
+		debug_log = "DAYS draw run"
+	}
+}
+
+kehillah_days_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_courtier = {
+			limit = {
+				is_male = yes
+				is_adult = yes
+				is_ai = yes
+				NOT = { is_councillor_of = root }
+			}
+			add_character_flag = { flag = kehillah_recent_arrival years = 1 }
+			save_scope_as = kh_days_dbg_new
+		}
+		if = {
+			limit = { exists = scope:kh_days_dbg_new }
+			debug_log = "DAYS newcomer marked: [kh_days_dbg_new.GetFirstName]"
+		}
+		else = { debug_log = "DAYS newcomer: no adult male courtier to mark" }
+	}
+}

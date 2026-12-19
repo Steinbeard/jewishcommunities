@@ -371,6 +371,51 @@ kehillah_aid_complete_effect = {
 			limit = { is_imprisoned = yes }
 			release_from_prison = yes
 		}
+		# 2026-12-19 (15-year test: seven captives redeemed, each still shown as
+		# "Follower of Boss Hereward" or "Courtier of Strategos Theodoulos").
+		# Release only opens the cell: a captive who sat in his captor's own
+		# court, or had no court and was lodged there, stayed his captor's man.
+		# One with a community goes back to it. One without takes to the road
+		# where he was held, as a wanderer: the patron may then settle him
+		# (kehillah_mutual_aid.0003), or a community takes him in later.
+		if = {
+			limit = {
+				is_ruler = no
+				is_imprisoned = no
+				exists = scope:kehillah_aid_captor
+				OR = {
+					employer ?= scope:kehillah_aid_captor
+					court_owner ?= scope:kehillah_aid_captor
+					host ?= scope:kehillah_aid_captor
+				}
+			}
+			save_scope_as = kehillah_aid_freed
+			if = {
+				limit = {
+					exists = scope:kehillah_aid_grateful_title.holder
+					scope:kehillah_aid_grateful_title.holder = {
+						is_alive = yes
+						government_has_flag = government_is_kehillah
+						NOT = { this = scope:kehillah_aid_captor }
+					}
+				}
+				add_character_flag = kehillah_household_migrating
+				scope:kehillah_aid_grateful_title.holder = { add_courtier = scope:kehillah_aid_freed }
+				remove_character_flag = kehillah_household_migrating
+			}
+			else = {
+				if = {
+					limit = { exists = location }
+					move_to_pool_at = location
+				}
+				else = { move_to_pool = yes }
+				set_variable = { name = kehillah_wanderer value = yes years = 15 }
+				if = {
+					limit = { NOT = { is_target_in_global_variable_list = { name = kehillah_wanderers target = this } } }
+					add_to_global_variable_list = { name = kehillah_wanderers target = this }
+				}
+			}
+		}
 		if = {
 			limit = { exists = scope:kehillah_aid_patron }
 			add_opinion = { target = scope:kehillah_aid_patron modifier = kehillah_aid_redeemer_opinion }

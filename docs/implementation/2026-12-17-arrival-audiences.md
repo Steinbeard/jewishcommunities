@@ -122,3 +122,15 @@ restores the caller's kh_note_head, and admission re-saves the newcomer.
 Aptitude in the option tooltips is now a word, with the calculation on hover.
 The hover text reads the player's kehillah_arrival_candidate variable, so
 refugee audiences now come one at a time. Not yet seen in game.
+
+## 2026-12-19: dead offers; two posts, not three
+
+Supersedes "Up to three suitable vacancies" above. In the 15-year test the post offers were shown
+but could not be clicked in four audiences of five. An option's button is enabled by a second
+evaluation of its trigger (`EventOption.IsValid`), and each offer's trigger ran the whole candidate
+trigger again, with its temporary scopes. The offers now read only the ranking stored in
+`immediate` and whether the post is still empty; the appointment still checks the native rules.
+An audience offers the best post and the next best (`OFFER_VARS` in the generator), so the window
+has at most four options. The cause is inferred from source, not proved in game. The generator
+again reproduces the event file. See
+[the everyday-events doc](../spec/2026-12-19-everyday-events-memory-and-pool.md).
