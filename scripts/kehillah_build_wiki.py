@@ -221,7 +221,7 @@ def main():
             if not (ROOT / source).is_file():
                 raise ValueError(f"Missing evidence file for {article['slug']}: {source}")
     # Never clear arbitrary output paths; refuse unexpected pre-existing contents.
-    allowed = {s + ".html" for s in slugs} | {"assets", "images", ".nojekyll", "build-info.json"}
+    allowed = {s + ".html" for s in slugs} | {"assets", "images", ".nojekyll", "build-info.json", "playtest"}
     if output.exists() and any(p.name not in allowed for p in output.iterdir()):
         raise ValueError("Output contains non-wiki files; choose an empty directory")
     output.mkdir(parents=True, exist_ok=True)
@@ -242,6 +242,11 @@ def main():
         page = render(article, articles, sha, dirty).replace("__SEARCH_INDEX__", index)
         (output / (article["slug"] + ".html")).write_text(page, encoding="utf-8")
     (output / ".nojekyll").write_text("", encoding="utf-8")
+    # 2026-12-19: the internal playtest report (docs/playtest-report) is published beside the wiki
+    # at /playtest/. It is a static page, not an article: not in the nav, the search or the link check.
+    report = ROOT / "docs/playtest-report"
+    if report.is_dir():
+        shutil.copytree(report, output / "playtest", dirs_exist_ok=True)
     info = {"revision": sha, "uncommitted_source": dirty, "editorial_review": REVIEWED, "articles": len(articles), "named_works": len(book_entries)}
     (output / "build-info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     count = validate(output)
