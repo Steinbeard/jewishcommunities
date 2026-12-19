@@ -175,13 +175,32 @@ kehillah_mob.0002 = {
 
 kehillah_mob.0003 = {
 	type = character_event
-	title = kehillah_mob.0003.t
+	# 2026-12-19 (pass 16): Granada's host rose inside the city; no gate was opened to it.
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_crisis_al_granada } }
+				desc = kehillah_mob.0003.t_granada
+			}
+			desc = kehillah_mob.0003.t
+		}
+	}
 	desc = {
-		desc = kehillah_mob.0003.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_crisis_al_granada } }
+				desc = kehillah_mob.0003.desc_granada
+			}
+			desc = kehillah_mob.0003.desc
+		}
 		first_valid = {
 			triggered_desc = {
 				trigger = { primary_title = { has_variable = kehillah_mob_refuge } }
 				desc = kehillah_mob.0003.desc_refuge
+			}
+			triggered_desc = {
+				trigger = { primary_title ?= { has_variable = kehillah_crisis_al_granada } }
+				desc = kehillah_mob.0003.desc_open_granada
 			}
 			desc = kehillah_mob.0003.desc_open
 		}
@@ -335,18 +354,34 @@ kehillah_mob.0003 = {
 		trigger = {
 			has_character_flag = kehillah_granada_marked
 			NOT = { has_character_flag = kehillah_granada_escaped }
+			NOT = { has_character_flag = kehillah_granada_found }
 		}
+		# 2026-12-19 (pass 16): each outcome has its toast, and being found now counts
+		# (kehillah_mob_values.txt, the leader's death chance).
 		random_list = {
 			0 = {
 				modifier = { add = kehillah_granada_flee_chance_value }
 				desc = kehillah_granada_fled
-				custom_tooltip = kehillah_granada_fled_tt
-				add_character_flag = kehillah_granada_escaped
+				send_interface_toast = {
+					type = event_toast_text_and_effect_good
+					title = kehillah_granada_fled
+					desc = kehillah_granada_fled_desc
+					left_icon = root
+					custom_tooltip = kehillah_granada_fled_tt
+					add_character_flag = kehillah_granada_escaped
+				}
 			}
 			0 = {
 				modifier = { add = kehillah_granada_flee_fail_value }
 				desc = kehillah_granada_found
-				custom_tooltip = kehillah_granada_found_tt
+				send_interface_toast = {
+					type = event_toast_text_and_effect_bad
+					title = kehillah_granada_found
+					desc = kehillah_granada_found_desc
+					left_icon = root
+					custom_tooltip = kehillah_granada_found_tt
+					add_character_flag = kehillah_granada_found
+				}
 			}
 		}
 		ai_chance = { base = 60 }

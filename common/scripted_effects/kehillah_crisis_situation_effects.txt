@@ -537,6 +537,22 @@ kehillah_crisis_spared_start_effect = {
      kehillah_mob_end_effect = yes
     }
    }
+   # 2026-12-19 (playtest pass 16): Granada spared before its night. The chain is over: the night
+   # will not come (kehillah_granada.0003 checks night_done), the place is released
+   # (kehillah_granada_chain_reserved_trigger), and Joseph reads "For the Moment, Peace" after the
+   # dispersal scene. A flag and a delayed event only: nothing here ends the situation.
+   scope:kehillah_crisis_phase_title.holder ?= {
+    if = {
+     limit = {
+      kehillah_granada_chain_valid_trigger = yes
+      NOT = { has_character_flag = kehillah_granada_night_done }
+      OR = { has_character_flag = kehillah_granada_scheduled kehillah_crisis_opening_is_trigger = { KEY = vizier } }
+     }
+     add_character_flag = kehillah_granada_night_done
+     trigger_event = { id = kehillah_granada.0004 days = 3 }
+     debug_log = "kehillah_crisis_spared_start_effect: Granada is spared; the chain is closed and kehillah_granada.0004 is queued"
+    }
+   }
    scope:kehillah_crisis_phase_title.holder ?= { kehillah_crisis_resolve_effect = { OUTCOME = 1 } }
   }
   else_if = {

@@ -20,18 +20,22 @@ kehillah_dead_consort_style_death = {
 			has_government = kehillah_government
 		}
 	}
+	# 2026-12-19 (playtest pass 16): at on_death she is still alive, so add_dead_character_flag
+	# logged an error and set nothing (the dead wife then read "Nagid Hannah"). Her husband marks
+	# her a day later, when she is dead; if he died too, the change of leader marks her
+	# (kehillah_flag_dead_past_leaders_effect).
 	effect = {
-		if = {
+		every_spouse = {
 			limit = {
-				any_spouse = {
-					has_government = kehillah_government
-					has_trait = kehillah_rabbi_trait
-				}
+				is_ruler = yes
+				has_government = kehillah_government
 			}
-			add_dead_character_flag = { flag = kehillah_dead_rav_wife_flag years = 1000 }
-		}
-		else = {
-			add_dead_character_flag = { flag = kehillah_dead_parnas_wife_flag years = 1000 }
+			trigger_event = { on_action = kehillah_dead_consort_style_delayed days = 1 }
 		}
 	}
+}
+
+# Scope: a Kehillah leader, the day after his wife died.
+kehillah_dead_consort_style_delayed = {
+	effect = { kehillah_flag_dead_consorts_effect = yes }
 }
