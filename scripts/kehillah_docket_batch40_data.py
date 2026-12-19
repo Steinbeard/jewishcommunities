@@ -11,9 +11,12 @@ def F(n, book, slug, flag, order, title, scene, choices, risks, outcomes,
                 source_tt=f"Mishnah {ref} gives the judges a textual point of reference. It cannot establish {question}.",
                 combo="Have a scholar and steward inspect the disputed evidence together.",
                 combo_tt=f"The judges preserve both parties' interests while checking {question}.",
-                one=f"The immediate ruling costs 8 {pillar.title()} and rests on facts the court has not checked.",
-                two=f"Inquiry costs 4 {pillar.title()} while the court keeps the issue open.",
-                three=f"The quick final settlement costs 2 {pillar.title()} but may be overbroad.",
+                # 2026-12-18 (third pass): one plain effect line for each ruling. The old lines named each
+                # ruling by a stock phrase ("Inquiry ... keeps the issue open") that could contradict the
+                # case's own outcome text. The localization files were edited to match; not re-run.
+                one=f"The court's ruling brings a #N minor penalty#! to {'Affluence' if pillar == 'prosperity' else pillar.title()}.",
+                two=f"The court's ruling brings a #N minor penalty#! to {'Affluence' if pillar == 'prosperity' else pillar.title()}.",
+                three=f"The court's ruling brings a #N minor penalty#! to {'Affluence' if pillar == 'prosperity' else pillar.title()}.",
                 log=f"[CHARACTER.GetTitledFirstName] ruled on [TARGET_CHARACTER.GetFirstName]'s {title.lower()} dispute.",
                 pillar=pillar)
 

@@ -74,14 +74,49 @@ kehillah_bet_din_close_standing_change_value = {
 	}
 }
 
-# The sitting's whole effect on Stability: the standing's change and the
-# waiting cases settled, both Stability baseline terms
-# (kehillah_court_values.txt). The pillar follows its baseline at the next
-# quarterly reckoning; nothing is added to kehillah_var_stability here.
-kehillah_bet_din_close_stability_value = {
+# 2026-12-18 (third pass). The single net line was true of the whole
+# sitting and false of the moment it was read. Each ruling has already
+# settled its cases and moved the standing when the closing screen opens
+# (kehillah_court_record_ruling_effect), so the baseline the player sees
+# there already holds most of the sum; only the closing option's own change
+# is still to come. A failed docket read "Stability: Moderate bonus" and the
+# baseline then fell by the standing lost. The sum is now given as its two
+# terms, each named, and the option shows only what the option does.
+# The pillar follows its baseline at the next quarterly reckoning; nothing
+# is added to kehillah_var_stability here.
+
+# The standing's change over the whole sitting, the option's included, as
+# Stability (kehillah_bd_court_authority_value's rate).
+kehillah_bet_din_close_standing_stability_value = {
 	value = kehillah_bet_din_close_standing_change_value
 	multiply = kehillah_court_authority_stability_per_point
-	add = kehillah_court_session_relief_stability_value
+	round = yes
+}
+
+# The waiting cases this sitting settles, a landmark docket's extra relief
+# included, as Stability (kehillah_bd_court_pressure_value's rate).
+kehillah_bet_din_close_settled_stability_value = {
+	value = kehillah_court_session_relief_stability_value
+	if = {
+		limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_landmark } }
+		add = {
+			value = kehillah_court_relief_landmark
+			max = kehillah_court_pressure_value
+			multiply = kehillah_court_pressure_stability_per_point
+			multiply = -1
+		}
+	}
+	round = yes
+}
+
+# What the closing option itself still changes: the standing a landmark
+# docket gains or a failed one loses, counted from the standing as it is
+# now, and a landmark docket's extra relief. Zero for a strong or adequate
+# docket. Read before the option is taken.
+kehillah_bet_din_close_pending_stability_value = {
+	value = kehillah_bet_din_close_authority_value
+	subtract = kehillah_court_authority_value
+	multiply = kehillah_court_authority_stability_per_point
 	if = {
 		limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_landmark } }
 		add = {

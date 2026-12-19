@@ -38,7 +38,13 @@ kehillah_din_prepare_argument_citations_effect = {
 		save_scope_as = kehillah_din_cite_activity
 		set_variable = { name = kehillah_din_citing_judge value = root }
 	}
-	kehillah_din_case_$CASE$_pick_effect = yes
+	# 2026-12-18 (third pass): hidden. The citation event calls this from
+	# immediate, and the game builds a tooltip for an immediate block before
+	# running it. The pick reads local variables, which do not exist then:
+	# "Failed to fetch variable for 'kehillah_din_best'", once per mastered
+	# work per case. The reads are also guarded where they are made
+	# (kehillah_din_citation_generated_effects.txt).
+	hidden_effect = { kehillah_din_case_$CASE$_pick_effect = yes }
 	kehillah_din_cite_measure_effect = { SLOT = grounded }
 	kehillah_din_cite_measure_effect = { SLOT = innovative }
 	involved_activity = {
@@ -68,6 +74,11 @@ kehillah_din_choose_argument_citation_effect = {
 	# (kehillah_din_prepare_argument_citations_effect), between 10 and 90.
 	custom_tooltip = kehillah_din_cite_factor_argument_tt
 	custom_tooltip = kehillah_din_cite_factor_$SLOT$_tt
+	# 2026-12-18 (third pass): 74 + 19 was shown as 90 with no word on why.
+	if = {
+		limit = { kehillah_din_cite_$SLOT$_uncapped_value > kehillah_din_argument_chance_ceiling }
+		custom_tooltip = kehillah_din_cite_factor_cap_tt
+	}
 	kehillah_din_commentary_tooltip_effect = { SLOT = $SLOT$ }
 	involved_activity = {
 		set_variable = { name = kehillah_din_argument_final_chance value = var:kehillah_din_argument_$SLOT$_chance }

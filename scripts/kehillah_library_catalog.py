@@ -3760,6 +3760,11 @@ def write_citation_files(order, works):
         trig += ["\t}", "}"]
     write(CITE_TRIGGERS, trig)
 
+    def local_gt(left, name):
+        # "left > local_var:name", read only where the local variable exists.
+        return (f"trigger_if = {{ limit = {{ has_local_variable = {name} }} {left} > local_var:{name} }} "
+                "trigger_else = { always = no }")
+
     eff = HEADER + [
         "# The Bet Din docket by order of the Mishnah (2026-11-11). Scope: the citing",
         "# judge; scope:kehillah_din_cite_activity the Bet Din. Fills up to three",
@@ -3796,11 +3801,16 @@ def write_citation_files(order, works):
             # ("Failed to fetch variable for 'kehillah_din_best'", error.log);
             # the plain standing values do not. Its value is saved first and
             # the saved value compared.
+            # 2026-12-18 (third pass): that was not the cause. The error is logged
+            # while the calling event's tooltip is built, when no local variable
+            # exists; it was logged for each work the judge had mastered (the
+            # mastery test before it fails for the rest). Every read of a local
+            # variable now sits behind has_local_variable (local_gt below).
             if f in CITE_WEAKER_WORKS:
                 eff.append(f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_weaker_standing value = {gst} }}")
-                best_test = "scope:kehillah_din_weaker_standing > local_var:kehillah_din_best"
+                best_test = local_gt("scope:kehillah_din_weaker_standing", "kehillah_din_best")
             else:
-                best_test = f"{gst} > local_var:kehillah_din_best"
+                best_test = local_gt(gst, "kehillah_din_best")
             eff += [
                 "\tif = {",
                 f"\t\tlimit = {{ {c} {best_test} }}",
@@ -3814,7 +3824,7 @@ def write_citation_files(order, works):
                 yr = f"kehillah_lib_year_{f}"
                 eff += [
                     "\tif = {",
-                    f"\t\tlimit = {{ {c} {st} <= 4 {yr} > local_var:kehillah_din_newest }}",
+                    f"\t\tlimit = {{ {c} {st} <= 4 {local_gt(yr, 'kehillah_din_newest')} }}",
                     f"\t\tset_local_variable = {{ name = kehillah_din_newest value = {yr} }}",
                     f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_innovative value = flag:{f} }} "
                     f"}}",
@@ -3825,7 +3835,7 @@ def write_citation_files(order, works):
                 if cc:
                     eff += [
                         "\tif = {",
-                        f"\t\tlimit = {{ {c} {cc} {st} > local_var:kehillah_din_conviction }}",
+                        f"\t\tlimit = {{ {c} {cc} {local_gt(st, 'kehillah_din_conviction')} }}",
                         f"\t\tset_local_variable = {{ name = kehillah_din_conviction value = {st} }}",
                         f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_conviction value = flag:{f} }} "
                         f"}}",
