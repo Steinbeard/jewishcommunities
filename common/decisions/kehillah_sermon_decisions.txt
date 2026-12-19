@@ -28,9 +28,17 @@ kehillah_deliver_sermon_decision = {
 		custom_description = {
 			text = kehillah_sermon_year_wait_tt
 			OR = {
-				NOT = { has_variable = kehillah_sermon_year_wait }
+				AND = {
+					NOT = { has_variable = kehillah_sermon_year_wait }
+					NOT = { primary_title = { has_variable = kehillah_sermon_year_wait } }
+				}
 				kehillah_teach_community_active_value = 1
 			}
+			# 2026-12-19 (pass 18): the waits are also kept on the community,
+			# so a new leader does not preach the week after the old one did.
+			# The six months stand in for the decision's own cooldown, which
+			# is on the character.
+			NOT = { primary_title = { has_variable = kehillah_sermon_half_wait } }
 		}
 	}
 	cooldown = { months = 6 }
@@ -38,6 +46,10 @@ kehillah_deliver_sermon_decision = {
 		custom_tooltip = kehillah_deliver_sermon_decision_effect_tt
 		hidden_effect = {
 			set_variable = { name = kehillah_sermon_year_wait value = yes months = 12 }
+			primary_title = {
+				set_variable = { name = kehillah_sermon_year_wait value = yes months = 12 }
+				set_variable = { name = kehillah_sermon_half_wait value = yes months = 6 }
+			}
 			kehillah_sermon_begin_effect = yes
 		}
 	}

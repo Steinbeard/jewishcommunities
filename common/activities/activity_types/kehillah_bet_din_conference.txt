@@ -203,6 +203,12 @@ activity_kehillah_bet_din_conference = {
 		}
 		trigger_else = {
 		NOT = { is_activity_type_on_cooldown = activity_kehillah_bet_din_conference }
+		# 2026-12-19 (pass 18): the wait belongs to the community. The engine's
+		# cooldown is on the character and was lost when the leader died.
+		custom_tooltip = {
+			text = kehillah_convene_bet_din_cooldown_tt
+			kehillah_bet_din_community_rested_trigger = yes
+		}
 		is_imprisoned = no
 		# 2026-11-08, at user request: no sitting is convened while the
 		# community is in crisis. One already under way continues.
@@ -314,6 +320,14 @@ activity_kehillah_bet_din_conference = {
 	# 2026-11-15: hand a stand-in's Sitting to the community leader. Runs
 	# at creation (docs/spec/2026-11-15-ai-hosted-sittings-via-stand-in.md).
 	on_start = {
+		# 2026-12-19 (pass 18): the community's own wait until the next Sitting.
+		scope:host = {
+			if = {
+				limit = { has_variable = kehillah_bet_din_stand_in_for }
+				var:kehillah_bet_din_stand_in_for = { kehillah_bet_din_mark_community_cooldown_effect = yes }
+			}
+			else = { kehillah_bet_din_mark_community_cooldown_effect = yes }
+		}
 		if = {
 			limit = { scope:host = { has_variable = kehillah_bet_din_stand_in_for } }
 			kehillah_bet_din_stand_in_handoff_effect = yes
