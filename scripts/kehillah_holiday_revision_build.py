@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCENES = {
     1: ("seventh_month", (9,)), 2: ("seventh_month", (9,)),
     3: ("passover", (3, 4)), 4: ("passover", (3, 4)),
-    5: ("hanukkah", (11, 12)), 6: ("hanukkah", (11, 12)),
+    5: ("hanukkah", (12,)), 6: ("hanukkah", (12,)),
     7: ("purim", (2, 3)), 8: ("purim", (2, 3)),
     9: ("atonement", (9, 10)), 10: ("atonement", (9, 10)),
     11: ("booths", (9, 10)), 12: ("booths", (9, 10)),
