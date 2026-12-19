@@ -128,3 +128,48 @@ kehillah_bet_din_close_pending_stability_value = {
 	}
 	round = yes
 }
+
+# 2026-12-19. The closing text paired "has risen / has fallen" with the
+# standing's name, and the two measure different things: the first is the
+# number's change over the sitting, the second the band the number ends in.
+# A court that climbed from 10 to 20 "has risen" and "is Ignored"; one that
+# slipped from 40 to 30 "has fallen" and "is Heeded". These give the band
+# (0 Ignored, 1 Heeded, 2 Respected, 3 Revered) at the open and at the
+# close, so the text can say whether the name changed
+# (KehillahBetDinCloseStandingSentence).
+kehillah_bet_din_close_tier_value = {
+	value = 0
+	if = {
+		limit = { kehillah_bet_din_close_authority_value >= kehillah_court_authority_revered }
+		value = 3
+	}
+	else_if = {
+		limit = { kehillah_bet_din_close_authority_value >= kehillah_court_authority_respected }
+		value = 2
+	}
+	else_if = {
+		limit = { kehillah_bet_din_close_authority_value >= kehillah_court_authority_heeded }
+		value = 1
+	}
+}
+# With no record of the opening (a sitting from an older save), the band at
+# the close: the text then says the name did not change.
+kehillah_bet_din_open_tier_value = {
+	value = kehillah_bet_din_close_tier_value
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_authority_at_open }
+		value = 0
+		if = {
+			limit = { involved_activity.var:kehillah_court_authority_at_open >= kehillah_court_authority_revered }
+			value = 3
+		}
+		else_if = {
+			limit = { involved_activity.var:kehillah_court_authority_at_open >= kehillah_court_authority_respected }
+			value = 2
+		}
+		else_if = {
+			limit = { involved_activity.var:kehillah_court_authority_at_open >= kehillah_court_authority_heeded }
+			value = 1
+		}
+	}
+}
