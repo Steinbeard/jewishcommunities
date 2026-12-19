@@ -114,6 +114,15 @@ acceptance factors that [v15](../spec/v15-host-charter.md) §1 left to vanilla.
   Muslim host (`KehillahCharterLabelTribute`, `KehillahCharterNoticeTribute`).
 - **"A Charter Revised"** names the host by title and name, and its term labels match the Laws tab.
 
+## Fifth pass, 2026-12-19 (playtest pass 13; source only)
+
+- **Tribute in the news.** The tribute (jizya) rung is part of `kehillah_charter_terms_signature_value`
+  and of the net-change value, and "A Charter Revised" has a line for it
+  (`KehillahCharterChangeTribute`). The community's own accepted petition stays quiet, as before.
+- **Re-read the next day.** `kehillah_charter_change_reason_effect` (every scripted revision calls
+  it) and the two tribute debug events queue `kehillah_charter_revision.0001` a day later. A
+  change the host makes through vanilla's own window still waits for the quarterly read.
+
 ## Live checks
 
 See the session report; in short: petition and read the Laws panel two days later; kill the
