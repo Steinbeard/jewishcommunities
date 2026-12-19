@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Thirteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in pass 13; pass 10 was a
+Fourteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in pass 13; Toledo 1178 in pass 14; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -54,7 +54,20 @@ has uncommitted changes in it.
     in the months the festival fell in; a tribute or jizya change is announced by toast; the mood
     and revision toasts say "the ruler".
 
+14. **After the Worms and Toledo pass** - the Rosh Yeshiva post is not auto-filled under a Gaon;
+    the House of David election law shows only on the Exilarch's seat; "near" for Bet Din parties
+    is tighter.
+
 **Needs your decision (not built):**
+
+- **Sura's 867 economy** is explained in `docs/iteration/2026-12-19-sura-867-economy-analysis.md`:
+  the starting-buildings table covers only 1066 and 1178, so Sura has a first-tier Synagogue
+  (Stability capped at 400) and no trades; the Exilarch's flat dues (6-8 a year) exceed what two
+  earning posts bring in. Giving 867 starting buildings reverses your "867 untouched" decision,
+  so it is left to you.
+- **Toledo** (pass 14): no route to a realm office (the capital is Madrid); the invitation event
+  can strip the community of its only rabbi without saying so; a forced conversion sermon in
+  1181; news from northern France and England floods a Castilian player.
 
 - **The 867 start** (pass 13 in the playtest log) loads and plays. It needs: mastered works for
   the Gaon of Sura that match the docket (he has Moed, Zeraim and the Torah; most cases are

@@ -563,3 +563,63 @@ the yeshiva, she'elot, arrivals and holidays all ran. Popups: about 13 in 867, 1
 | 131 | "Your Disciple Is Ordained": "Yehuda writes from Kehillah of Sura" of a man at the player's own court. A contract reward line shows ": 2" with no label. The no-interest loan option shows a Piety icon with no amount. | OPEN. |
 | 132 | "untyped trigger [Scoped object of type 'character' is not valid]" at `kehillah_yeshiva_events.txt:96,106` and `kehillah_scripted_effects.txt:3248` (2 each); `invalidate_contract` missing a third-person line (`kehillah_task_contract_events.txt:417`). | OPEN. |
 | 133 | The failed-docket close text (#106) has still not been seen live: both sittings were adequate. | To check. |
+
+## Pass 14: Worms regression with a succession; Toledo 1178 played for three years
+
+Two boots. Boot 1, Worms (15 Sep 1066 to 6 Sep 1068), checked `d2df0e8a`, `6a488c85` and
+`df121f36`. Boot 2, the Kehillah of Toledo under Alfonso VIII (1 Oct 1178 to 1 Feb 1182), is the
+first playtest of a Christian Iberian host: 5,715 lines at load, 33,530 at the end.
+
+**The error log has a cap.** In boot 1 `error.log` stopped at 33.65 MB and `debug.log` stopped
+taking error lines at about 100,000, while other lines continued; a deliberate error afterwards
+was not logged. So one flood blinds the rest of a session. (Pass 10's 133,049-line log was under
+the byte size; the earlier "100,000 lines" note and this one are both about the same cap.)
+
+**Verified live (PASS)**
+
+- Christian host unchanged: "Tribute / Customary Tribute", "Tribute 20%", "No Tribute" can be
+  asked for (the Kaiser "Will not accept -36").
+- #106, #133: a failed docket closed with "The rulings were poorly argued. Its standing has
+  fallen. The Bet Din is now Heeded. Even so, the sitting shortened the list of waiting cases."
+  and the tooltip "For the court's standing, Stability: Moderate penalty. For the waiting cases
+  settled, Stability: Moderate bonus." Seen in Worms and in Toledo.
+- #116: the successor at Worms got four everyday events in his first year (Oil for the Winter,
+  A Stranger Before the Sabbath, A Boy at His Books, A Wagon for the Fair).
+- #126: the only two holiday scenes fell in their months (Yom Kippur 6 Sep 1068, Purim 8 Feb 1180).
+- #120: "The Ruler Grows Colder" / "Warmer" in Toledo. One toast per tribute change; the Laws tab
+  and rate were right the next day.
+- #117 in part: after the partner's death the chavruta seat was empty by the next check and the
+  course finished ("Reading Completed").
+
+**Toledo, 1178**
+
+| Date | Purse | Chest | Affluence (baseline) | Stability (baseline) | Greatness (baseline) | Piety | Prestige | Courtiers | Posts |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 Oct 1178 | 25 | 155 | 481 (481) | 700 (710) | 543 (547) | 750 | 750 | 15 | 11 |
+| Feb 1180 | 22 | 57 | 492 (467) | 761 (703) | 558 (500) | 1069 | 929 | 12 | 11 |
+| Feb 1182 | 25 | 36 | 505 (491) | 704 (721) | 574 (565) | 1091 | 979 | 14 | 13 |
+
+A "Generous" charter, a level-4 quarter, a stable three years. Local strands that worked: "Men of
+Prince-Archbishop Bruno have set a table at the gate of our street", the Iberian Struggle pushed
+toward Conciliation by better charter terms, Minhag Sepharad, parties from Calatayud, Saragossa,
+Tudela and Gerona. Popups: about 11, 9, 3 and 6 a year, with one silent stretch of over five
+months.
+
+**Found in pass 14**
+
+| # | Finding | State |
+|---|---|---|
+| 134 | The new tribute line in "A Charter Revised" printed "ERROR:ERROR:[kehillah_news_leader.Custom(...)]" (saved scopes inside nested custom loc). | FIXED `d195871a` (static keys per level). Not run live. |
+| 135 | A dead character logged 78,690 "doesn't support variables" lines in one burst (`kehillah_writing_mastery_values.txt:291-377`, `kehillah_sefer_triggers.txt:326`), with no script location: the Learning window's spark cards read the mastery of whoever `kehillah_learning_view` points at, every frame. | FIXED `6db299e7` (the view returns to the player when its character dies). The cause is inferred from the GUI file. |
+| 136 | Outsider parties at Worms still came from Auxerre, Beziers and Lunel; at Toledo, Lunel twice. | Tightened `6db299e7` (near means "medium", not "large"). |
+| 137 | "A Quarter to Rebuild": the greyed "Send our share" shows "(BUG: missing localization 'not_character_named_script_value_greater_or_equal_first' ...)". | FIXED `6db299e7`. |
+| 138 | Sura: staffing fills a Rosh Yeshiva under the Gaon, which disqualifies him as head of his rite; the House of David election law is listed on every title. From the Sura analysis. | FIXED `6db299e7`. |
+| 139 | The Nagid cannot happen at Toledo: Castile's capital in the game is Madrid, and nothing in the UI mentions a realm office. Same as Worms (Goslar). | OPEN: design; proposal 4 in the long-game doc. |
+| 140 | "An Invitation to Settle" at Toledo: "He invites our families to settle in Kingdom of Castile" (already there; no article); "Our petitions at court have finally borne fruit" with no petition made; sending Rav Yehoshua does not say the community loses its only rabbi, after which Bet Din and Sermon were greyed for 17 months with no prompt. | OPEN. |
+| 141 | "A Sermon in the Synagogue" (forced conversion sermon by order of King Alfonso) in 1181; such sermons are from 1263 on. "A Place in the Quarter" twice says Madrid's quarter "is crowded" months after four people founded it. "Deliver a Sermon": "unavailable for 6 months" beside "A year has passed since the last sermon". | OPEN. |
+| 142 | About 30 news toasts in three years from Rouen, Troyes, Orleans, London, Norwich, Bury St Edmunds, Paris, Rome, Worms; "the The Kehillah of Rouen" and "Kehillah of X" without an article; "We are among the neighbours they have written to" for Troyes, about 1,000 km away. | OPEN: range is Daniel's 2026-10-12 decision; the grammar is not traced. |
+| 143 | Holiday scenes are rare: one in two years at Worms, one in three at Toledo; some years draw none. | OPEN: design (the yearly chance is 60% for a player, then one scene of thirteen). |
+| 144 | After a succession the dead leader's open study result ("Fundamentals Understood") stayed on screen for the successor with dead options for about two days. | OPEN. |
+| 145 | `add_known_tenet` on a non-playable character (`kehillah_sefer_effects.txt:680`); `move_to_pool_at` "already in pool" (`kehillah_mob_events.txt:607`); `add_courtier` "already in the court" at `kehillah_yeshiva_student_effects.txt:76` (the second branch, guarded in `df121f36`; this boot predates nothing, so watch); #90 still open. | OPEN. |
+| 146 | A tribute change inside the 120 days after a sealing is silent when made by a debug event or through vanilla's own window; scripted host revisions bypass the quiet period. | By design. |
+| 147 | "Zvi and Isaac leave with disputes still being argued outside the court" names the co-judges, not litigants. "A Student Stands Out" five times in two years, the same student twice. Samuel ibn Tibbon holds a post in Toledo (he lived in Lunel). | OPEN. |
