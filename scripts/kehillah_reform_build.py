@@ -35,9 +35,16 @@ kehillah_reform_can_core_trigger = {
         NOT = { rite_has_tenet = $TENET$ }
         OR = {
             rite_can_choose_tenet = $TENET$
-            any_rite_tenet = {
-                save_temporary_scope_as = kehillah_reform_drop_candidate
-                prev = { pam_rite_can_swap_exclusive_ascetic_tenet_trigger = { NEW = $TENET$ DROPPED = scope:kehillah_reform_drop_candidate } }
+            # 2026-12-18: custom_tooltip, so a tooltip does not localize the
+            # inside of an any-trigger ("Scope dependent values in localization
+            # inside an any trigger", 69,000 lines in two minutes on the Bet Din
+            # entry of the Activities window).
+            custom_tooltip = {
+                text = kehillah_reform_can_swap_tt
+                any_rite_tenet = {
+                    save_temporary_scope_as = kehillah_reform_drop_candidate
+                    prev = { pam_rite_can_swap_exclusive_ascetic_tenet_trigger = { NEW = $TENET$ DROPPED = scope:kehillah_reform_drop_candidate } }
+                }
             }
         }
     }
@@ -75,7 +82,10 @@ kehillah_reform_candidate_trigger = {
 }
 kehillah_reform_any_motion_trigger = {
     exists = rite
-    any_character_tenet = { knowledge_filter = known kehillah_reform_candidate_trigger = { HOST = prev } }
+    custom_tooltip = {
+        text = kehillah_reform_any_motion_tt
+        any_character_tenet = { knowledge_filter = known kehillah_reform_candidate_trigger = { HOST = prev } }
+    }
 }
 # Rite scope. Never remove a core unless the replacement pair remains legal.
 kehillah_reform_pair_valid_trigger = {

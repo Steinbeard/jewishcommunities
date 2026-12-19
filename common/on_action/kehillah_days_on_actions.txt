@@ -3,12 +3,13 @@
 # events/kehillah_days_events.txt; the design is in
 # docs/spec/2026-12-18-days-of-the-community.md.
 #
-# One roll a quarter: an 80% chance that kehillah_days_draw is called, 5 to
-# 75 days later, so the event does not land on the pulse day with the
-# quarter's notices. (2026-12-18: a delay inside random_events did not
-# spread them; every event arrived in the first three days of a quarter.)
-# The draw leaves out an event whose people are missing, or that fired
-# within kehillah_days_repeat_years.
+# Each quarter kehillah_days_draw is called 5 to 60 days later, so the event
+# does not land on the pulse day with the quarter's notices. (2026-12-18: a
+# delay inside random_events did not spread them.) The draw leaves out an
+# event whose people are missing, or that fired within
+# kehillah_days_repeat_years. If the leader is away, in an activity or in a
+# crisis when the day comes, the draw is tried once more about a month
+# later (fifth live test: quarters were lost to Bet Din sittings).
 quarterly_playable_pulse = {
 	on_actions = { kehillah_days_pulse }
 }
@@ -19,10 +20,7 @@ kehillah_days_pulse = {
 		is_ai = no
 	}
 	effect = {
-		random = {
-			chance = 80
-			trigger_event = { on_action = kehillah_days_draw days = { 5 75 } }
-		}
+		trigger_event = { on_action = kehillah_days_draw days = { 5 60 } }
 	}
 }
 
@@ -30,6 +28,9 @@ kehillah_days_draw = {
 	trigger = {
 		government_has_flag = government_is_kehillah
 		is_ai = no
+		is_imprisoned = no
+		is_travelling = no
+		NOT = { exists = involved_activity }
 	}
 	random_events = {
 		100 = kehillah_days.0001
@@ -42,5 +43,18 @@ kehillah_days_draw = {
 		100 = kehillah_days.0008
 		100 = kehillah_days.0009
 		100 = kehillah_days.0010
+	}
+	fallback = kehillah_days_retry
+}
+
+kehillah_days_retry = {
+	trigger = {
+		government_has_flag = government_is_kehillah
+		is_ai = no
+		NOT = { has_character_flag = kehillah_days_retried }
+	}
+	effect = {
+		add_character_flag = { flag = kehillah_days_retried days = 80 }
+		trigger_event = { on_action = kehillah_days_draw days = { 20 35 } }
 	}
 }
