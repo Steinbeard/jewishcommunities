@@ -1,6 +1,6 @@
 # Shabbat autonomous playtest, 2026-12-18 onward
 
-**Status: IN PROGRESS, 2026-12-18.** An unattended weekend session (Daniel's request, 2026-12-18):
+**Status: FINISHED, 2026-12-19 (19 passes and a stopped twentieth).** An unattended weekend session (Daniel's request, 2026-12-18):
 Opus testers play the live game through the xTiger tools; the lead session judges their reports,
 fixes what they find, and sends the next tester. The testers were told not to trust ROADMAP for
 what should exist, because its backlog notes are known to be stale. Method per
@@ -878,3 +878,28 @@ now uses the named year constants. Not yet re-run live.
 | 201 | Only one accusation pretext exists before the blood-libel year (the storm and the deacon), so a second crisis repeats it. | OPEN: a second text is needed. Later periods now avoid the last charge. |
 | 202 | Recovery can end in collapse in three months with no warning beyond two bars; the recovery actions that add to Endure mostly cost gold, and "The Kehillah Comes Apart" is final. | OPEN: proposal, a warning event when Collapse passes about 60 and leads, with one action that costs nothing. |
 | 203 | Not reached: a great ruling (40%); "Your argument held, but..."; the leader seized; the year-later returns; the expiry of the sermon and Bet Din marks. The close reads "The Bet Din is still Heeded, but it has lost some ground". | To check. |
+
+## Pass 20 (stopped part-way) and the closing check, 19 Dec evening
+
+The twentieth tester was stopped after one sitting at Worms (15 Sep to 1 Nov 1066). Daniel asked
+for a last look at its game before it was closed (PID 10508, started 17:28:39; closed by the lead
+session after re-checking both).
+
+- **#196, load:** no "Named value not found" line; PASS.
+- **#196, the mark:** `kehillah_bet_din_sat_recently` present on the title after the sitting and
+  still present on 12 Nov 1066. **Mechanism check:** three test variables were set on the title
+  with named script values as durations. The 1-day and 3-day ones were gone eleven days later;
+  the one set with `years = kehillah_bet_din_conference_cooldown_years` (the form the fix uses)
+  was still present. So named-value durations do expire. The three-year expiry itself was not
+  waited for.
+- **#203:** "Your argument held, but the other judges' arguments together outweighed it." seen.
+  It is misleading when one judge opposed and one agreed (two votes for the player's option lost
+  to one better-argued). OPEN.
+- **New, OPEN:** the close said "The rulings were poorly argued" after the player argued all three
+  cases well; every Record button showed "minor penalty to Stability" on supported rulings. The
+  backlog went 15.67 to 0 (fixed amounts exceeded the shares at that size).
+- "A Full Chest" (an everyday event) fired on 12 Nov 1066 with the heir as Gabbai.
+- Seven screenshots from this pass are on the report page (`docs/playtest-report`).
+
+The run ends here. A proposal drawn from all twenty passes is in
+`docs/iteration/2026-12-19-gameplay-experience-proposal.md`.
