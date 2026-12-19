@@ -11,6 +11,9 @@
 # (repay_loan_decision, Demand Repayment, Cut Losses, the merchant bailiff)
 # now runs through here. The hook fires only on full repayment, as before.
 #
+# 2026-12-18: a second marked addition sends the repayment of a loan the
+# communal chest made on to the chest (kehillah_from_chest).
+#
 # Refresh this copy if vanilla changes the effect in a later patch (the
 # same convention as kehillah_forced_conversion_override.txt).
 
@@ -84,6 +87,16 @@ partially_repay_and_end_loan_story_effect = { # lender accepts AMOUNT and forgiv
 				}
 				merchant_creditor_capstone_prestige_effect = yes
 				gdp_merchant_creditor_loan_acumen_effect = { GOLD = scope:repaid_gold_temp }
+			}
+			# KEHILLAH ADDITION (2026-12-18): what the chest lent comes back
+			# to the chest, whatever the route and whether or not the rest
+			# was forgiven (kehillah_community_loan_effects.txt).
+			if = {
+				limit = { scope:loan_temp = { has_variable = kehillah_from_chest } }
+				hidden_effect = {
+					kehillah_loan_proceeds_to_chest_effect = { AMOUNT = scope:repaid_gold_temp }
+				}
+				custom_tooltip = kehillah_loan_repaid_to_chest_tt
 			}
 			# KEHILLAH ADDITION: a community loan repaid in full. A Cut Losses
 			# settlement (something forgiven) earns no reward.

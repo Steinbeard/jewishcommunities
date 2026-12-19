@@ -3,6 +3,12 @@
 #                                    host's banking term is and what erodes it
 #   event kehillah_banking_debug.2   refresh now: run the quarterly banking pass
 #                                    and the yearly rival-credit count, then .1
+#   event kehillah_banking_debug.3   (2026-12-18) one line per debtor loan: its
+#                                    instrument, whether the chest lent it,
+#                                    whether it is the community's, whether
+#                                    repayment can be demanded yet; then
+#                                    whether the leader has a Treasury.
+#                                    debug_log_scopes prints the debtor.
 namespace = kehillah_banking_debug
 
 kehillah_banking_debug.1 = {
@@ -50,5 +56,47 @@ kehillah_banking_debug.2 = {
 		kehillah_banking_services_refresh_effect = yes
 		kehillah_rival_credit_yearly_effect = yes
 		trigger_event = kehillah_banking_debug.1
+	}
+}
+
+kehillah_banking_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_dbg_lender
+		if = {
+			limit = { has_treasury = yes }
+			debug_log = "LENDING leader has a Treasury (the chest lends)"
+		}
+		else = { debug_log = "LENDING leader has no Treasury (his own gold lends)" }
+		if = {
+			limit = { NOT = { any_in_list = { variable = owes_me_money } } }
+			debug_log = "LENDING no debtors"
+		}
+		every_in_list = {
+			variable = owes_me_money
+			limit = { is_alive = yes }
+			if = {
+				limit = { has_variable = years_since_loan }
+				debug_log = "LENDING debtor carries the Debtor Roll date line"
+			}
+			else = { debug_log = "LENDING debtor has no Debtor Roll date line" }
+			every_owned_story = {
+				limit = {
+					story_type = story_cycle_loan
+					var:lender ?= scope:kehillah_dbg_lender
+				}
+				if = { limit = { var:instrument ?= flag:open } debug_log = "LENDING loan: open interest" }
+				else_if = { limit = { var:instrument ?= flag:free } debug_log = "LENDING loan: interest free" }
+				else = { debug_log = "LENDING loan: other instrument" }
+				if = { limit = { has_variable = kehillah_from_chest } debug_log = "LENDING loan: lent from the chest" }
+				else = { debug_log = "LENDING loan: lent from the leader's purse" }
+				if = { limit = { has_variable = kehillah_lent_for } debug_log = "LENDING loan: held by the community" }
+				else = { debug_log = "LENDING loan: NOT adopted by the community" }
+				if = { limit = { has_variable = demand_cooldown } debug_log = "LENDING loan: repayment cannot be demanded yet" }
+				else = { debug_log = "LENDING loan: repayment can be demanded" }
+				debug_log_scopes = yes
+			}
+		}
 	}
 }

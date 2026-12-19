@@ -21,8 +21,21 @@
 # Jew, only the interest-free loan, gemilut chasadim. No "disguised" option:
 # a sinful loan is a choice this spike does not offer.
 #
-# NOT YET: demanding repayment (vanilla's demand_repayment_interaction is
-# merchant-gated too); AI lending is deliberately rare.
+# NOT YET: AI lending is deliberately rare. Demand Repayment is
+# kehillah_demand_repayment_interactions.txt.
+#
+# 2026-12-18 (playtest fixes, docs/spec/2026-12-18-lending-playtest-fixes.md):
+#   - THE CHEST LENDS. The loan is the community's, so the principal comes
+#     from the communal chest (Treasury), not the leader's small purse.
+#     Vanilla's loan effects pay from the lender's gold, so on_accept
+#     advances the principal from the chest to the purse first and settles
+#     the purse back afterwards (kehillah_community_loan_effects.txt).
+#     Repayments of such a loan go back to the chest.
+#   - WHO MAY BORROW follows vanilla 1.21.2: a ruler in debt, or a warlike
+#     or building ruler short of gold. An AI leader still lends only to the
+#     indebted (ai_will_do).
+#   - SEND OPTIONS. An option's flag is a boolean scope that always exists
+#     while the window is open: test `scope:free ?= yes`, never `exists`.
 # =====================================================================
 
 kehillah_loan_money_interaction = {
@@ -49,6 +62,10 @@ kehillah_loan_money_interaction = {
 	is_available = {
 		trigger_if = {
 			limit = { is_ai = yes }
+			# 2026-12-18: left on the AI leader's own gold on purpose. Since
+			# the Treasury (2026-12-05) he never has this much, so AI
+			# communities do not lend. Whether they should lend from the
+			# chest is open (docs/spec/2026-12-18-lending-playtest-fixes.md).
 			gold > 500
 		}
 	}
@@ -67,16 +84,34 @@ kehillah_loan_money_interaction = {
 				adult = yes
 				imprisoned = no
 			}
-			custom_tooltip = {
-				text = loan_money_interaction_gold_trigger_tt
-				gold <= gdp_loan_money_debt_threshold_value
+			# Vanilla 1.21.2's borrowers (gdp_loan_money_eligible_borrower_trigger).
+			OR = {
+				custom_tooltip = {
+					text = loan_money_interaction_gold_trigger_tt
+					gold <= gdp_loan_money_debt_threshold_value
+				}
+				custom_tooltip = {
+					text = loan_money_interaction_warmonger_trigger_tt
+					gdp_loan_money_warmonger_borrower_trigger = yes
+				}
+				custom_tooltip = {
+					text = loan_money_interaction_builder_trigger_tt
+					gdp_loan_money_builder_borrower_trigger = yes
+				}
 			}
 			NOR = {
 				is_at_war_with = scope:actor
 				has_relation_rival = scope:actor
 			}
 		}
-		scope:actor.gold >= scope:recipient.gdp_loan_money_gold_value
+		# The communal chest covers the principal (the leader's own gold only
+		# where he has no Treasury).
+		scope:actor = {
+			custom_tooltip = {
+				text = kehillah_loan_money_chest_trigger_tt
+				treasury_or_gold >= scope:recipient.kehillah_loan_gold_principal_value
+			}
+		}
 	}
 
 	send_options_exclusive = yes
@@ -114,11 +149,11 @@ kehillah_loan_money_interaction = {
 		# run_interaction), the law decides: interest from outsiders,
 		# none from a fellow Jew.
 		if = {
-			limit = { exists = scope:free }
+			limit = { scope:free ?= yes }
 			save_scope_value_as = { name = instrument value = flag:free }
 		}
 		else_if = {
-			limit = { exists = scope:open }
+			limit = { scope:open ?= yes }
 			save_scope_value_as = { name = instrument value = flag:open }
 		}
 		else_if = {
@@ -135,6 +170,20 @@ kehillah_loan_money_interaction = {
 		else = {
 			save_scope_value_as = { name = instrument value = flag:open }
 		}
+		# 2026-12-18: the chest lends. Both values are taken before any gold
+		# moves: the principal reads the chest, and the purse is put back to
+		# what it was once vanilla's effect has paid the borrower.
+		save_scope_value_as = {
+			name = kehillah_loan_gold_principal
+			value = scope:recipient.kehillah_loan_gold_principal_value
+		}
+		save_scope_value_as = {
+			name = kehillah_loan_purse_before
+			value = scope:actor.gold
+		}
+		hidden_effect = {
+			scope:actor = { kehillah_loan_chest_advance_effect = { AMOUNT = scope:kehillah_loan_gold_principal } }
+		}
 		scope:recipient = {
 			if = {
 				limit = {
@@ -147,8 +196,13 @@ kehillah_loan_money_interaction = {
 				}
 				set_up_new_loan_effect = {
 					LENDER = scope:actor
-					AMOUNT = scope:recipient.gdp_loan_principal_value
+					AMOUNT = scope:kehillah_loan_gold_principal
 					INSTRUMENT = scope:instrument
+				}
+				hidden_effect = {
+					# The Debtor Roll's date line (vanilla's two-year wait
+					# before Demand Repayment; kehillah_community_loan_effects.txt).
+					kehillah_loan_mark_demand_date_effect = yes
 				}
 			}
 			else = {
@@ -158,10 +212,46 @@ kehillah_loan_money_interaction = {
 				}
 			}
 		}
+		scope:actor = {
+			if = {
+				limit = { has_treasury = yes }
+				custom_tooltip = kehillah_loan_money_from_chest_tt
+			}
+		}
+		# The better terms the community writes on an open-interest loan (the
+		# lending table, the Pledge Chest) are added as the loan is taken up,
+		# out of sight; say so here.
+		if = {
+			limit = {
+				scope:instrument = flag:open
+				scope:actor = { kehillah_loan_better_terms_rate_value > 0 }
+			}
+			save_scope_value_as = {
+				name = kehillah_loan_better_terms_shown
+				value = {
+					value = scope:kehillah_loan_gold_principal
+					multiply = {
+						value = 1
+						add = gdp_loan_open_interest_rate_value
+					}
+					multiply = scope:actor.kehillah_loan_better_terms_rate_value
+					round = yes
+				}
+			}
+			custom_description = {
+				text = kehillah_loan_better_terms_tt
+				subject = scope:recipient
+				object = scope:actor
+				value = scope:kehillah_loan_better_terms_shown
+			}
+		}
 		hidden_effect = {
 			# 2026-11-20: the loan belongs to the community, not the man
 			# (kehillah_community_loan_effects.txt).
-			scope:actor = { kehillah_community_adopt_loans_effect = { DEBTOR = scope:recipient } }
+			scope:actor = {
+				kehillah_community_adopt_loans_effect = { DEBTOR = scope:recipient }
+				kehillah_loan_chest_settle_effect = { PURSE = scope:kehillah_loan_purse_before DEBTOR = scope:recipient }
+			}
 			debug_log = "kehillah_loan_money_interaction: a Kehillah leader lent gold through the vanilla loan system"
 			debug_log_scopes = yes
 		}
@@ -188,6 +278,33 @@ kehillah_loan_money_interaction = {
 			trigger = { scope:recipient = { debt_level >= 3 } }
 			desc = LEND_MONEY_IS_IN_DEBT_REASON_3
 		}
+		# 2026-12-18: vanilla 1.21.2's reasons for a solvent borrower.
+		modifier = {
+			add = 30
+			scope:recipient = {
+				gold > gdp_loan_money_debt_threshold_value
+				gdp_loan_money_warmonger_wants_gold_trigger = yes
+			}
+			desc = LEND_MONEY_WARMONGER_REASON
+		}
+		modifier = {
+			add = 30
+			scope:recipient = {
+				gold > gdp_loan_money_debt_threshold_value
+				gdp_loan_money_builder_wants_gold_trigger = yes
+			}
+			desc = LEND_MONEY_BUILDER_REASON
+		}
+		modifier = {
+			add = 15
+			scope:recipient = { gdp_loan_money_wants_war_trigger = yes }
+			desc = LEND_MONEY_PRESSED_CLAIM_REASON
+		}
+		modifier = {
+			add = 20
+			scope:recipient = { gdp_loan_money_wants_building_trigger = yes }
+			desc = LEND_MONEY_BUILDING_SLOTS_REASON
+		}
 		modifier = {
 			add = 15
 			has_trait = greedy
@@ -201,18 +318,18 @@ kehillah_loan_money_interaction = {
 		}
 		modifier = {
 			add = 25
-			trigger = { exists = scope:free }
+			trigger = { scope:free ?= yes }
 			desc = LEND_MONEY_INTEREST_FREE_REASON
 		}
 		modifier = {
 			add = -15
-			trigger = { exists = scope:open }
+			trigger = { scope:open ?= yes }
 			desc = LEND_MONEY_OPEN_INTEREST_REASON
 		}
 		modifier = {
 			add = -40
 			trigger = {
-				exists = scope:open
+				scope:open ?= yes
 				scope:recipient = {
 					gdp_usury_borrower_condemns_loan_trigger = { LENDER = scope:actor }
 					gdp_usury_untroubled_by_sin_trigger = no
@@ -224,6 +341,12 @@ kehillah_loan_money_interaction = {
 
 	ai_will_do = {
 		base = 10
+		# 2026-12-18: an AI leader lends only to the indebted, as before the
+		# borrower gate was widened.
+		modifier = {
+			factor = 0
+			scope:recipient = { gold > gdp_loan_money_debt_threshold_value }
+		}
 		modifier = {
 			add = -40
 			scope:recipient = { has_character_flag = gdp_debt_repudiator }

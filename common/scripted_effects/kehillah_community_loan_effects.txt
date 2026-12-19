@@ -49,6 +49,134 @@ kehillah_community_lend_effect = {
 		}
 	}
 	kehillah_community_adopt_loans_effect = { DEBTOR = scope:kehillah_debtor }
+	# 2026-12-18: the Debtor Roll's date line. (This path still lends from
+	# the leader's purse: its gates, in the loan contract, read his gold.)
+	scope:kehillah_debtor = { kehillah_loan_mark_demand_date_effect = yes }
+}
+
+# ---------------------------------------------------------------------------
+# 2026-12-18: THE CHEST LENDS (docs/spec/2026-12-18-lending-playtest-fixes.md).
+# Vanilla's loan effects pay from the lender's own gold and repay into it. A
+# Kehillah leader's purse is his salary (5-25 gold); the community's money is
+# the Treasury. So Loan Gold:
+#   1. advances the principal from the chest to the purse;
+#   2. lets vanilla's effect pay the borrower from the purse;
+#   3. settles the purse back to what it was, the chest bearing the
+#      difference, and marks the loan kehillah_from_chest.
+# Whatever a kehillah_from_chest loan pays back is moved on to the chest
+# (kehillah_loan_repay_override.txt, the Bond Chest below).
+# A lender with no Treasury is left alone: vanilla's gold flow stands.
+
+# Scope: the lender. Moves up to $AMOUNT$ from the chest to his purse.
+kehillah_loan_chest_advance_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			has_treasury = yes
+		}
+		save_temporary_scope_value_as = {
+			name = kehillah_loan_advance
+			value = {
+				value = $AMOUNT$
+				max = treasury
+				min = 0
+			}
+		}
+		if = {
+			limit = { scope:kehillah_loan_advance > 0 }
+			remove_treasury = scope:kehillah_loan_advance
+			add_gold = scope:kehillah_loan_advance
+		}
+	}
+}
+
+# Scope: the lender, after vanilla's loan effect. $PURSE$ is his gold before
+# the advance. Any gold above it goes back to the chest; a shortfall is made
+# up from the chest while it lasts. Then marks $DEBTOR$'s loans from this
+# lender that the community holds as lent from the chest.
+kehillah_loan_chest_settle_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			has_treasury = yes
+		}
+		save_scope_as = kehillah_loan_settle_lender
+		if = {
+			limit = { gold > $PURSE$ }
+			save_temporary_scope_value_as = {
+				name = kehillah_loan_settle
+				value = {
+					value = gold
+					subtract = $PURSE$
+				}
+			}
+			remove_short_term_gold = scope:kehillah_loan_settle
+			add_treasury = scope:kehillah_loan_settle
+		}
+		else_if = {
+			limit = { gold < $PURSE$ }
+			save_temporary_scope_value_as = {
+				name = kehillah_loan_settle
+				value = {
+					value = $PURSE$
+					subtract = gold
+					max = treasury
+					min = 0
+				}
+			}
+			if = {
+				limit = { scope:kehillah_loan_settle > 0 }
+				remove_treasury = scope:kehillah_loan_settle
+				add_gold = scope:kehillah_loan_settle
+			}
+		}
+		$DEBTOR$ = {
+			every_owned_story = {
+				limit = {
+					story_type = story_cycle_loan
+					var:lender ?= scope:kehillah_loan_settle_lender
+					has_variable = kehillah_lent_for
+				}
+				set_variable = { name = kehillah_from_chest value = yes }
+			}
+		}
+	}
+}
+
+# Scope: the lender. $AMOUNT$ gold has just reached his purse from a loan the
+# chest made; it goes on to the chest. Never more than the purse holds.
+kehillah_loan_proceeds_to_chest_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			has_treasury = yes
+		}
+		save_temporary_scope_value_as = {
+			name = kehillah_loan_proceeds
+			value = {
+				value = $AMOUNT$
+				max = gold
+				min = 0
+			}
+		}
+		if = {
+			limit = { scope:kehillah_loan_proceeds > 0 }
+			remove_short_term_gold = scope:kehillah_loan_proceeds
+			add_treasury = scope:kehillah_loan_proceeds
+		}
+	}
+}
+
+# Scope: a debtor who has just taken a NEW loan. Vanilla lets the lender
+# demand repayment two years after the loan is made (the story's
+# demand_cooldown; Demand Repayment tests years_since >= 2). The Debtor
+# Roll's second line is shown while the debtor carries years_since_loan
+# (gui/window_domicile.gui, vanilla's own check; vanilla never sets it), so
+# this sets it for the same two years and the mod's text for that line
+# (localization/english/replace/kehillah_debtor_roll_l_english.yml) reads
+# the date it runs out.
+kehillah_loan_mark_demand_date_effect = {
+	set_variable = { name = years_since_loan value = 0 years = 2 }
 }
 
 # Scope: a Kehillah leader. Tags every loan $DEBTOR$ owes this leader that
@@ -362,6 +490,11 @@ kehillah_bond_chest_collect_effect = {
 				}
 				scope:kehillah_bond_loan = {
 					change_variable = { name = amount_owed subtract = scope:kehillah_bond_collected }
+				}
+				# 2026-12-18: what the chest lent comes back to the chest.
+				if = {
+					limit = { scope:kehillah_bond_loan = { has_variable = kehillah_from_chest } }
+					kehillah_loan_proceeds_to_chest_effect = { AMOUNT = scope:kehillah_bond_collected }
 				}
 				if = {
 					limit = { is_ai = no }

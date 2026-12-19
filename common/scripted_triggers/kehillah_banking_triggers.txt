@@ -88,21 +88,33 @@ kehillah_is_rival_lender_trigger = {
 # has no Pledge Store. Borrowers outside the realm, and charters that set no
 # lending term (kehillah_charter_cache_lending unset), are not restricted.
 # The faith's usury doctrine is separate (gdp_usury_condemns_loan_trigger).
+#
+# 2026-12-18 (live playtest, 3,072 errors with Loan Gold open): a tooltip or
+# an option's is_shown evaluates every line of an AND, so the has_variable
+# line did not protect the reads below it. The reads now sit behind
+# trigger_if, which is not evaluated past a false limit.
 kehillah_charter_forbids_interest_trigger = {
-	exists = domicile.domicile_location.county.holder.top_liege
-	domicile.domicile_location.county.holder.top_liege = { save_temporary_scope_as = kehillah_charter_realm_top }
-	$BORROWER$ = {
-		OR = {
-			this = scope:kehillah_charter_realm_top
-			top_liege ?= scope:kehillah_charter_realm_top
+	trigger_if = {
+		limit = {
+			exists = domicile.domicile_location.county.holder.top_liege
+			primary_title ?= { has_variable = kehillah_charter_cache_lending }
+		}
+		domicile.domicile_location.county.holder.top_liege = { save_temporary_scope_as = kehillah_charter_realm_top }
+		$BORROWER$ = {
+			OR = {
+				this = scope:kehillah_charter_realm_top
+				top_liege ?= scope:kehillah_charter_realm_top
+			}
+		}
+		primary_title = {
+			OR = {
+				var:kehillah_charter_cache_lending = 0
+				AND = {
+					var:kehillah_charter_cache_lending = 1
+					NOT = { holder.domicile ?= { has_domicile_parameter = kehillah_has_pledge_store } }
+				}
+			}
 		}
 	}
-	primary_title ?= { has_variable = kehillah_charter_cache_lending }
-	OR = {
-		primary_title.var:kehillah_charter_cache_lending = 0
-		AND = {
-			primary_title.var:kehillah_charter_cache_lending = 1
-			NOT = { domicile ?= { has_domicile_parameter = kehillah_has_pledge_store } }
-		}
-	}
+	trigger_else = { always = no }
 }

@@ -143,6 +143,29 @@ kehillah_lending_table_accept_value = {
 	value = kehillah_lending_table_tier_value
 	multiply = kehillah_lending_table_accept_per_tier
 }
+# 2026-12-18 (docs/spec/2026-12-18-lending-playtest-fixes.md). Loan Gold's
+# principal. Scope: the borrower; scope:actor is the Kehillah lender.
+# Vanilla's gdp_loan_principal_value with the lender's purse read as the
+# communal chest (treasury_or_gold) instead of his own gold: clear the
+# borrower's debt when the chest can, otherwise vanilla's standard sum.
+kehillah_loan_gold_principal_value = {
+	if = {
+		limit = {
+			gold <= gdp_loan_money_debt_threshold_value
+			scope:actor ?= {
+				OR = {
+					is_ai = yes
+					treasury_or_gold >= prev.gdp_loan_money_full_debt_amount
+				}
+			}
+		}
+		value = gdp_loan_money_full_debt_amount
+		# Plus a little extra, as vanilla.
+		add = miniscule_gold_value
+	}
+	else = { value = gdp_loan_money_gold_value }
+}
+
 # All better terms the community writes: the lending table plus the
 # Ne'eman's Keep the Pledge Chest (kehillah_council_task_values.txt).
 kehillah_loan_better_terms_rate_value = {
