@@ -659,7 +659,11 @@ effect = {
  }}
 }}
 '''
-        ai += f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes }}
+        # 2026-12-19 (Sura analysis): a Gaon heads his own academy; the post
+        # is not filled under him. (The generated file was patched to match;
+        # this script was not re-run.)
+        gaon_gate = ' NOT = {{ kehillah_is_gaon_trigger = yes }}'.format() if k == 'rosh_yeshiva' else ''
+        ai += f'''if = {{ limit = {{ kehillah_employment_{k}_built_trigger = yes{gaon_gate} }}
  kehillah_employment_fill_vacancy_effect = {{ POSITION = {pos} HELD_VACANCY = kehillah_employment_{k}_held_vacancy }}
 }}
 '''
