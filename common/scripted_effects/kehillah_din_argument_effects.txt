@@ -62,6 +62,12 @@ kehillah_din_prepare_argument_citations_effect = {
 }
 
 kehillah_din_choose_argument_citation_effect = {
+	# 2026-12-18: the factors behind the chance shown under the option, as the
+	# argument options list theirs. The chance is the argument's own chance
+	# plus a fifth of the work's reliability
+	# (kehillah_din_prepare_argument_citations_effect), between 10 and 90.
+	custom_tooltip = kehillah_din_cite_factor_argument_tt
+	custom_tooltip = kehillah_din_cite_factor_$SLOT$_tt
 	kehillah_din_commentary_tooltip_effect = { SLOT = $SLOT$ }
 	involved_activity = {
 		set_variable = { name = kehillah_din_argument_final_chance value = var:kehillah_din_argument_$SLOT$_chance }
@@ -275,5 +281,47 @@ kehillah_din_reward_argument_sources_effect = {
 	if = {
 		limit = { exists = involved_activity.var:kehillah_bet_din_judge3 exists = involved_activity.var:kehillah_din_vote_3_cited involved_activity.var:kehillah_din_vote_3_success = 1 }
 		involved_activity.var:kehillah_bet_din_judge3 = { kehillah_din_record_citation_dispatch_effect = { SOURCE = involved_activity.var:kehillah_din_vote_3_cited } }
+	}
+}
+
+# 2026-12-18. Display only: the size line ("Greatness: Minor bonus") for a
+# pillar change the ruling event's hidden immediate has already applied. The
+# bands are kehillah_change_pillar_effect's. AMOUNT is signed; 0 shows nothing.
+kehillah_bet_din_pillar_size_tt_effect = {
+	save_temporary_scope_value_as = { name = kbd_pillar_size value = $AMOUNT$ }
+	if = {
+		limit = { exists = scope:kbd_pillar_size }
+		if = {
+			limit = { scope:kbd_pillar_size > kehillah_pillar_change_major_band }
+			custom_tooltip = kehillah_$PILLAR$_bonus_great_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size > kehillah_pillar_change_moderate_band }
+			custom_tooltip = kehillah_$PILLAR$_bonus_major_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size > kehillah_pillar_change_minor_band }
+			custom_tooltip = kehillah_$PILLAR$_bonus_moderate_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size > 0 }
+			custom_tooltip = kehillah_$PILLAR$_bonus_minor_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size < kehillah_pillar_change_major_band_neg }
+			custom_tooltip = kehillah_$PILLAR$_penalty_severe_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size < kehillah_pillar_change_moderate_band_neg }
+			custom_tooltip = kehillah_$PILLAR$_penalty_major_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size < kehillah_pillar_change_minor_band_neg }
+			custom_tooltip = kehillah_$PILLAR$_penalty_moderate_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size < 0 }
+			custom_tooltip = kehillah_$PILLAR$_penalty_minor_tt
+		}
 	}
 }

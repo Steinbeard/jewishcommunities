@@ -16,8 +16,8 @@ kehillah_bet_din.0551 = {
 		kehillah_din_bench_case_effect = { CASE = 55 }
 		kehillah_din_bench_open_tally_effect = { CASE = 55 }
 		kehillah_bet_din_pick_litigants_effect = yes
-		involved_activity.var:kehillah_bet_din_litigant_a = { save_scope_as = kbd_litigant_a }
-		involved_activity.var:kehillah_bet_din_litigant_b = { save_scope_as = kbd_litigant_b }
+		involved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }
+		involved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }
 	}
 	option = {
 		name = kehillah_bet_din.0551.a
@@ -232,9 +232,23 @@ kehillah_bet_din.0554 = {
 			triggered_desc = { trigger = { involved_activity.var:kehillah_bet_din_case55_direction ?= 2 } desc = kehillah_bet_din.0554.outcome_2 }
 			desc = kehillah_bet_din.0554.outcome_3
 		}
+		# 2026-12-18: what the facts proved, and a judgment on the ruling only where
+		# it is the ruling the court gave. The fact_true text faults the first
+		# ruling and the fact_false text the third; they were shown after any ruling.
 		first_valid = {
-			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case55_deed_joint = 1 } desc = kehillah_bet_din.0554.fact_true }
-			desc = kehillah_bet_din.0554.fact_false
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case55_deed_joint ?= 1 involved_activity.var:kehillah_bet_din_case55_direction ?= 1 } desc = kehillah_bet_din.0554.fact_true }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case55_deed_joint ?= 1 } desc = kehillah_bet_din.0554.fact_true_only }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_bet_din_case55_direction ?= 3 } desc = kehillah_bet_din.0554.fact_false }
+			desc = kehillah_bet_din.0554.fact_false_only
+		}
+		triggered_desc = {
+			trigger = {
+				OR = {
+					AND = { involved_activity.var:kehillah_din_case55_deed_joint ?= 1 involved_activity.var:kehillah_bet_din_case55_direction ?= 3 }
+					AND = { involved_activity.var:kehillah_din_case55_deed_joint ?= 0 involved_activity.var:kehillah_bet_din_case55_direction ?= 1 }
+				}
+			}
+			desc = kehillah_din_fact_bears_out
 		}
 
 			desc = kehillah_din_argument_panel_votes

@@ -2892,7 +2892,7 @@ def depth_lines(track, ind):
 # 2026-12-14 study rework, stage 3: the demanding forms (C), from the catalog's `form`.
 from kehillah_book_forms import FORMS as _FORMS
 DEMANDING = {key for key, form in _FORMS.items() if form in ("mysticism", "poetry", "science")}
-assert len(DEMANDING) == 10, sorted(DEMANDING)
+assert len(DEMANDING) == 14, sorted(DEMANDING)  # 2026-12-18: 10 + Enoch, Kallir, Hakhmoni, Sha'arei Orah
 
 
 def favour_factors(reading, profile):
@@ -3790,9 +3790,20 @@ def write_citation_files(order, works):
             # Talmuds. It ranks below its own standing when the court names a
             # grounded authority (kehillah_bet_din_sources_values.txt).
             gst = f"kehillah_din_cite_standing_{f}" if f in CITE_WEAKER_WORKS else st
+            # 2026-12-18: a work cited below its standing (CITE_WEAKER_WORKS) has
+            # a script value that reads another script value. Compared directly
+            # with the local variable, the game failed to fetch the variable
+            # ("Failed to fetch variable for 'kehillah_din_best'", error.log);
+            # the plain standing values do not. Its value is saved first and
+            # the saved value compared.
+            if f in CITE_WEAKER_WORKS:
+                eff.append(f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_weaker_standing value = {gst} }}")
+                best_test = "scope:kehillah_din_weaker_standing > local_var:kehillah_din_best"
+            else:
+                best_test = f"{gst} > local_var:kehillah_din_best"
             eff += [
                 "\tif = {",
-                f"\t\tlimit = {{ {c} {gst} > local_var:kehillah_din_best }}",
+                f"\t\tlimit = {{ {c} {best_test} }}",
                 f"\t\tset_local_variable = {{ name = kehillah_din_best value = {gst} }}",
                 f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_grounded value = flag:{f} }} "
                 f"}}",

@@ -31,3 +31,65 @@ kehillah_bet_din_years_since_value = {
 		subtract = primary_title.var:kehillah_bet_din_last_year
 	}
 }
+
+# ---------------------------------------------------------------------
+# The close of a sitting (2026-12-18). Scope: the convening leader, in
+# kehillah_bet_din.0099 before its option is taken. The closing text said
+# the court's standing "has fallen" and the cases settled gave a Stability
+# bonus, while the option's tooltip gave a Stability penalty: two terms of
+# one sum, each stated alone. These give the sum, the option's own pending
+# change included (kehillah_court_landmark_session_effect and
+# kehillah_court_failed_session_effect, kehillah_court_effects.txt).
+# ---------------------------------------------------------------------
+
+# The court's standing once the option has been taken.
+kehillah_bet_din_close_authority_value = {
+	value = kehillah_court_authority_value
+	if = {
+		limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_landmark } }
+		add = kehillah_court_authority_landmark
+	}
+	else_if = {
+		limit = {
+			NOT = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_adequate } }
+			kehillah_bet_din_session_heard_any_case_trigger = yes
+		}
+		if = {
+			limit = { primary_title ?= { kehillah_court_untested_trigger = yes } }
+			add = kehillah_court_authority_failed_untested
+		}
+		else = { add = kehillah_court_authority_failed }
+	}
+	max = kehillah_court_authority_cap_value
+	min = 0
+}
+
+# How far the standing has moved since the sitting opened.
+kehillah_bet_din_close_standing_change_value = {
+	value = 0
+	if = {
+		limit = { exists = involved_activity.var:kehillah_court_authority_at_open }
+		add = kehillah_bet_din_close_authority_value
+		subtract = involved_activity.var:kehillah_court_authority_at_open
+	}
+}
+
+# The sitting's whole effect on Stability: the standing's change and the
+# waiting cases settled, both Stability baseline terms
+# (kehillah_court_values.txt). The pillar follows its baseline at the next
+# quarterly reckoning; nothing is added to kehillah_var_stability here.
+kehillah_bet_din_close_stability_value = {
+	value = kehillah_bet_din_close_standing_change_value
+	multiply = kehillah_court_authority_stability_per_point
+	add = kehillah_court_session_relief_stability_value
+	if = {
+		limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_landmark } }
+		add = {
+			value = kehillah_court_relief_landmark
+			max = kehillah_court_pressure_value
+			multiply = kehillah_court_pressure_stability_per_point
+			multiply = -1
+		}
+	}
+	round = yes
+}
