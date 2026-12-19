@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Fifteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in pass 15; pass 10 was a
+Sixteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 and 16; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -62,7 +62,18 @@ has uncommitted changes in it.
     out by an ordinary decree crisis rolled on day 5. Granada is now reserved for its chain until
     the night is done.
 
+16. **Granada's chain, second round** - the spared ending now closes the chain with "For the Moment,
+    Peace"; the household measures (Almeria, Lucena) are reachable from Prepare the Quarter; the
+    flight shows its result; a leader's dead wife no longer carries his style.
+
 **Needs your decision (not built):**
+
+- **Granada's night** (pass 16). Three proposals from the crisis agent: (a) pin the night to
+  30 December and let the Armed tally decide the host's strength, not its date; (b) give "The
+  Palace and the Quarter" the three choices of v39 section 9 (flee to Lucena, hold the palace,
+  appeal to Badis), which today is one option with no effect; (c) a situation action of the
+  vizier's own, "The Vizier's Measures". After the host rises the scenes are the generic town-mob
+  ones.
 
 - **The Nagid and vizier have nothing to do** (pass 15, Granada): after the appointment week the
   office is one modifier. No decision, interaction, request from the ruler, cost or pay.

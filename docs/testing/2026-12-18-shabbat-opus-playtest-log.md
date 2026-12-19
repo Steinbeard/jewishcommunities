@@ -675,3 +675,46 @@ real choice, a visible tally, "The Decree Is Withdrawn"). Popups: about 6 a year
 | 156 | Sura's Stability breakdown: host's outlook "Well-disposed (15) +32" in 867 and "Indifferent (10) +45" in 868. The chest tooltip lists "Generous -10%" as income and "Monthly Expenses: No values". The Gaonate can be made the primary title with one click. Building cost line "3 months" beside "4 months left". | OPEN. |
 | 157 | One line "gfx/interface/icons/situation_types/.dds not found" when the decree situation ended. | OPEN: one harmless line. |
 | 158 | Holidays: none in 22 months at Sura; only Hanukkah in three years at Granada (#143). | OPEN. |
+
+## Pass 16: the Granada 1066 chain on the real clock, played well and played passively
+
+Two boots of Granada as Joseph ibn Naghrela; neither reached the error cap. Boot 1 (15 Sep 1066 to
+29 Jan 1068) played carefully; boot 2 (to 13 Mar 1067) passively. First time the chain has run on
+the real clock.
+
+**Verified live (PASS)**
+
+- #148: on day 1 `kehillah_crisis_debug.29` reports the chain scheduled and the place reserved;
+  `kehillah_decree_debug.1` starts no decree. No ordinary incident began before the night in
+  either boot. "Your Father's Office" 22 Sep; the verses 15 Oct with "A Crisis Begins in Garnatah".
+- #152 not reproduced: the UI shows Emir Badis as suzerain. Badis is himself a tributary of
+  Sancho II of Castile (`top_suzerain`), the likely source of the pass-15 reading.
+- #153 not reproduced: the chest never went negative. It gains unexplained lumps (+30, +40) that
+  its tooltip (+1.8 a month) does not list.
+
+**The two plays**
+
+- Careful: the verses laid before Badis (failed), the watch paid on 5 Nov, "The Emir's Confidence"
+  on 19 Nov answered by reminding him of Samuel (75 prestige). Spared reached 101 on 21 Nov:
+  "The Quarter Is Spared", "The Crowd Disperses", "After the Danger". Then nothing: 30 Dec passed,
+  "For the Moment, Peace" never came, and the place stayed reserved to 1 Mar 1067.
+- Passive: Armed reached 100 on 14 Dec and the host rose then ("The Sanhaja Mobilize", a host of
+  3,120). "The Palace and the Quarter" on 16 Jan has one option and no effect; from there the
+  generic town-mob scenes run. Buried: four, with Joseph's wife; forced to convert: three, with
+  his son Azariah; four buildings wrecked; Affluence 184, Stability 510, three courtiers. Joseph
+  lived. The aftermath scenes ("The Burial", "The Survivors") are concrete and good.
+
+**Found in pass 16**
+
+| # | Finding | State |
+|---|---|---|
+| 159 | The spared branch never closed the chain: nothing fired "For the Moment, Peace" or set the night as done. | FIXED `fb8e9449`. Not run live. |
+| 160 | "Prepare the Quarter" for the household (the Almeria letter, Lucena for the family or the son) had lost its only entry point. | FIXED `fb8e9449`: a Granada-only option inside the Prepare scene. Unreachable once the preparation is committed; a separate action is proposed. |
+| 161 | "Flee, and hide" at the gates showed no result. (Getting away already set the death chance to 0; it was never shown.) "Keep together" in "The Way Out" has no roll but its toast was titled "Failure". | FIXED `fb8e9449`: a toast for each outcome; being found adds to the risk. |
+| 162 | `add_dead_character_flag` on a living wife at `kehillah_dead_leader_style_on_actions.txt:34` (#145), which is also why she was styled "Nagid Hannah". | FIXED `fb8e9449`: flagged a day after the death. |
+| 163 | "Your efforts have lowered this threat from Grave to Serious" whenever the grade fell. "We had made no preparations" beside "Your preparations faltered". | FIXED `fb8e9449`: by what the player did. |
+| 164 | Texts: "A Jew at the King's Side" under an emir; "Jacob has been listening at Emir Badis' court" to the vizier; the gate scene's "the burghers have opened the town" for a host raised inside Granada. | FIXED `fb8e9449` ("A Jew at Court"; a vizier variant; Granada wording for "At the Gates"). The other gate and castle scenes are not reworked. |
+| 165 | The deliverance question asked twice ("After the Danger", then "Returning to Ordinary Life" 45 days later). | FIXED `fb8e9449`: the second does not ask again. |
+| 166 | The host seemed to improve the charter four times and push the Iberian Struggle +10 toward Conciliation. | Not the host: the charter lines are other communities' yearly audiences. The +10 is not attributed. |
+| 167 | The night comes when Armed fills (14 Dec), not on 30 Dec. "The Palace and the Quarter" offers no choice. No situation action uses the vizier; "A Seal from the Court" has the elders go over his head. | OPEN: design; three proposals in BLOCKERS. |
+| 168 | The crisis is listed under "Natural Disaster" (known, for the map pin). The header read "Catalysts towards Spared" over hostile catalysts once. Abu Ishaq's name shows a "Tujibid" suffix. Opener title "Crisis: Sinister Verses". Several situation options say "Turns on your X's skill" with no odds. "Stand at the gate yourself" is a prowess duel for a man of 76. | OPEN. |
