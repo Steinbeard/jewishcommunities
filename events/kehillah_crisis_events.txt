@@ -458,9 +458,34 @@ kehillah_crisis.0024 = {
  desc = kehillah_crisis.0024.desc
  theme = faith
  left_portrait = { character = root animation = worry }
- right_portrait = { character = scope:kehillah_crisis_agitator_scope animation = scheme }
+ # 2026-12-18: the convert is a real character and stands in the portrait (it showed the agitator).
+ right_portrait = { trigger = { exists = scope:kehillah_crisis_convert } character = scope:kehillah_crisis_convert animation = scheme }
+ lower_right_portrait = { character = scope:kehillah_crisis_agitator_scope }
  trigger = { kehillah_crisis_warning_trigger = yes }
- immediate = { kehillah_crisis_agitation_pressure_effect = yes }
+ immediate = {
+  kehillah_crisis_agitation_pressure_effect = yes
+  hidden_effect = {
+   if = {
+    limit = { primary_title = { has_variable = kehillah_crisis_convert var:kehillah_crisis_convert = { is_alive = yes } } }
+    primary_title.var:kehillah_crisis_convert = { save_scope_as = kehillah_crisis_convert }
+   }
+   else_if = {
+    limit = { exists = domicile.domicile_location }
+    domicile.domicile_location = { save_scope_as = kehillah_crisis_convert_town }
+    create_character = {
+     age = { 25 50 }
+     gender = male
+     faith = scope:kehillah_crisis_convert_town.faith
+     culture = root.culture
+     location = scope:kehillah_crisis_convert_town
+     dynasty = none
+     learning = { 6 12 }
+     save_scope_as = kehillah_crisis_convert
+    }
+    primary_title = { set_variable = { name = kehillah_crisis_convert value = scope:kehillah_crisis_convert years = 5 } }
+   }
+  }
+ }
 
  # Answer him in the square: your learning against his charges.
  option = {
