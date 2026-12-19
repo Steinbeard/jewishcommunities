@@ -5493,10 +5493,32 @@ types MyRealmWindow
 
 		text_single = {
 			name = "no_heir_warning"
-			visible = "[Not( MyRealmWindow.HasHeir )]"
+			# Kehillah (2026-12-18): a community's leader has no dynastic
+			# player heir, but the player goes on as the appointed successor
+			# (kehillah_on_death_player_continuation); see the two below.
+			visible = "[And( Not( MyRealmWindow.HasHeir ), Not( GetPlayer.GetGovernment.HasGovernmentFlag( 'government_is_kehillah' ) ) )]"
 			margin = { 0 4 }
 
 			text = "MY_REALM_WINDOW_NO_HEIR_FLAVOR"
+			align = nobaseline
+		}
+
+		text_single = {
+			name = "kehillah_successor_named"
+			visible = "[And3( Not( MyRealmWindow.HasHeir ), GetPlayer.GetGovernment.HasGovernmentFlag( 'government_is_kehillah' ), MyRealmWindow.GetCharacter.GetPrimaryTitle.GetHeir.IsValid )]"
+			margin = { 0 4 }
+
+			text = "KEHILLAH_SUCCESSION_TAB_SUCCESSOR"
+			align = nobaseline
+			max_width = 500
+		}
+
+		text_single = {
+			name = "kehillah_successor_missing"
+			visible = "[And3( Not( MyRealmWindow.HasHeir ), GetPlayer.GetGovernment.HasGovernmentFlag( 'government_is_kehillah' ), Not( MyRealmWindow.GetCharacter.GetPrimaryTitle.GetHeir.IsValid ) )]"
+			margin = { 0 4 }
+
+			text = "KEHILLAH_SUCCESSION_TAB_NO_SUCCESSOR"
 			align = nobaseline
 		}
 
@@ -6131,7 +6153,8 @@ types MyRealmWindow
 						text = "KEHILLAH_LAWS_CHARTER_REVISE"
 						enabled = "[Character.IsPlayerInteractionValid( 'subject_modify_tributary_contract_interaction' )]"
 						onclick = "[Character.OpenPlayerInteraction( 'subject_modify_tributary_contract_interaction' )]"
-						tooltip = "KEHILLAH_LAWS_CHARTER_REVISE_TOOLTIP"
+						# 2026-12-18: a disabled button says why (the interaction's own failures).
+						tooltip = "[SelectLocalization( Character.IsPlayerInteractionValid( 'subject_modify_tributary_contract_interaction' ), 'KEHILLAH_LAWS_CHARTER_REVISE_TOOLTIP', 'KEHILLAH_LAWS_CHARTER_REVISE_BLOCKED_TOOLTIP' )]"
 						using = tooltip_se
 					}
 				}

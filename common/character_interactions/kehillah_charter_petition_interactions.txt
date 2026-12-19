@@ -2,7 +2,7 @@
 # CK3 1.21.2 override of subject_modify_tributary_contract_interaction
 # from common/character_interactions/00_modifiy_vassal_contract.txt: the
 # window "Petition to Revise" opens from the Laws tab. The body is
-# vanilla's VERBATIM except the two blocks marked KEHILLAH CHANGE.
+# vanilla's VERBATIM except the blocks marked KEHILLAH CHANGE.
 #
 # Why (live playtest 2026-12-18, items 60 and 62 of
 # docs/testing/2026-12-18-shabbat-opus-playtest-log.md; see
@@ -15,6 +15,14 @@
 # 2. The acceptance breakdown had no Kehillah factor. ai_accept now adds
 #    the lord's outlook on the Jews and the Shtadlan's diplomacy, each
 #    behind a Kehillah-petitioner check.
+#
+# 3. (2026-12-18, second pass) A community pays the petition's cost from
+#    its chest (treasury_or_gold / pay_treasury_or_gold), not the leader's
+#    purse: "You do not have 30" with 2,298 in the chest.
+# 4. (same pass) No petition in the days a charter is being sealed
+#    (kehillah_charter_sealing, set by kehillah_start_fresh_host_charter_
+#    effect): until its terms are written the contract holds only the
+#    engine's defaults, and the window showed those.
 #
 # The host's side (suzerain_modify_tributary_contract_interaction) is not
 # overridden; a change made there still waits for the quarterly read.
@@ -44,6 +52,17 @@ subject_modify_tributary_contract_interaction = {
 	is_valid_showing_failures_only = {
 		scope:puppet_or_actor = {
 			is_travelling = no
+		}
+		# KEHILLAH CHANGE (sealing): not while the charter is being sealed.
+		custom_tooltip = {
+			text = kehillah_charter_petition_sealing_tt
+			NOT = {
+				scope:puppet_or_actor = {
+					government_has_flag = government_is_kehillah
+					exists = primary_title
+					primary_title = { has_variable = kehillah_charter_sealing }
+				}
+			}
 		}
 		NOT = { scope:recipient = { is_at_war_with = scope:puppet_or_actor } }
 	}
@@ -75,7 +94,14 @@ subject_modify_tributary_contract_interaction = {
 							domicile.herd >= domicile.major_herd_value
 						}
 						trigger_else = {
-							gold >= major_gold_value
+							# KEHILLAH CHANGE (chest): a community pays from its chest.
+							trigger_if = {
+								limit = { government_has_flag = government_is_kehillah }
+								treasury_or_gold >= major_gold_value
+							}
+							trigger_else = {
+								gold >= major_gold_value
+							}
 						}
 					}
 					trigger_else = {
@@ -135,7 +161,14 @@ subject_modify_tributary_contract_interaction = {
 							domicile.herd >= domicile.major_herd_value
 						}
 						trigger_else = {
-							gold >= major_gold_value
+							# KEHILLAH CHANGE (chest): a community pays from its chest.
+							trigger_if = {
+								limit = { government_has_flag = government_is_kehillah }
+								treasury_or_gold >= major_gold_value
+							}
+							trigger_else = {
+								gold >= major_gold_value
+							}
 						}
 					}
 					trigger_else = {
@@ -187,7 +220,15 @@ subject_modify_tributary_contract_interaction = {
 							}
 						}
 						else = {
+							# KEHILLAH CHANGE (chest): a community pays from its chest.
 							if = {
+								limit = { government_has_flag = government_is_kehillah }
+								pay_treasury_or_gold = {
+									target = scope:recipient
+									value = major_gold_value
+								}
+							}
+							else_if = {
 								limit = {
 									NOT = { government_has_flag = government_is_merchant }
 								}
@@ -241,7 +282,7 @@ subject_modify_tributary_contract_interaction = {
 		# If there's a diarch involved, and they called in their change, that gets flagged.
 		diarch_changed_own_contract_effect = yes
 
-		# KEHILLAH CHANGE 1 of 2: a Kehillah's petition re-reads its charter the
+		# KEHILLAH CHANGE (re-read): a Kehillah's petition re-reads its charter the
 		# next day, when the obligation writes above have committed, so the Laws
 		# panel, the pillars and the terms kept for the successor follow the
 		# contract at once (kehillah_charter_revision.0001). The quiet marker
@@ -387,7 +428,7 @@ subject_modify_tributary_contract_interaction = {
 			}
 		}
 
-		# KEHILLAH CHANGE 2 of 2: a community's petition also weighs the lord's
+		# KEHILLAH CHANGE (acceptance): a community's petition also weighs the lord's
 		# outlook on the Jews (kehillah_outlook_band_value) and the Shtadlan who
 		# carries it. Every line needs a Kehillah petitioner, so no other
 		# tributary's breakdown changes.

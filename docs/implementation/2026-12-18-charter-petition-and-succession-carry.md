@@ -1,6 +1,6 @@
 # Charter petition, kept terms and succession notices
 
-**Status: SOURCE BUILT 2026-12-18; not run live, not yet checked with xTiger.** Fixes for items
+**Status: FIRST PASS RUN LIVE 2026-12-18 (commit ccdf869a, 0 errors); the second pass below is source only.** Fixes for items
 60 and 62 (and 22, 29) of [the 2026-12-18 playtest log](../testing/2026-12-18-shabbat-opus-playtest-log.md).
 Corrects [v15-host-charter.md](../spec/v15-host-charter.md) §3 and
 [v16](../spec/v16-jewish-settlement-policy-and-charters.md) §"Inheritance" on one point: vanilla's
@@ -68,6 +68,25 @@ acceptance factors that [v15](../spec/v15-host-charter.md) §1 left to vanilla.
 - **"Preferred by these Vassal Stances".** `gui/window_my_realm.gui` lines 5537 and 5552: add
   `Not( GetPlayer.GetGovernment.HasGovernmentFlag( 'government_is_kehillah' ) )` to both `visible`
   conditions.
+
+## Second pass, 2026-12-18 (after the live run of ccdf869a)
+
+- **Acceptance lines show their value** (`: $VALUE|=+0$` in the loc, as vanilla's do).
+- **The petition is paid from the chest** for a Kehillah (`treasury_or_gold`, `pay_treasury_or_gold`
+  in the override).
+- **No petition while a charter is being sealed.** `kehillah_start_fresh_host_charter_effect` sets
+  `kehillah_charter_sealing` for three days; the interaction is invalid meanwhile, and the Laws
+  button's tooltip gives the reason. Until the terms are written the contract holds the engine's
+  default (worst) levels, which is what the contract window showed on day one.
+- **Succession tab.** `MY_REALM_WINDOW_NO_HEIR_FLAVOR` ("You have no heir. The game will end...")
+  is hidden for a Kehillah player; two new lines name the title's heir or say none is named.
+- **Death screen warning** shortened to "No successor yet".
+- **Renewal letter** "why" lines shortened to the fresh letter's length. The cause of the missing
+  Tribute line is not established; see the session report.
+- **Stability baseline at succession (-130), by arithmetic, not a live breakdown:** the Shtadlan
+  seat empty (`kehillah_bd_shtadlan_in_post_value`, 90 to 0) and the host's opinion of the new
+  leader (`kehillah_bd_host_attitude_value`, +10 band to -30 band). Both are terms working as
+  written.
 
 ## Live checks
 
