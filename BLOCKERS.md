@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Eighteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 to 17; Oria 867 in pass 17; pass 10 was a
+Nineteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 to 17; Oria 867 in pass 17; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -75,7 +75,16 @@ has uncommitted changes in it.
     community; everyday events space out with each showing and eleven new ones were written; a
     reminder to rebuild after an attack.
 
+19. **Heavy work out of option tooltips** - the engine runs an option's effects, hidden ones too,
+    on every frame of its tooltip. Three more places now do their work in a hidden follow-up event.
+
 **Needs your decision (not built):**
+
+- **Recovery can collapse a community unannounced** (pass 19): Collapse can outrun Endure in
+  three months after a catastrophic attack, the actions that help cost gold, and the first notice
+  is final. Proposed: a warning event with one free action.
+- **A second pre-1144 accusation text** is needed; today every early accusation is the storm and
+  the deacon.
 
 - **The long game** (pass 18, Worms 1066-1091) goes flat in years 13-20. Proposed: a preaching
   build-up in the Rhineland and northern France from about 1094 to 1096; uses for piety and

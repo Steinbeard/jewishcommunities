@@ -836,3 +836,45 @@ Legendary by 1087; no absurd chests or ages.
 | 193 | Study-choice screen: `kehillah_study_guidance_generated.txt:159` and about 200 loc data errors each opening. | FIXED `b1c8286a` (generator patched, not re-run). |
 | 194 | "Others Come Forward" options without tooltips. | Not reproduced in source; watch. |
 | 195 | No build-up toward 1096: crusade danger exists only while a crusade is live. Danger 82 in 1074 is about 8% a quarter. Piety and prestige have no use. The Greatness limit hides twenty years of growth. "Step Down and Take to the Road" names the son, not the merit heir. Decision art for the Bet Din shows a Chinese court. "Before the East" put Yom Kippur in late October. Write a Sefer's Effects box is empty. | OPEN: design and text. |
+
+## Pass 19: the pass-18 builds run live; a blocker found in one of them
+
+One boot of Worms 1066 (re-booted once after the tester's own malformed kill effect caused a Game
+Over). The three-year pacing run was not done.
+
+**A blocker shipped in `9e50efdb` and fixed in `f6fdabd9`.** The community's Bet Din mark was set with a
+saved scope value as its duration; the engine rejects that at load ("Named value not found:
+scope:kbd_community_cooldown_days", `kehillah_bet_din_scripted_effects.txt:4704`) and the mark
+never expired, so after one sitting no leader could convene again. xTiger did not report it. It
+now uses the named year constants. Not yet re-run live.
+
+**Verified live (PASS)**
+
+- #183: "Ask Families to Leave" hovered ten seconds an option: 0 new lines (69,300 before);
+  "Give them their fares and our blessing": gold 165 to 155, courtiers 38 to 34, "3 people went
+  to other communities, and 1 took to the road".
+- #191: all eleven new everyday events fire with real named characters, right pronouns, chances
+  shown the vanilla way and a toast per outcome. In "A Stranger Asks to Join Us" Berengar von
+  Mainz took the faith, joined the court and got a house. Second texts show for Due at the Gate
+  and Cord Across the Street.
+- #193: the study-choice screen opens with no guidance errors.
+- #185: a good ruling took the backlog 78.22 to 58.67 (25%); a poor one the fixed 3. #186: the
+  why-line on a loss only. #187: no `0071` errors from "Hear the case."
+- #184: the successor is blocked from the Bet Din ("The Bet Din has not sat too recently") and
+  from the sermon.
+- #188, #189, #190: every attack scene titled; "Among the dead was my son, Akabon."; "The
+  Benches Still Stand Empty" names the wrecked buildings (fired by console); "The Old Host
+  Charter Is Void". #194: "Others Come Forward" does show its tooltips.
+
+**Found in pass 19**
+
+| # | Finding | State |
+|---|---|---|
+| 196 | The Bet Din's community mark never expires (above). | FIXED `f6fdabd9`. |
+| 197 | A community that collapses in Recovery: the closing chronicle's option ran the dissolution in its tooltip every frame, about 450,000 error lines in five seconds (`kehillah_crisis_chronicle_events.txt:145`). | FIXED `f6fdabd9` (hidden `kehillah_crisis_chronicle.0091`). The same move for the mob's bribe and envoy options, `2d761a48`. |
+| 198 | A second son killed as a martyr was not named among the kin. | FIXED `2d761a48` (three death paths now record kin). |
+| 199 | New events' text: "by the month" for a single payment; a book never named, lent to Nahavand; a debt nothing tracks; two options overflowing; the heir or a grandson cast as a neighbour or rival; a convert of minutes ago cast as a householder. | FIXED `c9115665`. "A Book on Loan" resolves half a year later in `kehillah_days.0127`. |
+| 200 | "Graves dug: 10." in prose; "the danger is long past" when shown early. | FIXED `2d761a48`. |
+| 201 | Only one accusation pretext exists before the blood-libel year (the storm and the deacon), so a second crisis repeats it. | OPEN: a second text is needed. Later periods now avoid the last charge. |
+| 202 | Recovery can end in collapse in three months with no warning beyond two bars; the recovery actions that add to Endure mostly cost gold, and "The Kehillah Comes Apart" is final. | OPEN: proposal, a warning event when Collapse passes about 60 and leads, with one action that costs nothing. |
+| 203 | Not reached: a great ruling (40%); "Your argument held, but..."; the leader seized; the year-later returns; the expiry of the sermon and Bet Din marks. The close reads "The Bet Din is still Heeded, but it has lost some ground". | To check. |
