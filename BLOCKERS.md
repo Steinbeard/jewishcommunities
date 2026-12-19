@@ -52,6 +52,8 @@ has uncommitted changes in it.
   still uncommitted and untouched.
 - The last source rounds (commits `b771321c`, `43873dce`, `b54096d0`) are xTiger-clean and not yet
   run live unless the playtest log has a pass 9.
+  (It does: pass 9 ran them live on Worms and they passed; it also played Fustat 1178, which
+  loads and plays about as well as Worms.)
 - Open findings, with file and line, are in the playtest log: Nagid yearly errors, the charter
   letter ending at its Tribute line, vanilla war letters, "the The First Case", and others.
 

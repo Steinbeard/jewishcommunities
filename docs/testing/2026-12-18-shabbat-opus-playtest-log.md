@@ -310,3 +310,37 @@ Two boots; no load errors from the vanilla script-value override or the gui edit
 | Attack, full defence | **Lost.** Every action used and 25 contributions (94 of a 185 chest): Held 70 against Struck 25 at the gates, then one "+50 toward Quarter struck" and "Quarter Struck". Texts afterwards matched what was done. Plunder 5. |
 | Attack, no defence | Plunder 96 of 219 (44%), purse untouched; Stability 753 to 449, Affluence 487 to 169. Appeal message and lock text right. **Open:** "The Quarter Is Ready: The watch is posted" fired with nothing done; "Redeem the captives" charged the purse; "A Captive to Redeem" then asked the community to ransom its own courtier as a neighbour; red "(!) You can take up this Personal Tenet". |
 | Other | `Duplicate localization key 'KEHILLAH_LEARNING_AT'`; `kehillah_yeshiva.0340.b.tt` data error (1,117 on hover); missing loc at `kehillah_mutual_aid_events.txt:176`. |
+
+## Pass 9: last fixes verified on Worms; Fustat 1178 played for fifteen months
+
+Two boots; `error.log` live in both; no load errors from recently changed files.
+
+**Worms, verification.** PASS: the charter letter is complete (the body is a scroll box: the
+Tribute line and the outlook footer need scrolling, which is why pass 8 saw it "end at Tribute");
+Succession tab after succession (no empty header, no "Titles lost" block); Domain tab "Living
+under Kaiser Heinrich IV" the day after; the yeshiva tooltip ("You can reconsider Yefet in 2
+years."); the siege-pace line on all three gate options; no "The Quarter Is Ready" with nothing
+done; captives ransomed from the chest (155 to 115) and no letter about our own courtier; the
+debug start clears the cooldown. No mod errors from any of it.
+
+Found: "There are 1 graves." (FIXED: "Graves dug: 1."); a doubled space in the letter (FIXED); a
+second crisis in one game reuses the first one's "The Survivors" text and says "Your
+preparations faltered" with watch, guards and gold in place (OPEN: state left from the first
+crisis; reached only by the debug restart so far); the second chronicle omits the barred gates
+(OPEN).
+
+**Fustat 1178 (Maimonides under Saladin).** Loads cleanly and plays about as well as Worms. The
+charter letter is written for a Muslim host and reads well ("In the name of God, the
+Compassionate, the Merciful ... people of the covenant"); the Laws panel is "The Dhimma
+Covenant". Sermon, Learn Torah and a Sitting all work. "Named Nagid" and "Named Physician"
+arrived in December 1179.
+
+| # | Finding | State |
+|---|---|---|
+| 64 | The study-result window logs about 1,000 lines per completed course: `KehillahDepthStepKey` is empty when no method applies, so the script value name ends in `_`. | FIXED: zero values for those names (`kehillah_track_reward_code_empty_values.txt`; one line per work, to be extended when a work is added). Not run live. |
+| 65 | News of Rouen, Paris (accusation, attack, aftermath) reaches the player in Cairo. | By decision: diplomatic range (2026-10-12). Left. |
+| 66 | Stability breakdown sums to 826 against a baseline of 786. Greatness "Settles at 708" over a limit of 700. | OPEN. |
+| 67 | "Oil for the Winter" in August (Worms) and early October (Cairo). | FIXED: September to January only. A litigant named "Anshel" in Cairo: OPEN (casting pool). |
+| 68 | The Laws tab says "Jizya"; the letter and the Domain rows say "Tribute". | OPEN. |
+| 69 | Bet Din: "Its standing has risen. The Bet Din is Respected" when it was already Respected; two opposing positions both "Persuaded"; the decision's art shows East Asian officials. | OPEN. |
+| 70 | Errors: `kehillah_sofer_commission_events.txt:173` (list not found); `kehillah_exiles_effects.txt:17` (previous_holder); `kehillah_dead_leader_style_on_actions.txt:31` (dead flag on a living consort); "Invalid faith in HandleRite" at succession. | OPEN. |
