@@ -344,3 +344,61 @@ arrived in December 1179.
 | 68 | The Laws tab says "Jizya"; the letter and the Domain rows say "Tribute". | OPEN. |
 | 69 | Bet Din: "Its standing has risen. The Bet Din is Respected" when it was already Respected; two opposing positions both "Persuaded"; the decision's art shows East Asian officials. | OPEN. |
 | 70 | Errors: `kehillah_sofer_commission_events.txt:173` (list not found); `kehillah_exiles_effects.txt:17` (previous_holder); `kehillah_dead_leader_style_on_actions.txt:31` (dead flag on a living consort); "Invalid faith in HandleRite" at succession. | OPEN. |
+
+## Pass 10: fifteen-year soak on Worms (15 Sep 1066 to 22 Dec 1081)
+
+One boot, played at speed 5 by a tester answering every event. `error.log` reached 133,049
+lines and was still being written past 100,000 (so the "stops at 100,000" note above is not a
+hard rule). No succession: Rav Isaac was alive at 81. A later pass should end the leader's life
+on purpose.
+
+| Date | Purse | Chest | Affluence | Stability | Greatness | Baselines A/S/G | Piety | Prestige | Courtiers | Posts filled / vacant | Households |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sep 1066 | 25 | 195 | 462 | 741 | 547 | 462/751/583 | 1150 | 1200 | 10 | 8 / 13 | 1 |
+| Oct 1068 | 43 | 172 | 531 | 884 | 707 | 489/787/706 | 1591 | 1413 | 12 | 9 / 12 | 4 |
+| Sep 1070 | 86 | 82 | 552 | 1020 | 764 | 538/832/727 | 2103 | 1784 | 15 | 12 / 9 | 4 |
+| Oct 1072 | 90 | 84 | 601 | 936 | 1001 | 577/800/897 | 2985 | 2761 | 17 | 16 / 6 | 6 |
+| Oct 1074 | 94 | 114 | 611 | 835 | 1032 | 595/728/1010 | 3579 | 2992 | 17 | 17 / 5 | 7 |
+| Oct 1076 | 94 | 130 | 621 | 915 | 1043 | 608/675/1055 | 4104 | 3068 | 19 | 19 / 3 | 10 |
+| Jan 1079 | 99 | 93 | 620 | 773 | 1157 | 587/578/1158 | 4438 | 3464 | 27 | 22 / 0 | 11 |
+| Dec 1081 | 106 | 130 | 588 | 834 | 1074 | 569/654/1135 | 5018 | 3741 | 30 | 23 / 0 | 13 |
+
+Buildings in fifteen years: Beit Midrash 3 to 4 (1071) and Hekdesh 1 to 2 (1079). The tester
+did not open the Hekdesh until 1079, so cheap upgrades may have sat unused.
+
+**What the long view shows**
+
+- **New things stop by about year 6.** After the Krakow founding ("An Invitation to Settle",
+  1072) and the Metivta, nearly every popup is a repeat: the everyday events return about every
+  two years with identical text (Wagon for the Fair 7 times, Talk in the Courtyard 7, Stranger
+  Before the Sabbath 7, Oil for the Winter 6, Shochet's Knives 6, Letter in the Scroll 6).
+- **Events forget their own outcome.** "The Seat by the Ark" four times about the same seat,
+  after it had been given away three times. "A Letter in the Scroll": the same letter in the
+  same column after the sheet was paid for. "The Community Chest": "The taxes have come in
+  better than we planned for" with the chest at 86, down from 195.
+- **Nothing to spend on.** Piety 1150 to 5018 and prestige 1200 to 3741, unused. The purse 25 to
+  106; its only outflow was the Stranger's meal. The chest stayed between 65 and 200: enough for
+  ransoms and appeal shares, never a building budget.
+- **Pillars.** Affluence never left Healthy. Greatness passed its limit of 950 in 1072 and
+  stayed above it (to 1157). Stability peaked at 1020 in 1070; its baseline then fell at almost
+  every checkpoint (832 to 578) and nothing told the player.
+- **Our own community was never accused, attacked, threatened or in crisis in fifteen years**,
+  while other communities' attacks arrived as toasts several times a year. No Nagid event, no
+  synod.
+- **Growth is real but silent.** Courtiers 10 to 30, households 1 to 13, every post filled by
+  1079. By 1081 "Ask Families to Leave" was enabled ("More adults are without work than the
+  community can support") with no event having raised it.
+
+| # | Finding | State |
+|---|---|---|
+| 71 | One open aid appeal (`kehillah_crisis_network.0002`) logged about 70,000 lines in 25 seconds: `kehillah_aid_grateful_to_need_trigger` read unset variables in a tooltip. | FIXED `d7ed8b6e`. Not run live. |
+| 72 | "add_building ... No building slots available in district" from the Quarter mirror, 74 a year rising to 420 a year (2,712 in all). | FIXED `d7ed8b6e` (first-tier adds wait for a free slot). Why a district is full is OPEN: the generator says its slots always suffice. |
+| 73 | A dead study partner: "This scope doesn't support variables ... weak", 1,332 lines on one finished course, about 430 on each later one. | FIXED `d7ed8b6e` (dropped at death). |
+| 74 | "Could not fetch title or province from scope 'county'" at `kehillah_sefer_triggers.txt:58` on the yearly pulse, from 1078. | FIXED `d7ed8b6e` (a reader at sea). |
+| 75 | "A Place in the Quarter": post offers shown but dead (no highlight, no tooltip, nothing on click) four times of five. | With an agent. |
+| 76 | Everyday events repeat and forget (above); the Shochet "year after year" eight days after he arrived; "Though already part of our community" seven weeks after arrival; the same quarrel, unnamed, twice. | With an agent: memory, longer gaps, a larger pool. |
+| 77 | Bet Din: "Its standing has risen. The Bet Din is Ignored."; "has fallen ... Heeded"; own courtiers "come from another community"; "Naomi, a visiting scholar" is the Captain of the Watch; the same case twice; backlog light, light, mounting, heavy. | With the Bet Din agent. |
+| 78 | Redeemed captives still labelled "Follower of Boss Hereward", "Courtier of Strategos Theodoulos". | With an agent. |
+| 79 | Charter changed by toast only; a drop to Licensed Watch between 1069 and 1080 was never announced. "Academy Completed" names "The Academy" for a building queued as "Metivta". | OPEN. |
+| 80 | Student letters and "let the shelf choose" repeat the same book (Yerushalmi Moed 4 times). Sermon "Jacob before Esau ... The sermon will stand on Nevi'im." "Elijah's Book of Glosses, a work of Book of Glosses." Learn Torah: "I start Study Scheme against Rav Isaac". Write a Sefer: empty Effects box; 70 to 84 errors per use at `kehillah_writing_spark_generated_effects.txt:710,770,803,804`. | OPEN (study and writing are another session's area). |
+| 81 | The sermon sequel's "pledge" pays 20 into the purse though it reads as money for the hekdesh. | OPEN. |
