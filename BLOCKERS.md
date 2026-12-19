@@ -1,6 +1,6 @@
 ## 2026-12-18/19 - Shabbat autonomous playtest run (Claude, interactive session left running)
 
-Sixteen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 and 16; pass 10 was a
+Seventeen Opus live playtests (Worms 1066; Fustat 1178 in passes 9, 12 and 13; Sura 867 in passes 13 and 15; Toledo 1178 in pass 14; Granada 1066 in passes 15 to 17; Oria 867 in pass 17; pass 10 was a
 fifteen-year soak, passes 11 and 12 forced successions), each followed by fixes. Everything is on `master`, pushed,
 in small commits from `e3aefc78` on. The full record, with every finding numbered and its state, is
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`. ROADMAP.md was not edited: another session
@@ -66,7 +66,15 @@ has uncommitted changes in it.
     Peace"; the household measures (Almeria, Lucena) are reachable from Prepare the Quarter; the
     flight shows its result; a leader's dead wife no longer carries his style.
 
+17. **After Granada round three and Oria** - a co-judge's household is never cast before him; the
+    Widow case needs a real widow; every ruling the facts fault says so; chain scenes cannot show
+    twice.
+
 **Needs your decision (not built):**
+
+- **Oria 867** (pass 17) promises "the emperor's decree" in its bookmark and has no Basil content
+  at all; three years passed at 1% danger with months of silence. Its name list carries
+  Renaissance families.
 
 - **Granada's night** (pass 16). Three proposals from the crisis agent: (a) pin the night to
   30 December and let the Armed tally decide the host's strength, not its date; (b) give "The

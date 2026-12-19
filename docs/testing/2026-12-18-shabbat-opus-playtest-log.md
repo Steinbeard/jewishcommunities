@@ -718,3 +718,55 @@ the real clock.
 | 166 | The host seemed to improve the charter four times and push the Iberian Struggle +10 toward Conciliation. | Not the host: the charter lines are other communities' yearly audiences. The +10 is not attributed. |
 | 167 | The night comes when Armed fills (14 Dec), not on 30 Dec. "The Palace and the Quarter" offers no choice. No situation action uses the vizier; "A Seal from the Court" has the elders go over his head. | OPEN: design; three proposals in BLOCKERS. |
 | 168 | The crisis is listed under "Natural Disaster" (known, for the map pin). The header read "Catalysts towards Spared" over hostile catalysts once. Abu Ishaq's name shows a "Tujibid" suffix. Opener title "Crisis: Sinister Verses". Several situation options say "Turns on your X's skill" with no odds. "Stand at the gate yourself" is a prowess duel for a man of 76. | OPEN. |
+
+## Pass 17: Granada fixes verified on both branches; first play of Oria 867
+
+Three boots, none reached the error cap. Boot 1 Granada, good branch on the real clock; boot 2
+the Kehillah of Oria under Basileus Basileios (1 Jan 867 to 28 Apr 870), the first Byzantine
+host played; boot 3 Granada's bad branch from `kehillah_mob_debug.10`.
+
+**Verified live (PASS)**
+
+- #159: "Granada is spared; the chain is closed" in `debug.log`; "The Crowd Disperses" 14 Nov,
+  "For the Moment, Peace" 16 Nov; `kehillah_crisis_debug.29` then reports the night done and the
+  place free; nothing on 30 Dec.
+- #160: the Granada option in the preparation scene opens a household scene with only the
+  Almeria letter (lose 10; 70% secret, 30% found) and the two Lucena options; Lucena is gone once
+  the family is sent.
+- #164: "A Jew at Court"; "You sit at Emir Badis' court every day, but men guard their words
+  before the vizier"; "At the Gate of the Quarter": "No gate was opened to them, for they never
+  left the city."
+- #161, #163: the found toast shows ("Your hiding place is betrayed"); "The Way Out" toast is not
+  "Failure"; "We made nothing ready, and the attack is the worse for it". The get-away toast, the
+  "eased" line and the wife's death were not reached.
+
+**Oria, 867**
+
+| Date | Purse | Chest | Affluence | Stability | Greatness | Piety | Prestige |
+|---|---|---|---|---|---|---|---|
+| Jan 867 | 25 | 135 | 234 | 443 | 405 | 150 | 900 |
+| Jan 869 | 20 | 144 | 209 | 453 | 431 | 191 | 989 |
+| Apr 870 | 20 | 86 | 208 | 460 | 448 | 276 | 999 |
+
+Danger Calm 1% for three years, no crisis, silences up to four and a half months, income +0.0.
+Local and good: Sefer Yetzirah and the Yerushalmi offered for study, a she'elah from Bari, the
+tourmarch at the gate. Chest changes all matched events.
+
+**Found in pass 17**
+
+| # | Finding | State |
+|---|---|---|
+| 169 | The deliverance question still came twice when "Returning to Ordinary Life" preceded "After the Danger". | FIXED `598d03c7` (only "After the Danger" asks). |
+| 170 | "What the Kehillah Survived" after a spared Granada: "No one in authority spoke for us", "sent help", and Abu Ishaq "publicly rebuked". The rebuke was real (the emir's choice) but never shown. | FIXED `598d03c7`: the ban is named; "sent help" needs relief; a message tells the leader the agitator's fate. |
+| 171 | "Your household can remain at home" and the wife "putting clothes aside" after the family left for Lucena. Almeria spelled three ways. | FIXED `598d03c7`. |
+| 172 | `kehillah_mob_debug.10` did not cancel the real schedule: the verses and "The Emir's Confidence" came twice. | FIXED `598d03c7`: both refuse a second showing; the debug night is day 7. |
+| 173 | "Sepharad Takes Note: our community's flourishing" while a host stood in arms against the quarter. | FIXED `598d03c7`. |
+| 174 | Sending the wife to Lucena: vanilla toast "left her position and your Court after gaining a Title (None of )". | OPEN: her court position is vacated by the move. |
+| 175 | A co-judge (Rav Amittai of Bari) judged a case between his wife and his own Gabbai. | FIXED `22ac5fd7`: nobody of a co-judge's household is cast. |
+| 176 | "The Widow Against the Tax Farmer" cast a married woman (#155); a ruling the facts fault was not marked (#128); the close named the co-judges as leaving "with disputes" (#147); "Cite The Mishnah." | FIXED `22ac5fd7`: a real widow or no case; "The court ruled against what the facts proved." on all 95 standard rulings (generators not patched for it); "The co-judges, X and Y, take their leave while the parties still argue"; "Cite: The Mishnah." |
+| 177 | `kehillah_bet_din.0071` fired once with both litigants unset (`kehillah_bet_din_historical_events.txt:18-19`), probably an AI sitting. | OPEN: `debug.log` now prints "KEHILLAH_BD CAST FAILED" with the character. |
+| 178 | "Cannot host another Sitting of the Bet Din for 3 years" before any sitting. | Vanilla's cooldown line on every activity; not changed. A ruling's pillar cost falls on the convening community even when the fund in dispute is another's. |
+| 179 | Oria has nothing of Basil I or the baptism decree, though the bookmark's goal is "Protect Oria's people through the emperor's decree"; its charter is Generous with unrestricted study. | OPEN: content, for Daniel. |
+| 180 | Oria's families: Sforno, Norzi, Da Pisa (15th-16th century), Ibn Shaprut; a Sephardi heir; "the Ben Shefatiah Company". Quarter art shows half-timbered houses; decision art a swan boat and a Gothic castle. | OPEN. The quarter stands in Lecce because the map has no Oria barony. |
+| 181 | Oria: a sermon failed (+12 stress) where the tooltip promised only a bonus. "A Request for Rare Goods" ended "Contract Completed - Failure" 17 days after it was taken, with no event. "Families come: Never - the quarter is crowded" on day 1. "I start Study Scheme against Rav Shefatiah". Write a Sefer's Effects box is empty. | OPEN. |
+| 182 | Granada chest: +50 on 15-17 Oct and +50 on 21 Nov, unexplained by any event text. | OPEN. |
