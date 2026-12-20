@@ -221,7 +221,7 @@ def main():
             if not (ROOT / source).is_file():
                 raise ValueError(f"Missing evidence file for {article['slug']}: {source}")
     # Never clear arbitrary output paths; refuse unexpected pre-existing contents.
-    allowed = {s + ".html" for s in slugs} | {"assets", "images", ".nojekyll", "build-info.json", "playtest"}
+    allowed = {s + ".html" for s in slugs} | {"assets", "images", ".nojekyll", "build-info.json", "playtest", "study-walkthrough"}
     if output.exists() and any(p.name not in allowed for p in output.iterdir()):
         raise ValueError("Output contains non-wiki files; choose an empty directory")
     output.mkdir(parents=True, exist_ok=True)
@@ -247,6 +247,11 @@ def main():
     report = ROOT / "docs/playtest-report"
     if report.is_dir():
         shutil.copytree(report, output / "playtest", dirs_exist_ok=True)
+    # 2026-12-20: the design walkthrough of the study-depth proposals (docs/study-walkthrough), the
+    # same way, at /study-walkthrough/.
+    walkthrough = ROOT / "docs/study-walkthrough"
+    if walkthrough.is_dir():
+        shutil.copytree(walkthrough, output / "study-walkthrough", dirs_exist_ok=True)
     info = {"revision": sha, "uncommitted_source": dirty, "editorial_review": REVIEWED, "articles": len(articles), "named_works": len(book_entries)}
     (output / "build-info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     count = validate(output)
