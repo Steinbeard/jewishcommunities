@@ -1,6 +1,7 @@
 # Making a Kehillah better to play: a proposal
 
-**Status:** proposal, 2026-12-19, for Daniel; nothing here is built or approved. Written after the
+**Status:** proposal, 2026-12-19, for Daniel; nothing here is built or approved. **Superseded in part, 2026-12-19**, after Daniel's review: sections 2 and 4 and the build order are
+replaced by [Ambitions and agency](2026-12-19-ambitions-and-agency-direction.md). Read that first.  Written after the
 Shabbat playtest run (19 completed passes on six starts, logged in
 `docs/testing/2026-12-18-shabbat-opus-playtest-log.md`). It builds on, and does not replace,
 `2026-12-19-long-game-analysis.md` (whose six proposals are folded in below and marked "LG n").
