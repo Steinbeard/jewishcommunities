@@ -6,8 +6,8 @@ teaches (Decisions, "Reading a book"; H). A player sees kehillah_reading_read.00
   - persuaded, taking a tenet that favours it (one option per tenet he could take);
   - reading it to answer it (no reward yet: spec G, "reading against the grain");
   - closing the book.
-A rite whose tradition rejects the reading offers no "persuaded" option. A reread offers
-it again. The AI is persuaded on a roll (kehillah_read_ai_persuaded_chance).
+Where the rite's tradition rejects the reading, "persuaded" is an act against the rite
+(kehillah_reading_defy_by_id_effect), with its costs in the option. A reread offers it again. The AI is persuaded on a roll (kehillah_read_ai_persuaded_chance).
 
 kehillah_reading_read.0002 offers Religious Scholar to a lay reader who finishes a book
 Authoritative or higher in his rite (B1).
@@ -78,6 +78,8 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
         ' kehillah_reading_read.0001.t:0 "A Way of Reading"',
         f' kehillah_reading_read.0001.desc:0 "You come to the end of {work}. Its pages read the text by way of {reading}, and that way of reading stays with you after the book is closed."',
         ' kehillah_reading_read.0001.opposed:0 "\\n\\nBut your rite\'s tradition rejects this way of reading. Its members do not study through it."',
+        ' kehillah_reading_read.0001.defy:0 "It is true, whatever our teachers say."',
+        ' kehillah_reading_read.0003.defy:0 "I will study this way, and answer for it."',
         ' kehillah_reading_read.0001.a:0 "Its way of reading has taken hold of me."',
         ' kehillah_reading_read.0001.b:0 "I read it through, to answer it."',
         ' kehillah_reading_read.0001.c:0 "I close the book."',
@@ -100,7 +102,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
     # ---- Stage 4 (H): the rebbe's strongest reading not yet open to the student ----
     effects += ["", "# Reader scope, after a successful course (kehillah_library_effects.txt). His rebbe, where",
                 "# the rebbe is, may teach him the reading the rebbe has gone deepest in that is not yet open",
-                "# to him and that his rite does not reject (study rework H, stage 4).",
+                "# to him (study rework H, stage 4). Only a player is offered one his rite rejects.",
                 "kehillah_reading_teacher_offer_effect = {",
                 "\tsave_temporary_scope_as = kehillah_reading_student",
                 "\tif = {",
@@ -117,7 +119,8 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
                     "\t\t}",
                     "\t\tif = {",
                     f"\t\t\tlimit = {{ scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_{method}_trigger = no "
-                    f"NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} }}",
+                    # 2026-12-21: a player may be offered one his rite forbids.
+                    f"OR = {{ is_ai = no NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} }} }}",
                     "\t\t\tset_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }",
                     f"\t\t\tset_variable = {{ name = kehillah_teach_pick value = {number} }}",
                     "\t\t}"]
@@ -155,7 +158,13 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
           "\t\ttrigger = { kehillah_read_offer_opposed_trigger = no }",
           "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_read_offer }",
           "\t\tkehillah_reading_note_source_effect = { ID = var:kehillah_read_offer KIND = book SOURCE = var:kehillah_read_offer_work }",
-          "\t\tcustom_tooltip = kehillah_reading_read_learn_tt", "\t}"]
+          "\t\tcustom_tooltip = kehillah_reading_read_learn_tt", "\t}",
+          "\toption = {", "\t\tname = kehillah_reading_read.0001.defy",
+          "\t\ttrigger = { kehillah_read_offer_opposed_trigger = yes }",
+          "\t\tcustom_tooltip = kehillah_reading_read_learn_tt",
+          "\t\tkehillah_reading_defy_by_id_effect = { ID = var:kehillah_read_offer }",
+          "\t\tkehillah_reading_note_source_effect = { ID = var:kehillah_read_offer KIND = book SOURCE = var:kehillah_read_offer_work }",
+          "\t}"]
     def tenet_options(var="kehillah_read_offer", kind="read"):
         out = []
         for tenet in tenets_in_order():
@@ -203,6 +212,12 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
            "\t\tkehillah_reading_know_by_id_effect = { ID = var:kehillah_teach_offer }",
            "\t\tkehillah_reading_note_source_effect = { ID = var:kehillah_teach_offer KIND = teacher SOURCE = scope:kehillah_read_rebbe }",
            "\t\tcustom_tooltip = kehillah_reading_teach_learn_tt", "\t}",
+           "\toption = {", "\t\tname = kehillah_reading_read.0003.defy",
+           "\t\ttrigger = { kehillah_teach_offer_opposed_trigger = yes }",
+           "\t\tcustom_tooltip = kehillah_reading_teach_learn_tt",
+           "\t\tkehillah_reading_defy_by_id_effect = { ID = var:kehillah_teach_offer }",
+           "\t\tkehillah_reading_note_source_effect = { ID = var:kehillah_teach_offer KIND = teacher SOURCE = scope:kehillah_read_rebbe }",
+           "\t}",
            *tenet_options("kehillah_teach_offer", "teach"),
            "\toption = { name = kehillah_reading_read.0003.b }",
            "\toption = { name = kehillah_reading_read.0003.c }", "",

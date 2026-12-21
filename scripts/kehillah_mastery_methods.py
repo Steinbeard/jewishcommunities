@@ -1,6 +1,6 @@
 """Generate reading methods for selected canonical and theological texts."""
 
-from kehillah_reading_traditions import FAMILY, FAMILY_NAME, NO_TEACH, PRIMARY, is_oral_torah, write_traditions
+from kehillah_reading_traditions import DISCOURAGED_BY, FAMILY, FAMILY_NAME, NO_TEACH, PRIMARY, is_oral_torah, write_traditions
 from kehillah_reading_depth import write_depth
 from kehillah_learning_window import write_learning
 
@@ -91,6 +91,9 @@ def method_terms(key, profile):
         # rite holds without a tenet gives a slight one; one only learned gives neither.
         out += [f"\tif = {{ limit = {{ {name}_method = {number} kehillah_reading_favoured_{method}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_label {fmt} }} }}",
                 f"\telse_if = {{ limit = {{ {name}_method = {number} kehillah_reading_rite_state_{method} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {fmt} }} }}"]
+        # 2026-12-21: the rite's Guarded Study doctrine discourages it (addendum section 6).
+        if method in DISCOURAGED_BY:
+            out += [f"\tif = {{ limit = {{ {name}_method = {number} rite ?= {{ kehillah_reading_discouraged_{method}_trigger = yes }} }} add = {{ value = kehillah_reading_discouraged_penalty desc = kehillah_reading_discouraged_label {fmt} }} }}"]
     # 2026-12-12: on a core text the depth aid lines replace these bonuses.
     noncore = f"NOT = {{ {name}_core_trigger = yes }}"
     out += [f"\tif = {{ limit = {{ {noncore} {name}_aid = 3 }} add = {{ value = kehillah_reading_teacher_specialized desc = kehillah_reading_teacher_label {fmt} }} }}"]

@@ -89,6 +89,17 @@ FAVOURED_BY = {
     "esoteric": ("tenet_esotericism",), "mysticism": ("tenet_esotericism",),
 }
 OPPOSABLE = tuple(sorted({m for ms in OPPOSES.values() for m in ms}))
+# 2026-12-21 (addendum section 6): a rite's Guarded Study doctrine discourages a way. It is not
+# closed; its steps pay no Piety and are harder (kehillah_reading_stance_effects.txt).
+DISCOURAGED_BY = {
+    "philosophy": "kehillah_wary_of_philosophy_doctrine", "remez": "kehillah_wary_of_philosophy_doctrine",
+    "mysticism": "kehillah_wary_of_the_hidden_doctrine", "esoteric": "kehillah_wary_of_the_hidden_doctrine",
+}
+
+
+def defied(method):
+    """Character scope: he has taken up a reading his rite forbids."""
+    return f"is_target_in_variable_list = {{ name = kehillah_defiant_readings target = flag:{method} }}"
 
 
 def base_trigger(method):
@@ -236,12 +247,16 @@ def write_rite_panel(values, loc):
     """The rite readings tooltip (gui type kehillah_reading_rite_tooltip, laid out by
     scripts/kehillah_reading_ways_gui.py): the grid of ways and kinds of text. Each cell is
     kehillah_rite_cell_<reading>_<state>, state from the value kehillah_rite_cell_<reading>:
-    0 not held, 1 base, 2 favoured by a tenet, 3 rejected, 4 not held but open to this character."""
+    0 not held, 1 base, 2 favoured by a tenet, 3 rejected, 4 not held but open to this character,
+    5 rejected but taken up by this character, 6 discouraged by the rite's Guarded Study doctrine."""
     values += ["", "# Rite readings tooltip: each cell of the grid of ways (character scope, 2026-12-21)."]
-    words = {0: "", 1: " #weak Held#!", 2: " #P Favoured#!", 3: " #N Rejected#!", 4: " #V Open to you#!"}
+    words = {0: "", 1: " #weak Held#!", 2: " #P Favoured#!", 3: " #N Rejected#!", 4: " #V Open to you#!",
+             5: " #N Rejected#!, #V open to you#!", 6: " #N Discouraged#!"}
     for m in FAMILY:
         values += [f"kehillah_rite_cell_{m} = {{", "\tvalue = 0",
-                   f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = yes }} }} value = 3 }}",
+                   *([f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = yes }} {known_trigger(m)} }} value = 5 }}"] if m in OPPOSABLE else ["\tif = { limit = { always = no } value = 5 }"]),
+                   f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = yes }} }} value = 3 }}",
+                   *([f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_discouraged_{m}_trigger = yes }} }} value = 6 }}"] if m in DISCOURAGED_BY else []),
                    f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_rite_reading_favoured_{m}_trigger = yes }} }} value = 2 }}",
                    f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_rite_reading_base_{m}_trigger = yes }} }} value = 1 }}",
                    f"\telse_if = {{ limit = {{ {known_trigger(m)} }} value = 4 }}", "}"]
@@ -395,7 +410,11 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "}", ""]
     # 2026-12-14: the rite's tradition opposes the reading (R6). Rite scope.
     for method in methods:
-        triggers += [f"kehillah_reading_doctrine_caps_{method}_trigger = {{ {oppose_trigger(method)} }}"]
+        triggers += [f"kehillah_reading_doctrine_caps_{method}_trigger = {{ {oppose_trigger(method)} }}",
+                     # Rite scope: discouraged by its Guarded Study doctrine.
+                     f"kehillah_reading_discouraged_{method}_trigger = {{ {'rite_has_doctrine = ' + DISCOURAGED_BY[method] if method in DISCOURAGED_BY else 'always = no'} }}",
+                     # Character scope: his rite forbids it and he has not taken it up regardless.
+                     f"kehillah_reading_closed_{method}_trigger = {{ " + (f"rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} NOT = {{ {defied(method)} }}" if method in OPPOSABLE else "always = no") + " }"]
     write_reading_notices(methods, carry, authored, effects, loc)
     effects += ["# Every living Jewish rite. Global scope.",
                 "kehillah_reading_update_all_rites_effect = {",
@@ -403,6 +422,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "\t\tevery_faith = {",
                 "\t\t\tevery_faith_rite = {",
                 "\t\t\t\tlimit = { is_inactive_rite = no }",
+                "\t\t\t\tkehillah_rite_study_doctrines_effect = yes",
                 "\t\t\t\tkehillah_reading_update_rite_states_effect = { SILENT = $SILENT$ }",
                 "\t\t\t}", "\t\t}", "\t}", "}", ""]
     # 2026-12-10 live test: Minhag Ashkenaz, Sepharad and Yerushalmi are made by
@@ -418,6 +438,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "\t\t\tevery_faith = {",
                 "\t\t\t\tevery_faith_rite = {",
                 "\t\t\t\t\tlimit = { is_inactive_rite = no NOT = { has_variable = kehillah_reading_state_midrash } }",
+                "\t\t\t\t\tkehillah_rite_study_doctrines_effect = yes",
                 "\t\t\t\t\tkehillah_reading_update_rite_states_effect = { SILENT = yes }",
                 "\t\t\t\t}", "\t\t\t}", "\t\t}", "\t}", "}", ""]
 
@@ -435,12 +456,18 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         personal = f"is_target_in_variable_list = {{ name = kehillah_known_readings target = flag:{method} }}"
         tenet = favour_trigger(method, personal=True)
         tenet = "" if tenet == "always = no" else f" {tenet}"
-        triggers += [f"kehillah_reading_known_{method}_trigger = {{ NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} "
+        # 2026-12-21: or he has taken it up against his rite.
+        triggers += [f"kehillah_reading_known_{method}_trigger = {{ NOT = {{ kehillah_reading_closed_{method}_trigger = yes }} "
                      f"OR = {{ kehillah_reading_rite_state_{method} >= 2 {personal}{tenet} }} }}",
                      # Favoured for this reader: the rite's tenet or the reader's own (R2).
                      f"kehillah_reading_favoured_{method}_trigger = {{ NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} "
                      f"OR = {{ kehillah_reading_rite_state_{method} >= 3{tenet} }} }}"]
 
+    # Reader scope, after a step: the rite forbids, or discourages, the reading just gone deeper in.
+    for name, test, ms in (("forbidden", "doctrine_caps", OPPOSABLE), ("discouraged", "discouraged", tuple(DISCOURAGED_BY))):
+        triggers += [f"kehillah_study_step_{name}_trigger = {{", "\tOR = {"]
+        triggers += [f"\t\tAND = {{ var:kehillah_study_depth_method ?= {ids[m]} rite ?= {{ kehillah_reading_{test}_{m}_trigger = yes }} }}" for m in ms]
+        triggers += ["\t}", "}"]
     # Reader scope: the study partner knows the reading of the open course.
     triggers += ["kehillah_reading_partner_knows_current_trigger = {", "\tOR = {"]
     triggers += [f"\t\tAND = {{ kehillah_reading_current_method = {methods[m][0]} var:kehillah_study_chavrusa ?= {{ {known_trigger(m)} }} }}" for m in methods]
@@ -455,7 +482,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         name = f"kehillah_reading_{key}"
         methods_here = list(profile)
         for index, method in enumerate(methods_here):
-            opposed = f"rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }}"
+            opposed = f"kehillah_reading_closed_{method}_trigger = yes"
             # Spec E3: Karaite and Samaritan traditions also oppose Iyyun on the Oral Torah.
             if method == "iyyun" and is_oral_torah(key):
                 opposed = (f"rite ?= {{ OR = {{ kehillah_reading_doctrine_caps_{method}_trigger = yes "
@@ -513,7 +540,10 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             else:
                 number = methods[method][0]
                 values += [f"kehillah_lib_reading_icon_{key}_{slot} = {{", "\tvalue = 0",
-                           *[f"\tif = {{ limit = {{ kehillah_lib_reading_slot_{key}_{slot} = {number * 10 + s} }} value = {icon_frame(method, s)} }}" for s in (1, 2, 3)], "}"]
+                           *[f"\tif = {{ limit = {{ kehillah_lib_reading_slot_{key}_{slot} = {number * 10 + s} }} value = {icon_frame(method, s)} }}" for s in (1, 2, 3)],
+                           # 2026-12-21: a reading taken up against the rite still shows as foreign to it.
+                           *([f"\tif = {{ limit = {{ kehillah_lib_reading_slot_{key}_{slot} = {number * 10 + 2} rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} value = {icon_frame(method, 3)} }}"]
+                             if method in OPPOSABLE else []), "}"]
                 # A ribbon hangs only for a mastered reading.
                 values += [f"kehillah_lib_reading_ribbon_{key}_{slot} = {{ value = 0 if = {{ limit = {{ kehillah_lib_reading_slot_{key}_{slot} > {number * 10 + 1} kehillah_lib_reading_slot_{key}_{slot} < {number * 10 + 4} }} value = kehillah_lib_reading_icon_{key}_{slot} }} }}"]
         values += [f"kehillah_lib_reading_done_{key} = {{", "\tvalue = 0",
@@ -794,6 +824,11 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "kehillah_reading_know_by_id_effect = {"]
     effects += [f"\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ $ID$ = {number} }} kehillah_reading_know_effect = {{ M = {method} }} }}"
                 for i, (method, number) in enumerate(ids.items())]
+    effects += ["}", "",
+                "# Reader scope: take up a reading the rite forbids (kehillah_reading_defy_effect).",
+                "kehillah_reading_defy_by_id_effect = {"]
+    effects += [f"\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ $ID$ = {ids[m]} }} kehillah_reading_defy_effect = {{ M = {m} }} }}"
+                for i, m in enumerate(OPPOSABLE)]
     effects += ["}", "",
                 "kehillah_reading_learn_effect = {",
                 "\tif = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastery_$M$_works target = flag:$WORK$ } } } add_to_variable_list = { name = kehillah_mastery_$M$_works target = flag:$WORK$ } }",

@@ -2379,6 +2379,7 @@ kehillah_reading_update_all_rites_effect = {
 		every_faith = {
 			every_faith_rite = {
 				limit = { is_inactive_rite = no }
+				kehillah_rite_study_doctrines_effect = yes
 				kehillah_reading_update_rite_states_effect = { SILENT = $SILENT$ }
 			}
 		}
@@ -2393,6 +2394,7 @@ kehillah_reading_update_new_rites_effect = {
 			every_faith = {
 				every_faith_rite = {
 					limit = { is_inactive_rite = no NOT = { has_variable = kehillah_reading_state_midrash } }
+					kehillah_rite_study_doctrines_effect = yes
 					kehillah_reading_update_rite_states_effect = { SILENT = yes }
 				}
 			}
@@ -2988,6 +2990,12 @@ kehillah_reading_know_by_id_effect = {
 	else_if = { limit = { $ID$ = 12 } kehillah_reading_know_effect = { M = remez } }
 }
 
+# Reader scope: take up a reading the rite forbids (kehillah_reading_defy_effect).
+kehillah_reading_defy_by_id_effect = {
+	if = { limit = { $ID$ = 7 } kehillah_reading_defy_effect = { M = aggadah } }
+	else_if = { limit = { $ID$ = 1 } kehillah_reading_defy_effect = { M = midrash } }
+}
+
 kehillah_reading_learn_effect = {
 	if = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastery_$M$_works target = flag:$WORK$ } } } add_to_variable_list = { name = kehillah_mastery_$M$_works target = flag:$WORK$ } }
 	kehillah_reading_know_effect = { M = $M$ }
@@ -3001,7 +3009,7 @@ kehillah_reading_know_effect = {
 
 # Reader scope, after a successful course (kehillah_library_effects.txt). His rebbe, where
 # the rebbe is, may teach him the reading the rebbe has gone deepest in that is not yet open
-# to him and that his rite does not reject (study rework H, stage 4).
+# to him (study rework H, stage 4). Only a player is offered one his rite rejects.
 kehillah_reading_teacher_offer_effect = {
 	save_temporary_scope_as = kehillah_reading_student
 	if = {
@@ -3016,7 +3024,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_midrash }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_midrash_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_midrash_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_midrash_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_midrash_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 1 }
 		}
@@ -3024,7 +3032,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_pshat }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_pshat_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_pshat_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_pshat_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_pshat_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 2 }
 		}
@@ -3032,7 +3040,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_esoteric }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_esoteric_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_esoteric_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_esoteric_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_esoteric_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 4 }
 		}
@@ -3040,7 +3048,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_iyyun }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_iyyun_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_iyyun_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_iyyun_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_iyyun_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 5 }
 		}
@@ -3048,7 +3056,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_pesak }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_pesak_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_pesak_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_pesak_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_pesak_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 6 }
 		}
@@ -3056,7 +3064,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_aggadah }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_aggadah_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_aggadah_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_aggadah_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_aggadah_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 7 }
 		}
@@ -3064,7 +3072,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_philosophy }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_philosophy_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_philosophy_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_philosophy_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_philosophy_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 8 }
 		}
@@ -3072,7 +3080,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_tradition }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_tradition_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_tradition_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_tradition_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_tradition_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 9 }
 		}
@@ -3080,7 +3088,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_devotion }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_devotion_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_devotion_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_devotion_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_devotion_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 10 }
 		}
@@ -3088,7 +3096,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_mysticism }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_mysticism_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_mysticism_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_mysticism_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_mysticism_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 11 }
 		}
@@ -3096,7 +3104,7 @@ kehillah_reading_teacher_offer_effect = {
 			save_temporary_scope_value_as = { name = kehillah_teach_strength value = kehillah_reading_strength_remez }
 		}
 		if = {
-			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_remez_trigger = no NOT = { rite ?= { kehillah_reading_doctrine_caps_remez_trigger = yes } } }
+			limit = { scope:kehillah_teach_strength > var:kehillah_teach_best kehillah_reading_known_remez_trigger = no OR = { is_ai = no NOT = { rite ?= { kehillah_reading_doctrine_caps_remez_trigger = yes } } } }
 			set_variable = { name = kehillah_teach_best value = scope:kehillah_teach_strength }
 			set_variable = { name = kehillah_teach_pick value = 12 }
 		}

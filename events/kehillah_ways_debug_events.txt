@@ -588,3 +588,51 @@ kehillah_ways_debug.7 = {
 		debug_log = "WAYS 7 END"
 	}
 }
+
+scripted_effect kehillah_ways_debug_stance_effect = {
+	if = { limit = { rite ?= { kehillah_reading_discouraged_philosophy_trigger = yes kehillah_reading_discouraged_remez_trigger = yes } } debug_log = "WAYS 9 discouraged: Philosophy, Remez; cells [ROOT.Char.MakeScope.ScriptValue('kehillah_rite_cell_philosophy')|0] [ROOT.Char.MakeScope.ScriptValue('kehillah_rite_cell_remez')|0]" }
+	if = { limit = { rite ?= { kehillah_reading_discouraged_mysticism_trigger = yes kehillah_reading_discouraged_esoteric_trigger = yes } } debug_log = "WAYS 9 discouraged: Mysticism, Sod; cells [ROOT.Char.MakeScope.ScriptValue('kehillah_rite_cell_mysticism')|0] [ROOT.Char.MakeScope.ScriptValue('kehillah_rite_cell_esoteric')|0]" }
+}
+
+# Stage 9, forbidden and discouraged: event kehillah_ways_debug.9 on a Jewish ruler. It turns his
+# rite wary of philosophy and then of the hidden, logging the stance on each reading, and puts the
+# rite's own doctrine back. Then, for a Karaite or a Samaritan, it takes up Midrash against the rite,
+# logs that it is open and what it cost, and closes it again.
+kehillah_ways_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "WAYS 9 START"
+		rite = {
+			if = { limit = { rite_has_doctrine = kehillah_wary_of_philosophy_doctrine } save_scope_value_as = { name = kehillah_debug_guard value = 1 } }
+			else_if = { limit = { rite_has_doctrine = kehillah_wary_of_the_hidden_doctrine } save_scope_value_as = { name = kehillah_debug_guard value = 2 } }
+			else = { save_scope_value_as = { name = kehillah_debug_guard value = 0 } }
+			if = { limit = { rite_has_doctrine = kehillah_unguarded_study_doctrine } debug_log = "WAYS 9 the rite holds No Restriction" }
+			change_rite_doctrine = kehillah_wary_of_philosophy_doctrine
+		}
+		kehillah_ways_debug_stance_effect = yes
+		rite = { change_rite_doctrine = kehillah_wary_of_the_hidden_doctrine }
+		kehillah_ways_debug_stance_effect = yes
+		rite = {
+			if = { limit = { scope:kehillah_debug_guard = 1 } change_rite_doctrine = kehillah_wary_of_philosophy_doctrine }
+			else_if = { limit = { scope:kehillah_debug_guard = 0 } change_rite_doctrine = kehillah_unguarded_study_doctrine }
+		}
+		if = {
+			limit = { kehillah_reading_closed_midrash_trigger = yes }
+			debug_log = "WAYS 9 Midrash is closed; Piety [ROOT.Char.GetPiety|0]"
+			kehillah_reading_defy_by_id_effect = { ID = 1 }
+			if = {
+				limit = { kehillah_reading_known_midrash_trigger = yes kehillah_reading_work_tanakh_torah_midrash_offered_trigger = yes }
+				debug_log = "WAYS 9 Midrash is open on the Torah; Piety [ROOT.Char.GetPiety|0]"
+			}
+			else = { debug_log = "WAYS 9 FAIL Midrash did not open" }
+			remove_list_variable = { name = kehillah_defiant_readings target = flag:midrash }
+			if = {
+				limit = { kehillah_reading_closed_midrash_trigger = no }
+				debug_log = "WAYS 9 FAIL Midrash did not close again"
+			}
+		}
+		else = { debug_log = "WAYS 9 this rite forbids no reading; run it on a Karaite for the second half" }
+		debug_log = "WAYS 9 END"
+	}
+}

@@ -83,7 +83,8 @@ class SynodConsolidation(unittest.TestCase):
     def test_practice_is_bounded_and_agenda_omits_head_appointment(self):
         text = source('events/kehillah_synod_events.txt')
         practice_tree = child(parse(block(text, 'kehillah_synod.0109')), 'kehillah_synod.0109')
-        self.assertEqual(sum(k == 'option' for k, _, _ in practice_tree), 4)
+        # Three rows, two on Guarded Study (2026-12-21), and the way back.
+        self.assertEqual(sum(k == 'option' for k, _, _ in practice_tree), 6)
         self.assertNotIn('kehillah_synod.0108', block(text, 'kehillah_synod.0110'))
         self.assertNotIn('MOTION = flag:head_of_rite', text)
         triggers = source('common/scripted_triggers/kehillah_synod_triggers.txt')

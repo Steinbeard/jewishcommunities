@@ -306,11 +306,14 @@ def slot_readings(root):
 
 def help_lines(w, m, family):
     from kehillah_book_forms import commentaries_on, family_on
+    from kehillah_reading_traditions import DISCOURAGED_BY
     part = f"kehillah_reading_{w}_{m}"
     out = [f"\t\tif = {{ limit = {{ kehillah_reading_favoured_{m}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_label {T} }} }}",
            f"\t\telse_if = {{ limit = {{ kehillah_reading_rite_state_{m} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {T} }} }}",
            f"\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_REBBE {T} }} }}",
            f"\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_TEACHER {T} }} }}"]
+    if m in DISCOURAGED_BY:
+        out += [f"\t\tif = {{ limit = {{ rite ?= {{ kehillah_reading_discouraged_{m}_trigger = yes }} }} add = {{ value = kehillah_reading_discouraged_penalty desc = kehillah_reading_discouraged_label {T} }} }}"]
     for s, size in commentaries_on(w, m):
         out += [f"\t\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} "
                 f"add = {{ value = kehillah_study_bonus_{size} desc = kehillah_commentary_read_{s} {T} }} }}",

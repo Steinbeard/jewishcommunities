@@ -1,0 +1,117 @@
+﻿# =====================================================================
+# What a rite holds against a way of reading (2026-12-21,
+# docs/spec/2026-12-20-ways-of-reading-addendum.md section 6).
+#
+# Forbidden: the branch has no Oral Torah, so no Derash. A reader can take it
+# up regardless (var list kehillah_defiant_readings), at a cost.
+# Discouraged: a doctrine of the rite, Guarded Study
+# (common/religion/doctrine_types/kehillah_guarded_study_doctrines.txt).
+# =====================================================================
+
+# Reader scope, in an option: he takes up reading $M$, which his rite forbids.
+kehillah_reading_defy_effect = {
+	kehillah_reading_know_effect = { M = $M$ }
+	hidden_effect = {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_defiant_readings target = flag:$M$ } } }
+			add_to_variable_list = { name = kehillah_defiant_readings target = flag:$M$ }
+		}
+	}
+	if = {
+		limit = { is_playable_character = yes is_ruler = yes }
+		change_spiritual_fulfillment = massive_spiritual_fulfillment_loss
+	}
+	add_piety = major_piety_loss
+	add_character_modifier = { modifier = kehillah_heterodox_reader_modifier years = 10 }
+	custom_tooltip = kehillah_reading_defy_tt
+}
+
+# Reader scope, at the end of a course (kehillah_library_effects.txt), while
+# var:kehillah_study_reward_piety_before still holds his Piety from before it.
+kehillah_reading_step_stance_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_study_depth_step
+			has_variable = kehillah_study_reward_piety_before
+			kehillah_study_step_forbidden_trigger = yes
+		}
+		kehillah_reading_unpay_piety_effect = yes
+		add_piety = kehillah_reading_forbidden_step_piety
+		add_character_modifier = { modifier = kehillah_heterodox_reader_modifier years = 10 }
+		# As much as reading a Banned book. The work is named by the course.
+		if = {
+			limit = { has_variable = kehillah_study_current_work }
+			set_variable = { name = kehillah_cherem_cause_work value = var:kehillah_study_current_work }
+		}
+		kehillah_cherem_add_effect = { AMOUNT = kehillah_cherem_read_banned_points }
+	}
+	else_if = {
+		limit = {
+			has_variable = kehillah_study_depth_step
+			has_variable = kehillah_study_reward_piety_before
+			kehillah_study_step_discouraged_trigger = yes
+		}
+		kehillah_reading_unpay_piety_effect = yes
+		save_scope_as = kehillah_discouraged_reader
+		# The scholars who see him at it: his teacher, his students, his court.
+		every_relation = {
+			type = kehillah_rebbe
+			kehillah_reading_disapprove_effect = yes
+		}
+		if = {
+			limit = { is_ruler = yes }
+			every_courtier = { kehillah_reading_disapprove_effect = yes }
+		}
+		else_if = {
+			limit = { exists = liege }
+			liege = {
+				kehillah_reading_disapprove_effect = yes
+				every_courtier = { kehillah_reading_disapprove_effect = yes }
+			}
+		}
+	}
+}
+
+# Reader scope: what Piety the course gave is taken back.
+kehillah_reading_unpay_piety_effect = {
+	if = {
+		limit = { piety > var:kehillah_study_reward_piety_before }
+		add_piety = { value = var:kehillah_study_reward_piety_before subtract = piety }
+	}
+}
+
+# Scope: a character; scope:kehillah_discouraged_reader. A scholar of the same rite, who does not
+# hold with the reading himself, thinks less of the reader.
+kehillah_reading_disapprove_effect = {
+	if = {
+		limit = {
+			NOT = { this = scope:kehillah_discouraged_reader }
+			OR = { has_trait = kehillah_rabbi_trait has_trait = lifestyle_scholar }
+			rite ?= scope:kehillah_discouraged_reader.rite
+		}
+		add_opinion = {
+			target = scope:kehillah_discouraged_reader
+			modifier = kehillah_discouraged_study_opinion
+			opinion = kehillah_reading_discouraged_opinion
+		}
+	}
+}
+
+# Rite scope, at each yearly reckoning and at a rite's founding: every Jewish rite holds one of the
+# Guarded Study doctrines, and none that a tenet of its own contradicts.
+kehillah_rite_study_doctrines_effect = {
+	if = {
+		limit = {
+			OR = {
+				NOR = {
+					rite_has_doctrine = kehillah_unguarded_study_doctrine
+					rite_has_doctrine = kehillah_wary_of_philosophy_doctrine
+					rite_has_doctrine = kehillah_wary_of_the_hidden_doctrine
+				}
+				AND = { rite_has_doctrine = kehillah_wary_of_philosophy_doctrine rite_has_tenet = tenet_kehillah_hokhmah }
+				AND = { rite_has_doctrine = kehillah_wary_of_the_hidden_doctrine rite_has_tenet = tenet_esotericism }
+			}
+		}
+		change_rite_doctrine = kehillah_unguarded_study_doctrine
+	}
+}

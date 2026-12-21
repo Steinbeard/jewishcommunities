@@ -122,3 +122,22 @@ marked **eye** need you to look at the screen.
 - **eye** An AI judge should pick the conciliatory option now and then, more often if he is
   compassionate or forgiving.
 - The responsa of Rashba and Maharam are no longer weaker than other books at court.
+
+## Stage 9: forbidden and discouraged
+
+- `event kehillah_ways_debug.9` on any Jewish ruler logs Philosophy and Remez as discouraged (cells 6),
+  then Mysticism and Sod, and puts the doctrine back. On a Karaite it also takes up Midrash against
+  the rite and closes it again; the costs stay, so use a test save. No line may say `FAIL`.
+- **eye** Reform a rite: Guarded Study shows three doctrines. "Wary of Philosophy" is greyed out while
+  the tenet for philosophy is selected, and the tenet while the doctrine is. The same for "Wary of the
+  Hidden" and Esotericism.
+- **eye** At a Synod, Rite practice offers up to two more motions, on Guarded Study, and a passed one
+  changes the doctrine.
+- **eye** With a wary rite, the grid of readings says "Discouraged", and the study chance has a line
+  "Your rite discourages this reading".
+- **eye** Finish a step in a discouraged reading: no Piety, and your scholars think less of you.
+- **eye** As a Karaite, finish a book of Midrash. The event offers "It is true, whatever our teachers
+  say." with its costs. Afterwards the Torah offers Midrash, its icon is dim, and the grid says
+  "Rejected, open to you".
+- **eye** A step in it costs Piety and raises the cherem trait as a Banned book does.
+- **old save** After one January, every Jewish rite holds "No Restriction".

@@ -161,9 +161,9 @@ def write_learning(root, write, header, methods, profiles, order):
                 lines = [f"#weak Not open to you.#! Learn {name} " + ", ".join(routes[:-1]) + ", or " + routes[-1] + "."]
                 cap_reason = ""
                 if method in OPPOSABLE:
-                    cap_reason = f"The rite's tradition rejects {name}: its members cannot study through it."
+                    cap_reason = f"The rite's tradition rejects {name}. A book or a teacher can still win you over to it, at a cost."
                 for reason in (1, 2) if cap_reason else (1,):
-                    # An opposed reading has no way in (H: opposition is unchanged).
+                    # 2026-12-21: an opposed reading has one way in, against the rite (addendum section 6).
                     paragraphs = [cap_reason] if reason == 2 else ["\\n".join(lines)]
                     if standing_reason:
                         paragraphs.append(standing_reason)
