@@ -124,8 +124,7 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 18. Books of commandments ask for Peshat on the Torah at 3 and two books of their kind.
 
 **Found in play, for a decision**
-- The chance that a citation holds follows the formula as given and stops at 95. A judge with Learning
-  above 30 is there with any book, so his depth adds nothing.
+- *Settled by the fix pass, item 3.* The chance that a citation holds stopped at 95, and Learning alone could reach it.
 
 **Canon and contracts**
 19. A restored Temple Priesthood has no canon.
@@ -138,6 +137,8 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 23. A poor ruling and a refused ruling cost no standing. The -4 and -5 were paid as Stability later. An appeal that the host's court upholds, after the sitting, still costs standing.
 24. Fixed Affluence and Greatness costs with no spending behind them were removed as well. About thirty costs remain, for payments, repairs and support.
 25. Traditional citations still add a little Stability when the argument holds.
+26. Learning counts once, in the argument, and no longer again in the citation. The same +10 limit holds for Diplomacy and Stewardship.
+27. The points in item 3 are starting values. All sit in `kehillah_din_argument_values.txt` and `kehillah_bet_din_sources_values.txt`.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -162,6 +163,15 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
   still does, and that is the only way a sitting costs Stability.
 - The recording option names each cause: "For a good ruling, Greatness: Minor bonus". So does the closing
   screen: "The docket failed, and the court lost standing".
+
+**3. Odds.** Two sums, each point shown:
+- An argument starts at 45 (40 for the learned one). Its skill gives 1 per point from 10, at most 10 either way
+  (was 2, at most 20). Nature gives 8 or 5 as before, Iyyun on the topic 3 per depth, the Dayyan's preparation and
+  an unqualified judge what they did.
+- A source adds its points straight to that: half a point per step of the book's standing in the rite (0-5), 4 per
+  depth in the law of the case (0-20), 3, 6 or 9 for the best commentary read, and 3 for a Traditional ruling.
+- The total stops at 90 and never falls below 10. A judge of Learning 25 with no study of the topic holds a
+  learned argument half the time; with the topic at Expert and a large commentary, he reaches the ceiling.
 
 ## Old saves
 

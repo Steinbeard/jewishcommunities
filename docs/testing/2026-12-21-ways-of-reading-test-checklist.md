@@ -202,3 +202,8 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] Close a docket that did not fail: no line takes Stability.
 - [ ] Close a failed docket (`event kehillah_din_argument_debug` helps): one line takes it, and opens "The docket failed".
 - [ ] No screen asks "On Whose Authority?".
+
+## Fix 3. Odds
+- [ ] A judge with Learning 20 or more and no study of the topic: the learned argument stands near 50%, not 90%.
+- [ ] The same judge with Pesak or Iyyun at Expert on the topic: the citation adds about 16 for that depth.
+- [ ] No chance above 90%, with or without a citation.

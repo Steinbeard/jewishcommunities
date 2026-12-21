@@ -1,45 +1,50 @@
 ﻿# Bet Din argument checks. These are percentages and are evaluated on the judge.
 # A source is chosen on the following screen; its bonus is added to the saved
 # uncited chance. Keep the values here in step with the scripted roll.
-kehillah_din_argument_a_chance_value = {
+# 2026-12-21 (Daniel: a judge with high Learning must not hold automatically).
+# Each skill gives 1 per point from 10, at most 10 either way (was 2, at most 20). The rest is the
+# judge's nature, his depth in the law of the case, and, once he cites, the source.
+kehillah_din_argument_skill_max = 10
+kehillah_din_argument_skill_max_neg = -10
+kehillah_din_argument_diplomacy_points_value = { value = diplomacy subtract = 10 min = kehillah_din_argument_skill_max_neg max = kehillah_din_argument_skill_max }
+kehillah_din_argument_learning_points_value = { value = learning subtract = 10 min = kehillah_din_argument_skill_max_neg max = kehillah_din_argument_skill_max }
+kehillah_din_argument_stewardship_points_value = { value = stewardship subtract = 10 min = kehillah_din_argument_skill_max_neg max = kehillah_din_argument_skill_max }
+kehillah_din_argument_chance_floor = 10
+kehillah_din_argument_chance_ceiling = 90
+kehillah_din_argument_a_uncapped_value = {
 	value = 45
-	add = { value = diplomacy subtract = 10 multiply = 2 min = -20 max = 20 }
+	add = kehillah_din_argument_diplomacy_points_value
 	if = { limit = { has_trait = gregarious } add = 8 }
 	if = { limit = { has_trait = shy } add = -8 }
 	if = { limit = { has_trait = just } add = 5 }
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
-	min = 10
-	max = 90
 }
-kehillah_din_argument_b_chance_value = {
-	value = 38
-	add = { value = learning subtract = 10 multiply = 2 min = -20 max = 20 }
+kehillah_din_argument_a_chance_value = { value = kehillah_din_argument_a_uncapped_value min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
+kehillah_din_argument_b_uncapped_value = {
+	value = 40
+	add = kehillah_din_argument_learning_points_value
 	if = { limit = { has_trait = diligent } add = 8 }
 	if = { limit = { has_trait = lazy } add = -8 }
 	# 2026-12-21: his depth in Iyyun on the law of the case, in place of +6 at Talmudics 30.
 	add = { value = kehillah_din_topic_iyyun_value multiply = kehillah_din_argument_per_iyyun_depth }
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
-	min = 10
-	max = 90
 }
+kehillah_din_argument_b_chance_value = { value = kehillah_din_argument_b_uncapped_value min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
 kehillah_din_argument_per_iyyun_depth = 3
-kehillah_din_argument_c_chance_value = {
+kehillah_din_argument_c_uncapped_value = {
 	value = 45
-	add = { value = stewardship subtract = 10 multiply = 2 min = -20 max = 20 }
+	add = kehillah_din_argument_stewardship_points_value
 	if = { limit = { has_trait = patient } add = 8 }
 	if = { limit = { has_trait = impatient } add = -8 }
 	if = { limit = { has_trait = just } add = 5 }
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
-	min = 10
-	max = 90
 }
-
+kehillah_din_argument_c_chance_value = { value = kehillah_din_argument_c_uncapped_value min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
 # A reliable source has the greater chance benefit; a rare source carries
 # more weight when it succeeds. Both bonuses have modest ceilings.
-kehillah_din_argument_citation_chance_divisor = 5
 kehillah_din_argument_citation_weight_divisor = 5
 kehillah_din_argument_success_weight = 20
 kehillah_din_argument_failure_weight = 2
@@ -97,7 +102,6 @@ kehillah_din_cite_grounded_bonus_value = {
 	if = {
 		limit = { involved_activity ?= { has_variable = kehillah_din_cite_grounded_reliability } }
 		value = involved_activity.var:kehillah_din_cite_grounded_reliability
-		divide = kehillah_din_argument_citation_chance_divisor
 	}
 }
 kehillah_din_cite_innovative_bonus_value = {
@@ -105,15 +109,12 @@ kehillah_din_cite_innovative_bonus_value = {
 	if = {
 		limit = { involved_activity ?= { has_variable = kehillah_din_cite_innovative_reliability } }
 		value = involved_activity.var:kehillah_din_cite_innovative_reliability
-		divide = kehillah_din_argument_citation_chance_divisor
 	}
 }
 
 # 2026-12-18 (third pass): the two factor lines' sum before the ceiling, for
 # the one line that says the chance was held at it
-# (kehillah_din_choose_argument_citation_effect). The ceiling is the max of
-# the clamps in kehillah_din_prepare_argument_citations_effect; keep them equal.
-kehillah_din_argument_chance_ceiling = 90
+# (kehillah_din_choose_argument_citation_effect).
 kehillah_din_cite_grounded_uncapped_value = {
 	value = kehillah_din_cite_argument_chance_value
 	add = kehillah_din_cite_grounded_bonus_value
@@ -127,7 +128,6 @@ kehillah_din_cite_conciliatory_bonus_value = {
 	if = {
 		limit = { involved_activity ?= { has_variable = kehillah_din_cite_conciliatory_reliability } }
 		value = involved_activity.var:kehillah_din_cite_conciliatory_reliability
-		divide = kehillah_din_argument_citation_chance_divisor
 	}
 }
 kehillah_din_cite_conciliatory_uncapped_value = {
