@@ -40,12 +40,21 @@ what was actually built in ROADMAP.md and an implementation note, not here.
   in the implementation note under "Assumed, for Daniel to overturn". Do not stop to ask.
 - **Stop and write to BLOCKERS.md** only for something destructive or a change that would need
   redesign if wrong.
-- **If time runs short,** finish and commit the current stage cleanly and stop. A half-built stage
-  is worse than a missing one. Say in ROADMAP which stages are done.
+- **Hands off.** Daniel wants no check-ins. Do not message the session that started you or ask it
+  anything; it will not answer. Decide, record the assumption, continue. Your only report is the
+  final one, when every stage you can build is committed.
+- **There is no time limit.** Work through every stage. If you must stop early, finish and commit
+  the current stage cleanly first: a half-built stage is worse than a missing one. Say in ROADMAP
+  which stages are done.
+- **Stage 8 (writing) is built last and is gated.** Its design is still being settled. Before
+  starting it, pull and reread the addendum. Build it only if the addendum has a section titled
+  "13. Writing, settled". If it does not, skip stage 8, say so in ROADMAP and BLOCKERS.md, and go
+  on to the live pass.
 
 ## Stages
 
-Each stage names its source of truth. "A12" is addendum section 12.
+Each stage names its source of truth. "A12" is addendum section 12. Build in the order 1 to 7,
+9, 10, 11, then 8.
 
 | # | Stage | Source | Done when |
 |---|---|---|---|
@@ -56,7 +65,7 @@ Each stage names its source of truth. "A12" is addendum section 12.
 | 5 | **Sermons.** Base strength from Midrash depth on the subject's text (Peshat where Derash is forbidden). Scripture only. Wider citable books. | Addendum 5, A12; sermon proposal section 2 for the rest | the subject screen shows the depth used; a debug event prints the base for depths 0 to 5 |
 | 6 | **Topics.** The topics proposal as written: every case gets one or two topics, every source its topics. | Topics proposal | all cases and citable books carry topics; a generator test fails on a case with none |
 | 7 | **Citations and ruling styles.** The A12 formula, direct rulings through Iyyun or Pesak, the three styles, analogy by the best four orders, the code floor, the obscure-book conditions, responsa books without a penalty. She'elot are not touched. | A12; citations proposal for structure | a debug event prints hold chance and style for a fixed judge across six cases, including a tax case |
-| 8 | **Writing.** One model. The idea carries its niche. Niche limits. Slots raised after measuring boot cost. The Ledger tab of open niches, one pinned aim in the library, the one-step-away toast. The idea arrives when the checklist completes. Custom books get a form, a size and topics, and count for study, citations and sermons like historical ones. | A12; writing proposal for the parts A12 does not change | a debug event writes a custom commentary and shows a second character studying with its bonus |
+| 8 | **Writing.** One model. The idea carries its niche. Niche limits. Slots raised after measuring boot cost. The Ledger tab of open niches, one pinned aim in the library, the one-step-away toast. The idea arrives when the checklist completes. Custom books get a form, a size and topics, and count for study, citations and sermons like historical ones. | Addendum section 13 once it exists (see the gate above); it wins over A12 and the writing proposal | a debug event writes a custom commentary and shows a second character studying with its bonus |
 | 9 | **Forbidden and discouraged.** The persuaded option shown for a forbidden way, with its costs. The Guarded Study doctrine with three options and a Synod motion that reuses the existing rite-doctrine motion. | Addendum 6 | a Karaite can accept Midrash and pays for it; a rite with Wary of Philosophy shows Remez as Discouraged |
 | 10 | **One Canon slot.** Scripture Alone, Samaritan and Orit canons restored, shown by branch with `is_shown`. | Addendum 8 | each branch's rite holds a canon; the standing hover names it |
 | 11 | **Contracts prototype.** One short chain each for the Scholar, the Courtier and the Merchant of the paper playthroughs: two or three steps, ending in a favour owed, reachable by debug event only. Read `docs/spec/v8-task-contracts.md` and `v11-task-contract-event-chains.md` first and confirm the existing contract system can carry it. Write a proposal document beside the prototype. This is for Daniel's evaluation, not a shipped feature. | Paper playthroughs | three chains run from debug events; the proposal says what was learned |
