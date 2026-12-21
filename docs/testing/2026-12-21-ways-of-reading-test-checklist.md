@@ -184,3 +184,14 @@ In this order. Each is explained in its stage's section below.
 - **eye** Judge the choices more than the numbers: in each chain, were there two options you wanted?
 - **eye** The last event offers the favour (a hook on the patron) beside another use for it.
 - **eye** The contract closes with the native message, and nothing is left in the Contracts list.
+
+# Fix pass after the first playtest
+
+One section per item of the pass. Where a check says "live pass", the automated pass has looked at it.
+
+## Fix 1. Bugs
+- [ ] New game as Worms: no "doctrine changed" notification on the first days.
+- [ ] Faith window: the Torah Tradition doctrines read Rabbinic, Scripturalist and Samaritan, with no parentheses.
+- [ ] Bet Din: under "How the judges argued", each ruling has a "How it counts" line. Add the three up: the
+      closing screen must agree (below 1 is a failed docket).
+- [ ] A case you argued well and won is never counted as poor, unless "The court ruled against what the facts proved".

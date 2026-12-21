@@ -133,6 +133,21 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 21. The favour contracts are a sketch for judging the idea. See
     [the proposal](../spec/2026-12-21-favour-contracts-proposal.md).
 
+**From the fix pass**
+22. One held argument on the winning side makes a ruling good, unless the facts fault it. Failed dockets will be rarer than before.
+<!--fp-->
+
+## Fix pass, after the first playtest
+
+**1. Bugs.**
+- Guarded Study: the religion held the default doctrine, but `rite_has_doctrine` looks at the rite alone,
+  so every rite was given it on day one. Every Jewish rite and faith now defines it. The canon seeding had
+  no such fault: every rite but the priestly one, which has no canon, already defines its canon.
+- Failed dockets: each case's score was added correctly. The threshold was at fault. A held argument is
+  worth 20 and a good ruling began at 30, so a case the judge won alone, with "You argued it well" on the
+  screen, counted -1. A good ruling now begins at 16, and each ruling says what it counted and where the
+  docket stands.
+
 ## Old saves
 
 Most repairs wait for the first January after loading: Homiletics becomes Midrash, held sparks become
