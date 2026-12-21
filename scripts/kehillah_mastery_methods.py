@@ -21,18 +21,18 @@ METHODS = {
 # The Mishnah becomes a core text with Iyyun and Pesak.
 SCRIPTURE = {
     "work_tanakh_torah": {
-        "pshat": ("work_ibn_ezra_torah", "work_rashi_torah", "work_sefer_hamivhar", "work_yefet_commentary", "work_targum_onkelos"),
+        "pshat": ("work_ibn_ezra_torah", "work_rashi_torah", "work_sefer_hamivhar", "work_yefet_commentary", "work_targum_onkelos", "work_tafsir_saadia"),
         "remez": (),
         "midrash": ("work_genesis_rabbah", "work_rashi_torah", "work_tanhuma"),
         "esoteric": ("work_ramban_torah", "work_zohar"),
     },
-    "work_tanakh_neviim": {"pshat": ("work_yefet_commentary",), "midrash": (), "homiletics": ("work_pesikta_derav_kahana",), "esoteric": ("work_hekhalot_rabbati",)},
-    "work_tanakh_ketuvim": {"pshat": ("work_yefet_commentary",), "midrash": ("work_lamentations_rabbah",), "homiletics": ()},
+    "work_tanakh_neviim": {"pshat": ("work_yefet_commentary", "work_radak_neviim"), "midrash": (), "homiletics": ("work_pesikta_derav_kahana",), "esoteric": ("work_hekhalot_rabbati",)},
+    "work_tanakh_ketuvim": {"pshat": ("work_yefet_commentary", "work_radak_neviim"), "midrash": ("work_lamentations_rabbah",), "homiletics": ()},
     "work_mishnah": {"iyyun": ("work_tosefta",), "pesak": ()},
     # D1: the Samaritan Torah and the Orit are the core texts of their own rites (Divine
     # there); elsewhere they are lesser books, offering only their main reading.
     "work_samaritan_pentateuch": {"pshat": ("work_samaritan_targum",)},
-    "work_orit": {"pshat": (), "devotion": (), "tradition": ()},
+    "work_orit": {"pshat": (), "devotion": (), "tradition": ("work_jubilees",)},
 }
 
 

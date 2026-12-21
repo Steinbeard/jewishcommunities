@@ -1,9 +1,9 @@
-﻿# Scope: the reader choosing a method in the existing opening event.
+# Scope: the reader choosing a method in the existing opening event.
 kehillah_choose_reading_method_effect = {
 	set_variable = { name = kehillah_study_method value = $METHOD$ }
 	set_variable = { name = kehillah_study_method_work value = var:kehillah_study_current_work }
 	if = {
-		limit = { exists = scope:kehillah_study_chavrusa_candidate }
+		limit = { exists = var:kehillah_study_open_partner }
 		set_variable = { name = kehillah_study_chavrusa value = scope:kehillah_study_chavrusa_candidate }
 		custom_tooltip = kehillah_reading_study_with_partner
 	}
@@ -76,13 +76,11 @@ kehillah_reading_preview_methods_effect = {
 	remove_variable = kehillah_study_method_work
 	remove_variable = kehillah_study_chavrusa
 	set_variable = { name = kehillah_reading_preview_default value = kehillah_reading_current_method }
-	set_variable = { name = kehillah_reading_preview_solo value = { value = kehillah_lib_study_scheme_chance min = 0 max = 100 } }
 	if = {
-		limit = { exists = scope:kehillah_study_chavrusa_candidate }
-		set_variable = { name = kehillah_study_chavrusa value = scope:kehillah_study_chavrusa_candidate }
-		set_variable = { name = kehillah_reading_preview_partner value = { value = kehillah_lib_study_scheme_chance add = kehillah_study_chavrusa_bonus_value min = 0 max = 100 } }
-		remove_variable = kehillah_study_chavrusa
+		limit = { exists = var:kehillah_study_open_partner }
+		set_variable = { name = kehillah_study_chavrusa value = var:kehillah_study_open_partner }
 	}
+	set_variable = { name = kehillah_reading_preview_read value = kehillah_study_next_course_chance }
 	kehillah_reading_preview_one_method_effect = { METHOD = 1 NAME = midrash }
 	kehillah_reading_preview_one_method_effect = { METHOD = 2 NAME = pshat }
 	kehillah_reading_preview_one_method_effect = { METHOD = 3 NAME = homiletics }
@@ -104,11 +102,7 @@ kehillah_reading_preview_one_method_effect = {
 		limit = { kehillah_current_reading_allows_$NAME$_trigger = yes }
 		set_variable = { name = kehillah_study_method value = $METHOD$ }
 		set_variable = { name = kehillah_study_method_work value = var:kehillah_study_current_work }
-		if = {
-			limit = { exists = scope:kehillah_study_chavrusa_candidate }
-			set_variable = { name = kehillah_study_chavrusa value = scope:kehillah_study_chavrusa_candidate }
-		}
-		set_variable = { name = kehillah_reading_preview_chance_$METHOD$ value = { value = kehillah_lib_study_scheme_chance add = kehillah_study_chavrusa_bonus_value min = 0 max = 100 } }
+		set_variable = { name = kehillah_reading_preview_chance_$METHOD$ value = kehillah_study_next_course_chance }
 		set_variable = { name = kehillah_reading_preview_aid_$METHOD$ value = kehillah_reading_current_aid }
 		# 2026-12-13 (Daniel: specific values, not descriptions): the four chance
 		# groups of the Study button, the partner's bonus, and what the limits cut.
@@ -116,7 +110,7 @@ kehillah_reading_preview_one_method_effect = {
 		set_variable = { name = kehillah_reading_preview_g2_$METHOD$ value = kehillah_reading_current_chance_g2 }
 		set_variable = { name = kehillah_reading_preview_g3_$METHOD$ value = kehillah_reading_current_chance_g3 }
 		set_variable = { name = kehillah_reading_preview_g4_$METHOD$ value = kehillah_reading_current_chance_g4 }
-		set_variable = { name = kehillah_reading_preview_partner_$METHOD$ value = kehillah_study_chavrusa_bonus_value }
+		set_variable = { name = kehillah_reading_preview_partner_$METHOD$ value = kehillah_study_course_partner_chance }
 		set_variable = {
 			name = kehillah_reading_preview_limit_$METHOD$
 			value = {
@@ -126,16 +120,16 @@ kehillah_reading_preview_one_method_effect = {
 				subtract = var:kehillah_reading_preview_g3_$METHOD$
 				subtract = var:kehillah_reading_preview_g4_$METHOD$
 				subtract = var:kehillah_reading_preview_partner_$METHOD$
+				subtract = kehillah_study_yeshiva_applied_value
+				subtract = kehillah_study_course_craft_chance
 			}
 		}
-		remove_variable = kehillah_study_chavrusa
 	}
 }
 
 kehillah_reading_clear_preview_effect = {
 	remove_variable = kehillah_reading_preview_default
-	remove_variable = kehillah_reading_preview_solo
-	remove_variable = kehillah_reading_preview_partner
+	remove_variable = kehillah_reading_preview_read
 	kehillah_reading_clear_one_preview_effect = { METHOD = 1 }
 	kehillah_reading_clear_one_preview_effect = { METHOD = 2 }
 	kehillah_reading_clear_one_preview_effect = { METHOD = 3 }
@@ -160,18 +154,12 @@ kehillah_reading_clear_one_preview_effect = {
 	remove_variable = kehillah_reading_preview_limit_$METHOD$
 }
 
-# Option tooltip: the previewed chance and its four groups in numbers, the
-# depth step, the strongest aid, the suggested method, a reading already mastered.
+# Option tooltip, laid out like the scheme tooltip (2026-12-17): the chance and
+# why the reading is open, the depth step, then the four groups the roll adds up
+# (You, This book, Going deeper, Help), each line with its own number. The
+# frontier penalty is a line under Going deeper, so it has no separate line here.
 kehillah_reading_method_option_tt_effect = {
-	custom_tooltip = kehillah_reading_option_chance_$METHOD$
-	# 2026-12-13 (Daniel: specific values, not descriptions). Replaces the
-	# "your background suits / works against" lines: the same terms, as numbers.
-	if = { limit = { NOT = { var:kehillah_reading_preview_g1_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g1_$METHOD$ }
-	if = { limit = { NOT = { var:kehillah_reading_preview_g2_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g2_$METHOD$ }
-	if = { limit = { NOT = { var:kehillah_reading_preview_g3_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g3_$METHOD$ }
-	if = { limit = { NOT = { var:kehillah_reading_preview_g4_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_g4_$METHOD$ }
-	if = { limit = { has_variable = kehillah_reading_preview_partner_$METHOD$ var:kehillah_reading_preview_partner_$METHOD$ > 0 } custom_tooltip = kehillah_reading_option_partner_$METHOD$ }
-	if = { limit = { NOT = { var:kehillah_reading_preview_limit_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_limit_$METHOD$ }
+    custom_tooltip = kehillah_study_option_head_$METHOD$
 	# 2026-12-12: on a core text, the step of depth this course tries for.
 	if = {
 		limit = { kehillah_current_reading_core_trigger = yes }
@@ -182,25 +170,32 @@ kehillah_reading_method_option_tt_effect = {
 		else_if = { limit = { kehillah_reading_current_depth_$NAME$ = 2 } custom_tooltip = kehillah_depth_option_2 }
 		else_if = { limit = { kehillah_reading_current_depth_$NAME$ = 1 } custom_tooltip = kehillah_depth_option_1 }
 		else = { custom_tooltip = kehillah_depth_option_0 }
-		if = {
-			limit = { kehillah_reading_current_depth_$NAME$ < kehillah_reading_current_max_depth kehillah_reading_current_depth_$NAME$ >= kehillah_reading_current_frontier_$NAME$ }
-			custom_tooltip = kehillah_depth_option_beyond
-		}
 	}
-	if = { limit = { var:kehillah_reading_preview_aid_$METHOD$ ?= 3 } custom_tooltip = kehillah_reading_option_aid_teacher }
-	else_if = { limit = { var:kehillah_reading_preview_aid_$METHOD$ ?= 2 } custom_tooltip = kehillah_reading_option_aid_mastered }
-	else_if = { limit = { var:kehillah_reading_preview_aid_$METHOD$ ?= 1 } custom_tooltip = kehillah_reading_option_aid_copy }
-	else = { custom_tooltip = kehillah_reading_option_aid_none }
-	if = { limit = { var:kehillah_reading_preview_default ?= $METHOD$ } custom_tooltip = kehillah_reading_option_suggested }
-	# 2026-12-12: on a core text a known reading goes deeper; the depth line says so.
-	if = {
-		limit = { NOT = { kehillah_current_reading_core_trigger = yes } }
-		if = {
-			limit = { is_target_in_variable_list = { name = kehillah_mastery_$NAME$_works target = var:kehillah_study_current_work } }
-			custom_tooltip = kehillah_reading_option_reread
-		}
-		else = { custom_tooltip = kehillah_reading_option_new }
-	}
+
+    if = {
+        limit = { has_variable = kehillah_reading_teacher_$NAME$ NOT = { kehillah_reading_why_id_$METHOD$ = 30 } }
+        custom_tooltip = kehillah_study_option_teacher_$METHOD$
+    }
+    if = {
+        limit = { has_variable = kehillah_reading_book_$NAME$ NOT = { kehillah_reading_why_id_$METHOD$ = 31 } }
+        custom_tooltip = kehillah_study_option_source_book_$METHOD$
+    }
+    custom_tooltip = kehillah_study_option_g1_$METHOD$
+    custom_tooltip = kehillah_study_option_g2_$METHOD$
+    if = { limit = { NOT = { kehillah_study_option_g3_$METHOD$ = 0 } } custom_tooltip = kehillah_study_option_g3_$METHOD$ }
+    if = { limit = { NOT = { kehillah_study_option_g4_$METHOD$ = 0 } } custom_tooltip = kehillah_study_option_g4_$METHOD$ }
+    if = {
+        limit = { var:kehillah_study_teacher_agent ?= { is_alive = yes } }
+        custom_tooltip = kehillah_study_option_assigned_teacher
+    }
+    if = {
+        limit = { has_variable = kehillah_reading_preview_partner_$METHOD$ var:kehillah_reading_preview_partner_$METHOD$ > 0 }
+        custom_tooltip = kehillah_reading_option_partner_$METHOD$
+        if = { limit = { exists = var:kehillah_study_open_partner } custom_tooltip = kehillah_study_option_partner }
+    }
+    if = { limit = { kehillah_study_yeshiva_applied_value > 0 } custom_tooltip = KEHILLAH_STUDY_RESULT_FORECAST_YESHIVA }
+    if = { limit = { kehillah_study_course_craft_chance > 0 } custom_tooltip = KEHILLAH_STUDY_RESULT_FORECAST_CRAFT }
+    if = { limit = { NOT = { var:kehillah_reading_preview_limit_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_limit_$METHOD$ }
 }
 
 # ---- 2026-12-10: authored books carry a reading (docs/spec/2026-12-10-reading-traditions.md) ----
@@ -209,11 +204,18 @@ kehillah_reading_method_option_tt_effect = {
 # if the author knows it, else Midrash, else Homiletics). The author knows it.
 kehillah_reading_choose_authored_effect = {
 	if = {
-		limit = { has_variable = kehillah_reading_pioneer }
+		limit = { has_variable = kehillah_writing_pioneer_reading var:kehillah_book_comment_on ?= var:kehillah_writing_comment_target var:kehillah_writing_spark_tier ?= 3 }
+		set_global_variable = { name = kehillah_wk_$SLOT$_reading value = var:kehillah_writing_pioneer_reading }
+		set_global_variable = { name = kehillah_wk_$SLOT$_first_of_kind value = yes }
+		kehillah_standing_add_reception_effect = { KEY = $SLOT$ AMOUNT = kehillah_reading_pioneer_reception }
+	}
+	else_if = {
+		limit = { has_variable = kehillah_reading_pioneer var:kehillah_book_comment_on ?= var:kehillah_reading_pioneer_target var:kehillah_writing_spark_tier ?= 3 }
 		set_global_variable = { name = kehillah_wk_$SLOT$_reading value = var:kehillah_reading_pioneer }
 		set_global_variable = { name = kehillah_wk_$SLOT$_first_of_kind value = yes }
 		kehillah_standing_add_reception_effect = { KEY = $SLOT$ AMOUNT = kehillah_reading_pioneer_reception }
 		remove_variable = kehillah_reading_pioneer
+		remove_variable = kehillah_reading_pioneer_target
 	}
 	# The form chosen for the book, while it is still on the author.
 	else_if = {
@@ -315,10 +317,8 @@ kehillah_reading_choose_authored_effect = {
 		limit = { global_var:kehillah_wk_$SLOT$_kind ?= 6 }
 		set_global_variable = { name = kehillah_wk_$SLOT$_reading value = 10 }
 	}
-	# Scripture: Peshat for a Karaite or Samaritan. 2026-12-12: every Rabbanite
-	# now knows Peshat (docs/spec/2026-12-12-mastery-depth-and-lineages.md,
-	# section 4), so a Rabbanite writes in the reading he has gone deeper in on
-	# the Torah: Midrash unless his Peshat is deeper (Rashi's own commentary is
+	# Scripture: Peshat for a Karaite or Samaritan. A Rabbanite who has learned
+	# Peshat writes in the reading he has gone deeper in on the Torah: Midrash unless his Peshat is deeper (Rashi's own commentary is
 	# midrashic with a turn to the plain sense, unless he pioneered Peshat above).
 	else_if = {
 		limit = {
@@ -400,4 +400,36 @@ kehillah_reading_read_offer_effect = {
 			}
 		}
 	}
+}
+
+# Existing saves: retain the historical character identity and restore the requested nickname.
+kehillah_study_ensure_moshe_nickname_effect = {
+    if = {
+        limit = { exists = character:kehillah_sefer_author_moses }
+        character:kehillah_sefer_author_moses = {
+            if = {
+                limit = { NOT = { has_nickname = nick_kehillah_rabbenu } }
+                give_nickname = nick_kehillah_rabbenu
+            }
+        }
+    }
+    # 2026-12-18: Yitzchak Avinu and Yaakov Avinu, same reason.
+    if = {
+        limit = { exists = character:9000534 }
+        character:9000534 = {
+            if = {
+                limit = { NOT = { has_nickname = nick_kehillah_avinu } }
+                give_nickname = nick_kehillah_avinu
+            }
+        }
+    }
+    if = {
+        limit = { exists = character:9000536 }
+        character:9000536 = {
+            if = {
+                limit = { NOT = { has_nickname = nick_kehillah_avinu } }
+                give_nickname = nick_kehillah_avinu
+            }
+        }
+    }
 }

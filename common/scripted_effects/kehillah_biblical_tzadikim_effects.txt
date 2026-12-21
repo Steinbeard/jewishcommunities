@@ -1,0 +1,102 @@
+﻿# A province holds at most one saint, so every
+# tzadik has a barony of their own. Vanilla gives Jerusalem to
+# Mary; our copy of history/characters/saints.txt buries her at Ephesus to free it for Rachel.
+# Script cannot do that: the engine keeps a burial province even after remove_saint.
+# The first add_saint fixes the burial province; further faiths share it. Figures not listed here keep the trait only.
+# Roster and reasons: docs/implementation/2026-12-17-tzadik-roster.md
+
+# charges = 0: no bodily relics from any of them.
+kehillah_add_tzadik_effect = {
+    faith:$FAITH$ = {
+        if = {
+            limit = { NOT = { has_saint_character = character:$CHARACTER$ } }
+            add_saint = { character = character:$CHARACTER$ burial_province = province:$PROVINCE$ charges = 0 }
+        }
+    }
+}
+
+kehillah_prepare_tzadik_effect = {
+    character:$CHARACTER$ = { if = { limit = { NOT = { has_trait = saint } } add_trait = saint } }
+}
+
+kehillah_initialize_biblical_tzadikim_effect = {
+    # Hebron is empty before 1178; Avraham needs a holding to be buried there.
+    province:5966 = {
+        if = { limit = { has_holding = no } set_holding_type = church_holding }
+    }
+
+    # Avraham: Hebron
+    if = {
+        limit = { exists = character:kehillah_avraham_avinu }
+        kehillah_prepare_tzadik_effect = { CHARACTER = kehillah_avraham_avinu }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_avraham_avinu FAITH = rabbinic_faith PROVINCE = 5966 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_avraham_avinu FAITH = karaism PROVINCE = 5966 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_avraham_avinu FAITH = samaritan PROVINCE = 5966 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_avraham_avinu FAITH = haymanot PROVINCE = 5966 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_avraham_avinu FAITH = malabarism PROVINCE = 5966 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_avraham_avinu FAITH = kabarism PROVINCE = 5966 }
+    }
+
+    # Rachel: Jerusalem, the barony nearest Bethlehem
+    if = {
+        limit = { exists = character:kehillah_rachel_imenu }
+        kehillah_prepare_tzadik_effect = { CHARACTER = kehillah_rachel_imenu }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_rachel_imenu FAITH = rabbinic_faith PROVINCE = 5965 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_rachel_imenu FAITH = karaism PROVINCE = 5965 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_rachel_imenu FAITH = samaritan PROVINCE = 5965 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_rachel_imenu FAITH = haymanot PROVINCE = 5965 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_rachel_imenu FAITH = malabarism PROVINCE = 5965 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_rachel_imenu FAITH = kabarism PROVINCE = 5965 }
+    }
+
+    # Yosef: Nablus (Shechem)
+    if = {
+        limit = { exists = character:kehillah_bib_joseph }
+        kehillah_prepare_tzadik_effect = { CHARACTER = kehillah_bib_joseph }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_bib_joseph FAITH = rabbinic_faith PROVINCE = 5964 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_bib_joseph FAITH = karaism PROVINCE = 5964 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_bib_joseph FAITH = samaritan PROVINCE = 5964 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_bib_joseph FAITH = haymanot PROVINCE = 5964 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_bib_joseph FAITH = malabarism PROVINCE = 5964 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_bib_joseph FAITH = kabarism PROVINCE = 5964 }
+    }
+
+    # Ezekiel: Kufa, for al-Kifl
+    if = {
+        limit = { exists = character:kehillah_ancient_ezekiel }
+        kehillah_prepare_tzadik_effect = { CHARACTER = kehillah_ancient_ezekiel }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_ezekiel FAITH = rabbinic_faith PROVINCE = 5992 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_ezekiel FAITH = karaism PROVINCE = 5992 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_ezekiel FAITH = haymanot PROVINCE = 5992 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_ezekiel FAITH = malabarism PROVINCE = 5992 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_ezekiel FAITH = kabarism PROVINCE = 5992 }
+    }
+
+    # Esther: Hamadan
+    if = {
+        limit = { exists = character:kehillah_ancient_esther }
+        kehillah_prepare_tzadik_effect = { CHARACTER = kehillah_ancient_esther }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_esther FAITH = rabbinic_faith PROVINCE = 4333 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_esther FAITH = karaism PROVINCE = 4333 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_esther FAITH = haymanot PROVINCE = 4333 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_esther FAITH = malabarism PROVINCE = 4333 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_ancient_esther FAITH = kabarism PROVINCE = 4333 }
+    }
+
+    # Shimon bar Yochai: hidden slot, Acre for Meron
+    if = {
+        limit = { exists = character:kehillah_sefer_author_shimon_yohai }
+        kehillah_prepare_tzadik_effect = { CHARACTER = kehillah_sefer_author_shimon_yohai }
+        character:kehillah_sefer_author_shimon_yohai = { set_dead_character_variable = { name = kehillah_saint_hidden_burial value = yes years = 10000 } }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_sefer_author_shimon_yohai FAITH = rabbinic_faith PROVINCE = 5960 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_sefer_author_shimon_yohai FAITH = malabarism PROVINCE = 5960 }
+        kehillah_add_tzadik_effect = { CHARACTER = kehillah_sefer_author_shimon_yohai FAITH = kabarism PROVINCE = 5960 }
+    }
+
+    # Anan: Baghdad, a best guess
+    if = {
+        limit = { exists = character:9000411 }
+        kehillah_prepare_tzadik_effect = { CHARACTER = 9000411 }
+        kehillah_add_tzadik_effect = { CHARACTER = 9000411 FAITH = karaism PROVINCE = 4828 }
+    }
+}

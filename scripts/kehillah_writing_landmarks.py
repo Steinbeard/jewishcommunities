@@ -67,6 +67,14 @@ FORMS = {
     "work_responsa_rashba": "responsa",
     "work_milhamot_hashem": "systematic_dialogue",
     "work_etz_hayyim_karaite": "systematic_dialogue",
+    # 2026-12-18 catalog audit.
+    "work_kitab_almuhtawi": "systematic_dialogue", "work_kitab_alkafi": "minhag", "work_tulida": "tradition_history",
+    "work_radak_neviim": "torah", "work_sefer_hayashar_jeshua": "scriptural_law", "work_kitab_altabbakh": "disputation",
+    "work_machberet_menahem": "grammar", "work_sefer_haarukh": "talmud", "work_gezerot_tatnu": "chronicle",
+    "work_sefer_harokeach": "law", "work_piskei_harosh": "law", "work_shaarei_orah": "mystical",
+    "work_vikuach_haramban": "disputation", "work_or_adonai": "systematic_dialogue",
+    "work_sefer_haikkarim": "systematic_dialogue", "work_gan_eden": "scriptural_law", "work_tafsir_saadia": "torah",
+    "work_massaot_binyamin": "chronicle", "work_sefer_hakhmoni": "mystical", "work_shaarei_teshuvah": "ethics",
 }
 
 
@@ -77,6 +85,7 @@ def mastered(key: str) -> str:
 RABBANITE = "rite ?= { kehillah_rite_rabbanite_trigger = yes }"
 KARAITE = "rite ?= { kehillah_rite_toric_trigger = yes }"
 HAYMANOT = "rite ?= { kehillah_rite_haymanot_trigger = yes }"
+SAMARITAN = "rite ?= { kehillah_rite_samaritan_trigger = yes }"
 
 # Conditions that are not a learning floor, a language, a Bavli count or a
 # mastered book carry their own card label here (read by
@@ -189,6 +198,37 @@ EXTRA = {
     "work_milhamot_hashem": [RABBANITE, "learning >= 18", mastered("work_ibn_tibbon_moreh"), aptitude("hashkafa", 60)],
     "work_etz_hayyim_karaite": [KARAITE, "learning >= 17", mastered("work_kitab_alanwar"),
                                 either("work_moreh_nevukhim", "work_ibn_tibbon_moreh"), aptitude("hashkafa", 50)],
+    # 2026-12-18 catalog audit niches.
+    "work_kitab_almuhtawi": [KARAITE, "learning >= 16", ARABIC, mastered("work_kitab_alanwar"), aptitude("hashkafa", 40)],
+    "work_kitab_alkafi": [SAMARITAN, "learning >= 16", ARABIC, mastered("work_samaritan_pentateuch"), aptitude("talmudics", 35)],
+    "work_tulida": [SAMARITAN, "learning >= 15", mastered("work_samaritan_pentateuch"), mastered("work_memar_marqah")],
+    "work_radak_neviim": [RABBANITE, "learning >= 17", mastered("work_targum_jonathan"), mastered("work_radak_shorashim"),
+                          aptitude("parshanut", 45)],
+    "work_sefer_hayashar_jeshua": [KARAITE, "learning >= 16", ARABIC, mastered("work_anan_sefer_hamitzvot"),
+                                   mastered("work_kitab_alanwar"), aptitude("talmudics", 40)],
+    "work_kitab_altabbakh": [SAMARITAN, "learning >= 16", ARABIC, mastered("work_memar_marqah"), aptitude("hashkafa", 35)],
+    "work_machberet_menahem": [RABBANITE, "learning >= 15", mastered("work_targum_onkelos"), TANAKH_TWICE],
+    "work_sefer_haarukh": [RABBANITE, "learning >= 17", bavli(4), mastered("work_rabbenu_hananel"), POLYGLOT],
+    "work_gezerot_tatnu": [RABBANITE, "learning >= 15", mastered("work_sefer_yosippon"), mastered("work_tanakh_ketuvim"),
+                           deeds("letter", 3)],
+    "work_sefer_harokeach": [RABBANITE, "learning >= 16", mastered("work_sefer_hasidim"), bavli(3), deeds("ruling", 3)],
+    "work_piskei_harosh": [RABBANITE, "learning >= 17", mastered("work_hilkhot_harif"), mastered("work_tosafot"), bavli(4),
+                           deeds("ruling", 8)],
+    "work_shaarei_orah": [RABBANITE, "learning >= 16", mastered("work_sefer_yetzirah"), mastered("work_sefer_habahir"),
+                          aptitude("hashkafa", 45)],
+    "work_vikuach_haramban": [RABBANITE, "learning >= 17", mastered("work_tanakh_neviim"), mastered("work_genesis_rabbah"),
+                              deeds("debate", 6)],
+    "work_or_adonai": [RABBANITE, "learning >= 18", either("work_moreh_nevukhim", "work_ibn_tibbon_moreh"),
+                       mastered("work_milhamot_hashem"), aptitude("hashkafa", 60)],
+    "work_sefer_haikkarim": [RABBANITE, "learning >= 16", mastered("work_emunot_vedeot"),
+                             either("work_moreh_nevukhim", "work_ibn_tibbon_moreh"), deeds("debate", 4)],
+    "work_gan_eden": [KARAITE, "learning >= 17", mastered("work_levi_ben_yefet_mitzvot"), mastered("work_eshkol_hakofer"),
+                      aptitude("talmudics", 45)],
+    "work_tafsir_saadia": [RABBANITE, "learning >= 16", ARABIC, mastered("work_targum_onkelos"), TANAKH_TWICE],
+    "work_massaot_binyamin": [RABBANITE, "learning >= 14", mastered("work_sefer_yosippon"), POLYGLOT],
+    "work_sefer_hakhmoni": [RABBANITE, "learning >= 16", mastered("work_sefer_yetzirah"), GREEK_OR_ITALY,
+                            aptitude("hashkafa", 40)],
+    "work_shaarei_teshuvah": [RABBANITE, "learning >= 15", mastered("work_chovot_halevavot"), GENTLE, deeds("sermon", 6)],
 }
 
 LEGACY_TITLES = {

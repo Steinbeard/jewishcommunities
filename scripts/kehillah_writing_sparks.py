@@ -87,7 +87,9 @@ BASE_GATE = {
     "talmud": f"{RABBANITE_RITE} knows_language = language_aramaic", "yerushalmi": "knows_language = language_aramaic",
     "law": RABBANITE_RITE, "responsa": f"{RABBANITE_RITE} kehillah_lib_bavli_mastered_count_value >= 1",
     "minhag": SCRIPTURE, "siddur": f"{RABBANITE_RITE} knows_language = language_israelite",
-    "tradition_history": RABBANITE_RITE, "scriptural_law": "rite ?= { kehillah_rite_toric_trigger = yes }",
+    # 2026-12-18: a chain of the priests is the Samaritans' own tradition history (the Tulida).
+    "tradition_history": "rite ?= { OR = { kehillah_rite_rabbanite_trigger = yes kehillah_rite_samaritan_trigger = yes } }",
+    "scriptural_law": "rite ?= { kehillah_rite_toric_trigger = yes }",
     "dialogue": SCRIPTURE,
     "systematic_dialogue": "current_date >= 933.1.1 OR = { knows_language = language_israelite knows_language = language_arabic }",
     "mystical": SCRIPTURE, "disputation": SCRIPTURE,
@@ -138,6 +140,15 @@ PREFERRED = {
     "work_radak_shorashim": ["grammar"], "work_responsa_maharam": ["responsa", "law"],
     "work_maalot_hamiddot": ["ethics"], "work_responsa_rashba": ["responsa", "law"],
     "work_milhamot_hashem": ["systematic_dialogue"], "work_etz_hayyim_karaite": ["systematic_dialogue", "disputation"],
+    # 2026-12-18 catalog audit.
+    "work_kitab_almuhtawi": ["systematic_dialogue"], "work_kitab_alkafi": ["minhag"], "work_tulida": ["tradition_history"],
+    "work_jubilees": ["minhag", "chronicle"], "work_sefer_hayashar_jeshua": ["scriptural_law"],
+    "work_kitab_altabbakh": ["disputation"], "work_enoch": ["mystical"], "work_machberet_menahem": ["grammar"],
+    "work_sheiltot": ["law"], "work_gezerot_tatnu": ["chronicle"], "work_piyyutei_kallir": ["poetry"],
+    "work_sefer_harokeach": ["law", "devotion"], "work_piskei_harosh": ["law"], "work_shaarei_orah": ["mystical"],
+    "work_vikuach_haramban": ["disputation"], "work_or_adonai": ["systematic_dialogue", "disputation"],
+    "work_sefer_haikkarim": ["systematic_dialogue"], "work_gan_eden": ["scriptural_law"],
+    "work_massaot_binyamin": ["chronicle"], "work_sefer_hakhmoni": ["mystical"], "work_shaarei_teshuvah": ["devotion", "ethics"],
 }
 PREFERRED = {k: v for k, v in PREFERRED.items() if k in WORKS and k not in COMMENTARIES}
 
@@ -242,6 +253,27 @@ NICHE_HINT = {
     "work_responsa_rashba": "Answers for a whole sea of communities",
     "work_milhamot_hashem": "Reason followed past the master",
     "work_etz_hayyim_karaite": "Scripture's answer to the philosophers",
+    # 2026-12-18 catalog audit.
+    "work_kitab_almuhtawi": "Faith proved by reason alone",
+    "work_kitab_alkafi": "The law of the mountain, set in order",
+    "work_tulida": "The chain of the high priests",
+    "work_radak_neviim": "The Prophets by grammar and plain sense",
+    "work_sefer_hayashar_jeshua": "The forbidden degrees, argued anew",
+    "work_kitab_altabbakh": "The mountain and the scroll defended",
+    "work_machberet_menahem": "The roots of Scripture, in Hebrew",
+    "work_sefer_haarukh": "Every hard word of the Talmud",
+    "work_gezerot_tatnu": "The martyrs of the Rhine remembered",
+    "work_sefer_harokeach": "The law and piety of the Rhine",
+    "work_piskei_harosh": "The north's learning brought to rulings",
+    "work_shaarei_orah": "The names of God, gate by gate",
+    "work_vikuach_haramban": "A disputation before a king",
+    "work_or_adonai": "The philosophers' proofs taken apart",
+    "work_sefer_haikkarim": "The faith reduced to three roots",
+    "work_gan_eden": "The whole law from Scripture, decided",
+    "work_tafsir_saadia": "The Torah in the language of the day",
+    "work_massaot_binyamin": "The communities of the world, counted",
+    "work_sefer_hakhmoni": "Creation read through stars and body",
+    "work_shaarei_teshuvah": "The road back from sin",
 }
 def _author_slugs() -> dict[str, str]:
     import re
@@ -288,6 +320,7 @@ RITE_LABEL = {
     landmarks.RABBANITE: "Rabbanite rite",
     landmarks.KARAITE: "Karaite rite",
     landmarks.HAYMANOT: "Haymanot rite",
+    landmarks.SAMARITAN: "Samaritan rite",
 }
 MAX_CONDITIONS = 8
 

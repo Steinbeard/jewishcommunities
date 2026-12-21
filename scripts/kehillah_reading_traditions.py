@@ -113,9 +113,12 @@ PRIMARY = {
         "halakhot_gedolot", "seder_rav_amram", "anan_sefer_hamitzvot", "kitab_alanwar",
         "hilkhot_harif", "mishneh_torah", "sefer_mitzvot_gadol", "or_zarua", "sefer_hachinukh",
         "arbaah_turim", "maggid_mishneh", "machzor_vitry", "sefer_hamanhig", "responsa_maharam",
-        "responsa_rashba", "levi_ben_yefet_mitzvot", "eshkol_hakofer", "teezaza_sanbat"), "pesak"),
+        "responsa_rashba", "levi_ben_yefet_mitzvot", "eshkol_hakofer", "teezaza_sanbat",
+        # 2026-12-18 catalog audit.
+        "sheiltot", "sefer_harokeach", "piskei_harosh", "gan_eden"), "pesak"),
     # Analysis of the Oral Torah.
-    **dict.fromkeys(("mishnah", "tosefta", "rabbenu_hananel", "rashi_talmud", "tosafot", "siponto_zeraim"), "iyyun"),
+    **dict.fromkeys(("mishnah", "tosefta", "rabbenu_hananel", "rashi_talmud", "tosafot", "siponto_zeraim",
+                     "sefer_hayashar_jeshua", "sefer_haarukh"), "iyyun"),
     # Midrash: halakhic and aggadic midrash on Scripture.
     **dict.fromkeys((
         "mekhilta", "genesis_rabbah", "pirkei_derabbi_eliezer", "sifra", "sifre_numbers",
@@ -126,11 +129,13 @@ PRIMARY = {
     **dict.fromkeys((
         "targum_onkelos", "targum_jonathan", "yefet_commentary", "rashi_torah", "ibn_ezra_torah",
         "sefer_hamivhar", "salmon_ben_jeroham_commentary", "agron_david_al_fasi", "radak_shorashim",
-        "samaritan_targum", "samaritan_pentateuch", "orit"), "pshat"),
+        "samaritan_targum", "samaritan_pentateuch", "orit",
+        "radak_neviim", "machberet_menahem", "tafsir_saadia"), "pshat"),
     "ramban_torah": "esoteric",
-    **dict.fromkeys(("sefer_habahir", "shiur_qomah", "sefer_harazim"), "mysticism"),
+    **dict.fromkeys(("sefer_habahir", "shiur_qomah", "sefer_harazim", "enoch", "shaarei_orah", "sefer_hakhmoni"), "mysticism"),
     **dict.fromkeys((
-        "galen_de_usu_partium", "etz_hayyim_karaite", "memar_marqah"), "philosophy"),
+        "galen_de_usu_partium", "etz_hayyim_karaite", "memar_marqah",
+        "kitab_almuhtawi", "kitab_altabbakh", "or_adonai", "sefer_haikkarim"), "philosophy"),
     # 2026-12-14 study rework (D5): allegorical philosophy teaches Remez, which opens the
     # Torah's Remez track; rationalist works keep Philosophy.
     **dict.fromkeys((
@@ -138,8 +143,13 @@ PRIMARY = {
         "ibn_tibbon_moreh"), "remez"),
     **dict.fromkeys((
         "sefer_hasidim", "maalot_hamiddot", "avot_derabbi_natan", "diwan_dunash",
-        "diwan_samuel_hanagid", "diwan_ibn_gabirol", "defter"), "devotion"),
+        "diwan_samuel_hanagid", "diwan_ibn_gabirol", "defter", "piyyutei_kallir", "shaarei_teshuvah"), "devotion"),
     **dict.fromkeys(("iggeret_rav_sherira", "sefer_haqabbalah", "sefer_haberit", "toldot_yeshu"), "tradition"),
+    # 2026-12-18 (Daniel: "make a judgement on if tradition books can teach"): the four above stay
+    # in NO_TEACH (D6: their rewards are fervour, opinion and XP). The books below are a rite's own
+    # inherited law and its chain of priests, which is what Tradition means for the Samaritan and
+    # Priestly traditions, so they teach it. The Vikuach is a polemic and joins NO_TEACH.
+    **dict.fromkeys(("kitab_alkafi", "tulida", "jubilees", "vikuach_haramban"), "tradition"),
     # 2026-12-14 study rework (spec D5-D7): the works of thought had two-reading profiles
     # (THOUGHT, scripts/kehillah_mastery_methods.py); each now teaches one main reading.
     "emunot_vedeot": "philosophy", "moreh_nevukhim": "remez", "kuzari": "homiletics",
@@ -200,7 +210,8 @@ def is_oral_torah(key):
 
 # Spec D6-D7: books that teach no reading ("—"); their Read offers none.
 NO_TEACH = {f"work_{key}" for key in (
-    "iggeret_rav_sherira", "sefer_haqabbalah", "sefer_haberit", "toldot_yeshu", "galen_de_usu_partium")}
+    "iggeret_rav_sherira", "sefer_haqabbalah", "sefer_haberit", "toldot_yeshu", "galen_de_usu_partium",
+    "vikuach_haramban")}
 
 
 def known_trigger(method):

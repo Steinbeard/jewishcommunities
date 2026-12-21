@@ -290,6 +290,13 @@ HEBREW_MARKS = {
     "work_moreh_nevukhim": "מנ", "work_sefer_habahir": "בה",
     "work_sefer_hasidim": "חס", "work_tosafot": "תס",
     "work_zohar": "זה",
+    # 2026-12-18 catalog audit.
+    "work_kitab_almuhtawi": "מח", "work_kitab_alkafi": "כפ", "work_tulida": "תל", "work_jubilees": "יב",
+    "work_radak_neviim": "רד", "work_sefer_hayashar_jeshua": "יש", "work_kitab_altabbakh": "טב", "work_enoch": "חנ",
+    "work_machberet_menahem": "מנ", "work_sefer_haarukh": "ער", "work_sheiltot": "שא", "work_gezerot_tatnu": "גז",
+    "work_piyyutei_kallir": "קל", "work_sefer_harokeach": "רק", "work_piskei_harosh": "רא", "work_shaarei_orah": "שא",
+    "work_vikuach_haramban": "וכ", "work_or_adonai": "אה", "work_sefer_haikkarim": "עק", "work_gan_eden": "גע",
+    "work_tafsir_saadia": "תפ", "work_massaot_binyamin": "מב", "work_sefer_hakhmoni": "חכ", "work_shaarei_teshuvah": "שת",
 }
 
 

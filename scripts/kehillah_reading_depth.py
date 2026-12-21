@@ -50,6 +50,7 @@ GUIDE_DEPTH = {
     "work_tosafot": {"iyyun": 5, "pesak": 3},
     "work_hilkhot_harif": {"pesak": 3},
     "work_ibn_tibbon_moreh": {"philosophy": 3},
+    "work_radak_neviim": {"pshat": 4},
 }
 # A guide's own merit beyond its standing (spec section 2: quality).
 GUIDE_QUALITY_BONUS = {
@@ -58,14 +59,14 @@ GUIDE_QUALITY_BONUS = {
 }
 # Translations are tools (spec section 3), not commentaries, even where the
 # 12-09 profile lists them as guides.
-NOT_GUIDES = {"work_targum_onkelos", "work_targum_jonathan", "work_samaritan_targum"}
+NOT_GUIDES = {"work_targum_onkelos", "work_targum_jonathan", "work_samaritan_targum", "work_tafsir_saadia"}
 
 TORAH, NEVIIM, KETUVIM = "work_tanakh_torah", "work_tanakh_neviim", "work_tanakh_ketuvim"
 # Tools (spec section 3): (work, scope). Scope is a set of works, or a group:
 # "tanakh", "talmud" (Bavli, Yerushalmi and the Mishnah), "thought" or "any".
 TOOLS = {
     "pshat": [("work_targum_onkelos", {TORAH}), ("work_targum_jonathan", {NEVIIM}),
-              ("work_samaritan_targum", {TORAH}), ("work_machberet_menahem", "tanakh"),
+              ("work_samaritan_targum", {TORAH}), ("work_tafsir_saadia", {TORAH}), ("work_machberet_menahem", "tanakh"),
               ("work_teshuvot_dunash", "tanakh"), ("work_agron_david_al_fasi", "tanakh"),
               ("work_radak_shorashim", "tanakh")],
     "midrash": [("work_mekhilta", {TORAH}), ("work_sifra", {TORAH}), ("work_sifre_numbers", {TORAH}),
@@ -74,19 +75,22 @@ TOOLS = {
                 ("work_lekach_tov", {TORAH}), ("work_targum_pseudo_jonathan", {TORAH})],
     "homiletics": [("work_pesikta_derav_kahana", "tanakh"), ("work_leviticus_rabbah", {TORAH})],
     "esoteric": [("work_sefer_yetzirah", "tanakh"), ("work_sefer_habahir", "tanakh")],
-    "iyyun": [("work_mishnah", "talmud"), ("work_tosefta", "talmud"), ("work_siponto_zeraim", "talmud")],
+    "iyyun": [("work_mishnah", "talmud"), ("work_tosefta", "talmud"), ("work_siponto_zeraim", "talmud"),
+              ("work_sefer_haarukh", "talmud")],
     "pesak": [("work_halakhot_gedolot", "talmud"), ("work_seder_rav_amram", "talmud"),
               ("work_mishneh_torah", "talmud"), ("work_sefer_mitzvot_gadol", "talmud"),
-              ("work_or_zarua", "talmud"), ("work_arbaah_turim", "talmud")],
+              ("work_or_zarua", "talmud"), ("work_arbaah_turim", "talmud"),
+              ("work_sheiltot", "talmud"), ("work_piskei_harosh", "talmud")],
     "aggadah": [("work_avot_derabbi_natan", "talmud"), ("work_pirkei_derabbi_eliezer", "talmud"),
                 ("work_seder_olam_rabbah", "talmud")],
     "philosophy": [("work_emunot_vedeot", "thought"), ("work_theology_of_aristotle", "thought"),
                    ("work_mekor_hayyim", "thought"), ("work_kuzari", "thought")],
-    "tradition": [("work_iggeret_rav_sherira", "any"), ("work_sefer_haqabbalah", "any")],
-    "devotion": [("work_sefer_hasidim", "any"), ("work_maalot_hamiddot", "any"),
+    "tradition": [("work_iggeret_rav_sherira", "any"), ("work_sefer_haqabbalah", "any"),
+                  ("work_kitab_alkafi", "any"), ("work_tulida", "any")],
+    "devotion": [("work_sefer_hasidim", "any"), ("work_maalot_hamiddot", "any"), ("work_shaarei_teshuvah", "any"),
                  ("work_chovot_halevavot", "thought")],
     "mysticism": [("work_sefer_habahir", "thought"), ("work_shiur_qomah", "thought"),
-                  ("work_sefer_yetzirah", "thought")],
+                  ("work_sefer_yetzirah", "thought"), ("work_shaarei_orah", "thought")],
 }
 T = 'format = "KEHILLAH_LIB_CHANCE_TERM_FORMAT"'
 

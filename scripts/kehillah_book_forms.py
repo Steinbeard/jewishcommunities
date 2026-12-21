@@ -58,6 +58,16 @@ FORMS = {
                      "zohar"), "mysticism"),
     **dict.fromkeys(("agron_david_al_fasi", "radak_shorashim"), "grammar"),
     "galen_de_usu_partium": "science",
+    # 2026-12-18 catalog audit: 24 works added (docs/implementation/2026-12-18-catalog-audit.md).
+    **dict.fromkeys(("kitab_almuhtawi", "or_adonai", "sefer_haikkarim"), "philosophy_rationalist"),
+    **dict.fromkeys(("kitab_alkafi", "sefer_hayashar_jeshua", "sheiltot", "sefer_harokeach", "piskei_harosh",
+                     "gan_eden"), "code"),
+    **dict.fromkeys(("tulida", "gezerot_tatnu", "massaot_binyamin"), "history"),
+    **dict.fromkeys(("radak_neviim", "sefer_haarukh"), "commentary"),
+    **dict.fromkeys(("enoch", "shaarei_orah", "sefer_hakhmoni"), "mysticism"),
+    "jubilees": "midrash", "kitab_altabbakh": "theology", "machberet_menahem": "grammar",
+    "piyyutei_kallir": "poetry", "vikuach_haramban": "polemic", "tafsir_saadia": "translation",
+    "shaarei_teshuvah": "ethics",
 }
 FORMS = {f"work_{key}": form for key, form in FORMS.items()}
 
@@ -91,6 +101,11 @@ COMMENTARY = {
     "work_lamentations_rabbah": [([KETUVIM], {"midrash": M, "homiletics": S})],
     "work_pirkei_derabbi_eliezer": [([TORAH], {"midrash": M})],
     "work_seder_olam_rabbah": [([TORAH, NEVIIM], {"midrash": S})],
+    # 2026-12-18 catalog audit.
+    "work_radak_neviim": [([NEVIIM, KETUVIM], {"pshat": L})],
+    "work_tafsir_saadia": [([TORAH], {"pshat": M})],
+    "work_jubilees": [([ORIT], {"tradition": M})],
+    "work_sefer_haarukh": [(BAVLI, {"iyyun": M})],
 }
 
 # C and D3-D7: the family each other book helps, as {reading: size} on every core text's
@@ -119,6 +134,7 @@ FAMILY["work_kitab_alanwar"].update(ANALYSIS)     # rationalist as well as a cod
 FAMILY["work_mishneh_torah"].update(REMEZ)        # its first book is philosophy
 FAMILY["work_mekor_hayyim"].update(ESOTERIC)      # Neoplatonic: Remez and Sod
 FAMILY["work_zohar"] = {"esoteric": M}
+FAMILY["work_sefer_hayashar_jeshua"].update(ANALYSIS)   # argued from analogy, not ruled (2026-12-18)
 
 # The core texts these bonuses reach (D1).
 TARGETS = {TORAH, NEVIIM, KETUVIM, MISHNAH, SAMARITAN, ORIT}
