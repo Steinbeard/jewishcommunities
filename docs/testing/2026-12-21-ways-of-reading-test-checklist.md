@@ -54,3 +54,16 @@ marked **eye** need you to look at the screen.
   from men who are not Kohanim.
 - **eye** Samaritans still regard the Beta Israel as evil, and the reverse, as before.
 - Restore the Kohen Gadol: your rite takes "Temple Priesthood", and the next head must be a Kohen.
+
+## Stage 6: what a case is about
+
+- `event kehillah_ways_debug.6` tries every case as a judge who has read only the Bavli's Nezikin. It
+  lists the cases he has nothing for. Those must include 20, 28, 29, 45, 48, 49, 50 and 111 (taxes,
+  offices and the kingdom), and no line may say `FAIL`. Check afterwards that your own books are all
+  still marked as read.
+- **eye** Open a case in a Bet Din. The text ends "The case turns on ...", naming one or two topics,
+  each with a tooltip that says where the Talmud treats it.
+- **eye** On a tax case with only the Talmud read, the citation options are grey and the tooltip names
+  the topic.
+- **eye** Hover the reward line of the Rif or the Responsa of the Maharam in the library. The study
+  benefits end with what it is cited on at court.

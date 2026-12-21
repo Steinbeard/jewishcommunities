@@ -53,6 +53,7 @@ credits and generates the cache used by the shelf and ledger.
 
 import json
 import re
+import sys
 from pathlib import Path
 from kehillah_mastery_methods import METHODS, has_profile, is_core, known, method_terms, profiles_for, write_methods
 from kehillah_reading_depth import NOT_GUIDES, depth_chance_lines
@@ -102,6 +103,8 @@ LANGUAGE_EFFECTS = ROOT / "common/scripted_effects/kehillah_library_language_gen
 CITE_TRIGGERS = ROOT / "common/scripted_triggers/kehillah_din_citation_generated_triggers.txt"
 CITE_EFFECTS = ROOT / "common/scripted_effects/kehillah_din_citation_generated_effects.txt"
 CITE_CUSTOM_LOC = ROOT / "common/customizable_localization/kehillah_din_citation_custom_loc.txt"
+TOPIC_LOC = ROOT / "localization/english/kehillah_din_topics_l_english.yml"
+TOPIC_CUSTOM_LOC = ROOT / "common/customizable_localization/kehillah_din_topics_custom_loc.txt"
 CITE_LOG_LOC = ROOT / "localization/english/kehillah_din_citation_log_l_english.yml"
 # 2026-11-11: sermons cite Parshanut works by kind (same spec, section 3).
 SERMON_EFFECTS = ROOT / "common/scripted_effects/kehillah_sermon_generated_effects.txt"
@@ -286,7 +289,7 @@ def write_author_cache():
 
 # 2026-12-06 (Daniel: commentaries on a whole Talmud; the Talmuds read as
 # commentary on the Mishnah). `commentary_on` names one work, or a corpus as
-# "corpus:<name>", whose covered volumes are those in the work's `sedarim`
+# "corpus:<name>", whose covered volumes are those in the work's `topics_from_orders`
 # (all of them when it lists none). `gemara_on` is the Talmud volumes' own
 # link to the Mishnah: shown in the ledger and the commentary index only, so
 # mastering a Talmud order still sparks as before (kehillah_writing_sparks.py
@@ -309,7 +312,7 @@ def commentary_targets(w, works, key="commentary_on"):
         return []
     if t.startswith("corpus:"):
         corpus = t.split(":", 1)[1]
-        covers = set(w.get("sedarim") or [])
+        covers = set(w.get("topics_from_orders") or [])
         return [k for k, v in works.items()
                 if v.get("corpus") == corpus and (not covers or volume_key(k) in covers)]
     return [t]
@@ -3652,30 +3655,100 @@ def write_study_custom_loc(order, works):
 
 
 # ---------------------------------------------------------------------------
-# The Bet Din docket by order of the Mishnah (2026-11-11,
-# docs/spec/2026-11-11-rulings-sermons-and-gates.md section 2)
+# The Bet Din docket by topic (2026-12-21, docs/spec/2026-12-14-bet-din-topics.md;
+# by order of the Mishnah from 2026-11-11 until then). The tables are in
+# scripts/kehillah_din_topics.py.
 # ---------------------------------------------------------------------------
 
-SEDARIM = ("zeraim", "moed", "nashim", "nezikin", "kodashim", "tahorot")
+from kehillah_din_topics import CASE_TOPICS, SEDARIM, TOPICS, TOPIC_ORDERS, court_line, topic_loc, work_orders, work_topics
+
 # A gloss on a work covering several orders takes the first of these it covers.
 SEDER_PREFERENCE = ("nezikin", "nashim", "moed", "kodashim", "zeraim", "tahorot")
 
 
-def work_sedarim(f, w):
-    """The orders a work covers: a Talmud volume its own, others from the catalog."""
-    if w["corpus"] in ("bavli", "yerushalmi"):
-        return [f.rsplit("_", 1)[1]]
-    return list(w.get("sedarim", []))
+def citable(f, w):
+    return authored(w) or bool(work_topics(f, w))
 
 
-def covers_cond(f, w, seder):
-    """Judge-scope trigger lines: he has mastered f, and f covers seder."""
-    m = held(f, "", "kehillah_mastered_works")
+def covers_topic(f, w):
+    """Trigger: f covers either topic of the case (scope:kehillah_din_t1, _t2)."""
     if authored(w):
-        return f"global_var:kehillah_wk_{f}_seder ?= flag:{seder} {m}"
-    if seder in work_sedarim(f, w):
-        return m
-    return None
+        return f"kehillah_din_authored_covers_trigger = {{ WORK = {f} }}"
+    return f"kehillah_din_{f}_covers_trigger = yes"
+
+
+def covers_cond(f, w):
+    """Judge-scope trigger lines: he has mastered f, and f covers the case."""
+    return f"{held(f, '', 'kehillah_mastered_works')} {covers_topic(f, w)}"
+
+
+def topic_trigger_lines(order, works):
+    """Which topics each order and each book covers. The case's topics are two saved scopes,
+    set by kehillah_din_case_<n>_topics_effect or, in a trigger, by the _covered_trigger."""
+    def any_of(ts):
+        return [f"\t\tscope:kehillah_din_t{i} ?= flag:{t}" for t in ts for i in (1, 2)]
+    out = ["", "# The case's topics live in this order of the Mishnah."]
+    for seder in SEDARIM:
+        ts = [k for k, orders in TOPIC_ORDERS.items() if seder in orders]
+        out += [f"kehillah_din_topic_in_{seder}_trigger = {{", "\tOR = {"] + any_of(ts) + ["\t}", "}"]
+    out += ["", "# A book written in play: by the order of the work it glosses, or by its own one or two topics.",
+            "kehillah_din_authored_covers_trigger = {", "\tOR = {"]
+    out += [f"\t\tglobal_var:kehillah_wk_$WORK$_topic_{n} ?= scope:kehillah_din_t{i}" for n in (1, 2) for i in (1, 2)]
+    out += [f"\t\tAND = {{ global_var:kehillah_wk_$WORK$_seder ?= flag:{s} kehillah_din_topic_in_{s}_trigger = yes }}" for s in SEDARIM]
+    out += ["\t}", "}", "", "# What each book of the catalog covers."]
+    for f in order:
+        w = works[f]
+        if authored(w) or not work_topics(f, w):
+            continue
+        if w["corpus"] in ("bavli", "yerushalmi"):
+            out.append(f"kehillah_din_{f}_covers_trigger = {{ kehillah_din_topic_in_{work_orders(f, w)[0]}_trigger = yes }}")
+        elif len(work_topics(f, w)) == len(TOPICS):
+            out.append(f"kehillah_din_{f}_covers_trigger = {{ exists = scope:kehillah_din_t1 }}")
+        else:
+            out += [f"kehillah_din_{f}_covers_trigger = {{", "\tOR = {"] + any_of(work_topics(f, w)) + ["\t}", "}"]
+    out += ["", "# Scope: a judge. He has read a book that covers the case.", "kehillah_din_covers_trigger = {", "\tOR = {"]
+    out += [f"\t\tAND = {{ {covers_cond(f, works[f])} }}" for f in order if citable(f, works[f])]
+    out += ["\t}", "}", "", "# Scope: a judge. The same, for a case named by number."]
+    for n, (a, b) in CASE_TOPICS.items():
+        out += [f"kehillah_din_case_{n}_covered_trigger = {{",
+                f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_t1 value = flag:{a} }}",
+                f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_t2 value = flag:{b or 'none'} }}",
+                "\tkehillah_din_covers_trigger = yes", "}"]
+    return out
+
+
+def case_effect_lines():
+    """The per-case effects: its topics, the citations a judge could make, the bench's books."""
+    out = ["", "# Scope: anyone in the Bet Din. The case's topics, as scopes for the coverage triggers",
+           "# and as variables on the activity for text and for the ruling's measures."]
+    for n, (a, b) in CASE_TOPICS.items():
+        out += [f"kehillah_din_case_{n}_topics_effect = {{ kehillah_din_set_topics_effect = {{ T1 = {a} T2 = {b or 'none'} }} }}",
+                f"kehillah_din_case_{n}_pick_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_pick_citations_effect = yes }}",
+                f"kehillah_din_case_{n}_bench_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_bench_topics_effect = yes }}"]
+    return out
+
+
+def topic_custom_loc():
+    out = list(HEADER) + ["# The topics of the case before the court. Scope: a character in the Bet Din."]
+    for i in (1, 2):
+        out += [f"KehillahDinTopic{i} = {{", "\ttype = character"]
+        for k, *_ in TOPICS:
+            out += [f"\ttext = {{ trigger = {{ involved_activity ?= {{ var:kehillah_din_topic_{i} ?= flag:{k} }} }} localization_key = kehillah_din_topic_name_{k} }}"]
+        out += ["\ttext = { fallback = yes localization_key = kehillah_din_topic_unknown }", "}"]
+    return out
+
+
+def coverage_report(order, works):
+    """--coverage: what the tables come to, without booting the game."""
+    cat = [f for f in order if not authored(works[f]) and work_topics(f, works[f])]
+    print("topic: cases, books")
+    for k, name, *_ in TOPICS:
+        print(f"  {k:15} {sum(k in ts for ts in CASE_TOPICS.values()):3} {sum(k in work_topics(f, works[f]) for f in cat):3}")
+    print("case: books of the Talmud and Mishnah, other books")
+    for n, ts in CASE_TOPICS.items():
+        books = [f for f in cat if set(work_topics(f, works[f])) & set(ts)]
+        old = [f for f in books if works[f].get("form") == "oral_torah"]
+        print(f"  {n:3} {'/'.join(t for t in ts if t):25} {len(old):2} {len(books) - len(old):2}" + ("" if books else "  NOTHING COVERS IT"))
 
 
 def conviction_cond(f, w):
@@ -3702,34 +3775,29 @@ def bench_effect_lines(order, works):
 
     Scope: the convening leader (his rite decides what the faith knows);
     scope:kds_activity the Bet Din; scope:kds_bench_av/_j2/_j3 the judges.
-    Lists every circulating work on the order that stands at Popular or higher
+    Lists every circulating work on the case's topics that stands at Popular or higher
     in his rite: first those a judge has mastered, then the rest, in catalog
     order. kehillah_din_bench_add_effect fills the shown slots and marks
     which judges know each."""
     out = ["", "# The bench's sources (2026-11-13). Scope: the convening leader;",
            "# scope:kds_activity, scope:kds_bench_av/_j2/_j3. A judge's works first.",
            "# kehillah_din_bench_add_effect (kehillah_din_citation_effects.txt) fills the slots."]
-    for seder in SEDARIM:
-        known = []
-        for f in order:
-            w = works[f]
-            if authored(w):
-                cond = [f"global_var:kehillah_wk_{f}_seder ?= flag:{seder}"]
-            elif seder in work_sedarim(f, w):
-                cond = []
-            else:
-                continue
-            cond = [l.strip() for l in avail_lines(f, w, "")] + cond
-            cond.append(f"kehillah_lib_standing_{f} >= kehillah_din_bench_known_standing")
-            known.append((f, " ".join(cond)))
-        out.append(f"kehillah_din_bench_{seder}_effect = {{")
-        for knows in ("", "NOT = { "):
-            close = " }" if knows else ""
-            for f, cond in known:
-                out += ["\tif = {",
-                        f"\t\tlimit = {{ {cond} {knows}kehillah_din_bench_any_knows_trigger = {{ WORK = {f} }}{close} }}",
-                        f"\t\tkehillah_din_bench_add_effect = {{ WORK = {f} }}", "\t}"]
-        out.append("}")
+    known = []
+    for f in order:
+        w = works[f]
+        if not citable(f, w):
+            continue
+        cond = [l.strip() for l in avail_lines(f, w, "")] + [covers_topic(f, w)]
+        cond.append(f"kehillah_lib_standing_{f} >= kehillah_din_bench_known_standing")
+        known.append((f, " ".join(cond)))
+    out.append("kehillah_din_bench_topics_effect = {")
+    for knows in ("", "NOT = { "):
+        close = " }" if knows else ""
+        for f, cond in known:
+            out += ["\tif = {",
+                    f"\t\tlimit = {{ {cond} {knows}kehillah_din_bench_any_knows_trigger = {{ WORK = {f} }}{close} }}",
+                    f"\t\tkehillah_din_bench_add_effect = {{ WORK = {f} }}", "\t}"]
+    out.append("}")
     return out
 
 
@@ -3741,19 +3809,10 @@ CITE_WEAKER_WORKS = {"work_mishnah", "work_responsa_maharam", "work_responsa_ras
 
 
 def write_citation_files(order, works):
-    trig = HEADER + [
-        "# The Bet Din docket by order of the Mishnah (2026-11-11). Scope: a judge.",
-        "# He has mastered a work that covers the order (catalog `sedarim`; a Talmud",
-        "# volume covers its own; a book written in play, kehillah_wk_<slot>_seder).",
-    ]
-    for seder in SEDARIM:
-        trig += [f"kehillah_din_covers_{seder}_trigger = {{", "\tOR = {"]
-        for f in order:
-            c = covers_cond(f, works[f], seder)
-            if c:
-                trig.append(f"\t\tAND = {{ {c} }}" if authored(works[f]) else f"\t\t{c}")
-        trig += ["\t}", "}"]
+    trig = HEADER + ["# The Bet Din docket by topic (2026-12-21)."] + topic_trigger_lines(order, works)
     write(CITE_TRIGGERS, trig)
+    write(TOPIC_LOC, topic_loc() + [' kehillah_din_topic_unknown:0 "the matter before us"'])
+    write(TOPIC_CUSTOM_LOC, topic_custom_loc())
 
     def local_gt(left, name):
         # "left > local_var:name", read only where the local variable exists.
@@ -3761,83 +3820,82 @@ def write_citation_files(order, works):
                 "trigger_else = { always = no }")
 
     eff = HEADER + [
-        "# The Bet Din docket by order of the Mishnah (2026-11-11). Scope: the citing",
+        "# The Bet Din docket by topic (2026-12-21). Scope: the citing",
         "# judge; scope:kehillah_din_cite_activity the Bet Din. Fills up to three",
-        "# authorities he could name, among the works he has mastered on the order:",
+        "# authorities he could name, among the works he has mastered on the case's topics:",
         "#   kehillah_din_cite_grounded    the highest standing in his rite;",
         "#   kehillah_din_cite_innovative  below Esteemed, not canon, the newest;",
         "#   kehillah_din_cite_conviction  not canon, arguing for a tenet he holds.",
     ]
-    for seder in SEDARIM:
+    eff += [
+        "kehillah_din_pick_citations_effect = {",
+        "\tscope:kehillah_din_cite_activity = {",
+        "\t\tremove_variable = kehillah_din_cite_grounded",
+        "\t\tremove_variable = kehillah_din_cite_innovative",
+        "\t\tremove_variable = kehillah_din_cite_conviction",
+        "\t}",
+        "\tset_local_variable = { name = kehillah_din_best value = -1 }",
+        "\tset_local_variable = { name = kehillah_din_newest value = -1 }",
+        "\tset_local_variable = { name = kehillah_din_conviction value = -1 }",
+    ]
+    for f in order:
+        w = works[f]
+        if not citable(f, w):
+            continue
+        c = covers_cond(f, w)
+        st = f"kehillah_lib_standing_{f}"
+        # 2026-11-23 (Daniel): the Mishnah is a weaker authority than the
+        # Talmuds. It ranks below its own standing when the court names a
+        # grounded authority (kehillah_bet_din_sources_values.txt).
+        gst = f"kehillah_din_cite_standing_{f}" if f in CITE_WEAKER_WORKS else st
+        # 2026-12-18: a work cited below its standing (CITE_WEAKER_WORKS) has
+        # a script value that reads another script value. Compared directly
+        # with the local variable, the game failed to fetch the variable
+        # ("Failed to fetch variable for 'kehillah_din_best'", error.log);
+        # the plain standing values do not. Its value is saved first and
+        # the saved value compared.
+        # 2026-12-18 (third pass): that was not the cause. The error is logged
+        # while the calling event's tooltip is built, when no local variable
+        # exists; it was logged for each work the judge had mastered (the
+        # mastery test before it fails for the rest). Every read of a local
+        # variable now sits behind has_local_variable (local_gt below).
+        if f in CITE_WEAKER_WORKS:
+            eff.append(f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_weaker_standing value = {gst} }}")
+            best_test = local_gt("scope:kehillah_din_weaker_standing", "kehillah_din_best")
+        else:
+            best_test = local_gt(gst, "kehillah_din_best")
         eff += [
-            f"kehillah_din_pick_citations_{seder}_effect = {{",
-            "\tscope:kehillah_din_cite_activity = {",
-            "\t\tremove_variable = kehillah_din_cite_grounded",
-            "\t\tremove_variable = kehillah_din_cite_innovative",
-            "\t\tremove_variable = kehillah_din_cite_conviction",
+            "\tif = {",
+            f"\t\tlimit = {{ {c} {best_test} }}",
+            f"\t\tset_local_variable = {{ name = kehillah_din_best value = {gst} }}",
+            f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_grounded value = flag:{f} }} "
+            f"}}",
+            f"		set_variable = {{ name = kehillah_din_cite_grounded_standing value = {gst} }}",
             "\t}",
-            "\tset_local_variable = { name = kehillah_din_best value = -1 }",
-            "\tset_local_variable = { name = kehillah_din_newest value = -1 }",
-            "\tset_local_variable = { name = kehillah_din_conviction value = -1 }",
         ]
-        for f in order:
-            w = works[f]
-            c = covers_cond(f, w, seder)
-            if not c:
-                continue
-            st = f"kehillah_lib_standing_{f}"
-            # 2026-11-23 (Daniel): the Mishnah is a weaker authority than the
-            # Talmuds. It ranks below its own standing when the court names a
-            # grounded authority (kehillah_bet_din_sources_values.txt).
-            gst = f"kehillah_din_cite_standing_{f}" if f in CITE_WEAKER_WORKS else st
-            # 2026-12-18: a work cited below its standing (CITE_WEAKER_WORKS) has
-            # a script value that reads another script value. Compared directly
-            # with the local variable, the game failed to fetch the variable
-            # ("Failed to fetch variable for 'kehillah_din_best'", error.log);
-            # the plain standing values do not. Its value is saved first and
-            # the saved value compared.
-            # 2026-12-18 (third pass): that was not the cause. The error is logged
-            # while the calling event's tooltip is built, when no local variable
-            # exists; it was logged for each work the judge had mastered (the
-            # mastery test before it fails for the rest). Every read of a local
-            # variable now sits behind has_local_variable (local_gt below).
-            if f in CITE_WEAKER_WORKS:
-                eff.append(f"\tsave_temporary_scope_value_as = {{ name = kehillah_din_weaker_standing value = {gst} }}")
-                best_test = local_gt("scope:kehillah_din_weaker_standing", "kehillah_din_best")
-            else:
-                best_test = local_gt(gst, "kehillah_din_best")
+        if not w.get("canon"):
+            yr = f"kehillah_lib_year_{f}"
             eff += [
                 "\tif = {",
-                f"\t\tlimit = {{ {c} {best_test} }}",
-                f"\t\tset_local_variable = {{ name = kehillah_din_best value = {gst} }}",
-                f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_grounded value = flag:{f} }} "
+                f"\t\tlimit = {{ {c} {st} <= 4 {local_gt(yr, 'kehillah_din_newest')} }}",
+                f"\t\tset_local_variable = {{ name = kehillah_din_newest value = {yr} }}",
+                f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_innovative value = flag:{f} }} "
                 f"}}",
-                f"		set_variable = {{ name = kehillah_din_cite_grounded_standing value = {gst} }}",
+                f"		set_variable = {{ name = kehillah_din_cite_innovative_standing value = {st} }}",
                 "\t}",
             ]
-            if not w.get("canon"):
-                yr = f"kehillah_lib_year_{f}"
+            cc = conviction_cond(f, w)
+            if cc:
                 eff += [
                     "\tif = {",
-                    f"\t\tlimit = {{ {c} {st} <= 4 {local_gt(yr, 'kehillah_din_newest')} }}",
-                    f"\t\tset_local_variable = {{ name = kehillah_din_newest value = {yr} }}",
-                    f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_innovative value = flag:{f} }} "
+                    f"\t\tlimit = {{ {c} {cc} {local_gt(st, 'kehillah_din_conviction')} }}",
+                    f"\t\tset_local_variable = {{ name = kehillah_din_conviction value = {st} }}",
+                    f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_conviction value = flag:{f} }} "
                     f"}}",
-                    f"		set_variable = {{ name = kehillah_din_cite_innovative_standing value = {st} }}",
+                    f"		set_variable = {{ name = kehillah_din_cite_conviction_standing value = {st} }}",
                     "\t}",
                 ]
-                cc = conviction_cond(f, w)
-                if cc:
-                    eff += [
-                        "\tif = {",
-                        f"\t\tlimit = {{ {c} {cc} {local_gt(st, 'kehillah_din_conviction')} }}",
-                        f"\t\tset_local_variable = {{ name = kehillah_din_conviction value = {st} }}",
-                        f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_conviction value = flag:{f} }} "
-                        f"}}",
-                        f"		set_variable = {{ name = kehillah_din_cite_conviction_standing value = {st} }}",
-                        "\t}",
-                    ]
-        eff += ["}"]
+    eff += ["}"]
 
     noncanon = [f for f in order if not works[f].get("canon") and works[f]["corpus"] != "tanakh"]
 
@@ -3859,7 +3917,7 @@ def write_citation_files(order, works):
                     "kehillah_sefer_work_popularity_{k}_effect = {{ AMOUNT = 3 }}", noncanon)
     # 2026-11-23 (Daniel: "a list afterwards of what each judge ruled and all
     # the sources cited"): one activity log entry per citation, by work.
-    citeable = [f for f in order if any(covers_cond(f, works[f], sd) for sd in SEDARIM)]
+    citeable = [f for f in order if citable(f, works[f])]
     eff += dispatch("kehillah_din_cite_log_dispatch_effect",
                     "Scope: the Bet Din activity. Logs that $JUDGE$ cited the work ($SOURCE$) "
                     "and whether the argument held ($RESULT$ = held or failed).",
@@ -3877,11 +3935,11 @@ def write_citation_files(order, works):
                 f' kehillah_din_cite_log_failed_{f}_title:0 "Cited: {name}"',
                 f' kehillah_din_cite_log_failed_{f}:0 "[CHARACTER.GetTitledFirstName] cited {name}, but the argument did not hold."']
     write(CITE_LOG_LOC, log)
-    glossable = [f for f in order if not authored(works[f]) and work_sedarim(f, works[f])]
+    glossable = [f for f in order if not authored(works[f]) and work_orders(f, works[f])]
     eff += ["", "# Scope: the author of a Talmudics gloss. The book covers the order of the",
             "# work it glosses ($SLOT$ his authored slot).", "kehillah_sefer_gloss_seder_dispatch_effect = {"]
     for i, f in enumerate(glossable):
-        seds = work_sedarim(f, works[f])
+        seds = work_orders(f, works[f])
         first = next(x for x in SEDER_PREFERENCE if x in seds)
         eff += [f"\t{'if' if i == 0 else 'else_if'} = {{",
                 f"\t\tlimit = {{ var:kehillah_book_comment_on ?= flag:{f} }}",
@@ -3897,6 +3955,14 @@ def write_citation_files(order, works):
                     f"NOT = {{ has_global_variable = kehillah_wk_{f}_seder }} }}",
                     f"\t\tset_global_variable = {{ name = kehillah_wk_{f}_seder value = flag:nezikin }}", "\t}"]
     eff.append("}")
+    eff += ["", "# Scope: none. Once, for an older save (2026-12-21): a book of responsa keeps to one topic.",
+            "kehillah_din_topic_migrate_effect = {"]
+    for f in order:
+        if authored(works[f]):
+            eff += [f"\tif = {{ limit = {{ global_var:kehillah_wk_{f}_kind ?= 3 NOT = {{ has_global_variable = kehillah_wk_{f}_topic_1 }} }} "
+                    f"set_global_variable = {{ name = kehillah_wk_{f}_topic_1 value = flag:loans }} remove_global_variable = kehillah_wk_{f}_seder }}"]
+    eff.append("}")
+    eff += case_effect_lines()
     eff += bench_effect_lines(order, works)
     write(CITE_EFFECTS, eff)
 
@@ -4073,7 +4139,8 @@ def write_minds_files(order, works):
     # Stage 5 (F): the reading concepts and what the book card says a book gives.
     from kehillah_reading_traditions import FAMILY, FAMILY_NAME, SHORT_NAME
     from kehillah_mastery_methods import METHODS
-    write_card_lines(ROOT, order, METHODS, SHORT_NAME, FAMILY, FAMILY_NAME)
+    write_card_lines(ROOT, order, METHODS, SHORT_NAME, FAMILY, FAMILY_NAME,
+                     {f: court_line(f, works[f]) for f in order if not authored(works[f])})
 
 
 # ---------------------------------------------------------------------------
@@ -4338,6 +4405,9 @@ def write_stance_values(order, works):
 
 if __name__ == "__main__":
     order, works = load()
+    if "--coverage" in sys.argv:
+        coverage_report(order, works)
+        raise SystemExit
     write_author_cache()
     write_values(order, works)
     write_standing_values(order, works)

@@ -288,7 +288,7 @@ def loc(order, works):
         on = w.get("commentary_on")
         if on and on.startswith("corpus:"):
             c = on.split(":", 1)[1]
-            covers = w.get("sedarim") or []
+            covers = w.get("topics_from_orders") or []
             text = f"$KEHILLAH_LEDGER_COMMENTARY_ON$ $kehillah_lib_corpus_name_{c}$"
             if covers:
                 names = ", ".join(f"$kehillah_lib_name_work_{c}_{s}$" for s in covers)

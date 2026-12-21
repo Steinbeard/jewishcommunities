@@ -414,7 +414,7 @@ def way_place(m):
     return places[0] if len(places) == 1 else places[0] + " and " + places[1].replace("as read ", "")
 
 
-def write_card_lines(root, order, methods, short_name, family_of, family_name):
+def write_card_lines(root, order, methods, short_name, family_of, family_name, court=None):
     """Stage 5: the per-reading concepts, the gives text, the read-state code and the
     first-Read scripted GUIs (docs/spec/2026-12-14-study-rework.md, F)."""
     from kehillah_reading_traditions import FAMILY_LINK, WAY_CELLS, about_short
@@ -465,7 +465,9 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             *[f' KEHILLAH_RW_XPW_{g}:0 "% {w} XP"' for g, _f, x, _i, w in GROUPS if x]]
     loc += ladder_loc(methods)
     for key in order:
-        lines = gives_lines(key)
+        # 2026-12-21: what a judge may cite it on (scripts/kehillah_din_topics.py).
+        court_lines = [court[key]] if court and court.get(key) else []
+        lines = gives_lines(key) + court_lines
         rewards = bool(read_reward_lines(key))
         has_steps = key in tracks
         static = (10 if lines else 0) + (100 if rewards else 0)
@@ -474,7 +476,7 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name):
             values += [f"kehillah_track_reward_kind_{key} = {{ value = 0 }}", f"kehillah_reading_{key}_max_depth = {{ value = 0 }}",
                        *summary_zero_values(key)]
         loc += [
-                f' kehillah_book_gives_read_{key}:0 "{(chr(92) + "n").join(gives_lines(key, True))}"']
+                f' kehillah_book_gives_read_{key}:0 "{(chr(92) + "n").join(gives_lines(key, True) + court_lines)}"']
         if static or has_steps:
             values += [f"kehillah_book_read_state_{key} = {{", f"\tvalue = {static}",
                        *([f"\tif = {{ limit = {{ kehillah_reading_{key}_max_depth > 0 }} add = 1000 }}"] if has_steps else []),
