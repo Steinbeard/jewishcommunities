@@ -1,0 +1,265 @@
+﻿# =====================================================================
+# PROTOTYPE, reached only by debug event (2026-12-21): contracts that end in
+# a favour owed. docs/spec/2026-12-21-favour-contracts-proposal.md.
+#
+# One native contract for each of the three leaders of
+# docs/iteration/2026-12-20-paper-playthroughs.md. The employer is the man who
+# will owe the favour; on_accepted hands over to
+# events/kehillah_favour_contract_events.txt, as the translation contract does.
+# Weight 0: the game never offers one by itself.
+# =====================================================================
+
+kehillah_favour_question_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/domicile_building/domicile_trade_yurt.dds"
+	desc = kehillah_favour_question_contract_desc
+	task_contract_request = kehillah_favour_question_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = no
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+		is_adult = yes
+		is_imprisoned = no
+	}
+	valid_to_accept = { scope:employer = { is_alive = yes } }
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes is_imprisoned = no }
+		task_contract_employer = { is_alive = yes }
+	}
+	valid_to_keep = {
+		task_contract_taker = { is_alive = yes }
+		task_contract_employer = { is_alive = yes }
+	}
+
+	on_create = {}
+	on_accepted = {
+		save_scope_as = kehillah_fc_contract
+		task_contract_employer = { save_scope_as = kehillah_fc_patron }
+		task_contract_taker = {
+			play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract"
+			set_variable = { name = kehillah_fc_worth value = 0 }
+			trigger_event = { id = kehillah_favour.0001 days = 1 }
+		}
+	}
+	on_completed = { task_contract_taker ?= { remove_variable = kehillah_fc_worth } }
+	on_invalidated = { task_contract_taker ?= { remove_variable = kehillah_fc_worth custom_tooltip = kehillah_task_contract_fell_through_tt } }
+
+	should_show_toast_on_complete = yes
+
+	task_contract_reward = {
+		# He is in the leader's debt.
+		favour_owed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					if = {
+						limit = { can_add_hook = { type = favor_hook target = scope:task_contract.task_contract_employer } }
+						add_hook = { type = favor_hook target = scope:task_contract.task_contract_employer }
+					}
+				}
+			}
+		}
+		# Nothing asked: he thinks well of the leader, and that is all.
+		thanks = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					reverse_add_opinion = { target = scope:task_contract.task_contract_employer modifier = grateful_opinion opinion = 30 }
+				}
+			}
+		}
+		disappointed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = no
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					reverse_add_opinion = { target = scope:task_contract.task_contract_employer modifier = disappointed_opinion opinion = -15 }
+				}
+			}
+		}
+	}
+
+	weight = { value = 0 }
+}
+
+kehillah_favour_service_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/domicile_building/domicile_trade_yurt.dds"
+	desc = kehillah_favour_service_contract_desc
+	task_contract_request = kehillah_favour_service_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = no
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+		is_adult = yes
+		is_imprisoned = no
+	}
+	valid_to_accept = { scope:employer = { is_alive = yes } }
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes is_imprisoned = no }
+		task_contract_employer = { is_alive = yes }
+	}
+	valid_to_keep = {
+		task_contract_taker = { is_alive = yes }
+		task_contract_employer = { is_alive = yes }
+	}
+
+	on_create = {}
+	on_accepted = {
+		save_scope_as = kehillah_fc_contract
+		task_contract_employer = { save_scope_as = kehillah_fc_patron }
+		task_contract_taker = {
+			play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract"
+			set_variable = { name = kehillah_fc_worth value = 0 }
+			trigger_event = { id = kehillah_favour.0011 days = 1 }
+		}
+	}
+	on_completed = { task_contract_taker ?= { remove_variable = kehillah_fc_worth } }
+	on_invalidated = { task_contract_taker ?= { remove_variable = kehillah_fc_worth custom_tooltip = kehillah_task_contract_fell_through_tt } }
+
+	should_show_toast_on_complete = yes
+
+	task_contract_reward = {
+		# He is in the leader's debt.
+		favour_owed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					if = {
+						limit = { can_add_hook = { type = favor_hook target = scope:task_contract.task_contract_employer } }
+						add_hook = { type = favor_hook target = scope:task_contract.task_contract_employer }
+					}
+				}
+			}
+		}
+		# Nothing asked: he thinks well of the leader, and that is all.
+		thanks = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					reverse_add_opinion = { target = scope:task_contract.task_contract_employer modifier = grateful_opinion opinion = 30 }
+				}
+			}
+		}
+		disappointed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = no
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					reverse_add_opinion = { target = scope:task_contract.task_contract_employer modifier = disappointed_opinion opinion = -15 }
+				}
+			}
+		}
+	}
+
+	weight = { value = 0 }
+}
+
+kehillah_favour_trade_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/domicile_building/domicile_trade_yurt.dds"
+	desc = kehillah_favour_trade_contract_desc
+	task_contract_request = kehillah_favour_trade_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = no
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+		is_adult = yes
+		is_imprisoned = no
+	}
+	valid_to_accept = { scope:employer = { is_alive = yes } }
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes is_imprisoned = no }
+		task_contract_employer = { is_alive = yes }
+	}
+	valid_to_keep = {
+		task_contract_taker = { is_alive = yes }
+		task_contract_employer = { is_alive = yes }
+	}
+
+	on_create = {}
+	on_accepted = {
+		save_scope_as = kehillah_fc_contract
+		task_contract_employer = { save_scope_as = kehillah_fc_patron }
+		task_contract_taker = {
+			play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract"
+			set_variable = { name = kehillah_fc_worth value = 0 }
+			trigger_event = { id = kehillah_favour.0021 days = 1 }
+		}
+	}
+	on_completed = { task_contract_taker ?= { remove_variable = kehillah_fc_worth } }
+	on_invalidated = { task_contract_taker ?= { remove_variable = kehillah_fc_worth custom_tooltip = kehillah_task_contract_fell_through_tt } }
+
+	should_show_toast_on_complete = yes
+
+	task_contract_reward = {
+		# He is in the leader's debt.
+		favour_owed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					if = {
+						limit = { can_add_hook = { type = favor_hook target = scope:task_contract.task_contract_employer } }
+						add_hook = { type = favor_hook target = scope:task_contract.task_contract_employer }
+					}
+				}
+			}
+		}
+		# Nothing asked: he thinks well of the leader, and that is all.
+		thanks = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					reverse_add_opinion = { target = scope:task_contract.task_contract_employer modifier = grateful_opinion opinion = 30 }
+				}
+			}
+		}
+		disappointed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = no
+			effect = {
+				save_scope_as = task_contract
+				task_contract_taker = {
+					reverse_add_opinion = { target = scope:task_contract.task_contract_employer modifier = disappointed_opinion opinion = -15 }
+				}
+			}
+		}
+	}
+
+	weight = { value = 0 }
+}

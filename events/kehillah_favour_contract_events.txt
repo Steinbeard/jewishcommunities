@@ -1,0 +1,479 @@
+﻿namespace = kehillah_favour
+
+# =====================================================================
+# PROTOTYPE, reached only by event kehillah_favour_debug.1 to .3
+# (2026-12-21): three short chains, one for each leader of the paper
+# playthroughs. docs/spec/2026-12-21-favour-contracts-proposal.md.
+#
+# Saved scopes, all through: kehillah_fc_contract, kehillah_fc_patron (the man
+# who may come to owe the leader), and each chain's own two people.
+# var:kehillah_fc_worth on the leader counts what he has done for the patron:
+# at 2 the last step offers the favour. Every person is a living courtier of
+# one of the two households.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# The Scholar. Root: the leader of a Kehillah. The patron leads another.
+# .0001 -- two questions on one page, and time to answer one of them well.
+# ---------------------------------------------------------------------
+kehillah_favour.0001 = {
+	type = character_event
+	title = kehillah_favour.0001.t
+	desc = kehillah_favour.0001.desc
+	theme = learning
+	left_portrait = { character = scope:kehillah_fc_trader animation = personality_greedy }
+	right_portrait = { character = scope:kehillah_fc_wife animation = worry }
+	lower_right_portrait = scope:kehillah_fc_patron
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_trader exists = scope:kehillah_fc_wife }
+
+	# The truth: he makes an enemy, and is believed.
+	option = {
+		name = kehillah_favour.0001.a
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		scope:kehillah_fc_trader = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+		hidden_effect = { save_scope_value_as = { name = kehillah_fc_path value = flag:honest } }
+		ai_chance = { base = 40 modifier = { add = 40 has_trait = honest } modifier = { add = 30 has_trait = just } }
+	}
+	# What the trader wants to hear.
+	option = {
+		name = kehillah_favour.0001.b
+		add_piety = medium_piety_loss
+		scope:kehillah_fc_trader = {
+			add_opinion = { target = root modifier = grateful_opinion opinion = 30 }
+			if = {
+				limit = { root = { can_add_hook = { type = favor_hook target = scope:kehillah_fc_trader } } }
+				root = { add_hook = { type = favor_hook target = scope:kehillah_fc_trader } }
+			}
+		}
+		hidden_effect = { save_scope_value_as = { name = kehillah_fc_path value = flag:bent } }
+		ai_chance = { base = 20 modifier = { add = 30 has_trait = deceitful } modifier = { add = 20 has_trait = greedy } }
+	}
+	# Hers first. It pays nothing, and the letter does not say that it will.
+	option = {
+		name = kehillah_favour.0001.c
+		scope:kehillah_fc_wife = { add_opinion = { target = root modifier = grateful_opinion opinion = 60 } }
+		if = { limit = { has_trait = compassionate } stress_impact = { compassionate = minor_stress_impact_loss } }
+		hidden_effect = { save_scope_value_as = { name = kehillah_fc_path value = flag:wife } }
+		ai_chance = { base = 30 modifier = { add = 50 has_trait = compassionate } }
+	}
+	after = { trigger_event = { id = kehillah_favour.0002 days = 25 } }
+}
+
+# .0002 -- a scholar of the other town disputes the answer.
+kehillah_favour.0002 = {
+	type = character_event
+	title = kehillah_favour.0002.t
+	desc = {
+		desc = kehillah_favour.0002.desc
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_fc_path = flag:honest } desc = kehillah_favour.0002.desc_honest }
+			triggered_desc = { trigger = { scope:kehillah_fc_path = flag:bent } desc = kehillah_favour.0002.desc_bent }
+			desc = kehillah_favour.0002.desc_wife
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_fc_critic animation = disapproval }
+	lower_right_portrait = scope:kehillah_fc_patron
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_critic }
+
+	# Set the sources out, and win or lose by them.
+	option = {
+		name = kehillah_favour.0002.a
+		duel = {
+			skill = learning
+			value = 12
+			50 = {
+				desc = kehillah_favour.0002.a.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_favour.0002.a.win
+					left_icon = root
+					change_variable = { name = kehillah_fc_worth add = 1 }
+					custom_tooltip = kehillah_favour_closer_tt
+				}
+			}
+			50 = {
+				desc = kehillah_favour.0002.a.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_favour.0002.a.lose
+					left_icon = root
+					custom_tooltip = kehillah_favour_no_closer_tt
+				}
+			}
+		}
+		ai_chance = { base = 50 }
+	}
+	# Let the patron judge between his own man and a stranger.
+	option = {
+		name = kehillah_favour.0002.b
+		trigger = { NOT = { scope:kehillah_fc_path = flag:bent } }
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		add_prestige = minor_prestige_loss
+		scope:kehillah_fc_critic = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		ai_chance = { base = 30 modifier = { add = 30 has_trait = humble } modifier = { add = -30 has_trait = arrogant } }
+	}
+	# Leave it.
+	option = {
+		name = kehillah_favour.0002.c
+		scope:kehillah_fc_critic = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		ai_chance = { base = 20 }
+	}
+	after = { trigger_event = { id = kehillah_favour.0003 days = 20 } }
+}
+
+# The last step of each chain. Earned: the favour, or something else for the same man's gratitude.
+kehillah_favour.0003 = {
+	type = character_event
+	title = kehillah_favour.0003.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_fc_worth >= 2 } desc = kehillah_favour.0003.desc_owed }
+			desc = kehillah_favour.0003.desc_poor
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_fc_patron animation = personality_rational }
+	lower_right_portrait = scope:kehillah_fc_wife
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_contract }
+
+	option = {
+		name = kehillah_favour.0003.a
+		trigger = { var:kehillah_fc_worth >= 2 }
+		scope:kehillah_fc_contract = { complete_task_contract = favour_owed }
+		ai_chance = { base = 60 }
+	}
+	option = {
+		name = kehillah_favour.0003.b
+		trigger = { var:kehillah_fc_worth >= 2 }
+		# The other use: the woman is provided for.
+		scope:kehillah_fc_wife = { add_opinion = { target = root modifier = grateful_opinion opinion = 40 } add_gold = 25 }
+		add_piety = medium_piety_gain
+		scope:kehillah_fc_contract = { complete_task_contract = thanks }
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_favour.0003.c
+		trigger = { var:kehillah_fc_worth < 2 }
+		scope:kehillah_fc_contract = { complete_task_contract = disappointed }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The Courtier. The patron is the lord whose land the Kehillah lives on.
+# .0011 -- the lord's child, or the lord himself, is ill, and so is someone at home.
+# ---------------------------------------------------------------------
+kehillah_favour.0011 = {
+	type = character_event
+	title = kehillah_favour.0011.t
+	desc = kehillah_favour.0011.desc
+	theme = medicine
+	left_portrait = { character = scope:kehillah_fc_healer animation = thinking }
+	right_portrait = { character = scope:kehillah_fc_patron animation = worry }
+	lower_right_portrait = scope:kehillah_fc_home
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_healer exists = scope:kehillah_fc_home }
+
+	option = {
+		name = kehillah_favour.0011.a
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		scope:kehillah_fc_home = { add_opinion = { target = root modifier = disappointed_opinion opinion = -25 } }
+		ai_chance = { base = 50 modifier = { add = 20 has_trait = ambitious } }
+	}
+	option = {
+		name = kehillah_favour.0011.b
+		scope:kehillah_fc_home = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+		ai_chance = { base = 30 modifier = { add = 40 has_trait = compassionate } }
+	}
+	# Pay a stranger to go.
+	option = {
+		name = kehillah_favour.0011.c
+		trigger = { gold >= medium_gold_value }
+		remove_short_term_gold = medium_gold_value
+		duel = {
+			skill = stewardship
+			value = 10
+			50 = {
+				desc = kehillah_favour.0011.c.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_favour.0011.c.win
+					left_icon = root
+					change_variable = { name = kehillah_fc_worth add = 1 }
+					custom_tooltip = kehillah_favour_closer_tt
+				}
+			}
+			50 = {
+				desc = kehillah_favour.0011.c.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_favour.0011.c.lose
+					left_icon = root
+					custom_tooltip = kehillah_favour_no_closer_tt
+				}
+			}
+		}
+		ai_chance = { base = 20 }
+	}
+	after = { trigger_event = { id = kehillah_favour.0012 days = 30 } }
+}
+
+# .0012 -- he would like to hear what the travellers say.
+kehillah_favour.0012 = {
+	type = character_event
+	title = kehillah_favour.0012.t
+	desc = kehillah_favour.0012.desc
+	theme = intrigue
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_fc_patron animation = scheme }
+	trigger = { has_variable = kehillah_fc_worth }
+
+	# All of it: the surest road, and the community pays if it is known.
+	option = {
+		name = kehillah_favour.0012.a
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_favour_informer_stability }
+		ai_chance = { base = 25 modifier = { add = 30 has_trait = deceitful } }
+	}
+	# Half of it.
+	option = {
+		name = kehillah_favour.0012.b
+		duel = {
+			skill = intrigue
+			value = 12
+			50 = {
+				desc = kehillah_favour.0012.b.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_favour.0012.b.win
+					left_icon = root
+					change_variable = { name = kehillah_fc_worth add = 1 }
+					custom_tooltip = kehillah_favour_closer_tt
+				}
+			}
+			50 = {
+				desc = kehillah_favour.0012.b.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_favour.0012.b.lose
+					left_icon = root
+					custom_tooltip = kehillah_favour_no_closer_tt
+				}
+			}
+		}
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_favour.0012.c
+		reverse_add_opinion = { target = scope:kehillah_fc_patron modifier = disappointed_opinion opinion = -10 }
+		if = { limit = { has_trait = honest } stress_impact = { honest = minor_stress_impact_loss } }
+		ai_chance = { base = 25 modifier = { add = 40 has_trait = honest } }
+	}
+	after = { trigger_event = { id = kehillah_favour.0013 days = 20 } }
+}
+
+# The last step of each chain. Earned: the favour, or something else for the same man's gratitude.
+kehillah_favour.0013 = {
+	type = character_event
+	title = kehillah_favour.0013.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_fc_worth >= 2 } desc = kehillah_favour.0013.desc_owed }
+			desc = kehillah_favour.0013.desc_poor
+		}
+	}
+	theme = diplomacy
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_fc_patron animation = personality_rational }
+	
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_contract }
+
+	option = {
+		name = kehillah_favour.0013.a
+		trigger = { var:kehillah_fc_worth >= 2 }
+		scope:kehillah_fc_contract = { complete_task_contract = favour_owed }
+		ai_chance = { base = 60 }
+	}
+	option = {
+		name = kehillah_favour.0013.b
+		trigger = { var:kehillah_fc_worth >= 2 }
+		# The other use: his men at the quarter's gate, now.
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_favour_gate_stability }
+		scope:kehillah_fc_contract = { complete_task_contract = thanks }
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_favour.0013.c
+		trigger = { var:kehillah_fc_worth < 2 }
+		scope:kehillah_fc_contract = { complete_task_contract = disappointed }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The Merchant. The patron leads another Kehillah, whose traders are cheated.
+# .0021 -- whose money buys the first boat of dye.
+# ---------------------------------------------------------------------
+kehillah_favour.0021 = {
+	type = character_event
+	title = kehillah_favour.0021.t
+	desc = kehillah_favour.0021.desc
+	theme = stewardship
+	left_portrait = { character = scope:kehillah_fc_partner animation = personality_rational }
+	right_portrait = { character = scope:kehillah_fc_gabbai animation = disapproval }
+	lower_right_portrait = scope:kehillah_fc_patron
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_partner exists = scope:kehillah_fc_gabbai }
+
+	# The community's chest, which was for the poor this winter.
+	option = {
+		name = kehillah_favour.0021.a
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_favour_chest_stability }
+		scope:kehillah_fc_gabbai = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+		ai_chance = { base = 30 modifier = { add = -30 has_trait = generous } }
+	}
+	# His own.
+	option = {
+		name = kehillah_favour.0021.b
+		trigger = { gold >= medium_gold_value }
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		remove_short_term_gold = medium_gold_value
+		ai_chance = { base = 50 }
+	}
+	# Talk the dealer's own suppliers round, and risk nothing.
+	option = {
+		name = kehillah_favour.0021.c
+		duel = {
+			skill = diplomacy
+			value = 14
+			50 = {
+				desc = kehillah_favour.0021.c.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_favour.0021.c.win
+					left_icon = root
+					change_variable = { name = kehillah_fc_worth add = 1 }
+					custom_tooltip = kehillah_favour_closer_tt
+				}
+			}
+			50 = {
+				desc = kehillah_favour.0021.c.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_favour.0021.c.lose
+					left_icon = root
+					custom_tooltip = kehillah_favour_no_closer_tt
+				}
+			}
+		}
+		ai_chance = { base = 20 }
+	}
+	after = { trigger_event = { id = kehillah_favour.0022 days = 40 } }
+}
+
+# .0022 -- the boat is lost on the river.
+kehillah_favour.0022 = {
+	type = character_event
+	title = kehillah_favour.0022.t
+	desc = kehillah_favour.0022.desc
+	theme = stewardship
+	left_portrait = { character = root animation = stress }
+	right_portrait = { character = scope:kehillah_fc_partner animation = sadness }
+	trigger = { has_variable = kehillah_fc_worth }
+
+	option = {
+		name = kehillah_favour.0022.a
+		trigger = { gold >= medium_gold_value }
+		change_variable = { name = kehillah_fc_worth add = 1 }
+		custom_tooltip = kehillah_favour_closer_tt
+		remove_short_term_gold = medium_gold_value
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_favour.0022.b
+		duel = {
+			skill = stewardship
+			value = 12
+			50 = {
+				desc = kehillah_favour.0022.b.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_favour.0022.b.win
+					left_icon = root
+					change_variable = { name = kehillah_fc_worth add = 1 }
+					custom_tooltip = kehillah_favour_closer_tt
+				}
+			}
+			50 = {
+				desc = kehillah_favour.0022.b.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_favour.0022.b.lose
+					left_icon = root
+					custom_tooltip = kehillah_favour_no_closer_tt
+				}
+			}
+		}
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_favour.0022.c
+		scope:kehillah_fc_partner = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		ai_chance = { base = 20 }
+	}
+	after = { trigger_event = { id = kehillah_favour.0023 days = 30 } }
+}
+
+# The last step of each chain. Earned: the favour, or something else for the same man's gratitude.
+kehillah_favour.0023 = {
+	type = character_event
+	title = kehillah_favour.0023.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_fc_worth >= 2 } desc = kehillah_favour.0023.desc_owed }
+			desc = kehillah_favour.0023.desc_poor
+		}
+	}
+	theme = stewardship
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_fc_patron animation = personality_rational }
+	lower_right_portrait = scope:kehillah_fc_partner
+	trigger = { has_variable = kehillah_fc_worth exists = scope:kehillah_fc_contract }
+
+	option = {
+		name = kehillah_favour.0023.a
+		trigger = { var:kehillah_fc_worth >= 2 }
+		scope:kehillah_fc_contract = { complete_task_contract = favour_owed }
+		ai_chance = { base = 60 }
+	}
+	option = {
+		name = kehillah_favour.0023.b
+		trigger = { var:kehillah_fc_worth >= 2 }
+		# The other use: he is paid back at once, and the chest with him.
+		add_gold = major_gold_value
+		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_favour_repaid_prosperity }
+		scope:kehillah_fc_contract = { complete_task_contract = thanks }
+		ai_chance = { base = 40 }
+	}
+	option = {
+		name = kehillah_favour.0023.c
+		trigger = { var:kehillah_fc_worth < 2 }
+		scope:kehillah_fc_contract = { complete_task_contract = disappointed }
+	}
+}

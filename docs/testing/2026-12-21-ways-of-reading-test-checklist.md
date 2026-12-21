@@ -155,3 +155,13 @@ marked **eye** need you to look at the screen.
   names Scripture Alone, the Samaritan Canon or the Orit Canon.
 - **eye** No rite has split from its faith, or been called heretical, because of its canon.
 - **old save** After one January, Karaite, Malabar, Samaritan and Haymanot rites hold their canon.
+
+## Stage 11: contracts that end in a favour (prototype)
+
+- `event kehillah_favour_debug.1` (the Scholar), `.2` (the Courtier), `.3` (the Merchant), on a
+  Kehillah's leader. Each casts its people from the two households and starts a real contract; the
+  first event comes a day later, and the last about seven weeks after that. `FAVOUR <n> UNRUN` means
+  there was nobody to cast. They cannot start any other way.
+- **eye** Judge the choices more than the numbers: in each chain, were there two options you wanted?
+- **eye** The last event offers the favour (a hook on the patron) beside another use for it.
+- **eye** The contract closes with the native message, and nothing is left in the Contracts list.

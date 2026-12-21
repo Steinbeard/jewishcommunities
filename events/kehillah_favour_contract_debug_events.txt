@@ -1,0 +1,162 @@
+﻿namespace = kehillah_favour_debug
+
+# The only way into the prototype chains (events/kehillah_favour_contract_events.txt). Each casts its
+# people from the two households, makes a real contract and accepts it. Run on a Kehillah's leader.
+
+# The Scholar.
+kehillah_favour_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_fc_leader
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					NOT = { this = scope:kehillah_fc_leader }
+					is_ai = yes
+					is_adult = yes
+					any_courtier = { count >= 3 is_adult = yes is_male = yes is_ai = yes NOT = { is_close_family_of = prev } }
+					any_courtier = { is_adult = yes is_female = yes is_ai = yes }
+				}
+			}
+			holder = { save_scope_as = kehillah_fc_patron_pick }
+		}
+		if = {
+			limit = { exists = scope:kehillah_fc_patron_pick }
+				scope:kehillah_fc_patron_pick = {
+					random_courtier = {
+						limit = { is_adult = yes is_ai = yes is_imprisoned = no NOT = { has_trait = incapable } is_male = yes NOT = { has_trait = kehillah_rabbi_trait } }
+						save_scope_as = kehillah_fc_trader
+					}
+				}
+				scope:kehillah_fc_patron_pick = {
+					random_courtier = {
+						limit = { is_adult = yes is_ai = yes is_imprisoned = no NOT = { has_trait = incapable } is_female = yes NOT = { is_close_family_of = scope:kehillah_fc_patron_pick } }
+						save_scope_as = kehillah_fc_wife
+					}
+				}
+				scope:kehillah_fc_patron_pick = {
+					random_courtier = {
+						limit = { is_adult = yes is_ai = yes is_imprisoned = no NOT = { has_trait = incapable } is_male = yes NOT = { this = scope:kehillah_fc_trader } OR = { has_trait = kehillah_rabbi_trait learning >= 8 } }
+						save_scope_as = kehillah_fc_critic
+					}
+				}
+		}
+		if = {
+			limit = { exists = scope:kehillah_fc_trader exists = scope:kehillah_fc_wife exists = scope:kehillah_fc_critic can_create_task_contract = { type_name = kehillah_favour_question_contract employer = scope:kehillah_fc_patron_pick } }
+			create_task_contract = {
+				task_contract_type = kehillah_favour_question_contract
+				task_contract_tier = 1
+				location = scope:kehillah_fc_patron_pick.location
+				task_contract_employer = scope:kehillah_fc_patron_pick
+				save_scope_as = kehillah_fc_new
+			}
+			accept_task_contract = scope:kehillah_fc_new
+			debug_log = "FAVOUR 1 START question: patron [kehillah_fc_patron_pick.GetName]"
+		}
+		else = { debug_log = "FAVOUR 1 UNRUN question: no patron, or not enough courtiers to cast" }
+	}
+}
+
+# The Courtier. The patron is his liege, or the lord of the county he lives in.
+kehillah_favour_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_fc_leader
+		if = {
+			limit = { exists = liege NOT = { liege = this } }
+			liege = { save_scope_as = kehillah_fc_patron_pick }
+		}
+		else = {
+			capital_province ?= { county.holder ?= { if = { limit = { NOT = { this = scope:kehillah_fc_leader } } save_scope_as = kehillah_fc_patron_pick } } }
+		}
+		if = {
+			limit = { exists = scope:kehillah_fc_patron_pick }
+				every_court_position_holder = {
+					type = court_physician_court_position
+					save_scope_as = kehillah_fc_healer
+				}
+				if = {
+					limit = { NOT = { exists = scope:kehillah_fc_healer } }
+					random_courtier = {
+						limit = { is_adult = yes is_ai = yes is_imprisoned = no }
+						weight = { base = 1 modifier = { add = { value = learning } } }
+						save_scope_as = kehillah_fc_healer
+					}
+				}
+				primary_spouse ?= { save_scope_as = kehillah_fc_home }
+				if = {
+					limit = { NOT = { exists = scope:kehillah_fc_home } }
+					random_courtier = {
+						limit = { is_adult = yes is_ai = yes NOT = { this = scope:kehillah_fc_healer } }
+						save_scope_as = kehillah_fc_home
+					}
+				}
+		}
+		if = {
+			limit = { exists = scope:kehillah_fc_healer exists = scope:kehillah_fc_home can_create_task_contract = { type_name = kehillah_favour_service_contract employer = scope:kehillah_fc_patron_pick } }
+			create_task_contract = {
+				task_contract_type = kehillah_favour_service_contract
+				task_contract_tier = 1
+				location = scope:kehillah_fc_patron_pick.location
+				task_contract_employer = scope:kehillah_fc_patron_pick
+				save_scope_as = kehillah_fc_new
+			}
+			accept_task_contract = scope:kehillah_fc_new
+			debug_log = "FAVOUR 2 START service: patron [kehillah_fc_patron_pick.GetName]"
+		}
+		else = { debug_log = "FAVOUR 2 UNRUN service: no patron, or not enough courtiers to cast" }
+	}
+}
+
+# The Merchant.
+kehillah_favour_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_fc_leader
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					NOT = { this = scope:kehillah_fc_leader }
+					is_ai = yes
+					is_adult = yes
+					any_courtier = { count >= 3 is_adult = yes is_male = yes is_ai = yes NOT = { is_close_family_of = prev } }
+					any_courtier = { is_adult = yes is_female = yes is_ai = yes }
+				}
+			}
+			holder = { save_scope_as = kehillah_fc_patron_pick }
+		}
+		if = {
+			limit = { exists = scope:kehillah_fc_patron_pick }
+				scope:kehillah_fc_patron_pick = {
+					random_courtier = {
+						limit = { is_adult = yes is_ai = yes is_imprisoned = no NOT = { has_trait = incapable } is_male = yes }
+						save_scope_as = kehillah_fc_partner
+					}
+				}
+				random_courtier = {
+					limit = { is_adult = yes is_ai = yes is_male = yes is_imprisoned = no NOT = { is_close_family_of = scope:kehillah_fc_leader } }
+					save_scope_as = kehillah_fc_gabbai
+				}
+		}
+		if = {
+			limit = { exists = scope:kehillah_fc_partner exists = scope:kehillah_fc_gabbai can_create_task_contract = { type_name = kehillah_favour_trade_contract employer = scope:kehillah_fc_patron_pick } }
+			create_task_contract = {
+				task_contract_type = kehillah_favour_trade_contract
+				task_contract_tier = 1
+				location = scope:kehillah_fc_patron_pick.location
+				task_contract_employer = scope:kehillah_fc_patron_pick
+				save_scope_as = kehillah_fc_new
+			}
+			accept_task_contract = scope:kehillah_fc_new
+			debug_log = "FAVOUR 3 START trade: patron [kehillah_fc_patron_pick.GetName]"
+		}
+		else = { debug_log = "FAVOUR 3 UNRUN trade: no patron, or not enough courtiers to cast" }
+	}
+}
