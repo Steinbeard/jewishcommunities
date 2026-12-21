@@ -48,3 +48,17 @@ come back for a second hearing.
 **Editing.** One plain text file for each case (`docs/cases/`), with an Edit link on its card that opens the file on GitHub, also on a
 phone. A script checks the files and writes them into the game's localization. Numbers and script stay out of
 those files. Set it up after the forty are chosen and the new form of the answers is settled, so nothing is edited twice.
+
+## Later the same day
+
+**The forty are approved** as the list to work from. Their first drafts are in a private Claude document that Daniel
+edits; the game still has the old text and all 114 cases. The files in `docs/cases/` wait until he is done there.
+In the drafts every answer is a ruling; cases 2, 14, 69 and 110 can adjourn, which needs a second hearing that does not
+exist yet.
+
+**Why Daniel no longer sees contracts** (source reading, not live-tested). They exist, but
+`kehillah_has_task_contract_employer_candidate_trigger` asks that the holder of the community's county rank no higher
+than count. In 1066 the holder of Worms also holds an empire title, so Worms can get none. In vanilla's 1066 history about
+1,470 of 4,618 held counties have a holder of higher rank. Elsewhere the yearly pulse has a 40% chance of happening, and half of
+those rolls are empty: at most about one offer in five years. Only the loan, translation, tutor and goods
+contracts are offered this way. The book contract starts from the Library; the favor contracts are debug only.
