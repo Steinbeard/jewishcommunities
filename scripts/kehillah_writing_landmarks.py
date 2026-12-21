@@ -6,6 +6,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# How the Ledger names the writers of anonymous works.
+ANONYMOUS = {
+    "work_sefer_yosippon": "Anonymous southern Italian author",
+    "work_toldot_yeshu": "Anonymous; multiple Hebrew, Aramaic and Judeo-Arabic recensions",
+    "work_teezaza_sanbat": "Anonymous Beta Israel compilers",
+    "work_sefer_hachinukh": "an anonymous Spanish scholar",
+}
 WORKS = json.loads((ROOT / "scripts/kehillah_library_catalog.json").read_text(encoding="utf-8"))["works"]
 EFFECT = ROOT / "common/scripted_effects/kehillah_writing_landmark_generated_effects.txt"
 CUSTOM = ROOT / "common/customizable_localization/kehillah_writing_future_titles_custom_loc.txt"
@@ -378,7 +385,7 @@ def main() -> None:
         loc += [f' kehillah_future_title_{key}_written:0 "{author} {quoted(work["writing_title"])}"',
                 f' kehillah_future_title_{key}_historical:0 "{quoted(work.get("prose", {}).get("name") or LEGACY_TITLES[key])}"',
                 f' kehillah_future_composer_{key}_written:0 "{author_link}"',
-                f' kehillah_future_composer_{key}_historical:0 "{quoted(work["composer"])}"',
+                f' kehillah_future_composer_{key}_historical:0 "{quoted(ANONYMOUS.get(key, work["composer"]))}"',
                 f' kehillah_future_desc_{key}_written:0 "A new work on {quoted(work["writing_title"])} by {author_link}."',
                 f' kehillah_future_desc_{key}_historical:0 "{quoted(work.get("prose", {}).get("desc") or LEGACY_DESCS[key])}"',
                 f' kehillah_future_detail_{key}_written:0 "{author_link} has given this subject a new form in this campaign. Copies, readers and debate will determine its standing in each rite."',

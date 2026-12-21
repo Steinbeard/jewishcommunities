@@ -109,7 +109,8 @@ TEXT.update({
     "kehillah_learn_torah_journey.0020.desc": "[kehillah_maskil_teacher.GetName] has heard my account of the verse and the objections I can answer. At the end of our discussion, [kehillah_maskil_teacher.GetSheHe] calls me maskil: someone ready to take a place among those who teach.",
     "kehillah_study_torah.parshanut.tanakh_torah_tt": "Before me lie the laws and narratives of [kehillah_torah|E], received through [GetScriptedCharacterByHistoryID('kehillah_sefer_author_moses').GetFirstNameNicknamed]. I prepare to read closely, attending to the wording of each passage and the questions it raises.",
 })
-TEXT["kehillah_learn_torah_journey.0001.desc"] = "[kehillah_journey_host.GetTitledFirstName] has welcomed me to this [kehillah_beit_midrash|E]. I can take up the work I came for, or look for another that would help answer the questions I brought."
+TEXT["kehillah_learn_torah_journey.0001.desc"] = "[kehillah_journey_host.GetTitledFirstName] has welcomed me to this [kehillah_beit_midrash|E]. I have brought questions of my own, and here I may find someone or something to help me answer them."
+TEXT["kehillah_learn_torah_journey.0001.desc.fallback"] = "I have reached the house of study. I will see what I can learn here before I turn for home."
 
 
 
@@ -180,7 +181,7 @@ def apply(root=ROOT):
         text = raw.decode("utf-8-sig")
         changed = False
         for key in list(pending):
-            pattern = re.compile(r"^(\s*)" + re.escape(key) + r':(?:\d+)? .*$', re.M)
+            pattern = re.compile(r"^(\s*)" + re.escape(key) + r':(?:\d+)? [^\r\n]*', re.M)
             if pattern.search(text):
                 value = pending.pop(key)
                 text = pattern.sub(lambda m: f'{m[1]}{key}:0 "{value}"', text)

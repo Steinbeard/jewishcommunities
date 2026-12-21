@@ -6,6 +6,10 @@ CATALOG = ROOT / "common/customizable_localization/kehillah_din_citation_custom_
 OUTPUT = ROOT / "common/customizable_localization/kehillah_din_argument_panel_custom_loc.txt"
 
 
+# Cases 1 and 2 word option a as an act of the whole court; the panel names the position itself.
+LABELS = {(1, "a"): "kehillah_din_label_case1_a", (2, "a"): "kehillah_din_label_case2_a"}
+
+
 def choice_loc(name, variable, fallback="kehillah_din_argument_unrecorded"):
     lines = [f"{name} = {{", "\ttype = character"]
     for n in range(1, 115):
@@ -14,7 +18,7 @@ def choice_loc(name, variable, fallback="kehillah_din_argument_unrecorded"):
             lines += [
                 "\ttext = {",
                 f"\t\ttrigger = {{ involved_activity ?= {{ var:kehillah_din_case = {n} var:{variable} = {position} }} }}",
-                f"\t\tlocalization_key = kehillah_bet_din.{eid}1.{letter}",
+                f"\t\tlocalization_key = {LABELS.get((n, letter), f'kehillah_bet_din.{eid}1.{letter}')}",
                 "\t}",
             ]
     lines += [f"\ttext = {{ trigger = {{ always = yes }} localization_key = {fallback} }}", "}"]
@@ -33,7 +37,7 @@ def fixed_loc(name, position):
         lines += [
             "\ttext = {",
             f"\t\ttrigger = {{ involved_activity ?= {{ var:kehillah_din_case = {n} }} }}",
-            f"\t\tlocalization_key = kehillah_bet_din.{eid}1.{letters[position-1]}",
+            f"\t\tlocalization_key = {LABELS.get((n, letters[position-1]), f'kehillah_bet_din.{eid}1.{letters[position-1]}')}",
             "\t}",
         ]
     lines += ["\ttext = { trigger = { always = yes } localization_key = kehillah_din_argument_unrecorded }", "}"]
