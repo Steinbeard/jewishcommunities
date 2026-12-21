@@ -413,6 +413,111 @@ own guided testing after that. A prototype of contracts for the three leaders of
 [paper playthroughs](../iteration/2026-12-20-paper-playthroughs.md) (Scholar, Courtier, Merchant)
 is permitted for his later evaluation.
 
+## 13. Writing, settled
+
+**Approved by Daniel, 2026-12-21 ("This sounds good though!").** This section wins over the
+"Writing" part of section 12 and over the
+[sefer writing proposal](2026-12-20-sefer-writing-and-study-depth.md) wherever they differ. Daniel
+called writing "our weakest spec" and asked for a simpler system that balances signposting and
+discovery: "get rid of the lower level writings but turn it into a two tier system. You get sparks
+which are inspirations for real niches with clear criteria to fulfill and if you fulfill them you
+can start the write sefer scheme for it."
+
+### The two steps
+
+1. **An inspiration** is an idea for one work. It names a **niche** (a text, a way of reading and a
+   kind of work, for example "a commentary on the Torah through Peshat") and shows its criteria as
+   a short checklist.
+2. **When the checklist is complete, Write a Sefer can be started for it.** The finished book is a
+   lasting work in the Ledger.
+
+There are no Insights, no Chiddushim and no lesser personal books. Fewer books are written, and
+each one matters. Daniel: "That means fewer books will be written overall, but I think that could
+be okay."
+
+### Getting and holding inspirations
+
+- **From study.** A step on a track gives an inspiration for that track's niche, when the niche is
+  open to the character and he has a free place. It is not a roll.
+- **Up to two per discipline,** six in all, so a distant goal can sit beside one within reach.
+- **Works of thought and of law** have no track of their own. Their inspirations come from
+  finishing a book of that kind, as sparks do today, with criteria of the kinds below.
+- **Discovery:** which inspirations a character receives depends on what he studies. There is no
+  catalogue to browse.
+- **Signposting:** an inspiration he holds always shows its criteria, and what it could become.
+
+### Criteria (starting values)
+
+| Kind of work | Criteria |
+|---|---|
+| Commentary on a core text | depth 4 on the Torah, one below the top on other texts; deeper than his rite has gone; the niche has room, or he is deeper than every author in it |
+| Midrash, novellae | the same, on its text and way |
+| Book of law | Pesak depth 2; the two topics it will cover |
+| Work of thought | the tenet it argues for; three works of that kind read; for a philosophical work, Remez depth 3 |
+| Supercommentary | the commentary read; depth on its track at least the commentary's size |
+
+### Niches
+
+- **A niche takes three lasting works freely.** After three, only a work whose author is deeper
+  than every earlier author in it. A supercommentary is its own niche on a lasting commentary and
+  takes two.
+- **No book ever stops existing.**
+- **Being beaten to a place is not a dead end.** A held inspiration survives a full niche; its
+  checklist gains the line about going deeper. The character is told who wrote the work and where
+  it is, and reading it helps his own study like any commentary.
+- **The Ledger tab** shows which niches have room. It does not list requirements; those show only
+  on an inspiration the character holds.
+
+### Courtiers and other authors
+
+- **A courtier's inspiration is the same object.** The scholar who arrives seeking a patron holds
+  an inspiration for a niche with room that he qualifies for, or nearly does.
+- **Patronage funds the writing.** Where he lacks a criterion that depends on books, access to the
+  patron's library can complete it.
+- **His book takes a place in the niche,** so it can fill the last free place in one the player was
+  working toward.
+- **AI authors follow the same rules.**
+
+### Names
+
+Historical works are of two kinds. The catalog's one `named` flag does not separate them; a second
+flag is added for works known by their author.
+
+- **A work with a title of its own keeps it:** the Guide for the Perplexed, the Kuzari, the Mishneh
+  Torah, the Zohar, Tosafot. Whoever fulfils it in play has written that book. Its inspiration says
+  so from the start: "This could become the Guide for the Perplexed."
+- **A work known by its author is a role, not a title:** Rashi's, Ibn Ezra's, Ramban's and Radak's
+  commentaries, the Rif's Halakhot, the responsa of the Maharam and the Rashba. Daniel: "Rashi's
+  commentary should probably be named after whoever wrote it." The book is "The Commentary of
+  [author] on the Torah". Its inspiration describes the work: "the great plain-sense commentary on
+  the Torah, which history knows as Rashi's."
+
+Every other book, including one that goes beyond a historical work, is titled at writing from
+three offers:
+
+1. **By the author:** "The Commentary of Meir of Worms on the Torah". Always offered.
+2. **In the traditional pattern, on the author's given name:** Minhat Meir, Beit Meir, Yad Meir,
+   Divrei Meir, Torat Meir, Magen Meir, Ohel Meir, and so on, with an English gloss beside it.
+3. **A phrase title** from a pool sorted by kind of work. The pool leaves out every phrase that is
+   already a book in the catalog.
+
+A supercommentary is named for what it comments on: "Glosses on Minhat Meir". A title is not
+offered twice in one game. Acronym names in the style of "Rashi" are not built.
+
+### Carried over unchanged
+
+Custom books get a form, a size and topics and count for study, citations and sermons exactly as
+historical ones do. The slot count is raised after measuring its boot cost. The craft bonus is
+gone. A book of law needs Pesak depth 2.
+
+### Decoupling
+
+Daniel: build this before the systems that consume books, "since when we change the writeable
+books it'll change how they're consumed in other systems. Except maybe not if we've decoupled
+properly." The rule for the build: citations, sermons and study read a book only through its
+generic fields (form, size, text, way, topics, standing, readers). Nothing may test whether a book
+is historical or custom, or name an authored slot directly.
+
 ## Verification
 
 Read from source on 2026-12-20: `scripts/kehillah_reading_traditions.py` (families, base readings,
