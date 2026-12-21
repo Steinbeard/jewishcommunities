@@ -236,3 +236,8 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] One depth is asked for, and it is one past the rite's record where the rite has gone that deep.
 - [ ] "Could become ..." opens a hover with a description and a ticked list.
 - [ ] An Ashkenazi with a Derash inspiration on the Torah is not offered Midrash Lekach Tov. One who knows Greek is.
+
+## Fix 9. The householder and the newcomer
+- [ ] "A House Among the Householders" gives a reason that is true of the man (his age, his marriage, or when he came).
+- [ ] "A Place in the Quarter" with a building's post empty: the text says there is work, and a post is offered.
+- [ ] The same event with every post filled: the text says so, and no post is offered.

@@ -426,10 +426,12 @@ KehillahArrivalCompany = {
  text = { trigger = { kehillah_arrival_children_come_trigger = { COUNT = 1 } } localization_key = kehillah_arrival_company_child }
  text = { localization_key = kehillah_arrival_company_alone fallback = yes }
 }
+# Leader scope (ROOT of the audience): what work there is for the person who has come. Read from what
+# the ranking stored, so the sentence and the offers beneath it always agree (2026-12-21).
 KehillahArrivalWork = {
  type = character
- text = { trigger = { kehillah_arrival_has_work_trigger = { LEADER = scope:kh_ros_leader } } localization_key = kehillah_arrival_work_available }
- text = { trigger = { scope:kh_ros_leader = { kehillah_business_has_vacancy_trigger = yes } } localization_key = kehillah_arrival_work_unsuitable }
+ text = { trigger = { var:kehillah_arrival_candidate ?= { has_variable = kehillah_roster_fit } } localization_key = kehillah_arrival_work_available }
+ text = { trigger = { kehillah_business_has_vacancy_trigger = yes } localization_key = kehillah_arrival_work_unsuitable }
  text = { localization_key = kehillah_arrival_work_none fallback = yes }
 }
 ''' + ''.join(f'''KehillahArrivalAptitude_{r['id']} = {{
@@ -441,7 +443,7 @@ KehillahArrivalWork = {
 def loc():
     L = {
         'kehillah_arrival.1.t': 'A Place in the Quarter',
-        'kehillah_arrival.1.desc': "[kh_note_head.Custom('KehillahArrivalReason')]\\n\\n[kh_note_head.Custom('KehillahArrivalCompany')]",
+        'kehillah_arrival.1.desc': "[kh_note_head.Custom('KehillahArrivalReason')]\\n\\n[kh_note_head.Custom('KehillahArrivalCompany')]\\n\\n[ROOT.Char.Custom('KehillahArrivalWork')]",
         'kehillah_arrival_reason_crowded': "[ROOT.Char.GetFirstName] has come from [ROOT.Char.MakeScope.Var('kehillah_roster_origin').Title.GetNameNoTooltip] with a letter from [ROOT.Char.MakeScope.Var('kehillah_roster_origin').Title.GetHolder.GetTitledFirstName]. The quarter there is crowded, and there is no work for [ROOT.Char.GetHerHim]. If we will take [ROOT.Char.GetHerHim] in, the community will pay for the journey.",
         'kehillah_arrival_reason_household': "[ROOT.Char.GetFirstName] has come from [ROOT.Char.MakeScope.Var('kehillah_roster_origin').Title.GetNameNoTooltip] to see our quarter. No one has asked [ROOT.Char.GetHerHim] to leave, but [ROOT.Char.GetSheHe] hopes to make a better living among us, and asks what work we have.",
         'kehillah_arrival_reason_road': '[ROOT.Char.GetFirstName] has come to us off the road, still looking for a community with room for [ROOT.Char.GetHerHim]. [ROOT.Char.GetSheHe|U] asks whether there is work to be had in our quarter, and a house to rent.',
@@ -453,9 +455,9 @@ def loc():
         'kehillah_arrival_company_children': '[ROOT.Char.GetHerHis|U] children would come too.',
         'kehillah_arrival_company_child': '[ROOT.Char.GetHerHis|U] young child would come too.',
         'kehillah_arrival_company_alone': '[ROOT.Char.GetSheHe|U] would be coming alone.',
-        'kehillah_arrival_work_available': "There is work [ROOT.Char.GetSheHe] could undertake. I can offer a post along with a welcome, or let the family settle while they find their own way.",
-        'kehillah_arrival_work_unsuitable': "Some posts stand empty, but none is one [ROOT.Char.GetFirstName] can presently hold. Welcoming the family would mean offering a home without a promise of employment.",
-        'kehillah_arrival_work_none': "Every post in our quarter is filled. I can still offer the family a home, though there is no work to promise them just now.",
+        'kehillah_arrival_work_available': "There is work here for [GetPlayer.MakeScope.Var('kehillah_arrival_candidate').Char.GetFirstName].",
+        'kehillah_arrival_work_unsuitable': "We have posts to fill, but none that [GetPlayer.MakeScope.Var('kehillah_arrival_candidate').Char.GetFirstName] can hold.",
+        'kehillah_arrival_work_none': "Every post in our quarter is filled, so I have no work to offer.",
         'kehillah_arrival.1.welcome': 'You have a home here. We will see about work later.',
         'kehillah_arrival.1.later': 'Give me time to think it over.',
         'kehillah_arrival_welcome_tt': 'No post is assigned. Adults without work may become a burden on the community.',
@@ -464,7 +466,7 @@ def loc():
         'kehillah_arrival_family_joins_tt': '[kh_note_head.GetFirstName] and [kh_note_head.GetHerHis] family join your community',
         'kehillah_arrival_later_tt': 'The offer stays on the Newcomers roster until it expires. You can meet them again from there.',
         'kehillah_arrival.2.t': 'A Livelihood after the Flight',
-        'kehillah_arrival.2.desc': "We have sheltered the survivors from [kh_arrival_refugee_from.GetNameNoTooltip]. With the first fears of the journey behind [kh_note_head.GetHerHim], [kh_note_head.GetFirstName] comes to speak with me about earning a living here.\\n\\nI must consider what work I can offer, or let them find their own way.",
+        'kehillah_arrival.2.desc': "We have sheltered the survivors from [kh_arrival_refugee_from.GetNameNoTooltip]. With the first fears of the journey behind [kh_note_head.GetHerHim], [kh_note_head.GetFirstName] comes to speak with me about earning a living here.\\n\\n[ROOT.Char.Custom('KehillahArrivalWork')]",
         'kehillah_arrival.2.later': 'Your shelter is assured. Work can wait.',
         'kehillah_arrival_sheltered_tt': 'The refugees remain sheltered in your community. No job is assigned.',
     }

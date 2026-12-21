@@ -85,7 +85,8 @@ class ArrivalContracts(unittest.TestCase):
             self.assertNotIn('kh_note_head.', line)
             self.assertIn('ROOT.Char.', line)
         description = next(line for line in loc.splitlines() if 'kehillah_arrival.1.desc:' in line)
-        self.assertNotIn('KehillahArrivalWork', description)
+        # The leader's custom loc, not the newcomer's: it reads what the ranking stored.
+        self.assertIn("[ROOT.Char.Custom('KehillahArrivalWork')]", description)
 
     def test_options_hide_the_bookkeeping(self):
         # Moving in recalculates wages and taxes in two courts; unhidden, all

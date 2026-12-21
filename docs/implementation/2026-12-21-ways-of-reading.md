@@ -149,6 +149,8 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 35. work from the card. Only lines about where the writer lives, or the writer's people, do.
 36. A rite's record counts from the third depth, as elsewhere. So a book that asks only the second depth does not also
 37. ask the writer to be the first in the rite to reach it.
+38. Daniel's missing job offer was a quarter with no post open that the newcomer could hold. Source gives no other cause,
+39. but Daniel's save was not examined.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -249,6 +251,16 @@ the facts support it.
 - **The Rashi link** was never a link to a character: it opened the description of the book, so it works in an 867 start.
   Its label did name him before he was born. A book known by its author is now called what it is ("the great plain-sense
   commentary on the Torah").
+
+**9. Two events.**
+- **"A House Among the Householders"** now gives the reason `kehillah_householder_trigger` found, in one sentence: raised
+  to head a household because the community was short of families; settled this year, with a spouse or alone; grown and
+  married; or 25 or older and unmarried. What a householder is, and does for the community, is on the linked word.
+- **The person another community sends** is `kehillah_arrival.1`, "A Place in the Quarter". It offers the two open posts
+  that suit the person best. When it offers none, either every post is filled or none of the open ones can be held by that
+  person, and until now nothing said so. The text now says which. The sentence reads what the ranking stored, so it
+  cannot disagree with the offers. I found no case in source where a fitting open post is hidden. The refugees' audience
+  (`kehillah_arrival.2`) has the same line.
 
 ## Old saves
 
