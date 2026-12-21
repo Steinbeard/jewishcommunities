@@ -89,10 +89,6 @@ FAVOURED_BY = {
     "esoteric": ("tenet_esotericism",), "mysticism": ("tenet_esotericism",),
 }
 OPPOSABLE = tuple(sorted({m for ms in OPPOSES.values() for m in ms}))
-# Karaite and Samaritan rites forbid Iyyun on the Oral Torah, though not Iyyun as such (spec E3).
-# 2026-12-21 (Daniel: "no way of reading is a hard wall"): it is taken up like any other forbidden
-# way. Its flag in kehillah_defiant_readings, and the id its offer uses in the Read event.
-ORAL_IYYUN, ORAL_IYYUN_ID = "iyyun_oral", 13
 # 2026-12-21 (addendum section 6): a rite's Guarded Study doctrine discourages a way. It is not
 # closed; its steps pay no Piety and are harder (kehillah_reading_stance_effects.txt).
 DISCOURAGED_BY = {
@@ -232,11 +228,6 @@ def single_primary(profiles):
     return {key: method for key, method in PRIMARY.items() if key not in profiles}
 
 
-def is_oral_torah(key):
-    """The works on which Karaite and Samaritan traditions oppose Iyyun (spec E3)."""
-    return key == "work_mishnah" or key.startswith(("work_bavli_", "work_yerushalmi_"))
-
-
 # Spec D6-D7: books that teach no reading ("—"); their Read offers none.
 NO_TEACH = {f"work_{key}" for key in (
     "iggeret_rav_sherira", "sefer_haqabbalah", "sefer_haberit", "toldot_yeshu", "galen_de_usu_partium",
@@ -254,20 +245,17 @@ def write_rite_panel(values, loc):
     0 not held, 1 base, 2 favoured by a tenet, 3 rejected, 4 not held but open to this character,
     5 rejected but taken up by this character, 6 discouraged by the rite's Guarded Study doctrine."""
     values += ["", "# Rite readings tooltip: each cell of the grid of ways (character scope, 2026-12-21)."]
-    # Iyyun only: 7 held but forbidden on the Talmud, 8 taken up there regardless.
-    words = {7: " #weak Held#!, #N not on the Talmud#!", 8: " #weak Held#!, #V on the Talmud too#!", 0: "", 1: " #weak Held#!", 2: " #P Favoured#!", 3: " #N Rejected#!", 4: " #V Open to you#!",
+    words = {0: "", 1: " #weak Held#!", 2: " #P Favoured#!", 3: " #N Rejected#!", 4: " #V Open to you#!",
              5: " #N Rejected#!, #V open to you#!", 6: " #N Discouraged#!"}
     for m in FAMILY:
         values += [f"kehillah_rite_cell_{m} = {{", "\tvalue = 0",
                    *([f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = yes }} {known_trigger(m)} }} value = 5 }}"] if m in OPPOSABLE else ["\tif = { limit = { always = no } value = 5 }"]),
                    f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = yes }} }} value = 3 }}",
                    *([f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_discouraged_{m}_trigger = yes }} }} value = 6 }}"] if m in DISCOURAGED_BY else []),
-                   *([f"\telse_if = {{ limit = {{ kehillah_reading_closed_{ORAL_IYYUN}_trigger = yes {known_trigger(m)} }} value = 7 }}",
-                      f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = yes }} {known_trigger(m)} }} value = 8 }}"] if m == "iyyun" else []),
                    f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_rite_reading_favoured_{m}_trigger = yes }} }} value = 2 }}",
                    f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_rite_reading_base_{m}_trigger = yes }} }} value = 1 }}",
                    f"\telse_if = {{ limit = {{ {known_trigger(m)} }} value = 4 }}", "}"]
-        loc += [f' kehillah_rite_cell_{m}_{s}:0 "[kehillah_reading_{m}|E]{w}"' for s, w in words.items() if s < 7 or m == "iyyun"]
+        loc += [f' kehillah_rite_cell_{m}_{s}:0 "[kehillah_reading_{m}|E]{w}"' for s, w in words.items()]
     loc += [f' KEHILLAH_LIB_WAY_{way.upper()}:0 "{link}"' for way, link in FAMILY_LINK.items()]
     loc += [' KEHILLAH_LIB_RITE_READINGS:0 "Readings of [GetPlayer.GetRite.GetNameNoTooltip]"',
             ' KEHILLAH_LIB_RITE_READINGS_TT:0 "What the rite holds is open to every member of it."',
@@ -422,11 +410,6 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                      f"kehillah_reading_discouraged_{method}_trigger = {{ {'rite_has_doctrine = ' + DISCOURAGED_BY[method] if method in DISCOURAGED_BY else 'always = no'} }}",
                      # Character scope: his rite forbids it and he has not taken it up regardless.
                      f"kehillah_reading_closed_{method}_trigger = {{ " + (f"rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} NOT = {{ {defied(method)} }}" if method in OPPOSABLE else "always = no") + " }"]
-    triggers += ["# Iyyun on the Oral Torah, for a rite without one: forbidden (rite scope), and closed to this reader.",
-                 f"kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = {{ OR = {{ kehillah_rite_toric_trigger = yes kehillah_rite_samaritan_trigger = yes }} }}",
-                 f"kehillah_reading_closed_{ORAL_IYYUN}_trigger = {{ rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = yes }} NOT = {{ {defied(ORAL_IYYUN)} }} }}",
-                 "# He has taken it up against his rite, so the Talmud is a text he can study in depth.",
-                 f"kehillah_reading_oral_defiant_trigger = {{ {defied(ORAL_IYYUN)} rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = yes }} }}"]
     write_reading_notices(methods, carry, authored, effects, loc)
     effects += ["# Every living Jewish rite. Global scope.",
                 "kehillah_reading_update_all_rites_effect = {",
@@ -481,9 +464,6 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     for name, test, ms in (("forbidden", "doctrine_caps", OPPOSABLE), ("discouraged", "discouraged", tuple(DISCOURAGED_BY))):
         triggers += [f"kehillah_study_step_{name}_trigger = {{", "\tOR = {"]
         triggers += [f"\t\tAND = {{ var:kehillah_study_depth_method ?= {ids[m]} rite ?= {{ kehillah_reading_{test}_{m}_trigger = yes }} }}" for m in ms]
-        if name == "forbidden":
-            oral = " ".join(f"var:kehillah_study_current_work ?= flag:{key}" for key in profiles if is_oral_torah(key))
-            triggers += [f"\t\tAND = {{ var:kehillah_study_depth_method ?= {ids['iyyun']} rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = yes }} OR = {{ {oral} }} }}"]
         triggers += ["\t}", "}"]
     # Reader scope: the study partner knows the reading of the open course.
     triggers += ["kehillah_reading_partner_knows_current_trigger = {", "\tOR = {"]
@@ -500,8 +480,6 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
         methods_here = list(profile)
         for index, method in enumerate(methods_here):
             opposed = f"kehillah_reading_closed_{method}_trigger = yes"
-            if method == "iyyun" and is_oral_torah(key):
-                opposed = f"kehillah_reading_closed_{ORAL_IYYUN}_trigger = yes"
             if index == 0:
                 gate = f"OR = {{ {name}_sacred_trigger = no {known_trigger(method)} }}"
             else:
@@ -844,7 +822,6 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "kehillah_reading_defy_by_id_effect = {"]
     effects += [f"\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ $ID$ = {ids[m]} }} kehillah_reading_defy_effect = {{ M = {m} }} }}"
                 for i, m in enumerate(OPPOSABLE)]
-    effects += [f"\telse_if = {{ limit = {{ $ID$ = {ORAL_IYYUN_ID} }} kehillah_reading_know_effect = {{ M = iyyun }} kehillah_reading_defy_cost_effect = {{ M = {ORAL_IYYUN} }} }}"]
     effects += ["}", "",
                 "kehillah_reading_learn_effect = {",
                 "\tif = { limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastery_$M$_works target = flag:$WORK$ } } } add_to_variable_list = { name = kehillah_mastery_$M$_works target = flag:$WORK$ } }",

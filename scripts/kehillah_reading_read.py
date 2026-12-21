@@ -23,7 +23,7 @@ custom loc and loc go into the mastery-methods generated files with the rest.
 """
 import os
 
-from kehillah_reading_traditions import FAVOURED_BY, ORAL_IYYUN, ORAL_IYYUN_ID
+from kehillah_reading_traditions import FAVOURED_BY
 
 EVENTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                       "events", "kehillah_reading_read_generated_events.txt")
@@ -55,16 +55,12 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
         triggers += ["", f"# Reader scope: the rite rejects the reading {what} offers.", f"{name} = {{", "\tOR = {"]
         triggers += [f"\t\tAND = {{ var:{var} ?= {number} rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }}"
                      for method, number in ids.items()]
-        if var == "kehillah_read_offer":
-            triggers += [f"\t\tAND = {{ var:{var} ?= {ORAL_IYYUN_ID} rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = yes }} }}"]
         triggers += ["\t}", "}"]
 
     # ---- Custom loc: the offered reading and book ----
     custom += ["KehillahReadOfferReading = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ var:kehillah_read_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"
                for method, number in ids.items()]
-    custom += [f"\ttext = {{ trigger = {{ var:kehillah_read_offer ?= {ORAL_IYYUN_ID} }} localization_key = kehillah_reading_name_{ORAL_IYYUN} }}"]
-    loc += [f' kehillah_reading_name_{ORAL_IYYUN}:0 "Iyyun on the Talmud"']
     custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_name_default }", "}",
                "KehillahTeachOfferReading = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ var:kehillah_teach_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"
@@ -81,7 +77,6 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
     loc += [
         ' kehillah_reading_read.0001.t:0 "A Way of Reading"',
         f' kehillah_reading_read.0001.desc:0 "You come to the end of {work}. Its pages read the text by way of {reading}, and that way of reading stays with you after the book is closed."',
-        """ kehillah_reading_read.0001.oral:0 "I have reached the end of #italic [GetPlayer.Custom('KehillahReadOfferWork')]#!, and I can follow its arguments as the Rabbanites do. I meant only to know what they say. Now I would like to study it as they study it."""",
         ' kehillah_reading_read.0001.opposed:0 "\\n\\nBut your rite\'s tradition rejects this way of reading. Its members do not study through it."',
         ' kehillah_reading_read.0001.defy:0 "It is true, whatever our teachers say."',
         ' kehillah_reading_read.0003.defy:0 "I will study this way, and answer for it."',
@@ -155,7 +150,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
           "# Set by kehillah_reading_read_offer_effect: var:kehillah_read_offer (reading id) and",
           "# var:kehillah_read_offer_work (the book).",
           "kehillah_reading_read.0001 = {", "\ttype = character_event", "\ttitle = kehillah_reading_read.0001.t",
-          "\tdesc = {", "\t\tfirst_valid = { triggered_desc = { trigger = { var:kehillah_read_offer = 13 } desc = kehillah_reading_read.0001.oral } desc = kehillah_reading_read.0001.desc }",
+          "\tdesc = {", "\t\tdesc = kehillah_reading_read.0001.desc",
           "\t\ttriggered_desc = { trigger = { kehillah_read_offer_opposed_trigger = yes } desc = kehillah_reading_read.0001.opposed }",
           "\t}", "\ttheme = learning", "\tleft_portrait = { character = root animation = thinking }",
           "\ttrigger = { has_variable = kehillah_read_offer has_variable = kehillah_read_offer_work }", "",

@@ -29,7 +29,7 @@ effects, events).
 """
 
 from kehillah_book_forms import commentaries_on, family_on
-from kehillah_reading_traditions import FAMILY, FAMILY_LINK, is_oral_torah
+from kehillah_reading_traditions import FAMILY, FAMILY_LINK
 
 DEPTH_NAMES = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
 
@@ -209,14 +209,9 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
         # Authoritative (8) or higher in the reader's rite; the sacred texts, Foundational (9)
         # or higher, gate their readings (R0). The deepest step is the standing minus 6:
         # Divine 5, Prophetic 4, Foundational 3, Authoritative 2.
-        # 2026-12-21: the Talmud is no core text of a rite without an Oral Torah, but one of its
-        # members who has taken up Iyyun there regardless can study it to a depth of his own.
-        oral = is_oral_torah(key)
-        core = f"kehillah_lib_standing_{key} >= 8"
-        triggers += [f"{name}_core_trigger = {{ {f'OR = {{ {core} kehillah_reading_oral_defiant_trigger = yes }}' if oral else core} }}",
+        triggers += [f"{name}_core_trigger = {{ kehillah_lib_standing_{key} >= 8 }}",
                      f"{name}_sacred_trigger = {{ kehillah_lib_standing_{key} >= 9 }}"]
-        values += [f"{name}_max_depth = {{ value = 0 if = {{ limit = {{ kehillah_lib_standing_{key} >= 8 }} value = kehillah_lib_standing_{key} subtract = 6 max = 5 }}"
-                   + (" else_if = { limit = { kehillah_reading_oral_defiant_trigger = yes } value = kehillah_reading_defiant_talmud_depth }" if oral else "") + " }"]
+        values += [f"{name}_max_depth = {{ value = 0 if = {{ limit = {{ kehillah_lib_standing_{key} >= 8 }} value = kehillah_lib_standing_{key} subtract = 6 max = 5 }} }}"]
         for index, method in enumerate(profile):
             part = f"{name}_{method}"
             legacy = legacy_first(key, method) if index == 0 else None

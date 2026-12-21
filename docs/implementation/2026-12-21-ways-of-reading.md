@@ -90,13 +90,11 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 Numbers are those of the list below, from which these were taken.
 
 **Changed**
-- **3. No way of reading is a hard wall.** Iyyun on the Talmud was closed to Karaites and Samaritans. It is now a
-  forbidden way like the others: Fulfillment and Piety to take it up, 25 Piety for each step, points toward a cherem,
-  Heterodox Reader. The offer comes on finishing any volume of the Talmud or the Mishnah. Who takes it up has a track
-  on those volumes, to the third depth (`kehillah_reading_defiant_talmud_depth`), for the rite itself holds none of
-  them as a core text. *Why it had been left:* a Karaite already holds Iyyun, for his own books, so it could not be
-  offered as a new way; and the Talmud had no depth for him to step through. I noted that as a limit and should have
-  built the exception.
+- **3. The Talmud is no special case.** Iyyun on the Talmud and the Mishnah was closed to Karaites and Samaritans by a
+  rule of its own. Daniel, later the same day, after a first answer that made it a forbidden way with its own costs and
+  its own depth: "I don't think we need an exception." Both the block and that answer are gone. These books follow the
+  general rule. A Karaite may read them, by Iyyun, and pays no cost for the way of reading. They are no core texts
+  of the rite, so they have no depth to step through, like any other book outside its canon.
 - **5. A discouraged step costs no opinion.** It pays no Piety and has the lower chance.
 - **6. The doctrine goes when the tenet comes.** A Synod's reform drops it on the spot, and the game's `on_rite_updated`
   covers every other route. Members get a message that names the tenet and the doctrine. January stays as the net for
@@ -175,7 +173,6 @@ Numbers are those of the list below, from which these were taken.
     ask the writer to be the first in the rite to reach it.
 35. Daniel's missing job offer was a quarter with no post open that the newcomer could hold. Source gives no other cause,
     but Daniel's save was not examined.
-36. A Karaite who takes up Iyyun on the Talmud can go to the third depth there.
 <!--fp-->
 
 ## Fix pass, after the first playtest

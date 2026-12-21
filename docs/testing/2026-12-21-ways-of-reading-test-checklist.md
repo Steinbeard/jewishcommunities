@@ -249,8 +249,8 @@ One section per item of the pass. Where a check says "live pass", the automated 
 
 ## Fix 11. Daniel's rulings on the assumptions
 Two live passes are recorded in [the fix pass log](2026-12-21-fix-pass-live-log.md), with what neither could check.
-- [ ] As a Karaite, finish a volume of the Talmud: the event offers Iyyun on the Talmud, says your rite rejects it, and
-      lists the costs. Take it up: the volume then has a track. (`event kehillah_ways_debug.11` checks the rules.)
+- [ ] As a Karaite, read a volume of the Talmud: it opens like any book outside your canon, by Iyyun, with no depth track
+      and no extra cost for the way of reading. (`event kehillah_ways_debug.11`)
 - [ ] Discouraged study: no Piety, and nobody at court thinks less of you.
 - [ ] A Synod adopts Hokhmah in a rite Wary of Philosophy: the doctrine goes at once, and a message says why
       (`event kehillah_ways_debug.12`).

@@ -663,9 +663,8 @@ kehillah_ways_debug.10 = {
 	}
 }
 
-# Decided by Daniel, 2026-12-21. .11, on a Karaite or a Samaritan: Iyyun on the Talmud is closed, then
-# taken up at its cost, opens a track on Nezikin and counts each step as forbidden; then it is closed
-# again. .12, on any rite with room for a tenet: warns against Philosophy, adopts Hokhmah, and the
+# Decided by Daniel, 2026-12-21. .11, on a Karaite: the Talmud follows the general rule. Iyyun is open
+# on Nezikin and is not forbidden study, and the volume, no core text of his rite, has no track. .12, on any rite with room for a tenet: warns against Philosophy, adopts Hokhmah, and the
 # warning must go at once. .13, for a throwaway save: your rite follows the restored priests, and the
 # Canon slot must read No Canon Yet.
 kehillah_ways_debug.11 = {
@@ -674,24 +673,22 @@ kehillah_ways_debug.11 = {
 	immediate = {
 		debug_log = "WAYS 11 START"
 		if = {
-			limit = { kehillah_reading_closed_iyyun_oral_trigger = yes }
-			debug_log = "WAYS 11 closed; Nezikin goes to depth [THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_nezikin_max_depth')|0]; cell [THIS.Char.MakeScope.ScriptValue('kehillah_rite_cell_iyyun')|0]; Piety [THIS.Char.GetPiety|0]"
-			kehillah_reading_defy_by_id_effect = { ID = 13 }
-			debug_log = "WAYS 11 taken up; Nezikin goes to depth [THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_nezikin_max_depth')|0]; cell [THIS.Char.MakeScope.ScriptValue('kehillah_rite_cell_iyyun')|0]; Piety [THIS.Char.GetPiety|0]"
-			if = {
-				limit = { kehillah_reading_work_bavli_nezikin_iyyun_offered_trigger = yes kehillah_reading_work_bavli_nezikin_core_trigger = yes }
-				debug_log = "WAYS 11 ok: Iyyun is offered on Nezikin, with a track"
-			}
-			else = { debug_log = "WAYS 11 FAIL: no Iyyun on Nezikin" }
+			limit = { rite ?= { kehillah_rite_toric_trigger = yes } }
 			set_variable = { name = kehillah_study_depth_method value = 5 }
 			set_variable = { name = kehillah_study_current_work value = flag:work_bavli_nezikin }
-			if = { limit = { kehillah_study_step_forbidden_trigger = yes } debug_log = "WAYS 11 ok: a step there is forbidden study" }
-			else = { debug_log = "WAYS 11 FAIL: a step there costs nothing" }
+			if = {
+				limit = {
+					kehillah_reading_work_bavli_nezikin_iyyun_offered_trigger = yes
+					kehillah_reading_work_bavli_nezikin_core_trigger = no
+					kehillah_study_step_forbidden_trigger = no
+				}
+				debug_log = "WAYS 11 ok: Iyyun is open on Nezikin, costs nothing extra, and has no track"
+			}
+			else = { debug_log = "WAYS 11 FAIL: the Talmud is a special case again" }
 			remove_variable = kehillah_study_depth_method
 			remove_variable = kehillah_study_current_work
-			remove_list_variable = { name = kehillah_defiant_readings target = flag:iyyun_oral }
 		}
-		else = { debug_log = "WAYS 11 UNRUN: run it on a Karaite or a Samaritan" }
+		else = { debug_log = "WAYS 11 UNRUN: run it on a Karaite" }
 		debug_log = "WAYS 11 END"
 	}
 }

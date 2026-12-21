@@ -50,5 +50,8 @@ The inspiration errors in this session's log all lead back to the test's own set
    now use hidden events too, and a script test forbids the direct call.
 2. The event that offers Iyyun on the Talmud spoke of trying the method "elsewhere". It has its own opening now.
 
+**Superseded the same day.** Daniel ruled that the Talmud needs no exception, so the event, its costs and the depth that
+`.11` tested above are removed. Karaites now read it by the general rule. That is not live-tested.
+
 **Not run in either session:** the "It is little known" line; the festival choice in the sermon; the recording option's
 tooltip; a failed docket; a philosophy inspiration; a newcomer who fits an open post; a tie or a majority of styles.
