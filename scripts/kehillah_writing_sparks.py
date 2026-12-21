@@ -403,6 +403,12 @@ def niche_conditions(key: str) -> list[tuple[str, str]]:
     return out
 
 
+def niche_home(key: str) -> str:
+    """The lines that say where its author lived. No study meets them, so a writer who does not is
+    never shown the work (2026-12-21: an Ashkenazi was offered a Greek midrash)."""
+    return " ".join(cond for cond, label in niche_conditions(key) if " or live in " in label or label.startswith("Be Ashkenazi"))
+
+
 def niche_rite(key: str) -> str | None:
     if WORKS[key].get("named"):
         return landmarks.RABBANITE  # every historical ambition is Rabbanite
@@ -503,10 +509,10 @@ def triggers() -> str:
     out.append("# The ledger's authored slots recycle yearly; one is free.")
     out.append("kehillah_spark_ledger_slot_free_trigger = { OR = { " + " ".join(
         f"NOT = {{ has_global_variable = kehillah_wk_{k}_written }}" for k in AUTHORED) + " } }")
-    out.append("# A historical work still unwritten, open to the reader's rite.")
+    out.append("# A historical work still unwritten, open to the reader's rite, tongue and country.")
     for key in HIST_NICHE:
-        rite = niche_rite(key)
-        out.append(f"kehillah_spark_niche_shown_{key}_trigger = {{ NOT = {{ has_global_variable = kehillah_wk_{key}_written }}{' ' + rite if rite else ''} }}")
+        gates = " ".join(g for g in (niche_rite(key), niche_home(key)) if g)
+        out.append(f"kehillah_spark_niche_shown_{key}_trigger = {{ NOT = {{ has_global_variable = kehillah_wk_{key}_written }}{' ' + gates if gates else ''} }}")
     out.append("# Historical authors (Rashi, the Rif, the Ri, Maimonides, ...).")
     for key, ref in HIST_AUTHOR.items():
         out.append(f"kehillah_spark_is_author_of_{key}_trigger = {{ character:{ref} ?= this }}")
@@ -610,13 +616,19 @@ def niche_lines(niche):
         w, m = detail
         part, need = f"kehillah_reading_{w}_{m}", f"kehillah_spark_need_{niche}"
         top = f"kehillah_reading_{w}_max_depth"
-        out = [loc_out("depth", f"{part}_depth"), loc_out("r1", 0)]
-        out += [when(f"{need} = {d}", loc_out("l1", f"flag:depth_{w}_{m}_{d}")) for d in ((4,) if w == N.TORAH else (2, 3, 4))]
-        out.append(when(f"{part}_depth >= {need}", loc_out("r1", 1)))
-        # Deeper than his rite had gone when he got there. At the bottom of the text nobody can go
-        # deeper, so whoever reaches it qualifies too.
-        out += row(2, "first", f"{part}_depth >= {need} OR = {{ {part}_depth > {part}_frontier {part}_depth >= {top} "
-                               f"AND = {{ has_variable = kehillah_depth_first_{w}_{m} var:kehillah_depth_first_{w}_{m} >= {need} }} }}")
+        # One line says how deep (2026-12-21; it was three: a depth, "deeper than your rite had gone",
+        # "deeper than every author"). The depth asked for is the largest of: the niche's own; one past
+        # his rite's record, unless he set that record or it is already the bottom of the text (records
+        # are kept from the third depth); and, where the niche is full, one past its deepest author.
+        first = f"kehillah_depth_first_{w}_{m}"
+        out = [loc_out("depth", f"{part}_depth"), loc_out("need", need),
+               when(f"{part}_frontier >= 3 {part}_frontier >= {need} NOT = {{ AND = {{ has_variable = {first} var:{first} >= {need} }} }}",
+                    loc_out("need", f"{{ value = {part}_frontier add = 1 max = {top} }}")),
+               when(f"kehillah_niche_taken_{niche} >= {ROOM} local_var:kehillah_out_need <= kehillah_niche_deep_{niche}",
+                    loc_out("need", f"{{ value = kehillah_niche_deep_{niche} add = 1 }}")),
+               loc_out("l1", "flag:deeper"), loc_out("r1", 0), loc_out("cap", 1000)]
+        out += [when(f"local_var:kehillah_out_need = {d}", loc_out("l1", f"flag:depth_{w}_{m}_{d}")) for d in (2, 3, 4, 5)]
+        out.append(when(f"{part}_depth >= local_var:kehillah_out_need", loc_out("r1", 1)))
         out += [loc_out("open", 1),
                 when(f"OR = {{ {top} < {need} AND = {{ kehillah_niche_taken_{niche} >= {ROOM} kehillah_niche_deep_{niche} >= {top} }} }}", loc_out("open", 0))]
     else:
@@ -679,14 +691,13 @@ def effects() -> str:
                                               ("could", "flag:none"), ("could_left", 0), ("left", 0))]
     out += chain([(is_in("niche", n), niche_lines(n)) for n in N.NICHES] + [(is_in("niche", "super"), gloss_lines())])
     out += ["\tif = {", f"\t\tlimit = {{ OR = {{ {is_in('form', 'law')} {is_in('form', 'responsa')} }} NOT = {{ {is_in('niche', 'super')} }} }}"] + topic_rows() + ["\t}"]
-    out += [f"\t{loc_out('l4', 'flag:room')}", f"\t{loc_out('r4', 1)}",
-            "\tif = {", "\t\tlimit = { local_var:kehillah_out_taken >= local_var:kehillah_out_cap }",
-            f"\t\t{loc_out('l4', 'flag:deeper')}",
+    out += ["\tif = {", "\t\tlimit = { local_var:kehillah_out_taken >= local_var:kehillah_out_cap }",
+            f"\t\t{loc_out('l4', 'flag:deeper')}", f"\t\t{loc_out('r4', 1)}",
             f"\t\t{when('local_var:kehillah_out_depth <= local_var:kehillah_out_deep', loc_out('r4', 0))}", "\t}"]
     out += [f"\t{when(f'local_var:kehillah_out_r{n} = 0', 'change_local_variable = { name = kehillah_out_left add = 1 }')}" for n in ROWS]
     out += ["\t# A historical author's own work asks only what that work asks; Petahiah's notes, nothing.",
             "\tif = {", f"\t\tlimit = {{ NOT = {{ {is_in('hist', 'none')} }} }}", f"\t\t{loc_out('open', 1)}",
-            f"\t\t{loc_out('could', 'flag:none')}", f"\t\t{loc_out('could_left', 0)}"]
+            f"\t\t{loc_out('could', 'flag:none')}", f"\t\t{loc_out('could_left', 0)}"] + [f"\t\t{loc_out(f'r{n}', -1)}" for n in ROWS]
     for key in HIST_NICHE:
         if key in HIST_AUTHOR:
             out.append(f"\t\t{when(is_in('hist', key) + f' NOT = {{ has_global_variable = kehillah_wk_{key}_written }}', loc_out('could', f'flag:{key}'), loc_out('could_left', f'kehillah_spark_nc_{key}_left_value'))}")
@@ -716,7 +727,7 @@ def effects() -> str:
     out += ["# All six places: for the Learning window, and after anything that may have moved a line.",
             "kehillah_spark_ripen_all_effect = {"] + [f"\tkehillah_spark_refresh_slot_effect = {{ S = {s} }}" for s in SLOTS] + ["}"]
     out += ["# Scope: the character the Learning window shows.", "kehillah_spark_list_slots_effect = {", "\tclear_variable_list = kehillah_spark_slots"] + \
-           [f"\tadd_to_variable_list = {{ name = kehillah_spark_slots target = flag:{s} }}" for s in SLOTS] + ["}", ""]
+           [f"\tadd_to_variable_list = {{ name = kehillah_spark_slots target = flag:{d}_{n} }}" for n in (1, 2) for d in DISCS] + ["}", ""]
 
     out += ["# ---- Receiving one ----",
             "# The kehillah_in_* locals describe it. Kept when its niche is open to him, his language and",
@@ -1057,6 +1068,20 @@ def book_noun(niche):
     return FORMS[form][2]
 
 
+def card_title(niche):
+    """The card's title. A work of thought does not repeat its tenet, which has a line of its own."""
+    form, detail = N.NICHES[niche]
+    noun = FORMS[form][2] if form in N.THESES else book_noun(niche)
+    return noun[0].upper() + noun[1:]
+
+
+def with_links(label):
+    """A condition's text, with every book and tenet it names linked."""
+    import re
+    label = re.sub(r"\$kehillah_lib_name_(\w+?)\$", lambda m: linked(m[1]), label)
+    return re.sub(r"\$(tenet_\w+?)_name\$", lambda m: f"#tooltip:{m[1]}_desc #L ${m[1]}_name$#!#!", label)
+
+
 def linked(work):
     return f"#tooltip:kehillah_lib_tt_{work} #L $kehillah_lib_name_{work}$#!#!"
 
@@ -1082,21 +1107,19 @@ def loc() -> str:
     for niche in N.NICHES:
         noun = book_noun(niche)
         a, b = N.by_author(niche)
-        out += [f' kehillah_spark_book_{niche}:0 "{noun}"', f' kehillah_spark_card_{niche}:0 "{noun[0].upper() + noun[1:]}"',
+        out += [f' kehillah_spark_book_{niche}:0 "{noun}"', f' kehillah_spark_card_{niche}:0 "{card_title(niche)}"',
                 f' kehillah_title_a_{niche}:0 "{a} of"', f' kehillah_title_b_{niche}:0 "{b}"']
     for table in (N.PATTERNS, *N.PHRASES.values()):
         for p, (heb, eng) in table.items():
             out += [f' kehillah_title_p_{p}:0 "{heb}"', f' kehillah_title_g_{p}:0 "{eng}"']
-    tracks = [(w, m, d) for w, m in N.TRACKS.values() for d in ((4,) if w == N.TORAH else (2, 3, 4))]
-    for w, m, d in tracks + [(N.TORAH, "remez", 3), (N.TORAH, "pshat", 3)]:
-        out.append(f' kehillah_spark_row_depth_{w}_{m}_{d}:0 "Reach #V $kehillah_depth_name_{d}$#! in [kehillah_reading_{m}|E] on {linked(w)}"')
-    out += [' kehillah_spark_row_first:0 "Go deeper than your rite had gone, or to the bottom of the text"',
-            ' kehillah_spark_row_room:0 "A place among the lasting works of this kind"',
-            ' kehillah_spark_row_deeper:0 "Go deeper than every author who has written one"',
-            ' kehillah_spark_row_glossed:0 "Read the commentary itself"']
-    out += [f' kehillah_spark_row_gloss_{d}:0 "Reach #V $kehillah_depth_name_{d}$#! in the reading it follows"' for d in (1, 2, 3)]
-    out += [f' kehillah_spark_row_orders_{n}:0 "Reach #V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on four orders of the Talmud #weak ({n} of 4)#!"' for n in range(5)]
-    out += [f' kehillah_spark_row_letters_{n}:0 "Answer three she\'elot from other communities #weak ({n} of 3)#!"' for n in range(4)]
+    tracks = [(w, m, d) for w, m in N.TRACKS.values() for d in (2, 3, 4, 5)]
+    for w, m, d in tracks:
+        out.append(f' kehillah_spark_row_depth_{w}_{m}_{d}:0 "#V $kehillah_depth_name_{d}$#! in [kehillah_reading_{m}|E] on {linked(w)}"')
+    out += [' kehillah_spark_row_deeper:0 "Deeper knowledge than any author who has written one"',
+            ' kehillah_spark_row_glossed:0 "Read the commentary"']
+    out += [f' kehillah_spark_row_gloss_{d}:0 "#V $kehillah_depth_name_{d}$#! in the reading it follows"' for d in (1, 2, 3)]
+    out += [f' kehillah_spark_row_orders_{n}:0 "#V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on four orders #weak ({n} of 4)#!"' for n in range(5)]
+    out += [f' kehillah_spark_row_letters_{n}:0 "Answer three she\'elot #weak ({n} of 3)#!"' for n in range(4)]
     for form, need in N.READ_NEED.items():
         noun = N.READ_NOUN[form]
         if need == 1:
@@ -1107,15 +1130,14 @@ def loc() -> str:
     for t in TOPIC_NAMES:
         link = f"#tooltip:kehillah_din_topic_tt_{t} #L $kehillah_din_topic_{t}$#!#!"
         out.append(f' kehillah_spark_row_topic_{t}:0 "' + (
-            f"Reach #V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on an order that treats {link}" if TOPIC_ORDERS[t] else f"Judge a case of {link}") + '"')
+            f"#V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on {link}" if TOPIC_ORDERS[t] else f"Judge a case of {link}") + '"')
     for key in HIST_NICHE:
-        hint = NICHE_HINT[key][0].lower() + NICHE_HINT[key][1:]
-        if key in N.KNOWN_BY_AUTHOR:
-            whose, what = N.KNOWN_BY_AUTHOR[key]
-            out.append(f' kehillah_spark_could_{key}:0 "This could become {what}, which history knows as #tooltip:kehillah_lib_tt_{key} #L {whose}#!#!."')
-        else:
-            out.append(f' kehillah_spark_could_{key}:0 "This could become {linked(key)}: {hint}."')
-        out += [f' kehillah_spark_nc_{key}_{n}:0 "{label}"' for n, (_, label) in enumerate(niche_conditions(key), 1)]
+        # Named by its author alone, a book not yet written is called what it is (Rashi may not be born).
+        name_ = N.KNOWN_BY_AUTHOR[key][1] if key in N.KNOWN_BY_AUTHOR else f"$kehillah_lib_name_{key}$"
+        out.append(f' kehillah_spark_could_{key}:0 "This could become #tooltip:kehillah_lib_tt_{key} #L {name_}#!#!."')
+        out.append(f' kehillah_spark_could_short_{key}:0 "Could become #L {name_}#!"')
+        out.append(f' kehillah_spark_could_tt_{key}:0 "#T {name_[0].upper() + name_[1:]}#!\\n{NICHE_HINT[key]}."')
+        out += [f' kehillah_spark_nc_{key}_{n}:0 "{with_links(label)}"' for n, (_, label) in enumerate(niche_conditions(key), 1)]
     out += [' kehillah_lib_name_deed_letter:0 "an answered she\'elah"', ' kehillah_lib_name_none:0 ""']
     for s in SLOTS:
         def flag(k):
@@ -1139,147 +1161,139 @@ def V(key):
     return f"{VIEW}.MakeScope.Var( Concatenate( 'kehillah_spark_', Concatenate( Scope.GetFlagName, '_{key}' ) ) )"
 
 
-def check_line(value: str, text: str, indent: int, visible: str) -> str:
+def check_line(value: str, text: str, indent: int, visible: str, width: int) -> str:
     """One check or cross with its line of text."""
     t = "\t" * indent
     return f"""{t}hbox = {{
 {t}	visible = "{visible}"
 {t}	layoutpolicy_horizontal = expanding
-{t}	spacing = 6
+{t}	spacing = 4
 {t}	icon = {{
 {t}		visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)1' )]"
-{t}		size = {{ 18 18 }}
+{t}		size = {{ 16 16 }}
 {t}		texture = "gfx/interface/icons/symbols/icon_check.dds"
 {t}	}}
 {t}	icon = {{
 {t}		visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"
-{t}		size = {{ 18 18 }}
+{t}		size = {{ 16 16 }}
 {t}		texture = "gfx/interface/icons/symbols/icon_cross.dds"
 {t}		alpha = 0.6
 {t}	}}
 {t}	text_multi = {{
 {t}		autoresize = yes
-{t}		max_width = 480
+{t}		max_width = {width}
+{t}		min_width = {width}
 {t}		text = "{text}"
 {t}		align = left|nobaseline
 {t}	}}
-{t}	expand = {{}}
 {t}}}"""
 
 
 def gui() -> str:
     could = f"{V('could')}.GetFlagName"
     has_could = f"And( {V('could')}.IsSet, Not( EqualTo_string( {could}, 'none' ) ) )"
-    rows = "\n".join(check_line(f"{V(f'r{n}')}.GetValue", f"[Localize( Concatenate( 'kehillah_spark_row_', {V(f'l{n}')}.GetFlagName ) )]", 4,
-                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]") for n in ROWS)
-    conds = []
-    for n in range(1, MAX_CONDITIONS + 1):
-        key = f"Concatenate( Concatenate( 'kehillah_spark_nc_', {could} ), '_{n}' )"
-        value = f"{VIEW}.MakeScope.ScriptValue( {key} )"
-        conds.append(check_line(value, f"[Localize( {key} )]", 5, f"[GreaterThanOrEqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"))
-    conds_s = "\n".join(conds)
+    # A historical author's own book (Rashi's on the Torah) asks what that book asks, and nothing else.
+    own = f"Not( EqualTo_string( {V('hist')}.GetFlagName, 'none' ) )"
+    rows = "\n".join(check_line(f"{V(f'r{n}')}.GetValue", f"[Localize( Concatenate( 'kehillah_spark_row_', {V(f'l{n}')}.GetFlagName ) )]", 5,
+                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]", 146) for n in ROWS)
+
+    def conds(indent, width):
+        out = []
+        for n in range(1, MAX_CONDITIONS + 1):
+            key = f"Concatenate( Concatenate( 'kehillah_spark_nc_', {could} ), '_{n}' )"
+            value = f"{VIEW}.MakeScope.ScriptValue( {key} )"
+            out.append(check_line(value, f"[Localize( {key} )]", indent, f"[GreaterThanOrEqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]", width))
+        return "\n".join(out)
     held = f"{V('niche')}.IsSet"
     mine = f"{VIEW}.IsLocalPlayer"
-    work = V("work")
+    work = f"{V('work')}.GetFlagName"
 
     def button(kind):
         return f"GetScriptedGui( Concatenate( 'kehillah_spark_{kind}_', Scope.GetFlagName ) )"
     root = "GuiScope.SetRoot( GetPlayer.MakeScope ).End"
-    stripe = "\n".join(f"""			widget = {{
-				visible = "[Or( EqualTo_string( Scope.GetFlagName, '{d}_1' ), EqualTo_string( Scope.GetFlagName, '{d}_2' ) )]"
-				size = {{ 100% 100% }}
-				background = {{ texture = "gfx/interface/colors/white.dds" color = {{ {c} 0.9 }} }}
-				text_single = {{ parentanchor = left|vcenter position = {{ 10 0 }} text = "kehillah_spark_disc_{d}" align = left|nobaseline }}
-			}}""" for d, c in DISC_COLOR.items())
+    stripe = "\n".join(f"""				widget = {{
+					visible = "[Or( EqualTo_string( Scope.GetFlagName, '{d}_1' ), EqualTo_string( Scope.GetFlagName, '{d}_2' ) )]"
+					size = {{ 100% 100% }}
+					background = {{ texture = "gfx/interface/colors/white.dds" color = {{ {c} 0.9 }} }}
+					text_single = {{ parentanchor = left|vcenter position = {{ 10 0 }} text = "kehillah_spark_disc_{d}" align = left|nobaseline }}
+				}}""" for d, c in DISC_COLOR.items())
     return f"""##########################################################################
-# INSPIRATIONS for the Learning window (2026-12-21, stage 8). GENERATED by
+# INSPIRATIONS for the Learning window (2026-12-21). GENERATED by
 # scripts/kehillah_writing_sparks.py -- edit the script, not this.
-# One shared card for all six places. The window lists kehillah_spark_slots (flags parshanut_1 ..
-# hashkafa_2) of the character it shows, and every text is computed from the flag's name.
+# One shared card for all six places. The window lists kehillah_spark_slots (flags parshanut_1,
+# talmudics_1, hashkafa_1, parshanut_2 ...) of the character it shows, three to a row, and every text
+# is computed from the flag's name. A place with nothing in it is a bare cell.
 ##########################################################################
 types KehillahSparkCards
 {{
-	type kehillah_spark_card = vbox {{
-		layoutpolicy_horizontal = expanding
+	type kehillah_spark_card = widget {{
+		size = {{ 194 336 }}
 		background = {{ using = Background_Area_Dark }}
 		background = {{ using = Background_Frame }}
-		margin_bottom = 10
-		spacing = 6
-
-		widget = {{
-			layoutpolicy_horizontal = expanding
-			size = {{ 0 28 }}
-{stripe}
-			text_single = {{
-				visible = "[Not( {held} )]"
-				parentanchor = right|vcenter
-				position = {{ -10 0 }}
-				text = "kehillah_spark_empty_slot"
-				align = right|nobaseline
-			}}
-			button_close = {{
-				visible = "[And( {held}, {mine} )]"
-				parentanchor = right|vcenter
-				position = {{ -4 0 }}
-				size = {{ 22 22 }}
-				enabled = "[{button('discard')}.IsValid( {root} )]"
-				onclick = "[{button('discard')}.Execute( {root} )]"
-				tooltip = "kehillah_spark_discard_tt"
-			}}
-		}}
 
 		vbox = {{
 			visible = "[{held}]"
-			layoutpolicy_horizontal = expanding
-			margin = {{ 14 2 }}
-			spacing = 3
+			size = {{ 100% 100% }}
+			margin_bottom = 8
+			spacing = 4
+
+			widget = {{
+				layoutpolicy_horizontal = expanding
+				size = {{ 0 26 }}
+{stripe}
+				button_close = {{
+					visible = "[{mine}]"
+					parentanchor = right|vcenter
+					position = {{ -4 0 }}
+					size = {{ 20 20 }}
+					enabled = "[{button('discard')}.IsValid( {root} )]"
+					onclick = "[{button('discard')}.Execute( {root} )]"
+					tooltip = "kehillah_spark_discard_tt"
+				}}
+			}}
+
+			### What the book is; on hover, the book or deed that gave the idea.
 			text_multi = {{
 				autoresize = yes
-				max_width = 520
-				min_width = 520
+				max_width = 172
+				min_width = 172
 				text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
-				using = Font_Size_Medium
-				align = left|nobaseline
+				tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
+				align = center|nobaseline
 			}}
-			text_multi = {{
-				visible = "[Not( EqualTo_string( {work}.GetFlagName, 'none' ) )]"
-				autoresize = yes
-				max_width = 520
-				min_width = 520
-				text = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work}.GetFlagName ) ) )]"
-				default_format = "#weak"
-				align = left|nobaseline
-			}}
-			### What its author still needs.
+			divider_light = {{ layoutpolicy_horizontal = expanding }}
+
+			### Everything it asks of its author, in one list.
 			vbox = {{
 				layoutpolicy_horizontal = expanding
-				spacing = 1
+				margin = {{ 11 0 }}
+				spacing = 3
 				ignoreinvisible = yes
 {rows}
-			}}
-			### The historical work it could become, and what that work asks.
-			vbox = {{
-				visible = "[{has_could}]"
-				layoutpolicy_horizontal = expanding
-				spacing = 1
-				ignoreinvisible = yes
-				text_multi = {{
-					autoresize = yes
-					max_width = 520
-					min_width = 520
-					text = "[Localize( Concatenate( 'kehillah_spark_could_', {could} ) )]"
-					align = left|nobaseline
-				}}
 				vbox = {{
+					visible = "[And( {has_could}, {own} )]"
 					layoutpolicy_horizontal = expanding
-					margin_left = 14
+					spacing = 1
 					ignoreinvisible = yes
-{conds_s}
+{conds(5, 146)}
 				}}
+			}}
+
+			expand = {{}}
+
+			### The historical work it could become. What that work was, and what it asks, on hover.
+			text_multi = {{
+				visible = "[And( {has_could}, Not( {own} ) )]"
+				autoresize = yes
+				max_width = 172
+				min_width = 172
+				text = "[Localize( Concatenate( 'kehillah_spark_could_short_', {could} ) )]"
+				align = center|nobaseline
+				tooltipwidget = {{ kehillah_spark_could_tooltip = {{}} }}
 			}}
 			button_standard = {{
 				visible = "[{mine}]"
-				size = {{ 180 32 }}
+				size = {{ 160 30 }}
 				text = "kehillah_spark_write_button"
 				enabled = "[{button('write')}.IsValid( {root} )]"
 				onclick = "[{button('write')}.Execute( {root} )]"
@@ -1291,6 +1305,34 @@ types KehillahSparkCards
 					using = Color_Bright_Yellow
 				}}
 			}}
+		}}
+	}}
+
+	type kehillah_spark_could_tooltip = widget {{
+		using = GeneralTooltipSetup
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+		vbox = {{
+			set_parent_size_to_minimum = yes
+			margin = {{ 16 10 }}
+			spacing = 4
+			ignoreinvisible = yes
+			text_multi = {{
+				autoresize = yes
+				max_width = 380
+				min_width = 380
+				text = "[Localize( Concatenate( 'kehillah_spark_could_tt_', {could} ) )]"
+				align = left|nobaseline
+			}}
+			text_multi = {{
+				autoresize = yes
+				max_width = 380
+				min_width = 380
+				text = "kehillah_spark_could_asks"
+				default_format = "#weak"
+				align = left|nobaseline
+			}}
+{conds(3, 356)}
 		}}
 	}}
 }}

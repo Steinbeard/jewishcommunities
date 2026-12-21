@@ -228,3 +228,11 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] **eye** Read ten cases across the docket. Who claims what, and what must the court decide? Anything still clever?
 - [ ] **eye** The linked words in an opening show the source on hover, and nothing breaks where there is none.
 - [ ] The ruling screen repeats the option's wording beside each judge, with no blank or ERROR where a name would be.
+
+## Fix 8. The Inspiration screen
+- [ ] **eye** Learning window, Inspirations: three columns, two rows, no scroll bar, nothing cut off. Try a work of
+  philosophy (the longest list) and Rashi's own commentary in 1066.
+- [ ] **eye** Empty places are bare cells. The tabs do not move between tabs.
+- [ ] One depth is asked for, and it is one past the rite's record where the rite has gone that deep.
+- [ ] "Could become ..." opens a hover with a description and a ticked list.
+- [ ] An Ashkenazi with a Derash inspiration on the Torah is not offered Midrash Lekach Tov. One who knows Greek is.

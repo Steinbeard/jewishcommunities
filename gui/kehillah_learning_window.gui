@@ -355,8 +355,101 @@ window = {
 			blockoverride "button_close" { onclick = "[GetVariableSystem.Clear( 'kehillah_learning_open' )]" }
 		}
 
+		### 2026-11-24: Mastered works and writing Sparks, as vanilla tabs.
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			margin = { 10 4 }
+			spacing = 4
+			button_tab = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 38 }
+				down = "[Not( Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' ), Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' ), GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' ) ) ) )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_learning_tab' )]"
+				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
+				hbox = {
+					size = { 100% 100% }
+					spacing = 6
+					expand = {}
+					text_single = {
+						text = "KEHILLAH_LEARNING_TAB_BOOKS"
+						align = nobaseline
+					}
+					expand = {}
+				}
+			}
+			button_tab = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 38 }
+				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'readings' )]"
+				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
+				hbox = {
+					size = { 100% 100% }
+					spacing = 6
+					expand = {}
+					text_single = {
+						text = "KEHILLAH_LEARNING_TAB_READINGS"
+						align = nobaseline
+					}
+					expand = {}
+				}
+			}
+			button_tab = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 38 }
+				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'teachers' )]"
+				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
+				hbox = {
+					size = { 100% 100% }
+					spacing = 6
+					expand = {}
+					text_single = {
+						text = "KEHILLAH_LEARNING_TAB_TEACHERS"
+						align = nobaseline
+					}
+					expand = {}
+				}
+			}
+			button_tab = {
+				layoutpolicy_horizontal = expanding
+				size = { 0 38 }
+				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'sparks' )]"
+				tooltip = "KEHILLAH_LEARNING_INTRO_SPARKS"
+				hbox = {
+					size = { 100% 100% }
+					spacing = 6
+					expand = {}
+					icon = { size = { 26 26 } texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }
+					text_single = {
+						text = "KEHILLAH_LEARNING_TAB_SPARKS"
+						align = nobaseline
+					}
+					expand = {}
+				}
+			}
+			### 2026-12-12 (library UI review, item 23): a visible way into the Ledger of Sefarim;
+			### before, the only one here was clicking a mastered book.
+			kehillah_library_utility_button = {
+				name = "kehillah_learning_open_ledger"
+				tooltip = "KEHILLAH_LIBRARY_BOOKS_TT"
+				blockoverride "utility_size" { size = { 100 38 } }
+				blockoverride "utility_icon" { texture = "gfx/interface/icons/artifact/artifact_chronicle.dds" }
+				blockoverride "utility_label" { text = "KEHILLAH_LIB_BTN_LEDGER" }
+				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_selected_work' )]"
+				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
+				onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
+				onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_raise', 'yes' )]"
+			}
+		}
+
 		### The study, his portrait, and the intro -- vanilla's Memories band.
+		### 2026-12-21: hidden behind the inspirations, whose six cards need the height.
 		widget = {
+			visible = "[Not( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' ) )]"
 			layoutpolicy_horizontal = expanding
 			scissor = yes
 			size = { 0 230 }
@@ -419,13 +512,6 @@ window = {
 					min_width = 300
 					text = "KEHILLAH_LEARNING_INTRO_TEACHERS"
 				}
-				text_multi = {
-					visible = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' )]"
-					autoresize = yes
-					max_width = 300
-					min_width = 300
-					text = "KEHILLAH_LEARNING_INTRO_SPARKS"
-				}
 				expand = {}
 				divider_light = { layoutpolicy_horizontal = expanding }
 				hbox = {
@@ -450,96 +536,6 @@ window = {
 					text = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.Custom( 'KehillahChavrutaLine' )]"
 					tooltip = "KEHILLAH_CHAVRUTA_LINE_TT"
 				}
-			}
-		}
-
-		### 2026-11-24: Mastered works and writing Sparks, as vanilla tabs.
-		hbox = {
-			layoutpolicy_horizontal = expanding
-			margin = { 10 4 }
-			spacing = 4
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 38 }
-				down = "[Not( Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' ), Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' ), GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' ) ) ) )]"
-				onclick = "[GetVariableSystem.Clear( 'kehillah_learning_tab' )]"
-				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
-				hbox = {
-					size = { 100% 100% }
-					spacing = 6
-					expand = {}
-					text_single = {
-						text = "KEHILLAH_LEARNING_TAB_BOOKS"
-						align = nobaseline
-					}
-					expand = {}
-				}
-			}
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 38 }
-				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' )]"
-				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'readings' )]"
-				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
-				hbox = {
-					size = { 100% 100% }
-					spacing = 6
-					expand = {}
-					text_single = {
-						text = "KEHILLAH_LEARNING_TAB_READINGS"
-						align = nobaseline
-					}
-					expand = {}
-				}
-			}
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 38 }
-				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' )]"
-				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'teachers' )]"
-				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
-				hbox = {
-					size = { 100% 100% }
-					spacing = 6
-					expand = {}
-					text_single = {
-						text = "KEHILLAH_LEARNING_TAB_TEACHERS"
-						align = nobaseline
-					}
-					expand = {}
-				}
-			}
-			button_tab = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 38 }
-				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' )]"
-				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'sparks' )]"
-				hbox = {
-					size = { 100% 100% }
-					spacing = 6
-					expand = {}
-					icon = { size = { 26 26 } texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }
-					text_single = {
-						text = "KEHILLAH_LEARNING_TAB_SPARKS"
-						align = nobaseline
-					}
-					expand = {}
-				}
-			}
-			### 2026-12-12 (library UI review, item 23): a visible way into the Ledger of Sefarim;
-			### before, the only one here was clicking a mastered book.
-			kehillah_library_utility_button = {
-				name = "kehillah_learning_open_ledger"
-				tooltip = "KEHILLAH_LIBRARY_BOOKS_TT"
-				blockoverride "utility_size" { size = { 100 38 } }
-				blockoverride "utility_icon" { texture = "gfx/interface/icons/artifact/artifact_chronicle.dds" }
-				blockoverride "utility_label" { text = "KEHILLAH_LIB_BTN_LEDGER" }
-				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
-				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_selected_work' )]"
-				onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
-				onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-				onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
-				onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_raise', 'yes' )]"
 			}
 		}
 
@@ -1018,29 +1014,22 @@ window = {
 			}
 		}
 
-		### 2026-12-21: the six inspiration cards (gui/kehillah_spark_cards.gui, generated).
+		### 2026-12-21: the six inspiration cards (gui/kehillah_spark_cards.gui, generated): a column for
+		### each discipline, two places in each, no scrolling.
 		vbox = {
 			visible = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' )]"
 			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = expanding
 			using = Background_Letter_Default
-			scrollbox = {
-				layoutpolicy_horizontal = expanding
-				layoutpolicy_vertical = expanding
-				blockoverride "scrollbox_background" {}
-				blockoverride "scrollbox_background_fade" {}
-				blockoverride "scrollbox_content" {
-					# 2026-12-21: six places, two for each discipline.
-					vbox = {
-						layoutpolicy_horizontal = expanding
-						margin = { 14 14 }
-						spacing = 10
-						ignoreinvisible = yes
-						datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_spark_slots' )]"
-						item = { kehillah_spark_card = {} }
-						spacer = { size = { 0 40 } }
-					}
-				}
+			fixedgridbox = {
+				addcolumn = 200
+				addrow = 344
+				datamodel_wrap = 3
+				maxhorizontalslots = 3
+				maxverticalslots = 2
+				flipdirection = yes
+				datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_spark_slots' )]"
+				item = { kehillah_spark_card = {} }
 			}
 		}
 	}

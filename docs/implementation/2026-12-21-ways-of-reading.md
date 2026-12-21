@@ -145,6 +145,10 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 31. The citation options no longer name the book in the option's own text. It is the second or third line of the tooltip.
 32. A case's source is shown only where the workbook calls the passage a direct parallel, or where the analogy is plain to
 33. a player. The 42 left out are listed under fix 7. The workbook's own sign-off by an expert is still open.
+34. Lines that a writer can still work towards (Learning, a language to learn, books to read) do not hide a historical
+35. work from the card. Only lines about where the writer lives, or the writer's people, do.
+36. A rite's record counts from the third depth, as elsewhere. So a book that asks only the second depth does not also
+37. ask the writer to be the first in the rite to reach it.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -228,6 +232,23 @@ the facts support it.
   69, 70, 72, 74, 75, 77, 87, 91, 92, 94, 96, 98, 101, 102, 103, 105, 106, 108, 109, 111, 113, 114. For these the
   workbook records only a loose or procedural analogy (for example Shabbat 7:2, the kinds of work, for spoiled mezuzot),
   and no document. Showing it as the source of the case would mislead.
+
+**8. The Inspiration screen.** `scripts/kehillah_writing_sparks.py` (`gui`, `niche_lines`, `niche_home`).
+- **One list.** A commentary asked three things about one depth: a depth, "deeper than your rite had gone, or to the
+  bottom", and "deeper than every author". It now asks one depth, the largest of the three, worked out from the record.
+  An example is "Expert in Derash on the Torah". The line "a place among the lasting works", which was always ticked, is
+  gone. Other books show "deeper than any author" only when their niche is full.
+- **The historical work** is one line under the list, "Could become ...". What it was, and what it asks beyond an
+  ordinary book, are on its hover. A historical author's own book (Rashi's on the Torah) lists only what that book asks.
+- **Layout.** Three columns, one for each discipline, two places in each, no scroll bar. The tabs now sit above the
+  picture, so they do not move when the Inspirations tab hides the picture and its text. The text is on the tab's hover.
+  An empty place is a bare cell.
+- **The Greek midrash.** It is Midrash Lekach Tov. Its author must know Greek or live in the Balkans, but the card named
+  it to anyone who read the Torah by Derash. The same held for every work tied to a place. A work is now named only to
+  a writer who meets its lines about tongue-or-country and, for Sefer Hasidim, culture.
+- **The Rashi link** was never a link to a character: it opened the description of the book, so it works in an 867 start.
+  Its label did name him before he was born. A book known by its author is now called what it is ("the great plain-sense
+  commentary on the Torah").
 
 ## Old saves
 

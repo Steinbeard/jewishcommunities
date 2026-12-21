@@ -91,7 +91,7 @@ class WritingFlowTest(unittest.TestCase):
         widget = read("gui/kehillah_scheme_widget.gui")
         self.assertIn("kehillah_spark_card = {}", window)
         self.assertIn("GetList( 'kehillah_spark_slots' )", window)
-        self.assertIn("type kehillah_spark_card = vbox", cards)
+        self.assertIn("type kehillah_spark_card = widget", cards)
         self.assertIn("kehillah_spark_scheme_study_tt", widget)
         self.assertIn("kehillah_is_writing_scheme", read("common/schemes/scheme_types/kehillah_writing_scheme.txt"))
         self.assertEqual(cards.count("{"), cards.count("}"))
