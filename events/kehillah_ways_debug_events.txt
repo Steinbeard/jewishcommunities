@@ -1,0 +1,31 @@
+﻿namespace = kehillah_ways_debug
+
+# =====================================================================
+# Console-only checks for the ways-of-reading build (docs/iteration/2026-12-21-overnight-build-brief.md).
+# Run from the player: event kehillah_ways_debug.<n>. Each sets the state it needs and writes what it
+# finds to debug.log, every line starting "WAYS". Checklist: docs/testing/2026-12-21-ways-of-reading-test-checklist.md
+# =====================================================================
+
+# .1 -- Stage 1. Gives you an old save's Homiletics (depth 3 on the Prophets, depth 1 mastered the old
+# way on the Writings, the Kuzari's reading learned), folds it, and reports.
+kehillah_ways_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		add_to_variable_list = { name = kehillah_mastery_homiletics_works target = flag:work_tanakh_neviim }
+		add_to_variable_list = { name = kehillah_mastery_homiletics_works target = flag:work_tanakh_ketuvim }
+		set_variable = { name = kehillah_depth_work_tanakh_neviim_homiletics value = 3 }
+		add_to_variable_list = { name = kehillah_known_readings target = flag:homiletics }
+		set_variable = { name = kehillah_reading_book_homiletics value = flag:work_kuzari }
+		add_character_modifier = { modifier = kehillah_track_reward_work_tanakh_neviim_homiletics_30 }
+		debug_log = "WAYS 1 before: Prophets Midrash [ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_neviim_midrash_depth')|0], Writings Midrash [ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_ketuvim_midrash_depth')|0]"
+		kehillah_homiletics_migrate_character_effect = yes
+		debug_log = "WAYS 1 after (want at least 3 and 1): Prophets Midrash [ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_neviim_midrash_depth')|0], Writings Midrash [ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_ketuvim_midrash_depth')|0]"
+		if = { limit = { kehillah_homiletics_holds_any_trigger = yes } debug_log = "WAYS 1 FAIL: something of Homiletics is left" }
+		else = { debug_log = "WAYS 1 ok: nothing of Homiletics is left" }
+		if = { limit = { has_character_modifier = kehillah_track_reward_work_tanakh_neviim_homiletics_30 } debug_log = "WAYS 1 FAIL: old reward still held" }
+		else = { debug_log = "WAYS 1 ok: old reward gone" }
+		if = { limit = { is_target_in_variable_list = { name = kehillah_known_readings target = flag:devotion } } debug_log = "WAYS 1 ok: the Kuzari's reader knows Devotion" }
+		else = { debug_log = "WAYS 1 FAIL: Devotion not known" }
+	}
+}

@@ -5,7 +5,7 @@ E2: each reading family gives one lasting character modifier, by the reader's to
 (Exposition 3/7/12 and Esoteric 2/5/8, below).
   Analysis   Peshat, Remez, Iyyun                       +1/+2/+3 Learning
   Law        Pesak (and Tradition, on the Orit)         +1/+2/+3 Stewardship
-  Preaching  Homiletics, Aggadah (and Devotion, Orit)   +1/+2/+3 Diplomacy
+  Preaching  Aggadah (and Devotion, Orit)               +1/+2/+3 Diplomacy
   Exposition Midrash                                    +5/10/15% monthly Piety
   Esoteric   Sod                                        +10/20/30% stress loss, +2 Intrigue at III
 
@@ -28,7 +28,7 @@ FAMILIES = {
                  [{"learning": 1}, {"learning": 2}, {"learning": 3}]),
     "law": (("pesak", "tradition"), "stewardship_positive",
             [{"stewardship": 1}, {"stewardship": 2}, {"stewardship": 3}]),
-    "preaching": (("homiletics", "aggadah", "devotion"), "diplomacy_positive",
+    "preaching": (("aggadah", "devotion"), "diplomacy_positive",
                   [{"diplomacy": 1}, {"diplomacy": 2}, {"diplomacy": 3}]),
     "exposition": (("midrash",), "piety_positive",
                    [{"monthly_piety_gain_mult": "0.05"}, {"monthly_piety_gain_mult": "0.1"},
@@ -146,11 +146,11 @@ TRACK_MODIFIERS = os.path.join(ROOT, "common", "modifiers", "kehillah_track_rewa
 SKILL = {"learning": "Learning", "stewardship": "Stewardship", "diplomacy": "Diplomacy"}
 READING_STAT = {"pshat": "learning", "remez": "learning", "iyyun": "learning", "philosophy": "learning",
                 "pesak": "stewardship", "tradition": "stewardship",
-                "homiletics": "diplomacy", "aggadah": "diplomacy", "devotion": "diplomacy",
+                "aggadah": "diplomacy", "devotion": "diplomacy",
                 "midrash": "piety", "esoteric": "mystic", "mysticism": "mystic"}
 XP_SKILL = {"pshat": "learning", "remez": "learning", "iyyun": "learning", "philosophy": "learning",
             "midrash": "learning", "pesak": "stewardship", "tradition": "stewardship",
-            "homiletics": "diplomacy", "aggadah": "diplomacy", "devotion": "diplomacy",
+            "aggadah": "diplomacy", "devotion": "diplomacy",
             "esoteric": "intrigue", "mysticism": "intrigue"}
 XP_STEP = 5
 STAT_LEVELS = {s: [{s: 1}, {s: 2}] for s in SKILL}

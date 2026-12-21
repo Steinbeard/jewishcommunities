@@ -91,14 +91,14 @@ COMMENTARY = {
     "work_sefer_hamivhar": [([TORAH], {"pshat": M})],
     "work_lekach_tov": [([TORAH], {"midrash": M, "pshat": S})],
     "work_genesis_rabbah": [([TORAH], {"midrash": L})],
-    "work_leviticus_rabbah": [([TORAH], {"midrash": M}), ([NEVIIM, KETUVIM], {"homiletics": S})],
-    "work_tanhuma": [([TORAH], {"midrash": L}), ([NEVIIM, KETUVIM], {"homiletics": S})],
-    "work_pesikta_derav_kahana": [([NEVIIM], {"homiletics": L, "midrash": S})],
+    "work_leviticus_rabbah": [([TORAH], {"midrash": M}), ([NEVIIM, KETUVIM], {"midrash": S})],
+    "work_tanhuma": [([TORAH], {"midrash": L}), ([NEVIIM, KETUVIM], {"midrash": S})],
+    "work_pesikta_derav_kahana": [([NEVIIM], {"midrash": L})],
     "work_mekhilta": [([TORAH], {"midrash": M})],
     "work_sifra": [([TORAH], {"midrash": M})],
     "work_sifre_numbers": [([TORAH], {"midrash": M})],
     "work_sifre_deuteronomy": [([TORAH], {"midrash": M})],
-    "work_lamentations_rabbah": [([KETUVIM], {"midrash": M, "homiletics": S})],
+    "work_lamentations_rabbah": [([KETUVIM], {"midrash": M})],
     "work_pirkei_derabbi_eliezer": [([TORAH], {"midrash": M})],
     "work_seder_olam_rabbah": [([TORAH, NEVIIM], {"midrash": S})],
     # 2026-12-18 catalog audit.
@@ -110,10 +110,10 @@ COMMENTARY = {
 
 # C and D3-D7: the family each other book helps, as {reading: size} on every core text's
 # track in that reading. Analysis is Peshat and Iyyun; Law is Pesak (and Tradition on the
-# Orit); Preaching is Homiletics and Aggadah (and Devotion on the Orit); Esoteric is Sod.
+# Orit); Preaching is Aggadah and Devotion; Esoteric is Sod.
 ANALYSIS = {"pshat": S, "iyyun": S}
 LAW = {"pesak": S, "tradition": S}
-PREACHING = {"homiletics": S, "aggadah": S, "devotion": S}
+PREACHING = {"aggadah": S, "devotion": S}
 ESOTERIC = {"esoteric": S}
 REMEZ = {"remez": S}
 FAMILY = {}
@@ -239,7 +239,6 @@ def write_read_rewards(order, path):
 READING_ABOUT = {
     "midrash": "Scripture opened verse by verse through the sages' midrash.",
     "pshat": "The plain sense of the verse, read word by word and in its context.",
-    "homiletics": "The text drawn out into a sermon for the congregation.",
     "esoteric": "The hidden order beneath the words, kept for the few.",
     "iyyun": "Close analysis of the Talmud's argument, line set against line.",
     "pesak": "The text read for its law: what it requires, and on whose authority.",

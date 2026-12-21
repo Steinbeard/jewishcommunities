@@ -40,8 +40,8 @@ GUIDE_DEPTH = {
     "work_ibn_ezra_torah": {"pshat": 4, "esoteric": 2},
     "work_sefer_hamivhar": {"pshat": 3},
     "work_yefet_commentary": {"pshat": 3, "pesak": 2},
-    "work_genesis_rabbah": {"midrash": 4, "homiletics": 3},
-    "work_tanhuma": {"homiletics": 3, "midrash": 2},
+    "work_genesis_rabbah": {"midrash": 4},
+    "work_tanhuma": {"midrash": 3},
     "work_ramban_torah": {"esoteric": 3, "pshat": 3},
     "work_zohar": {"esoteric": 4, "mysticism": 4},
     "work_hekhalot_rabbati": {"esoteric": 2, "mysticism": 3},
@@ -72,8 +72,8 @@ TOOLS = {
     "midrash": [("work_mekhilta", {TORAH}), ("work_sifra", {TORAH}), ("work_sifre_numbers", {TORAH}),
                 ("work_sifre_deuteronomy", {TORAH}), ("work_leviticus_rabbah", {TORAH}),
                 ("work_lamentations_rabbah", {KETUVIM}), ("work_pirkei_derabbi_eliezer", "tanakh"),
-                ("work_lekach_tov", {TORAH}), ("work_targum_pseudo_jonathan", {TORAH})],
-    "homiletics": [("work_pesikta_derav_kahana", "tanakh"), ("work_leviticus_rabbah", {TORAH})],
+                ("work_lekach_tov", {TORAH}), ("work_targum_pseudo_jonathan", {TORAH}),
+                ("work_pesikta_derav_kahana", "tanakh")],
     "esoteric": [("work_sefer_yetzirah", "tanakh"), ("work_sefer_habahir", "tanakh")],
     "iyyun": [("work_mishnah", "talmud"), ("work_tosefta", "talmud"), ("work_siponto_zeraim", "talmud"),
               ("work_sefer_haarukh", "talmud")],
@@ -484,6 +484,9 @@ def depth_chance_lines(f, profile, methods, profiles_guides):
         # its own, in full once read and at half from the shelf, and they stack; other books
         # of the reading's family give one capped line. They replace the 12-12 best-guide and
         # tools lines. A commentary written in play keeps its own line.
+        # 2026-12-21 (addendum section 4): Sod is hardest beyond the Torah.
+        if method == "esoteric" and f in (NEVIIM, KETUVIM):
+            out += [f"\t\t\tsubtract = {{ value = kehillah_depth_sod_beyond_torah desc = KEHILLAH_DEPTH_CHANCE_SOD_BEYOND {T} }}"]
         for s, size in commentaries_on(f, method):
             out += [f"\t\t\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} "
                     f"add = {{ value = kehillah_study_bonus_{size} desc = kehillah_commentary_read_{s} {T} }} }}",

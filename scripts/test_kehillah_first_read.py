@@ -26,7 +26,7 @@ class FirstRead(unittest.TestCase):
 
     def test_reading_options_need_open_tracks(self):
         ev = source('events/kehillah_study_torah_events.txt')
-        self.assertEqual(ev.count('trigger = { is_ai = no kehillah_current_tracks_open_trigger = yes kehillah_current_reading_allows_'), 12)
+        self.assertEqual(ev.count('trigger = { is_ai = no kehillah_current_tracks_open_trigger = yes kehillah_current_reading_allows_'), 11)
         self.assertNotIn('trigger = { is_ai = no kehillah_current_reading_allows_', ev)
         read = ev[ev.index('name = kehillah_study_torah.0002.read'):ev.index('name = kehillah_study_torah.0002.never_mind')]
         for need in ('kehillah_current_tracks_open_trigger = no', 'kehillah_current_first_read_trigger = yes',

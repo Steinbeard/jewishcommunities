@@ -6,7 +6,7 @@ Called from kehillah_mastery_methods.write_methods.
 """
 
 FAMILY = {
-    "midrash": "exposition", "pshat": "analysis", "homiletics": "preaching",
+    "midrash": "exposition", "pshat": "analysis",
     "esoteric": "esoteric", "iyyun": "analysis", "pesak": "law", "aggadah": "preaching",
     "philosophy": "analysis", "tradition": "law", "devotion": "preaching", "mysticism": "esoteric",
     # 2026-12-14 study rework: Remez, the R of PaRDeS (philosophical allegory).
@@ -23,7 +23,7 @@ FAMILY_FORMAT = {
 # these short names in the family colour; the tooltip gives the full name and
 # family. Sod is the S of PaRDeS, the hidden sense.
 SHORT_NAME = {
-    "midrash": "Midrash", "pshat": "Peshat", "homiletics": "Homiletics", "esoteric": "Sod",
+    "midrash": "Midrash", "pshat": "Peshat", "esoteric": "Sod",
     "iyyun": "Iyyun", "pesak": "Pesak", "aggadah": "Aggadah", "philosophy": "Philosophy",
     "tradition": "Tradition", "devotion": "Devotion", "mysticism": "Mysticism", "remez": "Remez",
 }
@@ -55,7 +55,7 @@ BASE = {
 }
 # The genre each reading counts under (the rite readings tooltip and the one-base rule).
 GENRE_READINGS = {
-    "parshanut": ("pshat", "remez", "midrash", "homiletics", "esoteric"),
+    "parshanut": ("pshat", "remez", "midrash", "esoteric"),
     "talmudics": ("iyyun", "pesak", "aggadah", "tradition"),
     "machshavah": ("philosophy", "devotion", "mysticism"),
 }
@@ -68,11 +68,11 @@ OPPOSES = {"toric": ("midrash", "aggadah"), "samaritan": ("midrash", "aggadah")}
 # The tenet layer (R1 table, with Remez for Reasoned Theology, study-rework E3).
 FAVOURED_BY = {
     "midrash": ("tenet_kehillah_scholarly_study",), "iyyun": ("tenet_kehillah_scholarly_study",),
-    "aggadah": ("tenet_kehillah_scholarly_study",),
+    # 2026-12-21 (addendum 12): Covenant Community favours Aggadah, now that Homiletics is gone.
+    "aggadah": ("tenet_kehillah_scholarly_study", "tenet_kehillah_covenant_community"),
     "pshat": ("tenet_literalism",),
     "pesak": ("tenet_religious_legal_pronouncements",), "tradition": ("tenet_religious_legal_pronouncements",),
     "remez": ("tenet_kehillah_hokhmah",), "philosophy": ("tenet_kehillah_hokhmah",),
-    "homiletics": ("tenet_kehillah_covenant_community",),
     "devotion": ("tenet_kehillah_sacred_liturgy", "tenet_asceticism"),
     "esoteric": ("tenet_esotericism",), "mysticism": ("tenet_esotericism",),
 }
@@ -123,8 +123,9 @@ PRIMARY = {
     **dict.fromkeys((
         "mekhilta", "genesis_rabbah", "pirkei_derabbi_eliezer", "sifra", "sifre_numbers",
         "sifre_deuteronomy", "seder_olam_rabbah", "leviticus_rabbah", "lamentations_rabbah",
-        "lekach_tov", "targum_pseudo_jonathan"), "midrash"),
-    **dict.fromkeys(("tanhuma", "pesikta_derav_kahana"), "homiletics"),
+        "lekach_tov", "targum_pseudo_jonathan",
+        # 2026-12-21: Homiletics folded into Midrash (ways-of-reading addendum, section 4).
+        "tanhuma", "pesikta_derav_kahana"), "midrash"),
     # The plain sense: targumim, grammar and contextual commentary.
     **dict.fromkeys((
         "targum_onkelos", "targum_jonathan", "yefet_commentary", "rashi_torah", "ibn_ezra_torah",
@@ -152,7 +153,7 @@ PRIMARY = {
     **dict.fromkeys(("kitab_alkafi", "tulida", "jubilees", "vikuach_haramban"), "tradition"),
     # 2026-12-14 study rework (spec D5-D7): the works of thought had two-reading profiles
     # (THOUGHT, scripts/kehillah_mastery_methods.py); each now teaches one main reading.
-    "emunot_vedeot": "philosophy", "moreh_nevukhim": "remez", "kuzari": "homiletics",
+    "emunot_vedeot": "philosophy", "moreh_nevukhim": "remez", "kuzari": "devotion",
     "chovot_halevavot": "devotion",
     **dict.fromkeys(("sefer_yetzirah", "hekhalot_rabbati", "zohar"), "mysticism"),
 }

@@ -61,7 +61,7 @@ class DepthFrontierTests(unittest.TestCase):
     def test_success_intro_and_tier_concepts(self):
         custom=read("common/customizable_localization/kehillah_study_result_custom_loc.txt")
         intro=custom.split("KehillahStudyResultIntro = {",1)[1]
-        self.assertEqual(intro.count("var:kehillah_study_finished_result ?= 1"),12)
+        self.assertEqual(intro.count("var:kehillah_study_finished_result ?= 1"),11)
         loc=read("localization/english/kehillah_study_result_l_english.yml")
         concepts=read("common/game_concepts/kehillah_mastery_tier_concepts.txt")
         for tier in range(1,6):

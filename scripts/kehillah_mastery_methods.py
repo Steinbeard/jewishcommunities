@@ -7,7 +7,9 @@ from kehillah_learning_window import write_learning
 # Stable IDs, saved on the reader while a course is open.
 METHODS = {
     "midrash": (1, "Midrashic Reading"), "pshat": (2, "Peshat"),
-    "homiletics": (3, "Homiletical Reading"), "esoteric": (4, "Esoteric Reading"),
+    # 3 was Homiletics, folded into Midrash on 2026-12-21. Never reuse the number: old saves
+    # hold it (common/scripted_effects/kehillah_homiletics_legacy_effects.txt).
+    "esoteric": (4, "Esoteric Reading"),
     "iyyun": (5, "Iyyun"), "pesak": (6, "Pesak"), "aggadah": (7, "Aggadah"),
     "philosophy": (8, "Philosophy and Theology"), "tradition": (9, "Defence of Tradition"),
     "devotion": (10, "Ethics and Devotion"), "mysticism": (11, "Mysticism"),
@@ -17,7 +19,8 @@ METHODS = {
 }
 
 # 2026-12-14 study rework (spec D1): the Torah's tracks are PaRDeS, in that order;
-# Homiletics moves to the Prophets and Writings, where preaching worked (the haftarah).
+# 2026-12-21 (docs/spec/2026-12-20-ways-of-reading-addendum.md, sections 4 and 12): Homiletics
+# is gone. The Prophets keep PaRDeS; the Writings have Devotion in place of Remez.
 # The Mishnah becomes a core text with Iyyun and Pesak.
 SCRIPTURE = {
     "work_tanakh_torah": {
@@ -26,8 +29,8 @@ SCRIPTURE = {
         "midrash": ("work_genesis_rabbah", "work_rashi_torah", "work_tanhuma"),
         "esoteric": ("work_ramban_torah", "work_zohar"),
     },
-    "work_tanakh_neviim": {"pshat": ("work_yefet_commentary", "work_radak_neviim"), "midrash": (), "homiletics": ("work_pesikta_derav_kahana",), "esoteric": ("work_hekhalot_rabbati",)},
-    "work_tanakh_ketuvim": {"pshat": ("work_yefet_commentary", "work_radak_neviim"), "midrash": ("work_lamentations_rabbah",), "homiletics": ()},
+    "work_tanakh_neviim": {"pshat": ("work_yefet_commentary", "work_radak_neviim"), "remez": (), "midrash": ("work_pesikta_derav_kahana",), "esoteric": ("work_hekhalot_rabbati",)},
+    "work_tanakh_ketuvim": {"pshat": ("work_yefet_commentary", "work_radak_neviim"), "midrash": ("work_lamentations_rabbah",), "devotion": (), "esoteric": ()},
     "work_mishnah": {"iyyun": ("work_tosefta",), "pesak": ()},
     # D1: the Samaritan Torah and the Orit are the core texts of their own rites (Divine
     # there); elsewhere they are lesser books, offering only their main reading.
@@ -129,7 +132,6 @@ def teacher_ceiling_lines(key, method):
 READING_ACTION = {
     "midrash": "Interpret through Midrash",
     "pshat": "Read for the plain sense",
-    "homiletics": "Draw out a lesson",
     "esoteric": "Seek the hidden meaning",
     "iyyun": "Analyze the arguments",
     "pesak": "Draw out the rulings",
