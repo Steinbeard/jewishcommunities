@@ -87,6 +87,17 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 
 ## Decided by Daniel, 2026-12-21
 
+**Settled later the same day**
+- **Host terms stay on day 3.** The nearby-community list, the charter's obligations and the map view each need a day of
+  their own after the start before the terms can be shown.
+- **Neighboring canons stay 5 apart.** They were not held heretical in their own time.
+- **22. Failed dockets stay rarer.**
+- **The dye chain is dropped.** Daniel will choose from the
+  [fifteen contract types](../iteration/2026-12-21-contract-type-brainstorm.md).
+- **The close of a sitting.** One line for Stability, with its cause, in place of two; one line for the guests and
+  judges. The docket bar has a label, since it is empty at 0 and below.
+
+
 Numbers are those of the list below, from which these were taken.
 
 **Changed**
