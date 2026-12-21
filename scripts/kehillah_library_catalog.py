@@ -1092,8 +1092,8 @@ def canon_view_lines(order, works):
     out = ["", "# ---- the standing hover (character scope; 2026-12-13, canon_view_lines)."]
     # 2026-12-13 (Daniel: "Minhag Ashkenaz's Rabbinic Canon doctrine sets Torah as Divine"):
     # what sets the viewer rite's canon: the Rabbinic Canon doctrine, 1 Babylonian, 2 Land of
-    # Israel, 6 Chariot; or (2026-12-14) vanilla's Halakha Authority, 3 Toraic, 4 Samaritan,
-    # 5 Kohenimic (the Beta Israel); 0 none (a non-Jewish rite). The doctrine itself first; then the
+    # Israel, 6 Chariot; or (2026-12-14) the Torah Tradition, 3 Scripturalist, 4 Samaritan,
+    # 5 Orit (the Beta Israel); 0 none (a non-Jewish rite). The doctrine itself first; then the
     # old fallbacks for a rite without one (a save begun before it, a dynamic rite).
     out += [
         "kehillah_lib_canon_doctrine = {",

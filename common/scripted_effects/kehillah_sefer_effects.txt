@@ -990,6 +990,21 @@ kehillah_sefer_migrate_save_effect = {
 		set_global_variable = { name = kehillah_homiletics_folded value = yes }
 		kehillah_homiletics_migrate_effect = yes
 	}
+	# 2026-12-21: a save begun before the Orit Tradition has the Beta Israel under the Temple
+	# Priesthood. A rite that restored a High Priest of its own keeps it.
+	if = {
+		limit = { NOT = { has_global_variable = kehillah_orit_tradition_ready } }
+		set_global_variable = { name = kehillah_orit_tradition_ready value = yes }
+		rite:haymanot ?= {
+			if = {
+				limit = {
+					rite_has_doctrine = temple_authority_kohanim_doctrine
+					NOT = { global_var:kehillah_kohen_gadol_faith ?= faith:haymanot }
+				}
+				change_rite_doctrine = kehillah_orit_tradition_doctrine
+			}
+		}
+	}
 	# 2026-11-11 (Daniel): to the Beta Israel and the Samaritans, the other
 	# traditions' works are Obscure, not Banned or Rejected.
 	if = {

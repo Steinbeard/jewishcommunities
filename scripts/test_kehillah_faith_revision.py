@@ -95,12 +95,16 @@ def state(faith, authority, rite=None, local=()):
                 children=[dict(person, is_adult=False)], courtiers=[person])
 
 
+def authority_id(short):
+    return "kehillah_orit_tradition_doctrine" if short == "orit" else f"temple_authority_{short}_doctrine"
+
+
 class FaithRevision(unittest.TestCase):
     def test_holiday_matrix_in_every_government_and_personal_tenet_combination(self):
         rows = [
             ("rabbinic_faith", "rabbinic", set(range(1, 14))),
             ("karaism", "toric", set(range(1, 14)) - {5, 6}),
-            ("haymanot", "kohanim", set(range(1, 14)) - {5, 6, 7, 8}),
+            ("haymanot", "orit", set(range(1, 14)) - {5, 6, 7, 8}),
             ("samaritan", "samaritan_torah", set(range(1, 14)) - {5, 6, 7, 8}),
             ("malabarism", "toric", set(range(1, 14)) - {5, 6}),
             ("kabarism", "rabbinic", set(range(1, 14))),
@@ -108,7 +112,7 @@ class FaithRevision(unittest.TestCase):
         for faith, authority, expected in rows:
             for government in ("courtier", "feudal", "kehillah", "adventurer"):
                 for personal in (set(), {"tenet_ritual_celebrations", "tenet_kehillah_sacred_liturgy"}):
-                    s = state(faith, f"temple_authority_{authority}_doctrine")
+                    s = state(faith, authority_id(authority))
                     s.update(government=government, personal=personal)
                     actual = {n for n in range(1, 14) if evaluate(TRIGGERS[f"jewish_holiday_scene_{n:04d}_eligible_trigger"], s)}
                     self.assertEqual(actual, expected, (faith, government, personal))
@@ -201,8 +205,8 @@ class FaithRevision(unittest.TestCase):
         text = source("common/script_values/kehillah_library_standing_values.txt")
         standing = child(parse(block(text, "kehillah_lib_standing_work_mishnah")), "kehillah_lib_standing_work_mishnah")
         for faith, doctrine, expected in (("rabbinic_faith", "rabbinic", 9), ("karaism", "toric", 2),
-                                          ("haymanot", "kohanim", 4), ("samaritan", "samaritan_torah", 4)):
-            s = state(faith, f"temple_authority_{doctrine}_doctrine")
+                                          ("haymanot", "orit", 4), ("samaritan", "samaritan_torah", 4)):
+            s = state(faith, authority_id(doctrine))
             for personal in (set(), {"tenet_kehillah_scholarly_study", "tenet_kehillah_hokhmah", "tenet_literalism"}):
                 s["personal"] = personal
                 value = int(child(standing, "value"))

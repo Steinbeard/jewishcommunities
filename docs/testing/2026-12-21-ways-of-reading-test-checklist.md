@@ -44,3 +44,13 @@ marked **eye** need you to look at the screen.
   Community, and argues against Reasoned Theology.
 - **eye** The study panel's chance has no line "Commentaries mastered in this field". Writing a book
   still has it.
+
+## Stage 4: Torah Tradition
+
+- `event kehillah_ways_debug.4`: every line should say `ok`.
+- **eye** Open your faith. The doctrine that was "Halakha Authority" is now "Torah Tradition", and
+  yours reads "Rabbinic (Written and Oral Torah)". Check that this long name fits its box.
+- **eye** Haymanot shows "Orit Tradition" with the book icon, and its head of faith can be elected
+  from men who are not Kohanim.
+- **eye** Samaritans still regard the Beta Israel as evil, and the reverse, as before.
+- Restore the Kohen Gadol: your rite takes "Temple Priesthood", and the next head must be a Kohen.
