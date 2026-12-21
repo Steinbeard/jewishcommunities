@@ -55,3 +55,15 @@ The inspiration errors in this session's log all lead back to the test's own set
 
 **Not run in either session:** the "It is little known" line; the festival choice in the sermon; the recording option's
 tooltip; a failed docket; a philosophy inspiration; a newcomer who fits an open post; a tie or a majority of styles.
+
+## Third live pass: the docket bar
+
+One sitting of three sound rulings at Worms, on commit b699b9b8. New mod errors during the sitting: none seen.
+
+- **The bar fills.** Empty with "Docket: no rulings yet", then about a fifth, two fifths and three fifths full at scores 1, 2
+  and 3, labeled adequate, adequate and strong. It moves as soon as the ruling is shown. The third ruling's own line gave the
+  same score. Set by script: -1 is empty and "failing"; 5 is full and "landmark".
+- **The close gives one Stability line:** "The court settled waiting cases and won more respect. Stability: Major bonus from
+  next season".
+- **Not seen:** a docket that really failed. Setting the score to -1 after three sound rulings showed "The docket failed, but
+  it settled some waiting cases. Stability: Major bonus", because the sound rulings' gains were already counted.
