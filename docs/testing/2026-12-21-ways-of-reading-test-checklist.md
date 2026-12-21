@@ -89,3 +89,16 @@ marked **eye** need you to look at the screen.
   book and where a copy is, and the card gains the line about going deeper.
 - **eye** A scholar who seeks a patron names a book that fits its niche in the inspiration window.
 - **old save** Held sparks become inspirations at the first yearly pulse.
+
+## Stage 5: sermons
+
+- `event kehillah_ways_debug.5` on a Rabbanite logs a sermon for peace at each depth of Midrash on
+  Nevi'im: the base must read 10, 14, 18, 22, 26, 30, and stop rising where the text's own limit is
+  reached. `event kehillah_sermon_debug.1` logs your own depth and base on all three texts.
+- **eye** Choose a sermon's subject. Each option's tooltip names the study it draws on ("Your Midrash
+  on Nevi'im: Versed", or "You have not studied Nevi'im beyond a first reading."), and the size of the
+  gain differs between subjects when your depths do.
+- **eye** Have the Dayyan preach. The same line gives the Dayyan's name and depth, not yours.
+- **eye** A Karaite community's sermon speaks of Peshat instead.
+- **eye** Choose the text. A code you have read (say, on charity, for a sermon on tzedakah) can be
+  quoted "for what it rules". A commentary you have read on the text is named in the tooltip.

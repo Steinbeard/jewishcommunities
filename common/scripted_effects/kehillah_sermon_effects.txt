@@ -32,8 +32,21 @@ kehillah_sermon_clear_effect = {
 	remove_variable = kehillah_sermon_amount
 	remove_variable = kehillah_sermon_cand_grounded
 	remove_variable = kehillah_sermon_cand_newer
-	remove_variable = kehillah_sermon_base
+	remove_variable = kehillah_sermon_base_torah
+	remove_variable = kehillah_sermon_base_neviim
+	remove_variable = kehillah_sermon_base_ketuvim
+	remove_variable = kehillah_sermon_depth_torah
+	remove_variable = kehillah_sermon_depth_neviim
+	remove_variable = kehillah_sermon_depth_ketuvim
 	remove_variable = kehillah_sermon_variant
+	remove_variable = kehillah_sermon_grounded_light
+	remove_variable = kehillah_sermon_newer_light
+	remove_variable = kehillah_sermon_grounded_com
+	remove_variable = kehillah_sermon_grounded_com_work
+	remove_variable = kehillah_sermon_newer_com
+	remove_variable = kehillah_sermon_newer_com_work
+	remove_variable = kehillah_sermon_com_1
+	remove_variable = kehillah_sermon_com_2
 }
 
 # Scope: the holder, in the delivery's success branch (the sermon's vars are
@@ -193,16 +206,92 @@ kehillah_sermon_cite_effect = {
 	else = {
 		set_variable = { name = kehillah_sermon_cited_2 value = var:kehillah_sermon_cand_$WHICH$ }
 	}
-	change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_cite_$WHICH$_gain }
+	# A text quoted only for its ruling gives what a newer one does, and no commentary helps it.
 	if = {
-		limit = {
-			var:kehillah_sermon_preacher ?= {
-				kehillah_has_mastered_commentary_trigger = { BASE = prev.var:kehillah_sermon_cand_$WHICH$ }
+		limit = { has_variable = kehillah_sermon_$WHICH$_light }
+		change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_cite_newer_gain }
+	}
+	else = {
+		change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_cite_$WHICH$_gain }
+		if = { limit = { var:kehillah_sermon_$WHICH$_com ?= 3 } change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain_large } }
+		else_if = { limit = { var:kehillah_sermon_$WHICH$_com ?= 2 } change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain_medium } }
+		else_if = { limit = { var:kehillah_sermon_$WHICH$_com ?= 1 } change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain_small } }
+		# The commentary, for the delivery's tooltip.
+		if = {
+			limit = { has_variable = kehillah_sermon_$WHICH$_com_work NOT = { var:kehillah_sermon_$WHICH$_com_work ?= flag:none } }
+			if = {
+				limit = { var:kehillah_sermon_step ?= 1 }
+				set_variable = { name = kehillah_sermon_com_1 value = var:kehillah_sermon_$WHICH$_com_work }
 			}
+			else = { set_variable = { name = kehillah_sermon_com_2 value = var:kehillah_sermon_$WHICH$_com_work } }
 		}
-		change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain }
 	}
 	kehillah_sermon_after_text_effect = yes
+}
+
+# Scope: the preacher; scope:kehillah_sermon_holder. The strongest commentary he has read on the
+# candidate, kept on the holder.
+kehillah_sermon_measure_commentary_effect = {
+	if = {
+		limit = { scope:kehillah_sermon_holder = { has_variable = kehillah_sermon_cand_$WHICH$ } }
+		kehillah_commentary_measure_effect = { BASE = scope:kehillah_sermon_holder.var:kehillah_sermon_cand_$WHICH$ }
+		save_scope_as = kehillah_sermon_reader
+		scope:kehillah_sermon_holder = {
+			set_variable = { name = kehillah_sermon_$WHICH$_com value = scope:kehillah_sermon_reader.var:kehillah_commentary_size }
+			set_variable = { name = kehillah_sermon_$WHICH$_com_work value = scope:kehillah_sermon_reader.var:kehillah_commentary_work }
+		}
+	}
+	else = {
+		scope:kehillah_sermon_holder = {
+			remove_variable = kehillah_sermon_$WHICH$_com
+			remove_variable = kehillah_sermon_$WHICH$_com_work
+		}
+	}
+}
+
+# Scope: the holder. What the preacher's study gives each part of Scripture, for the choice of
+# subject; run from the event's immediate.
+kehillah_sermon_measure_depths_effect = {
+	save_scope_as = kehillah_sermon_measuring
+	var:kehillah_sermon_preacher ?= {
+		save_scope_as = kehillah_sermon_measured
+		scope:kehillah_sermon_measuring = {
+			set_variable = { name = kehillah_sermon_depth_torah value = scope:kehillah_sermon_measured.kehillah_sermon_depth_torah_value }
+			set_variable = { name = kehillah_sermon_depth_neviim value = scope:kehillah_sermon_measured.kehillah_sermon_depth_neviim_value }
+			set_variable = { name = kehillah_sermon_depth_ketuvim value = scope:kehillah_sermon_measured.kehillah_sermon_depth_ketuvim_value }
+			set_variable = { name = kehillah_sermon_base_torah value = scope:kehillah_sermon_measured.kehillah_sermon_base_torah_value }
+			set_variable = { name = kehillah_sermon_base_neviim value = scope:kehillah_sermon_measured.kehillah_sermon_base_neviim_value }
+			set_variable = { name = kehillah_sermon_base_ketuvim value = scope:kehillah_sermon_measured.kehillah_sermon_base_ketuvim_value }
+		}
+	}
+}
+
+# Scope: the holder, in an option. The study a sermon on this subject draws on: $TEXT$ torah, neviim
+# or ketuvim. The Dayyan who preaches is named, with his own depth.
+kehillah_sermon_draws_tooltip_effect = {
+	if = {
+		limit = { var:kehillah_sermon_preacher ?= this }
+		if = {
+			limit = { NOT = { var:kehillah_sermon_depth_$TEXT$ > 0 } }
+			custom_tooltip = kehillah_sermon_draws_none_$TEXT$_tt
+		}
+		else_if = {
+			limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes } }
+			custom_tooltip = kehillah_sermon_draws_midrash_$TEXT$_tt
+		}
+		else = { custom_tooltip = kehillah_sermon_draws_pshat_$TEXT$_tt }
+	}
+	else = {
+		if = {
+			limit = { NOT = { var:kehillah_sermon_depth_$TEXT$ > 0 } }
+			custom_tooltip = kehillah_sermon_draws_dayyan_none_$TEXT$_tt
+		}
+		else_if = {
+			limit = { var:kehillah_sermon_preacher ?= { rite ?= { kehillah_rite_rabbanite_trigger = yes } } }
+			custom_tooltip = kehillah_sermon_draws_dayyan_midrash_$TEXT$_tt
+		}
+		else = { custom_tooltip = kehillah_sermon_draws_dayyan_pshat_$TEXT$_tt }
+	}
 }
 
 # Scope: the holder. After the first text, the second; after the second, the sermon.
@@ -241,15 +330,19 @@ kehillah_sermon_deliver_effect = {
 	save_scope_as = kehillah_sermon_holder
 	var:kehillah_sermon_preacher ?= { save_scope_as = kehillah_sermon_preacher }
 	var:kehillah_sermon_title ?= { save_scope_as = kehillah_sermon_title }
-	scope:kehillah_sermon_preacher ?= {
-		save_temporary_scope_value_as = { name = kehillah_sermon_power value = kehillah_sermon_parshanut_gain_value }
-	}
+	# The base: the preacher's depth on the part of Scripture the subject draws on.
+	set_variable = { name = kehillah_sermon_amount value = kehillah_sermon_depth_base }
 	if = {
-		limit = { exists = scope:kehillah_sermon_power }
-		set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_power }
-	}
-	else = {
-		set_variable = { name = kehillah_sermon_amount value = kehillah_sermon_pillar_gain_novice }
+		limit = { exists = scope:kehillah_sermon_preacher }
+		if = {
+			limit = { OR = { var:kehillah_sermon_topic ?= flag:portion var:kehillah_sermon_topic ?= flag:guest } }
+			set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_preacher.kehillah_sermon_base_torah_value }
+		}
+		else_if = {
+			limit = { OR = { var:kehillah_sermon_topic ?= flag:peace var:kehillah_sermon_topic ?= flag:trouble } }
+			set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_preacher.kehillah_sermon_base_neviim_value }
+		}
+		else = { set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_preacher.kehillah_sermon_base_ketuvim_value } }
 	}
 	change_variable = { name = kehillah_sermon_amount add = var:kehillah_sermon_bonus }
 	# 2026-11-11 (Daniel): the delivery is a roll the player sees.

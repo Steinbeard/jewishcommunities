@@ -3,44 +3,67 @@
 # 3): one a year, five topics, two texts, the Dayyan, the maggid.
 #
 # The reward is smaller than completing a community goal (40) and scales with
-# the preacher's Parshanut (a Karaite's Religious Scholar), plus his texts.
-kehillah_sermon_pillar_gain_novice = 10
-kehillah_sermon_pillar_gain_studied = 15
-kehillah_sermon_pillar_gain_adept = 20
-kehillah_sermon_pillar_gain_master = 25
+# the preacher's own study, plus his texts. 2026-12-21 (docs/spec/2026-12-20-
+# ways-of-reading-addendum.md section 5 and 12): each subject draws on one part of
+# Scripture, and the base is his depth there in Midrash, or in Peshat where his
+# tradition has no Derash. Nothing else counts: not Sod, Remez, Pesak or Aggadah.
+kehillah_sermon_depth_base = 10
+kehillah_sermon_depth_per_level = 4
 kehillah_sermon_piety_gain = 25
 kehillah_sermon_parshanut_xp = 3
 
-# Scope: the preacher. His base reward by Parshanut experience.
-kehillah_sermon_parshanut_gain_value = {
-	value = kehillah_sermon_pillar_gain_novice
+# Scope: the preacher. His depth on a subject's text, and the base reward it gives. A Samaritan's Torah
+# and the Orit stand in for every part: they have no Prophets or Writings of their own.
+kehillah_sermon_depth_torah_value = {
+	value = 0
 	if = {
-		limit = {
-			OR = {
-				has_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value >= 100 }
-				kehillah_karaite_scholar_xp_trigger = { VALUE = 100 }
-			}
-		}
-		value = kehillah_sermon_pillar_gain_master
+		limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes } }
+		value = kehillah_reading_work_tanakh_torah_midrash_depth
 	}
-	else_if = {
-		limit = {
-			OR = {
-				has_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value >= 65 }
-				kehillah_karaite_scholar_xp_trigger = { VALUE = 65 }
-			}
-		}
-		value = kehillah_sermon_pillar_gain_adept
+	else = {
+		value = kehillah_reading_work_tanakh_torah_pshat_depth
+		min = kehillah_reading_work_samaritan_pentateuch_pshat_depth
+		min = kehillah_reading_work_orit_pshat_depth
 	}
-	else_if = {
-		limit = {
-			OR = {
-				has_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value >= 30 }
-				kehillah_karaite_scholar_xp_trigger = { VALUE = 30 }
-			}
-		}
-		value = kehillah_sermon_pillar_gain_studied
+}
+kehillah_sermon_base_torah_value = {
+	value = kehillah_sermon_depth_torah_value
+	multiply = kehillah_sermon_depth_per_level
+	add = kehillah_sermon_depth_base
+}
+kehillah_sermon_depth_neviim_value = {
+	value = 0
+	if = {
+		limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes } }
+		value = kehillah_reading_work_tanakh_neviim_midrash_depth
 	}
+	else = {
+		value = kehillah_reading_work_tanakh_neviim_pshat_depth
+		min = kehillah_reading_work_samaritan_pentateuch_pshat_depth
+		min = kehillah_reading_work_orit_pshat_depth
+	}
+}
+kehillah_sermon_base_neviim_value = {
+	value = kehillah_sermon_depth_neviim_value
+	multiply = kehillah_sermon_depth_per_level
+	add = kehillah_sermon_depth_base
+}
+kehillah_sermon_depth_ketuvim_value = {
+	value = 0
+	if = {
+		limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes } }
+		value = kehillah_reading_work_tanakh_ketuvim_midrash_depth
+	}
+	else = {
+		value = kehillah_reading_work_tanakh_ketuvim_pshat_depth
+		min = kehillah_reading_work_samaritan_pentateuch_pshat_depth
+		min = kehillah_reading_work_orit_pshat_depth
+	}
+}
+kehillah_sermon_base_ketuvim_value = {
+	value = kehillah_sermon_depth_ketuvim_value
+	multiply = kehillah_sermon_depth_per_level
+	add = kehillah_sermon_depth_base
 }
 
 # 2026-11-11 (Daniel): the delivery is a Diplomacy duel (kehillah_sermon_
@@ -63,7 +86,10 @@ kehillah_sermon_learning_threshold = 12
 # less (but a newer one is helped toward its own standing).
 kehillah_sermon_cite_grounded_gain = 8
 kehillah_sermon_cite_newer_gain = 4
-kehillah_sermon_commentary_gain = 4
+# The strongest commentary he has read on the text, by its size (kehillah_commentary_measure_effect).
+kehillah_sermon_commentary_gain_small = 2
+kehillah_sermon_commentary_gain_medium = 4
+kehillah_sermon_commentary_gain_large = 6
 
 # Seek the peace of the city: the host's outlook on the Jews (within its +/-30
 # cap, kehillah_shift_outlook_effect); his respect is the sermon's strength.
