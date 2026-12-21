@@ -219,3 +219,7 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] **eye** A ruling won on a cited argument reads "a strong innovative ruling", or "a sound traditional ruling".
 - [ ] **eye** A ruling with no source behind it reads "a sound ruling", with no gap where the style would stand.
 - [ ] Beside each judge: "argued it well, on traditional grounds".
+
+## Fix 6. One option layout
+- [ ] **eye** Compare a loans case and a tax case: the same four options, in the same order, with the same words.
+- [ ] In the tax case, the lines under "It persuades the court" name the analogy, or the code.

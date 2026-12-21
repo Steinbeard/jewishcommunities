@@ -142,6 +142,7 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 28. The middling outcome is real, not only shown: 40% of what does not persuade, at half weight.
 29. When the Mishnah is the volume a judge knows best, the line says it counts one depth lower.
 30. Rulings are strong, sound or weak in every text, where some said great, good or poor.
+31. The citation options no longer name the book in the option's own text. It is the second or third line of the tooltip.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -203,6 +204,11 @@ Ashkenaz holds Iyyun and Aggadah on the Talmud (its tenets favour both). Pesak i
   traditional ones. With one code read he gains 4 or 8 there, and 3 for the style. So codes narrow the gap and
   Pesak closes it.
 - AI judges do not weigh the odds. They choose Traditional about twice as often as Innovative, whatever their rite.
+
+**6. One option layout.** The citation screen offers the same four options in the same order for every case: his own
+judgment, settled law, reasoning, a story of the sages. A style he has no source for stands greyed in its own place,
+with the reason. The names no longer change with the source. A tax, office or kingdom case differs only in its factor
+lines, where an analogy or a code is named as the source.
 
 ## Old saves
 
