@@ -17,7 +17,7 @@ ORDER = (
     "crisis_loss_lists", "generate_ledger_assessment", "generate_ledger_view",
     "library_condition", "build_flag_scope_values", "study_completion", "study_flow",
     "study_read_preview", "study_guidance", "study_option_tooltips", "learning_window",
-    "reading_option_groups",
+    "reading_option_groups", "reading_ways_gui", "study_gallery",
 )
 
 

@@ -14,7 +14,7 @@ library already generates (kehillah_lib_reading_view/slot/faith_<work>_<n>)
 on the character shown. Nothing here is generated per work in the GUI.
 """
 
-from kehillah_reading_traditions import (AUTHORED_PREFIX, FAMILY, FAMILY_INDEX, FAMILY_NAME, FAVOURED_BY, OPPOSABLE, PRIMARY,
+from kehillah_reading_traditions import (AUTHORED_PREFIX, FAMILY, FAMILY_INDEX, FAMILY_LINK, FAVOURED_BY, OPPOSABLE, PRIMARY,
                                          SHORT_NAME, STATE_NAME, about_short,
                                          known_trigger, readings_of)
 
@@ -179,14 +179,13 @@ def write_learning(root, write, header, methods, profiles, order):
 
     # ---- Loc: readings, families, words. Neutral: no "you", so another
     # character's Learning reads right. No numbers or odds in the prose. ----
-    for i, family in enumerate(("analysis", "law", "preaching", "exposition", "esoteric"), start=1):
-        assert FAMILY_INDEX[family] == i
-        loc += [f' kehillah_learn_family_{i}:0 "{FAMILY_NAME[family]}"']
+    for family, i in FAMILY_INDEX.items():
+        loc += [f' kehillah_learn_family_{i}:0 "{FAMILY_LINK[family]}"']
     for method, number in ids.items():
         name, fam = SHORT_NAME[method], FAMILY[method]
         loc += [f' kehillah_learn_name_{number}:0 "{name}"',
                 f' kehillah_learn_about_{number}:0 "{about_short[fam]}"']
-        head = f"#T {name}#! #weak · {FAMILY_NAME[fam]}#!\\n{about_short[fam]}"
+        head = f"#T {name}#! #weak · {FAMILY_LINK[fam]}#!\\n{about_short[fam]}"
         loc += [f' kehillah_learn_tip_{number * 10 + 1}:0 "{head}\\n\\n#weak Open, not yet begun.#!"',
                 f' kehillah_learn_tip_{number * 10 + 2}:0 "{head}"',
                 f' kehillah_learn_tip_{number * 10 + 3}:0 "{head}\\n\\nLearned in another rite: the present rite does not hold it."',

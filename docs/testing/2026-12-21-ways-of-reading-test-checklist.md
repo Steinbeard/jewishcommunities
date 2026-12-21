@@ -20,3 +20,16 @@ marked **eye** need you to look at the screen.
   every passage on the Prophets and the Writings.
 - Load a save made before 2026-12-21 and let one January pass. Anyone who had Homiletics has at
   least that depth in Midrash on the same book, and no reward named for Homiletics is left.
+
+## Stage 2: the grid of ways
+
+- `event kehillah_ways_debug.2` prints your rite's grid. For Worms: Midrash, Iyyun and Devotion are
+  1 or 2, and nothing is 3.
+- **eye** Hover the subject line of a library card. The tooltip is a table: six ways down, Scripture,
+  the Talmud and books of thought across. The rows line up; each way and each reading opens its own
+  tooltip.
+- **eye** Each way has its own colour and shape on the cards: plain sense a blue diamond, derash a
+  teal triangle, philosophy a silver hexagon, the hidden a lilac star, law a clay square, devotion an
+  ochre circle. The silver of Philosophy must not be mistaken for the grey of a locked reading.
+- **eye** The Learning window's Readings tab has one heading per way, and the marks beside the
+  readings match the cards.

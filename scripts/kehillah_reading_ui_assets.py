@@ -1,17 +1,18 @@
 """Reading-tradition UI strips (docs/spec/2026-12-10-reading-traditions.md, section 7).
 
-kehillah_reading_family_icons.dds: 15 frames of 20x20. Frame = (family - 1) * 3 + state,
-  families 1 analysis (diamond, blue), 2 law (square, red), 3 preaching (circle, gold),
-  4 exposition (triangle, green), 5 esoteric (star, purple); state 1 offered (outline),
+kehillah_reading_family_icons.dds: 18 frames of 20x20. Frame = (way - 1) * 3 + state,
+  ways 1 plain sense (diamond, blue), 2 derash (triangle, teal), 3 philosophy (hexagon,
+  silver), 4 the hidden (star, lilac), 5 law (square, clay), 6 devotion (circle, ochre)
+  (six since 2026-12-21; the 2026-12-13 notes below name the old five); state 1 offered (outline),
   2 mastered (filled), 3 foreign (filled, dim grey).
-kehillah_reading_ribbons.dds: 15 frames of 6x20, the same frame numbers. Offered frames
+kehillah_reading_ribbons.dds: 18 frames of 6x20, the same frame numbers. Offered frames
   are empty, so a ribbon hangs only for a mastered reading.
 The frame values are kehillah_lib_reading_icon_<work>_<n> (kehillah_reading_traditions.py).
 
 2026-12-13 (library redesign, Daniel approved the mock-up "Kehillah library redesign mock-up"):
   - the family hues are muted (no green, red or link-blue, which read as good, bad and
     clickable): analysis slate blue, law clay, preaching ochre, exposition teal, esoteric lilac;
-  - kehillah_reading_marks.dds: 20 frames of 16x16, frame = (family - 1) * 4 + state, state
+  - kehillah_reading_marks.dds: 24 frames of 16x16, frame = (family - 1) * 4 + state, state
     1 open (outline), 2 mastered (filled, bright rim), 3 learned in another rite (filled, dim),
     4 closed to you (a dim outline under a lock);
   - kehillah_reading_pip.dds (2026-12-13, replacing the 37-frame kehillah_reading_pips.dds): 5
@@ -28,12 +29,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parents[1] / "gfx/interface/icons/kehillah_library"
-COLORS = [(127, 156, 200), (184, 122, 90), (201, 154, 74), (79, 163, 165), (155, 134, 201)]
+# 2026-12-21: six ways, in FAMILY_INDEX order: plain sense, derash, philosophy, the hidden, law, devotion.
+COLORS = [(127, 156, 200), (79, 163, 165), (206, 208, 200), (155, 134, 201), (184, 122, 90), (201, 154, 74)]
+# The shape drawn for each (shape()): diamond, triangle, hexagon, star, square, circle.
+SHAPES = (0, 3, 5, 4, 1, 2)
 DIM = (120, 120, 120)
 S = 8  # supersampling
 
 
 def shape(d, family, box, fill, outline, width):
+    family = SHAPES[family]
     x0, y0, x1, y1 = box
     cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2
     if family == 0:
@@ -46,6 +51,8 @@ def shape(d, family, box, fill, outline, width):
         return
     elif family == 3:
         pts = [(cx, y0 + r * 0.05), (x1, y1 - r * 0.15), (x0, y1 - r * 0.15)]
+    elif family == 5:
+        pts = [(cx + r * math.cos(math.pi / 6 + i * math.pi / 3), cy + r * math.sin(math.pi / 6 + i * math.pi / 3)) for i in range(6)]
     else:
         pts = []
         for i in range(10):
@@ -57,7 +64,7 @@ def shape(d, family, box, fill, outline, width):
 
 def icons():
     size = 20
-    strip = Image.new("RGBA", (size * 15, size), (0, 0, 0, 0))
+    strip = Image.new("RGBA", (size * 3 * len(COLORS), size), (0, 0, 0, 0))
     for family, color in enumerate(COLORS):
         for state in (1, 2, 3):
             im = Image.new("RGBA", (size * S, size * S), (0, 0, 0, 0))
@@ -77,7 +84,7 @@ def icons():
 
 def ribbons():
     w, h = 6, 20
-    strip = Image.new("RGBA", (w * 15, h), (0, 0, 0, 0))
+    strip = Image.new("RGBA", (w * 3 * len(COLORS), h), (0, 0, 0, 0))
     for family, color in enumerate(COLORS):
         for state in (2, 3):
             c = color if state == 2 else DIM
@@ -104,7 +111,7 @@ def lock(d, cx, cy, s, color):
 
 def marks():
     size = 16
-    strip = Image.new("RGBA", (size * 20, size), (0, 0, 0, 0))
+    strip = Image.new("RGBA", (size * 4 * len(COLORS), size), (0, 0, 0, 0))
     for family, color in enumerate(COLORS):
         for state in (1, 2, 3, 4):
             im = Image.new("RGBA", (size * S, size * S), (0, 0, 0, 0))

@@ -29,7 +29,7 @@ effects, events).
 """
 
 from kehillah_book_forms import commentaries_on, family_on
-from kehillah_reading_traditions import FAMILY
+from kehillah_reading_traditions import FAMILY, FAMILY_LINK
 
 DEPTH_NAMES = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
 
@@ -460,10 +460,8 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
         if s in works:
             loc += [f' kehillah_commentary_read_{s}:0 "$kehillah_lib_name_{s}$, read"',
                     f' kehillah_commentary_shelf_{s}:0 "$kehillah_lib_name_{s}$, on your shelf"']
-    family_names = {"analysis": "Analysis", "law": "Law", "preaching": "Preaching",
-                    "exposition": "Exposition", "esoteric": "Esoteric"}
-    for fam, label in family_names.items():
-        loc += [f' KEHILLAH_DEPTH_CHANCE_FAMILY_{fam.upper()}:0 "Other books of the {label} [kehillah_reading_family|E]"']
+    for fam, link in FAMILY_LINK.items():
+        loc += [f' KEHILLAH_DEPTH_CHANCE_FAMILY_{fam.upper()}:0 "Other books that help with {link}"']
     return step
 
 

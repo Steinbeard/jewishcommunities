@@ -5,16 +5,26 @@ trend, a reader's known readings, and the four display slots per work.
 Called from kehillah_mastery_methods.write_methods.
 """
 
+# 2026-12-21 (docs/spec/2026-12-20-ways-of-reading-addendum.md, section 2): six WAYS replace the
+# five families. A way has one name on each kind of text; every reading id is one cell of the grid.
+# (The code still says "family" for the grouping.)
 FAMILY = {
-    "midrash": "exposition", "pshat": "analysis",
-    "esoteric": "esoteric", "iyyun": "analysis", "pesak": "law", "aggadah": "preaching",
-    "philosophy": "analysis", "tradition": "law", "devotion": "preaching", "mysticism": "esoteric",
-    # 2026-12-14 study rework: Remez, the R of PaRDeS (philosophical allegory).
-    "remez": "analysis",
+    "pshat": "plain", "iyyun": "plain", "midrash": "derash", "aggadah": "derash",
+    "remez": "philosophy", "philosophy": "philosophy", "esoteric": "hidden", "mysticism": "hidden",
+    "pesak": "law", "tradition": "law", "devotion": "devotion",
+}
+# The grid's columns. Devotion on the Writings and on books of thought is one id.
+WAY_CELLS = {
+    "plain": (("pshat",), ("iyyun",), ()),
+    "derash": (("midrash",), ("aggadah",), ()),
+    "philosophy": (("remez",), (), ("philosophy",)),
+    "hidden": (("esoteric",), (), ("mysticism",)),
+    "law": ((), ("pesak", "tradition"), ()),
+    "devotion": (("devotion",), (), ("devotion",)),
 }
 FAMILY_FORMAT = {
-    "analysis": "color_light_blue", "law": "color_light_red", "preaching": "color_goldy_yellow",
-    "exposition": "color_green", "esoteric": "color_porple",
+    "plain": "color_light_blue", "derash": "color_green", "philosophy": "color_white",
+    "hidden": "color_porple", "law": "color_light_red", "devotion": "color_goldy_yellow",
 }
 # 2026-12-10 (Daniel: "keep the 11 names as flavor, but make the generic names
 # prominent"): the family is the reading's plain-language name, shown first.
@@ -29,9 +39,11 @@ SHORT_NAME = {
 }
 
 FAMILY_NAME = {
-    "analysis": "Analysis", "law": "Law", "preaching": "Preaching",
-    "exposition": "Exposition", "esoteric": "Esoteric",
+    "plain": "Plain Sense", "derash": "Derash", "philosophy": "Philosophy", "hidden": "The Hidden",
+    "law": "Law", "devotion": "Devotion",
 }
+# Each way is a game concept of its own (written by kehillah_book_forms.write_card_lines).
+FAMILY_LINK = {way: f"[kehillah_way_{way}|E]" for way in FAMILY_NAME}
 # 2026-12-14 study rework, stage 1 (docs/spec/2026-12-14-study-rework.md): a rite's
 # state in a reading is no longer a yearly score. It is computed from the rite's
 # tradition and tenets (reading-traditions R1): 0 not held (or opposed), 2 held (a base
@@ -98,11 +110,12 @@ def favour_trigger(method, personal=False):
     return "always = no" if not parts else parts[0] if len(parts) == 1 else "OR = { " + " ".join(parts) + " }"
 # 2026-12-13: the one-line "what it is" of the shared reading tooltip.
 about_short = {
-    "analysis": "What the text says, and why it says it.",
+    "plain": "What the words say, and why they are set down as they are.",
+    "derash": "What the Sages drew out of the text for those who hear it.",
+    "philosophy": "What reason finds in the text.",
+    "hidden": "The hidden order beneath the words, kept for the few.",
     "law": "What the text requires, and how to defend it.",
-    "preaching": "What the text asks of the heart.",
-    "exposition": "Scripture opened verse by verse through the sages' midrash.",
-    "esoteric": "The hidden order beneath the words, kept for the few.",
+    "devotion": "The text as prayer, and as a discipline of the heart.",
 }
 
 # Works with one fixed reading: the reading each practises. Canonical texts and
@@ -164,7 +177,7 @@ PRIMARY = {f"work_{key}": method for key, method in PRIMARY.items()}
 
 # Family frames on the icon and ribbon strips: frame = (family - 1) * 3 + state,
 # state 1 offered (outline), 2 mastered (filled), 3 foreign (dim).
-FAMILY_INDEX = {"analysis": 1, "law": 2, "preaching": 3, "exposition": 4, "esoteric": 5}
+FAMILY_INDEX = {way: i for i, way in enumerate(FAMILY_NAME, 1)}
 
 
 def icon_frame(method, state):
@@ -220,31 +233,25 @@ def known_trigger(method):
 
 
 def write_rite_panel(values, loc):
-    """The rite readings tooltip (gui type kehillah_reading_rite_tooltip): per genre, the base
-    reading and the readings a tenet of the rite favours. Each value is a bit mask over
-    GENRE_READINGS[genre]; the text is kehillah_rite_reads_<genre>_<mask>."""
-    values += ["", "# Rite readings tooltip: bit masks per genre (character scope, 2026-12-18)."]
-    for genre, methods in GENRE_READINGS.items():
-        for kind in ("base", "favoured"):
-            values += [f"kehillah_rite_reads_{genre}_{kind} = {{", "\tvalue = 0"]
-            values += [f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = no "
-                       f"kehillah_rite_reading_{kind}_{m}_trigger = yes }} }} add = {2 ** i} }}" for i, m in enumerate(methods)]
-            values += ["}"]
-        loc += [f' kehillah_rite_reads_{genre}_0:0 "#weak None#!"']
-        for mask in range(1, 2 ** len(methods)):
-            names = ", ".join(f"[kehillah_reading_{m}|E]" for i, m in enumerate(methods) if mask >> i & 1)
-            loc += [f' kehillah_rite_reads_{genre}_{mask}:0 "{names}"']
-    values += ["# 1 when the rite's tradition rejects Midrash and Aggadah.",
-               "kehillah_rite_reads_rejects = { value = 0 if = { limit = { rite ?= { kehillah_reading_doctrine_caps_midrash_trigger = yes } } value = 1 } }"]
+    """The rite readings tooltip (gui type kehillah_reading_rite_tooltip, laid out by
+    scripts/kehillah_reading_ways_gui.py): the grid of ways and kinds of text. Each cell is
+    kehillah_rite_cell_<reading>_<state>, state from the value kehillah_rite_cell_<reading>:
+    0 not held, 1 base, 2 favoured by a tenet, 3 rejected, 4 not held but open to this character."""
+    values += ["", "# Rite readings tooltip: each cell of the grid of ways (character scope, 2026-12-21)."]
+    words = {0: "", 1: " #weak Held#!", 2: " #P Favoured#!", 3: " #N Rejected#!", 4: " #V Open to you#!"}
+    for m in FAMILY:
+        values += [f"kehillah_rite_cell_{m} = {{", "\tvalue = 0",
+                   f"\tif = {{ limit = {{ rite ?= {{ kehillah_reading_doctrine_caps_{m}_trigger = yes }} }} value = 3 }}",
+                   f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_rite_reading_favoured_{m}_trigger = yes }} }} value = 2 }}",
+                   f"\telse_if = {{ limit = {{ rite ?= {{ kehillah_rite_reading_base_{m}_trigger = yes }} }} value = 1 }}",
+                   f"\telse_if = {{ limit = {{ {known_trigger(m)} }} value = 4 }}", "}"]
+        loc += [f' kehillah_rite_cell_{m}_{s}:0 "[kehillah_reading_{m}|E]{w}"' for s, w in words.items()]
+    loc += [f' KEHILLAH_LIB_WAY_{way.upper()}:0 "{link}"' for way, link in FAMILY_LINK.items()]
     loc += [' KEHILLAH_LIB_RITE_READINGS:0 "Readings of [GetPlayer.GetRite.GetNameNoTooltip]"',
-            ' KEHILLAH_LIB_RITE_READINGS_TT:0 "Open to every member of the rite."',
-            ' KEHILLAH_LIB_RITE_READINGS_GENRE:0 "#weak Genre#!"',
-            ' KEHILLAH_LIB_RITE_READINGS_BASE:0 "#weak Base#!"',
-            ' KEHILLAH_LIB_RITE_READINGS_FAVOURED:0 "#weak Favoured by a tenet#!"',
-            ' KEHILLAH_LIB_RITE_READINGS_PARSHANUT:0 "[kehillah_parshanut|E]"',
-            ' KEHILLAH_LIB_RITE_READINGS_TALMUDICS:0 "[kehillah_talmudics|E]"',
-            ' KEHILLAH_LIB_RITE_READINGS_MACHSHAVAH:0 "[kehillah_machshavah|E]"',
-            ' KEHILLAH_LIB_RITE_READINGS_REJECTS:0 "#N Rejected:#! [kehillah_reading_midrash|E], [kehillah_reading_aggadah|E]"',
+            ' KEHILLAH_LIB_RITE_READINGS_TT:0 "What the rite holds is open to every member of it."',
+            ' KEHILLAH_LIB_WAY_HEAD:0 "#weak Way#!"', ' KEHILLAH_LIB_WAY_SCRIPTURE:0 "#weak On Scripture#!"',
+            ' KEHILLAH_LIB_WAY_TALMUD:0 "#weak On the Talmud#!"', ' KEHILLAH_LIB_WAY_THOUGHT:0 "#weak On books of thought#!"',
+            ' KEHILLAH_LIB_WAY_NONE:0 "#weak –#!"',
             ' KEHILLAH_LIB_RITE_READINGS_OTHERS:0 "Learn any other [kehillah_reading|E] from a book, a teacher or a tenet of your own."']
 
 
@@ -576,7 +583,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     # Daniel approved the mock-up ("Kehillah library redesign mock-up", artboard 2).
     # One code per display slot, character scope, read by the GUI with integer maths:
     #   family * 100000 + core * 10000 + state * 1000 + depth * 100 + frontier * 10 + received
-    # family 1-5 (FAMILY_INDEX), core 1 on a core text for this reader, state 1 open,
+    # family 1-6 (FAMILY_INDEX), core 1 on a core text for this reader, state 1 open,
     # 2 mastered, 3 learned in another rite, 4 closed to you; depth, frontier (the rite's
     # deepest) and received (the deepest a rebbe taught him) 0-5, on a core text only.
     # The marks strip frame is (family - 1) * 4 + state; the pips frame depth * 6 + frontier + 1
@@ -681,7 +688,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     depth_word = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
     for method, (number, label) in methods.items():
         name = SHORT_NAME[method]
-        fam = FAMILY_NAME[FAMILY[method]]
+        fam = FAMILY_LINK[FAMILY[method]]
         # Plain names: mastered brightest, open plain, another rite's grey italic, closed grey.
         loc += [f' kehillah_reading_plain_{number * 10 + 1}:0 "{name}"',
                 f' kehillah_reading_plain_{number * 10 + 2}:0 "#high {name}#!"',
@@ -818,13 +825,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     for state, label in enumerate(STATE_NAME):
         loc += [f' kehillah_reading_state_name_{state}:0 "{label}"']
     # Family icons: one tooltip per slot code (reading x state).
-    about = {
-        "analysis": "A reading of analysis: what the text says, and why it says it.",
-        "law": "A reading of law and disputation: what the text requires, and how to defend it.",
-        "preaching": "A reading of preaching and teaching: what the text asks of the heart.",
-        "exposition": "A reading of exposition: Scripture opened verse by verse through the sages' midrash.",
-        "esoteric": "An esoteric reading: the hidden order beneath the words, kept for the few.",
-    }
+    about = about_short
     status = {1: "#weak open to study#!", 2: "#P mastered#!", 3: "#weak #I mastered, rejected by your present rite#!#!", 4: "#N unknown to you#!"}
     # 2026-12-11: help lines link the reading concepts (common/game_concepts/kehillah_reading_concepts.txt).
     help_line = {1: "A master who knows this reading, or a commentary written in it, helps most. See [kehillah_reading|E].",
@@ -834,7 +835,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
     for method, (number, label) in methods.items():
         fmt = FAMILY_FORMAT[FAMILY[method]]
         for state in (1, 2, 3, 4):
-            loc += [f' kehillah_reading_icon_tt_{number * 10 + state}:0 "#{fmt} {FAMILY_NAME[FAMILY[method]]}#! · {label}, {status[state]}\\n{about[FAMILY[method]]}\\n#weak {help_line[state]}#!"']
+            loc += [f' kehillah_reading_icon_tt_{number * 10 + state}:0 "{FAMILY_LINK[FAMILY[method]]} · {label}, {status[state]}\\n{about[FAMILY[method]]}\\n#weak {help_line[state]}#!"']
     loc += [' kehillah_reading_icon_tt_0:0 ""', ' kehillah_reading_name_0:0 ""']
     write_rite_panel(values, loc)
     loc += [
@@ -843,7 +844,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
             ' KEHILLAH_LIB_READINGS_NONE_TT:0 "This work offers no [kehillah_reading|E] you can study yet. A reading opens when your rite [kehillah_reading_recognized|E] it, when you hold a tenet that favours it, or when you have learned it from a book or a teacher, and when this book has enough [kehillah_book_standing|E] in your rite to carry it."',
             ' KEHILLAH_LIB_READING_FRACTION_TT:0 "Readings of this work you have mastered, of those open to you."']
     loc += [' KEHILLAH_LIB_ROW_READINGS:0 "Readings"',
-            ' KEHILLAH_LIB_ROW_READINGS_TT:0 "The ways this work can be read: #color_light_blue Analysis#!, #color_light_red Law#!, #color_goldy_yellow Preaching#!, #color_green Exposition#!, #color_porple Esoteric#!. A check marks one you have mastered. A grey name is not open to you yet. Hover a name for its reading. See [kehillah_reading|E]."']
+            ' KEHILLAH_LIB_ROW_READINGS_TT:0 "The ways this work can be read: ' + ', '.join(FAMILY_LINK.values()) + '. A check marks one you have mastered. A grey name is not open to you yet. Hover a name for its reading. See [kehillah_reading|E]."']
 
     write_debug_window(methods, carry, ids, values, effects, loc)
     # 2026-12-14 study rework, stage 2: the Read event (scripts/kehillah_reading_read.py).
