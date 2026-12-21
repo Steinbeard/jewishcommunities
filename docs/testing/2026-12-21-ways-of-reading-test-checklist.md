@@ -207,3 +207,10 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] A judge with Learning 20 or more and no study of the topic: the learned argument stands near 50%, not 90%.
 - [ ] The same judge with Pesak or Iyyun at Expert on the topic: the citation adds about 16 for that depth.
 - [ ] No chance above 90%, with or without a citation.
+
+## Fix 4. Odds tooltips
+- [ ] **eye** Argument options: three outcomes with chances that add to 100, factors beneath with points, none in prose.
+- [ ] **eye** Citation options: "Studied Iyyun IV on ... in Talmud Bavli: ..." with a link on the reading, the depth,
+      the topic and the volume. The points add up to the chance shown.
+- [ ] Hover a depth (IV): its name and place among the five.
+- [ ] After a middling argument the ruling screen says "argued it passably".

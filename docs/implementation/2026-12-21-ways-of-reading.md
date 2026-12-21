@@ -139,6 +139,8 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 25. Traditional citations still add a little Stability when the argument holds.
 26. Learning counts once, in the argument, and no longer again in the citation. The same +10 limit holds for Diplomacy and Stewardship.
 27. The points in item 3 are starting values. All sit in `kehillah_din_argument_values.txt` and `kehillah_bet_din_sources_values.txt`.
+28. The middling outcome is real, not only shown: 40% of what does not persuade, at half weight.
+29. When the Mishnah is the volume a judge knows best, the line says it counts one depth lower.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -172,6 +174,15 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
   depth in the law of the case (0-20), 3, 6 or 9 for the best commentary read, and 3 for a Traditional ruling.
 - The total stops at 90 and never falls below 10. A judge of Learning 25 with no study of the topic holds a
   learned argument half the time; with the topic at Expert and a large commentary, he reaches the ceiling.
+
+**4. Odds tooltips.** Each option of the argument and citation screens now shows vanilla's list of outcomes:
+"It persuades the court", "A middling argument", "It fails", each with its chance. What raises the chance stands
+under the first, one line each with its points; what lowers it, or is missing, under the last. Readings, depths,
+topics, books, traits and styles are links. The two sums add up to the chance shown.
+- The middling outcome is new, after Daniel's sketch. Of what does not persuade, four parts in ten are middling.
+  A middling argument weighs 10 (one that persuades 20, one that fails 2). Its source earns no citation, and its
+  style pays nothing.
+- One set of effects in `kehillah_din_argument_effects.txt` serves all 114 cases, where each case had its own copy.
 
 ## Old saves
 

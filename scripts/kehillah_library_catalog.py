@@ -3824,6 +3824,13 @@ CITE_WEAKER_WORKS = {"work_mishnah"}
 CITE_TOPIC_VALUES = ROOT / "common/script_values/kehillah_din_topic_generated_values.txt"
 
 
+def code_test(f, w):
+    """The trigger by which a book counts as a code of law, "" when it always does, None when it never does."""
+    if authored(w):
+        return f"global_var:kehillah_wk_{f}_form ?= flag:law"
+    return "" if w.get("form") == "code" and work_topics(f, w) else None
+
+
 def write_topic_depth(order, works):
     """How well a judge knows the law of the case (docs/spec/2026-12-20-ways-of-reading-addendum.md, 12).
 
@@ -3851,7 +3858,7 @@ def write_topic_depth(order, works):
             "kehillah_din_code_pesak_value = {", "\tvalue = 0"]
     for f in order:
         w = works[f]
-        code = f"global_var:kehillah_wk_{f}_form ?= flag:law" if authored(w) else "" if w.get("form") == "code" and work_topics(f, w) else None
+        code = code_test(f, w)
         if code is not None:
             out.append(f"\tif = {{ limit = {{ {covers_cond(f, w)} {code} }} min = 1 if = {{ limit = {{ kehillah_lib_standing_{f} >= 8 }} min = 2 }} }}")
     out.append("}")
@@ -4006,7 +4013,7 @@ def write_citation_files(order, works):
     citeable = [f for f in order if citable(f, works[f])]
     eff += dispatch("kehillah_din_cite_log_dispatch_effect",
                     "Scope: the Bet Din activity. Logs that $JUDGE$ cited the work ($SOURCE$) "
-                    "and whether the argument held ($RESULT$ = held or failed).",
+                    "and whether the argument held ($RESULT$ = held, middling or failed).",
                     "add_activity_log_entry = {{ key = kehillah_din_cite_log_$RESULT$_{k} tags = {{ completed }} "
                     "show_in_conclusion = yes character = $JUDGE$ }}", citeable)
     eff += dispatch("kehillah_din_cite_host_standing_dispatch_effect",
@@ -4018,8 +4025,12 @@ def write_citation_files(order, works):
         name = f"$kehillah_lib_name_{f}$"
         log += [f' kehillah_din_cite_log_held_{f}_title:0 "Cited: {name}"',
                 f' kehillah_din_cite_log_held_{f}:0 "[CHARACTER.GetTitledFirstName] cited {name}, and the argument held."',
+                f' kehillah_din_cite_log_middling_{f}_title:0 "Cited: {name}"',
+                f' kehillah_din_cite_log_middling_{f}:0 "[CHARACTER.GetTitledFirstName] cited {name}. The argument was a middling one."',
                 f' kehillah_din_cite_log_failed_{f}_title:0 "Cited: {name}"',
                 f' kehillah_din_cite_log_failed_{f}:0 "[CHARACTER.GetTitledFirstName] cited {name}, but the argument did not hold."']
+    log += [f' kehillah_din_link_{f}:0 "#tooltip:kehillah_lib_tt_{f} #L $kehillah_lib_name_{f}$#!#!"' for f in order]
+    log += [' kehillah_din_link_mishnah_lower:0 "$kehillah_din_link_work_mishnah$, counted one depth lower"']
     write(CITE_LOG_LOC, log)
     glossable = [f for f in order if not authored(works[f]) and work_orders(f, works[f])]
     eff += ["", "# Scope: the author of a Talmudics gloss. The book covers the order of the",
@@ -4050,6 +4061,14 @@ def write_citation_files(order, works):
     eff.append("}")
     eff += case_effect_lines()
     eff += way_pick_lines(works)
+    eff += ["", "# Scope: the citing judge, in a hidden block, with the case's topics saved. The code that settles",
+            "# the case for him (kehillah_din_code_pesak_value): one that is Authoritative in his rite before others.",
+            "kehillah_din_find_code_effect = {", "\tremove_variable = kehillah_din_show_code_work"]
+    for f in order:
+        code = code_test(f, works[f])
+        if code is not None:
+            eff.append(f"\tif = {{ limit = {{ {covers_cond(f, works[f])} {code} OR = {{ NOT = {{ has_variable = kehillah_din_show_code_work }} kehillah_lib_standing_{f} >= 8 }} }} set_variable = {{ name = kehillah_din_show_code_work value = flag:{f} }} }}")
+    eff.append("}")
     eff += bench_effect_lines(order, works)
     write(CITE_EFFECTS, eff)
 
@@ -4057,13 +4076,28 @@ def write_citation_files(order, works):
     kinds = [("Grounded", "kehillah_din_cite_grounded"), ("Innovative", "kehillah_din_cite_innovative"),
              ("Conciliatory", "kehillah_din_cite_conciliatory")]
     kinds += [(f"BenchWork{n}", f"kehillah_din_bench_work_{n}") for n in range(1, BENCH_SLOTS + 1)]
+    glosses = [f for f in order if authored(works[f]) or commentary_targets(works[f], works)]
+    # 2026-12-21: every book the court names is a tooltip link (kehillah_din_link_<work>).
+    for slot in ("Grounded", "Innovative", "Conciliatory"):
+        loc += [f"KehillahDinCom{slot} = {{", "\ttype = character"]
+        loc += [f"\ttext = {{ trigger = {{ var:kehillah_din_show_{slot.lower()}_com_work ?= flag:{f} }} localization_key = kehillah_din_link_{f} }}" for f in glosses]
+        loc += ["\ttext = { fallback = yes localization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK }", "}"]
+    loc += ["KehillahDinCodeBook = {", "\ttype = character"]
+    loc += [f"\ttext = {{ trigger = {{ var:kehillah_din_show_code_work ?= flag:{f} }} localization_key = kehillah_din_link_{f} }}" for f in order if code_test(f, works[f]) is not None]
+    loc += ["\ttext = { fallback = yes localization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK }", "}"]
+    # The volume in which he knows the law of the case best. The Mishnah when no volume of either Talmud is as deep.
+    for m in ("pesak", "iyyun", "aggadah"):
+        loc += [f"KehillahDinVolume{m.capitalize()} = {{", "\ttype = character"]
+        loc += [f"\ttext = {{ trigger = {{ kehillah_din_in_order_trigger = {{ ORDER = {o} }} kehillah_reading_{f}_{m}_depth >= 1 kehillah_reading_{f}_{m}_depth = kehillah_din_topic_{m}_value }} localization_key = kehillah_din_link_{f} }}"
+                for o in SEDARIM for f in (f"work_bavli_{o}", f"work_yerushalmi_{o}") if f in works]
+        loc += ["\ttext = { fallback = yes localization_key = kehillah_din_link_mishnah_lower }", "}"]
     for kind, var in kinds:
         loc += [f"KehillahDin{kind} = {{" if kind.startswith("Bench") else f"KehillahDinCite{kind} = {{",
                 "\ttype = character"]
         for f in order:
             loc += ["\ttext = {", "\t\ttrigger = {",
                     f"\t\t\tinvolved_activity ?= {{ var:{var} ?= flag:{f} }}",
-                    "\t\t}", f"\t\tlocalization_key = kehillah_lib_name_{f}", "\t}"]
+                    "\t\t}", f"\t\tlocalization_key = kehillah_din_link_{f}", "\t}"]
         loc += ["\ttext = {", "\t\tfallback = yes", "\t\tlocalization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK", "\t}", "}"]
     write(CITE_CUSTOM_LOC, loc)
 
