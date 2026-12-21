@@ -1,0 +1,147 @@
+# Ways of reading, and the systems that read study: what was built
+
+**Status: BUILT 2026-12-21, all eleven stages of the
+[overnight build brief](../iteration/2026-12-21-overnight-build-brief.md).** xTiger shows no new error
+against the baseline taken before the work. What was seen in the game is in the
+[playtest log](../testing/2026-12-21-live-playtest-log.md); what needs a person's eye is in the
+[checklist](../testing/2026-12-21-ways-of-reading-test-checklist.md). The design is the
+[addendum](../spec/2026-12-20-ways-of-reading-addendum.md): its section 13 on writing, its section 12
+on everything else. The [walkthrough page](../study-walkthrough/index.html) tells it as a story.
+
+## Stages and commits
+
+| Stage | What | Commit |
+|---|---|---|
+| 1 | Homiletics folded into Midrash | `38d01599` |
+| 2 | Six ways of reading, and the grid | `6199a435` |
+| 3 | What opens a reading | `1b829dac` |
+| 4 | Torah Tradition; the Orit Tradition | `8bc0b26c` |
+| 6 | Topics for cases and books | `221a0997` |
+| 8 | Writing from inspirations | `2084f132` |
+| 5 | Sermons from Midrash | `461dc86f` |
+| 7 | Citations and ruling styles | `0387225e` |
+| 9 | Forbidden and discouraged reading | `cf903690` |
+| 10 | One Canon slot | `3f148b01` |
+| 11 | Favour contracts, a prototype | `2f944715` |
+
+## Where things are
+
+- **Ways and readings:** `scripts/kehillah_reading_traditions.py`. The code still says "family" where
+  the player sees "way".
+- **Topics:** `scripts/kehillah_din_topics.py` holds the table of cases and books.
+- **Inspirations and niches:** `scripts/kehillah_writing_niches.py` and `kehillah_writing_sparks.py`.
+  Files and variables still say "spark".
+- **Styles:** `common/scripted_triggers/kehillah_din_style_triggers.txt` and
+  `kehillah_din_measure_citations_effect`.
+- **Forbidden and discouraged:** `common/scripted_effects/kehillah_reading_stance_effects.txt`.
+- **Canon:** `common/religion/doctrine_types/kehillah_canon_doctrines.txt`. `kehillah_rite_canon_effect`
+  gives each rite its branch's canon every January.
+- **Regenerating:** `python scripts/kehillah_regenerate.py`, then by hand
+  `kehillah_generate_argument_panel_loc.py`, `kehillah_writing_ordinary_titles.py`,
+  `kehillah_sefer_inspiration.py`, `kehillah_make_scheme_widget.py` and
+  `kehillah_scheme_widget_sparks.py`.
+- **Do not rerun** `scripts/kehillah_rewrite_docket_arguments.py`. It was a one-off, and it still holds
+  the old citation screen.
+
+## Departures from the specs
+
+**Readings and doctrines**
+- The rite readings tooltip is replaced by the grid, not kept beside it. Its Law row shows Pesak
+  and Tradition as two lines.
+- The Orit doctrine's id is `kehillah_orit_tradition_doctrine`. It keeps the modifier, cost and
+  hostilities the Beta Israel had from the priestly doctrine. The vanilla Samaritan doctrine is
+  overridden so that the two still regard each other as evil.
+- Torah Tradition, Canon and Guarded Study doctrines cannot be learned passively by another rite.
+
+**Topics and citations**
+- There are 36 topics; the spec said about 35. I assigned topics to the works added in the catalog
+  audit. Maggid Mishneh covers every topic but tithes, impurity and sorcery.
+- The Mishnah alone is still a weaker source at court. The responsa no longer are.
+- The rule that a tradition with no Talmud cites from its own track is not built. Those judges cite
+  codes only.
+- Factor lines round, so the book's own line takes the remainder and the sum is right.
+
+**Writing**
+- Inspirations for a full niche ask that the author be deeper than every author in it. Counts of a
+  niche run across all rites.
+- A whole-Talmud commentary fills no single order's niche. The one niche "a code of the whole law"
+  holds the historical codes; the niches for one domain of law hold only custom books.
+- "Three books of that kind read" asks for fewer where the catalog has few of the kind.
+- There is no shelf bonus for a custom book the reader has not read, and a patron's money covers only
+  books the scholar has not read.
+- **100 slots remain for written books.** The brief asks for the boot cost first; see the playtest
+  log. Slots of forgotten books are still reused, though their place in the niche is remembered.
+- "Room to write" sits in the Ledger's empty card pane, not in a tab of its own.
+
+**Sermons**
+- The Diplomacy term in a sermon's strength is gone, and preaching practice now favours Midrash.
+- Law texts add a small fixed amount and get no bonus from commentaries.
+- The Samaritan Pentateuch and the Orit stand in for every part of Scripture for their own readers.
+
+**Canon**
+- The three restored doctrines sit 5 apart from their neighbours in divergence. Branches already differ
+  by far more, so the canon alone makes nobody heretical.
+- `is_shown` also accepts the faith's present branch. The game documents the list of doctrines being
+  chosen for `can_pick` only. If the list is absent, the slot will still show the present branch's
+  canons and will not follow a change made in the same window.
+
+## Assumed, for Daniel to overturn
+
+**Readings**
+1. The Kuzari's old Homiletics becomes Devotion, and it now argues for Sacred Homeland.
+2. Devotion on the Writings is open to every Rabbanite. Sod on the Prophets and the Writings is 5
+   harder than on the Torah.
+3. Iyyun on the Oral Torah is still a hard wall for Karaites and Samaritans. Defiance opens the way of
+   a book they have read, not that.
+4. Defying the rite costs what a banned book does, and each later step costs 25 Piety. AI characters
+   never do it.
+5. A discouraged step pays no Piety and costs 5 opinion, for 5 years, with teachers and scholars of the
+   rite at court.
+6. A rite that holds a tenet favouring a reading and the doctrine against it drops the doctrine in
+   January.
+7. A rite reformed to the Orit Tradition is treated as Haymanot by the library. In old saves Haymanot
+   moves to it, unless a Kohen Gadol was restored.
+
+**Rulings**
+8. A book is "little known" from Obscure up to the point where it is established. Below Obscure it
+   gives no edge.
+9. Style rewards are small, go to the community that called the court, and are paid only when the
+   argument holds: a minor gain in Stability; or a minor gain in Greatness and one chance in five of an
+   inspiration; or 10 opinion from both parties.
+10. The ruling's style is that of the first judge on the winning side whose cited argument held.
+11. An analogy uses the judge's average depth over his best four orders, less one.
+
+**Sermons**
+12. The portion's festival topics follow the calendar month: Passover in April, the festivals in June
+    and October, the High Holy Days in September.
+
+**Writing**
+13. A failed scheme keeps the inspiration.
+14. Historical authors ignore a full niche and write when their own conditions are met.
+15. Every finished book enters the Ledger. Quality decides only the manuscript and its reward.
+16. A school is founded by a historical work, or by a commentary of depth 4 or more.
+17. Written books on no core text help their readers across the whole way.
+18. Books of commandments ask for Peshat on the Torah at 3 and two books of their kind.
+
+**Canon and contracts**
+19. A restored Temple Priesthood has no canon.
+20. A Rabbinic rite with none takes the Babylonian canon, and Minhag Yerushalmi its own.
+21. The favour contracts are a sketch for judging the idea. See
+    [the proposal](../spec/2026-12-21-favour-contracts-proposal.md).
+
+## Old saves
+
+Most repairs wait for the first January after loading: Homiletics becomes Midrash, held sparks become
+inspirations, written responsa borrow topics, and rites gain Guarded Study and a Canon. Custom-book
+bonuses under the old scheme are dropped. No old save has been loaded to test this.
+
+## Left as found
+
+- 71 raw screenshots (628 MB) under `docs/testing/screenshots/2026-12-15-study-rework*` are not
+  committed. They are in the backup made before the work:
+  `C:\Users\Daniel\Documents\claude-automation\backups\jewishcommunities-pre-ways-of-reading-2026-12-21.tar.gz`.
+- `sofer-tiger-validation.tmp` went in with the checkpoint commit, as the brief asked for the whole
+  state unchanged.
+- Some script tests failed before the work and still do. None is new. The employment and
+  business-position tests rewrite a live effects file, so do not run them in the live checkout or
+  beside each other.

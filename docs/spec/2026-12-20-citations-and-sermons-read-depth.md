@@ -1,5 +1,7 @@
 # Bet Din citations and sermons read depth
 
+**Status: BUILT 2026-12-21, with departures listed in the [implementation note](../implementation/2026-12-21-ways-of-reading.md). The original status follows.**
+
 **Status: PROPOSAL, not built, 2026-12-20 (Daniel's request: "write the spec"). Revised the same
 day: topics are built first.** Daniel, on the first draft: topics are "a dependency for rebuilding
 the citation system (bet din events should be connected to a topic, and judges can cite a source on

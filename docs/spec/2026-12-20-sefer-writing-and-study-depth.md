@@ -1,5 +1,7 @@
 # Sefer writing and study depth
 
+**Status: BUILT 2026-12-21, with departures listed in the [implementation note](../implementation/2026-12-21-ways-of-reading.md). Section 13 of the [ways of reading addendum](2026-12-20-ways-of-reading-addendum.md) replaced most of it. The original status follows.**
+
 **Status: PROPOSAL, not built, 2026-12-20 (Daniel's request: "start writing spec").** Nothing here
 is in the code. **Revised 2026-12-20 by [ways of reading](2026-12-20-ways-of-reading-addendum.md):** the Homiletics row of
 the spark-form table is dropped, and a commentary written in Remez or Sod is what carries that way

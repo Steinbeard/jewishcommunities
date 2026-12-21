@@ -153,3 +153,11 @@ standing levels in the description".
 - **Old saves.** Rite doctrines are given when the game starts, so a save begun before this has
   no Canon doctrine in the faith window. The hover still names one, because it reads the
   fallback triggers.
+
+## Addendum, 2026-12-21: one slot for every branch
+
+Supersedes the removal of 2026-12-14. Scripture Alone, the Samaritan Canon and the Orit Canon are
+doctrines again, in the same slot as the three Rabbinic canons, and each branch is shown only its own.
+The standing hover names the canon for every branch. Old saves gain theirs each January. Design:
+[ways of reading addendum](2026-12-20-ways-of-reading-addendum.md), section 8. Build:
+[implementation note](../implementation/2026-12-21-ways-of-reading.md).

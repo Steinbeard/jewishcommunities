@@ -1,5 +1,7 @@
 # Ways of reading: addendum to the study rework
 
+**Status: BUILT 2026-12-21, with departures listed in the [implementation note](../implementation/2026-12-21-ways-of-reading.md). The original status follows.**
+
 **Status: PROPOSAL, not built, 2026-12-20 (Daniel: "Write the addendum").** Nothing here is in the
 code. It records a design conversation of that day, with Daniel's words where they set a decision.
 **Decisions recorded 2026-12-21 in section 12, which wins over the sections before it.** The build

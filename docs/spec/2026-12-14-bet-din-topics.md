@@ -1,5 +1,7 @@
 # Bet Din topics: what a case is about, and what a book covers
 
+**Status: BUILT 2026-12-21, with departures listed in the [implementation note](../implementation/2026-12-21-ways-of-reading.md). The original status follows.**
+
 **Status: PROPOSAL, not built, 2026-12-14 (Daniel's request).** Nothing here is in the code yet. It comes after the [study rework](2026-12-14-study-rework.md).
 
 **What it changes, once built:**

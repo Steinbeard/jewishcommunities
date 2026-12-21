@@ -1,6 +1,6 @@
 # Overnight build brief: ways of reading and the systems that read study
 
-**Status:** BRIEF for one build agent, 2026-12-21, at Daniel's request. Not started. The design it
+**Status:** BRIEF for one build agent, 2026-12-21, at Daniel's request. **Done 2026-12-21**, all eleven stages. The design it
 builds is in the documents below; this file is the order of work and the rules for the run. Record
 what was actually built in ROADMAP.md and an implementation note, not here.
 
