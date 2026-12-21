@@ -423,6 +423,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "\t\t\tevery_faith_rite = {",
                 "\t\t\t\tlimit = { is_inactive_rite = no }",
                 "\t\t\t\tkehillah_rite_study_doctrines_effect = yes",
+                "\t\t\t\tkehillah_rite_canon_effect = yes",
                 "\t\t\t\tkehillah_reading_update_rite_states_effect = { SILENT = $SILENT$ }",
                 "\t\t\t}", "\t\t}", "\t}", "}", ""]
     # 2026-12-10 live test: Minhag Ashkenaz, Sepharad and Yerushalmi are made by
@@ -439,6 +440,7 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "\t\t\t\tevery_faith_rite = {",
                 "\t\t\t\t\tlimit = { is_inactive_rite = no NOT = { has_variable = kehillah_reading_state_midrash } }",
                 "\t\t\t\t\tkehillah_rite_study_doctrines_effect = yes",
+                "\t\t\t\t\tkehillah_rite_canon_effect = yes",
                 "\t\t\t\t\tkehillah_reading_update_rite_states_effect = { SILENT = yes }",
                 "\t\t\t\t}", "\t\t\t}", "\t\t}", "\t}", "}", ""]
 

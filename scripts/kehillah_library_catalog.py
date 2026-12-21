@@ -1109,20 +1109,18 @@ def canon_view_lines(order, works):
     out = ["", "# ---- the standing hover (character scope; 2026-12-13, canon_view_lines)."]
     # 2026-12-13 (Daniel: "Minhag Ashkenaz's Rabbinic Canon doctrine sets Torah as Divine"):
     # what sets the viewer rite's canon: the Rabbinic Canon doctrine, 1 Babylonian, 2 Land of
-    # Israel, 6 Chariot; or (2026-12-14) the Torah Tradition, 3 Scripturalist, 4 Samaritan,
-    # 5 Orit (the Beta Israel); 0 none (a non-Jewish rite). The doctrine itself first; then the
-    # old fallbacks for a rite without one (a save begun before it, a dynamic rite).
+    # Israel, 6 Chariot; 3 Scripture Alone, 4 Samaritan, 5 Orit; 0 none (a non-Jewish rite, or a
+    # restored Temple Priesthood).
     out += [
         "kehillah_lib_canon_doctrine = {",
         "\tvalue = 0",
-        "\tif = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_hekhalot_doctrine } } value = 6 }",
-        "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_bavli_doctrine } } value = 1 }",
-        "\telse_if = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_yerushalmi_doctrine } } value = 2 }",
+        # 2026-12-21: every branch's canon is a doctrine in the one Canon slot, read inside its branch.
+        "\tif = { limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes rite_has_doctrine = kehillah_canon_hekhalot_doctrine } } value = 6 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_minhag_yerushalmi_trigger = yes } } value = 2 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_bavli_trigger = yes } } value = 1 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_toric_trigger = yes } } value = 3 }",
         "\telse_if = { limit = { rite ?= { kehillah_rite_samaritan_trigger = yes } } value = 4 }",
-        "\telse_if = { limit = { rite ?= { kehillah_rite_haymanot_trigger = yes } } value = 5 }",
+        "\telse_if = { limit = { rite ?= { kehillah_rite_haymanot_trigger = yes NOT = { rite_has_doctrine = temple_authority_kohanim_doctrine } } } value = 5 }",
         "}",
     ]
     own_scripture = {"samaritan_torah": 4, "haymanot_orit": 5}

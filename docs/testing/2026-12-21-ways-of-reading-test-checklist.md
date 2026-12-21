@@ -141,3 +141,17 @@ marked **eye** need you to look at the screen.
   "Rejected, open to you".
 - **eye** A step in it costs Piety and raises the cherem trait as a Banned book does.
 - **old save** After one January, every Jewish rite holds "No Restriction".
+
+## Stage 10: one Canon slot
+
+- `event kehillah_ways_debug.10` names the canon of every Jewish rite. No line may say `FAIL`.
+- **eye, least certain** Reform a Rabbinic rite. The Canon slot shows the Chariot, Babylonian and
+  Land of Israel canons only, never Scripture Alone, the Samaritan or the Orit canon.
+- **eye, least certain** In the same window change Torah Tradition to the Karaite one. The Canon slot
+  must now offer Scripture Alone. If the old canon stays selected and the reform is blocked, or if
+  Scripture Alone does not appear, the game does not re-read the slot; report which.
+- **eye** Reform a Karaite, a Malabar, a Samaritan and a Haymanot rite: each shows its own canon only.
+- **eye** Hover the standing of a book as a Karaite, a Samaritan and a Beta Israel ruler. The text
+  names Scripture Alone, the Samaritan Canon or the Orit Canon.
+- **eye** No rite has split from its faith, or been called heretical, because of its canon.
+- **old save** After one January, Karaite, Malabar, Samaritan and Haymanot rites hold their canon.
