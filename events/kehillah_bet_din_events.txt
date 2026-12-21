@@ -2969,34 +2969,31 @@ kehillah_bet_din.0099 = {
 				# a Stability deed); the visiting judges' communities lose nothing.
 				kehillah_court_failed_session_effect = yes
 			}
-			# 2026-12-21: one line for each thing the sitting did, and each line
-			# opens with its cause. Stability is lost only by a docket that fails;
-			# it is gained by the court's standing and by the cases settled. Both
-			# sizes cover the whole sitting, this option's part included.
+			# 2026-12-21: one Stability line for the whole sitting, this option's part
+			# included: what happened, then the size. Settled cases and the court's
+			# standing are its two causes.
 			if = {
 				limit = {
 					kehillah_bet_din_session_heard_any_case_trigger = yes
-					kehillah_bet_din_close_standing_stability_value < 0
+					NOT = { kehillah_bet_din_close_net_stability_value = 0 }
 				}
 				if = {
-					limit = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_adequate } }
-					custom_tooltip = kehillah_bet_din_close_standing_waiting_tt
+					limit = { NOT = { kehillah_bet_din_session_score_at_least_trigger = { THRESHOLD = kehillah_bet_din_session_threshold_adequate } } }
+					if = {
+						limit = { kehillah_bet_din_close_net_stability_value < 0 }
+						custom_tooltip = kehillah_bet_din_close_net_failed_tt
+					}
+					else = { custom_tooltip = kehillah_bet_din_close_net_failed_settled_tt }
 				}
-				else = { custom_tooltip = kehillah_bet_din_close_standing_failed_tt }
-			}
-			else_if = {
-				limit = {
-					kehillah_bet_din_session_heard_any_case_trigger = yes
-					kehillah_bet_din_close_standing_stability_value > 0
+				else_if = {
+					limit = { kehillah_bet_din_close_standing_stability_value < 0 }
+					custom_tooltip = kehillah_bet_din_close_net_waiting_tt
 				}
-				custom_tooltip = kehillah_bet_din_close_standing_term_tt
-			}
-			if = {
-				limit = {
-					kehillah_bet_din_session_heard_any_case_trigger = yes
-					NOT = { kehillah_bet_din_close_settled_stability_value = 0 }
+				else_if = {
+					limit = { kehillah_bet_din_close_standing_stability_value > 0 }
+					custom_tooltip = kehillah_bet_din_close_net_respect_tt
 				}
-				custom_tooltip = kehillah_bet_din_close_settled_term_tt
+				else = { custom_tooltip = kehillah_bet_din_close_net_settled_tt }
 			}
 
 			if = {
@@ -3005,7 +3002,6 @@ kehillah_bet_din.0099 = {
 				# summary line, not an opinion and three gains per attendee.
 				hidden_effect = { kehillah_bet_din_reward_attendees_effect = yes }
 				custom_tooltip = kehillah_bet_din_attendee_reward_tt
-				custom_tooltip = kehillah_bet_din_attendee_judges_tt
 			}
 
 			# Tier-independent: the co-judges sat on the panel whether the
