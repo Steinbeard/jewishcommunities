@@ -1,8 +1,18 @@
 # Roadmap
 
-**Ways of reading 2026-12-20, PROPOSAL, not built.** [Addendum to the study rework](docs/spec/2026-12-20-ways-of-reading-addendum.md): six ways of reading named by where they are read, Homiletics folded into Midrash, a tenet as the bridge to Remez and Sod, forbidden and discouraged study, the Halakha Authority group renamed Torah Tradition with an Orit Tradition doctrine for the Beta Israel, and one Canon slot for every branch. Its stages 1 to 4 need no further decision; seven questions are open.
+**Ways of reading 2026-12-21, BUILT, all eleven stages; xTiger shows no new error; one automated live pass done.** This replaces the two 2026-12-20 proposals that stood here (ways of reading; citations and sermons read depth). Start with [what was built, and what was assumed](docs/implementation/2026-12-21-ways-of-reading.md), then the [checklist](docs/testing/2026-12-21-ways-of-reading-test-checklist.md), which opens with the least certain checks. [Playtest log](docs/testing/2026-12-21-live-playtest-log.md); [walkthrough](docs/study-walkthrough/index.html). In the order built:
 
-**Citations and sermons read depth 2026-12-20, PROPOSAL, not built.** [Bet Din topics](docs/spec/2026-12-14-bet-din-topics.md) are built first (Daniel, 2026-12-20). Then a judge's Pesak and Iyyun depth on the case's topic would strengthen his citations, and a preacher's depth on the Torah, Nevi'im or Ketuvim would set a sermon's base reward; commentaries count by size, codes cite stronger on a case's primary topic, and sermons take topics lightly. Three questions are open for Daniel, besides the topics proposal's own. Sefarim writing has [its own proposal](docs/spec/2026-12-20-sefer-writing-and-study-depth.md), also not built: a spark from a core text takes that track as its subject and its tier follows the author's depth against the rite's frontier; the author chooses subject, topics and title; written books get a form, a size and topics like catalog books; historical works stay, claimed only by a book on the same text and reading. Five questions are open there. See [the spec](docs/spec/2026-12-20-citations-and-sermons-read-depth.md).
+- **2026-12-21, stage 1, Homiletics folded into Midrash.** The Prophets and the Writings offer Midrash and Sod; old depths carry over. *Live: debug event passes; old saves untested.*
+- **2026-12-21, stage 2, six ways of reading.** Every reading belongs to a way, named by where it is read, with its own color and shape and a grid on the subject line. *Live: numbers and library windows seen; grid's look needs a person.*
+- **2026-12-21, stage 3, what opens a reading.** A tenet opens Remez and Sod to a scholar; commentaries no longer do. *Live: debug event passes.*
+- **2026-12-21, stage 4, Torah Tradition.** Renamed from Halakha Authority, with an Orit Tradition for the Beta Israel. *Live: debug event and rite window seen; no Haymanot game played.*
+- **2026-12-21, stage 6, topics for cases and books.** 36 topics; a case names what it turns on, and only a book that treats it can be cited. *Live: seen in two sittings.*
+- **2026-12-21, stage 8, writing from inspirations.** Up to six inspirations, each with a checklist, a niche of three places, and titles to choose from. *Live: Inspirations tab and debug route seen; the real scheme's ending untested.*
+- **2026-12-21, stage 5, sermons from Midrash.** The preacher's depth on the sermon's own text sets its base reward. *Live: values and all four screens seen.*
+- **2026-12-21, stage 7, citations and ruling styles.** Traditional, innovative and conciliatory rulings, each resting on the judge's own study. *Live: seen in two sittings; no conciliatory ruling played.*
+- **2026-12-21, stage 9, forbidden and discouraged reading.** Guarded Study doctrines, and defying the rite at a cost. *Live: debug event and doctrine list seen; Synod motions untested.*
+- **2026-12-21, stage 10, one Canon slot.** Every branch has its canon in one slot, which follows Torah Tradition. *Live: seen for a Rabbinic rite and a change to Scripturalist.*
+- **2026-12-21, stage 11, favor contracts, a prototype.** Three console-only contract chains that can end in a favor owed. For judging the idea. *Live: all three played to an ending.*
 
 **Pioneer completion and teaching schools 2026-12-18, source built; live check pending.** A new frontier is celebrated in the study result itself. A vacant discipline receives a Great Work commentary Spark automatically; a held Spark can only be replaced by choice. The old delayed event is no longer scheduled. Three distinct students reaching the pioneered depth under a Rosh Yeshiva can establish a school without publication. [Details and probe](docs/implementation/2026-12-18-pioneer-completion.md).
 
@@ -561,6 +571,18 @@ Minhag Bavel). 1066 not yet checked.
 - To verify: new 1066 game, pass 18 September; Sura or Pumbedita heads Bavel.
 
 ## Near-term TODO
+
+**Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
+from the two 2026-12-20 proposals is left to build.
+- **Play** the eight checks at the top of [the checklist](docs/testing/2026-12-21-ways-of-reading-test-checklist.md);
+  an old save comes first.
+- **Decide** whether depth should still help a judge with Learning above 30. Every citation of his
+  already stands at the limit of 95.
+- **Decide** whether a docket is too easy to fail: both test sittings did, under rules older than this work.
+- **Judge** the [favor contracts](docs/spec/2026-12-21-favour-contracts-proposal.md): build them out, or drop them.
+- **Overturn** any of the 21 assumptions in [the implementation note](docs/implementation/2026-12-21-ways-of-reading.md).
+- **Older faults seen in the pass**, not fixed: listed under "Errors that were there before" in the
+  [playtest log](docs/testing/2026-12-21-live-playtest-log.md).
 
 **Samaritan priestly succession and Jewish cleric names: BUILT 2026-11-25 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **The bug:** vanilla's Samaritan High Priest passed his office to a non-Kohen court cleric. The 2026-11-15 Kohen-only filter never reached him, because Samaritans hold no clerical election.

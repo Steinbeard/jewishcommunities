@@ -1,12 +1,29 @@
 # Ways of reading: live-test checklist
 
-**Status: BUILDING, 2026-12-21.** One section per stage of the
-[overnight build brief](../iteration/2026-12-21-overnight-build-brief.md). Nothing here has been
-checked in the game unless a line says so.
+**Status: READY, 2026-12-21.** One section per stage of the
+[overnight build brief](../iteration/2026-12-21-overnight-build-brief.md). Lines marked **seen** passed
+in the [playtest](2026-12-21-live-playtest-log.md); the rest have not been checked in the game.
 
 How to use it: load a game as the Kehillah of Worms, open the console, and type the event named in
 each section. The lines it writes to `debug.log` start with `WAYS` and the stage number. The checks
 marked **eye** need you to look at the screen.
+
+## Start here: the least certain checks
+
+In this order. Each is explained in its stage's section below.
+
+1. **An old save** (stages 1, 8, 9, 10). Load one from before 2026-12-21 and let one January pass.
+   Homiletics becomes Midrash, held sparks become inspirations, and every rite gains a Guarded Study
+   doctrine and a Canon. No old save has been loaded.
+2. **Finish a commentary through the real scheme** (stage 8). The three titles, the manuscript's name
+   and the Ledger entry. Only the debug route has been run.
+3. **An AI author takes a niche you were working on** (stage 8).
+4. **A Synod's motions on Guarded Study** (stage 9).
+5. **A Karaite, Samaritan or Beta Israel player** (stages 4, 5, 9, 10): the canon slot, the standing
+   text, sermons by Peshat, and defying the rite.
+6. **Guarded Study against the tenets** (stage 9): each greys the other in the rite window.
+7. **Tell a story of the sages in court** (stage 7), after studying Aggadah in the Talmud.
+8. **The favour contracts** (stage 11): whether the choices are good ones.
 
 ## Stage 1: Homiletics folded into Midrash
 
@@ -49,7 +66,8 @@ marked **eye** need you to look at the screen.
 
 - `event kehillah_ways_debug.4`: every line should say `ok`.
 - **eye** Open your faith. The doctrine that was "Halakha Authority" is now "Torah Tradition", and
-  yours reads "Rabbinic (Written and Oral Torah)". Check that this long name fits its box.
+  yours reads "Rabbinic (Written and Oral Torah)". The long name fits its box in the
+  rite window (**seen**).
 - **eye** Haymanot shows "Orit Tradition" with the book icon, and its head of faith can be elected
   from men who are not Kohanim.
 - **eye** Samaritans still regard the Beta Israel as evil, and the reverse, as before.
@@ -62,7 +80,7 @@ marked **eye** need you to look at the screen.
   offices and the kingdom), and no line may say `FAIL`. Check afterwards that your own books are all
   still marked as read.
 - **eye** Open a case in a Bet Din. The text ends "The case turns on ...", naming one or two topics,
-  each with a tooltip that says where the Talmud treats it.
+  each with a tooltip that says where the Talmud treats it. **Seen**, but not the tooltips.
 - **eye** On a tax case with only the Talmud read, the citation options are grey and the tooltip names
   the topic.
 - **eye** Hover the reward line of the Rif or the Responsa of the Maharam in the library. The study
@@ -77,8 +95,8 @@ marked **eye** need you to look at the screen.
 - `event kehillah_writing_debug.3` gives six ideas as an AI scholar would find them and lists every
   place, with what each still needs. `kehillah_writing_debug.2` only lists.
 - **eye** Learning window, Inspirations tab: up to six cards, two for each discipline, each with a
-  short checklist, a Write button that is only live when the list is done, and Set Aside. This tab is
-  the least certain part of the stage: the cards are drawn from a list, which nothing has tested live.
+  short checklist, a Write button that is only live when the list is done, and Set Aside. **Seen**,
+  except Set Aside and pressing Write.
 - **eye** Finish a commentary. The title event offers three titles that read well and are not the same
   book name twice. The manuscript in your inventory takes the one you chose, and so does the Ledger.
 - **eye** A title on a pattern reads "Minhat Meir", with "The Offering of Meir" beside it.
@@ -108,10 +126,11 @@ marked **eye** need you to look at the screen.
 - `event kehillah_ways_debug.7` on a Rabbanite who has read some Talmud. For six cases it logs what
   he could cite in each style, how he comes to it, his depth and the chance it holds. Case 20 (taxes)
   must show Pesak 0 and Iyyun 0, "Innovative by analogy" if he has gone deeper in Iyyun anywhere, and
-  Traditional only if he has read a code. More depth must always mean a higher chance.
+  Traditional only if he has read a code. More depth means a higher chance until
+  the limit of 95, which a judge with Learning above 30 reaches with any book.
 - **eye** The citation screen now has up to four choices: a traditional source, an innovative one,
-  a story of the sages, and none. The last two of the three are grey, with a reason, when you have not
-  studied Iyyun or Aggadah.
+  a story of the sages, and none. Each of the first three is grey, with a reason, when you have no source for
+  it. **Seen** for the traditional and the story; hover the reason on the innovative one.
 - **eye** Hover a citation. There is one line for each cause (your argument, the book, your own
   study, a commentary, the style), and the lines add up to the chance shown, unless the line about
   the limit appears.
@@ -145,11 +164,11 @@ marked **eye** need you to look at the screen.
 ## Stage 10: one Canon slot
 
 - `event kehillah_ways_debug.10` names the canon of every Jewish rite. No line may say `FAIL`.
-- **eye, least certain** Reform a Rabbinic rite. The Canon slot shows the Chariot, Babylonian and
+- **seen** Reform a Rabbinic rite. The Canon slot shows the Chariot, Babylonian and
   Land of Israel canons only, never Scripture Alone, the Samaritan or the Orit canon.
-- **eye, least certain** In the same window change Torah Tradition to the Karaite one. The Canon slot
-  must now offer Scripture Alone. If the old canon stays selected and the reform is blocked, or if
-  Scripture Alone does not appear, the game does not re-read the slot; report which.
+- **seen** In the same window change Torah Tradition to the Karaite one. The Canon slot
+  must now offer Scripture Alone. The old canon stays selected and blocks the rite
+  until you pick the new one.
 - **eye** Reform a Karaite, a Malabar, a Samaritan and a Haymanot rite: each shows its own canon only.
 - **eye** Hover the standing of a book as a Karaite, a Samaritan and a Beta Israel ruler. The text
   names Scripture Alone, the Samaritan Canon or the Orit Canon.
@@ -161,7 +180,7 @@ marked **eye** need you to look at the screen.
 - `event kehillah_favour_debug.1` (the Scholar), `.2` (the Courtier), `.3` (the Merchant), on a
   Kehillah's leader. Each casts its people from the two households and starts a real contract; the
   first event comes a day later, and the last about seven weeks after that. `FAVOUR <n> UNRUN` means
-  there was nobody to cast. They cannot start any other way.
+  there was nobody to cast, or that another chain is still open: run one at a time. They cannot start any other way.
 - **eye** Judge the choices more than the numbers: in each chain, were there two options you wanted?
 - **eye** The last event offers the favour (a hook on the patron) beside another use for it.
 - **eye** The contract closes with the native message, and nothing is left in the Contracts list.

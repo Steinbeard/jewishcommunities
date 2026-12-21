@@ -57,3 +57,9 @@ bring these chains in as rare offers, at most one open at a time, cast from peop
 1. In each chain, were there two options you wanted?
 2. Should the patron's favor be a hook, or something softer that he may refuse?
 3. Should contracts like these come by letter, or only from people you have dealt with?
+
+## Seen in the game, 2026-12-21
+
+All three chains were played to an ending. Limits of the prototype: a leader can hold one chain at a time,
+and the debug cast takes any patron, so the Merchant's Rhine boat may be asked for by a leader in Spain. A
+real version should choose a patron nearby.

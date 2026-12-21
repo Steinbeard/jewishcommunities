@@ -81,9 +81,9 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 **Canon**
 - The three restored doctrines sit 5 apart from their neighbours in divergence. Branches already differ
   by far more, so the canon alone makes nobody heretical.
-- `is_shown` also accepts the faith's present branch. The game documents the list of doctrines being
-  chosen for `can_pick` only. If the list is absent, the slot will still show the present branch's
-  canons and will not follow a change made in the same window.
+- `is_shown` also accepts the faith's present branch. In the game the slot follows
+  a change of Torah Tradition made in the same window: the new branch's canon appears, the old one goes
+  grey, and the player must pick the new one before the rite can be created.
 
 ## Assumed, for Daniel to overturn
 
@@ -123,6 +123,10 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 17. Written books on no core text help their readers across the whole way.
 18. Books of commandments ask for Peshat on the Torah at 3 and two books of their kind.
 
+**Found in play, for a decision**
+- The chance that a citation holds follows the formula as given and stops at 95. A judge with Learning
+  above 30 is there with any book, so his depth adds nothing.
+
 **Canon and contracts**
 19. A restored Temple Priesthood has no canon.
 20. A Rabbinic rite with none takes the Babylonian canon, and Minhag Yerushalmi its own.
@@ -134,6 +138,15 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 Most repairs wait for the first January after loading: Homiletics becomes Midrash, held sparks become
 inspirations, written responsa borrow topics, and rites gain Guarded Study and a Canon. Custom-book
 bonuses under the old scheme are dropped. No old save has been loaded to test this.
+
+## Learned about the engine
+
+- Accepting a task contract starts a new chain, and saved scopes do not follow. Keep people as
+  variables on the contract.
+- In `debug_log`, `ROOT.Char` prints blank; use `THIS.Char`.
+- A failed `custom_description` prints `NOT_<key>`. Give every such key a `NOT_` text; xTiger does not
+  notice one that is missing.
+- A greyed option needs `show_as_unavailable`, or a failed trigger hides it.
 
 ## Left as found
 
