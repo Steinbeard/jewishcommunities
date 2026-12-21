@@ -2,6 +2,8 @@
 
 **Status: PROPOSAL, not built, 2026-12-20 (Daniel: "Write the addendum").** Nothing here is in the
 code. It records a design conversation of that day, with Daniel's words where they set a decision.
+**Decisions recorded 2026-12-21 in section 12, which wins over the sections before it.** The build
+order is in [the overnight build brief](../iteration/2026-12-21-overnight-build-brief.md).
 
 It is a dated addendum to [the study rework](2026-12-14-study-rework.md) (approved, mostly built)
 and to [reading traditions](2026-12-10-reading-traditions.md). In content it supersedes:
@@ -318,6 +320,98 @@ Each stage ends xTiger-clean, with a debug event and a live-test checklist.
 
 Stages 1 to 4 need no further decision. Topics, citations and writing keep their own build orders
 in their own proposals.
+
+## 12. Decisions, 2026-12-21 (Daniel's review)
+
+These settle the open questions above and several in the
+[citations and sermons](2026-12-20-citations-and-sermons-read-depth.md) and
+[sefer writing](2026-12-20-sefer-writing-and-study-depth.md) proposals. Where they differ from
+those documents, this section wins. Items marked *assumed* are recommendations Daniel did not
+object to; the rest he approved in words.
+
+### Ways of reading
+
+- **Ketuvim:** Peshat, Midrash, Devotion, Sod. Nothing is dropped beyond Homiletics.
+- **Nevi'im:** Peshat, Remez, Midrash, Sod. *Assumed*; Daniel asked whether it should get a fourth.
+- **Remez and Sod on Scripture** open by tenet, by a teacher, or by a commentary written in that
+  way. No chance crossover ("I think that works").
+- **Covenant Community favours Aggadah** ("keeps it consistent with other tenets").
+- **The Kuzari** teaches Devotion, argues for Sacred Homeland (`tenet_kehillah_avelei_tziyon`) and
+  Covenant Community, and argues against Reasoned Theology.
+- **"Scripturalist (Scripture Alone)"** is the name of the renamed Toraic doctrine.
+- **The craft bonus is removed entirely,** chance and speed. Commentaries count through their own
+  sized bonuses, which stack.
+
+### What each genre is for
+
+| Genre | Texts | Arena |
+|---|---|---|
+| Talmudics | the Mishnah and Talmud | the court: rulings |
+| Parshanut | Scripture | the pulpit: sermons |
+| Machshavah | books of thought | argument: disputations and tenets |
+
+Daniel: "the division of what each genre is useful for is smart." So **a sermon draws on Scripture
+only**: Aggadah no longer counts toward sermon depth. The Machshavah row is a direction, not a
+build item; the disputation code has not been traced. Parshanut keeps its existing track rewards.
+
+### Citations and rulings
+
+- **The formula.** Does the citation hold: 15 + 3 x standing + 2 x (Learning - 10) + 12 x depth
+  (0 to 3) + commentaries by size, kept between 10 and 95. Standing was 8 per step, then 5 in the
+  proposal. Daniel: "maybe standing should be less (3 per level?) and depth should be more."
+- **Knowing the topic lets a judge rule on it directly, through Iyyun or through Pesak.** Daniel:
+  "knowing the topic should always let you rule on it directly instead of needing an analogy even
+  with iyyun." The way decides the ruling's style, not whether he may rule.
+- **Three styles,** shown beside the ruling's strength:
+
+  | Style | From | Pays |
+  |---|---|---|
+  | Traditional | Pesak | Stability; +10 to hold (starting value) |
+  | Innovative | Iyyun, an analogy, or an obscure book | Greatness; can give a spark |
+  | Conciliatory | Aggadah | the goodwill of both parties |
+
+  The reading keeps the name Aggadah; "Pesharah" is not used.
+- **Analogy.** A Talmud order cited outside its own topics counts through Iyyun only, one depth
+  level lower, and the ruling is Innovative. The depth used is the average of the judge's best
+  four orders in Iyyun, so breadth is what generalises. Tax, office and kingdom cases are ruled
+  this way until a code covers them; they get no token home.
+- **Codes.** Having read a code counts as Pesak depth 1 on every topic it covers, and 2 for a code
+  that stands Authoritative or higher in the rite. The Talmud's ceiling stays 3. A code rules
+  directly, in the Traditional style, on topics no order covers.
+- **The obscure-book edge** (50 - 3 per living reader) counts only when the book is of the judge's
+  own branch, stands at least neutral in his rite, and covers the topic directly.
+- **Responsa books lose their penalty.** She'elot are untouched. A responsa stage of the Bet Din
+  (one chance to send the question at the end of a weak ruling) is a follow-up, not built now.
+
+### Writing
+
+- **One model:** historical works and custom books together.
+- **Only a finished idea is a book.** A lasting work is a fulfilled three-star idea. Earlier stages
+  are progress on it, not lesser books. The proposal's "a Chiddush enters the Ledger" is withdrawn.
+- **The niche comes from the idea:** its text and way. Writing adds the title, the language, and
+  the topics of a book of law.
+- **A niche** (text, way, kind of work) takes three lasting works freely. After three, only a work
+  whose author is deeper than every earlier one. A supercommentary is its own niche on a lasting
+  commentary and takes two. No book ever stops existing.
+- **Slots.** The 100 authored slots are a technical ceiling, and reuse is not relied on. The count
+  is raised (300 if the measured boot cost allows), with a debug counter of slots used.
+- **Signposting.** Daniel: showing every possible book in the library "would be WAY too much info".
+  So:
+  - a **tab of the Ledger** lists open niches and what each needs;
+  - the player may pin one work as his aim, and only that one shows in the library, as a checklist;
+  - a toast tells him when a step of study brings him within one requirement of a work.
+- **The idea arrives when the checklist completes.** It is no longer a roll.
+- **Thresholds (starting values).** A lasting commentary: depth 4 on the Torah, one below the top
+  on other texts, and deeper than the rite has gone. The Guide: Reasoned Theology, Remez at depth
+  3, three works of philosophy read. A book of law: Pesak depth 2.
+
+### How it is built
+
+Daniel: "I want to build everything we scope tonight tonight and THEN do some testing." xTiger
+after each stage; no live runs between stages; one automated live pass for bugs at the end; his
+own guided testing after that. A prototype of contracts for the three leaders of the
+[paper playthroughs](../iteration/2026-12-20-paper-playthroughs.md) (Scholar, Courtier, Merchant)
+is permitted for his later evaluation.
 
 ## Verification
 
