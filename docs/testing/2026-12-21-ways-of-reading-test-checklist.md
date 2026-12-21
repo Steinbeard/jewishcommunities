@@ -195,3 +195,10 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] Bet Din: under "How the judges argued", each ruling has a "How it counts" line. Add the three up: the
       closing screen must agree (below 1 is a failed docket).
 - [ ] A case you argued well and won is never counted as poor, unless "The court ruled against what the facts proved".
+
+## Fix 2. One citation system
+- [ ] Rule on a case: the recording option lists "For a great / good / poor ruling, ..." and, where the court spent
+      money, what it was spent on. No line takes Stability.
+- [ ] Close a docket that did not fail: no line takes Stability.
+- [ ] Close a failed docket (`event kehillah_din_argument_debug` helps): one line takes it, and opens "The docket failed".
+- [ ] No screen asks "On Whose Authority?".

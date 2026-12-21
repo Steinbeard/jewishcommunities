@@ -3779,19 +3779,6 @@ def coverage_report(order, works):
         print(f"  {n:3} {'/'.join(t for t in ts if t):25} {len(old):2} {len(books) - len(old):2}" + ("" if books else "  NOTHING COVERS IT"))
 
 
-def conviction_cond(f, w):
-    """He holds a tenet the work argues for: personally, or his rite holds it."""
-    if authored(w):
-        return f"kehillah_lib_tenet_fit_{f} = 1"
-    ts = w.get("argues_for", [])
-    if not ts:
-        return None
-    rites = " ".join(f"rite_has_tenet = {t}" for t in ts)
-    if len(ts) > 1:
-        rites = f"OR = {{ {rites} }}"
-    return f"OR = {{ kehillah_lib_tenet_fit_{f} = 1 rite ?= {{ {rites} }} }}"
-
-
 BENCH_SLOTS = 5
 
 
@@ -3937,22 +3924,19 @@ def write_citation_files(order, works):
 
     eff = HEADER + [
         "# The Bet Din docket by topic (2026-12-21). Scope: the citing",
-        "# judge; scope:kehillah_din_cite_activity the Bet Din. Fills up to three",
+        "# judge; scope:kehillah_din_cite_activity the Bet Din. Fills up to two",
         "# authorities he could name, among the works he has mastered on the case's topics:",
         "#   kehillah_din_cite_grounded    the highest standing in his rite;",
         "#   kehillah_din_cite_innovative  below Esteemed, not canon, the newest;",
-        "#   kehillah_din_cite_conviction  not canon, arguing for a tenet he holds.",
     ]
     eff += [
         "kehillah_din_pick_citations_effect = {",
         "\tscope:kehillah_din_cite_activity = {",
         "\t\tremove_variable = kehillah_din_cite_grounded",
         "\t\tremove_variable = kehillah_din_cite_innovative",
-        "\t\tremove_variable = kehillah_din_cite_conviction",
         "\t}",
         "\tset_local_variable = { name = kehillah_din_best value = -1 }",
         "\tset_local_variable = { name = kehillah_din_newest value = -1 }",
-        "\tset_local_variable = { name = kehillah_din_conviction value = -1 }",
     ]
     for f in order:
         w = works[f]
@@ -4000,17 +3984,6 @@ def write_citation_files(order, works):
                 f"		set_variable = {{ name = kehillah_din_cite_innovative_standing value = {st} }}",
                 "\t}",
             ]
-            cc = conviction_cond(f, w)
-            if cc:
-                eff += [
-                    "\tif = {",
-                    f"\t\tlimit = {{ {c} {cc} {local_gt(st, 'kehillah_din_conviction')} }}",
-                    f"\t\tset_local_variable = {{ name = kehillah_din_conviction value = {st} }}",
-                    f"\t\tscope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_conviction value = flag:{f} }} "
-                    f"}}",
-                    f"		set_variable = {{ name = kehillah_din_cite_conviction_standing value = {st} }}",
-                    "\t}",
-                ]
     eff += ["}"]
 
     noncanon = [f for f in order if not works[f].get("canon") and works[f]["corpus"] != "tanakh"]
@@ -4028,9 +4001,6 @@ def write_citation_files(order, works):
                     "Scope: a judge in the Bet Din. The cited work ($SOURCE$, a flag) counts a "
                     "citation, once per community; canon counts nothing.",
                     "kehillah_sefer_record_citation_effect = {{ KEY = {k} }}", noncanon)
-    eff += dispatch("kehillah_din_conviction_popularity_dispatch_effect",
-                    "Scope: a faith. The tenets of the cited work ($SOURCE$) gain popularity.",
-                    "kehillah_sefer_work_popularity_{k}_effect = {{ AMOUNT = 3 }}", noncanon)
     # 2026-11-23 (Daniel: "a list afterwards of what each judge ruled and all
     # the sources cited"): one activity log entry per citation, by work.
     citeable = [f for f in order if citable(f, works[f])]
@@ -4085,7 +4055,7 @@ def write_citation_files(order, works):
 
     loc = list(HEADER)
     kinds = [("Grounded", "kehillah_din_cite_grounded"), ("Innovative", "kehillah_din_cite_innovative"),
-             ("Conviction", "kehillah_din_cite_conviction"), ("Conciliatory", "kehillah_din_cite_conciliatory")]
+             ("Conciliatory", "kehillah_din_cite_conciliatory")]
     kinds += [(f"BenchWork{n}", f"kehillah_din_bench_work_{n}") for n in range(1, BENCH_SLOTS + 1)]
     for kind, var in kinds:
         loc += [f"KehillahDin{kind} = {{" if kind.startswith("Bench") else f"KehillahDinCite{kind} = {{",

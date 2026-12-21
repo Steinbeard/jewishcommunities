@@ -461,3 +461,46 @@ kehillah_bet_din_pillar_size_tt_effect = {
 		}
 	}
 }
+
+# Scope: the convening leader, in a ruling's option (2026-12-21). What the
+# ruling's quality earned, with its cause: "For a great ruling, Greatness:
+# Minor bonus". $TIER$ = great, good or poor. Display only.
+kehillah_din_tier_line_effect = {
+	save_temporary_scope_value_as = { name = kbd_pillar_size value = $AMOUNT$ }
+	if = {
+		limit = { exists = scope:kbd_pillar_size }
+		if = {
+			limit = { scope:kbd_pillar_size > kehillah_pillar_change_moderate_band }
+			custom_tooltip = kehillah_din_tier_$TIER$_$PILLAR$_bonus_major_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size > kehillah_pillar_change_minor_band }
+			custom_tooltip = kehillah_din_tier_$TIER$_$PILLAR$_bonus_moderate_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size > 0 }
+			custom_tooltip = kehillah_din_tier_$TIER$_$PILLAR$_bonus_minor_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size < kehillah_pillar_change_minor_band_neg }
+			custom_tooltip = kehillah_din_tier_$TIER$_$PILLAR$_penalty_moderate_tt
+		}
+		else_if = {
+			limit = { scope:kbd_pillar_size < 0 }
+			custom_tooltip = kehillah_din_tier_$TIER$_$PILLAR$_penalty_minor_tt
+		}
+	}
+}
+# The three tiers of a case whose sizes are fixed. Same scope.
+kehillah_din_tier_tooltip_effect = {
+	if = {
+		limit = { kehillah_bet_din_tally_at_least_trigger = { THRESHOLD = kehillah_bet_din_tally_threshold_great } }
+		kehillah_din_tier_line_effect = { TIER = great PILLAR = greatness AMOUNT = $GREAT$ }
+	}
+	else_if = {
+		limit = { kehillah_bet_din_tally_at_least_trigger = { THRESHOLD = kehillah_bet_din_tally_threshold_good } }
+		kehillah_din_tier_line_effect = { TIER = good PILLAR = greatness AMOUNT = $GOOD$ }
+	}
+	else = { kehillah_din_tier_line_effect = { TIER = poor PILLAR = greatness AMOUNT = $POOR$ } }
+}
+

@@ -135,6 +135,9 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 
 **From the fix pass**
 22. One held argument on the winning side makes a ruling good, unless the facts fault it. Failed dockets will be rarer than before.
+23. A poor ruling and a refused ruling cost no standing. The -4 and -5 were paid as Stability later. An appeal that the host's court upholds, after the sitting, still costs standing.
+24. Fixed Affluence and Greatness costs with no spending behind them were removed as well. About thirty costs remain, for payments, repairs and support.
+25. Traditional citations still add a little Stability when the argument holds.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -147,6 +150,18 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
   worth 20 and a good ruling began at 30, so a case the judge won alone, with "You argued it well" on the
   screen, counted -1. A good ruling now begins at 16, and each ruling says what it counted and where the
   docket stands.
+
+**2. One citation system.**
+- The old choice of authority (`kehillah_din_cite.0001`, with its Stability gain and its 25% "unease") could
+  no longer be reached: nothing opened it. It is deleted, with the third judge's old events, the "by
+  conviction" place, their constants and about 1,400 lines of text.
+- The Stability penalties Daniel saw had another cause. About 150 fixed losses sat in the case events, one
+  for nearly every direction a court could rule in, whatever the ruling's quality. They are gone. Costs to
+  Affluence stay only where the ruling spends money, and each says on what.
+- A poor ruling, and a loser who refuses the ruling, no longer lower the court's standing. A failed docket
+  still does, and that is the only way a sitting costs Stability.
+- The recording option names each cause: "For a good ruling, Greatness: Minor bonus". So does the closing
+  screen: "The docket failed, and the court lost standing".
 
 ## Old saves
 
