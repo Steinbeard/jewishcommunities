@@ -44,3 +44,26 @@ kehillah_ways_debug.2 = {
 		debug_log = "WAYS 2 Devotion: devotion [ROOT.Char.MakeScope.ScriptValue('kehillah_rite_cell_devotion')|0]"
 	}
 }
+
+# .3 -- Stage 3. You read the Guide of the Perplexed. It should offer Philosophy (8), never Remez (12).
+# The Read event also opens, as it does after a real course. Then it learns Philosophy for you and says
+# which of the two are open.
+kehillah_ways_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_variable = { name = kehillah_ways_debug_work value = flag:work_moreh_nevukhim }
+		remove_variable = kehillah_read_offer
+		kehillah_record_reading_method_effect = { WORK = var:kehillah_ways_debug_work REPORT = no }
+		remove_variable = kehillah_ways_debug_work
+		if = { limit = { var:kehillah_read_offer ?= 8 } debug_log = "WAYS 3 ok: the Guide offers Philosophy" }
+		else_if = { limit = { var:kehillah_read_offer ?= 12 } debug_log = "WAYS 3 FAIL: the Guide offers Remez" }
+		else = { debug_log = "WAYS 3: no offer (you know Philosophy already, or your rite rejects it)" }
+		kehillah_reading_know_effect = { M = philosophy }
+		if = { limit = { kehillah_reading_known_philosophy_trigger = yes } debug_log = "WAYS 3 ok: Philosophy is open to you" }
+		else = { debug_log = "WAYS 3 FAIL: Philosophy is closed to you" }
+		if = { limit = { kehillah_reading_favoured_remez_trigger = yes } debug_log = "WAYS 3: a tenet opens Remez to you (Reasoned Theology)" }
+		else_if = { limit = { kehillah_reading_known_remez_trigger = yes } debug_log = "WAYS 3 FAIL: Remez is open without the tenet (unless you learned it earlier)" }
+		else = { debug_log = "WAYS 3 ok: Remez stays closed without the tenet" }
+	}
+}

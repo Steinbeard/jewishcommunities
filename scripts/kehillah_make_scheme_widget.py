@@ -57,7 +57,6 @@ def study_success_tip():
     reader_lines = [
         ("kehillah_study_book_chance_limit_adjustment", "KEHILLAH_STUDY_BOOK_CHANCE_LIMIT"),
         ("kehillah_study_yeshiva_applied_value", "KEHILLAH_STUDY_TORAH_YESHIVA_FACTOR"),
-        ("kehillah_study_course_craft_chance", "KEHILLAH_SPARK_CRAFT_FACTOR"),
     ]
     adjustments = [study_chance_line(f"GetPlayer.MakeScope.ScriptValue( '{name}' )", label)
                    for name, label in reader_lines]

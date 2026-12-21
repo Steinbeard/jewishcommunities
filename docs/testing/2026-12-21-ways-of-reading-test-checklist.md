@@ -33,3 +33,14 @@ marked **eye** need you to look at the screen.
   ochre circle. The silver of Philosophy must not be mistaken for the grey of a locked reading.
 - **eye** The Learning window's Readings tab has one heading per way, and the marks beside the
   readings match the cards.
+
+## Stage 3: what opens a reading
+
+- `event kehillah_ways_debug.3` reads the Guide for you. It must offer Philosophy and leave Remez
+  closed, unless you hold Reasoned Theology.
+- Take up Reasoned Theology yourself, then open the Torah's card. Remez is open, and its tooltip names
+  the tenet as the reason. The same with Esotericism and Sod.
+- **eye** The Kuzari's card says it teaches Devotion, argues for Sacred Homeland and Covenant
+  Community, and argues against Reasoned Theology.
+- **eye** The study panel's chance has no line "Commentaries mastered in this field". Writing a book
+  still has it.

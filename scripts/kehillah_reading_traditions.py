@@ -149,12 +149,12 @@ PRIMARY = {
     **dict.fromkeys(("sefer_habahir", "shiur_qomah", "sefer_harazim", "enoch", "shaarei_orah", "sefer_hakhmoni"), "mysticism"),
     **dict.fromkeys((
         "galen_de_usu_partium", "etz_hayyim_karaite", "memar_marqah",
-        "kitab_almuhtawi", "kitab_altabbakh", "or_adonai", "sefer_haikkarim"), "philosophy"),
-    # 2026-12-14 study rework (D5): allegorical philosophy teaches Remez, which opens the
-    # Torah's Remez track; rationalist works keep Philosophy.
-    **dict.fromkeys((
+        "kitab_almuhtawi", "kitab_altabbakh", "or_adonai", "sefer_haikkarim",
+        # 2026-12-21 (addendum sections 3 and 12, reversing study-rework D5): a book of thought
+        # teaches Philosophy. Remez on Scripture opens by a tenet, a teacher or a commentary.
+        # Their study bonuses to the Torah's Remez track stay (kehillah_book_forms.FAMILY).
         "mekor_hayyim", "theology_of_aristotle", "philo_allegorical", "milhamot_hashem",
-        "ibn_tibbon_moreh"), "remez"),
+        "ibn_tibbon_moreh"), "philosophy"),
     **dict.fromkeys((
         "sefer_hasidim", "maalot_hamiddot", "avot_derabbi_natan", "diwan_dunash",
         "diwan_samuel_hanagid", "diwan_ibn_gabirol", "defter", "piyyutei_kallir", "shaarei_teshuvah"), "devotion"),
@@ -166,7 +166,7 @@ PRIMARY = {
     **dict.fromkeys(("kitab_alkafi", "tulida", "jubilees", "vikuach_haramban"), "tradition"),
     # 2026-12-14 study rework (spec D5-D7): the works of thought had two-reading profiles
     # (THOUGHT, scripts/kehillah_mastery_methods.py); each now teaches one main reading.
-    "emunot_vedeot": "philosophy", "moreh_nevukhim": "remez", "kuzari": "devotion",
+    "emunot_vedeot": "philosophy", "moreh_nevukhim": "philosophy", "kuzari": "devotion",
     "chovot_halevavot": "devotion",
     **dict.fromkeys(("sefer_yetzirah", "hekhalot_rabbati", "zohar"), "mysticism"),
 }

@@ -576,7 +576,7 @@ def triggers() -> str:
         f"AND = {{ var:kehillah_ledger_news_work ?= flag:{k} kehillah_review_can_cherem_{k}_trigger = yes }}"
         for k in sorted(WORKS)) + " } }")
     out.append("")
-    out.append("# The book being studied, by discipline (commentary craft in the study scheme).")
+    out.append("# The book being studied, by discipline (the study scheme's agents).")
     for disc in DISCS:
         ws = [k for k in sorted(WORKS) if WORKS[k].get("genre") == disc]
         out.append(f"kehillah_spark_studying_{disc}_trigger = {{ OR = {{ " +
@@ -640,7 +640,8 @@ def values() -> str:
     out.append("kehillah_ledger_news_stance_value = { value = 0 " + " ".join(
         f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ var:kehillah_ledger_news_work ?= flag:{k} }} add = kehillah_review_stance_{k}_value }}"
         for i, k in enumerate(sorted(WORKS))) + " }")
-    # Commentary craft for the writing scheme's genre and the study scheme's book.
+    # Commentary craft for the writing scheme's genre. (2026-12-21: it no longer touches study,
+    # where each commentary has its own sized bonus.)
     out.append("kehillah_spark_writing_craft_chance_value = { value = 0 "
                "if = { limit = { OR = { var:kehillah_book_genre ?= flag:parshanut var:kehillah_book_genre ?= flag:poetry } } add = kehillah_spark_parshanut_craft_chance_value } "
                "else_if = { limit = { var:kehillah_book_genre ?= flag:talmudics } add = kehillah_spark_talmudics_craft_chance_value } "
@@ -649,10 +650,6 @@ def values() -> str:
                "if = { limit = { OR = { var:kehillah_book_genre ?= flag:parshanut var:kehillah_book_genre ?= flag:poetry } } add = kehillah_spark_parshanut_craft_speed_value } "
                "else_if = { limit = { var:kehillah_book_genre ?= flag:talmudics } add = kehillah_spark_talmudics_craft_speed_value } "
                "else_if = { limit = { var:kehillah_book_genre ?= flag:hashkafa } add = kehillah_spark_hashkafa_craft_speed_value } }")
-    for kind in ("chance", "speed"):
-        body = " ".join(f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ kehillah_spark_studying_{d}_trigger = yes }} add = kehillah_spark_{d}_craft_{kind}_value }}"
-                        for i, d in enumerate(DISCS))
-        out.append(f"kehillah_spark_study_craft_{kind}_value = {{ value = 0 {body} }}")
     return "\n".join(out) + "\n"
 
 
@@ -1113,11 +1110,11 @@ def loc() -> str:
             else:
                 label = ROUTE_LABEL[route]
             out.append(f' kehillah_spark_route_{disc}_{route}:0 "{label}"')
-        out.append(f' kehillah_spark_craft_{disc}_toast:0 "{name}: a commentary mastered. My {name} study and writing grow surer and quicker."')
+        out.append(f' kehillah_spark_craft_{disc}_toast:0 "{name}: a commentary mastered. My {name} writing grows surer and quicker."')
         out.append(f' kehillah_spark.discard_{disc}.desc:0 "Shall I set aside my idea for {root}? Once let go, it will not come back unless my studies spark it again."')
         known = "\\n".join(f"[GetPlayer.MakeScope.Var('kehillah_learning_view').Char.Custom('KehillahSparkKnown_{f}')]" for f in forms_of(disc))
         out.append(f' kehillah_spark_known_tt_{disc}:0 "#T {name}: forms discovered#!\\nEvery kind of {name} book you have ever held a spark for.\\n{known}"')
-        out.append(f' kehillah_spark_craft_tt_{disc}:0 "#T Commentaries mastered: [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_commentaries_value\')|0]#!\\nEach commentary of {name} studied raises the success chance of {name} study and writing, and speeds them.\\nNow: [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_craft_chance_value\')|0]% success, [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_craft_speed_value\')|0] progress a month."')
+        out.append(f' kehillah_spark_craft_tt_{disc}:0 "#T Commentaries mastered: [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_commentaries_value\')|0]#!\\nEach commentary of {name} studied raises the success chance of {name} writing, and speeds it.\\nNow: [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_craft_chance_value\')|0]% success, [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_craft_speed_value\')|0] progress a month."')
         out.append(f' kehillah_spark_original_title_{disc}:0 "An original {name} work of my own"')
     for form in FORMS:
         out.append(f' kehillah_spark_known_{form}:0 "#P $kehillah_spark_title_{form}$#!"')
