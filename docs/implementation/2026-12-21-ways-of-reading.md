@@ -141,6 +141,7 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 27. The points in item 3 are starting values. All sit in `kehillah_din_argument_values.txt` and `kehillah_bet_din_sources_values.txt`.
 28. The middling outcome is real, not only shown: 40% of what does not persuade, at half weight.
 29. When the Mishnah is the volume a judge knows best, the line says it counts one depth lower.
+30. Rulings are strong, sound or weak in every text, where some said great, good or poor.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -163,7 +164,7 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
   Affluence stay only where the ruling spends money, and each says on what.
 - A poor ruling, and a loser who refuses the ruling, no longer lower the court's standing. A failed docket
   still does, and that is the only way a sitting costs Stability.
-- The recording option names each cause: "For a good ruling, Greatness: Minor bonus". So does the closing
+- The recording option names each cause: "For a sound ruling, Greatness: Minor bonus". So does the closing
   screen: "The docket failed, and the court lost standing".
 
 **3. Odds.** Two sums, each point shown:
@@ -183,6 +184,25 @@ topics, books, traits and styles are links. The two sums add up to the chance sh
   A middling argument weighs 10 (one that persuades 20, one that fails 2). Its source earns no citation, and its
   style pays nothing.
 - One set of effects in `kehillah_din_argument_effects.txt` serves all 114 cases, where each case had its own copy.
+
+**5. Styles in the prose.** The ruling screen now reads "a strong innovative ruling" (strong, sound or weak, then the
+style of the first judge on the winning side whose cited argument persuaded). Beside each judge: "argued it well, on
+innovative grounds". The same three words serve the docket's score and the reward lines.
+
+*Will an Ashkenazi judge nearly always rule innovatively?* If he has only studied as his rite teaches, yes. Minhag
+Ashkenaz holds Iyyun and Aggadah on the Talmud (its tenets favour both). Pesak it does not hold.
+- **Innovative** is open to him from his first depth of Iyyun, on the case's order or by analogy. Iyyun counts twice:
+  4 per depth in the citation, and 3 per depth in the learned argument.
+- **Traditional** is always open, for he can cite the Talmud as the most established book. Without Pesak it gains only
+  the book's standing and 3. Two routes make it strong. Any code on the topic counts as the first depth of Pesak, or
+  the second when the code is Authoritative in his rite. And reading a code can teach him Pesak, which he can then
+  deepen on the orders his court needs. *Religious Legal Pronouncements*, held by him or adopted by the rite at a Synod,
+  opens Pesak too.
+- **Conciliatory** is open to him from Aggadah, which his rite also holds.
+- An Ashkenazi judge at Iyyun III on a loans case gains 12 for depth on innovative grounds, and nothing for depth on
+  traditional ones. With one code read he gains 4 or 8 there, and 3 for the style. So codes narrow the gap and
+  Pesak closes it.
+- AI judges do not weigh the odds. They choose Traditional about twice as often as Innovative, whatever their rite.
 
 ## Old saves
 

@@ -197,7 +197,7 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] A case you argued well and won is never counted as poor, unless "The court ruled against what the facts proved".
 
 ## Fix 2. One citation system
-- [ ] Rule on a case: the recording option lists "For a great / good / poor ruling, ..." and, where the court spent
+- [ ] Rule on a case: the recording option lists "For a strong / sound / weak ruling, ..." and, where the court spent
       money, what it was spent on. No line takes Stability.
 - [ ] Close a docket that did not fail: no line takes Stability.
 - [ ] Close a failed docket (`event kehillah_din_argument_debug` helps): one line takes it, and opens "The docket failed".
@@ -214,3 +214,8 @@ One section per item of the pass. Where a check says "live pass", the automated 
       the topic and the volume. The points add up to the chance shown.
 - [ ] Hover a depth (IV): its name and place among the five.
 - [ ] After a middling argument the ruling screen says "argued it passably".
+
+## Fix 5. Styles in the prose
+- [ ] **eye** A ruling won on a cited argument reads "a strong innovative ruling", or "a sound traditional ruling".
+- [ ] **eye** A ruling with no source behind it reads "a sound ruling", with no gap where the style would stand.
+- [ ] Beside each judge: "argued it well, on traditional grounds".
