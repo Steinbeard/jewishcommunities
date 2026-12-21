@@ -3750,7 +3750,9 @@ def case_effect_lines():
     out = ["", "# Scope: anyone in the Bet Din. The case's topics, as scopes for the coverage triggers",
            "# and as variables on the activity for text and for the ruling's measures."]
     for n, (a, b) in CASE_TOPICS.items():
-        out += [f"kehillah_din_case_{n}_topics_effect = {{ kehillah_din_set_topics_effect = {{ T1 = {a} T2 = {b or 'none'} }} }}",
+        orders = TOPIC_ORDERS[a] or (TOPIC_ORDERS[b] if b else ())
+        marks = " ".join(f"kehillah_din_mark_order_effect = {{ ORDER = {o} }}" for o in orders)
+        out += [f"kehillah_din_case_{n}_topics_effect = {{ kehillah_din_set_topics_effect = {{ T1 = {a} T2 = {b or 'none'} }} {marks} }}".replace("  ", " "),
                 f"kehillah_din_case_{n}_pick_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_pick_citations_effect = yes }}",
                 f"kehillah_din_case_{n}_bench_effect = {{ kehillah_din_case_{n}_topics_effect = yes kehillah_din_bench_topics_effect = yes }}"]
     return out
@@ -3832,12 +3834,100 @@ def bench_effect_lines(order, works):
 # Works the Bet Din ranks below their standing when naming its authority:
 # each needs kehillah_din_cite_standing_<work> in
 # common/script_values/kehillah_bet_din_sources_values.txt.
-# 2026-12-14 study rework (C, D3): responsa are a weaker citation too.
-CITE_WEAKER_WORKS = {"work_mishnah", "work_responsa_maharam", "work_responsa_rashba"}
+# 2026-12-21: responsa no longer are; their topics already keep them narrow.
+CITE_WEAKER_WORKS = {"work_mishnah"}
+CITE_TOPIC_VALUES = ROOT / "common/script_values/kehillah_din_topic_generated_values.txt"
+
+
+def write_topic_depth(order, works):
+    """How well a judge knows the law of the case (docs/spec/2026-12-20-ways-of-reading-addendum.md, 12).
+
+    Knowing it through Pesak or Iyyun lets him rule on it directly; the way decides the style."""
+    vols = {o: [f"work_{t}_{o}" for t in ("bavli", "yerushalmi") if f"work_{t}_{o}" in works] for o in SEDARIM}
+
+    def depth(f, m):
+        return f"kehillah_reading_{f}_{m}_depth"
+    out = HEADER + ["# Scope: a judge. His depth in the law of the case's topics: the best of the Bavli's and the",
+                    "# Yerushalmi's volumes on the orders they live in, or the Mishnah's less one. The orders are the",
+                    "# primary topic's, or the secondary's when the primary lives in none",
+                    "# (kehillah_din_case_<n>_topics_effect)."]
+    for m in ("iyyun", "pesak", "aggadah"):
+        out += [f"kehillah_din_topic_{m}_value = {{", "\tvalue = 0"]
+        for o in SEDARIM:
+            out.append(f"\tif = {{ limit = {{ kehillah_din_in_order_trigger = {{ ORDER = {o} }} }} " + " ".join(f"min = {depth(f, m)}" for f in vols[o]) + " }")
+        if m != "aggadah":
+            anywhere = " ".join(f"kehillah_din_in_order_trigger = {{ ORDER = {o} }}" for o in SEDARIM)
+            out += ["\tif = {", f"\t\tlimit = {{ {depth('work_mishnah', m)} >= 2 OR = {{ {anywhere} }} }}",
+                    f"\t\tmin = {{ value = {depth('work_mishnah', m)} subtract = 1 }}", "\t}"]
+        out.append("}")
+    # Codes: the ruling is written down.
+    out += ["# The same through the codes he has read: a code that covers the case is the first depth of Pesak,",
+            "# or the second when it stands Authoritative in his rite. Needs scope:kehillah_din_t1 and _t2.",
+            "kehillah_din_code_pesak_value = {", "\tvalue = 0"]
+    for f in order:
+        w = works[f]
+        code = f"global_var:kehillah_wk_{f}_form ?= flag:law" if authored(w) else "" if w.get("form") == "code" and work_topics(f, w) else None
+        if code is not None:
+            out.append(f"\tif = {{ limit = {{ {covers_cond(f, w)} {code} }} min = 1 if = {{ limit = {{ kehillah_lib_standing_{f} >= 8 }} min = 2 }} }}")
+    out.append("}")
+    out += ["# Analogy: what analysis has taught him of the rest of the Talmud, the average of his best four",
+            "# orders in Iyyun. Breadth is what generalises. An analogy counts one level lower."]
+    for o in SEDARIM:
+        out.append(f"kehillah_din_iyyun_{o}_value = {{ value = 0 " + " ".join(f"min = {depth(f, 'iyyun')}" for f in vols[o]) + " }")
+    out += ["kehillah_din_breadth_value = {", "\tvalue = 0"]
+    out += ["\tadd = { value = 0 " + " ".join(f"if = {{ limit = {{ kehillah_din_iyyun_{o}_value >= {d} }} add = 1 }}" for o in SEDARIM) + " max = 4 }" for d in (1, 2, 3)]
+    out += ["\tdivide = 4", "}"]
+    write(CITE_TOPIC_VALUES, out)
+
+
+def way_pick_lines(works):
+    """After the plain picks: what analysis or the Aggadah lets him cite (2026-12-21)."""
+    vols = [(f, o) for o in SEDARIM for f in (f"work_bavli_{o}", f"work_yerushalmi_{o}") if f in works]
+
+    def pick(slot, m, mode, near, ind="\t\t"):
+        """The volume he knows best through $m$, in the case's orders or anywhere."""
+        rows = [(f, o) for f, o in vols] + ([("work_mishnah", None)] if near and m == "iyyun" else [])
+        lines = [f"{ind}set_local_variable = {{ name = kehillah_din_way_best value = 0 }}"]
+        for f, o in rows:
+            here = f"kehillah_din_in_order_trigger = {{ ORDER = {o} }} " if near and o else ""
+            lines.append(f"{ind}if = {{ limit = {{ {here}trigger_if = {{ limit = {{ has_local_variable = kehillah_din_way_best }} kehillah_reading_{f}_{m}_depth > local_var:kehillah_din_way_best }} trigger_else = {{ always = no }} }} "
+                         f"set_local_variable = {{ name = kehillah_din_way_best value = kehillah_reading_{f}_{m}_depth }} "
+                         f"scope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_{slot} value = flag:{f} }} set_variable = {{ name = kehillah_din_cite_{slot}_mode value = flag:{mode} }} }} "
+                         f"set_variable = {{ name = kehillah_din_cite_{slot}_standing value = {'kehillah_din_cite_standing_work_mishnah' if f == 'work_mishnah' else 'kehillah_lib_standing_' + f} }} }}")
+        return lines
+    out = ["", "# Scope: the citing judge, after kehillah_din_pick_citations_effect; in a hidden block only. A newer",
+           "# book keeps the innovative place. Without one, he rules by his own analysis of the topic, or by",
+           "# analogy from the orders he has analysed. The conciliatory place is the Aggadah's.",
+           "kehillah_din_pick_ways_effect = {",
+           "\tscope:kehillah_din_cite_activity = {",
+           "\t\tremove_variable = kehillah_din_cite_innovative_mode", "\t\tremove_variable = kehillah_din_cite_conciliatory",
+           "\t\tremove_variable = kehillah_din_cite_conciliatory_mode",
+           "\t\tif = {", "\t\t\tlimit = { has_variable = kehillah_din_cite_innovative NOT = { var:kehillah_din_cite_innovative ?= var:kehillah_din_cite_grounded } }",
+           "\t\t\tset_variable = { name = kehillah_din_cite_innovative_mode value = flag:new }", "\t\t}",
+           "\t\telse = { remove_variable = kehillah_din_cite_innovative }", "\t}",
+           "\tif = {", "\t\tlimit = { scope:kehillah_din_cite_activity = { NOT = { has_variable = kehillah_din_cite_innovative } } kehillah_din_topic_iyyun_value >= 1 }"]
+    out += pick("innovative", "iyyun", "analysis", True)
+    out += ["\t}", "\telse_if = {", "\t\tlimit = { scope:kehillah_din_cite_activity = { NOT = { has_variable = kehillah_din_cite_innovative } } kehillah_din_breadth_value > 0 }"]
+    out += pick("innovative", "iyyun", "analogy", False)
+    out += ["\t}", "\tif = {", "\t\tlimit = { kehillah_din_topic_aggadah_value >= 1 }"]
+    out += pick("conciliatory", "aggadah", "near", True)
+    out += ["\t}", "\telse = {"] + pick("conciliatory", "aggadah", "far", False) + ["\t}", "}"]
+    return out
+
+
+def own_branch_lines(order, works):
+    out = ["", "# Scope: a judge. $WORK$, a flag, is a book of his own branch.", "kehillah_din_own_branch_trigger = {", "\tOR = {"]
+    for tradition, rite in (("rabbanite", "kehillah_rite_rabbanite_trigger"), ("karaite", "kehillah_rite_toric_trigger"),
+                            ("samaritan", "kehillah_rite_samaritan_trigger"), ("haymanot", "kehillah_rite_haymanot_trigger")):
+        books = [f"$WORK$ ?= flag:{f}" for f in order if not authored(works[f]) and citable(f, works[f]) and works[f].get("tradition") in (tradition, "shared")]
+        books += [f"AND = {{ $WORK$ ?= flag:{f} global_var:kehillah_wk_{f}_branch ?= flag:{tradition} }}" for f in order if authored(works[f])]
+        out += ["\t\tAND = {", f"\t\t\trite ?= {{ {rite} = yes }}", "\t\t\tOR = {"] + [f"\t\t\t\t{b}" for b in books] + ["\t\t\t}", "\t\t}"]
+    return out + ["\t}", "}"]
 
 
 def write_citation_files(order, works):
-    trig = HEADER + ["# The Bet Din docket by topic (2026-12-21)."] + topic_trigger_lines(order, works)
+    trig = HEADER + ["# The Bet Din docket by topic (2026-12-21)."] + topic_trigger_lines(order, works) + own_branch_lines(order, works)
+    write_topic_depth(order, works)
     write(CITE_TRIGGERS, trig)
     write(TOPIC_LOC, topic_loc() + [' kehillah_din_topic_unknown:0 "the matter before us"'])
     write(TOPIC_CUSTOM_LOC, topic_custom_loc())
@@ -3991,12 +4081,13 @@ def write_citation_files(order, works):
                     f"set_global_variable = {{ name = kehillah_wk_{f}_topic_1 value = flag:loans }} remove_global_variable = kehillah_wk_{f}_seder }}"]
     eff.append("}")
     eff += case_effect_lines()
+    eff += way_pick_lines(works)
     eff += bench_effect_lines(order, works)
     write(CITE_EFFECTS, eff)
 
     loc = list(HEADER)
     kinds = [("Grounded", "kehillah_din_cite_grounded"), ("Innovative", "kehillah_din_cite_innovative"),
-             ("Conviction", "kehillah_din_cite_conviction")]
+             ("Conviction", "kehillah_din_cite_conviction"), ("Conciliatory", "kehillah_din_cite_conciliatory")]
     kinds += [(f"BenchWork{n}", f"kehillah_din_bench_work_{n}") for n in range(1, BENCH_SLOTS + 1)]
     for kind, var in kinds:
         loc += [f"KehillahDin{kind} = {{" if kind.startswith("Bench") else f"KehillahDinCite{kind} = {{",

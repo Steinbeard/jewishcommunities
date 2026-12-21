@@ -26,6 +26,8 @@ kehillah_din_choose_argument_effect = {
 		set_variable = { name = kehillah_din_vote_$SEAT$_weight value = 0 }
 		remove_variable = kehillah_din_argument_cited_work
 		remove_variable = kehillah_din_argument_cite_weight
+		remove_variable = kehillah_din_argument_style
+		remove_variable = kehillah_din_vote_$SEAT$_style
 		clamp_variable = { name = kehillah_din_argument_chance min = 10 max = 90 }
 		clamp_variable = { name = kehillah_din_argument_final_chance min = 10 max = 90 }
 	}
@@ -44,9 +46,13 @@ kehillah_din_prepare_argument_citations_effect = {
 	# "Failed to fetch variable for 'kehillah_din_best'", once per mastered
 	# work per case. The reads are also guarded where they are made
 	# (kehillah_din_citation_generated_effects.txt).
-	hidden_effect = { kehillah_din_case_$CASE$_pick_effect = yes }
-	kehillah_din_cite_measure_effect = { SLOT = grounded }
-	kehillah_din_cite_measure_effect = { SLOT = innovative }
+	hidden_effect = {
+		kehillah_din_case_$CASE$_pick_effect = yes
+		kehillah_din_pick_ways_effect = yes
+		kehillah_din_cite_measure_effect = { SLOT = grounded }
+		kehillah_din_cite_measure_effect = { SLOT = innovative }
+		kehillah_din_cite_measure_effect = { SLOT = conciliatory }
+	}
 	involved_activity = {
 		if = {
 			limit = { exists = var:kehillah_din_cite_grounded }
@@ -62,7 +68,17 @@ kehillah_din_prepare_argument_citations_effect = {
 			change_variable = { name = kehillah_din_argument_innovative_chance add = var:kehillah_din_argument_chance }
 			clamp_variable = { name = kehillah_din_argument_innovative_chance min = 10 max = 90 }
 		}
+		if = {
+			limit = { exists = var:kehillah_din_cite_conciliatory }
+			set_variable = { name = kehillah_din_argument_conciliatory_chance value = var:kehillah_din_cite_conciliatory_reliability }
+			change_variable = { name = kehillah_din_argument_conciliatory_chance divide = kehillah_din_argument_citation_chance_divisor }
+			change_variable = { name = kehillah_din_argument_conciliatory_chance add = var:kehillah_din_argument_chance }
+			clamp_variable = { name = kehillah_din_argument_conciliatory_chance min = 10 max = 90 }
+		}
 	}
+	kehillah_din_show_factors_effect = { SLOT = grounded }
+	kehillah_din_show_factors_effect = { SLOT = innovative }
+	kehillah_din_show_factors_effect = { SLOT = conciliatory }
 	if = { limit = { exists = involved_activity.var:kehillah_din_argument_grounded_chance } set_variable = { name = kehillah_din_argument_grounded_display value = involved_activity.var:kehillah_din_argument_grounded_chance } }
 	if = { limit = { exists = involved_activity.var:kehillah_din_argument_innovative_chance } set_variable = { name = kehillah_din_argument_innovative_display value = involved_activity.var:kehillah_din_argument_innovative_chance } }
 }
@@ -72,22 +88,120 @@ kehillah_din_choose_argument_citation_effect = {
 	# argument options list theirs. The chance is the argument's own chance
 	# plus a fifth of the work's reliability
 	# (kehillah_din_prepare_argument_citations_effect), between 10 and 90.
+	# 2026-12-21: one line for each cause.
 	custom_tooltip = kehillah_din_cite_factor_argument_tt
 	custom_tooltip = kehillah_din_cite_factor_$SLOT$_tt
+	kehillah_din_depth_tooltip_$SLOT$_effect = yes
+	kehillah_din_commentary_tooltip_effect = { SLOT = $SLOT$ }
+	custom_tooltip = kehillah_din_cite_factor_$SLOT$_style_tt
 	# 2026-12-18 (third pass): 74 + 19 was shown as 90 with no word on why.
 	if = {
 		limit = { kehillah_din_cite_$SLOT$_uncapped_value > kehillah_din_argument_chance_ceiling }
 		custom_tooltip = kehillah_din_cite_factor_cap_tt
 	}
-	kehillah_din_commentary_tooltip_effect = { SLOT = $SLOT$ }
 	involved_activity = {
 		set_variable = { name = kehillah_din_argument_final_chance value = var:kehillah_din_argument_$SLOT$_chance }
 		set_variable = { name = kehillah_din_argument_cited_work value = var:kehillah_din_cite_$SLOT$ }
 		set_variable = { name = kehillah_din_argument_cite_weight value = var:kehillah_din_cite_$SLOT$_strength }
 		change_variable = { name = kehillah_din_argument_cite_weight divide = kehillah_din_argument_citation_weight_divisor }
 		set_variable = { name = kehillah_din_cited_work value = var:kehillah_din_cite_$SLOT$ }
+		set_variable = { name = kehillah_din_argument_style value = flag:$SLOT$ }
 	}
 	kehillah_din_cite_cherem_effect = { SLOT = $SLOT$ }
+}
+
+# Scope: the judge. The points of chance behind each factor line. The book's own line is what the
+# other three leave of the whole, so that the lines always add up to the chance shown.
+kehillah_din_show_factors_effect = {
+	if = {
+		limit = { has_variable = kehillah_din_show_$SLOT$_depth_points involved_activity ?= { has_variable = kehillah_din_cite_$SLOT$_reliability } }
+		set_variable = { name = kehillah_din_show_$SLOT$_book value = involved_activity.var:kehillah_din_cite_$SLOT$_reliability }
+		change_variable = { name = kehillah_din_show_$SLOT$_book subtract = var:kehillah_din_show_$SLOT$_depth_points }
+		change_variable = { name = kehillah_din_show_$SLOT$_book subtract = var:kehillah_din_show_$SLOT$_com }
+		change_variable = { name = kehillah_din_show_$SLOT$_book subtract = var:kehillah_din_show_$SLOT$_style }
+		change_variable = { name = kehillah_din_show_$SLOT$_book divide = kehillah_din_argument_citation_chance_divisor }
+		change_variable = { name = kehillah_din_show_$SLOT$_depth_points divide = kehillah_din_argument_citation_chance_divisor }
+		change_variable = { name = kehillah_din_show_$SLOT$_com divide = kehillah_din_argument_citation_chance_divisor }
+		change_variable = { name = kehillah_din_show_$SLOT$_style divide = kehillah_din_argument_citation_chance_divisor }
+	}
+}
+
+# Scope: the judge, in an option of the citation screen. What his own study adds.
+kehillah_din_depth_tooltip_grounded_effect = {
+	if = {
+		limit = { has_variable = kehillah_din_show_by_code has_variable = kehillah_din_show_grounded_depth var:kehillah_din_show_grounded_depth >= 1 }
+		custom_tooltip = kehillah_din_cite_factor_code_tt
+	}
+	else_if = {
+		limit = { has_variable = kehillah_din_show_grounded_depth var:kehillah_din_show_grounded_depth >= 1 }
+		custom_tooltip = kehillah_din_cite_factor_pesak_tt
+	}
+	else_if = {
+		limit = { kehillah_din_no_order_trigger = yes }
+		custom_tooltip = kehillah_din_cite_factor_no_order_tt
+	}
+	else = { custom_tooltip = kehillah_din_cite_factor_no_pesak_tt }
+}
+kehillah_din_depth_tooltip_innovative_effect = {
+	if = {
+		limit = { involved_activity.var:kehillah_din_cite_innovative_mode ?= flag:analogy }
+		custom_tooltip = kehillah_din_cite_factor_analogy_tt
+	}
+	else_if = {
+		limit = { has_variable = kehillah_din_show_innovative_depth var:kehillah_din_show_innovative_depth >= 1 }
+		custom_tooltip = kehillah_din_cite_factor_iyyun_tt
+	}
+	else = { custom_tooltip = kehillah_din_cite_factor_no_iyyun_tt }
+}
+kehillah_din_depth_tooltip_conciliatory_effect = {
+	if = {
+		limit = { has_variable = kehillah_din_show_conciliatory_depth var:kehillah_din_show_conciliatory_depth >= 1 }
+		custom_tooltip = kehillah_din_cite_factor_aggadah_tt
+	}
+	else = { custom_tooltip = kehillah_din_cite_factor_aggadah_far_tt }
+}
+
+# Scope: a judge, in an argument option. The second argument draws on his Iyyun
+# (kehillah_din_argument_b_chance_value).
+kehillah_din_factor_iyyun_tooltip_effect = {
+	if = {
+		limit = { kehillah_din_topic_iyyun_value >= 1 }
+		custom_tooltip = kehillah_din_factor_iyyun_tt
+	}
+}
+
+# Scope: the Bet Din activity; root the judge. What a style pays when its argument holds; also shown
+# in the option, under the successful outcome.
+kehillah_din_style_traditional_effect = {
+	var:kehillah_bet_din_convening_title.holder ?= {
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_din_style_traditional_stability }
+	}
+}
+kehillah_din_style_innovative_effect = {
+	var:kehillah_bet_din_convening_title.holder ?= {
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_din_style_innovative_greatness }
+	}
+	root = {
+		random = {
+			chance = kehillah_din_style_innovative_idea_chance
+			custom_tooltip = kehillah_din_style_idea_tt
+			hidden_effect = { kehillah_spark_from_deed_ruling_effect = yes }
+		}
+	}
+}
+kehillah_din_style_conciliatory_effect = {
+	var:kehillah_bet_din_litigant_a ?= {
+		add_opinion = { target = root modifier = grateful_opinion opinion = kehillah_din_style_conciliatory_opinion }
+	}
+	var:kehillah_bet_din_litigant_b ?= {
+		add_opinion = { target = root modifier = grateful_opinion opinion = kehillah_din_style_conciliatory_opinion }
+	}
+}
+# Scope: the activity. The style the judge chose, when his argument has held.
+kehillah_din_style_reward_effect = {
+	if = { limit = { var:kehillah_din_argument_style ?= flag:grounded } kehillah_din_style_traditional_effect = yes }
+	else_if = { limit = { var:kehillah_din_argument_style ?= flag:innovative } kehillah_din_style_innovative_effect = yes }
+	else_if = { limit = { var:kehillah_din_argument_style ?= flag:conciliatory } kehillah_din_style_conciliatory_effect = yes }
 }
 
 # 2026-11-26: the roll used to set kehillah_din_argument_success and then read
@@ -102,6 +216,7 @@ kehillah_din_roll_argument_effect = {
 			0 = {
 				modifier = { add = var:kehillah_din_argument_final_chance }
 				kehillah_din_argument_outcome_effect = { SUCCESS = 1 RESULT = held }
+				kehillah_din_style_reward_effect = yes
 				set_variable = {
 					name = kehillah_din_argument_weight
 					value = {
@@ -147,6 +262,10 @@ kehillah_din_store_argument_vote_effect = {
 	if = {
 		limit = { exists = var:kehillah_din_argument_cited_work }
 		set_variable = { name = kehillah_din_vote_$SEAT$_cited value = var:kehillah_din_argument_cited_work }
+	}
+	if = {
+		limit = { exists = var:kehillah_din_argument_style }
+		set_variable = { name = kehillah_din_vote_$SEAT$_style value = var:kehillah_din_argument_style }
 	}
 }
 
@@ -240,6 +359,11 @@ kehillah_din_clear_argument_case_effect = {
 		remove_variable = kehillah_din_argument_cite_weight
 		remove_variable = kehillah_din_argument_grounded_chance
 		remove_variable = kehillah_din_argument_innovative_chance
+		remove_variable = kehillah_din_argument_conciliatory_chance
+		remove_variable = kehillah_din_argument_style
+		remove_variable = kehillah_din_cite_conciliatory
+		remove_variable = kehillah_din_cite_conciliatory_mode
+		remove_variable = kehillah_din_cite_innovative_mode
 		remove_variable = kehillah_din_panel_1_weight
 		remove_variable = kehillah_din_panel_2_weight
 		remove_variable = kehillah_din_panel_3_weight
@@ -276,6 +400,7 @@ kehillah_din_clear_argument_seat_effect = {
 	remove_variable = kehillah_din_vote_$SEAT$_success
 	remove_variable = kehillah_din_vote_$SEAT$_weight
 	remove_variable = kehillah_din_vote_$SEAT$_cited
+	remove_variable = kehillah_din_vote_$SEAT$_style
 }
 
 # Called only from the positive case tiers. Each successful citing judge

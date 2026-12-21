@@ -102,3 +102,23 @@ marked **eye** need you to look at the screen.
 - **eye** A Karaite community's sermon speaks of Peshat instead.
 - **eye** Choose the text. A code you have read (say, on charity, for a sermon on tzedakah) can be
   quoted "for what it rules". A commentary you have read on the text is named in the tooltip.
+
+## Stage 7: citations and ruling styles
+
+- `event kehillah_ways_debug.7` on a Rabbanite who has read some Talmud. For six cases it logs what
+  he could cite in each style, how he comes to it, his depth and the chance it holds. Case 20 (taxes)
+  must show Pesak 0 and Iyyun 0, "Innovative by analogy" if he has gone deeper in Iyyun anywhere, and
+  Traditional only if he has read a code. More depth must always mean a higher chance.
+- **eye** The citation screen now has up to four choices: a traditional source, an innovative one,
+  a story of the sages, and none. The last two of the three are grey, with a reason, when you have not
+  studied Iyyun or Aggadah.
+- **eye** Hover a citation. There is one line for each cause (your argument, the book, your own
+  study, a commentary, the style), and the lines add up to the chance shown, unless the line about
+  the limit appears.
+- **eye** On a tax case the traditional option says no part of the Talmud treats taxes at length.
+- **eye** The outcome part of each tooltip shows what the style pays if it holds: Stability by size,
+  Greatness by size and perhaps an inspiration, or the good opinion of both parties.
+- **eye** The panel summary names each judge's style after "held" or "failed", and the ruling's own.
+- **eye** An AI judge should pick the conciliatory option now and then, more often if he is
+  compassionate or forgiving.
+- The responsa of Rashba and Maharam are no longer weaker than other books at court.

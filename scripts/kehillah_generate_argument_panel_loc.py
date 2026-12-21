@@ -69,6 +69,10 @@ def generate():
         parts.append(choice_loc(f"KehillahDinVote{seat}Position", f"kehillah_din_vote_{seat}_position"))
         parts.append(source_loc(f"KehillahDinVote{seat}Source", f"kehillah_din_vote_{seat}_cited", source))
         parts.append(result_loc(f"KehillahDinVote{seat}Result", f"kehillah_din_vote_{seat}_success"))
+        # 2026-12-21: the style of the source he cited.
+        parts.append("\n".join([f"KehillahDinVote{seat}Style = {{", "\ttype = character"] + [
+            f"\ttext = {{ trigger = {{ involved_activity ?= {{ var:kehillah_din_vote_{seat}_style ?= flag:{s} }} }} localization_key = kehillah_din_vote_style_{s} }}"
+            for s in ("grounded", "innovative", "conciliatory")] + ["\ttext = { fallback = yes localization_key = kehillah_din_panel_why_none }", "}"]))
     parts.append(choice_loc("KehillahDinPanelWinner", "kehillah_din_panel_winner"))
     # 2026-11-25: the benches' leaning and their choice of position.
     # 2026-11-26: the lean line ends with the option name's own period, so its

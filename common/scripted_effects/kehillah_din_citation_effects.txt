@@ -25,6 +25,10 @@
 #               registered communities, never below _min.
 #   reliability the chance it holds: the work's standing in the judge's rite
 #               and the judge's Learning (kehillah_din_cite_reliability_*).
+# 2026-12-21: and, most of all, his depth in the law of the case. The way he
+# knows it sets the ruling's style: Traditional through Pesak (grounded),
+# Innovative through Iyyun, an analogy or a little-known book (innovative),
+# Conciliatory through the Aggadah (conciliatory).
 # A failed argument costs kehillah_din_cite_fail_tally and names no work.
 kehillah_din_cite_source_effect = {
 	involved_activity = {
@@ -74,23 +78,44 @@ kehillah_din_cite_measure_effect = {
 					}
 				}
 			}
-			# Strength: max less per-master, floored at min.
-			set_variable = { name = kehillah_din_cite_$SLOT$_strength value = var:kehillah_din_cite_$SLOT$_masters }
-			change_variable = { name = kehillah_din_cite_$SLOT$_strength multiply = kehillah_din_cite_strength_per_master_neg }
-			change_variable = { name = kehillah_din_cite_$SLOT$_strength add = kehillah_din_cite_strength_max }
-			clamp_variable = { name = kehillah_din_cite_$SLOT$_strength min = kehillah_din_cite_strength_min max = kehillah_din_cite_strength_max }
-			# Reliability: base + standing * per-standing + (Learning - pivot) * per-learning.
+			# Strength: max less per-master, floored at min. 2026-12-21: a little-known book
+			# has this edge only when it is of the judge's own branch, at least neutral in
+			# his rite, and treats the case itself.
+			set_variable = { name = kehillah_din_cite_$SLOT$_strength value = kehillah_din_cite_strength_min }
+			if = {
+				limit = {
+					NOT = { var:kehillah_din_cite_$SLOT$_mode ?= flag:analogy }
+					NOT = { var:kehillah_din_cite_$SLOT$_mode ?= flag:far }
+					scope:kehillah_din_measuring_judge = {
+						kehillah_din_own_branch_trigger = { WORK = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
+						has_variable = kehillah_din_cite_$SLOT$_standing var:kehillah_din_cite_$SLOT$_standing >= kehillah_din_cite_edge_standing
+					}
+				}
+				set_variable = { name = kehillah_din_cite_$SLOT$_strength value = var:kehillah_din_cite_$SLOT$_masters }
+				change_variable = { name = kehillah_din_cite_$SLOT$_strength multiply = kehillah_din_cite_strength_per_master_neg }
+				change_variable = { name = kehillah_din_cite_$SLOT$_strength add = kehillah_din_cite_strength_max }
+				clamp_variable = { name = kehillah_din_cite_$SLOT$_strength min = kehillah_din_cite_strength_min max = kehillah_din_cite_strength_max }
+			}
+		}
+		# The judge's side of the measure: his depth, and the best commentary he has read.
+		kehillah_din_measure_depth_$SLOT$_effect = yes
+		kehillah_commentary_measure_effect = { BASE = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
+		set_variable = { name = kehillah_din_show_$SLOT$_com_work value = var:kehillah_commentary_work }
+		set_variable = { name = kehillah_din_show_$SLOT$_com value = 0 }
+		if = { limit = { var:kehillah_commentary_size ?= 3 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_large } }
+		else_if = { limit = { var:kehillah_commentary_size ?= 2 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_medium } }
+		else_if = { limit = { var:kehillah_commentary_size ?= 1 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_small } }
+		set_variable = { name = kehillah_din_show_$SLOT$_depth_points value = var:kehillah_din_show_$SLOT$_depth }
+		change_variable = { name = kehillah_din_show_$SLOT$_depth_points multiply = kehillah_din_cite_reliability_per_depth }
+		scope:kehillah_din_cite_activity = {
 			# The pick left the work's standing in the judge's rite on the judge.
 			set_variable = { name = kehillah_din_cite_$SLOT$_reliability value = scope:kehillah_din_measuring_judge.var:kehillah_din_cite_$SLOT$_standing }
 			change_variable = { name = kehillah_din_cite_$SLOT$_reliability multiply = kehillah_din_cite_reliability_per_standing }
 			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = kehillah_din_cite_reliability_base }
 			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_cite_learning_bonus }
-			if = {
-				limit = {
-					scope:kehillah_din_measuring_judge.var:kehillah_commentary_size >= 1
-				}
-				change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = kehillah_din_commentary_reliability }
-			}
+			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_depth_points }
+			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_com }
+			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_style }
 			clamp_variable = { name = kehillah_din_cite_$SLOT$_reliability min = kehillah_din_cite_reliability_min max = kehillah_din_cite_reliability_max }
 		}
 		remove_variable = kehillah_din_cite_learning_bonus
@@ -98,10 +123,48 @@ kehillah_din_cite_measure_effect = {
 	remove_variable = kehillah_din_cite_$SLOT$_standing
 }
 
+# Scope: the citing judge. His depth in the law of the case, in the way each place rests on, and what
+# the style itself adds. Left on him as kehillah_din_show_<slot>_*, which the factor lines read.
+kehillah_din_measure_depth_grounded_effect = {
+	set_variable = { name = kehillah_din_show_grounded_depth value = kehillah_din_topic_pesak_value }
+	if = {
+		limit = { kehillah_din_code_pesak_value > var:kehillah_din_show_grounded_depth }
+		set_variable = { name = kehillah_din_show_grounded_depth value = kehillah_din_code_pesak_value }
+		set_variable = kehillah_din_show_by_code
+	}
+	else = { remove_variable = kehillah_din_show_by_code }
+	set_variable = { name = kehillah_din_show_grounded_style value = kehillah_din_cite_reliability_traditional }
+}
+kehillah_din_measure_depth_innovative_effect = {
+	if = {
+		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_innovative_mode ?= flag:analogy }
+		set_variable = { name = kehillah_din_show_innovative_depth value = { value = kehillah_din_breadth_value subtract = 1 min = 0 } }
+	}
+	else = { set_variable = { name = kehillah_din_show_innovative_depth value = kehillah_din_topic_iyyun_value } }
+	set_variable = { name = kehillah_din_show_innovative_style value = 0 }
+}
+kehillah_din_measure_depth_conciliatory_effect = {
+	if = {
+		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_conciliatory_mode ?= flag:far }
+		set_variable = { name = kehillah_din_show_conciliatory_depth value = 0 }
+	}
+	else = { set_variable = { name = kehillah_din_show_conciliatory_depth value = kehillah_din_topic_aggadah_value } }
+	set_variable = { name = kehillah_din_show_conciliatory_style value = 0 }
+}
+# By conviction (kehillah_din_cite.0001 only): the better of the two ways of law.
+kehillah_din_measure_depth_conviction_effect = {
+	set_variable = { name = kehillah_din_show_conviction_depth value = { value = kehillah_din_topic_pesak_value min = kehillah_din_topic_iyyun_value } }
+	set_variable = { name = kehillah_din_show_conviction_style value = 0 }
+}
+
 # Scope: the ruling event's root, which may differ from the judge supplying the text.
 kehillah_din_commentary_tooltip_effect = {
 	if = {
-		limit = { has_variable = kehillah_din_show_$SLOT$_com_work NOT = { var:kehillah_din_show_$SLOT$_com_work ?= flag:none } }
+		limit = {
+			involved_activity.var:kehillah_din_citing_judge ?= root
+			has_variable = kehillah_din_show_$SLOT$_com_work
+			NOT = { var:kehillah_din_show_$SLOT$_com_work ?= flag:none }
+		}
 		custom_tooltip = kehillah_din_cite_factor_$SLOT$_com_tt
 	}
 }
@@ -214,7 +277,25 @@ kehillah_din_set_topics_effect = {
 	involved_activity ?= {
 		set_variable = { name = kehillah_din_topic_1 value = flag:$T1$ }
 		set_variable = { name = kehillah_din_topic_2 value = flag:$T2$ }
+		kehillah_din_clear_orders_effect = yes
 	}
+}
+# The orders of the Mishnah the case's topics live in follow the topics (the generated case effects).
+# Outside a Bet Din, for a debug event, the judge himself carries them.
+kehillah_din_mark_order_effect = {
+	if = {
+		limit = { exists = involved_activity }
+		involved_activity = { set_variable = kehillah_din_order_$ORDER$ }
+	}
+	else = { set_variable = kehillah_din_order_$ORDER$ }
+}
+kehillah_din_clear_orders_effect = {
+	remove_variable = kehillah_din_order_zeraim
+	remove_variable = kehillah_din_order_moed
+	remove_variable = kehillah_din_order_nashim
+	remove_variable = kehillah_din_order_nezikin
+	remove_variable = kehillah_din_order_kodashim
+	remove_variable = kehillah_din_order_tahorot
 }
 
 # Scope: a judge whose ruling was good. He remembers what he has ruled on, the last six topics:
@@ -291,6 +372,9 @@ kehillah_din_clear_citation_effect = {
 	remove_variable = kehillah_din_cite_grounded
 	remove_variable = kehillah_din_cite_innovative
 	remove_variable = kehillah_din_cite_conviction
+	remove_variable = kehillah_din_cite_conciliatory
+	remove_variable = kehillah_din_cite_innovative_mode
+	remove_variable = kehillah_din_cite_conciliatory_mode
 }
 
 # =====================================================================
@@ -470,6 +554,7 @@ kehillah_din_bench_clear_effect = {
 	remove_variable = kehillah_din_bench_tally
 	remove_variable = kehillah_din_bench_mask
 	remove_variable = kehillah_din_topic_1
+	kehillah_din_clear_orders_effect = yes
 	remove_variable = kehillah_din_topic_2
 	remove_variable = kehillah_din_bench_av_knows
 	remove_variable = kehillah_din_bench_j2_knows

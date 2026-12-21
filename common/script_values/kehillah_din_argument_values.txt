@@ -17,12 +17,14 @@ kehillah_din_argument_b_chance_value = {
 	add = { value = learning subtract = 10 multiply = 2 min = -20 max = 20 }
 	if = { limit = { has_trait = diligent } add = 8 }
 	if = { limit = { has_trait = lazy } add = -8 }
-	if = { limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value >= 30 } } add = 6 }
+	# 2026-12-21: his depth in Iyyun on the law of the case, in place of +6 at Talmudics 30.
+	add = { value = kehillah_din_topic_iyyun_value multiply = kehillah_din_argument_per_iyyun_depth }
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
 	min = 10
 	max = 90
 }
+kehillah_din_argument_per_iyyun_depth = 3
 kehillah_din_argument_c_chance_value = {
 	value = 45
 	add = { value = stewardship subtract = 10 multiply = 2 min = -20 max = 20 }
@@ -64,9 +66,6 @@ kehillah_bet_din_prepared_bonus_value = {
 		}
 	}
 }
-
-# Raw reliability before the citation or argument applies its usual clamp.
-kehillah_din_commentary_reliability = 12
 
 # 2026-12-18: the seven oldest cases (kehillah_bet_din.0004 to .0064) changed
 # no pillar on a weakly argued ruling. They now cost what the standard cases
@@ -123,3 +122,16 @@ kehillah_din_cite_innovative_uncapped_value = {
 	value = kehillah_din_cite_argument_chance_value
 	add = kehillah_din_cite_innovative_bonus_value
 }
+kehillah_din_cite_conciliatory_bonus_value = {
+	value = 0
+	if = {
+		limit = { involved_activity ?= { has_variable = kehillah_din_cite_conciliatory_reliability } }
+		value = involved_activity.var:kehillah_din_cite_conciliatory_reliability
+		divide = kehillah_din_argument_citation_chance_divisor
+	}
+}
+kehillah_din_cite_conciliatory_uncapped_value = {
+	value = kehillah_din_cite_argument_chance_value
+	add = kehillah_din_cite_conciliatory_bonus_value
+}
+kehillah_din_argument_iyyun_points_value = { value = kehillah_din_topic_iyyun_value multiply = kehillah_din_argument_per_iyyun_depth }
