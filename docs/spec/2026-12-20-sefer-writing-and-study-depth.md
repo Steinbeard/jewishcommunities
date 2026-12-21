@@ -1,7 +1,9 @@
 # Sefer writing and study depth
 
 **Status: PROPOSAL, not built, 2026-12-20 (Daniel's request: "start writing spec").** Nothing here
-is in the code. It answers the two questions Daniel set for it, recorded in section 3 of
+is in the code. **Revised 2026-12-20 by [ways of reading](2026-12-20-ways-of-reading-addendum.md):** the Homiletics row of
+the spark-form table is dropped, and a commentary written in Remez or Sod is what carries that way
+to readers in other rites. It answers the two questions Daniel set for it, recorded in section 3 of
 [citations and sermons read depth](2026-12-20-citations-and-sermons-read-depth.md):
 
 1. "We should reconsider our spark system, and how it meshes with reaching a new frontier in your

@@ -7,6 +7,11 @@ rewards for each read book and for each depth level of an interpretation track a
 and revised over two passes of his review. Part A records what the build paid **before** this
 rework, read from the code with its numbers. Parts B to H are the design.
 
+**Addendum 2026-12-20, PROPOSAL, not built:** [ways of reading](2026-12-20-ways-of-reading-addendum.md) would fold
+Homiletics into Midrash, change the Nevi'im and Ketuvim track sets, and reverse D5 (the
+philosophy books would teach Philosophy; a tenet opens Remez on the Torah). Until it is built,
+this document describes the build.
+
 This supersedes, in content:
 - [reading traditions](2026-12-10-reading-traditions.md): the slot rule (section 3), the rite
   score (section 4, already superseded by R1 to R5, which this rework builds), R6's "a tenet-linked

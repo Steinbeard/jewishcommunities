@@ -7,6 +7,11 @@ that topic)", and "maybe sermons can connect to topics", though "sources are les
 sermon than for a judgment". The first draft measured depth by the case's order; this one measures
 it by the case's topic. Nothing here is in the code.
 
+**Revised 2026-12-20 by [ways of reading](2026-12-20-ways-of-reading-addendum.md), section 5:** Homiletics folds into
+Midrash, so sermon depth is Midrash depth on the subject's text (Peshat where Derash is forbidden,
+Aggadah as the alternative), with no bonus level. Open question 3 below is withdrawn. Section 2's
+sermon-depth rule is superseded; the rest stands.
+
 This is the "citation rework" that the [study rework](2026-12-14-study-rework.md) defers to in C
 (codes), E ("depth in Pesak and Iyyun on an order strengthens rulings on it") and its last line,
 plus the same change for sermons. Marks: **[proposed]** is Claude's choice, open to change;
