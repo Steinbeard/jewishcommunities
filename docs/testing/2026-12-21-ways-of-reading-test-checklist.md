@@ -248,6 +248,7 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] Run the lord's chain twice. No line claims that something is happening for the first time.
 
 ## Fix 11. Daniel's rulings on the assumptions
+Two live passes are recorded in [the fix pass log](2026-12-21-fix-pass-live-log.md), with what neither could check.
 - [ ] As a Karaite, finish a volume of the Talmud: the event offers Iyyun on the Talmud, says your rite rejects it, and
       lists the costs. Take it up: the volume then has a track. (`event kehillah_ways_debug.11` checks the rules.)
 - [ ] Discouraged study: no Piety, and nobody at court thinks less of you.

@@ -81,12 +81,20 @@ class WritingFlowTest(unittest.TestCase):
             "common/scripted_effects/kehillah_library_effects.txt": "kehillah_spark_from_study_effect = { WORK = $WORK$ }",
             "common/scripted_effects/kehillah_reading_depth_effects.txt": "kehillah_spark_from_step_effect = { W = $W$ M = $M$ }",
             "common/scripted_effects/kehillah_bet_din_scripted_effects.txt": "trigger_event = kehillah_spark.0005",
-            "common/scripted_effects/kehillah_sheelah_effects.txt": "kehillah_spark_from_deed_letter_effect = yes",
+            "common/scripted_effects/kehillah_sheelah_effects.txt": "trigger_event = kehillah_spark.0007",
             "common/scripted_effects/kehillah_machloket_effects.txt": "kehillah_spark_from_deed_debate_effect = yes",
-            "events/kehillah_sermon_events.txt": "kehillah_spark_from_deed_sermon_effect = yes",
+            "events/kehillah_sermon_events.txt": "trigger_event = kehillah_spark.0006",
         }
         for path, call in hooks.items():
             self.assertIn(call, read(path), path)
+
+    def test_no_deed_is_measured_in_a_tooltip(self) -> None:
+        # An option's tooltip runs hidden effects each frame, so these deeds go through a hidden event.
+        for folder in ("common", "events"):
+            for path in (ROOT / folder).rglob("*.txt"):
+                if path.name in ("kehillah_spark_events.txt", "kehillah_writing_spark_generated_effects.txt") or "debug" in path.name:
+                    continue
+                self.assertIsNone(re.search(r"^[^#\n]*kehillah_spark_from_deed_(ruling|sermon|letter)_effect", path.read_text(encoding="utf-8-sig"), re.M), path)
 
     def test_nothing_is_left_of_the_old_tiers(self) -> None:
         gone = ("kehillah_spark_mark_route_effect", "kehillah_writing_spark_tier", "kehillah_reading_pioneer_offer", "kehillah_spark_parshanut_tier ",

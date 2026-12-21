@@ -1025,7 +1025,12 @@ def events() -> str:
             "# A ruling, remembered as a deed. An event of its own, because the calls stand in options, whose",
             "# tooltips run every effect again each frame, hidden or not (live 2026-12-21: 85,000 errors).",
             "kehillah_spark.0005 = {", "\ttype = character_event", "\thidden = yes",
-            "\timmediate = { kehillah_spark_from_deed_ruling_effect = yes }", "}"]
+            "\timmediate = { kehillah_spark_from_deed_ruling_effect = yes }", "}",
+            "# The same for a sermon preached and a letter answered.",
+            "kehillah_spark.0006 = {", "\ttype = character_event", "\thidden = yes",
+            "\timmediate = { kehillah_spark_from_deed_sermon_effect = yes }", "}",
+            "kehillah_spark.0007 = {", "\ttype = character_event", "\thidden = yes",
+            "\timmediate = { kehillah_spark_from_deed_letter_effect = yes }", "}"]
     return "\n".join(out) + "\n"
 
 
