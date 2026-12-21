@@ -654,11 +654,78 @@ kehillah_ways_debug.10 = {
 					else_if = { limit = { kehillah_rite_toric_trigger = yes rite_has_doctrine = kehillah_canon_scripture_doctrine } debug_log = "WAYS 10 Scripture Alone" }
 					else_if = { limit = { kehillah_rite_samaritan_trigger = yes rite_has_doctrine = kehillah_canon_samaritan_doctrine } debug_log = "WAYS 10 Samaritan Canon" }
 					else_if = { limit = { kehillah_rite_haymanot_trigger = yes rite_has_doctrine = kehillah_canon_orit_doctrine } debug_log = "WAYS 10 Orit Canon" }
-					else_if = { limit = { rite_has_doctrine = temple_authority_kohanim_doctrine } debug_log = "WAYS 10 Temple Priesthood, no canon" }
+					else_if = { limit = { rite_has_doctrine = temple_authority_kohanim_doctrine } debug_log = "WAYS 10 Temple Priesthood, No Canon Yet" }
 					else = { debug_log = "WAYS 10 FAIL the canon is not of its branch" }
 				}
 			}
 		}
 		debug_log = "WAYS 10 END; your rite's canon code [THIS.Char.MakeScope.ScriptValue('kehillah_lib_canon_doctrine')|0]"
+	}
+}
+
+# Decided by Daniel, 2026-12-21. .11, on a Karaite or a Samaritan: Iyyun on the Talmud is closed, then
+# taken up at its cost, opens a track on Nezikin and counts each step as forbidden; then it is closed
+# again. .12, on any rite with room for a tenet: warns against Philosophy, adopts Hokhmah, and the
+# warning must go at once. .13, for a throwaway save: your rite follows the restored priests, and the
+# Canon slot must read No Canon Yet.
+kehillah_ways_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "WAYS 11 START"
+		if = {
+			limit = { kehillah_reading_closed_iyyun_oral_trigger = yes }
+			debug_log = "WAYS 11 closed; Nezikin goes to depth [THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_nezikin_max_depth')|0]; cell [THIS.Char.MakeScope.ScriptValue('kehillah_rite_cell_iyyun')|0]; Piety [THIS.Char.GetPiety|0]"
+			kehillah_reading_defy_by_id_effect = { ID = 13 }
+			debug_log = "WAYS 11 taken up; Nezikin goes to depth [THIS.Char.MakeScope.ScriptValue('kehillah_reading_work_bavli_nezikin_max_depth')|0]; cell [THIS.Char.MakeScope.ScriptValue('kehillah_rite_cell_iyyun')|0]; Piety [THIS.Char.GetPiety|0]"
+			if = {
+				limit = { kehillah_reading_work_bavli_nezikin_iyyun_offered_trigger = yes kehillah_reading_work_bavli_nezikin_core_trigger = yes }
+				debug_log = "WAYS 11 ok: Iyyun is offered on Nezikin, with a track"
+			}
+			else = { debug_log = "WAYS 11 FAIL: no Iyyun on Nezikin" }
+			set_variable = { name = kehillah_study_depth_method value = 5 }
+			set_variable = { name = kehillah_study_current_work value = flag:work_bavli_nezikin }
+			if = { limit = { kehillah_study_step_forbidden_trigger = yes } debug_log = "WAYS 11 ok: a step there is forbidden study" }
+			else = { debug_log = "WAYS 11 FAIL: a step there costs nothing" }
+			remove_variable = kehillah_study_depth_method
+			remove_variable = kehillah_study_current_work
+			remove_list_variable = { name = kehillah_defiant_readings target = flag:iyyun_oral }
+		}
+		else = { debug_log = "WAYS 11 UNRUN: run it on a Karaite or a Samaritan" }
+		debug_log = "WAYS 11 END"
+	}
+}
+kehillah_ways_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "WAYS 12 START"
+		rite = {
+			if = {
+				limit = { rite_has_tenet = tenet_kehillah_hokhmah }
+				debug_log = "WAYS 12 UNRUN: the rite already holds Hokhmah"
+			}
+			else = {
+				change_rite_doctrine = kehillah_wary_of_philosophy_doctrine
+				add_rite_tenet = tenet_kehillah_hokhmah
+				kehillah_rite_tenet_opens_study_effect = yes
+				if = { limit = { NOT = { rite_has_tenet = tenet_kehillah_hokhmah } } debug_log = "WAYS 12 UNRUN: no room for another tenet" change_rite_doctrine = kehillah_unguarded_study_doctrine }
+				else_if = { limit = { rite_has_doctrine = kehillah_unguarded_study_doctrine } debug_log = "WAYS 12 ok: the warning went with the tenet" }
+				else = { debug_log = "WAYS 12 FAIL: tenet and warning stand together" }
+			}
+		}
+		debug_log = "WAYS 12 END"
+	}
+}
+kehillah_ways_debug.13 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		rite = {
+			change_rite_doctrine = temple_authority_kohanim_doctrine
+			kehillah_rite_canon_effect = yes
+			if = { limit = { rite_has_doctrine = kehillah_canon_unsettled_doctrine } debug_log = "WAYS 13 ok: No Canon Yet" }
+			else = { debug_log = "WAYS 13 FAIL: the slot is not filled" }
+		}
 	}
 }

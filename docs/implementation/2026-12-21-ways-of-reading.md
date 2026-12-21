@@ -85,39 +85,64 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
   a change of Torah Tradition made in the same window: the new branch's canon appears, the old one goes
   grey, and the player must pick the new one before the rite can be created.
 
+## Decided by Daniel, 2026-12-21
+
+Numbers are those of the list below, from which these were taken.
+
+**Changed**
+- **3. No way of reading is a hard wall.** Iyyun on the Talmud was closed to Karaites and Samaritans. It is now a
+  forbidden way like the others: Fulfillment and Piety to take it up, 25 Piety for each step, points toward a cherem,
+  Heterodox Reader. The offer comes on finishing any volume of the Talmud or the Mishnah. Who takes it up has a track
+  on those volumes, to the third depth (`kehillah_reading_defiant_talmud_depth`), for the rite itself holds none of
+  them as a core text. *Why it had been left:* a Karaite already holds Iyyun, for his own books, so it could not be
+  offered as a new way; and the Talmud had no depth for him to step through. I noted that as a limit and should have
+  built the exception.
+- **5. A discouraged step costs no opinion.** It pays no Piety and has the lower chance.
+- **6. The doctrine goes when the tenet comes.** A Synod's reform drops it on the spot, and the game's `on_rite_updated`
+  covers every other route. Members get a message that names the tenet and the doctrine. January stays as the net for
+  old saves.
+- **10. The ruling's style is the one most of the winning judges used** whose arguments held. The presiding judge breaks
+  a tie. If the presiding judge is not among them, the first of them does. A line under the three judges says which
+  it was. (`kehillah_din_ruling_style_triggers.txt`)
+- **12. Festivals come from the holiday system.** It keeps no dates, only the months in which each festival's scenes may
+  fall, and who keeps it. Those are now shared triggers, `jewish_holiday_season_<festival>_trigger`, and the sermon
+  reads them. Passover is March and April, Shavuot May and June, the New Year September, the Day of Atonement and Sukkot
+  September and October. In September and October a law book on either subject will serve.
+- **14. Historical authors take a place in the niche.** They did already: every one of their works counts from the day
+  it is written, and one written into a full niche leaves it over-full. The assumption was worded wrongly. A test now
+  holds it. The exceptions are the commentaries on the whole Talmud (Rabbenu Hananel, Rashi, the Tosafot, and the
+  Arukh): they belong to no one order, so they neither count nor close.
+
+**Stand, with an addition**
+- **8.** A little-known book says so in the tooltip of the option that cites it, with the weight it adds and a hover that
+  explains it.
+- **19.** A restored Temple Priesthood holds a doctrine named No Canon Yet, whose text says why.
+
+**Stand as starting values: untested numbers, to watch in play**
+- 4 (25 Piety for a forbidden step), 9 (one inspiration in five from an innovative ruling, which could fill the six
+  places), 11, 16 and 18.
+
+**Stand:** 1, 2, 7, 13, 15, 17, 20, 21.
+
 ## Assumed, for Daniel to overturn
 
 **Readings**
 1. The Kuzari's old Homiletics becomes Devotion, and it now argues for Sacred Homeland.
 2. Devotion on the Writings is open to every Rabbanite. Sod on the Prophets and the Writings is 5
    harder than on the Torah.
-3. Iyyun on the Oral Torah is still a hard wall for Karaites and Samaritans. Defiance opens the way of
-   a book they have read, not that.
 4. Defying the rite costs what a banned book does, and each later step costs 25 Piety. AI characters
    never do it.
-5. A discouraged step pays no Piety and costs 5 opinion, for 5 years, with teachers and scholars of the
-   rite at court.
-6. A rite that holds a tenet favouring a reading and the doctrine against it drops the doctrine in
-   January.
 7. A rite reformed to the Orit Tradition is treated as Haymanot by the library. In old saves Haymanot
    moves to it, unless a Kohen Gadol was restored.
 
 **Rulings**
-8. A book is "little known" from Obscure up to the point where it is established. Below Obscure it
-   gives no edge.
 9. Style rewards are small, go to the community that called the court, and are paid only when the
    argument holds: a minor gain in Stability; or a minor gain in Greatness and one chance in five of an
    inspiration; or 10 opinion from both parties.
-10. The ruling's style is that of the first judge on the winning side whose cited argument held.
 11. An analogy uses the judge's average depth over his best four orders, less one.
-
-**Sermons**
-12. The portion's festival topics follow the calendar month: Passover in April, the festivals in June
-    and October, the High Holy Days in September.
 
 **Writing**
 13. A failed scheme keeps the inspiration.
-14. Historical authors ignore a full niche and write when their own conditions are met.
 15. Every finished book enters the Ledger. Quality decides only the manuscript and its reward.
 16. A school is founded by a historical work, or by a commentary of depth 4 or more.
 17. Written books on no core text help their readers across the whole way.
@@ -127,7 +152,6 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 - *Settled by the fix pass, item 3.* The chance that a citation holds stopped at 95, and Learning alone could reach it.
 
 **Canon and contracts**
-19. A restored Temple Priesthood has no canon.
 20. A Rabbinic rite with none takes the Babylonian canon, and Minhag Yerushalmi its own.
 21. The favour contracts are a sketch for judging the idea. See
     [the proposal](../spec/2026-12-21-favour-contracts-proposal.md).
@@ -144,16 +168,31 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 30. Rulings are strong, sound or weak in every text, where some said great, good or poor.
 31. The citation options no longer name the book in the option's own text. It is the second or third line of the tooltip.
 32. A case's source is shown only where the workbook calls the passage a direct parallel, or where the analogy is plain to
-33. a player. The 42 left out are listed under fix 7. The workbook's own sign-off by an expert is still open.
-34. Lines that a writer can still work towards (Learning, a language to learn, books to read) do not hide a historical
-35. work from the card. Only lines about where the writer lives, or the writer's people, do.
-36. A rite's record counts from the third depth, as elsewhere. So a book that asks only the second depth does not also
-37. ask the writer to be the first in the rite to reach it.
-38. Daniel's missing job offer was a quarter with no post open that the newcomer could hold. Source gives no other cause,
-39. but Daniel's save was not examined.
+    a player. The 42 left out are listed under fix 7. The workbook's own sign-off by an expert is still open.
+33. Lines that a writer can still work towards (Learning, a language to learn, books to read) do not hide a historical
+    work from the card. Only lines about where the writer lives, or the writer's people, do.
+34. A rite's record counts from the third depth, as elsewhere. So a book that asks only the second depth does not also
+    ask the writer to be the first in the rite to reach it.
+35. Daniel's missing job offer was a quarter with no post open that the newcomer could hold. Source gives no other cause,
+    but Daniel's save was not examined.
+36. A Karaite who takes up Iyyun on the Talmud can go to the third depth there.
 <!--fp-->
 
 ## Fix pass, after the first playtest
+
+| Item | Commit |
+|---|---|
+| 1 Bugs | `d115f203` |
+| 2 One citation system | `8adfde1a` |
+| 3 Odds | `45a17a53` |
+| 4 Odds tooltips | `8cbeb399` |
+| 5 Styles in the prose | `c6437f0c` |
+| 6 One option layout | `6bfe349f` |
+| 7 Case text | `6dace8f9` |
+| 8 Inspiration screen | `9015c8d1` |
+| 9 Householder and newcomer | `a072b7e2` |
+| 10 Favour contracts | `30adc16b` |
+| 11 Daniel's rulings on the assumptions | under "Decided by Daniel" above |
 
 **1. Bugs.**
 - Guarded Study: the religion held the default doctrine, but `rite_has_doctrine` looks at the rite alone,

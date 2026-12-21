@@ -2,7 +2,8 @@
 # What a rite holds against a way of reading (2026-12-21,
 # docs/spec/2026-12-20-ways-of-reading-addendum.md section 6).
 #
-# Forbidden: the branch has no Oral Torah, so no Derash. A reader can take it
+# Forbidden: the branch has no Oral Torah, so no Derash, and no Iyyun on the Talmud (flag
+# iyyun_oral; Iyyun itself is not forbidden). No way is a wall (Daniel, 2026-12-21). A reader can take it
 # up regardless (var list kehillah_defiant_readings), at a cost.
 # Discouraged: a doctrine of the rite, Guarded Study
 # (common/religion/doctrine_types/kehillah_guarded_study_doctrines.txt).
@@ -11,6 +12,9 @@
 # Reader scope, in an option: he takes up reading $M$, which his rite forbids.
 kehillah_reading_defy_effect = {
 	kehillah_reading_know_effect = { M = $M$ }
+	kehillah_reading_defy_cost_effect = { M = $M$ }
+}
+kehillah_reading_defy_cost_effect = {
 	hidden_effect = {
 		if = {
 			limit = { NOT = { is_target_in_variable_list = { name = kehillah_defiant_readings target = flag:$M$ } } }
@@ -51,24 +55,8 @@ kehillah_reading_step_stance_effect = {
 			has_variable = kehillah_study_reward_piety_before
 			kehillah_study_step_discouraged_trigger = yes
 		}
+		# No Piety, and the lower chance: nothing else. Social cost belongs to forbidden study.
 		kehillah_reading_unpay_piety_effect = yes
-		save_scope_as = kehillah_discouraged_reader
-		# The scholars who see him at it: his teacher, his students, his court.
-		every_relation = {
-			type = kehillah_rebbe
-			kehillah_reading_disapprove_effect = yes
-		}
-		if = {
-			limit = { is_ruler = yes }
-			every_courtier = { kehillah_reading_disapprove_effect = yes }
-		}
-		else_if = {
-			limit = { exists = liege }
-			liege = {
-				kehillah_reading_disapprove_effect = yes
-				every_courtier = { kehillah_reading_disapprove_effect = yes }
-			}
-		}
 	}
 }
 
@@ -80,20 +68,27 @@ kehillah_reading_unpay_piety_effect = {
 	}
 }
 
-# Scope: a character; scope:kehillah_discouraged_reader. A scholar of the same rite, who does not
-# hold with the reading himself, thinks less of the reader.
-kehillah_reading_disapprove_effect = {
+# Rite scope, the moment a tenet is adopted (kehillah_reform_enact_effect, and the game's on_rite_updated
+# for every other route): the rite drops the doctrine that warns against what the tenet favours, and
+# its members are told why. kehillah_rite_study_doctrines_effect does the same yearly, for old saves.
+kehillah_rite_tenet_opens_study_effect = {
+	kehillah_rite_tenet_opens_effect = { DOCTRINE = kehillah_wary_of_philosophy_doctrine TENET = tenet_kehillah_hokhmah WAY = philosophy }
+	kehillah_rite_tenet_opens_effect = { DOCTRINE = kehillah_wary_of_the_hidden_doctrine TENET = tenet_esotericism WAY = hidden }
+}
+kehillah_rite_tenet_opens_effect = {
 	if = {
-		limit = {
-			NOT = { this = scope:kehillah_discouraged_reader }
-			OR = { has_trait = kehillah_rabbi_trait has_trait = lifestyle_scholar }
-			rite ?= scope:kehillah_discouraged_reader.rite
+		limit = { rite_has_doctrine = $DOCTRINE$ rite_has_tenet = $TENET$ }
+		save_scope_as = kehillah_opened_rite
+		change_rite_doctrine = kehillah_unguarded_study_doctrine
+		every_player = {
+			limit = { rite ?= scope:kehillah_opened_rite }
+			send_interface_message = {
+				type = msg_kehillah_reading_rise
+				title = kehillah_study_opened_$WAY$_t
+				desc = kehillah_study_opened_$WAY$_desc
+			}
 		}
-		add_opinion = {
-			target = scope:kehillah_discouraged_reader
-			modifier = kehillah_discouraged_study_opinion
-			opinion = kehillah_reading_discouraged_opinion
-		}
+		debug_log = "WAYS 11 a rite dropped $DOCTRINE$ on adopting $TENET$"
 	}
 }
 
@@ -123,7 +118,9 @@ kehillah_rite_study_doctrines_effect = {
 # Old saves gain it here, and a rite that has changed its Torah Tradition its new one.
 kehillah_rite_canon_effect = {
 	if = {
-		limit = { rite_has_doctrine = temple_authority_kohanim_doctrine } # Restored priesthood: none yet.
+		# A restored priesthood has settled no canon; the doctrine in the slot says why.
+		limit = { rite_has_doctrine = temple_authority_kohanim_doctrine }
+		if = { limit = { NOT = { rite_has_doctrine = kehillah_canon_unsettled_doctrine } } change_rite_doctrine = kehillah_canon_unsettled_doctrine }
 	}
 	else_if = {
 		limit = { kehillah_rite_rabbanite_trigger = yes }

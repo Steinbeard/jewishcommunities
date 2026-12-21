@@ -23,7 +23,7 @@ custom loc and loc go into the mastery-methods generated files with the rest.
 """
 import os
 
-from kehillah_reading_traditions import FAVOURED_BY
+from kehillah_reading_traditions import FAVOURED_BY, ORAL_IYYUN, ORAL_IYYUN_ID
 
 EVENTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                       "events", "kehillah_reading_read_generated_events.txt")
@@ -55,12 +55,16 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
         triggers += ["", f"# Reader scope: the rite rejects the reading {what} offers.", f"{name} = {{", "\tOR = {"]
         triggers += [f"\t\tAND = {{ var:{var} ?= {number} rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }}"
                      for method, number in ids.items()]
+        if var == "kehillah_read_offer":
+            triggers += [f"\t\tAND = {{ var:{var} ?= {ORAL_IYYUN_ID} rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = yes }} }}"]
         triggers += ["\t}", "}"]
 
     # ---- Custom loc: the offered reading and book ----
     custom += ["KehillahReadOfferReading = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ var:kehillah_read_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"
                for method, number in ids.items()]
+    custom += [f"\ttext = {{ trigger = {{ var:kehillah_read_offer ?= {ORAL_IYYUN_ID} }} localization_key = kehillah_reading_name_{ORAL_IYYUN} }}"]
+    loc += [f' kehillah_reading_name_{ORAL_IYYUN}:0 "Iyyun on the Talmud"']
     custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_name_default }", "}",
                "KehillahTeachOfferReading = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ var:kehillah_teach_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"

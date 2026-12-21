@@ -4134,8 +4134,10 @@ AUTHORED_SERMON_KINDS = {1: ("portion", "guest"), 6: ("trouble", "guest")}
 # what a newer text gains, wherever it stands, and no commentary helps it.
 SERMON_LAW = {"tzedakah": ("charity",), "appeal": ("charity",), "neighbours": ("neighbours",),
               "peace": ("kingdom",), "trouble": ("fasts", "captives")}
-# The portion, in a month with a festival: that festival's laws.
-SERMON_MONTHS = {4: "pesach", 6: "festivals", 9: "high_holy_days", 10: "festivals"}
+# The portion, in the season of a festival he keeps: that festival's laws. The seasons are the
+# holiday system's own (jewish_holiday_season_*, scripts/kehillah_holiday_revision_build.py).
+SERMON_SEASONS = {"passover": "pesach", "weeks": "festivals", "booths": "festivals",
+                  "seventh_month": "high_holy_days", "atonement": "high_holy_days"}
 
 
 def any_of(conds):
@@ -4165,12 +4167,13 @@ def sermon_law_cond(f, w, topic):
             return " ".join(f"global_var:kehillah_wk_{f}_topic_{n} ?= flag:{t}" for t in law for n in (1, 2))
         return "always" if set(law) & set(work_topics(f, w)) else None
     if topic == "portion":
-        months = []
-        for month, law in SERMON_MONTHS.items():
+        seasons = []
+        for season, law in SERMON_SEASONS.items():
             c = covers((law,))
+            test = f"jewish_holiday_season_{season}_trigger = yes"
             if c:
-                months.append(f"current_month = {month}" if c == "always" else f"AND = {{ current_month = {month} OR = {{ {c} }} }}")
-        return f"{m} {any_of(months)}" if months else None
+                seasons.append(test if c == "always" else f"AND = {{ {test} OR = {{ {c} }} }}")
+        return f"{m} {any_of(seasons)}" if seasons else None
     c = covers(SERMON_LAW[topic]) if topic in SERMON_LAW else None
     return None if not c else m if c == "always" else f"{m} OR = {{ {c} }}"
 

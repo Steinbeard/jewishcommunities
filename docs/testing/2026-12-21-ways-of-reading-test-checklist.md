@@ -246,3 +246,15 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] **eye** Run `event kehillah_favour_debug.1`, then look at the patron's home on the map. Is there a contract pin?
   Source says an offered contract has one; an accepted one is the open question.
 - [ ] Run the lord's chain twice. No line claims that something is happening for the first time.
+
+## Fix 11. Daniel's rulings on the assumptions
+- [ ] As a Karaite, finish a volume of the Talmud: the event offers Iyyun on the Talmud, says your rite rejects it, and
+      lists the costs. Take it up: the volume then has a track. (`event kehillah_ways_debug.11` checks the rules.)
+- [ ] Discouraged study: no Piety, and nobody at court thinks less of you.
+- [ ] A Synod adopts Hokhmah in a rite Wary of Philosophy: the doctrine goes at once, and a message says why
+      (`event kehillah_ways_debug.12`).
+- [ ] **eye** A ruling two judges won on innovative grounds and you on traditional ones reads "innovative", and a line under
+      the judges says why.
+- [ ] **eye** Citing a little-known book: its tooltip says so.
+- [ ] A sermon on the portion in March or April offers a book on the laws of Passover.
+- [ ] A restored priesthood: the Canon slot reads "No Canon Yet" (`event kehillah_ways_debug.13`, on a save you will not keep).

@@ -1021,7 +1021,11 @@ def events() -> str:
             "\ttrigger = { scope:kehillah_niche_author ?= { has_variable = kehillah_sefer_my_latest_work } }",
             "\timmediate = {", "\t\tkehillah_spark_ripen_all_effect = yes",
             "\t\tscope:kehillah_niche_author = { var:kehillah_sefer_book_library ?= { save_scope_as = kehillah_niche_library } }", "\t}",
-            "\toption = { name = kehillah_spark.0004.a }", "}"]
+            "\toption = { name = kehillah_spark.0004.a }", "}", "",
+            "# A ruling, remembered as a deed. An event of its own, because the calls stand in options, whose",
+            "# tooltips run every effect again each frame, hidden or not (live 2026-12-21: 85,000 errors).",
+            "kehillah_spark.0005 = {", "\ttype = character_event", "\thidden = yes",
+            "\timmediate = { kehillah_spark_from_deed_ruling_effect = yes }", "}"]
     return "\n".join(out) + "\n"
 
 
@@ -1227,7 +1231,7 @@ def gui() -> str:
 types KehillahSparkCards
 {{
 	type kehillah_spark_card = widget {{
-		size = {{ 194 336 }}
+		size = {{ 186 336 }}
 		background = {{ using = Background_Area_Dark }}
 		background = {{ using = Background_Frame }}
 
@@ -1255,8 +1259,8 @@ types KehillahSparkCards
 			### What the book is; on hover, the book or deed that gave the idea.
 			text_multi = {{
 				autoresize = yes
-				max_width = 172
-				min_width = 172
+				max_width = 164
+				min_width = 164
 				text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
 				tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
 				align = center|nobaseline
@@ -1285,8 +1289,8 @@ types KehillahSparkCards
 			text_multi = {{
 				visible = "[And( {has_could}, Not( {own} ) )]"
 				autoresize = yes
-				max_width = 172
-				min_width = 172
+				max_width = 164
+				min_width = 164
 				text = "[Localize( Concatenate( 'kehillah_spark_could_short_', {could} ) )]"
 				align = center|nobaseline
 				tooltipwidget = {{ kehillah_spark_could_tooltip = {{}} }}

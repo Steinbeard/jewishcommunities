@@ -24,6 +24,19 @@ SCENES = {
 }
 
 
+# The months of each occasion, for anything else that asks whether a festival is near (the sermon on
+# the portion, scripts/kehillah_library_catalog.py): jewish_holiday_season_<occasion>_trigger.
+SEASONS = {occasion: months for occasion, months in SCENES.values()}
+
+
+def season_triggers():
+    out = ["", "# Character scope: the season of a festival he keeps, in the months its scenes may fall in."]
+    for occasion, months in SEASONS.items():
+        out.append(f"jewish_holiday_season_{occasion}_trigger = {{ jewish_holiday_observes_{occasion}_trigger = yes "
+                   + (f"OR = {{ {' '.join(f'current_month = {m}' for m in months)} }}" if len(months) > 1 else f"current_month = {months[0]}") + " }")
+    return out
+
+
 def block(text, key):
     start = re.search(r"(?m)^" + re.escape(key) + r" = \{", text).start()
     # Ignore braces in comments and quoted strings (including escaped quotes).
@@ -86,7 +99,7 @@ def build():
         elif n in (9, 12):
             people = "\n    any_courtier = { is_jewish_character_trigger = yes is_adult = yes is_imprisoned = no }"
         triggers.append(f"jewish_holiday_scene_{n:04d}_eligible_trigger = {{\n    jewish_holiday_observes_{occasion}_trigger = yes\n    is_alive = yes\n    is_adult = yes\n    is_imprisoned = no{people}\n}}")
-    write("common/scripted_triggers/kehillah_holiday_capability_triggers.txt", "\n\n".join(triggers))
+    write("common/scripted_triggers/kehillah_holiday_capability_triggers.txt", "\n\n".join(triggers) + "\n" + "\n".join(season_triggers()))
 
     variants = ["# GENERATED from the original scenes; all text is separately authored.", "namespace = jewish_holidays"]
     for n in SCENES:

@@ -1,0 +1,36 @@
+﻿# The style of a ruling (2026-12-21, Daniel): the one most of the judges on the winning side used
+# whose cited argument persuaded; the presiding judge (seat 1) breaks a tie. With three judges a tie
+# leaves one judge to each style, so where he is not among them the next judge's style stands.
+# Scope: any judge of the sitting. Read by KehillahDinRulingStyle and KehillahDinRulingStyleWhy.
+kehillah_din_seat_style_held_trigger = {
+	involved_activity ?= {
+		has_variable = kehillah_din_panel_winner
+		has_variable = kehillah_din_vote_$SEAT$_position
+		var:kehillah_din_vote_$SEAT$_position = var:kehillah_din_panel_winner
+		var:kehillah_din_vote_$SEAT$_success ?= 1
+		var:kehillah_din_vote_$SEAT$_style ?= flag:$STYLE$
+	}
+}
+kehillah_din_seat_any_style_trigger = {
+	OR = {
+		kehillah_din_seat_style_held_trigger = { SEAT = $SEAT$ STYLE = grounded }
+		kehillah_din_seat_style_held_trigger = { SEAT = $SEAT$ STYLE = innovative }
+		kehillah_din_seat_style_held_trigger = { SEAT = $SEAT$ STYLE = conciliatory }
+	}
+}
+# Two judges or three.
+kehillah_din_style_most_trigger = {
+	OR = {
+		AND = { kehillah_din_seat_style_held_trigger = { SEAT = 1 STYLE = $STYLE$ } kehillah_din_seat_style_held_trigger = { SEAT = 2 STYLE = $STYLE$ } }
+		AND = { kehillah_din_seat_style_held_trigger = { SEAT = 1 STYLE = $STYLE$ } kehillah_din_seat_style_held_trigger = { SEAT = 3 STYLE = $STYLE$ } }
+		AND = { kehillah_din_seat_style_held_trigger = { SEAT = 2 STYLE = $STYLE$ } kehillah_din_seat_style_held_trigger = { SEAT = 3 STYLE = $STYLE$ } }
+	}
+}
+# Two judges or more, no two alike (read after the trigger above has failed).
+kehillah_din_style_tied_trigger = {
+	OR = {
+		AND = { kehillah_din_seat_any_style_trigger = { SEAT = 1 } kehillah_din_seat_any_style_trigger = { SEAT = 2 } }
+		AND = { kehillah_din_seat_any_style_trigger = { SEAT = 1 } kehillah_din_seat_any_style_trigger = { SEAT = 3 } }
+		AND = { kehillah_din_seat_any_style_trigger = { SEAT = 2 } kehillah_din_seat_any_style_trigger = { SEAT = 3 } }
+	}
+}

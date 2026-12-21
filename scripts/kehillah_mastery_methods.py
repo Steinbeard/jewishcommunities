@@ -1,6 +1,6 @@
 """Generate reading methods for selected canonical and theological texts."""
 
-from kehillah_reading_traditions import DISCOURAGED_BY, FAMILY, FAMILY_NAME, NO_TEACH, PRIMARY, is_oral_torah, write_traditions
+from kehillah_reading_traditions import DISCOURAGED_BY, FAMILY, FAMILY_NAME, NO_TEACH, ORAL_IYYUN, ORAL_IYYUN_ID, PRIMARY, is_oral_torah, write_traditions
 from kehillah_reading_depth import write_depth
 from kehillah_learning_window import write_learning
 
@@ -245,10 +245,13 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
             effects += ["\t}"]
             # Any other book offers its reading through the Read event, on every successful
             # Read until the reader learns it (scripts/kehillah_reading_read.py).
-            # Books that teach no reading (spec D6-D7) offer none; Iyyun on the Oral Torah is
-            # opposed by Karaite and Samaritan traditions (E3).
-            oral = (" NOT = { rite ?= { OR = { kehillah_rite_toric_trigger = yes kehillah_rite_samaritan_trigger = yes } } }"
-                    if is_oral_torah(key) and method == "iyyun" else "")
+            # Books that teach no reading (spec D6-D7) offer none. Iyyun on the Oral Torah, forbidden
+            # by Karaite and Samaritan rites (E3), is an offer of its own: he may know Iyyun already.
+            oral = ""
+            if is_oral_torah(key) and method == "iyyun":
+                oral = f" rite ?= {{ kehillah_reading_doctrine_caps_{ORAL_IYYUN}_trigger = no }}"
+                effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} is_ai = no kehillah_reading_closed_{ORAL_IYYUN}_trigger = yes }} "
+                            f"kehillah_reading_read_offer_effect = {{ M = {ORAL_IYYUN} ID = {ORAL_IYYUN_ID} WORK = {key} }} }}"]
             if key not in NO_TEACH:
                 effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} {name}_method = {number} {tracks} {name}_sacred_trigger = no{oral} }} "
                             f"kehillah_reading_read_offer_effect = {{ M = {method} ID = {number} WORK = {key} }} }}"]

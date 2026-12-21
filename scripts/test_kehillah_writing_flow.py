@@ -57,6 +57,19 @@ class WritingFlowTest(unittest.TestCase):
         measure = effects.split("kehillah_spark_measure_effect = {", 1)[1].split("\n}", 1)[0]
         self.assertEqual(set(re.findall(r"name = kehillah_out_could value = flag:(work_\w+)", measure)), future)
 
+    def test_every_historical_work_takes_its_place(self) -> None:
+        # Daniel, 2026-12-21: no historical author may close a niche without counting in it. A commentary
+        # on the whole Talmud belongs to no one order, so it neither counts nor closes.
+        import kehillah_writing_niches as N
+        values = read("common/script_values/kehillah_writing_spark_generated_values.txt")
+        whole = {"work_rabbenu_hananel", "work_rashi_talmud", "work_tosafot", "work_sefer_haarukh"}
+        for key, niche in N.HISTORY.items():
+            if niche is None:
+                self.assertIn(key, whole)
+            elif niche != "super":
+                line = next(l for l in values.splitlines() if l.startswith(f"kehillah_niche_taken_{niche} = "))
+                self.assertIn(f"kehillah_wk_{key}_written }} add = 1", line)
+
     def test_an_inspiration_lasts_until_the_book_is_done(self) -> None:
         effects = read("common/scripted_effects/kehillah_writing_effects.txt")
         start = effects.split("kehillah_writing_start_effect = {", 1)[1].split("\n}", 1)[0]
@@ -67,7 +80,7 @@ class WritingFlowTest(unittest.TestCase):
         hooks = {
             "common/scripted_effects/kehillah_library_effects.txt": "kehillah_spark_from_study_effect = { WORK = $WORK$ }",
             "common/scripted_effects/kehillah_reading_depth_effects.txt": "kehillah_spark_from_step_effect = { W = $W$ M = $M$ }",
-            "common/scripted_effects/kehillah_bet_din_scripted_effects.txt": "kehillah_spark_from_deed_ruling_effect = yes",
+            "common/scripted_effects/kehillah_bet_din_scripted_effects.txt": "trigger_event = kehillah_spark.0005",
             "common/scripted_effects/kehillah_sheelah_effects.txt": "kehillah_spark_from_deed_letter_effect = yes",
             "common/scripted_effects/kehillah_machloket_effects.txt": "kehillah_spark_from_deed_debate_effect = yes",
             "events/kehillah_sermon_events.txt": "kehillah_spark_from_deed_sermon_effect = yes",
