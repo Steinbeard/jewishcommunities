@@ -37,7 +37,7 @@ kehillah_sefer_finish_written_work_effect = {
 	if = {
 		limit = { has_variable = kehillah_book_named_work }
 		kehillah_sefer_write_named_work_dispatch_effect = yes
-		if = { limit = { has_variable = kehillah_reading_pioneer_target var:kehillah_book_comment_on ?= var:kehillah_reading_pioneer_target var:kehillah_writing_spark_tier ?= 3 } remove_variable = kehillah_reading_pioneer remove_variable = kehillah_reading_pioneer_target }
+		kehillah_niche_named_effect = yes
 	}
 	else = {
 		kehillah_sefer_claim_authored_slot_effect = yes
@@ -160,6 +160,7 @@ kehillah_sefer_write_authored_work_effect = {
 		limit = { has_variable = kehillah_book_tenet_b }
 		set_global_variable = { name = kehillah_wk_$SLOT$_tenet_b value = var:kehillah_book_tenet_b }
 	}
+	kehillah_sefer_record_fields_effect = { SLOT = $SLOT$ }
 	# 2026-11-10: the language chosen at kehillah_sefer.0203 (Sefer languages).
 	kehillah_language_write_effect = { SLOT = $SLOT$ }
 	# 2026-11-25: the scholarship hub's profile lists the author's other works.
@@ -173,6 +174,64 @@ kehillah_sefer_write_authored_work_effect = {
 		kehillah_depth_record_written_guide_effect = { SLOT = $SLOT$ }
 		kehillah_sefer_count_commentary_dispatch_effect = yes
 	}
+}
+
+# 2026-12-21: what study, citations, sermons and later authors know a written book by -- its form,
+# niche, the text and way it reads, its size, its topics -- so that nothing has to ask whether a book
+# is historical. Scope: the author. A book from before has only its kind and genre.
+kehillah_sefer_record_fields_effect = {
+	kehillah_sefer_clear_fields_effect = { SLOT = $SLOT$ }
+	if = {
+		limit = { has_variable = kehillah_writing_niche }
+		set_global_variable = { name = kehillah_wk_$SLOT$_form value = var:kehillah_writing_form }
+		set_global_variable = { name = kehillah_wk_$SLOT$_niche value = var:kehillah_writing_niche }
+		set_global_variable = { name = kehillah_wk_$SLOT$_track value = var:kehillah_writing_track }
+		set_global_variable = { name = kehillah_wk_$SLOT$_on value = var:kehillah_writing_work }
+		set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 }
+		# Medium; large from an author who mastered the text; glosses are small.
+		set_global_variable = { name = kehillah_wk_$SLOT$_size value = 2 }
+		if = {
+			limit = { var:kehillah_writing_niche = flag:super }
+			set_global_variable = { name = kehillah_wk_$SLOT$_size value = 1 }
+		}
+		else_if = {
+			limit = { NOT = { var:kehillah_writing_track = flag:none } kehillah_writing_depth_value >= 5 }
+			set_global_variable = { name = kehillah_wk_$SLOT$_size value = 3 }
+		}
+		if = {
+			limit = { NOT = { var:kehillah_writing_topic_1 ?= flag:none } }
+			set_global_variable = { name = kehillah_wk_$SLOT$_topic_1 value = var:kehillah_writing_topic_1 }
+		}
+		if = {
+			limit = { NOT = { var:kehillah_writing_topic_2 ?= flag:none } }
+			set_global_variable = { name = kehillah_wk_$SLOT$_topic_2 value = var:kehillah_writing_topic_2 }
+		}
+		if = {
+			limit = { exists = location.county }
+			set_global_variable = { name = kehillah_wk_$SLOT$_place value = location.county }
+		}
+		if = {
+			limit = { var:kehillah_writing_form ?= flag:responsa }
+			set_global_variable = { name = kehillah_wk_$SLOT$_kind value = 3 }
+		}
+		else_if = {
+			limit = { OR = { var:kehillah_writing_form ?= flag:law var:kehillah_writing_form ?= flag:minhag } }
+			set_global_variable = { name = kehillah_wk_$SLOT$_kind value = 4 }
+		}
+		kehillah_niche_count_effect = yes
+	}
+}
+kehillah_sefer_clear_fields_effect = {
+	remove_global_variable = kehillah_wk_$SLOT$_form
+	remove_global_variable = kehillah_wk_$SLOT$_niche
+	remove_global_variable = kehillah_wk_$SLOT$_track
+	remove_global_variable = kehillah_wk_$SLOT$_on
+	remove_global_variable = kehillah_wk_$SLOT$_style
+	remove_global_variable = kehillah_wk_$SLOT$_tk
+	remove_global_variable = kehillah_wk_$SLOT$_size
+	remove_global_variable = kehillah_wk_$SLOT$_place
+	remove_global_variable = kehillah_wk_$SLOT$_topic_1
+	remove_global_variable = kehillah_wk_$SLOT$_topic_2
 }
 
 # Scope: the author. A newly written work enters his library and his own
@@ -337,8 +396,10 @@ kehillah_sefer_record_teaching_effect = {
 # kehillah_sefer_recycle_slots_effect; Daniel, 2026-11-08).
 kehillah_sefer_forget_slot_effect = {
 	remove_global_variable = kehillah_wk_$SLOT$_seder
-	remove_global_variable = kehillah_wk_$SLOT$_topic_1
-	remove_global_variable = kehillah_wk_$SLOT$_topic_2
+	kehillah_sefer_clear_fields_effect = { SLOT = $SLOT$ }
+	remove_global_variable = kehillah_wk_$SLOT$_guide_on
+	remove_global_variable = kehillah_wk_$SLOT$_guide_depth
+	remove_global_variable = kehillah_wk_$SLOT$_reading
 	remove_global_variable = kehillah_wk_$SLOT$_manuscript
 	remove_global_variable = kehillah_wk_$SLOT$_written
 	remove_global_variable = kehillah_wk_$SLOT$_author

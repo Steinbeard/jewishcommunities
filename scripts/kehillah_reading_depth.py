@@ -253,14 +253,10 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                            f"\t\tif = {{ limit = {{ kehillah_depth_guide_quality_{s} > 0 }}"]
                 values += reach_lines(part, lambda t, d=d: "always = yes" if t <= d else "always = no", "\t\t\t", own_target)
                 values += ["\t\t}", "\t}", "}"]
-            # A commentary written in play: the reader keeps its depth and quality
-            # when he masters it (kehillah_depth_written_guide_effect).
+            # Commentaries written in play: each he has read adds the help of its size
+            # (kehillah_depth_written_guide_learn_effect).
             values += [f"{part}_guide_written = {{", "\tvalue = -100",
-                       f"\tif = {{ limit = {{ has_variable = kehillah_wguide_q_{key}_{method} }}",
-                       f"\t\tvalue = var:kehillah_wguide_q_{key}_{method}",
-                       f"\t\tif = {{ limit = {{ var:kehillah_wguide_q_{key}_{method} > 0 }}"]
-            values += reach_lines(part, lambda t, k=key, m=method: f"var:kehillah_wguide_d_{k}_{m} >= {t}", "\t\t\t", own_target)
-            values += ["\t\t}", "\t}", "}"]
+                       f"\tif = {{ limit = {{ has_variable = kehillah_written_help_{key}_{method} }} value = var:kehillah_written_help_{key}_{method} }}", "}"]
             values += [f"{part}_guide_best = {{", "\tvalue = -100", *[f"\tmin = {part}_guide_{s}" for s in guides],
                        f"\tmin = {part}_guide_written", "}",
                        f"{part}_guide_line = {{ value = {part}_guide_best if = {{ limit = {{ {part}_guide_best <= -100 }} value = 0 }} }}"]
@@ -285,7 +281,8 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
                     if s in works:
                         values += [f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} add = kehillah_study_bonus_{size} }}",
                                    f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} add = kehillah_study_shelf_{size} }}"]
-                values += ["\tmax = kehillah_study_family_bonus_max", "}"]
+                values += [f"\tif = {{ limit = {{ has_variable = kehillah_written_family_{method} }} add = var:kehillah_written_family_{method} }}",
+                           "\tmax = kehillah_study_family_bonus_max", "}"]
             # A tradition received from a rebbe who is not here now.
             # 2026-12-15: the line names "your teacher" (a rebbe away now counts only through what
             # you studied with him; Daniel: "it should actually be like a commentary only if you
@@ -405,15 +402,29 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     # ---- Commentaries written in play (spec section 6) ----
     # Author scope, from kehillah_reading_choose_authored_effect: the book records the
     # author's depth on its target in its reading, and his quality as a guide.
-    effects += ["# Author scope. $SLOT$ is the new book; var:kehillah_book_comment_on its target.",
+    # Reader scope: what the size of a written book is worth to him who has read it.
+    values += ["", "# The help of a book written in play, by its size, as COMMENTARY's sizes help."]
+    for key in sorted(k for k in works if k.startswith("work_authored_")):
+        g = f"global_var:kehillah_wk_{key}_size"
+        values += [f"kehillah_written_size_bonus_{key} = {{ value = kehillah_study_bonus_medium if = {{ limit = {{ {g} ?= 1 }} value = kehillah_study_bonus_small }} "
+                   f"else_if = {{ limit = {{ {g} ?= 3 }} value = kehillah_study_bonus_large }} }}"]
+    effects += ["# Author scope. $SLOT$ is the new book; its track is the text and way it comments on.",
                 "kehillah_depth_record_written_guide_effect = {"]
     for key, profile in profiles.items():
         for method in profile:
-            effects += [f"\tif = {{ limit = {{ var:kehillah_book_comment_on ?= flag:{key} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} "
+            effects += [f"\tif = {{ limit = {{ var:kehillah_writing_track ?= flag:t_{key}_{method} }} "
                         f"kehillah_depth_written_guide_store_effect = {{ SLOT = $SLOT$ W = {key} M = {method} }} }}"]
     effects += ["}", "",
-                "# Reader scope: he has mastered the written book $SLOT$; keep its depth and quality as a guide.",
-                "kehillah_depth_learn_written_guide_effect = {"]
+                "# Reader scope: he has read the written book $SLOT$, once.",
+                "kehillah_depth_learn_written_guide_effect = {",
+                "\tif = {", "\t\tlimit = { NOT = { is_target_in_variable_list = { name = kehillah_written_counted target = flag:$SLOT$ } } }",
+                "\t\tadd_to_variable_list = { name = kehillah_written_counted target = flag:$SLOT$ }",
+                "\t\tkehillah_depth_learn_written_guide_once_effect = { SLOT = $SLOT$ }", "\t}", "}",
+                "kehillah_depth_learn_written_guide_once_effect = {"]
+    for method in ids:
+        effects += [f"\tif = {{ limit = {{ NOT = {{ has_global_variable = kehillah_wk_$SLOT$_guide_on }} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} "
+                    f"kehillah_depth_written_family_learn_effect = {{ SLOT = $SLOT$ M = {method} }} }}"]
+    effects += []
     for key, profile in profiles.items():
         for method in profile:
             effects += [f"\tif = {{ limit = {{ global_var:kehillah_wk_$SLOT$_guide_on ?= flag:{key} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} "
@@ -436,7 +447,6 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     # ---- Custom loc: the names in depth events and results ----
     if custom is not None:
         for name, var in (("KehillahDepthStepReading", "kehillah_study_depth_method"),
-                          ("KehillahDepthPioneerReading", "kehillah_reading_pioneer_offer"),
                           ("KehillahDepthSurpassedReading", "kehillah_depth_surpassed_method")):
             custom += [f"{name} = {{", "\ttype = character",
                        *[f"\ttext = {{ trigger = {{ var:{var} ?= {n} }} localization_key = kehillah_reading_name_{m} }}" for m, (n, _) in methods.items()],
@@ -445,8 +455,7 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
             custom += [f"{name} = {{", "\ttype = character",
                        *[f"\ttext = {{ trigger = {{ var:{var} ?= {d} }} localization_key = kehillah_depth_name_{d} }}" for d in range(1, 6)],
                        "\ttext = { fallback = yes localization_key = kehillah_depth_name_1 }", "}"]
-        for name, var in (("KehillahDepthPioneerWork", "kehillah_reading_pioneer_work"),
-                          ("KehillahDepthSurpassedWork", "kehillah_depth_surpassed_work")):
+        for name, var in (("KehillahDepthSurpassedWork", "kehillah_depth_surpassed_work"),):
             custom += [f"{name} = {{", "\ttype = character",
                        *[f"\ttext = {{ trigger = {{ var:{var} ?= flag:{key} }} localization_key = kehillah_lib_name_{key} }}" for key in profiles],
                        "\ttext = { fallback = yes localization_key = kehillah_depth_work_fallback }", "}"]

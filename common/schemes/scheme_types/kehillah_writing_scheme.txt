@@ -46,17 +46,6 @@ kehillah_writing = {
 			desc = kehillah_writing_scheme_partner_desc
 			scope:owner = { exists = var:kehillah_writing_partner }
 		}
-		# 2026-11-23 sparks: a plain Insight is easier to finish, a Great Work harder.
-		modifier = {
-			add = 10
-			desc = kehillah_writing_scheme_spark_insight_desc
-			scope:owner = { var:kehillah_writing_spark_tier ?= 1 }
-		}
-		modifier = {
-			add = -10
-			desc = kehillah_writing_scheme_spark_great_desc
-			scope:owner = { var:kehillah_writing_spark_tier ?= 3 }
-		}
 		modifier = {
 			add = -15
 			desc = kehillah_writing_scheme_language_desc
@@ -68,21 +57,6 @@ kehillah_writing = {
 			desc = kehillah_chavruta_scheme_desc
 			scope:owner = { kehillah_chavruta_scheme_bonus_value > 0 }
 		}
-		# 2026-11-24: commentaries mastered in this project's discipline.
-		modifier = {
-			add = scope:owner.kehillah_spark_writing_craft_chance_value
-			desc = KEHILLAH_SPARK_CRAFT_FACTOR
-			scope:owner = { kehillah_spark_writing_craft_chance_value > 0 }
-		}
-	}
-	# 2026-11-24: commentary craft speeds the writing too.
-	on_monthly = {
-		if = {
-			# 2026-12-19, pass 18: "scheme_owner failed context switch" twice while the
-			# writer sat in prison; no owner, no craft bonus that month.
-			limit = { exists = scheme_owner scheme_owner ?= { kehillah_spark_writing_craft_speed_value > 0 } }
-			add_scheme_progress = scheme_owner.kehillah_spark_writing_craft_speed_value
-		}
 	}
 	on_phase_completed = {
 		save_scope_as = kehillah_writing_scheme
@@ -93,9 +67,8 @@ kehillah_writing = {
 				limit = { var:kehillah_writing_phase = 1 }
 				trigger_event = kehillah_writing.0100
 			}
-			# An Insight spark skips the objections phase.
 			else_if = {
-				limit = { var:kehillah_writing_phase = 2 NOT = { var:kehillah_writing_spark_tier ?= 1 } }
+				limit = { var:kehillah_writing_phase = 2 }
 				trigger_event = kehillah_writing.0200
 			}
 			else_if = {

@@ -72,13 +72,6 @@ vbox = {{
 		align = left|nobaseline
 	}}
 	text_multi = {{
-		visible = "[GetPlayer.MakeScope.Var('kehillah_study_pioneer_granted').IsSet]"
-		text = "KEHILLAH_STUDY_PIONEER_WIDGET"
-		autoresize = yes
-		max_width = 560
-		align = left|nobaseline
-	}}
-	text_multi = {{
 		visible = "[GetPlayer.MakeScope.Var('kehillah_study_depth_siyum').IsSet]"
 		text = "KEHILLAH_COMPLETION_SIYUM"
 		autoresize = yes
@@ -94,7 +87,7 @@ vbox = {{
 	}}
 	hbox = {{
 		name = "kehillah_result_sparks"
-		visible = "[Or(GetPlayer.MakeScope.Var('kehillah_spark_just_gained').IsSet, GetPlayer.MakeScope.Var('kehillah_spark_just_competing').IsSet)]"
+		visible = "[GetPlayer.MakeScope.Var('kehillah_spark_just_gained').IsSet]"
 		layoutpolicy_horizontal = expanding
 		margin_top = 4
 		expand = {{}}

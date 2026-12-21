@@ -33,14 +33,14 @@ def main() -> None:
                         + T * 6 + "using = Font_Size_Medium\n" + T * 6 + "align = nobaseline\n"
                         + T * 6 + "max_width = 430\n" + T * 6 + "margin_left = 15\n" + T * 5 + "}\n")
     assert text.count(study_header_end) == 1
-    form = "GetPlayer.MakeScope.Var( 'kehillah_writing_form' ).GetFlagName"
+    form = "GetPlayer.MakeScope.Var( 'kehillah_writing_niche' ).GetFlagName"
     spark_icon = "gfx/interface/icons/inspirations/book_inspiration.dds"
     insert = f"""
 {T*5}{MARK}
 {T*5}# The writing scheme names its form, as the study scheme names its book.
 {T*5}text_single = {{
 {T*6}visible = "[{WRITING}]"
-{T*6}text = "[Concatenate( Concatenate( Localize( 'kehillah_writing' ), ': ' ), Localize( Concatenate( 'kehillah_spark_title_', {form} ) ) )]"
+{T*6}text = "[Concatenate( Concatenate( Localize( 'kehillah_writing' ), ': ' ), Localize( Concatenate( 'kehillah_spark_card_', {form} ) ) )]"
 {T*6}using = Font_Size_Medium
 {T*6}align = nobaseline
 {T*6}max_width = 400

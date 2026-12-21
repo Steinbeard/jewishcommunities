@@ -121,24 +121,11 @@ kehillah_depth_step_effect = {
 		if = { limit = { scope:kehillah_depth_new = 3 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 100 } }
 		else_if = { limit = { scope:kehillah_depth_new = 4 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 1000 } }
 		else_if = { limit = { scope:kehillah_depth_new = 5 } change_variable = { name = kehillah_depth_pioneer_$W$_$M$ add = 10000 } }
-		# A new interpretation creates a writing opportunity, not a school.
-		if = {
-			limit = { always = $REPORT$ is_ai = no }
-			set_variable = { name = kehillah_reading_pioneer_offer value = $ID$ days = 60 }
-			set_variable = { name = kehillah_reading_pioneer_work value = flag:$W$ days = 60 }
-			# The study completion resolves this offer before the next course.
-		}
-		else = {
-			# AI and silent yeshiva study have no completion choice.
-			set_variable = { name = kehillah_reading_pioneer_offer value = $ID$ }
-			set_variable = { name = kehillah_reading_pioneer_work value = flag:$W$ }
-			if = {
-				limit = { kehillah_depth_pioneer_can_write_trigger = yes OR = { is_ai = yes NOT = { kehillah_study_pioneer_slot_occupied_trigger = yes } } }
-				kehillah_study_pioneer_grant_effect = yes
-			}
-			kehillah_study_pioneer_clear_effect = yes
-		}
 	}
+	# 2026-12-21: every step is an idea for a book on this text in this way (section 13: "it is not
+	# a roll"); the inspiration's checklist says what the book needs. Measured before the
+	# frontier below rises to his depth.
+	kehillah_spark_from_step_effect = { W = $W$ M = $M$ }
 	if = { limit = { exists = rite } kehillah_depth_raise_frontier_effect = { W = $W$ M = $M$ } }
 	# 2026-12-14 study rework, stage 3 (E): completing a track, as deep as this book goes
 	# in his rite, is a siyum: medium prestige, and a toast for a player.
@@ -224,23 +211,27 @@ kehillah_depth_written_guide_store_effect = {
 		name = kehillah_wk_$SLOT$_guide_depth
 		value = { value = kehillah_reading_$W$_$M$_depth min = 1 }
 	}
-	set_global_variable = { name = kehillah_wk_$SLOT$_guide_quality value = kehillah_depth_written_guide_quality }
-
 }
 
-# Reader scope: he has mastered the written commentary $SLOT$ on W/M. He keeps
-# the best such guide's quality and depth.
+# Reader scope: he has read the written commentary $SLOT$ on W/M. 2026-12-21: it helps as a
+# historical commentary of its size does, and each one read adds its own help.
 kehillah_depth_written_guide_learn_effect = {
-	if = {
-		limit = {
-			has_global_variable = kehillah_wk_$SLOT$_guide_quality
-			OR = {
-				NOT = { has_variable = kehillah_wguide_q_$W$_$M$ }
-				var:kehillah_wguide_q_$W$_$M$ < global_var:kehillah_wk_$SLOT$_guide_quality
-			}
+	set_variable = {
+		name = kehillah_written_help_$W$_$M$
+		value = {
+			value = kehillah_written_size_bonus_$SLOT$
+			if = { limit = { has_variable = kehillah_written_help_$W$_$M$ } add = var:kehillah_written_help_$W$_$M$ }
 		}
-		set_variable = { name = kehillah_wguide_q_$W$_$M$ value = global_var:kehillah_wk_$SLOT$_guide_quality }
-		set_variable = { name = kehillah_wguide_d_$W$_$M$ value = global_var:kehillah_wk_$SLOT$_guide_depth }
+	}
+}
+# Reader scope: he has read a written book that comments on no text; it helps wherever its way does.
+kehillah_depth_written_family_learn_effect = {
+	set_variable = {
+		name = kehillah_written_family_$M$
+		value = {
+			value = kehillah_written_size_bonus_$SLOT$
+			if = { limit = { has_variable = kehillah_written_family_$M$ } add = var:kehillah_written_family_$M$ }
+		}
 	}
 }
 

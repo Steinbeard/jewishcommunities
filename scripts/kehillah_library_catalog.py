@@ -2085,15 +2085,7 @@ def write_card_loc(order, works):
         if authored(works[f]):
             out += [f' kehillah_card_spark_{f}:0 ""', f' kehillah_card_spark_core_{f}:0 ""']
             continue
-        disc = ws.WORKS.get(f, {}).get("genre")
-        dname = ws.DISCS.get(disc, ("a new", ""))[0]
-        if f in ws.COMMENTARIES:
-            line = core = "#weak A commentary: it hones your craft rather than sparking an idea.#!"
-        elif f in ws.PREFERRED:
-            form = ws.FORMS[ws.PREFERRED[f][0]][2]
-            line, core = f"May spark {form}.", f"A step deeper may spark {form}."
-        else:
-            line, core = f"May spark a {dname} idea.", f"A step deeper may spark a {dname} idea."
+        line = core = f"#weak {ws.book_line(f)}#!"
         out += [f' kehillah_card_spark_{f}:0 "{line}"', f' kehillah_card_spark_core_{f}:0 "{core}"']
     write(CARD_LOC, out)
 
@@ -2159,6 +2151,22 @@ def historical_or_written_credit(f):
 
 def written_author_possessive(f):
     return f"[GetGlobalVariable('kehillah_wk_{f}_author').GetCharacter.GetFirstNamePossessiveNoTooltip]"
+
+
+def authored_title_loc(f, n):
+    """A written book's title, by its style (scripts/kehillah_writing_sparks.py, Titles)."""
+    first = f"[GetGlobalVariable('kehillah_wk_{f}_author').GetCharacter.GetFirstNameNoTooltip]"
+    place = f"[GetGlobalVariable('kehillah_wk_{f}_place').Title.GetNameNoTierNoTooltip]"
+
+    def part(prefix, field):
+        return f"[Localize(Concatenate('{prefix}', GetGlobalVariable('kehillah_wk_{f}_{field}').GetFlagName))]"
+    a, b, p = part("kehillah_title_a_", "niche"), part("kehillah_title_b_", "niche"), part("kehillah_title_p_", "tk")
+    return [f' KEHILLAH_AUTHORED_TITLE_{n:02d}_0:0 "{written_author_possessive(f)} [GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')]"',
+            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_1:0 "{a} {first} of {place}{b}"',
+            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_1B:0 "{a} {first}{b}"',
+            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_2:0 "{p} {first}"',
+            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_3:0 "{p}"',
+            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_4:0 "Glosses on {part("kehillah_lib_name_", "on")}"']
 
 
 def written_author_link(f):
@@ -2227,9 +2235,9 @@ def write_prose_loc(order, works):
         w = works[f]
         if authored(w):
             n = int(f.split("_")[-1])
-            name = f"{written_author_possessive(f)} [GetPlayer.Custom('KehillahAuthoredKind{n:02d}')]"
+            name = f"[GetPlayer.Custom('KehillahAuthoredTitle{n:02d}')]"
             lines += [
-                f' kehillah_lib_name_{f}:0 "{name}"',
+                f' kehillah_lib_name_{f}:0 "{name}"', *authored_title_loc(f, n),
                 f' kehillah_lib_subject_{f}:0 "[GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')]"',
                 f' kehillah_lib_desc_{f}:0 "A [GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')|l] written in this campaign by {written_author_link(f)}."',
                 f' kehillah_lib_detail_{f}:0 "$kehillah_lib_desc_{f}$ Its standing in each rite is earned: copies, readers, approbations, teaching and citations raise it, controversy can sink it."',
@@ -2322,6 +2330,12 @@ def write_authored_custom_loc(order, works):
                 "\t}",
             ]
         out += ["\ttext = {", "\t\tfallback = yes", "\t\tlocalization_key = KEHILLAH_AUTHORED_KIND_NONE", "\t}", "}"]
+        style = f"global_var:kehillah_wk_{f}_style"
+        out += [f"KehillahAuthoredTitle{n:02d} = {{", "\ttype = character",
+                f"\ttext = {{ trigger = {{ {style} ?= 1 exists = global_var:kehillah_wk_{f}_place }} localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_1 }}",
+                f"\ttext = {{ trigger = {{ {style} ?= 1 }} localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_1B }}"]
+        out += [f"\ttext = {{ trigger = {{ {style} ?= {k} }} localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_{k} }}" for k in (2, 3, 4)]
+        out += [f"\ttext = {{ fallback = yes localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_0 }}", "}"]
         # 2026-11-10: the language its author chose (docs/spec/2026-11-10-sefer-languages.md).
         out += [f"KehillahAuthoredLang{n:02d} = {{", "\ttype = character",
                 "\ttext = {", f"\t\ttrigger = {{ global_var:kehillah_wk_{f}_lang ?= flag:aramaic }}",

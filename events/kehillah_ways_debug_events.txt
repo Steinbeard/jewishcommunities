@@ -335,3 +335,69 @@ kehillah_ways_debug.6 = {
 		remove_variable = kehillah_ways_debug_count
 	}
 }
+
+# Stage 8, inspirations and written books: event kehillah_ways_debug.8 on a scholar. Takes him to one
+# step below the bottom of Nevi'im in Peshat, gives him the step's inspiration and logs its checklist;
+# writes the book; then has a second character (his heir, or a courtier) read it, and logs that
+# reader's help on Nevi'im before and after. The niche counts and every generic field of the book
+# are logged from the first authored slot he wrote.
+kehillah_ways_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "WAYS 8 START"
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_tanakh_neviim } } }
+			add_to_variable_list = { name = kehillah_mastered_works target = flag:work_tanakh_neviim }
+		}
+		set_variable = { name = kehillah_depth_work_tanakh_neviim_pshat value = { value = kehillah_reading_work_tanakh_neviim_max_depth subtract = 1 min = 2 } }
+		set_variable = { name = kehillah_depth_first_work_tanakh_neviim_pshat value = var:kehillah_depth_work_tanakh_neviim_pshat }
+		if = {
+			limit = { has_variable = kehillah_spark_parshanut_1_niche }
+			kehillah_spark_clear_slot_effect = { S = parshanut_1 }
+		}
+		kehillah_spark_from_step_effect = { W = work_tanakh_neviim M = pshat }
+		trigger_event = kehillah_writing_debug.2
+		trigger_event = { id = kehillah_ways_debug.81 days = 1 }
+	}
+}
+kehillah_ways_debug.81 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { var:kehillah_spark_parshanut_1_niche ?= flag:t_work_tanakh_neviim_pshat var:kehillah_spark_parshanut_1_left ?= 0 }
+			kehillah_writing_clear_draft_effect = yes
+			kehillah_writing_choose_project_effect = { S = parshanut_1 }
+			remove_variable = kehillah_writing_pending
+			set_variable = { name = kehillah_book_tally value = 40 }
+			set_variable = kehillah_writing_success
+			kehillah_writing_set_manuscript_language_and_target_effect = yes
+			kehillah_writing_finish_effect = yes
+			debug_log = "WAYS 8 wrote [ROOT.Char.MakeScope.Var('kehillah_sefer_my_latest_work').GetFlagName]: [ROOT.Char.Custom('KehillahSeferLatestWorkName')]; lasting works of this kind [ROOT.Char.MakeScope.ScriptValue('kehillah_niche_taken_t_work_tanakh_neviim_pshat')|0], deepest [ROOT.Char.MakeScope.ScriptValue('kehillah_niche_deep_t_work_tanakh_neviim_pshat')|0]"
+			save_scope_as = kehillah_debug_author
+			if = {
+				limit = { exists = player_heir }
+				player_heir = { save_scope_as = kehillah_debug_reader }
+			}
+			else = { random_courtier = { limit = { is_adult = yes } save_scope_as = kehillah_debug_reader } }
+			if = {
+				limit = { exists = scope:kehillah_debug_reader }
+				scope:kehillah_debug_reader = { trigger_event = kehillah_ways_debug.82 }
+			}
+			else = { debug_log = "WAYS 8 no second reader" }
+		}
+		else = { debug_log = "WAYS 8 FAILED: no ready inspiration in the first place (see kehillah_writing_debug.2 above)" }
+	}
+}
+# Root: the second reader.
+kehillah_ways_debug.82 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "WAYS 8 reader before: written help [ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_neviim_pshat_guide_line')|0]"
+		kehillah_record_primary_reading_effect = { WORK = scope:kehillah_debug_author.var:kehillah_sefer_my_latest_work }
+		debug_log = "WAYS 8 reader after: written help [ROOT.Char.MakeScope.ScriptValue('kehillah_reading_work_tanakh_neviim_pshat_guide_line')|0]"
+		debug_log = "WAYS 8 END"
+	}
+}

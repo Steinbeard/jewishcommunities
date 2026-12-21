@@ -151,13 +151,13 @@ def generate(src, dst):
 # The writing scheme names its form, as the study scheme names its book.
 text_single = {
 	visible = "[And( Scheme.MakeScope.Var( 'kehillah_is_writing_scheme' ).IsSet, GetPlayer.MakeScope.Var( 'kehillah_writing_form' ).IsSet )]"
-	text = "[Concatenate( Concatenate( Localize( 'kehillah_writing' ), ': ' ), Localize( Concatenate( 'kehillah_spark_title_', GetPlayer.MakeScope.Var( 'kehillah_writing_form' ).GetFlagName ) ) )]"
+	text = "[Concatenate( Concatenate( Localize( 'kehillah_writing' ), ': ' ), Localize( Concatenate( 'kehillah_spark_card_', GetPlayer.MakeScope.Var( 'kehillah_writing_niche' ).GetFlagName ) ) )]"
 	using = Font_Size_Medium
 	align = nobaseline
 	max_width = 400
 	margin_left = 15
 }
-# A spark icon: what this reading can spark, or the tier being written.
+# An inspiration icon: what this reading can give, or the book being written.
 icon = {
 	visible = "[And( And( Scheme.MakeScope.Var( 'kehillah_is_study_scheme' ).IsSet, GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).IsSet ), EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( 'kehillah_spark_study_new_value' ), '(CFixedPoint)1' ) )]"
 	size = { 28 28 }

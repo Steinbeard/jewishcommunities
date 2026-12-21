@@ -67,3 +67,25 @@ marked **eye** need you to look at the screen.
   the topic.
 - **eye** Hover the reward line of the Rif or the Responsa of the Maharam in the library. The study
   benefits end with what it is cited on at court.
+
+## Stage 8: writing
+
+- `event kehillah_ways_debug.8` on a scholar with an adult heir. It takes you to one step below the
+  bottom of Nevi'im in Peshat, writes a commentary on it a day later, and has the heir read it. Look
+  for `WAYS 8 wrote ...` with a title, and for "written help" that is higher after than before. No
+  line may say `FAILED`. It replaces whatever holds your first Parshanut place, so use a test save.
+- `event kehillah_writing_debug.3` gives six ideas as an AI scholar would find them and lists every
+  place, with what each still needs. `kehillah_writing_debug.2` only lists.
+- **eye** Learning window, Inspirations tab: up to six cards, two for each discipline, each with a
+  short checklist, a Write button that is only live when the list is done, and Set Aside. This tab is
+  the least certain part of the stage: the cards are drawn from a list, which nothing has tested live.
+- **eye** Finish a commentary. The title event offers three titles that read well and are not the same
+  book name twice. The manuscript in your inventory takes the one you chose, and so does the Ledger.
+- **eye** A title on a pattern reads "Minhat Meir", with "The Offering of Meir" beside it.
+- **eye** Sefarim Ledger with no work selected: the right pane lists every kind of book and how many
+  of its three places are taken. Close a work's card to come back to it.
+- **eye** Finish a step on a core text. The result names the inspiration, or says there is no place.
+- **eye** Hold an inspiration whose third place an AI author takes. The event names the author, the
+  book and where a copy is, and the card gains the line about going deeper.
+- **eye** A scholar who seeks a patron names a book that fits its niche in the inspiration window.
+- **old save** Held sparks become inspirations at the first yearly pulse.

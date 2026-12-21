@@ -6,7 +6,7 @@ shelf). Only a literal flag:x survives, so these effects compare the variable
 against every known flag and save the literal one.
 
 Works come from the shelf's kehillah_lib_held_work_* values; sefer forms and
-genres from the kehillah_set_inspired_sefer_effect calls. Rerun after adding
+genres from scripts/kehillah_writing_sparks.py. Rerun after adding
 a work, form or genre.
 """
 import os
@@ -21,17 +21,8 @@ def read(rel):
 
 
 def collect_sefer_kinds():
-    kinds = set()
-    for folder in ('common', 'events'):
-        for dirpath, _, files in os.walk(os.path.join(ROOT, folder)):
-            for name in files:
-                if not name.endswith('.txt'):
-                    continue
-                with open(os.path.join(dirpath, name), encoding='utf-8-sig', errors='replace') as f:
-                    text = f.read()
-                for m in re.finditer(r'kehillah_set_inspired_sefer_effect\s*=\s*\{([^}]*)\}', text):
-                    kinds.update(re.findall(r'(?:FORM|GENRE)\s*=\s*([a-z_]+)', m.group(1)))
-    return sorted(kinds)
+    from kehillah_writing_sparks import FORMS
+    return sorted(set(FORMS) | {genre for _, genre, _, _ in FORMS.values()})
 
 
 def chain(effect, flags, comment):

@@ -47,9 +47,8 @@ kehillah_write_book_decision = {
 		is_adult = yes
 		is_imprisoned = no
 		custom_tooltip = { text = kehillah_writing_no_active_project_tt NOT = { kehillah_writing_busy_trigger = yes } }
-		# 2026-11-23: a spark replaces the old cooldown and project gates;
-		# writing uses the spark up (docs/spec/2026-11-23-writing-sparks.md).
-		custom_tooltip = { text = kehillah_spark_needed_tt kehillah_has_any_spark_trigger = yes }
+		# 2026-12-21: an inspiration whose checklist is done (docs/spec/2026-12-20-ways-of-reading-addendum.md, 13).
+		custom_tooltip = { text = kehillah_spark_needed_tt kehillah_has_ready_spark_trigger = yes }
 		piety >= kehillah_rabbi_book_piety_cost
 	}
 
@@ -59,31 +58,13 @@ kehillah_write_book_decision = {
 
 	ai_potential = {
 		kehillah_sefer_can_write_trigger = yes
-		kehillah_has_any_spark_trigger = yes
+		kehillah_has_ready_spark_trigger = yes
 		NOT = { kehillah_writing_busy_trigger = yes }
 	}
 
-	# 2026-11-24 (Daniel: "AI won't always write an insight and will sometimes
-	# wait to upgrade all the way to a historical work"): an Insight is rarely
-	# written; a spark that could still become a historical landmark is held
-	# longer; a Great Work is written; a historical author writes his own.
+	# 2026-12-21: only a finished checklist can be written; a historical author does not wait.
 	ai_will_do = {
-		base = 4
-		modifier = { add = 20 OR = { var:kehillah_spark_parshanut_tier ?= 2 var:kehillah_spark_talmudics_tier ?= 2 var:kehillah_spark_hashkafa_tier ?= 2 } }
-		modifier = { add = 80 OR = { var:kehillah_spark_parshanut_tier ?= 3 var:kehillah_spark_talmudics_tier ?= 3 var:kehillah_spark_hashkafa_tier ?= 3 } }
-		modifier = {
-			factor = 0.25
-			NOT = { OR = { var:kehillah_spark_parshanut_tier ?= 3 var:kehillah_spark_talmudics_tier ?= 3 var:kehillah_spark_hashkafa_tier ?= 3 } }
-			OR = {
-				kehillah_spark_parshanut_potential_value = 2
-				kehillah_spark_talmudics_potential_value = 2
-				kehillah_spark_hashkafa_potential_value = 2
-			}
-		}
-		modifier = {
-			add = 100
-			kehillah_spark_is_historical_author_trigger = yes
-			OR = { var:kehillah_spark_parshanut_tier ?= 3 var:kehillah_spark_talmudics_tier ?= 3 var:kehillah_spark_hashkafa_tier ?= 3 }
-		}
+		base = 60
+		modifier = { add = 100 kehillah_spark_is_historical_author_trigger = yes }
 	}
 }

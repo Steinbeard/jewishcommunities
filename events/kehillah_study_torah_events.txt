@@ -120,8 +120,8 @@ kehillah_study_torah.0001 = {
 			desc = KEHILLAH_STUDY_PIONEER_DESC
 		}
 		triggered_desc = {
-			trigger = { kehillah_study_pioneer_pending_trigger = yes kehillah_study_pioneer_slot_occupied_trigger = yes }
-			desc = KEHILLAH_STUDY_PIONEER_CONFLICT_DESC
+			trigger = { has_variable = kehillah_spark_no_place }
+			desc = KEHILLAH_STUDY_NO_PLACE_DESC
 		}
 		triggered_desc = {
 			trigger = { has_variable = kehillah_study_finished_depth var:kehillah_study_finished_result ?= 0 }
@@ -156,40 +156,15 @@ kehillah_study_torah.0001 = {
 	immediate = {
 		remove_variable = kehillah_study_read_opened
 		if = {
-			limit = { is_ai = no kehillah_study_pioneer_pending_trigger = yes NOT = { kehillah_study_pioneer_slot_occupied_trigger = yes } }
-			kehillah_study_pioneer_grant_effect = yes
-		}
-		if = {
 			limit = { var:kehillah_study_finished_kind ?= 1 var:kehillah_study_torah_last_result ?= 1 }
 			set_variable = kehillah_study_read_opened
 		}
 	}
 
 	option = {
-		name = KEHILLAH_STUDY_PIONEER_REPLACE
-		trigger = { is_ai = no kehillah_study_pioneer_pending_trigger = yes kehillah_study_pioneer_slot_occupied_trigger = yes }
-		kehillah_study_result_acknowledge_effect = yes
-		custom_tooltip = KEHILLAH_STUDY_PIONEER_REPLACE_TT
-		hidden_effect = {
-			kehillah_study_pioneer_grant_effect = yes
-			if = {
-				limit = { exists = scope:scheme has_variable = kehillah_study_current_work_id }
-				if = {
-					limit = { kehillah_visit_teacher_sets_book_trigger = yes }
-					trigger_event = kehillah_learn_torah_journey.0031
-				}
-				else = { trigger_event = kehillah_study_guidance.0001 }
-			}
-			else = { kehillah_study_close_result_course_effect = yes }
-		}
-		ai_chance = { base = 0 }
-	}
-
-	option = {
 		name = KEHILLAH_STUDY_RESULT_NEXT
 		trigger = { is_ai = no exists = scope:scheme has_variable = kehillah_study_current_work_id }
 		kehillah_study_result_acknowledge_effect = yes
-		if = { limit = { kehillah_study_pioneer_pending_trigger = yes } custom_tooltip = KEHILLAH_STUDY_PIONEER_KEEP_TT }
 		if = {
 			limit = { kehillah_visit_teacher_sets_book_trigger = yes }
 			trigger_event = kehillah_learn_torah_journey.0031
@@ -202,7 +177,6 @@ kehillah_study_torah.0001 = {
 		name = KEHILLAH_STUDY_RESULT_CLOSE
 		trigger = { is_ai = no }
 		kehillah_study_result_acknowledge_effect = yes
-		if = { limit = { kehillah_study_pioneer_pending_trigger = yes } custom_tooltip = KEHILLAH_STUDY_PIONEER_KEEP_TT }
 		hidden_effect = { kehillah_study_close_result_course_effect = yes }
 		ai_chance = { base = 0 }
 	}
@@ -211,7 +185,6 @@ kehillah_study_torah.0001 = {
 		name = kehillah_study_torah.0001.go_home
 		trigger = { is_ai = no has_character_modifier = kehillah_visit_study_modifier exists = involved_activity }
 		kehillah_study_result_acknowledge_effect = yes
-		if = { limit = { kehillah_study_pioneer_pending_trigger = yes } custom_tooltip = KEHILLAH_STUDY_PIONEER_KEEP_TT }
 		custom_tooltip = kehillah_study_torah.0001.go_home_tt
 		hidden_effect = { kehillah_study_close_result_course_effect = yes }
 		involved_activity = { progress_activity_phase_after = { days = 1 } }
@@ -253,7 +226,7 @@ kehillah_study_torah.0001 = {
 		ai_chance = { base = 100 }
 	}
 
-	after = { remove_variable = kehillah_study_learned_method kehillah_study_pioneer_clear_effect = yes }
+	after = { remove_variable = kehillah_study_learned_method remove_variable = kehillah_spark_no_place }
 }
 
 # ---------------------------------------------------------------------

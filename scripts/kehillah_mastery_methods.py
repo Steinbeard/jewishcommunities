@@ -286,12 +286,6 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
                         f"\t\trandom_in_global_list = {{ variable = kehillah_reading_masters_{method} "
                         f"limit = {{ is_alive = yes is_imprisoned = no NOT = {{ this = scope:kehillah_reading_sage_student }} kehillah_reading_{key}_{method}_teacher_trigger = yes }} "
                         "save_scope_as = kehillah_reading_sage }", "\t}"]
-    effects += ["}", "", "# Reader scope: the pioneer's spark, in the form that comments on the work.",
-                "kehillah_reading_pioneer_spark_effect = {"]
-    for key in core:
-        form = "torah" if key.startswith("work_tanakh_") else "yerushalmi" if key.startswith("work_yerushalmi_") else "talmud"
-        disc = "parshanut" if form == "torah" else "talmudics"
-        effects += [f"\tif = {{ limit = {{ var:kehillah_reading_pioneer_work ?= flag:{key} }} kehillah_spark_set_{form}_effect = {{ WORK = flag:{key} }} set_variable = {{ name = kehillah_spark_{disc}_tier value = 3 }} }}"]
     effects += ["}"]
     loc = ["l_english:"]
     sources = sorted({source for profile in profiles.values() for aids in profile.values() for source in aids})
@@ -309,11 +303,7 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
     suffix_custom, suffix_loc = suffix_lines(METHODS)
     custom += suffix_custom
     loc += suffix_loc
-    # 2026-12-10: the pioneer's reading and the open course's reading, by name.
-    custom += ["KehillahPioneerReading = {", "\ttype = character"]
-    custom += [f"\ttext = {{ trigger = {{ var:kehillah_reading_pioneer_offer ?= {number} }} localization_key = kehillah_reading_name_{method} }}"
-               for method, (number, _) in METHODS.items()]
-    custom += ["\ttext = { fallback = yes localization_key = kehillah_reading_name_default }", "}"]
+    # 2026-12-10: the open course's reading, by name.
     custom += ["KehillahCurrentReadingName = {", "\ttype = character"]
     custom += [f"\ttext = {{ trigger = {{ kehillah_reading_current_method = {number} }} localization_key = kehillah_reading_name_{method} }}"
                for method, (number, _) in METHODS.items()]

@@ -67,7 +67,6 @@ TEXT = {
     "kehillah_reading_read.0001.b": "I have read it closely enough to frame my objections.",
     "kehillah_reading_read.0002.desc": "This course has given my studies a firmer foundation. I have not received [kehillah_semikha|E], nor answered every question in the work, but I can now take a place among those who devote themselves to learning. Will I make that devotion a larger part of my life?",
     "kehillah_reading_read.0003.desc": "In my studies under [kehillah_read_rebbe.GetTitledFirstName], I have repeatedly met [GetPlayer.Custom('KehillahTeachOfferReading')]. I can now explain what questions the method asks of a passage and how it tests an answer. I must decide what place to give it in my own studies.",
-    "kehillah_depth.0001.desc": "My study of #italic [ROOT.Char.Custom('KehillahDepthPioneerWork')]#! through [ROOT.Char.Custom('KehillahDepthPioneerReading')] has carried me beyond the answers preserved by my rite's teachers. Their work helped me reach this point; the next account must be one I can defend myself.\\n\\nI could set it down for other readers, or first hear what questions my students would ask.",
     "kehillah_depth.0003.desc": "I taught [kehillah_depth_talmid.GetName] to study through [ROOT.Char.Custom('KehillahDepthSurpassedReading')]. Now [kehillah_depth_talmid.GetSheHe] has sent me an account of #italic [ROOT.Char.Custom('KehillahDepthSurpassedWork')]#! that goes beyond what I could teach. How shall I answer a student who has carried the work further?",
     "kehillah_review.0001.desc": "I have worked through #italic [GetPlayer.Custom('KehillahReviewWork')]#! and considered what it offers other readers. A [Glossary('haskamah', 'KEHILLAH_GLOSS_HASKAMAH')] would place my name behind the work. Am I ready to recommend it?",
     "kehillah_review.0001.a.tt": "Your approbation raises the work's [kehillah_book_standing|E] in your rite. It does not increase your own mastery depth; your Piety will respond to the work's subsequent reception.",
@@ -144,7 +143,6 @@ TEXT.update({
     "kehillah_study_track_failure_desc": f"I have come to the end of {F} with my questions still standing. What I understood before, I keep; the step beyond it did not come. I must sit with it longer, or find a teacher who has walked this way.",
     "kehillah_study_torah.0001.later": "I will close the books for now.",
     "kehillah_study_torah.0001.later_tt": "Stop studying for now. What you have learned stays with you. Take up a book again from the Beit Midrash when you are ready.",
-    "kehillah_depth.0001.desc": "Since I closed #italic [ROOT.Char.Custom('KehillahDepthPioneerWork')]#!, my notes on [ROOT.Char.Custom('KehillahDepthPioneerReading')] have not let me alone. What I found there no teacher of mine gave me, and whatever account I give of it must be my own.\\n\\nI could set it down for other readers, or first hear what questions my students would ask.",
 })
 
 GLOSS_WORDS = {"sugya": "SUGYA", "korbanot": "KORBANOT", "sefirot": "SEFIROT", "siyum": "SIYUM"}

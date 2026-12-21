@@ -2,11 +2,14 @@
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import kehillah_writing_sparks as sparks  # noqa: E402
 
 
 def read(path: str) -> str:
@@ -14,92 +17,84 @@ def read(path: str) -> str:
 
 
 class WritingFlowTest(unittest.TestCase):
-    def test_project_choices_have_gates_and_localization(self) -> None:
-        # 2026-11-24: the project is chosen from held sparks (one per discipline)
-        # in the generated kehillah_spark.0001; the old per-form gate decides who
-        # may receive a spark in that form.
+    def test_every_place_can_be_written_and_set_aside(self) -> None:
         events = read("events/kehillah_spark_events.txt")
-        triggers = read("common/scripted_triggers/kehillah_writing_triggers.txt")
-        sparks = read("common/scripted_triggers/kehillah_writing_spark_generated_triggers.txt")
-        loc = read("localization/english/kehillah_writing_l_english.yml")
-        spark_loc = read("localization/english/kehillah_writing_spark_generated_l_english.yml")
-        forms = re.findall(r"kehillah_writing_choose_project_effect = \{ FORM = (\w+) GENRE = (\w+) DISC = (\w+) \}", events)
-        self.assertEqual(len(forms), 20)
-        self.assertEqual(len({form for form, _, _ in forms}), 20)
-        for form, _, disc in forms:
-            self.assertIn(f"kehillah_writing_{form}_trigger = {{", triggers)
-            self.assertIn(f"kehillah_spark_can_hold_{form}_trigger = {{", sparks)
-            self.assertIn(f"trigger = {{ kehillah_spark_holds_{form}_trigger = yes NOT = {{ kehillah_writing_busy_trigger = yes }} }}", events)
-            self.assertIn(f" kehillah_writing.{form}.tt:0", loc)
-            for tier in (1, 2, 3):
-                self.assertIn(f" kehillah_spark.0001.{form}.{tier}:0", spark_loc)
-        self.assertNotIn("kehillah_writing.0001 = {", read("events/kehillah_writing_events.txt"))
+        guis = read("common/scripted_guis/kehillah_spark_generated_gui.txt")
+        loc = read("localization/english/kehillah_writing_spark_generated_l_english.yml")
+        for slot in sparks.SLOTS:
+            self.assertIn(f"kehillah_writing_choose_project_effect = {{ S = {slot} }}", events)
+            self.assertIn(f"kehillah_spark_write_{slot} = {{", guis)
+            self.assertIn(f"kehillah_spark_discard_{slot} = {{", guis)
+            self.assertIn(f" kehillah_spark.0001.{slot}:0", loc)
+        triggers = read("common/scripted_triggers/kehillah_writing_spark_generated_triggers.txt")
+        for form in sparks.FORMS:
+            self.assertIn(f"kehillah_spark_can_hold_{form}_trigger = {{", triggers)
 
-    def test_sparks_gate_and_are_used_up(self) -> None:
-        decision = read("common/decisions/kehillah_rabbi_book_decisions.txt")
+    def test_every_niche_is_measured_named_and_counted(self) -> None:
+        N = sparks.N
+        effects = read("common/scripted_effects/kehillah_writing_spark_generated_effects.txt")
+        values = read("common/script_values/kehillah_writing_spark_generated_values.txt")
+        loc = read("localization/english/kehillah_writing_spark_generated_l_english.yml")
+        measure = effects.split("kehillah_spark_measure_effect = {", 1)[1].split("\n}", 1)[0]
+        count = effects.split("kehillah_niche_count_effect = {", 1)[1].split("\n}", 1)[0]
+        for niche in N.NICHES:
+            self.assertIn(f"local_var:kehillah_in_niche ?= flag:{niche} ", measure)
+            self.assertIn(f"var:kehillah_writing_niche ?= flag:{niche} ", count)
+            self.assertIn(f"kehillah_niche_taken_{niche} = {{", values)
+            for key in ("kehillah_spark_book_", "kehillah_spark_card_", "kehillah_title_a_", "kehillah_title_b_"):
+                self.assertIn(f" {key}{niche}:0", loc)
+        # Every row an inspiration can show has its text.
+        rows = set(re.findall(r"name = kehillah_out_l\d value = flag:(\w+)", effects)) - {"none"}
+        self.assertEqual({row for row in rows if f" kehillah_spark_row_{row}:0" not in loc}, set())
+
+    def test_every_historical_work_can_come_of_an_inspiration(self) -> None:
+        catalog = json.loads(read("scripts/kehillah_library_catalog.json"))["works"]
+        future = {key for key, work in catalog.items()
+                  if not key.startswith("work_authored_") and work.get("year", 0) > 867}
+        effects = read("common/scripted_effects/kehillah_writing_spark_generated_effects.txt")
+        claim = effects.split("kehillah_spark_claim_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertEqual(set(re.findall(r"name = kehillah_book_named_work value = flag:(work_\w+) \}", claim)), future)
+        measure = effects.split("kehillah_spark_measure_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertEqual(set(re.findall(r"name = kehillah_out_could value = flag:(work_\w+)", measure)), future)
+
+    def test_an_inspiration_lasts_until_the_book_is_done(self) -> None:
         effects = read("common/scripted_effects/kehillah_writing_effects.txt")
-        scheme = read("common/schemes/scheme_types/kehillah_writing_scheme.txt")
-        self.assertIn("kehillah_has_any_spark_trigger = yes", decision)
-        self.assertIn("trigger_event = kehillah_spark.0001", decision)
-        start = effects[effects.index("kehillah_writing_start_effect = {"):]
-        self.assertLess(start.index("kehillah_spark_consume_current_effect = yes"),
-                        start.index("		start_scheme = { type = kehillah_writing"))
-        self.assertIn("var:kehillah_writing_spark_tier ?= 3", effects)
-        self.assertIn("NOT = { var:kehillah_writing_spark_tier ?= 1 }", scheme)
-        self.assertNotIn("kehillah_spark_seed_effect", read("common/on_action/kehillah_writing_spark_on_actions.txt"))
+        start = effects.split("kehillah_writing_start_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("kehillah_spark_consume_current_effect", start)
+        finish = effects.split("kehillah_writing_finish_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertLess(finish.index("kehillah_sefer_finish_composition_effect = yes"), finish.index("kehillah_spark_consume_current_effect = yes"))
+        self.assertIn("kehillah_has_ready_spark_trigger = yes", read("common/decisions/kehillah_rabbi_book_decisions.txt"))
         hooks = {
-            "common/scripted_effects/kehillah_library_effects.txt": "kehillah_spark_from_study_effect = { WORK = $WORK$ TRACK = $TRACK$ }",
-            "common/scripted_effects/kehillah_bet_din_scripted_effects.txt": "DISC = talmudics ROUTE = ruled",
-            "common/scripted_effects/kehillah_sheelah_effects.txt": "DISC = talmudics ROUTE = answered",
-            "common/scripted_effects/kehillah_machloket_effects.txt": "DISC = hashkafa ROUTE = debated",
-            "events/kehillah_sermon_events.txt": "DISC = parshanut ROUTE = preached",
+            "common/scripted_effects/kehillah_library_effects.txt": "kehillah_spark_from_study_effect = { WORK = $WORK$ }",
+            "common/scripted_effects/kehillah_reading_depth_effects.txt": "kehillah_spark_from_step_effect = { W = $W$ M = $M$ }",
+            "common/scripted_effects/kehillah_bet_din_scripted_effects.txt": "kehillah_spark_from_deed_ruling_effect = yes",
+            "common/scripted_effects/kehillah_sheelah_effects.txt": "kehillah_spark_from_deed_letter_effect = yes",
+            "common/scripted_effects/kehillah_machloket_effects.txt": "kehillah_spark_from_deed_debate_effect = yes",
+            "events/kehillah_sermon_events.txt": "kehillah_spark_from_deed_sermon_effect = yes",
         }
         for path, call in hooks.items():
             self.assertIn(call, read(path), path)
+
+    def test_nothing_is_left_of_the_old_tiers(self) -> None:
+        gone = ("kehillah_spark_mark_route_effect", "kehillah_writing_spark_tier", "kehillah_reading_pioneer_offer", "kehillah_spark_parshanut_tier ",
+                "kehillah_writing_select_landmark_effect", "KehillahSparkJust", "kehillah_spark_writing_craft")
+        for folder in ("common", "events", "gui", "localization"):
+            for path in (ROOT / folder).rglob("*"):
+                if path.suffix in (".txt", ".gui", ".yml") and path.name.startswith(("kehillah", "event_window_widget_kehillah")):
+                    text = path.read_text(encoding="utf-8-sig")
+                    for word in gone:
+                        self.assertNotIn(word, text, f"{path.name}: {word}")
 
     def test_spark_ui_is_wired(self) -> None:
         window = read("gui/kehillah_learning_window.gui")
         cards = read("gui/kehillah_spark_cards.gui")
         widget = read("gui/kehillah_scheme_widget.gui")
-        for disc in ("parshanut", "talmudics", "hashkafa"):
-            self.assertIn(f"kehillah_spark_card_{disc} = {{}}", window)
-            self.assertIn(f"type kehillah_spark_card_{disc} = widget", cards)
-            self.assertIn(f"kehillah_spark_upgrade_{disc} = {{", read("common/scripted_guis/kehillah_learning_gui.txt"))
+        self.assertIn("kehillah_spark_card = {}", window)
+        self.assertIn("GetList( 'kehillah_spark_slots' )", window)
+        self.assertIn("type kehillah_spark_card = vbox", cards)
         self.assertIn("kehillah_spark_scheme_study_tt", widget)
         self.assertIn("kehillah_is_writing_scheme", read("common/schemes/scheme_types/kehillah_writing_scheme.txt"))
-        self.assertIn("kehillah_spark_write = {", read("common/scripted_guis/kehillah_learning_gui.txt"))
         self.assertEqual(cards.count("{"), cards.count("}"))
-        # 2026-11-24: historical ambitions list their real requirements.
-        spark_loc = read("localization/english/kehillah_writing_spark_generated_l_english.yml")
-        self.assertNotIn("A life given to this study", spark_loc)
-        self.assertIn(" kehillah_spark_nc_work_rashi_torah_6:0", spark_loc)
-        self.assertNotIn("Be a Rabbi", spark_loc)
-        self.assertNotIn(" kehillah_spark_bookline_work_rashi_torah:0 \"On first", spark_loc)
-        for disc in ("parshanut", "talmudics", "hashkafa"):
-            self.assertIn(f" kehillah_spark_path_original_{disc}:0", spark_loc)
-
-    def test_landmarks_are_finish_outcomes_and_names_are_unique(self) -> None:
-        effects = read("common/scripted_effects/kehillah_writing_effects.txt")
-        generated = read("common/scripted_effects/kehillah_writing_landmark_generated_effects.txt")
-        events = read("events/kehillah_writing_events.txt")
-        catalog = json.loads(read("scripts/kehillah_library_catalog.json"))["works"]
-        named = set(re.findall(r"set_variable = \{ name = kehillah_book_named_work value = flag:(work_\w+) \}", generated))
-        future = {key for key, work in catalog.items()
-                  if not key.startswith("work_authored_") and work.get("year", 0) > 867}
-        self.assertEqual(named, future)
-        self.assertEqual(len(named), 70)  # 2026-11-25: +14 historical Great Works; 2026-12-18: +20
-        for year, expected in ((867, 70), (1066, 48), (1178, 29)):
-            self.assertEqual(sum(catalog[key]["year"] > year for key in named), expected)
-        self.assertNotIn("kehillah_book_named_work value", events)
-        self.assertIn("kehillah_writing_select_landmark_effect = yes", effects)
-        self.assertIn("kehillah_sefer_finish_composition_effect = yes", effects)
-        self.assertIn("kehillah_book_complete_effect = yes", effects)
-        self.assertIn("limit = { has_variable = kehillah_book_named_work }", effects)
-        self.assertIn("kehillah_writing_create_manuscript_effect = yes", effects)
-        self.assertRegex(generated, r"flag:systematic_dialogue[^\n]*kehillah_sefer_ambition_kuzari_trigger")
-        self.assertRegex(generated, r"flag:systematic_dialogue[^\n]*kehillah_sefer_ambition_moreh_trigger")
-        self.assertLess(effects.index("remove_variable = kehillah_sefer_my_latest_work"),
-                        effects.index("kehillah_book_complete_effect = yes"))
 
     def test_landmark_artifacts_use_direct_work_titles(self) -> None:
         effects = read("common/scripted_effects/kehillah_writing_effects.txt")
@@ -121,7 +116,7 @@ class WritingFlowTest(unittest.TestCase):
         artifact_identity = read("common/scripted_effects/kehillah_writing_ordinary_titles_generated_effects.txt")
         news = read("localization/english/kehillah_community_news_l_english.yml")
         events = read("events/kehillah_writing_events.txt")
-        forms = set(re.findall(r"kehillah_writing_choose_project_effect = \{ FORM = (\w+) GENRE = \w+ \}", events))
+        forms = set(sparks.FORMS)
         for form in forms:
             self.assertIn(f"var:kehillah_writing_ordinary_form ?= flag:{form}", titles)
             self.assertIn(f"set_artifact_name = kehillah_writing_ordinary_title_{form}", artifact_identity)
@@ -152,7 +147,7 @@ class WritingFlowTest(unittest.TestCase):
 
     def test_landmark_belief_and_commentary_links(self) -> None:
         catalog = json.loads(read("scripts/kehillah_library_catalog.json"))["works"]
-        selector = read("common/scripted_effects/kehillah_writing_landmark_generated_effects.txt")
+        selector = read("common/scripted_effects/kehillah_writing_spark_generated_effects.txt")
         writing_triggers = read("common/scripted_triggers/kehillah_writing_triggers.txt")
         study = read("common/scripted_effects/kehillah_library_study_generated_effects.txt")
         authorship = read("common/scripted_effects/kehillah_sefer_authorship_effects.txt")

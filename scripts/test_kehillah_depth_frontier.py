@@ -48,15 +48,10 @@ class DepthFrontierTests(unittest.TestCase):
     def test_school_follows_great_work_publication(self):
         writing=read("common/scripted_effects/kehillah_writing_effects.txt")
         pos=writing.index("set_variable = { name = kehillah_school value = this }")
-        context=writing[pos-600:pos]
-        self.assertIn("var:kehillah_writing_spark_tier ?= 3",context)
-        self.assertIn("has_variable = kehillah_sefer_my_latest_work",context)
-        self.assertIn("flag:landmark",context)
-        self.assertIn("flag:original",context)
-        self.assertIn("name = kehillah_writing_comment_target value = var:kehillah_reading_pioneer_target",writing)
-        pioneer=read("common/scripted_effects/kehillah_mastery_methods_generated_effects.txt").split("kehillah_reading_pioneer_spark_effect = {",1)[1].split("\n}",1)[0]
-        self.assertIn("name = kehillah_spark_parshanut_tier value = 3",pioneer)
-        self.assertIn("name = kehillah_spark_talmudics_tier value = 3",pioneer)
+        context=writing[pos-900:pos]
+        # 2026-12-21: a historical work, or a commentary at the fourth depth.
+        self.assertIn("has_variable = kehillah_writing_landmark",context)
+        self.assertIn("kehillah_writing_depth_value >= 4",context)
 
     def test_success_intro_and_tier_concepts(self):
         custom=read("common/customizable_localization/kehillah_study_result_custom_loc.txt")

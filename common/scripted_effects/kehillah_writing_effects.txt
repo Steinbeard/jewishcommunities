@@ -19,34 +19,35 @@ kehillah_writing_clear_draft_effect = {
 	remove_variable = kehillah_book_work
 	remove_variable = kehillah_writing_ordinary_form
 	remove_variable = kehillah_writing_comment_target
-	remove_variable = kehillah_writing_pioneer_reading
-	remove_variable = kehillah_writing_spark_tier
 	remove_variable = kehillah_writing_original
+	kehillah_writing_clear_shape_effect = yes
 }
 
+# What the inspiration gave the project (kehillah_writing_take_slot_effect).
+kehillah_writing_clear_shape_effect = {
+	remove_variable = kehillah_writing_slot
+	remove_variable = kehillah_writing_niche
+	remove_variable = kehillah_writing_work
+	remove_variable = kehillah_writing_track
+	remove_variable = kehillah_writing_way
+	remove_variable = kehillah_writing_tenet
+	remove_variable = kehillah_writing_topic_1
+	remove_variable = kehillah_writing_topic_2
+	remove_variable = kehillah_writing_depth
+	remove_variable = kehillah_writing_could
+}
+
+# $S$: the place of the inspiration to write (parshanut_1 .. hashkafa_2).
 kehillah_writing_choose_project_effect = {
 	# 2026-11-24: a project chosen and not yet begun blocks a second Write
 	# (kehillah_writing_busy_trigger); cleared when the scheme starts.
 	set_variable = { name = kehillah_writing_pending value = yes days = 5 }
-	set_variable = { name = kehillah_writing_form value = flag:$FORM$ }
-	set_variable = { name = kehillah_book_genre value = flag:$GENRE$ }
-	remove_variable = kehillah_writing_comment_target
-	remove_variable = kehillah_writing_pioneer_reading
-	set_variable = { name = kehillah_writing_spark_tier value = var:kehillah_spark_$DISC$_tier }
-	if = {
-		limit = { has_variable = kehillah_spark_$DISC$_pioneer_reading var:kehillah_spark_$DISC$_tier ?= 3 }
-		set_variable = { name = kehillah_writing_comment_target value = var:kehillah_spark_$DISC$_work }
-		set_variable = { name = kehillah_writing_pioneer_reading value = var:kehillah_spark_$DISC$_pioneer_reading }
-	}
-	else_if = {
-		limit = { has_variable = kehillah_reading_pioneer_target var:kehillah_spark_$DISC$_work ?= var:kehillah_reading_pioneer_target var:kehillah_spark_$DISC$_tier ?= 3 }
-		set_variable = { name = kehillah_writing_comment_target value = var:kehillah_reading_pioneer_target }
-	}
+	hidden_effect = { kehillah_writing_take_slot_effect = { S = $S$ } }
 	remove_variable ?= kehillah_petahiah_writing_travels
 	if = {
 		limit = {
 			owns_story_of_type = story_kehillah_petahiah
-			var:kehillah_spark_$DISC$_work ?= flag:petahiah_travel_notes
+			var:kehillah_spark_$S$_work ?= flag:petahiah_travel_notes
 		}
 		set_variable = kehillah_petahiah_writing_travels
 	}
@@ -56,34 +57,6 @@ kehillah_writing_choose_project_effect = {
 		custom_tooltip = kehillah_writing_ends_study_tt
 		hidden_effect = { kehillah_writing_end_study_effect = yes }
 	}
-}
-
-# 2026-11-24 sparks: an option's preview -- the tier, that writing uses the
-# spark up and, where it matters, the landmark status. The Learning window
-# shows the routes to the next tier.
-kehillah_spark_option_hint_effect = {
-	if = {
-		limit = { var:kehillah_spark_$DISC$_tier ?= 1 }
-		custom_tooltip = kehillah_spark_tier_1_tt
-	}
-	else_if = {
-		limit = { var:kehillah_spark_$DISC$_tier ?= 2 }
-		custom_tooltip = kehillah_spark_tier_2_tt
-	}
-	else = {
-		custom_tooltip = kehillah_spark_tier_3_tt
-		kehillah_writing_landmark_hint_effect = { FORM = $FORM$ }
-	}
-	# 2026-11-24: whether to write now or deepen first.
-	if = {
-		limit = { kehillah_spark_can_upgrade_$DISC$_trigger = yes }
-		custom_tooltip = kehillah_spark_hint_ready
-	}
-	else_if = {
-		limit = { NOT = { var:kehillah_spark_$DISC$_tier ?= 3 } }
-		custom_tooltip = kehillah_spark_hint_can_grow
-	}
-	custom_tooltip = kehillah_spark_used_up_tt
 }
 
 # Scope: the author, after genre and form have been selected.
@@ -100,27 +73,6 @@ kehillah_writing_set_manuscript_language_and_target_effect = {
 	if = {
 		limit = { has_variable = kehillah_writing_comment_target }
 		set_variable = { name = kehillah_book_comment_on value = var:kehillah_writing_comment_target }
-	}
-	else_if = {
-		limit = { var:kehillah_writing_form ?= flag:torah }
-		set_variable = { name = kehillah_book_comment_on value = flag:work_tanakh_torah }
-	}
-	else_if = {
-		limit = { var:kehillah_writing_form ?= flag:midrash }
-		set_variable = { name = kehillah_book_comment_on value = flag:work_genesis_rabbah }
-	}
-	else_if = {
-		limit = { var:kehillah_writing_form ?= flag:talmud }
-		if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nezikin } } set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_nezikin } }
-		else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_bavli_nashim } } set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_nashim } }
-		else = { set_variable = { name = kehillah_book_comment_on value = flag:work_bavli_moed } }
-	}
-	else_if = {
-		limit = { var:kehillah_writing_form ?= flag:yerushalmi }
-		if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nezikin } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_nezikin } }
-		else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_zeraim } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_zeraim } }
-		else_if = { limit = { is_target_in_variable_list = { name = kehillah_mastered_works target = flag:work_yerushalmi_nashim } } set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_nashim } }
-		else = { set_variable = { name = kehillah_book_comment_on value = flag:work_yerushalmi_moed } }
 	}
 }
 
@@ -140,8 +92,7 @@ kehillah_writing_start_effect = {
 			can_start_scheme = { type = kehillah_writing target_character = root }
 		}
 		add_piety = { value = kehillah_rabbi_book_piety_cost multiply = -1 }
-		# 2026-11-23: starting a project uses up its spark.
-		kehillah_spark_consume_current_effect = yes
+		# 2026-12-21: the inspiration is held until the book is finished; a failed book keeps it.
 		set_variable = { name = kehillah_writing_recent value = yes days = 365 }
 		set_variable = { name = kehillah_writing_phase value = 0 }
 		set_variable = { name = kehillah_book_tally value = kehillah_writing_start_quality_value }
@@ -220,11 +171,6 @@ kehillah_writing_end_study_effect = {
 	}
 }
 
-# A historical niche is an outcome, never a title selected at the start.
-# The existing ambition trigger supplies the source and identity gates;
-# composition quality and a separate roll supply the demanding finish.
-# Landmark selection is generated from the dated catalog and project map.
-
 # 2026-11-25 (Daniel: the completion event "doesn't give enough info to
 # investigate"): the finish records what happened and why in
 # var:kehillah_writing_result_*, which kehillah_writing.0302 reports; its
@@ -232,32 +178,31 @@ kehillah_writing_end_study_effect = {
 kehillah_writing_clear_result_effect = {
 	remove_variable = kehillah_writing_result_school
 	remove_variable = kehillah_writing_result_quality
-	remove_variable = kehillah_writing_result_spark_tier
 	remove_variable = kehillah_writing_result_partner
-	remove_variable = kehillah_writing_result_landmark
+	remove_variable = kehillah_writing_result_could
 	remove_variable = kehillah_writing_result_ledger
 	remove_variable = kehillah_writing_result_tier
 	remove_variable = kehillah_writing_result_artifact
 	remove_variable = kehillah_writing_defer_reward
+	remove_variable = kehillah_title_form
+	remove_variable = kehillah_title_niche
+	remove_variable = kehillah_title_place
+	remove_variable = kehillah_title_pattern
+	remove_variable = kehillah_title_phrase
 }
 
+# 2026-12-21 (docs/spec/2026-12-20-ways-of-reading-addendum.md section 13): every finished book is a
+# lasting work of the Ledger. When its author has done all that a historical work of its kind asks,
+# the book is that work; otherwise it is his own, in one of the authored slots. No roll.
 kehillah_writing_finish_effect = {
 	kehillah_writing_clear_result_effect = yes
 	# 2026-11-25 fix: these outlived the previous book (kehillah_book.0006
-	# reads the landmark flag ten days after the finish), so a later ordinary
-	# book was reported as a landmark or an original Ledger work.
+	# reads the landmark flag ten days after the finish).
 	remove_variable = kehillah_writing_landmark
 	remove_variable = kehillah_writing_original
-	# Set again below only for a book that is not a Ledger work. The news
-	# events tell Ledger works from ordinary manuscripts by it (an original
-	# work used to fall through to the ordinary title, "An Untitled Manuscript").
 	remove_variable = kehillah_writing_ordinary_form
 	set_variable = { name = kehillah_writing_defer_reward value = yes }
 	set_variable = { name = kehillah_writing_result_quality value = kehillah_writing_quality_outlook_value }
-	if = {
-		limit = { has_variable = kehillah_writing_spark_tier }
-		set_variable = { name = kehillah_writing_result_spark_tier value = var:kehillah_writing_spark_tier }
-	}
 	if = {
 		limit = { exists = var:kehillah_writing_partner }
 		set_variable = { name = kehillah_writing_result_partner value = var:kehillah_writing_partner }
@@ -265,110 +210,72 @@ kehillah_writing_finish_effect = {
 	if = {
 		limit = { has_variable = kehillah_writing_success }
 		set_variable = { name = kehillah_writing_recent value = yes days = 3650 }
-		# 2026-11-24: a historical author who qualifies writes his own work.
+		kehillah_writing_remeasure_effect = yes
 		if = {
-			limit = {
-				var:kehillah_writing_spark_tier ?= 3
-				kehillah_spark_is_historical_author_trigger = yes
-				NOT = { has_variable = kehillah_petahiah_writing_travels }
-			}
-			kehillah_spark_author_claim_effect = yes
-		}
-		# Why this book did or did not become a historical landmark. The niche
-		# is found first and the roll made second (same odds as rolling
-		# first), so the report can tell "no niche" from "the roll missed".
-		if = {
-			limit = { has_variable = kehillah_book_named_work }
-			set_variable = { name = kehillah_writing_result_landmark value = flag:claimed }
-		}
-		else_if = {
-			limit = { NOT = { var:kehillah_writing_spark_tier ?= 3 } }
-			set_variable = { name = kehillah_writing_result_landmark value = flag:not_great }
-		}
-		else_if = {
-			limit = { has_variable = kehillah_petahiah_writing_travels }
-			set_variable = { name = kehillah_writing_result_landmark value = flag:no_niche }
-		}
-		else_if = {
-			limit = { var:kehillah_book_tally < kehillah_writing_landmark_quality_value }
-			set_variable = { name = kehillah_writing_result_landmark value = flag:low_quality }
-		}
-		else = {
-			kehillah_writing_select_landmark_effect = yes
-			if = {
-				limit = { NOT = { has_variable = kehillah_book_named_work } }
-				set_variable = { name = kehillah_writing_result_landmark value = flag:no_niche }
-			}
-			else = {
-				random = {
-					chance = kehillah_writing_landmark_chance_value
-					set_variable = { name = kehillah_writing_result_landmark value = flag:landmark }
-				}
-				if = {
-					limit = { NOT = { has_variable = kehillah_writing_result_landmark } }
-					remove_variable = kehillah_book_named_work
-					remove_variable = kehillah_writing_landmark
-					set_variable = { name = kehillah_writing_result_landmark value = flag:roll_failed }
-				}
-			}
-		}
-		# A pioneer project is about the selected text and method, not any landmark of its genre.
-		if = {
-			limit = { has_variable = kehillah_writing_comment_target has_variable = kehillah_book_named_work NOT = { kehillah_pioneer_named_work_matches_trigger = yes } }
-			remove_variable = kehillah_book_named_work
-			remove_variable = kehillah_writing_landmark
-			set_variable = { name = kehillah_writing_result_landmark value = flag:no_niche }
+			limit = { NOT = { has_variable = kehillah_petahiah_writing_travels } }
+			kehillah_spark_claim_effect = yes
 		}
 		remove_variable = kehillah_sefer_my_latest_work
 		if = {
-			limit = { has_variable = kehillah_book_named_work }
-			set_variable = { name = kehillah_writing_result_ledger value = flag:landmark }
+			limit = {
+				OR = {
+					has_variable = kehillah_book_named_work
+					kehillah_spark_ledger_slot_free_trigger = yes
+				}
+			}
+			if = {
+				limit = { has_variable = kehillah_book_named_work }
+				set_variable = { name = kehillah_writing_result_ledger value = flag:landmark }
+			}
+			else = {
+				set_variable = { name = kehillah_writing_original value = yes }
+				set_variable = { name = kehillah_writing_result_ledger value = flag:original }
+				# The historical work it might have been, had he done all that work asks.
+				if = {
+					limit = { NOT = { var:kehillah_writing_could ?= flag:none } }
+					set_variable = { name = kehillah_writing_result_could value = var:kehillah_writing_could }
+				}
+			}
 			if = { limit = { var:kehillah_book_tally >= 55 } set_variable = { name = kehillah_writing_artifact_tier value = flag:illustrious } }
 			else_if = { limit = { var:kehillah_book_tally >= 30 } set_variable = { name = kehillah_writing_artifact_tier value = flag:famed } }
 			else = { set_variable = { name = kehillah_writing_artifact_tier value = flag:masterwork } }
 			kehillah_sefer_finish_composition_effect = yes
-			kehillah_writing_create_manuscript_effect = yes
-			# 2026-11-24: readers of the author's faith hear of the new Ledger work.
-			kehillah_ledger_news_announce_effect = yes
-		}
-		# 2026-11-24: a Great Work that fills no historical niche becomes an
-		# original work in one of the ledger's authored slots. Daniel: every
-		# Great Work enters the Ledger -- quality decides only whether it can
-		# claim a historical niche, not whether it is a Ledger work.
-		else_if = {
-			limit = {
-				var:kehillah_writing_spark_tier ?= 3
-				kehillah_spark_ledger_slot_free_trigger = yes
-			}
-			set_variable = { name = kehillah_writing_original value = yes }
-			set_variable = { name = kehillah_writing_result_ledger value = flag:original }
-			set_variable = { name = kehillah_writing_artifact_tier value = flag:illustrious }
-			kehillah_sefer_finish_composition_effect = yes
-			kehillah_writing_create_manuscript_effect = yes
-			# 2026-11-24: readers of the author's faith hear of the new Ledger work.
-			kehillah_ledger_news_announce_effect = yes
-		}
-		else = {
 			if = {
-				limit = { var:kehillah_writing_spark_tier ?= 3 }
-				set_variable = { name = kehillah_writing_result_ledger value = flag:full }
+				limit = { has_variable = kehillah_writing_original }
+				kehillah_writing_open_titles_effect = yes
 			}
-			else = { set_variable = { name = kehillah_writing_result_ledger value = flag:none } }
+			kehillah_writing_create_manuscript_effect = yes
+			# 2026-11-24: readers of the author's faith hear of the new Ledger work.
+			kehillah_ledger_news_announce_effect = yes
+			# A school gathers around a historical work, or a commentary that went as deep as
+			# the fourth depth.
+			if = {
+				limit = {
+					NOT = { var:kehillah_school ?= this }
+					OR = {
+						has_variable = kehillah_writing_landmark
+						AND = {
+							NOT = { var:kehillah_writing_track ?= flag:none }
+							NOT = { var:kehillah_writing_niche ?= flag:super }
+							kehillah_writing_depth_value >= 4
+						}
+					}
+				}
+				set_variable = { name = kehillah_school value = this }
+				set_variable = kehillah_writing_result_school
+			}
+			# The idea has become a book.
+			kehillah_spark_consume_current_effect = yes
+		}
+		# Every authored slot is taken (100; the forgotten are freed each year): a manuscript
+		# for now, and the idea is kept.
+		else = {
+			set_variable = { name = kehillah_writing_result_ledger value = flag:full }
 			set_variable = { name = kehillah_writing_ordinary_form value = var:kehillah_writing_form }
 			kehillah_book_complete_effect = yes
 			scope:newly_created_artifact ?= {
 				kehillah_writing_set_ordinary_artifact_identity_effect = yes
 			}
-		}
-		if = {
-			limit = {
-				var:kehillah_writing_spark_tier ?= 3
-				has_variable = kehillah_sefer_my_latest_work
-				OR = { var:kehillah_writing_result_ledger ?= flag:landmark var:kehillah_writing_result_ledger ?= flag:original }
-				NOT = { var:kehillah_school ?= this }
-			}
-			set_variable = { name = kehillah_school value = this }
-			set_variable = kehillah_writing_result_school
 		}
 		if = {
 			limit = { exists = scope:newly_created_artifact }
@@ -398,9 +305,44 @@ kehillah_writing_finish_effect = {
 	remove_variable = kehillah_writing_phase
 	remove_variable = kehillah_writing_partner
 	remove_variable = kehillah_writing_extra_time
+	remove_variable = kehillah_writing_comment_target
 	remove_variable = kehillah_book_comment_on
 	remove_variable = kehillah_book_lang
-	remove_variable = kehillah_writing_spark_tier
+	kehillah_writing_clear_shape_effect = yes
+}
+
+# Scope: the author of a book of his own, just placed in the Ledger. Glosses are named for the
+# book they follow. For any other book three titles are offered: a player chooses in
+# kehillah_writing.0301, an AI author at random.
+kehillah_writing_open_titles_effect = {
+	if = {
+		limit = { var:kehillah_writing_niche ?= flag:super }
+		kehillah_title_give_effect = { STYLE = 4 }
+	}
+	else = {
+		set_variable = { name = kehillah_title_form value = var:kehillah_writing_form }
+		set_variable = { name = kehillah_title_niche value = var:kehillah_writing_niche }
+		if = { limit = { exists = location.county } set_variable = { name = kehillah_title_place value = location.county } }
+		kehillah_title_offers_effect = yes
+		if = {
+			limit = { is_ai = yes }
+			random_list = {
+				1 = { kehillah_title_give_effect = { STYLE = 1 } }
+				1 = { trigger = { has_variable = kehillah_title_pattern } kehillah_title_give_effect = { STYLE = 2 } }
+				1 = { trigger = { has_variable = kehillah_title_phrase } kehillah_title_give_effect = { STYLE = 3 } }
+			}
+			remove_variable = kehillah_title_form
+			remove_variable = kehillah_title_niche
+			remove_variable = kehillah_title_place
+			remove_variable = kehillah_title_pattern
+			remove_variable = kehillah_title_phrase
+		}
+	}
+}
+
+# Scope: the author, once the title is chosen: his manuscript carries it.
+kehillah_writing_rename_manuscript_effect = {
+	var:kehillah_writing_result_artifact ?= { kehillah_writing_set_landmark_artifact_identity_effect = yes }
 }
 
 kehillah_writing_create_manuscript_effect = {

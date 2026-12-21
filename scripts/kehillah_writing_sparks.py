@@ -1,24 +1,32 @@
-"""Generate the writing-spark system: triggers, values, effects, events,
-custom localization, localization and the Learning window's spark cards.
+"""Generate the writing inspirations (2026-12-21, stage 8): triggers, values, effects, events,
+localization, scripted guis and the Learning window's cards.
 
-A writer holds at most one spark per discipline (Parshanut, Talmudics,
-Machshavah). Slot variables, in character scope:
-  kehillah_spark_<disc>_form   flag:<form>
-  kehillah_spark_<disc>_tier   1 Insight, 2 Chiddush, 3 Great Work
-  kehillah_spark_<disc>_work   flag:<work> the study it came from
-  kehillah_spark_<disc>_base   discipline works mastered when it came
-  kehillah_spark_<disc>_apt    discipline aptitude when it came
-  kehillah_spark_<disc>_did_<route>   an action taken with this idea
-  kehillah_spark_<disc>_paths  list of open Great Work niches (for the GUI)
-Mastering a sefer sparks an Insight. Any one route deepens it into a
-Chiddush. A landmark niche's conditions make a Chiddush a Great Work.
-Writing a Sefer uses the spark up. See docs/spec/2026-11-24-writing-sparks-v2.md.
+docs/spec/2026-12-20-ways-of-reading-addendum.md, section 13. The code keeps the old word
+"spark"; the player reads "inspiration". An inspiration names a niche
+(scripts/kehillah_writing_niches.py) and shows what its author still needs. When every line is
+met the book can be written, and it takes a lasting place in the Ledger.
+
+Two places per discipline, six slots: parshanut_1 .. hashkafa_2. Slot variables, on the writer:
+  kehillah_spark_<slot>_niche   flag:<niche>          _form, _genre   flags
+  kehillah_spark_<slot>_work    flag: the text, the glossed commentary, or the book it came from
+  kehillah_spark_<slot>_track   flag:t_<text>_<reading> (a gloss: the commentary's), or none
+  kehillah_spark_<slot>_way     the reading's id, 0 none
+  kehillah_spark_<slot>_tenet, _topic_1, _topic_2     flags, or none
+  kehillah_spark_<slot>_could   flag: the historical work it could become, or none
+  kehillah_spark_<slot>_hist    flag: a historical author's own work, or none
+  kehillah_spark_<slot>_r1..r4  1 met, 0 not, -1 no such line; _l1..l4 flag: the line's text
+  kehillah_spark_<slot>_left    lines still unmet;  _could_left the same for the historical work
+  kehillah_spark_<slot>_told    1 told it is one line short, 2 told it is ready
+Each measure runs on local variables (kehillah_in_*, kehillah_out_*) through one shared
+dispatch, so a slot costs two copies and not a copy of the whole table.
 """
 
 import json
 from pathlib import Path
 
 import kehillah_writing_landmarks as landmarks
+import kehillah_writing_niches as N
+from kehillah_din_topics import DOMAINS, TOPICS, TOPIC_NAMES, TOPIC_ORDERS, topics_of_orders, work_topics
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,24 +36,20 @@ OUT = {
     "effects": ROOT / "common/scripted_effects/kehillah_writing_spark_generated_effects.txt",
     "events": ROOT / "events/kehillah_spark_events.txt",
     "custom": ROOT / "common/customizable_localization/kehillah_spark_custom_loc.txt",
+    "sgui": ROOT / "common/scripted_guis/kehillah_spark_generated_gui.txt",
     "loc": ROOT / "localization/english/kehillah_writing_spark_generated_l_english.yml",
     "gui": ROOT / "gui/kehillah_spark_cards.gui",
 }
 WORKS = json.loads((ROOT / "scripts/kehillah_library_catalog.json").read_text(encoding="utf-8"))["works"]
 
 DISCS = {
-    # key (= Rabbi trait track): (display name, aptitude value key, book genre)
+    # key (= Rabbi trait track): (display name, aptitude value key)
     "parshanut": ("Parshanut", "parshanut"),
     "talmudics": ("Talmudics", "talmudics"),
     "hashkafa": ("Machshavah", "machshava"),
 }
-# Upgrade events: kehillah_spark.00(1|2)<n> for Chiddush / Great Work.
-DISC_EVENT = {"parshanut": 1, "talmudics": 2, "hashkafa": 3}
-# Each discipline's colour on its card (r g b): Scripture blue, Talmud
-# crimson, Machshavah green.
 DISC_COLOR = {"parshanut": "0.22 0.40 0.66", "talmudics": "0.62 0.20 0.17", "hashkafa": "0.20 0.52 0.42"}
-# Learning lifestyle experience for upgrading: an earned, visible reward.
-UPGRADE_XP = {2: 100, 3: 300}
+SLOTS = [f"{d}_{n}" for d in DISCS for n in (1, 2)]
 # form: (discipline, book genre for the scheme, noun phrase, title case)
 FORMS = {
     "torah": ("parshanut", "parshanut", "a Torah commentary", "Torah Commentary"),
@@ -69,18 +73,8 @@ FORMS = {
     "ethics": ("hashkafa", "hashkafa", "an exhortation on righteous conduct", "Ethical Exhortation"),
     "devotion": ("hashkafa", "hashkafa", "a work on the duties of the heart", "Duties of the Heart"),
 }
-# 2026-11-24 (Daniel: "a commentary gives you a little bit more Rabbinics xp
-# ... and a permanent buff to your scheme success and speed for that genre"):
-# mastering one of these sparks nothing; it hones its discipline instead.
-COMMENTARIES = {k: WORKS[k]["genre"] for k, v in WORKS.items() if v.get("commentary_on")}
-for _k in ("work_yefet_commentary", "work_salmon_ben_jeroham_commentary"):
-    if _k in WORKS:
-        COMMENTARIES[_k] = WORKS[_k]["genre"]
-
 SCRIPTURE = "kehillah_writing_scripture_language_trigger = yes"
 RABBANITE_RITE = "rite ?= { kehillah_rite_rabbanite_trigger = yes }"
-# Who may receive a spark in a form: its language, rite and date, plus having
-# mastered any book that sparks it (PREFERRED) -- not one named book.
 BASE_GATE = {
     "torah": SCRIPTURE, "midrash": SCRIPTURE, "poetry": f"{SCRIPTURE} has_trait = lifestyle_poet",
     "grammar": SCRIPTURE, "chronicle": f"{SCRIPTURE} learning >= 12",
@@ -150,57 +144,17 @@ PREFERRED = {
     "work_sefer_haikkarim": ["systematic_dialogue"], "work_gan_eden": ["scriptural_law"],
     "work_massaot_binyamin": ["chronicle"], "work_sefer_hakhmoni": ["mystical"], "work_shaarei_teshuvah": ["devotion", "ethics"],
 }
-PREFERRED = {k: v for k, v in PREFERRED.items() if k in WORKS and k not in COMMENTARIES}
+PREFERRED = {k: v for k, v in PREFERRED.items() if k in WORKS}
 
 
 def sources_of(form: str) -> list[str]:
     return [w for w, fs in PREFERRED.items() if form in fs]
 
 
-def hold_gate(form: str) -> str:
-    srcs = sources_of(form)
-    if not srcs:
-        return BASE_GATE[form]
-    mastered = " ".join(f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{w} }}" for w in srcs)
-    return f"{BASE_GATE[form]} OR = {{ {mastered} }}" if len(srcs) > 1 else f"{BASE_GATE[form]} {mastered}"
-
-
-HOLD = {form: hold_gate(form) for form in FORMS}
-
-# Semi-random: a book's own forms weigh PRIMARY each; any other form of its
-# discipline the reader could hold weighs SECONDARY.
-PRIMARY, SECONDARY = 40, 6
-
-# Deeds that sometimes spark an idea for an empty slot: (chance, forms).
-DEEDS = {
-    "sermon": (10, ["torah", "midrash", "ethics"]),
-    "ruling": (10, ["law", "minhag", "responsa"]),
-    "letter": (35, ["responsa"]),
-    "debate": (10, ["disputation", "dialogue", "systematic_dialogue"]),
-}
-
-# Commentary craft: success per commentary (cap) and monthly scheme progress.
-CRAFT_CHANCE, CRAFT_CHANCE_CAP, CRAFT_SPEED, CRAFT_SPEED_CAP, CRAFT_XP = 4, 16, 2, 8, 15
-
-# Chiddush needs this many of the four routes.
-ROUTES_NEEDED = 2
-
-# An Original Great Work, for every form, into one of the ledger's authored slots.
-ORIGINAL = {
-    disc: [("learning >= 16", "Learning 16"),
-           (f"kehillah_writing_{apt}_aptitude_value >= 40", f"{name} aptitude 40"),
-           (f"has_variable = kehillah_spark_{disc}_base {wv} >= {{ value = var:kehillah_spark_{disc}_base add = 2 }}",
-            f"Master 2 more {name} works"),
-           ("kehillah_spark_ledger_slot_free_trigger = yes", "A place in the Ledger of Sefarim")]
-    for disc, (name, apt), wv in [(d, v, w) for (d, v), w in zip(
-        {"parshanut": ("Parshanut", "parshanut"), "talmudics": ("Talmudics", "talmudics"),
-         "hashkafa": ("Machshavah", "machshava")}.items(),
-        ["kehillah_writing_parshanut_mastered_value", "kehillah_spark_talmudics_mastered_value",
-         "kehillah_writing_machshava_mastered_value"])]
-}
-MAX_PATHS = 3
-
 # Each Great Work path's character, without naming the historical book.
+# The deeds counted over a life (kehillah_deed_<deed>_count).
+DEEDS = ("sermon", "ruling", "letter", "debate")
+
 NICHE_HINT = {
     "work_emunot_vedeot": "Belief defended by reason",
     "work_chovot_halevavot": "The inner duties of the heart",
@@ -291,29 +245,6 @@ for _k in landmarks.FORMS:
     _ref = _w.get("historical_author") or _SLUGS.get(_w.get("composer_char") or "")
     if _ref:
         HIST_AUTHOR[_k] = str(_ref)
-
-DEED_NAME = {"sermon": "a sermon", "ruling": "a Bet Din ruling", "letter": "an answered she'elah", "debate": "a machloket"}
-
-APT_STEP = "kehillah_spark_aptitude_step_value"
-WORKS_VALUE = {
-    "parshanut": "kehillah_writing_parshanut_mastered_value",
-    "talmudics": "kehillah_spark_talmudics_mastered_value",
-    "hashkafa": "kehillah_writing_machshava_mastered_value",
-}
-# Routes from Insight to Chiddush; any one is enough.
-ROUTES = {
-    "parshanut": ["apt", "works", "preached", "chavrusa"],
-    "talmudics": ["apt", "works", "ruled", "answered"],
-    "hashkafa": ["apt", "works", "debated", "chavrusa"],
-}
-ACTION_ROUTES = ["preached", "chavrusa", "ruled", "answered", "debated"]
-ROUTE_LABEL = {
-    "preached": "Preach a sermon",
-    "chavrusa": "Study with a chavrusa",
-    "ruled": "Preside over a Bet Din ruling",
-    "answered": "Answer a she'elah",
-    "debated": "Take a side in a machloket",
-}
 
 # Readable labels for the landmark conditions in kehillah_writing_landmarks.py.
 RITE_LABEL = {
@@ -481,94 +412,114 @@ def niche_rite(key: str) -> str | None:
     return None
 
 
-def niche_open(key: str) -> list[str]:
-    # 2026-11-24: open until written, at any date.
-    return [f"NOT = {{ has_global_variable = kehillah_wk_{key}_written }}"]
-
-
-NICHES = landmarks.FORMS  # work key -> form
 HEADER = "# Generated by scripts/kehillah_writing_sparks.py. Do not edit by hand."
 
 
-def forms_of(disc: str) -> list[str]:
-    return [f for f, d in FORMS.items() if d[0] == disc]
+FORM_DISC = {f: d[0] for f, d in FORMS.items()}
+HIST_NICHE = {k: N.history_niche(k, "law" if k == "work_maggid_mishneh" else f, WORKS[k]) for k, f in landmarks.FORMS.items()}
+GLOSSABLE = N.glossable(WORKS)
+AUTHORED = [k for k in sorted(WORKS) if k.startswith("work_authored_")]
+ORDERS = ("zeraim", "moed", "nashim", "nezikin", "kodashim", "tahorot")
+YERUSHALMI = ("zeraim", "moed", "nashim", "nezikin")
+COMMENTS = ("torah", "midrash", "talmud", "yerushalmi")
+KINDS = [f for f in FORMS if f not in COMMENTS]
+WAY_OF_KIND = {"law": "pesak", "responsa": "pesak", "minhag": "pesak", "scriptural_law": "pesak", "siddur": "devotion", "ethics": "devotion",
+               "devotion": "devotion", "poetry": "devotion", "disputation": "tradition", "chronicle": "tradition",
+               "tradition_history": "tradition", "mystical": "mysticism", "systematic_dialogue": "philosophy",
+               "dialogue": "philosophy", "translation": "philosophy", "grammar": "pshat"}
+IN = ("niche", "form", "genre", "disc", "work", "track", "way", "tenet", "topic_1", "topic_2", "hist")
+KEEP = ("niche", "form", "genre", "work", "track", "way", "tenet", "topic_1", "topic_2", "hist")
+ROWS = (1, 2, 3, 4)
+ROOM, ROOM_SUPER = 3, 2
 
 
-def disc_of(form: str) -> str:
-    return FORMS[form][0]
+def year(key):
+    return WORKS[key]["year"]
 
 
-# --------------------------------------------------------------------------
-def path_keys(disc: str) -> list[str]:
-    """Historical niche keys of a discipline, most urgent first."""
-    return sorted((k for k, f in NICHES.items() if disc_of(f) == disc), key=lambda k: WORKS[k]["year"])
+def fills(niche):
+    return [k for k, n in HIST_NICHE.items() if n == niche]
 
 
-def path_conditions(key: str) -> list[tuple[str, str]]:
-    if key.startswith("original_"):
-        return ORIGINAL[key[len("original_"):]]
-    return niche_conditions(key)
+def candidates(niche):
+    """Historical works this niche could become, earliest first."""
+    keys = fills(niche)
+    if niche in N.TRACKS and N.TRACKS[niche][0].startswith("work_bavli_") and N.TRACKS[niche][1] == "iyyun":
+        keys += N.WHOLE_TALMUD
+    return sorted(keys, key=year)
 
 
-def all_path_keys() -> list[str]:
-    return list(NICHES) + [f"original_{d}" for d in DISCS]
+def loc_in(key, value):
+    return f"set_local_variable = {{ name = kehillah_in_{key} value = {value} }}"
 
 
+def loc_out(key, value):
+    return f"set_local_variable = {{ name = kehillah_out_{key} value = {value} }}"
+
+
+def is_in(key, value):
+    return f"local_var:kehillah_in_{key} ?= flag:{value}"
+
+
+def when(cond, *lines):
+    return f"if = {{ limit = {{ {cond} }} {' '.join(lines)} }}"
+
+
+def one_of(conds):
+    conds = list(conds)
+    return conds[0] if len(conds) == 1 else "OR = { " + " ".join(conds) + " }"
+
+
+def row(n, label, cond):
+    return [loc_out(f"l{n}", f"flag:{label}"), loc_out(f"r{n}", 0), when(cond, loc_out(f"r{n}", 1))]
+
+
+def chain(branches):
+    """[(limit, lines)] -> if / else_if blocks."""
+    out = []
+    for i, (cond, lines) in enumerate(branches):
+        out += [f"\t{'if' if i == 0 else 'else_if'} = {{", f"\t\tlimit = {{ {cond} }}"]
+        out += [f"\t\t{line}" for line in lines] + ["\t}"]
+    return out
+
+
+def read(work):
+    return f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{work} }}"
+
+
+# ---------------------------------------------------------------- triggers
 def triggers() -> str:
     out = [HEADER]
     for form in FORMS:
-        disc = disc_of(form)
-        out.append(f"kehillah_spark_can_hold_{form}_trigger = {{ {HOLD[form]} }}")
-        out.append(f"kehillah_spark_holds_{form}_trigger = {{ var:kehillah_spark_{disc}_form ?= flag:{form} }}")
-    for disc in DISCS:
-        out.append(f"kehillah_has_spark_{disc}_trigger = {{ has_variable = kehillah_spark_{disc}_form }}")
-    out.append("kehillah_has_any_spark_trigger = { OR = { " +
-               " ".join(f"has_variable = kehillah_spark_{d}_form" for d in DISCS) + " } }")
-    out.append("# One of the ledger's 100 authored slots is free (they recycle yearly).")
+        out.append(f"kehillah_spark_can_hold_{form}_trigger = {{ {BASE_GATE[form]} }}")
+    out.append("kehillah_has_any_spark_trigger = { OR = { " + " ".join(f"has_variable = kehillah_spark_{s}_niche" for s in SLOTS) + " } }")
+    out.append("kehillah_has_ready_spark_trigger = { OR = { " + " ".join(f"var:kehillah_spark_{s}_left ?= 0" for s in SLOTS) + " } }")
+    out.append("# Ready, but for books of its kind he has not read (kehillah_choose_inspired_sefer_effect).")
+    reads = " ".join(f"var:kehillah_spark_$S$_form ?= flag:{f}" for f in KINDS if f in N.READ_NEED)
+    for s in SLOTS:
+        out.append(f"kehillah_spark_patron_would_finish_{s}_trigger = {{ has_variable = kehillah_spark_{s}_niche OR = {{ var:kehillah_spark_{s}_left ?= 0 "
+                   f"AND = {{ var:kehillah_spark_{s}_left ?= 1 var:kehillah_spark_{s}_r1 ?= 0 OR = {{ {reads.replace('$S$', s)} }} }} }} }}")
+    out.append("kehillah_spark_patron_would_finish_any_trigger = { OR = { " + " ".join(f"kehillah_spark_patron_would_finish_{s}_trigger = yes" for s in SLOTS) + " } }")
+    out.append("# The ledger's authored slots recycle yearly; one is free.")
     out.append("kehillah_spark_ledger_slot_free_trigger = { OR = { " + " ".join(
-        f"NOT = {{ has_global_variable = kehillah_wk_{k}_written }}" for k in sorted(WORKS) if k.startswith("work_authored_")) + " } }")
-    out.append("")
-    out.append("# A niche worth showing: unwritten, still open, in the viewer's rite.")
-    for key in NICHES:
-        conds = niche_open(key) + ([niche_rite(key)] if niche_rite(key) else [])
-        out.append(f"kehillah_spark_niche_shown_{key}_trigger = {{ {' '.join(conds)} }}")
-    out.append("# 2026-11-24 (Daniel): beyond an Insight, a Rabbanite scholar must be a Rabbi.")
-    out.append("kehillah_spark_rabbi_gate_trigger = { OR = { NOT = { rite ?= { kehillah_rite_rabbanite_trigger = yes } } has_trait = kehillah_rabbi_trait } }")
-    out.append("# Historical authors of open niches (Rashi, the Rif, the Ri, Maimonides, ...).")
+        f"NOT = {{ has_global_variable = kehillah_wk_{k}_written }}" for k in AUTHORED) + " } }")
+    out.append("# A historical work still unwritten, open to the reader's rite.")
+    for key in HIST_NICHE:
+        rite = niche_rite(key)
+        out.append(f"kehillah_spark_niche_shown_{key}_trigger = {{ NOT = {{ has_global_variable = kehillah_wk_{key}_written }}{' ' + rite if rite else ''} }}")
+    out.append("# Historical authors (Rashi, the Rif, the Ri, Maimonides, ...).")
     for key, ref in HIST_AUTHOR.items():
         out.append(f"kehillah_spark_is_author_of_{key}_trigger = {{ character:{ref} ?= this }}")
     out.append("kehillah_spark_is_historical_author_trigger = { OR = { " +
                " ".join(f"kehillah_spark_is_author_of_{k}_trigger = yes" for k in HIST_AUTHOR) + " } }")
-    for disc in DISCS:
-        conds = " ".join(c for c, _ in ORIGINAL[disc])
-        out.append(f"kehillah_spark_original_ready_{disc}_trigger = {{ {conds} }}")
-    out.append("# A form still has a historical landmark the viewer could reach.")
-    for form in FORMS:
-        keys = [k for k, f in NICHES.items() if f == form]
-        shown = [f"kehillah_spark_niche_shown_{k}_trigger = yes" for k in keys]
-        body = ("OR = { " + " ".join(shown) + " }" if len(shown) > 1 else shown[0]) if shown else "always = no"
-        out.append(f"kehillah_spark_form_has_history_{form}_trigger = {{ {body} }}")
-    out.append("")
-    for disc, (_, apt) in DISCS.items():
-        for route in ROUTES[disc]:
-            if route == "apt":
-                body = (f"has_variable = kehillah_spark_{disc}_apt "
-                        f"kehillah_writing_{apt}_aptitude_value >= kehillah_spark_{disc}_apt_target_value")
-            elif route == "works":
-                body = (f"has_variable = kehillah_spark_{disc}_base "
-                        f"{WORKS_VALUE[disc]} > var:kehillah_spark_{disc}_base")
-            else:
-                body = f"has_variable = kehillah_spark_{disc}_did_{route}"
-            out.append(f"kehillah_spark_route_{disc}_{route}_trigger = {{ {body} }}")
-        out.append(f"kehillah_spark_can_deepen_{disc}_trigger = {{ kehillah_spark_{disc}_routes_met_value >= {ROUTES_NEEDED} }}")
-        great = [f for f in forms_of(disc) if f in set(NICHES.values())]
-        ready = " ".join(f"AND = {{ kehillah_spark_holds_{f}_trigger = yes kehillah_writing_landmark_ready_{f}_trigger = yes }}"
-                         for f in great)
-        out.append(f"kehillah_spark_can_be_great_{disc}_trigger = {{ OR = {{ {ready} kehillah_spark_original_ready_{disc}_trigger = yes }} }}")
-        out.append("# The Upgrade button: the held spark's next tier is earned.")
-        out.append(f"kehillah_spark_can_upgrade_{disc}_trigger = {{ kehillah_spark_rabbi_gate_trigger = yes OR = {{ "
-                   f"AND = {{ var:kehillah_spark_{disc}_tier ?= 1 kehillah_spark_can_deepen_{disc}_trigger = yes }} "
-                   f"AND = {{ var:kehillah_spark_{disc}_tier ?= 2 kehillah_spark_can_be_great_{disc}_trigger = yes }} }} }}")
+    out.append("# Command of a topic for a book of law: Pesak at the second depth on an order that treats it,")
+    out.append("# or, where no order does, a case of that kind judged lately.")
+    for t, orders in TOPIC_ORDERS.items():
+        conds = [f"kehillah_reading_work_bavli_{o}_pesak_depth >= 2" for o in orders]
+        conds += [f"kehillah_reading_work_yerushalmi_{o}_pesak_depth >= 2" for o in orders if o in YERUSHALMI]
+        if not orders:
+            conds = [f"is_target_in_variable_list = {{ name = kehillah_din_recent_topics target = flag:{t} }}"]
+        out.append(f"kehillah_spark_topic_ok_{t}_trigger = {{ {one_of(conds)} }}")
     out.append("")
     out.append("# 2026-11-24 Ledger news (events/kehillah_ledger_news_events.txt): may this")
     out.append("# reader ban the newly written var:kehillah_ledger_news_work?")
@@ -584,978 +535,772 @@ def triggers() -> str:
     return "\n".join(out) + "\n"
 
 
+# ---------------------------------------------------------------- values
 def values() -> str:
-    out = [HEADER, "# Checklists, counts and craft for the Learning window and the schemes.",
-           "# Evaluated on the character shown."]
-    out.append("# Lifetime deeds (kehillah_spark_from_deed_<deed>_effect), for Great Work paths.")
+    out = [HEADER, "# Lifetime deeds, which some historical works ask for (landmarks.deeds)."]
     for deed in DEEDS:
         out.append(f"kehillah_deed_{deed}_count_value = {{ value = 0 if = {{ limit = {{ has_variable = kehillah_deed_{deed}_count }} "
                    f"value = var:kehillah_deed_{deed}_count }} }}")
-        # What a Great Work path compares: AI scholars count as having done
-        # enough (landmarks.deeds).
+        # AI scholars count as having done enough.
         out.append(f"kehillah_deed_{deed}_ok_value = {{ value = kehillah_deed_{deed}_count_value "
                    f"if = {{ limit = {{ is_ai = yes }} value = 1000 }} }}")
-    for disc in DISCS:
-        out.append(f"kehillah_spark_{disc}_apt_target_value = {{ value = 0 if = {{ limit = {{ has_variable = kehillah_spark_{disc}_apt }} "
-                   f"value = var:kehillah_spark_{disc}_apt add = {APT_STEP} }} }}")
-        out.append(f"kehillah_spark_{disc}_tier_value = {{ value = 0 if = {{ limit = {{ has_variable = kehillah_spark_{disc}_tier }} value = var:kehillah_spark_{disc}_tier }} }}")
-        out.append(f"kehillah_spark_{disc}_ready_value = {{ value = 0 if = {{ limit = {{ kehillah_spark_can_upgrade_{disc}_trigger = yes }} value = 1 }} }}")
-        for route in ROUTES[disc]:
-            out.append(f"kehillah_spark_route_{disc}_{route}_value = {{ value = 0 if = {{ limit = {{ kehillah_spark_route_{disc}_{route}_trigger = yes }} value = 1 }} }}")
-        out.append(f"kehillah_spark_{disc}_routes_met_value = {{ value = 0 " +
-                   " ".join(f"add = kehillah_spark_route_{disc}_{r}_value" for r in ROUTES[disc]) + " }")
-        out.append(f"kehillah_spark_{disc}_routes_needed_value = {{ value = {ROUTES_NEEDED} }}")
-        # Potential: 2 a historical landmark is open for the held form, 1 an
-        # original Great Work only, 0 none.
-        hist = " ".join(f"AND = {{ kehillah_spark_holds_{f}_trigger = yes kehillah_spark_form_has_history_{f}_trigger = yes }}"
-                        for f in forms_of(disc))
-        out.append(f"kehillah_spark_{disc}_potential_value = {{ value = 0 "
-                   f"if = {{ limit = {{ OR = {{ {hist} }} }} value = 2 }} "
-                   f"else_if = {{ limit = {{ kehillah_spark_ledger_slot_free_trigger = yes }} value = 1 }} }}")
-        known = " ".join(f"if = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_spark_known target = flag:{f} }} }} add = 1 }}"
-                         for f in forms_of(disc))
-        out.append(f"kehillah_spark_{disc}_known_value = {{ value = 0 {known} }}")
-        out.append(f"kehillah_spark_{disc}_kinds_value = {{ value = {len(forms_of(disc))} }}")
-        if disc == "parshanut":
-            out.append("kehillah_spark_held_count_value = { value = 0 " + " ".join(
-                f"if = {{ limit = {{ has_variable = kehillah_spark_{d}_form }} add = 1 }}" for d in DISCS) + " }")
-            out.append("# -1 not Rabbanite (no gate), 0 not yet a Rabbi, 1 a Rabbi.")
-            out.append("kehillah_spark_rabbi_gate_value = { value = -1 if = { limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes } } "
-                       "value = 0 if = { limit = { has_trait = kehillah_rabbi_trait } value = 1 } } }")
-        out.append(f"kehillah_spark_{disc}_commentaries_value = {{ value = 0 if = {{ limit = {{ has_variable = kehillah_commentaries_{disc} }} value = var:kehillah_commentaries_{disc} }} }}")
-        out.append(f"kehillah_spark_{disc}_craft_chance_value = {{ value = kehillah_spark_{disc}_commentaries_value multiply = {CRAFT_CHANCE} max = {CRAFT_CHANCE_CAP} }}")
-        out.append(f"kehillah_spark_{disc}_craft_speed_value = {{ value = kehillah_spark_{disc}_commentaries_value multiply = {CRAFT_SPEED} max = {CRAFT_SPEED_CAP} }}")
-    for key in all_path_keys():
-        conds = path_conditions(key)
+    out.append("kehillah_spark_held_count_value = { value = 0 " + " ".join(
+        when(f"has_variable = kehillah_spark_{s}_niche", "add = 1") for s in SLOTS) + " }")
+    out.append("# What each historical work asks of its author, line by line.")
+    for key in HIST_NICHE:
+        conds = niche_conditions(key)
         for n in range(1, MAX_CONDITIONS + 1):
-            name = f"kehillah_spark_nc_{key}_{n}"
             if n <= len(conds):
-                out.append(f"{name} = {{ value = 0 if = {{ limit = {{ {conds[n - 1][0]} }} value = 1 }} }}")
+                out.append(f"kehillah_spark_nc_{key}_{n} = {{ value = 0 if = {{ limit = {{ {conds[n - 1][0]} }} value = 1 }} }}")
             else:
-                out.append(f"{name} = {{ value = -1 }}")
-        out.append(f"kehillah_spark_nc_{key}_met_value = {{ value = 0 " +
-                   " ".join(f"add = kehillah_spark_nc_{key}_{n}" for n in range(1, len(conds) + 1)) + " }")
-        out.append(f"kehillah_spark_nc_{key}_total_value = {{ value = {len(conds)} }}")
+                out.append(f"kehillah_spark_nc_{key}_{n} = {{ value = -1 }}")
+        out.append(f"kehillah_spark_nc_{key}_left_value = {{ value = {len(conds)} " +
+                   " ".join(f"subtract = kehillah_spark_nc_{key}_{n}" for n in range(1, len(conds) + 1)) + " }")
+    out.append("# Books of a kind the writer has read, the kinds that go with it included.")
+    for form in N.READ_NEED:
+        kin = N.KIN.get(form, (form,))
+        srcs = [w for w in PREFERRED if set(PREFERRED[w]) & set(kin)]
+        out.append(f"kehillah_spark_reads_{form}_value = {{ value = 0 " + " ".join(
+            [when(read(w), "add = 1") for w in srcs] +
+            [when(f"has_variable = kehillah_custom_read_{f}", f"add = var:kehillah_custom_read_{f}") for f in kin]) + " }")
+    out.append("kehillah_spark_pesak_orders_value = { value = 0 " + " ".join(
+        when(one_of([f"kehillah_reading_work_bavli_{o}_pesak_depth >= 2"]
+                    + ([f"kehillah_reading_work_yerushalmi_{o}_pesak_depth >= 2"] if o in YERUSHALMI else [])), "add = 1") for o in ORDERS) + " }")
+    out.append("kehillah_spark_pesak_best_value = { value = 0 " + " ".join(
+        [f"min = kehillah_reading_work_bavli_{o}_pesak_depth" for o in ORDERS] +
+        [f"min = kehillah_reading_work_yerushalmi_{o}_pesak_depth" for o in YERUSHALMI]) + " }")
+    out.append("# The depth a commentary asks of its author: the fourth on the Torah, one below the deepest elsewhere.")
+    for niche, (w, m) in N.TRACKS.items():
+        body = "value = 4" if w == N.TORAH else f"value = kehillah_reading_{w}_max_depth subtract = 1 min = 2 max = 4"
+        out.append(f"kehillah_spark_need_{niche} = {{ {body} }}")
+    out.append("# Lasting works that hold a niche, and the depth of the deepest of their authors.")
+    for niche in N.NICHES:
+        hist = fills(niche)
+        out.append(f"kehillah_niche_taken_{niche} = {{ value = 0 " + " ".join(
+            [when(f"has_global_variable = kehillah_niche_n_{niche}", f"add = global_var:kehillah_niche_n_{niche}")] +
+            [when(f"has_global_variable = kehillah_wk_{k}_written", "add = 1") for k in hist]) + " }")
+        out.append(f"kehillah_niche_deep_{niche} = {{ value = 0 " + " ".join(
+            [when(f"has_global_variable = kehillah_niche_d_{niche}", f"min = global_var:kehillah_niche_d_{niche}")] +
+            [when(f"has_global_variable = kehillah_wk_{k}_written", f"min = {N.history_depth(k, niche)}") for k in hist]) + " }")
     # Ledger news: this reader's stance toward the newly written work.
     out.append("kehillah_ledger_news_stance_value = { value = 0 " + " ".join(
         f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ var:kehillah_ledger_news_work ?= flag:{k} }} add = kehillah_review_stance_{k}_value }}"
         for i, k in enumerate(sorted(WORKS))) + " }")
-    # Commentary craft for the writing scheme's genre. (2026-12-21: it no longer touches study,
-    # where each commentary has its own sized bonus.)
-    out.append("kehillah_spark_writing_craft_chance_value = { value = 0 "
-               "if = { limit = { OR = { var:kehillah_book_genre ?= flag:parshanut var:kehillah_book_genre ?= flag:poetry } } add = kehillah_spark_parshanut_craft_chance_value } "
-               "else_if = { limit = { var:kehillah_book_genre ?= flag:talmudics } add = kehillah_spark_talmudics_craft_chance_value } "
-               "else_if = { limit = { var:kehillah_book_genre ?= flag:hashkafa } add = kehillah_spark_hashkafa_craft_chance_value } }")
-    out.append("kehillah_spark_writing_craft_speed_value = { value = 0 "
-               "if = { limit = { OR = { var:kehillah_book_genre ?= flag:parshanut var:kehillah_book_genre ?= flag:poetry } } add = kehillah_spark_parshanut_craft_speed_value } "
-               "else_if = { limit = { var:kehillah_book_genre ?= flag:talmudics } add = kehillah_spark_talmudics_craft_speed_value } "
-               "else_if = { limit = { var:kehillah_book_genre ?= flag:hashkafa } add = kehillah_spark_hashkafa_craft_speed_value } }")
     return "\n".join(out) + "\n"
 
 
-def toast(kind: str, disc: str) -> str:
-    # 2026-11-24 (Daniel): a new or ripened spark's toast opens the Sparks when
-    # clicked (msg_kehillah_spark_toast's flag, gui/hud_notification_templates.gui).
-    kind_type = "event_toast_text_good" if kind == "craft" else "msg_kehillah_spark_toast"
-    return (f"if = {{ limit = {{ is_ai = no NOT = {{ has_variable = kehillah_study_pioneer_silent }} }} send_interface_toast = {{ type = {kind_type} "
-            f"title = kehillah_spark_{kind}_toast_t desc = kehillah_spark_{kind}_{disc}_toast left_icon = this }} }}")
+# ---------------------------------------------------------------- effects
+def could_lines(niche):
+    """The earliest historical work the niche could still become, and what it asks beyond the rows."""
+    return [f"{'if' if i == 0 else 'else_if'} = {{ limit = {{ kehillah_spark_niche_shown_{key}_trigger = yes }} "
+            f"{loc_out('could', f'flag:{key}')} {loc_out('could_left', f'kehillah_spark_nc_{key}_left_value')} }}"
+            for i, key in enumerate(candidates(niche))]
+
+
+def count_row(n, label, value, need):
+    """A row whose text carries its progress: label_0 .. label_need."""
+    out = [loc_out(f"l{n}", f"flag:{label}_0"), loc_out(f"r{n}", 0)]
+    out += [when(f"{value} >= {have}", loc_out(f"l{n}", f"flag:{label}_{have}")) for have in range(1, need + 1)]
+    return out + [when(f"{value} >= {need}", loc_out(f"r{n}", 1))]
+
+
+def niche_lines(niche):
+    form, detail = N.NICHES[niche]
+    if niche in N.TRACKS:
+        w, m = detail
+        part, need = f"kehillah_reading_{w}_{m}", f"kehillah_spark_need_{niche}"
+        top = f"kehillah_reading_{w}_max_depth"
+        out = [loc_out("depth", f"{part}_depth"), loc_out("r1", 0)]
+        out += [when(f"{need} = {d}", loc_out("l1", f"flag:depth_{w}_{m}_{d}")) for d in ((4,) if w == N.TORAH else (2, 3, 4))]
+        out.append(when(f"{part}_depth >= {need}", loc_out("r1", 1)))
+        # Deeper than his rite had gone when he got there. At the bottom of the text nobody can go
+        # deeper, so whoever reaches it qualifies too.
+        out += row(2, "first", f"{part}_depth >= {need} OR = {{ {part}_depth > {part}_frontier {part}_depth >= {top} "
+                               f"AND = {{ has_variable = kehillah_depth_first_{w}_{m} var:kehillah_depth_first_{w}_{m} >= {need} }} }}")
+        out += [loc_out("open", 1),
+                when(f"OR = {{ {top} < {need} AND = {{ kehillah_niche_taken_{niche} >= {ROOM} kehillah_niche_deep_{niche} >= {top} }} }}", loc_out("open", 0))]
+    else:
+        out = [loc_out("open", 1)]
+        if niche == "law_code":
+            out += [loc_out("depth", "kehillah_spark_pesak_orders_value")] + count_row(1, "orders", "kehillah_spark_pesak_orders_value", 4)
+        elif form == "law":
+            out.append(loc_out("depth", "kehillah_spark_pesak_best_value"))
+        elif form == "responsa":
+            out += [loc_out("depth", "kehillah_spark_pesak_best_value")] + count_row(1, "letters", "kehillah_deed_letter_ok_value", 3)
+        else:
+            reads = f"kehillah_spark_reads_{form}_value"
+            out += [loc_out("depth", reads)] + count_row(1, f"read_{form}", reads, N.READ_NEED[form])
+            if form in N.THESES:
+                out += row(2, f"tenet_{detail}", f"kehillah_writing_believes_thesis_trigger = {{ TENET = {detail} }}")
+            if form == "systematic_dialogue":
+                out += row(3, f"depth_{N.TORAH}_remez_3", f"OR = {{ kehillah_reading_{N.TORAH}_remez_depth >= 3 kehillah_reading_work_tanakh_neviim_remez_depth >= 3 }}")
+            if form == "scriptural_law":
+                out += row(2, f"depth_{N.TORAH}_pshat_3", f"kehillah_reading_{N.TORAH}_pshat_depth >= 3")
+    return out + [loc_out("taken", f"kehillah_niche_taken_{niche}"), loc_out("deep", f"kehillah_niche_deep_{niche}")] + could_lines(niche)
+
+
+def gloss_lines():
+    out = [loc_out("open", 1), loc_out("cap", ROOM_SUPER)]
+    out += row(1, "glossed", "is_target_in_variable_list = { name = kehillah_mastered_works target = local_var:kehillah_in_work }")
+    out += ["kehillah_spark_track_depth_effect = yes"]
+    out += [when(f"local_var:kehillah_in_gloss_size ?= {d}", loc_out("l2", f"flag:gloss_{d}"), loc_out("r2", 0),
+                 when(f"local_var:kehillah_out_depth >= {d}", loc_out("r2", 1))) for d in (1, 2, 3)]
+    out += [when(f"is_target_in_global_variable_list = {{ name = kehillah_glossed_{n} target = local_var:kehillah_in_work }}", loc_out("taken", n)) for n in (1, 2)]
+    out += [when(f"is_target_in_global_variable_list = {{ name = kehillah_glossed_deep_{d} target = local_var:kehillah_in_work }}", loc_out("deep", d)) for d in range(1, 6)]
+    for key, on in N.GLOSSED_BY.items():
+        out += [when(is_in("work", on),
+                     when(f"has_global_variable = kehillah_wk_{key}_written", "change_local_variable = { name = kehillah_out_taken add = 1 }"),
+                     f"else_if = {{ limit = {{ kehillah_spark_niche_shown_{key}_trigger = yes }} {loc_out('could', f'flag:{key}')} "
+                     f"{loc_out('could_left', f'kehillah_spark_nc_{key}_left_value')} }}")]
+    out += [when(f"local_var:kehillah_out_taken >= {ROOM_SUPER} local_var:kehillah_out_deep >= 5", loc_out("open", 0))]
+    return out
+
+
+def topic_rows():
+    """Rows 2 and 3 of a book of law or responsa: the two topics it will cover."""
+    out = []
+    for n, r in ((1, 2), (2, 3)):
+        out += [f"\t\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ {is_in(f'topic_{n}', t)} }} "
+                f"{' '.join(row(r, f'topic_{t}', f'kehillah_spark_topic_ok_{t}_trigger = yes'))} }}" for i, t in enumerate(TOPIC_ORDERS)]
+    return out
 
 
 def effects() -> str:
-    out = [HEADER, ""]
-    # Slot lifecycle.
-    for disc in DISCS:
-        out += [f"kehillah_spark_clear_{disc}_effect = {{",
-                f"\tremove_variable = kehillah_spark_{disc}_form",
-                f"\tremove_variable = kehillah_spark_{disc}_tier",
-                f"\tremove_variable = kehillah_spark_{disc}_work",
-                f"\tremove_variable = kehillah_spark_{disc}_base",
-                f"\tremove_variable = kehillah_spark_{disc}_apt",
-                f"\tremove_variable = kehillah_spark_{disc}_ready_told",
-                f"\tremove_variable = kehillah_spark_{disc}_pioneer_reading",
-                f"\tclear_variable_list = kehillah_spark_{disc}_paths"]
-        out += [f"\tremove_variable = kehillah_spark_{disc}_did_{r}" for r in ACTION_ROUTES]
-        out.append("}")
-    out.append("")
-    out.append("# Scope: a writer. FORM's slot takes a fresh Insight; WORK is its source or flag:none.")
-    for form in FORMS:
-        disc = disc_of(form)
-        out += [f"kehillah_spark_set_{form}_effect = {{",
-                f"\tkehillah_spark_clear_{disc}_effect = yes",
-                f"\tset_variable = {{ name = kehillah_spark_{disc}_form value = flag:{form} }}",
-                f"\tset_variable = {{ name = kehillah_spark_{disc}_tier value = 1 }}",
-                # Read by the study completion message (kehillah_study_torah.0001).
-                f"\tset_variable = {{ name = kehillah_spark_just_gained value = flag:{form} days = 5 }}",
-                f"\tset_variable = {{ name = kehillah_spark_{disc}_work value = $WORK$ }}",
-                f"\tset_variable = {{ name = kehillah_spark_{disc}_base value = {WORKS_VALUE[disc]} }}",
-                f"\tset_variable = {{ name = kehillah_spark_{disc}_apt value = kehillah_writing_{DISCS[disc][1]}_aptitude_value }}",
-                f"\tif = {{ limit = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_spark_known target = flag:{form} }} }} }} "
-                f"add_to_variable_list = {{ name = kehillah_spark_known target = flag:{form} }} }}",
-                "\t" + toast("new", disc),
-                "}"]
-    out.append("")
-    out.append("# Scope: a writer. Offer an Insight in FORM: an empty slot takes it; a slot")
-    out.append("# holding another form asks the player (AI keeps what it has).")
-    for form in FORMS:
-        disc = disc_of(form)
-        out += [f"kehillah_spark_offer_{form}_effect = {{",
-                "\tif = {",
-                f"\t\tlimit = {{ kehillah_spark_can_hold_{form}_trigger = yes }}",
-                "\t\tif = {",
-                f"\t\t\tlimit = {{ NOT = {{ has_variable = kehillah_spark_{disc}_form }} }}",
-                f"\t\t\tkehillah_spark_set_{form}_effect = {{ WORK = $WORK$ }}",
-                "\t\t}",
-                "\t\telse_if = {",
-                f"\t\t\tlimit = {{ is_ai = no NOT = {{ kehillah_spark_holds_{form}_trigger = yes }} NOT = {{ has_variable = kehillah_spark_pending_form }} }}",
-                f"\t\t\tset_variable = {{ name = kehillah_spark_pending_form value = flag:{form} days = 60 }}",
-                f"\t\t\tset_variable = {{ name = kehillah_spark_just_competing value = flag:{form} days = 5 }}",
-                f"\t\t\tset_variable = {{ name = kehillah_spark_pending_work value = $WORK$ days = 60 }}",
-                "\t\t\ttrigger_event = { id = kehillah_spark.0002 days = 1 }",
-                "\t\t}",
-                "\t}",
-                "}"]
-    out += ["", "# The player takes up the pending idea (kehillah_spark.0002).",
-            "kehillah_spark_take_pending_effect = {"]
-    for i, form in enumerate(FORMS):
-        kw = "if" if i == 0 else "else_if"
-        out.append(f"\t{kw} = {{ limit = {{ var:kehillah_spark_pending_form ?= flag:{form} }} "
-                   f"kehillah_spark_set_{form}_effect = {{ WORK = var:kehillah_spark_pending_work }} }}")
-    out += ["\tremove_variable = kehillah_spark_pending_form", "\tremove_variable = kehillah_spark_pending_work", "}"]
+    out = [HEADER, "", "# ---- Taking a measure (scope: a writer; everything on local variables) ----",
+           "kehillah_spark_in_reset_effect = {"]
+    out += [f"\t{loc_in(k, '0' if k == 'way' else 'flag:none')}" for k in IN] + [f"\t{loc_in('gloss_size', 0)}", "}"]
+    out += ["# A track's depth, for a gloss.", "kehillah_spark_track_depth_effect = {"]
+    out += chain([(is_in("track", n), [loc_out("depth", f"kehillah_reading_{w}_{m}_depth")]) for n, (w, m) in N.TRACKS.items()]) + ["}"]
+    out += ["# Rows, room and what it could become, for the niche in the kehillah_in_* locals.",
+            "kehillah_spark_measure_effect = {"]
+    for n in ROWS:
+        out += [f"\t{loc_out(f'r{n}', -1)}", f"\t{loc_out(f'l{n}', 'flag:none')}"]
+    out += [f"\t{loc_out(k, v)}" for k, v in (("depth", 0), ("taken", 0), ("deep", 0), ("open", 0), ("cap", ROOM),
+                                              ("could", "flag:none"), ("could_left", 0), ("left", 0))]
+    out += chain([(is_in("niche", n), niche_lines(n)) for n in N.NICHES] + [(is_in("niche", "super"), gloss_lines())])
+    out += ["\tif = {", f"\t\tlimit = {{ OR = {{ {is_in('form', 'law')} {is_in('form', 'responsa')} }} NOT = {{ {is_in('niche', 'super')} }} }}"] + topic_rows() + ["\t}"]
+    out += [f"\t{loc_out('l4', 'flag:room')}", f"\t{loc_out('r4', 1)}",
+            "\tif = {", "\t\tlimit = { local_var:kehillah_out_taken >= local_var:kehillah_out_cap }",
+            f"\t\t{loc_out('l4', 'flag:deeper')}",
+            f"\t\t{when('local_var:kehillah_out_depth <= local_var:kehillah_out_deep', loc_out('r4', 0))}", "\t}"]
+    out += [f"\t{when(f'local_var:kehillah_out_r{n} = 0', 'change_local_variable = { name = kehillah_out_left add = 1 }')}" for n in ROWS]
+    out += ["\t# A historical author's own work asks only what that work asks; Petahiah's notes, nothing.",
+            "\tif = {", f"\t\tlimit = {{ NOT = {{ {is_in('hist', 'none')} }} }}", f"\t\t{loc_out('open', 1)}",
+            f"\t\t{loc_out('could', 'flag:none')}", f"\t\t{loc_out('could_left', 0)}"]
+    for key in HIST_NICHE:
+        if key in HIST_AUTHOR:
+            out.append(f"\t\t{when(is_in('hist', key) + f' NOT = {{ has_global_variable = kehillah_wk_{key}_written }}', loc_out('could', f'flag:{key}'), loc_out('could_left', f'kehillah_spark_nc_{key}_left_value'))}")
+    out += [f"\t\t{loc_out('left', 'local_var:kehillah_out_could_left')}", "\t}", "}", ""]
 
-    # Paths list and ripening.
-    out.append("")
-    for disc in DISCS:
-        # The most urgent open niches (earliest year first), at most MAX_PATHS,
-        # then the Original Great Work, always last.
-        out += [f"kehillah_spark_refresh_paths_{disc}_effect = {{",
-                f"\tclear_variable_list = kehillah_spark_{disc}_paths",
-                "\tset_local_variable = { name = kehillah_spark_paths_n value = 0 }"]
-        for key in path_keys(disc):
-            form = NICHES[key]
-            out.append(f"\tif = {{ limit = {{ local_var:kehillah_spark_paths_n < {MAX_PATHS} kehillah_spark_holds_{form}_trigger = yes "
-                       f"kehillah_spark_niche_shown_{key}_trigger = yes }} "
-                       f"add_to_variable_list = {{ name = kehillah_spark_{disc}_paths target = flag:{key} }} "
-                       "change_local_variable = { name = kehillah_spark_paths_n add = 1 } }")
-        out.append(f"\tif = {{ limit = {{ has_variable = kehillah_spark_{disc}_form }} "
-                   f"add_to_variable_list = {{ name = kehillah_spark_{disc}_paths target = flag:original_{disc} }} }}")
-        out.append("}")
-        # 2026-11-24 (Daniel: "upgrading the spark should be an active choice
-        # that feels good"): ripening only tells the player once that the
-        # Upgrade button is ready. The AI upgrades at once.
-        out += [f"kehillah_spark_ripen_{disc}_effect = {{",
-                f"\tif = {{ limit = {{ has_variable = kehillah_spark_{disc}_form }} kehillah_spark_refresh_paths_{disc}_effect = yes }}",
-                "\tif = {",
-                f"\t\tlimit = {{ kehillah_spark_can_upgrade_{disc}_trigger = yes }}",
-                "\t\tif = {",
-                "\t\t\tlimit = { is_ai = yes }",
-                f"\t\t\tkehillah_spark_upgrade_{disc}_effect = yes",
-                "\t\t}",
-                "\t\telse_if = {",
-                f"\t\t\tlimit = {{ NOT = {{ has_variable = kehillah_spark_{disc}_ready_told }} }}",
-                f"\t\t\tset_variable = {{ name = kehillah_spark_{disc}_ready_told value = yes }}",
-                "\t\t\t" + toast("ready", disc),
-                "\t\t}",
-                "\t}",
-                "}"]
-        out += [f"# The Upgrade button (scripted gui kehillah_spark_upgrade_{disc}).",
-                f"kehillah_spark_upgrade_{disc}_effect = {{",
-                "\tif = {",
-                f"\t\tlimit = {{ var:kehillah_spark_{disc}_tier ?= 1 kehillah_spark_can_deepen_{disc}_trigger = yes }}",
-                f"\t\tset_variable = {{ name = kehillah_spark_{disc}_tier value = 2 }}",
-                f"\t\tif = {{ limit = {{ is_ai = no }} trigger_event = kehillah_spark.{DISC_EVENT[disc] + 10:04d} }}",
-                "\t}",
-                "\telse_if = {",
-                f"\t\tlimit = {{ var:kehillah_spark_{disc}_tier ?= 2 kehillah_spark_can_be_great_{disc}_trigger = yes }}",
-                f"\t\tset_variable = {{ name = kehillah_spark_{disc}_tier value = 3 }}",
-                f"\t\tif = {{ limit = {{ is_ai = no }} trigger_event = kehillah_spark.{DISC_EVENT[disc] + 20:04d} }}",
-                "\t}",
-                f"\tremove_variable = kehillah_spark_{disc}_ready_told",
-                f"\tkehillah_spark_refresh_paths_{disc}_effect = yes",
-                "}"]
-        out += [f"# The card's discard button asks first (kehillah_spark.{DISC_EVENT[disc] + 30:04d}).",
-                f"kehillah_spark_discard_{disc}_effect = {{ kehillah_spark_clear_{disc}_effect = yes }}"]
-    out += ["kehillah_spark_ripen_all_effect = {"] + \
-           [f"\tkehillah_spark_ripen_{d}_effect = yes" for d in DISCS] + ["}"]
+    rowvars = tuple(f"{c}{n}" for n in ROWS for c in "rl")
+    out += ["# ---- A slot's life ----", "kehillah_spark_clear_slot_effect = {"]
+    out += [f"\tremove_variable = kehillah_spark_$S$_{k}" for k in KEEP + rowvars + ("could", "could_left", "left", "depth", "told", "gloss_size")] + ["}"]
+    out += ["# Copies the last measure into slot $S$.", "kehillah_spark_keep_measure_effect = {"]
+    out += [f"\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_out_{k} }}" for k in rowvars + ("could", "could_left", "left", "depth")] + ["}"]
+    out += ["# Measures slot $S$ again, and tells a player when it is one line short, then ready.",
+            "kehillah_spark_refresh_slot_effect = {", "\tif = {", "\t\tlimit = { has_variable = kehillah_spark_$S$_niche }",
+            "\t\tkehillah_spark_in_reset_effect = yes"]
+    out += [f"\t\t{loc_in(k, f'var:kehillah_spark_$S$_{k}')}" for k in KEEP]
+    out += [f"\t\t{when('has_variable = kehillah_spark_$S$_gloss_size', loc_in('gloss_size', 'var:kehillah_spark_$S$_gloss_size'))}",
+            "\t\tkehillah_spark_measure_effect = yes", "\t\tkehillah_spark_keep_measure_effect = { S = $S$ }",
+            "\t\tif = {", "\t\t\tlimit = { is_ai = no NOT = { var:kehillah_writing_slot ?= flag:$S$ } }",
+            "\t\t\tif = {", "\t\t\t\tlimit = { var:kehillah_spark_$S$_left = 0 NOT = { var:kehillah_spark_$S$_told ?= 2 } }",
+            "\t\t\t\tset_variable = { name = kehillah_spark_$S$_told value = 2 }",
+            "\t\t\t\tkehillah_spark_toast_effect = { S = $S$ KIND = ready }", "\t\t\t}",
+            "\t\t\telse_if = {", "\t\t\t\tlimit = { var:kehillah_spark_$S$_left = 1 NOT = { has_variable = kehillah_spark_$S$_told } }",
+            "\t\t\t\tset_variable = { name = kehillah_spark_$S$_told value = 1 }",
+            "\t\t\t\tkehillah_spark_toast_effect = { S = $S$ KIND = near }", "\t\t\t}", "\t\t}", "\t}", "}"]
+    out += ["kehillah_spark_toast_effect = {",
+            "\tset_variable = { name = kehillah_spark_toast_niche value = var:kehillah_spark_$S$_niche }",
+            "\tsend_interface_toast = { type = msg_kehillah_spark_toast title = kehillah_spark_$KIND$_toast_t desc = kehillah_spark_$KIND$_toast left_icon = this }", "}"]
+    out += ["# All six places: for the Learning window, and after anything that may have moved a line.",
+            "kehillah_spark_ripen_all_effect = {"] + [f"\tkehillah_spark_refresh_slot_effect = {{ S = {s} }}" for s in SLOTS] + ["}"]
+    out += ["# Scope: the character the Learning window shows.", "kehillah_spark_list_slots_effect = {", "\tclear_variable_list = kehillah_spark_slots"] + \
+           [f"\tadd_to_variable_list = {{ name = kehillah_spark_slots target = flag:{s} }}" for s in SLOTS] + ["}", ""]
 
-    # Action routes.
-    out.append("")
-    out.append("# Scope: a writer. An action taken while holding a spark of DISC.")
-    out += ["kehillah_spark_mark_route_effect = {",
-            "\tif = {",
-            "\t\tlimit = { has_variable = kehillah_spark_$DISC$_form }",
-            "\t\tset_variable = { name = kehillah_spark_$DISC$_did_$ROUTE$ value = yes }",
-            "\t\tkehillah_spark_ripen_$DISC$_effect = yes",
-            "\t}",
-            "}"]
-    out.append("# Scope: a writer. A deed sometimes sparks an idea, into an empty slot only.")
-    for deed, (chance, forms) in DEEDS.items():
-        open_ = [f"NOT = {{ has_variable = kehillah_spark_{disc_of(f)}_form }} kehillah_spark_can_hold_{f}_trigger = yes" for f in forms]
-        cond = "OR = { " + " ".join(f"AND = {{ {c} }}" for c in open_) + " }" if len(open_) > 1 else open_[0]
-        # 2026-11-25: a lifetime tally, which some historical Great Work
-        # paths ask for (landmarks.deeds).
+    out += ["# ---- Receiving one ----",
+            "# The kehillah_in_* locals describe it. Kept when its niche is open to him, his language and",
+            "# rite allow the form, he does not hold it already and the discipline has a free place.",
+            "kehillah_spark_receive_effect = {", f"\t{loc_in('disc', 'flag:none')}"]
+    out += chain([(is_in("form", f), [loc_in("genre", f"flag:{FORMS[f][1]}"),
+                                      when(f"kehillah_spark_can_hold_{f}_trigger = yes", loc_in("disc", f"flag:{FORM_DISC[f]}"))]) for f in FORMS])
+    same = " ".join(f"AND = {{ has_variable = kehillah_spark_{s}_niche var:kehillah_spark_{s}_niche = local_var:kehillah_in_niche "
+                    f"OR = {{ NOT = {{ {is_in('niche', 'super')} }} var:kehillah_spark_{s}_work = local_var:kehillah_in_work }} }}" for s in SLOTS)
+    out += ["\tif = {", "\t\tlimit = {", "\t\t\tis_adult = yes", "\t\t\tkehillah_sefer_can_write_trigger = yes",
+            f"\t\t\tNOT = {{ {is_in('disc', 'none')} }}", f"\t\t\tNOT = {{ {is_in('niche', 'none')} }}", f"\t\t\tNOR = {{ {same} }}", "\t\t}",
+            "\t\tkehillah_spark_measure_effect = yes", "\t\tif = {", "\t\t\tlimit = { local_var:kehillah_out_open = 1 }"]
+    for i, s in enumerate(SLOTS):
+        out += [f"\t\t\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ {is_in('disc', s[:-2])} NOT = {{ has_variable = kehillah_spark_{s}_niche }} }} "
+                f"kehillah_spark_store_effect = {{ S = {s} }} }}"]
+    out += ["\t\t\telse = { set_variable = { name = kehillah_spark_no_place value = local_var:kehillah_in_niche days = 5 } }"]
+    out += ["\t\t}", "\t}", "}"]
+    out += ["kehillah_spark_store_effect = {", "\tkehillah_spark_clear_slot_effect = { S = $S$ }"]
+    out += [f"\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_in_{k} }}" for k in KEEP]
+    out += [f"\t{when(is_in('niche', 'super'), 'set_variable = { name = kehillah_spark_$S$_gloss_size value = local_var:kehillah_in_gloss_size }')}",
+            "\tkehillah_spark_keep_measure_effect = { S = $S$ }",
+            "\t# Read by the study completion message (kehillah_study_torah.0001).",
+            "\tset_variable = { name = kehillah_spark_just_gained value = local_var:kehillah_in_niche days = 5 }",
+            "\tif = {", "\t\tlimit = { is_ai = no }", "\t\tset_variable = { name = kehillah_spark_$S$_told value = 1 }",
+            "\t\tif = { limit = { var:kehillah_spark_$S$_left = 0 } set_variable = { name = kehillah_spark_$S$_told value = 2 } }",
+            "\t\tkehillah_spark_toast_effect = { S = $S$ KIND = new }", "\t}", "}", ""]
+
+    out += ["# The topics of a book of law: $N$ is 1 or 2, from the order each effect names. What he has",
+            "# judged lately comes to mind first."]
+    pools = {o: topics_of_orders([o]) for o in ORDERS}
+    pools["any"] = list(TOPIC_ORDERS)
+    for o, ts in pools.items():
+        out += [f"kehillah_spark_pick_topic_{o}_effect = {{", "\trandom_list = {"]
+        for t in ts:
+            out.append(f"\t\t10 = {{ trigger = {{ NOR = {{ {is_in('topic_1', t)} {is_in('topic_2', t)} }} }} "
+                       f"modifier = {{ add = 40 is_target_in_variable_list = {{ name = kehillah_din_recent_topics target = flag:{t} }} }} "
+                       + (f"modifier = {{ add = 20 kehillah_spark_topic_ok_{t}_trigger = yes }} " if o == "any" else "")
+                       + f"set_local_variable = {{ name = kehillah_in_topic_$N$ value = flag:{t} }} }}")
+        out += ["\t\t1 = { }", "\t}", "}"]
+    out += ["# The book of law's niche: the domain of its first topic; now and then, for one who rules from",
+            "# three orders, a code of the whole law.", "kehillah_spark_law_niche_effect = {", f"\t{loc_in('form', 'flag:law')}", f"\t{loc_in('way', N.READING_ID['pesak'])}"]
+    for d in DOMAINS:
+        ts = [t[0] for t in TOPICS if t[2] == d]
+        out.append("\t" + when(f"OR = {{ {' '.join(is_in('topic_1', t) for t in ts)} }}", loc_in("niche", f"flag:law_{d}")))
+    out += [f"\tif = {{ limit = {{ kehillah_spark_pesak_orders_value >= 3 }} random = {{ chance = 40 {loc_in('niche', 'flag:law_code')} }} }}", "}", ""]
+
+    out += ["# ---- Where they come from ----",
+            "# Scope: the reader, after a step of depth on core text $W$ in reading $M$. Not a roll.",
+            "kehillah_spark_from_step_effect = {", "\tkehillah_spark_in_reset_effect = yes",
+            f"\t{loc_in('track', 'flag:t_$W$_$M$')}", f"\t{loc_in('work', 'flag:$W$')}", "\tkehillah_spark_step_effect = yes",
+            "\tkehillah_spark_ripen_all_effect = yes", "}", "kehillah_spark_step_effect = {"]
+    branches = [(is_in("track", n), [loc_in("niche", f"flag:{n}"), loc_in("form", f"flag:{N.track_form(w, m)}"), loc_in("way", N.READING_ID[m])])
+                for n, (w, m) in N.TRACKS.items()]
+    for w in N.CORE:
+        if "pesak" in N.PROFILES[w]:
+            o = "any" if w == "work_mishnah" else w.rsplit("_", 1)[1]
+            branches.append((is_in("track", f"t_{w}_pesak"),
+                             [f"kehillah_spark_pick_topic_{o}_effect = {{ N = {n} }}" for n in (1, 2)] +
+                             ["kehillah_spark_law_niche_effect = yes", loc_in("track", "flag:none")]))
+    out += chain(branches) + ["\tkehillah_spark_receive_effect = yes", "}"]
+
+    out += ["# One idea for a work of each kind. kehillah_in_work holds its source."]
+    for form in KINDS:
+        out += [f"kehillah_spark_idea_{form}_effect = {{", f"\t{loc_in('form', f'flag:{form}')}", f"\t{loc_in('niche', f'flag:{form}')}",
+                f"\t{loc_in('way', N.READING_ID[WAY_OF_KIND[form]])}"]
+        if form in N.THESES:
+            out += ["\trandom_list = {"]
+            out += [f"\t\t1 = {{ modifier = {{ add = 60 kehillah_writing_believes_thesis_trigger = {{ TENET = {t} }} }} "
+                    f"{loc_in('tenet', f'flag:{t}')} {loc_in('niche', f'flag:{form}_{t}')} }}" for t in N.THESES[form]] + ["\t}"]
+        if form in ("law", "responsa"):
+            out += [f"\tkehillah_spark_pick_topic_any_effect = {{ N = {n} }}" for n in (1, 2)]
+        if form == "law":
+            out.append("\tkehillah_spark_law_niche_effect = yes")
+        out += ["\tkehillah_spark_receive_effect = yes", "}"]
+
+    out += ["# Scope: the reader, on finishing a book for the first time. A commentary suggests a gloss on",
+            "# itself; a work of thought or law, another of its kind. Core texts give theirs by the step.",
+            "kehillah_spark_from_study_effect = {", "\tkehillah_spark_in_reset_effect = yes", f"\t{loc_in('work', '$WORK$')}", "\tkehillah_spark_from_book_effect = yes",
+            "\tkehillah_spark_ripen_all_effect = yes", "}", "kehillah_spark_from_book_effect = {"]
+    branches = [(is_in("work", w), [f"kehillah_spark_gloss_{w}_effect = yes"]) for w in GLOSSABLE]
+    for w in PREFERRED:
+        fs = kinds_of(w)
+        if w in N.CORE or w in GLOSSABLE or not fs:
+            continue
+        lines = [f"kehillah_spark_idea_{fs[0]}_effect = yes"]
+        if len(fs) > 1:
+            lines = ["random_list = {"] + [f"\t10 = {{ trigger = {{ kehillah_spark_can_hold_{f}_trigger = yes }} kehillah_spark_idea_{f}_effect = yes }}" for f in fs] + ["\t1 = { }", "}"]
+        branches.append((is_in("work", w), lines))
+    out += chain(branches) + ["\telse = { kehillah_spark_from_custom_book_effect = yes }", "}"]
+    out += ["# A book written in play is read through its own fields: a commentary suggests a gloss, any",
+            "# other a work of its kind; and it counts among the books of its kind he has read.",
+            "kehillah_spark_from_custom_book_effect = {"]
+    out += chain([(is_in("work", k), [f"kehillah_spark_read_custom_effect = {{ SLOT = {k} }}"]) for k in AUTHORED]) + ["}"]
+    out += ["kehillah_spark_read_custom_effect = {", "\tif = {",
+            "\t\tlimit = { has_global_variable = kehillah_wk_$SLOT$_track NOT = { global_var:kehillah_wk_$SLOT$_track ?= flag:none } NOT = { global_var:kehillah_wk_$SLOT$_niche ?= flag:super } }",
+            f"\t\t{loc_in('track', 'global_var:kehillah_wk_$SLOT$_track')}", f"\t\t{loc_in('way', 'global_var:kehillah_wk_$SLOT$_reading')}",
+            f"\t\t{loc_in('form', 'global_var:kehillah_wk_$SLOT$_form')}", f"\t\t{loc_in('gloss_size', 'global_var:kehillah_wk_$SLOT$_size')}",
+            f"\t\t{loc_in('niche', 'flag:super')}", "\t\tkehillah_spark_receive_effect = yes", "\t}",
+            "\telse_if = {", "\t\tlimit = { has_global_variable = kehillah_wk_$SLOT$_form }",
+            f"\t\t{loc_in('form', 'global_var:kehillah_wk_$SLOT$_form')}", "\t\tkehillah_spark_idea_like_effect = yes", "\t}", "}"]
+    out += ["kehillah_spark_idea_like_effect = {"] + chain(
+        [(is_in("form", f), [f"set_variable = {{ name = kehillah_custom_read_{f} value = {{ value = 1 {when(f'has_variable = kehillah_custom_read_{f}', f'add = var:kehillah_custom_read_{f}')} }} }}",
+                             f"kehillah_spark_idea_{f}_effect = yes"]) for f in KINDS]) + ["}"]
+    for w, tracks in GLOSSABLE.items():
+        t0, m0 = tracks[0]
+        form = "law" if w in ("work_hilkhot_harif", "work_mishneh_torah") else N.track_form(t0, m0)
+        out += [f"kehillah_spark_gloss_{w}_effect = {{", f"\t{loc_in('niche', 'flag:super')}", f"\t{loc_in('gloss_size', N.gloss_size(w))}",
+                f"\t{loc_in('track', f'flag:t_{t0}_{m0}')}", f"\t{loc_in('way', N.READING_ID[m0])}", f"\t{loc_in('form', f'flag:{form}')}"]
+        if len(tracks) > 1:  # the track he knows best among those it serves
+            out.append(f"\tset_local_variable = {{ name = kehillah_gloss_best value = kehillah_reading_{t0}_{m0}_depth }}")
+            out += ["\t" + when(f"kehillah_reading_{t}_{m}_depth > local_var:kehillah_gloss_best",
+                                f"set_local_variable = {{ name = kehillah_gloss_best value = kehillah_reading_{t}_{m}_depth }}",
+                                loc_in("track", f"flag:t_{t}_{m}"), loc_in("way", N.READING_ID[m])) for t, m in tracks[1:]]
+        out += ["\tkehillah_spark_receive_effect = yes", "}"]
+
+    out += ["", "# Scope: a writer. Lifetime deeds; an answer sent to another community may join a book of them."]
+    for deed in DEEDS:
         out += [f"kehillah_spark_from_deed_{deed}_effect = {{",
-                # 2026-11-29 live sweep: change_variable on an unset variable logs
-                # an error, so count up from the reader value instead.
-                f"\tset_variable = {{ name = kehillah_deed_{deed}_count value = {{ value = kehillah_deed_{deed}_count_value add = 1 }} }}",
-                "\tif = {",
-                f"\t\tlimit = {{ kehillah_sefer_can_write_trigger = yes {cond} }}",
-                f"\t\trandom = {{ chance = {chance}",
-                "\t\t\trandom_list = {"]
-        out += [f"\t\t\t\t10 = {{ trigger = {{ NOT = {{ has_variable = kehillah_spark_{disc_of(f)}_form }} kehillah_spark_can_hold_{f}_trigger = yes }} "
-                f"kehillah_spark_set_{f}_effect = {{ WORK = flag:deed_{deed} }} }}" for f in forms]
-        out += ["\t\t\t}", "\t\t}", "\t}", "}"]
+                f"\tset_variable = {{ name = kehillah_deed_{deed}_count value = {{ value = kehillah_deed_{deed}_count_value add = 1 }} }}"]
+        if deed == "letter":
+            out += ["\tkehillah_spark_in_reset_effect = yes", f"\t{loc_in('work', 'flag:deed_letter')}", "\tkehillah_spark_idea_responsa_effect = yes"]
+        out += ["\tkehillah_spark_ripen_all_effect = yes", "}"]
 
-    # Study: a commentary hones its discipline; any other book sparks an idea,
-    # semi-randomly: its own forms are likely, others of its discipline possible.
-    out += ["", "# Scope: the reader, after a first mastery. WORK: flag; TRACK: its discipline.",
-            "kehillah_spark_from_study_effect = {",
-            "\tset_local_variable = { name = kehillah_spark_src value = $WORK$ }",
-            "\tif = {",
-            "\t\tlimit = { OR = { " + " ".join(f"local_var:kehillah_spark_src ?= flag:{w}" for w in COMMENTARIES) + " } }",
-            "\t\t# Each commentary counts once: a canon commentary may be reread.",
-            "\t\tif = {",
-            "\t\t\tlimit = { NOT = { is_target_in_variable_list = { name = kehillah_commentaries_counted target = $WORK$ } } }",
-            "\t\t\tadd_to_variable_list = { name = kehillah_commentaries_counted target = $WORK$ }",
-            "\t\t\tkehillah_spark_commentary_$TRACK$_effect = yes",
-            "\t\t}",
-            "\t}",
-            "\telse_if = {",
-            "\t\tlimit = { kehillah_sefer_can_write_trigger = yes }",
-            "\t\t# A held slot only sometimes yields a competing idea.",
-            "\t\tif = {",
-            "\t\t\tlimit = { has_variable = kehillah_spark_$TRACK$_form }",
-            "\t\t\trandom = { chance = 65 set_local_variable = { name = kehillah_spark_done value = yes } }",
-            "\t\t}"]
-    for work, forms in PREFERRED.items():
-        disc = WORKS[work].get("genre")
-        pool = list(forms) + [f for f in FORMS if disc_of(f) == disc and f not in forms]
-        out += ["\t\tif = {",
-                f"\t\t\tlimit = {{ NOT = {{ exists = local_var:kehillah_spark_done }} local_var:kehillah_spark_src ?= flag:{work} "
-                "OR = { " + " ".join(f"kehillah_spark_can_hold_{f}_trigger = yes" for f in pool) + " } }",
-                "\t\t\tset_local_variable = { name = kehillah_spark_done value = yes }",
-                "\t\t\trandom_list = {"]
-        out += [f"\t\t\t\t{PRIMARY if f in forms else SECONDARY} = {{ trigger = {{ kehillah_spark_can_hold_{f}_trigger = yes }} "
-                f"kehillah_spark_offer_{f}_effect = {{ WORK = $WORK$ }} }}" for f in pool]
-        out += ["\t\t\t}", "\t\t}"]
-    out += ["\t\tif = {", "\t\t\tlimit = { NOT = { exists = local_var:kehillah_spark_done } }",
-            "\t\t\tkehillah_spark_from_$TRACK$_pool_effect = { WORK = $WORK$ }", "\t\t}",
-            "\t\tkehillah_spark_ripen_$TRACK$_effect = yes", "\t}", "}"]
-    for disc in DISCS:
-        forms = forms_of(disc)
-        out += [f"kehillah_spark_from_{disc}_pool_effect = {{",
-                "\tif = {",
-                "\t\tlimit = { OR = { " + " ".join(f"kehillah_spark_can_hold_{f}_trigger = yes" for f in forms) + " } }",
-                "\t\trandom_list = {"]
-        out += [f"\t\t\t10 = {{ trigger = {{ kehillah_spark_can_hold_{f}_trigger = yes }} kehillah_spark_offer_{f}_effect = {{ WORK = $WORK$ }} }}"
-                for f in forms]
-        out += ["\t\t}", "\t}", "}"]
-        # A mastered commentary: craft for the discipline, a little more Rabbi
-        # experience, and a popup naming both.
-        out += [f"kehillah_spark_commentary_{disc}_effect = {{",
-                f"\tset_variable = {{ name = kehillah_commentaries_{disc} value = {{ value = kehillah_spark_{disc}_commentaries_value add = 1 }} }}",
-                f"\tset_variable = {{ name = kehillah_spark_just_craft value = flag:{disc} days = 5 }}",
-                f"\tif = {{ limit = {{ has_trait = kehillah_rabbi_trait }} add_trait_xp = {{ trait = kehillah_rabbi_trait track = {disc} value = {CRAFT_XP} }} }}",
-                "\t" + toast("craft", disc),
-                "}"]
-
-    # AI writers, who rarely study, find an idea in an empty slot.
-    out += ["", "kehillah_spark_ai_find_effect = {", "\trandom_list = {"]
-    out += [f"\t\t10 = {{ trigger = {{ NOT = {{ has_variable = kehillah_spark_{disc_of(f)}_form }} kehillah_spark_can_hold_{f}_trigger = yes }} "
-            f"kehillah_spark_set_{f}_effect = {{ WORK = flag:none }} }}" for f in FORMS]
+    out += ["", "# AI scholars, who rarely open the study window: once in a while the idea their learning would",
+            "# have given them. The same rules decide whether they may keep it.", "kehillah_spark_ai_find_effect = {",
+            "\tkehillah_spark_in_reset_effect = yes", "\trandom_list = {"]
+    out += [f"\t\t10 = {{ trigger = {{ kehillah_reading_{w}_{m}_depth >= 2 }} {loc_in('track', f'flag:{n}')} {loc_in('work', f'flag:{w}')} kehillah_spark_step_effect = yes }}"
+            for n, (w, m) in N.TRACKS.items()]
+    out += [f"\t\t10 = {{ trigger = {{ kehillah_reading_{w}_pesak_depth >= 1 }} {loc_in('track', f'flag:t_{w}_pesak')} {loc_in('work', f'flag:{w}')} kehillah_spark_step_effect = yes }}"
+            for w in N.CORE if "pesak" in N.PROFILES[w]]
+    for f in KINDS:
+        if f != "law":
+            more = f"kehillah_spark_reads_{f}_value >= 1" if f in N.READ_NEED else "kehillah_deed_letter_count_value >= 1"
+            out.append(f"\t\t10 = {{ trigger = {{ kehillah_spark_can_hold_{f}_trigger = yes {more} }} kehillah_spark_idea_{f}_effect = yes }}")
     out += ["\t\t1 = { }", "\t}", "}"]
-
-    # Historical AI authors: their own idea, already a Chiddush, each year
-    # their niche is open; on finishing, they fill their own niche first.
-    out += ["", "# Scope: an AI writer, yearly. A historical author takes up his own work.",
-            "kehillah_spark_ai_author_effect = {"]
-    for key, ref in HIST_AUTHOR.items():
-        form = NICHES[key]
-        disc = disc_of(form)
+    out += ["", "# Scope: an AI writer, yearly. A historical author holds his own work, in the first place of its",
+            "# discipline, until what that work asks of him is done.", "kehillah_spark_ai_author_effect = {"]
+    for key in HIST_AUTHOR:
+        niche = HIST_NICHE[key] or N.track_niche("work_bavli_nezikin", "iyyun")
+        form = landmarks.FORMS[key]
+        disc = FORM_DISC[form]
+        track, work, way = "none", "none", N.READING_ID[WAY_OF_KIND[form]] if form in WAY_OF_KIND else 0
+        if niche in N.TRACKS:
+            track, work, way = niche, N.TRACKS[niche][0], N.READING_ID[N.TRACKS[niche][1]]
+        elif niche == "super":
+            work, track, way = N.GLOSSED_BY[key], "t_work_bavli_nezikin_iyyun", N.READING_ID["iyyun"]
+        held = " ".join(f"var:kehillah_spark_{disc}_{n}_hist ?= flag:{key}" for n in (1, 2))
         out += ["\tif = {",
-                f"\t\tlimit = {{ kehillah_spark_is_author_of_{key}_trigger = yes "
-                f"NOT = {{ has_global_variable = kehillah_wk_{key}_written }} "
-                f"kehillah_spark_can_hold_{form}_trigger = yes kehillah_spark_rabbi_gate_trigger = yes "
-                f"NOT = {{ AND = {{ kehillah_spark_holds_{form}_trigger = yes var:kehillah_spark_{disc}_tier >= 2 }} }} }}",
-                f"\t\tkehillah_spark_set_{form}_effect = {{ WORK = flag:none }}",
-                f"\t\tset_variable = {{ name = kehillah_spark_{disc}_tier value = 2 }}",
-                "\t}"]
-    out.append("}")
-    out += ["# Scope: the author finishing a manuscript. A historical author who meets",
-            "# his own niche's conditions writes that work, without the quality roll.",
-            "kehillah_spark_author_claim_effect = {"]
-    for i, (key, ref) in enumerate(HIST_AUTHOR.items()):
-        kw = "if" if i == 0 else "else_if"
-        out += [f"\t{kw} = {{",
-                f"\t\tlimit = {{ kehillah_spark_is_author_of_{key}_trigger = yes " + " ".join(landmarks.eligibility(key)) + " }",
-                f"\t\tset_variable = {{ name = kehillah_book_named_work value = flag:{key} }}",
-                "\t\tset_variable = { name = kehillah_writing_landmark value = yes }",
-                "\t}"]
-    out.append("}")
+                f"\t\tlimit = {{ kehillah_spark_is_author_of_{key}_trigger = yes NOT = {{ has_global_variable = kehillah_wk_{key}_written }} NOR = {{ {held} var:kehillah_writing_slot ?= flag:{disc}_1 }} }}",
+                "\t\tkehillah_spark_in_reset_effect = yes", f"\t\t{loc_in('hist', f'flag:{key}')}", f"\t\t{loc_in('niche', f'flag:{niche}')}",
+                f"\t\t{loc_in('form', f'flag:{form}')}", f"\t\t{loc_in('genre', f'flag:{FORMS[form][1]}')}", f"\t\t{loc_in('work', f'flag:{work}')}",
+                f"\t\t{loc_in('track', f'flag:{track}')}", f"\t\t{loc_in('way', way)}", f"\t\t{loc_in('gloss_size', 3)}"]
+        if form in N.THESES:
+            out.append(f"\t\t{loc_in('tenet', 'flag:' + niche[len(form) + 1:])}")
+        out += ["\t\tkehillah_spark_measure_effect = yes", f"\t\tkehillah_spark_store_effect = {{ S = {disc}_1 }}", "\t}"]
+    out += ["}", "# Scope: the keeper of Petahiah's travel notes: a chronicle whose reading is done.",
+            "kehillah_spark_petahiah_effect = {", "\tkehillah_spark_in_reset_effect = yes", f"\t{loc_in('hist', 'flag:petahiah')}", f"\t{loc_in('niche', 'flag:chronicle')}",
+            f"\t{loc_in('form', 'flag:chronicle')}", f"\t{loc_in('way', N.READING_ID['tradition'])}", f"\t{loc_in('work', 'flag:petahiah_travel_notes')}",
+            "\tkehillah_spark_receive_effect = yes", "}"]
 
-    # Writing.
-    out += ["", "# Scope: the author starting a project. Uses up the chosen form's spark.",
+    copied = ("form", "niche", "work", "track", "way", "tenet", "topic_1", "topic_2")
+    out += ["", "# ---- Writing ----",
+            "# Scope: the author. The project takes its shape from slot $S$ (kept until the book is done).",
+            "kehillah_writing_take_slot_effect = {", "\tset_variable = { name = kehillah_writing_slot value = flag:$S$ }"]
+    out += [f"\tset_variable = {{ name = kehillah_writing_{k} value = var:kehillah_spark_$S$_{k} }}" for k in copied]
+    out += ["\tset_variable = { name = kehillah_book_genre value = var:kehillah_spark_$S$_genre }",
+            "\tkehillah_writing_copy_measure_effect = { S = $S$ }",
+            "\t# A commentary's text, or the commentary a gloss follows.", "\tremove_variable = kehillah_writing_comment_target",
+            "\tif = { limit = { NOT = { var:kehillah_writing_track ?= flag:none } } set_variable = { name = kehillah_writing_comment_target value = var:kehillah_writing_work } }",
+            "\tremove_variable = kehillah_book_tenet_a"]
+    from kehillah_library_catalog import TENET_INDEX
+    for t in sorted({t for ts in N.THESES.values() for t in ts}):
+        index = TENET_INDEX.index(t) + 1
+        out.append(f"\tif = {{ limit = {{ var:kehillah_writing_tenet ?= flag:{t} }} set_variable = {{ name = kehillah_book_tenet_a value = {index} }} }}")
+    out += ["}", "kehillah_writing_copy_measure_effect = {", "\tkehillah_spark_refresh_slot_effect = { S = $S$ }",
+            "\tset_variable = { name = kehillah_writing_depth value = var:kehillah_spark_$S$_depth }",
+            "\tset_variable = { name = kehillah_writing_could value = var:kehillah_spark_$S$_could }", "}",
+            "# Scope: the author finishing: how deep he has gone by now, and what the book could be.",
+            "kehillah_writing_remeasure_effect = {"]
+    out += [f"\tif = {{ limit = {{ var:kehillah_writing_slot ?= flag:{s} has_variable = kehillah_spark_{s}_niche }} kehillah_writing_copy_measure_effect = {{ S = {s} }} }}" for s in SLOTS]
+    out += ["}", "# Scope: a scholar without a library, looking for a patron: the held idea a patron's money would",
+            "# finish. Money buys him the books of its kind he has not read; it does not buy depth.",
+            "kehillah_choose_inspired_sefer_effect = {", "\tkehillah_spark_ripen_all_effect = yes", "\trandom_list = {"]
+    out += [f"\t\t10 = {{ trigger = {{ kehillah_spark_patron_would_finish_{s}_trigger = yes }} modifier = {{ add = 20 var:kehillah_spark_{s}_left ?= 0 }} "
+            f"set_variable = {{ name = kehillah_inspired_sefer_slot value = flag:{s} }} set_variable = {{ name = kehillah_inspired_sefer_niche value = var:kehillah_spark_{s}_niche }} "
+            f"set_variable = {{ name = kehillah_inspired_sefer_form value = var:kehillah_spark_{s}_form }} set_variable = {{ name = kehillah_inspired_sefer_genre value = var:kehillah_spark_{s}_genre }} }}" for s in SLOTS]
+    out += ["\t\t1 = { trigger = { NOT = { kehillah_spark_patron_would_finish_any_trigger = yes } } }", "\t}", "}",
+            "# Scope: the same scholar, his book paid for.", "kehillah_inspired_sefer_take_slot_effect = {"]
+    out += [f"\tif = {{ limit = {{ var:kehillah_inspired_sefer_slot ?= flag:{s} var:kehillah_spark_{s}_niche ?= var:kehillah_inspired_sefer_niche }} kehillah_writing_take_slot_effect = {{ S = {s} }} }}" for s in SLOTS]
+    out += ["}", "# Scope: the author, once the book is finished: the idea has become a book.",
             "kehillah_spark_consume_current_effect = {"]
-    for i, form in enumerate(FORMS):
-        kw = "if" if i == 0 else "else_if"
-        out.append(f"\t{kw} = {{ limit = {{ var:kehillah_writing_form ?= flag:{form} }} kehillah_spark_clear_{disc_of(form)}_effect = yes }}")
-    out.append("}")
+    out += [f"\tif = {{ limit = {{ var:kehillah_writing_slot ?= flag:{s} }} kehillah_spark_clear_slot_effect = {{ S = {s} }} }}" for s in SLOTS]
+    out += ["\tremove_variable = kehillah_writing_slot", "}",
+            "# Scope: the author finishing a manuscript that could be a historical work. Whoever has done all",
+            "# that work asks has written it; there is no roll.", "kehillah_spark_claim_effect = {"]
+    out += chain([(f"var:kehillah_writing_could ?= flag:{key} kehillah_spark_niche_shown_{key}_trigger = yes " + " ".join(c for c, _ in niche_conditions(key)),
+                   [f"set_variable = {{ name = kehillah_book_named_work value = flag:{key} }}", "set_variable = { name = kehillah_writing_landmark value = yes }"])
+                  for key in HIST_NICHE]) + ["}"]
+    out += ["# Scope: the author of a book that is not a historical work (those count by being written). His",
+            "# book takes its place: the niche's count and its deepest author.", "kehillah_niche_count_effect = {"]
+    grow = "set_global_variable = {{ name = kehillah_niche_{0} value = {{ value = {1} {2} }} }}"
+    out += chain([(f"var:kehillah_writing_niche ?= flag:{n}", [
+        grow.format(f"n_{n}", 1, when(f"has_global_variable = kehillah_niche_n_{n}", f"add = global_var:kehillah_niche_n_{n}")),
+        grow.format(f"d_{n}", "kehillah_writing_depth_value", when(f"has_global_variable = kehillah_niche_d_{n}", f"min = global_var:kehillah_niche_d_{n}")),
+        when(f"kehillah_niche_taken_{n} = {ROOM}", f"kehillah_niche_filled_effect = {{ NICHE = {n} }}")]) for n in N.NICHES])
+    target = "target = var:kehillah_writing_work }"
+    out += ["\telse_if = {", "\t\tlimit = { var:kehillah_writing_niche ?= flag:super }",
+            f"\t\tif = {{ limit = {{ is_target_in_global_variable_list = {{ name = kehillah_glossed_1 {target} }} add_to_global_variable_list = {{ name = kehillah_glossed_2 {target} }}",
+            f"\t\telse = {{ add_to_global_variable_list = {{ name = kehillah_glossed_1 {target} }}"]
+    out += [f"\t\t{when(f'kehillah_writing_depth_value >= {d} NOT = {{ is_target_in_global_variable_list = {{ name = kehillah_glossed_deep_{d} {target} }}', f'add_to_global_variable_list = {{ name = kehillah_glossed_deep_{d} {target}')}" for d in range(1, 6)]
+    out += ["\t}", "}",
+            "# The third lasting work of a niche: a player who holds an idea there hears who wrote it and where",
+            "# it stands. His idea stays; its checklist now asks him to go deeper.", "kehillah_niche_filled_effect = {",
+            "\tsave_scope_as = kehillah_niche_author", "\tevery_player = {", "\t\tlimit = {", "\t\t\tNOT = { this = scope:kehillah_niche_author }",
+            "\t\t\tOR = { " + " ".join(f"var:kehillah_spark_{s}_niche ?= flag:$NICHE$" for s in SLOTS) + " }", "\t\t}",
+            "\t\tset_variable = { name = kehillah_niche_filled value = flag:$NICHE$ days = 90 }",
+            "\t\ttrigger_event = { id = kehillah_spark.0004 days = 3 }", "\t}", "}",
+            "# Scope: the player, opening the Ledger: every niche, for the Room to Write list (gui/kehillah_sefarim_ledger.gui).",
+            "kehillah_niche_rows_effect = {", "\tif = {", "\t\tlimit = { NOT = { has_variable_list = kehillah_niche_rows } }"] + [
+            f"\t\tadd_to_variable_list = {{ name = kehillah_niche_rows target = flag:{n} }}" for n in N.NICHES] + ["\t}", "}",
+            "# Scope: the author of a historical work, just written: it may have taken the last place.", "kehillah_niche_named_effect = {"]
+    out += chain([(f"var:kehillah_writing_niche ?= flag:{n} kehillah_niche_taken_{n} = {ROOM}", [f"kehillah_niche_filled_effect = {{ NICHE = {n} }}"])
+                  for n in N.NICHES if fills(n)]) + ["}"]
+
+    out += ["", "# ---- Titles ----",
+            "# Scope: the author, with var:kehillah_title_form. Sets var:kehillah_title_pattern and",
+            "# var:kehillah_title_phrase to titles no book of this game was ever offered; a title with the",
+            "# author's own name is always the first offer.", "kehillah_title_offers_effect = {",
+            "\tremove_variable = kehillah_title_pattern", "\tremove_variable = kehillah_title_phrase"]
+
+    def pick(var, ids, t):
+        return [f"{t}random_list = {{"] + [
+            f"{t}\t10 = {{ trigger = {{ NOT = {{ is_target_in_global_variable_list = {{ name = kehillah_titles_used target = flag:{p} }} }} }} "
+            f"set_variable = {{ name = {var} value = flag:{p} }} }}" for p in ids] + [f"{t}\t1 = {{ }}", f"{t}}}"]
+    out += pick("kehillah_title_pattern", N.PATTERNS, "\t")
+    out += chain([(one_of(f"var:kehillah_title_form ?= flag:{f}" for f in FORMS if N.POOL_OF_FORM[f] == pool),
+                   pick("kehillah_title_phrase", phrases, "")) for pool, phrases in N.PHRASES.items()])
+    out += [f"\tif = {{ limit = {{ has_variable = kehillah_title_{v} }} add_to_global_variable_list = {{ name = kehillah_titles_used target = var:kehillah_title_{v} }} }}" for v in ("pattern", "phrase")]
+    out += ["}", "# Scope: the author. Gives his latest book its title: STYLE 1 by its author, 2 a pattern, 3 a",
+            "# phrase, 4 glosses on the book it follows.", "kehillah_title_give_effect = {"]
+    out += chain([(f"var:kehillah_sefer_my_latest_work ?= flag:{k}", [f"kehillah_title_give_slot_effect = {{ SLOT = {k} STYLE = $STYLE$ }}"]) for k in AUTHORED]) + ["}"]
+    out += ["kehillah_title_give_slot_effect = {", "\tset_global_variable = { name = kehillah_wk_$SLOT$_style value = $STYLE$ }",
+            "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }",
+            "\telse_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }",
+            "\telse_if = { limit = { NOT = { global_var:kehillah_wk_$SLOT$_style ?= 4 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }", "}"]
+
+    out += ["", "# ---- Saves from before 2026-12-21 ----",
+            "# An old Spark becomes an inspiration of its kind; one for a commentary comes back by study.", "kehillah_spark_migrate_effect = {"]
+    for d in DISCS:
+        out += ["\tif = {", f"\t\tlimit = {{ has_variable = kehillah_spark_{d}_form }}", "\t\tkehillah_spark_in_reset_effect = yes"]
+        out += ["\t" + line for line in chain([(f"var:kehillah_spark_{d}_form ?= flag:{f}", [f"kehillah_spark_idea_{f}_effect = yes"]) for f in KINDS if FORM_DISC[f] == d])]
+        out += [f"\t\tremove_variable = kehillah_spark_{d}_{k}" for k in ("form", "tier", "work", "base", "apt", "ready_told", "pioneer_reading")]
+        out += [f"\t\tclear_variable_list = kehillah_spark_{d}_paths", "\t}"]
+    out += ["}"]
     return "\n".join(out) + "\n"
 
 
+def kinds_of(work):
+    return [f for f in PREFERRED.get(work, []) if f not in COMMENTS]
+
+
+# ---------------------------------------------------------------- events
 def events() -> str:
-    out = ["﻿" + HEADER, "namespace = kehillah_spark", "",
-           "# The writing screen (Write a Sefer, the card's Write button, the top-bar",
-           "# suggestion). One Write option per held spark; a Deepen option for each",
-           "# spark ready to upgrade first; and Not yet. The description says that",
-           "# writing uses the spark up and that a deeper spark makes a finer book.",
-           "kehillah_spark.0001 = {",
-           "\ttype = character_event",
-           "\ttitle = kehillah_spark.0001.t",
-           "\tdesc = {",
-           "\t\tdesc = kehillah_spark.0001.desc",
-           "\t\ttriggered_desc = {",
-           "\t\t\ttrigger = { OR = { " + " ".join(f"kehillah_spark_can_upgrade_{d}_trigger = yes" for d in DISCS) + " } }",
-           "\t\t\tdesc = kehillah_spark.0001.desc_ready",
-           "\t\t}",
-           "\t}",
-           "\ttheme = learning",
-           "\tleft_portrait = { character = root animation = thinking }",
-           "\timmediate = {",
+    out = ["\ufeff" + HEADER, "namespace = kehillah_spark", "",
+           "# The writing screen (Write a Sefer, a card's Write button, the top-bar suggestion): one option",
+           "# for each inspiration whose lines are all met.",
+           "kehillah_spark.0001 = {", "\ttype = character_event", "\ttitle = kehillah_spark.0001.t", "\tdesc = kehillah_spark.0001.desc",
+           "\ttheme = learning", "\tleft_portrait = { character = root animation = thinking }", "\timmediate = {",
            "\t\t# Never clear a draft a running or pending book depends on.",
            "\t\tif = { limit = { NOT = { kehillah_writing_busy_trigger = yes } } kehillah_writing_clear_draft_effect = yes }",
-           "\t\tkehillah_spark_ripen_all_effect = yes",
-           "\t}"]
-    for form, (disc, genre, _, _) in FORMS.items():
-        out += ["\toption = {"]
-        for tier in (1, 2, 3):
-            out.append(f"\t\tname = {{ trigger = {{ var:kehillah_spark_{disc}_tier ?= {tier} }} text = kehillah_spark.0001.{form}.{tier} }}")
-        out += [f"\t\ttrigger = {{ kehillah_spark_holds_{form}_trigger = yes NOT = {{ kehillah_writing_busy_trigger = yes }} }}",
-                f"\t\tkehillah_spark_option_hint_effect = {{ FORM = {form} DISC = {disc} }}",
-                f"\t\tkehillah_writing_choose_project_effect = {{ FORM = {form} GENRE = {genre} DISC = {disc} }}",
-                "\t\ttrigger_event = { id = kehillah_writing.0010 days = 1 }",
-                # The AI writes its ripest idea.
-                "\t\tai_chance = {",
-                "\t\t\tbase = 10",
-                f"\t\t\tmodifier = {{ add = 30 var:kehillah_spark_{disc}_tier ?= 2 }}",
-                f"\t\t\tmodifier = {{ add = 90 var:kehillah_spark_{disc}_tier ?= 3 }}",
-                "\t\t}",
-                "\t}"]
-    for disc in DISCS:
-        out += ["\toption = {",
-                f"\t\tname = {{ trigger = {{ var:kehillah_spark_{disc}_tier ?= 1 }} text = kehillah_spark.0001.deepen_{disc}.2 }}",
-                f"\t\tname = {{ trigger = {{ var:kehillah_spark_{disc}_tier ?= 2 }} text = kehillah_spark.0001.deepen_{disc}.3 }}",
-                f"\t\ttrigger = {{ kehillah_spark_can_upgrade_{disc}_trigger = yes }}",
-                "\t\tcustom_tooltip = kehillah_spark.0001.deepen.tt",
-                f"\t\thidden_effect = {{ kehillah_spark_upgrade_{disc}_effect = yes }}",
-                "\t\tai_chance = { base = 0 }",
-                "\t}"]
-    out += ["\toption = {",
-            "\t\tname = kehillah_spark.0001.later",
-            "\t\tcustom_tooltip = kehillah_spark.0001.later.tt",
-            "\t\tai_chance = { base = 0 }",
-            "\t}", "}", "",
-            "# A new idea arrives while the discipline's slot holds another.",
-            "kehillah_spark.0002 = {",
-            "\ttype = character_event",
-            "\ttitle = kehillah_spark.0002.t",
-            "\tdesc = kehillah_spark.0002.desc",
-            "\ttheme = learning",
-            "\tleft_portrait = { character = root animation = thinking }",
-            "\ttrigger = { has_variable = kehillah_spark_pending_form }",
-            "\toption = {",
-            "\t\tname = kehillah_spark.0002.keep",
-            "\t\tremove_variable = kehillah_spark_pending_form",
-            "\t\tremove_variable = kehillah_spark_pending_work",
-            "\t}",
-            "\toption = {",
-            "\t\tname = kehillah_spark.0002.take",
-            "\t\tcustom_tooltip = kehillah_spark.0002.take.tt",
-            "\t\thidden_effect = { kehillah_spark_take_pending_effect = yes }",
-            "\t}",
-            "}"]
-    # Discard, from the card's corner button: confirm first.
-    for disc, n in DISC_EVENT.items():
-        out += ["", f"kehillah_spark.{30 + n:04d} = {{",
-                "\ttype = character_event",
-                "\ttitle = kehillah_spark.discard.t",
-                f"\tdesc = kehillah_spark.discard_{disc}.desc",
-                "\ttheme = learning",
-                "\tleft_portrait = { character = root animation = thinking }",
-                f"\ttrigger = {{ has_variable = kehillah_spark_{disc}_form }}",
-                "\toption = {",
-                "\t\tname = kehillah_spark.discard.yes",
-                "\t\tcustom_tooltip = kehillah_spark.discard.yes.tt",
-                f"\t\thidden_effect = {{ kehillah_spark_discard_{disc}_effect = yes }}",
-                "\t}",
-                "\toption = { name = kehillah_spark.discard.no }",
-                "}"]
-    # The upgrade moment: a short scene and a visible reward.
-    for disc, n in DISC_EVENT.items():
-        for tier, base, anim in ((2, 10, "personality_rational"), (3, 20, "happiness")):
-            eid = f"kehillah_spark.{base + n:04d}"
-            out += ["", f"{eid} = {{",
-                    "\ttype = character_event",
-                    f"\ttitle = kehillah_spark.upgrade_{tier}.t",
-                    f"\tdesc = kehillah_spark.upgrade_{tier}_{disc}.desc",
-                    "\ttheme = learning",
-                    f"\tleft_portrait = {{ character = root animation = {anim} }}",
-                    "\toption = {",
-                    f"\t\tname = kehillah_spark.upgrade_{tier}.a",
-                    f"\t\tadd_learning_lifestyle_xp = {UPGRADE_XP[tier]}",
-                    "\t}",
-                    "}"]
+           "\t\tkehillah_spark_ripen_all_effect = yes", "\t}"]
+    for s in SLOTS:
+        out += ["\toption = {", f"\t\tname = kehillah_spark.0001.{s}",
+                f"\t\ttrigger = {{ var:kehillah_spark_{s}_left ?= 0 NOT = {{ kehillah_writing_busy_trigger = yes }} }}",
+                f"\t\tif = {{ limit = {{ var:kehillah_spark_{s}_could_left ?= 0 NOT = {{ var:kehillah_spark_{s}_could ?= flag:none }} }} custom_tooltip = kehillah_spark.0001.{s}.could }}",
+                "\t\tcustom_tooltip = kehillah_spark.0001.tt",
+                f"\t\tkehillah_writing_choose_project_effect = {{ S = {s} }}", "\t\ttrigger_event = { id = kehillah_writing.0010 days = 1 }",
+                "\t\tai_chance = {", "\t\t\tbase = 10", f"\t\t\tmodifier = {{ add = 90 NOT = {{ var:kehillah_spark_{s}_hist ?= flag:none }} }}", "\t\t}", "\t}"]
+    out += ["\toption = {", "\t\tname = kehillah_spark.0001.later", "\t\tai_chance = { base = 0 }", "\t}", "}", "",
+            "# Setting one aside, from a card's corner button.", "kehillah_spark.0003 = {", "\ttype = character_event", "\ttitle = kehillah_spark.0003.t",
+            "\tdesc = kehillah_spark.0003.desc", "\ttheme = learning", "\tleft_portrait = { character = root animation = thinking }",
+            "\ttrigger = { has_variable = kehillah_spark_discarding }", "\toption = {", "\t\tname = kehillah_spark.0003.a", "\t\tcustom_tooltip = kehillah_spark.0003.a.tt", "\t\thidden_effect = {"]
+    out += [f"\t\t\tif = {{ limit = {{ var:kehillah_spark_discarding ?= flag:{s} }} kehillah_spark_clear_slot_effect = {{ S = {s} }} }}" for s in SLOTS]
+    out += ["\t\t}", "\t}", "\toption = { name = kehillah_spark.0003.b }",
+            "\tafter = { remove_variable = kehillah_spark_discarding remove_variable = kehillah_spark_discarding_niche }", "}", "",
+            "# The third lasting work of a niche the player holds an idea in (kehillah_niche_filled_effect).",
+            "kehillah_spark.0004 = {", "\ttype = character_event", "\ttitle = kehillah_spark.0004.t", "\tdesc = {", "\t\tdesc = kehillah_spark.0004.desc",
+            "\t\ttriggered_desc = { trigger = { exists = scope:kehillah_niche_library } desc = kehillah_spark.0004.where }", "\t\tdesc = kehillah_spark.0004.next", "\t}",
+            "\ttheme = learning", "\tleft_portrait = { character = root animation = personality_rational }",
+            "\tright_portrait = { character = scope:kehillah_niche_author animation = personality_honorable }",
+            "\ttrigger = { scope:kehillah_niche_author ?= { has_variable = kehillah_sefer_my_latest_work } }",
+            "\timmediate = {", "\t\tkehillah_spark_ripen_all_effect = yes",
+            "\t\tscope:kehillah_niche_author = { var:kehillah_sefer_book_library ?= { save_scope_as = kehillah_niche_library } }", "\t}",
+            "\toption = { name = kehillah_spark.0004.a }", "}"]
     return "\n".join(out) + "\n"
 
 
 def custom() -> str:
-    out = [HEADER]
-
-    def block(name: str, var: str, keyfmt: str, items, fallback_key: str) -> None:
-        out.append(f"{name} = {{")
-        out.append("\ttype = character")
-        for item in items:
-            out.append(f"\ttext = {{ trigger = {{ var:{var} ?= flag:{item} }} localization_key = {keyfmt.format(item)} }}")
-        out.append(f"\ttext = {{ trigger = {{ always = yes }} localization_key = {fallback_key} fallback = yes }}")
-        out.append("}")
-
-    block("KehillahSparkPendingForm", "kehillah_spark_pending_form", "kehillah_spark_form_{}", FORMS, "kehillah_spark_form_unknown")
-    # The study completion message: what this reading just produced.
-    block("KehillahSparkJustGained", "kehillah_spark_just_gained", "kehillah_spark_form_{}", FORMS, "kehillah_spark_form_unknown")
-    block("KehillahSparkJustCompeting", "kehillah_spark_just_competing", "kehillah_spark_form_{}", FORMS, "kehillah_spark_form_unknown")
-    block("KehillahSparkJustCraft", "kehillah_spark_just_craft", "kehillah_spark_disc_{}", DISCS, "kehillah_spark_form_unknown")
-    block("KehillahSparkPendingSource", "kehillah_spark_pending_work", "kehillah_lib_name_{}", PREFERRED_SOURCES(), "kehillah_spark_form_unknown")
-    # The spark the pending idea would replace: the slot of its discipline.
-    out.append("KehillahSparkPendingHeld = {")
-    out.append("\ttype = character")
-    for disc in DISCS:
-        cond = " ".join(f"var:kehillah_spark_pending_form ?= flag:{f}" for f in forms_of(disc))
-        out.append(f"\ttext = {{ trigger = {{ OR = {{ {cond} }} }} localization_key = kehillah_spark_held_{disc} }}")
-    out.append("\ttext = { trigger = { always = yes } localization_key = kehillah_spark_form_unknown fallback = yes }")
-    out.append("}")
-    # The scheme panel: what the book being studied can spark, and the tier
-    # a project was written from.
-    out.append("KehillahSparkStudyPreview = {")
-    out.append("\ttype = character")
-    for work in PREFERRED:
-        out.append(f"\ttext = {{ trigger = {{ var:kehillah_study_current_work ?= flag:{work} }} localization_key = kehillah_spark_preview_{work} }}")
-    out.append("\ttext = { trigger = { always = yes } localization_key = kehillah_spark_form_unknown fallback = yes }")
-    out.append("}")
-    # The whole study-icon sentence, commentaries included.
-    out.append("KehillahSparkStudyLine = {")
-    out.append("\ttype = character")
-    for work in sorted(WORKS):
-        if work.startswith("work_authored_"):
-            continue
-        out.append(f"\ttext = {{ trigger = {{ var:kehillah_study_current_work ?= flag:{work} }} localization_key = kehillah_spark_bookline_{work} }}")
-    out.append("\ttext = { trigger = { always = yes } localization_key = kehillah_spark_form_unknown fallback = yes }")
-    out.append("}")
-    # A discovered kind, or ??? (the card's kinds-found tooltip).
-    for form in FORMS:
-        out.append(f"KehillahSparkKnown_{form} = {{")
-        out.append("\ttype = character")
-        out.append(f"\ttext = {{ trigger = {{ is_target_in_variable_list = {{ name = kehillah_spark_known target = flag:{form} }} }} localization_key = kehillah_spark_known_{form} }}")
-        out.append("\ttext = { trigger = { always = yes } localization_key = kehillah_spark_unknown fallback = yes }")
-        out.append("}")
-    out.append("KehillahSparkWritingTier = {")
-    out.append("\ttype = character")
-    for tier in (1, 2, 3):
-        out.append(f"\ttext = {{ trigger = {{ var:kehillah_writing_spark_tier ?= {tier} }} localization_key = kehillah_spark_tier_{tier}_name }}")
-    out.append("\ttext = { trigger = { always = yes } localization_key = kehillah_spark_form_unknown fallback = yes }")
-    out.append("}")
-    for disc in DISCS:
-        block(f"KehillahSparkForm_{disc}", f"kehillah_spark_{disc}_form", "kehillah_spark_form_{}", forms_of(disc), "kehillah_spark_form_unknown")
-        out.append(f"KehillahSparkTier_{disc} = {{")
-        out.append("\ttype = character")
-        for tier in (1, 2, 3):
-            out.append(f"\ttext = {{ trigger = {{ var:kehillah_spark_{disc}_tier ?= {tier} }} localization_key = kehillah_spark_tier_{tier}_name }}")
-        out.append("\ttext = { trigger = { always = yes } localization_key = kehillah_spark_form_unknown fallback = yes }")
-        out.append("}")
+    out = [HEADER, "# The whole study-icon sentence of the scheme panel: what the open book can suggest.",
+           "KehillahSparkStudyLine = {", "\ttype = character"]
+    out += [f"\ttext = {{ trigger = {{ var:kehillah_study_current_work ?= flag:{work} }} localization_key = kehillah_spark_bookline_{work} }}"
+            for work in sorted(WORKS) if work not in AUTHORED]
+    out += ["\ttext = { trigger = { always = yes } localization_key = kehillah_spark_bookline_custom fallback = yes }", "}"]
     return "\n".join(out) + "\n"
 
 
-def PREFERRED_SOURCES() -> list[str]:
-    return [k for k in WORKS if not k.startswith("work_authored_")]
+def sgui() -> str:
+    out = [HEADER, "# The buttons on an inspiration's card (gui/kehillah_spark_cards.gui). Scope: the player."]
+    for s in SLOTS:
+        out += [f"kehillah_spark_write_{s} = {{", "\tscope = character", f"\tis_shown = {{ has_variable = kehillah_spark_{s}_niche }}", "\tis_valid = {",
+                f"\t\tcustom_tooltip = {{ text = kehillah_spark_needed_tt var:kehillah_spark_{s}_left ?= 0 }}",
+                "\t\tkehillah_sefer_can_write_trigger = yes", "\t\tis_adult = yes", "\t\tis_imprisoned = no",
+                "\t\tcustom_tooltip = { text = kehillah_writing_no_active_project_tt NOT = { kehillah_writing_busy_trigger = yes } }",
+                "\t\tpiety >= kehillah_rabbi_book_piety_cost", "\t}", "\teffect = { trigger_event = kehillah_spark.0001 }", "}",
+                f"kehillah_spark_discard_{s} = {{", "\tscope = character", f"\tis_shown = {{ has_variable = kehillah_spark_{s}_niche }}",
+                f"\tis_valid = {{ NOT = {{ var:kehillah_writing_slot ?= flag:{s} }} }}", "\teffect = {",
+                f"\t\tset_variable = {{ name = kehillah_spark_discarding value = flag:{s} }}",
+                f"\t\tset_variable = {{ name = kehillah_spark_discarding_niche value = var:kehillah_spark_{s}_niche }}",
+                "\t\ttrigger_event = kehillah_spark.0003", "\t}", "}"]
+    return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------- localization
+def book_noun(niche):
+    form, detail = N.NICHES[niche]
+    if niche in N.TRACKS:
+        w, m = detail
+        on = N.CORE[w][1]
+        return {"midrash": f"a midrash on {on}", "iyyun": f"novellae on {on}", "aggadah": f"a commentary on the Aggadah of {on}",
+                "remez": f"an allegorical commentary on {on}", "esoteric": f"a commentary on the secrets of {on}",
+                "devotion": f"a devotional commentary on {on}", "tradition": f"a commentary on {on} and its traditions"}.get(m, f"a plain-sense commentary on {on}")
+    if niche == "law_code":
+        return "a code of the whole law"
+    if form == "law":
+        return f"a book of law on {N.LAW_ON[detail]}"
+    if detail:
+        return f"{FORMS[form][2]}, arguing for {N.TENET_NAME[detail]}"
+    return FORMS[form][2]
+
+
+def linked(work):
+    return f"#tooltip:kehillah_lib_tt_{work} #L $kehillah_lib_name_{work}$#!#!"
+
+
+def book_line(work):
+    if work in N.CORE:
+        return "Each step deeper on one of its tracks can give you an inspiration for a book on it."
+    if work in GLOSSABLE:
+        return "Finishing it can give you an inspiration for glosses on it."
+    fs = kinds_of(work)
+    if fs:
+        return f"Finishing it can give you an inspiration for {' or '.join(FORMS[f][2] for f in fs)}."
+    return "It gives no inspiration of its own."
 
 
 def loc() -> str:
-    out = ["l_english:"]
-    out.append(' kehillah_spark_form_unknown:0 "a new work"')
-    for form, (disc, _, noun, title) in FORMS.items():
-        out.append(f' kehillah_spark_form_{form}:0 "{noun}"')
-        out.append(f' kehillah_spark_title_{form}:0 "{title}"')
-        for tier in (1, 2, 3):
-            out.append(f' kehillah_spark.0001.{form}.{tier}:0 "$kehillah_spark_title_{form}$ #weak ($kehillah_spark_tier_{tier}_name$)#!"')
-    for disc, (name, _) in DISCS.items():
-        held = f"[GetPlayer.Custom('KehillahSparkForm_{disc}')]"
-        out.append(f' kehillah_spark_disc_{disc}:0 "{name}"')
-        for tier, tname in ((2, "a Chiddush"), (3, "a Great Work")):
-            out.append(f' kehillah_spark.0001.deepen_{disc}.{tier}:0 "Deepen my idea for [GetPlayer.Custom(\'KehillahSparkForm_{disc}\')] into {tname} first."')
-        out.append(f' kehillah_spark_held_{disc}:0 "[ROOT.Char.Custom(\'KehillahSparkForm_{disc}\')] #weak ([ROOT.Char.Custom(\'KehillahSparkTier_{disc}\')])#!"')
-        out.append(f' kehillah_spark_new_{disc}_toast:0 "{name}: an idea for {held}. #weak Click to see it.#!"')
-        out.append(f' kehillah_spark_ready_{disc}_toast:0 "{name}: my idea for {held} is ready to grow. #weak Click to upgrade it.#!"')
-        root = f"[ROOT.Char.Custom('KehillahSparkForm_{disc}')]"
-        chiddush = {
-            "parshanut": f"I read the verses again with my idea beside them, and this time they answered. My idea for {root} is no longer a passing thought.\\n\\nIt is a #high chiddush#!: a reading no one has set down before.",
-            "talmudics": f"The sugya that would not close has closed. Turning the argument once more, I see where my idea for {root} must stand.\\n\\nIt is a #high chiddush#! now, reasoned through to its end.",
-            "hashkafa": f"What began as a question has found its answer. My idea for {root} holds together now, from its first principle to its last.\\n\\nIt is a #high chiddush#! of my own.",
-        }[disc]
-        out.append(f' kehillah_spark.upgrade_2_{disc}.desc:0 "{chiddush}"')
-        out.append(f' kehillah_spark.upgrade_3_{disc}.desc:0 "Late in the night it came to me whole. My idea for {root} could become one of the books that generations copy, cite and argue over.\\n\\nFew scholars are given such an idea. Fewer still finish it."')
-        out.append(f' kehillah_spark_empty_{disc}:0 "Master a work of {name} to spark an idea."')
-        for route in ROUTES[disc]:
-            if route == "apt":
-                label = f"Grow in {name} aptitude"
-            elif route == "works":
-                label = f"Master another {name} work"
-            else:
-                label = ROUTE_LABEL[route]
-            out.append(f' kehillah_spark_route_{disc}_{route}:0 "{label}"')
-        out.append(f' kehillah_spark_craft_{disc}_toast:0 "{name}: a commentary mastered. My {name} writing grows surer and quicker."')
-        out.append(f' kehillah_spark.discard_{disc}.desc:0 "Shall I set aside my idea for {root}? Once let go, it will not come back unless my studies spark it again."')
-        known = "\\n".join(f"[GetPlayer.MakeScope.Var('kehillah_learning_view').Char.Custom('KehillahSparkKnown_{f}')]" for f in forms_of(disc))
-        out.append(f' kehillah_spark_known_tt_{disc}:0 "#T {name}: forms discovered#!\\nEvery kind of {name} book you have ever held a spark for.\\n{known}"')
-        out.append(f' kehillah_spark_craft_tt_{disc}:0 "#T Commentaries mastered: [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_commentaries_value\')|0]#!\\nEach commentary of {name} studied raises the success chance of {name} writing, and speeds it.\\nNow: [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_craft_chance_value\')|0]% success, [GetPlayer.MakeScope.Var(\'kehillah_learning_view\').Char.MakeScope.ScriptValue(\'kehillah_spark_{disc}_craft_speed_value\')|0] progress a month."')
-        out.append(f' kehillah_spark_original_title_{disc}:0 "An original {name} work of my own"')
-    for form in FORMS:
-        out.append(f' kehillah_spark_known_{form}:0 "#P $kehillah_spark_title_{form}$#!"')
-    out.append(' kehillah_spark_unknown:0 "#weak ???#!"')
-    for deed, label in DEED_NAME.items():
-        out.append(f' kehillah_lib_name_deed_{deed}:0 "{label}"')
-    for work, forms in PREFERRED.items():
-        out.append(f' kehillah_spark_preview_{work}:0 "{" or ".join(FORMS[f][2] for f in forms)}"')
-    # One line per book, for the Beit Midrash card and the study scheme icon.
-    for work in sorted(WORKS):
-        disc = WORKS[work].get("genre")
-        dname = DISCS.get(disc, ("a new", ""))[0]
-        if work in COMMENTARIES:
-            line = f"#P A commentary.#! Mastering it hones your {dname} study and writing instead of sparking an idea."
-        elif work in PREFERRED:
-            line = f"On first mastery, likely sparks an idea for {' or '.join(FORMS[f][2] for f in PREFERRED[work])}."
+    out = ["l_english:", ' kehillah_spark_form_unknown:0 "a new work"', ' kehillah_spark_book_super:0 "glosses on a commentary"',
+           ' kehillah_spark_card_super:0 "Glosses"', ' kehillah_spark_row_none:0 ""', ' kehillah_spark_could_none:0 ""',
+           ' kehillah_title_a_super:0 "The Glosses of"', ' kehillah_title_b_super:0 ""']
+    out += [f' kehillah_spark_disc_{d}:0 "{v[0]}"' for d, v in DISCS.items()]
+    for form, (_, _, noun, title) in FORMS.items():
+        out += [f' kehillah_spark_form_{form}:0 "{noun}"', f' kehillah_spark_title_{form}:0 "{title}"']
+    for niche in N.NICHES:
+        noun = book_noun(niche)
+        a, b = N.by_author(niche)
+        out += [f' kehillah_spark_book_{niche}:0 "{noun}"', f' kehillah_spark_card_{niche}:0 "{noun[0].upper() + noun[1:]}"',
+                f' kehillah_title_a_{niche}:0 "{a} of"', f' kehillah_title_b_{niche}:0 "{b}"']
+    for table in (N.PATTERNS, *N.PHRASES.values()):
+        for p, (heb, eng) in table.items():
+            out += [f' kehillah_title_p_{p}:0 "{heb}"', f' kehillah_title_g_{p}:0 "{eng}"']
+    tracks = [(w, m, d) for w, m in N.TRACKS.values() for d in ((4,) if w == N.TORAH else (2, 3, 4))]
+    for w, m, d in tracks + [(N.TORAH, "remez", 3), (N.TORAH, "pshat", 3)]:
+        out.append(f' kehillah_spark_row_depth_{w}_{m}_{d}:0 "Reach #V $kehillah_depth_name_{d}$#! in [kehillah_reading_{m}|E] on {linked(w)}"')
+    out += [' kehillah_spark_row_first:0 "Go deeper than your rite had gone, or to the bottom of the text"',
+            ' kehillah_spark_row_room:0 "A place among the lasting works of this kind"',
+            ' kehillah_spark_row_deeper:0 "Go deeper than every author who has written one"',
+            ' kehillah_spark_row_glossed:0 "Read the commentary itself"']
+    out += [f' kehillah_spark_row_gloss_{d}:0 "Reach #V $kehillah_depth_name_{d}$#! in the reading it follows"' for d in (1, 2, 3)]
+    out += [f' kehillah_spark_row_orders_{n}:0 "Reach #V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on four orders of the Talmud #weak ({n} of 4)#!"' for n in range(5)]
+    out += [f' kehillah_spark_row_letters_{n}:0 "Answer three she\'elot from other communities #weak ({n} of 3)#!"' for n in range(4)]
+    for form, need in N.READ_NEED.items():
+        noun = N.READ_NOUN[form]
+        if need == 1:
+            noun = {"siddur": "order of prayer", "translation": "work of the philosophers"}[form]
+        out += [f' kehillah_spark_row_read_{form}_{n}:0 "Read {("", "one", "two", "three")[need]} {noun} #weak ({n} of {need})#!"' for n in range(need + 1)]
+    for t in sorted({t for ts in N.THESES.values() for t in ts}):
+        out.append(f' kehillah_spark_row_tenet_{t}:0 "Hold #tooltip:{t}_desc #L ${t}_name$#!#!"')
+    for t in TOPIC_NAMES:
+        link = f"#tooltip:kehillah_din_topic_tt_{t} #L $kehillah_din_topic_{t}$#!#!"
+        out.append(f' kehillah_spark_row_topic_{t}:0 "' + (
+            f"Reach #V $kehillah_depth_name_2$#! in [kehillah_reading_pesak|E] on an order that treats {link}" if TOPIC_ORDERS[t] else f"Judge a case of {link}") + '"')
+    for key in HIST_NICHE:
+        hint = NICHE_HINT[key][0].lower() + NICHE_HINT[key][1:]
+        if key in N.KNOWN_BY_AUTHOR:
+            whose, what = N.KNOWN_BY_AUTHOR[key]
+            out.append(f' kehillah_spark_could_{key}:0 "This could become {what}, which history knows as #tooltip:kehillah_lib_tt_{key} #L {whose}#!#!."')
         else:
-            line = f"On first mastery, sparks a {dname} idea."
-        out.append(f' kehillah_spark_bookline_{work}:0 "{line}"')
-    for key, form in NICHES.items():
-        out.append(f' kehillah_spark_path_{key}:0 "{NICHE_HINT[key]}"')
-        for n, (_, label) in enumerate(niche_conditions(key), 1):
-            out.append(f' kehillah_spark_nc_{key}_{n}:0 "{label}"')
-    for disc in DISCS:
-        out.append(f' kehillah_spark_path_original_{disc}:0 "$kehillah_spark_original_title_{disc}$"')
-        for n, (_, label) in enumerate(ORIGINAL[disc], 1):
-            out.append(f' kehillah_spark_nc_original_{disc}_{n}:0 "{label}"')
-    return "﻿" + "\n".join(out) + "\n"
+            out.append(f' kehillah_spark_could_{key}:0 "This could become {linked(key)}: {hint}."')
+        out += [f' kehillah_spark_nc_{key}_{n}:0 "{label}"' for n, (_, label) in enumerate(niche_conditions(key), 1)]
+    out += [' kehillah_lib_name_deed_letter:0 "an answered she\'elah"', ' kehillah_lib_name_none:0 ""']
+    for s in SLOTS:
+        def flag(k):
+            return f"GetPlayer.MakeScope.Var('kehillah_spark_{s}_{k}').GetFlagName"
+        out += [f' kehillah_spark.0001.{s}:0 "Write [Localize(Concatenate(\'kehillah_spark_book_\', {flag("niche")}))]."',
+                f' kehillah_spark.0001.{s}.could:0 "[Localize(Concatenate(\'kehillah_spark_could_\', {flag("could")}))] #P You have done all it asks.#!"']
+    out += [f' kehillah_spark_bookline_{work}:0 "{book_line(work)}"' for work in sorted(WORKS) if work not in AUTHORED]
+    out += [' kehillah_spark_bookline_custom:0 "Finishing it can give you an inspiration for a work of its kind, or for glosses on it if it is a commentary."']
+    toast = "[Localize(Concatenate('kehillah_spark_book_', GetPlayer.MakeScope.Var('kehillah_spark_toast_niche').GetFlagName))]"
+    out += [f' kehillah_spark_new_toast:0 "An idea for {toast}. #weak Click to see what it needs.#!"',
+            f' kehillah_spark_near_toast:0 "One thing more, and I could write {toast}. #weak Click to see it.#!"',
+            f' kehillah_spark_ready_toast:0 "I am ready to write {toast}. #weak Click to begin.#!"']
+    return "\ufeff" + "\n".join(out) + "\n"
 
 
-# --------------------------------------------------------------------------
+# ---------------------------------------------------------------- the card
 VIEW = "GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char"
 
 
-def sv(name_expr: str) -> str:
-    return f"{VIEW}.MakeScope.ScriptValue( {name_expr} )"
+def V(key):
+    return f"{VIEW}.MakeScope.Var( Concatenate( 'kehillah_spark_', Concatenate( Scope.GetFlagName, '_{key}' ) ) )"
 
 
-def check_line(value_expr: str, text_expr: str, indent: int, visible: str | None = None) -> str:
-    """One check/cross requirement line, for a dark tooltip background."""
+def check_line(value: str, text: str, indent: int, visible: str) -> str:
+    """One check or cross with its line of text."""
     t = "\t" * indent
-    vis = f'\n{t}\tvisible = "{visible}"' if visible else ""
-    return f"""{t}hbox = {{{vis}
-{t}\tlayoutpolicy_horizontal = expanding
-{t}\tspacing = 6
-{t}\ticon = {{
-{t}\t\tvisible = "[EqualTo_CFixedPoint( {value_expr}, '(CFixedPoint)1' )]"
-{t}\t\tsize = {{ 18 18 }}
-{t}\t\ttexture = "gfx/interface/icons/symbols/icon_check.dds"
-{t}\t}}
-{t}\ticon = {{
-{t}\t\tvisible = "[EqualTo_CFixedPoint( {value_expr}, '(CFixedPoint)0' )]"
-{t}\t\tsize = {{ 18 18 }}
-{t}\t\ttexture = "gfx/interface/icons/symbols/icon_cross.dds"
-{t}\t\talpha = 0.6
-{t}\t}}
-{t}\ttext_single = {{
-{t}\t\ttext = "{text_expr}"
-{t}\t\talign = left|nobaseline
-{t}\t\tmax_width = 380
-{t}\t}}
-{t}\texpand = {{}}
+    return f"""{t}hbox = {{
+{t}	visible = "{visible}"
+{t}	layoutpolicy_horizontal = expanding
+{t}	spacing = 6
+{t}	icon = {{
+{t}		visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)1' )]"
+{t}		size = {{ 18 18 }}
+{t}		texture = "gfx/interface/icons/symbols/icon_check.dds"
+{t}	}}
+{t}	icon = {{
+{t}		visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"
+{t}		size = {{ 18 18 }}
+{t}		texture = "gfx/interface/icons/symbols/icon_cross.dds"
+{t}		alpha = 0.6
+{t}	}}
+{t}	text_multi = {{
+{t}		autoresize = yes
+{t}		max_width = 480
+{t}		text = "{text}"
+{t}		align = left|nobaseline
+{t}	}}
+{t}	expand = {{}}
 {t}}}"""
 
 
-def upgrade_tooltip(disc: str) -> str:
-    """The Upgrade button's tooltip: the next rung only."""
-    name, apt = DISCS[disc]
-    tier = sv(f"'kehillah_spark_{disc}_tier_value'")
-    routes = []
-    for route in ROUTES[disc]:
-        value = sv(f"'kehillah_spark_route_{disc}_{route}_value'")
-        if route == "apt":
-            cur = sv(f"'kehillah_writing_{apt}_aptitude_value'")
-            target = sv(f"'kehillah_spark_{disc}_apt_target_value'")
-            text = (f"[Concatenate( Localize( 'kehillah_spark_route_{disc}_apt' ), Concatenate( '  ', Concatenate( "
-                    f"IntToString( FixedPointToInt( {cur} ) ), Concatenate( ' / ', IntToString( FixedPointToInt( {target} ) ) ) ) ) )]")
-        else:
-            text = f"[Localize( 'kehillah_spark_route_{disc}_{route}' )]"
-        routes.append(check_line(value, text, 5))
+def gui() -> str:
+    could = f"{V('could')}.GetFlagName"
+    has_could = f"And( {V('could')}.IsSet, Not( EqualTo_string( {could}, 'none' ) ) )"
+    rows = "\n".join(check_line(f"{V(f'r{n}')}.GetValue", f"[Localize( Concatenate( 'kehillah_spark_row_', {V(f'l{n}')}.GetFlagName ) )]", 4,
+                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]") for n in ROWS)
     conds = []
     for n in range(1, MAX_CONDITIONS + 1):
-        name_expr = f"Concatenate( Concatenate( 'kehillah_spark_nc_', Scope.GetFlagName ), '_{n}' )"
-        value = sv(name_expr)
-        conds.append(check_line(value, f"[Localize( {name_expr} )]", 9,
-                                visible=f"[GreaterThanOrEqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"))
-    routes_s = "\n".join(routes)
+        key = f"Concatenate( Concatenate( 'kehillah_spark_nc_', {could} ), '_{n}' )"
+        value = f"{VIEW}.MakeScope.ScriptValue( {key} )"
+        conds.append(check_line(value, f"[Localize( {key} )]", 5, f"[GreaterThanOrEqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"))
     conds_s = "\n".join(conds)
-    return f"""		tooltipwidget = {{
-			widget = {{
-				using = GeneralTooltipSetup
-				alwaystransparent = no
-				using = DefaultTooltipBackground
-				vbox = {{
-					set_parent_size_to_minimum = yes
-					ignoreinvisible = yes
-					margin = {{ 18 12 }}
-					spacing = 4
-					min_width = 300
-					text_single = {{
-						layoutpolicy_horizontal = expanding
-						text = "kehillah_spark_upgrade_tt_title"
-						using = Font_Size_Medium
-						align = left|nobaseline
-					}}
-					### Rabbanite scholars: beyond an Insight, a Rabbi.
-{check_line(sv("'kehillah_spark_rabbi_gate_value'"), "[Localize( 'kehillah_spark_rabbi_gate' )]", 5, visible="[GreaterThanOrEqualTo_CFixedPoint( " + sv("'kehillah_spark_rabbi_gate_value'") + ", '(CFixedPoint)0' )]")}
-					### Insight: any one route.
-					vbox = {{
-						visible = "[EqualTo_CFixedPoint( {tier}, '(CFixedPoint)1' )]"
-						layoutpolicy_horizontal = expanding
-						spacing = 2
-						text_single = {{
-							layoutpolicy_horizontal = expanding
-							text = "kehillah_spark_routes_header"
-							default_format = "#weak"
-							align = left|nobaseline
-						}}
-{routes_s}
-					}}
-					### Chiddush: every open Great Work path.
-					vbox = {{
-						visible = "[EqualTo_CFixedPoint( {tier}, '(CFixedPoint)2' )]"
-						layoutpolicy_horizontal = expanding
-						spacing = 4
-						text_single = {{
-							layoutpolicy_horizontal = expanding
-							text = "kehillah_spark_paths_header"
-							default_format = "#weak"
-							align = left|nobaseline
-						}}
-						text_single = {{
-							visible = "[IsDataModelEmpty( {VIEW}.MakeScope.GetList( 'kehillah_spark_{disc}_paths' ) )]"
-							layoutpolicy_horizontal = expanding
-							text = "kehillah_spark_no_paths"
-							default_format = "#weak"
-							align = left|nobaseline
-						}}
-						vbox = {{
-							layoutpolicy_horizontal = expanding
-							spacing = 6
-							datamodel = "[{VIEW}.MakeScope.GetList( 'kehillah_spark_{disc}_paths' )]"
-							item = {{
-								vbox = {{
-									layoutpolicy_horizontal = expanding
-									spacing = 1
-									text_single = {{
-										layoutpolicy_horizontal = expanding
-										text = "[Concatenate( Localize( Concatenate( 'kehillah_spark_path_', Scope.GetFlagName ) ), Concatenate( '   ', Concatenate( IntToString( FixedPointToInt( {sv("Concatenate( Concatenate( 'kehillah_spark_nc_', Scope.GetFlagName ), '_met_value' )")} ) ), Concatenate( '/', IntToString( FixedPointToInt( {sv("Concatenate( Concatenate( 'kehillah_spark_nc_', Scope.GetFlagName ), '_total_value' )")} ) ) ) ) ) )]"
-										default_format = "#high"
-										align = left|nobaseline
-										max_width = 380
-									}}
-									vbox = {{
-										layoutpolicy_horizontal = expanding
-										margin_left = 6
-										spacing = 1
-{conds_s}
-									}}
-								}}
-							}}
-						}}
-					}}
-					text_single = {{
-						visible = "[EqualTo_CFixedPoint( {sv(f"'kehillah_spark_{disc}_ready_value'")}, '(CFixedPoint)1' )]"
-						layoutpolicy_horizontal = expanding
-						text = "kehillah_spark_upgrade_tt_ready"
-						align = left|nobaseline
-					}}
-				}}
-			}}
-		}}"""
-
-
-def card(disc: str) -> str:
-    name, _ = DISCS[disc]
-    color = DISC_COLOR[disc]
-    tier = sv(f"'kehillah_spark_{disc}_tier_value'")
-    ready = sv(f"'kehillah_spark_{disc}_ready_value'")
-    held = f"{VIEW}.MakeScope.Var( 'kehillah_spark_{disc}_form' ).IsSet"
-    form = f"{VIEW}.MakeScope.Var( 'kehillah_spark_{disc}_form' ).GetFlagName"
-    work = f"{VIEW}.MakeScope.Var( 'kehillah_spark_{disc}_work' )"
+    held = f"{V('niche')}.IsSet"
     mine = f"{VIEW}.IsLocalPlayer"
-    potential = sv(f"'kehillah_spark_{disc}_potential_value'")
-    stars = "\n".join(f"""				widget = {{
-					size = {{ 22 22 }}
-					icon = {{
-						visible = "[GreaterThanOrEqualTo_CFixedPoint( {tier}, '(CFixedPoint){n}' )]"
-						size = {{ 22 22 }}
-						texture = "gfx/interface/icons/flat_icons/star.dds"
-					}}
-					icon = {{
-						visible = "[LessThan_CFixedPoint( {tier}, '(CFixedPoint){n}' )]"
-						size = {{ 22 22 }}
-						texture = "gfx/interface/icons/flat_icons/star.dds"
-						alpha = 0.2
-					}}
-				}}""" for n in (1, 2, 3))
-    return f"""	### {name}: a card in its own colour.
-	type kehillah_spark_card_{disc} = widget {{
-		size = {{ 176 350 }}
+    work = V("work")
 
-		### Drop shadow, offset down and right.
+    def button(kind):
+        return f"GetScriptedGui( Concatenate( 'kehillah_spark_{kind}_', Scope.GetFlagName ) )"
+    root = "GuiScope.SetRoot( GetPlayer.MakeScope ).End"
+    stripe = "\n".join(f"""			widget = {{
+				visible = "[Or( EqualTo_string( Scope.GetFlagName, '{d}_1' ), EqualTo_string( Scope.GetFlagName, '{d}_2' ) )]"
+				size = {{ 100% 100% }}
+				background = {{ texture = "gfx/interface/colors/white.dds" color = {{ {c} 0.9 }} }}
+				text_single = {{ parentanchor = left|vcenter position = {{ 10 0 }} text = "kehillah_spark_disc_{d}" align = left|nobaseline }}
+			}}""" for d, c in DISC_COLOR.items())
+    return f"""##########################################################################
+# INSPIRATIONS for the Learning window (2026-12-21, stage 8). GENERATED by
+# scripts/kehillah_writing_sparks.py -- edit the script, not this.
+# One shared card for all six places. The window lists kehillah_spark_slots (flags parshanut_1 ..
+# hashkafa_2) of the character it shows, and every text is computed from the flag's name.
+##########################################################################
+types KehillahSparkCards
+{{
+	type kehillah_spark_card = vbox {{
+		layoutpolicy_horizontal = expanding
+		background = {{ using = Background_Area_Dark }}
+		background = {{ using = Background_Frame }}
+		margin_bottom = 10
+		spacing = 6
+
 		widget = {{
-			position = {{ 5 6 }}
-			size = {{ 170 344 }}
-			alpha = 0.35
-			background = {{
-				texture = "gfx/interface/colors/white.dds"
-				color = {{ 0.08 0.05 0.03 1 }}
+			layoutpolicy_horizontal = expanding
+			size = {{ 0 28 }}
+{stripe}
+			text_single = {{
+				visible = "[Not( {held} )]"
+				parentanchor = right|vcenter
+				position = {{ -10 0 }}
+				text = "kehillah_spark_empty_slot"
+				align = right|nobaseline
+			}}
+			button_close = {{
+				visible = "[And( {held}, {mine} )]"
+				parentanchor = right|vcenter
+				position = {{ -4 0 }}
+				size = {{ 22 22 }}
+				enabled = "[{button('discard')}.IsValid( {root} )]"
+				onclick = "[{button('discard')}.Execute( {root} )]"
+				tooltip = "kehillah_spark_discard_tt"
 			}}
 		}}
 
-		### The card.
-		widget = {{
-			size = {{ 170 344 }}
-			background = {{ using = Background_Area_Dark }}
-			background = {{
-				texture = "gfx/interface/colors/white.dds"
-				color = {{ {color} 0.16 }}
+		vbox = {{
+			visible = "[{held}]"
+			layoutpolicy_horizontal = expanding
+			margin = {{ 14 2 }}
+			spacing = 3
+			text_multi = {{
+				autoresize = yes
+				max_width = 520
+				min_width = 520
+				text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
+				using = Font_Size_Medium
+				align = left|nobaseline
 			}}
-			background = {{ using = Background_Frame }}
-
+			text_multi = {{
+				visible = "[Not( EqualTo_string( {work}.GetFlagName, 'none' ) )]"
+				autoresize = yes
+				max_width = 520
+				min_width = 520
+				text = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work}.GetFlagName ) ) )]"
+				default_format = "#weak"
+				align = left|nobaseline
+			}}
+			### What its author still needs.
 			vbox = {{
-				size = {{ 100% 100% }}
-				margin_bottom = 10
-				spacing = 6
-
-				### Band: the discipline, in its colour.
-				widget = {{
-					layoutpolicy_horizontal = expanding
-					size = {{ 0 30 }}
-					background = {{
-						texture = "gfx/interface/colors/white.dds"
-						color = {{ {color} 0.9 }}
-					}}
-					text_single = {{
-						parentanchor = center
-						text = "kehillah_spark_disc_{disc}"
-						align = nobaseline
-					}}
-					### Set the idea aside (asks first: kehillah_spark.{30 + DISC_EVENT[disc]:04d}).
-					button_close = {{
-						visible = "[And( {held}, {mine} )]"
-						parentanchor = right|vcenter
-						position = {{ -4 0 }}
-						size = {{ 22 22 }}
-						onclick = "[GetScriptedGui( 'kehillah_spark_discard_{disc}' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						tooltip = "kehillah_spark_discard_tt"
-					}}
+				layoutpolicy_horizontal = expanding
+				spacing = 1
+				ignoreinvisible = yes
+{rows}
+			}}
+			### The historical work it could become, and what that work asks.
+			vbox = {{
+				visible = "[{has_could}]"
+				layoutpolicy_horizontal = expanding
+				spacing = 1
+				ignoreinvisible = yes
+				text_multi = {{
+					autoresize = yes
+					max_width = 520
+					min_width = 520
+					text = "[Localize( Concatenate( 'kehillah_spark_could_', {could} ) )]"
+					align = left|nobaseline
 				}}
-
-				widget = {{
-					size = {{ 64 64 }}
-					icon = {{
-						visible = "[{held}]"
-						size = {{ 64 64 }}
-						texture = "gfx/interface/icons/inspirations/book_inspiration.dds"
-					}}
-					icon = {{
-						visible = "[Not( {held} )]"
-						size = {{ 64 64 }}
-						texture = "gfx/interface/icons/inspirations/book_inspiration.dds"
-						alpha = 0.18
-					}}
-				}}
-
-				### A held spark: its name, tier and source.
 				vbox = {{
-					visible = "[{held}]"
 					layoutpolicy_horizontal = expanding
-					spacing = 4
-					text_multi = {{
-						layoutpolicy_horizontal = expanding
-						autoresize = yes
-						max_width = 154
-						min_width = 154
-						text = "[Localize( Concatenate( 'kehillah_spark_title_', {form} ) )]"
-						using = Font_Size_Medium
-						align = hcenter|nobaseline
-					}}
-					hbox = {{
-						spacing = 2
-						tooltip = "[Concatenate( Localize( 'kehillah_spark_tier_tt_prefix' ), {VIEW}.Custom( 'KehillahSparkTier_{disc}' ) )]"
-{stars}
-						### Great Work potential: bright for a historical landmark,
-						### dimmer for an original work only, faint for none.
-						widget = {{
-							visible = "[LessThan_CFixedPoint( {tier}, '(CFixedPoint)3' )]"
-							size = {{ 26 22 }}
-							icon = {{
-								visible = "[EqualTo_CFixedPoint( {potential}, '(CFixedPoint)2' )]"
-								size = {{ 22 22 }}
-								position = {{ 4 0 }}
-								texture = "gfx/interface/icons/artifact/artifact_chronicle.dds"
-								tooltip = "kehillah_spark_potential_2"
-							}}
-							icon = {{
-								visible = "[EqualTo_CFixedPoint( {potential}, '(CFixedPoint)1' )]"
-								size = {{ 22 22 }}
-								position = {{ 4 0 }}
-								texture = "gfx/interface/icons/artifact/artifact_chronicle.dds"
-								alpha = 0.55
-								tooltip = "kehillah_spark_potential_1"
-							}}
-							icon = {{
-								visible = "[EqualTo_CFixedPoint( {potential}, '(CFixedPoint)0' )]"
-								size = {{ 22 22 }}
-								position = {{ 4 0 }}
-								texture = "gfx/interface/icons/artifact/artifact_chronicle.dds"
-								alpha = 0.15
-								tooltip = "kehillah_spark_potential_0"
-							}}
-						}}
-					}}
-					text_single = {{
-						text = "[{VIEW}.Custom( 'KehillahSparkTier_{disc}' )]"
-						default_format = "#weak"
-						align = nobaseline
-					}}
-					text_multi = {{
-						visible = "[And( {work}.IsSet, Not( EqualTo_string( {work}.GetFlagName, 'none' ) ) )]"
-						layoutpolicy_horizontal = expanding
-						autoresize = yes
-						max_width = 154
-						min_width = 154
-						text = "[Concatenate( Localize( 'kehillah_spark_from' ), Localize( Concatenate( 'kehillah_lib_name_', {work}.GetFlagName ) ) )]"
-						default_format = "#weak"
-						align = hcenter|nobaseline
-					}}
-				}}
-
-				### An empty slot.
-				vbox = {{
-					visible = "[Not( {held} )]"
-					layoutpolicy_horizontal = expanding
-					spacing = 6
-					text_single = {{
-						text = "kehillah_spark_empty_slot"
-						using = Font_Size_Medium
-						default_format = "#weak"
-						align = nobaseline
-					}}
-					text_multi = {{
-						layoutpolicy_horizontal = expanding
-						autoresize = yes
-						max_width = 150
-						min_width = 150
-						text = "kehillah_spark_empty_{disc}"
-						default_format = "#weak"
-						align = hcenter|nobaseline
-					}}
-				}}
-
-				expand = {{}}
-
-				### Discovery and craft: kinds found in this discipline, commentaries mastered.
-				text_single = {{
-					text = "[Concatenate( Localize( 'kehillah_spark_kinds_found' ), Concatenate( IntToString( FixedPointToInt( {sv(f"'kehillah_spark_{disc}_known_value'")} ) ), Concatenate( ' / ', IntToString( FixedPointToInt( {sv(f"'kehillah_spark_{disc}_kinds_value'")} ) ) ) ) )]"
-					tooltip = "kehillah_spark_known_tt_{disc}"
-					default_format = "#weak"
-					align = nobaseline
-				}}
-				text_single = {{
-					visible = "[GreaterThan_CFixedPoint( {sv(f"'kehillah_spark_{disc}_commentaries_value'")}, '(CFixedPoint)0' )]"
-					text = "[Concatenate( Localize( 'kehillah_spark_commentaries' ), IntToString( FixedPointToInt( {sv(f"'kehillah_spark_{disc}_commentaries_value'")} ) ) )]"
-					tooltip = "kehillah_spark_craft_tt_{disc}"
-					default_format = "#weak"
-					align = nobaseline
-				}}
-
-				### Actions, on the player's own cards.
-				button_standard = {{
-					visible = "[And( {held}, And( {mine}, LessThan_CFixedPoint( {tier}, '(CFixedPoint)3' ) ) )]"
-					size = {{ 146 32 }}
-					text = "[Concatenate( Localize( 'kehillah_spark_upgrade_button' ), Select_CString( EqualTo_CFixedPoint( {tier}, '(CFixedPoint)1' ), Concatenate( Localize( 'KEHILLAH_SPARK_COUNT_OPEN' ), Concatenate( IntToString( FixedPointToInt( {sv(f"'kehillah_spark_{disc}_routes_met_value'")} ) ), Concatenate( '/', Concatenate( IntToString( FixedPointToInt( {sv(f"'kehillah_spark_{disc}_routes_needed_value'")} ) ), Localize( 'KEHILLAH_SPARK_COUNT_CLOSE' ) ) ) ) ), Localize( 'KEHILLAH_SPARK_NOTHING' ) ) )]"
-					enabled = "[GetScriptedGui( 'kehillah_spark_upgrade_{disc}' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					onclick = "[GetScriptedGui( 'kehillah_spark_upgrade_{disc}' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					using = tooltip_es
-					glow = {{
-						visible = "[EqualTo_CFixedPoint( {ready}, '(CFixedPoint)1' )]"
-						glow_radius = 8
-						using = Glow_Standard
-						using = Color_Bright_Yellow
-					}}
-{upgrade_tooltip(disc)}
-				}}
-				### A Great Work's place in the action row, and a viewer's read-only tooltip.
-				text_single = {{
-					visible = "[And( {held}, GreaterThanOrEqualTo_CFixedPoint( {tier}, '(CFixedPoint)3' ) )]"
-					text = "kehillah_spark_great_badge"
-					align = nobaseline
-				}}
-				button_standard = {{
-					visible = "[And( {held}, {mine} )]"
-					size = {{ 146 32 }}
-					text = "kehillah_spark_write_button"
-					enabled = "[GetScriptedGui( 'kehillah_spark_write' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					onclick = "[GetScriptedGui( 'kehillah_spark_write' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					tooltip = "kehillah_spark_write_button_tt"
+					margin_left = 14
+					ignoreinvisible = yes
+{conds_s}
 				}}
 			}}
-			### An empty slot is washed out, like an unfilled page.
-			widget = {{
-				visible = "[Not( {held} )]"
-				size = {{ 100% 100% }}
-				alwaystransparent = yes
-				background = {{
-					texture = "gfx/interface/colors/white.dds"
-					color = {{ 0.86 0.80 0.68 0.45 }}
+			button_standard = {{
+				visible = "[{mine}]"
+				size = {{ 180 32 }}
+				text = "kehillah_spark_write_button"
+				enabled = "[{button('write')}.IsValid( {root} )]"
+				onclick = "[{button('write')}.Execute( {root} )]"
+				tooltip = "[{button('write')}.BuildTooltip( {root} )]"
+				glow = {{
+					visible = "[EqualTo_CFixedPoint( {V('left')}.GetValue, '(CFixedPoint)0' )]"
+					glow_radius = 8
+					using = Glow_Standard
+					using = Color_Bright_Yellow
 				}}
 			}}
 		}}
 	}}
+}}
 """
-
-
-def gui() -> str:
-    head = """##########################################################################
-# SPARK CARDS for the Learning window (2026-11-24, Daniel: "sparks like cards
-# in three columns, with a shadow and 'empty slot' ... color code the three
-# genres ... upgrading the spark should be an active choice that feels good").
-# GENERATED by scripts/kehillah_writing_sparks.py -- edit the script, not this.
-# One card per discipline, for the character the Learning window shows
-# (var:kehillah_learning_view): a coloured band, the inspiration icon, the
-# spark's name, tier stars and source; on the player's own cards an Upgrade
-# button (its tooltip lists the next rung's requirements; it glows when they
-# are met) and Write.
-##########################################################################
-types KehillahSparkCards
-{
-"""
-    return head + "\n".join(card(d) for d in DISCS) + "}\n"
 
 
 def main() -> None:
-    OUT["triggers"].write_text("﻿" + triggers(), encoding="utf-8", newline="\n")
-    OUT["values"].write_text("﻿" + values(), encoding="utf-8", newline="\n")
-    OUT["effects"].write_text("﻿" + effects(), encoding="utf-8", newline="\n")
+    for key, fn in (("triggers", triggers), ("values", values), ("effects", effects), ("custom", custom), ("sgui", sgui)):
+        OUT[key].write_text("\ufeff" + fn(), encoding="utf-8", newline="\n")
     OUT["events"].write_text(events(), encoding="utf-8", newline="\n")
-    OUT["custom"].write_text("﻿" + custom(), encoding="utf-8", newline="\n")
     OUT["loc"].write_text(loc(), encoding="utf-8", newline="\n")
     OUT["gui"].write_text(gui(), encoding="utf-8", newline="\n")
 
