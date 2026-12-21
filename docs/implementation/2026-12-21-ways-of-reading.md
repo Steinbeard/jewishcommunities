@@ -262,6 +262,15 @@ the facts support it.
   cannot disagree with the offers. I found no case in source where a fitting open post is hidden. The refugees' audience
   (`kehillah_arrival.2`) has the same line.
 
+**10. Favour contracts.** "Which he has not done before" is gone from the lord's scene, and "who has never written to
+you before" from the scholar's letter, for the same reason. The chains are otherwise untouched.
+- **Does such a contract appear on the map? From source, yes, at least while it is offered.** Every contract is made with
+  a `location`; these use the patron's own. The game's map layer (`gui/map_icon_layer.gui`) draws a pin on each province
+  that holds one of the player's contracts (`ProvinceIcon.HasTaskContract`, `task_contract_location_icon`). The pin shows
+  the contract's difficulty and opens it on a click. It asks nothing about `travel`, and hides only for a nomad ruler.
+- What source cannot settle: whether the engine still lists a contract there once it has been accepted. The debug events
+  accept theirs at once, so that is the state the live pass sees.
+
 ## Old saves
 
 Most repairs wait for the first January after loading: Homiletics becomes Midrash, held sparks become

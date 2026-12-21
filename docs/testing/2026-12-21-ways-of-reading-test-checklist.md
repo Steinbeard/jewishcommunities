@@ -241,3 +241,8 @@ One section per item of the pass. Where a check says "live pass", the automated 
 - [ ] "A House Among the Householders" gives a reason that is true of the man (his age, his marriage, or when he came).
 - [ ] "A Place in the Quarter" with a building's post empty: the text says there is work, and a post is offered.
 - [ ] The same event with every post filled: the text says so, and no post is offered.
+
+## Fix 10. Favour contracts
+- [ ] **eye** Run `event kehillah_favour_debug.1`, then look at the patron's home on the map. Is there a contract pin?
+  Source says an offered contract has one; an accepted one is the open question.
+- [ ] Run the lord's chain twice. No line claims that something is happening for the first time.
