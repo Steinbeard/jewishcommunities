@@ -223,3 +223,8 @@ One section per item of the pass. Where a check says "live pass", the automated 
 ## Fix 6. One option layout
 - [ ] **eye** Compare a loans case and a tax case: the same four options, in the same order, with the same words.
 - [ ] In the tax case, the lines under "It persuades the court" name the analogy, or the code.
+
+## Fix 7. The case text
+- [ ] **eye** Read ten cases across the docket. Who claims what, and what must the court decide? Anything still clever?
+- [ ] **eye** The linked words in an opening show the source on hover, and nothing breaks where there is none.
+- [ ] The ruling screen repeats the option's wording beside each judge, with no blank or ERROR where a name would be.

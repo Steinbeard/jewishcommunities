@@ -143,6 +143,8 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 29. When the Mishnah is the volume a judge knows best, the line says it counts one depth lower.
 30. Rulings are strong, sound or weak in every text, where some said great, good or poor.
 31. The citation options no longer name the book in the option's own text. It is the second or third line of the tooltip.
+32. A case's source is shown only where the workbook calls the passage a direct parallel, or where the analogy is plain to
+33. a player. The 42 left out are listed under fix 7. The workbook's own sign-off by an expert is still open.
 <!--fp-->
 
 ## Fix pass, after the first playtest
@@ -209,6 +211,23 @@ Ashkenaz holds Iyyun and Aggadah on the Talmud (its tenets favour both). Pesak i
 judgment, settled law, reasoning, a story of the sages. A style he has no source for stands greyed in its own place,
 with the reason. The names no longer change with the source. A tax, office or kingdom case differs only in its factor
 lines, where an analogy or a code is named as the source.
+
+**7. The cases rewritten.** All 114 cases have new text: the opening, the options, the outcomes, the facts and the
+log. Each opening says what happened, what each side claims, and ends with what the court must decide. The outcomes say
+what was done and no more. The sentences that judged the ruling after the facts are gone: one shared line says whether
+the facts support it.
+- Cases 97 and 1-9 keep their own structure, and have the same treatment.
+- The text of record is now the localization. `scripts/kehillah_docket_batch*_data.py` holds the old wording: do not
+  regenerate from it.
+- **Sources.** 72 cases have linked words in the opening. On hover they show the source that the repo records, in
+  `localization/english/kehillah_din_case_sources_l_english.yml`. Eleven of these cite a medieval record: seven documents of
+  the Cairo Geniza close to the case (16, 17, 19, 22, 23, 24, 26), two that only resemble it (37, 100), the Gerona and Perpignan
+  responsa of 1346 (20), and a responsum of Rabbi Meir of Rothenburg (25). The rest cite the Talmud or the Mishnah
+  passage the workbook checked.
+- **No source.** 42 cases have none: 21, 27, 29, 31, 36, 39, 43, 46, 49, 50, 51, 53, 54, 57, 58, 59, 61, 62, 65, 66,
+  69, 70, 72, 74, 75, 77, 87, 91, 92, 94, 96, 98, 101, 102, 103, 105, 106, 108, 109, 111, 113, 114. For these the
+  workbook records only a loose or procedural analogy (for example Shabbat 7:2, the kinds of work, for spoiled mezuzot),
+  and no document. Showing it as the source of the case would mislead.
 
 ## Old saves
 
