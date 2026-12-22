@@ -1,4 +1,4 @@
-**Status:** phases 1 and 2 built 2026-12-22, not yet live-tested; phases 3 to 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
+**Status:** phases 1 to 3 built 2026-12-22, not yet live-tested; phases 4 to 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
 (https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob), section "How a ruling succeeds", which Daniel approved on
 2026-12-22 together with fifteen cases (2, 7, 13, 14, 16, 18, 27, 28, 33, 44, 68, 69, 74, 100, 114). Supersedes the
 argument and citation rules in docs/spec/2026-11-23-bet-din-citation-strength-and-risk.md and the 2026-12-21 values in
@@ -65,6 +65,17 @@ depth) and the hand-written citation effects. The three citation places keep the
 - A persuader on the losing side is recorded, with half the reward and half the reception.
 - The docket fails only if no ruling was sound or strong. Each exceptional ruling counts one extra toward strong or
   landmark.
+
+**Built 2026-12-22.** `kehillah_din_count_argument_panel_effect` counts votes, persuaders and exceptional arguments
+per answer; the winner is the most votes, then the most persuaders, then the head's answer. Strength sets the old
+tally tiers (strong = great, sound = good, weak = poor), so every case's three ruling branches work unchanged. The
+docket's score no longer subtracts for a weak ruling (`kehillah_bet_din_record_case_result_effect` floors each case at
+0), so it fails (below 1) only when no ruling was sound or strong; each exceptional argument on the winning side adds 1.
+The facts of a case no longer move the tally. Departures:
+- Where two judges in a split both persuaded and the head was not one of them, the earlier answer wins, rather than the
+  head choosing.
+- The benches' lean is still counted into the shown weight, but no longer decides anything.
+- The half reward for a persuasive losing judge is phase 4; the panel already says the opinion is recorded.
 
 ## 4. Rewards
 

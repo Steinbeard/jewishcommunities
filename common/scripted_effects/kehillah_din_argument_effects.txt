@@ -381,32 +381,38 @@ kehillah_din_store_argument_vote_effect = {
 kehillah_din_count_argument_panel_effect = {
 	involved_activity = {
 		set_variable = { name = kehillah_din_panel_1_weight value = 0 }
-		set_variable = { name = kehillah_din_panel_2_weight value = 0 }
-		set_variable = { name = kehillah_din_panel_3_weight value = 0 }
 		set_variable = { name = kehillah_din_panel_1_votes value = 0 }
+		set_variable = { name = kehillah_din_panel_1_persuaded value = 0 }
+		set_variable = { name = kehillah_din_panel_1_exc value = 0 }
+		set_variable = { name = kehillah_din_panel_2_weight value = 0 }
 		set_variable = { name = kehillah_din_panel_2_votes value = 0 }
+		set_variable = { name = kehillah_din_panel_2_persuaded value = 0 }
+		set_variable = { name = kehillah_din_panel_2_exc value = 0 }
+		set_variable = { name = kehillah_din_panel_3_weight value = 0 }
 		set_variable = { name = kehillah_din_panel_3_votes value = 0 }
+		set_variable = { name = kehillah_din_panel_3_persuaded value = 0 }
+		set_variable = { name = kehillah_din_panel_3_exc value = 0 }
 		kehillah_din_count_argument_seat_effect = { SEAT = 1 }
 		kehillah_din_count_argument_seat_effect = { SEAT = 2 }
 		kehillah_din_count_argument_seat_effect = { SEAT = 3 }
-		# 2026-11-25: the benches lean (kehillah_bet_din_rows_open_case_effect).
-		# Weight only, not votes, and capped below one judge's argument.
+		# 2026-11-25: the benches lean (kehillah_bet_din_rows_open_case_effect). Since 2026-12-22 the weight
+		# is shown, but the majority decides.
 		kehillah_bet_din_rows_count_effect = yes
-		set_variable = { name = kehillah_din_panel_winner value = 1 }
-		set_variable = { name = kehillah_din_panel_winning_weight value = var:kehillah_din_panel_1_weight }
-		set_variable = { name = kehillah_din_panel_winning_votes value = var:kehillah_din_panel_1_votes }
+		set_variable = { name = kehillah_din_panel_winning_votes value = 0 }
+		set_variable = { name = kehillah_din_panel_winning_persuaded value = 0 }
+		kehillah_din_set_panel_winner_effect = { POSITION = 1 }
+		set_variable = { name = kehillah_din_panel_winning_votes value = -1 }
+		kehillah_din_compare_argument_position_effect = { POSITION = 1 }
 		kehillah_din_compare_argument_position_effect = { POSITION = 2 }
 		kehillah_din_compare_argument_position_effect = { POSITION = 3 }
 		set_variable = { name = kehillah_bet_din_case$CASE$_direction value = var:kehillah_din_panel_winner }
-		set_variable = { name = kehillah_bet_din_tally value = var:kehillah_din_panel_winning_weight }
-		# A well-supported ruling on the facts is worth more than a cautious
-		# investigation. Investigation preserves options but delays relief.
-		# 2026-12-18: ?= here and has_variable in the comparison below. The
-		# ruling event calls this from immediate, whose tooltip is built before
-		# the set_variable lines above have run; bare reads were logged.
-		if = { limit = { var:kehillah_din_panel_winner ?= 1 var:kehillah_din_case$CASE$_$FACT$ ?= 0 } change_variable = { name = kehillah_bet_din_tally add = 12 } }
-		if = { limit = { var:kehillah_din_panel_winner ?= 3 var:kehillah_din_case$CASE$_$FACT$ ?= 1 } change_variable = { name = kehillah_bet_din_tally add = 12 } }
-		if = { limit = { var:kehillah_din_panel_winner ?= 2 } change_variable = { name = kehillah_bet_din_tally subtract = 4 } }
+		# The strength of the ruling: how many judges on the winning side persuaded. Two or three is strong,
+		# one sound, none weak. The tally keeps the old tiers: great, good and poor.
+		# The facts of the case no longer move the tally (they did before 2026-12-22); kept for the record.
+		if = { limit = { exists = var:kehillah_din_case$CASE$_$FACT$ } set_variable = { name = kehillah_din_last_case_fact value = var:kehillah_din_case$CASE$_$FACT$ } }
+		set_variable = { name = kehillah_bet_din_tally value = 0 }
+		if = { limit = { var:kehillah_din_panel_winning_persuaded ?= 1 } set_variable = { name = kehillah_bet_din_tally value = kehillah_bet_din_tally_threshold_good } }
+		else_if = { limit = { var:kehillah_din_panel_winning_persuaded >= 2 } set_variable = { name = kehillah_bet_din_tally value = kehillah_bet_din_tally_threshold_great } }
 	}
 	set_variable = { name = kehillah_din_panel_display_1_position value = involved_activity.var:kehillah_din_vote_1_position }
 	set_variable = { name = kehillah_din_panel_display_2_position value = involved_activity.var:kehillah_din_vote_2_position }
@@ -424,33 +430,60 @@ kehillah_din_count_argument_panel_effect = {
 }
 
 kehillah_din_count_argument_seat_effect = {
-	if = { limit = { var:kehillah_din_vote_$SEAT$_position = 1 } change_variable = { name = kehillah_din_panel_1_weight add = var:kehillah_din_vote_$SEAT$_weight } change_variable = { name = kehillah_din_panel_1_votes add = 1 } }
-	if = { limit = { var:kehillah_din_vote_$SEAT$_position = 2 } change_variable = { name = kehillah_din_panel_2_weight add = var:kehillah_din_vote_$SEAT$_weight } change_variable = { name = kehillah_din_panel_2_votes add = 1 } }
-	if = { limit = { var:kehillah_din_vote_$SEAT$_position = 3 } change_variable = { name = kehillah_din_panel_3_weight add = var:kehillah_din_vote_$SEAT$_weight } change_variable = { name = kehillah_din_panel_3_votes add = 1 } }
+	if = {
+		limit = { var:kehillah_din_vote_$SEAT$_position ?= 1 }
+		change_variable = { name = kehillah_din_panel_1_weight add = var:kehillah_din_vote_$SEAT$_weight }
+		change_variable = { name = kehillah_din_panel_1_votes add = 1 }
+		if = { limit = { var:kehillah_din_vote_$SEAT$_success ?= 1 } change_variable = { name = kehillah_din_panel_1_persuaded add = 1 } }
+		if = { limit = { var:kehillah_din_vote_$SEAT$_exceptional ?= 1 } change_variable = { name = kehillah_din_panel_1_exc add = 1 } }
+	}
+	if = {
+		limit = { var:kehillah_din_vote_$SEAT$_position ?= 2 }
+		change_variable = { name = kehillah_din_panel_2_weight add = var:kehillah_din_vote_$SEAT$_weight }
+		change_variable = { name = kehillah_din_panel_2_votes add = 1 }
+		if = { limit = { var:kehillah_din_vote_$SEAT$_success ?= 1 } change_variable = { name = kehillah_din_panel_2_persuaded add = 1 } }
+		if = { limit = { var:kehillah_din_vote_$SEAT$_exceptional ?= 1 } change_variable = { name = kehillah_din_panel_2_exc add = 1 } }
+	}
+	if = {
+		limit = { var:kehillah_din_vote_$SEAT$_position ?= 3 }
+		change_variable = { name = kehillah_din_panel_3_weight add = var:kehillah_din_vote_$SEAT$_weight }
+		change_variable = { name = kehillah_din_panel_3_votes add = 1 }
+		if = { limit = { var:kehillah_din_vote_$SEAT$_success ?= 1 } change_variable = { name = kehillah_din_panel_3_persuaded add = 1 } }
+		if = { limit = { var:kehillah_din_vote_$SEAT$_exceptional ?= 1 } change_variable = { name = kehillah_din_panel_3_exc add = 1 } }
+	}
 }
 
+# 2026-12-22 (the ruling rework, phase 3; Daniel: "Majority wins", as at the Oven of Akhnai). The answer
+# with the most judges wins. A tie, which with three judges is a three-way split, goes to the answer whose
+# judge persuaded; if several or none did, to the head of the court (seat 1).
 kehillah_din_compare_argument_position_effect = {
 	if = {
 		limit = {
 			trigger_if = {
 				limit = {
-					has_variable = kehillah_din_panel_$POSITION$_weight
 					has_variable = kehillah_din_panel_$POSITION$_votes
-					has_variable = kehillah_din_panel_winning_weight
+					has_variable = kehillah_din_panel_$POSITION$_persuaded
 					has_variable = kehillah_din_panel_winning_votes
+					has_variable = kehillah_din_panel_winning_persuaded
 				}
+				var:kehillah_din_panel_$POSITION$_votes > 0
 				OR = {
-					var:kehillah_din_panel_$POSITION$_weight > var:kehillah_din_panel_winning_weight
-					AND = { var:kehillah_din_panel_$POSITION$_weight = var:kehillah_din_panel_winning_weight var:kehillah_din_panel_$POSITION$_votes > var:kehillah_din_panel_winning_votes }
-					AND = { var:kehillah_din_panel_$POSITION$_weight = var:kehillah_din_panel_winning_weight var:kehillah_din_panel_$POSITION$_votes = var:kehillah_din_panel_winning_votes var:kehillah_din_vote_1_position ?= $POSITION$ }
+					var:kehillah_din_panel_$POSITION$_votes > var:kehillah_din_panel_winning_votes
+					AND = { var:kehillah_din_panel_$POSITION$_votes = var:kehillah_din_panel_winning_votes var:kehillah_din_panel_$POSITION$_persuaded > var:kehillah_din_panel_winning_persuaded }
+					AND = { var:kehillah_din_panel_$POSITION$_votes = var:kehillah_din_panel_winning_votes var:kehillah_din_panel_$POSITION$_persuaded = var:kehillah_din_panel_winning_persuaded var:kehillah_din_vote_1_position ?= $POSITION$ }
 				}
 			}
 			trigger_else = { always = no }
 		}
-		set_variable = { name = kehillah_din_panel_winner value = $POSITION$ }
-		set_variable = { name = kehillah_din_panel_winning_weight value = var:kehillah_din_panel_$POSITION$_weight }
-		set_variable = { name = kehillah_din_panel_winning_votes value = var:kehillah_din_panel_$POSITION$_votes }
+		kehillah_din_set_panel_winner_effect = { POSITION = $POSITION$ }
 	}
+}
+kehillah_din_set_panel_winner_effect = {
+	set_variable = { name = kehillah_din_panel_winner value = $POSITION$ }
+	set_variable = { name = kehillah_din_panel_winning_weight value = var:kehillah_din_panel_$POSITION$_weight }
+	set_variable = { name = kehillah_din_panel_winning_votes value = var:kehillah_din_panel_$POSITION$_votes }
+	set_variable = { name = kehillah_din_panel_winning_persuaded value = var:kehillah_din_panel_$POSITION$_persuaded }
+	set_variable = { name = kehillah_din_panel_winning_exc value = var:kehillah_din_panel_$POSITION$_exc }
 }
 
 # Called after the panel screen is dismissed, before the next docket draw.
