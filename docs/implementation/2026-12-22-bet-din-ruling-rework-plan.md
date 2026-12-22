@@ -1,4 +1,4 @@
-**Status:** phases 1 to 4 built 2026-12-22, not yet live-tested; phases 5 and 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
+**Status:** phases 1 to 5 built 2026-12-22, not yet live-tested; phase 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
 (https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob), section "How a ruling succeeds", which Daniel approved on
 2026-12-22 together with fifteen cases (2, 7, 13, 14, 16, 18, 27, 28, 33, 44, 68, 69, 74, 100, 114). Supersedes the
 argument and citation rules in docs/spec/2026-11-23-bet-din-citation-strength-and-risk.md and the 2026-12-21 values in
@@ -99,6 +99,22 @@ The 31 Greatness is the design's "major" and is marked TUNE in `kehillah_bet_din
   judges was exceptional. Costs major prestige and the householders' opinion; greyed out without the prestige. AI
   leaders decide silently.
 - The Second Wife's ketubbah clause leaves the Bet Din for synods.
+
+**Built 2026-12-22.** Six ordinances, one each for cases 7, 15, 18, 28, 33 and 68 (case 15's Mikvah Penny was
+added with the eleven new cases): `common/modifiers/kehillah_ordinance_modifiers.txt`,
+`common/scripted_effects/kehillah_din_ordinance_effects.txt`. "Make this the rule of the town." is an option on each
+case's ruling event, offered when the doc's answer won with an exceptional argument on its side, and greyed out below
+150 prestige. It costs 150 prestige and -15 opinion (five years, decaying) from the leader's adult courtiers of his
+faith, lasts ten years, and a fourth replaces the oldest. Its yearly pillar changes run in
+`kehillah_quarterly_pillars_effect` (1 a quarter, minor). Departures:
+- The answer position is the doc's. Until phase 6 rewrites a case, its answer at that position may not be the one the
+  ordinance names.
+- "Households who bear the rule" are the leader's adult courtiers of his faith, not a named group.
+- The Ransom Limit's "a captive is harder to bring home" and The Water Levy's "neighbor cases come up less often" are
+  not built.
+
+Phase 3 fix, same day: a case's ruling event still nudges the tally by up to 8, so a strength now sets the tally far
+inside its band (weak -100, sound 45, strong 150).
 
 ## 6. The fifteen cases
 

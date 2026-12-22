@@ -461,13 +461,18 @@ kehillah_din_count_argument_panel_effect = {
 		kehillah_din_compare_argument_position_effect = { POSITION = 3 }
 		set_variable = { name = kehillah_bet_din_case$CASE$_direction value = var:kehillah_din_panel_winner }
 		kehillah_din_reward_seats_effect = yes
+		# For a local ordinance (kehillah_din_ordinance_offered_trigger): an exceptional argument on the winning side.
+		set_variable = { name = kehillah_din_ruling_exc value = 0 }
+		if = { limit = { var:kehillah_din_panel_winning_exc >= 1 } set_variable = { name = kehillah_din_ruling_exc value = 1 } }
 		# The strength of the ruling: how many judges on the winning side persuaded. Two or three is strong,
 		# one sound, none weak. The tally keeps the old tiers: great, good and poor.
 		# The facts of the case no longer move the tally (they did before 2026-12-22); kept for the record.
 		if = { limit = { exists = var:kehillah_din_case$CASE$_$FACT$ } set_variable = { name = kehillah_din_last_case_fact value = var:kehillah_din_case$CASE$_$FACT$ } }
-		set_variable = { name = kehillah_bet_din_tally value = 0 }
-		if = { limit = { var:kehillah_din_panel_winning_persuaded ?= 1 } set_variable = { name = kehillah_bet_din_tally value = kehillah_bet_din_tally_threshold_good } }
-		else_if = { limit = { var:kehillah_din_panel_winning_persuaded >= 2 } set_variable = { name = kehillah_bet_din_tally value = kehillah_bet_din_tally_threshold_great } }
+		# Each case's ruling event still nudges the tally by its facts (at most about 12 either way), so each
+		# strength sits far inside its band: weak -100, sound 45 (16 to 74), strong 150.
+		set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_weak }
+		if = { limit = { var:kehillah_din_panel_winning_persuaded ?= 1 } set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_sound } }
+		else_if = { limit = { var:kehillah_din_panel_winning_persuaded >= 2 } set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_strong } }
 	}
 	set_variable = { name = kehillah_din_panel_display_1_position value = involved_activity.var:kehillah_din_vote_1_position }
 	set_variable = { name = kehillah_din_panel_display_2_position value = involved_activity.var:kehillah_din_vote_2_position }
