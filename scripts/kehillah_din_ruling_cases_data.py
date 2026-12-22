@@ -27,10 +27,21 @@ CASES = [
     dict(
         n=18, file="events/kehillah_bet_din_stranger_aid_events.txt", base="018",
         title="The Aid Refused to a Stranger",
-        desc=("[kbd_litigant_a.GetFirstName], a poor traveler, asks for a meal and a bed. "
-              "[kbd_litigant_b.GetFirstName] keeps a fund for the poor “of this town”, as its donor wrote, and will "
-              "not open it. The general chest is empty until the new month, and the night is cold.\n\n"
-              "The court must decide who feeds the traveler tonight."),
+        # Casting (2026-12-22, the doc's Cast: line): the traveler is made for the case; Shimon, who keeps the
+        # fund, is someone here whose mother is living where there is one, and the line about her drops otherwise.
+        cast=["kehillah_din_cast_create_effect = { ROLE = a OTHER = b FEMALE = 0 AGE_MIN = 25 AGE_MAX = 50 }",
+              "kehillah_din_cast_match_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_cast_has_mother_trigger }"],
+        desc=[("scope:kbd_litigant_b = { kehillah_din_cast_has_mother_trigger = yes }",
+               "[kbd_litigant_a.GetFirstName], a poor traveler, asks for a meal and a bed. "
+               "[kbd_litigant_b.GetFirstName] keeps a fund for the poor “of this town”, as its donor wrote, and will "
+               "not open it. The general chest is empty until the new month, and the night is cold. "
+               "[kbd_litigant_b.GetFirstName]’s own mother is one of those the fund feeds.\n\n"
+               "The court must decide who feeds the traveler tonight."),
+              (None,
+               "[kbd_litigant_a.GetFirstName], a poor traveler, asks for a meal and a bed. "
+               "[kbd_litigant_b.GetFirstName] keeps a fund for the poor “of this town”, as its donor wrote, and will "
+               "not open it. The general chest is empty until the new month, and the night is cold.\n\n"
+               "The court must decide who feeds the traveler tonight.")],
         answers=[
             dict(line="“Open the fund tonight.”",
                  flavor="The traveler eats. The donor’s family says that it will not give again.",

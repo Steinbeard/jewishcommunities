@@ -314,26 +314,36 @@ kehillah_din_seat_reward_effect = {
 		limit = { exists = var:$JUDGE$ var:kehillah_din_vote_$SEAT$_success ?= 1 }
 		var:$JUDGE$ = { save_scope_as = kehillah_din_rewarded_judge }
 		save_scope_as = kehillah_din_reward_activity
-		if = {
-			limit = { var:kehillah_din_vote_$SEAT$_position ?= var:kehillah_din_panel_winner }
-			set_local_variable = { name = kehillah_din_reward_share value = 2 }
+		# 2026-12-22 (live test): the share is a saved value, not a local variable, which a tooltip could read
+		# before it was set; and the winner is asked only once it exists.
+		save_temporary_scope_value_as = {
+			name = kehillah_din_reward_share
+			value = {
+				value = 1
+				if = {
+					limit = { exists = var:kehillah_din_panel_winner var:kehillah_din_vote_$SEAT$_position ?= var:kehillah_din_panel_winner }
+					add = 1
+				}
+				if = {
+					limit = { var:kehillah_din_vote_$SEAT$_exceptional ?= 1 }
+					multiply = kehillah_din_exceptional_reward_factor
+				}
+			}
 		}
-		else = { set_local_variable = { name = kehillah_din_reward_share value = 1 } }
 		if = {
 			limit = { var:kehillah_din_vote_$SEAT$_exceptional ?= 1 }
-			set_local_variable = { name = kehillah_din_reward_share value = { value = local_var:kehillah_din_reward_share multiply = kehillah_din_exceptional_reward_factor } }
 			scope:kehillah_din_rewarded_judge = { random = { chance = kehillah_din_exceptional_idea_chance trigger_event = kehillah_spark.0005 } }
 		}
 		if = {
 			limit = { var:kehillah_din_vote_$SEAT$_style ?= flag:grounded }
-			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_traditional_stability multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_traditional_stability multiply = scope:kehillah_din_reward_share divide = 2 round = yes } }
 			var:kehillah_bet_din_convening_title.holder ?= {
 				kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = scope:kehillah_din_reward_amount }
 			}
 		}
 		else_if = {
 			limit = { var:kehillah_din_vote_$SEAT$_style ?= flag:innovative }
-			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_innovative_greatness multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_innovative_greatness multiply = scope:kehillah_din_reward_share divide = 2 round = yes } }
 			var:kehillah_bet_din_convening_title.holder ?= {
 				kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_din_reward_amount }
 			}
@@ -341,15 +351,15 @@ kehillah_din_seat_reward_effect = {
 		}
 		else_if = {
 			limit = { var:kehillah_din_vote_$SEAT$_style ?= flag:conciliatory }
-			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_lesser_greatness multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_lesser_greatness multiply = scope:kehillah_din_reward_share divide = 2 round = yes } }
 			var:kehillah_bet_din_convening_title.holder ?= {
 				kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_din_reward_amount }
 			}
-			scope:kehillah_din_rewarded_judge = { add_prestige = { value = kehillah_din_style_lesser_prestige multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			scope:kehillah_din_rewarded_judge = { add_prestige = { value = kehillah_din_style_lesser_prestige multiply = scope:kehillah_din_reward_share divide = 2 round = yes } }
 			if = {
 				limit = { exists = var:kehillah_din_vote_$SEAT$_cited }
 				if = {
-					limit = { local_var:kehillah_din_reward_share >= 2 }
+					limit = { scope:kehillah_din_reward_share >= 2 }
 					scope:kehillah_din_rewarded_judge = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = scope:kehillah_din_reward_activity.var:kehillah_din_vote_$SEAT$_cited AMOUNT = kehillah_din_lesser_reception } }
 				}
 				else = { scope:kehillah_din_rewarded_judge = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = scope:kehillah_din_reward_activity.var:kehillah_din_vote_$SEAT$_cited AMOUNT = kehillah_din_lesser_reception_half } } }
@@ -470,7 +480,7 @@ kehillah_din_count_argument_panel_effect = {
 		kehillah_din_ruling_quote_seat_effect = { SEAT = 1 }
 		# For a local ordinance (kehillah_din_ordinance_offered_trigger): an exceptional argument on the winning side.
 		set_variable = { name = kehillah_din_ruling_exc value = 0 }
-		if = { limit = { var:kehillah_din_panel_winning_exc >= 1 } set_variable = { name = kehillah_din_ruling_exc value = 1 } }
+		if = { limit = { exists = var:kehillah_din_panel_winning_exc var:kehillah_din_panel_winning_exc >= 1 } set_variable = { name = kehillah_din_ruling_exc value = 1 } }
 		# The strength of the ruling: how many judges on the winning side persuaded. Two or three is strong,
 		# one sound, none weak. The tally keeps the old tiers: great, good and poor.
 		# The facts of the case no longer move the tally (they did before 2026-12-22); kept for the record.
@@ -479,7 +489,7 @@ kehillah_din_count_argument_panel_effect = {
 		# strength sits far inside its band: weak -100, sound 45 (16 to 74), strong 150.
 		set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_weak }
 		if = { limit = { var:kehillah_din_panel_winning_persuaded ?= 1 } set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_sound } }
-		else_if = { limit = { var:kehillah_din_panel_winning_persuaded >= 2 } set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_strong } }
+		else_if = { limit = { exists = var:kehillah_din_panel_winning_persuaded var:kehillah_din_panel_winning_persuaded >= 2 } set_variable = { name = kehillah_bet_din_tally value = kehillah_din_tally_strong } }
 	}
 	set_variable = { name = kehillah_din_panel_display_1_position value = involved_activity.var:kehillah_din_vote_1_position }
 	set_variable = { name = kehillah_din_panel_display_2_position value = involved_activity.var:kehillah_din_vote_2_position }
@@ -715,6 +725,7 @@ kehillah_din_tier_tooltip_effect = {
 kehillah_din_ruling_quote_seat_effect = {
 	if = {
 		limit = {
+			exists = var:kehillah_din_panel_winner
 			var:kehillah_din_vote_$SEAT$_position ?= var:kehillah_din_panel_winner
 			var:kehillah_din_vote_$SEAT$_success ?= 1
 			exists = var:kehillah_din_vote_$SEAT$_style

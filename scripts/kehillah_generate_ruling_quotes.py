@@ -37,9 +37,9 @@ def main():
             for way, line in sorted(QUOTES[n][pos].items()):
                 key = f"kehillah_din_quote_{n}_{pos}_{way}"
                 cl += ["\ttext = {", "\t\ttrigger = {", "\t\t\tinvolved_activity ?= {",
-                       f"\t\t\t\tvar:kehillah_din_case = {n}", f"\t\t\t\tvar:kehillah_din_panel_winner = {pos}",
-                       "\t\t\t\tvar:kehillah_din_ruling_quote_talmud = 1",
-                       f"\t\t\t\tvar:kehillah_din_ruling_quote_style = flag:{STYLE[way]}", "\t\t\t}", "\t\t}",
+                       f"\t\t\t\tvar:kehillah_din_case = {n}", f"\t\t\t\tvar:kehillah_din_panel_winner ?= {pos}",
+                       "\t\t\t\tvar:kehillah_din_ruling_quote_talmud ?= 1",
+                       f"\t\t\t\tvar:kehillah_din_ruling_quote_style ?= flag:{STYLE[way]}", "\t\t\t}", "\t\t}",
                        f"\t\tlocalization_key = {key}", "\t}"]
                 loc.append(f' {key}:0 "\\n\\n#italic {esc(line)}#!"')
     for dom, (trad, inno) in GENERAL.items():
@@ -51,7 +51,7 @@ def main():
             styles = ["flag:grounded"] if way == "traditional" else ["flag:innovative", "flag:conciliatory"]
             cl += ["\ttext = {", "\t\ttrigger = {", "\t\t\tinvolved_activity ?= {"]
             cl += any_of([f"var:kehillah_din_case = {n}" for n in cases])
-            cl += any_of([f"var:kehillah_din_ruling_quote_style = {s}" for s in styles])
+            cl += any_of([f"var:kehillah_din_ruling_quote_style ?= {s}" for s in styles])
             cl += ["\t\t\t}", "\t\t}", f"\t\tlocalization_key = {key}", "\t}"]
             loc.append(f' {key}:0 "\\n\\n#italic {esc(line)}#!"')
     cl += ["\ttext = {", "\t\ttrigger = { always = yes }", "\t\tlocalization_key = kehillah_din_quote_none",
