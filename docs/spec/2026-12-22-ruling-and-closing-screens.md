@@ -4,6 +4,10 @@ Builds on `docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md`.
 
 # The ruling screen and the closing screen
 
+**To see them in the game** (samples, console only, no sitting needed): `event kehillah_din_argument_debug.10` shows layout A,
+`.11` B, `.12` C and `.13` the closing screen. `.20` to `.23` show the same with the longest ruling and a failed sitting.
+The first option goes on to the next one.
+
 ## What is wrong now
 
 The event's text area shows about 13 lines of 50 characters before it scrolls. The ruling on the Agunah
