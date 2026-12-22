@@ -1,4 +1,4 @@
-**Status:** phases 1 to 3 built 2026-12-22, not yet live-tested; phases 4 to 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
+**Status:** phases 1 to 4 built 2026-12-22, not yet live-tested; phases 5 and 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
 (https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob), section "How a ruling succeeds", which Daniel approved on
 2026-12-22 together with fifteen cases (2, 7, 13, 14, 16, 18, 27, 28, 33, 44, 68, 69, 74, 100, 114). Supersedes the
 argument and citation rules in docs/spec/2026-11-23-bet-din-citation-strength-and-risk.md and the 2026-12-21 values in
@@ -82,6 +82,13 @@ The facts of a case no longer move the tally. Departures:
 - Settled law: minor Stability; moderate if exceptional. Another reading: minor Greatness and a chance of inspiration;
   moderate if exceptional. Lesser book: major Greatness and prestige, +5 reception in the rite; a failure costs prestige.
 - Shown as sizes, never numbers (memory: pillar-changes-as-sizes).
+
+**Built 2026-12-22.** Rewards are paid when the court rules (`kehillah_din_seat_reward_effect`), not when a judge
+speaks, so the losing side can be paid half. Settled law: Stability 4 (minor); another reading: Greatness 4 and a 20%
+chance of inspiration; a lesser book: Greatness 31 (major), 100 prestige and +5 reception (+2 on the losing side),
+and -50 prestige if it fails. An exceptional argument pays three times as much (moderate) and has a 25% chance of
+inspiration (Daniel, 2026-12-22: a spark instead of the ruling being copied for other courts, which is dropped).
+The 31 Greatness is the design's "major" and is marked TUNE in `kehillah_bet_din_sources_values.txt`.
 
 ## 5. Local ordinances
 

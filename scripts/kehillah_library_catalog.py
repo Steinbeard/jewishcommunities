@@ -4028,6 +4028,10 @@ def write_citation_files(order, works):
                     "and whether the argument held ($RESULT$ = held, middling or failed).",
                     "add_activity_log_entry = {{ key = kehillah_din_cite_log_$RESULT$_{k} tags = {{ completed }} "
                     "show_in_conclusion = yes character = $JUDGE$ }}", citeable)
+    eff += dispatch("kehillah_din_lesser_reception_dispatch_effect",
+                    "Scope: the judge who cited it (his rite). A lesser book ($SOURCE$, a flag) that persuaded gains "
+                    "$AMOUNT$ reception (2026-12-22).",
+                    "kehillah_standing_add_reception_effect = {{ KEY = {k} AMOUNT = $AMOUNT$ }}", noncanon)
     eff += dispatch("kehillah_din_cite_host_standing_dispatch_effect",
                     "Scope: the convening community leader; records the host rite's actual standing "
                     "of $SOURCE$ for a citation slot ($SLOT$).",

@@ -277,8 +277,9 @@ kehillah_din_preview_conciliatory_success_effect = {
 }
 kehillah_din_preview_conciliatory_failure_effect = {}
 
-# Scope: the Bet Din activity; root the judge. What a style pays when its argument holds; also shown
-# in the option, under the successful outcome.
+# Scope: the Bet Din activity; root the judge. What each kind of argument pays when it holds, shown in
+# the citation option under that outcome. 2026-12-22 (the ruling rework, phase 4): paid when the court
+# rules (kehillah_din_seat_reward_effect), not when the judge speaks.
 kehillah_din_style_traditional_effect = {
 	var:kehillah_bet_din_convening_title.holder ?= {
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_din_style_traditional_stability }
@@ -296,19 +297,74 @@ kehillah_din_style_innovative_effect = {
 		}
 	}
 }
+# The conciliatory place holds the lesser book.
 kehillah_din_style_conciliatory_effect = {
-	var:kehillah_bet_din_litigant_a ?= {
-		add_opinion = { target = root modifier = grateful_opinion opinion = kehillah_din_style_conciliatory_opinion }
+	var:kehillah_bet_din_convening_title.holder ?= {
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_din_style_lesser_greatness }
 	}
-	var:kehillah_bet_din_litigant_b ?= {
-		add_opinion = { target = root modifier = grateful_opinion opinion = kehillah_din_style_conciliatory_opinion }
+	root = { add_prestige = kehillah_din_style_lesser_prestige }
+}
+
+# Scope: the activity, once the court has ruled (kehillah_din_count_argument_panel_effect). Pays each
+# judge whose argument persuaded: in full on the winning side, half on the losing side, where his
+# opinion is recorded (Eduyot 1:5). An exceptional argument pays the larger reward and may inspire him.
+# A lesser book that failed costs its judge prestige.
+kehillah_din_seat_reward_effect = {
+	if = {
+		limit = { exists = var:$JUDGE$ var:kehillah_din_vote_$SEAT$_success ?= 1 }
+		var:$JUDGE$ = { save_scope_as = kehillah_din_rewarded_judge }
+		save_scope_as = kehillah_din_reward_activity
+		if = {
+			limit = { var:kehillah_din_vote_$SEAT$_position ?= var:kehillah_din_panel_winner }
+			set_local_variable = { name = kehillah_din_reward_share value = 2 }
+		}
+		else = { set_local_variable = { name = kehillah_din_reward_share value = 1 } }
+		if = {
+			limit = { var:kehillah_din_vote_$SEAT$_exceptional ?= 1 }
+			set_local_variable = { name = kehillah_din_reward_share value = { value = local_var:kehillah_din_reward_share multiply = kehillah_din_exceptional_reward_factor } }
+			scope:kehillah_din_rewarded_judge = { random = { chance = kehillah_din_exceptional_idea_chance trigger_event = kehillah_spark.0005 } }
+		}
+		if = {
+			limit = { var:kehillah_din_vote_$SEAT$_style ?= flag:grounded }
+			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_traditional_stability multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			var:kehillah_bet_din_convening_title.holder ?= {
+				kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = scope:kehillah_din_reward_amount }
+			}
+		}
+		else_if = {
+			limit = { var:kehillah_din_vote_$SEAT$_style ?= flag:innovative }
+			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_innovative_greatness multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			var:kehillah_bet_din_convening_title.holder ?= {
+				kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_din_reward_amount }
+			}
+			scope:kehillah_din_rewarded_judge = { random = { chance = kehillah_din_style_innovative_idea_chance trigger_event = kehillah_spark.0005 } }
+		}
+		else_if = {
+			limit = { var:kehillah_din_vote_$SEAT$_style ?= flag:conciliatory }
+			save_temporary_scope_value_as = { name = kehillah_din_reward_amount value = { value = kehillah_din_style_lesser_greatness multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			var:kehillah_bet_din_convening_title.holder ?= {
+				kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_din_reward_amount }
+			}
+			scope:kehillah_din_rewarded_judge = { add_prestige = { value = kehillah_din_style_lesser_prestige multiply = local_var:kehillah_din_reward_share divide = 2 round = yes } }
+			if = {
+				limit = { exists = var:kehillah_din_vote_$SEAT$_cited }
+				if = {
+					limit = { local_var:kehillah_din_reward_share >= 2 }
+					scope:kehillah_din_rewarded_judge = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = scope:kehillah_din_reward_activity.var:kehillah_din_vote_$SEAT$_cited AMOUNT = kehillah_din_lesser_reception } }
+				}
+				else = { scope:kehillah_din_rewarded_judge = { kehillah_din_lesser_reception_dispatch_effect = { SOURCE = scope:kehillah_din_reward_activity.var:kehillah_din_vote_$SEAT$_cited AMOUNT = kehillah_din_lesser_reception_half } } }
+			}
+		}
+	}
+	else_if = {
+		limit = { exists = var:$JUDGE$ var:kehillah_din_vote_$SEAT$_success ?= 0 var:kehillah_din_vote_$SEAT$_style ?= flag:conciliatory }
+		var:$JUDGE$ = { add_prestige = kehillah_din_style_lesser_failure_prestige }
 	}
 }
-# Scope: the activity. The style the judge chose, when his argument has held.
-kehillah_din_style_reward_effect = {
-	if = { limit = { var:kehillah_din_argument_style ?= flag:grounded } kehillah_din_style_traditional_effect = yes }
-	else_if = { limit = { var:kehillah_din_argument_style ?= flag:innovative } kehillah_din_style_innovative_effect = yes }
-	else_if = { limit = { var:kehillah_din_argument_style ?= flag:conciliatory } kehillah_din_style_conciliatory_effect = yes }
+kehillah_din_reward_seats_effect = {
+	kehillah_din_seat_reward_effect = { SEAT = 1 JUDGE = kehillah_bet_din_av_beit_din }
+	kehillah_din_seat_reward_effect = { SEAT = 2 JUDGE = kehillah_bet_din_judge2 }
+	kehillah_din_seat_reward_effect = { SEAT = 3 JUDGE = kehillah_bet_din_judge3 }
 }
 
 # 2026-11-26: the roll used to set kehillah_din_argument_success and then read
@@ -324,13 +380,11 @@ kehillah_din_roll_argument_effect = {
 			0 = {
 				modifier = { add = var:kehillah_din_argument_final_exc }
 				kehillah_din_argument_outcome_effect = { SUCCESS = 1 RESULT = held }
-				kehillah_din_style_reward_effect = yes
 				kehillah_din_argument_store_seat_effect = { SUCCESS = 1 WEIGHT = exceptional EXC = 1 }
 			}
 			0 = {
 				modifier = { add = { value = var:kehillah_din_argument_final_chance subtract = var:kehillah_din_argument_final_exc min = 0 } }
 				kehillah_din_argument_outcome_effect = { SUCCESS = 1 RESULT = held }
-				kehillah_din_style_reward_effect = yes
 				kehillah_din_argument_store_seat_effect = { SUCCESS = 1 WEIGHT = held EXC = 0 }
 			}
 			0 = {
@@ -406,6 +460,7 @@ kehillah_din_count_argument_panel_effect = {
 		kehillah_din_compare_argument_position_effect = { POSITION = 2 }
 		kehillah_din_compare_argument_position_effect = { POSITION = 3 }
 		set_variable = { name = kehillah_bet_din_case$CASE$_direction value = var:kehillah_din_panel_winner }
+		kehillah_din_reward_seats_effect = yes
 		# The strength of the ruling: how many judges on the winning side persuaded. Two or three is strong,
 		# one sound, none weak. The tally keeps the old tiers: great, good and poor.
 		# The facts of the case no longer move the tally (they did before 2026-12-22); kept for the record.
