@@ -1,4 +1,4 @@
-**Status:** plan, not built (2026-12-22). The design is the shared Claude doc "Forty Bet Din cases"
+**Status:** phase 1 built 2026-12-22, not yet live-tested; phases 2 to 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
 (https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob), section "How a ruling succeeds", which Daniel approved on
 2026-12-22 together with fifteen cases (2, 7, 13, 14, 16, 18, 27, 28, 33, 44, 68, 69, 74, 100, 114). Supersedes the
 argument and citation rules in docs/spec/2026-11-23-bet-din-citation-strength-and-risk.md and the 2026-12-21 values in
@@ -20,6 +20,24 @@ numbers, and a commit.
 - Unpersuasive: the rest. The `random_list` in `kehillah_din_roll_argument_effect` gets these three weights; the middling
   branch becomes the exceptional one.
 - Retire the old strength-by-masters and reliability values (`kehillah_bet_din_sources_values.txt`) once nothing reads them.
+
+**Built 2026-12-22.** As planned, with three departures, each to be settled by a later phase:
+- The answer's skill still comes from its letter (a Diplomacy, b Learning, c Stewardship). Each case naming its
+  own skill comes with the fifteen cases (phase 6).
+- Commentaries still count only the strongest one a judge has read, by its catalog size: +1/+2/+3 towards a
+  ruling that holds, 0/+1/+2 towards an exceptional one. Stacking by standing needs the catalog generator, and
+  comes with the second screen (phase 2).
+- An exceptional ruling is stored as a persuasive vote (`kehillah_din_vote_<seat>_success = 1`) with
+  `kehillah_din_vote_<seat>_exceptional = 1` and a vote weight of 30 (a ruling that holds weighs 20). Its larger
+  reward, the copy for other courts and the docket point come with phases 3 and 4. The strength-by-masters
+  weight on votes is untouched until phase 3 replaces weighted votes with the majority.
+- The lay-judge penalty (benches) still applies to the chance.
+
+Test (Daniel, in game): `event kehillah_din_argument_debug.2` on a judge logs the chance before a source and,
+after the citation screen, each source's chance and exceptional share (`KEHILLAH_DIN_P1` in debug.log). In a
+sitting: the answer tooltip shows two outcomes and the skill line (Learning 10 = +13); the citation tooltip shows
+"An exceptional ruling", "The ruling holds" and "Unpersuasive ruling", adding to 100, with the book at +10 and
+each depth at +5; the judges' panel can read "argued it exceptionally"; error.log stays clean while hovering.
 
 ## 2. The second screen
 

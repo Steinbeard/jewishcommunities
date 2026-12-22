@@ -11,6 +11,8 @@ kehillah_din_choose_argument_effect = {
 		remove_variable = kehillah_din_vote_$SEAT$_cited
 		set_variable = { name = kehillah_din_vote_$SEAT$_success value = 0 }
 		set_variable = { name = kehillah_din_vote_$SEAT$_weight value = 0 }
+		set_variable = { name = kehillah_din_vote_$SEAT$_exceptional value = 0 }
+		set_variable = { name = kehillah_din_argument_final_exc value = 0 }
 		remove_variable = kehillah_din_argument_cited_work
 		remove_variable = kehillah_din_argument_cite_weight
 		remove_variable = kehillah_din_argument_style
@@ -46,18 +48,24 @@ kehillah_din_prepare_argument_citations_effect = {
 			set_variable = { name = kehillah_din_argument_grounded_chance value = var:kehillah_din_cite_grounded_reliability }
 			change_variable = { name = kehillah_din_argument_grounded_chance add = var:kehillah_din_argument_chance }
 			clamp_variable = { name = kehillah_din_argument_grounded_chance min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
+			set_variable = { name = kehillah_din_argument_grounded_chance_exc value = var:kehillah_din_cite_grounded_exceptional }
+			clamp_variable = { name = kehillah_din_argument_grounded_chance_exc min = 0 max = var:kehillah_din_argument_grounded_chance }
 		}
 		if = {
 			limit = { exists = var:kehillah_din_cite_innovative }
 			set_variable = { name = kehillah_din_argument_innovative_chance value = var:kehillah_din_cite_innovative_reliability }
 			change_variable = { name = kehillah_din_argument_innovative_chance add = var:kehillah_din_argument_chance }
 			clamp_variable = { name = kehillah_din_argument_innovative_chance min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
+			set_variable = { name = kehillah_din_argument_innovative_chance_exc value = var:kehillah_din_cite_innovative_exceptional }
+			clamp_variable = { name = kehillah_din_argument_innovative_chance_exc min = 0 max = var:kehillah_din_argument_innovative_chance }
 		}
 		if = {
 			limit = { exists = var:kehillah_din_cite_conciliatory }
 			set_variable = { name = kehillah_din_argument_conciliatory_chance value = var:kehillah_din_cite_conciliatory_reliability }
 			change_variable = { name = kehillah_din_argument_conciliatory_chance add = var:kehillah_din_argument_chance }
 			clamp_variable = { name = kehillah_din_argument_conciliatory_chance min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
+			set_variable = { name = kehillah_din_argument_conciliatory_chance_exc value = var:kehillah_din_cite_conciliatory_exceptional }
+			clamp_variable = { name = kehillah_din_argument_conciliatory_chance_exc min = 0 max = var:kehillah_din_argument_conciliatory_chance }
 		}
 	}
 	if = { limit = { exists = involved_activity.var:kehillah_din_argument_grounded_chance } set_variable = { name = kehillah_din_argument_grounded_display value = involved_activity.var:kehillah_din_argument_grounded_chance } }
@@ -68,6 +76,7 @@ kehillah_din_choose_argument_citation_effect = {
 	custom_tooltip = kehillah_din_cite_factor_$SLOT$_style_tt
 	involved_activity = {
 		set_variable = { name = kehillah_din_argument_final_chance value = var:kehillah_din_argument_$SLOT$_chance }
+		set_variable = { name = kehillah_din_argument_final_exc value = var:kehillah_din_argument_$SLOT$_chance_exc }
 		set_variable = { name = kehillah_din_argument_cited_work value = var:kehillah_din_cite_$SLOT$ }
 		set_variable = { name = kehillah_din_argument_cite_weight value = var:kehillah_din_cite_$SLOT$_strength }
 		change_variable = { name = kehillah_din_argument_cite_weight divide = kehillah_din_argument_citation_weight_divisor }
@@ -86,6 +95,9 @@ kehillah_din_choose_argument_citation_effect = {
 # kehillah_din_roll_argument_effect, on the same three values.
 # =====================================================================
 
+# 2026-12-22 (the ruling rework, phase 1): the answer screen shows the chance before any source, as
+# two outcomes. The citation screen adds the book and shows three: exceptional, holds, unpersuasive.
+# Each outcome lists only its own positive factors; nothing is shown as subtracted.
 # Scope: a judge, in an argument option of any case.
 kehillah_din_argument_preview_a_effect = {
 	show_as_tooltip = {
@@ -94,23 +106,14 @@ kehillah_din_argument_preview_a_effect = {
 			0 = {
 				desc = kehillah_din_outcome_held
 				modifier = { add = kehillah_din_argument_a_chance_value }
-				custom_tooltip = kehillah_din_f_base_45_tt
 				if = { limit = { kehillah_din_argument_diplomacy_points_value > 0 } custom_tooltip = kehillah_din_f_diplomacy_tt }
-				if = { limit = { has_trait = gregarious } custom_tooltip = kehillah_din_f_gregarious_tt }
-				if = { limit = { has_trait = just } custom_tooltip = kehillah_din_f_just_tt }
 				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
 				if = { limit = { kehillah_din_argument_a_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
-			}
-			0 = {
-				desc = kehillah_din_outcome_middling
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_a_chance_value multiply = kehillah_din_argument_middling_share round = yes } }
-				custom_tooltip = kehillah_din_outcome_middling_tt
+				custom_tooltip = kehillah_din_f_before_source_tt
 			}
 			0 = {
 				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_a_chance_value subtract = { value = 100 subtract = kehillah_din_argument_a_chance_value multiply = kehillah_din_argument_middling_share round = yes } } }
-				if = { limit = { kehillah_din_argument_diplomacy_points_value < 0 } custom_tooltip = kehillah_din_f_diplomacy_tt }
-				if = { limit = { has_trait = shy } custom_tooltip = kehillah_din_f_shy_tt }
+				modifier = { add = { value = 100 subtract = kehillah_din_argument_a_chance_value } }
 				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
 				if = { limit = { kehillah_din_argument_a_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
 				custom_tooltip = kehillah_din_outcome_failed_tt
@@ -125,24 +128,14 @@ kehillah_din_argument_preview_b_effect = {
 			0 = {
 				desc = kehillah_din_outcome_held
 				modifier = { add = kehillah_din_argument_b_chance_value }
-				custom_tooltip = kehillah_din_f_base_40_tt
 				if = { limit = { kehillah_din_argument_learning_points_value > 0 } custom_tooltip = kehillah_din_f_learning_tt }
-				if = { limit = { kehillah_din_topic_iyyun_value >= 1 } custom_tooltip = kehillah_din_f_iyyun_tt }
-				if = { limit = { has_trait = diligent } custom_tooltip = kehillah_din_f_diligent_tt }
 				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
 				if = { limit = { kehillah_din_argument_b_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
-			}
-			0 = {
-				desc = kehillah_din_outcome_middling
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_b_chance_value multiply = kehillah_din_argument_middling_share round = yes } }
-				custom_tooltip = kehillah_din_outcome_middling_tt
+				custom_tooltip = kehillah_din_f_before_source_tt
 			}
 			0 = {
 				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_b_chance_value subtract = { value = 100 subtract = kehillah_din_argument_b_chance_value multiply = kehillah_din_argument_middling_share round = yes } } }
-				if = { limit = { kehillah_din_argument_learning_points_value < 0 } custom_tooltip = kehillah_din_f_learning_tt }
-				if = { limit = { kehillah_din_topic_iyyun_value < 1 } custom_tooltip = kehillah_din_f_no_iyyun_tt }
-				if = { limit = { has_trait = lazy } custom_tooltip = kehillah_din_f_lazy_tt }
+				modifier = { add = { value = 100 subtract = kehillah_din_argument_b_chance_value } }
 				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
 				if = { limit = { kehillah_din_argument_b_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
 				custom_tooltip = kehillah_din_outcome_failed_tt
@@ -157,23 +150,14 @@ kehillah_din_argument_preview_c_effect = {
 			0 = {
 				desc = kehillah_din_outcome_held
 				modifier = { add = kehillah_din_argument_c_chance_value }
-				custom_tooltip = kehillah_din_f_base_45_tt
 				if = { limit = { kehillah_din_argument_stewardship_points_value > 0 } custom_tooltip = kehillah_din_f_stewardship_tt }
-				if = { limit = { has_trait = patient } custom_tooltip = kehillah_din_f_patient_tt }
-				if = { limit = { has_trait = just } custom_tooltip = kehillah_din_f_just_tt }
 				if = { limit = { kehillah_bet_din_prepared_bonus_value > 0 } custom_tooltip = kehillah_din_f_prepared_tt }
 				if = { limit = { kehillah_din_argument_c_uncapped_value > kehillah_din_argument_chance_ceiling } custom_tooltip = kehillah_din_f_ceiling_tt }
-			}
-			0 = {
-				desc = kehillah_din_outcome_middling
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_c_chance_value multiply = kehillah_din_argument_middling_share round = yes } }
-				custom_tooltip = kehillah_din_outcome_middling_tt
+				custom_tooltip = kehillah_din_f_before_source_tt
 			}
 			0 = {
 				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = kehillah_din_argument_c_chance_value subtract = { value = 100 subtract = kehillah_din_argument_c_chance_value multiply = kehillah_din_argument_middling_share round = yes } } }
-				if = { limit = { kehillah_din_argument_stewardship_points_value < 0 } custom_tooltip = kehillah_din_f_stewardship_tt }
-				if = { limit = { has_trait = impatient } custom_tooltip = kehillah_din_f_impatient_tt }
+				modifier = { add = { value = 100 subtract = kehillah_din_argument_c_chance_value } }
 				if = { limit = { has_variable = kehillah_bet_din_lay_seat } custom_tooltip = kehillah_din_f_lay_judge_tt }
 				if = { limit = { kehillah_din_argument_c_uncapped_value < kehillah_din_argument_chance_floor } custom_tooltip = kehillah_din_f_floor_tt }
 				custom_tooltip = kehillah_din_outcome_failed_tt
@@ -183,32 +167,34 @@ kehillah_din_argument_preview_c_effect = {
 }
 
 # Scope: the judge, in an option of the citation screen. $VAR$ is the activity's variable for the
-# chance, $SUCCESS$ and $FAILURE$ the effects that list the factors.
+# whole chance to persuade, $VAR$_exc the exceptional share of it; $SUCCESS$ and $FAILURE$ the
+# effects that list the factors.
 kehillah_din_citation_preview_effect = {
 	show_as_tooltip = {
 		random_list = {
 			desc = kehillah_din_odds_header
 			0 = {
+				desc = kehillah_din_outcome_exceptional
+				modifier = { add = involved_activity.var:$VAR$_exc }
+				custom_tooltip = $VAR$_exc_tt
+				custom_tooltip = kehillah_din_outcome_exceptional_tt
+			}
+			0 = {
 				desc = kehillah_din_outcome_held
-				modifier = { add = involved_activity.var:$VAR$ }
+				modifier = { add = { value = involved_activity.var:$VAR$ subtract = involved_activity.var:$VAR$_exc min = 0 } }
 				custom_tooltip = kehillah_din_f_argument_tt
 				$SUCCESS$ = yes
 			}
 			0 = {
-				desc = kehillah_din_outcome_middling
-				modifier = { add = { value = 100 subtract = involved_activity.var:$VAR$ multiply = kehillah_din_argument_middling_share round = yes } }
-				custom_tooltip = kehillah_din_outcome_middling_tt
-			}
-			0 = {
 				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = involved_activity.var:$VAR$ subtract = { value = 100 subtract = involved_activity.var:$VAR$ multiply = kehillah_din_argument_middling_share round = yes } } }
+				modifier = { add = { value = 100 subtract = involved_activity.var:$VAR$ } }
 				$FAILURE$ = yes
 				custom_tooltip = kehillah_din_outcome_failed_tt
 			}
 		}
 	}
 }
-# The same when he cites nothing.
+# The same when he cites nothing: no exceptional ruling.
 kehillah_din_uncited_preview_effect = {
 	show_as_tooltip = {
 		random_list = {
@@ -219,13 +205,8 @@ kehillah_din_uncited_preview_effect = {
 				custom_tooltip = kehillah_din_f_argument_tt
 			}
 			0 = {
-				desc = kehillah_din_outcome_middling
-				modifier = { add = { value = 100 subtract = involved_activity.var:kehillah_din_argument_chance multiply = kehillah_din_argument_middling_share round = yes } }
-				custom_tooltip = kehillah_din_outcome_middling_tt
-			}
-			0 = {
 				desc = kehillah_din_outcome_failed
-				modifier = { add = { value = 100 subtract = involved_activity.var:kehillah_din_argument_chance subtract = { value = 100 subtract = involved_activity.var:kehillah_din_argument_chance multiply = kehillah_din_argument_middling_share round = yes } } }
+				modifier = { add = { value = 100 subtract = involved_activity.var:kehillah_din_argument_chance } }
 				custom_tooltip = kehillah_din_f_uncited_tt
 				custom_tooltip = kehillah_din_outcome_failed_tt
 			}
@@ -265,7 +246,6 @@ kehillah_din_preview_grounded_success_effect = {
 		custom_tooltip = kehillah_din_f_pesak_tt
 	}
 	kehillah_din_preview_source_effect = { SLOT = grounded }
-	custom_tooltip = kehillah_din_f_traditional_tt
 	kehillah_din_preview_ceiling_effect = { SLOT = grounded }
 	involved_activity = { kehillah_din_style_traditional_effect = yes }
 }
@@ -357,31 +337,23 @@ kehillah_din_style_reward_effect = {
 kehillah_din_roll_argument_effect = {
 	involved_activity = {
 		hidden_effect = { random_list = {
+			# 2026-12-22: an exceptional ruling (was the middling argument). It persuades, with more weight.
 			0 = {
-				modifier = { add = var:kehillah_din_argument_final_chance }
+				modifier = { add = var:kehillah_din_argument_final_exc }
 				kehillah_din_argument_outcome_effect = { SUCCESS = 1 RESULT = held }
 				kehillah_din_style_reward_effect = yes
-				set_variable = {
-					name = kehillah_din_argument_weight
-					value = {
-						value = kehillah_din_argument_success_weight
-						if = { limit = { exists = var:kehillah_din_argument_cite_weight } add = var:kehillah_din_argument_cite_weight }
-					}
-				}
-				kehillah_din_argument_store_seat_effect = { SUCCESS = 1 WEIGHT = held }
-			}
-			# 2026-12-21: a middling argument. Half the weight, no credit for its source or its style.
-			0 = {
-				modifier = { add = { value = 100 subtract = var:kehillah_din_argument_final_chance multiply = kehillah_din_argument_middling_share round = yes } }
-				kehillah_din_argument_outcome_effect = { SUCCESS = 2 RESULT = middling }
-				set_variable = { name = kehillah_din_argument_weight value = kehillah_din_argument_middling_weight }
-				kehillah_din_argument_store_seat_effect = { SUCCESS = 2 WEIGHT = middling }
+				kehillah_din_argument_store_seat_effect = { SUCCESS = 1 WEIGHT = exceptional EXC = 1 }
 			}
 			0 = {
-				modifier = { add = { value = 100 subtract = var:kehillah_din_argument_final_chance subtract = { value = 100 subtract = var:kehillah_din_argument_final_chance multiply = kehillah_din_argument_middling_share round = yes } } }
+				modifier = { add = { value = var:kehillah_din_argument_final_chance subtract = var:kehillah_din_argument_final_exc min = 0 } }
+				kehillah_din_argument_outcome_effect = { SUCCESS = 1 RESULT = held }
+				kehillah_din_style_reward_effect = yes
+				kehillah_din_argument_store_seat_effect = { SUCCESS = 1 WEIGHT = held EXC = 0 }
+			}
+			0 = {
+				modifier = { add = { value = 100 subtract = var:kehillah_din_argument_final_chance } }
 				kehillah_din_argument_outcome_effect = { SUCCESS = 0 RESULT = failed }
-				set_variable = { name = kehillah_din_argument_weight value = kehillah_din_argument_failure_weight }
-				kehillah_din_argument_store_seat_effect = { SUCCESS = 0 WEIGHT = failed }
+				kehillah_din_argument_store_seat_effect = { SUCCESS = 0 WEIGHT = failed EXC = 0 }
 			}
 		} }
 		remove_variable = kehillah_din_argument_cite_weight
@@ -400,9 +372,9 @@ kehillah_din_argument_outcome_effect = {
 
 # Scope: activity. Stores this seat's vote without reading back the roll.
 kehillah_din_argument_store_seat_effect = {
-	if = { limit = { var:kehillah_din_argument_seat = 1 } kehillah_din_store_argument_vote_effect = { SEAT = 1 SUCCESS = $SUCCESS$ WEIGHT = $WEIGHT$ } }
-	if = { limit = { var:kehillah_din_argument_seat = 2 } kehillah_din_store_argument_vote_effect = { SEAT = 2 SUCCESS = $SUCCESS$ WEIGHT = $WEIGHT$ } }
-	if = { limit = { var:kehillah_din_argument_seat = 3 } kehillah_din_store_argument_vote_effect = { SEAT = 3 SUCCESS = $SUCCESS$ WEIGHT = $WEIGHT$ } }
+	if = { limit = { var:kehillah_din_argument_seat = 1 } kehillah_din_store_argument_vote_effect = { SEAT = 1 SUCCESS = $SUCCESS$ WEIGHT = $WEIGHT$ EXC = $EXC$ } }
+	if = { limit = { var:kehillah_din_argument_seat = 2 } kehillah_din_store_argument_vote_effect = { SEAT = 2 SUCCESS = $SUCCESS$ WEIGHT = $WEIGHT$ EXC = $EXC$ } }
+	if = { limit = { var:kehillah_din_argument_seat = 3 } kehillah_din_store_argument_vote_effect = { SEAT = 3 SUCCESS = $SUCCESS$ WEIGHT = $WEIGHT$ EXC = $EXC$ } }
 }
 
 # Scope: activity.
@@ -410,6 +382,7 @@ kehillah_din_store_argument_vote_effect = {
 	set_variable = { name = kehillah_din_vote_$SEAT$_chance value = var:kehillah_din_argument_final_chance }
 	set_variable = { name = kehillah_din_vote_$SEAT$_success value = $SUCCESS$ }
 	set_variable = { name = kehillah_din_vote_$SEAT$_weight value = kehillah_din_argument_$WEIGHT$_vote_weight_value }
+	set_variable = { name = kehillah_din_vote_$SEAT$_exceptional value = $EXC$ }
 	if = {
 		limit = { exists = var:kehillah_din_argument_cited_work }
 		set_variable = { name = kehillah_din_vote_$SEAT$_cited value = var:kehillah_din_argument_cited_work }

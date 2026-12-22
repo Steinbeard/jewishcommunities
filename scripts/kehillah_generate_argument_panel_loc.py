@@ -54,8 +54,8 @@ def source_loc(name, variable, original):
 def result_loc(name, variable):
     return f"""{name} = {{
 \ttype = character
+\ttext = {{ trigger = {{ involved_activity ?= {{ var:{variable.replace('_success', '_exceptional')} ?= 1 }} }} localization_key = kehillah_din_argument_exceptional }}
 \ttext = {{ trigger = {{ involved_activity ?= {{ var:{variable} ?= 1 }} }} localization_key = kehillah_din_argument_held }}
-\ttext = {{ trigger = {{ involved_activity ?= {{ var:{variable} ?= 2 }} }} localization_key = kehillah_din_argument_middling }}
 \ttext = {{ trigger = {{ always = yes }} localization_key = kehillah_din_argument_failed }}
 }}"""
 

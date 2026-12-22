@@ -1,44 +1,32 @@
 ﻿# Bet Din argument checks. These are percentages and are evaluated on the judge.
 # A source is chosen on the following screen; its bonus is added to the saved
 # uncited chance. Keep the values here in step with the scripted roll.
-# 2026-12-21 (Daniel: a judge with high Learning must not hold automatically).
-# Each skill gives 1 per point from 10, at most 10 either way (was 2, at most 20). The rest is the
-# judge's nature, his depth in the law of the case, and, once he cites, the source.
-kehillah_din_argument_skill_max = 10
-kehillah_din_argument_skill_max_neg = -10
-kehillah_din_argument_diplomacy_points_value = { value = diplomacy subtract = 10 min = kehillah_din_argument_skill_max_neg max = kehillah_din_argument_skill_max }
-kehillah_din_argument_learning_points_value = { value = learning subtract = 10 min = kehillah_din_argument_skill_max_neg max = kehillah_din_argument_skill_max }
-kehillah_din_argument_stewardship_points_value = { value = stewardship subtract = 10 min = kehillah_din_argument_skill_max_neg max = kehillah_din_argument_skill_max }
-kehillah_din_argument_chance_floor = 10
-kehillah_din_argument_chance_ceiling = 90
+# 2026-12-22 (Daniel, the ruling rework, phase 1; docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md):
+# no base and no traits. The answer's skill gives 1.25 a point, at most 50 (skill 40); the court's
+# preparation adds its points. The book cited, its depth and its commentaries are added on the citation
+# screen (kehillah_din_cite_measure_effect). Traits now only colour stress and AI choice.
+kehillah_din_argument_skill_per_point = 1.25
+kehillah_din_argument_skill_max = 50
+kehillah_din_argument_diplomacy_points_value = { value = diplomacy multiply = kehillah_din_argument_skill_per_point min = 0 max = kehillah_din_argument_skill_max round = yes }
+kehillah_din_argument_learning_points_value = { value = learning multiply = kehillah_din_argument_skill_per_point min = 0 max = kehillah_din_argument_skill_max round = yes }
+kehillah_din_argument_stewardship_points_value = { value = stewardship multiply = kehillah_din_argument_skill_per_point min = 0 max = kehillah_din_argument_skill_max round = yes }
+kehillah_din_argument_chance_floor = 5
+kehillah_din_argument_chance_ceiling = 95
 kehillah_din_argument_a_uncapped_value = {
-	value = 45
-	add = kehillah_din_argument_diplomacy_points_value
-	if = { limit = { has_trait = gregarious } add = 8 }
-	if = { limit = { has_trait = shy } add = -8 }
-	if = { limit = { has_trait = just } add = 5 }
+	value = kehillah_din_argument_diplomacy_points_value
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
 }
 kehillah_din_argument_a_chance_value = { value = kehillah_din_argument_a_uncapped_value min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
 kehillah_din_argument_b_uncapped_value = {
-	value = 40
-	add = kehillah_din_argument_learning_points_value
-	if = { limit = { has_trait = diligent } add = 8 }
-	if = { limit = { has_trait = lazy } add = -8 }
-	# 2026-12-21: his depth in Iyyun on the law of the case, in place of +6 at Talmudics 30.
-	add = { value = kehillah_din_topic_iyyun_value multiply = kehillah_din_argument_per_iyyun_depth }
+	value = kehillah_din_argument_learning_points_value
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
 }
 kehillah_din_argument_b_chance_value = { value = kehillah_din_argument_b_uncapped_value min = kehillah_din_argument_chance_floor max = kehillah_din_argument_chance_ceiling }
-kehillah_din_argument_per_iyyun_depth = 3
+kehillah_din_argument_per_iyyun_depth = 5
 kehillah_din_argument_c_uncapped_value = {
-	value = 45
-	add = kehillah_din_argument_stewardship_points_value
-	if = { limit = { has_trait = patient } add = 8 }
-	if = { limit = { has_trait = impatient } add = -8 }
-	if = { limit = { has_trait = just } add = 5 }
+	value = kehillah_din_argument_stewardship_points_value
 	add = kehillah_bet_din_prepared_bonus_value
 	add = kehillah_bet_din_lay_judge_penalty_value # 2026-11-25, kehillah_bet_din_benches_values.txt
 }
@@ -48,10 +36,13 @@ kehillah_din_argument_c_chance_value = { value = kehillah_din_argument_c_uncappe
 kehillah_din_argument_citation_weight_divisor = 5
 kehillah_din_argument_success_weight = 20
 kehillah_din_argument_failure_weight = 2
-# 2026-12-21: what does not hold is a middling argument four times in ten, and fails otherwise.
-kehillah_din_argument_middling_share = 0.4
-kehillah_din_argument_middling_weight = 10
-kehillah_din_argument_middling_vote_weight_value = { value = kehillah_din_argument_middling_weight }
+# 2026-12-22: an exceptional ruling (was the middling argument). It persuades, and weighs more than one
+# that only holds. Its chance is the cited book's depth and commentaries (kehillah_din_cite_measure_effect).
+kehillah_din_argument_exceptional_weight = 30
+kehillah_din_argument_exceptional_vote_weight_value = {
+	value = kehillah_din_argument_exceptional_weight
+	if = { limit = { exists = var:kehillah_din_argument_cite_weight } add = var:kehillah_din_argument_cite_weight }
+}
 # Scope: activity. A seat's stored vote weight (2026-11-26): a held argument
 # adds its citation's weight, a failed one carries the failure weight.
 kehillah_din_argument_held_vote_weight_value = {

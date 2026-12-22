@@ -64,18 +64,26 @@ kehillah_din_cite_measure_effect = {
 		kehillah_commentary_measure_effect = { BASE = scope:kehillah_din_cite_activity.var:kehillah_din_cite_$SLOT$ }
 		set_variable = { name = kehillah_din_show_$SLOT$_com_work value = var:kehillah_commentary_work }
 		set_variable = { name = kehillah_din_show_$SLOT$_com value = 0 }
-		if = { limit = { var:kehillah_commentary_size ?= 3 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_large } }
-		else_if = { limit = { var:kehillah_commentary_size ?= 2 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_medium } }
-		else_if = { limit = { var:kehillah_commentary_size ?= 1 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_small } }
+		set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = 0 }
+		if = { limit = { var:kehillah_commentary_size ?= 3 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_large } set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = kehillah_din_cite_exceptional_commentary_large } }
+		else_if = { limit = { var:kehillah_commentary_size ?= 2 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_medium } set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = kehillah_din_cite_exceptional_commentary_medium } }
+		else_if = { limit = { var:kehillah_commentary_size ?= 1 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_small } set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = kehillah_din_cite_exceptional_commentary_small } }
 		set_variable = { name = kehillah_din_show_$SLOT$_depth_points value = var:kehillah_din_show_$SLOT$_depth }
 		change_variable = { name = kehillah_din_show_$SLOT$_depth_points multiply = kehillah_din_cite_reliability_per_depth }
-		# The pick left the work's standing in the judge's rite on the judge.
-		set_variable = { name = kehillah_din_show_$SLOT$_book value = { value = var:kehillah_din_cite_$SLOT$_standing multiply = kehillah_din_cite_reliability_per_standing round = yes } }
+		# 2026-12-22: a book he has read adds the same, whatever its standing.
+		set_variable = { name = kehillah_din_show_$SLOT$_book value = kehillah_din_cite_reliability_book_read }
+		# The exceptional share: his depth again, and his commentary.
+		set_variable = { name = kehillah_din_show_$SLOT$_exc value = var:kehillah_din_show_$SLOT$_depth }
+		change_variable = { name = kehillah_din_show_$SLOT$_exc multiply = kehillah_din_cite_exceptional_per_depth }
+		change_variable = { name = kehillah_din_show_$SLOT$_exc add = var:kehillah_din_show_$SLOT$_com_exc }
 		scope:kehillah_din_cite_activity = {
 			set_variable = { name = kehillah_din_cite_$SLOT$_reliability value = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_book }
 			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_depth_points }
 			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_com }
 			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_style }
+			# 2026-12-22: the exceptional share is added to the whole chance to persuade, and kept apart.
+			set_variable = { name = kehillah_din_cite_$SLOT$_exceptional value = scope:kehillah_din_measuring_judge.var:kehillah_din_show_$SLOT$_exc }
+			change_variable = { name = kehillah_din_cite_$SLOT$_reliability add = var:kehillah_din_cite_$SLOT$_exceptional }
 		}
 	}
 	remove_variable = kehillah_din_cite_$SLOT$_standing
@@ -92,7 +100,7 @@ kehillah_din_measure_depth_grounded_effect = {
 		kehillah_din_find_code_effect = yes
 	}
 	else = { remove_variable = kehillah_din_show_by_code }
-	set_variable = { name = kehillah_din_show_grounded_style value = kehillah_din_cite_reliability_traditional }
+	set_variable = { name = kehillah_din_show_grounded_style value = 0 }
 }
 kehillah_din_measure_depth_innovative_effect = {
 	if = {
