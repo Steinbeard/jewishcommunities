@@ -72,7 +72,7 @@ CASE_TOPICS = {
     10: ("neighbours", "schools"),  # The Schoolroom Next Door
     11: ("kashrut", "trade"),  # The Butcher's Knife
     12: ("shabbat", "neighbours"),  # The Shabbat Passage
-    13: ("property", None),  # The Marked Purse
+    13: ("property", "oaths"),  # The Marked Purse
     14: ("kashrut", None),  # The Goose on the Driftwood
     15: ("niddah", "charity"),  # The Failing Mikvah
     16: ("inheritance", "maintenance"),  # The Brother and His Half-Sisters
@@ -87,12 +87,12 @@ CASE_TOPICS = {
     25: ("marriage", "loans"),  # The Wife's Property and the Creditor
     26: ("inheritance", "maintenance"),  # The Uncle Who Controls the Estate
     27: ("loans", "witnesses"),  # The Loan Written in Two Languages
-    28: ("taxes", "kingdom"),  # The Richest Man's Tax Exemption
+    28: ("taxes", "offices"),  # The Richest Man's Tax Exemption
     29: ("offices", None),  # The Election of the New Parnas
     30: ("wages", "schools"),  # The Scholar's Unpaid Salary
     31: ("synagogue", None),  # Two Congregations, One Synagogue
     32: ("charity", None),  # The Community That Refuses Its Refugees
-    33: ("neighbours", None),  # The Tanner and the Courtyard
+    33: ("neighbours", "damages"),  # The Tanner and the Courtyard
     34: ("kashrut", "damages"),  # The Rumor Against the Slaughterer
     35: ("inheritance", "witnesses"),  # The Estate's Hidden Vineyard
     36: ("inheritance", "maintenance"),  # The Poor Cousin's Maintenance
@@ -103,7 +103,7 @@ CASE_TOPICS = {
     41: ("neighbours", None),  # The Shared Well
     42: ("neighbours", None),  # The Smoke From the Bakery
     43: ("charity", "taxes"),  # The Poor Man's Wedding Contribution
-    44: ("prayer", None),  # The Reader's Disputed Accent
+    44: ("prayer", "schools"),  # The Reader's Disputed Accent
     45: ("taxes", None),  # The Physician's Tax Relief
     46: ("charity", None),  # The Restricted Relief Fund
     47: ("synagogue", "offices"),  # The Unauthorized Synagogue Sale
@@ -133,9 +133,9 @@ CASE_TOPICS = {
     71: ("kashrut", None),  # The Doubtful Fowl
     72: ("pesach", None),  # The Paschal Oven
     73: ("property", "scribal"),  # The Ownerless Prayer Book
-    74: ("scribal", "trade"),  # The Scribe's Incorrect Divine Name
-    75: ("charity", "festivals"),  # The Festival Charity Meal
-    76: ("fasts", None),  # The Conflicting Fast-Day Customs
+    74: ("scribal", "wages"),  # The Scribe's Incorrect Divine Name
+    75: ("festivals", "neighbours"),  # The Festival Charity Meal
+    76: ("fasts", "prayer"),  # The Conflicting Fast-Day Customs
     77: ("cherem", "procedure"),  # The Rav Who Issued a Private Ban
     78: ("charity", "oaths"),  # The Widow's Public Charity Pledge
     79: ("witnesses", None),  # The Witness Who Changed His Story
@@ -174,6 +174,9 @@ CASE_TOPICS = {
     112: ("damages", None),  # The Wounded Traveler
     113: ("kingdom", "procedure"),  # The Christian Court's Property Judgment
     114: ("converts", "marriage"),  # The Disputed Convert's Betrothal
+    115: ("tithes", "kashrut"),  # The Priest's Portion
+    116: ("impurity", "neighbours"),  # The Funeral Under the Priest's Window
+    117: ("lineage", "marriage"),  # The Priest's Bride
 }
 
 TOPIC_ORDERS = {t[0]: t[3] for t in TOPICS}

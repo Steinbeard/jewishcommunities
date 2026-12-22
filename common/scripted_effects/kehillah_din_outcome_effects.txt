@@ -1,0 +1,161 @@
+﻿# What a ruling does (2026-12-22, the Bet Din ruling rework, phase 6;
+# docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md).
+#
+# Each rewritten case's ruling event calls kehillah_din_ruling_close_effect, then its own
+# kehillah_din_case<N>_outcome_effect, built from these. Scope: the ruling event's root, the presiding
+# judge, with involved_activity. "You" in the doc's gain and cost tables is this character.
+#
+# The strength of the ruling scales them (the doc's "How a ruling succeeds"): a strong ruling gives the
+# gain in full and half the cost; a sound one both in full; a weak one the cost in full and half the gain.
+# Opinions are not scaled.
+#
+# SIZE is minor, medium or major (vanilla's minor_piety_value and the like; for a pillar,
+# kehillah_din_out_pillar_<size>, inside the pillar bands of the same names).
+
+kehillah_din_ruling_close_effect = {
+	if = {
+		limit = { involved_activity.var:kehillah_bet_din_tally >= kehillah_bet_din_tally_threshold_great }
+		kehillah_bet_din_record_case_result_effect = { SCORE = 2 CASE = $CASE$ TIER = great TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = 3 }
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_bet_din_tally >= kehillah_bet_din_tally_threshold_good }
+		kehillah_bet_din_record_case_result_effect = { SCORE = 1 CASE = $CASE$ TIER = good TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		kehillah_bet_din_reward_judges_for_ruling_effect = { XP = 1 }
+	}
+	else = {
+		kehillah_bet_din_record_case_result_effect = { SCORE = -1 CASE = $CASE$ TIER = poor TARGET = involved_activity.var:kehillah_bet_din_litigant_a }
+		# A weak ruling: the parties think worse of the court.
+		scope:kbd_litigant_a ?= { add_opinion = { target = root modifier = kehillah_din_weak_ruling_opinion } }
+		scope:kbd_litigant_b ?= { add_opinion = { target = root modifier = kehillah_din_weak_ruling_opinion } }
+	}
+}
+
+# One line on the closing option saying how strong the ruling was and what that does.
+kehillah_din_ruling_strength_tt_effect = {
+	if = {
+		limit = { exists = involved_activity.var:kehillah_din_panel_winning_persuaded involved_activity.var:kehillah_din_panel_winning_persuaded >= 2 }
+		custom_tooltip = kehillah_din_strength_strong_tt
+	}
+	else_if = {
+		limit = { involved_activity.var:kehillah_din_panel_winning_persuaded ?= 1 }
+		custom_tooltip = kehillah_din_strength_sound_tt
+	}
+	else = {
+		custom_tooltip = kehillah_din_strength_weak_tt
+	}
+}
+
+kehillah_din_gain_pillar_effect = {
+	save_temporary_scope_value_as = { name = kbd_out_amount value = { value = kehillah_din_out_pillar_$SIZE$ multiply = kehillah_din_out_gain_factor } }
+	kehillah_bet_din_pillar_size_tt_effect = { PILLAR = $PILLAR$ AMOUNT = scope:kbd_out_amount }
+	hidden_effect = {
+		involved_activity.var:kehillah_bet_din_convening_title ?= { change_variable = { name = kehillah_var_$PILLAR$ add = scope:kbd_out_amount } }
+	}
+}
+kehillah_din_cost_pillar_effect = {
+	save_temporary_scope_value_as = { name = kbd_out_amount value = { value = kehillah_din_out_pillar_$SIZE$ multiply = kehillah_din_out_cost_factor multiply = -1 } }
+	kehillah_bet_din_pillar_size_tt_effect = { PILLAR = $PILLAR$ AMOUNT = scope:kbd_out_amount }
+	hidden_effect = {
+		involved_activity.var:kehillah_bet_din_convening_title ?= { change_variable = { name = kehillah_var_$PILLAR$ add = scope:kbd_out_amount } }
+	}
+}
+
+kehillah_din_gain_piety_effect = {
+	add_piety = { value = $SIZE$_piety_value multiply = kehillah_din_out_gain_factor }
+}
+kehillah_din_cost_piety_effect = {
+	add_piety = { value = $SIZE$_piety_value multiply = kehillah_din_out_cost_factor multiply = -1 }
+}
+kehillah_din_gain_prestige_effect = {
+	add_prestige = { value = $SIZE$_prestige_value multiply = kehillah_din_out_gain_factor }
+}
+kehillah_din_cost_prestige_effect = {
+	add_prestige = { value = $SIZE$_prestige_value multiply = kehillah_din_out_cost_factor multiply = -1 }
+}
+# Gold from your own purse or from the community's chest, which you keep.
+kehillah_din_cost_gold_effect = {
+	remove_short_term_gold = { value = $SIZE$_gold_value multiply = kehillah_din_out_cost_factor }
+}
+kehillah_din_gain_gold_effect = {
+	add_gold = { value = $SIZE$_gold_value multiply = kehillah_din_out_gain_factor }
+}
+
+# WHO is a scope, such as scope:kbd_litigant_a. Nothing happens if it does not exist.
+kehillah_din_gain_opinion_effect = {
+	$WHO$ ?= { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
+}
+kehillah_din_cost_opinion_effect = {
+	$WHO$ ?= { add_opinion = { target = root modifier = kehillah_din_ruling_resentful_opinion } }
+}
+# A little: for "both men resent you a little".
+kehillah_din_cost_opinion_small_effect = {
+	$WHO$ ?= { add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion } }
+}
+# Shamed before everyone: prestige lost by WHO, and his resentment.
+kehillah_din_cost_shame_effect = {
+	$WHO$ ?= {
+		add_prestige = { value = minor_prestige_value multiply = -1 }
+		add_opinion = { target = root modifier = kehillah_din_ruling_shamed_opinion }
+	}
+}
+# WHO's household is poorer.
+kehillah_din_cost_household_effect = {
+	$WHO$ ?= { remove_short_term_gold = minor_gold_value }
+}
+
+# Strict judges: the zealous adults of your faith at your court.
+kehillah_din_gain_strict_effect = {
+	custom_tooltip = kehillah_din_strict_approve_tt
+	hidden_effect = {
+		every_courtier = {
+			limit = { is_adult = yes faith = root.faith has_trait = zealous }
+			add_opinion = { target = root modifier = kehillah_din_strict_approve_opinion }
+		}
+	}
+}
+kehillah_din_cost_strict_effect = {
+	custom_tooltip = kehillah_din_strict_disapprove_tt
+	hidden_effect = {
+		every_courtier = {
+			limit = { is_adult = yes faith = root.faith has_trait = zealous }
+			add_opinion = { target = root modifier = kehillah_din_strict_disapprove_opinion }
+		}
+	}
+}
+
+# The host ruler, your liege.
+kehillah_din_gain_lord_effect = {
+	if = {
+		limit = { exists = liege NOT = { liege = this } }
+		liege = { add_opinion = { target = root modifier = kehillah_din_lord_pleased_opinion } }
+	}
+}
+kehillah_din_cost_lord_effect = {
+	if = {
+		limit = { exists = liege NOT = { liege = this } }
+		liege = { add_opinion = { target = root modifier = kehillah_din_lord_displeased_opinion } }
+	}
+}
+
+# A group named in the doc ("the women of the community", "the refugees", "the elders"): your adult
+# courtiers of your faith who match LIMIT (always = yes for all), with a line naming them. TEXT is the
+# group's loc key stem: kehillah_din_group_<TEXT>_gain_tt / _cost_tt.
+kehillah_din_gain_group_effect = {
+	custom_tooltip = kehillah_din_group_$TEXT$_gain_tt
+	hidden_effect = {
+		every_courtier = {
+			limit = { is_adult = yes faith = root.faith $LIMIT$ }
+			add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion }
+		}
+	}
+}
+kehillah_din_cost_group_effect = {
+	custom_tooltip = kehillah_din_group_$TEXT$_cost_tt
+	hidden_effect = {
+		every_courtier = {
+			limit = { is_adult = yes faith = root.faith $LIMIT$ }
+			add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion }
+		}
+	}
+}

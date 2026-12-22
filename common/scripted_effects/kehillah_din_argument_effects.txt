@@ -461,6 +461,13 @@ kehillah_din_count_argument_panel_effect = {
 		kehillah_din_compare_argument_position_effect = { POSITION = 3 }
 		set_variable = { name = kehillah_bet_din_case$CASE$_direction value = var:kehillah_din_panel_winner }
 		kehillah_din_reward_seats_effect = yes
+		# 2026-12-22 (phase 6): the line the result screen quotes (KehillahDinRulingQuote): the first judge on
+		# the winning side who persuaded, his way of reading, and whether he cited a volume of the Talmud.
+		remove_variable = kehillah_din_ruling_quote_style
+		set_variable = { name = kehillah_din_ruling_quote_talmud value = 0 }
+		kehillah_din_ruling_quote_seat_effect = { SEAT = 3 }
+		kehillah_din_ruling_quote_seat_effect = { SEAT = 2 }
+		kehillah_din_ruling_quote_seat_effect = { SEAT = 1 }
 		# For a local ordinance (kehillah_din_ordinance_offered_trigger): an exceptional argument on the winning side.
 		set_variable = { name = kehillah_din_ruling_exc value = 0 }
 		if = { limit = { var:kehillah_din_panel_winning_exc >= 1 } set_variable = { name = kehillah_din_ruling_exc value = 1 } }
@@ -704,3 +711,28 @@ kehillah_din_tier_tooltip_effect = {
 	else = { kehillah_din_tier_line_effect = { TIER = poor PILLAR = greatness AMOUNT = $POOR$ } }
 }
 
+# 2026-12-22 (phase 6). Scope: the activity. Called for seats 3, 2, 1, so seat 1 wins when several persuaded.
+kehillah_din_ruling_quote_seat_effect = {
+	if = {
+		limit = {
+			var:kehillah_din_vote_$SEAT$_position ?= var:kehillah_din_panel_winner
+			var:kehillah_din_vote_$SEAT$_success ?= 1
+			exists = var:kehillah_din_vote_$SEAT$_style
+		}
+		set_variable = { name = kehillah_din_ruling_quote_style value = var:kehillah_din_vote_$SEAT$_style }
+		set_variable = { name = kehillah_din_ruling_quote_talmud value = 0 }
+		if = {
+			limit = {
+				OR = {
+					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_zeraim
+					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_moed
+					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_nashim
+					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_nezikin
+					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_kodashim
+					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_tahorot
+				}
+			}
+			set_variable = { name = kehillah_din_ruling_quote_talmud value = 1 }
+		}
+	}
+}

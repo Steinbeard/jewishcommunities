@@ -1,0 +1,283 @@
+"""Rewrite the doc's Bet Din cases in the game (2026-12-22, the ruling rework, phase 6).
+
+Run from the mod root: python scripts/kehillah_generate_ruling_cases.py
+
+The cases are kept in scripts/kehillah_din_ruling_cases_data*.py (CASES, a list of dicts; see
+kehillah_din_ruling_cases_data.py for the fields), written from the "Forty Bet Din cases" doc. For each case
+this rewrites, in the case's own events file:
+  base+1, +2, +3  (the presiding judge, the second and the third): desc and the three answers; trigger,
+                  immediate, portraits and after are kept.
+  base+4          (the ruling): everything but its trigger and title.
+  base+5          (the citation screen) is not touched.
+It writes every case's text to localization/english/kehillah_din_ruling_cases_l_english.yml (removing the
+same keys from the other English files) and the gains and costs to
+common/scripted_effects/kehillah_din_ruling_cases_generated_effects.txt.
+"""
+import importlib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+LETTER = {"diplomacy": "a", "learning": "b", "stewardship": "c"}
+POS_KEY = {1: "a", 2: "b", 3: "c"}
+TRAITS = {
+    "ambitious", "arrogant", "brave", "callous", "calm", "compassionate", "content", "craven", "cynical",
+    "diligent", "forgiving", "generous", "greedy", "gregarious", "honest", "humble", "impatient", "just",
+    "lazy", "paranoid", "patient", "shy", "stubborn", "temperate", "trusting", "vengeful", "wrathful", "zealous",
+    "deceitful", "sadistic", "fickle", "gluttonous", "chaste", "lustful",
+}
+
+
+def load_cases():
+    cases = []
+    for p in sorted((ROOT / "scripts").glob("kehillah_din_ruling_cases_data*.py")):
+        mod = importlib.import_module(p.stem)
+        cases += mod.CASES
+    seen = set()
+    for c in cases:
+        assert c["n"] not in seen, f"case {c['n']} twice"
+        seen.add(c["n"])
+        assert len(c["answers"]) == 3, c["n"]
+        for a in c["answers"]:
+            assert a["skill"] in LETTER, (c["n"], a["skill"])
+            for t in a.get("plus", []) + a.get("minus", []):
+                assert t in TRAITS, (c["n"], t)
+    return cases
+
+
+def block(s, start):
+    i = s.index("{", start)
+    d = 0
+    for j in range(i, len(s)):
+        if s[j] == "{":
+            d += 1
+        elif s[j] == "}":
+            d -= 1
+            if d == 0:
+                return i, j + 1
+    raise ValueError("unbalanced")
+
+
+def event_span(s, eid):
+    m = re.search(r"^" + re.escape(eid) + r" = \{", s, re.M)
+    if not m:
+        raise KeyError(eid)
+    _a, b = block(s, m.start())
+    return m.start(), b
+
+
+def field_span(body, name):
+    """The span of a top-level field (one tab deep) of an event body, value included."""
+    m = re.search(r"\n\t" + name + r" = ", body)
+    if not m:
+        return None
+    if body[m.end()] == "{":
+        _a, b = block(body, m.end())
+        return m.start() + 1, b
+    return m.start() + 1, body.index("\n", m.end())
+
+
+def drop_fields(body, names):
+    """Remove every top-level field of these names, with the comment lines right above each."""
+    for name in names:
+        while True:
+            sp = field_span(body, name)
+            if not sp:
+                break
+            a, b = sp
+            lines = body[:a].split("\n")  # the last item is the field's own indent
+            indent = lines.pop()
+            while lines and lines[-1].strip().startswith("#"):
+                lines.pop()
+            end = b + 1 if body[b:b + 1] == "\n" else b
+            body = "\n".join(lines) + "\n" + body[end:]
+    return body
+
+
+def insert_before_close(body, text):
+    k = body.rstrip().rfind("}")
+    return body[:k] + text + body[k:]
+
+
+def ev(c, k):
+    return f"kehillah_bet_din.{c['base']}{k}"
+
+
+def answer_options(c, seat):
+    b1 = ev(c, 1)
+    out = []
+    for pos, a in enumerate(c["answers"], 1):
+        L = LETTER[a["skill"]]
+        lines = ["\toption = {", f"\t\tname = {b1}.{POS_KEY[pos]}", f"\t\tflavor = {b1}.{POS_KEY[pos]}.flavor",
+                 f"\t\tkehillah_din_choose_argument_effect = {{ SEAT = {seat} POSITION = {pos} LETTER = {L} }}"]
+        if a.get("minus"):
+            lines.append("\t\tstress_impact = { " + " ".join(f"{t} = minor_stress_impact_gain" for t in a["minus"]) + " }")
+        lines.append(f"\t\tkehillah_din_argument_preview_{L}_effect = yes")
+        ai = ["\t\tai_chance = {", "\t\t\tbase = 30"]
+        for t in a.get("plus", []):
+            ai.append(f"\t\t\tmodifier = {{ add = 20 has_trait = {t} }}")
+        for t in a.get("minus", []):
+            ai.append(f"\t\t\tmodifier = {{ factor = 0.25 has_trait = {t} }}")
+        ai.append("\t\t}")
+        lines += ai + ["\t}"]
+        out.append("\n".join(lines))
+    return "\n".join(out) + "\n"
+
+
+def answer_desc(c, k):
+    n = c["n"]
+    if k == 1:
+        return f"\tdesc = {{ desc = {ev(c, 1)}.desc desc = kehillah_din_bench_desc }}\n"
+    tri = "\n".join(
+        f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }} desc = kehillah_din_proposed_{n}_{p} }}"
+        for p in (1, 2, 3))
+    return (f"\tdesc = {{\n\t\tdesc = {ev(c, 1)}.desc\n\t\tfirst_valid = {{\n{tri}\n\t\t\tdesc = kehillah_din_proposed_none\n"
+            f"\t\t}}\n\t\tdesc = kehillah_din_third_desc\n\t}}\n")
+
+
+def rewrite_answer_event(s, c, k):
+    a, b = event_span(s, ev(c, k))
+    body = s[a:b]
+    body = drop_fields(body, ["option", "desc"])
+    # put the new desc after the title, the options before after (or at the end)
+    t = field_span(body, "title")
+    body = body[:t[1] + 1] + answer_desc(c, k) + body[t[1] + 1:]
+    af = field_span(body, "after")
+    opts = answer_options(c, k)
+    if af:
+        body = body[:af[0]] + opts + body[af[0]:]
+    else:
+        body = insert_before_close(body, opts)
+    return s[:a] + body + s[b:]
+
+
+def ruling_event(c, old_body):
+    n = c["n"]
+    trig = old_body[slice(*field_span(old_body, "trigger"))]
+    title = old_body[slice(*field_span(old_body, "title"))]
+    out = [f"{ev(c, 4)} = {{", "\ttype = character_event", f"\t{title.strip()}", "\tdesc = {",
+           "\t\tdesc = kehillah_din_argument_panel_lead", "\t\tfirst_valid = {"]
+    for p in (1, 2):
+        out.append(f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }} desc = {ev(c, 4)}.outcome_{p} }}")
+    out += [f"\t\t\tdesc = {ev(c, 4)}.outcome_3", "\t\t}", "\t\tdesc = kehillah_din_argument_panel_votes", "\t}",
+            "\ttheme = faith",
+            "\tleft_portrait = { character = root animation = thinking }",
+            "\tright_portrait = { character = scope:kbd_litigant_a animation = worry }",
+            "\tlower_right_portrait = { character = scope:kbd_litigant_b animation = disapproval }",
+            f"\t{trig.strip()}",
+            "\timmediate = {",
+            "\t\tinvolved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }",
+            "\t\tinvolved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }",
+            "\t\t# Hidden: the \"has happened\" list of an immediate block is built before the block runs.",
+            "\t\thidden_effect = {",
+            f"\t\t\tkehillah_din_count_argument_panel_effect = {{ CASE = {n} FACT = none }}",
+            f"\t\t\tkehillah_din_ruling_close_effect = {{ CASE = {n} }}",
+            f"\t\t\tkehillah_din_case{n}_outcome_effect = yes",
+            "\t\t}", "\t}",
+            "\toption = {", "\t\tname = kehillah_din_record",
+            "\t\tkehillah_din_ruling_strength_tt_effect = yes",
+            f"\t\tshow_as_tooltip = {{ kehillah_din_case{n}_outcome_effect = yes }}",
+            "\t\tai_chance = { base = 30 }", "\t}"]
+    o = c.get("ordinance")
+    if o:
+        out += [f"\t# A local ordinance, after an exceptional ruling for answer {o['pos']} (phase 5).",
+                "\toption = {", "\t\tname = kehillah_din_ordinance_option", "\t\ttrigger = {",
+                f"\t\t\tkehillah_din_ordinance_offered_trigger = {{ CASE = {n} POSITION = {o['pos']} }}",
+                "\t\t\tcustom_description = { text = kehillah_din_ordinance_cannot_pay_tt prestige >= kehillah_din_ordinance_prestige_cost }",
+                "\t\t}",
+                f"\t\tshow_as_unavailable = {{ kehillah_din_ordinance_offered_trigger = {{ CASE = {n} POSITION = {o['pos']} }} }}",
+                f"\t\tkehillah_din_ordinance_make_effect = {{ KEY = {o['key']} }}",
+                "\t\tai_chance = { base = 20 }", "\t}"]
+    out += ["\tafter = { kehillah_din_clear_argument_case_effect = yes kehillah_bet_din_advance_docket_effect = yes }", "}"]
+    return "\n".join(out)
+
+
+def outcome_effects(cases):
+    out = ["# Generated by scripts/kehillah_generate_ruling_cases.py from scripts/kehillah_din_ruling_cases_data*.py.",
+           "# What each rewritten case's ruling does (2026-12-22, phase 6). Scope: the presiding judge.", ""]
+    for c in cases:
+        n = c["n"]
+        out.append(f"# {n}. {c['title']}")
+        out.append(f"kehillah_din_case{n}_outcome_effect = {{")
+        for p, a in enumerate(c["answers"], 1):
+            kw = "if" if p == 1 else "else_if"
+            if p == 3:
+                out.append("\telse = {")
+            else:
+                out.append(f"\t{kw} = {{")
+                out.append(f"\t\tlimit = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }}")
+            for line in a.get("gain", []) + a.get("cost", []):
+                out.append("\t\t" + line)
+            out.append("\t}")
+        out.append("}")
+        out.append("")
+    return "\n".join(out)
+
+
+def esc(t):
+    return t.replace('"', '\\"').replace("\n", "\\n")
+
+
+def loc_lines(c):
+    n = c["n"]
+    b1, b4 = ev(c, 1), ev(c, 4)
+    L = {f"{b1}.t": c["title"], f"{b1}.desc": c["desc"]}
+    for p, a in enumerate(c["answers"], 1):
+        k = POS_KEY[p]
+        L[f"{b1}.{k}"] = a["line"]
+        L[f"{b1}.{k}.flavor"] = a["flavor"]
+        L[f"{b4}.outcome_{p}"] = a["outcome"]
+        L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"
+    L.update(c.get("loc", {}))
+    return L
+
+
+def main():
+    cases = load_cases()
+    by_file = {}
+    for c in cases:
+        by_file.setdefault(c["file"], []).append(c)
+    for f, cs in by_file.items():
+        p = ROOT / f
+        s = p.read_text(encoding="utf-8-sig")
+        crlf = "\r\n" in s
+        s = s.replace("\r\n", "\n")
+        for c in cs:
+            for k in (1, 2, 3):
+                s = rewrite_answer_event(s, c, k)
+            a, b = event_span(s, ev(c, 4))
+            s = s[:a] + ruling_event(c, s[a:b]) + s[b:]
+        if crlf:
+            s = s.replace("\n", "\r\n")
+        p.write_text("\ufeff" + s if not s.startswith("\ufeff") else s, encoding="utf-8")
+    (ROOT / "common/scripted_effects/kehillah_din_ruling_cases_generated_effects.txt").write_text(
+        "\ufeff" + outcome_effects(cases), encoding="utf-8")
+    # text
+    allloc = {}
+    for c in cases:
+        allloc.update(loc_lines(c))
+    keys = set(allloc)
+    locdir = ROOT / "localization/english"
+    target = locdir / "kehillah_din_ruling_cases_l_english.yml"
+    for y in locdir.glob("*.yml"):
+        if y == target:
+            continue
+        t = y.read_text(encoding="utf-8-sig")
+        lines = t.split("\n")
+        kept = [ln for ln in lines if not (re.match(r"^ ([\w.]+):\d* ", ln) and re.match(r"^ ([\w.]+):", ln).group(1) in keys)]
+        if len(kept) != len(lines):
+            y.write_text("\n".join(kept), encoding="utf-8-sig")
+    out = ["l_english:", " # Generated by scripts/kehillah_generate_ruling_cases.py from scripts/kehillah_din_ruling_cases_data*.py."]
+    for c in cases:
+        out.append(f" # {c['n']}. {c['title']}")
+        for k, v in loc_lines(c).items():
+            out.append(f' {k}:0 "{esc(v)}"')
+    target.write_text("\n".join(out) + "\n", encoding="utf-8-sig")
+    print(f"{len(cases)} cases")
+
+
+if __name__ == "__main__":
+    main()
