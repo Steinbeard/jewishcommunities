@@ -1,4 +1,4 @@
-**Status:** phase 1 built 2026-12-22, not yet live-tested; phases 2 to 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
+**Status:** phases 1 and 2 built 2026-12-22, not yet live-tested; phases 3 to 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
 (https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob), section "How a ruling succeeds", which Daniel approved on
 2026-12-22 together with fifteen cases (2, 7, 13, 14, 16, 18, 27, 28, 33, 44, 68, 69, 74, 100, 114). Supersedes the
 argument and citation rules in docs/spec/2026-11-23-bet-din-citation-strength-and-risk.md and the 2026-12-21 values in
@@ -48,6 +48,15 @@ each depth at +5; the judges' panel can read "argued it exceptionally"; error.lo
   (standing 3 or less) never appear.
 - Talmud parts count as books by order; the deepest covering part counts. Tooltips: one outcome line and three chance
   bullets, each with its own positive factors (memory: action-tooltip-format).
+
+**Built 2026-12-22.** In the generator (`scripts/kehillah_library_catalog.py`: the pick, `way_pick_lines`, the code
+depth) and the hand-written citation effects. The three citation places keep their old names: `grounded` is settled law,
+`innovative` another reading, and `conciliatory` now holds the lesser book (the conciliatory style is gone). Departures:
+- The lesser-book draw weighs only the base 10 and +10 a tenet the book argues for that the judge's faith holds. The game
+  keeps no date of reading and the catalog names no suited traits, so the recency and trait weights wait for that data.
+- A code Authoritative in the rite counts at the judge's own Pesak depth in it; a book written in play counts as depth 1.
+- The old "analogy" reading and the "little known" weight are gone from the tooltips. The vote weight still carries the
+  old citation strength until phase 3.
 
 ## 3. The ruling and the docket
 

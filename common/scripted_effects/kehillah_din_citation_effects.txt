@@ -68,6 +68,7 @@ kehillah_din_cite_measure_effect = {
 		if = { limit = { var:kehillah_commentary_size ?= 3 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_large } set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = kehillah_din_cite_exceptional_commentary_large } }
 		else_if = { limit = { var:kehillah_commentary_size ?= 2 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_medium } set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = kehillah_din_cite_exceptional_commentary_medium } }
 		else_if = { limit = { var:kehillah_commentary_size ?= 1 } set_variable = { name = kehillah_din_show_$SLOT$_com value = kehillah_din_cite_reliability_commentary_small } set_variable = { name = kehillah_din_show_$SLOT$_com_exc value = kehillah_din_cite_exceptional_commentary_small } }
+		kehillah_din_measure_after_$SLOT$_effect = yes
 		set_variable = { name = kehillah_din_show_$SLOT$_depth_points value = var:kehillah_din_show_$SLOT$_depth }
 		change_variable = { name = kehillah_din_show_$SLOT$_depth_points multiply = kehillah_din_cite_reliability_per_depth }
 		# 2026-12-22: a book he has read adds the same, whatever its standing.
@@ -102,21 +103,26 @@ kehillah_din_measure_depth_grounded_effect = {
 	else = { remove_variable = kehillah_din_show_by_code }
 	set_variable = { name = kehillah_din_show_grounded_style value = 0 }
 }
+# 2026-12-22 (phase 2): another reading rests on his depth in Iyyun or the Aggadah, whichever is deeper.
 kehillah_din_measure_depth_innovative_effect = {
+	set_variable = { name = kehillah_din_show_innovative_depth value = kehillah_din_topic_iyyun_value }
 	if = {
-		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_innovative_mode ?= flag:analogy }
-		set_variable = { name = kehillah_din_show_innovative_depth value = { value = kehillah_din_breadth_value subtract = 1 min = 0 } }
+		limit = { kehillah_din_topic_aggadah_value > var:kehillah_din_show_innovative_depth }
+		set_variable = { name = kehillah_din_show_innovative_depth value = kehillah_din_topic_aggadah_value }
 	}
-	else = { set_variable = { name = kehillah_din_show_innovative_depth value = kehillah_din_topic_iyyun_value } }
 	set_variable = { name = kehillah_din_show_innovative_style value = 0 }
 }
+# The lesser book: read, and no more. No depth, so no exceptional ruling.
 kehillah_din_measure_depth_conciliatory_effect = {
-	if = {
-		limit = { scope:kehillah_din_cite_activity.var:kehillah_din_cite_conciliatory_mode ?= flag:far }
-		set_variable = { name = kehillah_din_show_conciliatory_depth value = 0 }
-	}
-	else = { set_variable = { name = kehillah_din_show_conciliatory_depth value = kehillah_din_topic_aggadah_value } }
+	set_variable = { name = kehillah_din_show_conciliatory_depth value = 0 }
 	set_variable = { name = kehillah_din_show_conciliatory_style value = 0 }
+}
+# After the commentary: a lesser book gains nothing from one.
+kehillah_din_measure_after_grounded_effect = {}
+kehillah_din_measure_after_innovative_effect = {}
+kehillah_din_measure_after_conciliatory_effect = {
+	set_variable = { name = kehillah_din_show_conciliatory_com value = 0 }
+	set_variable = { name = kehillah_din_show_conciliatory_com_exc value = 0 }
 }
 kehillah_din_cite_cherem_effect = {
  if = {
