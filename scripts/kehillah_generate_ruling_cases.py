@@ -175,7 +175,15 @@ def recast_immediate(body, c, k):
         lines += ["\t\t" + x for x in c["cast"]]
         lines += ["\t\tinvolved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }",
                   "\t\tinvolved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }"]
-    lines += extra_saves(c)
+    if k == 1:
+        # The judges' panel on the ruling screen names the answers through custom loc, which cannot see saved
+        # scopes; it reads the parties from the leader instead (live test, 2026-12-22).
+        lines += ["\t\tif = { limit = { exists = scope:kbd_litigant_a } set_variable = { name = kehillah_court_cast_a value = scope:kbd_litigant_a } }",
+                  "\t\tif = { limit = { exists = scope:kbd_litigant_b } set_variable = { name = kehillah_court_cast_b value = scope:kbd_litigant_b } }"]
+        lines += [f"\t\tinvolved_activity.var:kehillah_din_cast_{x} ?= {{ save_scope_as = kbd_{x} }}" for x in c.get("extras", [])]
+        lines += [f"\t\tif = {{ limit = {{ exists = scope:kbd_{x} }} set_variable = {{ name = kehillah_din_cast_{x} value = scope:kbd_{x} }} }}" for x in c.get("extras", [])]
+    else:
+        lines += extra_saves(c)
     if lines:
         block = CAST_BEGIN + "\n" + "\n".join(lines) + "\n" + CAST_END + "\n"
         k2 = imm.rstrip().rfind("}")
@@ -268,6 +276,13 @@ def esc(t):
     return t.replace('"', '\\"').replace("\n", "\\n")
 
 
+def panel_text(t):
+    """An answer line as the judges' panel shows it: through the leader's variables, not saved scopes."""
+    t = t.replace("[kbd_litigant_a.", "[ROOT.Char.MakeScope.Var('kehillah_court_cast_a').Char.")
+    t = t.replace("[kbd_litigant_b.", "[ROOT.Char.MakeScope.Var('kehillah_court_cast_b').Char.")
+    return re.sub(r"\[kbd_(\w+)\.", lambda m: f"[ROOT.Char.MakeScope.Var('kehillah_din_cast_{m.group(1)}').Char.", t)
+
+
 def loc_lines(c):
     n = c["n"]
     b1, b4 = ev(c, 1), ev(c, 4)
@@ -278,6 +293,8 @@ def loc_lines(c):
     for p, a in enumerate(c["answers"], 1):
         k = POS_KEY[p]
         L[f"{b1}.{k}"] = a["line"]
+        if "[kbd_" in a["line"]:
+            L[f"{b1}.{k}.panel"] = panel_text(a["line"])
         L[f"{b1}.{k}.flavor"] = a["flavor"]
         L[f"{b4}.outcome_{p}"] = a["outcome"]
         L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"

@@ -9,6 +9,18 @@ OUTPUT = ROOT / "common/customizable_localization/kehillah_din_argument_panel_cu
 # Cases 1 and 2 word option a as an act of the whole court; the panel names the position itself.
 LABELS = {(1, "a"): "kehillah_din_label_case1_a"}  # 2026-12-22: case 2 rewritten (phase 6)
 
+# 2026-12-22 (live test): an answer line that names a party has a ".panel" copy that reads the parties
+# from the leader, since custom loc cannot see the event's saved scopes. Use it where it exists.
+import re as _re
+PANEL_KEYS = set()
+for _f in (ROOT / "localization/english").glob("*.yml"):
+    PANEL_KEYS |= set(_re.findall(r"^ (kehillah_bet_din\.\d+\.[abc])\.panel:", _f.read_text(encoding="utf-8-sig"), _re.M))
+
+
+def answer_key(eid, letter):
+    k = f"kehillah_bet_din.{eid}1.{letter}"
+    return k + ".panel" if k in PANEL_KEYS else k
+
 
 def choice_loc(name, variable, fallback="kehillah_din_argument_unrecorded"):
     lines = [f"{name} = {{", "\ttype = character"]
@@ -18,7 +30,7 @@ def choice_loc(name, variable, fallback="kehillah_din_argument_unrecorded"):
             lines += [
                 "\ttext = {",
                 f"\t\ttrigger = {{ involved_activity ?= {{ var:kehillah_din_case = {n} var:{variable} = {position} }} }}",
-                f"\t\tlocalization_key = {LABELS.get((n, letter), f'kehillah_bet_din.{eid}1.{letter}')}",
+                f"\t\tlocalization_key = {LABELS.get((n, letter), answer_key(eid, letter))}",
                 "\t}",
             ]
     lines += [f"\ttext = {{ trigger = {{ always = yes }} localization_key = {fallback} }}", "}"]
@@ -37,7 +49,7 @@ def fixed_loc(name, position):
         lines += [
             "\ttext = {",
             f"\t\ttrigger = {{ involved_activity ?= {{ var:kehillah_din_case = {n} }} }}",
-            f"\t\tlocalization_key = {LABELS.get((n, letters[position-1]), f'kehillah_bet_din.{eid}1.{letters[position-1]}')}",
+            f"\t\tlocalization_key = {LABELS.get((n, letters[position-1]), answer_key(eid, letters[position-1]))}",
             "\t}",
         ]
     lines += ["\ttext = { trigger = { always = yes } localization_key = kehillah_din_argument_unrecorded }", "}"]
