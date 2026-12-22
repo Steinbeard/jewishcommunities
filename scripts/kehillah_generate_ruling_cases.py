@@ -164,10 +164,11 @@ def ruling_event(c, old_body):
         out.append(f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }} desc = {ev(c, 4)}.outcome_{p} }}")
     out += [f"\t\t\tdesc = {ev(c, 4)}.outcome_3", "\t\t}", "\t\tdesc = kehillah_din_argument_panel_votes", "\t}",
             "\ttheme = faith",
-            "\tleft_portrait = { character = root animation = thinking }",
-            "\tright_portrait = { character = scope:kbd_litigant_a animation = worry }",
-            "\tlower_right_portrait = { character = scope:kbd_litigant_b animation = disapproval }",
-            f"\t{trig.strip()}",
+            "\tleft_portrait = { character = root animation = thinking }"]
+    if c.get("litigants", True):
+        out += ["\tright_portrait = { character = scope:kbd_litigant_a animation = worry }",
+                "\tlower_right_portrait = { character = scope:kbd_litigant_b animation = disapproval }"]
+    out += [f"\t{trig.strip()}",
             "\timmediate = {",
             "\t\tinvolved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }",
             "\t\tinvolved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }",
@@ -235,8 +236,29 @@ def loc_lines(c):
     return L
 
 
+def check(cases):
+    """--check: validate the data and show what would be written, writing nothing."""
+    known = set(re.findall(r"^(kehillah_din_\w+_effect) = \{",
+                           "\n".join(p.read_text(encoding="utf-8-sig") for p in (ROOT / "common/scripted_effects").glob("*.txt")), re.M))
+    bad = 0
+    for c in cases:
+        s = (ROOT / c["file"]).read_text(encoding="utf-8-sig")
+        for k in (1, 2, 3, 4, 5):
+            event_span(s, ev(c, k))
+        for a in c["answers"]:
+            for line in a.get("gain", []) + a.get("cost", []):
+                m = re.match(r"(kehillah_din_\w+_effect) = ", line)
+                if m and m.group(1) not in known:
+                    print(f"case {c['n']}: unknown effect {m.group(1)}")
+                    bad += 1
+    print(f"{len(cases)} cases checked, {bad} problems")
+
+
 def main():
     cases = load_cases()
+    if "--check" in sys.argv:
+        check(cases)
+        return
     by_file = {}
     for c in cases:
         by_file.setdefault(c["file"], []).append(c)

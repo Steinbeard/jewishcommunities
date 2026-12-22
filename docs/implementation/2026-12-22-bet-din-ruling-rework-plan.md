@@ -1,4 +1,4 @@
-**Status:** phases 1 to 5 built 2026-12-22, not yet live-tested; phase 6 not built. The design is the shared Claude doc "Forty Bet Din cases"
+**Status:** all six phases built 2026-12-22, not yet live-tested. The design is the shared Claude doc "Forty Bet Din cases"
 (https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob), section "How a ruling succeeds", which Daniel approved on
 2026-12-22 together with fifteen cases (2, 7, 13, 14, 16, 18, 27, 28, 33, 44, 68, 69, 74, 100, 114). Supersedes the
 argument and citation rules in docs/spec/2026-11-23-bet-din-citation-strength-and-risk.md and the 2026-12-21 values in
@@ -122,7 +122,54 @@ inside its band (weak -100, sound 45, strong 150).
 - Sixteen general lines: one per topic group (8) and style (2), spoken when no passage fits.
 - Case 14 is redrafted as "The Needle in the Goose"; the game's old case 14 is the barnacle goose.
 
+**Built 2026-12-22.** Twenty-six cases, not fifteen: the doc's 15 plus the 11 drafted that day (5, 15, 47, 66, 67,
+72, 75, 76, 115, 116, 117). 115 to 117 are new: event files copied from case 18's layout and a place in the docket.
+- Each case is data in `scripts/kehillah_din_ruling_cases_data*.py`; `scripts/kehillah_generate_ruling_cases.py`
+  rewrites its three answer events (desc and options; trigger, casting and after kept) and its ruling event, and writes
+  its text to `localization/english/kehillah_din_ruling_cases_l_english.yml`. Change a case in its data file and rerun.
+- An answer's skill is the case's (the option's LETTER now names the skill, not the position). Traits: "minus" traits
+  give stress through vanilla `stress_impact` and lower AI weight; "plus" traits raise it.
+- Gains and costs come from `kehillah_din_outcome_effects.txt`, scaled by strength (strong: half the cost; weak: half
+  the gain, and both parties think worse of the court). Opinions are not scaled. Pillar sizes: minor 6, medium 18,
+  major 40. Case-specific effects are in `kehillah_din_ruling_cases_extra_{a,c,d}_effects.txt`.
+- The result screen quotes the first judge on the winning side who persuaded: the doc's Talmud line for that answer
+  and way of reading when he cited a volume of the Bavli, else one of 16 general lines (topic group by way of reading;
+  `scripts/kehillah_din_ruling_quotes.py`). The general lines reach every case in the docket, not only the 26.
+- Case topics follow the doc (`scripts/kehillah_din_topics.py`).
+- The rewritten cases no longer have hidden facts; the old region, culture and date limits are lifted (case 44 is open to
+  every community). Requirements the story needs (a mikvah, a poor fund, a slaughterer) are kept.
+
+Departures:
+- Casting: the doc's "Cast:" lines are not built. Every case keeps its old casting (mostly two adults picked by
+  `kehillah_bet_din_pick_litigants_effect`), so the text names only the two parties and says nothing about their sex,
+  age or kin. Where the doc names a third person (the captive, the convert, the kohen, the old reader), he is unnamed.
+  Case 7 casts nobody. Case 44 finds the old reader at ruling time (Chazzan or Tutor aged 60+) and answer 1 replaces him.
+- Case 28 is titled "The Letter Under the Lord's Seal" (the doc's title says he is the richest man, which the casting
+  does not guarantee).
+- Groups the game cannot mark ("the refugees", "the elders", "the careful families", "the poor") are stand-ins: courtiers
+  of another culture, aged 50+, zealous, or heads of struggling households.
+- Doc effects with no state to change are text only: a week without the mikvah, the next ransom dearer, a family's land.
+
+## Live test checklist (Daniel)
+
+1. Boot to the 1066 bookmark; error.log has no new `kehillah` lines.
+2. Hold a Bet Din sitting. On each answer: the flavor line under the option, the skill line in the tooltip matching the
+   doc (case 18: answer 1 Learning, 2 Stewardship, 3 Diplomacy), and stress shown for a judge with a "minus" trait.
+3. Citation screen: "The law is settled.", "There is another way to read this.", a lesser book when one is read, and
+   "I need no book for this."; the three outcome chances add to 100 (phase 1 test above).
+4. Ruling screen: the outcome sentence, the judges' panel, a quoted line when a judge persuaded (Talmud line if he
+   cited the Bavli), the strength line, and the gains and costs in the option's tooltip. Check that a weak ruling
+   halves the gain.
+5. Judges' rewards: a persuasive judge on the losing side gets half; an exceptional argument sometimes sparks.
+6. Ordinance: in case 7, 15, 18, 28, 33 or 68, an exceptional argument for the named answer offers "Make this the rule
+   of the town."; greyed out below 150 prestige; the modifier appears on the leader for ten years.
+7. Docket: a sitting fails only when no ruling was sound or strong.
+8. error.log after hovering every tooltip on all three screens: no floods.
+
+Debug: `event kehillah_din_argument_debug.2` logs the chances (`KEHILLAH_DIN_P1`).
+
 ## Open
 
-- Whether the other 99 cases stay in the docket on the new rules while the fifteen are built (they can: their answers
-  keep the old letter-to-skill mapping) or leave it now.
+- Whether the other cases stay in the docket on the new rules (they do for now: their answers keep the old
+  letter-to-skill mapping and their own ruling events) or leave it.
+- The doc's casting for each case.

@@ -7,14 +7,14 @@ OUTPUT = ROOT / "common/customizable_localization/kehillah_din_argument_panel_cu
 
 
 # Cases 1 and 2 word option a as an act of the whole court; the panel names the position itself.
-LABELS = {(1, "a"): "kehillah_din_label_case1_a", (2, "a"): "kehillah_din_label_case2_a"}
+LABELS = {(1, "a"): "kehillah_din_label_case1_a"}  # 2026-12-22: case 2 rewritten (phase 6)
 
 
 def choice_loc(name, variable, fallback="kehillah_din_argument_unrecorded"):
     lines = [f"{name} = {{", "\ttype = character"]
-    for n in range(1, 115):
+    for n in range(1, 118):
         eid = f"{n-1:03d}" if n <= 9 else f"0{n}"
-        for position, letter in enumerate("ab" if n <= 3 else "abc", 1):
+        for position, letter in enumerate("ab" if n in (1, 3) else "abc", 1):
             lines += [
                 "\ttext = {",
                 f"\t\ttrigger = {{ involved_activity ?= {{ var:kehillah_din_case = {n} var:{variable} = {position} }} }}",
@@ -29,8 +29,8 @@ def fixed_loc(name, position):
     """The name of one fixed position of whichever case is before the court.
     2026-11-25: the benches' choice (kehillah_bet_din_benches.0010)."""
     lines = [f"{name} = {{", "\ttype = character"]
-    for n in range(1, 115):
-        letters = "ab" if n <= 3 else "abc"
+    for n in range(1, 118):
+        letters = "ab" if n in (1, 3) else "abc"
         if position > len(letters):
             continue
         eid = f"{n-1:03d}" if n <= 9 else f"0{n}"

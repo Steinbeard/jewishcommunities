@@ -1,0 +1,286 @@
+﻿# Outcomes of the doc's cases 2, 7, 33 and 44 that kehillah_din_outcome_effects.txt does not cover
+# (2026-12-22, the Bet Din ruling rework, phase 6). Called from the gain and cost lines in
+# scripts/kehillah_din_ruling_cases_data_a.py, through kehillah_din_case<N>_outcome_effect.
+#
+# Scope: the ruling event's root, the presiding judge, with involved_activity.
+#
+# Each outcome effect runs twice: for real in the ruling event's hidden immediate, then as
+# show_as_tooltip on its closing option, whose tooltip walks the effect every frame. So each one shows
+# its line with custom_tooltip, and does its real work only once: the first run sets a mark on the
+# sitting (kehillah_din_case<N>_<what>_done), and the tooltip runs after it find the mark and skip the
+# work. The mark lasts a month; a sitting is a new activity, so it never meets the mark again.
+
+# ---------------------------------------------------------------------
+# 2. The Agunah's Plea
+# ---------------------------------------------------------------------
+
+# Answer 1: she marries a man of the community at once (kehillah_bet_din_agunah_remarriage_effect,
+# which ends the first marriage if he is still alive somewhere).
+kehillah_din_case2_remarry_effect = {
+	custom_tooltip = kehillah_din_case2_remarry_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case2_remarry_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case2_remarry_done value = yes days = 30 } }
+			kehillah_bet_din_agunah_remarriage_effect = yes
+		}
+	}
+}
+
+# Answer 1: a small chance that her first husband is alive and comes home. The casting has already
+# made him either dead or living far away; only a living one can come home. If he does, her new
+# marriage ends too, he holds it against the judge who called her a widow, and Greatness falls.
+kehillah_din_case2_husband_returns_effect = {
+	custom_tooltip = kehillah_din_case2_husband_returns_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case2_husband_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case2_husband_done value = yes days = 30 } }
+			involved_activity.var:kehillah_bet_din_convening_title ?= { holder ?= { save_scope_as = kbd_c2_leader } }
+			if = {
+				limit = {
+					exists = scope:kbd_c2_leader
+					exists = involved_activity.var:kehillah_bet_din_agunah_husband
+					involved_activity.var:kehillah_bet_din_agunah_husband = { is_alive = yes }
+				}
+				involved_activity.var:kehillah_bet_din_agunah_husband = { save_scope_as = kbd_c2_husband }
+				random_list = {
+					25 = {
+						scope:kbd_c2_husband = {
+							set_employer = scope:kbd_c2_leader
+							add_opinion = { target = root modifier = kehillah_din_ruling_resentful_opinion }
+						}
+						scope:kbd_litigant_a ?= {
+							if = {
+								limit = { is_married = yes }
+								random_spouse = { save_scope_as = kbd_c2_second_husband }
+								divorce = scope:kbd_c2_second_husband
+							}
+						}
+						send_interface_toast = {
+							type = event_toast_text_and_effect_bad
+							title = kehillah_din_case2_husband_returns_toast
+							desc = kehillah_din_case2_husband_returns_toast_desc
+							left_icon = scope:kbd_c2_husband
+							kehillah_din_cost_pillar_effect = { PILLAR = greatness SIZE = medium }
+						}
+					}
+					75 = { }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 7. A Captive's Ransom
+# The old case casts no captive, so he is not a character: the captors' answer is a roll, given in
+# a toast before the court rises. HOME and LOST are the roll's weights; ODDS (high, fair or low)
+# names the line. While the Ransom Limit ordinance stands, a captive is harder to bring home.
+# ---------------------------------------------------------------------
+kehillah_din_case7_captive_effect = {
+	custom_tooltip = kehillah_din_case7_captive_$ODDS$_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case7_captive_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case7_captive_done value = yes days = 30 } }
+			random_list = {
+				$HOME$ = {
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case7_home_toast
+						desc = kehillah_din_case7_home_toast_desc
+						left_icon = root
+					}
+				}
+				$LOST$ = {
+					modifier = {
+						add = 15
+						involved_activity.var:kehillah_bet_din_convening_title.holder ?= { has_character_modifier = kehillah_ordinance_ransom_limit_modifier }
+					}
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_din_case7_lost_toast
+						desc = kehillah_din_case7_lost_toast_desc
+						left_icon = root
+						kehillah_din_cost_pillar_effect = { PILLAR = stability SIZE = minor }
+					}
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 33. The Tanner and the Courtyard
+# Answer 1: sickness comes to Shimon's house: Shimon, a spouse or a child of Shimon's.
+# ---------------------------------------------------------------------
+kehillah_din_case33_illness_effect = {
+	custom_tooltip = kehillah_din_case33_illness_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case33_illness_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case33_illness_done value = yes days = 30 } }
+			scope:kbd_litigant_b ?= {
+				if = {
+					limit = { is_ai = yes NOT = { has_trait = ill } }
+					add_to_list = kbd_c33_household
+				}
+				every_spouse = {
+					limit = { is_alive = yes is_ai = yes NOT = { has_trait = ill } }
+					add_to_list = kbd_c33_household
+				}
+				every_child = {
+					limit = { is_alive = yes is_ai = yes NOT = { has_trait = ill } }
+					add_to_list = kbd_c33_household
+				}
+			}
+			random_in_list = {
+				list = kbd_c33_household
+				save_scope_as = kbd_c33_sick
+			}
+			if = {
+				limit = { exists = scope:kbd_c33_sick }
+				send_interface_toast = {
+					type = event_toast_text_and_effect_bad
+					title = kehillah_din_case33_illness_toast
+					desc = kehillah_din_case33_illness_toast_desc
+					left_icon = scope:kbd_c33_sick
+					scope:kbd_c33_sick = { add_trait = ill }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 44. The Reader's Disputed Accent
+# The old reader: the community's Chazzan, if aged 60 or more; otherwise its Study-house Tutor, if
+# aged 60 or more. If neither fits, he is not a character (the case's text does not name him).
+# Saves scope:kbd_c44_leader (the community's leader, whose posts these are) and, when there is one,
+# scope:kbd_c44_old_reader.
+# ---------------------------------------------------------------------
+kehillah_din_case44_find_reader_effect = {
+	involved_activity.var:kehillah_bet_din_convening_title ?= { holder ?= { save_scope_as = kbd_c44_leader } }
+	if = {
+		limit = { exists = scope:kbd_c44_leader }
+		scope:kbd_c44_leader = {
+			if = {
+				limit = { any_court_position_holder = { type = kehillah_office_chazzan_position age >= 60 NOT = { this = root } } }
+				random_court_position_holder = {
+					type = kehillah_office_chazzan_position
+					limit = { age >= 60 NOT = { this = root } }
+					save_scope_as = kbd_c44_old_reader
+				}
+			}
+			else_if = {
+				limit = { any_court_position_holder = { type = kehillah_business_tutor_position age >= 60 NOT = { this = root } } }
+				random_court_position_holder = {
+					type = kehillah_business_tutor_position
+					limit = { age >= 60 NOT = { this = root } }
+					save_scope_as = kbd_c44_old_reader
+				}
+			}
+		}
+	}
+}
+
+# Answer 1: the old reader is dismissed before everyone, and a younger man takes his post: a courtier
+# under 40 with Learning 8 or more, or a new one. If the old reader is not a character, the younger
+# man is made Chazzan, when the synagogue has that post and nobody holds it.
+kehillah_din_case44_replace_reader_effect = {
+	custom_tooltip = kehillah_din_case44_replace_reader_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case44_reader_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case44_reader_done value = yes days = 30 } }
+			kehillah_din_case44_find_reader_effect = yes
+			if = {
+				limit = { exists = scope:kbd_c44_leader }
+				# The younger reader.
+				scope:kbd_c44_leader = {
+					random_courtier = {
+						limit = {
+							is_male = yes
+							is_adult = yes
+							age < 40
+							learning >= 8
+							is_imprisoned = no
+							is_incapable = no
+							is_ruler = no
+							is_ai = yes
+							NOT = { this = root }
+							faith = scope:kbd_c44_leader.faith
+							kehillah_holds_communal_office_trigger = no
+						}
+						save_scope_as = kbd_c44_new_reader
+					}
+				}
+				if = {
+					limit = { NOT = { exists = scope:kbd_c44_new_reader } }
+					kehillah_save_courtier_culture_effect = { LEADER = scope:kbd_c44_leader }
+					create_character = {
+						dynasty = generate
+						age = { 22 38 }
+						gender_female_chance = 0
+						faith = scope:kbd_c44_leader.faith
+						culture = scope:kehillah_courtier_culture
+						learning = { 8 14 }
+						random_traits = yes
+						employer = scope:kbd_c44_leader
+						save_scope_as = kbd_c44_new_reader
+					}
+				}
+				# The old reader's post passes to him.
+				if = {
+					limit = {
+						exists = scope:kbd_c44_old_reader
+						scope:kbd_c44_old_reader = { has_court_position = kehillah_office_chazzan_position }
+					}
+					scope:kbd_c44_leader = {
+						revoke_court_position = { recipient = scope:kbd_c44_old_reader court_position = kehillah_office_chazzan_position }
+						appoint_court_position = { recipient = scope:kbd_c44_new_reader court_position = kehillah_office_chazzan_position }
+					}
+				}
+				else_if = {
+					limit = { exists = scope:kbd_c44_old_reader }
+					scope:kbd_c44_old_reader = { kehillah_business_revoke_all_effect = yes }
+					scope:kbd_c44_leader = {
+						appoint_court_position = { recipient = scope:kbd_c44_new_reader court_position = kehillah_business_tutor_position }
+					}
+				}
+				else_if = {
+					limit = {
+						scope:kbd_c44_leader = {
+							domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_02 }
+							NOT = { any_court_position_holder = { type = kehillah_office_chazzan_position } }
+						}
+					}
+					scope:kbd_c44_leader = {
+						appoint_court_position = { recipient = scope:kbd_c44_new_reader court_position = kehillah_office_chazzan_position }
+					}
+				}
+				# Before everyone.
+				scope:kbd_c44_old_reader ?= {
+					add_prestige = { value = minor_prestige_value multiply = -1 }
+					add_opinion = { target = root modifier = kehillah_din_ruling_shamed_opinion }
+				}
+			}
+		}
+	}
+}
+
+# Answer 2: the old reader is grateful (Shimon, who speaks for him, when he is not a character).
+kehillah_din_case44_reader_grateful_effect = {
+	custom_tooltip = kehillah_din_case44_reader_grateful_tt
+	hidden_effect = {
+		kehillah_din_case44_find_reader_effect = yes
+		if = {
+			limit = { exists = scope:kbd_c44_old_reader }
+			scope:kbd_c44_old_reader = { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
+		}
+		else = {
+			scope:kbd_litigant_b ?= { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
+		}
+	}
+}
