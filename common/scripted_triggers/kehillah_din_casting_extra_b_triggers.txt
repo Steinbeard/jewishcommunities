@@ -1,0 +1,45 @@
+﻿# Who the doc's Bet Din cases 14, 15, 16, 27, 28 and 68 may cast (2026-12-22, the ruling rework, phase 6,
+# casting). Used by the "cast" and "draw" lines of scripts/kehillah_din_ruling_cases_data_b.py and by
+# common/scripted_effects/kehillah_din_ruling_cases_extra_b_effects.txt.
+
+# 15. Shimon: a man who heads a household, not of Leah's (litigant a, cast before him). Scope: a courtier of
+# the convening leader, who is root.
+kehillah_din_case15_householder_trigger = {
+	is_male = yes
+	kehillah_court_household_head_trigger = yes
+	trigger_if = {
+		limit = {
+			exists = house
+			exists = root.involved_activity.var:kehillah_bet_din_litigant_a.house
+		}
+		NOT = { house = root.involved_activity.var:kehillah_bet_din_litigant_a.house }
+	}
+}
+
+# 68. The gentile partner: an adult, not playable and holding no land, of the host's faith (the top liege
+# of the county's holder) and not of the leader's religion, who is in the community's county.
+# Scope: a character. $LEADER$ = the convening leader.
+kehillah_din_case68_partner_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_ai = yes
+	is_ruler = no
+	is_imprisoned = no
+	exists = $LEADER$.domicile.domicile_location.county.holder
+	faith = $LEADER$.domicile.domicile_location.county.holder.top_liege.faith
+	NOT = { religion = { this = $LEADER$.religion } }
+	NOT = { is_courtier_of = $LEADER$ }
+}
+
+# 68 is drawn only if such a partner lives in the community's county. Scope: the convening leader.
+kehillah_din_case68_has_partner_trigger = {
+	save_temporary_scope_as = kbd_c68_leader
+	exists = domicile.domicile_location.county
+	domicile.domicile_location.county = {
+		any_county_province = {
+			any_character_in_location = {
+				kehillah_din_case68_partner_trigger = { LEADER = scope:kbd_c68_leader }
+			}
+		}
+	}
+}

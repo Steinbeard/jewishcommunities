@@ -1,0 +1,172 @@
+﻿# Casting a Bet Din case as the "Forty Bet Din cases" doc describes it (2026-12-22, the ruling rework,
+# phase 6, casting). Called from a case's opening event, after kehillah_bet_din_pick_litigants_effect has
+# cast two parties; these replace one party with the person the case needs, or keep someone else in the case.
+# scripts/kehillah_generate_ruling_cases.py writes the calls from each case's "cast" list.
+# Scope: the convening leader. ROLE is a or b, OTHER the other one.
+
+# Put scope:kbd_cast_pick in ROLE. If he already stands as OTHER, the old ROLE party takes OTHER.
+kehillah_din_cast_role_effect = {
+	involved_activity ?= {
+		if = {
+			limit = { var:kehillah_bet_din_litigant_$OTHER$ ?= scope:kbd_cast_pick }
+			set_variable = { name = kehillah_bet_din_litigant_$OTHER$ value = var:kehillah_bet_din_litigant_$ROLE$ }
+		}
+		set_variable = { name = kehillah_bet_din_litigant_$ROLE$ value = scope:kbd_cast_pick }
+		add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_cast_pick }
+		if = { limit = { has_variable = kehillah_court_cast_a_outsider } remove_variable = kehillah_court_cast_a_outsider }
+		if = { limit = { has_variable = kehillah_court_cast_b_outsider } remove_variable = kehillah_court_cast_b_outsider }
+		set_variable = { name = kehillah_court_cast_reason value = 0 }
+	}
+	set_variable = { name = kehillah_court_cast_a value = involved_activity.var:kehillah_bet_din_litigant_a }
+	set_variable = { name = kehillah_court_cast_b value = involved_activity.var:kehillah_bet_din_litigant_b }
+	scope:kbd_cast_pick = { set_variable = { name = kehillah_court_recent_party value = yes days = kehillah_court_recent_party_days } }
+}
+
+# ROLE is the holder of court position POSITION, if he can stand before the court. Otherwise nothing changes.
+kehillah_din_cast_post_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_court_position_holder = {
+		type = $POSITION$
+		limit = { kehillah_court_post_party_trigger = { LEADER = root } }
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_role_effect = { ROLE = $ROLE$ OTHER = $OTHER$ }
+	}
+}
+
+# As kehillah_din_cast_post_effect, and if nobody holds the post, a new person of this community is made for
+# ROLE (who then stands for the post-holder in the text: "the scribe", "the slaughterer").
+kehillah_din_cast_post_or_create_effect = {
+	kehillah_din_cast_post_effect = { ROLE = $ROLE$ OTHER = $OTHER$ POSITION = $POSITION$ }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_create_effect = { ROLE = $ROLE$ OTHER = $OTHER$ FEMALE = $FEMALE$ AGE_MIN = 25 AGE_MAX = 60 }
+	}
+}
+
+# ROLE is someone of this court who could be cast and meets TRIGGER (a scripted trigger's name), if there is
+# one. Otherwise nothing changes.
+kehillah_din_cast_match_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			$TRIGGER$ = yes
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_$OTHER$ ?= this }
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_role_effect = { ROLE = $ROLE$ OTHER = $OTHER$ }
+	}
+}
+
+# As kehillah_din_cast_match_effect, and if nobody fits, a new person of this community is made for ROLE.
+# FEMALE is the chance in percent that he is a woman (0 or 100 to be sure).
+kehillah_din_cast_match_or_create_effect = {
+	kehillah_din_cast_match_effect = { ROLE = $ROLE$ OTHER = $OTHER$ TRIGGER = $TRIGGER$ }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_create_effect = { ROLE = $ROLE$ OTHER = $OTHER$ FEMALE = $FEMALE$ AGE_MIN = 20 AGE_MAX = 55 }
+	}
+}
+
+# ROLE is a new person, made for the case in the community's town.
+kehillah_din_cast_create_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	kehillah_din_cast_new_person_effect = { FEMALE = $FEMALE$ AGE_MIN = $AGE_MIN$ AGE_MAX = $AGE_MAX$ }
+	kehillah_din_cast_role_effect = { ROLE = $ROLE$ OTHER = $OTHER$ }
+}
+
+# The richest adult of this court who could be cast is ROLE.
+kehillah_din_cast_richest_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	ordered_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_$OTHER$ ?= this }
+		}
+		order_by = gold
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_role_effect = { ROLE = $ROLE$ OTHER = $OTHER$ }
+	}
+}
+
+# A new person, saved as scope:kbd_cast_pick. Of the leader's faith and his courtiers' culture.
+kehillah_din_cast_new_person_effect = {
+	kehillah_save_courtier_culture_effect = { LEADER = root }
+	if = {
+		limit = { exists = domicile.domicile_location }
+		create_character = {
+			dynasty = generate
+			age = { $AGE_MIN$ $AGE_MAX$ }
+			gender_female_chance = $FEMALE$
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			location = root.domicile.domicile_location
+			save_scope_as = kbd_cast_pick
+		}
+	}
+	else = {
+		create_character = {
+			dynasty = generate
+			age = { $AGE_MIN$ $AGE_MAX$ }
+			gender_female_chance = $FEMALE$
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_cast_pick
+		}
+	}
+}
+
+# Someone else in the case, kept as involved_activity.var:kehillah_din_cast_NAME; every event of the case saves
+# him as scope:kbd_NAME. Call after saving scope:kbd_cast_pick.
+kehillah_din_cast_extra_effect = {
+	involved_activity ?= { set_variable = { name = kehillah_din_cast_$NAME$ value = scope:kbd_cast_pick } }
+}
+# The holder of POSITION, or else a new person.
+kehillah_din_cast_extra_post_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_court_position_holder = {
+		type = $POSITION$
+		limit = {
+			kehillah_court_post_party_trigger = { LEADER = root }
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_b ?= this }
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_new_person_effect = { FEMALE = $FEMALE$ AGE_MIN = 25 AGE_MAX = 60 }
+	}
+	kehillah_din_cast_extra_effect = { NAME = $NAME$ }
+}
+# A new person.
+kehillah_din_cast_extra_create_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	kehillah_din_cast_new_person_effect = { FEMALE = $FEMALE$ AGE_MIN = $AGE_MIN$ AGE_MAX = $AGE_MAX$ }
+	kehillah_din_cast_extra_effect = { NAME = $NAME$ }
+}
+# The lord: the holder of the county the community lives in, in any faith.
+kehillah_din_cast_extra_lord_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	domicile.domicile_location.county.holder ?= { save_scope_as = kbd_cast_pick }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		liege ?= { save_scope_as = kbd_cast_pick }
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_extra_effect = { NAME = $NAME$ }
+	}
+}

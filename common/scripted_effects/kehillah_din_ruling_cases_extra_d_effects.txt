@@ -1,7 +1,134 @@
-﻿# Gains and costs for Bet Din cases 72 and 76 that kehillah_din_outcome_effects.txt does not cover
-# (2026-12-22, the ruling rework, phase 6; scripts/kehillah_din_ruling_cases_data_d.py).
-# Scope: the presiding judge (the ruling event's root), with involved_activity.
-# Each names a group of your adult courtiers of your faith. Opinions are not scaled.
+﻿# Bet Din cases 67, 72, 75, 76, 115, 116 and 117 (2026-12-22, the ruling rework, phase 6;
+# scripts/kehillah_din_ruling_cases_data_d.py): their casting, and the gains and costs that
+# kehillah_din_outcome_effects.txt does not cover. Triggers: kehillah_din_casting_extra_d_triggers.txt.
+
+# =====================================================================
+# Casting. Scope: the convening leader, with involved_activity (the case's opening event). These add to
+# the shared toolkit in kehillah_din_casting_effects.txt. ROLE is a or b, OTHER the other one.
+# =====================================================================
+
+# ROLE is the holder of POSITION who meets TRIGGER (a scripted trigger's name; kehillah_din_group_all_trigger
+# for anyone) and is not already the OTHER party. Otherwise nothing changes, and scope:kbd_cast_pick is unset.
+kehillah_din_d_cast_post_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_court_position_holder = {
+		type = $POSITION$
+		limit = {
+			kehillah_court_post_party_trigger = { LEADER = root }
+			$TRIGGER$ = yes
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_$OTHER$ ?= this }
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_role_effect = { ROLE = $ROLE$ OTHER = $OTHER$ }
+	}
+}
+
+# ROLE is someone of this court who meets TRIGGER; if nobody does, a new person aged AGE_MIN to AGE_MAX
+# (FEMALE: the chance in percent of a woman).
+kehillah_din_d_cast_match_or_create_effect = {
+	kehillah_din_cast_match_effect = { ROLE = $ROLE$ OTHER = $OTHER$ TRIGGER = $TRIGGER$ }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_create_effect = { ROLE = $ROLE$ OTHER = $OTHER$ FEMALE = $FEMALE$ AGE_MIN = $AGE_MIN$ AGE_MAX = $AGE_MAX$ }
+	}
+}
+
+# The holder of POSITION who meets POST_TRIGGER; otherwise someone who meets TRIGGER; otherwise a new person.
+kehillah_din_d_cast_post_match_or_create_effect = {
+	kehillah_din_d_cast_post_effect = { ROLE = $ROLE$ OTHER = $OTHER$ POSITION = $POSITION$ TRIGGER = $POST_TRIGGER$ }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_d_cast_match_or_create_effect = { ROLE = $ROLE$ OTHER = $OTHER$ TRIGGER = $TRIGGER$ FEMALE = $FEMALE$ AGE_MIN = $AGE_MIN$ AGE_MAX = $AGE_MAX$ }
+	}
+}
+
+# ROLE is a kohen: a new person made for the part is given the trait (one found for it already has it).
+kehillah_din_d_cast_make_kohen_effect = {
+	involved_activity.var:kehillah_bet_din_litigant_$ROLE$ ?= {
+		if = {
+			limit = { NOT = { has_trait = kohen } }
+			add_trait = kohen
+		}
+	}
+}
+
+# 72, 75: the second party is of another household than the first. If the generic pick put them in one
+# household, someone of another household takes the second place.
+kehillah_din_d_cast_b_other_house_effect = {
+	if = {
+		limit = {
+			involved_activity.var:kehillah_bet_din_litigant_b ?= { NOT = { kehillah_din_d_other_house_than_a_trigger = yes } }
+		}
+		kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_d_other_house_than_a_trigger FEMALE = 50 AGE_MIN = 20 AGE_MAX = 60 }
+	}
+}
+
+# 76: the refugees' spokesman: someone who came from another community, or else a new man of fifty,
+# marked as one of the refugees.
+kehillah_din_case76_cast_refugee_effect = {
+	kehillah_din_cast_match_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_case76_newcomer_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_create_effect = { ROLE = a OTHER = b FEMALE = 0 AGE_MIN = 49 AGE_MAX = 51 }
+		scope:kbd_cast_pick = { set_variable = { name = kehillah_din_case76_refugee value = yes years = 5 } }
+	}
+}
+
+# 117: the bride, an extra (scope:kbd_bride in every event of the case). An unmarried young woman of this
+# court whose father is dead, or else a new one.
+kehillah_din_case117_cast_bride_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_case117_bride_trigger = yes
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_b ?= this }
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_new_person_effect = { FEMALE = 100 AGE_MIN = 16 AGE_MAX = 22 }
+	}
+	kehillah_din_cast_extra_effect = { NAME = bride }
+	scope:kbd_cast_pick = { save_scope_as = kbd_bride }
+	involved_activity ?= { add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_cast_pick } }
+}
+
+# 117: the first party is the bride's cousin, if she has one who can stand before the court. Otherwise he
+# is at least of another household than hers. Call after kehillah_din_case117_cast_bride_effect.
+kehillah_din_case117_cast_cousin_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	scope:kbd_bride ?= {
+		random_extended_family_member = {
+			limit = {
+				is_cousin_of = scope:kbd_bride
+				kehillah_court_castable_trigger = { LEADER = root }
+				NOT = { root.involved_activity.var:kehillah_bet_din_litigant_b ?= this }
+			}
+			save_scope_as = kbd_cast_pick
+		}
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	}
+	else_if = {
+		limit = {
+			involved_activity.var:kehillah_bet_din_litigant_a ?= { NOT = { kehillah_din_case117_not_bride_house_trigger = yes } }
+		}
+		kehillah_din_d_cast_match_or_create_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_case117_not_bride_house_trigger FEMALE = 50 AGE_MIN = 25 AGE_MAX = 55 }
+	}
+}
+
+# =====================================================================
+# Gains and costs. Scope: the presiding judge (the ruling event's root), with involved_activity.
+# Each names a group of your adult courtiers of your faith, or a party. Opinions are not scaled.
+# =====================================================================
 
 # Case 72: the careful families, the zealous of your court.
 kehillah_din_case72_careful_families_cost_effect = {
@@ -14,12 +141,21 @@ kehillah_din_case72_careful_families_cost_effect = {
 	}
 }
 
-# Case 76: the elders, courtiers of fifty and over.
+# Case 75, answer 3: the price for the half of the courtyard is paid at once, by the first party to the second.
+kehillah_din_case75_price_paid_effect = {
+	custom_tooltip = kehillah_din_case75_price_paid_tt
+	hidden_effect = {
+		scope:kbd_litigant_a ?= { remove_short_term_gold = minor_gold_value }
+		scope:kbd_litigant_b ?= { add_gold = minor_gold_value }
+	}
+}
+
+# Case 76: the elders, courtiers of fifty and over who did not come from elsewhere.
 kehillah_din_case76_elders_gain_effect = {
 	custom_tooltip = kehillah_din_case76_elders_gain_tt
 	hidden_effect = {
 		every_courtier = {
-			limit = { is_adult = yes faith = root.faith age >= 50 }
+			limit = { is_adult = yes faith = root.faith kehillah_din_case76_elder_trigger = yes }
 			add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion }
 		}
 	}
@@ -28,18 +164,18 @@ kehillah_din_case76_elders_cost_effect = {
 	custom_tooltip = kehillah_din_case76_elders_cost_tt
 	hidden_effect = {
 		every_courtier = {
-			limit = { is_adult = yes faith = root.faith age >= 50 }
+			limit = { is_adult = yes faith = root.faith kehillah_din_case76_elder_trigger = yes }
 			add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion }
 		}
 	}
 }
 
-# Case 76: the refugees, courtiers of another culture than yours.
+# Case 76: the refugees: newcomers, and courtiers of another culture than yours.
 kehillah_din_case76_refugees_gain_effect = {
 	custom_tooltip = kehillah_din_case76_refugees_gain_tt
 	hidden_effect = {
 		every_courtier = {
-			limit = { is_adult = yes faith = root.faith NOT = { culture = root.culture } }
+			limit = { is_adult = yes faith = root.faith kehillah_din_case76_refugee_trigger = yes }
 			add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion }
 		}
 	}
@@ -48,8 +184,24 @@ kehillah_din_case76_refugees_cost_effect = {
 	custom_tooltip = kehillah_din_case76_refugees_cost_tt
 	hidden_effect = {
 		every_courtier = {
-			limit = { is_adult = yes faith = root.faith NOT = { culture = root.culture } }
+			limit = { is_adult = yes faith = root.faith kehillah_din_case76_refugee_trigger = yes }
 			add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion }
+		}
+	}
+}
+
+# Case 117, answer 2: the kohen and the bride marry, if both are still free to.
+kehillah_din_case117_marry_effect = {
+	custom_tooltip = kehillah_din_case117_marry_tt
+	hidden_effect = {
+		if = {
+			limit = {
+				exists = scope:kbd_litigant_b
+				exists = scope:kbd_bride
+				scope:kbd_litigant_b = { is_alive = yes is_married = no is_betrothed = no }
+				scope:kbd_bride = { is_alive = yes is_married = no is_betrothed = no }
+			}
+			scope:kbd_litigant_b = { marry = scope:kbd_bride }
 		}
 	}
 }

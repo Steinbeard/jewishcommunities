@@ -1,27 +1,115 @@
 """Bet Din cases 67, 72, 75, 76, 115, 116 and 117, from the "Forty Bet Din cases" doc ("Eleven more").
 
-2026-12-22, the ruling rework, phase 6. Fields: see kehillah_din_ruling_cases_data.py. Gains and costs the
-shared outcome effects do not cover (the careful families; the elders and the refugees) are in
-common/scripted_effects/kehillah_din_ruling_cases_extra_d_effects.txt.
+2026-12-22, the ruling rework, phase 6. Fields: see kehillah_din_ruling_cases_data.py, and the generator for
+cast, extras and desc variants. Each case is cast as the doc's "Cast:" line says (casting effects and the gains
+and costs the shared outcome effects do not cover are in
+common/scripted_effects/kehillah_din_ruling_cases_extra_d_effects.txt; triggers in
+common/scripted_triggers/kehillah_din_casting_extra_d_triggers.txt).
+
+What the casting guarantees, and so what the text may say:
+  67  a: the Chazzan if forty or older, else an older man of the court, else a new man (always a man, forty+).
+      b: the Gabbai of the Synagogue if there is one, else anyone (sex not known).
+  72  a: the Master Baker, else a new householder (called "the baker"; sex not known).
+      b: of another household than a (sex not known).
+  75  a, b: of two households (sex not known).
+  76  a: someone who came from another community, else a new refugee man of fifty (sex not known).
+      b: the Gabbai of the Synagogue, else an elder of fifty or more, else a new old man (sex not known).
+  115 a: the Shochet, else a new butcher (called "the shochet"; sex not known).
+      b: an old kohen of the court, else a new kohen of about seventy (a man, a kohen, old).
+  116 a: the Gabbai of the Chevra Kadisha, else a new man for it (called the burial society's gabbai).
+      b: an old kohen, as in 115. The dead man is a stranger, not cast.
+  117 b: an unmarried kohen, else a new young kohen (a man, a kohen). Extra "bride": an unmarried woman whose
+      father is dead or unknown, else a new young woman. a: her cousin if she has one, else someone of another
+      household (sex not known).
 """
 
 A = "[kbd_litigant_a.GetFirstName]"
 B = "[kbd_litigant_b.GetFirstName]"
+L = "[kbd_bride.GetFirstName]"
+A_HIS = "[kbd_litigant_a.GetHerHis]"
+A_SHE = "[kbd_litigant_a.GetSheHe]"
+B_HIS = "[kbd_litigant_b.GetHerHis]"
+B_SHE = "[kbd_litigant_b.GetSheHe]"
+
+
+def variants(conds, text):
+    """Desc variants for every combination of conds (trigger strings), most specific first.
+
+    text(flags) gives the text for a tuple of booleans, one per cond. With first_valid, a combination's trigger
+    needs only its true conds: any combination with more of them true came earlier."""
+    n = len(conds)
+    out = []
+    for m in range((1 << n) - 1, -1, -1):
+        flags = tuple(bool(m & (1 << (n - 1 - i))) for i in range(n))
+        trig = " ".join(c for c, f in zip(conds, flags) if f) or None
+        out.append((trig, text(flags)))
+    return out
+
+
+A_CHAZZAN = "scope:kbd_litigant_a ?= { has_court_position = kehillah_office_chazzan_position }"
+B_GABBAI = "scope:kbd_litigant_b ?= { has_court_position = kehillah_office_synagogue_gabbai_position }"
+A_COUSIN = "scope:kbd_litigant_a ?= { is_cousin_of = scope:kbd_bride }"
+BRIDE_MOTHER_DEAD = "scope:kbd_bride ?= { mother ?= { is_alive = no } }"
+
+
+def desc67(f):
+    chazzan, gabbai = f
+    a = f"{A}, the chazzan," if chazzan else A
+    b = f"{B}, the gabbai of the synagogue," if gabbai else B
+    return (f"On the first day of Rosh Hashanah, {a} blew the shofar for the congregation, as he has for twenty "
+            f"years. Afterwards {b} held the horn up to the window and showed the court a crack along its length, "
+            f"stopped with pitch. {B} says that {A} knew, and that the town did not hear a shofar this year. {A} "
+            "says that the crack is old, that the sound was clear, and that the second day is tomorrow.\n\n"
+            "The court must decide whether the horn may be blown again.")
+
+
+def desc76(f):
+    (gabbai,) = f
+    b = f"{B}, the gabbai of the synagogue, speaks" if gabbai else f"{B} speaks"
+    return ("The refugees came in spring, after their town was burned, and they pray in this synagogue now. The "
+            "Ninth of Av is a week away. In their old town they sat on the floor until noon and sang the laments "
+            "of their own poet. Here the congregation sits on low benches and reads the laments of this town. "
+            f"{b} for the elders: one synagogue keeps one custom. {A}, who came with them, speaks for the "
+            "refugees, whose synagogue is ashes, and whose poet’s laments are all they carried out.\n\n"
+            "The court must decide whose custom the fast keeps.")
+
+
+def desc117(f):
+    cousin, mother_dead = f
+    a = f"{A}, {L}’s cousin," if cousin else A
+    m = f"{L}’s family say" if mother_dead else f"{L}’s mother says"
+    return (f"{B} is a kohen, and he is betrothed to {L}. {a} has told the court that when she was ten {L} was "
+            "promised to a boy in her father’s town, and that when the match was broken a scribe wrote a bill of "
+            f"divorce, to be safe. A kohen may not marry a divorced woman. {m} that there was never a betrothal, "
+            "only two fathers’ words over wine, and that the scribe wrote the bill to quiet a gossip. "
+            f"{L}’s father, who could have sworn to it, is dead.\n\n"
+            f"The court must decide whether {B} may marry {L}.")
+
+
+def hidden(line):
+    """A cast line, kept out of the event's list of what happened."""
+    return f"hidden_effect = {{ {line} }}"
+
+
+OLD_KOHEN_B = ("kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a "
+               "TRIGGER = kehillah_din_d_old_kohen_man_trigger FEMALE = 0 AGE_MIN = 66 AGE_MAX = 74 }")
+MAKE_KOHEN_B = "kehillah_din_d_cast_make_kohen_effect = { ROLE = b }"
 
 CASES = [
     dict(
         n=67, file="events/kehillah_bet_din_cracked_shofar_events.txt", base="067",
         title="The Cracked Shofar",
-        desc=(f"On the first day of Rosh Hashanah, {A} blew the shofar for the congregation. Afterwards {B} held "
-              f"the horn up to the window and showed the court a crack along its length, stopped with pitch. {B} "
-              f"says that {A} knew, and that the town did not hear a shofar this year. {A} says that the crack is "
-              f"old, that the sound was clear, and that the second day is tomorrow.\n\n"
-              "The court must decide whether the horn may be blown again."),
+        cast=[hidden("kehillah_din_d_cast_post_match_or_create_effect = { ROLE = a OTHER = b "
+                     "POSITION = kehillah_office_chazzan_position POST_TRIGGER = kehillah_din_case67_older_man_trigger "
+                     "TRIGGER = kehillah_din_case67_older_man_trigger FEMALE = 0 AGE_MIN = 45 AGE_MAX = 65 }"),
+              hidden("kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a "
+                     "POSITION = kehillah_office_synagogue_gabbai_position TRIGGER = kehillah_din_group_all_trigger }")],
+        desc=variants([A_CHAZZAN, B_GABBAI], desc67),
         answers=[
             dict(line=f"“The horn is unfit. Tomorrow a whole horn is blown, and {A} does not blow it.”",
-                 flavor="A horn is borrowed from the next town, and another man blows.",
+                 flavor="A horn is borrowed from the next town, and a younger man blows.",
                  skill="learning", plus=["zealous", "just"], minus=["compassionate"],
-                 outcome=f"The horn is ruled unfit. A whole horn is borrowed from the next town, and another man blows it in {A}’s place.",
+                 outcome=f"The horn is ruled unfit. A whole horn is borrowed from the next town, and a younger man blows it in {A}’s place.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }"]),
@@ -43,10 +131,13 @@ CASES = [
     dict(
         n=72, file="events/kehillah_bet_din_paschal_oven_events.txt", base="072",
         title="The Paschal Oven",
-        desc=(f"The town’s matzah is baked in {A}’s oven, as it is every year. This year {B} says that the oven "
-              "was never heated until it glowed after the winter’s bread, so crumbs of leaven may still be burnt "
-              f"into its walls. {A} says that it was swept and fired all morning. The first seder is tonight, and "
-              "every family’s matzah came out of that oven.\n\n"
+        cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
+                     "POSITION = kehillah_office_master_baker_position FEMALE = 0 }"),
+              hidden("kehillah_din_d_cast_b_other_house_effect = yes")],
+        desc=(f"The town’s matzah is baked in the oven of {A}, the baker, as it is every year. This year {B} says "
+              "that the oven was never heated until it glowed after the winter’s bread, so crumbs of leaven may "
+              f"still be burnt into its walls. {A} says that {A_SHE} swept it and fired it all morning. The first "
+              "seder is tonight, and every family’s matzah came out of that oven.\n\n"
               "The court must decide whether the matzah may be eaten."),
         answers=[
             dict(line="“The oven was not made fit. The matzah is given away, and the community bakes again before dark.”",
@@ -66,9 +157,9 @@ CASES = [
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_case72_careful_families_cost_effect = yes"]),
             dict(line=f"“It is baked again, and {A} pays for the flour and the wood.”",
-                 flavor=f"{A} counts out the coins in front of the court.",
+                 flavor=f"{A} counts out {A_HIS} coins in front of the court.",
                  skill="stewardship", plus=["just", "stubborn"], minus=["forgiving"],
-                 outcome=f"The matzah is baked again, and {A} pays for the flour and the wood, counting out the coins in front of the court.",
+                 outcome=f"The matzah is baked again, and {A} pays for the flour and the wood, counting out {A_HIS} coins in front of the court.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_cost_household_effect = { WHO = scope:kbd_litigant_a }"]),
@@ -77,10 +168,11 @@ CASES = [
     dict(
         n=75, file="events/kehillah_bet_din_festival_charity_events.txt", base="075",
         title="The Sukkah in the Courtyard",
-        desc=(f"{A} built a sukkah in the courtyard that the two households share, against {B}’s wall and across "
-              f"{B}’s door. The festival begins at sunset. {B} says that half the courtyard belongs to that "
-              "household, and that there is no way in or out now but through the branches. "
-              f"{A} says that there is nowhere else to build, and that {B} has no sukkah at all.\n\n"
+        cast=[hidden("kehillah_din_d_cast_b_other_house_effect = yes")],
+        desc=(f"{A} built {A_HIS} sukkah in the courtyard that {A_SHE} shares with {B}, against {B}’s wall and "
+              f"across {B}’s door. The festival begins at sunset. {B} says that half the courtyard belongs to {B_HIS} "
+              f"household, and that {B_SHE} must climb through the branches to reach {B_HIS} own house. {A} says that there is "
+              f"nowhere else to build, and that {B} has no sukkah of {B_HIS} own.\n\n"
               "The court must decide whether the sukkah stands."),
         answers=[
             dict(line="“Ground cannot be stolen. The sukkah stands for the seven days, and then it comes down.”",
@@ -91,32 +183,31 @@ CASES = [
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line=f"“Both households eat in it, and {B}’s door is cleared.”",
-                 flavor=f"{A} moves one wall back an arm’s length, and {B} brings a table.",
+                 flavor=f"{A} moves one wall back an arm’s length, and {B} brings {B_HIS} table.",
                  skill="diplomacy", plus=["gregarious", "forgiving"], minus=["shy"],
-                 outcome=f"{A} moves one wall back an arm’s length, {B} brings a table, and both households keep the festival under one roof of branches.",
+                 outcome=f"{A} moves one wall back an arm’s length, {B} brings {B_HIS} table, and both households keep the festival under one roof of branches.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line=f"“It stands, and {A} pays {B} for the use of that half.”",
+            dict(line=f"“It stands, and {A} pays {B} for the use of {B_HIS} half.”",
                  flavor="The price is set before sunset.",
                  skill="stewardship", plus=["just", "greedy"], minus=["generous"],
-                 outcome=f"The sukkah stands, and {A} pays {B} for the use of the courtyard, at a price set before sunset.",
+                 outcome=f"The sukkah stands, and {A} pays {B} for the use of {B_HIS} half of the courtyard, at a price set before sunset.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
-                       "kehillah_din_cost_household_effect = { WHO = scope:kbd_litigant_a }"]),
+                       "kehillah_din_case75_price_paid_effect = yes"]),
         ],
     ),
     dict(
         n=76, file="events/kehillah_bet_din_fast_day_custom_events.txt", base="076",
         title="Two Customs for One Fast",
-        desc=("The refugees came in spring, after their town was burned, and they pray in this synagogue now. The "
-              "Ninth of Av is a week away. In their old town they sat on the floor until noon and sang the laments "
-              "of their own poet. Here the congregation sits on low benches and reads the laments of this town. "
-              f"{B} speaks for the elders: one synagogue keeps one custom. {A} speaks for the refugees, whose "
-              "synagogue is ashes, and whose poet’s laments are all they carried out.\n\n"
-              "The court must decide whose custom the fast keeps."),
+        cast=[hidden("kehillah_din_case76_cast_refugee_effect = yes"),
+              hidden("kehillah_din_d_cast_post_match_or_create_effect = { ROLE = b OTHER = a "
+                     "POSITION = kehillah_office_synagogue_gabbai_position POST_TRIGGER = kehillah_din_group_all_trigger "
+                     "TRIGGER = kehillah_din_case76_elder_trigger FEMALE = 0 AGE_MIN = 55 AGE_MAX = 70 }")],
+        desc=variants([B_GABBAI], desc76),
         answers=[
             dict(line="“In this town, the town’s custom. They read with us.”",
                  flavor="The refugees sit on the benches, and say nothing.",
@@ -149,30 +240,33 @@ CASES = [
     dict(
         n=115, file="events/kehillah_bet_din_priest_portion_events.txt", base="0115",
         title="The Priest’s Portion",
-        desc=(f"{B} speaks for the kohanim of this town, of the line of Aaron. Whenever a cow is slaughtered they "
-              "ask the shochet for the foreleg, the cheeks and the maw, which the Torah gives to the priests. "
-              f"{A}, who slaughters for the town, says that nobody here has given them in living memory, and that "
-              "the butchers set their prices without them. The kohanim have gone without for as long as anyone "
-              f"remembers. {B} says that they will not go without any longer.\n\n"
+        cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
+                     "POSITION = shochet_kehillah_position FEMALE = 0 }"),
+              hidden(OLD_KOHEN_B),
+              hidden(MAKE_KOHEN_B)],
+        desc=(f"{B} is a kohen, of the line of Aaron. Whenever a cow is slaughtered he asks the shochet for the "
+              f"foreleg, the cheeks and the maw, which the Torah gives to the priests. {A}, the shochet, says that "
+              "nobody here has given them in living memory, and that the butchers set their prices without them. "
+              f"{B} has gone without for thirty years. He says that he will not go without any longer.\n\n"
               "The court must decide whether the priest’s portions are given."),
         answers=[
             dict(line="“The portions are given, here as in every land.”",
-                 flavor="From now on, the shochet sets aside the three cuts for the kohanim.",
+                 flavor=f"From now on, the shochet sets aside the three cuts for {B}.",
                  skill="learning", plus=["zealous", "just"], minus=["greedy"],
-                 outcome=f"The portions are given. From now on {A} sets aside the foreleg, the cheeks and the maw, and the butchers raise their prices.",
+                 outcome=f"The portions are given. From now on {A} sets aside the foreleg, the cheeks and the maw for {B}, and the butchers raise their prices.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_pillar_effect = { PILLAR = prosperity SIZE = minor }"]),
             dict(line="“The custom here is not to give them, and it stands.”",
                  flavor=f"{B} goes home with nothing.",
                  skill="diplomacy", plus=["content", "cynical"], minus=["zealous"],
-                 outcome=f"The custom stands, and the portions are not given. {B} goes home with nothing, and the butchers keep their prices.",
+                 outcome=f"The custom stands, and the portions are not given. {B} goes home with nothing, and {A} and the butchers keep their prices.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line="“The community buys the portions from the butchers, and gives them to the kohanim.”",
+            dict(line=f"“The community buys the portions from the butchers, and gives them to {B}.”",
                  flavor="The butchers are paid from the chest.",
                  skill="stewardship", plus=["generous", "patient"], minus=["greedy"],
-                 outcome=f"The community buys the portions, and {B} carries them home for the kohanim. The butchers are paid from the chest, and their prices hold.",
+                 outcome=f"The community buys the portions, and {B} carries them home. The butchers are paid from the chest, and their prices hold.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
         ],
@@ -181,17 +275,21 @@ CASES = [
     dict(
         n=116, file="events/kehillah_bet_din_funeral_priest_window_events.txt", base="0116",
         title="The Funeral Under the Priest’s Window",
+        cast=[hidden("kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b "
+                     "POSITION = kehillah_office_chevra_kadisha_position FEMALE = 0 }"),
+              hidden(OLD_KOHEN_B),
+              hidden(MAKE_KOHEN_B)],
         desc=("A poor stranger died last night, with no family in the town. The burial society must carry him to "
-              f"the cemetery outside the walls, and {A} speaks for it. The only short way runs under {B}’s house, "
-              f"whose upper floor reaches across the lane, and a kohen lodges in its upper rooms. {B} says that if "
-              "the body passes under the roof, its impurity enters the house, and the kohen may not stay there. "
-              "The long way goes through the gentile market on a fair day.\n\n"
+              f"the cemetery outside the walls, and {A}, its gabbai, speaks for it. The only short way runs under "
+              f"{B}’s house, whose upper floor reaches across the lane. {B} is a kohen. He says that if the body "
+              "passes under his roof, its impurity enters his house, and he may not stay there. The long way goes "
+              "through the gentile market on a fair day.\n\n"
               "The court must decide which way the body goes."),
         answers=[
-            dict(line="“The short way. The kohen leaves the house for the hour.”",
-                 flavor="The kohen waits at the end of the lane while the bier passes beneath the house.",
+            dict(line=f"“The short way. {B} leaves his house for the hour.”",
+                 flavor=f"{B} waits at the end of the lane while the bier passes beneath his rooms.",
                  skill="learning", plus=["just", "compassionate"], minus=["arrogant"],
-                 outcome=f"The bier goes the short way, beneath {B}’s house, while the kohen waits at the end of the lane.",
+                 outcome=f"The bier goes the short way, and {B} waits at the end of the lane while it passes beneath his rooms.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
@@ -204,7 +302,7 @@ CASES = [
             dict(line="“Open the boards that close the lane, and the community pays to set them back.”",
                  flavor="A carpenter climbs up before the procession leaves.",
                  skill="stewardship", plus=["diligent", "patient"], minus=["impatient"],
-                 outcome=f"A carpenter opens the boards over the lane, and the bier goes the short way under the open sky. The kohen stays in {B}’s house.",
+                 outcome=f"A carpenter opens the boards over the lane, and the bier goes the short way under the open sky. {B} stays at home.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
@@ -214,34 +312,38 @@ CASES = [
     dict(
         n=117, file="events/kehillah_bet_din_priest_bride_events.txt", base="0117",
         title="The Priest’s Bride",
-        desc=("A young kohen of this community is betrothed to a young woman of the town. "
-              f"{A} has told the court that when she was ten she was promised to a boy in her father’s town, and "
-              "that when the match was broken a scribe wrote a bill of divorce, to be safe. A kohen may not marry "
-              f"a divorced woman. {B}, who made the match, says that there was never a betrothal, only two "
-              "fathers’ words over wine, and that the scribe wrote the bill to quiet a gossip. The bride’s father, "
-              "who could have sworn to it, is dead.\n\n"
-              "The court must decide whether the kohen may marry her."),
+        extras=["bride"],
+        cast=[hidden("kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a "
+                     "TRIGGER = kehillah_din_case117_groom_trigger FEMALE = 0 AGE_MIN = 18 AGE_MAX = 30 }"),
+              hidden(MAKE_KOHEN_B),
+              hidden("kehillah_din_case117_cast_bride_effect = yes"),
+              hidden("kehillah_din_case117_cast_cousin_effect = yes")],
+        desc=variants([A_COUSIN, BRIDE_MOTHER_DEAD], desc117),
         answers=[
             dict(line="“There was a bill of divorce. A kohen may not marry her.”",
-                 flavor="The betrothal is ended, and the bride is free to marry another man.",
+                 flavor=f"The betrothal is ended, and {L} is free to marry another man.",
                  skill="learning", plus=["zealous", "stubborn"], minus=["compassionate"],
-                 outcome=f"The betrothal is ended, and the bride is free to marry another man. {B}, who made the match, is shamed before the congregation.",
+                 outcome=f"The betrothal is ended, and {L} is free to marry another man. She is shamed before the congregation, and {B} goes home alone.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
-                 cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_b }"]),
+                 cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_bride }",
+                       "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line="“There was no betrothal, so there was no divorce. They marry.”",
                  flavor="The wedding is set for the new month.",
                  skill="diplomacy", plus=["compassionate", "trusting"], minus=["zealous"],
-                 outcome=f"The wedding is set for the new month, and {B} thanks the court. Some say that it bent the law for a kohen.",
-                 gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
+                 outcome=f"{B} and {L} are married, and both thank the court. Some say that it bent the law for a kohen.",
+                 gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
+                       "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_bride }",
+                       "kehillah_din_case117_marry_effect = yes"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
             dict(line="“Write to her father’s town for the witnesses. The wedding waits until they answer.”",
                  flavor="A messenger leaves with a letter under the court’s seal.",
                  skill="stewardship", plus=["patient", "diligent"], minus=["impatient"],
-                 outcome=f"A messenger leaves for the bride’s father’s town with a letter under the court’s seal. Nobody is shamed today, but {B} and the couple resent the wait.",
+                 outcome=f"A messenger leaves for the town of {L}’s father with a letter under the court’s seal. Nobody is shamed today, but {B} and {L} resent the wait.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }",
-                       "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }"]),
+                       "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }",
+                       "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_bride }"]),
         ],
         loc={"kehillah_bet_din.01174.t": "The Court Records Its Ruling"},
     ),

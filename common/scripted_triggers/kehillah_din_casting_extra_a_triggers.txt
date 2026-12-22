@@ -1,0 +1,86 @@
+﻿# Who the doc's cases 2, 5, 7, 13, 33 and 44 cast (2026-12-22, the Bet Din ruling rework, phase 6, casting;
+# common/scripted_effects/kehillah_din_ruling_cases_extra_a_effects.txt). Scope: a character unless noted.
+# root is the convening leader, in the case's opening event and in its ruling event alike.
+
+# Not on the bench: not the leader, a co-judge or the presiding judge.
+kehillah_din_casta_not_on_bench_trigger = {
+	NOT = { this = root }
+	NOT = {
+		root.involved_activity ?= {
+			OR = {
+				var:kehillah_bet_din_judge2 ?= prev
+				var:kehillah_bet_din_judge3 ?= prev
+				var:kehillah_bet_din_av_beit_din ?= prev
+			}
+		}
+	}
+}
+
+# Not of litigant A's household.
+kehillah_din_casta_not_house_of_a_trigger = {
+	trigger_if = {
+		limit = {
+			exists = house
+			exists = root.involved_activity.var:kehillah_bet_din_litigant_a.house
+		}
+		NOT = { house = root.involved_activity.var:kehillah_bet_din_litigant_a.house }
+	}
+}
+# A man not of litigant A's household (case 5's Shimon, when there is no Sofer).
+kehillah_din_casta_man_not_house_of_a_trigger = {
+	is_male = yes
+	kehillah_din_casta_not_house_of_a_trigger = yes
+}
+# Scope: the convening leader. The two parties are of one household (cases 13 and 33 need two).
+kehillah_din_casta_parties_share_house_trigger = {
+	exists = involved_activity.var:kehillah_bet_din_litigant_a.house
+	exists = involved_activity.var:kehillah_bet_din_litigant_b.house
+	involved_activity.var:kehillah_bet_din_litigant_b = { house = root.involved_activity.var:kehillah_bet_din_litigant_a.house }
+}
+
+# 5. Dinah: a mother with a young son.
+kehillah_din_casta_mother_of_young_son_trigger = {
+	is_female = yes
+	any_child = {
+		is_alive = yes
+		is_male = yes
+		age < 12
+	}
+}
+
+# 7. A young man of a community held prisoner by another ruler.
+kehillah_din_casta_captive_trigger = {
+	is_alive = yes
+	is_male = yes
+	age >= 14
+	age <= 35
+	is_imprisoned = yes
+	NOT = { kehillah_court_protected_party_trigger = yes }
+	NOT = { imprisoner ?= root }
+}
+# 7. Reuven: kin of the captive.
+kehillah_din_casta_captive_kin_trigger = {
+	exists = root.involved_activity.var:kehillah_din_cast_captive
+	is_close_or_extended_family_of = root.involved_activity.var:kehillah_din_cast_captive
+}
+
+# 33. Scope: the convening leader. The community has a tanner who could stand before the court.
+kehillah_din_casta_has_tanner_trigger = {
+	save_temporary_scope_as = kbd_post_leader
+	any_court_position_holder = {
+		type = kehillah_business_tanners_position
+		kehillah_court_post_party_trigger = { LEADER = scope:kbd_post_leader }
+	}
+}
+
+# 44. Not the old reader.
+kehillah_din_casta_not_reader_trigger = {
+	NOT = { root.involved_activity.var:kehillah_din_cast_reader ?= this }
+}
+# 44. A post holder who may speak in the case: could stand before the court, and is not the old reader
+# or the other party ($OTHER$ is a or b).
+kehillah_din_casta_reader_case_party_trigger = {
+	kehillah_court_post_party_trigger = { LEADER = root }
+	kehillah_din_casta_not_reader_trigger = yes
+	NOT = { root.involved_activity.var:kehillah_bet_din_litigant_$OTHER$ ?= this }
+}

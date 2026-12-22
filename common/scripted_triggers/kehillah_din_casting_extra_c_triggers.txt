@@ -1,0 +1,96 @@
+﻿# Who the doc's Bet Din cases 47, 66, 69, 74, 100 and 114 may cast, and when they are drawn
+# (2026-12-22, the ruling rework, phase 6, casting). Used by the "cast" and "draw" lines in
+# scripts/kehillah_din_ruling_cases_data_c.py and by common/scripted_effects/kehillah_din_ruling_cases_extra_c_effects.txt.
+# In a candidate's trigger, root is the convening leader (the case's opening event).
+
+# Scope: the convening leader. Both parties already cast are of one household.
+kehillah_din_cast_c_parties_one_household_trigger = {
+	exists = involved_activity.var:kehillah_bet_din_litigant_a.house
+	exists = involved_activity.var:kehillah_bet_din_litigant_b.house
+	involved_activity.var:kehillah_bet_din_litigant_a.house = involved_activity.var:kehillah_bet_din_litigant_b.house
+}
+
+# Scope: a candidate. Not of the first party's household.
+kehillah_din_cast_c_not_a_household_trigger = {
+	trigger_if = {
+		limit = {
+			exists = house
+			exists = root.involved_activity.var:kehillah_bet_din_litigant_a.house
+		}
+		NOT = { house = root.involved_activity.var:kehillah_bet_din_litigant_a.house }
+	}
+}
+
+# Scope: a candidate. 47: the head of a household on the community's register.
+kehillah_din_cast_c_householder_trigger = {
+	kehillah_court_household_head_trigger = yes
+}
+
+# Scope: a character in the community's county. 47: the carter, a real gentile man of the host's faith,
+# who is nobody's ruler or a player's kin and holds no post. scope:kbd_c47_faith is the host's faith.
+kehillah_din_cast_c_carter_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_male = yes
+	is_imprisoned = no
+	is_ai = yes
+	faith = scope:kbd_c47_faith
+	NOT = { kehillah_court_protected_party_trigger = yes }
+	has_any_court_position = no
+}
+
+# Scope: another community's title. 69: a Kehillah of the leader's faith in the region (the same reach the
+# court casting uses for outsiders), in another county. scope:kbd_c69_leader is the convening leader.
+kehillah_din_cast_c_other_town_trigger = {
+	exists = holder
+	NOT = { holder = scope:kbd_c69_leader }
+	holder = {
+		government_has_flag = government_is_kehillah
+		faith = scope:kbd_c69_leader.faith
+		in_diplomatic_range = scope:kbd_c69_leader
+		kehillah_court_near_leader_trigger = { LEADER = scope:kbd_c69_leader }
+		NOT = { domicile.domicile_location.county = scope:kbd_c69_leader.domicile.domicile_location.county }
+	}
+}
+
+# Scope: the convening leader. 69 is drawn only if such a community exists.
+kehillah_din_case69_has_other_town_trigger = {
+	save_temporary_scope_as = kbd_c69_leader
+	exists = domicile.domicile_location
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		kehillah_din_cast_c_other_town_trigger = yes
+	}
+}
+
+# Scope: the convening leader. 100 is drawn only if the community has a lord to name.
+kehillah_din_case100_has_lord_trigger = {
+	OR = {
+		exists = domicile.domicile_location.county.holder
+		exists = liege
+	}
+}
+
+# Scope: a candidate. 114: Dinah, an unmarried woman of an age to marry, of a household.
+kehillah_din_cast_c_bride_trigger = {
+	kehillah_din_cast_unmarried_woman_trigger = yes
+	age <= 35
+	exists = house
+}
+
+# Scope: a candidate. 114: Shimon, her brother or uncle. scope:kbd_bride is Dinah.
+kehillah_din_cast_c_bride_near_kin_trigger = {
+	is_male = yes
+	OR = {
+		is_sibling_of = scope:kbd_bride
+		is_uncle_or_aunt_of = scope:kbd_bride
+	}
+}
+
+# Scope: a candidate. 114: otherwise an elder man of her household.
+kehillah_din_cast_c_bride_elder_trigger = {
+	is_male = yes
+	exists = house
+	house = scope:kbd_bride.house
+	age > scope:kbd_bride.age
+}

@@ -1,10 +1,25 @@
 """The doc's Bet Din cases 47, 66, 69, 74, 100 and 114, as the game runs them (2026-12-22, the ruling rework,
-phase 6). Fields as in kehillah_din_ruling_cases_data.py. Effects not in kehillah_din_outcome_effects.txt are in
-common/scripted_effects/kehillah_din_ruling_cases_extra_c_effects.txt.
+phase 6, with casting). Fields as in kehillah_din_ruling_cases_data.py, plus cast, extras, draw and desc variants.
+Casting and consequences not in the toolkit or kehillah_din_outcome_effects.txt are in
+common/scripted_effects/kehillah_din_ruling_cases_extra_c_effects.txt and
+common/scripted_triggers/kehillah_din_casting_extra_c_triggers.txt.
 
-The docket casts any adult of either sex as a party, so the parties' pronouns come from the game
-(GetSheHe and the like), and nobody's post, kin or past is asserted. Case 114's convert and bride are
-not parties: the doc's Reuven and Dinah are spoken for by scope:kbd_litigant_a.
+What the casting guarantees, and so what the text may say:
+  47  Reuven: the Gabbai of the Synagogue, else a householder, else new (the text calls him the gabbai only
+      when he holds the post). Shimon: the Shammash, else anyone (named so only when he holds it). The
+      carter: a real gentile man of the host's faith in the county, else a new one; named.
+  66  Reuven: the Vintner, else a merchant, else new (called the vintner only when he holds the post).
+      Shimon: of another household.
+  69  Reuven: always a new man, a cantor who has just arrived. (The doc's "your Chazzan, if appointed within
+      the last year" cannot be read: the game keeps no date of appointment.) Shimon: a merchant, else a new
+      man. The other town: a real Kehillah of this faith in the region, named; else the case is not drawn.
+  74  Reuven: the Sofer, else a new man who stands for the scribe. Shimon: the Gabbai of the Synagogue (named
+      so), else anyone.
+  100 Reuven and Shimon: of different households, neither playable (the docket never casts a playable
+      character). The lord: the holder of the community's county, else its liege, named; else not drawn.
+  114 Reuven: a new man of another culture, the convert. Dinah: an unmarried woman of a household (real or
+      new), kept as scope:kbd_bride. Shimon: her brother or uncle, else an elder man of her household, else a
+      new man of her household: always her kinsman, and a man.
 """
 
 A = "[kbd_litigant_a.GetFirstName]"
@@ -13,22 +28,76 @@ A_HE = "[kbd_litigant_a.GetSheHe]"
 A_HE_U = "[kbd_litigant_a.GetSheHe|U]"
 A_HIM = "[kbd_litigant_a.GetHerHim]"
 A_HIS = "[kbd_litigant_a.GetHerHis]"
+CARTER = "[kbd_carter.GetFirstName]"
+TOWN = "[kbd_othertown.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip]"
+LORD = "[kbd_lord.GetTitledFirstName]"
+DINAH = "[kbd_bride.GetFirstName]"
+
+A_GABBAI = "scope:kbd_litigant_a = { has_court_position = kehillah_office_synagogue_gabbai_position }"
+B_SHAMMASH = "scope:kbd_litigant_b = { has_court_position = kehillah_office_shammash_position }"
+A_VINTNER = "scope:kbd_litigant_a = { has_court_position = kehillah_business_winery_position }"
+B_GABBAI = "scope:kbd_litigant_b = { has_court_position = kehillah_office_synagogue_gabbai_position }"
+B_BROTHER = "scope:kbd_litigant_b = { is_sibling_of = scope:kbd_bride }"
+B_UNCLE = "scope:kbd_litigant_b = { is_uncle_or_aunt_of = scope:kbd_bride }"
+
+
+def desc47(a_seller, b_says):
+    return ("At Passover the community moved into its new synagogue. Last week " + a_seller + " sold the old building "
+            "to " + CARTER + ", a gentile carter, who means to stable his horses in it, and the money is already in "
+            "the new building’s fund. " + b_says + " that nobody asked the community, and that a house where the "
+            "Torah was read cannot hold horses. " + CARTER + " has paid, and holds the key.\n\n"
+            "The court must decide whether the sale stands.")
+
+
+A47_POST = A + ", the gabbai,"
+A47_ELSE = A + ", who keeps the synagogue’s accounts,"
+B47_POST = B + ", the shammash, says"
+B47_ELSE = B + " says"
+
+
+def desc66(a_who):
+    return (a_who + " brought forty jars of wine up the river for the festival. " + B + " watched a gentile porter "
+            "at the dock pull the stoppers from some of the jars and smell the wine, and says that wine handled so "
+            "is forbidden. " + A + " says that the porter only tested the seals. Nobody marked which jars he "
+            "touched. The festival begins in three days, and there is no other wine in town.\n\n"
+            "The court must decide whether the wine may be drunk.")
+
+
+def desc74(b_who):
+    return (A + ", the community’s scribe, spent a year writing a new Torah scroll, and was paid half in advance. "
+            "At its first reading, the reader found the Name of God misspelled in the third column. A wrong letter "
+            "anywhere else can be scraped away and written again. The Name may never be erased. " + b_who + ", who "
+            "keeps the fund that paid for the scroll, wants the money back. " + A + " offers to write the sheet "
+            "again, but asks to be paid for it.\n\n"
+            "The court must decide who pays for the spoiled sheet.")
+
+
+def desc114(kin):
+    return (A + " became a Jew two years ago in another town, and has lived here as one ever since. Now he is "
+            "betrothed to " + DINAH + ". " + B + ", her " + kin + ", says that " + A + " knew " + DINAH + " before "
+            "he converted, and did it only to marry her. He also says that nobody can prove three judges took "
+            + A + " in. " + A + " has no letter from that court.\n\n"
+            "The court must decide whether " + A + " may marry as a Jew.")
+
 
 CASES = [
     dict(
         n=47, file="events/kehillah_bet_din_synagogue_sale_events.txt", base="047",
         title="The Old Synagogue Sold",
-        desc=("At Passover the community moved into its new synagogue. Last week " + A + ", who keeps the "
-              "synagogue’s accounts, sold the old building to a gentile carter, who means to stable his horses in "
-              "it, and the money is already in the new building’s fund. " + B + " says that nobody asked the "
-              "community, and that a house where the Torah was read cannot hold horses. The carter has paid, and "
-              "holds the key.\n\n"
-              "The court must decide whether the sale stands."),
+        cast=["kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_office_synagogue_gabbai_position }",
+              "if = { limit = { NOT = { exists = scope:kbd_cast_pick } } kehillah_din_cast_match_or_create_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_cast_c_householder_trigger FEMALE = 0 } }",
+              "kehillah_din_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_shammash_position }",
+              "kehillah_din_case47_cast_carter_effect = yes"],
+        extras=["carter"],
+        desc=[(A_GABBAI + " " + B_SHAMMASH, desc47(A47_POST, B47_POST)),
+              (A_GABBAI, desc47(A47_POST, B47_ELSE)),
+              (B_SHAMMASH, desc47(A47_ELSE, B47_POST)),
+              (None, desc47(A47_ELSE, B47_ELSE))],
         answers=[
             dict(line="“It was not sold before the town. The sale is void.”",
-                 flavor="The carter gets his money back, and the old house stands empty.",
+                 flavor=CARTER + " gets his money back, and the old house stands empty.",
                  skill="learning", plus=["zealous", "just"], minus=["greedy"],
-                 outcome="The sale is void, and " + A + " is shamed before the town. The carter gets his money back, and the old house stands empty.",
+                 outcome="The sale is void, and " + A + " is shamed before the town. " + CARTER + " gets his money back, and the old house stands empty.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_case47_carter_cost_effect = yes",
@@ -36,14 +105,14 @@ CASES = [
             dict(line="“The sale stands. The money builds the new house.”",
                  flavor="Next week the horses move in.",
                  skill="stewardship", plus=["greedy", "cynical"], minus=["zealous"],
-                 outcome="The sale stands, and the money pays for the new synagogue. The next week the carter’s horses move into the old one, and " + B + " does not forgive it.",
+                 outcome="The sale stands, and the money pays for the new synagogue. The next week " + CARTER + "’s horses move into the old one, and " + B + " does not forgive it.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = prosperity SIZE = minor }"],
                  cost=["kehillah_din_cost_group_effect = { TEXT = c47_community LIMIT = kehillah_din_group_all_trigger }",
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line="“Buy it back from him, and sell it for a storehouse.”",
-                 flavor="The carter is paid a little for his trouble, and a cloth merchant takes the building.",
+                 flavor=CARTER + " is paid a little for his trouble, and a cloth merchant takes the building.",
                  skill="diplomacy", plus=["generous", "gregarious"], minus=["greedy"],
-                 outcome="The court buys the old synagogue back from the carter, and pays him a little for his trouble. A cloth merchant takes it for a storehouse.",
+                 outcome="The court buys the old synagogue back from " + CARTER + ", and pays him a little for his trouble. A cloth merchant takes it for a storehouse.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_case47_carter_gain_effect = yes"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
@@ -56,11 +125,11 @@ CASES = [
     dict(
         n=66, file="events/kehillah_bet_din_holiday_wine_events.txt", base="066",
         title="The Festival Wine at the Dock",
-        desc=(A + " brought forty jars of wine up the river for the festival. " + B + " watched a gentile porter at "
-              "the dock pull the stoppers from some of the jars and smell the wine, and says that wine handled so is "
-              "forbidden. " + A + " says that the porter only tested the seals. Nobody marked which jars he touched. "
-              "The festival begins in three days, and there is no other wine in town.\n\n"
-              "The court must decide whether the wine may be drunk."),
+        cast=["kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_business_winery_position }",
+              "if = { limit = { NOT = { exists = scope:kbd_cast_pick } } kehillah_din_cast_match_or_create_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_cast_merchant_trigger FEMALE = 0 } }",
+              "if = { limit = { kehillah_din_cast_c_parties_one_household_trigger = yes } kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_cast_c_not_a_household_trigger FEMALE = 50 } }"],
+        desc=[(A_VINTNER, desc66(A + ", the community’s vintner,")),
+              (None, desc66(A))],
         answers=[
             dict(line="“Every jar is poured out.”",
                  flavor="The wine runs into the river, and the festival blessings are said over bread.",
@@ -89,45 +158,48 @@ CASES = [
     dict(
         n=69, file="events/kehillah_bet_din_cantor_prior_ban_events.txt", base="069",
         title="The Cantor’s Old Ban",
-        desc=("The community has hired " + A + " to lead the prayers at the coming festival. " + B + ", just back "
-              "from trading in another town, says that its court banned " + A + " three years ago, and never lifted "
-              "the ban. " + A + " says that the ban came from a quarrel over wages, and that nobody there has spoken "
-              "of it since. The festival begins in a week.\n\n"
+        cast=["kehillah_din_cast_create_effect = { ROLE = a OTHER = b FEMALE = 0 AGE_MIN = 25 AGE_MAX = 45 }",
+              "kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_cast_merchant_trigger FEMALE = 0 }",
+              "kehillah_din_case69_cast_other_town_effect = yes"],
+        extras=["othertown"],
+        draw=["kehillah_din_case69_has_other_town_trigger = yes"],
+        desc=("The community has hired " + A + ", a cantor who has just arrived, to lead the prayers at the coming "
+              "festival. " + B + ", just back from trading in " + TOWN + ", says that the court there banned " + A
+              + " three years ago, and never released him. " + A + " says that the ban came from a quarrel over his "
+              "wages, and that nobody in " + TOWN + " has spoken of it since. The festival begins in a week.\n\n"
               "The court must decide whether " + A + " may lead the prayers."),
         answers=[
-            dict(line="“A ban there is a ban here. " + A_HE_U + " does not lead us until they release " + A_HIM + ".”",
+            dict(line="“A ban there is a ban here. He does not lead us until they release him.”",
                  flavor="Another man leads, and " + A + " sits apart.",
                  skill="learning", plus=["just", "stubborn"], minus=["forgiving"],
-                 outcome=A + " may not lead the prayers until the other town’s court releases " + A_HIM + ". A lesser cantor leads the festival, and "
+                 outcome=A + " may not lead the prayers until the court in " + TOWN + " releases him. A lesser cantor leads the festival, and "
                          + A + " sits apart.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        "kehillah_din_case69_other_court_gain_effect = yes"],
                  cost=["kehillah_din_cost_pillar_effect = { PILLAR = greatness SIZE = minor }",
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
-            dict(line="“A ban lasts thirty days, and theirs was never renewed. " + A_HE_U + " leads.”",
+            dict(line="“A ban lasts thirty days, and theirs was never renewed. He leads.”",
                  flavor=A + " leads the festival prayers.",
                  skill="diplomacy", plus=["forgiving", "trusting"], minus=["vengeful"],
-                 outcome=A + " leads the festival prayers, and the other town hears that this court took no notice of its ban.",
+                 outcome=A + " leads the festival prayers, and " + TOWN + " hears that this court took no notice of its ban.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }"],
                  cost=["kehillah_din_case69_other_court_cost_effect = yes"]),
-            dict(line="“" + A_HE_U + " leads, and we write to them for " + A_HIS + " release.”",
+            dict(line="“He leads, and we write to them for his release.”",
                  flavor="A messenger leaves before the court rises, with a letter and a gift.",
                  skill="stewardship", plus=["patient", "generous"], minus=["greedy"],
-                 outcome=A + " leads the festival prayers, and a messenger carries the court’s letter and a gift to the other town.",
-                 gain=["kehillah_din_case69_other_court_gain_effect = yes"],
+                 outcome=A + " leads the festival prayers, and a messenger carries the court’s letter and a gift to " + TOWN + ".",
+                 gain=["kehillah_din_case69_both_courts_gain_effect = yes"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
         ],
     ),
     dict(
         n=74, file="events/kehillah_bet_din_scribes_name_events.txt", base="074",
         title="The Scribe’s Mistake in the Name",
-        desc=(A + ", a scribe, spent a year writing a new Torah scroll for the community, and was paid half in "
-              "advance. At its first reading, the reader found the Name of God misspelled in the third column. A "
-              "wrong letter anywhere else can be scraped away and written again. The Name may never be erased. "
-              + B + ", who keeps the fund that paid for the scroll, wants the money back. " + A + " offers to write "
-              "the sheet again, but asks to be paid for it.\n\n"
-              "The court must decide who pays for the spoiled sheet."),
+        cast=["kehillah_din_cast_post_or_create_effect = { ROLE = a OTHER = b POSITION = sofer_kehillah_position FEMALE = 0 }",
+              "kehillah_din_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_synagogue_gabbai_position }"],
+        desc=[(B_GABBAI, desc74(B + ", the gabbai")),
+              (None, desc74(B))],
         answers=[
             dict(line="“" + A_HE_U + " spoiled it, so " + A_HE + " replaces it, at " + A_HIS + " own cost.”",
                  flavor=A + " writes the sheet again, unpaid, and the spoiled one is buried.",
@@ -145,33 +217,39 @@ CASES = [
             dict(line="“" + A_HE_U + " returns what " + A_HE + " was paid. Another scribe will finish it.”",
                  flavor=A + " counts out the coins before the court.",
                  skill="stewardship", plus=["greedy", "impatient"], minus=["forgiving"],
-                 outcome=A + " counts out the coins before the court, and the fund has its gold back. The scroll waits for a new scribe.",
+                 outcome=A + " counts out the coins before the court, and the fund has its gold back. " + A + " is no longer the community’s scribe, and the scroll waits for a new one.",
                  gain=["kehillah_din_gain_gold_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }",
+                       "kehillah_din_case74_lose_post_effect = yes",
                        "kehillah_din_cost_pillar_effect = { PILLAR = greatness SIZE = minor }"]),
         ],
     ),
     dict(
         n=100, file="events/kehillah_bet_din_merchant_qadi_events.txt", base="0100",
         title="Before the Lord’s Court",
+        cast=["if = { limit = { kehillah_din_cast_c_parties_one_household_trigger = yes } kehillah_din_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_cast_c_not_a_household_trigger FEMALE = 50 } }",
+              "kehillah_din_cast_extra_lord_effect = { NAME = lord }"],
+        extras=["lord"],
+        draw=["kehillah_din_case100_has_lord_trigger = yes"],
         desc=(A + " lent " + B + " money, and " + B + " did not repay it. Twice " + A + " summoned " + B + " before "
-              "this court, and twice " + B + " did not come. Then " + A + " went to the lord’s court, which gave "
-              + A_HIM + " " + B + "’s cart and horses, and fined " + B + " besides. Now " + B + " stands here, and "
-              "asks the court to punish " + A + " for going to the gentiles.\n\n"
+              "this court, and twice " + B + " did not come. Then " + A + " went to the lord’s court, and " + LORD
+              + " gave " + A_HIM + " " + B + "’s cart and horses, and fined " + B + " besides. Now " + B + " stands "
+              "here, and asks the court to punish " + A + " for going to the gentiles.\n\n"
               "The court must decide what " + A + " owes for it."),
         answers=[
             dict(line="“Going before them is forbidden. " + A_HE_U + " gives back what they took.”",
                  flavor="The cart and horses go back to " + B + ", and the debt stays unpaid.",
                  skill="learning", plus=["zealous", "brave"], minus=["craven"],
-                 outcome="The cart and horses go back to " + B + ", and the debt stays unpaid. This court’s authority stands, and the lord hears of it.",
+                 outcome="The cart and horses go back to " + B + ", and the debt stays unpaid. This court’s authority stands, and " + LORD + " hears of it.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
-                 cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
-                       "kehillah_din_cost_lord_effect = yes"]),
+                 cost=["kehillah_din_case100_goods_back_effect = yes",
+                       "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
+                       "kehillah_din_case100_lord_cost_effect = yes"]),
             dict(line="“" + B + " refused this court twice. " + A + " keeps what the lord gave " + A_HIM + ".”",
                  flavor=A + " keeps the cart and horses.",
                  skill="stewardship", plus=["just", "impatient"], minus=["forgiving"],
-                 outcome=A + " keeps the cart and horses, and the town learns that debts here are paid.",
+                 outcome=A + " keeps the cart and horses that " + LORD + " gave " + A_HIM + ", and the town learns that debts here are paid.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = prosperity SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }",
@@ -181,41 +259,47 @@ CASES = [
                  skill="diplomacy", plus=["forgiving", "calm"], minus=["wrathful"],
                  outcome="The cart is sold. " + A + " takes what " + A_HE + " was owed, and " + B + " gets the rest of the price.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
-                 cost=["kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }",
+                 cost=["kehillah_din_case100_price_rest_effect = yes",
+                       "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }"]),
         ],
     ),
     dict(
         n=114, file="events/kehillah_bet_din_convert_betrothal_events.txt", base="0114",
         title="The Convert’s Betrothal",
-        desc=("A man who became a Jew two years ago in another town has lived here as one ever since. Now he is "
-              "betrothed to a woman of this community. " + A + " vouches for him, and asks the court to let them "
-              "marry. " + B + " speaks for her family, and says that he knew her before he converted, and did it "
-              "only to marry her. " + B + " also says that nobody can prove three judges took him in. He has no "
-              "letter from that court.\n\n"
-              "The court must decide whether he may marry as a Jew."),
+        cast=["kehillah_din_case114_cast_bride_effect = yes",
+              "kehillah_din_case114_cast_convert_effect = yes",
+              "kehillah_din_case114_cast_kinsman_effect = yes"],
+        extras=["bride"],
+        desc=[(B_BROTHER, desc114("brother")),
+              (B_UNCLE, desc114("uncle")),
+              (None, desc114("kinsman"))],
         answers=[
             dict(line="“He has lived as a Jew for two years. He is one. Let them marry.”",
                  flavor="The wedding goes ahead.",
                  skill="diplomacy", plus=["trusting", "compassionate"], minus=["paranoid"],
-                 outcome="The court holds that the convert is a Jew, as " + A + " said, and the wedding goes ahead. " + B + " does not forgive it.",
+                 outcome="The court holds that " + A + " is a Jew, and " + A + " and " + DINAH + " marry at once. " + B + " does not forgive it.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }",
-                       "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
+                       "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
+                       "kehillah_din_case114_marry_effect = yes"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line="“Without three judges, nothing was done. Let him immerse again, before us.”",
-                 flavor="The convert goes to the mikvah before this court, and marries after.",
+                 flavor=A + " goes to the mikvah before this court, and marries after.",
                  skill="stewardship", plus=["patient", "diligent"], minus=["trusting"],
-                 outcome="The convert immerses again before this court, and the wedding goes ahead with no doubt left. Everyone saw that "
+                 outcome=A + " immerses again before this court, and marries " + DINAH + " with no doubt left. Everyone saw that "
                          + A + "’s word was not enough.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
+                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
+                       "kehillah_din_case114_marry_effect = yes"],
                  cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }"]),
             dict(line="“He came for her sake. The betrothal is undone.”",
-                 flavor="He may stay in the community, but not as her husband.",
+                 flavor=A + " may stay in the community, but not as " + DINAH + "’s husband.",
                  skill="learning", plus=["zealous", "stubborn"], minus=["compassionate"],
-                 outcome="The betrothal is undone. The convert may stay in the community, but not as her husband, and " + A + " does not forgive it.",
+                 outcome="The betrothal is undone. " + A + " may stay in the community, but not as " + DINAH + "’s husband, and neither of them forgives it.",
                  gain=["kehillah_din_gain_strict_effect = yes",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
-                 cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
+                 cost=["kehillah_din_case114_betrothal_ends_effect = yes",
+                       "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
+                       "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_bride }"]),
         ],
     ),
 ]

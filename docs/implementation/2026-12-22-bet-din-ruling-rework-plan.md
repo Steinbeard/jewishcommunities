@@ -150,6 +150,30 @@ Departures:
   of another culture, aged 50+, zealous, or heads of struggling households.
 - Doc effects with no state to change are text only: a week without the mikvah, the next ransom dearer, a family's land.
 
+## Casting (built 2026-12-22, after phase 6)
+
+Each of the 26 cases now casts the people its "Cast:" line in the doc describes. A case's data entry
+(`scripts/kehillah_din_ruling_cases_data*.py`) has `cast` (script lines run in the opening event after the
+generic two-party pick), `extras` (other people, kept on the sitting as `kehillah_din_cast_<name>` and saved in
+every event of the case as `scope:kbd_<name>`), `desc` variants for details that hold only sometimes, and `draw`
+(conditions added to the case's docket entry). The shared toolkit is `common/scripted_effects/kehillah_din_casting_effects.txt`
+and `common/scripted_triggers/kehillah_din_casting_triggers.txt`; case-specific pieces are in the
+`kehillah_din_ruling_cases_extra_{a,b,c,d}` and `kehillah_din_casting_extra_{a,b,c,d}` files.
+
+Built from the doc's "Afterwards" lines, among others: case 2's hidden roll for the missing husband (20% alive),
+the remarriage and the brother; case 7's captive (a real prisoner of the community where there is one) and the
+captors' answer; case 16's created family and estate; case 44's reader replaced by a younger one; case 74's
+scribe losing the post; marriages in 114 and 117; the named lord in 28 and 100; the other town in 69.
+Cases 33, 68, 69 and 100 are skipped when nobody fits (a tanner, a gentile partner, another community, a lord).
+
+Not built: case 2's custom cause of death and the bar on Leah's remarriage (they need new definitions); case 15's
+mikvah closure has no effect yet; case 33 is tannery-only, has no ten-year test, and charges answer 3 once; case
+68's weekly share; case 69 always creates the cantor (no appointment date is kept); case 116's dead man stays a
+stranger; betrothals in 114 and 117 are never real game betrothals (adults cannot be betrothed).
+
+Debug: `event kehillah_din_argument_debug.3` limits the docket to cases 2, 7, 18, 33, 44 and 117;
+`event kehillah_din_argument_debug.4` clears the limit.
+
 ## Live test checklist (Daniel)
 
 1. Boot to the 1066 bookmark; error.log has no new `kehillah` lines.
@@ -172,4 +196,3 @@ Debug: `event kehillah_din_argument_debug.2` logs the chances (`KEHILLAH_DIN_P1`
 
 - Whether the other cases stay in the docket on the new rules (they do for now: their answers keep the old
   letter-to-skill mapping and their own ruling events) or leave it.
-- The doc's casting for each case.

@@ -1,51 +1,342 @@
-﻿# Gains and costs of the doc's Bet Din cases 47 and 69 that kehillah_din_outcome_effects.txt does not cover
-# (2026-12-22, the ruling rework, phase 6). Called from scripts/kehillah_din_ruling_cases_data_c.py.
-# Scope: the presiding judge (root), with involved_activity.
+﻿# Casting and consequences of the doc's Bet Din cases 47, 69, 74, 100 and 114 that the casting toolkit
+# (kehillah_din_casting_effects.txt) and kehillah_din_outcome_effects.txt do not cover (2026-12-22, the ruling
+# rework, phase 6, casting). Called from the "cast", gain and cost lines in
+# scripts/kehillah_din_ruling_cases_data_c.py. Triggers: kehillah_din_casting_extra_c_triggers.txt.
+#
+# Casting effects: scope the convening leader, in the case's opening event.
+# Gain and cost effects: scope the ruling event's root, the presiding judge, with involved_activity. Each runs
+# for real in the ruling event's hidden immediate, then again as show_as_tooltip on its closing option. Those
+# that change more than an opinion show a fixed line with custom_tooltip and do their work once, behind a mark
+# on the sitting (kehillah_din_case<N>_<what>_done, a month; a sitting is a new activity).
 
-# 47. The carter who bought the old synagogue is a gentile outside the community, with no character in
-# the case: his satisfaction or resentment is told, and nothing more follows.
-kehillah_din_case47_carter_gain_effect = {
-	custom_tooltip = kehillah_din_case47_carter_gain_tt
+# ---------------------------------------------------------------------
+# 47. The Old Synagogue Sold
+# ---------------------------------------------------------------------
+
+# The carter: a real gentile man of the host's faith in the community's county, else a new one there.
+# The host's faith is the county holder's, else the county's, whichever is not Jewish.
+kehillah_din_case47_cast_carter_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	if = {
+		limit = { domicile.domicile_location.county.holder ?= { is_jewish_character_trigger = no } }
+		domicile.domicile_location.county.holder.faith = { save_scope_as = kbd_c47_faith }
+	}
+	else_if = {
+		limit = {
+			exists = domicile.domicile_location.county.faith
+			NOT = { domicile.domicile_location.county.faith.religion = religion:judaism_religion }
+		}
+		domicile.domicile_location.county.faith = { save_scope_as = kbd_c47_faith }
+	}
+	else = {
+		faith:catholic = { save_scope_as = kbd_c47_faith }
+	}
+	domicile.domicile_location.county ?= {
+		random_county_province = {
+			limit = { any_character_in_location = { kehillah_din_cast_c_carter_trigger = yes } }
+			random_character_in_location = {
+				limit = { kehillah_din_cast_c_carter_trigger = yes }
+				save_scope_as = kbd_cast_pick
+			}
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:kbd_cast_pick }
+			exists = domicile.domicile_location.county.culture
+		}
+		create_character = {
+			dynasty = none
+			age = { 25 50 }
+			gender_female_chance = 0
+			faith = scope:kbd_c47_faith
+			culture = root.domicile.domicile_location.county.culture
+			random_traits = yes
+			location = root.domicile.domicile_location
+			save_scope_as = kbd_cast_pick
+		}
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_extra_effect = { NAME = carter }
+	}
 }
+
+# Answer 1: the sale is void, and the carter holds it against the court.
 kehillah_din_case47_carter_cost_effect = {
-	custom_tooltip = kehillah_din_case47_carter_cost_tt
+	scope:kbd_carter ?= { add_opinion = { target = root modifier = kehillah_din_ruling_resentful_opinion } }
+}
+# Answer 3: the carter is paid a little for his trouble, and is satisfied.
+kehillah_din_case47_carter_gain_effect = {
+	scope:kbd_carter ?= {
+		add_gold = tiny_gold_value
+		add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion }
+	}
 }
 
-# 69. The other town's court: the leader of a Kehillah of your faith within reach thinks better or worse
-# of you.
+# ---------------------------------------------------------------------
+# 69. The Cantor's Old Ban
+# ---------------------------------------------------------------------
+
+# The other town: a real Kehillah of this faith in the region, in another county; its leader is kept as
+# scope:kbd_othertown. The case is drawn only if there is one (kehillah_din_case69_has_other_town_trigger).
+kehillah_din_case69_cast_other_town_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	save_scope_as = kbd_c69_leader
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_din_cast_c_other_town_trigger = yes }
+		holder = { save_scope_as = kbd_cast_pick }
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_cast_extra_effect = { NAME = othertown }
+	}
+}
+
+# Answer 1: the other town's leader thinks better of this community's leader.
 kehillah_din_case69_other_court_gain_effect = {
-	custom_tooltip = kehillah_din_case69_other_court_gain_tt
-	hidden_effect = {
-		random_in_global_list = {
-			variable = kehillah_registered_communities
+	scope:kbd_othertown ?= {
+		if = {
 			limit = {
-				exists = holder
-				NOT = { holder = root }
-				holder = {
-					government_has_flag = government_is_kehillah
-					faith = root.faith
-					in_diplomatic_range = root
-				}
+				exists = root.involved_activity.var:kehillah_bet_din_convening_title.holder
+				NOT = { this = root.involved_activity.var:kehillah_bet_din_convening_title.holder }
 			}
-			holder = { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
+			add_opinion = { target = root.involved_activity.var:kehillah_bet_din_convening_title.holder modifier = kehillah_din_ruling_grateful_opinion }
 		}
 	}
 }
+# Answer 2: the other town's leader thinks worse of this community's leader.
 kehillah_din_case69_other_court_cost_effect = {
-	custom_tooltip = kehillah_din_case69_other_court_cost_tt
-	hidden_effect = {
-		random_in_global_list = {
-			variable = kehillah_registered_communities
+	scope:kbd_othertown ?= {
+		if = {
 			limit = {
-				exists = holder
-				NOT = { holder = root }
-				holder = {
-					government_has_flag = government_is_kehillah
-					faith = root.faith
-					in_diplomatic_range = root
-				}
+				exists = root.involved_activity.var:kehillah_bet_din_convening_title.holder
+				NOT = { this = root.involved_activity.var:kehillah_bet_din_convening_title.holder }
 			}
-			holder = { add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion } }
+			add_opinion = { target = root.involved_activity.var:kehillah_bet_din_convening_title.holder modifier = kehillah_din_ruling_displeased_opinion }
 		}
 	}
+}
+# Answer 3: both leaders think better of each other.
+kehillah_din_case69_both_courts_gain_effect = {
+	kehillah_din_case69_other_court_gain_effect = yes
+	if = {
+		limit = {
+			exists = scope:kbd_othertown
+			exists = root.involved_activity.var:kehillah_bet_din_convening_title.holder
+			NOT = { scope:kbd_othertown = root.involved_activity.var:kehillah_bet_din_convening_title.holder }
+		}
+		root.involved_activity.var:kehillah_bet_din_convening_title.holder = {
+			add_opinion = { target = scope:kbd_othertown modifier = kehillah_din_ruling_grateful_opinion }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 74. The Scribe's Mistake in the Name
+# ---------------------------------------------------------------------
+
+# Answer 3: the scribe loses the Sofer's post, if he holds it in this community.
+kehillah_din_case74_lose_post_effect = {
+	custom_tooltip = kehillah_din_case74_lose_post_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case74_post_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case74_post_done value = yes days = 30 } }
+			if = {
+				limit = {
+					exists = scope:kbd_litigant_a
+					exists = involved_activity.var:kehillah_bet_din_convening_title.holder
+					involved_activity.var:kehillah_bet_din_convening_title.holder = {
+						any_court_position_holder = { type = sofer_kehillah_position this = scope:kbd_litigant_a }
+					}
+				}
+				involved_activity.var:kehillah_bet_din_convening_title.holder = {
+					revoke_court_position = { recipient = scope:kbd_litigant_a court_position = sofer_kehillah_position }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 100. Before the Lord's Court
+# ---------------------------------------------------------------------
+
+# Answer 1: the cart and horses go back: their worth passes from the lender to the debtor.
+kehillah_din_case100_goods_back_effect = {
+	custom_tooltip = kehillah_din_case100_goods_back_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case100_goods_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case100_goods_done value = yes days = 30 } }
+			if = {
+				limit = { exists = scope:kbd_litigant_a exists = scope:kbd_litigant_b }
+				scope:kbd_litigant_a = { remove_short_term_gold = minor_gold_value }
+				scope:kbd_litigant_b = { add_gold = minor_gold_value }
+			}
+		}
+	}
+}
+# Answer 3: the cart is sold, and the debtor gets the rest of the price.
+kehillah_din_case100_price_rest_effect = {
+	custom_tooltip = kehillah_din_case100_price_rest_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case100_goods_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case100_goods_done value = yes days = 30 } }
+			if = {
+				limit = { exists = scope:kbd_litigant_a exists = scope:kbd_litigant_b }
+				scope:kbd_litigant_a = { remove_short_term_gold = tiny_gold_value }
+				scope:kbd_litigant_b = { add_gold = tiny_gold_value }
+			}
+		}
+	}
+}
+# Answer 1: the lord, whose court gave the judgment, thinks a little worse of you.
+kehillah_din_case100_lord_cost_effect = {
+	scope:kbd_lord ?= {
+		if = {
+			limit = { NOT = { this = root } }
+			add_opinion = { target = root modifier = kehillah_din_lord_displeased_opinion }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 114. The Convert's Betrothal
+# ---------------------------------------------------------------------
+
+# Dinah: an unmarried woman of this community of an age to marry, of a household, who could be cast;
+# else a new one. Kept as scope:kbd_bride.
+kehillah_din_case114_cast_bride_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_cast_c_bride_trigger = yes
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_b ?= this }
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_new_person_effect = { FEMALE = 100 AGE_MIN = 17 AGE_MAX = 26 }
+	}
+	scope:kbd_cast_pick = { save_scope_as = kbd_bride }
+	involved_activity ?= { add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_bride } }
+	kehillah_din_cast_extra_effect = { NAME = bride }
+}
+
+# Reuven, the first party: a new man of this community, of another culture than the leader's (the host
+# county's, else the lord's), who became a Jew elsewhere and has lived here since.
+kehillah_din_case114_cast_convert_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	kehillah_save_courtier_culture_effect = { LEADER = root }
+	if = {
+		limit = {
+			exists = domicile.domicile_location.county.culture
+			NOT = { domicile.domicile_location.county.culture = root.culture }
+			NOT = { domicile.domicile_location.county.culture = scope:kehillah_courtier_culture }
+		}
+		domicile.domicile_location.county.culture = { save_scope_as = kbd_c114_culture }
+	}
+	else_if = {
+		limit = {
+			exists = liege.culture
+			NOT = { liege.culture = root.culture }
+			NOT = { liege.culture = scope:kehillah_courtier_culture }
+		}
+		liege.culture = { save_scope_as = kbd_c114_culture }
+	}
+	else = {
+		scope:kehillah_courtier_culture = { save_scope_as = kbd_c114_culture }
+	}
+	create_character = {
+		dynasty = generate
+		age = { 22 35 }
+		gender_female_chance = 0
+		faith = root.faith
+		culture = scope:kbd_c114_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_cast_pick
+	}
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+}
+
+# Shimon, the second party: Dinah's brother or uncle who could be cast, else an elder man of her household,
+# else a new man of her household. Call after the bride and the convert.
+kehillah_din_case114_cast_kinsman_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	if = {
+		limit = { exists = scope:kbd_bride }
+		random_courtier = {
+			limit = {
+				kehillah_court_castable_trigger = { LEADER = root }
+				kehillah_din_cast_c_bride_near_kin_trigger = yes
+				NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+			}
+			save_scope_as = kbd_cast_pick
+		}
+		if = {
+			limit = { NOT = { exists = scope:kbd_cast_pick } }
+			random_courtier = {
+				limit = {
+					kehillah_court_castable_trigger = { LEADER = root }
+					kehillah_din_cast_c_bride_elder_trigger = yes
+					NOT = { this = scope:kbd_bride }
+					NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+				}
+				save_scope_as = kbd_cast_pick
+			}
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:kbd_cast_pick }
+				exists = scope:kbd_bride.house
+			}
+			create_character = {
+				dynasty_house = scope:kbd_bride.house
+				age = { 38 58 }
+				gender_female_chance = 0
+				faith = root.faith
+				culture = scope:kbd_bride.culture
+				random_traits = yes
+				employer = root
+				save_scope_as = kbd_cast_pick
+			}
+		}
+		if = {
+			limit = { exists = scope:kbd_cast_pick }
+			kehillah_din_cast_role_effect = { ROLE = b OTHER = a }
+		}
+	}
+}
+
+# Answers 1 and 2: the convert and Dinah marry at once.
+kehillah_din_case114_marry_effect = {
+	custom_tooltip = kehillah_din_case114_marry_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case114_marry_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case114_marry_done value = yes days = 30 } }
+			if = {
+				limit = {
+					exists = scope:kbd_litigant_a
+					exists = scope:kbd_bride
+					scope:kbd_litigant_a = { is_alive = yes is_married = no }
+					scope:kbd_bride = { is_alive = yes is_married = no }
+				}
+				scope:kbd_litigant_a = { marry = scope:kbd_bride }
+			}
+		}
+	}
+}
+# Answer 3: the betrothal ends. It was never a betrothal the game holds (an adult pair cannot be betrothed
+# in CK3), so this is the line only.
+kehillah_din_case114_betrothal_ends_effect = {
+	custom_tooltip = kehillah_din_case114_betrothal_ends_tt
 }
