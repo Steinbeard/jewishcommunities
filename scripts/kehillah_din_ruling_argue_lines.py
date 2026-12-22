@@ -1,0 +1,96 @@
+"""What the judge has just argued, for the screen where the source is chosen (2026-12-22).
+
+case number: one line per answer, in the answers' order. {a} and {b} are the parties, {name} an extra of the
+case's cast. First person, as vanilla's event descriptions are. scripts/kehillah_generate_ruling_cases.py puts
+each line at the head of the case's citation event (base+5). A case without lines here falls back to quoting
+the answer the judge chose (KehillahDinArguedPosition).
+"""
+
+ARGUE = {
+    2: ("I argue that {a} is a widow, and may marry again.",
+        "I argue that one man’s glimpse of the water proves no death, and that {a} is still married.",
+        "I argue that {a} may not remarry here, but that we should not part her from a husband she marries elsewhere."),
+    5: ("I argue that the amulet bears the Name of God, and must be buried with the worn-out books.",
+        "I argue that whatever heals is no sorcery, and that {son} may go on wearing the amulet.",
+        "I argue that a physician should see {son} before we rule on the amulet at all."),
+    7: ("I argue that {captive} must be ransomed, whatever the captors ask.",
+        "I argue that the community must never pay more than the usual price, even for {captive}.",
+        "I argue that the chest should give the usual price for {captive}, and that kin and friends may add to it."),
+    13: ("I argue that {a} and {b} should each swear to the purse, and share it.",
+         "I argue that only the owner could know what was inside, so the purse is {b}’s.",
+         "I argue that neither {a} nor {b} has proven it, and that the purse must wait for Elijah."),
+    14: ("I argue that without blood on the needle there was no wound, and that {a}’s goose may be eaten.",
+         "I argue that a needle in the gizzard makes the goose forbidden.",
+         "I argue that the goose is forbidden, and that the chest should pay {a} for it."),
+    15: ("I argue that the mikvah must close until the masons have opened the channel.",
+         "I argue that the pool was full this morning, and that the mikvah may stay open while {a} measures it.",
+         "I argue that the pool must be lined anew, and that the community should pay for it."),
+    16: ("I argue that the estate is too small for all of them, and that the girls must be fed before {a}.",
+         "I argue that {a} should inherit, and feed his sisters from the estate.",
+         "I argue that the vineyard should be sold, and its price divided between {a} and his sisters."),
+    18: ("I argue that the town’s fund should be opened tonight, and {a} fed from it.",
+         "I argue that the fund belongs to the town’s own poor, and that we judges should feed {a} ourselves.",
+         "I argue that the donor’s word stands, and that the households should be asked to feed {a}."),
+    27: ("I argue that no Jew may take interest from another, and that {b} owes only the forty.",
+         "I argue that {b} agreed to both deeds, and must pay the interest too.",
+         "I argue that {b} must pay the interest, but to the poor and not to {a}."),
+    28: ("I argue that the letter frees {a} from the lord’s demand, but not from {a_his} share in ours.",
+         "I argue that the lord’s letter stands, and that {a} owes nothing.",
+         "I argue that {a} should pay half of {a_his} share, and lend the chest the rest."),
+    33: ("I argue that the tannery was here first, and may stay as it is.",
+         "I argue that a tannery belongs outside the town, and that {a}’s must close.",
+         "I argue that the tannery may stay, if {a} pays for clean water."),
+    44: ("I argue that the Torah must be read correctly, and that a new reader should replace {reader}.",
+         "I argue that {reader} should go on reading as this community has always read.",
+         "I argue that {reader} should read for as long as he lives, while the children learn the new way."),
+    47: ("I argue that the synagogue was not {a}’s to sell, and that the sale is void.",
+         "I argue that the sale stands, and that its price should build the new house.",
+         "I argue that we should buy the old synagogue back, and sell it for a more fitting use."),
+    66: ("I argue that every jar the porter may have touched is forbidden, and that all of it must be poured out.",
+         "I argue that we may not drink the wine, but may sell it and buy other wine with the money.",
+         "I argue that any jar with its seal whole may be drunk, and that the rest should be sold."),
+    67: ("I argue that a cracked horn is unfit, and that {a} should not blow tomorrow.",
+         "I argue that the sound was clear, so the horn is fit, and {a} may blow it tomorrow.",
+         "I argue that the community should buy a new horn tonight, and that {a} should blow it."),
+    68: ("I argue that the Sabbath should be {partner}’s alone, with all its takings, and that {a} should take another day.",
+         "I argue that no stall of ours may stand open on the Sabbath.",
+         "I argue that the stall may stay open, if {a}’s share of the Sabbath goes to the poor."),
+    69: ("I argue that a ban there is a ban here, and that {a} may not lead us until they release him.",
+         "I argue that the old ban has lapsed, and that {a} may lead the prayers.",
+         "I argue that {a} may lead the prayers while we write for his release."),
+    72: ("I argue that the oven was never made fit, and that the town must bake again before dark.",
+         "I argue that {a} fired the oven well enough, and that the matzah may be eaten.",
+         "I argue that the matzah must be baked again, and that {a} should pay for it."),
+    74: ("I argue that {a} spoiled the sheet, and must write it again without pay.",
+         "I argue that {a} should write the sheet again, and that the fund should pay for the parchment.",
+         "I argue that {a} must return the money, and that another scribe should finish the scroll."),
+    75: ("I argue that ground cannot be stolen, and that {a}’s sukkah may stand for the seven days.",
+         "I argue that {b}’s door should be cleared, and that both households should share the sukkah.",
+         "I argue that the sukkah may stand, if {a} pays {b} for the use of the ground."),
+    76: ("I argue that the town keeps one custom, and that the refugees should read with us.",
+         "I argue that both laments should be read, theirs after ours.",
+         "I argue that the refugees should keep their own custom, in the study house."),
+    100: ("I argue that {a} was forbidden to go before the lord’s court, and must give back what it took.",
+          "I argue that {b} refused this court twice, and that {a} may keep what the lord gave.",
+          "I argue that {a} may keep what was owed, and must give back the rest."),
+    114: ("I argue that {a} has lived as a Jew for two years, and that he is one.",
+          "I argue that {a} must immerse again, before three judges, and may marry after.",
+          "I argue that {a} came for {bride}’s sake alone, and that the betrothal must be undone."),
+    115: ("I argue that the priest’s portions are owed here as in every land, and must be given to {b}.",
+          "I argue that the custom here is not to give the portions, and that it stands.",
+          "I argue that the community should buy the portions, and give them to {b}."),
+    116: ("I argue that the dead should go by the short way, and that {b} should leave his house for the hour.",
+          "I argue that the dead should go by the long way, through the market.",
+          "I argue that the lane should be opened to the sky, at the community’s cost."),
+    117: ("I argue that there was a bill of divorce, and that a kohen may not marry {bride}.",
+          "I argue that {bride} was never betrothed, so she was never divorced, and may marry {b}.",
+          "I argue that the wedding must wait until witnesses answer from {bride}’s old town."),
+}
+
+
+def argue_line(n, pos):
+    t = ARGUE[n][pos - 1]
+    t = t.replace("{a_his}", "[kbd_litigant_a.GetHerHis]")
+    t = t.replace("{a}", "[kbd_litigant_a.GetFirstName]").replace("{b}", "[kbd_litigant_b.GetFirstName]")
+    import re
+    return re.sub(r"\{(\w+)\}", r"[kbd_\1.GetFirstName]", t)

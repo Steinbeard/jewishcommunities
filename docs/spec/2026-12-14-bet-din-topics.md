@@ -614,3 +614,7 @@ All of these reuse `TOPICS` and `work_topics` with no new data.
    Each merge loses some precision for future she'elot.
 7. **Three topics have no case** (`lineage`, `tithes`, `impurity`). Add cases for them in a later
    docket batch, or drop them?
+
+**Addendum, 2026-12-22 (Daniel):** the topic names in this doc are superseded. They are now short (Divorce, Witnesses,
+Communal Funds, Captives, Prayer, Education and so on), and each topic's tooltip says what it covers. The names and the
+coverage lines are kept in `scripts/kehillah_din_topics.py` (`TOPICS`, `TOPIC_COVERS`). The ids are unchanged.

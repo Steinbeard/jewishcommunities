@@ -186,7 +186,7 @@ CASES = [
                        "kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }"],
                  cost=["kehillah_din_case69_other_court_cost_effect = yes"]),
             dict(line="“He leads, and we write to them for his release.”",
-                 flavor="A messenger leaves before the court rises, with a letter and a gift.",
+                 flavor="A messenger leaves the same day, with a letter and a gift.",
                  skill="stewardship", plus=["patient", "generous"], minus=["greedy"],
                  outcome=A + " leads the festival prayers, and a messenger carries the court’s letter and a gift to " + TOWN + ".",
                  gain=["kehillah_din_case69_both_courts_gain_effect = yes"],

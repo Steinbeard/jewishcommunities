@@ -8,7 +8,8 @@ this rewrites, in the case's own events file:
   base+1, +2, +3  (the presiding judge, the second and the third): desc and the three answers; trigger,
                   immediate, portraits and after are kept.
   base+4          (the ruling): everything but its trigger and title.
-  base+5          (the citation screen) is not touched.
+  base+5          (the citation screen): desc and immediate (the judge's argument from
+                  kehillah_din_ruling_argue_lines.py); its options are kept.
 It writes every case's text to localization/english/kehillah_din_ruling_cases_l_english.yml (removing the
 same keys from the other English files) and the gains and costs to
 common/scripted_effects/kehillah_din_ruling_cases_generated_effects.txt.
@@ -17,6 +18,8 @@ import importlib
 import re
 import sys
 from pathlib import Path
+
+from kehillah_din_ruling_argue_lines import argue_line
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -208,6 +211,28 @@ def rewrite_answer_event(s, c, k):
     return s[:a] + body + s[b:]
 
 
+def rewrite_citation_event(s, c):
+    """The source screen (base+5): what the judge has just argued, then the books (2026-12-22)."""
+    n = c["n"]
+    a, b = event_span(s, ev(c, 5))
+    body = drop_fields(s[a:b], ["desc"])
+    tri = "\n".join(
+        f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_din_argument_position ?= {p} }} desc = {ev(c, 1)}.{POS_KEY[p]}.argue }}"
+        for p in (1, 2, 3))
+    desc = (f"\tdesc = {{\n\t\tfirst_valid = {{\n{tri}\n\t\t\tdesc = kehillah_din_argument_argued\n\t\t}}\n"
+            "\t\tdesc = kehillah_din_argument_ask\n\t}\n")
+    saves = ["involved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }",
+             "involved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }"]
+    saves += [x.strip() for x in extra_saves(c)]
+    imm = ("\timmediate = {\n" + "".join(f"\t\t{x}\n" for x in saves)
+           + f"\t\tkehillah_din_prepare_argument_citations_effect = {{ CASE = {n} }}\n\t}}\n")
+    assert "kehillah_din_prepare_argument_citations_effect" in body[slice(*field_span(body, "immediate"))], n
+    body = drop_fields(body, ["immediate"])
+    t = field_span(body, "title")
+    body = body[:t[1] + 1] + desc + imm + body[t[1] + 1:]
+    return s[:a] + body + s[b:]
+
+
 def ruling_event(c, old_body):
     n = c["n"]
     trig = old_body[slice(*field_span(old_body, "trigger"))]
@@ -296,6 +321,7 @@ def loc_lines(c):
         if "[kbd_" in a["line"]:
             L[f"{b1}.{k}.panel"] = panel_text(a["line"])
         L[f"{b1}.{k}.flavor"] = a["flavor"]
+        L[f"{b1}.{k}.argue"] = argue_line(n, p)
         L[f"{b4}.outcome_{p}"] = a["outcome"]
         L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"
     L.update(c.get("loc", {}))
@@ -359,6 +385,7 @@ def main():
                 s = rewrite_answer_event(s, c, k)
             a, b = event_span(s, ev(c, 4))
             s = s[:a] + ruling_event(c, s[a:b]) + s[b:]
+            s = rewrite_citation_event(s, c)
         if crlf:
             s = s.replace("\n", "\r\n")
         p.write_text("\ufeff" + s if not s.startswith("\ufeff") else s, encoding="utf-8")

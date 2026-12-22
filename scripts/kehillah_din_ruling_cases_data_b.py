@@ -155,9 +155,9 @@ CASES = [
                        "kehillah_din_case16_son_inherits_effect = yes"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
             dict(line=f"“Sell the vineyard. Half for the girls’ dowries, half for {A}.”",
-                 flavor="A buyer is found before the court rises.",
+                 flavor="A buyer is soon found.",
                  skill="stewardship", plus=["diligent", "generous"], minus=["lazy"],
-                 outcome=f"The vineyard is sold before the court rises, and the money is divided between {A} and his "
+                 outcome=f"The vineyard is sold, and the money is divided between {A} and his "
                          f"sisters’ dowries. Each side has something, and the family’s land is gone; {A} and {B} "
                          "both grumble.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = prosperity SIZE = minor }",
