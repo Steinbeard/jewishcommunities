@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (29)
+## Whole files (30)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -28,6 +28,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `events/dlc/ep3/ep3_laamp_decision_events.txt` | 17 | - |
 | `events/dlc/gdp/gdp_merchant_events.txt` | 4 | - |
 | `events/dlc/tgp/tgp_china_ministry_events.txt` | 1 | - |
+| `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 279 | - |
 | `gui/hud_notification_templates.gui` | 16 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/window_character.gui` | 214 | - |

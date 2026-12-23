@@ -84,7 +84,12 @@ Men who lead a Kehillah now wear the commoner headgear of their region and perio
 
 ## Barbershop
 
-`kehillah_custom_dress.txt` adds two rows, Pointed Hat and Tallis, for adult men of any faith or period. Every shade is its own entry. A hat clears ordinary headgear and a tallis clears the cloak. The reverse does not hold: a man given a pointed hat by the wearing rules must be set to No Pointed Hat before he can wear other headwear. Not yet seen in the live game.
+The hats are in the normal Headwear row, one entry per shade, for adult men of any faith or period. The row is a single vanilla file, so the mod replaces `00_custom_headgear.txt` with a copy. `build_barbershop.py` makes the copy: rerun it after every CK3 patch. Another mod that replaces the same file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
+
+- "No Headwear" also takes off a pointed hat.
+- Any other headwear hides a pointed hat, because the hat model shows only while the `no_headgear` tag is set. Vanilla sets that tag but no vanilla model requires it, so this is not yet proven in the game. If the hats vanish everywhere, look here first.
+- The row's colour picker does nothing to these hats: their colour is painted on.
+- The tallis has its own row (`kehillah_custom_dress.txt`).
 
 ## Not done
 
