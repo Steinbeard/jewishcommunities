@@ -7,7 +7,7 @@ kehillah_din_ruling_cases_data.py for the fields), written from the "Forty Bet D
 this rewrites, in the case's own events file:
   base+1, +2, +3  (the presiding judge, the second and the third): desc and the three answers; trigger,
                   immediate, portraits and after are kept.
-  base+4          (the ruling): everything but its trigger and title.
+  base+4          (the ruling): everything but its trigger; its titles are in kehillah_din_ruling_verdict_titles.py.
   base+5          (the citation screen): desc and immediate (the judge's argument from
                   kehillah_din_ruling_argue_lines.py); its options are kept.
 It writes every case's text to localization/english/kehillah_din_ruling_cases_l_english.yml (removing the
@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 from kehillah_din_ruling_argue_lines import argue_line
+from kehillah_din_ruling_verdict_titles import VERDICTS
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -236,12 +237,13 @@ def rewrite_citation_event(s, c):
 def ruling_event(c, old_body):
     n = c["n"]
     trig = old_body[slice(*field_span(old_body, "trigger"))]
-    title = old_body[slice(*field_span(old_body, "title"))]
-    out = [f"{ev(c, 4)} = {{", "\ttype = character_event", f"\t{title.strip()}", "\tdesc = {",
-           "\t\tdesc = kehillah_din_argument_panel_lead", "\t\tfirst_valid = {"]
+    out = [f"{ev(c, 4)} = {{", "\ttype = character_event", "\ttitle = {", "\t\tfirst_valid = {"]
+    for p in (1, 2):
+        out.append(f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }} desc = {ev(c, 4)}.verdict_{p} }}")
+    out += [f"\t\t\tdesc = {ev(c, 4)}.verdict_3", "\t\t}", "\t}", "\tdesc = {", "\t\tfirst_valid = {"]
     for p in (1, 2):
         out.append(f"\t\t\ttriggered_desc = {{ trigger = {{ involved_activity.var:kehillah_bet_din_case{n}_direction ?= {p} }} desc = {ev(c, 4)}.outcome_{p} }}")
-    out += [f"\t\t\tdesc = {ev(c, 4)}.outcome_3", "\t\t}", "\t\tdesc = kehillah_din_argument_panel_votes", "\t}",
+    out += [f"\t\t\tdesc = {ev(c, 4)}.outcome_3", "\t\t}", "\t\tdesc = kehillah_din_argument_panel_agreed", "\t\tdesc = kehillah_din_argument_panel_votes", "\t}",
             "\ttheme = faith",
             "\tleft_portrait = { character = root animation = thinking }"]
     if c.get("litigants", True):
@@ -323,6 +325,7 @@ def loc_lines(c):
         L[f"{b1}.{k}.flavor"] = a["flavor"]
         L[f"{b1}.{k}.argue"] = argue_line(n, p)
         L[f"{b4}.outcome_{p}"] = a["outcome"]
+        L[f"{b4}.verdict_{p}"] = "Verdict: " + VERDICTS[n][p - 1]
         L[f"kehillah_din_proposed_{n}_{p}"] = f"\n\nThe ruling proposed so far: #italic ${b1}.{k}$#!"
     L.update(c.get("loc", {}))
     return L

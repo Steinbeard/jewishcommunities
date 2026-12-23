@@ -1,48 +1,42 @@
-**Status:** proposal, 2026-12-22. Nothing here is built but samples. **Layouts A, B and C and the closing screen below were
-rejected by Daniel the same day; the current proposal is "The verdict screen".** Daniel asked for a few layouts of the ruling screen and a
-matching closing screen. It would replace the text of `kehillah_din_argument_panel_*` and `kehillah_bet_din_close_*`.
+**Status:** the verdict screen is **built**, 2026-12-22, xTiger-clean, not seen in the game. Layouts A, B and C below were
+rejected by Daniel the same day. The closing screen is a proposal, waiting until the verdict screen feels right.
 Builds on `docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md`.
 
 # The ruling screen and the closing screen
 
-## The verdict screen (current, 2026-12-22, Daniel's design)
+## The verdict screen (built 2026-12-22, Daniel's design and wording)
 
-The title is the ruling: "Verdict: Let Her Marry". Then what the court decided and how the judges divided, one
-paragraph for each judge, and one line for the benches. Each judge's case is described by how it went (persuasive in green,
-exceptional in purple, unpersuasive in red) and by its kind (traditional or innovative), each with a tooltip.
+> **Verdict: Let Her Marry**
+>
+> The court declares Naomi a widow. *Two of the three judges agreed.*
+>
+> I made a persuasive, innovative case from *Talmud Bavli: Nashim*: "She is a widow. Let her marry."
+>
+> Meir made an exceptional, traditional case for the same ruling from *Talmud Yerushalmi: Nashim*.
+>
+> Yitzhak made an unpersuasive case, without a book: "Nobody saw the far bank. We forbid it, but we will not undo it."
+>
+> Most of the nine guests favored this ruling.
 
-- "The court followed X's argument" only when all three judges differ. Otherwise the majority decides.
-- An answer is quoted once. A second judge who gave it argued "for the same ruling".
-- The passage from the book is the tooltip of "ideas" (innovative) or "precedent" (traditional), where there is one.
-- After what the court decided, the ruling's strength: "A strong ruling: two of the three judges agreed." Strong is green,
-  sound yellow and weak red. Its tooltip says why, and how the docket stands.
-- A passage is a real glossary term with its own name: "applying *the voice on the hill* from Talmud Bavli: Nashim". Its
-  entry holds the passage and where it stands, and never the judge's own words, so several cases can share one.
-- A passage is named only when the judge cited the volume it stands in. Otherwise the text says "ideas" or "precedent", as
-  plain words. Today the ruling screen checks only that some volume of the Bavli was cited, so it can quote Bava Batra
-  under Nashim. Of the 72 passages, 44 belong to cases whose topics cover more than one order, and 8 stand in a volume that
-  cannot be cited for their case at all (cases 14 twice, 15, 76, 100, 114, 116 twice): those need another passage.
-- The book's name has its own tooltip: what the book is, and its standing in the rite.
-- "But many are now curious to study the Tosefta" ends the benches line, only for a lesser book that persuaded. Its standing
-  is in the book's tooltip.
-- The benches line only reports what the guests thought, since they do not affect the ruling.
+- **Title.** The 26 rewritten cases have a title for each answer (`scripts/kehillah_din_ruling_verdict_titles.py`). The older
+  91 keep their case titles.
+- **How the judges divided** is the hover for the ruling's strength, why, and its docket score (+2 strong, +1 sound, -1 weak).
+  No strength word is in the text. When all three judges differ it reads "No two judges agreed, and the court followed
+  Meir's argument.", or "and I decided the case." when nobody, or more than one, persuaded.
+- **The judges.** An answer is quoted once; a judge who agrees with an earlier one made the case "for the same ruling" and
+  stands right after that judge. A lesser book counts as innovative.
+- **The book** is the only link to a book: what it is, its standing in the player's rite, and the Talmud passage when the
+  judge cited the volume that holds it. 8 of the 72 passages stand in a volume that cannot be cited for their case (cases
+  14 twice, 15, 76, 100, 114, 116 twice) and never show; they need another passage.
+- **The benches** are counted plainly (`kehillah_din_rows_voices`). "Most" means more than half. No line without guests.
+- **A party who refuses or appeals** still gets a short red sentence after the first line. Accepting is no longer mentioned.
+- **The facts**, in the 80 older cases that have them, follow the first paragraph.
+- **Window:** vanilla's ordinary one. Estimated at up to 19 lines, about what fits with one option, for the 26 rewritten cases.
+  Of the 91 older cases, 57 could reach 20 to 23 lines when all three judges differ, and 20 when two agree, so they may
+  scroll a little.
 
-**Daniel chose the full wording in the usual window** (2026-12-22, from screenshots). The short wording is too dense, and
-vanilla's wide window holds less text, not more. What is left is the length of the longest rulings: the usual window holds
-about 17 lines with two options and 19 with one, and the real screen has one unless an ordinance is offered. Estimates for
-all 26 cases, in the worst mix of books and answers, run from 18 to 23 lines, blank ones included. Two ways to fit them:
-
-1. Cut what the court decided to one sentence, and accept a short scroll in the longest cases.
-2. A taller copy of the usual window, `gui/event_windows/kehillah_verdict_event.gui` (690 high, against 585), which holds
-   about 23. It must be copied again from vanilla's `character_event.gui` after a game patch.
-
-**To see them** (samples, console only; the taller window needs a restart of the game): `event kehillah_din_argument_debug.10`
-the Agunah, `.11` the longest ruling with the cut, `.12` and `.13` the same two in the taller window, uncut.
-`.14` and `.15` are a shorter text in the usual window: the same sentences and paragraphs with fewer words, and no named
-passages. The book is the only link, and its tooltip holds the passage too. Estimated for all 26 cases in the
-worst mix, it runs from 15 to 19 lines with nothing cut from the ruling, so it should fit the usual window with one option.
-
-Building it needs a short verdict title for each answer of the 26 rewritten cases (78), and plain counts for the benches.
+Dropped on the way: a taller window, vanilla's wide window, the short wording, passages as named glossary terms, and the 16
+general quotations. Text and custom localization: `scripts/kehillah_generate_verdict_screen.py`.
 
 # Rejected layouts (2026-12-22)
 

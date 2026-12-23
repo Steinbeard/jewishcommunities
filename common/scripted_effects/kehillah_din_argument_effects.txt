@@ -471,13 +471,6 @@ kehillah_din_count_argument_panel_effect = {
 		kehillah_din_compare_argument_position_effect = { POSITION = 3 }
 		set_variable = { name = kehillah_bet_din_case$CASE$_direction value = var:kehillah_din_panel_winner }
 		kehillah_din_reward_seats_effect = yes
-		# 2026-12-22 (phase 6): the line the result screen quotes (KehillahDinRulingQuote): the first judge on
-		# the winning side who persuaded, his way of reading, and whether he cited a volume of the Talmud.
-		remove_variable = kehillah_din_ruling_quote_style
-		set_variable = { name = kehillah_din_ruling_quote_talmud value = 0 }
-		kehillah_din_ruling_quote_seat_effect = { SEAT = 3 }
-		kehillah_din_ruling_quote_seat_effect = { SEAT = 2 }
-		kehillah_din_ruling_quote_seat_effect = { SEAT = 1 }
 		# For a local ordinance (kehillah_din_ordinance_offered_trigger): an exceptional argument on the winning side.
 		set_variable = { name = kehillah_din_ruling_exc value = 0 }
 		if = { limit = { exists = var:kehillah_din_panel_winning_exc var:kehillah_din_panel_winning_exc >= 1 } set_variable = { name = kehillah_din_ruling_exc value = 1 } }
@@ -618,6 +611,7 @@ kehillah_din_clear_argument_seat_effect = {
 	remove_variable = kehillah_din_vote_$SEAT$_weight
 	remove_variable = kehillah_din_vote_$SEAT$_cited
 	remove_variable = kehillah_din_vote_$SEAT$_style
+	remove_variable = kehillah_din_vote_$SEAT$_exceptional
 }
 
 # Called only from the positive case tiers. Each successful citing judge
@@ -719,52 +713,4 @@ kehillah_din_tier_tooltip_effect = {
 		kehillah_din_tier_line_effect = { TIER = good PILLAR = greatness AMOUNT = $GOOD$ }
 	}
 	else = { kehillah_din_tier_line_effect = { TIER = poor PILLAR = greatness AMOUNT = $POOR$ } }
-}
-
-# 2026-12-22 (phase 6). Scope: the activity. Called for seats 3, 2, 1, so seat 1 wins when several persuaded.
-kehillah_din_ruling_quote_seat_effect = {
-	if = {
-		limit = {
-			exists = var:kehillah_din_panel_winner
-			var:kehillah_din_vote_$SEAT$_position ?= var:kehillah_din_panel_winner
-			var:kehillah_din_vote_$SEAT$_success ?= 1
-			exists = var:kehillah_din_vote_$SEAT$_style
-		}
-		set_variable = { name = kehillah_din_ruling_quote_style value = var:kehillah_din_vote_$SEAT$_style }
-		set_variable = { name = kehillah_din_ruling_quote_talmud value = 0 }
-		if = {
-			limit = {
-				OR = {
-					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_zeraim
-					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_moed
-					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_nashim
-					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_nezikin
-					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_kodashim
-					var:kehillah_din_vote_$SEAT$_cited ?= flag:work_bavli_tahorot
-				}
-			}
-			set_variable = { name = kehillah_din_ruling_quote_talmud value = 1 }
-		}
-	}
-}
-
-# 2026-12-22. The people shown by the sample screens (kehillah_din_argument_debug.10 to .15): courtiers where there
-# are any, otherwise other rulers. Changes nothing but four marks on the player that lapse within a year.
-kehillah_din_screen_sample_cast_effect = {
-	if = { limit = { NOT = { exists = scope:kds_j2 } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } learning >= 8 is_male = yes } save_scope_as = kds_j2 } }
-	if = { limit = { NOT = { exists = scope:kds_j2 } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } always = yes } save_scope_as = kds_j2 } }
-	if = { limit = { NOT = { exists = scope:kds_j2 } } random_independent_ruler = { limit = { is_adult = yes is_alive = yes NOT = { this = root } always = yes } save_scope_as = kds_j2 } }
-	if = { limit = { exists = scope:kds_j2 } set_variable = { name = kehillah_din_sample_j2 value = scope:kds_j2 days = 365 } }
-	if = { limit = { NOT = { exists = scope:kds_j3 } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } learning >= 8 is_male = yes } save_scope_as = kds_j3 } }
-	if = { limit = { NOT = { exists = scope:kds_j3 } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } always = yes } save_scope_as = kds_j3 } }
-	if = { limit = { NOT = { exists = scope:kds_j3 } } random_independent_ruler = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } always = yes } save_scope_as = kds_j3 } }
-	if = { limit = { exists = scope:kds_j3 } set_variable = { name = kehillah_din_sample_j3 value = scope:kds_j3 days = 365 } }
-	if = { limit = { NOT = { exists = scope:kds_a } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } NOT = { this = scope:kds_j3 } is_female = yes } save_scope_as = kds_a } }
-	if = { limit = { NOT = { exists = scope:kds_a } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } NOT = { this = scope:kds_j3 } always = yes } save_scope_as = kds_a } }
-	if = { limit = { NOT = { exists = scope:kds_a } } random_independent_ruler = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } NOT = { this = scope:kds_j3 } always = yes } save_scope_as = kds_a } }
-	if = { limit = { exists = scope:kds_a } set_variable = { name = kehillah_din_sample_a value = scope:kds_a days = 365 } }
-	if = { limit = { NOT = { exists = scope:kds_b } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } NOT = { this = scope:kds_j3 } NOT = { this = scope:kds_a } is_male = yes } save_scope_as = kds_b } }
-	if = { limit = { NOT = { exists = scope:kds_b } } random_courtier = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } NOT = { this = scope:kds_j3 } NOT = { this = scope:kds_a } always = yes } save_scope_as = kds_b } }
-	if = { limit = { NOT = { exists = scope:kds_b } } random_independent_ruler = { limit = { is_adult = yes is_alive = yes NOT = { this = root } NOT = { this = scope:kds_j2 } NOT = { this = scope:kds_j3 } NOT = { this = scope:kds_a } always = yes } save_scope_as = kds_b } }
-	if = { limit = { exists = scope:kds_b } set_variable = { name = kehillah_din_sample_b value = scope:kds_b days = 365 } }
 }

@@ -179,6 +179,11 @@ kehillah_bet_din_rows_open_case_effect = {
 			# ruling screen had a benches line only when some guest's voice
 			# carried; with guests present and none heard it said nothing.
 			set_variable = { name = kehillah_din_rows_followers value = 0 }
+			# 2026-12-22 (the verdict screen): what each guest favored, heard or not.
+			set_variable = { name = kehillah_din_rows_voices value = 0 }
+			set_variable = { name = kehillah_din_rows_voices_1 value = 0 }
+			set_variable = { name = kehillah_din_rows_voices_2 value = 0 }
+			set_variable = { name = kehillah_din_rows_voices_3 value = 0 }
 			every_attending_character = {
 				limit = {
 					has_activity_intent = kehillah_bet_din_follow_docket_intent
@@ -192,10 +197,11 @@ kehillah_bet_din_rows_open_case_effect = {
 				}
 				else = {
 					random_list = {
-						1 = { random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 1 } } }
-						1 = { random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 2 } } }
+						1 = { kehillah_bet_din_rows_voice_effect = { POSITION = 1 } random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 1 } } }
+						1 = { kehillah_bet_din_rows_voice_effect = { POSITION = 2 } random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 2 } } }
 						1 = {
 							trigger = { scope:activity.var:kehillah_din_case > 3 }
+							kehillah_bet_din_rows_voice_effect = { POSITION = 3 }
 							random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 3 } }
 						}
 					}
@@ -209,6 +215,7 @@ kehillah_bet_din_rows_open_case_effect = {
 # Scope: a player follower, from kehillah_bet_din_benches.0010. The roll is
 # the option's own, so the game shows its odds; a toast reports it.
 kehillah_bet_din_rows_player_lean_effect = {
+	hidden_effect = { kehillah_bet_din_rows_voice_effect = { POSITION = $POSITION$ } }
 	random_list = {
 		0 = {
 			modifier = { add = kehillah_bet_din_rows_chance_value }
@@ -234,6 +241,18 @@ kehillah_bet_din_rows_player_lean_effect = {
 		}
 	}
 	kehillah_bet_din_rows_xp_effect = yes
+}
+
+# Scope: a follower, once a case, whether or not he is heard: the ruling screen says what most of the guests
+# favored (KehillahDinVerdictBenches). Only while the case is open: a late answer is not counted.
+kehillah_bet_din_rows_voice_effect = {
+	involved_activity ?= {
+		if = {
+			limit = { has_variable = kehillah_din_rows_voices has_variable = kehillah_din_rows_voices_$POSITION$ has_variable = kehillah_din_rows_open }
+			change_variable = { name = kehillah_din_rows_voices add = 1 }
+			change_variable = { name = kehillah_din_rows_voices_$POSITION$ add = 1 }
+		}
+	}
 }
 
 # Scope: a follower. His voice carried: add weight to POSITION.
@@ -326,6 +345,10 @@ kehillah_bet_din_rows_clear_effect = {
 	if = { limit = { has_variable = kehillah_din_rows_winner } remove_variable = kehillah_din_rows_winner }
 	if = { limit = { has_variable = kehillah_din_rows_best } remove_variable = kehillah_din_rows_best }
 	if = { limit = { has_variable = kehillah_din_rows_followers } remove_variable = kehillah_din_rows_followers }
+	if = { limit = { has_variable = kehillah_din_rows_voices } remove_variable = kehillah_din_rows_voices }
+	if = { limit = { has_variable = kehillah_din_rows_voices_1 } remove_variable = kehillah_din_rows_voices_1 }
+	if = { limit = { has_variable = kehillah_din_rows_voices_2 } remove_variable = kehillah_din_rows_voices_2 }
+	if = { limit = { has_variable = kehillah_din_rows_voices_3 } remove_variable = kehillah_din_rows_voices_3 }
 }
 
 # =====================================================================

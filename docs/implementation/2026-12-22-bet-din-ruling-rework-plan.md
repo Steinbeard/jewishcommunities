@@ -132,9 +132,8 @@ inside its band (weak -100, sound 45, strong 150).
 - Gains and costs come from `kehillah_din_outcome_effects.txt`, scaled by strength (strong: half the cost; weak: half
   the gain, and both parties think worse of the court). Opinions are not scaled. Pillar sizes: minor 6, medium 18,
   major 40. Case-specific effects are in `kehillah_din_ruling_cases_extra_{a,c,d}_effects.txt`.
-- The result screen quotes the first judge on the winning side who persuaded: the doc's Talmud line for that answer
-  and way of reading when he cited a volume of the Bavli, else one of 16 general lines (topic group by way of reading;
-  `scripts/kehillah_din_ruling_quotes.py`). The general lines reach every case in the docket, not only the 26.
+- The ruling screen's text was replaced the same day by the verdict screen (`docs/spec/2026-12-22-ruling-and-closing-screens.md`):
+  the Talmud lines are now in the hover of the book a judge cited, and the 16 general lines are gone.
 - Case topics follow the doc (`scripts/kehillah_din_topics.py`).
 - The rewritten cases no longer have hidden facts; the old region, culture and date limits are lifted (case 44 is open to
   every community). Requirements the story needs (a mikvah, a poor fund, a slaughterer) are kept.
@@ -181,9 +180,10 @@ Debug: `event kehillah_din_argument_debug.3` limits the docket to cases 2, 7, 18
    doc (case 18: answer 1 Learning, 2 Stewardship, 3 Diplomacy), and stress shown for a judge with a "minus" trait.
 3. Citation screen: "The law is settled.", "There is another way to read this.", a lesser book when one is read, and
    "I need no book for this."; the three outcome chances add to 100 (phase 1 test above).
-4. Ruling screen: the outcome sentence, the judges' panel, a quoted line when a judge persuaded (Talmud line if he
-   cited the Bavli), the strength line, and the gains and costs in the option's tooltip. Check that a weak ruling
-   halves the gain.
+4. Ruling screen: the title is the verdict ("Verdict: Let Her Marry"); the first paragraph ends with how the judges divided,
+   whose hover gives the strength and docket score; one paragraph for each judge, no answer quoted twice; the book's hover
+   shows its standing, and a passage for a Talmud volume that has one; the guests line, if there are guests. Nothing
+   scrolls in a rewritten case. The gains and costs are in the option's tooltip, and a weak ruling halves the gain.
 5. Judges' rewards: a persuasive judge on the losing side gets half; an exceptional argument sometimes sparks.
 6. Ordinance: in case 7, 15, 18, 28, 33 or 68, an exceptional argument for the named answer offers "Make this the rule
    of the town."; greyed out below 150 prestige; the modifier appears on the leader for ten years.

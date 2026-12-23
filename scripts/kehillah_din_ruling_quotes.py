@@ -1,9 +1,8 @@
-"""The lines the Bet Din's result screen quotes (2026-12-22, the ruling rework, phase 6).
+"""The passages a judge's case can draw on, for the ruling screen's book tooltips (2026-12-22).
 
-QUOTES: case -> answer position -> {"traditional": line, "innovative": line}, from the "Forty Bet Din cases"
-doc (Daniel and Claude). A line is spoken when the first judge on the winning side who persuaded cited a
-volume of the Talmud in that way of reading. Otherwise the judge speaks GENERAL[domain][way], the case's
-domain being its first topic's (scripts/kehillah_din_topics.py). A lesser book speaks the innovative line.
+QUOTES: case -> answer position -> {"traditional": line, "innovative": line}, from the "Forty Bet Din cases" doc
+(Daniel and Claude). A passage is shown when the judge gave that answer, in that way of reading, from the volume
+the passage stands in (scripts/kehillah_generate_verdict_screen.py).
 """
 
 QUOTES = {2: {1: {'innovative': '“The sages freed a wife because of a voice on a hill, and found nobody there. We have a man with a name and a boat.” (Yevamot 122a)',
@@ -78,14 +77,3 @@ QUOTES = {2: {1: {'innovative': '“The sages freed a wife because of a voice on
  116: {1: {'innovative': '“We would leap over the coffins of the dead to greet the kings of Israel. A poor man without kin deserves no less.” (Berakhot 19b)',
            'traditional': '“Great is human dignity, for it sets aside a prohibition of the Torah.” (Berakhot 19b)'}},
  117: {2: {'innovative': '“A family that has become mixed has become mixed. We do not go searching out every rumor.” (Kiddushin 71a)'}}}
-
-GENERAL = {
-    "calendar": ("“The days are fixed, and so is what is done on them. We hold to it.”", "“The festival was given for joy, not as a burden. We read it so.”"),
-    "prayer": ("“What was handed down for the synagogue, we do not change for one quarrel.”", "“The words matter more than the voice that carries them.”"),
-    "food": ("“Where there is doubt over what we eat, we are strict.”", "“The Torah spares Israel’s money. We do not forbid without cause.”"),
-    "land": ("“What is owed from the land is owed in full.”", "“The gifts were given to feed people. Let them do so.”"),
-    "purity": ("“Where purity is in doubt, we take the stricter way.”", "“Purity serves life. It is not a wall against it.”"),
-    "family": ("“A household rests on what was promised. We hold them to it.”", "“We do not leave anyone in this house without a way forward.”"),
-    "civil": ("“Whoever claims from his fellow must bring the proof.”", "“Do what is right and good, beyond the letter of the law.”"),
-    "community": ("“The town keeps its customs and its agreements. So does this court.”", "“The town may make rules for its own good, and so it has.”"),
-}
