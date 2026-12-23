@@ -82,10 +82,6 @@ KEHILLAH_BLOCKS = {
 # nothing else for a Kehillah leader: their vanilla effects are vassal, claim
 # or county mechanics.
 KEHILLAH_TEXT = {
-    "00_learning_1_medicine_tree_perks.txt": {
-        # Gate: kehillah_may_host_university_visit_trigger (moved here 2026-12-23).
-        "healthy_perk": "kehillah_perk_university_visit_effect",
-    },
     "00_diplomacy_1_foreign_affairs_tree_perks.txt": {
         "defensive_negotiations_perk": "kehillah_perk_stability_actions_effect",
     },
@@ -101,6 +97,8 @@ KEHILLAH_TEXT = {
     "00_learning_2_scholarship_tree_perks.txt": {
         "sanctioned_loopholes_perk": "kehillah_perk_greatness_actions_effect",
         "planned_cultivation_perk": "kehillah_perk_sefer_care_effect",
+        # Gate: kehillah_may_host_university_visit_trigger (2026-12-23).
+        "scholarly_circles_perk": "kehillah_perk_university_visit_effect",
     },
     "00_learning_3_theology_tree_perks.txt": {
         "clerical_justifications_perk": "kehillah_perk_greatness_actions_effect",

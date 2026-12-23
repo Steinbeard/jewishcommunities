@@ -23,7 +23,7 @@ class ActivityGates(unittest.TestCase):
     def test_the_unlock_perk_is_out_of_reach_of_three_starting_perks(self):
         triggers = text(ROOT / "common/scripted_triggers/kehillah_activity_gate_triggers.txt")
         perk, = re.findall(r"has_perk = (\w+)", triggers)
-        tree = text(ROOT / "common/lifestyle_perks/00_learning_1_medicine_tree_perks.txt")
+        tree = text(ROOT / "common/lifestyle_perks/00_learning_2_scholarship_tree_perks.txt")
         blocks = {b.split(" ", 1)[0]: b for b in re.split(r"^(?=\w+_perk = \{)", tree, flags=re.M)[1:]}
         self.assertIn("kehillah_perk_university_visit_effect", blocks[perk])
         self.assertEqual(tree.count("kehillah_perk_university_visit_effect"), 1)

@@ -1,7 +1,7 @@
 """Build the hunt and university visit overrides from the installed vanilla files.
 
 A non-landed Kehillah leader cannot host a hunt, and can host a University
-Visit only with the Healthy perk (Daniel, 2026-12-22, moved 2026-12-23). Vanilla has
+Visit only with the Scholarly Circles perk (Daniel, 2026-12-22, moved 2026-12-23). Vanilla has
 no hook for this, so both files are copied whole and one trigger is added to
 each is_shown block. is_shown only tests the host: a leader can still join
 another ruler's hunt.
