@@ -1,0 +1,55 @@
+﻿# Portrait triggers. Portrait modifiers supply scope:culture, scope:age and
+# scope:year_of_birth, so call these only from gfx/portraits/portrait_modifiers.
+
+# A man who might wear a pointed hat: an adult Jewish man of the Ashkenazi or
+# Canaani communities, or a culture grown out of them, in western dress.
+# See docs/implementation/2026-12-23-pointed-hats.md.
+kehillah_portrait_pointed_hat_trigger = {
+	exists = this
+	is_female = no
+	is_adult = yes
+	# Not portrait_religious_jewish_trigger: this mod keeps that one for the
+	# Kohen Gadol (kehillah_portrait_overrides.txt)
+	faith.religion = religion:judaism_religion
+	exists = culture
+	culture = {
+		OR = {
+			this = culture:ashkenazi
+			this = culture:canaani
+			any_parent_culture_or_above = {
+				OR = {
+					this = culture:ashkenazi
+					this = culture:canaani
+				}
+			}
+		}
+	}
+	portrait_western_clothing_trigger = yes
+	# The hat spreads from about 1100. The dead keep what they wore.
+	current_year >= 1100
+	trigger_if = {
+		limit = { is_alive = no }
+		days_since_death <= {
+			value = current_year
+			subtract = 1100
+			multiply = 365
+		}
+	}
+	# Landed rulers keep their crowns
+	is_landed = no
+	kehillah_portrait_pointed_hat_allowed_trigger = yes
+}
+
+# Headgear that wins over the hat
+kehillah_portrait_pointed_hat_allowed_trigger = {
+	portrait_wear_no_headgear_trigger = no
+	portrait_wear_helmet_trigger = no
+	portrait_stealth_trigger = no
+	portrait_ep2_wedding_clothes_trigger = no
+	NOR = {
+		has_character_flag = kehillah_kohen_gadol_portrait
+		has_court_position = court_jester_court_position
+		has_character_flag = jester_outfit
+		has_variable = tgf_reading_stones # spectacles
+	}
+}

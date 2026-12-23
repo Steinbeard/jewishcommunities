@@ -1,4 +1,4 @@
-**Status: MODELS IN THE MOD, TEST-ONLY — 2026-12-23. Three hats load behind a console event. xTiger reports nothing on the new files. Daniel saw the knob hat in the live game on 2026-12-23: it loads, has colour and follows the head. He then saw the tighter fit on the knob and plain hats and liked it. The soft cap and the new colours are not yet confirmed there. No character wears one in normal play.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
+**Status: BUILT, NOT YET CONFIRMED IN NORMAL PLAY — 2026-12-23. Three hats, worn by some Ashkenazi and Canaani men from about 1100, and period clothes for western and northern Kehillah leaders. xTiger reports nothing on these files. Daniel has seen the knob and plain hats in the live game through the console test. The soft cap, the new colours, the wearing rules and the period clothes are not yet confirmed there.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
 
 # Pointed hats
 
@@ -40,12 +40,36 @@ Play an adult man. In the console, run `event kehillah_debug.143`. Each run move
 6. Other characters look as before.
 7. `error.log` has no new lines naming `pointed_hat`.
 
-## Periods
+## Who wears one
 
-Vanilla has four clothing eras, `portrait_era1_trigger` to `portrait_era4_trigger`: about 850-1000, 1000-1150, 1150-1300 and 1300-1450. They go by birth year as well as date, and people aged 16 to 25 change first. Proposed, not built: no pointed hat in eras 1 and 2 before about 1100, `plain` from then, `soft` added in era 3, `knob` in era 4.
+Rules: `kehillah_pointed_hats.txt` (portrait modifiers) and `kehillah_portrait_triggers.txt`. Daniel approved the plan on 2026-12-23.
 
-`kehillah_clothing.txt` always uses `western_commoner_clothes`, so a western Kehillah leader wears the same outfits in every era.
+- Adult Jewish men of Ashkenazi or Canaani culture, or a culture descended from them, who dress in the western style. Not Provencal, Italian or Sephardi men.
+- About one in three. The three hats' weights add up to 30 in each period, against 60 for no hat.
+
+| Vanilla era | Hats (weight) |
+|---|---|
+| 1 (about 850-1000) | none |
+| 2 (about 1000-1150), from 1100 | plain 30 |
+| 3 (about 1150-1300) | plain 15, soft 15 |
+| 4 (about 1300-1450) | knob 20, plain 5, soft 5 |
+
+- Eras go by birth year as well as date, so the young change first. Men who died before 1100 have none.
+- Landed rulers keep their crowns. Helmets, wedding clothes, disguises, sickbeds, jesters, spectacles and Kohen Gadol dress also win over the hat.
+- Do not use `portrait_religious_jewish_trigger` to mean "Jewish": `kehillah_portrait_overrides.txt` keeps it for the Kohen Gadol.
+
+## Period clothes for Kehillah leaders
+
+`kehillah_period_clothing`, at the end of `kehillah_clothing.txt`, replaces only the clothes chosen by the group above it.
+
+- Western leaders follow vanilla's own commoner rules by era and DLC, with free outfits for players without the DLC. One departure: the undated western outfits are rarer in era 3 and gone in era 4, so late dress looks late.
+- Northern leaders get early outfits in eras 1 and 2 only, as in vanilla.
+- Other regions are unchanged. Vanilla's commoner clothes there have no period versions. Byzantine nobles do, but plain Byzantine dress does not.
+
+Without the DLC there is only one free outfit in each late period, so western leaders after 1300 may all match.
+
+To check in the game: before 1100 no man has a hat unless a test event gave him one; after 1150 some Ashkenazi men do; the same man keeps his hat when his portrait is reopened; a leader's clothes suit his standing and carry no cross.
 
 ## Not done
 
-Date and region rules, who wears a hat and how often, women and children, badges, and the yellow versions.
+Women and children, badges, the yellow versions, and any link to dress laws.
