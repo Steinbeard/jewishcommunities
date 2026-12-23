@@ -16,8 +16,13 @@ exceptional in purple, unpersuasive in red) and by its kind (traditional or inno
 - The passage from the book is the tooltip of "ideas" (innovative) or "precedent" (traditional), where there is one.
 - After what the court decided, the ruling's strength: "A strong ruling: two of the three judges agreed." Strong is green,
   sound yellow and weak red. Its tooltip says why, and how the docket stands.
-- "Ideas" and "precedent" are purple when they carry a passage. The book's name has its own tooltip: what the book is, and
-  its standing in the rite.
+- A passage is a real glossary term with its own name: "applying *the voice on the hill* from Talmud Bavli: Nashim". Its
+  entry holds the passage and where it stands, and never the judge's own words, so several cases can share one.
+- A passage is named only when the judge cited the volume it stands in. Otherwise the text says "ideas" or "precedent", as
+  plain words. Today the ruling screen checks only that some volume of the Bavli was cited, so it can quote Bava Batra
+  under Nashim. Of the 72 passages, 44 belong to cases whose topics cover more than one order, and 8 stand in a volume that
+  cannot be cited for their case at all (cases 14 twice, 15, 76, 100, 114, 116 twice): those need another passage.
+- The book's name has its own tooltip: what the book is, and its standing in the rite.
 - "But many are now curious to study the Tosefta" ends the benches line, only for a lesser book that persuaded. Its standing
   is in the book's tooltip.
 - The benches line only reports what the guests thought, since they do not affect the ruling.
