@@ -51,6 +51,16 @@ tells you whether what follows is shipped, proposed, or abandoned.
   **departs** from spec, and why. This is the authoritative account of what the code really does,
   including the history of past fixes. Read the section on the area you're touching before
   changing it.
+- **[Forty Bet Din cases](https://claude.ai/artifact/ThnG3EoEaZ25U8mrF5UGob)** (a shared Claude doc,
+  not a repo file) — **the canonical spec for the sefarim study system** (Daniel, 2026-12-22). Read it
+  before changing how books, depth of study, standing or breadth count, or how a ruling uses them.
+  Where any spec in `docs/spec/` disagrees with it, the Claude doc wins. What it does not cover (how
+  a book is read, the odds of a reading, the interpretation tracks) stays in
+  [the study rework](docs/spec/2026-12-14-study-rework.md) and
+  [ways of reading](docs/spec/2026-12-20-ways-of-reading-addendum.md). Daniel edits the doc
+  directly, so read it fresh each time, and propose changes to it as suggestions. If you cannot open
+  it, say so and do not guess at its contents. What is built from it is recorded in
+  [the ruling rework plan](docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md).
 - **`docs/scenarios/worms-1066.md`** — the concrete playable start: setting, dates, IDs, verified
   against installed game files.
 - **`docs/iteration/v1-iteration-notes.md`** — captured review notes, not decisions. Nothing here
@@ -58,7 +68,8 @@ tells you whether what follows is shipped, proposed, or abandoned.
 - **`docs/testing/`** — see Testing below.
 
 When a spec, the implementation doc, and ROADMAP disagree on current state, **ROADMAP wins** —
-it's the one deliberately kept current.
+it's the one deliberately kept current. ROADMAP says what is
+built; for how the sefarim study system should work, the Claude doc above wins.
 
 ## Repository conventions
 
