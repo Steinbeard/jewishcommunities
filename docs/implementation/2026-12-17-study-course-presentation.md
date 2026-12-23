@@ -146,6 +146,10 @@ into a tooltip on the chance itself (`KEHILLAH_STUDY_READ_FACTORS_TT`). The dura
 most likely because the event opens in the moment the scheme starts, so it is now read live and left
 out while it is 0. The limits line needs at least half a percent, so rounding no longer shows it.
 
+The reading options (Midrash, Peshat and the rest) use the same hover, from
+`kehillah_reading_option_factors_<n>`; `scripts/kehillah_reading_option_groups.py` writes them. Their
+chance, why the reading is open, the depth step and who taught it stay in the option's own tooltip.
+
 Live checks: the nested factors tooltip, the longest titles, and the number of days against the
 scheme panel. With the event open, `event kehillah_study_presentation_debug.3` logs the title, the
 days, and the chance beside the parts that should add up to it.

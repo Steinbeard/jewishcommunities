@@ -1,5 +1,7 @@
 """The option tooltip's group copies keep the roll's values and show numbers in each line."""
+import re
 import unittest
+from pathlib import Path
 
 from kehillah_study_option_tooltips import LINE_FORMAT, with_line_format
 from kehillah_track_chance import parse, tokenize
@@ -22,6 +24,25 @@ class OptionTooltipTests(unittest.TestCase):
         text = repr(with_line_format(parse(tokenize(self.TREE))[0]))
         self.assertEqual(text.count(LINE_FORMAT), 3)
         self.assertNotIn("KEHILLAH_LIB_CHANCE_TERM_FORMAT", text)
+
+    def test_each_reading_has_a_whole_factors_tooltip(self):
+        """The option, its hover and every line the hover names exist, for all 11 readings."""
+        root = Path(__file__).resolve().parents[1]
+        read = lambda path: (root / path).read_text(encoding="utf-8-sig")
+        event = read("events/kehillah_study_torah_events.txt")
+        custom = read("common/customizable_localization/kehillah_reading_option_custom_loc.txt")
+        shared = read("common/customizable_localization/kehillah_study_flow_custom_loc.txt")
+        loc = "".join(p.read_text(encoding="utf-8-sig") for p in (root / "localization/english").glob("kehillah_*.yml"))
+        entries = dict(re.findall(r'^ ([\w.]+):\d* "(.*)"', loc, re.M))
+        methods = re.findall(r"option_tt_effect = \{ METHOD = (\d+)", event)
+        self.assertEqual(len(methods), 11)
+        for m in methods:
+            self.assertIn(f"#tooltip:kehillah_reading_option_factors_{m} ", entries[f"kehillah_reading_option_mastery_{m}"])
+            hover = entries[f"kehillah_reading_option_factors_{m}"]
+            for name in re.findall(r"Custom\('(\w+)'\)", hover):
+                self.assertIn(f"{name} = {{", custom + shared)
+            for key in re.findall(r"\$(\w+)\$", hover) + re.findall(r"localization_key = (\w+)", custom):
+                self.assertIn(key, entries)
 
 
 if __name__ == "__main__":
