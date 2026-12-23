@@ -267,6 +267,20 @@ kehillah_visit_find_new_teacher_effect = {
 
 kehillah_visit_find_teacher_effect = {
 	if = {
+		# 2026-12-22: a temple yeshiva's own rosh.
+		limit = {
+			any_held_title = {
+				kehillah_landed_rosh_teaches_trigger = { READER = $READER$ ELIGIBLE = $ELIGIBLE$ }
+			}
+		}
+		random_held_title = {
+			limit = {
+				kehillah_landed_rosh_teaches_trigger = { READER = $READER$ ELIGIBLE = $ELIGIBLE$ }
+			}
+			var:kehillah_landed_rosh = { save_scope_as = kehillah_visit_arrival_teacher }
+		}
+	}
+	else_if = {
 		limit = {
 			kehillah_has_yeshiva_trigger = yes
 			court_position:rosh_yeshiva_kehillah_position ?= {
@@ -387,5 +401,192 @@ kehillah_journey_shelf_add_effect = {
 	else_if = {
 		limit = { NOT = { has_variable = kehillah_journey_shelf_4 } }
 		set_variable = { name = kehillah_journey_shelf_4 value = $WORK$ days = 30 }
+	}
+}
+
+# =====================================================================
+# THE VISIT'S PULSE ACTIONS -- 2026-12-22. Scope: the visitor (scope:host).
+# =====================================================================
+
+# Saves scope:second, the teacher (kehillah_visit_pulse_teacher_here_trigger).
+kehillah_visit_pulse_save_teacher_effect = {
+	if = {
+		limit = { kehillah_visit_pulse_rosh_here_trigger = yes }
+		var:kehillah_yeshiva_enrolled.holder.court_position:rosh_yeshiva_kehillah_position = { save_scope_as = second }
+	}
+	else = {
+		var:kehillah_study_teacher_agent = { save_scope_as = second }
+	}
+}
+
+# Saves scope:second, the chavruta (kehillah_visit_pulse_chavruta_here_trigger).
+kehillah_visit_pulse_save_chavruta_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_study_chavrusa
+			var:kehillah_study_chavrusa ?= { kehillah_visit_pulse_present_trigger = yes }
+		}
+		var:kehillah_study_chavrusa = { save_scope_as = second }
+	}
+	else = {
+		random_relation = {
+			type = kehillah_chavruta
+			limit = { kehillah_visit_pulse_present_trigger = yes }
+			save_scope_as = second
+		}
+	}
+}
+
+# The teacher's approval: on a term, a little toward semicha (1 of
+# kehillah_yeshiva_semicha_mastery); on a book visit, the course.
+kehillah_visit_pulse_teacher_gain_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_yeshiva_mastery
+			involved_activity ?= { kehillah_yeshiva_term_visit_trigger = yes }
+		}
+		custom_tooltip = kehillah_yeshiva_pulse_semicha_tt
+		hidden_effect = { kehillah_yeshiva_focus_xp_effect = { XP = 1 } }
+	}
+	else_if = {
+		limit = { any_scheme = { type = kehillah_study_torah } }
+		random_scheme = {
+			type = kehillah_study_torah
+			add_scheme_progress = kehillah_yeshiva_pulse_study_progress
+		}
+	}
+}
+
+# 2026-12-22 (Daniel: "Shouldn't it be whatever time it takes to read the
+# book?"). Scope: a visitor. While a book is open the visit ends a little
+# after it should be finished; a new book renews it. With none open the days
+# already set run out, and he goes home.
+kehillah_visit_set_stay_effect = {
+	if = {
+		limit = {
+			kehillah_on_book_visit_trigger = yes
+			has_variable = kehillah_study_current_work_id
+			any_scheme = { type = kehillah_study_torah }
+		}
+		hidden_effect = {
+			random_scheme = {
+				type = kehillah_study_torah
+				save_scope_as = kehillah_visit_stay_scheme
+			}
+			involved_activity = {
+				progress_activity_phase_after = { days = kehillah_visit_book_stay_days_value }
+			}
+		}
+	}
+}
+
+# 2026-12-22 (Daniel: "make it clearer ... what reading styles you can learn
+# from teachers in that location"). Tooltip only. Scope: the would-be visitor;
+# scope:kehillah_visit_arrival_teacher the teacher. The readings are those a
+# rebbe may open to his student (kehillah_reading_teacher_offer_effect): ones
+# he has gone into and the visitor does not know.
+kehillah_visit_teacher_expertise_tt_effect = {
+	scope:kehillah_visit_arrival_teacher = {
+		if = {
+			limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value >= 65 } }
+			custom_tooltip = kehillah_visit_pin_deep_talmudics
+		}
+		else_if = {
+			limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value >= 30 } }
+			custom_tooltip = kehillah_visit_pin_versed_talmudics
+		}
+		if = {
+			limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value >= 65 } }
+			custom_tooltip = kehillah_visit_pin_deep_parshanut
+		}
+		else_if = {
+			limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value >= 30 } }
+			custom_tooltip = kehillah_visit_pin_versed_parshanut
+		}
+		if = {
+			limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = hashkafa value >= 65 } }
+			custom_tooltip = kehillah_visit_pin_deep_hashkafa
+		}
+		else_if = {
+			limit = { has_trait_xp = { trait = kehillah_rabbi_trait track = hashkafa value >= 30 } }
+			custom_tooltip = kehillah_visit_pin_versed_hashkafa
+		}
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_midrash_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_midrash_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_midrash
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_pshat_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_pshat_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_pshat
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_remez_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_remez_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_remez
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_esoteric_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_esoteric_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_esoteric
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_iyyun_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_iyyun_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_iyyun
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_pesak_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_pesak_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_pesak
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_aggadah_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_aggadah_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_aggadah
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_philosophy_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_philosophy_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_philosophy
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_tradition_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_tradition_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_tradition
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_devotion_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_devotion_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_devotion
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_mysticism_trigger = no
+			scope:kehillah_visit_arrival_teacher = { has_variable_list = kehillah_mastery_mysticism_works }
+		}
+		custom_tooltip = kehillah_visit_pin_reading_mysticism
 	}
 }

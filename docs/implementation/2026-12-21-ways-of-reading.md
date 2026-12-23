@@ -56,7 +56,7 @@ on everything else. The [walkthrough page](../study-walkthrough/index.html) tell
 **Topics and citations**
 - There are 36 topics; the spec said about 35. I assigned topics to the works added in the catalog
   audit. Maggid Mishneh covers every topic but tithes, impurity and sorcery.
-- The Mishnah alone is still a weaker source at court. The responsa no longer are.
+- The Mishnah alone is still a weaker source at court. The responsa no longer are. (Replaced 2026-12-22: broad books give fewer points a depth; see the addendum in 2026-12-22-bet-din-ruling-rework-plan.md.)
 - The rule that a tradition with no Talmud cites from its own track is not built. Those judges cite
   codes only.
 - Factor lines round, so the book's own line takes the remainder and the sum is right.
@@ -173,7 +173,7 @@ Numbers are those of the list below, from which these were taken.
 26. Learning counts once, in the argument, and no longer again in the citation. The same +10 limit holds for Diplomacy and Stewardship.
 27. The points in item 3 are starting values. All sit in `kehillah_din_argument_values.txt` and `kehillah_bet_din_sources_values.txt`.
 28. The middling outcome is real, not only shown: 40% of what does not persuade, at half weight.
-29. When the Mishnah is the volume a judge knows best, the line says it counts one depth lower.
+29. When the Mishnah is the volume a judge knows best, the line says it counts one depth lower. (Replaced 2026-12-22: broad books give fewer points a depth; see the addendum in 2026-12-22-bet-din-ruling-rework-plan.md.)
 30. Rulings are strong, sound or weak in every text, where some said great, good or poor.
 31. The citation options no longer name the book in the option's own text. It is the second or third line of the tooltip.
 32. A case's source is shown only where the workbook calls the passage a direct parallel, or where the analogy is plain to

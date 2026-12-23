@@ -575,6 +575,10 @@ Minhag Bavel). 1066 not yet checked.
 
 ## Near-term TODO
 
+**Yeshiva Visit, cost, small moments, teachers and length of stay: BUILT 2026-12-22 (Daniel's request), xTiger-clean, NOT live-tested.**
+- **Play** the eight checks in [the build note](docs/implementation/2026-12-22-yeshiva-visit-stay.md).
+- **Decide** whether to add "Learn from a master" as a third purpose for the visit.
+
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
 from the two 2026-12-20 proposals is left to build.
 - **Play** the eight checks at the top of [the checklist](docs/testing/2026-12-21-ways-of-reading-test-checklist.md);
@@ -4346,7 +4350,8 @@ culture and religion content. Picked up once Track A Phase 1 ships.
     yearly tick (`kehillah_sefer_yeshiva_effects.txt`).
   - **What is missing:** `kehillah_has_yeshiva_trigger` looks only for a domicile's Beit Midrash, so a
     landed yeshiva runs no terms, enrols no students, cannot grant semicha and is never a term
-    destination of the Yeshiva Visit. It can be visited only for its books.
+    destination of the Yeshiva Visit. It can be visited for its books and, since 2026-12-22, its
+    rosh teaches those visitors.
   - **To decide:** whether the yeshiva belongs to the title (so one trigger covers both kinds) or
     landed rulers get a parallel path; which temple building level counts; who appoints the rosh;
     what happens when the barony changes hands or its holder is not Jewish.

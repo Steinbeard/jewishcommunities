@@ -64,7 +64,7 @@ the following, over every order the **primary** topic lives in:
 
 - his depth in that reading on the Bavli volume of the order;
 - the same on the Yerushalmi volume, where one exists (Zeraim, Moed, Nashim, Nezikin);
-- his depth on the Mishnah, less one. The Mishnah is already cited one step below its standing.
+- his depth on the Mishnah, less one. The Mishnah is already cited one step below its standing. (Replaced 2026-12-22: broad books give fewer points a depth; see the addendum in 2026-12-22-bet-din-ruling-rework-plan.md.)
 
 It runs from 0 to 3. If the primary topic has no order, the secondary topic's orders are used.
 

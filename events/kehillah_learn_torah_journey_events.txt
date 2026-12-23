@@ -77,6 +77,11 @@ kehillah_learn_torah_journey.0001 = {
 			desc = kehillah_learn_torah_journey.0001.desc.teacher
 		}
 		first_valid = {
+			# 2026-12-22: back for another book on the same visit.
+			triggered_desc = {
+				trigger = { has_character_modifier = kehillah_visit_study_modifier }
+				desc = kehillah_learn_torah_journey.0001.desc.again
+			}
 			triggered_desc = {
 				trigger = { exists = scope:kehillah_journey_host }
 				desc = kehillah_learn_torah_journey.0001.desc
@@ -927,6 +932,24 @@ kehillah_learn_torah_journey.0032 = {
 		random_scheme = {
 			type = kehillah_study_torah
 			kehillah_study_clear_teacher_slot_effect = yes
+			# 2026-12-22 (Daniel: "my chavruta from home didn't travel with
+			# me!"): unless he came along, his seat is empty for the visit
+			# (kehillah_visit_leave_effect seats him again at home).
+			random_scheme_agent_slot = {
+				limit = {
+					is_agent_slot_type = kehillah_agent_chavruta
+					is_filled = yes
+					slot_character = { NOT = { location = root.location } }
+				}
+				save_scope_as = kehillah_visit_absent_chavruta_slot
+			}
+			if = {
+				limit = { exists = scope:kehillah_visit_absent_chavruta_slot }
+				hidden_effect = {
+					remove_agent_slot = scope:kehillah_visit_absent_chavruta_slot
+					add_agent_slot = kehillah_agent_chavruta
+				}
+			}
 		}
 		set_variable = kehillah_visit_agents
 		kehillah_visit_find_agents_effect = yes
@@ -957,7 +980,23 @@ kehillah_learn_torah_journey.0032 = {
 				}
 			}
 		}
+		# A book begun by hand is part of the visit too: its shorter course,
+		# and its end with the visit (kehillah_visit_leave_effect).
+		if = {
+			limit = {
+				exists = involved_activity.var:kehillah_journey_title
+				var:kehillah_study_library ?= involved_activity.var:kehillah_journey_title
+				involved_activity = { has_activity_option = { category = special_type option = kehillah_visit_book } }
+			}
+			set_variable = { name = kehillah_visit_library value = var:kehillah_study_library }
+			if = {
+				limit = { NOT = { has_character_modifier = kehillah_visit_study_modifier } }
+				add_character_modifier = kehillah_visit_study_modifier
+			}
+		}
+		set_variable = kehillah_visit_seating
 		kehillah_study_open_course_effect = yes
+		remove_variable = kehillah_visit_seating
 	}
 }
 

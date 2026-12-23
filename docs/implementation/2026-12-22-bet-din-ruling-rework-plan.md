@@ -173,6 +173,35 @@ stranger; betrothals in 114 and 117 are never real game betrothals (adults canno
 Debug: `event kehillah_din_argument_debug.3` limits the docket to cases 2, 7, 18, 33, 44 and 117;
 `event kehillah_din_argument_debug.4` clears the limit.
 
+## Addendum 2026-12-22: broad books (Daniel)
+
+**Status:** built, xTiger-clean, not live-tested.
+
+A book that covers 29 or more of the 36 topics is **broad** and gives 8 points for each depth of study at court
+instead of 10: 4 to a ruling that holds and 4 to an exceptional one, in either style. The size comes from the topics
+alone (`BROAD_TOPICS` in `scripts/kehillah_din_topics.py`); no book covers between 20 and 28. Broad today: the Mishnah,
+the Tosefta, Halakhot Gedolot, the Rif, the Mishneh Torah, the Tur and nine others. Every Talmud volume, the She'iltot
+and the Karaite codes stay at 10. Books written in play are never broad.
+
+- This **replaces** the rule that counted the Mishnah one depth lower. The Talmud is still cited before the Mishnah
+  when their standing is the same (`CITE_WEAKER_WORKS`).
+- The judge's source is now the one worth the most points, not the deepest; a tie goes to the Talmud volume.
+
+| Before skill and commentaries | Total | Exceptional part |
+|---|---|---|
+| Talmud volume, depth 3 | 40 | 15 |
+| Mishnah, depth 3 | 34 (was 30) | 12 (was 10) |
+| Broad code, Canon, depth 3 | 34 (was 40) | 12 (was 15) |
+| Broad code, Authoritative, depth 2 | 26 (was 30) | 8 (was 10) |
+
+Examples that cite Halakhot Gedolot at depth 2 lose 4 points: Meshullam's 45% in cases 18 and 33 is now 41%.
+
+"Broad" is shown on the Library card's court line, in the depth line of the citation tooltip, and beside the genre in a
+book's hover. The citation tooltip also now names the Aggadah when that, not Iyyun, is what the judge argues from.
+
+Live test: a judge whose best source is the Mishnah (`event kehillah_din_argument_debug.2` logs the chances) sees
+"the Mishnah (broad)" with +4 a depth, and a judge with a broad code sees the same mark; "Broad" opens its tooltip.
+
 ## Live test checklist (Daniel)
 
 1. Boot to the 1066 bookmark; error.log has no new `kehillah` lines.

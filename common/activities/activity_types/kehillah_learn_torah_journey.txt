@@ -140,6 +140,46 @@ activity_kehillah_learn_torah_journey = {
 	}
 	special_option_category = special_type
 
+	# 2026-12-22, Daniel's request: the road and board. From the chest for a
+	# Kehillah's leader (as the Kallah), else his own gold. Staying on for
+	# another term costs nothing more; nor does study in his own community.
+	cost = {
+		treasury_or_gold = {
+			value = 0
+			if = {
+				limit = {
+					NOT = {
+						exists = scope:province
+						domicile ?= { domicile_location = scope:province }
+					}
+				}
+				add = {
+					value = kehillah_yeshiva_visit_cost_value
+					desc = kehillah_yeshiva_visit_cost_desc
+				}
+			}
+		}
+	}
+
+	ui_predicted_cost = {
+		treasury_or_gold = kehillah_yeshiva_visit_cost_value
+	}
+
+	# 2026-12-22: small moments of the stay, about one week in five.
+	pulse_actions = {
+		entries = {
+			kehillah_yeshiva_pulse_late_night
+			kehillah_yeshiva_pulse_teacher
+			kehillah_yeshiva_pulse_chavruta
+			kehillah_yeshiva_pulse_help
+			kehillah_yeshiva_pulse_quarrel
+			kehillah_yeshiva_pulse_table
+			kehillah_yeshiva_pulse_letter
+		}
+		# Weekly; each action weighs about 1 against this.
+		chance_of_no_event = 28
+	}
+
 	on_start = {
 		scope:host = {
 			if = {
@@ -258,6 +298,11 @@ activity_kehillah_learn_torah_journey = {
 						scope:activity = { kehillah_yeshiva_term_visit_trigger = yes }
 					}
 					kehillah_yeshiva_term_end_check_effect = yes
+				}
+				# 2026-12-22: a book visit keeps pace with its book.
+				else_if = {
+					limit = { this = scope:host }
+					kehillah_visit_set_stay_effect = yes
 				}
 			}
 		}

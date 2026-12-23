@@ -51,12 +51,18 @@ class FlowTests(unittest.TestCase):
         events = tree("events/kehillah_study_torah_events.txt")
         result = events["kehillah_study_torah.0001"]
         player_next = next(v for k, _, v in result if k == "option" and
-                           ("name", "=", "KEHILLAH_STUDY_RESULT_NEXT") in v)
+                           "KEHILLAH_STUDY_RESULT_NEXT" in repr(v) and
+                           ("is_ai", "=", "no") in dict((a, c) for a, _, c in v)["trigger"])
         player_close = next(v for k, _, v in result if k == "option" and
                             ("name", "=", "KEHILLAH_STUDY_RESULT_CLOSE") in v)
         self.assertIn("kehillah_study_guidance.0001", repr(player_next))
         self.assertNotIn("trigger_event", repr(player_close))
         self.assertIn("kehillah_study_close_result_course_effect", repr(player_close))
+        # 2026-12-22: on a book visit, closing the book gives way to the shelves.
+        self.assertIn(("kehillah_on_book_visit_trigger", "=", "no"), dict((a, c) for a, _, c in player_close)["trigger"])
+        shelves = next(v for k, _, v in result if k == "option" and
+                       ("name", "=", "kehillah_study_torah.0001.other_book") in v)
+        self.assertIn("kehillah_learn_torah_journey.0001", repr(shelves))
 
     def test_real_completion_prefers_authored_passages(self):
         event = tree("events/kehillah_study_torah_events.txt")["kehillah_study_torah.0001"]

@@ -1,0 +1,311 @@
+﻿# =====================================================================
+# THE YESHIVA VISIT's pulse actions -- 2026-12-22, at Daniel's request
+# (vanilla's University Visit has them: education_actions.txt).
+# root = the activity; scope:host = the visitor, who travels alone, so
+# the others are the teacher, chavruta, students and host community
+# really living where he studies, not guests of the activity.
+# Study progress goes to the course he is reading, in a term or a book
+# visit alike. scope:first and scope:second are the portraits shown.
+# =====================================================================
+
+# A night over the page.
+kehillah_yeshiva_pulse_late_night = {
+	icon = learning
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_late_night_cooldown }
+		scope:host = {
+			any_scheme = { type = kehillah_study_torah }
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_late_night_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host = { save_scope_as = first }
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_late_night
+			tags = { pulse_action }
+			character = scope:first
+
+			scope:host = {
+				random_scheme = {
+					type = kehillah_study_torah
+					add_scheme_progress = kehillah_yeshiva_pulse_study_progress
+				}
+			}
+			scope:first = { add_stress = minor_stress_gain }
+		}
+	}
+}
+
+# An answer the teacher did not expect.
+kehillah_yeshiva_pulse_teacher = {
+	icon = learning
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_teacher_cooldown }
+		scope:host = {
+			kehillah_visit_pulse_teacher_here_trigger = yes
+		}
+	}
+
+	weight = {
+		value = 0.5
+		if = {
+			limit = { scope:host = { learning >= 12 } }
+			add = 0.5
+		}
+		if = {
+			limit = { scope:host = { learning >= 18 } }
+			add = 0.5
+		}
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_teacher_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host = { save_scope_as = first }
+		scope:host = { kehillah_visit_pulse_save_teacher_effect = yes }
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_teacher
+			tags = { pulse_action }
+			character = scope:first
+			target = scope:second
+
+			scope:host = { kehillah_visit_pulse_teacher_gain_effect = yes }
+			scope:second = {
+				add_opinion = { target = scope:first modifier = respect_opinion opinion = 10 }
+			}
+		}
+	}
+}
+
+# The pair argue one line all evening.
+kehillah_yeshiva_pulse_chavruta = {
+	icon = learning
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_chavruta_cooldown }
+		scope:host = {
+			any_scheme = { type = kehillah_study_torah }
+			kehillah_visit_pulse_chavruta_here_trigger = yes
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_chavruta_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host = { save_scope_as = first }
+		scope:host = { kehillah_visit_pulse_save_chavruta_effect = yes }
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_chavruta
+			tags = { pulse_action }
+			character = scope:first
+			target = scope:second
+
+			scope:host = {
+				random_scheme = {
+					type = kehillah_study_torah
+					add_scheme_progress = kehillah_yeshiva_pulse_study_progress
+				}
+			}
+			scope:second = {
+				add_opinion = { target = scope:first modifier = respect_opinion opinion = 5 }
+			}
+		}
+	}
+}
+
+# A weaker student asks for help.
+kehillah_yeshiva_pulse_help = {
+	icon = friend
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_help_cooldown }
+		scope:host = {
+			has_variable = kehillah_study_library
+			var:kehillah_study_library ?= {
+				any_in_list = {
+					variable = kehillah_yeshiva_students
+					learning < scope:host.learning
+					kehillah_visit_pulse_present_trigger = yes
+				}
+			}
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_help_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host = { save_scope_as = first }
+		scope:host.var:kehillah_study_library = {
+			random_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = {
+					kehillah_visit_pulse_present_trigger = yes
+					learning < scope:host.learning
+				}
+				save_scope_as = second
+			}
+		}
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_help
+			tags = { pulse_action }
+			character = scope:first
+			target = scope:second
+
+			scope:first = { add_learning_lifestyle_xp = minor_lifestyle_xp }
+			scope:second = {
+				add_opinion = { target = scope:first modifier = grateful_opinion opinion = 10 }
+			}
+		}
+	}
+}
+
+# Two of the other students fall out over a reading.
+kehillah_yeshiva_pulse_quarrel = {
+	icon = public
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_quarrel_cooldown }
+		scope:host = {
+			has_variable = kehillah_study_library
+			var:kehillah_study_library ?= {
+				any_in_list = {
+					variable = kehillah_yeshiva_students
+					count >= 2
+					kehillah_visit_pulse_present_trigger = yes
+				}
+			}
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_quarrel_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host.var:kehillah_study_library = {
+			random_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = {
+					kehillah_visit_pulse_present_trigger = yes
+				}
+				weight = {
+					base = 1
+					modifier = { add = 1 learning >= 10 }
+				}
+				save_scope_as = first
+			}
+			random_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = {
+					kehillah_visit_pulse_present_trigger = yes
+					NOT = { this = scope:first }
+				}
+				save_scope_as = second
+			}
+		}
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_quarrel
+			tags = { pulse_action }
+			character = scope:first
+			target = scope:second
+
+			scope:first = { add_prestige = minor_prestige_gain }
+			scope:second = {
+				add_opinion = { target = scope:first modifier = angry_opinion opinion = -10 }
+			}
+		}
+	}
+}
+
+# The Sabbath at the table of the community's leader.
+kehillah_yeshiva_pulse_table = {
+	icon = stress_loss
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_table_cooldown }
+		scope:host = {
+			has_variable = kehillah_study_library
+			var:kehillah_study_library.holder ?= {
+				kehillah_visit_pulse_present_trigger = yes
+			}
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_table_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host = { save_scope_as = first }
+		scope:host.var:kehillah_study_library.holder = { save_scope_as = second }
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_table
+			tags = { pulse_action }
+			character = scope:first
+			target = scope:second
+
+			scope:first = {
+				add_stress = minor_stress_loss
+				add_opinion = { target = scope:second modifier = grateful_opinion opinion = 5 }
+			}
+		}
+	}
+}
+
+# A letter from the wife or husband left at home.
+kehillah_yeshiva_pulse_letter = {
+	icon = friend
+
+	is_valid = {
+		is_current_phase_active = yes
+		NOT = { has_variable = kehillah_yeshiva_pulse_letter_cooldown }
+		scope:host = {
+			primary_spouse ?= {
+				is_alive = yes
+				is_imprisoned = no
+				NOT = { location = scope:host.location }
+			}
+		}
+	}
+
+	weight = {
+		value = 1
+	}
+
+	effect = {
+		set_variable = { name = kehillah_yeshiva_pulse_letter_cooldown days = kehillah_yeshiva_pulse_cooldown_days }
+		scope:host = { save_scope_as = first }
+		scope:host.primary_spouse = { save_scope_as = second }
+		add_activity_log_entry = {
+			key = kehillah_yeshiva_pulse_letter
+			tags = { pulse_action }
+			character = scope:first
+			target = scope:second
+
+			scope:first = { add_stress = minor_stress_loss }
+			scope:second = {
+				add_opinion = { target = scope:first modifier = grateful_opinion opinion = 5 }
+			}
+		}
+	}
+}

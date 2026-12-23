@@ -2274,12 +2274,14 @@ def write_prose_loc(order, works):
             if w.get("commentary_on"):
                 detail += f"\\n\\n#weak Commentary on {commentary_label(w)}#!"
         commentary_index = f"\\n\\n$kehillah_lib_commentaries_{f}$" if f in commentary_bases else ""
+        # 2026-12-22: a broad book says so. The Mishnah's and Halakhot Gedolot's hovers are in the hand-written panel file.
+        broad = " · $kehillah_din_broad_word$" if is_broad(f, w) else ""
         lines += [
             f' kehillah_lib_name_{f}:0 "{name}"',
             f' kehillah_lib_subject_{f}:0 "$KEHILLAH_LIB_TRACK_{t}$"',
             f' kehillah_lib_desc_{f}:0 "{description}"',
             f' kehillah_lib_detail_{f}:0 "{detail}"',
-            f' kehillah_lib_tt_{f}:0 "#T $kehillah_lib_name_{f}$#!\\n#weak $KEHILLAH_LIB_TRACK_{t}$#!\\n\\n$kehillah_lib_detail_{f}${commentary_index}"',
+            f' kehillah_lib_tt_{f}:0 "#T $kehillah_lib_name_{f}$#!\\n#weak $KEHILLAH_LIB_TRACK_{t}${broad}#!\\n\\n$kehillah_lib_detail_{f}${commentary_index}"',
             f' {study_tt_key(f, w)}:0 "{p["study"]}"',
             f' kehillah_yeshiva_msg_work_{f}:0 "[kehillah_msg_talmid.GetTitledFirstName] has mastered $kehillah_lib_name_{f}$ at the yeshiva."',
         ]
@@ -3686,7 +3688,7 @@ def write_study_custom_loc(order, works):
 # scripts/kehillah_din_topics.py.
 # ---------------------------------------------------------------------------
 
-from kehillah_din_topics import CASE_TOPICS, SEDARIM, TOPICS, TOPIC_ORDERS, court_line, topic_loc, work_orders, work_topics
+from kehillah_din_topics import CASE_TOPICS, SEDARIM, TOPICS, TOPIC_ORDERS, court_line, is_broad, topic_loc, work_orders, work_topics
 
 # A gloss on a work covering several orders takes the first of these it covers.
 SEDER_PREFERENCE = ("nezikin", "nashim", "moed", "kodashim", "zeraim", "tahorot")
@@ -3834,6 +3836,15 @@ def code_test(f, w):
 DEPTH_DEFS = (ROOT / "common/script_values/kehillah_mastery_methods_generated_values.txt").read_text(encoding="utf-8-sig")
 
 
+BROAD_TRIGGERS = []
+
+
+def code_depth(f, w):
+    """His Pesak depth in a code; 1 for a book with no depth of its own."""
+    has_depth = f"kehillah_reading_{f}_pesak_depth = {{" in DEPTH_DEFS
+    return f"kehillah_reading_{f}_pesak_depth" if has_depth and not authored(w) else "1"
+
+
 def write_topic_depth(order, works):
     """How well a judge knows the law of the case (docs/spec/2026-12-20-ways-of-reading-addendum.md, 12).
 
@@ -3843,33 +3854,48 @@ def write_topic_depth(order, works):
     def depth(f, m):
         return f"kehillah_reading_{f}_{m}_depth"
     out = HEADER + ["# Scope: a judge. His depth in the law of the case's topics: the best of the Bavli's and the",
-                    "# Yerushalmi's volumes on the orders they live in, or the Mishnah's less one. The orders are the",
+                    "# Yerushalmi's volumes on the orders they live in, or the Mishnah's. The orders are the",
                     "# primary topic's, or the secondary's when the primary lives in none",
-                    "# (kehillah_din_case_<n>_topics_effect)."]
+                    "# (kehillah_din_case_<n>_topics_effect).",
+                    "# 2026-12-22 (Daniel): a broad book (kehillah_din_topics.py, BROAD_TOPICS) gives fewer points a",
+                    "# depth, and the source worth the most points is used. This replaces \"the Mishnah's less one\"."]
+    per, per_broad = "kehillah_din_cite_reliability_per_depth", "kehillah_din_cite_reliability_per_depth_broad"
+
+    def pick(name, focused, broad):
+        """Its points, whether the broad source wins (a tie goes to the focused one), and its depth."""
+        BROAD_TRIGGERS.append(f"{name}_broad_trigger = {{ {name}_from_broad_points_value > {name}_from_focused_points_value }}")
+        return [f"{name}_from_focused_points_value = {{ value = {focused} multiply = {per} }}",
+                f"{name}_from_broad_points_value = {{ value = {broad} multiply = {per_broad} }}",
+                f"{name}_points_value = {{ value = {name}_from_focused_points_value min = {name}_from_broad_points_value }}",
+                f"{name}_value = {{ value = {focused} if = {{ limit = {{ {name}_broad_trigger = yes }} value = {broad} }} }}"]
+    BROAD_TRIGGERS.clear()
+    assert is_broad("work_mishnah", works["work_mishnah"])
     for m in ("iyyun", "pesak", "aggadah"):
-        out += [f"kehillah_din_topic_{m}_value = {{", "\tvalue = 0"]
+        out += [f"kehillah_din_volume_{m}_value = {{", "\tvalue = 0"]
         for o in SEDARIM:
             out.append(f"\tif = {{ limit = {{ kehillah_din_in_order_trigger = {{ ORDER = {o} }} }} " + " ".join(f"min = {depth(f, m)}" for f in vols[o]) + " }")
-        if m != "aggadah":
-            anywhere = " ".join(f"kehillah_din_in_order_trigger = {{ ORDER = {o} }}" for o in SEDARIM)
-            out += ["\tif = {", f"\t\tlimit = {{ {depth('work_mishnah', m)} >= 2 OR = {{ {anywhere} }} }}",
-                    f"\t\tmin = {{ value = {depth('work_mishnah', m)} subtract = 1 }}", "\t}"]
         out.append("}")
+        if m == "aggadah":  # the Mishnah has no such track
+            out += [f"kehillah_din_topic_{m}_value = {{ value = kehillah_din_volume_{m}_value }}",
+                    f"kehillah_din_topic_{m}_points_value = {{ value = kehillah_din_volume_{m}_value multiply = {per} }}"]
+            continue
+        out += [f"kehillah_din_mishnah_{m}_value = {{ value = 0 if = {{ limit = {{ kehillah_din_no_order_trigger = no }} value = {depth('work_mishnah', m)} }} }}"]
+        out += pick(f"kehillah_din_topic_{m}", f"kehillah_din_volume_{m}_value", f"kehillah_din_mishnah_{m}_value")
     # Codes: the ruling is written down.
     # 2026-12-22 (the ruling rework, phase 2): a code Authoritative in his rite counts at his own Pesak
     # depth in it; a lesser code is a lesser book, cited for reading alone. A book written in play has no
     # depth of its own, and counts as the first.
     out += ["# The same through the codes he has read: an Authoritative code that covers the case, at his Pesak",
-            "# depth in it. Needs scope:kehillah_din_t1 and _t2.",
-            "kehillah_din_code_pesak_value = {", "\tvalue = 0"]
-    for f in order:
-        w = works[f]
-        code = code_test(f, w)
-        if code is not None:
-            has_depth = f"kehillah_reading_{f}_pesak_depth = {{" in DEPTH_DEFS
-            depth_v = f"kehillah_reading_{f}_pesak_depth" if has_depth and not authored(w) else "1"
-            out.append(f"\tif = {{ limit = {{ {covers_cond(f, w)} {code} kehillah_lib_standing_{f} >= 8 }} min = {depth_v} }}")
-    out.append("}")
+            "# depth in it. Needs scope:kehillah_din_t1 and _t2."]
+    for size in ("focused", "broad"):
+        out += [f"kehillah_din_{size}_code_pesak_value = {{", "\tvalue = 0"]
+        for f in order:
+            w = works[f]
+            code = code_test(f, w)
+            if code is not None and is_broad(f, w) == (size == "broad"):
+                out.append(f"\tif = {{ limit = {{ {covers_cond(f, w)} {code} kehillah_lib_standing_{f} >= 8 }} min = {code_depth(f, w)} }}")
+        out.append("}")
+    out += pick("kehillah_din_code_pesak", "kehillah_din_focused_code_pesak_value", "kehillah_din_broad_code_pesak_value")
     out += ["# Analogy: what analysis has taught him of the rest of the Talmud, the average of his best four",
             "# orders in Iyyun. Breadth is what generalises. An analogy counts one level lower."]
     for o in SEDARIM:
@@ -3926,8 +3952,9 @@ def own_branch_lines(order, works):
 
 def write_citation_files(order, works):
     way_pick_lines(works, order)
-    trig = HEADER + ["# The Bet Din docket by topic (2026-12-21)."] + topic_trigger_lines(order, works) + own_branch_lines(order, works) + LESSER_TRIGGER
     write_topic_depth(order, works)
+    trig = HEADER + ["# The Bet Din docket by topic (2026-12-21)."] + topic_trigger_lines(order, works) + own_branch_lines(order, works) + LESSER_TRIGGER
+    trig += ["", "# Scope: a judge. The law of the case rests on a broad book, which gives fewer points a depth."] + BROAD_TRIGGERS
     write(CITE_TRIGGERS, trig)
     write(TOPIC_LOC, topic_loc() + [' kehillah_din_topic_unknown:0 "the matter before us"'])
     write(TOPIC_CUSTOM_LOC, topic_custom_loc())
@@ -4046,7 +4073,7 @@ def write_citation_files(order, works):
                 f' kehillah_din_cite_log_failed_{f}_title:0 "Cited: {name}"',
                 f' kehillah_din_cite_log_failed_{f}:0 "[CHARACTER.GetTitledFirstName] cited {name}, but the argument did not hold."']
     log += [f' kehillah_din_link_{f}:0 "#tooltip:kehillah_lib_tt_{f} #L $kehillah_lib_name_{f}$#!#!"' for f in order]
-    log += [' kehillah_din_link_mishnah_lower:0 "$kehillah_din_link_work_mishnah$, counted one depth lower"']
+    log += [' kehillah_din_link_mishnah_broad:0 "$kehillah_din_link_work_mishnah$ ($kehillah_din_broad_lower$)"']
     write(CITE_LOG_LOC, log)
     glossable = [f for f in order if not authored(works[f]) and work_orders(f, works[f])]
     eff += ["", "# Scope: the author of a Talmudics gloss. The book covers the order of the",
@@ -4078,12 +4105,15 @@ def write_citation_files(order, works):
     eff += case_effect_lines()
     eff += way_pick_lines(works, order)
     eff += ["", "# Scope: the citing judge, in a hidden block, with the case's topics saved. The code that settles",
-            "# the case for him (kehillah_din_code_pesak_value): one that is Authoritative in his rite before others.",
+            "# the case for him: the first whose depth and size are those just measured",
+            "# (kehillah_din_measure_depth_grounded_effect: kehillah_din_show_grounded_depth and _broad).",
             "kehillah_din_find_code_effect = {", "\tremove_variable = kehillah_din_show_code_work"]
     for f in order:
         code = code_test(f, works[f])
         if code is not None:
-            eff.append(f"\tif = {{ limit = {{ {covers_cond(f, works[f])} {code} OR = {{ NOT = {{ has_variable = kehillah_din_show_code_work }} kehillah_lib_standing_{f} >= 8 }} }} set_variable = {{ name = kehillah_din_show_code_work value = flag:{f} }} }}")
+            size = "has_variable = kehillah_din_show_grounded_broad"
+            size = size if is_broad(f, works[f]) else f"NOT = {{ {size} }}"
+            eff.append(f"\tif = {{ limit = {{ NOT = {{ has_variable = kehillah_din_show_code_work }} {size} {covers_cond(f, works[f])} {code} kehillah_lib_standing_{f} >= 8 var:kehillah_din_show_grounded_depth = {code_depth(f, works[f])} }} set_variable = {{ name = kehillah_din_show_code_work value = flag:{f} }} }}")
     eff.append("}")
     eff += bench_effect_lines(order, works)
     write(CITE_EFFECTS, eff)
@@ -4101,12 +4131,14 @@ def write_citation_files(order, works):
     loc += ["KehillahDinCodeBook = {", "\ttype = character"]
     loc += [f"\ttext = {{ trigger = {{ var:kehillah_din_show_code_work ?= flag:{f} }} localization_key = kehillah_din_link_{f} }}" for f in order if code_test(f, works[f]) is not None]
     loc += ["\ttext = { fallback = yes localization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK }", "}"]
-    # The volume in which he knows the law of the case best. The Mishnah when no volume of either Talmud is as deep.
+    # The volume in which he knows the law of the case best, or the Mishnah when that is worth more.
     for m in ("pesak", "iyyun", "aggadah"):
         loc += [f"KehillahDinVolume{m.capitalize()} = {{", "\ttype = character"]
+        if m != "aggadah":
+            loc += [f"\ttext = {{ trigger = {{ kehillah_din_topic_{m}_broad_trigger = yes }} localization_key = kehillah_din_link_mishnah_broad }}"]
         loc += [f"\ttext = {{ trigger = {{ kehillah_din_in_order_trigger = {{ ORDER = {o} }} kehillah_reading_{f}_{m}_depth >= 1 kehillah_reading_{f}_{m}_depth = kehillah_din_topic_{m}_value }} localization_key = kehillah_din_link_{f} }}"
                 for o in SEDARIM for f in (f"work_bavli_{o}", f"work_yerushalmi_{o}") if f in works]
-        loc += ["\ttext = { fallback = yes localization_key = kehillah_din_link_mishnah_lower }", "}"]
+        loc += ["\ttext = { fallback = yes localization_key = kehillah_din_link_work_mishnah }", "}"]
     for kind, var in kinds:
         loc += [f"KehillahDin{kind} = {{" if kind.startswith("Bench") else f"KehillahDinCite{kind} = {{",
                 "\ttype = character"]

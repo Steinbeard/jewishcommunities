@@ -108,6 +108,10 @@ kehillah_study_torah.0001 = {
 			desc = KEHILLAH_STUDY_FINISHED_PEOPLE
 		}
 		triggered_desc = {
+			trigger = { kehillah_visit_long_away_trigger = yes }
+			desc = kehillah_study_torah.0001.long_away
+		}
+		triggered_desc = {
 			trigger = { has_variable = kehillah_study_learned_method }
 			desc = kehillah_reading_specialization_gained
 		}
@@ -159,12 +163,45 @@ kehillah_study_torah.0001 = {
 			limit = { var:kehillah_study_finished_kind ?= 1 var:kehillah_study_torah_last_result ?= 1 }
 			set_variable = kehillah_study_read_opened
 		}
+		# 2026-12-22: courses finished on this book visit.
+		if = {
+			limit = { kehillah_on_book_visit_trigger = yes }
+			if = {
+				limit = { NOT = { has_variable = kehillah_visit_courses_read } }
+				set_variable = { name = kehillah_visit_courses_read value = 0 }
+			}
+			change_variable = { name = kehillah_visit_courses_read add = 1 }
+		}
+	}
+
+	# 2026-12-22 (Daniel: "maybe they can study two books before they're
+	# encouraged to go home"): then going home comes first, and staying on
+	# weighs on him.
+	option = {
+		name = kehillah_study_torah.0001.go_home
+		trigger = { is_ai = no kehillah_visit_long_away_trigger = yes }
+		kehillah_study_result_acknowledge_effect = yes
+		custom_tooltip = kehillah_study_torah.0001.go_home_tt
+		hidden_effect = { kehillah_study_close_result_course_effect = yes }
+		involved_activity = { progress_activity_phase_after = { days = 1 } }
+		ai_chance = { base = 0 }
 	}
 
 	option = {
-		name = KEHILLAH_STUDY_RESULT_NEXT
+		name = {
+			trigger = { kehillah_visit_long_away_trigger = yes }
+			text = kehillah_study_torah.0001.stay_on
+		}
+		name = {
+			trigger = { kehillah_visit_long_away_trigger = no }
+			text = KEHILLAH_STUDY_RESULT_NEXT
+		}
 		trigger = { is_ai = no exists = scope:scheme has_variable = kehillah_study_current_work_id }
 		kehillah_study_result_acknowledge_effect = yes
+		if = {
+			limit = { kehillah_visit_long_away_trigger = yes }
+			add_stress = minor_stress_gain
+		}
 		if = {
 			limit = { kehillah_visit_teacher_sets_book_trigger = yes }
 			trigger_event = kehillah_learn_torah_journey.0031
@@ -174,8 +211,25 @@ kehillah_study_torah.0001 = {
 	}
 
 	option = {
+		name = kehillah_study_torah.0001.other_book
+		trigger = { is_ai = no kehillah_on_book_visit_trigger = yes }
+		kehillah_study_result_acknowledge_effect = yes
+		custom_tooltip = kehillah_study_torah.0001.other_book_tt
+		if = {
+			limit = { kehillah_visit_long_away_trigger = yes }
+			add_stress = minor_stress_gain
+		}
+		hidden_effect = {
+			kehillah_study_close_result_course_effect = yes
+			trigger_event = kehillah_learn_torah_journey.0001
+		}
+		ai_chance = { base = 0 }
+	}
+
+	# Not on a book visit: it left the visitor with nothing to do.
+	option = {
 		name = KEHILLAH_STUDY_RESULT_CLOSE
-		trigger = { is_ai = no }
+		trigger = { is_ai = no kehillah_on_book_visit_trigger = no }
 		kehillah_study_result_acknowledge_effect = yes
 		hidden_effect = { kehillah_study_close_result_course_effect = yes }
 		ai_chance = { base = 0 }
@@ -183,7 +237,12 @@ kehillah_study_torah.0001 = {
 
 	option = {
 		name = kehillah_study_torah.0001.go_home
-		trigger = { is_ai = no has_character_modifier = kehillah_visit_study_modifier exists = involved_activity }
+		trigger = {
+			is_ai = no
+			has_character_modifier = kehillah_visit_study_modifier
+			exists = involved_activity
+			kehillah_visit_long_away_trigger = no
+		}
 		kehillah_study_result_acknowledge_effect = yes
 		custom_tooltip = kehillah_study_torah.0001.go_home_tt
 		hidden_effect = { kehillah_study_close_result_course_effect = yes }
@@ -423,9 +482,44 @@ kehillah_study_torah.0002 = {
 
 	# 2026-12-13 (Daniel): back out. The course ends; Piety paid to open it
 	# here comes back (var:kehillah_study_opening_paid, set where it was paid).
+	# 2026-12-22 (Daniel: "it didn't bring me back to somewhere where I could
+	# select a different book"): on a book visit, back to the host's shelves.
+	# The home reading kept for the return (kehillah_visit_home_*) keeps its
+	# scheme and its place; with none kept, the course simply ends.
+	option = {
+		name = kehillah_study_torah.0002.another_book
+		trigger = { is_ai = no kehillah_on_book_visit_trigger = yes }
+		remove_variable = kehillah_study_current_work_id
+		remove_variable = kehillah_study_choose_later
+		kehillah_study_torah_clear_offers_effect = yes
+		kehillah_reading_clear_preview_effect = yes
+		hidden_effect = {
+			save_scope_as = kehillah_visit_chooser
+			if = {
+				limit = { has_variable = kehillah_visit_home_work_id }
+				random_scheme = {
+					type = kehillah_study_torah
+					reset_scheme_progress = yes
+					add_scheme_progress = {
+						value = scheme_phase_duration
+						multiply = scope:kehillah_visit_chooser.var:kehillah_visit_home_progress
+					}
+				}
+			}
+			else = {
+				every_scheme = {
+					type = kehillah_study_torah
+					end_scheme = yes
+				}
+			}
+			trigger_event = kehillah_learn_torah_journey.0001
+		}
+		ai_chance = { base = 0 }
+	}
+
 	option = {
 		name = kehillah_study_torah.0002.never_mind
-		trigger = { is_ai = no }
+		trigger = { is_ai = no kehillah_on_book_visit_trigger = no }
 		if = {
 			limit = { var:kehillah_study_opening_paid ?= 1 }
 			# 2026-12-18: a plain loc key, so custom_tooltip; custom_description
@@ -447,6 +541,8 @@ kehillah_study_torah.0002 = {
 
 	after = {
 		remove_variable = kehillah_study_opening_paid
+		# 2026-12-22: a book visit lasts as long as the book just opened.
+		kehillah_visit_set_stay_effect = yes
 	}
 }
 

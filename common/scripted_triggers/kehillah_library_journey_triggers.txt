@@ -101,16 +101,30 @@ kehillah_visit_new_teacher_trigger = {
 # Scope: a library title. Either the appointed teacher or the holder
 # can make a new teaching relationship available here.
 kehillah_visit_house_has_new_teacher_trigger = {
-	holder ?= {
-		OR = {
-			AND = {
-				kehillah_has_yeshiva_trigger = yes
-				court_position:rosh_yeshiva_kehillah_position ?= {
-					kehillah_visit_new_teacher_trigger = { READER = $READER$ }
+	OR = {
+		kehillah_landed_rosh_teaches_trigger = { READER = $READER$ ELIGIBLE = kehillah_visit_new_teacher_trigger }
+		holder ?= {
+			OR = {
+				AND = {
+					kehillah_has_yeshiva_trigger = yes
+					court_position:rosh_yeshiva_kehillah_position ?= {
+						kehillah_visit_new_teacher_trigger = { READER = $READER$ }
+					}
 				}
+				kehillah_visit_new_teacher_trigger = { READER = $READER$ }
 			}
-			kehillah_visit_new_teacher_trigger = { READER = $READER$ }
 		}
+	}
+}
+
+# 2026-12-22 (Daniel). Scope: a library title. A temple yeshiva whose rosh
+# lives in its county and could teach READER.
+kehillah_landed_rosh_teaches_trigger = {
+	kehillah_landed_yeshiva_active_trigger = yes
+	save_temporary_scope_as = kehillah_landed_house
+	var:kehillah_landed_rosh ?= {
+		$ELIGIBLE$ = { READER = $READER$ }
+		location.county ?= scope:kehillah_landed_house.title_province.county
 	}
 }
 
@@ -252,4 +266,99 @@ kehillah_journey_shelf_unseen_trigger = {
 kehillah_journey_shelf_next_page_trigger = {
 	var:kehillah_journey_shelf_page < 3
 	kehillah_journey_shelf_unseen_trigger = yes
+}
+
+# =====================================================================
+# THE VISIT'S PULSE ACTIONS -- 2026-12-22 (common/activities/pulse_actions/
+# kehillah_yeshiva_pulse_actions.txt). scope:host = the visitor.
+# =====================================================================
+
+# Scope: a character. Really living where the visitor studies?
+kehillah_visit_pulse_present_trigger = {
+	is_alive = yes
+	is_travelling = no
+	NOT = { this = scope:host }
+	location = scope:host.location
+}
+
+# Scope: the visitor. A teacher is here: the one in his course's seat, or
+# on a term the yeshiva's rosh. (A student who arrives with a book open
+# keeps the seats filled at home until his next book.)
+kehillah_visit_pulse_teacher_here_trigger = {
+	OR = {
+		AND = {
+			has_variable = kehillah_study_teacher_agent
+			var:kehillah_study_teacher_agent ?= { kehillah_visit_pulse_present_trigger = yes }
+		}
+		kehillah_visit_pulse_rosh_here_trigger = yes
+	}
+}
+
+kehillah_visit_pulse_rosh_here_trigger = {
+	has_variable = kehillah_yeshiva_enrolled
+	involved_activity ?= { kehillah_yeshiva_term_visit_trigger = yes }
+	var:kehillah_yeshiva_enrolled.holder ?= {
+		kehillah_has_yeshiva_trigger = yes
+		employs_court_position = rosh_yeshiva_kehillah_position
+		court_position:rosh_yeshiva_kehillah_position ?= { kehillah_visit_pulse_present_trigger = yes }
+	}
+}
+
+# Scope: the visitor. His chavruta is here: his course's, or the one the
+# yeshiva paired him with when he enrolled.
+kehillah_visit_pulse_chavruta_here_trigger = {
+	OR = {
+		AND = {
+			has_variable = kehillah_study_chavrusa
+			var:kehillah_study_chavrusa ?= { kehillah_visit_pulse_present_trigger = yes }
+		}
+		any_relation = {
+			type = kehillah_chavruta
+			kehillah_visit_pulse_present_trigger = yes
+		}
+	}
+}
+
+# Scope: a player reader opening a book (2026-12-22). He is on a Yeshiva Visit,
+# reads from the house's own library, and no teacher there is in his course's
+# seat. kehillah_visit_seating: .0032 has just tried.
+kehillah_visit_teacher_unseated_trigger = {
+	is_ai = no
+	NOT = { has_variable = kehillah_visit_seating }
+	any_scheme = { type = kehillah_study_torah }
+	involved_activity ?= { has_activity_type = activity_kehillah_learn_torah_journey }
+	has_variable = kehillah_study_library
+	OR = {
+		AND = {
+			exists = involved_activity.var:kehillah_journey_title
+			var:kehillah_study_library ?= involved_activity.var:kehillah_journey_title
+		}
+		AND = {
+			has_character_modifier = kehillah_yeshiva_benches_modifier
+			has_variable = kehillah_yeshiva_enrolled
+			var:kehillah_study_library ?= var:kehillah_yeshiva_enrolled
+		}
+	}
+	save_temporary_scope_as = kehillah_unseated_reader
+	trigger_if = {
+		limit = { has_variable = kehillah_study_teacher_agent }
+		NOT = { var:kehillah_study_teacher_agent ?= { location = scope:kehillah_unseated_reader.location } }
+	}
+}
+
+# Scope: a character. On a book visit, with a course begun there (2026-12-22).
+kehillah_on_book_visit_trigger = {
+	has_character_modifier = kehillah_visit_study_modifier
+	involved_activity ?= {
+		has_activity_type = activity_kehillah_learn_torah_journey
+		has_activity_option = { category = special_type option = kehillah_visit_book }
+	}
+}
+
+# Scope: a visitor who has finished enough courses here to be drawn home
+# (kehillah_visit_courses_before_home, 2026-12-22).
+kehillah_visit_long_away_trigger = {
+	kehillah_on_book_visit_trigger = yes
+	has_variable = kehillah_visit_courses_read
+	var:kehillah_visit_courses_read >= kehillah_visit_courses_before_home
 }
