@@ -33,6 +33,8 @@ PICTURES = {
     "jerusalem": "jerusalem",
     "book_search_europe": "book_search_europe",
     "book_search_mena": "book_search_mena",
+    "yeshiva_visit_europe": "yeshiva_door_europe",
+    "yeshiva_visit_mena": "yeshiva_door_mena",
 }
 
 

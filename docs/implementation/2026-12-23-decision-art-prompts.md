@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** **rounds 1 to 3 built 2026-12-23 and seen in game by Daniel (European set; see [Built](#built-2026-12-23)). Round 4's two book pictures are built too. Open: [Round 5](#round-5-2026-12-23-the-yeshiva-door)**, two new yeshiva pictures. Follows the decision list split of the same date (see ROADMAP).
+**Status:** **rounds 1 to 3 built 2026-12-23 and seen in game by Daniel (European set; see [Built](#built-2026-12-23)). Round 4's two book pictures and [Round 5](#round-5-2026-12-23-the-yeshiva-door)'s two yeshiva pictures are built too, not yet seen in game.** No round is open. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -196,7 +196,7 @@ Add to the avoid list for the three European images: diamond-paned glass windows
 
 ## Built, 2026-12-23
 
-Seventeen pictures are in the game and 27 decisions use them (Seek New Books was added from Round 4). The table in Round 3 holds, with one change by Daniel: the MENA sermon is `sermon_mena_v2`, which Daniel finds less modern and less animated than the first.
+Nineteen pictures are in the game and 28 decisions use them (Seek New Books was added from Round 4, Plan a Yeshiva Visit from Round 5). The table in Round 3 holds, with one change by Daniel: the MENA sermon is `sermon_mena_v2`, which Daniel finds less modern and less animated than the first.
 
 - **Files:** `scripts/kehillah_decision_art.py` writes `gfx/interface/illustrations/decisions/kehillah_decision_<scene>_europe.dds` and `_mena.dds` (one file for Jerusalem) in vanilla's DXT1 format.
 - **Writing:** the study hall and scribe pictures of both sets use Codex's `_hebrew_v2` versions, whose pages carry small, dense, unreadable Hebrew-like script. The first attempt (`_hebrew`) is rejected: its letters are large enough to read, and they are nonsense.
@@ -242,6 +242,8 @@ Instructions for Codex: use the **Round 2 style block**, but replace its "Compos
 Both book pictures are in use. The yeshiva pictures are not: they show a journey, and nothing in them says study. The Europe one shows a town, its `_wide` version a town with a large church, and the MENA one a family arriving by boat. Keep the riverboat picture for another use, such as welcoming settlers. Round 5 replaces them.
 
 ## Round 5, 2026-12-23: the yeshiva door
+
+**Built:** Daniel approved both pictures. In the game they are `kehillah_decision_yeshiva_visit_europe.dds` and `_mena.dds`.
 
 For Plan a Yeshiva Visit: a traveller arrives at the study hall door. **At a glance it must say two things: this person has come from far away, and this is a place where people study books.**
 
