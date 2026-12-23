@@ -169,7 +169,7 @@ entity = {{
 		portrait_entity_user_data = {{
 			portrait_accessory = {{
 				pattern_mask = "{REL}{NAME}_masks.dds"
-				variation = "kehillah_pointed_hat"
+				variation = "kehillah_pointed_hat_{VAR}"
 			}}
 		}}
 	}}

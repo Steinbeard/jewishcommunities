@@ -1,4 +1,4 @@
-**Status: MODELS IN THE MOD, TEST-ONLY — 2026-12-23. Three hats load behind a console event. xTiger reports nothing on the new files. Daniel saw the knob hat in the live game on 2026-12-23: it loads, has colour and follows the head. The tighter fit below, and the other two hats, are not yet confirmed there. No character wears one in normal play.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
+**Status: MODELS IN THE MOD, TEST-ONLY — 2026-12-23. Three hats load behind a console event. xTiger reports nothing on the new files. Daniel saw the knob hat in the live game on 2026-12-23: it loads, has colour and follows the head. He then saw the tighter fit on the knob and plain hats and liked it. The soft cap and the new colours are not yet confirmed there. No character wears one in normal play.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
 
 # Pointed hats
 
@@ -10,7 +10,7 @@
 
 The forms and periods come from the [Wikipedia article on the Jewish hat](https://en.wikipedia.org/wiki/Jewish_hat), which cites Sara Lipton. Check them against the scholarship before the date rules are written. The article calls the material "unclear from art" and suggests metal, woven plant fibre, stiffened cloth or leather. The wool look here is our choice. The ring above the brim has support there; the stitching near the brim edge is our invention, and Daniel likes it.
 
-The palette is off-white, greys and browns. Yellow is left for dress laws.
+Each hat has its own palette of undyed browns, greys and a few creams (`build_palettes.py`). Yellow is left for dress laws. The game picks a palette row from a random number fixed for each character. The three palettes hold the same shades in a different order, so one man should get a different shade in each hat. Before 2026-12-23 (evening) the hats shared one palette, and Daniel's test character showed white in all of them. The files and shader looked correct, so the likely cause was his row being off-white, but this is not confirmed. If he is still white after a restart, the palette is not being applied.
 
 ## How it is built
 
@@ -30,7 +30,7 @@ Smallest gap between skull and the outside of the hat over 140 head shapes: knob
 
 ## Live test checklist
 
-Play an adult man. In the console, run `event kehillah_debug.143`. Each run moves him to the next hat: knob, plain, soft, none.
+Play an adult man. In the console, run `event kehillah_debug.143`. Each run moves him to the next hat: knob, plain, soft, none. `event kehillah_debug.145` gives every adult man at court a random hat, and `event kehillah_debug.146` takes them all off.
 
 1. The hat appears, sits level and has colour. Pink, black or missing means a texture or mesh problem.
 2. Hair does not poke through, with long hair and with a big beard.
@@ -39,6 +39,12 @@ Play an adult man. In the console, run `event kehillah_debug.143`. Each run move
 5. After the fourth run his usual headgear is back.
 6. Other characters look as before.
 7. `error.log` has no new lines naming `pointed_hat`.
+
+## Periods
+
+Vanilla has four clothing eras, `portrait_era1_trigger` to `portrait_era4_trigger`: about 850-1000, 1000-1150, 1150-1300 and 1300-1450. They go by birth year as well as date, and people aged 16 to 25 change first. Proposed, not built: no pointed hat in eras 1 and 2 before about 1100, `plain` from then, `soft` added in era 3, `knob` in era 4.
+
+`kehillah_clothing.txt` always uses `western_commoner_clothes`, so a western Kehillah leader wears the same outfits in every era.
 
 ## Not done
 
