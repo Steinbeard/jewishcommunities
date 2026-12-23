@@ -33,7 +33,7 @@ CASES = [
             dict(line="“She is a widow. Let her marry.”",
                  flavor=f"The court accepts the boatman’s word. {A} marries again before the month is out.",
                  skill="stewardship", plus=["compassionate", "brave"], minus=["craven"],
-                 outcome=f"The court accepts the boatman’s word, and declares {A} a widow. She marries again before the month is out.",
+                 outcome=f"The court declares {A} a widow.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case2_remarry_effect = yes"],
                  cost=["kehillah_din_case2_husband_returns_effect = yes"]),
