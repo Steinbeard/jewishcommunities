@@ -1,4 +1,5 @@
 """Source integration checks for actionable business guidance and navigation."""
+import re
 import unittest
 from test_kehillah_household_economy import read, block
 from test_kehillah_business_positions import BUSINESSES
@@ -29,6 +30,16 @@ class BusinessAdviceTest(unittest.TestCase):
         self.assertIn("close_view = { view = my_realm player = root }",view)
         self.assertIn("open_view_data = { view = domicile player = root }",view)
         self.assertNotIn("set_variable",view)
+
+    def test_every_post_that_fires_the_alert_has_text_and_a_click(self):
+        fires=re.findall(r"can_be_employed_as = (\w+)",block(read("common/scripted_triggers/kehillah_business_advice_triggers.txt"),"kehillah_business_staffing_advice_trigger"))
+        opens=re.findall(r"open_appoint_court_position_window = (\w+)",block(read("common/scripted_effects/kehillah_business_advice_effects.txt"),"kehillah_business_alert_appoint_effect"))
+        named=block(read("common/customizable_localization/kehillah_business_advice_custom_loc.txt"),"KehillahBusinessStaffingOpportunity")
+        self.assertGreater(len(fires),45)
+        self.assertEqual(set(fires),set(opens))
+        for position in fires:
+            legacy=position.removesuffix("_position")+"_appointment_available_trigger = yes"
+            self.assertTrue(legacy in named or f"POSITION = {position} }}" in named,position)
 
     def test_construction_advice_is_conservative_and_suppressed_by_vacancies(self):
         x=block(read("common/scripted_triggers/kehillah_business_advice_triggers.txt"),"kehillah_business_expansion_advice_trigger")

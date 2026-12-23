@@ -315,6 +315,44 @@ def patch_block(path, key, new, trigger=False):
     save_text(p, replace_body(text, key, wrap), encoding='utf-8-sig', newline='\n')
 
 
+def patch_vacancy_alert():
+    """The vacant-post alert fires for every role; give the communal offices its text and click too."""
+    offices = [r for r in ROLES if not r['position'].startswith('kehillah_business_')]
+    def fillable(r):
+        return 'kehillah_employment_post_fillable_trigger = { JOB = ' + r['id'] + ' POSITION = ' + r['position'] + ' }'
+    p = ROOT / 'common/scripted_triggers/kehillah_business_advice_triggers.txt'
+    text = p.read_text(encoding='utf-8-sig')
+    if 'kehillah_employment_post_fillable_trigger' not in text:
+        text = text.rstrip() + """
+# A built, vacant post that a courtier can take. JOB = employment role id, POSITION = its court position.
+kehillah_employment_post_fillable_trigger = {
+\tkehillah_employment_$JOB$_built_trigger = yes
+\tNOT = { employs_court_position = $POSITION$ }
+\tany_courtier = { can_be_employed_as = $POSITION$ }
+}
+"""
+        save_text(p, text)
+    p = ROOT / 'common/scripted_effects/kehillah_business_advice_effects.txt'
+    text = p.read_text(encoding='utf-8-sig')
+    lines = ['\telse_if = { limit = { ' + fillable(r) + ' } open_appoint_court_position_window = ' + r['position'] + ' }' for r in offices]
+    missing = [l for l in lines if l not in text]
+    if missing:
+        save_text(p, replace_body(text, 'kehillah_business_alert_appoint_effect', lambda old: old.rstrip() + '\n' + '\n'.join(missing) + '\n'))
+    p = ROOT / 'common/customizable_localization/kehillah_business_advice_custom_loc.txt'
+    text = p.read_text(encoding='utf-8-sig')
+    lines = ['\ttext = { trigger = { ' + fillable(r) + ' } localization_key = kehillah_vacancy_' + r['id'] + '_opportunity }' for r in offices]
+    missing = [l for l in lines if l not in text]
+    if missing:
+        fallback = next(l for l in text.splitlines() if 'kehillah_business_advice_no_operator fallback = yes' in l)
+        save_text(p, text.replace(fallback, '\n'.join(missing) + '\n' + fallback, 1))
+    p = ROOT / 'localization/english/kehillah_business_advice_l_english.yml'
+    text = p.read_text(encoding='utf-8-sig')
+    lines = [' kehillah_vacancy_' + r['id'] + '_opportunity:0 "Someone at court can fill the vacant post of #high $' + r['position'] + '$#!."' for r in offices]
+    missing = [l for l in lines if l not in text]
+    if missing:
+        save_text(p, text.rstrip() + '\n' + '\n'.join(missing) + '\n')
+
+
 def integrate():
     # Keep the proven integer-goods backend. Its old income/XP bonuses are removed
     # immediately after refresh, before the new ledger is applied.
@@ -345,6 +383,7 @@ def integrate():
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_staffing_advice_trigger', 'kehillah_business_advice_available_trigger = yes\n' + jobs_ready, trigger=True)
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_has_vacancy_trigger', vacancies, trigger=True)
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_unassigned_head_trigger', 'kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes }', trigger=True)
+    patch_vacancy_alert()
     # Avoid band-triggered extra charity pressure in the new mode.
     p = ROOT / 'common/on_action/kehillah_mutual_aid_on_actions.txt'
     text = p.read_text(encoding='utf-8-sig')
