@@ -110,9 +110,10 @@ class WritingFlowTest(unittest.TestCase):
         window = read("gui/kehillah_learning_window.gui")
         cards = read("gui/kehillah_spark_cards.gui")
         widget = read("gui/kehillah_scheme_widget.gui")
-        self.assertIn("kehillah_spark_card = {}", window)
-        self.assertIn("GetList( 'kehillah_spark_slots' )", window)
-        self.assertIn("type kehillah_spark_card = widget", cards)
+        self.assertIn("kehillah_spark_sections = {}", window)
+        for disc in ("parshanut", "talmudics", "hashkafa"):
+            self.assertIn(f"GetList( 'kehillah_spark_slots_{disc}' )", cards)
+        self.assertIn("type kehillah_spark_card = vbox", cards)
         self.assertIn("kehillah_spark_scheme_study_tt", widget)
         self.assertIn("kehillah_is_writing_scheme", read("common/schemes/scheme_types/kehillah_writing_scheme.txt"))
         self.assertEqual(cards.count("{"), cards.count("}"))

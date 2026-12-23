@@ -292,6 +292,9 @@ the facts support it.
 - **Layout.** Three columns, one for each discipline, two places in each, no scroll bar. The tabs now sit above the
   picture, so they do not move when the Inspirations tab hides the picture and its text. The text is on the tab's hover.
   An empty place is a bare cell.
+  **Superseded 2026-12-22** (Daniel: "This UI really needs some love"): one row for each discipline, two wide cards in
+  each, as tall as their lists. An open place is a pale card, "No inspiration yet". It scrolls only when the lists are
+  long, as Rashi's own seven-line books can be. Tests and xTiger checked; not yet seen in game.
 - **The Greek midrash.** It is Midrash Lekach Tov. Its author must know Greek or live in the Balkans, but the card named
   it to anyone who read the Torah by Derash. The same held for every work tied to a place. A work is now named only to
   a writer who meets its lines about tongue-or-country and, for Sefer Hasidim, culture.
