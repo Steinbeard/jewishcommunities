@@ -14,19 +14,25 @@ exceptional in purple, unpersuasive in red) and by its kind (traditional or inno
 - "The court followed X's argument" only when all three judges differ. Otherwise the majority decides.
 - An answer is quoted once. A second judge who gave it argued "for the same ruling".
 - The passage from the book is the tooltip of "ideas" (innovative) or "precedent" (traditional), where there is one.
-- "Many on the benches are now curious to study it", with the book's standing, only for a lesser book that persuaded.
+- After what the court decided, the ruling's strength: "A strong ruling: two of the three judges agreed." Strong is green,
+  sound yellow and weak red. Its tooltip says why, and how the docket stands.
+- "Ideas" and "precedent" are purple when they carry a passage. The book's name has its own tooltip: what the book is, and
+  its standing in the rite.
+- "But many are now curious to study the Tosefta" ends the benches line, only for a lesser book that persuaded. Its standing
+  is in the book's tooltip.
 - The benches line only reports what the guests thought, since they do not affect the ruling.
 
-**To see it in the game** (samples, console only): `event kehillah_din_argument_debug.10`. The first option goes on to the next.
+**Daniel chose the full wording in the usual window** (2026-12-22, from screenshots). The short wording is too dense, and
+vanilla's wide window holds less text, not more. What is left is the length of the longest rulings: the usual window holds
+about 17 lines with two options and 19 with one, and the real screen has one unless an ordinance is offered. Estimates for
+all 26 cases, in the worst mix of books and answers, run from 18 to 23 lines, blank ones included. Two ways to fit them:
 
-| | Usual window | Wide window |
-|---|---|---|
-| Full wording | `.10`, long ruling `.20` | `.12`, long ruling `.22` |
-| Short wording | `.11`, long ruling `.21` | `.13`, long ruling `.23` |
+1. Cut what the court decided to one sentence, and accept a short scroll in the longest cases.
+2. A taller copy of the usual window, `gui/event_windows/kehillah_verdict_event.gui` (690 high, against 585), which holds
+   about 23. It must be copied again from vanilla's `character_event.gui` after a game patch.
 
-The wide window is vanilla's `big_event_window`, whose text area is 720 by 300 against a width of 490. Estimated lines, with
-blank ones, usual window then wide: full 18 and 14, long 24 and 19; short 12 and 10, long 17 and 15. About 13 fit in the
-usual window. The wide window has not been measured on screen.
+**To see them** (samples, console only; the taller window needs a restart of the game): `event kehillah_din_argument_debug.10`
+the Agunah, `.11` the longest ruling with the cut, `.12` and `.13` the same two in the taller window, uncut.
 
 Building it needs a short verdict title for each answer of the 26 rewritten cases (78), and plain counts for the benches.
 
