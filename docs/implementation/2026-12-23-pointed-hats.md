@@ -78,6 +78,10 @@ Without the DLC there is only one free outfit in each late period, so western le
 
 To check in the game: before 1100 no man has a hat unless a test event gave him one; after 1150 some Ashkenazi men do; the same man keeps his hat when his portrait is reopened; a leader's clothes suit his standing and carry no cross.
 
+## Caps for Kehillah leaders
+
+Men who lead a Kehillah now wear the commoner headgear of their region and period (`kehillah_leader_caps` in `kehillah_clothing.txt`). Before this, `kehillah_plain_clothing` left them bareheaded. Its `no_headgear` lines must stay: without them vanilla puts noble hats on any duchy-tier leader, because the commoner override changes only the clothes. Regions with no set here, such as China, stay bareheaded. Daniel asked for this on 2026-12-23. Not yet seen in the live game.
+
 ## Not done
 
 Women and children, badges, the yellow versions, and any link to dress laws.
