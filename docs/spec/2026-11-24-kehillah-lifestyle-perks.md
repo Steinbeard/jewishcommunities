@@ -258,9 +258,14 @@ Daniel's request. BUILT, not live-tested.
   `scripts/kehillah_activity_gate_overrides.py`, each vanilla plus one line. Re-run it after every
   CK3 patch; `test_kehillah_activity_gates.py` fails when that is due. Mods that replace the same
   files will conflict.
-- **Open:** the University Visit can raise the education trait and the Yeshiva Visit does not
-  appear to, so a leader without the perk has lost that route.
+- **Education.** The University Visit was the only way to raise the education trait, so a yeshiva
+  term now can too, at slimmer odds (Daniel, same day). Each term that was not weak rolls once, only
+  for a Learning education, and only for a player on a Yeshiva Visit: 40% from level 1, then 30%, 15%
+  and 5% (a middling university visit gives 85, 65, 40 and 15). A toast reports either result. The
+  numbers are `kehillah_yeshiva_education_chance_1` to `_4`; the current chance is in the tooltip of
+  the visit's semicha progress bar.
 
 **Live checks:** open the activity list as the Worms leader: no Hunt or University Visit. Add
 `anatomical_studies_perk`: University Visit appears, and the perk's tooltip names it. A feudal ruler
-still sees both. The Bet Din shows scales over a scroll in the list and in its window.
+still sees both. Finish a yeshiva term with a Learning education: a toast says whether it improved.
+The Bet Din shows scales over a scroll in the list and in its window.

@@ -93,6 +93,20 @@ class TermActivity(unittest.TestCase):
             self.assertIn(' ' + key + ':0 "', loc)
 
 
+class EducationRoll(unittest.TestCase):
+    def test_slimmer_than_a_middling_university_visit(self):
+        values = source('common/script_values/kehillah_yeshiva_values.txt')
+        for step, university in ((1, 85), (2, 65), (3, 40), (4, 15)):
+            ours = int(re.search(rf'kehillah_yeshiva_education_chance_{step} = (\d+)', values).group(1))
+            self.assertLess(ours, university)
+
+    def test_a_weak_term_gives_no_roll(self):
+        check = block(source('common/scripted_effects/kehillah_yeshiva_term_effects.txt'), 'kehillah_yeshiva_term_end_check_effect')
+        gate = check.index('NOT = { has_variable = kehillah_yeshiva_weak_terms }')
+        self.assertLess(check.index('kehillah_yeshiva_judge_term_effect = yes'), gate)
+        self.assertLess(gate, check.index('kehillah_yeshiva_education_roll_effect = yes'))
+
+
 class SemichaByAcademy(unittest.TestCase):
     def test_geonic_academy_names_a_haver(self):
         effects = source('common/scripted_effects/kehillah_yeshiva_effects.txt')

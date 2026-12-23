@@ -67,6 +67,11 @@ kehillah_yeshiva_term_end_check_effect = {
 		remove_variable = kehillah_yeshiva_term
 		kehillah_yeshiva_count_terms_effect = yes
 		kehillah_yeshiva_judge_term_effect = yes
+		# 2026-12-22: a term that was not weak may raise his education.
+		if = {
+			limit = { NOT = { has_variable = kehillah_yeshiva_weak_terms } }
+			kehillah_yeshiva_education_roll_effect = yes
+		}
 		if = {
 			limit = { kehillah_yeshiva_player_ready_trigger = yes }
 			var:kehillah_yeshiva_enrolled = { save_scope_as = kehillah_tick_title }
@@ -176,5 +181,54 @@ kehillah_yeshiva_sent_home_effect = {
 	if = {
 		limit = { exists = scope:kehillah_tick_title }
 		kehillah_yeshiva_lamdan_effect = yes
+	}
+}
+
+# 2026-12-22 (Daniel). Scope: a player student whose good term has just ended.
+# The university's reward by vanilla's own effects, at slimmer odds
+# (kehillah_yeshiva_education_chance_value), and only for a Learning education.
+kehillah_yeshiva_education_roll_effect = {
+	if = {
+		limit = { kehillah_yeshiva_education_chance_value > 0 }
+		random_list = {
+			0 = {
+				modifier = { add = kehillah_yeshiva_education_chance_value }
+				send_interface_toast = {
+					title = kehillah_yeshiva_education_raised
+					left_icon = root
+					if = {
+						limit = { has_trait = education_learning_1 }
+						increase_education_level_1_effect = yes
+					}
+					else_if = {
+						limit = { has_trait = education_learning_2 }
+						increase_education_level_2_effect = yes
+					}
+					else_if = {
+						limit = { has_trait = education_learning_3 }
+						increase_education_level_3_effect = yes
+					}
+					else_if = {
+						limit = { has_trait = education_learning_4 }
+						increase_education_level_4_effect = yes
+					}
+				}
+				debug_log = "kehillah_yeshiva_education_roll_effect: education raised"
+			}
+			100 = {
+				modifier = {
+					add = {
+						value = 0
+						subtract = kehillah_yeshiva_education_chance_value
+					}
+				}
+				send_interface_toast = {
+					title = kehillah_yeshiva_education_same
+					left_icon = root
+					custom_tooltip = kehillah_yeshiva_education_same_tt
+				}
+				debug_log = "kehillah_yeshiva_education_roll_effect: no change"
+			}
+		}
 	}
 }
