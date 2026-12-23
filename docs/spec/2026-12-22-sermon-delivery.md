@@ -1,247 +1,205 @@
-**Status:** proposal, 2026-12-22, revised the same day to add the choice of reading. Nothing here is built. It would
-replace the delivery roll in [rulings, sermons and gates](2026-11-11-rulings-sermons-and-gates.md) section 3, and change
-how cited texts count in [citations and sermons read depth](2026-12-20-citations-and-sermons-read-depth.md) section 2. It
-would also **reverse one rule** in the [ways of reading addendum](2026-12-20-ways-of-reading-addendum.md), sections 5 and
-12: that only Midrash counts in a Rabbanite sermon. That a sermon draws on Scripture only still stands. The model is
-[the Bet Din ruling rework](../implementation/2026-12-22-bet-din-ruling-rework-plan.md).
+**Status:** proposal, 2026-12-22, third version of the day, after Daniel's review. Nothing here is built. It would replace
+[rulings, sermons and gates](2026-11-11-rulings-sermons-and-gates.md) section 3 and
+[citations and sermons read depth](2026-12-20-citations-and-sermons-read-depth.md) section 2. It would also **reverse two
+rules** in the [ways of reading addendum](2026-12-20-ways-of-reading-addendum.md), sections 5 and 12: that only Midrash
+counts in a Rabbanite sermon, and that a sermon draws on Scripture only.
 
-# Sermon delivery: three outcomes, and five ways to read the verse
+# Sermons: two events, drawing on everything you know
 
 ## The problem
 
-- **Study does not help a sermon succeed.** The roll is the preacher's Diplomacy, his texts and his traits. A master of
-  Midrash falls flat as often as a man who has read the Torah once.
+- **Too many screens.** A sermon can take six: who preaches, the subject, two texts, the delivery, and a follow-up scene.
+- **Study does not help a sermon succeed.** The roll is Diplomacy, texts and traits. Depth only changes the reward, and
+  most of that change is hidden, because 14 to 30 all read "moderate".
 - **Only Midrash counts.** A Rabbanite master of Peshat, Remez or Sod preaches like a beginner.
-- **Study hardly shows in the reward.** Depth moves the base from 10 to 30, but 14 to 30 all read "moderate" to the player.
-- **Texts count twice.** The same bonus raises both the chance and the reward, so two texts outweigh years of study.
 - **There are only two results.** A sermon lands in full or does nothing.
 
-## The proposal in short
+## 1. The flow
 
-Diplomacy and a good text get a sermon heard. The way the preacher reads the verse, and how deeply he knows it, decide
-what kind of sermon it is.
+| Step | Where | What you decide |
+|---|---|---|
+| 1 | The Deliver a Sermon decision window | You or the Dayyan. Not shown if only one of you may preach |
+| 2 | **Event: the subject** | What to preach on. Each option shows its chances, and choosing one gives the sermon |
+| 3 | **Event: the result** | How it went and which books were quoted. If the congregation was moved, you answer what happens next |
 
-The screens become: who preaches, the subject, **the way of reading**, one text, the delivery. The new choice replaces the
-second text, so there are no more screens than today.
+That is two events, down from six. The choice of texts, the separate delivery screen and the separate follow-up scene are gone.
+The choice of preacher uses the option list that vanilla decisions already have.
 
-## 1. Three outcomes
+A traveling maggid has the same two events, with a guest sermon and an appeal for alms as the subjects.
 
-| Outcome | What it gives |
-|---|---|
-| **The congregation is moved** | Three times the base reward, as an exceptional argument gives at court |
-| **The congregation listens** | The base reward |
-| **The sermon falls flat** | No reward; 15 stress for the preacher, as now |
+## 2. The subjects
 
-The base reward is 10, plus 4 for each depth, as built on 2026-12-21. It now reads the depth of the way chosen. The text
-no longer adds to the reward; it counts in the chance only.
+Each subject is helped by two groups of readings. The preacher uses whichever group he knows more deeply.
 
-## 2. The way of reading
-
-Each subject still draws on one part of Scripture: the Torah for the portion and a maggid's guest sermon, Ketuvim for
-neighbours, tzedakah and the appeal for alms, Nevi'im for peace and a time of trouble. The preacher then chooses how to
-read it.
-
-| Way | Kind of sermon | Each depth adds | Otherwise |
+| Subject | Reward | Helped by | Offered |
 |---|---|---|---|
-| **Midrash** | The natural way of the pulpit | 5 to "moved" | the subject's reward in full |
-| **Peshat** | Clear and safe | 7 to "listens" | adds Greatness, 2 a depth |
-| **Remez** | For the learned | 5 to "moved" | "listens" -20; adds Greatness, 2 a depth; a better chance of an inspiration |
-| **Devotion** | Comfort | 5 to "listens" | half the pillar reward; lifts 20 stress from the community, or 40 if moved |
-| **Sod** | A gamble | 5 to "moved" | "listens" -25; moved pays four times the base and 50 Piety; falling flat costs more (below) |
+| The weekly portion | Greatness | Plain Sense or Derash | always |
+| What neighbours owe one another | Stability | Derash or Philosophy | always |
+| Tzedakah | Prosperity | Derash or Devotion | always |
+| The peace of the city | the lord's respect and outlook | Plain Sense or Philosophy | with a lord over the community |
+| Comfort in a time of trouble | Stability, less stress | Devotion or Derash | in or just after a crisis |
+| Hidden things (new) | Piety, perhaps an inspiration | The Hidden | with at least one depth in that group |
+| Maggid: a guest sermon | Prestige | his deepest group, except The Hidden | maggid only |
+| Maggid: an appeal for alms | gold | Derash or Devotion | maggid only |
 
-**Which ways are offered**
-- A way is offered when the preacher has at least one depth in it on that part of Scripture, and his rite does not
-  forbid it.
-- Peshat is always offered, even at depth 0, because everyone who may preach knows the plain text.
-- When only one way is open, the choice is skipped.
-- Remez exists on the Torah and Nevi'im only, and Devotion on Ketuvim only, so they appear for the subjects that use
-  those texts. There is one exception: **in a time of trouble, Devotion may be chosen, reading Ketuvim**, because
-  comfort is what the Psalms are for.
+The groups are the ways of reading the mod already has, across all of Jewish learning:
 
-**Rites without Midrash.** For Karaites, Samaritans and the Beta Israel, Peshat is the natural way of the pulpit and uses
-Midrash's row. The Samaritan Pentateuch and the Orit stand in for every part of Scripture, as now.
+| Group | In Scripture | In the Talmud | In books of thought |
+|---|---|---|---|
+| Plain Sense | Peshat | Iyyun | |
+| Derash | Midrash | Aggadah | |
+| Philosophy | Remez | | Philosophy |
+| Devotion | Devotion | | Devotion |
+| The Hidden | Sod | | Mysticism |
 
-**When a Sod sermon falls flat,** the community's rabbis think less of the preacher: -10 opinion for five years, on top of
-the stress. The Mishnah (Hagigah 2:1) forbids teaching the deepest of these matters in public, so a failed attempt
-should be remembered.
+Law (Pesak and Tradition) helps no sermon. It has the court.
 
-**When a Dayyan preaches,** he chooses his own way as well as his own text.
+**Depth** is the preacher's deepest level in the group, on any core text. Scripture goes deepest, so it still matters most.
+
+**Rites without Midrash.** For Karaites, Samaritans and the Beta Israel, Plain Sense stands in wherever the table says Derash.
 
 ## 3. The chances
 
-The numbers are percentage points, and the three outcomes add up to 100.
+Diplomacy and wide reading get a sermon heard. Deep study moves people. The numbers are percentage points, and the three
+outcomes add up to 100.
 
-**The congregation listens**
-
-| Factor | Points |
+| Outcome | Points |
 |---|---|
-| Base | 30 |
-| Diplomacy | 1.25 a point, at most 50 (the court's rate) |
-| The way of reading | Peshat +7 a depth, Devotion +5 a depth, Remez -20, Sod -25 |
-| The text | established 10, newer 5, quoted for its ruling 5 |
-| Commentary read on that text | 1, 2 or 3 by size |
-| Traits | as now, from +10 (Gregarious) to -15 (Shy) |
-| Preaching under Niddui, or in full Cherem | -20, or -40, as now |
+| **The congregation is moved** | 5, plus 5 a depth, plus 1 for each other core text studied in the same group (at most 5) |
+| **The congregation listens** | 30, plus 1.25 a point of Diplomacy (at most 50), plus 1 for each book read that suits the subject (at most 10), plus traits, less any ban |
+| **The sermon falls flat** | the rest, never below 5 |
 
-**The congregation is moved**
+- Traits and bans keep today's numbers: from +10 (Gregarious) to -15 (Shy), -20 under Niddui and -40 in full Cherem.
+- "Hidden things" takes 25 off "listens".
+- If the first two add up to more than 95, "listens" is cut to fit, so study is never wasted. "Listens" never drops below 5.
+- Which books suit a subject is already worked out, by kind, form and topic, for today's choice of texts.
 
-| Factor | Points |
-|---|---|
-| Base | 5 |
-| The way of reading | Midrash, Remez or Sod: 5 a depth |
-| A newer text | 5 |
+### Examples
 
-**The sermon falls flat:** the rest, never below 5. If the other two add up to more than 95, "listens" is cut to fit, so
-study is never wasted. "Listens" itself never drops below 5.
+No traits, no ban. "Average" is the pillar gain across all results.
 
-**The choice of text now matters.** An established text is safer. A newer one risks more, has a better chance to move
-people, and helps the book's own standing.
+| Preacher | Today | Average | Proposed: listens / moved / flat | Average |
+|---|---|---|---|---|
+| Beginner: Diplomacy 6, depth 0, one suitable book | 32% for 10 | 3 | 39 / 5 / 56 | 5 |
+| Average: Diplomacy 12, depth 2, five books, one other text | 60% for 42 | 25 | 50 / 16 / 34 | 18 |
+| Master: Diplomacy 20, depth 5, ten books, five other texts | 80% for 58 | 46 | 60 / 35 / 5 | 50 |
+| The master on hidden things | not offered | | 40 / 35 / 25 | paid in Piety |
 
-### What each way is worth
+Today's figures give the beginner no text and the other two preachers two texts with commentaries. They take the duel's
+target skill as 12, as the script's own comment gives it.
 
-No traits, no ban, one established text. "Average" is the subject's own reward across all results.
+## 4. The rewards
 
-**Diplomacy 12, depth 2, a medium commentary on the text**
-
-| Way | Listens / moved / flat | Average | Also |
-|---|---|---|---|
-| Midrash | 57 / 15 / 28 | 18 | |
-| Peshat | 71 / 5 / 24 | 16 | about 3 Greatness |
-| Remez | 37 / 15 / 48 | 15 | about 2 Greatness; inspirations |
-| Devotion | 67 / 5 / 28 | 7 | stress relief |
-| Sod | 32 / 15 / 53 | 17 | 50 Piety when moved; the rabbis' opinion at risk |
-
-**Diplomacy 20, depth 5 on the Torah, a large commentary** (Devotion does not exist on the Torah)
-
-| Way | Listens / moved / flat | Average | Also |
-|---|---|---|---|
-| Midrash | 65 / 30 / 5 | 47 | |
-| Peshat | 90 / 5 / 5 | 32 | about 10 Greatness |
-| Remez | 48 / 30 / 22 | 41 | about 8 Greatness; inspirations |
-| Sod | 43 / 30 / 27 | 49 | 50 Piety when moved; the rabbis' opinion at risk |
-
-Midrash is the best all-round way. Sod passes it slightly on average, but only for a master, who still falls flat more
-than one time in four. Remez comes close for a scholar who wants Greatness. A master of Peshat almost never fails.
-
-**Against today.** Today the same two preachers average 25 and 46 with two established texts, whatever they studied apart
-from Midrash. A beginner (Diplomacy 6, no depth, no text) goes from 3 to 5. So the middle preacher earns less, falls flat
-less often (28% against 40%), and has a reason to study further. Today's figures take the duel's target skill as 12, as
-the script's own comment gives it.
-
-## 4. Rewards by subject
+The base is 10, plus 4 for each depth, as built on 2026-12-21, but now read from the group.
 
 | Subject | Listens | Moved |
 |---|---|---|
 | Portion, neighbours, tzedakah | base, to Greatness, Stability or Prosperity | three times the base |
-| Time of trouble | base Stability, and stress relief as now | three times the Stability; same stress relief |
-| Peace | the lord's respect at the base, for 5 years; outlook +2 | same respect, for 10 years; outlook +4 |
-| Maggid, as a guest | Prestige, 3 a point of base | three times that |
-| Maggid, appeal for alms | gold, half the base | three times that |
+| Comfort | base Stability; 20 stress lifted from the community | three times the Stability; 40 stress lifted |
+| Peace | the lord's respect at the base for 5 years; outlook +2 | the same respect for 10 years; outlook +4 |
+| Hidden things | Piety, 3 a point of base | three times that, and a 50% chance of an inspiration |
+| Guest sermon | Prestige, 3 a point of base | three times that |
+| Appeal for alms | gold, half the base | three times that |
 
-- **Sod** pays four times instead of three wherever this table says three. For peace, it gives what any moved sermon gives.
-- **Devotion** halves the pillar reward or the gold. In a time of trouble its stress relief adds to the
-  subject's own 20: 40 in all if they listen, 60 if they are moved.
-- **A maggid** has no community of his own, so the extra Greatness from Peshat and Remez becomes 5 Prestige a depth.
+- **Falling flat** costs the preacher 15 stress, as now. A flat sermon on hidden things also costs 10 opinion with the
+  community's rabbis for five years, because the Mishnah (Hagigah 2:1) restricts teaching such matters in public.
+- **Inspirations.** A sermon you preach yourself deepens an inspiration only if people listen or are moved. Today even a
+  flat one does. Any moved sermon has a 25% chance of a new inspiration, as at court.
 - **Peace** does not triple the lord's respect, because 90 opinion from one sermon would settle the relationship.
+- **Unchanged when people listen or are moved:** the preacher's own Piety and Parshanut experience, and the tenet bonuses.
 
 **The "126 years" bug is fixed here.** The sermon uses vanilla's `respect_opinion`, which fades by 0.1 a month, so 30
 points last 25 years. That is too long, though it does not explain the 126 in the
-[live log](../testing/2026-12-21-live-playtest-log.md). A sermon opinion of our own, with a set length, replaces it for
-both the peace sermon and the maggid's host.
+[live log](../testing/2026-12-21-live-playtest-log.md). A sermon opinion of our own, with a set length, replaces it.
 
-**Unchanged:** the preacher's Piety and Parshanut experience, the tenet bonuses, and the credit a cited book gets.
-All of them apply when the congregation listens or is moved, and none when the sermon falls flat.
+## 5. The books that are quoted
 
-**Inspirations.** Today a sermon you preach yourself deepens an inspiration even when it falls flat. Proposed: only when
-people listen or are moved. A moved congregation also gives a 25% chance of a new inspiration, as at court, or 50% with
-Remez. The new inspiration is for the text and the way preached.
+The game picks up to two books the preacher has read that suit the subject: the best established one, and the newest that
+is not yet established. This is today's search, without the question. The result names them, with links:
 
-## 5. What happens afterwards
+- Two books: "I began from the Midrash Tanhuma, and set the Kuzari beside it."
+- One book: "I built it all on the Midrash Tanhuma."
+- None: "I quoted nothing but the verse itself."
 
-The follow-up scenes stay, for a player's sermon on neighbours, tzedakah, peace or trouble. The chance changes from 60%
-to 40% when people listen, and to 100% when they are moved, so the best result always leads somewhere.
+Both books get credit toward their standing when people listen or are moved, once for each community, as now. A player can
+no longer choose to promote one particular book from the pulpit.
 
-Two scenes need real people. "A Pledge at the Door" has a wool-merchant with no character behind him, and "One Who Stayed
-Behind" has a young widow with none. Each should pick a courtier who fits, show the portrait and use the name, as "A
-Quarrel Brought to the Bimah" does. With nobody suitable, the scene does not fire.
+## 6. The result screen
 
-## 6. What the player sees
+The result is one short event: a line on what the sermon said, a line on the books, and how it was received.
 
-- **Who preaches:** each option names that preacher's Diplomacy and deepest way of reading, so the choice can be judged.
-- **The subject:** the part of Scripture it draws on and what the sermon is for. The size of the reward moves to the next
-  screen, because it now depends on the way.
-- **The way of reading:** each option's hover gives your depth, what the way adds, and the reward if they listen.
-- **The text:** each option's hover shows what the text adds, under the outcome it helps.
-- **The delivery:** three outcomes, each with its own chance and factors, in the format the court uses.
-- **The result:** a toast for every outcome.
-
-Draft options for the way of reading:
-
-| Way | Option |
-|---|---|
-| Midrash | "I will tell it as the Sages told it." |
-| Peshat | "I will say what the verse says, and no more." |
-| Remez | "I will show what the verse hints at." |
-| Devotion | "I will read it as a prayer." |
-| Sod | "I will open a little of what is hidden." |
-
-Draft text for the results:
-
-| Outcome | Toast title | Text |
+| Outcome | Title | How it was received |
 |---|---|---|
-| Moved | The Sermon Moved the Congregation | "Nobody rose to leave when I had finished. They were still repeating it in the street." |
-| Listens | The Congregation Listened | "They heard me out, and a few stayed to ask about the verse." |
-| Flat | The Sermon Fell Flat | "I lost the thread halfway through, and the back benches began to talk." |
+| Moved | The Congregation Is Moved | the scene below, with its options |
+| Listens | The Congregation Listens | "They heard me out, and a few stayed to ask about the verse." |
+| Flat | The Sermon Falls Flat | "I lost the thread halfway through, and the back benches began to talk." |
 
-When the Dayyan preaches, the text names the Dayyan instead of using "I".
+**When people are moved,** today's follow-up scenes happen here instead of days later, and always instead of 60% of the time:
 
-**The sermon's own words.** The delivery screen says what the sermon dwells on, from lines written for each subject. Several
-quote the Sages, which is wrong for a Karaite even today and would now be wrong for a Peshat sermon too. Those lines are
-kept for Midrash, and each subject gets one plain line for the other ways.
+| Subject | Scene |
+|---|---|
+| Neighbours | the two who have quarreled |
+| Tzedakah | the pledge at the door |
+| Peace | the lord's steward |
+| Comfort | the one who stayed behind |
+| Portion, hidden things, and a maggid's sermons | none: one line and one button |
 
-## 7. The AI
+- The merchant in the tzedakah scene and the widow in the comfort scene have no character behind them. Each becomes a real
+  courtier, with a portrait and a name. If nobody fits any of the scenes, the plain result shows.
+- The steward now speaks to you the same day, so "two days later" goes.
+- When the Dayyan preaches, the text names the Dayyan instead of using "I", and the scenes still come to you.
+- Several of today's lines on what the sermon said quote the Sages, which is wrong for a Karaite. Each subject gets one
+  line that does not, for rites without Midrash.
 
-- The AI uses the same roll, and prefers the way with the most depth. Sod is rare, except for the ambitious and for
-  mystics.
-- When a leader and the Dayyan can both preach, the AI now compares Diplomacy only; it should also count depth.
-- It picks texts as it does today.
+## 7. What the subject screen shows
 
-## 8. Not in this proposal
+- The preacher's portrait and name.
+- Under each option: the group it draws on, your depth in it and the text that depth comes from, then the three outcomes
+  with their chances, factors and rewards, in the format the court uses.
 
-- The subjects themselves, who may preach, and how often.
-- Aggadah and the ways of reading the Talmud, which belong to the court.
-- A follow-up scene for the weekly portion, which has none.
+There are three options in an ordinary year, and at most six.
+
+## 8. The AI
+
+The AI skips both events: it picks and rolls directly. It prefers the pillar that is weakest, as now, and the subjects it
+knows more deeply. Between a leader and the Dayyan it compares Diplomacy and depth, not Diplomacy alone. It rarely preaches
+on hidden things, unless ambitious or a mystic.
+
+## 9. Not in this proposal
+
+- Who may preach, and how often.
 - The Shabbat sermon inside a course of study (`kehillah_study_course.0009`), which keeps its own roll.
+- Follow-up scenes for the portion and hidden things.
 
-## 9. Build order
+## 10. Build order
 
-1. **The roll and rewards for one way.** New values in `kehillah_sermon_values.txt`; `kehillah_sermon_roll_effect` becomes
-   a three-way `random_list`, with its weights measured in the event's `immediate`. One text instead of two, which no
-   longer adds to `kehillah_sermon_amount`. Midrash only (Peshat where there is none). A debug event logs the three
-   chances.
-2. **The other ways.** The new choice, each way's chances and extras, and the Dayyan's and the AI's choice.
-3. **The remaining rewards.** The sermon opinion, the inspiration rule and the follow-up chances.
-4. **Screens and text.** The tooltips, toasts, both preachers' figures, and the lines for each way.
-5. **The two scenes with real people.**
+1. **Values.** Depth, other texts and suitable books for each group and subject, generated where they list many works. A
+   debug event logs all of a preacher's chances.
+2. **The flow.** The preacher choice in the decision, the subject event with the three-way roll, the result event, the
+   automatic quotes. The old text and delivery events are removed.
+3. **Rewards.** The new subject, the sermon opinion, the inspiration rule and the cost of a flat sermon on hidden things.
+4. **Scenes.** The four follow-ups moved into the result, with real people.
+5. **The AI and the maggid.**
 
+Chances are measured once, when the subject event opens, and never inside an option's tooltip, which runs every frame.
 Each step ends with a clean xTiger run and a commit.
 
-## 10. Checks after building
+## 11. Checks after building
 
-- The debug event gives every row in the two tables of section 3, and 38 / 5 / 57 for the beginner.
-- A Rabbanite with only Peshat on the Torah skips the choice of reading. With Sod as well, both are offered.
-- Remez is never offered on tzedakah, and Devotion is never offered on the portion but is offered in a time of trouble.
-- A Karaite's Peshat raises "moved", not "listens".
-- A preacher in full Cherem never drops below 5 for "listens".
-- A Sod sermon that falls flat costs the rabbis' opinion; any other flat sermon does not.
-- A flat sermon deepens no inspiration and gives the cited book no credit.
-- The lord's respect shows 5 or 10 years.
+- The debug event gives the four rows in section 3.
+- A leader without a qualified Dayyan sees no choice of preacher in the decision window.
+- With Midrash 3 and Peshat 1, the portion uses Derash. With the numbers reversed, it uses Plain Sense.
+- A Karaite is never told of Derash, and never hears the Sages quoted.
+- Hidden things appears with one depth of Sod or Mysticism, and not without.
+- The books named in the result are ones the preacher has read, and gain credit only if people listen or are moved.
+- Each scene shows real people, or does not appear.
+- A saved game with an old sermon half finished loads without errors.
 - `error.log` stays clean while hovering over every option.
 
-## 11. Choices for Daniel
+## 12. Choices for Daniel
 
-1. **Every way of reading can be preached.** Recommended. This is the rule being reversed.
-2. **The choice of reading replaces the second text.** Recommended, to keep the number of screens the same.
-3. **The text counts in the chance only.** Recommended. Otherwise it still counts twice, and hides the effect of study.
+1. **Sermons draw on the Talmud and books of thought too,** not only Scripture. Recommended, following "all of your
+   learning".
+2. **You no longer choose which book to promote.** Recommended, as the price of fewer screens.
+3. **The new subject, hidden things.** Recommended: without it, Sod has no use at the pulpit.
 4. **Moved pays three times the base.** Recommended, to match the court.
-5. **A flat sermon costs only stress, except with Sod.** Recommended: it already uses up the year's sermon.
