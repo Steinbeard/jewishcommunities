@@ -82,6 +82,10 @@ To check in the game: before 1100 no man has a hat unless a test event gave him 
 
 Men who lead a Kehillah now wear the commoner headgear of their region and period (`kehillah_leader_caps` in `kehillah_clothing.txt`). Before this, `kehillah_plain_clothing` left them bareheaded. Its `no_headgear` lines must stay: without them vanilla puts noble hats on any duchy-tier leader, because the commoner override changes only the clothes. Regions with no set here, such as China, stay bareheaded. Daniel asked for this on 2026-12-23. Not yet seen in the live game.
 
+## Barbershop
+
+`kehillah_custom_dress.txt` adds two rows, Pointed Hat and Tallis, for adult men of any faith or period. Every shade is its own entry. A hat clears ordinary headgear and a tallis clears the cloak. The reverse does not hold: a man given a pointed hat by the wearing rules must be set to No Pointed Hat before he can wear other headwear. Not yet seen in the live game.
+
 ## Not done
 
 Women and children, badges, the yellow versions, and any link to dress laws.
