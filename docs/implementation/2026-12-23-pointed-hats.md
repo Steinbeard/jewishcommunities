@@ -1,4 +1,4 @@
-**Status: BUILT, NOT YET CONFIRMED IN NORMAL PLAY — 2026-12-23. Three hats, worn by some Ashkenazi and Canaani men from about 1100, and period clothes for western and northern Kehillah leaders. xTiger reports nothing on these files. Daniel has seen the knob and plain hats in the live game through the console test. The soft cap, the painted colours, the wearing rules and the period clothes are not yet confirmed there.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
+**Status: BUILT, NOT YET CONFIRMED IN NORMAL PLAY — 2026-12-23. Three hats, worn by some Ashkenazi and Canaani men from about 1100, and period clothes for western and northern Kehillah leaders. xTiger reports nothing on these files. Daniel has seen the knob and plain hats in the live game through the console test. The soft cap, the tinted colours, the wearing rules and the period clothes are not yet confirmed there.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
 
 # Pointed hats
 
@@ -10,15 +10,13 @@
 
 The forms and periods come from the [Wikipedia article on the Jewish hat](https://en.wikipedia.org/wiki/Jewish_hat), which cites Sara Lipton. Check them against the scholarship before the date rules are written. The article calls the material "unclear from art" and suggests metal, woven plant fibre, stiffened cloth or leather. The wool look here is our choice. The ring above the brim has support there; the stitching near the brim edge is our invention, and Daniel likes it.
 
-Each hat has its own palette of undyed browns, greys and a few creams (`build_palettes.py`). Yellow is left for dress laws. The game picks a palette row from a random number fixed for each character. The three palettes hold the same shades in a different order, so one man should get a different shade in each hat. Before 2026-12-23 (evening) the hats shared one palette, and Daniel's test character showed white in all of them. The files and shader looked correct, so the likely cause was his row being off-white, but this is not confirmed. If he is still white after a restart, the palette is not being applied.
-
 ## How it is built
 
 - `scripts/pointed_hat/build_hat.py knob|plain|soft` writes the mesh, textures and `.asset` file. Change the profile numbers there, not the output.
 - `fit_check.py` measures the gap to 140 vanilla male head shapes. `render_hat.py` renders the exported mesh in Blender.
 - Skeleton and skin weights come from the vanilla cap `m_headgear_sec_gdp_western_com_01`.
 - Tools are outside the repo, in `D:\Documents_D\ck3-3d-tools`: Blender 5.3.1 and IO PDX Mesh 0.91. The add-on's Blender importer does not run on 5.3, so `pdxio.py` loads only its file reader and writer.
-- The hats use their own gene, `kehillah_pointed_hats`, so vanilla's headgear gene is not copied. A portrait modifier that picks a hat must also set `headgear` to `no_headgear`.
+- The hats are three templates in vanilla's `headgear` gene, so any other headwear replaces them. `build_barbershop.py` writes the two vanilla copies this needs.
 
 ## Measured
 
@@ -42,13 +40,23 @@ Play an adult man. In the console, run `event kehillah_debug.143`. Each run move
 6. Other characters look as before.
 7. `error.log` has no new lines naming `pointed_hat`.
 
-## Colour (2026-12-23, replaces any palette or pattern described above)
+## Colour: tinted by the game (2026-12-23, late)
 
-In the live game the hats stayed white with a slight shine, even after new palettes and a restart. The game was skipping the whole cloth pattern step, not only the colour. The mesh, masks, palette and pattern files all matched working vanilla hats. The likely cause is our own accessory gene: no patterned accessory in vanilla or the Community Flavor Pack uses a custom gene. This is not proven.
+**Not yet seen in the live game. This is the second try at cloth patterns; the first came out white.**
 
-So the colour is now painted into the textures and the hats use the plain `portrait_attachment` shader. Each hat has six shades (weight): brown 3, dark 3, grey 3, russet 2, tan 2, cream 1. Change them in `SHADES` in `build_hat.py` and in `kehillah_genes_headgear.txt`. Daniel has seen the brown knob hat keep its colour in the live game.
+Daniel asked for the barbershop's colour picker to work on the hats, as it does on vanilla clothes.
 
-The [tallis](2026-12-23-tallis.md) uses a pattern and its own gene too, so expect it to lose its stripes the same way.
+- **How vanilla does it:** the texture is nearly white, a mask marks each part, and the game colours the parts from a palette or the picker. The picker has four slots only: clothes, headwear, cloaks and legwear (`00_portrait_customization.txt`).
+- **First try:** the hats had a gene of their own, `kehillah_pointed_hats`. The game showed them white and shiny, with no pattern, so the colours were painted on: six textures for each hat.
+- **Now:** one texture for each hat, back on patterns, and the hats sit in vanilla's own `headgear` gene. In vanilla nearly every tinted item is in one of the four slots' genes. That the gene was the problem is a strong guess, not proven.
+- **Hat and band** are separate parts: the hat takes the primary colours, the band the secondary ones.
+- **Characters the player has not dressed** get one of 16 undyed browns, greys and creams from `build_palettes.py`. Yellow is left for dress laws.
+
+If the hats are white again, the gene was not the cause. Go back to painted colours by reverting this commit.
+
+A gene cannot be extended from a second file: the program's own message says "Overriding entry". So the mod ships a copy of the whole vanilla file. `kehillah_genes_headgear.txt` stays as an empty gene because saves and the tefillin modifiers name it.
+
+The [tallis](2026-12-23-tallis.md) and tefillin still use painted colours and genes of their own. If this works, the tallis could move to vanilla's `cloaks` gene the same way.
 
 ## Who wears one
 
@@ -86,12 +94,9 @@ Men who lead a Kehillah now wear the commoner headgear of their region and perio
 
 ## Barbershop
 
-The hats are in the normal Headwear row, one entry per shade, for adult men of any faith or period. The row is a single vanilla file, so the mod replaces `00_custom_headgear.txt` with a copy. `build_barbershop.py` makes the copy: rerun it after every CK3 patch. Another mod that replaces the same file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
+The three hats are in the normal Headwear row, for adult men of any faith or period, and the row's colour picker should tint them. This needs copies of two vanilla files, `06_genes_special_accessories_headgear.txt` and `00_custom_headgear.txt`. Rerun `build_barbershop.py` after every CK3 patch. Another mod that replaces either file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
 
-- "No Headwear" also takes off a pointed hat.
-- Any other headwear hides a pointed hat, because the hat model shows only while the `no_headgear` tag is set. Vanilla sets that tag but no vanilla model requires it, so this is not yet proven in the game. If the hats vanish everywhere, look here first.
-- The row's colour picker does nothing to these hats: their colour is painted on.
-- The tallis has its own row (`kehillah_custom_dress.txt`).
+The tallis has its own row (`kehillah_custom_dress.txt`).
 
 ## Not done
 
