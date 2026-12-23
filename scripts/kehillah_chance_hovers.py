@@ -11,6 +11,9 @@ cannot be told which book it stands for. Run by kehillah_library_catalog.py.
 import re
 from pathlib import Path
 
+from kehillah_book_forms import commentaries_on, family_on
+from kehillah_reading_traditions import FAMILY, FAMILY_LINK
+
 VALUES_OUT = "common/script_values/kehillah_chance_hover_generated_values.txt"
 CUSTOM_OUT = "common/customizable_localization/kehillah_chance_hover_generated_custom_loc.txt"
 LOC_OUT = "localization/english/kehillah_chance_hover_generated_l_english.yml"
@@ -148,6 +151,54 @@ def received_rows(w, profile, custom, loc):
     loc += [f' KEHILLAH_RECEIVED_ROW_{w}_first:0 "[GetPlayer.Custom(\'KehillahReceivedRow_{w}_first\')]"']
 
 
+def book_rows(works, profiles, custom, loc):
+    """2026-12-23 (Daniel: "Could we include what commentaries are affecting the score too?"): the
+    book rows list, on hover, each book that counts and what it gives."""
+    points = lambda value: f"[GetPlayer.MakeScope.ScriptValue('{value}')|=+0]%"
+    line = "\\n$EFFECT_LIST_BULLET$ "
+    none = "\ttext = { fallback = yes localization_key = KEHILLAH_CHANCE_HOVER_NONE }"
+    named = lambda books: "".join(f"[GetPlayer.Custom('KehillahBookAid_{s}_{size}')]" for s, size in books if s in works)
+    aids, ways = set(), {}
+    for w, profile in profiles.items():
+        for m in profile:
+            aids |= {b for b in [*commentaries_on(w, m), *family_on(w, m)] if b[0] in works}
+            if family_on(w, m):
+                ways.setdefault(m, w)
+    for s, size in sorted(aids):
+        custom += [f"KehillahBookAid_{s}_{size} = {{", "\ttype = character",
+                   f"\ttext = {{ trigger = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} localization_key = KEHILLAH_BOOK_AID_READ_{s}_{size} }}",
+                   f"\ttext = {{ trigger = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} localization_key = KEHILLAH_BOOK_AID_SHELF_{s}_{size} }}",
+                   none, "}"]
+        loc += [f' KEHILLAH_BOOK_AID_READ_{s}_{size}:0 "{line}$kehillah_lib_name_{s}$, read: {points(f"kehillah_study_bonus_{size}")}"',
+                f' KEHILLAH_BOOK_AID_SHELF_{s}_{size}:0 "{line}$kehillah_lib_name_{s}$, on your shelf: {points(f"kehillah_study_shelf_{size}")}"']
+    # A way's related books help every core text alike, so one list serves them all.
+    for m, w in ways.items():
+        written, total = f"kehillah_written_family_{m}", f"kehillah_reading_{w}_{m}_family_line"
+        custom += [f"KehillahFamilyWritten_{m} = {{", "\ttype = character",
+                   f"\ttext = {{ trigger = {{ has_variable = {written} var:{written} > 0 }} localization_key = KEHILLAH_FAMILY_WRITTEN_{m} }}", none, "}",
+                   f"KehillahFamilyMost_{m} = {{", "\ttype = character",
+                   f"\ttext = {{ trigger = {{ {total} >= kehillah_study_family_bonus_max }} localization_key = KEHILLAH_FAMILY_MOST }}", none, "}"]
+        loc += [f' KEHILLAH_FAMILY_WRITTEN_{m}:0 "{line}Books written in your day: [GetPlayer.MakeScope.Var(\'{written}\').GetValue|=+0]%"',
+                f' KEHILLAH_FAMILY_LIST_{m}:0 "{named(family_on(w, m))}[GetPlayer.Custom(\'KehillahFamilyWritten_{m}\')][GetPlayer.Custom(\'KehillahFamilyMost_{m}\')]"',
+                f' KEHILLAH_FAMILY_ROW_{m}:0 "#tooltip:KEHILLAH_FAMILY_TT_{m} #L Other books#!#! that help with {FAMILY_LINK[FAMILY[m]]}"',
+                f' KEHILLAH_FAMILY_TT_{m}:0 "#T Other books that help with {FAMILY_LINK[FAMILY[m]]}#!$KEHILLAH_FAMILY_LIST_{m}$"']
+    loc += [f' KEHILLAH_FAMILY_MOST:0 "\\nRelated books give at most {points("kehillah_study_family_bonus_max")}"']
+    for w, profile in profiles.items():
+        name = f"kehillah_reading_{w}"
+        custom += [f"KehillahBooksBest_{w} = {{", "\ttype = character",
+                   *[f"\ttext = {{ trigger = {{ {name}_{m}_books_line > 0 {name}_{m}_books_line >= {name}_first_books }} localization_key = KEHILLAH_BOOKS_LIST_{w}_{m} }}" for m in profile],
+                   none, "}"]
+        loc += [f' KEHILLAH_BOOKS_ROW_{w}:0 "#tooltip:KEHILLAH_BOOKS_TT_{w} #L $KEHILLAH_DEPTH_CHANCE_BOOKS$#!#!"',
+                f' KEHILLAH_BOOKS_TT_{w}:0 "#T $KEHILLAH_DEPTH_CHANCE_BOOKS$#![GetPlayer.Custom(\'KehillahBooksBest_{w}\')]"']
+        for m in profile:
+            guide = f"{name}_{m}_guide_written"
+            custom += [f"KehillahBooksWritten_{w}_{m} = {{", "\ttype = character",
+                       f"\ttext = {{ trigger = {{ {guide} > -100 }} localization_key = KEHILLAH_BOOKS_WRITTEN_{w}_{m} }}", none, "}"]
+            family = f"$KEHILLAH_FAMILY_LIST_{m}$" if family_on(w, m) else ""
+            loc += [f' KEHILLAH_BOOKS_WRITTEN_{w}_{m}:0 "{line}$KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN$: {points(guide)}"',
+                    f' KEHILLAH_BOOKS_LIST_{w}_{m}:0 "\\nHelping with [kehillah_reading_{m}|E]:{named(commentaries_on(w, m))}[GetPlayer.Custom(\'KehillahBooksWritten_{w}_{m}\')]{family}"']
+
+
 def write_hovers(root, write, header, order, works, core, profiles):
     """core: the works studied by depth. profiles: work -> readings, for those with depth tracks."""
     root = Path(root)
@@ -178,6 +229,7 @@ def write_hovers(root, write, header, order, works, core, profiles):
     for w, profile in profiles.items():
         teacher_rows(w, profile, custom, loc)
         received_rows(w, profile, custom, loc)
+    book_rows(works, profiles, custom, loc)
     for n in range(12):
         loc += [f' KEHILLAH_STANDING_LINK_{n}:0 "#tooltip:KEHILLAH_STANDING_TT_{n} $KEHILLAH_STANDING_FMT_{n}$#!"']
     values += teacher_values((root / QUALITY).read_text(encoding="utf-8-sig"))

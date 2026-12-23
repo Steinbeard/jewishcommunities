@@ -332,7 +332,7 @@ def help_lines(w, m, family):
                 f"\t\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} "
                 f"add = {{ value = kehillah_study_shelf_{size} desc = kehillah_commentary_shelf_{s} {T} }} }}"]
     if family_on(w, m):
-        out += [f"\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_DEPTH_CHANCE_FAMILY_{family[m].upper()} {T} }} }}"]
+        out += [f"\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_FAMILY_ROW_{m} {T} }} }}"]
     out += [f"\t\tif = {{ limit = {{ {part}_guide_written > 0 }} add = {{ value = {part}_guide_written desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
             f"\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_RECEIVED_ROW_{w}_{m} {T} }} }}"]
     return out

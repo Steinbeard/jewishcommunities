@@ -30,14 +30,14 @@ _EXACT = {
     "KEHILLAH_LIB_CHANCE_YESHIVA": 4, "KEHILLAH_LIB_CHANCE_DAYYAN": 4,
     "KEHILLAH_LIB_CHANCE_GUIDED": 4, "KEHILLAH_DEPTH_CHANCE_TOOLS": 4,
     "KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN": 4,
-    "KEHILLAH_DEPTH_CHANCE_BOOKS": 4, "kehillah_reading_teacher_label": 4,
+    "kehillah_reading_teacher_label": 4,
 }
 # 2026-12-14 study rework (B3): the standing and demanding-book terms are the book's.
 # 2026-12-22: the rows with a hover of their own (kehillah_chance_hovers.py).
 _PREFIX = [("KEHILLAH_STANDING_ROW_", 2), ("KEHILLAH_TEACHER_ROW_", 4), ("KEHILLAH_RECEIVED_ROW_", 4),
            ("kehillah_reading_name_", 2), ("KEHILLAH_READ_", 2), ("kehillah_depth_guide_", 4),
            ("kehillah_reading_mastered_", 4), ("kehillah_reading_copy_", 4),
-           ("kehillah_commentary_", 4), ("KEHILLAH_DEPTH_CHANCE_FAMILY_", 4)]
+           ("kehillah_commentary_", 4), ("KEHILLAH_BOOKS_ROW_", 4), ("KEHILLAH_FAMILY_ROW_", 4)]
 
 
 def group_of(desc):

@@ -53,7 +53,7 @@ class ChanceHovers(unittest.TestCase):
 
     def test_every_label_key_exists(self):
         for text in (CHANCES, TRACKS):
-            for key in set(re.findall(r"desc = (KEHILLAH_(?:STUDY_TRADITION|STANDING|TEACHER|RECEIVED)_ROW_\w+)", text)):
+            for key in set(re.findall(r"desc = (KEHILLAH_(?:STUDY_TRADITION|STANDING|TEACHER|RECEIVED|BOOKS|FAMILY)_ROW_\w+)", text)):
                 self.assertIn(key, KEYS)
         for key in set(re.findall(r"localization_key = (\w+)", CUSTOM)) | set(re.findall(r"#tooltip:(\w+)", LOC)) | set(re.findall(r"desc = (KEHILLAH_\w+)", VALUES)):
             self.assertIn(key, KEYS)
@@ -64,7 +64,7 @@ class ChanceHovers(unittest.TestCase):
 
     def test_the_old_static_labels_are_gone(self):
         for text in (CHANCES, TRACKS):
-            self.assertNotRegex(text, r"KEHILLAH_LIB_CHANCE_(STANDING|TALMUD_TORAH|SCHOLARLY)|KEHILLAH_READ_STANDING|KEHILLAH_DEPTH_CHANCE_(REBBE|TEACHER|RECEIVED)")
+            self.assertNotRegex(text, r"KEHILLAH_LIB_CHANCE_(STANDING|TALMUD_TORAH|SCHOLARLY)|KEHILLAH_READ_STANDING|KEHILLAH_DEPTH_CHANCE_(REBBE|TEACHER|RECEIVED|BOOKS|FAMILY)")
 
     def test_standing_and_limit_answer_for_every_book(self):
         books = set(re.findall(r"^kehillah_lib_chance_g1_(work_\w+?) = ", CHANCES, re.M))
@@ -73,6 +73,24 @@ class ChanceHovers(unittest.TestCase):
             self.assertIn(f"KEHILLAH_STANDING_ROW_{book}", KEYS)
         for book in re.findall(r"^kehillah_study_at_limit_(\w+) = \{", VALUES, re.M):
             self.assertIn(f"KEHILLAH_CHANCE_YOU_LIMIT_{book}", KEYS)
+
+    def test_book_rows_list_exactly_the_books_that_count(self):
+        methods = read("common/script_values/kehillah_mastery_methods_generated_values.txt")
+        bodies = dict(re.findall(r"^(kehillah_reading_work_\w+_(?:books|family)_line) = \{\n(.*?)^\}", methods, re.S | re.M))
+        texts = dict(re.findall(r'^ (KEHILLAH_\w+):0 "(.*)"$', LOC, re.M))
+        counted = lambda body: sorted(re.findall(r"flag:(\w+) \} \} add = kehillah_study_bonus_(\w+)", body))
+        listed = lambda text: sorted(re.findall(r"KehillahBookAid_(\w+)_(small|medium|large)'", text))
+        rows = re.findall(r"^ KEHILLAH_BOOKS_LIST_(work_\w+)_([a-z]+):0 ", LOC, re.M)
+        self.assertGreater(len(rows), 50)
+        for work, method in rows:
+            text = texts[f"KEHILLAH_BOOKS_LIST_{work}_{method}"]
+            self.assertEqual(counted(bodies[f"kehillah_reading_{work}_{method}_books_line"]), listed(text), (work, method))
+            family = bodies.get(f"kehillah_reading_{work}_{method}_family_line")
+            self.assertEqual(family is not None, f"$KEHILLAH_FAMILY_LIST_{method}$" in text, (work, method))
+            if family:
+                self.assertEqual(counted(family), listed(texts[f"KEHILLAH_FAMILY_LIST_{method}"]), (work, method))
+        for key in set(re.findall(r"\$(KEHILLAH_\w+|kehillah_lib_name_\w+)\$", LOC)):
+            self.assertIn(key, KEYS)
 
     def test_teacher_hover_covers_the_whole_quality(self):
         base, skills, traits, opinion = hovers.quality_terms(read(hovers.QUALITY))

@@ -29,7 +29,7 @@ effects, events).
 """
 
 from kehillah_book_forms import commentaries_on, family_on
-from kehillah_reading_traditions import FAMILY, FAMILY_LINK, readings_of
+from kehillah_reading_traditions import readings_of
 
 DEPTH_NAMES = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
 
@@ -482,8 +482,6 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
         if s in works:
             loc += [f' kehillah_commentary_read_{s}:0 "$kehillah_lib_name_{s}$, read"',
                     f' kehillah_commentary_shelf_{s}:0 "$kehillah_lib_name_{s}$, on your shelf"']
-    for fam, link in FAMILY_LINK.items():
-        loc += [f' KEHILLAH_DEPTH_CHANCE_FAMILY_{fam.upper()}:0 "Other books that help with {link}"']
     return step
 
 
@@ -504,7 +502,7 @@ def depth_chance_lines(f, profile, methods, profiles_guides):
             f"\t\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {name}_first_teacher desc = KEHILLAH_TEACHER_ROW_{f}_first {T} }} }}",
             f"\t\t\telse_if = {{ limit = {{ {name}_first_teacher > 0 }} add = {{ value = {name}_first_teacher desc = KEHILLAH_TEACHER_ROW_{f}_first {T} }} }}",
             f"\t\t\tif = {{ limit = {{ {name}_first_received > 0 }} add = {{ value = {name}_first_received desc = KEHILLAH_RECEIVED_ROW_{f}_first {T} }} }}",
-            f"\t\t\tif = {{ limit = {{ NOT = {{ {name}_first_books = 0 }} }} add = {{ value = {name}_first_books desc = KEHILLAH_DEPTH_CHANCE_BOOKS {T} }} }}",
+            f"\t\t\tif = {{ limit = {{ NOT = {{ {name}_first_books = 0 }} }} add = {{ value = {name}_first_books desc = KEHILLAH_BOOKS_ROW_{f} {T} }} }}",
             "\t\t}"]
     for slot, method in enumerate(readings_of(f, {f: profile}), start=1):
         part = f"{name}_{method}"
@@ -526,7 +524,7 @@ def depth_chance_lines(f, profile, methods, profiles_guides):
                     f"\t\t\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} "
                     f"add = {{ value = kehillah_study_shelf_{size} desc = kehillah_commentary_shelf_{s} {T} }} }}"]
         if family_on(f, method):
-            out += [f"\t\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_DEPTH_CHANCE_FAMILY_{FAMILY[method].upper()} {T} }} }}"]
+            out += [f"\t\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_FAMILY_ROW_{method} {T} }} }}"]
         out += [f"\t\t\tif = {{ limit = {{ {part}_guide_written > -100 }} add = {{ value = {part}_guide_written desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
                 f"\t\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_RECEIVED_ROW_{f}_{method} {T} }} }}",
                 "\t\t}"]
