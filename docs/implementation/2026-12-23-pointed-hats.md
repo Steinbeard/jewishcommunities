@@ -16,7 +16,7 @@ The forms and periods come from the [Wikipedia article on the Jewish hat](https:
 - `fit_check.py` measures the gap to 140 vanilla male head shapes. `render_hat.py` renders the exported mesh in Blender.
 - Skeleton and skin weights come from the vanilla cap `m_headgear_sec_gdp_western_com_01`.
 - Tools are outside the repo, in `D:\Documents_D\ck3-3d-tools`: Blender 5.3.1 and IO PDX Mesh 0.91. The add-on's Blender importer does not run on 5.3, so `pdxio.py` loads only its file reader and writer.
-- The hats are three templates in vanilla's `headgear` gene, so any other headwear replaces them. `build_barbershop.py` writes the two vanilla copies this needs.
+- The hats are three templates in vanilla's `headgear` gene, so any other headwear replaces them. `scripts/kehillah_build_barbershop.py` writes the vanilla copies this needs.
 
 ## Measured
 
@@ -94,9 +94,9 @@ Men who lead a Kehillah now wear the commoner headgear of their region and perio
 
 ## Barbershop
 
-The three hats are in the normal Headwear row, for adult men of any faith or period, and the row's colour picker should tint them. This needs copies of two vanilla files, `06_genes_special_accessories_headgear.txt` and `00_custom_headgear.txt`. Rerun `build_barbershop.py` after every CK3 patch. Another mod that replaces either file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
+The three hats are in the normal Headwear row, for adult men of any faith or period, and the row's colour picker should tint them. This needs copies of two vanilla files, `06_genes_special_accessories_headgear.txt` and `00_custom_headgear.txt`. Rerun `scripts/kehillah_build_barbershop.py` after every CK3 patch. Another mod that replaces either file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
 
-The tallis has its own row (`kehillah_custom_dress.txt`).
+The same script puts the tefillin in the Headwear row and the [tallis](2026-12-23-tallis.md) in the Cloak row, which adds a copy of `00_custom_cloaks.txt`. Daniel asked for this on 2026-12-23; before it they had rows of their own. Because a row holds one choice, a hat now replaces tefillin and a cloak replaces a tallis. The colour picker does nothing to either: their colours are painted on.
 
 ## Not done
 
