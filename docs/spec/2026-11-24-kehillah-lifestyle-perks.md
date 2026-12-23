@@ -240,3 +240,27 @@ awaiting its own live test.
 2. The six perks show their Kehillah line only for a Kehillah leader, not for a feudal ruler or a
    landed Kehillah leader.
 3. With `planned_cultivation_perk`, `kehillah_lib_wear_chance_value` on the library title drops by 1.
+
+## 9. Vanilla activities a Kehillah leader may host, 2026-12-22
+
+Daniel's request. BUILT, not live-tested.
+
+| Activity | Non-landed Kehillah leader | Why |
+| --- | --- | --- |
+| Hunt | never hosts | a landed noble's pastime; no forest rights |
+| University Visit | only with Anatomical Studies (Medicine) | medicine was the main opening to Jews; otherwise it competes with the Yeshiva Visit |
+| Pilgrimage | unchanged | |
+
+- Landed Jewish rulers keep vanilla's rules. AI Kehillah leaders follow the same gates.
+- `is_shown` only tests the host, so a leader can still join another ruler's hunt.
+- Triggers: `common/scripted_triggers/kehillah_activity_gate_triggers.txt`.
+- `hunt.txt` and `university_visit.txt` are whole-file overrides made by
+  `scripts/kehillah_activity_gate_overrides.py`, each vanilla plus one line. Re-run it after every
+  CK3 patch; `test_kehillah_activity_gates.py` fails when that is due. Mods that replace the same
+  files will conflict.
+- **Open:** the University Visit can raise the education trait and the Yeshiva Visit does not
+  appear to, so a leader without the perk has lost that route.
+
+**Live checks:** open the activity list as the Worms leader: no Hunt or University Visit. Add
+`anatomical_studies_perk`: University Visit appears, and the perk's tooltip names it. A feudal ruler
+still sees both. The Bet Din shows scales over a scroll in the list and in its window.

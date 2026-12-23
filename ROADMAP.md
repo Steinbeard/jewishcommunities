@@ -1,5 +1,7 @@
 # Roadmap
 
+**Hunt and University Visit gated 2026-12-22, Daniel's request.** Built, not live-tested: a non-landed Kehillah leader can't host a hunt, and can host a University Visit only with the Anatomical Studies perk. Landed Jewish rulers are unchanged, and a leader can still join someone else's hunt. The Bet Din also has its own icon, scales over a scroll. See section 9 of [the lifestyle perks spec](docs/spec/2026-11-24-kehillah-lifestyle-perks.md).
+
 **Broad books at court 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: a book on 29 or more topics (the Mishnah, the great codes) gives 8 points a depth in a ruling instead of 10, and says "Broad" on its card, its hover and the citation tooltip. This replaces the Mishnah's "one depth lower". See the addendum in [the ruling rework plan](docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md).
 
 **Bet Din screens and co-judges 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: the source screen opens with what the judge argued, topics have short names with fuller tooltips, and the toasts are plainer. Also built: [the verdict screen](docs/spec/2026-12-22-ruling-and-closing-screens.md), which replaces the ruling screen's text in every case. Proposed, awaiting Daniel's choices: the closing screen in the same doc, and [choosing co-judges, and what visitors do](docs/spec/2026-12-22-co-judges-and-the-benches.md). Known issue: since the majority rule, the benches no longer affect a ruling, though their text says they do.
