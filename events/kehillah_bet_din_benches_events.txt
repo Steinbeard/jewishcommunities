@@ -29,18 +29,10 @@ kehillah_bet_din_benches.0003 = {
 	type = character_event
 	title = kehillah_bet_din_benches.0003.t
 	desc = {
+		# The reader's own place.
 		first_valid = {
 			triggered_desc = {
-				trigger = {
-					this = involved_activity.activity_host
-					has_variable = kehillah_bet_din_lay_seat
-				}
-				desc = kehillah_bet_din_benches.0003.desc.host_lay
-			}
-			triggered_desc = {
-				trigger = {
-					this = involved_activity.activity_host
-				}
+				trigger = { this = involved_activity.activity_host }
 				desc = kehillah_bet_din_benches.0003.desc.host
 			}
 			triggered_desc = {
@@ -60,59 +52,46 @@ kehillah_bet_din_benches.0003 = {
 			}
 			desc = kehillah_bet_din_benches.0003.desc.benches
 		}
+		# Who judges. The host reads where each judge comes from
+		# (KehillahBetDinJudgeIntro); a seated guest is not named to himself.
 		first_valid = {
 			triggered_desc = {
-				trigger = {
-					this = involved_activity.activity_host
-					cp:councillor_court_chaplain ?= scope:kbd_bench_j2
-				}
-				desc = kehillah_bet_din_benches.0003.desc.court_host_dayyan_j2
+				trigger = { this = involved_activity.activity_host }
+				desc = kehillah_bet_din_benches.0003.desc.judges
 			}
 			triggered_desc = {
-				trigger = {
-					this = involved_activity.activity_host
-					cp:councillor_court_chaplain ?= scope:kbd_bench_j3
-				}
-				desc = kehillah_bet_din_benches.0003.desc.court_host_dayyan_j3
+				trigger = { this = scope:kbd_bench_j2 }
+				desc = kehillah_bet_din_benches.0003.desc.court_with_j3
 			}
 			triggered_desc = {
-				trigger = {
-					this = involved_activity.activity_host
-				}
-				desc = kehillah_bet_din_benches.0003.desc.court_host
+				trigger = { this = scope:kbd_bench_j3 }
+				desc = kehillah_bet_din_benches.0003.desc.court_with_j2
 			}
 			desc = kehillah_bet_din_benches.0003.desc.court
 		}
-		# Why a layman judges, for the host: guests are told only of their own seat.
+		# A host who is not qualified to judge.
 		first_valid = {
 			triggered_desc = {
 				trigger = {
 					this = involved_activity.activity_host
-					scope:kbd_bench_j2 = { has_variable = kehillah_bet_din_lay_seat }
-					scope:kbd_bench_j3 = { has_variable = kehillah_bet_din_lay_seat }
+					has_variable = kehillah_bet_din_lay_seat
+					is_rabbinic_authority_jewish_trigger = yes
 				}
-				desc = kehillah_bet_din_benches.0003.desc.laymen
+				desc = kehillah_bet_din_benches.0003.desc.host_unordained
 			}
 			triggered_desc = {
 				trigger = {
 					this = involved_activity.activity_host
-					scope:kbd_bench_j2 = { has_variable = kehillah_bet_din_lay_seat }
+					has_variable = kehillah_bet_din_lay_seat
 				}
-				desc = kehillah_bet_din_benches.0003.desc.layman_j2
-			}
-			triggered_desc = {
-				trigger = {
-					this = involved_activity.activity_host
-					scope:kbd_bench_j3 = { has_variable = kehillah_bet_din_lay_seat }
-				}
-				desc = kehillah_bet_din_benches.0003.desc.layman_j3
+				desc = kehillah_bet_din_benches.0003.desc.host_unqualified
 			}
 		}
 	}
 	theme = faith
 	left_portrait = { character = scope:kbd_bench_av animation = personality_honorable }
 	right_portrait = { character = scope:kbd_bench_j2 animation = thinking }
-	lower_left_portrait = scope:kbd_bench_j3
+	lower_right_portrait = { character = scope:kbd_bench_j3 animation = thinking }
 	trigger = {
 		exists = involved_activity
 		exists = involved_activity.var:kehillah_bet_din_judge3
@@ -126,19 +105,12 @@ kehillah_bet_din_benches.0003 = {
 	}
 	option = {
 		name = kehillah_bet_din_benches.0003.a
-		trigger = {
-			NAND = {
-				this = involved_activity.activity_host
-				has_variable = kehillah_bet_din_lay_seat
-			}
-		}
+		trigger = { NOT = { has_variable = kehillah_bet_din_lay_seat } }
 	}
+	# Anyone judging without qualification, host or guest.
 	option = {
 		name = kehillah_bet_din_benches.0003.b
-		trigger = {
-			this = involved_activity.activity_host
-			has_variable = kehillah_bet_din_lay_seat
-		}
+		trigger = { has_variable = kehillah_bet_din_lay_seat }
 		custom_tooltip = kehillah_din_factor_lay_judge_tt
 	}
 }
