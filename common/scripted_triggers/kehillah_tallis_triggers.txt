@@ -1,0 +1,39 @@
+﻿# Who puts on a tallis in a synagogue scene. Scope: character.
+# Scenes ask for it with outfit_tags = { kehillah_tallis } in a triggered_outfit.
+# The tag overrides the portrait modifier's own conditions, so every condition has to be here.
+# See docs/implementation/2026-12-23-tallis.md.
+kehillah_wears_tallis_trigger = {
+	is_female = no
+	is_adult = yes
+	is_imprisoned = no
+	is_commanding_army = no
+	# Leaves out Samaritans and Beta Israel
+	is_hebrew_canon_jewish_trigger = yes
+	NOT = { has_character_flag = kehillah_kohen_gadol_portrait }
+	# Later Ashkenazi custom: a man who has never married goes without. The sources we have
+	# for it are the Tashbetz Katan (late 13th century) and the Maharil (about 1400).
+	NOT = {
+		AND = {
+			current_year >= 1300
+			is_married = no
+			NOT = {
+				any_former_spouse = {
+					even_if_dead = yes
+					count >= 1
+				}
+			}
+			culture = {
+				OR = {
+					this = culture:ashkenazi
+					this = culture:canaani
+					any_parent_culture_or_above = {
+						OR = {
+							this = culture:ashkenazi
+							this = culture:canaani
+						}
+					}
+				}
+			}
+		}
+	}
+}
