@@ -1176,18 +1176,20 @@ def check_line(value: str, text: str, indent: int, visible: str, width: int) -> 
     t = "\t" * indent
     return f"""{t}hbox = {{
 {t}	visible = "{visible}"
-{t}	layoutpolicy_horizontal = expanding
 {t}	spacing = 4
-{t}	icon = {{
-{t}		visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)1' )]"
+{t}	widget = {{
 {t}		size = {{ 16 16 }}
-{t}		texture = "gfx/interface/icons/symbols/icon_check.dds"
-{t}	}}
-{t}	icon = {{
-{t}		visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"
-{t}		size = {{ 16 16 }}
-{t}		texture = "gfx/interface/icons/symbols/icon_cross.dds"
-{t}		alpha = 0.6
+{t}		icon = {{
+{t}			visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)1' )]"
+{t}			size = {{ 16 16 }}
+{t}			texture = "gfx/interface/icons/symbols/icon_check.dds"
+{t}		}}
+{t}		icon = {{
+{t}			visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"
+{t}			size = {{ 16 16 }}
+{t}			texture = "gfx/interface/icons/symbols/icon_cross.dds"
+{t}			alpha = 0.6
+{t}		}}
 {t}	}}
 {t}	text_multi = {{
 {t}		autoresize = yes
@@ -1199,13 +1201,19 @@ def check_line(value: str, text: str, indent: int, visible: str, width: int) -> 
 {t}}}"""
 
 
+# Two cards and the gap between them are one row. The parchment is 580 wide; the row leaves room for the scrollbar.
+CARD_W = 272
+CARD_GAP = 6
+ROW_W = 2 * CARD_W + CARD_GAP
+
+
 def gui() -> str:
     could = f"{V('could')}.GetFlagName"
     has_could = f"And( {V('could')}.IsSet, Not( EqualTo_string( {could}, 'none' ) ) )"
     # A historical author's own book (Rashi's on the Torah) asks what that book asks, and nothing else.
     own = f"Not( EqualTo_string( {V('hist')}.GetFlagName, 'none' ) )"
     rows = "\n".join(check_line(f"{V(f'r{n}')}.GetValue", f"[Localize( Concatenate( 'kehillah_spark_row_', {V(f'l{n}')}.GetFlagName ) )]", 5,
-                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]", 243) for n in ROWS)
+                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]", CARD_W - 44) for n in ROWS)
 
     def conds(indent, width):
         out = []
@@ -1223,20 +1231,20 @@ def gui() -> str:
     root = "GuiScope.SetRoot( GetPlayer.MakeScope ).End"
     sections = "\n".join(f"""			vbox = {{
 				spacing = 3
-				hbox = {{
-					layoutpolicy_horizontal = expanding
-					spacing = 7
-					icon = {{ size = {{ 5 18 }} texture = "gfx/interface/colors/white.dds" color = {{ {c} 1 }} }}
+				widget = {{
+					size = {{ {ROW_W} 22 }}
+					icon = {{ parentanchor = left|vcenter size = {{ 5 18 }} texture = "gfx/interface/colors/white.dds" color = {{ {c} 1 }} }}
 					text_single = {{
+						parentanchor = left|vcenter
+						position = {{ 12 0 }}
 						align = left|nobaseline
 						default_format = "#light_background;bold"
 						using = Text_Light_Background_Overrides
 						text = "kehillah_spark_disc_{d}"
 					}}
-					expand = {{}}
 				}}
 				hbox = {{
-					spacing = 6
+					spacing = {CARD_GAP}
 					datamodel = "[{VIEW}.MakeScope.GetList( 'kehillah_spark_slots_{d}' )]"
 					item = {{ kehillah_spark_card = {{}} }}
 				}}
@@ -1248,44 +1256,45 @@ def gui() -> str:
 # each discipline: its heading, then the two flags of kehillah_spark_slots_<discipline> (parshanut_1,
 # parshanut_2) of the character shown, and every text is computed from the flag's name. A card is as
 # tall as its list and as its neighbour (2026-12-22); an open place is a pale one with a faint book.
+# 2026-12-23: every width here is fixed. Vanilla's `expand` grows sideways too, and loose in the
+# headings and cards it pushed the rows off the parchment; stretch downward with a spacer widget.
 ##########################################################################
 types KehillahSparkCards
 {{
 	type kehillah_spark_sections = vbox {{
-		layoutpolicy_horizontal = expanding
-		margin = {{ 6 6 }}
+		margin = {{ 0 6 }}
 		spacing = 10
 {sections}
 	}}
 
 	type kehillah_spark_card = vbox {{
 		layoutpolicy_vertical = expanding
-		minimumsize = {{ 289 130 }}
-		maximumsize = {{ 289 -1 }}
+		minimumsize = {{ {CARD_W} 130 }}
+		maximumsize = {{ {CARD_W} -1 }}
 		ignoreinvisible = yes
 
 		### An open place.
 		vbox = {{
 			visible = "[Not( {held} )]"
-			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = expanding
-			spacing = 4
 			background = {{ using = Background_Area }}
 			tooltip = "KEHILLAH_LEARNING_INTRO_SPARKS"
-			expand = {{}}
-			icon = {{ size = {{ 40 40 }} alpha = 0.4 texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
-			text_single = {{
-				align = nobaseline
-				default_format = "#light_background"
-				using = Text_Light_Background_Overrides
-				text = "kehillah_spark_open_place"
+			widget = {{
+				size = {{ {CARD_W} 130 }}
+				icon = {{ parentanchor = center position = {{ 0 -14 }} size = {{ 40 40 }} alpha = 0.4 texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
+				text_single = {{
+					parentanchor = center
+					position = {{ 0 22 }}
+					align = nobaseline
+					default_format = "#light_background"
+					using = Text_Light_Background_Overrides
+					text = "kehillah_spark_open_place"
+				}}
 			}}
-			expand = {{}}
 		}}
 
 		vbox = {{
 			visible = "[{held}]"
-			layoutpolicy_horizontal = expanding
 			layoutpolicy_vertical = expanding
 			margin = {{ 0 8 }}
 			spacing = 5
@@ -1294,14 +1303,13 @@ types KehillahSparkCards
 
 			### What the book is; on hover, the book or deed that gave the idea.
 			hbox = {{
-				layoutpolicy_horizontal = expanding
 				margin = {{ 10 0 }}
 				spacing = 6
 				icon = {{ size = {{ 28 28 }} texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
 				text_multi = {{
 					autoresize = yes
-					max_width = 203
-					min_width = 203
+					max_width = {CARD_W - 80}
+					min_width = {CARD_W - 80}
 					default_format = "#high"
 					text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
 					tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
@@ -1319,32 +1327,30 @@ types KehillahSparkCards
 					}}
 				}}
 			}}
-			divider_light = {{ layoutpolicy_horizontal = expanding }}
+			widget = {{ size = {{ {CARD_W} 4 }} divider_light = {{ parentanchor = center size = {{ {CARD_W} 3 }} }} }}
 
 			### Everything it asks of its author, in one list.
 			vbox = {{
-				layoutpolicy_horizontal = expanding
 				margin = {{ 12 0 }}
 				spacing = 3
 				ignoreinvisible = yes
 {rows}
 				vbox = {{
 					visible = "[And( {has_could}, {own} )]"
-					layoutpolicy_horizontal = expanding
 					spacing = 1
 					ignoreinvisible = yes
-{conds(5, 243)}
+{conds(5, CARD_W - 44)}
 				}}
 			}}
 
-			expand = {{}}
+			widget = {{ layoutpolicy_vertical = expanding size = {{ 1 1 }} }}
 
 			### The historical work it could become. What that work was, and what it asks, on hover.
 			text_multi = {{
 				visible = "[And( {has_could}, Not( {own} ) )]"
 				autoresize = yes
-				max_width = 265
-				min_width = 265
+				max_width = {CARD_W - 24}
+				min_width = {CARD_W - 24}
 				text = "[Localize( Concatenate( 'kehillah_spark_could_short_', {could} ) )]"
 				align = center|nobaseline
 				tooltipwidget = {{ kehillah_spark_could_tooltip = {{}} }}
