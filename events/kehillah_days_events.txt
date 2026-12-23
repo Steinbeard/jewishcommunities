@@ -108,11 +108,73 @@ scripted_trigger kehillah_days_leader_trigger = {
 	NOT = { exists = involved_activity }
 	exists = primary_title
 	exists = domicile
+	# 2026-12-23: a trial, a decree, an expulsion and a crisis about to open
+	# count too (kehillah_trouble_crisis_active_trigger's list). They never set
+	# kehillah_crisis_stage, so small matters used to arrive in the middle of
+	# them. Stage 4, the recovery after an attack, still lets them through.
 	primary_title = {
+		NOT = { has_variable = kehillah_crisis_intro_pending }
 		NOT = { has_variable = kehillah_mob_threat }
+		NOT = { exists = var:kehillah_trial_situation }
+		NOT = { exists = var:kehillah_decree_situation }
+		NOT = { has_variable = kehillah_expulsion_quarters }
 		OR = {
 			NOT = { has_variable = kehillah_crisis_stage }
 			var:kehillah_crisis_stage = 4
+		}
+	}
+}
+
+# Scope: the leader. Men already watch the quarter's gates at night: the
+# Rosh ha-Shmirah's default task, or the Gates and Night Watch. (Iterates the
+# council: a bare cp:councillor_marshal logs an error when the seat is empty.)
+scripted_trigger kehillah_days_gate_watch_trigger = {
+	OR = {
+		domicile ?= { has_domicile_building_or_higher = kehillah_wall_01 }
+		any_councillor = {
+			has_council_position = councillor_marshal
+			is_performing_council_task = task_kehillah_night_watch
+		}
+	}
+}
+
+# Scope: a work flag in the leader's library, with scope:kh_days_tmp_far the
+# community that asks (.0027). A sound copy, not the book the leader is reading,
+# and one that community lacks. Every library keeps its Tanakh.
+scripted_trigger kehillah_days_lendable_work_trigger = {
+	NOR = {
+		this = flag:work_tanakh_torah
+		this = flag:work_tanakh_neviim
+		this = flag:work_tanakh_ketuvim
+	}
+	save_temporary_scope_as = kh_days_tmp_work
+	NOT = { root.var:kehillah_study_current_work ?= scope:kh_days_tmp_work }
+	root.primary_title = {
+		NOT = { is_target_in_variable_list = { name = kehillah_library_worn target = scope:kh_days_tmp_work } }
+		NOT = { is_target_in_variable_list = { name = kehillah_library_fragile target = scope:kh_days_tmp_work } }
+	}
+	scope:kh_days_tmp_far = {
+		NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kh_days_tmp_work } }
+	}
+}
+
+# Scope: a registered community's title. Its leader can ask root for a book.
+scripted_trigger kehillah_days_borrower_trigger = {
+	NOT = { this = root.primary_title }
+	has_variable_list = kehillah_library_works
+	exists = holder
+	holder = {
+		NOT = { this = root }
+		is_ai = yes
+		is_adult = yes
+		is_imprisoned = no
+		government_has_flag = government_is_kehillah
+	}
+	save_temporary_scope_as = kh_days_tmp_far
+	root.primary_title = {
+		any_in_list = {
+			variable = kehillah_library_works
+			kehillah_days_lendable_work_trigger = yes
 		}
 	}
 }
@@ -147,6 +209,8 @@ scripted_trigger kehillah_days_bride_trigger = {
 # captive and the stranger before the Sabbath).
 scripted_trigger kehillah_days_newcomer_trigger = {
 	has_character_flag = kehillah_recent_arrival
+	# The convert of .0024 has no father's custom of ours to keep.
+	NOT = { has_character_flag = kehillah_days_convert }
 	is_male = yes
 	is_adult = yes
 	is_ai = yes
@@ -274,7 +338,11 @@ kehillah_days.0002 = {
 	# He eats at my table, and may stay.
 	option = {
 		name = kehillah_days.0002.a
-		trigger = { gold >= kehillah_days_table_cost }
+		# He stays for good, so not where the host bans Jewish settlement.
+		trigger = {
+			gold >= kehillah_days_table_cost
+			NOT = { kehillah_host_bans_jewish_settlement_trigger = yes }
+		}
 		remove_short_term_gold = kehillah_days_table_cost
 		add_courtier = scope:kh_days_guest
 		# 2026-12-19: within weeks he was announced as a householder "though
@@ -1766,7 +1834,9 @@ kehillah_days.0019 = {
 kehillah_days.0119 = {
 	type = character_event
 	hidden = yes
-	trigger = { kehillah_days_leader_trigger = yes }
+	# 2026-12-23: not kehillah_days_leader_trigger, which lost the money if
+	# he was on the road or in a crisis when it fell due.
+	trigger = { government_has_flag = government_is_kehillah }
 	immediate = {
 		send_interface_toast = {
 			type = event_toast_effect_good
@@ -1861,6 +1931,11 @@ kehillah_days.0021 = {
 		kehillah_days_leader_trigger = yes
 		kehillah_days_due_trigger = { ID = 0021 }
 		treasury_or_gold >= kehillah_days_full_chest
+		# The dues can be lowered: not Light already, nor changed within two years.
+		primary_title = {
+			kehillah_household_assessment_value >= 1
+			NOT = { has_variable = kehillah_household_assessment_cooldown }
+		}
 		exists = cp:councillor_steward
 		cp:councillor_steward = { kehillah_days_officer_trigger = yes }
 	}
@@ -1875,11 +1950,26 @@ kehillah_days.0021 = {
 		cp:councillor_steward = { save_scope_as = kh_days_gabbai }
 	}
 
-	# A lighter due for a year.
+	# A lighter due. 2026-12-23: the communal assessment itself comes down a step, through the
+	# household economy's own event; it was a flat sum and the rate stood.
 	option = {
-		name = kehillah_days.0021.a
-		remove_treasury_or_gold = kehillah_days_dues_relief
-		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_days_minor_gain }
+		name = {
+			trigger = { primary_title = { kehillah_household_assessment_value < 2 } }
+			text = kehillah_days.0021.a
+		}
+		name = {
+			trigger = { primary_title = { kehillah_household_assessment_value >= 2 } }
+			text = kehillah_days.0021.a_heavy
+		}
+		if = {
+			limit = { primary_title = { kehillah_household_assessment_value >= 2 } }
+			custom_tooltip = kehillah_days.0021.a_heavy.tt
+			hidden_effect = { trigger_event = kehillah_household_economy.21 }
+		}
+		else = {
+			custom_tooltip = kehillah_days.0021.a.tt
+			hidden_effect = { trigger_event = kehillah_household_economy.20 }
+		}
 		scope:kh_days_gabbai = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 	}
 	# It stays where it is.
@@ -2221,6 +2311,15 @@ kehillah_days.0024 = {
 		kehillah_days_mark_effect = { ID = 0024 }
 		cp:councillor_court_chaplain = { save_scope_as = kh_days_dayyan }
 		domicile.domicile_location.county.holder = { save_scope_as = kh_days_lord }
+		# The overlord who would hold it a crime: the rule of V32
+		# (kehillah_apostasy_on_faith_conversion), for a man of his own religion.
+		if = {
+			limit = {
+				kehillah_host_charter_host_available_trigger = yes
+				domicile.domicile_location.county.holder.top_liege.faith.religion = domicile.domicile_location.county.faith.religion
+			}
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_crime_host }
+		}
 		create_character = {
 			location = root.domicile.domicile_location
 			gender = male
@@ -2236,12 +2335,16 @@ kehillah_days.0024 = {
 	# The Dayyan teaches him; after a year he is one of us.
 	option = {
 		name = kehillah_days.0024.a
+		trigger = { NOT = { kehillah_host_bans_jewish_settlement_trigger = yes } }
 		add_piety = medium_piety_gain
 		custom_tooltip = kehillah_days.0024.a.tt
 		hidden_effect = {
 			scope:kh_days_seeker = { set_character_faith = root.faith }
 			add_courtier = scope:kh_days_seeker
-			scope:kh_days_seeker = { add_character_flag = { flag = kehillah_recent_arrival years = 1 } }
+			scope:kh_days_seeker = {
+				add_character_flag = { flag = kehillah_recent_arrival years = 1 }
+				add_character_flag = kehillah_days_convert
+			}
 		}
 		random_list = {
 			65 = {
@@ -2261,7 +2364,18 @@ kehillah_days.0024 = {
 					left_icon = scope:kh_days_lord
 					right_icon = scope:kh_days_seeker
 					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_moderate_loss }
-					scope:kh_days_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+					# He converts before he joins the court, so the conversion on_action
+					# finds no liege and records nothing. Once word is out, the overlord
+					# has his crime here, with grounds for arrest.
+					if = {
+						limit = { exists = scope:kehillah_crime_host }
+						scope:kehillah_crime_host = { add_opinion = { target = root modifier = kehillah_crime_proselytism_opinion } }
+						custom_tooltip = kehillah_host_crime_toast_tt
+					}
+					if = {
+						limit = { NOT = { scope:kehillah_crime_host ?= scope:kh_days_lord } }
+						scope:kh_days_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+					}
 				}
 			}
 		}
@@ -2307,6 +2421,12 @@ kehillah_days.0025 = {
 	trigger = {
 		kehillah_days_leader_trigger = yes
 		kehillah_days_due_trigger = { ID = 0025 }
+		# The host's servants' decree (kehillah_decree_effects.txt) settles this:
+		# in force, the nurses are gone; suspended, no officer may stop them.
+		primary_title = {
+			NOT = { has_variable = kehillah_servants_decree }
+			NOT = { has_variable = kehillah_decree_suspended_servants }
+		}
 		any_courtier = {
 			age < 2
 			kehillah_days_small_child_trigger = yes
@@ -2416,7 +2536,16 @@ kehillah_days.0025 = {
 kehillah_days.0026 = {
 	type = character_event
 	title = kehillah_days.0026.t
-	desc = kehillah_days.0026.desc
+	desc = {
+		desc = kehillah_days.0026.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_days_gate_watch_trigger = yes }
+				desc = kehillah_days.0026.desc_gate_watch
+			}
+			desc = kehillah_days.0026.desc_no_watch
+		}
+	}
 	theme = stewardship
 	left_portrait = { character = scope:kh_days_gabbai animation = worry }
 	right_portrait = { character = scope:kh_days_householder animation = shame }
@@ -2460,7 +2589,14 @@ kehillah_days.0026 = {
 	}
 	# Every house minds its own hearth.
 	option = {
-		name = kehillah_days.0026.c
+		name = {
+			trigger = { NOT = { kehillah_days_gate_watch_trigger = yes } }
+			text = kehillah_days.0026.c
+		}
+		name = {
+			trigger = { kehillah_days_gate_watch_trigger = yes }
+			text = kehillah_days.0026.c_gate_watch
+		}
 		scope:kh_days_gabbai = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 		random_list = {
 			70 = {
@@ -2523,17 +2659,11 @@ kehillah_days.0027 = {
 				has_domicile_building_or_higher = kehillah_sofer_workshop_01
 			}
 		}
+		# One book out at a time (kehillah_days_loan_return_effect).
+		primary_title = { NOT = { has_variable = kehillah_days_loan_work } }
 		any_in_global_list = {
 			variable = kehillah_registered_communities
-			NOT = { this = root.primary_title }
-			exists = holder
-			holder = {
-				NOT = { this = root }
-				is_ai = yes
-				is_adult = yes
-				is_imprisoned = no
-				government_has_flag = government_is_kehillah
-			}
+			kehillah_days_borrower_trigger = yes
 		}
 	}
 
@@ -2549,16 +2679,8 @@ kehillah_days.0027 = {
 		random_in_global_list = {
 			variable = kehillah_registered_communities
 			limit = {
-				NOT = { this = root.primary_title }
-				exists = holder
-				holder = {
-					NOT = { this = root }
-					is_ai = yes
-					is_adult = yes
-					is_imprisoned = no
-					government_has_flag = government_is_kehillah
-					kehillah_court_near_leader_trigger = { LEADER = root }
-				}
+				kehillah_days_borrower_trigger = yes
+				holder = { kehillah_court_near_leader_trigger = { LEADER = root } }
 			}
 			save_scope_as = kh_days_far
 			holder = { save_scope_as = kh_days_borrower }
@@ -2567,17 +2689,7 @@ kehillah_days.0027 = {
 			limit = { NOT = { exists = scope:kh_days_far } }
 			random_in_global_list = {
 				variable = kehillah_registered_communities
-				limit = {
-					NOT = { this = root.primary_title }
-					exists = holder
-					holder = {
-						NOT = { this = root }
-						is_ai = yes
-						is_adult = yes
-						is_imprisoned = no
-						government_has_flag = government_is_kehillah
-					}
-				}
+				limit = { kehillah_days_borrower_trigger = yes }
 				save_scope_as = kh_days_far
 				holder = { save_scope_as = kh_days_borrower }
 			}
@@ -2594,11 +2706,13 @@ kehillah_days.0027 = {
 		# The book is one the community holds, named in the text. With an
 		# empty shelf the text speaks of "a book" only.
 		if = { limit = { has_variable = kehillah_days_book } remove_variable = kehillah_days_book }
-		primary_title ?= {
-			if = {
-				limit = { has_variable_list = kehillah_library_works }
+		if = {
+			limit = { exists = scope:kh_days_far }
+			scope:kh_days_far = { save_temporary_scope_as = kh_days_tmp_far }
+			primary_title = {
 				random_in_list = {
 					variable = kehillah_library_works
+					limit = { kehillah_days_lendable_work_trigger = yes }
 					save_scope_as = kh_days_book
 				}
 			}
@@ -2616,12 +2730,17 @@ kehillah_days.0027 = {
 		# Pass 19: the loan is for half a year, so the book's return is
 		# told half a year on (.0127), not on the day it leaves.
 		custom_tooltip = kehillah_days.0027.a.tt
-		hidden_effect = { trigger_event = { id = kehillah_days.0127 days = { 170 200 } } }
+		hidden_effect = {
+			trigger_event = kehillah_days.0227
+			trigger_event = { id = kehillah_days.0127 days = { 170 200 } }
+		}
 	}
 	# Our Sofer copies it here; they pay for the skins.
 	option = {
 		name = kehillah_days.0027.b
 		trigger = { exists = scope:kh_days_sofer }
+		custom_tooltip = kehillah_days.0027.b.tt
+		hidden_effect = { trigger_event = kehillah_days.0228 }
 		add_treasury_or_gold = kehillah_days_fine_income
 		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
 		scope:kh_days_borrower = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
@@ -2639,26 +2758,39 @@ kehillah_days.0027 = {
 kehillah_days.0127 = {
 	type = character_event
 	hidden = yes
-	trigger = { exists = scope:kh_days_borrower }
+	immediate = { kehillah_days_loan_return_effect = yes }
+}
+
+# The book leaves the shelf. An event, so that the option's tooltip does not
+# recount the library every frame.
+kehillah_days.0227 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		exists = scope:kh_days_book
+		exists = scope:kh_days_far
+	}
 	immediate = {
-		random_list = {
-			75 = {
-				send_interface_toast = {
-					type = event_toast_effect_good
-					title = kehillah_days.0027.a.home
-					left_icon = scope:kh_days_borrower
-					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_moderate_gain }
-				}
-			}
-			25 = {
-				send_interface_toast = {
-					type = event_toast_effect_bad
-					title = kehillah_days.0027.a.spoiled
-					left_icon = scope:kh_days_borrower
-					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
-				}
-			}
+		primary_title ?= {
+			set_variable = { name = kehillah_days_loan_work value = scope:kh_days_book }
+			set_variable = { name = kehillah_days_loan_to value = scope:kh_days_far }
+			set_variable = { name = kehillah_days_loan_out value = yes days = 210 }
+			remove_list_variable = { name = kehillah_library_works target = scope:kh_days_book }
+			kehillah_lib_refresh_cache_effect = yes
 		}
+	}
+}
+
+# Our Sofer's copy goes to the community that asked.
+kehillah_days.0228 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		exists = scope:kh_days_book
+		exists = scope:kh_days_far
+	}
+	immediate = {
+		scope:kh_days_far = { kehillah_days_give_copy_effect = { WORK = scope:kh_days_book } }
 	}
 }
 

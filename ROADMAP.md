@@ -613,6 +613,10 @@ local lords ask for things through contracts, and may come to owe the leader a f
 - **Decide** the four questions in [the proposal](docs/spec/2026-12-23-what-the-lord-asks.md), section 9. If
   approved, it replaces the Courtier chain of the favor contracts prototype.
 
+**Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
+- **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
+- A Due at the Gate and The Count of the Households are left for "What the lord asks", above.
+
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
 from the two 2026-12-20 proposals is left to build.
 - **Play** the eight checks at the top of [the checklist](docs/testing/2026-12-21-ways-of-reading-test-checklist.md);

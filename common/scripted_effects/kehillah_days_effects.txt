@@ -73,6 +73,16 @@ kehillah_days_bookkeeping_effect = {
 			set_variable = { name = kehillah_days_since_year value = current_year }
 		}
 	}
+	# A lent book whose return event was lost with the leader who lent it.
+	if = {
+		limit = {
+			primary_title ?= {
+				has_variable = kehillah_days_loan_work
+				NOT = { has_variable = kehillah_days_loan_out }
+			}
+		}
+		kehillah_days_loan_return_effect = yes
+	}
 	# How long the Shochet has held his post. The engine keeps no tenure
 	# for a court position, so he is stamped the first quarter he is seen
 	# in it; .0001 waits until kehillah_days_shochet_new has run out.
@@ -81,6 +91,81 @@ kehillah_days_bookkeeping_effect = {
 		limit = { NOT = { has_variable = kehillah_days_shochet_seen } }
 		set_variable = { name = kehillah_days_shochet_seen value = yes }
 		set_variable = { name = kehillah_days_shochet_new value = yes years = kehillah_days_post_settled_years }
+	}
+}
+
+# Scope: a community's title. It gains a sound copy of $WORK$, a work flag.
+kehillah_days_give_copy_effect = {
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = $WORK$ } } }
+		add_to_variable_list = { name = kehillah_library_works target = $WORK$ }
+		remove_list_variable = { name = kehillah_library_worn target = $WORK$ }
+		remove_list_variable = { name = kehillah_library_fragile target = $WORK$ }
+		kehillah_lib_refresh_cache_effect = yes
+	}
+}
+
+# Scope: the leader. The book lent in .0027 comes home; the borrowers keep the
+# copy they made. While it is away it is off kehillah_library_works, and the
+# title remembers it:
+#   kehillah_days_loan_work  the work
+#   kehillah_days_loan_to    the community that has it
+#   kehillah_days_loan_out   timed; once it has run out the quarterly pulse
+#                            brings the book home itself, for a leader who died
+#                            before kehillah_days.0127 reached him
+# Spoiled, it is Fragile and can be mended like any other copy
+# (kehillah_library_spoiled: see kehillah_lib_life_tick_effect).
+kehillah_days_loan_return_effect = {
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_days_loan_work } }
+		set_variable = { name = kehillah_days_book value = primary_title.var:kehillah_days_loan_work days = 30 }
+		random_list = {
+			75 = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0027.a.home
+					left_icon = root
+					custom_tooltip = kehillah_days.0027.a.home.tt
+					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_moderate_gain }
+				}
+			}
+			25 = {
+				# Not if another copy was bought meanwhile: that one is sound.
+				trigger = {
+					primary_title = {
+						NOT = { is_target_in_variable_list = { name = kehillah_library_works target = var:kehillah_days_loan_work } }
+					}
+				}
+				primary_title = {
+					add_to_variable_list = { name = kehillah_library_fragile target = var:kehillah_days_loan_work }
+					add_to_variable_list = { name = kehillah_library_spoiled target = var:kehillah_days_loan_work }
+				}
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0027.a.spoiled
+					left_icon = root
+					custom_tooltip = kehillah_days.0027.a.spoiled.tt
+					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
+				}
+			}
+		}
+		primary_title = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = var:kehillah_days_loan_work } } }
+				add_to_variable_list = { name = kehillah_library_works target = var:kehillah_days_loan_work }
+			}
+			save_scope_as = kh_days_loan_home
+			var:kehillah_days_loan_to ?= {
+				kehillah_days_give_copy_effect = { WORK = scope:kh_days_loan_home.var:kehillah_days_loan_work }
+			}
+			remove_variable = kehillah_days_loan_work
+			remove_variable = kehillah_days_loan_to
+			if = {
+				limit = { has_variable = kehillah_days_loan_out }
+				remove_variable = kehillah_days_loan_out
+			}
+			kehillah_lib_refresh_cache_effect = yes
+		}
 	}
 }
 

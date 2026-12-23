@@ -16,6 +16,8 @@
 # A library title keeps two lists beside kehillah_library_works:
 #   kehillah_library_worn     works whose binding is worn
 #   kehillah_library_fragile  works falling apart; the next step loses them
+#   kehillah_library_spoiled  came home spoiled from a loan (kehillah_days.0027);
+#                             read and cleared by the next yearly pass
 # A work in neither is sound. A lost work goes on kehillah_library_genizah,
 # a record only (nothing reads it yet).
 # The yearly pass over every work is generated:
@@ -46,6 +48,20 @@ kehillah_lib_life_init_effect = {
 # Library title scope. One year of wear on the held copy of $KEY$, and the
 # condition that follows from what is left of its life.
 kehillah_lib_life_tick_effect = {
+	# 2026-12-23: a copy that came home spoiled (kehillah_days_loan_return_effect)
+	# was marked Fragile by its flag, where its lifespan cannot be named. Unless it
+	# has been mended since, its life follows here.
+	if = {
+		limit = { is_target_in_variable_list = { name = kehillah_library_spoiled target = flag:$KEY$ } }
+		remove_list_variable = { name = kehillah_library_spoiled target = flag:$KEY$ }
+		if = {
+			limit = {
+				has_variable = kehillah_life_$KEY$
+				is_target_in_variable_list = { name = kehillah_library_fragile target = flag:$KEY$ }
+			}
+			remove_variable = kehillah_life_$KEY$
+		}
+	}
 	if = {
 		limit = { NOT = { has_variable = kehillah_life_$KEY$ } }
 		kehillah_lib_life_init_effect = { KEY = $KEY$ }
