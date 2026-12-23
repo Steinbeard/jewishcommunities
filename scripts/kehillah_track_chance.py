@@ -14,6 +14,7 @@ from pathlib import Path
 SOURCES = ["common/script_values/kehillah_library_language_values.txt",
            "common/script_values/kehillah_mastery_methods_generated_values.txt"]
 OUT = "common/script_values/kehillah_track_chance_generated_values.txt"
+FORECAST_DEPTH = "scope:kehillah_forecast_depth"
 
 TOKEN = re.compile(r'"[^"]*"|[<>!?]=|[={}<>]|[^\s={}<>!?"]+|[!?]')
 
@@ -269,18 +270,25 @@ def write_track_chances(root, methods):
                 if more <= depth_dep:
                     break
                 depth_dep |= more
-            for d in range(1, 6):
-                suffix = f"_t{mid}_d{d}"
-                for n in sorted(depth_dep):
-                    tree = fixed[n]
-                    if n == target:
-                        tree = [("value", "=", str(d))]
-                    elif n == cost:
-                        tree = [("value", "=", str(d - 1)),
-                                ("multiply", "=", "kehillah_depth_step_difficulty")]
-                    tree = rename(tree, depth_dep, suffix)
-                    tree = rename(tree, names - depth_dep, f"_t{mid}")
-                    out += [f"{n}{suffix} = {{", *dump(tree), "}"]
+            # 2026-12-23: one shared copy (_df) reads the depth from scope:kehillah_forecast_depth,
+            # and each _d<n> only sets it. A script value takes no parameters, but a limit may save
+            # a temporary value. Five full copies were 9 MB, and CK3 re-reads every script value
+            # whenever one of these files is saved.
+            suffix = f"_t{mid}_df"
+            for n in sorted(depth_dep):
+                tree = fixed[n]
+                if n == target:
+                    tree = [("value", "=", FORECAST_DEPTH)]
+                elif n == cost:
+                    tree = [("value", "=", FORECAST_DEPTH), ("subtract", "=", "1"),
+                            ("multiply", "=", "kehillah_depth_step_difficulty")]
+                tree = rename(tree, depth_dep, suffix)
+                tree = rename(tree, names - depth_dep, f"_t{mid}")
+                out += [f"{n}{suffix} = {{", *dump(tree), "}"]
+            if rootname in depth_dep:
+                for d in range(1, 6):
+                    out += [f"{rootname}_t{mid}_d{d} = {{ value = 0 if = {{ limit = {{ save_temporary_scope_value_as = "
+                            f"{{ name = kehillah_forecast_depth value = {d} }} }} value = {rootname}{suffix} }} }}"]
     text = "\n".join(out) + "\n"
     (root / OUT).write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
     return len(text)

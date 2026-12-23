@@ -24,12 +24,17 @@ class ForecastTests(unittest.TestCase):
             with patch.object(forecast, "track_profiles", return_value={"work_test": ["pshat"]}), patch.object(forecast, "load_defs", return_value=definitions):
                 forecast.write_track_chances(root, {"pshat": (2, "Peshat")})
             output = (root / forecast.OUT).read_text(encoding="utf-8-sig")
-        self.assertIn(part + "_target_t2_d3 = {\n\tvalue = 3", output)
-        self.assertIn(part + "_step_cost_t2_d3 = {\n\tvalue = 2", output)
-        self.assertIn(part + "_target_t2_d3 = 3", output)
+        depth = "scope:kehillah_forecast_depth"
+        self.assertIn(part + "_target_t2_df = {\n\tvalue = " + depth + "\n}", output)
+        self.assertIn(part + "_step_cost_t2_df = {\n\tvalue = " + depth + "\n\tsubtract = 1\n"
+                      "\tmultiply = kehillah_depth_step_difficulty\n}", output)
+        self.assertIn(part + "_target_t2_df = 3", output)
         self.assertIn(part + "_depth >= 3", output)
-        self.assertNotIn(part + "_depth_t2_d3", output)
-        self.assertIn(rootname + "_t2_d3 = {", output)
+        self.assertNotIn(part + "_depth_t2_df", output)
+        self.assertIn(rootname + "_t2_df = {", output)
+        for d in range(1, 6):
+            self.assertIn(f"{rootname}_t2_d{d} = {{ value = 0 if = {{ limit = {{ save_temporary_scope_value_as = "
+                          f"{{ name = kehillah_forecast_depth value = {d} }} }} value = {rootname}_t2_df }} }}", output)
 
 
 if __name__ == "__main__":

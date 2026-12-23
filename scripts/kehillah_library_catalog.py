@@ -200,6 +200,11 @@ TENET_INDEX = [
 ]
 
 
+def argued_tenets(order, works):
+    """Every tenet a book can argue for, once each: the catalog's and the authored slots'."""
+    return list(dict.fromkeys(TENET_INDEX + [t for f in order for t in works[f].get("argues_for") or []]))
+
+
 def dynamic_tenet_branches(f, body):
     """For an authored slot: one branch per (which, tenet index) pair."""
     out = []
@@ -661,15 +666,8 @@ def write_standing_values(order, works):
             continue
         out += [f"kehillah_lib_ceiling_{f} = {{", f"\tvalue = {TOP_EARNED}"]
         if authored(w):
-            # Compact form (one line per status): 100 slots x 2 tenets x 12.
             out += dynamic_tenet_branches(f, lambda cond, t: [
-                f"\tif = {{ limit = {{ {cond} }}",
-                f"\t\tif = {{ limit = {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} max = 3 }}",
-                f"\t\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = known }} }} }} max = 5 }}",
-                f"\t\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = permitted }} }} }} max = 6 }}",
-                f"\t\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = core }} }} }} max = 7 }}",
-                "\t}",
-            ])
+                f"\tif = {{ limit = {{ {cond} }} max = kehillah_lib_ceiling_of_{t} }}"])
             # 2026-11-10 (Sefer languages): a book in its author's own tongue is
             # less esteemed than one in Hebrew or Aramaic, by how prestigious that
             # tongue is among vanilla's royal courts (_lang_prestige 2 / 1 / 0).
@@ -678,25 +676,7 @@ def write_standing_values(order, works):
                     f"\t\telse_if = {{ limit = {{ global_var:kehillah_wk_{f}_lang_prestige ?= 1 }} max = kehillah_book_vernacular_ceiling_court }}",
                     "\t\telse = { max = kehillah_book_vernacular_ceiling }",
                     "\t}"]
-        for t in w.get("argues_for", []):
-            out += [
-                "\tif = {",
-                f"\t\tlimit = {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }}",
-                "\t\tmax = 3",
-                "\t}",
-                "\telse_if = {",
-                f"\t\tlimit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = known }} }} }}",
-                "\t\tmax = 5",
-                "\t}",
-                "\telse_if = {",
-                f"\t\tlimit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = permitted }} }} }}",
-                "\t\tmax = 6",
-                "\t}",
-                "\telse_if = {",
-                f"\t\tlimit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = core }} }} }}",
-                "\t\tmax = 7",
-                "\t}",
-            ]
+        out += [f"\tmax = kehillah_lib_ceiling_of_{t}" for t in w.get("argues_for", [])]
         for t in w.get("argues_against", []):
             out += [
                 "\tif = {",
@@ -705,6 +685,19 @@ def write_standing_values(order, works):
                 "\t}",
             ]
         out += ["\tmin = 1", "}"]
+    # 2026-12-23: written once per tenet. The 100 authored slots each repeated these lines for
+    # every tenet, and CK3 re-reads every script value whenever one of these files is saved.
+    out += ["", "# ---- the highest standing one tenet allows a work that argues for it (rite scope)."]
+    for t in argued_tenets(order, works):
+        out += [
+            f"kehillah_lib_ceiling_of_{t} = {{",
+            f"\tvalue = {TOP_EARNED}",
+            f"\tif = {{ limit = {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} max = 3 }}",
+            f"\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = known }} }} }} max = 5 }}",
+            f"\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = permitted }} }} }} max = 6 }}",
+            f"\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = core }} }} }} max = 7 }}",
+            "}",
+        ]
     out += ["", "# ---- floors (rite scope): antiquity, and a core tenet the work argues for."]
     for f in order:
         w = works[f]
@@ -4503,19 +4496,18 @@ def write_review_files(order, works):
 # faith hostility for a book of the other tradition, and the author.
 # ---------------------------------------------------------------------------
 
-def stance_for_lines(t, ind, cond=""):
-    c = (cond + " ") if cond else ""
+def stance_for_lines(t, ind):
     fit = f'"expected_tenet_fulfillment_change(tenet:{t})"'
     return [
-        f"{ind}if = {{ limit = {{ {c}rite ?= {{ has_tenet_status = {{ tenet = {t} status = core }} }} }} add = kehillah_review_stance_core }}",
-        f"{ind}else_if = {{ limit = {{ {c}rite ?= {{ has_tenet_status = {{ tenet = {t} status = permitted }} }} }} add = kehillah_review_stance_permitted }}",
-        f"{ind}else_if = {{ limit = {{ {c}rite ?= {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} }} add = kehillah_review_stance_prohibited }}",
-        f"{ind}if = {{ limit = {{ {c}has_personal_tenet = {t} }} add = kehillah_review_stance_personal }}",
-        f"{ind}else_if = {{ limit = {{ {c}has_variable = kehillah_leaning_{t} }} add = kehillah_review_stance_leaning }}",
-        f"{ind}if = {{ limit = {{ {c}{fit} > 10 }} add = kehillah_review_stance_fits_well }}",
-        f"{ind}else_if = {{ limit = {{ {c}{fit} > 0 }} add = kehillah_review_stance_fits }}",
-        f"{ind}else_if = {{ limit = {{ {c}{fit} < -10 }} add = kehillah_review_stance_clashes_badly }}",
-        f"{ind}else_if = {{ limit = {{ {c}{fit} < 0 }} add = kehillah_review_stance_clashes }}",
+        f"{ind}if = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = core }} }} }} add = kehillah_review_stance_core }}",
+        f"{ind}else_if = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = permitted }} }} }} add = kehillah_review_stance_permitted }}",
+        f"{ind}else_if = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} }} add = kehillah_review_stance_prohibited }}",
+        f"{ind}if = {{ limit = {{ has_personal_tenet = {t} }} add = kehillah_review_stance_personal }}",
+        f"{ind}else_if = {{ limit = {{ has_variable = kehillah_leaning_{t} }} add = kehillah_review_stance_leaning }}",
+        f"{ind}if = {{ limit = {{ {fit} > 10 }} add = kehillah_review_stance_fits_well }}",
+        f"{ind}else_if = {{ limit = {{ {fit} > 0 }} add = kehillah_review_stance_fits }}",
+        f"{ind}else_if = {{ limit = {{ {fit} < -10 }} add = kehillah_review_stance_clashes_badly }}",
+        f"{ind}else_if = {{ limit = {{ {fit} < 0 }} add = kehillah_review_stance_clashes }}",
     ]
 
 
@@ -4577,9 +4569,8 @@ def write_stance_values(order, works):
             if authored(w):
                 for which in ("a", "b"):
                     for i, t in enumerate(TENET_INDEX, start=1):
-                        out += stance_for_lines(t, "\t", f"global_var:kehillah_wk_{f}_tenet_{which} ?= {i}")
-            for t in w.get("argues_for", []):
-                out += stance_for_lines(t, "\t")
+                        out.append(f"\tif = {{ limit = {{ global_var:kehillah_wk_{f}_tenet_{which} ?= {i} }} add = kehillah_review_stance_of_{t} }}")
+            out += [f"\tadd = kehillah_review_stance_of_{t}" for t in w.get("argues_for", [])]
             for t in w.get("argues_against", []):
                 out += [f"\tif = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = core }} }} }} add = kehillah_review_stance_against_core }}",
                         f"\tif = {{ limit = {{ has_personal_tenet = {t} }} add = kehillah_review_stance_against_personal }}"]
@@ -4599,6 +4590,10 @@ def write_stance_values(order, works):
             out += ["\tif = { limit = { has_trait = zealous } multiply = kehillah_review_stance_zealous_mult }",
                     "\tmin = -100", "\tmax = 100"]
         out.append("}")
+    # 2026-12-23: written once per tenet, like the ceilings (kehillah_lib_ceiling_of_<tenet>).
+    out += ["", "# One tenet's share of a reviewer's stance on a book that argues for it. Scope: the reviewer."]
+    for t in argued_tenets(order, works):
+        out += [f"kehillah_review_stance_of_{t} = {{", "\tvalue = 0", *stance_for_lines(t, "\t"), "}"]
     write(STANCE_VALUES, out)
 
     # Dispatchers and the yearly pass, appended to the review effects.

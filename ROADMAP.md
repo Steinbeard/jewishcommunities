@@ -1,5 +1,7 @@
 # Roadmap
 
+**Script values shrunk 2026-12-23, Daniel's request.** Built, xTiger-clean, live-tested: script values went from 37 MB to 24 MB, so a debug game freezes about 28 seconds instead of 54 when one of those files is saved. No number changes in play. What was shared, how, and what is left: [script value size](docs/implementation/2026-12-23-script-value-size.md).
+
 **Decision list split in two 2026-12-23, Daniel's request.** Built, xTiger-clean, not live-tested: the old Community Decisions are now Kehillah Decisions and Torah Study Decisions (group `kehillah_study`, open to any Jew who qualifies). Teshuvah and alms for Zion moved to Religious Decisions, and Found a Community to Adventurer Decisions. Seven decisions have new vanilla art. Seek a Rabbi is hidden while a Dayyan sits, and Send Out Settlers while the quarter has room; the outlook line that said an invitation opens the latter was wrong and is corrected. Deliver a Sermon still has the swan-boat picture and needs art of its own. To check live: the two headings, the row art, and both hidden decisions appearing when they apply.
 
 **Pressure button beside Danger 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: the domain tab shows the cases awaiting the Bet Din as a dial with a size and percent, with their cost and causes on hover, and a click opens the planner. The Bet Din notice no longer shows at game start; the one that remains appears when the cases are Heavy. [Addendum and live checklist](docs/implementation/2026-11-29-court-pressure-and-population.md).
