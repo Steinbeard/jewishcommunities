@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** prompts written 2026-12-23 at Daniel's request; no image generated or wired yet. Follows the decision list split of the same date (see ROADMAP).
+**Status:** round 1 generated and reviewed 2026-12-23; **four images to redo, see [Round 2](#round-2-2026-12-23-more-variety)**; nothing wired yet. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -97,3 +97,52 @@ Paste this before every prompt.
 ## After approval
 
 Convert each approved PNG to DDS in the same format as vanilla's decision pictures, place it in `gfx/interface/illustrations/decisions/`, point the listed decisions at it, run xTiger, and check the list and the opened decision in game.
+
+## Round 2, 2026-12-23: more variety
+
+Daniel's review: the first set is good but too alike, with the same dark red cloaks, brown rooms and amber light. **This section replaces the shared style block and prompts 2, 3, 4 and 8 above.** Keep the sermon, tzedakah, quarter and Jerusalem images as they are.
+
+Instructions for Codex:
+
+- Redo only the four images below. Generate each from scratch: do not edit the first version, and do not use it or the sermon image as a reference.
+- Vanilla pictures may be used as a reference for brushwork only, not for color.
+- Save as `scripts/decision_art_sources/<name>_v2_raw.png` and `<name>_v2.png` (1100x440). Keep the first versions for comparison.
+- Then make `scripts/decision_art_sources/contact_sheet.png` with the four kept images and the four new ones side by side. If two could be mistaken for each other at a glance, redo the newer one.
+- The framing rules and the checklist in this file still apply. Do not convert, wire or commit anything.
+
+| Image | Place | Light | Main colors |
+|---|---|---|---|
+| Sermon (kept) | Rhineland | Lamplight | Dark red, gold |
+| Tzedakah (kept) | Mediterranean town | Nightfall | Red, blue-grey |
+| Quarter (kept) | Rhineland | Red dusk, torch | Orange, black |
+| Jerusalem (kept) | Land of Israel | Sunset | Pink, pale gold |
+| **Study hall** | Baghdad | Bright morning | Turquoise, white, brick |
+| **Bet Din** | Fustat, Egypt | Midday, open shade | White, indigo, sand |
+| **Scribe** | Al-Andalus | Cool light after rain | Green, silver, cream |
+| **Settlers** | Central Europe | Overcast winter morning | Snow white, slate blue, mustard |
+
+### Round 2 style block
+
+> Wide cinematic digital painting in a 5:2 landscape format, in the style of a grand strategy game's event illustration set in the 11th century. Painterly, visible brushwork, realistic proportions, soft edges in the background. Follow the light and colors given for this scene exactly; do not add amber lamplight or a brown wash.
+>
+> Composition: place the main faces and key objects in the upper half of the frame and in the left two thirds. Leave the right third quieter. Keep a little space above the heads. Simple, bold shapes that still read when the picture is very small.
+>
+> The people are medieval Jews dressed like others of their town and time, painted as individuals with varied ages, builds, faces, skin tones, hair and beards; some men are clean-shaven or have only short beards. No caricature. Every garment in the scene has a different color, and no one wears a dark red cloak.
+>
+> Avoid: any readable writing or lettering, Stars of David, crosses, black fedoras or fur hats, black-striped prayer shawls, modern skullcaps, pointed yellow hats, badges, printed books, eyeglasses, clothespins, glass-chimney lamps, crowns, armor, borders, captions, watermarks.
+
+### `kehillah_decision_study_hall_v2`
+
+> A Jewish academy in 11th-century Baghdad on a bright morning. Students sit on rugs and cushions in a tall open hall of pale brick arches with bands of turquoise tile. In the upper left, an elderly teacher in a white turban and pale blue robe leans forward from a low cushioned bench, smiling as he is challenged; facing him, a young man in a saffron robe has risen to his knees with one hand flung out in argument. Around them men and boys in white, green, rose and indigo follow in open handwritten books on low folding stands, and two whisper together. Clear white sunlight pours in from a courtyard with a pool and a palm on the right. The pages show only soft, unreadable rows of ink.
+
+### `kehillah_decision_bet_din_v2`
+
+> A Jewish court of three judges sitting in 11th-century Fustat, Egypt, at midday. In the upper left and center, three judges sit side by side on a raised, carpeted bench under a striped linen awning in a sandy stone courtyard: an old man in a white turban and white robe listens with his chin on his hand, a stout judge in indigo leans over to whisper to him, and a lean younger judge in pale green watches the litigants. Before them stand a merchant in a sand-colored robe with an open palm, seen from behind, and a woman in a sky-blue veil holding a folded paper. Strong sun bleaches the courtyard wall behind them, and the figures sit in cool, luminous shade. On the right, a carved wooden lattice and a few onlookers. No gavel, no scales, no robes of office.
+
+### `kehillah_decision_scribe_v2`
+
+> A Jewish poet and author at work in 11th-century al-Andalus, just after rain. In the upper left, a slim, clean-shaven man of about thirty in a deep green robe and a loosely wound cream turban sits cross-legged beside a horseshoe-arched window, a sheet of paper on a board across his knee and a reed pen lifted in his hand, looking out in thought. Cool silver daylight from the garden falls on his face. Outside are wet orange trees, dark green leaves and a grey sky. Beside him, on a low table, are a glazed white and green inkwell, a few loose sheets and two closed leather books lying flat. White plaster walls with a little carved ornament. The sheets carry only soft, unreadable rows of ink.
+
+### `kehillah_decision_settlers_v2`
+
+> Jewish families setting out from a walled town in 11th-century Central Europe on an overcast winter morning. Fresh snow covers the road and fields, and the light is pale and blue-white. In the upper left, a young woman in a mustard-yellow shawl walks in front, leading a shaggy grey pack horse and looking ahead with determination, her breath visible. Behind her a sledge loaded with bundles, a chest and two bright-cheeked children under a striped blanket is pushed by a broad, red-bearded man in a slate-blue coat. An older man beside it carries a cloth-wrapped scroll held close against his chest. A few more families follow, and one man turns to wave goodbye. Bare birches and dark pines, with small snowy roofs in the distance. The right side opens onto empty white fields.
