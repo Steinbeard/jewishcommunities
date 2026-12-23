@@ -76,6 +76,18 @@ It is counted once, even where the table names both.
 Diplomacy gets a sermon heard. Learning moves people. The numbers are percentage points, and the three outcomes add up to
 100.
 
+**2026-12-23 (Daniel): "listens" now starts at 20, not 35, and gains half a point for each level of learning, at most 15.** Each
+level of The Hidden still counts twice. Learning so helps a sermon to be heard as well as to move people, and a preacher with
+little study and no helpful traits falls flat more often than not. This replaces the "listens" row and its figures below:
+
+| Preacher | Listens | Moved | Flat |
+|---|---|---|---|
+| Diplomacy 6, 2 levels | 29 | 7 | 64 |
+| Diplomacy 12, 6 levels | 38 | 11 | 51 |
+| Diplomacy 12, 10 levels | 40 | 15 | 45 |
+| Diplomacy 20, 30 levels | 60 | 35 | 5 |
+| Hidden things: Diplomacy 20, 15 levels | 35 | 35 | 30 |
+
 | Outcome | Points |
 |---|---|
 | **The congregation is moved** | 5, plus 1 for each level of learning, at most 35 in all |

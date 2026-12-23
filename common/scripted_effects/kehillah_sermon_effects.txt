@@ -11,6 +11,7 @@
 #                                 his learning for it, the three chances, the two rewards
 #   var:kehillah_sermon_topic     flag:portion / comfort / tzedakah / peace / hidden (a community),
 #                                 guest / appeal (a maggid)
+#   var:kehillah_sermon_<subject>_study  what that learning adds to the chance to be heard
 #   var:kehillah_sermon_result    flag:moved / listens / flat
 #   var:kehillah_sermon_cited_1/2 the books he quoted
 # Flow: the decision -> kehillah_sermon.0003, who preaches, where both may -> .0001 (or .0010 for a
@@ -53,6 +54,7 @@ kehillah_sermon_clear_topic_effect = {
 	remove_variable = kehillah_sermon_$T$_levels
 	remove_variable = kehillah_sermon_$T$_moved
 	remove_variable = kehillah_sermon_$T$_listens
+	remove_variable = kehillah_sermon_$T$_study
 	remove_variable = kehillah_sermon_$T$_flat
 	remove_variable = kehillah_sermon_$T$_base
 	remove_variable = kehillah_sermon_$T$_triple
@@ -185,7 +187,8 @@ kehillah_sermon_weigh_effect = {
 	set_variable = { name = kehillah_sermon_$T$_levels value = kehillah_sermon_total_$T$_value }
 	set_variable = { name = kehillah_sermon_$T$_moved value = { value = var:kehillah_sermon_$T$_levels multiply = $PER$ add = kehillah_sermon_moved_base max = kehillah_sermon_moved_cap } }
 	set_variable = { name = kehillah_sermon_room value = { value = kehillah_sermon_success_cap subtract = var:kehillah_sermon_$T$_moved } }
-	set_variable = { name = kehillah_sermon_$T$_listens value = { value = var:kehillah_sermon_voice subtract = $LESS$ } }
+	set_variable = { name = kehillah_sermon_$T$_study value = { value = var:kehillah_sermon_$T$_levels multiply = $PER$ multiply = kehillah_sermon_listens_per_level max = kehillah_sermon_listens_study_cap round = yes } }
+	set_variable = { name = kehillah_sermon_$T$_listens value = { value = var:kehillah_sermon_voice add = var:kehillah_sermon_$T$_study subtract = $LESS$ } }
 	clamp_variable = { name = kehillah_sermon_$T$_listens min = kehillah_sermon_listens_floor max = var:kehillah_sermon_room }
 	set_variable = { name = kehillah_sermon_$T$_flat value = { value = 100 subtract = var:kehillah_sermon_$T$_moved subtract = var:kehillah_sermon_$T$_listens } }
 	set_variable = { name = kehillah_sermon_$T$_base value = { value = var:kehillah_sermon_$T$_levels multiply = $PER$ add = kehillah_sermon_reward_base max = kehillah_sermon_reward_cap } }
@@ -213,6 +216,7 @@ kehillah_sermon_odds_effect = {
 				desc = kehillah_sermon_outcome_listens
 				modifier = { add = var:kehillah_sermon_$T$_listens }
 				custom_tooltip = kehillah_sermon_f_listens_base_tt
+				if = { limit = { var:kehillah_sermon_$T$_study > 0 } custom_tooltip = kehillah_sermon_f_study_$T$_tt }
 				kehillah_sermon_manner_good_effect = yes
 				kehillah_sermon_reward_$T$_base_effect = yes
 			}
