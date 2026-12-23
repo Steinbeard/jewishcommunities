@@ -29,6 +29,8 @@ three variables, so they cannot disagree.
   falls flat", as an addition to that chance.
 - **The one who stayed behind** is always a widow of the leader's court, and the steward is the lord's own. When there is no
   such person, the plain result shows.
+- **The stress of a flat sermon is told in words** in the subject options (2026-12-23, Daniel): shown as a real effect, it put the
+  stress icon on every subject. The preacher still takes the 15 stress, and the result event shows it.
 
 ## Removed
 
