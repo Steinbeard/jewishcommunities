@@ -48,7 +48,9 @@ This supersedes Send to the Yeshiva and Send to a Yeshiva Abroad (the file
   - A term with less than `kehillah_yeshiva_term_pass_mastery` (5, half a mastered sefer) is weak.
     The first weak term adds the rosh's warning to The End of the Term (`.0330`).
   - A second weak term in a row sends him home: `kehillah_yeshiva.0331`, "Sent Home". He leaves a
-    Lamdan, with no semicha. His study is kept, so a Bet Din may still ordain him.
+    Lamdan, with no semicha. His study is kept.
+    **2026-12-22 (Daniel):** a Bet Din no longer ordains anyone, and a Lamdan may enroll again. He keeps his
+    mastery and his years start over. AI Lamdanim return only when sent, never on their own.
   - A good term clears the count.
 - **AI students:** already go home Lamdanim when their years run out without semicha. That's
   unchanged.

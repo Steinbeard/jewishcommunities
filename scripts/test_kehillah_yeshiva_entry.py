@@ -23,6 +23,15 @@ class YeshivaEntry(unittest.TestCase):
         trig = block(source('common/scripted_triggers/kehillah_yeshiva_triggers.txt'), 'kehillah_yeshiva_enrollable_trigger')
         self.assertNotIn('kehillah_yeshiva_min_learning', trig)
 
+    def test_lamdan_may_return_but_not_on_his_own(self):
+        trig = source('common/scripted_triggers/kehillah_yeshiva_triggers.txt')
+        gate = 'NOT = { has_variable = kehillah_yeshiva_lamdan }'
+        self.assertNotIn(gate, block(trig, 'kehillah_yeshiva_enrollable_trigger'))
+        self.assertIn(gate, block(trig, 'kehillah_yeshiva_auto_enrol_trigger'))
+        eff = source('common/scripted_effects/kehillah_yeshiva_effects.txt')
+        self.assertIn('limit = { has_variable = kehillah_yeshiva_lamdan }', block(eff, 'kehillah_yeshiva_enroll_effect'))
+        self.assertIn('remove_character_modifier = kehillah_yeshiva_lamdan_modifier', block(eff, 'kehillah_yeshiva_graduate_effect'))
+
     def test_weak_terms_send_you_home(self):
         term = source('common/scripted_effects/kehillah_yeshiva_term_effects.txt')
         check = block(term, 'kehillah_yeshiva_term_end_check_effect')

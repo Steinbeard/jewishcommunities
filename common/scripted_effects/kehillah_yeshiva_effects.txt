@@ -456,6 +456,18 @@ kehillah_yeshiva_enroll_effect = {
 		limit = { has_variable = kehillah_yeshiva_unfinished }
 		remove_variable = kehillah_yeshiva_unfinished
 	}
+	# 2026-12-22 (Daniel): a Lamdan who returns keeps his mastery, but his
+	# years start over, or the next graduation would send him home again. The
+	# terms that passed while he was away do not count.
+	else_if = {
+		limit = { has_variable = kehillah_yeshiva_lamdan }
+		set_variable = { name = kehillah_yeshiva_quarters value = 0 }
+		set_variable = { name = kehillah_yeshiva_last_term_counted value = kehillah_yeshiva_last_finished_term_value }
+		if = {
+			limit = { NOT = { has_variable = kehillah_yeshiva_mastery } }
+			set_variable = { name = kehillah_yeshiva_mastery value = 0 }
+		}
+	}
 	else = {
 		set_variable = { name = kehillah_yeshiva_quarters value = 0 }
 		set_variable = { name = kehillah_yeshiva_mastery value = 0 }
@@ -1277,6 +1289,15 @@ kehillah_yeshiva_graduate_effect = {
 	remove_variable = kehillah_yeshiva_last_term_counted
 	remove_variable = kehillah_yeshiva_term
 	remove_variable = kehillah_yeshiva_cohort
+	# 2026-12-22: ordained after coming back, he is a Lamdan no longer.
+	if = {
+		limit = { has_variable = kehillah_yeshiva_lamdan }
+		remove_variable = kehillah_yeshiva_lamdan
+	}
+	if = {
+		limit = { has_character_modifier = kehillah_yeshiva_lamdan_modifier }
+		remove_character_modifier = kehillah_yeshiva_lamdan_modifier
+	}
 	scope:kehillah_tick_title = { save_scope_as = kehillah_semicha_community }
 	kehillah_grant_semicha_effect = yes
 	# 2026-12-16 (Daniel): he comes home in his yeshiva's rite.
@@ -1336,8 +1357,8 @@ kehillah_yeshiva_withdraw_effect = {
 
 # Scope: a student who has had his years (kehillah_yeshiva_max_quarters)
 # without reaching semicha. scope:kehillah_tick_title = his yeshiva. He
-# goes home a learned layman: no Rabbi trait, but his banked study stays.
-# A visiting student stays on as
+# goes home a learned layman: no Rabbi trait, but his banked study stays,
+# and he may enrol again (2026-12-22). A visiting student stays on as
 # a courtier and may now head a household.
 kehillah_yeshiva_lamdan_effect = {
 	kehillah_yeshiva_leave_effect = yes
