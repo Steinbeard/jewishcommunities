@@ -491,9 +491,9 @@ def write_track_slots(root, methods):
             word = f"#V {DEPTH_WORD[d]}#!" if d else "#weak not begun#!"
             tail = " Nothing deeper remains in this book." if d == mx else ""
             loc += [f' kehillah_track_you_{d * 10 + mx}:0 "\\n\\nYou: {word} ({d} of {mx}).{tail}"']
-    loc += [' KEHILLAH_TRACK_NEXT:0 "Chance of the next step: #V "', ' KEHILLAH_TRACK_NEXT_END:0 "%#!"',
-            ' KEHILLAH_TRACK_NEXT_NONE:0 "#weak You have gone as deep as this book goes.#!"',
-            ' KEHILLAH_TRACK_NEXT_NL:0 "\\nChance of the next step: #V "',
+    # 2026-12-23 (Daniel: not clear what the percentage is for): the line names the depth it reaches.
+    loc += [f' kehillah_track_next_{d}:0 "Chance to reach #V {DEPTH_WORD[d]}#! in your next course: #V "' for d in range(1, 6)]
+    loc += [' KEHILLAH_TRACK_NEXT_END:0 "%#!"',
             ' KEHILLAH_TRACK_REACHED_BY:0 ", reached by "']
     # 2026-12-15: each group's total in the track tooltip (slot n, group g). Kept in loc so the
     # trailing % is not raw GUI text ("Unlocalized text" in error.log).

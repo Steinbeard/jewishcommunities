@@ -312,7 +312,7 @@ def ladder_loc(methods):
             if kind:
                 lines.append(" · ".join(f"Level {cap + f}: {level_text(STAT_LEVELS[READING_STAT[m]][f - 1])}"
                                         for f in range(1, kind + 1)))
-            out.append(f' kehillah_track_ladder_{number}_{mx}:0 "\\n\\n#weak Lasting reward#!\\n' + "\\n".join(lines) + '"')
+            out.append(f' kehillah_track_ladder_{number}_{mx}:0 "\\n#weak Lasting reward#!\\n' + "\\n".join(lines) + '"')
     return out
 
 

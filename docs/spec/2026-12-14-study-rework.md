@@ -1303,6 +1303,19 @@ read as cancelling.
 - It now sits under **This book**, as "You have read it this way". "Going deeper" keeps only what
   grows with depth: the step penalty and the frontier.
 
+### The chance line says what it is for (2026-12-23)
+
+**Status: built 2026-12-23; not yet seen in the game.** Daniel, on the Iyyun tooltip: not clear what
+the percentage is for, and maybe too much in one tooltip. This supersedes "ends with the next step's
+chance and its breakdown" above.
+- The line names the depth it would reach: "Chance to reach Learned in your next course: 26%". It
+  sits right under "You: Versed (2 of 3)". The ledger's compact tooltip uses the same words.
+- What the chance is made of (You, This book, Going deeper, Help) is in that line's own hover.
+- "You have read this book this way" is left out once you have depth in the track, and so is the
+  second line saying that nothing deeper remains.
+- Order: the reading, why it is open, you and your chance, your rite's deepest, the lasting reward,
+  your teachers.
+
 ## One base reading per genre (2026-12-18) [decided]
 
 **Status: built 2026-12-18; live check pending.** Daniel: "each only has ONE base reading per genre
