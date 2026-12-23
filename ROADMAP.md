@@ -600,9 +600,9 @@ Minhag Bavel). 1066 not yet checked.
   reasons, and a rabbi who asks after a finished course. Checks in
   [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
-**What the lord asks (2026-12-23): PROPOSED at Daniel's request, nothing built.** The host asks for things,
-and may come to owe the leader a favor that has more than one use.
-- **Decide** the four questions in [the proposal](docs/spec/2026-12-23-what-the-lord-asks.md), section 8. If
+**What the lord asks (2026-12-23): PROPOSED at Daniel's request, nothing built.** The overlord and a few
+local lords ask for things through contracts, and may come to owe the leader a favor with more than one use.
+- **Decide** the four questions in [the proposal](docs/spec/2026-12-23-what-the-lord-asks.md), section 9. If
   approved, it replaces the Courtier chain of the favor contracts prototype.
 
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
