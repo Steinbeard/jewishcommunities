@@ -715,3 +715,16 @@ Daniel: "Can we improve the read symbol on our sefarim?"
 2. A Torah read in two ways shows two ribbons side by side, with no gap.
 3. The screen is as smooth with the shelf open as before this pass.
 4. Finish a course: the ribbon appears the next day, with the library left open.
+
+### Follow-up — 2026-12-23: the spines' values stored too
+
+**Status:** In source; xTiger reports nothing new. Not checked in the game yet.
+
+Daniel approved storing the spine values the same way. Every visible shelf book worked out its binding nine times and its standing four times on each refresh: by a static count, some 5,500 script checks per book.
+
+- `kehillah_lib_shelf_place_effect` now stores both as it places a book: `kehillah_lib_shown_tier_<flag>` and `kehillah_lib_shown_standing_<flag>`, on the reader the shelf is laid out for (`kehillah_lib_view_reader`). `kehillah_lib_spine` and `kehillah_lib_spine_item` read those.
+- The colour frame and label mark stay script values: they are fixed numbers, or eleven checks for a book written in play.
+- A book whose standing changes is rebound when the shelf is next opened or a tab is chosen, as its width already was.
+- Not changed: the hover card, the Ledger, and the Yerushalmi volumes, which each read their standing twice.
+
+**Check:** open each tab, in your own library and in another community's. Every book should keep the binding it had, a banned book should still be dark with red cords, and a full shelf should feel lighter.

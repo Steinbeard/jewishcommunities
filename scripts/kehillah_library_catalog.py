@@ -2610,8 +2610,9 @@ def write_shelf_effects(order, works):
         "# rite does not hold the Bavli canonical (a Karaite library).",
         "# Scope: the viewer; scope:library is the library shown. Results are variables",
         "# on the viewer: kehillah_lib_row_<flag> (shelf number, 0 when the book is",
-        "# not on a shelf), kehillah_lib_rows_<genre> (shelves used) and",
-        "# kehillah_lib_stand_<genre> (the stand's work, when there is one).",
+        "# not on a shelf), kehillah_lib_rows_<genre> (shelves used),",
+        "# kehillah_lib_stand_<genre> (the stand's work, when there is one) and, for each book",
+        "# on a shelf, kehillah_lib_shown_tier_<flag> and kehillah_lib_shown_standing_<flag>.",
         "# Run by the scripted gui kehillah_lib_shelf_layout.",
         "",
         "kehillah_lib_shelf_layout_effect = {",
@@ -2694,6 +2695,12 @@ def write_shelf_effects(order, works):
         "\t\t\tset_variable = { name = kehillah_lib_acc_$G$ value = kehillah_lib_spine_width_$F$ }",
         "\t\t}",
         "\t\tset_variable = { name = kehillah_lib_row_$F$ value = var:kehillah_lib_rowc_$G$ }",
+        # 2026-12-23: the spine's binding and standing, stored. The GUI read the script values
+        # thirteen times a frame for every visible book, some 5,500 checks each.
+        "\t\tif = { limit = { exists = var:kehillah_lib_shown_tier_$F$ } remove_variable = kehillah_lib_shown_tier_$F$ }",
+        "\t\tset_variable = { name = kehillah_lib_shown_tier_$F$ value = kehillah_lib_spine_tier_$F$ }",
+        "\t\tif = { limit = { exists = var:kehillah_lib_shown_standing_$F$ } remove_variable = kehillah_lib_shown_standing_$F$ }",
+        "\t\tset_variable = { name = kehillah_lib_shown_standing_$F$ value = kehillah_lib_standing_$F$ }",
         "\t}",
         "}",
     ]

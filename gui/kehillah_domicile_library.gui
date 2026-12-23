@@ -1568,6 +1568,8 @@ types KehillahLibrary
 	# 2026-11-08: one book spine on the shelf. The block sets its width (by
 	# binding tier) and the strip it draws from; the frame picks the colour.
 	# Hovering lifts the book; ribbons mark what you have mastered (kehillah_lib_ribbons).
+	# 2026-12-23: its binding and standing are variables the shelf layout stores on the reader
+	# (kehillah_lib_shown_tier_, kehillah_lib_shown_standing_), not script values run every frame.
 	type kehillah_lib_spine = button {
 		block "spine_size" {}
 		onclick = "[GetVariableSystem.Clear( 'kehillah_lib_parent_corpus' )]"
@@ -1586,7 +1588,7 @@ types KehillahLibrary
 			state = { name = kehillah_spine_lift position = { 0 0 } duration = 0.08 using = Animation_Curve_Default }
 			state = { name = kehillah_spine_drop position = { 0 6 } duration = 0.08 using = Animation_Curve_Default }
 			icon = {
-				visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)3' )]"
+				visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)3' )]"
 				parentanchor = hcenter|vcenter
 				widgetanchor = hcenter|vcenter
 				position = { 0 0 }
@@ -1597,7 +1599,7 @@ types KehillahLibrary
 				alwaystransparent = yes
 			}
 			icon = {
-				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)4' )]"
+				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)4' )]"
 				parentanchor = hcenter|vcenter
 				widgetanchor = hcenter|vcenter
 				size = { 9 14 }
@@ -1623,14 +1625,14 @@ types KehillahLibrary
 			### your rite bans or rejects (standing 1 or 0) is darkened, bound shut with
 			### two red cords and sealed with a warning mark.
 			icon = {
-				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ), '(CFixedPoint)2' )]"
+				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_standing_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)2' )]"
 				size = { 100% 100% }
 				texture = "gfx/interface/colors/black.dds"
 				alpha = 0.45
 				alwaystransparent = yes
 			}
 			icon = {
-				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ), '(CFixedPoint)2' )]"
+				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_standing_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)2' )]"
 				parentanchor = top|hcenter
 				widgetanchor = top|hcenter
 				position = { 0 14 }
@@ -1639,7 +1641,7 @@ types KehillahLibrary
 				alwaystransparent = yes
 			}
 			icon = {
-				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ), '(CFixedPoint)2' )]"
+				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_standing_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)2' )]"
 				parentanchor = bottom|hcenter
 				widgetanchor = bottom|hcenter
 				position = { 0 -14 }
@@ -1648,7 +1650,7 @@ types KehillahLibrary
 				alwaystransparent = yes
 			}
 			icon = {
-				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ), '(CFixedPoint)2' )]"
+				visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_standing_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)2' )]"
 				parentanchor = hcenter|vcenter
 				widgetanchor = hcenter|vcenter
 				size = { 14 14 }
@@ -2099,31 +2101,31 @@ types KehillahLibrary
 		ignoreinvisible = yes
 		block "item_visible" {}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 18 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)1' )]" }
+			blockoverride "spine_size" { size = { 18 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)1' )]" }
 			blockoverride "spine_art" { size = { 18 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t1.dds" framesize = { 18 100 } } blockoverride "spine_halo" { size = { 38 120 } }
 		}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 12 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)2' )]" }
+			blockoverride "spine_size" { size = { 12 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)2' )]" }
 			blockoverride "spine_art" { size = { 12 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t2.dds" framesize = { 12 100 } } blockoverride "spine_halo" { size = { 32 120 } }
 		}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 18 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)3' )]" }
+			blockoverride "spine_size" { size = { 18 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)3' )]" }
 			blockoverride "spine_art" { size = { 18 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t3.dds" framesize = { 18 100 } } blockoverride "spine_halo" { size = { 38 120 } }
 		}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 22 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)4' )]" }
+			blockoverride "spine_size" { size = { 22 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)4' )]" }
 			blockoverride "spine_art" { size = { 22 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t4.dds" framesize = { 22 100 } } blockoverride "spine_halo" { size = { 42 120 } }
 		}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 28 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)5' )]" }
+			blockoverride "spine_size" { size = { 28 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)5' )]" }
 			blockoverride "spine_art" { size = { 28 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t5.dds" framesize = { 28 100 } } blockoverride "spine_halo" { size = { 48 120 } }
 		}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 32 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)6' )]" }
+			blockoverride "spine_size" { size = { 32 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)6' )]" }
 			blockoverride "spine_art" { size = { 32 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t6.dds" framesize = { 32 100 } } blockoverride "spine_halo" { size = { 52 120 } }
 		}
 		kehillah_lib_spine = {
-			blockoverride "spine_size" { size = { 38 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_spine_tier_', Scope.GetFlagName ) ), '(CFixedPoint)7' )]" }
+			blockoverride "spine_size" { size = { 38 106 } visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_lib_view_reader' ).Char.MakeScope.Var( Concatenate( 'kehillah_lib_shown_tier_', Scope.GetFlagName ) ).GetValue, '(CFixedPoint)7' )]" }
 			blockoverride "spine_art" { size = { 38 100 } texture = "gfx/interface/icons/kehillah_library/kehillah_spine_t7.dds" framesize = { 38 100 } } blockoverride "spine_halo" { size = { 58 120 } }
 		}
 	}
