@@ -5,8 +5,9 @@
 
 Use a save you can throw away, as a Kehillah leader. The least certain checks come first.
 
-1. **The decision window.** Open Deliver a Sermon. "I will preach" and "My Dayyan will preach" are listed, each only if that
-   person may preach. Choose the Dayyan, and the subject event must show the Dayyan.
+1. **Who preaches.** Take Deliver a Sermon. If you and your Dayyan may both preach, "Who Will Preach?" opens with both
+   portraits, and each option shows Diplomacy and levels of study. Choose the Dayyan, and the subject event must show the
+   Dayyan. If only one of you may preach, the subject opens at once.
 2. **The chances.** Run `event kehillah_sermon_debug.3`. In `debug.log`, each "SERMON 3" line must match the figures it expects.
 3. **Starting learning.** Run `event kehillah_sermon_debug.1` on a few leaders and note the levels. This decides the tuning.
 4. **The subject tooltips.** Hover over each option. Three outcomes, with chances that add up to 100, the groups of readings, the

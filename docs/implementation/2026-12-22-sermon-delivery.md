@@ -7,7 +7,7 @@ sermon files. **Not live-tested.** Checks: [the checklist](../testing/2026-12-22
 
 | What | Where |
 |---|---|
-| Who preaches | the option list in `kehillah_deliver_sermon_decision` |
+| Who preaches, where both may | `kehillah_sermon.0003` |
 | The subject | `kehillah_sermon.0001`; `.0010` for a maggid |
 | The roll and the books quoted | hidden `kehillah_sermon.0005` |
 | The result | `kehillah_sermon.0007`; when they are moved, a scene, `.0020` to `.0023` |
@@ -20,8 +20,9 @@ three variables, so they cannot disagree.
 
 ## Departures from the specification
 
-- **The decision window does not show each preacher's learning.** It would add up over a hundred values every frame. The
-  subject event shows it.
+- **Who preaches is an event, not a list in the decision window** (2026-12-23, Daniel, after seeing the list in the game). It
+  shows both portraits, and each one's Diplomacy and total levels of study. It is skipped when only one of them may preach, so
+  a sermon is two events, or three when there is a choice.
 - **A new inspiration** other than from hidden things uses the general search, which needs a book known to depth 2. A preacher
   without one gains nothing from that 25%.
 - **What works against the preacher** (a shy preacher, a ban, the difficulty of hidden things) is listed under "the sermon
@@ -31,7 +32,7 @@ three variables, so they cannot disagree.
 
 ## Removed
 
-The events for who preaches, the texts and the delivery (`.0002` to `.0004`), the Diplomacy duel, the bonus for a commentary,
+The events for who preaches, the texts and the delivery (`.0002`, `.0004`, and the old `.0003`), the Diplomacy duel, the bonus for a commentary,
 and the reward read from one part of Scripture. A save made with one of those events open loses that sermon.
 
 ## Not known yet

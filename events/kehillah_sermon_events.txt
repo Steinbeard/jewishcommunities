@@ -5,10 +5,57 @@
 # docs/spec/2026-12-22-sermon-delivery.md. The decisions check who may
 # preach and the cadence; the state lives on the holder
 # (common/scripted_effects/kehillah_sermon_effects.txt).
+#   .0003 who preaches, where both may
 #   .0001 the subject (.0010 a maggid's)   .0005 hidden: the roll
 #   .0007 how it went                      .0020-.0023 how it went, when the congregation is moved
 #   .0008, .0009 hidden: a new inspiration
 # =====================================================================
+
+# ---------------------------------------------------------------------
+# .0003 -- who preaches: the leader or his Dayyan, where both may (2026-12-23, Daniel: an event, not
+# the decision's window). Root: the Kehillah leader.
+# ---------------------------------------------------------------------
+kehillah_sermon.0003 = {
+	type = character_event
+	title = kehillah_sermon.0003.t
+	desc = kehillah_sermon.0003.desc
+	theme = learning
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kehillah_sermon_dayyan
+		animation = personality_rational
+	}
+	trigger = { kehillah_sermon_both_can_preach_trigger = yes }
+
+	# Each one's learning, added up once for the tooltips.
+	immediate = {
+		cp:councillor_court_chaplain = { save_scope_as = kehillah_sermon_dayyan }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_self_learning value = kehillah_sermon_learning_all_value }
+			set_variable = { name = kehillah_sermon_dayyan_learning value = scope:kehillah_sermon_dayyan.kehillah_sermon_learning_all_value }
+		}
+	}
+
+	option = {
+		name = kehillah_sermon.0003.self
+		custom_tooltip = kehillah_sermon.0003.self.tt
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_preacher value = root }
+			trigger_event = kehillah_sermon.0001
+		}
+	}
+	option = {
+		name = kehillah_sermon.0003.dayyan
+		custom_tooltip = kehillah_sermon.0003.dayyan.tt
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_preacher value = scope:kehillah_sermon_dayyan }
+			trigger_event = kehillah_sermon.0001
+		}
+	}
+}
 
 # ---------------------------------------------------------------------
 # .0001 -- a community's sermon: the subject. Choosing one gives the sermon.

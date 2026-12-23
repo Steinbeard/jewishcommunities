@@ -4,6 +4,9 @@
 rules** in the [ways of reading addendum](2026-12-20-ways-of-reading-addendum.md), sections 5 and 12: that only Midrash
 counts in a Rabbanite sermon, and that a sermon draws on Scripture only.
 
+**2026-12-23 (Daniel):** who preaches is an event of its own again, shown only when both may preach. The option list in the
+decision window, in section 1, is withdrawn.
+
 # Sermons: two events, drawing on everything you know
 
 ## The problem

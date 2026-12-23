@@ -13,7 +13,8 @@
 #                                 guest / appeal (a maggid)
 #   var:kehillah_sermon_result    flag:moved / listens / flat
 #   var:kehillah_sermon_cited_1/2 the books he quoted
-# Flow: the decision (who preaches) -> kehillah_sermon.0001 (or .0010 for a maggid), the subject ->
+# Flow: the decision -> kehillah_sermon.0003, who preaches, where both may -> .0001 (or .0010 for a
+# maggid), the subject ->
 # the hidden kehillah_sermon.0005, which rolls -> kehillah_sermon.0007, how it went, or, when the
 # congregation is moved, one of the scenes .0020-.0023. The AI sees no event.
 # =====================================================================
@@ -22,6 +23,8 @@
 kehillah_sermon_clear_effect = {
 	remove_variable = kehillah_sermon_preacher
 	remove_variable = kehillah_sermon_title
+	remove_variable = kehillah_sermon_self_learning
+	remove_variable = kehillah_sermon_dayyan_learning
 	remove_variable = kehillah_sermon_topic
 	remove_variable = kehillah_sermon_result
 	remove_variable = kehillah_sermon_variant
@@ -55,28 +58,36 @@ kehillah_sermon_clear_topic_effect = {
 	remove_variable = kehillah_sermon_$T$_triple
 }
 
-# Scope: a Kehillah leader (Deliver a Sermon). The decision's window says who preaches; whoever may
-# not is passed over.
+# Scope: a Kehillah leader (Deliver a Sermon). Where both he and his Dayyan may preach, a player is
+# asked which (kehillah_sermon.0003), and the AI takes whoever speaks and knows more.
 kehillah_sermon_begin_effect = {
 	kehillah_sermon_clear_effect = yes
 	set_variable = { name = kehillah_sermon_title value = primary_title }
 	if = {
-		limit = {
-			exists = cp:councillor_court_chaplain
-			cp:councillor_court_chaplain = { kehillah_sermon_preacher_trigger = yes }
-			OR = {
-				scope:kehillah_sermon_by_dayyan ?= yes
-				NOT = { kehillah_sermon_preacher_trigger = yes }
+		limit = { kehillah_sermon_both_can_preach_trigger = yes }
+		if = {
+			limit = { is_ai = yes }
+			set_variable = { name = kehillah_sermon_preacher value = this }
+			if = {
+				limit = { cp:councillor_court_chaplain.kehillah_sermon_ai_fitness_value > kehillah_sermon_ai_fitness_value }
+				set_variable = { name = kehillah_sermon_preacher value = cp:councillor_court_chaplain }
 			}
+			kehillah_sermon_ai_effect = yes
 		}
-		set_variable = { name = kehillah_sermon_preacher value = cp:councillor_court_chaplain }
+		else = { trigger_event = kehillah_sermon.0003 }
 	}
-	else = { set_variable = { name = kehillah_sermon_preacher value = this } }
-	if = {
-		limit = { is_ai = yes }
-		kehillah_sermon_ai_effect = yes
+	else = {
+		set_variable = { name = kehillah_sermon_preacher value = this }
+		if = {
+			limit = { NOT = { kehillah_sermon_preacher_trigger = yes } }
+			set_variable = { name = kehillah_sermon_preacher value = cp:councillor_court_chaplain }
+		}
+		if = {
+			limit = { is_ai = yes }
+			kehillah_sermon_ai_effect = yes
+		}
+		else = { trigger_event = kehillah_sermon.0001 }
 	}
-	else = { trigger_event = kehillah_sermon.0001 }
 }
 
 # Scope: a maggid (Preach as a Maggid). The community of the county he is in.
