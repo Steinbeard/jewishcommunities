@@ -4,7 +4,7 @@
 # portrait ... clicking could open your library"; second pass: keep the
 # owner's portrait and show the book beside it like a character target;
 # third: open the library being studied, and list the factors).
-# GENERATED from the vanilla 1.20 widget by scripts/kehillah_make_scheme_widget.py:
+# GENERATED from the vanilla 1.21.2 widget by scripts/kehillah_make_scheme_widget.py:
 # a copy of vanilla's widget_own_scheme_item with three changes tagged "Jewish
 # Communities 2026-11-15": the header names the book, a book portrait sits
 # beside the owner's, and the success row's hover lists the mastery factors.
@@ -92,6 +92,7 @@ types IntrigueWindow
 
 		vbox = {
 			set_parent_size_to_minimum = yes
+			spacing = 4
 
 			background = {
 				using = Background_Area
@@ -180,6 +181,7 @@ types IntrigueWindow
 						texture = "gfx/interface/icons/inspirations/book_inspiration.dds"
 						tooltip = "kehillah_spark_scheme_writing_tt"
 					}
+
 
 					icon = {
 						visible = "[Scheme.IsExposed]"
@@ -363,9 +365,9 @@ types IntrigueWindow
 								icon = {
 										parentanchor = center
 										size = { 70 70 }
-									texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
-									framesize = { 128 128 }
-									frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_sefer_portrait_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ) )]"
+										texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+										framesize = { 128 128 }
+										frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_sefer_portrait_', GetPlayer.MakeScope.Var( 'kehillah_study_current_work' ).GetFlagName ) ) )]"
 									alwaystransparent = yes
 								}
 							}
@@ -674,12 +676,6 @@ types IntrigueWindow
 								expand = {}
 							}
 
-							text_multi = {
-								visible = "[And( Scheme.HasTaskContract, InDebugMode )]"
-								layoutpolicy_horizontal = expanding
-								raw_text= "#D Contract: [Scheme.GetTaskContract.GetNameNoTooltip]#!"
-							}
-
 							expand = {}
 
 							hbox = {
@@ -697,11 +693,11 @@ types IntrigueWindow
 
 			spacer = {
 				visible = "[IsDataModelEmpty(Scheme.GetModifiers)]"
-				size = { 0 10 }
+				size = { 0 6 }
 			}
 
 			hbox = {
-				visible = "[Not( IsDataModelEmpty(Scheme.GetModifiers))]"
+				visible = "[Not( IsDataModelEmpty(Scheme.GetModifiers) )]"
 				layoutpolicy_horizontal = expanding
 				margin_bottom = 5
 				margin_left = 10
@@ -763,6 +759,52 @@ types IntrigueWindow
 					}
 
 					expand = {}
+				}
+			}
+
+			button_standard = {
+				name = "open_push_for_advantages"
+				visible = "[And( Not(SchemeItem.GetScheme.GetSchemeType.IsBasic), Scheme.GetTaskContract.GetType.HasGroup( 'merchant_trade_opportunity_group' ) )]"
+				enabled = "[Not( SchemeItem.GetScheme.GetOwner.MakeScope.HasFlag('push_for_advantage_cooldown') )]"
+				size = { 490 44 }
+
+				onclick = "[PostCommand( SchemeItem.TriggerPushForAdvantages )]"
+
+				tooltip = "SCHEME_WINDOW_OPEN_PUSH_FOR_ADVANTAGES_TT"
+
+				icon = {
+					parentanchor = vcenter
+					position = { 2 0 }
+					size = { 98 56 }
+					texture = "gfx/interface/window_scheme/scheme_push_illustration.dds"
+					alpha = 0.6
+					scale = 0.7
+
+					modify_texture = {
+						texture = "gfx/interface/component_masks/mask_fade_horizontal_extended.dds"
+						blend_mode = alphamultiply
+					}
+				}
+
+				icon = {
+					parentanchor = center
+					size = { 99.3% 40 }
+
+					texture = "gfx/interface/component_tiles/tile_vignette_3px.dds"
+					spriteType = Corneredtiled
+					spriteborder = { 5 5 }
+				}
+
+				hbox = {
+					datacontext = "[SchemeItem.GetScheme]"
+					layoutpolicy_horizontal = expanding
+
+					text_single = {
+						alwaystransparent = yes
+						text = "SCHEME_WINDOW_PUSH_FOR_ADVANTAGES_TT"
+						align = left|nobaseline
+						max_width = 480
+					}
 				}
 			}
 

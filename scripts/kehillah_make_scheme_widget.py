@@ -183,6 +183,11 @@ icon = {
 """
     body = body.replace(old, new + "\n" + tabs(sparks, 5))
 
+    # 2026-11-24: the portrait slot matches the book slot beside it (vanilla: 110 120).
+    slot = (T * 5 + 'name = "scheme_target_portrait_and_countermeasure"\n' + T * 5 + "size = { %s }\n")
+    assert body.count(slot % "110 120") == 1
+    body = body.replace(slot % "110 120", slot % "100 150")
+
     # b) the book, as a second portrait-style slot beside the owner's portrait
     marker = (T * 4 + "vbox  = {\n" + T * 5 + "layoutpolicy_horizontal = expanding\n" +
               T * 5 + "layoutpolicy_vertical = expanding\n\n" + T * 5 + "widget = {\n" +
@@ -234,7 +239,7 @@ widget = {
 	}
 }
 
-""".replace("STUDY", STUDY).replace("FLAG", FLAG)
+""".replace("[STUDY]", f"[{STUDY}]").replace("FLAG", FLAG)
     body = body.replace(marker, tabs(book, 4) + marker)
 
     # c) the success-chance row: for the study scheme, the Beit Midrash's own
@@ -264,7 +269,12 @@ widget = {
     with_study_agents = (
         "Or( " + agents + ", SchemeItem.GetScheme.MakeScope.Var( 'kehillah_is_study_scheme' ).IsSet )"
     )
-    body = body[:member_section_start] + body[member_section_start:].replace(agents, with_study_agents)
+    members = body[member_section_start:]
+    assert members.count(agents) >= 1
+    note = "# 2026-12-16: the study scheme is basic but has agent slots.\n"
+    first = members.index(T * 4 + "visible = ")
+    members = members[:first] + T * 4 + note + members[first:]
+    body = body[:member_section_start] + members.replace(agents, with_study_agents)
 
     header = """##########################################################################
 # THE SCHEME PANEL'S ENTRY FOR "STUDYING TORAH" (2026-11-15, Daniel: "include
@@ -272,7 +282,7 @@ widget = {
 # portrait ... clicking could open your library"; second pass: keep the
 # owner's portrait and show the book beside it like a character target;
 # third: open the library being studied, and list the factors).
-# GENERATED from the vanilla 1.20 widget by scripts/kehillah_make_scheme_widget.py:
+# GENERATED from the vanilla 1.21.2 widget by scripts/kehillah_make_scheme_widget.py:
 # a copy of vanilla's widget_own_scheme_item with three changes tagged "Jewish
 # Communities 2026-11-15": the header names the book, a book portrait sits
 # beside the owner's, and the success row's hover lists the mastery factors.

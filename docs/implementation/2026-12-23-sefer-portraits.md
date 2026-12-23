@@ -22,3 +22,10 @@ Daniel requested more visual variety than the vanilla chronicle icon shown for e
 - The generated mapping covered all 219 catalog keys and reproduced the same output on repeat generation.
 - xTiger before and after: 0 fatal, 1,357 errors, 3,478 warnings, 37 untidy, 97 tips (existing CK3/version diagnostics; no new findings). A generated-file encoding warning was fixed by writing the script values with a UTF-8 BOM.
 - Live checklist: restart CK3; study Bavli Nezikin and another order, check that the target portraits differ; hover either and verify the work card shows the same manuscript; open the Ledger and inspect Torah, Samaritan Torah, and Orit where available. Check an authored work and verify the book's identity is unaffected by mastery or rite standing. Check long titles and condition/header buttons for clipping.
+
+## Addendum 2026-12-23: the panel moved to CK3 1.21
+
+- `gui/kehillah_scheme_widget.gui` was still a copy of 1.20's `widget_own_scheme_item`. It is now generated from 1.21.2's, which adds the Push for Advantages button on merchant trade schemes, tightens the spacing and drops a debug-only contract line. A line-by-line comparison against vanilla found the same set of our additions before and after.
+- `scripts/kehillah_make_scheme_widget.py` now reproduces the file exactly. It used to garble the "Sefer" label under the book, and it did not know the 100 by 150 portrait slot of 2026-11-24, which had been edited by hand. After a CK3 update, rerun it: `python scripts/kehillah_make_scheme_widget.py "<game>/gui/window_intrigue.gui" gui/kehillah_scheme_widget.gui`. `kehillah_scheme_widget_sparks.py` is no longer needed; the generator covers it.
+- xTiger adds two warnings, `HasGroup` and `TriggerPushForAdvantages`: 1.21 functions in vanilla's own button that the 1.20 linter does not know.
+- Live checklist: a merchant's trade scheme shows Push for Advantages and it opens; the Studying Torah and writing schemes look as before.

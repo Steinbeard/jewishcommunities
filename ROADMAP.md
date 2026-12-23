@@ -1,5 +1,7 @@
 # Roadmap
 
+**Scheme panel moved to CK3 1.21 2026-12-23, Daniel's request.** Built, no new xTiger errors, not live-tested: our copy of the scheme panel was still 1.20's, so it hid vanilla's Push for Advantages button on merchant trade schemes. It is now rebuilt from 1.21.2 with every addition of ours kept. To check live: the button on a merchant's trade scheme, and the Studying Torah panel unchanged. [Note](docs/implementation/2026-12-23-sefer-portraits.md#addendum-2026-12-23-the-panel-moved-to-ck3-121).
+
 **Sefarim portraits 2026-12-23, Daniel's request.** Built in the shared worktree, xTiger baseline unchanged and 70px art checked, live rendering pending: 36 painted manuscript portraits mapped across 219 works, with dedicated Torah, Samaritan Torah, and Orit forms and stable variants for the other manuscript families. The study-scheme target, shared work cards, and individual book rows use the same art; shelf spines and book mechanics are unchanged. [Build record and checklist](docs/implementation/2026-12-23-sefer-portraits.md).
 
 **Taking communal money 2026-12-23, Daniel's request.** Built, not live-tested: Withdraw Gold (the arrow beside the Treasury) no longer asks a Kehillah leader for vanilla's 750 Prestige. It costs 250 Piety and a major Stability penalty instead. The amount, the two-year wait and every other government are vanilla. Override: `common/decisions/dlc_decisions/tgp/zz_kehillah_treasury_withdrawal_override.txt`. To check live: the arrow is lit with 150 in the Treasury, and the decision lists both losses.
