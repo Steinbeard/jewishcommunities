@@ -1,5 +1,7 @@
 # Roadmap
 
+**Taking communal money 2026-12-23, Daniel's request.** Built, not live-tested: Withdraw Gold (the arrow beside the Treasury) no longer asks a Kehillah leader for vanilla's 750 Prestige. It costs 250 Piety and a major Stability penalty instead. The amount, the two-year wait and every other government are vanilla. Override: `common/decisions/dlc_decisions/tgp/zz_kehillah_treasury_withdrawal_override.txt`. To check live: the arrow is lit with 150 in the Treasury, and the decision lists both losses.
+
 **Decision art and the Ben David icon 2026-12-23, Daniel's request.** Built, xTiger-clean, not live-tested: fifteen paintings, in a European and a MENA set, now illustrate 26 decisions, chosen by where the community lives. Ben David has a Lion of Judah icon. [Note and live checks](docs/implementation/2026-12-23-decision-art-prompts.md#built-2026-12-23).
 
 **Script values shrunk 2026-12-23, Daniel's request.** Built, xTiger-clean, live-tested: script values went from 37 MB to 24 MB, so a debug game freezes about 28 seconds instead of 54 when one of those files is saved. No number changes in play. What was shared, how, and what is left: [script value size](docs/implementation/2026-12-23-script-value-size.md).

@@ -1,0 +1,206 @@
+﻿# =====================================================================
+# Overrides vanilla's extract_gold_from_treasury (common/decisions/
+# dlc_decisions/tgp/tgp_china_decisions.txt), the Withdraw Gold arrow in
+# the top bar. Vanilla charges any ruler without legitimacy 750 Prestige.
+# A Kehillah leader who takes communal money instead loses Piety and the
+# community loses Stability (Daniel, 2026-12-23). Everything is vanilla
+# except the parts marked "JEWISH COMMUNITIES MOD"; other governments are
+# unchanged. Same folder and a later name, so this copy loads last.
+# Re-copy after a game update.
+# =====================================================================
+
+extract_gold_from_treasury = {
+	picture = {
+		trigger = {
+			culture = {
+				has_graphical_east_asia_culture_group_trigger = yes
+			}
+		}
+		reference = "gfx/interface/illustrations/decisions/tgp_scholars.dds"
+	}
+	picture = {
+		trigger = {
+			religion = religion:christianity_religion
+		}
+		reference = "gfx/interface/illustrations/decisions/decision_spend_money.dds"
+	}
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/fp3_decision_tax_collector.dds"
+	}
+
+	desc = extract_gold_from_treasury_desc
+	decision_group_type = admin
+	selection_tooltip = extract_gold_from_treasury_tooltip
+	sort_order = 110
+
+	cooldown = { years = 2 }
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 12
+		empire = 12
+		hegemony = 12
+	}
+
+	is_shown = {
+		has_treasury = yes
+		OR = {
+			AND = { # Independent non-Christian rulers
+				is_independent_ruler = yes
+				NOT = { government_has_flag = government_is_ecclesiastical }
+			}
+			tgp_is_any_minister = yes # Ministers of China
+			AND = { # Christian rulers during the SO/FU phases
+				government_has_flag = government_is_ecclesiastical
+				any_character_situation = {
+					situation_type = the_christian_church
+				}
+				top_participant_group:the_christian_church ?= { has_participant_group_parameter = the_christian_church_withdraw_funds_from_treasury_decision }
+			}
+		}
+		is_playable_character = yes
+	}
+
+	is_valid_showing_failures_only = {
+		treasury >= medium_treasury_value
+		trigger_if = {
+			limit = {
+				is_valid_for_legitimacy_change = yes
+			}
+			legitimacy_level > 0
+		}
+	}
+
+	effect = {
+		remove_short_term_treasury = medium_treasury_value
+		add_short_term_gold = medium_treasury_value
+
+		### JEWISH COMMUNITIES MOD: a Kehillah leader pays in Piety and Stability.
+		if = {
+			limit = { government_has_flag = government_is_kehillah }
+			add_piety = major_piety_loss
+			# -31 to -60 reads as "Major penalty" (kehillah_pillar_change_effects.txt).
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = -50 }
+		}
+		### END JEWISH COMMUNITIES MOD (the next line is "if" in vanilla)
+		else_if = {
+			limit = {
+				top_participant_group:the_christian_church ?= {
+					has_participant_group_parameter = the_christian_church_withdraw_funds_from_treasury_decision
+				}
+			}
+			add_piety = major_piety_loss
+			add_character_modifier = {
+				modifier = pam_dipped_into_treasury_modifier
+				years = 3
+			}
+			pam_the_christian_church_clergy_withdrew_funds_from_treasury_catalyst_effect = yes
+		}
+		else_if = {
+			limit = {
+				is_valid_for_legitimacy_change = yes
+			}
+
+			add_legitimacy = {
+				value = major_legitimacy_loss
+				min = {
+					value = medium_treasury_value
+					multiply = -0.5
+				}
+			}
+			add_character_modifier = {
+				modifier = tgp_dipped_into_treasury_modifier
+				years = 3
+			}
+		}
+		else_if = {
+			limit = {
+				tgp_is_any_minister = yes
+			}
+			add_character_modifier = {
+				modifier = tgp_minister_dipped_into_treasury_modifier
+				years = 3
+			}
+		}
+
+		if = {
+			limit = {
+				top_liege.primary_title = title:h_china
+			}
+			tgp_activate_catalyst_against_hegemon_effect = {
+				HEGEMON = root.top_liege
+				CATALYST = catalyst_dipped_into_treasury
+			}
+		}
+	}
+
+	cost = {
+		influence = {
+			value = 0
+			if = {
+				limit = {
+					is_valid_for_legitimacy_change = no
+					government_has_flag = government_has_influence
+					NOT = {
+						top_participant_group:the_christian_church ?= {
+							has_participant_group_parameter = the_christian_church_withdraw_funds_from_treasury_decision
+						}
+					}
+				}
+				add = massive_influence_value
+			}
+		}
+		piety = {
+			value = 0
+			if = {
+				limit = {
+					is_valid_for_legitimacy_change = no
+					government_has_flag = government_is_ecclesiastical
+					NOT = {
+						top_participant_group:the_christian_church ?= {
+							has_participant_group_parameter = the_christian_church_withdraw_funds_from_treasury_decision
+						}
+					}
+				}
+				add = massive_piety_value
+			}
+		}
+		prestige = {
+			value = 0
+			if = {
+				limit = {
+					is_valid_for_legitimacy_change = no
+					NOR = {
+						government_has_flag = government_is_ecclesiastical
+						government_has_flag = government_has_influence
+						### JEWISH COMMUNITIES MOD: no 750 Prestige fee; see the effect.
+						government_has_flag = government_is_kehillah
+					}
+				}
+				add = massive_prestige_value
+			}
+		}
+	}
+
+	ai_potential = {
+		OR = {
+			gold < 0
+			AND = {
+				top_liege = this
+				gold < massive_gold_value
+				ai_greed > high_positive_ai_value
+			}
+		}
+		# Don't do it if this when at low legitimacy, as the top ruler
+		OR = {
+			top_liege != this
+			legitimacy_level > 1
+		}
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
