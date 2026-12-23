@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** rounds 1 and 2 generated and reviewed 2026-12-23; **three European images to make, see [Round 3](#round-3-2026-12-23-two-regional-sets)**; nothing wired yet. Follows the decision list split of the same date (see ROADMAP).
+**Status:** rounds 1 and 2 generated and reviewed 2026-12-23; **six images to make, three European and three MENA, see [Round 3](#round-3-2026-12-23-two-regional-sets)**; nothing wired yet. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -149,24 +149,24 @@ Instructions for Codex:
 
 ## Round 3, 2026-12-23: two regional sets
 
-Daniel's decision: a **European** and a **MENA** version, chosen by where the community lives. Spain counts as MENA for now. No separate Sephardi set. Three European scenes are redone so that set is not all brown and gold.
+Daniel's decision: a **European** and a **MENA** version, chosen by where the community lives. Spain counts as MENA for now. No separate Sephardi set. Three European scenes are redone so that set is not all brown and gold, and three MENA scenes are added where the only picture looked European.
 
 | Scene | European set | MENA set |
 |---|---|---|
-| Sermon | `sermon` | `sermon` |
+| Sermon | `sermon` | **`sermon_mena`, new** |
 | Bet Din | `bet_din` | `bet_din_v2` |
 | Tzedakah | **`tzedakah_europe`, new** | `tzedakah` |
 | Study hall | **`study_hall_europe`, new** | `study_hall_v2` |
 | Scribe | **`scribe_europe`, new** | `scribe_v2` |
-| Settlers | `settlers_v2` | `settlers` |
-| Quarter at dusk | `quarter_dusk` | `quarter_dusk` |
+| Settlers | `settlers_v2` | **`settlers_mena`, new** |
+| Quarter in danger | `quarter_dusk` | **`quarter_mena`, new** |
 | Jerusalem | `jerusalem` | `jerusalem` |
 
 Names are short for `kehillah_decision_<name>.png`.
 
-Instructions for Codex: generate only the three images below, from scratch, with the **Round 2 style block** and the Round 2 rules. Save each as `scripts/decision_art_sources/kehillah_decision_<name>_raw.png` and the 1100x440 `kehillah_decision_<name>.png`. Then replace `contact_sheet.png` with two columns, the European set and the MENA set, in the table's order. Do not convert, wire or commit anything.
+Instructions for Codex: generate only the six images below (three European, three MENA), from scratch. If the European ones already exist from an earlier run, keep them and make only the MENA ones. Work with the **Round 2 style block** and the Round 2 rules. Save each as `scripts/decision_art_sources/kehillah_decision_<name>_raw.png` and the 1100x440 `kehillah_decision_<name>.png`. Then replace `contact_sheet.png` with two columns, the European set and the MENA set, in the table's order. Do not convert, wire or commit anything.
 
-Add to the avoid list for these three: diamond-paned glass windows, clotheslines, rows of matching book spines. Windows are small openings with wooden shutters.
+Add to the avoid list for the three European images: diamond-paned glass windows, clotheslines, rows of matching book spines. Windows are small openings with wooden shutters.
 
 ### `kehillah_decision_tzedakah_europe`
 
@@ -179,3 +179,15 @@ Add to the avoid list for these three: diamond-paned glass windows, clotheslines
 ### `kehillah_decision_scribe_europe`
 
 > A Jewish author and winegrower at work in 11th-century Champagne on a clear autumn morning. In the upper left, a stocky man of about forty-five with a short chestnut beard, a plain grey cap and a deep blue tunic sits at a sloped writing desk in front of a wide open window, a quill in one hand and the other hand holding a parchment sheet flat. He looks up from the page, half smiling, as if the right word has just come. Outside, rows of yellow and copper vines run down to a small town under a crisp blue sky. On the sill are an ink horn, a bunch of dark grapes and a small knife. Beside him, a wooden rack holds two rolled parchments. The sheet has faint horizontal ruled lines and soft, unreadable rows of ink. Clean, cool sunlight; pale plaster walls.
+
+### `kehillah_decision_sermon_mena`
+
+> A sermon in an 11th-century synagogue in Fustat, Egypt, on a bright morning. In the upper left, a tall, dark-skinned preacher of about sixty with a trimmed white beard, in a cream robe and a pale green turban, stands on a raised platform of carved, honey-colored wood and leans on its rail with both hands, speaking quietly as if telling a secret. Below him the congregation sits on patterned reed mats, seen from behind and in profile, in white, turquoise, lemon yellow, plum and indigo; one man laughs, another wipes his eyes, a small girl looks back at the viewer. Slim white marble columns, striped stone arches and a wooden upper gallery where women in colored veils lean over to listen. Clear shafts of white sunlight fall from high windows. No lamps are lit.
+
+### `kehillah_decision_quarter_mena`
+
+> The Jewish quarter of an 11th-century North African city, in a tense hour at midday. A dust storm is coming, and the sky above the flat roofs is a strange, heavy yellow. On the left and center, a narrow lane of tall, pale plaster houses with small blue-green shutters leads to a thick, iron-studded wooden gate under a pointed arch. Two men, one in white and one in faded green, lean on the gate to close it, while a woman in a deep blue veil hurries two children inside and looks back over her shoulder. On a flat roof above, a man in rust orange shades his eyes and watches the road. No attackers, no violence and no bodies: the threat is only felt. The right side is a blank wall in cool shadow.
+
+### `kehillah_decision_settlers_mena`
+
+> Jewish families joining a caravan at the edge of the desert in the 11th century, just before sunrise. In the upper left, a broad-shouldered man in a sea-green robe and white turban leads a tall pale camel; on its back, in a simple wooden saddle seat hung with striped cloth in raspberry and white, a grandmother holds a laughing toddler. Behind them a young woman in a saffron veil walks beside a donkey loaded with rolled rugs and copper pots, and a grey-bearded man carries a cloth-wrapped scroll held close against his chest. More camels and families follow in a line. The sky runs from lavender to pale apricot, and the sand is cool blue-violet. A walled mud-brick town with palm trees is small in the distance. The right side opens onto low empty dunes. No carts or wheels.
