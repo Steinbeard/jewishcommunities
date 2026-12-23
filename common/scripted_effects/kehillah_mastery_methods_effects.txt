@@ -81,6 +81,19 @@ kehillah_reading_preview_methods_effect = {
 		set_variable = { name = kehillah_study_chavrusa value = var:kehillah_study_open_partner }
 	}
 	set_variable = { name = kehillah_reading_preview_read value = kehillah_study_next_course_chance }
+	set_variable = { name = kehillah_reading_preview_partner_read value = kehillah_study_course_partner_chance }
+	set_variable = {
+		name = kehillah_reading_preview_limit_read
+		value = {
+			value = var:kehillah_reading_preview_read
+			subtract = kehillah_reading_current_chance_g1
+			subtract = kehillah_reading_current_chance_g2
+			subtract = kehillah_reading_current_chance_g3
+			subtract = kehillah_reading_current_chance_g4
+			subtract = var:kehillah_reading_preview_partner_read
+			subtract = kehillah_study_yeshiva_applied_value
+		}
+	}
 	kehillah_reading_preview_one_method_effect = { METHOD = 1 NAME = midrash }
 	kehillah_reading_preview_one_method_effect = { METHOD = 2 NAME = pshat }
 	kehillah_reading_preview_one_method_effect = { METHOD = 4 NAME = esoteric }
@@ -128,6 +141,9 @@ kehillah_reading_preview_one_method_effect = {
 kehillah_reading_clear_preview_effect = {
 	remove_variable = kehillah_reading_preview_default
 	remove_variable = kehillah_reading_preview_read
+	remove_variable = kehillah_reading_preview_partner_read
+	remove_variable = kehillah_reading_preview_limit_read
+	remove_variable = kehillah_reading_preview_days
 	kehillah_reading_clear_one_preview_effect = { METHOD = 1 }
 	kehillah_reading_clear_one_preview_effect = { METHOD = 2 }
 	kehillah_reading_clear_one_preview_effect = { METHOD = 12 }
@@ -193,6 +209,38 @@ kehillah_reading_method_option_tt_effect = {
     }
     if = { limit = { kehillah_study_yeshiva_applied_value > 0 } custom_tooltip = KEHILLAH_STUDY_RESULT_FORECAST_YESHIVA }
     if = { limit = { NOT = { var:kehillah_reading_preview_limit_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_limit_$METHOD$ }
+}
+
+# The plain Read option (2026-12-22): what begins, the chance with the same four
+# groups, then what success and failure bring when the course ends.
+kehillah_reading_read_option_tt_effect = {
+	custom_tooltip = KEHILLAH_STUDY_READ_BEGIN
+	custom_tooltip = KEHILLAH_STUDY_READ_CHANCE
+	# An insight can make a book without reading tracks certain: nothing to break down.
+	if = {
+		limit = { kehillah_study_course_guaranteed = 0 }
+		custom_tooltip = kehillah_study_option_g1_read
+		custom_tooltip = kehillah_study_option_g2_read
+		if = { limit = { NOT = { kehillah_study_option_g3_read = 0 } } custom_tooltip = kehillah_study_option_g3_read }
+		if = { limit = { NOT = { kehillah_study_option_g4_read = 0 } } custom_tooltip = kehillah_study_option_g4_read }
+		if = {
+			limit = { var:kehillah_study_teacher_agent ?= { is_alive = yes } }
+			custom_tooltip = kehillah_study_option_assigned_teacher
+		}
+		if = {
+			limit = { exists = var:kehillah_study_open_partner }
+			custom_tooltip = kehillah_study_option_partner
+			if = { limit = { NOT = { var:kehillah_reading_preview_partner_read ?= 0 } } custom_tooltip = kehillah_reading_option_partner_read }
+		}
+		if = { limit = { kehillah_study_yeshiva_applied_value > 0 } custom_tooltip = KEHILLAH_STUDY_RESULT_FORECAST_YESHIVA }
+		if = { limit = { NOT = { var:kehillah_reading_preview_limit_read ?= 0 } } custom_tooltip = kehillah_reading_option_limit_read }
+	}
+	custom_tooltip = KEHILLAH_STUDY_READ_SUCCESS
+	if = {
+		limit = { kehillah_study_course_guaranteed = 0 }
+		if = { limit = { kehillah_current_first_read_trigger = yes } custom_tooltip = KEHILLAH_STUDY_READ_FAILURE }
+		else = { custom_tooltip = KEHILLAH_STUDY_READ_AGAIN_FAILURE }
+	}
 }
 
 # ---- 2026-12-10: authored books carry a reading (docs/spec/2026-12-10-reading-traditions.md) ----

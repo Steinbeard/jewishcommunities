@@ -111,3 +111,36 @@ aptitude and aid source descriptions for the current book without modifying it. 
 remain pending under the previously recorded process-ownership restriction. Verify nested
 breakdown expansion, long lists of commentaries, rite/personal-tenet access, named recorded
 sources, a zero-aid track, and different methods with different sources in the opening event.
+
+## The plain Read option and the opening title, 2026-12-22
+
+**Status:** Source implemented, xTiger and study tests clean; live rendering pending.
+
+Daniel asked for the Read option's tooltip to be reworked and the opening event to be named for
+the book and the course of study. This supersedes the option's former text (a success chance with
+no factors, rule sentences about tracks and mastery depth, and "First readings start 25% complete").
+
+The tooltip now says what begins and roughly how long it takes, then the chance with the same four
+groups as the reading options (You, This book, Going deeper, Help), then what success and failure
+bring. Failure on a first reading still pays `kehillah_learn_torah_xp_fail`, which was never shown.
+
+- **Factors:** `kehillah_study_option_g<1-4>_read`. A book with reading tracks reuses the copy for
+  the method its course rolls with; the 105 books without tracks have copies of their own.
+- **Duration:** `kehillah_reading_preview_days`, the scheme's phase duration less the first-Read
+  head start, to the nearest five days. Monthly progress and course events can still shorten it.
+- **Certain courses:** where an insight guarantees the result, the factors and failure are omitted.
+- **Links:** the book, its discipline, ways of reading, Learning, Piety, Spiritual Fulfillment.
+
+| Course | Event title |
+| --- | --- |
+| First reading of a core work | Fundamentals of Talmud Bavli: Nezikin |
+| Later course on a core work | Interpreting Talmud Bavli: Nezikin |
+| First reading of another work | Reading Iggeret Sherira Gaon |
+| Rereading another work | Rereading Iggeret Sherira Gaon |
+
+A later course on a core work has no reading until the player picks an option, so its title names
+none. The scheme panel keeps its own form, such as "(Iyyun II)", once one is chosen.
+
+Live checks: the book link's nested tooltip, the longest titles, and the number of days against the
+scheme panel. With the event open, `event kehillah_study_presentation_debug.3` logs the title, the
+days, and the chance beside the parts that should add up to it.

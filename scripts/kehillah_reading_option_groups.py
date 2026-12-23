@@ -61,6 +61,9 @@ def main():
         for part, label in labels.items():
             loc.append(f' kehillah_reading_option_{part}_{m}:0 "  {label}: '
                        f"[GetPlayer.MakeScope.Var('kehillah_reading_preview_{part}_{m}').GetValue|=+0]%\"")
+    for part in ("partner", "limit"):  # the plain Read option (2026-12-22)
+        loc.append(f' kehillah_reading_option_{part}_read:0 "  {labels[part]}: '
+                   f"[GetPlayer.MakeScope.Var('kehillah_reading_preview_{part}_read').GetValue|=+0]%\"")
     LOC.write_bytes(("﻿" + "\n".join(loc) + "\n").encode("utf-8"))
     print(f"{LOC.name}: {len(loc) - 2} keys")
 

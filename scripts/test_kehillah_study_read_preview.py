@@ -64,12 +64,34 @@ class ReadPreviewTests(unittest.TestCase):
     def test_read_has_explicit_tooltip_and_refund_wraps_the_actual_payment(self):
         text=(ROOT/"events/kehillah_study_torah_events.txt").read_text(encoding="utf-8-sig")
         read=text.split("name = kehillah_study_torah.0002.read",1)[1].split("name = kehillah_study_torah.0002.never_mind",1)[0]
-        self.assertIn("custom_tooltip = KEHILLAH_STUDY_READ_BEGIN",read)
-        self.assertIn("flavor = KEHILLAH_STUDY_READ_DETAILS",read)
+        self.assertIn("kehillah_reading_read_option_tt_effect = yes",read)
         cancel=text.split("name = kehillah_study_torah.0002.never_mind",1)[1].split("\n\tafter =",1)[0]
         self.assertIn("var:kehillah_study_opening_paid ?= 1",cancel)
         self.assertEqual(cancel.count("add_piety = kehillah_learn_torah_piety_cost"),1)
-        self.assertIn("text = KEHILLAH_STUDY_OPENING_REFUND",cancel)
+        self.assertIn("custom_tooltip = KEHILLAH_STUDY_OPENING_REFUND",cancel)
         self.assertIn("remove_variable = kehillah_study_opening_paid",text.split("name = kehillah_study_torah.0002.never_mind",1)[1])
+
+    def test_read_breakdown_covers_every_book_once(self):
+        """Each book reaches its groups once per method it can roll with, and every name exists."""
+        import json
+        from kehillah_mastery_methods import METHODS
+        from kehillah_track_chance import track_profiles
+        text=(ROOT/"common/script_values/kehillah_study_option_tooltip_generated_values.txt").read_text(encoding="utf-8-sig")
+        defs={k for k,_,_ in parse(tokenize(text))[0]}
+        order=json.loads((ROOT/"scripts/kehillah_library_catalog.json").read_text(encoding="utf-8-sig"))["order"]
+        profiles=track_profiles(ROOT,METHODS)
+        for group in range(1,5):
+            body=text.split(f"\nkehillah_study_option_g{group}_read = {{",1)[1].split("\n}",1)[0]
+            used=re.findall(r"flag:(\w+) .*add = (\w+) }",body)
+            self.assertEqual([w for w,_ in used],[w for w in order for _ in profiles.get(w,[None])])
+            self.assertFalse({name for _,name in used}-defs)
+
+    def test_opening_title_has_a_name_for_every_course(self):
+        custom=(ROOT/"common/customizable_localization/kehillah_study_flow_custom_loc.txt").read_text(encoding="utf-8-sig")
+        loc=(ROOT/"localization/english/kehillah_study_flow_l_english.yml").read_text(encoding="utf-8-sig")
+        title=custom.split("KehillahStudyOpeningTitle = {",1)[1].split("\n}",1)[0]
+        keys=re.findall(r"localization_key = (\w+)",title)
+        self.assertEqual(len(keys),4)
+        for key in keys:self.assertEqual(loc.count(f" {key}:0 "),1,key)
 
 if __name__ == "__main__":unittest.main()
