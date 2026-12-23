@@ -215,6 +215,10 @@ def write_track_chances(root, methods):
            "# the course's reading fixed. <value>_t<reading id>.", ""]
     for w, readings in profiles.items():
         tok = f"kehillah_reading_{w}_method"
+        # 2026-12-22: the odds read the course (the method, or -1 on a first reading). A track is
+        # never a first reading, so both names take the track's own method here.
+        course = f"kehillah_reading_{w}_course"
+        defs.pop(course, None)
         rootname = f"kehillah_lib_mastery_chance_{w}"
         if rootname not in defs:
             continue
@@ -227,18 +231,18 @@ def write_track_chances(root, methods):
                 return False
             body = defs[n]
             subs = [depends(x, stack + (n,)) for x in sorted(set(ident.findall(body))) if x in defs and x != n]
-            dep[n] = tok in body or any(subs)
+            dep[n] = tok in body or course in body or any(subs)
             return dep[n]
 
         depends(rootname)
         names = {n for n, d in dep.items() if d}
         for m in readings:
             mid = methods[m][0]
-            fixed = {n: simplify(fix_method(parse(tokenize(defs[n][1:-1]))[0], tok, mid))
+            fixed = {n: simplify(fix_method(fix_method(parse(tokenize(defs[n][1:-1]))[0], tok, mid), course, mid))
                      for n in dep}
             for n in sorted(names):
                 tree, _ = parse(tokenize(defs[n][1:-1]))
-                tree = simplify(fix_method(tree, tok, mid))
+                tree = simplify(fix_method(fix_method(tree, tok, mid), course, mid))
                 tree = rename(tree, names, f"_t{mid}")
                 out.append(f"{n}_t{mid} = {{")
                 out += dump(tree)
@@ -308,10 +312,10 @@ def help_lines(w, m, family):
     from kehillah_book_forms import commentaries_on, family_on
     from kehillah_reading_traditions import DISCOURAGED_BY
     part = f"kehillah_reading_{w}_{m}"
-    out = [f"\t\tif = {{ limit = {{ kehillah_reading_favoured_{m}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_label {T} }} }}",
+    out = [f"\t\tif = {{ limit = {{ kehillah_reading_favoured_{m}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_{m}_label {T} }} }}",
            f"\t\telse_if = {{ limit = {{ kehillah_reading_rite_state_{m} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {T} }} }}",
-           f"\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_REBBE {T} }} }}",
-           f"\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_TEACHER {T} }} }}"]
+           f"\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_TEACHER_ROW_{w}_{m} {T} }} }}",
+           f"\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_TEACHER_ROW_{w}_{m} {T} }} }}"]
     if m in DISCOURAGED_BY:
         out += [f"\t\tif = {{ limit = {{ rite ?= {{ kehillah_reading_discouraged_{m}_trigger = yes }} }} add = {{ value = kehillah_reading_discouraged_penalty desc = kehillah_reading_discouraged_label {T} }} }}"]
     for s, size in commentaries_on(w, m):
@@ -322,7 +326,7 @@ def help_lines(w, m, family):
     if family_on(w, m):
         out += [f"\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_DEPTH_CHANCE_FAMILY_{family[m].upper()} {T} }} }}"]
     out += [f"\t\tif = {{ limit = {{ {part}_guide_written > 0 }} add = {{ value = {part}_guide_written desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
-            f"\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_DEPTH_CHANCE_RECEIVED {T} }} }}"]
+            f"\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_RECEIVED_ROW_{w}_{m} {T} }} }}"]
     return out
 
 

@@ -460,6 +460,19 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                      f"kehillah_reading_favoured_{method}_trigger = {{ NOT = {{ rite ?= {{ kehillah_reading_doctrine_caps_{method}_trigger = yes }} }} "
                      f"OR = {{ kehillah_reading_rite_state_{method} >= 3{tenet} }} }}"]
 
+    # 2026-12-22 (Daniel: "which tenet?"): the odds name the tenet that favours the reading.
+    tenet_name = lambda t: f"[GetTenetType('{t}').GetName( GetPlayer.GetRite )]"
+    for method in methods:
+        tenets = FAVOURED_BY.get(method, ())
+        who = tenet_name(tenets[0]) if tenets else "Your rite"
+        if len(tenets) > 1:
+            who = f"[GetPlayer.Custom('KehillahFavouringTenet_{method}')]"
+            custom += [f"KehillahFavouringTenet_{method} = {{", "\ttype = character",
+                       *[f"\ttext = {{ trigger = {{ OR = {{ has_personal_tenet = {t} rite ?= {{ rite_has_tenet = {t} }} }} }} localization_key = kehillah_favouring_{t} }}" for t in tenets[:-1]],
+                       f"\ttext = {{ fallback = yes localization_key = kehillah_favouring_{tenets[-1]} }}", "}"]
+        loc += [f' kehillah_reading_favoured_{method}_label:0 "{who} favours [kehillah_reading_{method}|E]"']
+    loc += [f' kehillah_favouring_{t}:0 "{tenet_name(t)}"' for t in sorted({t for ts in FAVOURED_BY.values() if len(ts) > 1 for t in ts})]
+
     # Reader scope, after a step: the rite forbids, or discourages, the reading just gone deeper in.
     for name, test, ms in (("forbidden", "doctrine_caps", OPPOSABLE), ("discouraged", "discouraged", tuple(DISCOURAGED_BY))):
         triggers += [f"kehillah_study_step_{name}_trigger = {{", "\tOR = {"]
@@ -757,21 +770,19 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 f' kehillah_pip_tt_{k * 10 + 2}:0 "#T {w}#!\\nYou reached it first in your rite."',
                 f' kehillah_pip_tt_{k * 10 + 3}:0 "#T {w}#!\\nKnown in your rite. Relevant commentaries or a qualified teacher may help you reach it."',
                 f' kehillah_pip_tt_{k * 10 + 4}:0 "#T {w}#!\\nNot reached in your rite. Reached in another rite of your faith: "',
-                f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nThis depth is not currently preserved in your rite. Studying for it carries a #N -[GetPlayer.MakeScope.ScriptValue(\'kehillah_depth_frontier_penalty\')|0]%#! frontier penalty."']
+                f' kehillah_pip_tt_{k * 10 + 5}:0 "#T {w}#!\\nNo one in your faith has reached this depth. Studying for it carries a #N -[GetPlayer.MakeScope.ScriptValue(\'kehillah_depth_frontier_penalty\')|0]%#! frontier penalty."']
     loc += [' KEHILLAH_PIP_TT_END:0 "."']
     # The depth part of the tooltip on a core text: depth * 100 + frontier * 10 + received.
     # 2026-12-15 (F2 blocks 3-4, stage 5 part 2): your depth "n of max" and the next step's
     # chance, your rite's deepest and who reached it, and what helps are the track's own lines
-    # (scripts/kehillah_track_chance.py). What is left here: a former teacher's gift, and a
-    # warning when the next step passes your rite's deepest.
+    # (scripts/kehillah_track_chance.py). What is left here: a former teacher's gift. (2026-12-22:
+    # the penalty now looks at the faith; the chance's own breakdown names it.)
     for d in range(0, 6):
         for f in range(0, 6):
             for r in range(0, 6):
                 lines = []
                 if r:
                     lines.append(f"Received from a teacher: #V {depth_word[r]}#!")
-                if d < 5 and d >= f:
-                    lines.append("#weak The next step goes past your rite's deepest, so it is harder.#!")
                 body = "\\n".join(lines)
                 loc += [f' kehillah_reading_tipd_{d * 100 + f * 10 + r}:0 "{body}"']
     loc += [' KEHILLAH_TRACK_NL:0 "\\n"']

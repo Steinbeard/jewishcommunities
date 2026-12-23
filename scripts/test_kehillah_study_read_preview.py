@@ -72,7 +72,7 @@ class ReadPreviewTests(unittest.TestCase):
         self.assertIn("remove_variable = kehillah_study_opening_paid",text.split("name = kehillah_study_torah.0002.never_mind",1)[1])
 
     def test_read_breakdown_covers_every_book_once(self):
-        """Each book reaches its groups once per method it can roll with, and every name exists."""
+        """Each book reaches its groups once per method it can roll with (and once for a first reading), and every name exists."""
         import json
         from kehillah_mastery_methods import METHODS
         from kehillah_track_chance import track_profiles
@@ -83,7 +83,7 @@ class ReadPreviewTests(unittest.TestCase):
         for group in range(1,5):
             body=text.split(f"\nkehillah_study_option_g{group}_read = {{",1)[1].split("\n}",1)[0]
             used=re.findall(r"flag:(\w+) .*add = (\w+) }",body)
-            self.assertEqual([w for w,_ in used],[w for w in order for _ in profiles.get(w,[None])])
+            self.assertEqual([w for w,_ in used],[w for w in order for _ in (["first",*profiles[w]] if w in profiles else [None])])
             self.assertFalse({name for _,name in used}-defs)
 
     def test_opening_title_has_a_name_for_every_course(self):

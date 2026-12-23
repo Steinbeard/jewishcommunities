@@ -22,21 +22,20 @@ GROUPS = {1: "KEHILLAH_CHANCE_GROUP_YOU", 2: "KEHILLAH_CHANCE_GROUP_BOOK",
           3: "KEHILLAH_CHANCE_GROUP_STAND", 4: "KEHILLAH_CHANCE_GROUP_HELP"}
 
 _EXACT = {
-    "KEHILLAH_LIB_CHANCE_BASE": 2, "KEHILLAH_LIB_CHANCE_STANDING_HIGH": 2,
-    "KEHILLAH_LIB_CHANCE_STANDING_MID": 2, "KEHILLAH_LIB_CHANCE_STANDING_LOW": 2,
-    "KEHILLAH_LIB_CHANCE_STANDING_OBSCURE": 2, "KEHILLAH_LIB_CHANCE_STANDING_REJECTED": 2,
+    "KEHILLAH_LIB_CHANCE_BASE": 2,
     # 2026-12-15 (Daniel: "Previously mastered" beside "Each step deeper is harder" read as two
     # terms cancelling): having read the book this way is about the book, so it is the book's.
     "KEHILLAH_LIB_CHANCE_REREAD": 2, "KEHILLAH_DEPTH_CHANCE_STEP": 3,
     "KEHILLAH_DEPTH_CHANCE_FRONTIER": 3, "kehillah_reading_course_insight_label": 3,
     "KEHILLAH_LIB_CHANCE_YESHIVA": 4, "KEHILLAH_LIB_CHANCE_DAYYAN": 4,
     "KEHILLAH_LIB_CHANCE_GUIDED": 4, "KEHILLAH_DEPTH_CHANCE_TOOLS": 4,
-    "KEHILLAH_DEPTH_CHANCE_TEACHER": 4, "KEHILLAH_DEPTH_CHANCE_REBBE": 4,
-    "KEHILLAH_DEPTH_CHANCE_RECEIVED": 4, "KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN": 4,
-    "KEHILLAH_DEPTH_CHANCE_CHAVRUTA": 4, "kehillah_reading_teacher_label": 4,
+    "KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN": 4,
+    "KEHILLAH_DEPTH_CHANCE_CHAVRUTA": 4, "KEHILLAH_DEPTH_CHANCE_BOOKS": 4, "kehillah_reading_teacher_label": 4,
 }
 # 2026-12-14 study rework (B3): the standing and demanding-book terms are the book's.
-_PREFIX = [("kehillah_reading_name_", 2), ("KEHILLAH_READ_", 2), ("kehillah_depth_guide_", 4),
+# 2026-12-22: the rows with a hover of their own (kehillah_chance_hovers.py).
+_PREFIX = [("KEHILLAH_STANDING_ROW_", 2), ("KEHILLAH_TEACHER_ROW_", 4), ("KEHILLAH_RECEIVED_ROW_", 4),
+           ("kehillah_reading_name_", 2), ("KEHILLAH_READ_", 2), ("kehillah_depth_guide_", 4),
            ("kehillah_reading_mastered_", 4), ("kehillah_reading_copy_", 4),
            ("kehillah_commentary_", 4), ("KEHILLAH_DEPTH_CHANCE_FAMILY_", 4)]
 

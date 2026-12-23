@@ -85,15 +85,15 @@ def method_terms(key, profile):
         number = METHODS[method][0]
         # The selected mode's own line identifies the approach in the shared odds breakdown.
         affinity = f"kehillah_reading_affinity_{method}"
-        out += [f"\tif = {{ limit = {{ {name}_method = {number} }} add = {{ value = {affinity} desc = kehillah_reading_name_{method} {fmt} }} }}"]
+        out += [f"\tif = {{ limit = {{ {name}_course = {number} }} add = {{ value = {affinity} desc = kehillah_reading_name_{method} {fmt} }} }}"]
         # 2026-12-14 study rework, stage 1 (reading-traditions R2 and R6): a tenet that favours
         # the reading, the rite's or the reader's own, gives the larger bonus; a reading the
         # rite holds without a tenet gives a slight one; one only learned gives neither.
-        out += [f"\tif = {{ limit = {{ {name}_method = {number} kehillah_reading_favoured_{method}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_label {fmt} }} }}",
-                f"\telse_if = {{ limit = {{ {name}_method = {number} kehillah_reading_rite_state_{method} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {fmt} }} }}"]
+        out += [f"\tif = {{ limit = {{ {name}_course = {number} kehillah_reading_favoured_{method}_trigger = yes }} add = {{ value = kehillah_reading_favoured_bonus desc = kehillah_reading_favoured_{method}_label {fmt} }} }}",
+                f"\telse_if = {{ limit = {{ {name}_course = {number} kehillah_reading_rite_state_{method} >= 2 }} add = {{ value = kehillah_reading_held_bonus desc = kehillah_reading_held_label {fmt} }} }}"]
         # 2026-12-21: the rite's Guarded Study doctrine discourages it (addendum section 6).
         if method in DISCOURAGED_BY:
-            out += [f"\tif = {{ limit = {{ {name}_method = {number} rite ?= {{ kehillah_reading_discouraged_{method}_trigger = yes }} }} add = {{ value = kehillah_reading_discouraged_penalty desc = kehillah_reading_discouraged_label {fmt} }} }}"]
+            out += [f"\tif = {{ limit = {{ {name}_course = {number} rite ?= {{ kehillah_reading_discouraged_{method}_trigger = yes }} }} add = {{ value = kehillah_reading_discouraged_penalty desc = kehillah_reading_discouraged_label {fmt} }} }}"]
     # 2026-12-12: on a core text the depth aid lines replace these bonuses.
     noncore = f"NOT = {{ {name}_core_trigger = yes }}"
     out += [f"\tif = {{ limit = {{ {noncore} {name}_aid = 3 }} add = {{ value = kehillah_reading_teacher_specialized desc = kehillah_reading_teacher_label {fmt} }} }}"]
@@ -211,6 +211,10 @@ def write_methods(root, write, header, profiles, order=(), works_all=None):
             others = [f"OR = {{ NOT = {{ {name}_{other}_offered_trigger = yes }} {name}_{method}_score {'>' if prior < index else '>='} {name}_{other}_score }}"
                       for prior, other in enumerate(profile) if other != method]
             values.append(f"\telse_if = {{ limit = {{ {name}_{method}_offered_trigger = yes {' '.join(others)} }} value = {METHODS[method][0]} }}")
+        # 2026-12-22: the reading this course's odds count, or -1 on the first reading of a core
+        # text, which teaches no reading and so takes none of a reading's bonuses or penalties.
+        values += ["}", f"{name}_course = {{", f"\tvalue = {name}_method",
+                   f"\tif = {{ limit = {{ {name}_core_trigger = yes NOT = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} }} value = -1 }}"]
         values += ["}", f"{name}_aid = {{", "\tvalue = 0", *[
             f"\tif = {{ limit = {{ {name}_method = {METHODS[method][0]} }} value = {name}_{method}_aid }}" for method in profile], "}"]
         if talmud:

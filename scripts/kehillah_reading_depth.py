@@ -29,7 +29,7 @@ effects, events).
 """
 
 from kehillah_book_forms import commentaries_on, family_on
-from kehillah_reading_traditions import FAMILY, FAMILY_LINK
+from kehillah_reading_traditions import FAMILY, FAMILY_LINK, readings_of
 
 DEPTH_NAMES = ("", "Acquainted", "Versed", "Learned", "Expert", "Master")
 
@@ -303,6 +303,19 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
             # Display: tag code depth*10 + first (1 = first in the rite to this depth);
             # tooltip code depth*100 + frontier*10 + first. Only on a core text.
             values += [f"{part}_first = {{ value = 0 if = {{ limit = {{ has_variable = kehillah_depth_first_{key}_{method} }} value = 1 }} }}"]
+        # 2026-12-22: a first reading takes its help from the book as a whole: the best teacher
+        # for any reading of it, and the best-served reading's commentaries.
+        for method in profile:
+            part = f"{name}_{method}"
+            lines = [f"{part}_books_line = {{", "\tvalue = 0"]
+            for s, size in commentaries_on(key, method):
+                lines += [f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{s} }} }} add = kehillah_study_bonus_{size} }}",
+                          f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {s} }} }} add = kehillah_study_shelf_{size} }}"]
+            if family_on(key, method):
+                lines += [f"\tadd = {part}_family_line"]
+            values += lines + [f"\tif = {{ limit = {{ {part}_guide_written > -100 }} add = {part}_guide_written }}", "}"]
+        for what, line in (("teacher", "teacher_line"), ("received", "received_line"), ("books", "books_line")):
+            values += [f"{name}_first_{what} = {{", "\tvalue = -100", *[f"\tmin = {name}_{m}_{line}" for m in profile], "}"]
         # Work level: the chosen (or default) reading's aids, for the library card.
         for what in ("teacher_band", "guide_band", "tools_count", "depth", "target", "frontier"):
             values += [f"{name}_cur_{what} = {{", "\tvalue = 0", *[
@@ -367,7 +380,7 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
             # so a book on that list here was Read on an earlier course.
             step += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} kehillah_reading_{key}_method = {ids[method]} kehillah_reading_{key}_core_trigger = yes "
                      f"is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} kehillah_reading_{key}_{method}_depth < kehillah_reading_{key}_max_depth }}",
-                     f"\t\tkehillah_depth_step_effect = {{ W = {key} M = {method} ID = {ids[method]} REPORT = $REPORT$ }}", "\t}"]
+                     f"\t\tkehillah_depth_step_effect = {{ W = {key} M = {method} ID = {ids[method]} SLOT = {profile_slot(key, method, profiles)} REPORT = $REPORT$ }}", "\t}"]
 
     # ---- The open course (reader scope): its depth, frontier and pioneering ----
     values += ["", "# Reader scope: the open course, whatever the work."]
@@ -474,19 +487,32 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     return step
 
 
+def profile_slot(key, method, profiles):
+    """The card slot of a reading, which names the faith's record of it."""
+    return readings_of(key, profiles).index(method) + 1
+
+
 def depth_chance_lines(f, profile, methods, profiles_guides):
     """Inside kehillah_lib_mastery_chance_<f>: the core-text lines (spec section 2).
     profiles_guides(method) lists the commentaries of this work in that reading."""
     name = f"kehillah_reading_{f}"
     out = ["\t# 2026-12-12: a core text's depth, its frontier and the aids gathered for the next step.",
            "\tif = {", f"\t\tlimit = {{ {name}_core_trigger = yes }}"]
-    for method in profile:
+    # 2026-12-22 (Daniel): the penalty is for going beyond the whole faith, not the rite. The
+    # card slot numbers follow the profile (kehillah_lib_reading_faith_<work>_<slot>).
+    out += ["\t\tif = {", f"\t\t\tlimit = {{ {name}_course = -1 }}",
+            f"\t\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {name}_first_teacher desc = KEHILLAH_TEACHER_ROW_{f}_first {T} }} }}",
+            f"\t\t\telse_if = {{ limit = {{ {name}_first_teacher > 0 }} add = {{ value = {name}_first_teacher desc = KEHILLAH_TEACHER_ROW_{f}_first {T} }} }}",
+            f"\t\t\tif = {{ limit = {{ {name}_first_received > 0 }} add = {{ value = {name}_first_received desc = KEHILLAH_RECEIVED_ROW_{f}_first {T} }} }}",
+            f"\t\t\tif = {{ limit = {{ NOT = {{ {name}_first_books = 0 }} }} add = {{ value = {name}_first_books desc = KEHILLAH_DEPTH_CHANCE_BOOKS {T} }} }}",
+            "\t\t}"]
+    for slot, method in enumerate(readings_of(f, {f: profile}), start=1):
         part = f"{name}_{method}"
-        out += [f"\t\tif = {{", f"\t\t\tlimit = {{ {name}_method = {methods[method][0]} }}",
+        out += [f"\t\tif = {{", f"\t\t\tlimit = {{ {name}_course = {methods[method][0]} }}",
                 f"\t\t\tif = {{ limit = {{ {part}_depth > 0 }} subtract = {{ value = {part}_step_cost desc = KEHILLAH_DEPTH_CHANCE_STEP {T} }} }}",
-                f"\t\t\tif = {{ limit = {{ {part}_target > {part}_frontier }} subtract = {{ value = kehillah_depth_frontier_penalty desc = KEHILLAH_DEPTH_CHANCE_FRONTIER {T} }} }}",
-                f"\t\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_REBBE {T} }} }}",
-                f"\t\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_DEPTH_CHANCE_TEACHER {T} }} }}"]
+                f"\t\t\tif = {{ limit = {{ {part}_target > kehillah_lib_reading_faith_{f}_{slot} }} subtract = {{ value = kehillah_depth_frontier_penalty desc = KEHILLAH_DEPTH_CHANCE_FRONTIER {T} }} }}",
+                f"\t\t\tif = {{ limit = {{ kehillah_depth_rebbe_here_trigger = yes }} add = {{ value = {part}_teacher_line desc = KEHILLAH_TEACHER_ROW_{f}_{method} {T} }} }}",
+                f"\t\t\telse_if = {{ limit = {{ {part}_teacher_line > 0 }} add = {{ value = {part}_teacher_line desc = KEHILLAH_TEACHER_ROW_{f}_{method} {T} }} }}"]
         # 2026-12-14 study rework, stage 3 (D2, C): each commentary on this track is a line of
         # its own, in full once read and at half from the shelf, and they stack; other books
         # of the reading's family give one capped line. They replace the 12-12 best-guide and
@@ -502,7 +528,7 @@ def depth_chance_lines(f, profile, methods, profiles_guides):
         if family_on(f, method):
             out += [f"\t\t\tif = {{ limit = {{ {part}_family_line > 0 }} add = {{ value = {part}_family_line desc = KEHILLAH_DEPTH_CHANCE_FAMILY_{FAMILY[method].upper()} {T} }} }}"]
         out += [f"\t\t\tif = {{ limit = {{ {part}_guide_written > -100 }} add = {{ value = {part}_guide_written desc = KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN {T} }} }}",
-                f"\t\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_DEPTH_CHANCE_RECEIVED {T} }} }}",
+                f"\t\t\tif = {{ limit = {{ {part}_received_line > 0 }} add = {{ value = {part}_received_line desc = KEHILLAH_RECEIVED_ROW_{f}_{method} {T} }} }}",
                 "\t\t}"]
     out += [f"\t\tif = {{ limit = {{ has_variable = kehillah_teaching_insight }} add = {{ value = {{ value = var:kehillah_teaching_insight multiply = kehillah_depth_teaching_insight_bonus }} desc = KEHILLAH_DEPTH_CHANCE_TEACHING {T} }} }}",
             f"\t\tif = {{ limit = {{ has_trait = intellect_good_3 }} add = {{ value = kehillah_depth_genius_bonus desc = KEHILLAH_DEPTH_CHANCE_GENIUS {T} }} }}",

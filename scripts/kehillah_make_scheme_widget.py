@@ -30,10 +30,15 @@ def add_method_hover(widget):
 def study_chance_group(number, label):
     key = f"Concatenate( 'kehillah_lib_chance_g{number}_', {FLAG} )"
     value = f"GetPlayer.MakeScope.ScriptValue( {key} )"
+    # 2026-12-22: "You" says on hover when what the reader brings has reached its limit.
+    name = f"KEHILLAH_CHANCE_GROUP_{label}"
+    if label == "YOU":
+        name = (f"[Localize( Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_study_at_limit_', {FLAG} ) ), "
+                f"'(CFixedPoint)1' ), Concatenate( 'KEHILLAH_CHANCE_YOU_LIMIT_', {FLAG} ), '{name}' ) )]")
     return f"""kehillah_chance_group = {{
 \tvisible = "[Not( EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' ) )]"
 \tdatacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( {key} )]"
-\tblockoverride "group_name" {{ text = "KEHILLAH_CHANCE_GROUP_{label}" }}
+\tblockoverride "group_name" {{ text = "{name}" }}
 \tblockoverride "group_value" {{ text = "[{value}|=+1]%" }}
 }}"""
 
@@ -65,13 +70,6 @@ def study_success_tip():
         "KEHILLAH_STUDY_NATIVE_CHANCE_ADJUSTMENT", "SCHEME_WINDOW_SUCCESS_BASIC_TOOLTIP",
     ))
     rows = tabs("\n".join(groups + adjustments), 4)
-    prep = lambda key: f"GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_preparation_{key}_', {FLAG} ) )"
-    cap, aid = prep("ceiling"), prep("aid")
-    tier = ("Select_CString( EqualTo_CFixedPoint( " + aid + ", '(CFixedPoint)3' ),"
-            " Localize( 'kehillah_reading_preparation_teacher' ), Select_CString("
-            " GreaterThan_CFixedPoint( " + aid + ", '(CFixedPoint)0' ),"
-            " Localize( 'kehillah_reading_preparation_commentary' ),"
-            " Localize( 'kehillah_reading_preparation_solo' ) ) )")
     return f"""tooltipwidget = {{
 \tkehillah_mastery_chance_breakdown_tooltip = {{
 \t\tblockoverride "total" {{
@@ -79,14 +77,6 @@ def study_success_tip():
 \t\t\t\tlayoutpolicy_horizontal = expanding
 \t\t\t\ttext = "[Select_CString( {GUARANTEED}, '100%', Localize( 'SCHEME_WIDGET_SUCCESS_CHANCE' ) )]"
 \t\t\t\tdefault_format = "#T"
-\t\t\t}}
-\t\t}}
-\t\tblockoverride "preparation" {{
-\t\t\tkehillah_mastery_preparation_line = {{
-\t\t\t\tblockoverride "ceiling" {{
-\t\t\t\t\tvisible = "[And( Not( {GUARANTEED} ), GreaterThan_CFixedPoint( {cap}, '(CFixedPoint)0' ) )]"
-\t\t\t\t\ttext = "[Concatenate( {tier}, Concatenate( IntToString( FixedPointToInt( {cap} ) ), '%' ) )]"
-\t\t\t\t}}
 \t\t\t}}
 \t\t}}
 \t\tblockoverride "chance_terms" {{
@@ -101,13 +91,6 @@ def study_success_tip():
 \t\t\t\tspacing = 3
 \t\t\t\tmargin_top = 4
 {rows}
-\t\t\t\ttext_multi = {{
-\t\t\t\t\tlayoutpolicy_horizontal = expanding
-\t\t\t\t\tmax_width = 400
-\t\t\t\t\tautoresize = yes
-\t\t\t\t\ttext = "KEHILLAH_STUDY_SCHEME_CHANCE_PRECISION"
-\t\t\t\t\tdefault_format = "#weak"
-\t\t\t\t}}
 \t\t\t}}
 \t\t}}
 \t}}

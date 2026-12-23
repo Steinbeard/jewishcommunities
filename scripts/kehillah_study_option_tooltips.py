@@ -11,15 +11,14 @@ tooltip is plain text and needs the number in the line.
 
 This changes nothing the roll or the saved chance preview uses.
 
-2026-12-22: the plain Read option gets the same four groups. A book with reading
-tracks reuses the copy for the method its first course rolls with; only a book
-without tracks needs copies of its own.
+2026-12-22: the plain Read option gets the same four groups, copied from the book's
+own chance. A later plain course on a book with readings reuses its method's copy.
 """
 import json
 from pathlib import Path
 
 from kehillah_mastery_methods import METHODS
-from kehillah_track_chance import parse, tokenize, dump, track_profiles
+from kehillah_track_chance import dump, fix_method, parse, simplify, tokenize, track_profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE_FORMAT = "KEHILLAH_STUDY_OPTION_TERM_FORMAT"
@@ -40,8 +39,20 @@ def with_line_format(nodes):
     return result
 
 
+def without_empty(nodes):
+    """Drop the branches that fixing the course left with only a limit."""
+    out = []
+    for key, op, value in nodes:
+        if isinstance(value, list):
+            value = without_empty(value)
+            if key == "if" and all(k == "limit" for k, _, _ in value):
+                continue
+        out.append((key, op, value))
+    return out
+
+
 def read_groups(root, profiles):
-    """The groups of a plain Read: the course's own method, or the book's only chance."""
+    """The groups of a plain Read: copies of the ones the roll sums."""
     text = (root / "common/script_values/kehillah_library_language_values.txt").read_text(encoding="utf-8-sig")
     definitions = {name: body for name, _, body in parse(tokenize(text))[0]}
     order = json.loads((root / "scripts/kehillah_library_catalog.json").read_text(encoding="utf-8-sig"))["order"]
@@ -50,15 +61,20 @@ def read_groups(root, profiles):
         lines = []
         for work in order:
             here = f"var:kehillah_study_current_work ?= flag:{work}"
+            name = f"kehillah_study_option_g{group}_{work}_read"
+            source = definitions[f"kehillah_lib_chance_g{group}_{work}"]
             if work in profiles:
+                # A first reading has its own odds; any other plain course has its method's.
+                course = f"kehillah_reading_{work}_course"
+                source = without_empty(simplify(fix_method(source, course, -1)))
+                lines += [f"\tif = {{ limit = {{ {here} {course} = -1 }} add = {name} }}"]
                 for method in profiles[work]:
                     number = METHODS[method][0]
-                    lines += [f"\tif = {{ limit = {{ {here} kehillah_reading_{work}_method = {number} }}"
+                    lines += [f"\tif = {{ limit = {{ {here} {course} = {number} }}"
                               f" add = kehillah_study_option_g{group}_{work}_t{number} }}"]
-                continue
-            name = f"kehillah_study_option_g{group}_{work}_read"
-            values += [f"{name} = {{", *dump(with_line_format(definitions[f"kehillah_lib_chance_g{group}_{work}"])), "}"]
-            lines += [f"\tif = {{ limit = {{ {here} }} add = {name} }}"]
+            else:
+                lines += [f"\tif = {{ limit = {{ {here} }} add = {name} }}"]
+            values += [f"{name} = {{", *dump(with_line_format(source)), "}"]
         values += [f"kehillah_study_option_g{group}_read = {{", "\tvalue = 0", *lines, "}"]
     return values
 
@@ -102,7 +118,7 @@ def generate(root=ROOT):
                 f' kehillah_study_option_source_book_{number}:0 "Learned from #italic [Localize(Concatenate(\'kehillah_lib_name_\', GetPlayer.MakeScope.Var(\'kehillah_reading_book_{method}\').GetFlagName))]#!."']
         loc += group_loc(number)
     loc += group_loc("read")
-    (root / "common/script_values/kehillah_study_option_tooltip_generated_values.txt").write_text("\n".join(values) + "\n", encoding="utf-8")
+    (root / "common/script_values/kehillah_study_option_tooltip_generated_values.txt").write_text("\n".join(values) + "\n", encoding="utf-8-sig")
     (root / "localization/english/kehillah_study_option_tooltip_generated_l_english.yml").write_text("\n".join(loc) + "\n", encoding="utf-8")
 
 

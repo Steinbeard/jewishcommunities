@@ -38,9 +38,11 @@ class DepthFrontierTests(unittest.TestCase):
         self.assertNotIn("add_piety",seed)
         self.assertNotIn("trigger_event",seed)
         self.assertNotIn("name = kehillah_school value = this",seed)
-        on=read("common/on_action/kehillah_library_on_actions.txt")
-        self.assertEqual(on.count("kehillah_depth_initialize_bookmark_effect = yes"),1)
-        self.assertIn("kehillah_depth_initialize_bookmark_effect = yes",on.split("yearly_global_pulse",1)[0])
+        # 2026-12-22: seeded once every minhag is peopled, at game start only.
+        self.assertEqual(seed.count("kehillah_depth_initialize_bookmark_effect = yes"),1)
+        on=read("common/on_action/kehillah_synod_on_actions.txt")
+        self.assertEqual(on.count("kehillah_study_seed_at_start_effect = yes"),1)
+        self.assertIn("kehillah_study_seed_at_start_effect = yes",on.split("yearly_global_pulse",1)[0])
         triggers=read("common/scripted_triggers/kehillah_mastery_methods_generated_triggers.txt")
         for work,method in re.findall(r"W = (work_\w+) M = (\w+) D =",seed):
             self.assertIn(f"kehillah_reading_{work}_{method}_offered_trigger =",triggers)

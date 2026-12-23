@@ -62,6 +62,7 @@ from kehillah_reading_depth import NOT_GUIDES, depth_chance_lines
 def core_lines(f, profile):
     """2026-12-12: the core-text depth and aid lines (scripts/kehillah_reading_depth.py)."""
     return depth_chance_lines(f, profile, METHODS, lambda m: [s for s in profile[m] if s not in NOT_GUIDES])
+from kehillah_chance_hovers import tradition_points
 from kehillah_chance_groups import regroup
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -2927,6 +2928,13 @@ DEMANDING = {key for key, form in _FORMS.items() if form in ("mysticism", "poetr
 assert len(DEMANDING) == 14, sorted(DEMANDING)  # 2026-12-18: 10 + Enoch, Kallir, Hakhmoni, Sha'arei Orah
 
 
+def base_lines(reading, base):
+    """2026-12-22 (Daniel): a first reading of a core text starts higher than a step of
+    interpretation, and says so in the base chance, not in a row of its own."""
+    return [f"\tif = {{ limit = {{ {reading}_course = -1 }} add = {{ value = {base}_first desc = KEHILLAH_LIB_CHANCE_BASE }} }}",
+            f"\telse = {{ add = {{ value = {base} desc = KEHILLAH_LIB_CHANCE_BASE }} }}"]
+
+
 def favour_factors(reading, profile):
     """2026-12-14 study rework, stage 1 (reading-traditions R2, R6): on a core text, a tenet that
     favours the course's reading (the rite's or the reader's own) gives the larger bonus; a reading
@@ -2934,9 +2942,9 @@ def favour_factors(reading, profile):
     out = []
     for method in profile:
         n = METHODS[method][0]
-        out += [(f"{reading}_method = {n} kehillah_reading_favoured_{method}_trigger = yes",
-                 "kehillah_reading_favoured_bonus", "kehillah_reading_favoured_label"),
-                (f"{reading}_method = {n} NOT = {{ kehillah_reading_favoured_{method}_trigger = yes }} kehillah_reading_rite_state_{method} >= 2",
+        out += [(f"{reading}_course = {n} kehillah_reading_favoured_{method}_trigger = yes",
+                 "kehillah_reading_favoured_bonus", f"kehillah_reading_favoured_{method}_label"),
+                (f"{reading}_course = {n} NOT = {{ kehillah_reading_favoured_{method}_trigger = yes }} kehillah_reading_rite_state_{method} >= 2",
                  "kehillah_reading_held_bonus", "kehillah_reading_held_label")]
     return out
 
@@ -2949,7 +2957,7 @@ def same_method_reread_limit(work, profile):
     for method in profile:
         advancing = f"{reading}_core_trigger = yes {read} {reading}_{method}_depth < {reading}_max_depth"
         branches.append(
-            f"AND = {{ {reading}_method = {METHODS[method][0]} {known(work, method)} "
+            f"AND = {{ {reading}_course = {METHODS[method][0]} {known(work, method)} "
             f"NAND = {{ {advancing} }} }}"
         )
     return branches[0] if len(branches) == 1 else "OR = { " + " ".join(branches) + " }"
@@ -2963,20 +2971,19 @@ def talmud_chance_lines(f, w, profile):
     iyyun, pesak, aggadah = (METHODS[method][0] for method in ("iyyun", "pesak", "aggadah"))
     factors = [
         ("", "kehillah_study_chance_learning_term", "KEHILLAH_LIB_CHANCE_LEARNING"),
-        ("kehillah_talmud_torah_follower_trigger = yes is_rabbinic_authority_jewish_trigger = yes", "kehillah_study_chance_talmud_torah", "KEHILLAH_LIB_CHANCE_TALMUD_TORAH"),
-        ("is_rabbinic_authority_jewish_trigger = yes has_personal_tenet = tenet_kehillah_scholarly_study", "kehillah_scholarly_reading_bonus_value", "kehillah_reading_scholarly_personal"),
-        ("is_rabbinic_authority_jewish_trigger = yes NOT = { has_personal_tenet = tenet_kehillah_scholarly_study }", "kehillah_scholarly_reading_bonus_value", "KEHILLAH_LIB_CHANCE_SCHOLARLY_STUDY"),
-        (f"{reading}_method = {iyyun}", "4", "kehillah_reading_name_iyyun"),
-        (f"{reading}_method = {iyyun} has_trait_xp = {{ trait = kehillah_rabbi_trait track = talmudics value >= 30 }}", "6", "KEHILLAH_LIB_CHANCE_DEPTH_TALMUDICS"),
+        # 2026-12-22 (Daniel): the study tradition and Scholarly Study are one row, explained on hover.
+        (f"{tradition_points('law')} > 0", tradition_points("law"), f"KEHILLAH_STUDY_TRADITION_ROW_{f}"),
+        (f"{reading}_course = {iyyun}", "4", "kehillah_reading_name_iyyun"),
+        (f"{reading}_course = {iyyun} has_trait_xp = {{ trait = kehillah_rabbi_trait track = talmudics value >= 30 }}", "6", "KEHILLAH_LIB_CHANCE_DEPTH_TALMUDICS"),
         # 2026-12-14: Religious Law's bonus to Pesak is now the generic favoured line (favour_factors).
         *favour_factors(reading, profile),
-        (f"{reading}_method = {pesak} kehillah_deed_ruling_count_value >= 2", "5", "kehillah_reading_ruling_experience"),
-        (f"{reading}_method = {aggadah}", "-3", "kehillah_reading_name_aggadah"),
-        (f"{reading}_method = {aggadah} has_trait_xp = {{ trait = kehillah_rabbi_trait track = parshanut value >= 30 }}", "9", "KEHILLAH_LIB_CHANCE_DEPTH_PARSHANUT"),
+        (f"{reading}_course = {pesak} kehillah_deed_ruling_count_value >= 2", "5", "kehillah_reading_ruling_experience"),
+        (f"{reading}_course = {aggadah}", "-3", "kehillah_reading_name_aggadah"),
+        (f"{reading}_course = {aggadah} has_trait_xp = {{ trait = kehillah_rabbi_trait track = parshanut value >= 30 }}", "9", "KEHILLAH_LIB_CHANCE_DEPTH_PARSHANUT"),
         (f"kehillah_lib_tenet_fit_{f} = 1", "kehillah_study_chance_tenet_fit", "KEHILLAH_LIB_CHANCE_TENET_FOR"),
-        (f"kehillah_lib_standing_{f} >= 8", "kehillah_study_chance_standing_high", "KEHILLAH_LIB_CHANCE_STANDING_HIGH"),
-        (f"kehillah_lib_standing_{f} >= 6 kehillah_lib_standing_{f} < 8", "kehillah_study_chance_standing_mid", "KEHILLAH_LIB_CHANCE_STANDING_MID"),
-        (f"kehillah_lib_standing_{f} = 5", "kehillah_study_chance_standing_low", "KEHILLAH_LIB_CHANCE_STANDING_LOW"),
+        (f"kehillah_lib_standing_{f} >= 8", "kehillah_study_chance_standing_high", f"KEHILLAH_STANDING_ROW_{f}"),
+        (f"kehillah_lib_standing_{f} >= 6 kehillah_lib_standing_{f} < 8", "kehillah_study_chance_standing_mid", f"KEHILLAH_STANDING_ROW_{f}"),
+        (f"kehillah_lib_standing_{f} = 5", "kehillah_study_chance_standing_low", f"KEHILLAH_STANDING_ROW_{f}"),
         ("has_trait = diligent", "kehillah_study_chance_trait", "trait_diligent"),
         ("has_trait = lifestyle_scholar", "kehillah_study_chance_trait", "trait_lifestyle_scholar"),
         ("has_trait = theologian", "kehillah_study_chance_trait_minor", "trait_theologian"),
@@ -2984,7 +2991,7 @@ def talmud_chance_lines(f, w, profile):
         (f"has_variable = kehillah_study_torah_mastery_bonus var:kehillah_study_current_work ?= flag:{f} NOT = {{ has_variable = kehillah_reading_visit_library }}", "kehillah_reading_course_insight", "kehillah_reading_course_insight_label"),
     ]
     raw = [f"{reading}_preparation = {{", "\tvalue = 0"]
-    chance = [f"kehillah_lib_mastery_chance_{f} = {{", "\tadd = { value = kehillah_reading_base_talmud desc = KEHILLAH_LIB_CHANCE_BASE }"]
+    chance = [f"kehillah_lib_mastery_chance_{f} = {{", *base_lines(reading, "kehillah_reading_base_talmud")]
     for condition, amount, label in factors:
         actual = f'add = {{ value = {{ value = {amount} multiply = {reading}_preparation_scalar }} desc = {label} format = "KEHILLAH_LIB_CHANCE_TERM_FORMAT" }}'
         raw.append(f"\tif = {{ limit = {{ {condition} }} add = {amount} }}" if condition else f"\tadd = {amount}")
@@ -2992,8 +2999,8 @@ def talmud_chance_lines(f, w, profile):
     chance += ["\tif = {", f"\t\tlimit = {{ kehillah_lib_fluency_{f} = 0 }}"] + language_term_lines(f, w, "\t\t")
     chance += ["\t}",
                f"\tif = {{ limit = {{ kehillah_lib_tenet_fit_{f} = -1 }} subtract = {{ value = kehillah_study_chance_tenet_fit desc = KEHILLAH_LIB_CHANCE_TENET_AGAINST }} }}",
-               f"\tif = {{ limit = {{ kehillah_lib_standing_{f} < 3 }} subtract = {{ value = kehillah_study_chance_standing_rejected desc = KEHILLAH_LIB_CHANCE_STANDING_REJECTED }} }}",
-               f"\telse_if = {{ limit = {{ kehillah_lib_standing_{f} < 5 }} subtract = {{ value = kehillah_study_chance_standing_obscure desc = KEHILLAH_LIB_CHANCE_STANDING_OBSCURE }} }}",
+               f"\tif = {{ limit = {{ kehillah_lib_standing_{f} < 3 }} subtract = {{ value = kehillah_study_chance_standing_rejected desc = KEHILLAH_STANDING_ROW_{f} }} }}",
+               f"\telse_if = {{ limit = {{ kehillah_lib_standing_{f} < 5 }} subtract = {{ value = kehillah_study_chance_standing_obscure desc = KEHILLAH_STANDING_ROW_{f} }} }}",
                "\tif = { limit = { has_trait = lazy } subtract = { value = kehillah_study_chance_trait desc = trait_lazy } }"]
     chance += core_lines(f, profile)
     chance += ["\tmin = kehillah_study_chance_min", "\tmax = kehillah_study_chance_max", "}"]
@@ -3006,10 +3013,9 @@ def scripture_chance_lines(f, w, profile):
     reading = f"kehillah_reading_{f}"
     factors = [
         ("", "kehillah_study_chance_learning_term", "KEHILLAH_LIB_CHANCE_LEARNING"),
-        ("kehillah_talmud_torah_follower_trigger = yes", "kehillah_study_chance_talmud_torah", "KEHILLAH_LIB_CHANCE_TALMUD_TORAH"),
-        ("NOT = { is_rabbinic_authority_jewish_trigger = yes }", "kehillah_scholarly_reading_bonus_value", "KEHILLAH_LIB_CHANCE_SCHOLARLY_STUDY"),
+        (f"{tradition_points('scripture')} > 0", tradition_points("scripture"), f"KEHILLAH_STUDY_TRADITION_ROW_{f}"),
         ("", "kehillah_literal_reading_bonus_value", "KEHILLAH_LIB_CHANCE_LITERAL_STUDY"),
-        *[(f"{reading}_method = {METHODS[method][0]}", f"kehillah_reading_affinity_{method}", f"kehillah_reading_name_{method}") for method in profile],
+        *[(f"{reading}_course = {METHODS[method][0]}", f"kehillah_reading_affinity_{method}", f"kehillah_reading_name_{method}") for method in profile],
         *favour_factors(reading, profile),
         ("has_trait = diligent", "kehillah_study_chance_trait", "trait_diligent"),
         ("has_trait = lifestyle_scholar", "kehillah_study_chance_trait", "trait_lifestyle_scholar"),
@@ -3018,7 +3024,7 @@ def scripture_chance_lines(f, w, profile):
         (f"has_variable = kehillah_study_torah_mastery_bonus var:kehillah_study_current_work ?= flag:{f} NOT = {{ has_variable = kehillah_reading_visit_library }}", "kehillah_reading_course_insight", "kehillah_reading_course_insight_label"),
     ]
     raw = [f"{reading}_preparation = {{", "\tvalue = 0"]
-    chance = [f"kehillah_lib_mastery_chance_{f} = {{", "\tadd = { value = kehillah_reading_base_specialized desc = KEHILLAH_LIB_CHANCE_BASE }"]
+    chance = [f"kehillah_lib_mastery_chance_{f} = {{", *base_lines(reading, "kehillah_reading_base_specialized")]
     for condition, amount, label in factors:
         actual = f'add = {{ value = {{ value = {amount} multiply = {reading}_preparation_scalar }} desc = {label} format = "KEHILLAH_LIB_CHANCE_TERM_FORMAT" }}'
         raw.append(f"\tif = {{ limit = {{ {condition} }} add = {amount} }}" if condition else f"\tadd = {amount}")
@@ -3054,7 +3060,7 @@ def mastery_chance_lines(f, w, works, profile=None):
     if talmud:
         return out + ["}"] + talmud_chance_lines(f, w, profile)
     out += ["}", f"kehillah_lib_mastery_chance_{f} = {{",
-            f"\tadd = {{ value = {base} desc = KEHILLAH_LIB_CHANCE_BASE }}",
+            *(base_lines(f"kehillah_reading_{f}", base) if profile else [f"\tadd = {{ value = {base} desc = KEHILLAH_LIB_CHANCE_BASE }}"]),
             f"\tadd = {{ value = kehillah_study_chance_learning_term desc = KEHILLAH_LIB_CHANCE_LEARNING format = {T} }}",
             "\tif = {",
             f"\t\tlimit = {{ kehillah_lib_fluency_{f} = 0 }}"]
@@ -3077,19 +3083,19 @@ def mastery_chance_lines(f, w, works, profile=None):
         "\t\tlimit = { NOT = { has_trait = kehillah_rabbi_trait } kehillah_is_karaite_character_trigger = yes has_trait_xp = { trait = lifestyle_scholar value >= 50 } }",
         f"\t\tadd = {{ value = kehillah_study_chance_depth_some desc = KEHILLAH_LIB_CHANCE_DEPTH_KARAITE format = {T} }}",
         "\t}",
-        "\tif = {",
-        f"\t\tlimit = {{ kehillah_talmud_torah_follower_trigger = yes OR = {{ NOT = {{ kehillah_lib_genre_{f} = 2 }} is_rabbinic_authority_jewish_trigger = yes }} }}",
-        f"\t\tadd = {{ value = kehillah_study_chance_talmud_torah desc = KEHILLAH_LIB_CHANCE_TALMUD_TORAH format = {T} }}",
-        "\t}",
     ]
-    # Authority defines the subject: Rabbinic law versus Scripture elsewhere.
-    genre_law = f"kehillah_lib_genre_{f} = 2 " if authored(w) else "" if w["genre"] == "talmudics" else "always = no "
+    # 2026-12-22 (Daniel): the study tradition and Scholarly Study are one row, explained on hover.
+    # Rabbinic learning counts on law, Scripture for those outside it, and Torah study on the rest.
+    kinds = ([("kehillah_lib_genre_%s = 2 " % f, "law"), ("kehillah_lib_genre_%s = 1 " % f, "scripture"), ("", "torah")] if authored(w)
+             else [("", {"talmudics": "law", "parshanut": "scripture"}.get(w["genre"], "torah"))])
+    for n, (genre, kind) in enumerate(kinds):
+        row = (f"if = {{ limit = {{ {tradition_points(kind)} > 0 }} "
+               f"add = {{ value = {tradition_points(kind)} desc = KEHILLAH_STUDY_TRADITION_ROW_{kind} format = {T} }} }}")
+        # A book of a named kind keeps its branch, so a later one never claims it.
+        out += [f"\t{'else_if' if n else 'if'} = {{ limit = {{ {genre}}} {row} }}" if genre else
+                f"\telse = {{ {row} }}" if n else f"\t{row}"]
     genre_scripture = f"kehillah_lib_genre_{f} = 1 " if authored(w) else "" if w["genre"] == "parshanut" else "always = no "
     out += [
-        "\tif = {",
-        f"\t\tlimit = {{ OR = {{ AND = {{ {genre_law}is_rabbinic_authority_jewish_trigger = yes }} AND = {{ {genre_scripture}NOT = {{ is_rabbinic_authority_jewish_trigger = yes }} }} }} }}",
-        f"\t\tadd = {{ value = kehillah_scholarly_reading_bonus_value desc = KEHILLAH_LIB_CHANCE_SCHOLARLY_STUDY format = {T} }}",
-        "\t}",
         "\tif = {",
         f"\t\tlimit = {{ {genre_scripture} }}",
         f"\t\tadd = {{ value = kehillah_literal_reading_bonus_value desc = KEHILLAH_LIB_CHANCE_LITERAL_STUDY format = {T} }}",
@@ -3124,23 +3130,23 @@ def mastery_chance_lines(f, w, works, profile=None):
         # 2026-12-14 study rework (B3): one rung per band, Popular and Celebrated 0.
         "\tif = {",
         f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 8 }}",
-        f"\t\tadd = {{ value = kehillah_read_standing_authoritative desc = KEHILLAH_READ_STANDING_AUTHORITATIVE format = {T} }}",
+        f"\t\tadd = {{ value = kehillah_read_standing_authoritative desc = KEHILLAH_STANDING_ROW_{f} format = {T} }}",
         "\t}",
         "\telse_if = {",
         f"\t\tlimit = {{ kehillah_lib_standing_{f} = 7 }}",
-        f"\t\tadd = {{ value = kehillah_read_standing_esteemed desc = KEHILLAH_READ_STANDING_ESTEEMED format = {T} }}",
+        f"\t\tadd = {{ value = kehillah_read_standing_esteemed desc = KEHILLAH_STANDING_ROW_{f} format = {T} }}",
         "\t}",
         "\telse_if = {",
         f"\t\tlimit = {{ kehillah_lib_standing_{f} = 4 }}",
-        f"\t\tsubtract = {{ value = kehillah_read_standing_obscure desc = KEHILLAH_READ_STANDING_OBSCURE format = {T} }}",
+        f"\t\tsubtract = {{ value = kehillah_read_standing_obscure desc = KEHILLAH_STANDING_ROW_{f} format = {T} }}",
         "\t}",
         "\telse_if = {",
         f"\t\tlimit = {{ kehillah_lib_standing_{f} >= 2 kehillah_lib_standing_{f} <= 3 }}",
-        f"\t\tsubtract = {{ value = kehillah_read_standing_contested desc = KEHILLAH_READ_STANDING_CONTESTED format = {T} }}",
+        f"\t\tsubtract = {{ value = kehillah_read_standing_contested desc = KEHILLAH_STANDING_ROW_{f} format = {T} }}",
         "\t}",
         "\telse_if = {",
         f"\t\tlimit = {{ kehillah_lib_standing_{f} <= 1 }}",
-        f"\t\tsubtract = {{ value = kehillah_read_standing_banned desc = KEHILLAH_READ_STANDING_BANNED format = {T} }}",
+        f"\t\tsubtract = {{ value = kehillah_read_standing_banned desc = KEHILLAH_STANDING_ROW_{f} format = {T} }}",
         "\t}",
         # 2026-12-14 study rework (C, D7): a grammar of Hebrew read helps every Hebrew book.
         *([f"\tif = {{ limit = {{ OR = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:work_radak_shorashim }} "
@@ -4660,6 +4666,7 @@ if __name__ == "__main__":
     write_shelf_effects(order, works)
     write_ledger_loc(order, works)
     write_language_files(order, works)
+    cores = {f for f in order if is_core(f) and f in profiles_for(works, commentary_targets)}
     write_methods(ROOT, write, HEADER, profiles_for(works, commentary_targets), order, works)
     write_citation_files(order, works)
     from kehillah_generate_argument_panel_loc import generate as generate_argument_panel_loc
@@ -4671,9 +4678,11 @@ if __name__ == "__main__":
     write_cherem_files(order, works)
     # 2026-12-15 study rework, stage 5 part 2 (F2 blocks 3-4): read back the chance chain and the
     # slot values written above, so these run last.
-    from kehillah_track_chance import write_track_chances, write_track_slots
+    from kehillah_track_chance import track_profiles, write_track_chances, write_track_slots
+    from kehillah_chance_hovers import write_hovers
     from kehillah_mastery_methods import METHODS
     write_track_chances(ROOT, METHODS)
+    write_hovers(ROOT, write, HEADER, order, works, cores, track_profiles(ROOT, METHODS))
     write_track_slots(ROOT, METHODS)
     from kehillah_study_option_tooltips import generate as generate_study_option_tooltips
     generate_study_option_tooltips(ROOT)
