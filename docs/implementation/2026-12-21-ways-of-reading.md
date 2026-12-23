@@ -298,6 +298,12 @@ the facts support it.
   **Fixed 2026-12-23** (Daniel's screenshot: rows pushed right, second cards off the page): vanilla's `expand` grows
   sideways as well as down, so headings and cards now have fixed widths, two cards of 272 to a row. Seen in game the
   same day: open, held and long cards, and scrolling. The crosses lost their 60% opacity, which hid them on the dark cards.
+  **Redesigned 2026-12-23** (Daniel: "I feel like this could look better still"): each inspiration is a full-width row
+  with a manuscript's picture, the historical work it could become or else the book it came from
+  (`kehillah_sefer_portrait_<work>`; loose leaves when no catalogued book gave it). Open places are thin strips, one for an
+  empty discipline, with "n of 2" in its tinted heading. A gold frame marks a book ready to write, and an empty tab says how
+  inspirations come. Two columns with the picture on top, and with it at the side, were tried in game and set aside: the
+  first took too much height, the second squeezed the text. Seen in game: Rashi's own seven lines, responsa, ready, empty.
 - **The Greek midrash.** It is Midrash Lekach Tov. Its author must know Greek or live in the Balkans, but the card named
   it to anyone who read the Torah by Derash. The same held for every work tied to a place. A work is now named only to
   a writer who meets its lines about tongue-or-country and, for Sefer Hasidim, culture.

@@ -552,6 +552,8 @@ def values() -> str:
                    f"if = {{ limit = {{ is_ai = yes }} value = 1000 }} }}")
     out.append("kehillah_spark_held_count_value = { value = 0 " + " ".join(
         when(f"has_variable = kehillah_spark_{s}_niche", "add = 1") for s in SLOTS) + " }")
+    out.append("# The picture of an inspiration that no catalogued book gave: loose leaves (see kehillah_sefer_portrait_values.txt).")
+    out += [f"kehillah_sefer_portrait_{source} = 36" for source in ("deed_letter", "petahiah_travel_notes", "none")]
     out.append("# What each historical work asks of its author, line by line.")
     for key in HIST_NICHE:
         conds = niche_conditions(key)
@@ -1109,7 +1111,8 @@ def book_line(work):
 
 def loc() -> str:
     out = ["l_english:", ' kehillah_spark_form_unknown:0 "a new work"', ' kehillah_spark_book_super:0 "glosses on a commentary"',
-           ' kehillah_spark_card_super:0 "Glosses"', ' kehillah_spark_open_place:0 "No inspiration yet"', ' kehillah_spark_row_none:0 ""', ' kehillah_spark_could_none:0 ""',
+           ' kehillah_spark_card_super:0 "Glosses"', ' kehillah_spark_open_place:0 "No inspiration yet"', ' kehillah_spark_of_places:0 " of 2"',
+           ' kehillah_spark_how_they_come:0 "A step deeper on a core text gives an inspiration for a book on it; finishing a book of thought or law gives one for another of its kind."', ' kehillah_spark_row_none:0 ""', ' kehillah_spark_could_none:0 ""',
            ' kehillah_title_a_super:0 "The Glosses of"', ' kehillah_title_b_super:0 ""']
     out += [f' kehillah_spark_disc_{d}:0 "{v[0]}"' for d, v in DISCS.items()]
     for form, (_, _, noun, title) in FORMS.items():
@@ -1200,10 +1203,12 @@ def check_line(value: str, text: str, indent: int, visible: str, width: int) -> 
 {t}}}"""
 
 
-# Two cards and the gap between them are one row. The parchment is 580 wide; the row leaves room for the scrollbar.
-CARD_W = 272
-CARD_GAP = 6
-ROW_W = 2 * CARD_W + CARD_GAP
+# Every width in the tab is fixed: one row across the parchment (580 wide), leaving room for the scrollbar.
+ROW_W = 550
+STAGE_W = 116  # the manuscript's picture
+EDGE = 10  # clear space at a row's right end
+BODY_W = ROW_W - STAGE_W - 8 - EDGE
+WRITE_W = 110
 
 
 def gui() -> str:
@@ -1211,8 +1216,9 @@ def gui() -> str:
     has_could = f"And( {V('could')}.IsSet, Not( EqualTo_string( {could}, 'none' ) ) )"
     # A historical author's own book (Rashi's on the Torah) asks what that book asks, and nothing else.
     own = f"Not( EqualTo_string( {V('hist')}.GetFlagName, 'none' ) )"
-    rows = "\n".join(check_line(f"{V(f'r{n}')}.GetValue", f"[Localize( Concatenate( 'kehillah_spark_row_', {V(f'l{n}')}.GetFlagName ) )]", 5,
-                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]", CARD_W - 44) for n in ROWS)
+    list_w = BODY_W - WRITE_W - 4 - 20
+    rows = "\n".join(check_line(f"{V(f'r{n}')}.GetValue", f"[Localize( Concatenate( 'kehillah_spark_row_', {V(f'l{n}')}.GetFlagName ) )]", 7,
+                                f"[GreaterThanOrEqualTo_CFixedPoint( {V(f'r{n}')}.GetValue, '(CFixedPoint)0' )]", list_w) for n in ROWS)
 
     def conds(indent, width):
         out = []
@@ -1228,144 +1234,224 @@ def gui() -> str:
     def button(kind):
         return f"GetScriptedGui( Concatenate( 'kehillah_spark_{kind}_', Scope.GetFlagName ) )"
     root = "GuiScope.SetRoot( GetPlayer.MakeScope ).End"
+
+    def has(d, n):
+        return f"{VIEW}.MakeScope.Var( 'kehillah_spark_{d}_{n}_niche' ).IsSet"
+
+    # A discipline with nothing in it shows one open place, not two: its second waits for the first.
     sections = "\n".join(f"""			vbox = {{
-				spacing = 3
+				spacing = 4
+				ignoreinvisible = yes
 				widget = {{
-					size = {{ {ROW_W} 22 }}
-					icon = {{ parentanchor = left|vcenter size = {{ 5 18 }} texture = "gfx/interface/colors/white.dds" color = {{ {c} 1 }} }}
+					size = {{ {ROW_W} 26 }}
+					tooltip = "KEHILLAH_LEARNING_INTRO_SPARKS"
+					icon = {{
+						size = {{ {ROW_W} 26 }}
+						texture = "gfx/interface/colors/white.dds"
+						color = {{ {c} 0.55 }}
+						modify_texture = {{ texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds" blend_mode = alphamultiply }}
+					}}
+					icon = {{ size = {{ 5 26 }} texture = "gfx/interface/colors/white.dds" color = {{ {c} 1 }} }}
 					text_single = {{
 						parentanchor = left|vcenter
-						position = {{ 12 0 }}
+						position = {{ 14 0 }}
 						align = left|nobaseline
 						default_format = "#light_background;bold"
 						using = Text_Light_Background_Overrides
+						using = Font_Size_Medium
 						text = "kehillah_spark_disc_{d}"
 					}}
+					text_single = {{
+						parentanchor = right|vcenter
+						position = {{ -{EDGE} 0 }}
+						align = right|nobaseline
+						default_format = "#light_background"
+						using = Text_Light_Background_Overrides
+						text = "[Concatenate( IntToString( Add_int32( Select_int32( {has(d, 1)}, '(int32)1', '(int32)0' ), Select_int32( {has(d, 2)}, '(int32)1', '(int32)0' ) ) ), Localize( 'kehillah_spark_of_places' ) )]"
+					}}
 				}}
-				hbox = {{
-					spacing = {CARD_GAP}
+				vbox = {{
+					spacing = 6
+					ignoreinvisible = yes
 					datamodel = "[{VIEW}.MakeScope.GetList( 'kehillah_spark_slots_{d}' )]"
-					item = {{ kehillah_spark_card = {{}} }}
+					item = {{
+						kehillah_spark_card = {{
+							blockoverride "place_shown" {{ visible = "[Or( {has(d, 1)}, EqualTo_string( Scope.GetFlagName, '{d}_1' ) )]" }}
+							blockoverride "stage_tint" {{ color = {{ {c} 1 }} }}
+						}}
+					}}
 				}}
 			}}""" for d, c in DISC_COLOR.items())
     return f"""##########################################################################
 # INSPIRATIONS for the Learning window (2026-12-21). GENERATED by
 # scripts/kehillah_writing_sparks.py -- edit the script, not this.
-# One shared card for all six places. kehillah_spark_sections, the tab's whole content, has a row for
-# each discipline: its heading, then the two flags of kehillah_spark_slots_<discipline> (parshanut_1,
-# parshanut_2) of the character shown, and every text is computed from the flag's name. A card is as
-# tall as its list and as its neighbour (2026-12-22); an open place is a pale one with a faint book.
-# 2026-12-23: every width here is fixed. Vanilla's `expand` grows sideways too, and loose in the
-# headings and cards it pushed the rows off the parchment; stretch downward with a spacer widget.
+# One shared card for all six places. kehillah_spark_sections, the tab's whole content, has a section
+# for each discipline: its heading, then the two flags of kehillah_spark_slots_<discipline>
+# (parshanut_1, parshanut_2) of the character shown, and every text is computed from the flag's name.
+# 2026-12-23 redesign: an inspiration is a full row with a manuscript's picture (the historical work
+# it could become, else the book it came from; kehillah_sefer_portrait_<work>), and an open place a
+# thin strip. Every width is fixed: vanilla's `expand` grows sideways too, and loose in the headings
+# and cards it pushed the rows off the parchment; stretch downward with a spacer widget.
 ##########################################################################
 types KehillahSparkCards
 {{
 	type kehillah_spark_sections = vbox {{
 		margin = {{ 0 6 }}
-		spacing = 10
+		spacing = 12
+		ignoreinvisible = yes
 {sections}
+			### Nothing yet in any discipline: how one comes.
+			vbox = {{
+				visible = "[EqualTo_CFixedPoint( {VIEW}.MakeScope.ScriptValue( 'kehillah_spark_held_count_value' ), '(CFixedPoint)0' )]"
+				margin_top = 34
+				spacing = 10
+				icon = {{ size = {{ 128 128 }} alpha = 0.55 texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds" framesize = {{ 128 128 }} frame = 36 }}
+				text_multi = {{
+					autoresize = yes
+					max_width = 380
+					min_width = 380
+					align = center|nobaseline
+					default_format = "#light_background"
+					using = Text_Light_Background_Overrides
+					text = "kehillah_spark_how_they_come"
+				}}
+			}}
 	}}
 
 	type kehillah_spark_card = vbox {{
-		layoutpolicy_vertical = expanding
-		minimumsize = {{ {CARD_W} 130 }}
-		maximumsize = {{ {CARD_W} -1 }}
+		block "place_shown" {{}}
 		ignoreinvisible = yes
 
 		### An open place.
-		vbox = {{
+		widget = {{
 			visible = "[Not( {held} )]"
-			layoutpolicy_vertical = expanding
-			background = {{ using = Background_Area }}
+			size = {{ {ROW_W} 34 }}
+			background = {{ using = Background_Area alpha = 0.55 }}
 			tooltip = "KEHILLAH_LEARNING_INTRO_SPARKS"
-			widget = {{
-				size = {{ {CARD_W} 130 }}
-				icon = {{ parentanchor = center position = {{ 0 -14 }} size = {{ 40 40 }} alpha = 0.4 texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
-				text_single = {{
-					parentanchor = center
-					position = {{ 0 22 }}
-					align = nobaseline
-					default_format = "#light_background"
-					using = Text_Light_Background_Overrides
-					text = "kehillah_spark_open_place"
-				}}
+			icon = {{ parentanchor = left|vcenter position = {{ 14 0 }} size = {{ 24 24 }} alpha = 0.4 texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
+			text_single = {{
+				parentanchor = left|vcenter
+				position = {{ 46 0 }}
+				align = left|nobaseline
+				default_format = "#light_background"
+				using = Text_Light_Background_Overrides
+				alpha = 0.75
+				text = "kehillah_spark_open_place"
 			}}
 		}}
 
-		vbox = {{
+		hbox = {{
 			visible = "[{held}]"
-			layoutpolicy_vertical = expanding
-			margin = {{ 0 8 }}
-			spacing = 5
-			ignoreinvisible = yes
+			margin_top = 8
+			margin_bottom = 8
+			margin_right = {EDGE}
+			spacing = 8
 			background = {{ using = Background_Area_Dark alpha = 0.85 }}
+			### Every line met: a gold frame.
+			background = {{
+				visible = "[EqualTo_CFixedPoint( {V('left')}.GetValue, '(CFixedPoint)0' )]"
+				using = Background_Frame_Gold
+			}}
 
-			### What the book is; on hover, the book or deed that gave the idea.
-			hbox = {{
-				margin = {{ 10 0 }}
-				spacing = 6
-				icon = {{ size = {{ 28 28 }} texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
-				text_multi = {{
-					autoresize = yes
-					max_width = {CARD_W - 80}
-					min_width = {CARD_W - 80}
-					default_format = "#high"
-					text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
-					tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
-					align = left|nobaseline
+			### The manuscript, lit in its discipline's colour. On hover, the book or deed that gave the idea.
+			widget = {{
+				size = {{ {STAGE_W} 104 }}
+				tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
+				icon = {{
+					parentanchor = center
+					size = {{ 210 136 }}
+					texture = "gfx/interface/colors/white.dds"
+					block "stage_tint" {{ color = {{ 0.4 0.4 0.4 1 }} }}
+					alpha = 0.75
+					modify_texture = {{ texture = "gfx/interface/component_masks/mask_fade_circle.dds" blend_mode = alphamultiply }}
 				}}
-				widget = {{
-					size = {{ 20 28 }}
-					button_close = {{
-						visible = "[{mine}]"
-						parentanchor = center
-						size = {{ 20 20 }}
-						enabled = "[{button('discard')}.IsValid( {root} )]"
-						onclick = "[{button('discard')}.Execute( {root} )]"
-						tooltip = "kehillah_spark_discard_tt"
+				icon = {{
+					parentanchor = center
+					size = {{ 104 104 }}
+					texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+					framesize = {{ 128 128 }}
+					frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_sefer_portrait_', Select_CString( {has_could}, {could}, {work} ) ) ) )]"
+				}}
+			}}
+
+			vbox = {{
+				layoutpolicy_vertical = expanding
+				spacing = 4
+				ignoreinvisible = yes
+
+				### What the book is; on hover, the book or deed that gave the idea.
+				hbox = {{
+					spacing = 4
+					text_multi = {{
+						autoresize = yes
+						max_width = {BODY_W - 24}
+						min_width = {BODY_W - 24}
+						default_format = "#high"
+						using = Font_Size_Medium
+						text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
+						tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
+						align = left|nobaseline
+					}}
+					widget = {{
+						size = {{ 20 24 }}
+						button_close = {{
+							visible = "[{mine}]"
+							parentanchor = center
+							size = {{ 20 20 }}
+							enabled = "[{button('discard')}.IsValid( {root} )]"
+							onclick = "[{button('discard')}.Execute( {root} )]"
+							tooltip = "kehillah_spark_discard_tt"
+						}}
 					}}
 				}}
-			}}
-			widget = {{ size = {{ {CARD_W} 4 }} divider_light = {{ parentanchor = center size = {{ {CARD_W} 3 }} }} }}
 
-			### Everything it asks of its author, in one list.
-			vbox = {{
-				margin = {{ 12 0 }}
-				spacing = 3
-				ignoreinvisible = yes
-{rows}
-				vbox = {{
-					visible = "[And( {has_could}, {own} )]"
-					spacing = 1
-					ignoreinvisible = yes
-{conds(5, CARD_W - 44)}
+				### The historical work it could become. What that work was, and what it asks, on hover.
+				text_multi = {{
+					visible = "[And( {has_could}, Not( {own} ) )]"
+					autoresize = yes
+					max_width = {BODY_W}
+					min_width = {BODY_W}
+					text = "[Localize( Concatenate( 'kehillah_spark_could_short_', {could} ) )]"
+					align = left|nobaseline
+					tooltipwidget = {{ kehillah_spark_could_tooltip = {{}} }}
 				}}
-			}}
+				widget = {{ size = {{ {BODY_W} 3 }} divider_light = {{ size = {{ {BODY_W} 3 }} }} }}
 
-			widget = {{ layoutpolicy_vertical = expanding size = {{ 1 1 }} }}
-
-			### The historical work it could become. What that work was, and what it asks, on hover.
-			text_multi = {{
-				visible = "[And( {has_could}, Not( {own} ) )]"
-				autoresize = yes
-				max_width = {CARD_W - 24}
-				min_width = {CARD_W - 24}
-				text = "[Localize( Concatenate( 'kehillah_spark_could_short_', {could} ) )]"
-				align = center|nobaseline
-				tooltipwidget = {{ kehillah_spark_could_tooltip = {{}} }}
-			}}
-			button_standard = {{
-				visible = "[{mine}]"
-				size = {{ 160 30 }}
-				text = "kehillah_spark_write_button"
-				enabled = "[{button('write')}.IsValid( {root} )]"
-				onclick = "[{button('write')}.Execute( {root} )]"
-				tooltip = "[{button('write')}.BuildTooltip( {root} )]"
-				glow = {{
-					visible = "[EqualTo_CFixedPoint( {V('left')}.GetValue, '(CFixedPoint)0' )]"
-					glow_radius = 8
-					using = Glow_Standard
-					using = Color_Bright_Yellow
+				### Everything it asks of its author, in one list, and the button at its foot.
+				hbox = {{
+					layoutpolicy_vertical = expanding
+					spacing = 4
+					vbox = {{
+						layoutpolicy_vertical = expanding
+						spacing = 3
+						ignoreinvisible = yes
+{rows}
+						vbox = {{
+							visible = "[And( {has_could}, {own} )]"
+							spacing = 1
+							ignoreinvisible = yes
+{conds(8, list_w)}
+						}}
+						widget = {{ layoutpolicy_vertical = expanding size = {{ 1 1 }} }}
+					}}
+					vbox = {{
+						layoutpolicy_vertical = expanding
+						widget = {{ layoutpolicy_vertical = expanding size = {{ {WRITE_W} 1 }} }}
+						button_standard = {{
+							visible = "[{mine}]"
+							size = {{ {WRITE_W} 30 }}
+							text = "kehillah_spark_write_button"
+							enabled = "[{button('write')}.IsValid( {root} )]"
+							onclick = "[{button('write')}.Execute( {root} )]"
+							tooltip = "[{button('write')}.BuildTooltip( {root} )]"
+							glow = {{
+								visible = "[EqualTo_CFixedPoint( {V('left')}.GetValue, '(CFixedPoint)0' )]"
+								glow_radius = 8
+								using = Glow_Standard
+								using = Color_Bright_Yellow
+							}}
+						}}
+					}}
 				}}
 			}}
 		}}
