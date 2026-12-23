@@ -3052,3 +3052,37 @@ kehillah_debug.146 = {
 		debug_log = "kehillah_debug.146: pointed hats removed"
 	}
 }
+
+# Head-covering check (2026-12-23). Logs whether each adult Jewish woman at
+# the player's court is, was or never was married. Changes nothing;
+# compare the portraits with the log.
+kehillah_debug.147 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		every_courtier = {
+			limit = {
+				is_female = yes
+				is_adult = yes
+				faith.religion = religion:judaism_religion
+			}
+			if = {
+				limit = { is_married = yes }
+				debug_log = "kehillah_debug.147: [THIS.Char.GetName] -- married, covered"
+			}
+			else_if = {
+				limit = {
+					any_former_spouse = {
+						even_if_dead = yes
+						count >= 1
+					}
+				}
+				debug_log = "kehillah_debug.147: [THIS.Char.GetName] -- widowed or divorced, covered"
+			}
+			else = {
+				debug_log = "kehillah_debug.147: [THIS.Char.GetName] -- never married, vanilla headgear"
+			}
+		}
+		debug_log = "kehillah_debug.147: END"
+	}
+}
