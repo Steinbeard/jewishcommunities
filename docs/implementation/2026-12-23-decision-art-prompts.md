@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** **built 2026-12-23, xTiger-clean, not live-tested; see [Built](#built-2026-12-23)**. The prompts of all three rounds are kept below as a record. Follows the decision list split of the same date (see ROADMAP).
+**Status:** **rounds 1 to 3 built 2026-12-23 and seen in game by Daniel (European set; see [Built](#built-2026-12-23)). Open: [Round 4](#round-4-2026-12-23-book-search-yeshiva-visit-and-a-framing-fix)**, four new pictures and seven reframed ones. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -17,6 +17,8 @@ For each image:
 Do not convert to DDS, change any decision file, or commit. That is a separate step after review.
 
 ## How the game shows the picture
+
+**Wrong, corrected in Round 4:** the list shows the middle of the picture, not the top half.
 
 - The decision list shows only about the **top half** of the picture, small, **flipped left to right**, with the picture's **right side faded out**.
 - So the subject has to read from the upper left and center alone. Faces and key objects belong 10% to 45% of the way down, and in the left two thirds.
@@ -201,4 +203,50 @@ Fifteen pictures are in the game and 26 decisions use them. The table in Round 3
 - **Region:** `kehillah_decision_art_mena_trigger` (`common/scripted_triggers/kehillah_decision_art_triggers.txt`) reads the community's quarter or camp, then the capital, then the character's location. MENA is Spain and everywhere outside Europe, Anatolia with the Caucasus, the steppe and Siberia.
 - **Also changed:** the two disputation-trial decisions that showed Chinese officials use vanilla's `gdp_republic_assembly`.
 - **Sources:** the 1100x440 PNGs in use are committed. The raw outputs and the rejected versions (`study_hall`, `scribe`, `settlers`, `sermon_mena` and the four `_hebrew`) are only on Daniel's machine, to keep the repository small.
-- **To check live:** the row and opened picture for a Worms game and for one in Cairo or Baghdad.
+- **Seen live 2026-12-23 (Daniel's screenshots):** the European rows. The opened decision does not flip the picture.
+- **To check live:** the MENA set, in a Cairo or Baghdad game.
+
+## Round 4, 2026-12-23: book search, yeshiva visit, and a framing fix
+
+Daniel saw the art in the game and likes it. Seek New Books and Plan a Yeshiva Visit still use vanilla pictures and get their own (part A). His screenshots also showed that the framing advice above was wrong: **the list shows the middle of the picture, not the top half**, so several main figures lose their heads (part B).
+
+### Framing rules, replacing the earlier ones
+
+- The list shows a strip across the picture from about **26% to 74% of its height**. Everything above and below is cut off there.
+- **The main faces, hands and key objects must all fit between 30% and 70% of the height**, in the left two thirds. That means a wider shot: main figures seated, or standing and shown at no more than about half the picture's height.
+- Fill the top quarter with sky, ceiling, arches or branches, and the bottom quarter with ground, floor or table. Nothing important goes there.
+- The strip is flipped left to right and its right side fades out. The opened decision shows the whole picture, not flipped.
+
+Instructions for Codex: use the **Round 2 style block**, but replace its "Composition" paragraph with these framing rules. Save each picture as `scripts/decision_art_sources/kehillah_decision_<name>_raw.png` and the 1100x440 `kehillah_decision_<name>.png`. For each one, also crop the 1100x440 version to rows 114 to 326 and look at it: if a main face is cut or the subject is unclear, redo it. Put all the cropped strips in `strips_sheet.png`. Do not convert, wire or commit anything.
+
+### Part A: four new scenes
+
+#### `kehillah_decision_book_search_europe`
+
+> A travelling book dealer at a fair in 11th-century Champagne, on a breezy summer morning. Left of center, a wiry, sun-browned dealer of about fifty in a raspberry-colored tunic kneels beside an open travelling chest and holds up a thick leather-bound book, opened toward his customer. Facing him, a round-faced community elder with a brown beard, in a moss-green cloak, bends close with narrowed, hopeful eyes and one finger on the page; his young assistant in pale yellow already clutches two more books to his chest. More books wrapped in cloth lie in the chest. Behind them are striped cloth stalls, a mule and strolling fairgoers. Fresh white daylight, a pale sky with quick clouds above, trampled grass below. The pages show only small, dense, unreadable Hebrew-like script.
+
+#### `kehillah_decision_book_search_mena`
+
+> The booksellers' market in 11th-century Cairo. Under a high vaulted roof, thin shafts of daylight fall through small openings onto a narrow lane of shops. Left of center, an elderly bookseller in a violet robe and white turban sits cross-legged on the raised floor of his shop, among low, uneven stacks of books lying flat, and offers an open volume with both hands. A tall, bearded buyer in a coral-orange robe leans on the edge of the shop and reads with raised eyebrows, one hand already on his purse. A boy in sky blue climbs down a short ladder with another book. Hanging cloths in violet, cream and rust, and cool blue shadow farther down the lane. The dark vault fills the top and stone paving the bottom. The pages show only small, dense, unreadable Hebrew-like script.
+
+#### `kehillah_decision_yeshiva_visit_europe`
+
+> Two Jewish travellers come within sight of a town with a famous house of study, in the 11th-century Rhineland, early on a misty spring morning. Left of center, a grey-bearded man in a rust-colored cloak has stopped on the road and points ahead with his walking stick; beside him a young student in light blue, with a satchel of books on his back, holds the halter of a small brown donkey and stares with open excitement. Both stand in the middle distance at about half the picture's height. Beyond them, in the center, the road curves down through wet green meadows to a river, a wooden bridge and a small walled town rising out of white mist. Soft pearl and fresh green light, tall pale sky above, dewy grass and wildflowers below. No swords, no armor.
+
+#### `kehillah_decision_yeshiva_visit_mena`
+
+> A Jewish traveller arrives by river at 11th-century Baghdad to study, in the blue hour just after sunset. Left of center, a long wooden riverboat glides toward stone steps: a young woman in a rose-colored veil and a small boy sit among bundles and a book chest, and beside them a broad-shouldered, black-bearded student in a pale gold robe half rises to greet the shore. On the steps, a smiling old scholar in a white turban and plum robe holds up a lantern and stretches out his other hand to him. Everyone is shown in the middle distance, at about half the picture's height. Behind them, palms, brick domes and lit windows are reflected in the water. Deep blue and teal dusk with a band of rose on the horizon; clear evening sky above, dark rippling water below.
+
+### Part B: seven existing pictures, reframed
+
+Edit each source picture. **Keep the same people, faces, clothes, setting, light and colors.** Pull the camera back so that the figures are smaller and sit lower, and paint the extra room, sky or ceiling this opens up. Do not redraw the scene in a new way, and keep the small, unreadable Hebrew-like script in the books.
+
+| Edit this source | Save as | Must be whole inside the strip |
+|---|---|---|
+| `sermon` | `sermon_wide` | The preacher's head and outstretched hand; the front rows may be cut |
+| `sermon_mena_v2` | `sermon_mena_wide` | The preacher's head and hands on the rail |
+| `study_hall_europe_hebrew_v2` | `study_hall_europe_wide` | The red-haired teacher's and the student's heads, and the open book |
+| `study_hall_v2_hebrew_v2` | `study_hall_mena_wide` | The old teacher's and the saffron-robed student's heads, and his open hand |
+| `scribe_europe_hebrew_v2` | `scribe_europe_wide` | The writer's whole head, his quill and the page |
+| `scribe_v2_hebrew_v2` | `scribe_mena_wide` | The poet's whole head, his pen and the writing board |
+| `tzedakah` | `tzedakah_mena_wide` | The woman's and the old man's heads, and the hand giving coins |
