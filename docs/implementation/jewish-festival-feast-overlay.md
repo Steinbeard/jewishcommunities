@@ -2,6 +2,8 @@
 
 **Status: First pilot, partly superseded by the [presentation pass](jewish-festival-feast-presentation.md); its live event behavior was not verified.** Implements the narrow pilot in [Mo'adim le-Simchah](../spec/jewish-festival-observance.md) on branch `codex/festival-observance-2026-10-13`. This addendum records the first implementation and its differences from the proposal. It does not change rite slots, rename the shared vanilla tenet, create a decision, or add a feast intent.
 
+**Correction, 2026-12-23:** the hook described here never ran. Vanilla fires `feast_start_events` only from the deprecated `feast.0001`. See [Kehillah feasts](2026-12-23-kehillah-feasts.md) for the working one.
+
 ## Player-facing behavior
 
 `feast_start_events` invokes `jewish_holiday_feast_start` for every attendee. Its trigger compares each attendee with `scope:activity.activity_host` and admits only the host of a **generic** vanilla Feast who is Jewish and whose rite has `tenet_ritual_celebrations`. The one-button `jewish_holiday_feast.0001` then supplies a meal scene. The host gains a minor Piety reward. Every attending close family member gains +5 opinion of the host. Murder, legendary, and Tsagaan Sar feast options do not qualify. The normal Feast activity and its own start events continue unchanged.
