@@ -143,3 +143,20 @@ courtier of the convening leader, so a Christian guide could be a party in an or
 flag) is now part of `kehillah_court_castable_trigger` and `kehillah_court_widow_party_trigger`. The
 cases that need a gentile, 47 (the carter) and 68 (the partner), use their own triggers and are
 unchanged. The travel options themselves are left as vanilla has them. Not live-tested.
+
+## Addendum 2026-12-22: the Pressure button and one notice (Daniel's request)
+
+**Status:** BUILT, not live-tested.
+
+- **Pressure button.** My Realm > Domain, in the Standing box, left of Danger (`kehillah_dom_pressure_chip`, `gui/kehillah_domain_dashboard.gui`). A dial fills with `kehillah_court_pressure` and turns green (Light), gold (Mounting), red (Heavy and above), with the size and percent beside it. A click opens the Bet Din's planner.
+- **Its tooltip** gives the Stability cost, the loss of standing above 75, what brings cases (families, crowding, the Dayyan's relief, and by name each household head with a hard nature or a rival who heads another household), and whether the court can sit. After a sitting it says "around" a year: the year the court last closed plus the wait.
+- **Layout.** Danger went from 150 x 50 to 140 x 46, and the world rank moved from above it to below. The emblem and the Standing text are where they were.
+- **One notice.** The suggestion `action_kehillah_convene_bet_din`, which showed from game start whenever a sitting was possible, is removed. The remaining alert, "Cases Await the Bet Din", appears at 50 (Heavy) instead of 30, and still only when the court can sit. The AI's chance to convene never read this threshold, so it is unchanged.
+
+**Live checklist:**
+1. A new game shows no Bet Din notice, and the dial is green and low (pressure starts at 15).
+2. The two buttons do not touch the Standing name or description, also for a community with a long description. "Overwhelming 100%" fits its button.
+3. `event kehillah_court_debug.2` (pressure 60): the dial is red, and the notice appears if the court can sit.
+4. The tooltip lists the right household heads, with no blank rows, and the year reads without a separator.
+5. A click opens the planner. Danger and the world rank still open their own windows.
+6. `error.log` has no new lines after hovering both buttons.

@@ -1,5 +1,7 @@
 # Roadmap
 
+**Pressure button beside Danger 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: the domain tab shows the cases awaiting the Bet Din as a dial with a size and percent, with their cost and causes on hover, and a click opens the planner. The Bet Din notice no longer shows at game start; the one that remains appears when the cases are Heavy. [Addendum and live checklist](docs/implementation/2026-11-29-court-pressure-and-population.md).
+
 **Fourteen more Bet Din cases, forty in all, 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: the docket now draws the forty rewritten cases before the 77 older ones, and seven rewritten cases no longer open on a screen about their old version. See [the build record](docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md), which lists the debug events for testing.
 
 **Hunt and University Visit gated 2026-12-22, Daniel's request.** Built, not live-tested: a non-landed Kehillah leader can't host a hunt, and can host a University Visit only with the Anatomical Studies perk. Landed Jewish rulers are unchanged, and a leader can still join someone else's hunt. In its place, each good yeshiva term has a slim chance to raise a Learning education. The Bet Din also has its own icon, scales over a scroll. See section 9 of [the lifestyle perks spec](docs/spec/2026-11-24-kehillah-lifestyle-perks.md).

@@ -145,6 +145,124 @@ types KehillahDomainDashboard
 		}
 	}
 
+	### The Bet Din's waiting cases beside the danger chip (2026-12-22): a dial
+	### that fills and turns green, gold, red with the court's pressure, its
+	### size and percent. A click opens the Bet Din's planner.
+	### datacontext: the community title.
+	type kehillah_dom_pressure_chip = button_standard {
+		size = { 140 46 }
+		datacontext = "[GetActivityType( 'activity_kehillah_bet_din_conference' )]"
+		onclick = "[ToggleGameViewData( 'activity_list_detail_host_window', ActivityType.Self )]"
+		tooltipwidget = {
+			kehillah_dom_pressure_tooltip = {}
+		}
+		using = tooltip_se
+		widget = {
+			position = { 4 5 }
+			size = { 36 36 }
+			alwaystransparent = yes
+			icon = {
+				parentanchor = center
+				size = { 36 36 }
+				texture = "gfx/interface/progressbars/action_progress_thin.dds"
+				framesize = { 128 128 }
+				frame = 2
+				alpha = 0.25
+				alwaystransparent = yes
+			}
+			kehillah_dom_pressure_pie = {
+				visible = "[LessThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_value' ), '(CFixedPoint)25' )]"
+				texture = "gfx/interface/progressbars/action_progress_thin_green.dds"
+			}
+			kehillah_dom_pressure_pie = {
+				visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_value' ), '(CFixedPoint)25' ), LessThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_value' ), '(CFixedPoint)50' ) )]"
+				texture = "gfx/interface/progressbars/action_progress_thin_gold.dds"
+			}
+			kehillah_dom_pressure_pie = {
+				visible = "[GreaterThanOrEqualTo_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_value' ), '(CFixedPoint)50' )]"
+				texture = "gfx/interface/progressbars/action_progress_thin_red.dds"
+			}
+			icon = {
+				parentanchor = center
+				size = { 24 24 }
+				texture = "gfx/interface/icons/scale_of_power.dds"
+				alwaystransparent = yes
+			}
+		}
+		text_single = {
+			position = { 44 4 }
+			size = { 92 18 }
+			autoresize = no
+			align = left|nobaseline
+			text = "KEHILLAH_DOM_PRESSURE_LABEL"
+			using = Font_Size_Small
+			alwaystransparent = yes
+		}
+		text_single = {
+			position = { 44 22 }
+			size = { 92 20 }
+			autoresize = no
+			fontsize_min = 11
+			align = left|nobaseline
+			text = "KEHILLAH_DOM_PRESSURE_VALUE"
+			alwaystransparent = yes
+		}
+	}
+
+	type kehillah_dom_pressure_pie = progresspie {
+		parentanchor = center
+		size = { 36 36 }
+		framesize = { 128 128 }
+		frame = 2
+		min = 0
+		max = 100
+		value = "[FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_value' ) )]"
+		alwaystransparent = yes
+	}
+
+	### What waits, what it costs, what adds to it (the household heads by
+	### name) and whether the court can sit.
+	type kehillah_dom_pressure_tooltip = widget {
+		size = { 50 50 }
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 20 10 }
+			margin_bottom = 17
+			spacing = 2
+
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				max_width = 420
+				autoresize = yes
+				text = "KEHILLAH_DOM_PRESSURE_TT"
+			}
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				datamodel = "[Title.MakeScope.GetList( 'kehillah_households' )]"
+				spacing = 2
+				item = {
+					text_single = {
+						datacontext = "[Scope.Var( 'kehillah_household_head' ).Char]"
+						visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'kehillah_court_head_strain_value' ), '(CFixedPoint)0' )]"
+						layoutpolicy_horizontal = expanding
+						max_width = 400
+						text = "KEHILLAH_DOM_PRESSURE_HEAD"
+					}
+				}
+			}
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				margin_top = 6
+				max_width = 420
+				autoresize = yes
+				text = "KEHILLAH_DOM_PRESSURE_SITTING"
+			}
+		}
+	}
+
 	### One pillar card, 170 px wide: a colour strip, the tier icon beside
 	### the name and score, the tier and trend, the bar, where it is heading,
 	### and what its band does. The pillar's breakdown is the card's tooltip.

@@ -39,9 +39,10 @@ kehillah_court_pressure_growth_scale = 0.67
 kehillah_court_pressure_max = 100
 # A community's starting backlog (a new game or an old save).
 kehillah_court_pressure_start = 15
-# Pressure at which the top-bar alert replaces the plain suggestion, and
-# above which an AI leader is keen to convene.
-kehillah_court_pressure_alert = 30
+# Pressure at which the top-bar alert appears: the Heavy band. 2026-12-22
+# (Daniel): was 30, beside a plain suggestion that showed from game start;
+# the suggestion is gone, and the domain tab's dial shows the build-up.
+kehillah_court_pressure_alert = 50
 # Above this, the court loses standing each quarter.
 kehillah_court_pressure_high = 75
 
@@ -301,3 +302,46 @@ kehillah_court_outsider_near_sq = { value = squared_distance_medium }
 # kehillah_court_casting_effects.txt.
 kehillah_court_recent_party_days = 2190
 kehillah_court_recent_party_factor = 0.1
+
+# 2026-12-22, for the domain tab's Pressure tooltip. Scope: a household head.
+# What he adds to the pressure: 0 nothing, 1 a hard nature, 2 a rival who
+# heads another household here, 3 both. The same tests as
+# kehillah_court_pressure_growth_value.
+kehillah_court_head_strain_value = {
+	value = 0
+	if = {
+		limit = {
+			exists = court_owner
+			kehillah_court_household_head_of_trigger = { LEADER = root.court_owner }
+		}
+		if = {
+			limit = { kehillah_court_hard_nature_trigger = yes }
+			add = 1
+		}
+		if = {
+			limit = {
+				any_relation = {
+					type = rival
+					kehillah_court_household_head_of_trigger = { LEADER = root.court_owner }
+				}
+			}
+			add = 2
+		}
+	}
+}
+
+# Scope: the Kehillah leader. About when the court may sit again: the year
+# it last closed and the wait between sittings.
+kehillah_court_next_sitting_year_value = {
+	value = current_year
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_bet_din_last_year } }
+		value = primary_title.var:kehillah_bet_din_last_year
+		add = {
+			value = kehillah_bet_din_conference_cooldown_months
+			divide = 12
+			ceiling = yes
+		}
+		min = current_year
+	}
+}
