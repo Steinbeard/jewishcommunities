@@ -10,6 +10,10 @@ commission wiring in `events/kehillah_library_events.txt` (arrival event
 `kehillah_library.0003`/`.0004`). The specific-title flow (`kehillah_library.0002`)
 is unchanged.
 
+**Addendum 2026-12-23 (Daniel):** the confirmation screen, event 10, is removed.
+The merchant option now opens event 11 (what to ask for) directly; the option
+checks that the chest can pay the search fee and names the fee in its tooltip.
+
 ## What the player gets
 
 **Seek New Books** (the decision formerly "Seek Books Through Merchants", same

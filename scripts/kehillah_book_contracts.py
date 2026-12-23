@@ -43,31 +43,13 @@ kehillah_book_contract.2 = {
   }
  }
 }
-kehillah_book_contract.10 = {
- type = character_event
- title = kehillah_bc_post_title
- desc = kehillah_bc_budget_desc
- theme = learning
- left_portrait = { character = root animation = thinking }
- trigger = { kehillah_bm_can_request_trigger = yes }
-''']
-    events.append("""
- option = {
-  name = kehillah_bc_send_search
-  trigger = { kehillah_communal_funds_value >= kehillah_bc_search_fee }
-  show_as_unavailable = { always = yes }
-  custom_tooltip = kehillah_bc_send_search_tt
-  save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_search_fee }
-  trigger_event = kehillah_book_contract.11
-  ai_chance = { base = 100 }
- }""")
-    events += [' option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }', '}', '''
 kehillah_book_contract.11 = {
  type = character_event
  title = kehillah_bc_post_title
  desc = kehillah_bc_leaning_desc
  theme = learning
  left_portrait = { character = root animation = thinking }
+ trigger = { kehillah_bm_can_request_trigger = yes }
 ''']
     # 2026-12-11: 'rare' (2) is the merchants' default now; its number stays reserved for saved notices.
     for number, leaning in [(0, 'any'), (1, 'demand'), (3, 'study')]:
@@ -80,9 +62,9 @@ kehillah_book_contract.11 = {
   {study_gate}
   custom_tooltip = kehillah_bc_leaning_{leaning}_tt
   # Charge the nonrefundable search fee only on final confirmation.
-  show_as_tooltip = {{ kehillah_spend_communal_funds_effect = {{ AMOUNT = scope:kehillah_bc_selected_budget }} }}
+  show_as_tooltip = {{ kehillah_spend_communal_funds_effect = {{ AMOUNT = kehillah_bc_search_fee }} }}
   hidden_effect = {{
-   kehillah_bc_post_effect = {{ BUDGET = scope:kehillah_bc_selected_budget LEANING = {number} }}
+   kehillah_bc_post_effect = {{ BUDGET = kehillah_bc_search_fee LEANING = {number} }}
   }}
   ai_chance = {{ base = {'60' if number == 1 else '10'} {taste} }}
  }}''')
