@@ -1,35 +1,13 @@
 ﻿# The bench and the benches (2026-11-25, Daniel). Design: the header of
 # common/scripted_triggers/kehillah_bet_din_benches_triggers.txt.
-#   0001  a Parnas presides by his kavod and learning
+#   0001  retired 2026-12-22: a Parnas presiding is told so in 0003
 #   0002  no court of three could be seated
-#   0003  where you sit (players on the bench or the benches)
+#   0003  the court is seated (players: the host, judges and the benches)
 #   0010  the benches lean (follow the docket)
 #   0020  study in the host's library (hidden) / 0021 what you read
 #   0030  bring a complaint: against whom / 0031 for what
 #   0035  a defendant hears the court's ruling (letter)
 namespace = kehillah_bet_din_benches
-
-kehillah_bet_din_benches.0001 = {
-	type = character_event
-	title = kehillah_bet_din_benches.0001.t
-	desc = kehillah_bet_din_benches.0001.desc
-	theme = faith
-	left_portrait = { character = root animation = personality_honorable }
-	right_portrait = {
-		character = scope:kbd_bench_j2
-		animation = thinking
-		trigger = { exists = scope:kbd_bench_j2 }
-	}
-	immediate = {
-		involved_activity ?= {
-			var:kehillah_bet_din_judge2 ?= { save_scope_as = kbd_bench_j2 }
-		}
-	}
-	option = {
-		name = kehillah_bet_din_benches.0001.a
-		custom_tooltip = kehillah_din_factor_lay_judge_tt
-	}
-}
 
 kehillah_bet_din_benches.0002 = {
 	type = character_event
@@ -54,6 +32,19 @@ kehillah_bet_din_benches.0003 = {
 		first_valid = {
 			triggered_desc = {
 				trigger = {
+					this = involved_activity.activity_host
+					has_variable = kehillah_bet_din_lay_seat
+				}
+				desc = kehillah_bet_din_benches.0003.desc.host_lay
+			}
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+				}
+				desc = kehillah_bet_din_benches.0003.desc.host
+			}
+			triggered_desc = {
+				trigger = {
 					NOT = { kehillah_bet_din_on_the_benches_trigger = yes }
 					has_variable = kehillah_bet_din_lay_seat
 				}
@@ -69,7 +60,54 @@ kehillah_bet_din_benches.0003 = {
 			}
 			desc = kehillah_bet_din_benches.0003.desc.benches
 		}
-		desc = kehillah_bet_din_benches.0003.desc.court
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+					cp:councillor_court_chaplain ?= scope:kbd_bench_j2
+				}
+				desc = kehillah_bet_din_benches.0003.desc.court_host_dayyan_j2
+			}
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+					cp:councillor_court_chaplain ?= scope:kbd_bench_j3
+				}
+				desc = kehillah_bet_din_benches.0003.desc.court_host_dayyan_j3
+			}
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+				}
+				desc = kehillah_bet_din_benches.0003.desc.court_host
+			}
+			desc = kehillah_bet_din_benches.0003.desc.court
+		}
+		# Why a layman judges, for the host: guests are told only of their own seat.
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+					scope:kbd_bench_j2 = { has_variable = kehillah_bet_din_lay_seat }
+					scope:kbd_bench_j3 = { has_variable = kehillah_bet_din_lay_seat }
+				}
+				desc = kehillah_bet_din_benches.0003.desc.laymen
+			}
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+					scope:kbd_bench_j2 = { has_variable = kehillah_bet_din_lay_seat }
+				}
+				desc = kehillah_bet_din_benches.0003.desc.layman_j2
+			}
+			triggered_desc = {
+				trigger = {
+					this = involved_activity.activity_host
+					scope:kbd_bench_j3 = { has_variable = kehillah_bet_din_lay_seat }
+				}
+				desc = kehillah_bet_din_benches.0003.desc.layman_j3
+			}
+		}
 	}
 	theme = faith
 	left_portrait = { character = scope:kbd_bench_av animation = personality_honorable }
@@ -88,6 +126,20 @@ kehillah_bet_din_benches.0003 = {
 	}
 	option = {
 		name = kehillah_bet_din_benches.0003.a
+		trigger = {
+			NAND = {
+				this = involved_activity.activity_host
+				has_variable = kehillah_bet_din_lay_seat
+			}
+		}
+	}
+	option = {
+		name = kehillah_bet_din_benches.0003.b
+		trigger = {
+			this = involved_activity.activity_host
+			has_variable = kehillah_bet_din_lay_seat
+		}
+		custom_tooltip = kehillah_din_factor_lay_judge_tt
 	}
 }
 

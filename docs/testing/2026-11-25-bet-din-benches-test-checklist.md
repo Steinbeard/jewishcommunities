@@ -35,7 +35,9 @@ a guest is offered four intents.
 
 1. **Planner text.** Open the Bet Din planner as a non-rabbi leader whose Dayyan is ordained. The "requires a
    rabbi" line reads "The community has a rabbi of its own…" and passes.
-2. **Parnas presiding.** Convene as that non-rabbi leader. At the opening, "A Seat by Kavod" fires. On the first
+2. **Parnas presiding.** Convene as that non-rabbi leader. At the opening, "The Court Is Seated" fires (2026-12-22: it
+   replaces "A Seat by Kavod", and every player host gets it). It names both co-judges, says which is the Dayyan, and says
+   if a layman fills a seat. It opens before the first case. On the first
    argument screen, the option tooltip shows "Seated without ordination: -5 chance", and the displayed
    percentages are 5 lower than an ordained leader's would be.
 3. **Dayyan seated.** In the same sitting, the Dayyan holds a co-judge seat (the probe shows JUDGE2 or JUDGE3), even
