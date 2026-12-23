@@ -31,3 +31,17 @@ Console `event kehillah_ledger_debug.1` logs the Torah/Peshat state, preparation
 encodings without modifying the character. Check a fresh and read work, a completed track,
 bronze/silver/gold support, and all three sets, including expanded volumes. The project
 requires a Terra tester for live control; no live control was used in this session.
+
+## Addendum 2026-12-23: medal names removed, colours kept
+
+Daniel found the Bronze, Silver and Gold wording in the track tooltip unclear and asked for it
+to go, keeping the colouring. This supersedes "Hovering gives the total, thresholds and source
+breakdown" above. The tooltip no longer has the support paragraph or the "Method proficiency"
+line and its breakdown. The method's name on the card still takes its colour from
+`kehillah_lib_help_size_<work>_<slot>`, with the same thresholds. The bonuses themselves are
+unchanged; when a next step is open they are listed under "You" and "Help" in its chance.
+
+Still to do, when no debug game is open (a loc save under a running game can crash it): delete
+the unused `KEHILLAH_LEDGER_PROFICIENCY_*` keys from `kehillah_ledger_proficiency_l_english.yml`.
+The `KEHILLAH_LEDGER_READ`, `KEHILLAH_LEDGER_UNREAD` and `KEHILLAH_LEDGER_PIP_*` keys in that
+file are separate and stay.
