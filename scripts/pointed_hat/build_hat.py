@@ -2,7 +2,7 @@
 
 Space is the game's: Y up, face toward -Z, roughly centimetres. The skeleton and skin
 weights come from a vanilla cap, so the hat follows the head the way that cap does.
-Needs numpy, Pillow and the IO PDX Mesh add-on (see pdxio.py). Usage: build_hat.py knob|plain|soft. Writes the game files; previews go to ./out.
+Needs numpy, Pillow and the IO PDX Mesh add-on (see pdxio.py). Usage: build_hat.py knob|plain|soft [--mesh-only]. Writes the game files; previews go to ./out.
 """
 import copy, os, sys
 import numpy as np
@@ -22,19 +22,19 @@ TILT = 0.19                                   # front of the rim sits higher tha
 # soft: brimless Phrygian-style cap with the point fallen forward.
 DESIGNS = {
  'knob': dict(
-  under=[(-1.2, 3.2), (-.5, 1.2), (0, 0), (1.2, -.45), (2.9, -.8), (4.8, -.95), (6.2, -.6), (7.1, .2)],
+  under=[(-2.0, 3.2), (-1.5, 1.2), (-1.0, 0), (.6, -.4), (2.9, -.8), (4.8, -.95), (6.2, -.6), (7.1, .2)],
   brim=[(7.1, .2), (7.35, .6), (7.0, .8), (6.0, .15), (4.6, -.15), (2.8, .0), (1.5, .35), (.75, .8)],
   crown=[(.75, .8), (1.1, 1.2), (1.1, 1.75), (.65, 2.2), (.25, 2.5), (0, 4), (-.6, 6), (-1.8, 8), (-3.6, 9.8), (-5.9, 11.1), (-8.1, 12), (-9.5, 12.9), (-10.1, 14)],
   tip=[(-10.1, 14), (-10.35, 16), (-10.4, 18.5), (-10.4, 20), (-9.9, 20.5), (-9.5, 21.4), (-9.5, 22.2), (-9.9, 23.1), (-10.6, 23.7), (-11.5, 23.9)],
   ring=2, stitch=6.1, bend=0, lean=1.6, dent=1.0),
  'plain': dict(
-  under=[(-1.2, 3.6), (-.5, 1.4), (0, 0), (1.2, -.4), (2.8, -.6), (4.4, -.6), (5.9, -.2), (6.9, .35)],
+  under=[(-2.0, 3.6), (-1.5, 1.4), (-1.0, 0), (.6, -.35), (2.8, -.6), (4.4, -.6), (5.9, -.2), (6.9, .35)],
   brim=[(6.9, .35), (7.1, .7), (6.8, .9), (5.4, .6), (3.8, .75), (2.5, 1.35), (1.6, 2.2), (.9, 3.2)],
   crown=[(.9, 3.2), (1.2, 3.55), (1.15, 4.05), (.6, 4.45), (.2, 4.8), (-.4, 6.3), (-1.4, 8), (-2.9, 9.7), (-4.7, 11.3), (-6.5, 12.7), (-8, 14.1), (-9, 15.5), (-9.6, 16.8)],
   tip=[(-9.6, 16.8), (-10, 18), (-10.3, 19), (-10.7, 19.7), (-11.5, 20)],
   ring=2, stitch=6.0, bend=0, lean=1.2, dent=1.0),
  'soft': dict(
-  under=[(-1.0, 3.2), (-.5, 1.2), (0, 0), (.45, -.3), (.95, -.05)],
+  under=[(-2.0, 3.2), (-1.5, 1.2), (-1.0, 0), (.1, -.3), (.95, -.05)],
   brim=[(.95, -.05), (1.35, .6), (1.4, 1.4), (1.15, 2.1), (.6, 2.6)],
   crown=[(.6, 2.6), (.55, 4.5), (.3, 7), (-.6, 9.3), (-2.0, 11.4), (-3.7, 13.1), (-5.3, 14.6), (-6.7, 16), (-7.9, 17.4), (-8.8, 18.8), (-9.4, 20.2)],
   tip=[(-9.4, 20.2), (-9.8, 21.4), (-10.2, 22.5), (-10.7, 23.4), (-11.5, 23.8)],
@@ -51,6 +51,7 @@ def point(off, h, t):
     w = np.clip(off / 7, 0, 1); dy = w * (.5 * np.sin(2 * t + .6) + .28 * np.sin(3 * t + 2))  # hand-worked brim
     m = G['dent'] * np.clip(h / 12, 0, 1) * np.clip(r, 0, 1)
     d = 1 + .022 * m * np.sin(3 * t + 1 + h * .25) + .014 * m * np.sin(5 * t - h * .3)
+    d *= np.interp(h, [3, 9], [.94, .98])                     # snug at the band, room for hair above
     x, z = rx * np.sin(t) * d, -rz * np.cos(t) * d; tilt = TILT * z * np.clip(1 - h / 30, .2, 1)
     if G['bend'] and h > HB:
         p, cz, cy = (np.interp(h, _h, a) for a in (_phi, _cz, _cy)); return np.stack([x, CY + cy + z * np.sin(p) - tilt * np.cos(p), CZ + cz + z * np.cos(p)], -1)
@@ -103,8 +104,10 @@ shape = root.find('object')[0]; shape.tag = NAME + 'Shape'; mesh.attrib.pop('sfs
 for k_, v in dict(p=F(P), n=F(N), ta=F(np.c_[ta, W]), u0=F(U0), u1=F(U1), tri=I(T)).items(): mesh.set(k_, v)
 lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2; mesh.set('boundingsphere', F([*mid, np.linalg.norm(P - mid, axis=1).max()]))
 bb = mesh.find('aabb'); bb.set('min', F(lo)); bb.set('max', F(hi)); sk.set('ix', I(top)); sk.set('w', F(tw))
-os.makedirs(OUT, exist_ok=True); os.makedirs(HERE + '/out', exist_ok=True); write(OUT + NAME + '.mesh', root)
+os.makedirs(OUT, exist_ok=True); os.makedirs(HERE + '/out', exist_ok=True); write(WORK + 'tmp.mesh', root); os.replace(WORK + 'tmp.mesh', OUT + NAME + '.mesh')  # swap in one step: a debug game may be watching
 print('verts', len(P), 'tris', len(T), 'bounds', lo.round(1), hi.round(1), 'weight sums', tw.sum(1).min().round(4), tw.sum(1).max().round(4), 'u0', U0.min().round(3), U0.max().round(3))
+
+if '--mesh-only' in sys.argv: sys.exit()
 
 # textures: felt height field -> normal; occlusion under the band -> diffuse; masks
 Z = 1024; rng = np.random.default_rng(7)

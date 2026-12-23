@@ -1,4 +1,4 @@
-**Status: MODELS IN THE MOD, TEST-ONLY — 2026-12-23. Three hats load behind a console event. xTiger reports nothing on the new files. Not yet seen in the live game. No character wears one in normal play.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
+**Status: MODELS IN THE MOD, TEST-ONLY — 2026-12-23. Three hats load behind a console event. xTiger reports nothing on the new files. Daniel saw the knob hat in the live game on 2026-12-23: it loads, has colour and follows the head. The tighter fit below, and the other two hats, are not yet confirmed there. No character wears one in normal play.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
 
 # Pointed hats
 
@@ -22,7 +22,11 @@ The palette is off-white, greys and browns. Yellow is left for dress laws.
 
 ## Measured
 
-Smallest gap between skull and hat over 140 head shapes: knob 1.64 cm, plain 1.99 cm, soft 2.56 cm, vanilla cap 1.46 cm. Hair and beards are not covered by this check. Triangles: 3,312 / 2,832 / 2,064.
+Smallest gap between skull and the outside of the hat over 140 head shapes: knob 1.37 cm, plain 1.69 cm, soft 2.07 cm, vanilla cap 1.46 cm. Triangles: 3,312 / 2,832 / 2,064.
+
+**Tightened 2026-12-23** after Daniel saw too much space around the head. The opening is about 1.6 cm narrower on each side, and the band is 6% smaller, easing to 2% at the crown. Do not shrink the crown much further: every vanilla hairstyle has a squashed `_bs_hat` shape, chosen by the `hat` tag, and it needs this room. In an estimate on the knob hat, shrinking the whole hat 14% made more than half of the 76 hairstyles show.
+
+`hair_check.py` measures this. Mean share of hair points poking out: knob 0.5%, plain 0%, soft 0%. The knob hat's three hairstyles over 5% are two Chinese ones and one sub-Saharan one. Beards are not checked.
 
 ## Live test checklist
 
