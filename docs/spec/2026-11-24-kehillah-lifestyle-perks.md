@@ -248,13 +248,18 @@ Daniel's request. BUILT, not live-tested.
 | Activity | Non-landed Kehillah leader | Why |
 | --- | --- | --- |
 | Hunt | never hosts | a landed noble's pastime; no forest rights |
-| University Visit | only with Scholarly Circles (Scholarship) | learned company beyond the community; otherwise it competes with the Yeshiva Visit |
+| University Visit | only with Open-Minded (Scholarship) | willing to learn outside the community; otherwise it competes with the Yeshiva Visit |
 | Pilgrimage | unchanged | |
 
 - **Unlock moved 2026-12-23 (Daniel).** It was Anatomical Studies, the first Medicine perk. The game
   hands leaders perks at campaign start (Rashi had three in both saves checked) and strongly favours
-  that one for a Learning education, so the visit could be open from day one. It is now Scholarly
-  Circles, the fourth Scholarship perk at the earliest (Healthy, in Medicine, held it for a few hours). An older leader who starts with more perks may still have it.
+  that one for a Learning education, so the visit could be open from day one. It is now Open-Minded,
+  the second Scholarship perk (Healthy and Scholarly Circles each held it for a few hours; Scholarly
+  Circles already unlocks Seek a copy, and now says so in its tooltip).
+- **Never a free perk.** Our copy of Open-Minded adds `can_be_auto_selected`, so the game does not give
+  it to a Jewish character at campaign start or on becoming landed. Vanilla documents the field but
+  never uses it: NOT confirmed live. Landed Jewish rulers are barred from the free pick too; they can
+  still choose the perk.
 - Landed Jewish rulers keep vanilla's rules. AI Kehillah leaders follow the same gates.
 - `is_shown` only tests the host, so a leader can still join another ruler's hunt.
 - Triggers: `common/scripted_triggers/kehillah_activity_gate_triggers.txt`.
@@ -270,6 +275,7 @@ Daniel's request. BUILT, not live-tested.
   the visit's semicha progress bar.
 
 **Live checks:** open the activity list as the Worms leader: no Hunt or University Visit. Add
-`scholarly_circles_perk`: University Visit appears, and the perk's tooltip names it. A feudal ruler
+`open_minded_perk`: University Visit appears, and the perk's tooltip names it. No Jewish leader
+starts a new campaign with Open-Minded. The Scholarly Circles tooltip names Seek a copy. A feudal ruler
 still sees both. Finish a yeshiva term with a Learning education: a toast says whether it improved.
 The Bet Din shows scales over a scroll in the list and in its window.

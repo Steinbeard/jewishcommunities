@@ -8,6 +8,7 @@ names (so they replace vanilla's), then:
   listed in KEHILLAH_BLOCKS;
 - adds one tooltip line (gated on FLAG) per perk listed in KEHILLAH_TEXT, for
   Kehillah effects that live in the mod's own scripts (has_perk checks);
+- keeps the perks in NO_AUTO_SELECT from being given to a Jewish character free;
 - hides vanilla tooltip lines that describe vassal-only effects (HIDE_TEXT).
 Everything else stays identical to vanilla.
 
@@ -98,11 +99,23 @@ KEHILLAH_TEXT = {
         "sanctioned_loopholes_perk": "kehillah_perk_greatness_actions_effect",
         "planned_cultivation_perk": "kehillah_perk_sefer_care_effect",
         # Gate: kehillah_may_host_university_visit_trigger (2026-12-23).
-        "scholarly_circles_perk": "kehillah_perk_university_visit_effect",
+        "open_minded_perk": "kehillah_perk_university_visit_effect",
+        # Gate: kehillah_lib_seek_copy_unlocked_trigger.
+        "scholarly_circles_perk": "kehillah_perk_seek_copy_effect",
     },
     "00_learning_3_theology_tree_perks.txt": {
         "clerical_justifications_perk": "kehillah_perk_greatness_actions_effect",
     },
+}
+
+# Tooltip lines whose own gate tests another flag than FLAG.
+TEXT_FLAG = {"kehillah_perk_seek_copy_effect": "government_is_kehillah"}
+
+# Perks the game may not hand a Jewish character (campaign start, or on becoming
+# landed), because they unlock something a leader should have to choose. Tested
+# on faith, not FLAG: the character may not hold the government yet.
+NO_AUTO_SELECT = {
+    "00_learning_2_scholarship_tree_perks.txt": ["open_minded_perk"],
 }
 
 # Vanilla tooltip lines about vassals that a Kehillah leader would otherwise see.
@@ -152,7 +165,7 @@ def perk_span(text, name):
 def text_line(key):
     return (NL + T * 2 + "# KEHILLAH: what this perk does for a community leader." + NL
             + T * 2 + "if = {" + NL
-            + T * 3 + "limit = { government_has_flag = " + FLAG + " }" + NL
+            + T * 3 + "limit = { government_has_flag = " + TEXT_FLAG.get(key, FLAG) + " }" + NL
             + T * 3 + "custom_description_no_bullet = { text = " + key + " }" + NL
             + T * 2 + "}")
 
@@ -188,6 +201,10 @@ def main(game):
         for perk, mods in KEHILLAH_BLOCKS.get(fn, {}).items():
             _, _, close = perk_span(text, perk)
             text = text[:close] + modifier_block(mods) + text[close:]
+        for perk in NO_AUTO_SELECT.get(fn, []):
+            _, _, close = perk_span(text, perk)
+            text = (text[:close] + NL + T + "# KEHILLAH: never a free starting perk for a Jewish character." + NL
+                    + T + "can_be_auto_selected = { is_jewish_character_trigger = no }" + NL + text[close:])
         for key in HIDE_TEXT.get(fn, []):
             pat = re.compile(r"custom_description_no_bullet = \{\s*text = " + re.escape(key) + r"\s*\}")
             found = pat.findall(text)
