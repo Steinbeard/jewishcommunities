@@ -196,8 +196,9 @@ Add to the avoid list for the three European images: diamond-paned glass windows
 
 Fifteen pictures are in the game and 26 decisions use them. The table in Round 3 holds, with one change by Daniel: the MENA sermon is `sermon_mena_v2`, which he finds less modern and less animated than the first.
 
-- **Files:** `scripts/kehillah_decision_art.py` writes `gfx/interface/illustrations/decisions/kehillah_decision_<scene>_europe.dds` and `_mena.dds` (one file for Jerusalem) in vanilla's DXT1 format, and softens the painted writing on two European pages that looked like Latin.
+- **Files:** `scripts/kehillah_decision_art.py` writes `gfx/interface/illustrations/decisions/kehillah_decision_<scene>_europe.dds` and `_mena.dds` (one file for Jerusalem) in vanilla's DXT1 format.
+- **Writing:** the study hall and scribe pictures of both sets use Codex's `_hebrew_v2` versions, whose pages carry small, dense, unreadable Hebrew-like script. The first attempt (`_hebrew`) is rejected: its letters are large enough to read, and they are nonsense.
 - **Region:** `kehillah_decision_art_mena_trigger` (`common/scripted_triggers/kehillah_decision_art_triggers.txt`) reads the community's quarter or camp, then the capital, then the character's location. MENA is Spain and everywhere outside Europe, Anatolia with the Caucasus, the steppe and Siberia.
 - **Also changed:** the two disputation-trial decisions that showed Chinese officials use vanilla's `gdp_republic_assembly`.
-- **Sources:** the fifteen 1100x440 PNGs in use are committed. The raw outputs and the rejected versions (`study_hall`, `scribe`, `settlers`, `sermon_mena`) are only on Daniel's machine, to keep the repository small.
+- **Sources:** the 1100x440 PNGs in use are committed. The raw outputs and the rejected versions (`study_hall`, `scribe`, `settlers`, `sermon_mena` and the four `_hebrew`) are only on Daniel's machine, to keep the repository small.
 - **To check live:** the row and opened picture for a Worms game and for one in Cairo or Baghdad.

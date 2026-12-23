@@ -9,7 +9,7 @@ Run from the repository root: python scripts/kehillah_decision_art.py
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 SRC = Path("scripts/decision_art_sources")
 OUT = Path("gfx/interface/illustrations/decisions")
@@ -22,10 +22,10 @@ PICTURES = {
     "bet_din_mena": "bet_din_v2",
     "tzedakah_europe": "tzedakah_europe",
     "tzedakah_mena": "tzedakah",
-    "study_hall_europe": "study_hall_europe",
-    "study_hall_mena": "study_hall_v2",
-    "scribe_europe": "scribe_europe",
-    "scribe_mena": "scribe_v2",
+    "study_hall_europe": "study_hall_europe_hebrew_v2",
+    "study_hall_mena": "study_hall_v2_hebrew_v2",
+    "scribe_europe": "scribe_europe_hebrew_v2",
+    "scribe_mena": "scribe_v2_hebrew_v2",
     "settlers_europe": "settlers_v2",
     "settlers_mena": "settlers_mena",
     "quarter_europe": "quarter_dusk",
@@ -33,24 +33,10 @@ PICTURES = {
     "jerusalem": "jerusalem",
 }
 
-# Pages whose painted writing looked like Latin letters: soften it.
-SOFTEN = {
-    "scribe_europe": [[(312, 250), (428, 247), (430, 272), (505, 276), (490, 284), (302, 294)]],
-    "study_hall_europe": [
-        [(368, 201), (420, 199), (452, 222), (494, 257), (426, 268)],
-        [(476, 226), (512, 224), (558, 222), (582, 250), (513, 256)],
-    ],
-}
-
 
 def picture(name):
     image = Image.open(SRC / f"kehillah_decision_{name}.png").convert("RGB")
     assert image.size == (1100, 440), (name, image.size)
-    for polygon in SOFTEN.get(name, []):
-        mask = Image.new("L", image.size)
-        ImageDraw.Draw(mask).polygon(polygon, fill=255)
-        mask = mask.filter(ImageFilter.GaussianBlur(1.5))
-        image = Image.composite(image.filter(ImageFilter.GaussianBlur(1.3)), image, mask)
     return image
 
 
