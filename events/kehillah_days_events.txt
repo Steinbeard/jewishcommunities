@@ -67,6 +67,15 @@
 #   .0021  A Full Chest                (the Gabbai; a chest of 150 or more)
 #   .0022  The End of the Sabbath      (someone who settled within the
 #          year, the Dayyan)
+# .0023-.0033: docs/spec/2026-12-19-everyday-events-growing-gap.md.
+#
+# Added 2026-12-23, weekday morning prayer (tefillin):
+#   .0034  Nine Men                    (a householder; a boy and the Dayyan
+#          if there are any)
+#   .0035  One Pair Between Them       (a boy of 13 to 15 and his father)
+#   .0036  The Order of the Passages   (the Dayyan, a learned man)
+#   .0037  A Visitor at the Morning Prayer (the lord of the county, when his
+#          seat is in this town)
 # =====================================================================
 
 # kehillah_days_mark_effect and kehillah_days_years_trigger take a
@@ -3373,5 +3382,464 @@ kehillah_days.0033 = {
 		trigger = { gold >= kehillah_days_gift_cost }
 		remove_short_term_gold = kehillah_days_gift_cost
 		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+	}
+}
+
+# =====================================================================
+# Weekday morning prayer (2026-12-23): .0034 to .0037. The men wear
+# tefillin and, where custom has them wear one, a tallis. Never write these
+# as a Sabbath or a festival: tefillin are not worn then. Only for men of a
+# rabbinic rite. docs/implementation/2026-12-23-weekday-prayer-events.md.
+# =====================================================================
+
+# Scope: a courtier. A boy who may hold the Five Books as the tenth (.0034).
+scripted_trigger kehillah_days_tenth_boy_trigger = {
+	is_male = yes
+	age >= 7
+	age <= 12
+	is_imprisoned = no
+	NOT = { has_trait = incapable }
+}
+
+# Scope: a courtier. A boy past thirteen who prays in his father's tefillin
+# (.0035). Once for each boy.
+scripted_trigger kehillah_days_tefillin_boy_trigger = {
+	is_male = yes
+	is_ai = yes
+	age >= 13
+	age <= 15
+	is_imprisoned = no
+	NOT = { has_trait = incapable }
+	NOT = { is_close_family_of = root }
+	NOT = { has_character_flag = kehillah_days_tefillin_asked }
+	is_rabbinic_authority_jewish_trigger = yes
+	father ?= {
+		is_alive = yes
+		is_ai = yes
+		is_courtier_of = root
+		NOT = { has_trait = incapable }
+		NOT = { is_councillor_of = root }
+		kehillah_wears_tefillin_trigger = yes
+	}
+}
+
+# Scope: the lord of the county, who lives in this town.
+scripted_trigger kehillah_days_passing_lord_trigger = {
+	NOT = { this = root }
+	is_ai = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_travelling = no
+	is_commanding_army = no
+	NOT = { has_trait = incapable }
+	NOT = { is_jewish_character_trigger = yes }
+	capital_county ?= root.domicile.domicile_location.county
+}
+
+# ---------------------------------------------------------------------
+# .0034 -- Nine Men. Root: the leader, a man. A householder who will not
+# stay to be the tenth. With a boy in the community, the old custom of
+# counting him if he holds the Five Books.
+# ---------------------------------------------------------------------
+kehillah_days.0034 = {
+	type = character_event
+	title = kehillah_days.0034.t
+	desc = {
+		desc = kehillah_days.0034.desc
+		triggered_desc = {
+			trigger = { exists = scope:kh_days_boy exists = scope:kh_days_dayyan }
+			desc = kehillah_days.0034.desc_boy_dayyan
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kh_days_boy NOT = { exists = scope:kh_days_dayyan } }
+			desc = kehillah_days.0034.desc_boy
+		}
+	}
+	theme = faith
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = {
+		character = root
+		animation = worry
+		triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tallis kehillah_tefillin } }
+		triggered_outfit = { trigger = { root = { kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tefillin } }
+		triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+	}
+	# He is dressed for the road and has not prayed.
+	right_portrait = { character = scope:kh_days_tenth animation = dismissal }
+	lower_left_portrait = {
+		character = scope:kh_days_dayyan
+		animation = disapproval
+		triggered_outfit = { trigger = { scope:kh_days_dayyan ?= { kehillah_wears_tallis_trigger = yes kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tallis kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_dayyan ?= { kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_dayyan ?= { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+	}
+	lower_right_portrait = { character = scope:kh_days_boy }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0034 }
+		kehillah_wears_tefillin_trigger = yes
+		any_courtier = {
+			kehillah_days_plain_man_trigger = yes
+			kehillah_wears_tefillin_trigger = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0034_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0034 }
+		random_courtier = {
+			limit = {
+				kehillah_days_plain_man_trigger = yes
+				kehillah_wears_tefillin_trigger = yes
+			}
+			save_scope_as = kh_days_tenth
+		}
+		random_courtier = {
+			limit = { kehillah_days_tenth_boy_trigger = yes }
+			save_scope_as = kh_days_boy
+		}
+		if = {
+			limit = {
+				exists = cp:councillor_court_chaplain
+				cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
+			}
+			cp:councillor_court_chaplain = { save_scope_as = kh_days_dayyan }
+		}
+	}
+
+	# I go out to the cart and ask him.
+	option = {
+		name = kehillah_days.0034.a
+		duel = {
+			skill = diplomacy
+			value = average_skill_rating
+			50 = {
+				desc = kehillah_days.0034.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0034.success
+					left_icon = scope:kh_days_tenth
+					right_icon = root
+					add_piety = minor_piety_gain
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+				}
+			}
+			50 = {
+				desc = kehillah_days.0034.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0034.failure
+					left_icon = scope:kh_days_tenth
+					right_icon = root
+					add_prestige = minor_prestige_loss
+					scope:kh_days_tenth = { add_opinion = { target = root modifier = annoyed_opinion opinion = -10 } }
+				}
+			}
+		}
+	}
+	# The boy holds the Five Books and is counted.
+	option = {
+		name = kehillah_days.0034.b
+		trigger = { exists = scope:kh_days_boy }
+		add_piety = minor_piety_gain
+		scope:kh_days_boy = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		if = {
+			limit = { exists = scope:kh_days_dayyan }
+			scope:kh_days_dayyan = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		}
+	}
+	# Every house owes a man each morning, by turns.
+	option = {
+		name = kehillah_days.0034.c
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		add_stress = minor_stress_gain
+		scope:kh_days_tenth = { add_opinion = { target = root modifier = annoyed_opinion opinion = -10 } }
+	}
+	# He goes, and each man prays alone.
+	option = {
+		name = kehillah_days.0034.d
+		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_loss }
+		scope:kh_days_tenth = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0035 -- One Pair Between Them. Root: the leader. A boy past thirteen who
+# has no tefillin of his own, and his father.
+# ---------------------------------------------------------------------
+kehillah_days.0035 = {
+	type = character_event
+	title = kehillah_days.0035.t
+	desc = {
+		desc = kehillah_days.0035.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kh_days_sofer }
+				desc = kehillah_days.0035.desc_sofer
+			}
+			desc = kehillah_days.0035.desc_alone
+		}
+	}
+	theme = faith
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = {
+		character = scope:kh_days_father
+		animation = personality_honorable
+		triggered_outfit = { trigger = { scope:kh_days_father ?= { kehillah_wears_tallis_trigger = yes kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tallis kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_father ?= { kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_father ?= { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+	}
+	right_portrait = { character = scope:kh_days_son animation = shame }
+	lower_right_portrait = { character = scope:kh_days_sofer }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0035 }
+		is_rabbinic_authority_jewish_trigger = yes
+		any_courtier = { kehillah_days_tefillin_boy_trigger = yes }
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0035_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0035 }
+		random_courtier = {
+			limit = { kehillah_days_tefillin_boy_trigger = yes }
+			add_character_flag = kehillah_days_tefillin_asked
+			save_scope_as = kh_days_son
+			father = { save_scope_as = kh_days_father }
+		}
+		random_court_position_holder = {
+			type = sofer_kehillah_position
+			limit = {
+				is_imprisoned = no
+				NOT = { this = root }
+				NOT = { this = scope:kh_days_father }
+			}
+			save_scope_as = kh_days_sofer
+		}
+	}
+
+	# The chest pays the scribe.
+	option = {
+		name = kehillah_days.0035.a
+		trigger = { treasury_or_gold >= kehillah_days_small_cost }
+		remove_treasury_or_gold = kehillah_days_small_cost
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_father = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+		scope:kh_days_son = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	}
+	# The leader gives an heirloom pair.
+	option = {
+		name = kehillah_days.0035.b
+		add_piety = medium_piety_gain
+		add_stress = minor_stress_gain
+		scope:kh_days_father = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+		scope:kh_days_son = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+	}
+	# One pair serves two men.
+	option = {
+		name = kehillah_days.0035.c
+		scope:kh_days_father = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0036 -- The Order of the Passages. Root: the leader. The four passages
+# in the head box can be laid in two orders, and each had authorities behind
+# it. The Dayyan, and a learned man who was taught the other order.
+# ---------------------------------------------------------------------
+kehillah_days.0036 = {
+	type = character_event
+	title = kehillah_days.0036.t
+	desc = kehillah_days.0036.desc
+	theme = faith
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = {
+		character = scope:kh_days_dayyan
+		animation = personality_rational
+		triggered_outfit = { trigger = { scope:kh_days_dayyan ?= { kehillah_wears_tallis_trigger = yes kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tallis kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_dayyan ?= { kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_dayyan ?= { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+	}
+	right_portrait = {
+		character = scope:kh_days_scholar
+		animation = debating
+		triggered_outfit = { trigger = { scope:kh_days_scholar ?= { kehillah_wears_tallis_trigger = yes kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tallis kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_scholar ?= { kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tefillin } }
+		triggered_outfit = { trigger = { scope:kh_days_scholar ?= { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+	}
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0036 }
+		is_rabbinic_authority_jewish_trigger = yes
+		exists = cp:councillor_court_chaplain
+		cp:councillor_court_chaplain = { kehillah_days_officer_trigger = yes }
+		cp:councillor_court_chaplain = { kehillah_wears_tefillin_trigger = yes }
+		any_courtier = {
+			kehillah_days_plain_man_trigger = yes
+			kehillah_wears_tefillin_trigger = yes
+			learning >= decent_skill_rating
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0036_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0036 }
+		cp:councillor_court_chaplain = { save_scope_as = kh_days_dayyan }
+		random_courtier = {
+			limit = {
+				kehillah_days_plain_man_trigger = yes
+				kehillah_wears_tefillin_trigger = yes
+				learning >= decent_skill_rating
+			}
+			save_scope_as = kh_days_scholar
+		}
+	}
+
+	# We keep the order our fathers kept.
+	option = {
+		name = kehillah_days.0036.a
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+		scope:kh_days_dayyan = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		scope:kh_days_scholar = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+	# He binds both pairs, one after the other.
+	option = {
+		name = kehillah_days.0036.b
+		add_piety = minor_piety_gain
+		scope:kh_days_scholar = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+		scope:kh_days_dayyan = { add_opinion = { target = root modifier = annoyed_opinion opinion = -10 } }
+	}
+	# We open the books and settle it.
+	option = {
+		name = kehillah_days.0036.c
+		duel = {
+			skill = learning
+			value = average_skill_rating
+			50 = {
+				desc = kehillah_days.0036.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0036.success
+					left_icon = scope:kh_days_dayyan
+					right_icon = scope:kh_days_scholar
+					kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_days_minor_gain }
+					scope:kh_days_dayyan = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+					scope:kh_days_scholar = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+				}
+			}
+			50 = {
+				desc = kehillah_days.0036.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0036.failure
+					left_icon = scope:kh_days_dayyan
+					right_icon = scope:kh_days_scholar
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+					scope:kh_days_scholar = { add_opinion = { target = root modifier = annoyed_opinion opinion = -10 } }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0037 -- A Visitor at the Morning Prayer. Root: the leader, a man. The lord of
+# the county, whose seat is in this town, walks in during the standing prayer.
+# ---------------------------------------------------------------------
+kehillah_days.0037 = {
+	type = character_event
+	title = kehillah_days.0037.t
+	desc = kehillah_days.0037.desc
+	theme = faith
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = {
+		character = root
+		animation = prayer
+		triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tallis kehillah_tefillin } }
+		triggered_outfit = { trigger = { root = { kehillah_wears_tefillin_trigger = yes } } outfit_tags = { kehillah_tefillin } }
+		triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } }
+	}
+	right_portrait = { character = scope:kh_days_lord animation = thinking }
+
+	trigger = {
+		kehillah_days_leader_trigger = yes
+		kehillah_days_due_trigger = { ID = 0037 }
+		kehillah_wears_tefillin_trigger = yes
+		exists = domicile.domicile_location.county.holder
+		domicile.domicile_location.county.holder = { kehillah_days_passing_lord_trigger = yes }
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 5 NOT = { has_character_flag = kehillah_days_0037_seen } }
+	}
+
+	immediate = {
+		kehillah_days_mark_effect = { ID = 0037 }
+		domicile.domicile_location.county.holder = { save_scope_as = kh_days_lord }
+	}
+
+	# He finishes the prayer first.
+	option = {
+		name = kehillah_days.0037.a
+		add_piety = medium_piety_gain
+		scope:kh_days_lord = { add_opinion = { target = root modifier = annoyed_opinion opinion = -10 } }
+	}
+	# He breaks off and explains.
+	option = {
+		name = kehillah_days.0037.b
+		duel = {
+			skill = diplomacy
+			value = average_skill_rating
+			50 = {
+				desc = kehillah_days.0037.success
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_days.0037.success
+					left_icon = root
+					right_icon = scope:kh_days_lord
+					scope:kh_days_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_gain }
+				}
+			}
+			50 = {
+				desc = kehillah_days.0037.failure
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_days.0037.failure
+					left_icon = root
+					right_icon = scope:kh_days_lord
+					scope:kh_days_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+					kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_days_minor_loss }
+				}
+			}
+		}
+	}
+	# He gives up his own seat and says nothing.
+	option = {
+		name = kehillah_days.0037.c
+		add_prestige = minor_prestige_loss
+		scope:kh_days_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 	}
 }
