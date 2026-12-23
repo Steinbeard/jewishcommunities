@@ -31,6 +31,8 @@ PICTURES = {
     "quarter_europe": "quarter_dusk",
     "quarter_mena": "quarter_mena",
     "jerusalem": "jerusalem",
+    "book_search_europe": "book_search_europe",
+    "book_search_mena": "book_search_mena",
 }
 
 

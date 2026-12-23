@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** **rounds 1 to 3 built 2026-12-23 and seen in game by Daniel (European set; see [Built](#built-2026-12-23)). Open: [Round 4](#round-4-2026-12-23-book-search-and-yeshiva-visit)**, four new pictures. Follows the decision list split of the same date (see ROADMAP).
+**Status:** **rounds 1 to 3 built 2026-12-23 and seen in game by Daniel (European set; see [Built](#built-2026-12-23)). Round 4's two book pictures are built too. Open: [Round 5](#round-5-2026-12-23-the-yeshiva-door)**, two new yeshiva pictures. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -196,7 +196,7 @@ Add to the avoid list for the three European images: diamond-paned glass windows
 
 ## Built, 2026-12-23
 
-Fifteen pictures are in the game and 26 decisions use them. The table in Round 3 holds, with one change by Daniel: the MENA sermon is `sermon_mena_v2`, which he finds less modern and less animated than the first.
+Seventeen pictures are in the game and 27 decisions use them (Seek New Books was added from Round 4). The table in Round 3 holds, with one change by Daniel: the MENA sermon is `sermon_mena_v2`, which Daniel finds less modern and less animated than the first.
 
 - **Files:** `scripts/kehillah_decision_art.py` writes `gfx/interface/illustrations/decisions/kehillah_decision_<scene>_europe.dds` and `_mena.dds` (one file for Jerusalem) in vanilla's DXT1 format.
 - **Writing:** the study hall and scribe pictures of both sets use Codex's `_hebrew_v2` versions, whose pages carry small, dense, unreadable Hebrew-like script. The first attempt (`_hebrew`) is rejected: its letters are large enough to read, and they are nonsense.
@@ -236,3 +236,23 @@ Instructions for Codex: use the **Round 2 style block**, but replace its "Compos
 #### `kehillah_decision_yeshiva_visit_mena`
 
 > A Jewish traveller arrives by river at 11th-century Baghdad to study, in the blue hour just after sunset. Left of center, a long wooden riverboat glides toward stone steps: a young woman in a rose-colored veil and a small boy sit among bundles and a book chest, and beside them a broad-shouldered, black-bearded student in a pale gold robe half rises to greet the shore. On the steps, a smiling old scholar in a white turban and plum robe holds up a lantern and stretches out his other hand to him. Everyone is shown in the middle distance, at about half the picture's height. Behind them, palms, brick domes and lit windows are reflected in the water. Deep blue and teal dusk with a band of rose on the horizon; clear evening sky above, dark rippling water below.
+
+### Result
+
+Both book pictures are in use. The yeshiva pictures are not: they show a journey, and nothing in them says study. The Europe one shows a town, its `_wide` version a town with a large church, and the MENA one a family arriving by boat. Keep the riverboat picture for another use, such as welcoming settlers. Round 5 replaces them.
+
+## Round 5, 2026-12-23: the yeshiva door
+
+For Plan a Yeshiva Visit: a traveller arrives at the study hall door. **At a glance it must say two things: this person has come from far away, and this is a place where people study books.**
+
+Instructions for Codex: use the **Round 2 style block**, but replace its "Composition" paragraph with Round 4's **framing rules**. Save each picture as `scripts/decision_art_sources/kehillah_decision_<name>_raw.png` and the 1100x440 `kehillah_decision_<name>.png`. Crop each 1100x440 version to rows 0 to 208 and look only at that strip: the traveller's face and pack, the teacher's face and at least one open book must all be visible in it. If not, redo it. Put both strips in `strips_sheet.png`. Do not convert, wire or commit anything.
+
+Both scenes: the floor inside is at the same level as the traveller, and the students sit at raised desks or on a raised platform, so that their books are as high in the picture as the traveller's chest. No church, no towers, no crosses, no boats. Any writing is small, dense, unreadable Hebrew-like script.
+
+#### `kehillah_decision_yeshiva_door_europe`
+
+> A traveller arrives at a yeshiva in the 11th-century Rhineland, on a cold, wet evening. The view is from just inside the study hall, looking across it to its open door. At the far left, in the doorway, stands a tired, hopeful young man with a short dark beard, in a rain-darkened slate-blue cloak and a plain felt cap, with a heavy travelling pack on his back and one leather-bound book held against his chest; behind him are blue dusk, slanting rain and a wet timber-framed lane. Left of center, facing him, an old teacher with a long grey beard, in a wine-red robe, has risen from his desk with an open book still in one hand, and beckons him in with the other. In the center, two students argue cheerfully over a large open book on a high sloping desk, and one of them has turned to look at the newcomer. More pairs of students bend over books at desks farther back on the right, by the light of hanging oil lamps, beneath shelves of books lying flat. Warm amber light inside against cold blue outside. Plain plastered walls, heavy beams and a plank floor below. European clothing of the 11th century: tunics, cloaks and simple caps, not turbans or headcloths.
+
+#### `kehillah_decision_yeshiva_door_mena`
+
+> A traveller arrives at the great yeshiva of 11th-century Baghdad, on a bright, clear morning. The view is into a brick courtyard. At the far left, under the arch of the gate, stands a sun-browned, dusty man of about thirty with a black beard, in a sand-colored travelling cloak and a loosely wound white turban, with a rolled blanket and a bag of books slung over his shoulder and one book in his hand; his face is full of wonder. Left of center, a smiling, white-bearded scholar in an emerald-green robe and white turban comes to meet him with one arm open in welcome and an open book in the other hand. In the center and to the right, on a raised, carpeted platform beneath a shaded arcade, a half circle of students sits around a teacher who reads from a large book on a wooden stand; several hold open books of their own, and one boy looks round at the newcomer. Fresh white sunlight, turquoise and cream tilework, patches of cool violet shade, a pomegranate tree in fruit. Swept brick paving below. No minarets and no domes.
