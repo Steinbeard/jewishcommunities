@@ -1,25 +1,57 @@
-﻿# Character scope, called only after a successful Examine Scripture course.
-# Three successful courses confer the vanilla Religious Scholar trait; later
-# courses progress it. This is intentionally separate from rabbinic semicha.
-kehillah_record_miqra_study_effect = {
+﻿# Karaite study, 2026-12-22 (Daniel: "retire Examine Scripture and move its
+# rewards to karaite users of the normal study scheme"). A Toraic reader gets
+# these on top of what a reading gives every reader: Religious Scholar (offered
+# after his first sacred book, and progressed), Piety and Spiritual Fulfillment
+# are already paid by kehillah_study_specific_work_effect.
+#
+# Scope: the reader, from kehillah_study_specific_work_effect, for a book of
+# sacred standing in his rite (kehillah_study_sacred_standing: the Tanakh and
+# the great Karaite works, never the Talmud). Something newly understood, a
+# first mastery or a step of depth, is an interpretation he may keep working on
+# or share; a reading that failed still taught him a little.
+kehillah_karaite_study_reward_effect = {
 	if = {
-		limit = { is_playable_character = yes }
-		change_spiritual_fulfillment = minor_spiritual_fulfillment_value
-	}
-	if = {
-		limit = { has_trait = lifestyle_scholar }
-		add_trait_xp = { trait = lifestyle_scholar value = $XP$ }
-	}
-	else = {
-		if = {
-			limit = { NOT = { has_variable = kehillah_miqra_successful_courses } }
-			set_variable = { name = kehillah_miqra_successful_courses value = 0 }
+		limit = {
+			OR = {
+				var:kehillah_study_torah_last_result ?= 1
+				has_variable = kehillah_study_depth_step
+			}
 		}
-		change_variable = { name = kehillah_miqra_successful_courses add = 1 }
 		if = {
-			limit = { var:kehillah_miqra_successful_courses >= 3 }
-			add_trait = lifestyle_scholar
-			remove_variable = kehillah_miqra_successful_courses
+			limit = { is_ai = no }
+			# After the course's own result.
+			hidden_effect = { trigger_event = { id = kehillah_karaite_study.0001 days = 2 } }
 		}
+		else = {
+			random_list = {
+				50 = { kehillah_karaite_reading_private_effect = yes }
+				50 = { kehillah_karaite_reading_shared_effect = yes }
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				var:kehillah_study_torah_last_result ?= 0
+				var:kehillah_study_torah_last_result ?= 3
+			}
+		}
+		add_learning_lifestyle_xp = 10
+		kehillah_study_reward_lifestyle_effect = { XP = 10 }
+	}
+}
+
+# Scope: the reader. Shared with the event's options.
+kehillah_karaite_reading_private_effect = {
+	kehillah_karaite_scholar_xp_effect = { XP = 8 }
+	add_learning_lifestyle_xp = 25
+}
+
+kehillah_karaite_reading_shared_effect = {
+	kehillah_karaite_scholar_xp_effect = { XP = 4 }
+	add_piety = 30
+	add_character_modifier = {
+		modifier = kehillah_miqra_public_reading_modifier
+		years = 2
 	}
 }

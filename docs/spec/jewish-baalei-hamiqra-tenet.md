@@ -1,5 +1,20 @@
 # Ba'alei ha-Miqra and study fulfillment — 2026-10-13
 
+> **Superseded in part, 2026-12-22 (Daniel):** Examine Scripture is retired. Karaites study through
+> Learn Torah like everyone else, as the sefer redesign (`2026-11-08-sefer-system-redesign.md`,
+> section 5.1) planned, and its rewards moved there (`kehillah_karaite_study_reward_effect`):
+>
+> - **Which books:** those of sacred standing in the reader's rite (Authoritative or higher), so the
+>   Tanakh and the great Karaite works, not the Talmud.
+> - **Something newly understood** (a first mastery or a step of depth) opens "A Reading Takes Shape",
+>   with the same two choices and rewards as before. The AI takes either. A plain reread does not.
+> - **A failed reading** gives 10 Learning lifestyle XP, as a failed course did.
+> - **Religious Scholar** is offered after the first sacred book, as for any lay reader, in place of
+>   the count of three courses. Fulfillment was already paid by Learn Torah and is not paid twice.
+>
+> A course now needs a library where the reader is. The scheme type stays as a stub that ends any
+> course still running in an old save. Source-verified; not live-tested.
+
 **Status: Implemented in the separate development branch; source checked, live gameplay pending.** This addendum follows [Talmud Torah](jewish-talmud-torah-tenet.md) and supersedes the idea that Karaites should progress through its rabbinic book inventory. It also records the faith-level tenet prohibitions requested by Daniel.
 
 ## Authority and study
