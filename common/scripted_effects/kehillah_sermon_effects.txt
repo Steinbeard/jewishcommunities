@@ -1,23 +1,21 @@
 ﻿# =====================================================================
-# Sermons. 2026-11-02 first version; 2026-11-11 rebuilt (Daniel):
-# docs/spec/2026-11-11-rulings-sermons-and-gates.md section 3.
+# Sermons. 2026-11-02 first version; 2026-12-22 rebuilt (Daniel):
+# docs/spec/2026-12-22-sermon-delivery.md.
 #
 # The sermon belongs to its HOLDER: a Kehillah leader (who preaches himself
 # or has his Dayyan preach) or a maggid. The holder keeps the sermon's state:
 #   var:kehillah_sermon_preacher  who speaks
 #   var:kehillah_sermon_title     the community that hears him
-#   var:kehillah_sermon_topic     flag:portion / neighbours / tzedakah /
-#                                 peace / trouble (a community), guest /
-#                                 appeal (a maggid)
-#   var:kehillah_sermon_step      1 or 2: which text he is choosing
-#   var:kehillah_sermon_cited_1/2 the texts he cited
-#   var:kehillah_sermon_bonus     what his texts add to the sermon
-# Flow: a decision -> (kehillah_sermon.0003, who preaches, when both the
-# leader and his Dayyan may) -> kehillah_sermon.0001 (or .0010 for a maggid),
-# the topic -> kehillah_sermon.0002 twice, a text each time (from
-# kehillah_sermon_pick_<topic>_effect, generated; a Dayyan who preaches picks
-# his own) -> kehillah_sermon.0004, the delivery: a Diplomacy duel whose odds
-# the option shows (2026-11-11, Daniel).
+#   var:kehillah_sermon_lv_*      his learning in each group of readings
+#   var:kehillah_sermon_<subject>_levels / _moved / _listens / _flat / _base / _triple
+#                                 his learning for it, the three chances, the two rewards
+#   var:kehillah_sermon_topic     flag:portion / comfort / tzedakah / peace / hidden (a community),
+#                                 guest / appeal (a maggid)
+#   var:kehillah_sermon_result    flag:moved / listens / flat
+#   var:kehillah_sermon_cited_1/2 the books he quoted
+# Flow: the decision (who preaches) -> kehillah_sermon.0001 (or .0010 for a maggid), the subject ->
+# the hidden kehillah_sermon.0005, which rolls -> kehillah_sermon.0007, how it went, or, when the
+# congregation is moved, one of the scenes .0020-.0023. The AI sees no event.
 # =====================================================================
 
 # Scope: the holder. Forget any earlier sermon.
@@ -25,116 +23,60 @@ kehillah_sermon_clear_effect = {
 	remove_variable = kehillah_sermon_preacher
 	remove_variable = kehillah_sermon_title
 	remove_variable = kehillah_sermon_topic
-	remove_variable = kehillah_sermon_step
+	remove_variable = kehillah_sermon_result
+	remove_variable = kehillah_sermon_variant
+	remove_variable = kehillah_sermon_in_trouble
+	remove_variable = kehillah_sermon_plain_words
 	remove_variable = kehillah_sermon_cited_1
 	remove_variable = kehillah_sermon_cited_2
-	remove_variable = kehillah_sermon_bonus
-	remove_variable = kehillah_sermon_amount
-	remove_variable = kehillah_sermon_cand_grounded
-	remove_variable = kehillah_sermon_cand_newer
-	remove_variable = kehillah_sermon_base_torah
-	remove_variable = kehillah_sermon_base_neviim
-	remove_variable = kehillah_sermon_base_ketuvim
-	remove_variable = kehillah_sermon_depth_torah
-	remove_variable = kehillah_sermon_depth_neviim
-	remove_variable = kehillah_sermon_depth_ketuvim
-	remove_variable = kehillah_sermon_variant
-	remove_variable = kehillah_sermon_grounded_light
-	remove_variable = kehillah_sermon_newer_light
-	remove_variable = kehillah_sermon_grounded_com
-	remove_variable = kehillah_sermon_grounded_com_work
-	remove_variable = kehillah_sermon_newer_com
-	remove_variable = kehillah_sermon_newer_com_work
-	remove_variable = kehillah_sermon_com_1
-	remove_variable = kehillah_sermon_com_2
+	remove_variable = kehillah_sermon_voice
+	remove_variable = kehillah_sermon_voice_diplomacy
+	remove_variable = kehillah_sermon_room
+	remove_variable = kehillah_sermon_lv_plain
+	remove_variable = kehillah_sermon_lv_derash
+	remove_variable = kehillah_sermon_lv_homily
+	remove_variable = kehillah_sermon_lv_philosophy
+	remove_variable = kehillah_sermon_lv_devotion
+	remove_variable = kehillah_sermon_lv_hidden
+	kehillah_sermon_clear_topic_effect = { T = portion }
+	kehillah_sermon_clear_topic_effect = { T = comfort }
+	kehillah_sermon_clear_topic_effect = { T = tzedakah }
+	kehillah_sermon_clear_topic_effect = { T = peace }
+	kehillah_sermon_clear_topic_effect = { T = hidden }
+	kehillah_sermon_clear_topic_effect = { T = guest }
+	kehillah_sermon_clear_topic_effect = { T = appeal }
+}
+kehillah_sermon_clear_topic_effect = {
+	remove_variable = kehillah_sermon_$T$_levels
+	remove_variable = kehillah_sermon_$T$_moved
+	remove_variable = kehillah_sermon_$T$_listens
+	remove_variable = kehillah_sermon_$T$_flat
+	remove_variable = kehillah_sermon_$T$_base
+	remove_variable = kehillah_sermon_$T$_triple
 }
 
-# Scope: the holder, in the delivery's success branch (the sermon's vars are
-# still set). A player's community sermon on a subject that has one is
-# followed, a few days later, by a scene (kehillah_sermon.0020-.0023).
-kehillah_sermon_aftermath_effect = {
-	if = {
-		limit = {
-			is_ai = no
-			government_has_flag = government_is_kehillah
-		}
-		if = {
-			limit = { var:kehillah_sermon_topic ?= flag:neighbours }
-			random = { chance = kehillah_sermon_aftermath_chance trigger_event = { id = kehillah_sermon.0020 days = { 2 6 } } }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:tzedakah }
-			random = { chance = kehillah_sermon_aftermath_chance trigger_event = { id = kehillah_sermon.0021 days = { 2 6 } } }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:peace }
-			random = { chance = kehillah_sermon_aftermath_chance trigger_event = { id = kehillah_sermon.0022 days = { 2 6 } } }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:trouble }
-			random = { chance = kehillah_sermon_aftermath_chance trigger_event = { id = kehillah_sermon.0023 days = { 2 6 } } }
-		}
-	}
-}
-
-# Scope: a Kehillah leader (Deliver a Sermon). When he and his Dayyan both
-# may preach, he chooses (kehillah_sermon.0003, 2026-11-11, Daniel); otherwise
-# whichever of them may.
+# Scope: a Kehillah leader (Deliver a Sermon). The decision's window says who preaches; whoever may
+# not is passed over.
 kehillah_sermon_begin_effect = {
 	kehillah_sermon_clear_effect = yes
 	set_variable = { name = kehillah_sermon_title value = primary_title }
 	if = {
 		limit = {
-			kehillah_sermon_preacher_trigger = yes
-			cp:councillor_court_chaplain ?= {
-				NOT = { this = root }
-				kehillah_sermon_preacher_trigger = yes
+			exists = cp:councillor_court_chaplain
+			cp:councillor_court_chaplain = { kehillah_sermon_preacher_trigger = yes }
+			OR = {
+				scope:kehillah_sermon_by_dayyan ?= yes
+				NOT = { kehillah_sermon_preacher_trigger = yes }
 			}
 		}
-		trigger_event = kehillah_sermon.0003
-	}
-	else_if = {
-		limit = { kehillah_sermon_preacher_trigger = yes }
-		set_variable = { name = kehillah_sermon_preacher value = this }
-		trigger_event = kehillah_sermon.0001
-	}
-	else = {
 		set_variable = { name = kehillah_sermon_preacher value = cp:councillor_court_chaplain }
-		trigger_event = kehillah_sermon.0001
 	}
-}
-
-# Scope: the holder. The lord who hosts his community, if it is not he:
-# scope:kehillah_sermon_host (2026-11-11: `liege` of a community under no
-# lord is the leader himself, so "Seek the peace of the city" made him
-# respect himself).
-kehillah_sermon_save_host_effect = {
-	save_scope_as = kehillah_sermon_holder_for_host
-	domicile.domicile_location.county.holder.top_liege ?= {
-		if = {
-			limit = { NOT = { this = scope:kehillah_sermon_holder_for_host } }
-			save_scope_as = kehillah_sermon_host
-		}
+	else = { set_variable = { name = kehillah_sermon_preacher value = this } }
+	if = {
+		limit = { is_ai = yes }
+		kehillah_sermon_ai_effect = yes
 	}
-}
-
-# Scope: the holder. A Dayyan who preaches chooses his own texts, as the AI
-# would: the most established, unless ambition draws him to a newer one.
-kehillah_sermon_dayyan_cites_effect = {
-	random_list = {
-		60 = {
-			modifier = { add = 30 var:kehillah_sermon_preacher ?= { has_trait = zealous } }
-			kehillah_sermon_cite_effect = { WHICH = grounded }
-		}
-		30 = {
-			trigger = {
-				exists = var:kehillah_sermon_cand_newer
-				NOT = { var:kehillah_sermon_cand_newer = var:kehillah_sermon_cand_grounded }
-			}
-			modifier = { add = 30 var:kehillah_sermon_preacher ?= { has_trait = ambitious } }
-			kehillah_sermon_cite_effect = { WHICH = newer }
-		}
-	}
+	else = { trigger_event = kehillah_sermon.0001 }
 }
 
 # Scope: a maggid (Preach as a Maggid). The community of the county he is in.
@@ -151,159 +93,360 @@ kehillah_sermon_begin_maggid_effect = {
 		}
 		scope:kehillah_sermon_maggid = { set_variable = { name = kehillah_sermon_title value = prev } }
 	}
-	trigger_event = kehillah_sermon.0010
+	if = {
+		limit = { is_ai = yes }
+		kehillah_sermon_ai_effect = yes
+	}
+	else = { trigger_event = kehillah_sermon.0010 }
 }
 
-# Scope: the holder. He chose $TOPIC$: look for his first text.
-kehillah_sermon_choose_topic_effect = {
-	set_variable = { name = kehillah_sermon_topic value = flag:$TOPIC$ }
-	# 2026-11-13: which turn of thought the sermon takes (KehillahSermonThrust).
-	set_variable = { name = kehillah_sermon_variant value = { integer_range = { min = 1 max = 3 } } }
-	set_variable = { name = kehillah_sermon_bonus value = 0 }
-	set_variable = { name = kehillah_sermon_step value = 1 }
-	kehillah_sermon_next_text_effect = { TOPIC = $TOPIC$ }
+# Scope: the holder. The lord who hosts his community, if it is not he:
+# scope:kehillah_sermon_host (2026-11-11: `liege` of a community under no
+# lord is the leader himself, so "Seek the peace of the city" made him
+# respect himself).
+kehillah_sermon_save_host_effect = {
+	save_scope_as = kehillah_sermon_holder_for_host
+	domicile.domicile_location.county.holder.top_liege ?= {
+		if = {
+			limit = { NOT = { this = scope:kehillah_sermon_holder_for_host } }
+			save_scope_as = kehillah_sermon_host
+		}
+	}
 }
 
-# Scope: the holder. Find the texts the preacher could cite on $TOPIC$ and
-# offer them, or deliver the sermon when there are none.
-kehillah_sermon_next_text_effect = {
+# Scope: the holder. The people of the sermon, for effects and text.
+kehillah_sermon_save_scopes_effect = {
 	save_scope_as = kehillah_sermon_holder
-	var:kehillah_sermon_preacher ?= { kehillah_sermon_pick_$TOPIC$_effect = yes }
+	var:kehillah_sermon_preacher ?= { save_scope_as = kehillah_sermon_preacher }
+	var:kehillah_sermon_title ?= { save_scope_as = kehillah_sermon_title }
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		kehillah_sermon_save_host_effect = yes
+	}
+}
+
+# =====================================================================
+# THE MEASURE. Scope: the holder; scope:kehillah_sermon_preacher. Run once, from the subject
+# event's immediate: the sums read over a hundred depths.
+# =====================================================================
+kehillah_sermon_measure_effect = {
+	set_variable = { name = kehillah_sermon_lv_plain value = scope:kehillah_sermon_preacher.kehillah_sermon_learning_plain_value }
+	set_variable = { name = kehillah_sermon_lv_derash value = 0 }
+	set_variable = { name = kehillah_sermon_lv_philosophy value = scope:kehillah_sermon_preacher.kehillah_sermon_learning_philosophy_value }
+	set_variable = { name = kehillah_sermon_lv_devotion value = scope:kehillah_sermon_preacher.kehillah_sermon_learning_devotion_value }
+	set_variable = { name = kehillah_sermon_lv_hidden value = scope:kehillah_sermon_preacher.kehillah_sermon_learning_hidden_value }
+	# Karaites, Samaritans and the Beta Israel have no Derash: Plain Sense stands in for it, once.
+	if = {
+		limit = { scope:kehillah_sermon_preacher = { rite ?= { kehillah_rite_rabbanite_trigger = yes } } }
+		set_variable = { name = kehillah_sermon_lv_derash value = scope:kehillah_sermon_preacher.kehillah_sermon_learning_derash_value }
+		set_variable = { name = kehillah_sermon_lv_homily value = var:kehillah_sermon_lv_derash }
+	}
+	else = {
+		set_variable = { name = kehillah_sermon_lv_homily value = var:kehillah_sermon_lv_plain }
+		set_variable = { name = kehillah_sermon_plain_words value = yes }
+	}
 	if = {
 		limit = {
-			exists = var:kehillah_sermon_cand_grounded
-			NOT = { var:kehillah_sermon_preacher ?= this }
+			government_has_flag = government_is_kehillah
+			kehillah_sermon_time_of_trouble_trigger = yes
 		}
-		kehillah_sermon_dayyan_cites_effect = yes
+		set_variable = { name = kehillah_sermon_in_trouble value = yes }
+	}
+	set_variable = { name = kehillah_sermon_voice value = scope:kehillah_sermon_preacher.kehillah_sermon_voice_value }
+	set_variable = { name = kehillah_sermon_voice_diplomacy value = scope:kehillah_sermon_preacher.kehillah_sermon_diplomacy_points_value }
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		kehillah_sermon_weigh_effect = { T = portion PER = 1 LESS = 0 }
+		kehillah_sermon_weigh_effect = { T = comfort PER = 1 LESS = 0 }
+		kehillah_sermon_weigh_effect = { T = tzedakah PER = 1 LESS = 0 }
+		kehillah_sermon_weigh_effect = { T = peace PER = 1 LESS = 0 }
+		kehillah_sermon_weigh_effect = { T = hidden PER = kehillah_sermon_hidden_per_level LESS = kehillah_sermon_hidden_less }
+	}
+	else = {
+		kehillah_sermon_weigh_effect = { T = guest PER = 1 LESS = 0 }
+		kehillah_sermon_weigh_effect = { T = appeal PER = 1 LESS = 0 }
+	}
+}
+
+# One subject: the three chances, which sum to 100, and the two rewards. Where the first two would
+# pass the cap together, being heard gives way, so learning is never wasted.
+kehillah_sermon_weigh_effect = {
+	set_variable = { name = kehillah_sermon_$T$_levels value = kehillah_sermon_total_$T$_value }
+	set_variable = { name = kehillah_sermon_$T$_moved value = { value = var:kehillah_sermon_$T$_levels multiply = $PER$ add = kehillah_sermon_moved_base max = kehillah_sermon_moved_cap } }
+	set_variable = { name = kehillah_sermon_room value = { value = kehillah_sermon_success_cap subtract = var:kehillah_sermon_$T$_moved } }
+	set_variable = { name = kehillah_sermon_$T$_listens value = { value = var:kehillah_sermon_voice subtract = $LESS$ } }
+	clamp_variable = { name = kehillah_sermon_$T$_listens min = kehillah_sermon_listens_floor max = var:kehillah_sermon_room }
+	set_variable = { name = kehillah_sermon_$T$_flat value = { value = 100 subtract = var:kehillah_sermon_$T$_moved subtract = var:kehillah_sermon_$T$_listens } }
+	set_variable = { name = kehillah_sermon_$T$_base value = { value = var:kehillah_sermon_$T$_levels multiply = $PER$ add = kehillah_sermon_reward_base max = kehillah_sermon_reward_cap } }
+	set_variable = { name = kehillah_sermon_$T$_triple value = { value = var:kehillah_sermon_$T$_base multiply = kehillah_sermon_reward_moved_factor } }
+}
+
+# =====================================================================
+# THE ODDS, SHOWN. Scope: the holder (root), in an option of the subject event. Display only; the
+# roll is kehillah_sermon_roll_effect, on the same three values. Each outcome lists what feeds it:
+# what works against the preacher stands under the sermon that falls flat.
+# =====================================================================
+kehillah_sermon_odds_effect = {
+	show_as_tooltip = {
+		random_list = {
+			desc = kehillah_sermon_odds_header
+			0 = {
+				desc = kehillah_sermon_outcome_moved
+				modifier = { add = var:kehillah_sermon_$T$_moved }
+				custom_tooltip = kehillah_sermon_f_moved_base_tt
+				kehillah_sermon_groups_$T$_effect = yes
+				if = { limit = { var:kehillah_sermon_$T$_moved >= kehillah_sermon_moved_cap } custom_tooltip = kehillah_sermon_f_moved_cap_tt }
+				kehillah_sermon_reward_$T$_triple_effect = yes
+			}
+			0 = {
+				desc = kehillah_sermon_outcome_listens
+				modifier = { add = var:kehillah_sermon_$T$_listens }
+				custom_tooltip = kehillah_sermon_f_listens_base_tt
+				kehillah_sermon_manner_good_effect = yes
+				kehillah_sermon_reward_$T$_base_effect = yes
+			}
+			0 = {
+				desc = kehillah_sermon_outcome_flat
+				modifier = { add = var:kehillah_sermon_$T$_flat }
+				if = { limit = { flag:$T$ = flag:hidden } custom_tooltip = kehillah_sermon_f_hidden_hard_tt }
+				kehillah_sermon_manner_bad_effect = yes
+				if = { limit = { var:kehillah_sermon_$T$_flat <= kehillah_sermon_flat_floor_shown_value } custom_tooltip = kehillah_sermon_f_flat_floor_tt }
+				kehillah_sermon_flat_$T$_effect = yes
+			}
+		}
+	}
+}
+
+# The groups that help each subject, one line each.
+kehillah_sermon_group_line_effect = {
+	if = { limit = { var:kehillah_sermon_lv_$G$ > 0 } custom_tooltip = kehillah_sermon_f_$G$_tt }
+}
+# Derash, or Plain Sense where there is none.
+kehillah_sermon_homily_line_effect = {
+	if = {
+		limit = { has_variable = kehillah_sermon_plain_words }
+		kehillah_sermon_group_line_effect = { G = plain }
+	}
+	else = { kehillah_sermon_group_line_effect = { G = derash } }
+}
+kehillah_sermon_groups_portion_effect = {
+	kehillah_sermon_group_line_effect = { G = plain }
+	kehillah_sermon_group_line_effect = { G = derash }
+}
+kehillah_sermon_groups_comfort_effect = {
+	kehillah_sermon_homily_line_effect = yes
+	kehillah_sermon_group_line_effect = { G = philosophy }
+	kehillah_sermon_group_line_effect = { G = devotion }
+}
+kehillah_sermon_groups_tzedakah_effect = {
+	kehillah_sermon_homily_line_effect = yes
+	kehillah_sermon_group_line_effect = { G = devotion }
+}
+kehillah_sermon_groups_peace_effect = {
+	kehillah_sermon_group_line_effect = { G = plain }
+	kehillah_sermon_group_line_effect = { G = philosophy }
+}
+kehillah_sermon_groups_hidden_effect = { kehillah_sermon_group_line_effect = { G = hidden } }
+kehillah_sermon_groups_guest_effect = {
+	kehillah_sermon_group_line_effect = { G = plain }
+	kehillah_sermon_group_line_effect = { G = derash }
+	kehillah_sermon_group_line_effect = { G = philosophy }
+	kehillah_sermon_group_line_effect = { G = devotion }
+}
+kehillah_sermon_groups_appeal_effect = {
+	kehillah_sermon_homily_line_effect = yes
+	kehillah_sermon_group_line_effect = { G = devotion }
+}
+
+kehillah_sermon_trait_line_effect = {
+	if = { limit = { scope:kehillah_sermon_preacher = { has_trait = $TRAIT$ } } custom_tooltip = kehillah_sermon_f_$TRAIT$_tt }
+}
+kehillah_sermon_manner_good_effect = {
+	if = { limit = { var:kehillah_sermon_voice_diplomacy > 0 } custom_tooltip = kehillah_sermon_f_diplomacy_tt }
+	kehillah_sermon_trait_line_effect = { TRAIT = gregarious }
+	kehillah_sermon_trait_line_effect = { TRAIT = zealous }
+	kehillah_sermon_trait_line_effect = { TRAIT = theologian }
+	kehillah_sermon_trait_line_effect = { TRAIT = compassionate }
+	kehillah_sermon_trait_line_effect = { TRAIT = humble }
+}
+kehillah_sermon_manner_bad_effect = {
+	kehillah_sermon_trait_line_effect = { TRAIT = arrogant }
+	kehillah_sermon_trait_line_effect = { TRAIT = shy }
+	kehillah_sermon_trait_line_effect = { TRAIT = stuttering }
+	kehillah_sermon_trait_line_effect = { TRAIT = lisping }
+	if = {
+		limit = { scope:kehillah_sermon_preacher = { kehillah_cherem_in_full_trigger = yes } }
+		custom_tooltip = kehillah_sermon_f_herem_tt
 	}
 	else_if = {
-		limit = { exists = var:kehillah_sermon_cand_grounded }
-		trigger_event = kehillah_sermon.0002
-	}
-	else = {
-		kehillah_sermon_deliver_effect = yes
+		limit = { scope:kehillah_sermon_preacher = { kehillah_sermon_preacher_banned_trigger = yes } }
+		custom_tooltip = kehillah_sermon_f_niddui_tt
 	}
 }
 
-# Scope: the holder. The same, for the topic he chose.
-kehillah_sermon_next_text_by_topic_effect = {
-	if = { limit = { var:kehillah_sermon_topic ?= flag:portion } kehillah_sermon_next_text_effect = { TOPIC = portion } }
-	else_if = { limit = { var:kehillah_sermon_topic ?= flag:neighbours } kehillah_sermon_next_text_effect = { TOPIC = neighbours } }
-	else_if = { limit = { var:kehillah_sermon_topic ?= flag:tzedakah } kehillah_sermon_next_text_effect = { TOPIC = tzedakah } }
-	else_if = { limit = { var:kehillah_sermon_topic ?= flag:peace } kehillah_sermon_next_text_effect = { TOPIC = peace } }
-	else_if = { limit = { var:kehillah_sermon_topic ?= flag:trouble } kehillah_sermon_next_text_effect = { TOPIC = trouble } }
-	else_if = { limit = { var:kehillah_sermon_topic ?= flag:guest } kehillah_sermon_next_text_effect = { TOPIC = guest } }
-	else_if = { limit = { var:kehillah_sermon_topic ?= flag:appeal } kehillah_sermon_next_text_effect = { TOPIC = appeal } }
-	else = { kehillah_sermon_deliver_effect = yes }
+# =====================================================================
+# THE REWARDS. Scope: the holder (root). $SIZE$ base or triple; $DEGREE$ base or moved; $YEARS$ how
+# long an opinion lasts, a plain number.
+# =====================================================================
+kehillah_sermon_reward_portion_effect = {
+	kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = root.var:kehillah_sermon_portion_$SIZE$ }
 }
-
-# Scope: the holder. Cite the $WHICH$ text (grounded or newer).
-kehillah_sermon_cite_effect = {
+kehillah_sermon_reward_comfort_effect = {
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = root.var:kehillah_sermon_comfort_$SIZE$ }
 	if = {
-		limit = { var:kehillah_sermon_step ?= 1 }
-		set_variable = { name = kehillah_sermon_cited_1 value = var:kehillah_sermon_cand_$WHICH$ }
+		limit = { has_variable = kehillah_sermon_in_trouble }
+		add_stress = kehillah_sermon_trouble_stress_$DEGREE$
+		every_courtier = {
+			custom = kehillah_sermon_jewish_courtiers
+			limit = { is_jewish_character_trigger = yes }
+			add_stress = kehillah_sermon_trouble_stress_$DEGREE$
+		}
 	}
-	else = {
-		set_variable = { name = kehillah_sermon_cited_2 value = var:kehillah_sermon_cand_$WHICH$ }
-	}
-	# A text quoted only for its ruling gives what a newer one does, and no commentary helps it.
+}
+kehillah_sermon_reward_tzedakah_effect = {
+	kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = root.var:kehillah_sermon_tzedakah_$SIZE$ }
+}
+kehillah_sermon_reward_peace_effect = {
 	if = {
-		limit = { has_variable = kehillah_sermon_$WHICH$_light }
-		change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_cite_newer_gain }
-	}
-	else = {
-		change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_cite_$WHICH$_gain }
-		if = { limit = { var:kehillah_sermon_$WHICH$_com ?= 3 } change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain_large } }
-		else_if = { limit = { var:kehillah_sermon_$WHICH$_com ?= 2 } change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain_medium } }
-		else_if = { limit = { var:kehillah_sermon_$WHICH$_com ?= 1 } change_variable = { name = kehillah_sermon_bonus add = kehillah_sermon_commentary_gain_small } }
-		# The commentary, for the delivery's tooltip.
-		if = {
-			limit = { has_variable = kehillah_sermon_$WHICH$_com_work NOT = { var:kehillah_sermon_$WHICH$_com_work ?= flag:none } }
-			if = {
-				limit = { var:kehillah_sermon_step ?= 1 }
-				set_variable = { name = kehillah_sermon_com_1 value = var:kehillah_sermon_$WHICH$_com_work }
+		limit = { exists = scope:kehillah_sermon_host }
+		custom_tooltip = kehillah_sermon_outlook_$DEGREE$_tt
+		scope:kehillah_sermon_host = {
+			hidden_effect = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_sermon_peace_outlook_$DEGREE$ } }
+			add_opinion = {
+				target = root
+				modifier = kehillah_sermon_respect_opinion
+				opinion = root.var:kehillah_sermon_peace_base
+				years = $YEARS$
 			}
-			else = { set_variable = { name = kehillah_sermon_com_2 value = var:kehillah_sermon_$WHICH$_com_work } }
 		}
 	}
-	kehillah_sermon_after_text_effect = yes
 }
-
-# Scope: the preacher; scope:kehillah_sermon_holder. The strongest commentary he has read on the
-# candidate, kept on the holder.
-kehillah_sermon_measure_commentary_effect = {
+kehillah_sermon_reward_hidden_effect = {
+	scope:kehillah_sermon_preacher = {
+		add_piety = { value = root.var:kehillah_sermon_hidden_$SIZE$ multiply = kehillah_sermon_hidden_piety_mult }
+	}
+}
+kehillah_sermon_reward_guest_effect = {
+	add_prestige = { value = root.var:kehillah_sermon_guest_$SIZE$ multiply = kehillah_sermon_guest_prestige_mult }
 	if = {
-		limit = { scope:kehillah_sermon_holder = { has_variable = kehillah_sermon_cand_$WHICH$ } }
-		kehillah_commentary_measure_effect = { BASE = scope:kehillah_sermon_holder.var:kehillah_sermon_cand_$WHICH$ }
-		save_scope_as = kehillah_sermon_reader
-		scope:kehillah_sermon_holder = {
-			set_variable = { name = kehillah_sermon_$WHICH$_com value = scope:kehillah_sermon_reader.var:kehillah_commentary_size }
-			set_variable = { name = kehillah_sermon_$WHICH$_com_work value = scope:kehillah_sermon_reader.var:kehillah_commentary_work }
-		}
-	}
-	else = {
-		scope:kehillah_sermon_holder = {
-			remove_variable = kehillah_sermon_$WHICH$_com
-			remove_variable = kehillah_sermon_$WHICH$_com_work
+		limit = { exists = scope:kehillah_sermon_title.holder }
+		scope:kehillah_sermon_title.holder = {
+			add_opinion = {
+				target = root
+				modifier = kehillah_sermon_respect_opinion
+				opinion = root.var:kehillah_sermon_guest_base
+				years = $YEARS$
+			}
 		}
 	}
 }
+kehillah_sermon_reward_appeal_effect = {
+	add_gold = { value = root.var:kehillah_sermon_appeal_$SIZE$ divide = kehillah_sermon_appeal_gold_divisor }
+}
 
-# Scope: the holder. What the preacher's study gives each part of Scripture, for the choice of
-# subject; run from the event's immediate.
-kehillah_sermon_measure_depths_effect = {
-	save_scope_as = kehillah_sermon_measuring
-	var:kehillah_sermon_preacher ?= {
-		save_scope_as = kehillah_sermon_measured
-		scope:kehillah_sermon_measuring = {
-			set_variable = { name = kehillah_sermon_depth_torah value = scope:kehillah_sermon_measured.kehillah_sermon_depth_torah_value }
-			set_variable = { name = kehillah_sermon_depth_neviim value = scope:kehillah_sermon_measured.kehillah_sermon_depth_neviim_value }
-			set_variable = { name = kehillah_sermon_depth_ketuvim value = scope:kehillah_sermon_measured.kehillah_sermon_depth_ketuvim_value }
-			set_variable = { name = kehillah_sermon_base_torah value = scope:kehillah_sermon_measured.kehillah_sermon_base_torah_value }
-			set_variable = { name = kehillah_sermon_base_neviim value = scope:kehillah_sermon_measured.kehillah_sermon_base_neviim_value }
-			set_variable = { name = kehillah_sermon_base_ketuvim value = scope:kehillah_sermon_measured.kehillah_sermon_base_ketuvim_value }
+# Each subject's reward when they are moved (triple) or listen (base). Every call passes only the
+# parameters its effect reads: a spare one can crash the game.
+kehillah_sermon_reward_portion_triple_effect = { kehillah_sermon_reward_portion_effect = { SIZE = triple } }
+kehillah_sermon_reward_portion_base_effect = { kehillah_sermon_reward_portion_effect = { SIZE = base } }
+kehillah_sermon_reward_comfort_triple_effect = { kehillah_sermon_reward_comfort_effect = { SIZE = triple DEGREE = moved } }
+kehillah_sermon_reward_comfort_base_effect = { kehillah_sermon_reward_comfort_effect = { SIZE = base DEGREE = base } }
+kehillah_sermon_reward_tzedakah_triple_effect = { kehillah_sermon_reward_tzedakah_effect = { SIZE = triple } }
+kehillah_sermon_reward_tzedakah_base_effect = { kehillah_sermon_reward_tzedakah_effect = { SIZE = base } }
+kehillah_sermon_reward_peace_triple_effect = { kehillah_sermon_reward_peace_effect = { DEGREE = moved YEARS = 10 } }
+kehillah_sermon_reward_peace_base_effect = { kehillah_sermon_reward_peace_effect = { DEGREE = base YEARS = 5 } }
+kehillah_sermon_reward_hidden_triple_effect = { kehillah_sermon_reward_hidden_effect = { SIZE = triple } }
+kehillah_sermon_reward_hidden_base_effect = { kehillah_sermon_reward_hidden_effect = { SIZE = base } }
+kehillah_sermon_reward_guest_triple_effect = { kehillah_sermon_reward_guest_effect = { SIZE = triple YEARS = 10 } }
+kehillah_sermon_reward_guest_base_effect = { kehillah_sermon_reward_guest_effect = { SIZE = base YEARS = 5 } }
+kehillah_sermon_reward_appeal_triple_effect = { kehillah_sermon_reward_appeal_effect = { SIZE = triple } }
+kehillah_sermon_reward_appeal_base_effect = { kehillah_sermon_reward_appeal_effect = { SIZE = base } }
+
+# A sermon that falls flat: the preacher's stress. On hidden things, the rabbis remember it
+# (Hagigah 2:1 keeps such matters from the crowd).
+kehillah_sermon_flat_portion_effect = { scope:kehillah_sermon_preacher = { add_stress = kehillah_sermon_flat_stress } }
+kehillah_sermon_flat_comfort_effect = { kehillah_sermon_flat_portion_effect = yes }
+kehillah_sermon_flat_tzedakah_effect = { kehillah_sermon_flat_portion_effect = yes }
+kehillah_sermon_flat_peace_effect = { kehillah_sermon_flat_portion_effect = yes }
+kehillah_sermon_flat_guest_effect = { kehillah_sermon_flat_portion_effect = yes }
+kehillah_sermon_flat_appeal_effect = { kehillah_sermon_flat_portion_effect = yes }
+kehillah_sermon_flat_hidden_effect = {
+	kehillah_sermon_flat_portion_effect = yes
+	every_courtier = {
+		custom = kehillah_sermon_rabbis_of_community
+		limit = {
+			has_trait = kehillah_rabbi_trait
+			NOT = { this = scope:kehillah_sermon_preacher }
 		}
+		add_opinion = { target = scope:kehillah_sermon_preacher modifier = kehillah_sermon_hidden_flat_opinion }
 	}
 }
 
-# Scope: the holder, in an option. The study a sermon on this subject draws on: $TEXT$ torah, neviim
-# or ketuvim. The Dayyan who preaches is named, with his own depth.
-kehillah_sermon_draws_tooltip_effect = {
+# Scope: the holder. The subject chosen; $SIZE$ base or triple.
+kehillah_sermon_flat_effect = {
+	if = { limit = { var:kehillah_sermon_topic ?= flag:hidden } kehillah_sermon_flat_hidden_effect = yes }
+	else = { kehillah_sermon_flat_portion_effect = yes }
+}
+kehillah_sermon_reward_effect = {
+	if = { limit = { var:kehillah_sermon_topic ?= flag:portion } kehillah_sermon_reward_portion_$SIZE$_effect = yes }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:comfort } kehillah_sermon_reward_comfort_$SIZE$_effect = yes }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:tzedakah } kehillah_sermon_reward_tzedakah_$SIZE$_effect = yes }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:peace } kehillah_sermon_reward_peace_$SIZE$_effect = yes }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:hidden } kehillah_sermon_reward_hidden_$SIZE$_effect = yes }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:guest } kehillah_sermon_reward_guest_$SIZE$_effect = yes }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:appeal } kehillah_sermon_reward_appeal_$SIZE$_effect = yes }
+}
+
+# Scope: the holder, with the sermon's scopes saved. All that the sermon does, by its result.
+kehillah_sermon_outcome_effect = {
 	if = {
-		limit = { var:kehillah_sermon_preacher ?= this }
+		limit = { var:kehillah_sermon_result ?= flag:moved }
+		kehillah_sermon_reward_effect = { SIZE = triple }
+		kehillah_sermon_heard_effect = yes
+	}
+	else_if = {
+		limit = { var:kehillah_sermon_result ?= flag:listens }
+		kehillah_sermon_reward_effect = { SIZE = base }
+		kehillah_sermon_heard_effect = yes
+	}
+	else = { kehillah_sermon_flat_effect = yes }
+}
+
+# Whenever he is heard: the preacher's Piety and experience, his books' standing, the tenets.
+kehillah_sermon_heard_effect = {
+	scope:kehillah_sermon_preacher ?= {
+		add_piety = kehillah_sermon_piety_gain
+		kehillah_revival_sermon_effect = yes
 		if = {
-			limit = { NOT = { var:kehillah_sermon_depth_$TEXT$ > 0 } }
-			custom_tooltip = kehillah_sermon_draws_none_$TEXT$_tt
+			limit = { has_trait = kehillah_rabbi_trait }
+			add_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value = kehillah_sermon_parshanut_xp }
 		}
-		else_if = {
-			limit = { rite ?= { kehillah_rite_rabbanite_trigger = yes } }
-			custom_tooltip = kehillah_sermon_draws_midrash_$TEXT$_tt
+		else = {
+			kehillah_karaite_scholar_xp_effect = { XP = kehillah_sermon_parshanut_xp }
 		}
-		else = { custom_tooltip = kehillah_sermon_draws_pshat_$TEXT$_tt }
-	}
-	else = {
+		hidden_effect = {
+			if = {
+				limit = { exists = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 }
+				kehillah_sermon_record_preached_dispatch_effect = { SOURCE = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 }
+			}
+			if = {
+				limit = { exists = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_2 }
+				kehillah_sermon_record_preached_dispatch_effect = { SOURCE = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_2 }
+			}
+		}
+		# 2026-11-08 tenet mechanics: Emunah Temimah -- the preacher who lives
+		# the plain faith gains more.
 		if = {
-			limit = { NOT = { var:kehillah_sermon_depth_$TEXT$ > 0 } }
-			custom_tooltip = kehillah_sermon_draws_dayyan_none_$TEXT$_tt
+			limit = { has_personal_tenet = tenet_kehillah_sacred_liturgy }
+			add_piety = kehillah_tenet_emunah_sermon_piety
 		}
-		else_if = {
-			limit = { var:kehillah_sermon_preacher ?= { rite ?= { kehillah_rite_rabbanite_trigger = yes } } }
-			custom_tooltip = kehillah_sermon_draws_dayyan_midrash_$TEXT$_tt
-		}
-		else = { custom_tooltip = kehillah_sermon_draws_dayyan_pshat_$TEXT$_tt }
 	}
-}
-
-# Scope: the holder. After the first text, the second; after the second, the sermon.
-kehillah_sermon_after_text_effect = {
+	# Emunah Temimah: the plain faith preached steadies the community.
 	if = {
-		limit = { var:kehillah_sermon_step ?= 1 }
-		set_variable = { name = kehillah_sermon_step value = 2 }
-		# 2026-12-18: through a hidden event, so no option tooltip runs the search.
-		trigger_event = kehillah_sermon.0006
-	}
-	else = {
-		kehillah_sermon_deliver_effect = yes
+		limit = {
+			government_has_flag = government_is_kehillah
+			OR = { rite ?= { rite_has_tenet = tenet_communal_identity } rite ?= { rite_has_tenet = tenet_kehillah_covenant_community } }
+		}
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_tenet_emunah_sermon_stability }
 	}
 }
 
@@ -325,202 +468,198 @@ kehillah_sermon_record_preached_effect = {
 	}
 }
 
-# Scope: the holder. The sermon is given.
-kehillah_sermon_deliver_effect = {
-	save_scope_as = kehillah_sermon_holder
-	var:kehillah_sermon_preacher ?= { save_scope_as = kehillah_sermon_preacher }
-	var:kehillah_sermon_title ?= { save_scope_as = kehillah_sermon_title }
-	# The base: the preacher's depth on the part of Scripture the subject draws on.
-	set_variable = { name = kehillah_sermon_amount value = kehillah_sermon_depth_base }
+# =====================================================================
+# THE SERMON. Scope: the holder, with its scopes saved and the measure taken. Rolls, and picks the
+# books quoted. Never call it from an option: it reads local variables (kehillah_sermon.0005).
+# =====================================================================
+kehillah_sermon_give_effect = {
+	# Which turn of thought the sermon takes (KehillahSermonThrust).
+	set_variable = { name = kehillah_sermon_variant value = { integer_range = { min = 1 max = 3 } } }
+	if = { limit = { var:kehillah_sermon_topic ?= flag:portion } kehillah_sermon_roll_effect = { T = portion } }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:comfort } kehillah_sermon_roll_effect = { T = comfort } }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:tzedakah } kehillah_sermon_roll_effect = { T = tzedakah } }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:peace } kehillah_sermon_roll_effect = { T = peace } }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:hidden } kehillah_sermon_roll_effect = { T = hidden } }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:guest } kehillah_sermon_roll_effect = { T = guest } }
+	else_if = { limit = { var:kehillah_sermon_topic ?= flag:appeal } kehillah_sermon_roll_effect = { T = appeal } }
+	# A moved congregation may give the preacher an idea for a book.
 	if = {
-		limit = { exists = scope:kehillah_sermon_preacher }
+		limit = { var:kehillah_sermon_result ?= flag:moved }
 		if = {
-			limit = { OR = { var:kehillah_sermon_topic ?= flag:portion var:kehillah_sermon_topic ?= flag:guest } }
-			set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_preacher.kehillah_sermon_base_torah_value }
-		}
-		else_if = {
-			limit = { OR = { var:kehillah_sermon_topic ?= flag:peace var:kehillah_sermon_topic ?= flag:trouble } }
-			set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_preacher.kehillah_sermon_base_neviim_value }
-		}
-		else = { set_variable = { name = kehillah_sermon_amount value = scope:kehillah_sermon_preacher.kehillah_sermon_base_ketuvim_value } }
-	}
-	change_variable = { name = kehillah_sermon_amount add = var:kehillah_sermon_bonus }
-	# 2026-11-11 (Daniel): the delivery is a roll the player sees.
-	trigger_event = kehillah_sermon.0004
-}
-
-# Scope: the holder, in kehillah_sermon.0004's option. The roll: the
-# preacher's Diplomacy against a decent speaker's, his texts, his manner and
-# any ban on him. Its odds and their reasons show in the option's tooltip.
-kehillah_sermon_roll_effect = {
-	scope:kehillah_sermon_preacher = {
-		duel = {
-			skill = diplomacy
-			value = decent_skill_rating
-			50 = {
-				desc = kehillah_sermon_roll_success
-				compare_modifier = { value = scope:duel_value multiplier = 3 }
-				modifier = {
-					add = scope:kehillah_sermon_holder.var:kehillah_sermon_bonus
-					desc = kehillah_sermon_roll_texts
-					scope:kehillah_sermon_holder.var:kehillah_sermon_bonus > 0
-				}
-				modifier = { add = kehillah_sermon_roll_trait_good desc = kehillah_sermon_roll_gregarious has_trait = gregarious }
-				modifier = { add = kehillah_sermon_roll_trait_good desc = kehillah_sermon_roll_zealous has_trait = zealous }
-				modifier = { add = kehillah_sermon_roll_trait_good desc = kehillah_sermon_roll_theologian has_trait = theologian }
-				modifier = { add = kehillah_sermon_roll_trait_small desc = kehillah_sermon_roll_compassionate has_trait = compassionate }
-				modifier = { add = kehillah_sermon_roll_trait_small desc = kehillah_sermon_roll_humble has_trait = humble }
-				modifier = { add = kehillah_sermon_roll_trait_bad desc = kehillah_sermon_roll_shy has_trait = shy }
-				modifier = { add = kehillah_sermon_roll_trait_bad desc = kehillah_sermon_roll_stuttering has_trait = stuttering }
-				modifier = { add = kehillah_sermon_roll_trait_bad desc = kehillah_sermon_roll_lisping has_trait = lisping }
-				modifier = { add = kehillah_sermon_roll_trait_small_bad desc = kehillah_sermon_roll_arrogant has_trait = arrogant }
-				modifier = {
-					add = kehillah_sermon_roll_niddui
-					desc = kehillah_sermon_roll_niddui_desc
-					kehillah_sermon_preacher_banned_trigger = yes
-					NOT = { kehillah_cherem_in_full_trigger = yes }
-				}
-				modifier = {
-					add = kehillah_sermon_roll_herem
-					desc = kehillah_sermon_roll_herem_desc
-					kehillah_cherem_in_full_trigger = yes
-				}
-				min = 5
-				scope:kehillah_sermon_holder = {
-					if = {
-						limit = { is_ai = no }
-						send_interface_toast = {
-							type = event_toast_text_and_effect_good
-							title = kehillah_sermon_delivered_toast
-							desc = kehillah_sermon_delivered_desc
-							left_icon = scope:kehillah_sermon_preacher
-							kehillah_sermon_outcome_effect = yes
-						}
-					}
-					else = {
-						kehillah_sermon_outcome_effect = yes
-					}
-					# 2026-11-13 (Daniel): a sermon that lands has a sequel.
-					# 2026-12-18: hidden, or the tooltip shows an empty "60% chance of:".
-					hidden_effect = { kehillah_sermon_aftermath_effect = yes }
-				}
+			limit = { var:kehillah_sermon_topic ?= flag:hidden }
+			random = {
+				chance = kehillah_sermon_hidden_idea_chance
+				scope:kehillah_sermon_preacher = { trigger_event = kehillah_sermon.0009 }
 			}
-			50 = {
-				desc = kehillah_sermon_roll_failure
-				compare_modifier = { value = scope:duel_value multiplier = -3 }
-				min = 5
-				scope:kehillah_sermon_holder = {
-					if = {
-						limit = { is_ai = no }
-						send_interface_toast = {
-							type = event_toast_text_and_effect_bad
-							title = kehillah_sermon_flat_toast
-							desc = kehillah_sermon_flat_desc
-							left_icon = scope:kehillah_sermon_preacher
-							scope:kehillah_sermon_preacher = { add_stress = kehillah_sermon_flat_stress }
-						}
-					}
-					else = {
-						scope:kehillah_sermon_preacher = { add_stress = kehillah_sermon_flat_stress }
-					}
-				}
-			}
-		}
-	}
-}
-
-# Scope: the holder, within kehillah_sermon_deliver_effect (its saved scopes
-# and var:kehillah_sermon_amount). What the sermon does, shown in a toast to
-# a player.
-kehillah_sermon_outcome_effect = {
-	# The topic.
-	if = {
-		limit = { var:kehillah_sermon_topic ?= flag:portion }
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_sermon_holder.var:kehillah_sermon_amount }
-	}
-	else_if = {
-		limit = { var:kehillah_sermon_topic ?= flag:neighbours }
-		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = scope:kehillah_sermon_holder.var:kehillah_sermon_amount }
-	}
-	else_if = {
-		limit = { var:kehillah_sermon_topic ?= flag:tzedakah }
-		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = scope:kehillah_sermon_holder.var:kehillah_sermon_amount }
-	}
-	else_if = {
-		limit = { var:kehillah_sermon_topic ?= flag:peace }
-		scope:kehillah_sermon_host ?= {
-			kehillah_shift_outlook_effect = { AMOUNT = kehillah_sermon_peace_outlook }
-			add_opinion = {
-				target = scope:kehillah_sermon_holder
-				modifier = respect_opinion
-				opinion = scope:kehillah_sermon_holder.var:kehillah_sermon_amount
-			}
-		}
-	}
-	else_if = {
-		limit = { var:kehillah_sermon_topic ?= flag:trouble }
-		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = scope:kehillah_sermon_holder.var:kehillah_sermon_amount }
-		add_stress = kehillah_sermon_trouble_stress
-		every_courtier = {
-			limit = { is_jewish_character_trigger = yes }
-			add_stress = kehillah_sermon_trouble_stress
-		}
-	}
-	else_if = {
-		limit = { var:kehillah_sermon_topic ?= flag:guest }
-		add_prestige = {
-			value = scope:kehillah_sermon_holder.var:kehillah_sermon_amount
-			multiply = kehillah_sermon_guest_prestige_mult
-		}
-		scope:kehillah_sermon_title.holder ?= {
-			add_opinion = {
-				target = scope:kehillah_sermon_holder
-				modifier = respect_opinion
-				opinion = scope:kehillah_sermon_holder.var:kehillah_sermon_amount
-			}
-		}
-	}
-	else_if = {
-		limit = { var:kehillah_sermon_topic ?= flag:appeal }
-		add_gold = {
-			value = scope:kehillah_sermon_holder.var:kehillah_sermon_amount
-			divide = kehillah_sermon_appeal_gold_divisor
-		}
-	}
-
-
-	# The preacher: Piety and experience; his texts count toward their standing.
-	scope:kehillah_sermon_preacher ?= {
-		add_piety = kehillah_sermon_piety_gain
-        kehillah_revival_sermon_effect = yes
-		if = {
-			limit = { has_trait = kehillah_rabbi_trait }
-			add_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value = kehillah_sermon_parshanut_xp }
 		}
 		else = {
-			kehillah_karaite_scholar_xp_effect = { XP = kehillah_sermon_parshanut_xp }
-		}
-		if = {
-			limit = { exists = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 }
-			kehillah_sermon_record_preached_dispatch_effect = { SOURCE = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 }
-		}
-		if = {
-			limit = { exists = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_2 }
-			kehillah_sermon_record_preached_dispatch_effect = { SOURCE = scope:kehillah_sermon_holder.var:kehillah_sermon_cited_2 }
-		}
-		# 2026-11-08 tenet mechanics: Emunah Temimah -- the preacher who lives
-		# the plain faith gains more.
-		if = {
-			limit = { has_personal_tenet = tenet_kehillah_sacred_liturgy }
-			add_piety = kehillah_tenet_emunah_sermon_piety
+			random = {
+				chance = kehillah_sermon_idea_chance
+				scope:kehillah_sermon_preacher = { trigger_event = kehillah_sermon.0008 }
+			}
 		}
 	}
-	# Emunah Temimah: the plain faith preached steadies the community.
+}
+kehillah_sermon_roll_effect = {
+	random_list = {
+		0 = {
+			modifier = { add = var:kehillah_sermon_$T$_moved }
+			set_variable = { name = kehillah_sermon_result value = flag:moved }
+		}
+		0 = {
+			modifier = { add = var:kehillah_sermon_$T$_listens }
+			set_variable = { name = kehillah_sermon_result value = flag:listens }
+		}
+		0 = {
+			modifier = { add = var:kehillah_sermon_$T$_flat }
+			set_variable = { name = kehillah_sermon_result value = flag:flat }
+		}
+	}
+	scope:kehillah_sermon_preacher = { kehillah_sermon_pick_$T$_effect = yes }
+}
+
+# =====================================================================
+# THE AI: no events. Scope: the holder. It leans to the weakest pillar and to what the preacher
+# knows best; hidden things are for the ambitious and for mystics.
+# =====================================================================
+kehillah_sermon_ai_effect = {
+	kehillah_sermon_save_scopes_effect = yes
+	kehillah_sermon_measure_effect = yes
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		random_list = {
+			30 = {
+				modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } }
+				modifier = { add = var:kehillah_sermon_portion_moved }
+				set_variable = { name = kehillah_sermon_topic value = flag:portion }
+			}
+			30 = {
+				modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_healthy_threshold } } }
+				modifier = { add = 60 has_variable = kehillah_sermon_in_trouble }
+				modifier = { add = var:kehillah_sermon_comfort_moved }
+				set_variable = { name = kehillah_sermon_topic value = flag:comfort }
+			}
+			30 = {
+				modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } } }
+				modifier = { add = var:kehillah_sermon_tzedakah_moved }
+				set_variable = { name = kehillah_sermon_topic value = flag:tzedakah }
+			}
+			15 = {
+				trigger = { exists = scope:kehillah_sermon_host }
+				modifier = { add = 25 scope:kehillah_sermon_host = { opinion = { target = root value < 0 } } }
+				modifier = { add = var:kehillah_sermon_peace_moved }
+				set_variable = { name = kehillah_sermon_topic value = flag:peace }
+			}
+			2 = {
+				trigger = { var:kehillah_sermon_lv_hidden > 0 }
+				modifier = { add = 20 scope:kehillah_sermon_preacher = { has_trait = ambitious } }
+				modifier = { add = 20 scope:kehillah_sermon_preacher = { has_trait = lifestyle_mystic } }
+				set_variable = { name = kehillah_sermon_topic value = flag:hidden }
+			}
+		}
+	}
+	else = {
+		random_list = {
+			50 = { set_variable = { name = kehillah_sermon_topic value = flag:guest } }
+			30 = {
+				modifier = { add = 40 gold < 25 }
+				set_variable = { name = kehillah_sermon_topic value = flag:appeal }
+			}
+		}
+	}
+	kehillah_sermon_give_effect = yes
 	if = {
 		limit = {
-			government_has_flag = government_is_kehillah
-			OR = { rite ?= { rite_has_tenet = tenet_communal_identity } rite ?= { rite_has_tenet = tenet_kehillah_covenant_community } }
+			var:kehillah_sermon_preacher ?= this
+			NOT = { var:kehillah_sermon_result ?= flag:flat }
 		}
-		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_tenet_emunah_sermon_stability }
+		trigger_event = kehillah_spark.0006
+	}
+	kehillah_sermon_outcome_effect = yes
+	kehillah_sermon_clear_effect = yes
+}
+
+# =====================================================================
+# THE SCENES' PEOPLE. Scope: a player's holder, his congregation moved. Each finds real courtiers,
+# or saves nobody, and then the plain result shows.
+# =====================================================================
+kehillah_sermon_cast_quarrel_effect = {
+	random_courtier = {
+		limit = {
+			kehillah_sermon_quarreller_trigger = yes
+			save_temporary_scope_as = kh_quarrel_a
+			root = {
+				any_courtier = {
+					kehillah_sermon_quarreller_trigger = yes
+					NOT = { this = scope:kh_quarrel_a }
+					NOT = { is_close_family_of = scope:kh_quarrel_a }
+				}
+			}
+		}
+		weight = {
+			base = 1
+			modifier = { add = 20 kehillah_has_business_position_trigger = yes }
+		}
+		save_scope_as = kh_quarrel_first
+	}
+	if = {
+		limit = { exists = scope:kh_quarrel_first }
+		random_courtier = {
+			limit = {
+				kehillah_sermon_quarreller_trigger = yes
+				NOT = { this = scope:kh_quarrel_first }
+				NOT = { is_close_family_of = scope:kh_quarrel_first }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 20 kehillah_has_business_position_trigger = yes }
+			}
+			save_scope_as = kh_quarrel_second
+		}
+	}
+	if = {
+		limit = { exists = scope:kh_quarrel_second }
+		random_list = {
+			2 = {
+				trigger = {
+					scope:kh_quarrel_first = { kehillah_has_business_position_trigger = yes }
+					scope:kh_quarrel_second = { kehillah_has_business_position_trigger = yes }
+				}
+				save_scope_value_as = { name = kh_quarrel_matter value = flag:stall }
+			}
+			1 = { save_scope_value_as = { name = kh_quarrel_matter value = flag:wall } }
+			1 = { save_scope_value_as = { name = kh_quarrel_matter value = flag:loan } }
+		}
+	}
+}
+kehillah_sermon_cast_giver_effect = {
+	random_courtier = {
+		limit = { kehillah_sermon_giver_trigger = yes }
+		weight = {
+			base = 1
+			modifier = { add = 20 kehillah_has_business_position_trigger = yes }
+			modifier = { add = 10 has_trait = greedy }
+		}
+		save_scope_as = kh_sermon_giver
+	}
+}
+kehillah_sermon_cast_mourner_effect = {
+	random_courtier = {
+		limit = { kehillah_sermon_mourner_trigger = yes }
+		save_scope_as = kh_sermon_mourner
+		random_former_spouse = {
+			limit = { is_alive = no }
+			save_scope_as = kh_sermon_mourned
+		}
+	}
+}
+kehillah_sermon_cast_steward_effect = {
+	scope:kehillah_sermon_host ?= {
+		cp:councillor_steward ?= {
+			if = {
+				limit = { is_adult = yes is_imprisoned = no NOT = { this = root } }
+				save_scope_as = kh_sermon_steward
+			}
+		}
 	}
 }

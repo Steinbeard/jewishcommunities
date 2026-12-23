@@ -1,14 +1,17 @@
 ﻿namespace = kehillah_sermon
 
 # =====================================================================
-# Sermons. 2026-11-02 first version; 2026-11-11 rebuilt (Daniel):
-# docs/spec/2026-11-11-rulings-sermons-and-gates.md section 3. The
-# decisions check who may preach and the cadence; the state lives on the
-# holder (common/scripted_effects/kehillah_sermon_effects.txt).
+# Sermons. 2026-11-02 first version; 2026-12-22 rebuilt (Daniel):
+# docs/spec/2026-12-22-sermon-delivery.md. The decisions check who may
+# preach and the cadence; the state lives on the holder
+# (common/scripted_effects/kehillah_sermon_effects.txt).
+#   .0001 the subject (.0010 a maggid's)   .0005 hidden: the roll
+#   .0007 how it went                      .0020-.0023 how it went, when the congregation is moved
+#   .0008, .0009 hidden: a new inspiration
 # =====================================================================
 
 # ---------------------------------------------------------------------
-# kehillah_sermon.0001 -- a community's sermon: the topic.
+# .0001 -- a community's sermon: the subject. Choosing one gives the sermon.
 # Root: the Kehillah leader; var:kehillah_sermon_preacher speaks.
 # ---------------------------------------------------------------------
 kehillah_sermon.0001 = {
@@ -30,327 +33,65 @@ kehillah_sermon.0001 = {
 	}
 	trigger = { exists = var:kehillah_sermon_preacher }
 
-	# The preview: what the sermon gives before any text is cited.
+	# The learning, the chances and the rewards, measured once.
 	immediate = {
-		kehillah_sermon_measure_depths_effect = yes
-		kehillah_sermon_save_host_effect = yes
+		kehillah_sermon_save_scopes_effect = yes
+		hidden_effect = { kehillah_sermon_measure_effect = yes }
 	}
 
 	option = {
 		name = kehillah_sermon.0001.portion
-		kehillah_sermon_draws_tooltip_effect = { TEXT = torah }
-		show_as_tooltip = { kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = root.var:kehillah_sermon_base_torah } }
+		kehillah_sermon_odds_effect = { T = portion }
 		hidden_effect = {
 			set_variable = { name = kehillah_sermon_topic value = flag:portion }
 			trigger_event = kehillah_sermon.0005
 		}
-		ai_chance = {
-			base = 30
-			modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } }
-		}
 	}
 	option = {
-		name = kehillah_sermon.0001.neighbours
-		kehillah_sermon_draws_tooltip_effect = { TEXT = ketuvim }
-		show_as_tooltip = { kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = root.var:kehillah_sermon_base_ketuvim } }
-		hidden_effect = {
-			set_variable = { name = kehillah_sermon_topic value = flag:neighbours }
-			trigger_event = kehillah_sermon.0005
+		name = {
+			text = kehillah_sermon.0001.comfort_trouble
+			trigger = { has_variable = kehillah_sermon_in_trouble }
 		}
-		ai_chance = {
-			base = 30
-			modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_healthy_threshold } } }
+		name = {
+			text = kehillah_sermon.0001.comfort
+			trigger = { NOT = { has_variable = kehillah_sermon_in_trouble } }
+		}
+		kehillah_sermon_odds_effect = { T = comfort }
+		hidden_effect = {
+			set_variable = { name = kehillah_sermon_topic value = flag:comfort }
+			trigger_event = kehillah_sermon.0005
 		}
 	}
 	option = {
 		name = kehillah_sermon.0001.tzedakah
-		kehillah_sermon_draws_tooltip_effect = { TEXT = ketuvim }
-		show_as_tooltip = { kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = root.var:kehillah_sermon_base_ketuvim } }
+		kehillah_sermon_odds_effect = { T = tzedakah }
 		hidden_effect = {
 			set_variable = { name = kehillah_sermon_topic value = flag:tzedakah }
 			trigger_event = kehillah_sermon.0005
 		}
-		ai_chance = {
-			base = 30
-			modifier = { add = 30 NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } } }
-		}
 	}
 	option = {
 		name = kehillah_sermon.0001.peace
-		# 2026-11-11: the lord who hosts the community, not `liege` (which is
-		# the leader himself when the community is under no lord).
-		trigger = { kehillah_sermon_has_host_trigger = yes }
-		kehillah_sermon_draws_tooltip_effect = { TEXT = neviim }
-		show_as_tooltip = {
-			scope:kehillah_sermon_host ?= { add_opinion = { target = root modifier = respect_opinion opinion = root.var:kehillah_sermon_base_neviim } }
-		}
+		trigger = { exists = scope:kehillah_sermon_host }
+		kehillah_sermon_odds_effect = { T = peace }
 		hidden_effect = {
 			set_variable = { name = kehillah_sermon_topic value = flag:peace }
 			trigger_event = kehillah_sermon.0005
 		}
-		ai_chance = {
-			base = 15
-			modifier = { add = 25 scope:kehillah_sermon_host ?= { opinion = { target = root value < 0 } } }
-		}
 	}
 	option = {
-		name = kehillah_sermon.0001.trouble
-		trigger = { kehillah_sermon_time_of_trouble_trigger = yes }
-		kehillah_sermon_draws_tooltip_effect = { TEXT = neviim }
-		show_as_tooltip = {
-			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = root.var:kehillah_sermon_base_neviim }
-			add_stress = kehillah_sermon_trouble_stress
-		}
+		name = kehillah_sermon.0001.hidden
+		trigger = { var:kehillah_sermon_lv_hidden > 0 }
+		kehillah_sermon_odds_effect = { T = hidden }
 		hidden_effect = {
-			set_variable = { name = kehillah_sermon_topic value = flag:trouble }
+			set_variable = { name = kehillah_sermon_topic value = flag:hidden }
 			trigger_event = kehillah_sermon.0005
 		}
-		ai_chance = { base = 80 }
 	}
 }
 
 # ---------------------------------------------------------------------
-# kehillah_sermon.0002 -- a text for the sermon (twice: the first, then
-# the second). Root: the holder, who keeps the candidates.
-# ---------------------------------------------------------------------
-kehillah_sermon.0002 = {
-	type = character_event
-	title = kehillah_sermon.0002.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_step ?= 2 }
-				desc = kehillah_sermon.0002.desc_second
-			}
-			desc = kehillah_sermon.0002.desc_first
-		}
-	}
-	theme = learning
-	left_portrait = {
-		character = var:kehillah_sermon_preacher
-		animation = thinking
-	}
-	trigger = { exists = var:kehillah_sermon_cand_grounded }
-
-	# The most established text he has mastered on the topic.
-	option = {
-		name = {
-			trigger = { has_variable = kehillah_sermon_grounded_light }
-			text = kehillah_sermon.0002.grounded_law
-		}
-		name = {
-			trigger = { NOT = { has_variable = kehillah_sermon_grounded_light } }
-			text = kehillah_sermon.0002.grounded
-		}
-		if = {
-			limit = { NOT = { has_variable = kehillah_sermon_grounded_light } has_variable = kehillah_sermon_grounded_com_work NOT = { var:kehillah_sermon_grounded_com_work ?= flag:none } }
-			custom_tooltip = kehillah_sermon_com_grounded_tt
-		}
-		hidden_effect = { kehillah_sermon_cite_effect = { WHICH = grounded } }
-		ai_chance = { base = 60 }
-	}
-	# A newer one, which the sermon helps toward its own standing.
-	option = {
-		name = {
-			trigger = { has_variable = kehillah_sermon_newer_light }
-			text = kehillah_sermon.0002.newer_law
-		}
-		name = {
-			trigger = { NOT = { has_variable = kehillah_sermon_newer_light } }
-			text = kehillah_sermon.0002.newer
-		}
-		trigger = {
-			exists = var:kehillah_sermon_cand_newer
-			NOT = { var:kehillah_sermon_cand_newer = var:kehillah_sermon_cand_grounded }
-		}
-		if = {
-			limit = { NOT = { has_variable = kehillah_sermon_newer_light } has_variable = kehillah_sermon_newer_com_work NOT = { var:kehillah_sermon_newer_com_work ?= flag:none } }
-			custom_tooltip = kehillah_sermon_com_newer_tt
-		}
-		hidden_effect = { kehillah_sermon_cite_effect = { WHICH = newer } }
-		ai_chance = { base = 30 }
-	}
-	option = {
-		name = kehillah_sermon.0002.none
-		hidden_effect = { kehillah_sermon_after_text_effect = yes }
-		ai_chance = { base = 5 }
-	}
-}
-
-# ---------------------------------------------------------------------
-# kehillah_sermon.0003 -- who preaches (2026-11-11, Daniel). Root: a
-# Kehillah leader who may preach himself, with a Dayyan who may too. A Dayyan
-# who preaches chooses his own texts.
-# ---------------------------------------------------------------------
-kehillah_sermon.0003 = {
-	type = character_event
-	title = kehillah_sermon.0003.t
-	desc = kehillah_sermon.0003.desc
-	theme = learning
-	left_portrait = {
-		character = root
-		animation = thinking
-	}
-	right_portrait = {
-		character = cp:councillor_court_chaplain
-		animation = personality_honorable
-	}
-	trigger = { exists = cp:councillor_court_chaplain }
-
-	immediate = {
-		cp:councillor_court_chaplain = { save_scope_as = kehillah_sermon_dayyan }
-	}
-
-	option = {
-		name = kehillah_sermon.0003.self
-		custom_tooltip = kehillah_sermon.0003.self.tt
-		hidden_effect = {
-			set_variable = { name = kehillah_sermon_preacher value = root }
-			trigger_event = kehillah_sermon.0001
-		}
-		ai_chance = {
-			base = 50
-			modifier = { add = 30 diplomacy >= cp:councillor_court_chaplain.diplomacy }
-			modifier = { add = -40 kehillah_sermon_preacher_banned_trigger = yes }
-		}
-	}
-	option = {
-		name = kehillah_sermon.0003.dayyan
-		custom_tooltip = kehillah_sermon.0003.dayyan.tt
-		hidden_effect = {
-			set_variable = { name = kehillah_sermon_preacher value = cp:councillor_court_chaplain }
-			trigger_event = kehillah_sermon.0001
-		}
-		ai_chance = {
-			base = 50
-			modifier = { add = 30 cp:councillor_court_chaplain.diplomacy > diplomacy }
-			modifier = { add = -40 cp:councillor_court_chaplain = { kehillah_sermon_preacher_banned_trigger = yes } }
-		}
-	}
-}
-
-# ---------------------------------------------------------------------
-# kehillah_sermon.0004 -- the delivery (2026-11-11, Daniel). Root: the
-# holder. The option shows the roll: the preacher's Diplomacy, his texts,
-# his manner and any ban on him (kehillah_sermon_roll_effect).
-# ---------------------------------------------------------------------
-kehillah_sermon.0004 = {
-	type = character_event
-	title = kehillah_sermon.0004.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon.0004.desc_self
-			}
-			desc = kehillah_sermon.0004.desc_other
-			}
-			# 2026-11-13: what the sermon dwells on (KehillahSermonThrust).
-			first_valid = {
-				desc = kehillah_sermon.0004.desc_thrust
-		}
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon.0004.desc_two
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon.0004.desc_one
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 }
-				desc = kehillah_sermon.0004.desc_one_second
-			}
-			desc = kehillah_sermon.0004.desc_none
-		}
-	}
-	theme = learning
-	left_portrait = {
-		character = var:kehillah_sermon_preacher
-		animation = personality_bold
-	}
-	trigger = { exists = var:kehillah_sermon_preacher }
-
-	immediate = {
-		save_scope_as = kehillah_sermon_holder
-		var:kehillah_sermon_preacher = { save_scope_as = kehillah_sermon_preacher }
-		var:kehillah_sermon_title ?= { save_scope_as = kehillah_sermon_title }
-		kehillah_sermon_save_host_effect = yes
-	}
-
-	option = {
-		name = kehillah_sermon.0004.a
-		if = { limit = { has_variable = kehillah_sermon_com_1 } custom_tooltip = kehillah_sermon_com_1_tt }
-		if = { limit = { has_variable = kehillah_sermon_com_2 } custom_tooltip = kehillah_sermon_com_2_tt }
-		kehillah_sermon_roll_effect = yes
-		# 2026-11-24: preaching one's own sermon deepens a Parshanut spark.
-		hidden_effect = {
-			if = {
-				limit = { var:kehillah_sermon_preacher ?= root }
-				trigger_event = kehillah_spark.0006
-			}
-			kehillah_sermon_clear_effect = yes
-		}
-	}
-}
-
-# ---------------------------------------------------------------------
-# kehillah_sermon.0005 -- hidden: the topic is chosen (2026-12-18). The
-# options of .0001 and .0010 set var:kehillah_sermon_topic and fire this.
-# The search for texts uses local variables, which fail when the game
-# builds an option's tooltip (hidden_effect does not stop that): the live
-# test of 2026-12-18 logged 2,487 errors from one tooltip.
-# ---------------------------------------------------------------------
-kehillah_sermon.0005 = {
-	type = character_event
-	hidden = yes
-
-	immediate = {
-		if = {
-			limit = { var:kehillah_sermon_topic ?= flag:portion }
-			kehillah_sermon_choose_topic_effect = { TOPIC = portion }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:neighbours }
-			kehillah_sermon_choose_topic_effect = { TOPIC = neighbours }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:tzedakah }
-			kehillah_sermon_choose_topic_effect = { TOPIC = tzedakah }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:peace }
-			kehillah_sermon_choose_topic_effect = { TOPIC = peace }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:trouble }
-			kehillah_sermon_choose_topic_effect = { TOPIC = trouble }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:guest }
-			kehillah_sermon_choose_topic_effect = { TOPIC = guest }
-		}
-		else_if = {
-			limit = { var:kehillah_sermon_topic ?= flag:appeal }
-			kehillah_sermon_choose_topic_effect = { TOPIC = appeal }
-		}
-	}
-}
-
-# ---------------------------------------------------------------------
-# kehillah_sermon.0006 -- hidden: look for the second text (2026-12-18),
-# for the same reason as .0005. Root: the holder.
-# ---------------------------------------------------------------------
-kehillah_sermon.0006 = {
-	type = character_event
-	hidden = yes
-
-	immediate = { kehillah_sermon_next_text_by_topic_effect = yes }
-}
-
-# ---------------------------------------------------------------------
-# kehillah_sermon.0010 -- a maggid's sermon: the topic. Root: the maggid.
+# .0010 -- a maggid's sermon: the subject. Root: the maggid.
 # ---------------------------------------------------------------------
 kehillah_sermon.0010 = {
 	type = character_event
@@ -367,72 +108,241 @@ kehillah_sermon.0010 = {
 	}
 	trigger = { exists = var:kehillah_sermon_title }
 
-	# The preview: what the sermon gives before any text is cited.
 	immediate = {
-		kehillah_sermon_measure_depths_effect = yes
+		kehillah_sermon_save_scopes_effect = yes
+		hidden_effect = { kehillah_sermon_measure_effect = yes }
 	}
 
 	option = {
 		name = kehillah_sermon.0010.guest
-		kehillah_sermon_draws_tooltip_effect = { TEXT = torah }
-		show_as_tooltip = {
-			add_prestige = { value = root.var:kehillah_sermon_base_torah multiply = kehillah_sermon_guest_prestige_mult }
-		}
+		kehillah_sermon_odds_effect = { T = guest }
 		hidden_effect = {
 			set_variable = { name = kehillah_sermon_topic value = flag:guest }
 			trigger_event = kehillah_sermon.0005
 		}
-		ai_chance = { base = 50 }
 	}
 	option = {
 		name = kehillah_sermon.0010.appeal
-		kehillah_sermon_draws_tooltip_effect = { TEXT = ketuvim }
-		show_as_tooltip = {
-			add_gold = { value = root.var:kehillah_sermon_base_ketuvim divide = kehillah_sermon_appeal_gold_divisor }
-		}
+		kehillah_sermon_odds_effect = { T = appeal }
 		hidden_effect = {
 			set_variable = { name = kehillah_sermon_topic value = flag:appeal }
 			trigger_event = kehillah_sermon.0005
 		}
-		ai_chance = {
-			base = 30
-			modifier = { add = 40 gold < 25 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0005 -- hidden: the sermon is given. An event of its own because the roll and the search for
+# books read local variables, which fail while an option's tooltip is built (live, 2026-12-18:
+# 2,487 errors from one tooltip). Root: the holder, a player.
+# ---------------------------------------------------------------------
+kehillah_sermon.0005 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = var:kehillah_sermon_topic exists = var:kehillah_sermon_preacher }
+
+	immediate = {
+		kehillah_sermon_save_scopes_effect = yes
+		kehillah_sermon_give_effect = yes
+		# Preaching one's own sermon ripens an inspiration, if anyone heard it.
+		if = {
+			limit = {
+				var:kehillah_sermon_preacher ?= root
+				NOT = { var:kehillah_sermon_result ?= flag:flat }
+			}
+			trigger_event = kehillah_spark.0006
 		}
+		# When they are moved, what follows is part of the result.
+		if = {
+			limit = {
+				var:kehillah_sermon_result ?= flag:moved
+				government_has_flag = government_is_kehillah
+			}
+			if = {
+				limit = { var:kehillah_sermon_topic ?= flag:comfort has_variable = kehillah_sermon_in_trouble }
+				kehillah_sermon_cast_mourner_effect = yes
+			}
+			else_if = {
+				limit = { var:kehillah_sermon_topic ?= flag:comfort }
+				kehillah_sermon_cast_quarrel_effect = yes
+			}
+			else_if = {
+				limit = { var:kehillah_sermon_topic ?= flag:tzedakah }
+				kehillah_sermon_cast_giver_effect = yes
+			}
+			else_if = {
+				limit = { var:kehillah_sermon_topic ?= flag:peace }
+				kehillah_sermon_cast_steward_effect = yes
+			}
+		}
+		if = { limit = { exists = scope:kh_quarrel_second } trigger_event = kehillah_sermon.0020 }
+		else_if = { limit = { exists = scope:kh_sermon_giver } trigger_event = kehillah_sermon.0021 }
+		else_if = { limit = { exists = scope:kh_sermon_steward } trigger_event = kehillah_sermon.0022 }
+		else_if = { limit = { exists = scope:kh_sermon_mourned } trigger_event = kehillah_sermon.0023 }
+		else = { trigger_event = kehillah_sermon.0007 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0007 -- how it went. Root: the holder.
+# ---------------------------------------------------------------------
+kehillah_sermon.0007 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_sermon_result ?= flag:moved } desc = kehillah_sermon.0007.t_moved }
+			triggered_desc = { trigger = { var:kehillah_sermon_result ?= flag:listens } desc = kehillah_sermon.0007.t_listens }
+			desc = kehillah_sermon.0007.t_flat
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_opening_self
+			}
+			desc = kehillah_sermon_opening_other
+		}
+		desc = kehillah_sermon_thrust
+		# The books quoted, by whoever preached.
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_two_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 }
+				desc = kehillah_sermon_quotes_two_other
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_one_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 }
+				desc = kehillah_sermon_quotes_one_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_none_self
+			}
+			desc = kehillah_sermon_quotes_none_other
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_result ?= flag:moved var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_received_moved_self
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_result ?= flag:moved }
+				desc = kehillah_sermon_received_moved_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_result ?= flag:listens var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_received_listens_self
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_result ?= flag:listens }
+				desc = kehillah_sermon_received_listens_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_received_flat_self
+			}
+			desc = kehillah_sermon_received_flat_other
+		}
+	}
+	theme = learning
+	left_portrait = {
+		character = var:kehillah_sermon_preacher
+		triggered_animation = {
+			trigger = { root.var:kehillah_sermon_result ?= flag:flat }
+			animation = shame
+		}
+		animation = personality_bold
+	}
+	trigger = { exists = var:kehillah_sermon_result exists = var:kehillah_sermon_preacher }
+
+	immediate = { kehillah_sermon_outcome_effect = yes }
+	after = { kehillah_sermon_clear_effect = yes }
+
+	option = {
+		name = kehillah_sermon.0007.moved
+		trigger = { var:kehillah_sermon_result ?= flag:moved }
+	}
+	option = {
+		name = kehillah_sermon.0007.listens
+		trigger = { var:kehillah_sermon_result ?= flag:listens }
+	}
+	option = {
+		name = kehillah_sermon.0007.flat
+		trigger = { var:kehillah_sermon_result ?= flag:flat }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0008, .0009 -- hidden: a new inspiration, from the preacher's own learning or from hidden things.
+# Root: the preacher.
+# ---------------------------------------------------------------------
+kehillah_sermon.0008 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_spark_ai_find_effect = yes }
+}
+kehillah_sermon.0009 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_spark_in_reset_effect = yes
+		kehillah_spark_idea_mystical_effect = yes
 	}
 }
 
 # =====================================================================
-# Sermon sequels (2026-11-13, Daniel). A sermon on one of the community's
-# own subjects that lands may be followed, days later, by a scene
-# (kehillah_sermon_aftermath_effect, 60%). Root: the Kehillah leader, a
-# player. Pillar changes are in kehillah_sermon_aftermath_values.txt.
+# The scenes: how it went, when the congregation is moved (2026-11-13, Daniel; part of the result
+# since 2026-12-22). Root: the Kehillah leader, a player. The people are found in .0005, and each is
+# a real courtier. Pillar changes are in kehillah_sermon_aftermath_values.txt.
 # =====================================================================
 
 # ---------------------------------------------------------------------
-# .0020 -- neighbours: a quarrel brought to the leader.
+# .0020 -- comfort: two who have quarreled.
 # ---------------------------------------------------------------------
-# 2026-12-19 (15-year test): "a dyer and a tanner who have not spoken since
-# the matter of the stream" came twice, word for word, with no names and no
-# portraits. The two are now courtiers of the community, in the portraits
-# and named; men who hold a trade post are preferred; and what lies between
-# them is one of three matters (a market pitch only if both hold a trade
-# post). With fewer than two such men the scene does not fire.
-# Scope: a courtier of root. He can be one of the two.
-scripted_trigger kehillah_sermon_quarreller_trigger = {
-	is_adult = yes
-	is_male = yes
-	is_ai = yes
-	is_imprisoned = no
-	NOT = { has_trait = incapable }
-	NOT = { is_close_family_of = root }
-	NOT = { is_councillor_of = root }
-	NOT = { kehillah_holds_communal_office_trigger = yes }
-}
-
 kehillah_sermon.0020 = {
 	type = character_event
 	title = kehillah_sermon.0020.t
 	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_opening_self
+			}
+			desc = kehillah_sermon_opening_other
+		}
+		desc = kehillah_sermon_thrust
+		# The books quoted, by whoever preached.
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_two_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 }
+				desc = kehillah_sermon_quotes_two_other
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_one_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 }
+				desc = kehillah_sermon_quotes_one_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_none_self
+			}
+			desc = kehillah_sermon_quotes_none_other
+		}
 		desc = kehillah_sermon.0020.desc
 		first_valid = {
 			triggered_desc = {
@@ -456,66 +366,17 @@ kehillah_sermon.0020 = {
 		character = scope:kh_quarrel_second
 		animation = stress
 	}
-	lower_left_portrait = { character = root }
+	lower_left_portrait = { character = var:kehillah_sermon_preacher }
 	trigger = {
 		is_ai = no
 		government_has_flag = government_is_kehillah
-		any_courtier = {
-			kehillah_sermon_quarreller_trigger = yes
-			save_temporary_scope_as = kh_quarrel_a
-			root = {
-				any_courtier = {
-					kehillah_sermon_quarreller_trigger = yes
-					NOT = { this = scope:kh_quarrel_a }
-					NOT = { is_close_family_of = scope:kh_quarrel_a }
-				}
-			}
-		}
+		var:kehillah_sermon_result ?= flag:moved
+		exists = scope:kh_quarrel_first
+		exists = scope:kh_quarrel_second
 	}
 
-	immediate = {
-		random_courtier = {
-			limit = {
-				kehillah_sermon_quarreller_trigger = yes
-				save_temporary_scope_as = kh_quarrel_a
-				root = {
-					any_courtier = {
-						kehillah_sermon_quarreller_trigger = yes
-						NOT = { this = scope:kh_quarrel_a }
-						NOT = { is_close_family_of = scope:kh_quarrel_a }
-					}
-				}
-			}
-			weight = {
-				base = 1
-				modifier = { add = 20 kehillah_has_business_position_trigger = yes }
-			}
-			save_scope_as = kh_quarrel_first
-		}
-		random_courtier = {
-			limit = {
-				kehillah_sermon_quarreller_trigger = yes
-				NOT = { this = scope:kh_quarrel_first }
-				NOT = { is_close_family_of = scope:kh_quarrel_first }
-			}
-			weight = {
-				base = 1
-				modifier = { add = 20 kehillah_has_business_position_trigger = yes }
-			}
-			save_scope_as = kh_quarrel_second
-		}
-		random_list = {
-			2 = {
-				trigger = {
-					scope:kh_quarrel_first = { kehillah_has_business_position_trigger = yes }
-					scope:kh_quarrel_second = { kehillah_has_business_position_trigger = yes }
-				}
-				save_scope_value_as = { name = kh_quarrel_matter value = flag:stall }
-			}
-			1 = { save_scope_value_as = { name = kh_quarrel_matter value = flag:wall } }
-			1 = { save_scope_value_as = { name = kh_quarrel_matter value = flag:loan } }
-		}
-	}
+	immediate = { kehillah_sermon_outcome_effect = yes }
+	after = { kehillah_sermon_clear_effect = yes }
 
 	# Sit with them and hear each out.
 	option = {
@@ -524,20 +385,15 @@ kehillah_sermon.0020 = {
 		add_stress = minor_stress_gain
 		scope:kh_quarrel_first = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 		scope:kh_quarrel_second = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
-		ai_chance = { base = 50 }
 	}
 	# Bind them to the community's court.
 	option = {
 		name = kehillah_sermon.0020.b
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sermon_aftermath_court_stability }
 		add_prestige = minor_prestige_gain
-		ai_chance = { base = 30 }
 	}
 	# A sermon is not a summons.
-	option = {
-		name = kehillah_sermon.0020.c
-		ai_chance = { base = 20 }
-	}
+	option = { name = kehillah_sermon.0020.c }
 }
 
 # ---------------------------------------------------------------------
@@ -546,16 +402,59 @@ kehillah_sermon.0020 = {
 kehillah_sermon.0021 = {
 	type = character_event
 	title = kehillah_sermon.0021.t
-	desc = kehillah_sermon.0021.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_opening_self
+			}
+			desc = kehillah_sermon_opening_other
+		}
+		desc = kehillah_sermon_thrust
+		# The books quoted, by whoever preached.
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_two_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 }
+				desc = kehillah_sermon_quotes_two_other
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_one_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 }
+				desc = kehillah_sermon_quotes_one_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_none_self
+			}
+			desc = kehillah_sermon_quotes_none_other
+		}
+		desc = kehillah_sermon.0021.desc
+	}
 	theme = learning
 	left_portrait = {
-		character = root
+		character = var:kehillah_sermon_preacher
 		animation = personality_compassionate
+	}
+	right_portrait = {
+		character = scope:kh_sermon_giver
+		animation = shame
 	}
 	trigger = {
 		is_ai = no
 		government_has_flag = government_is_kehillah
+		var:kehillah_sermon_result ?= flag:moved
+		exists = scope:kh_sermon_giver
 	}
+
+	immediate = { kehillah_sermon_outcome_effect = yes }
+	after = { kehillah_sermon_clear_effect = yes }
 
 	# Take the pledge gladly, and write it in the hekdesh book.
 	option = {
@@ -563,60 +462,95 @@ kehillah_sermon.0021 = {
 		# 2026-12-19: a pledge to the hekdesh goes to the chest, not the purse.
 		add_treasury_or_gold = medium_gold_value
 		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_sermon_aftermath_pledge_prosperity }
-		ai_chance = { base = 50 }
 	}
-	# Let him give in secret, to the poor, himself.
+	# Let it be given in secret, to the poor.
 	option = {
 		name = kehillah_sermon.0021.b
 		add_piety = minor_piety_gain
 		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_sermon_aftermath_secret_prosperity }
-		ai_chance = { base = 30 }
 	}
-	# Ask for his hours, not his coin.
+	# Ask for hours, not coin.
 	option = {
 		name = kehillah_sermon.0021.c
 		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sermon_aftermath_learn_greatness }
-		ai_chance = { base = 20 }
 	}
 }
 
 # ---------------------------------------------------------------------
-# .0022 -- peace: the lord's steward. Needs a lord over the community.
+# .0022 -- peace: the lord's own steward.
 # ---------------------------------------------------------------------
 kehillah_sermon.0022 = {
 	type = character_event
 	title = kehillah_sermon.0022.t
-	desc = kehillah_sermon.0022.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_opening_self
+			}
+			desc = kehillah_sermon_opening_other
+		}
+		desc = kehillah_sermon_thrust
+		# The books quoted, by whoever preached.
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_two_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 }
+				desc = kehillah_sermon_quotes_two_other
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_one_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 }
+				desc = kehillah_sermon_quotes_one_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_none_self
+			}
+			desc = kehillah_sermon_quotes_none_other
+		}
+		desc = kehillah_sermon.0022.desc
+	}
 	theme = diplomacy
 	left_portrait = {
-		character = root
+		character = var:kehillah_sermon_preacher
 		animation = personality_rational
 	}
 	right_portrait = {
-		character = scope:kehillah_sermon_host
+		character = scope:kh_sermon_steward
 		animation = personality_honorable
 	}
 	trigger = {
 		is_ai = no
 		government_has_flag = government_is_kehillah
-		kehillah_sermon_has_host_trigger = yes
+		var:kehillah_sermon_result ?= flag:moved
+		exists = scope:kehillah_sermon_host
+		exists = scope:kh_sermon_steward
 	}
 
-	immediate = { kehillah_sermon_save_host_effect = yes }
+	immediate = { kehillah_sermon_outcome_effect = yes }
+	after = { kehillah_sermon_clear_effect = yes }
 
 	# Go up to the hall and speak for the community.
 	option = {
 		name = kehillah_sermon.0022.a
+		custom_tooltip = kehillah_sermon_outlook_base_tt
 		scope:kehillah_sermon_host = {
-			kehillah_shift_outlook_effect = { AMOUNT = kehillah_sermon_aftermath_hall_outlook }
+			hidden_effect = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_sermon_aftermath_hall_outlook } }
 			add_opinion = {
 				target = root
-				modifier = respect_opinion
+				modifier = kehillah_sermon_hall_opinion
 				opinion = kehillah_sermon_aftermath_hall_opinion
+				years = 5
 			}
 		}
 		add_stress = minor_stress_gain
-		ai_chance = { base = 50 }
 	}
 	# Send a gift, and wait.
 	option = {
@@ -626,55 +560,93 @@ kehillah_sermon.0022 = {
 		scope:kehillah_sermon_host = {
 			add_opinion = {
 				target = root
-				modifier = respect_opinion
+				modifier = kehillah_sermon_hall_opinion
 				opinion = kehillah_sermon_aftermath_gift_opinion
+				years = 5
 			}
 		}
-		ai_chance = { base = 30 }
 	}
 	# Let the words stand.
-	option = {
-		name = kehillah_sermon.0022.c
-		ai_chance = { base = 20 }
-	}
+	option = { name = kehillah_sermon.0022.c }
 }
 
 # ---------------------------------------------------------------------
-# .0023 -- trouble: one who stayed behind.
+# .0023 -- comfort in a time of trouble: one who stayed behind, a widow.
 # ---------------------------------------------------------------------
 kehillah_sermon.0023 = {
 	type = character_event
 	title = kehillah_sermon.0023.t
-	desc = kehillah_sermon.0023.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_opening_self
+			}
+			desc = kehillah_sermon_opening_other
+		}
+		desc = kehillah_sermon_thrust
+		# The books quoted, by whoever preached.
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_two_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_2 }
+				desc = kehillah_sermon_quotes_two_other
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_one_self
+			}
+			triggered_desc = {
+				trigger = { exists = var:kehillah_sermon_cited_1 }
+				desc = kehillah_sermon_quotes_one_other
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_sermon_preacher ?= root }
+				desc = kehillah_sermon_quotes_none_self
+			}
+			desc = kehillah_sermon_quotes_none_other
+		}
+		desc = kehillah_sermon.0023.desc
+	}
 	theme = faith
 	left_portrait = {
-		character = root
+		character = var:kehillah_sermon_preacher
 		animation = sadness
+	}
+	right_portrait = {
+		character = scope:kh_sermon_mourner
+		animation = grief
 	}
 	trigger = {
 		is_ai = no
 		government_has_flag = government_is_kehillah
+		var:kehillah_sermon_result ?= flag:moved
+		exists = scope:kh_sermon_mourner
+		exists = scope:kh_sermon_mourned
 	}
+
+	immediate = { kehillah_sermon_outcome_effect = yes }
+	after = { kehillah_sermon_clear_effect = yes }
 
 	# Sit with her, and say nothing for a while.
 	option = {
 		name = kehillah_sermon.0023.a
-		add_stress = kehillah_sermon_trouble_stress
+		add_stress = kehillah_sermon_trouble_stress_base
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sermon_aftermath_sit_stability }
-		ai_chance = { base = 50 }
 	}
 	# Ask the women of the community to take her in.
 	option = {
 		name = kehillah_sermon.0023.b
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sermon_aftermath_take_in_stability }
 		kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_sermon_aftermath_take_in_prosperity }
-		ai_chance = { base = 30 }
 	}
-	# Tell her the truth: it will be late, and she must be here for it.
+	# Tell her the truth: it will come late, and she must be here to see it.
 	option = {
 		name = kehillah_sermon.0023.c
 		add_piety = minor_piety_gain
 		add_stress = minor_stress_gain
-		ai_chance = { base = 20 }
 	}
 }

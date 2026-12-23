@@ -108,6 +108,7 @@ CITE_LOG_LOC = ROOT / "localization/english/kehillah_din_citation_log_l_english.
 # 2026-11-11: sermons cite Parshanut works by kind (same spec, section 3).
 SERMON_EFFECTS = ROOT / "common/scripted_effects/kehillah_sermon_generated_effects.txt"
 SERMON_CUSTOM_LOC = ROOT / "common/customizable_localization/kehillah_sermon_custom_loc.txt"
+SERMON_QUOTE_LOC = ROOT / "localization/english/kehillah_sermon_quotes_generated_l_english.yml"
 # 2026-11-11: Machshavah changes minds (same spec, section 4).
 MINDS_EFFECTS = ROOT / "common/scripted_effects/kehillah_minds_generated_effects.txt"
 MINDS_CUSTOM_LOC = ROOT / "common/customizable_localization/kehillah_minds_custom_loc.txt"
@@ -4158,30 +4159,36 @@ def write_citation_files(order, works):
 # Which kinds of Parshanut fit each sermon topic. A grammar fits any topic.
 SERMON_TOPICS = {
     "portion": ("torah", "torah_commentary", "targum", "midrash"),
-    "neighbours": ("writings", "midrash"),
+    "comfort": ("writings", "midrash", "prophets", "poetry"),
     "tzedakah": ("writings", "midrash"),
     "peace": ("prophets", "writings"),
-    "trouble": ("prophets", "poetry"),
+    "hidden": (),
     "guest": ("torah", "torah_commentary", "targum", "midrash"),
     "appeal": ("writings", "midrash"),
 }
-# 2026-12-21: and which forms of book (scripts/kehillah_book_forms.py; section 2.3 of
-# docs/spec/2026-12-20-citations-and-sermons-read-depth.md).
+# 2026-12-21: and which forms of book (scripts/kehillah_book_forms.py). 2026-12-22
+# (docs/spec/2026-12-22-sermon-delivery.md): neighbours and trouble are one subject, comfort; books of
+# thought are quoted where Philosophy helps; hidden things have the mystical books.
 SERMON_FORMS = {
-    "ethics": ("neighbours", "tzedakah", "appeal"), "liturgy": ("peace", "trouble"),
-    "apologetic": ("trouble", "guest"), "poetry": ("trouble", "guest"),
+    "ethics": ("comfort", "tzedakah", "appeal"), "liturgy": ("peace", "comfort"),
+    "apologetic": ("comfort", "guest"), "poetry": ("comfort", "guest"),
+    "philosophy_rationalist": ("comfort", "peace"), "theology": ("comfort", "peace"),
+    "mysticism": ("hidden",),
 }
+# A grammar serves any subject read from the words themselves.
+SERMON_GRAMMAR = tuple(t for t in SERMON_TOPICS if t != "hidden")
 # A book written in play: its form, the subjects it fits, and the kind a book from before has.
 AUTHORED_SERMON_FORMS = {
-    "torah": ("portion", "guest"), "midrash": ("portion", "neighbours", "tzedakah", "guest", "appeal"),
-    "grammar": tuple(SERMON_TOPICS), "poetry": ("trouble", "guest"), "ethics": SERMON_FORMS["ethics"],
+    "torah": ("portion", "guest"), "midrash": ("portion", "comfort", "tzedakah", "guest", "appeal"),
+    "grammar": SERMON_GRAMMAR, "poetry": ("comfort", "guest"), "ethics": SERMON_FORMS["ethics"],
     "devotion": SERMON_FORMS["ethics"], "siddur": SERMON_FORMS["liturgy"], "disputation": SERMON_FORMS["apologetic"],
+    "mystical": SERMON_FORMS["mysticism"],
 }
-AUTHORED_SERMON_KINDS = {1: ("portion", "guest"), 6: ("trouble", "guest")}
-# Some subjects are matters of law too. A book that fits only so is quoted for its ruling: it gains
-# what a newer text gains, wherever it stands, and no commentary helps it.
-SERMON_LAW = {"tzedakah": ("charity",), "appeal": ("charity",), "neighbours": ("neighbours",),
-              "peace": ("kingdom",), "trouble": ("fasts", "captives")}
+AUTHORED_SERMON_KINDS = {1: ("portion", "guest"), 6: ("comfort", "guest")}
+# Some subjects are matters of law too. A book that fits only so is quoted for its ruling, where no
+# newer book on the subject stands beside the first.
+SERMON_LAW = {"tzedakah": ("charity",), "appeal": ("charity",), "comfort": ("neighbours", "fasts", "captives"),
+              "peace": ("kingdom",)}
 # The portion, in the season of a festival he keeps: that festival's laws. The seasons are the
 # holiday system's own (jewish_holiday_season_*, scripts/kehillah_holiday_revision_build.py).
 SERMON_SEASONS = {"passover": "pesach", "weeks": "festivals", "booths": "festivals",
@@ -4201,7 +4208,8 @@ def sermon_fit_cond(f, w, topic):
         kinds = [f"AND = {{ NOT = {{ has_global_variable = kehillah_wk_{f}_form }} global_var:kehillah_wk_{f}_kind ?= {k} }}"
                  for k, ts in AUTHORED_SERMON_KINDS.items() if topic in ts]
         return f"{any_of(forms + kinds)} {m}"
-    if set(w.get("kinds", [])) & (set(SERMON_TOPICS[topic]) | {"grammar"}) or topic in SERMON_FORMS.get(w.get("form"), ()):
+    kinds = set(w.get("kinds", []))
+    if kinds & set(SERMON_TOPICS[topic]) or "grammar" in kinds and topic in SERMON_GRAMMAR or topic in SERMON_FORMS.get(w.get("form"), ()):
         return m
     return None
 
@@ -4228,67 +4236,55 @@ def sermon_law_cond(f, w, topic):
 
 def write_sermon_files(order, works):
     eff = HEADER + [
-        "# Sermons cite Parshanut works by kind (2026-11-11). Scope: the preacher;",
-        "# scope:kehillah_sermon_holder the character the sermon belongs to (the",
-        "# community's leader, or the maggid). Fills up to two texts he could cite,",
-        "# among the works he has mastered that fit the topic, leaving out the one",
-        "# he has already cited (var:kehillah_sermon_cited_1 on the holder):",
-        "#   kehillah_sermon_cand_grounded  the highest standing in his rite;",
-        "#   kehillah_sermon_cand_newer     below Esteemed, not canon, the newest.",
-        "# 2026-12-21: where either is wanting, a book that only rules on the subject",
-        "# may stand in (_light), and each candidate's best commentary is measured (_com).",
+        "# The books a sermon quotes (2026-12-22, docs/spec/2026-12-22-sermon-delivery.md section 5).",
+        "# Scope: the preacher; scope:kehillah_sermon_holder the character the sermon belongs to",
+        "# (the community's leader, or the maggid). Among the books he has read that suit the",
+        "# subject, sets on the holder:",
+        "#   kehillah_sermon_cited_1  the highest standing in his rite;",
+        "#   kehillah_sermon_cited_2  another: below Esteemed, not canon, the newest; or, where",
+        "#                            there is none, one that only rules on the subject.",
         "# Run from a hidden event: it reads local variables.",
     ]
+    quotable = set()
     for topic in SERMON_TOPICS:
         eff += [
             f"kehillah_sermon_pick_{topic}_effect = {{",
             "\tscope:kehillah_sermon_holder = {",
-            "\t\tremove_variable = kehillah_sermon_cand_grounded",
-            "\t\tremove_variable = kehillah_sermon_cand_newer",
-            "\t\tremove_variable = kehillah_sermon_grounded_light",
-            "\t\tremove_variable = kehillah_sermon_newer_light",
+            "\t\tremove_variable = kehillah_sermon_cited_1",
+            "\t\tremove_variable = kehillah_sermon_cited_2",
             "\t}",
             "\tset_local_variable = { name = kehillah_sermon_best value = -1 }",
             "\tset_local_variable = { name = kehillah_sermon_newest value = -1 }",
         ]
-        for f in order:
-            w = works[f]
-            c = sermon_fit_cond(f, w, topic)
-            if not c:
-                continue
-            c += f" NOT = {{ scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 ?= flag:{f} }}"
+        fits = [(f, sermon_fit_cond(f, works[f], topic)) for f in order]
+        fits = [(f, c) for f, c in fits if c]
+        for f, c in fits:
             st = f"kehillah_lib_standing_{f}"
-            eff += [
-                "\tif = {",
-                f"\t\tlimit = {{ {c} {st} > local_var:kehillah_sermon_best }}",
-                f"\t\tset_local_variable = {{ name = kehillah_sermon_best value = {st} }}",
-                f"\t\tscope:kehillah_sermon_holder = {{ set_variable = {{ name = kehillah_sermon_cand_grounded value = flag:{f} }} }}",
-                "\t}",
-            ]
-            if not w.get("canon"):
-                yr = f"kehillah_lib_year_{f}"
-                eff += [
-                    "\tif = {",
-                    f"\t\tlimit = {{ {c} {st} <= 6 {yr} > local_var:kehillah_sermon_newest }}",
-                    f"\t\tset_local_variable = {{ name = kehillah_sermon_newest value = {yr} }}",
-                    f"\t\tscope:kehillah_sermon_holder = {{ set_variable = {{ name = kehillah_sermon_cand_newer value = flag:{f} }} }}",
-                    "\t}",
-                ]
+            eff += [f"\tif = {{ limit = {{ {c} {st} > local_var:kehillah_sermon_best }} "
+                    f"set_local_variable = {{ name = kehillah_sermon_best value = {st} }} "
+                    f"scope:kehillah_sermon_holder = {{ set_variable = {{ name = kehillah_sermon_cited_1 value = flag:{f} }} }} }}"]
+        for f, c in fits:
+            if works[f].get("canon"):
+                continue
+            st, yr = f"kehillah_lib_standing_{f}", f"kehillah_lib_year_{f}"
+            eff += [f"\tif = {{ limit = {{ {c} {st} <= 6 {yr} > local_var:kehillah_sermon_newest "
+                    f"NOT = {{ scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 ?= flag:{f} }} }} "
+                    f"set_local_variable = {{ name = kehillah_sermon_newest value = {yr} }} "
+                    f"scope:kehillah_sermon_holder = {{ set_variable = {{ name = kehillah_sermon_cited_2 value = flag:{f} }} }} }}"]
         law = [(f, sermon_law_cond(f, works[f], topic)) for f in order if not sermon_fit_cond(f, works[f], topic) or authored(works[f])]
         law = [(f, c) for f, c in law if c]
+        quotable |= {f for f, _ in fits + law}
         if law:
-            eff += ["\tif = {", "\t\tlimit = { scope:kehillah_sermon_holder = { NOT = { has_variable = kehillah_sermon_cand_newer } } }",
+            eff += ["\tif = {", "\t\tlimit = { scope:kehillah_sermon_holder = { NOT = { has_variable = kehillah_sermon_cited_2 } } }",
                     "\t\tset_local_variable = { name = kehillah_sermon_law value = -1 }"]
             eff += [f"\t\tif = {{ limit = {{ {c} NOT = {{ scope:kehillah_sermon_holder.var:kehillah_sermon_cited_1 ?= flag:{f} }} "
-                    f"NOT = {{ scope:kehillah_sermon_holder.var:kehillah_sermon_cand_grounded ?= flag:{f} }} "
                     f"kehillah_lib_standing_{f} > local_var:kehillah_sermon_law }} set_local_variable = {{ name = kehillah_sermon_law value = kehillah_lib_standing_{f} }} "
-                    f"scope:kehillah_sermon_holder = {{ set_variable = {{ name = kehillah_sermon_cand_newer value = flag:{f} }} set_variable = kehillah_sermon_newer_light }} }}"
+                    f"scope:kehillah_sermon_holder = {{ set_variable = {{ name = kehillah_sermon_cited_2 value = flag:{f} }} }} }}"
                     for f, c in law]
-            eff += ["\t\tif = {", "\t\t\tlimit = { scope:kehillah_sermon_holder = { has_variable = kehillah_sermon_cand_newer NOT = { has_variable = kehillah_sermon_cand_grounded } } }",
-                    "\t\t\tscope:kehillah_sermon_holder = {", "\t\t\t\tset_variable = { name = kehillah_sermon_cand_grounded value = var:kehillah_sermon_cand_newer }",
-                    "\t\t\t\tset_variable = kehillah_sermon_grounded_light", "\t\t\t\tremove_variable = kehillah_sermon_cand_newer",
-                    "\t\t\t\tremove_variable = kehillah_sermon_newer_light", "\t\t\t}", "\t\t}", "\t}"]
-        eff += ["\tkehillah_sermon_measure_commentary_effect = { WHICH = grounded }", "\tkehillah_sermon_measure_commentary_effect = { WHICH = newer }", "}"]
+            eff += ["\t\tif = {", "\t\t\tlimit = { scope:kehillah_sermon_holder = { has_variable = kehillah_sermon_cited_2 NOT = { has_variable = kehillah_sermon_cited_1 } } }",
+                    "\t\t\tscope:kehillah_sermon_holder = {", "\t\t\t\tset_variable = { name = kehillah_sermon_cited_1 value = var:kehillah_sermon_cited_2 }",
+                    "\t\t\t\tremove_variable = kehillah_sermon_cited_2", "\t\t\t}", "\t\t}", "\t}"]
+        eff += ["}"]
 
     # Parshanut works a sermon can count toward their Authoritative gate.
     countable = [f for f in order if not works[f].get("canon")
@@ -4304,15 +4300,16 @@ def write_sermon_files(order, works):
     eff.append("}")
     write(SERMON_EFFECTS, eff)
 
+    # The books quoted, each linked to its card (kehillah_sermon.0007 and the scenes).
     loc = list(HEADER)
-    # 2026-11-11: Cited1/Cited2 name the texts chosen, for the delivery (kehillah_sermon.0004).
-    for kind, var in (("Grounded", "kehillah_sermon_cand_grounded"), ("Newer", "kehillah_sermon_cand_newer"),
-                      ("Cited1", "kehillah_sermon_cited_1"), ("Cited2", "kehillah_sermon_cited_2")):
-        loc += [f"KehillahSermonCand{kind} = {{", "\ttype = character"]
-        for f in order:
-            loc += ["\ttext = {", "\t\ttrigger = {", f"\t\t\tvar:{var} ?= flag:{f}",
-                    "\t\t}", f"\t\tlocalization_key = kehillah_lib_name_{f}", "\t}"]
-        loc += ["\ttext = {", "\t\tfallback = yes", "\t\tlocalization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK", "\t}", "}"]
+    names = [BOM + "l_english:", " # GENERATED by scripts/kehillah_library_catalog.py (write_sermon_files)."]
+    keys = [f for f in order if f in quotable]
+    for n in (1, 2):
+        loc += [f"KehillahSermonQuoted{n} = {{", "\ttype = character"]
+        loc += [f"\ttext = {{ trigger = {{ var:kehillah_sermon_cited_{n} ?= flag:{f} }} localization_key = kehillah_sermon_quote_{f} }}" for f in keys]
+        loc += ["\ttext = { fallback = yes localization_key = KEHILLAH_LIB_COMMISSION_UNKNOWN_WORK }", "}"]
+    names += [f' kehillah_sermon_quote_{f}:0 "#tooltip:kehillah_lib_tt_{f} #L $kehillah_lib_name_{f}$#!#!"' for f in keys]
+    SERMON_QUOTE_LOC.write_text("\r\n".join(names) + "\r\n", encoding="utf-8", newline="")
     write(SERMON_CUSTOM_LOC, loc)
 
 

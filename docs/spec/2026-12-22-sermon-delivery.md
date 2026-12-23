@@ -1,6 +1,6 @@
-**Status:** proposal, 2026-12-22, revised three times that day after Daniel's reviews. Nothing here is built. It would replace
+**Status:** BUILT 2026-12-22, not live-tested; [what was built, and where it departs](../implementation/2026-12-22-sermon-delivery.md). It replaces
 [rulings, sermons and gates](2026-11-11-rulings-sermons-and-gates.md) section 3 and
-[citations and sermons read depth](2026-12-20-citations-and-sermons-read-depth.md) section 2. It would also **reverse two
+[citations and sermons read depth](2026-12-20-citations-and-sermons-read-depth.md) section 2. It also **reverses two
 rules** in the [ways of reading addendum](2026-12-20-ways-of-reading-addendum.md), sections 5 and 12: that only Midrash
 counts in a Rabbanite sermon, and that a sermon draws on Scripture only.
 

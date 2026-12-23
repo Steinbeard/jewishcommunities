@@ -1,6 +1,7 @@
 ﻿# Sermons. 2026-11-02 first version (docs/spec/2026-11-02-rabbinic-sermons.md);
 # 2026-11-11 rebuilt (Daniel): docs/spec/2026-11-11-rulings-sermons-and-gates.md
-# section 3. Once a year; the leader preaches if he may, otherwise his Dayyan.
+# section 3; 2026-12-22: docs/spec/2026-12-22-sermon-delivery.md. Once a year;
+# the leader chooses in this window whether he or his Dayyan preaches.
 # The cooldown follows the leader, and the reward belongs to the community.
 kehillah_deliver_sermon_decision = {
 	picture = {
@@ -42,6 +43,42 @@ kehillah_deliver_sermon_decision = {
 		}
 	}
 	cooldown = { months = 6 }
+
+	# Who preaches: only those who may are listed.
+	widget = {
+		gui = "decision_view_widget_option_list_generic"
+		controller = decision_option_list_controller
+		show_from_start = yes
+		item = {
+			value = kehillah_sermon_by_self
+			current_description = kehillah_sermon_by_self_desc
+			localization = kehillah_sermon_by_self
+			icon = "gfx/interface/icons/message_feed/learning.dds"
+			is_shown = { kehillah_sermon_preacher_trigger = yes }
+			is_default = yes
+			ai_chance = { value = kehillah_sermon_ai_fitness_value }
+		}
+		item = {
+			value = kehillah_sermon_by_dayyan
+			current_description = kehillah_sermon_by_dayyan_desc
+			localization = kehillah_sermon_by_dayyan
+			icon = "gfx/interface/icons/message_feed/religious.dds"
+			is_shown = {
+				cp:councillor_court_chaplain ?= {
+					NOT = { this = root }
+					kehillah_sermon_preacher_trigger = yes
+				}
+			}
+			ai_chance = {
+				value = 0
+				if = {
+					limit = { exists = cp:councillor_court_chaplain }
+					add = cp:councillor_court_chaplain.kehillah_sermon_ai_fitness_value
+				}
+			}
+		}
+	}
+
 	effect = {
 		custom_tooltip = kehillah_deliver_sermon_decision_effect_tt
 		hidden_effect = {
