@@ -47,6 +47,17 @@ class WholeCatalogue(unittest.TestCase):
         self.assertIn("KehillahJourneyOffer1Name", loc)
         self.assertIn("KehillahJourneyOffer2Name", loc)
 
+    def test_shelves_show_four_books_a_page(self):
+        arrival = block(source(EVENTS), 'kehillah_learn_torah_journey.0001')
+        self.assertIn('trigger_event = kehillah_learn_torah_journey.0005', arrival)
+        shelf = block(source(EVENTS), 'kehillah_learn_torah_journey.0005')
+        self.assertEqual(shelf.count('kehillah_journey_study_chosen_work_effect'), 4)
+        # "What else" and the way back never show together: five options at most.
+        self.assertIn('kehillah_journey_shelf_next_page_trigger = yes', shelf)
+        self.assertIn('kehillah_journey_shelf_next_page_trigger = no', shelf)
+        for gone in ('0002', '0003', '0004'):
+            self.assertNotIn('kehillah_learn_torah_journey.%s = {' % gone, source(EVENTS))
+
 
 if __name__ == '__main__':
     unittest.main()

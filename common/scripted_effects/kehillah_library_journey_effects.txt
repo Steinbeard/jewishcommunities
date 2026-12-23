@@ -297,3 +297,95 @@ kehillah_visit_select_readings_effect = {
 		else = { save_scope_as = kehillah_journey_suggest_2_work }
 	}
 }
+
+# 2026-12-22 (Daniel): the host's shelves, four books to a page
+# (kehillah_learn_torah_journey.0005). kehillah_journey_shelf_seen on the visitor holds
+# the works already offered on this visit. All three: scope and root the
+# visitor, with scope:kehillah_journey_destination_title saved.
+
+# On (re)reaching the arrival event. The first time it forgets the last visit;
+# later, only once every book has been shown.
+kehillah_journey_shelf_start_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kehillah_journey_shelf_started } }
+		save_scope_value_as = { name = kehillah_journey_shelf_started value = yes }
+		kehillah_journey_shelf_reset_effect = yes
+	}
+	else_if = {
+		limit = { kehillah_journey_shelf_unseen_trigger = no }
+		kehillah_journey_shelf_reset_effect = yes
+	}
+	set_variable = { name = kehillah_journey_shelf_page value = 0 days = 30 }
+}
+
+# The books named on the arrival event itself count as seen.
+kehillah_journey_shelf_reset_effect = {
+	clear_variable_list = kehillah_journey_shelf_seen
+	if = {
+		limit = { exists = scope:kehillah_journey_planned_work }
+		add_to_variable_list = { name = kehillah_journey_shelf_seen target = scope:kehillah_journey_planned_work }
+	}
+	if = {
+		limit = { exists = scope:kehillah_journey_suggest_1_work }
+		add_to_variable_list = { name = kehillah_journey_shelf_seen target = scope:kehillah_journey_suggest_1_work }
+	}
+	if = {
+		limit = { exists = scope:kehillah_journey_suggest_2_work }
+		add_to_variable_list = { name = kehillah_journey_shelf_seen target = scope:kehillah_journey_suggest_2_work }
+	}
+}
+
+# Puts the next four books on the page. Never clear the slots in the event's
+# `after`: that would empty the page it has just opened.
+kehillah_journey_shelf_page_effect = {
+	remove_variable = kehillah_journey_shelf_1
+	remove_variable = kehillah_journey_shelf_2
+	remove_variable = kehillah_journey_shelf_3
+	remove_variable = kehillah_journey_shelf_4
+	change_variable = { name = kehillah_journey_shelf_page add = 1 }
+	scope:kehillah_journey_destination_title = {
+		# Books he has not mastered, then the rest.
+		every_in_list = {
+			variable = kehillah_library_works
+			if = {
+				limit = {
+					NOT = { root = { has_variable = kehillah_journey_shelf_4 } }
+					NOT = { root = { is_target_in_variable_list = { name = kehillah_journey_shelf_seen target = prev } } }
+					NOT = { root = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				root = { kehillah_journey_shelf_add_effect = { WORK = prev } }
+			}
+		}
+		every_in_list = {
+			variable = kehillah_library_works
+			if = {
+				limit = {
+					NOT = { root = { has_variable = kehillah_journey_shelf_4 } }
+					NOT = { root = { is_target_in_variable_list = { name = kehillah_journey_shelf_seen target = prev } } }
+				}
+				root = { kehillah_journey_shelf_add_effect = { WORK = prev } }
+			}
+		}
+	}
+}
+
+# Scope: the visitor. WORK goes in the first empty slot.
+kehillah_journey_shelf_add_effect = {
+	add_to_variable_list = { name = kehillah_journey_shelf_seen target = $WORK$ }
+	if = {
+		limit = { NOT = { has_variable = kehillah_journey_shelf_1 } }
+		set_variable = { name = kehillah_journey_shelf_1 value = $WORK$ days = 30 }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_journey_shelf_2 } }
+		set_variable = { name = kehillah_journey_shelf_2 value = $WORK$ days = 30 }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_journey_shelf_3 } }
+		set_variable = { name = kehillah_journey_shelf_3 value = $WORK$ days = 30 }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = kehillah_journey_shelf_4 } }
+		set_variable = { name = kehillah_journey_shelf_4 value = $WORK$ days = 30 }
+	}
+}
