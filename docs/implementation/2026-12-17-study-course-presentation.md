@@ -153,3 +153,24 @@ chance, why the reading is open, the depth step and who taught it stay in the op
 Live checks: the nested factors tooltip, the longest titles, and the number of days against the
 scheme panel. With the event open, `event kehillah_study_presentation_debug.3` logs the title, the
 days, and the chance beside the parts that should add up to it.
+
+## What a book is about and what it does, 2026-12-23
+
+Daniel, opening Emunot ve-Deot for the first time: "it felt like it was missing one line about what
+the book is about and one line about what it can do mechanically in game (e.g. teach a tenet, teach a
+reading style on another book)." On a first reading, `kehillah_study_torah.0002` now shows both
+(`scripts/kehillah_study_book_intro.py`, run with the read preview):
+
+- **What it is about**, under the title: the library's own one-line description. Emunot ve-Deot has a
+  line of its own there, since the library's names the book but not its subjects.
+- **What it does**, after the opening text: the way of reading and the tenets it teaches, then the
+  texts it helps with. The amounts are in the hover on "helps me study", which is the library card's
+  own text. A way or tenet the reader already has is marked "(known)".
+- **A core text** teaches no way of its own, so it lists the ways it can be studied by after the
+  fundamentals, marking those not open to the reader yet.
+- Books with a single special effect (Josephus, Toldot Yeshu, the Cochin plates and a few more) say
+  it in words. Two books with no effect (the 1096 chronicle, Benjamin of Tudela) show no second line.
+- A book written during the campaign names the way it teaches, not its tenets.
+
+`test_kehillah_study_book_intro.py` checks the lines against the effects and bonuses. Not yet seen in
+game.

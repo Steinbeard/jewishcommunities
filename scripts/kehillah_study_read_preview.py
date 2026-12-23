@@ -84,5 +84,8 @@ def generate(root=ROOT):
         path=root/rel
         base=path.read_text(encoding="utf-8-sig").split(marker,1)[0].rstrip()
         path.write_text(base+"\n\n"+marker+"\n"+"\n".join(lines)+"\n",encoding="utf-8-sig")
+    # 2026-12-23: what the book is about and what it does, for the same event.
+    from kehillah_study_book_intro import generate as generate_book_intro
+    generate_book_intro(root)
 
 if __name__ == "__main__":generate()
