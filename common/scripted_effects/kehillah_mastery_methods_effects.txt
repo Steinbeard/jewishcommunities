@@ -143,7 +143,6 @@ kehillah_reading_clear_preview_effect = {
 	remove_variable = kehillah_reading_preview_read
 	remove_variable = kehillah_reading_preview_partner_read
 	remove_variable = kehillah_reading_preview_limit_read
-	remove_variable = kehillah_reading_preview_days
 	kehillah_reading_clear_one_preview_effect = { METHOD = 1 }
 	kehillah_reading_clear_one_preview_effect = { METHOD = 2 }
 	kehillah_reading_clear_one_preview_effect = { METHOD = 12 }
@@ -211,30 +210,14 @@ kehillah_reading_method_option_tt_effect = {
     if = { limit = { NOT = { var:kehillah_reading_preview_limit_$METHOD$ ?= 0 } } custom_tooltip = kehillah_reading_option_limit_$METHOD$ }
 }
 
-# The plain Read option (2026-12-22): what begins, the chance with the same four
-# groups, then what success and failure bring when the course ends.
+# The plain Read option (2026-12-22): what begins, the chance, then what success and
+# failure bring when the course ends. The factors are in a tooltip on the chance.
 kehillah_reading_read_option_tt_effect = {
-	custom_tooltip = KEHILLAH_STUDY_READ_BEGIN
-	custom_tooltip = KEHILLAH_STUDY_READ_CHANCE
-	# An insight can make a book without reading tracks certain: nothing to break down.
-	if = {
-		limit = { kehillah_study_course_guaranteed = 0 }
-		custom_tooltip = kehillah_study_option_g1_read
-		custom_tooltip = kehillah_study_option_g2_read
-		if = { limit = { NOT = { kehillah_study_option_g3_read = 0 } } custom_tooltip = kehillah_study_option_g3_read }
-		if = { limit = { NOT = { kehillah_study_option_g4_read = 0 } } custom_tooltip = kehillah_study_option_g4_read }
-		if = {
-			limit = { var:kehillah_study_teacher_agent ?= { is_alive = yes } }
-			custom_tooltip = kehillah_study_option_assigned_teacher
-		}
-		if = {
-			limit = { exists = var:kehillah_study_open_partner }
-			custom_tooltip = kehillah_study_option_partner
-			if = { limit = { NOT = { var:kehillah_reading_preview_partner_read ?= 0 } } custom_tooltip = kehillah_reading_option_partner_read }
-		}
-		if = { limit = { kehillah_study_yeshiva_applied_value > 0 } custom_tooltip = KEHILLAH_STUDY_RESULT_FORECAST_YESHIVA }
-		if = { limit = { NOT = { var:kehillah_reading_preview_limit_read ?= 0 } } custom_tooltip = kehillah_reading_option_limit_read }
-	}
+	if = { limit = { kehillah_study_read_days > 0 } custom_tooltip = KEHILLAH_STUDY_READ_BEGIN }
+	else = { custom_tooltip = KEHILLAH_STUDY_READ_BEGIN_PLAIN }
+	# An insight can make a book without reading tracks certain: no factors, no failure.
+	if = { limit = { kehillah_study_course_guaranteed = 1 } custom_tooltip = KEHILLAH_STUDY_READ_CERTAIN }
+	else = { custom_tooltip = KEHILLAH_STUDY_READ_CHANCE }
 	custom_tooltip = KEHILLAH_STUDY_READ_SUCCESS
 	if = {
 		limit = { kehillah_study_course_guaranteed = 0 }

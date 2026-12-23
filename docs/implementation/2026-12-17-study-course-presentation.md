@@ -126,7 +126,7 @@ bring. Failure on a first reading still pays `kehillah_learn_torah_xp_fail`, whi
 
 - **Factors:** `kehillah_study_option_g<1-4>_read`. A book with reading tracks reuses the copy for
   the method its course rolls with; the 105 books without tracks have copies of their own.
-- **Duration:** `kehillah_reading_preview_days`, the scheme's phase duration less the first-Read
+- **Duration:** `kehillah_study_read_days`, the scheme's phase duration less the first-Read
   head start, to the nearest five days. Monthly progress and course events can still shorten it.
 - **Certain courses:** where an insight guarantees the result, the factors and failure are omitted.
 - **Links:** the book, its discipline, ways of reading, Learning, Piety, Spiritual Fulfillment.
@@ -141,6 +141,11 @@ bring. Failure on a first reading still pays `kehillah_learn_torah_xp_fail`, whi
 A later course on a core work has no reading until the player picks an option, so its title names
 none. The scheme panel keeps its own form, such as "(Iyyun II)", once one is chosen.
 
-Live checks: the book link's nested tooltip, the longest titles, and the number of days against the
+Follow-up the same day, after Daniel's first look (the tooltip was too tall): the factors moved
+into a tooltip on the chance itself (`KEHILLAH_STUDY_READ_FACTORS_TT`). The duration read "0 days",
+most likely because the event opens in the moment the scheme starts, so it is now read live and left
+out while it is 0. The limits line needs at least half a percent, so rounding no longer shows it.
+
+Live checks: the nested factors tooltip, the longest titles, and the number of days against the
 scheme panel. With the event open, `event kehillah_study_presentation_debug.3` logs the title, the
 days, and the chance beside the parts that should add up to it.

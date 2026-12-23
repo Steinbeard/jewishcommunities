@@ -63,6 +63,18 @@ def generate(root=ROOT):
             " text = { trigger = { has_trait = kehillah_rabbi_trait } localization_key = KEHILLAH_STUDY_EMPTY }",
             " text = { trigger = { has_trait = lifestyle_scholar } localization_key = KEHILLAH_STUDY_READ_SCHOLAR_CREDIT }",
             " text = { fallback = yes localization_key = KEHILLAH_STUDY_READ_BANKED_CREDIT }", "}"]
+    # 2026-12-22: the lines of the chance's own tooltip that only sometimes apply.
+    factors = [("Deeper", "NOT = { kehillah_study_option_g3_read = 0 }"),
+               ("Help", "NOT = { kehillah_study_option_g4_read = 0 }"),
+               ("Teacher", "var:kehillah_study_teacher_agent ?= { is_alive = yes }"),
+               ("Partner", "exists = var:kehillah_study_open_partner"),
+               ("Yeshiva", "kehillah_study_yeshiva_applied_value > 0"),
+               # Under half a percent is rounding between the groups, not a limit.
+               ("Limit", "has_variable = kehillah_reading_preview_limit_read OR = { var:kehillah_reading_preview_limit_read >= 0.5 var:kehillah_reading_preview_limit_read <= -0.5 }")]
+    for name, condition in factors:
+        custom += [f"KehillahStudyReadFactor{name} = {{ type = character",
+                   f" text = {{ trigger = {{ {condition} }} localization_key = KEHILLAH_STUDY_READ_FACTOR_{name.upper()} }}",
+                   " text = { fallback = yes localization_key = KEHILLAH_STUDY_EMPTY }", "}"]
     for key in ["learning","piety","fulfillment"]:
         custom += [f"KehillahStudyReadReward{key.title()} = {{ type = character",
                    f" text = {{ trigger = {{ kehillah_study_read_{key} > 0 }} localization_key = KEHILLAH_STUDY_READ_REWARD_{key.upper()} }}",
