@@ -1,12 +1,38 @@
-**Status:** proposal, 2026-12-22. Nothing here is built. Daniel asked for a few layouts of the ruling screen and a
+**Status:** proposal, 2026-12-22. Nothing here is built but samples. **Layouts A, B and C and the closing screen below were
+rejected by Daniel the same day; the current proposal is "The verdict screen".** Daniel asked for a few layouts of the ruling screen and a
 matching closing screen. It would replace the text of `kehillah_din_argument_panel_*` and `kehillah_bet_din_close_*`.
 Builds on `docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md`.
 
 # The ruling screen and the closing screen
 
-**To see them in the game** (samples, console only, no sitting needed): `event kehillah_din_argument_debug.10` shows layout A,
-`.11` B, `.12` C and `.13` the closing screen. `.20` to `.23` show the same with the longest ruling and a failed sitting.
-The first option goes on to the next one.
+## The verdict screen (current, 2026-12-22, Daniel's design)
+
+The title is the ruling: "Verdict: Let Her Marry". Then what the court decided and how the judges divided, one
+paragraph for each judge, and one line for the benches. Each judge's case is described by how it went (persuasive in green,
+exceptional in purple, unpersuasive in red) and by its kind (traditional or innovative), each with a tooltip.
+
+- "The court followed X's argument" only when all three judges differ. Otherwise the majority decides.
+- An answer is quoted once. A second judge who gave it argued "for the same ruling".
+- The passage from the book is the tooltip of "ideas" (innovative) or "precedent" (traditional), where there is one.
+- "Many on the benches are now curious to study it", with the book's standing, only for a lesser book that persuaded.
+- The benches line only reports what the guests thought, since they do not affect the ruling.
+
+**To see it in the game** (samples, console only): `event kehillah_din_argument_debug.10`. The first option goes on to the next.
+
+| | Usual window | Wide window |
+|---|---|---|
+| Full wording | `.10`, long ruling `.20` | `.12`, long ruling `.22` |
+| Short wording | `.11`, long ruling `.21` | `.13`, long ruling `.23` |
+
+The wide window is vanilla's `big_event_window`, whose text area is 720 by 300 against a width of 490. Estimated lines, with
+blank ones, usual window then wide: full 18 and 14, long 24 and 19; short 12 and 10, long 17 and 15. About 13 fit in the
+usual window. The wide window has not been measured on screen.
+
+Building it needs a short verdict title for each answer of the 26 rewritten cases (78), and plain counts for the benches.
+
+# Rejected layouts (2026-12-22)
+
+Kept for the record. Their debug events are gone.
 
 ## What is wrong now
 
