@@ -4337,6 +4337,20 @@ Playable bookmarks for Jewish-majority landed polities, using vanilla
 government/succession/title systems with Judaism/Israelite (or regional)
 culture and religion content. Picked up once Track A Phase 1 ships.
 
+- **Temple houses of study that count as full yeshivot (Daniel, 2026-12-22; not designed).** For
+  landed rabbinic play, a temple holding may need to be a yeshiva in every sense, not only a
+  library. How is still to be worked out.
+  - **What exists** (Sefer redesign, 2026-11-08): *Found a Yeshiva* and *Invite a Great Teacher* let a
+    landed Jewish ruler hold a yeshiva on his temple barony's library title
+    (`var:kehillah_landed_yeshiva`, its own fame and `var:kehillah_landed_rosh`), with a simplified
+    yearly tick (`kehillah_sefer_yeshiva_effects.txt`).
+  - **What is missing:** `kehillah_has_yeshiva_trigger` looks only for a domicile's Beit Midrash, so a
+    landed yeshiva runs no terms, enrols no students, cannot grant semicha and is never a term
+    destination of the Yeshiva Visit. It can be visited only for its books.
+  - **To decide:** whether the yeshiva belongs to the title (so one trigger covers both kinds) or
+    landed rulers get a parallel path; which temple building level counts; who appoints the rosh;
+    what happens when the barony changes hands or its holder is not Jewish.
+
 ## Candidate future loops (backlog, unscheduled)
 
 Ideas raised during design discussion, sorted by how cheaply they'd fit —
