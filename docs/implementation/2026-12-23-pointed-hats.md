@@ -1,4 +1,4 @@
-**Status: BUILT, NOT YET CONFIRMED IN NORMAL PLAY — 2026-12-23. Three hats, worn by some Ashkenazi and Canaani men from about 1100, and period clothes for western and northern Kehillah leaders. xTiger reports nothing on these files. Daniel has seen the knob and plain hats in the live game through the console test. The soft cap, the new colours, the wearing rules and the period clothes are not yet confirmed there.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
+**Status: BUILT, NOT YET CONFIRMED IN NORMAL PLAY — 2026-12-23. Three hats, worn by some Ashkenazi and Canaani men from about 1100, and period clothes for western and northern Kehillah leaders. xTiger reports nothing on these files. Daniel has seen the knob and plain hats in the live game through the console test. The soft cap, the painted colours, the wearing rules and the period clothes are not yet confirmed there.** First step of the asset path in [the dress spec](../spec/2026-10-23-jewish-dress-and-dress-laws.md). Daniel moved the hat ahead of the roadmap order on 2026-12-23. Badges and dress laws are still a proposal.
 
 # Pointed hats
 
@@ -39,6 +39,14 @@ Play an adult man. In the console, run `event kehillah_debug.143`. Each run move
 5. After the fourth run his usual headgear is back.
 6. Other characters look as before.
 7. `error.log` has no new lines naming `pointed_hat`.
+
+## Colour (2026-12-23, replaces any palette or pattern described above)
+
+In the live game the hats stayed white with a slight shine, even after new palettes and a restart. The game was skipping the whole cloth pattern step, not only the colour. The mesh, masks, palette and pattern files all matched working vanilla hats. The likely cause is our own accessory gene: no patterned accessory in vanilla or the Community Flavor Pack uses a custom gene. This is not proven.
+
+So the colour is now painted into the textures and the hats use the plain `portrait_attachment` shader. Each hat has six shades (weight): brown 3, dark 3, grey 3, russet 2, tan 2, cream 1. Change them in `SHADES` in `build_hat.py` and in `kehillah_genes_headgear.txt`. Not yet seen in the live game.
+
+The [tallis](2026-12-23-tallis.md) uses a pattern and its own gene too, so expect it to lose its stripes the same way.
 
 ## Who wears one
 

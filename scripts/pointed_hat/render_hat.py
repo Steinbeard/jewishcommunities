@@ -18,7 +18,7 @@ def add(f, m):
     me.materials.append(m); o = bpy.data.objects.new('o', me); sc.collection.objects.link(o)
 H = GM + 'male_head/'; add(H + 'male_head.mesh', mat('skin', H + 'male_head_02_diffuse.dds', rough=.55)); add(H + 'male_eyes.mesh', mat('eyes', H + 'male_eyes_diffuse.dds', rough=.2))
 V = sys.argv[sys.argv.index('--') + 1]; O = HERE + '/out/' + V + '_'; N = 'pointed_hat_' + V
-add(HERE + f'/../../gfx/models/portraits/m_headgear/kehillah/{N}/m_headgear_kehillah_{N}.mesh', mat('felt', O + 'diffuse.png', {'knob': (.46, .33, .19), 'plain': (.62, .56, .45), 'soft': (.2, .14, .09)}[V], O + 'normal_gl.png'))
+add(HERE + f'/../../gfx/models/portraits/m_headgear/kehillah/{N}/m_headgear_kehillah_{N}.mesh', mat('felt', O + 'diffuse.png', (1, 1, 1), O + 'normal_gl.png'))
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.32, .36, .42, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .55
 def light(loc, e, size, col):
     l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = size; l.color = col; o = bpy.data.objects.new('l', l); o.location = loc; o.rotation_euler = (Vector((0, 0, 52)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
