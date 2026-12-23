@@ -1,0 +1,136 @@
+﻿# Who the doc's Bet Din cases 4, 11, 21, 23, 29, 31, 32, 37, 61, 79, 80, 105, 106 and 109 may cast (2026-12-22,
+# the fourteen that bring the docket to forty; scripts/kehillah_din_ruling_cases_data_e.py and _f.py,
+# common/scripted_effects/kehillah_din_ruling_cases_extra_e_effects.txt).
+# Scope: a candidate character unless noted. root is the convening leader, with involved_activity.
+
+# Not one of the two parties, nor of either party's household.
+kehillah_din_e_third_household_trigger = {
+	NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+	NOT = { root.involved_activity.var:kehillah_bet_din_litigant_b ?= this }
+	trigger_if = {
+		limit = { exists = house exists = root.involved_activity.var:kehillah_bet_din_litigant_a.house }
+		NOT = { house = root.involved_activity.var:kehillah_bet_din_litigant_a.house }
+	}
+	trigger_if = {
+		limit = { exists = house exists = root.involved_activity.var:kehillah_bet_din_litigant_b.house }
+		NOT = { house = root.involved_activity.var:kehillah_bet_din_litigant_b.house }
+	}
+}
+kehillah_din_e_third_household_man_trigger = {
+	is_male = yes
+	kehillah_din_e_third_household_trigger = yes
+}
+
+# An elder of the community.
+kehillah_din_e_elder_trigger = {
+	age >= 50
+}
+# The richest households' heads (29), as a group.
+kehillah_din_e_rich_trigger = {
+	kehillah_court_wealthy_head_trigger = yes
+}
+
+# 4. A wife of this court who dislikes her husband, with a brother here.
+kehillah_din_case4_wife_trigger = {
+	is_female = yes
+	is_married = yes
+	save_temporary_scope_as = kbd_c4_tmp
+	any_spouse = {
+		is_male = yes
+		is_courtier_of = root
+		has_any_court_position = no
+		kehillah_court_castable_trigger = { LEADER = root }
+		kehillah_din_casta_not_on_bench_trigger = yes
+		reverse_opinion = { target = scope:kbd_c4_tmp value < 0 }
+	}
+	any_sibling = { kehillah_din_case4_brother_trigger = yes }
+}
+kehillah_din_case4_brother_trigger = {
+	is_male = yes
+	is_courtier_of = root
+	kehillah_court_castable_trigger = { LEADER = root }
+	kehillah_din_casta_not_on_bench_trigger = yes
+}
+
+# 11. Leah: a householder's wife or widow, not the witness, and not of the slaughterer's household.
+kehillah_din_case11_householder_woman_trigger = {
+	is_female = yes
+	NOT = { root.involved_activity.var:kehillah_din_cast_witness ?= this }
+	kehillah_din_d_other_house_than_a_trigger = yes
+	OR = {
+		kehillah_court_household_head_trigger = yes
+		any_spouse = { kehillah_court_household_head_trigger = yes }
+	}
+}
+
+# 21. A young scholar.
+kehillah_din_case21_scholar_trigger = {
+	age < 40
+	learning >= 12
+}
+
+# 23. A mother of this court with a daughter under twelve by a man she is divorced from, who has married again
+# and lives here too.
+kehillah_din_case23_mother_trigger = {
+	is_female = yes
+	save_temporary_scope_as = kbd_c23_tmp
+	any_child = { kehillah_din_case23_daughter_trigger = yes }
+}
+# Scope: a child. scope:kbd_c23_tmp is the mother.
+kehillah_din_case23_daughter_trigger = {
+	is_alive = yes
+	is_female = yes
+	age >= 3
+	age < 12
+	is_ai = yes
+	exists = father
+	father = {
+		is_courtier_of = root
+		is_married = yes
+		kehillah_court_castable_trigger = { LEADER = root }
+		kehillah_din_casta_not_on_bench_trigger = yes
+		any_former_spouse = { this = scope:kbd_c23_tmp }
+		NOT = { is_spouse_of = scope:kbd_c23_tmp }
+	}
+}
+
+# 80. Levi: a learned man of this court, not on the bench, whose wife has a brother here.
+kehillah_din_case80_judge_trigger = {
+	is_male = yes
+	learning >= 10
+	kehillah_din_casta_not_on_bench_trigger = yes
+	any_spouse = {
+		any_sibling = { kehillah_din_case80_brother_trigger = yes }
+	}
+}
+kehillah_din_case80_brother_trigger = {
+	is_male = yes
+	is_courtier_of = root
+	kehillah_court_castable_trigger = { LEADER = root }
+	kehillah_din_casta_not_on_bench_trigger = yes
+}
+# 80. Shimon: of another household than Reuven's, and not Levi.
+kehillah_din_case80_loser_trigger = {
+	kehillah_din_d_other_house_than_a_trigger = yes
+	NOT = { root.involved_activity.var:kehillah_din_cast_levi ?= this }
+}
+
+# 105. Leah: a married woman whose husband lives here.
+kehillah_din_case105_wife_trigger = {
+	is_female = yes
+	is_married = yes
+	any_spouse = { kehillah_din_case105_husband_trigger = yes }
+}
+kehillah_din_case105_husband_trigger = {
+	is_male = yes
+	is_courtier_of = root
+	kehillah_court_castable_trigger = { LEADER = root }
+	kehillah_din_casta_not_on_bench_trigger = yes
+}
+# 105. Dinah: a widow or unmarried woman of another household.
+kehillah_din_case105_dinah_trigger = {
+	is_female = yes
+	is_married = no
+	age >= 25
+	kehillah_din_d_other_house_than_a_trigger = yes
+}

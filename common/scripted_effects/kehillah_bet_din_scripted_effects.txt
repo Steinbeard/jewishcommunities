@@ -424,6 +424,8 @@ kehillah_bet_din_agunah_remarriage_effect = {
 }
 
 # ---------------------------------------------------------------------
+# 2026-12-22: no longer called, nor is the resolution effect below. Case 4 was rewritten from the doc
+# (kehillah_din_case4_cast_effect).
 # kehillah_bet_din_pick_recalcitrant_husband_litigants_effect
 # Scope: the convening leader (character). Case 4 ("The Recalcitrant
 # Husband") ONLY -- ADDED 2026-09-09 at user request. Unlike case 1 and
@@ -1609,6 +1611,16 @@ kehillah_bet_din_open_docket_effect = {
 kehillah_bet_din_draw_case_effect = {
 	scope:activity = { set_variable = { name = kehillah_bet_din_case_drawn value = 0 } }
 	kehillah_din_debug_restrict_draw_effect = yes	# debug only; does nothing in play
+	# 2026-12-22: the cases rewritten from the doc are drawn first, and an older one only once this community has
+	# heard every rewritten case it can (scripts/kehillah_generate_ruling_cases.py, write_first).
+	if = {
+		limit = { kehillah_din_doc_case_left_trigger = yes }
+		scope:activity = { set_variable = { name = kehillah_din_doc_case_left value = yes } }
+	}
+	else_if = {
+		limit = { scope:activity = { has_variable = kehillah_din_doc_case_left } }
+		scope:activity = { remove_variable = kehillah_din_doc_case_left }
+	}
 
 	random_list = {
 		# CASE 1 -- A Dowry Beyond Reach. Two feuding families, so it
@@ -1617,6 +1629,7 @@ kehillah_bet_din_draw_case_effect = {
 		# restating its nested courtier logic here.
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				NOT = {
 					scope:activity = { OR = { is_target_in_variable_list = {
 						name = kehillah_bet_din_cases_heard
@@ -1670,7 +1683,7 @@ kehillah_bet_din_draw_case_effect = {
 			} var:kehillah_bet_din_convening_title ?= { add_to_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_bet_din_case_agunah } } }
 			scope:activity = { set_variable = { name = kehillah_bet_din_case_drawn value = 1 } }
 			scope:activity = { kehillah_din_reset_case_effect = yes set_variable = { name = kehillah_din_case value = 2 } debug_log = "KEHILLAH_BD DRAW case 2" }
-			trigger_event = kehillah_din_sources.21
+			trigger_event = kehillah_bet_din.0011	# 2026-12-22: no question screen first; its text told the old case
 		}
 
 		# CASE 3 -- The Second Wife. A communal policy question with no
@@ -1684,6 +1697,7 @@ kehillah_bet_din_draw_case_effect = {
 		# not, so this is a Sephardi and Mizrahi case.
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				NOT = {
 					scope:activity = { OR = { is_target_in_variable_list = {
 						name = kehillah_bet_din_cases_heard
@@ -1725,7 +1739,7 @@ kehillah_bet_din_draw_case_effect = {
 			} var:kehillah_bet_din_convening_title ?= { add_to_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_bet_din_case_recalcitrant } } }
 			scope:activity = { set_variable = { name = kehillah_bet_din_case_drawn value = 1 } }
 			scope:activity = { kehillah_din_reset_case_effect = yes set_variable = { name = kehillah_din_case value = 4 } debug_log = "KEHILLAH_BD DRAW case 4" }
-			trigger_event = kehillah_din_sources.41
+			trigger_event = kehillah_bet_din.0031	# 2026-12-22: no question screen first; its text told the old case
 		}
 
 		# CASE 5 -- A Cursed Amulet. ADDED 2026-09-15 at user request. Two
@@ -1749,7 +1763,7 @@ kehillah_bet_din_draw_case_effect = {
 			} var:kehillah_bet_din_convening_title ?= { add_to_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_bet_din_case_amulet } } }
 			scope:activity = { set_variable = { name = kehillah_bet_din_case_drawn value = 1 } }
 			scope:activity = { kehillah_din_reset_case_effect = yes set_variable = { name = kehillah_din_case value = 5 } debug_log = "KEHILLAH_BD DRAW case 5" }
-			trigger_event = kehillah_din_sources.51
+			trigger_event = kehillah_bet_din.0041	# 2026-12-22: no question screen first; its text told the old case
 		}
 
 		# CASE 6 -- The Silversmiths' Quarrel. ADDED 2026-09-15 at user
@@ -1757,6 +1771,7 @@ kehillah_bet_din_draw_case_effect = {
 		# courtiers of different dynasties).
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				NOT = {
 					scope:activity = { OR = { is_target_in_variable_list = {
 						name = kehillah_bet_din_cases_heard
@@ -1790,12 +1805,13 @@ kehillah_bet_din_draw_case_effect = {
 			} var:kehillah_bet_din_convening_title ?= { add_to_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_bet_din_case_ransom } } }
 			scope:activity = { set_variable = { name = kehillah_bet_din_case_drawn value = 1 } }
 			scope:activity = { kehillah_din_reset_case_effect = yes set_variable = { name = kehillah_din_case value = 7 } debug_log = "KEHILLAH_BD DRAW case 7" }
-			trigger_event = kehillah_din_sources.71
+			trigger_event = kehillah_bet_din.0061	# 2026-12-22: no question screen first; its text told the old case
 		}
 	
         # Source-based communal case 8: The Charity Chest.
         10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case8 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case8 } } } } }
             }
@@ -1811,6 +1827,7 @@ kehillah_bet_din_draw_case_effect = {
         # Source-based communal case 9: A Shared Courtyard.
         10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case9 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case9 } } } } }
             }
@@ -1827,6 +1844,7 @@ kehillah_bet_din_draw_case_effect = {
 		# two courtiers so the petition and objection belong to characters.
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case10 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case10 } } } } }
 			}
@@ -1835,8 +1853,8 @@ kehillah_bet_din_draw_case_effect = {
 		}
 		10 = {
 			trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
 				kehillah_has_dispute_candidates_trigger = yes
-				kehillah_court_has_shochet_party_trigger = yes	# 2026-12-19: the text names the communal slaughterer
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case11 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case11 } } } } }
 			}
 			scope:activity = {
@@ -1851,10 +1869,11 @@ kehillah_bet_din_draw_case_effect = {
 					50 = { set_variable = { name = kehillah_din_case11_records value = 0 } }
 				}
 			}
-			trigger_event = kehillah_din_sources.111
+			trigger_event = kehillah_bet_din.0111	# 2026-12-22: no question screen first; its text told the old case
 		}
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case12 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case12 } } } } }
 			}
@@ -1878,7 +1897,7 @@ kehillah_bet_din_draw_case_effect = {
 					50 = { set_variable = { name = kehillah_din_case13_witness value = 0 } }
 				}
 			}
-			trigger_event = kehillah_din_sources.131
+			trigger_event = kehillah_bet_din.0131	# 2026-12-22: no question screen first; its text told the old case
 		}
 		# CASE 14 -- The Goose on the Driftwood. A merchant seeks approval
 		# for imported birds while a slaughterer refuses them. The medieval
@@ -1895,7 +1914,7 @@ kehillah_bet_din_draw_case_effect = {
 				set_variable = { name = kehillah_din_case value = 14 } debug_log = "KEHILLAH_BD DRAW case 14"
 				set_variable = { name = kehillah_bet_din_case_drawn value = 1 }
 			}
-			trigger_event = kehillah_din_sources.141
+			trigger_event = kehillah_bet_din.0141	# 2026-12-22: no question screen first; its text told the old case
 		}
 		# CASE 15 -- The Failing Mikveh (workbook BD-170). The Iberian
 		# community has a mikvah and the donor contests its water channel.
@@ -1941,6 +1960,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 17 -- The Rented House of the Orphans (workbook BD-020).
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
 				current_date >= 1100.1.1
@@ -1982,6 +2002,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASES 19-21 -- authored batch from BD-021, BD-031 and BD-049.
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
 				current_date >= 1100.1.1
@@ -2002,6 +2023,7 @@ kehillah_bet_din_draw_case_effect = {
 		}
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
 				current_date >= 1335.1.1
@@ -2022,8 +2044,8 @@ kehillah_bet_din_draw_case_effect = {
 		}
 		10 = {
 			trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
 				kehillah_has_dispute_candidates_trigger = yes
-				current_date >= 950.1.1
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case21 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case21 } } } } }
 			}
 			scope:activity = {
@@ -2041,6 +2063,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASES 22-24 -- synagogue fund, child maintenance, and caravan accounts.
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_middle_east_jerusalem }
 				current_date >= 1100.1.1
@@ -2058,10 +2081,8 @@ kehillah_bet_din_draw_case_effect = {
 		}
 		10 = {
 			trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
 				kehillah_has_dispute_candidates_trigger = yes
-				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
-				current_date >= 1000.1.1
-				current_date < 1151.1.1
 				NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case23 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case23 } } } } }
 			}
 			scope:activity = {
@@ -2075,6 +2096,7 @@ kehillah_bet_din_draw_case_effect = {
 		}
 		10 = {
 			trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
 				kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
 				current_date >= 1050.1.1
@@ -2093,6 +2115,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 25 -- The Wife's Property and the Creditor (BD-007).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 1230.1.1
                 current_date < 1294.1.1
@@ -2113,6 +2136,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 26 -- The Uncle Who Controls the Estate (BD-013).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
                 current_date >= 1125.1.1
@@ -2170,10 +2194,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 29 -- The Election of the New Parnas (BD-034).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
-                current_date >= 1100.1.1
-                current_date < 1454.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case29 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case29 } } } } }
             }
             scope:activity = {
@@ -2191,6 +2213,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 30 -- The Scholar's Unpaid Salary (BD-035).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 950.1.1
                 current_date < 1454.1.1
@@ -2211,9 +2234,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 31 -- Two Congregations, One Synagogue (BD-037).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-                current_date >= 900.1.1
-                current_date < 1351.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case31 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case31 } } } } }
             }
             scope:activity = {
@@ -2231,9 +2253,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 32 -- The Community That Refuses Its Refugees (BD-040).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-                current_date >= 867.1.1
-                current_date < 1454.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case32 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case32 } } } } }
             }
             scope:activity = {
@@ -2272,6 +2293,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 34 -- The Rumor Against the Slaughterer (BD-045).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2292,6 +2314,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 35 -- The Estate's Hidden Vineyard (BD-077).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2313,6 +2336,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 36 -- The Poor Cousin's Maintenance (BD-080).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -2334,10 +2358,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 37 -- The Pepper Cargo's Sea Loss (BD-089).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
-                current_date >= 900.1.1
-                current_date < 1351.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case37 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case37 } } } } }
             }
             scope:activity = {
@@ -2355,6 +2377,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 38 -- The Pearl Seller's Hidden Flaw (BD-092).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -2376,6 +2399,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 39 -- The Salt Monopoly (BD-101).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2397,6 +2421,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 40 -- The Broken Olive Press (BD-105).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2418,6 +2443,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 41 -- The Shared Well (BD-129).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -2439,6 +2465,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 42 -- The Smoke From the Bakery (BD-140).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
                 current_date >= 950.1.1
@@ -2460,6 +2487,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 43 -- The Poor Man's Wedding Contribution (BD-149).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2500,6 +2528,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 45 -- The Physician's Tax Relief (BD-150).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2521,6 +2550,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 46 -- The Restricted Relief Fund (BD-151).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -2560,6 +2590,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 48 -- The Elders' Secret Assessment (BD-153).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2581,6 +2612,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 49 -- The Community's Traveling Envoy (BD-154).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2601,6 +2633,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 50 -- The Ruler's Double Tax Demand (BD-155).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2621,6 +2654,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 51 -- The Exclusion of a Newcomer (BD-156).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -2642,6 +2676,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 52 -- The Communal Ledger Destroyed (BD-157).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2662,6 +2697,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 53 -- The Majority and the School (BD-158).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2683,6 +2719,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 54 -- The Appointment by Hereditary Claim (BD-159).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -2704,6 +2741,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 55 -- The Rival Charitable Societies (BD-160).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
             	kehillah_din_case_55_era_trigger = yes	# 2026-12-19: kehillah_din_era_triggers.txt
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
@@ -2725,6 +2763,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 56 -- The Ransom Subscription (BD-161).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2745,6 +2784,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 57 -- The Courtier's Sealed Privilege (BD-162).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2766,6 +2806,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 58 -- The Outsider's Appeal (BD-163).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2786,6 +2827,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 59 -- The Community That Divided (BD-164).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -2807,6 +2849,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 60 -- The Drought Assessment (BD-165).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -2828,10 +2871,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 61 -- The Missing Torah Scroll (BD-166).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
-                current_date >= 900.1.1
-                current_date < 1351.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case61 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case61 } } } } }
             }
             scope:activity = {
@@ -2849,6 +2890,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 62 -- The Ruined Mezuzot (BD-167).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -2870,6 +2912,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 63 -- The Ritual Slaughterer's Apprentice (BD-168).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -2890,6 +2933,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 64 -- The Community's Divided Eruv (BD-169).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -2911,6 +2955,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 65 -- The Synagogue Seat Inherited (BD-171).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3009,6 +3054,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 70 -- The Torah Reader's Wage (BD-177).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3029,6 +3075,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 71 -- The Doubtful Fowl (BD-178).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3067,6 +3114,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 73 -- The Ownerless Prayer Book (BD-180).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3141,6 +3189,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 77 -- The Rav Who Issued a Private Ban (BD-184).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -3162,6 +3211,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 78 -- The Widow's Public Charity Pledge (BD-185).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
                 current_date >= 950.1.1
@@ -3183,9 +3233,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 79 -- The Witness Who Changed His Story (BD-186).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-                current_date >= 867.1.1
-                current_date < 1454.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case79 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case79 } } } } }
             }
             scope:activity = {
@@ -3203,9 +3252,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 80 -- The Judge's Brother-in-Law (BD-187).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-                current_date >= 867.1.1
-                current_date < 1454.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case80 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case80 } } } } }
             }
             scope:activity = {
@@ -3223,6 +3271,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 81 -- The Missing Witness Across the Border (BD-188).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -3244,6 +3293,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 82 -- The Confession Extracted in Fear (BD-189).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3264,6 +3314,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 83 -- The False Oath Allegation (BD-190).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -3285,6 +3336,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 84 -- The Missing Court Seal (BD-191).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -3306,6 +3358,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 85 -- The Shopkeeper's Son as Witness (BD-192).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3326,6 +3379,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 86 -- The Witness Who Cannot Hear (BD-193).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -3347,6 +3401,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 87 -- The Unavailable Defendant (BD-194).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
                 current_date >= 950.1.1
@@ -3368,6 +3423,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 88 -- The Unqualified Third Judge (BD-195).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				culture = culture:ashkenazi
                 current_date >= 950.1.1
@@ -3389,6 +3445,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 89 -- The Written Confession (BD-196).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -3410,6 +3467,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 90 -- The Oath to Settle Accounts (BD-197).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_africa_north_east }
                 current_date >= 950.1.1
@@ -3431,6 +3489,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 91 -- The Two Courts' Opposing Rulings (BD-198).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3451,6 +3510,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 92 -- The Unopened Letter (BD-199).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -3472,6 +3532,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 93 -- The Witness Who Benefited (BD-200).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3492,6 +3553,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 94 -- The Poor Litigant's Hearing (BD-201).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3512,6 +3574,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 95 -- The Communal Officer on Trial (BD-202).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -3533,6 +3596,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 96 -- The Oath in an Unfamiliar Language (BD-203).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -3554,6 +3618,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 97 -- The Judge Who Heard One Side (BD-204).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3574,6 +3639,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 98 -- The Disputed Court Fee (BD-205).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3594,6 +3660,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 99 -- The Captives from a Border Raid (BD-206).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3635,6 +3702,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 101 -- The Christian Lord's Debt Claim (BD-208).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
             	kehillah_din_case_101_era_trigger = yes	# 2026-12-19: kehillah_din_era_triggers.txt
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
@@ -3656,6 +3724,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 102 -- The Converted Husband's Property (BD-209).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 950.1.1
@@ -3677,6 +3746,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 103 -- The Refugee's Unfinished Loan (BD-210).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3697,6 +3767,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 104 -- The Prisoner's Uncertain Release (BD-211).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { geographical_region = world_europe_west_iberia }
                 current_date >= 1100.1.1
@@ -3718,9 +3789,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 105 -- The Accusation of Sorcery (BD-212).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-                current_date >= 867.1.1
-                current_date < 1454.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case105 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case105 } } } } }
             }
             scope:activity = {
@@ -3738,10 +3808,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 106 -- The Child Returned from Captivity (BD-213).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
-                current_date >= 900.1.1
-                current_date < 1351.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case106 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case106 } } } } }
             }
             scope:activity = {
@@ -3759,6 +3827,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 107 -- The Refugees' Wedding Contracts (BD-214).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3779,6 +3848,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 108 -- The Sold Property After an Expulsion (BD-215).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3799,10 +3869,8 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 109 -- The Woman Converted Under Duress (BD-216).
 		10 = {
             trigger = {
+				# 2026-12-22: the doc's cases fit any community; the old limits are lifted.
                 kehillah_has_dispute_candidates_trigger = yes
-				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
-                current_date >= 950.1.1
-                current_date < 1454.1.1
                 NOT = { scope:activity = { OR = { is_target_in_variable_list = { name = kehillah_bet_din_cases_heard target = flag:kehillah_din_case109 } var:kehillah_bet_din_convening_title ?= { is_target_in_variable_list = { name = kehillah_bet_din_cases_seen target = flag:kehillah_din_case109 } } } } }
             }
             scope:activity = {
@@ -3820,6 +3888,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 110 -- The Unredeemed Captive (BD-217).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
                 current_date < 1454.1.1
@@ -3840,6 +3909,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 111 -- The Widow Against the Tax Farmer (BD-218).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
             	kehillah_court_has_widow_party_trigger = yes	# 2026-12-19: the widow is a real widow of this court
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1
@@ -3861,6 +3931,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 112 -- The Wounded Traveler (BD-219).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
                 kehillah_has_dispute_candidates_trigger = yes
 				domicile.domicile_location ?= { OR = { geographical_region = world_middle_east geographical_region = world_africa_north_east } }
                 current_date >= 900.1.1
@@ -3882,6 +3953,7 @@ kehillah_bet_din_draw_case_effect = {
 		# CASE 113 -- The Christian Court's Property Judgment (BD-220).
 		10 = {
             trigger = {
+				NOT = { scope:activity = { has_variable = kehillah_din_doc_case_left } }	# the rewritten cases come first
             	kehillah_din_case_113_era_trigger = yes	# 2026-12-19: kehillah_din_era_triggers.txt
                 kehillah_has_dispute_candidates_trigger = yes
                 current_date >= 867.1.1

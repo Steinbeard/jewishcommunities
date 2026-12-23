@@ -1,5 +1,7 @@
 # Roadmap
 
+**Fourteen more Bet Din cases, forty in all, 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: the docket now draws the forty rewritten cases before the 77 older ones, and seven rewritten cases no longer open on a screen about their old version. See [the build record](docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md), which lists the debug events for testing.
+
 **Hunt and University Visit gated 2026-12-22, Daniel's request.** Built, not live-tested: a non-landed Kehillah leader can't host a hunt, and can host a University Visit only with the Anatomical Studies perk. Landed Jewish rulers are unchanged, and a leader can still join someone else's hunt. The Bet Din also has its own icon, scales over a scroll. See section 9 of [the lifestyle perks spec](docs/spec/2026-11-24-kehillah-lifestyle-perks.md).
 
 **Sermons in two events 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: you or the Dayyan (in the decision window), then the subject, then the result. Every level the preacher holds in the relevant readings counts, on any book; the books quoted are picked automatically; and there are three outcomes. This reverses two rules: that only Midrash counts, and that sermons use Scripture only. [What was built](docs/implementation/2026-12-22-sermon-delivery.md); [checklist](docs/testing/2026-12-22-sermon-delivery-test-checklist.md). To tune: one point a level was chosen without knowing how many levels leaders start with.

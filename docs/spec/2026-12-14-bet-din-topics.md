@@ -162,7 +162,7 @@ The **Flag** column:
 | 18 | The Aid Refused to a Stranger | zeraim | charity | | |
 | 19 | The Baker's Missing Capital | nezikin | trade | loans | |
 | 20 | The Taxpayer Between Two Communities | nezikin | taxes | | no order |
-| 21 | The Scholar Who Changed the Prayer Rite | zeraim | prayer | | |
+| 21 | The Scholar Who Changed the Prayers | zeraim | prayer | | |
 | 22 | The Synagogue Roof and the Sacred Fund | moed | synagogue | charity | |
 | 23 | The Child's Maintenance After Divorce | nashim | maintenance | divorce | |
 | 24 | The Caravan That Returned Empty | nezikin | trade | oaths | |
@@ -170,9 +170,9 @@ The **Flag** column:
 | 26 | The Uncle Who Controls the Estate | nezikin | inheritance | maintenance | |
 | 27 | The Loan Written in Two Languages | nezikin | loans | witnesses | |
 | 28 | The Richest Man's Tax Exemption | nezikin | taxes | kingdom | no order |
-| 29 | The Election of the New Parnas | nezikin | offices | | no order |
+| 29 | The Keeper of the Chest (2026-12-22; was The Election of the New Parnas) | zeraim, nezikin | offices | charity | |
 | 30 | The Scholar's Unpaid Salary | nezikin | wages | schools | |
-| 31 | Two Congregations, One Synagogue | moed | synagogue | | |
+| 31 | Two Congregations, One Synagogue | moed | synagogue | prayer (2026-12-22) | |
 | 32 | The Community That Refuses Its Refugees | zeraim | charity | | |
 | 33 | The Tanner and the Courtyard | nezikin | neighbours | | |
 | 34 | The Rumor Against the Slaughterer | kodashim | kashrut | damages | |

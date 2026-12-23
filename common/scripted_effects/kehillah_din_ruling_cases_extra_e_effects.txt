@@ -1,0 +1,1135 @@
+﻿# Casting and outcomes of the doc's Bet Din cases 4, 11, 21, 23, 29, 31, 32, 37, 61, 79, 80, 105, 106 and 109
+# (2026-12-22, the fourteen that bring the docket to forty) that the casting toolkit
+# (kehillah_din_casting_effects.txt) and kehillah_din_outcome_effects.txt do not cover. Called from
+# scripts/kehillah_din_ruling_cases_data_e.py and _f.py. Triggers: kehillah_din_casting_extra_e_triggers.txt.
+# Text: localization/english/kehillah_din_ruling_cases_extra_e_l_english.yml.
+#
+# The *_cast_effect effects run in the case's opening event, after the generic picker. Scope: the convening
+# leader (root), with involved_activity.
+#
+# The other effects are gains and costs, called through kehillah_din_case<N>_outcome_effect. Scope: the
+# presiding judge (root), with involved_activity. Each runs twice: for real in the ruling event's hidden
+# immediate, then as show_as_tooltip on its closing option. So each shows its line with custom_tooltip and does
+# its real work only once: the first run sets a mark on the sitting (kehillah_din_case<N>_<what>_done, a month;
+# a sitting is a new activity, so it never meets the mark again).
+
+
+# ---------------------------------------------------------------------
+# Shared. casting and consequences
+# ---------------------------------------------------------------------
+
+# The generic picker's choice for ROLE leaves the sitting's record, so this case may use him in another part, and
+# a later case may still call him. Only where the case casts ROLE itself.
+kehillah_din_e_release_effect = {
+	involved_activity.var:kehillah_bet_din_litigant_$ROLE$ ?= { save_scope_as = kbd_e_old }
+	if = {
+		limit = { exists = scope:kbd_e_old }
+		involved_activity = { remove_list_variable = { name = kehillah_court_cast_this_sitting target = scope:kbd_e_old } }
+		clear_saved_scope = kbd_e_old
+	}
+}
+
+# scope:kbd_cast_pick is someone else in the case (scope:kbd_NAME in every event of it), and is not called again
+# at this sitting.
+kehillah_din_e_extra_effect = {
+	kehillah_din_cast_extra_effect = { NAME = $NAME$ }
+	involved_activity ?= { add_to_variable_list = { name = kehillah_court_cast_this_sitting target = scope:kbd_cast_pick } }
+}
+
+# Someone else in the case: a courtier who meets TRIGGER, or else a new person.
+kehillah_din_e_extra_match_effect = {
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_casta_not_on_bench_trigger = yes
+			$TRIGGER$ = yes
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_new_person_effect = { FEMALE = $FEMALE$ AGE_MIN = 25 AGE_MAX = 60 }
+	}
+	kehillah_din_e_extra_effect = { NAME = $NAME$ }
+}
+
+# The second party meets TRIGGER; if the generic pick does not, someone else takes the part.
+kehillah_din_e_b_other_house_effect = {
+	if = {
+		limit = { involved_activity.var:kehillah_bet_din_litigant_b ?= { NOT = { $TRIGGER$ = yes } } }
+		kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = $TRIGGER$ FEMALE = 50 AGE_MIN = 22 AGE_MAX = 60 }
+	}
+}
+
+# The second party is an elder of this community, or else a new one.
+kehillah_din_e_elder_b_effect = {
+	kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_e_elder_trigger FEMALE = 0 AGE_MIN = 52 AGE_MAX = 70 }
+}
+
+# CHILD is raised by GUARDIAN from now on.
+kehillah_din_e_guardian_effect = {
+	if = {
+		limit = {
+			exists = $CHILD$
+			exists = $GUARDIAN$
+			$CHILD$ = { is_alive = yes is_adult = no NOT = { has_relation_guardian = $GUARDIAN$ } }
+			$GUARDIAN$ = { is_alive = yes }
+		}
+		$CHILD$ = {
+			random_relation = { type = guardian save_scope_as = kbd_e_old_guardian }
+			if = {
+				limit = { exists = scope:kbd_e_old_guardian }
+				remove_relation_guardian = scope:kbd_e_old_guardian
+			}
+			set_relation_guardian = $GUARDIAN$
+		}
+	}
+}
+
+# FROM pays TO, at once: PART of a minor sum. TEXT names the line (kehillah_din_case<CASE>_<TEXT>_tt).
+kehillah_din_e_pay_effect = {
+	custom_tooltip = kehillah_din_case$CASE$_$TEXT$_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case$CASE$_paid_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case$CASE$_paid_done value = yes days = 30 } }
+			$FROM$ ?= { remove_short_term_gold = { value = minor_gold_value multiply = $PART$ } }
+			$TO$ ?= { add_gold = { value = minor_gold_value multiply = $PART$ } }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 4. The Recalcitrant Husband
+# Leah (a), Reuven (b) and her brother Shimon (scope:kbd_brother): a real unhappy couple and her brother, or else
+# all three are made, with a father of hers who is long dead.
+# ---------------------------------------------------------------------
+
+kehillah_din_case4_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	kehillah_din_e_release_effect = { ROLE = b }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_casta_not_on_bench_trigger = yes
+			kehillah_din_case4_wife_trigger = yes
+		}
+		save_scope_as = kbd_c4_candidate
+	}
+	if = {
+		limit = { exists = scope:kbd_c4_candidate }
+		scope:kbd_c4_candidate = {
+			save_scope_as = kbd_c4_wife
+			random_spouse = {
+				limit = { is_courtier_of = root reverse_opinion = { target = scope:kbd_c4_candidate value < 0 } }
+				save_scope_as = kbd_c4_husband
+			}
+			random_sibling = {
+				limit = { kehillah_din_case4_brother_trigger = yes }
+				save_scope_as = kbd_c4_brother
+			}
+		}
+	}
+	else = {
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		create_character = {
+			dynasty = generate
+			age = { 62 75 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c4_father
+		}
+		create_character = {
+			father = scope:kbd_c4_father
+			dynasty = inherit
+			age = { 20 34 }
+			gender_female_chance = 100
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c4_wife
+		}
+		create_character = {
+			father = scope:kbd_c4_father
+			dynasty = inherit
+			age = { 22 40 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c4_brother
+		}
+		create_character = {
+			dynasty = generate
+			age = { 24 45 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c4_husband
+		}
+		scope:kbd_c4_wife = { marry = scope:kbd_c4_husband }
+		scope:kbd_c4_father = { death = { death_reason = death_natural_causes } }
+	}
+	scope:kbd_c4_wife = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	scope:kbd_c4_husband = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = b OTHER = a }
+	scope:kbd_c4_brother = { save_scope_as = kbd_cast_pick }
+	kehillah_din_e_extra_effect = { NAME = brother }
+}
+
+# Answer 1: he writes the bill, or he leaves the town and she stays bound to him.
+kehillah_din_case4_shunned_effect = {
+	custom_tooltip = kehillah_din_case4_shunned_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case4_shunned_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case4_shunned_done value = yes days = 30 } }
+			random_list = {
+				60 = {
+					if = {
+						limit = {
+							exists = scope:kbd_litigant_a
+							exists = scope:kbd_litigant_b
+							scope:kbd_litigant_a = { is_spouse_of = scope:kbd_litigant_b }
+						}
+						scope:kbd_litigant_a = { divorce = scope:kbd_litigant_b }
+					}
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case4_writes_toast
+						desc = kehillah_din_case4_writes_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_litigant_a
+					}
+				}
+				40 = {
+					if = {
+						limit = { exists = scope:kbd_litigant_b scope:kbd_litigant_b = { is_alive = yes is_ruler = no is_courtier_of = root } }
+						scope:kbd_litigant_b = { move_to_pool = yes }
+					}
+					send_interface_toast = {
+						type = event_toast_text_neutral
+						title = kehillah_din_case4_leaves_toast
+						desc = kehillah_din_case4_leaves_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_litigant_a
+					}
+				}
+			}
+		}
+	}
+}
+
+# Answer 3: her brother adds silver to her settlement, and she is divorced at once.
+kehillah_din_case4_price_effect = {
+	custom_tooltip = kehillah_din_case4_price_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case4_price_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case4_price_done value = yes days = 30 } }
+			scope:kbd_brother ?= { remove_short_term_gold = minor_gold_value }
+			scope:kbd_litigant_b ?= { add_gold = minor_gold_value }
+			if = {
+				limit = {
+					exists = scope:kbd_litigant_a
+					exists = scope:kbd_litigant_b
+					scope:kbd_litigant_a = { is_spouse_of = scope:kbd_litigant_b }
+				}
+				scope:kbd_litigant_a = { divorce = scope:kbd_litigant_b }
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 11. The Butcher's Knife
+# Reuven (a) is the community's Shochet, where there is one; the witness (scope:kbd_witness) its Bodek, or else
+# whoever the generic picker chose; Leah (b) a householder's wife or widow, or else a new woman.
+# ---------------------------------------------------------------------
+
+kehillah_din_case11_cast_effect = {
+	kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = shochet_kehillah_position }
+	involved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_c11_old_b }
+	if = { limit = { exists = scope:kbd_cast_pick } clear_saved_scope = kbd_cast_pick }
+	random_court_position_holder = {
+		type = kehillah_office_bodek_position
+		limit = {
+			kehillah_court_post_party_trigger = { LEADER = root }
+			NOT = { root.involved_activity.var:kehillah_bet_din_litigant_a ?= this }
+		}
+		save_scope_as = kbd_cast_pick
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		scope:kbd_c11_old_b ?= { save_scope_as = kbd_cast_pick }
+	}
+	if = {
+		limit = { exists = scope:kbd_cast_pick }
+		kehillah_din_e_extra_effect = { NAME = witness }
+	}
+	kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_case11_householder_woman_trigger FEMALE = 100 AGE_MIN = 35 AGE_MAX = 55 }
+}
+
+# Answer 3: the slaughterer loses the post, if he holds it in this community.
+kehillah_din_case11_lose_post_effect = {
+	custom_tooltip = kehillah_din_case11_lose_post_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case11_lose_post_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case11_lose_post_done value = yes days = 30 } }
+			if = {
+				limit = {
+					exists = scope:kbd_litigant_a
+					any_court_position_holder = { type = shochet_kehillah_position this = scope:kbd_litigant_a }
+				}
+				revoke_court_position = { recipient = scope:kbd_litigant_a court_position = shochet_kehillah_position }
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 21. The Scholar Who Changed the Prayers
+# Reuven (a) is a young scholar of this court, or else a new one; Shimon (b) the Paytan, or the Chazzan, or else an elder.
+# ---------------------------------------------------------------------
+
+kehillah_din_case21_cast_effect = {
+	kehillah_din_cast_match_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_case21_scholar_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		create_character = {
+			dynasty = generate
+			age = { 22 34 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			learning = { 12 16 }
+			employer = root
+			save_scope_as = kbd_cast_pick
+		}
+		kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	}
+	kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_paytan_position TRIGGER = kehillah_din_group_all_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_chazzan_position TRIGGER = kehillah_din_group_all_trigger }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_e_elder_b_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# 23. The Child's Maintenance After Divorce
+# Leah (a), Reuven (b), their daughter (scope:kbd_girl) and his new wife (scope:kbd_newwife): a real family of
+# this court, or else all four are made, and stay.
+# ---------------------------------------------------------------------
+
+kehillah_din_case23_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	kehillah_din_e_release_effect = { ROLE = b }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_casta_not_on_bench_trigger = yes
+			kehillah_din_case23_mother_trigger = yes
+		}
+		save_scope_as = kbd_c23_candidate
+	}
+	if = {
+		limit = { exists = scope:kbd_c23_candidate }
+		scope:kbd_c23_candidate = {
+			save_scope_as = kbd_c23_mother
+			save_scope_as = kbd_c23_tmp
+			random_child = {
+				limit = { kehillah_din_case23_daughter_trigger = yes }
+				save_scope_as = kbd_c23_girl
+			}
+		}
+		scope:kbd_c23_girl.father = {
+			save_scope_as = kbd_c23_father
+			random_spouse = { save_scope_as = kbd_c23_newwife }
+		}
+	}
+	else = {
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		create_character = {
+			dynasty = generate
+			age = { 24 34 }
+			gender_female_chance = 100
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c23_mother
+		}
+		create_character = {
+			dynasty = generate
+			age = { 28 42 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c23_father
+		}
+		create_character = {
+			dynasty = generate
+			age = { 20 30 }
+			gender_female_chance = 100
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c23_newwife
+		}
+		scope:kbd_c23_mother = { marry = scope:kbd_c23_father }
+		create_character = {
+			mother = scope:kbd_c23_mother
+			father = scope:kbd_c23_father
+			dynasty = inherit
+			age = 5
+			gender_female_chance = 100
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c23_girl
+		}
+		scope:kbd_c23_mother = { divorce = scope:kbd_c23_father }
+		scope:kbd_c23_father = { marry = scope:kbd_c23_newwife }
+	}
+	scope:kbd_c23_mother = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	scope:kbd_c23_father = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = b OTHER = a }
+	scope:kbd_c23_girl = { save_scope_as = kbd_cast_pick }
+	kehillah_din_e_extra_effect = { NAME = girl }
+	scope:kbd_c23_newwife = { save_scope_as = kbd_cast_pick }
+	kehillah_din_e_extra_effect = { NAME = newwife }
+}
+
+# Answers 1 and 3: she stays with her mother.
+kehillah_din_case23_with_mother_effect = {
+	custom_tooltip = kehillah_din_case23_with_mother_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case23_with_mother_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case23_with_mother_done value = yes days = 30 } }
+			kehillah_din_e_guardian_effect = { CHILD = scope:kbd_girl GUARDIAN = scope:kbd_litigant_a }
+		}
+	}
+}
+
+# Answer 2: she goes home with her father.
+kehillah_din_case23_with_father_effect = {
+	custom_tooltip = kehillah_din_case23_with_father_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case23_with_father_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case23_with_father_done value = yes days = 30 } }
+			kehillah_din_e_guardian_effect = { CHILD = scope:kbd_girl GUARDIAN = scope:kbd_litigant_b }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 29. The Keeper of the Chest
+# Reuven (a) is the head of a wealthy household, or the richest man here; Shimon (b) of another household.
+# ---------------------------------------------------------------------
+
+kehillah_din_case29_cast_effect = {
+	kehillah_din_cast_match_effect = { ROLE = a OTHER = b TRIGGER = kehillah_court_wealthy_head_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_richest_effect = { ROLE = a OTHER = b }
+	}
+	kehillah_din_e_b_other_house_effect = { TRIGGER = kehillah_din_d_other_house_than_a_trigger }
+}
+
+# WHO takes the key: the Gabbai of the Kuppah's post, where the community has one and nobody holds it.
+kehillah_din_case29_take_post_effect = {
+	if = {
+		limit = {
+			exists = $WHO$
+			$WHO$ = {
+				is_alive = yes
+				is_courtier_of = root
+				kehillah_holds_communal_office_trigger = no
+			}
+			domicile ?= { has_domicile_building_or_higher = kehillah_kuppah_01 }
+			NOT = { any_court_position_holder = { type = kehillah_office_kuppah_collector_position } }
+		}
+		appoint_court_position = { recipient = $WHO$ court_position = kehillah_office_kuppah_collector_position }
+	}
+}
+
+# Answer 1: the town votes at once.
+kehillah_din_case29_vote_effect = {
+	custom_tooltip = kehillah_din_case29_vote_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case29_vote_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case29_vote_done value = yes days = 30 } }
+			random_list = {
+				50 = {
+					kehillah_din_case29_take_post_effect = { WHO = scope:kbd_litigant_a }
+					scope:kbd_litigant_b ?= { add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion } }
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case29_a_wins_toast
+						desc = kehillah_din_case29_a_wins_toast_desc
+						left_icon = scope:kbd_litigant_a
+						right_icon = scope:kbd_litigant_b
+					}
+				}
+				50 = {
+					kehillah_din_case29_take_post_effect = { WHO = scope:kbd_litigant_b }
+					scope:kbd_litigant_a ?= { add_opinion = { target = root modifier = kehillah_din_ruling_displeased_opinion } }
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case29_b_wins_toast
+						desc = kehillah_din_case29_b_wins_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_litigant_a
+					}
+				}
+			}
+		}
+	}
+}
+
+# Answer 2: Reuven keeps the key.
+kehillah_din_case29_keeps_key_effect = {
+	custom_tooltip = kehillah_din_case29_keeps_key_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case29_keeps_key_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case29_keeps_key_done value = yes days = 30 } }
+			kehillah_din_case29_take_post_effect = { WHO = scope:kbd_litigant_a }
+		}
+	}
+}
+
+# Answer 3 (and case 106's): the two parties think worse of each other. TEXT is kehillah_din_<TEXT>_tt.
+kehillah_din_e_quarrel_effect = {
+	custom_tooltip = kehillah_din_$TEXT$_tt
+	hidden_effect = {
+		if = {
+			limit = { exists = scope:kbd_litigant_a exists = scope:kbd_litigant_b }
+			scope:kbd_litigant_a = { add_opinion = { target = scope:kbd_litigant_b modifier = kehillah_din_ruling_resentful_opinion } }
+			scope:kbd_litigant_b = { add_opinion = { target = scope:kbd_litigant_a modifier = kehillah_din_ruling_resentful_opinion } }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 31. Two Congregations, One Synagogue
+# Reuven (a) runs the dye works, or else another workshop; Shimon (b) is the Gabbai of the Synagogue, or an elder.
+# ---------------------------------------------------------------------
+
+kehillah_din_case31_cast_effect = {
+	kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_business_dyers_position }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_match_effect = { ROLE = a OTHER = b TRIGGER = kehillah_din_cast_merchant_trigger }
+	}
+	kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_synagogue_gabbai_position TRIGGER = kehillah_din_group_all_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_e_elder_b_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# 32. The Community That Refuses Its Refugees
+# Leah (a) and her child (scope:kbd_child) are made for the case, outside the court; Reuven (b) is the Gabbai of
+# the Kuppah or the Gabbai Tzedakah, or else a householder.
+# ---------------------------------------------------------------------
+
+kehillah_din_case32_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	kehillah_din_cast_create_effect = { ROLE = a OTHER = b FEMALE = 100 AGE_MIN = 24 AGE_MAX = 36 }
+	scope:kbd_cast_pick = { save_scope_as = kbd_c32_mother }
+	if = {
+		limit = { exists = domicile.domicile_location }
+		create_character = {
+			mother = scope:kbd_c32_mother
+			dynasty_house = scope:kbd_c32_mother.house
+			age = { 3 8 }
+			gender_female_chance = 50
+			faith = root.faith
+			culture = scope:kbd_c32_mother.culture
+			random_traits = yes
+			location = root.domicile.domicile_location
+			save_scope_as = kbd_cast_pick
+		}
+		kehillah_din_cast_extra_effect = { NAME = child }
+	}
+	kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_kuppah_collector_position TRIGGER = kehillah_din_group_all_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a POSITION = gabbai_tzedakah_kehillah_position TRIGGER = kehillah_din_group_all_trigger }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_match_effect = { ROLE = b OTHER = a TRIGGER = kehillah_court_household_head_trigger }
+	}
+}
+
+# Leah and her child join the court. She counts as a refugee for five years (case 76).
+kehillah_din_case32_join_effect = {
+	if = {
+		limit = { exists = scope:kbd_litigant_a scope:kbd_litigant_a = { is_alive = yes } }
+		add_courtier = scope:kbd_litigant_a
+		scope:kbd_litigant_a = { set_variable = { name = kehillah_din_case76_refugee value = yes years = 5 } }
+	}
+	if = {
+		limit = { exists = scope:kbd_child scope:kbd_child = { is_alive = yes } }
+		add_courtier = scope:kbd_child
+	}
+}
+
+# Answer 1: they come in.
+kehillah_din_case32_come_in_effect = {
+	custom_tooltip = kehillah_din_case32_come_in_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case32_come_in_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case32_come_in_done value = yes days = 30 } }
+			kehillah_din_case32_join_effect = yes
+		}
+	}
+}
+
+# Answer 3: the benches are asked, and it is known at once how many families find a bed.
+kehillah_din_case32_beds_effect = {
+	custom_tooltip = kehillah_din_case32_beds_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case32_beds_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case32_beds_done value = yes days = 30 } }
+			random_list = {
+				25 = {
+					kehillah_din_case32_join_effect = yes
+					kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case32_six_toast
+						desc = kehillah_din_case32_six_toast_desc
+						left_icon = scope:kbd_litigant_a
+					}
+				}
+				45 = {
+					kehillah_din_case32_join_effect = yes
+					kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }
+					send_interface_toast = {
+						type = event_toast_text_neutral
+						title = kehillah_din_case32_four_toast
+						desc = kehillah_din_case32_four_toast_desc
+						left_icon = scope:kbd_litigant_a
+					}
+				}
+				30 = {
+					send_interface_toast = {
+						type = event_toast_text_neutral
+						title = kehillah_din_case32_two_toast
+						desc = kehillah_din_case32_two_toast_desc
+						left_icon = scope:kbd_litigant_a
+					}
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 37. The Pepper Cargo's Sea Loss
+# Reuven (a) is the community's Spice Seller, or its richest man; Shimon (b) its Fair Agent, or of another household.
+# ---------------------------------------------------------------------
+
+kehillah_din_case37_cast_effect = {
+	kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_business_spice_sellers_position }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_richest_effect = { ROLE = a OTHER = b }
+	}
+	kehillah_din_d_cast_post_effect = { ROLE = b OTHER = a POSITION = kehillah_office_fair_agent_position TRIGGER = kehillah_din_group_all_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_e_b_other_house_effect = { TRIGGER = kehillah_din_d_other_house_than_a_trigger }
+	}
+}
+
+# Answer 1: the oath was true, or it was false.
+kehillah_din_case37_oath_effect = {
+	custom_tooltip = kehillah_din_case37_oath_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case37_oath_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case37_oath_done value = yes days = 30 } }
+			random_list = {
+				65 = {
+					send_interface_toast = {
+						type = event_toast_text_and_effect_good
+						title = kehillah_din_case37_true_toast
+						desc = kehillah_din_case37_true_toast_desc
+						left_icon = scope:kbd_litigant_b
+						kehillah_din_gain_piety_effect = { SIZE = minor }
+					}
+				}
+				35 = {
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_din_case37_false_toast
+						desc = kehillah_din_case37_false_toast_desc
+						left_icon = scope:kbd_litigant_b
+						kehillah_din_cost_piety_effect = { SIZE = minor }
+					}
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 61. The Missing Torah Scroll
+# Reuven (a) is the Gabbai of the Synagogue, or a householder; Shimon (b) a visitor made for the case, who is never
+# of this court.
+# ---------------------------------------------------------------------
+
+kehillah_din_case61_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = b }
+	kehillah_din_cast_post_effect = { ROLE = a OTHER = b POSITION = kehillah_office_synagogue_gabbai_position }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_match_effect = { ROLE = a OTHER = b TRIGGER = kehillah_court_household_head_trigger }
+	}
+	kehillah_din_cast_create_effect = { ROLE = b OTHER = a FEMALE = 0 AGE_MIN = 35 AGE_MAX = 60 }
+}
+
+# Answer 3: the scroll comes through the road whole, or it does not.
+kehillah_din_case61_road_effect = {
+	custom_tooltip = kehillah_din_case61_road_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case61_road_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case61_road_done value = yes days = 30 } }
+			random_list = {
+				70 = {
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case61_safe_toast
+						desc = kehillah_din_case61_safe_toast_desc
+						left_icon = scope:kbd_litigant_b
+					}
+				}
+				30 = {
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_din_case61_damaged_toast
+						desc = kehillah_din_case61_damaged_toast_desc
+						left_icon = scope:kbd_litigant_b
+						kehillah_din_cost_pillar_effect = { PILLAR = greatness SIZE = minor }
+					}
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 79. The Witness Who Changed His Story
+# Reuven (a) is the richest man here, with gold to lend; Shimon (b) is of another household, and Levi
+# (scope:kbd_levi) a man of a third.
+# ---------------------------------------------------------------------
+
+kehillah_din_case79_cast_effect = {
+	kehillah_din_cast_richest_effect = { ROLE = a OTHER = b }
+	kehillah_din_e_b_other_house_effect = { TRIGGER = kehillah_din_d_other_house_than_a_trigger }
+	kehillah_din_e_extra_match_effect = { NAME = levi TRIGGER = kehillah_din_e_third_household_man_trigger FEMALE = 0 }
+}
+
+# ---------------------------------------------------------------------
+# 80. The Judge's Brother-in-Law
+# Levi (scope:kbd_levi), a learned man, and Reuven (a), his wife's brother: real, or else made with the sister
+# between them; Shimon (b) is of another household.
+# ---------------------------------------------------------------------
+
+kehillah_din_case80_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_case80_judge_trigger = yes
+		}
+		save_scope_as = kbd_c80_levi
+	}
+	if = {
+		limit = { exists = scope:kbd_c80_levi }
+		scope:kbd_c80_levi = {
+			random_spouse = {
+				limit = { any_sibling = { kehillah_din_case80_brother_trigger = yes } }
+				random_sibling = {
+					limit = { kehillah_din_case80_brother_trigger = yes }
+					save_scope_as = kbd_c80_brother
+				}
+			}
+		}
+	}
+	else = {
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		create_character = {
+			dynasty = generate
+			age = { 64 76 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c80_father
+		}
+		create_character = {
+			father = scope:kbd_c80_father
+			dynasty = inherit
+			age = { 24 36 }
+			gender_female_chance = 100
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c80_sister
+		}
+		create_character = {
+			father = scope:kbd_c80_father
+			dynasty = inherit
+			age = { 26 42 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c80_brother
+		}
+		create_character = {
+			dynasty = generate
+			age = { 34 50 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			learning = { 12 16 }
+			employer = root
+			save_scope_as = kbd_c80_levi
+		}
+		scope:kbd_c80_sister = { marry = scope:kbd_c80_levi }
+		scope:kbd_c80_father = { death = { death_reason = death_natural_causes } }
+	}
+	scope:kbd_c80_brother = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	scope:kbd_c80_levi = { save_scope_as = kbd_cast_pick }
+	kehillah_din_e_extra_effect = { NAME = levi }
+	kehillah_din_e_b_other_house_effect = { TRIGGER = kehillah_din_case80_loser_trigger }
+}
+
+# Answer 3: the house is sold, and they share the price.
+kehillah_din_case80_sold_effect = {
+	custom_tooltip = kehillah_din_case80_sold_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case80_sold_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case80_sold_done value = yes days = 30 } }
+			scope:kbd_litigant_a ?= { add_gold = { value = minor_gold_value multiply = 0.5 } }
+			scope:kbd_litigant_b ?= { add_gold = { value = minor_gold_value multiply = 0.5 } }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 105. The Accusation of Sorcery
+# Leah (a) and her husband (scope:kbd_husband): a real couple of this court, or else a new one; Dinah (b) a widow or
+# unmarried woman of another household; Shimon (scope:kbd_witness) of a third.
+# ---------------------------------------------------------------------
+
+kehillah_din_case105_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	kehillah_din_e_release_effect = { ROLE = b }
+	random_courtier = {
+		limit = {
+			kehillah_court_castable_trigger = { LEADER = root }
+			kehillah_din_casta_not_on_bench_trigger = yes
+			kehillah_din_case105_wife_trigger = yes
+		}
+		save_scope_as = kbd_c105_wife
+	}
+	if = {
+		limit = { exists = scope:kbd_c105_wife }
+		scope:kbd_c105_wife = {
+			random_spouse = {
+				limit = { kehillah_din_case105_husband_trigger = yes }
+				save_scope_as = kbd_c105_husband
+			}
+		}
+	}
+	else = {
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		create_character = {
+			dynasty = generate
+			age = { 24 40 }
+			gender_female_chance = 100
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c105_wife
+		}
+		create_character = {
+			dynasty = generate
+			age = { 28 48 }
+			gender_female_chance = 0
+			faith = root.faith
+			culture = scope:kehillah_courtier_culture
+			random_traits = yes
+			employer = root
+			save_scope_as = kbd_c105_husband
+		}
+		scope:kbd_c105_wife = { marry = scope:kbd_c105_husband }
+	}
+	scope:kbd_c105_wife = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	scope:kbd_c105_husband = { save_scope_as = kbd_cast_pick }
+	kehillah_din_e_extra_effect = { NAME = husband }
+	kehillah_din_d_cast_match_or_create_effect = { ROLE = b OTHER = a TRIGGER = kehillah_din_case105_dinah_trigger FEMALE = 100 AGE_MIN = 32 AGE_MAX = 58 }
+	kehillah_din_e_extra_match_effect = { NAME = witness TRIGGER = kehillah_din_e_third_household_trigger FEMALE = 50 }
+}
+
+# Answer 2: the hand mends, or it does not.
+kehillah_din_case105_prayer_effect = {
+	custom_tooltip = kehillah_din_case105_prayer_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case105_prayer_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case105_prayer_done value = yes days = 30 } }
+			random_list = {
+				55 = {
+					scope:kbd_litigant_a ?= { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
+					scope:kbd_litigant_b ?= { add_opinion = { target = root modifier = kehillah_din_ruling_grateful_opinion } }
+					send_interface_toast = {
+						type = event_toast_text_and_effect_good
+						title = kehillah_din_case105_mends_toast
+						desc = kehillah_din_case105_mends_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_husband
+						kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }
+					}
+				}
+				45 = {
+					scope:kbd_litigant_b ?= { add_opinion = { target = root modifier = kehillah_din_ruling_resentful_opinion } }
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_din_case105_stiff_toast
+						desc = kehillah_din_case105_stiff_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_husband
+						kehillah_din_cost_pillar_effect = { PILLAR = stability SIZE = medium }
+					}
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 106. The Child Returned from Captivity
+# All made for the case, and they stay: the boy (scope:kbd_boy), nine; Reuven (b), his father's brother; Leah (a), his
+# mother's sister. His parents and both grandfathers are dead.
+# ---------------------------------------------------------------------
+
+kehillah_din_case106_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	kehillah_din_e_release_effect = { ROLE = b }
+	kehillah_save_courtier_culture_effect = { LEADER = root }
+	create_character = {
+		dynasty = generate
+		age = { 68 76 }
+		gender_female_chance = 0
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_grandfather1
+	}
+	create_character = {
+		dynasty = generate
+		age = { 68 76 }
+		gender_female_chance = 0
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_grandfather2
+	}
+	create_character = {
+		father = scope:kbd_c106_grandfather1
+		dynasty = inherit
+		age = { 34 40 }
+		gender_female_chance = 0
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_father
+	}
+	create_character = {
+		father = scope:kbd_c106_grandfather1
+		dynasty = inherit
+		age = { 30 44 }
+		gender_female_chance = 0
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_uncle
+	}
+	create_character = {
+		father = scope:kbd_c106_grandfather2
+		dynasty = inherit
+		age = { 28 36 }
+		gender_female_chance = 100
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_mother
+	}
+	create_character = {
+		father = scope:kbd_c106_grandfather2
+		dynasty = inherit
+		age = { 26 42 }
+		gender_female_chance = 100
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_aunt
+	}
+	scope:kbd_c106_mother = { marry = scope:kbd_c106_father }
+	create_character = {
+		father = scope:kbd_c106_father
+		mother = scope:kbd_c106_mother
+		dynasty = inherit
+		age = 9
+		gender_female_chance = 0
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_c106_boy
+	}
+	scope:kbd_c106_father = { death = { death_reason = death_natural_causes } }
+	scope:kbd_c106_mother = { death = { death_reason = death_natural_causes } }
+	scope:kbd_c106_grandfather1 = { death = { death_reason = death_natural_causes } }
+	scope:kbd_c106_grandfather2 = { death = { death_reason = death_natural_causes } }
+	scope:kbd_c106_aunt = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	scope:kbd_c106_uncle = { save_scope_as = kbd_cast_pick }
+	kehillah_din_cast_role_effect = { ROLE = b OTHER = a }
+	scope:kbd_c106_boy = { save_scope_as = kbd_cast_pick }
+	kehillah_din_e_extra_effect = { NAME = boy }
+}
+
+# Answers 1 and 3: his aunt raises him.
+kehillah_din_case106_aunt_effect = {
+	custom_tooltip = kehillah_din_case106_aunt_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case106_aunt_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case106_aunt_done value = yes days = 30 } }
+			kehillah_din_e_guardian_effect = { CHILD = scope:kbd_boy GUARDIAN = scope:kbd_litigant_a }
+		}
+	}
+}
+
+# Answer 2: his uncle raises him, and may have been robbing him.
+kehillah_din_case106_uncle_effect = {
+	custom_tooltip = kehillah_din_case106_uncle_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case106_uncle_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case106_uncle_done value = yes days = 30 } }
+			kehillah_din_e_guardian_effect = { CHILD = scope:kbd_boy GUARDIAN = scope:kbd_litigant_b }
+			random_list = {
+				70 = {
+					send_interface_toast = {
+						type = event_toast_text_good
+						title = kehillah_din_case106_honest_toast
+						desc = kehillah_din_case106_honest_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_boy
+					}
+				}
+				30 = {
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_din_case106_stealing_toast
+						desc = kehillah_din_case106_stealing_toast_desc
+						left_icon = scope:kbd_litigant_b
+						right_icon = scope:kbd_boy
+						kehillah_din_cost_piety_effect = { SIZE = minor }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Answer 3: the boy keeps the income of his vines.
+kehillah_din_case106_income_effect = {
+	custom_tooltip = kehillah_din_case106_income_tt
+	if = {
+		limit = { NOT = { exists = involved_activity.var:kehillah_din_case106_income_done } }
+		hidden_effect = {
+			involved_activity = { set_variable = { name = kehillah_din_case106_income_done value = yes days = 30 } }
+			scope:kbd_boy ?= { add_gold = { value = minor_gold_value multiply = 0.5 } }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 109. The Woman Converted Under Duress
+# Dinah (a) is made for the case, and joins the court; Reuven (b) is the head of a wealthy household, or the richest
+# man here.
+# ---------------------------------------------------------------------
+
+kehillah_din_case109_cast_effect = {
+	kehillah_din_e_release_effect = { ROLE = a }
+	kehillah_save_courtier_culture_effect = { LEADER = root }
+	create_character = {
+		dynasty = generate
+		age = { 24 45 }
+		gender_female_chance = 100
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		employer = root
+		save_scope_as = kbd_cast_pick
+	}
+	kehillah_din_cast_role_effect = { ROLE = a OTHER = b }
+	kehillah_din_cast_match_effect = { ROLE = b OTHER = a TRIGGER = kehillah_court_wealthy_head_trigger }
+	if = {
+		limit = { NOT = { exists = scope:kbd_cast_pick } }
+		kehillah_din_cast_richest_effect = { ROLE = b OTHER = a }
+	}
+}

@@ -202,6 +202,34 @@ book's hover. The citation tooltip also now names the Aggadah when that, not Iyy
 Live test: a judge whose best source is the Mishnah (`event kehillah_din_argument_debug.2` logs the chances) sees
 "the Mishnah (broad)" with +4 a depth, and a judge with a broad code sees the same mark; "Broad" opens its tooltip.
 
+## The fourteen that bring the docket to forty (2026-12-22)
+
+**Status: BUILT 2026-12-22 at Daniel's request; xTiger adds nothing in these files; not live-tested.**
+
+Cases 4, 11, 21, 23, 29, 31, 32, 37, 61, 79, 80, 105, 106 and 109, from the doc's "Fourteen more". Data:
+`scripts/kehillah_din_ruling_cases_data_e.py` and `_f.py`; casting and rolls:
+`common/scripted_effects/kehillah_din_ruling_cases_extra_e_effects.txt`; who may be cast:
+`common/scripted_triggers/kehillah_din_casting_extra_e_triggers.txt`.
+
+- **Drawn first.** The docket draws the forty rewritten cases before the 77 older ones. The sitting is marked
+  (`kehillah_din_doc_case_left`) while the community can still draw a rewritten case, and an older case waits until it
+  cannot. The test is generated from the rewritten cases' own docket triggers (`write_first` in the generator).
+- **No question screen.** Cases 2, 4, 5, 7, 11, 13 and 14 used to open on an older screen (`kehillah_din_sources.<n>1`)
+  whose text told the old case; case 14's asked about barnacle geese. The docket now fires their opening event directly.
+- **Region and date limits** on the fourteen are lifted, as for the first 26, and case 11 no longer needs a Shochet.
+- **People and consequences are real:** couples divorce, children change guardian, posts are lost or taken, refugees join
+  the court, silver changes hands. Uncertain endings are rolled at once and told in a toast.
+- **Odds the doc left open:** the husband writes the bill 60%; the vote 50/50; six, four or two families housed
+  25/45/30 (Leah joins the court with four or more); the oath true 65%; the scroll safe 70%; the hand mends 55%; the
+  uncle honest 70%.
+- **Verdict titles carry no names,** so three differ from the doc: "The Seven Have Chosen" (29), "It Cannot Be Unsaid"
+  and "The House Is Sold" (80).
+- **Topics:** case 29 also covers Charity and case 31 Prayer, so that their passages can be cited.
+- **Ordinance:** The Knife Is Shown (case 11, answer 3): Stability up and Prosperity down, slightly, while it stands.
+
+Live test: `event kehillah_din_argument_debug.6` limits the docket to 4, 11 and 21; `.7` to 23, 29 and 31; `.8` to 32, 37
+and 61; `.9` to 79, 80 and 105; `.10` to 2, 106 and 109. `.4` clears the limit.
+
 ## Live test checklist (Daniel)
 
 1. Boot to the 1066 bookmark; error.log has no new `kehillah` lines.
@@ -214,7 +242,7 @@ Live test: a judge whose best source is the Mishnah (`event kehillah_din_argumen
    shows its standing, and a passage for a Talmud volume that has one; the guests line, if there are guests. Nothing
    scrolls in a rewritten case. The gains and costs are in the option's tooltip, and a weak ruling halves the gain.
 5. Judges' rewards: a persuasive judge on the losing side gets half; an exceptional argument sometimes sparks.
-6. Ordinance: in case 7, 15, 18, 28, 33 or 68, an exceptional argument for the named answer offers "Make this the rule
+6. Ordinance: in case 7, 11, 15, 18, 28, 33 or 68, an exceptional argument for the named answer offers "Make this the rule
    of the town."; greyed out below 150 prestige; the modifier appears on the leader for ten years.
 7. Docket: a sitting fails only when no ruling was sound or strong.
 8. error.log after hovering every tooltip on all three screens: no floods.
@@ -223,5 +251,4 @@ Debug: `event kehillah_din_argument_debug.2` logs the chances (`KEHILLAH_DIN_P1`
 
 ## Open
 
-- Whether the other cases stay in the docket on the new rules (they do for now: their answers keep the old
-  letter-to-skill mapping and their own ruling events) or leave it.
+- Whether the 77 older cases stay in the docket (they do for now, behind the forty) or leave it.

@@ -128,9 +128,9 @@ CASE_TOPICS = {
     26: ("inheritance", "maintenance"),  # The Uncle Who Controls the Estate
     27: ("loans", "witnesses"),  # The Loan Written in Two Languages
     28: ("taxes", "offices"),  # The Richest Man's Tax Exemption
-    29: ("offices", None),  # The Election of the New Parnas
+    29: ("offices", "charity"),  # The Election of the New Parnas
     30: ("wages", "schools"),  # The Scholar's Unpaid Salary
-    31: ("synagogue", None),  # Two Congregations, One Synagogue
+    31: ("synagogue", "prayer"),  # Two Congregations, One Synagogue
     32: ("charity", None),  # The Community That Refuses Its Refugees
     33: ("neighbours", "damages"),  # The Tanner and the Courtyard
     34: ("kashrut", "damages"),  # The Rumor Against the Slaughterer

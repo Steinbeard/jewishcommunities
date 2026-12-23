@@ -1,0 +1,285 @@
+"""The doc's Bet Din cases 4, 11, 21, 23, 29, 31 and 32, as the game runs them (2026-12-22, the fourteen that
+bring the docket to forty; 37 to 109 are in kehillah_din_ruling_cases_data_f.py).
+
+Fields: see kehillah_din_ruling_cases_data.py. Casting and the outcomes the shared effects do not cover:
+common/scripted_effects/kehillah_din_ruling_cases_extra_e_effects.txt, with their triggers in
+common/scripted_triggers/kehillah_din_casting_extra_e_triggers.txt and their text in
+localization/english/kehillah_din_ruling_cases_extra_e_l_english.yml. The doc's Reuven, Shimon and Levi may be of
+either sex unless the case's cast fixes it, so the text gives them no pronoun.
+"""
+
+A = "[kbd_litigant_a.GetFirstName]"
+B = "[kbd_litigant_b.GetFirstName]"
+
+
+def who(name):
+    return f"[kbd_{name}.GetFirstName]"
+
+
+def cast(n):
+    return [f"hidden_effect = {{ kehillah_din_case{n}_cast_effect = yes }}"]
+
+
+def gain(pillar, size="minor"):
+    return f"kehillah_din_gain_pillar_effect = {{ PILLAR = {pillar} SIZE = {size} }}"
+
+
+def cost(pillar, size="minor"):
+    return f"kehillah_din_cost_pillar_effect = {{ PILLAR = {pillar} SIZE = {size} }}"
+
+
+def piety(sign="gain", size="minor"):
+    return f"kehillah_din_{sign}_piety_effect = {{ SIZE = {size} }}"
+
+
+def likes(w):
+    return f"kehillah_din_gain_opinion_effect = {{ WHO = scope:kbd_{w} }}"
+
+
+def resents(w):
+    return f"kehillah_din_cost_opinion_effect = {{ WHO = scope:kbd_{w} }}"
+
+
+def grumbles(w):
+    return f"kehillah_din_cost_opinion_small_effect = {{ WHO = scope:kbd_{w} }}"
+
+
+def does(n, what):
+    return f"kehillah_din_case{n}_{what}_effect = yes"
+
+
+def pays(n, frm, to, part, text):
+    return f"kehillah_din_e_pay_effect = {{ CASE = {n} FROM = scope:kbd_{frm} TO = scope:kbd_{to} PART = {part} TEXT = {text} }}"
+
+
+LA, LB = "litigant_a", "litigant_b"
+
+CASES = [
+    # 4. Leah (A), Reuven (B), her brother Shimon (kbd_brother).
+    dict(
+        n=4, file="events/kehillah_bet_din_events.txt", base="003",
+        title="The Recalcitrant Husband",
+        cast=cast(4), extras=["brother"],
+        desc=(f"{A} left {B}’s house two years ago, and sleeps in her brother {who('brother')}’s kitchen. She says that "
+              f"she cannot bear {B}, and asks for a bill of divorce. {B} has never struck her or kept bread from her, "
+              f"and says that he would take her home tonight. He will not write the bill. Until he does, she can never "
+              f"marry again.\n\n"
+              f"The court must decide how to answer her."),
+        answers=[
+            dict(line="“Nobody trades with him, eats with him or prays beside him until he writes it.”",
+                 flavor=f"The whole town turns its back on {B}.",
+                 skill="diplomacy", plus=["just", "brave"], minus=["forgiving"],
+                 outcome=f"The court bids the whole town turn its back on {B} until he writes the bill. Nobody will trade with him, eat with him or pray beside him.",
+                 gain=[likes(LA)],
+                 cost=[does(4, "shunned"), resents(LB)]),
+            dict(line="“He has done her no wrong. Nobody may force him.”",
+                 flavor=f"{A} is still his wife, and goes back to her brother’s kitchen.",
+                 skill="learning", plus=["stubborn", "callous"], minus=["compassionate"],
+                 outcome=f"{B} has done {A} no wrong, so the court will not press him. She is still his wife, and goes back to her brother’s kitchen.",
+                 gain=[piety(), likes(LB)],
+                 cost=[resents(LA), resents("brother")]),
+            dict(line="“He names his price, and writes the bill today.”",
+                 flavor=f"{A} gives up her marriage settlement, and {who('brother')} adds silver to it.",
+                 skill="stewardship", plus=["cynical", "patient"], minus=["just"],
+                 outcome=f"{B} names his price, and writes the bill before the court. {A} gives up her marriage settlement, {who('brother')} adds silver to it, and she is free tonight.",
+                 gain=[likes(LA), does(4, "price")],
+                 cost=[piety("cost")]),
+        ],
+    ),
+    # 11. The slaughterer Reuven (A), Leah (B), the witness Shimon (kbd_witness).
+    dict(
+        n=11, file="events/kehillah_bet_din_expansion_events.txt", base="011",
+        title="The Butcher’s Knife",
+        cast=cast(11), extras=["witness"],
+        desc=(f"{A}, the slaughterer, killed three calves this morning for a wedding feast at {B}’s house. {A} broke up "
+              f"the bones with the same knife, and only then saw a notch in its blade. If a bone made the notch, the "
+              f"meat is fit. If the hide of a calf made it, no one may eat a bite. {who('witness')} saw the knife too, "
+              f"and has already told the neighbors. The guests sit down at sunset.\n\n"
+              f"The court must decide what becomes of the meat."),
+        answers=[
+            dict(line="“The hide may have done it. Nobody eats this meat.”",
+                 flavor="The calves go to a gentile butcher, and the wedding guests eat fish.",
+                 skill="learning", plus=["zealous", "paranoid"], minus=["gluttonous"],
+                 outcome=f"The hide may have notched the knife, so the court forbids the meat. The calves go to a gentile butcher, and {B}’s guests eat fish.",
+                 gain=[piety(), likes("witness")],
+                 cost=[f"kehillah_din_cost_household_effect = {{ WHO = scope:kbd_{LB} }}", resents(LB)]),
+            dict(line="“Bone notches a knife. Hide hardly ever does. Serve it.”",
+                 flavor=f"The meat goes back to {B}’s kitchen.",
+                 skill="diplomacy", plus=["trusting", "gluttonous"], minus=["zealous"],
+                 outcome=f"The court rules that a bone notched the knife. The meat is served at {B}’s table, and the strictest households stay at home.",
+                 gain=[likes(LB), likes(LA)],
+                 cost=[resents("witness"), piety("cost")]),
+            dict(line=f"“The meat may be eaten, and {A} puts down the knife.”",
+                 flavor="Another slaughterer takes it up tomorrow.",
+                 skill="stewardship", plus=["just", "diligent"], minus=["forgiving"],
+                 outcome=f"The court lets the wedding guests eat the meat, and takes the knife from {A}. Another slaughterer takes it up tomorrow.",
+                 gain=[gain("stability"), likes(LB)],
+                 cost=[does(11, "lose_post"), resents(LA)]),
+        ],
+        ordinance=dict(pos=3, key="knife_shown"),
+    ),
+    # 21. The scholar Reuven (A), Shimon (B).
+    dict(
+        n=21, file="events/kehillah_bet_din_prayer_rite_events.txt", base="021",
+        title="The Scholar Who Changed the Prayers",
+        cast=cast(21),
+        desc=(f"{A} came home from the academy in spring with a corrected prayer book. Last Sabbath {A} led the prayers "
+              f"from it, and left out the poems that this congregation sings between the blessings. The sages fixed the "
+              f"words of a blessing, says {A}, and a poem cuts it in two. {B} says that those poems were sung here "
+              f"before {A} was born, and that forty people walked out.\n\n"
+              f"The court must decide whether the poems are sung."),
+        answers=[
+            dict(line="“The sages fixed the words. The poems are not sung.”",
+                 flavor=f"{A}’s book is laid on the reader’s desk.",
+                 skill="learning", plus=["zealous", "stubborn"], minus=["gregarious"],
+                 outcome=f"The court rules that the poems are not sung. {A}’s book is laid on the reader’s desk, and the older members pray from it in silence.",
+                 gain=[gain("greatness"), likes(LA)],
+                 cost=["kehillah_din_cost_group_effect = { TEXT = c21_elders LIMIT = kehillah_din_e_elder_trigger }", resents(LB)]),
+            dict(line="“Sing them where they have always been sung.”",
+                 flavor=f"{A}’s book goes on the shelf.",
+                 skill="diplomacy", plus=["content", "gregarious"], minus=["ambitious"],
+                 outcome=f"The court rules that the poems are sung where they have always been sung. {A}’s book goes on the shelf.",
+                 gain=[gain("stability"), likes(LB)],
+                 cost=[resents(LA)]),
+            dict(line="“Finish the prayer as it is written, and sing the poems after it.”",
+                 flavor="Whoever wants the poems stays for them.",
+                 skill="stewardship", plus=["patient", "temperate"], minus=["impatient"],
+                 outcome=f"The court has the prayer said as {A}’s book gives it, and the poems sung when it is over. Whoever wants them stays for them.",
+                 gain=[piety()],
+                 cost=[grumbles(LA), grumbles(LB)]),
+        ],
+        loc={
+            "kehillah_din_group_c21_elders_gain_tt": "The older members are grateful",
+            "kehillah_din_group_c21_elders_cost_tt": "The older members resent you",
+        },
+    ),
+    # 23. Leah (A), Reuven (B), their daughter (kbd_girl), his new wife (kbd_newwife).
+    dict(
+        n=23, file="events/kehillah_bet_din_child_maintenance_events.txt", base="023",
+        title="The Child’s Maintenance After Divorce",
+        cast=cast(23), extras=["girl", "newwife"],
+        desc=(f"{A} and {B} were divorced in the autumn. Their daughter {who('girl')} is [kbd_girl.GetAge]. She lives "
+              f"with {A}, who spins wool, and there is not always supper. {B} has a new wife and a full table, and pays "
+              f"nothing. He says that {who('girl')} may eat as well as anybody, if she comes to live in his house. {A} "
+              f"says that his new wife, {who('newwife')}, has already told the neighbors that she will not have her.\n\n"
+              f"The court must decide where {who('girl')} lives, and who feeds her."),
+        answers=[
+            dict(line="“A daughter stays with her mother, and he pays for her bread.”",
+                 flavor=f"{B} counts out a year’s flour before he goes home.",
+                 skill="learning", plus=["just", "compassionate"], minus=["greedy"],
+                 outcome=f"{who('girl')} stays with her mother, and {B} pays for her bread. He counts out a year’s flour before he goes home.",
+                 gain=[piety(), likes(LA), does(23, "with_mother")],
+                 cost=[pays(23, LB, LA, 1, "bread"), resents(LB)]),
+            dict(line="“He feeds her, at his own table.”",
+                 flavor=f"{who('girl')} goes home with {B} tonight.",
+                 skill="stewardship", plus=["callous", "cynical"], minus=["compassionate"],
+                 outcome=f"The court sends {who('girl')} home with {B} tonight. She will not miss supper there, and {A} walks home alone.",
+                 gain=[likes(LB), does(23, "with_father")],
+                 cost=[resents(LA)]),
+            dict(line="“She lives with her mother, and eats the Sabbath with him. He pays half.”",
+                 flavor=f"{B} comes for her every Friday.",
+                 skill="diplomacy", plus=["patient", "forgiving"], minus=["vengeful"],
+                 outcome=f"{who('girl')} lives with {A}, and eats the Sabbath at {B}’s table. He pays half of her bread, and comes for her every Friday.",
+                 gain=[gain("stability"), does(23, "with_mother")],
+                 cost=[pays(23, LB, LA, 0.5, "half_bread"), grumbles(LA), grumbles(LB)]),
+        ],
+    ),
+    # 29. Reuven (A), Shimon (B).
+    dict(
+        n=29, file="events/kehillah_bet_din_parnas_election_events.txt", base="029",
+        title="The Keeper of the Chest",
+        cast=cast(29),
+        desc=(f"The old keeper of the charity chest died last month. On Thursday night the seven richest householders "
+              f"met behind a closed door, and gave the key to {A}. {B}, who has paid into the chest for twenty years, "
+              f"says that nobody else was asked. {A} opened the chest on Friday, found it empty, and paid for the "
+              f"widows’ bread out of {A}’s own purse.\n\n"
+              f"The court must decide who holds the key."),
+        answers=[
+            dict(line="“The town was not asked. It chooses now, before we rise.”",
+                 flavor="The benches vote by a show of hands.",
+                 skill="learning", plus=["just", "honest"], minus=["arrogant"],
+                 outcome=f"The court takes the key back, because the town was never asked. The benches choose between {A} and {B} by a show of hands.",
+                 gain=[gain("stability"), "kehillah_din_gain_group_effect = { TEXT = c29_town LIMIT = kehillah_din_group_all_trigger }"],
+                 cost=[does(29, "vote"), "kehillah_din_cost_group_effect = { TEXT = c29_rich LIMIT = kehillah_din_e_rich_trigger }"]),
+            dict(line=f"“The widows have eaten. {A} keeps the key.”",
+                 flavor="The choice of the seven stands.",
+                 skill="stewardship", plus=["cynical", "ambitious"], minus=["humble"],
+                 outcome=f"The widows have eaten, and the court lets the choice of the seven stand. {A} keeps the key, and fills the chest again.",
+                 gain=[gain("prosperity"), likes(LA), does(29, "keeps_key")],
+                 cost=["kehillah_din_cost_group_effect = { TEXT = c29_town LIMIT = kehillah_din_group_all_trigger }", resents(LB)]),
+            dict(line=f"“Two locks. {A} holds one key, and {B} the other.”",
+                 flavor="Neither can open the chest alone.",
+                 skill="diplomacy", plus=["paranoid", "patient"], minus=["trusting"],
+                 outcome=f"The court has a second lock put on the chest. {A} holds one key and {B} the other, and neither can open it alone.",
+                 gain=[piety()],
+                 cost=["kehillah_din_e_quarrel_effect = { TEXT = case29_quarrel }", grumbles(LA), grumbles(LB)]),
+        ],
+        loc={
+            "kehillah_din_group_c29_town_gain_tt": "The community is glad to be asked",
+            "kehillah_din_group_c29_town_cost_tt": "The community resents not being asked",
+            "kehillah_din_group_c29_rich_gain_tt": "The rich householders are grateful",
+            "kehillah_din_group_c29_rich_cost_tt": "The rich householders resent you",
+        },
+    ),
+    # 31. Reuven (A), Shimon (B).
+    dict(
+        n=31, file="events/kehillah_bet_din_shared_synagogue_events.txt", base="031",
+        title="Two Congregations, One Synagogue",
+        cast=cast(31),
+        desc=(f"The porters and dyers pray before dawn, because their work begins at sunrise. {A} leads them. {B}’s "
+              f"people come at sunrise, and find the lamps burnt low and {A}’s people still singing. On Monday somebody "
+              f"bolted the door from the inside. Each side says that its grandparents built the hall.\n\n"
+              f"The court must decide who prays in the hall, and when."),
+        answers=[
+            dict(line="“One town, one prayer, at sunrise.”",
+                 flavor="The two congregations pray as one.",
+                 skill="learning", plus=["zealous", "stubborn"], minus=["lazy"],
+                 outcome=f"The court rules that the town prays as one, at sunrise. {A}’s porters and dyers lose an hour’s wage every day.",
+                 gain=[piety(), likes(LB)],
+                 cost=[cost("prosperity"), resents(LA)]),
+            dict(line="“The porters have the hall until first light. Then they go.”",
+                 flavor="The bolt is taken off the door.",
+                 skill="stewardship", plus=["diligent", "just"], minus=["impatient"],
+                 outcome=f"The court gives {A}’s porters and dyers the hall until first light, and {B}’s people the hours after it. The bolt is taken off the door.",
+                 gain=[gain("prosperity"), likes(LA)],
+                 cost=[resents(LB), piety("cost")]),
+            dict(line=f"“{A}’s people get a room of their own.”",
+                 flavor="The chest pays for a room beside the dye works.",
+                 skill="diplomacy", plus=["generous", "patient"], minus=["greedy"],
+                 outcome=f"The chest pays for a room beside the dye works, and {A}’s people pray there. The old hall is quiet at dawn, and half empty.",
+                 gain=[gain("stability"), likes(LA), likes(LB)],
+                 cost=["kehillah_din_cost_gold_effect = { SIZE = minor }", cost("greatness")]),
+        ],
+    ),
+    # 32. Leah (A), Reuven (B), her child (kbd_child).
+    dict(
+        n=32, file="events/kehillah_bet_din_refugee_families_events.txt", base="032",
+        title="The Community That Refuses Its Refugees",
+        cast=cast(32), extras=["child"],
+        desc=(f"{A} is at the gate with six families. Their town burned nine days ago, and they have walked here with "
+              f"what they could carry. {B}, who keeps the community’s flour, has counted the sacks twice. There is "
+              f"enough until Passover for those who live here, and only until Purim if the families come in. The gate "
+              f"shuts at dark.\n\n"
+              f"The court must decide who comes in."),
+        answers=[
+            dict(line="“Open the gate. We will all eat less.”",
+                 flavor="Six families sleep in the synagogue tonight.",
+                 skill="diplomacy", plus=["compassionate", "brave"], minus=["greedy"],
+                 outcome=f"The court opens the gate. {A} and the six families sleep in the synagogue tonight, and it will be a hungry winter for everyone.",
+                 gain=[piety(), likes(LA), does(32, "come_in")],
+                 cost=[cost("prosperity", "major"), resents(LB)]),
+            dict(line="“Our own poor eat first. Give them bread, and shut the gate.”",
+                 flavor=f"{A} is handed two loaves for each family.",
+                 skill="learning", plus=["callous", "cynical"], minus=["compassionate"],
+                 outcome=f"{A} is handed two loaves for each family, and the gate shuts at dark. The flour will last until Passover, and people will remember this.",
+                 gain=[gain("prosperity"), likes(LB)],
+                 cost=[piety("cost", "major")]),
+            dict(line="“Whoever has a bed and a loaf to spare takes in a family.”",
+                 flavor="The benches are asked, one household at a time.",
+                 skill="stewardship", plus=["generous", "trusting"], minus=["shy"],
+                 outcome="The court forces nobody. The benches are asked, one household at a time, who has a bed and a loaf to spare for a family.",
+                 gain=[piety(), does(32, "beds")],
+                 cost=[cost("prosperity")]),
+        ],
+    ),
+]
