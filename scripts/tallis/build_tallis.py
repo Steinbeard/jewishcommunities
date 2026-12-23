@@ -3,7 +3,8 @@
 A rectangular shawl: long axis from the left front hem, over the shoulders behind the neck, to the
 right front hem. It is laid over the convex front/top/back outline of several vanilla garments, so
 it clears all of them. Space is the game's body space: Y up, face toward -Z, about centimetres.
-Skin weights and body shapes are borrowed from a vanilla cloak and vanilla clothes.
+The colour is painted into the texture: the game skipped its cloth patterns and palettes on this
+model (seen live 2026-12-23), as it did on the pointed hats. Skin weights and body shapes are borrowed from a vanilla cloak and vanilla clothes.
 Needs numpy, scipy, Pillow and the IO PDX Mesh add-on (see ../pointed_hat/pdxio.py).
 """
 import os, sys, io, struct, copy
@@ -204,16 +205,21 @@ STR = [(7, 8), (9.2, 9.8), (11, 17), (18.2, 18.8), (20, 21), (27, 27.8), (29, 33
 cov = sum(np.clip((cm - a) / .1 + .5, 0, 1) * np.clip((b - cm) / .1 + .5, 0, 1) for a, b in STR) * sheet
 at = sheet & (qv < .085) & (cm > 40); at = np.asarray(Image.fromarray((at * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1)), float) / 255
 thr = np.sin(u * Z * np.pi / 2.2) * .5 + np.sin(v * Z * np.pi / 2.2) * .5
-H = 1.2 * thr + .5 * noise(1.2) + 1.0 * noise(6) + 1.6 * cov + 3 * at + 1.2 * at * (np.sin(u * 420) * np.sin(qv * 200) > 0)
+H = 2.0 * thr + .9 * noise(1.2) + 1.0 * noise(6) + 1.6 * cov + 3 * at + 1.2 * at * (np.sin(u * 420) * np.sin(qv * 200) > 0)
 H += 3 * np.exp(-((cm - 1.0) / .22) ** 2) * sheet                                         # hem
 tw_ = np.sin((u * 1.0 + v * 9) * 60) * 5; H = np.where(sheet, H, tw_)
 gx, gy = np.gradient(gaussian_filter(H, .6), axis=1), np.gradient(gaussian_filter(H, .6), axis=0); k = .14; l = np.sqrt((gx * k) ** 2 + (gy * k) ** 2 + 1); nX, nY = (-gx * k / l + 1) * 127.5, (-gy * k / l + 1) * 127.5
 occ = np.zeros((Z, Z)); lg = gaussian_filter(lift, 1.0) - gaussian_filter(lift, (6, 3.5))       # fold hollows a little darker
 gu = np.interp(np.arange(Z) / Z, (uu.mean(1) * .98 + .01), np.arange(NS)); gv = np.interp(np.arange(Z) / Z, vv[0], np.arange(NQ)); occ = map_coordinates(lg, np.meshgrid(gu, gv), order=1)
 ao = np.where(sheet, np.clip(.95 + .16 * occ, .72, 1.0), .93) * (1 + .012 * noise(9)); ao *= 1 - .10 * np.exp(-((cm - 1.6) / .3) ** 2) * sheet
-im = lambda a: Image.fromarray(np.clip(a, 0, 255).astype('uint8')); one, zero = np.full((Z, Z), 255.), np.zeros((Z, Z))
-diffuse = np.dstack([ao * 250, ao * 247, ao * 241]); masks = np.dstack([one, cov * 255, at * 255, zero])
-im(diffuse).save(WORK + 'diffuse.png'); im(masks[..., :3]).save(WORK + 'masks.png'); im(np.dstack([nX, 255 - nY, 255 / l])).save(WORK + 'normal_gl.png')
+im = lambda a: Image.fromarray(np.clip(a, 0, 255).astype('uint8')); zero = np.zeros((Z, Z))
+ao *= 1 + .035 * gaussian_filter(thr, .5) + .012 * noise(2.5)                                 # the weave, faintly
+# cloth, stripes, neckband
+COLOURS = {'black': ((218, 208, 186), (30, 29, 33), (206, 195, 170)), 'blue': ((214, 202, 178), (38, 48, 86), (198, 185, 156)),
+           'dark_band': ((222, 214, 196), (34, 31, 32), (46, 45, 52)), 'pale_blue': ((208, 195, 168), (58, 76, 116), (216, 206, 184))}
+def painted(c): w, st, nb = (np.array(x, float) for x in c); k = cov[..., None]; a_ = at[..., None]; return ((w * (1 - k) + st * k) * (1 - a_) + nb * a_) * ao[..., None]
+for k, c in COLOURS.items(): im(painted(c)).save(WORK + f'diffuse_{k}.png')
+im(np.dstack([nX, 255 - nY, 255 / l])).save(WORK + 'normal_gl.png')
 def dds(name, arr, fmt, mips=9):
     img = im(arr); body = b''; hdr = None; n = Z
     for i in range(mips):
@@ -221,26 +227,24 @@ def dds(name, arr, fmt, mips=9):
         hdr = hdr or bytearray(f[:128]); body += f[128:]; n //= 2
     struct.pack_into('<I', hdr, 8, 0xA1007); struct.pack_into('<I', hdr, 20, (Z // 4) ** 2 * (8 if fmt == 'DXT1' else 16)); struct.pack_into('<I', hdr, 28, mips); struct.pack_into('<I', hdr, 108, 0x401008)
     open(OUT + NAME + '_' + name + '.dds', 'wb').write(bytes(hdr) + body)
-dds('diffuse', diffuse, 'DXT1'); dds('normal', np.dstack([nX, nX, zero, nY]), 'DXT5'); dds('properties', np.dstack([zero, zero, zero, zero + 70]), 'DXT5'); dds('masks', masks, 'DXT5')
-# palette: 4 columns per mask channel (wool, stripes, neckband, unused), one row per colouring
-ROWS = [((236, 229, 212), (24, 24, 30), (226, 217, 196)), ((230, 221, 200), (34, 44, 84), (214, 203, 178)), ((240, 234, 220), (28, 26, 28), (40, 40, 48)), ((226, 215, 192), (38, 52, 92), (232, 224, 206))]
-px = np.array([[[*r[min(c // 4, 2)]] for c in range(16)] for r in ROWS for _ in range(4)], 'uint8')
-PAL = 'gfx/portraits/accessory_variations/textures/kehillah_color_palette_'; hd = open(MOD + '/' + PAL + 'pointed_hat.dds', 'rb').read(128); open(MOD + '/' + PAL + 'tallis.dds', 'wb').write(hd + px[..., ::-1].tobytes())
+for k, c in COLOURS.items(): dds('diffuse_' + k, painted(c), 'DXT1')
+dds('normal', np.dstack([nX, nX, zero, nY]), 'DXT5'); dds('properties', np.dstack([zero, zero, zero, zero + 222]), 'DXT5')     # 222: roughness of vanilla's plain wool
 bs = ''.join(f'	blend_shape = {{ id = "{NAME}_bs_{k}"	type = "{NAME}_bs_{k}.mesh" }}\n' for k in SHAPES)
 at_ = ''.join(f'	attribute = {{ name = "bs_body_{a}"	blend_shape = "{NAME}_bs_{k}" }}\n' for k, a in dict(infant='infant_1', fat='fat_1', dwarf='dwarf_1', musc='muscular_1', gaunt='gaunt_1', old='old_1').items())
-open(OUT + NAME + '.asset', 'w', encoding='utf-8-sig', newline='\n').write(f'''# Generated by scripts/tallis/build_tallis.py
+A = '# Generated by scripts/tallis/build_tallis.py\n'
+for k in COLOURS: A += f'''
 pdxmesh = {{
-	name = "{NAME}_mesh"
+	name = "{NAME}_{k}_mesh"
 	file = "{NAME}.mesh"
 
 {bs}
 	meshsettings = {{
 		name = "{NAME}Shape"
 		index = 0
-		texture_diffuse = "{NAME}_diffuse.dds"
+		texture_diffuse = "{NAME}_diffuse_{k}.dds"
 		texture_normal = "{NAME}_normal.dds"
 		texture_specular = "{NAME}_properties.dds"
-		shader = "portrait_attachment_pattern"
+		shader = "portrait_attachment"
 		shader_file = "gfx/FX/jomini/portrait.shader"
 		rasterizerstate = "rasterizer_no_culling"
 		additional_shader_defines = {{
@@ -250,17 +254,9 @@ pdxmesh = {{
 }}
 
 entity = {{
-	name = "{NAME}_entity"
-	pdxmesh = "{NAME}_mesh"
+	name = "{NAME}_{k}_entity"
+	pdxmesh = "{NAME}_{k}_mesh"
 
-{at_}
-	game_data = {{
-		portrait_entity_user_data = {{
-			portrait_accessory = {{
-				pattern_mask = "{REL}{NAME}_masks.dds"
-				variation = "kehillah_tallis"
-			}}
-		}}
-	}}
-}}
-''')
+{at_}}}
+'''
+open(OUT + NAME + '.asset', 'w', encoding='utf-8-sig', newline='\n').write(A)
