@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (32)
+## Whole files (33)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -15,7 +15,8 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/activities/activity_types/university_visit.txt` | 1 | `kehillah_activity_gate_overrides.py` |
 | `common/character_interactions/00_invite_agent_to_scheme.txt` | 19 | - |
 | `common/courtier_guest_management/courtier_management.txt` | 8 | - |
-| `common/genes/06_genes_special_accessories_headgear.txt` | 27 | `kehillah_build_barbershop.py` |
+| `common/genes/06_genes_special_accessories_headgear.txt` | 45 | `kehillah_build_barbershop.py` |
+| `common/genes/07_genes_special_accessories_misc.txt` | 27 | `kehillah_build_barbershop.py` |
 | `common/lifestyle_perks/00_diplomacy_1_foreign_affairs_tree_perks.txt` | 4 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_learning_1_medicine_tree_perks.txt` | 4 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_learning_2_scholarship_tree_perks.txt` | 22 | `kehillah_lifestyle_perk_overrides.py` |
@@ -29,8 +30,8 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `events/dlc/ep3/ep3_laamp_decision_events.txt` | 17 | - |
 | `events/dlc/gdp/gdp_merchant_events.txt` | 4 | - |
 | `events/dlc/tgp/tgp_china_ministry_events.txt` | 1 | - |
-| `gfx/portraits/portrait_modifiers/00_custom_cloaks.txt` | 60 | `kehillah_build_barbershop.py` |
-| `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 100 | `kehillah_build_barbershop.py` |
+| `gfx/portraits/portrait_modifiers/00_custom_cloaks.txt` | 12 | `kehillah_build_barbershop.py` |
+| `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 66 | `kehillah_build_barbershop.py` |
 | `gui/hud_notification_templates.gui` | 16 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/window_character.gui` | 214 | - |
@@ -43,7 +44,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (115)
+## Single definitions (117)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -101,7 +102,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/scripted_triggers/kehillah_is_playable_character_override.txt` | `common/scripted_triggers/00_available_for_events_triggers.txt` | `is_playable_character` | - |
 | `common/scripted_triggers/kehillah_marriage_interfaith_override.txt` | `common/scripted_triggers/00_marriage_triggers.txt` | `can_marry_character_trigger`, `marriage_interaction_valid_target_trigger` | - |
 | `common/scripted_triggers/kehillah_mass_conversion_override.txt` | `common/scripted_triggers/pam_scripted_triggers.txt` | `pam_mass_rite_conversion_requirements_trigger` | - |
-| `common/scripted_triggers/kehillah_portrait_overrides.txt` | `common/scripted_triggers/00_clothing_triggers.txt` | `portrait_religious_jewish_trigger`, `should_always_have_beard_trigger`, `portrait_is_cardinal_trigger` | - |
+| `common/scripted_triggers/kehillah_portrait_overrides.txt` | `common/scripted_triggers/00_clothing_triggers.txt` | `portrait_religious_jewish_trigger`, `should_always_have_beard_trigger`, `portrait_is_cardinal_trigger`, `portrait_wear_armor_trigger` | - |
 | `common/scripted_triggers/zz_kehillah_passive_rite_learning_override.txt` | `common/scripted_triggers/passive_rite_learning_triggers.txt` | `passive_rite_learning_doctrine_is_learnable_trigger` | - |
 | `common/traits/kehillah_cleric_trait_override.txt` | `common/traits/00_traits.txt` | `cleric` | - |
 | `events/activities/feast_activity/kehillah_feast_opening_events.txt` | `events/activities/feast_activity/feast_events.txt` | `feast.2001` | `kehillah_build_kosher_overrides.py` |
@@ -112,6 +113,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/dlc/bp3/kehillah_kosher_bp3_journey_events.txt` | `events/dlc/bp3/bp3_journey_events.txt` | `bp3_journey.1400` | `kehillah_build_kosher_overrides.py` |
 | `events/dlc/ep3/kehillah_kosher_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.5020` | `kehillah_build_kosher_overrides.py` |
 | `events/kehillah_scholar_vanilla_override.txt` | `events/dlc/pam/pam_generic_events.txt` | `pam_generic_events.0001` | - |
+| `gfx/portraits/portrait_animations/00_kehillah.modifierpack` | `gfx/portraits/portrait_animations/animations.modifierpack` | `council_chancellor` | - |
 | `history/characters/kehillah_samaritan_priesthood.txt` | `history/characters/bavlim.txt` | `samaritan_priesthood_akabon_viii`, `samaritan_priesthood_simeon_i`, `samaritan_priesthood_4`, `samaritan_priesthood_eleazar_x` | - |
 | `history/faiths/kehillah_baalei_hamiqra_faith_history.txt` | `history/faiths/00_abrahimic.txt` | `rabbinic_faith`, `karaism`, `haymanot`, `malabarism`, `samaritan`, `kabarism` | `kehillah_faith_revision_build.py` |
 

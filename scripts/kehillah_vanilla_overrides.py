@@ -82,6 +82,8 @@ def build_list(game):
             base, pattern, suffix, target = folder(f), TOP_KEY, ".txt", definitions
         elif f.endswith(".gui"):
             base, pattern, suffix, target = "gui", GUI_TYPE, ".gui", types
+        elif f.endswith(".modifierpack"):
+            base, pattern, suffix, target = "gfx/portraits/portrait_animations", TOP_KEY, ".modifierpack", definitions
         else:
             continue
         if not (game / base).is_dir():

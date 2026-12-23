@@ -56,7 +56,7 @@ If the hats are white again, the gene was not the cause. Go back to painted colo
 
 A gene cannot be extended from a second file: the program's own message says "Overriding entry". So the mod ships a copy of the whole vanilla file. `kehillah_genes_headgear.txt` stays as an empty gene because saves and the tefillin modifiers name it.
 
-The [tallis](2026-12-23-tallis.md) and tefillin still use painted colours and genes of their own. If this works, the tallis could move to vanilla's `cloaks` gene the same way.
+The [tallis](2026-12-23-tallis.md) and the tefillin cap took the same step later the same day, before this was seen working.
 
 ## Who wears one
 
@@ -96,7 +96,7 @@ Men who lead a Kehillah now wear the commoner headgear of their region and perio
 
 The three hats are in the normal Headwear row, for adult men of any faith or period, and the row's colour picker should tint them. This needs copies of two vanilla files, `06_genes_special_accessories_headgear.txt` and `00_custom_headgear.txt`. Rerun `scripts/kehillah_build_barbershop.py` after every CK3 patch. Another mod that replaces either file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
 
-The same script puts the tefillin in the Headwear row and the [tallis](2026-12-23-tallis.md) in the Cloak row, which adds a copy of `00_custom_cloaks.txt`. Daniel asked for this on 2026-12-23; before it they had rows of their own. Because a row holds one choice, a hat now replaces tefillin and a cloak replaces a tallis. The colour picker does nothing to either: their colours are painted on.
+The same script puts the tefillin in the Headwear row and the [tallis](2026-12-23-tallis.md) in the Cloak row, which adds a copy of `00_custom_cloaks.txt`. Daniel asked for this on 2026-12-23; before it they had rows of their own. Because a row holds one choice, a hat now replaces tefillin and a cloak replaces a tallis. The picker should tint the tallis and the tefillin cap. The tallis also needs a copy of `07_genes_special_accessories_misc.txt`, for the `cloaks` gene.
 
 ## Not done
 

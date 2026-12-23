@@ -1,8 +1,8 @@
 """Put the mod's clothes in the barbershop's own rows: pointed hats and tefillin under Headwear,
-the tallis under Cloak. Rerun after every CK3 patch.
+the tallis under Cloak. Also adds the Hebrew letters to the props genes. Rerun after every CK3 patch.
 
-Each row is one vanilla file, so the mod ships copies with our entries added. The hats are also
-added to vanilla's headgear gene, another copy. That gene cannot live in a
+Each row is one vanilla file, so the mod ships copies with our entries added. The items also have to be
+in vanilla's own genes, two more copies, for the colour picker to reach them. Those genes cannot live in a
 file of our own: a second gene with the same name replaces the first. A gene with a name of our own
 does load, but the game never tinted the hats while they were in one.
 """
@@ -11,8 +11,6 @@ MOD = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/..') + '/'
 GAME = 'E:/Program Files (x86)/Steam/steamapps/common/Crusader Kings III/game/'
 HATS = {'plain': 'Oil-Can Hat', 'soft': 'Soft Pointed Cap', 'knob': 'Knobbed Hat'}
 ACC = 'm_headgear_kehillah_pointed_hat_'
-TALLIS = {'black': 'Black Stripes', 'blue': 'Dark Blue Stripes', 'pale_blue': 'Pale Blue Stripes', 'dark_band': 'Dark Neckband'}
-TEFILLIN = {'cap_linen': 'Linen Cap', 'cap_brown': 'Brown Cap', 'cap_dark': 'Dark Cap', 'bare': 'Bareheaded'}
 MEN = '''		is_valid_custom = {
 			trigger_if = {
 				limit = { exists = root }
@@ -23,27 +21,23 @@ MEN = '''		is_valid_custom = {
 		}
 '''
 
-def entry(name, *parts):
-    """One choice made of several genes. These items have painted colours, so the colour picker skips them."""
-    lines = ''.join(f'\t\t\taccessory = {{ mode = add gene = {g} template = {t} {v} }}\n' for g, t, v in parts)
-    return f'\t{name} = {{\n\t\tdna_modifiers = {{\n{lines}\t\t}}\n{MEN}\t\tweight = {{ base = 0 }}\n\t}}\n'
-
 def copy(rel, change):
     raw = open(GAME + rel, 'rb').read(); nl = '\r\n' if b'\r\n' in raw else '\n'
     s = change(raw.decode('utf-8-sig').replace('\r\n', '\n'))
     open(MOD + rel, 'wb').write(b'\xef\xbb\xbf' + s.replace('\n', nl).encode())
 
-def gene(s):
-    start = s.index('\n\t\theadgear = {') + 1; depth = 0
+def add(s, gene, items):
+    """Add templates of one accessory each at the end of a vanilla gene. Our modifiers give them only to men where that matters."""
+    start = s.index(f'\n\t\t{gene} = {{') + 1; depth = 0
     for m in re.finditer(r'#[^\n]*|[{}]', s[start:]):
         depth += {'{': 1, '}': -1}.get(m[0], 0)
         if m[0] == '}' and depth == 0: end = start + m.start(); break
     index = max(int(x) for x in re.findall(r'\bindex\s*=\s*(\d+)', s[start:end])) + 1
-    new = '\n\t\t\t# Jewish Communities: pointed hats (scripts/kehillah_build_barbershop.py). Only men are given them.\n'
-    for i, h in enumerate(HATS): new += f'''			kehillah_pointed_hat_{h} = {{
+    new = '\n\t\t\t# Jewish Communities (scripts/kehillah_build_barbershop.py)\n'
+    for i, (name, accessory) in enumerate(items.items()): new += f'''			{name} = {{
 				index = {index + i}
 				male = {{
-					1 = {ACC}{h}
+					1 = {accessory}
 				}}
 				female = male
 				boy = male
@@ -53,27 +47,40 @@ def gene(s):
     end = s.rindex('\n', 0, end) + 1                         # start of the closing line
     return s[:end] + new + '\t\t\t# Jewish Communities: end\n' + s[end:]
 
+TEF = 'm_headgear_kehillah_tefillin_01_'
+def headgear_genes(s): return add(s, 'headgear', {**{'kehillah_pointed_hat_' + h: ACC + h for h in HATS}, 'kehillah_tefillin_cap': TEF + 'cap', 'kehillah_tefillin_bare': TEF + 'bare'})
+def misc_genes(s):
+    s = add(s, 'cloaks', {'kehillah_tallis': 'm_cloaks_kehillah_tallis_01'})
+    s = add(s, 'props_left', {'kehillah_hebrew_letter': 'kehillah_hebrew_letter'})
+    return add(s, 'props_right', {'kehillah_hebrew_letter_east': 'kehillah_hebrew_letter_east'})
+
 def insert(s, gene, none, new):
     old = f'\tadd_accessory_modifiers = {{\n\t\tgene = {gene}\n\t\ttemplate = {none}\n\t}}\n'
     assert s.count(old) == 1, f'vanilla changed its {none} entry: check this script'
     return s.replace(old, old + '\n\t# Jewish Communities (scripts/kehillah_build_barbershop.py)\n' + new + '\t# Jewish Communities: end\n')
 
+def choice(gene, template): return f'\tadd_accessory_modifiers = {{\n\t\tgene = {gene}\n\t\ttemplate = {template}\n{MEN}\t}}\n'
+
 def headwear(s):
-    new = ''.join(f'\tadd_accessory_modifiers = {{\n\t\tgene = headgear\n\t\ttemplate = kehillah_pointed_hat_{h}\n{MEN}\t}}\n' for h in HATS)
-    for k in TEFILLIN: new += entry('kehillah_tefillin_' + k, ('headgear', 'no_headgear', 'value = 0'),
-        ('kehillah_tefillin_head', 'tefillin_head_' + k[:4].rstrip('_'), 'accessory = m_headgear_kehillah_tefillin_01_' + k),
-        ('kehillah_tefillin_body', 'tefillin_body', 'accessory = m_headgear_kehillah_tefillin_01_body'))
+    new = ''.join(choice('headgear', 'kehillah_pointed_hat_' + h) for h in HATS)
+    for k in ('cap', 'bare'): new += f'''	kehillah_tefillin_{k} = {{
+		dna_modifiers = {{
+			accessory = {{ mode = add gene = headgear template = kehillah_tefillin_{k} accessory = {TEF}{k} }}
+			accessory = {{ mode = add gene = kehillah_tefillin_body template = tefillin_body accessory = {TEF}body }}
+		}}
+{MEN}		weight = {{ base = 0 }}
+	}}
+'''
     return insert(s, 'headgear', 'no_headgear', new)
 
-def cloaks(s):
-    return insert(s, 'cloaks', 'no_cloak', ''.join(entry('kehillah_tallis_' + k, ('cloaks', 'no_cloak', 'value = 0'),
-        ('kehillah_tallis', 'tallis_shoulders', 'accessory = m_cloaks_kehillah_tallis_01_' + k)) for k in TALLIS))
+def cloaks(s): return insert(s, 'cloaks', 'no_cloak', choice('cloaks', 'kehillah_tallis'))
 
-copy('common/genes/06_genes_special_accessories_headgear.txt', gene)
+copy('common/genes/06_genes_special_accessories_headgear.txt', headgear_genes)
+copy('common/genes/07_genes_special_accessories_misc.txt', misc_genes)
 copy('gfx/portraits/portrait_modifiers/00_custom_headgear.txt', headwear)
 copy('gfx/portraits/portrait_modifiers/00_custom_cloaks.txt', cloaks)
 f = MOD + 'localization/english/kehillah_portrait_modifiers_l_english.yml'
 L = [f' PORTRAIT_MODIFIER_custom_headgear_{ACC}{h}: "{n}"' for h, n in HATS.items()]
-L += [f' PORTRAIT_MODIFIER_custom_headgear_kehillah_tefillin_{k}: "Tefillin, {n}"' for k, n in TEFILLIN.items()]
-L += [f' PORTRAIT_MODIFIER_custom_cloaks_kehillah_tallis_{k}: "Tallis, {n}"' for k, n in TALLIS.items()]
+L += [' PORTRAIT_MODIFIER_custom_headgear_kehillah_tefillin_cap: "Tefillin with Kippah"', ' PORTRAIT_MODIFIER_custom_headgear_kehillah_tefillin_bare: "Tefillin, Bareheaded"',
+      ' PORTRAIT_MODIFIER_custom_cloaks_m_cloaks_kehillah_tallis_01: "Tallis"']
 open(f, 'w', encoding='utf-8-sig', newline='\n').write('l_english:\n# Generated by scripts/kehillah_build_barbershop.py\n' + '\n'.join(L) + '\n')
