@@ -10,13 +10,13 @@ a guest is offered four intents.
 ## What changed
 
 - **Who judges.** The convener always argues seat 1 and is now also recorded as Av Beit Din. A convener without
-  qualification sits "by his kavod and learning" at **-10** argument chance. Co-judges must be **qualified by
+  qualification sits "by his kavod and learning" at **-5** argument chance. Co-judges must be **qualified by
   rite**: ordained (Rabbanite), Learning 12 (Karaite), the `kohen` trait (Samaritan), Learning 12 (any other rite,
   groundwork). The community's own Dayyan is seated first, then fellow leaders, then a qualified player, then by
   judicial Learning.
 - **Short bench.** If too few qualified judges come, the court looks in this order: qualified household members at
   the Quarter (summoned, no travel), then learned laymen among the attendees, then learned laymen of the household,
-  all laymen at -10. If no court of three can be seated, the session ends with "No Court of Three", which refunds
+  all laymen at -5. If no court of three can be seated, the session ends with "No Court of Three", which refunds
   the Piety. **The cooldown is not lifted**: CK3 has no effect for that.
 - **Semicha by judging is retired**; semicha is now sought from the benches.
 - **Guests choose an intent:** Follow the Docket (default), Study in the Library, Make Friends, Seek Semicha
@@ -36,8 +36,8 @@ a guest is offered four intents.
 1. **Planner text.** Open the Bet Din planner as a non-rabbi leader whose Dayyan is ordained. The "requires a
    rabbi" line reads "The community has a rabbi of its own…" and passes.
 2. **Parnas presiding.** Convene as that non-rabbi leader. At the opening, "A Seat by Kavod" fires. On the first
-   argument screen, the option tooltip shows "Seated without ordination: -10 chance", and the displayed
-   percentages are 10 lower than an ordained leader's would be.
+   argument screen, the option tooltip shows "Seated without ordination: -5 chance", and the displayed
+   percentages are 5 lower than an ordained leader's would be.
 3. **Dayyan seated.** In the same sitting, the Dayyan holds a co-judge seat (the probe shows JUDGE2 or JUDGE3), even
    if visiting leaders came.
 4. **Credit.** After a good ruling, the XP and citation credit go to the convener (seat 1), not to the Dayyan.
@@ -45,7 +45,7 @@ a guest is offered four intents.
    Seated" with the benches text (play as a guest, or read the probe).
 6. **Lay fallback.** Make the only qualified candidates unavailable (console: remove the Rabbi trait from nearby
    leaders' Dayyanim, or convene with only learned unordained courtiers). The court seats laymen; the probe shows
-   `JUDGE2 is LAY`. A lay co-judge's argument chance is 10 lower.
+   `JUDGE2 is LAY`. A lay co-judge's argument chance is 5 lower.
 7. **No court.** Make even laymen unavailable. "No Court of Three" fires, the Piety comes back, and no case
    is drawn.
 8. **Guest description.** As a guest (accept an AI community's invitation), look at the activity's guest text
