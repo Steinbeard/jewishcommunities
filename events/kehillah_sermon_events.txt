@@ -72,6 +72,18 @@ kehillah_sermon.0001 = {
 			}
 			desc = kehillah_sermon.0001.desc
 		}
+		# A line for each subject on offer: what it does, and the learning that serves it (Daniel).
+		first_valid = {
+			triggered_desc = { trigger = { has_variable = kehillah_sermon_plain_words } desc = kehillah_sermon_line_portion_plain }
+			desc = kehillah_sermon_line_portion
+		}
+		first_valid = {
+			triggered_desc = { trigger = { has_variable = kehillah_sermon_in_trouble } desc = kehillah_sermon_line_comfort_trouble }
+			desc = kehillah_sermon_line_comfort
+		}
+		desc = kehillah_sermon_line_tzedakah
+		triggered_desc = { trigger = { exists = scope:kehillah_sermon_host } desc = kehillah_sermon_line_peace }
+		triggered_desc = { trigger = { exists = var:kehillah_sermon_lv_hidden var:kehillah_sermon_lv_hidden > 0 } desc = kehillah_sermon_line_hidden }
 	}
 	theme = learning
 	left_portrait = {
@@ -143,7 +155,14 @@ kehillah_sermon.0001 = {
 kehillah_sermon.0010 = {
 	type = character_event
 	title = kehillah_sermon.0010.t
-	desc = kehillah_sermon.0010.desc
+	desc = {
+		desc = kehillah_sermon.0010.desc
+		first_valid = {
+			triggered_desc = { trigger = { has_variable = kehillah_sermon_plain_words } desc = kehillah_sermon_line_guest_plain }
+			desc = kehillah_sermon_line_guest
+		}
+		desc = kehillah_sermon_line_appeal
+	}
 	theme = learning
 	left_portrait = {
 		character = root
@@ -243,38 +262,7 @@ kehillah_sermon.0007 = {
 		}
 	}
 	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_opening_self
-			}
-			desc = kehillah_sermon_opening_other
-		}
 		desc = kehillah_sermon_thrust
-		# The books quoted, by whoever preached.
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_two_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 }
-				desc = kehillah_sermon_quotes_two_other
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_one_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon_quotes_one_other
-			}
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_none_self
-			}
-			desc = kehillah_sermon_quotes_none_other
-		}
 		first_valid = {
 			triggered_desc = {
 				trigger = { var:kehillah_sermon_result ?= flag:moved var:kehillah_sermon_preacher ?= root }
@@ -300,6 +288,12 @@ kehillah_sermon.0007 = {
 		}
 	}
 	theme = learning
+	# The books quoted, each with the library's card on hover (2026-12-23, Daniel).
+	widget = {
+		is_shown = { has_variable = kehillah_sermon_cited_1 }
+		gui = "event_window_widget_kehillah_sermon_books"
+		container = "custom_widgets_container"
+	}
 	left_portrait = {
 		character = var:kehillah_sermon_preacher
 		triggered_animation = {
@@ -310,7 +304,10 @@ kehillah_sermon.0007 = {
 	}
 	trigger = { exists = var:kehillah_sermon_result exists = var:kehillah_sermon_preacher }
 
-	immediate = { kehillah_sermon_outcome_effect = yes }
+	immediate = {
+		kehillah_sermon_outcome_effect = yes
+		hidden_effect = { kehillah_sermon_book_cards_effect = yes }
+	}
 	after = { kehillah_sermon_clear_effect = yes }
 
 	option = {
@@ -322,7 +319,14 @@ kehillah_sermon.0007 = {
 		trigger = { var:kehillah_sermon_result ?= flag:listens }
 	}
 	option = {
-		name = kehillah_sermon.0007.flat
+		name = {
+			text = kehillah_sermon.0007.flat
+			trigger = { var:kehillah_sermon_preacher ?= root }
+		}
+		name = {
+			text = kehillah_sermon.0007.flat_other
+			trigger = { NOT = { var:kehillah_sermon_preacher ?= root } }
+		}
 		trigger = { var:kehillah_sermon_result ?= flag:flat }
 	}
 }
@@ -358,38 +362,7 @@ kehillah_sermon.0020 = {
 	type = character_event
 	title = kehillah_sermon.0020.t
 	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_opening_self
-			}
-			desc = kehillah_sermon_opening_other
-		}
 		desc = kehillah_sermon_thrust
-		# The books quoted, by whoever preached.
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_two_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 }
-				desc = kehillah_sermon_quotes_two_other
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_one_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon_quotes_one_other
-			}
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_none_self
-			}
-			desc = kehillah_sermon_quotes_none_other
-		}
 		desc = kehillah_sermon.0020.desc
 		first_valid = {
 			triggered_desc = {
@@ -405,6 +378,12 @@ kehillah_sermon.0020 = {
 		desc = kehillah_sermon.0020.desc_end
 	}
 	theme = learning
+	# The books quoted, each with the library's card on hover (2026-12-23, Daniel).
+	widget = {
+		is_shown = { has_variable = kehillah_sermon_cited_1 }
+		gui = "event_window_widget_kehillah_sermon_books"
+		container = "custom_widgets_container"
+	}
 	left_portrait = {
 		character = scope:kh_quarrel_first
 		animation = disapproval
@@ -422,7 +401,10 @@ kehillah_sermon.0020 = {
 		exists = scope:kh_quarrel_second
 	}
 
-	immediate = { kehillah_sermon_outcome_effect = yes }
+	immediate = {
+		kehillah_sermon_outcome_effect = yes
+		hidden_effect = { kehillah_sermon_book_cards_effect = yes }
+	}
 	after = { kehillah_sermon_clear_effect = yes }
 
 	# Sit with them and hear each out.
@@ -450,41 +432,16 @@ kehillah_sermon.0021 = {
 	type = character_event
 	title = kehillah_sermon.0021.t
 	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_opening_self
-			}
-			desc = kehillah_sermon_opening_other
-		}
 		desc = kehillah_sermon_thrust
-		# The books quoted, by whoever preached.
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_two_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 }
-				desc = kehillah_sermon_quotes_two_other
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_one_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon_quotes_one_other
-			}
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_none_self
-			}
-			desc = kehillah_sermon_quotes_none_other
-		}
 		desc = kehillah_sermon.0021.desc
 	}
 	theme = learning
+	# The books quoted, each with the library's card on hover (2026-12-23, Daniel).
+	widget = {
+		is_shown = { has_variable = kehillah_sermon_cited_1 }
+		gui = "event_window_widget_kehillah_sermon_books"
+		container = "custom_widgets_container"
+	}
 	left_portrait = {
 		character = var:kehillah_sermon_preacher
 		animation = personality_compassionate
@@ -500,7 +457,10 @@ kehillah_sermon.0021 = {
 		exists = scope:kh_sermon_giver
 	}
 
-	immediate = { kehillah_sermon_outcome_effect = yes }
+	immediate = {
+		kehillah_sermon_outcome_effect = yes
+		hidden_effect = { kehillah_sermon_book_cards_effect = yes }
+	}
 	after = { kehillah_sermon_clear_effect = yes }
 
 	# Take the pledge gladly, and write it in the hekdesh book.
@@ -530,41 +490,16 @@ kehillah_sermon.0022 = {
 	type = character_event
 	title = kehillah_sermon.0022.t
 	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_opening_self
-			}
-			desc = kehillah_sermon_opening_other
-		}
 		desc = kehillah_sermon_thrust
-		# The books quoted, by whoever preached.
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_two_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 }
-				desc = kehillah_sermon_quotes_two_other
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_one_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon_quotes_one_other
-			}
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_none_self
-			}
-			desc = kehillah_sermon_quotes_none_other
-		}
 		desc = kehillah_sermon.0022.desc
 	}
 	theme = diplomacy
+	# The books quoted, each with the library's card on hover (2026-12-23, Daniel).
+	widget = {
+		is_shown = { has_variable = kehillah_sermon_cited_1 }
+		gui = "event_window_widget_kehillah_sermon_books"
+		container = "custom_widgets_container"
+	}
 	left_portrait = {
 		character = var:kehillah_sermon_preacher
 		animation = personality_rational
@@ -581,7 +516,10 @@ kehillah_sermon.0022 = {
 		exists = scope:kh_sermon_steward
 	}
 
-	immediate = { kehillah_sermon_outcome_effect = yes }
+	immediate = {
+		kehillah_sermon_outcome_effect = yes
+		hidden_effect = { kehillah_sermon_book_cards_effect = yes }
+	}
 	after = { kehillah_sermon_clear_effect = yes }
 
 	# Go up to the hall and speak for the community.
@@ -624,41 +562,16 @@ kehillah_sermon.0023 = {
 	type = character_event
 	title = kehillah_sermon.0023.t
 	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_opening_self
-			}
-			desc = kehillah_sermon_opening_other
-		}
 		desc = kehillah_sermon_thrust
-		# The books quoted, by whoever preached.
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_two_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_2 }
-				desc = kehillah_sermon_quotes_two_other
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_one_self
-			}
-			triggered_desc = {
-				trigger = { exists = var:kehillah_sermon_cited_1 }
-				desc = kehillah_sermon_quotes_one_other
-			}
-			triggered_desc = {
-				trigger = { var:kehillah_sermon_preacher ?= root }
-				desc = kehillah_sermon_quotes_none_self
-			}
-			desc = kehillah_sermon_quotes_none_other
-		}
 		desc = kehillah_sermon.0023.desc
 	}
 	theme = faith
+	# The books quoted, each with the library's card on hover (2026-12-23, Daniel).
+	widget = {
+		is_shown = { has_variable = kehillah_sermon_cited_1 }
+		gui = "event_window_widget_kehillah_sermon_books"
+		container = "custom_widgets_container"
+	}
 	left_portrait = {
 		character = var:kehillah_sermon_preacher
 		animation = sadness
@@ -675,7 +588,10 @@ kehillah_sermon.0023 = {
 		exists = scope:kh_sermon_mourned
 	}
 
-	immediate = { kehillah_sermon_outcome_effect = yes }
+	immediate = {
+		kehillah_sermon_outcome_effect = yes
+		hidden_effect = { kehillah_sermon_book_cards_effect = yes }
+	}
 	after = { kehillah_sermon_clear_effect = yes }
 
 	# Sit with her, and say nothing for a while.

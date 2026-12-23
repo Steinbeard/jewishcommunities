@@ -130,6 +130,9 @@ points last 25 years. That is too long, though it does not explain the 126 in th
 
 ## 5. The books that are quoted
 
+**2026-12-23 (Daniel):** the books left the prose. They are listed under the text, and each shows the library's own card on
+hover, with your depth in it. The three sentences below are no longer used.
+
 The game picks up to two books the preacher has read that suit the subject: the best established one, and the newest that
 is not yet established. This is today's search, without the question. The result names them, with links:
 

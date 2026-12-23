@@ -29,6 +29,10 @@ three variables, so they cannot disagree.
   falls flat", as an addition to that chance.
 - **The one who stayed behind** is always a widow of the leader's court, and the steward is the lord's own. When there is no
   such person, the plain result shows.
+- **The books quoted are rows under the text** (2026-12-23, Daniel), drawn by
+  `gui/event_window_widgets/event_window_widget_kehillah_sermon_books.gui` with the library's card on hover, as in the Sofer's
+  Proposal. A link in the prose can only show text. The card shows the player's own depth, even when the Dayyan preached.
+- **The subject event has a line for each subject** (2026-12-23, Daniel): what it does, and the learning that serves it.
 - **The stress of a flat sermon is told in words** in the subject options (2026-12-23, Daniel): shown as a real effect, it put the
   stress icon on every subject. The preacher still takes the 15 stress, and the result event shows it.
 

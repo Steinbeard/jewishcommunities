@@ -12,7 +12,9 @@ Use a save you can throw away, as a Kehillah leader. The least certain checks co
 3. **Starting learning.** Run `event kehillah_sermon_debug.1` on a few leaders and note the levels. This decides the tuning.
 4. **The subject tooltips.** Hover over each option. Three outcomes, with chances that add up to 100, the groups of readings, the
    traits and the rewards. No blank names. `error.log` must not grow while hovering.
-5. **The result.** The text names the books quoted, with a card on hover, and the title matches the outcome.
+5. **The result.** The books quoted stand under the text, each with the library's card and your depth on hover, and the title
+   matches the outcome. Before the subject is chosen, each subject has its own line, and no option shows a stress icon
+   (comfort in a time of trouble may show stress lost).
 6. **They are moved.** Start with `event kehillah_sermon_debug.2`, and with the subject event open run
    `event kehillah_sermon_debug.4`. Then choose:
    - Comfort: two courtiers who quarreled; in a time of trouble, a widow
