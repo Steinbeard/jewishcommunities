@@ -1,4 +1,4 @@
-**Status:** proposal, 2026-12-22, third version of the day, after Daniel's review. Nothing here is built. It would replace
+**Status:** proposal, 2026-12-22, revised three times that day after Daniel's reviews. Nothing here is built. It would replace
 [rulings, sermons and gates](2026-11-11-rulings-sermons-and-gates.md) section 3 and
 [citations and sermons read depth](2026-12-20-citations-and-sermons-read-depth.md) section 2. It would also **reverse two
 rules** in the [ways of reading addendum](2026-12-20-ways-of-reading-addendum.md), sections 5 and 12: that only Midrash
@@ -29,15 +29,14 @@ A traveling maggid has the same two events, with a guest sermon and an appeal fo
 
 ## 2. The subjects
 
-Each subject is helped by two groups of readings. The preacher uses whichever group he knows more deeply.
+Each subject is helped by up to three groups of readings. The preacher uses whichever group he knows more deeply.
 
 | Subject | Reward | Helped by | Offered |
 |---|---|---|---|
 | The weekly portion | Greatness | Plain Sense or Derash | always |
-| What neighbours owe one another | Stability | Derash or Philosophy | always |
+| Comfort | Stability; in a time of trouble, less stress too | Derash, Philosophy or Devotion | always |
 | Tzedakah | Prosperity | Derash or Devotion | always |
 | The peace of the city | the lord's respect and outlook | Plain Sense or Philosophy | with a lord over the community |
-| Comfort in a time of trouble | Stability, less stress | Devotion or Derash | in or just after a crisis |
 | Hidden things (new) | Piety, perhaps an inspiration | The Hidden | with at least one depth in that group |
 | Maggid: a guest sermon | Prestige | his deepest group, except The Hidden | maggid only |
 | Maggid: an appeal for alms | gold | Derash or Devotion | maggid only |
@@ -53,6 +52,11 @@ The groups are the ways of reading the mod already has, across all of Jewish lea
 | The Hidden | Sod | | Mysticism |
 
 Law (Pesak and Tradition) helps no sermon. It has the court.
+
+**Comfort** combines two of today's subjects, what neighbours owe one another and a time of trouble, which both paid
+Stability. In or just after a crisis it speaks to the trouble; otherwise it speaks to life among neighbours. Books that
+suited either subject suit it. Every Rabbanite starts with Midrash and Devotion open, so most Rabbanite preachers can
+learn to give it well.
 
 **Depth** is the preacher's deepest level in the group, on any core text. Scripture goes deepest, so it still matters most.
 
@@ -94,8 +98,8 @@ The base is 10, plus 4 for each depth, as built on 2026-12-21, but now read from
 
 | Subject | Listens | Moved |
 |---|---|---|
-| Portion, neighbours, tzedakah | base, to Greatness, Stability or Prosperity | three times the base |
-| Comfort | base Stability; 20 stress lifted from the community | three times the Stability; 40 stress lifted |
+| Portion, comfort, tzedakah | base, to Greatness, Stability or Prosperity | three times the base |
+| Comfort, in a time of trouble | also lifts 20 stress from the community | also lifts 40 stress |
 | Peace | the lord's respect at the base for 5 years; outlook +2 | the same respect for 10 years; outlook +4 |
 | Hidden things | Piety, 3 a point of base | three times that, and a 50% chance of an inspiration |
 | Guest sermon | Prestige, 3 a point of base | three times that |
@@ -138,13 +142,13 @@ The result is one short event: a line on what the sermon said, a line on the boo
 
 | Subject | Scene |
 |---|---|
-| Neighbours | the two who have quarreled |
+| Comfort | the two who have quarreled |
 | Tzedakah | the pledge at the door |
 | Peace | the lord's steward |
-| Comfort | the one who stayed behind |
+| Comfort, in a time of trouble | the one who stayed behind |
 | Portion, hidden things, and a maggid's sermons | none: one line and one button |
 
-- The merchant in the tzedakah scene and the widow in the comfort scene have no character behind them. Each becomes a real
+- The merchant in the tzedakah scene and the widow who stayed behind have no character behind them. Each becomes a real
   courtier, with a portrait and a name. If nobody fits any of the scenes, the plain result shows.
 - The steward now speaks to you the same day, so "two days later" goes.
 - When the Dayyan preaches, the text names the Dayyan instead of using "I", and the scenes still come to you.
@@ -157,7 +161,7 @@ The result is one short event: a line on what the sermon said, a line on the boo
 - Under each option: the group it draws on, your depth in it and the text that depth comes from, then the three outcomes
   with their chances, factors and rewards, in the format the court uses.
 
-There are three options in an ordinary year, and at most six.
+There are three options when nothing special applies, and at most five.
 
 ## 8. The AI
 
@@ -192,6 +196,7 @@ Each step ends with a clean xTiger run and a commit.
 - A Karaite is never told of Derash, and never hears the Sages quoted.
 - Hidden things appears with one depth of Sod or Mysticism, and not without.
 - The books named in the result are ones the preacher has read, and gain credit only if people listen or are moved.
+- Comfort lifts stress, and brings the scene of the one who stayed behind, only in a time of trouble.
 - Each scene shows real people, or does not appear.
 - A saved game with an old sermon half finished loads without errors.
 - `error.log` stays clean while hovering over every option.
