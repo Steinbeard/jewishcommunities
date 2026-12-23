@@ -219,7 +219,9 @@ widget = {
 				icon = {
 						parentanchor = center
 						size = { 70 70 }
-					texture = "gfx/interface/icons/artifact/artifact_chronicle.dds"
+						texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds"
+						framesize = { 128 128 }
+						frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_sefer_portrait_', FLAG ) ) )]"
 					alwaystransparent = yes
 				}
 			}

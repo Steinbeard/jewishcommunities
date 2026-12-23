@@ -1,5 +1,7 @@
 # Roadmap
 
+**Sefarim portraits 2026-12-23, Daniel's request.** Built in the shared worktree, xTiger baseline unchanged and 70px art checked, live rendering pending: 36 painted manuscript portraits mapped across 219 works, with dedicated Torah, Samaritan Torah, and Orit forms and stable variants for the other manuscript families. The study-scheme target, shared work cards, and individual book rows use the same art; shelf spines and book mechanics are unchanged. [Build record and checklist](docs/implementation/2026-12-23-sefer-portraits.md).
+
 **Taking communal money 2026-12-23, Daniel's request.** Built, not live-tested: Withdraw Gold (the arrow beside the Treasury) no longer asks a Kehillah leader for vanilla's 750 Prestige. It costs 250 Piety and a major Stability penalty instead. The amount, the two-year wait and every other government are vanilla. Override: `common/decisions/dlc_decisions/tgp/zz_kehillah_treasury_withdrawal_override.txt`. To check live: the arrow is lit with 150 in the Treasury, and the decision lists both losses.
 
 **Decision art and the Ben David icon 2026-12-23, Daniel's request.** Built, xTiger-clean, not live-tested: fifteen paintings, in a European and a MENA set, now illustrate 26 decisions, chosen by where the community lives. Ben David has a Lion of Judah icon. [Note and live checks](docs/implementation/2026-12-23-decision-art-prompts.md#built-2026-12-23).

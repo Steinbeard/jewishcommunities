@@ -4683,6 +4683,9 @@ if __name__ == "__main__":
     write_journey_custom_loc(order)
     write_study_custom_loc(order, works)
     write_shelf_values(order, works)
+    # Book portraits are visual metadata; keep them in step with new catalog works.
+    from kehillah_generate_sefer_portraits import write_portrait_values
+    write_portrait_values(order, works)
     write_shelf_effects(order, works)
     write_ledger_loc(order, works)
     write_language_files(order, works)
