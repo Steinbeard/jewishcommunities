@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** round 1 generated and reviewed 2026-12-23; **four images to redo, see [Round 2](#round-2-2026-12-23-more-variety)**; nothing wired yet. Follows the decision list split of the same date (see ROADMAP).
+**Status:** rounds 1 and 2 generated and reviewed 2026-12-23; **three European images to make, see [Round 3](#round-3-2026-12-23-two-regional-sets)**; nothing wired yet. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -146,3 +146,36 @@ Instructions for Codex:
 ### `kehillah_decision_settlers_v2`
 
 > Jewish families setting out from a walled town in 11th-century Central Europe on an overcast winter morning. Fresh snow covers the road and fields, and the light is pale and blue-white. In the upper left, a young woman in a mustard-yellow shawl walks in front, leading a shaggy grey pack horse and looking ahead with determination, her breath visible. Behind her a sledge loaded with bundles, a chest and two bright-cheeked children under a striped blanket is pushed by a broad, red-bearded man in a slate-blue coat. An older man beside it carries a cloth-wrapped scroll held close against his chest. A few more families follow, and one man turns to wave goodbye. Bare birches and dark pines, with small snowy roofs in the distance. The right side opens onto empty white fields.
+
+## Round 3, 2026-12-23: two regional sets
+
+Daniel's decision: a **European** and a **MENA** version, chosen by where the community lives. Spain counts as MENA for now. No separate Sephardi set. Three European scenes are redone so that set is not all brown and gold.
+
+| Scene | European set | MENA set |
+|---|---|---|
+| Sermon | `sermon` | `sermon` |
+| Bet Din | `bet_din` | `bet_din_v2` |
+| Tzedakah | **`tzedakah_europe`, new** | `tzedakah` |
+| Study hall | **`study_hall_europe`, new** | `study_hall_v2` |
+| Scribe | **`scribe_europe`, new** | `scribe_v2` |
+| Settlers | `settlers_v2` | `settlers` |
+| Quarter at dusk | `quarter_dusk` | `quarter_dusk` |
+| Jerusalem | `jerusalem` | `jerusalem` |
+
+Names are short for `kehillah_decision_<name>.png`.
+
+Instructions for Codex: generate only the three images below, from scratch, with the **Round 2 style block** and the Round 2 rules. Save each as `scripts/decision_art_sources/kehillah_decision_<name>_raw.png` and the 1100x440 `kehillah_decision_<name>.png`. Then replace `contact_sheet.png` with two columns, the European set and the MENA set, in the table's order. Do not convert, wire or commit anything.
+
+Add to the avoid list for these three: diamond-paned glass windows, clotheslines, rows of matching book spines. Windows are small openings with wooden shutters.
+
+### `kehillah_decision_tzedakah_europe`
+
+> A spring morning on market day in an 11th-century Rhineland town. In the upper left, a sturdy, cheerful woman of about fifty in a leaf-green dress and white veil leans out over the lower half of a split door and presses a small pouch into the hands of a young widow in faded violet, who carries a baby on her hip. The two hands meet near the center of the frame, high enough to be easily seen. Beside them a lanky, beardless youth in cornflower blue holds a basket of round loaves and eggs and looks away out of tact. Whitewashed timber houses with thatched roofs, a blossoming apple tree and a clear pale blue sky. Fresh, bright daylight with soft shadows. On the right the street opens toward distant market stalls.
+
+### `kehillah_decision_study_hall_europe`
+
+> A Jewish house of study in the 11th-century Rhineland on a rainy afternoon. The room is whitewashed, and cool blue-grey daylight comes through an open shuttered window on the left, with rain falling outside. In the upper left, a broad, red-haired teacher in moss green stands with both hands on a long pale wooden table, laughing at an argument he is losing; across from him a thin, fair-haired student in sky blue has climbed halfway onto the bench to point at a large open handwritten book. Around them sit a grey-bearded man in ochre with his arms folded, a dark-haired boy in rust orange chewing his thumb, and two young men in undyed wool sharing one book. Wet cloaks in different colors hang from pegs. The pages show only soft, unreadable rows of ink. No lamps or candles are lit.
+
+### `kehillah_decision_scribe_europe`
+
+> A Jewish author and winegrower at work in 11th-century Champagne on a clear autumn morning. In the upper left, a stocky man of about forty-five with a short chestnut beard, a plain grey cap and a deep blue tunic sits at a sloped writing desk in front of a wide open window, a quill in one hand and the other hand holding a parchment sheet flat. He looks up from the page, half smiling, as if the right word has just come. Outside, rows of yellow and copper vines run down to a small town under a crisp blue sky. On the sill are an ink horn, a bunch of dark grapes and a small knife. Beside him, a wooden rack holds two rolled parchments. The sheet has faint horizontal ruled lines and soft, unreadable rows of ink. Clean, cool sunlight; pale plaster walls.
