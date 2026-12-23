@@ -29,13 +29,13 @@ class OneVisit(unittest.TestCase):
         self.assertIn('kehillah_book_visit_cooldown', act)
 
     def test_option_art_exists(self):
-        for name in ('kehillah_visit_term', 'kehillah_visit_book'):
+        for name in ('kehillah_visit_term', 'kehillah_visit_book', 'kehillah_visit_master'):
             self.assertTrue((ROOT / 'gfx/interface/illustrations/activity_types' / (name + '.dds')).exists())
             self.assertTrue((ROOT / 'gfx/interface/icons/activity_types' / (name + '_icon.dds')).exists())
 
     def test_map_preview_is_specific_to_the_purpose(self):
         description = block(source(ACT), '\tprovince_description')
-        for label in ('term', 'knowledge'):
+        for label in ('term', 'knowledge', 'master'):
             self.assertIn('kehillah_visit_pin_' + label, description)
         preview = source('common/scripted_guis/kehillah_yeshiva_visit_preview_gui.txt')
         for label in ('teacher', 'planned_work', 'two_works'):
@@ -54,6 +54,20 @@ class OneVisit(unittest.TestCase):
         arrival = block(source('events/kehillah_learn_torah_journey_events.txt'), 'kehillah_learn_torah_journey.0001')
         self.assertIn('kehillah_visit_find_new_teacher_effect = { READER = root }', arrival)
         self.assertIn('STUDENT = root TEACHER = scope:kehillah_visit_arrival_teacher', arrival)
+
+    def test_learning_from_a_master(self):
+        act = source(ACT)
+        self.assertIn('kehillah_visit_master_location_trigger = yes', act)
+        self.assertIn('trigger_event = kehillah_learn_torah_journey.0040', act)
+        events = source('events/kehillah_learn_torah_journey_events.txt')
+        meeting = block(events, 'kehillah_learn_torah_journey.0041')
+        self.assertIn('STUDENT = root TEACHER = scope:kehillah_visit_master_teacher', meeting)
+        self.assertIn('kehillah_journey_study_planned_work_effect = yes', meeting)
+        lesson = block(source('common/scripted_effects/kehillah_library_journey_effects.txt'), 'kehillah_visit_master_lesson_effect')
+        self.assertIn('kehillah_reading_read.0003', lesson)
+        leave = block(source('common/scripted_effects/kehillah_study_agent_effects.txt'), 'kehillah_visit_leave_effect')
+        for var in ('kehillah_visit_master', 'kehillah_visit_master_reading', 'kehillah_visit_master_taught'):
+            self.assertIn('remove_variable = ' + var + '\n', leave)
 
     def test_one_decision_opens_the_planner(self):
         dec = source('common/decisions/kehillah_yeshiva_decisions.txt')

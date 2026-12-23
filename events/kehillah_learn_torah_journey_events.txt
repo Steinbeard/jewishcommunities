@@ -160,6 +160,15 @@ kehillah_learn_torah_journey.0001 = {
 				save_scope_as = kehillah_journey_destination_title
 			}
 		}
+		# 2026-12-22: the house visited, for a book begun by hand
+		# (kehillah_visit_teacher_unseated_trigger).
+		if = {
+			limit = {
+				exists = scope:kehillah_journey_destination_title
+				involved_activity ?= { NOT = { has_variable = kehillah_journey_title } }
+			}
+			involved_activity = { set_variable = { name = kehillah_journey_title value = scope:kehillah_journey_destination_title } }
+		}
 		if = {
 			limit = { exists = scope:kehillah_journey_destination_title.holder }
 			scope:kehillah_journey_destination_title.holder = {
@@ -986,7 +995,7 @@ kehillah_learn_torah_journey.0032 = {
 			limit = {
 				exists = involved_activity.var:kehillah_journey_title
 				var:kehillah_study_library ?= involved_activity.var:kehillah_journey_title
-				involved_activity = { has_activity_option = { category = special_type option = kehillah_visit_book } }
+				involved_activity = { kehillah_visit_book_or_master_trigger = yes }
 			}
 			set_variable = { name = kehillah_visit_library value = var:kehillah_study_library }
 			if = {
@@ -1037,5 +1046,100 @@ kehillah_learn_torah_journey.0033 = {
 	}
 	option = {
 		name = kehillah_learn_torah_journey.0033.b
+	}
+}
+
+# ---------------------------------------------------------------------
+# LEARN FROM A MASTER -- 2026-12-22 (Daniel). .0040 finds the master and his
+# book on arrival; .0041 is the meeting. With no master left (he died, or
+# set out), the visit goes on as a book visit (.0001).
+# ---------------------------------------------------------------------
+kehillah_learn_torah_journey.0040 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		kehillah_visit_save_house_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_journey_destination_title.holder }
+			involved_activity ?= { set_variable = { name = kehillah_journey_title value = scope:kehillah_journey_destination_title } }
+			scope:kehillah_journey_destination_title.holder = {
+				kehillah_visit_find_teacher_effect = {
+					READER = scope:kehillah_visit_pupil
+					ELIGIBLE = kehillah_visit_master_trigger
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_visit_arrival_teacher }
+			scope:kehillah_visit_arrival_teacher = { save_scope_as = kehillah_visit_master_teacher }
+			kehillah_visit_master_weigh_effect = yes
+			kehillah_visit_master_pick_book_effect = yes
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_visit_master_teacher
+				exists = scope:kehillah_journey_planned_work
+				has_variable = kehillah_visit_master_reading
+			}
+			set_variable = { name = kehillah_journey_work_loc value = scope:kehillah_journey_planned_work }
+			trigger_event = kehillah_learn_torah_journey.0041
+		}
+		else = { trigger_event = kehillah_learn_torah_journey.0001 }
+	}
+}
+
+kehillah_learn_torah_journey.0041 = {
+	type = character_event
+	title = kehillah_learn_torah_journey.0041.t
+	desc = kehillah_learn_torah_journey.0041.desc
+	theme = learning
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kehillah_visit_master_teacher
+		animation = personality_rational
+	}
+
+	option = {
+		name = kehillah_learn_torah_journey.0041.a
+		set_variable = { name = kehillah_learn_torah_journey_chaining value = 1 }
+		if = {
+			limit = { NOT = { has_relation_kehillah_rebbe = scope:kehillah_visit_master_teacher } }
+			custom_tooltip = kehillah_learn_torah_journey.0041.teacher_tt
+		}
+		hidden_effect = {
+			set_variable = { name = kehillah_visit_master value = scope:kehillah_visit_master_teacher }
+			kehillah_depth_bind_teacher_effect = { STUDENT = root TEACHER = scope:kehillah_visit_master_teacher REASON = kehillah_relation_reason_visit }
+		}
+		kehillah_journey_study_planned_work_effect = yes
+		custom_tooltip = kehillah_learn_torah_journey.0041.lesson_tt
+	}
+
+	# The shelves instead.
+	option = {
+		name = kehillah_learn_torah_journey.0041.b
+		custom_tooltip = kehillah_study_torah.0001.other_book_tt
+		set_variable = { name = kehillah_learn_torah_journey_chaining value = 1 }
+		hidden_effect = { clear_saved_scope = kehillah_journey_planned_work trigger_event = kehillah_learn_torah_journey.0001 }
+	}
+
+	option = {
+		name = kehillah_learn_torah_journey.0001.d
+		custom_tooltip = kehillah_learn_torah_journey.0001.d.tt
+	}
+
+	after = {
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_learn_torah_journey_chaining }
+				exists = involved_activity
+			}
+			involved_activity = { progress_activity_phase_after = { days = 1 } }
+		}
+		remove_variable = kehillah_learn_torah_journey_chaining
 	}
 }

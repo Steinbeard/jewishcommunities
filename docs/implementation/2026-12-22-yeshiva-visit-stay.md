@@ -23,10 +23,29 @@
 A home book whose course ended on the visit now has its course started again on the return, at the
 place it was left; before, that place was lost.
 
+## Learn from a Master (added the same evening, Daniel: "Build it")
+
+A third purpose, the special option `kehillah_visit_master`, beside Study for Semicha and Study Books
+(renamed from Seek Knowledge). It is an option and not an intent because the planner's
+`is_location_valid` can read the option but not the intent, so only an option can choose the pins.
+
+- **Destinations:** a community or temple house with a book and a teacher who has mastered some book
+  by a reading the visitor does not know (`kehillah_visit_master_trigger`). A yeshiva is not needed.
+  Pins rank by his Learning and the readings he could open, less distance.
+- **Arrival** (`.0040`, `.0041`): he takes the visitor on, within the usual three teachers, and sets a
+  book: one he mastered by that reading if the library has it, else one new to the visitor.
+- **The lesson:** the first course finished well there brings `kehillah_reading_read.0003` with his
+  deepest reading the visitor lacks, whatever the three-year wait between lessons. Once a visit. A
+  failed course can be tried again.
+- **Shared with Study Books:** the cost, the one-year wait, the length of the stay and the two-course
+  nudge. With no such teacher left on arrival, it goes on as a book visit.
+- **Also fixed:** a book begun by hand seated the local teacher only when the visit had been planned
+  from the Library. Any visit now records its house.
+
+Customs are left out: a character has no way yet to learn them from a person.
+
 ## Not done
 
-- **"Learn from a master"** as a third purpose beside the term and the book visit: proposed to Daniel
-  2026-12-22, awaiting his answer.
 - **A term** begun while reading a book the yeshiva lacks still drops that book within a month. Book
   visits keep it.
 - **Studying a home book while away** is not paused.
@@ -44,4 +63,6 @@ place it was left; before, that place was lost.
 5. **Start a book from the Library while there.** The local rav is seated a day later.
 6. **Finish two courses.** On the second, going home is first and staying on shows the stress.
 7. **Go home.** The chavruta sits down again, and any book left at home resumes at its place.
-8. **Watch a few months** for pulse actions in the activity window, with the right people in them.
+8. **Plan "Learn from a Master".** Only places whose rabbi can teach a new reading are pinned, and
+   each pin names it. On arrival he sets a book and is seated; finishing it well brings his lesson.
+9. **Watch a few months** for pulse actions in the activity window, with the right people in them.

@@ -590,3 +590,325 @@ kehillah_visit_teacher_expertise_tt_effect = {
 		custom_tooltip = kehillah_visit_pin_reading_mysticism
 	}
 }
+
+# =====================================================================
+# LEARN FROM A MASTER -- 2026-12-22 (Daniel). Scope of each: the visitor.
+# =====================================================================
+
+# Saves scope:kehillah_journey_destination_title, the house he has reached.
+kehillah_visit_save_house_effect = {
+	save_scope_as = kehillah_visit_pupil
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			NOT = { this = scope:kehillah_visit_pupil.primary_title }
+			holder ?= { domicile ?= { domicile_location = scope:kehillah_visit_pupil.location } }
+		}
+		save_scope_as = kehillah_journey_destination_title
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_journey_destination_title } }
+		random_in_global_list = {
+			variable = kehillah_libraries
+			limit = {
+				title_province = scope:kehillah_visit_pupil.location
+				kehillah_journey_landed_library_trigger = yes
+				NOT = { holder = scope:kehillah_visit_pupil }
+			}
+			save_scope_as = kehillah_journey_destination_title
+		}
+	}
+}
+
+# scope:kehillah_visit_master_teacher the master. Sets var:kehillah_visit_master_
+# reading to the id of his deepest reading the visitor lacks, as
+# kehillah_reading_teacher_offer_effect would choose; unset if none.
+kehillah_visit_master_weigh_effect = {
+	remove_variable = kehillah_visit_master_reading
+	set_variable = { name = kehillah_visit_master_best value = -1 }
+	if = {
+		limit = {
+			kehillah_reading_known_midrash_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_midrash_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_midrash > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_midrash }
+		set_variable = { name = kehillah_visit_master_reading value = 1 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_pshat_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_pshat_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_pshat > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_pshat }
+		set_variable = { name = kehillah_visit_master_reading value = 2 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_esoteric_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_esoteric_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_esoteric > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_esoteric }
+		set_variable = { name = kehillah_visit_master_reading value = 4 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_iyyun_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_iyyun_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_iyyun > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_iyyun }
+		set_variable = { name = kehillah_visit_master_reading value = 5 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_pesak_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_pesak_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_pesak > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_pesak }
+		set_variable = { name = kehillah_visit_master_reading value = 6 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_aggadah_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_aggadah_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_aggadah > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_aggadah }
+		set_variable = { name = kehillah_visit_master_reading value = 7 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_philosophy_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_philosophy_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_philosophy > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_philosophy }
+		set_variable = { name = kehillah_visit_master_reading value = 8 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_tradition_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_tradition_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_tradition > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_tradition }
+		set_variable = { name = kehillah_visit_master_reading value = 9 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_devotion_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_devotion_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_devotion > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_devotion }
+		set_variable = { name = kehillah_visit_master_reading value = 10 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_mysticism_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_mysticism_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_mysticism > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_mysticism }
+		set_variable = { name = kehillah_visit_master_reading value = 11 }
+	}
+	if = {
+		limit = {
+			kehillah_reading_known_remez_trigger = no
+			scope:kehillah_visit_master_teacher = { has_variable_list = kehillah_mastery_remez_works }
+			scope:kehillah_visit_master_teacher.kehillah_reading_strength_remez > var:kehillah_visit_master_best
+		}
+		set_variable = { name = kehillah_visit_master_best value = scope:kehillah_visit_master_teacher.kehillah_reading_strength_remez }
+		set_variable = { name = kehillah_visit_master_reading value = 12 }
+	}
+	remove_variable = kehillah_visit_master_best
+}
+
+# Saves scope:kehillah_journey_planned_work, the book the master sets: one he
+# has mastered by that reading, else any here the visitor has not, else any.
+kehillah_visit_master_pick_book_effect = {
+	save_scope_as = kehillah_visit_pupil
+	if = {
+		limit = { var:kehillah_visit_master_reading ?= 1 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_midrash_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 2 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_pshat_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 4 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_esoteric_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 5 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_iyyun_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 6 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_pesak_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 7 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_aggadah_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 8 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_philosophy_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 9 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_tradition_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 10 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_devotion_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 11 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_mysticism_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_visit_master_reading ?= 12 }
+		scope:kehillah_visit_master_teacher = {
+			random_in_list = {
+				variable = kehillah_mastery_remez_works
+				limit = {
+					scope:kehillah_journey_destination_title = { is_target_in_variable_list = { name = kehillah_library_works target = prev } }
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_journey_planned_work } }
+		scope:kehillah_journey_destination_title = {
+			random_in_list = {
+				variable = kehillah_library_works
+				limit = {
+					NOT = { scope:kehillah_visit_pupil = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } } }
+				}
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_journey_planned_work } }
+		scope:kehillah_journey_destination_title = {
+			random_in_list = {
+				variable = kehillah_library_works
+				save_scope_as = kehillah_journey_planned_work
+			}
+		}
+	}
+}
+
+# A course finished well under the master: he teaches the reading
+# (kehillah_reading_read.0003), whatever the usual wait between lessons.
+kehillah_visit_master_lesson_effect = {
+	var:kehillah_visit_master = { save_scope_as = kehillah_visit_master_teacher }
+	kehillah_visit_master_weigh_effect = yes
+	if = {
+		limit = { has_variable = kehillah_visit_master_reading }
+		set_variable = { name = kehillah_visit_master_taught value = yes }
+		set_variable = { name = kehillah_teach_offer_cd value = yes years = 3 }
+		set_variable = { name = kehillah_teach_offer value = var:kehillah_visit_master_reading }
+		set_variable = { name = kehillah_teach_teacher value = scope:kehillah_visit_master_teacher }
+		trigger_event = { id = kehillah_reading_read.0003 days = 1 }
+	}
+}

@@ -351,7 +351,7 @@ kehillah_on_book_visit_trigger = {
 	has_character_modifier = kehillah_visit_study_modifier
 	involved_activity ?= {
 		has_activity_type = activity_kehillah_learn_torah_journey
-		has_activity_option = { category = special_type option = kehillah_visit_book }
+		kehillah_visit_book_or_master_trigger = yes
 	}
 }
 
@@ -361,4 +361,138 @@ kehillah_visit_long_away_trigger = {
 	kehillah_on_book_visit_trigger = yes
 	has_variable = kehillah_visit_courses_read
 	var:kehillah_visit_courses_read >= kehillah_visit_courses_before_home
+}
+
+# =====================================================================
+# LEARN FROM A MASTER -- 2026-12-22 (Daniel), the visit's third purpose
+# (special option kehillah_visit_master): a place whose rav knows a
+# reading the visitor does not. docs/implementation/2026-12-22-yeshiva-
+# visit-stay.md.
+# =====================================================================
+
+# Scope: the activity. Either purpose that runs a course at the house.
+kehillah_visit_book_or_master_trigger = {
+	OR = {
+		has_activity_option = { category = special_type option = kehillah_visit_book }
+		has_activity_option = { category = special_type option = kehillah_visit_master }
+	}
+}
+
+# Scope: a possible teacher. Could he open to READER a reading he lacks?
+kehillah_visit_master_trigger = {
+	kehillah_visit_teacher_available_trigger = { READER = $READER$ }
+	OR = {
+		AND = {
+			has_variable_list = kehillah_mastery_midrash_works
+			$READER$ = { kehillah_reading_known_midrash_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_pshat_works
+			$READER$ = { kehillah_reading_known_pshat_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_esoteric_works
+			$READER$ = { kehillah_reading_known_esoteric_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_iyyun_works
+			$READER$ = { kehillah_reading_known_iyyun_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_pesak_works
+			$READER$ = { kehillah_reading_known_pesak_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_aggadah_works
+			$READER$ = { kehillah_reading_known_aggadah_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_philosophy_works
+			$READER$ = { kehillah_reading_known_philosophy_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_tradition_works
+			$READER$ = { kehillah_reading_known_tradition_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_devotion_works
+			$READER$ = { kehillah_reading_known_devotion_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_mysticism_works
+			$READER$ = { kehillah_reading_known_mysticism_trigger = no }
+		}
+		AND = {
+			has_variable_list = kehillah_mastery_remez_works
+			$READER$ = { kehillah_reading_known_remez_trigger = no }
+		}
+	}
+}
+
+# Scope: a library title with such a teacher and a book to read with him.
+kehillah_visit_house_has_master_trigger = {
+	has_variable_list = kehillah_library_works
+	OR = {
+		kehillah_landed_rosh_teaches_trigger = { READER = $READER$ ELIGIBLE = kehillah_visit_master_trigger }
+		holder ?= {
+			OR = {
+				AND = {
+					kehillah_has_yeshiva_trigger = yes
+					court_position:rosh_yeshiva_kehillah_position ?= {
+						kehillah_visit_master_trigger = { READER = $READER$ }
+					}
+				}
+				kehillah_visit_master_trigger = { READER = $READER$ }
+			}
+		}
+	}
+}
+
+# Scope: a province, scope:host the visitor.
+kehillah_visit_master_location_trigger = {
+	OR = {
+		any_in_global_list = {
+			variable = kehillah_libraries
+			title_province = root
+			kehillah_journey_landed_library_trigger = yes
+			NOT = { holder = scope:host }
+			kehillah_visit_house_has_master_trigger = { READER = scope:host }
+		}
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			NOT = { this = scope:host.primary_title }
+			exists = holder
+			holder = { domicile ?= { domicile_location = root } }
+			kehillah_visit_house_has_master_trigger = { READER = scope:host }
+		}
+	}
+}
+
+# Scope: a character. Is there such a place at all?
+kehillah_visit_master_anywhere_trigger = {
+	save_temporary_scope_as = kehillah_visit_reader
+	OR = {
+		any_in_global_list = {
+			variable = kehillah_libraries
+			kehillah_journey_landed_library_trigger = yes
+			NOT = { holder = scope:kehillah_visit_reader }
+			kehillah_visit_house_has_master_trigger = { READER = scope:kehillah_visit_reader }
+		}
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			NOT = { this = scope:kehillah_visit_reader.primary_title }
+			exists = holder
+			kehillah_visit_house_has_master_trigger = { READER = scope:kehillah_visit_reader }
+		}
+	}
+}
+
+# Scope: a reader who has just finished a course. Does the master he came to
+# owe him the lesson? Once a visit.
+kehillah_visit_master_lesson_due_trigger = {
+	is_ai = no
+	has_variable = kehillah_visit_master
+	has_variable = kehillah_study_teacher_agent
+	NOT = { has_variable = kehillah_visit_master_taught }
+	var:kehillah_study_teacher_agent = var:kehillah_visit_master
 }

@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-# THE YESHIVA VISIT -- one activity, two purposes. MERGED 2026-12-16
+# THE YESHIVA VISIT -- one activity, three purposes. MERGED 2026-12-16
 # (Daniel: "We have two activities for Enrolling in Semicha and Yeshiva
 # visit??? I thought we combined them!!"; docs/spec/2026-12-15-learning-
 # journeys.md section 3, "One activity, two purposes").
@@ -14,6 +14,9 @@
 #     not stay on for (kehillah_yeshiva_term_effects.txt).
 #   - kehillah_visit_book: seek a teacher or study a work in another
 #     library (including a work chosen in the Library window).
+#   - kehillah_visit_master (2026-12-22, Daniel): a place whose rav knows a
+#     reading the visitor does not. He takes the visitor on, sets the book,
+#     and teaches the reading once it is finished.
 #
 # Was two activity types (the term was activity_kehillah_yeshiva_study,
 # 2026-11-16) because a note claimed the planner could not change
@@ -71,6 +74,13 @@ activity_kehillah_learn_torah_journey = {
 				kehillah_visit_term_location_trigger = yes
 			}
 		}
+		trigger_else_if = {
+			limit = { scope:special_option ?= flag:kehillah_visit_master }
+			custom_tooltip = {
+				text = kehillah_visit_master_location_tt
+				kehillah_visit_master_location_trigger = yes
+			}
+		}
 		trigger_else = {
 			custom_tooltip = {
 				text = kehillah_journey_location_invalid_tt
@@ -86,6 +96,10 @@ activity_kehillah_learn_torah_journey = {
 			triggered_desc = {
 				trigger = { scope:special_option ?= flag:kehillah_visit_term }
 				desc = kehillah_visit_pin_term
+			}
+			triggered_desc = {
+				trigger = { scope:special_option ?= flag:kehillah_visit_master }
+				desc = kehillah_visit_pin_master
 			}
 			desc = kehillah_visit_pin_knowledge
 		}
@@ -132,6 +146,20 @@ activity_kehillah_learn_torah_journey = {
 					custom_tooltip = {
 						text = kehillah_requires_unstudied_library_elsewhere_tt
 						kehillah_visit_book_anywhere_trigger = yes
+					}
+				}
+				ai_will_do = { value = 0 }
+			}
+			kehillah_visit_master = {
+				is_valid = {
+					kehillah_journey_visitor_trigger = yes
+					custom_tooltip = {
+						text = kehillah_plan_yeshiva_visit_cooldown_tt
+						NOT = { has_variable = kehillah_book_visit_cooldown }
+					}
+					custom_tooltip = {
+						text = kehillah_visit_master_anywhere_tt
+						kehillah_visit_master_anywhere_trigger = yes
 					}
 				}
 				ai_will_do = { value = 0 }
@@ -184,14 +212,17 @@ activity_kehillah_learn_torah_journey = {
 		scope:host = {
 			if = {
 				limit = {
-					scope:activity = { has_activity_option = { category = special_type option = kehillah_visit_book } }
+					scope:activity = { kehillah_visit_book_or_master_trigger = yes }
 				}
 				# The book visit's one-year wait (was the activity cooldown).
 				set_variable = { name = kehillah_book_visit_cooldown years = kehillah_learn_torah_journey_cooldown_years }
 				# V49: a destination chosen in the Library travels with the
 				# activity; the arrival event reads which book was sought.
 				if = {
-					limit = { kehillah_journey_plan_valid_trigger = yes }
+					limit = {
+						kehillah_journey_plan_valid_trigger = yes
+						scope:activity = { has_activity_option = { category = special_type option = kehillah_visit_book } }
+					}
 					scope:activity = {
 						set_variable = { name = kehillah_journey_work value = scope:host.var:kehillah_journey_plan_work }
 						set_variable = { name = kehillah_journey_title value = scope:host.var:kehillah_journey_plan_title }
@@ -286,7 +317,11 @@ activity_kehillah_learn_torah_journey = {
 					scope:activity = {
 						progress_activity_phase_after = { days = kehillah_visit_book_ceiling_days }
 					}
-					trigger_event = kehillah_learn_torah_journey.0001
+					if = {
+						limit = { scope:activity = { has_activity_option = { category = special_type option = kehillah_visit_master } } }
+						trigger_event = kehillah_learn_torah_journey.0040
+					}
+					else = { trigger_event = kehillah_learn_torah_journey.0001 }
 				}
 			}
 

@@ -89,3 +89,50 @@ kehillah_yeshiva_visit_preview = {
 		}
 	}
 }
+
+# 2026-12-22: the pins of Learn from a Master.
+kehillah_yeshiva_visit_master_preview = {
+	scope = character
+	saved_scopes = { province }
+
+	effect = {
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				this != root.primary_title
+				holder ?= { domicile ?= { domicile_location = scope:province } }
+				NOT = { exists = scope:kehillah_visit_preview_house }
+			}
+			save_scope_as = kehillah_visit_preview_house
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_visit_preview_house } }
+			every_in_global_list = {
+				variable = kehillah_libraries
+				limit = {
+					title_province = scope:province
+					kehillah_journey_landed_library_trigger = yes
+					holder != root
+					NOT = { exists = scope:kehillah_visit_preview_house }
+				}
+				save_scope_as = kehillah_visit_preview_house
+			}
+		}
+		if = {
+			limit = { scope:kehillah_visit_preview_house ?= { kehillah_card_has_yeshiva_trigger = yes } }
+			custom_tooltip = kehillah_visit_pin_yeshiva
+		}
+		else = { custom_tooltip = kehillah_visit_pin_house }
+		scope:kehillah_visit_preview_house.holder ?= {
+			kehillah_visit_find_teacher_effect = {
+				READER = root
+				ELIGIBLE = kehillah_visit_master_trigger
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_visit_arrival_teacher }
+			custom_tooltip = kehillah_visit_pin_teacher
+			kehillah_visit_teacher_expertise_tt_effect = yes
+		}
+	}
+}

@@ -63,3 +63,148 @@ kehillah_visit_book_teacher_chance = 35
 
 # 2026-12-22: courses on one book visit before the visitor is drawn home.
 kehillah_visit_courses_before_home = 2
+
+# 2026-12-22, Learn from a Master: a house ranks by its master's Learning and
+# the readings he could open, less distance as a term does. Root = the
+# province, scope:host the visitor.
+kehillah_visit_master_province_score_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_libraries
+		limit = {
+			title_province = root
+			kehillah_journey_landed_library_trigger = yes
+		}
+		add = kehillah_visit_master_house_score_value
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			holder = { domicile ?= { domicile_location = root } }
+		}
+		add = kehillah_visit_master_house_score_value
+	}
+	if = {
+		limit = { "scope:host.location.squared_distance(root)" > squared_distance_medium }
+		subtract = 10
+	}
+	if = {
+		limit = { "scope:host.location.squared_distance(root)" > squared_distance_large }
+		subtract = 15
+	}
+	if = {
+		limit = { "scope:host.location.squared_distance(root)" > squared_distance_huge }
+		subtract = 15
+	}
+	if = {
+		limit = { "scope:host.location.squared_distance(root)" > squared_distance_massive }
+		subtract = 20
+	}
+	min = 1
+}
+
+# Scope: a library title.
+kehillah_visit_master_house_score_value = {
+	value = 0
+	if = {
+		limit = { kehillah_landed_rosh_teaches_trigger = { READER = scope:host ELIGIBLE = kehillah_visit_master_trigger } }
+		var:kehillah_landed_rosh = { add = kehillah_visit_master_score_value }
+	}
+	else_if = {
+		limit = {
+			holder ?= {
+				kehillah_has_yeshiva_trigger = yes
+				court_position:rosh_yeshiva_kehillah_position ?= { kehillah_visit_master_trigger = { READER = scope:host } }
+			}
+		}
+		holder.court_position:rosh_yeshiva_kehillah_position = { add = kehillah_visit_master_score_value }
+	}
+	else_if = {
+		limit = { holder ?= { kehillah_visit_master_trigger = { READER = scope:host } } }
+		holder = { add = kehillah_visit_master_score_value }
+	}
+}
+
+# Scope: the master.
+kehillah_visit_master_score_value = {
+	value = learning
+	multiply = 2
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_midrash_works
+			scope:host = { kehillah_reading_known_midrash_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_pshat_works
+			scope:host = { kehillah_reading_known_pshat_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_esoteric_works
+			scope:host = { kehillah_reading_known_esoteric_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_iyyun_works
+			scope:host = { kehillah_reading_known_iyyun_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_pesak_works
+			scope:host = { kehillah_reading_known_pesak_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_aggadah_works
+			scope:host = { kehillah_reading_known_aggadah_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_philosophy_works
+			scope:host = { kehillah_reading_known_philosophy_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_tradition_works
+			scope:host = { kehillah_reading_known_tradition_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_devotion_works
+			scope:host = { kehillah_reading_known_devotion_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_mysticism_works
+			scope:host = { kehillah_reading_known_mysticism_trigger = no }
+		}
+		add = 5
+	}
+	if = {
+		limit = {
+			has_variable_list = kehillah_mastery_remez_works
+			scope:host = { kehillah_reading_known_remez_trigger = no }
+		}
+		add = 5
+	}
+}

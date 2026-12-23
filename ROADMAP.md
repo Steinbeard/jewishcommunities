@@ -580,8 +580,8 @@ Minhag Bavel). 1066 not yet checked.
 ## Near-term TODO
 
 **Yeshiva Visit, cost, small moments, teachers and length of stay: BUILT 2026-12-22 (Daniel's request), xTiger-clean, NOT live-tested.**
-- **Play** the eight checks in [the build note](docs/implementation/2026-12-22-yeshiva-visit-stay.md).
-- **Decide** whether to add "Learn from a master" as a third purpose for the visit.
+- **Learn from a Master**, a third purpose for the visit, was added the same evening.
+- **Play** the nine checks in [the build note](docs/implementation/2026-12-22-yeshiva-visit-stay.md).
 
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
 from the two 2026-12-20 proposals is left to build.
