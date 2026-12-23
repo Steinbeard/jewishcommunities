@@ -139,8 +139,8 @@ D = "[ROOT.Char.Custom('KehillahDepthStepConcept')]"
 TEXT.update({
     "kehillah_study_torah.0001.depth_step_desc": f"I have gone over {F} again by way of {D}. Questions that I could only put into words at the beginning of the course now have answers I can defend. I have a better grasp of how to read this work, though there is more to learn.",
     "kehillah_study_fundamentals_success_desc": f"I have finished {F}. I know my way around its pages now, and can find a passage when I need it. Next time I can ask what it means.",
-    "kehillah_study_fundamentals_failure_desc": f"I have gone through {F}, but it will not hold together in my mind. My notes break off where I lost the thread. I must go over it again, or find someone to go over it with me.",
-    "kehillah_study_track_failure_desc": f"I have come to the end of {F} with my questions still standing. What I understood before, I keep; the step beyond it did not come. I must sit with it longer, or find a teacher who has walked this way.",
+    "kehillah_study_fundamentals_failure_desc": f"I have read {F} to the end, but I lost the thread along the way. I should read it again, or find someone who can explain it to me.",
+    "kehillah_study_track_failure_desc": f"I have studied {F} again, but I understand it no better than before. I need more time with it, or a teacher who knows this way of reading.",
     "kehillah_study_torah.0001.later": "I will close the books for now.",
     "kehillah_study_torah.0001.later_tt": "Stop studying for now. What you have learned stays with you. Take up a book again from the Beit Midrash when you are ready.",
 })
