@@ -38,6 +38,9 @@ all 26 cases, in the worst mix of books and answers, run from 18 to 23 lines, bl
 
 **To see them** (samples, console only; the taller window needs a restart of the game): `event kehillah_din_argument_debug.10`
 the Agunah, `.11` the longest ruling with the cut, `.12` and `.13` the same two in the taller window, uncut.
+`.14` and `.15` are a shorter text in the usual window: the same sentences and paragraphs with fewer words, and no named
+passages. The book is the only link, and its tooltip holds the passage too. Estimated for all 26 cases in the
+worst mix, it runs from 15 to 19 lines with nothing cut from the ruling, so it should fit the usual window with one option.
 
 Building it needs a short verdict title for each answer of the 26 rewritten cases (78), and plain counts for the benches.
 
