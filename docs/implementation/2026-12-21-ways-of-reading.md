@@ -296,8 +296,8 @@ the facts support it.
   each, as tall as their lists. An open place is a pale card, "No inspiration yet". It scrolls only when the lists are
   long, as Rashi's own seven-line books can be. Tests and xTiger checked; not yet seen in game.
   **Fixed 2026-12-23** (Daniel's screenshot: rows pushed right, second cards off the page): vanilla's `expand` grows
-  sideways as well as down, so headings and cards now have fixed widths, two cards of 272 to a row. Tests and xTiger
-  checked; not yet seen in game.
+  sideways as well as down, so headings and cards now have fixed widths, two cards of 272 to a row. Seen in game the
+  same day: open, held and long cards, and scrolling. The crosses lost their 60% opacity, which hid them on the dark cards.
 - **The Greek midrash.** It is Midrash Lekach Tov. Its author must know Greek or live in the Balkans, but the card named
   it to anyone who read the Torah by Derash. The same held for every work tied to a place. A work is now named only to
   a writer who meets its lines about tongue-or-country and, for Sefer Hasidim, culture.

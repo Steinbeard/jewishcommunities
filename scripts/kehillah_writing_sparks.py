@@ -1188,7 +1188,6 @@ def check_line(value: str, text: str, indent: int, visible: str, width: int) -> 
 {t}			visible = "[EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]"
 {t}			size = {{ 16 16 }}
 {t}			texture = "gfx/interface/icons/symbols/icon_cross.dds"
-{t}			alpha = 0.6
 {t}		}}
 {t}	}}
 {t}	text_multi = {{
