@@ -61,6 +61,9 @@ tells you whether what follows is shipped, proposed, or abandoned.
   directly, so read it fresh each time, and propose changes to it as suggestions. If you cannot open
   it, say so and do not guess at its contents. What is built from it is recorded in
   [the ruling rework plan](docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md).
+- **[docs/implementation/vanilla-overrides.md](docs/implementation/vanilla-overrides.md)** — every
+  vanilla file, definition and text this mod replaces: the checklist for each CK3 update. Generated;
+  after adding or removing an override, rerun `python scripts/kehillah_vanilla_overrides.py`.
 - **`docs/scenarios/worms-1066.md`** — the concrete playable start: setting, dates, IDs, verified
   against installed game files.
 - **`docs/iteration/v1-iteration-notes.md`** — captured review notes, not decisions. Nothing here
