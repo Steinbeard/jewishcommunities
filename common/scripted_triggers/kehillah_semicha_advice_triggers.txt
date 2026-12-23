@@ -1,0 +1,75 @@
+﻿# =====================================================================
+# SEEKING SEMICHA: WHEN TO SUGGEST IT -- 2026-12-22 (Daniel).
+# docs/implementation/2026-12-22-semicha-advice.md. Used by the suggestion
+# (action_kehillah_seek_semicha) and the teacher's event
+# (kehillah_semicha.0010). Scope of each: the player's character, as root.
+# =====================================================================
+
+# He could enroll and pass, and is free to go.
+kehillah_semicha_advice_open_trigger = {
+	is_ai = no
+	is_adult = yes
+	kehillah_yeshiva_enrollable_trigger = yes
+	# What a player's semicha asks (kehillah_yeshiva_player_ready_trigger).
+	learning >= kehillah_ordination_learning_floor_value
+	NOT = { has_character_flag = kehillah_semicha_advice_declined }
+	NOT = { exists = involved_activity }
+	is_travelling = no
+	is_at_war = no
+	kehillah_no_crisis_blocks_hosting_trigger = yes
+	kehillah_any_yeshiva_for_me_trigger = yes
+}
+
+# --- Why it would help him. The suggestion names each that holds.
+
+# No one can preside over his Bet Din.
+kehillah_semicha_reason_court_trigger = {
+	government_has_flag = government_is_kehillah
+	kehillah_bet_din_has_presiding_authority_trigger = no
+}
+
+# His yeshiva has no ordained head, so it takes no students.
+kehillah_semicha_reason_yeshiva_trigger = {
+	government_has_flag = government_is_kehillah
+	kehillah_has_yeshiva_trigger = yes
+	kehillah_yeshiva_runs_terms_trigger = no
+}
+
+# He is well read already.
+kehillah_semicha_reason_books_trigger = {
+	any_in_list = {
+		variable = kehillah_mastered_works
+		count >= kehillah_semicha_advice_books
+	}
+}
+
+# Learning is what he does best.
+kehillah_semicha_reason_learning_trigger = {
+	learning > diplomacy
+	learning > martial
+	learning > stewardship
+	learning > intrigue
+}
+
+kehillah_semicha_advice_useful_trigger = {
+	OR = {
+		kehillah_semicha_reason_court_trigger = yes
+		kehillah_semicha_reason_yeshiva_trigger = yes
+		kehillah_semicha_reason_books_trigger = yes
+		kehillah_semicha_reason_learning_trigger = yes
+	}
+}
+
+# Scope: a rabbi who may raise it. READER: the player.
+kehillah_semicha_adviser_trigger = {
+	this != $READER$
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_travelling = no
+	is_rabbinic_authority_jewish_trigger = yes
+	kehillah_is_ordained_rabbi_trigger = yes
+	location = $READER$.location
+	opinion = { target = $READER$ value >= 0 }
+}

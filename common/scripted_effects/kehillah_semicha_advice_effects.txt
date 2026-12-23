@@ -1,0 +1,75 @@
+﻿# 2026-12-22 (Daniel): a rabbi who knows the player asks why he has never sat
+# for semicha (kehillah_semicha.0010). Scope of each: the player.
+
+# After a course finished well. Two weeks on, clear of the study events.
+# Root here is the study scheme, so .0009 checks the rest
+# (kehillah_semicha_advice_open_trigger reads root as the player).
+kehillah_semicha_advice_after_course_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_variable = kehillah_semicha_advice_wait }
+			kehillah_semicha_reason_books_trigger = yes
+		}
+		trigger_event = { id = kehillah_semicha.0009 days = 14 }
+	}
+}
+
+# Saves scope:kehillah_semicha_adviser: his own rebbe, else his community's
+# rabbi, else another rabbi of his court. All must be where he is.
+kehillah_semicha_find_adviser_effect = {
+	random_relation = {
+		type = kehillah_rebbe
+		limit = { kehillah_semicha_adviser_trigger = { READER = root } }
+		save_scope_as = kehillah_semicha_adviser
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_semicha_adviser }
+			cp:councillor_court_chaplain ?= { kehillah_semicha_adviser_trigger = { READER = root } }
+		}
+		cp:councillor_court_chaplain = { save_scope_as = kehillah_semicha_adviser }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_semicha_adviser } }
+		random_courtier = {
+			limit = { kehillah_semicha_adviser_trigger = { READER = root } }
+			save_scope_as = kehillah_semicha_adviser
+		}
+	}
+}
+
+# Saves scope:kehillah_semicha_town, where the most famous yeshiva he could
+# enter sits, within his reach if there is one.
+kehillah_semicha_find_yeshiva_effect = {
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			has_variable = kehillah_yeshiva_fame
+			holder ?= {
+				kehillah_yeshiva_runs_terms_trigger = yes
+				faith = root.faith
+				in_diplomatic_range = root
+				exists = domicile
+			}
+		}
+		order_by = var:kehillah_yeshiva_fame
+		holder.domicile.domicile_location = { save_scope_as = kehillah_semicha_town }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_semicha_town } }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				has_variable = kehillah_yeshiva_fame
+				holder ?= {
+					kehillah_yeshiva_runs_terms_trigger = yes
+					faith = root.faith
+					exists = domicile
+				}
+			}
+			order_by = var:kehillah_yeshiva_fame
+			holder.domicile.domicile_location = { save_scope_as = kehillah_semicha_town }
+		}
+	}
+}

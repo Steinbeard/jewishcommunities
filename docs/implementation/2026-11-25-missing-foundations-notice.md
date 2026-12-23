@@ -64,3 +64,8 @@ unused, for any future script that needs to open the library.
 Live checks: the label with one and with several missing works; the click opens the decision;
 the list shows exactly the named works; confirming reaches the 0002 confirmation for the chosen
 work; the decision is greyed out while a copy is on its way.
+
+**2026-12-22 (Daniel):** it now looks like an alert: `is_dangerous = yes` (red entry, sorted first) and
+its own red icon, `action_kehillah_missing_books.dds` (vanilla's learning book on vanilla's red frame).
+The "A Sefer to Study" suggestion (`action_kehillah_study_available`) was removed the same day, for
+now; git history has it.

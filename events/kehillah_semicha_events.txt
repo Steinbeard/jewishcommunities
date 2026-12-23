@@ -111,3 +111,91 @@ kehillah_semicha.0003 = {
 		ai_chance = { base = 0 }
 	}
 }
+
+# ---------------------------------------------------------------------
+# WHY NOT SEMICHA? -- 2026-12-22 (Daniel). docs/implementation/
+# 2026-12-22-semicha-advice.md. .0009 finds a rabbi beside the player and
+# the yeshiva he names; .0010 is the conversation. Without either, nothing
+# happens, and the next finished course tries again.
+# ---------------------------------------------------------------------
+kehillah_semicha.0009 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		kehillah_semicha_advice_open_trigger = yes
+		NOT = { has_variable = kehillah_semicha_advice_wait }
+	}
+
+	immediate = {
+		kehillah_semicha_find_adviser_effect = yes
+		kehillah_semicha_find_yeshiva_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_semicha_adviser
+				exists = scope:kehillah_semicha_town
+			}
+			set_variable = { name = kehillah_semicha_advice_wait value = yes years = kehillah_semicha_advice_wait_years }
+			trigger_event = kehillah_semicha.0010
+		}
+	}
+}
+
+kehillah_semicha.0010 = {
+	type = character_event
+	title = kehillah_semicha.0010.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_relation_kehillah_rebbe = scope:kehillah_semicha_adviser }
+				desc = kehillah_semicha.0010.desc_rebbe
+			}
+			desc = kehillah_semicha.0010.desc_rabbi
+		}
+		desc = kehillah_semicha.0010.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_semicha_reason_court_trigger = yes }
+				desc = kehillah_semicha.0010.desc_court
+			}
+			triggered_desc = {
+				trigger = { kehillah_semicha_reason_yeshiva_trigger = yes }
+				desc = kehillah_semicha.0010.desc_yeshiva
+			}
+			desc = kehillah_semicha.0010.desc_plain
+		}
+	}
+	theme = learning
+
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kehillah_semicha_adviser
+		animation = personality_rational
+	}
+
+	# The planner.
+	option = {
+		name = kehillah_semicha.0010.a
+		custom_tooltip = kehillah_semicha.0010.a.tt
+		open_view_data = {
+			view = activity_list_detail_host_window
+			data = activity_type:activity_kehillah_learn_torah_journey
+			player = root
+		}
+	}
+
+	option = {
+		name = kehillah_semicha.0010.b
+		custom_tooltip = kehillah_semicha.0010.b.tt
+	}
+
+	# For good: the suggestion goes too.
+	option = {
+		name = kehillah_semicha.0010.c
+		custom_tooltip = kehillah_semicha.0010.c.tt
+		add_character_flag = kehillah_semicha_advice_declined
+	}
+}

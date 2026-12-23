@@ -586,6 +586,9 @@ Minhag Bavel). 1066 not yet checked.
 **Yeshiva Visit, cost, small moments, teachers and length of stay: BUILT 2026-12-22 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Learn from a Master**, a third purpose for the visit, was added the same evening.
 - **Play** the nine checks in [the build note](docs/implementation/2026-12-22-yeshiva-visit-stay.md).
+- **Seek semicha, suggested (2026-12-22, built, not live-tested).** A top-bar suggestion with its
+  reasons, and a rabbi who asks after a finished course. Checks in
+  [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
 from the two 2026-12-20 proposals is left to build.
