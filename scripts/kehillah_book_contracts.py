@@ -56,6 +56,7 @@ kehillah_book_contract.10 = {
   name = kehillah_bc_send_search
   trigger = { kehillah_communal_funds_value >= kehillah_bc_search_fee }
   show_as_unavailable = { always = yes }
+  custom_tooltip = kehillah_bc_send_search_tt
   save_scope_value_as = { name = kehillah_bc_selected_budget value = kehillah_bc_search_fee }
   trigger_event = kehillah_book_contract.11
   ai_chance = { base = 100 }
