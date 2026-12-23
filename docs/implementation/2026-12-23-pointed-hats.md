@@ -92,6 +92,14 @@ To check in the game: before 1100 no man has a hat unless a test event gave him 
 
 Men who lead a Kehillah now wear the commoner headgear of their region and period (`kehillah_leader_caps` in `kehillah_clothing.txt`). Before this, `kehillah_plain_clothing` left them bareheaded. Its `no_headgear` lines must stay: without them vanilla puts noble hats on any duchy-tier leader, because the commoner override changes only the clothes. Regions with no set here, such as China, stay bareheaded. Daniel asked for this on 2026-12-23. Not yet seen in the live game.
 
+**Changed later the same day, after Daniel saw Yosef ibn Naghrela in Granada.** The Middle Eastern set also held a desert wrap with a neck shawl (`dde_abbasid_common_02`), which looked wrong on a court figure. Now:
+
+- Counties with Andalusian dress: two leaders in three wear the Fate of Iberia commoner wrap, one in three is bareheaded. Without that DLC the plain turban replaces the wrap.
+- Other counties with Middle Eastern dress: always the plain, compact turban.
+- Berber dress keeps its own set, not yet reviewed.
+
+Why: under the Umayyads turbans in al-Andalus were mainly for jurists, and bare heads or wool caps were common; turbans spread under the Party Kings (Stillman, *Arab Dress*, pp. 90-92, read in summary only). xTiger reports nothing on the file. Not yet seen in the live game.
+
 ## Barbershop
 
 The three hats are in the normal Headwear row, for adult men of any faith or period, and the row's colour picker should tint them. This needs copies of two vanilla files, `06_genes_special_accessories_headgear.txt` and `00_custom_headgear.txt`. Rerun `scripts/kehillah_build_barbershop.py` after every CK3 patch. Another mod that replaces either file, such as the Community Flavor Pack, will conflict: whichever loads last wins.
