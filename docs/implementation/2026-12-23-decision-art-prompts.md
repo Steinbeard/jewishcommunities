@@ -1,0 +1,99 @@
+# Decision art: prompts for eight images
+
+**Status:** prompts written 2026-12-23 at Daniel's request; no image generated or wired yet. Follows the decision list split of the same date (see ROADMAP).
+
+## Instructions for Codex
+
+Generate the eight images below, one at a time. **Make `kehillah_decision_sermon` first and stop for Daniel's review**: it sets the style for the rest. Once it is approved, use it as a style reference for the other seven.
+
+For each image:
+
+1. Send the shared style block, then the image's own prompt.
+2. If the generator accepts reference images, attach two or three vanilla pictures from `<CK3 game folder>/gfx/interface/illustrations/decisions/`, for style only: `decision_spend_money.dds`, `gdp_republic_assembly.dds` and `pam_decision_mentor_sp.dds` (convert them to PNG first). Do not copy their figures or layout.
+3. Generate at the widest landscape size available. Crop to 5:2 and resize to **1100x440**. Never stretch.
+4. Save the untouched output as `scripts/decision_art_sources/<name>_raw.png` and the cropped version as `scripts/decision_art_sources/<name>.png`.
+5. Check it against the list at the end of this file.
+
+Do not convert to DDS, change any decision file, or commit. That is a separate step after review.
+
+## How the game shows the picture
+
+- The decision list shows only about the **top half** of the picture, small, **flipped left to right**, with the picture's **right side faded out**.
+- So the subject has to read from the upper left and center alone. Faces and key objects belong 10% to 45% of the way down, and in the left two thirds.
+- The lower half should still be finished painting: opening the decision shows a larger picture.
+
+## Shared style block
+
+Paste this before every prompt.
+
+> Wide cinematic digital painting in a 5:2 landscape format, in the style of a grand strategy game's event illustration set in the 11th century. Painterly, visible brushwork, realistic proportions, soft edges in the background. Muted earth colors with one warm light source and deep, readable shadows. Serious and natural mood.
+>
+> Composition: place the main faces and key objects in the upper half of the frame and in the left two thirds. Leave the right third quieter and darker. Keep a little space above the heads. Simple, bold shapes that still read when the picture is very small.
+>
+> The people are medieval Jews, painted as individuals with varied ages, builds, faces, hair and coloring, and with ordinary dignity. No caricature and no exaggerated features. Clothing is 11th-century: long wool or linen tunics, cloaks, simple caps, hoods or wrapped head cloths for the men, veils or head scarves for married women.
+>
+> Avoid: any readable writing or lettering, Stars of David, crosses, black fedoras or fur hats, black-striped prayer shawls, modern skullcaps, pointed yellow hats or badges, printed books, eyeglasses, clocks, glass-chimney lamps, crowns, armor, borders, captions, watermarks.
+
+## The prompts
+
+### 1. `kehillah_decision_sermon`
+
+> A sermon in a medieval synagogue. In the upper left, a bearded preacher in his fifties stands on a raised stone platform with a low railing in the middle of the hall, one hand open toward the people, the other resting on a closed handwritten book on a reading desk. Around the platform a packed congregation listens, seen from behind and in profile: some lean forward, one old man has his eyes closed, a boy sits on a man's shoulders. Plain Romanesque stone hall with thick columns and round arches. Hanging bronze oil lamps give a warm golden light that falls on the preacher's face; the arches on the right fall into shadow.
+
+**For:** Deliver a Sermon (`kehillah_deliver_sermon_decision`), the wandering preacher's sermon (`kehillah_maggid_sermon_decision`).
+
+### 2. `kehillah_decision_study_hall`
+
+> A medieval Jewish house of study at night. Left of center, two men argue across a long wooden table covered with large open handwritten books: a young man half out of his seat, pointing down at a page, and an older man leaning back with a raised eyebrow and one lifted finger. Other students on both sides listen, read in pairs or reach for a volume. Shelves with a few heavy leather-bound books stand behind them. Clay oil lamps on the table light the faces from below. The pages show only soft, unreadable rows of ink. The mood is lively, not solemn. The right side dims into a dark room with one sleeping student.
+
+**For:** Learn Torah, Endow a Beit Midrash, Found a Yeshiva, Invite a Great Teacher (`kehillah_learn_torah_decision`, `kehillah_endow_beit_midrash_decision`, `kehillah_found_landed_yeshiva_decision`, `kehillah_invite_great_teacher_decision`).
+
+### 3. `kehillah_decision_bet_din`
+
+> A medieval Jewish court of three judges in session. In the upper left and center, three judges sit side by side behind a plain wooden table, facing the viewer at a slight angle: the oldest in the middle listens with his chin on his hand, one judge turns to whisper to him, the third watches the litigants closely. Before the table stand the two litigants, seen from behind and in profile: a man in a merchant's cloak with an open palm, and a woman in a head scarf holding a folded document. Plain stone room, daylight from a high window on the left falling across the judges' faces. A few onlookers stand in the shadow on the right. No gavel, no scales, no robes of office.
+
+**For:** Convene the Bet Din, Seek a Rabbi (`kehillah_convene_bet_din_decision`, `kehillah_seek_rabbi_decision`).
+
+### 4. `kehillah_decision_scribe`
+
+> A medieval Jewish author at his writing desk. In the upper left, a man of about forty with a short dark beard and ink-stained fingers pauses with a quill raised over a large parchment sheet, looking up in thought. On the sloped desk are an ink horn, a small knife and a ruled sheet with soft, unreadable marks. Behind him, finished parchment sheets hang from a cord to dry, and a few bound volumes lie stacked on a shelf. Late afternoon light from a small window on the left catches his face and the edge of the parchment. The right side of the room is dim and plain.
+
+**For:** Write a Sefer, Gather the Responsa, Seek an Approbation (`kehillah_write_book_decision`, `kehillah_compile_responsa_decision`, `kehillah_seek_approbation_decision`).
+
+### 5. `kehillah_decision_tzedakah`
+
+> Charity given quietly at a doorway in a medieval town at dusk. In the upper left, a woman in a head scarf stands in a lit doorway and presses coins into the hand of a thin older man, closing his fingers over them so that no one sees. The two hands meet near the center of the frame, high enough to be easily seen. Behind her a community officer holds a small wooden box and looks away out of tact. A child beside the older man holds a loaf of bread. Warm light spills from the doorway onto the faces and hands; the narrow street on the right is blue and dark.
+
+**For:** Distribute Tzedakah, Send Alms to a Sacred Site (`kehillah_distribute_tzedakah_decision`, `kehillah_send_zion_alms_decision`).
+
+### 6. `kehillah_decision_quarter_dusk`
+
+> The Jewish quarter of a medieval town at dusk, in a tense hour. On the left and center, a narrow street of timber and stone houses leads to a heavy wooden gate under a stone arch. Two men push the gate closed while a third holds up a torch and looks back over his shoulder. Above them a woman pulls a shutter closed, with lamplight behind her. The rooflines and the arch stand out against a deep orange and grey sky. A far-off smear of smoke is visible beyond the wall. No attackers, no violence and no bodies: the threat is only felt. The right side falls into the shadow of a wall.
+
+**For:** crisis, expulsion and royal decree decisions (`kehillah_crisis_prepare_decision`, `kehillah_crisis_protect_decision`, `kehillah_crisis_armed_protect_decision`, `kehillah_crisis_armed_defend_decision`, `kehillah_answer_edict_decision`, `kehillah_decree_answer_decision`).
+
+### 7. `kehillah_decision_jerusalem`
+
+> Jerusalem in the 11th century, seen at sunrise from the Mount of Olives. In the left foreground a small group of Jewish pilgrims stands among old olive trees, seen from behind and in profile; the nearest, an old man, has raised a hand to his face, and a younger woman steadies his arm. Beyond and slightly below them, across a dry valley, the walled city fills the upper middle of the frame: pale limestone walls, flat roofs and small domes, with the broad open platform of the Temple Mount and its large octagonal domed shrine in soft, dull gold. Long low light, dust in the air, a wide pale sky. The hills on the right fade into haze. No modern buildings, no flags, no rebuilt Temple.
+
+**For:** Restore the Sanhedrin, Petition for Land in Eretz Yisrael, Restore the Kohen Gadol, Restore Jerusalem's Temple Service (`kehillah_restore_sanhedrin_decision`, `kehillah_petition_for_land_decision`, `kehillah_restore_kohen_gadol_decision`, `kehillah_restore_temple_service_decision`).
+
+### 8. `kehillah_decision_settlers`
+
+> Jewish families leaving a medieval town at dawn to start again elsewhere. In the upper left, a man leads an ox harnessed to a loaded cart; on the cart a mother in a head scarf sits with a small child asleep against her, among bundles, a cooking pot and a wooden chest. Beside the cart an older man carries a cloth-wrapped scroll in his arms like an infant. Several more families follow behind. The road bends toward open country on the right, where the light is soft and grey-green. The faces are tired but steady: neither a celebration nor a tragedy. The town wall is small in the distance.
+
+**For:** Send Out Settlers, Ask Families to Leave, leaving after an edict (`kehillah_send_out_settlers_decision`, `kehillah_ask_families_to_leave_decision`, `kehillah_leave_in_good_order_decision`).
+
+## Check each image
+
+- Cover the bottom half and view the top half about 240 pixels wide. Is the subject still obvious?
+- Flip it left to right. Does it still look natural?
+- Is there any lettering, even in the books? Repaint it as soft texture.
+- Are hands, eyes and book shapes right?
+- Does anything on the avoid list appear, especially in the synagogue and Jerusalem scenes?
+- Is anyone drawn as a type instead of a person?
+- Would it look at home beside a vanilla decision picture?
+
+## After approval
+
+Convert each approved PNG to DDS in the same format as vanilla's decision pictures, place it in `gfx/interface/illustrations/decisions/`, point the listed decisions at it, run xTiger, and check the list and the opened decision in game.
