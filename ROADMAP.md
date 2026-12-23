@@ -597,6 +597,10 @@ Minhag Bavel). 1066 not yet checked.
 
 ## Near-term TODO
 
+**Kehillah feasts: BUILT 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.** A community leader can
+host vanilla's Feast, and every Jewish host's feast opens and closes as a festival, a siyum or a Shabbat table.
+- **Play** the seven checks in [the build note](docs/implementation/2026-12-23-kehillah-feasts.md).
+
 **Yeshiva Visit, cost, small moments, teachers and length of stay: BUILT 2026-12-22 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Learn from a Master**, a third purpose for the visit, was added the same evening.
 - **Play** the nine checks in [the build note](docs/implementation/2026-12-22-yeshiva-visit-stay.md).

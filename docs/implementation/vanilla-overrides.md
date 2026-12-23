@@ -40,7 +40,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (113)
+## Single definitions (114)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -92,6 +92,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/scripted_effects/kehillah_pam_strip_cardinalate_override.txt` | `common/scripted_effects/11_dlc_pam_scripted_effects.txt` | `pam_strip_illegal_cardinalate_effect` | - |
 | `common/scripted_effects/zz_kehillah_apostasy_conversion_override.txt` | `common/scripted_effects/11_dlc_pam_scripted_effects.txt` | `convert_to_rite_with_consequences_effect` | - |
 | `common/scripted_modifiers/kehillah_witness_conversion_override.txt` | `common/scripted_modifiers/00_religion_scripted_modifiers.txt` | `religion_demand_conversion_default_modifier` | - |
+| `common/scripted_triggers/kehillah_feast_host_override.txt` | `common/scripted_triggers/00_activity_triggers.txt` | `can_host_feasts_trigger` | - |
 | `common/scripted_triggers/kehillah_forced_conversion_override.txt` | `common/scripted_triggers/00_religious_triggers.txt` | `valid_demand_conversion_conditions_trigger`, `valid_ask_for_conversion_conditions_trigger` | - |
 | `common/scripted_triggers/kehillah_host_arrest_triggers.txt` | `common/scripted_triggers/00_scripted_triggers.txt` | `basic_allowed_to_imprison_character_trigger` | - |
 | `common/scripted_triggers/kehillah_is_playable_character_override.txt` | `common/scripted_triggers/00_available_for_events_triggers.txt` | `is_playable_character` | - |

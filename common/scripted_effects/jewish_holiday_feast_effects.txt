@@ -1,0 +1,54 @@
+﻿# Shared by the opening scenes of a Jewish host's feast (2026-12-23).
+# Scope: the host, with scope:activity.
+
+# Keeps the theme for the closing text, and picks a Jewish guest for the scene.
+jewish_feast_open_scene_effect = {
+	set_variable = { name = jewish_feast_theme value = flag:$THEME$ years = 1 }
+	scope:activity = {
+		random_attending_character = {
+			limit = {
+				this != root
+				is_jewish_character_trigger = yes
+				is_physically_able_adult = yes
+				NOT = { has_relation_rival = root }
+			}
+			save_scope_as = feast_companion
+		}
+	}
+}
+
+# The rewards of the one meal scene, the same for every theme: the tenets'
+# bonuses, unchanged from 2026-10-13 and 2026-11-08.
+jewish_feast_scene_rewards_effect = {
+	if = {
+		limit = { OR = { rite = { rite_has_tenet = tenet_ritual_celebrations } has_personal_tenet = tenet_ritual_celebrations } }
+		add_piety = minor_piety_gain
+		scope:activity = {
+			every_attending_character = {
+				limit = {
+					this != root
+					is_close_family_of = root
+				}
+				add_opinion = {
+					target = root
+					modifier = helpful_opinion
+					opinion = 5
+				}
+			}
+		}
+	}
+	# 2026-11-08 tenet mechanics: Minhag Avoteinu -- the custom of the
+	# fathers kept at the festival steadies the host's community.
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			NOT = { has_character_flag = kehillah_festival_solidarity_rewarded }
+			OR = {
+				OR = { rite ?= { rite_has_tenet = tenet_communal_identity } rite ?= { rite_has_tenet = tenet_kehillah_covenant_community } }
+				OR = { has_personal_tenet = tenet_communal_identity has_personal_tenet = tenet_kehillah_covenant_community }
+			}
+		}
+		add_character_flag = { flag = kehillah_festival_solidarity_rewarded years = 1 }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_tenet_minhag_feast_stability }
+	}
+}

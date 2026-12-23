@@ -15,32 +15,31 @@ jewish_holiday_feast_debug.1 = {
     }
 }
 
+# Marks the Mishnah as just finished: the next feast is a siyum.
 jewish_holiday_feast_debug.2 = {
     type = character_event
     hidden = yes
     orphan = yes
     immediate = {
-        add_character_flag = { flag = jewish_holiday_recent_pesach days = 8 }
-        debug_log = "jewish_holiday_feast_debug: Pesach theme armed for 8 days"
+        set_variable = { name = jewish_feast_siyum_work value = flag:work_mishnah years = 2 }
+        debug_log = "jewish_holiday_feast_debug: siyum armed (Mishnah)"
     }
 }
 
+# Reports whether he may host, and the theme a feast opening today would have.
 jewish_holiday_feast_debug.3 = {
     type = character_event
     hidden = yes
     orphan = yes
     immediate = {
-        add_character_flag = { flag = jewish_holiday_recent_sukkot days = 8 }
-        debug_log = "jewish_holiday_feast_debug: Sukkot theme armed for 8 days"
-    }
-}
-
-jewish_holiday_feast_debug.4 = {
-    type = character_event
-    hidden = yes
-    orphan = yes
-    immediate = {
-        add_character_flag = { flag = jewish_holiday_recent_shavuot days = 2 }
-        debug_log = "jewish_holiday_feast_debug: Shavuot theme armed for 2 days"
+        if = { limit = { can_host_feasts_trigger = yes } debug_log = "jewish_holiday_feast_debug: may host feasts" }
+        else = { debug_log = "jewish_holiday_feast_debug: may NOT host feasts" }
+        if = { limit = { jewish_feast_siyum_trigger = yes } debug_log = "jewish_holiday_feast_debug: theme siyum" }
+        else_if = { limit = { jewish_feast_purim_trigger = yes } debug_log = "jewish_holiday_feast_debug: theme purim" }
+        else_if = { limit = { jewish_feast_pesach_trigger = yes } debug_log = "jewish_holiday_feast_debug: theme pesach" }
+        else_if = { limit = { jewish_holiday_season_weeks_trigger = yes } debug_log = "jewish_holiday_feast_debug: theme shavuot" }
+        else_if = { limit = { jewish_holiday_season_booths_trigger = yes } debug_log = "jewish_holiday_feast_debug: theme sukkot" }
+        else_if = { limit = { jewish_holiday_season_hanukkah_trigger = yes } debug_log = "jewish_holiday_feast_debug: theme hanukkah" }
+        else = { debug_log = "jewish_holiday_feast_debug: theme shabbat" }
     }
 }

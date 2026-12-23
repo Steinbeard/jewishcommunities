@@ -1,0 +1,47 @@
+﻿# What a Jewish host's feast is held for (2026-12-23). Scope: the host, on the
+# day the guests sit down. The opening scenes (events/jewish_holiday_feast_
+# events.txt) are tried in this order: siyum, festival, Shabbat. The festival
+# months and who keeps which festival are the jewish_holiday_season_* triggers.
+
+# He finished a Foundational book of Talmudics in the last two years, and has
+# not held its siyum. Set in kehillah_study_specific_work_effect.
+jewish_feast_siyum_trigger = { has_variable = jewish_feast_siyum_work }
+
+# Purim and Pesach share March. Pesach fell from about the 20th on.
+jewish_feast_purim_trigger = {
+	jewish_holiday_season_purim_trigger = yes
+	NAND = {
+		current_month = 3
+		current_day >= 20
+	}
+}
+jewish_feast_pesach_trigger = {
+	jewish_holiday_season_passover_trigger = yes
+	jewish_feast_purim_trigger = no
+}
+
+# The host of an ordinary feast, not a murder feast. Scope: a character, with
+# scope:activity.
+jewish_holiday_feast_scene_trigger = {
+	this = scope:activity.activity_host
+	is_jewish_character_trigger = yes
+	scope:activity = {
+		has_activity_option = {
+			category = special_type
+			option = feast_type_generic
+		}
+	}
+}
+
+# The closing text: this feast opened with that theme. Scope: the host.
+jewish_feast_end_theme_trigger = {
+	is_jewish_character_trigger = yes
+	var:jewish_feast_theme ?= flag:$THEME$
+	involved_activity ?= {
+		has_activity_type = activity_feast
+		has_activity_option = {
+			category = special_type
+			option = feast_type_generic
+		}
+	}
+}
