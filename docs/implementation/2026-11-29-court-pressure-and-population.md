@@ -132,3 +132,14 @@ The game was booted at 02:09, during the build, so it ran on hot-reloaded files.
 8. **Room.** Check the Synagogue tier tooltips for the room line. Debug-add households past room: the crowded row appears and Send Out Settlers becomes valid.
 9. **Founding.** Found a daughter community (`kehillah_founding_debug.1`). It starts with authority 30 or more and no pressure, and its planner can seat the mother community's leader.
 10. **Errors.** Check `error.log` for new `kehillah` lines after hovering the breakdowns, the planner, the closing screen and the appeal event.
+
+## Addendum 2026-12-22: travel hires and gentile courtiers are not litigants
+
+Vanilla's travel options (Hire Forest Guide and the like) take the hire from the local pool without
+asking his faith, and he is the leader's courtier until the trip ends. The litigant pool took any
+courtier of the convening leader, so a Christian guide could be a party in an ordinary case.
+
+`kehillah_court_own_litigant_trigger` (Jewish, and without vanilla's `travel_option_added_character`
+flag) is now part of `kehillah_court_castable_trigger` and `kehillah_court_widow_party_trigger`. The
+cases that need a gentile, 47 (the carter) and 68 (the partner), use their own triggers and are
+unchanged. The travel options themselves are left as vanilla has them. Not live-tested.
