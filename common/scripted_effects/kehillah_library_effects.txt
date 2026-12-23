@@ -1017,6 +1017,65 @@ kehillah_study_torah_find_library_effect = {
 	}
 }
 
+# 2026-12-22: the library where the reader is, for the Learn Torah decision's
+# default and the AI. His own Kehillah's first, then any other in the county.
+# Saves scope:kehillah_study_torah_library only.
+kehillah_study_find_library_here_effect = {
+	if = {
+		limit = {
+			$CHARACTER$ = { government_has_flag = government_is_kehillah }
+			kehillah_study_at_library_trigger = { CHARACTER = $CHARACTER$ LIBRARY = $CHARACTER$.primary_title }
+			kehillah_owns_any_torah_work_trigger = { LIBRARY = $CHARACTER$.primary_title }
+		}
+		$CHARACTER$.primary_title = { save_scope_as = kehillah_study_torah_library }
+	}
+	else = {
+		random_in_global_list = {
+			variable = kehillah_libraries
+			limit = {
+				kehillah_study_at_library_trigger = { CHARACTER = $CHARACTER$ LIBRARY = this }
+				kehillah_owns_any_torah_work_trigger = { LIBRARY = this }
+			}
+			save_scope_as = kehillah_study_torah_library
+		}
+	}
+}
+
+# 2026-12-22 (Daniel: "pause your home study scheme when you travel", but "run a
+# scheme while at an activity destination"). Scope: the reader. His course waits
+# while he is on the road or staying anywhere but the library it is read in, and
+# runs at that library and at home. The engine's own freeze_scheme_when_traveling
+# cannot tell a stay from the road, so the scheme leaves it off. Called where a
+# visit takes up or gives back a book, monthly, and around every journey
+# (common/on_action/kehillah_study_on_actions.txt).
+kehillah_study_update_pause_effect = {
+	if = {
+		limit = { kehillah_study_course_away_trigger = yes }
+		kehillah_study_pause_effect = yes
+	}
+	else = {
+		hidden_effect = {
+			every_scheme = {
+				type = kehillah_study_torah
+				scheme_unfreeze = yes
+			}
+		}
+	}
+}
+
+kehillah_study_pause_effect = {
+	hidden_effect = {
+		every_scheme = {
+			type = kehillah_study_torah
+			# 0 days: until scheme_unfreeze.
+			scheme_freeze = {
+				reason = "KEHILLAH_STUDY_PAUSED_AWAY"
+				days = 0
+			}
+		}
+	}
+}
+
 # 2026-11-11: scope the reader. Forget the completion event's per-genre offers
 # (kehillah_study_torah_offer_effect, generated).
 kehillah_study_torah_clear_offers_effect = {
@@ -1115,6 +1174,7 @@ kehillah_lib_study_start_course_effect = {
 		set_variable = { name = kehillah_study_opening_paid value = 1 }
 	}
 	kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+	kehillah_study_update_pause_effect = yes
 	set_variable = { name = kehillah_study_current_work_id value = $WORK_ID$ }
 	kehillah_study_sync_current_work_effect = yes
 	kehillah_study_open_course_effect = yes # 2026-12-15: offers a chavruta first (kehillah_chavruta_effects.txt)
@@ -1137,6 +1197,8 @@ kehillah_study_torah_switch_book_effect = {
 			set_variable = { name = kehillah_study_library value = var:kehillah_study_pending_library }
 		}
 		kehillah_study_torah_resolve_library_effect = { CHARACTER = root }
+		# Before the reset: the course may have been waiting.
+		kehillah_study_update_pause_effect = yes
 		set_variable = { name = kehillah_study_current_work_id value = var:kehillah_study_pending_work_id }
 		kehillah_study_sync_current_work_effect = yes
 		every_scheme = {

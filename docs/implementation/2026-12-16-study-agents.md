@@ -232,3 +232,35 @@ Source checks: the GUI has no `kehillah_study_chavrusa` cache references, genera
 passes and the edited files pass whitespace checks. xTiger matches the session baseline
 of 0 fatal / 1061 errors / 3261 warnings, with no new reports. Visual check remains pending under the recorded
 process-ownership restriction; check an empty and filled agent slot after reloading the GUI.
+
+## The course waits when you are away, 2026-12-22
+
+**Status:** Source-verified and xTiger-clean, not yet live-tested. Supersedes section 4's "a reader
+keeps reading on the road".
+
+Daniel: "Pausing while traveling would make sense... But we do want to be able to run a scheme while
+at an activity destination", and "restrict it to just be the library where you currently are".
+
+- **Pause.** The course waits on the road, and at any stay other than the library it is read in. It
+  runs at that library and at home. `kehillah_study_update_pause_effect` uses the engine's
+  `scheme_freeze` / `scheme_unfreeze`. `freeze_scheme_when_traveling` stays off, because it cannot
+  tell a stay from the road. The scheme panel gives the reason.
+- **Where it is checked.** Around every journey (`common/on_action/kehillah_study_on_actions.txt`,
+  then the hidden `kehillah_study_torah.0011` once the travel state settles), when a visit takes up
+  or gives back a book, and monthly.
+- **Choosing a book.** The Learn Torah decision, its alert and every Study button now need the reader
+  to be at the library (`kehillah_study_at_library_trigger`: its seat's county, and not riding
+  through). `kehillah_study_can_read_library_trigger` still decides whether a course already begun
+  may go on, so leaving home does not end it.
+- **Consequence.** A landed ruler can no longer begin a course from home in a library elsewhere in
+  his domain (allowed since 2026-11-08). He must be in its county.
+
+To check in game:
+
+1. Read a book at home, then travel to a feast or hunt. The course pauses within a day of leaving,
+   stays paused there, and resumes at home with its progress kept.
+2. While away, the home library's Study buttons are greyed, with the reason.
+3. On a Yeshiva Visit, a book chosen there progresses. On the way home the restored home book waits
+   with its progress kept, then resumes.
+4. Enroll as a Student: the course runs during the term.
+5. `debug.log` shows "kehillah_study: the course waits" and "the course runs" at those points.

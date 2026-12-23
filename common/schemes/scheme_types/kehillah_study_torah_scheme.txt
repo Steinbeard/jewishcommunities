@@ -49,7 +49,8 @@ kehillah_study_torah = {
 	# 2026-12-16 (live test): was yes, from when a journey studied apart from
 	# the scheme. A Yeshiva Visit now runs this scheme at the library, and an
 	# activity counts as travelling for its whole length, so the course froze
-	# for the whole visit. A reader keeps reading on the road.
+	# for the whole visit. 2026-12-22 (Daniel): still off, but the course waits on
+	# the road and away from its library by kehillah_study_update_pause_effect.
 	freeze_scheme_when_traveling = no
 
 	# 2026-12-17: Learning shortens a course gently. The former -5 days per
@@ -252,6 +253,8 @@ kehillah_study_torah = {
 		scheme_owner = {
 			save_scope_as = owner
 			kehillah_study_sync_agents_effect = yes
+			# 2026-12-22: also catches saves made on the road before the pause.
+			kehillah_study_update_pause_effect = yes
 			# Saves made before 2026-11-12 can retain the former "choose later"
 			# targetless continuation. Retire it on the next monthly tick; new
 			# choices end the scheme directly in event .0001.
@@ -260,7 +263,11 @@ kehillah_study_torah = {
 				remove_variable = kehillah_study_choose_later
 				scope:scheme = { end_scheme = yes }
 			}
-			else = { kehillah_study_torah_monthly_effect = yes }
+			# Nothing happens over a book he has left behind.
+			else_if = {
+				limit = { kehillah_study_course_away_trigger = no }
+				kehillah_study_torah_monthly_effect = yes
+			}
 			# 2026-12-10: the visiting sage (docs/spec/2026-12-10-reading-traditions.md).
 			kehillah_reading_visiting_sage_roll_effect = yes
 		}

@@ -74,6 +74,62 @@ kehillah_study_can_read_library_trigger = {
 	}
 }
 
+# Any scope. Is $CHARACTER$ at library title $LIBRARY$ now? 2026-12-22 (Daniel:
+# "restrict it to just be the library where you currently are"). A course of
+# study may only be begun, or its book changed, where this holds; the trigger
+# above still decides whether a course already begun may go on. A rider passing
+# through is not there: an activity's stay counts, the road to it does not.
+kehillah_study_at_library_trigger = {
+	$CHARACTER$ = { NOT = { is_travelling_not_at_activity = yes } }
+	$LIBRARY$ = {
+		exists = holder
+		NOT = { has_variable = kehillah_library_sealed }
+		OR = {
+			# A Kehillah leader at home, whatever his library's seat says.
+			AND = {
+				$CHARACTER$ = {
+					government_has_flag = government_is_kehillah
+					is_travelling = no
+				}
+				this = $CHARACTER$.primary_title
+			}
+			AND = {
+				exists = var:kehillah_library_seat
+				$CHARACTER$.location ?= { is_sea_province = no is_river_province = no }
+				var:kehillah_library_seat.county = $CHARACTER$.location.county
+			}
+		}
+	}
+}
+
+# Any scope. Is there a library with a Torah work where $CHARACTER$ is?
+kehillah_study_has_library_here_trigger = {
+	OR = {
+		AND = {
+			$CHARACTER$ = { government_has_flag = government_is_kehillah }
+			kehillah_study_at_library_trigger = { CHARACTER = $CHARACTER$ LIBRARY = $CHARACTER$.primary_title }
+			kehillah_owns_any_torah_work_trigger = { LIBRARY = $CHARACTER$.primary_title }
+		}
+		any_in_global_list = {
+			variable = kehillah_libraries
+			kehillah_study_at_library_trigger = { CHARACTER = $CHARACTER$ LIBRARY = this }
+			kehillah_owns_any_torah_work_trigger = { LIBRARY = this }
+		}
+	}
+}
+
+# Scope: a reader. Away from the library his course is read in, so the course
+# waits (kehillah_study_update_pause_effect).
+kehillah_study_course_away_trigger = {
+	is_travelling = yes
+	save_temporary_scope_as = kehillah_course_reader
+	NOT = {
+		var:kehillah_study_library ?= {
+			kehillah_study_at_library_trigger = { CHARACTER = scope:kehillah_course_reader LIBRARY = this }
+		}
+	}
+}
+
 # Scope: a character. The selected library's access rules apply separately.
 # A reader's government does not decide whether they may study a book there.
 kehillah_lib_can_start_selected_study_trigger = {
