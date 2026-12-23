@@ -869,29 +869,6 @@ kehillah_on_domicile_building_completed = {
 
 
 # ---------------------------------------------------------------------
-# YEARLY PULSE -- the light protection layer (spec section 3b).
-#
-# root = the character
-#
-# Hooked to random_yearly_playable_pulse rather than to on_yearly_events
-# for two reasons. It is the point where vanilla fans out to all its
-# themed yearly pools, so it is the natural place to add another one.
-# And unlike on_yearly_events it carries no random_events block of its
-# own that ours would sit alongside -- our events get their own roll
-# rather than competing for a slot in vanilla's pool, which matters
-# because a Kehillah leader is excluded from most vanilla yearly
-# content anyway and would otherwise have very quiet decades.
-#
-# chance_to_happen is deliberately modest. These are occasional
-# incidents. A community harassed every single year is a different,
-# much darker game than v1 is trying to be.
-# ---------------------------------------------------------------------
-
-# Retired 2026-10-09 at Daniel's request: routine management cases now belong to the Bet Din.
-# kehillah_yearly_pulse is retained below for old saves, without a pulse subscription.
-
-
-# ---------------------------------------------------------------------
 # QUARTERLY PILLAR TICK -- Stability and Greatness accrual.
 #
 # root = the character
@@ -1231,76 +1208,6 @@ kehillah_on_death_player_continuation = {
 		else = {
 			debug_log = "kehillah_on_death_player_continuation: no successor found, vanilla Game Over stands"
 		}
-	}
-}
-
-kehillah_yearly_pulse = {
-	trigger = {
-		government_has_flag = government_is_kehillah
-		is_adult = yes
-		is_imprisoned = no
-	}
-	random_events = {
-		chance_to_happen = 30
-
-		# A meaningful chance of a quiet year even when the roll
-		# happens. Most years, nothing happens to you.
-		100 = 0
-
-		40 = kehillah.0001	# The Bailiff's Demand
-		30 = kehillah.0002	# An Ugly Rumour
-		30 = kehillah.0003	# Stones in the Night
-	}
-}
-
-
-# ---------------------------------------------------------------------
-# DISPUTE PULSE -- the organic dispute-ruling event (v2 spec section 3,
-# Wave 1), replacing the retired kehillah_mediate_dispute_decision (see
-# common/decisions/kehillah_decisions.txt's header for why).
-#
-# root = the character
-#
-# Deliberately a SEPARATE on_action block from kehillah_yearly_pulse
-# above, not a third entry added to that block's random_events, even
-# though both hang off the same vanilla anchor. This is mundane
-# internal governance, not the external-threat "protection" layer, and
-# giving it its own chance_to_happen means the two rates can be tuned
-# independently -- a community could plausibly face threats often and
-# disputes rarely, or the reverse, and folding both into one roll would
-# make that impossible to express. Two same-key
-# random_yearly_playable_pulse blocks in one file merge exactly the way
-# this file's own header describes for the three vanilla on_actions it
-# already extends (on_actions = { ... } lists concatenate by key,
-# regardless of which file or how many times the key appears).
-#
-# chance_to_happen is set looser than protection's 30: family disputes
-# are ordinary communal friction, not a threat from outside, so they
-# should come up somewhat more often. 65 is a first guess, per this
-# file's and kehillah_script_values.txt's own "prototype loosely, tune
-# by playtest" norm -- not a claim about the historically correct rate
-# of Jewish communal litigation.
-# ---------------------------------------------------------------------
-
-# Retired 2026-10-09 at Daniel's request: routine management cases now belong to the Bet Din.
-# kehillah_dispute_pulse is retained below for old saves, without a pulse subscription.
-
-kehillah_dispute_pulse = {
-	trigger = {
-		government_has_flag = government_is_kehillah
-		is_adult = yes
-		is_imprisoned = no
-		kehillah_has_dispute_candidates_trigger = yes
-	}
-	random_events = {
-		chance_to_happen = 65
-
-		# A meaningful chance nothing comes to you even when the roll
-		# happens, same reasoning as kehillah_yearly_pulse above.
-		100 = 0
-
-		50 = kehillah_dispute.0001	# A Broken Partnership
-		50 = kehillah_dispute.0002	# A Question of Dowry
 	}
 }
 

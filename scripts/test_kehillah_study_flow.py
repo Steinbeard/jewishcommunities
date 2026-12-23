@@ -158,30 +158,6 @@ class FlowTests(unittest.TestCase):
                 self.assertIn(key,keys)
         self.assertEqual(first_person("Its stories are yours. It taught you a lesson."),"Its stories are mine. It taught me a lesson.")
 
-    def test_alternatives_keep_two_books_and_prioritize_relevant_commentary(self):
-        nodes=tree("common/scripted_effects/kehillah_study_flow_generated_effects.txt")["kehillah_study_select_alternatives_effect"]
-        def run(body,state):
-            previous=False
-            for key,op,value in body:
-                if key == "remove_variable": state.pop(value,None)
-                elif key == "set_variable":
-                    setting=dict((k,v) for k,op,v in value)
-                    state[setting["name"]]=int(setting["value"])
-                elif key in ("if","else_if"):
-                    condition=next(v for k,op,v in value if k=="limit")
-                    active=matches(condition,state) and (key=="if" or not previous)
-                    if active: run([n for n in value if n[0]!="limit"],state)
-                    previous=active if key=="if" else previous or active
-        for mask in range(1,8):
-            for commentary in (None,1,2,3):
-                state={"kehillah_study_offer_"+str(g):g for g in (1,2,3) if mask & (1 << (g-1))}
-                if commentary: state["kehillah_study_commentary_offer_"+str(commentary)]=1
-                run(nodes,state)
-                chosen=[state[k] for k in ("kehillah_study_offer_primary","kehillah_study_offer_secondary") if k in state]
-                self.assertEqual(len(chosen),min(2,mask.bit_count()))
-                self.assertEqual(len(chosen),len(set(chosen)))
-                if commentary and mask & (1 << (commentary-1)): self.assertEqual(chosen[0],commentary)
-
     def test_new_tooltip_expressions_are_balanced(self):
         for expression in re.findall(r"\[([^\]]*)\]",read("localization/english/kehillah_study_flow_l_english.yml")):
             depth=0

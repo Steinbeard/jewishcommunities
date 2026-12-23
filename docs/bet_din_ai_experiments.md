@@ -2,6 +2,8 @@
 
 **Status:** targeted class scheduler comparison recorded — 2026-10-18; all four initial eligibility/venue gates passed. The declared 11 June–11 December six-month window completed with one landed-control start and zero administrative, celestial, or Soryo starts. The process then ran 26 days beyond the endpoint; unrelated yearly on-action errors began after the window. This is strong controlled evidence of a shared landless scheduling distinction, not proof of an engine hard block. The installed vanilla schema defaults `use_goals` to yes for the three landless comparison governments. After this test, Kehillah's three explicit AI opt-outs were changed to `yes` as a gameplay decision; the evidence below does not treat that change as an activity-scheduler fix.
 
+**2026-12-22:** the three test activities (`activity_kehillah_ai_probe`, `activity_kehillah_roaming_scheduler_probe`, `activity_kehillah_handoff_probe`) and their support files were removed from the mod. They were live in ordinary games, and the scheduler probe's AI weight of 5,000 could crowd out feasts and hunts. To repeat an experiment, take them from git history (parent of the removal commit).
+
 ## Experiment 01 — renamed vanilla Camp Party baseline
 
 - **Baseline:** installed CK3 1.20.1.1 `common/activities/activity_types/camp_party.txt` (885 lines).

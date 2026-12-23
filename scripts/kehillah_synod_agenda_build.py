@@ -103,11 +103,6 @@ def build():
     }
     option = { name = kehillah_synod_kind_back trigger_event = kehillah_synod.0100 ai_chance = { base = 0 } }
 ''')
-    text = replace_block(text, 'kehillah_synod.0108', r'''
-    type = character_event
-    hidden = yes
-    immediate = { trigger_event = kehillah_synod.0110 }
-''')
     body = r'''
     type = character_event
     title = kehillah_synod.0109.t
@@ -297,8 +292,6 @@ def build():
         'kehillah_synod_sanction_named': 'Pronounce Herem on [kehillah_synod_herem_target.GetName].',
         'kehillah_synod_sanction_tt': 'If passed and still valid, applies the existing Herem system to this named leader. This is a personal sanction, not a new doctrine.',
         'kehillah_synod_headship_choice_tt': 'Choose among up to three eligible attending academy heads, ranked by the existing headship merit score.',
-        'kehillah_synod.0108.t': 'Nominate a Head of Our Rite',
-        'kehillah_synod.0108.desc': 'These attending academy heads qualify for the vacant headship. The delegates will vote on the person you nominate.\\n\\nThis uses the existing Gaonate office. A headship cannot be created here while that shared office is occupied.',
         'kehillah_synod_nominate_tt': 'If the vote passes and the nominee still qualifies, grants the existing head-of-rite office. No new succession law is created.',
         'kehillah_synod.0109.t': 'Change Our Rite’s Practice',
         'kehillah_synod.0109.desc': 'Each proposal replaces a doctrine of our rite. Hover the doctrine names to read their game effects. The ruling affects this rite, including at a Sanhedrin.\\n\\nThe proposals below cover marriage, conversion policy, and clergy eligibility. Received custom already in force does not need to be renewed.',

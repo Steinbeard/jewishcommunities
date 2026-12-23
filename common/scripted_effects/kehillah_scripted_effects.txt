@@ -2965,33 +2965,6 @@ kehillah_refresh_shum_bond_effect = {
 
 
 # =====================================================================
-# kehillah_dispute_pick_parties_effect
-# Scope: the Kehillah leader (character).
-#
-# Picks the two disputants for events/kehillah_dispute_events.txt and
-# looks up the Chief Rabbi if the office is filled. Shared by both
-# dispute event variants so the selection logic lives in one place
-# rather than being copy-pasted per event.
-#
-# random_courtier + save_scope_as, with the second call excluding the
-# first pick via NOT = { this = scope:X }, mirrors vanilla's own
-# two-random-courtier pattern (common/scripted_effects/
-# 00_ep1_court_type_effects.txt's courtier_1/courtier_2 selection).
-# root.court_position:<key> as a direct link to a court position's
-# current holder is confirmed vanilla usage (e.g.
-# common/character_interactions/00_education_interactions.txt's
-# court_position:court_tutor_court_position, and
-# common/activities/activity_types/hunt.txt's
-# scope:host.court_position:master_of_hunt_court_position).
-#
-# kehillah_has_dispute_candidates_trigger (common/scripted_triggers/
-# kehillah_scripted_triggers.txt) guarantees a qualifying pair exists
-# before either event can fire, but scope:kehillah_party_b's read sites
-# in the event file still use the safe-scope style (?=) already used
-# throughout this mod, in case that guarantee ever proves wrong.
-# =====================================================================
-
-# =====================================================================
 # kehillah_apply_courtier_quality_effect
 # Scope: a character who has just joined a Kehillah court. Requires
 # scope:new_employer (handed to kehillah_on_join_court by vanilla's own
@@ -3059,31 +3032,6 @@ kehillah_apply_courtier_quality_effect = {
 		add_learning_skill = kehillah_courtier_quality_legendary_learning_bonus
 		add_stewardship_skill = kehillah_courtier_quality_legendary_stewardship_bonus
 	}
-}
-
-
-kehillah_dispute_pick_parties_effect = {
-	random_courtier = {
-		limit = {
-			is_adult = yes
-			is_imprisoned = no
-		}
-		save_scope_as = kehillah_party_a
-	}
-	random_courtier = {
-		limit = {
-			is_adult = yes
-			is_imprisoned = no
-			NOT = { this = scope:kehillah_party_a }
-			NOT = { dynasty = scope:kehillah_party_a.dynasty }
-		}
-		save_scope_as = kehillah_party_b
-	}
-	# S4(2), 2026-09-26: goes through the shared resolver so a leader
-	# serving as their own community's rabbi is bound here too. See
-	# kehillah_has_community_rabbi_trigger's header (common/
-	# scripted_triggers/kehillah_scripted_triggers.txt).
-	kehillah_save_community_rabbi_effect = yes
 }
 
 

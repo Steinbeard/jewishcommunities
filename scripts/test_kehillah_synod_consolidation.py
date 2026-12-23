@@ -23,10 +23,9 @@ class SynodConsolidation(unittest.TestCase):
         self.assertEqual(len(options), 4)  # three kinds and the free exit
         self.assertEqual({v for key, _, v in walk(agenda) if key == 'trigger_event'},
                          {'kehillah_reform.0001', 'kehillah_synod.0109', 'kehillah_synod.0110'})
-        for number in ('0105', '0106', '0107'):
-            old = block(text, 'kehillah_synod.' + number)
-            self.assertIn('hidden = yes', old)
-            self.assertNotIn('kehillah_synod_put_motion_effect', old)
+        # The retired pages were redirect stubs until 2026-12-22, then removed.
+        for number in ('0105', '0106', '0107', '0108'):
+            self.assertNotIn('kehillah_synod.' + number, text)
 
     def test_picker_is_native_known_data_and_has_bounded_pages(self):
         text = source('common/scripted_effects/kehillah_reform_effects.txt')
