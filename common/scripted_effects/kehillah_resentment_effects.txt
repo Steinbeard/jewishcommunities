@@ -1,0 +1,130 @@
+﻿# =====================================================================
+# LOCAL RESENTMENT (docs/spec/2026-12-23-historical-policies-and-local-
+# resentment.md), 2026-12-23. Daniel: crises now come too seldom, but the
+# fix is not a higher chance everywhere: things that happen in the world
+# should raise the risk.
+#
+# Each cause is its own variable on the community title, so the danger
+# tooltip names it (kehillah_danger_values.txt). A cause starts when the
+# thing happens and fades by itself afterward: x0.92 a quarter, about a
+# quarter of its strength gone a year, nothing left after five or six.
+# Scope: a Kehillah leader, quarterly (kehillah_quarterly_pulse).
+# =====================================================================
+
+kehillah_resentment_quarterly_effect = {
+	if = {
+		limit = {
+			exists = primary_title
+			exists = domicile.domicile_location.county
+		}
+		domicile.domicile_location.county = { save_scope_as = kehillah_resent_county }
+		primary_title = { save_scope_as = kehillah_resent_title }
+
+		# --- Fade what is already there.
+		primary_title = {
+			kehillah_resentment_fade_effect = { CAUSE = plague }
+			kehillah_resentment_fade_effect = { CAUSE = war }
+			kehillah_resentment_fade_effect = { CAUSE = crusade }
+			kehillah_resentment_fade_effect = { CAUSE = favour }
+		}
+
+		# --- A plague reaches the county: talk of poisoned wells. Once a
+		# sickness; the mark outlasts most epidemics.
+		if = {
+			limit = {
+				scope:kehillah_resent_county = { any_county_province_epidemic = { always = yes } }
+				primary_title = { NOT = { has_variable = kehillah_resent_plague_seen } }
+			}
+			primary_title = { set_variable = { name = kehillah_resent_plague_seen value = yes years = 5 } }
+			kehillah_resentment_raise_effect = { CAUSE = plague AMOUNT = kehillah_resent_plague_amount }
+		}
+
+		# --- War comes through the county: soldiers in the fields, a town
+		# looking for someone to blame.
+		if = {
+			limit = {
+				domicile.domicile_location = {
+					OR = {
+						is_occupied = yes
+						is_raided = yes
+					}
+				}
+				primary_title = { NOT = { has_variable = kehillah_resent_war_seen } }
+			}
+			primary_title = { set_variable = { name = kehillah_resent_war_seen value = yes years = 3 } }
+			kehillah_resentment_raise_effect = { CAUSE = war AMOUNT = kehillah_resent_war_amount }
+		}
+
+		# --- A crusade or jihad is preached in the county's faith. The
+		# hard-times term counts it while it lasts; this is what the
+		# preaching leaves behind.
+		if = {
+			limit = {
+				scope:kehillah_resent_county.faith ?= { exists = great_holy_war }
+				primary_title = { NOT = { has_variable = kehillah_resent_crusade_seen } }
+			}
+			primary_title = { set_variable = { name = kehillah_resent_crusade_seen value = yes years = 10 } }
+			kehillah_resentment_raise_effect = { CAUSE = crusade AMOUNT = kehillah_resent_crusade_amount }
+		}
+
+		# --- Favour at court: the realm holds the Jews Favored, or a Jew
+		# sits on the lord's council. It builds slowly while it lasts, to
+		# about 10 (one a quarter against the x0.92 fade), and no toast.
+		if = {
+			limit = {
+				domicile.domicile_location.county.holder.top_liege ?= {
+					NOT = { is_jewish_character_trigger = yes }
+					OR = {
+						primary_title ?= { kehillah_jewish_settlement_policy_encouraged_trigger = yes }
+						any_councillor = { is_jewish_character_trigger = yes }
+					}
+				}
+			}
+			primary_title = {
+				if = {
+					limit = { NOT = { has_variable = kehillah_resent_favour } }
+					set_variable = { name = kehillah_resent_favour value = 0 }
+				}
+				change_variable = { name = kehillah_resent_favour add = kehillah_resent_favour_quarterly }
+				clamp_variable = { name = kehillah_resent_favour min = 0 max = kehillah_resent_favour_max }
+			}
+		}
+	}
+}
+
+# Scope: a community title. Fades one cause and drops it when it is spent.
+kehillah_resentment_fade_effect = {
+	if = {
+		limit = { has_variable = kehillah_resent_$CAUSE$ }
+		change_variable = { name = kehillah_resent_$CAUSE$ multiply = kehillah_resent_quarterly_fade }
+		if = {
+			limit = { var:kehillah_resent_$CAUSE$ < 1 }
+			remove_variable = kehillah_resent_$CAUSE$
+		}
+	}
+}
+
+# Scope: a Kehillah leader, with scope:kehillah_resent_county saved. Adds
+# AMOUNT to one cause, at most kehillah_resent_cause_max, and tells the
+# player.
+kehillah_resentment_raise_effect = {
+	primary_title = {
+		if = {
+			limit = { NOT = { has_variable = kehillah_resent_$CAUSE$ } }
+			set_variable = { name = kehillah_resent_$CAUSE$ value = 0 }
+		}
+		change_variable = { name = kehillah_resent_$CAUSE$ add = $AMOUNT$ }
+		clamp_variable = { name = kehillah_resent_$CAUSE$ min = 0 max = kehillah_resent_cause_max }
+	}
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = msg_kehillah_news_faith_bad
+			title = kehillah_resent_$CAUSE$_t
+			desc = kehillah_resent_$CAUSE$_d
+			left_icon = scope:kehillah_resent_county
+		}
+	}
+	debug_log_scopes = yes
+	debug_log = "kehillah_resentment_raise_effect: local resentment rises ($CAUSE$)"
+}

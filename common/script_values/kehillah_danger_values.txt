@@ -192,6 +192,60 @@ kehillah_danger_local_hostility_value = {
 	}
 }
 
+# 2026-12-23: local resentment (kehillah_resentment_effects.txt and
+# docs/spec/2026-12-23-historical-policies-and-local-resentment.md). Each
+# cause is set when something happens in the county and fades by itself.
+kehillah_resent_plague_amount = 15
+kehillah_resent_war_amount = 12
+kehillah_resent_crusade_amount = 10
+# Favour at court builds by this much a quarter while it lasts, to at most
+# kehillah_resent_favour_max.
+kehillah_resent_favour_quarterly = 1
+kehillah_resent_favour_max = 10
+# One cause never holds more than this, however often it is raised.
+kehillah_resent_cause_max = 25
+# Kept each quarter: x0.92 is about x0.72 a year.
+kehillah_resent_quarterly_fade = 0.92
+
+kehillah_danger_resent_plague_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_resent_plague } }
+		value = primary_title.var:kehillah_resent_plague
+	}
+	round = yes
+}
+kehillah_danger_resent_war_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_resent_war } }
+		value = primary_title.var:kehillah_resent_war
+	}
+	round = yes
+}
+kehillah_danger_resent_crusade_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_resent_crusade } }
+		value = primary_title.var:kehillah_resent_crusade
+	}
+	round = yes
+}
+kehillah_danger_resent_favour_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_resent_favour } }
+		value = primary_title.var:kehillah_resent_favour
+	}
+	round = yes
+}
+kehillah_danger_resentment_value = {
+	value = kehillah_danger_resent_plague_value
+	add = kehillah_danger_resent_war_value
+	add = kehillah_danger_resent_crusade_value
+	add = kehillah_danger_resent_favour_value
+}
+
 # A local cleric's public assurance, secured by the Shtadlan for two years.
 kehillah_danger_religious_support_value = {
 	value = 0
@@ -210,6 +264,7 @@ kehillah_danger_court_pressure_value = {
 }
 kehillah_danger_popular_pressure_value = {
 	value = kehillah_danger_incidents_value
+	add = kehillah_danger_resentment_value
 	add = kehillah_danger_hard_times_value
 	add = kehillah_danger_teaching_value
 	add = kehillah_danger_badge_value
@@ -253,6 +308,23 @@ kehillah_danger_value = {
 	if = {
 		limit = { kehillah_danger_local_hostility_value != 0 }
 		add = { value = kehillah_danger_local_hostility_value desc = kehillah_danger_term_local_hostility format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	# 2026-12-23: local resentment, one row per cause (kehillah_resentment_effects.txt).
+	if = {
+		limit = { kehillah_danger_resent_plague_value != 0 }
+		add = { value = kehillah_danger_resent_plague_value desc = kehillah_danger_term_resent_plague format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_resent_war_value != 0 }
+		add = { value = kehillah_danger_resent_war_value desc = kehillah_danger_term_resent_war format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_resent_crusade_value != 0 }
+		add = { value = kehillah_danger_resent_crusade_value desc = kehillah_danger_term_resent_crusade format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_resent_favour_value != 0 }
+		add = { value = kehillah_danger_resent_favour_value desc = kehillah_danger_term_resent_favour format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
 		limit = { kehillah_danger_plague_value != 0 }

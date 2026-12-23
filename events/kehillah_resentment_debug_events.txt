@@ -1,0 +1,55 @@
+﻿# 2026-12-23: local resentment and the historical policies
+# (docs/spec/2026-12-23-historical-policies-and-local-resentment.md).
+# Console-only probes, never subscribed to an on_action. Run as a
+# community leader (or after `play` on one).
+# .1 logs each resentment cause, the danger and the host's policy rung.
+# .2 runs one quarter of resentment now (raises, fades, toasts).
+# .3 seeds the policies again (on a 1178 save: England, Castile, the
+#    Empire Favored, the Almohads Banned) and logs the rungs.
+namespace = kehillah_resent_debug
+
+kehillah_resent_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_value_as = { name = kehillah_dbg_plague value = kehillah_danger_resent_plague_value }
+		save_scope_value_as = { name = kehillah_dbg_war value = kehillah_danger_resent_war_value }
+		save_scope_value_as = { name = kehillah_dbg_crusade value = kehillah_danger_resent_crusade_value }
+		save_scope_value_as = { name = kehillah_dbg_favour value = kehillah_danger_resent_favour_value }
+		save_scope_value_as = { name = kehillah_dbg_danger value = kehillah_danger_value }
+		save_scope_value_as = { name = kehillah_dbg_chance value = kehillah_incident_chance_value }
+		domicile.domicile_location.county.holder.top_liege.primary_title ?= {
+			save_scope_value_as = { name = kehillah_dbg_rung value = kehillah_policy_rung_value }
+		}
+		debug_log_scopes = yes
+		debug_log = "kehillah_resent_debug.1: resentment causes, danger, incident chance, host policy rung"
+	}
+}
+
+kehillah_resent_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_resentment_quarterly_effect = yes
+		trigger_event = kehillah_resent_debug.1
+	}
+}
+
+kehillah_resent_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_seed_historical_settlement_policies_effect = yes
+		every_independent_ruler = {
+			limit = {
+				OR = {
+					has_realm_law = kehillah_jewish_settlement_banned
+					has_realm_law = kehillah_jewish_settlement_discouraged
+					has_realm_law = kehillah_jewish_settlement_encouraged
+				}
+			}
+			debug_log_scopes = yes
+			debug_log = "kehillah_resent_debug.3: a realm not at Tolerated"
+		}
+	}
+}

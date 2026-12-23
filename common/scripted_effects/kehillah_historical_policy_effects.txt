@@ -1,0 +1,78 @@
+﻿# =====================================================================
+# HISTORICAL SETTLEMENT POLICIES at game start (docs/spec/2026-12-23-
+# historical-policies-and-local-resentment.md), 2026-12-23. Daniel: "Maybe
+# we should actually seed historical policies?"
+#
+# Every eligible realm starts at the law's default, Tolerated. A short list
+# of realms whose policy is well attested at a bookmark starts elsewhere.
+# kehillah_set_settlement_law_effect sets the rung without the change
+# consequences (no notices, no cooldown, no piety): nothing changed in the
+# world, the game simply begins there. A Banned seed is marked as decreed.
+#
+# Not seeded, on purpose:
+# - Granada 1066 is already Favored by the Nagid's start-up event
+#   (kehillah_nagid.0090).
+# - The 1066 Almoravids stay Tolerated: a Cold ruler already bends every
+#   charter term one rung worse, and Restricted on top gives Fez a
+#   Banned-grade charter. Their hardening comes from the policy review
+#   (kehillah_policy_pressure_reform_value).
+# - Byzantium in 867: Basil I's forced baptisms come in 873-74.
+#
+# Scope: none (kehillah_on_game_start), after the laws are normalized and
+# before the start-up charters are predicted from them.
+# =====================================================================
+
+kehillah_seed_historical_settlement_policies_effect = {
+	# --- 867: the Abbasid caliphate after al-Mutawakkil's decrees on the
+	# dress and buildings of the dhimmis (850-54).
+	if = {
+		limit = { current_year < 900 }
+		title:e_arabia.holder ?= {
+			kehillah_seed_settlement_policy_effect = { RUNG = discouraged VALUE = 1 }
+		}
+	}
+
+	# --- 1178.
+	if = {
+		limit = {
+			current_year >= 1150
+			current_year < 1200
+		}
+		# The Almohads offered the Jews of their lands conversion, exile or
+		# death from the 1140s.
+		every_independent_ruler = {
+			limit = { rite ?= rite:masmudi }
+			kehillah_seed_settlement_policy_effect = { RUNG = banned VALUE = 0 }
+		}
+		# Henry II's England: the Jews of the king's chamber, spreading to new
+		# towns under his protection.
+		title:k_england.holder ?= {
+			kehillah_seed_settlement_policy_effect = { RUNG = encouraged VALUE = 3 }
+		}
+		# Alfonso VIII's Castile, with Jewish almojarifes at court.
+		title:k_castille.holder ?= {
+			kehillah_seed_settlement_policy_effect = { RUNG = encouraged VALUE = 3 }
+		}
+		# Frederick Barbarossa's Empire: the Worms privilege of 1157.
+		title:e_hre.holder ?= {
+			kehillah_seed_settlement_policy_effect = { RUNG = encouraged VALUE = 3 }
+		}
+	}
+	debug_log = "kehillah_seed_historical_settlement_policies_effect: historical settlement policies seeded"
+}
+
+# Scope: a ruler. Seeds one rung, only for a ruler who holds the law (an
+# independent, landed Christian or Muslim ruler). Favored also takes the
+# "beyond the teaching" modifier the law's change effect would add.
+kehillah_seed_settlement_policy_effect = {
+	if = {
+		limit = { kehillah_can_hold_settlement_law_trigger = yes }
+		kehillah_set_settlement_law_effect = { RUNG = $RUNG$ VALUE = $VALUE$ }
+		if = {
+			limit = { has_realm_law = kehillah_jewish_settlement_encouraged }
+			kehillah_favored_cost_refresh_effect = yes
+		}
+		debug_log_scopes = yes
+		debug_log = "kehillah_seed_settlement_policy_effect: seeded $RUNG$"
+	}
+}
