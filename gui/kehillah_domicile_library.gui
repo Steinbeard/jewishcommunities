@@ -1526,9 +1526,72 @@ types KehillahLibrary
 		}
 	}
 
+	# 2026-12-23: the bookmarks of a work you have read (Scope = its flag), on every book of the
+	# shelf: one silk ribbon over the top edge per reading mastered, in its way's colour and with
+	# its way's emblem (grey when foreign to your rite). A read work with none of these gets one
+	# plain green ribbon. They sit in a flowcontainer because an hbox fills the whole spine
+	# and centred the ribbons over the genre plate.
+	# They read variables stored by kehillah_lib_ribbons_refresh_effect. Never read the
+	# kehillah_lib_reading_ribbon_ script values here: each runs thousands of checks, every frame.
+	type kehillah_lib_ribbons = widget {
+		parentanchor = top|hcenter
+		widgetanchor = top|hcenter
+		position = { 0 -4 }
+		size = { 36 32 }
+		alwaystransparent = yes
+		icon = {
+			visible = "[GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_0' ) ).IsSet]"
+			parentanchor = top|hcenter
+			widgetanchor = top|hcenter
+			size = { 9 32 }
+			texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
+			alwaystransparent = yes
+		}
+		flowcontainer = {
+			parentanchor = top|hcenter
+			widgetanchor = top|hcenter
+			direction = horizontal
+			spacing = -1
+			ignoreinvisible = yes
+			alwaystransparent = yes
+			icon = {
+				visible = "[GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_1' ) ).IsSet]"
+				size = { 9 32 }
+				texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
+				framesize = { 18 64 }
+				frame = "[FixedPointToInt( GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_1' ) ).GetValue )]"
+				alwaystransparent = yes
+			}
+			icon = {
+				visible = "[GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_2' ) ).IsSet]"
+				size = { 9 32 }
+				texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
+				framesize = { 18 64 }
+				frame = "[FixedPointToInt( GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_2' ) ).GetValue )]"
+				alwaystransparent = yes
+			}
+			icon = {
+				visible = "[GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_3' ) ).IsSet]"
+				size = { 9 32 }
+				texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
+				framesize = { 18 64 }
+				frame = "[FixedPointToInt( GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_3' ) ).GetValue )]"
+				alwaystransparent = yes
+			}
+			icon = {
+				visible = "[GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_4' ) ).IsSet]"
+				size = { 9 32 }
+				texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
+				framesize = { 18 64 }
+				frame = "[FixedPointToInt( GetPlayer.MakeScope.Var( Concatenate( Concatenate( 'kehillah_lib_rib_', Scope.GetFlagName ), '_4' ) ).GetValue )]"
+				alwaystransparent = yes
+			}
+		}
+	}
+
 	# 2026-11-08: one book spine on the shelf. The block sets its width (by
 	# binding tier) and the strip it draws from; the frame picks the colour.
-	# Hovering lifts the book; a green ribbon marks a work you have mastered.
+	# Hovering lifts the book; ribbons mark what you have mastered (kehillah_lib_ribbons).
 	type kehillah_lib_spine = button {
 		block "spine_size" {}
 		onclick = "[GetVariableSystem.Clear( 'kehillah_lib_parent_corpus' )]"
@@ -1579,56 +1642,7 @@ types KehillahLibrary
 				spriteborder = { 12 12 }
 				alwaystransparent = yes
 			}
-			icon = {
-				visible = "[And( GetScriptedGui( Concatenate( 'kehillah_lib_studied_', Scope.GetFlagName ) ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_count_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) )]"
-				parentanchor = top|hcenter
-				widgetanchor = top|hcenter
-				position = { 0 -7 }
-				size = { 6 20 }
-				texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-				alwaystransparent = yes
-			}
-			### 2026-12-10: one ribbon per mastered reading, in its family colour (grey when foreign
-			### to your rite). Works with no readings keep the single green ribbon above.
-			hbox = {
-				parentanchor = top|hcenter
-				widgetanchor = top|hcenter
-				position = { 0 -7 }
-				spacing = 1
-				alwaystransparent = yes
-				icon = {
-					visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_1' ) ), '(CFixedPoint)0' )]"
-					size = { 6 20 }
-					texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
-					framesize = { 6 20 }
-					frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_1' ) ) )]"
-					alwaystransparent = yes
-				}
-				icon = {
-					visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_2' ) ), '(CFixedPoint)0' )]"
-					size = { 6 20 }
-					texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
-					framesize = { 6 20 }
-					frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_2' ) ) )]"
-					alwaystransparent = yes
-				}
-				icon = {
-					visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_3' ) ), '(CFixedPoint)0' )]"
-					size = { 6 20 }
-					texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
-					framesize = { 6 20 }
-					frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_3' ) ) )]"
-					alwaystransparent = yes
-				}
-				icon = {
-					visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_4' ) ), '(CFixedPoint)0' )]"
-					size = { 6 20 }
-					texture = "gfx/interface/icons/kehillah_library/kehillah_reading_ribbons.dds"
-					framesize = { 6 20 }
-					frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_ribbon_', Scope.GetFlagName ), '_4' ) ) )]"
-					alwaystransparent = yes
-				}
-			}
+			kehillah_lib_ribbons = {}
 			### 2026-11-10 (Daniel: "make ban books look scarier on the shelf"): a book
 			### your rite bans or rejects (standing 1 or 0) is darkened, bound shut with
 			### two red cords and sealed with a warning mark.
@@ -2606,14 +2620,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_tanakh_neviim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_tanakh_neviim' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_tanakh_neviim_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_tanakh_neviim' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2653,14 +2662,10 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_tanakh_torah' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_tanakh_torah' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_tanakh_torah_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_tanakh_torah' ), '(CFixedPoint)0' )]"
+												position = { 0 5 }
 											}
 										}
 									}
@@ -2700,14 +2705,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_tanakh_ketuvim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_tanakh_ketuvim' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_tanakh_ketuvim_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_tanakh_ketuvim' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2764,14 +2764,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_bavli_zeraim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_zeraim' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_bavli_zeraim_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_zeraim' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2811,14 +2806,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_bavli_moed' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_moed' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_bavli_moed_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_moed' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2858,14 +2848,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_bavli_nashim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_nashim' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_bavli_nashim_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_nashim' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2905,14 +2890,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_bavli_nezikin' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_nezikin' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_bavli_nezikin_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_nezikin' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2952,14 +2932,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_bavli_kodashim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_kodashim' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_bavli_kodashim_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_kodashim' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -2999,14 +2974,9 @@ types KehillahLibrary
 												spriteborder = { 12 12 }
 												alwaystransparent = yes
 											}
-											icon = {
-												visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_bavli_tahorot' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_tahorot' ), '(CFixedPoint)0' ) )]"
-												parentanchor = top|hcenter
-												widgetanchor = top|hcenter
-												position = { 0 -7 }
-												size = { 6 20 }
-												texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-												alwaystransparent = yes
+											kehillah_lib_ribbons = {
+												datacontext = "[GetGlobalVariable( 'kehillah_wk_work_bavli_tahorot_card' )]"
+												visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_bavli_tahorot' ), '(CFixedPoint)0' )]"
 											}
 										}
 									}
@@ -3275,14 +3245,9 @@ types KehillahLibrary
 														spriteborder = { 12 12 }
 														alwaystransparent = yes
 													}
-													icon = {
-														visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_yerushalmi_zeraim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_zeraim' ), '(CFixedPoint)0' ) )]"
-														parentanchor = top|hcenter
-														widgetanchor = top|hcenter
-														position = { 0 -7 }
-														size = { 6 20 }
-														texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-														alwaystransparent = yes
+													kehillah_lib_ribbons = {
+														datacontext = "[GetGlobalVariable( 'kehillah_wk_work_yerushalmi_zeraim_card' )]"
+														visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_zeraim' ), '(CFixedPoint)0' )]"
 													}
 												}
 											}
@@ -3319,14 +3284,9 @@ types KehillahLibrary
 														spriteborder = { 12 12 }
 														alwaystransparent = yes
 													}
-													icon = {
-														visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_yerushalmi_moed' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_moed' ), '(CFixedPoint)0' ) )]"
-														parentanchor = top|hcenter
-														widgetanchor = top|hcenter
-														position = { 0 -7 }
-														size = { 6 20 }
-														texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-														alwaystransparent = yes
+													kehillah_lib_ribbons = {
+														datacontext = "[GetGlobalVariable( 'kehillah_wk_work_yerushalmi_moed_card' )]"
+														visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_moed' ), '(CFixedPoint)0' )]"
 													}
 												}
 											}
@@ -3363,14 +3323,9 @@ types KehillahLibrary
 														spriteborder = { 12 12 }
 														alwaystransparent = yes
 													}
-													icon = {
-														visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_yerushalmi_nashim' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_nashim' ), '(CFixedPoint)0' ) )]"
-														parentanchor = top|hcenter
-														widgetanchor = top|hcenter
-														position = { 0 -7 }
-														size = { 6 20 }
-														texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-														alwaystransparent = yes
+													kehillah_lib_ribbons = {
+														datacontext = "[GetGlobalVariable( 'kehillah_wk_work_yerushalmi_nashim_card' )]"
+														visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_nashim' ), '(CFixedPoint)0' )]"
 													}
 												}
 											}
@@ -3407,14 +3362,9 @@ types KehillahLibrary
 														spriteborder = { 12 12 }
 														alwaystransparent = yes
 													}
-													icon = {
-														visible = "[And( GetScriptedGui( 'kehillah_lib_studied_work_yerushalmi_nezikin' ).IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_nezikin' ), '(CFixedPoint)0' ) )]"
-														parentanchor = top|hcenter
-														widgetanchor = top|hcenter
-														position = { 0 -7 }
-														size = { 6 20 }
-														texture = "gfx/interface/icons/kehillah_library/kehillah_spine_ribbon.dds"
-														alwaystransparent = yes
+													kehillah_lib_ribbons = {
+														datacontext = "[GetGlobalVariable( 'kehillah_wk_work_yerushalmi_nezikin_card' )]"
+														visible = "[GreaterThan_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_lib_held_work_yerushalmi_nezikin' ), '(CFixedPoint)0' )]"
 													}
 												}
 											}

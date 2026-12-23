@@ -356,16 +356,8 @@ def dashed_outline(w, h, color=(58, 36, 20, 235), dash=4, inset=2, fill=(40, 24,
 dashed_outline(SPINE_WIDTH[7], SPINE_H).save(OUT / "kehillah_spine_gap.dds")
 
 
-def ribbon():
-    w, h = 6 * SCALE, 20 * SCALE
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.polygon([(0, 0), (w - 1, 0), (w - 1, h - 1), (w // 2, h - 4 * SCALE), (0, h - 1)], fill=(52, 150, 86, 255), outline=(26, 92, 50, 255))
-    d.line([(w // 2, 0), (w // 2, h - 6 * SCALE)], fill=(120, 210, 140, 255), width=SCALE // 2)
-    return im.resize((6, 20), Image.Resampling.LANCZOS)
-
-
-ribbon().save(OUT / "kehillah_spine_ribbon.dds")
+# 2026-12-23: kehillah_spine_ribbon.dds is drawn by scripts/kehillah_reading_ui_assets.py, with the
+# coloured ribbons.
 
 
 # 2026-11-11 (Daniel: "does the glow look a little off?"): the mastered halo.

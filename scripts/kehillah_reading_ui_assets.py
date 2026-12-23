@@ -5,8 +5,10 @@ kehillah_reading_family_icons.dds: 18 frames of 20x20. Frame = (way - 1) * 3 + s
   silver), 4 the hidden (star, lilac), 5 law (square, clay), 6 devotion (circle, ochre)
   (six since 2026-12-21; the 2026-12-13 notes below name the old five); state 1 offered (outline),
   2 mastered (filled), 3 foreign (filled, dim grey).
-kehillah_reading_ribbons.dds: 18 frames of 6x20, the same frame numbers. Offered frames
-  are empty, so a ribbon hangs only for a mastered reading.
+kehillah_reading_ribbons.dds: 18 frames of 18x64 (shown at 9x32), the same frame numbers.
+  Offered frames are empty, so a ribbon hangs only for a mastered reading.
+kehillah_spine_ribbon.dds: the same ribbon in plain green, no emblem, for a mastered work that
+  teaches no reading.
 The frame values are kehillah_lib_reading_icon_<work>_<n> (kehillah_reading_traditions.py).
 
 2026-12-13 (library redesign, Daniel approved the mock-up "Kehillah library redesign mock-up"):
@@ -26,7 +28,7 @@ The frame values are kehillah_lib_reading_icon_<work>_<n> (kehillah_reading_trad
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parents[1] / "gfx/interface/icons/kehillah_library"
 # 2026-12-21: six ways, in FAMILY_INDEX order: plain sense, derash, philosophy, the hidden, law, devotion.
@@ -82,19 +84,64 @@ def icons():
     return strip
 
 
+# 2026-12-23 (Daniel: "improve the read symbol on our sefarim"): the ribbon is a silk bookmark
+# folded over the book's top edge: a dark fold, a sheen, gold selvedge threads, a swallowtail,
+# and the way's own emblem (the shape on the book card) near its foot. Drawn at twice the size
+# the GUI shows it (9 x 32) so it stays sharp when the interface is scaled up.
+RIBBON_W, RIBBON_H = 18, 64
+PLAIN_SILK = (62, 146, 88)
+THREAD = (240, 208, 128)
+
+
+def ribbon(color, family=None, dim=False):
+    W, H = RIBBON_W * S, RIBBON_H * S
+    left, right, foot, notch = 1.5 * S, W - 1.5 * S, H - 3 * S, 8 * S
+    outline = [(left, 5 * S), (left + 2 * S, 1 * S), (right - 2 * S, 1 * S), (right, 5 * S),
+               (right, foot), (W / 2, foot - notch), (left, foot)]
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).polygon(outline, fill=255)
+
+    # The silk: bright a little left of the middle, falling off to both edges, dark at the fold.
+    silk = Image.new("RGBA", (W, H))
+    px = silk.load()
+    for y in range(H):
+        v = y / S
+        fold = 0.45 + 0.55 * min(1.0, v / 12) if v > 3 else 0.9 - 0.1 * v
+        fall = 1.0 - 0.14 * max(0.0, (v - 40) / 24)
+        for x in range(W):
+            u = x / W
+            sheen = 0.64 + 0.42 * math.exp(-((u - 0.4) / 0.2) ** 2)
+            k = sheen * fold * fall
+            px[x, y] = tuple(min(255, int(c * k)) for c in color) + (255,)
+
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).polygon([(x + S, y + 2 * S) for x, y in outline], fill=(0, 0, 0, 150))
+    im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(0.9 * S)))
+    im.paste(silk, (0, 0), mask)
+    d = ImageDraw.Draw(im)
+    thread = (150, 146, 136, 255) if dim else THREAD + (255,)
+    for x in (left + 2.6 * S, right - 2.6 * S):
+        slope = notch * (abs(x - W / 2) / (W / 2 - left))
+        d.line([(x, 6 * S), (x, foot - notch + slope - 2 * S)], fill=thread, width=int(1.1 * S))
+    dark = tuple(int(c * 0.28) for c in color) + (255,)
+    d.line(outline + outline[:2], fill=dark, width=int(1.3 * S), joint="curve")
+    if family is not None:
+        cx, cy, r = W / 2, 41 * S, 5.8 * S
+        ink = (196, 192, 182, 255) if dim else (255, 246, 214, 255)
+        if min(color) > 180:  # a pale silk takes a dark emblem
+            ink = (74, 66, 58, 255)
+        shape(d, family, (cx - r, cy - r, cx + r, cy + r), ink, dark, int(1.1 * S))
+    return im.resize((RIBBON_W, RIBBON_H), Image.Resampling.LANCZOS)
+
+
 def ribbons():
-    w, h = 6, 20
-    strip = Image.new("RGBA", (w * 3 * len(COLORS), h), (0, 0, 0, 0))
+    strip = Image.new("RGBA", (RIBBON_W * 3 * len(COLORS), RIBBON_H), (0, 0, 0, 0))
     for family, color in enumerate(COLORS):
         for state in (2, 3):
-            c = color if state == 2 else DIM
-            im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
-            d = ImageDraw.Draw(im)
-            W, H = w * S, h * S
-            dark = tuple(int(v * 0.5) for v in c)
-            d.polygon([(0, 0), (W - 1, 0), (W - 1, H - 1), (W // 2, H - 4 * S), (0, H - 1)], fill=c + (255,), outline=dark + (255,))
             frame = (family * 3) + state - 1
-            strip.paste(im.resize((w, h), Image.Resampling.LANCZOS), (frame * w, 0))
+            art = ribbon(color, family) if state == 2 else ribbon(DIM, family, dim=True)
+            strip.paste(art, (frame * RIBBON_W, 0))
     return strip
 
 
@@ -195,6 +242,7 @@ def condition():
 if __name__ == "__main__":
     icons().save(OUT / "kehillah_reading_family_icons.dds")
     ribbons().save(OUT / "kehillah_reading_ribbons.dds")
+    ribbon(PLAIN_SILK).save(OUT / "kehillah_spine_ribbon.dds")
     marks().save(OUT / "kehillah_reading_marks.dds")
     pips().save(OUT / "kehillah_reading_pip.dds")
     condition().save(OUT / "kehillah_book_condition.dds")
