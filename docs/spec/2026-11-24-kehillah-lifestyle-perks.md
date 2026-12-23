@@ -248,9 +248,13 @@ Daniel's request. BUILT, not live-tested.
 | Activity | Non-landed Kehillah leader | Why |
 | --- | --- | --- |
 | Hunt | never hosts | a landed noble's pastime; no forest rights |
-| University Visit | only with Anatomical Studies (Medicine) | medicine was the main opening to Jews; otherwise it competes with the Yeshiva Visit |
+| University Visit | only with Healthy (Medicine) | medicine was the main opening to Jews; otherwise it competes with the Yeshiva Visit |
 | Pilgrimage | unchanged | |
 
+- **Unlock moved 2026-12-23 (Daniel).** It was Anatomical Studies, the first Medicine perk. The game
+  hands leaders perks at campaign start (Rashi had three in both saves checked) and strongly favours
+  that one for a Learning education, so the visit could be open from day one. Healthy is the fourth
+  Medicine perk at the earliest. An older leader who starts with more perks may still have it.
 - Landed Jewish rulers keep vanilla's rules. AI Kehillah leaders follow the same gates.
 - `is_shown` only tests the host, so a leader can still join another ruler's hunt.
 - Triggers: `common/scripted_triggers/kehillah_activity_gate_triggers.txt`.
@@ -266,6 +270,6 @@ Daniel's request. BUILT, not live-tested.
   the visit's semicha progress bar.
 
 **Live checks:** open the activity list as the Worms leader: no Hunt or University Visit. Add
-`anatomical_studies_perk`: University Visit appears, and the perk's tooltip names it. A feudal ruler
+`healthy_perk`: University Visit appears, and the perk's tooltip names it. A feudal ruler
 still sees both. Finish a yeshiva term with a Learning education: a toast says whether it improved.
 The Bet Din shows scales over a scroll in the list and in its window.

@@ -83,8 +83,8 @@ KEHILLAH_BLOCKS = {
 # or county mechanics.
 KEHILLAH_TEXT = {
     "00_learning_1_medicine_tree_perks.txt": {
-        # Gate: kehillah_may_host_university_visit_trigger (2026-12-22).
-        "anatomical_studies_perk": "kehillah_perk_university_visit_effect",
+        # Gate: kehillah_may_host_university_visit_trigger (moved here 2026-12-23).
+        "healthy_perk": "kehillah_perk_university_visit_effect",
     },
     "00_diplomacy_1_foreign_affairs_tree_perks.txt": {
         "defensive_negotiations_perk": "kehillah_perk_stability_actions_effect",
