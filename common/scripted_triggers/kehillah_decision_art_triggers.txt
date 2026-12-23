@@ -1,0 +1,35 @@
+﻿# =====================================================================
+# Which regional painting a decision shows (Daniel, 2026-12-23): European
+# or MENA, by where the community lives. See
+# docs/implementation/2026-12-23-decision-art-prompts.md, "Built".
+# =====================================================================
+
+# Scope: a character. A community's quarter or an adventurer's camp first,
+# then a landed ruler's capital, then wherever the character is.
+kehillah_decision_art_mena_trigger = {
+	trigger_if = {
+		limit = { exists = domicile.domicile_location }
+		domicile.domicile_location = { kehillah_province_mena_art_trigger = yes }
+	}
+	trigger_else_if = {
+		limit = { exists = capital_province }
+		capital_province = { kehillah_province_mena_art_trigger = yes }
+	}
+	trigger_else = {
+		location ?= { kehillah_province_mena_art_trigger = yes }
+	}
+}
+
+# Scope: a province. Spain counts as MENA for now; Anatolia, the steppe and
+# Siberia use the European set. Everywhere else outside Europe is MENA.
+kehillah_province_mena_art_trigger = {
+	OR = {
+		geographical_region = world_europe_west_iberia
+		NOR = {
+			geographical_region = world_europe
+			geographical_region = world_asia_minor
+			geographical_region = world_steppe
+			geographical_region = world_siberia
+		}
+	}
+}

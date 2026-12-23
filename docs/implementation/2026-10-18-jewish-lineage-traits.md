@@ -14,6 +14,8 @@ Representative David of Baghdad (`9000222`) starts with the trait. Kehillah appo
 
 The historical-roster source-map branch should give the trait to reviewed Davidic/exilarchal characters when those characters receive defensible dates and move into live history. The trait does not by itself assert that a conjectural link is historical fact.
 
+**Icon replaced 2026-12-23 (Daniel):** `ben_david.dds` is now a golden Lion of Judah on the green medallion the Kohen and Levite icons use. This supersedes the icon described above. Prompt: `scripts/trait_icon_prompts.json`.
+
 ## Kohen and Levite generation
 
 CK3 1.20's generated `_traits.info` defines `random_creation` as a percentage from 0 to 100. The previous values `0.05` and `0.04` therefore meant 0.05% and 0.04%, despite their comments describing 5% and 4%. They are now `5` and `4`. The existing Jewish-faith potential and paternal inheritance remain unchanged. Elijah ha-Kohen now explicitly carries `kohen`; Isaac HaLevi already carried `levite`.

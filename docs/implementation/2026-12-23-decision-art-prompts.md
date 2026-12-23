@@ -1,6 +1,6 @@
 # Decision art: prompts for eight images
 
-**Status:** rounds 1 and 2 generated and reviewed 2026-12-23; **six images to make, three European and three MENA, see [Round 3](#round-3-2026-12-23-two-regional-sets)**; nothing wired yet. Follows the decision list split of the same date (see ROADMAP).
+**Status:** **built 2026-12-23, xTiger-clean, not live-tested; see [Built](#built-2026-12-23)**. The prompts of all three rounds are kept below as a record. Follows the decision list split of the same date (see ROADMAP).
 
 ## Instructions for Codex
 
@@ -191,3 +191,13 @@ Add to the avoid list for the three European images: diamond-paned glass windows
 ### `kehillah_decision_settlers_mena`
 
 > Jewish families joining a caravan at the edge of the desert in the 11th century, just before sunrise. In the upper left, a broad-shouldered man in a sea-green robe and white turban leads a tall pale camel; on its back, in a simple wooden saddle seat hung with striped cloth in raspberry and white, a grandmother holds a laughing toddler. Behind them a young woman in a saffron veil walks beside a donkey loaded with rolled rugs and copper pots, and a grey-bearded man carries a cloth-wrapped scroll held close against his chest. More camels and families follow in a line. The sky runs from lavender to pale apricot, and the sand is cool blue-violet. A walled mud-brick town with palm trees is small in the distance. The right side opens onto low empty dunes. No carts or wheels.
+
+## Built, 2026-12-23
+
+Fifteen pictures are in the game and 26 decisions use them. The table in Round 3 holds, with one change by Daniel: the MENA sermon is `sermon_mena_v2`, which he finds less modern and less animated than the first.
+
+- **Files:** `scripts/kehillah_decision_art.py` writes `gfx/interface/illustrations/decisions/kehillah_decision_<scene>_europe.dds` and `_mena.dds` (one file for Jerusalem) in vanilla's DXT1 format, and softens the painted writing on two European pages that looked like Latin.
+- **Region:** `kehillah_decision_art_mena_trigger` (`common/scripted_triggers/kehillah_decision_art_triggers.txt`) reads the community's quarter or camp, then the capital, then the character's location. MENA is Spain and everywhere outside Europe, Anatolia with the Caucasus, the steppe and Siberia.
+- **Also changed:** the two disputation-trial decisions that showed Chinese officials use vanilla's `gdp_republic_assembly`.
+- **Sources:** the fifteen 1100x440 PNGs in use are committed. The raw outputs and the rejected versions (`study_hall`, `scribe`, `settlers`, `sermon_mena`) are only on Daniel's machine, to keep the repository small.
+- **To check live:** the row and opened picture for a Worms game and for one in Cairo or Baghdad.
