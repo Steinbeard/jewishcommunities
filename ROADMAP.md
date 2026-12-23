@@ -10,6 +10,10 @@
 
 **Sermons in two events 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: you or the Dayyan (asked only when both may preach), then the subject, then the result. Every level the preacher holds in the relevant readings counts, on any book; the books quoted are picked automatically; and there are three outcomes. This reverses two rules: that only Midrash counts, and that sermons use Scripture only. [What was built](docs/implementation/2026-12-22-sermon-delivery.md); [checklist](docs/testing/2026-12-22-sermon-delivery-test-checklist.md). To tune: one point a level was chosen without knowing how many levels leaders start with.
 
+**Seek Semicha removed from the Bet Din 2026-12-22, Daniel's request.** Built, not live-tested: guests choose among four intents, and semicha is earned at a yeshiva. A Lamdan may now enroll again: mastery is kept, the years start over, and AI Lamdanim return only when sent. To check live: a player sent home can plan a new term.
+
+**First-reading odds 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: a first reading of a core text has its own base chance and no method rows, the frontier penalty looks at the whole faith, and study is seeded after every rite is peopled. [Note and live checks](docs/implementation/2026-12-22-first-reading-odds.md).
+
 **Broad books at court 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: a book on 29 or more topics (the Mishnah, the great codes) gives 8 points a depth in a ruling instead of 10, and says "Broad" on its card, its hover and the citation tooltip. This replaces the Mishnah's "one depth lower". See the addendum in [the ruling rework plan](docs/implementation/2026-12-22-bet-din-ruling-rework-plan.md).
 
 **Bet Din screens and co-judges 2026-12-22, Daniel's request.** Built, xTiger-clean, not live-tested: the source screen opens with what the judge argued, topics have short names with fuller tooltips, and the toasts are plainer. Also built: [the verdict screen](docs/spec/2026-12-22-ruling-and-closing-screens.md), which replaces the ruling screen's text in every case. Proposed, awaiting Daniel's choices: the closing screen in the same doc, and [choosing co-judges, and what visitors do](docs/spec/2026-12-22-co-judges-and-the-benches.md). Known issue: since the majority rule, the benches no longer affect a ruling, though their text says they do.
@@ -5377,6 +5381,14 @@ promise stays broken for an unbounded period.
   call the existing effect," not "solve title placement from scratch."
 
 ## Explicitly not scheduled yet
+
+- **Loading screen tips, and a pass over the learning tooltips (Daniel, 2026-12-22): wait until
+  the features are more stable.** Tips: about 12 to 15, reusing short game concepts (Mutual Aid,
+  Parshanut, Talmudics, the Four Captives) plus new ones for the Kehillah, the three pillars, the
+  Bet Din, semicha, the Quarter and succession. No odds or percentages. Vanilla numbers its tips
+  LOADING_TIP_0 to LOADING_TIP_150 in localization/english/load_tips/load_tips_l_english.yml.
+  Check in game whether the engine picks up numbers that do not directly follow 150.
+
 Anything not listed above (additional overlays beyond the three named,
 further survival-loop depth, multiplayer considerations, etc.) is out of
 scope until the phases above are further along.
