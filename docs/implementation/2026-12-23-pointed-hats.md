@@ -26,7 +26,9 @@ Smallest gap between skull and the outside of the hat over 140 head shapes: knob
 
 **Tightened 2026-12-23** after Daniel saw too much space around the head. The opening is about 1.6 cm narrower on each side, and the band is 6% smaller, easing to 2% at the crown. Do not shrink the crown much further: every vanilla hairstyle has a squashed `_bs_hat` shape, chosen by the `hat` tag, and it needs this room. In an estimate on the knob hat, shrinking the whole hat 14% made more than half of the 76 hairstyles show.
 
-`hair_check.py` measures this. Mean share of hair points poking out: knob 0.5%, plain 0%, soft 0%. The knob hat's three hairstyles over 5% are two Chinese ones and one sub-Saharan one. Beards are not checked.
+**Smaller again 2026-12-23 (night)**, after Daniel saw the knob hat in the game and found it a little too big. Brims are about 40% narrower (whole hat about 30 cm across, was 35), the stalk or point is 20% shorter above 12 cm, and the crowns are 3% (knob), 5% (plain) and 6% (soft) narrower. Settings: `BRIM`, `STALK` and each design's `fit` in `build_hat.py`. Tightest skull gap is now 1.05 / 1.18 / 1.36 cm, and hair poking out averages 0.8% / 0.1% / 0.04%. The knob crown is at its limit: 5% narrower put 21 of 76 hairstyles over 5%. If it still looks big, cut the brim, not the crown. Not yet seen in the game.
+
+Before that change, `hair_check.py` gave these figures. Mean share of hair points poking out: knob 0.5%, plain 0%, soft 0%. The knob hat's three hairstyles over 5% are two Chinese ones and one sub-Saharan one. Beards are not checked.
 
 ## Live test checklist
 
@@ -44,7 +46,7 @@ Play an adult man. In the console, run `event kehillah_debug.143`. Each run move
 
 In the live game the hats stayed white with a slight shine, even after new palettes and a restart. The game was skipping the whole cloth pattern step, not only the colour. The mesh, masks, palette and pattern files all matched working vanilla hats. The likely cause is our own accessory gene: no patterned accessory in vanilla or the Community Flavor Pack uses a custom gene. This is not proven.
 
-So the colour is now painted into the textures and the hats use the plain `portrait_attachment` shader. Each hat has six shades (weight): brown 3, dark 3, grey 3, russet 2, tan 2, cream 1. Change them in `SHADES` in `build_hat.py` and in `kehillah_genes_headgear.txt`. Not yet seen in the live game.
+So the colour is now painted into the textures and the hats use the plain `portrait_attachment` shader. Each hat has six shades (weight): brown 3, dark 3, grey 3, russet 2, tan 2, cream 1. Change them in `SHADES` in `build_hat.py` and in `kehillah_genes_headgear.txt`. Daniel has seen the brown knob hat keep its colour in the live game.
 
 The [tallis](2026-12-23-tallis.md) uses a pattern and its own gene too, so expect it to lose its stripes the same way.
 
