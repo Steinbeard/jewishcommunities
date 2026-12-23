@@ -2,6 +2,9 @@
 "bench and benches" rework. The design record is the header of
 `common/scripted_triggers/kehillah_bet_din_benches_triggers.txt` (Daniel: "build everything with comments as the spec").
 
+**2026-12-22:** the Seek Semicha intent was removed (semicha is earned at a yeshiva). Skip check 12; instead, confirm that
+a guest is offered four intents.
+
 # Bet Din: the bench and the benches — test checklist
 
 ## What changed

@@ -20,8 +20,8 @@ class ClericalGender(unittest.TestCase):
                      'kehillah_rabbinic_guardian_trigger'):
             self.assertIn('kehillah_clerical_gender_eligible_trigger = yes', block(source(ORD), name), name)
         benches = source('common/scripted_triggers/kehillah_bet_din_benches_triggers.txt')
-        for name in ('kehillah_bet_din_lay_judge_capable_trigger', 'kehillah_bet_din_can_seek_semicha_trigger'):
-            self.assertIn('kehillah_clerical_gender_eligible_trigger = yes', block(benches, name), name)
+        self.assertIn('kehillah_clerical_gender_eligible_trigger = yes',
+                      block(benches, 'kehillah_bet_din_lay_judge_capable_trigger'))
         self.assertIn('kehillah_clerical_gender_eligible_trigger = yes',
                       block(source('events/kehillah_bet_din_semicha_events.txt'), 'kehillah_bet_din_semicha.0001'))
 

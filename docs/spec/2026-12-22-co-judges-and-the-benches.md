@@ -14,8 +14,8 @@ few are qualified, learned laymen sit at a penalty. If three still cannot be sea
 
 So the host never chooses a judge, and does not learn who is judging until the court is open.
 
-**Visitors.** Guests who are not seated pick one of five intents: Follow the Docket, Study in the Library, Make Friends,
-Seek Semicha, or Bring a Complaint.
+**Visitors.** Guests who are not seated pick one of four intents: Follow the Docket, Study in the Library, Make Friends,
+or Bring a Complaint. (Seek Semicha was removed on 2026-12-22, at Daniel's request: semicha is earned at a yeshiva.)
 
 **A problem to fix either way.** Following the docket used to add weight to a ruling. Since the majority rule went in
 (2026-12-22), the benches change nothing, but the text still promises that they do: "A voice that carries can tip a close
@@ -83,7 +83,6 @@ The ruling screen shows this as one line, "Nine guests watched. Four favored thi
 | Follow the Docket | Says which ruling they favor, in each case. | The same, and it now counts (part 2). Once in the sitting, they may also **pass a source to a judge**: if they have read a book on the case's topic, one judge argues a little better. |
 | Study in the Library | Reads a book from the host's shelves. | No change. |
 | Make Friends | Meets one of the guests. | No change. |
-| Seek Semicha | Asks the ordained judges for an examination. | No change. |
 | Bring a Complaint | Lays a grievance before the judges. | No change. |
 
 Passing a source is the riskiest piece to build. AI judges argue as soon as a case is called, so a visiting player may

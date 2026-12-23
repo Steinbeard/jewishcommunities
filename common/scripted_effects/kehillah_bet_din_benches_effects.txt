@@ -358,10 +358,6 @@ kehillah_bet_din_rows_clear_effect = {
 # Scope: an attending guest; scope:activity, scope:host.
 kehillah_bet_din_bench_complete_effect = {
 	if = {
-		limit = { has_activity_intent = kehillah_bet_din_seek_semicha_intent }
-		kehillah_bet_din_semicha_exam_effect = yes
-	}
-	if = {
 		limit = { has_activity_intent = kehillah_bet_din_make_friends_intent }
 		kehillah_bet_din_make_friends_effect = yes
 	}
@@ -371,82 +367,6 @@ kehillah_bet_din_bench_complete_effect = {
 	}
 	if = { limit = { has_variable = kehillah_bet_din_lay_seat } remove_variable = kehillah_bet_din_lay_seat }
 	if = { limit = { has_variable = kehillah_bet_din_rows_case } remove_variable = kehillah_bet_din_rows_case }
-}
-
-# =====================================================================
-# SEEK SEMICHA. The ordained judges examine the candidate at the close.
-# Replaces "become a rabbi by judging" (2026-09-09), retired with ordained
-# co-judges: semicha is given by rabbis, not earned by sitting among them.
-# =====================================================================
-
-# Scope: the candidate.
-kehillah_bet_din_semicha_exam_effect = {
-	if = {
-		limit = { kehillah_bet_din_can_seek_semicha_trigger = yes }
-		# The examiner: the first ordained judge on the bench.
-		if = {
-			limit = { scope:activity.var:kehillah_bet_din_av_beit_din ?= { kehillah_is_ordained_rabbi_trigger = yes } }
-			scope:activity.var:kehillah_bet_din_av_beit_din = { save_scope_as = kbd_semicha_examiner }
-		}
-		else_if = {
-			limit = { scope:activity.var:kehillah_bet_din_judge2 ?= { kehillah_is_ordained_rabbi_trigger = yes } }
-			scope:activity.var:kehillah_bet_din_judge2 = { save_scope_as = kbd_semicha_examiner }
-		}
-		else_if = {
-			limit = { scope:activity.var:kehillah_bet_din_judge3 ?= { kehillah_is_ordained_rabbi_trigger = yes } }
-			scope:activity.var:kehillah_bet_din_judge3 = { save_scope_as = kbd_semicha_examiner }
-		}
-
-		if = {
-			limit = { NOT = { exists = scope:kbd_semicha_examiner } }
-			if = {
-				limit = { is_ai = no }
-				send_interface_toast = {
-					type = event_toast_text_neutral
-					title = kehillah_bet_din_semicha_no_examiner_t
-					desc = kehillah_bet_din_semicha_no_examiner_desc
-					left_icon = root
-				}
-			}
-		}
-		else = {
-			random_list = {
-				0 = {
-					modifier = { add = kehillah_bet_din_semicha_exam_chance_value }
-					desc = kehillah_bet_din_semicha_granted
-					if = {
-						limit = { is_ai = no }
-						send_interface_toast = {
-							type = event_toast_text_and_effect_good
-							title = kehillah_toast_success
-							desc = kehillah_bet_din_semicha_granted_desc
-							left_icon = root
-							right_icon = scope:kbd_semicha_examiner
-							kehillah_grant_rabbi_trait_effect = yes
-						}
-					}
-					else = { kehillah_grant_rabbi_trait_effect = yes }
-					reverse_add_opinion = { target = scope:kbd_semicha_examiner modifier = kehillah_bet_din_pulse_favor_opinion }
-				}
-				0 = {
-					modifier = { add = { value = 100 subtract = kehillah_bet_din_semicha_exam_chance_value } }
-					desc = kehillah_bet_din_semicha_refused
-					if = {
-						limit = { is_ai = no }
-						send_interface_toast = {
-							type = event_toast_text_and_effect_bad
-							title = kehillah_toast_failure
-							desc = kehillah_bet_din_semicha_refused_desc
-							left_icon = root
-							right_icon = scope:kbd_semicha_examiner
-							add_learning_lifestyle_xp = kehillah_bet_din_semicha_fail_lifestyle_xp
-						}
-					}
-					else = { add_learning_lifestyle_xp = kehillah_bet_din_semicha_fail_lifestyle_xp }
-				}
-			}
-		}
-	}
 }
 
 # =====================================================================
