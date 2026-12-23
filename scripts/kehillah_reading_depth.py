@@ -532,7 +532,7 @@ def depth_chance_lines(f, profile, methods, profiles_guides):
                 "\t\t}"]
     out += [f"\t\tif = {{ limit = {{ has_variable = kehillah_teaching_insight }} add = {{ value = {{ value = var:kehillah_teaching_insight multiply = kehillah_depth_teaching_insight_bonus }} desc = KEHILLAH_DEPTH_CHANCE_TEACHING {T} }} }}",
             f"\t\tif = {{ limit = {{ has_trait = intellect_good_3 }} add = {{ value = kehillah_depth_genius_bonus desc = KEHILLAH_DEPTH_CHANCE_GENIUS {T} }} }}",
-            # A chavruta is a peer: a small help at any depth, never a teacher (spec section 5).
-            f"\t\tif = {{ limit = {{ exists = var:kehillah_study_chavrusa }} add = {{ value = kehillah_depth_chavruta_bonus desc = KEHILLAH_DEPTH_CHANCE_CHAVRUTA {T} }} }}",
+            # 2026-12-23 (Daniel): the chavruta is not a term here. His agent slot
+            # (kehillah_agent_chavruta) adds his whole contribution to the scheme.
             "\t}"]
     return out

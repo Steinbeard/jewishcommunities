@@ -28,6 +28,16 @@ class StudyAgents(unittest.TestCase):
         self.assertEqual(text.count("kehillah_study_sync_agents_effect = yes"), 2)  # on_monthly, on_phase_completed
         self.assertNotIn("add = scope:owner.kehillah_study_chavrusa_bonus_value", text)
 
+    def test_chavruta_counts_once(self):
+        """2026-12-23 (Daniel): the slot is his whole contribution; no flat bonus beside it."""
+        for name in ("kehillah_library_language_values", "kehillah_track_chance_generated_values",
+                     "kehillah_study_option_tooltip_generated_values", "kehillah_reading_depth_values"):
+            self.assertNotIn("kehillah_depth_chavruta_bonus", read(f"common/script_values/{name}.txt"))
+        self.assertNotIn("kehillah_depth_chavruta_bonus", read("scripts/kehillah_reading_depth.py"))
+        gui = read("gui/kehillah_scheme_widget.gui")
+        self.assertIn("kehillah_study_chavruta_contribution", gui)
+        self.assertNotIn("kehillah_study_native_chance_adjustment", gui)
+
     def test_slots_added_once(self):
         text = read("common/scripted_effects/kehillah_study_agent_effects.txt")
         block = text[text.index("kehillah_study_add_agent_slots_effect = {"):]

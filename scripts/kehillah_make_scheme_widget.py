@@ -27,6 +27,28 @@ def add_method_hover(widget):
     return widget.replace(title, title + f'\n{indent}tooltip = "[{METHOD_TIP}]"', 1)
 
 
+CHAVRUTA = "Scheme.MakeScope.ScriptValue( 'kehillah_study_chavruta_contribution' )"
+CHAVRUTA_NAMED = "EqualTo_CFixedPoint( Scheme.MakeScope.ScriptValue( 'kehillah_study_chavruta_named' ), '(CFixedPoint)1' )"
+
+
+def chavruta_row():
+    # 2026-12-23 (Daniel): his agent slot is his whole contribution, shown under Help. The name
+    # comes from a variable synced monthly, so a partner just seated goes unnamed until then.
+    cell = 'default_format = "#weak" max_width = 286 align = left|nobaseline'
+    return f"""hbox = {{
+\tvisible = "[Not( EqualTo_CFixedPoint( {CHAVRUTA}, '(CFixedPoint)0' ) )]"
+\ttooltip = "SCHEME_WINDOW_SUCCESS_BASIC_TOOLTIP"
+\tlayoutpolicy_horizontal = expanding
+\tignoreinvisible = yes
+\tmargin_left = 14
+\tspacing = 12
+\ttext_single = {{ visible = "[{CHAVRUTA_NAMED}]" text = "KEHILLAH_STUDY_TORAH_CHAVRUSA_FACTOR" {cell} }}
+\ttext_single = {{ visible = "[Not( {CHAVRUTA_NAMED} )]" text = "KEHILLAH_DEPTH_CHANCE_CHAVRUTA" {cell} }}
+\texpand = {{}}
+\ttext_single = {{ text = "[{CHAVRUTA}|=+1]%" default_format = "#weak" align = right|nobaseline }}
+}}"""
+
+
 def study_chance_group(number, label):
     key = f"Concatenate( 'kehillah_lib_chance_g{number}_', {FLAG} )"
     value = f"GetPlayer.MakeScope.ScriptValue( {key} )"
@@ -35,18 +57,22 @@ def study_chance_group(number, label):
     if label == "YOU":
         name = (f"[Localize( Select_CString( EqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_study_at_limit_', {FLAG} ) ), "
                 f"'(CFixedPoint)1' ), Concatenate( 'KEHILLAH_CHANCE_YOU_LIMIT_', {FLAG} ), '{name}' ) )]")
+    visible, total, extra = f"Not( EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' ) )", value, ""
+    if label == "HELP":
+        visible = f"Or( {visible}, Not( EqualTo_CFixedPoint( {CHAVRUTA}, '(CFixedPoint)0' ) ) )"
+        total = f"Add_CFixedPoint( {value}, {CHAVRUTA} )"
+        extra = '\tblockoverride "group_extra" {\n' + tabs(chavruta_row(), 2) + "\n\t}\n"
     return f"""kehillah_chance_group = {{
-\tvisible = "[Not( EqualTo_CFixedPoint( {value}, '(CFixedPoint)0' ) )]"
+\tvisible = "[{visible}]"
 \tdatacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).GetScriptValueBreakdown( {key} )]"
 \tblockoverride "group_name" {{ text = "{name}" }}
-\tblockoverride "group_value" {{ text = "[{value}|=+1]%" }}
-}}"""
+\tblockoverride "group_value" {{ text = "[{total}|=+1]%" }}
+{extra}}}"""
 
 
 def study_chance_line(value, label, tooltip=None):
-    # Keep the native breakdown available even when its net adjustment is zero.
     hover = f'\ttooltip = "{tooltip}"\n' if tooltip else ""
-    vis = "" if tooltip else f'\tvisible = "[Not( EqualTo_CFixedPoint( {value}, \'(CFixedPoint)0\' ) )]"\n'
+    vis = f'\tvisible = "[Not( EqualTo_CFixedPoint( {value}, \'(CFixedPoint)0\' ) )]"\n'
     return f"""hbox = {{
 {vis}{hover}\tlayoutpolicy_horizontal = expanding
 \tspacing = 12
@@ -66,7 +92,7 @@ def study_success_tip():
     adjustments = [study_chance_line(f"GetPlayer.MakeScope.ScriptValue( '{name}' )", label)
                    for name, label in reader_lines]
     adjustments.append(study_chance_line(
-        "Scheme.MakeScope.ScriptValue( 'kehillah_study_native_chance_adjustment' )",
+        "Scheme.MakeScope.ScriptValue( 'kehillah_study_other_chance_adjustment' )",
         "KEHILLAH_STUDY_NATIVE_CHANCE_ADJUSTMENT", "SCHEME_WINDOW_SUCCESS_BASIC_TOOLTIP",
     ))
     rows = tabs("\n".join(groups + adjustments), 4)

@@ -30,7 +30,7 @@ _EXACT = {
     "KEHILLAH_LIB_CHANCE_YESHIVA": 4, "KEHILLAH_LIB_CHANCE_DAYYAN": 4,
     "KEHILLAH_LIB_CHANCE_GUIDED": 4, "KEHILLAH_DEPTH_CHANCE_TOOLS": 4,
     "KEHILLAH_DEPTH_CHANCE_GUIDE_WRITTEN": 4,
-    "KEHILLAH_DEPTH_CHANCE_CHAVRUTA": 4, "KEHILLAH_DEPTH_CHANCE_BOOKS": 4, "kehillah_reading_teacher_label": 4,
+    "KEHILLAH_DEPTH_CHANCE_BOOKS": 4, "kehillah_reading_teacher_label": 4,
 }
 # 2026-12-14 study rework (B3): the standing and demanding-book terms are the book's.
 # 2026-12-22: the rows with a hover of their own (kehillah_chance_hovers.py).

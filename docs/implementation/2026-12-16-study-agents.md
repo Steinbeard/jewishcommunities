@@ -264,3 +264,29 @@ To check in game:
    with its progress kept, then resumes.
 4. Enroll as a Student: the course runs during the term.
 5. `debug.log` shows "kehillah_study: the course waits" and "the course runs" at those points.
+
+## The chavruta counts once, 2026-12-23
+
+Daniel, on the study scheme's chance tooltip: "Wait the chavruta is double counted? That doesn't feel
+right", then "Drop the +5".
+
+On core books the chavruta was counted twice. The reading system gave a flat +5 for having a partner
+(`kehillah_depth_chavruta_bonus`, from the 2026-12-10 spec), and the agent slot added his aptitude,
+courses together and friendship on top. The 12-10 spec meant aptitude to speed progress, but it was
+already a term of the chance.
+
+- **The flat +5 is gone.** The chavruta slot is his whole contribution, on every book. This supersedes
+  the flat bonus in [reading traditions](../spec/2026-12-10-reading-traditions.md) and the "flat 12-10
+  bonus" row in [mastery depth](../spec/2026-12-12-mastery-depth-and-lineages.md). A partner who knows
+  the reading still adds +5, in the slot.
+- **Core books are 5 points harder** for any reader with a chavruta, AI readers included.
+- **The tooltip names him.** Under Help, "Your chavruta, <name>" shows the slot's live contribution
+  (`kehillah_study_chavruta_contribution`). "Active scheme modifiers and limits" is now "Other scheme
+  effects", and shows only when something else changes the chance.
+- **"The Text Before You"** counted him twice in the same way (in Help and on the partner line). It no
+  longer does.
+- **The library card's chance for a next step** no longer includes a chavruta at all.
+
+To check in game: open the study scheme with a chavruta seated. The rows add up to the success chance,
+and his row matches his portrait. Seat a new chavruta: the row reads "Your chavruta" until the next
+monthly sync, then gives the name.
