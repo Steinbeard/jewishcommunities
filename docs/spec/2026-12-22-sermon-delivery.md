@@ -29,17 +29,17 @@ A traveling maggid has the same two events, with a guest sermon and an appeal fo
 
 ## 2. The subjects
 
-Each subject is helped by up to three groups of readings. The preacher uses whichever group he knows more deeply.
+Each subject is helped by one or more groups of readings, and **every level the preacher holds in any of them counts**.
 
 | Subject | Reward | Helped by | Offered |
 |---|---|---|---|
-| The weekly portion | Greatness | Plain Sense or Derash | always |
-| Comfort | Stability; in a time of trouble, less stress too | Derash, Philosophy or Devotion | always |
-| Tzedakah | Prosperity | Derash or Devotion | always |
-| The peace of the city | the lord's respect and outlook | Plain Sense or Philosophy | with a lord over the community |
-| Hidden things (new) | Piety, perhaps an inspiration | The Hidden | with at least one depth in that group |
-| Maggid: a guest sermon | Prestige | his deepest group, except The Hidden | maggid only |
-| Maggid: an appeal for alms | gold | Derash or Devotion | maggid only |
+| The weekly portion | Greatness | Plain Sense and Derash | always |
+| Comfort | Stability; in a time of trouble, less stress too | Derash, Philosophy and Devotion | always |
+| Tzedakah | Prosperity | Derash and Devotion | always |
+| The peace of the city | the lord's respect and outlook | Plain Sense and Philosophy | with a lord over the community |
+| Hidden things (new) | Piety, perhaps an inspiration | The Hidden | with at least one level in that group |
+| Maggid: a guest sermon | Prestige | every group except The Hidden | maggid only |
+| Maggid: an appeal for alms | gold | Derash and Devotion | maggid only |
 
 The groups are the ways of reading the mod already has, across all of Jewish learning:
 
@@ -58,25 +58,32 @@ Stability. In or just after a crisis it speaks to the trouble; otherwise it spea
 suited either subject suit it. Every Rabbanite starts with Midrash and Devotion open, so most Rabbanite preachers can
 learn to give it well.
 
-**Depth** is the preacher's deepest level in the group, on any core text. Scripture goes deepest, so it still matters most.
+**Learning** is the sum of the preacher's depths on every book, in every reading the subject's groups contain. Midrash 2 on
+the Torah, Midrash 1 on Nevi'im and Aggadah 1 on one order of the Talmud make 4 levels of Derash. A book that has only
+been read already counts as depth 1 in its own reading, so every suitable book adds something.
+
+**This is what sets the pulpit apart from the court.** A judge needs depth in the law of the case at hand. A preacher
+draws on everything, so the widely read do best: a master of one book is a better judge than preacher.
 
 **Rites without Midrash.** For Karaites, Samaritans and the Beta Israel, Plain Sense stands in wherever the table says Derash.
+It is counted once, even where the table names both.
 
 ## 3. The chances
 
-Diplomacy and wide reading get a sermon heard. Deep study moves people. The numbers are percentage points, and the three
-outcomes add up to 100.
+Diplomacy gets a sermon heard. Learning moves people. The numbers are percentage points, and the three outcomes add up to
+100.
 
 | Outcome | Points |
 |---|---|
-| **The congregation is moved** | 5, plus 5 a depth, plus 1 for each other core text studied in the same group (at most 5) |
-| **The congregation listens** | 30, plus 1.25 a point of Diplomacy (at most 50), plus 1 for each book read that suits the subject (at most 10), plus traits, less any ban |
+| **The congregation is moved** | 5, plus 1 for each level of learning, at most 35 in all |
+| **The congregation listens** | 35, plus 1.25 a point of Diplomacy (at most 50), plus traits, less any ban |
 | **The sermon falls flat** | the rest, never below 5 |
 
 - Traits and bans keep today's numbers: from +10 (Gregarious) to -15 (Shy), -20 under Niddui and -40 in full Cherem.
-- "Hidden things" takes 25 off "listens".
+- "Hidden things" takes 25 off "listens". Each level counts twice there, because a single, smaller group serves it.
+- The caps matter because the groups differ in size. Plain Sense and Derash each span Scripture and the Talmud, while
+  Philosophy and Devotion rest mostly on books read once.
 - If the first two add up to more than 95, "listens" is cut to fit, so study is never wasted. "Listens" never drops below 5.
-- Which books suit a subject is already worked out, by kind, form and topic, for today's choice of texts.
 
 ### Examples
 
@@ -84,17 +91,19 @@ No traits, no ban. "Average" is the pillar gain across all results.
 
 | Preacher | Today | Average | Proposed: listens / moved / flat | Average |
 |---|---|---|---|---|
-| Beginner: Diplomacy 6, depth 0, one suitable book | 32% for 10 | 3 | 39 / 5 / 56 | 5 |
-| Average: Diplomacy 12, depth 2, five books, one other text | 60% for 42 | 25 | 50 / 16 / 34 | 18 |
-| Master: Diplomacy 20, depth 5, ten books, five other texts | 80% for 58 | 46 | 60 / 35 / 5 | 50 |
-| The master on hidden things | not offered | | 40 / 35 / 25 | paid in Piety |
+| Beginner: Diplomacy 6, 2 levels | 32% for 10 | 3 | 43 / 7 / 50 | 8 |
+| Specialist: Diplomacy 12, 6 levels, 5 of them Midrash on the Torah | 60% for 54 | 32 | 50 / 11 / 39 | 13 |
+| Widely read: Diplomacy 12, 10 levels, none above 2 | 60% for 42 | 25 | 50 / 15 / 35 | 19 |
+| Master: Diplomacy 20, 30 levels | 80% for 58 | 46 | 60 / 35 / 5 | 50 |
+| Hidden things: Diplomacy 20, 15 levels | not offered | | 35 / 35 / 30 | paid in Piety |
 
-Today's figures give the beginner no text and the other two preachers two texts with commentaries. They take the duel's
+Today's figures give the beginner no text and the others two texts with medium or large commentaries. They take the duel's
 target skill as 12, as the script's own comment gives it.
 
 ## 4. The rewards
 
-The base is 10, plus 4 for each depth, as built on 2026-12-21, but now read from the group.
+The base is 10, plus 1 for each level of learning, at most 30. This replaces the 4 for each depth built on 2026-12-21, and
+keeps the same range.
 
 | Subject | Listens | Moved |
 |---|---|---|
@@ -158,7 +167,7 @@ The result is one short event: a line on what the sermon said, a line on the boo
 ## 7. What the subject screen shows
 
 - The preacher's portrait and name.
-- Under each option: the group it draws on, your depth in it and the text that depth comes from, then the three outcomes
+- Under each option: your learning for that subject, group by group ("Derash 6, Devotion 2"), then the three outcomes
   with their chances, factors and rewards, in the format the court uses.
 
 There are three options when nothing special applies, and at most five.
@@ -166,7 +175,7 @@ There are three options when nothing special applies, and at most five.
 ## 8. The AI
 
 The AI skips both events: it picks and rolls directly. It prefers the pillar that is weakest, as now, and the subjects it
-knows more deeply. Between a leader and the Dayyan it compares Diplomacy and depth, not Diplomacy alone. It rarely preaches
+knows best. Between a leader and the Dayyan it compares Diplomacy and learning, not Diplomacy alone. It rarely preaches
 on hidden things, unless ambitious or a mystic.
 
 ## 9. Not in this proposal
@@ -177,8 +186,7 @@ on hidden things, unless ambitious or a mystic.
 
 ## 10. Build order
 
-1. **Values.** Depth, other texts and suitable books for each group and subject, generated where they list many works. A
-   debug event logs all of a preacher's chances.
+1. **Values.** The sum of depths for each group, generated from the list of tracks, and each subject's total. A debug event logs all of a preacher's chances.
 2. **The flow.** The preacher choice in the decision, the subject event with the three-way roll, the result event, the
    automatic quotes. The old text and delivery events are removed.
 3. **Rewards.** The new subject, the sermon opinion, the inspiration rule and the cost of a flat sermon on hidden things.
@@ -190,11 +198,13 @@ Each step ends with a clean xTiger run and a commit.
 
 ## 11. Checks after building
 
-- The debug event gives the four rows in section 3.
+- The debug event gives the proposed figures in section 3.
 - A leader without a qualified Dayyan sees no choice of preacher in the decision window.
-- With Midrash 3 and Peshat 1, the portion uses Derash. With the numbers reversed, it uses Plain Sense.
+- One more step of Midrash, on any book, adds 1 to the portion, comfort and tzedakah, and nothing to peace.
+- Reading a new book of Derash for the first time also adds 1.
+- A Karaite's portion counts Plain Sense once, not twice.
 - A Karaite is never told of Derash, and never hears the Sages quoted.
-- Hidden things appears with one depth of Sod or Mysticism, and not without.
+- Hidden things appears with one level of Sod or Mysticism, and not without.
 - The books named in the result are ones the preacher has read, and gain credit only if people listen or are moved.
 - Comfort lifts stress, and brings the scene of the one who stayed behind, only in a time of trouble.
 - Each scene shows real people, or does not appear.
@@ -202,6 +212,8 @@ Each step ends with a clean xTiger run and a commit.
 - `error.log` stays clean while hovering over every option.
 
 ## 12. Choices for Daniel
+
+Decided by Daniel, 2026-12-22: the depths are added together, instead of taking the deepest.
 
 1. **Sermons draw on the Talmud and books of thought too,** not only Scripture. Recommended, following "all of your
    learning".
