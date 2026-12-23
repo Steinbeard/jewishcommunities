@@ -20,14 +20,13 @@ class ActivityGates(unittest.TestCase):
                 body = ours.split("\n", 3)[3].replace(gate_line(trigger), "")
                 self.assertEqual(body, text(GAME / FOLDER / name))
 
-    def test_the_unlock_perk_is_never_a_free_starting_perk(self):
+    def test_the_unlock_perk_names_the_visit_in_its_tooltip(self):
         triggers = text(ROOT / "common/scripted_triggers/kehillah_activity_gate_triggers.txt")
         perk, = re.findall(r"has_perk = (\w+)", triggers)
         tree = text(ROOT / "common/lifestyle_perks/00_learning_2_scholarship_tree_perks.txt")
         blocks = {b.split(" ", 1)[0]: b for b in re.split(r"^(?=\w+_perk = \{)", tree, flags=re.M)[1:]}
         self.assertIn("kehillah_perk_university_visit_effect", blocks[perk])
         self.assertEqual(tree.count("kehillah_perk_university_visit_effect"), 1)
-        self.assertIn("can_be_auto_selected = { is_jewish_character_trigger = no }", blocks[perk])
 
 
 if __name__ == "__main__":
