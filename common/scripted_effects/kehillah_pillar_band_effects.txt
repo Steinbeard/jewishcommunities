@@ -17,23 +17,19 @@
 # three pillars from quietly drifting apart, which is the exact failure
 # kehillah_debug.11-.13 exist to catch.
 #
-# BAND INDICES: 0 Crisis, 1 Strained, 2 Healthy, 3 Flourishing,
-# 4 Legendary. Stored as a plain integer on the TITLE
-# (kehillah_band_prev_$SHORT$) rather than re-derived, because the whole
-# point is to detect a CHANGE, which needs last quarter's answer. On the
-# title and not the leader for the same reason the pillars themselves
-# are (kehillah_quarterly_pillars_effect's "WHY THE TITLE, NOT THE
-# CHARACTER"): a succession must not read as every band changing at once.
+# BAND INDICES: 0 to 4, lowest level to highest. Stored as a plain integer
+# on the TITLE (kehillah_band_prev_$SHORT$), because the point is to detect
+# a CHANGE, and on the title so a succession does not read as every level
+# changing at once. The words for each level are per pillar:
+# common/customizable_localization/kehillah_pillar_band_custom_loc.txt.
 #
-# HEALTHY (2) HAS NO MODIFIER, on purpose -- see the S2 block in
-# common/modifiers/kehillah_modifiers.txt. The notice still fires when
-# a pillar moves into or out of Healthy; it just says the modifier was
-# lost rather than naming a new one.
+# 2026-12-24 (three pillars spec 4.5): the levels no longer carry a
+# modifier on the leader. What each does is said on the card
+# (KehillahConsequence<Pillar>) and read where it happens.
 #
-# FIRST TICK IS SILENT. If no previous band is recorded, this seeds it
-# and applies the right modifier WITHOUT sending a message -- otherwise
-# every community in the world would announce three band "changes" on
-# the first quarterly pulse of a new game, which is noise, not news.
+# FIRST TICK IS SILENT. If no previous level is recorded, this seeds it
+# without a message, or every community would announce three "changes" on
+# the first quarterly pulse of a new game.
 # =====================================================================
 
 kehillah_update_pillar_band_effect = {
@@ -71,7 +67,6 @@ kehillah_update_pillar_band_effect = {
 		# 2. Seed-and-be-quiet on the very first tick for this community.
 		if = {
 			limit = { primary_title = { NOT = { has_variable = kehillah_band_prev_$SHORT$ } } }
-			kehillah_apply_pillar_band_modifier_effect = { SHORT = $SHORT$ }
 			primary_title = {
 				set_variable = {
 					name = kehillah_band_prev_$SHORT$
@@ -80,14 +75,13 @@ kehillah_update_pillar_band_effect = {
 			}
 			debug_log = "kehillah_update_pillar_band_effect: seeded a band for a community that had none recorded"
 		}
-		# 3. A real change: swap the modifier, then say what happened.
+		# 3. A real change: say what happened.
 		else_if = {
 			limit = {
 				NOT = {
 					primary_title.var:kehillah_band_now_$SHORT$ = primary_title.var:kehillah_band_prev_$SHORT$
 				}
 			}
-			kehillah_apply_pillar_band_modifier_effect = { SHORT = $SHORT$ }
 
 			# Direction decides only which message TYPE is used, i.e. the
 			# colour; the text is the same either way and is written to
@@ -130,52 +124,11 @@ kehillah_update_pillar_band_effect = {
 					value = var:kehillah_band_now_$SHORT$
 				}
 			}
-			debug_log = "kehillah_update_pillar_band_effect: band changed, modifier swapped and the player notified"
+			debug_log = "kehillah_update_pillar_band_effect: level changed, and the player notified"
 		}
 	}
 }
 
-# ---------------------------------------------------------------------
-# Put the leader in exactly the one modifier their current band calls
-# for, and in none of the others.
-#
-# CLEAR ALL FOUR, THEN ADD ONE. Cheaper to reason about than tracking
-# which one was applied last, and it self-repairs a character who
-# somehow holds two (a save from before this feature, a succession that
-# carried a modifier across, a debug event). Each removal is guarded by
-# has_character_modifier: an unguarded remove_character_modifier for a
-# modifier that is not present is tolerated, but this repo has been
-# bitten repeatedly by unguarded reads producing error-log noise
-# (v5 section 9's 16-site exists= fix), and a quarterly effect running
-# for every community in the world is the wrong place to be relaxed
-# about per-tick log spam.
-#
-# Healthy (2) deliberately falls through every branch and ends with no
-# modifier at all.
-# ---------------------------------------------------------------------
-kehillah_apply_pillar_band_modifier_effect = {
-	if = { limit = { has_character_modifier = kehillah_band_$SHORT$_crisis_modifier } remove_character_modifier = kehillah_band_$SHORT$_crisis_modifier }
-	if = { limit = { has_character_modifier = kehillah_band_$SHORT$_strained_modifier } remove_character_modifier = kehillah_band_$SHORT$_strained_modifier }
-	if = { limit = { has_character_modifier = kehillah_band_$SHORT$_flourishing_modifier } remove_character_modifier = kehillah_band_$SHORT$_flourishing_modifier }
-	if = { limit = { has_character_modifier = kehillah_band_$SHORT$_legendary_modifier } remove_character_modifier = kehillah_band_$SHORT$_legendary_modifier }
-
-	if = {
-		limit = { primary_title.var:kehillah_band_now_$SHORT$ = 0 }
-		add_character_modifier = kehillah_band_$SHORT$_crisis_modifier
-	}
-	else_if = {
-		limit = { primary_title.var:kehillah_band_now_$SHORT$ = 1 }
-		add_character_modifier = kehillah_band_$SHORT$_strained_modifier
-	}
-	else_if = {
-		limit = { primary_title.var:kehillah_band_now_$SHORT$ = 3 }
-		add_character_modifier = kehillah_band_$SHORT$_flourishing_modifier
-	}
-	else_if = {
-		limit = { primary_title.var:kehillah_band_now_$SHORT$ = 4 }
-		add_character_modifier = kehillah_band_$SHORT$_legendary_modifier
-	}
-}
 
 # ---------------------------------------------------------------------
 # The one call site. Runs all three pillars from the quarterly pulse.
@@ -199,10 +152,8 @@ kehillah_update_all_pillar_bands_effect = {
 	# "real change" and sent the player three band-change notices that
 	# described nothing but this bug.
 	#
-	# Skipping here is strictly better than seeding wrongly: an unbanded
-	# community wears no band modifier at all, which is the same state
-	# Healthy already ships, and the seed happens correctly on the first
-	# pulse after the pillars are real. kehillah_initialize_historical_
+	# Skipping here is better than seeding wrongly: the seed happens
+	# correctly on the first pulse after the pillars are real. kehillah_initialize_historical_
 	# pillars_from_baseline_effect also calls this directly now, so the
 	# bands are right from day three rather than up to a quarter late.
 	#

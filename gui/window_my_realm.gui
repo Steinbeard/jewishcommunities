@@ -4188,10 +4188,14 @@ types MyRealmWindow
 					onclick = "[GetScriptedGui('kehillah_business_request_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 				}
 			}
-			# THE PILLARS: three 170 x 236 cards, 15 px apart, centred in 540;
-			# each has a row of four driver chips (kehillah_dom_driver_chip).
+			# THE PILLARS: three 170 x 250 cards, 15 px apart, centred in 540
+			# (three pillars spec 4.6). The reasons are ranked when the tab opens.
 			widget = {
-				size = { 540 236 }
+				size = { 540 250 }
+				state = {
+					name = _show
+					on_start = "[GetScriptedGui( 'kehillah_pillar_reasons_refresh' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				}
 
 				hbox = {
 					parentanchor = center
@@ -4199,166 +4203,151 @@ types MyRealmWindow
 
 					kehillah_dom_pillar_card = {
 						blockoverride "card_tooltip" { tooltip = "KEHILLAH_BD_PROSPERITY_TOOLTIP" }
-						blockoverride "card_color" { color = { 0.537 0.710 0.584 1 } }
+						blockoverride "card_color" { color = { 0.537255 0.709804 0.584314 1 } }
 						blockoverride "card_icon" {
 							texture = "gfx/interface/icons/prosperity_level_icons.dds"
 							framesize = { 64 64 }
 							frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_tier_prosperity_value' ) )]"
 						}
 						blockoverride "card_name" { text = "KEHILLAH_HUD_PROSPERITY_LABEL" fontcolor = { 0.537255 0.709804 0.584314 1 } }
-						blockoverride "card_score" { text = "[Title.Custom('KehillahProsperityScore')]" }
-						blockoverride "card_tier" { text = "KEHILLAH_DOMAIN_PROSPERITY_TIER" }
+						blockoverride "card_level" { text = "KEHILLAH_DOM_PROSPERITY_LEVEL" }
 						blockoverride "card_bar" {
 							kehillah_dom_bar = {
-								blockoverride "bar_frame" { texture = "gfx/interface/progressbars/kehillah_prosperity.dds" }
 								blockoverride "bar_value" { value = "[Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue]" }
 								blockoverride "bar_red" { visible = "[LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue, '(CFixedPoint)150' )]" }
 								blockoverride "bar_orange" { visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue, '(CFixedPoint)150' ), LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue, '(CFixedPoint)400' ) )]" }
 								blockoverride "bar_standard" { visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue, '(CFixedPoint)400' ), LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue, '(CFixedPoint)700' ) )]" }
 								blockoverride "bar_green" { visible = "[GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_prosperity' ).GetValue, '(CFixedPoint)700' )]" }
-								blockoverride "tick_before" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_settled_pos_prosperity_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "tick_after" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_settled_rest_prosperity_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_visible" { visible = "[GreaterThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_has_limit_prosperity_value' ), '(CFixedPoint)0' )]" }
-								blockoverride "limit_before" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_limit_pos_prosperity_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_after" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_limit_rest_prosperity_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_tooltip" { tooltip = "KEHILLAH_DOM_PROSPERITY_LIMIT_TT" }
 							}
 						}
-						blockoverride "card_heading" { text = "KEHILLAH_DOM_PROSPERITY_HEADING" }
-						blockoverride "card_drivers" {
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_PROSPERITY_QUARTER_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_holding_city.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_prosperity_quarter_frame_value' ) )]" }
+						blockoverride "card_reasons" {
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_prosperity_1' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_prosperity_1' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_PROSPERITY_REASON_1" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_PROSPERITY_LEADERS_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_skill_stewardship.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_prosperity_leaders_frame_value' ) )]" }
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_prosperity_2' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_prosperity_2' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_PROSPERITY_REASON_2" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_PROSPERITY_TOWN_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_gold.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_prosperity_town_frame_value' ) )]" }
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_prosperity_3' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_prosperity_3' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_PROSPERITY_REASON_3" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_PROSPERITY_HOST_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_liege.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_prosperity_host_frame_value' ) )]" }
+							text_single = {
+								visible = "[LessThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_prosperity_1' ).GetValue, '(CFixedPoint)0' )]"
+								size = { 154 32 }
+								autoresize = no
+								align = center|nobaseline
+								using = Font_Size_Small
+								text = "KEHILLAH_DOM_NO_REASONS"
+								alwaystransparent = yes
 							}
 						}
-						blockoverride "card_effect" { text = "KEHILLAH_DOM_PROSPERITY_EFFECT" }
-						blockoverride "perk_tooltip" { tooltip = "KEHILLAH_DOM_PROSPERITY_PERK_TT" }
-						blockoverride "perk_icon" { texture = "gfx/interface/icons/message_feed/money.dds" }
-						blockoverride "perk_text" { text = "KEHILLAH_DOM_PROSPERITY_PERK" }
+						blockoverride "levels_tooltip" { tooltip = "KEHILLAH_DOM_PROSPERITY_LEVELS_TT" }
+						blockoverride "card_consequence" { text = "KEHILLAH_DOM_PROSPERITY_CONSEQUENCE" }
 					}
 
 					kehillah_dom_pillar_card = {
 						blockoverride "card_tooltip" { tooltip = "KEHILLAH_BD_STABILITY_TOOLTIP" }
-						blockoverride "card_color" { color = { 0.576 0.667 0.757 1 } }
+						blockoverride "card_color" { color = { 0.576471 0.666667 0.756863 1 } }
 						blockoverride "card_icon" {
 							texture = "gfx/interface/icons/legitimacy_level_icon.dds"
 							framesize = { 70 70 }
 							frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_tier_stability_value' ) )]"
 						}
 						blockoverride "card_name" { text = "KEHILLAH_HUD_STABILITY_LABEL" fontcolor = { 0.576471 0.666667 0.756863 1 } }
-						blockoverride "card_score" { text = "[Title.Custom('KehillahStabilityScore')]" }
-						blockoverride "card_tier" { text = "KEHILLAH_DOMAIN_STABILITY_TIER" }
+						blockoverride "card_level" { text = "KEHILLAH_DOM_STABILITY_LEVEL" }
 						blockoverride "card_bar" {
 							kehillah_dom_bar = {
-								blockoverride "bar_frame" { texture = "gfx/interface/progressbars/kehillah_stability.dds" }
 								blockoverride "bar_value" { value = "[Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue]" }
 								blockoverride "bar_red" { visible = "[LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue, '(CFixedPoint)150' )]" }
 								blockoverride "bar_orange" { visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue, '(CFixedPoint)150' ), LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue, '(CFixedPoint)400' ) )]" }
 								blockoverride "bar_standard" { visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue, '(CFixedPoint)400' ), LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue, '(CFixedPoint)700' ) )]" }
 								blockoverride "bar_green" { visible = "[GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_stability' ).GetValue, '(CFixedPoint)700' )]" }
-								blockoverride "tick_before" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_settled_pos_stability_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "tick_after" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_settled_rest_stability_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_visible" { visible = "[GreaterThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_has_limit_stability_value' ), '(CFixedPoint)0' )]" }
-								blockoverride "limit_before" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_limit_pos_stability_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_after" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_limit_rest_stability_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_tooltip" { tooltip = "KEHILLAH_DOM_STABILITY_LIMIT_TT" }
 							}
 						}
-						blockoverride "card_heading" { text = "KEHILLAH_DOM_STABILITY_HEADING" }
-						blockoverride "card_drivers" {
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_STABILITY_COMMUNITY_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/scale_of_power.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_stability_community_frame_value' ) )]" }
+						blockoverride "card_reasons" {
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_stability_1' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_stability_1' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_STABILITY_REASON_1" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_STABILITY_NETWORK_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/popular_opinion.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_stability_network_frame_value' ) )]" }
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_stability_2' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_stability_2' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_STABILITY_REASON_2" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_STABILITY_HOST_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_liege.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_stability_host_frame_value' ) )]" }
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_stability_3' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_stability_3' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_STABILITY_REASON_3" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_STABILITY_THREATS_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_dread.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_stability_threats_frame_value' ) )]" }
+							text_single = {
+								visible = "[LessThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_stability_1' ).GetValue, '(CFixedPoint)0' )]"
+								size = { 154 32 }
+								autoresize = no
+								align = center|nobaseline
+								using = Font_Size_Small
+								text = "KEHILLAH_DOM_NO_REASONS"
+								alwaystransparent = yes
 							}
 						}
-						blockoverride "card_effect" { text = "KEHILLAH_DOM_STABILITY_EFFECT" }
-						blockoverride "perk_tooltip" { tooltip = "KEHILLAH_DOM_STABILITY_PERK_TT" }
-						blockoverride "perk_icon" { texture = "gfx/interface/icons/message_feed/bodyguard.dds" }
-						blockoverride "perk_text" { text = "KEHILLAH_DOM_STABILITY_PERK" }
+						blockoverride "levels_tooltip" { tooltip = "KEHILLAH_DOM_STABILITY_LEVELS_TT" }
+						blockoverride "card_consequence" { text = "KEHILLAH_DOM_STABILITY_CONSEQUENCE" }
 					}
 
 					kehillah_dom_pillar_card = {
 						blockoverride "card_tooltip" { tooltip = "KEHILLAH_BD_GREATNESS_TOOLTIP" }
-						blockoverride "card_color" { color = { 0.843 0.741 0.525 1 } }
-						blockoverride "card_icon" { texture = "gfx/interface/icons/icon_skill_learning.dds" }
+						blockoverride "card_color" { color = { 0.843137 0.741176 0.525490 1 } }
+						blockoverride "card_icon" {
+							texture = "gfx/interface/icons/icon_skill_learning.dds"
+						}
 						blockoverride "card_name" { text = "KEHILLAH_HUD_GREATNESS_LABEL" fontcolor = { 0.843137 0.741176 0.525490 1 } }
-						blockoverride "card_score" { text = "[Title.Custom('KehillahGreatnessScore')]" }
-						blockoverride "card_tier" { text = "KEHILLAH_DOMAIN_GREATNESS_TIER" }
+						blockoverride "card_level" { text = "KEHILLAH_DOM_GREATNESS_LEVEL" }
 						blockoverride "card_bar" {
 							kehillah_dom_bar = {
-								blockoverride "bar_frame" { texture = "gfx/interface/progressbars/kehillah_greatness.dds" }
 								blockoverride "bar_value" { value = "[Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue]" }
 								blockoverride "bar_red" { visible = "[LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue, '(CFixedPoint)150' )]" }
 								blockoverride "bar_orange" { visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue, '(CFixedPoint)150' ), LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue, '(CFixedPoint)400' ) )]" }
 								blockoverride "bar_standard" { visible = "[And( GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue, '(CFixedPoint)400' ), LessThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue, '(CFixedPoint)700' ) )]" }
 								blockoverride "bar_green" { visible = "[GreaterThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_var_greatness' ).GetValue, '(CFixedPoint)700' )]" }
-								blockoverride "tick_before" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_settled_pos_greatness_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "tick_after" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_settled_rest_greatness_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_visible" { visible = "[GreaterThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_has_limit_greatness_value' ), '(CFixedPoint)0' )]" }
-								blockoverride "limit_before" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_limit_pos_greatness_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_after" { layoutstretchfactor_horizontal = "[GetProgressBarValueMaxScaled( FixedPointToFloat( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_limit_rest_greatness_value' ) ), '(float)1000', '(int32)1000' )]" }
-								blockoverride "limit_tooltip" { tooltip = "KEHILLAH_DOM_GREATNESS_LIMIT_TT" }
+								blockoverride "texture_1" { progresstexture = "gfx/interface/progressbars/progress_gray.dds" }
+								blockoverride "texture_2" { progresstexture = "gfx/interface/progressbars/progress_brown.dds" }
+								blockoverride "texture_3" { progresstexture = "gfx/interface/progressbars/progress_orange.dds" }
+								blockoverride "texture_4" { progresstexture = "gfx/interface/progressbars/progress_orange.dds" }
 							}
 						}
-						blockoverride "card_heading" { text = "KEHILLAH_DOM_GREATNESS_HEADING" }
-						blockoverride "card_drivers" {
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_GREATNESS_SCHOLARS_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_skill_learning.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_greatness_scholars_frame_value' ) )]" }
+						blockoverride "card_reasons" {
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_greatness_1' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_greatness_1' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_GREATNESS_REASON_1" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_GREATNESS_LIBRARY_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/kehillah_library/kehillah_lib_codex.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_greatness_library_frame_value' ) )]" }
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_greatness_2' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_greatness_2' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_GREATNESS_REASON_2" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_GREATNESS_STANDING_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_royal_court.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_greatness_standing_frame_value' ) )]" }
+							kehillah_dom_reason_row = {
+								blockoverride "reason_visible" { visible = "[GreaterThan_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_greatness_3' ).GetValue, '(CFixedPoint)0' )]" }
+								blockoverride "reason_arrow" { frame = "[FixedPointToInt( Title.MakeScope.Var( 'kehillah_rf_greatness_3' ).GetValue )]" }
+								blockoverride "reason_text" { text = "KEHILLAH_DOM_GREATNESS_REASON_3" }
 							}
-							kehillah_dom_driver_chip = {
-								blockoverride "chip_tooltip" { tooltip = "KEHILLAH_DOM_DRV_GREATNESS_HOST_TT" }
-								blockoverride "chip_icon" { texture = "gfx/interface/icons/icon_dread.dds" }
-								blockoverride "chip_arrow" { frame = "[FixedPointToInt( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_dom_drv_greatness_host_frame_value' ) )]" }
+							text_single = {
+								visible = "[LessThanOrEqualTo_CFixedPoint( Title.MakeScope.Var( 'kehillah_rf_greatness_1' ).GetValue, '(CFixedPoint)0' )]"
+								size = { 154 32 }
+								autoresize = no
+								align = center|nobaseline
+								using = Font_Size_Small
+								text = "KEHILLAH_DOM_NO_REASONS"
+								alwaystransparent = yes
 							}
 						}
-						blockoverride "card_effect" { text = "KEHILLAH_DOM_GREATNESS_EFFECT" }
-						blockoverride "perk_tooltip" { tooltip = "KEHILLAH_DOM_GREATNESS_PERK_TT" }
-						blockoverride "perk_icon" { texture = "gfx/interface/icons/message_feed/religious.dds" }
-						blockoverride "perk_text" { text = "KEHILLAH_DOM_GREATNESS_PERK" }
+						blockoverride "levels_tooltip" { tooltip = "KEHILLAH_DOM_GREATNESS_LEVELS_TT" }
+						blockoverride "card_consequence" { text = "KEHILLAH_DOM_GREATNESS_CONSEQUENCE" }
 					}
 				}
 			}
@@ -4395,7 +4384,7 @@ types MyRealmWindow
 			# 2026-11-25 (third request): three cards in the pillar cards'
 			# form, 170 wide and 15 apart (540), anchored in a fixed widget.
 			widget = {
-				size = { 540 110 }
+				size = { 540 90 }
 
 				hbox = {
 					parentanchor = top|hcenter
@@ -4411,11 +4400,6 @@ types MyRealmWindow
 								blockoverride "row_tooltip" { tooltip = "[Character.GetDomicile.GetGoldResourceTooltip]" }
 								blockoverride "row_label" { text = "KEHILLAH_INC_ROW_QUARTER" }
 								blockoverride "row_value" { text = "KEHILLAH_INC_GOLD_QUARTER" }
-							}
-							kehillah_income_row = {
-								blockoverride "row_tooltip" { tooltip = "KEHILLAH_INC_GOLD_PILLAR_TT" }
-								blockoverride "row_label" { text = "KEHILLAH_INC_ROW_AFFLUENCE" }
-								blockoverride "row_value" { text = "[Character.GetPrimaryTitle.Custom('KehillahIncomeProsperityMod')]" }
 							}
 							kehillah_income_row = {
 								blockoverride "row_tooltip" { tooltip = "KEHILLAH_DOMAIN_INCOME_GOLD_HOST_TOOLTIP" }
@@ -4435,11 +4419,6 @@ types MyRealmWindow
 								blockoverride "row_label" { text = "KEHILLAH_INC_ROW_QUARTER" }
 								blockoverride "row_value" { text = "KEHILLAH_INC_PRESTIGE_QUARTER" }
 							}
-							kehillah_income_row = {
-								blockoverride "row_tooltip" { tooltip = "KEHILLAH_INC_PRESTIGE_PILLAR_TT" }
-								blockoverride "row_label" { text = "KEHILLAH_INC_ROW_GREATNESS" }
-								blockoverride "row_value" { text = "[Character.GetPrimaryTitle.Custom('KehillahIncomeGreatnessMod')]" }
-							}
 						}
 					}
 					kehillah_income_card = {
@@ -4452,10 +4431,6 @@ types MyRealmWindow
 								blockoverride "row_tooltip" { tooltip = "[Character.GetDomicile.GetPietyResourceTooltip]" }
 								blockoverride "row_label" { text = "KEHILLAH_INC_ROW_QUARTER" }
 								blockoverride "row_value" { text = "KEHILLAH_INC_PIETY_QUARTER" }
-							}
-							kehillah_income_row = {
-								blockoverride "row_label" { text = "KEHILLAH_INC_ROW_PILLARS" }
-								blockoverride "row_value" { text = "KEHILLAH_INC_PIETY_PILLAR" }
 							}
 						}
 					}

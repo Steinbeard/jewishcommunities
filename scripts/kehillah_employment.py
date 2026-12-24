@@ -370,12 +370,6 @@ def integrate():
         patch_block('common/script_values/kehillah_communal_office_values.txt', key, 'value = kehillah_employment_' + value + '_value')
     for key in ['kehillah_post_tutor_institution_value', 'kehillah_post_provisioner_institution_value']:
         patch_block('common/script_values/kehillah_posts_values.txt', key, 'value = 0')
-    # Legacy Gabbai's flat 40 is replaced by the weighted employed job.
-    patch_block('common/script_values/kehillah_breakdown_values.txt', 'kehillah_bd_gabbai_tzedakah_in_post_value', 'value = 0')
-    patch_block('common/script_values/kehillah_domain_view_values.txt', 'kehillah_dom_drv_prosperity_quarter_value', 'value = kehillah_employment_affluence_value\nadd = kehillah_employment_security_value\nsubtract = kehillah_employment_hardship_value')
-    patch_block('common/script_values/kehillah_domain_view_values.txt', 'kehillah_dom_drv_prosperity_leaders_value', 'value = 0')
-    patch_block('common/script_values/kehillah_domain_view_values.txt', 'kehillah_dom_drv_prosperity_town_value', 'value = 0')
-    patch_block('common/script_values/kehillah_domain_view_values.txt', 'kehillah_dom_drv_prosperity_host_value', 'value = kehillah_employment_context_value')
     patch_block('common/scripted_triggers/kehillah_mutual_aid_triggers.txt', 'kehillah_aid_expected_giver_trigger', 'kehillah_employment_aid_budget_value >= 10', trigger=True)
     patch_block('common/script_values/kehillah_mutual_aid_values.txt', 'kehillah_aid_weight_value', 'value = kehillah_employment_aid_budget_value divide = 25 min = 0.1 max = 3')
     jobs_ready = 'OR = { ' + ' '.join('AND = { kehillah_employment_' + r['id'] + '_built_trigger = yes NOT = { employs_court_position = ' + r['position'] + ' } any_courtier = { can_be_employed_as = ' + r['position'] + ' } }' for r in ROLES) + ' }'
@@ -450,13 +444,7 @@ def patch_localization():
         sv = lambda name, fmt='0': f"[{scope}.ScriptValue('kehillah_employment_{name}_value')|{fmt}]"
         return (f"Base: #P +[{scope}.ScriptValue('kehillah_prosperity_baseline_floor_value')|0]#!\\nTrades: #P +{sv('affluence')}#!\\nEmployment: #P +{sv('security')}#!"
                 f"\\nHardship: #N −{sv('hardship')}#!\\nCharter and context: {sv('context', '+=0')}")
-    domain = ("#T Affluence [Title.Custom('KehillahProsperityScore')]#! [Title.Custom('KehillahHudProsperityTier')]"
-              "\\n#weak Baseline#! [Title.GetHolder.MakeScope.ScriptValue('kehillah_prosperity_baseline_value')|0], "
-              "[Title.GetHolder.Custom('KehillahBdProsperityDrift')][Title.GetHolder.Custom('KehillahBdProsperityDeeds')]"
-              "[Title.GetHolder.Custom('KehillahBdProsperityCushion')][Title.GetHolder.Custom('KehillahBdProsperityCeiling')]"
-              "\\n#weak Effect:#! [Title.Custom('KehillahBdCurrentEffectProsperity')]\\n\\n" + sources('Title.GetHolder.MakeScope'))
     pairs = [
-      ('localization/english/kehillah_breakdown_l_english.yml', 'KEHILLAH_BD_PROSPERITY_TOOLTIP', 'KehillahEmploymentAffluenceTooltip', 'title', domain),
       ('localization/english/kehillah_business_advice_l_english.yml', 'kehillah_business_economy_tt', 'KehillahEmploymentEconomyTooltip', 'character', "#T Affluence from the economy#!\\n" + sources('Character.MakeScope')),
       ('localization/english/kehillah_business_l_english.yml', 'kehillah_businesses_summary', 'KehillahEmploymentSummary', 'character', "Employment: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_employment_employed_value')|0] working · Manage community"),
     ]

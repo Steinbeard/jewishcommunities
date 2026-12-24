@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-# THE PILLAR MODEL: BASELINE + DEEDS, UNDER A CEILING (2026-11-26)
+# THE PILLAR MODEL: BASELINE + DEEDS (2026-11-26; no limits since 2026-12-24)
 # Spec: docs/spec/2026-11-26-pillar-ceilings-deeds-and-founding.md
 #
 # REPLACES the v2 section 1.2 "baseline convergence" (current += (baseline
@@ -13,7 +13,7 @@
 #
 # The new shown value of each pillar is
 #
-#     shown = soft_ceiling( baseline + deeds + cushion )
+#     shown = baseline + deeds + cushion, held between 0 and 1000
 #
 #   - BASELINE: unchanged; kehillah_<pillar>_baseline_value. A building,
 #     an office or a charter term now counts IN FULL AT ONCE.
@@ -29,11 +29,10 @@
 #     (Daniel: "maybe it's good to give a player time to react to losing
 #     status"). A RISE in the baseline is never cushioned: being below
 #     your own baseline was the part that "feels bad".
-#   - SOFT CEILING: each pillar has a ceiling set by its gate building
-#     track (Synagogue: Stability, Beit Midrash: Greatness, Kahal House:
-#     Prosperity). Points above it count at kehillah_ceiling_overflow_rate
-#     (a quarter). A great rabbi in a modest community can still shine,
-#     slowly (Rashi's Troyes), but the next band asks for the building.
+#   - NO CEILING (2026-12-24, docs/spec/2026-12-24-three-pillars-three-
+#     behaviours.md 4.1): each pillar used to have a limit set by its gate
+#     building, above which a gain counted for a quarter. Every point now
+#     counts in full.
 #
 # Scope of every value in this file: the Kehillah LEADER (character), the
 # same scope as the baselines. Pools live on the leader's primary_title,
@@ -65,91 +64,6 @@ kehillah_cushion_retain_value = 0.85
 # founded court's starting authority (kehillah_court_found_effect) now
 # holds it there instead.
 kehillah_founding_hope_stability = 0
-
-# Points above the ceiling count at this share.
-kehillah_ceiling_overflow_rate = 0.25
-
-# A ceiling high enough to be no ceiling (the top tier of a track).
-kehillah_ceiling_open = 100000
-
-# The ceiling ladder, on the bands' 0-1000 scale (Strained 150, Healthy
-# 400, Flourishing 700, Legendary 950). Every track starts at the Healthy
-# line, so an untended community can be Healthy but no better.
-kehillah_ceiling_level_0 = 250
-kehillah_ceiling_level_1 = 400
-kehillah_ceiling_level_2 = 550
-kehillah_ceiling_level_3 = 700
-kehillah_ceiling_level_4 = 950
-
-# --- Ceilings from the gate tracks ------------------------------------
-
-# STABILITY: the Synagogue (main slot, five tiers). The community that
-# gathers holds together. Tier 1 is every Quarter's free starting
-# building, so the Healthy line is where every community begins.
-kehillah_stability_ceiling_value = {
-	value = kehillah_ceiling_level_1
-	if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_05 } }
-		value = kehillah_ceiling_open
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_04 } }
-		value = kehillah_ceiling_level_4
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_03 } }
-		value = kehillah_ceiling_level_3
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_02 } }
-		value = kehillah_ceiling_level_2
-	}
-}
-
-# GREATNESS: the Beit Midrash (school, house of study, yeshiva; five
-# tiers). With none at all, a community is held below the Healthy line.
-kehillah_greatness_ceiling_value = {
-	value = kehillah_ceiling_level_0
-	if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_05 } }
-		value = kehillah_ceiling_open
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_04 } }
-		value = kehillah_ceiling_level_4
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_03 } }
-		value = kehillah_ceiling_level_3
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_02 } }
-		value = kehillah_ceiling_level_2
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_01 } }
-		value = kehillah_ceiling_level_1
-	}
-}
-
-# PROSPERITY (shown as Affluence): the Kahal House (kehillah_countinghouse_*,
-# three tiers): the communal treasury and its books. Only three tiers, so
-# each one lifts the ceiling a full step.
-kehillah_prosperity_ceiling_value = {
-	value = kehillah_ceiling_level_1
-	if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_countinghouse_03 } }
-		value = kehillah_ceiling_open
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_countinghouse_02 } }
-		value = kehillah_ceiling_level_4
-	}
-	else_if = {
-		limit = { domicile ?= { has_domicile_building_or_higher = kehillah_countinghouse_01 } }
-		value = kehillah_ceiling_level_3
-	}
-}
 
 # --- Pools, as they will stand after this quarter's tick ----------------
 # Each reads the stored pool plus whatever events have added to the shown
@@ -267,7 +181,7 @@ kehillah_greatness_cushion_next_value = {
 }
 
 # --- The shown value after this quarter's tick -------------------------
-# raw = baseline + deeds + cushion, never below 0; then the soft ceiling.
+# baseline + deeds + cushion, held between 0 and 1000.
 
 kehillah_prosperity_raw_next_value = {
 	value = kehillah_prosperity_baseline_value
@@ -289,37 +203,16 @@ kehillah_greatness_raw_next_value = {
 }
 
 kehillah_prosperity_target_value = {
-	# min(raw, ceiling) + max(0, raw - ceiling) * overflow rate
 	value = kehillah_prosperity_raw_next_value
-	max = kehillah_prosperity_ceiling_value
-	add = {
-		value = kehillah_prosperity_raw_next_value
-		subtract = kehillah_prosperity_ceiling_value
-		min = 0
-		multiply = kehillah_ceiling_overflow_rate
-	}
+	max = 1000
 }
 kehillah_stability_target_value = {
-	# min(raw, ceiling) + max(0, raw - ceiling) * overflow rate
 	value = kehillah_stability_raw_next_value
-	max = kehillah_stability_ceiling_value
-	add = {
-		value = kehillah_stability_raw_next_value
-		subtract = kehillah_stability_ceiling_value
-		min = 0
-		multiply = kehillah_ceiling_overflow_rate
-	}
+	max = 1000
 }
 kehillah_greatness_target_value = {
-	# min(raw, ceiling) + max(0, raw - ceiling) * overflow rate
 	value = kehillah_greatness_raw_next_value
-	max = kehillah_greatness_ceiling_value
-	add = {
-		value = kehillah_greatness_raw_next_value
-		subtract = kehillah_greatness_ceiling_value
-		min = 0
-		multiply = kehillah_ceiling_overflow_rate
-	}
+	max = 1000
 }
 
 # --- For the breakdown tooltip ----------------------------------------
@@ -370,43 +263,4 @@ kehillah_stability_cushion_shown_value = {
 kehillah_greatness_cushion_shown_value = {
 	value = 0
 	primary_title ?= { if = { limit = { has_variable = kehillah_cushion_greatness } add = var:kehillah_cushion_greatness } }
-}
-
-# --- Where each pillar settles (2026-11-26, domain bars) ---------------
-# Deeds and cushion fade to nothing, so left alone a pillar ends at its
-# baseline under the soft ceiling. The domain tab's pale tick and its
-# "Settles at" line show this (they showed the bare baseline under the old
-# convergence model, which the ceiling now caps).
-kehillah_prosperity_settled_value = {
-	value = kehillah_prosperity_baseline_value
-	min = 0
-	max = kehillah_prosperity_ceiling_value
-	add = {
-		value = kehillah_prosperity_baseline_value
-		subtract = kehillah_prosperity_ceiling_value
-		min = 0
-		multiply = kehillah_ceiling_overflow_rate
-	}
-}
-kehillah_stability_settled_value = {
-	value = kehillah_stability_baseline_value
-	min = 0
-	max = kehillah_stability_ceiling_value
-	add = {
-		value = kehillah_stability_baseline_value
-		subtract = kehillah_stability_ceiling_value
-		min = 0
-		multiply = kehillah_ceiling_overflow_rate
-	}
-}
-kehillah_greatness_settled_value = {
-	value = kehillah_greatness_baseline_value
-	min = 0
-	max = kehillah_greatness_ceiling_value
-	add = {
-		value = kehillah_greatness_baseline_value
-		subtract = kehillah_greatness_ceiling_value
-		min = 0
-		multiply = kehillah_ceiling_overflow_rate
-	}
 }

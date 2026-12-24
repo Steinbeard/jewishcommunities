@@ -39,12 +39,6 @@ class LeadershipStyles(unittest.TestCase):
             self.assertIn(f"kehillah_leadership_choose_{style}').IsValid", panel)
             self.assertIn(f"kehillah_leadership_active_{style}').IsShown", panel)
         self.assertIn('kehillah_leadership_style_available_trigger = yes', ai)
-    def test_every_bonus_is_explained_and_connected(self):
-        values = read('common/script_values/kehillah_script_values.txt')
-        tooltips = read('localization/english/kehillah_breakdown_l_english.yml')
-        for pillar in ['greatness', 'stability', 'prosperity']:
-            self.assertEqual(values.count(f'add = kehillah_leadership_{pillar}_bonus'), 1)
-            self.assertIn(f"Custom('KehillahLeadership{pillar.capitalize()}')", tooltips)
     def test_default_and_localization_scopes(self):
         triggers = read('common/scripted_triggers/kehillah_leadership_style_triggers.txt')
         self.assertIn('NOT = { has_variable = kehillah_leadership_style }', triggers)

@@ -66,6 +66,7 @@ kehillah_danger_incidents_value = {
 kehillah_danger_hard_times_value = {
 	value = kehillah_danger_plague_value
 	add = kehillah_danger_war_value
+	add = kehillah_danger_occupation_value
 	add = kehillah_danger_crusade_value
 }
 # 2026-11-09: each kind of hard times is its own term, so the danger
@@ -192,6 +193,110 @@ kehillah_danger_local_hostility_value = {
 	}
 }
 
+# =====================================================================
+# 2026-12-24 (three pillars spec 4.3): the threats that used to pull
+# Stability down count here, openly. Danger already took a twentieth of
+# Stability, so each is close to what it was adding by the back door.
+# Scope: a Kehillah leader.
+# =====================================================================
+
+# The lord's own feelings about the leader: +5 hated, +2 disliked, -2 liked.
+kehillah_danger_regard_value = {
+	value = 0
+	if = {
+		limit = { exists = domicile.domicile_location.county.holder.top_liege }
+		if = {
+			limit = { reverse_opinion = { target = domicile.domicile_location.county.holder.top_liege value <= -40 } }
+			value = 5
+		}
+		else_if = {
+			limit = { reverse_opinion = { target = domicile.domicile_location.county.holder.top_liege value <= -10 } }
+			value = 2
+		}
+		else_if = {
+			limit = { reverse_opinion = { target = domicile.domicile_location.county.holder.top_liege value >= 40 } }
+			value = -2
+		}
+	}
+}
+
+# The realm's Jewish settlement policy: -2 encouraged, +8 discouraged,
+# +15 banned.
+kehillah_danger_policy_value = {
+	value = 0
+	if = {
+		limit = { exists = domicile.domicile_location.county.holder.top_liege.primary_title }
+		if = {
+			limit = { domicile.domicile_location.county.holder.top_liege.primary_title = { kehillah_jewish_settlement_policy_encouraged_trigger = yes } }
+			value = -2
+		}
+		else_if = {
+			limit = { domicile.domicile_location.county.holder.top_liege.primary_title = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
+			value = 15
+		}
+		else_if = {
+			limit = { domicile.domicile_location.county.holder.top_liege.primary_title = { kehillah_jewish_settlement_policy_discouraged_trigger = yes } }
+			value = 8
+		}
+	}
+}
+
+# An army in the town itself, on top of the war's own +10.
+kehillah_danger_occupation_value = {
+	value = 0
+	if = {
+		limit = { exists = domicile.domicile_location }
+		if = {
+			limit = { domicile.domicile_location = { is_occupied = yes } }
+			value = 10
+		}
+		else_if = {
+			limit = { domicile.domicile_location = { is_raided = yes } }
+			value = 6
+		}
+	}
+}
+
+# Living on in defiance of an edict of expulsion.
+kehillah_danger_defiance_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_expulsion_defiant } }
+		value = 15
+	}
+}
+
+# The decree against Christian servants in Jewish houses.
+kehillah_danger_servants_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_servants_decree } }
+		value = 3
+	}
+}
+
+# The charter's promise of a walled quarter, and of the lord's protection.
+kehillah_danger_charter_value = {
+	value = 0
+	if = {
+		limit = { kehillah_bd_charter_quarter_protection_value > 0 }
+		add = -2
+	}
+	if = {
+		limit = { kehillah_bd_charter_security_value > 0 }
+		add = -2
+	}
+}
+
+# A Shtadlan in office speaks for the community before trouble starts.
+kehillah_danger_shtadlan_value = {
+	value = 0
+	if = {
+		limit = { kehillah_has_shtadlan_trigger = yes }
+		value = -5
+	}
+}
+
 # 2026-12-23: local resentment (kehillah_resentment_effects.txt and
 # docs/spec/2026-12-23-historical-policies-and-local-resentment.md). Each
 # cause is set when something happens in the county and fades by itself.
@@ -268,6 +373,7 @@ kehillah_danger_popular_pressure_value = {
 	add = kehillah_danger_hard_times_value
 	add = kehillah_danger_teaching_value
 	add = kehillah_danger_badge_value
+	add = kehillah_danger_servants_value
 	add = kehillah_danger_local_hostility_value
 	add = kehillah_danger_religious_support_value
 	add = kehillah_danger_tax_farming_value
@@ -335,6 +441,10 @@ kehillah_danger_value = {
 		add = { value = kehillah_danger_war_value desc = kehillah_danger_term_war format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
+		limit = { kehillah_danger_occupation_value != 0 }
+		add = { value = kehillah_danger_occupation_value desc = kehillah_danger_term_occupation format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
 		limit = { kehillah_danger_crusade_value != 0 }
 		add = { value = kehillah_danger_crusade_value desc = kehillah_danger_term_crusade format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
@@ -381,6 +491,10 @@ kehillah_danger_value = {
 		add = { value = kehillah_danger_badge_value desc = kehillah_safety_factor_badge format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
+		limit = { kehillah_danger_servants_value != 0 }
+		add = { value = kehillah_danger_servants_value desc = kehillah_danger_term_servants format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
 		limit = { kehillah_danger_court_office_value != 0 }
 		add = { value = kehillah_danger_court_office_value desc = kehillah_danger_term_court_office format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
@@ -389,8 +503,20 @@ kehillah_danger_value = {
 		add = { value = kehillah_danger_seat_value desc = kehillah_safety_factor_seat format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
+		limit = { kehillah_danger_policy_value != 0 }
+		add = { value = kehillah_danger_policy_value desc = kehillah_danger_term_policy format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_defiance_value != 0 }
+		add = { value = kehillah_danger_defiance_value desc = kehillah_danger_term_defiance format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
 		limit = { kehillah_danger_lord_value != 0 }
 		add = { value = kehillah_danger_lord_value desc = kehillah_safety_factor_lord format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_regard_value != 0 }
+		add = { value = kehillah_danger_regard_value desc = kehillah_danger_term_regard format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	if = {
 		limit = { kehillah_danger_stability_value != 0 }
@@ -399,6 +525,14 @@ kehillah_danger_value = {
 	if = {
 		limit = { kehillah_danger_protection_value != 0 }
 		add = { value = kehillah_danger_protection_value desc = kehillah_safety_factor_protection format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_charter_value != 0 }
+		add = { value = kehillah_danger_charter_value desc = kehillah_danger_term_charter format = "KEHILLAH_DANGER_TERM_FORMAT" }
+	}
+	if = {
+		limit = { kehillah_danger_shtadlan_value != 0 }
+		add = { value = kehillah_danger_shtadlan_value desc = kehillah_danger_term_shtadlan format = "KEHILLAH_DANGER_TERM_FORMAT" }
 	}
 	# 2026-11-20 (Quarter tracks): the quarter's gates and walls.
 	if = {

@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-# THE PILLAR MODEL: BASELINE + DEEDS, UNDER A CEILING (2026-11-26)
+# THE PILLAR MODEL: BASELINE + DEEDS (2026-11-26; no limits since 2026-12-24)
 # Spec: docs/spec/2026-11-26-pillar-ceilings-deeds-and-founding.md
 # Values: common/script_values/kehillah_pillar_model_values.txt (read its
 # header first: it explains the model).
@@ -17,8 +17,7 @@
 # still change kehillah_var_<P> directly (kehillah_change_pillar_effect and
 # ~100 direct change_variable sites). The tick reads the difference since
 # its last write and moves it into the deed pool, so no call site had to
-# change. The cost is the old one: between ticks the shown value already
-# includes a fresh deed, but the soft ceiling only applies at the tick.
+# change.
 # =====================================================================
 
 # ---------------------------------------------------------------------
@@ -35,7 +34,6 @@ kehillah_pillar_model_tick_effect = {
 # One pillar. $P$ = prosperity / stability / greatness.
 kehillah_pillar_model_tick_one_effect = {
 	save_temporary_scope_value_as = { name = kpm_baseline value = kehillah_$P$_baseline_value }
-	save_temporary_scope_value_as = { name = kpm_ceiling value = kehillah_$P$_ceiling_value }
 
 	primary_title = {
 		# MIGRATION (first tick under this model: a save from before
@@ -111,8 +109,8 @@ kehillah_pillar_model_tick_one_effect = {
 
 # ---------------------------------------------------------------------
 # kehillah_pillar_model_settle_effect
-# Writes the shown value of all three pillars from baseline + pools, under
-# the soft ceilings, and records last-shown / last-baseline. No fading.
+# Writes the shown value of all three pillars from baseline + pools, and
+# records last-shown / last-baseline. No fading.
 # Used by the tick (above), the historical-start snapshot and founding.
 # ---------------------------------------------------------------------
 kehillah_pillar_model_settle_effect = {
@@ -123,7 +121,6 @@ kehillah_pillar_model_settle_effect = {
 
 kehillah_pillar_model_settle_one_effect = {
 	save_temporary_scope_value_as = { name = kpm_settle_baseline value = kehillah_$P$_baseline_value }
-	save_temporary_scope_value_as = { name = kpm_settle_ceiling value = kehillah_$P$_ceiling_value }
 	primary_title = {
 		if = {
 			limit = { NOT = { has_variable = kehillah_deeds_$P$ } }
@@ -133,31 +130,16 @@ kehillah_pillar_model_settle_one_effect = {
 			limit = { NOT = { has_variable = kehillah_cushion_$P$ } }
 			set_variable = { name = kehillah_cushion_$P$ value = 0 }
 		}
-		# raw = baseline + deeds + cushion, never below 0.
-		save_temporary_scope_value_as = {
-			name = kpm_raw
+		# baseline + deeds + cushion, held between 0 and 1000.
+		set_variable = {
+			name = kehillah_var_$P$
 			value = {
 				value = scope:kpm_settle_baseline
 				add = var:kehillah_deeds_$P$
 				add = var:kehillah_cushion_$P$
 				min = 0
+				max = 1000
 			}
-		}
-		# The soft ceiling: above it, a quarter counts.
-		if = {
-			limit = { scope:kpm_raw > scope:kpm_settle_ceiling }
-			set_variable = {
-				name = kehillah_var_$P$
-				value = {
-					value = scope:kpm_raw
-					subtract = scope:kpm_settle_ceiling
-					multiply = kehillah_ceiling_overflow_rate
-					add = scope:kpm_settle_ceiling
-				}
-			}
-		}
-		else = {
-			set_variable = { name = kehillah_var_$P$ value = scope:kpm_raw }
 		}
 		set_variable = { name = kehillah_last_shown_$P$ value = var:kehillah_var_$P$ }
 		set_variable = { name = kehillah_last_baseline_$P$ value = scope:kpm_settle_baseline }
@@ -216,4 +198,5 @@ kehillah_found_pillars_at_baseline_effect = {
 		kehillah_update_standing_effect = yes
 	}
 	kehillah_update_all_pillar_bands_effect = yes
+	kehillah_pillar_reasons_effect = yes
 }
