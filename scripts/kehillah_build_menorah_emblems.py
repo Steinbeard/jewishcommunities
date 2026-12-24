@@ -70,29 +70,28 @@ def curved(draw):
 
 
 def angular(draw):
-    """A faceted lamp with three separate sets of diagonal arms."""
-    heights = (57, 54, 50, 42, 50, 54, 57)
-    stroke(draw, [(128, 47), (128, 199)], 15)
-    for x, top, join in ((41, 62, 166), (70, 59, 138), (99, 55, 110)):
-        elbow = join - (128 - x) * 0.55
-        paired_branch(draw, [(x, top), (x, elbow), (128, join)], 13)
+    """A strong outer V with two lighter pairs of arms inside it."""
+    heights = (49, 49, 48, 42, 48, 49, 49)
+    stroke(draw, [(128, 47), (128, 199)], 14)
+    paired_branch(draw, [(41, 54), (41, 88), (128, 170)], 16)
+    paired_branch(draw, [(70, 54), (70, 91), (128, 144)], 11)
+    paired_branch(draw, [(99, 53), (99, 94), (128, 120)], 11)
     cups(draw, 29, heights, 9, 12)
 
-    fill(draw, [(128, 175), (154, 207), (154, 216), (102, 216), (102, 207)])
-    fill(draw, [(98, 209), (158, 209), (158, 216), (98, 216)])
+    fill(draw, [(128, 174), (155, 207), (155, 216), (101, 216), (101, 207)])
+    fill(draw, [(96, 209), (160, 209), (160, 216), (96, 216)])
 
 
 def temple(draw):
-    """A broad lamp with level cups and a stepped pedestal."""
-    stroke(draw, [(128, 63), (128, 192)], 16)
-    for x, bend, join in ((35, 101, 163), (66, 88, 141), (97, 79, 119)):
-        curve = bezier((x, bend), (x, join - 1), (x + 32, join), (128, join))
-        paired_branch(draw, [(x, 64), *curve], 13)
-    cups(draw, 31, (56,) * 7, 10, 14)
+    """A low, square lamp with clipped corners and a broad stone plinth."""
+    stroke(draw, [(128, 74), (128, 197)], 18)
+    for x, join in ((32, 165), (64, 140), (96, 115)):
+        paired_branch(draw, [(x, 76), (x, join - 12), (x + 12, join), (128, join)], 14)
+    cups(draw, 32, (68,) * 7, 10, 15)
 
-    fill(draw, [(116, 177), (140, 177), (148, 191), (108, 191)])
-    fill(draw, [(99, 189), (157, 189), (157, 202), (99, 202)])
-    fill(draw, [(87, 200), (169, 200), (169, 214), (87, 214)])
+    fill(draw, [(110, 177), (146, 177), (146, 191), (110, 191)])
+    fill(draw, [(96, 189), (160, 189), (160, 202), (96, 202)])
+    fill(draw, [(80, 200), (176, 200), (176, 214), (80, 214)])
 
 
 def build(design):
