@@ -335,6 +335,7 @@ def loc(order, works):
                         f"#weak x [IntToString(FixedPointToInt(GetPlayer.MakeScope.ScriptValue('{value}')))]#!")
         joined = "\\n".join(rows)
         out.append(f' kehillah_ledger_why_{f}:0 "{joined}"')
+    out += future.loc()
     catalog.write(catalog.ROOT / "localization/english/kehillah_ledger_view_generated_l_english.yml", out)
 
 

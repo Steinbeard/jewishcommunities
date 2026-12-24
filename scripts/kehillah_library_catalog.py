@@ -380,10 +380,15 @@ def write_commentary_uses(works):
         "# var:kehillah_commentary_work: the commentary. Only the strongest counts.",
         "kehillah_commentary_measure_effect = {",
         "\tset_variable = { name = kehillah_commentary_size value = 0 }",
-        "\tset_variable = { name = kehillah_commentary_work value = flag:none }"]
+        "\tset_variable = { name = kehillah_commentary_work value = flag:none }",
+        "\t# A commentary on the whole Talmud is one on each order of the Bavli.",
+        "\tset_local_variable = { name = kehillah_base_is_bavli value = 0 }",
+        "\tif = { limit = { OR = { " + " ".join(f"$BASE$ ?= flag:{k}" for k, w in works.items() if w.get("corpus") == "bavli")
+        + " } } set_local_variable = { name = kehillah_base_is_bavli value = 1 } }"]
     for i, (size, written, key, targets) in enumerate(sorted(rows, key=lambda r: (-r[0], r[1], r[2]))):
         if written:
-            on = f"global_var:kehillah_wk_{key}_size ?= {size} global_var:kehillah_wk_{key}_on ?= $BASE$"
+            on = (f"global_var:kehillah_wk_{key}_size ?= {size} OR = {{ global_var:kehillah_wk_{key}_on ?= $BASE$ "
+                  f"AND = {{ global_var:kehillah_wk_{key}_on ?= flag:talmud_whole local_var:kehillah_base_is_bavli ?= 1 }} }}")
         else:
             on = " ".join(f"$BASE$ ?= flag:{t}" for t in targets)
             on = on if len(targets) == 1 else f"OR = {{ {on} }}"
@@ -3762,6 +3767,7 @@ def topic_trigger_lines(order, works):
             "kehillah_din_authored_covers_trigger = {", "\tOR = {"]
     out += [f"\t\tglobal_var:kehillah_wk_$WORK$_topic_{n} ?= scope:kehillah_din_t{i}" for n in (1, 2) for i in (1, 2)]
     out += [f"\t\tAND = {{ global_var:kehillah_wk_$WORK$_seder ?= flag:{s} kehillah_din_topic_in_{s}_trigger = yes }}" for s in SEDARIM]
+    out += ["\t\tAND = { global_var:kehillah_wk_$WORK$_seder ?= flag:shas OR = { " + " ".join(f"kehillah_din_topic_in_{s}_trigger = yes" for s in SEDARIM) + " } }"]
     out += ["\t}", "}", "", "# What each book of the catalog covers."]
     for f in order:
         w = works[f]
@@ -4123,7 +4129,8 @@ def write_citation_files(order, works):
         eff += [f"\t{'if' if i == 0 else 'else_if'} = {{",
                 f"\t\tlimit = {{ var:kehillah_book_comment_on ?= flag:{f} }}",
                 f"\t\tset_global_variable = {{ name = kehillah_wk_$SLOT$_seder value = flag:{first} }}", "\t}"]
-    eff.append("}")
+    eff += ["\telse_if = {", "\t\tlimit = { var:kehillah_book_comment_on ?= flag:talmud_whole }",
+            "\t\tset_global_variable = { name = kehillah_wk_$SLOT$_seder value = flag:shas }", "\t}", "}"]
     eff += ["", "# Scope: none. Once, for an older save: a Talmudics book written before",
             "# orders existed covers Nezikin (kehillah_sefer_migrate_save_effect).",
             "kehillah_din_seder_migrate_effect = {"]

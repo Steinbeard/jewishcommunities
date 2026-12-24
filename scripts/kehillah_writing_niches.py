@@ -1,15 +1,18 @@
-"""The niches a book can fill, and the titles a new book can carry (2026-12-21, stage 8:
-docs/spec/2026-12-20-ways-of-reading-addendum.md, section 13).
+"""The kinds of book that can be written, and the titles a new book can carry (2026-12-21, stage 8;
+rules of 2026-12-24: docs/spec/2026-12-24-books-as-objects-and-open-genres.md, section 2).
 
 Tables only. scripts/kehillah_writing_sparks.py turns them into script.
 
-A niche is a text, a way of reading and a kind of work. Ids:
+A niche is one kind of book. A kind in COMPETES asks its author to go deeper than the books of that
+kind his own rite esteems; every other kind takes any number of books. None is ever closed. Ids:
   t_<text>_<reading>   a commentary, midrash or novellae on a core text, by one reading
   law_<domain>         a book of law on two topics, the first of that domain
   law_code             a code of the whole law
+  law_mitzvot          a Rabbanite book of the commandments
+  talmud_whole         a commentary on the whole Talmud
   <form>_<tenet>       a work of thought that argues for a tenet
   <form>               every other kind has one niche
-  super                a gloss on a lasting commentary (its room is counted per commentary)
+  super                a gloss on a lasting book
 """
 
 from kehillah_book_forms import COMMENTARY
@@ -34,19 +37,30 @@ READING_ID = {m: v[0] for m, v in METHODS.items()}
 READING_NAME = {"pshat": "Peshat", "remez": "Remez", "midrash": "Derash", "esoteric": "Sod", "devotion": "Devotion",
                 "tradition": "Tradition", "iyyun": "Iyyun", "aggadah": "Aggadah", "pesak": "Pesak"}
 
-# Tenets a work of thought may argue for, by form.
+# Tenets a work of thought may argue for, by form (2026-12-24: every tenet that fits, not seven).
 THESES = {
-    "systematic_dialogue": ["tenet_kehillah_hokhmah", "tenet_literalism", "tenet_unrelenting_faith", "tenet_kehillah_avelei_tziyon"],
-    "disputation": ["tenet_kehillah_hokhmah", "tenet_literalism", "tenet_unrelenting_faith"],
-    "mystical": ["tenet_esotericism", "tenet_kehillah_hokhmah"],
-    "ethics": ["tenet_asceticism"],
-    "devotion": ["tenet_asceticism", "tenet_kehillah_covenant_community"],
-    "dialogue": ["tenet_literalism", "tenet_unrelenting_faith"],
+    "systematic_dialogue": ["tenet_kehillah_hokhmah", "tenet_literalism", "tenet_unrelenting_faith", "tenet_kehillah_avelei_tziyon",
+                            "tenet_kehillah_messianic_hope", "tenet_kehillah_prophetic_revelation"],
+    "disputation": ["tenet_kehillah_hokhmah", "tenet_literalism", "tenet_unrelenting_faith", "tenet_kehillah_messianic_hope",
+                    "tenet_kehillah_scholarly_study", "tenet_religious_legal_pronouncements"],
+    "dialogue": ["tenet_literalism", "tenet_unrelenting_faith", "tenet_kehillah_kiddush_hashem", "tenet_kehillah_covenant_community",
+                 "tenet_kehillah_prophetic_revelation", "tenet_religious_legal_pronouncements"],
+    "mystical": ["tenet_esotericism", "tenet_kehillah_hokhmah", "tenet_kehillah_messianic_hope", "tenet_kehillah_prophetic_revelation",
+                 "tenet_kehillah_sacred_liturgy", "tenet_kehillah_temple_service"],
+    "ethics": ["tenet_asceticism", "tenet_kehillah_covenant_community", "tenet_kehillah_scholarly_study", "tenet_communal_identity"],
+    "devotion": ["tenet_asceticism", "tenet_kehillah_covenant_community", "tenet_kehillah_sacred_liturgy", "tenet_kehillah_kiddush_hashem",
+                 "tenet_kehillah_avelei_tziyon", "tenet_kehillah_temple_service"],
 }
+# What a dated work that names no tenet of its form argued for.
+THESIS_DEFAULT = {"disputation": "tenet_unrelenting_faith", "dialogue": "tenet_unrelenting_faith"}
 TENET_NAME = {
     "tenet_kehillah_hokhmah": "Reasoned Theology", "tenet_literalism": "Literalism",
     "tenet_unrelenting_faith": "Unrelenting Faith", "tenet_kehillah_avelei_tziyon": "Sacred Homeland",
-    "tenet_esotericism": "Esotericism", "tenet_asceticism": "Asceticism", "tenet_kehillah_covenant_community": "Covenant Community",
+    "tenet_kehillah_messianic_hope": "Messianic Hope", "tenet_kehillah_prophetic_revelation": "Prophetic Revelation",
+    "tenet_kehillah_kiddush_hashem": "Sanctification of the Name", "tenet_kehillah_scholarly_study": "Scholarly Study",
+    "tenet_religious_legal_pronouncements": "Legal Pronouncements", "tenet_kehillah_covenant_community": "Covenant Community",
+    "tenet_communal_identity": "Communal Identity", "tenet_kehillah_sacred_liturgy": "Sacred Liturgy",
+    "tenet_asceticism": "Asceticism", "tenet_esotericism": "Esotericism", "tenet_kehillah_temple_service": "Temple Service",
 }
 # How many books of its kind a writer has read first. Three for thought (A12); fewer where the
 # library holds few of the kind.
@@ -83,12 +97,22 @@ SINGLE = ["poetry", "grammar", "chronicle", "siddur", "minhag", "tradition_histo
 NICHES = {n: (track_form(*t), t) for n, t in TRACKS.items()}
 NICHES.update({f"law_{d}": ("law", d) for d in DOMAINS})
 NICHES["law_code"] = ("law", None)
+NICHES["law_mitzvot"] = ("law", "mitzvot")
+NICHES["talmud_whole"] = ("talmud", None)
 NICHES.update({f"{form}_{t}": (form, t) for form, ts in THESES.items() for t in ts})
 NICHES.update({form: (form, None) for form in SINGLE})
 assert not any(n == "super" for n in NICHES)
 
-# The niche each dated historical work fills. A commentary on the whole Talmud belongs to no
-# single order and fills none: None (it stays what an Iyyun novella on any order could become).
+# Kinds whose readers want the deepest book: a new one must pass those its author's rite esteems.
+COMPETES = [*TRACKS, "talmud_whole", "law_code"]
+# Two of them are measured across the six orders of the Bavli, a step for each depth in each order:
+# niche -> (reading, the steps a first author needs, the orders and depth that turn his mind to it).
+STEPS = {"talmud_whole": ("iyyun", 12, 3, 3), "law_code": ("pesak", 10, 3, 2)}
+WHOLE_TRACK = "t_talmud_whole_iyyun"  # the track of a commentary on all six orders
+# An author writes once in a kind, or goes deeper; in these he may write again, each time on other matter.
+REPEATS = {"poetry", "responsa", "chronicle", "minhag", *(f"law_{d}" for d in DOMAINS)}
+
+# The niche each dated historical work fills.
 HISTORY = {
     "work_tafsir_saadia": track_niche(TORAH, "pshat"), "work_yefet_commentary": track_niche(TORAH, "pshat"),
     "work_rashi_torah": track_niche(TORAH, "pshat"), "work_ibn_ezra_torah": track_niche(TORAH, "pshat"),
@@ -97,10 +121,13 @@ HISTORY = {
     "work_radak_neviim": track_niche("work_tanakh_neviim", "pshat"),
     "work_lekach_tov": track_niche(TORAH, "midrash"),
     "work_siponto_zeraim": track_niche("work_yerushalmi_zeraim", "iyyun"),
-    "work_rabbenu_hananel": None, "work_rashi_talmud": None, "work_sefer_haarukh": None, "work_tosafot": None,
+    "work_rabbenu_hananel": "talmud_whole", "work_rashi_talmud": "talmud_whole", "work_sefer_haarukh": "talmud_whole",
+    "work_tosafot": "talmud_whole",
+    # Not every book of law is a code of the whole.
+    "work_sefer_mitzvot_gadol": "law_mitzvot", "work_sefer_hachinukh": "law_mitzvot",
+    "work_or_zarua": "law_civil", "work_sefer_harokeach": "law_prayer",
     "work_maggid_mishneh": "super",
 }
-WHOLE_TALMUD = [k for k, v in HISTORY.items() if v is None]
 GLOSSED_BY = {"work_maggid_mishneh": "work_mishneh_torah"}
 
 
@@ -111,12 +138,20 @@ def history_niche(key, form, work):
         return "law_code"
     if form in THESES:
         t = work.get("writing_thesis_tenet")
-        return f"{form}_{t if t in THESES[form] else THESES[form][-1]}"
+        return f"{form}_{t if t in THESES[form] else THESIS_DEFAULT[form]}"
     return form
 
 
-# Commentaries that can be glossed: every one that comments on a core text, and the two books
-# of law that drew glossators. source -> [(core text, reading)], strongest reading first.
+# Books of law and thought that drew glossators. source -> the reading a glossator follows it by.
+GLOSSED_LAW = ("work_hilkhot_harif", "work_mishneh_torah", "work_piskei_harosh", "work_arbaah_turim", "work_sefer_mitzvot_gadol")
+GLOSSED_THOUGHT = {"work_moreh_nevukhim": "remez", "work_kuzari": "remez", "work_emunot_vedeot": "remez",
+                   "work_sefer_yetzirah": "esoteric", "work_sefer_habahir": "esoteric", "work_zohar": "esoteric"}
+# The same for a book of thought written in play, by its form.
+GLOSSED_FORMS = {"systematic_dialogue": "remez", "dialogue": "remez", "mystical": "esoteric"}
+LAW_TRACKS = [(f"work_bavli_{o}", "iyyun") for o in ("nezikin", "nashim", "moed")]
+
+
+# Every commentary on a core text can be glossed, and these. source -> [(core text, reading)], strongest reading first.
 def glossable(works):
     out = {}
     order = {"large": 0, "medium": 1, "small": 2}
@@ -126,9 +161,12 @@ def glossable(works):
         pairs = [(t, m, order[s]) for targets, reads in entries for t in targets for m, s in reads.items() if t in CORE]
         best = min(p[2] for p in pairs)
         out[source] = [(t, m) for t, m, s in pairs if s == best]
-    for code in ("work_hilkhot_harif", "work_mishneh_torah"):
+    for code in GLOSSED_LAW:
         if code in works:
-            out[code] = [(f"work_bavli_{o}", "iyyun") for o in ("nezikin", "nashim", "moed")]
+            out[code] = LAW_TRACKS
+    for book, m in GLOSSED_THOUGHT.items():
+        if book in works:
+            out[book] = [(TORAH, m)]
     return out
 
 
@@ -140,8 +178,15 @@ def gloss_size(source):
     return max(n[s] for _, reads in COMMENTARY[source] for s in reads.values())
 
 
-# How deep a historical author went, for "deeper than every author in it".
+# How deep a dated author went, for "deeper than the books your rite esteems" (COMPETES only). In a
+# kind of STEPS, the steps he had made.
+HISTORY_STEPS = {"work_rabbenu_hananel": 15, "work_sefer_haarukh": 14, "work_rashi_talmud": 22, "work_tosafot": 25,
+                 "work_hilkhot_harif": 15, "work_mishneh_torah": 22, "work_piskei_harosh": 17, "work_arbaah_turim": 19}
+
+
 def history_depth(key, niche):
+    if niche in STEPS:
+        return HISTORY_STEPS[key]
     if niche in TRACKS:
         w, m = TRACKS[niche]
         sizes = [r[m] for ts, r in COMMENTARY.get(key, []) if w in ts and m in r]
@@ -175,6 +220,10 @@ def by_author(niche):
             return "The Allegories", f" on {on}"
         return noun, f" on {on}"
     form, detail = NICHES[niche]
+    if niche == "talmud_whole":
+        return "The Commentary", " on the Talmud"
+    if niche == "law_mitzvot":
+        return "The Book of Commandments", ""
     if form == "law":
         return ("The Code", "") if detail is None else ("The Rulings", f" on {LAW_ON[detail]}")
     return {

@@ -172,15 +172,25 @@ def other_teacher_lines(key, method):
             "\t}", "}"]
 
 
+def guides_on(key, method):
+    """The written book $SLOT$ comments on this text; one on the whole Talmud, on every order of the Bavli."""
+    on = f"global_var:kehillah_wk_$SLOT$_guide_on ?= flag:{key}"
+    if key.startswith("work_bavli_") and method == "iyyun":
+        return f"OR = {{ {on} global_var:kehillah_wk_$SLOT$_guide_on ?= flag:talmud_whole }}"
+    return on
+
+
 def authored_frontier_lines(profiles, ids):
-    out = ["# Rite scope: only Esteemed original commentaries contribute to established knowledge.", "kehillah_depth_accepted_authored_frontiers_effect = {"]
+    out = ["# Rite scope: only Esteemed original commentaries contribute to established knowledge.", "kehillah_depth_accepted_authored_frontiers_effect = {",
+           "\tkehillah_niche_established_reset_effect = yes"]
     for n in range(1, 101):
         slot = f"work_authored_{n:02d}"
         out += [f"\tif = {{ limit = {{ has_global_variable = kehillah_wk_{slot}_guide_depth kehillah_lib_available_{slot}_trigger = yes kehillah_lib_rite_standing_{slot} >= 7 }} kehillah_depth_dispatch_accepted_guide_effect = {{ SLOT = {slot} }} }}"]
-    out += ["}", "", "kehillah_depth_dispatch_accepted_guide_effect = {"]
+    out += ["}", "", "kehillah_depth_dispatch_accepted_guide_effect = {",
+            "\tkehillah_niche_establish_effect = { SLOT = $SLOT$ }"]
     for key, profile in profiles.items():
         for method in profile:
-            out += [f"\tif = {{ limit = {{ global_var:kehillah_wk_$SLOT$_guide_on ?= flag:{key} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} kehillah_depth_accept_written_frontier_effect = {{ SLOT = $SLOT$ W = {key} M = {method} }} }}"]
+            out += [f"\tif = {{ limit = {{ {guides_on(key, method)} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} kehillah_depth_accept_written_frontier_effect = {{ SLOT = $SLOT$ W = {key} M = {method} }} }}"]
     return out + ["}", ""]
 
 
@@ -427,6 +437,9 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
         for method in profile:
             effects += [f"\tif = {{ limit = {{ var:kehillah_writing_track ?= flag:t_{key}_{method} }} "
                         f"kehillah_depth_written_guide_store_effect = {{ SLOT = $SLOT$ W = {key} M = {method} }} }}"]
+    effects += ["\tif = {", "\t\tlimit = { var:kehillah_writing_niche ?= flag:talmud_whole }",
+                "\t\tset_global_variable = { name = kehillah_wk_$SLOT$_guide_on value = flag:talmud_whole }",
+                "\t\tset_global_variable = { name = kehillah_wk_$SLOT$_guide_depth value = { value = kehillah_writing_depth_value divide = 6 floor = yes min = 1 } }", "\t}"]
     effects += ["}", "",
                 "# Reader scope: he has read the written book $SLOT$, once.",
                 "kehillah_depth_learn_written_guide_effect = {",
@@ -440,7 +453,7 @@ def write_depth(methods, profiles, works, values, triggers, effects, loc, custom
     effects += []
     for key, profile in profiles.items():
         for method in profile:
-            effects += [f"\tif = {{ limit = {{ global_var:kehillah_wk_$SLOT$_guide_on ?= flag:{key} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} "
+            effects += [f"\tif = {{ limit = {{ {guides_on(key, method)} global_var:kehillah_wk_$SLOT$_reading ?= {ids[method]} }} "
                         f"kehillah_depth_written_guide_learn_effect = {{ SLOT = $SLOT$ W = {key} M = {method} }} }}"]
     effects += ["}", ""]
 

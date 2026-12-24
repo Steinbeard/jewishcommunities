@@ -58,17 +58,42 @@ class WritingFlowTest(unittest.TestCase):
         self.assertEqual(set(re.findall(r"name = kehillah_out_could value = flag:(work_\w+)", measure)), future)
 
     def test_every_historical_work_takes_its_place(self) -> None:
-        # Daniel, 2026-12-21: no historical author may close a niche without counting in it. A commentary
-        # on the whole Talmud belongs to no one order, so it neither counts nor closes.
+        # Daniel, 2026-12-21: no historical author may count for nothing.
         import kehillah_writing_niches as N
         values = read("common/script_values/kehillah_writing_spark_generated_values.txt")
-        whole = {"work_rabbenu_hananel", "work_rashi_talmud", "work_tosafot", "work_sefer_haarukh"}
         for key, niche in N.HISTORY.items():
-            if niche is None:
-                self.assertIn(key, whole)
-            elif niche != "super":
+            if niche != "super":
                 line = next(l for l in values.splitlines() if l.startswith(f"kehillah_niche_taken_{niche} = "))
                 self.assertIn(f"kehillah_wk_{key}_written }} add = 1", line)
+
+    def test_no_kind_of_book_is_ever_full(self) -> None:
+        # Daniel, 2026-12-24: "Maybe we don't need a limit of 3 per niche." A kind that competes asks for
+        # more than the books the author's own rite esteems; the rest take any number.
+        N = sparks.N
+        effects = read("common/scripted_effects/kehillah_writing_spark_generated_effects.txt")
+        values = read("common/script_values/kehillah_writing_spark_generated_values.txt")
+        measure = effects.split("kehillah_spark_measure_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertNotIn("kehillah_niche_taken_", measure)
+        self.assertNotIn("kehillah_niche_deep_", effects + values)
+        for niche in N.NICHES:
+            self.assertEqual(niche in N.COMPETES, f"kehillah_niche_rival_{niche} = {{" in values, niche)
+        for niche in N.STEPS:
+            line = next(l for l in values.splitlines() if l.startswith(f"kehillah_niche_rival_{niche} = "))
+            self.assertIn("kehillah_lib_standing_", line)  # his own rite's judgement, not the world's count
+        self.assertEqual({n for n in N.NICHES if N.NICHES[n][0] == "law"} - set(N.REPEATS), {"law_code", "law_mitzvot"})
+
+    def test_no_kind_of_book_waits_for_a_date(self) -> None:
+        self.assertFalse([form for form, gate in sparks.BASE_GATE.items() if "current_date" in gate])
+
+    def test_the_future_works_page_shows_every_kind(self) -> None:
+        N = sparks.N
+        page = read("gui/kehillah_sefarim_ledger.gui")
+        loc = read("localization/english/kehillah_ledger_view_generated_l_english.yml")
+        for niche in N.NICHES:
+            self.assertIn(f"Var( 'kehillah_fw_{niche}' )", page)
+            self.assertIn(f" kehillah_fw_gate_{niche}:0", loc)
+        for tenet in N.TENET_NAME:
+            self.assertIn(f'text = "kehillah_fw_row_{tenet}"', page)
 
     def test_an_inspiration_lasts_until_the_book_is_done(self) -> None:
         effects = read("common/scripted_effects/kehillah_writing_effects.txt")

@@ -417,6 +417,9 @@ is permitted for his later evaluation.
 
 ## 13. Writing, settled
 
+> **2026-12-24:** the limit of three works to a niche, the hidden catalogue and the count of slots are
+> superseded by [books as objects](2026-12-24-books-as-objects-and-open-genres.md).
+
 **Approved by Daniel, 2026-12-21 ("This sounds good though!").** This section wins over the
 "Writing" part of section 12 and over the
 [sefer writing proposal](2026-12-20-sefer-writing-and-study-depth.md) wherever they differ. Daniel
