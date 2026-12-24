@@ -47,19 +47,19 @@ def generate():
     rite = "GetPlayer.MakeScope.Var('kehillah_ledger_rite')"
     for flag in order:
         w = works[flag]
-        text = "$KEHILLAH_LEDGER_ASSESSMENT_INTRO$"
+        # 2026-12-23: only what is true of this book; the rules are the heading's hover (KEHILLAH_LEDGER_WHY_TT).
+        text = ""
         if w.get('canon'):
-            text += r"\n\n$KEHILLAH_LEDGER_DOCTRINAL$"
+            text += "$KEHILLAH_LEDGER_DOCTRINAL$"
         else:
             baseline = f"{rite}.ScriptValue('kehillah_lib_baseline_{flag}')"
-            text += r"\n\n$KEHILLAH_LEDGER_BASELINE$ " + f"[Localize(Concatenate('KEHILLAH_STANDING_FMT_', IntToString(FixedPointToInt({baseline}))))]"
+            text += "$KEHILLAH_LEDGER_BASELINE$ " + f"[Localize(Concatenate('KEHILLAH_STANDING_FMT_', IntToString(FixedPointToInt({baseline}))))]"
             for key, label in (('argues_for', 'SUPPORTS'), ('argues_against', 'OPPOSES')):
                 for tenet in w.get(key, []):
                     status = f"{rite}.ScriptValue('kehillah_ledger_status_{tenet}')"
                     text += rf"\n$KEHILLAH_LEDGER_{label}$ ${tenet}_name$: " + f"[Localize(Concatenate('KEHILLAH_LEDGER_{label}_STATUS_', IntToString(FixedPointToInt({status}))))]"
             if catalog.authored(w):
                 text += r"\n$KEHILLAH_LEDGER_AUTHORED$"
-            text += r"\n\n$KEHILLAH_LEDGER_LIMIT_RULES$\n\n$KEHILLAH_LEDGER_RECEPTION_RULES$"
         loc.append(f' kehillah_ledger_assessment_{flag}:0 "{text}"')
     catalog.write(root / "localization/english/kehillah_ledger_assessment_generated_l_english.yml", loc)
 
