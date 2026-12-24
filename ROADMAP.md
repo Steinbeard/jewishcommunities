@@ -627,6 +627,12 @@ done well can leave someone owing a favor. Merges "What the lord asks" and the f
 - Agreed with the [pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md), also a proposal.
   Recommended order: its step 1, then stage 1a here, then 1b with its giving rules.
 
+**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): SPEC WRITTEN, build approved by Daniel, not started.**
+The Synod becomes its own activity with visible sides; the Kallah and the Mount of Olives gain a ruling that
+communities follow or refuse; the Sanhedrin becomes a staged goal. [Spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
+- **Waits for** books as objects, then the pillar redesign and Kehillah contracts. Don't start it earlier.
+- **Daniel:** the ten choices in its section 13 are open to change until their stage starts.
+
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
 - A Due at the Gate and The Count of the Households are left for Kehillah contracts, above.
