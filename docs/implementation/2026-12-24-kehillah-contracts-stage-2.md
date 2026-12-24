@@ -32,7 +32,8 @@ bond sold and handed over.
 ## Who will mind, before you say yes
 
 Daniel, 2026-12-24: "if helping one person will affect your relationship with your local lord or liege that should be clear
-as part of the contract offer before you accept." Added the same day; not yet seen in game.
+as part of the contract offer before you accept." Added and seen in game the
+same day ([playtest](../testing/2026-12-24-pillars-and-contracts-playtest.md)).
 
 - **The offer names him:** who he is to us (he rules this land, he holds our town), and whether he is at war with the asker
   or hates him. If several would mind, the one who rules us is named.

@@ -1,4 +1,5 @@
-**Status:** BUILT 2026-12-24 at Daniel's request; no new xTiger errors, unit tests as before, not yet seen in game. Records what
+**Status:** BUILT 2026-12-24 at Daniel's request; no new xTiger errors, unit tests as before. Seen in game at
+Granada the same day ([playtest](../testing/2026-12-24-pillars-and-contracts-playtest.md)). Records what
 sections 2 to 6 of [Heads of the Jews, and the tribute](../spec/2026-12-24-heads-of-the-jews-and-tribute.md) really do. Where the
 draft asked a question, its recommended answer was taken; see [Open choices](#open-choices).
 

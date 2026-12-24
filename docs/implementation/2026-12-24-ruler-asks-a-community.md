@@ -1,5 +1,6 @@
 **Status:** BUILT 2026-12-24 at Daniel's request: "Please also actually implement the Nagid and ruler-side contract
-implementations before playtesting, so we can capture whether our first attempt works." A first version, not yet seen in game. The
+implementations before playtesting, so we can capture whether our first attempt works." A first version, seen in game the
+same day as the emir of Granada: all three requests from the asking to the end ([playtest](../testing/2026-12-24-pillars-and-contracts-playtest.md)). The
 other side of [Kehillah contracts](../spec/2026-12-24-kehillah-contracts.md): there the lords ask us; here a ruler we play asks a
 community.
 
@@ -18,6 +19,8 @@ community's Charter in the realm view.
 
 - **It shows whether they will say yes, and why:** opinion, how he treats the Jews, whether the leader is his Nagid, and a favor he still
   owes them.
+- **One hold at a time.** The game allows one hook between two people, so a ruler who still owes the community a loan can't also owe it a favor.
+  That answer is then greyed out, and says why.
 - **One request at a time,** and a year's wait before the same community is asked again.
 - **The people are real:** their best physician or scholar comes, and is missed at home. A keeper of the ruler's faith who sits on his council
   has a view of it.
