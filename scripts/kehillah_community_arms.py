@@ -5,7 +5,11 @@ FRANCE = set('troyes auxerre paris orleans rouen narbonne beziers lunel posquier
 IBERIA = set('toledo cordoba granada lucena saragossa seville malaga denia barcelona gerona tudela huesca calatayud tarragona leon burgos almeria talavera_karaites'.split())
 EAST = set('baghdad sura pumbedita pumbedita_academy exilarchate gaonate jerusalem tiberias historical_sanhedrin_tiberias fustat fustat_shamiyyin alexandria damascus aleppo mosul isfahan balkh sanaa'.split())
 SPECIAL = {'mainz':'ce_scales.dds','baghdad':'ce_palm_tree.dds','jerusalem':'ce_tower_and_wall.dds','tiberias':'ce_fish.dds','fustat':'ce_key.dds','troyes':'ce_pomegranate.dds','sura':'ce_tree.dds','pumbedita':'ce_grain.dds','london_1178':'ce_tower.dds'}
-MENORAHS = ['ce_menorah.dds', 'ce_kehillah_menorah_curved.dds', 'ce_kehillah_menorah_angular.dds', 'ce_kehillah_menorah_temple.dds']
+EUROPE_MENORAHS = ['ce_menorah.dds', 'ce_kehillah_menorah_angular.dds', 'ce_kehillah_menorah_europe.dds', 'ce_kehillah_menorah_temple.dds']
+MENA_MENORAHS = ['ce_menorah.dds', 'ce_kehillah_menorah_curved.dds', 'ce_kehillah_menorah_east.dds', 'ce_kehillah_menorah_temple.dds']
+# Other places use both families rather than an invented regional classification.
+OTHER_MENORAHS = EUROPE_MENORAHS + MENA_MENORAHS
+MENA_ADDITIONS = set('nahavand_karaites qumis_karaites tustar_karaites ramla_karaites gharbiya_karaites ascalon_karaites wargla_karaites fez kairouan mahdia djerba qala_hammad sijilmasa sale'.split())
 PATTERNS = ['pattern_solid.dds','pattern_vertical_split_01.dds','pattern_horizontal_split_01.dds','pattern_diagonal_split_01.dds','pattern_quarter.dds','pattern_chevron_01.dds','pattern_chief.dds']
 # Dark fields retain a light charge even where the field is divided.
 def community_arms(title, original='blue'):
@@ -18,7 +22,13 @@ def community_arms(title, original='blue'):
     a, b = palette[seed % len(palette)], palette[(seed // 7 + 1) % len(palette)]
     if a == b: b = 'black' if a != 'black' else 'red'
     pattern = PATTERNS[seed % len(PATTERNS)]
-    charge = SPECIAL.get(key, MENORAHS[(seed // 97) % len(MENORAHS)])
+    if key in EAST or key in MENA_ADDITIONS:
+        menorahs = MENA_MENORAHS
+    elif key in FRANCE or key in IBERIA or key in set('worms speyer mainz cologne praha vienna london_1178 york_1178 regensburg rome bari oria lucca'.split()):
+        menorahs = EUROPE_MENORAHS
+    else:
+        menorahs = OTHER_MENORAHS
+    charge = SPECIAL.get(key, menorahs[(seed // 97) % len(menorahs)])
     metal = 'white' if (seed // 13) % 4 == 0 else 'yellow'
     return f'''{title} = {{
 \tpattern = "{pattern}"
