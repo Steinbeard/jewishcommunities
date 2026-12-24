@@ -52,6 +52,7 @@ credits and generates the cache used by the shelf and ledger.
 """
 
 import json
+from kehillah_work_ids import numbered
 import re
 import sys
 from pathlib import Path
@@ -1207,7 +1208,7 @@ def write_triggers(order, works):
         "kehillah_study_torah_current_work_still_owned_trigger = {",
         "\tOR = {",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             "\t\tAND = {",
             f"\t\t\tvar:kehillah_study_current_work_id = {i}",
@@ -1216,7 +1217,7 @@ def write_triggers(order, works):
         ]
     out += ["\t}", "}", "", "# The current work has another already-studied work of the same field.",
             "kehillah_study_torah_has_same_track_reference_trigger = {", "\tOR = {"]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         w = works[f]
         if authored(w):
             continue
@@ -1278,7 +1279,7 @@ def write_triggers(order, works):
             "# (the scheme's numeric bridge) is a Hashkafa work. Read by kehillah_study_torah.0003."]
     out += ["kehillah_study_current_work_is_hashkafa_trigger = {", "	OR = {"]
     out += [f"		var:kehillah_study_current_work_id = {i}"
-            for i, f in enumerate(order, start=1) if works[f]["genre"] == "hashkafa"]
+            for i, f in numbered(order) if works[f]["genre"] == "hashkafa"]
     out += ["	}", "}"]
     # 2026-11-11 (Daniel: offer "one option of each genre that you haven't
     # read"): scope the reader. $LIBRARY$ holds a work of genre <g> (1-3)
@@ -1318,7 +1319,7 @@ def write_study_effects(order, works):
         "kehillah_study_torah_pick_next_work_effect = {",
         "\trandom_list = {",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         w = works[f]
         weight = 2 if w.get("canon") else 1
         out += [
@@ -1350,7 +1351,7 @@ def write_study_effects(order, works):
         "\t\tremove_variable = kehillah_study_current_work",
         "\t}",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             f"\telse_if = {{",
             f"\t\tlimit = {{ var:kehillah_study_current_work_id ?= {i} }}",
@@ -1378,7 +1379,7 @@ def write_study_effects(order, works):
             f"\t\tlimit = {{ kehillah_study_torah_unread_in_genre_{g}_trigger = {{ LIBRARY = $LIBRARY$ }} }}",
             "\t\trandom_list = {",
         ]
-        for i, f in enumerate(order, start=1):
+        for i, f in numbered(order):
             w = works[f]
             if not authored(w) and GENRES[w["genre"]] != g:
                 continue
@@ -1401,7 +1402,7 @@ def write_study_effects(order, works):
         "# it becomes the course's current work, with its own study line.",
         "kehillah_study_torah_take_offer_effect = {",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             f"\t{'if' if i == 1 else 'else_if'} = {{",
             f"\t\tlimit = {{ var:kehillah_study_offer_$GENRE$ ?= {i} }}",
@@ -1411,7 +1412,7 @@ def write_study_effects(order, works):
         ]
     out += ["\tkehillah_study_sync_current_work_effect = yes", "}", "", "# Scope: the studying character. Resolve the work the numeric ID names.",
             "kehillah_study_torah_resolve_current_work_effect = {"]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             f"\t{'if' if i == 1 else 'else_if'} = {{",
             f"\t\tlimit = {{ var:kehillah_study_current_work_id = {i} }}",
@@ -1428,7 +1429,7 @@ def write_study_effects(order, works):
             "kehillah_study_torah_minds_pick_effect = {", "\tremove_variable = kehillah_minds_tenet",
             "\tremove_variable = kehillah_minds_work"]
     first = True
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         w = works[f]
         if w["genre"] != "hashkafa" and not authored(w):
             continue
@@ -1628,21 +1629,7 @@ def write_study_effects(order, works):
     out += dispatch("kehillah_sefer_condemn_dispatch_effect", "var:kehillah_sefer_named_work",
                     "kehillah_sefer_condemn_effect = {{ KEY = {k} }}", noncanon,
                     "Scope: a head of rite. Condemn the work he chose.")
-    out += [
-        "",
-        "# Scope: the author. Take the first free authored slot; with none free the",
-        "# book stays news only (slot recycling is a recorded follow-up).",
-        "kehillah_sefer_claim_authored_slot_effect = {",
-    ]
-    slots = [f for f in order if authored(works[f])]
-    for i, f in enumerate(slots):
-        out += [
-            f"\t{'if' if i == 0 else 'else_if'} = {{",
-            f"\t\tlimit = {{ NOT = {{ has_global_variable = kehillah_wk_{f}_written }} }}",
-            f"\t\tkehillah_sefer_write_authored_work_effect = {{ SLOT = {f} }}",
-            "\t}",
-        ]
-    out += ["}", "", "# Per future work, scope the author: a commentary counts toward the work it glosses."]
+    out += ["", "# Per future work, scope the author: a commentary counts toward the work it glosses."]
     for f in order:
         w = works[f]
         if not writable_future(w):
@@ -1785,33 +1772,6 @@ def write_study_effects(order, works):
             "\t\t\t}",
         ]
     out += ["\t\t}", "\t\tkehillah_lib_refresh_cache_effect = yes", "\t}", "}"]
-    out += [
-        "",
-        "# Scope: none (yearly). An authored work is forgotten -- no copy in any",
-        "# library, none in the ransom pool, no living reader in the index -- and",
-        "# its slot is freed for a new book (Daniel, 2026-11-08: 100 slots, recycled).",
-        "kehillah_sefer_recycle_slots_effect = {",
-    ]
-    for f in slots:
-        out += [
-            "\tif = {",
-            "\t\tlimit = {",
-            f"\t\t\thas_global_variable = kehillah_wk_{f}_written",
-            f"\t\t\tNOT = {{ exists = global_var:kehillah_wk_{f}_manuscript }}",
-            f"\t\t\tkehillah_lib_copies_{f} < 1",
-            f"\t\t\tNOT = {{ is_target_in_global_variable_list = {{ name = kehillah_ransom_pool target = flag:{f} }} }}",
-            "\t\t\tNOT = {",
-            "\t\t\t\tany_in_global_list = {",
-            "\t\t\t\t\tvariable = kehillah_sefer_masters",
-            "\t\t\t\t\tis_alive = yes",
-            f"\t\t\t\t\t{held(f, '', 'kehillah_mastered_works')}",
-            "\t\t\t\t}",
-            "\t\t\t}",
-            "\t\t}",
-            f"\t\tkehillah_sefer_forget_slot_effect = {{ SLOT = {f} }}",
-            "\t}",
-        ]
-    out += ["}"]
     out += [
         "",
         "# Scope: a champion with var:kehillah_sefer_named_work set (event option).",
@@ -1969,7 +1929,7 @@ def write_study_gui(order, works):
         "# scheme with a confirmation\"): partway through a book, the button stores",
         "# the new book and asks first (kehillah_study_torah.0008).",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             "",
             f"kehillah_lib_study_{f} = {{",
@@ -2018,7 +1978,7 @@ def write_readers_gui(order):
         "# Reader roster for selected books. The global index is populated on mastery.",
         "# A player's older-save mastery is indexed when that player opens a roster.",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             "",
             f"kehillah_lib_readers_{f} = {{",
@@ -2163,22 +2123,6 @@ def written_author_possessive(f):
     return f"[GetGlobalVariable('kehillah_wk_{f}_author').GetCharacter.GetFirstNamePossessiveNoTooltip]"
 
 
-def authored_title_loc(f, n):
-    """A written book's title, by its style (scripts/kehillah_writing_sparks.py, Titles)."""
-    first = f"[GetGlobalVariable('kehillah_wk_{f}_author').GetCharacter.GetFirstNameNoTooltip]"
-    place = f"[GetGlobalVariable('kehillah_wk_{f}_place').Title.GetNameNoTierNoTooltip]"
-
-    def part(prefix, field):
-        return f"[Localize(Concatenate('{prefix}', GetGlobalVariable('kehillah_wk_{f}_{field}').GetFlagName))]"
-    a, b, p = part("kehillah_title_a_", "niche"), part("kehillah_title_b_", "niche"), part("kehillah_title_p_", "tk")
-    return [f' KEHILLAH_AUTHORED_TITLE_{n:02d}_0:0 "{written_author_possessive(f)} [GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')]"',
-            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_1:0 "{a} {first} of {place}{b}"',
-            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_1B:0 "{a} {first}{b}"',
-            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_2:0 "{p} {first}"',
-            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_3:0 "{p}"',
-            f' KEHILLAH_AUTHORED_TITLE_{n:02d}_4:0 "Glosses on {part("kehillah_lib_name_", "on")}"']
-
-
 def written_author_link(f):
     return f"[GetGlobalVariable('kehillah_wk_{f}_author').GetCharacter.GetShortUIName]"
 
@@ -2247,7 +2191,7 @@ def write_prose_loc(order, works):
             n = int(f.split("_")[-1])
             name = f"[GetPlayer.Custom('KehillahAuthoredTitle{n:02d}')]"
             lines += [
-                f' kehillah_lib_name_{f}:0 "{name}"', *authored_title_loc(f, n),
+                f' kehillah_lib_name_{f}:0 "{name}"',
                 f' kehillah_lib_subject_{f}:0 "[GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')]"',
                 f' kehillah_lib_desc_{f}:0 "A [GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')|l] written in this campaign by {written_author_link(f)}."',
                 f' kehillah_lib_detail_{f}:0 "$kehillah_lib_desc_{f}$ Its standing in each rite is earned: copies, readers, approbations, teaching and citations raise it, controversy can sink it."',
@@ -2324,38 +2268,9 @@ def write_commentary_index(order, works):
 
 def write_authored_custom_loc(order, works):
     out = HEADER + [
-        "# The kind of each book written during play, one per slot; its name is",
-        "# the author's name and this kind, as medieval works were cited.",
-        "# Set by kehillah_sefer_write_authored_work_effect. Type character: any",
+        "# Who wrote each landmark work, once it is written in play. Type character: any",
         "# character root works, since the triggers read global variables.",
     ]
-    for f in order:
-        if not authored(works[f]):
-            continue
-        n = int(f.split("_")[-1])
-        out += [f"KehillahAuthoredKind{n:02d} = {{", "\ttype = character"]
-        for k in AUTHORED_KINDS:
-            out += [
-                "\ttext = {",
-                f"\t\ttrigger = {{ global_var:kehillah_wk_{f}_kind ?= {k} }}",
-                f"\t\tlocalization_key = KEHILLAH_AUTHORED_KIND_{k}",
-                "\t}",
-            ]
-        out += ["\ttext = {", "\t\tfallback = yes", "\t\tlocalization_key = KEHILLAH_AUTHORED_KIND_NONE", "\t}", "}"]
-        style = f"global_var:kehillah_wk_{f}_style"
-        out += [f"KehillahAuthoredTitle{n:02d} = {{", "\ttype = character",
-                f"\ttext = {{ trigger = {{ {style} ?= 1 exists = global_var:kehillah_wk_{f}_place }} localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_1 }}",
-                f"\ttext = {{ trigger = {{ {style} ?= 1 }} localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_1B }}"]
-        out += [f"\ttext = {{ trigger = {{ {style} ?= {k} }} localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_{k} }}" for k in (2, 3, 4)]
-        out += [f"\ttext = {{ fallback = yes localization_key = KEHILLAH_AUTHORED_TITLE_{n:02d}_0 }}", "}"]
-        # 2026-11-10: the language its author chose (docs/spec/2026-11-10-sefer-languages.md).
-        out += [f"KehillahAuthoredLang{n:02d} = {{", "\ttype = character",
-                "\ttext = {", f"\t\ttrigger = {{ global_var:kehillah_wk_{f}_lang ?= flag:aramaic }}",
-                "\t\tlocalization_key = language_aramaic_name", "\t}",
-                "\ttext = {", "\t\ttrigger = {", f"\t\t\tglobal_var:kehillah_wk_{f}_lang ?= flag:vernacular",
-                f"\t\t\texists = global_var:kehillah_wk_{f}_lang_culture", "\t\t}",
-                f"\t\tlocalization_key = kehillah_lib_lang_vernacular_{f}", "\t}",
-                "\ttext = {", "\t\tfallback = yes", "\t\tlocalization_key = language_israelite_name", "\t}", "}"]
     for f in order:
         w = works[f]
         if not writable_future(w):
@@ -2577,7 +2492,7 @@ def write_shelf_values(order, works):
         else:
             out.append(f"kehillah_lib_spine_frame_{f} = {(GENRES[w['genre']] - 1) * SPINE_VARIANTS + variants[f]}")
     out += ["", "# ---- stable work mark, independent of rite and binding tier."]
-    for index, f in enumerate(order, 1):
+    for index, f in numbered(order):
         out.append(f"kehillah_lib_spine_mark_{f} = {index}")
     out += ["", "# ---- 1 when the scoped library title holds the work (scope: a library title)."]
     for f in order:
@@ -3247,11 +3162,11 @@ def write_language_files(order, works):
         effs += ["}"]
     vals += ["", "# Character scope. Book-only subtotal for the current selection.",
              "kehillah_lib_study_scheme_chance = {", "\tvalue = 0"]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         vals += [f"\tif = {{ limit = {{ var:kehillah_study_current_work_id ?= {i} }} add = kehillah_lib_mastery_chance_{f} }}"]
     vals += ["}", "", "kehillah_study_book_chance_limit_adjustment = {",
              "\tvalue = kehillah_lib_study_scheme_chance"]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         groups = " ".join(f"subtract = kehillah_lib_chance_g{g}_{f}" for g in range(1, 5))
         vals += [f"\tif = {{ limit = {{ var:kehillah_study_current_work_id ?= {i} }} {groups} }}"]
     vals += ["}", "",
@@ -3494,7 +3409,7 @@ def write_journey_gui(order):
         "# Visit to one of them. Since 2026-11-08 every library in kehillah_libraries",
         "# counts, landed ones included.",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             "",
             f"kehillah_lib_holders_{f} = {{",
@@ -3592,7 +3507,7 @@ def write_journey_effects(order, works):
         "# numeric id for the work in kehillah_journey_studied_work. Scope: the traveller.",
         "kehillah_journey_set_work_id_effect = {",
     ]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += [
             f"\t{'if' if i == 1 else 'else_if'} = {{",
             f"\t\tlimit = {{ var:kehillah_journey_studied_work ?= flag:{f} }}",
@@ -3665,7 +3580,7 @@ def write_study_custom_loc(order, works):
     out = HEADER + ["# kehillah_study_torah.0002: the work the scheme has just opened, by",
                     "# kehillah_study_current_work_id (1..N in catalog order).",
                     "KehillahStudyOpeningDesc = {", "	type = character"]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         key = (f"kehillah_study_torah.0002.{short(f)}_desc" if i <= OPENING_DESC_WORKS
                else study_tt_key(f, works[f]))
         out += ["	text = {", "		trigger = {", "			has_variable = kehillah_study_current_work_id",
@@ -3677,7 +3592,7 @@ def write_study_custom_loc(order, works):
     for key, var in (("KehillahStudyCurrentWorkName", "kehillah_study_current_work_id"),
                      ("KehillahStudyPendingWorkName", "kehillah_study_pending_work_id")):
         out += ["", f"{key} = {{", "	type = character"]
-        for i, f in enumerate(order, start=1):
+        for i, f in numbered(order):
             out += ["	text = {", "		trigger = {", f"			has_variable = {var}",
                     f"			var:{var} = {i}", "		}",
                     f"		localization_key = kehillah_lib_name_{f}", "	}"]
@@ -3686,7 +3601,7 @@ def write_study_custom_loc(order, works):
     # its fallback is a player-facing instruction rather than an unknown-work
     # placeholder.
     out += ["", "KehillahStudySchemeWorkName = {", "\ttype = character"]
-    for i, f in enumerate(order, start=1):
+    for i, f in numbered(order):
         out += ["\ttext = {", "\t\ttrigger = {", "\t\t\thas_variable = kehillah_study_current_work_id",
                 f"\t\t\tvar:kehillah_study_current_work_id = {i}", "\t\t}",
                 f"\t\tlocalization_key = kehillah_lib_name_{f}", "\t}"]
@@ -3703,7 +3618,7 @@ def write_study_custom_loc(order, works):
                       ("KehillahStudyMasteredTenets", lambda f, w: (
                           f"kehillah_study_mastered_tenets_{f}" if not authored(w) and w.get("argues_for") else None))):
         out += ["", f"{key} = {{", "\ttype = character"]
-        for i, f in enumerate(order, start=1):
+        for i, f in numbered(order):
             k = pick(f, works[f])
             if k is None:
                 continue
@@ -4100,6 +4015,9 @@ def write_citation_files(order, works):
                     "and whether the argument held ($RESULT$ = held, middling or failed).",
                     "add_activity_log_entry = {{ key = kehillah_din_cite_log_$RESULT$_{k} tags = {{ completed }} "
                     "show_in_conclusion = yes character = $JUDGE$ }}", citeable)
+    # A book written in play: the log reads its title from the judge (kehillah_book_object_l_english.yml).
+    eff = [line.replace("add_activity_log_entry = { key = kehillah_din_cite_log_$RESULT$_work_authored_01",
+                        "$JUDGE$ = { set_variable = { name = kehillah_din_log_book value = flag:work_authored_01 } }\n\t\tadd_activity_log_entry = { key = kehillah_din_cite_log_$RESULT$_book") for line in eff]
     eff += dispatch("kehillah_din_lesser_reception_dispatch_effect",
                     "Scope: the judge who cited it (his rite). A lesser book ($SOURCE$, a flag) that persuaded gains "
                     "$AMOUNT$ reception (2026-12-22).",
@@ -4110,6 +4028,8 @@ def write_citation_files(order, works):
                     "scope:kehillah_din_cite_activity = {{ set_variable = {{ name = kehillah_din_cite_$SLOT$_host_standing value = scope:kehillah_din_cite_host.kehillah_lib_standing_{k} }} }}", citeable)
     log = ["l_english:", " # GENERATED by scripts/kehillah_library_catalog.py -- edit the generator."]
     for f in citeable:
+        if authored(works[f]):
+            continue
         name = f"$kehillah_lib_name_{f}$"
         log += [f' kehillah_din_cite_log_held_{f}_title:0 "Cited: {name}"',
                 f' kehillah_din_cite_log_held_{f}:0 "[CHARACTER.GetTitledFirstName] cited {name}, and the argument held."',
@@ -4466,7 +4386,7 @@ def write_review_files(order, works):
             "kehillah_review_current_objection_effect = {",
             "\tremove_variable = kehillah_review_work"]
     first = True
-    for n, f in enumerate(order, start=1):
+    for n, f in numbered(order):
         if not reviewable(works[f]):
             continue
         eff += [f"\t{'if' if first else 'else_if'} = {{",

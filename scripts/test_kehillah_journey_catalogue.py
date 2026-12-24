@@ -30,7 +30,8 @@ class WholeCatalogue(unittest.TestCase):
     def test_study_effect_covers_every_catalogue_work(self):
         chosen = block(source(GENERATED), 'kehillah_journey_study_chosen_work_effect')
         n = chosen.count('limit = { $WORK$ = flag:')
-        self.assertGreaterEqual(n, 195)
+        self.assertGreaterEqual(n, 119)
+        self.assertIn('kehillah_bind_book_trigger = { BOOK = $WORK$ }', chosen)  # and any book written in play
         planned = block(source(GENERATED), 'kehillah_journey_study_planned_work_effect')
         self.assertIn('WORK = scope:kehillah_journey_planned_work', planned)
 

@@ -183,8 +183,7 @@ def guides_on(key, method):
 def authored_frontier_lines(profiles, ids):
     out = ["# Rite scope: only Esteemed original commentaries contribute to established knowledge.", "kehillah_depth_accepted_authored_frontiers_effect = {",
            "\tkehillah_niche_established_reset_effect = yes"]
-    for n in range(1, 101):
-        slot = f"work_authored_{n:02d}"
+    for slot in ("work_authored_01",):  # any book written in play (scripts/kehillah_open_book.py)
         out += [f"\tif = {{ limit = {{ has_global_variable = kehillah_wk_{slot}_guide_depth kehillah_lib_available_{slot}_trigger = yes kehillah_lib_rite_standing_{slot} >= 7 }} kehillah_depth_dispatch_accepted_guide_effect = {{ SLOT = {slot} }} }}"]
     out += ["}", "", "kehillah_depth_dispatch_accepted_guide_effect = {",
             "\tkehillah_niche_establish_effect = { SLOT = $SLOT$ }"]

@@ -15,7 +15,7 @@ def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8-sig")
 
 
-LOC = dict(re.findall(r'^ ([\w.]+):0 "(.*)"$', read(intro.LOC), re.M))
+LOC = dict(re.findall(r'^ ([\w.\-]+):0 "(.*)"$', read(intro.LOC), re.M))
 CUSTOM = read(intro.CUSTOM)
 DATA = json.loads(read("scripts/kehillah_library_catalog.json"))
 BOOKS = [w for w in DATA["order"] if not w.startswith("work_authored_")]
@@ -24,7 +24,7 @@ WAY = re.compile(r"\[kehillah_reading_(\w+)\|E\]")
 
 class BookIntroTests(unittest.TestCase):
     def test_every_book_says_what_it_is(self):
-        for work in DATA["order"]:
+        for work in [*BOOKS, "-"]:  # "-" is any book written in play
             self.assertTrue(LOC[f"kehillah_study_about_{work}"], work)
             self.assertIn(f"kehillah_study_gives_{work}", LOC)
 
@@ -64,7 +64,7 @@ class BookIntroTests(unittest.TestCase):
         self.assertLessEqual(used, defined)
         self.assertEqual(defined - used, {"KehillahStudyOpeningAbout"})
         gives = read("localization/english/kehillah_book_gives_generated_l_english.yml")
-        for key in {k for line in LOC.values() for k in re.findall(r"#tooltip:(\w+) ", line)}:
+        for key in {k for line in LOC.values() for k in re.findall(r"#tooltip:(\w+) ", line) if not k.endswith("_")}:
             self.assertRegex(gives, rf'(?m)^ {key}:0 "[^"]', "the hover has text")
 
     def test_event_shows_both_on_a_first_reading_only(self):

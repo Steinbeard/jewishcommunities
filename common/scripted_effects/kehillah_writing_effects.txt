@@ -217,66 +217,48 @@ kehillah_writing_finish_effect = {
 		}
 		remove_variable = kehillah_sefer_my_latest_work
 		if = {
+			limit = { has_variable = kehillah_book_named_work }
+			set_variable = { name = kehillah_writing_result_ledger value = flag:landmark }
+		}
+		else = {
+			set_variable = { name = kehillah_writing_original value = yes }
+			set_variable = { name = kehillah_writing_result_ledger value = flag:original }
+			# The historical work it might have been, had he done all that work asks.
+			if = {
+				limit = { NOT = { var:kehillah_writing_could ?= flag:none } }
+				set_variable = { name = kehillah_writing_result_could value = var:kehillah_writing_could }
+			}
+		}
+		if = { limit = { var:kehillah_book_tally >= 55 } set_variable = { name = kehillah_writing_artifact_tier value = flag:illustrious } }
+		else_if = { limit = { var:kehillah_book_tally >= 30 } set_variable = { name = kehillah_writing_artifact_tier value = flag:famed } }
+		else = { set_variable = { name = kehillah_writing_artifact_tier value = flag:masterwork } }
+		kehillah_sefer_finish_composition_effect = yes
+		if = {
+			limit = { has_variable = kehillah_writing_original }
+			kehillah_writing_open_titles_effect = yes
+		}
+		kehillah_writing_create_manuscript_effect = yes
+		# 2026-11-24: readers of the author's faith hear of the new Ledger work.
+		kehillah_ledger_news_announce_effect = yes
+		# A school gathers around a historical work, or a commentary that went as deep as
+		# the fourth depth.
+		if = {
 			limit = {
+				NOT = { var:kehillah_school ?= this }
 				OR = {
-					has_variable = kehillah_book_named_work
-					kehillah_spark_ledger_slot_free_trigger = yes
-				}
-			}
-			if = {
-				limit = { has_variable = kehillah_book_named_work }
-				set_variable = { name = kehillah_writing_result_ledger value = flag:landmark }
-			}
-			else = {
-				set_variable = { name = kehillah_writing_original value = yes }
-				set_variable = { name = kehillah_writing_result_ledger value = flag:original }
-				# The historical work it might have been, had he done all that work asks.
-				if = {
-					limit = { NOT = { var:kehillah_writing_could ?= flag:none } }
-					set_variable = { name = kehillah_writing_result_could value = var:kehillah_writing_could }
-				}
-			}
-			if = { limit = { var:kehillah_book_tally >= 55 } set_variable = { name = kehillah_writing_artifact_tier value = flag:illustrious } }
-			else_if = { limit = { var:kehillah_book_tally >= 30 } set_variable = { name = kehillah_writing_artifact_tier value = flag:famed } }
-			else = { set_variable = { name = kehillah_writing_artifact_tier value = flag:masterwork } }
-			kehillah_sefer_finish_composition_effect = yes
-			if = {
-				limit = { has_variable = kehillah_writing_original }
-				kehillah_writing_open_titles_effect = yes
-			}
-			kehillah_writing_create_manuscript_effect = yes
-			# 2026-11-24: readers of the author's faith hear of the new Ledger work.
-			kehillah_ledger_news_announce_effect = yes
-			# A school gathers around a historical work, or a commentary that went as deep as
-			# the fourth depth.
-			if = {
-				limit = {
-					NOT = { var:kehillah_school ?= this }
-					OR = {
-						has_variable = kehillah_writing_landmark
-						AND = {
-							NOT = { var:kehillah_writing_track ?= flag:none }
-							NOT = { var:kehillah_writing_niche ?= flag:super }
-							kehillah_writing_depth_value >= 4
-						}
+					has_variable = kehillah_writing_landmark
+					AND = {
+						NOT = { var:kehillah_writing_track ?= flag:none }
+						NOT = { var:kehillah_writing_niche ?= flag:super }
+						kehillah_writing_depth_value >= 4
 					}
 				}
-				set_variable = { name = kehillah_school value = this }
-				set_variable = kehillah_writing_result_school
 			}
-			# The idea has become a book.
-			kehillah_spark_consume_current_effect = yes
+			set_variable = { name = kehillah_school value = this }
+			set_variable = kehillah_writing_result_school
 		}
-		# Every authored slot is taken (100; the forgotten are freed each year): a manuscript
-		# for now, and the idea is kept.
-		else = {
-			set_variable = { name = kehillah_writing_result_ledger value = flag:full }
-			set_variable = { name = kehillah_writing_ordinary_form value = var:kehillah_writing_form }
-			kehillah_book_complete_effect = yes
-			scope:newly_created_artifact ?= {
-				kehillah_writing_set_ordinary_artifact_identity_effect = yes
-			}
-		}
+		# The idea has become a book.
+		kehillah_spark_consume_current_effect = yes
 		if = {
 			limit = { exists = scope:newly_created_artifact }
 			set_variable = { name = kehillah_writing_result_artifact value = scope:newly_created_artifact }

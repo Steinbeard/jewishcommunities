@@ -47,8 +47,8 @@ class ChanceHovers(unittest.TestCase):
                 self.assertEqual(want, total, (kind, rabbinic, rite, personal))
 
     def test_a_written_book_of_law_gives_a_karaite_no_torah_row(self):
-        body = re.search(r"^kehillah_lib_chance_g1_work_authored_01 = \{\n(.*?)^\}", CHANCES, re.S | re.M).group(1)
-        self.assertRegex(body, r"if = \{\s*limit = \{ kehillah_lib_genre_work_authored_01 = 2 \}\s*if = \{ limit = \{ kehillah_study_tradition_law_value > 0 \}")
+        body = re.search(r"^kehillah_lib_chance_g1_- = \{\n(.*?)^\}", CHANCES, re.S | re.M).group(1)
+        self.assertRegex(body, r"if = \{\s*limit = \{ kehillah_lib_genre_- = 2 \}\s*if = \{ limit = \{ kehillah_study_tradition_law_value > 0 \}")
         self.assertRegex(body, r"else = \{\s*if = \{ limit = \{ kehillah_study_tradition_torah_value > 0 \}")
 
     def test_every_label_key_exists(self):

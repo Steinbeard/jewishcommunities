@@ -279,6 +279,7 @@ def write_reading_notices(methods, carry, authored, effects, loc):
         "\t\t\tlimit = { kehillah_lib_rite_standing_$WORK$ > local_var:kr_notice_tier }",
         "\t\t\tset_local_variable = { name = kr_notice_tier value = kehillah_lib_rite_standing_$WORK$ }",
         "\t\t\tsave_scope_value_as = { name = kr_notice_book value = $INDEX$ }",
+        "\t\t\tif = { limit = { exists = scope:kehillah_bk } scope:kehillah_bk = { save_scope_as = kr_notice_title } }",
         "\t\t}",
         "\t}",
         "}", "",
@@ -355,7 +356,7 @@ def write_reading_notices(methods, carry, authored, effects, loc):
         ' kehillah_reading_notice_cause_3:0 "\\nA tenet of the rite favours it: every member can study it, with a bonus."',
         f' kehillah_reading_notice_books:0 "\\nSupporting works: [SCOPE.GetValue(\'kr_notice_books\')|0], including [{book}] ([{tier}])."',
     ]
-    loc += [f' kehillah_reading_notice_book_{index}:0 "$kehillah_lib_name_{key}$"' for key, index in book_ids.items()]
+    loc += [f' kehillah_reading_notice_book_{index}:0 "' + ("[kr_notice_title.GetNameNoTierNoTooltip]" if key in authored else f"$kehillah_lib_name_{key}$") + '"' for key, index in book_ids.items()]
 
 
 def write_traditions(methods, profiles, works, order, values, triggers, effects, loc, custom, header):
@@ -795,8 +796,9 @@ def write_traditions(methods, profiles, works, order, values, triggers, effects,
                 "kehillah_record_primary_reading_effect = {"]
     for key, method in single_primary(profiles).items():
         effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} }} kehillah_reading_learn_effect = {{ M = {method} WORK = {key} }} }}"]
+    effects += ["\tset_local_variable = { name = kehillah_read_work value = $WORK$ }"]
     for key in authored:
-        effects += [f"\tif = {{ limit = {{ $WORK$ ?= flag:{key} has_global_variable = kehillah_wk_{key}_reading }} "
+        effects += [f"\tif = {{ limit = {{ local_var:kehillah_read_work ?= flag:{key} has_global_variable = kehillah_wk_{key}_reading }} "
                     f"kehillah_reading_learn_by_id_effect = {{ ID = global_var:kehillah_wk_{key}_reading WORK = {key} }} "
                     # 2026-12-12: a commentary written in play guides its reader's study of its target.
                     f"kehillah_depth_learn_written_guide_effect = {{ SLOT = {key} }} }}"]

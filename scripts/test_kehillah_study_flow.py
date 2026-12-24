@@ -11,13 +11,25 @@ def read(rel):
 def tree(rel):
     return dict((k, v) for k, op, v in parse(tokenize(read(rel)))[0])
 def matches(nodes, state):
+    chosen = True
     for key, op, value in nodes:
-        if key == "OR":
+        if key == "trigger_if":
+            chosen = matches(next(v for k, _, v in value if k == "limit"), state)
+            if chosen and not matches([n for n in value if n[0] != "limit"], state): return False
+        elif key == "trigger_else":
+            if not chosen and not matches(value, state): return False
+        elif key == "always":
+            if value == "no": return False
+        elif key == "OR":
             if not any(matches([n], state) for n in value): return False
         elif key == "AND":
             if not matches(value, state): return False
         elif key == "NOT":
             if matches(value, state): return False
+        elif key == "kehillah_is_book_trigger": return False  # the works here are named ones
+        elif key == "kehillah_same_work_trigger":
+            a, b = (state.get(v.removeprefix("var:")) for _, _, v in value)
+            if a is None or a != b: return False
         elif key == "has_variable":
             if value not in state: return False
         else:
@@ -140,13 +152,13 @@ class FlowTests(unittest.TestCase):
 
     def test_reply_must_match_work_and_method_with_legacy_fallback(self):
         trigger=tree("common/scripted_triggers/kehillah_study_reply_triggers.txt")["kehillah_study_reply_matches_course_trigger"]
-        state={"kehillah_study_help_work":1,"kehillah_study_current_work_id":1,"kehillah_reading_current_method":2}
+        state={"kehillah_study_help_work":1,"kehillah_study_current_work":1,"kehillah_reading_current_method":2}
         self.assertTrue(matches(trigger,state))
         state["kehillah_study_help_method"]=1
         self.assertFalse(matches(trigger,state))
         state["kehillah_study_help_method"]=2
         self.assertTrue(matches(trigger,state))
-        state["kehillah_study_current_work_id"]=3
+        state["kehillah_study_current_work"]=3
         self.assertFalse(matches(trigger,state))
 
     def test_curated_hovers_resolve_and_are_idempotent(self):

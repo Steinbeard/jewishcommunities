@@ -1,0 +1,31 @@
+﻿# Books written in play (docs/implementation/2026-12-24-books-as-objects.md). A variable that names a
+# work holds a flag for a work the mod knows by name, and the book itself for one written in play.
+
+kehillah_is_book_trigger = {
+	exists = $BOOK$
+	is_target_in_global_variable_list = { name = kehillah_books target = $BOOK$ }
+}
+# The same, and what follows is about that book: every rule for a written book reads scope:kehillah_bk.
+kehillah_bind_book_trigger = {
+	exists = $BOOK$
+	is_target_in_global_variable_list = { name = kehillah_books target = $BOOK$ }
+	$BOOK$ = { save_temporary_scope_as = kehillah_bk }
+}
+# A name and a book cannot be compared: the engine writes an error. These two ask first.
+kehillah_is_this_book_trigger = {
+	kehillah_is_book_trigger = { BOOK = $WORK$ }
+	$WORK$ = scope:kehillah_bk
+}
+kehillah_same_work_trigger = {
+	exists = $A$
+	exists = $B$
+	OR = {
+		AND = { kehillah_is_book_trigger = { BOOK = $A$ } kehillah_is_book_trigger = { BOOK = $B$ } $A$ = $B$ }
+		AND = { NOT = { kehillah_is_book_trigger = { BOOK = $A$ } } NOT = { kehillah_is_book_trigger = { BOOK = $B$ } } $A$ = $B$ }
+	}
+}
+# Scope: the reader, rite or library whose map it is. A map exists only once something is written in it.
+kehillah_map_has_trigger = {
+	has_variable_map = $MAP$
+	is_key_in_variable_map = { name = $MAP$ target = $KEY$ }
+}

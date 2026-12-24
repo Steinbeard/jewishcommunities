@@ -48,6 +48,7 @@ def write_learning(root, write, header, methods, profiles, order):
     for key, n, _ in all_slots:
         by_work.setdefault(key, []).append(n)
     for key, ns in by_work.items():
+        if key.startswith("work_authored_"): continue  # a written book has one reading, and no inner rows
         effects += [f"\tclear_variable_list = kehillah_learning_slots_{key} "
                     + " ".join(f"add_to_variable_list = {{ name = kehillah_learning_slots_{key} target = flag:{key}_{n} }}" for n in ns)]
     effects += ["}", ""]

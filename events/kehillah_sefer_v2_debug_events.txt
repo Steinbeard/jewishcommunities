@@ -193,7 +193,13 @@ kehillah_sefer_v2_debug.5 = {
 		set_variable = { name = kehillah_book_genre value = flag:talmudics }
 		set_variable = { name = kehillah_book_tenet_a value = 5 }
 		kehillah_sefer_finish_written_work_effect = yes
-		if = { limit = { has_global_variable = kehillah_wk_work_authored_01_written } debug_log = "kehillah_sefer_v2_debug.5 AUTHORED slot 01 written" }
+		every_in_global_list = {
+			variable = kehillah_books
+			save_temporary_scope_as = kehillah_bk
+			prev = {
+				if = { limit = { scope:kehillah_bk ?= { has_variable = kehillah_bk_written } } debug_log = "kehillah_sefer_v2_debug.5 AUTHORED slot 01 written" }
+			}
+		}
 		remove_variable = kehillah_book_tier
 		remove_variable = kehillah_book_genre
 	}
@@ -429,10 +435,7 @@ kehillah_sefer_v2_debug.13 = {
 		if = { limit = { is_target_in_variable_list = { name = kehillah_lib_catalog_works target = flag:work_rashi_torah } } debug_log = "kehillah_sefer_v2_debug.13 RASHI in (right once written)" }
 		else = { debug_log = "kehillah_sefer_v2_debug.13 RASHI out (right until written)" }
 		if = {
-			limit = {
-				is_target_in_variable_list = { name = kehillah_lib_catalog_works target = flag:work_authored_01 }
-				NOT = { has_global_variable = kehillah_wk_work_authored_01_written }
-			}
+			limit = { any_in_global_list = { variable = kehillah_books save_temporary_scope_as = kehillah_bk prev = { is_target_in_variable_list = { name = kehillah_lib_catalog_works target = scope:kehillah_bk } NOT = { scope:kehillah_bk ?= { has_variable = kehillah_bk_written } } } } }
 			debug_log = "kehillah_sefer_v2_debug.13 AUTHORED 01 listed but unwritten (wrong)"
 		}
 		else = { debug_log = "kehillah_sefer_v2_debug.13 AUTHORED 01 consistent" }
@@ -534,7 +537,7 @@ kehillah_sefer_v2_debug.17 = {
 		primary_title ?= {
 			save_scope_as = kehillah_din_cite_activity
 			root = { kehillah_din_set_topics_effect = { T1 = loans T2 = none } kehillah_din_pick_citations_effect = yes }
-			if = { limit = { var:kehillah_din_cite_grounded ?= flag:work_bavli_nezikin } debug_log = "kehillah_sefer_v2_debug.17 NEZIKIN GROUNDED bavli_nezikin" }
+			if = { limit = { NOT = { kehillah_is_book_trigger = { BOOK = var:kehillah_din_cite_grounded } } var:kehillah_din_cite_grounded ?= flag:work_bavli_nezikin } debug_log = "kehillah_sefer_v2_debug.17 NEZIKIN GROUNDED bavli_nezikin" }
 			else_if = { limit = { exists = var:kehillah_din_cite_grounded } debug_log = "kehillah_sefer_v2_debug.17 NEZIKIN GROUNDED another work" }
 			else = { debug_log = "kehillah_sefer_v2_debug.17 NEZIKIN GROUNDED none" }
 			if = { limit = { exists = var:kehillah_din_cite_innovative } debug_log = "kehillah_sefer_v2_debug.17 NEZIKIN INNOVATIVE yes" }
@@ -626,8 +629,8 @@ kehillah_sefer_v2_debug.20 = {
 			else_if = { limit = { exists = var:kehillah_din_bench_judges } debug_log = "kehillah_sefer_v2_debug.20 BONUS none" }
 			if = { limit = { exists = var:kehillah_din_bench_tally } debug_log = "kehillah_sefer_v2_debug.20 PENDING the bonus waits for the ruling event" }
 			else_if = { limit = { exists = var:kehillah_din_bench_count } debug_log = "kehillah_sefer_v2_debug.20 APPLIED the ruling event has taken the bonus" }
-			if = { limit = { var:kehillah_din_bench_work_1 ?= flag:work_bavli_nezikin } debug_log = "kehillah_sefer_v2_debug.20 FIRST bavli_nezikin" }
-			else_if = { limit = { var:kehillah_din_bench_work_1 ?= flag:work_mishnah } debug_log = "kehillah_sefer_v2_debug.20 FIRST mishnah" }
+			if = { limit = { NOT = { kehillah_is_book_trigger = { BOOK = var:kehillah_din_bench_work_1 } } var:kehillah_din_bench_work_1 ?= flag:work_bavli_nezikin } debug_log = "kehillah_sefer_v2_debug.20 FIRST bavli_nezikin" }
+			else_if = { limit = { NOT = { kehillah_is_book_trigger = { BOOK = var:kehillah_din_bench_work_1 } } var:kehillah_din_bench_work_1 ?= flag:work_mishnah } debug_log = "kehillah_sefer_v2_debug.20 FIRST mishnah" }
 			else_if = { limit = { exists = var:kehillah_din_bench_work_1 } debug_log = "kehillah_sefer_v2_debug.20 FIRST another work" }
 		}
 		debug_log = "kehillah_sefer_v2_debug.20 END"

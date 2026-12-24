@@ -232,7 +232,7 @@ def card_effect(order, works):
                  f"{i}\tkehillah_ledger_card_author_effect = yes", f"{i}}}"]
         out += [f"\t\t{'if' if first else 'else_if'} = {{", f"\t\t\tlimit = {{ var:kehillah_ledger_card = flag:{f} }}"] + body + ["\t\t}"]
         first = False
-    out += ["\t}", "}"]
+    out += ["\t\tkehillah_ledger_card_books_effect = yes", "\t}", "}"]  # the books written in play
     return out
 
 

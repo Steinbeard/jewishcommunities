@@ -168,7 +168,9 @@ class WritingFlowTest(unittest.TestCase):
             self.assertIn(f"var:kehillah_writing_ordinary_form ?= flag:{form}", titles)
             self.assertIn(f"set_artifact_name = kehillah_writing_ordinary_title_{form}", artifact_identity)
             self.assertIn(f"set_artifact_description = kehillah_writing_ordinary_desc_{form}", artifact_identity)
-        self.assertIn("kehillah_writing_set_ordinary_artifact_identity_effect = yes", effects)
+        # Every finished book is a work of the Ledger now; the old form titles serve inspired sefarim.
+        self.assertIn("kehillah_writing_set_ordinary_artifact_identity_effect = yes", read("events/kehillah_sefer_inspiration_events.txt"))
+        self.assertIn("kehillah_writing_set_landmark_artifact_identity_effect = yes", effects)
         self.assertIn("KehillahWritingOrdinaryTitle", news)
 
     def test_authored_future_work_is_visible_before_historical_date(self) -> None:
@@ -236,18 +238,14 @@ class WritingFlowTest(unittest.TestCase):
         self.assertIn("current_date >= 933.1.1", triggers)
         self.assertIn("current_date >= 1080.1.1", triggers)
 
-    def test_artifact_dispatch_and_recycling_cover_every_authored_slot(self) -> None:
-        catalog = json.loads(read("scripts/kehillah_library_catalog.json"))["works"]
-        slots = {key for key in catalog if key.startswith("work_authored_")}
+    def test_a_manuscript_names_its_book_and_keeps_it_remembered(self) -> None:
         artifact = read("common/customizable_localization/kehillah_writing_artifact_custom_loc.txt")
         refs = read("common/scripted_effects/kehillah_writing_artifact_refs_effects.txt")
-        recycling = read("common/scripted_effects/kehillah_library_study_generated_effects.txt")
+        books = read("common/scripted_effects/kehillah_book_object_effects.txt")
         authored = read("common/scripted_effects/kehillah_sefer_authorship_effects.txt")
-        self.assertEqual(slots, set(re.findall(r"var:kehillah_artifact_work \?= flag:(work_authored_\d+)", artifact)))
-        self.assertEqual(slots, set(re.findall(r"name = kehillah_wk_(work_authored_\d+)_manuscript", refs)))
-        for key in slots:
-            self.assertIn(f"kehillah_wk_{key}_manuscript", recycling)
-        self.assertIn("remove_global_variable = kehillah_wk_$SLOT$_manuscript", authored)
+        self.assertIn("kehillah_is_book_trigger = { BOOK = var:kehillah_artifact_work }", artifact)
+        self.assertIn("name = kehillah_bk_manuscript", refs)
+        self.assertIn("NOT = { exists = var:kehillah_bk_manuscript }", books)
         self.assertIn("add_to_variable_list = { name = kehillah_mastered_works", authored)
 
 

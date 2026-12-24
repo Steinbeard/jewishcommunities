@@ -258,6 +258,7 @@ for tier, width in SPINE_WIDTH.items():
 # A work retains this small painted spine cartouche when the rite changes its
 # binding. The abbreviated title is selected from its stable catalog key; the
 # generated slots use their number. The full name remains on hover.
+from kehillah_work_ids import numbered
 order = json.loads((ROOT / "scripts/kehillah_library_catalog.json").read_text(encoding="utf-8"))["order"]
 font_path = "C:/Windows/Fonts/frank.ttf"
 try:
@@ -319,8 +320,10 @@ def paint_hebrew(draw, xy, label, **kwargs):
         # no bidi renderer, as on this machine.
         draw.text(xy, label[::-1], font=mark_font, anchor="mm", **kwargs)
 mark_w, mark_h = 16, 20
-marks = Image.new("RGBA", (mark_w * len(order), mark_h), (0, 0, 0, 0))
-for index, work in enumerate(order):
+places = list(numbered(order))  # 2026-12-24: a work's picture stands at its number (kehillah_work_ids.py)
+marks = Image.new("RGBA", (mark_w * places[-1][0], mark_h), (0, 0, 0, 0))
+for number, work in places:
+    index = number - 1
     if work.startswith("work_authored_"):
         letters = hebrew_number(int(work.rsplit("_", 1)[1]))
     else:

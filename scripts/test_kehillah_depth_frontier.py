@@ -23,9 +23,8 @@ class DepthFrontierTests(unittest.TestCase):
         values=read("common/script_values/kehillah_mastery_methods_generated_values.txt")
         self.assertIn("kehillah_lib_available_work_targum_onkelos_trigger = yes kehillah_lib_rite_standing_work_targum_onkelos >= 7",values)
         effects=read("common/scripted_effects/kehillah_mastery_methods_generated_effects.txt")
-        for n in range(1,101):
-            slot=f"work_authored_{n:02d}"
-            self.assertIn(f"kehillah_lib_available_{slot}_trigger = yes kehillah_lib_rite_standing_{slot} >= 7",effects)
+        # a book written in play, whichever is in scope:kehillah_bk
+        self.assertIn("kehillah_lib_available_-_trigger = yes kehillah_lib_rite_standing_- >= 7",effects)
         pshat=values.split("kehillah_depth_frontier_base_work_tanakh_torah_pshat = {",1)[1].split("\n}",1)[0]
         self.assertNotIn("global_var:kehillah_wguide_depth_",pshat)
 

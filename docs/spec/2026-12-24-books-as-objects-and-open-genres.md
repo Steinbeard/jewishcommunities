@@ -1,7 +1,7 @@
 # Books as objects, and genres without a limit
 
 **Status: APPROVED by Daniel, 2026-12-24 ("Please go ahead design, build, test, and iterate on
-this"); being built. What is done is recorded in
+this"); stages 1 and 2 built. What is done is recorded in
 [the build note](../implementation/2026-12-24-books-as-objects.md).**
 
 It supersedes, in [ways of reading](2026-12-20-ways-of-reading-addendum.md) section 13:
@@ -101,7 +101,7 @@ possible; it would remove most of the 60 MB of text the game reads at start.
 ### The open book
 
 The mod's script names each work in the names of its rules (`kehillah_lib_standing_work_rif`).
-An object cannot do that. One key, **`work_book`**, stands for whichever object is being asked
+An object cannot do that. One key, **`work_book`** (built as `-`; see the build note), stands for whichever object is being asked
 about, held in `scope:kehillah_bk`. The generators write one set of rules for that key, reading
 the object's facts, where they used to write a hundred for the slots:
 

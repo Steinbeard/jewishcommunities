@@ -506,9 +506,6 @@ def triggers() -> str:
         out.append(f"kehillah_spark_patron_would_finish_{s}_trigger = {{ has_variable = kehillah_spark_{s}_niche OR = {{ var:kehillah_spark_{s}_left ?= 0 "
                    f"AND = {{ var:kehillah_spark_{s}_left ?= 1 var:kehillah_spark_{s}_r1 ?= 0 OR = {{ {reads.replace('$S$', s)} }} }} }} }}")
     out.append("kehillah_spark_patron_would_finish_any_trigger = { OR = { " + " ".join(f"kehillah_spark_patron_would_finish_{s}_trigger = yes" for s in SLOTS) + " } }")
-    out.append("# The ledger's authored slots recycle yearly; one is free.")
-    out.append("kehillah_spark_ledger_slot_free_trigger = { OR = { " + " ".join(
-        f"NOT = {{ has_global_variable = kehillah_wk_{k}_written }}" for k in AUTHORED) + " } }")
     out.append("# A historical work still unwritten, open to the reader's rite, tongue and country.")
     for key in HIST_NICHE:
         gates = " ".join(g for g in (niche_rite(key), niche_home(key)) if g)
@@ -1026,7 +1023,7 @@ def effects() -> str:
     out += [f"\tif = {{ limit = {{ has_variable = kehillah_title_{v} }} add_to_global_variable_list = {{ name = kehillah_titles_used target = var:kehillah_title_{v} }} }}" for v in ("pattern", "phrase")]
     out += ["}", "# Scope: the author. Gives his latest book its title: STYLE 1 by its author, 2 a pattern, 3 a",
             "# phrase, 4 glosses on the book it follows.", "kehillah_title_give_effect = {"]
-    out += chain([(f"var:kehillah_sefer_my_latest_work ?= flag:{k}", [f"kehillah_title_give_slot_effect = {{ SLOT = {k} STYLE = $STYLE$ }}"]) for k in AUTHORED]) + ["}"]
+    out += chain([(f"var:kehillah_sefer_my_latest_work ?= flag:{k}", [f"kehillah_title_give_slot_effect = {{ SLOT = {k} STYLE = $STYLE$ }}", "kehillah_book_name_effect = yes"]) for k in AUTHORED]) + ["}"]
     out += ["kehillah_title_give_slot_effect = {", "\tset_global_variable = { name = kehillah_wk_$SLOT$_style value = $STYLE$ }",
             "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }",
             "\telse_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }",
@@ -1488,6 +1485,8 @@ types KehillahSparkCards
 							text = "kehillah_spark_write_button"
 							enabled = "[{button('write')}.IsValid( {root} )]"
 							onclick = "[{button('write')}.Execute( {root} )]"
+							onclick = "[GetVariableSystem.Clear( 'kehillah_learning_open' )]" ### its event would lie behind these
+							onclick = "[GetVariableSystem.Clear( 'kehillah_sefarim_ledger_open' )]"
 							tooltip = "[{button('write')}.BuildTooltip( {root} )]"
 							glow = {{
 								visible = "[EqualTo_CFixedPoint( {V('left')}.GetValue, '(CFixedPoint)0' )]"

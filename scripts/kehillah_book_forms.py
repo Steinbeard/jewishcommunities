@@ -483,7 +483,7 @@ def write_card_lines(root, order, methods, short_name, family_of, family_name, c
                        f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} add = 1 }}",
                        f"\telse_if = {{ limit = {{ kehillah_reading_shelf_aid_trigger = {{ WORK = {key} }} }} add = 2 }}", "}"]
         else:
-            values += [f"kehillah_book_read_state_{key} = {{ value = 0 }}"]
+            values += [f"kehillah_book_read_state_{key} = {{ value = 0 if = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{key} }} }} add = 1 }} }}"]
         body = "\\n".join(lines)
         loc += [f' kehillah_book_gives_{key}:0 "{body}"',
                 f' kehillah_book_reward_icons_{key}:0 "{" ".join("@" + i + "!" for i in reward_icons(key) + [i for i in dict.fromkeys(step_icons(key, tracks.get(key, ()))) if is_target(key) and i not in reward_icons(key)])}"']

@@ -1,0 +1,126 @@
+﻿# Books written in play (docs/implementation/2026-12-24-books-as-objects.md): each is a title that
+# nobody holds. Its facts are its own variables (kehillah_bk_author, _year, _genre ...); a rite's or a
+# reader's facts about it are maps kept by the rite or the reader, with the book as the key.
+
+# Scope: the author, with his finished book's shape still on him.
+kehillah_book_create_effect = {
+	hidden_effect = {
+		create_dynamic_title = {
+			type = title_type_kehillah_sefer
+			tier = county
+			name = KEHILLAH_BOOK_TITLE_NEW
+			save_scope_as = kehillah_book_new
+		}
+	}
+	scope:kehillah_book_new = { save_temporary_scope_as = kehillah_bk }
+	add_to_global_variable_list = { name = kehillah_books target = scope:kehillah_bk }
+	kehillah_sefer_write_authored_work_book_effect = yes
+	kehillah_book_name_effect = yes
+}
+
+# Names scope:kehillah_bk from its facts. The name is written down once, as a scribe would; it does
+# not follow later changes.
+kehillah_book_name_effect = {
+	set_global_variable = { name = kehillah_bk_naming value = scope:kehillah_bk }
+	scope:kehillah_bk = {
+		if = {
+			limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_place }
+			set_title_name = KEHILLAH_BOOK_TITLE_1
+		}
+		else_if = { limit = { var:kehillah_bk_style ?= 1 } set_title_name = KEHILLAH_BOOK_TITLE_1B }
+		else_if = { limit = { var:kehillah_bk_style ?= 2 } set_title_name = KEHILLAH_BOOK_TITLE_2 }
+		else_if = { limit = { var:kehillah_bk_style ?= 3 } set_title_name = KEHILLAH_BOOK_TITLE_3 }
+		else_if = {
+			limit = { var:kehillah_bk_style ?= 4 kehillah_is_book_trigger = { BOOK = var:kehillah_bk_on } }
+			set_title_name = KEHILLAH_BOOK_TITLE_4B
+		}
+		else_if = { limit = { var:kehillah_bk_style ?= 4 } set_title_name = KEHILLAH_BOOK_TITLE_4 }
+		else = { set_title_name = KEHILLAH_BOOK_TITLE_0 }
+	}
+	remove_global_variable = kehillah_bk_naming
+}
+
+# Scope: none (yearly). A book is forgotten when no library has it, nobody holds it to ransom and
+# nobody living has mastered it. Its title stays, so that old records can still name it.
+kehillah_books_forget_effect = {
+	every_in_global_list = {
+		variable = kehillah_books
+		save_temporary_scope_as = kehillah_bk
+		if = {
+			limit = {
+				NOT = { exists = var:kehillah_bk_manuscript }
+				kehillah_lib_copies_- < 1
+				NOT = { is_target_in_global_variable_list = { name = kehillah_ransom_pool target = this } }
+				NOT = {
+					any_in_global_list = {
+						variable = kehillah_sefer_masters
+						is_alive = yes
+						is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_bk }
+					}
+				}
+			}
+			add_to_temporary_list = kehillah_books_gone
+		}
+	}
+	every_in_list = {
+		list = kehillah_books_gone
+		save_temporary_scope_as = kehillah_bk
+		set_variable = { name = kehillah_bk_lost value = current_year }
+		remove_list_global_variable = { name = kehillah_books target = this }
+		religion:judaism_religion = {
+			every_faith = {
+				every_faith_rite = {
+					remove_from_variable_map = { name = kehillah_standing key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_reception key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_ceiling key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_low_years key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_touched key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_recent key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_recent_year key = scope:kehillah_bk }
+					remove_from_variable_map = { name = kehillah_anathema key = scope:kehillah_bk }
+				}
+			}
+		}
+	}
+}
+
+# Player scope, the end of kehillah_ledger_card_refresh_effect. The Ledger's card links a book written
+# in play to the work it was written on, and a work to the books written on it.
+kehillah_ledger_card_books_effect = {
+	if = {
+		limit = {
+			kehillah_is_book_trigger = { BOOK = var:kehillah_ledger_card }
+			var:kehillah_ledger_card = { exists = var:kehillah_bk_on NOT = { var:kehillah_bk_on = flag:none } }
+		}
+		add_to_variable_list = { name = kehillah_ledger_card_on target = var:kehillah_ledger_card.var:kehillah_bk_on }
+		set_variable = kehillah_ledger_card_has_on
+	}
+	every_in_global_list = {
+		variable = kehillah_books
+		save_temporary_scope_as = kehillah_bk
+		prev = {
+			if = {
+				limit = { kehillah_same_work_trigger = { A = scope:kehillah_bk.var:kehillah_bk_on B = var:kehillah_ledger_card } }
+				add_to_variable_list = { name = kehillah_ledger_card_comms target = scope:kehillah_bk }
+				set_variable = kehillah_ledger_card_has_comms
+			}
+		}
+	}
+}
+
+# Reader scope, scope:kehillah_learning_viewer the player: where he mastered each written book, for the
+# Learning window, which cannot read a map.
+kehillah_learning_note_places_effect = {
+	every_in_global_list = {
+		variable = kehillah_books
+		save_temporary_scope_as = kehillah_bk
+		prev = {
+			if = {
+				limit = { kehillah_map_has_trigger = { MAP = kehillah_mastered_at KEY = scope:kehillah_bk } }
+				save_temporary_scope_as = kehillah_note_reader
+				scope:kehillah_bk = { set_variable = { name = kehillah_bk_seen_at value = "scope:kehillah_note_reader.variable_map(kehillah_mastered_at|scope:kehillah_bk)" } }
+			}
+			else = { scope:kehillah_bk = { remove_variable = kehillah_bk_seen_at } }
+		}
+	}
+}

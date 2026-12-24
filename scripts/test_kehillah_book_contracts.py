@@ -242,12 +242,13 @@ class BookContractFinance(unittest.TestCase):
 
     def test_generated_contracts_and_async_identity_guards_are_complete(self):
         import kehillah_book_contracts as generator
+        from kehillah_open_book import other_rules
         from unittest.mock import patch
         written = {}
         with patch.object(generator, 'write', side_effect=lambda path, text: written.update({path: '\n'.join(line.rstrip() for line in text.strip().splitlines()) + '\n'})):
             generator.generate()
         for path, text in written.items():
-            self.assertEqual(read(path), text, path)
+            self.assertEqual(*other_rules(text, read(path), path), path)
         triggers = read('common/scripted_triggers/kehillah_book_contract_triggers.txt')
         guard = body(triggers, 'kehillah_bc_job_callback_current_trigger')
         self.assertIn('var:kehillah_bc_job_library = scope:kehillah_bc_job_event_library', guard)

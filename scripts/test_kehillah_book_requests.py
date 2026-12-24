@@ -7,6 +7,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import kehillah_library_catalog as catalog
+from kehillah_open_book import other_rules
+from kehillah_work_ids import PLACEHOLDER
 from kehillah_employment import span
 
 
@@ -29,15 +31,17 @@ class BookRequests(unittest.TestCase):
             catalog.write_acquisition_gui(order, works)
             catalog.write_missing_foundation_files(order)
         for path, lines in written.items():
-            self.assertEqual(path.read_text(encoding='utf-8-sig').splitlines(), lines, str(path))
+            self.assertEqual(*other_rules('\n'.join(lines), path.read_text(encoding='utf-8-sig'), path), str(path))
         acquired = read('common/scripted_guis/kehillah_library_acquire_work_gui.txt')
         missing = read('common/scripted_effects/kehillah_library_missing_foundation_effects.txt')
         for work in order:
+            if work == PLACEHOLDER:  # any book written in play
+                work = '-'
             with self.subTest(work=work):
                 action = body(acquired, 'kehillah_lib_acquire_' + work)
                 self.assertIn('kehillah_lib_seek_copy_unlocked_trigger = yes', body(action, 'is_shown'))
                 self.assertIn('kehillah_lib_seek_copy_unlocked_trigger = yes', body(action, 'is_valid'))
-                self.assertIn('name = kehillah_lib_missing_foundations target = flag:' + work, missing)
+                self.assertIn('name = kehillah_lib_missing_foundations target = ' + ('scope:kehillah_bk' if work == '-' else 'flag:' + work), missing)
 
     def test_alert_and_library_offer_the_ordinary_route(self):
         alert = read('common/important_actions/kehillah_library_foundation_actions.txt')

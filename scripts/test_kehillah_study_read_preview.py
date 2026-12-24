@@ -15,9 +15,22 @@ class Values:
         try:return float(name)
         except ValueError:return self.body(DEFS[name]) if name in DEFS else name
     def condition(self,nodes):
+        chosen=True
         for key,op,value in nodes:
-            if key=="OR":
+            if key=="trigger_if":
+                chosen=self.condition(next(v for k,_,v in value if k=="limit"))
+                if chosen and not self.condition([n for n in value if n[0]!="limit"]):return False
+            elif key=="trigger_else":
+                if not chosen and not self.condition(value):return False
+            elif key=="always":
+                if value=="no":return False
+            elif key=="OR":
                 if not any(self.condition([n]) for n in value):return False
+            elif key=="AND":
+                if not self.condition(value):return False
+            elif key=="NOT":
+                if self.condition(value):return False
+            elif key=="kehillah_is_book_trigger":return False  # the works here are named ones
             else:
                 a,b=self.scalar(key),self.scalar(value)
                 if op==">=":
@@ -79,12 +92,14 @@ class ReadPreviewTests(unittest.TestCase):
         text=(ROOT/"common/script_values/kehillah_study_option_tooltip_generated_values.txt").read_text(encoding="utf-8-sig")
         defs={k for k,_,_ in parse(tokenize(text))[0]}
         order=json.loads((ROOT/"scripts/kehillah_library_catalog.json").read_text(encoding="utf-8-sig"))["order"]
+        order.remove("work_authored_01")  # a book written in play is looked up by itself, below
         profiles=track_profiles(ROOT,METHODS)
         for group in range(1,5):
             body=text.split(f"\nkehillah_study_option_g{group}_read = {{",1)[1].split("\n}",1)[0]
             used=re.findall(r"flag:(\w+) .*add = (\w+) }",body)
             self.assertEqual([w for w,_ in used],[w for w in order for _ in (["first",*profiles[w]] if w in profiles else [None])])
             self.assertFalse({name for _,name in used}-defs)
+            self.assertIn("kehillah_bind_book_trigger",body)
 
     def test_opening_title_has_a_name_for_every_course(self):
         custom=(ROOT/"common/customizable_localization/kehillah_study_flow_custom_loc.txt").read_text(encoding="utf-8-sig")
