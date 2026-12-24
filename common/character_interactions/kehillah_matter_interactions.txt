@@ -1,0 +1,70 @@
+﻿# =====================================================================
+# BRING A MATTER (spec section 4). A community leader asks the head of his
+# rite to take up a question. The head answers first; then he says what it
+# is (kehillah_sitting.0140).
+# =====================================================================
+kehillah_bring_matter_interaction = {
+	icon = scroll_scales
+	category = interaction_category_religion
+	common_interaction = yes
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_bring_matter_interaction_desc
+	notification_text = kehillah_bring_matter_interaction_notification
+	ai_min_reply_days = 3
+	ai_max_reply_days = 9
+
+	is_shown = {
+		scope:actor = {
+			government_has_flag = government_is_kehillah
+			NOT = { this = scope:recipient }
+			rite ?= { kehillah_is_rite_head_trigger = { HEAD = scope:recipient } }
+		}
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_matter_no_room_tt
+				rite = { kehillah_rite_has_free_matter_trigger = yes }
+			}
+			custom_tooltip = {
+				text = kehillah_matter_nothing_to_ask_tt
+				kehillah_can_raise_question_trigger = yes
+			}
+		}
+	}
+	cooldown = { years = 5 }
+
+	cost = { piety = kehillah_matter_piety_cost }
+
+	on_accept = {
+		scope:actor = {
+			custom_tooltip = kehillah_bring_matter_accepted_tt
+			hidden_effect = {
+				scope:recipient = { save_scope_as = kehillah_mt_judge_of_rite }
+				trigger_event = kehillah_sitting.0140
+			}
+		}
+	}
+	on_decline = {
+		scope:actor = { custom_tooltip = kehillah_bring_matter_declined_tt }
+	}
+
+	auto_accept = no
+	ai_accept = {
+		base = 20
+		opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 1 desc = AI_OPINION_REASON }
+		modifier = {
+			add = 25
+			scope:actor = { kehillah_sheelah_follows_leader_trigger = { LEADER = scope:recipient } }
+			desc = KEHILLAH_STANCE_FOLLOWS
+		}
+		modifier = {
+			add = 10
+			scope:actor = { has_trait = kehillah_rabbi_trait }
+			desc = KEHILLAH_KALLAH_GUEST_RABBI
+		}
+	}
+	ai_will_do = { base = 0 }
+}

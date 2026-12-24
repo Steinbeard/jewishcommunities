@@ -1,11 +1,19 @@
-"""Regression checks at synod scope, save-payload and UI integration boundaries.
+"""Synods, the Sanhedrin's sittings and the matters that wait for them.
 
-These are source checks, not a substitute for the engine probe or a rendered UI test.
+Source checks, not a substitute for the engine or a rendered UI. The spec is
+docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md.
 """
 import re
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from test_kehillah_faith_revision import source, parse, child
 from kehillah_holiday_revision_build import block
+
+ROOT = Path(__file__).resolve().parents[1]
+EFFECTS = 'common/scripted_effects/'
+TRIGGERS = 'common/scripted_triggers/'
 
 
 def walk(tree):
@@ -15,17 +23,124 @@ def walk(tree):
             yield from walk(value)
 
 
-class SynodConsolidation(unittest.TestCase):
-    def test_small_agenda_cannot_reach_retired_menus(self):
-        text = source('events/kehillah_synod_events.txt')
-        agenda = child(parse(block(text, 'kehillah_synod.0100')), 'kehillah_synod.0100')
-        options = [value for key, _, value in agenda if key == 'option']
-        self.assertEqual(len(options), 4)  # three kinds and the free exit
-        self.assertEqual({v for key, _, v in walk(agenda) if key == 'trigger_event'},
-                         {'kehillah_reform.0001', 'kehillah_synod.0109', 'kehillah_synod.0110'})
-        # The retired pages were redirect stubs until 2026-12-22, then removed.
-        for number in ('0105', '0106', '0107', '0108'):
-            self.assertNotIn('kehillah_synod.' + number, text)
+def event(name):
+    return child(parse(block(source('events/kehillah_sitting_events.txt'), name)), name)
+
+
+def keys(tree):
+    return {k for k, _, _ in walk(tree)}
+
+
+class Sittings(unittest.TestCase):
+    def test_generated_files_match_their_generators(self):
+        run = subprocess.run([sys.executable, 'scripts/kehillah_synod_build.py', '--check'], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_the_bet_din_is_a_court_again(self):
+        for path in ('common/activities/activity_types/kehillah_bet_din_conference.txt', TRIGGERS + 'kehillah_bet_din_ai_triggers.txt',
+                     EFFECTS + 'kehillah_bet_din_ai_effects.txt'):
+            code = re.sub('#.*', '', source(path))
+            self.assertNotIn('synod_intent', code, path)
+            self.assertNotIn('sanhedrin_intent', code, path)
+        self.assertFalse((ROOT / 'common/activities/intents/kehillah_synod_intents.txt').exists())
+
+    def test_two_activities_share_one_course(self):
+        for kind in ('synod', 'sanhedrin'):
+            name = 'activity_kehillah_' + kind
+            act = child(parse(block(source(f'common/activities/activity_types/kehillah_{kind}.txt'), name)), name)
+            phases = child(act, 'phases')
+            self.assertEqual([k for k, _, _ in phases], ['phase_kehillah_sitting_' + p for p in ('opening', 'first_debate', 'second_debate', 'ruling')])
+            for _, _, phase in phases:
+                # on_phase_active runs once for each guest; only the host acts.
+                only = child(child(phase, 'on_phase_active'), 'if')
+                self.assertIn(('this', '=', 'scope:host'), child(only, 'limit'))
+                self.assertEqual([k for k, _, _ in child(phase, 'on_phase_active')], ['if'])
+            subsets = block(source(f'common/activities/activity_types/kehillah_{kind}.txt'), name)
+            subsets = subsets[subsets.index('guest_subsets = {'):]
+            self.assertEqual(subsets[:subsets.index('}')].split()[3:], ['kehillah_for', 'kehillah_undecided', 'kehillah_against'])
+
+    def test_the_agenda_offers_waiting_matters_first_and_always_a_way_out(self):
+        agenda = event('kehillah_sitting.0100')
+        options = [v for k, _, v in agenda if k == 'option']
+        self.assertEqual(len(options), 7)  # three matters, three kinds, calling it off
+        self.assertEqual({v for k, _, v in walk(agenda) if k == 'trigger_event'},
+                         {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110'})
+        self.assertNotIn('trigger', [k for k, _, _ in options[-1]])
+
+    def test_every_step_ends_when_it_is_answered(self):
+        for number in ('0120', '0121', '0122', '0123'):
+            for option in (v for k, _, v in event('kehillah_sitting.' + number) if k == 'option'):
+                self.assertIn('kehillah_sitting_next_effect', keys(option), number)
+
+    def test_the_ruling_takes_effect_before_it_is_shown(self):
+        ruling = event('kehillah_sitting.0123')
+        self.assertIn('kehillah_sitting_rule_effect', keys(child(ruling, 'immediate')))
+        self.assertNotIn('kehillah_sitting_rule_effect', keys(child(ruling, 'option')))
+        self.assertIn('kehillah_sitting_rollcall_tt_effect', keys(child(ruling, 'option')))
+
+    def test_a_tenet_is_removed_only_when_the_new_one_can_be_taken(self):
+        apply = block(source(EFFECTS + 'kehillah_motion_effects.txt'), 'kehillah_motion_apply_to_rite_effect')
+        first = child(child(parse(apply), 'kehillah_motion_apply_to_rite_effect'), 'if')
+        self.assertIn(('kehillah_motion_rite_can_take_trigger', '=', 'yes'), child(first, 'limit'))
+        self.assertEqual(apply.count('remove_rite_tenet'), 1)
+        self.assertIn('kehillah_reform_pair_valid_trigger', block(source(TRIGGERS + 'kehillah_motion_triggers.txt'), 'kehillah_motion_rite_can_take_trigger'))
+
+    def test_the_whole_choice_reaches_the_motion(self):
+        put = block(source(EFFECTS + 'kehillah_reform_effects.txt'), 'kehillah_reform_put_motion_effect')
+        for name in ('kind', 'subject', 'controversy', 'action', 'drop', 'bringer'):
+            self.assertIn('name = kehillah_mo_' + name, put)
+        for action in ('permit', 'forbid', 'lift', 'core'):
+            self.assertIn('value = flag:' + action, put)
+
+    def test_what_binds_the_whole_faith_takes_two_thirds(self):
+        carried = block(source(TRIGGERS + 'kehillah_motion_triggers.txt'), 'kehillah_sitting_carried_trigger')
+        self.assertIn('multiply = 2', carried)
+        self.assertIn('var:kehillah_votes_for > var:kehillah_votes_against', carried)
+
+    def test_a_delegate_has_one_side_and_one_vote(self):
+        text = source(EFFECTS + 'kehillah_motion_effects.txt')
+        join = block(text, 'kehillah_sitting_join_side_effect')
+        for side in ('for', 'against', 'undecided'):
+            self.assertIn(f'kehillah_sitting_leave_side_effect = {{ SIDE = {side} }}', join)
+        self.assertLess(join.rindex('kehillah_sitting_leave_side_effect'), join.index('add_to_guest_subset'))
+        self.assertEqual(block(text, 'kehillah_sitting_vote_effect').count('kehillah_sitting_cast_effect'), 4)
+
+    def test_the_rest_belongs_to_the_rite(self):
+        text = source(TRIGGERS + 'kehillah_motion_triggers.txt')
+        self.assertIn('rite ?= { NOT = { has_variable = kehillah_rite_ruling_rest } }', block(text, 'kehillah_rite_rested_trigger'))
+        self.assertIn('kehillah_scholarly_rite_head_can_convene_trigger = yes', block(text, 'kehillah_synod_can_host_trigger'))
+
+    def test_a_leader_is_banned_by_a_gathering_a_gaon_the_head_or_the_nasi(self):
+        ban = block(source('common/character_interactions/kehillah_cherem_interactions.txt'), 'kehillah_pronounce_cherem_interaction')
+        self.assertIn('limit = { kehillah_cherem_protected_leader_trigger = yes }', ban)
+        self.assertIn('kehillah_shares_rite_trigger', block(source(TRIGGERS + 'kehillah_cherem_triggers.txt'), 'kehillah_synod_herem_target_trigger'))
+
+    def test_the_sanhedrins_doctrines_reach_every_rite_and_leave_every_rite(self):
+        effect = block(source(EFFECTS + 'kehillah_sanhedrin_effects.txt'), 'kehillah_sanhedrin_set_rite_doctrines_effect')
+        self.assertIn('every_faith_rite', effect)
+        self.assertNotIn('rite:', effect)
+
+    def test_practice_is_bounded(self):
+        for number in ('0109', '0141'):
+            page = event('kehillah_sitting.' + number)
+            self.assertEqual(sum(k == 'option' for k, _, _ in page), 6)
+
+    def test_every_text_exists_and_no_text_is_left_over(self):
+        text = source('localization/english/kehillah_sitting_l_english.yml')
+        have = set(re.findall(r'(?m)^ ([\w.]+):0', text))
+        code = source('events/kehillah_sitting_events.txt')
+        asked = set(re.findall(r'(?:title|desc|name|text|opening|custom_tooltip) = (kehillah_(?:sitting|matter|motion_text)[\w.]*)', code))
+        self.assertEqual(asked - have, set())
+        everything = code + ''.join(source(p.relative_to(ROOT).as_posix()) for d in ('common', 'gui') for p in (ROOT / d).rglob('kehillah_*')
+                                    if p.suffix in ('.txt', '.gui') and re.search('sitting|matter|motion|synod|sanhedrin|reform', p.name))
+        lost = {k for k in have if k.startswith(('kehillah_', 'KEHILLAH_')) and not re.search(r'(?<![\w.])' + re.escape(k) + r'(?![\w.])', everything)
+                and not k.endswith(('_desc', '_notification'))}
+        self.assertEqual({k for k in lost if not re.match(r'kehillah_matter_[123]_|kehillah_sitting_swing_|KEHILLAH_SIDE', k)}, set())
+
+    def test_no_odds_or_numbers_in_the_story(self):
+        text = source('localization/english/kehillah_sitting_l_english.yml')
+        for key, value in re.findall(r'(?m)^ (kehillah_sitting\.\d{4}[\w.]*):0 "(.*)"', text):
+            self.assertNotRegex(value, r'\d|%|takkanah', key)
 
     def test_picker_is_native_known_data_and_has_bounded_pages(self):
         text = source('common/scripted_effects/kehillah_reform_effects.txt')
@@ -49,50 +164,10 @@ class SynodConsolidation(unittest.TestCase):
         core = block(text, 'kehillah_reform_can_core_trigger')
         self.assertNotIn('kehillah_is_sanhedrin_head_trigger', core)
         self.assertIn('knows_tenet = $TENET$', core)
+        core += block(text, 'kehillah_reform_rite_could_core_trigger')
         self.assertIn('rite_can_choose_tenet', core)
         self.assertIn('kehillah_temple_service_available_trigger', core)
         self.assertIn('has_character_flag = kehillah_prophetic_calling', core)
-
-    def test_complete_payload_survives_activity_teardown(self):
-        put = block(source('common/scripted_effects/kehillah_reform_effects.txt'), 'kehillah_reform_put_motion_effect')
-        close = block(source('common/scripted_effects/kehillah_synod_effects.txt'), 'kehillah_synod_prepare_closing_ruling_effect')
-        for name in ('topic', 'rite', 'action', 'replacement'):
-            self.assertIn('name = kehillah_reform_' + name, put)
-            self.assertIn('scope:activity.var:kehillah_reform_' + name, close)
-        self.assertNotIn('involved_activity', close)
-        ruling = block(source('events/kehillah_synod_events.txt'), 'kehillah_synod.0103')
-        self.assertNotIn('exists = involved_activity', ruling)
-
-    def test_stale_core_vote_cannot_remove_a_tenet(self):
-        effect = block(source('common/scripted_effects/kehillah_reform_effects.txt'), 'kehillah_reform_enact_effect')
-        data = child(parse(effect), 'kehillah_reform_enact_effect')
-        branch = child(data, 'if')
-        self.assertIn(('kehillah_reform_choice_valid_trigger', '=', 'yes'), child(branch, 'limit'))
-        self.assertNotIn('remove_rite_tenet', {k for k, _, _ in walk(child(data, 'else'))})
-        trigger = block(source('common/scripted_triggers/kehillah_reform_triggers.txt'), 'kehillah_reform_choice_valid_trigger')
-        self.assertIn('rite ?= var:kehillah_reform_rite', trigger)
-        self.assertIn('kehillah_reform_pair_valid_trigger', trigger)
-        # Macro parameters must remain tenet objects after entering rite/tenet scopes.
-        self.assertIn('NEW = scope:kehillah_reform_chosen_topic DROP = scope:kehillah_reform_chosen_drop', trigger)
-        for action in ('core', 'permit', 'ban', 'lift'):
-            chosen = block(source('common/scripted_triggers/kehillah_reform_triggers.txt'), f'kehillah_reform_chosen_can_{action}_trigger')
-            self.assertIn('TENET = scope:kehillah_reform_chosen_topic', chosen)
-            self.assertNotIn('TENET = var:', chosen)
-
-    def test_practice_is_bounded_and_agenda_omits_head_appointment(self):
-        text = source('events/kehillah_synod_events.txt')
-        practice_tree = child(parse(block(text, 'kehillah_synod.0109')), 'kehillah_synod.0109')
-        # Three rows, two on Guarded Study (2026-12-21), and the way back.
-        self.assertEqual(sum(k == 'option' for k, _, _ in practice_tree), 6)
-        self.assertNotIn('kehillah_synod.0108', block(text, 'kehillah_synod.0110'))
-        self.assertNotIn('MOTION = flag:head_of_rite', text)
-        triggers = source('common/scripted_triggers/kehillah_synod_triggers.txt')
-        self.assertNotIn('headship_open', block(triggers, 'kehillah_synod_has_open_takkanah_trigger'))
-        practice = block(text, 'kehillah_synod.0109')
-        self.assertNotIn('doctrine_divorce_approval', practice)
-        self.assertNotIn('doctrine_funeral_', practice)
-        self.assertIn('name = kehillah_synod_proposal_rite', practice)
-        self.assertIn('name = kehillah_synod_previous_doctrine', practice)
 
     def test_native_names_replace_stale_literal_tenet_labels(self):
         text = source('localization/english/kehillah_reform_l_english.yml')
@@ -101,40 +176,6 @@ class SynodConsolidation(unittest.TestCase):
             self.assertIn(f'kehillah_reform_drop_{i}.GetName( ROOT.Char.GetRite )', text)
         self.assertNotIn('$EFFECT_LIST_BULLET$', text)
         self.assertNotIn('active debate', text.lower())
-
-    def test_each_delegate_vote_is_named_and_recorded_once(self):
-        effects = source('common/scripted_effects/kehillah_synod_vote_effects.txt')
-        record = block(effects, 'kehillah_synod_record_vote_effect')
-        self.assertIn('name = kehillah_synod_voted target = root', record)
-        self.assertIn('name = kehillah_synod_voted_$SIDE$ target = scope:kehillah_synod_voter', record)
-        self.assertIn('key = kehillah_synod_vote_$SIDE$_log', record)
-        self.assertIn('show_in_conclusion = yes', record)
-        self.assertIn('left_icon = scope:kehillah_synod_voter', record)
-        vote = block(source('events/kehillah_synod_events.txt'), 'kehillah_synod.0102')
-        self.assertEqual(vote.count('kehillah_synod_record_vote_effect'), 2)
-        self.assertNotIn('change_variable = { name = kehillah_synod_votes_', vote)
-
-    def test_resolution_applies_before_display_and_acknowledgement_does_not_grant(self):
-        event = child(parse(block(source('events/kehillah_synod_events.txt'), 'kehillah_synod.0103')), 'kehillah_synod.0103')
-        self.assertIn('kehillah_synod_enact_takkanah_effect', {k for k, _, _ in walk(child(event, 'immediate'))})
-        self.assertNotIn('kehillah_synod_enact_takkanah_effect', {k for k, _, _ in walk(child(event, 'option'))})
-        self.assertIn('kehillah_synod_rollcall_tooltip_effect', {k for k, _, _ in walk(child(event, 'option'))})
-        effects = source('common/scripted_effects/kehillah_synod_effects.txt')
-        head = effects[effects.index('limit = { scope:kehillah_synod_takkanah = flag:head_of_rite }'):]
-        head = head[:head.index('# 2026-11-25 dynamic agenda: common undertakings')]
-        self.assertIn('kehillah_synod_head_lapsed_tt', head)
-        self.assertNotIn('kehillah_gaonate_grant_effect', head)
-
-    def test_player_and_ai_synod_gate_use_the_same_scholarly_office(self):
-        gate = 'kehillah_scholarly_rite_head_can_convene_trigger'
-        for path, key in (
-            ('common/activities/intents/kehillah_synod_intents.txt', 'kehillah_bet_din_synod_intent'),
-            ('common/scripted_triggers/kehillah_bet_din_ai_triggers.txt', 'kehillah_bet_din_synod_intent_valid_trigger'),
-        ):
-            self.assertIn(gate, block(source(path), key))
-        actual = block(source('common/scripted_triggers/kehillah_synod_triggers.txt'), gate)
-        self.assertIn('kehillah_has_scholarly_rite_leadership_trigger = yes', actual)
-        self.assertIn('kehillah_is_rite_head_trigger', actual)
 
     def test_geonic_vacancy_is_filled_from_eligible_same_rite_seats(self):
         effects = source('common/scripted_effects/kehillah_rite_head_effects.txt')
@@ -166,16 +207,6 @@ class SynodConsolidation(unittest.TestCase):
         for state in ('geonic', 'personal', 'vacant', 'managed'):
             self.assertIn(f"GetScriptedGui( 'kehillah_faith_{state}_rite_head' ).IsShown( "
                           "GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'rite', Rite.MakeScope ).End )", gui)
-
-    def test_rollcall_survives_activity_teardown_with_uncast_separate(self):
-        close = block(source('common/scripted_effects/kehillah_synod_effects.txt'), 'kehillah_synod_prepare_closing_ruling_effect')
-        for side in ('for', 'against', 'uncast'):
-            self.assertIn('name = kehillah_synod_result_' + side, close)
-            self.assertIn('name = kehillah_synod_roll_' + side, close)
-        self.assertIn('variable = kehillah_synod_electorate', close)
-        loc = source('localization/english/kehillah_synod_votes_l_english.yml')
-        self.assertIn('kehillah_synod_result_head_retired', loc)
-        self.assertIn('Not cast:', loc)
 
 
 if __name__ == '__main__':

@@ -653,11 +653,12 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
 [The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 
-**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): SPEC WRITTEN, build approved by Daniel, not started.**
-The Synod becomes its own activity with visible sides; the Kallah and the Mount of Olives gain a ruling that
-communities follow or refuse; the Sanhedrin becomes a staged goal. [Spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
-- **Waits for** the rest of the pillar redesign and Kehillah contracts. Don't start it earlier.
-- **Daniel:** the ten choices in its section 13 are open to change until their stage starts.
+**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILDING. Stages 1 and 2 BUILT, NOT live-tested.**
+The Synod and the Sanhedrin's session are activities of their own, with visible sides, two debates and matters that wait.
+[The build note](docs/implementation/2026-12-24-synods-and-the-sanhedrin.md), [the spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
+- **Play** the thirteen checks in the build note, and run its probes. The AI handover has never been seen to finish.
+- **Left:** 3 the canon, 4 the Gaon's rulings, 5 the court and the rites, 6 the road to the Sanhedrin.
+- **Daniel:** the ten choices in the spec's section 13, and three more in the build note.
 
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).

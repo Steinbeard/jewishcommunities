@@ -88,10 +88,8 @@ kehillah_sefer_v2_debug.1 = {
 		# on the rite (tenet number as in kehillah_library_catalog.py's TENET_INDEX).
 		rite ?= {
 			if = {
-				limit = { has_variable = kehillah_reform_pending_tenet }
-				if = { limit = { var:kehillah_reform_pending_action ?= flag:core } debug_log = "kehillah_sefer_v2_debug.1 REFORM pending on your rite: raise to core" }
-				else = { debug_log = "kehillah_sefer_v2_debug.1 REFORM pending on your rite: ban" }
-				if = { limit = { var:kehillah_reform_pending_tenet = 5 } debug_log = "kehillah_sefer_v2_debug.1 REFORM tenet is Pesak (5)" }
+				limit = { kehillah_rite_has_matter_trigger = yes }
+				debug_log = "kehillah_sefer_v2_debug.1 a matter waits before your rite (kehillah_sitting_debug.1 names it)"
 			}
 			else = { debug_log = "kehillah_sefer_v2_debug.1 REFORM nothing pending on your rite" }
 		}
@@ -239,21 +237,25 @@ kehillah_sefer_v2_debug.8 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		set_variable = { name = kehillah_reform_tenet value = 3 }
-		set_variable = { name = kehillah_reform_action value = flag:core }
-		if = {
-			limit = { rite ?= { rite_has_tenet = tenet_legalism } }
-			set_variable = { name = kehillah_reform_replace value = 13 }
+		rite ?= {
+			random_rite_tenet = {
+				limit = {
+					save_temporary_scope_as = kehillah_debug_drop
+					prev = { kehillah_reform_pair_valid_trigger = { NEW = tenet:tenet_kehillah_hokhmah DROP = scope:kehillah_debug_drop } }
+				}
+				save_scope_as = kehillah_debug_dropped
+			}
+			if = {
+				limit = { exists = scope:kehillah_debug_dropped }
+				remove_rite_tenet = scope:kehillah_debug_dropped
+				add_rite_tenet = tenet:tenet_kehillah_hokhmah
+				kehillah_standing_refresh_ceilings_rite_effect = yes
+			}
 		}
-		else = {
-			set_variable = { name = kehillah_reform_replace value = 14 }
-		}
-		kehillah_reform_enact_effect = yes
 		if = { limit = { rite ?= { rite_has_tenet = tenet_kehillah_hokhmah } } debug_log = "kehillah_sefer_v2_debug.8 HOKHMAH is now core" }
 		else = { debug_log = "kehillah_sefer_v2_debug.8 HOKHMAH NOT core" }
 		debug_log = "kehillah_sefer_v2_debug WORK work_emunot_vedeot (ceiling should now allow Venerated)"
 		kehillah_sefer_debug_log_tier_effect = { KEY = work_emunot_vedeot }
-		kehillah_reform_clear_choice_effect = yes
 	}
 }
 

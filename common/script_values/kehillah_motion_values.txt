@@ -1,0 +1,142 @@
+﻿# =====================================================================
+# WHO IS FOR IT, WHO IS AGAINST IT (spec 5.3 and 7). Every number a
+# delegate's hover shows is here. Scope: the delegate, unless a comment
+# says otherwise; scope:kehillah_motion is what he is asked about.
+# =====================================================================
+kehillah_matter_years = 10
+kehillah_rite_ruling_rest_years = 10
+kehillah_rite_put_off_years = 3
+kehillah_sanhedrin_ruling_rest_years = 5
+kehillah_synod_ai_yearly_chance = 35
+kehillah_matter_ai_yearly_chance = 2
+kehillah_matter_piety_cost = 100
+
+# The lines between Against, Undecided and For.
+kehillah_side_for_line = 20
+kehillah_side_against_line = -20
+
+kehillah_stance_tenet = 40
+kehillah_stance_follows = 30
+kehillah_stance_relation = 40
+
+# What he thinks of the question itself.
+kehillah_motion_stance_value = {
+	value = 0
+	if = {
+		limit = { kehillah_motion_favors_tenet_trigger = yes }
+		add = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_TENET_FOR }
+	}
+	else_if = {
+		limit = { kehillah_motion_opposes_tenet_trigger = yes }
+		subtract = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_TENET_AGAINST }
+	}
+	if = {
+		limit = { kehillah_motion_favors_practice_trigger = yes }
+		add = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_PRACTICE_FOR }
+	}
+	else_if = {
+		limit = { kehillah_motion_opposes_practice_trigger = yes }
+		subtract = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_PRACTICE_AGAINST }
+	}
+	if = {
+		limit = {
+			kehillah_motion_is_trigger = { KIND = ban }
+			scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+		}
+		if = {
+			limit = { has_relation_rival = scope:kehillah_motion.var:kehillah_mo_subject }
+			add = { value = kehillah_stance_relation desc = KEHILLAH_STANCE_RIVAL }
+		}
+		else_if = {
+			limit = { has_relation_friend = scope:kehillah_motion.var:kehillah_mo_subject }
+			subtract = { value = kehillah_stance_relation desc = KEHILLAH_STANCE_FRIEND }
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_motion
+			scope:kehillah_motion = { has_variable = kehillah_mo_controversy }
+		}
+		subtract = { value = scope:kehillah_motion.var:kehillah_mo_controversy desc = KEHILLAH_STANCE_CONTROVERSY }
+	}
+}
+
+# His opinion of the one who put it, within thirty either way.
+kehillah_motion_opinion_value = {
+	value = 0
+	if = {
+		limit = {
+			exists = scope:kehillah_motion
+			scope:kehillah_motion = { has_variable = kehillah_mo_by }
+			NOT = { this = scope:kehillah_motion.var:kehillah_mo_by }
+		}
+		add = "opinion(scope:kehillah_motion.var:kehillah_mo_by)"
+	}
+	min = -30
+	max = 30
+}
+
+# At a sitting: the whole of it.
+kehillah_synod_score_value = {
+	value = 0
+	add = { value = kehillah_motion_opinion_value desc = KEHILLAH_STANCE_OPINION }
+	add = kehillah_motion_stance_value
+	if = {
+		limit = {
+			exists = scope:kehillah_motion
+			scope:kehillah_motion = { has_variable = kehillah_mo_by }
+			kehillah_sheelah_follows_leader_trigger = { LEADER = scope:kehillah_motion.var:kehillah_mo_by }
+		}
+		add = { value = kehillah_stance_follows desc = KEHILLAH_STANCE_FOLLOWS }
+	}
+	if = {
+		limit = { has_variable = kehillah_mo_moved }
+		add = { value = var:kehillah_mo_moved desc = KEHILLAH_STANCE_DEBATE }
+	}
+}
+kehillah_synod_score_against_value = {
+	value = kehillah_synod_score_value
+	multiply = -1
+}
+
+# How famous a leader's community is, 0 to 4 (three pillars spec, 6.1).
+kehillah_fame_steps_value = {
+	value = 0
+	if = {
+		limit = { government_has_flag = government_is_kehillah }
+		if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_strained_threshold } } add = 1 }
+		if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } add = 1 }
+		if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold } } add = 1 }
+		if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_legendary_threshold } } add = 1 }
+	}
+}
+# The chance that an undecided delegate votes For: even, and ten for each
+# step of fame between the two who lead the sides. Scope: the delegate; needs
+# scope:kehillah_motion, the sitting.
+kehillah_synod_lean_value = {
+	add = { value = 50 desc = KEHILLAH_LEAN_EVEN }
+	if = {
+		limit = { exists = scope:kehillah_motion exists = scope:kehillah_motion.activity_host }
+		add = { value = scope:kehillah_motion.activity_host.kehillah_fame_steps_value multiply = 10 desc = KEHILLAH_LEAN_HOST }
+	}
+	if = {
+		limit = { exists = scope:kehillah_motion scope:kehillah_motion = { has_variable = kehillah_sitting_opponent } }
+		subtract = { value = scope:kehillah_motion.var:kehillah_sitting_opponent.kehillah_fame_steps_value multiply = 10 desc = KEHILLAH_LEAN_OPPONENT }
+	}
+	min = 10
+	max = 90
+}
+
+# How far a rite's taking up a tenet breaks with what is received. Scope:
+# the one who puts it; scope:kehillah_mo_tenet is the tenet.
+kehillah_belief_controversy_value = {
+	value = 15
+	if = {
+		limit = { exists = faith.main_rite faith.main_rite = { rite_has_tenet = scope:kehillah_mo_tenet } }
+		value = 5
+	}
+	if = {
+		limit = { exists = rite exists = faith.main_rite rite = { this = prev.faith.main_rite } }
+		add = kehillah_synod_controversy_main_rite_add
+	}
+}

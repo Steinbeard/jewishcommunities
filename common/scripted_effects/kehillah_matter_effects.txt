@@ -1,0 +1,203 @@
+﻿# =====================================================================
+# MATTERS: questions that wait for a ruling (spec section 4). What the
+# variables mean is at the top of
+# common/scripted_triggers/kehillah_motion_triggers.txt.
+# =====================================================================
+
+# Scope: a rite. A question comes before it. KIND: belief, practice or ban.
+# Needs scope:kehillah_mt_subject; reads scope:kehillah_mt_drop,
+# scope:kehillah_mt_by and scope:kehillah_mt_weight when they are there.
+# Nothing happens when it waits already, or when three do.
+kehillah_matter_bring_effect = {
+	if = {
+		limit = {
+			kehillah_rite_has_free_matter_trigger = yes
+			NOT = { kehillah_rite_has_this_matter_trigger = { KIND = $KIND$ SUBJECT = scope:kehillah_mt_subject } }
+		}
+		if = {
+			limit = { NOT = { has_variable = kehillah_mt_kind_1 } }
+			kehillah_matter_fill_effect = { N = 1 KIND = $KIND$ }
+		}
+		else_if = {
+			limit = { NOT = { has_variable = kehillah_mt_kind_2 } }
+			kehillah_matter_fill_effect = { N = 2 KIND = $KIND$ }
+		}
+		else = { kehillah_matter_fill_effect = { N = 3 KIND = $KIND$ } }
+		debug_log = "KEHILLAH_MATTER: a $KIND$ question waits"
+	}
+}
+kehillah_matter_fill_effect = {
+	kehillah_matter_clear_effect = { N = $N$ }
+	set_variable = { name = kehillah_mt_kind_$N$ value = flag:$KIND$ years = kehillah_matter_years }
+	set_variable = { name = kehillah_mt_subject_$N$ value = scope:kehillah_mt_subject years = kehillah_matter_years }
+	if = {
+		limit = { exists = scope:kehillah_mt_drop }
+		set_variable = { name = kehillah_mt_drop_$N$ value = scope:kehillah_mt_drop years = kehillah_matter_years }
+	}
+	if = {
+		limit = { exists = scope:kehillah_mt_weight }
+		set_variable = { name = kehillah_mt_weight_$N$ value = scope:kehillah_mt_weight years = kehillah_matter_years }
+	}
+	if = {
+		limit = { exists = scope:kehillah_mt_by }
+		set_variable = { name = kehillah_mt_by_$N$ value = scope:kehillah_mt_by years = kehillah_matter_years }
+	}
+}
+# Scope: a rite.
+kehillah_matter_clear_effect = {
+	if = { limit = { has_variable = kehillah_mt_kind_$N$ } remove_variable = kehillah_mt_kind_$N$ }
+	if = { limit = { has_variable = kehillah_mt_subject_$N$ } remove_variable = kehillah_mt_subject_$N$ }
+	if = { limit = { has_variable = kehillah_mt_drop_$N$ } remove_variable = kehillah_mt_drop_$N$ }
+	if = { limit = { has_variable = kehillah_mt_weight_$N$ } remove_variable = kehillah_mt_weight_$N$ }
+	if = { limit = { has_variable = kehillah_mt_by_$N$ } remove_variable = kehillah_mt_by_$N$ }
+}
+
+# Scope: a character, in an event's immediate. Saves what the matters of his
+# rite are about, for the text: scope:kehillah_mt_person_<n>, _tenet_<n>,
+# _doctrine_<n>, _old_doctrine_<n>, _by_<n>.
+kehillah_matter_save_all_effect = {
+	kehillah_matter_save_effect = { N = 1 }
+	kehillah_matter_save_effect = { N = 2 }
+	kehillah_matter_save_effect = { N = 3 }
+}
+kehillah_matter_save_effect = {
+	if = {
+		limit = { kehillah_matter_open_trigger = { N = $N$ } }
+		if = {
+			limit = { rite.var:kehillah_mt_kind_$N$ = flag:belief }
+			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_tenet_$N$ }
+		}
+		else_if = {
+			limit = { rite.var:kehillah_mt_kind_$N$ = flag:practice }
+			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_doctrine_$N$ }
+			rite.var:kehillah_mt_drop_$N$ = { save_scope_as = kehillah_mt_old_doctrine_$N$ }
+		}
+		else_if = {
+			limit = { rite.var:kehillah_mt_kind_$N$ = flag:ban }
+			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_person_$N$ }
+		}
+		if = {
+			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
+			rite.var:kehillah_mt_by_$N$ = { save_scope_as = kehillah_mt_by_$N$ }
+		}
+	}
+}
+
+# Scope: the one who presides. He takes up the matter in slot N.
+kehillah_matter_take_up_effect = {
+	kehillah_motion_begin_effect = yes
+	if = {
+		limit = { rite.var:kehillah_mt_kind_$N$ = flag:belief }
+		# He still has to say what gives way, when the rite is full.
+		kehillah_reform_clear_choice_effect = yes
+		set_variable = { name = kehillah_reform_topic value = rite.var:kehillah_mt_subject_$N$ }
+		set_variable = { name = kehillah_reform_action value = flag:core }
+		if = {
+			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
+			set_variable = { name = kehillah_mo_pick_bringer value = rite.var:kehillah_mt_by_$N$ days = 90 }
+		}
+		if = {
+			limit = { rite = { pam_rite_is_at_core_tenet_cap_trigger = yes } }
+			trigger_event = kehillah_reform.0003
+		}
+		else = { kehillah_reform_put_motion_effect = yes }
+	}
+	else = {
+		involved_activity = {
+			set_variable = { name = kehillah_mo_kind value = prev.rite.var:kehillah_mt_kind_$N$ }
+			set_variable = { name = kehillah_mo_subject value = prev.rite.var:kehillah_mt_subject_$N$ }
+		}
+		if = {
+			limit = { rite = { has_variable = kehillah_mt_drop_$N$ } }
+			involved_activity = { set_variable = { name = kehillah_mo_drop value = prev.rite.var:kehillah_mt_drop_$N$ } }
+		}
+		if = {
+			limit = { rite = { has_variable = kehillah_mt_weight_$N$ } }
+			involved_activity = { set_variable = { name = kehillah_mo_controversy value = prev.rite.var:kehillah_mt_weight_$N$ } }
+		}
+		if = {
+			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
+			involved_activity = { set_variable = { name = kehillah_mo_bringer value = prev.rite.var:kehillah_mt_by_$N$ } }
+		}
+		kehillah_motion_put_effect = yes
+	}
+}
+
+# Scope: a rite; needs scope:kehillah_motion. The question has been answered:
+# it waits no longer.
+kehillah_matter_settle_effect = {
+	kehillah_matter_settle_slot_effect = { N = 1 }
+	kehillah_matter_settle_slot_effect = { N = 2 }
+	kehillah_matter_settle_slot_effect = { N = 3 }
+}
+kehillah_matter_settle_slot_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_mt_kind_$N$
+			has_variable = kehillah_mt_subject_$N$
+			scope:kehillah_motion = { has_variable = kehillah_mo_kind has_variable = kehillah_mo_subject }
+			var:kehillah_mt_kind_$N$ = scope:kehillah_motion.var:kehillah_mo_kind
+			var:kehillah_mt_subject_$N$ = scope:kehillah_motion.var:kehillah_mo_subject
+		}
+		kehillah_matter_clear_effect = { N = $N$ }
+	}
+}
+
+# Scope: a rite, once a year. A leader deep in Niddui is a question for his
+# rite. A slot whose question died with its subject is emptied.
+kehillah_matter_yearly_effect = {
+	kehillah_matter_forget_dead_effect = { N = 1 }
+	kehillah_matter_forget_dead_effect = { N = 2 }
+	kehillah_matter_forget_dead_effect = { N = 3 }
+	# A question that waited in a save from before 2026-12-24.
+	if = {
+		limit = { has_variable = kehillah_reform_pending_tenet }
+		if = {
+			limit = { var:kehillah_reform_pending_action ?= flag:core }
+			set_variable = { name = kehillah_mt_index value = var:kehillah_reform_pending_tenet days = 30 }
+			kehillah_matter_bring_indexed_effect = yes
+		}
+		remove_variable = kehillah_reform_pending_tenet
+		if = { limit = { has_variable = kehillah_reform_pending_action } remove_variable = kehillah_reform_pending_action }
+	}
+	if = {
+		limit = {
+			kehillah_rite_has_free_matter_trigger = yes
+			kehillah_has_scholarly_rite_leadership_trigger = yes
+			has_variable = kehillah_rite_head_person
+		}
+		var:kehillah_rite_head_person = { save_scope_as = kehillah_mt_head }
+		ordered_in_global_list = {
+			variable = kehillah_cherem_tracked
+			limit = { kehillah_synod_herem_target_trigger = { HOST = scope:kehillah_mt_head } }
+			order_by = "has_trait_xp(kehillah_cherem_trait)"
+			position = 0
+			check_range_bounds = no
+			save_scope_as = kehillah_mt_subject
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_mt_subject
+				NOT = { scope:kehillah_mt_subject = { has_variable = kehillah_ban_refused } }
+			}
+			kehillah_matter_bring_effect = { KIND = ban }
+		}
+		clear_saved_scope = kehillah_mt_subject
+		clear_saved_scope = kehillah_mt_head
+	}
+}
+kehillah_matter_forget_dead_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_mt_kind_$N$
+			has_variable = kehillah_mt_subject_$N$
+			var:kehillah_mt_kind_$N$ = flag:ban
+			var:kehillah_mt_subject_$N$ = { is_alive = no }
+		}
+		kehillah_matter_clear_effect = { N = $N$ }
+	}
+	if = {
+		limit = { has_variable = kehillah_mt_by_$N$ var:kehillah_mt_by_$N$ = { is_alive = no } }
+		remove_variable = kehillah_mt_by_$N$
+	}
+}

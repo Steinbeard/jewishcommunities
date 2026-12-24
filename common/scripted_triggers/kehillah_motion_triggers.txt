@@ -1,0 +1,380 @@
+﻿# =====================================================================
+# MOTIONS AND MATTERS (docs/spec/2026-12-24-synods-gaonic-rulings-and-the-
+# sanhedrin.md, sections 4 to 7; build note
+# docs/implementation/2026-12-24-synods-and-the-sanhedrin.md).
+#
+# A MOTION is a question put for a ruling. It sits on the thing that
+# carries it: the activity while a Synod, a Kallah or the Sanhedrin
+# debates it, and the rite once a Gaon or the Sanhedrin has ruled. Scripts
+# read it through scope:kehillah_motion, so one set of triggers and values
+# serves all of them. Its variables:
+#   kehillah_mo_kind         flag: belief, practice, ban, book, ordination
+#   kehillah_mo_action       flag: core, permit, forbid, lift (belief);
+#                            receive, withdraw (book)
+#   kehillah_mo_subject      tenet, doctrine, person, or book
+#   kehillah_mo_drop         the tenet or doctrine that gives way
+#   kehillah_mo_rite         whose question it is
+#   kehillah_mo_by           who put it
+#   kehillah_mo_bringer      who asked for it, when a leader brought it
+#   kehillah_mo_controversy  how far it breaks with received practice
+#
+# A MATTER is a question that waits: three slots on the rite,
+#   kehillah_mt_kind_<n>, _subject_<n>, _drop_<n>, _weight_<n>, _by_<n>
+# =====================================================================
+
+# Scope: a character. Is there a motion of this kind? Needs scope:kehillah_motion.
+kehillah_motion_is_trigger = {
+	exists = scope:kehillah_motion
+	scope:kehillah_motion.var:kehillah_mo_kind ?= flag:$KIND$
+}
+
+# Scope: a rite. Has it room for one more matter?
+kehillah_rite_has_free_matter_trigger = {
+	OR = {
+		NOT = { has_variable = kehillah_mt_kind_1 }
+		NOT = { has_variable = kehillah_mt_kind_2 }
+		NOT = { has_variable = kehillah_mt_kind_3 }
+	}
+}
+kehillah_rite_has_matter_trigger = {
+	OR = {
+		has_variable = kehillah_mt_kind_1
+		has_variable = kehillah_mt_kind_2
+		has_variable = kehillah_mt_kind_3
+	}
+}
+# Scope: a rite. The matter in slot N is of this kind and about $SUBJECT$.
+kehillah_rite_matter_is_trigger = {
+	has_variable = kehillah_mt_kind_$N$
+	has_variable = kehillah_mt_subject_$N$
+	var:kehillah_mt_kind_$N$ = flag:$KIND$
+	var:kehillah_mt_subject_$N$ = $SUBJECT$
+}
+kehillah_rite_has_this_matter_trigger = {
+	OR = {
+		kehillah_rite_matter_is_trigger = { N = 1 KIND = $KIND$ SUBJECT = $SUBJECT$ }
+		kehillah_rite_matter_is_trigger = { N = 2 KIND = $KIND$ SUBJECT = $SUBJECT$ }
+		kehillah_rite_matter_is_trigger = { N = 3 KIND = $KIND$ SUBJECT = $SUBJECT$ }
+	}
+}
+
+# Scope: whoever would put it. Can the matter in slot N of his rite still be
+# ruled on? What has changed since it was brought is caught here.
+kehillah_matter_open_trigger = {
+	exists = rite
+	rite = { has_variable = kehillah_mt_kind_$N$ has_variable = kehillah_mt_subject_$N$ }
+	trigger_if = {
+		limit = { rite.var:kehillah_mt_kind_$N$ = flag:belief }
+		rite.var:kehillah_mt_subject_$N$ = { save_temporary_scope_as = kehillah_mt_tenet }
+		kehillah_reform_rite_could_core_trigger = { TENET = scope:kehillah_mt_tenet }
+	}
+	trigger_else_if = {
+		limit = { rite.var:kehillah_mt_kind_$N$ = flag:practice }
+		rite = { has_variable = kehillah_mt_drop_$N$ }
+		rite = {
+			save_temporary_scope_as = kehillah_mt_rite
+			rite_has_doctrine = scope:kehillah_mt_rite.var:kehillah_mt_drop_$N$
+			rite_can_choose_doctrine = scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$
+		}
+	}
+	trigger_else_if = {
+		limit = { rite.var:kehillah_mt_kind_$N$ = flag:ban }
+		save_temporary_scope_as = kehillah_mt_judge
+		rite.var:kehillah_mt_subject_$N$ = { kehillah_synod_herem_target_trigger = { HOST = scope:kehillah_mt_judge } }
+	}
+	trigger_else = { always = no }
+}
+kehillah_any_matter_open_trigger = {
+	OR = {
+		kehillah_matter_open_trigger = { N = 1 }
+		kehillah_matter_open_trigger = { N = 2 }
+		kehillah_matter_open_trigger = { N = 3 }
+	}
+}
+
+# Scope: a character. May he put a question of his own to his rite?
+kehillah_can_raise_question_trigger = {
+	OR = {
+		kehillah_reform_any_motion_trigger = yes
+		kehillah_synod_has_law_motion_trigger = yes
+		kehillah_synod_can_propose_herem_person_trigger = yes
+	}
+}
+kehillah_has_question_to_put_trigger = {
+	OR = {
+		kehillah_any_matter_open_trigger = yes
+		kehillah_can_raise_question_trigger = yes
+	}
+}
+
+# Scope: a character. Has his rite rested since its last ruling?
+kehillah_rite_rested_trigger = {
+	rite ?= { NOT = { has_variable = kehillah_rite_ruling_rest } }
+}
+
+# ---------------------------------------------------------------------
+# Where someone stands on the question. Scope: the character; needs
+# scope:kehillah_motion. His own tenets first, then his rite's.
+# ---------------------------------------------------------------------
+kehillah_motion_favors_tenet_trigger = {
+	kehillah_motion_is_trigger = { KIND = belief }
+	scope:kehillah_motion = { has_variable = kehillah_mo_subject has_variable = kehillah_mo_action }
+	trigger_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_action = flag:forbid }
+		has_trait = zealous
+		NOT = { has_personal_tenet = scope:kehillah_motion.var:kehillah_mo_subject }
+	}
+	trigger_else = { has_personal_tenet = scope:kehillah_motion.var:kehillah_mo_subject }
+}
+kehillah_motion_opposes_tenet_trigger = {
+	kehillah_motion_is_trigger = { KIND = belief }
+	scope:kehillah_motion = { has_variable = kehillah_mo_subject has_variable = kehillah_mo_action }
+	OR = {
+		AND = {
+			scope:kehillah_motion.var:kehillah_mo_action = flag:forbid
+			has_personal_tenet = scope:kehillah_motion.var:kehillah_mo_subject
+		}
+		AND = {
+			NOT = { scope:kehillah_motion.var:kehillah_mo_action = flag:forbid }
+			has_trait = zealous
+			NOT = { knows_tenet = scope:kehillah_motion.var:kehillah_mo_subject }
+		}
+		AND = {
+			scope:kehillah_motion = { has_variable = kehillah_mo_drop }
+			has_personal_tenet = scope:kehillah_motion.var:kehillah_mo_drop
+		}
+	}
+}
+# Guarded Study is the one practice that a tenet speaks to.
+kehillah_motion_favors_practice_trigger = {
+	kehillah_motion_is_trigger = { KIND = practice }
+	scope:kehillah_motion = { has_variable = kehillah_mo_subject has_variable = kehillah_mo_drop }
+	OR = {
+		AND = {
+			has_personal_tenet = tenet:tenet_kehillah_hokhmah
+			scope:kehillah_motion.var:kehillah_mo_drop = doctrine:kehillah_wary_of_philosophy_doctrine
+		}
+		AND = {
+			has_personal_tenet = tenet:tenet_esotericism
+			scope:kehillah_motion.var:kehillah_mo_drop = doctrine:kehillah_wary_of_the_hidden_doctrine
+		}
+		AND = {
+			has_trait = zealous
+			OR = {
+				scope:kehillah_motion.var:kehillah_mo_subject = doctrine:kehillah_wary_of_philosophy_doctrine
+				scope:kehillah_motion.var:kehillah_mo_subject = doctrine:kehillah_wary_of_the_hidden_doctrine
+			}
+			NOT = { kehillah_motion_opposes_practice_trigger = yes }
+		}
+	}
+}
+kehillah_motion_opposes_practice_trigger = {
+	kehillah_motion_is_trigger = { KIND = practice }
+	scope:kehillah_motion = { has_variable = kehillah_mo_subject has_variable = kehillah_mo_drop }
+	OR = {
+		AND = {
+			has_personal_tenet = tenet:tenet_kehillah_hokhmah
+			scope:kehillah_motion.var:kehillah_mo_subject = doctrine:kehillah_wary_of_philosophy_doctrine
+		}
+		AND = {
+			has_personal_tenet = tenet:tenet_esotericism
+			scope:kehillah_motion.var:kehillah_mo_subject = doctrine:kehillah_wary_of_the_hidden_doctrine
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# May this rite take the ruling? Scope: a rite; needs scope:kehillah_motion.
+# ---------------------------------------------------------------------
+kehillah_motion_rite_can_take_trigger = {
+	save_temporary_scope_as = kehillah_mo_taker
+	trigger_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:belief }
+		scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+		scope:kehillah_motion.var:kehillah_mo_subject = { save_temporary_scope_as = kehillah_mo_tenet_here }
+		NOT = { rite_has_tenet = scope:kehillah_mo_tenet_here }
+		OR = {
+			AND = {
+				NOT = { pam_rite_is_at_core_tenet_cap_trigger = yes }
+				rite_can_choose_tenet = scope:kehillah_mo_tenet_here
+			}
+			AND = {
+				scope:kehillah_motion = { has_variable = kehillah_mo_drop }
+				kehillah_reform_pair_valid_trigger = { NEW = scope:kehillah_mo_tenet_here DROP = scope:kehillah_motion.var:kehillah_mo_drop }
+			}
+		}
+	}
+	trigger_else_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:practice }
+		NOT = { rite_has_doctrine = scope:kehillah_motion.var:kehillah_mo_subject }
+		rite_can_choose_doctrine = scope:kehillah_motion.var:kehillah_mo_subject
+	}
+	trigger_else = { always = yes }
+}
+
+# ---------------------------------------------------------------------
+# Who may call a Synod, and when.
+# ---------------------------------------------------------------------
+kehillah_synod_can_host_trigger = {
+	is_adult = yes
+	kehillah_scholarly_rite_head_can_convene_trigger = yes
+}
+# Scope: a character. A voice at HOST's Synod: a leader of a community of
+# his rite.
+kehillah_synod_elector_trigger = {
+	NOT = { this = $HOST$ }
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	government_has_flag = government_is_kehillah
+	kehillah_shares_rite_trigger = { OTHER = $HOST$ }
+}
+# Scope: a character. A member of the Great Sanhedrin's College.
+kehillah_sanhedrin_member_trigger = {
+	any_held_title = { has_variable = kehillah_sanhedrin_seat }
+}
+kehillah_sanhedrin_elector_trigger = {
+	NOT = { this = $HOST$ }
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	kehillah_sanhedrin_member_trigger = yes
+}
+# Scope: a character at the sitting. Needs scope:activity and scope:host.
+kehillah_sitting_elector_trigger = {
+	trigger_if = {
+		limit = { scope:activity = { has_activity_type = activity_kehillah_sanhedrin } }
+		kehillah_sanhedrin_elector_trigger = { HOST = scope:host }
+	}
+	trigger_else = { kehillah_synod_elector_trigger = { HOST = scope:host } }
+}
+# Scope: a delegate, with scope:kehillah_motion. Where he stands. A player
+# says so himself; one who owes the host, or brought the question, is For; the
+# man the ban would fall on is Against.
+kehillah_sitting_is_for_trigger = {
+	OR = {
+		var:kehillah_mo_chosen ?= flag:for
+		has_variable = kehillah_mo_pledged
+		AND = {
+			NOT = { has_variable = kehillah_mo_chosen }
+			NOT = { kehillah_sitting_accused_trigger = yes }
+			OR = {
+				kehillah_sitting_bringer_trigger = yes
+				kehillah_synod_score_value >= kehillah_side_for_line
+			}
+		}
+	}
+}
+kehillah_sitting_is_against_trigger = {
+	NOT = { kehillah_sitting_is_for_trigger = yes }
+	OR = {
+		var:kehillah_mo_chosen ?= flag:against
+		AND = {
+			NOT = { has_variable = kehillah_mo_chosen }
+			OR = {
+				kehillah_sitting_accused_trigger = yes
+				kehillah_synod_score_value <= kehillah_side_against_line
+			}
+		}
+	}
+}
+kehillah_sitting_bringer_trigger = {
+	scope:kehillah_motion = { has_variable = kehillah_mo_bringer }
+	scope:kehillah_motion.var:kehillah_mo_bringer = this
+}
+kehillah_sitting_accused_trigger = {
+	kehillah_motion_is_trigger = { KIND = ban }
+	scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+	scope:kehillah_motion.var:kehillah_mo_subject = this
+}
+# Scope: the one who presides; scope:activity. Enough voices came, and enough
+# of them were For. What the whole faith must keep takes two thirds.
+kehillah_sitting_quorum_trigger = {
+	trigger_if = {
+		limit = { scope:activity = { has_activity_type = activity_kehillah_sanhedrin } }
+		scope:activity = {
+			any_attending_character = { count >= kehillah_sanhedrin_quorum kehillah_sitting_elector_trigger = yes }
+		}
+	}
+	trigger_else = {
+		scope:activity = {
+			any_attending_character = { count >= kehillah_synod_quorum kehillah_sitting_elector_trigger = yes }
+		}
+	}
+}
+kehillah_sitting_carried_trigger = {
+	scope:activity = {
+		has_variable = kehillah_votes_for
+		has_variable = kehillah_votes_against
+		trigger_if = {
+			limit = {
+				var:kehillah_mo_kind = flag:belief
+				NOT = { var:kehillah_mo_action ?= flag:core }
+			}
+			var:kehillah_votes_for >= {
+				value = var:kehillah_votes_against
+				multiply = 2
+			}
+		}
+		trigger_else = { var:kehillah_votes_for > var:kehillah_votes_against }
+	}
+}
+
+# Scope: the Nasi. Three members of the College besides him.
+kehillah_sanhedrin_college_quorum_trigger = {
+	faith = {
+		any_clerical_elector_title = {
+			count >= kehillah_sanhedrin_quorum
+			has_variable = kehillah_sanhedrin_seat
+			holder ?= { NOT = { kehillah_is_sanhedrin_head_trigger = yes } }
+		}
+	}
+}
+kehillah_sanhedrin_rested_trigger = {
+	NOT = { has_global_variable = kehillah_sanhedrin_ruling_rest }
+}
+
+# Scope: a character. Is he presiding over a gathering that can rule?
+kehillah_presides_over_sitting_trigger = {
+	exists = involved_activity
+	involved_activity = {
+		OR = {
+			has_activity_type = activity_kehillah_synod
+			has_activity_type = activity_kehillah_sanhedrin
+			has_activity_type = activity_kehillah_kallah
+			has_activity_type = activity_kehillah_mount_of_olives
+		}
+	}
+	this = involved_activity.activity_host
+}
+
+# Scope: an AI head. May he call a Synod this year?
+kehillah_synod_ai_can_host_trigger = {
+	is_ai = yes
+	kehillah_synod_can_host_trigger = yes
+	kehillah_synod_region_has_quorum_trigger = yes
+	kehillah_rite_rested_trigger = yes
+	kehillah_no_crisis_blocks_hosting_trigger = yes
+	prestige >= kehillah_synod_prestige_cost
+	is_imprisoned = no
+	NOT = { exists = involved_activity }
+	is_travelling = no
+	kehillah_has_question_to_put_trigger = yes
+	OR = {
+		AND = { is_landed = yes NOT = { government_has_flag = government_is_kehillah } }
+		AND = { exists = domicile location = domicile.domicile_location }
+	}
+}
+kehillah_sanhedrin_ai_can_host_trigger = {
+	is_ai = yes
+	is_adult = yes
+	kehillah_is_sanhedrin_head_trigger = yes
+	kehillah_sanhedrin_college_quorum_trigger = yes
+	kehillah_sanhedrin_rested_trigger = yes
+	kehillah_no_crisis_blocks_hosting_trigger = yes
+	prestige >= kehillah_synod_prestige_cost
+	is_imprisoned = no
+	NOT = { exists = involved_activity }
+	is_travelling = no
+	kehillah_has_question_to_put_trigger = yes
+}

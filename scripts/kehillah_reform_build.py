@@ -1,7 +1,8 @@
 """Build scope-based synod reform. No tenet catalogue: enumerate known tenets.
 
 TENET_INDEX is used only to decode existing book-controversy agenda ordinals.
-See docs/spec/2026-11-26-synod-consolidation.md. Run from the repository root.
+See docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md; the vote and
+the enacting are in common/scripted_effects/kehillah_motion_effects.txt. Run from the repository root.
 """
 from pathlib import Path
 from kehillah_library_catalog import TENET_INDEX
@@ -18,8 +19,13 @@ def write(path, body, loc=False):
 def build():
     triggers = r'''
 # Host scope. Faith-wide status is reserved for the Sanhedrin.
+# A leader puts only what he knows; a matter somebody else brought needs only
+# that his rite could take it up.
 kehillah_reform_can_core_trigger = {
     knows_tenet = $TENET$
+    kehillah_reform_rite_could_core_trigger = { TENET = $TENET$ }
+}
+kehillah_reform_rite_could_core_trigger = {
     OR = {
         NOT = { $TENET$ = tenet:tenet_kehillah_temple_service }
         kehillah_temple_service_available_trigger = yes
@@ -95,53 +101,6 @@ kehillah_reform_pair_valid_trigger = {
         pam_rite_can_swap_exclusive_ascetic_tenet_trigger = { NEW = $NEW$ DROPPED = $DROP$ }
     }
 }
-kehillah_reform_choice_valid_trigger = {
-    exists = var:kehillah_reform_rite
-    rite ?= var:kehillah_reform_rite
-    var:kehillah_reform_topic ?= { save_temporary_scope_as = kehillah_reform_chosen_topic }
-    var:kehillah_reform_replacement ?= { save_temporary_scope_as = kehillah_reform_chosen_drop }
-    OR = {
-        AND = {
-            var:kehillah_reform_action ?= flag:core
-            kehillah_reform_chosen_can_core_trigger = yes
-            OR = {
-                AND = {
-                    exists = var:kehillah_reform_replacement
-                    rite = { kehillah_reform_pair_valid_trigger = { NEW = scope:kehillah_reform_chosen_topic DROP = scope:kehillah_reform_chosen_drop } }
-                }
-                AND = {
-                    NOT = { exists = var:kehillah_reform_replacement }
-                    rite = { NOT = { pam_rite_is_at_core_tenet_cap_trigger = yes } rite_can_choose_tenet = prev.var:kehillah_reform_topic }
-                }
-            }
-        }
-        AND = { var:kehillah_reform_action ?= flag:permit kehillah_reform_chosen_can_permit_trigger = yes }
-        AND = { var:kehillah_reform_action ?= flag:ban kehillah_reform_chosen_can_ban_trigger = yes }
-        AND = { var:kehillah_reform_action ?= flag:lift kehillah_reform_chosen_can_lift_trigger = yes }
-    }
-}
-kehillah_reform_delegate_favours_trigger = {
-    involved_activity.var:kehillah_synod_takkanah ?= flag:tenet_reform
-    exists = involved_activity.var:kehillah_reform_topic
-    OR = {
-        AND = {
-            NOT = { involved_activity.activity_host.var:kehillah_reform_action ?= flag:ban }
-            OR = {
-                has_personal_tenet = involved_activity.var:kehillah_reform_topic
-                rite ?= { rite_has_tenet = prev.involved_activity.var:kehillah_reform_topic }
-            }
-        }
-        AND = { involved_activity.activity_host.var:kehillah_reform_action ?= flag:ban has_trait = zealous NOT = { has_personal_tenet = involved_activity.var:kehillah_reform_topic } }
-    }
-}
-kehillah_reform_delegate_opposes_trigger = {
-    involved_activity.var:kehillah_synod_takkanah ?= flag:tenet_reform
-    exists = involved_activity.var:kehillah_reform_topic
-    OR = {
-        AND = { involved_activity.activity_host.var:kehillah_reform_action ?= flag:ban has_personal_tenet = involved_activity.var:kehillah_reform_topic }
-        AND = { NOT = { involved_activity.activity_host.var:kehillah_reform_action ?= flag:ban } has_trait = zealous NOT = { knows_tenet = involved_activity.var:kehillah_reform_topic } }
-    }
-}
 '''
     for action in ('core', 'permit', 'ban', 'lift'):
         triggers += f'\nkehillah_reform_chosen_can_{action}_trigger = {{ exists = var:kehillah_reform_topic var:kehillah_reform_topic = {{ save_temporary_scope_as = kehillah_reform_chosen_topic }} kehillah_reform_can_{action}_trigger = {{ TENET = scope:kehillah_reform_chosen_topic }} }}\n'
@@ -162,10 +121,9 @@ kehillah_reform_clear_choice_effect = {
     remove_variable = kehillah_reform_drop_3
     clear_variable_list = kehillah_reform_seen
 }
-# Three actual tenet objects, ranked by queued controversy and personal adoption.
+# Three actual tenet objects, his own personal tenets first.
 kehillah_reform_pick_pressing_effect = {
     save_scope_as = kehillah_reform_picker
-    kehillah_reform_resolve_pending_effect = yes
     remove_variable = kehillah_reform_pick_1
     remove_variable = kehillah_reform_pick_2
     remove_variable = kehillah_reform_pick_3
@@ -177,7 +135,6 @@ kehillah_reform_pick_pressing_effect = {
         }
         order_by = {
             value = 1
-            if = { limit = { exists = scope:kehillah_reform_picker.rite.var:kehillah_reform_pending_topic this = scope:kehillah_reform_picker.rite.var:kehillah_reform_pending_topic } add = 100 }
             if = { limit = { scope:kehillah_reform_picker = { has_personal_tenet = prev } } add = 40 }
         }
         max = 3
@@ -197,69 +154,73 @@ kehillah_reform_pick_pressing_effect = {
     var:kehillah_reform_pick_2 ?= { save_scope_as = kehillah_reform_pick_2 }
     var:kehillah_reform_pick_3 ?= { save_scope_as = kehillah_reform_pick_3 }
 }
+# Scope: the one who presides. The tenet, what is done with it and what gives
+# way are on him; they go onto the motion.
 kehillah_reform_put_motion_effect = {
-    involved_activity = {
-        set_variable = { name = kehillah_reform_topic value = prev.var:kehillah_reform_topic }
-        set_variable = { name = kehillah_reform_rite value = prev.rite }
-        set_variable = { name = kehillah_reform_action value = prev.var:kehillah_reform_action }
-        if = {
-            limit = { exists = prev.var:kehillah_reform_replacement }
-            set_variable = { name = kehillah_reform_replacement value = prev.var:kehillah_reform_replacement }
-        }
-    }
-    set_variable = { name = kehillah_reform_rite value = rite }
-    kehillah_synod_put_motion_effect = { MOTION = flag:tenet_reform }
-}
-kehillah_reform_enact_effect = {
-    kehillah_reform_resolve_pending_effect = yes
-    if = {
-        limit = { kehillah_reform_choice_valid_trigger = yes }
-        save_scope_value_as = { name = kehillah_synod_applied value = yes }
-        custom_tooltip = kehillah_reform_enacted_tt
-        if = {
-            limit = { var:kehillah_reform_action ?= flag:core }
-            rite = {
-                if = { limit = { exists = prev.var:kehillah_reform_replacement } remove_rite_tenet = prev.var:kehillah_reform_replacement }
-                add_rite_tenet = prev.var:kehillah_reform_topic
-                hidden_effect = { kehillah_rite_tenet_opens_study_effect = yes }
-            }
-        }
-        else = {
-            faith = {
-                if = { limit = { prev.var:kehillah_reform_action ?= flag:permit } set_tenet_status = { tenet = prev.var:kehillah_reform_topic status = permitted } }
-                else_if = { limit = { prev.var:kehillah_reform_action ?= flag:ban } set_tenet_status = { tenet = prev.var:kehillah_reform_topic status = prohibited } }
-                else = { set_tenet_status = { tenet = prev.var:kehillah_reform_topic status = known } }
-            }
-        }
-        faith = { every_faith_rite = { kehillah_standing_refresh_ceilings_rite_effect = yes } }
-        rite = {
+    hidden_effect = {
+        var:kehillah_reform_topic = { save_scope_as = kehillah_mo_tenet }
+        save_scope_value_as = { name = kehillah_mo_weight value = kehillah_belief_controversy_value }
+        involved_activity = {
+            set_variable = { name = kehillah_mo_kind value = flag:belief }
+            set_variable = { name = kehillah_mo_subject value = scope:kehillah_mo_tenet }
+            set_variable = { name = kehillah_mo_controversy value = scope:kehillah_mo_weight }
+            if = { limit = { prev.var:kehillah_reform_action ?= flag:permit } set_variable = { name = kehillah_mo_action value = flag:permit } }
+            else_if = { limit = { prev.var:kehillah_reform_action ?= flag:ban } set_variable = { name = kehillah_mo_action value = flag:forbid } }
+            else_if = { limit = { prev.var:kehillah_reform_action ?= flag:lift } set_variable = { name = kehillah_mo_action value = flag:lift } }
+            else = { set_variable = { name = kehillah_mo_action value = flag:core } }
             if = {
-                limit = { var:kehillah_reform_pending_topic ?= prev.var:kehillah_reform_topic }
-                remove_variable = kehillah_reform_pending_tenet
-                remove_variable = kehillah_reform_pending_topic
-                remove_variable = kehillah_reform_pending_action
+                limit = { exists = prev.var:kehillah_reform_replacement }
+                set_variable = { name = kehillah_mo_drop value = prev.var:kehillah_reform_replacement }
+            }
+            if = {
+                limit = { exists = prev.var:kehillah_mo_pick_bringer }
+                set_variable = { name = kehillah_mo_bringer value = prev.var:kehillah_mo_pick_bringer }
             }
         }
-        kehillah_record_synod_effect = yes
-        debug_log = "SYNOD_REFORM: enacted stored tenet object"
     }
-    else = { custom_tooltip = kehillah_reform_lapsed_tt debug_log = "SYNOD_REFORM: lapsed; no tenet removed" }
+    kehillah_motion_put_effect = yes
 }
-# Compatibility bridge only. The picker never enumerates this list.
-kehillah_reform_resolve_pending_effect = {
-    rite ?= {
+# Scope: the one who presides, with the tenet chosen. Only the Nasi has more
+# than one thing to do with it, and only a full rite must give one up.
+kehillah_reform_topic_chosen_effect = {
+    if = {
+        limit = { kehillah_is_sanhedrin_head_trigger = yes }
+        trigger_event = kehillah_reform.0002
+    }
+    else = {
+        set_variable = { name = kehillah_reform_action value = flag:core }
+        if = { limit = { exists = var:kehillah_reform_replacement } remove_variable = kehillah_reform_replacement }
+        if = {
+            limit = { rite = { pam_rite_is_at_core_tenet_cap_trigger = yes } }
+            trigger_event = kehillah_reform.0003
+        }
+        else = { kehillah_reform_put_motion_effect = yes }
+    }
+}
+# Rite scope. The books know their tenets by number (var:kehillah_mt_index);
+# this finds the tenet and brings it as a matter.
+kehillah_matter_bring_indexed_effect = {
 '''
     for i, key in enumerate(TENET_INDEX, 1):
-        effects += f'        {"if" if i == 1 else "else_if"} = {{ limit = {{ var:kehillah_reform_pending_tenet ?= {i} }} set_variable = {{ name = kehillah_reform_pending_topic value = tenet:{key} days = 1 }} }}\n'
-    effects += r'''
+        effects += f'    {"if" if i == 1 else "else_if"} = {{ limit = {{ var:kehillah_mt_index ?= {i} }} tenet:{key} = {{ save_scope_as = kehillah_mt_subject }} }}\n'
+    effects += r'''    if = {
+        limit = {
+            exists = scope:kehillah_mt_subject
+            NOT = { rite_has_tenet = scope:kehillah_mt_subject }
+        }
+        kehillah_matter_bring_effect = { KIND = belief }
     }
+    clear_saved_scope = kehillah_mt_subject
+    if = { limit = { has_variable = kehillah_mt_index } remove_variable = kehillah_mt_index }
 }
+# A book that won its controversy puts its tenet before the rite. One that
+# lost leaves nothing to rule on: only the Sanhedrin forbids a belief, and the
+# Nasi raises that himself.
 kehillah_reform_queue_from_machloket_effect = {
     if = {
-        limit = { kehillah_sefer_first_tenet_$KEY$ > 0 }
-        set_variable = { name = kehillah_reform_pending_tenet value = kehillah_sefer_first_tenet_$KEY$ years = 20 }
-        if = { limit = { var:kehillah_mk_outcome = 1 } set_variable = { name = kehillah_reform_pending_action value = flag:core years = 20 } }
-        else = { set_variable = { name = kehillah_reform_pending_action value = flag:ban years = 20 } }
+        limit = { kehillah_sefer_first_tenet_$KEY$ > 0 var:kehillah_mk_outcome ?= 1 }
+        set_variable = { name = kehillah_mt_index value = kehillah_sefer_first_tenet_$KEY$ days = 30 }
+        kehillah_matter_bring_indexed_effect = yes
     }
 }
 '''
@@ -271,10 +232,10 @@ kehillah_reform_queue_from_machloket_effect = {
     title = kehillah_reform.{title}.t
     desc = kehillah_reform.{title}.desc
     theme = faith
-    trigger = {{ exists = involved_activity }}
+    trigger = {{ kehillah_presides_over_sitting_trigger = yes }}
     immediate = {{ {immediate} }}
 {options}
-    option = {{ name = kehillah_reform.back trigger_event = kehillah_synod.0100 ai_chance = {{ base = 0 }} }}
+    option = {{ name = kehillah_reform.back trigger_event = kehillah_sitting.0100 ai_chance = {{ base = 0 }} }}
 }}\n'''
 
     options = ''
@@ -285,7 +246,7 @@ kehillah_reform_queue_from_machloket_effect = {
         trigger = {{ exists = var:kehillah_reform_pick_{i} }}
         custom_tooltip = kehillah_reform.pick_{i}_tt
         set_variable = {{ name = kehillah_reform_topic value = var:kehillah_reform_pick_{i} }}
-        trigger_event = kehillah_reform.0002
+        kehillah_reform_topic_chosen_effect = yes
         ai_chance = {{ base = {40 if i == 1 else 10} }}
     }}
 '''
@@ -312,7 +273,7 @@ kehillah_reform_queue_from_machloket_effect = {
         trigger = {{ kehillah_reform_chosen_can_{action}_trigger = yes }}
         custom_tooltip = kehillah_reform.0002.{action}.tt
         set_variable = {{ name = kehillah_reform_action value = flag:{action} }}
-        trigger_event = kehillah_reform.{'0003' if action == 'core' else '0006'}
+        {'trigger_event = kehillah_reform.0003' if action == 'core' else 'kehillah_reform_put_motion_effect = yes'}
         ai_chance = {{ base = {50 if action == 'core' else 10} }}
     }}
 '''
@@ -347,7 +308,7 @@ kehillah_reform_queue_from_machloket_effect = {
         name = kehillah_reform.drop_{i}
         trigger = {{ exists = var:kehillah_reform_drop_{i} rite = {{ pam_rite_is_at_core_tenet_cap_trigger = yes }} }}
         set_variable = {{ name = kehillah_reform_replacement value = var:kehillah_reform_drop_{i} }}
-        trigger_event = kehillah_reform.0006
+        kehillah_reform_put_motion_effect = yes
         ai_chance = {{ base = 10 }}
     }}
 '''
@@ -355,32 +316,14 @@ kehillah_reform_queue_from_machloket_effect = {
     option = {
         name = kehillah_reform.no_drop
         trigger = { rite = { NOT = { pam_rite_is_at_core_tenet_cap_trigger = yes } rite_can_choose_tenet = root.var:kehillah_reform_topic } }
-        trigger_event = kehillah_reform.0006
+        kehillah_reform_put_motion_effect = yes
         ai_chance = { base = 50 }
     }
 '''
     events += event(3, '0003', immediate, options)
-    events += event(6, '0006', r'''
-        var:kehillah_reform_topic ?= { save_scope_as = kehillah_reform_topic }
-        var:kehillah_reform_replacement ?= { save_scope_as = kehillah_reform_replacement }
-        set_variable = { name = kehillah_reform_rite value = rite }
-''', r'''
-    option = {
-        name = kehillah_reform.confirm
-        trigger = { kehillah_reform_choice_valid_trigger = yes }
-        custom_tooltip = kehillah_reform.confirm_tt
-        kehillah_reform_put_motion_effect = yes
-        ai_chance = { base = 100 }
-    }
-''')
     write('events/kehillah_reform_events.txt', events)
     write('common/script_values/kehillah_reform_values.txt', '# Ranking now uses native tenet objects in kehillah_reform_pick_pressing_effect.')
-    custom = 'KehillahReformMotionText = {\n    type = character\n'
-    for action in ('core', 'permit', 'ban', 'lift'):
-        if action == 'core':
-            custom += '    text = { trigger = { var:kehillah_reform_action ?= flag:core exists = var:kehillah_reform_replacement } localization_key = KEHILLAH_REFORM_MOTION_CORE }\n'
-        custom += f'    text = {{ trigger = {{ var:kehillah_reform_action ?= flag:{action} }} localization_key = KEHILLAH_REFORM_MOTION_{"ADD" if action == "core" else action.upper()} }}\n'
-    custom += '    text = { localization_key = KEHILLAH_REFORM_MOTION_NONE }\n}\n'
+    custom = ''
     for suffix, variable in [('Selected', 'topic'), *[(f'Pick{i}', f'pick_{i}') for i in range(1, 4)]]:
         custom += f'KehillahReform{suffix}Status = {{\n    type = character\n'
         custom += f'    text = {{ trigger = {{ rite ?= {{ rite_has_tenet = prev.var:kehillah_reform_{variable} }} }} localization_key = kehillah_reform.status_core }}\n'
@@ -389,49 +332,34 @@ kehillah_reform_queue_from_machloket_effect = {
         custom += '    text = { localization_key = kehillah_reform.status_unknown }\n}\n'
     write('common/customizable_localization/kehillah_reform_custom_loc.txt', custom)
     loc = {
-        'kehillah_synod_option_tenet_reform': 'Belief and tenets',
-        'kehillah_synod_option_tenet_reform_desc': 'Propose a known tenet as core to your rite. Faith-wide permission and prohibition require the Sanhedrin.',
-        'kehillah_synod_motion_tenet_reform': "The proposal is [ROOT.Char.Custom('KehillahReformMotionText')].",
-        'kehillah_synod_motion_tenet_reform_delegate': "The proposal is [kehillah_synod_host.Custom('KehillahReformMotionText')].",
-        'KEHILLAH_REFORM_MOTION_CORE': 'to replace [kehillah_reform_replacement.GetName( GetPlayer.GetRite )] with [kehillah_reform_topic.GetName( GetPlayer.GetRite )] as a core tenet of the host’s rite',
-        'KEHILLAH_REFORM_MOTION_ADD': 'to adopt [kehillah_reform_topic.GetName( GetPlayer.GetRite )] as a core tenet of the host’s rite',
-        'KEHILLAH_REFORM_MOTION_PERMIT': 'to permit [kehillah_reform_topic.GetName( GetPlayer.GetRite )] throughout the host’s faith',
-        'KEHILLAH_REFORM_MOTION_BAN': 'to prohibit [kehillah_reform_topic.GetName( GetPlayer.GetRite )] throughout the host’s faith',
-        'KEHILLAH_REFORM_MOTION_LIFT': 'to lift the faith-wide prohibition of [kehillah_reform_topic.GetName( GetPlayer.GetRite )], returning it to Known',
-        'KEHILLAH_REFORM_MOTION_NONE': 'a question of belief',
-        'kehillah_reform.0001.t': 'Known Tenets',
-        'kehillah_reform.0001.desc': 'Choose a tenet you know. Hover its name for the tenet’s description and effects. Only teachings with a valid proposal are listed, three at a time. A teaching raised by a book controversy comes first when you know it and can act on it.\\n\\nA Synod may change its own rite’s core tenets. Faith-wide permission and prohibition require the Sanhedrin.',
-        'kehillah_reform.more': 'Show three more known tenets.',
-        'kehillah_reform.back': 'Return to the agenda.',
+        'kehillah_reform.0001.t': 'A Question of Belief',
+        'kehillah_reform.0001.desc': 'Much is taught among us that our rite does not count among its foundations. Which teaching shall I put before them?',
+        'kehillah_reform.more': 'What else is taught among us?',
+        'kehillah_reform.back': 'No. Something else.',
         'kehillah_reform.0002.t': 'A Ruling on Belief',
-        'kehillah_reform.0002.desc': "[kehillah_reform_topic.GetName( ROOT.Char.GetRite )]\\nCurrent standing: [ROOT.Char.Custom('KehillahReformSelectedStatus')].\\n\\nChoose the change to put to a vote. Hover the tenet’s name to read its effects. No prestige is spent until you confirm the proposal.",
-        'kehillah_reform.0002.core': 'Adopt it as a core tenet of our rite.',
-        'kehillah_reform.0002.core.tt': 'Changes this rite’s core tenets and their effects. Choose the tenet to replace next; related books have their standing ceilings recalculated.',
-        'kehillah_reform.0002.permit': 'Permit it throughout our faith.',
-        'kehillah_reform.0002.permit.tt': 'Sets this tenet to Permitted throughout your faith. Recalculates related book ceilings in every rite.',
-        'kehillah_reform.0002.ban': 'Prohibit it throughout our faith.',
-        'kehillah_reform.0002.ban.tt': 'Sets this tenet to Prohibited throughout your faith. Unavailable while any rite holds it as core. Recalculates related book ceilings.',
-        'kehillah_reform.0002.lift': 'Lift the faith-wide prohibition.',
-        'kehillah_reform.0002.lift.tt': 'Returns this tenet to Known, not Permitted, throughout your faith. Recalculates related book ceilings.',
-        'kehillah_reform.0003.t': 'The Core Tenets of Our Rite',
-        'kehillah_reform.0003.desc': 'Adopting [kehillah_reform_topic.GetName( ROOT.Char.GetRite )] changes what defines our rite. At the core-tenet limit, choose one of our actual core tenets to replace. Hover each name to compare its effects.',
-        'kehillah_reform.no_drop': 'Adopt it in our vacant core-tenet slot.',
-        'kehillah_reform.0006.t': 'Confirm the Proposal',
-        'kehillah_reform.0006.desc': "The proposal is [ROOT.Char.Custom('KehillahReformMotionText')].\\n\\nIt takes effect only if the delegates pass it and it remains valid when the ruling is enacted.",
-        'kehillah_reform.confirm': 'Put this proposal to the delegates.',
-        'kehillah_reform.confirm_tt': 'Spend prestige to open the argument and vote. Returning to the agenda costs nothing.',
-        'kehillah_reform_enacted_tt': "The ruling is [ROOT.Char.Custom('KehillahReformMotionText')]. Related book ceilings are recalculated; this does not grant mastery or automatically raise every book’s standing.",
+        'kehillah_reform.0002.desc': "The question is [kehillah_reform_topic.GetName( ROOT.Char.GetRite )]. Today it is [ROOT.Char.Custom('KehillahReformSelectedStatus')]. What shall the court be asked to say of it?",
+        'kehillah_reform.0002.core': 'Let our rite be founded on it.',
+        'kehillah_reform.0002.core.tt': 'Your rite takes up this [tenet|E]',
+        'kehillah_reform.0002.permit': 'Let every rite be free to teach it.',
+        'kehillah_reform.0002.permit.tt': 'Every rite of the faith may take up this [tenet|E]',
+        'kehillah_reform.0002.ban': 'Let no one in Israel teach it.',
+        'kehillah_reform.0002.ban.tt': 'No rite of the faith may take up this [tenet|E]',
+        'kehillah_reform.0002.lift': 'Let it be taught again.',
+        'kehillah_reform.0002.lift.tt': 'This [tenet|E] is no longer forbidden',
+        'kehillah_reform.0003.t': 'What Gives Way',
+        'kehillah_reform.0003.desc': 'A rite cannot rest on everything at once. If we found it on [kehillah_reform_topic.GetName( ROOT.Char.GetRite )], one of our foundations must give way.',
+        'kehillah_reform.no_drop': 'There is room for it beside the others.',
         'kehillah_reform_lapsed_tt': 'The proposal is no longer valid. No tenet is removed or adopted.',
-        'kehillah_reform.status_core': 'Core to this rite',
-        'kehillah_reform.status_prohibited': 'Prohibited by the faith',
-        'kehillah_reform.status_permitted': 'Permitted by the faith',
-        'kehillah_reform.status_known': 'Known to the faith',
-        'kehillah_reform.status_unknown': 'Not yet recognised by the faith',
+        'kehillah_reform.status_core': 'a foundation of our rite',
+        'kehillah_reform.status_prohibited': 'forbidden to the whole faith',
+        'kehillah_reform.status_permitted': 'open to every rite',
+        'kehillah_reform.status_known': 'known, but not permitted',
+        'kehillah_reform.status_unknown': 'unknown to the faith',
     }
     for i in range(1, 4):
         loc[f'kehillah_reform.pick_{i}'] = f"[kehillah_reform_pick_{i}.GetName( ROOT.Char.GetRite )] ([ROOT.Char.Custom('KehillahReformPick{i}Status')])"
-        loc[f'kehillah_reform.pick_{i}_tt'] = f'Consider [kehillah_reform_pick_{i}.GetName( ROOT.Char.GetRite )]. Choose a specific change on the next page.'
-        loc[f'kehillah_reform.drop_{i}'] = f'Replace [kehillah_reform_drop_{i}.GetName( ROOT.Char.GetRite )].'
+        loc[f'kehillah_reform.pick_{i}_tt'] = f'The question put is [kehillah_reform_pick_{i}.GetName( ROOT.Char.GetRite )]'
+        loc[f'kehillah_reform.drop_{i}'] = f'[kehillah_reform_drop_{i}.GetName( ROOT.Char.GetRite )] gives way.'
     write('localization/english/kehillah_reform_l_english.yml', '\n'.join(f' {key}:0 "{value}"' for key, value in loc.items()), True)
     for filename in ('kehillah_reform_names_l_english.yml', 'kehillah_reform_options_l_english.yml'):
         write('localization/english/' + filename, ' # Names and tooltips now come from native tenet objects.', True)

@@ -1,36 +1,34 @@
-﻿# V45: when the head of the Sanhedrin convenes the Bet Din, every community
-# leader is asked, not only the region's (root = the host). This applies to
-# every sitting the head calls: the planner fixes invitations before an
-# intent is chosen.
-kehillah_bet_din_invite_rule_synod_delegates = {
+﻿# Who is called to a Synod and to the Sanhedrin (spec 5.1 and 10). root = the
+# planner; a landed stand-in may plan for an AI head, so the true host is
+# found first.
+kehillah_synod_invite_rule_delegates = {
 	effect = {
 		if = {
-			limit = {
-				OR = {
-					kehillah_is_sanhedrin_head_trigger = yes
-					AND = {
-						kehillah_scholarly_rite_head_can_convene_trigger = yes
-						kehillah_synod_region_has_quorum_trigger = yes
-						kehillah_synod_has_open_takkanah_trigger = yes
-						NOT = { has_variable = kehillah_synod_cooldown }
-					}
-				}
-			}
-			# 2026-11-15: a Synod asks only leaders of the host's rite; the
-			# Sanhedrin's head still asks everyone.
-			every_independent_ruler = {
+			limit = { has_variable = kehillah_sitting_stand_in_for }
+			var:kehillah_sitting_stand_in_for = { save_temporary_scope_as = kehillah_caller }
+		}
+		else = { save_temporary_scope_as = kehillah_caller }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { holder ?= { kehillah_synod_elector_trigger = { HOST = scope:kehillah_caller } } }
+			holder = { add_to_list = characters }
+		}
+	}
+}
+kehillah_sanhedrin_invite_rule_college = {
+	effect = {
+		if = {
+			limit = { has_variable = kehillah_sitting_stand_in_for }
+			var:kehillah_sitting_stand_in_for = { save_temporary_scope_as = kehillah_caller }
+		}
+		else = { save_temporary_scope_as = kehillah_caller }
+		scope:kehillah_caller.faith = {
+			every_clerical_elector_title = {
 				limit = {
-					NOT = { this = root }
-					government_has_flag = government_is_kehillah
-					# 2026-11-25: the Sanhedrin asks every community of its faith,
-					# not every community; a Karaite never sits on a Rabbanite court.
-					faith = root.faith
-					OR = {
-						root = { kehillah_is_sanhedrin_head_trigger = yes }
-						kehillah_shares_rite_trigger = { OTHER = root }
-					}
+					has_variable = kehillah_sanhedrin_seat
+					holder ?= { kehillah_sanhedrin_elector_trigger = { HOST = scope:kehillah_caller } }
 				}
-				add_to_list = characters
+				holder = { add_to_list = characters }
 			}
 		}
 	}

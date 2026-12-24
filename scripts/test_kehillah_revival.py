@@ -81,8 +81,8 @@ class Revival(unittest.TestCase):
         self.assertEqual(tuple(TENET_INDEX[14:17]), TENETS)
         bridge = source('common/scripted_effects/kehillah_reform_effects.txt')
         for i, key in enumerate(TENETS, 15):
-            self.assertIn(f'var:kehillah_reform_pending_tenet ?= {i}', bridge)
-            self.assertIn(f'value = tenet:{key}', bridge)
+            self.assertIn(f'var:kehillah_mt_index ?= {i}', bridge)
+            self.assertIn(f'tenet:{key} = {{ save_scope_as', bridge)
         for file in ('common/scripted_effects/kehillah_minds_effects.txt', 'common/scripted_triggers/kehillah_minds_triggers.txt',
                      'common/scripted_effects/kehillah_sefer_effects.txt', 'events/kehillah_sefer_events.txt'):
             text = source(file)
@@ -91,7 +91,7 @@ class Revival(unittest.TestCase):
         reform = source('common/scripted_triggers/kehillah_reform_triggers.txt')
         self.assertIn('kehillah_temple_service_available_trigger = yes', reform)
         self.assertIn('has_character_flag = kehillah_prophetic_calling', reform)
-        self.assertIn('kehillah_reform_choice_valid_trigger = yes', bridge)
+        self.assertIn('kehillah_matter_bring_effect = { KIND = belief }', bridge)
 
     def test_mission_pledge_and_reckoning_are_not_passive_piety(self):
         events = source('events/kehillah_revival_events.txt')

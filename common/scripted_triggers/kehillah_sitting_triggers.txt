@@ -1,0 +1,42 @@
+﻿# =====================================================================
+# HOW A SITTING RUNS (kehillah_sitting_effects.txt). The sides, the vote
+# and who may host are in kehillah_motion_triggers.txt.
+# =====================================================================
+
+# Scope: a province. HOST sits at his Quarter; a rabbi on the road at his
+# camp; a ruler at his capital.
+kehillah_sitting_venue_trigger = {
+	trigger_if = {
+		limit = {
+			$HOST$ = {
+				exists = domicile
+				OR = { government_has_flag = government_is_kehillah is_landed = no }
+			}
+		}
+		this = $HOST$.domicile.domicile_location
+	}
+	trigger_else = { this = $HOST$.capital_province }
+}
+
+# Scope: someone at the sitting. An argument may move him: he has a voice,
+# nobody plays him, and nothing binds him to a side.
+kehillah_sitting_may_be_moved_trigger = {
+	is_ai = yes
+	kehillah_sitting_elector_trigger = yes
+	NOT = { has_variable = kehillah_mo_pledged }
+	NOT = { kehillah_sitting_accused_trigger = yes }
+	NOT = { kehillah_sitting_bringer_trigger = yes }
+}
+kehillah_sitting_can_swing_toward_trigger = { NOT = { is_in_guest_subset = { name = kehillah_for } } }
+kehillah_sitting_can_swing_away_trigger = { NOT = { is_in_guest_subset = { name = kehillah_against } } }
+
+# Scope: the one who presides, with scope:activity. Those against are more
+# than all the rest together.
+kehillah_sitting_losing_badly_trigger = {
+	scope:activity = {
+		kehillah_sitting_against_count_value > {
+			value = kehillah_sitting_for_count_value
+			add = kehillah_sitting_undecided_count_value
+		}
+	}
+}

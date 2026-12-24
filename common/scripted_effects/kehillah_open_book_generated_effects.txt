@@ -1053,10 +1053,10 @@ kehillah_machloket_resolve_book_effect = {
 	if = { limit = { kehillah_map_has_trigger = { MAP = kehillah_reception KEY = scope:kehillah_bk } } set_local_variable = { name = kehillah_bk_new value = "variable_map(kehillah_reception|scope:kehillah_bk)" } clamp_local_variable = { name = kehillah_bk_new min = 0 max = 100 } add_to_variable_map = { name = kehillah_reception key = scope:kehillah_bk value = local_var:kehillah_bk_new } }
 	if = { limit = { kehillah_map_has_trigger = { MAP = kehillah_standing KEY = scope:kehillah_bk } } set_local_variable = { name = kehillah_bk_new value = "variable_map(kehillah_standing|scope:kehillah_bk)" } clamp_local_variable = { name = kehillah_bk_new min = kehillah_lib_floor_- max = kehillah_lib_ceiling_- } add_to_variable_map = { name = kehillah_standing key = scope:kehillah_bk value = local_var:kehillah_bk_new } }
 
-	# The tenet-reform loop: a clear result puts the book's tenet before the
-	# rite's next Synod -- to raise it after a victory, to ban it after a defeat.
+	# A book that wins outright puts its tenet before the rite as a matter
+	# (2026-12-24: a defeat leaves nothing for a Synod to rule on).
 	if = {
-		limit = { var:kehillah_mk_outcome <= 3 }
+		limit = { var:kehillah_mk_outcome = 1 }
 		kehillah_reform_queue_from_machloket_book_effect = yes
 	}
 
@@ -1447,10 +1447,9 @@ kehillah_reading_notice_book_book_effect = {
 }
 kehillah_reform_queue_from_machloket_book_effect = {
     if = {
-        limit = { kehillah_sefer_first_tenet_- > 0 }
-        set_variable = { name = kehillah_reform_pending_tenet value = kehillah_sefer_first_tenet_- years = 20 }
-        if = { limit = { var:kehillah_mk_outcome = 1 } set_variable = { name = kehillah_reform_pending_action value = flag:core years = 20 } }
-        else = { set_variable = { name = kehillah_reform_pending_action value = flag:ban years = 20 } }
+        limit = { kehillah_sefer_first_tenet_- > 0 var:kehillah_mk_outcome ?= 1 }
+        set_variable = { name = kehillah_mt_index value = kehillah_sefer_first_tenet_- days = 30 }
+        kehillah_matter_bring_indexed_effect = yes
     }
 }
 kehillah_review_ai_reading_book_effect = {

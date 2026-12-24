@@ -173,7 +173,7 @@ activity_kehillah_bet_din_conference = {
 			is_adult = yes
 		}
 		trigger_else = {
-		OR = { government_has_flag = government_is_kehillah kehillah_bet_din_synod_intent_valid_trigger = yes }
+		government_has_flag = government_is_kehillah
 		# REWRITTEN 2026-09-10 (v7 spec, supersedes v6's de jure check).
 		# Every Kehillah community title is FLAT as of this pass (common/
 		# landed_titles/kehillah_landed_titles.txt's own header) -- there
@@ -218,7 +218,7 @@ activity_kehillah_bet_din_conference = {
 		}
 		custom_tooltip = {
 			text = kehillah_requires_regional_panel_tt
-			OR = { kehillah_region_can_field_bet_din_panel_trigger = yes kehillah_bet_din_synod_intent_valid_trigger = yes }
+			kehillah_region_can_field_bet_din_panel_trigger = yes
 		}
 
 		# ADDED 2026-09-27 (S4b), at user request: "chief rabbis should be
@@ -235,7 +235,7 @@ activity_kehillah_bet_din_conference = {
 		# see kehillah_bet_din_save_presiding_effect.
 		custom_tooltip = {
 			text = kehillah_requires_rabbi_to_preside_tt
-			OR = { kehillah_bet_din_has_presiding_authority_trigger = yes kehillah_bet_din_synod_intent_valid_trigger = yes }
+			kehillah_bet_din_has_presiding_authority_trigger = yes
 		}
 		}
 	}
@@ -249,8 +249,6 @@ activity_kehillah_bet_din_conference = {
 			OR = {
 				government_has_flag = government_is_kehillah
 				has_variable = kehillah_bet_din_stand_in_for
-				kehillah_scholarly_rite_head_can_convene_trigger = yes
-				has_variable = kehillah_synod_in_session
 			}
 		}
 	}
@@ -385,8 +383,6 @@ activity_kehillah_bet_din_conference = {
 		defaults = {
 			1 = kehillah_bet_din_invite_rule_targeted_sages
 			2 = kehillah_bet_din_invite_rule_local_scholars
-
-			5 = kehillah_bet_din_invite_rule_synod_delegates
 		}
 	}
 
@@ -681,22 +677,8 @@ activity_kehillah_bet_din_conference = {
 					scope:activity = {
 						progress_activity_phase_after = { days = kehillah_bet_din_case_phase_days }
 					}
-					# A normal Sitting hears a third ordinary case. A Synod or
-					# Sanhedrin instead reserves the third phase for its one
-					# exceptional matter: a proposed change to rite doctrine.
-					if = {
-						limit = {
-							OR = {
-								has_activity_intent = kehillah_bet_din_synod_intent
-								has_activity_intent = kehillah_bet_din_sanhedrin_intent
-							}
-						}
-						kehillah_synod_open_session_effect = yes
-					}
-					else = {
-						kehillah_bet_din_draw_fresh_case_effect = yes
-						kehillah_bet_din_rows_open_case_effect = yes
-					}
+					kehillah_bet_din_draw_fresh_case_effect = yes
+					kehillah_bet_din_rows_open_case_effect = yes
 				}
 			}
 		}
@@ -704,7 +686,7 @@ activity_kehillah_bet_din_conference = {
 
 	# The docket closes here, not in an event chain. kehillah_bet_din.
 	# 0099 reads involved_activity.var:kehillah_bet_din_session_score -- the sum of
-	# the ordinary cases' verdict tiers (three for Justice, two for a Synod) -- and applies the session's own
+	# the ordinary cases' verdict tiers (three) -- and applies the session's own
 	# reward on top of the per-case effects, then clears the session
 	# scratch state. Guarded to the host: on_complete, like
 	# on_phase_active, runs once per attending character, and the closing
@@ -729,17 +711,7 @@ activity_kehillah_bet_din_conference = {
 				}
 				complete_activity_intent = yes
 			}
-			# The doctrine ruling is deliberately queued before the ordinary
-			# docket's leave-taking, so it is the Synod's third decision rather
-			# than an interruption in either of the first two cases.
-			if = {
-				limit = { scope:activity = { has_variable = kehillah_synod_takkanah } }
-				kehillah_synod_prepare_closing_ruling_effect = yes
-				trigger_event = kehillah_synod.0103
-			}
 			trigger_event = kehillah_bet_din.0099
-			# A synod may now conclude without nominating a motion.
-			remove_variable = kehillah_synod_in_session
 			if = { limit = { has_variable = kehillah_bet_din_lay_seat } remove_variable = kehillah_bet_din_lay_seat }
 		}
 		# 2026-11-25: each guest's own close -- a friend made,
@@ -943,15 +915,12 @@ activity_kehillah_bet_din_conference = {
 	# (common/activities/intents/kehillah_bet_din_intents.txt) is the same
 	# Justice intent, same icon and auto-completion, with a weight that is
 	# never below 10.
-	# V45 (docs/spec/v45-rabbinic-synods-and-minhag-ashkenaz.md): the
-	# Synod and Sanhedrin intents are the gated tiers of the same sitting
-	# (common/activities/intents/kehillah_synod_intents.txt). Host only.
+	# 2026-12-24: a Synod and the Sanhedrin are activities of their own
+	# (kehillah_synod.txt, kehillah_sanhedrin.txt).
 	host_intents = {
 		default = kehillah_bet_din_justice_intent
 		intents = {
 			kehillah_bet_din_justice_intent
-			kehillah_bet_din_synod_intent
-			kehillah_bet_din_sanhedrin_intent
 		}
 	}
 

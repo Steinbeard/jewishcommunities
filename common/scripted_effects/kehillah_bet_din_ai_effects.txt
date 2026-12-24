@@ -166,38 +166,8 @@ kehillah_bet_din_stand_in_handoff_effect = {
 # leader, now host (kehillah_bet_din_ai.0001).
 # ---------------------------------------------------------------------
 kehillah_bet_din_ai_choose_intent_effect = {
-	if = {
-		limit = { kehillah_bet_din_sanhedrin_intent_valid_trigger = yes }
-		set_activity_intent = kehillah_bet_din_sanhedrin_intent
-	}
-	else_if = {
-		limit = { kehillah_bet_din_synod_intent_valid_trigger = yes }
-		if = {
-			limit = { NOT = { government_has_flag = government_is_kehillah } }
-			set_activity_intent = kehillah_bet_din_synod_intent
-		}
-		else = {
-			random = {
-				chance = kehillah_bet_din_ai_synod_chance
-				set_activity_intent = kehillah_bet_din_synod_intent
-			}
-		}
-	}
-	if = {
-		limit = {
-			NOT = { has_activity_intent = kehillah_bet_din_sanhedrin_intent }
-			NOT = { has_activity_intent = kehillah_bet_din_synod_intent }
-		}
-		set_activity_intent = kehillah_bet_din_justice_intent
-		debug_log = "KEHILLAH_BD_AI INTENT justice"
-	}
-	else_if = {
-		limit = { has_activity_intent = kehillah_bet_din_sanhedrin_intent }
-		debug_log = "KEHILLAH_BD_AI INTENT sanhedrin"
-	}
-	else = {
-		debug_log = "KEHILLAH_BD_AI INTENT synod"
-	}
+	set_activity_intent = kehillah_bet_din_justice_intent
+	debug_log = "KEHILLAH_BD_AI INTENT justice"
 }
 
 # ---------------------------------------------------------------------
@@ -260,41 +230,6 @@ kehillah_bet_din_ai_gather_court_effect = {
 		kehillah_bet_din_ai_invite_player_effect = yes
 	}
 
-	if = {
-		limit = {
-			OR = {
-				has_activity_intent = kehillah_bet_din_synod_intent
-				has_activity_intent = kehillah_bet_din_sanhedrin_intent
-			}
-		}
-		every_independent_ruler = {
-			limit = {
-				NOT = { this = scope:host }
-				NOT = { is_in_list = kehillah_bd_ai_judges }
-				government_has_flag = government_is_kehillah
-				kehillah_bet_din_ai_guest_candidate_trigger = yes
-				faith = scope:host.faith # 2026-11-25, as kehillah_synod_invite_rules.txt
-				OR = {
-					scope:host = { has_activity_intent = kehillah_bet_din_sanhedrin_intent }
-					kehillah_shares_rite_trigger = { OTHER = scope:host }
-				}
-			}
-			add_to_temporary_list = kehillah_bd_ai_delegates
-		}
-		ordered_in_list = {
-			list = kehillah_bd_ai_delegates
-			limit = { is_ai = yes }
-			order_by = kehillah_bet_din_judge_score_value
-			max = kehillah_bet_din_stand_in_forced_delegates
-			check_range_bounds = no
-			kehillah_bet_din_ai_add_guest_effect = yes
-		}
-		every_in_list = {
-			list = kehillah_bd_ai_delegates
-			limit = { is_ai = no }
-			kehillah_bet_din_ai_invite_player_effect = yes
-		}
-	}
 }
 
 # Scope: an AI guest; needs scope:activity.

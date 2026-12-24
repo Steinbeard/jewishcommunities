@@ -1,6 +1,7 @@
 ﻿# V45 rabbinic synods (docs/spec/v45-rabbinic-synods-and-minhag-ashkenaz.md).
-# A synod is a Sitting of the Bet Din held with the Synod or Sanhedrin intent
-# (common/activities/intents/kehillah_synod_intents.txt).
+# Since 2026-12-24 a Synod and the Sanhedrin are activities of their own
+# (docs/implementation/2026-12-24-synods-and-the-sanhedrin.md); who votes and
+# what carries is in kehillah_motion_triggers.txt.
 
 # Scope: a character with a capital county (a Kehillah leader). Ashkenaz is
 # the two Ashkenazi minhag regions, plus England, which
@@ -50,26 +51,6 @@ kehillah_is_sanhedrin_head_trigger = {
 	trigger_else = { always = no }
 }
 
-# Scope: the host's involved activity is a sitting with the Sanhedrin intent.
-kehillah_synod_is_sanhedrin_trigger = {
-	involved_activity.var:kehillah_synod_level ?= flag:sanhedrin
-}
-
-# Scope: a character attending a synod. HOST: its host. Delegates vote: at
-# both a Synod and a Sanhedrin, every other attending community leader.
-# Attendance and the reach of the resulting ruling are separate.
-kehillah_synod_delegate_trigger = {
-	NOT = { this = $HOST$ }
-	is_alive = yes
-	government_has_flag = government_is_kehillah
-	# 2026-11-15: a Synod speaks for its rite, so only leaders of the host's
-	# rite vote. A Sanhedrin binds all Israel; anyone attending votes.
-	trigger_if = {
-		limit = { $HOST$ = { NOT = { kehillah_synod_is_sanhedrin_trigger = yes } } }
-		kehillah_shares_rite_trigger = { OTHER = $HOST$ }
-	}
-}
-
 # 2026-11-15: the scoped character keeps the same rite as OTHER. Synod
 # rulings bind by rite, replacing the minhag region (Daniel's direction;
 # docs/spec/2026-11-15-ai-hosted-sittings-via-stand-in.md).
@@ -79,38 +60,8 @@ kehillah_shares_rite_trigger = {
 	rite = { this = $OTHER$.rite }
 }
 
-# Scope: the host, inside a synod event (root = the host).
-kehillah_synod_quorum_present_trigger = {
-	trigger_if = {
-		limit = { kehillah_synod_is_sanhedrin_trigger = yes }
-		involved_activity ?= {
-			any_attending_character = {
-				count >= kehillah_sanhedrin_quorum
-				kehillah_synod_delegate_trigger = { HOST = root }
-			}
-		}
-	}
-	trigger_else = {
-		involved_activity ?= {
-			any_attending_character = {
-				count >= kehillah_synod_quorum
-				kehillah_synod_delegate_trigger = { HOST = root }
-			}
-		}
-	}
-}
-kehillah_synod_motion_carried_trigger = {
-	involved_activity ?= {
-		has_variable = kehillah_synod_votes_for
-		has_variable = kehillah_synod_votes_against
-		var:kehillah_synod_votes_for > var:kehillah_synod_votes_against
-	}
-}
-
-# Scope: a would-be host. Enough other community leaders to make a quorum
-# if they come. Every Kehillah leader is invited to both tiers.
-# 2026-11-15: enough OTHER communities of the host's rite to make a quorum
-# (was: any registered community). The name is kept for its callers.
+# Scope: a would-be host. Enough other community leaders of his rite to make
+# a quorum, if they come.
 kehillah_synod_region_has_quorum_trigger = {
 	any_in_global_list = {
 		variable = kehillah_registered_communities
@@ -122,118 +73,7 @@ kehillah_synod_region_has_quorum_trigger = {
 		}
 	}
 }
-kehillah_sanhedrin_has_quorum_trigger = {
-	any_in_global_list = {
-		variable = kehillah_registered_communities
-		count >= kehillah_sanhedrin_quorum
-		holder ?= {
-			NOT = { this = root }
-			government_has_flag = government_is_kehillah
-		}
-	}
-}
 
-# Scope: a would-be host. Each takkanah's own availability, shared by the
-# motion events and the intents' "anything left to enact" gate.
-kehillah_synod_can_propose_herem_polygamy_trigger = {
-	# 2026-11-15: keeping Minhag Ashkenaz replaces sitting in the Ashkenazi
-	# region (minhag regions retired).
-	exists = rite:minhag_ashkenaz
-	exists = rite
-	rite = { this = rite:minhag_ashkenaz }
-	NOT = { exists = global_var:kehillah_gershom_herem_renewed }
-}
-# The Sanhedrin alone may bind the general rite to Gershom's herem.
-kehillah_synod_can_propose_herem_all_israel_trigger = {
-	kehillah_is_sanhedrin_head_trigger = yes
-	exists = rite:rabbinism
-	rite:rabbinism = { rite_has_doctrine = doctrine_polygamy }
-}
-kehillah_synod_can_propose_ketubbah_clause_trigger = {
-	rite = { rite_has_doctrine = doctrine_polygamy }
-	primary_title = { NOT = { has_variable = kehillah_takkanah_ketubbah_clause } }
-}
-kehillah_synod_can_propose_gentile_courts_trigger = {
-	primary_title = { NOT = { has_variable = kehillah_takkanah_gentile_courts } }
-}
-kehillah_synod_can_propose_informers_trigger = {
-	primary_title = { NOT = { has_variable = kehillah_takkanah_informers } }
-}
-kehillah_synod_can_propose_hayishuv_trigger = {
-	primary_title = { NOT = { has_variable = kehillah_takkanah_hayishuv } }
-}
-kehillah_synod_can_propose_letters_trigger = {
-	primary_title = { NOT = { has_variable = kehillah_takkanah_letters } }
-}
-
-# A Synod's exceptional third matter is a rite-doctrine proposal. Communal
-# ordinances remain defined for future use, but do not open this intent.
-kehillah_synod_has_marriage_motion_trigger = {
-    always = no # Retired in the 2026-11-26 consolidation.
-}
-kehillah_synod_has_communal_motion_trigger = {
-    always = no # Retired in the 2026-11-26 consolidation.
-}
-
-kehillah_synod_has_open_takkanah_trigger = {
-    exists = primary_title
-    OR = {
-        kehillah_synod_can_propose_herem_person_trigger = yes
-        AND = { kehillah_reform_any_motion_trigger = yes OR = { is_ai = no rite ?= { has_variable = kehillah_reform_pending_tenet } } }
-        AND = { is_ai = no kehillah_synod_has_law_motion_trigger = yes }
-    }
-}
-
-# ---------------------------------------------------------------------
-# 2026-11-25 dynamic agenda: the headship of the rite.
-# ---------------------------------------------------------------------
-# Scope: a would-be host. His rite may take a head by merit and has none,
-# and nobody holds the faith's head-of-rite title (V47).
-kehillah_synod_rite_headship_open_trigger = {
-	faith = faith:rabbinic_faith
-	exists = rite
-	rite = { rite_has_doctrine = kehillah_recognition_of_sages }
-	kehillah_rite_has_no_head_trigger = yes
-	NOT = { exists = title:d_kehillah_gaonate.holder }
-}
-# Scope: a character the sitting might name head of the rite. A Synod may
-# raise a qualified head of an academy without the full merit the yearly
-# acclamation needs (kehillah_head_of_rite_merit_trigger): the gathering's
-# vote stands in for the fame of his yeshiva. HOST: the host.
-kehillah_synod_head_candidate_trigger = {
-	is_alive = yes
-	kehillah_head_of_rite_leader_trigger = yes
-	kehillah_recognizes_gaonic_authority_trigger = yes
-	kehillah_qualified_rosh_yeshiva_trigger = yes
-	kehillah_shares_rite_trigger = { OTHER = $HOST$ }
-	NOT = { has_character_flag = kehillah_declined_head_of_rite }
-}
-# Scope: the host, in a synod event. Someone at the sitting could be named.
-kehillah_synod_can_propose_head_trigger = {
-	kehillah_synod_rite_headship_open_trigger = yes
-	involved_activity ?= {
-		any_attending_character = {
-			kehillah_synod_head_candidate_trigger = { HOST = root }
-		}
-	}
-}
-
-# ---------------------------------------------------------------------
-# 2026-11-25 dynamic agenda: common undertakings. Each is marked on the
-# host's community for kehillah_synod_undertaking_cooldown_years, and on
-# every community it bound.
-# ---------------------------------------------------------------------
-kehillah_synod_can_propose_captives_trigger = {
-	primary_title ?= { NOT = { has_variable = kehillah_undertaking_captives } }
-}
-kehillah_synod_can_propose_fast_trigger = {
-	primary_title ?= { NOT = { has_variable = kehillah_undertaking_fast } }
-}
-kehillah_synod_can_propose_levy_trigger = {
-	primary_title ?= { NOT = { has_variable = kehillah_undertaking_levy } }
-	# The levy endows the host's own academy.
-	kehillah_qualified_rosh_yeshiva_trigger = yes
-}
 # ---------------------------------------------------------------------
 # 2026-11-25 law and custom (kehillah_synod.0109): doctrines of the host's
 # rite that are not settled Torah or Talmudic law. Each row is offered
@@ -244,43 +84,6 @@ kehillah_synod_can_propose_levy_trigger = {
 kehillah_synod_law_rite_trigger = {
 	faith = { religion_tag = judaism_religion }
 	exists = rite
-}
-kehillah_synod_can_propose_divorce_approval_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = doctrine_divorce_approval } }
-}
-kehillah_synod_can_propose_divorce_allowed_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = doctrine_divorce_allowed } }
-}
-kehillah_synod_can_propose_proselytism_encouraged_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = kehillah_proselytism_encouraged } }
-}
-kehillah_synod_can_propose_proselytism_discouraged_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = kehillah_proselytism_discouraged } }
-}
-kehillah_synod_can_propose_clergy_either_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = doctrine_clerical_gender_either } }
-}
-kehillah_synod_can_propose_clergy_male_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = doctrine_clerical_gender_male_only } }
-}
-kehillah_synod_can_propose_funeral_bewailment_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = doctrine_funeral_bewailment } }
-}
-kehillah_synod_can_propose_funeral_stoic_trigger = {
-	kehillah_synod_law_rite_trigger = yes
-	rite = { NOT = { rite_has_doctrine = doctrine_funeral_stoic } }
-}
-kehillah_synod_can_propose_recognition_trigger = {
-	faith = faith:rabbinic_faith
-	exists = rite
-	rite = { NOT = { rite_has_doctrine = kehillah_recognition_of_sages } }
 }
 kehillah_synod_has_law_motion_trigger = {
     kehillah_synod_law_rite_trigger = yes
@@ -293,10 +96,6 @@ kehillah_synod_has_law_motion_trigger = {
     }
 }
 
-kehillah_synod_has_undertaking_motion_trigger = {
-    always = no # Retired in the 2026-11-26 consolidation.
-}
-
 # Scope: the would-be host. The office gives a scholarly head the right
 # to convene; activity requirements still check quorum and cooldown.
 kehillah_scholarly_rite_head_can_convene_trigger = {
@@ -306,29 +105,3 @@ kehillah_scholarly_rite_head_can_convene_trigger = {
 	}
 }
 
-# Completion callback version: never uses the hosts involved_activity link.
-# scope:activity is supplied by on_complete; scope:kehillah_synod_level is captured.
-kehillah_synod_closing_quorum_trigger = {
-	trigger_if = {
-		limit = { scope:kehillah_synod_level ?= flag:sanhedrin }
-		scope:activity = {
-			any_attending_character = {
-				count >= kehillah_sanhedrin_quorum
-				NOT = { this = root }
-				is_alive = yes
-				government_has_flag = government_is_kehillah
-			}
-		}
-	}
-	trigger_else = {
-		scope:activity = {
-			any_attending_character = {
-				count >= kehillah_synod_quorum
-				NOT = { this = root }
-				is_alive = yes
-				government_has_flag = government_is_kehillah
-				kehillah_shares_rite_trigger = { OTHER = root }
-			}
-		}
-	}
-}

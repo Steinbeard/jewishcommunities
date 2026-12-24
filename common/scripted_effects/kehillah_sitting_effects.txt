@@ -1,0 +1,340 @@
+﻿# =====================================================================
+# HOW A SITTING RUNS: opening it, passing from phase to phase, whom to
+# speak to, and the AI's own. The vote and what it changes are in
+# kehillah_motion_effects.txt. Events: kehillah_sitting.
+# =====================================================================
+
+# Scope: the one who presides, when his guests are in. A sitting whose
+# question was never named asks for it now.
+kehillah_sitting_open_effect = {
+	if = {
+		limit = { involved_activity = { has_variable = kehillah_mo_by } }
+		trigger_event = { id = kehillah_sitting.0120 days = 1 }
+	}
+	else = {
+		involved_activity = { set_variable = { name = kehillah_sitting_waits value = yes } }
+		trigger_event = { id = kehillah_sitting.0100 days = 1 }
+	}
+}
+# Scope: the one who presides. The event is answered: on to the next.
+kehillah_sitting_next_effect = {
+	hidden_effect = {
+		involved_activity ?= { progress_activity_phase_after = { days = 3 } }
+	}
+}
+# Scope: the activity. Every player with a voice is asked for his side.
+kehillah_sitting_ask_players_effect = {
+	every_attending_character = {
+		limit = {
+			is_ai = no
+			kehillah_sitting_elector_trigger = yes
+			NOT = { has_variable = kehillah_mo_chosen }
+		}
+		trigger_event = { id = kehillah_sitting.0130 days = 1 }
+	}
+}
+
+# Scope: whoever speaks; scope:activity and scope:kehillah_motion saved.
+# scope:kehillah_spoken_to is the one likeliest to move his way, and
+# scope:kehillah_debtor one who owes him and is not with him yet.
+kehillah_sitting_pick_listeners_effect = {
+	save_scope_as = kehillah_speaker
+	if = {
+		limit = { var:kehillah_mo_chosen ?= flag:against }
+		scope:activity = {
+			ordered_attending_character = {
+				limit = {
+					kehillah_sitting_may_be_moved_trigger = yes
+					NOT = { is_in_guest_subset = { name = kehillah_against } }
+				}
+				order_by = kehillah_synod_score_against_value
+				position = 0
+				check_range_bounds = no
+				save_scope_as = kehillah_spoken_to
+			}
+		}
+	}
+	else = {
+		scope:activity = {
+			ordered_attending_character = {
+				limit = {
+					kehillah_sitting_may_be_moved_trigger = yes
+					NOT = { is_in_guest_subset = { name = kehillah_for } }
+				}
+				order_by = kehillah_synod_score_value
+				position = 0
+				check_range_bounds = no
+				save_scope_as = kehillah_spoken_to
+			}
+			# Whom his argument would win. Named here, in the event's opening:
+			# inside the option it would be worked out again for every frame
+			# its tooltip is open.
+			ordered_attending_character = {
+				limit = {
+					kehillah_sitting_may_be_moved_trigger = yes
+					is_in_guest_subset = { name = kehillah_undecided }
+				}
+				order_by = kehillah_synod_score_value
+				max = 2
+				check_range_bounds = no
+				add_to_list = kehillah_persuaded
+			}
+			ordered_attending_character = {
+				limit = {
+					kehillah_sitting_may_be_moved_trigger = yes
+					NOT = { is_in_guest_subset = { name = kehillah_for } }
+					scope:kehillah_speaker = { has_usable_hook = prev }
+				}
+				order_by = kehillah_synod_score_against_value
+				position = 0
+				check_range_bounds = no
+				save_scope_as = kehillah_debtor
+			}
+		}
+	}
+}
+
+# Any scope, with scope:activity. How many stand where, for the text.
+kehillah_sitting_count_sides_effect = {
+	save_scope_value_as = { name = kehillah_count_for value = scope:activity.kehillah_sitting_for_count_value }
+	save_scope_value_as = { name = kehillah_count_against value = scope:activity.kehillah_sitting_against_count_value }
+	save_scope_value_as = { name = kehillah_count_undecided value = scope:activity.kehillah_sitting_undecided_count_value }
+}
+
+# Scope: the one who presides. His argument told: two of the undecided come
+# to him, or, when nobody is undecided, the nearest opponent thinks again.
+kehillah_sitting_persuade_undecided_effect = {
+	if = {
+		limit = {
+			any_in_list = { list = kehillah_persuaded is_in_guest_subset = { name = kehillah_undecided } }
+		}
+		custom_tooltip = kehillah_sitting_two_come_tt
+		hidden_effect = {
+			every_in_list = {
+				list = kehillah_persuaded
+				limit = { is_in_guest_subset = { name = kehillah_undecided } }
+				kehillah_sitting_move_toward_effect = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_spoken_to }
+		scope:kehillah_spoken_to = {
+			custom_tooltip = kehillah_sitting_moves_toward_tt
+			hidden_effect = { kehillah_sitting_move_toward_effect = yes }
+		}
+	}
+	else = { custom_tooltip = kehillah_sitting_nobody_moves_tt }
+}
+# Scope: the one who presides, answering his opponent. WAY: toward or away.
+kehillah_sitting_swing_effect = {
+	custom_tooltip = kehillah_sitting_swing_$WAY$_tt
+	hidden_effect = {
+		scope:activity = {
+			random_attending_character = {
+				limit = {
+					kehillah_sitting_may_be_moved_trigger = yes
+					NOT = { this = scope:kehillah_opponent }
+					kehillah_sitting_can_swing_$WAY$_trigger = yes
+				}
+				weight = {
+					base = 1
+					modifier = { add = 10 is_in_guest_subset = { name = kehillah_undecided } }
+				}
+				save_scope_as = kehillah_swung
+			}
+		}
+		scope:kehillah_swung ?= { kehillah_sitting_move_$WAY$_effect = yes }
+	}
+}
+
+# Scope: a player who is a delegate.
+kehillah_sitting_choose_side_effect = {
+	set_variable = { name = kehillah_mo_chosen value = flag:$SIDE$ days = 365 }
+	scope:host = { add_opinion = { target = root modifier = respect_opinion opinion = $OPINION$ } }
+	hidden_effect = { kehillah_sitting_take_side_effect = yes }
+}
+kehillah_sitting_delegate_speaks_effect = {
+	if = {
+		limit = { var:kehillah_mo_chosen ?= flag:against }
+		scope:kehillah_spoken_to = {
+			custom_tooltip = kehillah_sitting_moves_away_tt
+			hidden_effect = { kehillah_sitting_move_away_effect = yes }
+		}
+	}
+	else = {
+		scope:kehillah_spoken_to = {
+			custom_tooltip = kehillah_sitting_moves_toward_tt
+			hidden_effect = { kehillah_sitting_move_toward_effect = yes }
+		}
+	}
+}
+
+# =====================================================================
+# THE AI'S SITTINGS, through a landed stand-in (the Bet Din's pattern,
+# docs/spec/2026-11-15-ai-hosted-sittings-via-stand-in.md).
+# =====================================================================
+# Scope: an AI head who may host. KIND: synod or sanhedrin.
+kehillah_sitting_ai_convene_effect = {
+	save_scope_as = kehillah_sitting_head
+	if = {
+		limit = { is_landed = yes }
+		add_character_flag = { flag = kehillah_sitting_ai_override days = 60 }
+		debug_log = "KEHILLAH_SITTING AI ATTEMPT direct: $KIND$"
+		ai_attempt_to_host_activity = activity_kehillah_$KIND$
+	}
+	else = {
+		kehillah_bet_din_ai_pick_stand_in_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_bd_ai_stand_in
+				scope:kehillah_bd_ai_stand_in = { NOT = { has_variable = kehillah_sitting_stand_in_for } }
+			}
+			scope:kehillah_bd_ai_stand_in = {
+				set_variable = { name = kehillah_sitting_stand_in_for value = scope:kehillah_sitting_head days = 60 }
+				set_variable = { name = kehillah_sitting_stand_in_kind value = flag:$KIND$ days = 60 }
+				add_character_flag = { flag = kehillah_sitting_ai_override days = 60 }
+				debug_log = "KEHILLAH_SITTING AI ATTEMPT via stand-in: $KIND$"
+				ai_attempt_to_host_activity = activity_kehillah_$KIND$
+			}
+		}
+		else = { debug_log = "KEHILLAH_SITTING AI NO_STAND_IN" }
+	}
+}
+# The handover. root = the activity (on_start), scope:host = the stand-in.
+kehillah_sitting_handoff_effect = {
+	scope:host = { save_scope_as = kehillah_sitting_stand_in }
+	scope:kehillah_sitting_stand_in.var:kehillah_sitting_stand_in_for = { save_scope_as = kehillah_sitting_head }
+	if = {
+		limit = {
+			scope:kehillah_sitting_head = {
+				is_alive = yes
+				is_imprisoned = no
+				NOT = { exists = involved_activity }
+				exists = domicile
+				domicile.domicile_location = root.activity_location
+			}
+		}
+		scope:kehillah_sitting_head = { add_to_activity_without_travel = root }
+		set_activity_host = scope:kehillah_sitting_head
+		if = {
+			limit = { scope:kehillah_sitting_stand_in = { is_participant_in_activity = root } }
+			scope:kehillah_sitting_stand_in = { remove_from_activity = root }
+		}
+		set_variable = { name = kehillah_sitting_await_guests value = yes }
+		scope:kehillah_sitting_head = {
+			add_prestige = { value = kehillah_synod_prestige_cost multiply = -1 }
+			trigger_event = { id = kehillah_sitting.0105 days = 1 }
+			trigger_event = { id = kehillah_sitting.0107 days = kehillah_sitting_ai_gathering_days }
+		}
+		if = {
+			limit = { activity_host = scope:kehillah_sitting_head }
+			debug_log = "KEHILLAH_SITTING AI HANDOFF PASS"
+		}
+		else = { debug_log = "KEHILLAH_SITTING AI HANDOFF FAIL: the host did not change" }
+	}
+	else = {
+		debug_log = "KEHILLAH_SITTING AI HANDOFF ABORT: the head is away"
+		invalidate_activity = root
+	}
+	scope:kehillah_sitting_stand_in = {
+		remove_variable = kehillah_sitting_stand_in_for
+		remove_variable = kehillah_sitting_stand_in_kind
+		remove_character_flag = kehillah_sitting_ai_override
+	}
+}
+# Scope: the AI head, now host; scope:activity and scope:host saved. Players
+# with a voice are invited; AI delegates come if they would.
+kehillah_sitting_ai_gather_effect = {
+	if = {
+		limit = { scope:activity = { has_activity_type = activity_kehillah_sanhedrin } }
+		faith = {
+			every_clerical_elector_title = {
+				limit = { has_variable = kehillah_sanhedrin_seat }
+				holder ?= { add_to_temporary_list = kehillah_sitting_called }
+			}
+		}
+	}
+	else = {
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { holder ?= { kehillah_synod_elector_trigger = { HOST = scope:host } } }
+			holder = { add_to_temporary_list = kehillah_sitting_called }
+		}
+	}
+	every_in_list = {
+		list = kehillah_sitting_called
+		limit = {
+			NOT = { this = scope:host }
+			NOT = { exists = involved_activity }
+			is_imprisoned = no
+			is_adult = yes
+		}
+		if = {
+			limit = { is_ai = no }
+			invite_to_activity = scope:activity
+		}
+		else_if = {
+			limit = { is_travelling = no exists = location }
+			random = {
+				chance = 70
+				opinion_modifier = { opinion_target = scope:host multiplier = 0.3 }
+				if = {
+					limit = { location = scope:activity.activity_location }
+					add_to_activity_without_travel = scope:activity
+				}
+				else = { add_to_activity = scope:activity }
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Scope: a rite, once a year. Now and then one of its leaders brings the
+# question that is nearest his heart: a tenet he holds and the rite does not.
+# ---------------------------------------------------------------------
+kehillah_matter_ai_yearly_effect = {
+	if = {
+		limit = { kehillah_rite_has_free_matter_trigger = yes }
+		random = {
+			chance = kehillah_matter_ai_yearly_chance
+			save_scope_as = kehillah_mt_asking_rite
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					holder ?= {
+						is_ai = yes
+						is_adult = yes
+						rite ?= scope:kehillah_mt_asking_rite
+						any_character_tenet = {
+							save_temporary_scope_as = kehillah_mt_candidate
+							prev = {
+								has_personal_tenet = scope:kehillah_mt_candidate
+								kehillah_reform_can_core_trigger = { TENET = scope:kehillah_mt_candidate }
+							}
+						}
+					}
+				}
+				holder = { save_scope_as = kehillah_mt_by }
+			}
+			scope:kehillah_mt_by ?= {
+				random_character_tenet = {
+					limit = {
+						save_temporary_scope_as = kehillah_mt_candidate
+						prev = {
+							has_personal_tenet = scope:kehillah_mt_candidate
+							kehillah_reform_can_core_trigger = { TENET = scope:kehillah_mt_candidate }
+						}
+					}
+					save_scope_as = kehillah_mt_subject
+				}
+			}
+			if = {
+				limit = { exists = scope:kehillah_mt_subject }
+				kehillah_matter_bring_effect = { KIND = belief }
+			}
+			clear_saved_scope = kehillah_mt_subject
+			clear_saved_scope = kehillah_mt_by
+		}
+	}
+}

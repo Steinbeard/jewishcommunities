@@ -1,0 +1,182 @@
+﻿# Console-only probes for Synods, the Sanhedrin's sittings and matters
+# (docs/implementation/2026-12-24-synods-and-the-sanhedrin.md). Fire on the
+# player unless a line says otherwise: event kehillah_sitting_debug.<n>
+#   .1  report: may I call one, and why not; what waits; leaders per rite
+#   .2  make me the head of my rite, rested, with prestige (changes the save)
+#   .3  put a practice and a ban before my rite (changes the save)
+#   .4  an AI head calls a Synod now (fire on him: event ... <id>)
+#   .5  report on the sitting I am at: sides, scores, votes
+#   .6  everyone at my sitting owes me: all vote For
+#   .7  the AI head whose Synod is nearest: every rite's head, tried in turn
+namespace = kehillah_sitting_debug
+
+kehillah_sitting_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = { limit = { kehillah_scholarly_rite_head_can_convene_trigger = yes } debug_log = "sitting_debug: head of a rite with scholarly leadership" }
+		else = { debug_log = "sitting_debug: NOT the head of a scholarly rite" }
+		if = { limit = { kehillah_is_sanhedrin_head_trigger = yes } debug_log = "sitting_debug: Nasi" }
+		if = { limit = { kehillah_synod_region_has_quorum_trigger = yes } debug_log = "sitting_debug: quorum in the rite" }
+		else = { debug_log = "sitting_debug: NO quorum in the rite" }
+		if = { limit = { kehillah_rite_rested_trigger = yes } debug_log = "sitting_debug: the rite has rested" }
+		else = { debug_log = "sitting_debug: the rite has NOT rested" }
+		if = { limit = { kehillah_has_question_to_put_trigger = yes } debug_log = "sitting_debug: there is a question to put" }
+		else = { debug_log = "sitting_debug: NO question to put" }
+		if = { limit = { can_host_activity = activity_kehillah_synod } debug_log = "sitting_debug: the engine lets me host a Synod" }
+		else = { debug_log = "sitting_debug: the engine does NOT let me host a Synod" }
+		if = { limit = { can_host_activity = activity_kehillah_sanhedrin } debug_log = "sitting_debug: the engine lets me host the Sanhedrin" }
+		if = { limit = { kehillah_matter_open_trigger = { N = 1 } } debug_log = "sitting_debug: matter 1 is open" }
+		if = { limit = { kehillah_matter_open_trigger = { N = 2 } } debug_log = "sitting_debug: matter 2 is open" }
+		if = { limit = { kehillah_matter_open_trigger = { N = 3 } } debug_log = "sitting_debug: matter 3 is open" }
+		kehillah_matter_save_all_effect = yes
+		debug_log_scopes = yes
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				save_scope_as = kehillah_debug_rite
+				save_scope_value_as = {
+					name = kehillah_debug_leaders
+					value = {
+						value = 0
+						every_in_global_list = {
+							variable = kehillah_registered_communities
+							limit = { holder ?= { rite ?= scope:kehillah_debug_rite } }
+							add = 1
+						}
+					}
+				}
+				debug_log = "sitting_debug: leaders of this rite (kehillah_debug_rite, kehillah_debug_leaders)"
+				debug_log_scopes = yes
+			}
+		}
+	}
+}
+
+kehillah_sitting_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		add_prestige = 2000
+		add_piety = 2000
+		rite = {
+			set_variable = { name = kehillah_rite_head_person value = root }
+			if = { limit = { has_variable = kehillah_rite_ruling_rest } remove_variable = kehillah_rite_ruling_rest }
+		}
+		trigger_event = kehillah_sitting_debug.1
+	}
+}
+
+kehillah_sitting_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_practice_rows_effect = yes
+		if = {
+			limit = { has_variable = kehillah_synod_practice_2 }
+			kehillah_practice_bring_effect = { N = 2 }
+		}
+		clear_saved_scope = kehillah_mt_drop
+		clear_saved_scope = kehillah_mt_weight
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					is_ai = yes
+					kehillah_shares_rite_trigger = { OTHER = root }
+					NOT = { kehillah_cherem_in_full_trigger = yes }
+				}
+			}
+			holder = {
+				if = { limit = { NOT = { has_trait = kehillah_cherem_trait } } add_trait = kehillah_cherem_trait }
+				add_trait_xp = { trait = kehillah_cherem_trait value = 99 }
+				add_to_global_variable_list = { name = kehillah_cherem_tracked target = this }
+				save_scope_as = kehillah_mt_subject
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_mt_subject scope:kehillah_mt_subject = { is_alive = yes } }
+			rite = { kehillah_matter_bring_effect = { KIND = ban } }
+		}
+		trigger_event = kehillah_sitting_debug.1
+	}
+}
+
+kehillah_sitting_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { kehillah_synod_ai_can_host_trigger = yes }
+			debug_log = "sitting_debug: he may call a Synod"
+			kehillah_sitting_ai_convene_effect = { KIND = synod }
+		}
+		else = {
+			debug_log = "sitting_debug: he may NOT call a Synod"
+			trigger_event = kehillah_sitting_debug.1
+		}
+	}
+}
+
+kehillah_sitting_debug.5 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	trigger = { exists = involved_activity }
+	immediate = {
+		kehillah_sitting_save_scopes_effect = yes
+		kehillah_sitting_count_sides_effect = yes
+		if = { limit = { this = scope:host } debug_log = "sitting_debug: I preside" }
+		debug_log = "sitting_debug: the counts"
+		debug_log_scopes = yes
+		scope:activity = {
+			every_attending_character = {
+				limit = { kehillah_sitting_elector_trigger = yes }
+				save_scope_value_as = { name = kehillah_debug_score value = kehillah_synod_score_value }
+				save_scope_value_as = { name = kehillah_debug_lean value = kehillah_synod_lean_value }
+				if = { limit = { is_in_guest_subset = { name = kehillah_for } } debug_log = "sitting_debug: FOR" }
+				else_if = { limit = { is_in_guest_subset = { name = kehillah_against } } debug_log = "sitting_debug: AGAINST" }
+				else_if = { limit = { is_in_guest_subset = { name = kehillah_undecided } } debug_log = "sitting_debug: UNDECIDED" }
+				else = { debug_log = "sitting_debug: ON NO SIDE" }
+				debug_log_scopes = yes
+			}
+		}
+	}
+}
+
+kehillah_sitting_debug.6 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	trigger = { exists = involved_activity }
+	immediate = {
+		kehillah_sitting_save_scopes_effect = yes
+		scope:activity = {
+			every_attending_character = {
+				limit = { kehillah_sitting_elector_trigger = yes }
+				kehillah_sitting_pledge_effect = yes
+			}
+		}
+		trigger_event = kehillah_sitting_debug.5
+	}
+}
+
+kehillah_sitting_debug.7 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				every_in_global_list = {
+					variable = kehillah_registered_communities
+					limit = { holder ?= { kehillah_synod_ai_can_host_trigger = yes } }
+					holder = { trigger_event = kehillah_sitting_debug.4 }
+				}
+			}
+		}
+	}
+}

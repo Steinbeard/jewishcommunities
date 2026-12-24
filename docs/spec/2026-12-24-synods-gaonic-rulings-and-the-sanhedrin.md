@@ -1,9 +1,18 @@
-**Status:** APPROVED TO BUILD by Daniel, 2026-12-24 ("Please spec and do a well documented implementation"),
-**once the other active sessions finish**: [books as objects](2026-12-24-books-as-objects-and-open-genres.md),
-then the [pillar redesign](2026-12-24-three-pillars-three-behaviours.md) with
-[Kehillah contracts](2026-12-24-kehillah-contracts.md). Nothing here is built. He agreed to the direction in
-chat; the details marked **(mine)** in section 13 are my choices, and he can change any of them before its stage
-starts. Facts about today's build were read from source on 2026-12-24. No game was run for this document.
+**Status:** BUILDING since 2026-12-24. Approved by Daniel that day ("Please spec and do a well documented
+implementation Once the other active agents eventually finishing"; then "You're free to do your work!"). What is built, stage by
+stage, and where it departs from this text is in [the build note](../implementation/2026-12-24-synods-and-the-sanhedrin.md).
+The details marked **(mine)** in section 13 are my choices, and Daniel can change any of them.
+
+**Corrected the same day,** after the [books](../implementation/2026-12-24-books-as-objects.md),
+[pillars and contracts](../implementation/2026-12-24-pillars-and-contracts-as-built.md) were finished:
+- **A book is one of two things.** A historical work is a name; a book written in play is a title nobody holds. Its standing sits
+  in a map on the rite. So "receive a book" (section 6) needs a path for each.
+- **The Greatness record has no loss.** The pillar build left out "a ruling can be overturned", because no court did it. Section 7
+  adds it: an overturned ruling takes one gathering off the record.
+- **The undecided** lean by the same four Greatness steps the vote uses today, not by a new number.
+- **A favor is vanilla's hook,** and is spent the way the Nagid's petition spends it.
+- **The matter is chosen when the letters go out,** not in the planner. One screen does both jobs, and the planner needs no list.
+- **"Bring a Matter" is agreed first and named after.** The head answers by his opinion of you. Then you say what it is about.
 
 **Supersedes**
 - [Synod consolidation](2026-11-26-synod-consolidation.md): the Synod as an intent of the Bet Din, its place as

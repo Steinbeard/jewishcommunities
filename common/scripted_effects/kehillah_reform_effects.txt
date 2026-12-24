@@ -14,10 +14,9 @@ kehillah_reform_clear_choice_effect = {
     remove_variable = kehillah_reform_drop_3
     clear_variable_list = kehillah_reform_seen
 }
-# Three actual tenet objects, ranked by queued controversy and personal adoption.
+# Three actual tenet objects, his own personal tenets first.
 kehillah_reform_pick_pressing_effect = {
     save_scope_as = kehillah_reform_picker
-    kehillah_reform_resolve_pending_effect = yes
     remove_variable = kehillah_reform_pick_1
     remove_variable = kehillah_reform_pick_2
     remove_variable = kehillah_reform_pick_3
@@ -29,7 +28,6 @@ kehillah_reform_pick_pressing_effect = {
         }
         order_by = {
             value = 1
-            if = { limit = { exists = scope:kehillah_reform_picker.rite.var:kehillah_reform_pending_topic this = scope:kehillah_reform_picker.rite.var:kehillah_reform_pending_topic } add = 100 }
             if = { limit = { scope:kehillah_reform_picker = { has_personal_tenet = prev } } add = 40 }
         }
         max = 3
@@ -49,82 +47,86 @@ kehillah_reform_pick_pressing_effect = {
     var:kehillah_reform_pick_2 ?= { save_scope_as = kehillah_reform_pick_2 }
     var:kehillah_reform_pick_3 ?= { save_scope_as = kehillah_reform_pick_3 }
 }
+# Scope: the one who presides. The tenet, what is done with it and what gives
+# way are on him; they go onto the motion.
 kehillah_reform_put_motion_effect = {
-    involved_activity = {
-        set_variable = { name = kehillah_reform_topic value = prev.var:kehillah_reform_topic }
-        set_variable = { name = kehillah_reform_rite value = prev.rite }
-        set_variable = { name = kehillah_reform_action value = prev.var:kehillah_reform_action }
-        if = {
-            limit = { exists = prev.var:kehillah_reform_replacement }
-            set_variable = { name = kehillah_reform_replacement value = prev.var:kehillah_reform_replacement }
-        }
-    }
-    set_variable = { name = kehillah_reform_rite value = rite }
-    kehillah_synod_put_motion_effect = { MOTION = flag:tenet_reform }
-}
-kehillah_reform_enact_effect = {
-    kehillah_reform_resolve_pending_effect = yes
-    if = {
-        limit = { kehillah_reform_choice_valid_trigger = yes }
-        save_scope_value_as = { name = kehillah_synod_applied value = yes }
-        custom_tooltip = kehillah_reform_enacted_tt
-        if = {
-            limit = { var:kehillah_reform_action ?= flag:core }
-            rite = {
-                if = { limit = { exists = prev.var:kehillah_reform_replacement } remove_rite_tenet = prev.var:kehillah_reform_replacement }
-                add_rite_tenet = prev.var:kehillah_reform_topic
-                hidden_effect = { kehillah_rite_tenet_opens_study_effect = yes }
-            }
-        }
-        else = {
-            faith = {
-                if = { limit = { prev.var:kehillah_reform_action ?= flag:permit } set_tenet_status = { tenet = prev.var:kehillah_reform_topic status = permitted } }
-                else_if = { limit = { prev.var:kehillah_reform_action ?= flag:ban } set_tenet_status = { tenet = prev.var:kehillah_reform_topic status = prohibited } }
-                else = { set_tenet_status = { tenet = prev.var:kehillah_reform_topic status = known } }
-            }
-        }
-        faith = { every_faith_rite = { kehillah_standing_refresh_ceilings_rite_effect = yes } }
-        rite = {
+    hidden_effect = {
+        var:kehillah_reform_topic = { save_scope_as = kehillah_mo_tenet }
+        save_scope_value_as = { name = kehillah_mo_weight value = kehillah_belief_controversy_value }
+        involved_activity = {
+            set_variable = { name = kehillah_mo_kind value = flag:belief }
+            set_variable = { name = kehillah_mo_subject value = scope:kehillah_mo_tenet }
+            set_variable = { name = kehillah_mo_controversy value = scope:kehillah_mo_weight }
+            if = { limit = { prev.var:kehillah_reform_action ?= flag:permit } set_variable = { name = kehillah_mo_action value = flag:permit } }
+            else_if = { limit = { prev.var:kehillah_reform_action ?= flag:ban } set_variable = { name = kehillah_mo_action value = flag:forbid } }
+            else_if = { limit = { prev.var:kehillah_reform_action ?= flag:lift } set_variable = { name = kehillah_mo_action value = flag:lift } }
+            else = { set_variable = { name = kehillah_mo_action value = flag:core } }
             if = {
-                limit = { var:kehillah_reform_pending_topic ?= prev.var:kehillah_reform_topic }
-                remove_variable = kehillah_reform_pending_tenet
-                remove_variable = kehillah_reform_pending_topic
-                remove_variable = kehillah_reform_pending_action
+                limit = { exists = prev.var:kehillah_reform_replacement }
+                set_variable = { name = kehillah_mo_drop value = prev.var:kehillah_reform_replacement }
+            }
+            if = {
+                limit = { exists = prev.var:kehillah_mo_pick_bringer }
+                set_variable = { name = kehillah_mo_bringer value = prev.var:kehillah_mo_pick_bringer }
             }
         }
-        kehillah_record_synod_effect = yes
-        debug_log = "SYNOD_REFORM: enacted stored tenet object"
     }
-    else = { custom_tooltip = kehillah_reform_lapsed_tt debug_log = "SYNOD_REFORM: lapsed; no tenet removed" }
+    kehillah_motion_put_effect = yes
 }
-# Compatibility bridge only. The picker never enumerates this list.
-kehillah_reform_resolve_pending_effect = {
-    rite ?= {
-        if = { limit = { var:kehillah_reform_pending_tenet ?= 1 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_scholarly_study days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 2 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_literalism days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 3 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_hokhmah days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 4 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_unrelenting_faith days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 5 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_religious_legal_pronouncements days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 6 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_scholarly_study days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 7 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_religious_legal_pronouncements days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 8 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_communal_identity days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 9 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_avelei_tziyon days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 10 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_esotericism days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 11 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_asceticism days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 12 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_kiddush_hashem days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 13 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_sacred_liturgy days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 14 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_covenant_community days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 15 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_messianic_hope days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 16 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_prophetic_revelation days = 1 } }
-        else_if = { limit = { var:kehillah_reform_pending_tenet ?= 17 } set_variable = { name = kehillah_reform_pending_topic value = tenet:tenet_kehillah_temple_service days = 1 } }
-
+# Scope: the one who presides, with the tenet chosen. Only the Nasi has more
+# than one thing to do with it, and only a full rite must give one up.
+kehillah_reform_topic_chosen_effect = {
+    if = {
+        limit = { kehillah_is_sanhedrin_head_trigger = yes }
+        trigger_event = kehillah_reform.0002
+    }
+    else = {
+        set_variable = { name = kehillah_reform_action value = flag:core }
+        if = { limit = { exists = var:kehillah_reform_replacement } remove_variable = kehillah_reform_replacement }
+        if = {
+            limit = { rite = { pam_rite_is_at_core_tenet_cap_trigger = yes } }
+            trigger_event = kehillah_reform.0003
+        }
+        else = { kehillah_reform_put_motion_effect = yes }
     }
 }
+# Rite scope. The books know their tenets by number (var:kehillah_mt_index);
+# this finds the tenet and brings it as a matter.
+kehillah_matter_bring_indexed_effect = {
+    if = { limit = { var:kehillah_mt_index ?= 1 } tenet:tenet_kehillah_scholarly_study = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 2 } tenet:tenet_literalism = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 3 } tenet:tenet_kehillah_hokhmah = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 4 } tenet:tenet_unrelenting_faith = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 5 } tenet:tenet_religious_legal_pronouncements = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 6 } tenet:tenet_kehillah_scholarly_study = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 7 } tenet:tenet_religious_legal_pronouncements = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 8 } tenet:tenet_communal_identity = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 9 } tenet:tenet_kehillah_avelei_tziyon = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 10 } tenet:tenet_esotericism = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 11 } tenet:tenet_asceticism = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 12 } tenet:tenet_kehillah_kiddush_hashem = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 13 } tenet:tenet_kehillah_sacred_liturgy = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 14 } tenet:tenet_kehillah_covenant_community = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 15 } tenet:tenet_kehillah_messianic_hope = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 16 } tenet:tenet_kehillah_prophetic_revelation = { save_scope_as = kehillah_mt_subject } }
+    else_if = { limit = { var:kehillah_mt_index ?= 17 } tenet:tenet_kehillah_temple_service = { save_scope_as = kehillah_mt_subject } }
+    if = {
+        limit = {
+            exists = scope:kehillah_mt_subject
+            NOT = { rite_has_tenet = scope:kehillah_mt_subject }
+        }
+        kehillah_matter_bring_effect = { KIND = belief }
+    }
+    clear_saved_scope = kehillah_mt_subject
+    if = { limit = { has_variable = kehillah_mt_index } remove_variable = kehillah_mt_index }
+}
+# A book that won its controversy puts its tenet before the rite. One that
+# lost leaves nothing to rule on: only the Sanhedrin forbids a belief, and the
+# Nasi raises that himself.
 kehillah_reform_queue_from_machloket_effect = {
     if = {
-        limit = { kehillah_sefer_first_tenet_$KEY$ > 0 }
-        set_variable = { name = kehillah_reform_pending_tenet value = kehillah_sefer_first_tenet_$KEY$ years = 20 }
-        if = { limit = { var:kehillah_mk_outcome = 1 } set_variable = { name = kehillah_reform_pending_action value = flag:core years = 20 } }
-        else = { set_variable = { name = kehillah_reform_pending_action value = flag:ban years = 20 } }
+        limit = { kehillah_sefer_first_tenet_$KEY$ > 0 var:kehillah_mk_outcome ?= 1 }
+        set_variable = { name = kehillah_mt_index value = kehillah_sefer_first_tenet_$KEY$ days = 30 }
+        kehillah_matter_bring_indexed_effect = yes
     }
 }
