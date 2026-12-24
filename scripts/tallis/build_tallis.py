@@ -219,16 +219,19 @@ COLOURS = {'black': ((218, 208, 186), (30, 29, 33), (206, 195, 170)), 'blue': ((
 def painted(c): w, st, nb = (np.array(x, float) for x in c); k = cov[..., None]; a_ = at[..., None]; return ((w * (1 - k) + st * k) * (1 - a_) + nb * a_) * ao[..., None]
 for k, c in COLOURS.items(): im(painted(c)).save(WORK + f'diffuse_{k}.png')
 im(np.dstack([nX, 255 - nY, 255 / l])).save(WORK + 'normal_gl.png')
+def shrink(img, n):
+    """Box-shrink each channel on its own. An RGBA resize weights colour by alpha, and a mask's alpha is 0: every smaller level came out black."""
+    return Image.merge(img.mode, [c.resize((n, n), Image.BOX) for c in img.split()])
 def dds(name, arr, fmt, mips=9):
     img = im(arr); body = b''; hdr = None; n = Z
     for i in range(mips):
-        f = io.BytesIO(); img.resize((n, n), Image.BOX).save(f, 'DDS', pixel_format=fmt); f = f.getvalue(); assert f[84:88] == fmt.encode()
+        f = io.BytesIO(); shrink(img, n).save(f, 'DDS', pixel_format=fmt); f = f.getvalue(); assert f[84:88] == fmt.encode()
         hdr = hdr or bytearray(f[:128]); body += f[128:]; n //= 2
     struct.pack_into('<I', hdr, 8, 0xA1007); struct.pack_into('<I', hdr, 20, (Z // 4) ** 2 * (8 if fmt == 'DXT1' else 16)); struct.pack_into('<I', hdr, 28, mips); struct.pack_into('<I', hdr, 108, 0x401008)
     open(OUT + NAME + '_' + name + '.dds', 'wb').write(bytes(hdr) + body)
 # In the game the colour comes from a palette row or the barbershop's colour picker. The diffuse only shades;
 # the mask says where: red = cloth (primary colours), green = stripes (secondary), blue = neckband (tertiary).
-dds('diffuse', np.dstack([ao * 250, ao * 247, ao * 241]), 'DXT1'); dds('masks', np.dstack([zero + 255, cov * 255, at * 255, zero]), 'DXT5')
+dds('diffuse', np.dstack([ao * 250, ao * 247, ao * 241]), 'DXT1'); dds('masks', np.dstack([zero + 255, cov * 255, at * 255, zero]), 'DXT5', 3)   # 3 levels: since 1.20 the game wants masks to stop at 256 px
 def palette(name, rows):
     """Palette the game picks a row from: one 16-colour row each, four columns per mask channel."""
     f = MOD + '/gfx/portraits/accessory_variations/textures/kehillah_color_palette_' + name + '.dds'; p = Image.new('RGB', (16, 16))

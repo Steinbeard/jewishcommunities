@@ -316,14 +316,17 @@ painted = lambda c: np.where(cloth[..., None], np.array(c, float) * shade, hide)
 im = lambda a: Image.fromarray(np.clip(a, 0, 255).astype('uint8')); zero = np.zeros((Z, Z))
 for c, rgb in CAPS.items(): im(painted(rgb)).save(WORK + f'diffuse_{c}.png')
 im(np.dstack([nX, 255 - nY, 255 / l])).save(WORK + 'normal_gl.png')      # previews only: Blender's green is flipped
+def shrink(img, n):
+    """Box-shrink each channel on its own. An RGBA resize weights colour by alpha, and a mask's alpha is 0: every smaller level came out black."""
+    return Image.merge(img.mode, [c.resize((n, n), Image.BOX) for c in img.split()])
 def dds(name, arr, fmt, mips=9):
     img = im(arr); body_ = b''; hdr = None; n = Z
     for i in range(mips):
-        f = io.BytesIO(); img.resize((n, n), Image.BOX).save(f, 'DDS', pixel_format=fmt); f = f.getvalue(); assert f[84:88] == fmt.encode(); hdr = hdr or bytearray(f[:128]); body_ += f[128:]; n //= 2
+        f = io.BytesIO(); shrink(img, n).save(f, 'DDS', pixel_format=fmt); f = f.getvalue(); assert f[84:88] == fmt.encode(); hdr = hdr or bytearray(f[:128]); body_ += f[128:]; n //= 2
     struct.pack_into('<I', hdr, 8, 0xA1007); struct.pack_into('<I', hdr, 20, (Z // 4) ** 2 * (8 if fmt == 'DXT1' else 16)); struct.pack_into('<I', hdr, 28, mips); struct.pack_into('<I', hdr, 108, 0x401008)
     open(OUT + NAME + '_' + name + '.dds', 'wb').write(bytes(hdr) + body_)
 # The cap is tinted in the game, by a palette row or the barbershop's colour picker; the leather is painted.
-dds('diffuse', np.where(cloth[..., None], 245 * shade, hide), 'DXT1'); dds('masks', np.dstack([cloth * 255., zero, zero, zero]), 'DXT5')
+dds('diffuse', np.where(cloth[..., None], 245 * shade, hide), 'DXT1'); dds('masks', np.dstack([cloth * 255., zero, zero, zero]), 'DXT5', 3)
 def palette(name, rows):
     """Palette the game picks a row from: one 16-colour row each, four columns per mask channel."""
     f = MOD + '/gfx/portraits/accessory_variations/textures/kehillah_color_palette_' + name + '.dds'; p = Image.new('RGB', (16, 16))

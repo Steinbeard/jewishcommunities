@@ -42,7 +42,7 @@ Play an adult man. In the console, run `event kehillah_debug.143`. Each run move
 
 ## Colour: tinted by the game (2026-12-23, late)
 
-**Not yet seen in the live game. This is the second try at cloth patterns; the first came out white.**
+**Seen working in the game 2026-12-24** ([picture](../testing/screenshots/2026-12-24-accessory-tint/01-tallis-and-knob-hat.png), [picker](../testing/screenshots/2026-12-24-accessory-tint/02-barbershop-picker-red.png)). Until then the second try was white too, and the gene was not the cause. The build scripts made the smaller levels of the mask texture by shrinking an RGBA image, which weights colour by alpha; a mask's alpha is 0, so every level below full size was black. The game draws portraits from those levels, found no mask, and applied no colour. The scripts now shrink each channel on its own (`shrink`), and masks stop at 256 px (3 levels), as vanilla's do since 1.20. A mask that fails this way logs nothing; check a new one by decoding its second level.
 
 Daniel asked for the barbershop's colour picker to work on the hats, as it does on vanilla clothes.
 
@@ -52,7 +52,7 @@ Daniel asked for the barbershop's colour picker to work on the hats, as it does 
 - **Hat and band** are separate parts: the hat takes the primary colours, the band the secondary ones.
 - **Characters the player has not dressed** get one of 16 undyed browns, greys and creams from `build_palettes.py`. Yellow is left for dress laws.
 
-If the hats are white again, the gene was not the cause. Go back to painted colours by reverting this commit.
+All three hats take their palette colours in the game (2026-12-24).
 
 A gene cannot be extended from a second file: the program's own message says "Overriding entry". So the mod ships a copy of the whole vanilla file. `kehillah_genes_headgear.txt` stays as an empty gene because saves and the tefillin modifiers name it.
 
