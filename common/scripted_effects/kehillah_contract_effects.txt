@@ -12,8 +12,10 @@
 # community that could help), _sum (the loan).
 # On the community's title: kehillah_ct_neighbours (up to two titles near by,
 # whoever holds them), kehillah_ct_far_title, and kehillah_ct_asked_<type>
-# (who asked, for five years).
-# Players only. Quarterly: common/on_action/kehillah_contract_on_actions.txt.
+# (who asked, for as long as kehillah_ct_note_asked_effect says).
+# Quarterly for players, once a year for the others: common/on_action/kehillah_contract_on_actions.txt. How often
+# is a game rule for each (common/game_rules/kehillah_game_rules.txt). A community the computer leads finds its
+# work the same way, but gets no pin: kehillah_ct_post_offer_effect settles it (kehillah_work_elsewhere_effects.txt).
 # =====================================================================
 
 # Scope: the leader. Who may ask: his overlord, the county's lord, two
@@ -176,6 +178,14 @@ kehillah_ct_choose_far_ruler_effect = {
 kehillah_ct_board_pulse_effect = {
 	# In an event of its own: its saved scopes must not reach the offer below.
 	trigger_event = { id = kehillah_work.0198 days = { 5 40 } }
+	kehillah_ct_board_roll_effect = yes
+	# 2026-12-24: the game rule Often looks twice a quarter.
+	if = {
+		limit = { has_game_rule = kehillah_work_offers_often }
+		trigger_event = { id = kehillah_work.0197 days = { 42 60 } }
+	}
+}
+kehillah_ct_board_roll_effect = {
 	if = {
 		limit = { kehillah_ct_has_free_place_trigger = yes }
 		# The first comes without waiting for luck, so the board is seen.
@@ -196,6 +206,10 @@ kehillah_ct_board_pulse_effect = {
 # style's own weigh three times), then who asks, then how great a thing.
 kehillah_ct_make_offer_effect = {
 	kehillah_ct_gather_cast_effect = yes
+	kehillah_ct_choose_work_effect = yes
+}
+# The same, once the cast is gathered.
+kehillah_ct_choose_work_effect = {
 	random_list = {
 		10 = {
 			trigger = {
@@ -314,7 +328,9 @@ kehillah_ct_make_offer_effect = {
 			kehillah_ct_offer_taxes_effect = yes
 		}
 		10 = {
+			# Between two communities the computer leads, posts fill themselves.
 			trigger = {
+				is_ai = no
 				any_in_global_list = {
 					variable = kehillah_registered_communities
 					holder ?= { kehillah_ct_wants_post_trigger = { LEADER = scope:kehillah_ct_leader } }
@@ -395,8 +411,15 @@ kehillah_ct_draw_rung_effect = {
 }
 
 # Scope: the leader; scope:kehillah_ct_lord, _rung and _why saved. Posts the
-# offer at the lord's seat and tells the player.
-kehillah_ct_post_offer_effect = { kehillah_ct_post_effect = { TYPE = $TYPE$ WHAT = $WHAT$ MSG = offer } }
+# offer at the lord's seat and tells the player. Where the computer leads, the
+# work is done at once.
+kehillah_ct_post_offer_effect = {
+	if = {
+		limit = { is_ai = yes }
+		kehillah_ct_elsewhere_settle_effect = { WHAT = $WHAT$ }
+	}
+	else = { kehillah_ct_post_effect = { TYPE = $TYPE$ WHAT = $WHAT$ MSG = offer } }
+}
 # $MSG$ names the message: offer (work), post (another community asks), debt.
 kehillah_ct_post_effect = {
 	kehillah_ct_find_crossed_effect = yes
@@ -443,11 +466,7 @@ kehillah_ct_post_effect = {
 		}
 		primary_title = {
 			set_variable = { name = kehillah_ct_opened value = yes }
-			add_to_variable_list = {
-				name = kehillah_ct_asked_$WHAT$
-				target = scope:kehillah_ct_lord
-				years = 5
-			}
+			kehillah_ct_note_asked_effect = { WHAT = $WHAT$ }
 		}
 		send_interface_message = {
 			type = msg_kehillah_contract_offer
@@ -455,6 +474,22 @@ kehillah_ct_post_effect = {
 			desc = kehillah_ct_$MSG$_message_desc
 			left_icon = scope:kehillah_ct_lord
 		}
+	}
+}
+
+# Scope: the community's title; scope:kehillah_ct_lord. He won't ask for the same
+# thing again until the mark is gone (2026-12-24: by game rule).
+kehillah_ct_note_asked_effect = {
+	if = {
+		limit = { has_game_rule = kehillah_work_offers_rare }
+		add_to_variable_list = { name = kehillah_ct_asked_$WHAT$ target = scope:kehillah_ct_lord years = kehillah_ct_repeat_rare_years }
+	}
+	else_if = {
+		limit = { has_game_rule = kehillah_work_offers_often }
+		add_to_variable_list = { name = kehillah_ct_asked_$WHAT$ target = scope:kehillah_ct_lord years = kehillah_ct_repeat_often_years }
+	}
+	else = {
+		add_to_variable_list = { name = kehillah_ct_asked_$WHAT$ target = scope:kehillah_ct_lord years = kehillah_ct_repeat_years }
 	}
 }
 
@@ -695,7 +730,7 @@ kehillah_ct_offer_lessons_from_effect = {
 		save_scope_value_as = { name = kehillah_ct_why value = flag:child }
 	}
 	else_if = {
-		limit = { scope:kehillah_ct_lord = { kehillah_ct_bookish_trigger = yes } }
+		limit = { scope:kehillah_ct_lord = { kehillah_ct_would_learn_trigger = yes } }
 		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
 		scope:kehillah_ct_lord = { save_scope_as = kehillah_ct_person }
 		save_scope_value_as = { name = kehillah_ct_why value = flag:self }
@@ -936,6 +971,10 @@ kehillah_ct_lord_pays_effect = {
 	save_scope_as = kehillah_ct
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
 	save_scope_value_as = { name = kehillah_ct_due value = $SUM$ }
+	task_contract_taker = { kehillah_ct_lord_hands_over_effect = yes }
+}
+# Scope: the leader; scope:kehillah_ct_lord and _due.
+kehillah_ct_lord_hands_over_effect = {
 	scope:kehillah_ct_lord = {
 		save_scope_value_as = {
 			name = kehillah_ct_has
@@ -951,23 +990,21 @@ kehillah_ct_lord_pays_effect = {
 			remove_short_term_gold = scope:kehillah_ct_has
 		}
 	}
-	task_contract_taker = {
-		if = {
-			limit = { scope:kehillah_ct_has >= 1 }
-			add_treasury = scope:kehillah_ct_has
+	if = {
+		limit = { scope:kehillah_ct_has >= 1 }
+		add_treasury = scope:kehillah_ct_has
+	}
+	if = {
+		limit = {
+			scope:kehillah_ct_has < kehillah_ct_half_due_value
+			can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
 		}
-		if = {
-			limit = {
-				scope:kehillah_ct_has < kehillah_ct_half_due_value
-				can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
-			}
-			custom_tooltip = kehillah_ct_owes_the_rest_tt
-			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
-		}
-		else_if = {
-			limit = { scope:kehillah_ct_has < scope:kehillah_ct_due }
-			custom_tooltip = kehillah_ct_has_no_more_tt
-		}
+		custom_tooltip = kehillah_ct_owes_the_rest_tt
+		add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_has < scope:kehillah_ct_due }
+		custom_tooltip = kehillah_ct_has_no_more_tt
 	}
 }
 kehillah_ct_reward_paid_effect = {

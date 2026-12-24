@@ -3,14 +3,28 @@
 # Every number of the board is here.
 # =====================================================================
 
+# How often work is offered to a player is a game rule (2026-12-24):
+#   Rare    40 in 100 each quarter, 3 places, the same request again after 5 years: about 1.6 a year
+#   Normal  75, 3 places, 3 years: about 3 a year
+#   Often   100, twice a quarter, 5 places, 2 years: about 7 a year
 # Places for offers, and how many may be accepted at once.
 kehillah_ct_places = 3
+kehillah_ct_often_places = 2
+kehillah_ct_places_value = {
+	value = kehillah_ct_places
+	if = { limit = { has_game_rule = kehillah_work_offers_often } add = kehillah_ct_often_places }
+}
 kehillah_ct_accepted_max = 2
 # Each quarter with a free place, a new offer comes with this chance.
-kehillah_ct_offer_chance = 40
+kehillah_ct_offer_chance = 75
+kehillah_ct_offer_chance_rare = 40
+kehillah_ct_offer_chance_often = 100
 # 2026-12-24: at the ruler's door more of them come by.
 kehillah_ct_offer_chance_value = {
-	value = kehillah_ct_offer_chance
+	value = 0
+	if = { limit = { has_game_rule = kehillah_work_offers_rare } add = kehillah_ct_offer_chance_rare }
+	else_if = { limit = { has_game_rule = kehillah_work_offers_often } add = kehillah_ct_offer_chance_often }
+	else = { add = kehillah_ct_offer_chance }
 	if = { limit = { kehillah_is_realm_seat_trigger = yes } add = 15 }
 }
 # The types of the leader's own style weigh this many times as much.
@@ -62,10 +76,13 @@ kehillah_ct_loan_sum_value = {
 	if = { limit = { scope:kehillah_ct_rung = 2 } add = 100 }
 	if = { limit = { scope:kehillah_ct_rung = 3 } add = 350 }
 }
+kehillah_ct_pay_local = 20
+kehillah_ct_pay_regional_more = 30
+kehillah_ct_pay_great_more = 100
 kehillah_ct_pay_value = {
-	value = 20
-	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = 30 }
-	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = 100 }
+	value = kehillah_ct_pay_local
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = kehillah_ct_pay_regional_more }
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = kehillah_ct_pay_great_more }
 }
 kehillah_ct_pay_half_value = {
 	value = kehillah_ct_pay_value
@@ -78,18 +95,23 @@ kehillah_ct_half_due_value = {
 	multiply = 0.5
 }
 # What a well-done order leaves the lord himself (kehillah_ct_lord_gains_effect).
+kehillah_ct_lord_prestige = 40
+kehillah_ct_lord_reading = 75
 kehillah_ct_lord_prestige_value = {
-	value = 40
+	value = kehillah_ct_lord_prestige
 	multiply = scope:kehillah_ct.var:kehillah_ct_rung
 }
 kehillah_ct_lord_reading_value = {
-	value = 75
+	value = kehillah_ct_lord_reading
 	multiply = scope:kehillah_ct.var:kehillah_ct_rung
 }
+kehillah_ct_cost_local = 8
+kehillah_ct_cost_regional_more = 12
+kehillah_ct_cost_great_more = 32
 kehillah_ct_cost_value = {
-	value = 8
-	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = 12 }
-	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = 32 }
+	value = kehillah_ct_cost_local
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = kehillah_ct_cost_regional_more }
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = kehillah_ct_cost_great_more }
 }
 kehillah_ct_small_cost_value = {
 	value = kehillah_ct_cost_value
@@ -113,8 +135,10 @@ kehillah_ct_pleased_opinion = 15
 kehillah_ct_disappointed_opinion = -15
 kehillah_ct_caught_outlook = -5
 kehillah_ct_pupil_outlook = 8
-# Years before the same person asks for the same thing again.
-kehillah_ct_repeat_years = 5
+# Years before the same person asks for the same thing again, by game rule.
+kehillah_ct_repeat_years = 3
+kehillah_ct_repeat_rare_years = 5
+kehillah_ct_repeat_often_years = 2
 
 # --- The rolls. A higher rung asks more of whoever does the work.
 kehillah_ct_difficulty_value = {
@@ -198,3 +222,67 @@ kehillah_ct_spared_value = {
 		subtract = 100
 	}
 }
+
+# =====================================================================
+# WORK ELSEWHERE (2026-12-24): the communities the computer leads
+# (common/scripted_effects/kehillah_work_elsewhere_effects.txt).
+# =====================================================================
+# Once a year, the chance that a lord near by asks one of them, by game rule.
+kehillah_ct_elsewhere_rare_chance = 20
+kehillah_ct_elsewhere_normal_chance = 40
+kehillah_ct_elsewhere_often_chance = 100
+kehillah_ct_elsewhere_year_chance_value = {
+	value = 0
+	if = { limit = { has_game_rule = kehillah_work_elsewhere_off } add = 0 }
+	else_if = { limit = { has_game_rule = kehillah_work_elsewhere_rare } add = kehillah_ct_elsewhere_rare_chance }
+	else_if = { limit = { has_game_rule = kehillah_work_elsewhere_often } add = kehillah_ct_elsewhere_often_chance }
+	else = { add = kehillah_ct_elsewhere_normal_chance }
+}
+# One roll by whoever does the work, against what a player's people face.
+# scope:kehillah_ct_skill and _rung saved.
+kehillah_ct_elsewhere_even_chance = 60
+kehillah_ct_elsewhere_point = 4
+kehillah_ct_elsewhere_chance_value = {
+	value = scope:kehillah_ct_skill
+	subtract = 9
+	if = { limit = { scope:kehillah_ct_rung = 2 } subtract = 3 }
+	if = { limit = { scope:kehillah_ct_rung = 3 } subtract = 6 }
+	multiply = kehillah_ct_elsewhere_point
+	add = kehillah_ct_elsewhere_even_chance
+	min = 15
+	max = 90
+}
+# The same fees and costs as on the board.
+kehillah_ct_elsewhere_pay_value = {
+	value = kehillah_ct_pay_local
+	if = { limit = { scope:kehillah_ct_rung = 2 } add = kehillah_ct_pay_regional_more }
+	if = { limit = { scope:kehillah_ct_rung = 3 } add = kehillah_ct_pay_great_more }
+}
+kehillah_ct_elsewhere_cost_value = {
+	value = kehillah_ct_cost_local
+	if = { limit = { scope:kehillah_ct_rung = 2 } add = kehillah_ct_cost_regional_more }
+	if = { limit = { scope:kehillah_ct_rung = 3 } add = kehillah_ct_cost_great_more }
+}
+kehillah_ct_elsewhere_prestige_value = {
+	value = kehillah_ct_lord_prestige
+	multiply = scope:kehillah_ct_rung
+}
+kehillah_ct_elsewhere_reading_value = {
+	value = kehillah_ct_lord_reading
+	multiply = scope:kehillah_ct_rung
+}
+# They lend no more than half of what the chest holds.
+kehillah_ct_elsewhere_loan_floor_value = {
+	value = scope:kehillah_ct_sum
+	multiply = 2
+}
+# The smallest chest that lends at all.
+kehillah_ct_elsewhere_least_chest_value = {
+	value = kehillah_ct_loan_local
+	multiply = 2
+}
+# A lord who rules them pays with his word this often.
+kehillah_ct_elsewhere_favor_chance = 35
+
+# --- The decision Ask Around for Work.
+kehillah_ask_for_work_years = 2

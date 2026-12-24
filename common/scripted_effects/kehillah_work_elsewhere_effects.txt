@@ -1,0 +1,304 @@
+﻿# =====================================================================
+# WORK ELSEWHERE (2026-12-24, docs/spec/2026-12-24-kehillah-contracts.md section 13).
+# The communities the computer leads work for the lords around them too.
+#
+# Once a year (kehillah_contract_elsewhere_year), as often as the game rule
+# says, one looks for work exactly as a player's does: the same lords, and
+# only a need that is true now (kehillah_ct_make_offer_effect). No pin and no
+# event: the best of its people makes one roll, and it is settled. The lord
+# pays from his own gold or owes a favor, and what counts for a player's
+# Greatness counts here. Where it touches a player he hears of it.
+#
+# Scope is the leader; scope:kehillah_ct_lord, _rung and _why are saved, and
+# _person, _place or _sum where the work has them. Saved here:
+# kehillah_ct_man (who did it) and kehillah_ct_outcome (1 badly, 2 well;
+# none if it came to nothing, and then nobody hears of it).
+# =====================================================================
+
+kehillah_ct_elsewhere_settle_effect = {
+	if = {
+		limit = { NOT = { has_game_rule = kehillah_work_elsewhere_off } }
+		save_scope_as = kehillah_ct_leader
+		kehillah_ct_elsewhere_$WHAT$_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_ct_outcome }
+			primary_title = { kehillah_ct_note_asked_effect = { WHAT = $WHAT$ } }
+		}
+	}
+}
+
+# --- One roll. $SKILL$ decides who goes and how it ends; $KEY$ names the two
+# texts, $WELL$ and $BADLY$ what else comes of it.
+kehillah_ct_elsewhere_try_effect = {
+	ordered_courtier = {
+		limit = { kehillah_ct_errand_trigger = yes }
+		order_by = $SKILL$
+		save_scope_as = kehillah_ct_man
+	}
+	kehillah_ct_elsewhere_roll_effect = { SKILL = $SKILL$ KEY = $KEY$ WELL = $WELL$ BADLY = $BADLY$ }
+}
+kehillah_ct_elsewhere_roll_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kehillah_ct_man } }
+		save_scope_as = kehillah_ct_man
+	}
+	save_scope_value_as = { name = kehillah_ct_skill value = scope:kehillah_ct_man.$SKILL$ }
+	random = {
+		chance = kehillah_ct_elsewhere_chance_value
+		save_scope_value_as = { name = kehillah_ct_outcome value = 2 }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_outcome }
+		kehillah_ct_elsewhere_paid_effect = yes
+		$WELL$ = yes
+		kehillah_ct_elsewhere_tell_effect = { KEY = $KEY$_well }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_ct_outcome value = 1 }
+		reverse_add_opinion = {
+			target = scope:kehillah_ct_lord
+			modifier = disappointed_opinion
+			opinion = kehillah_ct_disappointed_opinion
+		}
+		$BADLY$ = yes
+		kehillah_ct_elsewhere_tell_effect = { KEY = $KEY$_badly }
+	}
+}
+kehillah_ct_elsewhere_nothing_effect = {}
+
+# He pays, or, if he rules them, may give his word instead.
+kehillah_ct_elsewhere_paid_effect = {
+	reverse_add_opinion = {
+		target = scope:kehillah_ct_lord
+		modifier = pleased_opinion
+		opinion = kehillah_ct_pleased_opinion
+	}
+	save_scope_value_as = { name = kehillah_ct_due value = kehillah_ct_elsewhere_pay_value }
+	if = {
+		limit = {
+			can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+			domicile.domicile_location.county.holder ?= {
+				OR = {
+					this = scope:kehillah_ct_lord
+					top_liege = scope:kehillah_ct_lord
+				}
+			}
+		}
+		random = {
+			chance = kehillah_ct_elsewhere_favor_chance
+			save_scope_value_as = { name = kehillah_ct_gives_word value = 1 }
+			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_ct_gives_word } }
+		kehillah_ct_lord_hands_over_effect = yes
+	}
+}
+
+# --- The kinds of work.
+# A loan, from the chest, on the usual terms. No roll: whether he pays is seen later.
+kehillah_ct_elsewhere_loan_effect = {
+	if = {
+		limit = { treasury < kehillah_ct_elsewhere_loan_floor_value }
+		save_scope_value_as = { name = kehillah_ct_sum value = kehillah_ct_loan_local }
+	}
+	if = {
+		limit = { treasury >= kehillah_ct_elsewhere_loan_floor_value }
+		kehillah_ct_lend_effect = { AMOUNT = scope:kehillah_ct_sum HOW = open HOLD = weak }
+		save_scope_value_as = { name = kehillah_ct_outcome value = 2 }
+		kehillah_ct_elsewhere_tell_effect = { KEY = loan_well }
+	}
+}
+# What was bought is lost if it goes badly. They buy for the table where the
+# chest can't pay for more.
+kehillah_ct_elsewhere_goods_effect = {
+	if = {
+		limit = { treasury < kehillah_ct_elsewhere_cost_value }
+		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
+	}
+	if = {
+		limit = { treasury >= kehillah_ct_elsewhere_cost_value }
+		remove_treasury = kehillah_ct_elsewhere_cost_value
+		kehillah_ct_elsewhere_try_effect = {
+			SKILL = stewardship
+			KEY = goods
+			WELL = kehillah_ct_elsewhere_goods_well_effect
+			BADLY = kehillah_ct_elsewhere_nothing_effect
+		}
+	}
+}
+kehillah_ct_elsewhere_goods_well_effect = {
+	scope:kehillah_ct_lord = { add_prestige = kehillah_ct_elsewhere_prestige_value }
+}
+kehillah_ct_elsewhere_translation_effect = {
+	kehillah_ct_elsewhere_try_effect = {
+		SKILL = learning
+		KEY = translation
+		WELL = kehillah_ct_elsewhere_translation_well_effect
+		BADLY = kehillah_ct_elsewhere_nothing_effect
+	}
+}
+kehillah_ct_elsewhere_translation_well_effect = {
+	scope:kehillah_ct_lord = {
+		add_prestige = kehillah_ct_elsewhere_prestige_value
+		add_learning_lifestyle_xp = kehillah_ct_elsewhere_reading_value
+	}
+	kehillah_ct_elsewhere_patron_effect = yes
+}
+kehillah_ct_elsewhere_lessons_effect = {
+	kehillah_ct_elsewhere_try_effect = {
+		SKILL = learning
+		KEY = lessons
+		WELL = kehillah_ct_elsewhere_lessons_well_effect
+		BADLY = kehillah_ct_elsewhere_nothing_effect
+	}
+}
+# Not the language itself, only a start: sixty communities would teach it to a
+# hundred lords in twenty years, and none of those would ask a player again.
+kehillah_ct_elsewhere_lessons_well_effect = {
+	scope:kehillah_ct_person ?= {
+		if = {
+			limit = { is_adult = yes }
+			add_learning_lifestyle_xp = kehillah_ct_elsewhere_reading_value
+		}
+		else = { add_learning_skill = 1 }
+	}
+	kehillah_ct_elsewhere_patron_effect = yes
+}
+# As on the board, translations and lessons make a ruler we served.
+kehillah_ct_elsewhere_patron_effect = {
+	primary_title = { kehillah_record_note_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord } }
+}
+kehillah_ct_elsewhere_person_effect = {
+	if = {
+		limit = { scope:kehillah_ct_why = flag:sick }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = kehillah_ct_healer_value
+			save_scope_as = kehillah_ct_man
+		}
+		kehillah_ct_elsewhere_roll_effect = {
+			SKILL = learning
+			KEY = healer
+			WELL = kehillah_ct_elsewhere_healed_effect
+			BADLY = kehillah_ct_elsewhere_away_effect
+		}
+	}
+	else = {
+		kehillah_ct_elsewhere_try_effect = {
+			SKILL = stewardship
+			KEY = reckoner
+			WELL = kehillah_ct_elsewhere_away_effect
+			BADLY = kehillah_ct_elsewhere_away_effect
+		}
+	}
+}
+kehillah_ct_elsewhere_healed_effect = {
+	scope:kehillah_ct_person ?= {
+		add_character_modifier = { modifier = safe_disease_treatment_success_high_modifier years = 5 }
+		add_opinion = { target = scope:kehillah_ct_man modifier = grateful_opinion opinion = 30 }
+	}
+	kehillah_ct_elsewhere_away_effect = yes
+}
+# He is at the lord's court for a year.
+kehillah_ct_elsewhere_away_effect = {
+	scope:kehillah_ct_man = {
+		if = {
+			limit = { NOT = { this = scope:kehillah_ct_leader } }
+			add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 }
+		}
+	}
+}
+kehillah_ct_elsewhere_news_effect = {
+	kehillah_ct_elsewhere_try_effect = {
+		SKILL = diplomacy
+		KEY = news
+		WELL = kehillah_ct_elsewhere_nothing_effect
+		BADLY = kehillah_ct_elsewhere_caught_effect
+	}
+}
+kehillah_ct_elsewhere_caught_effect = {
+	scope:kehillah_ct_person ?= {
+		add_opinion = { target = scope:kehillah_ct_leader modifier = angry_opinion opinion = kehillah_ct_found_out_opinion }
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_work_elsewhere
+				title = kehillah_ct_elsewhere_caught_title
+				desc = kehillah_ct_elsewhere_caught_desc
+				left_icon = scope:kehillah_ct_man
+				right_icon = scope:kehillah_ct_lord
+			}
+		}
+	}
+}
+kehillah_ct_elsewhere_taxes_effect = {
+	kehillah_ct_elsewhere_try_effect = {
+		SKILL = stewardship
+		KEY = taxes
+		WELL = kehillah_ct_elsewhere_nothing_effect
+		BADLY = kehillah_ct_elsewhere_nothing_effect
+	}
+}
+kehillah_ct_elsewhere_realm_effect = {
+	kehillah_ct_elsewhere_try_effect = {
+		SKILL = diplomacy
+		KEY = realm
+		WELL = kehillah_ct_elsewhere_nothing_effect
+		BADLY = kehillah_ct_elsewhere_nothing_effect
+	}
+}
+
+# --- Who hears of it: a player whose own lord it was.
+kehillah_ct_elsewhere_tell_effect = {
+	every_player = {
+		limit = { kehillah_ct_own_lord_trigger = { LORD = scope:kehillah_ct_lord } }
+		send_interface_message = {
+			type = msg_kehillah_work_elsewhere
+			title = kehillah_ct_elsewhere_$KEY$_title
+			desc = kehillah_ct_elsewhere_$KEY$_desc
+			left_icon = scope:kehillah_ct_lord
+			right_icon = scope:kehillah_ct_leader
+		}
+	}
+	debug_log = "kehillah_ct_elsewhere: $KEY$"
+}
+
+# =====================================================================
+# ASK AROUND FOR WORK (common/decisions/kehillah_work_decisions.txt).
+# Scope: the leader, a player. Four tries: a kind of work can fall through
+# when the people it needs are missing.
+# =====================================================================
+kehillah_ct_ask_around_effect = {
+	kehillah_ct_gather_cast_effect = yes
+	kehillah_ct_ask_once_effect = yes
+	kehillah_ct_ask_once_effect = yes
+	kehillah_ct_ask_once_effect = yes
+	kehillah_ct_ask_once_effect = yes
+	# He came home with nothing after all: it costs nothing.
+	if = {
+		limit = { NOT = { exists = scope:kehillah_ct } }
+		add_prestige = minor_prestige_value
+		remove_decision_cooldown = kehillah_ask_for_work_decision
+		send_interface_toast = {
+			type = event_toast_effect_neutral
+			title = kehillah_ask_for_work_nothing
+		}
+		debug_log = "kehillah_ct_ask_around_effect: nobody had work after all"
+	}
+}
+kehillah_ct_ask_once_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kehillah_ct } }
+		clear_saved_scope = kehillah_ct_lord
+		clear_saved_scope = kehillah_ct_person
+		clear_saved_scope = kehillah_ct_contact
+		clear_saved_scope = kehillah_ct_why
+		clear_saved_scope = kehillah_ct_book
+		clear_saved_scope = kehillah_ct_sum
+		clear_saved_scope = kehillah_ct_place
+		clear_saved_scope = kehillah_ct_chaplain
+		kehillah_ct_choose_work_effect = yes
+	}
+}

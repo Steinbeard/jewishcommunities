@@ -3,7 +3,8 @@
 [the appeals](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md)), and stage 3 with
 [steps 2 and 3 of the redesign](../implementation/2026-12-24-three-pillars-step-3.md); stage 2 is built too
 ([the record](../implementation/2026-12-24-kehillah-contracts-stage-2.md)); only stage 4 is not yet. **What was added after this text was written is in [section 12](#12-added-after-this-was-written),
-and that section wins over the older ones.** The whole system on one page:
+and that section wins over the older ones. How often, the two game rules and work for the other
+communities are in [section 13](#13-how-often-and-work-for-the-other-communities) (built the same day), which wins over section 12 too.** The whole system on one page:
 [as built](../implementation/2026-12-24-pillars-and-contracts-as-built.md). Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
 game before stage 1a.
 **Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
@@ -278,3 +279,57 @@ a lord waits five years before he asks for the same thing again.
 
 **Section 7 changes with this:** the same favor also founds or saves a Nagid's office, and since the game allows one hook between two
 people, a lord who still owes a loan can't also owe a favor. The offer then says so.
+
+## 13. How often, and work for the other communities
+
+Added 2026-12-24 at Daniel's request ("Build all five"), and built the same day. It replaces the numbers in section 3 and
+section 12's measured pace, and ends "players only".
+
+Daniel expected "at least a few a year for each kehillah", and asked for a light version for the communities the computer leads,
+with its frequency in the player's hands. The question was whether some of their work should be made up. It isn't: **all of it is
+real,** with a lord who has that need now.
+
+**Two game rules.**
+
+| Work Offered to Your Community | A quarter's chance | Places | A lord asks for the same again after | Offers a year |
+|---|---|---|---|---|
+| Rare | 40% | 3 | 5 years | about 1.6 |
+| **Normal** (default) | 75% | 3 | 3 years | about 3 |
+| Often | 100%, twice a quarter | 5 | 2 years | about 7 |
+
+A ruler's own seat adds 15 points. Up to two are accepted at once, as before.
+
+| Work for Other Communities | For each community |
+|---|---|
+| Off | None |
+| Rare | One every five years |
+| **Normal** (default) | One every two to three years |
+| Often | One a year |
+
+**What another community does.** Once a year, as often as the rule says, it looks for work the way yours does: the same lords, and
+only a need that is true now, and only work it can pay for. There is no pin and no event. The best of its people makes one roll
+on the skill the work needs (60%, 4 points for each point of skill above or below what the asker expects, 15 to 90%).
+
+| Work | If it goes well | If it goes badly |
+|---|---|---|
+| Loan | From its chest, at interest, on the terms a player gets. Never more than half the chest, so for years after the start hardly anyone can | No roll. Whether he pays is seen later |
+| Rare goods | He pays, and has something to show | What they were bought for is lost |
+| Translation, lessons | He pays, reads a little better, and counts as a ruler they served (Greatness) | He is disappointed |
+| A physician or a reckoner | He pays. Their man is away for a year | The same, unpaid |
+| News of another lord | He pays | The other lord hears who was asking |
+| Taxes, news of a distant realm | He pays | He is disappointed |
+
+He pays from his own gold. If he rules them he sometimes gives his word instead: a favor (35%). A post in another community stays
+with players.
+
+**Measured** in [twenty years without a player](../testing/2026-12-24-pillars-and-contracts-playtest.md#work-for-everyone-and-twenty-years-again):
+the lords can afford it, and the middle of the Greatness scale moved up a little.
+
+**You hear of it when it was your own lord,** the count of your county or his overlord, and when another community was caught asking
+about you. The offers are separate, the lords are shared: a loan or a physician from elsewhere can meet a need before he brings it to you.
+
+**A lord they taught still asks you for lessons.** Theirs are a start, not the language. Otherwise sixty communities would
+teach every ruler Hebrew within twenty years. Nobody who reads Hebrew asks for lessons any more.
+
+**Ask Around for Work.** A decision, after the merchants' own: 75 prestige, once in two years, with a place free. Someone
+nearby who has a need makes an offer. It says so when nobody has one, and if none comes of it after all, the prestige comes back.

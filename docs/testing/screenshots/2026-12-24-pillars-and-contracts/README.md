@@ -43,6 +43,8 @@ No debug buttons, and a situation a player can meet.
 | [38](38-ruling-refused.jpg) | **A Ruling Refused** | The court has ruled, and he will not obey | 1214 × 605 |
 | [39](39-year-is-up.jpg) | **The Year Is Up** | An expulsion, and a favor that finds somewhere to go | 1214 × 605 |
 | [40](40-gate-of-reims.jpg) | **The Gate of Reims** | A new community begins | 1166 × 532 |
+| [41](41-ask-around.jpg) | **Ask Around for Work** | The Shtadlan knows which lords are short of silver | 764 × 1190 |
+| [43](43-game-rules.jpg) | **The mod's own game rules** | You choose how often work comes, to you and to others | 922 × 354 |
 
 ## For review only
 
@@ -59,3 +61,4 @@ Debug buttons or an "AI weight" line are visible, or the state was made for a te
 | [20](20-contracts-board.jpg) | **Offers on the map** | A test state: in play at most three offers stand at a time | 1406 × 694 |
 | [30](30-appeal-captive.jpg) | **The Price Goes Up** | Ransoming a captive | 1288 × 740 |
 | [31](31-appeal-learner.jpg) | **Yissachar and Zevulun** | One works, one learns, and they share the reward | 1134 × 651 |
+| [42](42-another-community.jpg) | **Mainz worked for the Kaiser** | A test state: every kind of news about another community at once | 698 × 476 |

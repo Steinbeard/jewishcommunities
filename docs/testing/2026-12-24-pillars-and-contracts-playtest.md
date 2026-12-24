@@ -56,7 +56,7 @@ two kinds of error in those years, both older than this work: in the rewards for
 - **Greatness had no brake at the top.** Jerusalem, Worms and Lucena reached the end of the scale, though only Jerusalem had a Gaon.
   Teachers, students and followers carried them, not the new offices. Beyond 700 a point now counts for half: the same three would
   show 875, 875 and 848. Worked out from the 1086 numbers; the twenty years were not run again with it.
-- **How often offers come:** about 1.6 a year, 2.1 at a ruler's own seat. Of 63 communities each had 2 to 5 lords who could ask, and
+- **How often offers came then:** about 1.6 a year, 2.1 at a ruler's own seat ([since changed](#work-for-everyone-and-twenty-years-again)). Of 63 communities each had 2 to 5 lords who could ask, and
   7 to 27 different requests open. Counted in 1086, then worked out with the board's own rule.
 - **A flood in the log:** wanderers looking for a place to settle asked for the town of a county that has none. Mended.
 
@@ -72,12 +72,51 @@ two kinds of error in those years, both older than this work: in the rewards for
 | A Nagid's ruler dies | He stays in office, and at the next quarter the new ruler confirms him |
 | Greatness beyond 700 | Sura 805 shows 753, Pumbedita 730 shows 715: Far-Famed as before |
 
+## Work for everyone, and twenty years again
+
+What was added is in [section 13 of the contracts spec](../spec/2026-12-24-kehillah-contracts.md#13-how-often-and-work-for-the-other-communities).
+
+**Played at Worms, 1066:**
+
+| What | Seen |
+|---|---|
+| Every other community looks for work on the same days | All kinds of work, done well and badly. Worms hears only of its own Kaiser |
+| Ask Around for Work | 75 prestige spent, an offer from Orléans at once, the decision greyed out for two years |
+| A contract is paid | 20 gold leaves the Kaiser's purse and reaches the chest |
+| The rule Often | An offer on every try until five stand open, then no more |
+| The two game rules | Both at the end of the game's list, on Normal, with their texts |
+
+**The world again, 1066 to 1086, without a player,** with the slower Greatness and the other communities at work. 61 communities
+became 64, no crash. Levels from the lowest to the highest:
+
+| Date | Affluence | Stability | Greatness |
+|---|---|---|---|
+| Jan 1067 | 0 · 23 · 38 · 0 · 0 | 0 · 1 · 60 · 0 · 0 | 0 · 39 · 22 · 0 · 0 |
+| Jan 1076 | 0 · 4 · 46 · 11 · 0 | 1 · 5 · 45 · 10 · 0 | 0 · 14 · 40 · 7 · 0 |
+| Jan 1086 | 0 · 3 · 31 · 29 · 1 | 2 · 7 · 33 · 21 · 1 | 0 · 11 · 42 · 11 · 0 |
+
+- **The brake on Greatness holds.** The highest stands at 875. In the first run three communities had reached the end of the scale.
+- **The middle stands a little higher:** half of the communities are above 566, up from 503. Work is the likely reason: 55 of 64 had
+  served a ruler with a translation or lessons.
+- **370 jobs,** 85 in 100 done well. Half were translations and lessons, then news, healers and goods.
+- **The lords can afford it.** They paid about 440 gold a year between them, and 42 times gave their word instead. The 55 lords whose
+  towns or realms have a community held 2,700 gold at the start and 8,300 at the end. 45 of them had less than 50 gold at the start, 11 at
+  the end.
+- **Found: the work came too seldom,** once in three years each. The other communities spend their chests within a few years of the
+  start and for most of the twenty years almost none could lend. The loan was picked anyway and came to nothing. They now choose
+  work they can afford. Loans between them stay rare until the chests recover, late in the twenty years.
+  Five years played again with that: 0.38 jobs a year each, one every two and a half years.
+- **The wanderers' flood in the log is gone.** Nothing from the contracts either.
+- One game before this closed itself while paused, with the validator running beside it. Memory is the likeliest cause. It didn't
+  happen again with the game alone.
+
 ## Not tested
 
+- The settings Rare and Off in play.
+- Every text about another community's work: all eighteen came up without an error, four were read.
 - After their fixes: the tooltip with its title twice, and the Iberian struggle's notice from a petition. From the start of a
   game that notice is right.
 - An Exilarch's own list in play: only its numbers were checked.
-- The twenty years again with the brake on Greatness, and the wanderers' fix over years.
 
 **Open:** `gui/window_county_view.gui`, our copy of a vanilla window, calls two things in seven places that CK3 1.21.2 no longer has
 (`GUIDistrictItem.HasImmediatelyUpgradableBuilding`, `HOLDING_RECOMMENDED_CONSTRUCTION_HERE`). It fills the error log when a county is opened.

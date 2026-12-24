@@ -41,13 +41,16 @@ Each card on the Domain tab shows a level, up to three reasons and one consequen
 
 ## Contracts
 
-- **Lords post work on the map.** Three places, two accepted at once, players only. The leadership style decides what kind comes
+- **Lords post work on the map.** Three places, two accepted at once. The leadership style decides what kind comes
   most, and one pillar for each kind decides how great it is.
 - **Commercial:** a loan, rare goods, his taxes. **Scholarly:** a translation, Hebrew lessons, a post in another community.
   **Political:** a person for his court, news of another lord, news of a distant realm.
 - **The offer says who will mind,** how likely he is to hear, and what it costs.
 - **He pays from his own gold.** If he can't pay even half, he owes a favor for the rest.
-- **How often:** about 1.6 offers a year, 2.1 at a ruler's own seat. Each waits a year.
+- **How often:** about 3 offers a year. The game rule *Work Offered to Your Community* makes it 1.6 or 7. Each waits a year.
+- **Ask Around for Work,** a decision, brings one for 75 prestige, once in two years.
+- **The other communities work too,** one job every two to three years each: one roll, paid from the lord's own gold. No pins and no
+  events. You hear of it when it was your own lord. The rule *Work for Other Communities* sets how often, or turns it off.
 - **Appeals** from communities in need are separate, and come more often to a richer one.
 
 **A favor can buy** a term of the charter, a Demand dropped, his word against an accusation, refuge or men in an attack, a year before an
@@ -72,7 +75,7 @@ expulsion, a town after it, help for another community, backing for a seat, or t
 | The Nagid | [The Nagid at court](2026-12-24-nagid-at-court.md) |
 | The ruler's requests | [A ruler asks a community](2026-12-24-ruler-asks-a-community.md) |
 
-Pictures: [forty of them](../testing/screenshots/2026-12-24-pillars-and-contracts/README.md), marked for which can be shown.
+Pictures: [forty-three of them](../testing/screenshots/2026-12-24-pillars-and-contracts/README.md), marked for which can be shown.
 
 ## Not built
 

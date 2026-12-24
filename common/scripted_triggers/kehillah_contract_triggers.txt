@@ -14,7 +14,7 @@ kehillah_ct_open_offer_trigger = {
 kehillah_ct_has_free_place_trigger = {
 	NOT = {
 		any_character_task_contract = {
-			count >= kehillah_ct_places
+			count >= kehillah_ct_places_value
 			kehillah_ct_open_offer_trigger = yes
 		}
 	}
@@ -67,8 +67,8 @@ kehillah_ct_lord_trigger = {
 	kehillah_outlook_band_value > -2
 }
 
-# Scope: a lord. He has not asked $LEADER$'s community for $WHAT$ within
-# five years.
+# Scope: a lord. He has not asked $LEADER$'s community for $WHAT$ lately
+# (kehillah_ct_note_asked_effect).
 kehillah_ct_not_asked_trigger = {
 	save_temporary_scope_as = kehillah_ct_asked_who
 	$LEADER$.primary_title = {
@@ -171,7 +171,15 @@ kehillah_ct_wants_loan_trigger = {
 	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = loan }
 	kehillah_ct_short_of_gold_trigger = yes
 	NOT = { kehillah_owes_community_trigger = { TITLE = $LEADER$.primary_title } }
-	$LEADER$ = { has_treasury = yes treasury >= 25 }
+	$LEADER$ = {
+		has_treasury = yes
+		treasury >= 25
+		# The computer lends at once, from what is there, and half the chest at most.
+		trigger_if = {
+			limit = { is_ai = yes }
+			treasury >= kehillah_ct_elsewhere_least_chest_value
+		}
+	}
 }
 kehillah_ct_wants_goods_trigger = {
 	kehillah_ct_lord_trigger = yes
@@ -180,7 +188,14 @@ kehillah_ct_wants_goods_trigger = {
 		is_at_war = no
 		kehillah_ct_child_to_wed_trigger = yes
 	}
-	$LEADER$ = { any_courtier = { kehillah_ct_errand_trigger = yes stewardship >= 5 } }
+	$LEADER$ = {
+		any_courtier = { kehillah_ct_errand_trigger = yes stewardship >= 5 }
+		trigger_if = {
+			limit = { is_ai = yes }
+			has_treasury = yes
+			treasury >= kehillah_ct_cost_local
+		}
+	}
 }
 kehillah_ct_wants_translation_trigger = {
 	kehillah_ct_lord_trigger = yes
@@ -191,15 +206,21 @@ kehillah_ct_wants_lessons_trigger = {
 	kehillah_ct_lord_trigger = yes
 	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = lessons }
 	OR = {
-		kehillah_ct_bookish_trigger = yes
+		kehillah_ct_would_learn_trigger = yes
 		any_child = { kehillah_ct_pupil_trigger = yes }
 	}
+}
+# 2026-12-24: nobody asks to be taught what he can read already.
+kehillah_ct_would_learn_trigger = {
+	kehillah_ct_bookish_trigger = yes
+	NOT = { knows_language = language_israelite }
 }
 kehillah_ct_pupil_trigger = {
 	is_alive = yes
 	age >= 7
 	age <= 15
 	is_imprisoned = no
+	NOT = { knows_language = language_israelite }
 }
 # He doesn't ask his own physician for a physician, nor his treasurer for a treasurer.
 kehillah_ct_wants_person_trigger = {
@@ -222,6 +243,47 @@ kehillah_ct_wants_news_trigger = {
 	kehillah_ct_lord_trigger = yes
 	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = news }
 	kehillah_ct_has_rival_trigger = yes
+}
+
+# --- Has anyone near by work for us now? For the decision Ask Around for Work.
+# Scope: a lord.
+kehillah_ct_has_work_trigger = {
+	OR = {
+		kehillah_ct_wants_loan_trigger = { LEADER = $LEADER$ }
+		kehillah_ct_wants_goods_trigger = { LEADER = $LEADER$ }
+		kehillah_ct_wants_translation_trigger = { LEADER = $LEADER$ }
+		kehillah_ct_wants_lessons_trigger = { LEADER = $LEADER$ }
+		kehillah_ct_wants_person_trigger = { LEADER = $LEADER$ }
+		kehillah_ct_wants_news_trigger = { LEADER = $LEADER$ }
+	}
+}
+# Scope: the leader.
+kehillah_ct_someone_has_work_trigger = {
+	save_temporary_scope_as = kehillah_ct_leader
+	OR = {
+		domicile.domicile_location.county.holder ?= {
+			OR = {
+				kehillah_ct_has_work_trigger = { LEADER = scope:kehillah_ct_leader }
+				top_liege = { kehillah_ct_has_work_trigger = { LEADER = scope:kehillah_ct_leader } }
+			}
+		}
+		primary_title ?= {
+			any_in_list = {
+				variable = kehillah_ct_neighbours
+				holder ?= { kehillah_ct_has_work_trigger = { LEADER = scope:kehillah_ct_leader } }
+			}
+		}
+	}
+}
+# Scope: a player. $LORD$ rules the town his community lives in.
+kehillah_ct_own_lord_trigger = {
+	government_has_flag = government_is_kehillah
+	domicile.domicile_location.county.holder ?= {
+		OR = {
+			this = $LORD$
+			top_liege = $LORD$
+		}
+	}
 }
 
 # --- Whom we can send. Scope: one of the leader's courtiers.
