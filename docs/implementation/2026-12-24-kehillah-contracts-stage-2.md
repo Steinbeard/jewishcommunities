@@ -29,6 +29,26 @@ bond sold and handed over.
 - **An heir.** When a lord we served in the last ten years dies, his favor dies with him. An heir who disliked him starts
   cooler toward us, one who loved him a little warmer.
 
+## Who will mind, before you say yes
+
+Daniel, 2026-12-24: "if helping one person will affect your relationship with your local lord or liege that should be clear
+as part of the contract offer before you accept." Added the same day; not yet seen in game.
+
+- **The offer names him:** who he is to us (he rules this land, he holds our town), and whether he is at war with the asker
+  or hates him. If several would mind, the one who rules us is named.
+- **Under the rewards** the offer shows the chance that he hears of it, the opinion it costs, and any favor he would forget.
+- **News of another lord** also shows what it costs if that lord finds out who has been asking.
+- **It stays true.** Open offers are looked at again every quarter, so a war that begins or ends changes the text.
+- **Only the lord the offer named can blame us.** If the two have made peace, nobody does. Taxes for our overlord and our own
+  debts never cross anyone.
+
+## The lord pays
+
+- **From his own gold.** The fee used to appear from nowhere. What he doesn't have, he owes us as a favor. We don't check his
+  purse before he asks.
+- **He gets something for it:** prestige for goods, prestige and learning for a translation.
+- **A ruler a person plays doesn't send offers by himself.** He is to ask in his own way (ruler-side contracts, next).
+
 ## An unpaid bond
 
 A loan of the community's chest that is three years old may come to the board as work of our own. Take his goods, take it
