@@ -1,6 +1,8 @@
 **Status:** PROPOSAL 2026-12-24, nothing built. Daniel asked for a review of the perks, the leadership styles and the council
 tasks against the last month's changes. Section 1 lists faults found by reading the code (not seen in game). Sections 2 to 4 are
-recommendations for Daniel to accept, change or drop. Numbers are first drafts.
+recommendations for Daniel to accept, change or drop. Numbers are first drafts. Corrected the same evening, after the pace of
+work became a game rule and favors were kept to work of two and three stars (contracts spec, sections 13 and 14): the Foreign
+Affairs row and the note on AI communities.
 
 **Would revise, once agreed:** [lifestyle perks](2026-11-24-kehillah-lifestyle-perks.md) sections 7 and 8,
 [council tasks](2026-11-24-council-tasks-redesign.md) sections 3 and 8, and the style benefits in
@@ -50,7 +52,8 @@ Then all three styles work the same way: each makes what its pillar already read
 
 **AI communities nearly all become Scholars.** They pick the style of their weakest pillar. Greatness starts lowest almost
 everywhere (the middle town had 318, against 436 and 456) and stayed lowest in the fifteen-year census. Proposed: in real danger,
-the Parnasim; otherwise the style that fits the leader's best skill. Successors then differ from town to town too.
+the Parnasim; otherwise the style that fits the leader's best skill. Successors then differ from town to town too. It matters more
+since these communities began to work for lords: their style weighs their work three times as well, so most would translate and teach.
 
 ## 3. Council tasks
 
@@ -58,7 +61,7 @@ the Parnasim; otherwise the style that fits the leader's best skill. Successors 
 |---|---|---|---|
 | Shtadlan | Petition the Host | Fits | Keep |
 | | **Cultivate Goodwill** | **Wrong pillar.** The bishop, the steward, the town and the neighbors speak up for us, and Stability rises. Since today, outsiders count in Danger | Each good year **lowers Danger** for ten years instead. Same four stories |
-| | Foreign Affairs | Vanilla; no tie to the board | **Lords offer work more often:** 40% a quarter rises to at most 60%, by Diplomacy. Daniel expected more offers; this lets the player earn them |
+| | Foreign Affairs | Vanilla; no tie to the board | **Lords bring larger work.** How often they ask is a game rule now (75% a quarter), so more offers is no longer the need. But only two and three stars can earn a favor, and where a community can get two stars, about four offers in ten are still one star. By Diplomacy, down to about one in six. The pillars still set the largest size |
 | Gabbai | Raise Communal Revenue | Works | Keep |
 | | Oversee Construction | Fault 1 | Fix |
 | | Trade at the Fairs | Rebuilt today | Keep; remove the old Prosperity moments behind it |
