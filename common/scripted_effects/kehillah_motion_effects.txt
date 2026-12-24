@@ -60,7 +60,8 @@ kehillah_motion_put_effect = {
 
 # Any scope, with the carrier saved as scope:kehillah_motion. Saves what the
 # motion is about under names the text can use; scope:kehillah_mo_what is
-# core, permit, forbid, lift, practice or ban.
+# core, permit, forbid, lift, practice, receive, withdraw or ban. A book is
+# scope:kehillah_mo_work: text names it with KehillahWorkIn_kehillah_mo_work.
 kehillah_motion_save_subject_effect = {
 	if = {
 		limit = { scope:kehillah_motion = { has_variable = kehillah_mo_kind has_variable = kehillah_mo_subject } }
@@ -86,6 +87,11 @@ kehillah_motion_save_subject_effect = {
 			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:ban }
 			save_scope_value_as = { name = kehillah_mo_what value = flag:ban }
 			scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_person }
+		}
+		else_if = {
+			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:book }
+			save_scope_value_as = { name = kehillah_mo_what value = scope:kehillah_motion.var:kehillah_mo_action }
+			scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_work }
 		}
 	}
 	if = {
@@ -133,6 +139,18 @@ kehillah_motion_apply_to_rite_effect = {
 		change_rite_doctrine = scope:kehillah_mo_doctrine
 		save_scope_value_as = { name = kehillah_mo_applied value = yes }
 		debug_log = "KEHILLAH_MOTION: the rite's practice changes"
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_motion.var:kehillah_mo_kind ?= flag:book
+			kehillah_motion_rite_can_take_trigger = yes
+		}
+		if = {
+			limit = { scope:kehillah_motion.var:kehillah_mo_action ?= flag:receive }
+			kehillah_canon_receive_effect = yes
+		}
+		else = { kehillah_canon_withdraw_effect = yes }
+		save_scope_value_as = { name = kehillah_mo_applied value = yes }
 	}
 }
 # The whole faith permits or forbids a tenet: the Sanhedrin's alone. Scope:
@@ -201,6 +219,13 @@ kehillah_sitting_save_scopes_effect = {
 kehillah_sitting_seat_sides_effect = {
 	every_attending_character = {
 		limit = { kehillah_sitting_elector_trigger = yes }
+		if = {
+			limit = {
+				kehillah_motion_is_trigger = { KIND = book }
+				NOT = { has_variable = kehillah_mo_fit }
+			}
+			kehillah_canon_fit_effect = yes
+		}
 		kehillah_sitting_take_side_effect = yes
 	}
 	kehillah_sitting_name_opponent_effect = yes
@@ -530,6 +555,19 @@ kehillah_sitting_sore_losers_effect = {
 				progress_towards_rival_effect = { REASON = rival_bested_me_in_debate CHARACTER = scope:host OPINION = default_rival_opinion }
 			}
 		}
+		# A book given up over their heads may be fought over again.
+		if = {
+			limit = {
+				kehillah_motion_is_trigger = { KIND = book }
+				rite = { NOT = { has_variable = kehillah_mk_active } }
+			}
+			hidden_effect = {
+				random = {
+					chance = kehillah_canon_dispute_chance
+					rite = { kehillah_canon_dispute_effect = yes }
+				}
+			}
+		}
 	}
 }
 
@@ -551,6 +589,7 @@ kehillah_sitting_forget_effect = {
 	if = { limit = { has_variable = kehillah_mo_moved } remove_variable = kehillah_mo_moved }
 	if = { limit = { has_variable = kehillah_mo_pledged } remove_variable = kehillah_mo_pledged }
 	if = { limit = { has_variable = kehillah_mo_chosen } remove_variable = kehillah_mo_chosen }
+	if = { limit = { has_variable = kehillah_mo_fit } remove_variable = kehillah_mo_fit }
 }
 
 # ---------------------------------------------------------------------

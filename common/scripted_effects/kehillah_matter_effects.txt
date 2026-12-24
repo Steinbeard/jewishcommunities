@@ -4,7 +4,7 @@
 # common/scripted_triggers/kehillah_motion_triggers.txt.
 # =====================================================================
 
-# Scope: a rite. A question comes before it. KIND: belief, practice or ban.
+# Scope: a rite. A question comes before it. KIND: belief, practice, ban or book.
 # Needs scope:kehillah_mt_subject; reads scope:kehillah_mt_drop,
 # scope:kehillah_mt_by and scope:kehillah_mt_weight when they are there.
 # Nothing happens when it waits already, or when three do.
@@ -54,7 +54,7 @@ kehillah_matter_clear_effect = {
 
 # Scope: a character, in an event's immediate. Saves what the matters of his
 # rite are about, for the text: scope:kehillah_mt_person_<n>, _tenet_<n>,
-# _doctrine_<n>, _old_doctrine_<n>, _by_<n>.
+# _doctrine_<n>, _old_doctrine_<n>, _work_<n>, _by_<n>.
 kehillah_matter_save_all_effect = {
 	kehillah_matter_save_effect = { N = 1 }
 	kehillah_matter_save_effect = { N = 2 }
@@ -75,6 +75,10 @@ kehillah_matter_save_effect = {
 		else_if = {
 			limit = { rite.var:kehillah_mt_kind_$N$ = flag:ban }
 			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_person_$N$ }
+		}
+		else_if = {
+			limit = { rite.var:kehillah_mt_kind_$N$ = flag:book }
+			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_work_$N$ }
 		}
 		if = {
 			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
@@ -119,6 +123,14 @@ kehillah_matter_take_up_effect = {
 			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
 			involved_activity = { set_variable = { name = kehillah_mo_bringer value = prev.rite.var:kehillah_mt_by_$N$ } }
 		}
+		if = {
+			limit = { rite.var:kehillah_mt_kind_$N$ = flag:book }
+			if = {
+				limit = { rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_$N$ } } }
+				involved_activity = { set_variable = { name = kehillah_mo_action value = flag:withdraw } }
+			}
+			else = { involved_activity = { set_variable = { name = kehillah_mo_action value = flag:receive } } }
+		}
 		kehillah_motion_put_effect = yes
 	}
 }
@@ -137,7 +149,7 @@ kehillah_matter_settle_slot_effect = {
 			has_variable = kehillah_mt_subject_$N$
 			scope:kehillah_motion = { has_variable = kehillah_mo_kind has_variable = kehillah_mo_subject }
 			var:kehillah_mt_kind_$N$ = scope:kehillah_motion.var:kehillah_mo_kind
-			var:kehillah_mt_subject_$N$ = scope:kehillah_motion.var:kehillah_mo_subject
+			kehillah_rite_matter_same_subject_trigger = { N = $N$ }
 		}
 		kehillah_matter_clear_effect = { N = $N$ }
 	}

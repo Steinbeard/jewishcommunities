@@ -8,6 +8,11 @@
 #   .5  report on the sitting I am at: sides, scores, votes
 #   .6  everyone at my sitting owes me: all vote For
 #   .7  the AI head whose Synod is nearest: every rite's head, tried in turn
+#   .8  the canon: run the yearly look now, and count per rite what is
+#       ready, received, and Authoritative but not mastered widely enough
+#   .9  make three books, and every written one, ready in my rite (changes the save)
+#   .10 my rite receives the first ready book, then gives it up: its standing
+#       each time (changes the save; leaves it given up)
 namespace = kehillah_sitting_debug
 
 kehillah_sitting_debug.1 = {
@@ -178,5 +183,79 @@ kehillah_sitting_debug.7 = {
 				}
 			}
 		}
+	}
+}
+kehillah_sitting_debug.8 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				kehillah_canon_rite_yearly_effect = yes
+				save_scope_as = kehillah_debug_rite
+				save_scope_value_as = { name = kehillah_debug_ready value = { value = 0 every_in_list = { variable = kehillah_canon_ready add = 1 } } }
+				save_scope_value_as = { name = kehillah_debug_received value = { value = 0 every_in_list = { variable = kehillah_canon_received add = 1 } } }
+				debug_log = "sitting_debug: canon of a rite, below"
+				debug_log_scopes = yes
+			}
+		}
+	}
+}
+kehillah_sitting_debug.9 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		rite = {
+			if = {
+				limit = { NOT = { kehillah_canon_may_rule_trigger = { WORK = flag:work_chovot_halevavot } } }
+				add_to_variable_list = { name = kehillah_canon_ready target = flag:work_chovot_halevavot }
+			}
+			if = {
+				limit = { NOT = { kehillah_canon_may_rule_trigger = { WORK = flag:work_halakhot_gedolot } } }
+				add_to_variable_list = { name = kehillah_canon_ready target = flag:work_halakhot_gedolot }
+			}
+			if = {
+				limit = { NOT = { kehillah_canon_may_rule_trigger = { WORK = flag:work_kuzari } } }
+				add_to_variable_list = { name = kehillah_canon_ready target = flag:work_kuzari }
+			}
+			save_scope_as = kehillah_debug_rite
+			every_in_global_list = {
+				variable = kehillah_books
+				save_scope_as = kehillah_debug_book
+				scope:kehillah_debug_rite = {
+					if = {
+						limit = { NOT = { kehillah_canon_may_rule_trigger = { WORK = scope:kehillah_debug_book } } }
+						add_to_variable_list = { name = kehillah_canon_ready target = scope:kehillah_debug_book }
+					}
+				}
+			}
+		}
+		debug_log = "sitting_debug: books are ready in my rite"
+	}
+}
+kehillah_sitting_debug.10 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kehillah_motion
+		save_scope_value_as = { name = kehillah_debug_before value = kehillah_lib_standing_work_chovot_halevavot }
+		set_variable = { name = kehillah_mo_kind value = flag:book }
+		set_variable = { name = kehillah_mo_action value = flag:receive }
+		set_variable = { name = kehillah_mo_subject value = flag:work_chovot_halevavot }
+		set_variable = { name = kehillah_mo_by value = root }
+		rite = { kehillah_motion_apply_to_rite_effect = yes }
+		save_scope_value_as = { name = kehillah_debug_received value = kehillah_lib_standing_work_chovot_halevavot }
+		set_variable = { name = kehillah_mo_action value = flag:withdraw }
+		rite = { kehillah_motion_apply_to_rite_effect = yes }
+		save_scope_value_as = { name = kehillah_debug_after value = kehillah_lib_standing_work_chovot_halevavot }
+		remove_variable = kehillah_mo_kind
+		remove_variable = kehillah_mo_action
+		remove_variable = kehillah_mo_subject
+		remove_variable = kehillah_mo_by
+		debug_log = "sitting_debug: standing before, received (9), and after"
+		debug_log_scopes = yes
 	}
 }

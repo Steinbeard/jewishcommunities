@@ -39,6 +39,7 @@ kehillah_sitting_ask_players_effect = {
 # scope:kehillah_debtor one who owes him and is not with him yet.
 kehillah_sitting_pick_listeners_effect = {
 	save_scope_as = kehillah_speaker
+	kehillah_canon_source_effect = yes
 	if = {
 		limit = { var:kehillah_mo_chosen ?= flag:against }
 		scope:activity = {
@@ -79,6 +80,21 @@ kehillah_sitting_pick_listeners_effect = {
 				check_range_bounds = no
 				add_to_list = kehillah_persuaded
 			}
+			# A book their own rite rules by wins one more.
+			if = {
+				limit = { scope:kehillah_speaker = { kehillah_canon_weighty_source_trigger = yes } }
+				ordered_attending_character = {
+					limit = {
+						kehillah_sitting_may_be_moved_trigger = yes
+						is_in_guest_subset = { name = kehillah_undecided }
+						NOT = { is_in_list = kehillah_persuaded }
+					}
+					order_by = kehillah_synod_score_value
+					position = 0
+					check_range_bounds = no
+					add_to_list = kehillah_persuaded
+				}
+			}
 			ordered_attending_character = {
 				limit = {
 					kehillah_sitting_may_be_moved_trigger = yes
@@ -108,7 +124,11 @@ kehillah_sitting_persuade_undecided_effect = {
 		limit = {
 			any_in_list = { list = kehillah_persuaded is_in_guest_subset = { name = kehillah_undecided } }
 		}
-		custom_tooltip = kehillah_sitting_two_come_tt
+		if = {
+			limit = { kehillah_canon_weighty_source_trigger = yes }
+			custom_tooltip = kehillah_sitting_three_come_tt
+		}
+		else = { custom_tooltip = kehillah_sitting_two_come_tt }
 		hidden_effect = {
 			every_in_list = {
 				list = kehillah_persuaded

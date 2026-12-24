@@ -1,4 +1,4 @@
-**Status:** BUILDING since 2026-12-24. Approved by Daniel that day ("Please spec and do a well documented
+﻿**Status:** BUILDING since 2026-12-24. Approved by Daniel that day ("Please spec and do a well documented
 implementation Once the other active agents eventually finishing"; then "You're free to do your work!"). What is built, stage by
 stage, and where it departs from this text is in [the build note](../implementation/2026-12-24-synods-and-the-sanhedrin.md).
 The details marked **(mine)** in section 13 are my choices, and Daniel can change any of them.
@@ -180,7 +180,7 @@ A motion must change something that lasts. Those that didn't were withdrawn on 2
 - **Requirements:** the book is Authoritative in the rite; at least three living rabbis of the rite have mastered
   it; no controversy over it is under way.
 - **Effect:** it becomes Foundational in that rite, through the hook that standing already reads
-  (`kehillah_canon_<work>`), or whatever the books rework replaces it with. It is then a core text there.
+  (`kehillah_canon_<work>`), or whatever the books rework replaces it with (built as one list on the rite, `kehillah_canon_received`). It is then a core text there.
 - **The author's community** gains a lasting entry in its Greatness record, and his descendants are told.
 - **It can be undone** by a later motion, which returns it to Authoritative. A canon fixed by doctrine can't be
   touched.

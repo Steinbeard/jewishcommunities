@@ -1,0 +1,76 @@
+﻿# =====================================================================
+# THE CANON (docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md,
+# section 6). On the rite:
+#   kehillah_canon_received   list: books it has received. They stand as
+#                             Foundational there (kehillah_lib_standing_*)
+#   kehillah_canon_ready      list: books it could receive, made anew each
+#                             year (kehillah_canon_rite_yearly_effect)
+# A book is a flag, or a title when it was written in play. Neither list
+# asks which.
+# =====================================================================
+
+# Scope: a rite. May it still rule on this book?
+kehillah_canon_may_rule_trigger = {
+	OR = {
+		is_target_in_variable_list = { name = kehillah_canon_ready target = $WORK$ }
+		is_target_in_variable_list = { name = kehillah_canon_received target = $WORK$ }
+	}
+}
+# Scope: a character. Is there a book his rite could receive, or give up? To
+# give one up is a player's question: the AI never asks it unprompted.
+kehillah_canon_has_question_trigger = {
+	OR = {
+		rite ?= { kehillah_canon_any_trigger = { LIST = ready } }
+		AND = {
+			is_ai = no
+			rite ?= { kehillah_canon_any_trigger = { LIST = received } }
+		}
+	}
+}
+# Scope: a rite.
+kehillah_canon_any_trigger = {
+	has_variable_list = kehillah_canon_$LIST$
+	variable_list_size = { name = kehillah_canon_$LIST$ value > 0 }
+}
+# Scope: a rite; root is the one who chooses. Is there another page?
+kehillah_canon_more_trigger = {
+	OR = {
+		any_in_list = { variable = kehillah_canon_ready kehillah_canon_unseen_trigger = yes }
+		any_in_list = { variable = kehillah_canon_received kehillah_canon_unseen_trigger = yes }
+	}
+}
+# Scope: a book in a list; root is the one who chooses. Not on a page he has turned.
+kehillah_canon_unseen_trigger = {
+	NOT = { root = { is_target_in_variable_list = { name = kehillah_canon_seen target = prev } } }
+}
+# Scope: a character; scope:kehillah_motion. Was the book in question written
+# in his community?
+kehillah_canon_written_here_trigger = {
+	kehillah_motion_is_trigger = { KIND = book }
+	primary_title ?= { kehillah_canon_records_trigger = { WORK = scope:kehillah_motion.var:kehillah_mo_subject } }
+}
+# Scope: a community's title. Was this book written there?
+kehillah_canon_records_trigger = {
+	OR = {
+		is_target_in_variable_list = { name = kehillah_rec_books target = $WORK$ }
+		is_target_in_variable_list = { name = kehillah_rec_named target = $WORK$ }
+	}
+}
+# Scope: a character; scope:kehillah_mo_author.
+kehillah_canon_authors_family_trigger = {
+	exists = scope:kehillah_mo_author
+	OR = {
+		this = scope:kehillah_mo_author
+		dynasty ?= scope:kehillah_mo_author.dynasty
+		any_ancestor = { this = scope:kehillah_mo_author }
+	}
+}
+# Scope: whoever speaks. Is the book he argues from one his rite rules by?
+kehillah_canon_weighty_source_trigger = {
+	has_variable = kehillah_mo_source_rank
+	var:kehillah_mo_source_rank >= kehillah_canon_weighty_standing
+}
+kehillah_canon_mastered_it_trigger = {
+	kehillah_motion_is_trigger = { KIND = book }
+	is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_motion.var:kehillah_mo_subject }
+}

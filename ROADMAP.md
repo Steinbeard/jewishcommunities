@@ -653,11 +653,11 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
 [The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 
-**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILDING. Stages 1 and 2 BUILT, NOT live-tested.**
-The Synod and the Sanhedrin's session are activities of their own, with visible sides, two debates and matters that wait.
+**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILDING. Stages 1 to 3 BUILT, NOT live-tested.**
+The Synod and the Sanhedrin's session are activities of their own, with visible sides, two debates and matters that wait. A rite can receive a book into its canon.
 [The build note](docs/implementation/2026-12-24-synods-and-the-sanhedrin.md), [the spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
-- **Play** the thirteen checks in the build note, and run its probes. The AI handover has never been seen to finish.
-- **Left:** 3 the canon, 4 the Gaon's rulings, 5 the court and the rites, 6 the road to the Sanhedrin.
+- **Play** the seventeen checks in the build note, and run its probes. The AI handover has never been seen to finish.
+- **Left:** 4 the Gaon's rulings, 5 the court and the rites, 6 the road to the Sanhedrin.
 - **Daniel:** the ten choices in the spec's section 13, and three more in the build note.
 
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**

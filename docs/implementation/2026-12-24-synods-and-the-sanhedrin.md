@@ -1,7 +1,7 @@
-# Synods, the Gaon's rulings and the Sanhedrin: the build
+﻿# Synods, the Gaon's rulings and the Sanhedrin: the build
 
-**Status:** BUILDING. Stages 1 and 2 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
-Stages 3 to 6 are not started. The spec is
+**Status:** BUILDING. Stages 1 to 3 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
+Stages 4 to 6 are not started. The spec is
 [here](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md); this note says what the code does and where it departs.
 
 **Replaces** the build described in [Synod consolidation](../spec/2026-11-26-synod-consolidation.md) and the vote parts of
@@ -11,12 +11,13 @@ Stages 3 to 6 are not started. The spec is
 
 - **Two activities,** a Synod and a Session of the Sanhedrin, in the activity list of whoever may call one. The Bet Din is a court
   again and mentions neither.
-- **One question.** When the letters go out, the host picks a matter that is waiting, or raises his own: belief, practice or a ban.
+- **One question.** When the letters go out, the host picks a matter that is waiting, or raises his own: belief, practice, a book or a ban.
 - **Sides in a panel** beside the activity window: For, Undecided, Against. Each face shows his score and why. An undecided one also
   shows the chance that he votes for it.
 - **Two debates,** each with one choice: argue from the sources, speak with one of them, call in a favor, answer the opponent (second
   debate only), or put the question off. Then the vote.
 - **Matters** wait on the rite, three at most, for ten years. A leader can bring one to the head of his rite. The head gets an alert.
+- **Books can be received.** A rite can make a book it already rules by one of its foundations, or give one up.
 
 ## Stage 0: probes
 
@@ -63,13 +64,43 @@ his hover shows one number for the debate and the sides always follow from the s
 - `scripts/kehillah_synod_agenda_build.py` and `kehillah_synod_vote_build.py`. They wrote the agenda pages and vote effects that are
   gone, and running them would have brought those back. `kehillah_synod_build.py` replaces both.
 
+## Stage 3: the canon
+
+A rite can receive a book that is Authoritative there once three of its living rabbis have mastered it and nobody is disputing it. The
+book then stands as Foundational in that rite. Giving it up returns it to where it stood.
+
+| Part | Where |
+|---|---|
+| The rules, the choice of a book, what receiving one does | `kehillah_canon_effects.txt` and `kehillah_canon_triggers.txt`, by hand |
+| What depends on the single work | `scripts/kehillah_canon_build.py` writes `kehillah_canon_generated_effects.txt`. Run it after the catalogue |
+| Foundational standing | The two standing values, through `scripts/kehillah_library_catalog.py` |
+| The book's name in text | `KehillahWorkIn_<scope>`, the helper that books written in play already use |
+
+- **One list on the rite,** `kehillah_canon_received`, replaces the variable per work (`kehillah_canon_<work>`) that the standing values
+  read and nothing ever set. Old works and books written in play go in the same list.
+- **What qualifies** is worked out once a year into `kehillah_canon_ready`. The agenda offers three of them at a time, first those the
+  host has mastered himself, and one received book to give up.
+- **Sides:** a delegate leans For if he has mastered the book, if it was written in his community, or if it argues for his tenets. The
+  same reasons count Against when it would be given up.
+- **Where it was written,** the community's Greatness record already counts its books by standing, so the book is worth more there from
+  that day. The leader gets a letter if he is a player, and so does a player of the author's family.
+- **A received book starts no Machloket.** A book given up by a narrow vote may.
+- **A narrow missing-book cost:** a library is marked down for each Foundational book it lacks, so a received book becomes one that every
+  community of the rite needs.
+- **Argue from the sources** now names the weightiest book the speaker has mastered on the question. If his rite rules by it, three of
+  the undecided come over instead of two.
+
+**A trap:** the lines that name a work in a scope must stay in `kehillah_book_object_l_english.yml`. `kehillah_open_book_gui.py` rewrites
+them anywhere else into text that calls itself.
+
 ## Departures from the spec
 
 | Spec | Built | Why |
 |---|---|---|
 | Stages 1 and 2 are separate | Built together | The vote needs the sides, so a first version without them would have been thrown away |
-| "Argue from a book" names your best book; three delegates move for an Authoritative one | "The sources are with me." Two move, no book is named | Naming it needs a generated list by subject. It comes with stage 3, which gives books their place in the score |
-| A narrow win on a grave question may open a Machloket | The leading opponent holds a grudge and moves toward rivalry | A Machloket is about a book, and these questions aren't yet. Look again in stage 3 |
+| "Argue from a book" needs a book | Without one you can still argue from "the sources", and two move | Many heads have mastered nothing on a given question, and the choice would vanish for them |
+| A narrow win on a grave question may open a Machloket | Only when a book is given up. On any other question the leading opponent holds a grudge and moves toward rivalry | A Machloket is always about a book |
+| Anyone may ask to give a book up | Only a player does | An AI has no reason to, and it would undo what it had just done |
 | Each side's leading community sways the undecided | The host's, and the leading opponent's | The host always leads his side |
 | The Sanhedrin's rulings reach every rite | A tenet permitted or forbidden does. A practice changes in the Nasi's own rite | The rites accept or resist in stage 5 |
 | A leader brings a tenet he likes | He must know it. The head who takes the matter up need not | Otherwise nobody could bring a head anything new |
@@ -101,8 +132,19 @@ Use a test save. `event kehillah_sitting_debug.2` makes you the head of your rit
 12. **The Bet Din:** a full sitting, with no trace of a Synod.
 13. **`error.log`** after each, above all while an option's tooltip and the panel are open.
 
+**The canon.** `event kehillah_sitting_debug.8` runs the yearly look and logs how many books each rite could receive. `.9` makes three ready
+in your rite, with every book written in play.
+
+14. **Run `.8` in each start.** If no rite has a ready book in 1066 or 1178, three masters may be too many (`kehillah_canon_masters`).
+15. **Run `.10`:** the log shows *Chovot ha-Levavot* at its old standing, at 9, and back.
+16. **Put a book to a Synod.** Its name shows in the option, the letters, the debate and the ruling, for an old work and for one written
+    in play. In the library it stands as Foundational afterward.
+17. **Argue from the sources** as a rabbi with mastered books: the option names one that fits the question.
+
 ## Checks
 
-- xTiger, this commit against the one before it: no new report. A fault planted in the debug events was caught, so the new files
+- Stage 3, xTiger against the last run before it: three new reports, all of them the validator not knowing variable maps. The catalogue
+  and book generators, run in a copy, write the same standing values as the ones here. No test fails that didn't before.
+- Stages 1 and 2, xTiger, this commit against the one before it: no new report. A fault planted in the debug events was caught, so the new files
   are read.
 - Tests: the suite's remaining failures are all in the last commit as well. `test_kehillah_synod_consolidation.py` was rewritten for the new build.

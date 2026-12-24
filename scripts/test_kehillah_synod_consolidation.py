@@ -33,8 +33,9 @@ def keys(tree):
 
 class Sittings(unittest.TestCase):
     def test_generated_files_match_their_generators(self):
-        run = subprocess.run([sys.executable, 'scripts/kehillah_synod_build.py', '--check'], cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        for script in ('kehillah_synod_build.py', 'kehillah_canon_build.py'):
+            run = subprocess.run([sys.executable, 'scripts/' + script, '--check'], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
     def test_the_bet_din_is_a_court_again(self):
         for path in ('common/activities/activity_types/kehillah_bet_din_conference.txt', TRIGGERS + 'kehillah_bet_din_ai_triggers.txt',
@@ -62,9 +63,9 @@ class Sittings(unittest.TestCase):
     def test_the_agenda_offers_waiting_matters_first_and_always_a_way_out(self):
         agenda = event('kehillah_sitting.0100')
         options = [v for k, _, v in agenda if k == 'option']
-        self.assertEqual(len(options), 7)  # three matters, three kinds, calling it off
+        self.assertEqual(len(options), 8)  # three matters, four kinds, calling it off
         self.assertEqual({v for k, _, v in walk(agenda) if k == 'trigger_event'},
-                         {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110'})
+                         {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110', 'kehillah_sitting.0111'})
         self.assertNotIn('trigger', [k for k, _, _ in options[-1]])
 
     def test_every_step_ends_when_it_is_answered(self):
@@ -132,10 +133,49 @@ class Sittings(unittest.TestCase):
         asked = set(re.findall(r'(?:title|desc|name|text|opening|custom_tooltip) = (kehillah_(?:sitting|matter|motion_text)[\w.]*)', code))
         self.assertEqual(asked - have, set())
         everything = code + ''.join(source(p.relative_to(ROOT).as_posix()) for d in ('common', 'gui') for p in (ROOT / d).rglob('kehillah_*')
-                                    if p.suffix in ('.txt', '.gui') and re.search('sitting|matter|motion|synod|sanhedrin|reform', p.name))
+                                    if p.suffix in ('.txt', '.gui') and re.search('sitting|matter|motion|synod|sanhedrin|reform|canon', p.name))
         lost = {k for k in have if k.startswith(('kehillah_', 'KEHILLAH_')) and not re.search(r'(?<![\w.])' + re.escape(k) + r'(?![\w.])', everything)
                 and not k.endswith(('_desc', '_notification'))}
-        self.assertEqual({k for k in lost if not re.match(r'kehillah_matter_[123]_|kehillah_sitting_swing_|KEHILLAH_SIDE', k)}, set())
+        self.assertEqual({k for k in lost if not re.match(r'kehillah_matter_[123]_|kehillah_sitting_swing_|kehillah_canon_(?:receive|withdraw)_tt|KEHILLAH_SIDE', k)}, set())
+
+    def test_a_book_is_received_by_a_list_that_standing_reads(self):
+        standing = source('common/script_values/kehillah_library_standing_values.txt')
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import kehillah_library_catalog as catalog
+        works = catalog.load()[1]
+        for work in catalog.canon_candidates(works):
+            self.assertEqual(standing.count(f'name = kehillah_canon_received target = flag:{work} }}'), 2, work)
+        for name in ('kehillah_lib_standing_-', 'kehillah_lib_rite_standing_-'):
+            self.assertIn('kehillah_canon_received target = scope:kehillah_bk', block(standing, name))
+        self.assertNotIn('has_variable = kehillah_canon_work', standing)
+        canon = source(EFFECTS + 'kehillah_canon_effects.txt')
+        self.assertIn('name = kehillah_canon_received', block(canon, 'kehillah_canon_receive_effect'))
+        self.assertIn('count >= kehillah_canon_masters', block(canon, 'kehillah_canon_consider_effect'))
+        take = block(source(TRIGGERS + 'kehillah_motion_triggers.txt'), 'kehillah_motion_rite_can_take_trigger')
+        self.assertLess(take.index('kehillah_canon_ready'), take.index('kehillah_canon_received'))
+
+    def test_a_received_book_is_not_quarrelled_over(self):
+        self.assertIn('kehillah_canon_received target = flag:$KEY$', source(TRIGGERS + 'kehillah_machloket_triggers.txt'))
+        self.assertIn('kehillah_canon_received target = scope:kehillah_bk', source(TRIGGERS + 'kehillah_open_book_generated_triggers.txt'))
+        self.assertIn('kehillah_mk_active', block(source(EFFECTS + 'kehillah_canon_generated_effects.txt'), 'kehillah_canon_rite_yearly_effect'))
+
+    def test_a_book_in_text_is_named_by_the_one_helper(self):
+        text = source('localization/english/kehillah_sitting_l_english.yml')
+        helper = source('common/customizable_localization/kehillah_work_in_scope_custom_loc.txt')
+        names = source('localization/english/kehillah_book_object_l_english.yml')
+        used = set(re.findall(r'KehillahWorkIn_(\w+)', text))
+        self.assertEqual(len(used), 9)
+        for scope in used:
+            self.assertIn(f'KehillahWorkIn_{scope} = {{', helper)
+            for kind in ('book', 'work'):
+                self.assertEqual(names.count(f' kehillah_{kind}_in_{scope}:0 '), 1)
+        self.assertNotIn('kehillah_work_in_', text)
+
+    def test_the_ai_does_not_give_up_books(self):
+        out = [o for o in walk(event('kehillah_sitting.0111')) if o[0] == 'option' and ('name', '=', 'kehillah_canon_withdraw_out') in o[2]]
+        self.assertEqual(len(out), 1)
+        self.assertEqual(child(child(out[0][2], 'ai_chance'), 'base'), '0')
+        self.assertIn('is_ai = no', block(source(TRIGGERS + 'kehillah_canon_triggers.txt'), 'kehillah_canon_has_question_trigger'))
 
     def test_no_odds_or_numbers_in_the_story(self):
         text = source('localization/english/kehillah_sitting_l_english.yml')

@@ -637,7 +637,7 @@ _CANON_CANDIDATES = None
 # 2026-12-13 (Daniel: "Yes, build it"): books the Hekhalot Canon doctrine
 # (kehillah_canon_hekhalot_doctrine, the Merkabah rite) holds as Foundational.
 # Elsewhere they stay ordinary, earned books; only the standing a Hekhalot rite
-# sees is fixed at 9, by the same path as a Synod's kehillah_canon_<work>.
+# sees is fixed at 9, by the same path as what a Synod receives (kehillah_canon_received).
 # docs/spec/2026-12-13-canon-doctrine.md.
 HEKHALOT_CANON = ("work_sefer_yetzirah", "work_hekhalot_rabbati")
 
@@ -872,8 +872,8 @@ def write_standing_values(order, works):
             ]
             # 2026-12-12: received into this rite's canon by a Synod
             # (docs/spec/2026-12-12-mastery-depth-and-lineages.md, section 1).
-            if f in canon_candidates(works):
-                out += [f"\tif = {{ limit = {{ rite ?= {{ has_variable = kehillah_canon_{f} }} }} value = 9 }}"]
+            if f in canon_candidates(works) or f == "work_authored_01":
+                out += [f"\tif = {{ limit = {{ rite ?= {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = flag:{f} }} }} }} value = 9 }}"]
             if f in HEKHALOT_CANON:
                 out += ["\tif = { limit = { rite ?= { rite_has_doctrine = kehillah_canon_hekhalot_doctrine } } value = 9 }"]
         out.append("}")
@@ -987,8 +987,8 @@ def write_standing_values(order, works):
                 f"\t\tvalue = {b.get('haymanot', UNKNOWN_TO_FAITH)}",
                 "\t}",
             ]
-            if f in canon_candidates(works):
-                out += [f"\tif = {{ limit = {{ has_variable = kehillah_canon_{f} }} value = 9 }}"]
+            if f in canon_candidates(works) or f == "work_authored_01":
+                out += [f"\tif = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = flag:{f} }} }} value = 9 }}"]
             if f in HEKHALOT_CANON:
                 out += ["\tif = { limit = { rite_has_doctrine = kehillah_canon_hekhalot_doctrine } value = 9 }"]
         out.append("}")

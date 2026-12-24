@@ -1,0 +1,186 @@
+﻿# =====================================================================
+# THE CANON: which books a rite may receive, choosing one, and what
+# receiving it does. The lists are explained in
+# common/scripted_triggers/kehillah_canon_triggers.txt; what depends on the
+# single work is in kehillah_canon_generated_effects.txt.
+# =====================================================================
+
+# Scope: a rite (scope:kehillah_canon_rite), about a book it holds
+# Authoritative. It is ready when enough of its living rabbis have mastered it.
+kehillah_canon_consider_effect = {
+	if = {
+		limit = {
+			NOT = { is_target_in_variable_list = { name = kehillah_canon_received target = $WORK$ } }
+			any_in_global_list = {
+				variable = kehillah_sefer_masters
+				count >= kehillah_canon_masters
+				is_alive = yes
+				has_trait = kehillah_rabbi_trait
+				rite ?= scope:kehillah_canon_rite
+				is_target_in_variable_list = { name = kehillah_mastered_works target = $WORK$ }
+			}
+		}
+		add_to_variable_list = { name = kehillah_canon_ready target = $WORK$ }
+	}
+}
+# Scope: a rite, once a year. Now and then the book everyone already teaches
+# from becomes a question by itself.
+kehillah_canon_ai_yearly_effect = {
+	if = {
+		limit = {
+			kehillah_rite_has_free_matter_trigger = yes
+			kehillah_canon_any_trigger = { LIST = ready }
+			NOT = { kehillah_rite_has_book_matter_trigger = yes }
+		}
+		random = {
+			chance = kehillah_canon_ai_yearly_chance
+			random_in_list = {
+				variable = kehillah_canon_ready
+				save_scope_as = kehillah_mt_subject
+			}
+			save_scope_value_as = { name = kehillah_mt_weight value = kehillah_canon_receive_weight }
+			kehillah_matter_bring_effect = { KIND = book }
+			clear_saved_scope = kehillah_mt_subject
+			clear_saved_scope = kehillah_mt_weight
+		}
+	}
+}
+
+# Scope: root, who chooses a book, in an event's immediate. Three to receive
+# and one to give up: scope:kehillah_canon_work_<1-3> and _out. A book he has
+# mastered comes to mind first.
+kehillah_canon_picks_effect = {
+	set_variable = { name = kehillah_canon_weight_receive value = kehillah_canon_receive_weight days = 30 }
+	set_variable = { name = kehillah_canon_weight_withdraw value = kehillah_canon_withdraw_weight days = 30 }
+	kehillah_canon_pick_effect = { LIST = ready PICK = 1 }
+	kehillah_canon_pick_effect = { LIST = ready PICK = 2 }
+	kehillah_canon_pick_effect = { LIST = ready PICK = 3 }
+	kehillah_canon_pick_effect = { LIST = received PICK = out }
+}
+kehillah_canon_pick_effect = {
+	clear_saved_scope = kehillah_canon_work_$PICK$
+	rite = {
+		random_in_list = {
+			variable = kehillah_canon_$LIST$
+			limit = { kehillah_canon_unseen_trigger = yes }
+			weight = {
+				base = 1
+				modifier = {
+					add = 20
+					root = { is_target_in_variable_list = { name = kehillah_mastered_works target = prev } }
+				}
+			}
+			save_scope_as = kehillah_canon_work_$PICK$
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_canon_work_$PICK$ }
+		add_to_variable_list = { name = kehillah_canon_seen target = scope:kehillah_canon_work_$PICK$ }
+	}
+}
+
+# Scope: the one who presides. He puts the book in PICK. ACTION: receive or
+# withdraw.
+kehillah_canon_put_effect = {
+	custom_tooltip = kehillah_canon_$ACTION$_tt
+	kehillah_synod_controversy_tt_effect = { VAR = kehillah_canon_weight_$ACTION$ }
+	hidden_effect = {
+		kehillah_motion_begin_effect = yes
+		involved_activity = {
+			set_variable = { name = kehillah_mo_kind value = flag:book }
+			set_variable = { name = kehillah_mo_action value = flag:$ACTION$ }
+			set_variable = { name = kehillah_mo_subject value = scope:kehillah_canon_work_$PICK$ }
+			set_variable = { name = kehillah_mo_controversy value = kehillah_canon_$ACTION$_weight }
+		}
+	}
+	kehillah_motion_put_effect = yes
+}
+# Scope: a leader. He brings the book in PICK before his rite.
+kehillah_canon_bring_effect = {
+	custom_tooltip = kehillah_canon_$ACTION$_tt
+	custom_tooltip = kehillah_matter_brought_tt
+	hidden_effect = {
+		scope:kehillah_canon_work_$PICK$ = { save_scope_as = kehillah_mt_subject }
+		save_scope_value_as = { name = kehillah_mt_weight value = kehillah_canon_$ACTION$_weight }
+		save_scope_as = kehillah_mt_by
+		rite = { kehillah_matter_bring_effect = { KIND = book } }
+	}
+}
+
+# Scope: whoever speaks. One book that speaks to the question: the weightiest
+# so far is kept.
+kehillah_canon_cite_effect = {
+	if = {
+		limit = {
+			is_target_in_variable_list = { name = kehillah_mastered_works target = $WORK$ }
+			$STANDING$ >= kehillah_canon_citable_standing
+			OR = {
+				NOT = { has_variable = kehillah_mo_source_rank }
+				$STANDING$ > var:kehillah_mo_source_rank
+			}
+		}
+		set_variable = { name = kehillah_mo_source value = $WORK$ days = 365 }
+		set_variable = { name = kehillah_mo_source_rank value = $STANDING$ days = 365 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The ruling. Scope: a rite; scope:kehillah_motion is about a book.
+# ---------------------------------------------------------------------
+kehillah_canon_receive_effect = {
+	custom_tooltip = kehillah_canon_received_tt
+	hidden_effect = {
+		add_to_variable_list = { name = kehillah_canon_received target = scope:kehillah_motion.var:kehillah_mo_subject }
+		if = {
+			limit = { is_target_in_variable_list = { name = kehillah_canon_ready target = scope:kehillah_motion.var:kehillah_mo_subject } }
+			remove_list_variable = { name = kehillah_canon_ready target = scope:kehillah_motion.var:kehillah_mo_subject }
+		}
+		kehillah_canon_tell_author_effect = yes
+	}
+	debug_log = "KEHILLAH_CANON: received"
+}
+kehillah_canon_withdraw_effect = {
+	custom_tooltip = kehillah_canon_withdrawn_tt
+	hidden_effect = {
+		remove_list_variable = { name = kehillah_canon_received target = scope:kehillah_motion.var:kehillah_mo_subject }
+		kehillah_canon_tell_author_effect = yes
+	}
+	debug_log = "KEHILLAH_CANON: withdrawn"
+}
+# The community where it was written: its record counts the book by its
+# standing, so it is told, and counts again. Scope: the rite.
+kehillah_canon_tell_author_effect = {
+	scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_work }
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { kehillah_canon_written_here_trigger = yes } }
+		holder = {
+			trigger_event = { id = kehillah_record.0001 days = 1 }
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { this = scope:kehillah_motion.var:kehillah_mo_by }
+					scope:kehillah_motion.var:kehillah_mo_action ?= flag:receive
+				}
+				add_to_temporary_list = kehillah_canon_told
+				trigger_event = { id = kehillah_sitting.0150 days = 14 }
+			}
+		}
+	}
+	# And the family of whoever wrote it.
+	if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_action ?= flag:receive }
+		kehillah_canon_save_author_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_mo_author }
+			every_player = {
+				limit = {
+					NOT = { is_in_list = kehillah_canon_told }
+					NOT = { this = scope:kehillah_motion.var:kehillah_mo_by }
+					kehillah_canon_authors_family_trigger = yes
+				}
+				trigger_event = { id = kehillah_sitting.0150 days = 14 }
+			}
+		}
+	}
+}

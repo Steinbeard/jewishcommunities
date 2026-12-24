@@ -11,6 +11,17 @@ kehillah_synod_ai_yearly_chance = 35
 kehillah_matter_ai_yearly_chance = 2
 kehillah_matter_piety_cost = 100
 
+# The canon: what a book needs, and how far each ruling breaks with practice.
+kehillah_canon_standing = 8
+kehillah_canon_masters = 3
+kehillah_canon_receive_weight = 5
+kehillah_canon_withdraw_weight = 30
+kehillah_canon_ai_yearly_chance = 5
+kehillah_canon_dispute_chance = 50
+# A book worth citing in debate, and one that weighs with everybody.
+kehillah_canon_citable_standing = 4
+kehillah_canon_weighty_standing = 8
+
 # The lines between Against, Undecided and For.
 kehillah_side_for_line = 20
 kehillah_side_against_line = -20
@@ -18,6 +29,8 @@ kehillah_side_against_line = -20
 kehillah_stance_tenet = 40
 kehillah_stance_follows = 30
 kehillah_stance_relation = 40
+kehillah_stance_mastered = 20
+kehillah_stance_written_here = 30
 
 # What he thinks of the question itself.
 kehillah_motion_stance_value = {
@@ -50,6 +63,48 @@ kehillah_motion_stance_value = {
 		else_if = {
 			limit = { has_relation_friend = scope:kehillah_motion.var:kehillah_mo_subject }
 			subtract = { value = kehillah_stance_relation desc = KEHILLAH_STANCE_FRIEND }
+		}
+	}
+	# A book: whoever has learned it, whose town it came from, and whose own
+	# tenets it speaks for. When it would be given up, the same reasons turn round.
+	if = {
+		limit = { kehillah_motion_is_trigger = { KIND = book } }
+		if = {
+			limit = { scope:kehillah_motion.var:kehillah_mo_action ?= flag:withdraw }
+			if = {
+				limit = { kehillah_canon_mastered_it_trigger = yes }
+				subtract = { value = kehillah_stance_mastered desc = KEHILLAH_STANCE_MASTERED }
+			}
+			if = {
+				limit = { kehillah_canon_written_here_trigger = yes }
+				subtract = { value = kehillah_stance_written_here desc = KEHILLAH_STANCE_WRITTEN_HERE }
+			}
+			if = {
+				limit = { var:kehillah_mo_fit ?= 1 }
+				subtract = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_BOOK_TENET_FOR }
+			}
+			else_if = {
+				limit = { var:kehillah_mo_fit ?= -1 }
+				add = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_BOOK_TENET_AGAINST }
+			}
+		}
+		else = {
+			if = {
+				limit = { kehillah_canon_mastered_it_trigger = yes }
+				add = { value = kehillah_stance_mastered desc = KEHILLAH_STANCE_MASTERED }
+			}
+			if = {
+				limit = { kehillah_canon_written_here_trigger = yes }
+				add = { value = kehillah_stance_written_here desc = KEHILLAH_STANCE_WRITTEN_HERE }
+			}
+			if = {
+				limit = { var:kehillah_mo_fit ?= 1 }
+				add = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_BOOK_TENET_FOR }
+			}
+			else_if = {
+				limit = { var:kehillah_mo_fit ?= -1 }
+				subtract = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_BOOK_TENET_AGAINST }
+			}
 		}
 	}
 	if = {

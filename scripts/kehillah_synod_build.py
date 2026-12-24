@@ -18,6 +18,8 @@ MOTION = '''first_valid = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}'''
 
@@ -331,6 +333,14 @@ def matter_option(n):
 			trigger = {{ rite.var:kehillah_mt_kind_{n} ?= flag:ban }}
 			text = kehillah_matter_{n}_ban
 		}}
+		name = {{
+			trigger = {{ rite.var:kehillah_mt_kind_{n} ?= flag:book rite = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = var:kehillah_mt_subject_{n} }} }} }} }}
+			text = kehillah_matter_{n}_book_receive
+		}}
+		name = {{
+			trigger = {{ rite.var:kehillah_mt_kind_{n} ?= flag:book rite = {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = var:kehillah_mt_subject_{n} }} }} }}
+			text = kehillah_matter_{n}_book_withdraw
+		}}
 		trigger = {{ kehillah_matter_open_trigger = {{ N = {n} }} }}
 		if = {{
 			limit = {{ exists = scope:kehillah_mt_by_{n} }}
@@ -363,6 +373,38 @@ def bring_practice_option(n):
 '''
 
 
+def book_event(number, verb, desc, trigger, back, chance):
+    '''Which book: three the rite could receive, one it could give up, and the rest a page on.'''
+    def pick(n, action, name, base):
+        ai = f'\n\t\tai_chance = {{ base = {base} modifier = {{ add = {2 * base} is_target_in_variable_list = {{ name = kehillah_mastered_works target = scope:kehillah_canon_work_{n} }} }} }}' if chance else ''
+        return f'''
+	option = {{
+		name = {name}
+		trigger = {{ exists = scope:kehillah_canon_work_{n} }}
+		kehillah_canon_{verb}_effect = {{ PICK = {n} ACTION = {action} }}{ai}
+	}}
+'''
+    rows = ''.join(pick(n, 'receive', f'kehillah_canon_receive_{n}', 10) for n in (1, 2, 3)) + pick('out', 'withdraw', 'kehillah_canon_withdraw_out', 0)
+    no = ' ai_chance = { base = 0 }' if chance else ''
+    return f'''kehillah_sitting.{number} = {{
+	type = character_event
+	title = kehillah_sitting.0111.t
+	desc = {desc}
+	theme = faith
+	left_portrait = {{ character = root animation = thinking }}
+{trigger}
+	immediate = {{ kehillah_canon_picks_effect = yes }}
+{rows}
+	option = {{
+		name = kehillah_canon_others
+		trigger = {{ rite ?= {{ kehillah_canon_more_trigger = yes }} }}
+		trigger_event = kehillah_sitting.{number}{no}
+	}}
+	option = {{ name = kehillah_reform.back trigger_event = kehillah_sitting.{back}{no.replace('0', '1')} }}
+}}
+'''
+
+
 HOST = '''	trigger = { kehillah_presides_over_sitting_trigger = yes }
 '''
 
@@ -370,7 +412,14 @@ HOST = '''	trigger = { kehillah_presides_over_sitting_trigger = yes }
 CHOICES = '''
 	# From the sources.
 	option = {
-		name = kehillah_sitting.argue
+		name = {
+			trigger = { exists = scope:kehillah_mo_source }
+			text = kehillah_sitting.argue.book
+		}
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_mo_source } }
+			text = kehillah_sitting.argue
+		}
 		duel = {
 			skill = learning
 			value = medium_skill_rating
@@ -493,6 +542,15 @@ kehillah_sitting.0100 = {{
 	}}
 
 	option = {{
+		name = kehillah_sitting.0100.book
+		trigger = {{ kehillah_canon_has_question_trigger = yes }}
+		custom_tooltip = kehillah_sitting.0100.book.tt
+		hidden_effect = {{ clear_variable_list = kehillah_canon_seen }}
+		trigger_event = kehillah_sitting.0111
+		ai_chance = {{ base = 5 }}
+	}}
+
+	option = {{
 		name = kehillah_sitting.0100.ban
 		trigger = {{ kehillah_synod_can_propose_herem_person_trigger = yes }}
 		custom_tooltip = kehillah_sitting.0100.ban.tt
@@ -584,7 +642,7 @@ kehillah_sitting.0107 = {{
 }}
 
 # ---------------------------------------------------------------------
-# .0109 A QUESTION OF PRACTICE, .0110 A QUESTION OF DISCIPLINE.
+# .0109 A QUESTION OF PRACTICE, .0110 OF DISCIPLINE, .0111 OF BOOKS.
 # ---------------------------------------------------------------------
 kehillah_sitting.0109 = {{
 	type = character_event
@@ -631,7 +689,7 @@ kehillah_sitting.0110 = {{
 	}}
 	option = {{ name = kehillah_reform.back trigger_event = kehillah_sitting.0100 ai_chance = {{ base = 1 }} }}
 }}
-
+{book_event('0111', 'put', 'kehillah_sitting.0111.desc', HOST, '0100', True)}
 # ---------------------------------------------------------------------
 # .0120 THE OPENING: who came, and how they stand.
 # ---------------------------------------------------------------------
@@ -882,7 +940,7 @@ kehillah_sitting.0132 = {{
 }}
 
 # ---------------------------------------------------------------------
-# .0140 to .0143 A LEADER BRINGS A MATTER (kehillah_bring_matter_interaction,
+# .0140 to .0142 A LEADER BRINGS A MATTER (kehillah_bring_matter_interaction,
 # once the head has agreed to hear him).
 # ---------------------------------------------------------------------
 kehillah_sitting.0140 = {{
@@ -912,6 +970,12 @@ kehillah_sitting.0140 = {{
 		trigger_event = kehillah_sitting.0141
 	}}
 	option = {{
+		name = kehillah_sitting.0100.book
+		trigger = {{ kehillah_canon_has_question_trigger = yes }}
+		hidden_effect = {{ clear_variable_list = kehillah_canon_seen }}
+		trigger_event = kehillah_sitting.0142
+	}}
+	option = {{
 		name = kehillah_sitting.0110.ban
 		trigger = {{ exists = scope:kehillah_mo_person }}
 		custom_tooltip = kehillah_matter_ban_brought_tt
@@ -935,6 +999,31 @@ kehillah_sitting.0141 = {{
 	immediate = {{ kehillah_practice_rows_effect = yes }}
 {''.join(bring_practice_option(n) for n in range(1, 6))}
 	option = {{ name = kehillah_reform.back trigger_event = kehillah_sitting.0140 }}
+}}
+{book_event('0142', 'bring', 'kehillah_sitting.0142.desc', '', '0140', False)}
+# ---------------------------------------------------------------------
+# .0150 A BOOK WRITTEN HERE has been received by our rite, or another.
+# ---------------------------------------------------------------------
+kehillah_sitting.0150 = {{
+	type = character_event
+	title = kehillah_sitting.0150.t
+	desc = {{
+		first_valid = {{
+			triggered_desc = {{ trigger = {{ scope:kehillah_mo_author ?= root }} desc = kehillah_sitting.0150.desc.mine }}
+			triggered_desc = {{ trigger = {{ kehillah_canon_authors_family_trigger = yes }} desc = kehillah_sitting.0150.desc.family }}
+			desc = kehillah_sitting.0150.desc
+		}}
+	}}
+	theme = learning
+	left_portrait = {{ character = root animation = happiness }}
+	right_portrait = {{ character = scope:kehillah_mo_by animation = personality_honorable }}
+	option = {{
+		name = kehillah_sitting.0150.a
+		if = {{
+			limit = {{ primary_title ?= {{ kehillah_canon_records_trigger = {{ WORK = scope:kehillah_mo_work }} }} }}
+			custom_tooltip = kehillah_sitting.0150.a.tt
+		}}
+	}}
 }}
 '''
     return out

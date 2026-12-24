@@ -37,6 +37,14 @@ kehillah_sitting.0100 = {
 			trigger = { rite.var:kehillah_mt_kind_1 ?= flag:ban }
 			text = kehillah_matter_1_ban
 		}
+		name = {
+			trigger = { rite.var:kehillah_mt_kind_1 ?= flag:book rite = { NOT = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_1 } } } }
+			text = kehillah_matter_1_book_receive
+		}
+		name = {
+			trigger = { rite.var:kehillah_mt_kind_1 ?= flag:book rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_1 } } }
+			text = kehillah_matter_1_book_withdraw
+		}
 		trigger = { kehillah_matter_open_trigger = { N = 1 } }
 		if = {
 			limit = { exists = scope:kehillah_mt_by_1 }
@@ -59,6 +67,14 @@ kehillah_sitting.0100 = {
 			trigger = { rite.var:kehillah_mt_kind_2 ?= flag:ban }
 			text = kehillah_matter_2_ban
 		}
+		name = {
+			trigger = { rite.var:kehillah_mt_kind_2 ?= flag:book rite = { NOT = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_2 } } } }
+			text = kehillah_matter_2_book_receive
+		}
+		name = {
+			trigger = { rite.var:kehillah_mt_kind_2 ?= flag:book rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_2 } } }
+			text = kehillah_matter_2_book_withdraw
+		}
 		trigger = { kehillah_matter_open_trigger = { N = 2 } }
 		if = {
 			limit = { exists = scope:kehillah_mt_by_2 }
@@ -80,6 +96,14 @@ kehillah_sitting.0100 = {
 		name = {
 			trigger = { rite.var:kehillah_mt_kind_3 ?= flag:ban }
 			text = kehillah_matter_3_ban
+		}
+		name = {
+			trigger = { rite.var:kehillah_mt_kind_3 ?= flag:book rite = { NOT = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_3 } } } }
+			text = kehillah_matter_3_book_receive
+		}
+		name = {
+			trigger = { rite.var:kehillah_mt_kind_3 ?= flag:book rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_3 } } }
+			text = kehillah_matter_3_book_withdraw
 		}
 		trigger = { kehillah_matter_open_trigger = { N = 3 } }
 		if = {
@@ -107,6 +131,15 @@ kehillah_sitting.0100 = {
 		trigger = { kehillah_synod_has_law_motion_trigger = yes }
 		custom_tooltip = kehillah_sitting.0100.practice.tt
 		trigger_event = kehillah_sitting.0109
+		ai_chance = { base = 5 }
+	}
+
+	option = {
+		name = kehillah_sitting.0100.book
+		trigger = { kehillah_canon_has_question_trigger = yes }
+		custom_tooltip = kehillah_sitting.0100.book.tt
+		hidden_effect = { clear_variable_list = kehillah_canon_seen }
+		trigger_event = kehillah_sitting.0111
 		ai_chance = { base = 5 }
 	}
 
@@ -161,6 +194,8 @@ kehillah_sitting.0106 = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}
 	}
@@ -211,7 +246,7 @@ kehillah_sitting.0107 = {
 }
 
 # ---------------------------------------------------------------------
-# .0109 A QUESTION OF PRACTICE, .0110 A QUESTION OF DISCIPLINE.
+# .0109 A QUESTION OF PRACTICE, .0110 OF DISCIPLINE, .0111 OF BOOKS.
 # ---------------------------------------------------------------------
 kehillah_sitting.0109 = {
 	type = character_event
@@ -295,6 +330,51 @@ kehillah_sitting.0110 = {
 	}
 	option = { name = kehillah_reform.back trigger_event = kehillah_sitting.0100 ai_chance = { base = 1 } }
 }
+kehillah_sitting.0111 = {
+	type = character_event
+	title = kehillah_sitting.0111.t
+	desc = kehillah_sitting.0111.desc
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+	trigger = { kehillah_presides_over_sitting_trigger = yes }
+
+	immediate = { kehillah_canon_picks_effect = yes }
+
+	option = {
+		name = kehillah_canon_receive_1
+		trigger = { exists = scope:kehillah_canon_work_1 }
+		kehillah_canon_put_effect = { PICK = 1 ACTION = receive }
+		ai_chance = { base = 10 modifier = { add = 20 is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_canon_work_1 } } }
+	}
+
+	option = {
+		name = kehillah_canon_receive_2
+		trigger = { exists = scope:kehillah_canon_work_2 }
+		kehillah_canon_put_effect = { PICK = 2 ACTION = receive }
+		ai_chance = { base = 10 modifier = { add = 20 is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_canon_work_2 } } }
+	}
+
+	option = {
+		name = kehillah_canon_receive_3
+		trigger = { exists = scope:kehillah_canon_work_3 }
+		kehillah_canon_put_effect = { PICK = 3 ACTION = receive }
+		ai_chance = { base = 10 modifier = { add = 20 is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_canon_work_3 } } }
+	}
+
+	option = {
+		name = kehillah_canon_withdraw_out
+		trigger = { exists = scope:kehillah_canon_work_out }
+		kehillah_canon_put_effect = { PICK = out ACTION = withdraw }
+		ai_chance = { base = 0 modifier = { add = 0 is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_canon_work_out } } }
+	}
+
+	option = {
+		name = kehillah_canon_others
+		trigger = { rite ?= { kehillah_canon_more_trigger = yes } }
+		trigger_event = kehillah_sitting.0111 ai_chance = { base = 0 }
+	}
+	option = { name = kehillah_reform.back trigger_event = kehillah_sitting.0100 ai_chance = { base = 1 } }
+}
 
 # ---------------------------------------------------------------------
 # .0120 THE OPENING: who came, and how they stand.
@@ -316,6 +396,8 @@ kehillah_sitting.0120 = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}
 		first_valid = {
@@ -357,6 +439,8 @@ kehillah_sitting.0121 = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}
 		desc = kehillah_sitting_count_desc
@@ -376,7 +460,14 @@ kehillah_sitting.0121 = {
 
 	# From the sources.
 	option = {
-		name = kehillah_sitting.argue
+		name = {
+			trigger = { exists = scope:kehillah_mo_source }
+			text = kehillah_sitting.argue.book
+		}
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_mo_source } }
+			text = kehillah_sitting.argue
+		}
 		duel = {
 			skill = learning
 			value = medium_skill_rating
@@ -505,7 +596,14 @@ kehillah_sitting.0122 = {
 
 	# From the sources.
 	option = {
-		name = kehillah_sitting.argue
+		name = {
+			trigger = { exists = scope:kehillah_mo_source }
+			text = kehillah_sitting.argue.book
+		}
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_mo_source } }
+			text = kehillah_sitting.argue
+		}
 		duel = {
 			skill = learning
 			value = medium_skill_rating
@@ -600,6 +698,8 @@ kehillah_sitting.0123 = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}
 		first_valid = {
@@ -643,6 +743,8 @@ kehillah_sitting.0130 = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}
 	}
@@ -719,6 +821,8 @@ kehillah_sitting.0132 = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:forbid } desc = kehillah_motion_text_belief_forbid }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:lift } desc = kehillah_motion_text_belief_lift }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
 			desc = kehillah_motion_text_ban
 		}
 		first_valid = {
@@ -742,7 +846,7 @@ kehillah_sitting.0132 = {
 }
 
 # ---------------------------------------------------------------------
-# .0140 to .0143 A LEADER BRINGS A MATTER (kehillah_bring_matter_interaction,
+# .0140 to .0142 A LEADER BRINGS A MATTER (kehillah_bring_matter_interaction,
 # once the head has agreed to hear him).
 # ---------------------------------------------------------------------
 kehillah_sitting.0140 = {
@@ -814,6 +918,12 @@ kehillah_sitting.0140 = {
 		trigger_event = kehillah_sitting.0141
 	}
 	option = {
+		name = kehillah_sitting.0100.book
+		trigger = { kehillah_canon_has_question_trigger = yes }
+		hidden_effect = { clear_variable_list = kehillah_canon_seen }
+		trigger_event = kehillah_sitting.0142
+	}
+	option = {
 		name = kehillah_sitting.0110.ban
 		trigger = { exists = scope:kehillah_mo_person }
 		custom_tooltip = kehillah_matter_ban_brought_tt
@@ -867,4 +977,69 @@ kehillah_sitting.0141 = {
 	}
 
 	option = { name = kehillah_reform.back trigger_event = kehillah_sitting.0140 }
+}
+kehillah_sitting.0142 = {
+	type = character_event
+	title = kehillah_sitting.0111.t
+	desc = kehillah_sitting.0142.desc
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+
+	immediate = { kehillah_canon_picks_effect = yes }
+
+	option = {
+		name = kehillah_canon_receive_1
+		trigger = { exists = scope:kehillah_canon_work_1 }
+		kehillah_canon_bring_effect = { PICK = 1 ACTION = receive }
+	}
+
+	option = {
+		name = kehillah_canon_receive_2
+		trigger = { exists = scope:kehillah_canon_work_2 }
+		kehillah_canon_bring_effect = { PICK = 2 ACTION = receive }
+	}
+
+	option = {
+		name = kehillah_canon_receive_3
+		trigger = { exists = scope:kehillah_canon_work_3 }
+		kehillah_canon_bring_effect = { PICK = 3 ACTION = receive }
+	}
+
+	option = {
+		name = kehillah_canon_withdraw_out
+		trigger = { exists = scope:kehillah_canon_work_out }
+		kehillah_canon_bring_effect = { PICK = out ACTION = withdraw }
+	}
+
+	option = {
+		name = kehillah_canon_others
+		trigger = { rite ?= { kehillah_canon_more_trigger = yes } }
+		trigger_event = kehillah_sitting.0142
+	}
+	option = { name = kehillah_reform.back trigger_event = kehillah_sitting.0140 }
+}
+
+# ---------------------------------------------------------------------
+# .0150 A BOOK WRITTEN HERE has been received by our rite, or another.
+# ---------------------------------------------------------------------
+kehillah_sitting.0150 = {
+	type = character_event
+	title = kehillah_sitting.0150.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_mo_author ?= root } desc = kehillah_sitting.0150.desc.mine }
+			triggered_desc = { trigger = { kehillah_canon_authors_family_trigger = yes } desc = kehillah_sitting.0150.desc.family }
+			desc = kehillah_sitting.0150.desc
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:kehillah_mo_by animation = personality_honorable }
+	option = {
+		name = kehillah_sitting.0150.a
+		if = {
+			limit = { primary_title ?= { kehillah_canon_records_trigger = { WORK = scope:kehillah_mo_work } } }
+			custom_tooltip = kehillah_sitting.0150.a.tt
+		}
+	}
 }
