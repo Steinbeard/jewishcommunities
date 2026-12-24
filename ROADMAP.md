@@ -1,5 +1,7 @@
 # Roadmap
 
+**Kehillah contracts, stage 2 2026-12-24, Daniel's request.** Built, no new xTiger errors, seen in game. Three new kinds of work: the overlord's taxes for a town or for two years, a post in another community, and news of a distant realm through its own Jews. Lords now collide: one may hear that we served his enemy, and an heir remembers whom we served. A loan left unpaid for three years can be recovered, sold or forgiven. Four new uses of a favor: a year before an expulsion, a town after one, a word for another community, and backing for a seat. Yearly visitors no longer all come on one January day. [What is built](docs/implementation/2026-12-24-kehillah-contracts-stage-2.md).
+
 **Three pillars, step 3 2026-12-24, Daniel's request.** Built, no new xTiger errors, seen in game, nine years soaked. Greatness is now what the community is known for: its teachers, scholars and shelves while they are here, and a record that never fades of books written, students who lead elsewhere, rulings others cite, gatherings held, accusations answered and communities founded. Each further one counts for less. No event adds points any more. A known community gets guests: a trader, a pilgrim on the way to the Land of Israel, a scholar with a book we lack. Questions of law go to teachers, rite heads, communities others follow and greater yeshivot nearby, never to fame. The Dayyan's teaching task brings a student, a follower, a sermon or a siyum. Contracts' stage 3 is part of this. [What is built](docs/implementation/2026-12-24-three-pillars-step-3.md).
 
 **Three pillars, step 2 2026-12-24, Daniel's request.** Built, no new xTiger errors, seen in game, four and a half years soaked. Affluence is now a picture of the community: what its trades earn, families without work, the charter, war and debts. Events no longer add points to it. Instead the trades earn more or less for a while, in gold too; the Gabbai's fair doubles one named trade; a pogrom leaves "The Quarter was plundered" for five years; and a good sermon opens the families' purses for your next gift. The hidden 0 to 100 wealth score, its assessment and the old household window are gone. The jobs panel's tooltips show their numbers again; they had been blank since 2026-12-10. Next: step 3, Greatness as a record of achievements. [What is built](docs/implementation/2026-12-24-three-pillars-step-2.md).
@@ -628,8 +630,8 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
   reasons, and a rabbi who asks after a finished course. Checks in
   [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
-**Kehillah contracts (2026-12-24): APPROVED by Daniel, stages 1a, 1b and 3 BUILT,** with all three steps of the
-[pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md). Next: stage 2.
+**Kehillah contracts (2026-12-24): APPROVED by Daniel, stages 1 to 3 BUILT,** with all three steps of the
+[pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md). Left: stage 4, the barons, after its engine test.
 [The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 

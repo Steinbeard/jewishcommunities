@@ -382,6 +382,7 @@ kehillah_expulsion.0010 = {
 
 	immediate = {
 		domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kehillah_exp_host }
+		kehillah_expulsion_find_haven_effect = yes
 	}
 
 	left_portrait = {
@@ -427,6 +428,37 @@ kehillah_expulsion.0010 = {
 				has_trait = stubborn
 			}
 		}
+	}
+
+	# 2026-12-24 (contracts stage 2): the ruler who expels us owes us a favor.
+	option = {
+		name = kehillah_expulsion.0010.c
+		trigger = {
+			exists = scope:kehillah_exp_host
+			has_hook_of_type = { target = scope:kehillah_exp_host type = favor_hook }
+		}
+		use_hook = scope:kehillah_exp_host
+		custom_tooltip = kehillah_expulsion.0010.c.tt
+		hidden_effect = { primary_title = { set_variable = { name = kehillah_expulsion_quarters value = 0 } } }
+		ai_chance = { base = 500 }
+	}
+
+	# Another ruler owes us one, and has a town where Jews may settle.
+	option = {
+		name = kehillah_expulsion.0010.d
+		trigger = {
+			exists = scope:kehillah_exp_friend
+			exists = scope:kehillah_exp_haven
+		}
+		use_hook = scope:kehillah_exp_friend
+		custom_tooltip = kehillah_expulsion.0010.d.tt
+		hidden_effect = {
+			set_variable = { name = kehillah_exp_haven value = scope:kehillah_exp_haven }
+			set_variable = { name = kehillah_exp_friend value = scope:kehillah_exp_friend }
+			trigger_event = kehillah_expulsion.0021
+			trigger_event = { id = kehillah_expulsion.0023 days = 40 }
+		}
+		ai_chance = { base = 0 }
 	}
 }
 
@@ -489,5 +521,81 @@ kehillah_expulsion.0022 = {
 	immediate = {
 		debug_log = "kehillah_expulsion.0022: driven out of hiding"
 		kehillah_expulsion_depart_effect = { SEIZURE = kehillah_expulsion_seized_gold_driven_out_value }
+	}
+}
+
+# 2026-12-24 (contracts stage 2): a ruler who owes us a favor has a place for
+# us. .0023 brings the camp there, .0024 asks, .0025 founds (never inside an
+# option: its tooltip would found a community every frame).
+kehillah_expulsion.0023 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		has_variable = kehillah_exp_haven
+		NOT = { government_has_flag = government_is_kehillah }
+	}
+	immediate = {
+		var:kehillah_exp_haven = { save_scope_as = kehillah_exp_haven }
+		if = {
+			limit = { is_travelling = yes }
+			trigger_event = { id = kehillah_expulsion.0023 days = 30 }
+		}
+		else = {
+			domicile ?= { move_domicile = scope:kehillah_exp_haven.title_province }
+			set_location = scope:kehillah_exp_haven.title_province
+			# Whoever gave his word, or if he is dead the one who rules there.
+			scope:kehillah_exp_haven.holder = { save_scope_as = kehillah_exp_friend }
+			if = {
+				limit = { var:kehillah_exp_friend ?= { is_alive = yes } }
+				var:kehillah_exp_friend = { save_scope_as = kehillah_exp_friend }
+			}
+			trigger_event = { id = kehillah_expulsion.0024 days = 1 }
+			debug_log = "kehillah_expulsion.0023: the exiles stand where a lord made room for them"
+		}
+	}
+}
+
+kehillah_expulsion.0024 = {
+	type = character_event
+	title = kehillah_expulsion.0024.t
+	desc = kehillah_expulsion.0024.desc
+	theme = realm
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_exp_friend animation = personality_rational }
+
+	trigger = {
+		NOT = { government_has_flag = government_is_kehillah }
+		scope:kehillah_exp_friend ?= { is_alive = yes }
+		scope:kehillah_exp_haven ?= { kehillah_founding_site_base_trigger = yes }
+	}
+	immediate = {
+		remove_variable = kehillah_exp_haven
+		if = {
+			limit = { has_variable = kehillah_exp_friend }
+			remove_variable = kehillah_exp_friend
+		}
+	}
+
+	option = {
+		name = kehillah_expulsion.0024.a
+		custom_tooltip = kehillah_expulsion.0024.a.tt
+		hidden_effect = { trigger_event = kehillah_expulsion.0025 }
+	}
+	option = {
+		name = kehillah_expulsion.0024.b
+		custom_tooltip = kehillah_expulsion.0024.b.tt
+	}
+}
+
+kehillah_expulsion.0025 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { location.county ?= { kehillah_founding_site_base_trigger = yes } }
+			kehillah_found_community_here_effect = yes
+			debug_log = "kehillah_expulsion.0025: the exiles founded a community"
+		}
+		else = { debug_log = "kehillah_expulsion.0025: the place no longer welcomes them" }
 	}
 }

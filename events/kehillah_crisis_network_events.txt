@@ -28,6 +28,22 @@ kehillah_crisis_network.0001 = {
 			save_scope_as = kehillah_network_crisis_title
 			holder = { save_scope_as = kehillah_network_crisis_leader }
 		}
+		# 2026-12-24 (contracts stage 2): does the lord there owe us a favor?
+		save_scope_as = kehillah_network_us
+		scope:kehillah_network_crisis_leader.domicile.domicile_location.county.holder ?= {
+			top_liege = {
+				save_temporary_scope_as = kehillah_network_maybe
+				if = {
+					limit = { scope:kehillah_network_us = { has_hook_of_type = { target = scope:kehillah_network_maybe type = favor_hook } } }
+					save_scope_as = kehillah_network_lord
+				}
+			}
+			save_temporary_scope_as = kehillah_network_maybe
+			if = {
+				limit = { scope:kehillah_network_us = { has_hook_of_type = { target = scope:kehillah_network_maybe type = favor_hook } } }
+				save_scope_as = kehillah_network_lord
+			}
+		}
 	}
 	option = {
 		name = kehillah_crisis_network.0001.a
@@ -51,6 +67,16 @@ kehillah_crisis_network.0001 = {
 		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = kehillah_crisis_aid_opinion } }
 		scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = 3 } }
 		ai_chance = { base = 15 modifier = { add = 30 diplomacy >= 12 } }
+	}
+	# The lord there owes us a favor. It is spent on somebody else's quarter.
+	option = {
+		name = kehillah_crisis_network.0001.e
+		trigger = { exists = scope:kehillah_network_lord }
+		use_hook = scope:kehillah_network_lord
+		scope:kehillah_network_crisis_leader = { add_opinion = { target = root modifier = grateful_opinion opinion = 50 } }
+		custom_tooltip = kehillah_crisis_network.0001.e.tt
+		hidden_effect = { scope:kehillah_network_crisis_title = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_crisis_favor_points } } }
+		ai_chance = { base = 200 }
 	}
 	option = { name = kehillah_crisis_network.0001.d ai_chance = { base = 10 modifier = { add = 35 has_trait = greedy } } }
 }

@@ -330,6 +330,8 @@ kehillah_ct_lend_effect = {
 	custom_tooltip = kehillah_ct_lend_$HOLD$_tt
 	hidden_effect = {
 		save_scope_as = kehillah_lender
+		# The game's own warning about usury reads scope:recipient.
+		scope:kehillah_ct_lord = { save_scope_as = recipient }
 		# A loan's hook would replace a favor he owes us already.
 		if = {
 			limit = { has_hook_of_type = { target = scope:kehillah_ct_lord type = favor_hook } }
@@ -396,5 +398,359 @@ kehillah_ct_hold_favor_effect = {
 	if = {
 		limit = { can_add_hook = { target = scope:kehillah_ct_lord type = favor_hook } }
 		add_hook = { target = scope:kehillah_ct_lord type = favor_hook }
+	}
+}
+
+# =====================================================================
+# STAGE 2 (2026-12-24).
+# =====================================================================
+
+# --- The taxes. Our people are at the doors for $YEARS$ (Danger, as while the
+# council farms them).
+kehillah_ct_collecting_effect = {
+	hidden_effect = {
+		primary_title = {
+			if = {
+				limit = { has_variable = kehillah_ct_collecting }
+				remove_variable = kehillah_ct_collecting
+			}
+			set_variable = { name = kehillah_ct_collecting value = yes years = $YEARS$ }
+		}
+	}
+}
+# The town they are collected from remembers it. $KIND$ names the grievance.
+kehillah_ct_town_angered_effect = {
+	scope:kehillah_ct_place = {
+		if = {
+			limit = { NOT = { has_county_modifier = kehillah_farmed_revenues_county_modifier } }
+			add_county_modifier = { modifier = kehillah_farmed_revenues_county_modifier years = 3 }
+		}
+	}
+	kehillah_farm_grievance_set_effect = { KIND = $KIND$ }
+}
+kehillah_ct_exempt_shown_effect = {
+	kehillah_ct_much_better_effect = yes
+	scope:kehillah_ct_exempt = { add_opinion = { target = root modifier = angry_opinion opinion = -10 } }
+}
+kehillah_ct_exempt_known_effect = {
+	kehillah_ct_worse_effect = yes
+	scope:kehillah_ct_exempt = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+}
+
+# --- The empty post. Saves our best for it (_ours) and theirs (_local).
+kehillah_ct_pick_for_post_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:teacher } }
+		ordered_courtier = {
+			limit = {
+				kehillah_ct_errand_trigger = yes
+				NOT = { has_council_position = councillor_court_chaplain }
+				learning >= 8
+			}
+			order_by = kehillah_ct_spared_value
+			save_scope_as = kehillah_ct_ours
+		}
+		scope:kehillah_ct_lord = {
+			ordered_courtier = {
+				limit = {
+					kehillah_ct_errand_trigger = yes
+					NOT = { has_council_position = councillor_court_chaplain }
+				}
+				order_by = learning
+				save_scope_as = kehillah_ct_local
+			}
+		}
+	}
+	else = {
+		ordered_courtier = {
+			limit = {
+				kehillah_ct_could_judge_trigger = { HEAD = scope:kehillah_ct_lord }
+				NOT = { has_council_position = councillor_court_chaplain }
+			}
+			order_by = kehillah_ct_spared_value
+			save_scope_as = kehillah_ct_ours
+		}
+		scope:kehillah_ct_lord = {
+			ordered_courtier = {
+				limit = {
+					kehillah_ct_could_judge_trigger = { HEAD = scope:kehillah_ct_lord }
+					NOT = { has_council_position = councillor_court_chaplain }
+				}
+				order_by = learning
+				save_scope_as = kehillah_ct_local
+			}
+		}
+	}
+}
+kehillah_ct_name_effect = {
+	hidden_effect = { scope:$WHO$ = { save_scope_as = kehillah_ct_named } }
+}
+kehillah_ct_named_firm_effect = {
+	kehillah_ct_better_effect = yes
+	scope:kehillah_ct_named = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
+}
+kehillah_ct_named_proven_effect = {
+	kehillah_ct_much_better_effect = yes
+	scope:kehillah_ct_named = { add_prestige = minor_prestige_gain }
+}
+kehillah_ct_named_shamed_effect = {
+	kehillah_ct_worse_effect = yes
+	scope:kehillah_ct_named = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+}
+# Scope: the leader, hidden event. The man named goes there, and sits in the
+# judge's chair if that was the post (kehillah_yeshiva.0210, a day later).
+kehillah_ct_man_takes_post_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct_placed ?= { is_alive = yes }
+			scope:kehillah_ct_lord ?= {
+				is_alive = yes
+				government_has_flag = government_is_kehillah
+				exists = primary_title
+			}
+		}
+		if = {
+			limit = { scope:kehillah_ct_placed = { is_courtier_of = root } }
+			primary_title = { save_scope_as = kehillah_ct_seat }
+			scope:kehillah_ct_placed = {
+				set_variable = { name = kehillah_alma_mater value = scope:kehillah_ct_seat }
+			}
+			if = {
+				limit = { scope:kehillah_ct_placed = { is_councillor = yes } }
+				fire_councillor = scope:kehillah_ct_placed
+			}
+		}
+		scope:kehillah_ct_lord = {
+			if = {
+				limit = { exists = scope:kehillah_ct_judges }
+				random_councillor = {
+					limit = { has_council_position = councillor_court_chaplain }
+					save_scope_as = kehillah_ct_old_judge
+				}
+				if = {
+					limit = { exists = scope:kehillah_ct_old_judge }
+					fire_councillor = scope:kehillah_ct_old_judge
+				}
+				primary_title = {
+					set_variable = { name = kehillah_alumnus_incoming value = scope:kehillah_ct_placed days = 60 }
+				}
+			}
+			if = {
+				limit = { NOT = { any_courtier = { this = scope:kehillah_ct_placed } } }
+				add_courtier = scope:kehillah_ct_placed
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_judges }
+				trigger_event = { id = kehillah_yeshiva.0210 days = 1 }
+			}
+		}
+		debug_log = "kehillah_ct_man_takes_post_effect: he has gone there"
+	}
+}
+
+# --- A distant realm. What is true there, and who wrote it down.
+kehillah_ct_read_realm_effect = {
+	scope:kehillah_ct_person = {
+		primary_heir ?= { save_scope_as = kehillah_ct_heir }
+		if = {
+			limit = { is_at_war = yes }
+			random_character_war = {
+				if = {
+					limit = { primary_attacker = scope:kehillah_ct_person }
+					primary_defender = { save_scope_as = kehillah_ct_enemy }
+				}
+				else = { primary_attacker = { save_scope_as = kehillah_ct_enemy } }
+			}
+		}
+	}
+	scope:kehillah_ct_contact ?= {
+		if = {
+			limit = { is_alive = yes }
+			random_courtier = {
+				limit = { kehillah_ct_errand_trigger = yes }
+				save_scope_as = kehillah_ct_source
+			}
+		}
+	}
+}
+kehillah_ct_source_taken_effect = {
+	custom_tooltip = kehillah_ct_source_taken_tt
+	scope:kehillah_ct_contact ?= { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+	hidden_effect = { trigger_event = kehillah_work.0183 }
+}
+
+# --- Two patrons. The favor $WHO$ owes us, if he does, is gone.
+kehillah_ct_favor_gone_effect = {
+	if = {
+		limit = { has_hook_of_type = { type = favor_hook target = scope:$WHO$ } }
+		remove_hook = { type = favor_hook target = scope:$WHO$ }
+	}
+}
+kehillah_ct_denial_believed_effect = { custom_tooltip = kehillah_ct_denial_believed_tt }
+kehillah_ct_denial_caught_effect = {
+	scope:kehillah_ct_crossed = { add_opinion = { target = root modifier = angry_opinion opinion = kehillah_ct_crossed_lied_opinion } }
+	kehillah_ct_favor_gone_effect = { WHO = kehillah_ct_crossed }
+}
+# Scope: a leader we play; scope:kehillah_ct_dead_lord, scope:kehillah_ct_heir.
+kehillah_ct_heir_remembers_effect = {
+	clear_saved_scope = kehillah_ct_favor_buried
+	if = {
+		limit = { has_hook_of_type = { type = favor_hook target = scope:kehillah_ct_dead_lord } }
+		save_scope_value_as = { name = kehillah_ct_favor_buried value = yes }
+	}
+	if = {
+		limit = { scope:kehillah_ct_heir = { opinion = { target = scope:kehillah_ct_dead_lord value < 0 } } }
+		trigger_event = { id = kehillah_work.0191 days = { 10 25 } }
+	}
+	else = {
+		if = {
+			limit = { scope:kehillah_ct_heir = { opinion = { target = scope:kehillah_ct_dead_lord value >= 50 } } }
+			send_interface_message = {
+				type = msg_kehillah_contract_offer
+				title = kehillah_ct_heir_warm_title
+				desc = kehillah_ct_heir_warm_desc
+				left_icon = scope:kehillah_ct_heir
+				reverse_add_opinion = {
+					target = scope:kehillah_ct_heir
+					modifier = pleased_opinion
+					opinion = kehillah_ct_heir_warm_opinion
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_favor_buried }
+			send_interface_message = {
+				type = msg_kehillah_contract_lapsed
+				title = kehillah_ct_favor_buried_title
+				desc = kehillah_ct_favor_buried_desc
+				left_icon = scope:kehillah_ct_dead_lord
+				right_icon = scope:kehillah_ct_heir
+			}
+		}
+	}
+}
+
+# --- A debt. Whom he answers to, and who would buy the bond.
+kehillah_ct_debt_people_effect = {
+	scope:kehillah_ct_lord = {
+		if = {
+			limit = {
+				is_independent_ruler = no
+				liege = {
+					is_adult = yes
+					is_imprisoned = no
+					NOT = { government_has_flag = government_is_kehillah }
+				}
+			}
+			liege = { save_scope_as = kehillah_ct_judge_lord }
+		}
+	}
+	# A bond he has repudiated is worth nothing to anybody else.
+	if = {
+		limit = { scope:kehillah_ct = { NOT = { var:kehillah_ct_why = flag:repudiated } } }
+		primary_title = {
+			random_in_list = {
+				variable = kehillah_ct_neighbours
+				limit = {
+					holder ?= {
+						kehillah_ct_lord_trigger = yes
+						NOT = { this = scope:kehillah_ct_lord }
+						gold >= kehillah_ct_debt_little_value
+					}
+				}
+				holder = { save_scope_as = kehillah_ct_buyer }
+			}
+		}
+	}
+}
+kehillah_ct_debt_judged_effect = {
+	add_treasury = kehillah_ct_debt_judged_value
+	scope:kehillah_ct_lord = {
+		remove_short_term_gold = kehillah_ct_debt_judged_value
+		add_opinion = { target = root modifier = angry_opinion opinion = -20 }
+	}
+	hidden_effect = { set_variable = kehillah_ct_debt_closes }
+}
+kehillah_ct_debt_unheard_effect = {
+	custom_tooltip = kehillah_ct_debt_stands_tt
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -10 } }
+}
+kehillah_ct_debt_goods_effect = {
+	add_treasury = kehillah_ct_debt_goods_value
+	custom_tooltip = kehillah_ct_debt_over_tt
+	hidden_effect = { set_variable = kehillah_ct_debt_closes }
+}
+kehillah_ct_debt_poor_goods_effect = {
+	add_treasury = kehillah_ct_debt_little_value
+	custom_tooltip = kehillah_ct_debt_over_tt
+	hidden_effect = { set_variable = kehillah_ct_debt_closes }
+}
+# Scope: the leader, hidden event. What .0195 decided is done here.
+kehillah_ct_debt_settle_effect = {
+	primary_title = { save_scope_as = kehillah_ct_seat }
+	if = {
+		limit = {
+			has_variable = kehillah_ct_debt_sold
+			scope:kehillah_ct_buyer ?= { is_alive = yes }
+		}
+		scope:kehillah_ct_lord = {
+			every_owned_story = {
+				limit = {
+					story_type = story_cycle_loan
+					var:kehillah_lent_for ?= scope:kehillah_ct_seat
+				}
+				save_scope_as = kehillah_ct_sold_loan
+				remove_variable = kehillah_lent_for
+				if = {
+					limit = { has_variable = kehillah_from_chest }
+					remove_variable = kehillah_from_chest
+				}
+				transfer_loan_effect = {
+					OLD_LOAN = scope:kehillah_ct_sold_loan
+					NEW_LENDER = scope:kehillah_ct_buyer
+					NEW_DEBTOR = scope:kehillah_ct_lord
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { has_variable = kehillah_ct_debt_closes }
+		scope:kehillah_ct_lord = {
+			every_owned_story = {
+				limit = {
+					story_type = story_cycle_loan
+					var:kehillah_lent_for ?= scope:kehillah_ct_seat
+				}
+				end_loan_story_effect = yes
+			}
+		}
+	}
+	if = {
+		limit = {
+			has_variable = kehillah_ct_debt_favor
+			can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+		}
+		add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+	}
+	if = {
+		limit = { OR = { has_variable = kehillah_ct_debt_sold has_variable = kehillah_ct_debt_closes } }
+		scope:kehillah_ct = { complete_task_contract = kehillah_ct_settled }
+	}
+	else = { scope:kehillah_ct = { invalidate_contract = yes } }
+	if = { limit = { has_variable = kehillah_ct_debt_sold } remove_variable = kehillah_ct_debt_sold }
+	if = { limit = { has_variable = kehillah_ct_debt_closes } remove_variable = kehillah_ct_debt_closes }
+	if = { limit = { has_variable = kehillah_ct_debt_favor } remove_variable = kehillah_ct_debt_favor }
+	debug_log = "kehillah_ct_debt_settle_effect: the bond is dealt with"
+}
+
+# He goes there: said where the post is settled (.0901).
+kehillah_ct_goes_tt_effect = {
+	if = {
+		limit = { exists = scope:kehillah_ct_placed }
+		if = {
+			limit = { scope:kehillah_ct_placed = { is_courtier_of = root } }
+			custom_tooltip = kehillah_ct_goes_there_tt
+		}
+		else = { custom_tooltip = kehillah_ct_takes_post_tt }
 	}
 }

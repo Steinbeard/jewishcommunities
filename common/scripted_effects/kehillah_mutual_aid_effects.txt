@@ -123,8 +123,25 @@ kehillah_aid_open_need_effect = {
 				}
 			}
 			else_if = {
-				# Not asked, but near enough to hear of it.
-				limit = { is_ai = no }
+				# Not asked, but near enough to hear of it. Hard times are news to
+				# the neighbors only; a prison, an attack and an expulsion travel.
+				limit = {
+					is_ai = no
+					trigger_if = {
+						limit = {
+							OR = {
+								scope:kehillah_aid_need.var:kehillah_aid_kind = flag:relief
+								scope:kehillah_aid_need.var:kehillah_aid_kind = flag:young
+							}
+						}
+						domicile.domicile_location = {
+							squared_distance = {
+								target = scope:kehillah_aid_need.location
+								value < squared_distance_medium
+							}
+						}
+					}
+				}
 				send_interface_message = {
 					type = msg_kehillah_news_money
 					title = kehillah_aid_news_t

@@ -185,6 +185,7 @@ kehillah_candidacy.0001 = {
 			name = cand_cost
 			value = kehillah_cand_declare_cost_value
 		}
+		kehillah_cand_find_backer_effect = yes
 	}
 
 	# Stand for the seat.
@@ -218,6 +219,32 @@ kehillah_candidacy.0001 = {
 		}
 		else = {
 			custom_tooltip = kehillah_candidacy.0001.a.tt_old
+		}
+	}
+
+	# 2026-12-24 (contracts stage 2): somebody who owes us a favor speaks for
+	# him. A lord counts for more, and the board does not forget it.
+	option = {
+		name = kehillah_candidacy.0001.d
+		trigger = {
+			kehillah_cand_declared_for_trigger = { SEAT = scope:cand_seat }
+			exists = scope:cand_backer
+		}
+		use_hook = scope:cand_backer
+		if = {
+			limit = { scope:cand_backer = { government_has_flag = government_is_kehillah } }
+			custom_tooltip = kehillah_candidacy.0001.d.tt_community
+			hidden_effect = { set_variable = { name = kehillah_cand_backed_community value = scope:cand_seat } }
+		}
+		else = {
+			custom_tooltip = kehillah_candidacy.0001.d.tt_lord
+			scope:cand_seat_holder = {
+				every_councillor = {
+					custom = kehillah_cand_their_board_tt
+					add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_cand_backed_board_opinion }
+				}
+			}
+			hidden_effect = { set_variable = { name = kehillah_cand_backed_lord value = scope:cand_seat } }
 		}
 	}
 
