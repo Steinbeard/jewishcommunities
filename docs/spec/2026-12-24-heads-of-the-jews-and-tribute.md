@@ -1,10 +1,10 @@
-**Status:** PROPOSAL, 2026-12-24, written at Daniel's request for him to refine. **Nothing here is built, and nothing
-here is approved for building.** It covers what the [pillar redesign](2026-12-24-three-pillars-three-behaviours.md)
-and [Kehillah contracts](2026-12-24-kehillah-contracts.md) left out: the Nagid, the Exilarch and the tribute. "Today"
-means `master` at e306d2e7, read from the code and not tested in the game. Numbers are first drafts. The questions for
-Daniel are in section 11.
+**Status:** PARTLY BUILT 2026-12-24. Daniel: "Please also actually implement the Nagid and ruler-side contract
+implementations before playtesting, so we can capture whether our first attempt works." **Built:** sections 2 to 6, with the
+recommended answers to questions 1, 2 and 3; see [what was built](../implementation/2026-12-24-nagid-at-court.md). **Not built and
+not approved:** the tribute (7), the barons (8), Jewish realms (9), new powers for a Nagid (question 5). "Today" below means
+`master` at e306d2e7, before this was built. Numbers are first drafts.
 
-**Would revise, once approved:**
+**Revises, for the built sections:**
 - [The Nagid](2026-10-30-the-nagid.md): section 8 (who pays the fee), section 9 (what the office gives its
   community) and section 10.3 (how a Nagid falls).
 - [The Exilarchate](2026-12-06-exilarchate-and-geonim.md): adds to section 11.8. The election and the confirmation stay.

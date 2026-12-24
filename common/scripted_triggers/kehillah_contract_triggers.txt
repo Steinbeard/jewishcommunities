@@ -81,6 +81,33 @@ kehillah_ct_not_asked_trigger = {
 	}
 }
 
+# --- The leader who speaks for the Jews at court (docs/spec/2026-12-24-heads-of-the-jews-and-tribute.md).
+# Scope: a lord. $LEADER$ is the Nagid he confirmed.
+kehillah_ct_own_man_trigger = {
+	kehillah_ruler_has_own_nagid_trigger = yes
+	primary_title.var:kehillah_nagid_holder ?= $LEADER$
+}
+# The same, and serves him as $SERVICE$ (vizier, treasurer, physician, envoy).
+kehillah_ct_serves_as_trigger = {
+	kehillah_ct_own_man_trigger = { LEADER = $LEADER$ }
+	kehillah_nagid_in_service_trigger = yes
+	kehillah_nagid_service_is_trigger = { SERVICE = $SERVICE$ }
+}
+# What his service has him asked for more often.
+kehillah_ct_asks_physician_trigger = { kehillah_ct_serves_as_trigger = { LEADER = $LEADER$ SERVICE = physician } }
+kehillah_ct_asks_treasurer_trigger = {
+	OR = {
+		kehillah_ct_serves_as_trigger = { LEADER = $LEADER$ SERVICE = treasurer }
+		kehillah_ct_serves_as_trigger = { LEADER = $LEADER$ SERVICE = vizier }
+	}
+}
+kehillah_ct_asks_envoy_trigger = {
+	OR = {
+		kehillah_ct_serves_as_trigger = { LEADER = $LEADER$ SERVICE = envoy }
+		kehillah_ct_serves_as_trigger = { LEADER = $LEADER$ SERVICE = vizier }
+	}
+}
+
 # --- The needs. Scope: a lord on the cast list. Each is true now.
 kehillah_ct_short_of_gold_trigger = {
 	OR = {
@@ -174,16 +201,19 @@ kehillah_ct_pupil_trigger = {
 	age <= 15
 	is_imprisoned = no
 }
+# He doesn't ask his own physician for a physician, nor his treasurer for a treasurer.
 kehillah_ct_wants_person_trigger = {
 	kehillah_ct_lord_trigger = yes
 	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = person }
 	OR = {
 		AND = {
 			kehillah_ct_sick_trigger = yes
+			NOT = { kehillah_ct_asks_physician_trigger = { LEADER = $LEADER$ } }
 			$LEADER$ = { any_courtier = { kehillah_ct_healer_trigger = yes } }
 		}
 		AND = {
 			kehillah_ct_short_of_gold_trigger = yes
+			NOT = { kehillah_ct_asks_treasurer_trigger = { LEADER = $LEADER$ } }
 			$LEADER$ = { any_courtier = { kehillah_ct_reckoner_trigger = yes } }
 		}
 	}
@@ -465,6 +495,19 @@ kehillah_ct_crossed_now_trigger = {
 	exists = task_contract_employer
 	save_temporary_scope_as = kehillah_ct_crossing
 	var:kehillah_ct_crosses ?= { kehillah_ct_crossed_by_trigger = { LORD = scope:kehillah_ct_crossing.task_contract_employer } }
+}
+# Scope: the leader. He holds his office at $LORD$'s pleasure: as his Nagid, or as an Exilarch he confirmed.
+kehillah_ct_office_from_trigger = {
+	OR = {
+		AND = {
+			kehillah_is_nagid_trigger = yes
+			var:kehillah_nagid_of ?= $LORD$
+		}
+		AND = {
+			kehillah_exilarch_confirmed_trigger = yes
+			var:kehillah_exilarch_of ?= $LORD$
+		}
+	}
 }
 
 # Scope: a lord. He owes the community of $TITLE$ a loan.

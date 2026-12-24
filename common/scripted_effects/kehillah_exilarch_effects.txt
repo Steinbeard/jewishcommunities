@@ -162,8 +162,8 @@ kehillah_exilarch_install_effect = {
 
 # Scope: the Exilarch. He holds the title but lacks (or has lost) his
 # host's confirmation: the powers sleep until a host confirms him.
-# MODE: succession (the House's choice) or new_host (his community has a
-# new master).
+# MODE: succession (the House's choice), new_host (his community has a
+# new master) or doubted (his host caught him in a lie, kehillah_work.0190).
 kehillah_exilarch_begin_awaiting_effect = {
 	if = {
 		limit = { has_character_modifier = kehillah_exilarch_modifier }
@@ -190,6 +190,7 @@ kehillah_exilarch_clear_seeking_effect = {
 		remove_global_variable = kehillah_exilarchate_pending
 	}
 	remove_variable = kehillah_exilarch_seek_host
+	remove_variable = kehillah_exilarch_pledged
 	remove_variable = kehillah_exilarch_gift
 	remove_variable = kehillah_exilarch_by_letter
 	remove_variable = kehillah_exilarch_audience_set
@@ -414,7 +415,10 @@ kehillah_exilarch_host_confirms_effect = {
 		add_opinion = { target = scope:kehillah_exilarch_host modifier = grateful_opinion opinion = 20 }
 		# The installation, for a new Exilarch (not a reconfirmation).
 		if = {
-			limit = { NOT = { var:kehillah_exilarch_seek_mode ?= flag:new_host } }
+			limit = {
+				NOT = { var:kehillah_exilarch_seek_mode ?= flag:new_host }
+				NOT = { var:kehillah_exilarch_seek_mode ?= flag:doubted }
+			}
 			trigger_event = { id = kehillah_exilarch.0030 days = 7 }
 		}
 		if = {
@@ -717,6 +721,10 @@ kehillah_exilarch_yearly_effect = {
 				if = {
 					limit = { var:kehillah_exilarch_seek_mode ?= flag:new_host }
 					kehillah_exilarch_seek_confirmation_effect = { MODE = new_host }
+				}
+				else_if = {
+					limit = { var:kehillah_exilarch_seek_mode ?= flag:doubted }
+					kehillah_exilarch_seek_confirmation_effect = { MODE = doubted }
 				}
 				else = {
 					kehillah_exilarch_seek_confirmation_effect = { MODE = succession }

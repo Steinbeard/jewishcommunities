@@ -607,9 +607,43 @@ kehillah_ct_favor_gone_effect = {
 	}
 }
 kehillah_ct_denial_believed_effect = { custom_tooltip = kehillah_ct_denial_believed_tt }
+# He holds an office from the lord he lied to: it is gone, unless a favor saves it. An event does it, since
+# the option's tooltip runs its effects many times a second.
 kehillah_ct_denial_caught_effect = {
 	scope:kehillah_ct_crossed = { add_opinion = { target = root modifier = angry_opinion opinion = kehillah_ct_crossed_lied_opinion } }
+	if = {
+		limit = { kehillah_ct_office_from_trigger = { LORD = scope:kehillah_ct_crossed } }
+		if = {
+			limit = { has_hook_of_type = { type = favor_hook target = scope:kehillah_ct_crossed } }
+			custom_tooltip = kehillah_ct_office_saved_tt
+		}
+		else = {
+			custom_tooltip = kehillah_ct_office_lost_tt
+			hidden_effect = { trigger_event = kehillah_work.0199 }
+		}
+	}
 	kehillah_ct_favor_gone_effect = { WHO = kehillah_ct_crossed }
+}
+# Scope: the leader (kehillah_work.0199); scope:kehillah_ct_crossed. An Exilarch inherits his office, so he goes
+# back to waiting for his host's word, and won't be heard for a year.
+kehillah_ct_lose_office_effect = {
+	if = {
+		limit = { kehillah_is_exilarch_trigger = yes }
+		save_scope_as = kehillah_exilarch_seeker
+		scope:kehillah_ct_crossed = { save_scope_as = kehillah_exilarch_host }
+		kehillah_exilarch_begin_awaiting_effect = { MODE = doubted }
+		set_variable = { name = kehillah_exilarch_deferred value = yes years = 1 }
+		send_interface_message = {
+			type = msg_kehillah_news_office_bad
+			title = kehillah_ct_exilarch_doubted_t
+			desc = kehillah_ct_exilarch_doubted_d
+			left_icon = scope:kehillah_ct_crossed
+		}
+	}
+	else = {
+		save_scope_as = kehillah_nagid_seat_leader
+		scope:kehillah_ct_crossed = { kehillah_nagid_dismiss_effect = yes }
+	}
 }
 # Scope: a leader we play; scope:kehillah_ct_dead_lord, scope:kehillah_ct_heir.
 kehillah_ct_heir_remembers_effect = {

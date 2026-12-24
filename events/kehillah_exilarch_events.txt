@@ -33,6 +33,10 @@ kehillah_exilarch.0001 = {
 		desc = kehillah_exilarch.0001.desc
 		first_valid = {
 			triggered_desc = {
+				trigger = { scope:kehillah_exilarch_seeker.var:kehillah_exilarch_seek_mode ?= flag:doubted }
+				desc = kehillah_exilarch.0001.desc_succession
+			}
+			triggered_desc = {
 				trigger = { scope:kehillah_exilarch_seeker = { is_child_of = scope:kehillah_exilarch_late } }
 				desc = kehillah_exilarch.0001.desc_son
 			}
@@ -42,6 +46,10 @@ kehillah_exilarch.0001 = {
 			triggered_desc = {
 				trigger = { scope:kehillah_exilarch_seeker.var:kehillah_exilarch_seek_mode ?= flag:new_host }
 				desc = kehillah_exilarch.0001.desc_new_host
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_exilarch_seeker.var:kehillah_exilarch_seek_mode ?= flag:doubted }
+				desc = kehillah_exilarch.0001.desc_doubted
 			}
 			desc = kehillah_exilarch.0001.desc_succession
 		}
@@ -105,6 +113,10 @@ kehillah_exilarch.0001 = {
 			limit = { scope:kehillah_exilarch_seeker.var:kehillah_exilarch_seek_mode ?= flag:new_host }
 			kehillah_exilarch_host_confirms_effect = { GIFT = yes NEWS = new_host }
 		}
+		else_if = {
+			limit = { scope:kehillah_exilarch_seeker.var:kehillah_exilarch_seek_mode ?= flag:doubted }
+			kehillah_exilarch_host_confirms_effect = { GIFT = yes NEWS = new_host }
+		}
 		else = {
 			kehillah_exilarch_host_confirms_effect = { GIFT = yes NEWS = succession }
 		}
@@ -150,6 +162,7 @@ kehillah_exilarch.0001 = {
 			modifier = { add = 15 scope:kehillah_exilarch_seeker = { has_variable = kehillah_exilarch_by_letter } }
 			modifier = { add = 20 scope:kehillah_exilarch_seeker = { NOT = { kehillah_exilarch_geonim_accept_trigger = yes } } }
 			modifier = { add = 10 has_trait = arrogant }
+			modifier = { factor = 0 scope:kehillah_exilarch_seeker = { var:kehillah_exilarch_pledged ?= root } }
 		}
 	}
 
@@ -164,6 +177,7 @@ kehillah_exilarch.0001 = {
 			modifier = { add = 20 has_trait = zealous }
 			modifier = { add = 15 has_trait = paranoid }
 			opinion_modifier = { who = root opinion_target = scope:kehillah_exilarch_seeker multiplier = -0.5 }
+			modifier = { factor = 0 scope:kehillah_exilarch_seeker = { var:kehillah_exilarch_pledged ?= root } }
 		}
 	}
 }
@@ -239,6 +253,7 @@ kehillah_exilarch.0002 = {
 			modifier = { add = 40 kehillah_outlook_band_value <= -1 }
 			modifier = { add = 20 has_trait = zealous }
 			opinion_modifier = { who = root opinion_target = scope:kehillah_exilarch_seeker multiplier = -0.5 }
+			modifier = { factor = 0 scope:kehillah_exilarch_seeker = { var:kehillah_exilarch_pledged ?= root } }
 		}
 	}
 }
@@ -413,6 +428,10 @@ kehillah_exilarch.0040 = {
 				trigger = { var:kehillah_exilarch_seek_mode ?= flag:new_host }
 				desc = kehillah_exilarch.0040.desc_new_host
 			}
+			triggered_desc = {
+				trigger = { var:kehillah_exilarch_seek_mode ?= flag:doubted }
+				desc = kehillah_exilarch.0040.desc_doubted
+			}
 			desc = kehillah_exilarch.0040.desc_succession
 		}
 		desc = kehillah_exilarch.0040.desc_choice
@@ -466,6 +485,26 @@ kehillah_exilarch.0040 = {
 		trigger = { var:kehillah_exilarch_seek_mode ?= flag:restored }
 		custom_tooltip = kehillah_exilarch.0040.c.tt
 		set_variable = { name = kehillah_exilarch_gift value = flag:none }
+		kehillah_exilarch_journey_effect = yes
+	}
+
+	# In person, and with the favor he owes: he will say yes (2026-12-24).
+	option = {
+		name = kehillah_exilarch.0040.e
+		trigger = {
+			scope:kehillah_exilarch_host = { is_ai = yes }
+			has_usable_hook = scope:kehillah_exilarch_host
+		}
+		use_hook = scope:kehillah_exilarch_host
+		custom_tooltip = kehillah_exilarch.0040.e.tt
+		set_variable = { name = kehillah_exilarch_pledged value = scope:kehillah_exilarch_host }
+		if = {
+			limit = { var:kehillah_exilarch_seek_mode ?= flag:restored }
+			set_variable = { name = kehillah_exilarch_gift value = flag:none }
+		}
+		else = {
+			set_variable = { name = kehillah_exilarch_gift value = flag:customary }
+		}
 		kehillah_exilarch_journey_effect = yes
 	}
 

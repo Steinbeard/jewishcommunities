@@ -7,7 +7,7 @@
 # _why (the need, a flag; the texts read it), _open (runs out after a year),
 # _taken, _worth (how well he is served), _place (the town that is taxed),
 # _crosses (a lord who would not like it) and _crosses_as (what he is to us:
-# overlord, county, other), and the people of the story:
+# served, overlord, county, other), and the people of the story:
 # _person (the pupil, the other ruler, the bride), _contact (the head of the
 # community that could help), _sum (the loan).
 # On the community's title: kehillah_ct_neighbours (up to two titles near by,
@@ -234,6 +234,13 @@ kehillah_ct_make_offer_effect = {
 				factor = kehillah_ct_style_weight
 				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
 			}
+			modifier = {
+				factor = kehillah_ct_service_weight
+				scope:kehillah_ct_overlord ?= {
+					kehillah_ct_asks_physician_trigger = { LEADER = scope:kehillah_ct_leader }
+					kehillah_ct_wants_translation_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
 			kehillah_ct_offer_translation_effect = yes
 		}
 		10 = {
@@ -246,6 +253,13 @@ kehillah_ct_make_offer_effect = {
 			modifier = {
 				factor = kehillah_ct_style_weight
 				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+			}
+			modifier = {
+				factor = kehillah_ct_service_weight
+				scope:kehillah_ct_overlord ?= {
+					kehillah_ct_asks_physician_trigger = { LEADER = scope:kehillah_ct_leader }
+					kehillah_ct_wants_lessons_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
 			}
 			kehillah_ct_offer_lessons_effect = yes
 		}
@@ -273,6 +287,13 @@ kehillah_ct_make_offer_effect = {
 				factor = kehillah_ct_style_weight
 				primary_title = { kehillah_leadership_is_political_trigger = yes }
 			}
+			modifier = {
+				factor = kehillah_ct_service_weight
+				scope:kehillah_ct_overlord ?= {
+					kehillah_ct_asks_envoy_trigger = { LEADER = scope:kehillah_ct_leader }
+					kehillah_ct_wants_news_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
 			kehillah_ct_offer_news_effect = yes
 		}
 		10 = {
@@ -282,6 +303,13 @@ kehillah_ct_make_offer_effect = {
 			modifier = {
 				factor = kehillah_ct_style_weight
 				primary_title = { kehillah_leadership_is_commercial_trigger = yes }
+			}
+			modifier = {
+				factor = kehillah_ct_service_weight
+				scope:kehillah_ct_overlord ?= {
+					kehillah_ct_asks_treasurer_trigger = { LEADER = scope:kehillah_ct_leader }
+					kehillah_ct_wants_taxes_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
 			}
 			kehillah_ct_offer_taxes_effect = yes
 		}
@@ -308,6 +336,13 @@ kehillah_ct_make_offer_effect = {
 			modifier = {
 				factor = kehillah_ct_style_weight
 				primary_title = { kehillah_leadership_is_political_trigger = yes }
+			}
+			modifier = {
+				factor = kehillah_ct_service_weight
+				scope:kehillah_ct_overlord ?= {
+					kehillah_ct_asks_envoy_trigger = { LEADER = scope:kehillah_ct_leader }
+					kehillah_ct_wants_realm_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
 			}
 			kehillah_ct_offer_realm_effect = yes
 		}
@@ -459,6 +494,7 @@ kehillah_ct_offer_translation_effect = {
 		weight = {
 			base = 10
 			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+			modifier = { factor = kehillah_ct_own_ruler_weight kehillah_ct_asks_physician_trigger = { LEADER = scope:kehillah_ct_leader } }
 		}
 		save_scope_as = kehillah_ct_lord
 	}
@@ -473,6 +509,7 @@ kehillah_ct_offer_lessons_effect = {
 		weight = {
 			base = 10
 			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+			modifier = { factor = kehillah_ct_own_ruler_weight kehillah_ct_asks_physician_trigger = { LEADER = scope:kehillah_ct_leader } }
 		}
 		save_scope_as = kehillah_ct_lord
 	}
@@ -501,6 +538,7 @@ kehillah_ct_offer_news_effect = {
 		weight = {
 			base = 10
 			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+			modifier = { factor = kehillah_ct_own_ruler_weight kehillah_ct_asks_envoy_trigger = { LEADER = scope:kehillah_ct_leader } }
 		}
 		save_scope_as = kehillah_ct_lord
 	}
@@ -681,7 +719,10 @@ kehillah_ct_offer_person_from_effect = {
 	kehillah_ct_choose_rung_effect = { PILLAR = stability }
 	if = {
 		limit = {
-			scope:kehillah_ct_lord = { kehillah_ct_sick_trigger = yes }
+			scope:kehillah_ct_lord = {
+				kehillah_ct_sick_trigger = yes
+				NOT = { kehillah_ct_asks_physician_trigger = { LEADER = scope:kehillah_ct_leader } }
+			}
 			any_courtier = { kehillah_ct_healer_trigger = yes }
 		}
 		if = {
@@ -1112,6 +1153,10 @@ kehillah_ct_offer_realm_effect = {
 	random_in_list = {
 		list = kehillah_ct_cast
 		limit = { kehillah_ct_wants_realm_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_own_ruler_weight kehillah_ct_asks_envoy_trigger = { LEADER = scope:kehillah_ct_leader } }
+		}
 		save_scope_as = kehillah_ct_lord
 	}
 	kehillah_ct_offer_realm_from_effect = yes
@@ -1185,6 +1230,13 @@ kehillah_ct_find_crossed_effect = {
 			}
 		}
 	}
+	if = {
+		limit = {
+			exists = scope:kehillah_ct_crossed
+			kehillah_ct_office_from_trigger = { LORD = scope:kehillah_ct_crossed }
+		}
+		save_scope_value_as = { name = kehillah_ct_crossed_as value = flag:served }
+	}
 }
 # Scope: the contract, an offer; the effect above has run. Our overlord's taxes
 # and a debt of our own cross nobody.
@@ -1242,6 +1294,10 @@ kehillah_ct_minds_effect = {
 				limit = { scope:kehillah_ct_taker = { has_hook_of_type = { type = favor_hook target = scope:kehillah_ct_crossed } } }
 				custom_tooltip = kehillah_ct_minds_favor_tt
 			}
+		}
+		if = {
+			limit = { scope:kehillah_ct_taker = { kehillah_ct_office_from_trigger = { LORD = scope:kehillah_ct_crossed } } }
+			custom_tooltip = kehillah_ct_minds_office_tt
 		}
 	}
 }
