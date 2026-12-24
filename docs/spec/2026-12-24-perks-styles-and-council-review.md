@@ -1,0 +1,109 @@
+**Status:** PROPOSAL 2026-12-24, nothing built. Daniel asked for a review of the perks, the leadership styles and the council
+tasks against the last month's changes. Section 1 lists faults found by reading the code (not seen in game). Sections 2 to 4 are
+recommendations for Daniel to accept, change or drop. Numbers are first drafts.
+
+**Would revise, once agreed:** [lifestyle perks](2026-11-24-kehillah-lifestyle-perks.md) sections 7 and 8,
+[council tasks](2026-11-24-council-tasks-redesign.md) sections 3 and 8, and the style benefits in
+[leadership styles](../implementation/2026-11-15-community-leadership-styles.md).
+**Measured against:** [pillars and contracts as built](../implementation/2026-12-24-pillars-and-contracts-as-built.md).
+
+# Perks, leadership styles and council tasks: a review
+
+All three were last designed in late November. Since then Affluence and Greatness stopped taking points from events, threats from
+outside moved to Danger, lords post work on the map, favors can be spent, giving has its own rules, and study was rebuilt.
+Today's pillar work rewired the styles, four perks, the fairs and the teaching task. The rest still follows the November game.
+
+## 1. Broken or untrue now
+
+| # | Where | Fault | Fix |
+|---|---|---|---|
+| 1 | Oversee Construction | **Slows building by up to 25%.** `domicile_build_speed` is building *time*, so a positive number is slower. The tooltip promises faster | Make it −0.25 |
+| 2 | The Quarter's Carpenters (`kehillah_business_carpenters_position`) | The same: 3 to 15% slower, and worse the better the carpenter | Make them negative |
+| 3 | Learn in Chavruta | "The Dayyan is your study partner": nothing reads the task any more (`kehillah_chavruta_task_active_value` has no reader) | See section 3 |
+| 4 | Learn in Chavruta | Promises a bonus to examining the Miqra, retired 2026-12-22 | Drop the words |
+| 5 | Manage Tzedakah | "Struggling households recover wealth faster": household wealth was removed today | See section 3 |
+| 6 | Defend the Quarter | "Threats come less often, and the watch answers them": those events were removed 2026-12-22 | Drop the line. Danger and Spared still work |
+| 7 | Merchants' tooltip | A Profit Route "without a Factor's House or Market Hall": routes have come from Affluence since 2026-11-26 | Say "one more Profit Route" |
+| 8 | Scholars, and two perks | They multiply the living part of Greatness, but its limit of 330 applies afterwards. From 275 up, part of the Scholars' fifth is lost; at 330, all of it | Apply the limit first, then the bonus |
+| 9 | No style chosen | The tooltip says no benefits apply, but the board gives scholarly work three times the weight | Read the chosen style only |
+| 10 | Prepare the Bet Din | The Forty Cases doc says +10 when the Dayyan prepared the court. The build gives 0 to 10 by his Learning | The doc wins: flat +10, or suggest a change there |
+
+**To check in play:**
+- Meritocracy and Positions of Power give Prestige and Piety for each court position. They were set when a community had a few
+  officers. Every worker in the Quarter now holds one, so a town with 35 filled posts could get 1.75 of each a month.
+- The Stability perks (Defensive Negotiations, Absolute Control) do work: events still add to Stability. Section 4 changes them for fit.
+- Three perks add 5% to the leader's income. Since the Treasury, he keeps 5% of the community's. They may be worth almost nothing.
+
+## 2. Leadership styles
+
+**What a style now does most is choose the work lords offer: three times the weight, about six offers in ten. No tooltip says so.**
+Say it first, with the kinds of work named.
+
+| Style | Pillar benefit now | Problem | Proposed |
+|---|---|---|---|
+| Scholars | The living part of Greatness counts a fifth more | Fault 8 | Keep, with the limit fixed |
+| Merchants | The trades earn 5% more, in gold too | None | Keep |
+| Parnasim | Stability from the leader's deeds is a fifth larger | It works, but it is the only style still paid by events. It never shows on the Stability card, and a quiet decade gives nothing | **The council and officers count a fifth more toward Stability,** 21 with every seat filled and more with officers in post |
+
+The change is about consistency, not strength: 21 is about what 20 points of Stability gains a year are worth to the Parnasim now.
+Then all three styles work the same way: each makes what its pillar already reads count for more, and the card can say so.
+
+**AI communities nearly all become Scholars.** They pick the style of their weakest pillar. Greatness starts lowest almost
+everywhere (the middle town had 318, against 436 and 456) and stayed lowest in the fifteen-year census. Proposed: in real danger,
+the Parnasim; otherwise the style that fits the leader's best skill. Successors then differ from town to town too.
+
+## 3. Council tasks
+
+| Seat | Task | Verdict | Proposed |
+|---|---|---|---|
+| Shtadlan | Petition the Host | Fits | Keep |
+| | **Cultivate Goodwill** | **Wrong pillar.** The bishop, the steward, the town and the neighbors speak up for us, and Stability rises. Since today, outsiders count in Danger | Each good year **lowers Danger** for ten years instead. Same four stories |
+| | Foreign Affairs | Vanilla; no tie to the board | **Lords offer work more often:** 40% a quarter rises to at most 60%, by Diplomacy. Daniel expected more offers; this lets the player earn them |
+| Gabbai | Raise Communal Revenue | Works | Keep |
+| | Oversee Construction | Fault 1 | Fix |
+| | Trade at the Fairs | Rebuilt today | Keep; remove the old Prosperity moments behind it |
+| | Manage Tzedakah | Half its text is gone | Replace the dead line: **the families cover more of each collection,** by Stewardship |
+| Rosh ha-Shmirah | Defend the Quarter | Works | Fix the text |
+| | Escort the Travelers | Works | Keep |
+| | **Farm the Lord's Revenues** | **Overlaps the new tax contract.** Same job, same Danger, no choices, and it blocks the contract | Question 1 |
+| Ne'eman | Disrupt Schemes, Find Secrets | Vanilla | Keep |
+| | Support Schemes | Helps hostile schemes only, which a community hardly uses | Replace with **Keep Our Counsel:** a lord is less likely to hear that we served his rival (45% now), by Intrigue. The informers can join it later |
+| | Keep the Pledge Chest | Works | Keep. Check that it doesn't collect a contract loan before it can become a favor |
+| Dayyan | Prepare the Bet Din | Works | Fault 10 |
+| | Teach the Community | Rebuilt today | Keep |
+| | Learn in Chavruta | Its main promise is dead | **With no chavruta of your own, the Dayyan becomes yours,** the lasting partner of 2026-12-23. Keep the writing bonus and cheaper books |
+
+## 4. Lifestyle perks
+
+The switch that removes landed bonuses is right, and the four study perks fit (Open-Minded, Planned Cultivation, Scientific,
+Scholarly Circles). But most of the rest are small flat numbers, and **no perk touches contracts, favors, giving, refused
+rulings or sermons.** Six changes, one clear effect each:
+
+| Perk (tree) | Now | Proposed | Why it fits |
+|---|---|---|---|
+| Defensive Negotiations (Foreign Affairs) | Stability from deeds +10% | A lord who hears that we served his rival holds it against us half as much | Standing between two lords |
+| Absolute Control (Authority) | Stability from deeds +10% | Losers refuse a ruling less often, as much as a Bet Din Chamber gives (8) | The perk was chosen for enforcing ordinances |
+| Clerical Justifications (Theology) | Living Greatness +10% | Your sermons are heard more often (+10) | Preaching is now its own system. Sanctioned Loopholes keeps the Greatness |
+| War Profiteer (Wealth) | Independent rulers' opinion +5 | Lords pay a fifth more for work | Supplying lords at war |
+| Fearful Troops (Wealth) | Quarter gold +10% | New interest-bearing loans: 10% more owed, beside the Pledge Chest's | Hard dealing |
+| Popular Figurehead (Domain) | General opinion +5 | The families cover more of a collection | They give to a leader they like |
+
+**Names.** A communal leader still buys War Profiteer, Fearful Troops and Large Levies. The game can name a perk by
+government, and already has traders' names for several: Safe Conducts, Crisis Markets, Hard Dealing. Use those where they fit and
+write our own for the rest.
+
+**Left alone:** ruling odds, because the Forty Cases doc governs them; synods and the Sanhedrin, until they have been played.
+
+## 5. Order
+
+1. Section 1: small, and right whatever else is decided.
+2. Styles: the Parnasim's benefit, the tooltips, the AI's choice.
+3. Council: Goodwill to Danger, Tzedakah, the Dayyan as chavruta, Foreign Affairs, Keep Our Counsel.
+4. Perks and their names, through `scripts/kehillah_lifestyle_perk_overrides.py`.
+
+## 6. Questions for Daniel
+
+1. **Farm the Lord's Revenues:** make it how a tax contract is carried out (shown only while you hold one; his Martial brings in more
+   and causes fewer grievances), or keep it as steady income beside the contract? Recommended: the first.
+2. **Cultivate Goodwill** would leave no council task that raises Stability directly. Is that right? Recommended: yes. Stability is the
+   court, the council and care for the poor.
