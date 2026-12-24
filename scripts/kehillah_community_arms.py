@@ -5,6 +5,12 @@ FRANCE = set('troyes auxerre paris orleans rouen narbonne beziers lunel posquier
 IBERIA = set('toledo cordoba granada lucena saragossa seville malaga denia barcelona gerona tudela huesca calatayud tarragona leon burgos almeria talavera_karaites'.split())
 EAST = set('baghdad sura pumbedita pumbedita_academy exilarchate gaonate jerusalem tiberias historical_sanhedrin_tiberias fustat fustat_shamiyyin alexandria damascus aleppo mosul isfahan balkh sanaa'.split())
 SPECIAL = {'mainz':'ce_scales.dds','baghdad':'ce_palm_tree.dds','jerusalem':'ce_tower_and_wall.dds','tiberias':'ce_fish.dds','fustat':'ce_key.dds','troyes':'ce_pomegranate.dds','sura':'ce_tree.dds','pumbedita':'ce_grain.dds','london_1178':'ce_tower.dds'}
+SECONDARY_CHARGES = {
+    'paris': ('ce_fleur.dds', 'yellow'),
+    'rouen': ('ce_fleur.dds', 'yellow'),
+    'damascus': ('ce_mena_rosette.dds', 'white'),
+    'fustat_shamiyyin': ('ce_mena_rosette.dds', 'white'),
+}
 MENORAH_FAMILIES = (
     ('ce_menorah.dds',),
     ('ce_kehillah_menorah_curved.dds',),
@@ -27,6 +33,18 @@ def community_arms(title, original='blue'):
     family = MENORAH_FAMILIES[family_index]
     charge = SPECIAL.get(key, family[variant % len(family)])
     metal = 'white' if (seed // 13) % 4 == 0 else 'yellow'
+    secondary = ''
+    if key in SECONDARY_CHARGES:
+        texture, tint = SECONDARY_CHARGES[key]
+        secondary = f'''\tcolored_emblem = {{
+\t\ttexture = "{texture}"
+\t\tcolor1 = "{tint}"
+\t\tcolor2 = "{tint}"
+\t\tcolor3 = "{tint}"
+\t\tinstance = {{ position = {{ 0.25 0.16 }} scale = {{ 0.23 0.23 }} }}
+\t\tinstance = {{ position = {{ 0.75 0.16 }} scale = {{ 0.23 0.23 }} }}
+\t}}
+'''
     return f'''{title} = {{
 \tpattern = "{pattern}"
 \tcolor1 = "{a}"
@@ -38,7 +56,7 @@ def community_arms(title, original='blue'):
 \t\tcolor3 = "{metal}"
 \t\tinstance = {{ position = {{ 0.5 0.5 }} scale = {{ 0.72 0.72 }} }}
 \t}}
-}}
+{secondary}}}
 '''
 
 def rewrite_existing():
