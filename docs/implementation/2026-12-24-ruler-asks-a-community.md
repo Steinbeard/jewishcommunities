@@ -28,7 +28,11 @@ community's Charter in the realm view.
   famous one sends a better teacher.
 - **Keeping the gold** costs the leader's opinion, the community's Stability, and the opinion of every other community in the realm.
 - **Work well done** goes on the community's record, as work for lords does.
-- **If someone it hung on dies,** a message says so and it ends. It always ends within two years.
+- **If someone it hung on dies,** a message says so and it ends. If the ruler himself dies, the man goes home and the heir is told. It
+  always ends within two years.
+- **Asking two communities at once:** the first to say yes is the one; the other's answer comes too late, and a message says so.
+- **The gold** is never more than the chest holds on the day it is brought.
+- **If the community passes to another ruler** meanwhile, nothing comes of it.
 - **Not for** Jewish rulers, rulers the computer plays, or communities outside the realm. A computer's lord uses the board instead.
 
 ## Open choices

@@ -930,7 +930,8 @@ kehillah_ct_leader_died_effect = {
 }
 
 # --- The rewards. Scope: the contract.
-# He pays from his own gold. What he hasn't got, he owes us as a favor.
+# He pays from his own gold. If he hasn't got half of it, he owes us a favor as well; otherwise one coin too few would
+# bring the fee and a favor, and nobody would ask for the favor alone.
 kehillah_ct_lord_pays_effect = {
 	save_scope_as = kehillah_ct
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
@@ -957,11 +958,15 @@ kehillah_ct_lord_pays_effect = {
 		}
 		if = {
 			limit = {
-				scope:kehillah_ct_has < scope:kehillah_ct_due
+				scope:kehillah_ct_has < kehillah_ct_half_due_value
 				can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
 			}
 			custom_tooltip = kehillah_ct_owes_the_rest_tt
 			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct_has < scope:kehillah_ct_due }
+			custom_tooltip = kehillah_ct_has_no_more_tt
 		}
 	}
 }

@@ -1,13 +1,17 @@
 ﻿# =====================================================================
 # WHAT A RULER ASKS OF A COMMUNITY. On the ruler: var:kehillah_ask_open (what he has asked for; it runs out
-# by itself) and var:kehillah_ask_worth (0 poor, 1 fair, 2 good, 3 accounts instead of Hebrew). On the
+# by itself), var:kehillah_ask_worth (0 poor, 1 fair, 2 good, 3 accounts instead of Hebrew), var:kehillah_ask_whom
+# (the community's title) and var:kehillah_ask_sent (the man it sent), for the day he dies. On the
 # community's title: var:kehillah_ask_wait. Saved scopes carry the rest from event to event.
 # =====================================================================
 
 # Scope: the ruler; scope:kehillah_ask_leader. KIND: loan, physician or tutor.
 kehillah_ask_begin_effect = {
 	scope:kehillah_ask_leader.primary_title = { save_scope_as = kehillah_ask_title }
-	hidden_effect = { set_variable = { name = kehillah_ask_open value = flag:$KIND$ years = 2 } }
+	hidden_effect = {
+		set_variable = { name = kehillah_ask_open value = flag:$KIND$ years = 2 }
+		set_variable = { name = kehillah_ask_whom value = scope:kehillah_ask_title years = 2 }
+	}
 	kehillah_ask_begin_$KIND$_effect = yes
 }
 kehillah_ask_begin_loan_effect = {
@@ -38,6 +42,7 @@ kehillah_ask_begin_physician_effect = {
 	custom_tooltip = kehillah_ask_physician_tt
 	hidden_effect = {
 		scope:kehillah_ask_man = { add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 } }
+		set_variable = { name = kehillah_ask_sent value = scope:kehillah_ask_man years = 2 }
 		trigger_event = { id = kehillah_ask.0200 days = { 6 12 } }
 	}
 }
@@ -64,6 +69,7 @@ kehillah_ask_begin_tutor_effect = {
 	custom_tooltip = kehillah_ask_tutor_tt
 	hidden_effect = {
 		scope:kehillah_ask_man = { add_character_modifier = { modifier = kehillah_ct_away_modifier years = 2 } }
+		set_variable = { name = kehillah_ask_sent value = scope:kehillah_ask_man years = 2 }
 		trigger_event = { id = kehillah_ask.0300 days = { 60 90 } }
 	}
 }
@@ -83,14 +89,28 @@ kehillah_ask_over_effect = {
 	hidden_effect = {
 		if = { limit = { has_variable = kehillah_ask_open } remove_variable = kehillah_ask_open }
 		if = { limit = { has_variable = kehillah_ask_worth } remove_variable = kehillah_ask_worth }
+		if = { limit = { has_variable = kehillah_ask_whom } remove_variable = kehillah_ask_whom }
+		if = { limit = { has_variable = kehillah_ask_sent } remove_variable = kehillah_ask_sent }
 		scope:kehillah_ask_title ?= { set_variable = { name = kehillah_ask_wait value = yes years = kehillah_ask_wait_years } }
-		scope:kehillah_ask_man ?= {
-			if = {
-				limit = { is_alive = yes has_character_modifier = kehillah_ct_away_modifier }
-				remove_character_modifier = kehillah_ct_away_modifier
-			}
+		kehillah_ask_man_home_effect = yes
+	}
+}
+kehillah_ask_man_home_effect = {
+	scope:kehillah_ask_man ?= {
+		if = {
+			limit = { is_alive = yes has_character_modifier = kehillah_ct_away_modifier }
+			remove_character_modifier = kehillah_ct_away_modifier
 		}
 	}
+}
+# Scope: a ruler who is dying with a request open (kehillah_ruler_ask_ruler_died). His own events die with him,
+# so the man goes home from here, and the heir is told (kehillah_ask.0104).
+kehillah_ask_ruler_died_effect = {
+	if = { limit = { exists = var:kehillah_ask_whom } var:kehillah_ask_whom = { save_scope_as = kehillah_ask_title } }
+	if = { limit = { exists = var:kehillah_ask_sent } var:kehillah_ask_sent = { save_scope_as = kehillah_ask_man } }
+	save_scope_as = kehillah_ask_dead_ruler
+	kehillah_ask_over_effect = yes
+	player_heir ?= { trigger_event = { id = kehillah_ask.0104 days = 3 } }
 }
 # Someone it hung on is gone (on_trigger_fail).
 kehillah_ask_broken_effect = {

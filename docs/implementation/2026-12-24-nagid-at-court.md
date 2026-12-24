@@ -36,7 +36,9 @@ Only the ruler who confirmed him, and only while he serves.
   the office, for three years at least.
 - **A favor the ruler owed saves him,** and is spent.
 - **An Exilarch keeps his title,** since it is inherited. His powers sleep until he is confirmed again. He may ask after a year,
-  and the office lapses after three.
+  and the office lapses after three. Usually he is the same lord's Nagid too; that office goes with it, and comes back with the
+  confirmation.
+- **A ruler another person plays** never takes the office by himself, and a favor doesn't move him: he decides in his own event.
 
 ## Favors
 

@@ -45,8 +45,9 @@ same day ([playtest](../testing/2026-12-24-pillars-and-contracts-playtest.md)).
 
 ## The lord pays
 
-- **From his own gold.** The fee used to appear from nowhere. What he doesn't have, he owes us as a favor. We don't check his
-  purse before he asks.
+- **From his own gold.** The fee used to appear from nowhere. If he hasn't got half of it, he pays what he has and owes us a favor. If
+  he has half or more, he pays that and it is settled. (At first he owed a favor for any shortfall, so one coin too few brought both
+  the fee and a favor, and asking for the favor alone was never worth it.) We don't check his purse before he asks.
 - **He gets something for it:** prestige for goods, prestige and learning for a translation.
 - **A ruler a person plays doesn't send offers by himself.** He is to ask in his own way (ruler-side contracts, next).
 

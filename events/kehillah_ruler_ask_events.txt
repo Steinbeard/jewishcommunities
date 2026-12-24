@@ -3,6 +3,7 @@
 # Root: the ruler. scope:kehillah_ask_title, _leader, _man (whom they sent), _patient, _child, _chaplain.
 #   .0100 the gold is brought, and the terms are settled. .0101 (the leader, hidden) the bond is written.
 #   .0102 (hidden) other communities hear that he kept it. .0103 (hidden) their man moves to his court.
+#   .0104 (the heir, hidden) the ruler died, and the request with him.
 #   .0200 the cup by the bed. .0201 two weeks later.
 #   .0300 the child's question. .0301 a year of lessons.
 # =====================================================================
@@ -21,10 +22,20 @@ kehillah_ask.0100 = {
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ask_leader animation = personality_honorable }
 
-	trigger = { kehillah_ask_chain_trigger = yes }
+	trigger = {
+		kehillah_ask_chain_trigger = yes
+		scope:kehillah_ask_title.holder = { kehillah_communal_funds_value >= 10 }
+	}
 	on_trigger_fail = { kehillah_ask_broken_effect = yes }
 	immediate = {
 		kehillah_ask_scene_effect = yes
+		# The chest may hold less than on the day he asked.
+		scope:kehillah_ask_leader = {
+			save_scope_value_as = {
+				name = kehillah_ask_top
+				value = { value = scope:kehillah_ask_top max = kehillah_communal_funds_value floor = yes }
+			}
+		}
 		# Whether it is all there: a careful leader, and a town that pulls together.
 		save_scope_value_as = { name = kehillah_ask_sum value = scope:kehillah_ask_top }
 		random_list = {
@@ -105,6 +116,19 @@ kehillah_ask.0103 = {
 	hidden = yes
 	trigger = { exists = scope:kehillah_ask_title.holder }
 	immediate = { kehillah_ask_moves_effect = yes }
+}
+kehillah_ask.0104 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no exists = scope:kehillah_ask_title }
+	immediate = {
+		send_interface_message = {
+			type = msg_kehillah_contract_lapsed
+			title = kehillah_ask_broken_t
+			desc = kehillah_ask_ruler_died_d
+			left_icon = scope:kehillah_ask_dead_ruler
+		}
+	}
 }
 
 kehillah_ask.0200 = {

@@ -718,13 +718,23 @@ kehillah_exilarch_yearly_effect = {
 					limit = { NOT = { has_variable = kehillah_exilarch_awaiting } }
 					set_variable = { name = kehillah_exilarch_awaiting value = current_year }
 				}
+				kehillah_exilarch_find_host_effect = yes
 				if = {
-					limit = { var:kehillah_exilarch_seek_mode ?= flag:new_host }
-					kehillah_exilarch_seek_confirmation_effect = { MODE = new_host }
-				}
-				else_if = {
-					limit = { var:kehillah_exilarch_seek_mode ?= flag:doubted }
+					limit = {
+						var:kehillah_exilarch_seek_mode ?= flag:doubted
+						var:kehillah_exilarch_lied_to ?= scope:kehillah_exilarch_host
+					}
 					kehillah_exilarch_seek_confirmation_effect = { MODE = doubted }
+				}
+				# A new master, or another than the one he lied to.
+				else_if = {
+					limit = {
+						OR = {
+							var:kehillah_exilarch_seek_mode ?= flag:new_host
+							var:kehillah_exilarch_seek_mode ?= flag:doubted
+						}
+					}
+					kehillah_exilarch_seek_confirmation_effect = { MODE = new_host }
 				}
 				else = {
 					kehillah_exilarch_seek_confirmation_effect = { MODE = succession }

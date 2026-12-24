@@ -625,13 +625,26 @@ kehillah_ct_denial_caught_effect = {
 	kehillah_ct_favor_gone_effect = { WHO = kehillah_ct_crossed }
 }
 # Scope: the leader (kehillah_work.0199); scope:kehillah_ct_crossed. An Exilarch inherits his office, so he goes
-# back to waiting for his host's word, and won't be heard for a year.
+# back to waiting for his host's word, and won't be heard for a year. If he is that lord's Nagid too, as an Exilarch
+# usually is, that goes with it, and comes back with the confirmation (kehillah_exilarch_nagid_link_effect).
 kehillah_ct_lose_office_effect = {
 	if = {
-		limit = { kehillah_is_exilarch_trigger = yes }
+		limit = {
+			kehillah_exilarch_confirmed_trigger = yes
+			var:kehillah_exilarch_of ?= scope:kehillah_ct_crossed
+		}
+		if = {
+			limit = {
+				kehillah_is_nagid_trigger = yes
+				var:kehillah_nagid_of ?= scope:kehillah_ct_crossed
+			}
+			scope:kehillah_ct_crossed.primary_title = { set_variable = { name = kehillah_nagid_withheld value = yes years = kehillah_nagid_withheld_years } }
+			kehillah_nagid_step_down_effect = yes
+		}
 		save_scope_as = kehillah_exilarch_seeker
 		scope:kehillah_ct_crossed = { save_scope_as = kehillah_exilarch_host }
 		kehillah_exilarch_begin_awaiting_effect = { MODE = doubted }
+		set_variable = { name = kehillah_exilarch_lied_to value = scope:kehillah_ct_crossed years = 4 }
 		set_variable = { name = kehillah_exilarch_deferred value = yes years = 1 }
 		send_interface_message = {
 			type = msg_kehillah_news_office_bad
