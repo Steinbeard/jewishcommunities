@@ -115,6 +115,10 @@ kehillah_reception.0001 = {{
 		name = kehillah_reception.0001.a
 		custom_tooltip = kehillah_reception_binds_tt
 		if = {{
+			limit = {{ kehillah_motion_is_trigger = {{ KIND = ordination }} }}
+			custom_tooltip = kehillah_rd_followers_assent_tt
+		}}
+		if = {{
 			limit = {{ scope:kehillah_rc_refuse_count > 0 }}
 			custom_tooltip = kehillah_reception_refusers_header
 			scope:kehillah_motion = {{

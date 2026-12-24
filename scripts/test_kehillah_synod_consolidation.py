@@ -63,7 +63,7 @@ class Sittings(unittest.TestCase):
     def test_the_agenda_offers_waiting_matters_first_and_always_a_way_out(self):
         agenda = event('kehillah_sitting.0100')
         options = [v for k, _, v in agenda if k == 'option']
-        self.assertEqual(len(options), 10)  # three matters, the other rites', four kinds, going on, calling it off
+        self.assertEqual(len(options), 11)  # three matters, the other rites', four kinds, ordination, going on, calling it off
         self.assertEqual({v for k, _, v in walk(agenda) if k == 'trigger_event'},
                          {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110', 'kehillah_sitting.0111', 'kehillah_sitting.0112'})
         # What the other rites ask is the Sanhedrin's alone.
@@ -134,8 +134,9 @@ class Sittings(unittest.TestCase):
     def test_every_text_exists_and_no_text_is_left_over(self):
         text = source('localization/english/kehillah_sitting_l_english.yml')
         have = set(re.findall(r'(?m)^ ([\w.]+):0', text))
-        # The Sanhedrin's own pages are written with its rulings.
-        have_too = set(re.findall(r'(?m)^ ([\w.]+):0', source('localization/english/kehillah_sanhedrin_rites_l_english.yml')))
+        # The Sanhedrin's own pages are written with its rulings, and ordination's with the road to it.
+        have_too = set(re.findall(r'(?m)^ ([\w.]+):0', source('localization/english/kehillah_sanhedrin_rites_l_english.yml')
+                                  + '\n' + source('localization/english/kehillah_sanhedrin_road_l_english.yml')))
         self.assertEqual(have & have_too, set())
         code = source('events/kehillah_sitting_events.txt')
         asked = set(re.findall(r'(?:title|desc|name|text|opening|custom_tooltip) = (kehillah_(?:sitting|matter|motion_text)[\w.]*)', code))

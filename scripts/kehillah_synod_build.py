@@ -25,8 +25,16 @@ MOTION = '''first_valid = {
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:practice } desc = kehillah_motion_text_practice }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:receive } desc = kehillah_motion_text_book_receive }
 			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:withdraw } desc = kehillah_motion_text_book_withdraw }
+			triggered_desc = { trigger = { scope:kehillah_mo_what ?= flag:ordination } desc = kehillah_motion_text_ordination }
 			desc = kehillah_motion_text_ban
 		}'''
+
+# Beside a motion to renew the ordination: what a vote for it gives.
+ASSENT = '''		if = {
+			limit = { kehillah_motion_is_trigger = { KIND = ordination } }
+			custom_tooltip = kehillah_rd_voters_assent_tt
+		}
+'''
 
 # ---------------------------------------------------------------------
 # The two activities
@@ -326,7 +334,9 @@ def activity(kind):
 # The events
 # ---------------------------------------------------------------------
 def matter_option(n, rite='rite', text='kehillah_matter', gate=True):
-    """Slot n of a rite's matters. For another rite, the Sanhedrin's page."""
+    """Slot n of a rite's matters. For another rite, the Sanhedrin's page, where
+    ordination is no question: the court sits already."""
+    ordination = (('ordination', '', 'ordination'),) if gate else ()
     received = f'{rite} = {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = var:kehillah_mt_subject_{n} }} }}'
     not_received = f'{rite} = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = var:kehillah_mt_subject_{n} }} }} }}'
     names = ''.join(f'''		name = {{
@@ -334,7 +344,7 @@ def matter_option(n, rite='rite', text='kehillah_matter', gate=True):
 			text = {text}_{n}_{key}
 		}}
 ''' for kind, more, key in (
-        ('belief', '', 'belief'), ('practice', '', 'practice'), ('ban', '', 'ban'),
+        ('belief', '', 'belief'), ('practice', '', 'practice'), ('ban', '', 'ban'), *ordination,
         ('book', ' ' + not_received, 'book_receive'), ('book', ' ' + received, 'book_withdraw')))
     gaon = f'''
 			OR = {{
@@ -606,6 +616,27 @@ kehillah_sitting.0100 = {{
 		ai_chance = {{ base = 20 }}
 	}}
 
+	# The road to the Sanhedrin (kehillah_sanhedrin_road_effects.txt).
+	option = {{
+		name = kehillah_sitting.0100.ordination
+		trigger = {{ kehillah_rd_may_put_trigger = yes }}
+		if = {{
+			limit = {{ kehillah_at_gaons_gathering_trigger = yes }}
+			custom_tooltip = kehillah_rd_followers_assent_you_tt
+		}}
+		else = {{ custom_tooltip = kehillah_rd_voters_assent_you_tt }}
+		hidden_effect = {{
+			kehillah_motion_begin_effect = yes
+			involved_activity = {{
+				set_variable = {{ name = kehillah_mo_kind value = flag:ordination }}
+				set_variable = {{ name = kehillah_mo_subject value = root }}
+				set_variable = {{ name = kehillah_mo_controversy value = kehillah_rd_weight }}
+			}}
+		}}
+		kehillah_motion_put_effect = yes
+		ai_chance = {{ base = 0 }}
+	}}
+
 	# The Kallah and the Assembly have other work to go back to.
 	option = {{
 		name = kehillah_sitting.0100.not_now
@@ -834,7 +865,7 @@ kehillah_sitting.0120 = {{
 	}}
 	option = {{
 		name = kehillah_sitting.0120.a
-		if = {{
+{ASSENT}		if = {{
 			limit = {{ kehillah_hc_by_rite_trigger = yes }}
 			kehillah_hc_answers_tt_effect = {{ WHEN = would }}
 		}}
@@ -956,7 +987,7 @@ kehillah_sitting.0123 = {{
 	}}
 	option = {{
 		name = kehillah_sitting.0123.a
-		if = {{
+{ASSENT}		if = {{
 			limit = {{ exists = scope:kehillah_hc_outcome }}
 			kehillah_hc_answers_tt_effect = {{ WHEN = did }}
 		}}
@@ -985,7 +1016,7 @@ kehillah_sitting.0130 = {{
 		name = kehillah_sitting.0130.for
 		trigger = {{ NOT = {{ kehillah_sitting_accused_trigger = yes }} }}
 		custom_tooltip = kehillah_sitting.0130.for.tt
-		kehillah_sitting_choose_side_effect = {{ SIDE = for OPINION = 10 }}
+{ASSENT}		kehillah_sitting_choose_side_effect = {{ SIDE = for OPINION = 10 }}
 		trigger_event = {{ id = kehillah_sitting.0131 days = {{ 3 6 }} }}
 	}}
 	option = {{
@@ -1107,6 +1138,22 @@ kehillah_sitting.0140 = {{
 			scope:kehillah_mo_person = {{ save_scope_as = kehillah_mt_subject }}
 			save_scope_as = kehillah_mt_by
 			rite = {{ kehillah_matter_bring_effect = {{ KIND = ban }} }}
+		}}
+	}}
+	option = {{
+		name = kehillah_sitting.0140.ordination
+		trigger = {{ kehillah_rd_may_put_trigger = yes }}
+		custom_tooltip = kehillah_matter_brought_tt
+		if = {{
+			limit = {{ scope:kehillah_mt_judge_of_rite = {{ kehillah_is_geonic_rite_head_trigger = yes }} }}
+			custom_tooltip = kehillah_rd_followers_assent_you_tt
+		}}
+		else = {{ custom_tooltip = kehillah_rd_voters_assent_you_tt }}
+		hidden_effect = {{
+			save_scope_as = kehillah_mt_subject
+			save_scope_as = kehillah_mt_by
+			save_scope_value_as = {{ name = kehillah_mt_weight value = kehillah_rd_weight }}
+			rite = {{ kehillah_matter_bring_effect = {{ KIND = ordination }} }}
 		}}
 	}}
 	option = {{

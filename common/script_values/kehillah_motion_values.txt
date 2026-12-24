@@ -65,6 +65,30 @@ kehillah_motion_stance_value = {
 			subtract = { value = kehillah_stance_relation desc = KEHILLAH_STANCE_FRIEND }
 		}
 	}
+	# Ordination: whether his tenets look for such a court, and who it would
+	# begin with.
+	if = {
+		limit = { kehillah_motion_favors_ordination_trigger = yes }
+		add = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_ORDINATION_FOR }
+	}
+	else_if = {
+		limit = { kehillah_motion_opposes_ordination_trigger = yes }
+		subtract = { value = kehillah_stance_tenet desc = KEHILLAH_STANCE_ORDINATION_AGAINST }
+	}
+	if = {
+		limit = {
+			kehillah_motion_is_trigger = { KIND = ordination }
+			scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+		}
+		if = {
+			limit = { has_relation_rival = scope:kehillah_motion.var:kehillah_mo_subject }
+			subtract = { value = kehillah_stance_relation desc = KEHILLAH_STANCE_SEEKER_RIVAL }
+		}
+		else_if = {
+			limit = { has_relation_friend = scope:kehillah_motion.var:kehillah_mo_subject }
+			add = { value = kehillah_stance_relation desc = KEHILLAH_STANCE_SEEKER_FRIEND }
+		}
+	}
 	# A book: whoever has learned it, whose town it came from, and whose own
 	# tenets it speaks for. When it would be given up, the same reasons turn round.
 	if = {
@@ -119,7 +143,18 @@ kehillah_motion_stance_value = {
 # His opinion of the one who put it, within thirty either way.
 kehillah_motion_opinion_value = {
 	value = 0
+	# Ordination is given to a man, whoever presides.
 	if = {
+		limit = {
+			kehillah_motion_is_trigger = { KIND = ordination }
+			scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+		}
+		if = {
+			limit = { NOT = { this = scope:kehillah_motion.var:kehillah_mo_subject } }
+			add = "opinion(scope:kehillah_motion.var:kehillah_mo_subject)"
+		}
+	}
+	else_if = {
 		limit = {
 			exists = scope:kehillah_motion
 			scope:kehillah_motion = { has_variable = kehillah_mo_by }

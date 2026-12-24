@@ -1,0 +1,44 @@
+﻿# A SEAT IN THE LAND (spec 9.2): three rabbis stand behind you, you have no
+# foothold in the Land yet, and a leader there is old or ailing.
+action_kehillah_seat_in_the_land = {
+	type = alert
+	icon = action_take_decision
+	priority = 240
+	check_create_action = {
+		if = {
+			limit = {
+				is_ai = no
+				is_ruler = yes
+				faith = faith:rabbinic_faith
+				kehillah_rd_no_court_trigger = yes
+				kehillah_cand_free_to_declare_trigger = yes
+				kehillah_rd_begun_trigger = yes
+				kehillah_rd_count_value >= kehillah_rd_honor_at
+				NOT = { kehillah_community_in_the_land_trigger = yes }
+				NOT = { kehillah_holds_county_in_the_land_trigger = yes }
+			}
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					kehillah_rd_seat_opens_trigger = yes
+					save_temporary_scope_as = kehillah_rd_seat_here
+					kehillah_cand_can_weigh_seat_trigger = { CAND = root SEAT = scope:kehillah_rd_seat_here }
+				}
+				holder = {
+					try_create_important_action = {
+						important_action_type = action_kehillah_seat_in_the_land
+						actor = root
+						recipient = this
+					}
+				}
+			}
+		}
+	}
+	effect = {
+		open_interaction_window = {
+			interaction = kehillah_weigh_seat_interaction
+			actor = root
+			recipient = scope:recipient
+		}
+	}
+}

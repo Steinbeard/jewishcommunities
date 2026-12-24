@@ -3,13 +3,17 @@
 #
 # Two decisions (Daniel, 2026-10-19):
 #   - Restore the Sanhedrin: the visible goal, shown to every Rabbinic
-#     ruler while no Sanhedrin sits. Valid for one who holds a county in the
-#     Land and has the highest learning and devotion. Kings, lords and
-#     community leaders alike.
+#     ruler while no Sanhedrin sits, and it shows how far each step of the
+#     road has come (2026-12-24, kehillah_sanhedrin_road_triggers.txt): the
+#     scholar, the assent of seven rabbis, a county in the Land. Kings, lords
+#     and community leaders alike.
 #   - Petition for Land in Eretz Yisrael: one way to get that county. A
 #     community leader in the Land asks his liege for the county his
 #     community lives in. Rare by design: Kehillot may rule land, but only
-#     in extraordinary circumstances.
+#     in extraordinary circumstances. 2026-12-24: shown once somebody has
+#     given him his assent.
+#
+# The AI does neither: its leaders do not seek assent yet.
 
 kehillah_restore_sanhedrin_decision = {
 	picture = { reference = "gfx/interface/illustrations/decisions/kehillah_decision_jerusalem.dds" }
@@ -26,10 +30,7 @@ kehillah_restore_sanhedrin_decision = {
 	is_valid = {
 		is_adult = yes
 		is_imprisoned = no
-		custom_tooltip = {
-			text = kehillah_sanhedrin_requires_county_in_the_land_tt
-			kehillah_holds_county_in_the_land_trigger = yes
-		}
+		# The scholar.
 		custom_tooltip = {
 			text = kehillah_sanhedrin_requires_mastery_tt
 			kehillah_masters_all_rabbinic_tracks_trigger = yes
@@ -39,10 +40,24 @@ kehillah_restore_sanhedrin_decision = {
 			text = kehillah_sanhedrin_requires_tenet_tt
 			kehillah_sanhedrin_tenet_gate_trigger = yes
 		}
-		piety_level >= 5
+		piety_level >= 4
+		# The assent of the sages.
 		custom_tooltip = {
-			text = kehillah_sanhedrin_requires_members_tt
-			kehillah_sanhedrin_has_founding_members_trigger = yes
+			text = kehillah_rd_requires_seven_tt
+			kehillah_rd_seven_trigger = yes
+		}
+		custom_tooltip = {
+			text = kehillah_rd_requires_two_rites_tt
+			kehillah_rd_two_rites_trigger = yes
+		}
+		custom_tooltip = {
+			text = kehillah_rd_requires_the_land_tt
+			kehillah_rd_one_in_the_land_trigger = yes
+		}
+		# The Land.
+		custom_tooltip = {
+			text = kehillah_sanhedrin_requires_county_in_the_land_tt
+			kehillah_holds_county_in_the_land_trigger = yes
 		}
 		custom_tooltip = {
 			text = kehillah_sanhedrin_requires_no_head_tt
@@ -56,15 +71,12 @@ kehillah_restore_sanhedrin_decision = {
 	}
 
 	effect = {
+		kehillah_rd_names_tt_effect = yes
 		custom_tooltip = kehillah_restore_sanhedrin_effect_tt
 		hidden_effect = { kehillah_sanhedrin_restore_effect = yes }
 	}
 
-	ai_potential = {
-		kehillah_masters_all_rabbinic_tracks_trigger = yes
-		kehillah_sanhedrin_tenet_gate_trigger = yes
-		kehillah_holds_county_in_the_land_trigger = yes
-	}
+	ai_potential = { always = no }
 
 	ai_will_do = {
 		base = 100
@@ -82,6 +94,7 @@ kehillah_petition_for_land_decision = {
 		is_landed = no
 		government_has_flag = government_is_kehillah
 		kehillah_community_in_the_land_trigger = yes
+		kehillah_rd_begun_trigger = yes
 	}
 
 	is_valid = {
@@ -110,6 +123,12 @@ kehillah_petition_for_land_decision = {
 			suzerain = { trigger_event = kehillah_synod.0006 }
 		}
 		else = {
+			# Settled before the favor is spent, or it would not count.
+			if = {
+				limit = { has_usable_hook = suzerain }
+				save_scope_value_as = { name = kehillah_land_favor value = yes }
+				use_hook = suzerain
+			}
 			random_list = {
 				10 = {
 					desc = kehillah_land_petition_granted
@@ -120,6 +139,20 @@ kehillah_petition_for_land_decision = {
 					modifier = { add = -10 suzerain = { domain_size <= 3 } }
 					modifier = { add = -15 primary_title.title_capital_county = { prosperity_level >= 20 } }
 					modifier = { add = 10 primary_title.title_capital_county = { prosperity_level <= 8 } }
+					modifier = {
+						add = kehillah_rd_petition_value
+						custom_tooltip = {
+							text = kehillah_rd_petition_assents_reason
+							kehillah_rd_begun_trigger = yes
+						}
+					}
+					modifier = {
+						add = kehillah_rd_petition_favor
+						custom_tooltip = {
+							text = kehillah_rd_petition_favor_reason
+							exists = scope:kehillah_land_favor
+						}
+					}
 					opinion_modifier = {
 						who = suzerain
 						opinion_target = root
@@ -141,10 +174,7 @@ kehillah_petition_for_land_decision = {
 		}
 	}
 
-	ai_potential = {
-		kehillah_masters_all_rabbinic_tracks_trigger = yes
-		kehillah_sanhedrin_tenet_gate_trigger = yes
-	}
+	ai_potential = { always = no }
 
 	ai_will_do = {
 		base = 100

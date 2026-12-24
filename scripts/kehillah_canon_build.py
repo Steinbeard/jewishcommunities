@@ -29,6 +29,7 @@ PRACTICE_TENET = {
     'kehillah_wary_of_the_hidden_doctrine': 'tenet_esotericism',
 }
 BAN_TOPIC = 'cherem'
+ORDINATION_TOPIC = 'procedure'
 
 
 def yearly(order, works):
@@ -160,6 +161,7 @@ kehillah_canon_source_effect = {
         either = ' '.join(f'scope:kehillah_mo_doctrine ?= doctrine:{d}' for d in pair)
         out += branch(f'OR = {{ {either} }}', *by_topic(topic))
     out += branch('scope:kehillah_mo_what ?= flag:ban', *by_topic(BAN_TOPIC))
+    out += branch('scope:kehillah_mo_what ?= flag:ordination', *by_topic(ORDINATION_TOPIC))
     return out + '''	if = {
 		limit = { has_variable = kehillah_mo_source }
 		var:kehillah_mo_source = { save_scope_as = kehillah_mo_source }

@@ -1,0 +1,555 @@
+﻿# =====================================================================
+# THE ROAD TO THE SANHEDRIN (section 9 of the spec). What the variables mean
+# is at the top of
+# common/scripted_triggers/kehillah_sanhedrin_road_triggers.txt; the numbers
+# are in common/script_values/kehillah_sanhedrin_road_values.txt.
+# Events: kehillah_sanhedrin_road.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Assent given and refused. Scope: the rabbi; needs scope:kehillah_rd_seeker.
+# Neither does anything for one whose word does not count here.
+# ---------------------------------------------------------------------
+kehillah_rd_give_assent_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_rd_seeker
+			NOT = { this = scope:kehillah_rd_seeker }
+			kehillah_rd_rabbi_trigger = yes
+			save_temporary_scope_as = kehillah_rd_asked
+			scope:kehillah_rd_seeker = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_asked } } }
+		}
+		save_scope_as = kehillah_rd_giver
+		scope:kehillah_rd_seeker = {
+			add_to_variable_list = { name = kehillah_rd_assents target = scope:kehillah_rd_giver }
+			kehillah_rd_take_off_effect = { LIST = refused WHO = scope:kehillah_rd_giver }
+			if = {
+				limit = { var:kehillah_rd_opponent ?= scope:kehillah_rd_giver }
+				kehillah_rd_opponent_falls_silent_effect = yes
+			}
+			add_prestige = medium_prestige_gain
+			kehillah_rd_milestones_effect = yes
+		}
+		debug_log = "KEHILLAH_ROAD: a rabbi gives his assent"
+	}
+}
+kehillah_rd_refuse_assent_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_rd_seeker
+			NOT = { this = scope:kehillah_rd_seeker }
+			kehillah_rd_rabbi_trigger = yes
+			save_temporary_scope_as = kehillah_rd_asked
+			scope:kehillah_rd_seeker = {
+				NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_asked } }
+				NOT = { is_target_in_variable_list = { name = kehillah_rd_refused target = scope:kehillah_rd_asked } }
+			}
+		}
+		save_scope_as = kehillah_rd_refuser
+		scope:kehillah_rd_seeker = { add_to_variable_list = { name = kehillah_rd_refused target = scope:kehillah_rd_refuser } }
+		debug_log = "KEHILLAH_ROAD: a rabbi refuses"
+	}
+}
+# Scope: the seeker.
+kehillah_rd_take_off_effect = {
+	if = {
+		limit = { is_target_in_variable_list = { name = kehillah_rd_$LIST$ target = $WHO$ } }
+		remove_list_variable = { name = kehillah_rd_$LIST$ target = $WHO$ }
+	}
+}
+# Scope: the seeker. What three and seven of them mean. An AI successor holds
+# the assents for whoever comes after him, and is told nothing.
+kehillah_rd_milestones_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_variable = kehillah_rd_honor_told }
+			kehillah_rd_count_value >= kehillah_rd_honor_at
+		}
+		set_variable = { name = kehillah_rd_honor_told value = yes }
+		trigger_event = { id = kehillah_sanhedrin_road.0001 days = 3 }
+	}
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_variable = kehillah_rd_seven_told }
+			kehillah_rd_seven_trigger = yes
+		}
+		set_variable = { name = kehillah_rd_seven_told value = yes }
+		trigger_event = { id = kehillah_sanhedrin_road.0020 days = 8 }
+	}
+}
+# In an option, scope: the seeker. It is written in his community's record, once.
+kehillah_rd_record_seven_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			primary_title ?= { NOT = { has_variable = kehillah_rec_seven } }
+		}
+		custom_tooltip = kehillah_rec_gain_seven_tt
+		hidden_effect = {
+			primary_title = { set_variable = { name = kehillah_rec_seven value = current_year } }
+			trigger_event = kehillah_record.0001
+		}
+	}
+}
+# In an event's immediate, scope: the seeker. Three of those behind him, the most
+# learned first: scope:kehillah_rd_first, _second and _third.
+kehillah_rd_save_three_effect = {
+	kehillah_rd_save_nth_effect = { N = 0 NAME = first }
+	kehillah_rd_save_nth_effect = { N = 1 NAME = second }
+	kehillah_rd_save_nth_effect = { N = 2 NAME = third }
+}
+kehillah_rd_save_nth_effect = {
+	ordered_in_list = {
+		variable = kehillah_rd_assents
+		limit = { kehillah_rd_rabbi_trigger = yes }
+		order_by = learning
+		position = $N$
+		check_range_bounds = no
+		save_scope_as = kehillah_rd_$NAME$
+	}
+}
+
+# ---------------------------------------------------------------------
+# Many at once: a vote, or a Gaon's ruling. The seeker is told the sum.
+# ---------------------------------------------------------------------
+# Needs scope:kehillah_rd_seeker.
+kehillah_rd_count_before_effect = {
+	save_scope_value_as = { name = kehillah_rd_before value = scope:kehillah_rd_seeker.kehillah_rd_count_value }
+}
+kehillah_rd_tell_sum_effect = {
+	save_scope_value_as = { name = kehillah_rd_in_all value = scope:kehillah_rd_seeker.kehillah_rd_count_value }
+	save_scope_value_as = {
+		name = kehillah_rd_new
+		value = {
+			value = scope:kehillah_rd_in_all
+			subtract = scope:kehillah_rd_before
+		}
+	}
+	if = {
+		limit = {
+			scope:kehillah_rd_new > 0
+			scope:kehillah_rd_seeker = { is_ai = no }
+		}
+		scope:kehillah_rd_seeker = {
+			send_interface_toast = {
+				type = event_toast_text_and_effect_good
+				title = kehillah_rd_sum_toast
+				left_icon = scope:kehillah_rd_seeker
+				custom_tooltip = kehillah_rd_sum_tt
+			}
+		}
+	}
+}
+# In kehillah_sitting_rule_effect, once the votes are cast. Whoever voted for it
+# gives his assent, carried or not: he has said it before them all.
+kehillah_rd_votes_effect = {
+	if = {
+		limit = {
+			kehillah_motion_is_trigger = { KIND = ordination }
+			NOT = { scope:kehillah_mo_outcome = flag:no_quorum }
+			scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+			scope:kehillah_motion.var:kehillah_mo_subject = { is_alive = yes }
+		}
+		scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_rd_seeker }
+		kehillah_rd_count_before_effect = yes
+		scope:activity = {
+			every_in_list = { variable = kehillah_voted_for kehillah_rd_give_assent_effect = yes }
+			every_in_list = { variable = kehillah_voted_against kehillah_rd_refuse_assent_effect = yes }
+		}
+		kehillah_rd_tell_sum_effect = yes
+	}
+}
+# Needs scope:kehillah_motion, the rite that a Gaon has ruled for. He gives his
+# assent himself, and so does the leader of each community that follows him.
+kehillah_rd_followers_effect = {
+	if = {
+		limit = {
+			kehillah_motion_is_trigger = { KIND = ordination }
+			scope:kehillah_motion = { has_variable = kehillah_mo_subject }
+			scope:kehillah_motion.var:kehillah_mo_subject = { is_alive = yes }
+		}
+		scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_rd_seeker }
+		kehillah_rd_count_before_effect = yes
+		scope:kehillah_rc_gaon ?= { kehillah_rd_give_assent_effect = yes }
+		scope:kehillah_motion = {
+			every_in_list = {
+				variable = kehillah_rc_followers
+				holder ?= { kehillah_rd_give_assent_effect = yes }
+			}
+			every_in_list = {
+				variable = kehillah_rc_refusers
+				holder ?= { kehillah_rd_refuse_assent_effect = yes }
+			}
+		}
+		kehillah_rd_tell_sum_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE OPPONENT. Scope: the seeker, saved as scope:kehillah_rd_seeker.
+# ---------------------------------------------------------------------
+# From three assents on: the most learned of those who refused.
+kehillah_rd_name_opponent_effect = {
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_rd_opponent }
+			NOT = { has_variable = kehillah_rd_quiet }
+			kehillah_rd_count_value >= kehillah_rd_honor_at
+		}
+		clear_saved_scope = kehillah_rd_opponent
+		ordered_in_list = {
+			variable = kehillah_rd_refused
+			limit = {
+				kehillah_rd_rabbi_trigger = yes
+				is_ai = yes
+			}
+			order_by = learning
+			position = 0
+			check_range_bounds = no
+			save_scope_as = kehillah_rd_opponent
+		}
+		if = {
+			limit = { exists = scope:kehillah_rd_opponent }
+			set_variable = { name = kehillah_rd_opponent value = scope:kehillah_rd_opponent }
+			set_variable = { name = kehillah_rd_letter_rest value = yes years = kehillah_rd_letter_years }
+			trigger_event = { id = kehillah_sanhedrin_road.0010 days = { 10 60 } }
+			debug_log = "KEHILLAH_ROAD: an opponent"
+		}
+	}
+}
+# He has been won over, or has died.
+kehillah_rd_opponent_falls_silent_effect = {
+	if = { limit = { has_variable = kehillah_rd_opponent } remove_variable = kehillah_rd_opponent }
+	if = { limit = { has_variable = kehillah_rd_letter_rest } remove_variable = kehillah_rd_letter_rest }
+	set_variable = { name = kehillah_rd_quiet value = yes years = kehillah_rd_quiet_years }
+	debug_log = "KEHILLAH_ROAD: the opponent falls silent"
+}
+kehillah_rd_opponent_yearly_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_rd_opponent
+			NOT = { var:kehillah_rd_opponent = { kehillah_rd_rabbi_trigger = yes } }
+		}
+		var:kehillah_rd_opponent = { save_scope_as = kehillah_rd_silenced }
+		kehillah_rd_opponent_falls_silent_effect = yes
+		send_interface_toast = {
+			type = event_toast_text_and_effect_good
+			title = kehillah_rd_silenced_toast
+			left_icon = scope:kehillah_rd_silenced
+			custom_tooltip = kehillah_rd_silenced_tt
+		}
+	}
+	if = {
+		limit = {
+			has_variable = kehillah_rd_opponent
+			NOT = { has_variable = kehillah_rd_letter_rest }
+			any_in_list = { variable = kehillah_rd_assents kehillah_rd_may_waver_trigger = yes }
+		}
+		set_variable = { name = kehillah_rd_letter_rest value = yes years = kehillah_rd_letter_years }
+		trigger_event = { id = kehillah_sanhedrin_road.0011 days = { 5 90 } }
+	}
+	kehillah_rd_name_opponent_effect = yes
+}
+# In kehillah_sanhedrin_road.0011's immediate. The two it is about.
+kehillah_rd_save_letter_effect = {
+	save_scope_as = kehillah_rd_seeker
+	var:kehillah_rd_opponent ?= { save_scope_as = kehillah_rd_opponent }
+	clear_saved_scope = kehillah_rd_waverer
+	ordered_in_list = {
+		variable = kehillah_rd_assents
+		limit = { kehillah_rd_may_waver_trigger = yes }
+		order_by = kehillah_rd_waver_value
+		position = 0
+		check_range_bounds = no
+		save_scope_as = kehillah_rd_waverer
+	}
+}
+# In an option.
+kehillah_rd_waverer_stays_effect = {
+	send_interface_toast = {
+		type = event_toast_text_and_effect_good
+		title = kehillah_rd_stays_toast
+		left_icon = scope:kehillah_rd_waverer
+		custom_tooltip = kehillah_rd_stays_tt
+	}
+}
+kehillah_rd_waverer_leaves_effect = {
+	send_interface_toast = {
+		type = event_toast_text_and_effect_bad
+		title = kehillah_rd_leaves_toast
+		left_icon = scope:kehillah_rd_waverer
+		custom_tooltip = kehillah_rd_leaves_tt
+		hidden_effect = { kehillah_rd_take_off_effect = { LIST = assents WHO = scope:kehillah_rd_waverer } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# ONCE A YEAR, for every player who has begun or could begin.
+# ---------------------------------------------------------------------
+kehillah_rd_yearly_effect = {
+	if = {
+		limit = { kehillah_rd_no_court_trigger = yes }
+		every_player = {
+			limit = {
+				is_ruler = yes
+				faith = faith:rabbinic_faith
+				OR = {
+					kehillah_rd_begun_trigger = yes
+					kehillah_rd_scholar_trigger = yes
+				}
+			}
+			save_scope_as = kehillah_rd_seeker
+			kehillah_rd_forget_lost_effect = yes
+			kehillah_rd_own_pupils_effect = yes
+			kehillah_rd_milestones_effect = yes
+			kehillah_rd_opponent_yearly_effect = yes
+		}
+	}
+}
+# Scope: the seeker, saved. Whoever has died, or speaks for nobody any more.
+kehillah_rd_forget_lost_effect = {
+	every_in_list = {
+		variable = kehillah_rd_assents
+		limit = { NOT = { kehillah_rd_rabbi_trigger = yes } }
+		add_to_temporary_list = kehillah_rd_gone
+	}
+	# The list outlives this effect: one player's names must not touch the next's.
+	every_in_list = {
+		list = kehillah_rd_gone
+		save_scope_as = kehillah_rd_lost
+		scope:kehillah_rd_seeker = {
+			if = {
+				limit = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_lost } }
+				kehillah_rd_take_off_effect = { LIST = assents WHO = scope:kehillah_rd_lost }
+				if = {
+					limit = { scope:kehillah_rd_lost = { is_alive = yes } }
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_rd_lost_toast
+						left_icon = scope:kehillah_rd_lost
+						custom_tooltip = kehillah_rd_lost_left_tt
+					}
+				}
+				else = {
+					send_interface_toast = {
+						type = event_toast_text_and_effect_bad
+						title = kehillah_rd_lost_toast
+						left_icon = scope:kehillah_rd_lost
+						custom_tooltip = kehillah_rd_lost_died_tt
+					}
+				}
+			}
+		}
+	}
+	every_in_list = {
+		variable = kehillah_rd_refused
+		limit = { is_alive = no }
+		add_to_temporary_list = kehillah_rd_gone_refusers
+	}
+	every_in_list = {
+		list = kehillah_rd_gone_refusers
+		save_scope_as = kehillah_rd_lost
+		scope:kehillah_rd_seeker = { kehillah_rd_take_off_effect = { LIST = refused WHO = scope:kehillah_rd_lost } }
+	}
+}
+# A man he ordained, who leads a community now, need not be asked.
+kehillah_rd_own_pupils_effect = {
+	if = {
+		limit = { kehillah_rd_may_seek_trigger = yes }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					var:kehillah_ordained_by ?= scope:kehillah_rd_seeker
+					kehillah_rd_rabbi_trigger = yes
+					save_temporary_scope_as = kehillah_rd_pupil_here
+					scope:kehillah_rd_seeker = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_pupil_here } } }
+				}
+			}
+			holder = {
+				save_scope_as = kehillah_rd_pupil
+				kehillah_rd_give_assent_effect = yes
+			}
+			scope:kehillah_rd_seeker = {
+				send_interface_toast = {
+					type = event_toast_text_and_effect_good
+					title = kehillah_rd_pupil_toast
+					left_icon = scope:kehillah_rd_pupil
+					custom_tooltip = kehillah_rd_pupil_tt
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# IT OUTLIVES HIM. on_death leaves his supporters' names on his title; whoever
+# gains it takes them up (kehillah_sanhedrin_road_on_actions.txt).
+# ---------------------------------------------------------------------
+# Scope: the dying seeker, still alive.
+kehillah_rd_leave_effect = {
+	primary_title = {
+		save_scope_as = kehillah_rd_title
+		clear_variable_list = kehillah_rd_left
+	}
+	every_in_list = {
+		variable = kehillah_rd_assents
+		limit = { is_alive = yes }
+		save_scope_as = kehillah_rd_carried
+		scope:kehillah_rd_title = { add_to_variable_list = { name = kehillah_rd_left target = scope:kehillah_rd_carried years = 1 } }
+	}
+	if = {
+		limit = {
+			has_variable = kehillah_rd_opponent
+			var:kehillah_rd_opponent = { is_alive = yes }
+		}
+		var:kehillah_rd_opponent = { save_scope_as = kehillah_rd_carried }
+		scope:kehillah_rd_title = { set_variable = { name = kehillah_rd_left_opponent value = scope:kehillah_rd_carried years = 1 } }
+	}
+	debug_log = "KEHILLAH_ROAD: the assents are left to a successor"
+}
+# Scope: the new holder; scope:title, and scope:previous_holder if there was one.
+# Whoever thinks ill of him must be asked again.
+kehillah_rd_inherit_effect = {
+	save_scope_as = kehillah_rd_seeker
+	scope:previous_holder ?= { save_scope_as = kehillah_rd_forebear }
+	clear_variable_list = kehillah_rd_kept
+	clear_variable_list = kehillah_rd_fell
+	scope:title = {
+		every_in_list = {
+			variable = kehillah_rd_left
+			add_to_temporary_list = kehillah_rd_passing
+		}
+	}
+	every_in_list = {
+		list = kehillah_rd_passing
+		save_scope_as = kehillah_rd_carried
+		if = {
+			limit = {
+				scope:title = { is_target_in_variable_list = { name = kehillah_rd_left target = scope:kehillah_rd_carried } }
+				NOT = { this = scope:kehillah_rd_seeker }
+				kehillah_rd_rabbi_trigger = yes
+			}
+			if = {
+				limit = { opinion = { target = scope:kehillah_rd_seeker value >= 0 } }
+				scope:kehillah_rd_seeker = {
+					if = {
+						limit = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_carried } } }
+						add_to_variable_list = { name = kehillah_rd_assents target = scope:kehillah_rd_carried }
+					}
+					add_to_variable_list = { name = kehillah_rd_kept target = scope:kehillah_rd_carried years = 1 }
+				}
+			}
+			else = { scope:kehillah_rd_seeker = { add_to_variable_list = { name = kehillah_rd_fell target = scope:kehillah_rd_carried years = 1 } } }
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_rd_opponent }
+			scope:title = { has_variable = kehillah_rd_left_opponent }
+			NOT = { scope:title.var:kehillah_rd_left_opponent = this }
+		}
+		set_variable = { name = kehillah_rd_opponent value = scope:title.var:kehillah_rd_left_opponent }
+		set_variable = { name = kehillah_rd_letter_rest value = yes years = kehillah_rd_letter_years }
+	}
+	scope:title = {
+		clear_variable_list = kehillah_rd_left
+		if = { limit = { has_variable = kehillah_rd_left_opponent } remove_variable = kehillah_rd_left_opponent }
+	}
+	# The player is known a few days on.
+	trigger_event = { id = kehillah_sanhedrin_road.0030 days = 5 }
+	debug_log = "KEHILLAH_ROAD: a successor takes up the assents"
+}
+
+# ---------------------------------------------------------------------
+# THE COURT SITS. Scope: the founder, once he is its Nasi. Those who gave him
+# their assent are its first College, wherever they live.
+# ---------------------------------------------------------------------
+kehillah_rd_first_college_effect = {
+	every_in_list = {
+		variable = kehillah_rd_assents
+		limit = { kehillah_sanhedrin_seat_fit_trigger = yes }
+		add_to_temporary_list = kehillah_rd_called
+	}
+	every_in_list = {
+		list = kehillah_rd_called
+		limit = { kehillah_sanhedrin_seat_fit_trigger = yes }
+		clear_saved_scope = kehillah_new_seat
+		kehillah_sanhedrin_grant_seat_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_new_seat
+				NOT = { kehillah_sanhedrin_in_nasi_range_trigger = yes }
+			}
+			scope:kehillah_new_seat = { set_variable = kehillah_sanhedrin_from_afar }
+		}
+		debug_log = "KEHILLAH_ROAD: one of the first College is seated"
+	}
+	kehillah_rd_arrive_effect = yes
+}
+# He is where he was going.
+kehillah_rd_arrive_effect = {
+	clear_variable_list = kehillah_rd_assents
+	clear_variable_list = kehillah_rd_refused
+	clear_variable_list = kehillah_rd_kept
+	clear_variable_list = kehillah_rd_fell
+	if = { limit = { has_variable = kehillah_rd_opponent } remove_variable = kehillah_rd_opponent }
+	if = { limit = { has_variable = kehillah_rd_letter_rest } remove_variable = kehillah_rd_letter_rest }
+	if = { limit = { has_variable = kehillah_rd_quiet } remove_variable = kehillah_rd_quiet }
+}
+
+# ---------------------------------------------------------------------
+# What the decision's window shows. Scope: whoever looks at it.
+# ---------------------------------------------------------------------
+kehillah_rd_names_tt_effect = {
+	if = {
+		limit = { kehillah_rd_begun_trigger = yes }
+		custom_tooltip = kehillah_rd_names_header
+		every_in_list = {
+			variable = kehillah_rd_assents
+			limit = { kehillah_rd_rabbi_trigger = yes }
+			save_scope_as = kehillah_rd_named
+			custom_tooltip = kehillah_rd_name
+		}
+	}
+	else = { custom_tooltip = kehillah_rd_nobody_yet_tt }
+	if = {
+		limit = {
+			kehillah_rd_count_value >= kehillah_rd_honor_at
+			NOT = { kehillah_rd_one_in_the_land_trigger = yes }
+		}
+		custom_tooltip = kehillah_rd_towns_header
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				title_capital_county ?= { kehillah_county_in_the_land_trigger = yes }
+			}
+			save_scope_as = kehillah_rd_town
+			custom_tooltip = kehillah_rd_town_name
+		}
+	}
+}
+# In .0030's option.
+kehillah_rd_inherited_tt_effect = {
+	if = {
+		limit = { any_in_list = { variable = kehillah_rd_kept always = yes } }
+		custom_tooltip = kehillah_rd_kept_header
+		every_in_list = {
+			variable = kehillah_rd_kept
+			save_scope_as = kehillah_rd_named
+			custom_tooltip = kehillah_rd_name
+		}
+	}
+	if = {
+		limit = { any_in_list = { variable = kehillah_rd_fell always = yes } }
+		custom_tooltip = kehillah_rd_fell_header
+		every_in_list = {
+			variable = kehillah_rd_fell
+			save_scope_as = kehillah_rd_named
+			custom_tooltip = kehillah_rd_name
+		}
+	}
+}

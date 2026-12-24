@@ -11,7 +11,8 @@
 #   kehillah_mo_kind         flag: belief, practice, ban, book, ordination
 #   kehillah_mo_action       flag: core, permit, forbid, lift (belief);
 #                            receive, withdraw (book)
-#   kehillah_mo_subject      tenet, doctrine, person, or book
+#   kehillah_mo_subject      tenet, doctrine, person, book, or whoever would
+#                            be ordained first
 #   kehillah_mo_drop         the tenet or doctrine that gives way
 #   kehillah_mo_rite         whose question it is
 #   kehillah_mo_by           who put it
@@ -124,6 +125,10 @@ kehillah_matter_of_open_trigger = {
 		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:book }
 		scope:kehillah_mt_rite = { kehillah_canon_may_rule_trigger = { WORK = var:kehillah_mt_subject_$N$ } }
 	}
+	trigger_else_if = {
+		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:ordination }
+		scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { kehillah_rd_question_open_trigger = { RITE = scope:kehillah_mt_rite } }
+	}
 	trigger_else = { always = no }
 }
 kehillah_any_matter_open_trigger = {
@@ -141,6 +146,7 @@ kehillah_can_raise_question_trigger = {
 		kehillah_synod_has_law_motion_trigger = yes
 		kehillah_synod_can_propose_herem_person_trigger = yes
 		kehillah_canon_has_question_trigger = yes
+		kehillah_rd_may_put_trigger = yes
 	}
 }
 kehillah_has_question_to_put_trigger = {
@@ -251,6 +257,11 @@ kehillah_motion_rite_can_take_trigger = {
 		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:practice }
 		NOT = { rite_has_doctrine = scope:kehillah_motion.var:kehillah_mo_subject }
 		rite_can_choose_doctrine = scope:kehillah_motion.var:kehillah_mo_subject
+	}
+	trigger_else_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:ordination }
+		kehillah_rd_no_court_trigger = yes
+		scope:kehillah_motion.var:kehillah_mo_subject = { is_alive = yes }
 	}
 	trigger_else_if = {
 		limit = { scope:kehillah_motion.var:kehillah_mo_action ?= flag:receive }

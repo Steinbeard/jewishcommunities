@@ -1,0 +1,104 @@
+﻿# =====================================================================
+# SEEK ASSENT, for the renewal of ordination (spec 9.1). To the player it is
+# the same Seek Assent as a Gaon's (kehillah_assent_interactions.txt): at most
+# one of the two shows on anybody, and a contested ruling comes first.
+# =====================================================================
+kehillah_seek_ordination_assent_interaction = {
+	icon = scroll_scales
+	category = interaction_category_religion
+	common_interaction = yes
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_seek_ordination_assent_interaction_desc
+	notification_text = kehillah_seek_ordination_assent_interaction_notification
+	ai_min_reply_days = 3
+	ai_max_reply_days = 9
+
+	is_shown = {
+		scope:actor = {
+			kehillah_rd_may_ask_trigger = { WHO = scope:recipient }
+			NOT = { kehillah_seeks_assent_of_trigger = { WHO = scope:recipient } }
+		}
+	}
+	is_valid_showing_failures_only = {
+		scope:actor = { is_imprisoned = no }
+	}
+	# One letter a year: whom to write to is the question.
+	cooldown = { years = 1 }
+	cooldown_against_recipient = { years = 3 }
+
+	should_use_extra_icon = { scope:recipient = { is_ai = yes } scope:actor = { has_usable_hook = scope:recipient } }
+	extra_icon = "gfx/interface/icons/character_interactions/hook_icon.dds"
+
+	send_option = {
+		flag = persuade
+		starts_enabled = { always = yes }
+		localization = kehillah_seek_assent_persuade
+	}
+	send_option = {
+		is_shown = { scope:recipient = { is_ai = yes } }
+		is_valid = { scope:actor = { has_usable_hook = scope:recipient } }
+		flag = hook
+		localization = SCHEME_HOOK
+	}
+	send_options_exclusive = yes
+
+	auto_accept = {
+		custom_description = {
+			text = "spending_hook"
+			subject = scope:actor
+			object = scope:recipient
+			scope:hook = yes
+		}
+	}
+	ai_accept = {
+		base = 0
+		modifier = { add = kehillah_rd_novelty desc = KEHILLAH_RD_NOVELTY }
+		modifier = { add = scope:actor.kehillah_assent_persuade_value desc = KEHILLAH_ASSENT_PERSUADE }
+		modifier = { NOT = { kehillah_rd_opinion_value = 0 } add = kehillah_rd_opinion_value desc = AI_OPINION_REASON }
+		modifier = { kehillah_rd_favors_trigger = yes add = kehillah_rd_tenet desc = KEHILLAH_RD_TENETS_FOR }
+		modifier = {
+			kehillah_rd_opposes_trigger = yes
+			add = { value = kehillah_rd_tenet multiply = -1 }
+			desc = KEHILLAH_RD_TENETS_AGAINST
+		}
+		modifier = { has_relation_friend = scope:actor add = kehillah_rd_relation desc = KEHILLAH_RD_FRIEND }
+		modifier = {
+			has_relation_rival = scope:actor
+			add = { value = kehillah_rd_relation multiply = -1 }
+			desc = KEHILLAH_RD_RIVAL
+		}
+		modifier = { has_relation_kehillah_rebbe = scope:actor add = kehillah_rd_pupil desc = KEHILLAH_RD_TEACHER }
+		modifier = {
+			kehillah_sheelah_follows_leader_trigger = { LEADER = scope:actor }
+			add = kehillah_rd_follows
+			desc = KEHILLAH_RD_FOLLOWS
+		}
+		modifier = { NOT = { kehillah_rd_company_value = 0 } add = kehillah_rd_company_value desc = KEHILLAH_RD_COMPANY }
+		modifier = { NOT = { kehillah_rd_gap_value = 0 } add = kehillah_rd_gap_value desc = KEHILLAH_RD_GAP }
+		modifier = {
+			scope:actor.var:kehillah_rd_opponent ?= this
+			add = kehillah_rd_opponent_stands
+			desc = KEHILLAH_RD_OPPONENT
+		}
+	}
+
+	on_accept = {
+		scope:actor = {
+			if = {
+				limit = { scope:hook ?= yes }
+				use_hook = scope:recipient
+			}
+		}
+		custom_tooltip = kehillah_seek_ordination_assent_accepted_tt
+		show_as_tooltip = { scope:actor = { add_prestige = medium_prestige_gain } }
+		hidden_effect = { scope:actor = { trigger_event = kehillah_sanhedrin_road.0003 } }
+	}
+	on_decline = {
+		custom_tooltip = kehillah_seek_ordination_assent_declined_tt
+		hidden_effect = { scope:actor = { trigger_event = kehillah_sanhedrin_road.0004 } }
+	}
+
+	# AI leaders do not walk this road yet.
+	ai_will_do = { base = 0 }
+}

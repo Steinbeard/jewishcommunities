@@ -1,0 +1,169 @@
+﻿# =====================================================================
+# THE ROAD TO THE SANHEDRIN (docs/spec/2026-12-24-synods-gaonic-rulings-
+# and-the-sanhedrin.md, section 9). A scholar seeks the assent of seven
+# rabbis that ordination may be given again, beginning with him.
+#
+# On the seeker, a character:
+#   kehillah_rd_assents       list: the rabbis who gave him their assent
+#   kehillah_rd_refused       list: those who said no
+#   kehillah_rd_opponent      the one of them who writes against him
+#   kehillah_rd_letter_rest   until the opponent's next letter (timed)
+#   kehillah_rd_quiet         nobody takes a silenced opponent's place yet
+#                             (timed)
+#   kehillah_rd_honor_told, kehillah_rd_seven_told
+# On his primary title, for a year after he dies, for whoever succeeds him:
+#   kehillah_rd_left          list: those who had given their assent
+#   kehillah_rd_left_opponent
+# On a community's title:
+#   kehillah_rec_seven        the year in which seven stood behind its leader
+# On anyone ordained at a community:
+#   kehillah_ordained_by      its leader at the time
+#
+# Numbers and the reasons behind an answer are in
+# common/script_values/kehillah_sanhedrin_road_values.txt.
+# =====================================================================
+
+kehillah_rd_no_court_trigger = {
+	NOT = { exists = global_var:kehillah_sanhedrin_seat }
+}
+# Scope: a character. Step one: a scholar whom others would hear on this.
+kehillah_rd_scholar_trigger = {
+	kehillah_masters_all_rabbinic_tracks_trigger = yes
+	kehillah_sanhedrin_tenet_gate_trigger = yes
+}
+# Scope: a character. He may ask for assent. Players only, for now.
+kehillah_rd_may_seek_trigger = {
+	is_alive = yes
+	is_ai = no
+	is_ruler = yes
+	is_adult = yes
+	faith = faith:rabbinic_faith
+	kehillah_rd_no_court_trigger = yes
+	kehillah_rd_scholar_trigger = yes
+}
+
+# Scope: a character. His assent counts: a rabbi of Rabbinic Judaism who leads
+# a community or rules land. The same men may sit in the College
+# (kehillah_sanhedrin_seat_fit_trigger).
+kehillah_rd_rabbi_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_incapable = no
+	is_ruler = yes
+	OR = {
+		AND = {
+			government_has_flag = government_is_kehillah
+			primary_title ?= { is_kehillah_title_trigger = yes }
+		}
+		is_landed = yes
+	}
+	faith = faith:rabbinic_faith
+	has_trait = kehillah_rabbi_trait
+	NOT = { kehillah_cherem_in_full_trigger = yes }
+}
+
+# Scope: a character. He has begun: somebody has given him his assent, or he
+# took over from one who had begun.
+kehillah_rd_begun_trigger = {
+	any_in_list = { variable = kehillah_rd_assents always = yes }
+}
+# Scope: the seeker. WHO is a saved scope or a variable, never this or prev.
+kehillah_rd_has_assent_of_trigger = {
+	is_target_in_variable_list = { name = kehillah_rd_assents target = $WHO$ }
+}
+kehillah_rd_may_ask_trigger = {
+	kehillah_rd_may_seek_trigger = yes
+	NOT = { this = $WHO$ }
+	NOT = { kehillah_rd_has_assent_of_trigger = { WHO = $WHO$ } }
+	$WHO$ = { kehillah_rd_rabbi_trigger = yes }
+}
+
+# Scope: one who gave his assent; needs scope:kehillah_rd_seeker. An opponent's
+# letters may move him: not a player, and not a man the seeker ordained.
+kehillah_rd_may_waver_trigger = {
+	kehillah_rd_rabbi_trigger = yes
+	is_ai = yes
+	NOT = { var:kehillah_ordained_by ?= scope:kehillah_rd_seeker }
+}
+
+# ---------------------------------------------------------------------
+# What the decision asks for. Scope: the seeker.
+# ---------------------------------------------------------------------
+kehillah_rd_seven_trigger = {
+	kehillah_rd_count_value >= kehillah_rd_needed
+}
+kehillah_rd_two_rites_trigger = {
+	save_temporary_scope_as = kehillah_rd_here
+	any_in_list = {
+		variable = kehillah_rd_assents
+		kehillah_rd_rabbi_trigger = yes
+		exists = rite
+		save_temporary_scope_as = kehillah_rd_one
+		scope:kehillah_rd_here = {
+			any_in_list = {
+				variable = kehillah_rd_assents
+				kehillah_rd_rabbi_trigger = yes
+				exists = rite
+				NOT = { rite = scope:kehillah_rd_one.rite }
+			}
+		}
+	}
+}
+kehillah_rd_one_in_the_land_trigger = {
+	any_in_list = {
+		variable = kehillah_rd_assents
+		kehillah_rd_rabbi_trigger = yes
+		kehillah_community_in_the_land_trigger = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# Put to a whole rite: the matter "Renew the ordination".
+# ---------------------------------------------------------------------
+# Scope: a character. He may put it, and it does not wait already.
+kehillah_rd_may_put_trigger = {
+	kehillah_rd_may_seek_trigger = yes
+	exists = rite
+	save_temporary_scope_as = kehillah_rd_me
+	rite = { NOT = { kehillah_rite_has_this_matter_trigger = { KIND = ordination SUBJECT = scope:kehillah_rd_me } } }
+}
+# Scope: whoever would be ordained first. Is it still a question for RITE?
+kehillah_rd_question_open_trigger = {
+	kehillah_rd_may_seek_trigger = yes
+	rite ?= $RITE$
+}
+
+# Scope: a character. What his own tenets say to it, or his rite's.
+kehillah_rd_favors_trigger = {
+	kehillah_sanhedrin_tenet_gate_trigger = yes
+}
+# Heaven will restore the court, and no vote will.
+kehillah_rd_opposes_trigger = {
+	kehillah_sanhedrin_tenet_gate_trigger = no
+	kehillah_kohen_gadol_tenet_gate_trigger = yes
+}
+# As above, for a motion. Needs scope:kehillah_motion.
+kehillah_motion_favors_ordination_trigger = {
+	kehillah_motion_is_trigger = { KIND = ordination }
+	kehillah_rd_favors_trigger = yes
+}
+kehillah_motion_opposes_ordination_trigger = {
+	kehillah_motion_is_trigger = { KIND = ordination }
+	kehillah_rd_opposes_trigger = yes
+}
+
+# ---------------------------------------------------------------------
+# The Land.
+# ---------------------------------------------------------------------
+# Scope: a community's title. It lies in the Land, and its leader is old or
+# ailing: there will soon be a seat to stand for.
+kehillah_rd_seat_opens_trigger = {
+	title_capital_county ?= { kehillah_county_in_the_land_trigger = yes }
+	holder ?= {
+		OR = {
+			age >= kehillah_rd_old_leader
+			has_trait = ill
+			has_trait = infirm
+		}
+	}
+}

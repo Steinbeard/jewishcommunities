@@ -1,0 +1,203 @@
+﻿# =====================================================================
+# THE ROAD TO THE SANHEDRIN (section 9 of the spec). Effects:
+# common/scripted_effects/kehillah_sanhedrin_road_effects.txt.
+#   .0001  three rabbis have given their assent
+#   .0003, .0004  hidden: Seek Assent, given and refused
+#   .0010  one who refused writes against him
+#   .0011  he has written again, and a supporter wavers
+#   .0020  seven have given their assent
+#   .0030  what his predecessor left him
+# =====================================================================
+namespace = kehillah_sanhedrin_road
+
+kehillah_sanhedrin_road.0001 = {
+	type = character_event
+	title = kehillah_sanhedrin_road.0001.t
+	desc = kehillah_sanhedrin_road.0001.desc
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rd_first animation = personality_honorable }
+	lower_center_portrait = scope:kehillah_rd_second
+	lower_right_portrait = scope:kehillah_rd_third
+	trigger = {
+		kehillah_rd_no_court_trigger = yes
+		kehillah_rd_count_value >= kehillah_rd_honor_at
+	}
+	immediate = { kehillah_rd_save_three_effect = yes }
+	option = {
+		name = kehillah_sanhedrin_road.0001.a
+		add_character_modifier = { modifier = kehillah_rd_honor_modifier }
+	}
+}
+
+kehillah_sanhedrin_road.0003 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:recipient }
+	immediate = {
+		save_scope_as = kehillah_rd_seeker
+		scope:recipient = { kehillah_rd_give_assent_effect = yes }
+	}
+}
+kehillah_sanhedrin_road.0004 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:recipient }
+	immediate = {
+		save_scope_as = kehillah_rd_seeker
+		scope:recipient = { kehillah_rd_refuse_assent_effect = yes }
+	}
+}
+
+kehillah_sanhedrin_road.0010 = {
+	type = character_event
+	title = kehillah_sanhedrin_road.0010.t
+	desc = kehillah_sanhedrin_road.0010.desc
+	theme = learning
+	left_portrait = { character = root animation = stress }
+	right_portrait = { character = scope:kehillah_rd_opponent animation = disapproval }
+	trigger = {
+		kehillah_rd_no_court_trigger = yes
+		exists = var:kehillah_rd_opponent
+		var:kehillah_rd_opponent = { is_alive = yes }
+	}
+	immediate = { var:kehillah_rd_opponent = { save_scope_as = kehillah_rd_opponent } }
+	option = {
+		name = kehillah_sanhedrin_road.0010.a
+		add_prestige = minor_prestige_loss
+		scope:kehillah_rd_opponent = { add_opinion = { target = root modifier = respect_opinion opinion = 25 } }
+		custom_tooltip = kehillah_rd_opponent_tt
+	}
+	option = {
+		name = kehillah_sanhedrin_road.0010.b
+		add_prestige = medium_prestige_gain
+		scope:kehillah_rd_opponent = { add_opinion = { target = root modifier = insulted_opinion opinion = -15 } }
+		custom_tooltip = kehillah_rd_opponent_tt
+	}
+}
+
+kehillah_sanhedrin_road.0011 = {
+	type = character_event
+	title = kehillah_sanhedrin_road.0011.t
+	desc = kehillah_sanhedrin_road.0011.desc
+	theme = learning
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_rd_opponent animation = debating }
+	lower_right_portrait = scope:kehillah_rd_waverer
+	trigger = {
+		kehillah_rd_no_court_trigger = yes
+		save_temporary_scope_as = kehillah_rd_seeker
+		exists = var:kehillah_rd_opponent
+		var:kehillah_rd_opponent = { is_alive = yes }
+		any_in_list = { variable = kehillah_rd_assents kehillah_rd_may_waver_trigger = yes }
+	}
+	immediate = { kehillah_rd_save_letter_effect = yes }
+
+	# Before everybody.
+	option = {
+		name = kehillah_sanhedrin_road.0011.a
+		duel = {
+			skill = learning
+			target = scope:kehillah_rd_opponent
+			50 = {
+				desc = kehillah_rd_answer_won
+				compare_modifier = { value = scope:duel_value multiplier = 3 }
+				min = 5
+				kehillah_rd_waverer_stays_effect = yes
+			}
+			50 = {
+				desc = kehillah_rd_answer_lost
+				compare_modifier = { value = scope:duel_value multiplier = -3 }
+				min = 5
+				kehillah_rd_waverer_leaves_effect = yes
+			}
+		}
+	}
+	# Between the two of them.
+	option = {
+		name = kehillah_sanhedrin_road.0011.b
+		duel = {
+			skill = diplomacy
+			target = scope:kehillah_rd_waverer
+			50 = {
+				desc = kehillah_rd_answer_won
+				compare_modifier = { value = scope:duel_value multiplier = 3 }
+				opinion_modifier = { who = scope:kehillah_rd_waverer opinion_target = root multiplier = 0.25 }
+				min = 5
+				kehillah_rd_waverer_stays_effect = yes
+			}
+			50 = {
+				desc = kehillah_rd_answer_lost
+				compare_modifier = { value = scope:duel_value multiplier = -3 }
+				min = 5
+				kehillah_rd_waverer_leaves_effect = yes
+			}
+		}
+	}
+	option = {
+		name = kehillah_sanhedrin_road.0011.c
+		trigger = { has_usable_hook = scope:kehillah_rd_waverer }
+		use_hook = scope:kehillah_rd_waverer
+		kehillah_rd_waverer_stays_effect = yes
+	}
+	option = {
+		name = kehillah_sanhedrin_road.0011.d
+		kehillah_rd_waverer_leaves_effect = yes
+	}
+}
+
+kehillah_sanhedrin_road.0020 = {
+	type = character_event
+	title = kehillah_sanhedrin_road.0020.t
+	desc = {
+		desc = kehillah_sanhedrin_road.0020.desc
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_holds_county_in_the_land_trigger = yes } desc = kehillah_sanhedrin_road.0020.desc.land }
+			desc = kehillah_sanhedrin_road.0020.desc.abroad
+		}
+	}
+	theme = faith
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = { character = scope:kehillah_rd_first animation = personality_rational }
+	lower_center_portrait = scope:kehillah_rd_second
+	lower_right_portrait = scope:kehillah_rd_third
+	trigger = {
+		kehillah_rd_no_court_trigger = yes
+		kehillah_rd_seven_trigger = yes
+	}
+	immediate = { kehillah_rd_save_three_effect = yes }
+	option = {
+		name = kehillah_sanhedrin_road.0020.a
+		add_prestige = major_prestige_gain
+		add_piety = major_piety_gain
+		kehillah_rd_record_seven_effect = yes
+	}
+}
+
+kehillah_sanhedrin_road.0030 = {
+	type = character_event
+	title = kehillah_sanhedrin_road.0030.t
+	desc = {
+		desc = kehillah_sanhedrin_road.0030.desc
+		first_valid = {
+			triggered_desc = { trigger = { any_in_list = { variable = kehillah_rd_fell always = yes } } desc = kehillah_sanhedrin_road.0030.desc.fell }
+			desc = kehillah_sanhedrin_road.0030.desc.kept
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = reading }
+	right_portrait = scope:kehillah_rd_forebear
+	trigger = {
+		is_ai = no
+		exists = scope:kehillah_rd_forebear
+		kehillah_rd_no_court_trigger = yes
+		OR = {
+			any_in_list = { variable = kehillah_rd_kept always = yes }
+			any_in_list = { variable = kehillah_rd_fell always = yes }
+		}
+	}
+	option = {
+		name = kehillah_sanhedrin_road.0030.a
+		kehillah_rd_inherited_tt_effect = yes
+	}
+}

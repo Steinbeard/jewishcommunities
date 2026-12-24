@@ -1,0 +1,88 @@
+﻿# =====================================================================
+# THE ROAD TO THE SANHEDRIN: every number (section 9 of the spec). What the
+# variables mean is at the top of
+# common/scripted_triggers/kehillah_sanhedrin_road_triggers.txt.
+# =====================================================================
+kehillah_rd_needed = 7
+kehillah_rd_honor_at = 3
+# How far it breaks with received practice, as a motion.
+kehillah_rd_weight = 40
+# The opponent.
+kehillah_rd_letter_years = 2
+kehillah_rd_quiet_years = 8
+# A leader in the Land old enough that his seat will soon be open.
+kehillah_rd_old_leader = 60
+
+# Scope: a seeker. The rabbis behind him who could sit in the College today.
+kehillah_rd_count_value = {
+	value = 0
+	every_in_list = {
+		variable = kehillah_rd_assents
+		limit = { kehillah_rd_rabbi_trigger = yes }
+		add = 1
+	}
+}
+
+# ---------------------------------------------------------------------
+# Why a rabbi gives his assent, or does not. Scope: the rabbi; scope:actor
+# asks. Above nothing, he gives it.
+# ---------------------------------------------------------------------
+# Nobody has been ordained so for centuries.
+kehillah_rd_novelty = -60
+kehillah_rd_tenet = 25
+kehillah_rd_relation = 40
+kehillah_rd_follows = 30
+kehillah_rd_pupil = 30
+kehillah_rd_opponent_stands = -30
+
+kehillah_rd_opinion_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:actor }
+		add = "opinion(scope:actor)"
+	}
+	min = -40
+	max = 40
+}
+# Others have agreed already.
+kehillah_rd_company_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:actor }
+		add = {
+			value = scope:actor.kehillah_rd_count_value
+			multiply = 5
+		}
+	}
+	max = 30
+}
+# He is the more learned of the two, and does not see why it should not be him.
+kehillah_rd_gap_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:actor learning > scope:actor.learning }
+		add = {
+			value = scope:actor.learning
+			subtract = learning
+			multiply = 2
+		}
+	}
+	min = -30
+}
+
+# Scope: one who gave his assent; needs scope:kehillah_rd_seeker. The greatest
+# is the first to waver.
+kehillah_rd_waver_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kehillah_rd_seeker }
+		subtract = "opinion(scope:kehillah_rd_seeker)"
+	}
+}
+
+# Petition for Land. Scope: the petitioner.
+kehillah_rd_petition_favor = 30
+kehillah_rd_petition_value = {
+	value = kehillah_rd_count_value
+	multiply = 3
+}

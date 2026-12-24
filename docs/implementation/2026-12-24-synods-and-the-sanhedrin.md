@@ -1,7 +1,6 @@
 ﻿# Synods, the Gaon's rulings and the Sanhedrin: the build
 
-**Status:** BUILDING. Stages 1 to 5 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
-Stage 6 is not started. The spec is
+**Status:** BUILT, all six stages, and checked in source (2026-12-24). **Nothing here has been played yet.** The spec is
 [here](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md); this note says what the code does and where it departs.
 
 **Replaces** the build described in [Synod consolidation](../spec/2026-11-26-synod-consolidation.md) and the vote parts of
@@ -21,6 +20,8 @@ Stage 6 is not started. The spec is
 
 - **The Sanhedrin rules for every rite, and each rite answers.** A rite that refuses keeps its old way until it comes round. When every
   rite keeps one ruling, the Nasi has done what the court was restored for.
+- **The Sanhedrin has a road to it.** A scholar wins the assent of seven rabbis, by letter, by a vote or by a ruling. They stay with his
+  successor, an opponent writes against him, and they are the first College when the court sits.
 
 ## Stage 0: probes
 
@@ -32,7 +33,7 @@ Written in `events/kehillah_sitting_debug_events.txt`, **not run**. None of the 
 | Three lists fit | The same | open |
 | The landed stand-in hands over to an AI head | `event kehillah_sitting_debug.7`, wait a few weeks, search `debug.log` for `KEHILLAH_SITTING AI HANDOFF` | open |
 | Leaders in each rite in 867, 1066, 1178 | `event kehillah_sitting_debug.1` in each start | open |
-| Supporters pass to an heir | Belongs to stage 6 | open |
+| Supporters pass to an heir | `event kehillah_sanhedrin_road_debug.2`, then let the leader die; search `debug.log` for `KEHILLAH_ROAD` | open |
 | A sitting with the old Synod intent survives the update | Load a save made during one | open |
 
 If the panel fails, the sides are still named in the event text and the roll call.
@@ -173,6 +174,53 @@ the Nasi's own rite does. The Sanhedrin can be called for any of these, and the 
 
 **Fixed on the way.** An author whose book several rites receive gets one letter, not one from each.
 
+## Stage 6: the road to the Sanhedrin
+
+**Files:** `kehillah_sanhedrin_road_*` (triggers, values, effects, hooks, modifier, alert, events, probes, text) and
+`common/character_interactions/kehillah_road_interactions.txt`. The prefix is `kehillah_rd_`.
+
+**Where it is kept.** On the seeker: a list of those who assented, a list of those who refused, and his opponent. Only a rabbi who could sit
+in the College counts (`kehillah_rd_rabbi_trigger`, which the College's own test now uses). So a supporter who loses his community stops
+counting at once, and the yearly look takes him off with a notice.
+
+**Three ways to an assent:**
+
+- **Seek Assent,** once a year, and once in three years for the same man. A favor makes it certain. It carries the same name as a Gaon's
+  Seek Assent, and only one of the two shows on anybody.
+- **A question for the rite,** *Shall ordination be given again, beginning with me?* At a Synod, everyone who votes for it assents, even if it
+  fails. When a Gaon rules it, he and every community that follows assent. The rite itself doesn't change.
+- **His own pupils.** Whoever he ordained and now leads a community assents within the year. `kehillah_grant_semicha_effect` records who
+  ordained whom from now on, so nobody ordained before this update counts.
+
+**What a rabbi weighs** (`kehillah_sanhedrin_road_values.txt`); he agrees above 0:
+
+| Reason | Counts |
+|---|---|
+| Nobody has been ordained so for centuries | -60 |
+| The seeker's standing and skill, as in a Gaon's Seek Assent | `kehillah_assent_persuade_value` |
+| Opinion of him | -40 to +40 |
+| Holds Oral Torah or Religious Law / waits for Heaven to restore the court | +25 / -25 |
+| Friend / rival | +40 / -40 |
+| Follows his rulings; learned from him | +30 each |
+| Others have agreed | +5 each, up to +30 |
+| Is more learned than he is | -2 a point, down to -30 |
+| Is the opponent | -30 |
+
+**What it gives on the way.** Prestige for each. At three, a lasting honor. At seven, the largest reward and an entry in the Greatness record (100).
+
+**The opponent** is the most learned AI rabbi who refused, once three have assented. Every two years he writes to the supporter who likes the
+seeker least, and the seeker answers him in public, writes to the supporter, calls in a favor, or lets him go. A man the seeker ordained never
+wavers. When the opponent is won over or dies, nobody takes his place for eight years.
+
+**It outlives him.** `on_death` leaves the names on his primary title for a year, and whoever gains the title takes them up. Those who think
+ill of the successor fall away. An AI successor keeps them for whoever follows.
+
+**The decision** shows every step, with the count so far and the names. From three assents until one comes from the Land, it lists the communities there and who leads them.
+When the court sits, those who assented are seated first, wherever they live.
+
+**Reaching the Land.** Petition for Land appears once somebody has assented. Each assent adds 3 to its odds, and a favor adds 30 and is used up. The
+alert *A Seat in the Land* opens Weigh the Seat on a leader there who is sixty or ailing.
+
 ## Departures from the spec
 
 | Spec | Built | Why |
@@ -192,6 +240,10 @@ the Nasi's own rite does. The Sanhedrin can be called for any of these, and the 
 | A refuser's reasons can change either way | Those who follow leave only when the other Gaon speaks against it | Otherwise a ruling could unravel from ordinary changes of opinion |
 | The ruling leaves the record with a loss | It enters the record only when kept, and an overturned one takes a gathering off | It would otherwise be counted before anyone had accepted it |
 | Anyone who refuses stays a refuser | One who leaves the rite is dropped from the count | He is no longer asked |
+| An alert when a seat in the Land falls open | When a leader there is sixty, ill or infirm | A seat never stands empty in this mod, so there is no moment to announce |
+| One Seek Assent for both uses | Two definitions with one name | The reasons, the choices and the waiting times differ, and a ban has no place here |
+| Those who vote for it assent | Also when the vote fails, but not without a quorum | They have said it in public either way |
+| Nothing about the AI | AI leaders neither seek assent nor take either decision. They could restore the court before | An AI can't work toward seven assents yet, and this is the player's goal |
 
 ## For Daniel
 
@@ -208,6 +260,9 @@ The ten choices in the spec's section 13 are still open. These came up in the bu
 6. **A question of belief rarely reaches the last goal.** A rite that is full takes a new tenet only if it holds the one named to give way, so
    some rites can't be asked. A practice is the likeliest road.
 7. **How easily rites refuse** is a guess: `kehillah_hc_*` at the top of `kehillah_sanhedrin_rites_values.txt`.
+8. **No AI will restore the Sanhedrin any more.** If you want a world where it can happen without you, the AI needs a way to gather assent.
+9. **How fast seven assents come** is a guess too. One letter a year and a Synod now and then should take most of a life, or two.
+10. **A favor in the petition is always used** when your liege owes you one. There is no choice to keep it.
 
 ## What to play
 
@@ -265,7 +320,27 @@ may rule, and later each community's answer and score.
 36. **Put another rite's question of belief** when that rite is full: you are asked what gives way there, not in your own.
 37. **Lose the seat:** the ruling and its penalties go with the court.
 
+**The road to the Sanhedrin.** In Worms, 1066. `event kehillah_sanhedrin_road_debug.1` makes you the scholar, and `.5` logs who stands behind you and
+what each rabbi would weigh.
+
+38. **The decision** Restore the Sanhedrin shows each step, with a count of 0.
+39. **Seek Assent** from another rabbi: the reasons add up, and an accepted letter raises the count. On a leader who refuses your ruling, only the
+    other Seek Assent shows.
+40. **At a Synod** pick *Whether ordination may be given again, beginning with me*. Those who voted for it are in the decision's list, and one notice gives the sum.
+41. **At three** (`.2`): the event with three portraits, the honor, and the communities of the Land named in the decision.
+42. **The opponent:** `.3`, then `.4`: his letter comes within two months. Then `.4` again: a supporter wavers. Try all four answers.
+43. **Your pupil:** `.7`. A notice says that he stands behind you.
+44. **Die** with some assents. The event names who stayed and who must be asked again, and the decision's count agrees.
+45. **The alert** *A Seat in the Land*, with three assents and an old leader in the Land. A click opens Weigh the Seat.
+46. **Petition for Land** as a leader in the Land: hidden before the first assent, then its odds name the assents and the favor.
+47. **At seven** (`.2` until then, and `.6` for one from the Land): the event, and the record's entry, once.
+48. **Restore it.** The seven are in the College, those from afar too.
+
 ## Checks
+
+- Stage 6, xTiger against the commit before it: no new report. A fault planted in each of its nine script files was caught, so all are read. No test fails that didn't before stage 1. `test_kehillah_sanhedrin_road.py` is new.
+- **In the engine:** another session's debug game on 2026-12-24 at 17:20 loaded stages 1 to 5. Its `error.log` has no script error in their files,
+  only notices about variables and probes that nothing calls. That shows that they parse, and nothing more. Stage 6 has not been loaded.
 
 - Stage 5, xTiger against the last run of stage 4: no new report. No test fails that didn't before stage 1. `test_kehillah_sanhedrin_rites.py` is new.
 

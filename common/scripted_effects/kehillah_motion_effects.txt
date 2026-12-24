@@ -70,7 +70,8 @@ kehillah_motion_put_effect = {
 
 # Any scope, with the carrier saved as scope:kehillah_motion. Saves what the
 # motion is about under names the text can use; scope:kehillah_mo_what is
-# core, permit, forbid, lift, practice, receive, withdraw or ban. A book is
+# core, permit, forbid, lift, practice, receive, withdraw, ordination or ban.
+# Whoever would be ordained first is scope:kehillah_mo_seeker. A book is
 # scope:kehillah_mo_work: text names it with KehillahWorkIn_kehillah_mo_work.
 kehillah_motion_save_subject_effect = {
 	if = {
@@ -81,6 +82,7 @@ kehillah_motion_save_subject_effect = {
 		clear_saved_scope = kehillah_mo_doctrine
 		clear_saved_scope = kehillah_mo_old_doctrine
 		clear_saved_scope = kehillah_mo_person
+		clear_saved_scope = kehillah_mo_seeker
 		clear_saved_scope = kehillah_mo_work
 		clear_saved_scope = kehillah_mo_court
 		if = {
@@ -114,6 +116,11 @@ kehillah_motion_save_subject_effect = {
 			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:book }
 			save_scope_value_as = { name = kehillah_mo_what value = scope:kehillah_motion.var:kehillah_mo_action }
 			scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_work }
+		}
+		else_if = {
+			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:ordination }
+			save_scope_value_as = { name = kehillah_mo_what value = flag:ordination }
+			scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_seeker }
 		}
 	}
 	if = {
@@ -172,6 +179,15 @@ kehillah_motion_apply_to_rite_effect = {
 			kehillah_canon_receive_effect = yes
 		}
 		else = { kehillah_canon_withdraw_effect = yes }
+		save_scope_value_as = { name = kehillah_mo_applied value = yes }
+	}
+	# The rite does not change; its rabbis have given their word
+	# (kehillah_rd_votes_effect, kehillah_rd_followers_effect).
+	else_if = {
+		limit = {
+			scope:kehillah_motion.var:kehillah_mo_kind ?= flag:ordination
+			kehillah_motion_rite_can_take_trigger = yes
+		}
 		save_scope_value_as = { name = kehillah_mo_applied value = yes }
 	}
 }
@@ -485,6 +501,7 @@ kehillah_sitting_rule_effect = {
 	else = { save_scope_value_as = { name = kehillah_mo_outcome value = flag:failed } }
 	scope:activity = { set_variable = { name = kehillah_mo_result value = scope:kehillah_mo_outcome } }
 	kehillah_sitting_count_votes_effect = yes
+	kehillah_rd_votes_effect = yes
 	kehillah_sitting_rest_effect = yes
 	if = {
 		limit = { scope:kehillah_mo_outcome = flag:passed }

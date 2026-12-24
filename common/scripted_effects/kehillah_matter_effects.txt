@@ -4,7 +4,8 @@
 # common/scripted_triggers/kehillah_motion_triggers.txt.
 # =====================================================================
 
-# Scope: a rite. A question comes before it. KIND: belief, practice, ban or book.
+# Scope: a rite. A question comes before it. KIND: belief, practice, ban, book or
+# ordination.
 # Needs scope:kehillah_mt_subject; reads scope:kehillah_mt_drop,
 # scope:kehillah_mt_by and scope:kehillah_mt_weight when they are there.
 # Nothing happens when it waits already, or when three do.
@@ -54,7 +55,7 @@ kehillah_matter_clear_effect = {
 
 # Scope: a character, in an event's immediate. Saves what the matters of his
 # rite are about, for the text: scope:kehillah_mt_person_<n>, _tenet_<n>,
-# _doctrine_<n>, _old_doctrine_<n>, _work_<n>, _by_<n>.
+# _doctrine_<n>, _old_doctrine_<n>, _work_<n>, _seeker_<n>, _by_<n>.
 kehillah_matter_save_all_effect = {
 	if = {
 		limit = { exists = rite }
@@ -70,6 +71,7 @@ kehillah_matter_save_effect = {
 	clear_saved_scope = kehillah_mt_old_doctrine_$N$
 	clear_saved_scope = kehillah_mt_person_$N$
 	clear_saved_scope = kehillah_mt_work_$N$
+	clear_saved_scope = kehillah_mt_seeker_$N$
 	clear_saved_scope = kehillah_mt_by_$N$
 	if = {
 		limit = { kehillah_matter_of_open_trigger = { N = $N$ RITE = $RITE$ } }
@@ -90,6 +92,10 @@ kehillah_matter_save_effect = {
 		else_if = {
 			limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:book }
 			scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_work_$N$ }
+		}
+		else_if = {
+			limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:ordination }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_seeker_$N$ }
 		}
 		if = {
 			limit = { scope:kehillah_mt_rite_here = { has_variable = kehillah_mt_by_$N$ } }
@@ -217,7 +223,10 @@ kehillah_matter_forget_dead_effect = {
 		limit = {
 			has_variable = kehillah_mt_kind_$N$
 			has_variable = kehillah_mt_subject_$N$
-			var:kehillah_mt_kind_$N$ = flag:ban
+			OR = {
+				var:kehillah_mt_kind_$N$ = flag:ban
+				var:kehillah_mt_kind_$N$ = flag:ordination
+			}
 			var:kehillah_mt_subject_$N$ = { is_alive = no }
 		}
 		kehillah_matter_clear_effect = { N = $N$ }
