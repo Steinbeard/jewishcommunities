@@ -5,7 +5,8 @@
 #
 # On the contract: kehillah_ct_board, _rung (1 Local, 2 Regional, 3 Great),
 # _why (the need, a flag; the texts read it), _open (runs out after a year),
-# _taken, _worth (how well he is served), and the people of the story:
+# _taken, _worth (how well he is served), _place (the town that is taxed),
+# _crosses (a lord who would not like it), and the people of the story:
 # _person (the pupil, the other ruler, the bride), _contact (the head of the
 # community that could help), _sum (the loan).
 # On the community's title: kehillah_ct_neighbours (up to two titles near by,
@@ -172,6 +173,8 @@ kehillah_ct_choose_far_ruler_effect = {
 
 # --- The board's quarter. Scope: the leader (a player).
 kehillah_ct_board_pulse_effect = {
+	# In an event of its own: its saved scopes must not reach the offer below.
+	trigger_event = { id = kehillah_work.0198 days = { 5 40 } }
 	if = {
 		limit = { kehillah_ct_has_free_place_trigger = yes }
 		# The first comes without waiting for luck, so the board is seen.
@@ -271,6 +274,42 @@ kehillah_ct_make_offer_effect = {
 			}
 			kehillah_ct_offer_news_effect = yes
 		}
+		10 = {
+			trigger = {
+				scope:kehillah_ct_overlord = { kehillah_ct_wants_taxes_trigger = { LEADER = scope:kehillah_ct_leader } }
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_commercial_trigger = yes }
+			}
+			kehillah_ct_offer_taxes_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_global_list = {
+					variable = kehillah_registered_communities
+					holder ?= { kehillah_ct_wants_post_trigger = { LEADER = scope:kehillah_ct_leader } }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+			}
+			kehillah_ct_offer_post_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_realm_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_political_trigger = yes }
+			}
+			kehillah_ct_offer_realm_effect = yes
+		}
 	}
 }
 
@@ -321,11 +360,19 @@ kehillah_ct_draw_rung_effect = {
 
 # Scope: the leader; scope:kehillah_ct_lord, _rung and _why saved. Posts the
 # offer at the lord's seat and tells the player.
-kehillah_ct_post_offer_effect = {
+kehillah_ct_post_offer_effect = { kehillah_ct_post_effect = { TYPE = $TYPE$ WHAT = $WHAT$ MSG = offer } }
+# $MSG$ names the message: offer (work), post (another community asks), debt.
+kehillah_ct_post_effect = {
+	kehillah_ct_find_crossed_effect = yes
+	if = {
+		limit = { scope:kehillah_ct_lord = { government_has_flag = government_is_kehillah } }
+		scope:kehillah_ct_lord.domicile.domicile_location = { save_scope_as = kehillah_ct_where }
+	}
+	else = { scope:kehillah_ct_lord.capital_province = { save_scope_as = kehillah_ct_where } }
 	create_task_contract = {
 		task_contract_type = $TYPE$
 		task_contract_tier = kehillah_ct_tier_value
-		location = scope:kehillah_ct_lord.capital_province
+		location = scope:kehillah_ct_where
 		task_contract_employer = scope:kehillah_ct_lord
 		save_scope_as = kehillah_ct
 	}
@@ -352,6 +399,14 @@ kehillah_ct_post_offer_effect = {
 				limit = { exists = scope:kehillah_ct_sum }
 				set_variable = { name = kehillah_ct_sum value = scope:kehillah_ct_sum }
 			}
+			if = {
+				limit = { exists = scope:kehillah_ct_place }
+				set_variable = { name = kehillah_ct_place value = scope:kehillah_ct_place }
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_crossed }
+				set_variable = { name = kehillah_ct_crosses value = scope:kehillah_ct_crossed }
+			}
 		}
 		primary_title = {
 			set_variable = { name = kehillah_ct_opened value = yes }
@@ -363,8 +418,8 @@ kehillah_ct_post_offer_effect = {
 		}
 		send_interface_message = {
 			type = msg_kehillah_contract_offer
-			title = kehillah_ct_offer_message_title
-			desc = kehillah_ct_offer_message_desc
+			title = kehillah_ct_$MSG$_message_title
+			desc = kehillah_ct_$MSG$_message_desc
 			left_icon = scope:kehillah_ct_lord
 		}
 	}
@@ -743,9 +798,11 @@ kehillah_ct_begin_effect = {
 	save_scope_as = kehillah_ct
 	set_variable = { name = kehillah_ct_taken value = yes }
 	set_variable = { name = kehillah_ct_worth value = 0 }
+	set_variable = { name = kehillah_ct_ours value = task_contract_taker.primary_title }
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
 	var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
 	var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+	var:kehillah_ct_place ?= { save_scope_as = kehillah_ct_place }
 	task_contract_taker = {
 		play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract"
 		hidden_effect = { trigger_event = { id = $EVENT$ days = 4 } }
@@ -774,6 +831,7 @@ kehillah_ct_ended_effect = {
 			limit = {
 				NOT = { has_variable = kehillah_ct_open }
 				has_variable = kehillah_ct_board
+				NOT = { has_task_contract_type = kehillah_debt_contract }
 				task_contract_employer ?= { is_alive = yes }
 				exists = task_contract_taker
 			}
@@ -795,7 +853,36 @@ kehillah_ct_ended_effect = {
 	}
 	else = {
 		task_contract_taker ?= { custom_tooltip = kehillah_task_contract_fell_through_tt }
+		kehillah_ct_let_go_effect = yes
 	}
+}
+# Scope: the contract. Our people leave the town's doors, and whoever was at his
+# court for it comes home.
+kehillah_ct_let_go_effect = {
+	kehillah_ct_stop_collecting_effect = yes
+	var:kehillah_ct_away_man ?= {
+		if = {
+			limit = { has_character_modifier = kehillah_ct_away_modifier }
+			hidden_effect = { remove_character_modifier = kehillah_ct_away_modifier }
+		}
+	}
+}
+# Scope: the contract; our leader is dying (kehillah_contract_leader_died). What
+# he had gathered for somebody goes back: the chest gets its own part.
+kehillah_ct_leader_died_effect = {
+	set_variable = kehillah_ct_over
+	kehillah_ct_let_go_effect = yes
+	if = {
+		limit = {
+			has_task_contract_type = kehillah_appeal_contract
+			has_variable = kehillah_ct_sum
+			has_variable = kehillah_ct_chest
+			var:kehillah_ct_sum > 0
+		}
+		save_scope_value_as = { name = kehillah_ap_back value = var:kehillah_ct_chest }
+		task_contract_taker = { kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_ap_back } }
+	}
+	debug_log = "kehillah_ct_leader_died_effect: a leader died with work in hand"
 }
 
 # --- The rewards. Scope: the contract.
@@ -834,5 +921,362 @@ kehillah_ct_reward_failed_effect = {
 			modifier = disappointed_opinion
 			opinion = kehillah_ct_disappointed_opinion
 		}
+	}
+}
+
+# =====================================================================
+# STAGE 2 (2026-12-24): three more kinds of work, two patrons, and a debt.
+# =====================================================================
+
+# --- The taxes. Scope: the leader; the cast gathered.
+kehillah_ct_offer_taxes_effect = {
+	scope:kehillah_ct_overlord = { save_scope_as = kehillah_ct_lord }
+	kehillah_ct_offer_taxes_from_effect = yes
+}
+kehillah_ct_offer_taxes_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = stability }
+	# A town for a year at the least, never a street.
+	if = {
+		limit = { scope:kehillah_ct_rung < 2 }
+		save_scope_value_as = { name = kehillah_ct_rung value = 2 }
+	}
+	# Our own town if it is his, or the nearest of his.
+	scope:kehillah_ct_lord = {
+		ordered_held_county = {
+			limit = { kehillah_ct_taxed_town_trigger = yes }
+			order_by = {
+				value = 0
+				subtract = {
+					value = "title_province.squared_distance(scope:kehillah_ct_leader.domicile.domicile_location)"
+					divide = 1000
+				}
+			}
+			max = 1
+			check_range_bounds = no
+			save_scope_as = kehillah_ct_place
+		}
+		random_councillor = {
+			limit = { has_council_position = councillor_steward }
+			save_scope_as = kehillah_ct_person
+		}
+	}
+	if = {
+		limit = { scope:kehillah_ct_lord = { is_at_war = yes } }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:taxwar }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_place ?= { county_control < 80 } }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:taxunrest }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_ct_why value = flag:taxslow }
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_ct_place
+			exists = scope:kehillah_ct_person
+		}
+		kehillah_ct_post_offer_effect = { TYPE = kehillah_taxes_contract WHAT = taxes }
+	}
+}
+
+# --- The empty post. Scope: the leader. A community tied to ours asks, the
+# nearer the likelier.
+kehillah_ct_offer_post_effect = {
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { kehillah_ct_wants_post_trigger = { LEADER = scope:kehillah_ct_leader } } }
+		weight = {
+			base = 10
+			modifier = {
+				add = 20
+				holder.domicile.domicile_location = {
+					squared_distance = {
+						target = scope:kehillah_ct_leader.domicile.domicile_location
+						value <= squared_distance_medium
+					}
+				}
+			}
+		}
+		holder = { save_scope_as = kehillah_ct_lord }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_lord }
+		kehillah_ct_offer_post_from_effect = yes
+	}
+}
+kehillah_ct_offer_post_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+	clear_saved_scope = kehillah_ct_person
+	# They ask for our own Dayyan, by name.
+	if = {
+		limit = {
+			scope:kehillah_ct_rung >= 3
+			scope:kehillah_ct_lord = { kehillah_ct_judge_wanted_trigger = yes }
+			any_councillor = {
+				has_council_position = councillor_court_chaplain
+				kehillah_ct_could_judge_trigger = { HEAD = scope:kehillah_ct_lord }
+			}
+		}
+		random_councillor = {
+			limit = { has_council_position = councillor_court_chaplain }
+			save_scope_as = kehillah_ct_person
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:ours }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				scope:kehillah_ct_rung >= 2
+				scope:kehillah_ct_lord = { kehillah_ct_teacher_wanted_trigger = no }
+			}
+			scope:kehillah_ct_lord = { kehillah_ct_judge_wanted_trigger = yes }
+			any_courtier = {
+				NOT = { has_council_position = councillor_court_chaplain }
+				kehillah_ct_could_judge_trigger = { HEAD = scope:kehillah_ct_lord }
+			}
+		}
+		save_scope_value_as = { name = kehillah_ct_rung value = 2 }
+		scope:kehillah_ct_lord = {
+			random_councillor = {
+				limit = { has_council_position = councillor_court_chaplain }
+				save_scope_as = kehillah_ct_person
+			}
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:judge }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_lord = { kehillah_ct_teacher_wanted_trigger = yes } }
+		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:teacher }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_why }
+		kehillah_ct_post_effect = { TYPE = kehillah_post_contract WHAT = post MSG = post }
+	}
+}
+
+# --- A distant realm. Scope: the leader; the cast gathered.
+kehillah_ct_offer_realm_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_realm_trigger = { LEADER = scope:kehillah_ct_leader } }
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_realm_from_effect = yes
+}
+kehillah_ct_offer_realm_from_effect = {
+	save_scope_value_as = { name = kehillah_ct_rung value = 3 }
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_ct_far_community_trigger = { LEADER = scope:kehillah_ct_leader LORD = scope:kehillah_ct_lord } }
+		weight = {
+			base = 10
+			modifier = {
+				add = 90
+				holder.domicile.domicile_location.county.holder.top_liege = { is_at_war_with = scope:kehillah_ct_lord.top_liege }
+			}
+		}
+		holder = {
+			save_scope_as = kehillah_ct_contact
+			domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_ct_person }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_person }
+		if = {
+			limit = { scope:kehillah_ct_person = { is_at_war_with = scope:kehillah_ct_lord.top_liege } }
+			save_scope_value_as = { name = kehillah_ct_why value = flag:realmwar }
+		}
+		else = { save_scope_value_as = { name = kehillah_ct_why value = flag:realmfar } }
+		kehillah_ct_post_offer_effect = { TYPE = kehillah_realm_contract WHAT = realm }
+	}
+}
+
+# --- Two patrons. Scope: the leader; scope:kehillah_ct_lord. Saves
+# scope:kehillah_ct_crossed: a lord who knows us (our overlord, the county's
+# lord, a neighbor, one we served, one who owes us) and is at war with him or
+# is his rival.
+kehillah_ct_find_crossed_effect = {
+	clear_saved_scope = kehillah_ct_crossed
+	if = {
+		limit = { scope:kehillah_ct_lord = { NOT = { government_has_flag = government_is_kehillah } } }
+		domicile.domicile_location.county.holder = {
+			if = {
+				limit = { kehillah_ct_crossed_by_trigger = { LORD = scope:kehillah_ct_lord } }
+				save_scope_as = kehillah_ct_crossed
+			}
+			top_liege = {
+				if = {
+					limit = { kehillah_ct_crossed_by_trigger = { LORD = scope:kehillah_ct_lord } }
+					save_scope_as = kehillah_ct_crossed
+				}
+			}
+		}
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_ct_neighbours
+				limit = { holder ?= { kehillah_ct_crossed_by_trigger = { LORD = scope:kehillah_ct_lord } } }
+				holder = { save_scope_as = kehillah_ct_crossed }
+			}
+			every_in_list = {
+				variable = kehillah_ct_served
+				limit = { kehillah_ct_crossed_by_trigger = { LORD = scope:kehillah_ct_lord } }
+				save_scope_as = kehillah_ct_crossed
+			}
+		}
+		# Whoever owes us has the most to be asked about.
+		every_hooked_character = {
+			limit = { kehillah_ct_crossed_by_trigger = { LORD = scope:kehillah_ct_lord } }
+			save_scope_as = kehillah_ct_crossed
+		}
+	}
+}
+
+# Work done for a lord. Scope: the contract, on_completed.
+kehillah_ct_completed_effect = {
+	set_variable = kehillah_ct_over
+	kehillah_ct_stop_collecting_effect = yes
+	hidden_effect = {
+		if = {
+			limit = {
+				exists = task_contract_taker
+				exists = task_contract_employer
+				OR = {
+					has_task_contract_type = kehillah_loan_contract
+					AND = {
+						has_variable = kehillah_ct_worth
+						var:kehillah_ct_worth >= kehillah_ct_fair_worth
+					}
+				}
+			}
+			task_contract_employer = { save_scope_as = kehillah_ct_lord }
+			task_contract_taker = {
+				kehillah_ct_note_served_effect = yes
+			}
+			# Nobody can blame us for collecting for our own overlord.
+			if = {
+				limit = { NOT = { has_task_contract_type = kehillah_taxes_contract } }
+				task_contract_taker = { trigger_event = { id = kehillah_work.0189 days = { 20 50 } } }
+			}
+		}
+	}
+}
+# Scope: the leader; scope:kehillah_ct_lord. Whom we served, for ten years.
+kehillah_ct_note_served_effect = {
+	primary_title = {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_ct_served target = scope:kehillah_ct_lord } } }
+			add_to_variable_list = {
+				name = kehillah_ct_served
+				target = scope:kehillah_ct_lord
+				years = kehillah_ct_served_years
+			}
+		}
+	}
+}
+
+# --- A debt to recover. Scope: the leader, quarterly.
+kehillah_ct_debt_pulse_effect = {
+	if = {
+		limit = { kehillah_ct_has_debt_contract_trigger = no }
+		primary_title = {
+			save_scope_as = kehillah_ct_seat
+			random_in_list = {
+				variable = kehillah_community_debtors
+				limit = {
+					kehillah_ct_overdue_trigger = { TITLE = scope:kehillah_ct_seat }
+					kehillah_ct_not_asked_trigger = { LEADER = scope:kehillah_ct_seat.holder WHAT = debt }
+				}
+				save_scope_as = kehillah_ct_lord
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			random = {
+				chance = kehillah_ct_overdue_chance
+				kehillah_ct_post_overdue_effect = yes
+			}
+		}
+	}
+}
+# Scope: the leader; scope:kehillah_ct_lord owes.
+kehillah_ct_post_overdue_effect = {
+	primary_title = { save_scope_as = kehillah_ct_seat }
+	scope:kehillah_ct_lord = {
+		ordered_owned_story = {
+			limit = {
+				story_type = story_cycle_loan
+				var:kehillah_lent_for ?= scope:kehillah_ct_seat
+			}
+			order_by = var:years_since
+			max = 1
+			check_range_bounds = no
+			save_scope_value_as = { name = kehillah_ct_sum value = { value = var:amount_owed round = yes } }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_sum }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:unpaid }
+		save_scope_value_as = { name = kehillah_ct_rung value = kehillah_ct_debt_rung_value }
+		kehillah_ct_post_effect = { TYPE = kehillah_debt_contract WHAT = debt MSG = debt }
+	}
+}
+# Scope: the leader of the community that lent, a player; the story is about
+# to end (kehillah_community_loan_repudiated_effect).
+# scope:kehillah_repudiator, scope:kehillah_ct_sum.
+kehillah_ct_post_repudiated_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			kehillah_ct_leader_trigger = yes
+			kehillah_ct_has_debt_contract_trigger = no
+			scope:kehillah_repudiator ?= { is_alive = yes is_landed = yes exists = capital_province }
+			scope:kehillah_ct_sum >= 10
+		}
+		scope:kehillah_repudiator = { save_scope_as = kehillah_ct_lord }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:repudiated }
+		save_scope_value_as = { name = kehillah_ct_rung value = kehillah_ct_debt_rung_value }
+		kehillah_ct_post_effect = { TYPE = kehillah_debt_contract WHAT = debt MSG = debt }
+	}
+}
+
+# --- A community's thanks. Scope: the contract.
+kehillah_ct_reward_thanked_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	task_contract_taker = {
+		add_prestige = medium_prestige_gain
+		custom_tooltip = kehillah_ct_thanked_tt
+		hidden_effect = {
+			primary_title = { save_scope_as = kehillah_ct_seat }
+			scope:kehillah_ct_lord.primary_title = {
+				kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_ct_seat GAIN = kehillah_ct_thanked_tie }
+			}
+		}
+	}
+}
+kehillah_ct_reward_half_thanked_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	task_contract_taker = {
+		add_prestige = minor_prestige_gain
+		hidden_effect = {
+			primary_title = { save_scope_as = kehillah_ct_seat }
+			scope:kehillah_ct_lord.primary_title = {
+				kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_ct_seat GAIN = kehillah_ct_half_thanked_tie }
+			}
+		}
+	}
+}
+
+# The town no longer sees our people at its doors. Scope: the contract.
+kehillah_ct_stop_collecting_effect = {
+	if = {
+		limit = {
+			has_task_contract_type = kehillah_taxes_contract
+			var:kehillah_ct_ours ?= { has_variable = kehillah_ct_collecting }
+		}
+		hidden_effect = { var:kehillah_ct_ours = { remove_variable = kehillah_ct_collecting } }
 	}
 }

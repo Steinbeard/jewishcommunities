@@ -79,7 +79,8 @@ kehillah_record.0010 = {
 	immediate = {
 		primary_title = { set_variable = { name = kehillah_guest_trader_recent value = yes years = 4 } }
 		hidden_effect = { kehillah_guest_find_effect = { SKILL = stewardship } }
-		scope:kehillah_guest.employer.top_liege = {
+		# Whose roads he came by: the ruler of the land his town stands in.
+		scope:kehillah_guest_town.county.holder.top_liege ?= {
 			if = {
 				limit = { is_at_war = yes }
 				save_scope_as = kehillah_guest_warlord
@@ -195,7 +196,34 @@ kehillah_record.0021 = {
 	}
 }
 
-# A scholar, with a book that is not on our shelf.
+# A scholar sets out. The book is looked for first: he comes only if he has one
+# we lack. With nothing to bring, a trader comes in his place.
+kehillah_record.0004 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_guest_host_trigger = yes
+		NOT = { primary_title = { has_variable = kehillah_guest_scholar_recent } }
+		kehillah_guest_exists_trigger = { WHO = kehillah_guest_scholar_trigger }
+	}
+	immediate = {
+		kehillah_guest_find_book_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_guest_book
+				exists = scope:kehillah_guest
+			}
+			trigger_event = kehillah_record.0030
+			debug_log = "kehillah_record.0004: a scholar comes with a book"
+		}
+		else = {
+			trigger_event = kehillah_record.0010
+			debug_log = "kehillah_record.0004: no scholar has a book we lack"
+		}
+	}
+}
+
+# A scholar, with a book that is not on our shelf (from .0004).
 kehillah_record.0030 = {
 	type = character_event
 	title = kehillah_record.0030.t
@@ -210,11 +238,11 @@ kehillah_record.0030 = {
 	trigger = {
 		kehillah_guest_host_trigger = yes
 		NOT = { primary_title = { has_variable = kehillah_guest_scholar_recent } }
-		kehillah_guest_exists_trigger = { WHO = kehillah_guest_scholar_trigger }
+		exists = scope:kehillah_guest_book
+		scope:kehillah_guest ?= { is_alive = yes }
 	}
 	immediate = {
 		primary_title = { set_variable = { name = kehillah_guest_scholar_recent value = yes years = 4 } }
-		hidden_effect = { kehillah_guest_find_book_effect = yes }
 	}
 
 	option = {

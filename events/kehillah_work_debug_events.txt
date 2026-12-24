@@ -7,6 +7,13 @@
 #             lord on the cast list (the log says which).
 #   .11-.13   every later offer is Local, Regional or Great; .10 undoes it
 #   .31-.36   post an offer of that kind and take it up at once
+#   .7-.9     the same for stage 2: taxes, the empty post, a distant realm
+#   .37-.39   post one of those and take it up at once
+#   .40/.41   a debt to recover: the unpaid loan of a debtor (one is lent
+#             first if nobody owes) / a repudiated one; .42 takes it up
+#   .43       a lord hears that we served his enemy (.0190)
+#   .44/.45   the overlord dies and his heir disliked / loved him
+#   .46       the overlord owes us a favor
 #   .20       one ordinary draw of the board
 #   .21       log the cast, the pillars' rungs, and every contract
 # =====================================================================
@@ -14,7 +21,6 @@
 kehillah_work_debug.1 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		kehillah_ct_gather_cast_effect = yes
 		if = {
@@ -41,7 +47,6 @@ kehillah_work_debug.1 = {
 kehillah_work_debug.2 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		kehillah_ct_gather_cast_effect = yes
 		if = {
@@ -68,7 +73,6 @@ kehillah_work_debug.2 = {
 kehillah_work_debug.3 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		kehillah_ct_gather_cast_effect = yes
 		if = {
@@ -95,7 +99,6 @@ kehillah_work_debug.3 = {
 kehillah_work_debug.4 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		kehillah_ct_gather_cast_effect = yes
 		if = {
@@ -122,7 +125,6 @@ kehillah_work_debug.4 = {
 kehillah_work_debug.5 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		kehillah_ct_gather_cast_effect = yes
 		if = {
@@ -149,7 +151,6 @@ kehillah_work_debug.5 = {
 kehillah_work_debug.6 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		kehillah_ct_gather_cast_effect = yes
 		if = {
@@ -256,7 +257,6 @@ kehillah_work_debug.36 = {
 kehillah_work_debug.30 = {
 	type = character_event
 	hidden = yes
-	orphan = yes
 	immediate = {
 		every_character_task_contract = {
 			limit = { kehillah_ct_open_offer_trigger = yes }
@@ -309,5 +309,239 @@ kehillah_work_debug.21 = {
 			if = { limit = { has_variable = kehillah_ct_taken } debug_log = "kehillah_work_debug.21:    taken" }
 		}
 		debug_log = "kehillah_work_debug.21: END"
+	}
+}
+
+kehillah_work_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { scope:kehillah_ct_overlord = { kehillah_ct_wants_taxes_trigger = { LEADER = scope:kehillah_ct_leader } } }
+			debug_log = "kehillah_work_debug.7: taxes, from someone in need"
+			kehillah_ct_offer_taxes_effect = yes
+		}
+		else = {
+			debug_log = "kehillah_work_debug.7: taxes, nobody has the need; forced"
+			scope:kehillah_ct_overlord = { save_scope_as = kehillah_ct_lord }
+			if = {
+				limit = { exists = scope:kehillah_ct_lord }
+				kehillah_ct_offer_taxes_from_effect = yes
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.7: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.7: NOT POSTED" }
+	}
+}
+
+kehillah_work_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { any_in_global_list = {
+				variable = kehillah_registered_communities
+				holder ?= { kehillah_ct_wants_post_trigger = { LEADER = scope:kehillah_ct_leader } }
+			} }
+			debug_log = "kehillah_work_debug.8: an empty post, from someone in need"
+			kehillah_ct_offer_post_effect = yes
+		}
+		else = {
+			debug_log = "kehillah_work_debug.8: an empty post, nobody has the need; forced"
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { holder ?= { is_ai = yes is_adult = yes kehillah_ct_has_local_scholar_trigger = yes } }
+				holder = { save_scope_as = kehillah_ct_lord }
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_lord }
+				kehillah_ct_offer_post_from_effect = yes
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.8: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.8: NOT POSTED" }
+	}
+}
+
+kehillah_work_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { any_in_list = { list = kehillah_ct_cast kehillah_ct_wants_realm_trigger = { LEADER = scope:kehillah_ct_leader } } }
+			debug_log = "kehillah_work_debug.9: a distant realm, from someone in need"
+			kehillah_ct_offer_realm_effect = yes
+		}
+		else = {
+			debug_log = "kehillah_work_debug.9: a distant realm, nobody has the need; forced"
+			scope:kehillah_ct_overlord = { save_scope_as = kehillah_ct_lord }
+			if = {
+				limit = { exists = scope:kehillah_ct_lord }
+				kehillah_ct_offer_realm_from_effect = yes
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.9: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.9: NOT POSTED" }
+	}
+}
+
+kehillah_work_debug.37 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_work_debug.7
+		trigger_event = { id = kehillah_work_debug.30 days = 1 }
+	}
+}
+
+kehillah_work_debug.38 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_work_debug.8
+		trigger_event = { id = kehillah_work_debug.30 days = 1 }
+	}
+}
+
+kehillah_work_debug.39 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		trigger_event = kehillah_work_debug.9
+		trigger_event = { id = kehillah_work_debug.30 days = 1 }
+	}
+}
+
+kehillah_work_debug.40 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		primary_title = {
+			save_scope_as = kehillah_ct_seat
+			random_in_list = {
+				variable = kehillah_community_debtors
+				limit = { is_alive = yes is_landed = yes kehillah_ct_owes_title_trigger = { TITLE = scope:kehillah_ct_seat } }
+				save_scope_as = kehillah_ct_lord
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			debug_log = "kehillah_work_debug.40: somebody owes us"
+			kehillah_ct_post_overdue_effect = yes
+		}
+		else = { debug_log = "kehillah_work_debug.40: nobody owes us; make a loan first (.31)" }
+	}
+}
+
+kehillah_work_debug.41 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		scope:kehillah_ct_county_lord = { save_scope_as = kehillah_repudiator }
+		save_scope_value_as = { name = kehillah_ct_sum value = 120 }
+		kehillah_ct_post_repudiated_effect = yes
+	}
+}
+
+kehillah_work_debug.42 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		every_character_task_contract = {
+			limit = {
+				has_task_contract_type = kehillah_debt_contract
+				NOT = { has_variable = kehillah_ct_taken }
+			}
+			save_scope_as = kehillah_ct_dbg_contract
+			root = { accept_task_contract = scope:kehillah_ct_dbg_contract }
+		}
+	}
+}
+
+kehillah_work_debug.43 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		scope:kehillah_ct_overlord = { save_scope_as = kehillah_ct_crossed }
+		random_in_list = {
+			list = kehillah_ct_cast
+			limit = { NOT = { this = scope:kehillah_ct_overlord } }
+			save_scope_as = kehillah_ct_lord
+		}
+		scope:kehillah_ct_crossed = { set_relation_rival = scope:kehillah_ct_lord }
+		if = {
+			limit = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_crossed } }
+			add_hook = { type = favor_hook target = scope:kehillah_ct_crossed }
+		}
+		trigger_event = kehillah_work.0190
+	}
+}
+
+kehillah_work_debug.44 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		scope:kehillah_ct_overlord = { save_scope_as = kehillah_ct_lord }
+		kehillah_ct_note_served_effect = yes
+		if = {
+			limit = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord } }
+			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+		}
+		scope:kehillah_ct_lord = {
+			primary_heir = { add_opinion = { target = scope:kehillah_ct_lord modifier = angry_opinion opinion = -200 } }
+			death = { death_reason = death_natural_causes }
+		}
+	}
+}
+
+kehillah_work_debug.45 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		scope:kehillah_ct_overlord = { save_scope_as = kehillah_ct_lord }
+		kehillah_ct_note_served_effect = yes
+		scope:kehillah_ct_lord = {
+			primary_heir = { add_opinion = { target = scope:kehillah_ct_lord modifier = pleased_opinion opinion = 200 } }
+			death = { death_reason = death_natural_causes }
+		}
+	}
+}
+
+kehillah_work_debug.46 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_overlord } }
+			add_hook = { type = favor_hook target = scope:kehillah_ct_overlord }
+		}
 	}
 }

@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-# KEHILLAH CONTRACTS: the board's six types.
+# KEHILLAH CONTRACTS: the board's nine types, and a debt to recover.
 # docs/spec/2026-12-24-kehillah-contracts.md, stage 1a. Replaces the four
 # types of v8 (offered once in a while by a yearly event).
 #
@@ -32,9 +32,14 @@ kehillah_loan_contract = {
 		is_adult = yes
 		is_imprisoned = no
 		kehillah_ct_has_free_hands_trigger = yes
+		save_temporary_scope_as = kehillah_ct_lender
 		scope:employer = {
 			is_alive = yes
 			is_landed = yes
+			custom_tooltip = {
+				text = kehillah_ct_borrowed_already_tt
+				NOT = { kehillah_owes_community_trigger = { TITLE = scope:kehillah_ct_lender.primary_title } }
+			}
 			custom_tooltip = {
 				text = kehillah_ct_turned_hostile_tt
 				kehillah_outlook_band_value > -2
@@ -53,7 +58,7 @@ kehillah_loan_contract = {
 
 	on_create = {}
 	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0100 } }
-	on_completed = { set_variable = kehillah_ct_over }
+	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = no
@@ -121,7 +126,7 @@ kehillah_exotic_goods_contract = {
 
 	on_create = {}
 	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0110 } }
-	on_completed = { set_variable = kehillah_ct_over }
+	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = yes
@@ -203,7 +208,7 @@ kehillah_translation_contract = {
 
 	on_create = {}
 	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0119 } }
-	on_completed = { set_variable = kehillah_ct_over }
+	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = yes
@@ -293,7 +298,7 @@ kehillah_hebrew_tutor_contract = {
 
 	on_create = {}
 	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0130 } }
-	on_completed = { set_variable = kehillah_ct_over }
+	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = yes
@@ -383,7 +388,7 @@ kehillah_person_contract = {
 
 	on_create = {}
 	on_accepted = { kehillah_ct_begin_or_object_effect = { EVENT = kehillah_work.0140 } }
-	on_completed = { set_variable = kehillah_ct_over }
+	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = yes
@@ -465,7 +470,7 @@ kehillah_news_contract = {
 
 	on_create = {}
 	on_accepted = { kehillah_ct_begin_or_object_effect = { EVENT = kehillah_work.0150 } }
-	on_completed = { set_variable = kehillah_ct_over }
+	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = yes
@@ -497,6 +502,302 @@ kehillah_news_contract = {
 			visible = yes
 			positive = no
 			effect = { kehillah_ct_reward_failed_effect = yes }
+		}
+	}
+
+	weight = { value = 0 }
+}
+
+kehillah_taxes_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/message_feed/tax_collector.dds"
+	desc = kehillah_taxes_contract_desc
+	task_contract_request = kehillah_taxes_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = yes
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+	}
+	# scope:employer is the lord.
+	valid_to_accept = {
+		is_adult = yes
+		is_imprisoned = no
+		kehillah_ct_has_free_hands_trigger = yes
+		scope:employer = {
+			is_alive = yes
+			is_landed = yes
+			custom_tooltip = {
+				text = kehillah_ct_turned_hostile_tt
+				kehillah_outlook_band_value > -2
+			}
+		}
+	}
+	valid_to_keep = {
+		has_variable = kehillah_ct_open
+		task_contract_taker = { government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes is_landed = yes }
+	}
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes is_landed = yes }
+	}
+
+	on_create = {}
+	on_accepted = { kehillah_ct_begin_or_object_effect = { EVENT = kehillah_work.0160 } }
+	on_completed = { kehillah_ct_completed_effect = yes }
+	on_invalidated = { kehillah_ct_ended_effect = yes }
+
+	should_show_toast_on_complete = yes
+
+	task_contract_reward = {
+		# The full fee into the chest.
+		kehillah_ct_paid = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_ct_reward_paid_effect = yes }
+		}
+		# No fee: he owes the leader a favor.
+		kehillah_ct_favor = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_ct_reward_favor_effect = yes }
+		}
+		# Not what was hoped for: part of the fee.
+		kehillah_ct_half = {
+			should_print_on_complete = yes
+			visible = no
+			positive = yes
+			effect = { kehillah_ct_reward_half_effect = yes }
+		}
+		kehillah_ct_failed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = no
+			effect = { kehillah_ct_reward_failed_effect = yes }
+		}
+	}
+
+	weight = { value = 0 }
+}
+
+kehillah_realm_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/message_feed/travel_mixed.dds"
+	desc = kehillah_realm_contract_desc
+	task_contract_request = kehillah_realm_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = yes
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+	}
+	# scope:employer is the lord.
+	valid_to_accept = {
+		is_adult = yes
+		is_imprisoned = no
+		kehillah_ct_has_free_hands_trigger = yes
+		scope:employer = {
+			is_alive = yes
+			is_landed = yes
+			custom_tooltip = {
+				text = kehillah_ct_turned_hostile_tt
+				kehillah_outlook_band_value > -2
+			}
+		}
+	}
+	valid_to_keep = {
+		has_variable = kehillah_ct_open
+		task_contract_taker = { government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes is_landed = yes }
+		trigger_if = {
+			limit = { has_variable = kehillah_ct_person }
+			var:kehillah_ct_person = { is_alive = yes }
+		}
+	}
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes is_landed = yes }
+	}
+
+	on_create = {}
+	on_accepted = { kehillah_ct_begin_or_object_effect = { EVENT = kehillah_work.0180 } }
+	on_completed = { kehillah_ct_completed_effect = yes }
+	on_invalidated = { kehillah_ct_ended_effect = yes }
+
+	should_show_toast_on_complete = yes
+
+	task_contract_reward = {
+		# The full fee into the chest.
+		kehillah_ct_paid = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_ct_reward_paid_effect = yes }
+		}
+		# No fee: he owes the leader a favor.
+		kehillah_ct_favor = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_ct_reward_favor_effect = yes }
+		}
+		# Not what was hoped for: part of the fee.
+		kehillah_ct_half = {
+			should_print_on_complete = yes
+			visible = no
+			positive = yes
+			effect = { kehillah_ct_reward_half_effect = yes }
+		}
+		kehillah_ct_failed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = no
+			effect = { kehillah_ct_reward_failed_effect = yes }
+		}
+	}
+
+	weight = { value = 0 }
+}
+
+kehillah_post_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/message_feed/learning.dds"
+	desc = kehillah_post_contract_desc
+	task_contract_request = kehillah_post_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = yes
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+	}
+	# scope:employer is the head of the community that asks.
+	valid_to_accept = {
+		is_adult = yes
+		is_imprisoned = no
+		kehillah_ct_has_free_hands_trigger = yes
+		scope:employer = { is_alive = yes }
+	}
+	valid_to_keep = {
+		has_variable = kehillah_ct_open
+		task_contract_taker = { government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes government_has_flag = government_is_kehillah }
+		trigger_if = {
+			limit = { has_variable = kehillah_ct_person }
+			var:kehillah_ct_person = { is_alive = yes }
+		}
+	}
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes government_has_flag = government_is_kehillah }
+	}
+
+	on_create = {}
+	on_accepted = {
+		if = {
+			limit = { var:kehillah_ct_why = flag:ours }
+			kehillah_ct_begin_effect = { EVENT = kehillah_work.0171 }
+		}
+		else = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0170 } }
+	}
+	on_completed = { set_variable = kehillah_ct_over }
+	on_invalidated = { kehillah_ct_ended_effect = yes }
+
+	should_show_toast_on_complete = yes
+
+	task_contract_reward = {
+		# No community pays for this. It asks us again.
+		kehillah_ct_thanked = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_ct_reward_thanked_effect = yes }
+		}
+		# Its head owes us a favor.
+		kehillah_ct_favor = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_ct_reward_favor_effect = yes }
+		}
+		kehillah_ct_half = {
+			should_print_on_complete = yes
+			visible = no
+			positive = yes
+			effect = { kehillah_ct_reward_half_thanked_effect = yes }
+		}
+		kehillah_ct_failed = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = no
+			effect = { kehillah_ct_reward_failed_effect = yes }
+		}
+	}
+
+	weight = { value = 0 }
+}
+
+# Ours, not his: a loan of the chest that has stood three years, or that he
+# has repudiated. The pin stands at the debtor's seat.
+kehillah_debt_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/message_feed/law.dds"
+	desc = kehillah_debt_contract_desc
+	task_contract_request = kehillah_debt_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = yes
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+	}
+	# scope:employer is the debtor.
+	valid_to_accept = {
+		is_adult = yes
+		is_imprisoned = no
+		scope:employer = { is_alive = yes }
+	}
+	valid_to_keep = {
+		has_variable = kehillah_ct_open
+		task_contract_taker = { government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes is_landed = yes }
+		trigger_if = {
+			limit = { NOT = { var:kehillah_ct_why ?= flag:repudiated } }
+			task_contract_taker.primary_title ?= { save_temporary_scope_as = kehillah_ct_owed_title }
+			task_contract_employer = { kehillah_ct_owes_title_trigger = { TITLE = scope:kehillah_ct_owed_title } }
+		}
+	}
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes is_landed = yes }
+	}
+
+	on_create = {}
+	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0195 } }
+	on_completed = { set_variable = kehillah_ct_over }
+	on_invalidated = { kehillah_ct_ended_effect = yes }
+
+	should_show_toast_on_complete = no
+
+	task_contract_reward = {
+		kehillah_ct_settled = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { custom_tooltip = kehillah_ct_settled_reward_tt }
 		}
 	}
 

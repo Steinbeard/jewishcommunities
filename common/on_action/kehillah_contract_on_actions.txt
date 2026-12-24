@@ -11,3 +11,50 @@ kehillah_contract_board_pulse = {
 	}
 	effect = { kehillah_ct_board_pulse_effect = yes }
 }
+
+# 2026-12-24: a lord we served dies. An heir who disliked him starts cooler
+# toward those who served him, one who loved him a little warmer; a favor the
+# dead man owed is gone with him.
+on_death = {
+	on_actions = { kehillah_contract_lord_died kehillah_contract_leader_died }
+}
+
+kehillah_contract_lord_died = {
+	trigger = {
+		is_landed = yes
+		exists = primary_heir
+		NOT = { government_has_flag = government_is_kehillah }
+	}
+	effect = {
+		save_scope_as = kehillah_ct_dead_lord
+		primary_heir = { save_scope_as = kehillah_ct_heir }
+		every_player = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				primary_title ?= {
+					is_target_in_variable_list = {
+						name = kehillah_ct_served
+						target = scope:kehillah_ct_dead_lord
+					}
+				}
+				scope:kehillah_ct_heir = { NOT = { is_jewish_character_trigger = yes } }
+			}
+			kehillah_ct_heir_remembers_effect = yes
+		}
+	}
+}
+
+# A leader dies with work in hand. The game drops his contracts without calling
+# on_invalidated; here they still stand.
+kehillah_contract_leader_died = {
+	trigger = {
+		government_has_flag = government_is_kehillah
+		any_character_task_contract = { kehillah_ct_in_hand_trigger = yes }
+	}
+	effect = {
+		every_character_task_contract = {
+			limit = { kehillah_ct_in_hand_trigger = yes }
+			kehillah_ct_leader_died_effect = yes
+		}
+	}
+}

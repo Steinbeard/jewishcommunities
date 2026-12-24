@@ -134,6 +134,8 @@ kehillah_cand_end_candidacy_effect = {
 		}
 		remove_variable = kehillah_candidacy_target
 	}
+	if = { limit = { has_variable = kehillah_cand_backed_lord } remove_variable = kehillah_cand_backed_lord }
+	if = { limit = { has_variable = kehillah_cand_backed_community } remove_variable = kehillah_cand_backed_community }
 	set_variable = {
 		name = kehillah_candidacy_cooldown
 		years = $YEARS$
@@ -446,5 +448,46 @@ kehillah_cand_seat_lost_effect = {
 		kehillah_cand_end_candidacy_effect = { YEARS = kehillah_cand_lost_cooldown_years_value }
 		primary_title ?= { kehillah_cand_discard_backup_effect = yes }
 		trigger_event = kehillah_candidacy.0030
+	}
+}
+
+# Scope: the candidate; scope:cand_seat and scope:cand_seat_holder. Saves
+# scope:cand_backer: the lord of the seat's town or his overlord, else the head
+# of another community, who owes him a favor and has not spoken yet
+# (2026-12-24, contracts stage 2).
+kehillah_cand_find_backer_effect = {
+	clear_saved_scope = cand_backer
+	save_scope_as = cand_asker
+	if = {
+		limit = {
+			NOT = { kehillah_cand_backed_lord_trigger = { SEAT = scope:cand_seat } }
+			exists = scope:cand_seat_holder.domicile.domicile_location.county.holder
+		}
+		scope:cand_seat_holder.domicile.domicile_location.county.holder = {
+			if = {
+				limit = { kehillah_cand_owes_asker_trigger = yes }
+				save_scope_as = cand_backer
+			}
+			top_liege = {
+				if = {
+					limit = { kehillah_cand_owes_asker_trigger = yes }
+					save_scope_as = cand_backer
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:cand_backer }
+			NOT = { kehillah_cand_backed_community_trigger = { SEAT = scope:cand_seat } }
+		}
+		every_hooked_character = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				NOT = { this = scope:cand_seat_holder }
+				kehillah_cand_owes_asker_trigger = yes
+			}
+			save_scope_as = cand_backer
+		}
 	}
 }

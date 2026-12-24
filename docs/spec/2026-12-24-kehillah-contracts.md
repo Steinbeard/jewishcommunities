@@ -1,7 +1,8 @@
 **Status:** APPROVED by Daniel 2026-12-24 ("please build all steps"), with the recommended answers to section 11.
 **Stages 1a and 1b are built** ([the lords' board](../implementation/2026-12-24-kehillah-contracts-stage-1a.md),
 [the appeals](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md)), and stage 3 with
-[steps 2 and 3 of the redesign](../implementation/2026-12-24-three-pillars-step-3.md); stages 2 and 4 are not yet. Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
+[steps 2 and 3 of the redesign](../implementation/2026-12-24-three-pillars-step-3.md); stage 2 is built too
+([the record](../implementation/2026-12-24-kehillah-contracts-stage-2.md)); only stage 4 is not yet. Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
 game before stage 1a.
 **Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
 said himself is in section 6; the rest is what the sessions propose.

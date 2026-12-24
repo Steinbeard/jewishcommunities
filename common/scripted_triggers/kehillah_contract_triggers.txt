@@ -226,6 +226,11 @@ kehillah_ct_home_objects_trigger = {
 	}
 }
 
+# Scope: a contract. One of ours, taken up and not over.
+kehillah_ct_in_hand_trigger = {
+	has_variable = kehillah_ct_taken
+	NOT = { has_variable = kehillah_ct_over }
+}
 # Scope: the leader, in a contract's chain. The contract stands, and he who
 # asked is alive.
 kehillah_ct_chain_trigger = {
@@ -256,6 +261,12 @@ kehillah_ct_has_bidder_trigger = {
 # Scope: a courtier of the lord. He could sit at the gate and count the tolls.
 kehillah_ct_toll_man_trigger = {
 	is_adult = yes
+	is_male = yes
+	NOR = {
+		is_spouse_of = liege
+		is_close_family_of = liege
+		is_player_heir_of = liege
+	}
 	is_ruler = no
 	is_imprisoned = no
 	is_incapable = no
@@ -266,4 +277,212 @@ kehillah_ct_chaplain_trigger = {
 	is_adult = yes
 	is_imprisoned = no
 	has_council_position = councillor_court_chaplain
+}
+
+# =====================================================================
+# STAGE 2 (2026-12-24): the taxes, the empty post, a distant realm, two
+# patrons, and a debt to recover.
+# =====================================================================
+
+# Scope: the overlord. He wants his taxes collected for a term. Not where
+# Stability is below Settled, and not while the council collects already.
+kehillah_ct_wants_taxes_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = taxes }
+	kehillah_ct_old_collector_trigger = yes
+	any_held_county = { kehillah_ct_taxed_town_trigger = yes }
+	$LEADER$ = {
+		kehillah_ct_rung_stability_value >= 2
+		any_courtier = { kehillah_ct_errand_trigger = yes stewardship >= 8 }
+		NOT = {
+			any_councillor = {
+				has_council_position = councillor_marshal
+				is_performing_council_task = task_kehillah_farm_revenues
+			}
+		}
+	}
+}
+# Whoever collected them until now.
+kehillah_ct_old_collector_trigger = {
+	any_councillor = {
+		has_council_position = councillor_steward
+		is_adult = yes
+		is_imprisoned = no
+		NOT = { is_jewish_character_trigger = yes }
+	}
+}
+# Scope: a county of his. Near enough to send somebody there.
+kehillah_ct_taxed_town_trigger = {
+	title_province = {
+		squared_distance = {
+			target = scope:kehillah_ct_leader.domicile.domicile_location
+			value <= squared_distance_medium
+		}
+	}
+}
+
+# Scope: the head of another community. It has a post to fill, and a reason to
+# ask $LEADER$ who should fill it.
+kehillah_ct_wants_post_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	government_has_flag = government_is_kehillah
+	NOT = { this = $LEADER$ }
+	exists = primary_title
+	exists = domicile.domicile_location
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = post }
+	kehillah_ct_tied_trigger = { LEADER = $LEADER$ }
+	kehillah_ct_has_local_scholar_trigger = yes
+	OR = {
+		kehillah_ct_judge_wanted_trigger = yes
+		kehillah_ct_teacher_wanted_trigger = yes
+	}
+	$LEADER$ = { any_courtier = { kehillah_ct_errand_trigger = yes learning >= 8 } }
+}
+# It follows our rulings, its head or his Dayyan studied with us, we settled
+# it, or it lies within reach of a letter and is less known than we are.
+kehillah_ct_tied_trigger = {
+	save_temporary_scope_as = kehillah_ct_tied_head
+	$LEADER$.primary_title = { save_temporary_scope_as = kehillah_ct_tied_seat }
+	OR = {
+		primary_title.var:kehillah_sheelah_follows ?= scope:kehillah_ct_tied_seat
+		var:kehillah_alma_mater ?= scope:kehillah_ct_tied_seat
+		any_councillor = {
+			has_council_position = councillor_court_chaplain
+			var:kehillah_alma_mater ?= scope:kehillah_ct_tied_seat
+		}
+		AND = {
+			domicile.domicile_location = {
+				squared_distance = {
+					target = $LEADER$.domicile.domicile_location
+					value <= squared_distance_large
+				}
+			}
+			primary_title.var:kehillah_var_greatness < scope:kehillah_ct_tied_seat.var:kehillah_var_greatness
+		}
+	}
+}
+# No Dayyan, or one who is old.
+kehillah_ct_judge_wanted_trigger = {
+	OR = {
+		NOT = { any_councillor = { has_council_position = councillor_court_chaplain } }
+		any_councillor = { has_council_position = councillor_court_chaplain age >= 55 }
+	}
+}
+# Children, and hardly anyone beside the Dayyan who has studied much.
+kehillah_ct_teacher_wanted_trigger = {
+	any_courtier = { count >= 2 age >= 5 age <= 15 }
+	NOT = {
+		any_courtier = {
+			count >= 3
+			kehillah_ct_errand_trigger = yes
+			NOT = { has_council_position = councillor_court_chaplain }
+			learning >= 15
+		}
+	}
+}
+kehillah_ct_has_local_scholar_trigger = {
+	any_courtier = {
+		kehillah_ct_errand_trigger = yes
+		NOT = { has_council_position = councillor_court_chaplain }
+	}
+}
+# Scope: a man. He could be Dayyan in the community of $HEAD$.
+kehillah_ct_could_judge_trigger = {
+	kehillah_ct_errand_trigger = yes
+	kehillah_ordained_or_karaite_trigger = yes
+	save_temporary_scope_as = kehillah_ct_judge_pick
+	$HEAD$ = {
+		rite = { rite_has_allowed_gender_for_clergy = scope:kehillah_ct_judge_pick }
+		faith = scope:kehillah_ct_judge_pick.faith
+	}
+}
+
+# Scope: a great lord. He would hear of a realm far from his own, where Jews
+# live who would write to us.
+kehillah_ct_wants_realm_trigger = {
+	kehillah_ct_lord_trigger = yes
+	highest_held_title_tier >= tier_kingdom
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = realm }
+	$LEADER$ = { kehillah_ct_rung_stability_value >= 3 }
+	save_temporary_scope_as = kehillah_ct_curious
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		kehillah_ct_far_community_trigger = { LEADER = $LEADER$ LORD = scope:kehillah_ct_curious }
+	}
+}
+# Scope: a community's title. It lives under a ruler $LORD$ would hear of.
+kehillah_ct_far_community_trigger = {
+	exists = holder
+	holder = {
+		NOT = { this = $LEADER$ }
+		is_ai = yes
+		is_adult = yes
+		is_imprisoned = no
+		exists = domicile.domicile_location.county.holder
+		any_courtier = { kehillah_ct_errand_trigger = yes }
+		domicile.domicile_location.county.holder.top_liege = { kehillah_ct_far_ruler_trigger = { LORD = $LORD$ LEADER = $LEADER$ } }
+	}
+}
+kehillah_ct_far_ruler_trigger = {
+	save_temporary_scope_as = kehillah_ct_far_one
+	is_ai = yes
+	highest_held_title_tier >= tier_kingdom
+	exists = capital_province
+	NOT = { this = $LORD$.top_liege }
+	NOT = { government_has_flag = government_is_kehillah }
+	NOT = { this = $LEADER$.domicile.domicile_location.county.holder.top_liege }
+	OR = {
+		is_at_war_with = $LORD$.top_liege
+		$LORD$.top_liege = {
+			NOT = { any_neighboring_top_liege_realm_owner = { this = scope:kehillah_ct_far_one } }
+		}
+	}
+	in_diplomatic_range = $LORD$
+}
+
+# Scope: a lord who knows us. Serving $LORD$ crosses him.
+kehillah_ct_crossed_by_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_landed = yes
+	NOT = { this = $LORD$ }
+	NOT = { government_has_flag = government_is_kehillah }
+	NOT = { is_jewish_character_trigger = yes }
+	OR = {
+		is_at_war_with = $LORD$
+		has_relation_rival = $LORD$
+		has_relation_nemesis = $LORD$
+	}
+}
+
+# Scope: a lord. He owes the community of $TITLE$ a loan.
+kehillah_ct_owes_title_trigger = {
+	any_owned_story = {
+		story_type = story_cycle_loan
+		var:kehillah_lent_for ?= $TITLE$
+	}
+}
+# Scope: a lord. The same, for three years or more.
+kehillah_ct_overdue_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_landed = yes
+	is_imprisoned = no
+	exists = capital_province
+	NOT = { government_has_flag = government_is_kehillah }
+	any_owned_story = {
+		story_type = story_cycle_loan
+		var:kehillah_lent_for ?= $TITLE$
+		var:years_since >= kehillah_ct_overdue_years
+	}
+}
+kehillah_ct_has_debt_contract_trigger = {
+	any_character_task_contract = {
+		has_task_contract_type = kehillah_debt_contract
+		NOT = { has_variable = kehillah_ct_over }
+	}
 }

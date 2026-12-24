@@ -225,6 +225,16 @@ kehillah_expulsion_depart_effect = {
 		primary_title.var:kehillah_expulsion_host = { save_scope_as = kehillah_exp_seizer }
 	}
 
+	# 2026-12-24: the community's chest goes on the carts with the leader's own
+	# purse. The host takes his share of both.
+	if = {
+		limit = { has_treasury = yes treasury > 0 }
+		save_scope_value_as = { name = kehillah_exiles_loaded value = treasury }
+		remove_treasury = scope:kehillah_exiles_loaded
+		add_gold = scope:kehillah_exiles_loaded
+		save_scope_value_as = { name = kehillah_exiles_before value = gold }
+	}
+
 	if = {
 		limit = { exists = scope:kehillah_exp_seizer }
 		# The host's seizure of the community's wealth.
@@ -249,6 +259,25 @@ kehillah_expulsion_depart_effect = {
 				title = kehillah_expulsion_done_msg_title
 				desc = kehillah_expulsion_done_msg_desc
 				left_icon = scope:kehillah_exp_departing
+			}
+		}
+	}
+
+	# What is left of the chest is still the community's: it goes into the next
+	# one's (kehillah_found_community_effect).
+	if = {
+		limit = {
+			exists = scope:kehillah_exiles_loaded
+			scope:kehillah_exiles_before > 0
+			gold > 0
+		}
+		set_variable = {
+			name = kehillah_exiles_chest
+			value = {
+				value = scope:kehillah_exiles_loaded
+				multiply = gold
+				divide = scope:kehillah_exiles_before
+				round = yes
 			}
 		}
 	}
@@ -426,5 +455,39 @@ kehillah_policy_record_protective_reason_effect = {
 	}
 	else = {
 		scope:kehillah_reason_realm = { set_variable = { name = kehillah_policy_reason value = flag:justice } }
+	}
+}
+
+# Scope: the leader; scope:kehillah_exp_host. A lord outside his realm who owes
+# us a favor and has a county where a community can be founded
+# (2026-12-24, contracts stage 2).
+kehillah_expulsion_find_haven_effect = {
+	clear_saved_scope = kehillah_exp_friend
+	clear_saved_scope = kehillah_exp_haven
+	save_scope_as = kehillah_exp_asker
+	every_hooked_character = {
+		limit = {
+			is_alive = yes
+			is_landed = yes
+			NOT = { government_has_flag = government_is_kehillah }
+			trigger_if = {
+				limit = { exists = scope:kehillah_exp_host }
+				NOT = { top_liege = scope:kehillah_exp_host }
+			}
+			save_temporary_scope_as = kehillah_exp_maybe
+			scope:kehillah_exp_asker = { has_hook_of_type = { target = scope:kehillah_exp_maybe type = favor_hook } }
+			any_sub_realm_county = { kehillah_founding_site_base_trigger = yes }
+		}
+		save_scope_as = kehillah_exp_friend
+	}
+	if = {
+		limit = { exists = scope:kehillah_exp_friend }
+		scope:kehillah_exp_friend = {
+			ordered_sub_realm_county = {
+				limit = { kehillah_founding_site_base_trigger = yes }
+				order_by = prosperity_level
+				save_scope_as = kehillah_exp_haven
+			}
+		}
 	}
 }

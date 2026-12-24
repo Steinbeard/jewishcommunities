@@ -144,6 +144,7 @@ kehillah_ap_save_people_effect = {
 		random_courtier = {
 			limit = {
 				kehillah_leave_candidate_trigger = yes
+				kehillah_clerical_gender_eligible_trigger = yes
 				learning >= 7
 				NOT = { has_character_flag = kehillah_recent_arrival }
 			}
@@ -228,8 +229,11 @@ kehillah_ap_next_effect = {
 kehillah_ap_old_price_effect = { kehillah_ap_send_effect = { REACH = 1 } }
 kehillah_ap_price_falls_effect = {
 	custom_tooltip = kehillah_ap_price_falls_tt
+	save_scope_value_as = { name = kehillah_ap_third value = kehillah_ap_third_value }
+	save_scope_value_as = { name = kehillah_ap_over value = kehillah_ap_over_value }
+	kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_ap_over }
 	hidden_effect = {
-		save_scope_value_as = { name = kehillah_ap_third value = kehillah_ap_third_value }
+		scope:kehillah_ct = { change_variable = { name = kehillah_ct_sum subtract = scope:kehillah_ap_over } }
 		scope:kehillah_aid_need = { change_variable = { name = kehillah_aid_size subtract = scope:kehillah_ap_third } }
 	}
 	kehillah_ap_send_effect = { REACH = 1 }
@@ -401,15 +405,8 @@ kehillah_door_guest_stays_effect = {
 	scope:kehillah_door_guest = { add_opinion = { target = root modifier = grateful_opinion opinion = 40 } }
 	hidden_effect = {
 		primary_title = { save_scope_as = kh_wanderer_dest }
-		scope:kehillah_door_guest = {
-			save_scope_as = kh_wanderer
-			if = {
-				limit = { NOT = { has_variable = kehillah_wanderer } }
-				set_variable = { name = kehillah_wanderer value = yes years = 1 }
-			}
-			add_character_flag = { flag = kehillah_recent_arrival years = 1 }
-			kehillah_wanderer_join_effect = yes
-		}
+		scope:kehillah_door_guest = { add_character_flag = { flag = kehillah_recent_arrival years = 1 } }
+		trigger_event = kehillah_appeal.0901
 	}
 }
 kehillah_door_guest_sent_effect = {
@@ -418,14 +415,20 @@ kehillah_door_guest_sent_effect = {
 	scope:kehillah_ap_third_seat.holder = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
 	hidden_effect = {
 		scope:kehillah_ap_third_seat = { save_scope_as = kh_wanderer_dest }
-		scope:kehillah_door_guest = {
-			save_scope_as = kh_wanderer
-			if = {
-				limit = { NOT = { has_variable = kehillah_wanderer } }
-				set_variable = { name = kehillah_wanderer value = yes years = 1 }
-			}
-			kehillah_wanderer_join_effect = yes
+		trigger_event = kehillah_appeal.0901
+	}
+}
+
+# Scope: the leader, hidden event kehillah_appeal.0901 (in an option the
+# recount of two communities would run in every frame of the tooltip).
+kehillah_door_guest_moves_effect = {
+	scope:kehillah_door_guest = {
+		save_scope_as = kh_wanderer
+		if = {
+			limit = { NOT = { has_variable = kehillah_wanderer } }
+			set_variable = { name = kehillah_wanderer value = yes years = 1 }
 		}
+		kehillah_wanderer_join_effect = yes
 	}
 }
 
@@ -436,8 +439,12 @@ kehillah_learner_sits_effect = {
 	scope:kehillah_learner = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
 	custom_tooltip = kehillah_learner_sits_tt
 	hidden_effect = {
-		scope:kehillah_learner = { add_character_flag = { flag = kehillah_learner_sits years = 3 } }
-		trigger_event = { id = kehillah_appeal.0111 years = 3 }
+		save_scope_as = kehillah_learner_host
+		primary_title = { save_scope_as = kehillah_learner_seat }
+		scope:kehillah_learner = {
+			add_character_flag = { flag = kehillah_learner_sits years = 3 }
+			trigger_event = { id = kehillah_appeal.0112 years = 3 }
+		}
 	}
 }
 # His book.
