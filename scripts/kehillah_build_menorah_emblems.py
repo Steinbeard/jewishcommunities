@@ -82,6 +82,19 @@ def angular(draw):
     fill(draw, [(96, 209), (160, 209), (160, 216), (96, 216)])
 
 
+def angular_tiered(draw):
+    """A faceted lamp with three separate sets of diagonal arms."""
+    heights = (57, 54, 50, 42, 50, 54, 57)
+    stroke(draw, [(128, 47), (128, 199)], 15)
+    for x, top, join in ((41, 62, 166), (70, 59, 138), (99, 55, 110)):
+        elbow = join - (128 - x) * 0.55
+        paired_branch(draw, [(x, top), (x, elbow), (128, join)], 13)
+    cups(draw, 29, heights, 9, 12)
+
+    fill(draw, [(128, 175), (154, 207), (154, 216), (102, 216), (102, 207)])
+    fill(draw, [(98, 209), (158, 209), (158, 216), (98, 216)])
+
+
 def temple(draw):
     """A low, square lamp with clipped corners and a broad stone plinth."""
     stroke(draw, [(128, 74), (128, 197)], 18)
@@ -105,5 +118,5 @@ def build(design):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for design in (curved, angular, temple):
+    for design in (curved, angular, angular_tiered, temple):
         build(design)
