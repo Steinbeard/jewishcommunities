@@ -10,8 +10,8 @@
 #   kehillah_cushion_<P>        the cushioned part of a baseline fall
 #   kehillah_last_shown_<P>     the value this model last wrote, so the
 #                               next tick can tell what events added since
-#   kehillah_last_baseline_<P>  the baseline at the last tick, so a fall
-#                               can be cushioned
+#   kehillah_last_baseline_<P>  the steady part of the baseline at the last
+#                               tick, so a fall can be cushioned
 #
 # AFFLUENCE AND GREATNESS LEFT THIS MODEL on 2026-12-24. Affluence keeps no
 # deeds and has its own tick (kehillah_affluence_tick_effect,
@@ -39,6 +39,7 @@ kehillah_pillar_model_tick_effect = {
 # One pillar. $P$ = stability.
 kehillah_pillar_model_tick_one_effect = {
 	save_temporary_scope_value_as = { name = kpm_baseline value = kehillah_$P$_baseline_value }
+	save_temporary_scope_value_as = { name = kpm_steady value = kehillah_$P$_steady_value }
 
 	primary_title = {
 		# MIGRATION (first tick under this model: a save from before
@@ -79,14 +80,12 @@ kehillah_pillar_model_tick_one_effect = {
 			change_variable = { name = kehillah_deeds_$P$ subtract = var:kehillah_last_shown_$P$ }
 		}
 
-		# 2. A fall in the baseline is cushioned; a rise is not.
+		# 2. A fall in what lasts is cushioned; a rise uses the cushion up
+		# (below zero reads as nothing, further down).
 		if = {
-			limit = {
-				has_variable = kehillah_last_baseline_$P$
-				var:kehillah_last_baseline_$P$ > scope:kpm_baseline
-			}
+			limit = { has_variable = kehillah_last_baseline_$P$ }
 			change_variable = { name = kehillah_cushion_$P$ add = var:kehillah_last_baseline_$P$ }
-			change_variable = { name = kehillah_cushion_$P$ subtract = scope:kpm_baseline }
+			change_variable = { name = kehillah_cushion_$P$ subtract = scope:kpm_steady }
 		}
 
 		# 3. Fade both pools.
@@ -126,6 +125,7 @@ kehillah_pillar_model_settle_effect = {
 
 kehillah_pillar_model_settle_one_effect = {
 	save_temporary_scope_value_as = { name = kpm_settle_baseline value = kehillah_$P$_baseline_value }
+	save_temporary_scope_value_as = { name = kpm_settle_steady value = kehillah_$P$_steady_value }
 	primary_title = {
 		if = {
 			limit = { NOT = { has_variable = kehillah_deeds_$P$ } }
@@ -147,7 +147,7 @@ kehillah_pillar_model_settle_one_effect = {
 			}
 		}
 		set_variable = { name = kehillah_last_shown_$P$ value = var:kehillah_var_$P$ }
-		set_variable = { name = kehillah_last_baseline_$P$ value = scope:kpm_settle_baseline }
+		set_variable = { name = kehillah_last_baseline_$P$ value = scope:kpm_settle_steady }
 	}
 }
 

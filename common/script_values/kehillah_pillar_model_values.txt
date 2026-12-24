@@ -29,6 +29,11 @@
 #     (Daniel: "maybe it's good to give a player time to react to losing
 #     status"). A RISE in the baseline is never cushioned: being below
 #     your own baseline was the part that "feels bad".
+#     Since 2026-12-24 a rise also uses up the cushion: when the post is
+#     filled again there is nothing left to soften. Before, every dip added
+#     and no recovery took away, so the cushion never emptied (82 points
+#     for the middle community in a 20-year soak). Waiting court cases are
+#     not cushioned at all (kehillah_stability_steady_value).
 #   - NO CEILING (2026-12-24, docs/spec/2026-12-24-three-pillars-three-
 #     behaviours.md 4.1): each pillar used to have a limit set by its gate
 #     building, above which a gain counted for a quarter. Every point now
@@ -94,8 +99,8 @@ kehillah_stability_deeds_next_value = {
 	multiply = kehillah_deed_retain_value
 }
 
-# The cushion: the stored cushion plus any fall of the baseline since the
-# last tick, faded at the cushion rate.
+# The cushion: the stored cushion, plus a fall or less a rise since the last
+# tick, faded at the cushion rate.
 kehillah_prosperity_cushion_next_value = {
 	value = 0
 	primary_title ?= {
@@ -104,15 +109,15 @@ kehillah_prosperity_cushion_next_value = {
 			add = var:kehillah_cushion_prosperity
 		}
 	}
-	# Any fall of the baseline since the last tick (never a rise).
+	# A fall since the last tick goes in; a rise uses up what is left.
 	if = {
 		limit = { primary_title ?= { has_variable = kehillah_last_baseline_prosperity } }
 		add = {
 			value = primary_title.var:kehillah_last_baseline_prosperity
 			subtract = kehillah_prosperity_steady_value
-			min = 0
 		}
 	}
+	min = 0
 	multiply = kehillah_cushion_retain_value
 }
 kehillah_stability_cushion_next_value = {
@@ -123,15 +128,15 @@ kehillah_stability_cushion_next_value = {
 			add = var:kehillah_cushion_stability
 		}
 	}
-	# Any fall of the baseline since the last tick (never a rise).
+	# A fall since the last tick goes in; a rise uses up what is left.
 	if = {
 		limit = { primary_title ?= { has_variable = kehillah_last_baseline_stability } }
 		add = {
 			value = primary_title.var:kehillah_last_baseline_stability
-			subtract = kehillah_stability_baseline_value
-			min = 0
+			subtract = kehillah_stability_steady_value
 		}
 	}
+	min = 0
 	multiply = kehillah_cushion_retain_value
 }
 

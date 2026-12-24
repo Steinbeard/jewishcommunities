@@ -1065,7 +1065,7 @@ kehillah_pogrom_effect = {
 	primary_title = {
 		kehillah_plunder_effect = { SIZE = kehillah_pogrom_plunder_value }
 		change_variable = { name = kehillah_var_stability add = scope:kehillah_pogrom_victim.kehillah_pogrom_stability_loss_value }
-		clamp_variable = { name = kehillah_var_stability min = 0 max = 100000 }
+		clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
 		set_variable = {
 			name = kehillah_pogrom_memory
 			value = scope:kehillah_pogrom_severity
@@ -1323,10 +1323,14 @@ kehillah_pogrom_burn_one_book_effect = {
 	random_in_list = {
 		variable = kehillah_library_works
 		limit = {
-			NOR = {
-				this = flag:work_tanakh_torah
-				this = flag:work_tanakh_neviim
-				this = flag:work_tanakh_ketuvim
+			# A book written in play is a title, not a flag.
+			trigger_if = {
+				limit = { NOT = { kehillah_is_book_trigger = { BOOK = this } } }
+				NOR = {
+					this = flag:work_tanakh_torah
+					this = flag:work_tanakh_neviim
+					this = flag:work_tanakh_ketuvim
+				}
 			}
 		}
 		save_scope_as = kehillah_cl_book

@@ -88,7 +88,8 @@ paid, brings him home, and closes the contract. At `on_death` the titles, the ch
 
 **How it stands.** The world ran by itself from September 1066 to February 1074 without an error from these files. Of 61 communities
 60 were still there. Middle values: Affluence 628 (361 to 859), Stability 654 (467 to 898), Greatness 466 (290 to 981),
-Danger 11 (0 to 88).
+Danger 11 (0 to 88). A run of twenty years then showed Stability climbing without end; see
+[After twenty years](2026-12-24-three-pillars-step-1.md#after-twenty-years).
 
 ## For whoever builds next
 

@@ -31,6 +31,30 @@ ruling and its four choices, a new leader's welcome, the realm view, and a fifte
 | – | Trade beyond 250 counts for 0.6 | A fifth of all communities were Wealthy after fifteen years |
 | AI courts "settle it without an event, as today" | They hold a sitting off the map (`kehillah_bet_din_ai.0010`) | They never sat at all, so their cases only grew |
 
+## After twenty years
+
+The spec asks for a 20-year run in which "no pillar sits at the top throughout". The first runs stopped at nine years.
+Run to 1086, Stability failed: it only climbed, and some communities passed 1000. Four causes, all mended the same day:
+
+| Cause | Now |
+|---|---|
+| Every tier of the Synagogue and Hekdesh added about as much as the first, and in twenty years every community builds them | Synagogue III, IV and V add 30, 25 and 20 (were 40, 40 and 50); Hekdesh II and III add 30 and 20 (were 40 and 35) |
+| The cushion took in every dip and gave nothing back when the post was filled again, so it never emptied | A rise uses the cushion up. Affluence's too |
+| Each new court case was cushioned, though cases already pile up one by one | Waiting cases aren't cushioned (`kehillah_stability_steady_value`) |
+| Bonuses between two quarters could pass the top of the scale | Every change stops at 1000 |
+
+January 1086, the world running by itself:
+
+| | Lowest | Middle | Highest | Communities at each level, lowest to highest |
+|---|---|---|---|---|
+| Stability before | 84 | 817 | 1000 | not counted |
+| **Stability now** | 210 | 667 | 1000 | 0 / 11 / 24 / 24 / 5 |
+| Affluence now | 229 | 673 | 974 | 0 / 3 / 34 / 26 / 1 |
+| Greatness now | 175 | 500 | 1000 | 0 / 13 / 44 / 4 / 3 |
+
+Three years later Stability stood at 1 / 8 / 28 / 21 / 6, so it has levelled off. The opening in 1066 hardly moved:
+the middle community has 481 (was 463).
+
 ## Mended on the way
 
 - The check on who may arrest a leader (`kehillah_host_arrest_triggers.txt`) wrote errors whenever the game asked it
