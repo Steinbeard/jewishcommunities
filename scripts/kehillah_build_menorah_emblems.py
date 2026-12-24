@@ -33,34 +33,51 @@ def build(style):
     def line(points, width): d.line(coords(points), fill=BLUE, width=width*S, joint='curve')
     def poly(points): d.polygon(coords(points), fill=BLUE)
     def rect(x1,y1,x2,y2): d.rectangle((x1*S,y1*S,x2*S,y2*S), fill=BLUE)
-    xs = (44,72,100,128,156,184,212)
-    # The seven lamps and their flames share a strong, readable top edge.
-    for x in xs:
-        poly([(x-10,54),(x+10,54),(x+7,65),(x+6,70),(x-6,70),(x-7,65)])
-        rect(x-7, 70, x+7, 74)
-    line([(128,68),(128,191)], 16)
-    for x in (44,72,100,156,184,212):
-        side = -1 if x<128 else 1
-        rank = abs(x-128)//28
-        if style == 'curved':
-            path = bezier((128,161), (128+side*rank*20,161), (x,155-rank*4), (x,70))
-        elif style == 'angular':
-            path = [(128,162),(x,162-rank*19),(x,70)]
-        else:
-            path = bezier((128,158), (128+side*rank*23,158), (x,138), (x,70))
-        line(path, 14)
-    if style == 'temple':
-        for y in (112,137,161):
-            d.ellipse(((128-12)*S,(y-7)*S,(128+12)*S,(y+7)*S),fill=BLUE)
-        poly([(114,188),(142,188),(149,199),(107,199)])
-        poly([(105,201),(151,201),(158,211),(98,211)])
+    if style == 'curved':
+        # Narrow, tall lamp on three separate feet, inspired by ancient lamps.
+        xs = (56, 80, 104, 128, 152, 176, 200)
+        for x in xs:
+            poly([(x-7,42),(x+7,42),(x+5,52),(x-5,52)])
+        line([(128,49),(128,196)], 12)
+        for rank, x in enumerate((104,80,56,152,176,200)):
+            side = -1 if x < 128 else 1
+            depth = abs(x-128)//24
+            line(bezier((128,155),(128+side*depth*15,155),
+                        (x,132),(x,50)), 10)
+        # Three feet remain visibly separate even at a small size.
+        line([(128,180),(104,212)], 11)
+        line([(128,180),(152,212)], 11)
+        line([(128,181),(128,213)], 11)
+        for x in (101,128,155):
+            rect(x-8,210,x+8,216)
     elif style == 'angular':
-        poly([(121,185),(135,185),(143,200),(113,200)])
-        poly([(106,202),(150,202),(158,211),(98,211)])
+        # Geometric seven-branched V with a pointed triangular footing.
+        xs = (44,72,100,128,156,184,212)
+        for x in xs:
+            rect(x-6,53,x+6,63)
+        line([(128,58),(128,181)], 14)
+        for x in (44,72,100,156,184,212):
+            side = -1 if x < 128 else 1
+            rank = abs(x-128)//28
+            line([(128,157),(x,157-rank*27),(x,58)], 12)
+        poly([(128,175),(102,211),(154,211)])
+        rect(98,212,158,217)
     else:
-        poly([(122,185),(134,185),(141,197),(115,197)])
-        rect(105,199,151,205)
-        poly([(105,206),(151,206),(157,212),(99,212)])
+        # Wide rounded branches and a stepped, architectural pedestal.
+        xs = (38,68,98,128,158,188,218)
+        for x in xs:
+            poly([(x-9,58),(x+9,58),(x+7,69),(x-7,69)])
+        line([(128,65),(128,179)], 15)
+        for x in (38,68,98,158,188,218):
+            side = -1 if x < 128 else 1
+            rank = abs(x-128)//30
+            line(bezier((128,151),(128+side*rank*23,151),
+                        (x,138),(x,66)), 12)
+        d.ellipse(((128-12)*S,150*S,(128+12)*S,168*S), fill=BLUE)
+        rect(119,169,137,183)
+        poly([(110,182),(146,182),(151,192),(105,192)])
+        rect(99,193,157,202)
+        rect(90,203,166,213)
     im.resize((256,256), Image.Resampling.LANCZOS).save(OUT / f'ce_kehillah_menorah_{style}.dds')
 
 if __name__ == '__main__':
