@@ -1,86 +1,110 @@
-"""Build single-color CK3 heraldic menorahs from editable vector geometry.
+"""Build the 256px RGBA DDS masks for the three Kehillah menorahs.
 
-CK3's colored emblems use the blue channel as their first tint mask and alpha
-for coverage. Render larger and downsample for clean edges at shield scale.
-Requires Pillow. Output is uncompressed 256px RGBA DDS.
+CK3's colored emblems use the blue channel for the first tint and alpha
+for coverage. Supersample coverage independently to keep the tint uniform
+at antialiased edges. Requires Pillow.
 """
 from pathlib import Path
+
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'gfx/coat_of_arms/colored_emblems'
-S = 4
-BLUE = (0, 0, 128, 255)
+OUT = ROOT / "gfx/coat_of_arms/colored_emblems"
+SIZE = 256
+SUPERSAMPLE = 4
+CENTER = SIZE // 2
 
 
-def coords(points):
-    return [(round(x*S), round(y*S)) for x,y in points]
+def pixels(points):
+    return [(round(x * SUPERSAMPLE), round(y * SUPERSAMPLE)) for x, y in points]
 
 
-def bezier(a, b, c, d):
-    result = []
-    for i in range(41):
-        t = i / 40
-        u = 1-t
-        result.append((u**3*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t**3*d[0],
-                       u**3*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t**3*d[1]))
-    return result
+def stroke(draw, points, width):
+    draw.line(pixels(points), fill=255, width=width * SUPERSAMPLE, joint="curve")
 
 
-def build(style):
-    im = Image.new('RGBA', (256*S,256*S), (0,0,0,0))
-    d = ImageDraw.Draw(im)
-    def line(points, width): d.line(coords(points), fill=BLUE, width=width*S, joint='curve')
-    def poly(points): d.polygon(coords(points), fill=BLUE)
-    def rect(x1,y1,x2,y2): d.rectangle((x1*S,y1*S,x2*S,y2*S), fill=BLUE)
-    if style == 'curved':
-        # Narrow, tall lamp on three separate feet, inspired by ancient lamps.
-        xs = (56, 80, 104, 128, 152, 176, 200)
-        for x in xs:
-            poly([(x-7,42),(x+7,42),(x+5,52),(x-5,52)])
-        line([(128,49),(128,196)], 12)
-        for rank, x in enumerate((104,80,56,152,176,200)):
-            side = -1 if x < 128 else 1
-            depth = abs(x-128)//24
-            line(bezier((128,155),(128+side*depth*15,155),
-                        (x,132),(x,50)), 10)
-        # Three feet remain visibly separate even at a small size.
-        line([(128,180),(104,212)], 11)
-        line([(128,180),(152,212)], 11)
-        line([(128,181),(128,213)], 11)
-        for x in (101,128,155):
-            rect(x-8,210,x+8,216)
-    elif style == 'angular':
-        # Geometric seven-branched V with a pointed triangular footing.
-        xs = (44,72,100,128,156,184,212)
-        for x in xs:
-            rect(x-6,53,x+6,63)
-        line([(128,58),(128,181)], 14)
-        for x in (44,72,100,156,184,212):
-            side = -1 if x < 128 else 1
-            rank = abs(x-128)//28
-            line([(128,157),(x,157-rank*27),(x,58)], 12)
-        poly([(128,175),(102,211),(154,211)])
-        rect(98,212,158,217)
-    else:
-        # Wide rounded branches and a stepped, architectural pedestal.
-        xs = (38,68,98,128,158,188,218)
-        for x in xs:
-            poly([(x-9,58),(x+9,58),(x+7,69),(x-7,69)])
-        line([(128,65),(128,179)], 15)
-        for x in (38,68,98,158,188,218):
-            side = -1 if x < 128 else 1
-            rank = abs(x-128)//30
-            line(bezier((128,151),(128+side*rank*23,151),
-                        (x,138),(x,66)), 12)
-        d.ellipse(((128-12)*S,150*S,(128+12)*S,168*S), fill=BLUE)
-        rect(119,169,137,183)
-        poly([(110,182),(146,182),(151,192),(105,192)])
-        rect(99,193,157,202)
-        rect(90,203,166,213)
-    im.resize((256,256), Image.Resampling.LANCZOS).save(OUT / f'ce_kehillah_menorah_{style}.dds')
+def fill(draw, points):
+    draw.polygon(pixels(points), fill=255)
 
-if __name__ == '__main__':
+
+def bezier(start, control1, control2, end):
+    samples = []
+    for step in range(33):
+        t = step / 32
+        u = 1 - t
+        point = tuple(
+            u**3 * a + 3 * u**2 * t * b + 3 * u * t**2 * c + t**3 * d
+            for a, b, c, d in zip(start, control1, control2, end)
+        )
+        samples.append(point)
+    return samples
+
+
+def paired_branch(draw, left, width):
+    right = [(2 * CENTER - x, y) for x, y in reversed(left[:-1])]
+    stroke(draw, left + right, width)
+
+
+def cups(draw, spacing, heights, half_width, depth):
+    for offset, y in zip(range(-3, 4), heights):
+        x = CENTER + offset * spacing
+        fill(draw, [(x - half_width, y), (x + half_width, y),
+                    (x + 5, y + depth), (x - 5, y + depth)])
+
+
+def curved(draw):
+    """A tapered lamp with deep, nested bowls and a splayed tripod."""
+    heights = (49, 44, 39, 34, 39, 44, 49)
+    stroke(draw, [(128, 40), (128, 215)], 14)
+    for x, top, bend, join in ((50, 54, 120, 172),
+                               (76, 49, 104, 149),
+                               (102, 44, 90, 126)):
+        curve = bezier((x, bend), (x, join - 12), (x + 30, join), (128, join))
+        paired_branch(draw, [(x, top), *curve], 12)
+    cups(draw, 26, heights, 9, 12)
+
+    stroke(draw, [(128, 181), (98, 213)], 12)
+    stroke(draw, [(128, 181), (158, 213)], 12)
+    for x in (98, 128, 158):
+        fill(draw, [(x - 9, 210), (x + 9, 210), (x + 11, 218), (x - 11, 218)])
+
+
+def angular(draw):
+    """A faceted lamp with three separate sets of diagonal arms."""
+    heights = (57, 54, 50, 42, 50, 54, 57)
+    stroke(draw, [(128, 47), (128, 199)], 15)
+    for x, top, join in ((41, 62, 166), (70, 59, 138), (99, 55, 110)):
+        elbow = join - (128 - x) * 0.55
+        paired_branch(draw, [(x, top), (x, elbow), (128, join)], 13)
+    cups(draw, 29, heights, 9, 12)
+
+    fill(draw, [(128, 175), (154, 207), (154, 216), (102, 216), (102, 207)])
+    fill(draw, [(98, 209), (158, 209), (158, 216), (98, 216)])
+
+
+def temple(draw):
+    """A broad lamp with level cups and a stepped pedestal."""
+    stroke(draw, [(128, 63), (128, 192)], 16)
+    for x, bend, join in ((35, 101, 163), (66, 88, 141), (97, 79, 119)):
+        curve = bezier((x, bend), (x, join - 1), (x + 32, join), (128, join))
+        paired_branch(draw, [(x, 64), *curve], 13)
+    cups(draw, 31, (56,) * 7, 10, 14)
+
+    fill(draw, [(116, 177), (140, 177), (148, 191), (108, 191)])
+    fill(draw, [(99, 189), (157, 189), (157, 202), (99, 202)])
+    fill(draw, [(87, 200), (169, 200), (169, 214), (87, 214)])
+
+
+def build(design):
+    mask = Image.new("L", (SIZE * SUPERSAMPLE, SIZE * SUPERSAMPLE))
+    design(ImageDraw.Draw(mask))
+    alpha = mask.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+    emblem = Image.new("RGBA", (SIZE, SIZE), (0, 0, 128, 0))
+    emblem.putalpha(alpha)
+    emblem.save(OUT / f"ce_kehillah_menorah_{design.__name__}.dds")
+
+
+if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ('curved','angular','temple'):
-        build(name)
+    for design in (curved, angular, temple):
+        build(design)
