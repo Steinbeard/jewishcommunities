@@ -3,7 +3,8 @@
 # Activity: common/activities/activity_types/kehillah_kallah.txt.
 #   .0001 the rows are seated (host)
 #   .0010 the examination, halfway through the Tractate (host)
-#   .0020 the questions of the Exile (host)
+#   .0020 the questions of the Exile (host); a ruling for the rite, if he
+#         heads it: kehillah_reception_effects.txt
 #   .0098 a guest goes home (players)
 #   .0099 the Kallah closes (host)
 #   .0100 hidden: an AI Kallah has been handed to its Gaon
@@ -56,6 +57,16 @@ kehillah_kallah.0001 = {
 		name = kehillah_kallah.0001.a
 		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_kallah_seat_learned_fame }
 		custom_tooltip = kehillah_kallah.0001.a.tt
+		# Whom he seated speaks when he rules (.0020).
+		hidden_effect = {
+			scope:activity = {
+				set_variable = { name = kehillah_kallah_row value = flag:learned }
+				if = {
+					limit = { exists = scope:kk_first_sage }
+					set_variable = { name = kehillah_kallah_sage value = scope:kk_first_sage }
+				}
+			}
+		}
 		ai_chance = {
 			base = 40
 			modifier = { add = 20 learning >= 15 }
@@ -67,6 +78,7 @@ kehillah_kallah.0001 = {
 	option = {
 		name = kehillah_kallah.0001.b
 		kehillah_receive_communal_funds_effect = { AMOUNT = kehillah_kallah_seat_gifts_value }
+		hidden_effect = { scope:activity = { set_variable = { name = kehillah_kallah_row value = flag:generous } } }
 		ai_chance = {
 			base = 30
 			modifier = { add = 30 has_trait = greedy }
@@ -81,6 +93,7 @@ kehillah_kallah.0001 = {
 		custom_tooltip = kehillah_kallah.0001.c.tt
 		hidden_effect = {
 			scope:activity = {
+				set_variable = { name = kehillah_kallah_row value = flag:leaders }
 				every_attending_character = {
 					limit = {
 						NOT = { this = scope:host }
@@ -239,6 +252,19 @@ kehillah_kallah.0020 = {
 		primary_title = { save_scope_as = kk_seat }
 		set_variable = { name = kehillah_kallah_questions value = kehillah_kallah_questions_count_value days = 30 }
 		set_variable = { name = kehillah_kallah_donations value = kehillah_kallah_donations_value days = 30 }
+		kehillah_gaon_pick_banned_effect = yes
+	}
+
+	# One of the questions is the whole rite's: he rules on it.
+	option = {
+		name = kehillah_kallah.0020.d
+		trigger = { kehillah_gaon_may_rule_here_trigger = yes }
+		custom_tooltip = kehillah_kallah.0020.d.tt
+		hidden_effect = { kehillah_gaon_takes_up_a_ruling_effect = yes }
+		ai_chance = {
+			base = 3
+			modifier = { add = 200 kehillah_any_ruling_matter_open_trigger = yes }
+		}
 	}
 
 	# Answer every question.
@@ -265,6 +291,7 @@ kehillah_kallah.0020 = {
 				}
 			}
 		}
+		kehillah_sitting_next_effect = yes
 		ai_chance = {
 			base = 40
 			modifier = { add = 20 has_trait = generous }
@@ -277,6 +304,7 @@ kehillah_kallah.0020 = {
 		name = kehillah_kallah.0020.b
 		trigger = { NOT = { var:kehillah_kallah_questions ?= 0 } }
 		kehillah_receive_communal_funds_effect = { AMOUNT = var:kehillah_kallah_donations }
+		kehillah_sitting_next_effect = yes
 		ai_chance = {
 			base = 30
 			modifier = { add = 30 has_trait = greedy }
@@ -288,11 +316,21 @@ kehillah_kallah.0020 = {
 	option = {
 		name = kehillah_kallah.0020.c
 		add_prestige = major_prestige_gain
+		kehillah_sitting_next_effect = yes
 		ai_chance = {
 			base = 20
 			modifier = { add = 20 has_trait = arrogant }
 			modifier = { add = 10 has_trait = ambitious }
 		}
+	}
+
+	# A leader who has long been under Niddui: the rows hear the ban.
+	option = {
+		name = kehillah_kallah.0020.e
+		trigger = { exists = scope:kehillah_gaon_banned }
+		kehillah_gaon_ban_effect = yes
+		kehillah_sitting_next_effect = yes
+		ai_chance = { base = 10 }
 	}
 }
 
@@ -346,12 +384,12 @@ kehillah_kallah.0099 = {
 }
 
 # ---------------------------------------------------------------------
-# .0100 / .0101 hidden: the AI Kallah
+# .0100 / .0101 hidden: the AI Kallah, and the AI's Assembly
 # ---------------------------------------------------------------------
 kehillah_kallah.0100 = {
 	type = character_event
 	hidden = yes
-	trigger = { kehillah_kallah_hosting_now_trigger = yes }
+	trigger = { kehillah_hosts_gaons_gathering_trigger = yes }
 	immediate = {
 		involved_activity = { save_scope_as = activity }
 		save_scope_as = host
@@ -365,7 +403,7 @@ kehillah_kallah.0101 = {
 	type = character_event
 	hidden = yes
 	trigger = {
-		kehillah_kallah_hosting_now_trigger = yes
+		kehillah_hosts_gaons_gathering_trigger = yes
 		involved_activity = { has_variable = kehillah_kallah_await_gathering }
 	}
 	immediate = {
@@ -377,7 +415,11 @@ kehillah_kallah.0101 = {
 		if = {
 			limit = { scope:activity = { has_variable = kehillah_kallah_gathering_waiting } }
 			scope:activity = { remove_variable = kehillah_kallah_gathering_waiting }
-			kehillah_kallah_open_gathering_effect = yes
+			if = {
+				limit = { scope:activity = { has_activity_type = activity_kehillah_kallah } }
+				kehillah_kallah_open_gathering_effect = yes
+			}
+			else = { kehillah_olives_open_effect = yes }
 		}
 		else = {
 			debug_log = "KEHILLAH_KALLAH AI GATHERED phase 1 not active yet; it will seat the rows itself"

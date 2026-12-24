@@ -1,5 +1,6 @@
 ﻿# A MATTER AWAITS YOUR RULING (spec section 4): a head who could call his
-# rite together, and has a question waiting.
+# rite together, and has a question waiting. And a ruling of his that
+# somebody refuses (spec section 7).
 action_kehillah_matter_waits = {
 	type = alert
 	icon = action_can_host_activity
@@ -34,9 +35,70 @@ action_kehillah_matter_waits = {
 					activity_type = activity_type:activity_kehillah_synod
 				}
 			}
+			else_if = {
+				limit = {
+					kehillah_gaon_may_rule_trigger = yes
+					kehillah_any_ruling_matter_open_trigger = yes
+				}
+				if = {
+					limit = { can_host_activity = activity_kehillah_kallah }
+					try_create_important_action = {
+						important_action_type = action_kehillah_matter_waits
+						actor = root
+						activity_type = activity_type:activity_kehillah_kallah
+					}
+				}
+				else_if = {
+					limit = { can_host_activity = activity_kehillah_mount_of_olives }
+					try_create_important_action = {
+						important_action_type = action_kehillah_matter_waits
+						actor = root
+						activity_type = activity_type:activity_kehillah_mount_of_olives
+					}
+				}
+			}
 		}
 	}
 	effect = {
 		scope:activity_type = { open_view_data = activity_list_detail_host_window }
+	}
+}
+
+action_kehillah_ruling_refused = {
+	type = alert
+	icon = action_take_decision
+	priority = 250
+	check_create_action = {
+		if = {
+			limit = {
+				is_ai = no
+				exists = rite
+				exists = primary_title
+				rite = {
+					has_variable = kehillah_rc_open
+					var:kehillah_rc_seat ?= root.primary_title
+				}
+			}
+			rite = {
+				every_in_list = {
+					variable = kehillah_rc_refusers
+					limit = { exists = holder }
+					holder = {
+						try_create_important_action = {
+							important_action_type = action_kehillah_ruling_refused
+							actor = root
+							recipient = this
+						}
+					}
+				}
+			}
+		}
+	}
+	effect = {
+		open_interaction_window = {
+			interaction = kehillah_seek_assent_interaction
+			actor = root
+			recipient = scope:recipient
+		}
 	}
 }

@@ -1,7 +1,7 @@
 ﻿# Synods, the Gaon's rulings and the Sanhedrin: the build
 
-**Status:** BUILDING. Stages 1 to 3 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
-Stages 4 to 6 are not started. The spec is
+**Status:** BUILDING. Stages 1 to 4 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
+Stages 5 and 6 are not started. The spec is
 [here](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md); this note says what the code does and where it departs.
 
 **Replaces** the build described in [Synod consolidation](../spec/2026-11-26-synod-consolidation.md) and the vote parts of
@@ -93,6 +93,38 @@ book then stands as Foundational in that rite. Giving it up returns it to where 
 **A trap:** the lines that name a work in a scope must stay in `kehillah_book_object_l_english.yml`. `kehillah_open_book_gui.py` rewrites
 them anywhere else into text that calls itself.
 
+## Stage 4: the Gaon's rulings
+
+**In play.** The head of a geonic rite can rule for it, alone, at his Kallah or at the Assembly, once in ten years. He picks a waiting matter
+or a question of his own, hears the first row and the other academy, and sees who would refuse. The ruling binds at once. Each community
+then follows or refuses for up to five years, and he can win refusers over one by one.
+
+| What | Where |
+|---|---|
+| Who may rule, who is asked, what the variables mean | `common/scripted_triggers/kehillah_reception_triggers.txt` |
+| Every number behind an answer | `common/script_values/kehillah_reception_values.txt` |
+| Weighing, ruling, the yearly look, how it ends | `common/scripted_effects/kehillah_reception_effects.txt` |
+| The events `kehillah_reception.0001` to `.0021` | `scripts/kehillah_reception_build.py` writes them |
+| Seek Assent | `common/character_interactions/kehillah_assent_interactions.txt` |
+| The alert for a refuser | `common/important_actions/kehillah_matter_actions.txt` |
+| The Assembly in exile, and its names | `kehillah_olives_in_exile_trigger`, `kehillah_assembly_custom_loc.txt` |
+
+**How it runs.**
+1. At the Kallah's last scene, or on the Mount after the calendar, "I will rule" opens the Synod's own agenda (`kehillah_sitting.0100`).
+   Bans and calling it off are hidden there.
+2. `kehillah_motion_put_effect` sends a Gaon's question to `kehillah_reception.0001` instead of to a debate.
+3. While he weighs it, the motion is on the gathering. When he rules it passes to the rite, because the gathering ends.
+4. The ruling belongs to the academy's title, not to the man. If he dies, his successor inherits the refusers and the alert.
+5. AI leaders answer at once. A player gets a letter. Each year refusers whose reasons have changed come round.
+6. After five years, or as soon as nobody refuses, it closes: kept, settled, standing or overturned.
+
+**The forecast is the vote.** The same value decides both, so nobody surprises him except a player, and anyone the other Gaon sways later.
+
+**The Assembly** can now be held in exile, with its own name, no procession and no pilgrims' gifts, and AI Gaonim hold it through the
+Kallah's stand-in, called in August.
+
+**A ban is not a ruling.** A Gaon can read one out at either gathering on a leader who is deep in Niddui. It uses no rest and nobody votes on it.
+
 ## Departures from the spec
 
 | Spec | Built | Why |
@@ -104,6 +136,11 @@ them anywhere else into text that calls itself.
 | Each side's leading community sways the undecided | The host's, and the leading opponent's | The host always leads his side |
 | The Sanhedrin's rulings reach every rite | A tenet permitted or forbidden does. A practice changes in the Nasi's own rite | The rites accept or resist in stage 5 |
 | A leader brings a tenet he likes | He must know it. The head who takes the matter up need not | Otherwise nobody could bring a head anything new |
+| Hovering shows each leader's reasons for refusing | The forecast lists names; the reasons are in the Seek Assent window | Ten breakdowns in one tooltip can't be read |
+| A favor buys the other Gaon's silence | Any way of winning him over does | He is one of the refusers, so Seek Assent already reaches him |
+| A refuser's reasons can change either way | Those who follow leave only when the other Gaon speaks against it | Otherwise a ruling could unravel from ordinary changes of opinion |
+| The ruling leaves the record with a loss | It enters the record only when kept, and an overturned one takes a gathering off | It would otherwise be counted before anyone had accepted it |
+| Anyone who refuses stays a refuser | One who leaves the rite is dropped from the count | He is no longer asked |
 
 ## For Daniel
 
@@ -113,6 +150,9 @@ The ten choices in the spec's section 13 are still open. These came up in the bu
    Nasi still can.
 2. **What binds the whole faith takes two thirds** of the votes. Everything else takes a majority.
 3. **The art is borrowed** from the Bet Din and the Kallah: activity pictures, headers and phase icons.
+4. **AI Gaonim rule mostly when a matter waits,** and never when more than half would refuse. So an overturned ruling will nearly always be a
+   player's.
+5. **The number of communities matters.** In a rite with three others, one refuser is already more than a quarter, so the ruling can't settle.
 
 ## What to play
 
@@ -141,7 +181,24 @@ in your rite, with every book written in play.
     in play. In the library it stands as Foundational afterward.
 17. **Argue from the sources** as a rabbi with mastered books: the option names one that fits the question.
 
+**The Gaon's rulings.** Play a Gaon who heads his rite: Pumbedita or Sura in 867, Jerusalem in 1066. `event kehillah_reception_debug.1` logs who
+may rule, and later each community's answer and score.
+
+18. **Hold a Kallah** and seat the learned in front. In the last scene choose to rule, and pick a question.
+19. **The forecast:** the first row's leader and the other Gaon have portraits, and the hover lists who would refuse.
+20. **Rule.** The faith window shows the change, and an alert appears for each refuser. The Kallah then ends by itself.
+21. **Seek Assent** from the alert. The reasons add up, and a success removes the alert.
+22. **Settle one:** `.4` leaves a single refuser; `.5`, then `.2`, closes it. With five or more other communities it settles, and the record names it.
+23. **Overturn one:** rule again (`.6` rests the rite), `.3` makes everyone refuse, then `.5` and `.2`. The rite goes back to what it was.
+24. **Let it rest** at the forecast: you are back at the letters and can still choose.
+25. **As an ordinary leader,** get the letter, refuse, and check that the Gaon asks again within a few years.
+26. **The Assembly in 1178** as the Gaon at Damascus or Giza: its name, no procession, no gifts intent, and a ruling before the names.
+27. **An AI Assembly:** `event kehillah_kallah_debug.3`, then `.2` two months later.
+
 ## Checks
+
+- Stage 4, xTiger against the last run of stage 3: one new report, false. A motion's subject can be a person, a tenet or a book, and the
+  validator settles on one kind. No test fails that didn't before stage 1. `test_kehillah_reception.py` is new.
 
 - Stage 3, xTiger against the last run before it: three new reports, all of them the validator not knowing variable maps. The catalogue
   and book generators, run in a copy, write the same standing values as the ones here. No test fails that didn't before.

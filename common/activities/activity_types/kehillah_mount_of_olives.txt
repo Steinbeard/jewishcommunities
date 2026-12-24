@@ -16,34 +16,53 @@
 # Kallah's guest rules and its host rewards (kehillah_kallah_host_rewards_
 # effect).
 #
-# First pass: player hosts only. An AI Gaon of the Land of Israel does not
-# convene it yet (the Kallah's stand-in pattern would be the way).
+# 2026-12-24: a Gaon in exile holds it where he lives, as the Assembly of the
+# Academy (kehillah_olives_in_exile_trigger). An AI Gaon convenes it through
+# the Kallah's stand-in. The rite's head may rule for his rite between the
+# calendar and the titles (kehillah_olives.0015).
 # =====================================================================
 
 activity_kehillah_mount_of_olives = {
 	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_kehillah_mount_of_olives.dds"
 
 	is_shown = {
-		kehillah_olives_can_host_trigger = yes
+		trigger_if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			is_ai = yes
+			is_landed = yes
+			is_adult = yes
+		}
+		trigger_else = {
+			kehillah_olives_can_host_trigger = yes
+		}
 	}
 
 	can_start_showing_failures_only = {
-		NOT = { is_activity_type_on_cooldown = activity_kehillah_mount_of_olives }
-		is_imprisoned = no
-		custom_tooltip = {
-			text = kehillah_olives_season_tt
-			# Planned in July-September; the guests have a month to arrive, so
-			# it meets in August-October, at Sukkot (live check 2026-12-15:
-			# with the Kallah's two months it met in December).
-			OR = {
-				current_month = 7
-				current_month = 8
-				current_month = 9
+		trigger_if = {
+			limit = { has_variable = kehillah_kallah_stand_in_for }
+			custom_tooltip = {
+				text = kehillah_olives_stand_in_cannot_host_tt
+				var:kehillah_kallah_stand_in_for = { kehillah_olives_ai_can_host_trigger = yes }
 			}
 		}
-		custom_tooltip = {
-			text = kehillah_no_hosting_during_crisis_tt
-			kehillah_no_crisis_blocks_hosting_trigger = yes
+		trigger_else = {
+			NOT = { is_activity_type_on_cooldown = activity_kehillah_mount_of_olives }
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_olives_season_tt
+				# Planned in July-September; the guests have a month to arrive, so
+				# it meets in August-October, at Sukkot (live check 2026-12-15:
+				# with the Kallah's two months it met in December).
+				OR = {
+					current_month = 7
+					current_month = 8
+					current_month = 9
+				}
+			}
+			custom_tooltip = {
+				text = kehillah_no_hosting_during_crisis_tt
+				kehillah_no_crisis_blocks_hosting_trigger = yes
+			}
 		}
 	}
 
@@ -51,7 +70,10 @@ activity_kehillah_mount_of_olives = {
 		scope:host = {
 			is_alive = yes
 			is_imprisoned = no
-			government_has_flag = government_is_kehillah
+			OR = {
+				government_has_flag = government_is_kehillah
+				has_variable = kehillah_kallah_stand_in_for
+			}
 		}
 	}
 
@@ -61,8 +83,14 @@ activity_kehillah_mount_of_olives = {
 	max_province_icons = 1
 
 	is_location_valid = {
-		exists = scope:host.domicile
-		this = scope:host.domicile.domicile_location
+		trigger_if = {
+			limit = { scope:host = { has_variable = kehillah_kallah_stand_in_for } }
+			this = scope:host.var:kehillah_kallah_stand_in_for.domicile.domicile_location
+		}
+		trigger_else = {
+			exists = scope:host.domicile
+			this = scope:host.domicile.domicile_location
+		}
 	}
 
 	ai_will_select_province = {
@@ -85,12 +113,19 @@ activity_kehillah_mount_of_olives = {
 		treasury_or_gold = kehillah_kallah_gold_cost_value
 	}
 
+	on_start = {
+		if = {
+			limit = { scope:host = { has_variable = kehillah_kallah_stand_in_for } }
+			kehillah_kallah_stand_in_handoff_effect = yes
+		}
+	}
+
 	allow_zero_guest_invites = yes
 	open_invite = yes
 	max_guests = 100
 	max_guest_arrival_delay_time = { months = kehillah_olives_arrival_months }
 
-	# The Kallah's rules: they resolve scope:host when there is no stand-in.
+	# The Kallah's rules: they resolve the Gaon behind a stand-in.
 	guest_invite_rules = {
 		defaults = {
 			1 = kehillah_kallah_invite_rule_disciples
@@ -102,7 +137,11 @@ activity_kehillah_mount_of_olives = {
 	}
 
 	can_be_activity_guest = {
-		kehillah_kallah_may_attend_trigger = { HOST = scope:host }
+		trigger_if = {
+			limit = { scope:host = { has_variable = kehillah_kallah_stand_in_for } }
+			kehillah_kallah_may_attend_trigger = { HOST = scope:host.var:kehillah_kallah_stand_in_for }
+		}
+		trigger_else = { kehillah_kallah_may_attend_trigger = { HOST = scope:host } }
 	}
 
 	guest_join_chance = {
@@ -130,6 +169,11 @@ activity_kehillah_mount_of_olives = {
 			add = 10
 			piety_level >= 2
 			desc = KEHILLAH_OLIVES_GUEST_PILGRIM
+		}
+		modifier = {
+			scope:host = { kehillah_olives_in_exile_trigger = yes }
+			add = kehillah_olives_exile_join
+			desc = KEHILLAH_OLIVES_GUEST_EXILE
 		}
 		modifier = {
 			scope:minimal_travel_time > 60
@@ -211,12 +255,20 @@ activity_kehillah_mount_of_olives = {
 
 			on_phase_active = {
 				if = {
-					limit = { this = scope:host }
-					scope:activity = {
-						progress_activity_phase_after = { days = kehillah_olives_procession_days }
-						set_variable = { name = kehillah_kallah_attendance value = kehillah_kallah_attendance_count_value }
+					limit = {
+						this = scope:host
+						scope:activity = { has_variable = kehillah_kallah_await_gathering }
 					}
-					trigger_event = { id = kehillah_olives.0001 days = 2 }
+					# An AI's guests were added after planning: hold it until
+					# kehillah_kallah.0101 opens it.
+					scope:activity = {
+						set_variable = { name = kehillah_kallah_gathering_waiting value = yes }
+						progress_activity_phase_after = { days = kehillah_kallah_stand_in_gathering_days }
+					}
+				}
+				else_if = {
+					limit = { this = scope:host }
+					kehillah_olives_open_effect = yes
 				}
 			}
 		}
@@ -265,10 +317,16 @@ activity_kehillah_mount_of_olives = {
 			on_phase_active = {
 				if = {
 					limit = { this = scope:host }
-					scope:activity = {
-						progress_activity_phase_after = { days = kehillah_olives_titles_days }
+					# A ruling first, if there is one to give.
+					if = {
+						limit = { kehillah_gaon_may_rule_here_trigger = yes }
+						scope:activity = { progress_activity_phase_after = { days = kehillah_sitting_phase_days_max } }
+						trigger_event = { id = kehillah_olives.0015 days = 1 }
 					}
-					trigger_event = { id = kehillah_olives.0020 days = 1 }
+					else = {
+						scope:activity = { progress_activity_phase_after = { days = kehillah_olives_titles_days } }
+						trigger_event = { id = kehillah_olives.0020 days = 1 }
+					}
 				}
 			}
 		}
@@ -286,9 +344,16 @@ activity_kehillah_mount_of_olives = {
 
 	ai_will_do = {
 		value = 0
+		if = {
+			limit = {
+				is_ai = yes
+				has_character_flag = kehillah_kallah_ai_override
+			}
+			add = 10000
+		}
 	}
 
-	ai_check_interval = 60
+	ai_check_interval = 12
 
 	host_intents = {
 		default = kehillah_olives_proclaim_intent

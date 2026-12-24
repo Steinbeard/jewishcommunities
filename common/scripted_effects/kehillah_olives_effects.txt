@@ -3,6 +3,19 @@
 # (docs/spec/2026-12-15-learning-journeys.md 14.13).
 # =====================================================================
 
+# Scope: the host; scope:activity saved. Those who came are counted, and it
+# begins: with the procession, unless he is in exile.
+kehillah_olives_open_effect = {
+	scope:activity = {
+		progress_activity_phase_after = { days = kehillah_olives_procession_days }
+		set_variable = { name = kehillah_kallah_attendance value = kehillah_kallah_attendance_count_value }
+	}
+	if = {
+		limit = { NOT = { kehillah_olives_in_exile_trigger = yes } }
+		trigger_event = { id = kehillah_olives.0001 days = 2 }
+	}
+}
+
 # Scope: the host (the activity's on_complete; scope:activity saved).
 kehillah_olives_host_close_effect = {
 	set_variable = {
@@ -18,6 +31,7 @@ kehillah_olives_host_close_effect = {
 		limit = { has_activity_intent = kehillah_olives_gifts_intent }
 		set_variable = { name = kehillah_olives_gifts_intent value = yes days = 30 }
 	}
+	add_character_flag = { flag = kehillah_kallah_ai_recently_held days = kehillah_kallah_ai_cooldown_days }
 	debug_log = "KEHILLAH_OLIVES: the Assembly closes"
 	debug_log_scopes = yes
 	trigger_event = kehillah_olives.0099
@@ -32,8 +46,12 @@ kehillah_olives_host_rewards_effect = {
 		limit = { has_variable = kehillah_olives_proclaimed }
 		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_olives_proclaim_intent_fame }
 	}
-	save_scope_value_as = { name = ko_gifts value = kehillah_olives_gifts_value }
-	kehillah_receive_communal_funds_effect = { AMOUNT = scope:ko_gifts }
+	# The pilgrims' gifts are for the Mount.
+	if = {
+		limit = { NOT = { kehillah_olives_in_exile_trigger = yes } }
+		save_scope_value_as = { name = ko_gifts value = kehillah_olives_gifts_value }
+		kehillah_receive_communal_funds_effect = { AMOUNT = scope:ko_gifts }
+	}
 	hidden_effect = {
 		remove_variable = kehillah_olives_proclaimed
 		remove_variable = kehillah_olives_gifts_intent

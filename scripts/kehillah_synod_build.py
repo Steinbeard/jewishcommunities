@@ -341,7 +341,13 @@ def matter_option(n):
 			trigger = {{ rite.var:kehillah_mt_kind_{n} ?= flag:book rite = {{ is_target_in_variable_list = {{ name = kehillah_canon_received target = var:kehillah_mt_subject_{n} }} }} }}
 			text = kehillah_matter_{n}_book_withdraw
 		}}
-		trigger = {{ kehillah_matter_open_trigger = {{ N = {n} }} }}
+		trigger = {{
+			kehillah_matter_open_trigger = {{ N = {n} }}
+			OR = {{
+				NOT = {{ kehillah_at_gaons_gathering_trigger = yes }}
+				kehillah_ruling_matter_open_trigger = {{ N = {n} }}
+			}}
+		}}
 		if = {{
 			limit = {{ exists = scope:kehillah_mt_by_{n} }}
 			custom_tooltip = kehillah_matter_{n}_by_tt
@@ -501,7 +507,8 @@ def events():
 
 # ---------------------------------------------------------------------
 # .0100 WHAT IS BEFORE US. The one who presides chooses the question: a
-# matter that waits, or one of his own. At a Synod the letters carry it.
+# matter that waits, or one of his own. At a Synod the letters carry it. At
+# the Kallah and the Assembly a Gaon chooses here what he will rule on.
 # ---------------------------------------------------------------------
 kehillah_sitting.0100 = {{
 	type = character_event
@@ -509,10 +516,21 @@ kehillah_sitting.0100 = {{
 	desc = {{
 		first_valid = {{
 			triggered_desc = {{ trigger = {{ involved_activity = {{ has_activity_type = activity_kehillah_sanhedrin }} }} desc = kehillah_sitting.0100.desc.sanhedrin }}
+			triggered_desc = {{ trigger = {{ involved_activity = {{ has_activity_type = activity_kehillah_kallah }} }} desc = kehillah_sitting.0100.desc.kallah }}
+			triggered_desc = {{ trigger = {{ involved_activity = {{ has_activity_type = activity_kehillah_mount_of_olives }} }} desc = kehillah_sitting.0100.desc.olives }}
 			desc = kehillah_sitting.0100.desc.synod
 		}}
 		first_valid = {{
-			triggered_desc = {{ trigger = {{ kehillah_any_matter_open_trigger = yes }} desc = kehillah_sitting.0100.desc.matters }}
+			triggered_desc = {{
+				trigger = {{
+					kehillah_any_matter_open_trigger = yes
+					OR = {{
+						NOT = {{ kehillah_at_gaons_gathering_trigger = yes }}
+						kehillah_any_ruling_matter_open_trigger = yes
+					}}
+				}}
+				desc = kehillah_sitting.0100.desc.matters
+			}}
 			desc = kehillah_sitting.0100.desc.none
 		}}
 	}}
@@ -552,15 +570,27 @@ kehillah_sitting.0100 = {{
 
 	option = {{
 		name = kehillah_sitting.0100.ban
-		trigger = {{ kehillah_synod_can_propose_herem_person_trigger = yes }}
+		trigger = {{
+			NOT = {{ kehillah_at_gaons_gathering_trigger = yes }}
+			kehillah_synod_can_propose_herem_person_trigger = yes
+		}}
 		custom_tooltip = kehillah_sitting.0100.ban.tt
 		trigger_event = kehillah_sitting.0110
 		ai_chance = {{ base = 20 }}
 	}}
 
+	# The Kallah and the Assembly have other work to go back to.
+	option = {{
+		name = kehillah_sitting.0100.not_now
+		trigger = {{ kehillah_at_gaons_gathering_trigger = yes }}
+		hidden_effect = {{ kehillah_gaon_lets_it_rest_effect = yes }}
+		ai_chance = {{ base = 1 }}
+	}}
+
 	# Called for nothing, and sent home.
 	option = {{
 		name = kehillah_sitting.0100.call_off
+		trigger = {{ NOT = {{ kehillah_at_gaons_gathering_trigger = yes }} }}
 		custom_tooltip = kehillah_sitting_call_off_tt
 		hidden_effect = {{
 			involved_activity = {{ save_scope_as = kehillah_called_off }}

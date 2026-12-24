@@ -3,7 +3,8 @@ namespace = kehillah_sitting
 
 # ---------------------------------------------------------------------
 # .0100 WHAT IS BEFORE US. The one who presides chooses the question: a
-# matter that waits, or one of his own. At a Synod the letters carry it.
+# matter that waits, or one of his own. At a Synod the letters carry it. At
+# the Kallah and the Assembly a Gaon chooses here what he will rule on.
 # ---------------------------------------------------------------------
 kehillah_sitting.0100 = {
 	type = character_event
@@ -11,10 +12,21 @@ kehillah_sitting.0100 = {
 	desc = {
 		first_valid = {
 			triggered_desc = { trigger = { involved_activity = { has_activity_type = activity_kehillah_sanhedrin } } desc = kehillah_sitting.0100.desc.sanhedrin }
+			triggered_desc = { trigger = { involved_activity = { has_activity_type = activity_kehillah_kallah } } desc = kehillah_sitting.0100.desc.kallah }
+			triggered_desc = { trigger = { involved_activity = { has_activity_type = activity_kehillah_mount_of_olives } } desc = kehillah_sitting.0100.desc.olives }
 			desc = kehillah_sitting.0100.desc.synod
 		}
 		first_valid = {
-			triggered_desc = { trigger = { kehillah_any_matter_open_trigger = yes } desc = kehillah_sitting.0100.desc.matters }
+			triggered_desc = {
+				trigger = {
+					kehillah_any_matter_open_trigger = yes
+					OR = {
+						NOT = { kehillah_at_gaons_gathering_trigger = yes }
+						kehillah_any_ruling_matter_open_trigger = yes
+					}
+				}
+				desc = kehillah_sitting.0100.desc.matters
+			}
 			desc = kehillah_sitting.0100.desc.none
 		}
 	}
@@ -45,7 +57,13 @@ kehillah_sitting.0100 = {
 			trigger = { rite.var:kehillah_mt_kind_1 ?= flag:book rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_1 } } }
 			text = kehillah_matter_1_book_withdraw
 		}
-		trigger = { kehillah_matter_open_trigger = { N = 1 } }
+		trigger = {
+			kehillah_matter_open_trigger = { N = 1 }
+			OR = {
+				NOT = { kehillah_at_gaons_gathering_trigger = yes }
+				kehillah_ruling_matter_open_trigger = { N = 1 }
+			}
+		}
 		if = {
 			limit = { exists = scope:kehillah_mt_by_1 }
 			custom_tooltip = kehillah_matter_1_by_tt
@@ -75,7 +93,13 @@ kehillah_sitting.0100 = {
 			trigger = { rite.var:kehillah_mt_kind_2 ?= flag:book rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_2 } } }
 			text = kehillah_matter_2_book_withdraw
 		}
-		trigger = { kehillah_matter_open_trigger = { N = 2 } }
+		trigger = {
+			kehillah_matter_open_trigger = { N = 2 }
+			OR = {
+				NOT = { kehillah_at_gaons_gathering_trigger = yes }
+				kehillah_ruling_matter_open_trigger = { N = 2 }
+			}
+		}
 		if = {
 			limit = { exists = scope:kehillah_mt_by_2 }
 			custom_tooltip = kehillah_matter_2_by_tt
@@ -105,7 +129,13 @@ kehillah_sitting.0100 = {
 			trigger = { rite.var:kehillah_mt_kind_3 ?= flag:book rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_3 } } }
 			text = kehillah_matter_3_book_withdraw
 		}
-		trigger = { kehillah_matter_open_trigger = { N = 3 } }
+		trigger = {
+			kehillah_matter_open_trigger = { N = 3 }
+			OR = {
+				NOT = { kehillah_at_gaons_gathering_trigger = yes }
+				kehillah_ruling_matter_open_trigger = { N = 3 }
+			}
+		}
 		if = {
 			limit = { exists = scope:kehillah_mt_by_3 }
 			custom_tooltip = kehillah_matter_3_by_tt
@@ -145,15 +175,27 @@ kehillah_sitting.0100 = {
 
 	option = {
 		name = kehillah_sitting.0100.ban
-		trigger = { kehillah_synod_can_propose_herem_person_trigger = yes }
+		trigger = {
+			NOT = { kehillah_at_gaons_gathering_trigger = yes }
+			kehillah_synod_can_propose_herem_person_trigger = yes
+		}
 		custom_tooltip = kehillah_sitting.0100.ban.tt
 		trigger_event = kehillah_sitting.0110
 		ai_chance = { base = 20 }
 	}
 
+	# The Kallah and the Assembly have other work to go back to.
+	option = {
+		name = kehillah_sitting.0100.not_now
+		trigger = { kehillah_at_gaons_gathering_trigger = yes }
+		hidden_effect = { kehillah_gaon_lets_it_rest_effect = yes }
+		ai_chance = { base = 1 }
+	}
+
 	# Called for nothing, and sent home.
 	option = {
 		name = kehillah_sitting.0100.call_off
+		trigger = { NOT = { kehillah_at_gaons_gathering_trigger = yes } }
 		custom_tooltip = kehillah_sitting_call_off_tt
 		hidden_effect = {
 			involved_activity = { save_scope_as = kehillah_called_off }

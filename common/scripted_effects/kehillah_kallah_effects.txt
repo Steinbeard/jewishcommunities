@@ -193,14 +193,15 @@ kehillah_kallah_guest_close_effect = {
 # AI KALLOT, through a landed stand-in (the Bet Din's pattern).
 # =====================================================================
 
-# Scope: an AI Gaon who passes kehillah_kallah_ai_can_host_trigger.
+# Scope: an AI Gaon who passes kehillah_kallah_ai_can_host_trigger, or the
+# Assembly's twin of it. KIND: kallah or mount_of_olives.
 kehillah_kallah_ai_convene_effect = {
 	save_scope_as = kehillah_kk_ai_leader
 	if = {
 		limit = { is_landed = yes }
 		add_character_flag = { flag = kehillah_kallah_ai_override days = 60 }
 		debug_log = "KEHILLAH_KALLAH AI ATTEMPT direct (landed Gaon)"
-		ai_attempt_to_host_activity = activity_kehillah_kallah
+		ai_attempt_to_host_activity = activity_kehillah_$KIND$
 	}
 	else = {
 		kehillah_bet_din_ai_pick_stand_in_effect = yes
@@ -219,7 +220,7 @@ kehillah_kallah_ai_convene_effect = {
 				debug_log = "KEHILLAH_KALLAH AI ATTEMPT via stand-in; leader then stand-in follow"
 				scope:kehillah_kk_ai_leader = { debug_log_scopes = no }
 				debug_log_scopes = no
-				ai_attempt_to_host_activity = activity_kehillah_kallah
+				ai_attempt_to_host_activity = activity_kehillah_$KIND$
 			}
 		}
 		else = {
@@ -290,10 +291,16 @@ kehillah_kallah_stand_in_handoff_effect = {
 # saved. His intent, his guests: AI disciples first, then sages and leaders
 # in reach, added outright; players who qualify are invited.
 kehillah_kallah_ai_gather_effect = {
-	random_list = {
-		50 = { set_activity_intent = kehillah_kallah_expound_intent }
-		25 = { set_activity_intent = kehillah_kallah_gifts_intent }
-		25 = { set_activity_intent = kehillah_kallah_disciples_intent }
+	if = {
+		limit = { scope:activity = { has_activity_type = activity_kehillah_mount_of_olives } }
+		set_activity_intent = kehillah_olives_proclaim_intent
+	}
+	else = {
+		random_list = {
+			50 = { set_activity_intent = kehillah_kallah_expound_intent }
+			25 = { set_activity_intent = kehillah_kallah_gifts_intent }
+			25 = { set_activity_intent = kehillah_kallah_disciples_intent }
+		}
 	}
 	primary_title ?= {
 		every_in_list = {

@@ -4,9 +4,12 @@
 # Activity: common/activities/activity_types/kehillah_mount_of_olives.txt.
 #   .0001 the procession (host)
 #   .0010 the proclamation of the year (host)
+#   .0015 a ruling for the rite, if he heads it (host)
 #   .0020 titles and bans (host)
 #   .0098 a guest goes home (players)
 #   .0099 the Assembly closes (host)
+#   .0103 hidden: an AI Gaon convenes it, in season
+# In exile it is the Assembly of the Academy: .0001 doesn't happen.
 # =====================================================================
 namespace = kehillah_olives
 
@@ -76,7 +79,12 @@ kehillah_olives.0001 = {
 kehillah_olives.0010 = {
 	type = activity_event
 	title = kehillah_olives.0010.t
-	desc = kehillah_olives.0010.desc
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_olives_in_exile_trigger = yes } desc = kehillah_olives.0010.desc_exile }
+			desc = kehillah_olives.0010.desc
+		}
+	}
 	theme = learning
 	left_portrait = {
 		character = root
@@ -93,7 +101,14 @@ kehillah_olives.0010 = {
 
 	# Proclaim it from the Mount, as the academy always has.
 	option = {
-		name = kehillah_olives.0010.a
+		name = {
+			trigger = { NOT = { kehillah_olives_in_exile_trigger = yes } }
+			text = kehillah_olives.0010.a
+		}
+		name = {
+			trigger = { kehillah_olives_in_exile_trigger = yes }
+			text = kehillah_olives.0010.a_exile
+		}
 		kehillah_add_yeshiva_fame_effect = { AMOUNT = kehillah_olives_proclaim_fame }
 		add_piety = minor_piety_gain
 		ai_chance = { base = 50 }
@@ -121,6 +136,49 @@ kehillah_olives.0010 = {
 				}
 			}
 		}
+		ai_chance = { base = 50 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0015 A RULING, before the names are read. Only for the rite's head, when
+# the rite has rested and there is something to rule on.
+# ---------------------------------------------------------------------
+kehillah_olives.0015 = {
+	type = activity_event
+	title = kehillah_olives.0015.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_olives_in_exile_trigger = yes } desc = kehillah_olives.0015.desc_exile }
+			desc = kehillah_olives.0015.desc
+		}
+	}
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = { kehillah_olives_hosting_now_trigger = yes }
+
+	immediate = {
+		involved_activity = { save_scope_as = activity }
+		save_scope_as = host
+	}
+
+	option = {
+		name = kehillah_olives.0015.a
+		trigger = { kehillah_gaon_may_rule_here_trigger = yes }
+		custom_tooltip = kehillah_kallah.0020.d.tt
+		hidden_effect = { kehillah_gaon_takes_up_a_ruling_effect = yes }
+		ai_chance = {
+			base = 3
+			modifier = { add = 200 kehillah_any_ruling_matter_open_trigger = yes }
+		}
+	}
+	option = {
+		name = kehillah_olives.0015.b
+		trigger_event = kehillah_olives.0020
 		ai_chance = { base = 50 }
 	}
 }
@@ -158,6 +216,7 @@ kehillah_olives.0020 = {
 				save_scope_as = ko_haver
 			}
 		}
+		kehillah_gaon_pick_banned_effect = yes
 	}
 
 	# Read the name of the new Haver first.
@@ -169,6 +228,7 @@ kehillah_olives.0020 = {
 			kehillah_olives_name_haver_effect = yes
 			add_opinion = { target = scope:host modifier = respect_opinion opinion = 20 }
 		}
+		kehillah_sitting_next_effect = yes
 		ai_chance = { base = 40 }
 	}
 
@@ -194,10 +254,22 @@ kehillah_olives.0020 = {
 			}
 		}
 		stress_impact = { compassionate = minor_stress_impact_gain }
+		kehillah_sitting_next_effect = yes
 		ai_chance = {
 			base = 30
 			modifier = { add = 30 has_trait = zealous }
 		}
+	}
+
+	# Read out a ban of his own, on a leader who has long been under Niddui.
+	option = {
+		name = kehillah_olives.0020.d
+		trigger = { exists = scope:kehillah_gaon_banned }
+		kehillah_gaon_ban_effect = yes
+		add_piety = minor_piety_gain
+		stress_impact = { compassionate = minor_stress_impact_gain }
+		kehillah_sitting_next_effect = yes
+		ai_chance = { base = 20 }
 	}
 
 	# Read only the bans on those who broke the communities' ordinances.
@@ -205,6 +277,7 @@ kehillah_olives.0020 = {
 		name = kehillah_olives.0020.c
 		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_kallah_question_stability }
 		stress_impact = { zealous = minor_stress_impact_gain }
+		kehillah_sitting_next_effect = yes
 		ai_chance = { base = 30 }
 	}
 }
@@ -216,7 +289,13 @@ kehillah_olives.0098 = {
 	type = character_event
 	title = kehillah_olives.0098.t
 	desc = {
-		desc = kehillah_olives.0098.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:host ?= { kehillah_olives_in_exile_trigger = yes } }
+				desc = kehillah_olives.0098.desc_exile
+			}
+			desc = kehillah_olives.0098.desc
+		}
 		triggered_desc = {
 			trigger = { has_variable = kehillah_olives_named_haver }
 			desc = kehillah_olives.0098.desc_haver
@@ -245,7 +324,12 @@ kehillah_olives.0098 = {
 kehillah_olives.0099 = {
 	type = character_event
 	title = kehillah_olives.0099.t
-	desc = kehillah_olives.0099.desc
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_olives_in_exile_trigger = yes } desc = kehillah_olives.0099.desc_exile }
+			desc = kehillah_olives.0099.desc
+		}
+	}
 	theme = faith
 	left_portrait = {
 		character = root
@@ -256,4 +340,14 @@ kehillah_olives.0099 = {
 		name = kehillah_olives.0099.a
 		kehillah_olives_host_rewards_effect = yes
 	}
+}
+
+# ---------------------------------------------------------------------
+# .0103 hidden: August has come, and an AI Gaon calls his Assembly
+# ---------------------------------------------------------------------
+kehillah_olives.0103 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_olives_ai_can_host_trigger = yes }
+	immediate = { kehillah_kallah_ai_convene_effect = { KIND = mount_of_olives } }
 }

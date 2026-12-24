@@ -33,7 +33,7 @@ def keys(tree):
 
 class Sittings(unittest.TestCase):
     def test_generated_files_match_their_generators(self):
-        for script in ('kehillah_synod_build.py', 'kehillah_canon_build.py'):
+        for script in ('kehillah_synod_build.py', 'kehillah_canon_build.py', 'kehillah_reception_build.py'):
             run = subprocess.run([sys.executable, 'scripts/' + script, '--check'], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
@@ -63,10 +63,12 @@ class Sittings(unittest.TestCase):
     def test_the_agenda_offers_waiting_matters_first_and_always_a_way_out(self):
         agenda = event('kehillah_sitting.0100')
         options = [v for k, _, v in agenda if k == 'option']
-        self.assertEqual(len(options), 8)  # three matters, four kinds, calling it off
+        self.assertEqual(len(options), 9)  # three matters, four kinds, going on, calling it off
         self.assertEqual({v for k, _, v in walk(agenda) if k == 'trigger_event'},
                          {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110', 'kehillah_sitting.0111'})
-        self.assertNotIn('trigger', [k for k, _, _ in options[-1]])
+        # One way out at a Gaon's gathering, the other at a sitting: always one.
+        self.assertEqual(child(options[-2], 'trigger'), [('kehillah_at_gaons_gathering_trigger', '=', 'yes')])
+        self.assertEqual(child(options[-1], 'trigger'), [('NOT', '=', [('kehillah_at_gaons_gathering_trigger', '=', 'yes')])])
 
     def test_every_step_ends_when_it_is_answered(self):
         for number in ('0120', '0121', '0122', '0123'):

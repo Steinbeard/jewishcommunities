@@ -1,0 +1,742 @@
+﻿# =====================================================================
+# A GAON'S RULING, AND WHO FOLLOWS IT (spec sections 7 and 8). What the
+# variables mean is at the top of
+# common/scripted_triggers/kehillah_reception_triggers.txt; why a community
+# follows is in common/script_values/kehillah_reception_values.txt.
+# Events: kehillah_reception.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Before he rules. Scope: the Gaon who presides, in the event's immediate;
+# the motion is on the gathering. Asks the first row and the rite's other
+# academy, and works out who would follow.
+# ---------------------------------------------------------------------
+kehillah_reception_weigh_effect = {
+	save_scope_as = host
+	save_scope_as = kehillah_rc_gaon
+	primary_title = { save_scope_as = kehillah_rc_seat }
+	rite = { save_scope_as = kehillah_rc_rite }
+	clear_saved_scope = kehillah_rc_sage
+	clear_saved_scope = kehillah_rc_rival
+	clear_saved_scope = kehillah_rc_rival_seat
+	involved_activity = {
+		save_scope_as = activity
+		save_scope_as = kehillah_motion
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_sage }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_sage_word }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_rival }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_rival_word }
+		set_variable = { name = kehillah_rc_seat value = scope:kehillah_rc_seat }
+		if = {
+			limit = { has_activity_type = activity_kehillah_kallah }
+			set_variable = { name = kehillah_rc_how value = flag:kallah }
+		}
+		else = { set_variable = { name = kehillah_rc_how value = flag:olives } }
+	}
+	kehillah_motion_save_subject_effect = yes
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat } }
+		kehillah_reception_forget_community_effect = yes
+		holder = { kehillah_reception_open_book_effect = yes }
+	}
+	kehillah_reception_note_hearers_effect = yes
+	kehillah_reception_ask_sage_effect = yes
+	kehillah_reception_ask_rival_effect = yes
+	kehillah_reception_sort_effect = yes
+	save_scope_value_as = { name = kehillah_rc_refuse_count value = scope:kehillah_motion.kehillah_reception_refusers_count_value }
+	save_scope_value_as = { name = kehillah_rc_follow_count value = scope:kehillah_motion.kehillah_reception_followers_count_value }
+	# The names his tooltip shows. Chosen here: an option works its effects
+	# out again for every frame its tooltip is open.
+	scope:kehillah_motion = {
+		clear_variable_list = kehillah_rc_shown
+		ordered_in_list = {
+			variable = kehillah_rc_refusers
+			order_by = kehillah_reception_seat_fame_value
+			max = 10
+			check_range_bounds = no
+			save_scope_as = kehillah_rc_named
+			scope:kehillah_motion = { add_to_variable_list = { name = kehillah_rc_shown target = scope:kehillah_rc_named } }
+		}
+	}
+	debug_log = "KEHILLAH_RECEPTION: weighed (kehillah_rc_follow_count, kehillah_rc_refuse_count)"
+	debug_log_scopes = yes
+}
+# Any scope. VAR is taken off, if it is there.
+kehillah_rc_forget_variable_effect = {
+	if = { limit = { has_variable = $VAR$ } remove_variable = $VAR$ }
+}
+# Scope: a leader. When a book is asked about, what his own tenets make of it.
+kehillah_reception_open_book_effect = {
+	if = {
+		limit = { kehillah_motion_is_trigger = { KIND = book } }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_fit }
+		kehillah_canon_fit_effect = yes
+	}
+}
+# On the Mount, whoever came has heard it. At the Kallah, being there is not
+# enough: the first row has to have been the leaders'.
+kehillah_reception_note_hearers_effect = {
+	scope:activity = {
+		every_attending_character = {
+			limit = {
+				NOT = { this = scope:kehillah_rc_gaon }
+				government_has_flag = government_is_kehillah
+				rite ?= scope:kehillah_rc_rite
+				exists = primary_title
+			}
+			primary_title = {
+				if = {
+					limit = { scope:kehillah_motion.var:kehillah_rc_how = flag:olives }
+					set_variable = { name = kehillah_rc_heard value = yes }
+				}
+				else_if = {
+					limit = { scope:activity.var:kehillah_kallah_row ?= flag:leaders }
+					set_variable = { name = kehillah_rc_honored value = yes }
+				}
+			}
+		}
+	}
+}
+# The first row speaks, when its places went to the learned.
+kehillah_reception_ask_sage_effect = {
+	if = {
+		limit = {
+			scope:activity = { has_variable = kehillah_kallah_sage }
+			scope:activity.var:kehillah_kallah_row ?= flag:learned
+			scope:activity.var:kehillah_kallah_sage ?= { is_alive = yes }
+		}
+		scope:activity.var:kehillah_kallah_sage = {
+			save_scope_as = kehillah_rc_sage
+			kehillah_reception_open_book_effect = yes
+		}
+		scope:kehillah_motion = {
+			set_variable = { name = kehillah_rc_sage value = scope:kehillah_rc_sage }
+			if = {
+				limit = { scope:kehillah_rc_sage = { kehillah_reception_counsel_value >= 0 } }
+				set_variable = { name = kehillah_rc_sage_word value = 1 }
+			}
+			else = { set_variable = { name = kehillah_rc_sage_word value = -1 } }
+		}
+	}
+}
+# The rite's other academy, the most famous if there are several. A player who
+# leads it says his word when the letter reaches him.
+kehillah_reception_ask_rival_effect = {
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { kehillah_rival_gaon_trigger = { GAON = scope:kehillah_rc_gaon } } }
+		order_by = kehillah_reception_seat_fame_value
+		position = 0
+		check_range_bounds = no
+		save_scope_as = kehillah_rc_rival_seat
+	}
+	if = {
+		limit = { exists = scope:kehillah_rc_rival_seat }
+		scope:kehillah_rc_rival_seat.holder = { save_scope_as = kehillah_rc_rival }
+		scope:kehillah_motion = {
+			set_variable = { name = kehillah_rc_rival value = scope:kehillah_rc_rival_seat }
+			if = {
+				limit = { scope:kehillah_rc_rival = { is_ai = no } }
+				set_variable = { name = kehillah_rc_rival_word value = 0 }
+			}
+			else_if = {
+				limit = { scope:kehillah_rc_rival = { kehillah_reception_counsel_value >= 0 } }
+				set_variable = { name = kehillah_rc_rival_word value = 1 }
+			}
+			else = { set_variable = { name = kehillah_rc_rival_word value = -1 } }
+		}
+	}
+}
+# Every community's answer, on the carrier. Needs scope:kehillah_motion,
+# scope:kehillah_rc_rite and scope:kehillah_rc_seat.
+kehillah_reception_sort_effect = {
+	scope:kehillah_motion = {
+		clear_variable_list = kehillah_rc_refusers
+		clear_variable_list = kehillah_rc_followers
+		clear_variable_list = kehillah_rc_asked
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat } }
+		save_scope_as = kehillah_rc_named
+		if = {
+			limit = { holder = { is_ai = no } }
+			kehillah_reception_list_effect = { LIST = asked }
+		}
+		else_if = {
+			limit = { kehillah_reception_title_score_value < kehillah_reception_line }
+			kehillah_reception_list_effect = { LIST = refusers }
+		}
+		else = { kehillah_reception_list_effect = { LIST = followers } }
+	}
+}
+# scope:kehillah_rc_named, a community, goes on a list.
+kehillah_reception_list_effect = {
+	scope:kehillah_motion = { add_to_variable_list = { name = kehillah_rc_$LIST$ target = scope:kehillah_rc_named } }
+}
+kehillah_reception_unlist_effect = {
+	if = {
+		limit = { scope:kehillah_motion = { is_target_in_variable_list = { name = kehillah_rc_$LIST$ target = scope:kehillah_rc_named } } }
+		scope:kehillah_motion = { remove_list_variable = { name = kehillah_rc_$LIST$ target = scope:kehillah_rc_named } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# He rules. Scope: the Gaon, in kehillah_reception.0002, with the scopes that
+# weighing it saved. The ruling passes from the gathering to the rite.
+# ---------------------------------------------------------------------
+kehillah_reception_rule_effect = {
+	scope:kehillah_rc_rite = {
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_kind }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_action }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_subject }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_drop }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_controversy }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_by }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_bringer }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_rc_how }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_rc_seat }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_rc_sage }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_rc_sage_word }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_rc_rival }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_rc_rival_word }
+		save_scope_as = kehillah_motion
+	}
+	kehillah_motion_save_subject_effect = yes
+	save_scope_value_as = { name = kehillah_mo_applied value = no }
+	scope:kehillah_rc_rite = { kehillah_motion_apply_to_rite_effect = yes }
+	if = {
+		limit = { scope:kehillah_mo_applied = yes }
+		scope:kehillah_rc_rite = {
+			set_variable = { name = kehillah_rite_ruling_rest value = yes years = kehillah_rite_ruling_rest_years }
+			set_variable = { name = kehillah_rc_open value = yes }
+			set_variable = { name = kehillah_rc_years value = 0 }
+			kehillah_matter_settle_effect = yes
+		}
+		kehillah_sitting_cost_of_change_effect = yes
+		kehillah_reception_sort_effect = yes
+		scope:kehillah_rc_rite = {
+			every_in_list = {
+				variable = kehillah_rc_refusers
+				save_scope_as = kehillah_rc_named
+				kehillah_reception_resent_effect = yes
+			}
+			every_in_list = {
+				variable = kehillah_rc_asked
+				holder ?= { trigger_event = { id = kehillah_reception.0010 days = { 7 30 } } }
+			}
+		}
+		debug_log = "KEHILLAH_RECEPTION: the Gaon has ruled"
+		kehillah_reception_close_if_settled_effect = yes
+	}
+	else = {
+		scope:kehillah_rc_rite = { kehillah_reception_forget_effect = yes }
+		debug_log = "KEHILLAH_RECEPTION: nothing was left to change"
+	}
+}
+# Scope: the rite; scope:activity is the gathering.
+kehillah_reception_carry_over_effect = {
+	kehillah_rc_forget_variable_effect = { VAR = $VAR$ }
+	if = {
+		limit = { scope:activity = { has_variable = $VAR$ } }
+		set_variable = { name = $VAR$ value = scope:activity.var:$VAR$ }
+	}
+}
+# scope:kehillah_rc_named refuses, and its leader thinks less of the Gaon.
+kehillah_reception_resent_effect = {
+	if = {
+		limit = { exists = scope:kehillah_rc_gaon }
+		scope:kehillah_rc_named.holder ?= {
+			if = {
+				limit = { NOT = { has_opinion_modifier = { modifier = kehillah_refused_ruling_opinion target = scope:kehillah_rc_gaon } } }
+				add_opinion = { modifier = kehillah_refused_ruling_opinion target = scope:kehillah_rc_gaon }
+			}
+		}
+	}
+}
+kehillah_reception_forgive_effect = {
+	if = {
+		limit = { exists = scope:kehillah_rc_gaon }
+		scope:kehillah_rc_named.holder ?= {
+			if = {
+				limit = { has_opinion_modifier = { modifier = kehillah_refused_ruling_opinion target = scope:kehillah_rc_gaon } }
+				remove_opinion = { modifier = kehillah_refused_ruling_opinion target = scope:kehillah_rc_gaon }
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# While it is contested.
+# ---------------------------------------------------------------------
+# Scope: the rite. Everything the effects below, and the text, need.
+kehillah_reception_recall_effect = {
+	save_scope_as = kehillah_motion
+	save_scope_as = kehillah_rc_rite
+	var:kehillah_rc_seat = { save_scope_as = kehillah_rc_seat }
+	clear_saved_scope = kehillah_rc_gaon
+	scope:kehillah_rc_seat.holder ?= { save_scope_as = kehillah_rc_gaon }
+	kehillah_motion_save_subject_effect = yes
+}
+# Needs the scopes of recall, as do all below. scope:kehillah_rc_named, which
+# refused, follows now.
+kehillah_reception_comes_round_effect = {
+	kehillah_reception_unlist_effect = { LIST = refusers }
+	kehillah_reception_list_effect = { LIST = followers }
+	kehillah_reception_forgive_effect = yes
+	if = {
+		limit = {
+			exists = scope:kehillah_rc_gaon
+			scope:kehillah_rc_gaon = { is_ai = no }
+			scope:kehillah_rc_named.holder ?= { is_alive = yes }
+			# Whoever answered his letter needs no second notice.
+			NOT = { scope:kehillah_rc_convinced ?= scope:kehillah_rc_named.holder }
+		}
+		scope:kehillah_rc_named.holder = { save_scope_as = kehillah_rc_turned }
+		scope:kehillah_rc_gaon = {
+			send_interface_toast = {
+				type = event_toast_text_and_effect_good
+				title = kehillah_reception_comes_round_toast
+				left_icon = scope:kehillah_rc_turned
+			}
+		}
+	}
+}
+# Those whose score has risen come round. A community that has left the rite,
+# or has no leader, is no longer asked.
+kehillah_reception_review_effect = {
+	scope:kehillah_motion = {
+		every_in_list = {
+			variable = kehillah_rc_refusers
+			limit = {
+				OR = {
+					NOT = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat } }
+					AND = {
+						holder = { is_ai = yes }
+						kehillah_reception_title_score_value >= kehillah_reception_line
+					}
+				}
+			}
+			add_to_temporary_list = kehillah_rc_turning
+		}
+		every_in_list = {
+			variable = kehillah_rc_asked
+			limit = {
+				OR = {
+					NOT = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat } }
+					holder = { is_ai = yes }
+				}
+			}
+			add_to_temporary_list = kehillah_rc_unasked
+		}
+	}
+	# The lists outlive this effect: one rite's names must not touch the next's.
+	every_in_list = {
+		list = kehillah_rc_turning
+		save_scope_as = kehillah_rc_named
+		if = {
+			limit = {
+				scope:kehillah_motion = { is_target_in_variable_list = { name = kehillah_rc_refusers target = scope:kehillah_rc_named } }
+				kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat }
+				kehillah_reception_title_score_value >= kehillah_reception_line
+			}
+			kehillah_reception_comes_round_effect = yes
+		}
+		else_if = {
+			limit = { NOT = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat } } }
+			kehillah_reception_unlist_effect = { LIST = refusers }
+		}
+	}
+	# A player's community that somebody else leads now.
+	every_in_list = {
+		list = kehillah_rc_unasked
+		save_scope_as = kehillah_rc_named
+		if = {
+			limit = { scope:kehillah_motion = { is_target_in_variable_list = { name = kehillah_rc_asked target = scope:kehillah_rc_named } } }
+			kehillah_reception_unlist_effect = { LIST = asked }
+			if = {
+				limit = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat } }
+				if = {
+					limit = { kehillah_reception_title_score_value < kehillah_reception_line }
+					kehillah_reception_list_effect = { LIST = refusers }
+					kehillah_reception_resent_effect = yes
+				}
+				else = { kehillah_reception_list_effect = { LIST = followers } }
+			}
+		}
+	}
+}
+# scope:kehillah_rc_rival_seat has spoken against it, late: those who followed
+# may turn.
+kehillah_reception_sway_effect = {
+	scope:kehillah_motion = {
+		every_in_list = {
+			variable = kehillah_rc_followers
+			limit = {
+				kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite SEAT = scope:kehillah_rc_seat }
+				holder = { is_ai = yes }
+				kehillah_reception_title_score_value < kehillah_reception_line
+			}
+			add_to_temporary_list = kehillah_rc_swayed
+		}
+	}
+	every_in_list = {
+		list = kehillah_rc_swayed
+		limit = { scope:kehillah_motion = { is_target_in_variable_list = { name = kehillah_rc_followers target = prev } } }
+		save_scope_as = kehillah_rc_named
+		kehillah_reception_unlist_effect = { LIST = followers }
+		kehillah_reception_list_effect = { LIST = refusers }
+		kehillah_reception_resent_effect = yes
+	}
+}
+# scope:kehillah_rc_convinced, a leader who refused, gives way. What he is
+# given is exactly what he lacked, so his reasons show one number for it. The
+# other Gaon falls silent, and those who listened to him may come round too.
+kehillah_reception_won_over_effect = {
+	scope:kehillah_rc_convinced.primary_title = { save_scope_as = kehillah_rc_named }
+	if = {
+		limit = { scope:kehillah_motion.var:kehillah_rc_rival ?= scope:kehillah_rc_named }
+		scope:kehillah_motion = { set_variable = { name = kehillah_rc_rival_word value = 0 } }
+		save_scope_value_as = { name = kehillah_rc_rival_falls_silent value = yes }
+	}
+	save_scope_value_as = {
+		name = kehillah_rc_step
+		value = {
+			value = kehillah_reception_line
+			subtract = scope:kehillah_rc_convinced.kehillah_reception_score_value
+			min = 1
+		}
+	}
+	scope:kehillah_rc_named = {
+		if = {
+			limit = { has_variable = kehillah_rc_moved }
+			change_variable = { name = kehillah_rc_moved add = scope:kehillah_rc_step }
+		}
+		else = { set_variable = { name = kehillah_rc_moved value = scope:kehillah_rc_step } }
+	}
+	kehillah_reception_comes_round_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_rc_rival_falls_silent }
+		clear_saved_scope = kehillah_rc_rival_falls_silent
+		kehillah_reception_review_effect = yes
+	}
+	kehillah_reception_close_if_settled_effect = yes
+}
+# Scope: a player who leads a community, once he has read the letter
+# (kehillah_reception.0010). ANSWER: follow or refuse.
+kehillah_reception_answer_effect = {
+	rite = { kehillah_reception_recall_effect = yes }
+	primary_title = { save_scope_as = kehillah_rc_named }
+	kehillah_reception_unlist_effect = { LIST = asked }
+	if = {
+		limit = { var:kehillah_rc_answer ?= flag:refuse }
+		kehillah_reception_list_effect = { LIST = refusers }
+	}
+	else = { kehillah_reception_list_effect = { LIST = followers } }
+	# He leads the other academy: the towns around it listen to him.
+	if = {
+		limit = { scope:kehillah_motion.var:kehillah_rc_rival ?= scope:kehillah_rc_named }
+		if = {
+			limit = { var:kehillah_rc_answer ?= flag:refuse }
+			scope:kehillah_motion = { set_variable = { name = kehillah_rc_rival_word value = -1 } }
+			kehillah_reception_sway_effect = yes
+		}
+		else = {
+			scope:kehillah_motion = { set_variable = { name = kehillah_rc_rival_word value = 1 } }
+			kehillah_reception_review_effect = yes
+		}
+	}
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_answer }
+	kehillah_reception_close_if_settled_effect = yes
+}
+
+# Scope: a rite, once a year.
+kehillah_reception_yearly_effect = {
+	if = {
+		limit = { has_variable = kehillah_rc_open has_variable = kehillah_rc_seat }
+		change_variable = { name = kehillah_rc_years add = 1 }
+		kehillah_reception_recall_effect = yes
+		# A book is judged by whoever leads the community now.
+		every_in_list = {
+			variable = kehillah_rc_refusers
+			holder ?= { kehillah_reception_open_book_effect = yes }
+		}
+		kehillah_reception_review_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_rc_gaon
+				scope:kehillah_rc_gaon = { is_ai = yes }
+			}
+			kehillah_reception_ai_speaks_effect = yes
+		}
+		if = {
+			limit = {
+				has_variable = kehillah_rc_open
+				OR = {
+					var:kehillah_rc_years >= kehillah_reception_years
+					NOT = { kehillah_reception_contested_trigger = yes }
+				}
+			}
+			kehillah_reception_close_effect = yes
+		}
+	}
+}
+# Scope: the rite. An AI Gaon works on whoever is nearest to giving way, or
+# writes again to a player who refuses.
+kehillah_reception_ai_speaks_effect = {
+	random = {
+		chance = kehillah_rc_ai_yearly_chance
+		clear_saved_scope = kehillah_rc_convinced
+		ordered_in_list = {
+			variable = kehillah_rc_refusers
+			limit = {
+				holder ?= { is_ai = yes }
+				kehillah_reception_title_score_value >= {
+					value = kehillah_reception_line
+					subtract = scope:kehillah_rc_gaon.kehillah_assent_persuade_value
+				}
+			}
+			order_by = kehillah_reception_title_score_value
+			position = 0
+			check_range_bounds = no
+			holder = { save_scope_as = kehillah_rc_convinced }
+		}
+		if = {
+			limit = { exists = scope:kehillah_rc_convinced }
+			kehillah_reception_won_over_effect = yes
+		}
+	}
+	random = {
+		chance = kehillah_rc_ai_letter_chance
+		random_in_list = {
+			variable = kehillah_rc_refusers
+			limit = { holder ?= { is_ai = no } }
+			holder = { trigger_event = { id = kehillah_reception.0011 days = { 5 60 } } }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# How it ends. Scope of the two below: the rite, with the scopes of recall.
+# ---------------------------------------------------------------------
+# Any scope. Nobody refuses and nobody has still to answer: it is done.
+kehillah_reception_close_if_settled_effect = {
+	scope:kehillah_rc_rite = {
+		if = {
+			limit = {
+				has_variable = kehillah_rc_open
+				NOT = { kehillah_reception_contested_trigger = yes }
+			}
+			kehillah_reception_close_effect = yes
+		}
+	}
+}
+# Fewer than a quarter refuse: it is settled. More than half: it falls, and
+# the rite goes back. Between the two it stands, and that is all.
+kehillah_reception_close_effect = {
+	save_scope_value_as = { name = kehillah_rc_refuse_count value = kehillah_reception_refusers_count_value }
+	if = {
+		limit = { kehillah_reception_refusers_count_value = 0 }
+		save_scope_value_as = { name = kehillah_rc_outcome value = flag:kept }
+	}
+	else_if = {
+		limit = { kehillah_reception_refusers_count_value < { value = kehillah_reception_total_value divide = 4 } }
+		save_scope_value_as = { name = kehillah_rc_outcome value = flag:settled }
+	}
+	else_if = {
+		limit = { kehillah_reception_refusers_count_value > { value = kehillah_reception_total_value divide = 2 } }
+		save_scope_value_as = { name = kehillah_rc_outcome value = flag:overturned }
+		kehillah_reception_undo_effect = yes
+	}
+	else = { save_scope_value_as = { name = kehillah_rc_outcome value = flag:stands } }
+	debug_log = "KEHILLAH_RECEPTION: closed (kehillah_rc_outcome, kehillah_rc_refuse_count)"
+	debug_log_scopes = yes
+	if = {
+		limit = { exists = scope:kehillah_rc_gaon }
+		scope:kehillah_rc_gaon = { trigger_event = { id = kehillah_reception.0020 days = 14 } }
+	}
+	# Nobody refused: whoever was asked has just said so himself.
+	if = {
+		limit = { NOT = { scope:kehillah_rc_outcome = flag:kept } }
+		every_player = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				rite ?= scope:kehillah_rc_rite
+				NOT = { scope:kehillah_rc_gaon ?= this }
+			}
+			trigger_event = { id = kehillah_reception.0021 days = 28 }
+		}
+	}
+	kehillah_reception_forget_effect = yes
+}
+# What the ruling changed goes back.
+kehillah_reception_undo_effect = {
+	if = {
+		limit = { var:kehillah_mo_kind ?= flag:belief exists = scope:kehillah_mo_tenet }
+		if = {
+			limit = { rite_has_tenet = scope:kehillah_mo_tenet }
+			remove_rite_tenet = scope:kehillah_mo_tenet
+			if = {
+				limit = {
+					exists = scope:kehillah_mo_old_tenet
+					NOT = { rite_has_tenet = scope:kehillah_mo_old_tenet }
+					rite_can_choose_tenet = scope:kehillah_mo_old_tenet
+				}
+				add_rite_tenet = scope:kehillah_mo_old_tenet
+			}
+			kehillah_rite_tenet_opens_study_effect = yes
+			kehillah_standing_refresh_ceilings_rite_effect = yes
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_mo_kind ?= flag:practice exists = scope:kehillah_mo_doctrine exists = scope:kehillah_mo_old_doctrine }
+		if = {
+			limit = { rite_has_doctrine = scope:kehillah_mo_doctrine }
+			change_rite_doctrine = scope:kehillah_mo_old_doctrine
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_mo_kind ?= flag:book has_variable = kehillah_mo_subject }
+		# Neither received nor given up: the author's town is not written to twice.
+		if = {
+			limit = {
+				var:kehillah_mo_action ?= flag:receive
+				is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mo_subject }
+			}
+			set_variable = { name = kehillah_mo_action value = flag:restored }
+			kehillah_canon_withdraw_effect = yes
+		}
+		else_if = {
+			limit = {
+				var:kehillah_mo_action ?= flag:withdraw
+				NOT = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mo_subject } }
+			}
+			set_variable = { name = kehillah_mo_action value = flag:restored }
+			kehillah_canon_receive_effect = yes
+		}
+	}
+	debug_log = "KEHILLAH_RECEPTION: the rite goes back"
+}
+kehillah_reception_forget_effect = {
+	every_in_list = {
+		variable = kehillah_rc_refusers
+		save_scope_as = kehillah_rc_named
+		kehillah_reception_forgive_effect = yes
+	}
+	if = {
+		limit = { has_variable = kehillah_rc_seat }
+		save_scope_as = kehillah_rc_rite_done
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite_done SEAT = scope:kehillah_rc_rite_done.var:kehillah_rc_seat } }
+			kehillah_reception_forget_community_effect = yes
+			holder = { kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_fit } }
+		}
+	}
+	clear_variable_list = kehillah_rc_refusers
+	clear_variable_list = kehillah_rc_followers
+	clear_variable_list = kehillah_rc_asked
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_open }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_years }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_how }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_seat }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_sage }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_sage_word }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_rival }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_rival_word }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_kind }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_action }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_subject }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_drop }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_controversy }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_by }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_bringer }
+}
+# Scope: a community's title.
+kehillah_reception_forget_community_effect = {
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_heard }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_honored }
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_rc_moved }
+}
+
+# ---------------------------------------------------------------------
+# At the gathering. Scope: the Gaon who presides.
+# ---------------------------------------------------------------------
+# The gathering waits while he chooses his question and rules on it.
+kehillah_gaon_takes_up_a_ruling_effect = {
+	involved_activity = { progress_activity_phase_after = { days = kehillah_sitting_phase_days_max } }
+	trigger_event = kehillah_sitting.0100
+}
+# No ruling after all: back to what the day was for.
+kehillah_gaon_lets_it_rest_effect = {
+	involved_activity = { set_variable = { name = kehillah_ruling_passed_over value = yes } }
+	if = {
+		limit = { involved_activity = { has_activity_type = activity_kehillah_kallah } }
+		trigger_event = kehillah_kallah.0020
+	}
+	else = { trigger_event = kehillah_olives.0020 }
+}
+# Ruled. The Kallah's letters are done; the Assembly still has its names to read.
+kehillah_gaon_has_ruled_effect = {
+	if = {
+		limit = { involved_activity = { has_activity_type = activity_kehillah_kallah } }
+		kehillah_sitting_next_effect = yes
+	}
+	else = { trigger_event = kehillah_olives.0020 }
+}
+
+# In an event's immediate: whom he could ban before them all, the worst first.
+kehillah_gaon_pick_banned_effect = {
+	clear_saved_scope = kehillah_gaon_banned
+	if = {
+		limit = { kehillah_is_geonic_rite_head_trigger = yes }
+		ordered_in_global_list = {
+			variable = kehillah_cherem_tracked
+			limit = { kehillah_synod_herem_target_trigger = { HOST = root } }
+			order_by = "has_trait_xp(kehillah_cherem_trait)"
+			position = 0
+			check_range_bounds = no
+			save_scope_as = kehillah_gaon_banned
+		}
+	}
+}
+# The ban takes hold at once and costs no ruling. If a leader had brought it as
+# a matter, that is answered with it.
+kehillah_gaon_ban_effect = {
+	scope:kehillah_gaon_banned = {
+		custom_tooltip = kehillah_gaon_ban_tt
+		add_opinion = { target = scope:host modifier = insulted_opinion opinion = -40 }
+	}
+	hidden_effect = {
+		scope:kehillah_gaon_banned = {
+			save_scope_value_as = { name = kehillah_cherem_pronounced_by value = flag:head }
+			kehillah_cherem_pronounce_effect = yes
+		}
+		kehillah_motion_begin_effect = yes
+		involved_activity = {
+			set_variable = { name = kehillah_mo_kind value = flag:ban }
+			set_variable = { name = kehillah_mo_subject value = scope:kehillah_gaon_banned }
+			save_scope_as = kehillah_motion
+		}
+		rite = { kehillah_matter_settle_effect = yes }
+		kehillah_motion_begin_effect = yes
+	}
+}
+
+# In Seek Assent, answered either way: nobody forgets that he was threatened.
+kehillah_seek_assent_threat_effect = {
+	if = {
+		limit = { scope:threat ?= yes }
+		scope:recipient = {
+			add_opinion = { target = scope:actor modifier = threatened_opinion opinion = kehillah_assent_threat_opinion }
+			if = {
+				limit = {
+					NOT = { has_relation_rival = scope:actor }
+					NOT = { has_relation_friend = scope:actor }
+				}
+				progress_towards_rival_effect = { REASON = rival_grave_insult CHARACTER = scope:actor OPINION = default_rival_opinion }
+			}
+		}
+	}
+}

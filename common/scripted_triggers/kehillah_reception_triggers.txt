@@ -1,0 +1,121 @@
+﻿# =====================================================================
+# WHO FOLLOWS A RULING (docs/spec/2026-12-24-synods-gaonic-rulings-and-the-
+# sanhedrin.md, sections 7 and 8). A Gaon rules alone, at the Kallah or at
+# his Assembly. The ruling binds at once; then each community of the rite
+# follows it or refuses.
+#
+# The motion (kehillah_motion_triggers.txt) is on the gathering while he
+# weighs it, and on the rite once he has ruled. Beside it, on the same
+# carrier:
+#   kehillah_rc_how          flag: kallah or olives
+#   kehillah_rc_seat         the title of the academy that ruled
+#   kehillah_rc_sage         who led the first row; _sage_word is 1 or -1
+#   kehillah_rc_rival        the title of the rite's other academy;
+#                            _rival_word is 1, 0 or -1
+#   kehillah_rc_refusers     list: the communities that refuse (titles)
+#   kehillah_rc_followers    list: those that follow
+#   kehillah_rc_asked        list: those a player leads, until he answers
+# On the rite only, while the ruling is contested:
+#   kehillah_rc_open, kehillah_rc_years
+# On a community's title:
+#   kehillah_rc_heard        its leader heard it on the Mount
+#   kehillah_rc_honored      its leader sat in the first row
+#   kehillah_rc_moved        what was said to its leader since
+# =====================================================================
+
+# Scope: a character at a Kallah or an Assembly.
+kehillah_at_gaons_gathering_trigger = {
+	exists = involved_activity
+	involved_activity = {
+		OR = {
+			has_activity_type = activity_kehillah_kallah
+			has_activity_type = activity_kehillah_mount_of_olives
+		}
+	}
+}
+kehillah_hosts_gaons_gathering_trigger = {
+	kehillah_at_gaons_gathering_trigger = yes
+	this = involved_activity.activity_host
+}
+
+# Scope: a Gaon. Is there something he could rule on? A ban is no ruling: he
+# reads it out by itself (kehillah_gaon_ban_effect).
+kehillah_ruling_matter_open_trigger = {
+	kehillah_matter_open_trigger = { N = $N$ }
+	NOT = { rite.var:kehillah_mt_kind_$N$ ?= flag:ban }
+}
+kehillah_any_ruling_matter_open_trigger = {
+	OR = {
+		kehillah_ruling_matter_open_trigger = { N = 1 }
+		kehillah_ruling_matter_open_trigger = { N = 2 }
+		kehillah_ruling_matter_open_trigger = { N = 3 }
+	}
+}
+kehillah_gaon_has_question_trigger = {
+	OR = {
+		kehillah_any_ruling_matter_open_trigger = yes
+		kehillah_reform_any_motion_trigger = yes
+		kehillah_synod_has_law_motion_trigger = yes
+		kehillah_canon_has_question_trigger = yes
+	}
+}
+# Scope: a character. Only the recognized head of a geonic rite rules for it,
+# and only when it has rested.
+kehillah_gaon_may_rule_trigger = {
+	kehillah_is_geonic_rite_head_trigger = yes
+	kehillah_rite_rested_trigger = yes
+	rite = { NOT = { has_variable = kehillah_rc_open } }
+	kehillah_gaon_has_question_trigger = yes
+}
+# As above, at his own gathering. An AI that has let the question rest does
+# not come back to it the same day.
+kehillah_gaon_may_rule_here_trigger = {
+	kehillah_hosts_gaons_gathering_trigger = yes
+	kehillah_gaon_may_rule_trigger = yes
+	OR = {
+		is_ai = no
+		involved_activity = { NOT = { has_variable = kehillah_ruling_passed_over } }
+	}
+}
+
+# Scope: a title. A community that a ruling of SEAT reaches: another one of
+# the rite.
+kehillah_reception_community_trigger = {
+	NOT = { this = $SEAT$ }
+	exists = holder
+	holder = {
+		government_has_flag = government_is_kehillah
+		rite ?= $RITE$
+	}
+}
+# Scope: a leader. He leads the rite's other academy.
+kehillah_rival_gaon_trigger = {
+	NOT = { this = $GAON$ }
+	kehillah_is_gaon_trigger = yes
+	kehillah_shares_rite_trigger = { OTHER = $GAON$ }
+}
+
+# Scope: a leader. His community refuses a ruling of SEAT, still contested.
+kehillah_refuses_ruling_trigger = {
+	exists = primary_title
+	exists = rite
+	primary_title = { save_temporary_scope_as = kehillah_rc_asked_here }
+	rite = {
+		has_variable = kehillah_rc_open
+		var:kehillah_rc_seat ?= $SEAT$
+		is_target_in_variable_list = { name = kehillah_rc_refusers target = scope:kehillah_rc_asked_here }
+	}
+}
+# Scope: a leader. A ruling of his is contested, and WHO refuses it.
+kehillah_seeks_assent_of_trigger = {
+	exists = primary_title
+	primary_title = { save_temporary_scope_as = kehillah_rc_my_seat }
+	$WHO$ = { kehillah_refuses_ruling_trigger = { SEAT = scope:kehillah_rc_my_seat } }
+}
+# Scope: a rite. Somebody refuses, or a player has not answered yet.
+kehillah_reception_contested_trigger = {
+	OR = {
+		any_in_list = { variable = kehillah_rc_refusers exists = this }
+		any_in_list = { variable = kehillah_rc_asked exists = this }
+	}
+}

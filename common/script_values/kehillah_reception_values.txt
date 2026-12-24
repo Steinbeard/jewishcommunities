@@ -1,0 +1,250 @@
+﻿# =====================================================================
+# WHO FOLLOWS A RULING, AND WHY (kehillah_reception_triggers.txt). Every
+# number behind an answer is here. Scope: the community's leader, unless a
+# comment says otherwise; scope:kehillah_motion is what carries the ruling.
+# At kehillah_reception_line or above he follows it.
+# =====================================================================
+kehillah_reception_years = 5
+kehillah_reception_line = 0
+
+kehillah_rc_fame_step = 10
+kehillah_rc_reach = 15
+kehillah_rc_sage = 10
+kehillah_rc_honored = 30
+kehillah_rc_heard = 40
+kehillah_rc_far = 20
+kehillah_rc_rival_sway = 15
+kehillah_rc_own_word = 40
+kehillah_rc_brought_it = 50
+
+kehillah_rc_refusal_opinion = -15
+kehillah_rc_follow_opinion = 15
+kehillah_rc_people_opinion = 15
+
+# The AI Gaon: each year he may win over one refuser, or write to a player.
+kehillah_rc_ai_yearly_chance = 50
+kehillah_rc_ai_letter_chance = 30
+
+# His opinion of whoever leads the academy now, within thirty either way.
+kehillah_reception_opinion_value = {
+	value = 0
+	if = {
+		limit = { scope:kehillah_motion.var:kehillah_rc_seat.holder ?= { save_temporary_scope_as = kehillah_rc_ruler } }
+		add = { value = "opinion(scope:kehillah_rc_ruler)" min = -30 max = 30 desc = KEHILLAH_RC_OPINION }
+	}
+}
+# What already ties him to the ruling.
+kehillah_reception_ties_value = {
+	value = 0
+	if = {
+		limit = {
+			scope:kehillah_motion.var:kehillah_rc_seat.holder ?= { save_temporary_scope_as = kehillah_rc_ruler }
+			kehillah_sheelah_follows_leader_trigger = { LEADER = scope:kehillah_rc_ruler }
+		}
+		add = { value = kehillah_stance_follows desc = KEHILLAH_RC_FOLLOWS }
+	}
+	if = {
+		limit = { kehillah_sitting_bringer_trigger = yes }
+		add = { value = kehillah_rc_brought_it desc = KEHILLAH_RC_BROUGHT_IT }
+	}
+}
+# How the ruling reached him. A Kallah's goes out on the academy's name; the
+# Assembly's is carried home by whoever was there.
+kehillah_reception_hearing_value = {
+	value = 0
+	if = {
+		limit = { scope:kehillah_motion.var:kehillah_rc_how ?= flag:kallah }
+		if = {
+			limit = {
+				scope:kehillah_motion.var:kehillah_rc_seat.holder ?= {
+					save_temporary_scope_as = kehillah_rc_ruler
+					kehillah_yeshiva_rank_value > 0
+				}
+			}
+			add = { value = scope:kehillah_rc_ruler.kehillah_yeshiva_rank_value multiply = kehillah_rc_fame_step desc = KEHILLAH_RC_FAME }
+		}
+		if = {
+			limit = {
+				scope:kehillah_motion.var:kehillah_rc_seat = { save_temporary_scope_as = kehillah_rc_seat_here }
+				primary_title = { kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_rc_seat_here } }
+			}
+			add = { value = kehillah_rc_reach desc = KEHILLAH_RC_IN_REACH }
+		}
+		else = { subtract = { value = kehillah_rc_reach desc = KEHILLAH_RC_OUT_OF_REACH } }
+		if = {
+			limit = { scope:kehillah_motion.var:kehillah_rc_sage_word ?= 1 }
+			add = { value = kehillah_rc_sage desc = KEHILLAH_RC_SAGE_FOR }
+		}
+		else_if = {
+			limit = { scope:kehillah_motion.var:kehillah_rc_sage_word ?= -1 }
+			subtract = { value = kehillah_rc_sage desc = KEHILLAH_RC_SAGE_AGAINST }
+		}
+		if = {
+			limit = { primary_title = { has_variable = kehillah_rc_honored } }
+			add = { value = kehillah_rc_honored desc = KEHILLAH_RC_HONORED }
+		}
+	}
+	else = {
+		if = {
+			limit = { primary_title = { has_variable = kehillah_rc_heard } }
+			add = { value = kehillah_rc_heard desc = KEHILLAH_RC_HEARD }
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_motion.var:kehillah_rc_seat = { save_temporary_scope_as = kehillah_rc_seat_here }
+				primary_title = { NOT = { kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_rc_seat_here } } }
+			}
+			subtract = { value = kehillah_rc_far desc = KEHILLAH_RC_FAR }
+		}
+	}
+}
+# What the rite's other academy says of it.
+kehillah_reception_rival_value = {
+	value = 0
+	if = {
+		limit = {
+			scope:kehillah_motion = { has_variable = kehillah_rc_rival has_variable = kehillah_rc_rival_word }
+			NOT = { scope:kehillah_motion.var:kehillah_rc_rival_word = 0 }
+			scope:kehillah_motion.var:kehillah_rc_rival = { save_temporary_scope_as = kehillah_rc_other_seat }
+		}
+		if = {
+			limit = { primary_title = scope:kehillah_rc_other_seat }
+			add = { value = scope:kehillah_motion.var:kehillah_rc_rival_word multiply = kehillah_rc_own_word desc = KEHILLAH_RC_OWN_WORD }
+		}
+		else_if = {
+			limit = { primary_title = { kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_rc_other_seat } } }
+			add = { value = scope:kehillah_motion.var:kehillah_rc_rival_word multiply = kehillah_rc_rival_sway desc = KEHILLAH_RC_RIVAL_WORD }
+		}
+	}
+}
+kehillah_reception_moved_value = {
+	value = 0
+	if = {
+		limit = { primary_title = { has_variable = kehillah_rc_moved } }
+		add = { value = primary_title.var:kehillah_rc_moved desc = KEHILLAH_RC_MOVED }
+	}
+}
+# The whole of it.
+kehillah_reception_score_value = {
+	value = 0
+	add = kehillah_reception_opinion_value
+	add = kehillah_motion_stance_value
+	add = kehillah_reception_ties_value
+	add = kehillah_reception_hearing_value
+	add = kehillah_reception_rival_value
+	add = kehillah_reception_moved_value
+}
+# Scope: a community's title.
+kehillah_reception_title_score_value = {
+	value = 0
+	if = {
+		limit = { exists = holder }
+		add = holder.kehillah_reception_score_value
+	}
+}
+kehillah_reception_seat_fame_value = {
+	value = 0
+	if = {
+		limit = { exists = holder }
+		add = holder.kehillah_yeshiva_fame_value
+	}
+}
+# Scope: whoever is asked for his word before the ruling: the first row's
+# sage, or the other Gaon. Below nothing, he is against it.
+kehillah_reception_counsel_value = {
+	value = kehillah_motion_opinion_value
+	add = kehillah_motion_stance_value
+}
+
+# ---------------------------------------------------------------------
+# The same reasons for the interaction Seek Assent, where nothing carries
+# the ruling yet. Scope: the leader who refuses.
+# ---------------------------------------------------------------------
+kehillah_assent_opinion_value = {
+	value = 0
+	if = { limit = { rite ?= { has_variable = kehillah_rc_open save_temporary_scope_as = kehillah_motion } } add = kehillah_reception_opinion_value }
+}
+kehillah_assent_stance_value = {
+	value = 0
+	if = { limit = { rite ?= { has_variable = kehillah_rc_open save_temporary_scope_as = kehillah_motion } } add = kehillah_motion_stance_value }
+}
+kehillah_assent_ties_value = {
+	value = 0
+	if = { limit = { rite ?= { has_variable = kehillah_rc_open save_temporary_scope_as = kehillah_motion } } add = kehillah_reception_ties_value }
+}
+kehillah_assent_hearing_value = {
+	value = 0
+	if = { limit = { rite ?= { has_variable = kehillah_rc_open save_temporary_scope_as = kehillah_motion } } add = kehillah_reception_hearing_value }
+}
+kehillah_assent_rival_value = {
+	value = 0
+	if = { limit = { rite ?= { has_variable = kehillah_rc_open save_temporary_scope_as = kehillah_motion } } add = kehillah_reception_rival_value }
+}
+kehillah_assent_moved_value = {
+	value = 0
+	if = { limit = { rite ?= { has_variable = kehillah_rc_open save_temporary_scope_as = kehillah_motion } } add = kehillah_reception_moved_value }
+}
+# Scope: whoever seeks assent. The better of his Learning and his Diplomacy.
+kehillah_assent_persuade_value = {
+	value = learning
+	if = { limit = { diplomacy > learning } value = diplomacy }
+	multiply = 1.5
+	round = yes
+}
+kehillah_assent_threat = 30
+kehillah_assent_threat_craven = 20
+kehillah_assent_threat_stands = -20
+kehillah_assent_threat_opinion = -30
+
+# ---------------------------------------------------------------------
+# Counts.
+# ---------------------------------------------------------------------
+# Scope: what carries the ruling.
+kehillah_reception_refusers_count_value = {
+	value = 0
+	every_in_list = { variable = kehillah_rc_refusers add = 1 }
+}
+kehillah_reception_followers_count_value = {
+	value = 0
+	every_in_list = { variable = kehillah_rc_followers add = 1 }
+}
+# Scope: a rite that has been ruled for. Every community the ruling reaches.
+kehillah_reception_total_value = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = kehillah_rc_seat
+			save_temporary_scope_as = kehillah_rc_rite_here
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_reception_community_trigger = { RITE = scope:kehillah_rc_rite_here SEAT = scope:kehillah_rc_rite_here.var:kehillah_rc_seat } }
+			add = 1
+		}
+	}
+}
+# Scope: a Gaon. The communities in his academy's reach that refuse his
+# ruling: they send him neither questions nor gifts.
+kehillah_reception_silent_in_reach_value = {
+	value = 0
+	if = {
+		limit = {
+			exists = rite
+			primary_title ?= { save_temporary_scope_as = kehillah_rc_seat_here }
+			rite = {
+				has_variable = kehillah_rc_open
+				var:kehillah_rc_seat ?= scope:kehillah_rc_seat_here
+			}
+		}
+		rite = {
+			every_in_list = {
+				variable = kehillah_rc_refusers
+				limit = {
+					exists = holder
+					kehillah_title_in_yeshiva_reach_trigger = { SEAT = scope:kehillah_rc_seat_here }
+				}
+				add = 1
+			}
+		}
+	}
+}

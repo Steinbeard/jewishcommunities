@@ -1,0 +1,122 @@
+﻿# Console-only probes for a Gaon's ruling and who follows it
+# (docs/implementation/2026-12-24-synods-and-the-sanhedrin.md). Fire on the
+# player: event kehillah_reception_debug.<n>
+#   .1  report: every living Gaon and whether he may rule; my rite's ruling,
+#       and each community's answer and score
+#   .2  a year passes for my rite's ruling (changes the save)
+#   .3  every follower refuses (changes the save)
+#   .4  every refuser but one comes round (changes the save)
+#   .5  the ruling is in its last year; then .2 closes it (changes the save)
+#   .6  my rite has never ruled: it is rested (changes the save)
+namespace = kehillah_reception_debug
+
+kehillah_reception_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		every_living_character = {
+			limit = { kehillah_is_gaon_trigger = yes }
+			save_scope_as = kehillah_debug_gaon
+			if = { limit = { kehillah_gaon_may_rule_trigger = yes } debug_log = "reception_debug: a Gaon who may rule (kehillah_debug_gaon)" }
+			else_if = { limit = { kehillah_is_geonic_rite_head_trigger = yes } debug_log = "reception_debug: a Gaon who heads his rite, but may not rule now" }
+			else = { debug_log = "reception_debug: a Gaon who does not head his rite" }
+			if = { limit = { kehillah_olives_in_exile_trigger = yes } debug_log = "reception_debug: ... of the Land of Israel, in exile" }
+			debug_log_scopes = yes
+		}
+		if = {
+			limit = { rite ?= { has_variable = kehillah_rc_open } }
+			rite = {
+				kehillah_reception_recall_effect = yes
+				save_scope_value_as = { name = kehillah_debug_total value = kehillah_reception_total_value }
+				save_scope_value_as = { name = kehillah_debug_refuse value = kehillah_reception_refusers_count_value }
+				save_scope_value_as = { name = kehillah_debug_years value = var:kehillah_rc_years }
+				debug_log = "reception_debug: my rite's ruling (kehillah_debug_total, _refuse, _years)"
+				debug_log_scopes = yes
+				every_in_list = {
+					variable = kehillah_rc_refusers
+					save_scope_as = kehillah_debug_town
+					save_scope_value_as = { name = kehillah_debug_score value = kehillah_reception_title_score_value }
+					debug_log = "reception_debug: refuses (kehillah_debug_town, kehillah_debug_score)"
+					debug_log_scopes = yes
+				}
+				every_in_list = {
+					variable = kehillah_rc_followers
+					save_scope_as = kehillah_debug_town
+					save_scope_value_as = { name = kehillah_debug_score value = kehillah_reception_title_score_value }
+					debug_log = "reception_debug: follows (kehillah_debug_town, kehillah_debug_score)"
+					debug_log_scopes = yes
+				}
+			}
+		}
+		else = { debug_log = "reception_debug: no contested ruling in my rite" }
+	}
+}
+kehillah_reception_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = { rite ?= { kehillah_reception_yearly_effect = yes } }
+}
+kehillah_reception_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { rite ?= { has_variable = kehillah_rc_open } }
+			rite = {
+				kehillah_reception_recall_effect = yes
+				every_in_list = { variable = kehillah_rc_followers add_to_temporary_list = kehillah_debug_turning }
+			}
+			every_in_list = {
+				list = kehillah_debug_turning
+				save_scope_as = kehillah_rc_named
+				set_variable = { name = kehillah_rc_moved value = -200 }
+				kehillah_reception_unlist_effect = { LIST = followers }
+				kehillah_reception_list_effect = { LIST = refusers }
+				kehillah_reception_resent_effect = yes
+			}
+		}
+	}
+}
+kehillah_reception_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = { rite ?= { has_variable = kehillah_rc_open } }
+			rite = {
+				kehillah_reception_recall_effect = yes
+				every_in_list = { variable = kehillah_rc_refusers add_to_temporary_list = kehillah_debug_turning }
+			}
+			random_in_list = { list = kehillah_debug_turning save_scope_as = kehillah_debug_last }
+			every_in_list = {
+				list = kehillah_debug_turning
+				limit = { NOT = { this = scope:kehillah_debug_last } }
+				save_scope_as = kehillah_rc_named
+				kehillah_reception_comes_round_effect = yes
+			}
+		}
+	}
+}
+kehillah_reception_debug.5 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		rite ?= {
+			if = {
+				limit = { has_variable = kehillah_rc_open }
+				set_variable = { name = kehillah_rc_years value = 4 }
+			}
+		}
+	}
+}
+kehillah_reception_debug.6 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = { rite ?= { kehillah_rc_forget_variable_effect = { VAR = kehillah_rite_ruling_rest } } }
+}
