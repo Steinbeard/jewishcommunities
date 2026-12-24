@@ -33,12 +33,46 @@ letter from Jerusalem.
 | "We stood firm, and it is remembered" | An accusation answered, a trial won, a town that would not convert |
 | "Rulers send for our scholars" | A translation or lessons done for a lord (contracts, stage 3) |
 | "We founded other communities" | Settlers we sent, and refugees who settled |
-| "We have a Yeshiva", "The head of the rite sits here" | While they do |
-| What the town was known for at the start: "Yaakov ben Yakar taught here" | Written once, for 34 towns by name (`LEGACY` in `scripts/kehillah_record_build.py`), and by size for the rest |
+| "We have a Yeshiva" | While we do |
+| "The Exilarch sits here", "A Gaon sits here", "The head of the rite sits here" | While he does. See [The offices](#the-offices) |
+| Great teachers: "Yaakov ben Yakar taught here" | See [Great teachers](#great-teachers) |
+| What else the town was known for at the start: "Princes sent here for physicians" | Written once, by name for the towns in `LEGACY` in `scripts/kehillah_record_build.py`, and by size for the rest |
 
 **At the start of 1066** Worms, Fustat, Jerusalem, Mainz and Lucena stand highest (540 to 575, Well Known). The middle
 town has 330. Nobody starts Far-Famed. One achievement of each kind took Worms from 640 to 790 in a test, and five of each
 to 970.
+
+## The offices
+
+Daniel, 2026-12-24: "Instead of making baghdad always have the exilarch bonus as a static bonus, let's make it dynamic based
+on the ruler ACTUALLY holding the exilarchate. Likewise for a gaonate (replacing the head of rite bonus with a slightly
+stronger bonus)."
+
+| Who sits here | Greatness | |
+|---|---|---|
+| The Exilarch | 200 | From the day he takes the title, confirmed or not. This is what Baghdad had for nothing |
+| A Gaon | 100 | The learned leader of a geonic academy. It stands in for the head of the rite's line, never beside it |
+| The head of a rite who is no Gaon | 80 | As before: Rabbenu in Ashkenaz, for one |
+
+The line goes when the office is lost or stands empty, and appears where the next holder sits. Baghdad itself is now
+known for its scholars or, from 1000, for the academies that moved there (130).
+
+## Great teachers
+
+Daniel's idea: one line for all of them, and each named on hover.
+
+- **Who:** the teacher the town was known for at the start, and every leader or Dayyan who dies here with Learning 20 or more
+  and is ordained, or a Karaite. The community hears of it, and he joins at once.
+- **How much:** the town's old teacher as before; the others up to 160 together, the first one 40.
+- **The card** names him while there is only one, then says "Great teachers taught here".
+
+## The names on hover
+
+In the player's own community the lines for great teachers, rulings, gatherings, stands, rulers we served and
+communities we founded each open a list on hover: the last four, with the year, and "And others before". For other
+communities the line stands alone, because the game cannot tell a hover which community it was opened from. The words are in
+`NAMED` in `scripts/kehillah_record_build.py`. The game forgets some of the dead in time; the line then says "A teacher who
+died in 1102".
 
 ## What it does
 

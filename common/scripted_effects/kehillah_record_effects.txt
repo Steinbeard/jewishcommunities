@@ -4,23 +4,36 @@
 #
 # On the community's title:
 #   kehillah_rec_<kind>        how many: rulings, gatherings, stands,
-#                              patrons, daughters
+#                              patrons, daughters, teachers
+#   kehillah_rec_<kind>_w<n>   the last four, newest first: what or who
+#   kehillah_rec_<kind>_y<n>   and the year (named on hover)
 #   kehillah_rec_books         list: books written here (their titles)
 #   kehillah_rec_named         list: great historical works written here
 #                              (their names)
 #   kehillah_rec_books_points  what they give together; _best_book or
 #                              _best_named is the one we are known for
-#   kehillah_rec_legacy, _kind what the town was known for at the start
+#   kehillah_rec_legacy, _kind what the town was known for at the start;
+#                              _teacher if that was a teacher
 #
 # Nothing else writes Greatness. An event that brings no achievement of
 # these kinds gives Prestige, Piety or Learning experience.
 # =====================================================================
 
 # Scope: a Kehillah leader. One more achievement. KIND: rulings, gatherings,
-# stands, patrons or daughters. Safe in an option: the tooltip names it.
+# stands, patrons or daughters. WHAT: what the hover will name (NAMED in
+# scripts/kehillah_record_build.py): a flag, a ruler or a county. Safe in an
+# option: the tooltip names it.
 kehillah_record_gain_effect = {
 	custom_tooltip = kehillah_rec_gain_$KIND$_tt
-	hidden_effect = { primary_title ?= { kehillah_record_note_effect = { KIND = $KIND$ } } }
+	hidden_effect = { primary_title ?= { kehillah_record_note_effect = { KIND = $KIND$ WHAT = $WHAT$ } } }
+}
+# Scope: the host of a synod or of the Sanhedrin.
+kehillah_record_synod_effect = {
+	if = {
+		limit = { scope:kehillah_synod_level ?= flag:sanhedrin }
+		kehillah_record_gain_effect = { KIND = gatherings WHAT = flag:sanhedrin }
+	}
+	else = { kehillah_record_gain_effect = { KIND = gatherings WHAT = flag:synod } }
 }
 # Scope: the community's title.
 kehillah_record_note_effect = {
@@ -29,16 +42,49 @@ kehillah_record_note_effect = {
 		change_variable = { name = kehillah_rec_$KIND$ add = 1 }
 	}
 	else = { set_variable = { name = kehillah_rec_$KIND$ value = 1 } }
+	kehillah_record_slot_effect = { KIND = $KIND$ FROM = 3 TO = 4 }
+	kehillah_record_slot_effect = { KIND = $KIND$ FROM = 2 TO = 3 }
+	kehillah_record_slot_effect = { KIND = $KIND$ FROM = 1 TO = 2 }
+	set_variable = { name = kehillah_rec_$KIND$_w1 value = $WHAT$ }
+	set_variable = { name = kehillah_rec_$KIND$_y1 value = current_year }
 	holder ?= { trigger_event = kehillah_record.0001 }
+}
+kehillah_record_slot_effect = {
+	if = {
+		limit = { has_variable = kehillah_rec_$KIND$_y$FROM$ }
+		set_variable = { name = kehillah_rec_$KIND$_y$TO$ value = var:kehillah_rec_$KIND$_y$FROM$ }
+		if = {
+			limit = { exists = var:kehillah_rec_$KIND$_w$FROM$ }
+			set_variable = { name = kehillah_rec_$KIND$_w$TO$ value = var:kehillah_rec_$KIND$_w$FROM$ }
+		}
+		else_if = {
+			limit = { has_variable = kehillah_rec_$KIND$_w$TO$ }
+			remove_variable = kehillah_rec_$KIND$_w$TO$
+		}
+	}
+}
+# A great teacher of this community is dying (kehillah_record_on_death). Scope: the community's title.
+# HEIR: who will lead it, and hears of it tomorrow.
+kehillah_record_teacher_effect = {
+	kehillah_record_note_effect = { KIND = teachers WHAT = scope:kehillah_rec_teacher }
+	$HEIR$ ?= { trigger_event = { id = kehillah_record.0005 days = 2 } }
 }
 # Scope: a leader whose community's standing has changed. An event does the counting, since an option's
 # tooltip runs its effects many times a second.
 kehillah_record_refresh_effect = {
 	hidden_effect = { trigger_event = kehillah_record.0001 }
 }
-# Scope: the new head of the rite (kehillah_in_greatness_rite_value).
+# Scope: the new head of the rite (kehillah_in_greatness_rite_value). A Gaon already counts for more.
 kehillah_record_rite_effect = {
-	custom_tooltip = kehillah_rec_gain_rite_tt
+	if = {
+		limit = { NOT = { kehillah_is_gaon_trigger = yes } }
+		custom_tooltip = kehillah_rec_gain_rite_tt
+	}
+	kehillah_record_refresh_effect = yes
+}
+# Scope: the new Exilarch or Gaon. OFFICE: exilarch or gaonate.
+kehillah_record_office_effect = {
+	custom_tooltip = kehillah_rec_gain_$OFFICE$_tt
 	kehillah_record_refresh_effect = yes
 }
 # Scope: the community's title. What it is known for from its first day: 110 the court of a fallen

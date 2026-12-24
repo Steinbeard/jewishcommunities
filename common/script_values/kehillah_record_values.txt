@@ -7,9 +7,10 @@
 #     work here and the books on the shelf, at most
 #     kehillah_living_greatness_cap together
 #   + the record: books written here by their standing, a renowned yeshiva,
-#     the head of the rite, students who lead elsewhere, communities that
-#     follow us, landmark rulings, gatherings, stands, rulers we served,
-#     daughter communities, and what the town was known for at the start.
+#     the Exilarch, a Gaon or the head of the rite, students who lead
+#     elsewhere, communities that follow us, landmark rulings, gatherings,
+#     stands, rulers we served, daughter communities, great teachers who
+#     died here, and what the town was known for at the start.
 # Nothing fades and nothing is owed to "deeds": it falls only when one of
 # these is gone. Each further one of a kind counts for less: n of a kind
 # give MOST x n / (n + HALF).
@@ -107,11 +108,29 @@ kehillah_in_greatness_yeshiva_value = {
 	}
 	round = yes
 }
-# While the head of the rite sits here.
+# The offices count while their holder sits here, and go where he goes (Daniel, 2026-12-24).
+# The Exilarch, from the day he takes the title, confirmed or not.
+kehillah_rec_exilarch_worth = 200
+kehillah_in_greatness_exilarch_value = {
+	value = 0
+	if = { limit = { kehillah_is_exilarch_trigger = yes } add = kehillah_rec_exilarch_worth }
+}
+# A Gaon counts for this instead of what the head of a rite counts for.
+kehillah_rec_gaon_worth = 100
+kehillah_in_greatness_gaonate_value = {
+	value = 0
+	if = { limit = { kehillah_is_gaon_trigger = yes } add = kehillah_rec_gaon_worth }
+}
 kehillah_rec_rite_head_worth = 80
 kehillah_in_greatness_rite_value = {
 	value = 0
-	if = { limit = { rite ?= { kehillah_is_rite_head_trigger = { HEAD = prev } } } add = kehillah_rec_rite_head_worth }
+	if = {
+		limit = {
+			NOT = { kehillah_is_gaon_trigger = yes }
+			rite ?= { kehillah_is_rite_head_trigger = { HEAD = prev } }
+		}
+		add = kehillah_rec_rite_head_worth
+	}
 }
 # Counted from who sits where now.
 kehillah_rec_students_most = 200
@@ -217,15 +236,45 @@ kehillah_in_greatness_daughters_value = {
 	}
 	round = yes
 }
-# What the town was known for when the game began.
+# Great teachers: the one the town was known for when the game began, and
+# leaders and Dayyanim of great learning who died here (kehillah_record_on_death).
+kehillah_rec_great_teacher_learning = 20
+kehillah_rec_teachers_most = 160
+kehillah_rec_teachers_half = 3
+kehillah_in_greatness_tradition_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_legacy_teacher has_variable = kehillah_rec_legacy }
+			add = var:kehillah_rec_legacy
+		}
+		if = {
+			limit = { has_variable = kehillah_rec_teachers }
+			add = {
+				value = var:kehillah_rec_teachers
+				multiply = kehillah_rec_teachers_most
+				divide = { value = var:kehillah_rec_teachers add = kehillah_rec_teachers_half }
+			}
+		}
+	}
+	round = yes
+}
+# What else the town was known for when the game began.
 kehillah_in_greatness_legacy_value = {
 	value = 0
-	primary_title ?= { if = { limit = { has_variable = kehillah_rec_legacy } add = var:kehillah_rec_legacy } }
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_legacy NOT = { has_variable = kehillah_rec_legacy_teacher } }
+			add = var:kehillah_rec_legacy
+		}
+	}
 }
 
 kehillah_record_greatness_value = {
 	value = kehillah_in_greatness_books_value
 	add = kehillah_in_greatness_yeshiva_value
+	add = kehillah_in_greatness_exilarch_value
+	add = kehillah_in_greatness_gaonate_value
 	add = kehillah_in_greatness_rite_value
 	add = kehillah_in_greatness_students_value
 	add = kehillah_in_greatness_followers_value
@@ -234,6 +283,7 @@ kehillah_record_greatness_value = {
 	add = kehillah_in_greatness_stands_value
 	add = kehillah_in_greatness_patrons_value
 	add = kehillah_in_greatness_daughters_value
+	add = kehillah_in_greatness_tradition_value
 	add = kehillah_in_greatness_legacy_value
 }
 

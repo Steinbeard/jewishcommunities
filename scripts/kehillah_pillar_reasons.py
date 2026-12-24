@@ -50,6 +50,7 @@ INPUTS = {
         ('events', 'The community pulled together', 'The community is shaken'),
     ],
     # A record (kehillah_record_values.txt): what the community is known for.
+    # KehillahRecord...: the words, with the names on hover (scripts/kehillah_record_build.py).
     'greatness': [
         ('teachers', [(3, 'We have learned [kehillah_rabbi|E]s'), (1, 'We have teachers')], None),
         ('scholars', 'Scholars work among us', None),
@@ -59,14 +60,18 @@ INPUTS = {
         ('rite', 'The head of our rite sits here', None),
         ('students', 'Our students lead other communities', None),
         ('followers', 'Others follow our rulings', None),
-        ('rulings', 'Other courts cite our rulings', None),
-        ('gatherings', 'Scholars have gathered here', None),
-        ('stands', 'We stood firm, and it is remembered', None),
-        ('patrons', 'Rulers send for our scholars', None),
-        ('daughters', 'We founded other communities', None),
+        ('rulings', "[ROOT.Title.Custom('KehillahRecordRulings')]", None),
+        ('gatherings', "[ROOT.Title.Custom('KehillahRecordGatherings')]", None),
+        ('stands', "[ROOT.Title.Custom('KehillahRecordStands')]", None),
+        ('patrons', "[ROOT.Title.Custom('KehillahRecordPatrons')]", None),
+        ('daughters', "[ROOT.Title.Custom('KehillahRecordDaughters')]", None),
         ('legacy', "[ROOT.Title.Custom('KehillahRecordLegacy')]", None),
         # not a number of its own: such a shelf counts for nothing
         ('ban', None, 'The charter forbids us our books'),
+        # New ones go last: a reason's place in this list is saved with the game.
+        ('tradition', "[ROOT.Title.Custom('KehillahRecordTeachers')]", None),
+        ('exilarch', 'The Exilarch sits here', None),
+        ('gaonate', 'A Gaon sits here', None),
     ],
 }
 # Values that are not simply kehillah_in_<pillar>_<input>_value.

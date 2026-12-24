@@ -5,6 +5,7 @@
 # .0001      counts the record again after something joined it
 # .0002      a guest's book is copied for our shelf
 # .0003      a student comes to hear the Dayyan
+# .0005      a great teacher has died, and is remembered
 # .0010 up   guests a well-known community receives
 # =====================================================================
 kehillah_record.0001 = {
@@ -27,6 +28,30 @@ kehillah_record.0002 = {
 	hidden = yes
 	trigger = { exists = scope:kehillah_guest_book }
 	immediate = { kehillah_guest_copy_now_effect = yes }
+}
+
+# scope:kehillah_rec_teacher has died (kehillah_record_on_death); root leads his community now.
+kehillah_record.0005 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title
+		exists = scope:kehillah_rec_teacher
+	}
+	immediate = {
+		kehillah_record_refresh_effect = yes
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_record.0005.t
+				desc = kehillah_record.0005.desc
+				left_icon = scope:kehillah_rec_teacher
+				custom_tooltip = kehillah_rec_gain_teachers_tt
+			}
+		}
+	}
 }
 
 # scope:kehillah_moment_officer is the Dayyan (kehillah_council_task_effects.txt).
@@ -110,7 +135,8 @@ kehillah_record.0020 = {
 	desc = {
 		desc = kehillah_record.0020.desc
 		first_valid = {
-			triggered_desc = { trigger = { primary_title = { has_variable = kehillah_rec_legacy_kind var:kehillah_rec_legacy_kind < 100 } } desc = kehillah_record.0020.desc_legacy }
+			triggered_desc = { trigger = { primary_title = { exists = var:kehillah_rec_teachers_w1 } } desc = kehillah_record.0020.desc_teacher }
+			triggered_desc = { trigger = { primary_title = { has_variable = kehillah_rec_legacy_teacher } } desc = kehillah_record.0020.desc_legacy }
 			triggered_desc = { trigger = { primary_title = { OR = { has_variable = kehillah_rec_best_book has_variable = kehillah_rec_best_named } } } desc = kehillah_record.0020.desc_book }
 			desc = kehillah_record.0020.desc_plain
 		}
