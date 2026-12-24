@@ -5,8 +5,8 @@
 
 # Pillars and contracts, played together
 
-**How:** Granada and Sura, 1066 and 867, from a clean copy of what was landed. The debug events post an offer or put the
-ruler in need; everything after that is the real event chain.
+**How:** Granada and Sura, 1066 and 867, in five games: four from a clean copy of what was landed plus the fixes below, one from
+the shared folder. The debug events post an offer or put the ruler in need; everything after that is the real event chain.
 
 ## What works
 
@@ -15,7 +15,7 @@ ruler in need; everything after that is the real event chain.
 | **An offer names who will mind** | "Emir Badis" by name, his lost opinion, the chance that he hears of it, and that the office is at risk. Picture 01 |
 | **He hears of it** | With a favor in hand the office can be saved; without one it is taken. A lie that is caught ends it at once, office and court post together. Picture 02 |
 | **A favor founds the office** | With the favor offered the ruler says yes, and the favor is spent. Without it his reasons show as numbers. Picture 03 |
-| **A ruler asks for gold** | 200 borrowed, 250 owed, with a bond. Pictures 04 and 05 |
+| **A ruler asks for gold** | 200 borrowed, 250 owed, with a bond. Where the chest holds less, the elders say so and bring 130. While he owes it, he can't promise a favor too: the answer is greyed out and says why. Pictures 04 and 05 |
 | **A ruler asks for a physician** | The roll, the result two weeks later, the man kept at court, the community's name as a patron. Pictures 06 and 07 |
 | **A ruler asks for a teacher** | A year of lessons: Hebrew, learning, and a favor. Pictures 08 and 09 |
 | **Greatness of a Nagid and of a Gaon** | "Our leader is Nagid in Granada" and "A Gaon sits here", each in the list with its size. Pictures 10 and 13 |
@@ -45,6 +45,10 @@ two kinds of error in those years, both older than this work: in the rewards for
 
 ## Not tested
 
-- The greyed-out favor itself: the rule is checked, the answer was not seen on screen.
+- After their fixes: the tooltip with its title twice, and the Iberian struggle's notice from a petition. From the start of a
+  game that notice is right.
 - An Exilarch's own list in play: only its numbers were checked.
 - A community that loses its Nagid because the ruler dies.
+
+**Open:** `gui/window_county_view.gui`, our copy of a vanilla window, calls two things in seven places that CK3 1.21.2 no longer has
+(`GUIDistrictItem.HasImmediatelyUpgradableBuilding`, `HOLDING_RECOMMENDED_CONSTRUCTION_HERE`). It fills the error log when a county is opened.
