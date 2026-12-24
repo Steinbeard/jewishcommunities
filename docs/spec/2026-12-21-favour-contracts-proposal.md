@@ -1,4 +1,5 @@
-**Status:** PROPOSAL with a working prototype, 2026-12-21. The prototype is reached only by debug event
+**Status:** SUPERSEDED 2026-12-24 by [Kehillah contracts](2026-12-24-kehillah-contracts.md); the prototype stays in the game.
+Was: PROPOSAL with a working prototype, 2026-12-21. The prototype is reached only by debug event
 and is for Daniel's evaluation; nothing here is approved as a feature. Follows the
 [paper playthroughs](../iteration/2026-12-20-paper-playthroughs.md). Builds on
 [v8 task contracts](v8-task-contracts.md) and [v11 event chains](v11-task-contract-event-chains.md).

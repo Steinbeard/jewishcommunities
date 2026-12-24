@@ -7,6 +7,8 @@ Daniel's; the fits, cuts and case list are Claude's suggestions. Nothing here is
 
 ## Contracts
 
+**Superseded 2026-12-24** by [Kehillah contracts](../spec/2026-12-24-kehillah-contracts.md). The Bet Din half of this note stands.
+
 Daniel wants each type to be a mechanic, not a single story. What the source shows today (read 2026-12-21, not
 live-tested):
 

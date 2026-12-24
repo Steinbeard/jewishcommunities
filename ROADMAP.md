@@ -620,14 +620,16 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
   reasons, and a rabbi who asks after a finished course. Checks in
   [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
-**What the lord asks (2026-12-23): PROPOSED at Daniel's request, nothing built.** The overlord and a few
-local lords ask for things through contracts, and may come to owe the leader a favor with more than one use.
-- **Decide** the four questions in [the proposal](docs/spec/2026-12-23-what-the-lord-asks.md), section 9. If
-  approved, it replaces the Courtier chain of the favor contracts prototype.
+**Kehillah contracts (2026-12-24): PROPOSED at Daniel's request, nothing built.** Lords and other communities
+post work on the map; leadership style decides what kind, the pillars decide who asks and how much, and a job
+done well can leave someone owing a favor. Merges "What the lord asks" and the favor contracts.
+- **Decide** the four questions in [the proposal](docs/spec/2026-12-24-kehillah-contracts.md), section 11.
+- Its recommended place is after step 1 of the
+  [pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md), which is also a proposal.
 
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
-- A Due at the Gate and The Count of the Households are left for "What the lord asks", above.
+- A Due at the Gate and The Count of the Households are left for Kehillah contracts, above.
 
 **Ways of reading (2026-12-21): Daniel's checks and decisions.** The eleven stages are built, so nothing
 from the two 2026-12-20 proposals is left to build.
@@ -636,7 +638,6 @@ from the two 2026-12-20 proposals is left to build.
 - **Decide** whether depth should still help a judge with Learning above 30. Every citation of his
   already stands at the limit of 95.
 - **Decide** whether a docket is too easy to fail: both test sittings did, under rules older than this work.
-- **Judge** the [favor contracts](docs/spec/2026-12-21-favour-contracts-proposal.md): build them out, or drop them.
 - **Overturn** any of the 21 assumptions in [the implementation note](docs/implementation/2026-12-21-ways-of-reading.md).
 - **Older faults seen in the pass**, not fixed: listed under "Errors that were there before" in the
   [playtest log](docs/testing/2026-12-21-live-playtest-log.md).

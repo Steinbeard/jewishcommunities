@@ -2,6 +2,9 @@
 choose two or three types for each leadership style. Replaces the dye chain of the
 [favour contract prototype](../spec/2026-12-21-favour-contracts-proposal.md), which he found weak.
 
+**2026-12-24:** the types chosen for building are in [Kehillah contracts](../spec/2026-12-24-kehillah-contracts.md). This list stays as a
+store of ideas.
+
 # Fifteen contract types, five for each leadership style
 
 Each type is one situation that can come back with other people and other facts. "Changes each time" lists

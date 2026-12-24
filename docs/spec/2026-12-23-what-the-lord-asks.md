@@ -1,4 +1,5 @@
-**Status:** PROPOSAL, 2026-12-23, at Daniel's request; nothing here is built or approved. **Revised the same
+**Status:** SUPERSEDED 2026-12-24 by [Kehillah contracts](2026-12-24-kehillah-contracts.md), which merges it. Kept as the record.
+Was: PROPOSAL, 2026-12-23, at Daniel's request; nothing here is built or approved. **Revised the same
 day** on Daniel's idea: the requests are contracts, and they come from the overlord and from local lords. The
 first version said that nothing in the mod gives a hold on a lord. That was wrong; a loan does (section 1).
 **Revised 2026-12-24** on Daniel's idea: a request is a contract pin on the map, not a letter event.
