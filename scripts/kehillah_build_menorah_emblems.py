@@ -36,9 +36,9 @@ def build(style):
     xs = (44,72,100,128,156,184,212)
     # The seven lamps and their flames share a strong, readable top edge.
     for x in xs:
-        poly([(x-8,62),(x+8,62),(x+6,70),(x-6,70)])
-        poly([(x,43),(x-4,52),(x-3,57),(x+3,57),(x+4,52)])
-    line([(128,70),(128,191)], 9)
+        poly([(x-10,54),(x+10,54),(x+7,65),(x+6,70),(x-6,70),(x-7,65)])
+        rect(x-7, 70, x+7, 74)
+    line([(128,68),(128,191)], 16)
     for x in (44,72,100,156,184,212):
         side = -1 if x<128 else 1
         rank = abs(x-128)//28
@@ -48,10 +48,10 @@ def build(style):
             path = [(128,162),(x,162-rank*19),(x,70)]
         else:
             path = bezier((128,158), (128+side*rank*23,158), (x,138), (x,70))
-        line(path, 8)
+        line(path, 14)
     if style == 'temple':
         for y in (112,137,161):
-            d.ellipse(((128-8)*S,(y-5)*S,(128+8)*S,(y+5)*S),fill=BLUE)
+            d.ellipse(((128-12)*S,(y-7)*S,(128+12)*S,(y+7)*S),fill=BLUE)
         poly([(114,188),(142,188),(149,199),(107,199)])
         poly([(105,201),(151,201),(158,211),(98,211)])
     elif style == 'angular':
