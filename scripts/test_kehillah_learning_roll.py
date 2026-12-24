@@ -32,8 +32,8 @@ class LearningRoll(unittest.TestCase):
         for name in ('kehillah_learning_roll_cap', 'kehillah_learning_ordained_students', 'kehillah_learning_disciples'):
             self.assertIn(name, gui)
         self.assertIn('KEHILLAH_LEARNING_ROLE_DISCIPLE', gui)
-        # the "no students" line knows about disciples
-        self.assertEqual(gui.count("IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' ) )"), 2)
+        # the "no students" line knows about disciples, and their own list hides when empty
+        self.assertEqual(gui.count("IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' ) )"), 3)
 
     def test_loc(self):
         loc = source('localization/english/kehillah_learning_window_l_english.yml')

@@ -20,33 +20,50 @@ def empty(m):
     return f"IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_{m}' ) )"
 
 
+# The colour of each way's mark (gfx/.../kehillah_reading_marks.dds), for its heading.
+TINT = {1: "0.24 0.40 0.68", 2: "0.16 0.50 0.50", 3: "0.42 0.42 0.40", 4: "0.42 0.28 0.62", 5: "0.66 0.32 0.20", 6: "0.68 0.48 0.12"}
+
+
 def learning():
     out = []
     ways = {w: [m for m in FAMILY if FAMILY[m] == w] for w in FAMILY_INDEX}
     for way, i in FAMILY_INDEX.items():
         ms = ways[way]
         shown = f"Not( {empty(ms[0])} )" if len(ms) == 1 else f"Or( Not( {empty(ms[0])} ), Not( {empty(ms[1])} ) )"
-        out += ["text_single = {", f'\tvisible = "[{shown}]"', "\talign = left|nobaseline",
-                '\tdefault_format = "#light_background;bold"', "\tusing = Text_Light_Background_Overrides",
-                f'\ttext = "kehillah_learn_family_{i}"', "}"]
+        out += ["vbox = {", f'\tvisible = "[{shown}]"', "\tspacing = 5", "\tignoreinvisible = yes",
+                "\tkehillah_learning_heading = {",
+                f'\t\tblockoverride "head_tint" {{ color = {{ {TINT[i]} 1 }} }}',
+                f'\t\tblockoverride "head_text" {{ text = "kehillah_learn_family_{i}" }}', "\t}"]
         for m in ms:
             n = METHODS[m][0]
-            out += ["kehillah_learning_reading_block = {",
-                    f'\tblockoverride "rb_visible" {{ visible = "[Not( {empty(m)} )]" }}',
-                    f'\tblockoverride "rb_mark" {{ frame = {(i - 1) * 4 + 2} }}',
-                    f'\tblockoverride "rb_name" {{ text = "kehillah_learn_name_{n}" }}',
-                    f'\tblockoverride "rb_about" {{ text = "kehillah_learn_about_{n}" }}',
-                    f"\tblockoverride \"rb_best\" {{ text = \"[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_{m}' ).GetValue ) ) ) )]\" }}",
-                    f"\tblockoverride \"rb_list\" {{ datamodel = \"[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_{m}' )]\" }}", "}"]
-    out += ["text_single = {", "\tvisible = \"[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_readings_held' ).GetValue, '(CFixedPoint)1' )]\"",
-            "\talign = left|nobaseline", '\tdefault_format = "#light_background"', "\tusing = Text_Light_Background_Overrides",
-            '\ttext = "KEHILLAH_LEARNING_NO_READINGS"', "}",
-            "flowcontainer = {", "\tmaximumsize = { 584 -1 }", "\tspacing = 8", "\tignoreinvisible = yes",
-            '\ttext_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_NOT_BEGUN" }']
-    for way in FAMILY_INDEX:
-        for m in ways[way]:
-            out += [f'\ttext_single = {{ visible = "[{empty(m)}]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_{METHODS[m][0]}" }}']
-    return out + ["}"]
+            out += ["\tkehillah_learning_reading_block = {",
+                    f'\t\tblockoverride "rb_visible" {{ visible = "[Not( {empty(m)} )]" }}',
+                    f'\t\tblockoverride "rb_mark" {{ frame = {(i - 1) * 4 + 2} }}',
+                    f'\t\tblockoverride "rb_name" {{ text = "kehillah_learn_name_{n}" }}',
+                    f'\t\tblockoverride "rb_about" {{ text = "kehillah_learn_about_{n}" }}',
+                    f"\t\tblockoverride \"rb_best\" {{ text = \"[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_{m}' ).GetValue ) ) ) )]\" }}",
+                    f"\t\tblockoverride \"rb_list\" {{ datamodel = \"[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_{m}' )]\" }}", "\t}"]
+        out.append("}")
+    out += ["kehillah_learning_empty_strip = {", "\tvisible = \"[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_readings_held' ).GetValue, '(CFixedPoint)1' )]\"",
+            '\tblockoverride "strip_text" { text = "KEHILLAH_LEARNING_NO_READINGS" }', "}"]
+    # Those not begun: each with its way's empty mark, in two lines, for eleven do not fit in one.
+    names = [(m, i) for way, i in FAMILY_INDEX.items() for m in ways[way]]
+    left = names[0][0]
+    unbegun = empty(left)
+    for m, _ in names[1:]:
+        unbegun = f"Or( {unbegun}, {empty(m)} )"
+    out += ["vbox = {", f'\tvisible = "[{unbegun}]"', "\tspacing = 5",
+            '\tkehillah_learning_heading = { blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_NOT_BEGUN" } }',
+            "\twidget = {", "\t\tsize = { 550 62 }", "\t\tbackground = { using = Background_Area alpha = 0.55 }"]
+    for k, line in enumerate((names[:6], names[6:])):
+        out += ["\t\tflowcontainer = {", f"\t\t\tposition = {{ 14 {8 + 25 * k} }}", "\t\t\tspacing = 14", "\t\t\tignoreinvisible = yes"]
+        for m, i in line:
+            out += ["\t\t\tflowcontainer = {", f'\t\t\t\tvisible = "[{empty(m)}]"', "\t\t\t\tspacing = 5",
+                    f'\t\t\t\ticon = {{ size = {{ 16 16 }} texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = {{ 16 16 }} frame = {(i - 1) * 4 + 3} }}',
+                    f'\t\t\t\ttext_single = {{ align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_{METHODS[m][0]}" }}',
+                    "\t\t\t}"]
+        out.append("\t\t}")
+    return out + ["\t}", "}"]
 
 
 def grid():

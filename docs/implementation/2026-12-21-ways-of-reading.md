@@ -304,6 +304,14 @@ the facts support it.
   empty discipline, with "n of 2" in its tinted heading. A gold frame marks a book ready to write, and an empty tab says how
   inspirations come. Two columns with the picture on top, and with it at the side, were tried in game and set aside: the
   first took too much height, the second squeezed the text. Seen in game: Rashi's own seven lines, responsa, ready, empty.
+- **The whole Learning window (2026-12-23,** Daniel: "a little unpolished and rough. Text is hard to read and the UI doesn't
+  feel so cohesive"**).** Every tab now uses the Inspirations look, from shared types at the top of
+  `gui/kehillah_learning_window.gui`: `kehillah_learning_heading` (tinted band; on Readings, the colour of the way's own
+  mark), `kehillah_learning_empty_strip`, `kehillah_learning_stat`, and one dark plate, all 550 wide. The grey `#weak` text
+  could hardly be read on the plates, so a plate maps it to the lighter grey (`format_override`). The band with the portrait
+  is lower and the same on all four tabs, with three figures (works, readings, inspirations) and the chavruta; what a tab
+  holds moved to the tab's hover. Core texts and other books show their manuscript; teachers, their portrait. Readings not
+  begun have a heading and marks. Seen in game on Rashi, Rav Isaac of Worms, Rav Yitzhak and a scholar lent two books.
 - **The Greek midrash.** It is Midrash Lekach Tov. Its author must know Greek or live in the Balkans, but the card named
   it to anyone who read the Torah by Derash. The same held for every work tied to a place. A work is now named only to
   a writer who meets its lines about tongue-or-country and, for Sefer Hasidim, culture.

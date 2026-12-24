@@ -1199,6 +1199,7 @@ def check_line(value: str, text: str, indent: int, visible: str, width: int) -> 
 {t}		min_width = {width}
 {t}		text = "{text}"
 {t}		align = left|nobaseline
+{t}		format_override = {{ weak medium }}
 {t}	}}
 {t}}}"""
 
@@ -1242,33 +1243,11 @@ def gui() -> str:
     sections = "\n".join(f"""			vbox = {{
 				spacing = 4
 				ignoreinvisible = yes
-				widget = {{
-					size = {{ {ROW_W} 26 }}
+				kehillah_learning_heading = {{
 					tooltip = "KEHILLAH_LEARNING_INTRO_SPARKS"
-					icon = {{
-						size = {{ {ROW_W} 26 }}
-						texture = "gfx/interface/colors/white.dds"
-						color = {{ {c} 0.55 }}
-						modify_texture = {{ texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds" blend_mode = alphamultiply }}
-					}}
-					icon = {{ size = {{ 5 26 }} texture = "gfx/interface/colors/white.dds" color = {{ {c} 1 }} }}
-					text_single = {{
-						parentanchor = left|vcenter
-						position = {{ 14 0 }}
-						align = left|nobaseline
-						default_format = "#light_background;bold"
-						using = Text_Light_Background_Overrides
-						using = Font_Size_Medium
-						text = "kehillah_spark_disc_{d}"
-					}}
-					text_single = {{
-						parentanchor = right|vcenter
-						position = {{ -{EDGE} 0 }}
-						align = right|nobaseline
-						default_format = "#light_background"
-						using = Text_Light_Background_Overrides
-						text = "[Concatenate( IntToString( Add_int32( Select_int32( {has(d, 1)}, '(int32)1', '(int32)0' ), Select_int32( {has(d, 2)}, '(int32)1', '(int32)0' ) ) ), Localize( 'kehillah_spark_of_places' ) )]"
-					}}
+					blockoverride "head_tint" {{ color = {{ {c} 1 }} }}
+					blockoverride "head_text" {{ text = "kehillah_spark_disc_{d}" }}
+					blockoverride "head_right" {{ text = "[Concatenate( IntToString( Add_int32( Select_int32( {has(d, 1)}, '(int32)1', '(int32)0' ), Select_int32( {has(d, 2)}, '(int32)1', '(int32)0' ) ) ), Localize( 'kehillah_spark_of_places' ) )]" }}
 				}}
 				vbox = {{
 					spacing = 6
@@ -1323,21 +1302,10 @@ types KehillahSparkCards
 		ignoreinvisible = yes
 
 		### An open place.
-		widget = {{
+		kehillah_learning_empty_strip = {{
 			visible = "[Not( {held} )]"
-			size = {{ {ROW_W} 34 }}
-			background = {{ using = Background_Area alpha = 0.55 }}
 			tooltip = "KEHILLAH_LEARNING_INTRO_SPARKS"
-			icon = {{ parentanchor = left|vcenter position = {{ 14 0 }} size = {{ 24 24 }} alpha = 0.4 texture = "gfx/interface/icons/inspirations/book_inspiration.dds" }}
-			text_single = {{
-				parentanchor = left|vcenter
-				position = {{ 46 0 }}
-				align = left|nobaseline
-				default_format = "#light_background"
-				using = Text_Light_Background_Overrides
-				alpha = 0.75
-				text = "kehillah_spark_open_place"
-			}}
+			blockoverride "strip_text" {{ text = "kehillah_spark_open_place" }}
 		}}
 
 		hbox = {{
@@ -1346,7 +1314,7 @@ types KehillahSparkCards
 			margin_bottom = 8
 			margin_right = {EDGE}
 			spacing = 8
-			background = {{ using = Background_Area_Dark alpha = 0.85 }}
+			background = {{ using = Background_Area_ExtraDark alpha = 0.85 }}
 			### Every line met: a gold frame.
 			background = {{
 				visible = "[EqualTo_CFixedPoint( {V('left')}.GetValue, '(CFixedPoint)0' )]"

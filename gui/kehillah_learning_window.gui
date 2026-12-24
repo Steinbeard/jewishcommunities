@@ -41,6 +41,64 @@
 
 types KehillahLearning
 {
+	### 2026-12-23 (Daniel: "a little unpolished and rough. Text is hard to read and the UI doesn't feel
+	### so cohesive"). ONE STYLE FOR EVERY TAB: a section is a tinted heading over dark plates, all 550
+	### wide and centred on the parchment; an empty section is one pale strip. Text on a plate maps
+	### #weak to the lighter grey (format_override), which was close to invisible. Every width is
+	### fixed: vanilla's `expand` grows sideways and pushes rows off the page.
+	### Used by gui/kehillah_spark_cards.gui too.
+	type kehillah_learning_heading = widget {
+		size = { 550 26 }
+		icon = {
+			size = { 550 26 }
+			texture = "gfx/interface/colors/white.dds"
+			block "head_tint" { color = { 0.45 0.31 0.15 1 } }
+			alpha = 0.55
+			modify_texture = { texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds" blend_mode = alphamultiply }
+			alwaystransparent = yes
+		}
+		icon = { size = { 5 26 } texture = "gfx/interface/colors/white.dds" block "head_tint" { color = { 0.45 0.31 0.15 1 } } alwaystransparent = yes }
+		text_single = {
+			parentanchor = left|vcenter
+			position = { 14 0 }
+			align = left|nobaseline
+			default_format = "#light_background;bold"
+			using = Text_Light_Background_Overrides
+			using = Font_Size_Medium
+			block "head_text" { text = "" }
+		}
+		text_single = {
+			parentanchor = right|vcenter
+			position = { -10 0 }
+			align = right|nobaseline
+			default_format = "#light_background" using = Text_Light_Background_Overrides
+			block "head_right" { text = "" }
+		}
+	}
+
+	### A section with nothing in it.
+	type kehillah_learning_empty_strip = widget {
+		size = { 550 34 }
+		background = { using = Background_Area alpha = 0.55 }
+		icon = { parentanchor = left|vcenter position = { 14 0 } size = { 24 24 } alpha = 0.4 texture = "gfx/interface/icons/inspirations/book_inspiration.dds" alwaystransparent = yes }
+		text_single = {
+			parentanchor = left|vcenter
+			position = { 46 0 }
+			max_width = 490
+			align = left|nobaseline
+			default_format = "#light_background" using = Text_Light_Background_Overrides
+			alpha = 0.75
+			block "strip_text" { text = "" }
+		}
+	}
+
+	### One figure in the band at the top.
+	type kehillah_learning_stat = widget {
+		size = { 124 46 }
+		text_single = { parentanchor = top|hcenter align = nobaseline default_format = "#high" using = Font_Size_Big block "stat_value" { text = "" } }
+		text_single = { parentanchor = bottom|hcenter align = nobaseline format_override = { weak medium } format_override = { low medium } block "stat_label" { text = "" } }
+	}
+
 	### 2026-12-14 (Learning window; Daniel approved the mock-up "Kehillah Learning window
 	### redesign mock-up"): ONE READING ROW. Its Scope is a slot flag, flag:<work>_<n>, so it reads
 	### the library's per-slot values (kehillah_lib_reading_view/slot/faith_<work>_<n>) on the
@@ -51,7 +109,7 @@ types KehillahLearning
 	### kehillah_learn_pioneer_<work>_<n> (scripts/kehillah_learning_window.py). A click opens the
 	### book in the Ledger. Hosts override "track_label", "pips_pos", "word_pos", "pioneer_pos".
 	type kehillah_learning_track = button {
-		size = { 568 24 }
+		block "track_size" { size = { 440 24 } }
 		onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
 		onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
 		onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
@@ -71,7 +129,7 @@ types KehillahLearning
 			text_single = {
 				position = { 20 4 }
 				max_width = 88
-				align = left|nobaseline
+				align = left|nobaseline format_override = { weak medium } format_override = { low medium }
 				text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ) ) ), '(int32)10' ) ) ) )]"
 				alwaystransparent = yes
 			}
@@ -174,15 +232,15 @@ types KehillahLearning
 		text_single = {
 			block "word_pos" { position = { 196 4 } }
 			max_width = 100
-			align = left|nobaseline
+			align = left|nobaseline format_override = { weak medium } format_override = { low medium }
 			text = "[Localize( Concatenate( 'kehillah_learn_word_', IntToString( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ) ) ), '(int32)100' ), '(int32)1000' ) ) ) )]"
 			alwaystransparent = yes
 		}
 		text_single = {
 			visible = "[And( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ) ) ), '(int32)10000' ), '(int32)10' ), '(int32)1' ), GreaterThan_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_learn_pioneer_', Scope.GetFlagName ) ) ), '(int32)0' ) )]"
 			block "pioneer_pos" { position = { 300 4 } }
-			max_width = 160
-			align = left|nobaseline
+			block "pioneer_width" { max_width = 138 }
+			align = left|nobaseline format_override = { weak medium } format_override = { low medium }
 			text = "KEHILLAH_LEARNING_PIONEER"
 			tooltip = "KEHILLAH_LEARNING_PIONEER_TT"
 			alwaystransparent = no
@@ -192,76 +250,81 @@ types KehillahLearning
 	### One tradition received (Scope: a slot flag): the reading, the book and how deep the
 	### teacher went while teaching it (var:kehillah_received_<work>_<reading>).
 	type kehillah_learning_received_row = widget {
-		size = { 470 20 }
+		size = { 437 22 }
 		icon = {
-			position = { 0 2 }
+			position = { 0 3 }
 			size = { 16 16 }
 			texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds"
 			framesize = { 16 16 }
 			frame = "[Add_int32( Multiply_int32( Subtract_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ) ) ), '(int32)100000' ), '(int32)1' ), '(int32)4' ), '(int32)2' )]"
 		}
-		text_single = { position = { 20 2 } max_width = 80 align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ) ) ), '(int32)10' ) ) ) )]" }
-		text_single = { position = { 106 2 } max_width = 220 align = left|nobaseline default_format = "#weak" text = "[Localize( Concatenate( 'kehillah_learn_book_', Scope.GetFlagName ) )]" }
-		text_single = { position = { 336 2 } max_width = 130 align = left|nobaseline text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_received_', Localize( Concatenate( 'kehillah_learn_wm_', Scope.GetFlagName ) ) ) ).GetValue ) ) ) )]" }
+		text_single = { position = { 22 2 } max_width = 84 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ) ) ), '(int32)10' ) ) ) )]" }
+		text_single = { position = { 112 2 } max_width = 210 align = left|nobaseline default_format = "#high" format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'kehillah_learn_book_', Scope.GetFlagName ) )]" }
+		text_single = { parentanchor = right|top position = { 0 2 } max_width = 110 align = right|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_received_', Localize( Concatenate( 'kehillah_learn_wm_', Scope.GetFlagName ) ) ) ).GetValue ) ) ) )]" }
 	}
 
 	### A teacher (Scope: the character), with the traditions received from him: the viewer's
 	### kehillah_learning_received list, each row shown under the teacher its
 	### var:kehillah_received_from_<work>_<reading> names (set for every slot on that list).
-	type kehillah_learning_teacher_row = vbox {
+	type kehillah_learning_teacher_row = hbox {
 		datacontext = "[Scope.Char]"
-		margin = { 8 6 }
-		spacing = 2
-		background = { using = Background_Area_Dark alpha = 0.85 }
-		hbox = {
-			spacing = 8
+		margin_left = 8
+		margin_right = 12
+		margin_top = 8
+		margin_bottom = 8
+		spacing = 8
+		background = { using = Background_Area_ExtraDark alpha = 0.85 }
+		vbox = {
+			layoutpolicy_vertical = expanding
 			portrait_head_small = {}
-			vbox = {
-				layoutpolicy_vertical = expanding
-				spacing = 1
-				widget = {
-					size = { 470 24 }
-					button = {
-						size = { 200 24 }
-						onclick = "[DefaultOnCharacterClick( Character.GetID )]"
-						text_single = { position = { 0 3 } max_width = 200 align = left|nobaseline default_format = "#high" text = "[Character.GetFullNameNoTooltip]" }
-					}
-					text_single = { position = { 208 4 } max_width = 110 align = left|nobaseline block "role" { text = "" } }
-					text_single = {
-						visible = "[Character.IsAlive]"
-						position = { 322 4 } max_width = 148 align = left|nobaseline default_format = "#weak"
-						text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_AT' ), Character.GetCurrentLocation.GetNameNoTooltip )]"
-					}
-					text_single = { visible = "[Not( Character.IsAlive )]" position = { 322 4 } max_width = 148 align = left|nobaseline text = "KEHILLAH_LEARNING_DEAD" }
+			widget = { layoutpolicy_vertical = expanding size = { 85 0 } }
+		}
+		vbox = {
+			layoutpolicy_vertical = expanding
+			spacing = 2
+			widget = {
+				size = { 437 46 }
+				button = {
+					size = { 300 24 }
+					onclick = "[DefaultOnCharacterClick( Character.GetID )]"
+					text_single = { max_width = 300 align = left|nobaseline default_format = "#high" using = Font_Size_Medium text = "[Character.GetFullNameNoTooltip]" }
 				}
-				vbox = {
-					ignoreinvisible = yes
-					datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_received' )]"
-					item = {
-						container = {
-							visible = "[ObjectsEqual( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_received_from_', Localize( Concatenate( 'kehillah_learn_wm_', Scope.GetFlagName ) ) ) ).Char.Self, Character.Self )]"
-							kehillah_learning_received_row = {}
-						}
-					}
+				text_single = { parentanchor = right|top position = { 0 3 } max_width = 130 align = right|nobaseline format_override = { weak medium } format_override = { low medium } block "role" { text = "" } }
+				text_single = {
+					visible = "[Character.IsAlive]"
+					position = { 0 25 } max_width = 430 align = left|nobaseline format_override = { weak medium } format_override = { low medium }
+					text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_AT' ), Character.GetCurrentLocation.GetNameNoTooltip )]"
 				}
-				expand = {}
+				text_single = { visible = "[Not( Character.IsAlive )]" position = { 0 25 } max_width = 430 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "KEHILLAH_LEARNING_DEAD" }
 			}
+			widget = { size = { 437 5 } divider_light = { size = { 437 3 } } }
+			vbox = {
+				ignoreinvisible = yes
+				datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_received' )]"
+				item = {
+					container = {
+						visible = "[ObjectsEqual( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_received_from_', Localize( Concatenate( 'kehillah_learn_wm_', Scope.GetFlagName ) ) ) ).Char.Self, Character.Self )]"
+						kehillah_learning_received_row = {}
+					}
+				}
+			}
+			widget = { layoutpolicy_vertical = expanding size = { 1 1 } }
 		}
 	}
 
 	### A student (Scope: the character), on the parchment.
 	type kehillah_learning_student_row = button {
-		size = { 584 28 }
+		size = { 550 34 }
 		onclick = "[DefaultOnCharacterClick( Scope.Char.GetID )]"
-		background = { using = Background_Area alpha = 0.4 }
-		text_single = { position = { 10 5 } max_width = 260 align = left|nobaseline default_format = "#light_background;bold" using = Text_Light_Background_Overrides text = "[Scope.Char.GetFullNameNoTooltip]" }
-		text_single = { position = { 280 5 } max_width = 130 align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides block "role" { text = "" } }
+		background = { using = Background_Area_ExtraDark alpha = 0.85 }
+		text_single = { parentanchor = left|vcenter position = { 14 0 } max_width = 250 align = left|nobaseline default_format = "#high" text = "[Scope.Char.GetFullNameNoTooltip]" }
+		text_single = { parentanchor = left|vcenter position = { 274 0 } max_width = 120 align = left|nobaseline format_override = { weak medium } format_override = { low medium } block "role" { text = "" } }
 		text_single = {
 			visible = "[Scope.Char.IsAlive]"
-			position = { 420 5 } max_width = 160 align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides
+			parentanchor = right|vcenter position = { -14 0 } max_width = 140 align = right|nobaseline format_override = { weak medium } format_override = { low medium }
 			text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_AT' ), Scope.Char.GetCurrentLocation.GetNameNoTooltip )]"
 		}
-		text_single = { visible = "[Not( Scope.Char.IsAlive )]" position = { 420 5 } max_width = 160 align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_DEAD" }
+		text_single = { visible = "[Not( Scope.Char.IsAlive )]" parentanchor = right|vcenter position = { -14 0 } max_width = 140 align = right|nobaseline format_override = { weak medium } format_override = { low medium } text = "KEHILLAH_LEARNING_DEAD" }
 	}
 
 	### One reading on the Readings tab: its mark, name and gist, the deepest reached in it
@@ -269,33 +332,42 @@ types KehillahLearning
 	### is held on (list kehillah_learning_by_<reading>), drawn by kehillah_learning_track.
 	type kehillah_learning_reading_block = vbox {
 		block "rb_visible" {}
-		margin = { 8 5 }
+		margin = { 12 8 }
 		spacing = 1
-		background = { using = Background_Area_Dark alpha = 0.85 }
+		background = { using = Background_Area_ExtraDark alpha = 0.85 }
 		widget = {
-			size = { 568 24 }
+			size = { 526 46 }
 			icon = { position = { 0 4 } size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } block "rb_mark" { frame = 1 } }
-			text_single = { position = { 22 3 } max_width = 100 align = left|nobaseline default_format = "#T" block "rb_name" { text = "" } }
-			text_single = { position = { 126 4 } max_width = 270 align = left|nobaseline default_format = "#weak;italic" block "rb_about" { text = "" } }
-			text_single = { position = { 404 4 } max_width = 60 align = left|nobaseline text = "KEHILLAH_LEARNING_DEEPEST" }
-			text_single = { position = { 466 4 } max_width = 100 align = left|nobaseline block "rb_best" { text = "" } }
+			text_single = { position = { 24 0 } max_width = 250 align = left|nobaseline default_format = "#high" using = Font_Size_Medium block "rb_name" { text = "" } }
+			text_single = { position = { 24 25 } max_width = 500 align = left|nobaseline format_override = { weak medium } format_override = { low medium } block "rb_about" { text = "" } }
+			flowcontainer = {
+				parentanchor = right|top
+				position = { 0 3 }
+				spacing = 5
+				text_single = { align = nobaseline format_override = { weak medium } format_override = { low medium } text = "KEHILLAH_LEARNING_DEEPEST" }
+				text_single = { align = nobaseline default_format = "#high" block "rb_best" { text = "" } }
+			}
 		}
+		widget = { size = { 526 5 } divider_light = { size = { 526 3 } } }
 		vbox = {
 			block "rb_list" {}
 			item = {
 				kehillah_learning_track = {
+					blockoverride "track_size" { size = { 526 24 } }
 					blockoverride "track_label" {
 						text_single = {
-							position = { 22 4 }
-							max_width = 204
+							position = { 24 4 }
+							max_width = 210
 							align = left|nobaseline
+							default_format = "#high"
 							text = "[Localize( Concatenate( 'kehillah_learn_book_', Scope.GetFlagName ) )]"
 							alwaystransparent = yes
 						}
 					}
-					blockoverride "pips_pos" { position = { 232 0 } }
-					blockoverride "word_pos" { position = { 316 4 } }
+					blockoverride "pips_pos" { position = { 240 0 } }
+					blockoverride "word_pos" { position = { 326 4 } }
 					blockoverride "pioneer_pos" { position = { 416 4 } }
+					blockoverride "pioneer_width" { max_width = 110 }
 				}
 			}
 		}
@@ -363,6 +435,7 @@ window = {
 			button_tab = {
 				layoutpolicy_horizontal = expanding
 				size = { 0 38 }
+				tooltip = "KEHILLAH_LEARNING_INTRO_BOOKS"
 				down = "[Not( Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' ), Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' ), GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' ) ) ) )]"
 				onclick = "[GetVariableSystem.Clear( 'kehillah_learning_tab' )]"
 				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
@@ -380,6 +453,7 @@ window = {
 			button_tab = {
 				layoutpolicy_horizontal = expanding
 				size = { 0 38 }
+				tooltip = "KEHILLAH_LEARNING_INTRO_READINGS"
 				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' )]"
 				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'readings' )]"
 				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
@@ -397,6 +471,7 @@ window = {
 			button_tab = {
 				layoutpolicy_horizontal = expanding
 				size = { 0 38 }
+				tooltip = "KEHILLAH_LEARNING_INTRO_TEACHERS"
 				down = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' )]"
 				onclick = "[GetVariableSystem.Set( 'kehillah_learning_tab', 'teachers' )]"
 				onclick = "[GetScriptedGui( 'kehillah_learning_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'target', GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope ).End )]"
@@ -445,93 +520,60 @@ window = {
 			}
 		}
 
-		### The study, his portrait, and the intro -- vanilla's Memories band.
-		### 2026-12-21: hidden behind the inspirations, whose six cards need the height.
+		### The study, his portrait and his figures -- vanilla's Memories band, low enough to stay on every
+		### tab (2026-12-23), so that nothing jumps between them. What a tab holds is on the tab's hover.
 		widget = {
-			visible = "[Not( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' ) )]"
 			layoutpolicy_horizontal = expanding
 			scissor = yes
-			size = { 0 230 }
+			size = { 0 124 }
 			background = {
 				texture = "gfx/interface/illustrations/event_scenes/ep3_medi_study.dds"
 				fittype = centercrop
-				alpha = 1
 				using = Mask_Rough_Edges
-				modify_texture = {
-					texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
-					blend_mode = alphamultiply
-					mirror = vertical
-				}
 			}
 			widget = {
 				datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char]"
 				allow_outside = no
-				size = { 200 230 }
+				size = { 164 124 }
 				portrait_button = {
-					parentanchor = center
-					position = { 0 -5 }
+					parentanchor = hcenter|top
+					position = { 0 -14 }
 					portrait_texture = "[Character.GetAnimatedPortrait( 'environment_council', 'camera_torso', 'chancellor', PdxGetWidgetScreenSize( PdxGuiWidget.Self ) )]"
 					mask = "gfx/portraits/portrait_mask_council.dds"
 					effectname = "NoHighlight"
 					using = portrait_base
-					block "portrait_size" { size = { 360 256 } }
+					block "portrait_size" { size = { 300 213 } }
 					block "mask" { mask = "gfx/portraits/portrait_mask_council.dds" }
 				}
 			}
-			### 2026-11-24 polish: a short intro per tab on a dark plate, clear of
-			### the portrait, and the counts beneath it.
-			vbox = {
+			widget = {
 				parentanchor = right|vcenter
-				position = { -16 0 }
-				size = { 332 196 }
-				margin = { 14 12 }
-				spacing = 8
-				background = {
-					using = Background_Area_Dark
-					alpha = 0.75
+				position = { -14 0 }
+				size = { 400 94 }
+				background = { using = Background_Area_ExtraDark alpha = 0.85 }
+				kehillah_learning_stat = {
+					position = { 8 7 }
+					blockoverride "stat_value" { text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( 'kehillah_mastered_works_count_value' ) ) )]" }
+					blockoverride "stat_label" { text = "KEHILLAH_LEARNING_STAT_WORKS" }
 				}
-				text_multi = {
-					visible = "[Not( Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'sparks' ), Or( GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' ), GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' ) ) ) )]"
-					autoresize = yes
-					max_width = 300
-					min_width = 300
-					text = "KEHILLAH_LEARNING_INTRO_BOOKS"
+				kehillah_learning_stat = {
+					position = { 138 7 }
+					blockoverride "stat_value" { text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_readings_held' ).GetValue ) )]" }
+					blockoverride "stat_label" { text = "KEHILLAH_LEARNING_STAT_READINGS" }
 				}
-				text_multi = {
-					visible = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'readings' )]"
-					autoresize = yes
-					max_width = 300
-					min_width = 300
-					text = "KEHILLAH_LEARNING_INTRO_READINGS"
+				kehillah_learning_stat = {
+					position = { 268 7 }
+					blockoverride "stat_value" { text = "[Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( 'kehillah_spark_held_count_value' ) ) ), Localize( 'KEHILLAH_LEARNING_SPARK_OF' ) )]" }
+					blockoverride "stat_label" { text = "KEHILLAH_LEARNING_TAB_SPARKS" }
 				}
-				text_multi = {
-					visible = "[GetVariableSystem.HasValue( 'kehillah_learning_tab', 'teachers' )]"
-					autoresize = yes
-					max_width = 300
-					min_width = 300
-					text = "KEHILLAH_LEARNING_INTRO_TEACHERS"
-				}
-				expand = {}
-				divider_light = { layoutpolicy_horizontal = expanding }
-				hbox = {
-					layoutpolicy_horizontal = expanding
-					spacing = 14
-					text_single = {
-						text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_COUNT' ), IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( 'kehillah_mastered_works_count_value' ) ) ) )]"
-					}
-					text_single = {
-						text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_READINGS_COUNT' ), IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_readings_held' ).GetValue ) ) )]"
-					}
-					text_single = {
-						text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_SPARK_COUNT' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( 'kehillah_spark_held_count_value' ) ) ), Localize( 'KEHILLAH_LEARNING_SPARK_OF' ) ) )]"
-					}
-					expand = {}
-				}
+				divider_light = { position = { 14 58 } size = { 372 3 } }
 				### 2026-12-15: the chosen chavruta (kehillah_chavruta_effects.txt), and how long you have studied together.
 				text_single = {
-					align = left|nobaseline
-					max_width = 300
-					min_width = 300
+					parentanchor = top|hcenter
+					position = { 0 67 }
+					max_width = 376
+					align = nobaseline
+					format_override = { weak medium } format_override = { low medium }
 					text = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.Custom( 'KehillahChavrutaLine' )]"
 					tooltip = "KEHILLAH_CHAVRUTA_LINE_TT"
 				}
@@ -555,132 +597,134 @@ window = {
 					layoutpolicy_vertical = expanding
 					blockoverride "scrollbox_background" {}
 					blockoverride "scrollbox_background_fade" {}
+					blockoverride "scrollbox_margins" { margin_top = 6 margin_bottom = 12 }
 					blockoverride "scrollbox_content" {
 						vbox = {
-							layoutpolicy_horizontal = expanding
-							margin = { 6 6 }
-							spacing = 4
+							margin = { 0 6 }
+							spacing = 12
 							ignoreinvisible = yes
-							text_single = {
-								visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_core_count' ).GetValue, '(CFixedPoint)0' )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "KEHILLAH_LEARNING_HEAD_CORE"
-								tooltip = "KEHILLAH_LEARNING_HEAD_CORE_TT"
-							}
 							vbox = {
-								spacing = 4
-								ignoreinvisible = yes
-								datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' )]"
-								item = {
-									vbox = {
-										visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_aids_code_', Scope.GetFlagName ) ), '(CFixedPoint)0' )]"
-										vbox = {
-											margin = { 8 4 }
-											spacing = 0
-											background = { using = Background_Area_Dark alpha = 0.85 }
-											button = {
-												size = { 568 26 }
-												onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
-												onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
-												onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-												onclick = "[GetVariableSystem.Set( 'kehillah_ledger_selected_work', Scope.GetFlagName )]"
-												onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
-												onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_raise', 'yes' )]"
-												tooltipwidget = {
-													kehillah_library_work_tooltip = {
-														blockoverride "rank_value" {
-															text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]"
-														}
-														blockoverride "owner_line" {}
-													}
-												}
-												using = tooltip_ws
-												text_single = { position = { 0 4 } max_width = 250 align = left|nobaseline default_format = "#high;bold" text = "[Concatenate( IntToString( Add_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_NUM_END' ), Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ) ) )]" }
-												text_single = { position = { 256 5 } max_width = 200 align = left|nobaseline default_format = "#weak;italic" text = "[Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'kehillah_lib_byline_plain_', Scope.GetFlagName ) ) ) )]" }
-												text_single = { position = { 460 5 } max_width = 108 align = left|nobaseline text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]" }
+								visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_core_count' ).GetValue, '(CFixedPoint)0' )]"
+								spacing = 5
+								kehillah_learning_heading = {
+									tooltip = "KEHILLAH_LEARNING_HEAD_CORE_TT"
+									blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_CORE" }
+									blockoverride "head_right" { text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_core_count' ).GetValue ) )]" }
+								}
+								vbox = {
+									spacing = 6
+									ignoreinvisible = yes
+									datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' )]"
+									item = {
+										hbox = {
+											visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_aids_code_', Scope.GetFlagName ) ), '(CFixedPoint)0' )]"
+											margin_left = 8
+											margin_right = 12
+											margin_top = 8
+											margin_bottom = 8
+											spacing = 10
+											background = { using = Background_Area_ExtraDark alpha = 0.85 }
+											vbox = {
+												layoutpolicy_vertical = expanding
+												widget = { size = { 80 80 } icon = {  size = { 80 80 } texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds" framesize = { 128 128 } frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_sefer_portrait_', Scope.GetFlagName ) ) )]" alwaystransparent = yes } }
+												widget = { layoutpolicy_vertical = expanding size = { 80 0 } }
 											}
 											vbox = {
-												datamodel = "[GetPlayer.MakeScope.GetList( Concatenate( 'kehillah_learning_slots_', Scope.GetFlagName ) )]"
-												item = { kehillah_learning_track = {} }
+												layoutpolicy_vertical = expanding
+												spacing = 0
+												button = {
+													size = { 440 46 }
+													onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
+							onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
+							onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							onclick = "[GetVariableSystem.Set( 'kehillah_ledger_selected_work', Scope.GetFlagName )]"
+							onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_raise', 'yes' )]"
+							tooltipwidget = {
+							kehillah_library_work_tooltip = {
+							blockoverride "rank_value" {
+							text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]"
+							}
+							blockoverride "owner_line" {}
+							}
+							}
+
+													using = tooltip_ws
+													text_single = { max_width = 320 align = left|nobaseline default_format = "#high" using = Font_Size_Medium text = "[Concatenate( IntToString( Add_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_NUM_END' ), Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ) ) )]" }
+													text_single = { parentanchor = right|top position = { 0 3 } max_width = 116 align = right|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]" }
+													text_single = { position = { 0 25 } max_width = 436 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'kehillah_lib_byline_plain_', Scope.GetFlagName ) ) ) )]" }
+												}
+												widget = { size = { 440 5 } divider_light = { size = { 440 3 } } }
+												vbox = {
+													datamodel = "[GetPlayer.MakeScope.GetList( Concatenate( 'kehillah_learning_slots_', Scope.GetFlagName ) )]"
+													item = { kehillah_learning_track = {} }
+												}
+												widget = { layoutpolicy_vertical = expanding size = { 1 1 } }
 											}
 										}
 									}
 								}
 							}
-							widget = { size = { 4 4 } }
-							text_single = {
-								visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_other_count' ).GetValue, '(CFixedPoint)0' )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "KEHILLAH_LEARNING_HEAD_OTHER"
-								tooltip = "KEHILLAH_LEARNING_HEAD_OTHER_TT"
-							}
 							vbox = {
-								spacing = 3
-								ignoreinvisible = yes
-								datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' )]"
-								item = {
-									container = {
-										visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_aids_code_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) )]"
-										button = {
-											size = { 584 50 }
-											onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
-											onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
-											onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-											onclick = "[GetVariableSystem.Set( 'kehillah_ledger_selected_work', Scope.GetFlagName )]"
-											onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
-											onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_raise', 'yes' )]"
-											tooltipwidget = {
-												kehillah_library_work_tooltip = {
-													blockoverride "rank_value" {
-														text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]"
-													}
-													blockoverride "owner_line" {}
-												}
-											}
-											using = tooltip_ws
-											hbox = {
-												size = { 100% 100% }
-												margin = { 10 4 }
-												spacing = 10
-												background = { using = Background_Area alpha = 0.4 }
-												### The binding, in a small box like a memory's icon.
-												vbox = {
-													layoutpolicy_vertical = expanding
-													background = { using = Background_Area margin = { 5 3 } }
-													expand = {}
-													kehillah_lib_spine_icon = {}
-													expand = {}
-												}
-												vbox = {
+								visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_other_count' ).GetValue, '(CFixedPoint)0' )]"
+								spacing = 5
+								kehillah_learning_heading = {
+									tooltip = "KEHILLAH_LEARNING_HEAD_OTHER_TT"
+									blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_OTHER" }
+									blockoverride "head_right" { text = "[IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_other_count' ).GetValue ) )]" }
+								}
+								vbox = {
+									spacing = 4
+									ignoreinvisible = yes
+									datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' )]"
+									item = {
+										container = {
+											visible = "[Not( GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_aids_code_', Scope.GetFlagName ) ), '(CFixedPoint)0' ) )]"
+											button = {
+												size = { 550 60 }
+												onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_sort_name' )]"
+							onclick = "[GetVariableSystem.Clear( 'kehillah_ledger_rite_menu' )]"
+							onclick = "[GetScriptedGui( 'kehillah_lib_ledger_open' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							onclick = "[GetVariableSystem.Set( 'kehillah_ledger_selected_work', Scope.GetFlagName )]"
+							onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_open', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'kehillah_sefarim_ledger_raise', 'yes' )]"
+							tooltipwidget = {
+							kehillah_library_work_tooltip = {
+							blockoverride "rank_value" {
+							text = "[Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) )]"
+							}
+							blockoverride "owner_line" {}
+							}
+							}
+
+												using = tooltip_ws
+												background = { using = Background_Area_ExtraDark alpha = 0.85 }
+												icon = { parentanchor = left|vcenter position = { 10 0 } size = { 52 52 } texture = "gfx/interface/icons/kehillah_library/kehillah_sefer_portraits.dds" framesize = { 128 128 } frame = "[FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_sefer_portrait_', Scope.GetFlagName ) ) )]" alwaystransparent = yes }
+												text_single = { position = { 74 8 } max_width = 305 align = left|nobaseline default_format = "#high" using = Font_Size_Medium text = "[Concatenate( IntToString( Add_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_NUM_END' ), Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ) ) )]" }
+												text_single = { position = { 74 33 } max_width = 305 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Concatenate( Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'kehillah_lib_byline_plain_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) ) ) )]" }
+												flowcontainer = {
+													parentanchor = right|vcenter
+													direction = vertical
+													position = { -12 0 }
 													spacing = 1
-													text_single = { align = left|nobaseline default_format = "#light_background;bold" using = Text_Light_Background_Overrides max_width = 300 text = "[Concatenate( IntToString( Add_int32( PdxGuiWidget.GetIndexInDataModel, '(int32)1' ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_NUM_END' ), Localize( Concatenate( 'kehillah_lib_name_', Scope.GetFlagName ) ) ) )]" }
-													text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides max_width = 300 text = "[Concatenate( Concatenate( Localize( Concatenate( 'kehillah_lib_subject_', Scope.GetFlagName ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'kehillah_lib_byline_plain_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_SEP' ), Localize( Concatenate( 'KEHILLAH_STANDING_FMT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( 'kehillah_lib_standing_', Scope.GetFlagName ) ) ) ) ) ) ) )]" }
-												}
-												expand = {}
-												vbox = {
-													spacing = 1
-													hbox = {
-														visible = "[Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) )]"
-														spacing = 4
-														icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]" }
-														text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides max_width = 90 text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10' ) ) ) )]" }
-													}
-													hbox = {
-														visible = "[Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) )]"
-														spacing = 4
-														icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]" }
-														text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides max_width = 90 text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10' ) ) ) )]" }
-													}
+													ignoreinvisible = yes
+													flowcontainer = {
+																					visible = "[Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) )]"
+																					spacing = 4
+																					icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_1' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]" }
+																					text_single = { align = left|nobaseline format_override = { weak medium } format_override = { low medium } max_width = 96 text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_1' ) ) ), '(int32)10' ) ) ) )]" }
+							}
+							flowcontainer = {
+																					visible = "[Or( EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)2' ), EqualTo_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)3' ) )]"
+																					spacing = 4
+																					icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = "[Add_int32( Multiply_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)100000' ), '(int32)4' ), Subtract_int32( Modulo_int32( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_view_', Scope.GetFlagName ), '_2' ) ) ), '(int32)1000' ), '(int32)10' ), '(int32)4' ) )]" }
+																					text_single = { align = left|nobaseline format_override = { weak medium } format_override = { low medium } max_width = 96 text = "[Localize( Concatenate( 'kehillah_learn_name_', IntToString( Divide_int32( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.ScriptValue( Concatenate( Concatenate( 'kehillah_lib_reading_slot_', Scope.GetFlagName ), '_2' ) ) ), '(int32)10' ) ) ) )]" }
+							}
 													text_single = {
 														visible = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_mastered_at_', Scope.GetFlagName ) ).IsSet]"
-														alpha = 0.6
 														align = left|nobaseline
-														default_format = "#light_background"
-														max_width = 130
+														format_override = { weak medium } format_override = { low medium }
+														max_width = 150
 														text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_AT' ), GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.Var( Concatenate( 'kehillah_mastered_at_', Scope.GetFlagName ) ).Title.GetNameNoTooltip )]"
 													}
 												}
@@ -689,12 +733,11 @@ window = {
 									}
 								}
 							}
-							widget = { size = { 4 12 } }
+							kehillah_learning_empty_strip = {
+								visible = "[IsDataModelEmpty( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' ) )]"
+								blockoverride "strip_text" { text = "KEHILLAH_LEARNING_EMPTY" }
+							}
 						}
-					}
-					blockoverride "scrollbox_empty" {
-						visible = "[IsDataModelEmpty( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_mastered_works' ) )]"
-						text = "KEHILLAH_LEARNING_EMPTY"
 					}
 				}
 			}
@@ -715,166 +758,243 @@ window = {
 					layoutpolicy_vertical = expanding
 					blockoverride "scrollbox_background" {}
 					blockoverride "scrollbox_background_fade" {}
+					blockoverride "scrollbox_margins" { margin_top = 6 margin_bottom = 12 }
 					blockoverride "scrollbox_content" {
 						vbox = {
-							layoutpolicy_horizontal = expanding
-							margin = { 6 6 }
-							spacing = 4
+							margin = { 0 6 }
+							spacing = 12
 							ignoreinvisible = yes
 							### WAYS READINGS BEGIN (scripts/kehillah_reading_ways_gui.py; do not edit by hand)
-							text_single = {
+							vbox = {
 								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' ) ) ) )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "kehillah_learn_family_1"
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' ) ) )]" }
-								blockoverride "rb_mark" { frame = 2 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_2" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_2" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_pshat' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' )]" }
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' ) ) )]" }
-								blockoverride "rb_mark" { frame = 2 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_5" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_5" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_iyyun' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' )]" }
-							}
-							text_single = {
-								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) ) ) )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "kehillah_learn_family_2"
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) ) )]" }
-								blockoverride "rb_mark" { frame = 6 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_1" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_1" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_midrash' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' )]" }
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) ) )]" }
-								blockoverride "rb_mark" { frame = 6 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_7" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_7" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_aggadah' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' )]" }
-							}
-							text_single = {
-								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) ) ) )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "kehillah_learn_family_3"
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) ) )]" }
-								blockoverride "rb_mark" { frame = 10 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_12" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_12" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_remez' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' )]" }
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) ) )]" }
-								blockoverride "rb_mark" { frame = 10 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_8" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_8" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_philosophy' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' )]" }
-							}
-							text_single = {
-								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) ) ) )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "kehillah_learn_family_4"
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) ) )]" }
-								blockoverride "rb_mark" { frame = 14 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_4" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_4" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_esoteric' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' )]" }
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) ) )]" }
-								blockoverride "rb_mark" { frame = 14 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_11" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_11" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_mysticism' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' )]" }
-							}
-							text_single = {
-								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) ) ) )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "kehillah_learn_family_5"
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) ) )]" }
-								blockoverride "rb_mark" { frame = 18 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_6" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_6" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_pesak' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' )]" }
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) ) )]" }
-								blockoverride "rb_mark" { frame = 18 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_9" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_9" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_tradition' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' )]" }
-							}
-							text_single = {
-								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) ) )]"
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "kehillah_learn_family_6"
-							}
-							kehillah_learning_reading_block = {
-								blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) ) )]" }
-								blockoverride "rb_mark" { frame = 22 }
-								blockoverride "rb_name" { text = "kehillah_learn_name_10" }
-								blockoverride "rb_about" { text = "kehillah_learn_about_10" }
-								blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_devotion' ).GetValue ) ) ) )]" }
-								blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' )]" }
-							}
-							text_single = {
-								visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_readings_held' ).GetValue, '(CFixedPoint)1' )]"
-								align = left|nobaseline
-								default_format = "#light_background"
-								using = Text_Light_Background_Overrides
-								text = "KEHILLAH_LEARNING_NO_READINGS"
-							}
-							flowcontainer = {
-								maximumsize = { 584 -1 }
-								spacing = 8
+								spacing = 5
 								ignoreinvisible = yes
-								text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_NOT_BEGUN" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_2" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_5" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_1" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_7" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_12" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_8" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_4" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_11" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_6" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_9" }
-								text_single = { visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_10" }
+								kehillah_learning_heading = {
+									blockoverride "head_tint" { color = { 0.24 0.40 0.68 1 } }
+									blockoverride "head_text" { text = "kehillah_learn_family_1" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' ) ) )]" }
+									blockoverride "rb_mark" { frame = 2 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_2" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_2" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_pshat' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' )]" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' ) ) )]" }
+									blockoverride "rb_mark" { frame = 2 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_5" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_5" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_iyyun' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' )]" }
+								}
+							}
+							vbox = {
+								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) ) ) )]"
+								spacing = 5
+								ignoreinvisible = yes
+								kehillah_learning_heading = {
+									blockoverride "head_tint" { color = { 0.16 0.50 0.50 1 } }
+									blockoverride "head_text" { text = "kehillah_learn_family_2" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) ) )]" }
+									blockoverride "rb_mark" { frame = 6 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_1" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_1" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_midrash' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' )]" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) ) )]" }
+									blockoverride "rb_mark" { frame = 6 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_7" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_7" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_aggadah' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' )]" }
+								}
+							}
+							vbox = {
+								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) ) ) )]"
+								spacing = 5
+								ignoreinvisible = yes
+								kehillah_learning_heading = {
+									blockoverride "head_tint" { color = { 0.42 0.42 0.40 1 } }
+									blockoverride "head_text" { text = "kehillah_learn_family_3" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) ) )]" }
+									blockoverride "rb_mark" { frame = 10 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_12" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_12" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_remez' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' )]" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) ) )]" }
+									blockoverride "rb_mark" { frame = 10 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_8" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_8" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_philosophy' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' )]" }
+								}
+							}
+							vbox = {
+								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) ) ) )]"
+								spacing = 5
+								ignoreinvisible = yes
+								kehillah_learning_heading = {
+									blockoverride "head_tint" { color = { 0.42 0.28 0.62 1 } }
+									blockoverride "head_text" { text = "kehillah_learn_family_4" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) ) )]" }
+									blockoverride "rb_mark" { frame = 14 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_4" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_4" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_esoteric' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' )]" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) ) )]" }
+									blockoverride "rb_mark" { frame = 14 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_11" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_11" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_mysticism' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' )]" }
+								}
+							}
+							vbox = {
+								visible = "[Or( Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) ) ), Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) ) ) )]"
+								spacing = 5
+								ignoreinvisible = yes
+								kehillah_learning_heading = {
+									blockoverride "head_tint" { color = { 0.66 0.32 0.20 1 } }
+									blockoverride "head_text" { text = "kehillah_learn_family_5" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) ) )]" }
+									blockoverride "rb_mark" { frame = 18 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_6" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_6" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_pesak' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' )]" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) ) )]" }
+									blockoverride "rb_mark" { frame = 18 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_9" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_9" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_tradition' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' )]" }
+								}
+							}
+							vbox = {
+								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) ) )]"
+								spacing = 5
+								ignoreinvisible = yes
+								kehillah_learning_heading = {
+									blockoverride "head_tint" { color = { 0.68 0.48 0.12 1 } }
+									blockoverride "head_text" { text = "kehillah_learn_family_6" }
+								}
+								kehillah_learning_reading_block = {
+									blockoverride "rb_visible" { visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) ) )]" }
+									blockoverride "rb_mark" { frame = 22 }
+									blockoverride "rb_name" { text = "kehillah_learn_name_10" }
+									blockoverride "rb_about" { text = "kehillah_learn_about_10" }
+									blockoverride "rb_best" { text = "[Localize( Concatenate( 'kehillah_learn_best_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_best_devotion' ).GetValue ) ) ) )]" }
+									blockoverride "rb_list" { datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' )]" }
+								}
+							}
+							kehillah_learning_empty_strip = {
+								visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_readings_held' ).GetValue, '(CFixedPoint)1' )]"
+								blockoverride "strip_text" { text = "KEHILLAH_LEARNING_NO_READINGS" }
+							}
+							vbox = {
+								visible = "[Or( Or( Or( Or( Or( Or( Or( Or( Or( Or( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) ) )]"
+								spacing = 5
+								kehillah_learning_heading = { blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_NOT_BEGUN" } }
+								widget = {
+									size = { 550 62 }
+									background = { using = Background_Area alpha = 0.55 }
+									flowcontainer = {
+										position = { 14 8 }
+										spacing = 14
+										ignoreinvisible = yes
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pshat' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 3 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_2" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_iyyun' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 3 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_5" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_midrash' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 7 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_1" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_aggadah' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 7 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_7" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_remez' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 11 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_12" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_philosophy' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 11 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_8" }
+										}
+									}
+									flowcontainer = {
+										position = { 14 33 }
+										spacing = 14
+										ignoreinvisible = yes
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_esoteric' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 15 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_4" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_mysticism' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 15 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_11" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_pesak' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 19 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_6" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_tradition' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 19 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_9" }
+										}
+										flowcontainer = {
+											visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_by_devotion' ) )]"
+											spacing = 5
+											icon = { size = { 16 16 } texture = "gfx/interface/icons/kehillah_library/kehillah_reading_marks.dds" framesize = { 16 16 } frame = 23 }
+											text_single = { align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "kehillah_learn_name_10" }
+										}
+									}
+								}
 							}
 							### WAYS READINGS END
 							widget = { size = { 4 12 } }
@@ -900,50 +1020,47 @@ window = {
 					layoutpolicy_vertical = expanding
 					blockoverride "scrollbox_background" {}
 					blockoverride "scrollbox_background_fade" {}
+					blockoverride "scrollbox_margins" { margin_top = 6 margin_bottom = 12 }
 					blockoverride "scrollbox_content" {
 						vbox = {
-							layoutpolicy_horizontal = expanding
-							margin = { 6 6 }
-							spacing = 4
+							margin = { 0 6 }
+							spacing = 12
 							ignoreinvisible = yes
-							text_single = {
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "KEHILLAH_LEARNING_HEAD_TEACHERS"
-							}
 							vbox = {
-								spacing = 4
+								spacing = 5
+								ignoreinvisible = yes
+							kehillah_learning_heading = { blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_TEACHERS" } }
+							vbox = {
+								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_teachers' ) ) )]"
+								spacing = 6
 								datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_teachers' )]"
 								item = { kehillah_learning_teacher_row = { blockoverride "role" { text = "KEHILLAH_LEARNING_ROLE_TEACHER" } } }
 							}
 							vbox = {
-								spacing = 4
+								spacing = 6
 								datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_former_teachers' )]"
 								item = { kehillah_learning_teacher_row = { blockoverride "role" { text = "KEHILLAH_LEARNING_ROLE_FORMER" } } }
 							}
-							text_single = { visible = "[And( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_teachers' ) ), IsDataModelEmpty( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_former_teachers' ) ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_NO_TEACHER" }
+							kehillah_learning_empty_strip = { visible = "[And( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_teachers' ) ), IsDataModelEmpty( GetPlayer.MakeScope.Var( 'kehillah_learning_view' ).Char.MakeScope.GetList( 'kehillah_former_teachers' ) ) )]" blockoverride "strip_text" { text = "KEHILLAH_LEARNING_NO_TEACHER" } }
 							vbox = {
 								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_received_anon' ) ) )]"
-								margin = { 8 6 }
-								spacing = 1
-								background = { using = Background_Area_Dark alpha = 0.85 }
-								text_single = { align = left|nobaseline text = "KEHILLAH_LEARNING_RECEIVED_ANON" }
+								margin = { 12 8 }
+								spacing = 2
+								background = { using = Background_Area_ExtraDark alpha = 0.85 }
+								text_single = { align = left|nobaseline max_width = 526 min_width = 526 format_override = { weak medium } format_override = { low medium } text = "KEHILLAH_LEARNING_RECEIVED_ANON" }
 								vbox = {
 									datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_received_anon' )]"
 									item = { kehillah_learning_received_row = {} }
 								}
 							}
-							widget = { size = { 4 4 } }
-							text_single = {
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "KEHILLAH_LEARNING_HEAD_STUDENTS"
 							}
+							vbox = {
+								spacing = 5
+								ignoreinvisible = yes
+							kehillah_learning_heading = { blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_STUDENTS" } }
 							text_single = {
 								visible = "[Not( And( And( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_students' ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_former_students' ) ) ) )]"
-								align = left|nobaseline
+								align = left|nobaseline max_width = 522 min_width = 522
 								default_format = "#light_background" using = Text_Light_Background_Overrides
 								text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_STEPS_TAUGHT' ), IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_steps_taught' ).GetValue ) ) )]"
 							}
@@ -951,62 +1068,62 @@ window = {
 							### many of his students hold semicha, and his disciples first.
 							text_single = {
 								visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_roll_cap' ).GetValue, '(CFixedPoint)0' )]"
-								align = left|nobaseline
+								align = left|nobaseline max_width = 522 min_width = 522
 								default_format = "#light_background" using = Text_Light_Background_Overrides
 								text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_ROLL' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_roll' ).GetValue ) ), Concatenate( Localize( 'KEHILLAH_LEARNING_ROLL_OF' ), IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_roll_cap' ).GetValue ) ) ) ) )]"
 								tooltip = "KEHILLAH_LEARNING_ROLL_TT"
 							}
 							text_single = {
 								visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_ordained_students' ).GetValue, '(CFixedPoint)0' )]"
-								align = left|nobaseline
+								align = left|nobaseline max_width = 522 min_width = 522
 								default_format = "#light_background" using = Text_Light_Background_Overrides
 								text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_ORDAINED_STUDENTS' ), IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_ordained_students' ).GetValue ) ) )]"
 							}
 							vbox = {
-								spacing = 3
+								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' ) ) )]"
+								spacing = 4
 								datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' )]"
 								item = { kehillah_learning_student_row = { blockoverride "role" { text = "KEHILLAH_LEARNING_ROLE_DISCIPLE" } } }
 							}
 							vbox = {
-								spacing = 3
+								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_students' ) ) )]"
+								spacing = 4
 								datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_students' )]"
 								item = { kehillah_learning_student_row = { blockoverride "role" { text = "KEHILLAH_LEARNING_ROLE_STUDENT" } } }
 							}
 							vbox = {
-								spacing = 3
+								visible = "[Not( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_former_students' ) ) )]"
+								spacing = 4
 								datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_learning_former_students' )]"
 								item = { kehillah_learning_student_row = { blockoverride "role" { text = "KEHILLAH_LEARNING_ROLE_FORMER_STUDENT" } } }
 							}
-							text_single = { visible = "[And( And( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_students' ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_former_students' ) ) )]" align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_NO_STUDENTS" }
-							widget = { size = { 4 4 } }
-							text_single = {
-								align = left|nobaseline
-								default_format = "#light_background;bold"
-								using = Text_Light_Background_Overrides
-								text = "KEHILLAH_LEARNING_HEAD_SCHOOL"
+							kehillah_learning_empty_strip = { visible = "[And( And( IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_students' ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_disciples' ) ) ), IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_learning_former_students' ) ) )]" blockoverride "strip_text" { text = "KEHILLAH_LEARNING_NO_STUDENTS" } }
 							}
 							vbox = {
-								layoutpolicy_horizontal = expanding
-								margin = { 10 6 }
+								spacing = 5
+								ignoreinvisible = yes
+							kehillah_learning_heading = { blockoverride "head_text" { text = "KEHILLAH_LEARNING_HEAD_SCHOOL" } }
+							vbox = {
+								margin = { 12 8 }
 								spacing = 2
 								ignoreinvisible = yes
-								background = { using = Background_Area alpha = 0.4 }
-								text_multi = { visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_school_state' ).GetValue, '(CFixedPoint)1' )]" autoresize = yes max_width = 560 min_width = 560 default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_SCHOOL_NONE" }
-								text_multi = { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_school_state' ).GetValue, '(CFixedPoint)1' )]" autoresize = yes max_width = 560 min_width = 560 default_format = "#light_background" using = Text_Light_Background_Overrides text = "KEHILLAH_LEARNING_SCHOOL_OWN" }
+								background = { using = Background_Area_ExtraDark alpha = 0.85 }
+								text_multi = { visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_school_state' ).GetValue, '(CFixedPoint)1' )]" autoresize = yes max_width = 526 min_width = 526 format_override = { weak medium } format_override = { low medium } text = "KEHILLAH_LEARNING_SCHOOL_NONE" }
+								text_multi = { visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_school_state' ).GetValue, '(CFixedPoint)1' )]" autoresize = yes max_width = 526 min_width = 526 format_override = { weak medium } format_override = { low medium } text = "KEHILLAH_LEARNING_SCHOOL_OWN" }
 								button = {
 									visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_school_state' ).GetValue, '(CFixedPoint)2' )]"
-									size = { 560 22 }
+									size = { 526 22 }
 									onclick = "[DefaultOnCharacterClick( GetPlayer.MakeScope.Var( 'kehillah_learning_school' ).Char.GetID )]"
-									text_single = { position = { 0 2 } max_width = 560 align = left|nobaseline default_format = "#light_background" using = Text_Light_Background_Overrides text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_SCHOOL_OF' ), GetPlayer.MakeScope.Var( 'kehillah_learning_school' ).Char.GetFullNameNoTooltip )]" }
+									text_single = { position = { 0 2 } max_width = 526 align = left|nobaseline format_override = { weak medium } format_override = { low medium } text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_SCHOOL_OF' ), GetPlayer.MakeScope.Var( 'kehillah_learning_school' ).Char.GetFullNameNoTooltip )]" }
 								}
 								text_single = {
 									visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_learning_school_state' ).GetValue, '(CFixedPoint)0' )]"
-									align = left|nobaseline
-									default_format = "#light_background" using = Text_Light_Background_Overrides
+									align = left|nobaseline max_width = 526 min_width = 526
+									format_override = { weak medium } format_override = { low medium }
 									text = "[Concatenate( Localize( 'KEHILLAH_LEARNING_SCHOOL_MEMBERS' ), IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_learning_school_size' ).GetValue ) ) )]"
 								}
 							}
-							widget = { size = { 4 12 } }
+							}
 						}
 					}
 				}
