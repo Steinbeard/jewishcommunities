@@ -229,16 +229,20 @@ def dds(name, arr, fmt, mips=9):
         hdr = hdr or bytearray(f[:128]); body += f[128:]; n //= 2
     struct.pack_into('<I', hdr, 8, 0xA1007); struct.pack_into('<I', hdr, 20, (Z // 4) ** 2 * (8 if fmt == 'DXT1' else 16)); struct.pack_into('<I', hdr, 28, mips); struct.pack_into('<I', hdr, 108, 0x401008)
     open(OUT + NAME + '_' + name + '.dds', 'wb').write(bytes(hdr) + body)
-# In the game the colour comes from a palette row or the barbershop's colour picker. The diffuse only shades;
-# the mask says where: red = cloth (primary colours), green = stripes (secondary), blue = neckband (tertiary).
-dds('diffuse', np.dstack([ao * 250, ao * 247, ao * 241]), 'DXT1'); dds('masks', np.dstack([zero + 255, cov * 255, at * 255, zero]), 'DXT5', 3)   # 3 levels: since 1.20 the game wants masks to stop at 256 px
+# The cloth is painted and is not in the mask, so nothing recolours it (Daniel, 2026-12-24). The stripes and the
+# neckband take their colour from a palette row or the barbershop's picker: red = stripes (primary colours),
+# green = neckband (secondary). Under them the diffuse is near white, so the game's colour shows true.
+CLOTH = np.array((218, 208, 186), float); tinted = np.maximum(cov, at)[..., None]
+dds('diffuse', (CLOTH * (1 - tinted) + np.array((250, 247, 241.)) * tinted) * ao[..., None], 'DXT1'); dds('masks', np.dstack([cov * 255, at * 255, zero, zero]), 'DXT5', 3)   # 3 levels: since 1.20 the game wants masks to stop at 256 px
 def palette(name, rows):
     """Palette the game picks a row from: one 16-colour row each, four columns per mask channel."""
     f = MOD + '/gfx/portraits/accessory_variations/textures/kehillah_color_palette_' + name + '.dds'; p = Image.new('RGB', (16, 16))
     for y, r in enumerate(rows):
         for x in range(16): p.putpixel((x, y), tuple(r[min(x // 4, len(r) - 1)]))
     p.save(f + '.tmp', 'DDS'); os.replace(f + '.tmp', f)
-palette('tallis', [c for c in COLOURS.values() for _ in range(4)])
+# Stripes, neckband. Plain dark stripes by default: black, navy or grey.
+STRIPES = [((30, 29, 33), (206, 195, 170))] * 6 + [((38, 48, 86), (206, 195, 170))] * 5 + [((92, 94, 100), (206, 195, 170))] * 5
+palette('tallis', STRIPES)
 dds('normal', np.dstack([nX, nX, zero, nY]), 'DXT5'); dds('properties', np.dstack([zero, zero, zero, zero + 222]), 'DXT5')     # 222: roughness of vanilla's plain wool
 bs = ''.join(f'	blend_shape = {{ id = "{NAME}_bs_{k}"	type = "{NAME}_bs_{k}.mesh" }}\n' for k in SHAPES)
 at_ = ''.join(f'	attribute = {{ name = "bs_body_{a}"	blend_shape = "{NAME}_bs_{k}" }}\n' for k, a in dict(infant='infant_1', fat='fat_1', dwarf='dwarf_1', musc='muscular_1', gaunt='gaunt_1', old='old_1').items())
