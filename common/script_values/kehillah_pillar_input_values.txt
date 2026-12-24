@@ -19,7 +19,22 @@
 # --- Affluence. The baseline is kehillah_employment_baseline_value, which
 # holds the outside terms together between -100 and +100; these are the
 # same terms one by one.
-kehillah_in_prosperity_trades_value = { value = kehillah_employment_affluence_value }
+# Trade beyond kehillah_in_trades_knee counts for less: a town has only so
+# many buyers. Without it 10 of 54 communities were Wealthy after fifteen
+# years.
+kehillah_in_trades_knee = 250
+kehillah_in_trades_over = 0.6
+kehillah_in_prosperity_trades_value = {
+	value = kehillah_employment_affluence_value
+	subtract = kehillah_in_trades_knee
+	min = 0
+	multiply = kehillah_in_trades_over
+	add = {
+		value = kehillah_employment_affluence_value
+		max = kehillah_in_trades_knee
+	}
+	round = yes
+}
 kehillah_in_prosperity_work_value = {
 	value = kehillah_employment_security_value
 	subtract = kehillah_employment_hardship_value
@@ -36,10 +51,19 @@ kehillah_in_prosperity_debts_value = { value = kehillah_bd_debts_prosperity_valu
 # --- Stability.
 kehillah_in_stability_court_value = { value = kehillah_bd_court_authority_value }
 kehillah_in_stability_cases_value = { value = kehillah_bd_court_pressure_value }
-kehillah_in_stability_care_value = { value = kehillah_bd_hekdesh_value }
+# What the community builds and who runs it weigh kehillah_in_stability_weight
+# times their old points, with a lower footing, so that communities differ.
+kehillah_in_stability_weight = 1.4
+kehillah_in_stability_care_value = {
+	value = kehillah_bd_hekdesh_value
+	multiply = kehillah_in_stability_weight
+	round = yes
+}
 kehillah_in_stability_gathering_value = {
 	value = kehillah_bd_synagogue_value
 	add = kehillah_bd_matzah_bakery_value
+	multiply = kehillah_in_stability_weight
+	round = yes
 }
 # The council: a share for each of the five seats, the officers in post, the
 # Pinkas and the Archive of Privileges, and the council's good moments.
@@ -73,6 +97,8 @@ kehillah_in_stability_council_value = {
 		multiply = kehillah_in_officers_weight
 	}
 	add = kehillah_bd_council_moments_stability_value
+	multiply = kehillah_in_stability_weight
+	round = yes
 }
 kehillah_in_stability_families_value = { value = kehillah_bd_households_stability_value }
 

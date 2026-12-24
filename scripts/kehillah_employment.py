@@ -442,7 +442,7 @@ def patch_localization():
     def sources(scope):
         # 2026-12-01 (Daniel): the same short, signed lines as the Stability tooltip.
         sv = lambda name, fmt='0': f"[{scope}.ScriptValue('kehillah_employment_{name}_value')|{fmt}]"
-        return (f"Base: #P +[{scope}.ScriptValue('kehillah_prosperity_baseline_floor_value')|0]#!\\nTrades: #P +{sv('affluence')}#!\\nEmployment: #P +{sv('security')}#!"
+        return (f"Base: #P +[{scope}.ScriptValue('kehillah_prosperity_baseline_floor_value')|0]#!\\nTrades: #P +[{scope}.ScriptValue('kehillah_in_prosperity_trades_value')|0]#!\\nEmployment: #P +{sv('security')}#!"
                 f"\\nHardship: #N −{sv('hardship')}#!\\nCharter and context: {sv('context', '+=0')}")
     pairs = [
       ('localization/english/kehillah_business_advice_l_english.yml', 'kehillah_business_economy_tt', 'KehillahEmploymentEconomyTooltip', 'character', "#T Affluence from the economy#!\\n" + sources('Character.MakeScope')),

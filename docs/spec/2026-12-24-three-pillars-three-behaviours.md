@@ -1,12 +1,12 @@
-**Status:** PROPOSAL, 2026-12-24, written up at Daniel's request and revised the same day after he talked it
-through; nothing here is built, and nothing is approved for building. The revision changed what each pillar
-is for (section 2), refused rulings and new leaders (4.9, 4.10), Affluence and giving (5), Greatness (6) and
-added contracts (7). Step 1 (section 4) is detailed enough to build. Steps 2 and 3 are direction, and each
-needs its own review before building.
-Every number is a first guess for the balance pass in 4.7. Facts about the build were read from source on
-2026-12-24, not live-tested. ROADMAP stays authoritative for what is built.
+**Status:** STEP 1 BUILT 2026-12-24 (section 4); steps 2 and 3 approved by Daniel the same day and not yet built.
+Written up and revised at Daniel's request that day; the revision changed what each pillar is for (section 2),
+refused rulings and new leaders (4.9, 4.10), Affluence and giving (5), Greatness (6) and added contracts (7).
+What step 1 really does, and where it departs from this text: [the record](../implementation/2026-12-24-three-pillars-step-1.md);
+the balance pass in 4.7: [the census](../testing/2026-12-24-pillar-census.md). Informers (4.11) are for later.
+Daniel asked for all steps to be built without answering section 8, so the recommended answers stand.
+ROADMAP stays authoritative for what is built.
 
-**Would supersede, once built:**
+**Supersedes (each line as its step is built):**
 - [Pillar ceilings, deeds and founding](2026-11-26-pillar-ceilings-deeds-and-founding.md): the soft ceiling
   in section 2, all of section 3 (gate tracks), and section 7's risks about ceilings. Its deeds, its cushion
   and its rule that a community is founded at its baseline all stay.

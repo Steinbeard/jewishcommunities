@@ -63,6 +63,10 @@ kehillah_court_party_response_effect = {
 			save_temporary_scope_value_as = { name = kc_tier value = 1 }
 		}
 		save_temporary_scope_value_as = { name = kc_authority value = kehillah_court_authority_value }
+		# 2026-12-24: a united community's losers accept, a divided one's refuse.
+		save_temporary_scope_value_as = { name = kc_level_accept value = kehillah_court_level_accept_value }
+		save_temporary_scope_value_as = { name = kc_level_grudge value = kehillah_court_level_grudge_value }
+		save_temporary_scope_value_as = { name = kc_level_refuse value = kehillah_court_level_refuse_value }
 		save_scope_as = kbd_response_leader
 
 		scope:kbd_response_loser = {
@@ -73,9 +77,12 @@ kehillah_court_party_response_effect = {
 					modifier = { add = 15 opinion = { target = scope:kbd_response_leader value >= 25 } }
 					modifier = { add = 15 OR = { has_trait = humble has_trait = just has_trait = content } }
 					modifier = { add = 15 scope:kbd_response_leader = { kehillah_cached_charter_jurisdiction_bet_din_trigger = yes } }
+					modifier = { add = { value = scope:kc_level_accept } }
 					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 1 } }
 				}
 				30 = {
+					modifier = { add = { value = scope:kc_level_grudge } }
+					min = 1
 					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 2 } }
 					add_opinion = { target = scope:kbd_response_winner modifier = angry_opinion opinion = -15 }
 				}
@@ -86,6 +93,8 @@ kehillah_court_party_response_effect = {
 					modifier = { add = 10 kehillah_court_wealthy_head_trigger = yes }
 					modifier = { add = 10 opinion = { target = scope:kbd_response_leader value < -25 } }
 					modifier = { add = 10 scope:kbd_response_leader = { kehillah_court_lords_courts_trigger = yes } }
+					modifier = { add = { value = scope:kc_level_refuse } }
+					modifier = { add = kehillah_court_defied_refuse has_variable = kehillah_court_defied }
 					min = 1
 					scope:kbd_response_leader.involved_activity = { set_variable = { name = kehillah_court_response value = 3 } }
 					scope:kbd_response_leader = { kehillah_court_refusal_effect = yes }
@@ -112,7 +121,9 @@ kehillah_court_party_response_effect = {
 # Scope: the convening leader. The loser refuses the ruling: what the
 # case settled is unsettled again (2026-12-21: and no standing is lost; only
 # a failed docket costs that). The
-# defiance is remembered on the loser for ten years.
+# defiance is remembered on the loser for ten years, and makes him readier to
+# refuse again. 2026-12-24: a player answers it after the sitting
+# (kehillah_court.0002), one refusal a sitting, the one that settled most.
 kehillah_court_refusal_effect = {
 	involved_activity.var:kehillah_bet_din_convening_title ?= {
 		if = {
@@ -127,6 +138,32 @@ kehillah_court_refusal_effect = {
 		}
 	}
 	kehillah_court_clamp_effect = yes
+	if = {
+		limit = { is_ai = no exists = primary_title }
+		save_temporary_scope_value_as = {
+			name = kc_refused_relief
+			value = {
+				value = 0
+				if = {
+					limit = { exists = involved_activity.var:kehillah_court_case_relief }
+					value = involved_activity.var:kehillah_court_case_relief
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					NOT = { primary_title = { has_variable = kehillah_court_refuser } }
+					kehillah_court_refusal_relief_value < scope:kc_refused_relief
+				}
+			}
+			primary_title = {
+				set_variable = { name = kehillah_court_refuser value = scope:kbd_response_loser years = 2 }
+				set_variable = { name = kehillah_court_refusal_winner value = scope:kbd_response_winner years = 2 }
+				set_variable = { name = kehillah_court_refusal_relief value = scope:kc_refused_relief years = 2 }
+			}
+		}
+	}
 	scope:kbd_response_loser = {
 		set_variable = { name = kehillah_court_defied value = root years = 10 }
 	}
@@ -189,5 +226,104 @@ kehillah_court_appeal_lost_effect = {
 	}
 	scope:kc_appellant ?= {
 		add_opinion = { target = root modifier = angry_opinion opinion = -10 }
+	}
+}
+
+# =====================================================================
+# WHEN A RULING IS REFUSED (2026-12-24)
+# docs/spec/2026-12-24-three-pillars-three-behaviours.md, section 4.9.
+# =====================================================================
+
+# Scope: the convening leader, as the sitting closes (kehillah_bet_din.0099).
+kehillah_court_refusal_followup_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			primary_title ?= { has_variable = kehillah_court_refuser }
+		}
+		trigger_event = { id = kehillah_court.0002 days = kehillah_court_refusal_followup_days }
+	}
+}
+
+# Scope: the leader, in kehillah_court.0002. The ruling is carried out, wholly
+# or in part ($SHARE$): the cases it had settled are settled after all, and
+# the refuser has made his peace with the court. $TT$ says which.
+kehillah_court_refusal_settled_effect = {
+	custom_tooltip = $TT$
+	hidden_effect = {
+		save_temporary_scope_value_as = {
+			name = kc_settled
+			value = { value = kehillah_court_refusal_relief_value multiply = $SHARE$ }
+		}
+		primary_title = {
+			kehillah_court_init_effect = yes
+			change_variable = { name = kehillah_court_pressure subtract = scope:kc_settled }
+		}
+		kehillah_court_clamp_effect = yes
+		scope:kc_refuser = {
+			if = {
+				limit = { has_variable = kehillah_court_defied }
+				remove_variable = kehillah_court_defied
+			}
+		}
+	}
+}
+
+# Scope: the leader. Persuasion failed: he bears a grudge (vanilla's own
+# relation), or only thinks less of the leader where he can bear none.
+kehillah_court_refusal_grudge_effect = {
+	custom_tooltip = kehillah_court_refusal_stands_tt
+	scope:kc_refuser = {
+		if = {
+			limit = { can_set_relation_grudge_trigger = { CHARACTER = root } }
+			set_relation_grudge_effect = { TARGET = root REASON = kehillah_grudge_ruling }
+		}
+		else = {
+			add_opinion = { target = root modifier = angry_opinion opinion = -20 }
+		}
+	}
+}
+
+# Scope: the leader. The ban did not bend him: he goes, with his family and
+# its work if he heads one, to another community that has room. The move
+# itself runs in a hidden event (kehillah_court.0003): inside the option its
+# recounts would run again every frame the option is hovered.
+kehillah_court_refusal_leaves_effect = {
+	custom_tooltip = kehillah_court_refusal_leaves_tt
+	hidden_effect = { trigger_event = kehillah_court.0003 }
+}
+
+# Scope: the leader, in kehillah_court.0003, with scope:kc_refuser.
+kehillah_court_refuser_goes_effect = {
+	save_scope_as = kh_dep_leader
+	domicile.domicile_location = { save_scope_as = kh_here_location }
+	if = {
+		limit = { any_councillor = { this = scope:kc_refuser } }
+		fire_councillor = scope:kc_refuser
+	}
+	scope:kc_refuser = { kehillah_cherem_by_court_effect = yes }
+	if = {
+		limit = {
+			scope:kc_refuser = {
+				kehillah_court_household_head_of_trigger = { LEADER = scope:kh_dep_leader }
+			}
+		}
+		scope:kc_refuser.house = { save_scope_as = kh_dep_house }
+	}
+	kehillah_household_find_destination_effect = yes
+	if = {
+		limit = {
+			exists = scope:kh_dep_dest
+			exists = scope:kh_dep_house
+		}
+		kehillah_household_leave_effect = yes
+	}
+	if = {
+		limit = { scope:kc_refuser = { is_courtier_of = scope:kh_dep_leader } }
+		if = {
+			limit = { exists = scope:kh_dep_dest }
+			scope:kc_refuser = { set_employer = scope:kh_dep_dest.holder }
+		}
+		else = { remove_courtier_or_guest = scope:kc_refuser }
 	}
 }

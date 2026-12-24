@@ -84,7 +84,9 @@ kehillah_court_quarterly_effect = {
 							}
 						}
 					}
-					change_variable = { name = kehillah_court_authority add = kehillah_court_authority_succession }
+					# 2026-12-24: less in a steady community, more in a divided one
+					# (the level he inherited; kehillah_new_leader_inherits_effect).
+					change_variable = { name = kehillah_court_authority add = kehillah_court_authority_succession_value }
 					debug_log = "kehillah_court: new leader, court authority falls"
 				}
 			}
@@ -224,4 +226,123 @@ kehillah_court_found_effect = {
 			}
 		}
 	}
+}
+
+# =====================================================================
+# A NEW LEADER AND THE COMMUNITY HE INHERITS (2026-12-24)
+# docs/spec/2026-12-24-three-pillars-three-behaviours.md, section 4.10.
+# Scope: a character who takes over a community (kehillah_on_title_gain,
+# before the +50 a new leader brings), with scope:title. The Stability level
+# of that day is kept on the title: the court's standing reads it
+# (kehillah_court_authority_succession_value), and it sets how long his Short
+# Reign lasts. Fixed on the day, so a good first year does not shorten it.
+# =====================================================================
+kehillah_new_leader_inherits_effect = {
+	save_temporary_scope_value_as = { name = kc_inherited value = 3 }
+	scope:title = {
+		if = {
+			limit = { has_variable = kehillah_var_stability }
+			if = {
+				limit = { var:kehillah_var_stability < kehillah_band_strained_threshold }
+				save_temporary_scope_value_as = { name = kc_inherited value = 1 }
+			}
+			else_if = {
+				limit = { var:kehillah_var_stability < kehillah_band_healthy_threshold }
+				save_temporary_scope_value_as = { name = kc_inherited value = 2 }
+			}
+			else_if = {
+				limit = { var:kehillah_var_stability >= kehillah_band_legendary_threshold }
+				save_temporary_scope_value_as = { name = kc_inherited value = 5 }
+			}
+			else_if = {
+				limit = { var:kehillah_var_stability >= kehillah_band_flourishing_threshold }
+				save_temporary_scope_value_as = { name = kc_inherited value = 4 }
+			}
+		}
+		set_variable = { name = kehillah_inherited_stability_level value = scope:kc_inherited }
+	}
+	if = {
+		limit = { scope:kc_inherited = 1 }
+		add_character_modifier = { modifier = kehillah_new_leader_disputed_modifier years = 10 }
+	}
+	else_if = {
+		limit = { scope:kc_inherited = 2 }
+		add_character_modifier = { modifier = kehillah_new_leader_doubted_modifier years = 10 }
+	}
+	else_if = {
+		limit = { scope:kc_inherited = 4 }
+		add_character_modifier = { modifier = kehillah_new_leader_welcomed_modifier years = 10 }
+	}
+	else_if = {
+		limit = { scope:kc_inherited = 5 }
+		add_character_modifier = { modifier = kehillah_new_leader_trusted_modifier years = 10 }
+	}
+}
+
+# =====================================================================
+# AN AI COURT THAT SAT OFF THE MAP (2026-12-24)
+#
+# An AI leader's sitting is planned through a landed stand-in
+# (kehillah_bet_din_ai_convene_effect). In the 21-year soak of December 2026
+# not one of 541 attempts became a sitting, so every AI court's cases piled
+# up and Stability fell with them. If no sitting has opened
+# kehillah_court_offscreen_days after the attempt, the court hears three
+# cases here instead: the same relief and standing as a sitting on the map,
+# by the judge's learning, and the same rest afterwards. No takkanot, no
+# verdicts, no news.
+# Scope: an AI Kehillah leader (kehillah_bet_din_ai.0010).
+# =====================================================================
+kehillah_court_settle_offscreen_effect = {
+	primary_title = { kehillah_court_init_effect = yes }
+	kehillah_court_offscreen_case_effect = yes
+	kehillah_court_offscreen_case_effect = yes
+	kehillah_court_offscreen_case_effect = yes
+	kehillah_court_mark_tested_effect = yes
+	kehillah_bet_din_mark_community_cooldown_effect = yes
+	add_character_flag = {
+		flag = kehillah_bet_din_ai_recently_convened
+		days = kehillah_bet_din_ai_cooldown_days
+	}
+	debug_log = "KEHILLAH_BD_AI OFFSCREEN sitting; leader follows"
+	debug_log_scopes = no
+}
+
+kehillah_court_offscreen_case_effect = {
+	random_list = {
+		0 = {
+			modifier = { add = kehillah_court_offscreen_great_value }
+			kehillah_court_offscreen_ruling_effect = { TIER = great }
+		}
+		50 = { kehillah_court_offscreen_ruling_effect = { TIER = good } }
+		0 = {
+			modifier = { add = kehillah_court_offscreen_poor_value }
+			kehillah_court_offscreen_ruling_effect = { TIER = poor }
+		}
+	}
+}
+
+# One ruling, as kehillah_court_record_ruling_effect without a sitting.
+kehillah_court_offscreen_ruling_effect = {
+	save_temporary_scope_value_as = { name = kc_scale value = kehillah_court_relief_scale_value }
+	primary_title = {
+		save_temporary_scope_value_as = {
+			name = kc_relief
+			value = {
+				value = var:kehillah_court_pressure
+				multiply = kehillah_court_relief_share_$TIER$
+				min = kehillah_court_relief_$TIER$
+				multiply = scope:kc_scale
+				max = var:kehillah_court_pressure
+			}
+		}
+		change_variable = { name = kehillah_court_pressure subtract = scope:kc_relief }
+		if = {
+			limit = { kehillah_court_untested_trigger = yes }
+			change_variable = { name = kehillah_court_authority add = kehillah_court_authority_untested_$TIER$ }
+		}
+		else = {
+			change_variable = { name = kehillah_court_authority add = kehillah_court_authority_$TIER$ }
+		}
+	}
+	kehillah_court_clamp_effect = yes
 }

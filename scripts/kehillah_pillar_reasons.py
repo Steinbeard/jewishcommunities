@@ -41,7 +41,7 @@ INPUTS = {
         # down only when there is no Hekdesh at all
         ('care', 'The poor and sick are cared for', 'No one tends the sick'),
         ('gathering', 'Our synagogue draws us together', None),
-        ('council', 'The [council|E] and its officers serve us well', None),
+        ('council', 'The [council|E] serves us well', None),
         # not an input of its own: the news that a seat is empty
         ('seats', None, 'Seats on the [council|E] stand empty'),
         ('families', 'The leading families stand with us', None),

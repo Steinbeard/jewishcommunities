@@ -12,6 +12,12 @@
 #                                    sitting in progress), then report
 #   event kehillah_court_debug.6  -- a random courtier appeals a ruling to the
 #                                    host: opens kehillah_court.0001 at once
+#   event kehillah_court_debug.7  -- the head of a family refuses a ruling:
+#                                    opens kehillah_court.0002 at once
+#   event kehillah_court_debug.8  -- your court hears three cases off the map
+#                                    (what an AI court does), then report
+#   event kehillah_court_debug.9  -- Stability becomes Steadfast and you die:
+#                                    the heir should be a Trusted Leader
 namespace = kehillah_court_debug
 
 kehillah_court_debug.1 = {
@@ -114,5 +120,57 @@ kehillah_court_debug.6 = {
 			debug_log = "kehillah_court_debug.6: appeal opened"
 		}
 		else = { debug_log = "kehillah_court_debug.6: SKIP no courtier or no host" }
+	}
+}
+
+kehillah_court_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = {
+			kehillah_court_init_effect = yes
+			set_variable = { name = kehillah_court_pressure value = 50 }
+		}
+		random_courtier = {
+			limit = { is_adult = yes NOT = { is_close_family_of = root } }
+			weight = {
+				base = 1
+				modifier = { factor = 100 kehillah_court_household_head_of_trigger = { LEADER = root } }
+			}
+			save_scope_as = kbd_response_loser
+		}
+		random_courtier = {
+			limit = { is_adult = yes NOT = { this = scope:kbd_response_loser } NOT = { is_close_family_of = root } }
+			save_scope_as = kbd_response_winner
+		}
+		primary_title = {
+			set_variable = { name = kehillah_court_refuser value = scope:kbd_response_loser years = 2 }
+			set_variable = { name = kehillah_court_refusal_winner value = scope:kbd_response_winner years = 2 }
+			set_variable = { name = kehillah_court_refusal_relief value = 14 years = 2 }
+		}
+		scope:kbd_response_loser = { set_variable = { name = kehillah_court_defied value = root years = 10 } }
+		trigger_event = kehillah_court.0002
+	}
+}
+
+kehillah_court_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = {
+			kehillah_court_init_effect = yes
+			set_variable = { name = kehillah_court_pressure value = 60 }
+		}
+		kehillah_court_settle_offscreen_effect = yes
+		trigger_event = kehillah_court_debug.1
+	}
+}
+
+kehillah_court_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		primary_title = { set_variable = { name = kehillah_var_stability value = 980 } }
+		death = { death_reason = death_natural_causes }
 	}
 }

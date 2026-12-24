@@ -93,3 +93,174 @@ kehillah_court.0001 = {
 		}
 	}
 }
+
+# =====================================================================
+# A RULING REFUSED (2026-12-24)
+# docs/spec/2026-12-24-three-pillars-three-behaviours.md, section 4.9.
+#
+# After a sitting, the leader decides what to do about a loser who would
+# not obey (kehillah_court_refusal_effect keeps him on the title; one a
+# sitting). Reason with him, settle for less, put him under a ban, or let
+# it go. Only letting it go costs the court its standing. AI leaders never
+# get this: for them a refused case only waits again.
+# =====================================================================
+kehillah_court.0002 = {
+	type = character_event
+	title = kehillah_court.0002.t
+	desc = {
+		desc = kehillah_court.0002.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kc_winner }
+				desc = kehillah_court.0002.desc.winner
+			}
+			desc = kehillah_court.0002.desc.alone
+		}
+		triggered_desc = {
+			trigger = { scope:kc_refuser = { kehillah_court_household_head_of_trigger = { LEADER = root } } }
+			desc = kehillah_court.0002.desc.householder
+		}
+	}
+	theme = court
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kc_refuser animation = dismissal }
+	lower_right_portrait = { character = scope:kc_winner }
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title.var:kehillah_court_refuser
+		primary_title.var:kehillah_court_refuser = {
+			is_alive = yes
+			is_imprisoned = no
+			NOT = { this = root }
+		}
+	}
+
+	immediate = {
+		primary_title.var:kehillah_court_refuser = { save_scope_as = kc_refuser }
+		if = {
+			limit = { primary_title.var:kehillah_court_refusal_winner ?= { is_alive = yes } }
+			primary_title.var:kehillah_court_refusal_winner = { save_scope_as = kc_winner }
+		}
+		save_scope_value_as = { name = kc_standing value = kehillah_court_authority_value }
+	}
+
+	# Reason with him.
+	option = {
+		name = kehillah_court.0002.a
+		duel = {
+			skill = diplomacy
+			target = scope:kc_refuser
+			50 = {
+				desc = kehillah_court_refusal_reason_success
+				compare_modifier = { value = scope:duel_value multiplier = 2.5 }
+				opinion_modifier = { who = scope:kc_refuser opinion_target = root multiplier = 0.3 min = -15 max = 15 }
+				modifier = { add = -15 scope:kc_refuser = { kehillah_court_hard_nature_trigger = yes } }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_court_refusal_reason_success
+					left_icon = scope:kc_refuser
+					kehillah_court_refusal_settled_effect = { SHARE = 1 TT = kehillah_court_refusal_settled_tt }
+					scope:kc_refuser = {
+						add_opinion = { target = root modifier = angry_opinion opinion = -10 }
+					}
+				}
+			}
+			50 = {
+				desc = kehillah_court_refusal_reason_failure
+				compare_modifier = { value = scope:duel_value multiplier = -2.5 }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_court_refusal_reason_failure
+					left_icon = scope:kc_refuser
+					kehillah_court_refusal_grudge_effect = yes
+				}
+			}
+		}
+		ai_chance = { base = 40 }
+	}
+
+	# Settle for less.
+	option = {
+		name = kehillah_court.0002.b
+		trigger = { exists = scope:kc_winner }
+		kehillah_court_refusal_settled_effect = { SHARE = kehillah_court_refusal_settle_share TT = kehillah_court_refusal_part_tt }
+		scope:kc_winner = {
+			add_opinion = { target = root modifier = disappointed_opinion opinion = -20 }
+		}
+		ai_chance = { base = 30 }
+	}
+
+	# The ban. 2026-12-24 (Daniel): a community's leader may declare it for
+	# this one case; otherwise only the head of a rite or the faith, or the
+	# Nasi (kehillah_cherem_authority_trigger).
+	option = {
+		name = kehillah_court.0002.c
+		trigger = {
+			scope:kc_refuser = {
+				is_courtier_of = root
+				is_jewish_character_trigger = yes
+				NOT = { is_close_family_of = root }
+				NOT = { kehillah_cherem_in_full_trigger = yes }
+			}
+		}
+		add_piety = { value = kehillah_court_refusal_piety_cost multiply = -1 }
+		random_list = {
+			40 = {
+				desc = kehillah_court_refusal_ban_success
+				modifier = { add = { value = scope:kc_standing multiply = 0.4 } }
+				modifier = { add = -15 scope:kc_refuser = { kehillah_court_hard_nature_trigger = yes } }
+				modifier = { add = 15 scope:kc_refuser = { OR = { has_trait = humble has_trait = zealous has_trait = craven } } }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_court_refusal_ban_success
+					left_icon = scope:kc_refuser
+					kehillah_court_refusal_settled_effect = { SHARE = 1 TT = kehillah_court_refusal_settled_tt }
+				}
+			}
+			40 = {
+				desc = kehillah_court_refusal_ban_failure
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_court_refusal_ban_failure
+					left_icon = scope:kc_refuser
+					kehillah_court_refusal_leaves_effect = yes
+				}
+			}
+		}
+		ai_chance = { base = 10 }
+	}
+
+	# Let it go.
+	option = {
+		name = kehillah_court.0002.d
+		custom_tooltip = kehillah_court_refusal_let_go_tt
+		hidden_effect = {
+			primary_title = {
+				kehillah_court_init_effect = yes
+				change_variable = { name = kehillah_court_authority add = kehillah_court_authority_defiance }
+			}
+			kehillah_court_clamp_effect = yes
+		}
+		ai_chance = { base = 20 }
+	}
+
+	after = {
+		primary_title ?= {
+			remove_variable = kehillah_court_refuser
+			remove_variable = kehillah_court_refusal_winner
+			remove_variable = kehillah_court_refusal_relief
+		}
+	}
+}
+
+# He leaves under the ban (kehillah_court_refusal_leaves_effect).
+kehillah_court.0003 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kc_refuser scope:kc_refuser = { is_alive = yes } }
+	immediate = { kehillah_court_refuser_goes_effect = yes }
+}

@@ -777,29 +777,35 @@ kehillah_household_departure_effect = {
 	if = {
 		limit = { exists = scope:kh_low_house }
 		scope:kh_low_house = { save_scope_as = kh_dep_house }
-		random_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = {
-				NOT = { this = scope:kh_dep_leader.primary_title }
-				kehillah_household_destination_open_trigger = yes
-				# 2026-12-07: was the synagogue's room; now an open post.
-				holder ?= { kehillah_household_can_take_newcomers_trigger = yes }
-			}
-			weight = {
-				base = 1
-				modifier = { add = kehillah_household_distance_weight_value }
-				modifier = {
-					has_variable = kehillah_var_stability
-					var:kehillah_var_stability >= kehillah_band_healthy_threshold
-					factor = 3
-				}
-			}
-			save_scope_as = kh_dep_dest
-		}
+		kehillah_household_find_destination_effect = yes
 		if = {
 			limit = { exists = scope:kh_dep_dest }
 			kehillah_household_leave_effect = yes
 		}
+	}
+}
+
+# Where a leaving family goes: scope:kh_dep_dest, not set if nowhere is open.
+# Requires scope:kh_dep_leader and scope:kh_here_location.
+kehillah_household_find_destination_effect = {
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			NOT = { this = scope:kh_dep_leader.primary_title }
+			kehillah_household_destination_open_trigger = yes
+			# 2026-12-07: was the synagogue's room; now an open post.
+			holder ?= { kehillah_household_can_take_newcomers_trigger = yes }
+		}
+		weight = {
+			base = 1
+			modifier = { add = kehillah_household_distance_weight_value }
+			modifier = {
+				has_variable = kehillah_var_stability
+				var:kehillah_var_stability >= kehillah_band_healthy_threshold
+				factor = 3
+			}
+		}
+		save_scope_as = kh_dep_dest
 	}
 }
 
