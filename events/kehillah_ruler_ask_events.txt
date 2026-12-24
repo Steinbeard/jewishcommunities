@@ -1,0 +1,364 @@
+﻿# =====================================================================
+# A RULER ASKS A COMMUNITY FOR HELP (common/character_interactions/kehillah_ruler_ask_interactions.txt).
+# Root: the ruler. scope:kehillah_ask_title, _leader, _man (whom they sent), _patient, _child, _chaplain.
+#   .0100 the gold is brought, and the terms are settled. .0101 (the leader, hidden) the bond is written.
+#   .0102 (hidden) other communities hear that he kept it. .0103 (hidden) their man moves to his court.
+#   .0200 the cup by the bed. .0201 two weeks later.
+#   .0300 the child's question. .0301 a year of lessons.
+# =====================================================================
+namespace = kehillah_ask
+
+kehillah_ask.0100 = {
+	type = character_event
+	title = kehillah_ask.0100.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_ask_short } desc = kehillah_ask.0100.desc_short }
+			desc = kehillah_ask.0100.desc_full
+		}
+	}
+	theme = stewardship
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ask_leader animation = personality_honorable }
+
+	trigger = { kehillah_ask_chain_trigger = yes }
+	on_trigger_fail = { kehillah_ask_broken_effect = yes }
+	immediate = {
+		kehillah_ask_scene_effect = yes
+		# Whether it is all there: a careful leader, and a town that pulls together.
+		save_scope_value_as = { name = kehillah_ask_sum value = scope:kehillah_ask_top }
+		random_list = {
+			50 = {
+				modifier = { add = 25 scope:kehillah_ask_leader = { stewardship >= 10 } }
+				modifier = { add = 25 scope:kehillah_ask_leader = { stewardship >= 15 } }
+				modifier = { add = 25 scope:kehillah_ask_leader = { kehillah_ct_rung_stability_value >= 2 } }
+			}
+			50 = {
+				modifier = { add = 25 scope:kehillah_ask_leader = { kehillah_ct_home_objects_trigger = yes } }
+				save_scope_value_as = { name = kehillah_ask_short value = yes }
+				save_scope_value_as = {
+					name = kehillah_ask_sum
+					value = { value = scope:kehillah_ask_top multiply = kehillah_ask_short_share round = yes }
+				}
+			}
+		}
+	}
+
+	option = {
+		name = kehillah_ask.0100.a
+		kehillah_ask_borrow_effect = { TERMS = open }
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0100.b
+		trigger = { custom_tooltip = { text = kehillah_ask_owes_favor_tt scope:kehillah_ask_leader = { NOT = { has_hook_of_type = { type = favor_hook target = root } } } } }
+		show_as_unavailable = { always = yes }
+		kehillah_ask_borrow_effect = { TERMS = free }
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0100.e
+		trigger = { exists = scope:kehillah_ask_short }
+		save_scope_value_as = { name = kehillah_ask_sum value = scope:kehillah_ask_top }
+		kehillah_ask_borrow_effect = { TERMS = open }
+		scope:kehillah_ask_leader = {
+			add_opinion = { target = root modifier = disappointed_opinion opinion = -15 }
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_ask_families_stability }
+		}
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0100.c
+		kehillah_ask_take_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0100.d
+		scope:kehillah_ask_leader = { add_opinion = { target = root modifier = pleased_opinion opinion = 5 } }
+		kehillah_ask_over_effect = yes
+	}
+}
+
+kehillah_ask.0101 = {
+	type = character_event
+	hidden = yes
+	trigger = { scope:kehillah_ct_lord ?= { is_alive = yes } }
+	immediate = {
+		if = {
+			limit = { scope:kehillah_ask_terms = flag:free }
+			kehillah_ct_lend_effect = { AMOUNT = scope:kehillah_ask_sum HOW = free HOLD = favor }
+		}
+		else = { kehillah_ct_lend_effect = { AMOUNT = scope:kehillah_ask_sum HOW = open HOLD = weak } }
+	}
+}
+kehillah_ask.0102 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_ask_others_hear_effect = yes }
+}
+kehillah_ask.0103 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_ask_title.holder }
+	immediate = { kehillah_ask_moves_effect = yes }
+}
+
+kehillah_ask.0200 = {
+	type = character_event
+	title = kehillah_ask.0200.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ask_patient = root } desc = kehillah_ask.0200.desc_self }
+			desc = kehillah_ask.0200.desc_other
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_ask_chaplain } desc = kehillah_ask.0200.desc_chaplain }
+			desc = kehillah_ask.0200.desc_alone
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ask_man animation = personality_rational }
+	lower_left_portrait = { trigger = { NOT = { scope:kehillah_ask_patient = root } } character = scope:kehillah_ask_patient }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_ask_chaplain } character = scope:kehillah_ask_chaplain }
+
+	trigger = {
+		kehillah_ask_chain_trigger = yes
+		scope:kehillah_ask_man ?= { is_alive = yes }
+		scope:kehillah_ask_patient ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ask_broken_effect = yes }
+	immediate = { kehillah_ask_scene_effect = yes }
+
+	option = {
+		name = kehillah_ask.0200.a_self
+		trigger = { scope:kehillah_ask_patient = root }
+		kehillah_ask_test_effect = { VALUE = kehillah_ask_illness_value KEY = kehillah_ask.0200.a LOSE = 0 }
+		kehillah_ask_chaplain_minds_effect = { OPINION = -10 }
+	}
+
+	option = {
+		name = kehillah_ask.0200.a_other
+		trigger = { NOT = { scope:kehillah_ask_patient = root } }
+		kehillah_ask_test_effect = { VALUE = kehillah_ask_illness_value KEY = kehillah_ask.0200.a LOSE = 0 }
+		kehillah_ask_chaplain_minds_effect = { OPINION = -10 }
+	}
+
+	option = {
+		name = kehillah_ask.0200.b
+		kehillah_ask_worth_effect = { WORTH = 1 }
+	}
+
+	option = {
+		name = kehillah_ask.0200.c
+		trigger = { exists = scope:kehillah_ask_chaplain }
+		kehillah_ask_chaplain_likes_effect = { OPINION = 15 }
+		scope:kehillah_ask_leader = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0200.d
+		trigger = { NOT = { exists = scope:kehillah_ask_chaplain } }
+		scope:kehillah_ask_leader = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		kehillah_ask_over_effect = yes
+	}
+	after = {
+		if = {
+			limit = { has_variable = kehillah_ask_worth }
+			trigger_event = { id = kehillah_ask.0201 days = { 12 18 } }
+		}
+	}
+}
+
+kehillah_ask.0201 = {
+	type = character_event
+	title = kehillah_ask.0201.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_ask_worth ?= 2 scope:kehillah_ask_patient = root } desc = kehillah_ask.0201.desc_good_self }
+			triggered_desc = { trigger = { var:kehillah_ask_worth ?= 2 } desc = kehillah_ask.0201.desc_good }
+			triggered_desc = { trigger = { var:kehillah_ask_worth ?= 1 scope:kehillah_ask_patient = root } desc = kehillah_ask.0201.desc_fair_self }
+			triggered_desc = { trigger = { var:kehillah_ask_worth ?= 1 } desc = kehillah_ask.0201.desc_fair }
+			triggered_desc = { trigger = { scope:kehillah_ask_patient = root } desc = kehillah_ask.0201.desc_poor_self }
+			desc = kehillah_ask.0201.desc_poor
+		}
+		triggered_desc = { trigger = { var:kehillah_ask_worth ?= 0 exists = scope:kehillah_ask_chaplain } desc = kehillah_ask.0201.desc_doorway }
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ask_man animation = personality_rational }
+	lower_left_portrait = { trigger = { NOT = { scope:kehillah_ask_patient = root } } character = scope:kehillah_ask_patient }
+
+	trigger = {
+		kehillah_ask_chain_trigger = yes
+		scope:kehillah_ask_man ?= { is_alive = yes }
+		scope:kehillah_ask_patient ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ask_broken_effect = yes }
+	immediate = { kehillah_ask_scene_effect = yes }
+
+	option = {
+		name = kehillah_ask.0201.a
+		trigger = { NOT = { var:kehillah_ask_worth ?= 0 } gold >= kehillah_ask_fee_value }
+		show_as_unavailable = { NOT = { var:kehillah_ask_worth ?= 0 } }
+		kehillah_ask_cured_effect = yes
+		kehillah_ask_pay_effect = { SUM = kehillah_ask_fee_value }
+		kehillah_ask_served_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0201.b
+		trigger = { NOT = { var:kehillah_ask_worth ?= 0 } custom_tooltip = { text = kehillah_ask_owes_favor_tt scope:kehillah_ask_leader = { NOT = { has_hook_of_type = { type = favor_hook target = root } } } } }
+		show_as_unavailable = { NOT = { var:kehillah_ask_worth ?= 0 } }
+		kehillah_ask_cured_effect = yes
+		kehillah_ask_owe_effect = yes
+		kehillah_ask_served_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0201.c
+		trigger = { var:kehillah_ask_worth ?= 2 gold >= kehillah_ask_fee_value }
+		show_as_unavailable = { var:kehillah_ask_worth ?= 2 }
+		kehillah_ask_cured_effect = yes
+		kehillah_ask_pay_effect = { SUM = kehillah_ask_fee_value }
+		kehillah_ask_keep_effect = yes
+		kehillah_ask_served_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0201.f
+		trigger = { NOT = { var:kehillah_ask_worth ?= 0 } }
+		kehillah_ask_cured_effect = yes
+		scope:kehillah_ask_leader = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0201.d
+		trigger = { var:kehillah_ask_worth ?= 0 gold >= kehillah_ask_half_fee_value }
+		show_as_unavailable = { var:kehillah_ask_worth ?= 0 }
+		kehillah_ask_pay_effect = { SUM = kehillah_ask_half_fee_value }
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0201.e
+		trigger = { var:kehillah_ask_worth ?= 0 }
+		scope:kehillah_ask_leader = { add_opinion = { target = root modifier = angry_opinion opinion = -25 } }
+		kehillah_ask_chaplain_likes_effect = { OPINION = 10 }
+		kehillah_ask_over_effect = yes
+	}
+}
+
+kehillah_ask.0300 = {
+	type = character_event
+	title = kehillah_ask.0300.t
+	desc = {
+		desc = kehillah_ask.0300.desc
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_ask_chaplain } desc = kehillah_ask.0300.desc_chaplain }
+			desc = kehillah_ask.0300.desc_alone
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ask_man animation = personality_rational }
+	lower_left_portrait = scope:kehillah_ask_child
+	lower_right_portrait = { trigger = { exists = scope:kehillah_ask_chaplain } character = scope:kehillah_ask_chaplain }
+
+	trigger = {
+		kehillah_ask_chain_trigger = yes
+		scope:kehillah_ask_man ?= { is_alive = yes }
+		scope:kehillah_ask_child ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ask_broken_effect = yes }
+	immediate = { kehillah_ask_scene_effect = yes }
+
+	option = {
+		name = kehillah_ask.0300.a
+		kehillah_ask_test_effect = { VALUE = kehillah_ask_teaching_value KEY = kehillah_ask.0300.a LOSE = 1 }
+		kehillah_ask_chaplain_minds_effect = { OPINION = -15 }
+	}
+
+	option = {
+		name = kehillah_ask.0300.b
+		kehillah_ask_worth_effect = { WORTH = 1 }
+		kehillah_ask_chaplain_likes_effect = { OPINION = 10 }
+	}
+
+	option = {
+		name = kehillah_ask.0300.c
+		kehillah_ask_worth_effect = { WORTH = 3 }
+	}
+	after = { trigger_event = { id = kehillah_ask.0301 days = { 270 300 } } }
+}
+
+kehillah_ask.0301 = {
+	type = character_event
+	title = kehillah_ask.0301.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_ask_worth ?= 2 } desc = kehillah_ask.0301.desc_good }
+			triggered_desc = { trigger = { var:kehillah_ask_worth ?= 3 } desc = kehillah_ask.0301.desc_accounts }
+			desc = kehillah_ask.0301.desc_fair
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ask_man animation = personality_rational }
+	lower_left_portrait = scope:kehillah_ask_child
+
+	trigger = {
+		kehillah_ask_chain_trigger = yes
+		scope:kehillah_ask_man ?= { is_alive = yes }
+		scope:kehillah_ask_child ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ask_broken_effect = yes }
+	immediate = { kehillah_ask_scene_effect = yes }
+
+	option = {
+		name = kehillah_ask.0301.a
+		trigger = { gold >= kehillah_ask_fee_value }
+		show_as_unavailable = { always = yes }
+		kehillah_ask_learned_effect = yes
+		kehillah_ask_pay_effect = { SUM = kehillah_ask_fee_value }
+		kehillah_ask_served_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0301.b
+		trigger = { custom_tooltip = { text = kehillah_ask_owes_favor_tt scope:kehillah_ask_leader = { NOT = { has_hook_of_type = { type = favor_hook target = root } } } } }
+		show_as_unavailable = { always = yes }
+		kehillah_ask_learned_effect = yes
+		kehillah_ask_owe_effect = yes
+		kehillah_ask_served_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0301.c
+		trigger = { gold >= kehillah_ask_fee_value }
+		show_as_unavailable = { always = yes }
+		kehillah_ask_learned_effect = yes
+		kehillah_ask_pay_effect = { SUM = kehillah_ask_fee_value }
+		kehillah_ask_keep_effect = yes
+		kehillah_ask_served_effect = yes
+		kehillah_ask_over_effect = yes
+	}
+
+	option = {
+		name = kehillah_ask.0301.d
+		kehillah_ask_learned_effect = yes
+		scope:kehillah_ask_leader = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+		kehillah_ask_over_effect = yes
+	}
+}

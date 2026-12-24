@@ -1,0 +1,90 @@
+﻿# =====================================================================
+# WHAT A RULER ASKS OF A COMMUNITY. Players only; no Jewish rulers, as with the board.
+# =====================================================================
+# Scope: a ruler who may ask at all.
+kehillah_ask_ruler_trigger = {
+	is_ai = no
+	is_landed = yes
+	exists = capital_province
+	NOT = { government_has_flag = government_is_kehillah }
+	NOT = { is_jewish_character_trigger = yes }
+}
+# Scope: a community's leader who lives under $RULER$.
+kehillah_ask_under_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	domicile.domicile_location.county.holder ?= {
+		OR = {
+			this = $RULER$
+			is_vassal_or_below_of = $RULER$
+		}
+	}
+}
+
+# --- The needs. Scope: the ruler; $LEADER$ the community's leader.
+kehillah_ask_loan_trigger = {
+	custom_tooltip = {
+		text = kehillah_ask_needs_gold_tt
+		kehillah_ct_short_of_gold_trigger = yes
+	}
+	custom_tooltip = {
+		text = kehillah_ask_owes_already_tt
+		NOT = { kehillah_owes_community_trigger = { TITLE = $LEADER$.primary_title } }
+	}
+	custom_tooltip = {
+		text = kehillah_ask_chest_tt
+		$LEADER$ = { has_treasury = yes treasury >= 50 }
+	}
+}
+# Scope: someone ill. $RULER$ himself, or close kin at his court.
+kehillah_ask_patient_trigger = {
+	is_alive = yes
+	has_any_disease_trigger = yes
+	OR = {
+		this = $RULER$
+		is_spouse_of = $RULER$
+		is_courtier_of = $RULER$
+	}
+}
+kehillah_ask_physician_trigger = {
+	custom_tooltip = {
+		text = kehillah_ask_needs_illness_tt
+		save_temporary_scope_as = kehillah_ask_house
+		OR = {
+			has_any_disease_trigger = yes
+			any_close_family_member = { kehillah_ask_patient_trigger = { RULER = scope:kehillah_ask_house } }
+		}
+	}
+	custom_tooltip = {
+		text = kehillah_ask_no_healer_tt
+		$LEADER$ = { any_courtier = { kehillah_ct_healer_trigger = yes } }
+	}
+}
+# Scope: a child of the ruler.
+kehillah_ask_pupil_trigger = {
+	kehillah_ct_pupil_trigger = yes
+	is_courtier_of = $RULER$
+	NOT = { knows_language = language_israelite }
+}
+kehillah_ask_teacher_trigger = {
+	kehillah_ct_errand_trigger = yes
+	learning >= 8
+}
+kehillah_ask_tutor_trigger = {
+	custom_tooltip = {
+		text = kehillah_ask_needs_child_tt
+		save_temporary_scope_as = kehillah_ask_house
+		any_child = { kehillah_ask_pupil_trigger = { RULER = scope:kehillah_ask_house } }
+	}
+	custom_tooltip = {
+		text = kehillah_ask_no_teacher_tt
+		$LEADER$ = { any_courtier = { kehillah_ask_teacher_trigger = yes } }
+	}
+}
+
+# --- The events. Scope: the ruler. The community still has a leader, and we are still waiting.
+kehillah_ask_chain_trigger = {
+	has_variable = kehillah_ask_open
+	is_landed = yes
+	scope:kehillah_ask_title.holder ?= { is_alive = yes }
+}

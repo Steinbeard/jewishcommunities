@@ -1,0 +1,122 @@
+﻿# =====================================================================
+# A RULER ASKS A COMMUNITY FOR HELP (2026-12-24, docs/implementation/2026-12-24-ruler-asks-a-community.md):
+# the other side of the contracts. Gold from its chest, a physician, or a teacher for his child, and only for a
+# need he has now. The events are kehillah_ask.
+# =====================================================================
+kehillah_ruler_ask_interaction = {
+	category = interaction_category_diplomacy
+	icon = house_head_request_interaction
+	common_interaction = yes
+	use_diplomatic_range = no
+	popup_on_receive = yes
+	desc = kehillah_ruler_ask_interaction_desc
+	notification_text = kehillah_ruler_ask_interaction_notification
+	ai_min_reply_days = 2
+	ai_max_reply_days = 5
+
+	is_shown = {
+		scope:actor = { kehillah_ask_ruler_trigger = yes }
+		scope:recipient = { kehillah_ask_under_trigger = { RULER = scope:actor } }
+	}
+
+	is_valid_showing_failures_only = {
+		scope:actor = {
+			is_imprisoned = no
+			custom_tooltip = {
+				text = kehillah_ask_one_at_a_time_tt
+				NOT = { has_variable = kehillah_ask_open }
+			}
+		}
+		scope:recipient = {
+			is_adult = yes
+			is_imprisoned = no
+			is_incapable = no
+			custom_tooltip = {
+				text = kehillah_ask_asked_lately_tt
+				primary_title = { NOT = { has_variable = kehillah_ask_wait } }
+			}
+		}
+		custom_tooltip = {
+			text = kehillah_ask_no_need_tt
+			OR = {
+				scope:actor = { kehillah_ask_loan_trigger = { LEADER = scope:recipient } }
+				scope:actor = { kehillah_ask_physician_trigger = { LEADER = scope:recipient } }
+				scope:actor = { kehillah_ask_tutor_trigger = { LEADER = scope:recipient } }
+			}
+		}
+	}
+
+	send_options_exclusive = yes
+	send_option = {
+		is_valid = { scope:actor = { kehillah_ask_loan_trigger = { LEADER = scope:recipient } } }
+		flag = kehillah_ask_loan
+		localization = kehillah_ask_option_loan
+	}
+	send_option = {
+		is_valid = { scope:actor = { kehillah_ask_physician_trigger = { LEADER = scope:recipient } } }
+		flag = kehillah_ask_physician
+		localization = kehillah_ask_option_physician
+	}
+	send_option = {
+		is_valid = { scope:actor = { kehillah_ask_tutor_trigger = { LEADER = scope:recipient } } }
+		flag = kehillah_ask_tutor
+		localization = kehillah_ask_option_tutor
+	}
+
+	ai_accept = {
+		base = 10
+		opinion_modifier = { who = scope:recipient opinion_target = scope:actor multiplier = 1 desc = AI_OPINION_REASON }
+		modifier = {
+			add = 20
+			desc = kehillah_ask_accept_warm
+			scope:actor = { kehillah_outlook_band_value >= 1 }
+		}
+		modifier = {
+			add = -20
+			desc = kehillah_ask_accept_cold
+			scope:actor = { kehillah_outlook_band_value = -1 }
+		}
+		modifier = {
+			add = -50
+			desc = kehillah_ask_accept_hostile
+			scope:actor = { kehillah_outlook_band_value <= -2 }
+		}
+		modifier = {
+			add = 30
+			desc = kehillah_ask_accept_nagid
+			scope:actor = { kehillah_ct_own_man_trigger = { LEADER = scope:recipient } }
+		}
+		modifier = {
+			add = -20
+			desc = kehillah_ask_accept_favor_owed
+			scope:recipient = { has_hook_of_type = { type = favor_hook target = scope:actor } }
+		}
+	}
+
+	on_accept = {
+		scope:recipient = { save_scope_as = kehillah_ask_leader }
+		scope:actor = {
+			if = {
+				limit = { scope:kehillah_ask_loan = yes }
+				kehillah_ask_begin_effect = { KIND = loan }
+			}
+			else_if = {
+				limit = { scope:kehillah_ask_physician = yes }
+				kehillah_ask_begin_effect = { KIND = physician }
+			}
+			else_if = {
+				limit = { scope:kehillah_ask_tutor = yes }
+				kehillah_ask_begin_effect = { KIND = tutor }
+			}
+		}
+	}
+
+	on_decline = {
+		scope:recipient.primary_title = {
+			hidden_effect = { set_variable = { name = kehillah_ask_wait value = yes years = kehillah_ask_wait_years } }
+		}
+		custom_tooltip = kehillah_ask_declined_tt
+	}
+
+	ai_will_do = { base = 0 }
+}

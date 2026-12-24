@@ -1,0 +1,260 @@
+﻿# =====================================================================
+# WHAT A RULER ASKS OF A COMMUNITY. On the ruler: var:kehillah_ask_open (what he has asked for; it runs out
+# by itself) and var:kehillah_ask_worth (0 poor, 1 fair, 2 good, 3 accounts instead of Hebrew). On the
+# community's title: var:kehillah_ask_wait. Saved scopes carry the rest from event to event.
+# =====================================================================
+
+# Scope: the ruler; scope:kehillah_ask_leader. KIND: loan, physician or tutor.
+kehillah_ask_begin_effect = {
+	scope:kehillah_ask_leader.primary_title = { save_scope_as = kehillah_ask_title }
+	hidden_effect = { set_variable = { name = kehillah_ask_open value = flag:$KIND$ years = 2 } }
+	kehillah_ask_begin_$KIND$_effect = yes
+}
+kehillah_ask_begin_loan_effect = {
+	scope:kehillah_ask_leader = { save_scope_value_as = { name = kehillah_ask_top value = kehillah_ask_loan_value } }
+	custom_tooltip = kehillah_ask_loan_tt
+	hidden_effect = { trigger_event = { id = kehillah_ask.0100 days = { 8 15 } } }
+}
+kehillah_ask_begin_physician_effect = {
+	if = {
+		limit = { has_any_disease_trigger = yes }
+		save_scope_as = kehillah_ask_patient
+	}
+	else = {
+		save_temporary_scope_as = kehillah_ask_house
+		ordered_close_family_member = {
+			limit = { kehillah_ask_patient_trigger = { RULER = scope:kehillah_ask_house } }
+			order_by = age
+			save_scope_as = kehillah_ask_patient
+		}
+	}
+	scope:kehillah_ask_leader = {
+		ordered_courtier = {
+			limit = { kehillah_ct_healer_trigger = yes }
+			order_by = kehillah_ct_healer_value
+			save_scope_as = kehillah_ask_man
+		}
+	}
+	custom_tooltip = kehillah_ask_physician_tt
+	hidden_effect = {
+		scope:kehillah_ask_man = { add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 } }
+		trigger_event = { id = kehillah_ask.0200 days = { 6 12 } }
+	}
+}
+kehillah_ask_begin_tutor_effect = {
+	save_temporary_scope_as = kehillah_ask_house
+	if = {
+		limit = { player_heir ?= { is_child_of = scope:kehillah_ask_house kehillah_ask_pupil_trigger = { RULER = scope:kehillah_ask_house } } }
+		player_heir = { save_scope_as = kehillah_ask_child }
+	}
+	else = {
+		ordered_child = {
+			limit = { kehillah_ask_pupil_trigger = { RULER = scope:kehillah_ask_house } }
+			order_by = age
+			save_scope_as = kehillah_ask_child
+		}
+	}
+	scope:kehillah_ask_leader = {
+		ordered_courtier = {
+			limit = { kehillah_ask_teacher_trigger = yes }
+			order_by = learning
+			save_scope_as = kehillah_ask_man
+		}
+	}
+	custom_tooltip = kehillah_ask_tutor_tt
+	hidden_effect = {
+		scope:kehillah_ask_man = { add_character_modifier = { modifier = kehillah_ct_away_modifier years = 2 } }
+		trigger_event = { id = kehillah_ask.0300 days = { 60 90 } }
+	}
+}
+
+# Each event begins with it. Scope: the ruler. The leader may be a new one, and so may the man who keeps
+# the ruler's faith.
+kehillah_ask_scene_effect = {
+	scope:kehillah_ask_title.holder ?= { save_scope_as = kehillah_ask_leader }
+	clear_saved_scope = kehillah_ask_chaplain
+	random_councillor = {
+		limit = { kehillah_ct_chaplain_trigger = yes }
+		save_scope_as = kehillah_ask_chaplain
+	}
+}
+# Scope: the ruler. It is over, well or badly.
+kehillah_ask_over_effect = {
+	hidden_effect = {
+		if = { limit = { has_variable = kehillah_ask_open } remove_variable = kehillah_ask_open }
+		if = { limit = { has_variable = kehillah_ask_worth } remove_variable = kehillah_ask_worth }
+		scope:kehillah_ask_title ?= { set_variable = { name = kehillah_ask_wait value = yes years = kehillah_ask_wait_years } }
+		scope:kehillah_ask_man ?= {
+			if = {
+				limit = { is_alive = yes has_character_modifier = kehillah_ct_away_modifier }
+				remove_character_modifier = kehillah_ct_away_modifier
+			}
+		}
+	}
+}
+# Someone it hung on is gone (on_trigger_fail).
+kehillah_ask_broken_effect = {
+	if = {
+		limit = { has_variable = kehillah_ask_open }
+		kehillah_ask_over_effect = yes
+		send_interface_message = {
+			type = msg_kehillah_contract_lapsed
+			title = kehillah_ask_broken_t
+			desc = kehillah_ask_broken_d
+			left_icon = scope:kehillah_ask_title.holder
+		}
+	}
+}
+
+# --- A roll by the man they sent.
+kehillah_ask_test_effect = {
+	scope:kehillah_ask_man = {
+		duel = {
+			skill = learning
+			value = $VALUE$
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = $KEY$.win
+						left_icon = scope:kehillah_ask_man
+						kehillah_ask_worth_effect = { WORTH = 2 }
+					}
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = $KEY$.lose
+						left_icon = scope:kehillah_ask_man
+						kehillah_ask_worth_effect = { WORTH = $LOSE$ }
+					}
+				}
+			}
+		}
+	}
+}
+kehillah_ask_worth_effect = {
+	custom_tooltip = kehillah_ask_worth_$WORTH$_tt
+	hidden_effect = { set_variable = { name = kehillah_ask_worth value = $WORTH$ } }
+}
+kehillah_ask_chaplain_minds_effect = {
+	scope:kehillah_ask_chaplain ?= { add_opinion = { target = root modifier = disappointed_opinion opinion = $OPINION$ } }
+}
+kehillah_ask_chaplain_likes_effect = {
+	scope:kehillah_ask_chaplain ?= { add_opinion = { target = root modifier = pleased_opinion opinion = $OPINION$ } }
+}
+
+# --- The gold.
+# TERMS: open (at interest) or free (a favor instead). The leader's own event writes the bond.
+kehillah_ask_borrow_effect = {
+	custom_tooltip = kehillah_ask_borrow_$TERMS$_tt
+	hidden_effect = {
+		save_scope_as = kehillah_ct_lord
+		save_scope_value_as = { name = kehillah_ask_terms value = flag:$TERMS$ }
+		scope:kehillah_ask_leader = { trigger_event = kehillah_ask.0101 }
+	}
+}
+# He keeps the gold and signs nothing. Every community in his realm hears of it (kehillah_ask.0102).
+kehillah_ask_take_effect = {
+	scope:kehillah_ask_leader = {
+		kehillah_pay_communal_funds_effect = { TARGET = root AMOUNT = kehillah_ask_sum_value }
+		add_opinion = { target = root modifier = angry_opinion opinion = -40 }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_ask_gift_stability }
+	}
+	custom_tooltip = kehillah_ask_others_hear_tt
+	hidden_effect = { trigger_event = kehillah_ask.0102 }
+}
+kehillah_ask_others_hear_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			NOT = { this = scope:kehillah_ask_title }
+			holder ?= { kehillah_ask_under_trigger = { RULER = root } }
+		}
+		holder = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# --- What the work left behind.
+kehillah_ask_cured_effect = {
+	if = {
+		limit = { var:kehillah_ask_worth ?= 2 }
+		scope:kehillah_ask_patient = {
+			add_character_modifier = { modifier = safe_disease_treatment_success_high_modifier years = 5 }
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_ask_worth ?= 1 }
+		scope:kehillah_ask_patient = {
+			add_character_modifier = { modifier = safe_disease_treatment_success_low_modifier years = 3 }
+		}
+	}
+}
+kehillah_ask_learned_effect = {
+	scope:kehillah_ask_child = {
+		if = {
+			limit = { root.var:kehillah_ask_worth ?= 3 }
+			add_stewardship_skill = 2
+		}
+		else = {
+			if = {
+				limit = { NOT = { knows_language = language_israelite } }
+				learn_language = language_israelite
+			}
+			if = {
+				limit = { root.var:kehillah_ask_worth ?= 2 }
+				add_learning_skill = 2
+			}
+			else = { add_learning_skill = 1 }
+		}
+	}
+}
+
+# --- The reckoning. The community remembers whom it served.
+kehillah_ask_pay_effect = {
+	kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_ask_leader AMOUNT = $SUM$ }
+	scope:kehillah_ask_leader = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+}
+kehillah_ask_owe_effect = {
+	scope:kehillah_ask_leader = {
+		add_hook = { type = favor_hook target = root }
+		add_opinion = { target = root modifier = pleased_opinion opinion = 15 }
+	}
+}
+kehillah_ask_served_effect = {
+	hidden_effect = {
+		scope:kehillah_ask_title = { kehillah_record_note_effect = { KIND = patrons WHAT = root } }
+	}
+}
+# He stays at the ruler's court for good (the move itself: kehillah_ask.0103).
+kehillah_ask_keep_effect = {
+	custom_tooltip = kehillah_ask_keep_tt
+	scope:kehillah_ask_leader = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	hidden_effect = { trigger_event = { id = kehillah_ask.0103 days = 1 } }
+}
+kehillah_ask_moves_effect = {
+	if = {
+		limit = { scope:kehillah_ask_man ?= { is_alive = yes is_ruler = no is_courtier_of = scope:kehillah_ask_title.holder } }
+		if = {
+			limit = { scope:kehillah_ask_man = { is_councillor = yes } }
+			scope:kehillah_ask_title.holder = { fire_councillor = scope:kehillah_ask_man }
+		}
+		add_courtier = scope:kehillah_ask_man
+	}
+}
+
+# Tests (events/kehillah_ruler_ask_debug_events.txt). Scope: the ruler. The greatest community under him.
+kehillah_ask_debug_leader_effect = {
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { is_adult = yes kehillah_ask_under_trigger = { RULER = root } } }
+		order_by = var:kehillah_var_greatness
+		holder = { save_scope_as = kehillah_ask_leader }
+	}
+}

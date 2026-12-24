@@ -1,0 +1,80 @@
+﻿# Console only. Play a ruler with a community in his realm.
+#   .1 the gold, .2 the physician, .3 the teacher: starts each at once, and makes the need if there is none.
+#   .4 writes to debug.log what the first community of his realm could be asked for, and its answer's parts.
+namespace = kehillah_ask_debug
+
+kehillah_ask_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ask_debug_leader_effect = yes
+		if = { limit = { gold >= minor_gold_value } remove_short_term_gold = { value = gold subtract = 10 } }
+		scope:kehillah_ask_leader ?= { add_treasury = 300 }
+		if = {
+			limit = { exists = scope:kehillah_ask_leader kehillah_ask_loan_trigger = { LEADER = scope:kehillah_ask_leader } }
+			kehillah_ask_begin_effect = { KIND = loan }
+			debug_log = "kehillah_ask_debug.1: loan begun"
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "kehillah_ask_debug.1: loan not possible" }
+	}
+}
+
+kehillah_ask_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ask_debug_leader_effect = yes
+		if = { limit = { has_any_disease_trigger = no } add_trait = ill }
+		if = {
+			limit = { exists = scope:kehillah_ask_leader kehillah_ask_physician_trigger = { LEADER = scope:kehillah_ask_leader } }
+			kehillah_ask_begin_effect = { KIND = physician }
+			debug_log = "kehillah_ask_debug.2: physician begun"
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "kehillah_ask_debug.2: physician not possible" }
+	}
+}
+
+kehillah_ask_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ask_debug_leader_effect = yes
+		if = {
+			limit = { NOT = { any_child = { kehillah_ask_pupil_trigger = { RULER = root } } } }
+			create_character = {
+				age = 10
+				gender = male
+				father = root
+				faith = root.faith
+				culture = root.culture
+				dynasty_house = root.house
+				employer = root
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ask_leader kehillah_ask_tutor_trigger = { LEADER = scope:kehillah_ask_leader } }
+			kehillah_ask_begin_effect = { KIND = tutor }
+			debug_log = "kehillah_ask_debug.3: tutor begun"
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "kehillah_ask_debug.3: tutor not possible" }
+	}
+}
+
+kehillah_ask_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_ask_debug_leader_effect = yes
+		if = { limit = { kehillah_ask_loan_trigger = { LEADER = scope:kehillah_ask_leader } } debug_log = "kehillah_ask_debug.4: loan possible" }
+		if = { limit = { kehillah_ask_physician_trigger = { LEADER = scope:kehillah_ask_leader } } debug_log = "kehillah_ask_debug.4: physician possible" }
+		if = { limit = { kehillah_ask_tutor_trigger = { LEADER = scope:kehillah_ask_leader } } debug_log = "kehillah_ask_debug.4: tutor possible" }
+		debug_log_scopes = yes
+	}
+}
