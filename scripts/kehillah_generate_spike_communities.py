@@ -8,6 +8,7 @@ docs/research/2026-11-14-sefer-haqabbalah-and-benjamin-community-spike.md and
 docs/implementation/2026-11-15-spike-roster-communities.md.
 """
 from pathlib import Path
+from kehillah_community_arms import community_arms
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -217,19 +218,7 @@ def main():
             lines.append("\t1210.1.1 = { holder = 0 }")
         lines.append("}")
         th.append("\n".join(lines) + "\n")
-        coa.append(f"""
-{t} = {{
-	pattern = "pattern_solid.dds"
-	color1 = "{coacol}"
-	colored_emblem = {{
-		texture = "ce_menorah.dds"
-		color1 = "{'white' if coacol == 'yellow' else 'yellow'}"
-		color2 = "{'white' if coacol == 'yellow' else 'yellow'}"
-		color3 = "{'white' if coacol == 'yellow' else 'yellow'}"
-		instance = {{ position = {{ 0.5 0.5 }} scale = {{ 0.72 0.72 }} }}
-	}}
-}}
-""")
+        coa.append("\n" + community_arms(t, coacol))
         cap = name[0].upper() + name[1:]
         loc.append(f' {t}:0 "Kehillah of {name}"\n {t}_adj:0 "{adj}"\n {t}_desc:0 "{desc}"\n')
         _ = cap
