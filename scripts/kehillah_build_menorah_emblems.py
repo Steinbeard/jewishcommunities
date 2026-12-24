@@ -38,18 +38,18 @@ def build(style):
         xs = (56, 80, 104, 128, 152, 176, 200)
         for x in xs:
             poly([(x-7,42),(x+7,42),(x+5,52),(x-5,52)])
-        line([(128,49),(128,196)], 17)
+        line([(128,49),(128,196)], 12)
         for rank, x in enumerate((104,80,56,152,176,200)):
             side = -1 if x < 128 else 1
             depth = abs(x-128)//24
             line(bezier((128,155),(128+side*depth*15,155),
-                        (x,132),(x,50)), 14)
+                        (x,132),(x,50)), 10)
         # Three feet remain visibly separate even at a small size.
-        line([(128,180),(101,210)], 16)
-        line([(128,180),(155,210)], 16)
-        line([(128,181),(128,211)], 16)
+        line([(128,180),(104,212)], 11)
+        line([(128,180),(152,212)], 11)
+        line([(128,181),(128,213)], 11)
         for x in (101,128,155):
-            rect(x-10,207,x+10,216)
+            rect(x-8,210,x+8,216)
     elif style == 'angular':
         # Geometric seven-branched V with a pointed triangular footing.
         xs = (44,72,100,128,156,184,212)
@@ -62,36 +62,6 @@ def build(style):
             line([(128,157),(x,157-rank*27),(x,58)], 12)
         poly([(128,175),(102,211),(154,211)])
         rect(98,212,158,217)
-    elif style == 'east':
-        # A compact lamp with splayed arms and a strong, decorated central shaft.
-        xs = (41,70,99,128,157,186,215)
-        for x in xs:
-            poly([(x-10,49),(x+10,49),(x+7,61),(x-7,61)])
-        line([(128,57),(128,191)], 17)
-        for x in (41,70,99,157,186,215):
-            side = -1 if x < 128 else 1
-            rank = abs(x-128)//29
-            line(bezier((128,158),(128+side*rank*23,156),
-                        (x,126),(x,59)), 13)
-        for y in (165,181):
-            d.ellipse(((128-12)*S,(y-6)*S,(128+12)*S,(y+6)*S),fill=BLUE)
-        poly([(119,190),(137,190),(151,209),(105,209)])
-        rect(100,209,156,217)
-    elif style == 'europe':
-        # Broad, formal silhouette with a footed, diamond-shaped central stem.
-        xs = (40,69,98,128,158,187,216)
-        for x in xs:
-            poly([(x-8,52),(x+8,52),(x+6,64),(x-6,64)])
-        line([(128,60),(128,180)], 16)
-        for x in (40,69,98,158,187,216):
-            side = -1 if x < 128 else 1
-            rank = abs(x-128)//29
-            line(bezier((128,151),(128+side*rank*23,151),
-                        (x,137),(x,60)), 13)
-        poly([(128,155),(143,170),(128,185),(113,170)])
-        rect(121,181,135,196)
-        poly([(121,195),(135,195),(151,211),(105,211)])
-        rect(98,211,158,217)
     else:
         # Wide rounded branches and a stepped, architectural pedestal.
         xs = (38,68,98,128,158,188,218)
@@ -112,5 +82,5 @@ def build(style):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ('curved','angular','temple','east','europe'):
+    for name in ('curved','angular','temple'):
         build(name)
