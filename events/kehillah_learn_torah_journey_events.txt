@@ -816,7 +816,22 @@ kehillah_learn_torah_journey.0030 = {
 	option = {
 		name = kehillah_learn_torah_journey.0030.a
 		trigger = { exists = scope:kehillah_visit_fellow_1 }
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days }
+		# 2026-12-23: with no chavruta of your own, he becomes yours for good
+		# (kehillah_study_sync_agents_effect, below in after).
+		if = {
+			limit = {
+				NOT = { exists = var:kehillah_chavruta_partner }
+				scope:kehillah_visit_fellow_1 = { NOT = { var:kehillah_chavruta_partner ?= { is_ai = no } } }
+			}
+			custom_tooltip = kehillah_learn_torah_journey.0030.lasting_tt
+			hidden_effect = { kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days } }
+		}
+		else_if = {
+			limit = { var:kehillah_chavruta_partner ?= scope:kehillah_visit_fellow_1 }
+			custom_tooltip = kehillah_learn_torah_journey.0030.own_tt
+			hidden_effect = { kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days } }
+		}
+		else = { kehillah_study_force_agent_effect = { AGENT = scope:kehillah_visit_fellow_1 SLOT = kehillah_agent_chavruta DAYS = kehillah_visit_agent_days } }
 	}
 	
 	option = {

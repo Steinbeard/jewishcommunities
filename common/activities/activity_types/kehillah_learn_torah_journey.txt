@@ -23,7 +23,8 @@
 # destinations by intent. It can't by intent, but it can by special
 # option: is_location_valid sees scope:special_option.
 #
-# Kept from both: the host travels alone (open_invite = no); the AI never
+# Kept from both: no guests are invited (open_invite = no; since 2026-12-23
+# his chavruta may ride with him, travel_entourage_selection); the AI never
 # hosts (AI students enrol through the yeshiva's own tick); a ruler with no
 # activity is snapped home, so the activity's one phase is the whole stay.
 # The book visit's one-year wait is a variable on the host
@@ -191,6 +192,27 @@ activity_kehillah_learn_torah_journey = {
 
 	ui_predicted_cost = {
 		treasury_or_gold = kehillah_yeshiva_visit_cost_value
+	}
+
+	# 2026-12-23 (Daniel: "Will they travel to the Yeshiva with you?"): on a
+	# book visit your chavruta rides along, if he lives at your court, and sits
+	# with you there. A student goes alone: his rosh pairs him.
+	travel_entourage_selection = {
+		weight = {
+			value = -1000
+			if = {
+				limit = {
+					scope:owner.var:kehillah_chavruta_partner ?= this
+					NOT = { scope:special_option ?= flag:kehillah_visit_term }
+					is_available_ai_adult = yes
+					location = scope:owner.location
+				}
+				add = 1100
+			}
+		}
+		max = 1
+		ai_max = 0
+		invite_rule_order = 1
 	}
 
 	# 2026-12-22: small moments of the stay, about one week in five.
@@ -408,12 +430,13 @@ activity_kehillah_learn_torah_journey = {
 			camera = camera_body_right
 			effect = {
 				if = {
-					limit = { scope:host.location = scope:activity.activity_location }
+					limit = {
+						scope:host.location = scope:activity.activity_location
+						scope:host = { kehillah_chavruta_beside_trigger = yes }
+					}
 					scope:host = {
-						random_relation = {
-							type = kehillah_chavruta
-							add_to_list = characters
-						}
+						kehillah_chavruta_save_beside_effect = yes
+						scope:kehillah_my_chavruta = { add_to_list = characters }
 					}
 				}
 			}

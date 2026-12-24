@@ -497,25 +497,31 @@ kehillah_yeshiva_enroll_effect = {
 	}
 	# A chavruta: another student without a study partner. (Saved scopes
 	# outlive one call -- clear the last enrolee's pick first.)
+	# 2026-12-23: the same lasting partnership as a course's (kehillah_
+	# chavruta_effects.txt). A player is never paired behind his back: his
+	# rosh offers him a partner (kehillah_learn_torah_journey.0030).
 	clear_saved_scope = kehillah_new_chavruta
-	scope:kehillah_enroll_title = {
-		random_in_list = {
-			variable = kehillah_yeshiva_students
-			limit = {
-				is_alive = yes
-				NOT = { this = scope:kehillah_new_talmid }
-				NOT = { any_relation = { type = kehillah_chavruta } }
+	if = {
+		limit = {
+			is_ai = yes
+			NOT = { exists = var:kehillah_chavruta_partner }
+		}
+		scope:kehillah_enroll_title = {
+			random_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = {
+					is_alive = yes
+					is_ai = yes
+					NOT = { this = scope:kehillah_new_talmid }
+					NOT = { exists = var:kehillah_chavruta_partner }
+				}
+				save_scope_as = kehillah_new_chavruta
 			}
-			save_scope_as = kehillah_new_chavruta
 		}
 	}
 	if = {
-		limit = {
-			exists = scope:kehillah_new_chavruta
-			NOT = { any_relation = { type = kehillah_chavruta } }
-			scope:kehillah_new_chavruta = { NOT = { any_relation = { type = kehillah_chavruta } } }
-		}
-		hidden_effect = { set_relation_kehillah_chavruta = { target = scope:kehillah_new_chavruta reason = kehillah_relation_reason_yeshiva } }
+		limit = { exists = scope:kehillah_new_chavruta }
+		hidden_effect = { kehillah_chavruta_bind_effect = { PARTNER = scope:kehillah_new_chavruta } }
 		add_to_list = kehillah_new_chavruta_pairs
 	}
 	debug_log = "kehillah_yeshiva_enroll_effect: a student enrolled"

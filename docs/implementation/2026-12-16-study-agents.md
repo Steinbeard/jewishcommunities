@@ -1,6 +1,7 @@
 # Study agents: the chavruta and the teacher as scheme agent slots
 
-**Status:** implemented 2026-12-16, source-verified and xTiger-clean, not yet live-tested.
+**Status:** implemented 2026-12-16; the partnership was reworked 2026-12-23 (last section, which
+supersedes parts of 2, 5 and 5a). Checked live except inside a running visit or term.
 Builds on the study scheme (`common/schemes/scheme_types/kehillah_study_torah_scheme.txt`), the
 chavruta partnership (2026-12-15, `kehillah_chavruta_effects.txt`) and the reading system's
 teacher lines (`scripts/kehillah_reading_depth.py`). Supersedes the 2026-12-15 chavruta offer at
@@ -290,3 +291,43 @@ already a term of the chance.
 To check in game: open the study scheme with a chavruta seated. The rows add up to the success chance,
 and his row matches his portrait. Seat a new chavruta: the row reads "Your chavruta" until the next
 monthly sync, then gives the name.
+
+## One lasting chavruta, 2026-12-23
+
+Daniel: "maybe I have two conflicting systems between scheme chavrutas and Yeshiva chavrutas?" He had.
+The study scheme kept its partner in variables, copied from the seat once a month, and ended the
+partnership whenever the seat was empty. The yeshiva kept another, the relation `kehillah_chavruta`,
+which only enrolment set. After the proposal: "Build it". This supersedes section 2 on what ends a
+partnership, and sections 5 and 5a on the 180-day return.
+
+- **One partnership.** `var:kehillah_chavruta_partner` and the relation are always set and removed
+  together, only in `kehillah_chavruta_effects.txt`. The Learning window, the Relationships tab, the
+  study chance and the yeshiva's events all name the same person.
+- **One opinion.** The relation's +30 stays; the +15 modifier is no longer given, and is taken off
+  partnerships from older saves.
+- **What ends it:** End Chavruta, another in the seat at home, death, prison, leaving the faith. Not
+  distance, not the end of a book, not an empty seat.
+- **He sits down by himself** when a course starts and when a new book opens
+  (`kehillah_chavruta_take_seat_effect`). If he cannot, `kehillah_chavruta_returning` marks him as
+  expected and the monthly sync tries again, for as long as it takes. Sent from the seat by hand, he
+  stays your chavruta and sits down again with your next book.
+- **Recorded at once.** The invitation's `on_accept` records him, and opening the Learning window syncs
+  the seat, so neither waits for the month.
+- **Visiting to read or to learn from a master:** he rides along if he is at your court
+  (`travel_entourage_selection`) and sits with you there.
+- **A term:** he stays home, and the rosh pairs you. If you have no chavruta, the student you are
+  paired with becomes yours for good; if you have one, the pairing is for the term and the Learning
+  window names both. Players are no longer paired silently at enrolment; two NPC students still are.
+- **The yeshiva's event and the visit's portrait** use the chavruta who is where you are.
+
+Checked in the open game, 2026-12-23 (Rashi of Troyes): the seat recorded on both sides; emptied by
+hand it stays empty and the partnership holds; he sits down for the next book; End Chavruta ends it and
+empties the seat; a courtier's chavruta seated as his course began, and still his after it ended. Seen:
+the Learning window, the Relationships tab, and Dan in the planner's entourage for Study Books.
+
+Not yet seen in a running visit, because it would have moved a live campaign:
+
+- [ ] A book visit: he arrives with you and sits in the Chavruta seat there.
+- [ ] A term with no chavruta: the fellow you accept becomes yours and shows on both windows.
+- [ ] A term with one at home: the Learning window names both, and he sits down again on your return.
+- [ ] An older save with a yeshiva pairing: that person becomes your chavruta.

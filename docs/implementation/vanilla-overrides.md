@@ -13,7 +13,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/activities/activity_types/hunt.txt` | 1 | `kehillah_activity_gate_overrides.py` |
 | `common/activities/activity_types/pilgrimage.txt` | 3 | `kehillah_revival_build.py` |
 | `common/activities/activity_types/university_visit.txt` | 1 | `kehillah_activity_gate_overrides.py` |
-| `common/character_interactions/00_invite_agent_to_scheme.txt` | 19 | - |
+| `common/character_interactions/00_invite_agent_to_scheme.txt` | 28 | - |
 | `common/courtier_guest_management/courtier_management.txt` | 8 | - |
 | `common/genes/06_genes_special_accessories_headgear.txt` | 45 | `kehillah_build_barbershop.py` |
 | `common/genes/07_genes_special_accessories_misc.txt` | 27 | `kehillah_build_barbershop.py` |

@@ -119,10 +119,11 @@ class StudyAgents(unittest.TestCase):
         eff = read("common/scripted_effects/kehillah_study_agent_effects.txt")
         sync = eff[eff.index("kehillah_study_sync_agents_effect = {"):eff.index("kehillah_study_add_agent_slots_effect = {")]
         self.assertIn("NOT = { has_variable = kehillah_visit_agents }", sync)
-        self.assertIn("NOT = { has_variable = kehillah_chavruta_returning }", sync)
+        # 2026-12-23: an empty seat no longer ends the partnership
+        self.assertNotIn("kehillah_chavruta_end_effect", sync)
         leave = eff[eff.index("kehillah_visit_leave_effect = {"):]
         self.assertNotIn("kehillah_chavruta_end_effect", leave)
-        self.assertIn("SLOT = kehillah_agent_chavruta DAYS = 1", leave)
+        self.assertIn("kehillah_chavruta_take_seat_effect = yes", leave)
         agents = read("common/schemes/agent_types/kehillah_study_agent_types.txt")
         self.assertIn("NOT = { is_courtier_of = scope:owner }", agents)
         self.assertIn("has_variable = kehillah_visit_host_chavruta", agents)
@@ -132,8 +133,34 @@ class StudyAgents(unittest.TestCase):
         self.assertNotIn("kehillah_study_clear_agent_slots_effect", e32)
         e30 = ev[ev.index("kehillah_learn_torah_journey.0030 = {"):ev.index("kehillah_learn_torah_journey.0031 = {")]
         self.assertIn("set_variable = kehillah_visit_host_chavruta", e30)
-        check = read("common/scripted_effects/kehillah_chavruta_effects.txt")
-        self.assertIn("NOT = { has_variable = kehillah_visit_agents }", check)
+
+    def test_one_lasting_chavruta(self):
+        """2026-12-23 (Daniel: "Build it"): the course's chavruta and the yeshiva's are one."""
+        def effect(text, name):
+            start = text.index("\n" + name + " = {")
+            return text[start:text.index("\n}", start)]
+        ch = read("common/scripted_effects/kehillah_chavruta_effects.txt").replace("\r", "")
+        bind = effect(ch, "kehillah_chavruta_bind_effect")
+        self.assertIn("set_relation_kehillah_chavruta", bind)
+        self.assertIn("kehillah_chavruta_drop_relation_effect = yes", effect(ch, "kehillah_chavruta_end_effect"))
+        self.assertIn("remove_relation_kehillah_chavruta", effect(ch, "kehillah_chavruta_forget_dead_effect"))
+        # being apart does not end it
+        self.assertNotIn("can_partner_trigger", effect(ch, "kehillah_chavruta_check_effect"))
+        # he sits down in every new book, and at the start of a course
+        self.assertIn("kehillah_chavruta_take_seat_effect = yes", effect(ch, "kehillah_study_open_course_effect"))
+        ag = read("common/scripted_effects/kehillah_study_agent_effects.txt").replace("\r", "")
+        self.assertIn("kehillah_chavruta_take_seat_effect = yes", effect(ag, "kehillah_study_add_agent_slots_effect"))
+        # on a term the rosh pairs you
+        self.assertIn("NOT = { has_variable = kehillah_visit_host_chavruta }", effect(ch, "kehillah_chavruta_take_seat_effect"))
+        # nothing else makes the relation
+        for path in (ROOT / "common").rglob("*.txt"):
+            if path.name != "kehillah_chavruta_effects.txt":
+                self.assertNotIn("set_relation_kehillah_chavruta", path.read_text(encoding="utf-8-sig"), path.name)
+        inv = read("common/character_interactions/00_invite_agent_to_scheme.txt")
+        self.assertIn("kehillah_chavruta_joined_effect = { PARTNER = scope:recipient }", inv)
+        act = read("common/activities/activity_types/kehillah_learn_torah_journey.txt")
+        self.assertIn("scope:owner.var:kehillah_chavruta_partner ?= this", act)
+        self.assertIn("NOT = { scope:special_option ?= flag:kehillah_visit_term }", act)
 
     def test_visit_keeps_the_home_book(self):
         ev = read("events/kehillah_learn_torah_journey_events.txt")

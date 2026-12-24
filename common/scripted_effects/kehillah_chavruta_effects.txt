@@ -2,10 +2,18 @@
 # var:kehillah_chavruta_partner and var:kehillah_chavruta_courses; the partner keeps the same
 # two variables pointing back. A course reads with the partner through the existing
 # var:kehillah_study_chavrusa, set when the reader picks a reading in kehillah_study_torah.0002.
+#
+# 2026-12-23 (Daniel: "maybe I have two conflicting systems between scheme chavrutas and Yeshiva
+# chavrutas?" ... "Build it"). ONE LASTING CHAVRUTA. The two variables and the relation
+# kehillah_chavruta (the Relationships tab, +30 opinion) are now one thing, always set and removed
+# together, here. It lasts until End Chavruta, another in his seat at home, death, prison, or his
+# leaving the faith; not the end of a book, and not distance. He sits down in every new course by
+# himself (kehillah_chavruta_take_seat_effect). docs/implementation/2026-12-16-study-agents.md.
 
 # Scope: the reader. Ends the partnership on both sides.
 kehillah_chavruta_end_effect = {
 	save_scope_as = kehillah_chavruta_reader
+	clear_saved_scope = kehillah_chavruta_former
 	var:kehillah_chavruta_partner ?= {
 		# 2026-12-19: a dead partner holds no variables.
 		if = {
@@ -13,6 +21,7 @@ kehillah_chavruta_end_effect = {
 			save_scope_as = kehillah_chavruta_former
 			remove_variable = kehillah_chavruta_partner
 			remove_variable = kehillah_chavruta_courses
+			remove_variable = kehillah_chavruta_returning
 			remove_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
 		}
 	}
@@ -20,13 +29,25 @@ kehillah_chavruta_end_effect = {
 		limit = { exists = scope:kehillah_chavruta_former }
 		remove_opinion = { target = scope:kehillah_chavruta_former modifier = kehillah_chavruta_opinion }
 	}
+	kehillah_chavruta_drop_relation_effect = yes
 	remove_variable = kehillah_chavruta_partner
 	remove_variable = kehillah_chavruta_courses
+	remove_variable = kehillah_chavruta_returning
 }
 
-# Scope: the reader. $PARTNER$ becomes the reader's study partner, for every course from now.
+# Scope: a character. Removes every kehillah_chavruta relation he holds.
+kehillah_chavruta_drop_relation_effect = {
+	save_scope_as = kehillah_chavruta_dropping
+	every_relation = {
+		type = kehillah_chavruta
+		save_scope_as = kehillah_chavruta_dropped
+		scope:kehillah_chavruta_dropping = { remove_relation_kehillah_chavruta = scope:kehillah_chavruta_dropped }
+	}
+}
+
+# Scope: the reader. $PARTNER$ becomes the reader's chavruta. Each ends any partnership he had.
 kehillah_chavruta_bind_effect = {
-	save_scope_as = kehillah_chavruta_reader
+	save_scope_as = kehillah_chavruta_binder
 	$PARTNER$ = { save_scope_as = kehillah_chavruta_new }
 	if = {
 		limit = {
@@ -35,33 +56,135 @@ kehillah_chavruta_bind_effect = {
 		}
 		kehillah_chavruta_end_effect = yes
 	}
+	scope:kehillah_chavruta_new = {
+		if = {
+			limit = {
+				exists = var:kehillah_chavruta_partner
+				NOT = { var:kehillah_chavruta_partner = scope:kehillah_chavruta_binder }
+			}
+			hidden_effect = { kehillah_chavruta_end_effect = yes }
+		}
+	}
+	# Relations made before 2026-12-23 may have no variables behind them.
+	hidden_effect = {
+		kehillah_chavruta_drop_relation_effect = yes
+		scope:kehillah_chavruta_new = { kehillah_chavruta_drop_relation_effect = yes }
+	}
+	save_scope_as = kehillah_chavruta_reader
 	custom_tooltip = kehillah_chavruta_bind_tt
 	hidden_effect = {
 		set_variable = { name = kehillah_chavruta_partner value = scope:kehillah_chavruta_new }
 		set_variable = { name = kehillah_chavruta_courses value = 0 }
 		remove_variable = kehillah_chavruta_asked
-	}
-	add_opinion = { target = scope:kehillah_chavruta_new modifier = kehillah_chavruta_opinion }
-	scope:kehillah_chavruta_new = {
-		hidden_effect = {
+		remove_variable = kehillah_chavruta_returning
+		scope:kehillah_chavruta_new = {
 			set_variable = { name = kehillah_chavruta_partner value = scope:kehillah_chavruta_reader }
 			set_variable = { name = kehillah_chavruta_courses value = 0 }
+			remove_variable = kehillah_chavruta_returning
 		}
-		add_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
+		set_relation_kehillah_chavruta = { target = scope:kehillah_chavruta_new reason = kehillah_relation_reason_chavruta }
 	}
 }
 
-# Scope: the reader. A partner who has died, left, or been imprisoned is no longer one.
+# Scope: the reader. $PARTNER$ has just sat down in the chavruta's seat of his course
+# (common/character_interactions/00_invite_agent_to_scheme.txt). At home that makes them
+# partners at once, not at the next monthly sync; on a visit he is here for the stay.
+kehillah_chavruta_joined_effect = {
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_visit_agents }
+			NOT = { var:kehillah_chavruta_partner ?= $PARTNER$ }
+		}
+		kehillah_chavruta_bind_effect = { PARTNER = $PARTNER$ }
+	}
+	set_variable = { name = kehillah_study_chavrusa value = $PARTNER$ }
+}
+
+# Scope: the reader. His lasting chavruta sits down in his course, if the seat is empty and he
+# may sit there. If not (he is elsewhere), var:kehillah_chavruta_returning says he is expected,
+# and the monthly sync tries again. Not on a term: there the rosh pairs you
+# (kehillah_learn_torah_journey.0030). A seat emptied by hand stays empty: nobody is expected.
+kehillah_chavruta_take_seat_effect = {
+	if = {
+		limit = {
+			exists = var:kehillah_chavruta_partner
+			var:kehillah_chavruta_partner = { is_alive = yes }
+			NOT = { has_variable = kehillah_visit_host_chavruta }
+			any_scheme = { type = kehillah_study_torah }
+		}
+		var:kehillah_chavruta_partner = { save_scope_as = kehillah_chavruta_sitting }
+		hidden_effect = {
+			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_chavruta_sitting SLOT = kehillah_agent_chavruta DAYS = 1 }
+			if = {
+				limit = {
+					any_scheme = {
+						type = kehillah_study_torah
+						any_scheme_agent_slot = {
+							is_agent_slot_type = kehillah_agent_chavruta
+							is_filled = yes
+							slot_character = scope:kehillah_chavruta_sitting
+						}
+					}
+				}
+				remove_variable = kehillah_chavruta_returning
+			}
+			else_if = {
+				limit = { NOT = { has_variable = kehillah_visit_agents } }
+				set_variable = kehillah_chavruta_returning
+			}
+		}
+	}
+}
+
+# Scope: the reader, ending his partnership by hand. The partner gets up from the course too,
+# or the next sync would find him there and begin it again.
+kehillah_chavruta_leave_seat_effect = {
+	var:kehillah_chavruta_partner ?= { save_scope_as = kehillah_chavruta_leaving }
+	if = {
+		limit = { exists = scope:kehillah_chavruta_leaving }
+		random_scheme = {
+			type = kehillah_study_torah
+			random_scheme_agent_slot = {
+				limit = {
+					is_agent_slot_type = kehillah_agent_chavruta
+					is_filled = yes
+					slot_character = scope:kehillah_chavruta_leaving
+				}
+				save_scope_as = kehillah_chavruta_left_slot
+			}
+			if = {
+				limit = { exists = scope:kehillah_chavruta_left_slot }
+				remove_agent_slot = scope:kehillah_chavruta_left_slot
+				add_agent_slot = kehillah_agent_chavruta
+			}
+		}
+		if = {
+			limit = { var:kehillah_study_chavrusa ?= scope:kehillah_chavruta_leaving }
+			remove_variable = kehillah_study_chavrusa
+		}
+	}
+}
+
+# Scope: the player whose Learning window opens: the partner it names is the one in the seat now.
+kehillah_chavruta_refresh_effect = {
+	random_scheme = {
+		type = kehillah_study_torah
+		save_scope_as = scheme
+	}
+	if = {
+		limit = { exists = scope:scheme }
+		kehillah_study_sync_agents_effect = yes
+	}
+}
+
+# Scope: the reader. A partner who has been imprisoned or left the faith is no longer one.
+# 2026-12-23: being apart does not end it.
 kehillah_chavruta_check_effect = {
 	save_scope_as = kehillah_chavruta_reader
 	if = {
 		limit = {
-			# 2026-12-16: not while you are away on a visit, nor while he is
-			# on his way back to his seat.
-			NOT = { has_variable = kehillah_visit_agents }
-			NOT = { has_variable = kehillah_chavruta_returning }
 			exists = var:kehillah_chavruta_partner
-			NOT = { var:kehillah_chavruta_partner = { kehillah_chavruta_can_partner_trigger = { READER = scope:kehillah_chavruta_reader } } }
+			NOT = { var:kehillah_chavruta_partner = { kehillah_chavruta_lasts_trigger = yes } }
 		}
 		var:kehillah_chavruta_partner = { save_scope_as = kehillah_chavruta_former }
 		if = {
@@ -80,23 +203,29 @@ kehillah_chavruta_check_effect = {
 							trigger = { scope:kehillah_chavruta_former = { is_imprisoned = yes } }
 							desc = kehillah_chavruta_ended_prison_desc
 						}
-						triggered_desc = {
-							trigger = {
-								scope:kehillah_chavruta_former = {
-									NOR = {
-										is_courtier_of = scope:kehillah_chavruta_reader
-										location = scope:kehillah_chavruta_reader.location
-									}
-								}
-							}
-							desc = kehillah_chavruta_ended_distance_desc
-						}
 						desc = kehillah_chavruta_ended_desc
 					}
 				}
 			}
 		}
 		kehillah_chavruta_end_effect = yes
+	}
+	# Partnerships made before 2026-12-23 had no relation, and an opinion of their own.
+	else_if = {
+		limit = {
+			exists = var:kehillah_chavruta_partner
+			NOT = { has_relation_kehillah_chavruta = var:kehillah_chavruta_partner }
+		}
+		hidden_effect = {
+			var:kehillah_chavruta_partner = {
+				save_scope_as = kehillah_chavruta_older
+				remove_opinion = { target = scope:kehillah_chavruta_reader modifier = kehillah_chavruta_opinion }
+				kehillah_chavruta_drop_relation_effect = yes
+			}
+			remove_opinion = { target = scope:kehillah_chavruta_older modifier = kehillah_chavruta_opinion }
+			kehillah_chavruta_drop_relation_effect = yes
+			set_relation_kehillah_chavruta = { target = scope:kehillah_chavruta_older reason = kehillah_relation_reason_chavruta }
+		}
 	}
 }
 
@@ -105,12 +234,33 @@ kehillah_chavruta_forget_dead_effect = {
 	if = {
 		limit = { var:kehillah_chavruta_partner ?= scope:kehillah_chavruta_dead }
 		remove_opinion = { target = scope:kehillah_chavruta_dead modifier = kehillah_chavruta_opinion }
+		if = {
+			limit = { has_relation_kehillah_chavruta = scope:kehillah_chavruta_dead }
+			remove_relation_kehillah_chavruta = scope:kehillah_chavruta_dead
+		}
 		remove_variable = kehillah_chavruta_partner
 		remove_variable = kehillah_chavruta_courses
+		remove_variable = kehillah_chavruta_returning
 	}
 	if = {
 		limit = { var:kehillah_study_chavrusa ?= scope:kehillah_chavruta_dead }
 		remove_variable = kehillah_study_chavrusa
+	}
+}
+
+# Scope: a reader whom kehillah_chavruta_beside_trigger passed. Saves scope:kehillah_my_chavruta.
+kehillah_chavruta_save_beside_effect = {
+	if = {
+		limit = {
+			var:kehillah_study_chavrusa ?= {
+				is_alive = yes
+				location = prev.location
+			}
+		}
+		var:kehillah_study_chavrusa = { save_scope_as = kehillah_my_chavruta }
+	}
+	else = {
+		var:kehillah_chavruta_partner ?= { save_scope_as = kehillah_my_chavruta }
 	}
 }
 
@@ -140,11 +290,11 @@ kehillah_chavruta_course_done_effect = {
 	}
 }
 
-# Scope: the reader. Every way into a new course goes through here: with no partner and
-# someone in the household to ask, kehillah_study_course.0050 comes first, then the opening
-# event kehillah_study_torah.0002.
+# Scope: the reader. Every way into a new book goes through here: his chavruta sits down
+# (2026-12-23), then the opening event kehillah_study_torah.0002.
 kehillah_study_open_course_effect = {
 	kehillah_chavruta_check_effect = yes
+	kehillah_chavruta_take_seat_effect = yes
 	save_scope_as = kehillah_chavruta_reader
 	# 2026-12-16 (Daniel): at home the chavruta is chosen in the scheme
 	# window's agent slot, so the course no longer opens with the chavruta

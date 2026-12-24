@@ -13,17 +13,18 @@
 # =====================================================================
 kehillah_study_sync_agents_effect = {
 	save_scope_as = kehillah_study_agent_reader
-	# 2026-12-16 (Daniel: "Host provides one"): back from a visit, the home
-	# partner takes his seat again once he can (kehillah_visit_leave_effect).
+	kehillah_chavruta_check_effect = yes
+	# A chavruta who could not sit down (away, or back from your visit) does
+	# so once he can (kehillah_chavruta_take_seat_effect).
 	if = {
-		limit = {
-			has_variable = kehillah_chavruta_returning
-			NOT = { has_variable = kehillah_visit_agents }
-			exists = var:kehillah_chavruta_partner
-		}
-		var:kehillah_chavruta_partner = { save_scope_as = kehillah_study_returning_partner }
-		kehillah_study_force_agent_effect = { AGENT = scope:kehillah_study_returning_partner SLOT = kehillah_agent_chavruta DAYS = 1 }
+		limit = { has_variable = kehillah_chavruta_returning }
+		kehillah_chavruta_take_seat_effect = yes
 	}
+	# Saved scopes outlive one run: the learning window runs this too.
+	clear_saved_scope = kehillah_study_agent_chavruta
+	clear_saved_scope = kehillah_study_agent_teacher
+	clear_saved_scope = kehillah_study_dead_chavruta_slot
+	clear_saved_scope = kehillah_study_dead_teacher_slot
 	scope:scheme = {
 		# 2026-12-19 (pass 13): a dead partner or teacher is taken out of
 		# his seat (a slot is emptied by removing it and adding it again).
@@ -68,15 +69,25 @@ kehillah_study_sync_agents_effect = {
 			slot_character = { if = { limit = { is_alive = yes } save_scope_as = kehillah_study_agent_teacher } }
 		}
 	}
-	# On a visit (or a term) the host's chavruta studies with you for the
-	# stay: no lasting partnership, and the one at home is kept for your
-	# return. At home, the slot is the partnership.
+	# At home, whoever sits here is your chavruta. On a visit he is here for
+	# the stay, and the one at home is kept for your return; but a student
+	# with no chavruta of his own keeps the one his rosh gave him
+	# (2026-12-23), unless that one is another player's.
 	if = {
 		limit = { exists = scope:kehillah_study_agent_chavruta }
 		if = {
 			limit = {
-				NOT = { has_variable = kehillah_visit_agents }
 				NOT = { var:kehillah_chavruta_partner ?= scope:kehillah_study_agent_chavruta }
+				OR = {
+					NOT = { has_variable = kehillah_visit_agents }
+					AND = {
+						has_variable = kehillah_visit_host_chavruta
+						NOT = { exists = var:kehillah_chavruta_partner }
+						scope:kehillah_study_agent_chavruta = {
+							NOT = { var:kehillah_chavruta_partner ?= { is_ai = no } }
+						}
+					}
+				}
 			}
 			hidden_effect = { kehillah_chavruta_bind_effect = { PARTNER = scope:kehillah_study_agent_chavruta } }
 		}
@@ -87,13 +98,36 @@ kehillah_study_sync_agents_effect = {
 		}
 	}
 	else = {
+		# An empty seat does not end it (2026-12-23). Gone where he cannot
+		# sit with you, he is expected back; sent from the seat by hand, he
+		# waits for your next book.
 		if = {
 			limit = {
 				exists = var:kehillah_chavruta_partner
 				NOT = { has_variable = kehillah_visit_agents }
-				NOT = { has_variable = kehillah_chavruta_returning }
+				NOT = { var:kehillah_chavruta_partner = { kehillah_chavruta_can_partner_trigger = { READER = scope:kehillah_study_agent_reader } } }
 			}
-			hidden_effect = { kehillah_chavruta_end_effect = yes }
+			set_variable = kehillah_chavruta_returning
+		}
+		# A yeshiva's pairing from before 2026-12-23 had only the relation.
+		else_if = {
+			limit = {
+				NOT = { exists = var:kehillah_chavruta_partner }
+				any_relation = {
+					type = kehillah_chavruta
+					kehillah_chavruta_lasts_trigger = yes
+				}
+			}
+			random_relation = {
+				type = kehillah_chavruta
+				limit = { kehillah_chavruta_lasts_trigger = yes }
+				save_scope_as = kehillah_study_older_chavruta
+			}
+			hidden_effect = { kehillah_chavruta_bind_effect = { PARTNER = scope:kehillah_study_older_chavruta } }
+			if = {
+				limit = { NOT = { has_variable = kehillah_visit_agents } }
+				set_variable = kehillah_chavruta_returning
+			}
 		}
 		remove_variable = kehillah_study_chavrusa
 	}
@@ -114,6 +148,8 @@ kehillah_study_add_agent_slots_effect = {
 		hidden_effect = {
 			add_agent_slot = kehillah_agent_chavruta
 			add_agent_slot = kehillah_agent_teacher
+			# 2026-12-23: his chavruta first, before an AI's seats are filled.
+			scheme_owner = { kehillah_chavruta_take_seat_effect = yes }
 			if = {
 				limit = { scheme_owner = { is_ai = yes } }
 				auto_assign_scheme_agents = yes
@@ -173,6 +209,7 @@ kehillah_study_clear_teacher_slot_effect = {
 # Scope: the reader. Puts $AGENT$ in his study scheme's empty $SLOT$ slot,
 # if he may sit there, held there $DAYS$ days.
 kehillah_study_force_agent_effect = {
+	clear_saved_scope = kehillah_force_$SLOT$
 	random_scheme = {
 		type = kehillah_study_torah
 		random_scheme_agent_slot = {
@@ -322,17 +359,10 @@ kehillah_visit_leave_effect = {
 			kehillah_study_clear_agent_slots_effect = yes
 		}
 		remove_variable = kehillah_study_teacher_agent
-		# The visit's chavruta leaves with it (he was never a lasting
-		# partner); the one at home sits down again (Daniel: "Host provides
-		# one"). If he cannot yet (away, not of your court), the monthly sync
-		# keeps trying while kehillah_chavruta_returning lasts.
+		# The visit's chavruta gets up; your own sits down again (Daniel:
+		# "Host provides one"), now or once he can.
 		remove_variable = kehillah_study_chavrusa
-		if = {
-			limit = { exists = var:kehillah_chavruta_partner }
-			set_variable = { name = kehillah_chavruta_returning days = 180 }
-			var:kehillah_chavruta_partner = { save_scope_as = kehillah_study_returning_partner }
-			kehillah_study_force_agent_effect = { AGENT = scope:kehillah_study_returning_partner SLOT = kehillah_agent_chavruta DAYS = 1 }
-		}
+		kehillah_chavruta_take_seat_effect = yes
 	}
 	# The book you were reading at home, where you left it
 	# (kehillah_learn_torah_journey.0008 kept it).
