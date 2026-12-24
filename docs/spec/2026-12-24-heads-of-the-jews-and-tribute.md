@@ -38,19 +38,23 @@ something to lose there.
 
 ## 2. Being known for it
 
-One line on the Greatness record while the leader holds the office, as the head of a rite has:
+**Decided for the Exilarch and the Gaonate.** Daniel, 2026-12-24, to the pillar session: "Instead of making baghdad always
+have the exilarch bonus as a static bonus, let's make it dynamic based on the ruler ACTUALLY holding the exilarchate.
+Likewise for a gaonate (replacing the head of rite bonus with a slightly stronger bonus)."
+
+- **The pillar session is building that part** and sets the amounts. This document no longer proposes any for them.
+- **Baghdad's fixed 200 goes.** Its fame then comes from who really sits there.
+
+**Still proposed: the Nagid,** in the same way. One line on the Greatness record while the leader holds the office:
 
 | Office | Greatness | The line |
 |---|---|---|
 | Nagid | 40 | "Our leader is Head of the Jews of [realm]", with the office's own name for that court |
-| Exilarch, confirmed | 80 | "The Exilarch sits here" |
-| Exilarch awaiting confirmation | 0 | His powers sleep, and so does this |
 
-- **Only the higher one counts.** An Exilarch is also Nagid in his host's realm.
+- **An Exilarch doesn't get both.** He is also Nagid in his host's realm, so only the higher one counts.
+- **Suggested:** an Exilarch still awaiting confirmation gives nothing, because his powers sleep.
 - **It goes when the office goes.** That is a fall with a name, as the record requires.
 - **No Stability.** Stability is now about the community's own life. Being dismissed still costs some, as today.
-- **Baghdad's starting line** becomes "The seat of the Exilarchs", which is true at every start. It keeps its 200,
-  because the old fame is real. The living office is counted by the line above.
 
 ## 3. The ruler asks his own man first
 
@@ -161,7 +165,8 @@ communities convert to their landed version when under direct Jewish rule. But n
 
 ## 10. Order of work
 
-1. **Small repairs:** the two Greatness lines, Baghdad's wording, the fee from the chest.
+1. **Small repairs:** the Nagid's Greatness line and the fee from the chest. (The Exilarch's and the
+   Gaonate's lines are already being built with the pillars.)
 2. **Contracts know the Nagid:** sections 3 to 5, with the warning in the offer.
 3. **Tribute on Affluence,** and as a reason to keep the Jews. Then a census, because it touches every community.
 4. **The barons' demand,** with contracts stage 4.
@@ -173,8 +178,7 @@ can say what the office is worth to him.
 
 1. **Is a caught lie the right way to lose the office?** Recommended: yes. The other way is that any work for his ruler's
    enemy risks it, which is harsher and may just teach players to refuse such work.
-2. **Should the Exilarch count for as much Greatness as the head of a rite (80)?** Recommended: yes. One leads in politics
-   and the other in learning.
+2. **Is 40 Greatness right for a Nagid?** Recommended: yes, as it was before the redesign, and below an Exilarch or a Gaon.
 3. **Should a favor be enough to found the office of Nagid?** Recommended: yes, because only a capital community can ask.
    The other way is that it only helps, like the ruler's opinion does today.
 4. **Should the tribute protect you?** Recommended: yes, a little. Otherwise the best tribute is always the lowest.
