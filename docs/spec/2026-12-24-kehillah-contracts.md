@@ -264,11 +264,17 @@ Added 2026-12-24, after building and playing. Where this and an earlier section 
 | What | Where it came from |
 |---|---|
 | **An offer says who will mind before you accept:** the lord, the chance that he hears, the opinion and the favor it costs. Only a lord the offer named can blame you | Daniel: "if helping one person will affect your relationship with your local lord or liege that should be clear as part of the contract offer before you accept" |
-| **A lord pays from his own gold.** What he lacks, he owes as a favor. The fee used to come from nowhere | Found in review |
+| **A lord pays from his own gold.** If he can't pay even half, he owes a favor for the rest; if he pays half or more, that settles it. The fee used to come from nowhere | Found in review; the half, in the second review |
 | **A Nagid's own ruler asks him for what he does,** more often, and a lie he is caught in costs the office | [Heads of the Jews, and the tribute](2026-12-24-heads-of-the-jews-and-tribute.md), sections 2 to 6 |
 | **The other direction:** a ruler you play asks a community for gold, a physician or a teacher | Daniel; [the record](../implementation/2026-12-24-ruler-asks-a-community.md) |
 | **A ruler another person plays never sends offers by himself** | Follows from the last one |
 | **An unpaid bond** is work the community sets itself, with no lord who pays | Built with stage 2 |
+| **At the ruler's own seat** more offers come: 55% a quarter, not 40% | [Heads of the Jews, and the tribute](2026-12-24-heads-of-the-jews-and-tribute.md) |
+
+**How often offers come (section 3), measured 2026-12-24.** About 1.6 a year, and 2.1 at a ruler's seat, for the community a player leads.
+None of the additions above slowed it. In a world twenty years old, 63 communities had 2 to 5 lords each who could ask and 7 to 27
+different requests open to them (17 in the middle), so nobody runs dry. Raising the chance alone tops out near 2.7 a year, because
+a lord waits five years before he asks for the same thing again.
 
 **Section 7 changes with this:** the same favor also founds or saves a Nagid's office, and since the game allows one hook between two
 people, a lord who still owes a loan can't also owe a favor. The offer then says so.

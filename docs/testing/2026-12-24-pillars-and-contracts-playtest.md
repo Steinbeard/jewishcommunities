@@ -43,12 +43,41 @@ two kinds of error in those years, both older than this work: in the rewards for
 - The petition's tooltip flooded the error log, a contract card printed a raw key, one tooltip showed its title twice,
   and the Iberian struggle's notice failed when it came from a petition.
 
+## Twenty years, and the last fixes
+
+**The world, 1066 to 1086, without a player.** 61 communities became 65; no crash. Levels from the lowest to the highest.
+
+| Date | Affluence | Stability | Greatness |
+|---|---|---|---|
+| Jan 1067 | 0 · 22 · 39 · 0 · 0 | 0 · 1 · 60 · 0 · 0 | 0 · 44 · 15 · 2 · 0 |
+| Jan 1076 | 0 · 1 · 43 · 17 · 1 | 1 · 5 · 45 · 11 · 0 | 0 · 15 · 41 · 4 · 2 |
+| Jan 1086 | 0 · 4 · 25 · 33 · 3 | 0 · 8 · 33 · 22 · 2 | 0 · 16 · 40 · 6 · 3 |
+
+- **Greatness had no brake at the top.** Jerusalem, Worms and Lucena reached the end of the scale, though only Jerusalem had a Gaon.
+  Teachers, students and followers carried them, not the new offices. Beyond 700 a point now counts for half: the same three would
+  show 875, 875 and 848. Worked out from the 1086 numbers; the twenty years were not run again with it.
+- **How often offers come:** about 1.6 a year, 2.1 at a ruler's own seat. Of 63 communities each had 2 to 5 lords who could ask, and
+  7 to 27 different requests open. Counted in 1086, then worked out with the board's own rule.
+- **A flood in the log:** wanderers looking for a place to settle asked for the town of a county that has none. Mended.
+
+**Then played at Baghdad, 867, with every fix in:**
+
+| What | Seen |
+|---|---|
+| A lord has 99 of the 100 he owes | He pays it, and that settles it |
+| He has 40 of 100 | He pays it, and owes a favor |
+| An Exilarch, also that lord's Nagid, is caught in a lie | Both go at once, he keeps the title unconfirmed, and the news says so |
+| A ruler dies with a request open | His heir is told three days later, carries no request, and the physician is home |
+| A second community says yes | Too late: it no longer counts |
+| A Nagid's ruler dies | He stays in office, and at the next quarter the new ruler confirms him |
+| Greatness beyond 700 | Sura 805 shows 753, Pumbedita 730 shows 715: Far-Famed as before |
+
 ## Not tested
 
 - After their fixes: the tooltip with its title twice, and the Iberian struggle's notice from a petition. From the start of a
   game that notice is right.
 - An Exilarch's own list in play: only its numbers were checked.
-- A community that loses its Nagid because the ruler dies.
+- The twenty years again with the brake on Greatness, and the wanderers' fix over years.
 
 **Open:** `gui/window_county_view.gui`, our copy of a vanilla window, calls two things in seven places that CK3 1.21.2 no longer has
 (`GUIDistrictItem.HasImmediatelyUpgradableBuilding`, `HOLDING_RECOMMENDED_CONSTRUCTION_HERE`). It fills the error log when a county is opened.

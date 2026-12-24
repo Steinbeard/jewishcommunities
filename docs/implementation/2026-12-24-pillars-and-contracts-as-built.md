@@ -30,7 +30,7 @@ Each card on the Domain tab shows a level, up to three reasons and one consequen
 - **Stability** below Settled means refused rulings, and families who leave. From United, losers bear fewer grudges and an
   heir settles in sooner.
 - **Greatness** has two parts. The living (learned leaders, scholars, the shelf) count while they are here, 330 at most. The record
-  counts what was done, and each further achievement of a kind counts for less.
+  counts what was done, and each further achievement of a kind counts for less. Beyond 700 every point counts for half.
 
 | Who sits here now | Greatness |
 |---|---|
@@ -46,7 +46,8 @@ Each card on the Domain tab shows a level, up to three reasons and one consequen
 - **Commercial:** a loan, rare goods, his taxes. **Scholarly:** a translation, Hebrew lessons, a post in another community.
   **Political:** a person for his court, news of another lord, news of a distant realm.
 - **The offer says who will mind,** how likely he is to hear, and what it costs.
-- **He pays from his own gold, or owes a favor.**
+- **He pays from his own gold.** If he can't pay even half, he owes a favor for the rest.
+- **How often:** about 1.6 offers a year, 2.1 at a ruler's own seat. Each waits a year.
 - **Appeals** from communities in need are separate, and come more often to a richer one.
 
 **A favor can buy** a term of the charter, a Demand dropped, his word against an accusation, refuge or men in an attack, a year before an

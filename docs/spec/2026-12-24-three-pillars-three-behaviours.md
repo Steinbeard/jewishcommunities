@@ -654,6 +654,7 @@ Added 2026-12-24, after building and playing. Where this and an earlier section 
 | The number of families stops counting | Families of scholars count a little | Their texts promise it |
 | Letters go to teachers, rite heads and followed communities | Also to a greater yeshiva nearby | A leader who never studied anywhere had nobody to ask |
 | A ruling can be overturned | It can't | No court in the game does that |
+| No limit but the end of the scale | Beyond 700 a point counts for half | After twenty years without a player three communities stood at the very top, and only one of them had a Gaon |
 
 **Stability (section 4).** Set from what the test worlds did, twice:
 
