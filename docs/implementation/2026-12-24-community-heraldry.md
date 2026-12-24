@@ -1,0 +1,11 @@
+# Community heraldry
+
+**Status: Source built 2026-12-24; testing left to Daniel at his request.** Replaces the appearance and template choices in [the 2026-10-29 arms pool](2026-10-29-community-arms-pool.md), not its one-time founding behavior.
+
+The arms are editorial designs, not assertions of historical coats of arms. Named communities now use solid, divided, quartered, chevron and chief fields. France favors blue; Iberia favors red, black and green; the eastern group favors green, black and red. Other places use a small varied palette. These are broad visual approximations, not actual sampled county colors or a claim that modern heraldry applied throughout the period. A few major communities have a different charge, including a palm for Baghdad, a gate for Jerusalem and scales for Mainz. The existing vanilla menorah remains the principal emblem. Different menorah silhouettes require additional art and are not yet supplied.
+
+The deterministic generator is `scripts/kehillah_community_arms.py`; the spike and Karaite roster generators call the same function so regeneration retains these designs. Its regional lists and special designs are deliberately editable. The generation reads existing title identifiers when regenerating the five authored arms files, so add a new title to its relevant roster first.
+
+At founding, the existing single shared effect selects a template family from the leader's current location: Francia, Iberia, Germania, Britannia, Middle East/North Africa, or a general fallback. Each family has seven fields with a light emblem against dark colors. The weighted charge list favors the menorah, with seven other existing vanilla emblems available. This is a geographic approximation, not a live extraction of the host's arms; it remains fixed after creation. No succession or recurring update rerolls a title, and generated arms already in saves retain their prior designs.
+
+Testing was left to Daniel. Suggested checks: named arms on the bookmark and title panels; new communities in France and elsewhere, including Norman and settler paths; `event kehillah_coa_debug.1` on a disposable save for repeat samples; legibility at map size; and save/reload persistence. The debug event deliberately rerolls the current title. The art uses one vanilla menorah silhouette; alternate silhouettes remain outstanding.

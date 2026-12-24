@@ -1,5 +1,6 @@
 """Generate the dated Karaite roster; see docs/implementation/2026-11-15-karaite-community-seats.md."""
 from pathlib import Path
+from kehillah_community_arms import community_arms
 
 ROOT = Path(__file__).resolve().parent.parent
 GOV = "government = kehillah_government succession_laws = { kehillah_appointment_succession_law }"
@@ -42,7 +43,7 @@ def main():
             history.append(f"\t{year}.{'9.15' if year == 1066 else '1.1'} = {{ liege = 0 holder = {cid} {GOV} }}\n\t{1100 if year == 1066 else 900 if year == 867 else 1210}.1.1 = {{ holder = 0 }}\n")
             cid += 1
         history.append("}\n\n")
-        coas.append(f'{title} = {{ pattern = "pattern_solid.dds" color1 = "blue" colored_emblem = {{ texture = "ce_menorah.dds" color1 = "yellow" color2 = "yellow" color3 = "yellow" instance = {{ position = {{ 0.5 0.5 }} scale = {{ 0.72 0.72 }} }} }} }}\n')
+        coas.append(community_arms(title))
         loc.append(f' {title}:0 "Kehillah of {place}"\n {title}_adj:0 "{place} Jewish"\n {title}_desc:0 "A Jewish community of {place}, whose traditions may change with its people."\n')
         register.append(f"\ttitle:{title} ?= {{ kehillah_register_start_community_effect = yes }}\n")
         seed.append(f"\ttitle:{title} = {{ kehillah_history_seed_authored_title_effect = yes }}\n")
