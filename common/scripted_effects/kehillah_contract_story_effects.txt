@@ -1,0 +1,400 @@
+﻿# =====================================================================
+# KEHILLAH CONTRACTS: what the chains in events/kehillah_work_events.txt do.
+# Scope is the leader unless it says otherwise; scope:kehillah_ct,
+# _lord, _person and _contact are saved.
+# =====================================================================
+
+# A roll by $WHO$ against the difficulty of the contract's rung. $KEY$.win and
+# $KEY$.lose are its two texts, $WIN$ and $LOSE$ the effects.
+kehillah_ct_test_effect = {
+	$WHO$ = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ct_difficulty_value
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = $KEY$.win
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$WIN$ = yes
+					}
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = $KEY$.lose
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$LOSE$ = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+kehillah_ct_much_better_effect = {
+	custom_tooltip = kehillah_ct_much_better_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth add = 2 } } }
+}
+kehillah_ct_better_effect = {
+	custom_tooltip = kehillah_ct_better_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth add = 1 } } }
+}
+kehillah_ct_same_effect = { custom_tooltip = kehillah_ct_same_tt }
+kehillah_ct_worse_effect = {
+	custom_tooltip = kehillah_ct_worse_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth subtract = 1 } } }
+}
+kehillah_ct_much_worse_effect = {
+	custom_tooltip = kehillah_ct_much_worse_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth subtract = 3 } } }
+}
+
+# The leader says no after all.
+kehillah_ct_give_up_effect = {
+	scope:kehillah_ct_lord = {
+		add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_ct_disappointed_opinion }
+	}
+	custom_tooltip = kehillah_ct_give_up_tt
+	hidden_effect = { scope:kehillah_ct = { invalidate_contract = yes } }
+}
+# A chain that cannot go on (someone in it died).
+kehillah_ct_chain_broken_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_ct
+			scope:kehillah_ct = { has_variable = kehillah_ct_taken NOT = { has_variable = kehillah_ct_over } }
+		}
+		scope:kehillah_ct = { invalidate_contract = yes }
+	}
+}
+
+# --- Whom we have. Saved for the event.
+kehillah_ct_pick_reckoner_effect = {
+	ordered_courtier = {
+		limit = { kehillah_ct_errand_trigger = yes }
+		order_by = stewardship
+		save_scope_as = kehillah_ct_man
+	}
+}
+kehillah_ct_pick_talker_effect = {
+	ordered_courtier = {
+		limit = { kehillah_ct_errand_trigger = yes }
+		order_by = diplomacy
+		save_scope_as = kehillah_ct_man
+	}
+}
+kehillah_ct_pick_scholar_effect = {
+	ordered_courtier = {
+		limit = { kehillah_ct_errand_trigger = yes }
+		order_by = learning
+		save_scope_as = kehillah_ct_scholar
+	}
+}
+# The best and the second best for what the lord needs.
+kehillah_ct_pick_two_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:sick } }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = kehillah_ct_healer_value
+			save_scope_as = kehillah_ct_best
+		}
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes NOT = { this = scope:kehillah_ct_best } }
+			order_by = kehillah_ct_healer_value
+			save_scope_as = kehillah_ct_second
+		}
+	}
+	else = {
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = stewardship
+			save_scope_as = kehillah_ct_best
+		}
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes NOT = { this = scope:kehillah_ct_best } }
+			order_by = stewardship
+			save_scope_as = kehillah_ct_second
+		}
+	}
+}
+kehillah_ct_pick_bidder_effect = {
+	primary_title = {
+		random_in_list = {
+			variable = kehillah_ct_neighbours
+			limit = { exists = holder holder = { is_alive = yes NOT = { this = scope:kehillah_ct_lord } } }
+			holder = { save_scope_as = kehillah_ct_bidder }
+		}
+	}
+}
+
+# --- The loan's books.
+kehillah_ct_saw_books_effect = {
+	custom_tooltip = kehillah_ct_saw_books_tt
+	hidden_effect = { set_variable = kehillah_ct_saw_books }
+}
+kehillah_ct_saw_nothing_effect = { custom_tooltip = kehillah_ct_saw_nothing_tt }
+
+# --- The people at home.
+kehillah_ct_quiet_effect = { custom_tooltip = kehillah_ct_quiet_tt }
+kehillah_ct_objector_angry_effect = {
+	scope:kehillah_ct_objector = { add_opinion = { target = root modifier = angry_opinion opinion = -15 } }
+}
+kehillah_ct_scholar_convinced_effect = {
+	scope:kehillah_ct_scholar = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	kehillah_ct_better_effect = yes
+}
+kehillah_ct_scholar_angry_effect = {
+	scope:kehillah_ct_scholar = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+	kehillah_ct_better_effect = yes
+}
+
+# --- The translation that never left: a book for the community, and a copy with
+# the crossings-out for the lord.
+kehillah_ct_keep_copy_effect = {
+	kehillah_ct_much_worse_effect = yes
+	custom_tooltip = kehillah_ct_keep_copy_tt
+	hidden_effect = {
+		create_artifact_book_effect = {
+			OWNER = root
+			CREATOR = scope:kehillah_ct_scholar
+			SET_SUBJECT = flag:no
+			SET_TOPIC = flag:no
+		}
+		scope:newly_created_artifact ?= {
+			set_artifact_description = kehillah_ct_kept_copy_desc
+			set_artifact_rarity = masterwork
+			if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:euclid } } set_artifact_name = kehillah_translation_work_euclid_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:ptolemy } } set_artifact_name = kehillah_translation_work_ptolemy_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:galen } } set_artifact_name = kehillah_translation_work_galen_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:hippocrates } } set_artifact_name = kehillah_translation_work_hippocrates_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:dioscorides } } set_artifact_name = kehillah_translation_work_dioscorides_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:khwarizmi_algebra } } set_artifact_name = kehillah_translation_work_khwarizmi_algebra_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:khwarizmi_zij } } set_artifact_name = kehillah_translation_work_khwarizmi_zij_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:kindi } } set_artifact_name = kehillah_translation_work_kindi_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:jabir } } set_artifact_name = kehillah_translation_work_jabir_artifact_name }
+			else_if = { limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:mashallah } } set_artifact_name = kehillah_translation_work_mashallah_artifact_name }
+		}
+	}
+	random_list = {
+		30 = {
+			desc = kehillah_ct_copy_noticed
+			modifier = { add = -15 intrigue >= 14 }
+			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
+		}
+		70 = { desc = kehillah_ct_copy_not_noticed }
+	}
+}
+
+# --- The pupil.
+kehillah_ct_pupil_pleased_effect = {
+	scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	kehillah_ct_better_effect = yes
+}
+kehillah_ct_pupil_won_effect = {
+	scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+	kehillah_ct_much_better_effect = yes
+}
+kehillah_ct_overheard_effect = {
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+	kehillah_ct_worse_effect = yes
+}
+# What stays with the pupil: Hebrew, a little learning for a child, and, when it
+# is the ruler himself, a better idea of us.
+kehillah_ct_pupil_learned_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct = { has_task_contract_type = kehillah_hebrew_tutor_contract }
+			scope:kehillah_ct_person ?= { is_alive = yes }
+		}
+		scope:kehillah_ct_person = {
+			if = {
+				limit = { NOT = { knows_language = language_israelite } }
+				learn_language = language_israelite
+			}
+			if = {
+				limit = { is_adult = no }
+				add_learning_skill = 1
+			}
+			else = {
+				custom_tooltip = kehillah_ct_pupil_outlook_tt
+				hidden_effect = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_pupil_outlook } }
+			}
+		}
+	}
+}
+
+# --- A person at his court. While away he does less for us
+# (kehillah_ct_away_modifier); what the community needs him for goes undone.
+kehillah_ct_send_effect = {
+	scope:$WHO$ = {
+		save_scope_as = kehillah_ct_sent
+		add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 }
+	}
+}
+kehillah_ct_return_effect = {
+	scope:kehillah_ct_sent ?= {
+		if = {
+			limit = { has_character_modifier = kehillah_ct_away_modifier }
+			remove_character_modifier = kehillah_ct_away_modifier
+		}
+	}
+}
+kehillah_ct_away_longer_effect = {
+	scope:kehillah_ct_sent = {
+		hidden_effect = { remove_character_modifier = kehillah_ct_away_modifier }
+		add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 }
+	}
+}
+# He moves to the lord's court for good, and speaks for us there.
+kehillah_ct_stays_there_effect = {
+	custom_tooltip = kehillah_ct_stays_there_tt
+	scope:kehillah_ct_sent = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+	hidden_effect = { trigger_event = { id = kehillah_work.0143 days = 1 } }
+}
+# Scope: the leader, hidden event.
+kehillah_ct_moves_to_lord_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct_sent ?= { is_alive = yes is_courtier_of = root }
+			scope:kehillah_ct_lord ?= { is_alive = yes }
+		}
+		scope:kehillah_ct_sent = {
+			if = {
+				limit = { has_character_modifier = kehillah_ct_away_modifier }
+				remove_character_modifier = kehillah_ct_away_modifier
+			}
+		}
+		scope:kehillah_ct_lord = {
+			add_courtier = scope:kehillah_ct_sent
+			kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_friend_at_court_outlook }
+		}
+	}
+}
+kehillah_ct_healed_effect = {
+	kehillah_ct_much_better_effect = yes
+	scope:kehillah_ct_person = {
+		add_character_modifier = { modifier = safe_disease_treatment_success_high_modifier years = 5 }
+		add_opinion = { target = scope:kehillah_ct_sent modifier = grateful_opinion opinion = 30 }
+	}
+}
+kehillah_ct_blamed_effect = {
+	kehillah_ct_much_worse_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
+}
+
+# --- Found out by the ruler we told on.
+kehillah_ct_found_out_effect = {
+	scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
+	if = {
+		limit = { has_hook = scope:kehillah_ct_person }
+		remove_hook = { target = scope:kehillah_ct_person }
+	}
+	custom_tooltip = kehillah_ct_found_out_tt
+	hidden_effect = {
+		scope:kehillah_ct_person = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_caught_outlook } }
+	}
+	if = {
+		limit = {
+			has_variable = kehillah_ct_used_contact
+			scope:kehillah_ct_contact ?= { is_alive = yes }
+		}
+		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
+	}
+}
+kehillah_ct_lord_learns_effect = {
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -35 } }
+	if = {
+		limit = { has_hook = scope:kehillah_ct_lord }
+		remove_hook = { target = scope:kehillah_ct_lord }
+	}
+}
+
+# --- Lending from the chest. $AMOUNT$ gold; $HOW$ open (at interest) or free;
+# $HOLD$ weak (one use of a hook while he owes), strong (a pledge: the hook
+# stays as long as the debt does) or favor (no interest, and he owes a favor
+# that outlives the debt).
+kehillah_ct_lend_effect = {
+	save_scope_value_as = { name = kehillah_ct_lent value = $AMOUNT$ }
+	save_scope_value_as = { name = kehillah_ct_purse value = gold }
+	custom_tooltip = kehillah_ct_lend_$HOLD$_tt
+	hidden_effect = {
+		save_scope_as = kehillah_lender
+		# A loan's hook would replace a favor he owes us already.
+		if = {
+			limit = { has_hook_of_type = { target = scope:kehillah_ct_lord type = favor_hook } }
+			set_variable = kehillah_ct_had_favor
+		}
+		kehillah_loan_chest_advance_effect = { AMOUNT = scope:kehillah_ct_lent }
+		scope:kehillah_ct_lord = {
+			if = {
+				limit = {
+					NOT = {
+						has_existing_loan_from_with_instrument_trigger = {
+							LENDER = scope:kehillah_lender
+							INSTRUMENT = flag:$HOW$
+						}
+					}
+				}
+				set_up_new_loan_effect = {
+					LENDER = scope:kehillah_lender
+					AMOUNT = scope:kehillah_ct_lent
+					INSTRUMENT = flag:$HOW$
+				}
+				kehillah_loan_mark_demand_date_effect = yes
+			}
+		}
+		kehillah_community_adopt_loans_effect = { DEBTOR = scope:kehillah_ct_lord }
+		kehillah_loan_chest_settle_effect = { PURSE = scope:kehillah_ct_purse DEBTOR = scope:kehillah_ct_lord }
+		kehillah_ct_hold_$HOLD$_effect = yes
+		if = {
+			limit = { has_variable = kehillah_ct_had_favor }
+			remove_variable = kehillah_ct_had_favor
+		}
+	}
+}
+kehillah_ct_hold_weak_effect = {
+	if = {
+		limit = { has_variable = kehillah_ct_had_favor }
+		kehillah_ct_hold_favor_effect = yes
+	}
+	else_if = {
+		limit = { has_hook_of_type = { target = scope:kehillah_ct_lord type = strong_loan_hook } }
+		remove_hook = { target = scope:kehillah_ct_lord type = strong_loan_hook }
+		add_hook = { target = scope:kehillah_ct_lord type = weak_loan_hook }
+	}
+}
+kehillah_ct_hold_strong_effect = {
+	if = {
+		limit = { has_hook_of_type = { target = scope:kehillah_ct_lord type = weak_loan_hook } }
+		remove_hook = { target = scope:kehillah_ct_lord type = weak_loan_hook }
+	}
+	if = {
+		limit = { can_add_hook = { target = scope:kehillah_ct_lord type = strong_loan_hook } }
+		add_hook = { target = scope:kehillah_ct_lord type = strong_loan_hook }
+	}
+}
+kehillah_ct_hold_favor_effect = {
+	if = {
+		limit = { has_hook_of_type = { target = scope:kehillah_ct_lord type = strong_loan_hook } }
+		remove_hook = { target = scope:kehillah_ct_lord type = strong_loan_hook }
+	}
+	if = {
+		limit = { has_hook_of_type = { target = scope:kehillah_ct_lord type = weak_loan_hook } }
+		remove_hook = { target = scope:kehillah_ct_lord type = weak_loan_hook }
+	}
+	if = {
+		limit = { can_add_hook = { target = scope:kehillah_ct_lord type = favor_hook } }
+		add_hook = { target = scope:kehillah_ct_lord type = favor_hook }
+	}
+}

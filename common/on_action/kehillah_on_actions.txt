@@ -1343,63 +1343,6 @@ kehillah_epidemic_pulse = {
 
 
 # ---------------------------------------------------------------------
-# TASK CONTRACT PULSE -- v8 spec (docs/spec/v8-task-contracts.md) section
-# 2. A non-Kehillah neighbor occasionally offers the community leader
-# work through CK3's real EP3 Task Contracts system (common/task_
-# contracts/kehillah_task_contracts.txt, events/kehillah_task_contract_
-# events.txt) -- routine trade/scholarship/lending, not a threat or a
-# dispute, so this is its own block, the same reasoning kehillah_
-# dispute_pulse's own header already gives for being separate from
-# kehillah_yearly_pulse: two unrelated rates that should tune
-# independently.
-#
-# 2026-11-17 (CK3 1.21): adventurers and their task contracts moved into
-# the base game, so these gates now use has_playable_adventurer_dlc_trigger
-# (feature landless_adventurer) instead of Roads to Power.
-# has_ep3_dlc_trigger IS CHECKED HERE TOO, not only inside each contract
-# type's own valid_to_create, exactly mirroring kehillah_epidemic_pulse's
-# own has_ce1_dlc_trigger gate above -- belt and suspenders, and this
-# mod's own established norm for never assuming a DLC silently.
-#
-# kehillah_has_task_contract_employer_candidate_trigger (common/
-# scripted_triggers/kehillah_scripted_triggers.txt) keeps the roll from
-# happening at all with nobody plausible to offer a contract, the same
-# way kehillah_has_dispute_candidates_trigger guards the dispute pulse.
-#
-# chance_to_happen = 40 sits between the protection layer's 30 and the
-# dispute layer's 65 -- routine cross-community trade/lending should come
-# up somewhat more than "a family dispute lands on your desk" but is not
-# the community's main event stream either. A first guess, per this
-# file's own "prototype loosely, tune by playtest" norm, not a
-# historically-derived figure.
-# ---------------------------------------------------------------------
-
-random_yearly_playable_pulse = {
-	on_actions = { kehillah_task_contract_pulse }
-}
-
-kehillah_task_contract_pulse = {
-	trigger = {
-		has_playable_adventurer_dlc_trigger = yes
-		government_has_flag = government_is_kehillah
-		is_adult = yes
-		is_imprisoned = no
-		kehillah_has_task_contract_employer_candidate_trigger = yes
-	}
-	random_events = {
-		chance_to_happen = 40
-
-		# A meaningful chance nothing comes to you even when the roll
-		# happens, same reasoning as kehillah_yearly_pulse and kehillah_
-		# dispute_pulse above.
-		100 = 0
-
-		100 = kehillah_task_contract.0001	# Router: pick employer + contract type
-	}
-}
-
-
-# ---------------------------------------------------------------------
 # MAP VIEW REFRESH (v12, 2026-09-14).
 #
 # Keeps each player's mirrored community roster (see common/

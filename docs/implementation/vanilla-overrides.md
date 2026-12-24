@@ -34,17 +34,17 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 66 | `kehillah_build_barbershop.py` |
 | `gui/hud_notification_templates.gui` | 16 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
-| `gui/window_character.gui` | 214 | - |
+| `gui/window_character.gui` | 215 | - |
 | `gui/window_county_view.gui` | 1518 | - |
 | `gui/window_decisions.gui` | 32 | - |
 | `gui/window_domicile.gui` | 492 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
 | `gui/window_faith.gui` | 46 | - |
 | `gui/window_military.gui` | 39 | - |
-| `gui/window_my_realm.gui` | 642 | - |
+| `gui/window_my_realm.gui` | 617 | - |
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (117)
+## Single definitions (118)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -65,6 +65,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/culture/cultures/kehillah_israelite_cultures_patch.txt` | `common/culture/cultures/00_israelite.txt` | `ashkenazi`, `sephardi`, `kochinim`, `bavlim`, `radhanite` | - |
 | `common/culture/name_lists/kehillah_israelite_names.txt` | `common/culture/name_lists/00_israelite.txt` | `name_list_ashkenazi`, `name_list_sephardi`, `name_list_radhanite` | - |
 | `common/culture/name_lists/kehillah_khazar_kabarism_patch.txt` | `common/culture/name_lists/00_turkic.txt` | `name_list_khazar` | - |
+| `common/customizable_localization/kehillah_contract_tier_override.txt` | `common/customizable_localization/00_task_contract_custom_loc.txt` | `GetTaskContractTierName` | - |
 | `common/customizable_localization/kehillah_council_title_override.txt` | `common/customizable_localization/00_divinity_custom_loc.txt` | `GetActualBishopTitle`, `GetActualBishopTitlePossessive` | - |
 | `common/customizable_localization/kehillah_imprison_decline_override.txt` | `common/customizable_localization/00_interactions_custom_loc.txt` | `ImprisonCharacterDeclineSummary` | - |
 | `common/decisions/dlc_decisions/tgp/zz_kehillah_treasury_withdrawal_override.txt` | `common/decisions/dlc_decisions/tgp/tgp_china_decisions.txt` | `extract_gold_from_treasury` | - |

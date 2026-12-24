@@ -1,0 +1,269 @@
+﻿# =====================================================================
+# KEHILLAH CONTRACTS, THE BOARD: who asks, and for what.
+# docs/spec/2026-12-24-kehillah-contracts.md section 4.
+# =====================================================================
+
+# Scope: a task contract. One of the board's own.
+kehillah_ct_on_board_trigger = { has_variable = kehillah_ct_board }
+# Scope: a task contract. Offered, and not yet taken up.
+kehillah_ct_open_offer_trigger = {
+	kehillah_ct_on_board_trigger = yes
+	NOT = { has_variable = kehillah_ct_taken }
+}
+# Scope: the leader.
+kehillah_ct_has_free_place_trigger = {
+	NOT = {
+		any_character_task_contract = {
+			count >= kehillah_ct_places
+			kehillah_ct_open_offer_trigger = yes
+		}
+	}
+}
+kehillah_ct_has_great_offer_trigger = {
+	any_character_task_contract = {
+		kehillah_ct_on_board_trigger = yes
+		var:kehillah_ct_rung ?= 3
+	}
+}
+# Scope: the leader. At most two in hand.
+kehillah_ct_has_free_hands_trigger = {
+	custom_tooltip = {
+		text = kehillah_ct_two_already_tt
+		NOT = {
+			any_character_task_contract = {
+				count >= kehillah_ct_accepted_max
+				kehillah_ct_on_board_trigger = yes
+				has_variable = kehillah_ct_taken
+			}
+		}
+	}
+}
+
+# Scope: a leader who can be asked at all.
+kehillah_ct_leader_trigger = {
+	has_playable_adventurer_dlc_trigger = yes
+	government_has_flag = government_is_kehillah
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	exists = primary_title
+	exists = domicile.domicile_location.county.holder
+}
+
+# Scope: a lord. He can ask a community for something: a grown, free ruler
+# who is no Jew and is not Hostile. A Hostile lord demands and does not ask.
+kehillah_ct_lord_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_landed = yes
+	is_imprisoned = no
+	is_incapable = no
+	exists = capital_province
+	NOT = { government_has_flag = government_is_kehillah }
+	NOT = { is_jewish_character_trigger = yes }
+	kehillah_outlook_band_value > -2
+}
+
+# Scope: a lord. He has not asked $LEADER$'s community for $WHAT$ within
+# five years.
+kehillah_ct_not_asked_trigger = {
+	save_temporary_scope_as = kehillah_ct_asked_who
+	$LEADER$.primary_title = {
+		NOT = {
+			is_target_in_variable_list = {
+				name = kehillah_ct_asked_$WHAT$
+				target = scope:kehillah_ct_asked_who
+			}
+		}
+	}
+}
+
+# --- The needs. Scope: a lord on the cast list. Each is true now.
+kehillah_ct_short_of_gold_trigger = {
+	OR = {
+		is_at_war = yes
+		gold < minor_gold_value
+	}
+}
+kehillah_ct_child_to_wed_trigger = {
+	any_child = {
+		is_alive = yes
+		is_betrothed = yes
+	}
+}
+kehillah_ct_sick_trigger = {
+	OR = {
+		has_any_disease_trigger = yes
+		any_close_family_member = { is_alive = yes has_any_disease_trigger = yes }
+	}
+}
+# He reads books, or his court is a great one.
+kehillah_ct_bookish_trigger = {
+	OR = {
+		learning >= 10
+		has_trait = lifestyle_mystic
+		has_trait = education_learning_3
+		has_trait = education_learning_4
+		has_trait = education_learning_5
+		highest_held_title_tier >= tier_kingdom
+	}
+}
+# Another ruler he would like to know more of. Scope: the other ruler;
+# $LORD$ the one who asks.
+kehillah_ct_rival_of_trigger = {
+	is_alive = yes
+	is_landed = yes
+	NOT = { government_has_flag = government_is_kehillah }
+	NOT = { this = $LORD$ }
+	exists = capital_province
+	OR = {
+		is_at_war_with = $LORD$
+		has_relation_rival = $LORD$
+		has_relation_nemesis = $LORD$
+		$LORD$ = { opinion = { target = prev value <= -20 } }
+	}
+}
+kehillah_ct_has_rival_trigger = {
+	save_temporary_scope_as = kehillah_ct_rival_lord
+	OR = {
+		any_war_enemy = { kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_rival_lord } }
+		any_relation = {
+			type = rival
+			kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_rival_lord }
+		}
+		any_neighboring_top_liege_realm_owner = { kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_rival_lord } }
+	}
+}
+
+# --- Each type: would this lord ask $LEADER$ for it? Scope: the lord.
+kehillah_ct_wants_loan_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = loan }
+	kehillah_ct_short_of_gold_trigger = yes
+	NOT = { kehillah_owes_community_trigger = { TITLE = $LEADER$.primary_title } }
+	$LEADER$ = { has_treasury = yes treasury >= 25 }
+}
+kehillah_ct_wants_goods_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = goods }
+	OR = {
+		is_at_war = no
+		kehillah_ct_child_to_wed_trigger = yes
+	}
+	$LEADER$ = { any_courtier = { kehillah_ct_errand_trigger = yes stewardship >= 5 } }
+}
+kehillah_ct_wants_translation_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = translation }
+	NOT = { knows_language = language_israelite }
+}
+kehillah_ct_wants_lessons_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = lessons }
+	OR = {
+		kehillah_ct_bookish_trigger = yes
+		any_child = { kehillah_ct_pupil_trigger = yes }
+	}
+}
+kehillah_ct_pupil_trigger = {
+	is_alive = yes
+	age >= 7
+	age <= 15
+	is_imprisoned = no
+}
+kehillah_ct_wants_person_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = person }
+	OR = {
+		AND = {
+			kehillah_ct_sick_trigger = yes
+			$LEADER$ = { any_courtier = { kehillah_ct_healer_trigger = yes } }
+		}
+		AND = {
+			kehillah_ct_short_of_gold_trigger = yes
+			$LEADER$ = { any_courtier = { kehillah_ct_reckoner_trigger = yes } }
+		}
+	}
+}
+kehillah_ct_wants_news_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = news }
+	kehillah_ct_has_rival_trigger = yes
+}
+
+# --- Whom we can send. Scope: one of the leader's courtiers.
+kehillah_ct_errand_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_jewish_character_trigger = yes
+	is_ruler = no
+	is_travelling = no
+	NOT = { is_spouse_of = liege }
+	NOT = { has_character_modifier = kehillah_ct_away_modifier }
+}
+kehillah_ct_healer_trigger = {
+	kehillah_ct_errand_trigger = yes
+	OR = {
+		has_trait = lifestyle_physician
+		learning >= 10
+	}
+}
+kehillah_ct_reckoner_trigger = {
+	kehillah_ct_errand_trigger = yes
+	stewardship >= 10
+}
+
+# Scope: the leader. The town is Divided or worse: someone at home objects
+# before he takes work that reads Stability.
+kehillah_ct_home_objects_trigger = {
+	NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_healthy_threshold } }
+	any_councillor = {
+		is_adult = yes
+		is_imprisoned = no
+	}
+}
+
+# Scope: the leader, in a contract's chain. The contract stands, and he who
+# asked is alive.
+kehillah_ct_chain_trigger = {
+	is_alive = yes
+	government_has_flag = government_is_kehillah
+	exists = scope:kehillah_ct
+	scope:kehillah_ct = {
+		has_variable = kehillah_ct_taken
+		has_variable = kehillah_ct_worth
+		NOT = { has_variable = kehillah_ct_over }
+	}
+	scope:kehillah_ct_lord ?= { is_alive = yes }
+}
+# Scope: the leader. Another lord near by could want what we are carrying.
+kehillah_ct_has_bidder_trigger = {
+	primary_title = {
+		any_in_list = {
+			variable = kehillah_ct_neighbours
+			exists = holder
+			holder = {
+				is_alive = yes
+				NOT = { this = scope:kehillah_ct_lord }
+			}
+		}
+	}
+}
+
+# Scope: a courtier of the lord. He could sit at the gate and count the tolls.
+kehillah_ct_toll_man_trigger = {
+	is_adult = yes
+	is_ruler = no
+	is_imprisoned = no
+	is_incapable = no
+	NOT = { is_jewish_character_trigger = yes }
+}
+# Scope: a councillor of the lord. The keeper of his faith.
+kehillah_ct_chaplain_trigger = {
+	is_adult = yes
+	is_imprisoned = no
+	has_council_position = councillor_court_chaplain
+}

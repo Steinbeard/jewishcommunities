@@ -1,0 +1,110 @@
+﻿# =====================================================================
+# KEHILLAH CONTRACTS, THE BOARD (docs/spec/2026-12-24-kehillah-contracts.md).
+# Every number of the board is here.
+# =====================================================================
+
+# Places for offers, and how many may be accepted at once.
+kehillah_ct_places = 3
+kehillah_ct_accepted_max = 2
+# Each quarter with a free place, a new offer comes with this chance.
+kehillah_ct_offer_chance = 40
+# The types of the leader's own style weigh this many times as much.
+kehillah_ct_style_weight = 3
+# A Cold lord asks, but less often than another would.
+kehillah_ct_cold_factor = 0.4
+
+# The rung a pillar opens: 1 Local, 2 Regional (from the third level:
+# Modest, Settled, Well Known), 3 Great (from the fourth: Comfortable,
+# United, Far-Famed). Scope: the leader.
+kehillah_ct_rung_prosperity_value = {
+	value = 1
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } } add = 1 }
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } } add = 1 }
+}
+kehillah_ct_rung_stability_value = {
+	value = 1
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_healthy_threshold } } add = 1 }
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_stability THRESHOLD = kehillah_band_flourishing_threshold } } add = 1 }
+}
+kehillah_ct_rung_greatness_value = {
+	value = 1
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } add = 1 }
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold } } add = 1 }
+}
+# How great a thing this lord can ask. Scope: the lord. A king or an
+# emperor asks on every rung, a duke or a count on the first two.
+kehillah_ct_lord_rung_value = {
+	value = 2
+	if = { limit = { highest_held_title_tier >= tier_kingdom } add = 1 }
+}
+# The game's own contract tier, which draws the window's stars.
+kehillah_ct_tier_value = {
+	value = 1
+	if = { limit = { scope:kehillah_ct_rung = 2 } add = 2 }
+	if = { limit = { scope:kehillah_ct_rung = 3 } add = 3 }
+}
+
+# --- Gold, by rung. scope:kehillah_ct_rung in the making of an offer,
+# the contract's own variable afterwards (scope:kehillah_ct).
+kehillah_ct_loan_local = 50
+kehillah_ct_loan_regional = 150
+kehillah_ct_loan_great = 400
+kehillah_ct_loan_sum_value = {
+	value = kehillah_ct_loan_local
+	if = { limit = { scope:kehillah_ct_rung = 2 } add = 100 }
+	if = { limit = { scope:kehillah_ct_rung = 3 } add = 350 }
+}
+kehillah_ct_pay_value = {
+	value = 20
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = 30 }
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = 100 }
+}
+kehillah_ct_pay_half_value = {
+	value = kehillah_ct_pay_value
+	multiply = 0.4
+	round = yes
+}
+kehillah_ct_cost_value = {
+	value = 8
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = 12 }
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = 32 }
+}
+kehillah_ct_small_cost_value = {
+	value = kehillah_ct_cost_value
+	multiply = 0.5
+	round = yes
+}
+kehillah_ct_sum_value = { value = scope:kehillah_ct.var:kehillah_ct_sum }
+kehillah_ct_half_sum_value = {
+	value = scope:kehillah_ct.var:kehillah_ct_sum
+	multiply = 0.5
+	round = yes
+}
+
+# --- What it takes. A contract's worth starts at 0.
+kehillah_ct_good_worth = 2
+kehillah_ct_fair_worth = 1
+
+# --- Opinions and outlook.
+kehillah_ct_lapse_opinion = -5
+kehillah_ct_pleased_opinion = 15
+kehillah_ct_disappointed_opinion = -15
+kehillah_ct_caught_outlook = -5
+kehillah_ct_pupil_outlook = 8
+# Years before the same person asks for the same thing again.
+kehillah_ct_repeat_years = 5
+
+# --- The rolls. A higher rung asks more of whoever does the work.
+kehillah_ct_difficulty_value = {
+	value = 9
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 } add = 3 }
+	if = { limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 } add = 6 }
+}
+# What the toll man puts in the purse.
+kehillah_ct_purse_gold = 15
+# Whom to send to a sickbed: a physician before a learned man. Scope: a courtier.
+kehillah_ct_healer_value = {
+	value = learning
+	if = { limit = { has_trait = lifestyle_physician } add = 10 }
+}
+kehillah_ct_friend_at_court_outlook = 5

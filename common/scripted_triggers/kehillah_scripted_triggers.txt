@@ -851,43 +851,6 @@ kehillah_has_good_bet_din_memory_trigger = {
 }
 
 
-# ---------------------------------------------------------------------
-# kehillah_has_task_contract_employer_candidate_trigger
-# Scope: a character (the Kehillah leader). v8 spec (docs/spec/
-# v8-task-contracts.md) section 2 point 1.
-#
-# Guards kehillah_task_contract_pulse (common/on_action/kehillah_on_
-# actions.txt) the same way kehillah_has_dispute_candidates_trigger
-# guards the dispute pulse -- so the yearly roll never happens at all
-# when there is nobody plausible to offer a contract. REUSES the exact
-# candidate-selection shape kehillah_extend_loan_decision already used
-# (common/decisions/kehillah_decisions.txt, pre-retirement): the
-# community's own local county holder, filtered to highest_held_title_
-# tier <= tier_county (a count-tier figure, not a foreign king) -- plus
-# the two checks that decision never needed, since every candidate it
-# ever considered was implicitly cross-community by construction, but a
-# task contract employer must be checked explicitly: NOT a fellow
-# Kehillah government, and NOT the same faith as root (the whole point
-# of this feature is cross-community work).
-#
-# kehillah_task_contract_pick_employer_effect (common/scripted_effects/
-# kehillah_scripted_effects.txt) performs the identical selection to
-# actually save scope:employer -- kept in exact lockstep with this
-# trigger deliberately, so "can we offer a contract this year" and "who
-# would we offer it to" can never disagree.
-# ---------------------------------------------------------------------
-
-kehillah_has_task_contract_employer_candidate_trigger = {
-	exists = domicile.domicile_location.county.holder
-	domicile.domicile_location.county.holder = {
-		is_alive = yes
-		highest_held_title_tier <= tier_county
-		NOT = { government_has_flag = government_is_kehillah }
-		NOT = { faith = root.faith }
-	}
-}
-
-
 # =====================================================================
 # kehillah_leadership_gender_eligible_trigger
 # Scope: a character.

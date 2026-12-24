@@ -181,6 +181,20 @@ scripted_effect kehillah_intro_accusation_4_response_effect = {
 	primary_title = { hidden_effect = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_efforts_catalyst POINTS = kehillah_crisis_acc_gates_points } } custom_tooltip = kehillah_crisis_tt_spared_moderate }
 }
 
+# He owes us a favor: his men come, without the roll (2026-12-24).
+scripted_effect kehillah_intro_accusation_5_response_effect = {
+	set_variable = { name = kehillah_accusation_route value = 1 days = 30 }
+	use_hook = scope:kehillah_accusing_host
+	send_interface_toast = {
+		type = event_toast_text_and_effect_good
+		title = kehillah_toast_success
+		desc = kehillah_accusation_outcome_protected_desc
+		left_icon = root
+		kehillah_accusation_defused_effect = yes
+		primary_title = { hidden_effect = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_shield_catalyst POINTS = kehillah_crisis_acc_protected_points } } custom_tooltip = kehillah_crisis_tt_spared_large }
+	}
+}
+
 namespace = kehillah_accusation
 
 kehillah_accusation.0001 = {
@@ -349,6 +363,17 @@ kehillah_accusation.0001 = {
 		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:accusation_1 } }
 	}
 
+	# He owes us a favor.
+	option = {
+		name = kehillah_accusation.0001.e
+		trigger = { has_usable_hook = scope:kehillah_accusing_host }
+		ai_chance = {
+			base = 80
+		}
+		show_as_tooltip = { kehillah_intro_accusation_5_response_effect = yes }
+		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:accusation_5 } }
+	}
+
 	# Pay for the lord's men: better odds, and he learns that the Jews pay.
 	option = {
 		name = kehillah_accusation.0001.b
@@ -409,6 +434,7 @@ kehillah_accusation.0001 = {
 			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:accusation_2 } kehillah_intro_accusation_2_response_effect = yes }
 			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:accusation_3 } kehillah_intro_accusation_3_response_effect = yes }
 			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:accusation_4 } kehillah_intro_accusation_4_response_effect = yes }
+			if = { limit = { var:kehillah_crisis_intro_choice ?= flag:accusation_5 } kehillah_intro_accusation_5_response_effect = yes }
 
 		}
 		remove_variable = kehillah_crisis_intro_accepted

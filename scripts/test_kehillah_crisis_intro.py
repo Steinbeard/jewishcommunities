@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 OPENINGS = [
     ("granada", "kehillah_granada.0018", 3),
-    ("accusation", "kehillah_accusation.0001", 4),
+    ("accusation", "kehillah_accusation.0001", 5),
     ("talmud_trial", "kehillah_talmud_trial.0001", 4),
     ("decree", "kehillah_decree.0001", 6),
     ("mob", "kehillah_mob.0004", 1),

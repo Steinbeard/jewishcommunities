@@ -1,0 +1,838 @@
+﻿# =====================================================================
+# KEHILLAH CONTRACTS, THE BOARD (docs/spec/2026-12-24-kehillah-contracts.md).
+# Lords post work on the map. The leader's style decides which kind comes
+# most, the community's pillars how great the work and the asker are.
+#
+# On the contract: kehillah_ct_board, _rung (1 Local, 2 Regional, 3 Great),
+# _why (the need, a flag; the texts read it), _open (runs out after a year),
+# _taken, _worth (how well he is served), and the people of the story:
+# _person (the pupil, the other ruler, the bride), _contact (the head of the
+# community that could help), _sum (the loan).
+# On the community's title: kehillah_ct_neighbours (up to two titles near by,
+# whoever holds them), kehillah_ct_far_title, and kehillah_ct_asked_<type>
+# (who asked, for five years).
+# Players only. Quarterly: common/on_action/kehillah_contract_on_actions.txt.
+# =====================================================================
+
+# Scope: the leader. Who may ask: his overlord, the county's lord, two
+# neighbours, and a great ruler from far off where a pillar is high enough.
+# Gathers them in the list kehillah_ct_cast.
+kehillah_ct_gather_cast_effect = {
+	save_scope_as = kehillah_ct_leader
+	domicile.domicile_location.county.holder = {
+		top_liege = { save_scope_as = kehillah_ct_overlord }
+		save_scope_as = kehillah_ct_county_lord
+	}
+	kehillah_ct_choose_neighbours_effect = yes
+	scope:kehillah_ct_overlord = {
+		if = { limit = { kehillah_ct_lord_trigger = yes } add_to_list = kehillah_ct_cast }
+	}
+	scope:kehillah_ct_county_lord = {
+		if = { limit = { kehillah_ct_lord_trigger = yes } add_to_list = kehillah_ct_cast }
+	}
+	primary_title = {
+		every_in_list = {
+			variable = kehillah_ct_neighbours
+			limit = { exists = holder }
+			holder = {
+				if = { limit = { kehillah_ct_lord_trigger = yes } add_to_list = kehillah_ct_cast }
+			}
+		}
+		if = {
+			limit = {
+				exists = var:kehillah_ct_far_title.holder
+				var:kehillah_ct_far_title.holder = { kehillah_ct_lord_trigger = yes }
+			}
+			var:kehillah_ct_far_title.holder = {
+				save_scope_as = kehillah_ct_far_lord
+				add_to_list = kehillah_ct_cast
+			}
+		}
+	}
+}
+
+# Scope: the leader. Two lords near by, kept as titles so that an heir takes
+# his father's place. A title nobody holds, or held by the overlord or the
+# county's lord, is replaced.
+kehillah_ct_choose_neighbours_effect = {
+	primary_title = {
+		save_scope_as = kehillah_ct_seat
+		every_in_list = {
+			variable = kehillah_ct_neighbours
+			limit = {
+				OR = {
+					NOT = { exists = holder }
+					holder ?= scope:kehillah_ct_overlord
+					holder ?= scope:kehillah_ct_county_lord
+				}
+			}
+			save_scope_as = kehillah_ct_stale
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_stale }
+			remove_list_variable = { name = kehillah_ct_neighbours target = scope:kehillah_ct_stale }
+		}
+	}
+	kehillah_ct_choose_one_neighbour_effect = yes
+	kehillah_ct_choose_one_neighbour_effect = yes
+	kehillah_ct_choose_far_ruler_effect = yes
+}
+kehillah_ct_choose_one_neighbour_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct_seat = {
+				NOT = { any_in_list = { variable = kehillah_ct_neighbours count >= 2 exists = holder } }
+			}
+		}
+		domicile.domicile_location.county = {
+			random_neighboring_county = {
+				limit = {
+					exists = holder
+					holder = {
+						NOT = { this = scope:kehillah_ct_overlord }
+						NOT = { this = scope:kehillah_ct_county_lord }
+						NOT = { government_has_flag = government_is_kehillah }
+						NOT = { is_jewish_character_trigger = yes }
+						primary_title = { save_temporary_scope_as = kehillah_ct_near_title }
+						scope:kehillah_ct_seat = {
+							NOT = {
+								is_target_in_variable_list = {
+									name = kehillah_ct_neighbours
+									target = scope:kehillah_ct_near_title
+								}
+							}
+						}
+					}
+				}
+				weight = {
+					base = 10
+					modifier = { add = 20 holder = { highest_held_title_tier >= tier_duchy } }
+					modifier = { add = 10 NOT = { holder.top_liege = scope:kehillah_ct_overlord } }
+				}
+				holder.primary_title = { save_scope_as = kehillah_ct_new_neighbour }
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_ct_new_neighbour
+				scope:kehillah_ct_seat = {
+					NOT = {
+						is_target_in_variable_list = {
+							name = kehillah_ct_neighbours
+							target = scope:kehillah_ct_new_neighbour
+						}
+					}
+				}
+			}
+			scope:kehillah_ct_seat = {
+				add_to_variable_list = { name = kehillah_ct_neighbours target = scope:kehillah_ct_new_neighbour }
+			}
+		}
+	}
+}
+# One great ruler from far away, and only once a pillar stands at its fourth
+# level. The strongest king or emperor in reach who is not the overlord.
+kehillah_ct_choose_far_ruler_effect = {
+	if = {
+		limit = {
+			OR = {
+				kehillah_ct_rung_prosperity_value >= 3
+				kehillah_ct_rung_stability_value >= 3
+				kehillah_ct_rung_greatness_value >= 3
+			}
+			scope:kehillah_ct_seat = {
+				OR = {
+					NOT = { exists = var:kehillah_ct_far_title.holder }
+					var:kehillah_ct_far_title.holder ?= scope:kehillah_ct_overlord
+				}
+			}
+		}
+		ordered_independent_ruler = {
+			limit = {
+				highest_held_title_tier >= tier_kingdom
+				NOT = { this = scope:kehillah_ct_overlord }
+				kehillah_ct_lord_trigger = yes
+				in_diplomatic_range = scope:kehillah_ct_leader
+			}
+			order_by = max_military_strength
+			max = 1
+			check_range_bounds = no
+			primary_title = {
+				save_scope_as = kehillah_ct_far_pick
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_far_pick }
+			scope:kehillah_ct_seat = {
+				set_variable = { name = kehillah_ct_far_title value = scope:kehillah_ct_far_pick }
+			}
+		}
+	}
+}
+
+# --- The board's quarter. Scope: the leader (a player).
+kehillah_ct_board_pulse_effect = {
+	if = {
+		limit = { kehillah_ct_has_free_place_trigger = yes }
+		# The first comes without waiting for luck, so the board is seen.
+		if = {
+			limit = { primary_title = { NOT = { has_variable = kehillah_ct_opened } } }
+			kehillah_ct_make_offer_effect = yes
+		}
+		else = {
+			random = {
+				chance = kehillah_ct_offer_chance
+				kehillah_ct_make_offer_effect = yes
+			}
+		}
+	}
+}
+
+# Scope: the leader. One new offer, if anybody has a need. The type first (the
+# style's own weigh three times), then who asks, then how great a thing.
+kehillah_ct_make_offer_effect = {
+	kehillah_ct_gather_cast_effect = yes
+	random_list = {
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_loan_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_commercial_trigger = yes }
+			}
+			kehillah_ct_offer_loan_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_goods_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_commercial_trigger = yes }
+			}
+			kehillah_ct_offer_goods_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_translation_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+			}
+			kehillah_ct_offer_translation_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_lessons_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+			}
+			kehillah_ct_offer_lessons_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_person_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_political_trigger = yes }
+			}
+			kehillah_ct_offer_person_effect = yes
+		}
+		10 = {
+			trigger = {
+				any_in_list = {
+					list = kehillah_ct_cast
+					kehillah_ct_wants_news_trigger = { LEADER = scope:kehillah_ct_leader }
+				}
+			}
+			modifier = {
+				factor = kehillah_ct_style_weight
+				primary_title = { kehillah_leadership_is_political_trigger = yes }
+			}
+			kehillah_ct_offer_news_effect = yes
+		}
+	}
+}
+
+# Scope: the leader; scope:kehillah_ct_lord. $PILLAR$ sets the highest rung,
+# the lord's own rank caps it, and only one Great offer hangs at a time. A
+# great ruler from far off comes with great things only.
+kehillah_ct_choose_rung_effect = {
+	# Tests set the rung on the leader (events/kehillah_work_debug_events.txt).
+	if = {
+		limit = { has_variable = kehillah_ct_debug_rung }
+		save_scope_value_as = { name = kehillah_ct_rung value = var:kehillah_ct_debug_rung }
+	}
+	else = { kehillah_ct_draw_rung_effect = { PILLAR = $PILLAR$ } }
+}
+kehillah_ct_draw_rung_effect = {
+	save_scope_value_as = {
+		name = kehillah_ct_top_rung
+		value = {
+			value = kehillah_ct_rung_$PILLAR$_value
+			max = scope:kehillah_ct_lord.kehillah_ct_lord_rung_value
+		}
+	}
+	save_scope_value_as = { name = kehillah_ct_rung value = 1 }
+	random_list = {
+		30 = {}
+		50 = {
+			trigger = { scope:kehillah_ct_top_rung >= 2 }
+			save_scope_value_as = { name = kehillah_ct_rung value = 2 }
+		}
+		60 = {
+			trigger = {
+				scope:kehillah_ct_top_rung >= 3
+				kehillah_ct_has_great_offer_trigger = no
+			}
+			save_scope_value_as = { name = kehillah_ct_rung value = 3 }
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_ct_far_lord
+			scope:kehillah_ct_lord = scope:kehillah_ct_far_lord
+			kehillah_ct_has_great_offer_trigger = no
+			scope:kehillah_ct_top_rung >= 3
+		}
+		save_scope_value_as = { name = kehillah_ct_rung value = 3 }
+	}
+}
+
+# Scope: the leader; scope:kehillah_ct_lord, _rung and _why saved. Posts the
+# offer at the lord's seat and tells the player.
+kehillah_ct_post_offer_effect = {
+	create_task_contract = {
+		task_contract_type = $TYPE$
+		task_contract_tier = kehillah_ct_tier_value
+		location = scope:kehillah_ct_lord.capital_province
+		task_contract_employer = scope:kehillah_ct_lord
+		save_scope_as = kehillah_ct
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_ct_board value = yes }
+			set_variable = { name = kehillah_ct_open value = yes years = 1 }
+			set_variable = { name = kehillah_ct_rung value = scope:kehillah_ct_rung }
+			set_variable = { name = kehillah_ct_why value = scope:kehillah_ct_why }
+			if = {
+				limit = { exists = scope:kehillah_ct_person }
+				set_variable = { name = kehillah_ct_person value = scope:kehillah_ct_person }
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_contact }
+				set_variable = { name = kehillah_ct_contact value = scope:kehillah_ct_contact }
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_book }
+				set_variable = { name = kehillah_ct_book value = scope:kehillah_ct_book }
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_sum }
+				set_variable = { name = kehillah_ct_sum value = scope:kehillah_ct_sum }
+			}
+		}
+		primary_title = {
+			set_variable = { name = kehillah_ct_opened value = yes }
+			add_to_variable_list = {
+				name = kehillah_ct_asked_$WHAT$
+				target = scope:kehillah_ct_lord
+				years = 5
+			}
+		}
+		send_interface_message = {
+			type = msg_kehillah_contract_offer
+			title = kehillah_ct_offer_message_title
+			desc = kehillah_ct_offer_message_desc
+			left_icon = scope:kehillah_ct_lord
+		}
+	}
+}
+
+# --- Loan. Scope: the leader; the cast gathered.
+kehillah_ct_offer_loan_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_loan_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+		}
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_loan_from_effect = yes
+}
+
+# --- Goods. Scope: the leader; the cast gathered.
+kehillah_ct_offer_goods_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_goods_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+		}
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_goods_from_effect = yes
+}
+
+# --- Translation. Scope: the leader; the cast gathered.
+kehillah_ct_offer_translation_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_translation_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+		}
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_translation_from_effect = yes
+}
+
+# --- Lessons. Scope: the leader; the cast gathered.
+kehillah_ct_offer_lessons_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_lessons_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+		}
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_lessons_from_effect = yes
+}
+
+# --- Person. Scope: the leader; the cast gathered.
+kehillah_ct_offer_person_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_person_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+		}
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_person_from_effect = yes
+}
+
+# --- News. Scope: the leader; the cast gathered.
+kehillah_ct_offer_news_effect = {
+	random_in_list = {
+		list = kehillah_ct_cast
+		limit = { kehillah_ct_wants_news_trigger = { LEADER = scope:kehillah_ct_leader } }
+		weight = {
+			base = 10
+			modifier = { factor = kehillah_ct_cold_factor kehillah_outlook_band_value = -1 }
+		}
+		save_scope_as = kehillah_ct_lord
+	}
+	kehillah_ct_offer_news_from_effect = yes
+}
+
+# The offers themselves. Scope: the leader; scope:kehillah_ct_lord.
+kehillah_ct_offer_loan_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = prosperity }
+	# He asks for no more than the chest could reach within the year.
+	while = {
+		limit = {
+			scope:kehillah_ct_rung > 1
+			treasury < { value = kehillah_ct_loan_sum_value multiply = 0.5 }
+		}
+		save_scope_value_as = { name = kehillah_ct_rung value = { value = scope:kehillah_ct_rung subtract = 1 } }
+	}
+	save_scope_value_as = { name = kehillah_ct_sum value = kehillah_ct_loan_sum_value }
+	if = {
+		limit = { scope:kehillah_ct_rung = 3 }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:crown }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_lord = { is_at_war = yes } }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:war }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_ct_why value = flag:empty }
+	}
+	kehillah_ct_post_offer_effect = { TYPE = kehillah_loan_contract WHAT = loan }
+}
+kehillah_ct_offer_goods_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = prosperity }
+	if = {
+		limit = { scope:kehillah_ct_rung = 3 }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:balsam }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct_rung = 2
+			scope:kehillah_ct_lord = { kehillah_ct_child_to_wed_trigger = yes }
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:wedding }
+		scope:kehillah_ct_lord = {
+			random_child = {
+				limit = { is_alive = yes is_betrothed = yes }
+				save_scope_as = kehillah_ct_person
+			}
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_rung = 2 }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:hall }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_ct_why value = flag:table }
+	}
+	kehillah_ct_post_offer_effect = { TYPE = kehillah_exotic_goods_contract WHAT = goods }
+}
+kehillah_ct_offer_translation_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+	kehillah_ct_find_contact_effect = yes
+	if = {
+		limit = {
+			scope:kehillah_ct_rung >= 2
+			scope:kehillah_ct_lord = { kehillah_ct_bookish_trigger = no }
+		}
+		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
+	}
+	# A letter only we can read, and the man it names.
+	if = {
+		limit = {
+			scope:kehillah_ct_rung = 1
+			scope:kehillah_ct_lord = { any_courtier = { kehillah_ct_toll_man_trigger = yes } }
+		}
+		scope:kehillah_ct_lord = {
+			random_courtier = {
+				limit = { kehillah_ct_toll_man_trigger = yes }
+				save_scope_as = kehillah_ct_person
+			}
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:letter }
+	}
+	else = {
+		scope:kehillah_ct_lord = {
+			if = {
+				limit = { any_councillor = { kehillah_ct_chaplain_trigger = yes } }
+				random_councillor = {
+					limit = { kehillah_ct_chaplain_trigger = yes }
+					save_scope_as = kehillah_ct_chaplain
+				}
+			}
+		}
+		random_list = {
+			50 = {
+				# Arabic learning, for a court that reads neither it nor Greek.
+				trigger = {
+					scope:kehillah_ct_lord = {
+						NOT = { faith.religion = religion:islam_religion }
+						NOT = { culture = { has_cultural_pillar = heritage_byzantine } }
+					}
+				}
+				save_scope_value_as = { name = kehillah_ct_why value = flag:science }
+				random_list = {
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:euclid } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:ptolemy } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:galen } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:hippocrates } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:dioscorides } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:khwarizmi_algebra } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:khwarizmi_zij } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:kindi } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:jabir } }
+					10 = { save_scope_value_as = { name = kehillah_ct_book value = flag:mashallah } }
+				}
+			}
+			50 = {
+				trigger = { exists = scope:kehillah_ct_chaplain }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:scripture }
+				scope:kehillah_ct_chaplain = { save_scope_as = kehillah_ct_person }
+			}
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_ct_why
+			exists = scope:kehillah_ct_contact
+		}
+		kehillah_ct_post_offer_effect = { TYPE = kehillah_translation_contract WHAT = translation }
+	}
+}
+kehillah_ct_offer_lessons_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+	if = {
+		limit = {
+			scope:kehillah_ct_rung = 3
+			scope:kehillah_ct_lord.primary_heir ?= { kehillah_ct_pupil_trigger = yes }
+		}
+		scope:kehillah_ct_lord.primary_heir = { save_scope_as = kehillah_ct_person }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:heir }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct_rung >= 2
+			scope:kehillah_ct_lord = { any_child = { kehillah_ct_pupil_trigger = yes } }
+		}
+		save_scope_value_as = { name = kehillah_ct_rung value = 2 }
+		scope:kehillah_ct_lord = {
+			random_child = {
+				limit = { kehillah_ct_pupil_trigger = yes }
+				save_scope_as = kehillah_ct_person
+			}
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:child }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_lord = { kehillah_ct_bookish_trigger = yes } }
+		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
+		scope:kehillah_ct_lord = { save_scope_as = kehillah_ct_person }
+		save_scope_value_as = { name = kehillah_ct_why value = flag:self }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_ct_rung value = 1 }
+		scope:kehillah_ct_lord = {
+			random_child = {
+				limit = { kehillah_ct_pupil_trigger = yes }
+				save_scope_as = kehillah_ct_person
+			}
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:child }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_person }
+		kehillah_ct_post_offer_effect = { TYPE = kehillah_hebrew_tutor_contract WHAT = lessons }
+	}
+}
+kehillah_ct_offer_person_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = stability }
+	if = {
+		limit = {
+			scope:kehillah_ct_lord = { kehillah_ct_sick_trigger = yes }
+			any_courtier = { kehillah_ct_healer_trigger = yes }
+		}
+		if = {
+			limit = { scope:kehillah_ct_rung = 3 }
+			save_scope_value_as = { name = kehillah_ct_rung value = 2 }
+		}
+		if = {
+			limit = { scope:kehillah_ct_lord = { has_any_disease_trigger = yes } }
+			scope:kehillah_ct_lord = { save_scope_as = kehillah_ct_person }
+		}
+		else = {
+			scope:kehillah_ct_lord = {
+				random_close_family_member = {
+					limit = { is_alive = yes has_any_disease_trigger = yes }
+					save_scope_as = kehillah_ct_person
+				}
+			}
+		}
+		save_scope_value_as = { name = kehillah_ct_why value = flag:sick }
+	}
+	else = {
+		if = {
+			limit = { scope:kehillah_ct_rung = 1 }
+			save_scope_value_as = { name = kehillah_ct_why value = flag:count }
+		}
+		else = {
+			save_scope_value_as = { name = kehillah_ct_why value = flag:treasurer }
+		}
+	}
+	if = {
+		limit = {
+			OR = {
+				NOT = { scope:kehillah_ct_why = flag:sick }
+				exists = scope:kehillah_ct_person
+			}
+		}
+		kehillah_ct_post_offer_effect = { TYPE = kehillah_person_contract WHAT = person }
+	}
+}
+kehillah_ct_offer_news_from_effect = {
+	kehillah_ct_choose_rung_effect = { PILLAR = stability }
+	scope:kehillah_ct_lord = {
+		if = {
+			limit = { any_war_enemy = { kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_lord } } }
+			random_war_enemy = {
+				limit = { kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_lord } }
+				save_scope_as = kehillah_ct_person
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:war }
+		}
+		else_if = {
+			limit = {
+				any_relation = {
+					type = rival
+					kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_lord }
+				}
+			}
+			random_relation = {
+				type = rival
+				limit = { kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_lord } }
+				save_scope_as = kehillah_ct_person
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:rival }
+		}
+		else = {
+			random_neighboring_top_liege_realm_owner = {
+				limit = { kehillah_ct_rival_of_trigger = { LORD = scope:kehillah_ct_lord } }
+				save_scope_as = kehillah_ct_person
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:border }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_person }
+		# A community that lives under the other ruler.
+		random_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				NOT = { this = scope:kehillah_ct_leader }
+				domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_ct_person.top_liege
+			}
+			save_scope_as = kehillah_ct_contact
+		}
+		kehillah_ct_post_offer_effect = { TYPE = kehillah_news_contract WHAT = news }
+	}
+}
+# Scope: the leader. The head of another community within reach, the nearest
+# first: whose letter it is, or who may own a copy.
+kehillah_ct_find_contact_effect = {
+	ordered_ruler = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			NOT = { this = scope:kehillah_ct_leader }
+			is_adult = yes
+			exists = domicile.domicile_location
+		}
+		order_by = {
+			value = 0
+			subtract = {
+				value = "domicile.domicile_location.squared_distance(scope:kehillah_ct_leader.domicile.domicile_location)"
+				divide = 1000
+			}
+		}
+		max = 1
+		check_range_bounds = no
+		save_scope_as = kehillah_ct_contact
+	}
+}
+
+# --- Taking one up. Scope: the contract, on_accepted.
+kehillah_ct_begin_effect = {
+	save_scope_as = kehillah_ct
+	set_variable = { name = kehillah_ct_taken value = yes }
+	set_variable = { name = kehillah_ct_worth value = 0 }
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+	var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+	task_contract_taker = {
+		play_sound_effect = "event:/DLC/EP3/SFX/UI/Contracts/ep3_ui_contracts_accept_contract"
+		hidden_effect = { trigger_event = { id = $EVENT$ days = 4 } }
+	}
+}
+# The same, for work that reads Stability: where the community is Divided or
+# worse, someone at home objects first.
+kehillah_ct_begin_or_object_effect = {
+	save_scope_as = kehillah_ct
+	if = {
+		limit = { task_contract_taker = { kehillah_ct_home_objects_trigger = yes } }
+		kehillah_ct_begin_effect = { EVENT = kehillah_work.0001 }
+	}
+	else = { kehillah_ct_begin_effect = { EVENT = $EVENT$ } }
+}
+
+# --- An offer or a contract ends without being finished. Scope: the
+# contract, on_invalidated. An offer that ran out its year costs a little of
+# his opinion; one that ends because he died or fell costs nothing.
+kehillah_ct_ended_effect = {
+	save_scope_as = kehillah_ct
+	set_variable = kehillah_ct_over
+	if = {
+		limit = { NOT = { has_variable = kehillah_ct_taken } }
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_ct_open }
+				has_variable = kehillah_ct_board
+				task_contract_employer ?= { is_alive = yes }
+				exists = task_contract_taker
+			}
+			task_contract_employer = { save_scope_as = kehillah_ct_lord }
+			task_contract_taker = {
+				send_interface_message = {
+					type = msg_kehillah_contract_lapsed
+					title = kehillah_ct_lapsed_title
+					desc = kehillah_ct_lapsed_desc
+					left_icon = scope:kehillah_ct_lord
+					reverse_add_opinion = {
+						target = scope:kehillah_ct_lord
+						modifier = disappointed_opinion
+						opinion = kehillah_ct_lapse_opinion
+					}
+				}
+			}
+		}
+	}
+	else = {
+		task_contract_taker ?= { custom_tooltip = kehillah_task_contract_fell_through_tt }
+	}
+}
+
+# --- The rewards. Scope: the contract.
+kehillah_ct_reward_paid_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	task_contract_taker = {
+		add_treasury = kehillah_ct_pay_value
+		reverse_add_opinion = {
+			target = scope:kehillah_ct_lord
+			modifier = pleased_opinion
+			opinion = kehillah_ct_pleased_opinion
+		}
+	}
+}
+kehillah_ct_reward_favor_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	task_contract_taker = {
+		if = {
+			limit = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord } }
+			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+		}
+	}
+}
+kehillah_ct_reward_half_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_taker = { add_treasury = kehillah_ct_pay_half_value }
+}
+kehillah_ct_reward_failed_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	task_contract_taker = {
+		reverse_add_opinion = {
+			target = scope:kehillah_ct_lord
+			modifier = disappointed_opinion
+			opinion = kehillah_ct_disappointed_opinion
+		}
+	}
+}

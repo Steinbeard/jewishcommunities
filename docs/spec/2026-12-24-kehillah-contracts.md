@@ -1,6 +1,7 @@
-**Status:** PROPOSAL, 2026-12-24, at Daniel's request ("merge everything into one contract proposal"); nothing
-new here is built. Facts about the build were read from source on 2026-12-23 and 24, and are not live-tested
-unless a log is linked. Numbers are first guesses.
+**Status:** APPROVED by Daniel 2026-12-24 ("please build all steps"), with the recommended answers to section 11.
+**Stage 1a is built** ([what is built](../implementation/2026-12-24-kehillah-contracts-stage-1a.md)); the later stages are
+not yet. Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
+game before stage 1a.
 **Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
 said himself is in section 6; the rest is what the sessions propose.
 
