@@ -1,6 +1,7 @@
 **Status:** PROPOSAL, 2026-12-23, at Daniel's request; nothing here is built or approved. **Revised the same
 day** on Daniel's idea: the requests are contracts, and they come from the overlord and from local lords. The
 first version said that nothing in the mod gives a hold on a lord. That was wrong; a loan does (section 1).
+**Revised 2026-12-24** on Daniel's idea: a request is a contract pin on the map, not a letter event.
 Builds on [v36](v36-host-relationship-levers-and-crises.md) (levers and demands),
 [v8](v8-task-contracts.md) (contracts), the
 [favor contracts prototype](2026-12-21-favour-contracts-proposal.md) and Daniel's ideas in
@@ -32,8 +33,8 @@ debt, and there is always more than one use for that.
 
 ## 2. The loop
 
-1. **A lord sends a letter.** He needs something, for a reason that is true of him now.
-2. **You accept, refuse or put it off.** An accepted request is a contract.
+1. **A contract appears on the map, at a lord's seat.** He needs something, for a reason that is true of him now.
+2. **You open it, and accept it or let it lapse.**
 3. **News arrives** that changes the picture, and you choose again.
 4. **He settles up.** Take payment now, or let him owe you.
 5. **You spend the favor**, or lose it: it lapses after ten years, and ends when he dies.
@@ -79,9 +80,15 @@ Speyer.
 **Rules**
 - **Pace:** one request open at a time, from any of them. After a year's wait, a 20% chance each quarter if some
   need is true. That is about four in ten years. It replaces the present yearly offer for players.
-- **Notice:** the Contracts tab and the Patrons list show only for adventurers. So a request comes as a letter,
-  with a top-bar reminder if you put it off. Vanilla's banner on the main screen shows accepted contracts.
-- **Refusing** costs a little of his opinion, never a term of the charter.
+- **Notice:** the offer is a pin at the lord's seat, as an adventurer's contracts are. The mod's offers already get
+  one (seen in game, [2026-12-21 log](../testing/2026-12-21-fix-pass-live-log.md)). Clicking it opens vanilla's
+  contract window, with his portrait and the terms. Because offers are rare, a message and a top-bar alert announce
+  each one. An accepted contract seems to lose its pin, and vanilla's banner on the main screen takes over. The
+  Contracts tab and the Patrons list still show only for adventurers.
+- **Place:** the pin stands at the lord's capital. Today's yearly offers put theirs on the community's own county,
+  which hides who is asking. Accepting needs no journey.
+- **Letting it lapse** costs a little of his opinion, never a term of the charter. The window has no Refuse button,
+  so its text says how long he will wait.
 - **Demands stay events.** A contract is something you can turn down. A Hostile lord demands and does not ask.
   A Cold one sometimes asks, and that is the way back.
 - **Everyone is a real character** at one of the two courts. If nobody fits, he does not ask.
@@ -140,6 +147,7 @@ Two smaller risks:
 favor at least once, and can say what he was saving it for.
 
 **To check in the game first**
+- A pin at the capital of an overlord far away can be found from the message or the alert.
 - A loan to a lord shows its hook on him, and that hook pushes a charter petition through.
 - Which counties border Worms, and so which two neighbors it gets.
 - A second favor from a lord while one is held. Vanilla should allow only one, so that choice must say so.
