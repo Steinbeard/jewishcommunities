@@ -2,7 +2,9 @@
 **Stages 1a and 1b are built** ([the lords' board](../implementation/2026-12-24-kehillah-contracts-stage-1a.md),
 [the appeals](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md)), and stage 3 with
 [steps 2 and 3 of the redesign](../implementation/2026-12-24-three-pillars-step-3.md); stage 2 is built too
-([the record](../implementation/2026-12-24-kehillah-contracts-stage-2.md)); only stage 4 is not yet. Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
+([the record](../implementation/2026-12-24-kehillah-contracts-stage-2.md)); only stage 4 is not yet. **What was added after this text was written is in [section 12](#12-added-after-this-was-written),
+and that section wins over the older ones.** The whole system on one page:
+[as built](../implementation/2026-12-24-pillars-and-contracts-as-built.md). Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
 game before stage 1a.
 **Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
 said himself is in section 6; the rest is what the sessions propose.
@@ -254,3 +256,19 @@ reason, holds a favor at least once, and can say what he was saving it for.
 3. **Do the rungs in section 6 look right?** They are a first draft of your idea.
 4. **Which comes first?** Recommended: step 1 of the pillar redesign, then stage 1a here. It moves the threats that
    make favors matter, so both can be balanced against the same Danger.
+
+## 12. Added after this was written
+
+Added 2026-12-24, after building and playing. Where this and an earlier section disagree, this is right.
+
+| What | Where it came from |
+|---|---|
+| **An offer says who will mind before you accept:** the lord, the chance that he hears, the opinion and the favor it costs. Only a lord the offer named can blame you | Daniel: "if helping one person will affect your relationship with your local lord or liege that should be clear as part of the contract offer before you accept" |
+| **A lord pays from his own gold.** What he lacks, he owes as a favor. The fee used to come from nowhere | Found in review |
+| **A Nagid's own ruler asks him for what he does,** more often, and a lie he is caught in costs the office | [Heads of the Jews, and the tribute](2026-12-24-heads-of-the-jews-and-tribute.md), sections 2 to 6 |
+| **The other direction:** a ruler you play asks a community for gold, a physician or a teacher | Daniel; [the record](../implementation/2026-12-24-ruler-asks-a-community.md) |
+| **A ruler another person plays never sends offers by himself** | Follows from the last one |
+| **An unpaid bond** is work the community sets itself, with no lord who pays | Built with stage 2 |
+
+**Section 7 changes with this:** the same favor also founds or saves a Nagid's office, and since the game allows one hook between two
+people, a lord who still owes a loan can't also owe a favor. The offer then says so.

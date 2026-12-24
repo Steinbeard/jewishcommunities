@@ -1,7 +1,9 @@
 **Status:** STEP 1 BUILT 2026-12-24 (section 4); the giving rules of section 5.3 BUILT the same day
 with [the appeals](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md); the rest of STEP 2 BUILT too
 ([the record](../implementation/2026-12-24-three-pillars-step-2.md)); STEP 3 BUILT the same day ([the record](../implementation/2026-12-24-three-pillars-step-3.md)).
-Only the informers of section 4.11 are left for later.
+Only the informers of section 4.11 are left for later. **What changed after this text was written is in
+[section 9](#9-what-changed-after-this-was-written), and that section wins over the older ones.** The whole system on one
+page: [as built](../implementation/2026-12-24-pillars-and-contracts-as-built.md).
 Written up and revised at Daniel's request that day; the revision changed what each pillar is for (section 2),
 refused rulings and new leaders (4.9, 4.10), Affluence and giving (5), Greatness (6) and added contracts (7).
 What step 1 really does, and where it departs from this text: [the record](../implementation/2026-12-24-three-pillars-step-1.md);
@@ -637,3 +639,33 @@ step 1 moves more threats into it.
    for him?
 5. **The communal tax** (5.2). Recommended: leave it out, now that families pay through collections.
 6. **The order** (section 7). Recommended: pillars step 1, then the first contracts.
+
+## 9. What changed after this was written
+
+Added 2026-12-24, after building and playing. Where this and an earlier section disagree, this is right.
+
+**Greatness (section 6)**
+
+| Earlier text | Now | Why |
+|---|---|---|
+| Five kinds of achievement | Also: accusations and trials withstood, work done for rulers, communities we founded, a yeshiva, and great teachers who lived and died here | Built with step 3; the teachers were Daniel's idea |
+| Nothing about offices | Who sits here **now** counts: an Exilarch 200, a Gaon 100, the head of a rite 80, a Nagid 40. A Gaon replaces the rite head's line, and an Exilarch the Nagid's | Daniel: "let's make it dynamic based on the ruler ACTUALLY holding the exilarchate. Likewise for a gaonate". The Nagid's 40 is the [draft](2026-12-24-heads-of-the-jews-and-tribute.md)'s recommendation |
+| "It never fades" | True of achievements. An office's line goes the day the office does | The same |
+| The number of families stops counting | Families of scholars count a little | Their texts promise it |
+| Letters go to teachers, rite heads and followed communities | Also to a greater yeshiva nearby | A leader who never studied anywhere had nobody to ask |
+| A ruling can be overturned | It can't | No court in the game does that |
+
+**Stability (section 4).** Set from what the test worlds did, twice:
+
+| Earlier text | Now |
+|---|---|
+| Footing 250 | 170 |
+| Court authority up to +200, cases down to −200 | Three points for each point of standing above 40, four off for each case waiting |
+| Care, a gathering place and the council at their old size | 1.4 times as much; a filled council seat is 21, not 18 |
+| Every tier of the Synagogue and the Hekdesh adds about the same | The later tiers add less, because in twenty years every community builds them |
+| – | Good years use up the cushion that bad ones filled |
+
+**Affluence (section 5).** Trade beyond 250 counts for 0.6. Events change what the trades earn, not the chest.
+
+**Still open:** when a pillar is low, its card can show three good reasons and not what is missing (Sura in 867: "Struggling" above
+three green arrows).
