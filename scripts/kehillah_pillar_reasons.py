@@ -73,6 +73,7 @@ INPUTS = {
         ('exilarch', 'The Exilarch sits here', None),
         ('gaonate', 'A Gaon sits here', None),
         ('nagid', "[ROOT.Title.Custom('KehillahRecordNagid')]", None),
+        ('sanhedrin', 'All Israel kept a ruling that went out from here', None),
     ],
 }
 # Values that are not simply kehillah_in_<pillar>_<input>_value.

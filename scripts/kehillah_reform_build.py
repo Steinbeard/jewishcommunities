@@ -289,11 +289,14 @@ kehillah_reform_queue_from_machloket_effect = {
         remove_variable = kehillah_reform_drop_1
         remove_variable = kehillah_reform_drop_2
         remove_variable = kehillah_reform_drop_3
-        rite = {
+        # The Sanhedrin may have taken up another rite's question.
+        rite = { save_scope_as = kehillah_reform_rite }
+        involved_activity = { if = { limit = { has_variable = kehillah_mo_rite } var:kehillah_mo_rite = { save_scope_as = kehillah_reform_rite } } }
+        scope:kehillah_reform_rite = {
             ordered_rite_tenet = {
                 limit = {
                     save_temporary_scope_as = kehillah_reform_drop_candidate
-                    root.rite = { kehillah_reform_pair_valid_trigger = { NEW = root.var:kehillah_reform_topic DROP = scope:kehillah_reform_drop_candidate } }
+                    scope:kehillah_reform_rite = { kehillah_reform_pair_valid_trigger = { NEW = root.var:kehillah_reform_topic DROP = scope:kehillah_reform_drop_candidate } }
                 }
                 order_by = 0
                 max = 3
@@ -312,7 +315,7 @@ kehillah_reform_queue_from_machloket_effect = {
         options += f'''
     option = {{
         name = kehillah_reform.drop_{i}
-        trigger = {{ exists = var:kehillah_reform_drop_{i} rite = {{ pam_rite_is_at_core_tenet_cap_trigger = yes }} }}
+        trigger = {{ exists = var:kehillah_reform_drop_{i} scope:kehillah_reform_rite = {{ pam_rite_is_at_core_tenet_cap_trigger = yes }} }}
         set_variable = {{ name = kehillah_reform_replacement value = var:kehillah_reform_drop_{i} }}
         kehillah_reform_put_motion_effect = yes
         ai_chance = {{ base = 10 }}
@@ -321,7 +324,7 @@ kehillah_reform_queue_from_machloket_effect = {
     options += r'''
     option = {
         name = kehillah_reform.no_drop
-        trigger = { rite = { NOT = { pam_rite_is_at_core_tenet_cap_trigger = yes } rite_can_choose_tenet = root.var:kehillah_reform_topic } }
+        trigger = { scope:kehillah_reform_rite = { NOT = { pam_rite_is_at_core_tenet_cap_trigger = yes } rite_can_choose_tenet = root.var:kehillah_reform_topic } }
         kehillah_reform_put_motion_effect = yes
         ai_chance = { base = 50 }
     }

@@ -653,13 +653,14 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
 [The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 
-**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILDING. Stages 1 to 4 BUILT, NOT live-tested.**
+**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILDING. Stages 1 to 5 BUILT, NOT live-tested.**
 The Synod and the Sanhedrin's session are activities of their own, with visible sides, two debates and matters that wait. A rite can receive a book into its canon.
 A Gaon who heads his rite rules for it alone, at the Kallah or the Assembly, and each community follows or refuses. The Assembly can be held in exile.
+A ruling of the Sanhedrin goes to every rite, and each keeps it or refuses it. A rite that refuses can come round, or split. When all keep one ruling, the Nasi has reached the last goal.
 [The build note](docs/implementation/2026-12-24-synods-and-the-sanhedrin.md), [the spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
-- **Play** the twenty-seven checks in the build note, and run its probes. The AI handover has never been seen to finish.
-- **Left:** 5 the court and the rites, 6 the road to the Sanhedrin.
-- **Daniel:** the ten choices in the spec's section 13, and five more in the build note.
+- **Play** the thirty-seven checks in the build note, and run its probes. The AI handover has never been seen to finish.
+- **Left:** 6 the road to the Sanhedrin.
+- **Daniel:** the ten choices in the spec's section 13, and seven more in the build note.
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
 - A Due at the Gate and The Count of the Households gave way to the contract board (2026-12-24).

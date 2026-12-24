@@ -13,6 +13,7 @@ kehillah_motion_begin_effect = {
 		if = { limit = { has_variable = kehillah_mo_drop } remove_variable = kehillah_mo_drop }
 		if = { limit = { has_variable = kehillah_mo_controversy } remove_variable = kehillah_mo_controversy }
 		if = { limit = { has_variable = kehillah_mo_bringer } remove_variable = kehillah_mo_bringer }
+		if = { limit = { has_variable = kehillah_mo_rite } remove_variable = kehillah_mo_rite }
 	}
 	if = { limit = { has_variable = kehillah_mo_pick_bringer } remove_variable = kehillah_mo_pick_bringer }
 }
@@ -22,7 +23,14 @@ kehillah_motion_begin_effect = {
 kehillah_motion_put_effect = {
 	involved_activity = {
 		set_variable = { name = kehillah_mo_by value = prev }
-		set_variable = { name = kehillah_mo_rite value = prev.rite }
+		if = {
+			limit = { NOT = { has_variable = kehillah_mo_rite } }
+			set_variable = { name = kehillah_mo_rite value = prev.rite }
+		}
+		if = {
+			limit = { has_activity_type = activity_kehillah_sanhedrin }
+			set_variable = { name = kehillah_mo_court value = yes }
+		}
 		if = {
 			limit = { NOT = { has_variable = kehillah_mo_controversy } }
 			set_variable = { name = kehillah_mo_controversy value = 0 }
@@ -74,6 +82,11 @@ kehillah_motion_save_subject_effect = {
 		clear_saved_scope = kehillah_mo_old_doctrine
 		clear_saved_scope = kehillah_mo_person
 		clear_saved_scope = kehillah_mo_work
+		clear_saved_scope = kehillah_mo_court
+		if = {
+			limit = { scope:kehillah_motion = { has_variable = kehillah_mo_court } }
+			save_scope_value_as = { name = kehillah_mo_court value = yes }
+		}
 		if = {
 			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:belief }
 			save_scope_value_as = { name = kehillah_mo_what value = scope:kehillah_motion.var:kehillah_mo_action }
@@ -477,6 +490,10 @@ kehillah_sitting_rule_effect = {
 		limit = { scope:kehillah_mo_outcome = flag:passed }
 		save_scope_value_as = { name = kehillah_mo_applied value = no }
 		if = {
+			limit = { kehillah_hc_by_rite_trigger = yes }
+			kehillah_hc_rule_effect = yes
+		}
+		else_if = {
 			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:ban }
 			kehillah_motion_apply_ban_effect = yes
 		}
@@ -494,17 +511,25 @@ kehillah_sitting_rule_effect = {
 			kehillah_sitting_cost_of_change_effect = yes
 			kehillah_sitting_sore_losers_effect = yes
 		}
-		rite = { kehillah_matter_settle_effect = yes }
+		kehillah_sitting_settle_effect = yes
 	}
 	else_if = {
 		limit = { scope:kehillah_mo_outcome = flag:failed }
-		rite = { kehillah_matter_settle_effect = yes }
+		kehillah_sitting_settle_effect = yes
 		if = {
 			limit = { exists = scope:kehillah_mo_person }
 			scope:kehillah_mo_person = { set_variable = { name = kehillah_ban_refused value = yes years = kehillah_matter_years } }
 		}
 	}
 	debug_log = "KEHILLAH_SITTING: ruled"
+}
+# The question is answered. The Sanhedrin answers it for every rite.
+kehillah_sitting_settle_effect = {
+	if = {
+		limit = { scope:activity = { has_activity_type = activity_kehillah_sanhedrin } }
+		faith = { every_faith_rite = { kehillah_matter_settle_effect = yes } }
+	}
+	else = { rite = { kehillah_matter_settle_effect = yes } }
 }
 kehillah_sitting_rest_effect = {
 	if = {

@@ -1,0 +1,290 @@
+﻿# =====================================================================
+# THE COURT AND THE RITES (docs/spec/2026-12-24-synods-gaonic-rulings-and-
+# the-sanhedrin.md, section 10). The College votes; then each rite keeps
+# the ruling or refuses it, and it changes only the rites that keep it.
+# Permitting or forbidding a tenet binds the whole faith and is not asked.
+#
+# While the College sits, the motion (kehillah_motion_triggers.txt) is on
+# the activity. Once it has ruled, the motion is on the court's own title:
+# scope:kehillah_hc_court (kehillah_hc_save_court_effect). Beside it, there:
+#   kehillah_hc_open       a ruling stands, until the next one
+#   kehillah_hc_years      for how long
+#   kehillah_hc_accepted   list: the rites that keep it
+#   kehillah_hc_resisted   list: the rites that refuse it
+#   kehillah_hc_asked      list: rites whose head is a player, until he answers
+#   kehillah_hc_told       every rite keeps it, and that has been told
+# The first three lists are on the activity too, while it debates: what the
+# rites would say.
+# On the Nasi: kehillah_hc_seen, a list: the rites whose questions he has
+# looked at. On a player who heads a rite: kehillah_hc_answer.
+# On a College seat's title: kehillah_sanhedrin_from_afar, its holder was
+# seated from beyond the court's reach.
+# =====================================================================
+
+# Scope: a rite. It has a head, and he is saved as scope:kehillah_hc_judge.
+kehillah_hc_has_head_trigger = {
+	trigger_if = {
+		limit = { rite_has_doctrine = kehillah_geonic_leadership }
+		kehillah_has_appointed_rite_head_trigger = yes
+		var:kehillah_rite_head_seat.holder = { save_temporary_scope_as = kehillah_hc_judge }
+	}
+	trigger_else_if = {
+		limit = { kehillah_has_managed_rite_leadership_trigger = yes }
+		kehillah_has_personal_rite_head_trigger = yes
+		var:kehillah_rite_head_person = { save_temporary_scope_as = kehillah_hc_judge }
+	}
+	trigger_else = {
+		exists = head_of_rite
+		head_of_rite = { save_temporary_scope_as = kehillah_hc_judge }
+	}
+}
+# Scope: a rite; needs scope:kehillah_hc_nasi. A player answers for it.
+kehillah_hc_player_judges_trigger = {
+	kehillah_hc_has_head_trigger = yes
+	scope:kehillah_hc_judge = {
+		is_ai = no
+		NOT = { this = scope:kehillah_hc_nasi }
+	}
+}
+# Scope: a rite. Some community keeps it.
+kehillah_hc_peopled_rite_trigger = {
+	save_temporary_scope_as = kehillah_hc_peopled
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		holder ?= { rite ?= scope:kehillah_hc_peopled }
+	}
+}
+
+# Any scope, at a sitting. Is this a question that each rite answers for itself?
+kehillah_hc_by_rite_trigger = {
+	exists = scope:activity
+	exists = scope:kehillah_motion
+	scope:activity = { has_activity_type = activity_kehillah_sanhedrin }
+	OR = {
+		NOT = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:belief }
+		scope:kehillah_motion.var:kehillah_mo_action ?= flag:core
+	}
+}
+# Scope: a rite; needs scope:kehillah_motion. The ruling would change
+# something here. A ban is a question for the rite of the man it falls on.
+kehillah_hc_asked_rite_trigger = {
+	kehillah_hc_peopled_rite_trigger = yes
+	trigger_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:ban }
+		save_temporary_scope_as = kehillah_hc_ban_rite
+		scope:kehillah_motion.var:kehillah_mo_subject ?= {
+			is_alive = yes
+			rite ?= scope:kehillah_hc_ban_rite
+			NOT = { kehillah_cherem_in_full_trigger = yes }
+		}
+	}
+	trigger_else = { kehillah_motion_rite_can_take_trigger = yes }
+}
+# Scope: a rite; needs scope:kehillah_motion. It does already what was ruled.
+kehillah_hc_keeps_trigger = {
+	trigger_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:belief }
+		rite_has_tenet = scope:kehillah_motion.var:kehillah_mo_subject
+	}
+	trigger_else_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:practice }
+		rite_has_doctrine = scope:kehillah_motion.var:kehillah_mo_subject
+	}
+	trigger_else_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_action ?= flag:receive }
+		is_target_in_variable_list = { name = kehillah_canon_received target = scope:kehillah_motion.var:kehillah_mo_subject }
+	}
+	trigger_else_if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_action ?= flag:withdraw }
+		NOT = { is_target_in_variable_list = { name = kehillah_canon_received target = scope:kehillah_motion.var:kehillah_mo_subject } }
+	}
+	trigger_else = { always = no }
+}
+# Scope: a rite; needs scope:kehillah_motion and scope:kehillah_hc_nasi.
+kehillah_hc_would_keep_trigger = {
+	kehillah_hc_score_value >= kehillah_hc_line
+}
+
+# Scope: the court's title; needs scope:kehillah_hc_nasi. One rite besides
+# his own was moved by the ruling, none refuses it, and all of them keep it.
+kehillah_hc_undivided_trigger = {
+	has_variable = kehillah_hc_open
+	NOT = { has_variable = kehillah_hc_told }
+	NOT = { var:kehillah_mo_kind ?= flag:ban }
+	NOT = { any_in_list = { variable = kehillah_hc_resisted always = yes } }
+	NOT = { any_in_list = { variable = kehillah_hc_asked always = yes } }
+	any_in_list = {
+		variable = kehillah_hc_accepted
+		NOT = { scope:kehillah_hc_nasi.rite ?= this }
+	}
+	faith:rabbinic_faith = {
+		NOT = {
+			any_faith_rite = {
+				kehillah_hc_peopled_rite_trigger = yes
+				NOT = { kehillah_hc_keeps_trigger = yes }
+			}
+		}
+	}
+}
+
+# Any scope. The court and its Nasi today, saved as in
+# kehillah_hc_save_court_effect: a letter may be read under his heir.
+kehillah_hc_court_sits_trigger = {
+	has_global_variable = kehillah_sanhedrin_seat
+	exists = global_var:kehillah_sanhedrin_seat.holder
+	global_var:kehillah_sanhedrin_seat.holder = { save_temporary_scope_as = kehillah_hc_nasi }
+	trigger_if = {
+		limit = { has_global_variable = kehillah_sanhedrin_title }
+		global_var:kehillah_sanhedrin_title = { save_temporary_scope_as = kehillah_hc_court }
+	}
+	trigger_else = { global_var:kehillah_sanhedrin_seat = { save_temporary_scope_as = kehillah_hc_court } }
+}
+# Scope: a character. The rite he heads has still to answer the court's
+# ruling, or has refused it.
+kehillah_hc_answer_is_mine_trigger = {
+	exists = rite
+	kehillah_hc_court_sits_trigger = yes
+	NOT = { this = scope:kehillah_hc_nasi }
+	save_temporary_scope_as = kehillah_hc_asks_me
+	rite = {
+		save_temporary_scope_as = kehillah_hc_my_rite
+		kehillah_hc_has_head_trigger = yes
+	}
+	scope:kehillah_hc_judge = scope:kehillah_hc_asks_me
+	scope:kehillah_hc_court = {
+		has_variable = kehillah_hc_open
+		OR = {
+			is_target_in_variable_list = { name = kehillah_hc_asked target = scope:kehillah_hc_my_rite }
+			is_target_in_variable_list = { name = kehillah_hc_resisted target = scope:kehillah_hc_my_rite }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# Questions from every rite. Scope: the Nasi, unless a comment says otherwise.
+# ---------------------------------------------------------------------
+# Scope: a rite. A question of its own waits that WHO could put to the College.
+kehillah_hc_rite_asks_trigger = {
+	kehillah_rite_has_matter_trigger = yes
+	save_temporary_scope_as = kehillah_hc_asking
+	$WHO$ = {
+		OR = {
+			kehillah_matter_of_open_trigger = { N = 1 RITE = scope:kehillah_hc_asking }
+			kehillah_matter_of_open_trigger = { N = 2 RITE = scope:kehillah_hc_asking }
+			kehillah_matter_of_open_trigger = { N = 3 RITE = scope:kehillah_hc_asking }
+		}
+	}
+}
+# Does some rite besides his own ask for a ruling?
+kehillah_hc_others_ask_trigger = {
+	kehillah_is_sanhedrin_head_trigger = yes
+	exists = rite
+	save_temporary_scope_as = kehillah_hc_asker
+	faith = {
+		any_faith_rite = {
+			NOT = { this = scope:kehillah_hc_asker.rite }
+			kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asker }
+		}
+	}
+}
+# Scope: a rite; needs scope:kehillah_hc_asks, the Nasi. It asks, and he has
+# not looked at it yet.
+kehillah_hc_unseen_rite_asks_trigger = {
+	save_temporary_scope_as = kehillah_hc_looked_at
+	NOT = { scope:kehillah_hc_asks = { is_target_in_variable_list = { name = kehillah_hc_seen target = scope:kehillah_hc_looked_at } } }
+	kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asks }
+}
+# Scope: the Nasi. More than one other rite asks.
+kehillah_hc_several_ask_trigger = {
+	save_temporary_scope_as = kehillah_hc_asker
+	faith = {
+		any_faith_rite = {
+			count >= 2
+			NOT = { this = scope:kehillah_hc_asker.rite }
+			kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asker }
+		}
+	}
+}
+# Scope: the Nasi. Another rite asks, and the College is called.
+kehillah_hc_others_ask_here_trigger = {
+	exists = involved_activity
+	involved_activity = { has_activity_type = activity_kehillah_sanhedrin }
+	kehillah_hc_others_ask_trigger = yes
+}
+kehillah_sanhedrin_has_question_trigger = {
+	OR = {
+		kehillah_has_question_to_put_trigger = yes
+		kehillah_hc_others_ask_trigger = yes
+	}
+}
+# Scope: a rite. The tenet a matter asks for: could this rite still take it up?
+kehillah_hc_rite_could_core_trigger = {
+	has_at_least_tenet_status = { tenet = $TENET$ status = permitted }
+	NOT = { rite_has_tenet = $TENET$ }
+	OR = {
+		rite_can_choose_tenet = $TENET$
+		custom_tooltip = {
+			text = kehillah_reform_can_swap_tt
+			any_rite_tenet = {
+				save_temporary_scope_as = kehillah_reform_drop_candidate
+				prev = { pam_rite_can_swap_exclusive_ascetic_tenet_trigger = { NEW = $TENET$ DROPPED = scope:kehillah_reform_drop_candidate } }
+			}
+		}
+	}
+}
+# In .0109: a practice of his own rite that some other rite does not keep.
+kehillah_hc_others_lack_practice_trigger = {
+	exists = scope:kehillah_synod_practice_old_$N$
+	exists = var:kehillah_synod_practice_$N$
+	save_temporary_scope_as = kehillah_hc_asker
+	faith = {
+		any_faith_rite = {
+			NOT = { this = scope:kehillah_hc_asker.rite }
+			NOT = { rite_has_doctrine = scope:kehillah_synod_practice_old_$N$ }
+			rite_can_choose_doctrine = scope:kehillah_synod_practice_old_$N$
+			kehillah_hc_peopled_rite_trigger = yes
+		}
+	}
+}
+kehillah_hc_others_lack_any_practice_trigger = {
+	involved_activity ?= { has_activity_type = activity_kehillah_sanhedrin }
+	OR = {
+		kehillah_hc_others_lack_practice_trigger = { N = 1 }
+		kehillah_hc_others_lack_practice_trigger = { N = 2 }
+		kehillah_hc_others_lack_practice_trigger = { N = 3 }
+		kehillah_hc_others_lack_practice_trigger = { N = 4 }
+		kehillah_hc_others_lack_practice_trigger = { N = 5 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# A rite that refuses may split (Daniel, 2026-11-15). Needs
+# scope:kehillah_hc_nasi and scope:kehillah_hc_rite.
+# ---------------------------------------------------------------------
+# Scope: a leader of the rite that refuses. He holds with the court: he sits
+# in its College, or he thinks well of the Nasi and lives by the tenets the
+# court is built on.
+kehillah_hc_believer_trigger = {
+	is_ai = yes
+	is_adult = yes
+	government_has_flag = government_is_kehillah
+	rite ?= scope:kehillah_hc_rite
+	NOT = { scope:kehillah_hc_head ?= this }
+	OR = {
+		kehillah_sanhedrin_member_trigger = yes
+		AND = {
+			OR = {
+				has_personal_tenet = tenet_kehillah_scholarly_study
+				has_personal_tenet = tenet_religious_legal_pronouncements
+			}
+			opinion = { target = scope:kehillah_hc_nasi value >= kehillah_hc_believer_opinion }
+		}
+	}
+}
+# Scope: a rite. It holds a tenet the court is built on.
+kehillah_hc_rite_has_gate_tenet_trigger = {
+	OR = {
+		rite_has_tenet = tenet_kehillah_scholarly_study
+		rite_has_tenet = tenet_religious_legal_pronouncements
+	}
+}

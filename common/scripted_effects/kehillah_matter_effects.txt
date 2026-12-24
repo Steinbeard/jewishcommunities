@@ -56,80 +56,94 @@ kehillah_matter_clear_effect = {
 # rite are about, for the text: scope:kehillah_mt_person_<n>, _tenet_<n>,
 # _doctrine_<n>, _old_doctrine_<n>, _work_<n>, _by_<n>.
 kehillah_matter_save_all_effect = {
-	kehillah_matter_save_effect = { N = 1 }
-	kehillah_matter_save_effect = { N = 2 }
-	kehillah_matter_save_effect = { N = 3 }
+	if = {
+		limit = { exists = rite }
+		kehillah_matter_save_effect = { N = 1 RITE = rite }
+		kehillah_matter_save_effect = { N = 2 RITE = rite }
+		kehillah_matter_save_effect = { N = 3 RITE = rite }
+	}
 }
 kehillah_matter_save_effect = {
+	# The Nasi may have looked at another rite's just before.
+	clear_saved_scope = kehillah_mt_tenet_$N$
+	clear_saved_scope = kehillah_mt_doctrine_$N$
+	clear_saved_scope = kehillah_mt_old_doctrine_$N$
+	clear_saved_scope = kehillah_mt_person_$N$
+	clear_saved_scope = kehillah_mt_work_$N$
+	clear_saved_scope = kehillah_mt_by_$N$
 	if = {
-		limit = { kehillah_matter_open_trigger = { N = $N$ } }
+		limit = { kehillah_matter_of_open_trigger = { N = $N$ RITE = $RITE$ } }
+		$RITE$ = { save_scope_as = kehillah_mt_rite_here }
 		if = {
-			limit = { rite.var:kehillah_mt_kind_$N$ = flag:belief }
-			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_tenet_$N$ }
+			limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:belief }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_tenet_$N$ }
 		}
 		else_if = {
-			limit = { rite.var:kehillah_mt_kind_$N$ = flag:practice }
-			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_doctrine_$N$ }
-			rite.var:kehillah_mt_drop_$N$ = { save_scope_as = kehillah_mt_old_doctrine_$N$ }
+			limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:practice }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_doctrine_$N$ }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_drop_$N$ = { save_scope_as = kehillah_mt_old_doctrine_$N$ }
 		}
 		else_if = {
-			limit = { rite.var:kehillah_mt_kind_$N$ = flag:ban }
-			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_person_$N$ }
+			limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:ban }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_person_$N$ }
 		}
 		else_if = {
-			limit = { rite.var:kehillah_mt_kind_$N$ = flag:book }
-			rite.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_work_$N$ }
+			limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:book }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ = { save_scope_as = kehillah_mt_work_$N$ }
 		}
 		if = {
-			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
-			rite.var:kehillah_mt_by_$N$ = { save_scope_as = kehillah_mt_by_$N$ }
+			limit = { scope:kehillah_mt_rite_here = { has_variable = kehillah_mt_by_$N$ } }
+			scope:kehillah_mt_rite_here.var:kehillah_mt_by_$N$ = { save_scope_as = kehillah_mt_by_$N$ }
 		}
 	}
 }
 
-# Scope: the one who presides. He takes up the matter in slot N.
+# Scope: the one who presides. He takes up the matter in slot N of RITE: his
+# own, or, at the Sanhedrin, any.
 kehillah_matter_take_up_effect = {
 	kehillah_motion_begin_effect = yes
+	$RITE$ = { save_scope_as = kehillah_mt_rite_here }
+	involved_activity = { set_variable = { name = kehillah_mo_rite value = scope:kehillah_mt_rite_here } }
 	if = {
-		limit = { rite.var:kehillah_mt_kind_$N$ = flag:belief }
+		limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:belief }
 		# He still has to say what gives way, when the rite is full.
 		kehillah_reform_clear_choice_effect = yes
-		set_variable = { name = kehillah_reform_topic value = rite.var:kehillah_mt_subject_$N$ }
+		set_variable = { name = kehillah_reform_topic value = scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ }
 		set_variable = { name = kehillah_reform_action value = flag:core }
 		if = {
-			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
-			set_variable = { name = kehillah_mo_pick_bringer value = rite.var:kehillah_mt_by_$N$ days = 90 }
+			limit = { scope:kehillah_mt_rite_here = { has_variable = kehillah_mt_by_$N$ } }
+			set_variable = { name = kehillah_mo_pick_bringer value = scope:kehillah_mt_rite_here.var:kehillah_mt_by_$N$ days = 90 }
 		}
 		if = {
-			limit = { rite = { pam_rite_is_at_core_tenet_cap_trigger = yes } }
+			limit = { scope:kehillah_mt_rite_here = { pam_rite_is_at_core_tenet_cap_trigger = yes } }
 			trigger_event = kehillah_reform.0003
 		}
 		else = { kehillah_reform_put_motion_effect = yes }
 	}
 	else = {
 		involved_activity = {
-			set_variable = { name = kehillah_mo_kind value = prev.rite.var:kehillah_mt_kind_$N$ }
-			set_variable = { name = kehillah_mo_subject value = prev.rite.var:kehillah_mt_subject_$N$ }
-		}
-		if = {
-			limit = { rite = { has_variable = kehillah_mt_drop_$N$ } }
-			involved_activity = { set_variable = { name = kehillah_mo_drop value = prev.rite.var:kehillah_mt_drop_$N$ } }
-		}
-		if = {
-			limit = { rite = { has_variable = kehillah_mt_weight_$N$ } }
-			involved_activity = { set_variable = { name = kehillah_mo_controversy value = prev.rite.var:kehillah_mt_weight_$N$ } }
-		}
-		if = {
-			limit = { rite = { has_variable = kehillah_mt_by_$N$ } }
-			involved_activity = { set_variable = { name = kehillah_mo_bringer value = prev.rite.var:kehillah_mt_by_$N$ } }
-		}
-		if = {
-			limit = { rite.var:kehillah_mt_kind_$N$ = flag:book }
+			set_variable = { name = kehillah_mo_kind value = scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ }
+			set_variable = { name = kehillah_mo_subject value = scope:kehillah_mt_rite_here.var:kehillah_mt_subject_$N$ }
 			if = {
-				limit = { rite = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_$N$ } } }
-				involved_activity = { set_variable = { name = kehillah_mo_action value = flag:withdraw } }
+				limit = { scope:kehillah_mt_rite_here = { has_variable = kehillah_mt_drop_$N$ } }
+				set_variable = { name = kehillah_mo_drop value = scope:kehillah_mt_rite_here.var:kehillah_mt_drop_$N$ }
 			}
-			else = { involved_activity = { set_variable = { name = kehillah_mo_action value = flag:receive } } }
+			if = {
+				limit = { scope:kehillah_mt_rite_here = { has_variable = kehillah_mt_weight_$N$ } }
+				set_variable = { name = kehillah_mo_controversy value = scope:kehillah_mt_rite_here.var:kehillah_mt_weight_$N$ }
+			}
+			if = {
+				limit = { scope:kehillah_mt_rite_here = { has_variable = kehillah_mt_by_$N$ } }
+				set_variable = { name = kehillah_mo_bringer value = scope:kehillah_mt_rite_here.var:kehillah_mt_by_$N$ }
+			}
+			if = {
+				limit = { scope:kehillah_mt_rite_here.var:kehillah_mt_kind_$N$ = flag:book }
+				if = {
+					limit = { scope:kehillah_mt_rite_here = { is_target_in_variable_list = { name = kehillah_canon_received target = var:kehillah_mt_subject_$N$ } } }
+					set_variable = { name = kehillah_mo_action value = flag:withdraw }
+				}
+				else = { set_variable = { name = kehillah_mo_action value = flag:receive } }
+			}
 		}
 		kehillah_motion_put_effect = yes
 	}

@@ -1,7 +1,7 @@
 ﻿# Synods, the Gaon's rulings and the Sanhedrin: the build
 
-**Status:** BUILDING. Stages 1 to 4 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
-Stages 5 and 6 are not started. The spec is
+**Status:** BUILDING. Stages 1 to 5 are built and checked in source (2026-12-24). **Nothing here has been played yet.**
+Stage 6 is not started. The spec is
 [here](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md); this note says what the code does and where it departs.
 
 **Replaces** the build described in [Synod consolidation](../spec/2026-11-26-synod-consolidation.md) and the vote parts of
@@ -18,6 +18,9 @@ Stages 5 and 6 are not started. The spec is
   debate only), or put the question off. Then the vote.
 - **Matters** wait on the rite, three at most, for ten years. A leader can bring one to the head of his rite. The head gets an alert.
 - **Books can be received.** A rite can make a book it already rules by one of its foundations, or give one up.
+
+- **The Sanhedrin rules for every rite, and each rite answers.** A rite that refuses keeps its old way until it comes round. When every
+  rite keeps one ruling, the Nasi has done what the court was restored for.
 
 ## Stage 0: probes
 
@@ -125,6 +128,51 @@ Kallah's stand-in, called in August.
 
 **A ban is not a ruling.** A Gaon can read one out at either gathering on a leader who is deep in Niddui. It uses no rest and nobody votes on it.
 
+## Stage 5: the court and the rites
+
+**Files:** `kehillah_sanhedrin_rites_triggers.txt`, `_values.txt`, `_effects.txt`, `_l_english.yml`, and events from
+`scripts/kehillah_sanhedrin_rites_build.py`. The prefix is `kehillah_hc_`. (`kehillah_court_*` and `kehillah_ct_` belong to the lords' courts.)
+
+**Where the ruling is.** While the College sits, the motion is on the activity, as at a Synod. When it carries, the motion moves to the court's own
+title (`scope:kehillah_hc_court`), with three lists beside it: the rites that keep it, that refuse it, and that have yet to answer. It stays
+there until the next ruling, or until the court falls.
+
+**Who is asked.** Every rite with a community that the ruling would change. A ban is a question for the banned leader's rite only.
+Permitting or forbidding a tenet still binds the whole faith by two thirds, and no rite is asked.
+
+**What a rite says.** It keeps the ruling at 0 or more:
+
+| Reason | Counts |
+|---|---|
+| Its head's opinion of the Nasi | -30 to +30; +100 when the Nasi heads it himself |
+| Its rabbis in the College | +15 each, up to +45 |
+| It holds Iyyun or Pesak | +20 |
+| It holds Messianic Hope, Temple Service or Sacred Homeland, and neither of those | -20 |
+| How far the ruling breaks with received practice | minus the question's controversy |
+
+The opening of the sitting foretells each rite's answer, and names the reasons of those that would refuse. A player who heads a rite gets a letter instead.
+
+**What refusing does.** Nothing changes in that rite. Its leaders and the Nasi think 15 less of each other for six years, and so do its head and the
+heads of the rites that keep the ruling. It doesn't stack, and it goes when the rite comes round.
+
+**Each year** (`kehillah_hc_yearly_effect`) every rite that refuses is asked again by the same count, so seating its rabbis or winning its head
+over is how the Nasi brings it round. A player who refuses gets the letter again now and then.
+
+**A split** (Daniel, 2026-11-15). In a rite that refuses, leaders who hold with the court may leave and found a rite that keeps the ruling. They are
+members of the College, or think 20 or more of the Nasi and hold Iyyun or Pesak themselves. It takes three of them and a leader with the second level of
+piety. The yearly chance is 2 for each year of refusal, plus up to 10 for their share, at most 25. A player in the old rite chooses whether to go.
+
+**The last goal.** When no rite refuses or has yet to answer, a rite besides the Nasi's own took the ruling up, and every rite now keeps it,
+`kehillah_sanhedrin_rites.0020` rewards him, and his community's record gets its largest single entry (250), once.
+
+**The College.** While fewer than seven sit, the nearest rabbis beyond the court's reach are seated too, if they don't think ill of the Nasi. Their seats
+don't lapse for distance (`kehillah_sanhedrin_from_afar`).
+
+**Questions from every rite.** The agenda has a page for what the other rites ask, one rite at a time, and the practice page has one for asking the others to do as
+the Nasi's own rite does. The Sanhedrin can be called for any of these, and the alert counts them.
+
+**Fixed on the way.** An author whose book several rites receive gets one letter, not one from each.
+
 ## Departures from the spec
 
 | Spec | Built | Why |
@@ -134,7 +182,10 @@ Kallah's stand-in, called in August.
 | A narrow win on a grave question may open a Machloket | Only when a book is given up. On any other question the leading opponent holds a grudge and moves toward rivalry | A Machloket is always about a book |
 | Anyone may ask to give a book up | Only a player does | An AI has no reason to, and it would undo what it had just done |
 | Each side's leading community sways the undecided | The host's, and the leading opponent's | The host always leads his side |
-| The Sanhedrin's rulings reach every rite | A tenet permitted or forbidden does. A practice changes in the Nasi's own rite | The rites accept or resist in stage 5 |
+| Others may attend the College and speak | Only its members come | The sides panel and the vote are built for voters, and a guest who has no vote would have nothing to do |
+| Leaders of rites that refuse and that keep a ruling dislike each other | Only the heads of those rites do. All leaders of a rite that refuses fall out with the Nasi | Every pair of leaders would be hundreds of opinions a ruling |
+| A believer holds the winning office's gate tenets | Iyyun or Pesak, which are what a court of sages stands on | The Sanhedrin has no tenet of its own |
+| Every rite must keep a ruling for the last goal | The same, but a ban doesn't count | A ban concerns one rite |
 | A leader brings a tenet he likes | He must know it. The head who takes the matter up need not | Otherwise nobody could bring a head anything new |
 | Hovering shows each leader's reasons for refusing | The forecast lists names; the reasons are in the Seek Assent window | Ten breakdowns in one tooltip can't be read |
 | A favor buys the other Gaon's silence | Any way of winning him over does | He is one of the refusers, so Seek Assent already reaches him |
@@ -153,6 +204,10 @@ The ten choices in the spec's section 13 are still open. These came up in the bu
 4. **AI Gaonim rule mostly when a matter waits,** and never when more than half would refuse. So an overturned ruling will nearly always be a
    player's.
 5. **The number of communities matters.** In a rite with three others, one refuser is already more than a quarter, so the ruling can't settle.
+
+6. **A question of belief rarely reaches the last goal.** A rite that is full takes a new tenet only if it holds the one named to give way, so
+   some rites can't be asked. A practice is the likeliest road.
+7. **How easily rites refuse** is a guess: `kehillah_hc_*` at the top of `kehillah_sanhedrin_rites_values.txt`.
 
 ## What to play
 
@@ -195,7 +250,24 @@ may rule, and later each community's answer and score.
 26. **The Assembly in 1178** as the Gaon at Damascus or Giza: its name, no procession, no gifts intent, and a ruling before the names.
 27. **An AI Assembly:** `event kehillah_kallah_debug.3`, then `.2` two months later.
 
+**The court and the rites.** As a leader in the Land, `event kehillah_synod_debug.8` restores the Sanhedrin. Then
+`event kehillah_sanhedrin_rites_debug.1` logs the College and what each rite says.
+
+28. **The College** has seven members or more, some from afar. A year later the far ones still sit.
+29. **Call a session.** The agenda counts its options without running off the window: with matters waiting it can have nine. *What do the other
+    rites ask of us?* shows one rite at a time, with its head's portrait.
+30. **Let the others do as we do:** pick a practice, and hover the opening's option. It lists who would keep it and who would refuse, with numbers that add up.
+31. **Win the vote with one rite refusing.** The text names it, its doctrine in the faith window hasn't changed, and the others' has.
+32. **Win it over:** raise its head's opinion, then `.3`. A toast says it keeps the ruling, and the opinion penalties are gone.
+33. **The last goal:** `.5`. The event names the ruling, and the record gains its entry, once.
+34. **As the head of another rite,** get the letter, refuse, and get it again within a few years. Then accept.
+35. **A split:** `.6`, then `.4`. The new rite has a sensible name and keeps the ruling. As a leader in the old rite, try both answers.
+36. **Put another rite's question of belief** when that rite is full: you are asked what gives way there, not in your own.
+37. **Lose the seat:** the ruling and its penalties go with the court.
+
 ## Checks
+
+- Stage 5, xTiger against the last run of stage 4: no new report. No test fails that didn't before stage 1. `test_kehillah_sanhedrin_rites.py` is new.
 
 - Stage 4, xTiger against the last run of stage 3: one new report, false. A motion's subject can be a person, a tenet or a book, and the
   validator settles on one kind. No test fails that didn't before stage 1. `test_kehillah_reception.py` is new.

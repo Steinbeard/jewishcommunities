@@ -1,4 +1,4 @@
-"""Synods, the Sanhedrin's sittings and the matters that wait for them.
+﻿"""Synods, the Sanhedrin's sittings and the matters that wait for them.
 
 Source checks, not a substitute for the engine or a rendered UI. The spec is
 docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md.
@@ -33,7 +33,7 @@ def keys(tree):
 
 class Sittings(unittest.TestCase):
     def test_generated_files_match_their_generators(self):
-        for script in ('kehillah_synod_build.py', 'kehillah_canon_build.py', 'kehillah_reception_build.py'):
+        for script in ('kehillah_synod_build.py', 'kehillah_canon_build.py', 'kehillah_reception_build.py', 'kehillah_sanhedrin_rites_build.py'):
             run = subprocess.run([sys.executable, 'scripts/' + script, '--check'], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
@@ -63,9 +63,11 @@ class Sittings(unittest.TestCase):
     def test_the_agenda_offers_waiting_matters_first_and_always_a_way_out(self):
         agenda = event('kehillah_sitting.0100')
         options = [v for k, _, v in agenda if k == 'option']
-        self.assertEqual(len(options), 9)  # three matters, four kinds, going on, calling it off
+        self.assertEqual(len(options), 10)  # three matters, the other rites', four kinds, going on, calling it off
         self.assertEqual({v for k, _, v in walk(agenda) if k == 'trigger_event'},
-                         {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110', 'kehillah_sitting.0111'})
+                         {'kehillah_reform.0001', 'kehillah_sitting.0109', 'kehillah_sitting.0110', 'kehillah_sitting.0111', 'kehillah_sitting.0112'})
+        # What the other rites ask is the Sanhedrin's alone.
+        self.assertIn(('kehillah_hc_others_ask_here_trigger', '=', 'yes'), child(options[3], 'trigger'))
         # One way out at a Gaon's gathering, the other at a sitting: always one.
         self.assertEqual(child(options[-2], 'trigger'), [('kehillah_at_gaons_gathering_trigger', '=', 'yes')])
         self.assertEqual(child(options[-1], 'trigger'), [('NOT', '=', [('kehillah_at_gaons_gathering_trigger', '=', 'yes')])])
@@ -124,16 +126,20 @@ class Sittings(unittest.TestCase):
         self.assertNotIn('rite:', effect)
 
     def test_practice_is_bounded(self):
-        for number in ('0109', '0141'):
+        # Five practices and the way back; .0109 also opens the Sanhedrin's .0113.
+        for number, options in (('0109', 7), ('0113', 6), ('0141', 6)):
             page = event('kehillah_sitting.' + number)
-            self.assertEqual(sum(k == 'option' for k, _, _ in page), 6)
+            self.assertEqual(sum(k == 'option' for k, _, _ in page), options)
 
     def test_every_text_exists_and_no_text_is_left_over(self):
         text = source('localization/english/kehillah_sitting_l_english.yml')
         have = set(re.findall(r'(?m)^ ([\w.]+):0', text))
+        # The Sanhedrin's own pages are written with its rulings.
+        have_too = set(re.findall(r'(?m)^ ([\w.]+):0', source('localization/english/kehillah_sanhedrin_rites_l_english.yml')))
+        self.assertEqual(have & have_too, set())
         code = source('events/kehillah_sitting_events.txt')
         asked = set(re.findall(r'(?:title|desc|name|text|opening|custom_tooltip) = (kehillah_(?:sitting|matter|motion_text)[\w.]*)', code))
-        self.assertEqual(asked - have, set())
+        self.assertEqual(asked - have - have_too, set())
         everything = code + ''.join(source(p.relative_to(ROOT).as_posix()) for d in ('common', 'gui') for p in (ROOT / d).rglob('kehillah_*')
                                     if p.suffix in ('.txt', '.gui') and re.search('sitting|matter|motion|synod|sanhedrin|reform|canon', p.name))
         lost = {k for k in have if k.startswith(('kehillah_', 'KEHILLAH_')) and not re.search(r'(?<![\w.])' + re.escape(k) + r'(?![\w.])', everything)

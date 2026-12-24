@@ -1,0 +1,128 @@
+﻿# =====================================================================
+# WHY A RITE KEEPS A RULING OF THE SANHEDRIN, OR REFUSES IT (spec section
+# 10). Scope: the rite; needs scope:kehillah_motion and
+# scope:kehillah_hc_nasi. At kehillah_hc_line or above it keeps it. The
+# reasons reach the player through kehillah_hc_answers_tt_effect.
+# =====================================================================
+kehillah_hc_line = 0
+kehillah_hc_opinion_most = 30
+kehillah_hc_own_rite = 100
+kehillah_hc_per_member = 15
+kehillah_hc_members_most = 45
+kehillah_hc_study = 20
+kehillah_hc_temple = -20
+# His own practice, put to the others: how far that breaks with theirs.
+kehillah_hc_as_we_do_weight = 15
+kehillah_hc_as_we_do_weight_main = 5
+# Each year the Nasi's letter goes again to a player whose rite refuses.
+kehillah_hc_letter_chance = 30
+
+# What its head thinks of the Nasi. The rite he heads himself is his.
+kehillah_hc_head_value = {
+	value = 0
+	if = {
+		limit = { kehillah_hc_has_head_trigger = yes }
+		if = {
+			limit = { scope:kehillah_hc_judge = scope:kehillah_hc_nasi }
+			add = kehillah_hc_own_rite
+		}
+		else = {
+			add = {
+				value = "scope:kehillah_hc_judge.opinion(scope:kehillah_hc_nasi)"
+				min = { value = kehillah_hc_opinion_most multiply = -1 }
+				max = kehillah_hc_opinion_most
+			}
+		}
+	}
+}
+# Its rabbis in the College.
+kehillah_hc_members_count_value = {
+	value = 0
+	if = {
+		limit = { save_temporary_scope_as = kehillah_hc_counted }
+		faith:rabbinic_faith = {
+			every_clerical_elector_title = {
+				limit = {
+					has_variable = kehillah_sanhedrin_seat
+					holder ?= { rite ?= scope:kehillah_hc_counted }
+				}
+				add = 1
+			}
+		}
+	}
+}
+kehillah_hc_members_value = {
+	value = kehillah_hc_members_count_value
+	multiply = kehillah_hc_per_member
+	max = kehillah_hc_members_most
+}
+# A court of sages suits a rite that studies or rules. One that waits for the
+# Temple, and does neither, resents it.
+kehillah_hc_tenets_value = {
+	value = 0
+	if = {
+		limit = { kehillah_hc_rite_has_gate_tenet_trigger = yes }
+		add = kehillah_hc_study
+	}
+	else_if = {
+		limit = {
+			OR = {
+				rite_has_tenet = tenet_kehillah_messianic_hope
+				rite_has_tenet = tenet_kehillah_temple_service
+				rite_has_tenet = tenet_kehillah_avelei_tziyon
+			}
+		}
+		add = kehillah_hc_temple
+	}
+}
+kehillah_hc_break_value = {
+	value = 0
+	if = {
+		limit = { scope:kehillah_motion = { has_variable = kehillah_mo_controversy } }
+		subtract = scope:kehillah_motion.var:kehillah_mo_controversy
+	}
+	round = yes
+}
+kehillah_hc_score_value = {
+	value = kehillah_hc_head_value
+	add = kehillah_hc_members_value
+	add = kehillah_hc_tenets_value
+	add = kehillah_hc_break_value
+}
+
+# ---------------------------------------------------------------------
+# A split. Scope: the rite that refuses; needs scope:kehillah_hc_rite (the
+# same), scope:kehillah_hc_nasi and scope:kehillah_hc_head.
+# ---------------------------------------------------------------------
+kehillah_hc_believer_opinion = 20
+kehillah_hc_believers_needed = 3
+kehillah_hc_believers_count_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { kehillah_hc_believer_trigger = yes } }
+		add = 1
+	}
+}
+kehillah_hc_leaders_count_value = {
+	value = 0
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			holder ?= {
+				government_has_flag = government_is_kehillah
+				rite ?= scope:kehillah_hc_rite
+			}
+		}
+		add = 1
+	}
+}
+# A year's chance: two for each year it has gone on, and ten when all but
+# nobody holds with the head.
+kehillah_hc_split_chance_value = {
+	value = kehillah_hc_believers_count_value
+	multiply = 10
+	divide = { value = kehillah_hc_leaders_count_value min = 1 }
+	add = { value = scope:kehillah_hc_court.var:kehillah_hc_years multiply = 2 }
+	max = 25
+}

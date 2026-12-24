@@ -1,0 +1,783 @@
+﻿# =====================================================================
+# THE COURT AND THE RITES (spec section 10). What the variables mean is at
+# the top of common/scripted_triggers/kehillah_sanhedrin_rites_triggers.txt; why a rite
+# keeps a ruling is in common/script_values/kehillah_sanhedrin_rites_values.txt.
+# Events: kehillah_sanhedrin_rites.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Who and where.
+# ---------------------------------------------------------------------
+# Any scope. The title that carries the court's ruling, as
+# scope:kehillah_hc_court, and who presides, as scope:kehillah_hc_nasi.
+kehillah_hc_save_court_effect = {
+	clear_saved_scope = kehillah_hc_court
+	clear_saved_scope = kehillah_hc_nasi
+	if = {
+		limit = { has_global_variable = kehillah_sanhedrin_seat }
+		global_var:kehillah_sanhedrin_seat = {
+			save_scope_as = kehillah_hc_court
+			holder ?= { save_scope_as = kehillah_hc_nasi }
+		}
+		if = {
+			limit = { has_global_variable = kehillah_sanhedrin_title }
+			global_var:kehillah_sanhedrin_title = { save_scope_as = kehillah_hc_court }
+		}
+	}
+}
+# As above, with the ruling that stands, for the text and for the reasons.
+kehillah_hc_recall_effect = {
+	kehillah_hc_save_court_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_hc_court }
+		scope:kehillah_hc_court = { save_scope_as = kehillah_motion }
+		kehillah_motion_save_subject_effect = yes
+	}
+}
+# Scope: a rite. Its head, as scope:kehillah_hc_head.
+kehillah_hc_save_head_effect = {
+	clear_saved_scope = kehillah_hc_head
+	if = {
+		limit = { kehillah_hc_has_head_trigger = yes }
+		scope:kehillah_hc_judge = { save_scope_as = kehillah_hc_head }
+	}
+}
+
+# scope:kehillah_hc_rite goes on a list, or comes off it. ON is what carries
+# the ruling: scope:kehillah_hc_court, or the activity.
+kehillah_hc_list_effect = {
+	$ON$ = {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_hc_$LIST$ target = scope:kehillah_hc_rite } } }
+			add_to_variable_list = { name = kehillah_hc_$LIST$ target = scope:kehillah_hc_rite }
+		}
+	}
+}
+kehillah_hc_unlist_effect = {
+	scope:kehillah_hc_court = {
+		if = {
+			limit = { is_target_in_variable_list = { name = kehillah_hc_$LIST$ target = scope:kehillah_hc_rite } }
+			remove_list_variable = { name = kehillah_hc_$LIST$ target = scope:kehillah_hc_rite }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# While the College sits. Scope: the Nasi, in an event's immediate, with the
+# sitting's scopes. What each rite would say, for his tooltip.
+# ---------------------------------------------------------------------
+kehillah_hc_forecast_effect = {
+	if = {
+		limit = { kehillah_hc_by_rite_trigger = yes }
+		save_scope_as = kehillah_hc_nasi
+		scope:activity = {
+			clear_variable_list = kehillah_hc_accepted
+			clear_variable_list = kehillah_hc_resisted
+			clear_variable_list = kehillah_hc_asked
+		}
+		faith = {
+			every_faith_rite = {
+				limit = { kehillah_hc_asked_rite_trigger = yes }
+				save_scope_as = kehillah_hc_rite
+				if = {
+					limit = { kehillah_hc_player_judges_trigger = yes }
+					kehillah_hc_list_effect = { LIST = asked ON = scope:activity }
+				}
+				else_if = {
+					limit = { kehillah_hc_would_keep_trigger = yes }
+					kehillah_hc_list_effect = { LIST = accepted ON = scope:activity }
+				}
+				else = { kehillah_hc_list_effect = { LIST = resisted ON = scope:activity } }
+			}
+		}
+	}
+}
+# In an option. WHEN: would, before the ruling, or did, after it.
+kehillah_hc_answers_tt_effect = {
+	if = {
+		limit = { scope:kehillah_motion = { any_in_list = { variable = kehillah_hc_accepted always = yes } } }
+		custom_tooltip = kehillah_hc_keep_$WHEN$_header
+		scope:kehillah_motion = {
+			every_in_list = {
+				variable = kehillah_hc_accepted
+				save_scope_as = kehillah_hc_named
+				custom_tooltip = kehillah_hc_rite_name
+			}
+		}
+	}
+	if = {
+		limit = { scope:kehillah_motion = { any_in_list = { variable = kehillah_hc_resisted always = yes } } }
+		custom_tooltip = kehillah_hc_refuse_$WHEN$_header
+		scope:kehillah_motion = {
+			every_in_list = {
+				variable = kehillah_hc_resisted
+				save_scope_as = kehillah_hc_named
+				custom_tooltip = kehillah_hc_rite_name
+				kehillah_hc_reasons_tt_effect = yes
+			}
+		}
+	}
+	if = {
+		limit = { scope:kehillah_motion = { any_in_list = { variable = kehillah_hc_asked always = yes } } }
+		custom_tooltip = kehillah_hc_asked_$WHEN$_header
+		scope:kehillah_motion = {
+			every_in_list = {
+				variable = kehillah_hc_asked
+				save_scope_as = kehillah_hc_named
+				custom_tooltip = kehillah_hc_rite_name
+			}
+		}
+	}
+}
+# Scope: a rite. Its reasons, a line each.
+kehillah_hc_reasons_tt_effect = {
+	kehillah_hc_save_head_effect = yes
+	save_scope_value_as = { name = kehillah_hc_v_head value = kehillah_hc_head_value }
+	save_scope_value_as = { name = kehillah_hc_v_members value = kehillah_hc_members_value }
+	save_scope_value_as = { name = kehillah_hc_v_tenets value = kehillah_hc_tenets_value }
+	save_scope_value_as = { name = kehillah_hc_v_break value = kehillah_hc_break_value }
+	if = {
+		limit = {
+			exists = scope:kehillah_hc_head
+			NOT = { scope:kehillah_hc_v_head = 0 }
+		}
+		custom_tooltip = kehillah_hc_why_head
+	}
+	if = {
+		limit = { scope:kehillah_hc_v_members > 0 }
+		custom_tooltip = kehillah_hc_why_members
+	}
+	else = { custom_tooltip = kehillah_hc_why_no_members }
+	if = {
+		limit = { scope:kehillah_hc_v_tenets > 0 }
+		custom_tooltip = kehillah_hc_why_study
+	}
+	else_if = {
+		limit = { scope:kehillah_hc_v_tenets < 0 }
+		custom_tooltip = kehillah_hc_why_temple
+	}
+	if = {
+		limit = { scope:kehillah_hc_v_break < 0 }
+		custom_tooltip = kehillah_hc_why_break
+	}
+}
+
+# ---------------------------------------------------------------------
+# The College has ruled, and the rites answer. Scope: the Nasi, in the
+# ruling's immediate (kehillah_sitting_rule_effect), with the sitting's
+# scopes. The ruling passes from the activity to the court's title, and
+# scope:kehillah_motion with it.
+# ---------------------------------------------------------------------
+kehillah_hc_rule_effect = {
+	kehillah_hc_save_court_effect = yes
+	save_scope_as = kehillah_hc_nasi
+	kehillah_hc_close_effect = yes
+	scope:kehillah_hc_court = {
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_kind }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_action }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_subject }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_drop }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_controversy }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_by }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_bringer }
+		kehillah_reception_carry_over_effect = { VAR = kehillah_mo_court }
+		set_variable = { name = kehillah_hc_open value = yes }
+		set_variable = { name = kehillah_hc_years value = 0 }
+		save_scope_as = kehillah_motion
+	}
+	kehillah_motion_save_subject_effect = yes
+	kehillah_hc_send_out_effect = yes
+}
+# The ruling is on the court's title. Every rite it would change is asked.
+kehillah_hc_send_out_effect = {
+	# Asked first and answered after: one rite's answer must not change what
+	# the next is asked.
+	faith:rabbinic_faith = {
+		every_faith_rite = {
+			limit = { kehillah_hc_asked_rite_trigger = yes }
+			add_to_temporary_list = kehillah_hc_called
+		}
+	}
+	every_in_list = {
+		list = kehillah_hc_called
+		save_scope_as = kehillah_hc_rite
+		kehillah_hc_answer_effect = yes
+	}
+	kehillah_hc_heads_fall_out_effect = yes
+	clear_saved_scope = kehillah_hc_refuser
+	scope:kehillah_hc_court = {
+		random_in_list = {
+			variable = kehillah_hc_resisted
+			save_scope_as = kehillah_hc_refuser
+		}
+	}
+	if = {
+		limit = { scope:kehillah_hc_court = { any_in_list = { variable = kehillah_hc_accepted always = yes } } }
+		if = {
+			limit = { exists = scope:kehillah_hc_refuser }
+			save_scope_value_as = { name = kehillah_hc_outcome value = flag:divided }
+		}
+		else = { save_scope_value_as = { name = kehillah_hc_outcome value = flag:kept } }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_hc_refuser }
+		save_scope_value_as = { name = kehillah_hc_outcome value = flag:refused }
+	}
+	else_if = {
+		limit = { scope:kehillah_hc_court = { any_in_list = { variable = kehillah_hc_asked always = yes } } }
+		save_scope_value_as = { name = kehillah_hc_outcome value = flag:asked }
+	}
+	else = {
+		# Nothing was left to change anywhere. The sitting has the question
+		# still, and settles it.
+		kehillah_hc_close_effect = yes
+		scope:activity ?= { save_scope_as = kehillah_motion }
+	}
+	debug_log = "KEHILLAH_HIGH_COURT: ruled, and the rites have answered (kehillah_hc_outcome)"
+	debug_log_scopes = yes
+	kehillah_hc_check_undivided_effect = yes
+}
+# scope:kehillah_hc_rite answers.
+kehillah_hc_answer_effect = {
+	scope:kehillah_hc_rite = {
+		if = {
+			limit = { kehillah_hc_player_judges_trigger = yes }
+			kehillah_hc_list_effect = { LIST = asked ON = scope:kehillah_hc_court }
+			scope:kehillah_hc_judge = { trigger_event = { id = kehillah_sanhedrin_rites.0010 days = { 14 40 } } }
+		}
+		else_if = {
+			limit = { kehillah_hc_would_keep_trigger = yes }
+			kehillah_hc_keep_effect = yes
+		}
+		else = { kehillah_hc_refuse_effect = yes }
+	}
+}
+# scope:kehillah_hc_rite keeps it, and what was ruled is done there.
+kehillah_hc_keep_effect = {
+	kehillah_hc_unlist_effect = { LIST = asked }
+	if = {
+		limit = { scope:kehillah_hc_court = { is_target_in_variable_list = { name = kehillah_hc_resisted target = scope:kehillah_hc_rite } } }
+		kehillah_hc_unlist_effect = { LIST = resisted }
+		kehillah_hc_reconcile_effect = yes
+	}
+	kehillah_hc_list_effect = { LIST = accepted ON = scope:kehillah_hc_court }
+	if = {
+		limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:ban }
+		scope:kehillah_hc_nasi = { kehillah_motion_apply_ban_effect = yes }
+	}
+	else = { scope:kehillah_hc_rite = { kehillah_motion_apply_to_rite_effect = yes } }
+	kehillah_hc_tell_rite_effect = { WHAT = keeps MESSAGE = msg_kehillah_news_faith }
+	debug_log = "KEHILLAH_HIGH_COURT: a rite keeps the ruling"
+}
+# scope:kehillah_hc_rite refuses it. Its leaders and the Nasi think less of
+# each other for it.
+kehillah_hc_refuse_effect = {
+	kehillah_hc_unlist_effect = { LIST = asked }
+	kehillah_hc_list_effect = { LIST = resisted ON = scope:kehillah_hc_court }
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			holder ?= {
+				NOT = { this = scope:kehillah_hc_nasi }
+				rite ?= scope:kehillah_hc_rite
+			}
+		}
+		holder = { save_scope_as = kehillah_hc_estranged }
+		kehillah_hc_opinion_effect = { A = scope:kehillah_hc_estranged B = scope:kehillah_hc_nasi }
+	}
+	kehillah_hc_tell_rite_effect = { WHAT = refuses MESSAGE = msg_kehillah_news_faith_bad }
+	debug_log = "KEHILLAH_HIGH_COURT: a rite refuses the ruling"
+}
+# A and B think less of each other, once.
+kehillah_hc_opinion_effect = {
+	if = {
+		limit = { $A$ = { NOT = { has_opinion_modifier = { modifier = kehillah_sanhedrin_refused_opinion target = $B$ } } } }
+		$A$ = { add_opinion = { modifier = kehillah_sanhedrin_refused_opinion target = $B$ } }
+	}
+	if = {
+		limit = { $B$ = { NOT = { has_opinion_modifier = { modifier = kehillah_sanhedrin_refused_opinion target = $A$ } } } }
+		$B$ = { add_opinion = { modifier = kehillah_sanhedrin_refused_opinion target = $A$ } }
+	}
+}
+kehillah_hc_opinion_undo_effect = {
+	if = {
+		limit = { $A$ = { has_opinion_modifier = { modifier = kehillah_sanhedrin_refused_opinion target = $B$ } } }
+		$A$ = { remove_opinion = { modifier = kehillah_sanhedrin_refused_opinion target = $B$ } }
+	}
+	if = {
+		limit = { $B$ = { has_opinion_modifier = { modifier = kehillah_sanhedrin_refused_opinion target = $A$ } } }
+		$B$ = { remove_opinion = { modifier = kehillah_sanhedrin_refused_opinion target = $A$ } }
+	}
+}
+# The heads of the rites that refuse, and of those that keep it.
+kehillah_hc_heads_fall_out_effect = {
+	scope:kehillah_hc_court = {
+		every_in_list = {
+			variable = kehillah_hc_resisted
+			kehillah_hc_save_head_effect = yes
+			if = {
+				limit = { exists = scope:kehillah_hc_head }
+				scope:kehillah_hc_head = { save_scope_as = kehillah_hc_refusing_head }
+				scope:kehillah_hc_court = {
+					every_in_list = {
+						variable = kehillah_hc_accepted
+						kehillah_hc_save_head_effect = yes
+						if = {
+							limit = {
+								exists = scope:kehillah_hc_head
+								NOT = { scope:kehillah_hc_head = scope:kehillah_hc_refusing_head }
+							}
+							kehillah_hc_opinion_effect = { A = scope:kehillah_hc_refusing_head B = scope:kehillah_hc_head }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+# scope:kehillah_hc_rite no longer refuses. Its leaders make peace with the
+# Nasi, and its head with the others.
+kehillah_hc_reconcile_effect = {
+	if = {
+		limit = { exists = scope:kehillah_hc_nasi }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				holder ?= {
+					NOT = { this = scope:kehillah_hc_nasi }
+					rite ?= scope:kehillah_hc_rite
+				}
+			}
+			holder = { save_scope_as = kehillah_hc_estranged }
+			kehillah_hc_opinion_undo_effect = { A = scope:kehillah_hc_estranged B = scope:kehillah_hc_nasi }
+		}
+	}
+	scope:kehillah_hc_rite = { kehillah_hc_save_head_effect = yes }
+	if = {
+		limit = { exists = scope:kehillah_hc_head }
+		scope:kehillah_hc_head = { save_scope_as = kehillah_hc_refusing_head }
+		scope:kehillah_hc_court = {
+			every_in_list = {
+				variable = kehillah_hc_accepted
+				kehillah_hc_save_head_effect = yes
+				if = {
+					limit = {
+						exists = scope:kehillah_hc_head
+						NOT = { scope:kehillah_hc_head = scope:kehillah_hc_refusing_head }
+					}
+					kehillah_hc_opinion_undo_effect = { A = scope:kehillah_hc_refusing_head B = scope:kehillah_hc_head }
+				}
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# News.
+# ---------------------------------------------------------------------
+# The players who keep scope:kehillah_hc_rite. Its head has just said so himself.
+kehillah_hc_tell_rite_effect = {
+	scope:kehillah_hc_rite = { kehillah_hc_save_head_effect = yes }
+	every_player = {
+		limit = {
+			rite ?= scope:kehillah_hc_rite
+			NOT = { this = scope:kehillah_hc_nasi }
+			NOT = { scope:kehillah_hc_head ?= this }
+		}
+		send_interface_message = {
+			type = $MESSAGE$
+			title = kehillah_hc_news_$WHAT$_t
+			desc = kehillah_hc_news_$WHAT$_d
+			left_icon = scope:kehillah_hc_nasi
+		}
+	}
+}
+# The Nasi, when an answer comes after the sitting.
+kehillah_hc_tell_nasi_effect = {
+	if = {
+		limit = { scope:kehillah_hc_nasi ?= { is_ai = no } }
+		scope:kehillah_hc_nasi = {
+			send_interface_toast = {
+				type = event_toast_text_and_effect_$TONE$
+				title = kehillah_hc_toast_$WHAT$
+				left_icon = scope:kehillah_hc_nasi
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# While the ruling stands.
+# ---------------------------------------------------------------------
+# Scope: a player who heads a rite, once he has read the letter
+# (kehillah_sanhedrin_rites.0012, with the scopes of recall).
+kehillah_hc_players_answer_effect = {
+	rite = { save_scope_as = kehillah_hc_rite }
+	if = {
+		limit = { var:kehillah_hc_answer ?= flag:keep }
+		if = {
+			limit = { scope:kehillah_hc_rite = { kehillah_hc_asked_rite_trigger = yes } }
+			kehillah_hc_keep_effect = yes
+		}
+		else = { kehillah_hc_settled_itself_effect = yes }
+		kehillah_hc_tell_nasi_effect = { WHAT = keeps TONE = good }
+	}
+	else_if = {
+		limit = { scope:kehillah_hc_court = { is_target_in_variable_list = { name = kehillah_hc_asked target = scope:kehillah_hc_rite } } }
+		kehillah_hc_refuse_effect = yes
+		kehillah_hc_heads_fall_out_effect = yes
+		kehillah_hc_tell_nasi_effect = { WHAT = refuses TONE = bad }
+	}
+	kehillah_rc_forget_variable_effect = { VAR = kehillah_hc_answer }
+	kehillah_hc_check_undivided_effect = yes
+}
+# scope:kehillah_hc_rite has nothing left to be asked. If it does by now what
+# was ruled, by whatever road, it counts among those that keep it.
+kehillah_hc_settled_itself_effect = {
+	kehillah_hc_unlist_effect = { LIST = asked }
+	if = {
+		limit = { scope:kehillah_hc_court = { is_target_in_variable_list = { name = kehillah_hc_resisted target = scope:kehillah_hc_rite } } }
+		kehillah_hc_unlist_effect = { LIST = resisted }
+		kehillah_hc_reconcile_effect = yes
+	}
+	if = {
+		limit = { scope:kehillah_hc_rite = { kehillah_hc_keeps_trigger = yes } }
+		kehillah_hc_list_effect = { LIST = accepted ON = scope:kehillah_hc_court }
+	}
+}
+
+# Any scope, once a year (kehillah_sanhedrin_yearly_pulse), after the College
+# has been seated.
+kehillah_hc_yearly_effect = {
+	kehillah_hc_recall_effect = yes
+	if = {
+		limit = {
+			exists = scope:kehillah_hc_court
+			exists = scope:kehillah_hc_nasi
+			scope:kehillah_hc_court = { has_variable = kehillah_hc_open }
+		}
+		scope:kehillah_hc_court = {
+			change_variable = { name = kehillah_hc_years add = 1 }
+			every_in_list = { variable = kehillah_hc_asked add_to_temporary_list = kehillah_hc_waiting }
+			every_in_list = { variable = kehillah_hc_resisted add_to_temporary_list = kehillah_hc_holding }
+		}
+		# A letter that never reached him goes out again.
+		if = {
+			limit = { scope:kehillah_hc_court.var:kehillah_hc_years >= 2 }
+			every_in_list = {
+				list = kehillah_hc_waiting
+				limit = { kehillah_hc_player_judges_trigger = yes }
+				scope:kehillah_hc_judge = { trigger_event = { id = kehillah_sanhedrin_rites.0010 days = { 5 60 } } }
+			}
+		}
+		# Somebody else heads it now, who is no player.
+		every_in_list = {
+			list = kehillah_hc_waiting
+			limit = { NOT = { kehillah_hc_player_judges_trigger = yes } }
+			save_scope_as = kehillah_hc_rite
+			if = {
+				limit = { kehillah_hc_asked_rite_trigger = yes }
+				kehillah_hc_unlist_effect = { LIST = asked }
+				kehillah_hc_answer_effect = yes
+			}
+			else = { kehillah_hc_settled_itself_effect = yes }
+		}
+		every_in_list = {
+			list = kehillah_hc_holding
+			save_scope_as = kehillah_hc_rite
+			if = {
+				limit = { NOT = { kehillah_hc_asked_rite_trigger = yes } }
+				kehillah_hc_settled_itself_effect = yes
+			}
+			else_if = {
+				limit = { kehillah_hc_player_judges_trigger = yes }
+				random = {
+					chance = kehillah_hc_letter_chance
+					scope:kehillah_hc_judge = { trigger_event = { id = kehillah_sanhedrin_rites.0010 days = { 5 60 } } }
+				}
+			}
+			else_if = {
+				limit = { kehillah_hc_would_keep_trigger = yes }
+				kehillah_hc_keep_effect = yes
+				kehillah_hc_tell_nasi_effect = { WHAT = keeps TONE = good }
+			}
+			else = { kehillah_hc_may_split_effect = yes }
+		}
+		kehillah_hc_check_undivided_effect = yes
+	}
+}
+
+# Every rite keeps it: what the court was restored for.
+kehillah_hc_check_undivided_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_hc_nasi
+			scope:kehillah_hc_court = { kehillah_hc_undivided_trigger = yes }
+		}
+		scope:kehillah_hc_court = {
+			set_variable = { name = kehillah_hc_told value = yes }
+			# The last to answer, for the letter.
+			every_in_list = {
+				variable = kehillah_hc_accepted
+				limit = { NOT = { scope:kehillah_hc_nasi.rite ?= this } }
+				save_scope_as = kehillah_hc_last_rite
+			}
+		}
+		scope:kehillah_hc_last_rite = { kehillah_hc_save_head_effect = yes }
+		scope:kehillah_hc_nasi = { trigger_event = { id = kehillah_sanhedrin_rites.0020 days = 20 } }
+		every_player = {
+			limit = {
+				faith = faith:rabbinic_faith
+				NOT = { this = scope:kehillah_hc_nasi }
+			}
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_hc_news_undivided_t
+				desc = kehillah_hc_news_undivided_d
+				left_icon = scope:kehillah_hc_nasi
+			}
+		}
+		debug_log = "KEHILLAH_HIGH_COURT: every rite keeps the ruling"
+	}
+}
+# In an option, scope: the Nasi. It is written in his community's record, once.
+kehillah_hc_record_undivided_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			primary_title ?= { NOT = { has_variable = kehillah_rec_undivided } }
+		}
+		custom_tooltip = kehillah_rec_gain_undivided_tt
+		hidden_effect = {
+			primary_title = { set_variable = { name = kehillah_rec_undivided value = current_year } }
+			trigger_event = kehillah_record.0001
+		}
+	}
+}
+
+# The ruling is over: another takes its place, or the court has fallen.
+# Needs scope:kehillah_hc_court.
+kehillah_hc_close_effect = {
+	scope:kehillah_hc_court = {
+		every_in_list = { variable = kehillah_hc_resisted add_to_temporary_list = kehillah_hc_forgiven }
+	}
+	every_in_list = {
+		list = kehillah_hc_forgiven
+		save_scope_as = kehillah_hc_rite
+		kehillah_hc_reconcile_effect = yes
+	}
+	scope:kehillah_hc_court = {
+		clear_variable_list = kehillah_hc_accepted
+		clear_variable_list = kehillah_hc_resisted
+		clear_variable_list = kehillah_hc_asked
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_hc_open }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_hc_years }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_hc_told }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_kind }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_action }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_subject }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_drop }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_controversy }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_by }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_bringer }
+		kehillah_rc_forget_variable_effect = { VAR = kehillah_mo_court }
+	}
+}
+
+# ---------------------------------------------------------------------
+# Questions from the other rites. Scope: the Nasi, in kehillah_sitting.0112.
+# ---------------------------------------------------------------------
+# The next rite that asks, as scope:kehillah_ag_rite, with what it asks. When
+# he has looked at them all, he begins again.
+kehillah_hc_next_rite_effect = {
+	save_scope_as = kehillah_hc_asks
+	if = {
+		limit = {
+			faith = {
+				NOT = {
+					any_faith_rite = {
+						NOT = { this = scope:kehillah_hc_asks.rite }
+						kehillah_hc_unseen_rite_asks_trigger = yes
+					}
+				}
+			}
+		}
+		clear_variable_list = kehillah_hc_seen
+	}
+	clear_saved_scope = kehillah_ag_rite
+	faith = {
+		random_faith_rite = {
+			limit = {
+				NOT = { this = scope:kehillah_hc_asks.rite }
+				kehillah_hc_unseen_rite_asks_trigger = yes
+			}
+			save_scope_as = kehillah_ag_rite
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_ag_rite }
+		add_to_variable_list = { name = kehillah_hc_seen target = scope:kehillah_ag_rite }
+		kehillah_matter_save_effect = { N = 1 RITE = scope:kehillah_ag_rite }
+		kehillah_matter_save_effect = { N = 2 RITE = scope:kehillah_ag_rite }
+		kehillah_matter_save_effect = { N = 3 RITE = scope:kehillah_ag_rite }
+		scope:kehillah_ag_rite = { kehillah_hc_save_head_effect = yes }
+	}
+}
+# In .0113. He puts his own rite's practice, row N, to all the others.
+kehillah_hc_as_we_do_effect = {
+	hidden_effect = {
+		kehillah_motion_begin_effect = yes
+		involved_activity = {
+			set_variable = { name = kehillah_mo_kind value = flag:practice }
+			set_variable = { name = kehillah_mo_subject value = scope:kehillah_synod_practice_old_$N$ }
+			set_variable = { name = kehillah_mo_drop value = scope:kehillah_synod_practice_$N$ }
+			set_variable = { name = kehillah_mo_controversy value = kehillah_hc_as_we_do_weight }
+		}
+		if = {
+			limit = { faith.main_rite ?= { rite_has_doctrine = scope:kehillah_synod_practice_old_$N$ } }
+			involved_activity = { set_variable = { name = kehillah_mo_controversy value = kehillah_hc_as_we_do_weight_main } }
+		}
+	}
+	kehillah_motion_put_effect = yes
+}
+
+# ---------------------------------------------------------------------
+# A split (Daniel, 2026-11-15: by the Machloket's method, vanilla's own
+# dynamic rite). In a rite that refuses, leaders who hold with the court
+# leave it, and keep the ruling in a rite of their own.
+# ---------------------------------------------------------------------
+# scope:kehillah_hc_rite refuses. Needs the scopes of recall.
+kehillah_hc_may_split_effect = {
+	scope:kehillah_hc_rite = {
+		kehillah_hc_save_head_effect = yes
+		if = {
+			limit = { kehillah_hc_believers_count_value >= kehillah_hc_believers_needed }
+			random = {
+				chance = kehillah_hc_split_chance_value
+				kehillah_hc_split_effect = yes
+			}
+		}
+	}
+}
+# Scope: the rite. The most learned of them leads, if he is pious enough to
+# be followed. Nothing happens without him, or when the new rite would differ
+# from the old in nothing.
+kehillah_hc_split_effect = {
+	clear_saved_scope = kehillah_hc_founder
+	clear_saved_scope = kehillah_hc_new_rite
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { kehillah_hc_believer_trigger = yes } }
+		holder = { add_to_temporary_list = kehillah_hc_believers }
+	}
+	ordered_in_list = {
+		list = kehillah_hc_believers
+		limit = {
+			rite ?= scope:kehillah_hc_rite
+			piety_level >= 2
+		}
+		order_by = learning
+		position = 0
+		check_range_bounds = no
+		save_scope_as = kehillah_hc_founder
+	}
+	if = {
+		limit = { exists = scope:kehillah_hc_founder }
+		scope:kehillah_hc_founder = {
+			if = {
+				limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:belief }
+				create_dynamic_rite = {
+					save_scope_as = kehillah_hc_new_rite
+					convert = yes
+					core_tenet_override_entry = scope:kehillah_mo_tenet
+				}
+			}
+			else_if = {
+				limit = {
+					scope:kehillah_motion.var:kehillah_mo_kind ?= flag:practice
+					scope:kehillah_hc_rite = { kehillah_hc_rite_has_gate_tenet_trigger = yes }
+				}
+				create_dynamic_rite = {
+					save_scope_as = kehillah_hc_new_rite
+					convert = yes
+					doctrine_override_entry = scope:kehillah_mo_doctrine
+				}
+			}
+			else_if = {
+				limit = { scope:kehillah_motion.var:kehillah_mo_kind ?= flag:practice }
+				create_dynamic_rite = {
+					save_scope_as = kehillah_hc_new_rite
+					convert = yes
+					core_tenet_override_entry = tenet:tenet_religious_legal_pronouncements
+					doctrine_override_entry = scope:kehillah_mo_doctrine
+				}
+			}
+			else_if = {
+				limit = { scope:kehillah_hc_rite = { kehillah_hc_rite_has_gate_tenet_trigger = no } }
+				create_dynamic_rite = {
+					save_scope_as = kehillah_hc_new_rite
+					convert = yes
+					core_tenet_override_entry = tenet:tenet_religious_legal_pronouncements
+				}
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_hc_new_rite }
+		scope:kehillah_hc_rite = { save_scope_as = kehillah_hc_old_rite }
+		every_in_list = {
+			list = kehillah_hc_believers
+			limit = { rite ?= scope:kehillah_hc_old_rite }
+			set_character_rite = scope:kehillah_hc_new_rite
+		}
+		save_scope_value_as = {
+			name = kehillah_hc_split_count
+			value = {
+				value = 0
+				every_in_list = {
+					list = kehillah_hc_believers
+					limit = { rite ?= scope:kehillah_hc_new_rite }
+					add = 1
+				}
+			}
+		}
+		# They take the old rite's books with them.
+		scope:kehillah_hc_old_rite = {
+			every_in_list = {
+				variable = kehillah_canon_received
+				save_scope_as = kehillah_hc_book
+				scope:kehillah_hc_new_rite = { add_to_variable_list = { name = kehillah_canon_received target = scope:kehillah_hc_book } }
+			}
+		}
+		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+		scope:kehillah_hc_new_rite = {
+			save_scope_as = kehillah_hc_rite
+			if = {
+				limit = { kehillah_hc_asked_rite_trigger = yes }
+				kehillah_hc_keep_effect = yes
+			}
+			else = { kehillah_hc_settled_itself_effect = yes }
+		}
+		every_player = {
+			limit = { faith = faith:rabbinic_faith }
+			if = {
+				limit = {
+					rite ?= scope:kehillah_hc_old_rite
+					government_has_flag = government_is_kehillah
+					NOT = { scope:kehillah_hc_old_rite = { kehillah_is_rite_head_trigger = { HEAD = prev } } }
+				}
+				trigger_event = { id = kehillah_sanhedrin_rites.0030 days = 20 }
+			}
+			else = {
+				send_interface_message = {
+					type = msg_kehillah_news_faith_bad
+					title = kehillah_hc_news_split_t
+					desc = kehillah_hc_news_split_d
+					left_icon = scope:kehillah_hc_founder
+				}
+			}
+		}
+		debug_log = "KEHILLAH_HIGH_COURT: a rite has split"
+		debug_log_scopes = yes
+	}
+}

@@ -1,0 +1,196 @@
+﻿# Console-only probes for the Sanhedrin's rulings and the rites
+# (docs/implementation/2026-12-24-synods-and-the-sanhedrin.md). Fire on the
+# Nasi: event kehillah_sanhedrin_rites_debug.<n>
+# (kehillah_synod_debug.8 restores the Sanhedrin first.)
+#   .1  report: the College, by rite, and what each rite says to the ruling
+#   .2  the College has ruled that every rite shall do as mine does, in the
+#       first practice another rite does not share (changes the save)
+#   .3  a year passes for the ruling (changes the save)
+#   .4  the first rite that refuses splits now, whatever its chance (changes
+#       the save; says so when too few in it hold with the court)
+#   .5  every rite's head thinks the world of me, then a year passes: they
+#       come round, and the last goal is met (changes the save)
+#   .6  three leaders of the first rite that refuses hold with the court, one
+#       pious enough to lead them out (changes the save)
+namespace = kehillah_sanhedrin_rites_debug
+
+kehillah_sanhedrin_rites_debug.1 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_hc_recall_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_hc_court }
+			faith:rabbinic_faith = {
+				every_clerical_elector_title = {
+					limit = { has_variable = kehillah_sanhedrin_seat }
+					holder ?= { save_scope_as = kehillah_hc_debug_member }
+					if = {
+						limit = { has_variable = kehillah_sanhedrin_from_afar }
+						debug_log = "sanhedrin_rites_debug: a member, seated from afar"
+					}
+					else = { debug_log = "sanhedrin_rites_debug: a member" }
+				}
+				every_faith_rite = {
+					limit = { kehillah_hc_peopled_rite_trigger = yes }
+					save_scope_as = kehillah_hc_debug_rite
+					save_scope_value_as = { name = kehillah_hc_debug_members value = kehillah_hc_members_count_value }
+					if = {
+						limit = { scope:kehillah_hc_court = { has_variable = kehillah_hc_open } }
+						save_scope_value_as = { name = kehillah_hc_debug_head value = kehillah_hc_head_value }
+						save_scope_value_as = { name = kehillah_hc_debug_tenets value = kehillah_hc_tenets_value }
+						save_scope_value_as = { name = kehillah_hc_debug_break value = kehillah_hc_break_value }
+						save_scope_value_as = { name = kehillah_hc_debug_score value = kehillah_hc_score_value }
+						if = { limit = { kehillah_hc_keeps_trigger = yes } debug_log = "sanhedrin_rites_debug: does what was ruled" }
+						if = { limit = { kehillah_hc_asked_rite_trigger = yes } debug_log = "sanhedrin_rites_debug: the ruling would change it" }
+						if = { limit = { scope:kehillah_hc_court = { is_target_in_variable_list = { name = kehillah_hc_accepted target = scope:kehillah_hc_debug_rite } } } debug_log = "sanhedrin_rites_debug: KEEPS it" }
+						if = { limit = { scope:kehillah_hc_court = { is_target_in_variable_list = { name = kehillah_hc_resisted target = scope:kehillah_hc_debug_rite } } } debug_log = "sanhedrin_rites_debug: REFUSES it" }
+						if = { limit = { scope:kehillah_hc_court = { is_target_in_variable_list = { name = kehillah_hc_asked target = scope:kehillah_hc_debug_rite } } } debug_log = "sanhedrin_rites_debug: a player has yet to answer" }
+					}
+					debug_log = "sanhedrin_rites_debug: a rite with communities (kehillah_hc_debug_*)"
+					debug_log_scopes = yes
+				}
+			}
+			if = {
+				limit = { scope:kehillah_hc_court = { has_variable = kehillah_hc_open } }
+				debug_log = "sanhedrin_rites_debug: a ruling stands"
+			}
+			else = { debug_log = "sanhedrin_rites_debug: NO ruling stands" }
+		}
+		else = { debug_log = "sanhedrin_rites_debug: THERE IS NO SANHEDRIN" }
+	}
+}
+
+kehillah_sanhedrin_rites_debug.2 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_is_sanhedrin_head_trigger = yes }
+	immediate = {
+		kehillah_hc_save_court_effect = yes
+		kehillah_hc_close_effect = yes
+		kehillah_practice_rows_effect = yes
+		if = { limit = { kehillah_hc_others_lack_practice_trigger = { N = 1 } } kehillah_hc_debug_rule_effect = { N = 1 } }
+		else_if = { limit = { kehillah_hc_others_lack_practice_trigger = { N = 2 } } kehillah_hc_debug_rule_effect = { N = 2 } }
+		else_if = { limit = { kehillah_hc_others_lack_practice_trigger = { N = 3 } } kehillah_hc_debug_rule_effect = { N = 3 } }
+		else_if = { limit = { kehillah_hc_others_lack_practice_trigger = { N = 4 } } kehillah_hc_debug_rule_effect = { N = 4 } }
+		else = { debug_log = "sanhedrin_rites_debug: EVERY RITE SHARES EVERY PRACTICE OF MINE" }
+		trigger_event = kehillah_sanhedrin_rites_debug.1
+	}
+}
+
+kehillah_sanhedrin_rites_debug.3 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_hc_yearly_effect = yes
+		trigger_event = kehillah_sanhedrin_rites_debug.1
+	}
+}
+
+kehillah_sanhedrin_rites_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_hc_recall_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_hc_court
+				scope:kehillah_hc_court = { any_in_list = { variable = kehillah_hc_resisted always = yes } }
+			}
+			scope:kehillah_hc_court = {
+				random_in_list = {
+					variable = kehillah_hc_resisted
+					save_scope_as = kehillah_hc_rite
+				}
+			}
+			scope:kehillah_hc_rite = {
+				kehillah_hc_save_head_effect = yes
+				save_scope_value_as = { name = kehillah_hc_debug_believers value = kehillah_hc_believers_count_value }
+				save_scope_value_as = { name = kehillah_hc_debug_leaders value = kehillah_hc_leaders_count_value }
+				save_scope_value_as = { name = kehillah_hc_debug_chance value = kehillah_hc_split_chance_value }
+				kehillah_hc_split_effect = yes
+			}
+			if = {
+				limit = { exists = scope:kehillah_hc_new_rite }
+				debug_log = "sanhedrin_rites_debug: it has split"
+			}
+			else = { debug_log = "sanhedrin_rites_debug: NOBODY IN IT WOULD LEAD THEM OUT, or nothing to differ in" }
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "sanhedrin_rites_debug: NO RITE REFUSES" }
+	}
+}
+
+kehillah_sanhedrin_rites_debug.5 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	trigger = { kehillah_is_sanhedrin_head_trigger = yes }
+	immediate = {
+		save_scope_as = kehillah_hc_debug_nasi
+		faith = {
+			every_faith_rite = {
+				limit = { kehillah_hc_has_head_trigger = yes }
+				kehillah_hc_save_head_effect = yes
+				if = {
+					limit = { NOT = { scope:kehillah_hc_head = scope:kehillah_hc_debug_nasi } }
+					scope:kehillah_hc_head = { add_opinion = { modifier = pleased_opinion target = scope:kehillah_hc_debug_nasi opinion = 200 } }
+				}
+			}
+		}
+		trigger_event = kehillah_sanhedrin_rites_debug.3
+	}
+}
+
+kehillah_sanhedrin_rites_debug.6 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_hc_recall_effect = yes
+		if = {
+			limit = {
+				exists = scope:kehillah_hc_court
+				scope:kehillah_hc_court = { any_in_list = { variable = kehillah_hc_resisted always = yes } }
+			}
+			scope:kehillah_hc_court = {
+				random_in_list = {
+					variable = kehillah_hc_resisted
+					save_scope_as = kehillah_hc_rite
+				}
+			}
+			scope:kehillah_hc_rite = { kehillah_hc_save_head_effect = yes }
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					holder ?= {
+						is_ai = yes
+						is_adult = yes
+						rite ?= scope:kehillah_hc_rite
+						NOT = { scope:kehillah_hc_head ?= this }
+					}
+				}
+				holder = { add_to_temporary_list = kehillah_hc_debug_leaders_of_it }
+			}
+			ordered_in_list = {
+				list = kehillah_hc_debug_leaders_of_it
+				order_by = learning
+				max = 3
+				check_range_bounds = no
+				add_piety_level = 3
+				add_opinion = { modifier = pleased_opinion target = scope:kehillah_hc_nasi opinion = 100 }
+				if = {
+					limit = { NOT = { has_personal_tenet = tenet_religious_legal_pronouncements } }
+					force_set_personal_tenet = tenet:tenet_religious_legal_pronouncements
+				}
+				if = { limit = { kehillah_hc_believer_trigger = yes } debug_log = "sanhedrin_rites_debug: holds with the court" }
+				else = { debug_log = "sanhedrin_rites_debug: DOES NOT HOLD WITH THE COURT" }
+			}
+		}
+		else = { debug_log = "sanhedrin_rites_debug: NO RITE REFUSES" }
+	}
+}

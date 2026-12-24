@@ -586,6 +586,8 @@ kehillah_sanhedrin_refresh_seats_effect = {
 			every_clerical_elector_title = {
 				limit = {
 					has_variable = kehillah_sanhedrin_seat
+					# Called from beyond it, and knew it.
+					NOT = { has_variable = kehillah_sanhedrin_from_afar }
 					holder ?= { NOT = { kehillah_sanhedrin_in_nasi_range_trigger = yes } }
 				}
 				add_to_list = kehillah_out_of_range_seats
@@ -629,7 +631,53 @@ kehillah_sanhedrin_refresh_seats_effect = {
 				change_global_variable = { name = kehillah_sanhedrin_seat_count add = 1 }
 			}
 		}
+		kehillah_sanhedrin_seat_from_afar_effect = yes
 		remove_global_variable = kehillah_sanhedrin_seat_count
+	}
+}
+# While fewer than seven sit, the nearest who would come from beyond the
+# court's reach (spec 10). In 1066 only two rabbis are within it.
+kehillah_sanhedrin_seat_from_afar_effect = {
+	if = {
+		limit = {
+			global_var:kehillah_sanhedrin_seat_count < kehillah_sanhedrin_worthy_college
+			exists = global_var:kehillah_sanhedrin_seat.holder
+		}
+		global_var:kehillah_sanhedrin_seat = {
+			holder = { save_scope_as = kehillah_sanhedrin_caller }
+			title_province = { save_scope_as = kehillah_sanhedrin_place }
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { holder ?= { kehillah_sanhedrin_seat_from_afar_trigger = yes } }
+			holder = { add_to_temporary_list = kehillah_sanhedrin_afar }
+		}
+		every_ruler = {
+			limit = {
+				is_landed = yes
+				faith = faith:rabbinic_faith
+				has_trait = kehillah_rabbi_trait
+				NOT = { is_in_list = kehillah_sanhedrin_afar }
+				kehillah_sanhedrin_seat_from_afar_trigger = yes
+			}
+			add_to_temporary_list = kehillah_sanhedrin_afar
+		}
+		ordered_in_list = {
+			list = kehillah_sanhedrin_afar
+			order_by = kehillah_sanhedrin_nearness_value
+			max = 7
+			check_range_bounds = no
+			if = {
+				limit = {
+					global_var:kehillah_sanhedrin_seat_count < kehillah_sanhedrin_worthy_college
+					NOT = { kehillah_holds_sanhedrin_seat_trigger = yes }
+				}
+				kehillah_sanhedrin_grant_seat_effect = yes
+				scope:kehillah_new_seat ?= { set_variable = kehillah_sanhedrin_from_afar }
+				change_global_variable = { name = kehillah_sanhedrin_seat_count add = 1 }
+				debug_log = "KEHILLAH_SANHEDRIN: seated from afar"
+			}
+		}
 	}
 }
 
@@ -649,6 +697,9 @@ kehillah_sanhedrin_lapse_check_effect = {
 			}
 		}
 		debug_log = "KEHILLAH_SANHEDRIN: lapsed"
+		# Its last ruling binds nobody now, and is no longer a quarrel.
+		kehillah_hc_save_court_effect = yes
+		kehillah_hc_close_effect = yes
 		global_var:kehillah_sanhedrin_seat = {
 			if = {
 				limit = { has_variable = kehillah_sanhedrin_seat_county }
