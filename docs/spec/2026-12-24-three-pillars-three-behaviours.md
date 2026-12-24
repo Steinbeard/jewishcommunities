@@ -1,5 +1,8 @@
-**Status:** PROPOSAL, 2026-12-24, written up at Daniel's request; nothing here is built. Step 1 (section 4)
-is detailed enough to build. Steps 2 and 3 are direction, and each needs its own review before building.
+**Status:** PROPOSAL, 2026-12-24, written up at Daniel's request and revised the same day after he talked it
+through; nothing here is built, and nothing is approved for building. The revision changed what each pillar
+is for (section 2), refused rulings and new leaders (4.9, 4.10), Affluence and giving (5), Greatness (6) and
+added contracts (7). Step 1 (section 4) is detailed enough to build. Steps 2 and 3 are direction, and each
+needs its own review before building.
 Every number is a first guess for the balance pass in 4.7. Facts about the build were read from source on
 2026-12-24, not live-tested. ROADMAP stays authoritative for what is built.
 
@@ -18,6 +21,9 @@ Every number is a first guess for the balance pass in 4.7. Facts about the build
   the limit marks, and the pillar rows in the income boxes.
 - With step 2 only: the wealth score and assessment in
   [household wealth](2026-11-27-household-wealth-and-affluence.md).
+- With the giving rules (5.3) only: the shares, the "name for giving" and the Greatness for gifts in
+  [mutual aid](2026-11-20-mutual-aid.md). Its needs, its letters and its reach stay.
+- With 6.2 only: whom a community may ask, in [she'elot](2026-11-22-sheelot.md).
 
 # Three pillars, three behaviours
 
@@ -48,9 +54,11 @@ and its own way of moving.**
 
 | Pillar | Question | How it moves | What it changes |
 |---|---|---|---|
-| **Affluence** | How well do our families live? | A **live reading**. It follows work, earnings and the communal tax, and nothing is stored. | The tzedakah expected of us, whether families come, what lords want from us |
-| **Stability** | Do we hold together? | A **tug of war**. The court, the council and care for the poor pull up; unheard cases and bad events pull down. | Whether rulings are obeyed, whether families leave, how much warning we get of trouble |
-| **Greatness** | What are we known for? | A **lasting record** of named achievements. It rises slowly and rarely falls. | Who seeks us out: questions, students, judges, scholars |
+| **Affluence** | How much can we do for others? | A **live reading** of the whole community's wealth. Nothing is stored. | Who asks us for help, how much, and how much of it our families pay |
+| **Stability** | Do our own people follow us? | A **tug of war**. The court, the council and care for the poor pull up; unheard cases and bad events pull down. | Whether rulings are obeyed, whether families leave, how a new leader is received |
+| **Greatness** | How far does our word carry? | A **lasting record** of named achievements. It rises slowly and rarely falls. | Who writes, visits and studies here, and who listens to us elsewhere |
+
+All three also decide **who brings us contracts** (section 7).
 
 **Danger** stays the fourth reading, and the only home for outside threats. It answers "who means us harm?"
 
@@ -71,7 +79,7 @@ through what buildings let you do: no Beit Midrash, no students. It does not cap
 
 1. **Clear the ground** (section 4). Remove the limits and locks, move threats to Danger, name the levels,
    redraw the cards, rebalance the starts.
-2. **Affluence** as a live reading, with a communal tax the player sets (section 5).
+2. **Affluence** as a live reading of the community's whole wealth (section 5).
 3. **Greatness** as a record (section 6).
 
 Each step can ship alone. Step 1 comes first because it moves every community's starting numbers, and
@@ -165,7 +173,7 @@ Everything else leaves the Stability baseline:
 | Memory of a pogrom | up to half its severity | – | Dropped; the attack already takes 4 × its severity as a fading loss |
 | The local faith's hostility | −10 to −30 | – | Dropped; almost every community has it |
 | Debts | −30 | – | Stays in Affluence only |
-| The Tax Assessors | +5, or −20 while Affluence is low | – | Dropped, because it reads another pillar. Step 2's tax replaces it. |
+| The Tax Assessors | +5, or −20 while Affluence is low | – | Dropped, because it reads another pillar. |
 | City size, nearby communities, the lord's own Jews, the Nagid's seat | −8 to +46 in all | – | Dropped; too small to notice |
 
 How the new Danger numbers were chosen: Danger already counts Stability at one twentieth, so a −150 term was
@@ -208,20 +216,29 @@ Prestige, Learning) are removed. In their place:
 
 | | Lowest | Second | Middle | Fourth | Top |
 |---|---|---|---|---|---|
-| **Affluence** | May ask others for help; none expected of us | The same; a few families come | **Expected to give**; more families come | **Expected to give half again as much**; appeals reach us from twice as far | **Expected to give double**; appeals reach us from anywhere |
-| **Stability** | Families leave; **losers often refuse rulings**; less warning of a mob | **Some families leave; refusals more likely** | Families stay; a yeshiva may be founded; more warning | **Rulings are usually accepted**; more warning still | **Rulings are rarely refused**; the most warning |
+| **Affluence** | May ask others for help; none expected of us | The same; a few families come | Expected to give; more families come | Appeals reach us from twice as far | Appeals reach us from anywhere |
+| **Stability** | Families leave; **losers often refuse rulings**; less warning of a mob | **Some families leave; refusals more likely** | Families stay; a yeshiva may be founded; more warning | **Losers bear fewer grudges; a new leader settles in sooner**; more warning still | **Hardly anyone bears a grudge; a new leader is accepted at once**; the most warning |
 | **Greatness** | – | – | She'elot begin to arrive | More she'elot | The most |
 
 **Bold is new;** the rest exists already. The new parts are small:
-- **Tzedakah:** multiply `kehillah_employment_aid_budget_value` by 0 / 0 / 1 / 1.5 / 2. Today it reads only the
-  treasury. This gives Affluence the job Daniel likes it for.
 - **Families leaving:** the second level adds 10 to `kehillah_household_departure_chance_value`. The lowest
   already adds 30.
-- **Refusals:** in `kehillah_court_response_effects.txt`, the loser's weight to refuse gains 20 / 10 / 0 / 0 / 0,
-  and to accept 0 / 0 / 0 / 15 / 25.
+- **How a loser takes it:** the weights in `kehillah_court_response_effects.txt` change by level:
 
-Places at the yeshiva already grow with Greatness, and wealth and fame already raise Danger. Greatness gains
-little in step 1, which is honest: its real consequences belong to step 3.
+  | | Falling Apart | Divided | Settled | United | Steadfast |
+  |---|---|---|---|---|---|
+  | Accepts | – | – | – | +15 | +25 |
+  | Accepts, with a grievance (30 today) | – | – | – | −12 | −23 |
+  | Refuses | +20 | +10 | – | – | – |
+
+  For a sound ruling by a court of middling authority, that makes about 16% refuse when Falling Apart, 9%
+  when Divided and 1% from Settled up. Losers who resent the winner go from about 28% when Settled to 17%
+  when United and 6% when Steadfast. **High Stability therefore shows as peace between families,** since
+  refusals are already rare. A rich, stubborn or hostile loser refuses more often at every level.
+- **A new leader:** section 4.10.
+
+**Giving doesn't change in step 1.** Its new rules (5.3) come next, together with the first contracts.
+Greatness gains little in step 1, which is honest: its real consequences belong to step 3.
 
 ### 4.6 Redraw the cards
 
@@ -323,11 +340,12 @@ upper building tiers rather than bringing a limit back.
 
 ### 4.8 Building it
 
-Four commits, each checked with xTiger:
+Five commits, each checked with xTiger:
 - **1a.** The debug event and the "before" table.
 - **1b.** Limits and locks out (4.1, 4.2).
 - **1c.** Threats to Danger, and the new consequences (4.3, 4.5).
 - **1d.** Names, cards and balance (4.4, 4.6, 4.7).
+- **1e.** The refused ruling and the new leader (4.9, 4.10).
 
 **Live checklist (Daniel, on a test save):**
 1. Open Worms' and Troyes' Domain tabs. Each card shows a level, up to three reasons and one consequence, and
@@ -339,29 +357,134 @@ Four commits, each checked with xTiger:
 5. Send an army to occupy the town. Danger rises and Stability doesn't.
 6. Load an old save and let one quarter pass. The pillars change once, then hold.
 7. `error.log` stays clean after hovering all three cards and opening the Community inspector.
+8. By debug event, have a loser refuse a ruling. The event comes after the sitting, once, and each of its four
+   choices does what its tooltip says.
+9. Let a leader die in a United community. The new one's Short Reign penalty is smaller than in a Settled one.
+
+### 4.9 When a ruling is refused
+
+**Today a refusal hardly exists.** It is one red sentence in the verdict and a toast. The case's relief goes
+back to pressure, and nothing else follows. The mark it leaves for ten years (`kehillah_court_defied`) is read
+by nothing.
+
+**Proposed:** after the sitting, the leader decides what to do about it. At most one refusal a sitting; if
+there were two, the graver one comes. It follows the appeal that already comes after a sitting
+(`kehillah_court.0001`).
+
+| Choice | If it works | If it doesn't, or the price |
+|---|---|---|
+| **Reason with him** (a skill check) | He obeys, with a grievance | He holds a grudge against you, and the ruling isn't carried out |
+| **Settle for less** | The matter ends | The winner gets part, and thinks less of you |
+| **Put him under a ban** | He repents and obeys | He leaves, and takes his family and its work with him |
+| **Let it go** | Nobody is angry with you | The court loses authority: the only choice that costs it |
+
+- **Authority:** Daniel removed the automatic loss for a refusal on 2026-12-21. This doesn't bring it back; it
+  is the price of one choice.
+- **The ban:** only heads of a rite or faith, or the Nasi, can declare one today
+  (`kehillah_cherem_authority_trigger`). A community's leader would gain it for one case: someone who defied
+  his own court.
+- **The grudge is vanilla's own relation** (`grudge`, −60 opinion, one-way, shown on the portrait). The mod has
+  no grudge system and never uses this one. It has rivals, a −15 opinion for a loser who resents the winner,
+  and three grievances from tax collecting that are marks on the community, not on a person.
+- **The mark starts to count:** he refuses more readily next time, unless he made peace.
+- **AI courts** settle it without an event, as today.
+
+### 4.10 When a new leader takes over
+
+Daniel, 2026-12-24: "a good idea". **A united community accepts a new leader sooner.**
+
+| | Falling Apart | Divided | Settled | United | Steadfast |
+|---|---|---|---|---|---|
+| Short Reign lasts (10 years in vanilla) | 7.5 | 6 | 5, as today | 2.5 | Not at all |
+| Court authority lost (10 today) | 20 | 15 | 10 | 5 | 0 |
+
+- **Short Reign** is vanilla's fading opinion penalty with a new ruler. Both of our governments already halve
+  it (`short_reign_duration_mult = -0.5`), and vanilla uses the same modifier in traits, laws and artifacts.
+  A character modifier by level would add to it. Check in the game that the two do add.
+- **The level is the one he inherits,** fixed on the day he takes over. Otherwise a good first year would
+  shorten a penalty he is already living through.
+- **Authority** is `kehillah_court_authority_succession`, one number today.
+
+### 4.11 Later: informers
+
+Daniel likes them but fears the work. **They don't need a system of their own.** A Cold or Hostile lord already
+makes Demands, with a chance each quarter and five years between them. An accusation he was once paid to drop
+already adds to that chance, even under a kinder lord. An informer would be one more such reason:
+- **When:** the community is Divided or worse, and someone in it has a grudge or rivalry with the leader.
+- **What changes:** a demand may come, its text names the informer, and one more choice deals with him
+  first. The demand itself, its costs and its cooldown stay as they are.
+- **Order:** after 4.9, since that is where the grudges come from. Not part of step 1.
 
 ## 5. Step 2: Affluence as a live reading
 
-**The point:** the treasury is what the community *has*; Affluence is how its families *live*. They must be
-able to move apart, and today they can't. 95% of work income goes to the treasury at a fixed rate
-(`kehillah_treasury_share`), so the player never chooses between them.
+**The point:** the treasury is what the leader can spend; Affluence is the wealth of everyone in the
+community. Today it repeats the income of the trades and asks nothing of the player.
 
-**The lever: a communal tax,** Light, Ordinary or Heavy. The choice, its cooldown and its three events exist
-in script (`kehillah_economy_assess_light` / `ordinary` / `heavy`), but no window shows them, and the jobs
-economy doesn't read the result. One everyday petition (`kehillah_days.0021`) already lowers the tax, so today
-that choice changes little.
+### 5.1 What it reads
 
-| Tax | Treasury's work income | Affluence |
+1. **Earnings:** what all the trades bring in, **in total**. Daniel, 2026-12-24: "the total wealth of the
+   community rather than just average". The first draft read it per family. It is close to a total already,
+   except that each trade is capped at 60, so the cap goes.
+2. **Families without work:** the main thing that pulls it down.
+3. **The times:** charter, war, decrees and debts, as one input (`kehillah_employment_context_value`).
+
+**A bigger community is therefore richer,** and is asked for more. To keep size from winning everything, the
+number of families stops counting toward Greatness in step 3, and a family without work costs more than it
+adds.
+
+### 5.2 The communal tax: not settled
+
+The first draft added a Light, Ordinary or Heavy tax, which moves money between the families and the
+treasury. The collection in 5.3 now joins the two in a way the player can see, so the tax may not be needed.
+**Recommended: leave it out,** and take the hidden assessment out of the script with it
+(`kehillah_economy_assess_light` / `ordinary` / `heavy`). No window shows that assessment and the jobs economy
+ignores its result.
+
+### 5.3 Giving
+
+Daniel's model, 2026-12-24: every community is asked for help. A richer one is asked more often, and its
+families help to pay.
+
+**What goes away:**
+- **The "name for giving"** (`kehillah_giving_reputation`), a hidden number from −100 to 100. Daniel:
+  "extraneous".
+- **The shares.** The tooltip says one, two or three shares by Affluence. The script uses the treasury's
+  yearly surplus instead, and with six givers or more everyone gives the same 25 gold.
+- **Greatness for giving.** Every gift gives Piety instead, which answering a letter doesn't do today.
+- **Any yearly sum.** You are asked by someone, for a reason.
+
+**What is asked, and who pays:**
+
+| Affluence | Asked by | A usual gift | The families cover |
+|---|---|---|---|
+| Destitute, Struggling | Beggars at the door. We may ask others. | Small | Nothing |
+| Modest | Neighbors too | One share (25 gold, by era) | A third |
+| Comfortable | Twice as far | Two shares | Two thirds |
+| Wealthy | Anywhere | Three shares | All of it |
+
+- **Two ways to pay:** from the chest, or **take up a collection**, where the families cover the part above.
+- **They tire:** the second collection in a year covers half as much, and a third covers nothing. So the first is
+  a gift from everyone, and the question is **whom to help with it.**
+- **Refusing** costs you with the one who asked, and nobody else. A generous or compassionate leader takes stress.
+- **When you need help,** what others think of you decides who sends it, and those you helped come first.
+
+**Who asks, and what comes of it.** Every gift gives Piety. On top of that:
+
+| Who | What may come of it | Built today |
 |---|---|---|
-| Light | × 0.75 | Major bonus |
-| Ordinary | × 1 | – |
-| Heavy | × 1.25 | Major penalty; more families leave |
+| **A community struck by disaster,** or with a captive | Its leader's friendship; a favor if you gave the most; refuge for your people later | Needs, opinion, favor and a grateful captive |
+| **A young, starving community** | An ally for life, and a place for your families without work | – |
+| **The poor of the Land of Israel** | The most Piety; sometimes a book, or news | The emissary's visit and a decision |
+| **Beggars** | A little Piety. Sometimes one stays, and turns out to be somebody. | – |
+| **Torah learners** | A share in their merit, as Zevulun had in Yissachar's: more Piety when they finish, and a book dedicated to you | – |
 
-**Four inputs:**
-1. **Work:** the share of able adults with work.
-2. **Earnings:** trade income *per family*, not in total. A big community with two rich trades isn't well off.
-3. **The communal tax.**
-4. **The times:** charter, war, decrees and debts, as one input (`kehillah_employment_context_value`).
+The first two arrive as pins on the map, the rest as events (section 7).
+
+**AI communities** follow the same sums, pay without a collection, and choose by opinion and nearness. Mutual
+aid must keep working among them, because contracts are for players only. Check in a soak that struck
+communities still get enough.
+
+### 5.4 Events
 
 **Events stop adding Affluence points.** There are 62 calls to the pillar effect and up to 51 direct writes
 to go through. Each becomes something Affluence then reads:
@@ -371,15 +494,13 @@ to go through. Each becomes something Affluence then reads:
 | A small gain or loss | Gold to or from the treasury |
 | A trade does well or badly | That trade earns more or less for a while |
 | A pogrom or a fire | Damaged buildings and lost posts (pogroms already wreck buildings), and "The Quarter was plundered" for five years |
-| A sermon or council task on Affluence | The tax weighs less for a year, or a trade earns more |
+| A sermon or council task on Affluence | A trade earns more, or the families give more to the next collection |
 
 **Also to settle in step 2:**
-- **The Commercial style and the perks** that boost Affluence gains need a new effect. Suggested: the tax
-  weighs less on families.
+- **The Commercial style and the perks** that boost Affluence gains need a new effect. Contracts give the style
+  one (section 7). The perks could make collections cover more.
 - **The old wealth score** (0–100 a family) still runs, though the jobs economy bypasses it. Recommended:
   retire it, so a family has one economic story.
-- **What lords want:** [What the lords ask](2026-12-23-what-the-lord-asks.md) is still a proposal. If it is
-  built, its requests for money should grow with Affluence.
 
 ## 6. Step 3: Greatness as a record
 
@@ -404,16 +525,105 @@ now judges in Mainz, the ruling others follow.
 - **It falls only for a reason with a name:** a book is banned, a ruling is overturned, followers leave, the
   library burns. It never fades.
 - **Events that give Greatness today** (108 calls and many direct writes) either add to the record or give
-  Prestige, Piety or Learning experience instead.
+  Prestige, Piety or Learning experience instead. That includes four in contracts and lending: the two rewards
+  for a translation (20, or 15 for a stolen book), the bonus for bargaining over a loan, and a loan repaid.
+  They stay until this step, because there is no record to write to before it.
 - **The card names the achievement** in its reasons, and its tooltip lists the record.
-- **It changes who seeks you out:** more she'elot and from farther away, more and better students, better
-  guest judges, scholars asking to settle, and other communities calling your people to their seats. The last
-  was proposed in November (D3) and never built.
+- **What stops counting:** buildings, the number of families, the community's age, and who your people know at
+  court. They are not things you are known for.
 
-**Watch for a loop:** Greatness brings students, and students bring Greatness. It is slow, because a student
-counts only once he leads elsewhere, and each one counts for less. Check it in the soak.
+### 6.1 What it does
 
-## 7. Questions for Daniel
+| Effect | How | Daniel, 2026-12-24 |
+|---|---|---|
+| **Greater people bring contracts** | Section 7 | "I like the idea" |
+| **Travelers and pilgrims** | From Well Known up, events with a guest who has a reason to come here: a merchant with news, a pilgrim on his way to the Land of Israel, a scholar with a book. He leaves gold, news or a copy. | "Could be cool" |
+| **More weight at synods and the Sanhedrin** | Delegates who are undecided lean the way of the more famous community. Its rabbi also stands better when a Nasi is chosen, which today counts learning and Piety. | "An interesting idea" |
+| **Students prefer greater yeshivot** | Below | Good, "even if it's not the main effect" |
+
+- **Synods:** each delegate has one vote, and that stays, so the count is easy to follow. Fame changes minds,
+  not arithmetic. Communities that follow the host's rulings already vote with him in the same way.
+- **Students:** the students who arrive on their own don't choose among yeshivot today. Each yeshiva rolls for its own newcomers, by its
+  rank, its former students and its followers. Greatness would add to that roll, and to where AI leaders go to
+  study, which counts a yeshiva's fame and its distance.
+- **Places at the yeshiva are out of scale:** one for every 5 points, so 500 Greatness gives 100 places. It
+  should be about one for every 50. This is a small fix that needn't wait for step 3.
+
+**Not effects of Greatness.** A lord who wants your experts, and your weight with a lord, are things that
+happen to you and that you can use (Daniel: "more like an input"). They belong to contracts and favors.
+
+**Parked: marriages.** Families elsewhere could seek a match with a famous community. Daniel finds it "kind of
+thin, but worth exploring", and it may repeat what a dynasty's prestige does. It would need to be about the
+community and not the house, such as a scholar sought as a son-in-law for his learning.
+
+### 6.2 Who sends she'elot
+
+Two rules exist today. A question about a passage goes to a teacher, a former teacher, or the head of the rite. A
+case sent by another community goes to anyone whose Greatness is 400 or more, or who heads a Geonic rite.
+
+**Proposed: one rule for both,** and no Greatness requirement. They write to:
+1. their leader's teacher or former teacher;
+2. the head of their rite, then of the main rite;
+3. the community whose rulings they already follow.
+
+**Answering builds Greatness instead of needing it.** People write to someone they know, which is how it
+should feel. The risk is silence: if few AI leaders have a recorded teacher, few letters come. Count them in a
+soak before removing the old rule.
+
+### 6.3 Watch for a loop
+
+Greatness brings students and scholarly contracts, and both bring Greatness. It is slow, because a student
+counts only once he leads elsewhere, and each further achievement of a kind counts for less. Check it in the
+soak.
+
+## 7. Contracts
+
+Worked out on 2026-12-24, at Daniel's request, between the two sessions writing this spec and
+[Kehillah contracts](2026-12-24-kehillah-contracts.md). Daniel hasn't approved the details. That spec owns the
+contracts, their pins and their pace. This one owns the pillars and the giving rules.
+
+**Your leadership style decides what kind of work comes most. Your pillars decide who asks and how large it
+is.** Daniel, 2026-12-24: "Greater, wealthier, more stable communities get different kinds of requests from more
+prominent people."
+
+| The pillar that decides | Contracts |
+|---|---|
+| **Affluence** | A loan, rare goods |
+| **Stability** | A person for his court, news of another lord, news of a distant realm, collecting his taxes |
+| **Greatness** | A translation, Hebrew lessons, the empty post (including one that asks for your own scholar by name) |
+
+| Rung | Level of that pillar | Who comes |
+|---|---|---|
+| **Local** | Below the middle | Your overlord, the county's lord and neighbors, with small jobs |
+| **Regional** | Middle | The same people, with larger ones |
+| **Great** | Fourth and top | They still come. So does **one great ruler from far away,** with work nobody else offers |
+
+- **Your overlord can ask at any level.** Weak communities need his favor most.
+- **At most one of the three offers is a Great one,** so the people you know keep coming.
+- **Divided or worse,** someone at home objects before you take work that reads Stability.
+- **Pillars don't make contracts more frequent.** Appeals for help are the exception: they come because
+  something happened, they don't use up the places for contracts, and a richer community hears more of them.
+- **No contract gives pillar points,** once step 3 has replaced those that do today. It leaves something the
+  pillar already reads: gold or a trade (Affluence), an empty post or a case for your court (Stability), a book, a
+  student in a post or a community that follows you (Greatness).
+- **Appeals:** a struck community, a captive and a young, starving community are pins on the map. Accepting one
+  opens the choice in 5.3. Letting it lapse costs only the asker's opinion. Beggars, Torah learners and the
+  emissary are events.
+- **One favor for giving:** mutual aid already gives one to whoever gave the most. Contracts add no second one.
+- **A summons to a disputation** stays an event, because you can't refuse it.
+- **Small communities:** Affluence is now a total, so a small one may never be Comfortable. Its way to great
+  askers is Greatness or Stability.
+
+**Order across both specs** (recommended; Daniel hasn't answered yet):
+1. Pillars, step 1 (section 4). It moves the threats that make a lord's favor worth having.
+2. Contracts, stage 1a: the board, its first six types, and favors.
+3. Contracts, stage 1b, with the giving rules (5.3).
+4. Pillars, steps 2 and 3, with contracts' stage 3.
+
+**Balance Danger once, over both:** lending and tax collecting raise it, a lord who likes you lowers it, and
+step 1 moves more threats into it.
+
+## 8. Questions for Daniel
 
 1. **The level names** (4.4). Do any sound wrong? "A Light to the Diaspora" is the boldest.
 2. **Families for the Synagogue** (4.2): 2, 3, 5 and 7. A community usually has 2 to 9 families. Recommended:
@@ -422,3 +632,5 @@ counts only once he leads elsewhere, and each one counts for less. Check it in t
    step 3. The alternative is to keep only its Prestige bonus until then.
 4. **The Shtadlan** (4.3). He now protects against Danger, and is one council seat among five. Is that enough
    for him?
+5. **The communal tax** (5.2). Recommended: leave it out, now that families pay through collections.
+6. **The order** (section 7). Recommended: pillars step 1, then the first contracts.
