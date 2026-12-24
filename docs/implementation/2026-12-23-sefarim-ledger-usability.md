@@ -58,3 +58,35 @@ it has room to be improved and definitely some corners that are hard to reach or
 
 - No search box: CK3's GUI has no function that looks for text inside text.
 - Author, Your study and Your copy do not sort. Each would need its own order built in script.
+
+## Addendum, 2026-12-24: the catalogue layout, the standing scale and Future Works
+
+**Status:** Built and seen in game (Rashi, Troyes, 1066). Supersedes the column heads, the card tabs, the
+nine-pip ladder and the Room to Write page above.
+
+Daniel found the first pass cluttered, liked the catalogue mock-up, and asked for standings whose look
+says what they mean, and for a better page and name than Room to Write.
+
+- **List:** one parchment catalogue under a heading for each standing, two lines to a work. Filters sit
+  behind one button. The card is one page of folding sections; it has no tabs.
+- **Standing scale:** twelve steps in four groups. Red is censured, grey is obscure, bronze to gold is
+  earned by its readers, tekhelet is canon. The work's own step is framed; steps it cannot reach are dim.
+  The same colours edge every list row, the headings, the other rites and the linked works. The two lower
+  canon standings are now teal wherever a standing is named, not only here.
+- **Why it stands here** holds both the assessment and what raises it. They answered one question.
+- **Future Works** (was Room to Write): texts down the side and readings across, for Scripture and for the
+  Talmud, then law, thought, and verse, history and custom. Three little books show the places taken. A quill
+  marks the player's inspiration, a gold line a work they know enough to write. The card names who has
+  written one, what it asks (met or not), and the great work it could become.
+- Classical midrashim do not take a place, so Midrash on the Torah reads as unwritten. That is the older
+  rule, unchanged.
+
+Files: `scripts/kehillah_generate_future_works.py` (new, run by `kehillah_generate_ledger_view.py`) writes the
+effects and the `kehillah_future_pick_*` scripted GUIs. `kehillah_lib_ledger_open` measures the page.
+`kehillah_niche_rows_effect` had no other caller and is gone. The `kehillah_fw_gate_*` lines restate
+`BASE_GATE` in `scripts/kehillah_writing_sparks.py`: change them together.
+
+Checks: xTiger 4,968 reports, none new; ledger forecast, workplace and resident work tests pass; writing flow
+fails 1 of 15 (`test_authored_future_work_is_visible_before_historical_date`), as it did before this work. The
+employment test was not run, because it rewrites files the open game was reading. Not tried: the card of a
+censured work, a rite other than Ashkenaz, and Seek and Watch in play.

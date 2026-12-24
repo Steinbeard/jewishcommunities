@@ -948,9 +948,6 @@ def effects() -> str:
             "\t\t\tOR = { " + " ".join(f"var:kehillah_spark_{s}_niche ?= flag:$NICHE$" for s in SLOTS) + " }", "\t\t}",
             "\t\tset_variable = { name = kehillah_niche_filled value = flag:$NICHE$ days = 90 }",
             "\t\ttrigger_event = { id = kehillah_spark.0004 days = 3 }", "\t}", "}",
-            "# Scope: the player, opening the Ledger: every niche, for the Room to Write list (gui/kehillah_sefarim_ledger.gui).",
-            "kehillah_niche_rows_effect = {", "\tif = {", "\t\tlimit = { NOT = { has_variable_list = kehillah_niche_rows } }"] + [
-            f"\t\tadd_to_variable_list = {{ name = kehillah_niche_rows target = flag:{n} }}" for n in N.NICHES] + ["\t}", "}",
             "# Scope: the author of a historical work, just written: it may have taken the last place.", "kehillah_niche_named_effect = {"]
     out += chain([(f"var:kehillah_writing_niche ?= flag:{n} kehillah_niche_taken_{n} = {ROOM}", [f"kehillah_niche_filled_effect = {{ NICHE = {n} }}"])
                   for n in N.NICHES if fills(n)]) + ["}"]
