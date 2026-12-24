@@ -173,6 +173,7 @@ kehillah_aid_save_asker_effect = {
 # PAYING for a gift. Scope: a Kehillah leader; scope:kehillah_gift_sum saved.
 # From the chest:
 kehillah_gift_from_chest_effect = {
+	save_scope_value_as = { name = kehillah_gift_from_chest value = scope:kehillah_gift_sum }
 	kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_gift_sum }
 }
 # Or by a collection: the families cover their part, the chest the rest, and
@@ -983,7 +984,7 @@ kehillah_aid_refugees_taken_in_effect = {
 # APPEALS ON THE MAP (contracts stage 1b). kehillah_appeal_contract carries
 # kehillah_ct_need (the needy character), kehillah_ct_why (the need's kind),
 # kehillah_ct_open (a year) and, once taken up, kehillah_ct_sum (what we have
-# gathered). It is no work for a lord: it takes none of the board's places and
+# gathered) and kehillah_ct_chest (how much of it is the chest's). It is no work for a lord: it takes none of the board's places and
 # asks for no free hands. The chain is events/kehillah_appeal_events.txt.
 # =====================================================================
 
@@ -1021,6 +1022,7 @@ kehillah_ap_begin_effect = {
 	save_scope_as = kehillah_ct
 	set_variable = { name = kehillah_ct_taken value = yes }
 	set_variable = { name = kehillah_ct_sum value = 0 }
+	set_variable = { name = kehillah_ct_chest value = 0 }
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
 	var:kehillah_ct_need = { save_scope_as = kehillah_aid_need }
 	task_contract_taker = {
@@ -1066,20 +1068,37 @@ kehillah_ap_ended_effect = {
 				}
 			}
 		}
+		# He who asked is dead, and the need is not: we may be asked again.
+		else_if = {
+			limit = {
+				exists = task_contract_taker.primary_title
+				scope:kehillah_aid_need ?= { is_alive = yes }
+			}
+			task_contract_taker.primary_title = { save_scope_as = kehillah_aid_refuser_seat }
+			scope:kehillah_aid_need = {
+				if = {
+					limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_refuser_seat } }
+					remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_refuser_seat }
+				}
+			}
+		}
 	}
 	else_if = {
 		limit = {
-			exists = task_contract_taker
-			var:kehillah_ct_sum ?= { this > 0 }
+			has_variable = kehillah_ct_sum
+			has_variable = kehillah_ct_chest
+			var:kehillah_ct_sum > 0
+			task_contract_taker ?= { is_alive = yes }
 		}
-		save_scope_value_as = { name = kehillah_gift_sum value = var:kehillah_ct_sum }
+		# The families have theirs back, and the chest its own.
+		save_scope_value_as = { name = kehillah_ap_back value = var:kehillah_ct_chest }
 		task_contract_taker = {
 			send_interface_message = {
 				type = msg_kehillah_news_money
 				title = kehillah_ap_too_late_title
 				desc = kehillah_ap_too_late_desc
 				left_icon = scope:kehillah_aid_asker
-				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_gift_sum }
+				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_ap_back }
 			}
 		}
 	}
@@ -1102,7 +1121,10 @@ kehillah_ap_gather_effect = {
 	save_scope_value_as = { name = kehillah_gift_will_give value = kehillah_gift_piety_value }
 	custom_tooltip = kehillah_ap_will_give_tt
 	hidden_effect = {
-		scope:kehillah_ct = { set_variable = { name = kehillah_ct_sum value = scope:kehillah_gift_sum } }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_ct_sum value = scope:kehillah_gift_sum }
+			set_variable = { name = kehillah_ct_chest value = scope:kehillah_gift_from_chest }
+		}
 		primary_title = { save_scope_as = kehillah_aid_giver_seat }
 		scope:kehillah_aid_need = {
 			if = {

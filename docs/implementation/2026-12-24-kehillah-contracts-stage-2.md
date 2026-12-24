@@ -3,8 +3,9 @@ feels solid"). Records what stage 2 of [Kehillah contracts](../spec/2026-12-24-k
 really does, and where it departs from the spec. Builds on
 [stage 1a](2026-12-24-kehillah-contracts-stage-1a.md) and [the appeals](2026-12-24-kehillah-contracts-stage-1b-appeals.md).
 Seen in game at Worms, and after an expulsion at Reims: every event of the three new chains, the crossed lord, both
-kinds of heir, the unpaid bond, and a favor spent on an expulsion, a new home and a candidacy. Not seen: a debt won
-before the lord's court, a bond sold and handed over, and a ransom for the man arrested for writing to us.
+kinds of heir, the unpaid bond, and a favor spent on an expulsion, a new home and a candidacy. A second pass
+the same day reviewed all six steps and mended what it found; see [After the review](#after-the-review). Not seen: a
+bond sold and handed over.
 
 # Kehillah contracts, stage 2: what is built
 
@@ -56,6 +57,38 @@ who refuses to pay, because his clergy call the bond usury, brings the same choi
 - **The unpaid bond is work we set ourselves,** on the same board. It has no lord who pays.
 - **Refuge after an expulsion** comes from any lord who owes a favor and has room, not only the great ruler.
 - **The informer at home** (spec section 5) waits for the redesign's section 4.11.
+
+## After the review
+
+A review of all six steps (pillars 1 to 3, contracts 1a, 1b and 2), then more play at Worms, Granada and Reims.
+
+**When the leader dies with work in hand.** The game doesn't call a contract's `on_invalidated` when its taker dies, so
+gold was lost and a man sent away never came home. `kehillah_contract_leader_died` (on death) now returns what the chest
+paid, brings him home, and closes the contract. At `on_death` the titles, the chest and the contracts still exist.
+
+**An expulsion, and a town after it.**
+
+- *The chest goes on the carts.* The exiles used to lose all of it; the text promised that only a share is seized. What is
+  left goes into the next community's chest (`kehillah_exiles_chest`). 341 gold at Worms became 171 at Reims.
+- *The ransom comes from the chest,* not from the leader's own purse, and grows with the chest.
+- *An edict withdrawn while the page is open* no longer sends us away, and a favor spent on it comes back.
+- *If the promised town is no longer his,* the lord finds another. If he has none, he is asked again every two months for a
+  year, and then still owes us.
+
+**Smaller repairs.**
+
+- Gold from an appeal that ends early comes back only up to what our chest paid. If the price falls, so does our part.
+- An asker who dies before we answer isn't held against us.
+- The learner's book reaches the leader's successor, with words of its own.
+- The scholar comes only when he really has a book we lack. Otherwise it's the trader.
+- A lord who borrowed from us meanwhile can't be lent to again, and a paid debt can't be recovered.
+- What the first page of a job decided is remembered on that job, not on the leader.
+- The steward for a toll is never the lord's wife, son or heir. An heir who is the player can't be sent away for good.
+- A choice already used up says so. It showed raw code in the expulsion, crisis, decree and trial pages.
+
+**How it stands.** The world ran by itself from September 1066 to February 1074 without an error from these files. Of 61 communities
+60 were still there. Middle values: Affluence 628 (361 to 859), Stability 654 (467 to 898), Greatness 466 (290 to 981),
+Danger 11 (0 to 88).
 
 ## For whoever builds next
 

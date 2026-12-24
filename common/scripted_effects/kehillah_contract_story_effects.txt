@@ -141,7 +141,7 @@ kehillah_ct_pick_bidder_effect = {
 # --- The loan's books.
 kehillah_ct_saw_books_effect = {
 	custom_tooltip = kehillah_ct_saw_books_tt
-	hidden_effect = { set_variable = kehillah_ct_saw_books }
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_ct_saw_books } }
 }
 kehillah_ct_saw_nothing_effect = { custom_tooltip = kehillah_ct_saw_nothing_tt }
 
@@ -240,6 +240,9 @@ kehillah_ct_send_effect = {
 	scope:$WHO$ = {
 		save_scope_as = kehillah_ct_sent
 		add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 }
+		hidden_effect = {
+			scope:kehillah_ct = { set_variable = { name = kehillah_ct_away_man value = scope:kehillah_ct_sent } }
+		}
 	}
 }
 kehillah_ct_return_effect = {
@@ -275,6 +278,10 @@ kehillah_ct_moves_to_lord_effect = {
 				remove_character_modifier = kehillah_ct_away_modifier
 			}
 		}
+		if = {
+			limit = { scope:kehillah_ct_sent = { is_councillor = yes } }
+			fire_councillor = scope:kehillah_ct_sent
+		}
 		scope:kehillah_ct_lord = {
 			add_courtier = scope:kehillah_ct_sent
 			kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_friend_at_court_outlook }
@@ -306,7 +313,7 @@ kehillah_ct_found_out_effect = {
 	}
 	if = {
 		limit = {
-			has_variable = kehillah_ct_used_contact
+			scope:kehillah_ct = { has_variable = kehillah_ct_used_contact }
 			scope:kehillah_ct_contact ?= { is_alive = yes }
 		}
 		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }

@@ -123,7 +123,7 @@ kehillah_work.0101 = {
 	title = kehillah_work.0101.t
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { has_variable = kehillah_ct_saw_books } desc = kehillah_work.0101.desc_seen }
+			triggered_desc = { trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_saw_books } } desc = kehillah_work.0101.desc_seen }
 			desc = kehillah_work.0101.desc_unseen
 		}
 	}
@@ -133,6 +133,7 @@ kehillah_work.0101 = {
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_lord = { NOT = { kehillah_owes_community_trigger = { TITLE = root.primary_title } } }
 	}
 	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
 
@@ -146,8 +147,8 @@ kehillah_work.0101 = {
 
 	option = {
 		name = kehillah_work.0101.b
-		trigger = { has_variable = kehillah_ct_saw_books treasury >= kehillah_ct_sum_value }
-		show_as_unavailable = { has_variable = kehillah_ct_saw_books }
+		trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_saw_books } treasury >= kehillah_ct_sum_value }
+		show_as_unavailable = { scope:kehillah_ct = { has_variable = kehillah_ct_saw_books } }
 		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 		kehillah_ct_lend_effect = { AMOUNT = kehillah_ct_sum_value HOW = open HOLD = strong }
 		hidden_effect = { scope:kehillah_ct = { complete_task_contract = kehillah_ct_lent } }
@@ -176,9 +177,6 @@ kehillah_work.0101 = {
 	option = {
 		name = kehillah_work.0101.e
 		kehillah_ct_give_up_effect = yes
-	}
-	after = {
-		remove_variable = kehillah_ct_saw_books
 	}
 }
 
@@ -401,7 +399,7 @@ exists = scope:kehillah_ct_contact
 		name = kehillah_work.0120.a
 		add_gold = kehillah_ct_purse_gold
 		custom_tooltip = kehillah_work.0120.a.tt
-		hidden_effect = { set_variable = kehillah_ct_took_purse }
+		hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_ct_took_purse } }
 	}
 
 	option = {
@@ -440,7 +438,7 @@ kehillah_work.0121 = {
 		scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
 		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 		if = {
-			limit = { has_variable = kehillah_ct_took_purse }
+			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_took_purse } }
 			custom_tooltip = kehillah_ct_purse_told_tt
 			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 			kehillah_ct_worse_effect = yes
@@ -452,7 +450,7 @@ kehillah_work.0121 = {
 		kehillah_ct_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_work.0121.b WIN = kehillah_ct_much_better_effect LOSE = kehillah_ct_better_effect }
 		scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
 		if = {
-			limit = { has_variable = kehillah_ct_took_purse }
+			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_took_purse } }
 			custom_tooltip = kehillah_ct_purse_told_tt
 			scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 			kehillah_ct_worse_effect = yes
@@ -469,7 +467,6 @@ kehillah_work.0121 = {
 		if = { limit = { has_trait = honest } stress_impact = { honest = medium_stress_impact_gain } }
 	}
 	after = {
-		remove_variable = kehillah_ct_took_purse
 		trigger_event = { id = kehillah_work.0900 days = { 6 12 } }
 	}
 }
@@ -843,6 +840,7 @@ kehillah_work.0142 = {
 
 	option = {
 		name = kehillah_work.0142.a
+		trigger = { scope:kehillah_ct_sent = { NOT = { is_player_heir_of = root } } }
 		kehillah_ct_stays_there_effect = yes
 		kehillah_ct_better_effect = yes
 	}
@@ -899,7 +897,7 @@ kehillah_work.0150 = {
 		trigger = { exists = scope:kehillah_ct_contact }
 		kehillah_ct_much_better_effect = yes
 		custom_tooltip = kehillah_work.0150.b.tt
-		hidden_effect = { set_variable = kehillah_ct_used_contact }
+		hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_ct_used_contact } }
 	}
 
 	option = {
@@ -942,7 +940,7 @@ kehillah_work.0151 = {
 		kehillah_ct_much_better_effect = yes
 		random_list = {
 			35 = {
-				modifier = { add = 20 has_variable = kehillah_ct_used_contact }
+				modifier = { add = 20 scope:kehillah_ct = { has_variable = kehillah_ct_used_contact } }
 				desc = kehillah_work.0151.a.lose
 				send_interface_toast = {
 					type = event_toast_effect_bad
@@ -982,7 +980,6 @@ kehillah_work.0151 = {
 		}
 	}
 	after = {
-		remove_variable = kehillah_ct_used_contact
 		trigger_event = { id = kehillah_work.0900 days = { 8 15 } }
 	}
 }
@@ -999,7 +996,8 @@ kehillah_work.0900 = {
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { has_task_contract_type = kehillah_realm_contract } } desc = kehillah_work.0900.desc_realm_good }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth = kehillah_ct_fair_worth } scope:kehillah_ct = { has_task_contract_type = kehillah_realm_contract } } desc = kehillah_work.0900.desc_realm_fair }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth <= 0 } scope:kehillah_ct = { has_task_contract_type = kehillah_realm_contract } } desc = kehillah_work.0900.desc_realm_poor }
-			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:self } } desc = kehillah_work.0900.desc_lessons_self_good }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:self } scope:kehillah_ct_lord.faith = faith:catholic } desc = kehillah_work.0900.desc_lessons_self_good }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:self } } desc = kehillah_work.0900.desc_lessons_self_good_other }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:letter } } desc = kehillah_work.0900.desc_letter_good }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth = kehillah_ct_fair_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:letter } } desc = kehillah_work.0900.desc_letter_fair }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth <= 0 } scope:kehillah_ct = { var:kehillah_ct_why = flag:letter } } desc = kehillah_work.0900.desc_letter_poor }
@@ -1554,7 +1552,7 @@ kehillah_work.0180 = {
 		name = kehillah_work.0180.b
 		kehillah_ct_much_better_effect = yes
 		custom_tooltip = kehillah_work.0180.b.tt
-		hidden_effect = { set_variable = kehillah_ct_used_far_contact }
+		hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_ct_used_far_contact } }
 	}
 
 	option = {
@@ -1603,7 +1601,7 @@ kehillah_work.0181 = {
 			limit = { exists = scope:kehillah_ct_source }
 			random_list = {
 				25 = {
-					modifier = { add = 20 has_variable = kehillah_ct_used_far_contact }
+					modifier = { add = 20 scope:kehillah_ct = { has_variable = kehillah_ct_used_far_contact } }
 					desc = kehillah_work.0181.a.lose
 					send_interface_toast = {
 						type = event_toast_effect_bad
@@ -1645,7 +1643,6 @@ kehillah_work.0181 = {
 		}
 	}
 	after = {
-		remove_variable = kehillah_ct_used_far_contact
 		trigger_event = { id = kehillah_work.0900 days = { 8 15 } }
 	}
 }
@@ -1806,6 +1803,11 @@ kehillah_work.0195 = {
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
+		# He has not paid while we were on the way.
+		OR = {
+			scope:kehillah_ct = { var:kehillah_ct_why = flag:repudiated }
+			scope:kehillah_ct_lord = { kehillah_ct_owes_title_trigger = { TITLE = root.primary_title } }
+		}
 	}
 	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
 	immediate = {

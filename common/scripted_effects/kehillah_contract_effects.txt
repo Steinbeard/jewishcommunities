@@ -798,6 +798,7 @@ kehillah_ct_begin_effect = {
 	save_scope_as = kehillah_ct
 	set_variable = { name = kehillah_ct_taken value = yes }
 	set_variable = { name = kehillah_ct_worth value = 0 }
+	set_variable = { name = kehillah_ct_ours value = task_contract_taker.primary_title }
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
 	var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
 	var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
@@ -852,8 +853,36 @@ kehillah_ct_ended_effect = {
 	}
 	else = {
 		task_contract_taker ?= { custom_tooltip = kehillah_task_contract_fell_through_tt }
-		kehillah_ct_stop_collecting_effect = yes
+		kehillah_ct_let_go_effect = yes
 	}
+}
+# Scope: the contract. Our people leave the town's doors, and whoever was at his
+# court for it comes home.
+kehillah_ct_let_go_effect = {
+	kehillah_ct_stop_collecting_effect = yes
+	var:kehillah_ct_away_man ?= {
+		if = {
+			limit = { has_character_modifier = kehillah_ct_away_modifier }
+			hidden_effect = { remove_character_modifier = kehillah_ct_away_modifier }
+		}
+	}
+}
+# Scope: the contract; our leader is dying (kehillah_contract_leader_died). What
+# he had gathered for somebody goes back: the chest gets its own part.
+kehillah_ct_leader_died_effect = {
+	set_variable = kehillah_ct_over
+	kehillah_ct_let_go_effect = yes
+	if = {
+		limit = {
+			has_task_contract_type = kehillah_appeal_contract
+			has_variable = kehillah_ct_sum
+			has_variable = kehillah_ct_chest
+			var:kehillah_ct_sum > 0
+		}
+		save_scope_value_as = { name = kehillah_ap_back value = var:kehillah_ct_chest }
+		task_contract_taker = { kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_ap_back } }
+	}
+	debug_log = "kehillah_ct_leader_died_effect: a leader died with work in hand"
 }
 
 # --- The rewards. Scope: the contract.
@@ -1246,8 +1275,8 @@ kehillah_ct_stop_collecting_effect = {
 	if = {
 		limit = {
 			has_task_contract_type = kehillah_taxes_contract
-			task_contract_taker.primary_title ?= { has_variable = kehillah_ct_collecting }
+			var:kehillah_ct_ours ?= { has_variable = kehillah_ct_collecting }
 		}
-		hidden_effect = { task_contract_taker.primary_title = { remove_variable = kehillah_ct_collecting } }
+		hidden_effect = { var:kehillah_ct_ours = { remove_variable = kehillah_ct_collecting } }
 	}
 }

@@ -279,7 +279,7 @@ kehillah_appeal.0021 = {
 
 	option = {
 		name = kehillah_appeal.0021.c
-		kehillah_receive_communal_funds_effect = { AMOUNT = kehillah_ap_third_value }
+		kehillah_receive_communal_funds_effect = { AMOUNT = kehillah_ap_third_back_value }
 		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 		custom_tooltip = kehillah_ap_two_thirds_tt
 		kehillah_ap_send_effect = { REACH = 0.67 }
@@ -578,7 +578,10 @@ kehillah_appeal.0111 = {
 	type = character_event
 	title = kehillah_appeal.0111.t
 	desc = {
-		desc = kehillah_appeal.0111.desc
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_learner_host = root } desc = kehillah_appeal.0111.desc }
+			desc = kehillah_appeal.0111.desc_after
+		}
 	}
 	theme = learning
 	override_background = { reference = study }
@@ -586,7 +589,9 @@ kehillah_appeal.0111 = {
 	right_portrait = { character = scope:kehillah_learner animation = personality_content }
 
 	trigger = {
+		government_has_flag = government_is_kehillah
 		scope:kehillah_learner ?= { is_alive = yes }
+		exists = scope:kehillah_learner_host
 	}
 
 	option = {
@@ -598,6 +603,7 @@ kehillah_appeal.0111 = {
 
 	option = {
 		name = kehillah_appeal.0111.b
+		trigger = { scope:kehillah_learner_host = root }
 		add_piety = major_piety_gain
 		stress_impact = { humble = minor_stress_impact_loss arrogant = medium_stress_impact_gain }
 		kehillah_learner_book_effect = yes
@@ -625,4 +631,14 @@ kehillah_appeal.0901 = {
 		scope:kh_wanderer_dest ?= { exists = holder }
 	}
 	immediate = { kehillah_door_guest_moves_effect = yes }
+}
+
+# The learner has finished: to whoever leads the community that fed him.
+kehillah_appeal.0112 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_learner
+		scope:kehillah_learner_seat.holder ?= { trigger_event = kehillah_appeal.0111 }
+	}
 }

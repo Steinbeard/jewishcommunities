@@ -26,7 +26,7 @@ ended by itself, two lapsed and two were still open. Two were small ransoms that
 
 - **Refusing costs you with the one who asked,** and stress if you are generous or compassionate. Never answering costs the
   same grudge, a little deeper. Nobody else hears of it.
-- **If the need ends another way,** the gold comes home.
+- **If the need ends another way,** or our leader dies on the way, the gold that the chest paid comes home.
 
 ## Who gives, and who pays
 
