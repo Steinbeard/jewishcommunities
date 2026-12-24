@@ -1,6 +1,8 @@
 **Status:** PROPOSAL, 2026-12-24, at Daniel's request ("merge everything into one contract proposal"); nothing
 new here is built. Facts about the build were read from source on 2026-12-23 and 24, and are not live-tested
 unless a log is linked. Numbers are first guesses.
+**Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
+said himself is in section 6; the rest is what the sessions propose.
 
 **Supersedes** [What the lords ask](2026-12-23-what-the-lord-asks.md), the
 [favor contracts proposal](2026-12-21-favour-contracts-proposal.md) (its prototype stays in the game, reached
@@ -14,7 +16,8 @@ and [three pillars, three behaviours](2026-12-24-three-pillars-three-behaviours.
 # Kehillah contracts
 
 **In one line:** lords and other communities post work on the map. Your leadership style decides what kind
-comes most, your pillars decide who asks and how much, and a job well done can leave someone in your debt.
+comes most, your pillars decide how great the work and the asker are, and a job well done can leave someone in
+your debt.
 
 ## 1. What is wrong today
 
@@ -23,7 +26,7 @@ comes most, your pillars decide who asks and how much, and a job well done can l
 - **The loan can't happen.** It asks for 150 gold in the leader's own purse, which holds only his salary. The
   community's gold is in the chest.
 - **They don't look like choices.** One offer arrives as an event, and its pin stands on your own county.
-- **Style and pillars hardly matter.** Only the loan reads a pillar, and nothing reads the style.
+- **Style and pillars hardly matter.** Only the loan asks for a pillar level, and nothing reads the style.
 - **Little puts anyone in your debt.** Only a loan does, and forgiving it ends your hold.
 
 ## 2. The loop
@@ -36,7 +39,7 @@ comes most, your pillars decide who asks and how much, and a job well done can l
 
 ## 3. How often
 
-- **Up to three offers at once.** While there is room, each quarter has a 40% chance of a new one: about one
+- **Three places for offers.** While one is free, each quarter has a 40% chance of a new one: about one
   every seven or eight months. Each waits a year.
 - **Up to two accepted at once.**
 - **Your style's types weigh three times as much.** That makes them roughly six in ten offers. Any leader can
@@ -45,7 +48,9 @@ comes most, your pillars decide who asks and how much, and a job well done can l
 - **Notice:** a message and a top-bar alert point to each new pin.
 - **Letting one lapse** costs a little of a lord's opinion, never a term of the charter. Nothing if he died or
   no longer needs it.
-- **Players only** at first.
+- **Appeals for help are separate.** They come because something happened to a community, so they use none of the
+  three places, don't count as accepted work, and ignore your style. At most one new appeal stands at a time.
+- **Players only** at first. Mutual aid keeps running underneath for AI communities.
 
 ## 4. Who asks
 
@@ -53,6 +58,7 @@ Keep the cast small, so the same people come back:
 
 - **Up to four lords:** the overlord, the county's lord where he is another man, and up to two neighbors. When
   one dies or loses his land, his successor takes his place with his own opinion of you.
+- **One great ruler from far away,** and only at the top rung (section 6).
 - **Communities you have a tie to:** those that follow your rulings, seat your former students, have given to
   you or taken from you, or simply live near.
 
@@ -65,24 +71,32 @@ Keep the cast small, so the same people come back:
 
 ## 5. The contracts
 
-| Style | Contract | Who asks | Today | You stake |
-|---|---|---|---|---|
-| **Commercial** | A loan | Lord | Built; must lend from the chest | Gold. He may refuse to repay |
-| | Rare goods | Lord | Built | Gold and a promise |
-| | An appeal: a ruined or hungry town, a captive | Community | Mutual aid is built; needs a pin | Gold |
-| | Collecting his taxes for a term | Overlord | A council task that runs by itself | The town's goodwill |
-| **Scholarly** | Translating a book | Lord | Built; not tied to what you know | What you have studied |
-| | Hebrew lessons for him or his child | Lord | Built; teaches nothing lasting | Time, and a child's progress |
-| | The empty post: whom should we appoint? | Community | New | Your name |
-| **Political** | A person for his court: physician, treasurer, scholar | Lord | Physician prototype | Someone you need at home |
-| | News of another lord | Lord | New | Being found out |
-| | News of a distant realm, through its Jews | Lord | New | The safety of those who told you |
+Nine types, three for each style. Each reads **one** pillar for its rung (section 6).
+
+| Style | Contract | Who asks | Pillar | Today | You stake |
+|---|---|---|---|---|---|
+| **Commercial** | A loan | Lord | Affluence | Built; must lend from the chest | Gold. He may refuse to repay |
+| | Rare goods | Lord | Affluence | Built | Gold and a promise |
+| | Collecting his taxes for a term | Overlord | Stability | A council task that runs by itself | The town's goodwill |
+| **Scholarly** | Translating a book | Lord | Greatness | Built; not tied to what you know | What you have studied |
+| | Hebrew lessons for him or his child | Lord | Greatness | Built; teaches nothing lasting | Time, and a child's progress |
+| | The empty post: whom should we appoint? | Community | Greatness | New | Your name, or your own scholar |
+| **Political** | A person for his court: physician, treasurer, scholar | Lord | Stability | Physician prototype | Someone you need at home |
+| | News of another lord | Lord | Stability | New | Being found out |
+| | News of a distant realm, through its Jews | Lord | Stability | New | The safety of those who told you |
+
+**Appeals for help** come from a struck community, one with a captive, or a young and starving one. This
+document covers only the pin, its timer and the chain. **What is asked, who pays and what giving brings are in
+[the pillar redesign](2026-12-24-three-pillars-three-behaviours.md), section 5.3.** The needs come from mutual aid,
+which already finds them. Beggars, Torah learners and the emissary from the Land of Israel are events there.
 
 **Notes**
-- **The appeal reuses mutual aid,** with its needs, shares and reputation. It must not become a second charity system.
-- **The empty post, not another question.** She'elot already bring religious questions.
+- **The empty post, not another question.** She'elot already bring religious questions. In one version they ask
+  for your own Dayyan or best scholar by name.
+- **News of another lord:** where the community is Divided, an informer at home may be how you are found out
+  (redesign, section 4.11).
 - **Not included:** the overseas voyage stays a decision until it gets a choice halfway, and Silk & Silver's own
-  merchant contracts are closed to our government. Alms for the Land of Israel have a decision already.
+  merchant contracts are closed to our government.
 - **Variety comes from the facts.** Each type needs two or three versions that differ by who asks and why.
 
 **What every contract shares**
@@ -91,37 +105,59 @@ Keep the cast small, so the same people come back:
 3. No answer is the safe one.
 4. Some help earns nothing, like the abandoned wife in the prototype, and its tooltip says so.
 
-## 6. Connecting contracts to the pillars
+## 6. Contracts and the pillars
 
-**Recommended: yes, in both directions, but never as points.**
+Daniel, 2026-12-24: "I like the idea of your pillars changing the quality of contract you get! Greater, wealthier,
+more stable communities get different kinds of requests from more prominent people."
 
 - **Style is what you choose, so it decides the kind of work.** Pillars are what your community has become, so
-  they decide who comes and how large the work is.
-- **A contract never gives pillar points.** It leaves something in the world that the pillar already counts.
-  The redesign turns point-giving events into gold, trade, books and people; new ones would undo that.
+  they decide its quality.
+- **Three rungs.** The level names are the redesign's (section 4.4).
 
-| | It shapes the offers | What a contract can leave behind |
+| Rung | The type's pillar is at | What comes |
 |---|---|---|
-| **Affluence** | Lords ask for larger sums. Appeals reach you from farther away (built). A Struggling community isn't asked for money | Gold in the treasury, or a trade that earns more for a while |
-| **Stability** | At Divided or below, someone at home objects before you lend a person or collect a lord's taxes. At United, nobody does | An empty post, or a grievance that comes to your court as a case |
-| **Greatness** | Scholarly work comes from farther away and from greater people | A book, a man you placed in a post, a community that follows you |
-| **Danger** | Unchanged: it already measures who means you harm | Lending and tax collecting raise it (built). A lord who likes you lowers it (in the redesign) |
+| **Local** | Below Modest / Settled / Well Known | Small paid work |
+| **Regional** | From that level | Larger sums, longer terms, work that matters to him |
+| **Great** | From Comfortable / United / Far-Famed | Kinds the lower rungs never see, and the great ruler far away |
 
-**Why this helps the redesign**
-- **Greatness does little until its step 3.** Who comes to you is a visible effect it could have sooner.
-- **The Commercial style needs a new effect in step 2.** Choosing your contracts gives all three styles one.
-- **Affluence and the treasury can move apart.** A loan empties the chest while the families live as before.
+**Rules**
+1. **The overlord can ask on every rung.** The rung sets what he asks and how much. Most uses of a favor need his,
+   and weak communities need them most.
+2. **A higher rung adds offers and never replaces the lower ones,** so the local lords you know stay. At most one of
+   the three places holds a Great offer.
+3. **One pillar for each type,** as in section 5.
+4. **Where Stability is Divided or worse,** someone at home objects before you take work that reads Stability.
+5. **Pillars don't change how often work comes.** Appeals are different: richer communities get more of them.
 
-**Limits**
-- **One reading for each contract.** Affluence sets a loan's size and nothing else does.
-- **Pillars don't change how often offers come.** Otherwise strong communities would get more of everything.
-- **Watch the loop:** Greatness brings better scholarly work, which brings Greatness. The redesign's rule that
-  each further achievement counts for less should hold it. Check in a soak.
-- **Weak communities need work too.** A Struggling one still gets lessons, news and goods, which pay.
+**What each rung brings, first draft**
 
-**Which can come first?** Either. The redesign keeps the level thresholds, so contracts that read levels through
-`kehillah_pillar_at_least_trigger` work before and after it. The trade that earns more waits for its step 2,
-and naming a contract's book or man in the record waits for its step 3.
+| | Local | Regional | Great |
+|---|---|---|---|
+| **Loan** | A small sum | A war chest | A distant king's crown debts |
+| **Rare goods** | A gift for a feast | A wedding | Something only one city sells |
+| **Taxes** | – | One town, one year | A district, for years |
+| **Translation, lessons** | A letter; the alphabet | A book you know; his child | A work for a great court; his heir |
+| **The empty post** | A teacher | A judge | The head of a yeshiva, or your own Dayyan |
+| **A person** | A physician for a week | A physician or interpreter for a year | A treasurer for a great ruler |
+| **News** | What the market says | A rival's plans | A distant realm before a war |
+
+**No new pillar points.** A contract leaves something in the world that a pillar already counts:
+
+| | What a contract can leave behind |
+|---|---|
+| **Affluence** | Gold in the treasury, or a trade that earns more for a while |
+| **Stability** | An empty post, or a grievance that comes to your court as a case |
+| **Greatness** | A book, a man you placed in a post, a community that follows you |
+| **Danger** | Lending and tax collecting raise it (built). A lord who likes you lowers it (in the redesign) |
+
+**Points given today** by the translation contract, the loan's negotiation and its repayment stay until step 3 of the
+redesign, which has a record to put them in.
+
+**Watch for**
+- **A loop:** Greatness brings better scholarly work, which brings Greatness. The redesign's rule that each further
+  achievement counts for less should hold it. Check in a soak.
+- **Small communities:** Affluence is to be the community's total wealth, so a small one may never be Comfortable.
+  Its way to great askers is Greatness or Stability.
 
 ## 7. Favors
 
@@ -129,6 +165,8 @@ A favor is vanilla's hook. The player already knows it, and it shows on the port
 
 - **A choice, not a bonus.** You take it instead of the payment, and only when the job went well.
 - **One for each person,** as vanilla allows. It lapses after ten years and ends when he dies.
+- **Appeals give none here.** Mutual aid already gives one to the community that gave the most, and that stays the
+  only one, so charity is not a trade.
 - **A loan:** he is in your debt while he owes. If you forgive it, he owes you a favor.
 - **Spending is certain.** A favor he may refuse is only a better roll.
 
@@ -140,7 +178,7 @@ A favor is vanilla's hook. The player already knows it, and it shows on the port
 | His word against an accusation: a successful plea, without the roll | Overlord | **New, stage 1** |
 | Refuge in his town during an attack | Neighbor | **New, stage 1** |
 | One more year before an expulsion | Overlord | Later |
-| Somewhere to go after an expulsion | Neighbor | Later |
+| Somewhere to go after an expulsion | Neighbor, or the great ruler | Later |
 | Another community in his land that is in danger | Any lord | Later. Nothing is promised in return |
 | Backing when you stand for a seat | Lord or community | Later. Your own board resents a lord's pressure |
 
@@ -163,14 +201,19 @@ A favor is vanilla's hook. The player already knows it, and it shows on the port
 
 ## 9. Stages
 
-1. **Offers worth looking at.** Pins at the asker's seat, three at a time, weighted by style; the overlord and
-   neighbors as askers; loans from the chest. Seven types: loan, goods, appeal, translation, lessons, a person
-   for the court, news of another lord. Payment or a favor at the end, with the three new uses. Affluence sets
-   the sums; Stability brings the objection at home; Greatness sets how far scholarly offers come.
+1. **Offers worth looking at.**
+   - **1a. The board.** Pins at the asker's seat, three places, weighted by style, with the three rungs; loans from the
+     chest. Six types: loan, goods, translation, lessons, a person for the court, news of another lord. Payment or a
+     favor at the end, with the three new uses.
+   - **1b. Appeals,** together with the redesign's giving rules. The board doesn't wait for them.
 2. **They collide.** The tax, the empty post and news of a distant realm; two patrons; heirs; the later uses of a
    favor; an unpaid loan that becomes a debt to recover.
-3. **Into the pillars,** after the redesign's steps 2 and 3: trades that earn more, and named achievements.
+3. **Into the pillars,** with the redesign's steps 2 and 3: trades that earn more, and named achievements.
 4. **The barons,** after the engine test v31 §11 calls for.
+
+**With the redesign, the recommended order is:** its step 1; 1a; 1b with its giving rules; then its steps 2 and 3 with
+stage 3 here. Stage 1a also works before its step 1, because the level thresholds don't change and
+`kehillah_pillar_at_least_trigger` reads them either way.
 
 **Separate and small:** style could also make a fitting crisis likelier when one comes: debtors for Commercial,
 religious debates for Scholarly. It should change which crisis comes, not how often.
@@ -180,6 +223,10 @@ reason, holds a favor at least once, and can say what he was saving it for.
 
 ## 10. For whoever builds it
 
+- **Test distance first.** All our contracts have `use_diplomatic_range = no`, which the game's notes say limits the pin
+  to a squared distance of 22,500 (150 map units) from home. Mutual aid reaches 722,500 (850 units) and more. Appeals, the
+  great ruler and perhaps an overlord's capital need `use_diplomatic_range = yes`. If that fails, the pin can stand
+  on our own county, as today's offers do.
 - **Pins work for our leaders.** An offered contract has one; none was seen on an accepted one
   ([log](../testing/2026-12-21-fix-pass-live-log.md)). Vanilla's banner on the main screen shows accepted ones.
   The Contracts tab and Patrons list show only for adventurers.
@@ -189,6 +236,7 @@ reason, holds a favor at least once, and can say what he was saving it for.
 - **Accepting starts a new chain, and saved scopes don't follow.** Keep people as variables on the contract.
 - **The prototype holds one chain at a time,** in variables on the leader. Two accepted contracts need them on the
   contract.
+- **The loan contract asks for the Modest level today** (`kehillah_band_healthy_threshold`). The Local rung drops that.
 - **The loan gives vanilla's strong hook,** usable every five years while he owes. See question 2.
 - **Contracts need the DLC that opens adventurers,** as all of ours do (`has_playable_adventurer_dlc_trigger`).
 - **Check in the game first:** a loan shows its hook, and that hook pushes a petition through; which neighbors
@@ -200,6 +248,6 @@ reason, holds a favor at least once, and can say what he was saving it for.
    style's types three times as likely.
 2. **Should a loan give only a single-use favor?** Recommended: yes. Otherwise lending beats every other kind of
    help.
-3. **Should contracts change pillars only through what they leave behind?** Recommended: yes, no points.
-4. **Which comes first?** Recommended: step 1 of the pillar redesign, then stage 1 here. It moves the threats that
+3. **Do the rungs in section 6 look right?** They are a first draft of your idea.
+4. **Which comes first?** Recommended: step 1 of the pillar redesign, then stage 1a here. It moves the threats that
    make favors matter, so both can be balanced against the same Danger.

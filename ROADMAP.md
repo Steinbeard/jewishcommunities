@@ -621,11 +621,11 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
   [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
 **Kehillah contracts (2026-12-24): PROPOSED at Daniel's request, nothing built.** Lords and other communities
-post work on the map; leadership style decides what kind, the pillars decide who asks and how much, and a job
+post work on the map; leadership style decides what kind, the pillars decide how great it is, and a job
 done well can leave someone owing a favor. Merges "What the lord asks" and the favor contracts.
 - **Decide** the four questions in [the proposal](docs/spec/2026-12-24-kehillah-contracts.md), section 11.
-- Its recommended place is after step 1 of the
-  [pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md), which is also a proposal.
+- Agreed with the [pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md), also a proposal.
+  Recommended order: its step 1, then stage 1a here, then 1b with its giving rules.
 
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
