@@ -8,7 +8,7 @@ OUT = Path(__file__).resolve().parents[1] / "common/scripted_effects/kehillah_bo
 SLOTS = [f"work_authored_{n:02d}" for n in range(1, 101)]
 FIRST_ID = 44  # the number of work_authored_01 in the study rules; the others followed it
 FACTS = """written author year genre kind form style niche track branch on guide_on guide_depth depth size seder topic_1 topic_2
-place reading tenet_a tenet_b tk lang lang_prestige lang_culture manuscript masters approbations taught citations
+about subject place reading tenet_a tenet_b tk lang lang_prestige lang_culture manuscript masters approbations taught citations
 commentaries minds preached endorsed burned""".split()
 JUDGES = ("haskamot", "cherems")
 RITE = [("standing", ""), ("reception", ""), ("ceiling", ""), ("low_years", ""), ("recent", " years = 10"), ("recent_year", " years = 10"),

@@ -190,6 +190,26 @@ kehillah_spark_topic_ok_cherem_trigger = { OR = { kehillah_reading_work_bavli_mo
 kehillah_spark_topic_ok_captives_trigger = { OR = { kehillah_reading_work_bavli_nashim_pesak_depth >= 2 kehillah_reading_work_bavli_nezikin_pesak_depth >= 2 kehillah_reading_work_yerushalmi_nashim_pesak_depth >= 2 kehillah_reading_work_yerushalmi_nezikin_pesak_depth >= 2 } }
 kehillah_spark_topic_ok_kingdom_trigger = { is_target_in_variable_list = { name = kehillah_din_recent_topics target = flag:kingdom } }
 kehillah_spark_topic_ok_sorcery_trigger = { OR = { kehillah_reading_work_bavli_moed_pesak_depth >= 2 kehillah_reading_work_bavli_nezikin_pesak_depth >= 2 kehillah_reading_work_yerushalmi_moed_pesak_depth >= 2 kehillah_reading_work_yerushalmi_nezikin_pesak_depth >= 2 } }
+# Scope: an author naming his book. It can be called by its subject, and no book is yet.
+kehillah_title_from_subject_trigger = {
+	has_variable = kehillah_title_about
+	OR = { var:kehillah_title_about = flag:chronicle_place var:kehillah_title_about = flag:chronicle_attack var:kehillah_title_about = flag:chronicle_loss var:kehillah_title_about = flag:chronicle_crusade var:kehillah_title_about = flag:minhag_place var:kehillah_title_about = flag:minhag_rite var:kehillah_title_about = flag:disputation_faith var:kehillah_title_about = flag:poetry_season var:kehillah_title_about = flag:poetry_loss var:kehillah_title_about = flag:poetry_dead var:kehillah_title_about = flag:poetry_living }
+	save_temporary_scope_as = kehillah_subject_author
+	NOT = {
+		any_in_global_list = {
+			variable = kehillah_books
+			var:kehillah_bk_style ?= 5
+			# The naming event reads every line of its rules: a town is never to be compared with a faith.
+			trigger_if = {
+				limit = { var:kehillah_bk_about ?= scope:kehillah_subject_author.var:kehillah_title_about }
+				var:kehillah_bk_subject ?= scope:kehillah_subject_author.var:kehillah_title_subject
+			}
+			trigger_else = { always = no }
+		}
+	}
+}
+# Scope: a book of rulings, called by its author and the topic it rules on.
+kehillah_book_about_topic_trigger = { OR = { var:kehillah_bk_about ?= flag:responsa_topic var:kehillah_bk_about ?= flag:law_topic } }
 
 # 2026-11-24 Ledger news (events/kehillah_ledger_news_events.txt): may this
 # reader ban the newly written var:kehillah_ledger_news_work?

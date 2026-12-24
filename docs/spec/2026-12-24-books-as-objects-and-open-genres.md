@@ -1,7 +1,7 @@
 # Books as objects, and genres without a limit
 
 **Status: APPROVED by Daniel, 2026-12-24 ("Please go ahead design, build, test, and iterate on
-this"); stages 1 and 2 built. What is done is recorded in
+this"); all three stages built. What is done is recorded in
 [the build note](../implementation/2026-12-24-books-as-objects.md).**
 
 It supersedes, in [ways of reading](2026-12-20-ways-of-reading-addendum.md) section 13:

@@ -349,7 +349,8 @@ class Text:
         if x == "$KEHILLAH_SEFARIM_PLACE_WRITTEN_IN_PLAY$":  # a book knows where it was written
             x = f"[Select_CString({at}.Var('kehillah_bk_place').IsSet, {at}.Var('kehillah_bk_place').Title.GetNameNoTier, Localize('KEHILLAH_SEFARIM_PLACE_WRITTEN_IN_PLAY'))]"
         x = re.sub(r"\[GetPlayer\.Custom\('KehillahAuthoredTitle01'\)\]", f"[{title}.GetNameNoTierNoTooltip]", x)
-        x = x.replace("GetPlayer.Custom('KehillahAuthoredKind01')", f"Localize(Concatenate('KEHILLAH_AUTHORED_KIND_', IntToString(FixedPointToInt({at}.Var('kehillah_bk_kind').GetValue))))")
+        x = x.replace("A [GetPlayer.Custom('KehillahAuthoredKind01')|l]", f"[{title}.Custom('KehillahBookMatter')|U]")  # "A chronicle of Worms"
+        x = x.replace("GetPlayer.Custom('KehillahAuthoredKind01')", f"{title}.Custom('KehillahBookKind')")
         if "KehillahAuthoredLang01" in x: self.langs[suf] = at
         x = x.replace("GetPlayer.Custom('KehillahAuthoredLang01')", f"Localize(Concatenate(Concatenate('kehillah_bk_lang_', {at}.Var('kehillah_bk_lang').GetFlagName), '_{suf}'))")
         x = re.sub(r"GetGlobalVariable\('kehillah_wk_%s_(\w+)'\)" % P, lambda m: f"{at}.Var('kehillah_bk_{m[1]}')", x)

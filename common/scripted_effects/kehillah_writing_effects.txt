@@ -33,6 +33,8 @@ kehillah_writing_clear_shape_effect = {
 	remove_variable = kehillah_writing_tenet
 	remove_variable = kehillah_writing_topic_1
 	remove_variable = kehillah_writing_topic_2
+	remove_variable = kehillah_writing_about
+	remove_variable = kehillah_writing_subject
 	remove_variable = kehillah_writing_depth
 	remove_variable = kehillah_writing_could
 }
@@ -189,6 +191,9 @@ kehillah_writing_clear_result_effect = {
 	remove_variable = kehillah_title_place
 	remove_variable = kehillah_title_pattern
 	remove_variable = kehillah_title_phrase
+	remove_variable = kehillah_title_about
+	remove_variable = kehillah_title_subject
+	remove_variable = kehillah_writing_result_home
 }
 
 # 2026-12-21 (docs/spec/2026-12-20-ways-of-reading-addendum.md section 13): every finished book is a
@@ -236,6 +241,7 @@ kehillah_writing_finish_effect = {
 		if = {
 			limit = { has_variable = kehillah_writing_original }
 			kehillah_writing_open_titles_effect = yes
+			kehillah_subject_find_home_effect = yes
 		}
 		kehillah_writing_create_manuscript_effect = yes
 		# 2026-11-24: readers of the author's faith hear of the new Ledger work.
@@ -305,6 +311,11 @@ kehillah_writing_open_titles_effect = {
 		set_variable = { name = kehillah_title_form value = var:kehillah_writing_form }
 		set_variable = { name = kehillah_title_niche value = var:kehillah_writing_niche }
 		if = { limit = { exists = location.county } set_variable = { name = kehillah_title_place value = location.county } }
+		if = {
+			limit = { has_variable = kehillah_writing_about NOT = { var:kehillah_writing_about = flag:none } }
+			set_variable = { name = kehillah_title_about value = var:kehillah_writing_about }
+			set_variable = { name = kehillah_title_subject value = var:kehillah_writing_subject }
+		}
 		kehillah_title_offers_effect = yes
 		if = {
 			limit = { is_ai = yes }
@@ -312,12 +323,15 @@ kehillah_writing_open_titles_effect = {
 				1 = { kehillah_title_give_effect = { STYLE = 1 } }
 				1 = { trigger = { has_variable = kehillah_title_pattern } kehillah_title_give_effect = { STYLE = 2 } }
 				1 = { trigger = { has_variable = kehillah_title_phrase } kehillah_title_give_effect = { STYLE = 3 } }
+				3 = { trigger = { kehillah_title_from_subject_trigger = yes } kehillah_title_give_effect = { STYLE = 5 } }
 			}
 			remove_variable = kehillah_title_form
 			remove_variable = kehillah_title_niche
 			remove_variable = kehillah_title_place
 			remove_variable = kehillah_title_pattern
 			remove_variable = kehillah_title_phrase
+			remove_variable = kehillah_title_about
+			remove_variable = kehillah_title_subject
 		}
 	}
 }
@@ -387,6 +401,7 @@ kehillah_writing_reward_effect = {
 		add_piety = medium_piety_gain
 		add_prestige = medium_prestige_gain
 	}
+	kehillah_subject_received_effect = yes
 	# A book that was not finished still taught its author.
 	if = {
 		limit = { NOT = { has_variable = kehillah_writing_success } }

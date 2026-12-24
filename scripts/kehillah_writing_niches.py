@@ -109,8 +109,16 @@ COMPETES = [*TRACKS, "talmud_whole", "law_code"]
 # niche -> (reading, the steps a first author needs, the orders and depth that turn his mind to it).
 STEPS = {"talmud_whole": ("iyyun", 12, 3, 3), "law_code": ("pesak", 10, 3, 2)}
 WHOLE_TRACK = "t_talmud_whole_iyyun"  # the track of a commentary on all six orders
-# An author writes once in a kind, or goes deeper; in these he may write again, each time on other matter.
-REPEATS = {"poetry", "responsa", "chronicle", "minhag", *(f"law_{d}" for d in DOMAINS)}
+# An author writes once in a kind, or goes deeper; in these he may write again, each time on another
+# subject (scripts/kehillah_book_subjects.py).
+def shown(flag):
+    """The kind's id, for building a text's name in a window. GetFlagName translates a flag when any text in the
+    game has its name, and vanilla has one called poetry; the comparison holds in every language."""
+    return f"Select_CString( EqualTo_string( {flag}, Localize( 'poetry' ) ), 'poetry', {flag} )"
+
+
+REPEATS = {"poetry", "responsa", "chronicle", "minhag", *(f"law_{d}" for d in DOMAINS),
+           *(f"disputation_{t}" for t in THESES["disputation"])}
 
 # The niche each dated historical work fills.
 HISTORY = {

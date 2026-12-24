@@ -1870,6 +1870,8 @@ kehillah_sefer_clear_fields_book_effect = {
 	scope:kehillah_bk = { remove_variable = kehillah_bk_place }
 	scope:kehillah_bk = { remove_variable = kehillah_bk_topic_1 }
 	scope:kehillah_bk = { remove_variable = kehillah_bk_topic_2 }
+	scope:kehillah_bk = { remove_variable = kehillah_bk_about }
+	scope:kehillah_bk = { remove_variable = kehillah_bk_subject }
 }
 kehillah_sefer_condemn_book_effect = {
 	kehillah_standing_add_reception_book_effect = { AMOUNT = kehillah_reception_herem_value }
@@ -2239,6 +2241,13 @@ kehillah_sefer_record_fields_book_effect = {
 		if = {
 			limit = { NOT = { var:kehillah_writing_topic_2 ?= flag:none } }
 			set_local_variable = { name = kehillah_bk_new value = var:kehillah_writing_topic_2 } scope:kehillah_bk = { set_variable = { name = kehillah_bk_topic_2 value = local_var:kehillah_bk_new } }
+		}
+		# 2026-12-24: what it is about (kehillah_book_subject_effects.txt).
+		if = {
+			limit = { has_variable = kehillah_writing_about NOT = { var:kehillah_writing_about = flag:none } }
+			set_local_variable = { name = kehillah_bk_new value = var:kehillah_writing_about } scope:kehillah_bk = { set_variable = { name = kehillah_bk_about value = local_var:kehillah_bk_new } }
+			set_local_variable = { name = kehillah_bk_new value = var:kehillah_writing_subject } scope:kehillah_bk = { set_variable = { name = kehillah_bk_subject value = local_var:kehillah_bk_new } }
+			kehillah_subject_note_effect = yes
 		}
 		if = {
 			limit = { exists = location.county }
@@ -2892,5 +2901,5 @@ kehillah_title_give_slot_book_effect = {
 	set_local_variable = { name = kehillah_bk_new value = $STYLE$ } scope:kehillah_bk = { set_variable = { name = kehillah_bk_style value = local_var:kehillah_bk_new } }
 	if = { limit = { scope:kehillah_bk.var:kehillah_bk_style ?= 2 has_variable = kehillah_title_pattern } set_local_variable = { name = kehillah_bk_new value = var:kehillah_title_pattern } scope:kehillah_bk = { set_variable = { name = kehillah_bk_tk value = local_var:kehillah_bk_new } } }
 	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_style ?= 3 has_variable = kehillah_title_phrase } set_local_variable = { name = kehillah_bk_new value = var:kehillah_title_phrase } scope:kehillah_bk = { set_variable = { name = kehillah_bk_tk value = local_var:kehillah_bk_new } } }
-	else_if = { limit = { NOT = { scope:kehillah_bk.var:kehillah_bk_style ?= 4 } } scope:kehillah_bk = { set_variable = { name = kehillah_bk_style value = 1 } } }
+	else_if = { limit = { NOR = { scope:kehillah_bk.var:kehillah_bk_style ?= 4 scope:kehillah_bk.var:kehillah_bk_style ?= 5 } } scope:kehillah_bk = { set_variable = { name = kehillah_bk_style value = 1 } } }
 }

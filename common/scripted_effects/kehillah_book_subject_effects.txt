@@ -1,0 +1,301 @@
+﻿# What a new book is about (docs/implementation/2026-12-24-books-as-objects.md, "Stage 3"; the table is
+# scripts/kehillah_book_subjects.py). Every finder has the writer as its scope and as
+# scope:kehillah_subject_author. It leaves what it found in local_var:kehillah_try_<about>, with
+# local_var:kehillah_got_<about> at 1, or 2 when no book of his rite treats it.
+# kehillah_subject_pick_<form>_effect (generated) then chooses among them.
+# A temporary list outlives its effect: one script may ask for many writers, so each finder empties its own first.
+
+# Scope: the thing found.
+kehillah_subject_found_effect = {
+	set_local_variable = { name = kehillah_got_$ABOUT$ value = 1 }
+	if = {
+		limit = { kehillah_subject_new_trigger = { ABOUT = $ABOUT$ } }
+		set_local_variable = { name = kehillah_got_$ABOUT$ value = 2 }
+	}
+	set_local_variable = { name = kehillah_try_$ABOUT$ value = this }
+}
+
+# ---- Places ----
+# A place is its town, a barony: "Paris" and not "Isle de France".
+# A community in reach, his own before any other.
+kehillah_subject_find_community_effect = {
+	random_in_global_list = {
+		variable = kehillah_libraries
+		limit = {
+			exists = holder
+			var:kehillah_library_seat.barony ?= {
+				squared_distance = { target = scope:kehillah_subject_author.location value < 160000 }
+				kehillah_subject_open_trigger = { ABOUT = $ABOUT$ }
+			}
+		}
+		weight = {
+			base = 10
+			modifier = { add = 200 holder = scope:kehillah_subject_author }
+			modifier = { add = 30 var:kehillah_library_seat.barony = { kehillah_subject_new_trigger = { ABOUT = $ABOUT$ } } }
+		}
+		var:kehillah_library_seat.barony = { kehillah_subject_found_effect = { ABOUT = $ABOUT$ } }
+	}
+}
+kehillah_subject_find_chronicle_place_effect = { kehillah_subject_find_community_effect = { ABOUT = chronicle_place } }
+kehillah_subject_find_minhag_place_effect = { kehillah_subject_find_community_effect = { ABOUT = minhag_place } }
+
+# A community that was attacked in his lifetime or his parents', and stands.
+kehillah_subject_find_chronicle_attack_effect = {
+	random_in_global_list = {
+		variable = kehillah_attacked_towns
+		limit = {
+			var:kehillah_history_last_attack_year >= { value = current_year subtract = 40 }
+			NOT = { is_target_in_global_variable_list = { name = kehillah_former_sites target = county } }
+			squared_distance = { target = scope:kehillah_subject_author.location value < 640000 }
+			kehillah_subject_open_trigger = { ABOUT = chronicle_attack }
+		}
+		weight = { base = 10 modifier = { add = 30 kehillah_subject_new_trigger = { ABOUT = chronicle_attack } } }
+		kehillah_subject_found_effect = { ABOUT = chronicle_attack }
+	}
+}
+
+# A community that is no more, within the memory of the old.
+kehillah_subject_find_lost_effect = {
+	random_in_global_list = {
+		variable = kehillah_former_sites
+		limit = {
+			has_variable = kehillah_history_last_loss_year
+			var:kehillah_history_last_loss_year >= { value = current_year subtract = 60 }
+			squared_distance = { target = scope:kehillah_subject_author.location value < 1000000 }
+			title_province.barony ?= { kehillah_subject_open_trigger = { ABOUT = $ABOUT$ } }
+		}
+		weight = {
+			base = 10
+			modifier = { add = 20 var:kehillah_history_last_loss_year >= { value = current_year subtract = 15 } }
+			modifier = { add = 30 title_province.barony = { kehillah_subject_new_trigger = { ABOUT = $ABOUT$ } } }
+		}
+		title_province.barony = { kehillah_subject_found_effect = { ABOUT = $ABOUT$ } }
+	}
+}
+kehillah_subject_find_chronicle_loss_effect = { kehillah_subject_find_lost_effect = { ABOUT = chronicle_loss } }
+kehillah_subject_find_poetry_loss_effect = { kehillah_subject_find_lost_effect = { ABOUT = poetry_loss } }
+
+# The land a crusade of this game was called for.
+kehillah_subject_find_chronicle_crusade_effect = {
+	random_in_global_list = {
+		variable = kehillah_crusades_seen
+		limit = {
+			var:kehillah_crusade_year >= { value = current_year subtract = 50 }
+			kehillah_subject_open_trigger = { ABOUT = chronicle_crusade }
+		}
+		kehillah_subject_found_effect = { ABOUT = chronicle_crusade }
+	}
+}
+
+# ---- Rites and faiths ----
+kehillah_subject_find_minhag_rite_effect = {
+	rite ?= {
+		if = {
+			limit = { kehillah_subject_open_trigger = { ABOUT = minhag_rite } }
+			kehillah_subject_found_effect = { ABOUT = minhag_rite }
+		}
+	}
+}
+
+# A faith he lives beside: of the towns in reach, of his lord, or of other Jews near him.
+kehillah_subject_find_disputation_faith_effect = {
+	every_in_global_list = {
+		variable = kehillah_libraries
+		limit = {
+			exists = holder
+			var:kehillah_library_seat.county ?= { squared_distance = { target = scope:kehillah_subject_author.location value < 160000 } }
+		}
+		var:kehillah_library_seat.county.faith = { kehillah_subject_note_faith_effect = yes }
+		holder.faith = { kehillah_subject_note_faith_effect = yes }
+	}
+	location.county.faith ?= { kehillah_subject_note_faith_effect = yes }
+	top_liege.faith ?= { kehillah_subject_note_faith_effect = yes }
+	random_in_list = {
+		list = kehillah_subject_faiths
+		weight = {
+			base = 10
+			modifier = { add = 40 OR = { this = scope:kehillah_subject_author.location.county.faith this = scope:kehillah_subject_author.top_liege.faith } }
+			modifier = { add = 30 kehillah_subject_new_trigger = { ABOUT = disputation_faith } }
+		}
+		kehillah_subject_found_effect = { ABOUT = disputation_faith }
+	}
+	every_in_list = { list = kehillah_subject_faiths remove_from_list = kehillah_subject_faiths }
+}
+# Scope: a faith.
+kehillah_subject_note_faith_effect = {
+	if = {
+		limit = {
+			NOT = { this = scope:kehillah_subject_author.faith }
+			NOT = { is_in_list = kehillah_subject_faiths }
+			kehillah_subject_open_trigger = { ABOUT = disputation_faith }
+		}
+		add_to_temporary_list = kehillah_subject_faiths
+	}
+}
+
+# ---- People ----
+# One of his own who died, whom he still mourns.
+kehillah_subject_find_poetry_dead_effect = {
+	every_close_family_member = {
+		even_if_dead = yes
+		limit = {
+			is_alive = no
+			time_since_death = { years < 20 }
+			kehillah_subject_open_trigger = { ABOUT = poetry_dead }
+		}
+		add_to_temporary_list = kehillah_subject_mourned
+	}
+	every_former_spouse = {
+		limit = {
+			is_alive = no
+			time_since_death = { years < 20 }
+			NOT = { is_in_list = kehillah_subject_mourned }
+			kehillah_subject_open_trigger = { ABOUT = poetry_dead }
+		}
+		add_to_temporary_list = kehillah_subject_mourned
+	}
+	random_in_list = {
+		list = kehillah_subject_mourned
+		kehillah_subject_found_effect = { ABOUT = poetry_dead }
+	}
+	every_in_list = { list = kehillah_subject_mourned remove_from_list = kehillah_subject_mourned }
+}
+# One he loves, or a friend.
+kehillah_subject_find_poetry_living_effect = {
+	primary_spouse ?= { kehillah_subject_note_beloved_effect = yes }
+	every_relation = { type = lover kehillah_subject_note_beloved_effect = yes }
+	every_relation = { type = friend kehillah_subject_note_beloved_effect = yes }
+	random_in_list = {
+		list = kehillah_subject_loved
+		kehillah_subject_found_effect = { ABOUT = poetry_living }
+	}
+	every_in_list = { list = kehillah_subject_loved remove_from_list = kehillah_subject_loved }
+}
+kehillah_subject_note_beloved_effect = {
+	if = {
+		limit = {
+			is_alive = yes
+			is_adult = yes
+			NOT = { is_in_list = kehillah_subject_loved }
+			kehillah_subject_open_trigger = { ABOUT = poetry_living }
+		}
+		add_to_temporary_list = kehillah_subject_loved
+	}
+}
+
+# ---- What the world remembers ----
+# Scope: the town of a community that was just attacked (kehillah_pogrom_effect).
+kehillah_history_record_attack_effect = {
+	set_variable = { name = kehillah_history_last_attack_year value = current_year }
+	if = {
+		limit = { NOT = { is_target_in_global_variable_list = { name = kehillah_attacked_towns target = this } } }
+		add_to_global_variable_list = { name = kehillah_attacked_towns target = this }
+	}
+}
+# Yearly, no scope: the land the Catholics' crusade is called for.
+kehillah_crusades_note_effect = {
+	faith:catholic.great_holy_war ?= {
+		ghw_target_title ?= {
+			set_variable = { name = kehillah_crusade_year value = current_year }
+			if = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = kehillah_crusades_seen target = this } } }
+				add_to_global_variable_list = { name = kehillah_crusades_seen target = this }
+			}
+		}
+	}
+}
+
+# ---- The finished book ----
+# Scope: the author, once his book is in the Ledger. A book about a community is copied for it.
+kehillah_subject_find_home_effect = {
+	remove_variable = kehillah_writing_result_home
+	if = {
+		limit = {
+			kehillah_is_book_trigger = { BOOK = var:kehillah_sefer_my_latest_work }
+			var:kehillah_sefer_my_latest_work = {
+				OR = { var:kehillah_bk_about ?= flag:chronicle_place var:kehillah_bk_about ?= flag:chronicle_attack var:kehillah_bk_about ?= flag:minhag_place }
+			}
+		}
+		var:kehillah_sefer_my_latest_work = { save_temporary_scope_as = kehillah_bk }
+		random_in_global_list = {
+			variable = kehillah_libraries
+			limit = {
+				exists = holder
+				NOT = { has_variable = kehillah_library_sealed }
+				var:kehillah_library_seat.barony ?= scope:kehillah_bk.var:kehillah_bk_subject
+			}
+			save_temporary_scope_as = kehillah_subject_home
+		}
+		if = {
+			limit = { exists = scope:kehillah_subject_home }
+			set_variable = { name = kehillah_writing_result_home value = scope:kehillah_subject_home }
+			scope:kehillah_subject_home = {
+				if = {
+					limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bk } } }
+					add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_bk }
+				}
+			}
+		}
+	}
+}
+
+# Scope: the author, with the reward for his book (kehillah_writing_reward_effect): those it is about.
+kehillah_subject_received_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_writing_success
+			has_variable = kehillah_writing_original
+			kehillah_is_book_trigger = { BOOK = var:kehillah_sefer_my_latest_work }
+		}
+		if = {
+			limit = { exists = var:kehillah_writing_result_home.holder }
+			custom_tooltip = kehillah_writing_copied_for_home_tt
+			if = {
+				limit = { NOT = { var:kehillah_writing_result_home.holder = this } }
+				var:kehillah_writing_result_home.holder = {
+					add_opinion = { target = root modifier = kehillah_wrote_of_us_opinion }
+				}
+			}
+		}
+		if = {
+			limit = {
+				var:kehillah_sefer_my_latest_work.var:kehillah_bk_about ?= flag:poetry_living
+				var:kehillah_sefer_my_latest_work.var:kehillah_bk_subject ?= { is_alive = yes }
+			}
+			var:kehillah_sefer_my_latest_work.var:kehillah_bk_subject = {
+				add_opinion = { target = root modifier = kehillah_songs_for_me_opinion }
+			}
+		}
+		# To write a lament is to be done with some of the grief.
+		if = {
+			limit = {
+				var:kehillah_sefer_my_latest_work = {
+					OR = { var:kehillah_bk_about ?= flag:poetry_dead var:kehillah_bk_about ?= flag:poetry_loss var:kehillah_bk_about ?= flag:chronicle_loss }
+				}
+			}
+			add_stress = minor_stress_loss
+		}
+	}
+}
+
+# Scope: a rite; scope:kehillah_bk is a book the world has forgotten (kehillah_books_forget_effect).
+kehillah_subject_forget_one_effect = {
+	if = {
+		limit = { is_target_in_variable_list = { name = kehillah_treated_$ABOUT$ target = scope:kehillah_bk.var:kehillah_bk_subject } }
+		save_temporary_scope_as = kehillah_subject_rite
+		if = {
+			limit = {
+				NOT = {
+					any_in_global_list = {
+						variable = kehillah_books
+						NOT = { this = scope:kehillah_bk }
+						var:kehillah_bk_about ?= flag:$ABOUT$
+						var:kehillah_bk_subject ?= scope:kehillah_bk.var:kehillah_bk_subject
+						var:kehillah_bk_author.rite ?= scope:kehillah_subject_rite
+					}
+				}
+			}
+			remove_list_variable = { name = kehillah_treated_$ABOUT$ target = scope:kehillah_bk.var:kehillah_bk_subject }
+		}
+	}
+}

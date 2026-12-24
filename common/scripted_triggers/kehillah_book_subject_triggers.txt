@@ -1,0 +1,46 @@
+﻿# What books are about (common/scripted_effects/kehillah_book_subject_effects.txt). A writer and a rite each keep
+# a list, kehillah_treated_<about>, of what their books have treated.
+
+# Scope: a writer or a rite.
+kehillah_subject_treated_trigger = { is_target_in_variable_list = { name = kehillah_treated_$ABOUT$ target = $SUBJECT$ } }
+
+# Scope: a thing to write about; scope:kehillah_subject_author. He has not written of it.
+kehillah_subject_open_trigger = {
+	save_temporary_scope_as = kehillah_subject_try
+	scope:kehillah_subject_author = { NOT = { kehillah_subject_treated_trigger = { ABOUT = $ABOUT$ SUBJECT = scope:kehillah_subject_try } } }
+}
+# The same: nor has anyone of his rite whose book is still read.
+kehillah_subject_new_trigger = {
+	save_temporary_scope_as = kehillah_subject_try
+	scope:kehillah_subject_author.rite ?= { NOT = { kehillah_subject_treated_trigger = { ABOUT = $ABOUT$ SUBJECT = scope:kehillah_subject_try } } }
+}
+
+# Scope: a writer choosing the topics of a book of law or responsa. The first is its subject.
+kehillah_subject_topic_free_1_trigger = {
+	trigger_if = {
+		limit = { local_var:kehillah_in_form ?= flag:responsa }
+		NOT = { kehillah_subject_treated_trigger = { ABOUT = responsa_topic SUBJECT = flag:on_$TOPIC$ } }
+	}
+	trigger_else = { NOT = { kehillah_subject_treated_trigger = { ABOUT = law_topic SUBJECT = flag:on_$TOPIC$ } } }
+}
+kehillah_subject_topic_free_2_trigger = { NOT = { local_var:kehillah_in_topic_1 ?= flag:$TOPIC$ } }
+kehillah_subject_topic_new_1_trigger = {
+	trigger_if = {
+		limit = { local_var:kehillah_in_form ?= flag:responsa }
+		rite ?= { NOT = { kehillah_subject_treated_trigger = { ABOUT = responsa_topic SUBJECT = flag:on_$TOPIC$ } } }
+	}
+	trigger_else = { rite ?= { NOT = { kehillah_subject_treated_trigger = { ABOUT = law_topic SUBJECT = flag:on_$TOPIC$ } } } }
+}
+kehillah_subject_topic_new_2_trigger = { NOT = { local_var:kehillah_in_topic_1 ?= flag:$TOPIC$ } }
+
+# Scope: a debater. He has mastered a book written against this faith.
+kehillah_answer_to_faith_mastered_trigger = {
+	save_temporary_scope_as = kehillah_subject_debater
+	any_in_global_list = {
+		variable = kehillah_books
+		var:kehillah_bk_about ?= flag:disputation_faith
+		var:kehillah_bk_subject ?= $FAITH$
+		save_temporary_scope_as = kehillah_subject_answer
+		scope:kehillah_subject_debater = { is_target_in_variable_list = { name = kehillah_mastered_works target = scope:kehillah_subject_answer } }
+	}
+}

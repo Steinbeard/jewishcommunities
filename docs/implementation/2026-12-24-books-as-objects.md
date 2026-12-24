@@ -1,7 +1,6 @@
 # Books as objects, and genres without a limit: what is built
 
-**Status: Stages 1 and 2 BUILT 2026-12-24 and seen in the game. Stage 3 is not built yet.** The
-design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
+**Status: all three stages BUILT 2026-12-24 and seen in the game.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
 
 ## Stage 1: the rules for kinds of book
 
@@ -131,3 +130,93 @@ Fourteen test files fail, by the same tests as before this work; none was added.
   older than this work. The game has no text for comparing a named value, so each needs a line of its own.
 - **`error.log` stops at 100,000 entries.** In a debug game, each saved script file and each first `run`
   adds thousands. A clean log proves something only if it is still being written.
+
+## Stage 3: a book is about something
+
+A chronicle, a book of customs, a disputation, a book of verse, a collection of responsa and a book of law
+now each have a subject, and the subject is a thing in the game. It is chosen when the inspiration comes, so
+the card already says "A memorial of the lost community of Speyer".
+
+| Kind | What it can be about |
+|---|---|
+| Chronicle | a community in reach; one attacked in the last 40 years; one lost in the last 60; a crusade called in the last 50 |
+| Customs | a community in reach; the author's whole rite |
+| Disputation | a faith of the towns or lord near him, or of other Jews near him (Rabbanites and Karaites write against each other) |
+| Verse | a season of the year; a lost community; one of his own who died in the last 20 years; his spouse, lover or friend |
+| Responsa, law | the first of its topics; what he judged lately comes to mind first |
+
+A code of the whole law, a book of the commandments, and every other kind have no subject.
+
+### How it is chosen
+
+- **An author never treats a subject twice.** With nothing left to write of, no inspiration comes.
+- **Subjects no book of his rite treats come up more often**, three times as often at least for each kind.
+- **Events come before places:** a recent attack, loss or crusade weighs more than a town. His own town weighs
+  more than another's.
+- When the last book of a rite on a subject is forgotten, the subject is new again for that rite.
+
+### What it is for
+
+- **The name.** A fourth offer stands beside the author, the pattern and the phrase: *The Chronicle of
+  Paris*, *The Answer to the Catholics*. Only one book can have each. A book of rulings called by its author
+  names its topic: *The Responsa of Isaac of Mainz on Sacred Scrolls*.
+- **A book about a community** (its chronicle, its customs, the attack on it) is copied into its library, and
+  its head thinks better of the author.
+- **Songs for someone** raise their opinion of the author.
+- **Laments, elegies and memorials** take away some of the author's stress.
+- **A book against a faith** helps whoever has mastered it when a lord of that faith summons him to a
+  disputation (`kehillah_disputation_book_odds_modifier`).
+
+### How it is built
+
+- `scripts/kehillah_book_subjects.py` holds the table (`ABOUT`) and writes the names and texts. The rest of
+  what is generated comes from `kehillah_writing_sparks.py`, which calls it.
+- `common/scripted_effects/kehillah_book_subject_effects.txt` finds the candidates. **To add a subject:** a row
+  in `ABOUT` and an effect `kehillah_subject_find_<id>_effect` that calls `kehillah_subject_found_effect`.
+- An inspiration, a project and a book each carry two facts, `about` (the row's id) and `subject` (the thing):
+  `kehillah_spark_<slot>_about`, `kehillah_writing_about`, `kehillah_bk_about`.
+- Authors and rites remember in the lists `kehillah_treated_<about>`.
+- The world is remembered in `kehillah_attacked_towns` (from `kehillah_pogrom_effect`) and
+  `kehillah_crusades_seen` (yearly). Both start empty, also in an older save. Lost communities were already
+  recorded.
+- A place is its town, a barony, so that a book is about Paris and not Isle de France.
+
+An inspiration from an older save gets its subject the next time it is measured. A book written before has
+none, and is called by its kind.
+
+### Checked in the game
+
+| Check | Result |
+|---|---|
+| Rashi, 12 or more inspirations of each kind | towns from Troyes to Mainz, nine seasons, his wife and his friend, the Catholics |
+| An attack on Mainz, the loss of Speyer and a crusade for Jerusalem set by hand | most chronicles are about them |
+| Heads of all communities, two disputations each | Sunnis, Catholics, Karaites, Orthodox, Rabbanites, Shi'ites and others, by where they live |
+| *The Customs of Troyes*, *The Memorial of Speyer*, *The Chronicle of Paris*, *The Answer to the Catholics* written from an inspiration | named, on the shelf, right on card, report, manuscript and page |
+| The chronicle of Paris | in the library of Paris; its head gains 20 opinion |
+| Summoned to a disputation by King Philippe | the answer to the Catholics counts; it does not count before an Orthodox lord |
+| Every community head writes at once | about 180 books with names and subjects of their own |
+| All chronicles of the crusade forgotten except in Minhag Ashkenaz | only that rite still counts it as treated |
+| Songs for his wife, elegies for his father | *The Songs for Chava*, and she thinks better of him; the elegies take 12 Stress |
+| June 1070 to September 1073, nobody playing | the game recorded five attacks and the loss of Sijilmasa by itself; one scholar holds an idea for a chronicle of the persecution in Nihawand; Yosef of Tripoli wrote *The Rulings of Yosef of Tripoli on Food*; no script errors from books or subjects |
+
+Unit tests fail by the same 33 names as before this work. xTiger gives nine new reports, all false: it knows
+only vanilla's words for a faith, and the text it doubts (`KehillahFaithPeople`) prints right in the game.
+
+`scripts/test_kehillah_book_subjects.py` guards the table and each fault met on the way.
+
+### Also mended on the way
+
+- **A written book's kind** came from an old list of eight, so a chronicle was "Commentary on the Torah" and a
+  book of customs "Commentary on the Talmud". It now follows the book's form.
+- **A book of verse called by its author** showed `kehillah_title_a_Poetry`. `GetFlagName` translates a flag
+  whenever the game has a text of the same name, and vanilla has one called `poetry`. The Ledger got round it
+  by comparing with the English word; every use now compares with the text itself, so it holds in any language
+  (`shown` in `kehillah_writing_niches.py`). Of the mod's 1,480 flags, poetry is the only one shown this way
+  that shares a name with a text.
+
+### Known limits
+
+- The lists of attacks and crusades fill as they happen. A game under way when this arrives knows only what
+  comes after.
+- Verse needs an author who can hold an idea for it, so most scholars write none.
+- Future Works still counts kinds of book, not subjects.

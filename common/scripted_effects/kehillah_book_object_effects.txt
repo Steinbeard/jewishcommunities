@@ -23,7 +23,14 @@ kehillah_book_create_effect = {
 kehillah_book_name_effect = {
 	set_global_variable = { name = kehillah_bk_naming value = scope:kehillah_bk }
 	scope:kehillah_bk = {
-		if = {
+		# By its subject, or by its author and the topic it rules on.
+		if = { limit = { var:kehillah_bk_style ?= 5 } kehillah_book_name_from_subject_effect = yes }
+		else_if = {
+			limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_place kehillah_book_about_topic_trigger = yes }
+			set_title_name = KEHILLAH_BOOK_TITLE_1T
+		}
+		else_if = { limit = { var:kehillah_bk_style ?= 1 kehillah_book_about_topic_trigger = yes } set_title_name = KEHILLAH_BOOK_TITLE_1TB }
+		else_if = {
 			limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_place }
 			set_title_name = KEHILLAH_BOOK_TITLE_1
 		}
@@ -78,6 +85,7 @@ kehillah_books_forget_effect = {
 					remove_from_variable_map = { name = kehillah_recent key = scope:kehillah_bk }
 					remove_from_variable_map = { name = kehillah_recent_year key = scope:kehillah_bk }
 					remove_from_variable_map = { name = kehillah_anathema key = scope:kehillah_bk }
+					kehillah_subject_forget_effect = yes
 				}
 			}
 		}

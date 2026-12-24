@@ -27,6 +27,7 @@ dispatch, so a slot costs two copies and not a copy of the whole table.
 import json
 from pathlib import Path
 
+import kehillah_book_subjects as subjects
 import kehillah_writing_landmarks as landmarks
 import kehillah_writing_niches as N
 from kehillah_din_topics import DOMAINS, TOPICS, TOPIC_NAMES, TOPIC_ORDERS, topics_of_orders, work_topics
@@ -436,8 +437,9 @@ WAY_OF_KIND = {"law": "pesak", "responsa": "pesak", "minhag": "pesak", "scriptur
                "devotion": "devotion", "poetry": "devotion", "disputation": "tradition", "chronicle": "tradition",
                "tradition_history": "tradition", "mystical": "mysticism", "systematic_dialogue": "philosophy",
                "dialogue": "philosophy", "translation": "philosophy", "grammar": "pshat"}
-IN = ("niche", "form", "genre", "disc", "work", "track", "way", "tenet", "topic_1", "topic_2", "hist")
+IN = ("niche", "form", "genre", "disc", "work", "track", "way", "tenet", "topic_1", "topic_2", "about", "subject", "hist")
 KEEP = ("niche", "form", "genre", "work", "track", "way", "tenet", "topic_1", "topic_2", "hist")
+WHAT = ("about", "subject")  # kept as KEEP is; an idea from before 2026-12-24 has neither yet
 ROWS = (1, 2, 3)
 PROGRESS = ("have", "need", "count", "raised")
 
@@ -523,6 +525,15 @@ def triggers() -> str:
         if not orders:
             conds = [f"is_target_in_variable_list = {{ name = kehillah_din_recent_topics target = flag:{t} }}"]
         out.append(f"kehillah_spark_topic_ok_{t}_trigger = {{ {one_of(conds)} }}")
+    out.append("# Scope: an author naming his book. It can be called by its subject, and no book is yet.")
+    out += ["kehillah_title_from_subject_trigger = {", "\thas_variable = kehillah_title_about", f"\t{one_of(f'var:kehillah_title_about = flag:{a}' for a in subjects.TITLED)}",
+            "\tsave_temporary_scope_as = kehillah_subject_author", "\tNOT = {", "\t\tany_in_global_list = {", "\t\t\tvariable = kehillah_books", "\t\t\tvar:kehillah_bk_style ?= 5",
+            "\t\t\t# The naming event reads every line of its rules: a town is never to be compared with a faith.",
+            "\t\t\ttrigger_if = {", "\t\t\t\tlimit = { var:kehillah_bk_about ?= scope:kehillah_subject_author.var:kehillah_title_about }",
+            "\t\t\t\tvar:kehillah_bk_subject ?= scope:kehillah_subject_author.var:kehillah_title_subject", "\t\t\t}", "\t\t\ttrigger_else = { always = no }",
+            "\t\t}", "\t}", "}"]
+    out.append("# Scope: a book of rulings, called by its author and the topic it rules on.")
+    out.append("kehillah_book_about_topic_trigger = { " + one_of(f"var:kehillah_bk_about ?= flag:{a}" for a in subjects.ABOUT if a not in subjects.TITLED) + " }")
     out.append("")
     out.append("# 2026-11-24 Ledger news (events/kehillah_ledger_news_events.txt): may this")
     out.append("# reader ban the newly written var:kehillah_ledger_news_work?")
@@ -722,13 +733,17 @@ def effects() -> str:
 
     rowvars = tuple(f"{c}{n}" for n in ROWS for c in "rl")
     out += ["# ---- A slot's life ----", "kehillah_spark_clear_slot_effect = {"]
-    out += [f"\tremove_variable = kehillah_spark_$S$_{k}" for k in KEEP + rowvars + ("could", "could_left", "left", "depth", "told", "gloss_size") + PROGRESS] + ["}"]
+    out += [f"\tremove_variable = kehillah_spark_$S$_{k}" for k in KEEP + WHAT + rowvars + ("could", "could_left", "left", "depth", "told", "gloss_size") + PROGRESS] + ["}"]
     out += ["# Copies the last measure into slot $S$.", "kehillah_spark_keep_measure_effect = {"]
     out += [f"\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_out_{k} }}" for k in rowvars + ("could", "could_left", "left", "depth") + PROGRESS] + ["}"]
     out += ["# Measures slot $S$ again, and tells a player when it is one line short, then ready.",
             "kehillah_spark_refresh_slot_effect = {", "\tif = {", "\t\tlimit = { has_variable = kehillah_spark_$S$_niche }",
             "\t\tkehillah_spark_in_reset_effect = yes"]
     out += [f"\t\t{loc_in(k, f'var:kehillah_spark_$S$_{k}')}" for k in KEEP]
+    out += ["\t\tif = { limit = { has_variable = kehillah_spark_$S$_about } " + " ".join(loc_in(k, f"var:kehillah_spark_$S$_{k}") for k in WHAT) + " }",
+            "\t\t# An idea from before 2026-12-24 finds its subject now.",
+            "\t\telse = {", f"\t\t\tif = {{ limit = {{ {is_in('hist', 'none')} }} kehillah_subject_choose_effect = yes }}",
+            *(f"\t\t\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_in_{k} }}" for k in WHAT), "\t\t}"]
     out += [f"\t\t{when('has_variable = kehillah_spark_$S$_gloss_size', loc_in('gloss_size', 'var:kehillah_spark_$S$_gloss_size'))}",
             "\t\tkehillah_spark_measure_effect = yes", "\t\tkehillah_spark_keep_measure_effect = { S = $S$ }",
             "\t\tif = {", "\t\t\tlimit = { is_ai = no NOT = { var:kehillah_writing_slot ?= flag:$S$ } }",
@@ -744,6 +759,7 @@ def effects() -> str:
             "\t\t\t\tkehillah_spark_toast_effect = { S = $S$ KIND = passed }", "\t\t\t}", "\t\t}", "\t}", "}"]
     out += ["kehillah_spark_toast_effect = {",
             "\tset_variable = { name = kehillah_spark_toast_niche value = var:kehillah_spark_$S$_niche }",
+            *(f"\tset_variable = {{ name = kehillah_spark_toast_{k} value = var:kehillah_spark_$S$_{k} }}" for k in WHAT),
             "\tsend_interface_toast = { type = msg_kehillah_spark_toast title = kehillah_spark_$KIND$_toast_t desc = kehillah_spark_$KIND$_toast left_icon = this }", "}"]
     out += ["# All six places: for the Learning window, and after anything that may have moved a line.",
             "kehillah_spark_ripen_all_effect = {"] + [f"\tkehillah_spark_refresh_slot_effect = {{ S = {s} }}" for s in SLOTS] + ["}"]
@@ -761,30 +777,35 @@ def effects() -> str:
                     f"OR = {{ NOT = {{ {is_in('niche', 'super')} }} var:kehillah_spark_{s}_work = local_var:kehillah_in_work }} }}" for s in SLOTS)
     out += ["\tif = {", "\t\tlimit = {", "\t\t\tis_adult = yes", "\t\t\tkehillah_sefer_can_write_trigger = yes",
             f"\t\t\tNOT = {{ {is_in('disc', 'none')} }}", f"\t\t\tNOT = {{ {is_in('niche', 'none')} }}", f"\t\t\tNOR = {{ {same} }}", "\t\t}",
-            "\t\tkehillah_spark_measure_effect = yes", "\t\tif = {", "\t\t\tlimit = { local_var:kehillah_out_open = 1 }"]
+            "\t\t# What it would be about. With nothing left to write of, no idea comes.",
+            f"\t\tif = {{ limit = {{ {is_in('hist', 'none')} }} kehillah_subject_choose_effect = yes }}",
+            "\t\tkehillah_spark_measure_effect = yes", "\t\tif = {", f"\t\t\tlimit = {{ local_var:kehillah_out_open = 1 NOT = {{ {is_in('disc', 'none')} }} }}"]
     for i, s in enumerate(SLOTS):
         out += [f"\t\t\t{'if' if i == 0 else 'else_if'} = {{ limit = {{ {is_in('disc', s[:-2])} NOT = {{ has_variable = kehillah_spark_{s}_niche }} }} "
                 f"kehillah_spark_store_effect = {{ S = {s} }} }}"]
     out += ["\t\t\telse = { set_variable = { name = kehillah_spark_no_place value = local_var:kehillah_in_niche days = 5 } }"]
     out += ["\t\t}", "\t}", "}"]
     out += ["kehillah_spark_store_effect = {", "\tkehillah_spark_clear_slot_effect = { S = $S$ }"]
-    out += [f"\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_in_{k} }}" for k in KEEP]
+    out += [f"\tset_variable = {{ name = kehillah_spark_$S$_{k} value = local_var:kehillah_in_{k} }}" for k in KEEP + WHAT]
     out += [f"\t{when(is_in('niche', 'super'), 'set_variable = { name = kehillah_spark_$S$_gloss_size value = local_var:kehillah_in_gloss_size }')}",
             "\tkehillah_spark_keep_measure_effect = { S = $S$ }",
             "\t# Read by the study completion message (kehillah_study_torah.0001).",
             "\tset_variable = { name = kehillah_spark_just_gained value = local_var:kehillah_in_niche days = 5 }",
+            *(f"\tset_variable = {{ name = kehillah_spark_gained_{k} value = local_var:kehillah_in_{k} days = 5 }}" for k in WHAT),
             "\tif = {", "\t\tlimit = { is_ai = no }", "\t\tset_variable = { name = kehillah_spark_$S$_told value = 1 }",
             "\t\tif = { limit = { var:kehillah_spark_$S$_left = 0 } set_variable = { name = kehillah_spark_$S$_told value = 2 } }",
             "\t\tkehillah_spark_toast_effect = { S = $S$ KIND = new }", "\t}", "}", ""]
 
     out += ["# The topics of a book of law: $N$ is 1 or 2, from the order each effect names. What he has",
-            "# judged lately comes to mind first."]
+            "# judged lately comes to mind first, then what no book of his rite treats. The first topic is the",
+            "# book's subject: he does not write on it twice."]
     pools = {o: topics_of_orders([o]) for o in ORDERS}
     pools["any"] = list(TOPIC_ORDERS)
     for o, ts in pools.items():
         out += [f"kehillah_spark_pick_topic_{o}_effect = {{", "\trandom_list = {"]
         for t in ts:
-            out.append(f"\t\t10 = {{ trigger = {{ NOR = {{ {is_in('topic_1', t)} {is_in('topic_2', t)} }} }} "
+            out.append(f"\t\t10 = {{ trigger = {{ NOR = {{ {is_in('topic_1', t)} {is_in('topic_2', t)} }} kehillah_subject_topic_free_$N$_trigger = {{ TOPIC = {t} }} }} "
+                       f"modifier = {{ add = 15 kehillah_subject_topic_new_$N$_trigger = {{ TOPIC = {t} }} }} "
                        f"modifier = {{ add = 40 is_target_in_variable_list = {{ name = kehillah_din_recent_topics target = flag:{t} }} }} "
                        + (f"modifier = {{ add = 20 kehillah_spark_topic_ok_{t}_trigger = yes }} " if o == "any" else "")
                        + f"set_local_variable = {{ name = kehillah_in_topic_$N$ value = flag:{t} }} }}")
@@ -813,7 +834,7 @@ def effects() -> str:
         if "pesak" in N.PROFILES[w]:
             o = "any" if w == "work_mishnah" else w.rsplit("_", 1)[1]
             branches.append((is_in("track", f"t_{w}_pesak"),
-                             [f"kehillah_spark_pick_topic_{o}_effect = {{ N = {n} }}" for n in (1, 2)] +
+                             [loc_in("form", "flag:law")] + [f"kehillah_spark_pick_topic_{o}_effect = {{ N = {n} }}" for n in (1, 2)] +
                              ["kehillah_spark_law_niche_effect = yes", loc_in("track", "flag:none")]))
     out += chain(branches) + ["\tkehillah_spark_receive_effect = yes", "}"]
 
@@ -947,7 +968,9 @@ def effects() -> str:
             "kehillah_writing_take_slot_effect = {", "\tset_variable = { name = kehillah_writing_slot value = flag:$S$ }"]
     out += [f"\tset_variable = {{ name = kehillah_writing_{k} value = var:kehillah_spark_$S$_{k} }}" for k in copied]
     out += ["\tset_variable = { name = kehillah_book_genre value = var:kehillah_spark_$S$_genre }",
-            "\tkehillah_writing_copy_measure_effect = { S = $S$ }",
+            "\tkehillah_writing_copy_measure_effect = { S = $S$ }"]
+    out += [f"\tif = {{ limit = {{ has_variable = kehillah_spark_$S$_{k} }} set_variable = {{ name = kehillah_writing_{k} value = var:kehillah_spark_$S$_{k} }} }}" for k in WHAT]
+    out += [
             "\t# A commentary's text, or the commentary a gloss follows.", "\tremove_variable = kehillah_writing_comment_target",
             "\tif = { limit = { NOT = { var:kehillah_writing_track ?= flag:none } } set_variable = { name = kehillah_writing_comment_target value = var:kehillah_writing_work } }",
             "\t# Glosses on a book of thought help the study of thought, not of the Torah (study rework, D5).",
@@ -1007,6 +1030,7 @@ def effects() -> str:
     out += [f"\tif = {{ limit = {{ global_var:kehillah_wk_$SLOT$_niche ?= flag:{n} global_var:kehillah_wk_$SLOT$_depth > var:kehillah_established_{n} }} "
             f"set_variable = {{ name = kehillah_established_{n} value = global_var:kehillah_wk_$SLOT$_depth }} }}" for n in N.STEPS] + ["}"]
 
+    out += subject_effects()
     out += ["", "# ---- Titles ----",
             "# Scope: the author, with var:kehillah_title_form. Sets var:kehillah_title_pattern and",
             "# var:kehillah_title_phrase to titles no book of this game was ever offered; a title with the",
@@ -1027,7 +1051,7 @@ def effects() -> str:
     out += ["kehillah_title_give_slot_effect = {", "\tset_global_variable = { name = kehillah_wk_$SLOT$_style value = $STYLE$ }",
             "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }",
             "\telse_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }",
-            "\telse_if = { limit = { NOT = { global_var:kehillah_wk_$SLOT$_style ?= 4 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }", "}"]
+            "\telse_if = { limit = { NOR = { global_var:kehillah_wk_$SLOT$_style ?= 4 global_var:kehillah_wk_$SLOT$_style ?= 5 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }", "}"]
 
     out += ["", "# ---- Saves from before 2026-12-21 ----",
             "# An old Spark becomes an inspiration of its kind; one for a commentary comes back by study.", "kehillah_spark_migrate_effect = {"]
@@ -1042,6 +1066,47 @@ def effects() -> str:
 
 def kinds_of(work):
     return [f for f in PREFERRED.get(work, []) if f not in COMMENTS]
+
+
+def subject_effects():
+    """What an idea or a book is about (scripts/kehillah_book_subjects.py)."""
+    A = subjects.ABOUT
+    give = lambda a, what: f"{loc_in('about', f'flag:{a}')} {loc_in('subject', what)}"
+    out = ["", "# ---- What a book is about ----",
+           "# Scope: the writer an idea comes to, its form and niche in the locals. A form that needs a subject",
+           "# finds one he has not written on; where there is none, the idea is dropped (kehillah_in_disc).",
+           "kehillah_subject_choose_effect = {", "\tsave_temporary_scope_as = kehillah_subject_author"]
+    topic = lambda a: [f"if = {{ limit = {{ {is_in('topic_1', 'none')} }} {loc_in('disc', 'flag:none')} }}", f"else = {{ {loc_in('about', f'flag:{a}')} kehillah_subject_take_topic_effect = yes }}"]
+    whole = " ".join(is_in("niche", n) for n in ("law_code", "law_mitzvot"))
+    out += chain([(is_in("form", f), [f"kehillah_subject_pick_{f}_effect = yes"]) for f in subjects.FOUND] +
+                 [(is_in("form", "responsa"), topic("responsa_topic")), (f"{is_in('form', 'law')} NOR = {{ {whole} }}", topic("law_topic"))]) + ["}"]
+    out += ["kehillah_subject_take_topic_effect = {"] + chain([(is_in("topic_1", t), [loc_in("subject", f"flag:on_{t}")]) for t in TOPIC_ORDERS]) + ["}"]
+    for form, abouts in subjects.FOUND.items():
+        out += [f"kehillah_subject_pick_{form}_effect = {{"]
+        for a in abouts:
+            out += [f"\tset_local_variable = {{ name = kehillah_got_{a} value = 0 }}", f"\tkehillah_subject_find_{a}_effect = yes"]
+        out += ["\trandom_list = {"]
+        out += [f"\t\t{A[a][4]} = {{ trigger = {{ local_var:kehillah_got_{a} >= 1 }} modifier = {{ add = {2 * A[a][4]} local_var:kehillah_got_{a} >= 2 }} "
+                f"{give(a, f'local_var:kehillah_try_{a}')} }}" for a in abouts]
+        out += [f"\t\t1 = {{ trigger = {{ {' '.join(f'local_var:kehillah_got_{a} = 0' for a in abouts)} }} {loc_in('disc', 'flag:none')} }}", "\t}", "}"]
+    out += ["# A season of the year he has no hymns for.", "kehillah_subject_find_poetry_season_effect = {", "\trandom_list = {"]
+    for s in subjects.SEASONS:
+        done = f"kehillah_subject_treated_trigger = {{ ABOUT = poetry_season SUBJECT = flag:season_{s} }}"
+        new = f"rite ?= {{ NOT = {{ {done} }} }}"
+        out.append(f"\t\t10 = {{ trigger = {{ NOT = {{ {done} }} }} modifier = {{ add = 20 {new} }} set_local_variable = {{ name = kehillah_got_poetry_season value = 1 }} "
+                   f"{when(new, 'set_local_variable = { name = kehillah_got_poetry_season value = 2 }')} set_local_variable = {{ name = kehillah_try_poetry_season value = flag:season_{s} }} }}")
+    out += ["\t\t1 = { }", "\t}", "}"]
+    out += ["# Scope: the author, his book just entered. He and his rite have a book on this now.", "kehillah_subject_note_effect = {"]
+    note = "add_to_variable_list = {{ name = kehillah_treated_{0} target = {1} }}"
+    out += ["\tsave_temporary_scope_as = kehillah_subject_author"]
+    out += chain([(f"var:kehillah_writing_about ?= flag:{a}", [note.format(a, "var:kehillah_writing_subject"),
+                   f"rite ?= {{ if = {{ limit = {{ NOT = {{ is_target_in_variable_list = {{ name = kehillah_treated_{a} target = scope:kehillah_subject_author.var:kehillah_writing_subject }} }} }} "
+                   f"{note.format(a, 'scope:kehillah_subject_author.var:kehillah_writing_subject')} }} }}"]) for a in A]) + ["}"]
+    out += ["# Scope: a rite; scope:kehillah_bk has been forgotten.", "kehillah_subject_forget_effect = {"]
+    out += chain([(f"scope:kehillah_bk.var:kehillah_bk_about ?= flag:{a}", [f"kehillah_subject_forget_one_effect = {{ ABOUT = {a} }}"]) for a in A]) + ["}"]
+    out += ["# Scope: a book named for its subject (kehillah_book_name_effect).", "kehillah_book_name_from_subject_effect = {"]
+    out += chain([(f"var:kehillah_bk_about ?= flag:{a}", [f"set_title_name = KEHILLAH_BOOK_TITLE_5_{a}"]) for a in subjects.TITLED]) + ["}"]
+    return out
 
 
 # ---------------------------------------------------------------- events
@@ -1067,7 +1132,7 @@ def events() -> str:
             "\ttrigger = { has_variable = kehillah_spark_discarding }", "\toption = {", "\t\tname = kehillah_spark.0003.a", "\t\tcustom_tooltip = kehillah_spark.0003.a.tt", "\t\thidden_effect = {"]
     out += [f"\t\t\tif = {{ limit = {{ var:kehillah_spark_discarding ?= flag:{s} }} kehillah_spark_clear_slot_effect = {{ S = {s} }} }}" for s in SLOTS]
     out += ["\t\t}", "\t}", "\toption = { name = kehillah_spark.0003.b }",
-            "\tafter = { remove_variable = kehillah_spark_discarding remove_variable = kehillah_spark_discarding_niche }", "}", "",
+            "\tafter = { remove_variable = kehillah_spark_discarding remove_variable = kehillah_spark_discarding_niche remove_variable = kehillah_spark_discarding_about remove_variable = kehillah_spark_discarding_subject }", "}", "",
             "# A scholar of his rite has written a book the player holds an idea for (kehillah_niche_rival_news_effect).",
             "kehillah_spark.0004 = {", "\ttype = character_event", "\ttitle = kehillah_spark.0004.t", "\tdesc = {", "\t\tdesc = kehillah_spark.0004.desc",
             "\t\ttriggered_desc = { trigger = { exists = scope:kehillah_niche_library } desc = kehillah_spark.0004.where }", "\t\tdesc = kehillah_spark.0004.next", "\t}",
@@ -1110,6 +1175,7 @@ def sgui() -> str:
                 f"\tis_valid = {{ NOT = {{ var:kehillah_writing_slot ?= flag:{s} }} }}", "\teffect = {",
                 f"\t\tset_variable = {{ name = kehillah_spark_discarding value = flag:{s} }}",
                 f"\t\tset_variable = {{ name = kehillah_spark_discarding_niche value = var:kehillah_spark_{s}_niche }}",
+                *(f"\t\tif = {{ limit = {{ has_variable = kehillah_spark_{s}_{k} }} set_variable = {{ name = kehillah_spark_discarding_{k} value = var:kehillah_spark_{s}_{k} }} }}" for k in WHAT),
                 "\t\ttrigger_event = kehillah_spark.0003", "\t}", "}"]
     return "\n".join(out) + "\n"
 
@@ -1215,11 +1281,11 @@ def loc() -> str:
     for s in SLOTS:
         def flag(k):
             return f"GetPlayer.MakeScope.Var('kehillah_spark_{s}_{k}').GetFlagName"
-        out += [f' kehillah_spark.0001.{s}:0 "Write [Localize(Concatenate(\'kehillah_spark_book_\', {flag("niche")}))]."',
+        out += [f' kehillah_spark.0001.{s}:0 "Write [GetPlayer.Custom(\'KehillahIdea_{s}\')]."',
                 f' kehillah_spark.0001.{s}.could:0 "[Localize(Concatenate(\'kehillah_spark_could_\', {flag("could")}))] #P You have done all it asks.#!"']
     out += [f' kehillah_spark_bookline_{work}:0 "{book_line(work)}"' for work in sorted(WORKS) if work not in AUTHORED]
     out += [' kehillah_spark_bookline_custom:0 "Finishing it can give you an inspiration for a work of its kind, or for glosses on it."']
-    toast = "[Localize(Concatenate('kehillah_spark_book_', GetPlayer.MakeScope.Var('kehillah_spark_toast_niche').GetFlagName))]"
+    toast = "[GetPlayer.Custom('KehillahIdea_toast')]"
     out += [f' kehillah_spark_new_toast:0 "An idea for {toast}. #weak Click to see what it needs.#!"',
             f' kehillah_spark_passed_toast:0 "Our rite has come to esteem a book as deep as mine would be. I must go deeper to write {toast}."',
             f' kehillah_spark_near_toast:0 "One thing more, and I could write {toast}. #weak Click to see it.#!"',
@@ -1302,6 +1368,9 @@ def gui() -> str:
             value = f"{VIEW}.MakeScope.ScriptValue( {key} )"
             out.append(check_line(value, f"[Localize( {key} )]", indent, f"[GreaterThanOrEqualTo_CFixedPoint( {value}, '(CFixedPoint)0' )]", width))
         return "\n".join(out)
+    # A work of thought does not name its tenet here: that has a line of its own.
+    title = (f"Select_CString( And( {V('about')}.IsSet, Not( EqualTo_string( {V('about')}.GetFlagName, 'none' ) ) ), {VIEW}.Custom( Concatenate( 'KehillahIdea_', Scope.GetFlagName ) ), "
+             f"Localize( Concatenate( 'kehillah_spark_card_', {N.shown(V('niche') + '.GetFlagName')} ) ) )")
     held = f"{V('niche')}.IsSet"
     mine = f"{VIEW}.IsLocalPlayer"
     work = f"{V('work')}.GetFlagName"
@@ -1430,7 +1499,7 @@ types KehillahSparkCards
 						min_width = {BODY_W - 24}
 						default_format = "#high"
 						using = Font_Size_Medium
-						text = "[Localize( Concatenate( 'kehillah_spark_card_', {V('niche')}.GetFlagName ) )]"
+						text = "[{title}|U]"
 						tooltip = "[Concatenate( Select_CString( EqualTo_string( {V('niche')}.GetFlagName, 'super' ), Localize( 'kehillah_spark_on' ), Localize( 'kehillah_spark_from' ) ), Localize( Concatenate( 'kehillah_lib_name_', {work} ) ) )]"
 						align = left|nobaseline
 					}}
@@ -1538,6 +1607,7 @@ def main() -> None:
     OUT["events"].write_text(events(), encoding="utf-8", newline="\n")
     OUT["loc"].write_text(loc(), encoding="utf-8", newline="\n")
     OUT["gui"].write_text(gui(), encoding="utf-8", newline="\n")
+    subjects.write(SLOTS, FORM_DISC)
 
 
 if __name__ == "__main__":
