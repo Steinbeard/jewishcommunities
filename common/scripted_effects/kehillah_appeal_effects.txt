@@ -266,10 +266,15 @@ kehillah_ap_wet_flour_effect = {
 }
 
 # --- People who move. $WHO$, with a spouse and young children of the same court,
-# joins the court of $TO$ (a leader).
+# joins the court of $TO$ (a leader). Scope: a leader. The work is done by a
+# hidden event: in an option it would run in every frame of the tooltip.
 kehillah_ap_move_family_effect = {
-	$WHO$ = {
-		save_scope_as = kehillah_ap_moving
+	$WHO$ = { save_scope_as = kehillah_ap_moving }
+	$TO$ = { save_scope_as = kehillah_ap_moving_to }
+	trigger_event = kehillah_appeal.0900
+}
+kehillah_ap_move_family_now_effect = {
+	scope:kehillah_ap_moving = {
 		add_to_list = kehillah_ap_movers
 		employer ?= {
 			save_scope_as = kehillah_ap_moved_from
@@ -293,11 +298,11 @@ kehillah_ap_move_family_effect = {
 		list = kehillah_ap_movers
 		save_scope_as = kehillah_ap_joiner
 		add_character_flag = kehillah_household_migrating
-		$TO$ = { add_courtier = scope:kehillah_ap_joiner }
+		scope:kehillah_ap_moving_to = { add_courtier = scope:kehillah_ap_joiner }
 		remove_character_flag = kehillah_household_migrating
 		add_character_flag = { flag = kehillah_recent_arrival years = 1 }
 	}
-	$TO$ = { kehillah_household_refresh_effect = yes }
+	scope:kehillah_ap_moving_to = { kehillah_household_refresh_effect = yes }
 	scope:kehillah_ap_moved_from ?= {
 		if = {
 			limit = { government_has_flag = government_is_kehillah }

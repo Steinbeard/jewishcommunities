@@ -50,7 +50,7 @@ def build():
         }
         else_if = {
             limit = { scope:kehillah_synod_outcome = flag:failed }
-            kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_synod_failed_greatness }
+            add_prestige = medium_prestige_loss
         }
     }
     option = {

@@ -16,21 +16,52 @@ kehillah_sheelah_can_ask_trigger = {
 
 # Scope: a would-be posek. ASKER: the asking leader. Same faith (Daniel,
 # 2026-11-22: responsa only between leaders of one faith), a rabbi in post,
-# Greatness Healthy or higher, and no other letter in hand.
+# someone the asker has reason to write to, and no other letter in hand.
 kehillah_sheelah_posek_trigger = {
 	kehillah_sheelah_is_leader_trigger = yes
 	NOT = { this = $ASKER$ }
 	exists = faith
 	faith = $ASKER$.faith
 	kehillah_has_community_rabbi_trigger = yes
-	OR = {
-		kehillah_is_geonic_rite_head_trigger = yes
-		kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold }
-	}
+	kehillah_sheelah_known_to_trigger = { ASKER = $ASKER$ }
 	NOT = { has_variable = kehillah_sheelah_pending_from }
 	# 2026-11-23: a player posek is no longer capped at one letter a year;
 	# letters past the first that year become notifications
 	# (kehillah_sheelah_send_effect).
+}
+
+# Scope: a would-be posek. ASKER: a saved scope or scope link, the leader who
+# writes. 2026-12-24 (three pillars spec 6.2): people write to someone they
+# know, and no longer to whoever is famous: a teacher of theirs or of their
+# Dayyan, the head of their rite, the community whose rulings they follow, or a
+# greater yeshiva that is not far away. (The last is not in the spec: without it
+# a leader who never studied anywhere has nobody to ask.)
+kehillah_sheelah_known_to_trigger = {
+	save_temporary_scope_as = kehillah_sheelah_known
+	OR = {
+		kehillah_study_help_is_teacher_of_trigger = { STUDENT = $ASKER$ }
+		$ASKER$.cp:councillor_court_chaplain ?= {
+			save_temporary_scope_as = kehillah_sheelah_known_dayyan
+			scope:kehillah_sheelah_known = { kehillah_study_help_is_teacher_of_trigger = { STUDENT = scope:kehillah_sheelah_known_dayyan } }
+		}
+		kehillah_is_geonic_rite_head_trigger = yes
+		kehillah_study_help_is_rite_head_for_trigger = { STUDENT = $ASKER$ }
+		$ASKER$.primary_title.var:kehillah_sheelah_follows ?= primary_title
+		kehillah_sheelah_greater_yeshiva_trigger = { ASKER = $ASKER$ }
+	}
+}
+# Scope: a leader. His yeshiva is a greater one than ASKER's, and near enough to
+# be the one ASKER's people speak of.
+kehillah_sheelah_greater_yeshiva_trigger = {
+	kehillah_has_yeshiva_trigger = yes
+	primary_title = { save_temporary_scope_as = kehillah_sheelah_known_seat }
+	$ASKER$.primary_title = {
+		kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_sheelah_known_seat SQ = kehillah_yeshiva_reach_respected_sq }
+	}
+	OR = {
+		NOT = { $ASKER$ = { kehillah_has_yeshiva_trigger = yes } }
+		kehillah_yeshiva_rank_value > $ASKER$.kehillah_yeshiva_rank_value
+	}
 }
 
 # Scope: the posek, holding a letter. Can he or his Dayyan answer from a

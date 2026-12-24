@@ -1,6 +1,7 @@
 **Status:** STEP 1 BUILT 2026-12-24 (section 4); the giving rules of section 5.3 BUILT the same day
 with [the appeals](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md); the rest of STEP 2 BUILT too
-([the record](../implementation/2026-12-24-three-pillars-step-2.md)); step 3 approved by Daniel and not yet built.
+([the record](../implementation/2026-12-24-three-pillars-step-2.md)); STEP 3 BUILT the same day ([the record](../implementation/2026-12-24-three-pillars-step-3.md)).
+Only the informers of section 4.11 are left for later.
 Written up and revised at Daniel's request that day; the revision changed what each pillar is for (section 2),
 refused rulings and new leaders (4.9, 4.10), Affluence and giving (5), Greatness (6) and added contracts (7).
 What step 1 really does, and where it departs from this text: [the record](../implementation/2026-12-24-three-pillars-step-1.md);

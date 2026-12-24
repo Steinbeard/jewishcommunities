@@ -46,7 +46,7 @@ class OpenBook(unittest.TestCase):
         for s in slots.SLOTS: self.assertIn(f"kehillah_book_from_slot_effect = {{ SLOT = {s} }}", t); self.assertIn(f"kehillah_book_replace_slot_effect = {{ SLOT = {s} ID = {43 + int(s[-3:].strip('_'))} }}", t)
         rules = "\n".join(read(p) for p in files("common", "events", ext=".txt") if p.name != MIGRATION)
         moved = set(slots.FACTS) | set(slots.JUDGES) | {"card"}
-        fresh = {"lost", "seen_at", "naming", "mk_cooldown", "new", "judge"}  # not kept before, or gone within a course
+        fresh = {"lost", "seen_at", "naming", "mk_cooldown", "new", "judge", "home"}  # not kept before, or gone within a course
         self.assertLessEqual(set(re.findall(r"name = kehillah_bk_([a-z]\w*)", rules)) - moved - fresh, set())
         self.assertLessEqual({m for m in re.findall(r"add_to_variable_map = \{ name = kehillah_(\w+) key = scope:kehillah_bk", rules)}
                              - {"life", *slots.READER_MAPS, *(r[0] for r in slots.RITE)}, {"ledger_dsp", "lib_row", "lib_shown_tier", "lib_shown_standing", *(f"lib_rib_{n}" for n in range(5))})  # rebuilt when a window opens

@@ -58,7 +58,7 @@ class StudentCap(unittest.TestCase):
             self.assertIn(need, cap)
         metivta = int(re.search(r'kehillah_yeshiva_student_cap_metivta = (\d+)', values).group(1))
         per = int(re.search(r'kehillah_yeshiva_student_cap_greatness_per = (\d+)', values).group(1))
-        self.assertGreaterEqual(metivta + 100 // per, 30)  # "dozens at a Metivta"
+        self.assertGreaterEqual(metivta + 700 // per, 30)  # "dozens at a Metivta" of a Far-Famed community
 
     def test_arrivals_wait_for_a_place(self):
         tick = block(source(YESHIVA), 'kehillah_yeshiva_tick_effect')

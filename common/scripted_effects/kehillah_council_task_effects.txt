@@ -6,7 +6,7 @@
 
 # ---------------------------------------------------------------------
 # MOMENTS (spec section 2.1)
-# A pillar task rolls once a year. A moment is a title variable
+# A pillar task rolls once a year. For Stability a moment is a title variable
 # kehillah_moment_<pillar>_<kind> holding its size (minor 15 or moderate
 # 25), for kehillah_council_moment_years. A running kind is never rolled
 # again until it ends; at the cap (3 running), one running moment of that
@@ -128,47 +128,93 @@ kehillah_council_moment_make_room_stability_effect = {
 	}
 }
 
-# --- Greatness: the Dayyan, Teach the Community ---
+# --- Greatness: the Dayyan, Teach the Community. Greatness is a record
+# (2026-12-24), so his good years bring what a record is made of: a
+# student, a community that follows our rulings, or honour and learning.
+# A kind does not come again for five years (kehillah_moment_greatness_<kind>).
 kehillah_council_moment_roll_greatness_effect = {
 	cp:councillor_court_chaplain ?= { save_scope_as = kehillah_moment_officer }
 	if = {
 		limit = { exists = scope:kehillah_moment_officer }
 		random = {
 			chance = scope:kehillah_moment_officer.kehillah_council_moment_chance_learning_value
-			kehillah_council_moment_size_effect = { SKILL = learning }
+			save_scope_as = kehillah_moment_leader
+			primary_title = { save_scope_as = kehillah_moment_seat }
+			# A community nearby that follows no one yet.
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { this = scope:kehillah_moment_seat }
+					NOT = { has_variable = kehillah_sheelah_follows }
+					holder ?= {
+						is_ai = yes
+						faith = scope:kehillah_moment_leader.faith
+					}
+					kehillah_title_near_seat_trigger = { SEAT = scope:kehillah_moment_seat SQ = kehillah_yeshiva_reach_respected_sq }
+				}
+				save_scope_as = kehillah_moment_follower
+			}
 			random_list = {
 				10 = {
 					trigger = { primary_title = { NOT = { has_variable = kehillah_moment_greatness_sermons } } }
-					kehillah_council_moment_set_effect = { PILLAR = greatness KIND = sermons }
+					kehillah_council_moment_name_effect = { KIND = sermons }
 				}
-				10 = {
+				15 = {
 					trigger = {
 						primary_title = { NOT = { has_variable = kehillah_moment_greatness_student } }
 						kehillah_has_yeshiva_trigger = yes
+						kehillah_quarter_has_room_trigger = yes
+						kehillah_yeshiva_has_student_place_trigger = yes
 					}
-					kehillah_council_moment_set_effect = { PILLAR = greatness KIND = student }
+					# In an event of the leader's own: the student is made for root, and
+					# a council task's root is the councillor.
+					trigger_event = kehillah_record.0003
 				}
-				10 = {
-					trigger = { primary_title = { NOT = { has_variable = kehillah_moment_greatness_minhag } } }
-					kehillah_council_moment_set_effect = { PILLAR = greatness KIND = minhag }
+				15 = {
+					trigger = {
+						primary_title = { NOT = { has_variable = kehillah_moment_greatness_minhag } }
+						exists = scope:kehillah_moment_follower
+					}
+					scope:kehillah_moment_follower = {
+						kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_moment_seat GAIN = kehillah_sheelah_tie_careful_gain }
+					}
+					kehillah_council_moment_name_effect = { KIND = minhag }
 				}
 				10 = {
 					trigger = { primary_title = { NOT = { has_variable = kehillah_moment_greatness_siyum } } }
-					kehillah_council_moment_set_effect = { PILLAR = greatness KIND = siyum }
+					kehillah_council_moment_name_effect = { KIND = siyum }
 				}
+				1 = {}
 			}
 		}
 	}
 }
-kehillah_council_moment_make_room_greatness_effect = {
-	primary_title = {
-		random_list = {
-			1 = { trigger = { has_variable = kehillah_moment_greatness_sermons } remove_variable = kehillah_moment_greatness_sermons }
-			1 = { trigger = { has_variable = kehillah_moment_greatness_student } remove_variable = kehillah_moment_greatness_student }
-			1 = { trigger = { has_variable = kehillah_moment_greatness_minhag } remove_variable = kehillah_moment_greatness_minhag }
-			1 = { trigger = { has_variable = kehillah_moment_greatness_siyum } remove_variable = kehillah_moment_greatness_siyum }
+# Scope: a Kehillah leader. The news, and what it gives.
+kehillah_council_moment_name_effect = {
+	primary_title = { set_variable = { name = kehillah_moment_greatness_$KIND$ value = yes years = 5 } }
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = msg_kehillah_community_news
+			title = kehillah_moment_greatness_$KIND$_t
+			desc = kehillah_moment_greatness_$KIND$_d
+			left_icon = scope:kehillah_moment_officer
+			kehillah_moment_greatness_$KIND$_effect = yes
 		}
 	}
+	else = { kehillah_moment_greatness_$KIND$_effect = yes }
+	kehillah_record_refresh_effect = yes
+	debug_log = "kehillah_council_moment: greatness $KIND$"
+}
+kehillah_moment_greatness_sermons_effect = {
+	add_prestige = medium_prestige_gain
+	scope:kehillah_moment_officer = { add_prestige = medium_prestige_gain }
+}
+kehillah_moment_greatness_student_effect = { custom_tooltip = kehillah_moment_greatness_student_tt }
+kehillah_moment_greatness_minhag_effect = { custom_tooltip = kehillah_moment_greatness_minhag_tt }
+kehillah_moment_greatness_siyum_effect = {
+	add_piety = medium_piety_gain
+	add_learning_lifestyle_xp = 100
 }
 
 # ---------------------------------------------------------------------

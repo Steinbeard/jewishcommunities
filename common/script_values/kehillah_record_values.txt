@@ -1,0 +1,273 @@
+﻿# =====================================================================
+# GREATNESS IS A RECORD (three pillars spec, section 6; 2026-12-24)
+#
+# What a community is known for. The shown value is
+#   a footing
+#   + the living: the leader's and the Dayyan's learning, the scholars at
+#     work here and the books on the shelf, at most
+#     kehillah_living_greatness_cap together
+#   + the record: books written here by their standing, a renowned yeshiva,
+#     the head of the rite, students who lead elsewhere, communities that
+#     follow us, landmark rulings, gatherings, stands, rulers we served,
+#     daughter communities, and what the town was known for at the start.
+# Nothing fades and nothing is owed to "deeds": it falls only when one of
+# these is gone. Each further one of a kind counts for less: n of a kind
+# give MOST x n / (n + HALF).
+#
+# The counts and lists live on the community's title and are written by
+# common/scripted_effects/kehillah_record_effects.txt. The legacy and the
+# great works are tables: scripts/kehillah_record_build.py.
+# =====================================================================
+kehillah_living_greatness_cap = 330
+# The Scholarly style, and each of two perks, make the living count for more.
+kehillah_living_greatness_style_boost = 0.2
+
+# --- The living. Scope of everything here: the Kehillah leader.
+kehillah_in_greatness_teachers_value = {
+	value = kehillah_bd_leader_learning_value
+	add = kehillah_bd_dayyan_value
+}
+# Scholars at work, and the families whose calling is study.
+kehillah_rec_family_weight = 0.25
+kehillah_in_greatness_scholars_value = {
+	value = kehillah_bd_households_greatness_value
+	multiply = kehillah_rec_family_weight
+	add = kehillah_offices_greatness_value
+}
+# A charter that forbids the Talmud leaves nothing to show for the shelf, and
+# one that asks for a licence leaves less.
+kehillah_rec_licensed_shelf = 0.7
+kehillah_in_greatness_shelf_value = {
+	value = 0
+	if = {
+		limit = { NOT = { kehillah_cached_charter_text_proscribed_trigger = yes } }
+		add = kehillah_bd_library_works_value
+		# Essential books that are missing count against it.
+		add = kehillah_bd_foundational_works_value
+		if = {
+			limit = { kehillah_cached_charter_text_licensed_trigger = yes }
+			multiply = kehillah_rec_licensed_shelf
+		}
+		min = 0
+	}
+}
+kehillah_living_greatness_boost_value = {
+	value = kehillah_perk_greatness_boost_value
+	if = {
+		limit = { primary_title ?= { kehillah_leadership_mandate_is_greatness_trigger = yes } }
+		add = kehillah_living_greatness_style_boost
+	}
+}
+kehillah_living_greatness_value = {
+	value = kehillah_in_greatness_teachers_value
+	add = kehillah_in_greatness_scholars_value
+	add = kehillah_in_greatness_shelf_value
+	multiply = kehillah_living_greatness_boost_value
+	max = kehillah_living_greatness_cap
+	round = yes
+}
+
+# --- The record.
+# Books: kehillah_record_books_effect sorts them, the best first, and each
+# next one counts for this share of the one before.
+kehillah_rec_book_next = 0.6
+kehillah_in_greatness_books_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_rec_books_points } add = var:kehillah_rec_books_points } }
+	round = yes
+}
+# What the book in scope:kehillah_bk, or the great work in
+# scope:kehillah_rec_work, is worth: 9 Canon to 4 Obscure in our rite.
+kehillah_rec_book_worth_value = {
+	value = 0
+	if = { limit = { kehillah_lib_standing_- >= 9 } value = 140 }
+	else_if = { limit = { kehillah_lib_standing_- = 8 } value = 110 }
+	else_if = { limit = { kehillah_lib_standing_- = 7 } value = 75 }
+	else_if = { limit = { kehillah_lib_standing_- = 6 } value = 50 }
+	else_if = { limit = { kehillah_lib_standing_- = 5 } value = 30 }
+	else_if = { limit = { kehillah_lib_standing_- = 4 } value = 10 }
+}
+kehillah_rec_named_worth_value = {
+	value = 0
+	if = { limit = { kehillah_rec_named_standing_value >= 9 } value = 140 }
+	else_if = { limit = { kehillah_rec_named_standing_value = 8 } value = 110 }
+	else_if = { limit = { kehillah_rec_named_standing_value = 7 } value = 75 }
+	else_if = { limit = { kehillah_rec_named_standing_value = 6 } value = 50 }
+	else_if = { limit = { kehillah_rec_named_standing_value = 5 } value = 30 }
+	else_if = { limit = { kehillah_rec_named_standing_value = 4 } value = 10 }
+}
+# A yeshiva with a name, by its renown (0 to 200).
+kehillah_rec_yeshiva_per_fame = 0.5
+kehillah_in_greatness_yeshiva_value = {
+	value = 0
+	if = {
+		limit = { kehillah_has_yeshiva_trigger = yes }
+		add = kehillah_yeshiva_fame_value
+		multiply = kehillah_rec_yeshiva_per_fame
+	}
+	round = yes
+}
+# While the head of the rite sits here.
+kehillah_rec_rite_head_worth = 80
+kehillah_in_greatness_rite_value = {
+	value = 0
+	if = { limit = { rite ?= { kehillah_is_rite_head_trigger = { HEAD = prev } } } add = kehillah_rec_rite_head_worth }
+}
+# Counted from who sits where now.
+kehillah_rec_students_most = 200
+kehillah_rec_students_half = 3
+kehillah_in_greatness_students_value = {
+	value = kehillah_yeshiva_seated_alumni_value
+	if = {
+		limit = { kehillah_yeshiva_seated_alumni_value > 0 }
+		multiply = kehillah_rec_students_most
+		divide = { value = kehillah_yeshiva_seated_alumni_value add = kehillah_rec_students_half }
+	}
+	round = yes
+}
+kehillah_rec_followers_most = 200
+kehillah_rec_followers_half = 6
+kehillah_in_greatness_followers_value = {
+	value = kehillah_sheelah_follower_count_value
+	if = {
+		limit = { kehillah_sheelah_follower_count_value > 0 }
+		multiply = kehillah_rec_followers_most
+		divide = { value = kehillah_sheelah_follower_count_value add = kehillah_rec_followers_half }
+	}
+	round = yes
+}
+# Counted once each, on the title.
+kehillah_rec_rulings_most = 120
+kehillah_rec_rulings_half = 3
+kehillah_in_greatness_rulings_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_rulings }
+			add = {
+				value = var:kehillah_rec_rulings
+				multiply = kehillah_rec_rulings_most
+				divide = { value = var:kehillah_rec_rulings add = kehillah_rec_rulings_half }
+			}
+		}
+	}
+	round = yes
+}
+kehillah_rec_gatherings_most = 120
+kehillah_rec_gatherings_half = 3
+kehillah_in_greatness_gatherings_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_gatherings }
+			add = {
+				value = var:kehillah_rec_gatherings
+				multiply = kehillah_rec_gatherings_most
+				divide = { value = var:kehillah_rec_gatherings add = kehillah_rec_gatherings_half }
+			}
+		}
+	}
+	round = yes
+}
+kehillah_rec_stands_most = 80
+kehillah_rec_stands_half = 1
+kehillah_in_greatness_stands_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_stands }
+			add = {
+				value = var:kehillah_rec_stands
+				multiply = kehillah_rec_stands_most
+				divide = { value = var:kehillah_rec_stands add = kehillah_rec_stands_half }
+			}
+		}
+	}
+	round = yes
+}
+kehillah_rec_patrons_most = 80
+kehillah_rec_patrons_half = 2
+kehillah_in_greatness_patrons_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_patrons }
+			add = {
+				value = var:kehillah_rec_patrons
+				multiply = kehillah_rec_patrons_most
+				divide = { value = var:kehillah_rec_patrons add = kehillah_rec_patrons_half }
+			}
+		}
+	}
+	round = yes
+}
+kehillah_rec_daughters_most = 90
+kehillah_rec_daughters_half = 3
+kehillah_in_greatness_daughters_value = {
+	value = 0
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_rec_daughters }
+			add = {
+				value = var:kehillah_rec_daughters
+				multiply = kehillah_rec_daughters_most
+				divide = { value = var:kehillah_rec_daughters add = kehillah_rec_daughters_half }
+			}
+		}
+	}
+	round = yes
+}
+# What the town was known for when the game began.
+kehillah_in_greatness_legacy_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_rec_legacy } add = var:kehillah_rec_legacy } }
+}
+
+kehillah_record_greatness_value = {
+	value = kehillah_in_greatness_books_value
+	add = kehillah_in_greatness_yeshiva_value
+	add = kehillah_in_greatness_rite_value
+	add = kehillah_in_greatness_students_value
+	add = kehillah_in_greatness_followers_value
+	add = kehillah_in_greatness_rulings_value
+	add = kehillah_in_greatness_gatherings_value
+	add = kehillah_in_greatness_stands_value
+	add = kehillah_in_greatness_patrons_value
+	add = kehillah_in_greatness_daughters_value
+	add = kehillah_in_greatness_legacy_value
+}
+
+kehillah_greatness_baseline_value = {
+	value = kehillah_greatness_baseline_floor_value
+	add = kehillah_living_greatness_value
+	add = kehillah_record_greatness_value
+	min = 0
+	max = 1000
+}
+# What the next quarter will show: the same, for nothing here fades.
+kehillah_greatness_target_value = { value = kehillah_greatness_baseline_value }
+
+# =====================================================================
+# WHAT GREATNESS DOES (spec 6.1). Beside these: the lords' scholarly work
+# (kehillah_ct_rung_greatness_value), delegates at a synod
+# (kehillah_synod.0102), the Nasi's election, and the size of the yeshiva
+# (kehillah_yeshiva_student_cap_greatness_per).
+# =====================================================================
+# Percent added each quarter to the chance that a student arrives.
+kehillah_greatness_arrival_value = {
+	value = 0
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_healthy_threshold } } add = 5 }
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold } } add = 5 }
+	if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_legendary_threshold } } add = 5 }
+}
+# Guests (events/kehillah_record_events.txt .0010 to .0030).
+kehillah_guest_copy_cost_value = {
+	value = 15
+	multiply = kehillah_aid_era_value
+	round = yes
+}
+kehillah_guest_road_gift_value = {
+	value = 10
+	multiply = kehillah_aid_era_value
+	round = yes
+}

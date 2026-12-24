@@ -57,7 +57,7 @@ class HouseholdPostsTest(unittest.TestCase):
         bd = read('common/script_values/kehillah_breakdown_values.txt')
         values = read('common/script_values/kehillah_posts_values.txt')
         effects = read('common/scripted_effects/kehillah_posts_effects.txt')
-        for k, building in [('tutor', 'beit_midrash'), ('provisioner', 'hekdesh')]:
+        for k, building in [('provisioner', 'hekdesh')]:  # 2026-12-24: Greatness is a record, and no building adds to it
             term = f'kehillah_post_{k}_institution_value'
             self.assertIn('add = ' + term, block(bd, 'kehillah_bd_' + building + '_value'))
             self.assertIn('value = 0', block(values, term))

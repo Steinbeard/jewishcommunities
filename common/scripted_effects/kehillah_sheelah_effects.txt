@@ -87,7 +87,7 @@ kehillah_sheelah_apply_mastered_source_effect = {
 			kehillah_public_book_mastered_trigger = { WORK = work_arbaah_turim }
 		}
 		custom_tooltip = kehillah_sheelah_mastered_tur
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sheelah_mastered_source_greatness }
+		add_prestige = minor_prestige_gain
 	}
 	else_if = {
 		limit = {
@@ -95,7 +95,7 @@ kehillah_sheelah_apply_mastered_source_effect = {
 			kehillah_public_book_mastered_trigger = { WORK = work_bavli_moed }
 		}
 		custom_tooltip = kehillah_sheelah_mastered_moed
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sheelah_mastered_source_greatness }
+		add_prestige = minor_prestige_gain
 	}
 	else_if = {
 		limit = {
@@ -103,7 +103,7 @@ kehillah_sheelah_apply_mastered_source_effect = {
 			kehillah_public_book_mastered_trigger = { WORK = work_bavli_nashim }
 		}
 		custom_tooltip = kehillah_sheelah_mastered_nashim
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sheelah_mastered_source_greatness }
+		add_prestige = minor_prestige_gain
 	}
 	else_if = {
 		limit = {
@@ -111,7 +111,7 @@ kehillah_sheelah_apply_mastered_source_effect = {
 			kehillah_public_book_mastered_trigger = { WORK = work_mishneh_torah }
 		}
 		custom_tooltip = kehillah_sheelah_mastered_mishneh_torah
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sheelah_mastered_source_greatness }
+		add_prestige = minor_prestige_gain
 	}
 }
 
@@ -242,7 +242,13 @@ kehillah_sheelah_tie_yearly_effect = {
 				kehillah_sheelah_tie_clear_effect = yes
 			}
 			else = {
-				change_variable = { name = kehillah_sheelah_follows_strength subtract = kehillah_sheelah_tie_fade }
+				# 2026-12-24: a Responsa Office keeps up the letters, so its followers stay.
+				if = {
+					limit = {
+						NOT = { var:kehillah_sheelah_follows.holder.domicile ?= { has_domicile_parameter = kehillah_has_responsa_office } }
+					}
+					change_variable = { name = kehillah_sheelah_follows_strength subtract = kehillah_sheelah_tie_fade }
+				}
 				if = {
 					limit = { var:kehillah_sheelah_follows_strength <= 0 }
 					kehillah_sheelah_tie_clear_effect = yes
@@ -280,7 +286,7 @@ kehillah_sheelah_adopt_rite_effect = {
 	}
 	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_rite_adopt_stability }
 	scope:kehillah_rite_pull_leader = {
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sheelah_rite_adopted_greatness }
+		add_prestige = medium_prestige_gain
 		if = {
 			limit = { is_ai = no }
 			send_interface_toast = {
@@ -295,15 +301,14 @@ kehillah_sheelah_adopt_rite_effect = {
 	debug_log_scopes = yes
 }
 
-# Scope: an AI Kehillah leader (yearly). Below Flourishing Greatness, now and
-# then, it writes to a posek of its faith: likelier a great one, and one of
-# its own rite.
+# Scope: an AI Kehillah leader (yearly). Now and then it writes to someone it
+# has reason to write to (kehillah_sheelah_known_to_trigger): likelier the
+# community it follows or its leader's teacher, and one of its own rite.
 kehillah_sheelah_ai_pulse_effect = {
 	if = {
 		limit = {
 			is_ai = yes
 			kehillah_sheelah_can_ask_trigger = yes
-			NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold } }
 			prestige >= kehillah_sheelah_prestige_cost
 		}
 		save_scope_as = kehillah_sheelah_ai_asker
@@ -330,14 +335,6 @@ kehillah_sheelah_ai_pulse_effect = {
 				}
 				weight = {
 					base = 1
-					modifier = {
-						add = 2
-						kehillah_pillar_at_least_trigger_title = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_flourishing_threshold }
-					}
-					modifier = {
-						add = 3
-						kehillah_pillar_at_least_trigger_title = { PILLAR = kehillah_var_greatness THRESHOLD = kehillah_band_legendary_threshold }
-					}
 					modifier = {
 						add = 1
 						holder.rite ?= scope:kehillah_sheelah_ai_asker.rite

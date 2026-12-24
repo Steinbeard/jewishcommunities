@@ -1,0 +1,380 @@
+﻿# =====================================================================
+# GREATNESS IS A RECORD (three pillars spec, section 6; 2026-12-24)
+# The numbers and what counts: common/script_values/kehillah_record_values.txt.
+#
+# On the community's title:
+#   kehillah_rec_<kind>        how many: rulings, gatherings, stands,
+#                              patrons, daughters
+#   kehillah_rec_books         list: books written here (their titles)
+#   kehillah_rec_named         list: great historical works written here
+#                              (their names)
+#   kehillah_rec_books_points  what they give together; _best_book or
+#                              _best_named is the one we are known for
+#   kehillah_rec_legacy, _kind what the town was known for at the start
+#
+# Nothing else writes Greatness. An event that brings no achievement of
+# these kinds gives Prestige, Piety or Learning experience.
+# =====================================================================
+
+# Scope: a Kehillah leader. One more achievement. KIND: rulings, gatherings,
+# stands, patrons or daughters. Safe in an option: the tooltip names it.
+kehillah_record_gain_effect = {
+	custom_tooltip = kehillah_rec_gain_$KIND$_tt
+	hidden_effect = { primary_title ?= { kehillah_record_note_effect = { KIND = $KIND$ } } }
+}
+# Scope: the community's title.
+kehillah_record_note_effect = {
+	if = {
+		limit = { has_variable = kehillah_rec_$KIND$ }
+		change_variable = { name = kehillah_rec_$KIND$ add = 1 }
+	}
+	else = { set_variable = { name = kehillah_rec_$KIND$ value = 1 } }
+	holder ?= { trigger_event = kehillah_record.0001 }
+}
+# Scope: a leader whose community's standing has changed. An event does the counting, since an option's
+# tooltip runs its effects many times a second.
+kehillah_record_refresh_effect = {
+	hidden_effect = { trigger_event = kehillah_record.0001 }
+}
+# Scope: the new head of the rite (kehillah_in_greatness_rite_value).
+kehillah_record_rite_effect = {
+	custom_tooltip = kehillah_rec_gain_rite_tt
+	kehillah_record_refresh_effect = yes
+}
+# Scope: the community's title. What it is known for from its first day: 110 the court of a fallen
+# realm, 111 exiles with their learning (kehillah_rec_legacy_<KIND>).
+kehillah_record_legacy_effect = {
+	set_variable = { name = kehillah_rec_legacy value = $WORTH$ }
+	set_variable = { name = kehillah_rec_legacy_kind value = $KIND$ }
+	holder ?= { trigger_event = kehillah_record.0001 }
+}
+
+# Scope: the author, when his book is finished. The community that has it for its own: his, if he
+# leads one, or the one he serves.
+kehillah_record_home_effect = {
+	if = {
+		limit = { government_has_flag = government_is_kehillah exists = primary_title }
+		primary_title = { save_scope_as = kehillah_rec_home }
+	}
+	else_if = {
+		limit = {
+			is_ruler = no
+			employer ?= { government_has_flag = government_is_kehillah exists = primary_title }
+		}
+		employer.primary_title = { save_scope_as = kehillah_rec_home }
+	}
+}
+# A book written in play (scope:kehillah_bk).
+kehillah_record_book_effect = {
+	kehillah_record_home_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_rec_home exists = scope:kehillah_bk }
+		scope:kehillah_bk = { set_variable = { name = kehillah_bk_home value = scope:kehillah_rec_home } }
+		scope:kehillah_rec_home = {
+			add_to_variable_list = { name = kehillah_rec_books target = scope:kehillah_bk }
+			holder ?= { trigger_event = kehillah_record.0001 }
+		}
+	}
+	clear_saved_scope = kehillah_rec_home
+}
+# One of the great historical works. KEY: its name.
+kehillah_record_named_effect = {
+	kehillah_record_home_effect = yes
+	if = {
+		limit = { exists = scope:kehillah_rec_home }
+		scope:kehillah_rec_home = {
+			add_to_variable_list = { name = kehillah_rec_named target = flag:$KEY$ }
+			holder ?= { trigger_event = kehillah_record.0001 }
+		}
+	}
+	clear_saved_scope = kehillah_rec_home
+}
+
+# ---------------------------------------------------------------------
+# Scope: the leader, whose rite judges the books. The best counts in full,
+# each next one for less (kehillah_rec_book_next).
+# ---------------------------------------------------------------------
+kehillah_record_books_effect = {
+	save_temporary_scope_as = kehillah_rec_judge
+	# The rules for a written book read scope:kehillah_bk; give the caller's back at the end.
+	if = { limit = { exists = scope:kehillah_bk } scope:kehillah_bk = { save_temporary_scope_as = kehillah_rec_bk_before } }
+	primary_title = {
+		save_temporary_scope_as = kehillah_rec_title
+		if = { limit = { has_variable = kehillah_rec_books_points } remove_variable = kehillah_rec_books_points }
+		if = { limit = { has_variable = kehillah_rec_best_book } remove_variable = kehillah_rec_best_book }
+		if = { limit = { has_variable = kehillah_rec_best_named } remove_variable = kehillah_rec_best_named }
+		if = {
+			limit = {
+				OR = {
+					has_variable_list = kehillah_rec_books
+					has_variable_list = kehillah_rec_named
+				}
+			}
+			set_variable = { name = kehillah_rec_books_points value = 0 }
+			set_variable = { name = kehillah_rec_books_share value = 1 }
+			kehillah_record_books_step_effect = { WORTH = 140 }
+			kehillah_record_books_step_effect = { WORTH = 110 }
+			kehillah_record_books_step_effect = { WORTH = 75 }
+			kehillah_record_books_step_effect = { WORTH = 50 }
+			kehillah_record_books_step_effect = { WORTH = 30 }
+			kehillah_record_books_step_effect = { WORTH = 10 }
+			remove_variable = kehillah_rec_books_share
+		}
+	}
+	if = { limit = { exists = scope:kehillah_rec_bk_before } scope:kehillah_rec_bk_before = { save_temporary_scope_as = kehillah_bk } }
+}
+# Scope: the title. Every book worth exactly $WORTH$.
+kehillah_record_books_step_effect = {
+	if = {
+		limit = { has_variable_list = kehillah_rec_named }
+		every_in_list = {
+			variable = kehillah_rec_named
+			save_temporary_scope_as = kehillah_rec_work
+			if = {
+				limit = { scope:kehillah_rec_judge = { kehillah_rec_named_worth_value = $WORTH$ } }
+				scope:kehillah_rec_title = {
+					if = {
+						limit = { var:kehillah_rec_books_points = 0 }
+						set_variable = { name = kehillah_rec_best_named value = scope:kehillah_rec_work }
+					}
+					kehillah_record_books_add_effect = { WORTH = $WORTH$ }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { has_variable_list = kehillah_rec_books }
+		every_in_list = {
+			variable = kehillah_rec_books
+			# A book nobody has any more is forgotten.
+			limit = { kehillah_is_book_trigger = { BOOK = this } }
+			save_temporary_scope_as = kehillah_bk
+			if = {
+				limit = { scope:kehillah_rec_judge = { kehillah_rec_book_worth_value = $WORTH$ } }
+				scope:kehillah_rec_title = {
+					if = {
+						limit = { var:kehillah_rec_books_points = 0 }
+						set_variable = { name = kehillah_rec_best_book value = scope:kehillah_bk }
+					}
+					kehillah_record_books_add_effect = { WORTH = $WORTH$ }
+				}
+			}
+		}
+	}
+}
+kehillah_record_books_add_effect = {
+	change_variable = {
+		name = kehillah_rec_books_points
+		add = { value = $WORTH$ multiply = var:kehillah_rec_books_share }
+	}
+	change_variable = { name = kehillah_rec_books_share multiply = kehillah_rec_book_next }
+}
+
+# ---------------------------------------------------------------------
+# Scope: the leader. The quarter's look at the record, and the shown value.
+# ---------------------------------------------------------------------
+kehillah_greatness_tick_effect = {
+	kehillah_greatness_migrate_effect = yes
+	kehillah_greatness_settle_effect = yes
+}
+kehillah_greatness_settle_effect = {
+	if = {
+		limit = { government_has_flag = government_is_kehillah exists = primary_title }
+		kehillah_record_books_effect = yes
+		save_temporary_scope_value_as = { name = kehillah_rec_shown value = kehillah_greatness_baseline_value }
+		primary_title = { set_variable = { name = kehillah_var_greatness value = scope:kehillah_rec_shown } }
+	}
+}
+# A game from before 2026-12-24: the name the community had made for itself becomes its legacy.
+kehillah_greatness_migrate_effect = {
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_deeds_greatness } }
+		save_temporary_scope_value_as = { name = kehillah_rec_now value = kehillah_greatness_baseline_value }
+		primary_title = {
+			if = {
+				limit = {
+					NOT = { has_variable = kehillah_rec_legacy }
+					has_variable = kehillah_var_greatness
+					var:kehillah_var_greatness > scope:kehillah_rec_now
+				}
+				set_variable = {
+					name = kehillah_rec_legacy
+					value = {
+						value = var:kehillah_var_greatness
+						subtract = scope:kehillah_rec_now
+						max = 200
+						round = yes
+					}
+				}
+				set_variable = { name = kehillah_rec_legacy_kind value = 100 }
+			}
+			remove_variable = kehillah_deeds_greatness
+			if = { limit = { has_variable = kehillah_cushion_greatness } remove_variable = kehillah_cushion_greatness }
+			if = { limit = { has_variable = kehillah_last_shown_greatness } remove_variable = kehillah_last_shown_greatness }
+			if = { limit = { has_variable = kehillah_last_baseline_greatness } remove_variable = kehillah_last_baseline_greatness }
+		}
+	}
+}
+
+# =====================================================================
+# GUESTS (events/kehillah_record_events.txt). Scope: the leader, root of the
+# event.
+# =====================================================================
+# Somebody of another community, the best of its people at $SKILL$.
+kehillah_guest_find_effect = {
+	save_temporary_scope_as = kehillah_guest_host
+	domicile.domicile_location = { save_temporary_scope_as = kehillah_guest_home }
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_guest_from_trigger = { WHO = kehillah_guest_can_come_trigger } }
+		# Most guests live a week or two away.
+		weight = {
+			base = 1
+			modifier = { add = 9 "holder.domicile.domicile_location.squared_distance(scope:kehillah_guest_home)" <= squared_distance_large }
+			modifier = { add = 30 "holder.domicile.domicile_location.squared_distance(scope:kehillah_guest_home)" <= squared_distance_major }
+		}
+		save_scope_as = kehillah_guest_seat
+	}
+	kehillah_guest_name_effect = { SKILL = $SKILL$ WHO = kehillah_guest_can_come_trigger }
+}
+kehillah_guest_name_effect = {
+	scope:kehillah_guest_seat.holder = {
+		ordered_courtier = {
+			limit = { $WHO$ = yes }
+			order_by = $SKILL$
+			save_scope_as = kehillah_guest
+		}
+		domicile.domicile_location = { save_scope_as = kehillah_guest_town }
+	}
+}
+# One of ours who has died: a parent, a child, a wife or a husband.
+kehillah_guest_find_dead_effect = {
+	if = { limit = { mother ?= { is_alive = no } } mother = { save_scope_as = kehillah_guest_dead } }
+	if = { limit = { father ?= { is_alive = no } } father = { save_scope_as = kehillah_guest_dead } }
+	random_former_spouse = { limit = { is_alive = no } save_scope_as = kehillah_guest_dead }
+	random_child = { even_if_dead = yes limit = { is_alive = no } save_scope_as = kehillah_guest_dead }
+}
+# A book their community has and ours lacks, that our rite would let onto a
+# shelf. scope:kehillah_bm_pick is the book (a name, or a title), and
+# var:kehillah_wear_work_loc prints it.
+kehillah_guest_find_book_effect = {
+	save_scope_as = kehillah_bm_buyer
+	kehillah_library_refresh_acquisition_candidates_effect = yes
+	scope:kehillah_own_library_scope ?= { save_scope_as = kehillah_bm_lib }
+	save_temporary_scope_as = kehillah_guest_host
+	domicile.domicile_location = { save_temporary_scope_as = kehillah_guest_home }
+	while = {
+		count = 6
+		limit = { NOT = { exists = scope:kehillah_guest_book } }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_guest_from_trigger = { WHO = kehillah_guest_scholar_trigger }
+				holder.var:kehillah_own_library ?= { has_variable_list = kehillah_library_works }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 9 "holder.domicile.domicile_location.squared_distance(scope:kehillah_guest_home)" <= squared_distance_large }
+				modifier = { add = 30 "holder.domicile.domicile_location.squared_distance(scope:kehillah_guest_home)" <= squared_distance_major }
+			}
+			save_scope_as = kehillah_guest_seat
+		}
+		if = {
+			limit = { exists = scope:kehillah_guest_seat }
+			scope:kehillah_guest_seat.holder.var:kehillah_own_library = { save_scope_as = kehillah_guest_shelf }
+			scope:kehillah_bm_lib ?= {
+				random_in_list = {
+					variable = kehillah_library_acquisition_candidates
+					limit = {
+						save_temporary_scope_as = kehillah_guest_try
+						scope:kehillah_guest_shelf = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_guest_try } }
+					}
+					save_scope_as = kehillah_bm_pick
+				}
+			}
+			if = {
+				limit = { exists = scope:kehillah_bm_pick }
+				kehillah_bm_read_standing_effect = yes
+				if = {
+					limit = { var:kehillah_bm_pick_standing > 1 }
+					scope:kehillah_bm_pick = { save_scope_as = kehillah_guest_book }
+					set_variable = { name = kehillah_wear_work_loc value = scope:kehillah_bm_pick }
+				}
+				remove_variable = kehillah_bm_pick_standing
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_guest_seat }
+		kehillah_guest_name_effect = { SKILL = learning WHO = kehillah_guest_scholar_trigger }
+	}
+}
+kehillah_guest_copy_effect = {
+	custom_tooltip = kehillah_guest_copy_tt
+	hidden_effect = { trigger_event = kehillah_record.0002 }
+}
+kehillah_guest_copy_now_effect = {
+	scope:kehillah_bm_lib ?= {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_guest_book } } }
+			add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_guest_book }
+			remove_list_variable = { name = kehillah_library_worn target = scope:kehillah_guest_book }
+			remove_list_variable = { name = kehillah_library_fragile target = scope:kehillah_guest_book }
+		}
+		kehillah_lib_refresh_cache_effect = yes
+	}
+	kehillah_lib_note_missing_foundations_effect = yes
+	kehillah_record_refresh_effect = yes
+}
+# His community brings more of its questions to ours.
+kehillah_guest_tie_effect = {
+	custom_tooltip = kehillah_guest_tie_tt
+	hidden_effect = {
+		primary_title = { save_scope_as = kehillah_guest_our_seat }
+		scope:kehillah_guest_seat = { kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_guest_our_seat GAIN = kehillah_sheelah_tie_careful_gain } }
+	}
+}
+kehillah_guest_argued_well_effect = {
+	kehillah_guest_copy_effect = yes
+	kehillah_guest_tie_effect = yes
+}
+kehillah_guest_argued_badly_effect = {
+	add_prestige = minor_prestige_loss
+	add_learning_lifestyle_xp = 50
+}
+kehillah_guest_stays_effect = {
+	custom_tooltip = kehillah_guest_stays_tt
+	hidden_effect = { kehillah_ap_move_family_effect = { WHO = scope:kehillah_guest TO = root } }
+}
+kehillah_guest_leaves_effect = { custom_tooltip = kehillah_guest_leaves_tt }
+
+# A roll by the leader. $KEY$.win and $KEY$.lose are its two texts, $WIN$ and
+# $LOSE$ the effects.
+kehillah_guest_test_effect = {
+	duel = {
+		skill = $SKILL$
+		value = kehillah_ap_difficulty
+		50 = {
+			desc = $KEY$.win
+			compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = $KEY$.win
+				left_icon = root
+				right_icon = scope:kehillah_guest
+				$WIN$ = yes
+			}
+		}
+		50 = {
+			desc = $KEY$.lose
+			compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = $KEY$.lose
+				left_icon = root
+				right_icon = scope:kehillah_guest
+				$LOSE$ = yes
+			}
+		}
+	}
+}

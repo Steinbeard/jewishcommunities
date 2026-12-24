@@ -55,7 +55,7 @@ CASES = [
                  outcome=f"The goose may be eaten, and it goes back to {A}’s kitchen. {B}, the slaughterer, will not "
                          "say that it was right, and the strictest households keep away from her table.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
-                       "kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }"],
+                       "kehillah_din_gain_prestige_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }",
                        "kehillah_din_cost_strict_effect = yes"]),
             dict(line="“A needle in the gizzard. It is forbidden.”",
@@ -142,7 +142,7 @@ CASES = [
                  skill="learning", plus=["just", "compassionate"], minus=["callous"],
                  outcome=f"{GIRL1} and {GIRL2} are fed from the estate, as their uncle {B} asked. {A} leaves the "
                          "house to find work with nothing of it, and says that the court has turned a young man out.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }",
+                 gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case16_girls_fed_effect = yes"]),
@@ -184,7 +184,7 @@ CASES = [
                  skill="learning", plus=["just", "zealous"], minus=["cynical"],
                  outcome=f"{B} pays the forty and no more, and the lord’s deed is burned. {A} drops "
                          f"{P('a', 'GetHerHis')} suit in the lord’s court, and the profit with it.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }",
+                 gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_case27_forty_effect = yes"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),

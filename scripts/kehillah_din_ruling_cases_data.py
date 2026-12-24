@@ -53,7 +53,7 @@ CASES = [
                  flavor="Each judge pays from his own purse.",
                  skill="stewardship", plus=["generous", "humble"], minus=["greedy"],
                  outcome="The fund stays closed. The judges feed [kbd_litigant_a.GetFirstName] from their own purses, and the whole quarter hears of it.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }"],
+                 gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
             dict(line="“The donor’s word stands. Ask the households.”",
                  flavor="The beadle goes from door to door, and the traveler waits in the cold until one opens.",

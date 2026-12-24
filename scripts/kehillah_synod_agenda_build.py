@@ -195,7 +195,7 @@ def build():
     path = 'common/scripted_effects/kehillah_synod_effects.txt'
     text = read(path)
     # Award reform Greatness only after revalidation and actual enactment.
-    text = text.replace('kehillah_reform_enact_effect = yes\n\t\tkehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_synod_passed_greatness }', 'kehillah_reform_enact_effect = yes')
+    text = text.replace('kehillah_reform_enact_effect = yes\n\t\tkehillah_record_gain_effect = { KIND = gatherings }', 'kehillah_reform_enact_effect = yes')
     # Keep legacy enact branches to finish already-stored old motions.
     old_marker = '\t# 2026-11-25 law and custom: a doctrine'
     new_marker = '    # Practice proposals revalidate the exact rite'
@@ -219,7 +219,7 @@ def build():
             rite = { change_rite_doctrine = scope:kehillah_synod_proposed_doctrine }
             save_scope_value_as = { name = kehillah_synod_applied value = yes }
             custom_tooltip = kehillah_synod_rite_doctrine_tt
-            kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_synod_passed_greatness }
+            kehillah_record_gain_effect = { KIND = gatherings }
             if = {
                 limit = { exists = scope:kehillah_synod_controversy scope:kehillah_synod_controversy >= kehillah_synod_controversy_moderate }
                 kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_synod_controversy_stability_value }
@@ -271,13 +271,13 @@ def build():
                     kehillah_cherem_pronounce_effect = yes
                 }
             }
-            kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_synod_passed_greatness }
+            kehillah_record_gain_effect = { KIND = gatherings }
         }
         else = { custom_tooltip = kehillah_reform_lapsed_tt }
     }
 ''' + text[sanction_end:]
-    text = text.replace('limit = { scope:kehillah_synod_level ?= flag:sanhedrin }\n\t\tkehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sanhedrin_passed_greatness }',
-                        'limit = { scope:kehillah_synod_level ?= flag:sanhedrin scope:kehillah_synod_applied ?= yes }\n\t\tkehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_sanhedrin_passed_greatness }')
+    text = text.replace('limit = { scope:kehillah_synod_level ?= flag:sanhedrin }\n\t\tadd_prestige = major_prestige_gain',
+                        'limit = { scope:kehillah_synod_level ?= flag:sanhedrin scope:kehillah_synod_applied ?= yes }\n\t\tadd_prestige = major_prestige_gain')
     write(path, text)
 
     loc = {

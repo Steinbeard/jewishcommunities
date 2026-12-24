@@ -233,7 +233,8 @@ class FaithRevision(unittest.TestCase):
         remembrance = block(source("common/scripted_effects/kehillah_faith_practice_effects.txt"), "kehillah_witness_after_persecution_effect")
         self.assertIn("var:kehillah_witness_attack_grade >= 3", remembrance)
         self.assertIn("scope:kehillah_pogrom_original_faith = {", remembrance)
-        self.assertIn("AMOUNT = 5", remembrance)
+        self.assertIn("add_piety = minor_piety_gain", remembrance)
+        self.assertNotIn("greatness", remembrance)
 
 
 if __name__ == "__main__":

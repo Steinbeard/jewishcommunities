@@ -1,5 +1,7 @@
 # Roadmap
 
+**Three pillars, step 3 2026-12-24, Daniel's request.** Built, no new xTiger errors, seen in game, nine years soaked. Greatness is now what the community is known for: its teachers, scholars and shelves while they are here, and a record that never fades of books written, students who lead elsewhere, rulings others cite, gatherings held, accusations answered and communities founded. Each further one counts for less. No event adds points any more. A known community gets guests: a trader, a pilgrim on the way to the Land of Israel, a scholar with a book we lack. Questions of law go to teachers, rite heads, communities others follow and greater yeshivot nearby, never to fame. The Dayyan's teaching task brings a student, a follower, a sermon or a siyum. Contracts' stage 3 is part of this. [What is built](docs/implementation/2026-12-24-three-pillars-step-3.md).
+
 **Three pillars, step 2 2026-12-24, Daniel's request.** Built, no new xTiger errors, seen in game, four and a half years soaked. Affluence is now a picture of the community: what its trades earn, families without work, the charter, war and debts. Events no longer add points to it. Instead the trades earn more or less for a while, in gold too; the Gabbai's fair doubles one named trade; a pogrom leaves "The Quarter was plundered" for five years; and a good sermon opens the families' purses for your next gift. The hidden 0 to 100 wealth score, its assessment and the old household window are gone. The jobs panel's tooltips show their numbers again; they had been blank since 2026-12-10. Next: step 3, Greatness as a record of achievements. [What is built](docs/implementation/2026-12-24-three-pillars-step-2.md).
 
 **Kehillah contracts, stage 1b 2026-12-24, Daniel's request.** Built, no new xTiger reports, seen in game, four and a half years soaked. When another community is in need, its appeal stands on your map. You decide what to send and who pays: the chest, or a collection from the families, which covers more the wealthier they are. Then news comes that changes the picture: a captor who raises his price, a letter behind the leader's back, a town with silver but no flour. At your own door come the hungry, a learner who needs a patron, and the emissary from the Land of Israel. Every gift gives Piety, more from a poor community. The "Name for Giving", the shares, the letters and the yearly reminder are gone, and AI communities take up collections too, so most needs are met. To check in play: the Send Aid interaction on another leader, and an appeal left alone for a year. Next: pillar step 2, Affluence as a picture of our trades. [What is built](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md).
@@ -626,8 +628,8 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
   reasons, and a rabbi who asks after a finished course. Checks in
   [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
-**Kehillah contracts (2026-12-24): APPROVED by Daniel, stages 1a and 1b BUILT.** Next, in this order: step 3 of the
-[pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md) with stage 3 here; then stage 2.
+**Kehillah contracts (2026-12-24): APPROVED by Daniel, stages 1a, 1b and 3 BUILT,** with all three steps of the
+[pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md). Next: stage 2.
 [The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 

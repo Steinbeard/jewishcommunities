@@ -222,7 +222,7 @@ CASES = [
                  flavor="The service runs past noon.",
                  skill="diplomacy", plus=["compassionate", "patient"], minus=["impatient"],
                  outcome=f"Both laments are read, the town’s and then the refugees’, with {A} beside their reader. The service runs past noon.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = greatness SIZE = minor }",
+                 gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_case76_refugees_gain_effect = yes",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],
                  cost=["kehillah_din_case76_elders_cost_effect = yes",

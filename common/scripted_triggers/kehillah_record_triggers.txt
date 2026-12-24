@@ -1,0 +1,55 @@
+﻿# Guests who come because our name is known (events/kehillah_record_events.txt).
+# Scope: a Kehillah leader. At home, and free to sit with a guest.
+kehillah_guest_host_trigger = {
+	government_has_flag = government_is_kehillah
+	exists = primary_title
+	exists = domicile.domicile_location
+	is_travelling = no
+	is_imprisoned = no
+	NOT = { exists = involved_activity }
+}
+# Scope: the leader. Another community of our faith, with somebody who could
+# come. $WHO$ is one of the two triggers below.
+kehillah_guest_exists_trigger = {
+	save_temporary_scope_as = kehillah_guest_host
+	any_in_global_list = {
+		variable = kehillah_registered_communities
+		kehillah_guest_from_trigger = { WHO = $WHO$ }
+	}
+}
+# Scope: a community's title; scope:kehillah_guest_host saved.
+kehillah_guest_from_trigger = {
+	NOT = { this = scope:kehillah_guest_host.primary_title }
+	holder ?= {
+		is_ai = yes
+		faith = scope:kehillah_guest_host.faith
+		exists = domicile.domicile_location
+		any_courtier = { $WHO$ = yes }
+	}
+}
+# Scope: a courtier.
+kehillah_guest_can_come_trigger = {
+	kehillah_ct_errand_trigger = yes
+	is_councillor = no
+	has_any_court_position = no
+	# A daughter of the house does not take three mules over the mountains alone.
+	NOT = {
+		AND = {
+			is_female = yes
+			is_married = no
+			NOT = { any_former_spouse = { always = yes } }
+		}
+	}
+}
+# Scope: a courtier who could carry a book to us, and argue about it.
+kehillah_guest_scholar_trigger = {
+	kehillah_guest_can_come_trigger = yes
+	is_male = yes
+	learning >= 8
+}
+# Scope: a Kehillah leader. A trade of ours could find new buyers
+# (kehillah_trade_boon_effect, SLOT = work).
+kehillah_trade_can_grow_trigger = {
+	kehillah_in_prosperity_trades_value >= 1
+	primary_title = { NOT = { has_variable = kehillah_boon_work } }
+}
