@@ -256,7 +256,7 @@ CASES = [
                  outcome=f"The portions are given. From now on {A} sets aside the foreleg, the cheeks and the maw for {B}, and the butchers raise their prices.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
-                 cost=["kehillah_din_cost_pillar_effect = { PILLAR = prosperity SIZE = minor }"]),
+                 cost=["kehillah_din_cost_earnings_effect = { SIZE = minor }"]),
             dict(line="“The custom here is not to give them, and it stands.”",
                  flavor=f"{B} goes home with nothing.",
                  skill="diplomacy", plus=["content", "cynical"], minus=["zealous"],

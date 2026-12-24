@@ -353,6 +353,41 @@ kehillah_employment_post_fillable_trigger = {
         save_text(p, text.rstrip() + '\n' + '\n'.join(missing) + '\n')
 
 
+def job_tooltip_texts(loc):
+    """The job row's tooltips, as the leader's Custom() texts (2026-12-24).
+
+    A text looked up by name inside a tooltip knows neither the window nor its character, so every
+    number in it was blank and each frame of hovering logged errors. In a Custom() text ROOT is the
+    leader. A text inside such a text is blank again, so a filled post has one flat text.
+    """
+    custom = ''
+    for role in ROLES:
+        k = role['id']
+        factors, supply = f'kehillah_employment_{k}_gold_factors', f'kehillah_wp_{k}_input_gold_line'
+        for key in loc:
+            if re.fullmatch(rf'kehillah_employment_{k}_(tt|gold_factors)|kehillah_wp_{k}_(input_\d+_tt|input_gold_line)', key):
+                loc[key] = loc[key].replace('DomicileWindow.GetCharacter', 'ROOT.Char')
+        filled = f'trigger = {{ employs_court_position = {role["position"]} }}'
+        always = 'trigger = { always = yes }'
+        for kind, base, extra in [('Tip', f'kehillah_employment_{k}_tt', factors),
+                                  ('Inputs', f'kehillah_wp_{k}_inputs_tt', supply),
+                                  ('Supply', 'kehillah_wp_nothing', supply)]:
+            texts = ''
+            if kind == 'Inputs' and loc.get(base):
+                texts += 'text = { trigger = { NOT = { exists = domicile.domicile_location.barony.trade_market } } localization_key = kehillah_wp_input_no_market }\n'
+            if kind != 'Supply' and not loc.get(base):
+                base, extra = 'kehillah_wp_nothing', ''
+            if loc.get(extra):
+                key = extra
+                if kind != 'Supply':
+                    key = base + '_filled'
+                    loc[key] = f'${base}$${extra}$'
+                texts += f'text = {{ {filled} localization_key = {key} }}\n'
+            custom += block(f'KehillahJob{kind}_{k}', f'type = character\n{texts}text = {{ {always} localization_key = {base} fallback = yes }}')
+    loc['kehillah_wp_nothing'] = '#weak #!'
+    return custom
+
+
 def integrate():
     # Keep the proven integer-goods backend. Its old income/XP bonuses are removed
     # immediately after refresh, before the new ledger is applied.
@@ -362,9 +397,6 @@ def integrate():
     text = replace_body(text, 'kehillah_business_refresh_effect', lambda old: append_once(old,
         'if = { limit = { kehillah_employment_enabled_trigger = yes } kehillah_employment_refresh_effect = yes }'))
     save_text(path, text, encoding='utf-8-sig', newline='\n')
-    patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_quarter_effect', 'kehillah_employment_quarter_effect = yes')
-    patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_economy_ai_effect', 'kehillah_employment_periodic_auto_staff_effect = yes\nkehillah_business_refresh_effect = yes')
-    patch_block('common/scripted_effects/kehillah_household_economy_effects.txt', 'kehillah_household_abstract_ventures_effect', '# Actual loans/routes keep their existing transactions; no generic seasonal gold payout.')
     patch_block('common/script_values/kehillah_script_values.txt', 'kehillah_prosperity_baseline_value', 'value = kehillah_employment_baseline_value')
     for key, value in [('kehillah_offices_stability_value', 'stability'), ('kehillah_offices_greatness_value', 'greatness')]:
         patch_block('common/script_values/kehillah_communal_office_values.txt', key, 'value = kehillah_employment_' + value + '_value')
@@ -439,16 +471,12 @@ def patch_localization():
         pattern = r'(?m)^ ' + re.escape(key) + r':0 (".*")$'
         match = re.search(pattern, text)
         assert match, key
-        legacykey = key + '_employment_legacy'
-        wrapper = f"[{('Title' if scope == 'title' else 'DomicileWindow.GetCharacter' if key == 'kehillah_businesses_summary' else 'Character')}.Custom('{func}')]"
+        wrapper = f"[{('DomicileWindow.GetCharacter' if key == 'kehillah_businesses_summary' else 'Character')}.Custom('{func}')]"
         if json.loads(match[1]) != wrapper:
-            legacy = match[1]
-            # Persist the exact old text as a separate key in the owning localization file.
-            text = re.sub(pattern, lambda m: ' ' + key + ':0 ' + json.dumps(wrapper) + '\n ' + legacykey + ':0 ' + legacy, text)
+            text = re.sub(pattern, lambda m: ' ' + key + ':0 ' + json.dumps(wrapper), text)
             save_text(source, text, encoding='utf-8-sig', newline='\n')
         loc += ' ' + key + '_employment_new:0 ' + loc_quote(fresh) + '\n'
-        condition = 'holder = { kehillah_employment_enabled_trigger = yes }' if scope == 'title' else 'kehillah_employment_enabled_trigger = yes'
-        custom += block(func, f'type = {"landed_title" if scope == "title" else scope}\ntext = {{ trigger = {{ {condition} }} localization_key = {key}_employment_new }}\ntext = {{ trigger = {{ always = yes }} localization_key = {legacykey} fallback = yes }}')
+        custom += block(func, f'type = {scope}\ntext = {{ trigger = {{ always = yes }} localization_key = {key}_employment_new fallback = yes }}')
     for key, label in [('kehillah_study_sofer_01', 'Sofer’s Room'), ('kehillah_study_sofer_02', 'Scriptorium')]:
         loc += ' ' + key + ':0 ' + json.dumps(label,ensure_ascii=False) + '\n'
         loc += ' ' + key + '_domicile_building:0 ' + json.dumps(label,ensure_ascii=False) + '\n'
@@ -606,13 +634,19 @@ effect = {
             body = (f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\n'
                     f'add = {{ value = {scalar or base} desc = kehillah_wp_bd_base_{term} }}\n'
                     f'multiply = {{ value = kehillah_employment_{k}_quality_value desc = kehillah_wp_bd_effectiveness }}\n}}')
+            if term == 'gold' and earns(role):
+                # 2026-12-24 (pillars step 2): good and bad business, and a trade that found
+                # new buyers (kehillah_earnings_values.txt). One look at the leader's title.
+                body = body[:-1] + (
+                    f'if = {{ limit = {{ primary_title ?= {{ has_variable = kehillah_boon_fair var:kehillah_boon_fair = flag:{k} }} }} multiply = {{ value = kehillah_boon_factor desc = kehillah_wp_bd_boon }} }}\n'
+                    f'if = {{ limit = {{ primary_title ?= {{ has_variable = kehillah_boon_work var:kehillah_boon_work = flag:{k} }} }} multiply = {{ value = kehillah_boon_factor desc = kehillah_wp_bd_boon }} }}\n'
+                    'if = { limit = { primary_title ?= { OR = { has_variable = kehillah_earnings has_variable = kehillah_earnings_standing } } } multiply = { value = kehillah_earnings_mult_value desc = kehillah_wp_bd_times } }\n}')
             if term == 'affluence' and earns(role):
                 # 2026-12-01 (Daniel): a commercial job's Affluence is what it earns,
                 # 100 points per gold a month, so its tier, the worker's skill and
                 # experience and its supplies all count (gold already carries quality).
                 base = 1
-                body = (f'value = 0\nadd = {{ value = kehillah_employment_{k}_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }}\n'
-                        'max = 60')
+                body = (f'value = 0\nadd = {{ value = kehillah_employment_{k}_gold_value multiply = 100 desc = kehillah_wp_bd_earnings }}')
             name = f'kehillah_employment_{k}_{term}_value'
             values += block(name, body)
             if scalar or base:
@@ -709,9 +743,7 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
         if earns(role):
             base_gold = f"[DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_wp_{k}_base_income_value')|2]"
             tt += f"\\nBase gold: {base_gold} [gold_i]/month"
-            employed = f"DomicileWindow.GetCharacter.GetCharacterEmployedAs('{pos}').IsValid"
             factors_key = f'kehillah_employment_{k}_gold_factors'
-            tt += f"[AddLocalizationIf({employed}, '{factors_key}')]"
             factors = '\\n#weak Changes as a share of base gold#!'
             for factor, label in [('aptitude', 'Aptitude'), ('premises', 'Premises'),
                                   ('funding', 'Funding'), ('supply', 'Missing inputs')]:
@@ -741,7 +773,12 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
     values += workplace_ui['values']
     scripted_gui += workplace_ui['guis']
     custom += workplace_ui['custom']
+    # A worker's trade by its post's name, for a message.
+    custom += block('KehillahTradeName', 'type = character\n' + ''.join(
+        f'text = {{ trigger = {{ has_court_position = {r["position"]} }} localization_key = {r["position"]} }}\n' for r in ROLES if earns(r))
+        + 'text = { trigger = { always = yes } localization_key = kehillah_trade_name_other fallback = yes }\n')
     loc.update(workplace_ui['loc'])
+    custom += job_tooltip_texts(loc)
     write('common/scripted_triggers/kehillah_employment_triggers.txt', triggers)
     write('common/scripted_guis/kehillah_employment_gui.txt', scripted_gui)
     write('common/customizable_localization/kehillah_employment_custom_loc.txt', custom)
@@ -814,6 +851,14 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
                         f'every_court_position_holder = {{ type = {r["position"]} add_gold = {{ value = scope:ke_employer.kehillah_employment_{r["id"]}_household_value multiply = 3 }} }}\n}}\n'
                         for r in ROLES if earns(r))
     effects += block('kehillah_employment_household_pay_effect', household or 'debug_log = "no trades"')
+    # 2026-12-24 (pillars step 2): a trade at work finds new buyers (kehillah_trade_boon_effect).
+    effects += block('kehillah_trade_boon_pick_effect', 'random_list = {\n' + ''.join(
+        f'10 = {{\ntrigger = {{\nkehillah_employment_{r["id"]}_staffed_trigger = yes\nprimary_title = {{\n'
+        f'NOT = {{ AND = {{ has_variable = kehillah_boon_fair var:kehillah_boon_fair = flag:{r["id"]} }} }}\n'
+        f'NOT = {{ AND = {{ has_variable = kehillah_boon_work var:kehillah_boon_work = flag:{r["id"]} }} }}\n}}\n}}\n'
+        f'random_court_position_holder = {{ type = {r["position"]} save_scope_as = kehillah_boon_worker }}\n'
+        f'primary_title = {{ set_variable = {{ name = kehillah_boon_$SLOT$ value = flag:{r["id"]} years = 5 }} }}\n}}\n'
+        for r in ROLES if earns(r)) + '}\n')
     effects += block('kehillah_employment_auto_staff_effect', ai)
     write('common/scripted_effects/kehillah_employment_effects.txt', effects + shared)
     values += (ROOT / 'scripts/templates/kehillah_employment_values.txt').read_text(encoding='utf-8')

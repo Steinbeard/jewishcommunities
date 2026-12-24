@@ -1,0 +1,84 @@
+﻿# =====================================================================
+# WHAT OUR TRADES EARN (2026-12-24, pillars step 2)
+# Spec: docs/spec/2026-12-24-three-pillars-three-behaviours.md, section 5.
+#
+# Affluence is a reading, so events no longer add points to it. They change
+# what it reads:
+#   kehillah_earnings            (title, percent) our trades earn more or
+#                                less for a while: kehillah_earnings_gain_
+#                                effect and _loss_effect. Fades each quarter.
+#   kehillah_earnings_standing   (title, percent) what lasts as long as its
+#                                cause: Commercial leadership, two perks, the
+#                                court's ordinances. Written each quarter, so
+#                                a window that reads every trade stays cheap.
+#   kehillah_boon_fair, _work    (title, flag of a trade, five years) this
+#                                trade earns twice as much.
+#   kehillah_plundered           (title, points, five years) what a mob took.
+# Every trade multiplies its gold by kehillah_earnings_mult_value
+# (scripts/kehillah_employment.py), so the chest, the family's purse and
+# Affluence all follow.
+# =====================================================================
+kehillah_earnings_minor = 5
+kehillah_earnings_moderate = 10
+kehillah_earnings_major = 20
+kehillah_earnings_minor_loss = -5
+kehillah_earnings_moderate_loss = -10
+kehillah_earnings_major_loss = -20
+kehillah_earnings_max = 40
+kehillah_earnings_min = -40
+# What is kept each quarter: half gone in a year, a moderate change in three.
+kehillah_earnings_retain = 0.85
+kehillah_boon_factor = 2
+kehillah_plunder_max = 100
+
+# Scope: a Kehillah leader. What lasts (percent).
+kehillah_earnings_style_step = 5
+kehillah_earnings_ordinance_step = 2
+kehillah_earnings_ordinance_step_loss = -2
+kehillah_earnings_standing_now_value = {
+	value = 0
+	if = { limit = { has_character_modifier = kehillah_style_commercial_modifier } add = kehillah_earnings_style_step }
+	if = {
+		limit = { government_has_flag = government_uses_kehillah_lifestyle_perks }
+		if = { limit = { has_perk = at_any_cost_perk } add = kehillah_earnings_style_step }
+		if = { limit = { has_perk = centralization_perk } add = kehillah_earnings_style_step }
+	}
+	if = { limit = { has_character_modifier = kehillah_ordinance_ransom_limit_modifier } add = kehillah_earnings_ordinance_step }
+	if = { limit = { has_character_modifier = kehillah_ordinance_bread_for_travelers_modifier } add = kehillah_earnings_ordinance_step_loss }
+	if = { limit = { has_character_modifier = kehillah_ordinance_one_levy_modifier } add = kehillah_earnings_ordinance_step_loss }
+	if = { limit = { has_character_modifier = kehillah_ordinance_water_levy_modifier } add = kehillah_earnings_ordinance_step_loss }
+	if = { limit = { has_character_modifier = kehillah_ordinance_shut_on_sabbath_modifier } add = kehillah_earnings_ordinance_step_loss }
+	if = { limit = { has_character_modifier = kehillah_ordinance_mikvah_penny_modifier } add = kehillah_earnings_ordinance_step_loss }
+	if = { limit = { has_character_modifier = kehillah_ordinance_knife_shown_modifier } add = kehillah_earnings_ordinance_step_loss }
+}
+# The times: good or bad business, without what lasts.
+kehillah_earnings_times_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_earnings } add = var:kehillah_earnings } }
+}
+kehillah_earnings_pct_value = {
+	value = kehillah_earnings_times_value
+	primary_title ?= { if = { limit = { has_variable = kehillah_earnings_standing } add = var:kehillah_earnings_standing } }
+}
+kehillah_earnings_mult_value = {
+	value = kehillah_earnings_pct_value
+	divide = 100
+	add = 1
+}
+
+# An epidemic in our town, each time it is felt (scope:kehillah_epidemic_
+# prosperity_drain saved): the stalls stand shut.
+kehillah_epidemic_earnings_value = {
+	value = scope:kehillah_epidemic_prosperity_drain
+	multiply = -1
+}
+
+# A sermon on tzedakah: how much more of the next gift the families cover.
+kehillah_collection_stirred_base = 25
+kehillah_collection_stirred_triple = 50
+
+# What was taken, as a positive size (kehillah_plunder_effect). Title scope;
+# each reads what its own effect rolled.
+kehillah_accusation_plunder_value = { value = root.var:kehillah_accusation_last_prosperity multiply = -1 }
+kehillah_rising_plunder_value = { value = var:kehillah_rising_last_prosperity multiply = -1 }
+kehillah_pogrom_plunder_value = { value = scope:kehillah_pogrom_victim.kehillah_pogrom_prosperity_loss_value multiply = -1 min = 30 }

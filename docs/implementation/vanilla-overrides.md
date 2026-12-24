@@ -37,7 +37,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_character.gui` | 215 | - |
 | `gui/window_county_view.gui` | 1518 | - |
 | `gui/window_decisions.gui` | 32 | - |
-| `gui/window_domicile.gui` | 492 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
+| `gui/window_domicile.gui` | 482 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
 | `gui/window_faith.gui` | 46 | - |
 | `gui/window_military.gui` | 39 | - |
 | `gui/window_my_realm.gui` | 617 | - |

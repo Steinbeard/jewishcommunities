@@ -160,7 +160,7 @@ CASES = [
                  outcome=f"The vineyard is sold, and the money is divided between {A} and his "
                          f"sisters’ dowries. Each side has something, and the family’s land is gone; {A} and {B} "
                          "both grumble.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = prosperity SIZE = minor }",
+                 gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }",
                        "kehillah_din_case16_divided_effect = yes"],
                  cost=["kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_b }"]),
@@ -193,7 +193,7 @@ CASES = [
                  skill="stewardship", plus=["diligent", "stubborn"], minus=["compassionate"],
                  outcome=f"{B} pays the forty and the interest, as the lord’s deed says. Every lender in the quarter "
                          "hears that deeds signed here are kept.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = prosperity SIZE = minor }",
+                 gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }",
                        "kehillah_din_case27_forty_effect = yes",
                        "kehillah_din_case27_interest_effect = yes"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }",
@@ -251,7 +251,7 @@ CASES = [
                          f"as {B} warned.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_case28_lord_gain_effect = yes"],
-                 cost=["kehillah_din_cost_pillar_effect = { PILLAR = prosperity SIZE = minor }"]),
+                 cost=["kehillah_din_cost_earnings_effect = { SIZE = minor }"]),
             dict(line=f"“{A} pays half, and lends the chest the rest.”",
                  flavor=f"The chest pays the levy on time, and owes {A}.",
                  skill="stewardship", plus=["patient", "diligent"], minus=["impatient"],
@@ -289,7 +289,7 @@ CASES = [
                  skill="learning", plus=["diligent", "just"], minus=["zealous"],
                  outcome=f"The stall stays open, but the Sabbath and its takings are {PARTNER}’s, and {A} keeps "
                          f"another day. {B} says that it is the same stall either way.",
-                 gain=["kehillah_din_gain_pillar_effect = { PILLAR = prosperity SIZE = minor }",
+                 gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_partner }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),

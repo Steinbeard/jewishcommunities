@@ -24,7 +24,7 @@
 # years.
 kehillah_in_trades_knee = 250
 kehillah_in_trades_over = 0.6
-kehillah_in_prosperity_trades_value = {
+kehillah_in_prosperity_trades_all_value = {
 	value = kehillah_employment_affluence_value
 	subtract = kehillah_in_trades_knee
 	min = 0
@@ -34,6 +34,37 @@ kehillah_in_prosperity_trades_value = {
 		max = kehillah_in_trades_knee
 	}
 	round = yes
+}
+# What the times add or take away (kehillah_earnings_values.txt). The rest is
+# what our trades bring in an ordinary year.
+kehillah_in_prosperity_events_value = {
+	value = 0
+	if = {
+		limit = { kehillah_earnings_times_value != 0 }
+		value = kehillah_in_prosperity_trades_all_value
+		multiply = kehillah_earnings_times_value
+		divide = {
+			value = 100
+			add = kehillah_earnings_pct_value
+		}
+		round = yes
+	}
+}
+kehillah_in_prosperity_trades_value = {
+	value = kehillah_in_prosperity_trades_all_value
+	subtract = kehillah_in_prosperity_events_value
+}
+kehillah_in_prosperity_plunder_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_plundered } subtract = var:kehillah_plundered } }
+}
+# A recent fall that is not felt yet.
+kehillah_in_prosperity_savings_value = { value = kehillah_prosperity_cushion_shown_value }
+# What the cushion watches: the baseline without the times and the plunder.
+kehillah_prosperity_steady_value = {
+	value = kehillah_prosperity_baseline_value
+	subtract = kehillah_in_prosperity_events_value
+	subtract = kehillah_in_prosperity_plunder_value
 }
 kehillah_in_prosperity_work_value = {
 	value = kehillah_employment_security_value
@@ -149,10 +180,6 @@ kehillah_in_greatness_moments_value = {
 # --- Recent events: the deeds and the cushion (kehillah_pillar_model_
 # values.txt), and for Greatness the council's moments, which its baseline
 # counts.
-kehillah_in_prosperity_events_value = {
-	value = kehillah_prosperity_deeds_shown_value
-	add = kehillah_prosperity_cushion_shown_value
-}
 kehillah_in_stability_events_value = {
 	value = kehillah_stability_deeds_shown_value
 	add = kehillah_stability_cushion_shown_value

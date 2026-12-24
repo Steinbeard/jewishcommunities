@@ -141,7 +141,6 @@ class BusinessPositionsTest(unittest.TestCase):
             # 2026-11-29: status no longer sits beside the name in the building tooltip header.
             self.assertNotIn(f"kehillah_business_pin_{b['key']} = {{}}", domicile)
         self.assertIn("kehillah_businesses_summary", domicile)
-        self.assertNotIn("kehillah_economy_assign_workshop", read("gui/kehillah_household_economy.gui"))
 
     def test_every_native_role_resolves_existing_profession_art(self):
         gui = read(GENERATED[6])

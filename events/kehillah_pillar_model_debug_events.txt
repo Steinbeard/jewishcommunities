@@ -8,6 +8,10 @@
 #   event kehillah_pillar_debug.3   add a +100 Greatness deed, then log
 #   event kehillah_pillar_debug.4   re-found at baseline (the founding
 #                                   path), then log
+# Affluence (2026-12-24, kehillah_earnings_values.txt):
+#   event kehillah_pillar_debug.5   our trades earn 20% more, then log
+#   event kehillah_pillar_debug.6   the Quarter is plundered (60), then log
+#   event kehillah_pillar_debug.7   a trade earns twice as much, then log
 # Results go to debug.log, prefix "PILLARMODEL".
 # =====================================================================
 namespace = kehillah_pillar_debug
@@ -29,7 +33,18 @@ kehillah_pillar_debug.1 = {
 	hidden = yes
 	trigger = { exists = primary_title }
 	immediate = {
-		kehillah_pillar_debug_log_one_effect = { P = prosperity }
+		save_scope_value_as = { name = kpd_base value = kehillah_prosperity_baseline_value }
+		save_scope_value_as = { name = kpd_steady value = kehillah_prosperity_steady_value }
+		save_scope_value_as = { name = kpd_trades value = kehillah_in_prosperity_trades_value }
+		save_scope_value_as = { name = kpd_times value = kehillah_in_prosperity_events_value }
+		save_scope_value_as = { name = kpd_plunder value = kehillah_in_prosperity_plunder_value }
+		save_scope_value_as = { name = kpd_percent value = kehillah_earnings_pct_value }
+		save_scope_value_as = { name = kpd_gold value = kehillah_employment_gold_value }
+		save_scope_value_as = { name = kpd_cushion value = kehillah_prosperity_cushion_shown_value }
+		save_scope_value_as = { name = kpd_next value = kehillah_prosperity_target_value }
+		primary_title = { save_scope_value_as = { name = kpd_shown value = var:kehillah_var_prosperity } }
+		debug_log = "PILLARMODEL prosperity"
+		debug_log_scopes = yes
 		kehillah_pillar_debug_log_one_effect = { P = stability }
 		kehillah_pillar_debug_log_one_effect = { P = greatness }
 	}
@@ -62,6 +77,40 @@ kehillah_pillar_debug.4 = {
 	trigger = { exists = primary_title }
 	immediate = {
 		kehillah_found_pillars_at_baseline_effect = yes
+		trigger_event = kehillah_pillar_debug.1
+	}
+}
+
+kehillah_pillar_debug.5 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = primary_title }
+	immediate = {
+		kehillah_earnings_gain_effect = { SIZE = major }
+		kehillah_pillar_reasons_effect = yes
+		trigger_event = kehillah_pillar_debug.1
+	}
+}
+
+kehillah_pillar_debug.6 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = primary_title }
+	immediate = {
+		primary_title = { kehillah_plunder_effect = { SIZE = 60 } }
+		kehillah_pillar_reasons_effect = yes
+		trigger_event = kehillah_pillar_debug.1
+	}
+}
+
+kehillah_pillar_debug.7 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = primary_title }
+	immediate = {
+		cp:councillor_steward ?= { save_scope_as = kehillah_moment_officer }
+		kehillah_fair_buyers_effect = yes
+		kehillah_pillar_reasons_effect = yes
 		trigger_event = kehillah_pillar_debug.1
 	}
 }

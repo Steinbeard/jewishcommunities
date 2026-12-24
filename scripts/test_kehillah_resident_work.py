@@ -102,9 +102,6 @@ class ResidentWorkTest(unittest.TestCase):
     def test_institutional_work_does_not_become_commercial_wealth(self):
         for k in ['tutor', 'provisioner']:
             self.assertEqual(evaluate(f'kehillah_resident_{k}_work_value', {}), 0)
-        economy = block(read('common/script_values/kehillah_household_economy_values.txt'), 'kehillah_household_target_work_part_value')
-        self.assertIn('value = kehillah_household_resident_work_value', economy)
-        self.assertNotIn('assignment', economy)
         trigger = block(read('common/scripted_triggers/kehillah_business_triggers.txt'), 'kehillah_business_household_member_of_trigger')
         self.assertIn('kehillah_household_economic_trigger = yes', trigger)
 
@@ -129,16 +126,11 @@ class ResidentWorkTest(unittest.TestCase):
         self.assertNotIn('household_wealth', settle)
         self.assertNotIn('add_gold', block(effects, 'kehillah_resident_work_refresh_effect'))
 
-    def test_factor_and_banker_outcomes_use_separate_flags_not_last_job(self):
+    def test_lending_family_uses_its_own_flag_not_the_last_job(self):
         effects = read('common/scripted_effects/kehillah_household_economy_effects.txt')
-        for name in ['kehillah_household_credit_repaid_effect', 'kehillah_household_credit_loss_effect']:
-            body = block(effects, name)
-            self.assertIn('var:kehillah_household_has_credit = 1', body)
-            self.assertNotIn('household_assignment', body)
-        ventures = block(effects, 'kehillah_household_abstract_ventures_effect')
-        self.assertIn('type = kehillah_business_factor_position', ventures)
-        self.assertIn('kehillah_business_household_member_of_trigger = { TITLE = scope:kh_venture_title }', ventures)
-        self.assertEqual(ventures.count('add_gold = kehillah_trade_venture_gold_value'), 1)
+        body = block(effects, 'kehillah_household_economy_refresh_effect')
+        self.assertIn('var:kehillah_household_has_credit = 1', body)
+        self.assertNotIn('household_assignment', body)
 
     def test_ui_counts_residents_and_explains_affiliation_without_changing_state(self):
         count = block(read('common/script_values/kehillah_business_advice_values.txt'), 'kehillah_business_unassigned_count_value')

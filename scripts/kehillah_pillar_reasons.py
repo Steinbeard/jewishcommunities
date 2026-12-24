@@ -33,7 +33,9 @@ INPUTS = {
         ('war', None, 'War has closed the roads'),
         ('decrees', None, "The lord's decrees keep us from trade"),
         ('debts', None, 'The community is in debt'),
-        ('events', 'We have had good years', 'We have had hard years'),
+        ('plunder', None, 'The Quarter was plundered'),
+        ('events', 'Business is good', 'Business is poor'),
+        ('savings', 'Families live on their savings', None),
     ],
     'stability': [
         ('court', [(4, 'The court is respected'), (1, 'The court is heeded')], None),

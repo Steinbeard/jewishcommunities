@@ -13,6 +13,10 @@
 #   kehillah_last_baseline_<P>  the baseline at the last tick, so a fall
 #                               can be cushioned
 #
+# AFFLUENCE LEFT THIS MODEL on 2026-12-24: it keeps no deeds and has its own
+# tick (kehillah_affluence_tick_effect, kehillah_earnings_effects.txt). What
+# follows is Stability and Greatness.
+#
 # EVERY EXISTING WRITE KEEPS WORKING. Events, decisions and council tasks
 # still change kehillah_var_<P> directly (kehillah_change_pillar_effect and
 # ~100 direct change_variable sites). The tick reads the difference since
@@ -26,12 +30,12 @@
 # of the old BASELINE CONVERGENCE block.
 # ---------------------------------------------------------------------
 kehillah_pillar_model_tick_effect = {
-	kehillah_pillar_model_tick_one_effect = { P = prosperity }
+	kehillah_affluence_tick_effect = yes
 	kehillah_pillar_model_tick_one_effect = { P = stability }
 	kehillah_pillar_model_tick_one_effect = { P = greatness }
 }
 
-# One pillar. $P$ = prosperity / stability / greatness.
+# One pillar. $P$ = stability / greatness.
 kehillah_pillar_model_tick_one_effect = {
 	save_temporary_scope_value_as = { name = kpm_baseline value = kehillah_$P$_baseline_value }
 
@@ -114,7 +118,7 @@ kehillah_pillar_model_tick_one_effect = {
 # Used by the tick (above), the historical-start snapshot and founding.
 # ---------------------------------------------------------------------
 kehillah_pillar_model_settle_effect = {
-	kehillah_pillar_model_settle_one_effect = { P = prosperity }
+	kehillah_affluence_settle_effect = yes
 	kehillah_pillar_model_settle_one_effect = { P = stability }
 	kehillah_pillar_model_settle_one_effect = { P = greatness }
 }
@@ -152,13 +156,12 @@ kehillah_pillar_model_settle_one_effect = {
 # pillars are being written from scratch (game start, founding).
 # ---------------------------------------------------------------------
 kehillah_pillar_model_reset_pools_effect = {
-	set_variable = { name = kehillah_deeds_prosperity value = 0 }
+	if = { limit = { has_variable = kehillah_deeds_prosperity } remove_variable = kehillah_deeds_prosperity }
 	set_variable = { name = kehillah_deeds_stability value = 0 }
 	set_variable = { name = kehillah_deeds_greatness value = 0 }
 	set_variable = { name = kehillah_cushion_prosperity value = 0 }
 	set_variable = { name = kehillah_cushion_stability value = 0 }
 	set_variable = { name = kehillah_cushion_greatness value = 0 }
-	if = { limit = { has_variable = kehillah_last_shown_prosperity } remove_variable = kehillah_last_shown_prosperity }
 	if = { limit = { has_variable = kehillah_last_shown_stability } remove_variable = kehillah_last_shown_stability }
 	if = { limit = { has_variable = kehillah_last_shown_greatness } remove_variable = kehillah_last_shown_greatness }
 	if = { limit = { has_variable = kehillah_last_baseline_prosperity } remove_variable = kehillah_last_baseline_prosperity }

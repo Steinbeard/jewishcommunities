@@ -65,17 +65,16 @@ class WorkplaceUI(unittest.TestCase):
             self.assertIn(f"'kehillah_wp_dyers_input_1_c{style}'", loc['kehillah_wp_dyers_inputs_market'])
         # Loc read by computed name has no widget datacontext: no bare TradeMarket.
         self.assertIsNone(re.search(r'(?<!Get)TradeMarket\.', loc['kehillah_wp_dyers_inputs_market']))
-        self.assertIsNone(re.search(r'(?<!Get)TradeMarket\.', loc['kehillah_wp_dyers_input_1_coverage']))
+        self.assertIsNone(re.search(r'(?<!Get)TradeMarket\.', loc['kehillah_wp_dyers_input_1_tt']))
         self.assertIn('$kehillah_wp_dyers_input_1_tt$', loc['kehillah_wp_dyers_inputs_tt'])
         self.assertEqual(loc['kehillah_wp_dyers_f_inputs'], 'yes')
         self.assertEqual(loc['kehillah_wp_winery_f_inputs'], 'no')
-        self.assertIn('GetUnfulfilledNeedForCategory', loc['kehillah_wp_dyers_input_0_coverage'])
-        self.assertIn('GetNetBalanceMagnitudeForGood', loc['kehillah_wp_dyers_input_1_coverage'])
-        self.assertIn('units of total demand covered', loc['kehillah_wp_dyers_input_1_coverage'])
+        self.assertIn('GetUnfulfilledNeedForCategory', loc['kehillah_wp_dyers_input_0_tt'])
+        self.assertIn('GetNetBalanceMagnitudeForGood', loc['kehillah_wp_dyers_input_1_tt'])
+        self.assertIn('units of total demand covered', loc['kehillah_wp_dyers_input_1_tt'])
         self.assertIn('The workshop needs 5 units', loc['kehillah_wp_dyers_input_1_tt'])
-        self.assertIn('GetSurplusForGood', loc['kehillah_wp_dyers_input_1_spare_partial'])
+        self.assertIn('GetSurplusForGood', loc['kehillah_wp_dyers_input_1_tt'])
         self.assertIn('kehillah_wp_trade_good_dyes_spare_5', loc['kehillah_wp_dyers_input_1_tt'])
-        self.assertIn("GetCharacterEmployedAs('kehillah_business_dyers_position').IsValid", loc['kehillah_wp_dyers_input_1_tt'])
         self.assertIn('kehillah_employment_dyers_supply_gold_pct_value', loc['kehillah_wp_dyers_input_gold_line'])
         self.assertNotIn('kehillah_wp_winery_input_0', loc)
         self.assertEqual(loc['kehillah_wp_dyers_bld_0'], 'kehillah_qd_ws_dyers_01')
@@ -85,7 +84,7 @@ class WorkplaceUI(unittest.TestCase):
         self.assertEqual(text.count('.GetNeedsAtProvince('), 3 * ui.NATIVE_SLOTS)  # datamodel, its row and the fallback check
         self.assertIn('GUIBuildingNeedItem.GetCurrentlyConsumedAmount', text)
         self.assertIn('$BUILDING_NEED_AMOUNT$', loc['kehillah_wp_need_delivery_tt'])
-        self.assertIn('_input_gold_line', loc['kehillah_wp_need_delivery_tt'])
+        self.assertIn('KehillahJobSupply_', loc['kehillah_wp_need_delivery_tt'])
         self.assertIn('has_building = kehillah_qd_ws_dyers_02', self.ui['guis'])
 
     def test_experience_stage_has_its_own_xp_rate_and_gold_tooltip(self):
@@ -195,7 +194,7 @@ class WorkplaceUI(unittest.TestCase):
         self.assertIn('blockoverride "scrollbox_margins" { margin = { 0 3 } margin_right = 12 }', text)
         self.assertNotIn('layoutstretchfactor_horizontal', text)
         # The three pillar cards, then one per pillar icon on a filled row.
-        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 4 + len(ui.PILLARS))
+        self.assertEqual(text.count('widget_value_breakdown_tooltip'), 5 + len(ui.PILLARS))
         for r in employment.ROLES:
             for term, _ in ui.PILLARS:
                 self.assertEqual(self.ui['loc'][f"kehillah_wp_{r['id']}_f_{term}"], 'yes' if term in ui.moves(r) else 'no')

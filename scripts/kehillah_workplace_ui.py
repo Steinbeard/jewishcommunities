@@ -349,25 +349,16 @@ def input_market_text(role, loc, checks):
         states.append((full, some))
         loc[key] = label
 
+        # 2026-12-24: every number stands in the tooltip itself. A text looked up by name
+        # inside a tooltip has no window and no character, so its numbers were blank.
         covered = f'Subtract_CFixedPoint({demand}, {shortage})'
-        forecast = f"Select_CString({enough}, '{key}_spare_full', Select_CString({spare}, '{key}_spare_partial', '{key}_spare_none'))"
-        details = f"Select_CString({active}, '{key}_coverage', {forecast})"
+        spare_text = f"SelectLocalization({enough}, 'kehillah_wp_spare_full', SelectLocalization({spare}, 'kehillah_wp_spare_partial', 'kehillah_wp_spare_none'))"
         required = f'\nThe workshop needs {amount} units.' if amount else ''
-        effect = f"[AddLocalizationIf({working}, 'kehillah_wp_{role['id']}_input_gold_line')]" if earns(role) else ''
-        loc[key + '_tt'] = (f"#T {label}#!{required}\n"
-                            f"[SelectLocalization({shown('kehillah_wp_input_market_exists')}, {details}, 'kehillah_wp_input_no_market')]{effect}")
+        left = '' if category else f"\n[{MARKET}.GetSurplusForGood({good})|1] units available."
+        loc[key + '_tt'] = (f"#T {label}#!{required}\n[{covered}|1]/[{demand}|1] units of total demand covered in [{MARKET}.GetName]."
+                            f"\n[{spare_text}]{left}")
         loc[key + '_delivery_tt'] = (f"#T {label}#!\n$BUILDING_NEED_AMOUNT$ supplied in "
-                                     f"[{OWNER}.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip].{effect}")
-        loc[key + '_coverage'] = f"[{covered}|1]/[{demand}|1] units of total demand covered in [{MARKET}.GetName]."
-        loc[key + '_spare_full'] = (f"[{MARKET}.GetName] has enough spare supply for this post." if amount
-                                    else f"[{MARKET}.GetName] has spare supply.")
-        loc[key + '_spare_partial'] = (f"[{MARKET}.GetName] has some spare supply, less than the {amount} units this workshop needs."
-                                       if amount else loc[key + '_spare_full'])
-        loc[key + '_spare_none'] = f"[{MARKET}.GetName] has no spare supply."
-        if not category:
-            remaining = f"[{MARKET}.GetSurplusForGood({good})|1]"
-            for state in ('full', 'partial'):
-                loc[f'{key}_spare_{state}'] += f"\n{remaining} units available."
+                                     f"[{OWNER}.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip].")
     return states
 
 
@@ -391,6 +382,12 @@ def job_name(prefix, suffix):
 
 def job_loc(prefix, suffix):
     return f"Localize({job_name(prefix, suffix)})"
+
+
+def job_text(kind):
+    """A job's text that needs the leader, for a tooltip: KehillahJobTip_, KehillahJobInputs_ or
+    KehillahJobSupply_. See job_tooltip_texts in kehillah_employment.py."""
+    return f"{OWNER}.Custom(Concatenate('KehillahJob{kind}_', {JOB}))"
 
 
 def job_flag(name):
@@ -440,11 +437,16 @@ def job_row_type():
     return f'''type kehillah_wp_job_row = widget {{
  size = {{ 512 74 }} visible = "[{job_shown(job_name('kehillah_employment_', '_visible'))}]"
  background = {{ using = Background_Area }}
- widget = {{ position = {{ 0 0 }} size = {{ 250 56 }} tooltip = "[{job_loc('kehillah_employment_', '_tt')}]"
+ widget = {{ position = {{ 0 0 }} size = {{ 250 56 }} tooltip = "[{job_text('Tip')}]"
   icon = {{ position = {{ 10 14 }} size = {{ 28 28 }} texture = "[CourtPositionType.GetIcon]" }}
   text_single = {{ position = {{ 46 6 }} size = {{ 202 24 }} autoresize = no align = left|nobaseline text = "[CourtPositionType.GetNameNoTooltip]" using = Font_Size_Medium }}
   flowcontainer = {{ position = {{ {LINE_X} {LINE_Y} }} ignoreinvisible = yes
-   text_single = {{ size = {{ {GOLD_FILLED} 20 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_now')}]" using = Font_Size_Small visible = "[And({income}, {working})]" }}
+   widget = {{ size = {{ {GOLD_FILLED} 20 }} visible = "[And({income}, {working})]"
+    tooltipwidget = {{ widget_value_breakdown_tooltip = {{ datacontext = "[GuiScope.SetRoot({OWNER}.MakeScope).GetScriptValueBreakdown({job_name("kehillah_employment_", "_gold_value")})]"
+     blockoverride "header_text" {{ text = "kehillah_wp_gold_breakdown_heading" }}
+    }} }}
+    text_single = {{ size = {{ {GOLD_FILLED} 20 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_now')}]" using = Font_Size_Small }}
+   }}
    text_single = {{ size = {{ {GOLD_EMPTY} 20 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_open')}]" using = Font_Size_Small visible = "[And({income}, Not({working}))]" }}
 {pillars}  }}
  }}
@@ -466,7 +468,7 @@ def job_row_type():
  }}
  kehillah_workplace_input_strip = {{ position = {{ 46 51 }} size = {{ 458 19 }} visible = "[{job_flag('inputs')}]"
   text_single = {{ size = {{ 54 19 }} autoresize = no align = left|nobaseline text = "kehillah_wp_inputs_label" using = Font_Size_Small default_format = "#weak" }}
-  text_single = {{ position = {{ 54 0 }} size = {{ 404 19 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_inputs_market')}]" using = Font_Size_Small visible = "[{fallback}]" tooltip = "[{job_loc('kehillah_wp_', '_inputs_tt')}]" }}
+  text_single = {{ position = {{ 54 0 }} size = {{ 404 19 }} autoresize = no align = left|nobaseline text = "[{job_loc('kehillah_wp_', '_inputs_market')}]" using = Font_Size_Small visible = "[{fallback}]" tooltip = "[{job_text('Inputs')}]" }}
 {natives} }}
  widget = {{ position = {{ 254 0 }} size = {{ 140 56 }} visible = "[And(Not({working}), {rosh})]" tooltip = "kehillah_wp_leader_heads_tt"
   datacontext = "[{OWNER}]"
@@ -726,6 +728,9 @@ def build(roles):
         'kehillah_wp_bd_productivity': 'Wages paid last quarter',
         'kehillah_wp_bd_local_custom': 'Local customers',
         'kehillah_wp_bd_effectiveness': 'Work effectiveness',
+        'kehillah_wp_bd_times': 'Good or bad business',
+        'kehillah_wp_bd_boon': 'New buyers',
+        'kehillah_trade_name_other': 'tradesman',
         'kehillah_wp_bd_earnings': 'Earnings (100 per [gold_i] a month)',
         'kehillah_wp_bd_base_gold': 'Trade and premises',
         'kehillah_wp_bd_base_affluence': 'Base contribution',
@@ -846,12 +851,16 @@ is_shown = {{ domicile.domicile_location ?= {{ any_built_regular_district = {{
         'kehillah_wp_need_label': "[SelectLocalization(GUIBuildingNeedItem.IsCategoryNeed, 'kehillah_wp_need_cat', 'kehillah_wp_need_good')]",
         'kehillah_wp_need_cat': '[GUIBuildingNeedItem.GetTradeGoodCategory.GetNameNoTooltip]',
         'kehillah_wp_need_good': '[GUIBuildingNeedItem.GetTradeGoodType.GetNameNoTooltip]',
+        'kehillah_wp_spare_full': 'There is enough to spare for this post.',
+        'kehillah_wp_spare_partial': 'There is some to spare, but less than this post needs.',
+        'kehillah_wp_spare_none': 'There is none to spare.',
         'kehillah_wp_need_delivery_tt': (
             f"#T $kehillah_wp_need_label$#!\n$BUILDING_NEED_AMOUNT$ supplied in "
-            f"[{OWNER}.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip].[{job_loc('kehillah_wp_', '_input_gold_line')}]"),
+            f"[{OWNER}.GetDomicile.GetLocation.GetBaronyNameExplicitlyNoTooltip].[{job_text('Supply')}]"),
     })
     for grade in ['novice', 'experienced', 'master']:
         loc['kehillah_wp_stage_'+grade] = grade.title()
+    loc['kehillah_wp_gold_breakdown_heading'] = 'Communal tax a month'
     for term, name in PILLARS:
         heading = f"#{COLOURS[term]} {name}#!"
         loc[f'kehillah_wp_{term}_breakdown_heading'] = heading

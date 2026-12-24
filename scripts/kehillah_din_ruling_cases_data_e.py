@@ -21,10 +21,14 @@ def cast(n):
 
 
 def gain(pillar, size="minor"):
+    if pillar == "prosperity":  # Affluence is a reading (2026-12-24)
+        return f"kehillah_din_gain_earnings_effect = {{ SIZE = {size} }}"
     return f"kehillah_din_gain_pillar_effect = {{ PILLAR = {pillar} SIZE = {size} }}"
 
 
 def cost(pillar, size="minor"):
+    if pillar == "prosperity":  # Affluence is a reading (2026-12-24)
+        return f"kehillah_din_cost_earnings_effect = {{ SIZE = {size} }}"
     return f"kehillah_din_cost_pillar_effect = {{ PILLAR = {pillar} SIZE = {size} }}"
 
 

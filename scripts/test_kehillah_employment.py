@@ -68,14 +68,29 @@ class EmploymentContracts(unittest.TestCase):
             self.assertNotIn('kehillah_employment_supply_', aptitude)
             self.assertNotIn('scope:liege.kehillah_employment', aptitude)
 
-    def test_old_salary_and_money_loops_are_guarded_together(self):
+    def test_one_settlement_a_quarter(self):
+        # 2026-12-24 (pillars step 2): the old household settlement is gone, not guarded.
         text = read('common/scripted_effects/kehillah_household_economy_effects.txt')
-        q = body(text, 'kehillah_household_economy_quarter_effect')
-        enabled = body(q, 'if')
-        self.assertIn('kehillah_employment_quarter_effect = yes', enabled)
-        self.assertNotIn('add_gold', enabled)
-        self.assertIn('kehillah_resident_support_settle_effect', body(q, 'else'))
-        self.assertNotIn('add_gold', body(body(text, 'kehillah_household_abstract_ventures_effect'), 'if'))
+        self.assertIn('kehillah_employment_quarter_effect = yes', body(text, 'kehillah_household_economy_quarter_effect'))
+        self.assertNotIn('add_gold', text)
+        self.assertNotIn('ventures_effect', text)
+
+    def test_every_trade_reads_the_times_and_its_own_boon(self):
+        values = read('common/script_values/kehillah_employment_values.txt')
+        effects = read('common/scripted_effects/kehillah_employment_effects.txt')
+        pick = body(effects, 'kehillah_trade_boon_pick_effect')
+        for role in gen.ROLES:
+            k = role['id']
+            gold = body(values, f'kehillah_employment_{k}_gold_value')
+            if gen.earns(role):
+                self.assertEqual(gold.count('value = kehillah_earnings_mult_value'), 1)
+                self.assertIn(f'var:kehillah_boon_fair = flag:{k} ', gold)
+                self.assertIn(f'var:kehillah_boon_work = flag:{k} ', gold)
+                self.assertIn(f'value = flag:{k} years = 5', pick)
+                self.assertNotIn('max = 60', body(values, f'kehillah_employment_{k}_affluence_value'))
+            else:
+                self.assertNotIn('kehillah_earnings_mult_value', gold)
+                self.assertNotIn(f'flag:{k} years', pick)
 
     def test_refresh_has_no_settlement_or_practice(self):
         text = read('common/scripted_effects/kehillah_employment_effects.txt')
@@ -130,7 +145,12 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('divide = 3', body(values, prefix + 'monthly_xp_value'))
         loc = read('localization/english/kehillah_employment_l_english.yml')
         tip = next(line for line in loc.splitlines() if line.startswith(' kehillah_employment_dyers_tt:'))
-        self.assertIn("AddLocalizationIf(DomicileWindow.GetCharacter.GetCharacterEmployedAs('kehillah_business_dyers_position').IsValid", tip)
+        # 2026-12-24: a tooltip's text is the leader's Custom() text, where ROOT is the leader.
+        self.assertIn("ROOT.Char.MakeScope.ScriptValue('kehillah_employment_dyers_gold_value')", tip)
+        self.assertNotIn('DomicileWindow', tip)
+        self.assertIn('kehillah_employment_dyers_tt_filled:0 "$kehillah_employment_dyers_tt$$kehillah_employment_dyers_gold_factors$"', loc)
+        tips = body(read('common/customizable_localization/kehillah_employment_custom_loc.txt'), 'KehillahJobTip_dyers')
+        self.assertIn('employs_court_position = kehillah_business_dyers_position', tips)
         factors = next(line for line in loc.splitlines() if line.startswith(' kehillah_employment_dyers_gold_factors:'))
         self.assertIn('Missing inputs', factors)
         self.assertNotIn('Effectiveness: x', tip)

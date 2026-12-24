@@ -24,9 +24,9 @@ class HouseholdPostsTest(unittest.TestCase):
         effects = read('common/scripted_effects/kehillah_posts_effects.txt')
         practice = block(effects, 'kehillah_posts_practice_effect')
         self.assertNotIn('kehillah_posts_practice_effect', block(effects, 'kehillah_posts_refresh_effect'))
-        settlement = block(read('common/scripted_effects/kehillah_household_economy_effects.txt'), 'kehillah_household_economy_quarter_effect')
-        self.assertEqual(settlement.count('kehillah_posts_practice_effect = yes'), 1)
-        self.assertIn('kehillah_household_paid_recently', settlement)
+        # 2026-12-24: the jobs economy practises (kehillah_employment_practice_effect); a window refresh never does.
+        settlement = read('common/scripted_effects/kehillah_household_economy_effects.txt')
+        self.assertNotIn('practice_effect', settlement)
         for b in BUSINESSES:
             k = b['key']
             self.assertIn('kehillah_business_' + k + '_staffed_trigger = yes', practice)

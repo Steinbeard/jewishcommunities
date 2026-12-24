@@ -1,0 +1,166 @@
+﻿# =====================================================================
+# WHAT EVENTS DO TO AFFLUENCE (2026-12-24, pillars step 2)
+# Values and the model: common/script_values/kehillah_earnings_values.txt.
+# =====================================================================
+
+# Scope: a Kehillah leader. Our trades earn more or less for about three
+# years. $SIZE$ = minor (5%), moderate (10%) or major (20%).
+kehillah_earnings_gain_effect = {
+	custom_tooltip = kehillah_earnings_gain_$SIZE$_tt
+	hidden_effect = { primary_title ?= { kehillah_earnings_change_effect = { AMOUNT = kehillah_earnings_$SIZE$ } } }
+}
+kehillah_earnings_loss_effect = {
+	custom_tooltip = kehillah_earnings_loss_$SIZE$_tt
+	hidden_effect = { primary_title ?= { kehillah_earnings_change_effect = { AMOUNT = kehillah_earnings_$SIZE$_loss } } }
+}
+
+# Scope: a community's title. $AMOUNT$ in percent, signed.
+kehillah_earnings_change_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_earnings } }
+		set_variable = { name = kehillah_earnings value = 0 }
+	}
+	change_variable = { name = kehillah_earnings add = $AMOUNT$ }
+	clamp_variable = { name = kehillah_earnings min = kehillah_earnings_min max = kehillah_earnings_max }
+}
+
+# Scope: a Kehillah leader. The families pay for something out of their own
+# pockets. They tire, as after a collection.
+kehillah_families_pay_effect = {
+	custom_tooltip = kehillah_families_pay_tt
+	hidden_effect = { kehillah_collection_mark_effect = yes }
+}
+
+# Scope: a community's title. A mob, a rising or a lord's men took what the
+# families had: $SIZE$ points of Affluence (positive) for five years. A
+# second blow counts if it is the worse one.
+kehillah_plunder_effect = {
+	save_temporary_scope_value_as = { name = kehillah_plunder_size value = { value = $SIZE$ min = 0 max = kehillah_plunder_max } }
+	if = {
+		limit = {
+			scope:kehillah_plunder_size >= 1
+			trigger_if = {
+				limit = { has_variable = kehillah_plundered }
+				var:kehillah_plundered < scope:kehillah_plunder_size
+			}
+		}
+		# Felt at once; the quarterly reading then takes over.
+		if = {
+			limit = { has_variable = kehillah_var_prosperity }
+			if = { limit = { has_variable = kehillah_plundered } change_variable = { name = kehillah_var_prosperity add = var:kehillah_plundered } }
+			change_variable = { name = kehillah_var_prosperity subtract = scope:kehillah_plunder_size }
+			clamp_variable = { name = kehillah_var_prosperity min = 0 max = 1000 }
+		}
+		set_variable = { name = kehillah_plundered value = scope:kehillah_plunder_size years = 5 }
+	}
+}
+
+# Scope: a Kehillah leader. One of our working trades finds new buyers and
+# earns twice as much for five years. $SLOT$ = fair (the Gabbai) or work (a
+# job well done). For an event's option: it does not say which trade.
+kehillah_trade_boon_effect = {
+	custom_tooltip = kehillah_trade_boon_any_tt
+	hidden_effect = { kehillah_trade_boon_pick_effect = { SLOT = $SLOT$ } }
+}
+
+# Scope: a Kehillah leader; scope:kehillah_moment_officer, the Gabbai, saved.
+# The trade is picked before the message: a message's effects are read once for
+# its text and once for real, and would name a trade that got nothing.
+# scope:kehillah_boon_worker is not set when no trade is at work.
+kehillah_fair_buyers_effect = {
+	kehillah_trade_boon_pick_effect = { SLOT = fair }
+	if = {
+		limit = { exists = scope:kehillah_boon_worker }
+		send_interface_toast = {
+			type = event_toast_text_and_effect_good
+			title = kehillah_economy_fair_t
+			desc = kehillah_economy_fair_d
+			left_icon = scope:kehillah_moment_officer
+			custom_tooltip = kehillah_trade_boon_tt
+		}
+		debug_log = "kehillah_earnings: a trade earns twice as much"
+	}
+}
+
+# ---------------------------------------------------------------------
+# The quarterly reading. Scope: the Kehillah leader. Called from
+# kehillah_pillar_model_tick_effect, in place of the general tick that
+# Stability and Greatness use: Affluence keeps no deeds.
+#   shown = baseline + cushion
+# The cushion softens a fall in what lasts (trades, posts, charter, war). It
+# leaves out the times and the plunder, which are meant to be felt.
+# ---------------------------------------------------------------------
+kehillah_affluence_tick_effect = {
+	save_temporary_scope_value_as = { name = kpa_standing value = kehillah_earnings_standing_now_value }
+	primary_title = {
+		if = {
+			limit = { NOT = { scope:kpa_standing = 0 } }
+			set_variable = { name = kehillah_earnings_standing value = scope:kpa_standing }
+		}
+		else_if = {
+			limit = { has_variable = kehillah_earnings_standing }
+			remove_variable = kehillah_earnings_standing
+		}
+		if = {
+			limit = { NOT = { has_variable = kehillah_cushion_prosperity } }
+			set_variable = { name = kehillah_cushion_prosperity value = 0 }
+		}
+		# A game from before 2026-12-24: old deeds become savings.
+		if = {
+			limit = { has_variable = kehillah_deeds_prosperity }
+			if = {
+				limit = { var:kehillah_deeds_prosperity > 0 }
+				change_variable = { name = kehillah_cushion_prosperity add = var:kehillah_deeds_prosperity }
+			}
+			remove_variable = kehillah_deeds_prosperity
+		}
+		# The times fade.
+		if = {
+			limit = { has_variable = kehillah_earnings }
+			change_variable = { name = kehillah_earnings multiply = kehillah_earnings_retain }
+			if = {
+				limit = { var:kehillah_earnings > -1 var:kehillah_earnings < 1 }
+				remove_variable = kehillah_earnings
+			}
+		}
+	}
+	save_temporary_scope_value_as = { name = kpa_steady value = kehillah_prosperity_steady_value }
+	primary_title = {
+		if = {
+			limit = {
+				has_variable = kehillah_last_baseline_prosperity
+				var:kehillah_last_baseline_prosperity > scope:kpa_steady
+			}
+			change_variable = { name = kehillah_cushion_prosperity add = var:kehillah_last_baseline_prosperity }
+			change_variable = { name = kehillah_cushion_prosperity subtract = scope:kpa_steady }
+		}
+		change_variable = { name = kehillah_cushion_prosperity multiply = kehillah_cushion_retain_value }
+		if = {
+			limit = { var:kehillah_cushion_prosperity < 0.5 }
+			set_variable = { name = kehillah_cushion_prosperity value = 0 }
+		}
+		set_variable = { name = kehillah_last_baseline_prosperity value = scope:kpa_steady }
+	}
+	kehillah_affluence_settle_effect = yes
+}
+
+# Writes the shown Affluence. No fading. Used by the tick, the historical
+# starts and founding.
+kehillah_affluence_settle_effect = {
+	save_temporary_scope_value_as = { name = kpa_baseline value = kehillah_prosperity_baseline_value }
+	primary_title = {
+		if = {
+			limit = { NOT = { has_variable = kehillah_cushion_prosperity } }
+			set_variable = { name = kehillah_cushion_prosperity value = 0 }
+		}
+		set_variable = {
+			name = kehillah_var_prosperity
+			value = {
+				value = scope:kpa_baseline
+				add = var:kehillah_cushion_prosperity
+				min = 0
+				max = 1000
+			}
+		}
+	}
+}
