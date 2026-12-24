@@ -2,17 +2,17 @@
 # MUTUAL AID. docs/spec/2026-11-20-mutual-aid.md (v1 2026-11-20, v2 the
 # same day: shares and reach by Prosperity band, appeals, letters,
 # reciprocity, patrons, crisis integration).
-# Needs (ransom, relief, rebuild, refugees, exiles) live on a character;
-# every Kehillah in reach with the means is expected to answer; a
-# community's reputation for giving (title var kehillah_giving_reputation,
-# -100..100) records it.
+# Needs (ransom, relief, rebuild, refugees, exiles, young) live on a
+# character; every Kehillah in reach with the means is asked. 2026-12-24: the
+# hidden "name for giving" and the shares of a need are gone. A community gives
+# a usual gift by its Affluence, and its families cover part of it.
 # =====================================================================
 
 # --- Needs -----------------------------------------------------------------
-# How long a need stays open (years), and when the reminder goes out
-# (months after opening).
+# How long a need stays open (years), and how long it is news: a pin may still
+# be posted for it (months).
 kehillah_aid_open_years = 2
-kehillah_aid_reminder_months = 18
+kehillah_aid_fresh_months = 12
 # Gold to be raised (v2.2, Daniel: "instead of fixed values ... scale based
 # on something reasonable"). Every sum is in the needy leader's scope and
 # grows with what must be carried -- the community's families, the damage
@@ -150,73 +150,170 @@ kehillah_aid_relief_cooldown_years = 5
 kehillah_aid_range = 722500
 kehillah_aid_range_far = 2890000
 
-# --- Shares ------------------------------------------------------------------
-# Scope: a Kehillah leader. How many shares his community is expected to
-# carry: one when Healthy (or less), two when Flourishing, three when
-# Legendary.
-kehillah_aid_weight_value = {
-	# KE_EMP_BRANCH
-	if = { limit = { kehillah_employment_enabled_trigger = yes }
-		value = kehillah_employment_aid_budget_value divide = 25 min = 0.1 max = 3
-	}
-	else = {
-		value = 1
-		if = {
-			limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_legendary_threshold } }
-			value = 3
-		}
-		else_if = {
-			limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } }
-			value = 2
-		}
-	}
-	# KE_EMP_END
-}
-# Every gift is at least this much, unless less remains.
-kehillah_aid_min_share = 25
-# Scope: a Kehillah leader; scope:kehillah_aid_need saved. His community's
-# share: the need divided among the expected communities' shares (at least
-# two shares' worth, so one community is never asked for all of it), times
-# his own shares; never more than remains.
-kehillah_aid_my_share_value = {
-	value = 0
+# --- Gifts (2026-12-24, docs/spec/2026-12-24-three-pillars-three-behaviours.md
+# section 5.3) ------------------------------------------------------------------
+# One share, before the era.
+kehillah_gift_share = 25
+# Scope: a Kehillah leader. How many shares his community usually gives.
+kehillah_gift_shares_value = {
+	value = 0.4
 	if = {
-		limit = { exists = scope:kehillah_aid_need.var:kehillah_aid_size }
-		value = scope:kehillah_aid_need.var:kehillah_aid_size
-		multiply = kehillah_aid_weight_value
-		divide = kehillah_aid_share_divisor_value
-		min = kehillah_aid_min_share
-		max = scope:kehillah_aid_need.kehillah_aid_remaining_value
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_legendary_threshold } }
+		value = 3
 	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } }
+		value = 2
+	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } }
+		value = 1
+	}
+}
+# Scope: a Kehillah leader. A usual gift, in gold.
+kehillah_gift_usual_value = {
+	value = kehillah_gift_share
+	multiply = kehillah_gift_shares_value
+	multiply = kehillah_aid_era_value
 	round = yes
 }
-# Scope: a Kehillah leader; scope:kehillah_aid_need saved. "Send what we
-# can" (2026-11-25, Daniel: an option to give less than is asked when the
-# share is beyond the treasury): half of what the community holds, below its
-# share. It counts for half the reputation of a share
-# (kehillah_aid_partial_rep_mult, in kehillah_aid_give_effect).
+# The same toward a need: never more than it still lacks.
+# scope:kehillah_aid_need saved.
+kehillah_aid_usual_gift_value = {
+	value = kehillah_gift_usual_value
+	max = scope:kehillah_aid_need.kehillah_aid_remaining_value
+	min = 0
+	round = yes
+}
+# "Send what we can": half of what the chest holds, when a usual gift is
+# beyond it.
 kehillah_aid_partial_gift_value = {
 	value = kehillah_communal_funds_value
 	multiply = 0.5
-	max = kehillah_aid_my_share_value
+	max = kehillah_aid_usual_gift_value
 	min = 0
 	floor = yes
 }
 # The smallest "what we can" worth sending.
-kehillah_aid_partial_min = 10
-kehillah_aid_partial_rep_mult = 0.5
-# Scope: a Kehillah leader; scope:kehillah_aid_need saved. The shares the
-# need is divided among: the expected communities' shares, never fewer than
-# two. (2026-11-25: a named value, not an inline divide = { ... min = 2 }
-# block; see kehillah_aid_rebuild_size_value.)
-kehillah_aid_share_divisor_value = {
+kehillah_aid_partial_min = 5
+# An AI community always takes up a collection: the families bring their part of
+# the usual gift, and the chest the rest, but never more than half of what it
+# holds. AI leaders build with all they have, and their chests are near empty
+# (median 10 gold in the soak of 2026-12-24), so a gift from the chest alone
+# hardly ever came. Scope: its leader; scope:kehillah_aid_need saved.
+kehillah_aid_ai_families_value = {
+	value = kehillah_aid_usual_gift_value
+	multiply = kehillah_collection_share_value
+	round = yes
+}
+kehillah_aid_ai_rest_value = {
+	value = kehillah_aid_usual_gift_value
+	subtract = kehillah_aid_ai_families_value
+	min = 0
+}
+kehillah_aid_ai_chest_value = {
+	value = kehillah_communal_funds_value
+	multiply = 0.5
+	min = 0
+	max = kehillah_aid_ai_rest_value
+	floor = yes
+}
+kehillah_aid_ai_gift_value = {
+	value = kehillah_aid_ai_families_value
+	add = kehillah_aid_ai_chest_value
+}
+# The smallest gift an AI community sends.
+kehillah_aid_ai_min = 5
+
+# --- Collections. The families cover part of a gift: a third in a Modest
+# community, two thirds in a Comfortable one, all of it in a Wealthy one. The
+# second collection within a year brings half as much, the third nothing.
+# Scope: a Kehillah leader.
+kehillah_collection_part_value = {
 	value = 0
 	if = {
-		limit = { exists = scope:kehillah_aid_need.var:kehillah_aid_expected_weight }
-		add = scope:kehillah_aid_need.var:kehillah_aid_expected_weight
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_legendary_threshold } }
+		value = 1
 	}
-	min = 2
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } }
+		value = 0.67
+	}
+	else_if = {
+		limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } }
+		value = 0.34
+	}
 }
+kehillah_collection_share_value = {
+	value = kehillah_collection_part_value
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_collection_second } }
+		multiply = 0
+	}
+	else_if = {
+		limit = {
+			primary_title ?= { has_variable = kehillah_collection_first }
+			# Hekdesh's charity fund: the second comes in like the first.
+			NOT = { domicile ?= { has_domicile_parameter = kehillah_has_kuppah } }
+		}
+		multiply = 0.5
+	}
+}
+# scope:kehillah_gift_sum saved: the whole gift. What the families bring, and
+# what the chest must add.
+kehillah_gift_families_value = {
+	value = scope:kehillah_gift_sum
+	multiply = kehillah_collection_share_value
+	round = yes
+}
+kehillah_gift_chest_value = {
+	value = scope:kehillah_gift_sum
+	subtract = kehillah_gift_families_value
+	min = 0
+	round = yes
+}
+
+# --- What giving brings: Piety, for the whole gift, whoever paid. A poor
+# community's gift counts double (kehillah_aid_era_value keeps later, larger
+# sums from being worth more). scope:kehillah_gift_sum saved.
+kehillah_gift_piety_value = {
+	value = scope:kehillah_gift_sum
+	multiply = 3
+	divide = kehillah_aid_era_value
+	if = {
+		limit = { NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } } }
+		multiply = 2
+	}
+	# The Gabbai's Manage Tzedakah (kehillah_council_task_values.txt).
+	multiply = kehillah_tzedakah_gift_mult_value
+	min = 15
+	max = 500
+	round = yes
+}
+
+# --- A community's age, for the young ones that ask for help ---------------
+# Scope: a community's title.
+kehillah_young_years = 15
+kehillah_community_age_value = {
+	value = 1000
+	if = {
+		limit = { has_variable = kehillah_founded_year }
+		value = current_year
+		subtract = var:kehillah_founded_year
+	}
+}
+
+# --- An AI community's readiness ------------------------------------------
+# Scope: the giving leader; scope:kehillah_aid_asker saved. What he thinks of
+# the one who asks, as points on the quarterly chance.
+kehillah_aid_opinion_chance_value = {
+	value = "opinion(scope:kehillah_aid_asker)"
+	multiply = 0.3
+	min = -20
+	max = 20
+	round = yes
+}
+
 # Scope: the needy character. What is still to be raised.
 kehillah_aid_remaining_value = {
 	value = 0
@@ -231,91 +328,11 @@ kehillah_aid_remaining_value = {
 	}
 	round = yes
 }
-# Scope: the needy character. Reciprocity: a community known for giving is
-# answered more readily (AI chance per quarter, -40..40).
-kehillah_aid_reciprocity_value = {
-	value = 0
-	if = {
-		limit = { exists = var:kehillah_aid_for_title.var:kehillah_giving_reputation }
-		value = var:kehillah_aid_for_title.var:kehillah_giving_reputation
-		multiply = 0.4
-	}
-	else_if = {
-		limit = { exists = var:kehillah_aid_home_title.var:kehillah_giving_reputation }
-		value = var:kehillah_aid_home_title.var:kehillah_giving_reputation
-		multiply = 0.4
-	}
-	round = yes
-}
-
-# --- Reputation for giving ---------------------------------------------------
-# Changes to the title variable kehillah_giving_reputation (-100..100).
-kehillah_giving_rep_share = 6        # answered with a share
-kehillah_giving_rep_full = 12        # paid the remainder / redeemed a captive
-kehillah_giving_rep_unasked = 3      # more, for giving when not expected
-kehillah_giving_rep_refused = -6     # expected, never answered
-kehillah_giving_rep_refused_openly = -4 # expected, and said no
-kehillah_giving_rep_take_in = 6      # took refugees in
-kehillah_giving_rep_road = 2         # silver for the road
-kehillah_giving_rep_turn_away = -6   # closed the gate
-kehillah_giving_rep_emissary_generous = 10
-kehillah_giving_rep_emissary_modest = 4
-kehillah_giving_rep_emissary_decline = -5
-# Yearly fade toward zero.
-kehillah_giving_rep_decay = 0.85
-# Tiers (the leader's modifier).
-kehillah_giving_rep_renowned = 40
-kehillah_giving_rep_generous = 15
-kehillah_giving_rep_stingy = -15
-kehillah_giving_rep_disgraced = -40
-
-# --- Pillars -----------------------------------------------------------------
-kehillah_aid_gift_greatness = 10
-kehillah_aid_full_greatness = 20
-kehillah_aid_refused_greatness = -10
-kehillah_aid_patron_greatness = 10
-# Scope: a Kehillah leader; scope:kehillah_aid_need saved. Gifts and
-# silence count by the community's shares (one Healthy, two Flourishing,
-# three Legendary): to whom much is given, much is asked.
-kehillah_aid_gift_greatness_value = {
-	value = kehillah_aid_gift_greatness
-	multiply = kehillah_aid_weight_value
-	# 2026-11-25: the Gabbai's Manage Tzedakah (kehillah_council_task_values.txt).
-	multiply = kehillah_tzedakah_gift_mult_value
-	round = yes
-}
-kehillah_aid_full_greatness_value = {
-	value = kehillah_aid_full_greatness
-	multiply = kehillah_aid_weight_value
-	multiply = kehillah_tzedakah_gift_mult_value
-	round = yes
-}
-kehillah_aid_refused_greatness_value = {
-	value = kehillah_aid_refused_greatness
-	multiply = kehillah_aid_weight_value
-}
-kehillah_giving_rep_refused_value = {
-	value = kehillah_giving_rep_refused
-	multiply = kehillah_aid_weight_value
-}
-kehillah_giving_rep_refused_openly_value = {
-	value = kehillah_giving_rep_refused_openly
-	multiply = kehillah_aid_weight_value
-}
-# The patron of a completed appeal: the needy community remembers it for
-# this long (its future appeals reach the patron's community first).
-kehillah_aid_gratitude_years = 20
 kehillah_aid_relief_prosperity = 40
 # Crisis Recovery (Endure) progress from gifts toward rebuilding.
 kehillah_aid_rebuild_share_progress = 6
 kehillah_aid_rebuild_full_progress = 12
 kehillah_aid_rebuild_done_progress = 10
-
-# --- The emissary from the Land of Israel ------------------------------------
-# Yearly chance per community (literals in the on_action): 10 when Healthy,
-# 20 when Flourishing or better.
-kehillah_emissary_generous_gold = 100
-kehillah_emissary_modest_gold = 30
 
 # 2026-11-22 (Daniel): an AI community's chance (percentage points, on the
 # base 30) of answering an appeal, by the ASKING community's Greatness band.
@@ -324,3 +341,50 @@ kehillah_aid_greatness_crisis_chance = -15
 kehillah_aid_greatness_strained_chance = -5
 kehillah_aid_greatness_flourishing_chance = 10
 kehillah_aid_greatness_legendary_chance = 20
+
+# --- Appeals on the map -------------------------------------------------------
+# The stars on the contract, by how much is asked.
+kehillah_ap_tier_value = {
+	value = 1
+	if = { limit = { scope:kehillah_aid_need.var:kehillah_aid_size >= 150 } add = 2 }
+	if = { limit = { scope:kehillah_aid_need.var:kehillah_aid_size >= 400 } add = 1 }
+}
+# How strongly a young community holds to its patron (kehillah_sheelah_tie_max).
+kehillah_aid_young_tie = 3
+kehillah_ap_difficulty = 10
+# A third of what we have gathered. scope:kehillah_ct saved.
+kehillah_ap_third_value = {
+	value = scope:kehillah_ct.var:kehillah_ct_sum
+	divide = 3
+	round = yes
+	min = 1
+}
+# A family's fare, or two boys' board.
+kehillah_ap_road_cost_value = {
+	value = 10
+	multiply = kehillah_aid_era_value
+	round = yes
+}
+# Bread and silver for one who knocks.
+kehillah_door_gift_value = {
+	value = 8
+	multiply = kehillah_aid_era_value
+	round = yes
+}
+kehillah_door_piety_value = {
+	value = 40
+	multiply = kehillah_tzedakah_gift_mult_value
+	round = yes
+}
+# A gift to the Land of Israel gives half as much again. scope:kehillah_gift_sum
+# saved.
+kehillah_gift_israel_piety_value = {
+	value = kehillah_gift_piety_value
+	multiply = 1.5
+	round = yes
+}
+kehillah_gift_half_value = {
+	value = kehillah_gift_usual_value
+	multiply = 0.5
+	round = yes
+}

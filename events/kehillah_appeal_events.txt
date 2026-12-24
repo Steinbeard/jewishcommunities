@@ -1,0 +1,605 @@
+﻿namespace = kehillah_appeal
+# =====================================================================
+# APPEALS FOR HELP (contracts stage 1b, with the giving rules of
+# docs/spec/2026-12-24-three-pillars-three-behaviours.md section 5.3).
+#
+# Another community's need stands on the player's map as an appeal
+# (kehillah_appeal_contract, posted by kehillah_ap_post_effect in
+# common/scripted_effects/kehillah_mutual_aid_effects.txt). Taking it up opens
+# .0001 at once: what do we send, and who pays? Before the gold goes, news
+# comes that changes the picture (.0010 a captive's price, .0020/.0021 poverty,
+# .0030 people who want to come to us, .0040 a young community).
+#
+#   .0100, .0101  someone hungry at the door
+#   .0110, .0111  one of our own who wants to sit and learn
+# The emissary from the Land of Israel is kehillah_mutual_aid.0001.
+#
+# Saved scopes in the chain: kehillah_ct (the contract), kehillah_ct_lord (who
+# asked), kehillah_aid_need (the need sits on him), kehillah_ap_place (the
+# needy community's title).
+# =====================================================================
+
+# What do we send, and who pays for it?
+kehillah_appeal.0001 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom } desc = kehillah_appeal.0001.t_ransom }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:rebuild } desc = kehillah_appeal.0001.t_rebuild }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:refugees } desc = kehillah_appeal.0001.t_refugees }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:exiles } desc = kehillah_appeal.0001.t_exiles }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:young } desc = kehillah_appeal.0001.t_young }
+			desc = kehillah_appeal.0001.t_relief
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom } desc = kehillah_appeal.0001.desc_ransom }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:rebuild } desc = kehillah_appeal.0001.desc_rebuild }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:refugees } desc = kehillah_appeal.0001.desc_refugees }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:exiles } desc = kehillah_appeal.0001.desc_exiles }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:young } desc = kehillah_appeal.0001.desc_young }
+			desc = kehillah_appeal.0001.desc_relief
+		}
+		first_valid = {
+			triggered_desc = { trigger = { primary_title ?= { kehillah_aid_grateful_to_need_trigger = { NEED = scope:kehillah_aid_need } } } desc = kehillah_appeal.0001.desc_owe }
+			desc = kehillah_appeal.0001.desc_key
+		}
+	}
+	theme = faith
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_ap_gabbai animation = thinking }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+		save_scope_value_as = { name = kehillah_gift_sum value = kehillah_aid_usual_gift_value }
+	}
+
+	option = {
+		name = kehillah_appeal.0001.a
+		trigger = {
+			kehillah_can_collect_trigger = yes
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_gift_chest_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_ap_gather_effect = { HOW = collection }
+	}
+
+	option = {
+		name = kehillah_appeal.0001.b
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= scope:kehillah_gift_sum
+			}
+		}
+		show_as_unavailable = { kehillah_aid_partial_gift_value < kehillah_aid_partial_min }
+		kehillah_ap_gather_effect = { HOW = from_chest }
+	}
+
+	option = {
+		name = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom } text = kehillah_appeal.0001.c_ransom }
+		name = { trigger = { NOT = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom } } text = kehillah_appeal.0001.c_other }
+		trigger = {
+			kehillah_aid_usual_gift_value < scope:kehillah_aid_need.kehillah_aid_remaining_value
+			kehillah_communal_funds_value >= scope:kehillah_aid_need.kehillah_aid_remaining_value
+		}
+		save_scope_value_as = { name = kehillah_gift_sum value = scope:kehillah_aid_need.kehillah_aid_remaining_value }
+		kehillah_ap_gather_effect = { HOW = from_chest }
+		custom_tooltip = kehillah_ap_all_of_it_tt
+	}
+
+	option = {
+		name = kehillah_appeal.0001.d
+		trigger = {
+			kehillah_communal_funds_value < kehillah_aid_usual_gift_value
+			kehillah_aid_partial_gift_value >= kehillah_aid_partial_min
+		}
+		save_scope_value_as = { name = kehillah_gift_sum value = kehillah_aid_partial_gift_value }
+		kehillah_ap_gather_effect = { HOW = from_chest }
+	}
+
+	option = {
+		name = kehillah_appeal.0001.e
+		kehillah_ap_refuse_effect = yes
+	}
+	after = {
+		if = {
+			limit = { kehillah_ap_chain_trigger = yes }
+			kehillah_ap_next_effect = yes
+		}
+	}
+}
+
+# Where none of the others fits: the gift simply goes.
+kehillah_appeal.0002 = {
+	type = character_event
+	title = kehillah_appeal.0002.t
+	desc = {
+		desc = kehillah_appeal.0002.desc
+	}
+	theme = faith
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ap_gabbai animation = steward }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0002.a
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+
+	option = {
+		name = kehillah_appeal.0002.b
+		add_piety = minor_piety_gain
+		add_prestige = minor_prestige_loss
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+}
+
+# A CAPTIVE. The Mishnah: captives are not redeemed for more than their worth.
+kehillah_appeal.0010 = {
+	type = character_event
+	title = kehillah_appeal.0010.t
+	desc = {
+		desc = kehillah_appeal.0010.desc
+	}
+	theme = prison
+	left_portrait = { character = root animation = worry }
+	right_portrait = { character = scope:kehillah_ap_captor animation = personality_greedy }
+	lower_right_portrait = scope:kehillah_aid_need
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+		scope:kehillah_aid_need.imprisoner ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0010.a
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_ap_third_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_ap_third_value }
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+
+	option = {
+		name = kehillah_appeal.0010.b
+		kehillah_ap_test_effect = { WHO = root SKILL = learning KEY = kehillah_appeal.0010.b WIN = kehillah_ap_old_price_effect LOSE = kehillah_ap_dungeon_effect }
+	}
+
+	option = {
+		name = kehillah_appeal.0010.c
+		trigger = {
+			exists = scope:kehillah_ap_talker
+			NOT = { scope:kehillah_ap_talker = root }
+		}
+		kehillah_ap_test_effect = { WHO = scope:kehillah_ap_talker SKILL = diplomacy KEY = kehillah_appeal.0010.c WIN = kehillah_ap_price_falls_effect LOSE = kehillah_ap_old_price_effect }
+	}
+}
+
+# POVERTY. Where the head of the community is a man of that kind, somebody writes behind his back. Otherwise .0021.
+kehillah_appeal.0020 = {
+	type = character_event
+	title = kehillah_appeal.0020.t
+	desc = {
+		desc = kehillah_appeal.0020.desc
+	}
+	theme = stewardship
+	override_background = { reference = study }
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_ap_other animation = worry }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+		scope:kehillah_ap_other ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0020.a
+		custom_tooltip = kehillah_ap_half_lost_tt
+		kehillah_ap_send_effect = { REACH = 0.5 }
+	}
+
+	option = {
+		name = kehillah_appeal.0020.b
+		trigger = {
+			exists = scope:kehillah_ap_man
+		}
+		kehillah_ap_send_effect = { REACH = 1 }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+		scope:kehillah_ap_other = { add_opinion = { target = root modifier = grateful_opinion opinion = 25 } }
+	}
+
+	option = {
+		name = kehillah_appeal.0020.c
+		kehillah_ap_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_appeal.0020.c WIN = kehillah_ap_accounts_effect LOSE = kehillah_ap_insulted_effect }
+	}
+}
+
+kehillah_appeal.0021 = {
+	type = character_event
+	title = kehillah_appeal.0021.t
+	desc = {
+		desc = kehillah_appeal.0021.desc
+	}
+	theme = stewardship
+	override_background = { reference = market }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ap_man animation = steward }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+		scope:kehillah_ap_man ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0021.a
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+
+	option = {
+		name = kehillah_appeal.0021.b
+		kehillah_ap_test_effect = { WHO = scope:kehillah_ap_man SKILL = stewardship KEY = kehillah_appeal.0021.b WIN = kehillah_ap_flour_effect LOSE = kehillah_ap_wet_flour_effect }
+	}
+
+	option = {
+		name = kehillah_appeal.0021.c
+		kehillah_receive_communal_funds_effect = { AMOUNT = kehillah_ap_third_value }
+		scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		custom_tooltip = kehillah_ap_two_thirds_tt
+		kehillah_ap_send_effect = { REACH = 0.67 }
+	}
+}
+
+# A STRUCK TOWN, REFUGEES, EXILES. One of them wants to come to us.
+kehillah_appeal.0030 = {
+	type = character_event
+	title = kehillah_appeal.0030.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:rebuild } desc = kehillah_appeal.0030.desc_rebuild }
+			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:exiles } desc = kehillah_appeal.0030.desc_exiles }
+			desc = kehillah_appeal.0030.desc_refugees
+		}
+	}
+	theme = faith
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_ap_mover animation = sadness }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+		scope:kehillah_ap_mover ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0030.a
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_settlement_ban_tt
+				NOT = { kehillah_host_bans_jewish_settlement_trigger = yes }
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_ap_mover_comes_effect = yes
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+
+	option = {
+		name = kehillah_appeal.0030.b
+		trigger = {
+			exists = scope:kehillah_ap_third_seat
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_ap_road_cost_value
+			}
+		}
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_ap_road_cost_value }
+		kehillah_ap_mover_goes_on_effect = yes
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+
+	option = {
+		name = kehillah_appeal.0030.c
+		scope:kehillah_ap_mover = { add_opinion = { target = root modifier = disappointed_opinion opinion = -20 } }
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+}
+
+# A YOUNG COMMUNITY.
+kehillah_appeal.0040 = {
+	type = character_event
+	title = kehillah_appeal.0040.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_ap_idle } desc = kehillah_appeal.0040.desc_idle }
+			desc = kehillah_appeal.0040.desc_nobody
+		}
+	}
+	theme = learning
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_ct_lord animation = worry }
+	lower_right_portrait = scope:kehillah_ap_idle
+
+	trigger = {
+		kehillah_ap_chain_trigger = yes
+	}
+	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ap_save_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0040.a
+		trigger = {
+			exists = scope:kehillah_ap_idle
+		}
+		kehillah_ap_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_appeal.0040.a WIN = kehillah_ap_idle_goes_effect LOSE = kehillah_ap_idle_stays_effect }
+	}
+
+	option = {
+		name = kehillah_appeal.0040.b
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_ap_road_cost_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_ap_road_cost_value }
+		kehillah_ap_tie_effect = yes
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+
+	option = {
+		name = kehillah_appeal.0040.c
+		kehillah_ap_send_effect = { REACH = 1 }
+	}
+}
+
+# HUNGRY AT THE DOOR. Every community, more often a rich one. A wanderer of the game where
+# one is near, otherwise somebody new. Asked in, he turns out to be somebody (.0101).
+kehillah_appeal.0100 = {
+	type = character_event
+	title = kehillah_appeal.0100.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_door_from_town } desc = kehillah_appeal.0100.desc_from }
+			desc = kehillah_appeal.0100.desc_road
+		}
+	}
+	theme = faith
+	override_background = { reference = corridor_night }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_door_guest animation = worry }
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = domicile.domicile_location
+		is_travelling = no
+		is_imprisoned = no
+		NOT = { exists = involved_activity }
+		NOT = { primary_title = { has_variable = kehillah_door_recent } }
+	}
+	immediate = {
+		primary_title = { set_variable = { name = kehillah_door_recent value = yes years = 4 } }
+		kehillah_ap_save_gabbai_effect = yes
+		kehillah_door_find_guest_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0100.a
+		add_piety = minor_piety_gain
+		custom_tooltip = kehillah_door_sabbath_tt
+		hidden_effect = { trigger_event = { id = kehillah_appeal.0101 days = { 2 4 } } }
+	}
+
+	option = {
+		name = kehillah_appeal.0100.b
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_door_gift_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_door_gift_value }
+		add_piety = kehillah_door_piety_value
+		scope:kehillah_door_guest = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+	}
+
+	option = {
+		name = kehillah_appeal.0100.c
+		stress_impact = {
+			generous = minor_stress_impact_gain
+			compassionate = minor_stress_impact_gain
+		}
+	}
+}
+
+kehillah_appeal.0101 = {
+	type = character_event
+	title = kehillah_appeal.0101.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_door_guest = { has_trait = lifestyle_physician } } desc = kehillah_appeal.0101.desc_healer }
+			triggered_desc = { trigger = { scope:kehillah_door_guest = { learning >= 12 } } desc = kehillah_appeal.0101.desc_scholar }
+			triggered_desc = { trigger = { scope:kehillah_door_guest = { stewardship >= 12 } } desc = kehillah_appeal.0101.desc_trader }
+			desc = kehillah_appeal.0101.desc_plain
+		}
+	}
+	theme = faith
+	override_background = { reference = study }
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:kehillah_door_guest animation = personality_content }
+
+	trigger = {
+		scope:kehillah_door_guest ?= { is_alive = yes is_ruler = no NOT = { is_courtier_of = root } }
+	}
+	immediate = {
+		kehillah_ap_find_third_effect = { FROM = scope:kehillah_door_guest }
+	}
+
+	option = {
+		name = kehillah_appeal.0101.a
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_settlement_ban_tt
+				NOT = { kehillah_host_bans_jewish_settlement_trigger = yes }
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_door_guest_stays_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0101.b
+		trigger = {
+			exists = scope:kehillah_ap_third_seat
+		}
+		kehillah_door_guest_sent_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0101.c
+		stress_impact = { base = minor_stress_impact_loss }
+		scope:kehillah_door_guest = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+	}
+}
+
+# A LEARNER. The Midrash: Zevulun traded and Yissachar learned, and they shared the reward.
+kehillah_appeal.0110 = {
+	type = character_event
+	title = kehillah_appeal.0110.t
+	desc = {
+		desc = kehillah_appeal.0110.desc
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_learner animation = shame }
+	lower_right_portrait = scope:kehillah_ap_gabbai
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		is_travelling = no
+		is_imprisoned = no
+		NOT = { exists = involved_activity }
+		NOT = { primary_title = { has_variable = kehillah_learner_recent } }
+		any_courtier = { kehillah_learner_trigger = yes }
+	}
+	immediate = {
+		primary_title = { set_variable = { name = kehillah_learner_recent value = yes years = 6 } }
+		kehillah_ap_save_gabbai_effect = yes
+		random_courtier = {
+			limit = { kehillah_learner_trigger = yes }
+			weight = { base = 1 modifier = { add = learning always = yes } }
+			save_scope_as = kehillah_learner
+		}
+		save_scope_value_as = { name = kehillah_gift_sum value = kehillah_gift_usual_value }
+	}
+
+	option = {
+		name = kehillah_appeal.0110.a
+		trigger = {
+			kehillah_can_collect_trigger = yes
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_gift_chest_value
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_gift_collection_effect = yes
+		kehillah_gift_piety_effect = yes
+		kehillah_learner_sits_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0110.b
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= scope:kehillah_gift_sum
+			}
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_gift_from_chest_effect = yes
+		kehillah_gift_piety_effect = yes
+		kehillah_learner_sits_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0110.c
+		scope:kehillah_learner = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+kehillah_appeal.0111 = {
+	type = character_event
+	title = kehillah_appeal.0111.t
+	desc = {
+		desc = kehillah_appeal.0111.desc
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = reading }
+	right_portrait = { character = scope:kehillah_learner animation = personality_content }
+
+	trigger = {
+		scope:kehillah_learner ?= { is_alive = yes }
+	}
+
+	option = {
+		name = kehillah_appeal.0111.a
+		add_piety = medium_piety_gain
+		add_prestige = medium_prestige_gain
+		kehillah_learner_book_effect = yes
+	}
+
+	option = {
+		name = kehillah_appeal.0111.b
+		add_piety = major_piety_gain
+		stress_impact = { humble = minor_stress_impact_loss arrogant = medium_stress_impact_gain }
+		kehillah_learner_book_effect = yes
+	}
+}

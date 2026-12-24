@@ -1,5 +1,7 @@
 # Roadmap
 
+**Kehillah contracts, stage 1b 2026-12-24, Daniel's request.** Built, no new xTiger reports, seen in game, four and a half years soaked. When another community is in need, its appeal stands on your map. You decide what to send and who pays: the chest, or a collection from the families, which covers more the wealthier they are. Then news comes that changes the picture: a captor who raises his price, a letter behind the leader's back, a town with silver but no flour. At your own door come the hungry, a learner who needs a patron, and the emissary from the Land of Israel. Every gift gives Piety, more from a poor community. The "Name for Giving", the shares, the letters and the yearly reminder are gone, and AI communities take up collections too, so most needs are met. To check in play: the Send Aid interaction on another leader, and an appeal left alone for a year. Next: pillar step 2, Affluence as a picture of our trades. [What is built](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md).
+
 **Kehillah contracts, stage 1a 2026-12-24, Daniel's request.** Built, no new xTiger reports, seen in game. Lords post work as pins on the map: a loan, rare goods, a translation, Hebrew lessons, a person for the court, news of another lord. Your leadership style decides which kinds come most, and one pillar for each kind decides how great the work and the sum are. Each has two choices, the second after news of how the first went, and ends in a fee or a favor. A favor now also makes the overlord drop a demand or answer for you against an accusation, and lets a neighbor take the quarter in when a mob comes. The old yearly offers, tutor and translation events are gone, and loans come from the community's chest. To check in play: the great ruler from far away, and a leader outside Christian Europe. Next: appeals for help with the new giving rules, then pillar steps 2 and 3. [What is built](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 
 **Three pillars, step 1 2026-12-24, Daniel's request.** Built, no new xTiger reports, seen in game: the building limits and 24 of the 25 pillar locks are gone, and a tier asks for a filled post instead; threats from outside count in Danger, not Stability; each pillar has its own five names; each Domain card shows a level, three reasons and one consequence; when someone refuses a ruling the leader decides what to do about it; and a united community accepts a new leader sooner. Tuned over two fifteen-year runs: levels now move both ways, except Greatness, which only climbs until step 3. Communities nobody plays now hold court off the map. Next: the contract board, then appeals with the new giving rules, then steps 2 and 3. [What is built](docs/implementation/2026-12-24-three-pillars-step-1.md), [the census](docs/testing/2026-12-24-pillar-census.md), [the spec](docs/spec/2026-12-24-three-pillars-three-behaviours.md).
@@ -622,9 +624,9 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
   reasons, and a rabbi who asks after a finished course. Checks in
   [the build note](docs/implementation/2026-12-22-semicha-advice.md).
 
-**Kehillah contracts (2026-12-24): APPROVED by Daniel, stage 1a BUILT.** Next, in this order: 1b, appeals for help with
-the giving rules of the [pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md) (section 5.3); its
-steps 2 and 3 with stage 3 here; then stage 2. [What is built](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md),
+**Kehillah contracts (2026-12-24): APPROVED by Daniel, stages 1a and 1b BUILT.** Next, in this order: steps 2 and 3 of the
+[pillar redesign](docs/spec/2026-12-24-three-pillars-three-behaviours.md) with stage 3 here; then stage 2.
+[The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 
 **Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): SPEC WRITTEN, build approved by Daniel, not started.**

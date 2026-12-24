@@ -1,18 +1,14 @@
 ﻿# =====================================================================
-# MUTUAL AID -- the player's way to answer a need (2026-11-20; v2.1 the
-# same day: one interaction, Daniel: "three character interactions ... is
-# too many"). common/scripted_effects/kehillah_mutual_aid_effects.txt.
-# It targets the character the need sits on (the captive, or the needy
-# community's leader); every letter and message about a need shows that
-# character's portrait, so the player right-clicks it. Declining is an
-# option of the letter (kehillah_mutual_aid.0002), not an interaction. AI
-# communities answer from the quarterly pulse, so it has no AI frequency.
+# MUTUAL AID -- answering a need without the map (2026-11-20). common/
+# scripted_effects/kehillah_mutual_aid_effects.txt. It targets the character the
+# need sits on (the captive, or the needy community's leader). A player is asked
+# by a pin on the map (kehillah_appeal_contract); this is for any other open
+# need in reach. AI communities answer from the quarterly pulse, so it has no
+# AI frequency.
 # =====================================================================
 
-# Send Aid: this community's share toward any open need (the share grows
-# with the community's Prosperity, kehillah_aid_my_share_value), or, with
-# the send option ticked, everything that remains: for a captive, his
-# redemption outright.
+# Send Aid: a usual gift (kehillah_aid_usual_gift_value) from the chest, or by a
+# collection, or everything that remains.
 kehillah_send_aid_interaction = {
 	category = interaction_category_friendly
 	icon = icon_gold
@@ -40,11 +36,21 @@ kehillah_send_aid_interaction = {
 		scope:recipient = { save_temporary_scope_as = kehillah_aid_need }
 		scope:actor = {
 			is_available_adult = yes
-			# 2026-11-25: below our share, we send what we can.
+			custom_tooltip = {
+				text = kehillah_aid_already_gathering_tt
+				NOT = {
+					any_character_task_contract = {
+						has_task_contract_type = kehillah_appeal_contract
+						has_variable = kehillah_ct_taken
+						var:kehillah_ct_need ?= scope:recipient
+					}
+				}
+			}
+			# 2026-11-25: short of a usual gift, we send what we can.
 			custom_tooltip = {
 				text = kehillah_aid_cannot_spare_tt
 				OR = {
-					kehillah_communal_funds_value >= kehillah_aid_my_share_value
+					kehillah_communal_funds_value >= kehillah_aid_usual_gift_value
 					kehillah_aid_partial_gift_value >= kehillah_aid_partial_min
 				}
 			}
@@ -52,20 +58,36 @@ kehillah_send_aid_interaction = {
 	}
 
 	send_option = {
+		starts_enabled = { always = yes }
+		flag = kehillah_aid_give_chest
+		localization = kehillah_aid_give_chest_option
+	}
+	send_option = {
+		is_valid = {
+			scope:recipient = { save_temporary_scope_as = kehillah_aid_need }
+			scope:actor = { kehillah_can_collect_trigger = yes }
+		}
+		flag = kehillah_aid_give_collection
+		localization = kehillah_aid_give_collection_option
+	}
+	send_option = {
 		is_shown = {
 			scope:recipient = { save_temporary_scope_as = kehillah_aid_need }
-			scope:actor = { kehillah_aid_my_share_value < scope:recipient.kehillah_aid_remaining_value }
+			scope:actor = { kehillah_aid_usual_gift_value < scope:recipient.kehillah_aid_remaining_value }
 		}
 		is_valid = {
-			scope:actor = { kehillah_communal_funds_value >= scope:recipient.kehillah_aid_remaining_value }
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				scope:actor = { kehillah_communal_funds_value >= scope:recipient.kehillah_aid_remaining_value }
+			}
 		}
 		flag = kehillah_aid_give_all
 		localization = kehillah_aid_give_all_option
 	}
-	send_options_exclusive = no
+	send_options_exclusive = yes
 
 	on_accept = {
-		# kehillah_aid_my_share_value reads it in the limit below.
+		# kehillah_aid_usual_gift_value reads it in the limit below.
 		scope:recipient = { save_scope_as = kehillah_aid_need }
 		scope:actor = {
 			if = {
@@ -73,8 +95,16 @@ kehillah_send_aid_interaction = {
 				kehillah_aid_give_effect = { NEED = scope:recipient AMOUNT = scope:recipient.kehillah_aid_remaining_value }
 			}
 			else_if = {
-				limit = { kehillah_communal_funds_value >= kehillah_aid_my_share_value }
-				kehillah_aid_give_effect = { NEED = scope:recipient AMOUNT = kehillah_aid_my_share_value }
+				limit = { scope:kehillah_aid_give_collection = yes }
+				save_scope_value_as = { name = kehillah_gift_sum value = kehillah_aid_usual_gift_value }
+				kehillah_gift_collection_effect = yes
+				save_scope_value_as = { name = kehillah_aid_amount value = scope:kehillah_gift_sum }
+				hidden_effect = { kehillah_ap_answered_otherwise_effect = yes }
+				kehillah_aid_deliver_effect = yes
+			}
+			else_if = {
+				limit = { kehillah_communal_funds_value >= kehillah_aid_usual_gift_value }
+				kehillah_aid_give_effect = { NEED = scope:recipient AMOUNT = kehillah_aid_usual_gift_value }
 			}
 			else = {
 				kehillah_aid_give_effect = { NEED = scope:recipient AMOUNT = kehillah_aid_partial_gift_value }

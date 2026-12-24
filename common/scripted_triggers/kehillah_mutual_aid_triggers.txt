@@ -59,6 +59,18 @@ kehillah_can_answer_aid_need_trigger = {
 	kehillah_aid_in_reach_trigger = { NEED = $NEED$ }
 }
 
+# Scope: an AI Kehillah leader; scope:kehillah_aid_need saved. What the families
+# and the chest can bring is worth sending.
+kehillah_aid_ai_can_give_trigger = {
+	OR = {
+		kehillah_aid_ai_gift_value >= kehillah_aid_ai_min
+		AND = {
+			kehillah_aid_ai_gift_value > 0
+			kehillah_aid_ai_gift_value >= scope:kehillah_aid_need.kehillah_aid_remaining_value
+		}
+	}
+}
+
 # Scope: a Kehillah leader. His community is among those expected to answer
 # the need on $NEED$.
 kehillah_aid_is_expected_trigger = {
@@ -68,15 +80,9 @@ kehillah_aid_is_expected_trigger = {
 }
 
 # Scope: a Kehillah leader. His community has the means to be expected to
-# give: Healthy Prosperity or better.
+# give: Modest Affluence or better.
 kehillah_aid_expected_giver_trigger = {
-	# KE_EMP_TRIGGER
-	trigger_if = { limit = { kehillah_employment_enabled_trigger = yes }
-		kehillah_employment_aid_budget_value >= 10
-	}
-	trigger_else = {
-		kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold }
-	}
+	kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold }
 }
 
 # Scope: a Kehillah leader. His community is poor enough to write to the
@@ -105,27 +111,116 @@ kehillah_is_captive_to_redeem_trigger = {
 	NOT = { has_variable = kehillah_aid_kind }
 }
 
-# Scope: a community title. It owes the community behind the need on $NEED$
-# a debt of gratitude: that community was its patron within the last
-# kehillah_aid_gratitude_years. The title var kehillah_aid_grateful_to sits
-# on the community that was helped and names its patron's title.
+# Scope: a community title. The community behind the need on $NEED$ gave to it
+# within the last twenty years: whom each community has helped
+# is on its title, in the list kehillah_aid_we_helped.
 kehillah_aid_grateful_to_need_trigger = {
-	# 2026-12-19: a tooltip reads every line, so the reads sit behind
-	# trigger_if (one open appeal logged 70,000 lines in the tenth live test).
-	has_variable = kehillah_aid_grateful_to
-	trigger_if = {
-		limit = { has_variable = kehillah_aid_grateful_to }
-		OR = {
-			trigger_if = {
-				limit = { $NEED$ = { has_variable = kehillah_aid_for_title } }
-				var:kehillah_aid_grateful_to = $NEED$.var:kehillah_aid_for_title
-			}
-			trigger_else = { always = no }
-			trigger_if = {
-				limit = { $NEED$ = { has_variable = kehillah_aid_home_title } }
-				var:kehillah_aid_grateful_to = $NEED$.var:kehillah_aid_home_title
-			}
-			trigger_else = { always = no }
-		}
+	save_temporary_scope_as = kehillah_aid_grateful_seat
+	OR = {
+		$NEED$.var:kehillah_aid_for_title ?= { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_grateful_seat } }
+		$NEED$.var:kehillah_aid_home_title ?= { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_grateful_seat } }
 	}
+}
+
+# Scope: a Kehillah leader. The families can be asked for a collection.
+kehillah_can_collect_trigger = {
+	custom_tooltip = {
+		text = kehillah_collection_poor_tt
+		kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold }
+	}
+	custom_tooltip = {
+		text = kehillah_collection_tired_tt
+		NOT = { primary_title ?= { has_variable = kehillah_collection_second } }
+	}
+}
+
+# Scope: a community's title. Founded within kehillah_young_years.
+kehillah_young_community_trigger = {
+	has_variable = kehillah_founded_year
+	kehillah_community_age_value <= kehillah_young_years
+}
+
+# --- Appeals on the map (contracts stage 1b) --------------------------------
+# Scope: a player leader. No appeal stands on his map and none is in hand, so
+# the need on $NEED$ can be posted there.
+kehillah_ap_may_post_trigger = {
+	is_ai = no
+	kehillah_ct_leader_trigger = yes
+	NOT = { any_character_task_contract = { has_task_contract_type = kehillah_appeal_contract } }
+	kehillah_can_answer_aid_need_trigger = { NEED = $NEED$ }
+	$NEED$ = {
+		exists = location
+		NOT = { var:kehillah_aid_home_title ?= $LEADER$.primary_title }
+	}
+}
+# Scope: a player leader. The need on $NEED$ stands on his map.
+kehillah_ap_has_pin_trigger = {
+	any_character_task_contract = {
+		has_task_contract_type = kehillah_appeal_contract
+		var:kehillah_ct_need ?= $NEED$
+	}
+}
+# Scope: the leader, in the chain of an appeal: it stands, and is still needed.
+kehillah_ap_chain_trigger = {
+	is_alive = yes
+	government_has_flag = government_is_kehillah
+	exists = scope:kehillah_ct
+	scope:kehillah_ct = {
+		has_variable = kehillah_ct_taken
+		NOT = { has_variable = kehillah_ct_over }
+	}
+	scope:kehillah_ct_lord ?= { is_alive = yes }
+	scope:kehillah_aid_need ?= {
+		is_alive = yes
+		kehillah_has_open_aid_need_trigger = yes
+	}
+}
+
+# Scope: a courtier; scope:kh_leave_leader his leader. He could leave for another
+# community: a grown person with no post, of no house of the leader's; or a
+# refugee sheltered there.
+kehillah_ap_mover_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_ai = yes
+	is_imprisoned = no
+	is_travelling = no
+	is_jewish_character_trigger = yes
+	is_councillor = no
+	has_any_court_position = no
+	OR = {
+		has_variable = kehillah_sheltered_refugee
+		NOT = { kehillah_leave_protected_trigger = yes }
+	}
+}
+# Scope: a contract on a leader's map: an appeal not yet answered.
+kehillah_ap_open_offer_trigger = {
+	has_task_contract_type = kehillah_appeal_contract
+	NOT = { has_variable = kehillah_ct_taken }
+	NOT = { has_variable = kehillah_ct_over }
+}
+# Scope: the contract. Its need is still open, and we have not sent to it.
+kehillah_ap_need_stands_trigger = {
+	exists = var:kehillah_ct_need
+	var:kehillah_ct_need = {
+		is_alive = yes
+		kehillah_has_open_aid_need_trigger = yes
+	}
+}
+# Scope: a courtier. One of our young men who would sit and learn if he could.
+kehillah_learner_trigger = {
+	is_ai = yes
+	is_male = yes
+	age >= 16
+	age <= 35
+	learning >= 8
+	is_imprisoned = no
+	is_travelling = no
+	is_jewish_character_trigger = yes
+	is_councillor = no
+	has_any_court_position = no
+	NOT = { has_variable = kehillah_yeshiva_enrolled }
+	NOT = { is_close_family_of = root }
+	NOT = { has_character_flag = kehillah_learner_sits }
+	NOT = { opinion = { target = root value <= -30 } }
 }

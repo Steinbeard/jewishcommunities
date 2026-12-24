@@ -1,3 +1,6 @@
+**2026-12-24 note:** the Kuppah no longer raises the Name for Giving, which is gone. With it, the second collection in a year
+brings as much as the first ([appeals and giving](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md)).
+
 **Status:** **Slices 1-2 BUILT 2026-11-20** (section 14), the rest still proposal. Written at Daniel's
 request and revised the same day with his answers (section 13). xTiger-clean apart from 34 known false positives;
 **not live-tested** (checklist 14.6). It proposes rebuilding the Kehillah Quarter

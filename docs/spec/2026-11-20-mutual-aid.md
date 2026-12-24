@@ -1,3 +1,7 @@
+**2026-12-24 note:** the giving rules changed. The name for giving, shares, letters and reminders are gone; a need is now
+an appeal on the map, and families help to pay. Read
+[what is built](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md) first.
+
 **Status:** v1 BUILT 2026-11-20 at Daniel's request ("build the mutual aid system"). **v2 BUILT the
 same day** ("please proceed with smoothing out this system"). v2 is recorded in section 9, which
 **supersedes** sections 1-5 and 8 where they differ: shares, reach, letters, appeals and crisis

@@ -1,13 +1,17 @@
 ﻿# Console-only probes for mutual aid (2026-11-20). Run on a Kehillah leader.
-#   event kehillah_aid_debug.1  report the open needs and this community's reputation
+#   event kehillah_aid_debug.1  report the open needs
 #   event kehillah_aid_debug.2  open a relief need on this leader (as if in Crisis Prosperity)
 #   event kehillah_aid_debug.3  this leader answers every open need it can with a share
 #   event kehillah_aid_debug.4  run the yearly sweep now (lapses expired needs)
 #   event kehillah_aid_debug.5  fire the emissary from the Land of Israel
 #   event kehillah_aid_debug.6  write to the communities (the appeal event), clearing the cooldown
-#   event kehillah_aid_debug.7  send this leader the letter for the first need he can answer
-#   event kehillah_aid_debug.8  report this community's band weight, reach and reputation
+#   event kehillah_aid_debug.7  put the first need he can answer on his map
+#   event kehillah_aid_debug.8  report this community's usual gift and what its families would cover
 #   event kehillah_aid_debug.9  open a rebuild need on this leader (as if his quarter were struck)
+#   event kehillah_aid_debug.11..16  the nearest community in need: 11 relief,
+#     12 a captive, 13 rebuild, 14 refugees, 15 exiles, 16 young
+#   event kehillah_aid_debug.20  someone at the door now
+#   event kehillah_aid_debug.21  a learner now
 namespace = kehillah_aid_debug
 
 # Read-only eligibility report: distinguishes Affluence from spare giving funds.
@@ -15,6 +19,7 @@ namespace = kehillah_aid_debug
 kehillah_aid_debug.10 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		debug_log = "AID giving budget=[THIS.Char.MakeScope.ScriptValue('kehillah_employment_aid_budget_value')]"
 		if = { limit = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_healthy_threshold } } debug_log = "AID affluence: Healthy or better" }
@@ -39,13 +44,12 @@ kehillah_aid_debug.1 = {
 			variable = kehillah_aid_needs
 			save_scope_as = kad_iter
 			if = { limit = { var:kehillah_aid_kind ?= flag:ransom } debug_log = "AID need: ransom" }
+			else_if = { limit = { var:kehillah_aid_kind ?= flag:young } debug_log = "AID need: young" }
 			else_if = { limit = { var:kehillah_aid_kind ?= flag:relief } debug_log = "AID need: relief" }
 			else_if = { limit = { var:kehillah_aid_kind ?= flag:refugees } debug_log = "AID need: refugees" }
 			else_if = { limit = { var:kehillah_aid_kind ?= flag:rebuild } debug_log = "AID need: rebuild" }
 			else_if = { limit = { var:kehillah_aid_kind ?= flag:exiles } debug_log = "AID need: exiles" }
 			if = { limit = { has_variable = kehillah_aid_wide } debug_log = "AID   carried by an envoy (wide)" }
-			if = { limit = { var:kehillah_aid_expected_weight ?= 0 } debug_log = "AID   no community is expected" }
-			else_if = { limit = { has_variable = kehillah_aid_expected_weight var:kehillah_aid_expected_weight < 4 } debug_log = "AID   a few shares expected" }
 			if = { limit = { kehillah_aid_remaining_value <= 0 } debug_log = "AID   fully raised" }
 			else_if = { limit = { var:kehillah_aid_raised ?= 0 } debug_log = "AID   nothing raised yet" }
 			else = { debug_log = "AID   partly raised" }
@@ -55,17 +59,13 @@ kehillah_aid_debug.1 = {
 				debug_log = "AID   this community is expected to answer it"
 			}
 		}
-		if = { limit = { has_character_modifier = kehillah_giving_renowned_modifier } debug_log = "AID reputation: renowned" }
-		else_if = { limit = { has_character_modifier = kehillah_giving_generous_modifier } debug_log = "AID reputation: generous" }
-		else_if = { limit = { has_character_modifier = kehillah_giving_stingy_modifier } debug_log = "AID reputation: stingy" }
-		else_if = { limit = { has_character_modifier = kehillah_giving_disgraced_modifier } debug_log = "AID reputation: disgraced" }
-		else = { debug_log = "AID reputation: unremarkable" }
 	}
 }
 
 kehillah_aid_debug.2 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		if = {
 			limit = { NOT = { has_variable = kehillah_aid_kind } }
@@ -80,6 +80,7 @@ kehillah_aid_debug.2 = {
 kehillah_aid_debug.3 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		add_gold = 500
 		save_scope_as = kad_giver
@@ -94,8 +95,8 @@ kehillah_aid_debug.3 = {
 		every_in_list = {
 			list = kad_picks
 			save_scope_as = kad_need_e
-			scope:kad_giver = { kehillah_aid_give_effect = { NEED = scope:kad_need_e AMOUNT = kehillah_aid_my_share_value } }
-			debug_log = "AID debug.3 gave a share"
+			scope:kad_giver = { kehillah_aid_give_effect = { NEED = scope:kad_need_e AMOUNT = kehillah_aid_usual_gift_value } }
+			debug_log = "AID debug.3 gave a usual gift"
 		}
 		trigger_event = kehillah_aid_debug.1
 	}
@@ -104,6 +105,7 @@ kehillah_aid_debug.3 = {
 kehillah_aid_debug.4 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		kehillah_aid_yearly_sweep_effect = yes
 		trigger_event = kehillah_aid_debug.1
@@ -113,6 +115,7 @@ kehillah_aid_debug.4 = {
 kehillah_aid_debug.5 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		if = { limit = { has_variable = kehillah_emissary_cooldown } remove_variable = kehillah_emissary_cooldown }
 		trigger_event = kehillah_mutual_aid.0001
@@ -122,6 +125,7 @@ kehillah_aid_debug.5 = {
 kehillah_aid_debug.6 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		primary_title ?= {
 			if = { limit = { has_variable = kehillah_aid_appeal_cooldown } remove_variable = kehillah_aid_appeal_cooldown }
@@ -133,6 +137,7 @@ kehillah_aid_debug.6 = {
 kehillah_aid_debug.7 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		save_scope_as = kad_reader
 		random_in_global_list = {
@@ -142,8 +147,8 @@ kehillah_aid_debug.7 = {
 				scope:kad_reader = { kehillah_can_answer_aid_need_trigger = { NEED = scope:kad_need } }
 			}
 			save_scope_as = kehillah_aid_need
-			scope:kad_reader = { trigger_event = kehillah_mutual_aid.0002 }
-			debug_log = "AID debug.7 sent the letter"
+			scope:kad_reader = { kehillah_ap_post_effect = yes }
+			debug_log = "AID debug.7 put the appeal on the map"
 		}
 	}
 }
@@ -151,26 +156,18 @@ kehillah_aid_debug.7 = {
 kehillah_aid_debug.8 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
-		if = { limit = { kehillah_aid_weight_value >= 3 } debug_log = "AID band: Legendary -- three shares, reaches anywhere" }
-		else_if = { limit = { kehillah_aid_weight_value >= 2 } debug_log = "AID band: Flourishing -- two shares, reaches far" }
-		else_if = { limit = { kehillah_aid_expected_giver_trigger = yes } debug_log = "AID band: Healthy -- one share, neighbours" }
-		else = { debug_log = "AID band: Strained or worse -- not expected; may write to the communities" }
+		debug_log = "AID usual gift [THIS.Char.MakeScope.ScriptValue('kehillah_gift_usual_value')|1]"
+		debug_log = "AID families' part of a collection [THIS.Char.MakeScope.ScriptValue('kehillah_collection_share_value')|2]"
 		if = { limit = { kehillah_aid_may_appeal_trigger = yes } debug_log = "AID this community may write to the communities" }
-		primary_title ?= {
-			if = { limit = { NOT = { has_variable = kehillah_giving_reputation } } debug_log = "AID name for giving: none yet" }
-			else_if = { limit = { var:kehillah_giving_reputation >= 40 } debug_log = "AID name for giving: renowned" }
-			else_if = { limit = { var:kehillah_giving_reputation >= 15 } debug_log = "AID name for giving: generous" }
-			else_if = { limit = { var:kehillah_giving_reputation <= -40 } debug_log = "AID name for giving: without charity" }
-			else_if = { limit = { var:kehillah_giving_reputation <= -15 } debug_log = "AID name for giving: tight-fisted" }
-			else = { debug_log = "AID name for giving: unremarkable" }
-		}
 	}
 }
 
 kehillah_aid_debug.9 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
 		if = {
 			limit = { NOT = { has_variable = kehillah_aid_kind } }
@@ -179,5 +176,199 @@ kehillah_aid_debug.9 = {
 		}
 		else = { debug_log = "AID debug.9 this leader already has a need" }
 		trigger_event = kehillah_aid_debug.1
+	}
+}
+
+kehillah_aid_debug.11 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kad_player
+		ordered_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				exists = domicile.domicile_location
+				NOT = { has_variable = kehillah_aid_kind }
+				any_courtier = { is_adult = yes is_imprisoned = no is_councillor = no }
+			}
+			order_by = {
+				value = 0
+				subtract = { value = "domicile.domicile_location.squared_distance(scope:kad_player.domicile.domicile_location)" divide = 1000 }
+			}
+			check_range_bounds = no
+			save_scope_as = kad_needy
+		}
+		scope:kad_needy = { kehillah_aid_open_need_effect = { KIND = relief SIZE = kehillah_aid_relief_size WIDE = yes } }
+		debug_log = "AID debug.11 opened a relief need near by"
+	}
+}
+
+kehillah_aid_debug.13 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kad_player
+		ordered_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				exists = domicile.domicile_location
+				NOT = { has_variable = kehillah_aid_kind }
+				any_courtier = { is_adult = yes is_imprisoned = no is_councillor = no }
+			}
+			order_by = {
+				value = 0
+				subtract = { value = "domicile.domicile_location.squared_distance(scope:kad_player.domicile.domicile_location)" divide = 1000 }
+			}
+			check_range_bounds = no
+			save_scope_as = kad_needy
+		}
+		scope:kad_needy = { kehillah_aid_open_need_effect = { KIND = rebuild SIZE = kehillah_aid_rebuild_size_value WIDE = yes } }
+		debug_log = "AID debug.13 opened a rebuild need near by"
+	}
+}
+
+kehillah_aid_debug.14 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kad_player
+		ordered_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				exists = domicile.domicile_location
+				NOT = { has_variable = kehillah_aid_kind }
+				any_courtier = { is_adult = yes is_imprisoned = no is_councillor = no }
+			}
+			order_by = {
+				value = 0
+				subtract = { value = "domicile.domicile_location.squared_distance(scope:kad_player.domicile.domicile_location)" divide = 1000 }
+			}
+			check_range_bounds = no
+			save_scope_as = kad_needy
+		}
+		scope:kad_needy = { kehillah_aid_open_need_effect = { KIND = refugees SIZE = kehillah_aid_refugee_size WIDE = yes } }
+		debug_log = "AID debug.14 opened a refugees need near by"
+	}
+}
+
+kehillah_aid_debug.15 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kad_player
+		ordered_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				exists = domicile.domicile_location
+				NOT = { has_variable = kehillah_aid_kind }
+				any_courtier = { is_adult = yes is_imprisoned = no is_councillor = no }
+			}
+			order_by = {
+				value = 0
+				subtract = { value = "domicile.domicile_location.squared_distance(scope:kad_player.domicile.domicile_location)" divide = 1000 }
+			}
+			check_range_bounds = no
+			save_scope_as = kad_needy
+		}
+		scope:kad_needy = { kehillah_aid_open_need_effect = { KIND = exiles SIZE = kehillah_aid_exiles_size WIDE = yes } }
+		debug_log = "AID debug.15 opened a exiles need near by"
+	}
+}
+
+kehillah_aid_debug.16 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kad_player
+		ordered_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				exists = domicile.domicile_location
+				NOT = { has_variable = kehillah_aid_kind }
+				any_courtier = { is_adult = yes is_imprisoned = no is_councillor = no }
+			}
+			order_by = {
+				value = 0
+				subtract = { value = "domicile.domicile_location.squared_distance(scope:kad_player.domicile.domicile_location)" divide = 1000 }
+			}
+			check_range_bounds = no
+			save_scope_as = kad_needy
+		}
+		scope:kad_needy = { kehillah_aid_open_need_effect = { KIND = young SIZE = kehillah_aid_relief_size WIDE = yes } }
+		debug_log = "AID debug.16 opened a young need near by"
+	}
+}
+
+kehillah_aid_debug.12 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		save_scope_as = kad_player
+		ordered_ruler = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				is_ai = yes
+				is_adult = yes
+				is_imprisoned = no
+				exists = domicile.domicile_location
+				NOT = { has_variable = kehillah_aid_kind }
+				any_courtier = { is_adult = yes is_imprisoned = no is_councillor = no }
+			}
+			order_by = {
+				value = 0
+				subtract = { value = "domicile.domicile_location.squared_distance(scope:kad_player.domicile.domicile_location)" divide = 1000 }
+			}
+			check_range_bounds = no
+			save_scope_as = kad_needy
+		}
+		scope:kad_needy = {
+			random_courtier = {
+				limit = { is_adult = yes is_imprisoned = no is_councillor = no }
+				save_scope_as = kad_captive
+			}
+			domicile.domicile_location.county.holder = { imprison = { target = scope:kad_captive type = house_arrest } }
+		}
+		debug_log = "AID debug.12 a courtier near by is taken captive"
+	}
+}
+
+kehillah_aid_debug.20 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		primary_title = { if = { limit = { has_variable = kehillah_door_recent } remove_variable = kehillah_door_recent } }
+		trigger_event = kehillah_appeal.0100
+	}
+}
+
+kehillah_aid_debug.21 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		primary_title = { if = { limit = { has_variable = kehillah_learner_recent } remove_variable = kehillah_learner_recent } }
+		trigger_event = kehillah_appeal.0110
 	}
 }

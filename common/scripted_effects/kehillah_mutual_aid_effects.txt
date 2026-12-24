@@ -15,43 +15,42 @@
 #               Recovery): its leader; gifts also advance Recovery
 #   refugees -- a community that took refugees in: its leader
 #   exiles   -- an expelled community: its leader
+#   young    -- a community founded lately that cannot feed itself: its leader
 # with variables kehillah_aid_kind (flag), kehillah_aid_open (timed),
-# kehillah_aid_reminder_wait (timed), kehillah_aid_size, kehillah_aid_raised,
-# kehillah_aid_for_title (the needy community) or kehillah_aid_home_title (a
-# captive's community), kehillah_aid_wide (an envoy carried the appeal),
-# kehillah_aid_expected_count/_weight, kehillah_aid_top_giver/_amount, and
-# variable lists kehillah_aid_expected, kehillah_aid_givers,
-# kehillah_aid_refusers, kehillah_aid_reminded. Every open need is on the
-# global list kehillah_aid_needs.
+# kehillah_aid_fresh (timed: still news), kehillah_aid_size,
+# kehillah_aid_raised, kehillah_aid_for_title (the needy community) or
+# kehillah_aid_home_title (a captive's community), kehillah_aid_wide (an envoy
+# carried the appeal), kehillah_aid_top_giver/_amount, and variable lists
+# kehillah_aid_expected, kehillah_aid_givers, kehillah_aid_refusers. Every open
+# need is on the global list kehillah_aid_needs.
 #
-# SHARES BY PROSPERITY: a Healthy community carries one share, a
-# Flourishing one two, a Legendary one three (kehillah_aid_weight_value);
-# reach grows the same way (kehillah_aid_in_reach_trigger). Strained and
-# poorer communities are not expected, and a gift from them counts double.
+# GIVING (2026-12-24, docs/spec/2026-12-24-three-pillars-three-behaviours.md
+# section 5.3): a community gives a usual gift by its Affluence
+# (kehillah_gift_usual_value) from the chest, or takes up a collection and its
+# families cover part of it. Every gift gives Piety. The one who asked thinks
+# better of the giver, or worse of whoever refuses; nobody else does. A
+# community remembers for twenty years who helped it (the list
+# kehillah_aid_we_helped on the giver's title) and answers them first. The
+# hidden "name for giving" is gone.
 #
-# REPUTATION FOR GIVING: title variable kehillah_giving_reputation,
-# -100..100, fading yearly toward zero, shown as one character modifier on
-# the leader (judaism_religion_opinion: how Jews regard him), and read back
-# as RECIPROCITY: AI communities answer a generous community's need more
-# readily (kehillah_aid_reciprocity_value).
+# A PLAYER is asked by a pin on the map, one at a time (kehillah_ap_*, below
+# and in events/kehillah_appeal_events.txt); other needs reach him as news.
 # =====================================================================
 
 # ---------------------------------------------------------------------------
 # Scope: the needy character. Opens a need of kind $KIND$ for $SIZE$ gold.
 # $WIDE$ (yes/no): an envoy carries the appeal, so Healthy communities twice
-# as far are reached too. Finds the communities expected to answer and
-# writes to the players among them; players in reach who are not expected
-# hear the news.
+# as far are reached too. Finds the communities to be asked; a player among
+# them gets a pin on the map, unless one stands there already, and otherwise
+# hears the news.
 kehillah_aid_open_need_effect = {
 	save_scope_as = kehillah_aid_need
 	set_variable = { name = kehillah_aid_kind value = flag:$KIND$ }
 	set_variable = { name = kehillah_aid_open value = yes years = kehillah_aid_open_years }
-	set_variable = { name = kehillah_aid_reminder_wait value = yes months = kehillah_aid_reminder_months }
+	set_variable = { name = kehillah_aid_fresh value = yes months = kehillah_aid_fresh_months }
 	set_variable = { name = kehillah_aid_size value = $SIZE$ }
 	set_variable = { name = kehillah_aid_raised value = 0 }
 	set_variable = { name = kehillah_aid_top_amount value = 0 }
-	set_variable = { name = kehillah_aid_expected_count value = 0 }
-	set_variable = { name = kehillah_aid_expected_weight value = 0 }
 	if = { limit = { has_variable = kehillah_aid_wide } remove_variable = kehillah_aid_wide }
 	if = {
 		limit = {
@@ -66,7 +65,6 @@ kehillah_aid_open_need_effect = {
 	clear_variable_list = kehillah_aid_expected
 	clear_variable_list = kehillah_aid_givers
 	clear_variable_list = kehillah_aid_refusers
-	clear_variable_list = kehillah_aid_reminded
 	if = {
 		limit = {
 			government_has_flag = government_is_kehillah
@@ -104,28 +102,28 @@ kehillah_aid_open_need_effect = {
 		}
 		save_temporary_scope_as = kehillah_aid_reach_seat
 		holder = {
-			save_temporary_scope_as = kehillah_aid_reach_holder
 			if = {
 				limit = {
 					OR = {
 						kehillah_aid_expected_giver_trigger = yes
-						# It owes the needy community a debt of gratitude.
+						# The needy community once gave to it.
 						scope:kehillah_aid_reach_seat = { kehillah_aid_grateful_to_need_trigger = { NEED = scope:kehillah_aid_need } }
 					}
+					trigger_if = {
+						limit = { is_ai = no }
+						save_temporary_scope_as = kehillah_ap_leader
+						kehillah_ap_may_post_trigger = { NEED = scope:kehillah_aid_need LEADER = scope:kehillah_ap_leader }
+					}
 				}
-				# Expected: carries its shares, and is written to.
-				scope:kehillah_aid_need = {
-					add_to_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_reach_seat }
-					change_variable = { name = kehillah_aid_expected_count add = 1 }
-					change_variable = { name = kehillah_aid_expected_weight add = scope:kehillah_aid_reach_holder.kehillah_aid_weight_value }
-				}
+				# Asked. A player's letter is a pin on the map.
+				scope:kehillah_aid_need = { add_to_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_reach_seat } }
 				if = {
 					limit = { is_ai = no }
-					kehillah_aid_send_letter_effect = yes
+					kehillah_ap_post_effect = yes
 				}
 			}
 			else_if = {
-				# Too poor to be asked, but near enough to hear of it.
+				# Not asked, but near enough to hear of it.
 				limit = { is_ai = no }
 				send_interface_message = {
 					type = msg_kehillah_news_money
@@ -140,183 +138,207 @@ kehillah_aid_open_need_effect = {
 	debug_log_scopes = yes
 }
 
-# Scope: an expected player leader; scope:kehillah_aid_need saved. The
-# letter: an event, unless the crisis report already asked (the
-# neighbours of a struck or expelled quarter) or another letter came
-# lately, in which case a message.
-kehillah_aid_send_letter_effect = {
+# ---------------------------------------------------------------------------
+# Scope: a Kehillah leader; scope:kehillah_aid_need saved. Saves the one who
+# asks: the head of a captive's community, or the needy one himself.
+kehillah_aid_save_asker_effect = {
 	if = {
 		limit = {
-			exists = scope:kehillah_aid_need.var:kehillah_aid_for_title
-			var:kehillah_aid_letter_covered ?= scope:kehillah_aid_need.var:kehillah_aid_for_title
+			exists = scope:kehillah_aid_need.var:kehillah_aid_home_title.holder
+			scope:kehillah_aid_need.var:kehillah_aid_home_title.holder = { is_alive = yes }
 		}
-		# kehillah_crisis_network.0002 is this community's letter.
+		scope:kehillah_aid_need.var:kehillah_aid_home_title.holder = { save_scope_as = kehillah_aid_asker }
 	}
-	else_if = {
-		# 2026-11-24: at most 4 letters a year (a notification was too easy to
-		# miss). Over the limit this leader is simply not asked: taken off the
-		# need's expected list so a lapse is not held against the community.
-		limit = { var:kehillah_aid_letters_year ?= 4 }
-		if = {
-			limit = { exists = primary_title }
-			primary_title = { save_temporary_scope_as = kehillah_aid_cap_seat }
-			scope:kehillah_aid_need = {
-				if = {
-					limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_cap_seat } }
-					remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_cap_seat }
-					change_variable = { name = kehillah_aid_expected_count add = -1 }
-				}
-			}
-		}
-	}
-	else = {
-		if = {
-			limit = { NOT = { has_variable = kehillah_aid_letters_year } }
-			set_variable = { name = kehillah_aid_letters_year value = 0 years = 1 }
-		}
-		change_variable = { name = kehillah_aid_letters_year add = 1 }
-		trigger_event = { id = kehillah_mutual_aid.0002 days = 1 }
-	}
+	else = { scope:kehillah_aid_need = { save_scope_as = kehillah_aid_asker } }
 }
 
 # ---------------------------------------------------------------------------
+# PAYING for a gift. Scope: a Kehillah leader; scope:kehillah_gift_sum saved.
+# From the chest:
+kehillah_gift_from_chest_effect = {
+	kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_gift_sum }
+}
+# Or by a collection: the families cover their part, the chest the rest, and
+# they are slower to give again within the year.
+kehillah_gift_collection_effect = {
+	save_scope_value_as = { name = kehillah_gift_from_families value = kehillah_gift_families_value }
+	save_scope_value_as = { name = kehillah_gift_from_chest value = kehillah_gift_chest_value }
+	custom_tooltip = kehillah_collection_families_tt
+	if = {
+		limit = { scope:kehillah_gift_from_chest > 0 }
+		kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_gift_from_chest }
+	}
+	custom_tooltip = kehillah_collection_again_tt
+	hidden_effect = { kehillah_collection_mark_effect = yes }
+}
+# The families have been asked: the next collection within a year brings less.
+kehillah_collection_mark_effect = {
+	primary_title ?= {
+		if = {
+			limit = { has_variable = kehillah_collection_first }
+			set_variable = { name = kehillah_collection_second value = yes years = 1 }
+		}
+		else = { set_variable = { name = kehillah_collection_first value = yes years = 1 } }
+	}
+}
+# What every gift brings.
+kehillah_gift_piety_effect = { add_piety = kehillah_gift_piety_value }
+
+# ---------------------------------------------------------------------------
 # Scope: the giving Kehillah leader. Gives $AMOUNT$ gold (capped at what is
-# still needed) toward the need on $NEED$. $AMOUNT$ is evaluated after
-# scope:kehillah_aid_need is saved, so kehillah_aid_my_share_value works.
+# still needed) from the chest toward the need on $NEED$. $AMOUNT$ is read after
+# scope:kehillah_aid_need is saved, so kehillah_aid_usual_gift_value works.
 kehillah_aid_give_effect = {
-	save_scope_as = kehillah_aid_giver
-	primary_title = { save_scope_as = kehillah_aid_giver_seat }
 	$NEED$ = { save_scope_as = kehillah_aid_need }
-	save_scope_value_as = { name = kehillah_aid_was_remaining value = scope:kehillah_aid_need.kehillah_aid_remaining_value }
 	save_scope_value_as = {
-		name = kehillah_aid_amount
+		name = kehillah_gift_sum
 		value = {
 			value = $AMOUNT$
 			max = kehillah_communal_funds_value
-			max = scope:kehillah_aid_was_remaining
+			max = scope:kehillah_aid_need.kehillah_aid_remaining_value
 			min = 0
 		}
 	}
 	if = {
-		limit = { scope:kehillah_aid_amount > 0 }
-		# Reputation: a share, more for what remains; more again unasked,
-		# and double from a community too poor to be asked.
-		save_scope_value_as = {
-			name = kehillah_aid_rep
-			value = {
-				value = kehillah_giving_rep_share
-				if = {
-					limit = { scope:kehillah_aid_amount >= scope:kehillah_aid_was_remaining }
-					value = kehillah_giving_rep_full
-				}
-				if = {
-					limit = { NOT = { kehillah_aid_is_expected_trigger = { NEED = scope:kehillah_aid_need } } }
-					add = kehillah_giving_rep_unasked
-				}
-				multiply = kehillah_aid_weight_value
-				if = {
-					limit = { kehillah_aid_expected_giver_trigger = no }
-					multiply = 2
-				}
-				# 2026-11-25: less than our share ("Send what we can") counts for less.
-				if = {
-					limit = {
-						scope:kehillah_aid_amount < scope:kehillah_aid_was_remaining
-						scope:kehillah_aid_amount < kehillah_aid_my_share_value
-					}
-					multiply = kehillah_aid_partial_rep_mult
-				}
-				# Hekdesh's Kuppah (charity fund), 2026-11-20.
-				if = {
-					limit = { domicile ?= { has_domicile_parameter = kehillah_has_kuppah } }
-					multiply = 1.25
-				}
-				# 2026-11-25: the Gabbai's Manage Tzedakah, when prosperous.
-				multiply = kehillah_tzedakah_gift_mult_value
-				round = yes
-			}
-		}
-		save_scope_value_as = { name = kehillah_aid_gift_greatness_amount value = kehillah_aid_gift_greatness_value }
-		save_scope_value_as = { name = kehillah_aid_full_greatness_amount value = kehillah_aid_full_greatness_value }
-		kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
-		if = {
-			limit = { scope:kehillah_aid_need.var:kehillah_aid_kind = flag:ransom }
-			custom_tooltip = kehillah_aid_gift_ransom_tt
-		}
-		else = { custom_tooltip = kehillah_aid_gift_relief_tt }
-		hidden_effect = {
-			scope:kehillah_aid_need = {
-				change_variable = { name = kehillah_aid_raised add = scope:kehillah_aid_amount }
-				add_to_variable_list = { name = kehillah_aid_givers target = scope:kehillah_aid_giver_seat }
-				if = {
-					limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_giver_seat } }
-					remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_giver_seat }
-				}
-				if = {
-					limit = { scope:kehillah_aid_amount > var:kehillah_aid_top_amount }
-					set_variable = { name = kehillah_aid_top_amount value = scope:kehillah_aid_amount }
-					set_variable = { name = kehillah_aid_top_giver value = scope:kehillah_aid_giver_seat }
-				}
-				# Relief goes straight to the needy community; a ransom is
-				# held until it is complete.
-				if = {
-					limit = { NOT = { var:kehillah_aid_kind = flag:ransom } }
-					kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
-				}
-			}
-		}
-		if = {
-			limit = { scope:kehillah_aid_amount >= scope:kehillah_aid_was_remaining }
-			kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_aid_full_greatness_amount }
-		}
-		else = {
-			kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_aid_gift_greatness_amount }
-		}
-		kehillah_giving_rep_change_effect = { AMOUNT = scope:kehillah_aid_rep }
-		# A struck quarter: every gift helps it endure.
-		if = {
-			limit = { scope:kehillah_aid_need.var:kehillah_aid_kind = flag:rebuild }
-			custom_tooltip = kehillah_aid_gift_rebuild_tt
-			hidden_effect = {
-				scope:kehillah_aid_need.var:kehillah_aid_for_title ?= {
-					if = {
-						limit = { scope:kehillah_aid_amount >= scope:kehillah_aid_was_remaining }
-						kehillah_crisis_recovery_progress_effect = { POINTS = kehillah_aid_rebuild_full_progress }
-					}
-					else = {
-						kehillah_crisis_recovery_progress_effect = { POINTS = kehillah_aid_rebuild_share_progress }
-					}
-				}
-			}
-		}
-		# Complete?
-		if = {
-			limit = { scope:kehillah_aid_amount >= scope:kehillah_aid_was_remaining }
-			if = {
-				limit = { scope:kehillah_aid_need.var:kehillah_aid_kind = flag:ransom }
-				custom_tooltip = kehillah_aid_completes_ransom_tt
-			}
-			else = { custom_tooltip = kehillah_aid_completes_relief_tt }
-			hidden_effect = { scope:kehillah_aid_need = { kehillah_aid_complete_effect = yes } }
-		}
-		debug_log = "kehillah_aid_give_effect: a community answered a need"
+		limit = { scope:kehillah_gift_sum > 0 }
+		kehillah_gift_from_chest_effect = yes
+		save_scope_value_as = { name = kehillah_aid_amount value = scope:kehillah_gift_sum }
+		hidden_effect = { kehillah_ap_answered_otherwise_effect = yes }
+		kehillah_aid_deliver_effect = yes
 	}
 }
 
-# Scope: a Kehillah leader expected to answer the need on $NEED$. He says
-# openly that his community cannot help: a smaller fall in its name than
-# silence, the needy remember it, and he is no longer expected.
+# Scope: an AI Kehillah leader. Its community's gift toward the need on $NEED$
+# (kehillah_aid_ai_gift_value).
+kehillah_aid_ai_give_effect = {
+	$NEED$ = { save_scope_as = kehillah_aid_need }
+	save_scope_value_as = { name = kehillah_gift_sum value = kehillah_aid_ai_gift_value }
+	save_scope_value_as = { name = kehillah_gift_from_chest value = kehillah_aid_ai_chest_value }
+	if = {
+		limit = { scope:kehillah_gift_sum > 0 }
+		if = {
+			limit = { scope:kehillah_gift_from_chest > 0 }
+			kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_gift_from_chest }
+		}
+		kehillah_collection_mark_effect = yes
+		save_scope_value_as = { name = kehillah_aid_amount value = scope:kehillah_gift_sum }
+		kehillah_aid_deliver_effect = yes
+	}
+}
+
+# Scope: the giver. scope:kehillah_aid_need; scope:kehillah_aid_amount, the gold
+# that reaches it; scope:kehillah_gift_sum, the gold that was given (already
+# paid). A gift can arrive as more or less than was sent (events/
+# kehillah_appeal_events.txt).
+kehillah_aid_deliver_effect = {
+	save_scope_as = kehillah_aid_giver
+	primary_title = { save_scope_as = kehillah_aid_giver_seat }
+	kehillah_aid_save_asker_effect = yes
+	save_scope_value_as = { name = kehillah_aid_was_remaining value = scope:kehillah_aid_need.kehillah_aid_remaining_value }
+	if = {
+		limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom }
+		custom_tooltip = kehillah_aid_gift_ransom_tt
+	}
+	else = { custom_tooltip = kehillah_aid_gift_relief_tt }
+	kehillah_gift_piety_effect = yes
+	scope:kehillah_aid_asker = {
+		if = {
+			limit = { NOT = { this = scope:kehillah_aid_giver } }
+			add_opinion = { target = scope:kehillah_aid_giver modifier = kehillah_aid_gave_opinion }
+		}
+	}
+	hidden_effect = {
+		scope:kehillah_aid_need = {
+			change_variable = { name = kehillah_aid_raised add = scope:kehillah_aid_amount }
+			add_to_variable_list = { name = kehillah_aid_givers target = scope:kehillah_aid_giver_seat }
+			if = {
+				limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_giver_seat } }
+				remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_giver_seat }
+			}
+			if = {
+				limit = { scope:kehillah_aid_amount > var:kehillah_aid_top_amount }
+				set_variable = { name = kehillah_aid_top_amount value = scope:kehillah_aid_amount }
+				set_variable = { name = kehillah_aid_top_giver value = scope:kehillah_aid_giver_seat }
+			}
+			# Relief goes straight to the needy community; a ransom is held
+			# until it is complete.
+			if = {
+				limit = { NOT = { var:kehillah_aid_kind = flag:ransom } }
+				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
+			}
+			# Whom we have helped: they answer us first.
+			if = {
+				limit = { exists = var:kehillah_aid_for_title }
+				var:kehillah_aid_for_title = { save_scope_as = kehillah_aid_helped_seat }
+			}
+			else_if = {
+				limit = { exists = var:kehillah_aid_home_title }
+				var:kehillah_aid_home_title = { save_scope_as = kehillah_aid_helped_seat }
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_aid_helped_seat
+				NOT = { scope:kehillah_aid_helped_seat = scope:kehillah_aid_giver_seat }
+			}
+			scope:kehillah_aid_giver_seat = {
+				if = {
+					limit = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_helped_seat } }
+					remove_list_variable = { name = kehillah_aid_we_helped target = scope:kehillah_aid_helped_seat }
+				}
+				add_to_variable_list = { name = kehillah_aid_we_helped target = scope:kehillah_aid_helped_seat years = 20 }
+			}
+		}
+	}
+	# A struck quarter: every gift helps it endure.
+	if = {
+		limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:rebuild }
+		custom_tooltip = kehillah_aid_gift_rebuild_tt
+		hidden_effect = {
+			scope:kehillah_aid_need.var:kehillah_aid_for_title ?= {
+				if = {
+					limit = { scope:kehillah_aid_amount >= scope:kehillah_aid_was_remaining }
+					kehillah_crisis_recovery_progress_effect = { POINTS = kehillah_aid_rebuild_full_progress }
+				}
+				else = {
+					kehillah_crisis_recovery_progress_effect = { POINTS = kehillah_aid_rebuild_share_progress }
+				}
+			}
+		}
+	}
+	# Complete?
+	if = {
+		limit = { scope:kehillah_aid_amount >= scope:kehillah_aid_was_remaining }
+		if = {
+			limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom }
+			custom_tooltip = kehillah_aid_completes_ransom_tt
+		}
+		else = { custom_tooltip = kehillah_aid_completes_relief_tt }
+		hidden_effect = { scope:kehillah_aid_need = { kehillah_aid_complete_effect = yes } }
+	}
+	debug_log = "kehillah_aid_deliver_effect: a community answered a need"
+}
+
+# Scope: a Kehillah leader who was asked to answer the need on $NEED$. He says
+# openly that his community cannot help: the one who asked remembers it, and
+# a generous or compassionate leader feels it. Nobody else counts it.
 kehillah_aid_refuse_effect = {
 	save_scope_as = kehillah_aid_refuser
 	primary_title = { save_scope_as = kehillah_aid_refuser_seat }
 	$NEED$ = { save_scope_as = kehillah_aid_need }
-	kehillah_giving_rep_change_effect = { AMOUNT = kehillah_giving_rep_refused_openly_value }
-	scope:kehillah_aid_need = {
+	kehillah_aid_save_asker_effect = yes
+	scope:kehillah_aid_asker = {
 		if = {
 			limit = { is_alive = yes }
 			add_opinion = { target = scope:kehillah_aid_refuser modifier = kehillah_aid_refused_opinion }
 		}
-		hidden_effect = {
+	}
+	stress_impact = {
+		generous = minor_stress_impact_gain
+		compassionate = minor_stress_impact_gain
+	}
+	hidden_effect = {
+		scope:kehillah_aid_need = {
 			if = {
 				limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_refuser_seat } }
 				remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_refuser_seat }
@@ -328,12 +350,15 @@ kehillah_aid_refuse_effect = {
 
 # ---------------------------------------------------------------------------
 # Scope: the needy character. The full sum is raised. The largest giver is
-# the need's patron: the needy remember him, his community gains Greatness,
-# and a redeemed captive with no Jewish household to return to may settle
+# the need's patron: the needy remember him and owe him a favor, and a redeemed captive with no Jewish household to return to may settle
 # with him (kehillah_mutual_aid.0003).
 kehillah_aid_complete_effect = {
 	save_scope_as = kehillah_aid_need
 	save_scope_value_as = { name = kehillah_aid_done_size value = var:kehillah_aid_size }
+	if = {
+		limit = { var:kehillah_aid_kind = flag:young }
+		save_scope_value_as = { name = kehillah_aid_was_young value = yes }
+	}
 	var:kehillah_aid_top_giver ?= {
 		save_scope_as = kehillah_aid_patron_seat
 		holder ?= { save_scope_as = kehillah_aid_patron }
@@ -450,22 +475,22 @@ kehillah_aid_complete_effect = {
 			limit = { is_ai = no }
 			trigger_event = { id = kehillah_mutual_aid.0004 days = 1 }
 		}
-	}
-	# The debt of gratitude: the needy community's future appeals reach the
-	# patron's community wherever it is, and its AI answers them far more
-	# readily.
-	if = {
-		limit = {
-			exists = scope:kehillah_aid_grateful_title
-			exists = scope:kehillah_aid_patron_seat
-			NOT = { scope:kehillah_aid_grateful_title = scope:kehillah_aid_patron_seat }
-		}
-		scope:kehillah_aid_grateful_title = {
-			set_variable = { name = kehillah_aid_grateful_to value = scope:kehillah_aid_patron_seat years = kehillah_aid_gratitude_years }
+		# A young community that was carried through holds to whoever did most: its
+		# head is his friend, and it brings him its questions.
+		if = {
+			limit = {
+				scope:kehillah_aid_was_young ?= yes
+				exists = scope:kehillah_aid_patron
+				exists = scope:kehillah_aid_done_title
+			}
+			scope:kehillah_aid_done_title = { kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_aid_patron_seat GAIN = kehillah_aid_young_tie } }
+			if = {
+				limit = { can_set_relation_friend_trigger = { CHARACTER = scope:kehillah_aid_patron } }
+				set_relation_friend = { reason = kehillah_friend_first_years target = scope:kehillah_aid_patron }
+			}
 		}
 	}
 	scope:kehillah_aid_patron ?= {
-		kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = kehillah_aid_patron_greatness }
 		add_prestige = medium_prestige_gain
 		if = {
 			limit = {
@@ -522,9 +547,8 @@ kehillah_aid_tell_givers_effect = {
 # ---------------------------------------------------------------------------
 # Scope: the needy character. The need lapsed unmet. Unless $EXCUSED$ (the
 # need ended by no one's fault: a captive freed some other way, a needy
-# leader dead), every community that was expected and never answered
-# loses reputation and some Greatness, the needy hold it against its
-# leader, and its player is told with kehillah_aid_$MSG$_t/_d ("refused":
+# leader dead), the needy hold it against every community that was asked and
+# never answered, and its player is told with kehillah_aid_$MSG$_t/_d ("refused":
 # the appeal closed; "died": the captive died awaiting redemption). A
 # ransom already collected goes to the captive.
 kehillah_aid_lapse_effect = {
@@ -538,9 +562,6 @@ kehillah_aid_lapse_effect = {
 			variable = kehillah_aid_expected
 			holder ?= {
 				save_temporary_scope_as = kehillah_aid_silent
-				kehillah_giving_rep_change_effect = { AMOUNT = kehillah_giving_rep_refused_value }
-				save_temporary_scope_value_as = { name = kehillah_aid_silent_greatness value = kehillah_aid_refused_greatness_value }
-				kehillah_change_pillar_effect = { PILLAR = greatness AMOUNT = scope:kehillah_aid_silent_greatness }
 				if = {
 					limit = {
 						scope:kehillah_aid_need = { is_alive = yes }
@@ -559,6 +580,7 @@ kehillah_aid_lapse_effect = {
 				}
 			}
 		}
+		if = { limit = { is_alive = yes } debug_log = "kehillah_aid_lapse_effect: raised [THIS.Char.MakeScope.Var('kehillah_aid_raised').GetValue|0] of [THIS.Char.MakeScope.Var('kehillah_aid_size').GetValue|0] ([THIS.Char.MakeScope.Var('kehillah_aid_kind').GetFlagName])" }
 		debug_log = "kehillah_aid_lapse_effect: a need lapsed unmet; the communities that ignored it are blamed"
 	}
 	if = {
@@ -576,21 +598,18 @@ kehillah_aid_lapse_effect = {
 kehillah_aid_clear_need_variables_effect = {
 	if = { limit = { has_variable = kehillah_aid_kind } remove_variable = kehillah_aid_kind }
 	if = { limit = { has_variable = kehillah_aid_open } remove_variable = kehillah_aid_open }
-	if = { limit = { has_variable = kehillah_aid_reminder_wait } remove_variable = kehillah_aid_reminder_wait }
+	if = { limit = { has_variable = kehillah_aid_fresh } remove_variable = kehillah_aid_fresh }
 	if = { limit = { has_variable = kehillah_aid_size } remove_variable = kehillah_aid_size }
 	if = { limit = { has_variable = kehillah_aid_raised } remove_variable = kehillah_aid_raised }
 	if = { limit = { has_variable = kehillah_aid_for_title } remove_variable = kehillah_aid_for_title }
 	if = { limit = { has_variable = kehillah_aid_home_title } remove_variable = kehillah_aid_home_title }
 	if = { limit = { has_variable = kehillah_aid_wide } remove_variable = kehillah_aid_wide }
 	if = { limit = { has_variable = kehillah_aid_envoy_bonus } remove_variable = kehillah_aid_envoy_bonus }
-	if = { limit = { has_variable = kehillah_aid_expected_count } remove_variable = kehillah_aid_expected_count }
-	if = { limit = { has_variable = kehillah_aid_expected_weight } remove_variable = kehillah_aid_expected_weight }
 	if = { limit = { has_variable = kehillah_aid_top_giver } remove_variable = kehillah_aid_top_giver }
 	if = { limit = { has_variable = kehillah_aid_top_amount } remove_variable = kehillah_aid_top_amount }
 	clear_variable_list = kehillah_aid_expected
 	clear_variable_list = kehillah_aid_givers
 	clear_variable_list = kehillah_aid_refusers
-	clear_variable_list = kehillah_aid_reminded
 }
 
 # Scope: the needy character. Clears the need.
@@ -623,12 +642,6 @@ kehillah_aid_yearly_sweep_effect = {
 		else = {
 			kehillah_aid_lapse_effect = { EXCUSED = no MSG = refused }
 		}
-	}
-	# Reputation fades toward zero.
-	every_in_global_list = {
-		variable = kehillah_registered_communities
-		limit = { has_variable = kehillah_giving_reputation }
-		change_variable = { name = kehillah_giving_reputation multiply = kehillah_giving_rep_decay }
 	}
 }
 
@@ -671,8 +684,25 @@ kehillah_aid_quarterly_effect = {
 				}
 			}
 		}
-		# 2. An AI community answers the needs it is expected to answer.
-		#    Reciprocity: a generous community's need is answered sooner.
+		# 2. A young AI community that cannot feed itself writes to the others.
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { has_variable = kehillah_aid_kind }
+				primary_title = {
+					kehillah_young_community_trigger = yes
+					NOT = { has_variable = kehillah_aid_relief_cooldown }
+				}
+				kehillah_aid_expected_giver_trigger = no
+			}
+			random = {
+				chance = 25
+				primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
+				kehillah_aid_open_need_effect = { KIND = young SIZE = kehillah_aid_relief_size WIDE = no }
+			}
+		}
+		# 3. An AI community answers the needs it was asked to answer: sooner for
+		#    someone its leader likes, and soonest for one who once gave to it.
 		if = {
 			limit = { is_ai = yes }
 			every_in_global_list = {
@@ -685,19 +715,24 @@ kehillah_aid_quarterly_effect = {
 					is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_seat }
 					scope:kehillah_aid_leader = {
 						kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_need }
-						kehillah_communal_funds_value >= kehillah_aid_my_share_value
+						kehillah_aid_ai_can_give_trigger = yes
 					}
 				}
 				save_temporary_scope_as = kehillah_aid_need
+				save_temporary_scope_as = kehillah_aid_asker
+				if = {
+					limit = { exists = var:kehillah_aid_home_title.holder }
+					var:kehillah_aid_home_title.holder = { save_temporary_scope_as = kehillah_aid_asker }
+				}
 				random = {
 					chance = 30
 					modifier = { add = 20 scope:kehillah_aid_leader = { has_trait = generous } }
 					modifier = { add = 15 scope:kehillah_aid_leader = { has_trait = compassionate } }
 					modifier = { add = -25 scope:kehillah_aid_leader = { has_trait = greedy } }
 					modifier = { add = 15 var:kehillah_aid_kind = flag:ransom }
-					modifier = { add = 10 scope:kehillah_aid_leader = { kehillah_aid_weight_value >= 2 } }
-					modifier = { add = 10 scope:kehillah_aid_leader = { kehillah_aid_weight_value >= 3 } }
-					modifier = { add = kehillah_aid_reciprocity_value }
+					modifier = { add = 10 scope:kehillah_aid_leader = { kehillah_gift_shares_value >= 2 } }
+					modifier = { add = 10 scope:kehillah_aid_leader = { kehillah_gift_shares_value >= 3 } }
+					modifier = { add = scope:kehillah_aid_leader.kehillah_aid_opinion_chance_value }
 					modifier = {
 						add = 40
 						scope:kehillah_aid_seat = { kehillah_aid_grateful_to_need_trigger = { NEED = scope:kehillah_aid_need } }
@@ -762,39 +797,37 @@ kehillah_aid_quarterly_effect = {
 						kehillah_has_open_aid_need_trigger = yes
 						scope:kehillah_aid_leader = {
 							kehillah_can_answer_aid_need_trigger = { NEED = scope:kehillah_aid_ai_need }
-							kehillah_communal_funds_value >= kehillah_aid_my_share_value
+							kehillah_aid_ai_can_give_trigger = yes
 						}
 					}
 					scope:kehillah_aid_leader = {
-						kehillah_aid_give_effect = { NEED = scope:kehillah_aid_ai_need AMOUNT = kehillah_aid_my_share_value }
+						kehillah_aid_ai_give_effect = { NEED = scope:kehillah_aid_ai_need }
 					}
 				}
 			}
 		}
-		# 3. A player is reminded once of each appeal still unanswered.
-		else = {
-			every_in_global_list = {
-				variable = kehillah_aid_needs
-				limit = {
-					is_alive = yes
-					is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_seat }
-					NOT = { has_variable = kehillah_aid_reminder_wait }
-					NOT = { is_target_in_variable_list = { name = kehillah_aid_reminded target = scope:kehillah_aid_seat } }
-				}
-				save_temporary_scope_as = kehillah_aid_need
-				add_to_variable_list = { name = kehillah_aid_reminded target = scope:kehillah_aid_seat }
-				scope:kehillah_aid_leader = {
-					send_interface_message = {
-						type = msg_kehillah_news_money_bad
-						title = kehillah_aid_reminder_t
-						desc = kehillah_aid_reminder_d
-						left_icon = scope:kehillah_aid_need
+		# 4. A player whose map holds no appeal may hear of one he has not answered.
+		else_if = {
+			limit = {
+				kehillah_aid_expected_giver_trigger = yes
+				NOT = { any_character_task_contract = { has_task_contract_type = kehillah_appeal_contract } }
+			}
+			random = {
+				chance = 40
+				random_in_global_list = {
+					variable = kehillah_aid_needs
+					limit = {
+						is_alive = yes
+						has_variable = kehillah_aid_fresh
+						save_temporary_scope_as = kehillah_ap_candidate
+						scope:kehillah_aid_leader = { kehillah_ap_may_post_trigger = { NEED = scope:kehillah_ap_candidate LEADER = scope:kehillah_aid_leader } }
 					}
+					save_scope_as = kehillah_aid_need
+					add_to_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_seat }
+					scope:kehillah_aid_leader = { kehillah_ap_post_effect = yes }
 				}
 			}
 		}
-		# 4. The reputation shows on the leader.
-		kehillah_giving_rep_apply_effect = yes
 	}
 }
 
@@ -861,76 +894,6 @@ kehillah_aid_crisis_need_effect = {
 }
 
 # ---------------------------------------------------------------------------
-# Scope: a Kehillah leader. Changes his community's reputation for giving by
-# $AMOUNT$, within both bounds, and shows the size of the change.
-kehillah_giving_rep_change_effect = {
-	save_temporary_scope_value_as = { name = kehillah_rep_delta value = $AMOUNT$ }
-	if = {
-		limit = { scope:kehillah_rep_delta >= 9 }
-		custom_tooltip = kehillah_giving_rep_up_major_tt
-	}
-	else_if = {
-		limit = { scope:kehillah_rep_delta >= 5 }
-		custom_tooltip = kehillah_giving_rep_up_moderate_tt
-	}
-	else_if = {
-		limit = { scope:kehillah_rep_delta > 0 }
-		custom_tooltip = kehillah_giving_rep_up_minor_tt
-	}
-	else_if = {
-		limit = { scope:kehillah_rep_delta <= -9 }
-		custom_tooltip = kehillah_giving_rep_down_major_tt
-	}
-	else_if = {
-		limit = { scope:kehillah_rep_delta <= -5 }
-		custom_tooltip = kehillah_giving_rep_down_moderate_tt
-	}
-	else_if = {
-		limit = { scope:kehillah_rep_delta < 0 }
-		custom_tooltip = kehillah_giving_rep_down_minor_tt
-	}
-	hidden_effect = {
-		primary_title ?= {
-			if = {
-				limit = { NOT = { has_variable = kehillah_giving_reputation } }
-				set_variable = { name = kehillah_giving_reputation value = 0 }
-			}
-			change_variable = { name = kehillah_giving_reputation add = scope:kehillah_rep_delta }
-			clamp_variable = { name = kehillah_giving_reputation min = -100 max = 100 }
-		}
-		kehillah_giving_rep_apply_effect = yes
-	}
-}
-
-# Scope: a Kehillah leader. Exactly one reputation modifier, or none.
-kehillah_giving_rep_apply_effect = {
-	if = { limit = { has_character_modifier = kehillah_giving_renowned_modifier } remove_character_modifier = kehillah_giving_renowned_modifier }
-	if = { limit = { has_character_modifier = kehillah_giving_generous_modifier } remove_character_modifier = kehillah_giving_generous_modifier }
-	if = { limit = { has_character_modifier = kehillah_giving_stingy_modifier } remove_character_modifier = kehillah_giving_stingy_modifier }
-	if = { limit = { has_character_modifier = kehillah_giving_disgraced_modifier } remove_character_modifier = kehillah_giving_disgraced_modifier }
-	primary_title ?= { save_temporary_scope_as = kehillah_rep_seat }
-	if = {
-		limit = { exists = scope:kehillah_rep_seat.var:kehillah_giving_reputation }
-		if = {
-			limit = { scope:kehillah_rep_seat.var:kehillah_giving_reputation >= kehillah_giving_rep_renowned }
-			add_character_modifier = kehillah_giving_renowned_modifier
-		}
-		else_if = {
-			limit = { scope:kehillah_rep_seat.var:kehillah_giving_reputation >= kehillah_giving_rep_generous }
-			add_character_modifier = kehillah_giving_generous_modifier
-		}
-		else_if = {
-			limit = { scope:kehillah_rep_seat.var:kehillah_giving_reputation <= kehillah_giving_rep_disgraced }
-			add_character_modifier = kehillah_giving_disgraced_modifier
-		}
-		else_if = {
-			limit = { scope:kehillah_rep_seat.var:kehillah_giving_reputation <= kehillah_giving_rep_stingy }
-			add_character_modifier = kehillah_giving_stingy_modifier
-		}
-	}
-}
-
-# ---------------------------------------------------------------------------
 # Scope: the prisoner (vanilla on_imprison; scope:imprisoner saved).
 kehillah_aid_on_imprison_effect = {
 	if = {
@@ -940,7 +903,7 @@ kehillah_aid_on_imprison_effect = {
 			name = kehillah_aid_ransom_size
 			value = {
 				value = ransom_cost_value
-				min = kehillah_aid_min_share
+				min = 10
 				round = yes
 			}
 		}
@@ -983,11 +946,181 @@ kehillah_aid_on_death_effect = {
 # (kehillah_refugees_take_in_effect): the neighbours are asked to help house
 # them.
 kehillah_aid_refugees_taken_in_effect = {
-	kehillah_giving_rep_change_effect = { AMOUNT = kehillah_giving_rep_take_in }
 	hidden_effect = {
 		if = {
 			limit = { NOT = { has_variable = kehillah_aid_kind } }
 			kehillah_aid_open_need_effect = { KIND = refugees SIZE = kehillah_aid_refugee_size WIDE = no }
 		}
+	}
+}
+
+# =====================================================================
+# APPEALS ON THE MAP (contracts stage 1b). kehillah_appeal_contract carries
+# kehillah_ct_need (the needy character), kehillah_ct_why (the need's kind),
+# kehillah_ct_open (a year) and, once taken up, kehillah_ct_sum (what we have
+# gathered). It is no work for a lord: it takes none of the board's places and
+# asks for no free hands. The chain is events/kehillah_appeal_events.txt.
+# =====================================================================
+
+# Scope: the player leader; scope:kehillah_aid_need saved.
+kehillah_ap_post_effect = {
+	kehillah_aid_save_asker_effect = yes
+	scope:kehillah_aid_need.location = { save_scope_as = kehillah_ap_where }
+	create_task_contract = {
+		task_contract_type = kehillah_appeal_contract
+		task_contract_tier = kehillah_ap_tier_value
+		location = scope:kehillah_aid_need.location
+		task_contract_employer = scope:kehillah_aid_asker
+		save_scope_as = kehillah_ct
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_ct_open value = yes years = 1 }
+			set_variable = { name = kehillah_ct_need value = scope:kehillah_aid_need }
+			set_variable = { name = kehillah_ct_why value = scope:kehillah_aid_need.var:kehillah_aid_kind }
+			set_variable = { name = kehillah_ct_asked value = scope:kehillah_aid_need.var:kehillah_aid_size }
+		}
+		send_interface_message = {
+			type = msg_kehillah_appeal
+			title = kehillah_ap_message_title
+			desc = kehillah_ap_message_desc
+			left_icon = scope:kehillah_aid_asker
+		}
+	}
+	debug_log = "kehillah_ap_post_effect: an appeal stands on the map"
+}
+
+# Scope: the contract, taken up. The letter is read at once.
+kehillah_ap_begin_effect = {
+	save_scope_as = kehillah_ct
+	set_variable = { name = kehillah_ct_taken value = yes }
+	set_variable = { name = kehillah_ct_sum value = 0 }
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	var:kehillah_ct_need = { save_scope_as = kehillah_aid_need }
+	task_contract_taker = {
+		hidden_effect = { trigger_event = kehillah_appeal.0001 }
+	}
+}
+
+# Scope: the contract, ended without a gift. Left a year without an answer, the
+# one who asked holds it against us. Answered by others meanwhile, what we had
+# gathered goes back to the chest.
+kehillah_ap_ended_effect = {
+	save_scope_as = kehillah_ct
+	set_variable = kehillah_ct_over
+	task_contract_employer ?= { save_scope_as = kehillah_aid_asker }
+	var:kehillah_ct_need ?= { save_scope_as = kehillah_aid_need }
+	if = {
+		limit = { NOT = { has_variable = kehillah_ct_taken } }
+		if = {
+			limit = {
+				NOT = { has_variable = kehillah_ct_open }
+				exists = task_contract_taker
+				scope:kehillah_aid_asker ?= { is_alive = yes }
+				scope:kehillah_aid_need ?= { is_alive = yes kehillah_has_open_aid_need_trigger = yes }
+			}
+			task_contract_taker = {
+				primary_title = { save_scope_as = kehillah_aid_refuser_seat }
+				scope:kehillah_aid_need = {
+					if = {
+						limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_refuser_seat } }
+						remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_refuser_seat }
+					}
+					add_to_variable_list = { name = kehillah_aid_refusers target = scope:kehillah_aid_refuser_seat }
+				}
+				send_interface_message = {
+					type = msg_kehillah_contract_lapsed
+					title = kehillah_ap_lapsed_title
+					desc = kehillah_ap_lapsed_desc
+					left_icon = scope:kehillah_aid_asker
+					reverse_add_opinion = {
+						target = scope:kehillah_aid_asker
+						modifier = kehillah_aid_silent_opinion
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			exists = task_contract_taker
+			var:kehillah_ct_sum ?= { this > 0 }
+		}
+		save_scope_value_as = { name = kehillah_gift_sum value = var:kehillah_ct_sum }
+		task_contract_taker = {
+			send_interface_message = {
+				type = msg_kehillah_news_money
+				title = kehillah_ap_too_late_title
+				desc = kehillah_ap_too_late_desc
+				left_icon = scope:kehillah_aid_asker
+				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_gift_sum }
+			}
+		}
+	}
+}
+# Scope: the leader. The need was met, or ended, before our gold went.
+kehillah_ap_chain_broken_effect = {
+	if = {
+		limit = {
+			exists = scope:kehillah_ct
+			scope:kehillah_ct = { NOT = { has_variable = kehillah_ct_over } }
+		}
+		scope:kehillah_ct = { invalidate_contract = yes }
+	}
+}
+
+# Scope: the leader, in .0001. What we send, by $HOW$ (chest or collection): it
+# leaves now and waits on the contract until it goes.
+kehillah_ap_gather_effect = {
+	kehillah_gift_$HOW$_effect = yes
+	save_scope_value_as = { name = kehillah_gift_will_give value = kehillah_gift_piety_value }
+	custom_tooltip = kehillah_ap_will_give_tt
+	hidden_effect = {
+		scope:kehillah_ct = { set_variable = { name = kehillah_ct_sum value = scope:kehillah_gift_sum } }
+		primary_title = { save_scope_as = kehillah_aid_giver_seat }
+		scope:kehillah_aid_need = {
+			if = {
+				limit = { is_target_in_variable_list = { name = kehillah_aid_expected target = scope:kehillah_aid_giver_seat } }
+				remove_list_variable = { name = kehillah_aid_expected target = scope:kehillah_aid_giver_seat }
+			}
+		}
+	}
+}
+# Scope: the leader. The gift goes. $REACH$: how much of it does them good, 1 for
+# all of it.
+kehillah_ap_send_effect = {
+	save_scope_value_as = { name = kehillah_gift_sum value = scope:kehillah_ct.var:kehillah_ct_sum }
+	save_scope_value_as = {
+		name = kehillah_aid_amount
+		value = {
+			value = scope:kehillah_gift_sum
+			multiply = $REACH$
+			round = yes
+		}
+	}
+	kehillah_aid_deliver_effect = yes
+	hidden_effect = {
+		scope:kehillah_ct = {
+			set_variable = kehillah_ct_over
+			set_variable = { name = kehillah_ct_sum value = 0 }
+			complete_task_contract = kehillah_ap_given
+		}
+	}
+}
+# Scope: the leader. We tell them no.
+kehillah_ap_refuse_effect = {
+	kehillah_aid_refuse_effect = { NEED = scope:kehillah_aid_need }
+	hidden_effect = { scope:kehillah_ct = { invalidate_contract = yes } }
+}
+# Scope: a leader who gave to scope:kehillah_aid_need in another way (Send Aid):
+# its pin, if he has not taken it up, comes off the map without blame.
+kehillah_ap_answered_otherwise_effect = {
+	random_character_task_contract = {
+		limit = {
+			kehillah_ap_open_offer_trigger = yes
+			var:kehillah_ct_need ?= scope:kehillah_aid_need
+		}
+		invalidate_contract = yes
 	}
 }

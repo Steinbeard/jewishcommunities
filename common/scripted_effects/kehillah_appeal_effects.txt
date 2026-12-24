@@ -1,0 +1,478 @@
+﻿# =====================================================================
+# APPEALS: what the events in events/kehillah_appeal_events.txt do. Scope is the
+# leader unless it says otherwise; scope:kehillah_ct (the contract),
+# kehillah_ct_lord (who asked) and kehillah_aid_need are saved in the chain.
+# Posting, gathering and sending: kehillah_mutual_aid_effects.txt.
+# =====================================================================
+
+# A roll by $WHO$. $KEY$.win and $KEY$.lose are its two texts, $WIN$ and $LOSE$
+# the effects.
+kehillah_ap_test_effect = {
+	$WHO$ = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ap_difficulty
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = $KEY$.win
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$WIN$ = yes
+					}
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = $KEY$.lose
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$LOSE$ = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# --- Who is in the room.
+# The Gabbai; without one, whoever at home reckons best.
+kehillah_ap_save_gabbai_effect = {
+	if = {
+		limit = { cp:councillor_steward ?= { is_alive = yes is_imprisoned = no is_travelling = no } }
+		cp:councillor_steward = { save_scope_as = kehillah_ap_gabbai }
+	}
+	else_if = {
+		limit = { any_courtier = { kehillah_ct_errand_trigger = yes } }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = stewardship
+			save_scope_as = kehillah_ap_gabbai
+		}
+	}
+	else = { save_scope_as = kehillah_ap_gabbai }
+}
+# The town a community lives in (a province: its people say Speyer, not
+# Kehillah of Speyer). $SEAT$ is its title.
+kehillah_ap_save_town_effect = {
+	$SEAT$ ?= {
+		if = {
+			limit = { exists = holder.domicile.domicile_location }
+			holder.domicile.domicile_location = { save_scope_as = $AS$ }
+		}
+		else_if = {
+			limit = { exists = title_province }
+			title_province = { save_scope_as = $AS$ }
+		}
+	}
+}
+kehillah_ap_save_people_effect = {
+	kehillah_ap_save_gabbai_effect = yes
+	scope:kehillah_aid_need = {
+		if = {
+			limit = { exists = var:kehillah_aid_for_title }
+			var:kehillah_aid_for_title = { save_scope_as = kehillah_ap_place }
+		}
+		else_if = {
+			limit = { exists = var:kehillah_aid_home_title }
+			var:kehillah_aid_home_title = { save_scope_as = kehillah_ap_place }
+		}
+		imprisoner ?= { save_scope_as = kehillah_ap_captor }
+	}
+	kehillah_ap_save_town_effect = { SEAT = scope:kehillah_ap_place AS = kehillah_ap_town }
+	# Who carries it: the best talker, and the best reckoner but the Gabbai.
+	if = {
+		limit = { cp:councillor_chancellor ?= { kehillah_ct_errand_trigger = yes } }
+		cp:councillor_chancellor = { save_scope_as = kehillah_ap_talker }
+	}
+	else = {
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = diplomacy
+			save_scope_as = kehillah_ap_talker
+		}
+	}
+	ordered_courtier = {
+		limit = {
+			kehillah_ct_errand_trigger = yes
+			NOT = { this = scope:kehillah_ap_gabbai }
+		}
+		order_by = stewardship
+		save_scope_as = kehillah_ap_man
+	}
+	# The one who writes behind his back.
+	if = {
+		limit = { scope:kehillah_ct_lord = { government_has_flag = government_is_kehillah } }
+		scope:kehillah_ct_lord = {
+			ordered_courtier = {
+				limit = { kehillah_ct_errand_trigger = yes }
+				order_by = {
+					value = 0
+					subtract = "opinion(scope:kehillah_ct_lord)"
+				}
+				save_scope_as = kehillah_ap_other
+			}
+		}
+		# The one who would come to us: a refugee they sheltered, or somebody there
+		# without a post.
+		if = {
+			limit = { NOT = { scope:kehillah_ap_mover ?= { is_alive = yes } } }
+			scope:kehillah_ct_lord = {
+				save_scope_as = kh_leave_leader
+				random_courtier = {
+					limit = { kehillah_ap_mover_trigger = yes }
+					weight = {
+						base = 1
+						modifier = { add = 20 has_variable = kehillah_sheltered_refugee }
+					}
+					save_scope_as = kehillah_ap_mover
+				}
+			}
+		}
+	}
+	# Our own who has nothing to do, and can read.
+	save_scope_as = kh_leave_leader
+	if = {
+		limit = { NOT = { scope:kehillah_ap_idle ?= { is_alive = yes } } }
+		random_courtier = {
+			limit = {
+				kehillah_leave_candidate_trigger = yes
+				learning >= 7
+				NOT = { has_character_flag = kehillah_recent_arrival }
+			}
+			weight = { base = 1 modifier = { add = learning always = yes } }
+			save_scope_as = kehillah_ap_idle
+		}
+	}
+	kehillah_ap_find_third_effect = { FROM = scope:kehillah_ct_lord }
+}
+# A third community, near $FROM$ (a character), with work for one more.
+kehillah_ap_find_third_effect = {
+	if = {
+		limit = { $FROM$ ?= { exists = location } }
+		$FROM$.location = { save_scope_as = kh_here_location }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				NOT = { this = root.primary_title }
+				kehillah_household_destination_open_trigger = yes
+				holder = {
+					NOT = { this = $FROM$ }
+					kehillah_household_can_take_newcomers_trigger = yes
+				}
+				exists = holder.domicile.domicile_location
+				holder.domicile.domicile_location = {
+					squared_distance = { target = scope:kh_here_location value <= squared_distance_large }
+				}
+			}
+			weight = {
+				base = 1
+				modifier = { add = kehillah_household_distance_weight_value }
+			}
+			save_scope_as = kehillah_ap_third_seat
+		}
+		kehillah_ap_save_town_effect = { SEAT = scope:kehillah_ap_third_seat AS = kehillah_ap_third_town }
+	}
+}
+
+# --- Before the gold goes, news comes. By the kind of need, and by who asks.
+kehillah_ap_next_effect = {
+	if = {
+		limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom }
+		if = {
+			limit = { scope:kehillah_aid_need.imprisoner ?= { is_alive = yes } }
+			trigger_event = { id = kehillah_appeal.0010 days = { 15 35 } }
+		}
+		else = { trigger_event = { id = kehillah_appeal.0002 days = { 15 35 } } }
+	}
+	else_if = {
+		limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:young }
+		trigger_event = { id = kehillah_appeal.0040 days = { 15 35 } }
+	}
+	else_if = {
+		limit = {
+			NOT = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:relief }
+			exists = scope:kehillah_ap_mover
+		}
+		trigger_event = { id = kehillah_appeal.0030 days = { 15 35 } }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:relief
+			exists = scope:kehillah_ap_other
+			scope:kehillah_ct_lord = {
+				OR = {
+					has_trait = greedy
+					has_trait = deceitful
+					has_trait = arbitrary
+				}
+			}
+		}
+		trigger_event = { id = kehillah_appeal.0020 days = { 15 35 } }
+	}
+	else_if = {
+		limit = { exists = scope:kehillah_ap_man }
+		trigger_event = { id = kehillah_appeal.0021 days = { 15 35 } }
+	}
+	else = { trigger_event = { id = kehillah_appeal.0002 days = { 15 35 } } }
+}
+
+# --- A captive's price. The need itself grows or shrinks by a third of our gift.
+kehillah_ap_old_price_effect = { kehillah_ap_send_effect = { REACH = 1 } }
+kehillah_ap_price_falls_effect = {
+	custom_tooltip = kehillah_ap_price_falls_tt
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_ap_third value = kehillah_ap_third_value }
+		scope:kehillah_aid_need = { change_variable = { name = kehillah_aid_size subtract = scope:kehillah_ap_third } }
+	}
+	kehillah_ap_send_effect = { REACH = 1 }
+}
+kehillah_ap_dungeon_effect = {
+	custom_tooltip = kehillah_ap_dungeon_tt
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_ap_third value = kehillah_ap_third_value }
+		scope:kehillah_aid_need = {
+			change_variable = { name = kehillah_aid_size add = scope:kehillah_ap_third }
+			change_prison_type = dungeon
+		}
+	}
+	kehillah_ap_send_effect = { REACH = 1 }
+}
+
+# --- Poverty.
+kehillah_ap_accounts_effect = {
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = respect_opinion opinion = 10 } }
+	kehillah_ap_send_effect = { REACH = 1 }
+}
+kehillah_ap_insulted_effect = {
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = insulted_opinion opinion = -20 } }
+	custom_tooltip = kehillah_ap_half_lost_tt
+	kehillah_ap_send_effect = { REACH = 0.5 }
+}
+kehillah_ap_flour_effect = {
+	custom_tooltip = kehillah_ap_flour_tt
+	kehillah_ap_send_effect = { REACH = 1.5 }
+}
+kehillah_ap_wet_flour_effect = {
+	custom_tooltip = kehillah_ap_wet_flour_tt
+	kehillah_ap_send_effect = { REACH = 0.75 }
+}
+
+# --- People who move. $WHO$, with a spouse and young children of the same court,
+# joins the court of $TO$ (a leader).
+kehillah_ap_move_family_effect = {
+	$WHO$ = {
+		save_scope_as = kehillah_ap_moving
+		add_to_list = kehillah_ap_movers
+		employer ?= {
+			save_scope_as = kehillah_ap_moved_from
+			every_courtier = {
+				limit = {
+					OR = {
+						is_spouse_of = scope:kehillah_ap_moving
+						AND = {
+							is_adult = no
+							any_parent = { this = scope:kehillah_ap_moving }
+						}
+					}
+					is_councillor = no
+					has_any_court_position = no
+				}
+				add_to_list = kehillah_ap_movers
+			}
+		}
+	}
+	every_in_list = {
+		list = kehillah_ap_movers
+		save_scope_as = kehillah_ap_joiner
+		add_character_flag = kehillah_household_migrating
+		$TO$ = { add_courtier = scope:kehillah_ap_joiner }
+		remove_character_flag = kehillah_household_migrating
+		add_character_flag = { flag = kehillah_recent_arrival years = 1 }
+	}
+	$TO$ = { kehillah_household_refresh_effect = yes }
+	scope:kehillah_ap_moved_from ?= {
+		if = {
+			limit = { government_has_flag = government_is_kehillah }
+			kehillah_household_refresh_effect = yes
+		}
+	}
+}
+kehillah_ap_mover_comes_effect = {
+	custom_tooltip = kehillah_ap_mover_comes_tt
+	scope:kehillah_ap_mover = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+	hidden_effect = { kehillah_ap_move_family_effect = { WHO = scope:kehillah_ap_mover TO = root } }
+}
+kehillah_ap_mover_goes_on_effect = {
+	custom_tooltip = kehillah_ap_mover_goes_on_tt
+	scope:kehillah_ap_mover = { add_opinion = { target = root modifier = grateful_opinion opinion = 20 } }
+	hidden_effect = { kehillah_ap_move_family_effect = { WHO = scope:kehillah_ap_mover TO = scope:kehillah_ap_third_seat.holder } }
+}
+
+# --- A young community.
+# They hold to us: more of their questions come here.
+kehillah_ap_tie_effect = {
+	custom_tooltip = kehillah_ap_tie_tt
+	hidden_effect = {
+		primary_title = { save_scope_as = kehillah_ap_our_seat }
+		scope:kehillah_ap_place ?= { kehillah_sheelah_tie_strengthen_effect = { FOLLOWED = scope:kehillah_ap_our_seat GAIN = kehillah_aid_young_tie } }
+	}
+}
+kehillah_ap_idle_goes_effect = {
+	custom_tooltip = kehillah_ap_idle_goes_tt
+	hidden_effect = { kehillah_ap_move_family_effect = { WHO = scope:kehillah_ap_idle TO = scope:kehillah_ct_lord } }
+	kehillah_ap_tie_effect = yes
+	kehillah_ap_send_effect = { REACH = 1 }
+}
+kehillah_ap_idle_stays_effect = {
+	scope:kehillah_ap_idle = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	kehillah_ap_send_effect = { REACH = 1 }
+}
+
+# =====================================================================
+# At the door
+# =====================================================================
+# Someone on the road not far from us, or somebody new. Whoever it is stands on
+# the list of wanderers: if he does not stay with us he looks elsewhere.
+kehillah_door_find_guest_effect = {
+	save_scope_as = kehillah_door_host
+	domicile.domicile_location = { save_scope_as = kh_here_location }
+	random_in_global_list = {
+		variable = kehillah_wanderers
+		limit = {
+			kehillah_wanderer_active_trigger = yes
+			is_adult = yes
+			is_imprisoned = no
+			is_travelling = no
+			exists = location
+			NOT = { var:kehillah_wanderer_from ?= scope:kehillah_door_host.primary_title }
+			location = { squared_distance = { target = scope:kh_here_location value <= squared_distance_medium } }
+		}
+		save_scope_as = kehillah_door_guest
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_door_guest } }
+		kehillah_save_courtier_culture_effect = { LEADER = root }
+		random_list = {
+			40 = { kehillah_door_new_guest_effect = { TRAIT = education_stewardship_1 LEARNING = 6 STEWARDSHIP = 7 } }
+			20 = { kehillah_door_new_guest_effect = { TRAIT = education_learning_3 LEARNING = 14 STEWARDSHIP = 5 } }
+			20 = { kehillah_door_new_guest_effect = { TRAIT = education_stewardship_3 LEARNING = 7 STEWARDSHIP = 14 } }
+			20 = {
+				kehillah_door_new_guest_effect = { TRAIT = education_learning_2 LEARNING = 10 STEWARDSHIP = 6 }
+				scope:kehillah_door_guest = { add_trait = lifestyle_physician }
+			}
+		}
+	}
+	kehillah_ap_save_town_effect = { SEAT = scope:kehillah_door_guest.var:kehillah_wanderer_from AS = kehillah_door_from_town }
+}
+kehillah_door_new_guest_effect = {
+	create_character = {
+		dynasty = generate
+		age = { 22 55 }
+		gender_female_chance = 25
+		faith = root.faith
+		culture = scope:kehillah_courtier_culture
+		random_traits = yes
+		trait = $TRAIT$
+		learning = $LEARNING$
+		stewardship = $STEWARDSHIP$
+		location = root.domicile.domicile_location
+		save_scope_as = kehillah_door_guest
+	}
+	scope:kehillah_door_guest = {
+		set_variable = { name = kehillah_wanderer value = yes years = 15 }
+		add_to_global_variable_list = { name = kehillah_wanderers target = this }
+	}
+}
+kehillah_door_guest_stays_effect = {
+	custom_tooltip = kehillah_door_stays_tt
+	scope:kehillah_door_guest = { add_opinion = { target = root modifier = grateful_opinion opinion = 40 } }
+	hidden_effect = {
+		primary_title = { save_scope_as = kh_wanderer_dest }
+		scope:kehillah_door_guest = {
+			save_scope_as = kh_wanderer
+			if = {
+				limit = { NOT = { has_variable = kehillah_wanderer } }
+				set_variable = { name = kehillah_wanderer value = yes years = 1 }
+			}
+			add_character_flag = { flag = kehillah_recent_arrival years = 1 }
+			kehillah_wanderer_join_effect = yes
+		}
+	}
+}
+kehillah_door_guest_sent_effect = {
+	custom_tooltip = kehillah_door_sent_tt
+	scope:kehillah_door_guest = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+	scope:kehillah_ap_third_seat.holder = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+	hidden_effect = {
+		scope:kehillah_ap_third_seat = { save_scope_as = kh_wanderer_dest }
+		scope:kehillah_door_guest = {
+			save_scope_as = kh_wanderer
+			if = {
+				limit = { NOT = { has_variable = kehillah_wanderer } }
+				set_variable = { name = kehillah_wanderer value = yes years = 1 }
+			}
+			kehillah_wanderer_join_effect = yes
+		}
+	}
+}
+
+# =====================================================================
+# Bread for a learner
+# =====================================================================
+kehillah_learner_sits_effect = {
+	scope:kehillah_learner = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+	custom_tooltip = kehillah_learner_sits_tt
+	hidden_effect = {
+		scope:kehillah_learner = { add_character_flag = { flag = kehillah_learner_sits years = 3 } }
+		trigger_event = { id = kehillah_appeal.0111 years = 3 }
+	}
+}
+# His book.
+kehillah_learner_book_effect = {
+	custom_tooltip = kehillah_learner_book_tt
+	scope:kehillah_learner = { add_learning_skill = 3 }
+	hidden_effect = {
+		create_artifact_book_effect = {
+			OWNER = root
+			CREATOR = scope:kehillah_learner
+			SET_SUBJECT = flag:no
+			SET_TOPIC = flag:no
+		}
+		scope:newly_created_artifact ?= {
+			set_artifact_rarity = masterwork
+			set_artifact_description = kehillah_learner_book_desc
+		}
+	}
+}
+# The emissary's thanks, now and then.
+kehillah_shadar_book_effect = {
+	if = {
+		limit = { is_ai = no }
+		random = {
+			chance = 25
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = kehillah_shadar_book_title
+				left_icon = scope:kehillah_shadar
+				custom_tooltip = kehillah_shadar_book_tt
+				hidden_effect = {
+					create_artifact_book_effect = {
+						OWNER = root
+						CREATOR = scope:kehillah_shadar
+						SET_SUBJECT = flag:no
+						SET_TOPIC = flag:no
+					}
+					scope:newly_created_artifact ?= { set_artifact_description = kehillah_shadar_book_desc }
+				}
+			}
+		}
+	}
+}

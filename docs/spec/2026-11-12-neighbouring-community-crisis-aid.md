@@ -1,3 +1,7 @@
+**2026-12-24 note:** the giving rules changed. The name for giving, shares, letters and reminders are gone; a need is now
+an appeal on the map, and families help to pay. Read
+[what is built](../implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md) first.
+
 **2026-11-20 note:** the gold in step 3 now goes through mutual aid. A settled struck or expelled
 crisis opens a rebuild or exiles need, and the "Word from…" tzedakah sends a share to it. All of these
 gifts count toward the community's name for giving. See

@@ -370,27 +370,12 @@ def integrate():
         patch_block('common/script_values/kehillah_communal_office_values.txt', key, 'value = kehillah_employment_' + value + '_value')
     for key in ['kehillah_post_tutor_institution_value', 'kehillah_post_provisioner_institution_value']:
         patch_block('common/script_values/kehillah_posts_values.txt', key, 'value = 0')
-    patch_block('common/scripted_triggers/kehillah_mutual_aid_triggers.txt', 'kehillah_aid_expected_giver_trigger', 'kehillah_employment_aid_budget_value >= 10', trigger=True)
-    patch_block('common/script_values/kehillah_mutual_aid_values.txt', 'kehillah_aid_weight_value', 'value = kehillah_employment_aid_budget_value divide = 25 min = 0.1 max = 3')
     jobs_ready = 'OR = { ' + ' '.join('AND = { kehillah_employment_' + r['id'] + '_built_trigger = yes NOT = { employs_court_position = ' + r['position'] + ' } any_courtier = { can_be_employed_as = ' + r['position'] + ' } }' for r in ROLES) + ' }'
     vacancies = 'OR = { ' + ' '.join('AND = { kehillah_employment_' + r['id'] + '_built_trigger = yes NOT = { employs_court_position = ' + r['position'] + ' } }' for r in ROLES) + ' }'
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_staffing_advice_trigger', 'kehillah_business_advice_available_trigger = yes\n' + jobs_ready, trigger=True)
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_has_vacancy_trigger', vacancies, trigger=True)
     patch_block('common/scripted_triggers/kehillah_business_advice_triggers.txt', 'kehillah_business_unassigned_head_trigger', 'kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes }', trigger=True)
     patch_vacancy_alert()
-    # Avoid band-triggered extra charity pressure in the new mode.
-    p = ROOT / 'common/on_action/kehillah_mutual_aid_on_actions.txt'
-    text = p.read_text(encoding='utf-8-sig')
-    for key in ['kehillah_aid_emissary_pulse', 'kehillah_aid_emissary_pulse_great']:
-        f = span(text, key)
-        body = text[f[1]:f[2]]
-        def adjust(old, key=key):
-            if key.endswith('_great'):
-                return "government_has_flag = government_is_kehillah\nNOT = { kehillah_employment_enabled_trigger = yes }\nkehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold }\nNOT = { has_variable = kehillah_emissary_cooldown }"
-            return "government_has_flag = government_is_kehillah\nkehillah_aid_expected_giver_trigger = yes\ntrigger_if = { limit = { NOT = { kehillah_employment_enabled_trigger = yes } } NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } } }\nNOT = { has_variable = kehillah_emissary_cooldown }"
-        body = replace_body(body, 'trigger', adjust)
-        text = text[:f[1]] + body + text[f[2]:]
-    save_text(p, text,encoding='utf-8-sig',newline='\n')
     # New pane uses the established Community entry points and preserves shared UI edits.
     p = ROOT / 'gui/window_domicile.gui'
     text = p.read_text(encoding='utf-8-sig')

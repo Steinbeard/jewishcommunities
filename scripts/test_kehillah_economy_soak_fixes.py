@@ -76,7 +76,7 @@ class MutualAidDeadNeeds(unittest.TestCase):
 
     def test_need_scans_check_life_before_reading_variables(self):
         # A needy character can die between yearly sweeps; a dead one holds no variables.
-        scans = [m.start() for m in re.finditer(r'every_in_global_list = \{\s*variable = kehillah_aid_needs', self.text)]
+        scans = [m.start() for m in re.finditer(r'(?:every|random)_in_global_list = \{\s*variable = kehillah_aid_needs', self.text)]
         self.assertGreaterEqual(len(scans), 3)
         for start in scans:
             limit = block(self.text, self.text.index('limit', start))

@@ -1,0 +1,59 @@
+﻿# =====================================================================
+# AN APPEAL FOR HELP, on the map (contracts stage 1b, 2026-12-24). Posted by
+# kehillah_ap_post_effect (common/scripted_effects/kehillah_mutual_aid_effects.txt),
+# which explains its variables. The employer is the needy community's leader; for
+# a captive, the leader of his home community, or else the captive.
+#
+# No work for a lord: it has no place on the board and asks for no free hands.
+# Left a year without an answer it lapses, and the asker holds it against us.
+# =====================================================================
+
+kehillah_appeal_contract = {
+	group = kehillah_contract_group
+	icon = "gfx/interface/icons/message_feed/money.dds"
+	desc = kehillah_appeal_contract_desc
+	task_contract_request = kehillah_appeal_contract_request
+
+	travel = no
+	is_criminal = no
+	use_diplomatic_range = no
+
+	valid_to_create = {
+		has_playable_adventurer_dlc_trigger = yes
+		government_has_flag = government_is_kehillah
+	}
+	valid_to_accept = {
+		is_adult = yes
+		is_imprisoned = no
+	}
+	valid_to_keep = {
+		has_variable = kehillah_ct_open
+		task_contract_taker = { government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes }
+		kehillah_ap_need_stands_trigger = yes
+	}
+	valid_to_continue = {
+		task_contract_taker = { is_alive = yes government_has_flag = government_is_kehillah }
+		task_contract_employer = { is_alive = yes }
+		kehillah_ap_need_stands_trigger = yes
+	}
+
+	on_create = {}
+	on_accepted = { kehillah_ap_begin_effect = yes }
+	on_completed = { set_variable = kehillah_ct_over }
+	on_invalidated = { kehillah_ap_ended_effect = yes }
+
+	should_show_toast_on_complete = no
+
+	task_contract_reward = {
+		# The gift's own effects come with it (kehillah_aid_deliver_effect).
+		kehillah_ap_given = {
+			should_print_on_complete = no
+			visible = yes
+			positive = yes
+			effect = { custom_tooltip = kehillah_ap_given_reward_tt }
+		}
+	}
+
+	weight = { value = 0 }
+}

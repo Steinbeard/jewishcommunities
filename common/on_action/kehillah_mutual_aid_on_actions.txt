@@ -43,29 +43,72 @@ kehillah_aid_on_death = {
 	effect = { kehillah_aid_on_death_effect = yes }
 }
 
-# The emissary from the Land of Israel (kehillah_mutual_aid.0001). The
-# great communities see him twice as often. Chances are literals here
-# (random_events cannot take a script value).
+# Once a year someone may come to the door (events/kehillah_appeal_events.txt
+# and kehillah_mutual_aid.0001). Chances are literals here (random_events cannot
+# take a script value): a richer community sees more of them.
 yearly_playable_pulse = {
-	on_actions = { kehillah_aid_emissary_pulse kehillah_aid_emissary_pulse_great }
+	on_actions = {
+		kehillah_aid_emissary_pulse
+		kehillah_aid_emissary_pulse_rich
+		kehillah_aid_door_pulse
+		kehillah_aid_door_pulse_rich
+		kehillah_aid_learner_pulse
+	}
 }
+# The emissary from the Land of Israel, to every community with something to give.
 kehillah_aid_emissary_pulse = {
-	trigger = {government_has_flag = government_is_kehillah
+	trigger = {
+		government_has_flag = government_is_kehillah
 		kehillah_aid_expected_giver_trigger = yes
-		trigger_if = { limit = { NOT = { kehillah_employment_enabled_trigger = yes } } NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } } }
-		NOT = { has_variable = kehillah_emissary_cooldown }}
+		NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } }
+	}
 	random_events = {
 		chance_to_happen = 10
 		100 = kehillah_mutual_aid.0001
 	}
 }
-kehillah_aid_emissary_pulse_great = {
-	trigger = {government_has_flag = government_is_kehillah
-		NOT = { kehillah_employment_enabled_trigger = yes }
+kehillah_aid_emissary_pulse_rich = {
+	trigger = {
+		government_has_flag = government_is_kehillah
 		kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold }
-		NOT = { has_variable = kehillah_emissary_cooldown }}
+	}
 	random_events = {
 		chance_to_happen = 20
 		100 = kehillah_mutual_aid.0001
+	}
+}
+# Someone hungry at the door: every community, players only.
+kehillah_aid_door_pulse = {
+	trigger = {
+		is_ai = no
+		government_has_flag = government_is_kehillah
+		NOT = { kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold } }
+	}
+	random_events = {
+		chance_to_happen = 20
+		100 = kehillah_appeal.0100
+	}
+}
+kehillah_aid_door_pulse_rich = {
+	trigger = {
+		is_ai = no
+		government_has_flag = government_is_kehillah
+		kehillah_pillar_at_least_trigger = { PILLAR = kehillah_var_prosperity THRESHOLD = kehillah_band_flourishing_threshold }
+	}
+	random_events = {
+		chance_to_happen = 35
+		100 = kehillah_appeal.0100
+	}
+}
+# One of our own who wants to sit and learn.
+kehillah_aid_learner_pulse = {
+	trigger = {
+		is_ai = no
+		government_has_flag = government_is_kehillah
+		kehillah_aid_expected_giver_trigger = yes
+	}
+	random_events = {
+		chance_to_happen = 15
+		100 = kehillah_appeal.0110
 	}
 }
