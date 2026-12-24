@@ -7,6 +7,7 @@ and that section wins over the older ones. How often, the two game rules and wor
 communities are in [section 13](#13-how-often-and-work-for-the-other-communities) (built the same day), which wins over section 12 too.** The whole system on one page:
 [as built](../implementation/2026-12-24-pillars-and-contracts-as-built.md). Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
 game before stage 1a.
+**One-star work leaves no favor** since the evening of the same day: [section 14](#14-favors-only-for-larger-work) wins over sections 6 and 7.
 **Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
 said himself is in section 6; the rest is what the sessions propose.
 
@@ -319,7 +320,7 @@ on the skill the work needs (60%, 4 points for each point of skill above or belo
 | News of another lord | He pays | The other lord hears who was asking |
 | Taxes, news of a distant realm | He pays | He is disappointed |
 
-He pays from his own gold. If he rules them he sometimes gives his word instead: a favor (35%). A post in another community stays
+He pays from his own gold. If he rules them he sometimes gives his word instead: a favor (35%, and only for two stars or more). A post in another community stays
 with players.
 
 **Measured** in [twenty years without a player](../testing/2026-12-24-pillars-and-contracts-playtest.md#work-for-everyone-and-twenty-years-again):
@@ -333,3 +334,25 @@ teach every ruler Hebrew within twenty years. Nobody who reads Hebrew asks for l
 
 **Ask Around for Work.** A decision, after the merchants' own: 75 prestige, once in two years, with a place free. Someone
 nearby who has a need makes an offer. It says so when nobody has one, and if none comes of it after all, the prestige comes back.
+
+## 14. Favors only for larger work
+
+Added 2026-12-24. Daniel: "limiting favors to 2 and 3 stars is the right call".
+
+A favor is the same at every size, and it was worth far more than a one-star fee of 20 gold, so taking the fee was nearly always
+the wrong choice. **Work of one star now leaves gold and nothing else:**
+
+| Where a favor could come from | At one star now |
+|---|---|
+| The choice at the end of a job, or of another community's post | The fee, or its thanks. The favor is greyed out, with the reason |
+| A loan without interest for his word | At interest only |
+| Tearing up an unpaid debt | Court, a buyer or his goods. The debt can still be let go |
+| A lord who can't pay half | He pays what he has. The offer shows how much that is. At the start 42 of 54 lords can pay it in full, and 6 can't pay half |
+| Another community's lord giving his word (section 13) | He pays |
+
+**What stays:** a favor from someone you deceive the lord for, the man at the toll or the ruler you warn. It costs you the job,
+so it isn't cheap at any size.
+
+**What this does to a weak community.** Section 6 let the overlord ask on every rung because weak communities need favors most.
+Below the third level in every pillar, work no longer brings any. A year after the start 60 of 61 communities stand at the
+third level or higher in Stability, so this meets only those that have fallen far.

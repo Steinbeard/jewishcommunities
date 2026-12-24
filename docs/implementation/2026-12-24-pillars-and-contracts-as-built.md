@@ -47,6 +47,7 @@ Each card on the Domain tab shows a level, up to three reasons and one consequen
   **Political:** a person for his court, news of another lord, news of a distant realm.
 - **The offer says who will mind,** how likely he is to hear, and what it costs.
 - **He pays from his own gold.** If he can't pay even half, he owes a favor for the rest.
+- **Work of one star leaves no favor,** only gold ([why](../spec/2026-12-24-kehillah-contracts.md#14-favors-only-for-larger-work)).
 - **How often:** about 3 offers a year. The game rule *Work Offered to Your Community* makes it 1.6 or 7. Each waits a year.
 - **Ask Around for Work,** a decision, brings one for 75 prestige, once in two years.
 - **The other communities work too,** one job every two to three years each: one roll, paid from the lord's own gold. No pins and no

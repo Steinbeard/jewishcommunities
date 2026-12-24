@@ -966,7 +966,7 @@ kehillah_ct_leader_died_effect = {
 
 # --- The rewards. Scope: the contract.
 # He pays from his own gold. If he hasn't got half of it, he owes us a favor as well; otherwise one coin too few would
-# bring the fee and a favor, and nobody would ask for the favor alone.
+# bring the fee and a favor, and nobody would ask for the favor alone. A fee of one star's size never leaves a favor.
 kehillah_ct_lord_pays_effect = {
 	save_scope_as = kehillah_ct
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
@@ -997,6 +997,7 @@ kehillah_ct_lord_hands_over_effect = {
 	if = {
 		limit = {
 			scope:kehillah_ct_has < kehillah_ct_half_due_value
+			scope:kehillah_ct_due > kehillah_ct_pay_local
 			can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
 		}
 		custom_tooltip = kehillah_ct_owes_the_rest_tt
@@ -1007,7 +1008,22 @@ kehillah_ct_lord_hands_over_effect = {
 		custom_tooltip = kehillah_ct_has_no_more_tt
 	}
 }
+# The offer's headings. Work of one star leaves no favor, so there is nothing to choose between and no heading.
+# None either in the last event, whose options say it (its work is good by then).
+kehillah_ct_reward_heading_effect = {
+	if = {
+		limit = {
+			kehillah_ct_worth_favor_trigger = yes
+			trigger_if = {
+				limit = { has_variable = kehillah_ct_worth }
+				var:kehillah_ct_worth < kehillah_ct_good_worth
+			}
+		}
+		custom_description_no_bullet = { text = $KEY$ }
+	}
+}
 kehillah_ct_reward_paid_effect = {
+	kehillah_ct_reward_heading_effect = { KEY = kehillah_ct_if_paid }
 	kehillah_ct_lord_pays_effect = { SUM = kehillah_ct_pay_value }
 	kehillah_ct_lord_gains_effect = yes
 	task_contract_taker = {
@@ -1035,12 +1051,16 @@ kehillah_ct_lord_gains_effect = {
 	}
 }
 kehillah_ct_reward_favor_effect = {
+	kehillah_ct_reward_heading_effect = { KEY = kehillah_ct_if_favor }
 	save_scope_as = kehillah_ct
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
 	kehillah_ct_lord_gains_effect = yes
 	task_contract_taker = {
 		if = {
-			limit = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord } }
+			limit = {
+				scope:kehillah_ct = { kehillah_ct_worth_favor_trigger = yes }
+				can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
+			}
 			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
 		}
 	}

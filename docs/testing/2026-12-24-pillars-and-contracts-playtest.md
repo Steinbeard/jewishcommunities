@@ -82,6 +82,7 @@ What was added is in [section 13 of the contracts spec](../spec/2026-12-24-kehil
 |---|---|
 | Every other community looks for work on the same days | All kinds of work, done well and badly. Worms hears only of its own Kaiser |
 | Ask Around for Work | 75 prestige spent, an offer from Orléans at once, the decision greyed out for two years |
+| Favors only from two stars up (added that evening) | At one star the favor is greyed out with its reason, for a job and for a loan; at two stars it can be taken. Thirty one-star jobs brought another community none |
 | A contract is paid | 20 gold leaves the Kaiser's purse and reaches the chest |
 | The rule Often | An offer on every try until five stand open, then no more |
 | The two game rules | Both at the end of the game's list, on Normal, with their texts |
