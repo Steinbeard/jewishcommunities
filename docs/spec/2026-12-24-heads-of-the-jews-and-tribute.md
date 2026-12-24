@@ -44,6 +44,10 @@ Likewise for a gaonate (replacing the head of rite bonus with a slightly stronge
 
 - **The pillar session is building that part** and sets the amounts. This document no longer proposes any for them.
 - **Baghdad's fixed 200 goes.** Its fame then comes from who really sits there.
+- **Heads of rites keep their bonus.** Daniel, the same day: "I don't want to totally drop head of rite, just replace the bonus
+  with the stronger gaon bonus if the community is a gaonate." So Rabbenu in Ashkenaz still counts.
+- **An Exilarch counts from the day he holds the title,** confirmed or not. Daniel: removing it until then is "too
+  complicated".
 
 **Still proposed: the Nagid,** in the same way. One line on the Greatness record while the leader holds the office:
 
@@ -52,7 +56,6 @@ Likewise for a gaonate (replacing the head of rite bonus with a slightly stronge
 | Nagid | 40 | "Our leader is Head of the Jews of [realm]", with the office's own name for that court |
 
 - **An Exilarch doesn't get both.** He is also Nagid in his host's realm, so only the higher one counts.
-- **Suggested:** an Exilarch still awaiting confirmation gives nothing, because his powers sleep.
 - **It goes when the office goes.** That is a fall with a name, as the record requires.
 - **No Stability.** Stability is now about the community's own life. Being dismissed still costs some, as today.
 
