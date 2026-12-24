@@ -36,7 +36,7 @@ in brackets.
 | He writes it | named "The Commentary of Shlomo of Troyes on the Talmud"; two of the kind written |
 | His rite comes to esteem it | the mark rises from 0 to 16; the next author there needs 17 |
 | It counts for each order of the Bavli | mark 3 of 5 in Iyyun on Zeraim and on Tahorot |
-| `error.log` | nothing new |
+| `error.log` | **not checked:** the game had stopped writing it (see the limits) |
 
 xTiger shows no new reports. `test_kehillah_writing_flow` fails one test of 18,
 `test_authored_future_work_is_visible_before_historical_date`: it looks for
@@ -45,5 +45,8 @@ taken out.
 
 ### Known limits
 
+- **Script errors at run time are still unchecked for stage 1.** The game stops writing `error.log` after
+  about 109,000 lines, and the notes on unused names from repeated reloads had filled it before these
+  checks. Three errors made on purpose left no line. It needs a look after the game is next restarted.
 - An open Future Works page does not notice a book finished behind it. Clicking its tab refreshes it.
 - The letter `kehillah_spark.0004` has not been seen arriving in ordinary play.
