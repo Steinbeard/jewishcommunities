@@ -962,6 +962,7 @@ kehillah_ct_begin_effect = {
 		remove_variable = kehillah_ct_crosses
 	}
 	set_variable = { name = kehillah_ct_worth value = 0 }
+	set_variable = { name = kehillah_ct_hear_by value = yes days = 4 }
 	set_variable = { name = kehillah_ct_ours value = task_contract_taker.primary_title }
 	task_contract_employer = { save_scope_as = kehillah_ct_lord }
 	var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
@@ -982,6 +983,16 @@ kehillah_ct_begin_or_object_effect = {
 		kehillah_ct_begin_effect = { EVENT = kehillah_work.0001 }
 	}
 	else = { kehillah_ct_begin_effect = { EVENT = $EVENT$ } }
+}
+
+# --- 2026-12-25: a wait inside a contract. Scope: the leader; scope:kehillah_ct.
+# The contract window says by when we expect to hear (KehillahContractWait); the
+# variable goes by itself when the days are over.
+kehillah_ct_wait_effect = {
+	hidden_effect = {
+		trigger_event = { id = $EVENT$ days = { $MIN$ $MAX$ } }
+		scope:kehillah_ct ?= { set_variable = { name = kehillah_ct_hear_by value = yes days = $MAX$ } }
+	}
 }
 
 # --- An offer or a contract ends without being finished. Scope: the
@@ -1029,6 +1040,10 @@ kehillah_ct_let_go_effect = {
 		if = {
 			limit = { has_character_modifier = kehillah_ct_away_modifier }
 			hidden_effect = { remove_character_modifier = kehillah_ct_away_modifier }
+		}
+		if = {
+			limit = { has_character_modifier = kehillah_ct_light_modifier }
+			hidden_effect = { remove_character_modifier = kehillah_ct_light_modifier }
 		}
 	}
 	# 2026-12-24: whoever stayed at a foreign court in a captive's place.

@@ -306,3 +306,27 @@ kehillah_ct_source_beyond_trigger = {
 		}
 	}
 }
+# 2026-12-25. Scope: a contract with a place. It lies further from our town than
+# $DISTANCE$. Works on an offer too, where nothing is saved.
+kehillah_ct_road_beyond_trigger = {
+	save_temporary_scope_as = kehillah_ct_road_work
+	var:kehillah_ct_place ?= {
+		title_province = {
+			squared_distance = {
+				target = scope:kehillah_ct_road_work.task_contract_taker.domicile.domicile_location
+				value > $DISTANCE$
+			}
+		}
+	}
+}
+# Scope: a contract. Goods from somewhere else than our own county.
+kehillah_ct_has_road_trigger = {
+	has_task_contract_type = kehillah_exotic_goods_contract
+	has_variable = kehillah_ct_place
+	save_temporary_scope_as = kehillah_ct_road_work
+	NOT = { var:kehillah_ct_place = scope:kehillah_ct_road_work.task_contract_taker.domicile.domicile_location.county }
+}
+# Scope: a contract. Whoever went for it is on the road now.
+kehillah_ct_traveller_out_trigger = {
+	var:kehillah_ct_traveller ?= { is_alive = yes is_travelling = yes }
+}
