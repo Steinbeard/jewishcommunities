@@ -1,4 +1,5 @@
-**Status:** spec, 2026-12-24. **Nothing here is built.** The design is Daniel's, from 2026-12-22, confirmed 2026-12-24. It
+**Status:** spec, 2026-12-24. **Built and tested in game 2026-12-25**, with a few departures:
+[the build note](../implementation/2026-12-25-guest-judge-build.md). The design is Daniel's, from 2026-12-22, confirmed 2026-12-24. It
 **supersedes Part 1** ("two seats to fill") of [choosing co-judges](2026-12-22-co-judges-and-the-benches.md) and that doc's
 decisions 1 and 3. Parts 2 and 3 there, on the benches and visitors, are still proposals. Points marked **(assumed)** were not
 discussed with Daniel. **Approved for building 2026-12-25.** **Revised the same night** after his questions: the guest judge is chosen in the activity planner (section 3),
