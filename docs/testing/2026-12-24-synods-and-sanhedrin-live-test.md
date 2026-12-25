@@ -25,7 +25,7 @@ played through the windows and options a player sees. The pictures are in [scree
 | **A question from another rite** (36) | Sepharad asked for Covenant Community. The College ruled seven to none, and Sepharad took it up |
 | **A session with a full quorum** | Alexandria, Tyre and Pumbedita came. Four for, none against; Bavli and Sepharad kept the ruling at once ([picture](screenshots/2026-12-24-synods-and-sanhedrin/08-sanhedrin-rules-every-rite-keeps.jpg)), and the last goal followed ([picture](screenshots/2026-12-24-synods-and-sanhedrin/09-one-law-for-all-israel.jpg)) |
 | **The road** (38 to 43, 45 to 48) | Every step with its count, seven assents, the opponent's letter and all four answers, and the seven in the College |
-| **The petition for land** (46) | Hidden before the first assent. Its page names what the liege weighs ([picture](screenshots/2026-12-24-synods-and-sanhedrin/16-petition-for-land.jpg)), and either answer is told |
+| **The petition for land** (46) | Hidden before the first assent. Its page names what the liege weighs ([picture](screenshots/2026-12-24-synods-and-sanhedrin/16-petition-for-land.jpg)), and a refusal is told |
 
 ## The voting panel
 
@@ -114,5 +114,7 @@ Checked in source and by the tests, but nobody has reached them in play:
 - An intent that fails.
 - Arguing from a book about that same book.
 - A petition for land put to a liege who is a player.
+- Two short messages, added late: that the liege granted the land, and that a later ruling was kept by every rite. The grant itself
+  was seen, and so was the goal not coming twice.
 - The words *a foundation of the faith* on the Synod's page. The game confirmed the condition behind them, nothing more.
 
