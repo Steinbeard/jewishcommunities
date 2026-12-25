@@ -25,7 +25,7 @@ judges' three events of each case are edited by hand and carry the same portrait
 
 Daniel found `kehillah_days.0012` weak, and the first pass had left it alone. It is rewritten as "Honors for Sale".
 The other texts the first pass left alone were then read again: 247 events outside the court cases, and 121 study
-insights. Sixteen rewrites are proposed on the review page and are **not in the mod**. The insights need no change.
+insights. Sixteen more events are rewritten, all approved by Daniel. The insights need no change.
 The forty Bet Din cases were not reread, because Daniel edits those in their own doc.
 
 ## Left open

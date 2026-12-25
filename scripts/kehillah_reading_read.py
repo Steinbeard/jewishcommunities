@@ -77,7 +77,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
     loc += [
         ' kehillah_reading_read.0001.t:0 "A Way of Reading"',
         f' kehillah_reading_read.0001.desc:0 "You come to the end of {work}. Its pages read the text by way of {reading}, and that way of reading stays with you after the book is closed."',
-        ' kehillah_reading_read.0001.opposed:0 "\\n\\nBut your rite\'s tradition rejects this way of reading. Its members do not study through it."',
+        ' kehillah_reading_read.0001.opposed:0 "\\n\\nBut my rite rejects this way of reading, and its members do not study by it."',
         ' kehillah_reading_read.0001.defy:0 "It is true, whatever our teachers say."',
         ' kehillah_reading_read.0003.defy:0 "I will study this way, and answer for it."',
         ' kehillah_reading_read.0001.a:0 "Its way of reading has taken hold of me."',
