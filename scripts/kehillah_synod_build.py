@@ -99,7 +99,7 @@ KINDS = {
         voter='kehillah_sanhedrin_elector_trigger',
         rule='kehillah_sanhedrin_invite_rule_college',
         scene='kehillah_sanhedrin_seats',
-        light='environment_jerusalem',
+        light='environment_event_courtyard',
         sound='event:/DLC/EP2/SFX/Events/Backgrounds/evn_background_jerusalem',
     ),
 }
