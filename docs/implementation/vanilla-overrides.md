@@ -44,7 +44,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (118)
+## Single definitions (120)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -68,6 +68,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/customizable_localization/kehillah_contract_tier_override.txt` | `common/customizable_localization/00_task_contract_custom_loc.txt` | `GetTaskContractTierName` | - |
 | `common/customizable_localization/kehillah_council_title_override.txt` | `common/customizable_localization/00_divinity_custom_loc.txt` | `GetActualBishopTitle`, `GetActualBishopTitlePossessive` | - |
 | `common/customizable_localization/kehillah_imprison_decline_override.txt` | `common/customizable_localization/00_interactions_custom_loc.txt` | `ImprisonCharacterDeclineSummary` | - |
+| `common/decisions/dlc_decisions/pam/zz_kehillah_tenet_stance_override.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_permit_tenet_decision`, `pam_prohibit_tenet_decision` | - |
 | `common/decisions/dlc_decisions/tgp/zz_kehillah_treasury_withdrawal_override.txt` | `common/decisions/dlc_decisions/tgp/tgp_china_decisions.txt` | `extract_gold_from_treasury` | - |
 | `common/decisions/kehillah_convert_to_local_culture_override.txt` | `common/decisions/10_culture_conversion_decisions.txt` | `convert_to_local_culture_decision` | - |
 | `common/decisions/kehillah_messianic_herald_decisions.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_proclaim_living_word_decision` | - |
