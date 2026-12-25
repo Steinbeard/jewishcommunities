@@ -350,6 +350,9 @@ kehillah_reform_queue_from_machloket_effect = {
     for suffix, variable in [('Selected', 'topic'), *[(f'Pick{i}', f'pick_{i}') for i in range(1, 4)]]:
         custom += f'KehillahReform{suffix}Status = {{\n    type = character\n'
         custom += f'    text = {{ trigger = {{ rite ?= {{ rite_has_tenet = prev.var:kehillah_reform_{variable} }} }} localization_key = kehillah_reform.status_core }}\n'
+        # The game's "core" is the main rite's; without it the best known
+        # teachings of all read "unknown to the faith" (2026-12-24).
+        custom += f'    text = {{ trigger = {{ rite ?= {{ has_tenet_status = {{ tenet = prev.var:kehillah_reform_{variable} status = core }} }} }} localization_key = kehillah_reform.status_faith_core }}\n'
         for status in ('prohibited', 'permitted', 'known'):
             custom += f'    text = {{ trigger = {{ rite ?= {{ has_tenet_status = {{ tenet = prev.var:kehillah_reform_{variable} status = {status} }} }} }} localization_key = kehillah_reform.status_{status} }}\n'
         custom += '    text = { localization_key = kehillah_reform.status_unknown }\n}\n'
@@ -374,6 +377,7 @@ kehillah_reform_queue_from_machloket_effect = {
         'kehillah_reform.0003.desc.other': 'A rite cannot rest on everything at once. If the College founds [kehillah_reform_rite.GetName] on [kehillah_reform_topic.GetName( kehillah_reform_rite.Self )], one of its foundations must give way.',
         'kehillah_reform.no_drop': 'There is room for it beside the others.',
         'kehillah_reform_lapsed_tt': 'The proposal is no longer valid. No tenet is removed or adopted.',
+        'kehillah_reform.status_faith_core': 'a foundation of the faith',
         'kehillah_reform.status_core': 'a foundation of our rite',
         'kehillah_reform.status_prohibited': 'forbidden to the whole faith',
         'kehillah_reform.status_permitted': 'open to every rite',

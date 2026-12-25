@@ -198,6 +198,14 @@ class Sittings(unittest.TestCase):
             if '_tt:0' in line:
                 self.assertNotIn('ROOT.', line)
 
+    def test_the_refusers_share_one_entry(self):
+        refused = block(source('common/important_actions/kehillah_matter_actions.txt'), 'action_kehillah_ruling_refused')
+        self.assertIn('type = action', refused)
+        self.assertIn('combine_into_one = yes', refused)
+        loc = source('localization/english/kehillah_reception_l_english.yml')
+        for key in ('group_name', 'group_label', 'group_description', 'label'):
+            self.assertIn(f' action_kehillah_ruling_refused_combined_{key}:0', loc)
+
     def test_the_rest_belongs_to_the_rite(self):
         text = source(TRIGGERS + 'kehillah_motion_triggers.txt')
         self.assertIn('rite ?= { NOT = { has_variable = kehillah_rite_ruling_rest } }', block(text, 'kehillah_rite_rested_trigger'))
