@@ -1,0 +1,170 @@
+﻿# =====================================================================
+# SEEK A SEAT -- effects (2026-12-25).
+# docs/spec/2026-12-25-finding-and-winning-a-seat.md section 2.
+#
+# On the player:
+#   kehillah_sks_open     the window shows while this is set
+#   kehillah_sks_sort     1 Standing, 2 his place, 3 the leader's age
+#   kehillah_sks_list     the seats he may stand for, in that order
+#   kehillah_sks_alert    the best seat about to fall open, if any
+#   kehillah_sks_return   the list opened the weighing, so go back to it
+# On each listed title:
+#   kehillah_sks_place / _field   his place in the line, and its length
+#   kehillah_sks_mine             he stands for this one
+# =====================================================================
+
+# Root: the player. Requires scope:cand_seat. His score there, his place in
+# the line and its length, as kehillah_cand_preview_score / _rank / _field on
+# him. Used by the weighing (kehillah_candidacy.0001), the list and the alert,
+# so all three agree. Everyone else's score is the engine's own.
+kehillah_sks_measure_effect = {
+	scope:cand_seat = { save_scope_as = title }
+	root = {
+		set_variable = {
+			name = kehillah_cand_preview_score
+			value = kehillah_cand_preview_score_value
+		}
+		# 1 + everyone in the seat's pool the engine scores above him.
+		set_variable = {
+			name = kehillah_cand_preview_rank
+			value = 1
+		}
+		# Everyone in the pool, plus him.
+		set_variable = {
+			name = kehillah_cand_preview_field
+			value = 1
+		}
+	}
+	scope:cand_seat = {
+		every_title_heir = {
+			limit = { NOT = { this = root } }
+			set_local_variable = {
+				name = kehillah_cand_heir_score
+				value = "appointment_candidate_score(scope:cand_seat)"
+			}
+			root = {
+				change_variable = {
+					name = kehillah_cand_preview_field
+					add = 1
+				}
+			}
+			if = {
+				limit = {
+					local_var:kehillah_cand_heir_score > root.var:kehillah_cand_preview_score
+				}
+				root = {
+					change_variable = {
+						name = kehillah_cand_preview_rank
+						add = 1
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root: the player.
+kehillah_sks_forget_measure_effect = {
+	remove_variable = kehillah_cand_preview_score
+	remove_variable = kehillah_cand_preview_rank
+	remove_variable = kehillah_cand_preview_field
+}
+
+# Root: the player.
+kehillah_sks_build_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_sks_sort } }
+		set_variable = { name = kehillah_sks_sort value = 1 }
+	}
+	clear_variable_list = kehillah_sks_list
+	kehillah_rank_communities_effect = yes
+	set_global_variable = { name = kehillah_sks_count value = 0 }
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		if = { limit = { has_variable = kehillah_sks_place } remove_variable = kehillah_sks_place }
+		if = { limit = { has_variable = kehillah_sks_field } remove_variable = kehillah_sks_field }
+		if = { limit = { has_variable = kehillah_sks_mine } remove_variable = kehillah_sks_mine }
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			has_variable = kehillah_rank_standing
+			save_temporary_scope_as = kehillah_sks_town
+			kehillah_cand_can_weigh_seat_trigger = { CAND = root SEAT = scope:kehillah_sks_town }
+			root = { kehillah_sks_qualifies_trigger = { SEAT = scope:kehillah_sks_town } }
+		}
+		save_scope_as = cand_seat
+		kehillah_sks_measure_effect = yes
+		set_variable = { name = kehillah_sks_place value = root.var:kehillah_cand_preview_rank }
+		set_variable = { name = kehillah_sks_field value = root.var:kehillah_cand_preview_field }
+		if = {
+			limit = { root = { kehillah_cand_declared_for_trigger = { SEAT = scope:cand_seat } } }
+			set_variable = { name = kehillah_sks_mine value = yes }
+		}
+		change_global_variable = { name = kehillah_sks_count add = 1 }
+	}
+	# max must not exceed the filtered list, hence the exact count.
+	if = {
+		limit = { global_var:kehillah_sks_count > 0 }
+		kehillah_sks_forget_measure_effect = yes
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			order_by = kehillah_sks_order_value
+			limit = { has_variable = kehillah_sks_place }
+			max = global_var:kehillah_sks_count
+			save_scope_as = kehillah_sks_entry
+			root = { add_to_variable_list = { name = kehillah_sks_list target = scope:kehillah_sks_entry } }
+		}
+	}
+}
+
+# Root: the player. The best seat about to fall open that he would be near the
+# front for, kept for the alert. Four times a year, and only seats above his
+# own with an old or ailing leader are measured.
+kehillah_sks_find_alert_effect = {
+	if = {
+		limit = { has_variable = kehillah_sks_alert }
+		remove_variable = kehillah_sks_alert
+	}
+	if = {
+		limit = {
+			kehillah_sks_seeker_trigger = yes
+			kehillah_cand_free_to_declare_trigger = yes
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				has_variable = kehillah_rank_standing
+				kehillah_sks_seat_opening_trigger = yes
+				save_temporary_scope_as = kehillah_sks_town
+				kehillah_cand_can_weigh_seat_trigger = { CAND = root SEAT = scope:kehillah_sks_town }
+				root = {
+					kehillah_cand_invitation_is_step_up_trigger = { SEAT = scope:kehillah_sks_town }
+					kehillah_sks_qualifies_trigger = { SEAT = scope:kehillah_sks_town }
+				}
+				# The Land has its own alert once he is on that road.
+				NAND = {
+					root = { kehillah_rd_begun_trigger = yes }
+					kehillah_rd_seat_opens_trigger = yes
+				}
+			}
+			save_scope_as = cand_seat
+			kehillah_sks_measure_effect = yes
+			if = {
+				limit = {
+					root.var:kehillah_cand_preview_rank <= kehillah_sks_alert_place
+					OR = {
+						root = { NOT = { has_variable = kehillah_sks_alert } }
+						var:kehillah_rank_standing < root.var:kehillah_sks_alert.var:kehillah_rank_standing
+					}
+				}
+				root = { set_variable = { name = kehillah_sks_alert value = scope:cand_seat } }
+			}
+		}
+		if = {
+			limit = { has_variable = kehillah_cand_preview_rank }
+			kehillah_sks_forget_measure_effect = yes
+		}
+	}
+}

@@ -1,0 +1,82 @@
+﻿# =====================================================================
+# SEEK A SEAT -- triggers (2026-12-25).
+# docs/spec/2026-12-25-finding-and-winning-a-seat.md section 2.
+# $SEAT$ is a community title scope, never this or prev.
+# =====================================================================
+
+# Scope: a character. He could one day lead another community. A landed
+# ruler cannot: a leader needs a Quarter, and land rules one out.
+kehillah_sks_seeker_trigger = {
+	OR = {
+		AND = {
+			government_has_flag = government_is_kehillah
+			is_landed = no
+			exists = primary_title
+			primary_title = { is_kehillah_title_trigger = yes }
+		}
+		kehillah_cand_is_adventurer_candidate_trigger = yes
+	}
+}
+
+# Scope: a character. A rabbi, or a Jew whose faith has none.
+kehillah_sks_rabbi_trigger = {
+	OR = {
+		kehillah_rabbi_or_karaite_trigger = yes
+		AND = {
+			is_jewish_character_trigger = yes
+			NOT = { is_rabbinic_authority_jewish_trigger = yes }
+		}
+	}
+}
+
+# Scope: a character. This community already knows him: it sent for him, he
+# married into it, or he stands for its seat now.
+kehillah_sks_known_at_trigger = {
+	OR = {
+		kehillah_cand_invited_trigger = { SEAT = $SEAT$ }
+		kehillah_cand_declared_for_trigger = { SEAT = $SEAT$ }
+		kehillah_cand_married_in_trigger = { SEAT = $SEAT$ }
+	}
+}
+
+# Scope: a character. Some community already knows him.
+kehillah_sks_known_somewhere_trigger = {
+	save_temporary_scope_as = kehillah_sks_man
+	OR = {
+		exists = var:kehillah_invited_to_seat
+		exists = var:kehillah_candidacy_target
+		AND = {
+			is_married = yes
+			any_in_global_list = {
+				variable = kehillah_registered_communities
+				exists = holder
+				save_temporary_scope_as = kehillah_sks_town
+				scope:kehillah_sks_man = {
+					NOT = { primary_title ?= scope:kehillah_sks_town }
+					kehillah_cand_married_in_trigger = { SEAT = scope:kehillah_sks_town }
+				}
+			}
+		}
+	}
+}
+
+# Scope: a character. He is somebody this congregation would hear out.
+kehillah_sks_qualifies_trigger = {
+	OR = {
+		kehillah_sks_rabbi_trigger = yes
+		prestige_level >= 2
+		kehillah_sks_known_at_trigger = { SEAT = $SEAT$ }
+	}
+}
+
+# Scope: a community title. Its leader is old or ailing.
+kehillah_sks_seat_opening_trigger = {
+	exists = holder
+	holder = {
+		OR = {
+			age >= kehillah_rd_old_leader
+			has_trait = ill
+			has_trait = infirm
+		}
+	}
+}

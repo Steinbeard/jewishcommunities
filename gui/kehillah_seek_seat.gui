@@ -1,0 +1,260 @@
+﻿##########################################################################
+# SEEK A SEAT (2026-12-25).
+# docs/spec/2026-12-25-finding-and-winning-a-seat.md section 2.
+#
+# The communities whose seat the player may stand for. Opened by the decision
+# of the same name (common/decisions/kehillah_seek_seat_decisions.txt), which
+# sets var:kehillah_sks_open on him. Laid out like the world ledger
+# (gui/kehillah_ledger.gui), whose column buttons it uses.
+##########################################################################
+
+@col_portrait = 64
+@col_name = 330
+@col_age = 80
+@col_standing = 80
+@col_place = 90
+@col_weigh = 90
+@list_width = 780
+
+window = {
+	name = "kehillah_seek_seat_window"
+	parentanchor = top|hcenter
+	widgetanchor = top|hcenter
+	position = { 0 90 }
+	allow_outside = yes
+	size = { 820 700 }
+	movable = yes
+	resizable = no
+	layer = windows_layer
+	alwaystransparent = no
+	filter_mouse = all
+
+	visible = "[And( And( IsInGame, GetPlayer.IsValid ), GetPlayer.MakeScope.Var( 'kehillah_sks_open' ).IsSet )]"
+	visible_at_creation = no
+
+	state = {
+		name = _show
+		using = Animation_FadeIn_Quick
+	}
+	state = {
+		name = _hide
+		using = Animation_FadeOut_Standard
+	}
+
+	background = {
+		using = Background_Area_Dark
+		color = { 0.11 0.10 0.09 0.96 }
+		margin = { 6 6 }
+	}
+
+	vbox = {
+		margin = { 14 12 }
+		spacing = 6
+		min_width = @list_width
+
+		header_pattern = {
+			layoutpolicy_horizontal = expanding
+			blockoverride "header_text" { text = "KEHILLAH_SEEK_SEAT_HEADER" }
+			blockoverride "button_close" { onclick = "[GetScriptedGui( 'kehillah_sks_close' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+		}
+
+		text_multi = {
+			autoresize = yes
+			max_width = @list_width
+			text = "KEHILLAH_SEEK_SEAT_SUBHEADER"
+			default_format = "#weak;italic"
+		}
+
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			margin_right = 18
+			margin_top = 4
+			spacing = 6
+
+			text_single = {
+				text = "KEHILLAH_MAP_VIEW_COL_COMMUNITY"
+				default_format = "#weak"
+				margin_left = @col_portrait
+			}
+
+			expand = {}
+
+			kehillah_ledger_sort_button = {
+				blockoverride "sort_width" { size = { @col_age 26 } }
+				blockoverride "sort_gui" { onclick = "[GetScriptedGui( 'kehillah_sks_sort_age' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+				blockoverride "sort_active" { visible = "[GetScriptedGui( 'kehillah_sks_sort_age' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+				blockoverride "sort_inactive" { visible = "[Not( GetScriptedGui( 'kehillah_sks_sort_age' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]" }
+				blockoverride "sort_text" { text = "KEHILLAH_SEEK_SEAT_COL_AGE" }
+			}
+			kehillah_ledger_sort_button = {
+				blockoverride "sort_width" { size = { @col_standing 26 } }
+				blockoverride "sort_gui" { onclick = "[GetScriptedGui( 'kehillah_sks_sort_standing' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+				blockoverride "sort_active" { visible = "[GetScriptedGui( 'kehillah_sks_sort_standing' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+				blockoverride "sort_inactive" { visible = "[Not( GetScriptedGui( 'kehillah_sks_sort_standing' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]" }
+				blockoverride "sort_text" { text = "KEHILLAH_MAP_VIEW_COL_STANDING" }
+			}
+			kehillah_ledger_sort_button = {
+				blockoverride "sort_width" { size = { @col_place 26 } }
+				blockoverride "sort_gui" { onclick = "[GetScriptedGui( 'kehillah_sks_sort_place' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+				blockoverride "sort_active" { visible = "[GetScriptedGui( 'kehillah_sks_sort_place' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]" }
+				blockoverride "sort_inactive" { visible = "[Not( GetScriptedGui( 'kehillah_sks_sort_place' ).IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]" }
+				blockoverride "sort_text" { text = "KEHILLAH_SEEK_SEAT_COL_PLACE" }
+			}
+
+			widget = { size = { @col_weigh 1 } }
+		}
+
+		text_multi = {
+			visible = "[IsDataModelEmpty( GetPlayer.MakeScope.GetList( 'kehillah_sks_list' ) )]"
+			autoresize = yes
+			max_width = @list_width
+			text = "KEHILLAH_SEEK_SEAT_NONE"
+			default_format = "#weak"
+		}
+
+		scrollarea = {
+			autoresizescrollarea = yes
+			scrollbarpolicy_horizontal = always_off
+			size = { @list_width 0 }
+			maximumsize = { -1 540 }
+
+			scrollbar_vertical = {
+				using = Scrollbar_Vertical
+			}
+
+			scrollwidget = {
+				vbox = {
+					set_parent_size_to_minimum = yes
+					min_width = @list_width
+					margin_right = 12
+					margin_bottom = 8
+					spacing = 3
+					datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_sks_list' )]"
+
+					item = {
+						kehillah_seek_seat_row = {}
+					}
+				}
+			}
+		}
+
+		expand = {}
+	}
+}
+
+types KehillahSeekSeat
+{
+	### One community. The list item is its title.
+	type kehillah_seek_seat_row = hbox {
+		datacontext = "[Scope.Title]"
+		layoutpolicy_horizontal = expanding
+		min_height = 64
+		spacing = 6
+
+		background = {
+			using = Background_Area_Dark
+			color = { 0.18 0.17 0.15 0.55 }
+			margin = { 4 2 }
+		}
+
+		# The seat he stands for.
+		background = {
+			visible = "[Title.MakeScope.Var( 'kehillah_sks_mine' ).IsSet]"
+			using = Background_Area_Dark
+			color = { 0.45 0.38 0.15 0.35 }
+			margin = { 4 2 }
+		}
+
+		widget = {
+			size = { @col_portrait 56 }
+			visible = "[Title.HasHolder]"
+			datacontext = "[Title.GetHolder]"
+
+			portrait_head_tiny = {
+				parentanchor = center
+			}
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			spacing = 1
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				align = left
+				max_width = @col_name
+				text = "[Title.GetNameNoTooltip]"
+				default_format = "#high"
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				align = left
+				max_width = @col_name
+				text = "KEHILLAH_MAP_VIEW_ROW_LOCATION"
+				default_format = "#weak"
+			}
+			text_single = {
+				visible = "[Not( Title.MakeScope.Var( 'kehillah_sks_mine' ).IsSet )]"
+				layoutpolicy_horizontal = expanding
+				align = left
+				max_width = @col_name
+				text = "KEHILLAH_SEEK_SEAT_OFFERS"
+				default_format = "#weak"
+			}
+			text_single = {
+				visible = "[Title.MakeScope.Var( 'kehillah_sks_mine' ).IsSet]"
+				layoutpolicy_horizontal = expanding
+				align = left
+				max_width = @col_name
+				text = "KEHILLAH_SEEK_SEAT_MINE"
+				default_format = "#high"
+			}
+		}
+
+		### The leader's age and health.
+		widget = {
+			size = { @col_age 56 }
+			visible = "[Title.HasHolder]"
+			datacontext = "[Title.GetHolder]"
+
+			hbox = {
+				spacing = 4
+				text_single = {
+					text = "CHARACTER_AGE_VALUE"
+					align = nobaseline
+				}
+				icon = {
+					size = { 23 23 }
+					framesize = { 60 60 }
+					frame = "[Character.GetHealthIconFrame]"
+					texture = "gfx/interface/icons/character_status/icon_health.dds"
+					tooltip = "[Character.GetHealthInfo]"
+				}
+			}
+		}
+
+		text_label_center = {
+			layoutpolicy_vertical = expanding
+			min_width = @col_standing
+			text = "[Title.Custom( 'KehillahStandingScore' )]"
+			tooltip = "KEHILLAH_BD_STANDING_TOOLTIP"
+			using = tooltip_ws
+		}
+
+		text_label_center = {
+			layoutpolicy_vertical = expanding
+			min_width = @col_place
+			text = "KEHILLAH_SEEK_SEAT_PLACE"
+			tooltip = "KEHILLAH_SEEK_SEAT_PLACE_TOOLTIP"
+			using = tooltip_ws
+		}
+
+		button_standard = {
+			size = { @col_weigh 32 }
+			text = "KEHILLAH_SEEK_SEAT_WEIGH"
+			tooltip = "KEHILLAH_SEEK_SEAT_WEIGH_TOOLTIP"
+			using = tooltip_ws
+			onclick = "[GetScriptedGui( 'kehillah_sks_weigh' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'seat', Title.MakeScope ).End )]"
+		}
+	}
+}

@@ -118,51 +118,12 @@ kehillah_candidacy.0001 = {
 	lower_right_portrait = scope:cand_front_runner
 
 	immediate = {
-		scope:cand_seat = { save_scope_as = title }
 		scope:cand_seat.holder = { save_scope_as = cand_seat_holder }
 		scope:cand_seat = {
 			current_heir ?= { save_scope_as = cand_front_runner }
 		}
-		set_variable = {
-			name = kehillah_cand_preview_score
-			value = kehillah_cand_preview_score_value
-		}
-		# Place in the line: 1 + everyone in the seat's pool the engine
-		# scores above him. Field: everyone in the pool, plus him.
-		set_variable = {
-			name = kehillah_cand_preview_rank
-			value = 1
-		}
-		set_variable = {
-			name = kehillah_cand_preview_field
-			value = 1
-		}
-		scope:cand_seat = {
-			every_title_heir = {
-				limit = { NOT = { this = root } }
-				set_local_variable = {
-					name = kehillah_cand_heir_score
-					value = "appointment_candidate_score(scope:cand_seat)"
-				}
-				root = {
-					change_variable = {
-						name = kehillah_cand_preview_field
-						add = 1
-					}
-				}
-				if = {
-					limit = {
-						local_var:kehillah_cand_heir_score > root.var:kehillah_cand_preview_score
-					}
-					root = {
-						change_variable = {
-							name = kehillah_cand_preview_rank
-							add = 1
-						}
-					}
-				}
-			}
-		}
+		# His score, his place in the line and its length.
+		kehillah_sks_measure_effect = yes
 		if = {
 			limit = {
 				exists = scope:cand_front_runner
@@ -200,6 +161,10 @@ kehillah_candidacy.0001 = {
 			kehillah_cand_can_weigh_seat_trigger = {
 				CAND = root
 				SEAT = scope:cand_seat
+			}
+			custom_description = {
+				text = kehillah_sks_qualifies_tt
+				kehillah_sks_qualifies_trigger = { SEAT = scope:cand_seat }
 			}
 			custom_description = {
 				text = kehillah_cand_free_to_declare_tt
@@ -264,12 +229,16 @@ kehillah_candidacy.0001 = {
 	}
 
 	after = {
-		remove_variable = kehillah_cand_preview_score
-		remove_variable = kehillah_cand_preview_rank
-		remove_variable = kehillah_cand_preview_field
+		kehillah_sks_forget_measure_effect = yes
 		if = {
 			limit = { has_variable = kehillah_cand_front_score }
 			remove_variable = kehillah_cand_front_score
+		}
+		# Opened from the Seek a Seat list: back to it.
+		if = {
+			limit = { has_variable = kehillah_sks_return }
+			remove_variable = kehillah_sks_return
+			trigger_event = kehillah_seek_seat.0001
 		}
 	}
 }

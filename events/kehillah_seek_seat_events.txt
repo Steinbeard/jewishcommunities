@@ -1,0 +1,43 @@
+﻿# =====================================================================
+# SEEK A SEAT -- events (2026-12-25).
+# docs/spec/2026-12-25-finding-and-winning-a-seat.md section 2.
+#   .0001  Hidden. Build the list and open it.
+#   .9001  Console only. Log the list and the alert's seat.
+# =====================================================================
+
+namespace = kehillah_seek_seat
+
+kehillah_seek_seat.0001 = {
+	type = character_event
+	hidden = yes
+
+	trigger = { is_ai = no }
+
+	immediate = {
+		kehillah_sks_build_effect = yes
+		set_variable = { name = kehillah_sks_open value = yes }
+	}
+}
+
+kehillah_seek_seat.9001 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		kehillah_sks_build_effect = yes
+		debug_log = "KEHILLAH_SKS: list begin"
+		every_in_list = {
+			variable = kehillah_sks_list
+			save_scope_as = kehillah_sks_logged
+			debug_log = "KEHILLAH_SKS: [kehillah_sks_logged.GetName] place [kehillah_sks_logged.MakeScope.Var('kehillah_sks_place').GetValue|0] of [kehillah_sks_logged.MakeScope.Var('kehillah_sks_field').GetValue|0] standing [kehillah_sks_logged.MakeScope.Var('kehillah_rank_standing').GetValue|0]"
+		}
+		debug_log = "KEHILLAH_SKS: list end"
+		kehillah_sks_find_alert_effect = yes
+		if = {
+			limit = { exists = var:kehillah_sks_alert }
+			var:kehillah_sks_alert = { save_scope_as = kehillah_sks_logged }
+			debug_log = "KEHILLAH_SKS: alert [kehillah_sks_logged.GetName]"
+		}
+		else = { debug_log = "KEHILLAH_SKS: no alert" }
+	}
+}

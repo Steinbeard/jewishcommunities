@@ -1,0 +1,31 @@
+﻿# =====================================================================
+# SEEK A SEAT -- values (2026-12-25).
+# docs/spec/2026-12-25-finding-and-winning-a-seat.md section 2.
+# =====================================================================
+
+# The alert shows when he would be at least this near the front.
+kehillah_sks_alert_place = 3
+
+# Scope: a community title in the list; root = the player. Highest first.
+# kehillah_sks_sort: 1 the town's Standing, 2 his place in the line, 3 the
+# leader's age. The seat he stands for always comes first.
+kehillah_sks_order_value = {
+	value = 0
+	if = {
+		limit = { root.var:kehillah_sks_sort = 2 }
+		subtract = {
+			value = var:kehillah_sks_place
+			multiply = 1000
+		}
+		subtract = var:kehillah_rank_standing
+	}
+	else_if = {
+		limit = { root.var:kehillah_sks_sort = 3 }
+		add = holder.age
+	}
+	else = { subtract = var:kehillah_rank_standing }
+	if = {
+		limit = { has_variable = kehillah_sks_mine }
+		add = 1000000
+	}
+}

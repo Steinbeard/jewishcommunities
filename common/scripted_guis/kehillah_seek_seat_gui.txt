@@ -1,0 +1,55 @@
+﻿# =====================================================================
+# SEEK A SEAT -- the list's buttons (2026-12-25). root = the player.
+# gui/kehillah_seek_seat.gui.
+# =====================================================================
+
+kehillah_sks_close = {
+	scope = character
+	is_shown = { has_variable = kehillah_sks_open }
+	effect = { remove_variable = kehillah_sks_open }
+}
+
+kehillah_sks_sort_standing = {
+	scope = character
+	is_shown = { has_variable = kehillah_sks_sort var:kehillah_sks_sort = 1 }
+	effect = {
+		set_variable = { name = kehillah_sks_sort value = 1 }
+		kehillah_sks_build_effect = yes
+	}
+}
+
+kehillah_sks_sort_place = {
+	scope = character
+	is_shown = { has_variable = kehillah_sks_sort var:kehillah_sks_sort = 2 }
+	effect = {
+		set_variable = { name = kehillah_sks_sort value = 2 }
+		kehillah_sks_build_effect = yes
+	}
+}
+
+kehillah_sks_sort_age = {
+	scope = character
+	is_shown = { has_variable = kehillah_sks_sort var:kehillah_sks_sort = 3 }
+	effect = {
+		set_variable = { name = kehillah_sks_sort value = 3 }
+		kehillah_sks_build_effect = yes
+	}
+}
+
+# Weigh one seat. The list closes, and comes back when the player is done
+# (kehillah_candidacy.0001). If the seat closed meanwhile, the list is redrawn.
+kehillah_sks_weigh = {
+	scope = character
+	saved_scopes = { seat }
+	is_shown = { always = yes }
+	effect = {
+		if = {
+			limit = { kehillah_cand_can_weigh_seat_trigger = { CAND = root SEAT = scope:seat } }
+			remove_variable = kehillah_sks_open
+			set_variable = { name = kehillah_sks_return value = yes }
+			scope:seat = { save_scope_as = cand_seat }
+			trigger_event = kehillah_candidacy.0001
+		}
+		else = { kehillah_sks_build_effect = yes }
+	}
+}
