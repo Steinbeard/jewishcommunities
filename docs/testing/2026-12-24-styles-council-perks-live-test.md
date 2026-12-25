@@ -3,7 +3,7 @@
 # Styles, council tasks and perks: live test
 
 Scripts set each state and read it back; the windows were then looked at. After that the game ran from September 1066 to April 1070, the first
-five months as Isaac of Worms and the rest as an observer.
+five months as Isaac of Worms and the rest as an observer. Pictures: [screenshots](screenshots/2026-12-24-styles-council-perks/).
 
 ## Seen working
 - **Scholars:** a study course and a book run side by side. A second study course is refused.
