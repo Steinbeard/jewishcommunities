@@ -13,7 +13,7 @@ CASES = [
         desc=(f"{A} sent ten sacks of pepper to sea with {B}, who was to sell them for a share of the profit. A storm "
               f"caught the ship, and the crew threw cargo overboard to save it. {A}’s pepper went over first. {B}’s own "
               f"cloth came home dry. {B} says that the crew took whatever lay nearest. A sailor says that {B} was "
-              f"pointing.\n\n"
+              f"pointing at the sacks.\n\n"
               f"The court must decide who bears the loss."),
         answers=[
             dict(line="“Swear that you never pointed, and you owe nothing.”",
