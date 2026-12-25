@@ -223,8 +223,8 @@ types KehillahDomainDashboard
 		alwaystransparent = yes
 	}
 
-	### What waits, what it costs, what adds to it (the household heads by
-	### name) and whether the court can sit.
+	### What waits, what it costs, what adds to it in a year and whether the
+	### court can sit. The families' line has a hover of its own.
 	type kehillah_dom_pressure_tooltip = widget {
 		size = { 50 50 }
 		alwaystransparent = no
@@ -242,6 +242,60 @@ types KehillahDomainDashboard
 				autoresize = yes
 				text = "KEHILLAH_DOM_PRESSURE_TT"
 			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "KEHILLAH_DOM_PRESSURE_BASE"
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "KEHILLAH_DOM_PRESSURE_FAMILIES"
+				using = tooltip_below
+				tooltipwidget = {
+					kehillah_dom_pressure_families_tooltip = {}
+				}
+			}
+			text_single = {
+				visible = "[GreaterThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_yearly_crowded_value' ), '(CFixedPoint)0' )]"
+				layoutpolicy_horizontal = expanding
+				text = "KEHILLAH_DOM_PRESSURE_CROWDED"
+			}
+			text_single = {
+				visible = "[LessThan_CFixedPoint( Title.GetHolder.MakeScope.ScriptValue( 'kehillah_court_pressure_yearly_prepared_value' ), '(CFixedPoint)0' )]"
+				layoutpolicy_horizontal = expanding
+				text = "KEHILLAH_DOM_PRESSURE_DAYYAN"
+			}
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				margin_top = 6
+				max_width = 420
+				autoresize = yes
+				text = "KEHILLAH_DOM_PRESSURE_SITTING"
+			}
+		}
+	}
+
+	### The families' part of it (2026-12-25): how many there are, and each
+	### household head who is slow to settle or a rival of another, by name.
+	### datacontext: the community title.
+	type kehillah_dom_pressure_families_tooltip = widget {
+		size = { 50 50 }
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 20 10 }
+			margin_bottom = 17
+			spacing = 2
+
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "KEHILLAH_DOM_PRESSURE_FAMILIES_TITLE"
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				text = "KEHILLAH_DOM_PRESSURE_NUMBER"
+			}
 			vbox = {
 				layoutpolicy_horizontal = expanding
 				datamodel = "[Title.MakeScope.GetList( 'kehillah_households' )]"
@@ -251,17 +305,10 @@ types KehillahDomainDashboard
 						datacontext = "[Scope.Var( 'kehillah_household_head' ).Char]"
 						visible = "[GreaterThan_CFixedPoint( Character.MakeScope.ScriptValue( 'kehillah_court_head_strain_value' ), '(CFixedPoint)0' )]"
 						layoutpolicy_horizontal = expanding
-						max_width = 600
+						max_width = 700
 						text = "KEHILLAH_DOM_PRESSURE_HEAD"
 					}
 				}
-			}
-			text_multi = {
-				layoutpolicy_horizontal = expanding
-				margin_top = 6
-				max_width = 420
-				autoresize = yes
-				text = "KEHILLAH_DOM_PRESSURE_SITTING"
 			}
 		}
 	}
