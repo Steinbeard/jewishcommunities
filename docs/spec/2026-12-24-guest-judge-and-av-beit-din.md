@@ -83,9 +83,11 @@ after them a layman at -5. That makes the choice of a guest judge matter more, a
 
 ### What visitors do
 
-The four intents stay: Follow the Docket, Study in the Library, Make Friends and Bring a Complaint. They suit someone who chose to
-come better than someone who was sent for. A complaint or a good library is a reason to travel.
+Three of the four intents stay: Follow the Docket, Study in the Library and Make Friends.
 
+- **Bring a Complaint is taken out for now** (Daniel, 2026-12-24). It is a first version from 2026-11-25 with no recorded test, and
+  section 10 says what it lacks. It should be hidden and not deleted: no one can choose it, but a complaint already laid in a saved
+  game is still ruled on. The guest description must stop offering it.
 - **Follow the Docket has to change.** It promises that "a voice that carries can tip a close court", which has not been true since
   the majority rule. In this build its text should only promise what it gives: Talmudics experience for a rabbi, Learning experience
   for others. Whether the benches should do more is
@@ -179,6 +181,7 @@ A Synod and the Sanhedrin are activities of their own and do not change.
 | Who presides, in a **new** variable, `kehillah_bet_din_presiding` | same effect |
 | 6 to 12 candidates | `kehillah_bet_din_targeted_invite_rules.txt` |
 | `open_invite = yes`, and the penalty in `guest_join_chance` for foreign guests who were not picked | the activity |
+| Bring a Complaint out of `guest_intents`, and out of `activity_kehillah_bet_din_conference_guest_desc_benches` | the activity and the benches loc file |
 | The alert, for the guest judge only | `kehillah_bet_din_invitation_actions.txt` |
 | One judge instead of three, and no invitation to every player | `kehillah_bet_din_ai_gather_court_effect` |
 | The opening event, judge introductions and text | the `kehillah_bet_din_benches` event, custom loc and loc files |
@@ -232,7 +235,8 @@ xTiger first, then the game. Seating has no recorded test yet, so these also cov
 | 11 | A player is invited as guest judge | The invitation and the opening event both say so |
 | 12 | Several years with only AI hosts | No fewer sittings with a full bench than before: 147 of 190 on 2026-12-24 |
 | 13 | An AI community in range holds a sitting | The player gets no alert, finds it on the map and in the Activities list, and can go |
-| 14 | A player's sitting, several times | Two to four foreign visitors, besides the guest judge |
+| 14 | A guest chooses an intent | Three are offered, and no text mentions a complaint |
+| 15 | A player's sitting, several times | Two to four foreign visitors, besides the guest judge |
 
 After each window, check `error.log`.
 
@@ -242,6 +246,19 @@ After each window, check `error.log`.
   usually the best pick. Worth deciding once the slot works.
 - **What the guests' opinions do**, beyond correcting the text (section 4).
 - **A heavier penalty** for an unqualified host in divorce or ritual cases.
+
+### Bring a Complaint, as a real case
+
+A piece of its own, to be specced before it is built.
+
+| What is wrong today | What the full version needs |
+|---|---|
+| Being rivals is enough, and the game never says what the wrong was | A specific wrong between two real people: an unpaid debt, a broken betrothal, a public insult |
+| The accused is "summoned", but does nothing | The accused answers |
+| One roll decides it, from the accuser's Diplomacy, qualification, rivalry and the accused's standing. The judges play no part | The three judges argue and vote, as in any other case |
+| A judge may accuse someone before their own court, and the host or a judge may be accused and still sit | Nobody judges a case they are a party to |
+| The tooltip leaves out the gold at stake, the Prestige lost with the case, and the accused's -20 opinion, which comes even if the accuser loses | Every cost is shown |
+| Restitution is limited by the accused's gold, so it can be nothing | A claim that can be won is worth something |
 
 ## 11. Build order
 
