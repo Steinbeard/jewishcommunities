@@ -11,6 +11,10 @@ GAME = Path(r"E:\Program Files (x86)\Steam\steamapps\common\Crusader Kings III\g
 
 
 def build():
+    # 2026-12-25: this would rebuild the 1.20 shape: 371 lines of the file that
+    # was ported to 1.21 by hand, and a failing test. Port the replacements
+    # below first.
+    raise SystemExit("common/casus_belli_types/kehillah_sacred_homeland.txt is kept by hand since CK3 1.21")
     source = (GAME / "common/casus_belli_types/00_religious_war.txt").read_text(encoding="utf-8-sig")
     cb = block(source, "minor_religious_war")
     cb = cb.replace("minor_religious_war = {", "kehillah_recover_holy_site = {", 1)

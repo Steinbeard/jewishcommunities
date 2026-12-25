@@ -1,4 +1,6 @@
-﻿# GENERATED: CK3 1.20.1.2 county holy war, narrowed to the attacker's holy sites.
+﻿# The vanilla county holy war, narrowed to the attacker's holy sites. KEPT BY
+# HAND since the port to 1.21 (2026-12-25): scripts/kehillah_sacred_homeland_cb.py
+# made it for 1.20 and no longer reproduces it.
 kehillah_recover_holy_site = {
 	icon = minor_religious_war
 	group = religious
@@ -20,7 +22,7 @@ kehillah_recover_holy_site = {
 	# Already defined in 00_casus_belli_groups.txt
 	allowed_for_character = {
         is_landed = yes
-        NOT = { government_has_flag = government_is_kehillah }
+        NOT = { has_government = kehillah_government }
         OR = { rite ?= { rite_has_parameter = kehillah_recover_holy_site } AND = { has_character_flag = kehillah_messianic_mission_active kehillah_has_messianic_hope_trigger = yes } }
 
 		scope:attacker.faith = {
@@ -113,18 +115,37 @@ kehillah_recover_holy_site = {
 			}
 		}
 	}
-	target_titles = neighbor_land_or_water
-	target_title_tier = all
+	# The neighbour rule is in valid_to_start, since a claimant on his mission
+	# may march on Jerusalem from anywhere (vanilla's county_conquest_cb does the
+	# same). The AI looks past its neighbours only on such a mission.
+	target_titles = all
+	target_title_tier = county
 	target_de_jure_regions_above = yes
 	ignore_effect = change_title_holder
+	ai_can_target_all_titles = { has_character_flag = kehillah_messianic_mission_active }
 
 	valid_to_start = {
         scope:attacker.faith = {
             any_holy_site = { holy_site_county = scope:target }
         }
-        trigger_if = {
-            limit = { scope:attacker = { NOT = { rite ?= { rite_has_parameter = kehillah_recover_holy_site } } } }
-            scope:target = title:c_jerusalem
+        OR = {
+            # The promise: Jerusalem, from wherever he is.
+            AND = {
+                scope:target = title:c_jerusalem
+                scope:attacker = {
+                    has_character_flag = kehillah_messianic_mission_active
+                    kehillah_has_messianic_hope_trigger = yes
+                }
+            }
+            # The tenet: a holy site next to his realm, by land or water.
+            AND = {
+                scope:attacker = { rite ?= { rite_has_parameter = kehillah_recover_holy_site } }
+                scope:target = {
+                    any_title_to_title_neighboring_and_across_water_county = {
+                        holder = { target_is_same_character_or_above = scope:attacker }
+                    }
+                }
+            }
         }
 
 		scope:target = {
