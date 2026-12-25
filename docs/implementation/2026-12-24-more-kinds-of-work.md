@@ -1,4 +1,4 @@
-**Status:** BUILT 2026-12-24 on the branch `feature/contract-variety`, CK3 1.21.2. Not yet seen in game. The design is
+**Status:** BUILT and merged into master 2026-12-24, CK3 1.21.2. Not yet seen in game. The design is
 [More kinds of work](../spec/2026-12-24-more-kinds-of-work.md); what a contract is in general is in
 [stage 1a](2026-12-24-kehillah-contracts-stage-1a.md) and [stage 2](2026-12-24-kehillah-contracts-stage-2.md).
 
