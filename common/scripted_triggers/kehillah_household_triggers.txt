@@ -107,3 +107,64 @@ kehillah_household_notable_trigger = {
 kehillah_is_baal_bayit_trigger = {
 	has_character_modifier = kehillah_baal_bayit_modifier
 }
+
+# ---------------------------------------------------------------------
+# Whose family is a courtier of (2026-12-25)? A family on $TITLE$'s
+# register is a householder family; a wife is of her husband's.
+# ---------------------------------------------------------------------
+
+# Scope: a dynasty house. It is on $TITLE$'s register.
+kehillah_house_on_register_trigger = {
+	exists = var:kehillah_household_head
+	exists = var:kehillah_household_of
+	var:kehillah_household_of = $TITLE$
+}
+
+# Scope: a character. A wife whose husband's house is on $TITLE$'s register.
+kehillah_married_into_register_trigger = {
+	is_female = yes
+	exists = primary_spouse.house
+	primary_spouse.house = { kehillah_house_on_register_trigger = { TITLE = $TITLE$ } }
+}
+
+# Scope: a character. Of a householder family of $TITLE$, its head
+# included; the leader's own family is not one.
+kehillah_of_counted_family_trigger = {
+	trigger_if = {
+		limit = { kehillah_married_into_register_trigger = { TITLE = $TITLE$ } }
+		primary_spouse.house = { NOT = { has_variable = kehillah_household_ruling } }
+	}
+	trigger_else = {
+		exists = house
+		house = {
+			kehillah_house_on_register_trigger = { TITLE = $TITLE$ }
+			NOT = { has_variable = kehillah_household_ruling }
+		}
+	}
+}
+
+# Scope: a character. Of the family of $TITLE$'s leader.
+kehillah_of_leading_family_trigger = {
+	trigger_if = {
+		limit = { kehillah_married_into_register_trigger = { TITLE = $TITLE$ } }
+		primary_spouse.house = { has_variable = kehillah_household_ruling }
+	}
+	trigger_else = {
+		exists = house
+		house = {
+			kehillah_house_on_register_trigger = { TITLE = $TITLE$ }
+			has_variable = kehillah_household_ruling
+		}
+	}
+}
+
+# Scope: a character. A Jewish courtier of a Kehillah leader.
+kehillah_community_courtier_trigger = {
+	exists = court_owner
+	court_owner = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title
+	}
+	is_courtier_of = court_owner
+	is_jewish_character_trigger = yes
+}

@@ -313,6 +313,113 @@ types KehillahDomainDashboard
 		}
 	}
 
+	### The householder families, 540 x 48 (2026-12-25): how many, each head's
+	### portrait (up to eight), and the way to the Community Economy panel.
+	### Every part at a fixed position. The register also holds the leader's own
+	### house, first, which is not shown: hence nine for eight portraits.
+	### datacontext: the community title.
+	type kehillah_dom_families_strip = widget {
+		size = { 540 48 }
+		background = {
+			using = Background_Area_Dark
+			color = { 0.16 0.14 0.12 0.8 }
+			margin = { 2 2 }
+		}
+
+		button_standard = {
+			position = { 4 2 }
+			size = { 84 44 }
+			onclick = "[GetScriptedGui('kehillah_families_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('community', Title.MakeScope).End)]"
+			onclick = "[GetVariableSystem.Set('kehillah_families_show', 'yes')]"
+			onclick = "[GetVariableSystem.Set('kehillah_families_raise', 'yes')]"
+			tooltip = "KEHILLAH_DOM_FAMILIES_TT"
+			using = tooltip_se
+			text_single = {
+				position = { 2 3 }
+				size = { 80 16 }
+				autoresize = no
+				fontsize_min = 11
+				align = center|nobaseline
+				text = "KEHILLAH_DOM_FAMILIES_LABEL"
+				using = Font_Size_Small
+				alwaystransparent = yes
+			}
+			text_single = {
+				position = { 2 19 }
+				size = { 80 22 }
+				autoresize = no
+				align = center|nobaseline
+				text = "KEHILLAH_DOM_FAMILIES_COUNT"
+				alwaystransparent = yes
+			}
+		}
+		text_single = {
+			visible = "[EqualTo_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_household_count_value' ), '(CFixedPoint)0' )]"
+			position = { 100 12 }
+			size = { 330 24 }
+			autoresize = no
+			align = left|nobaseline
+			text = "kehillah_families_none"
+			using = Font_Size_Small
+			default_format = "#weak"
+		}
+		flowcontainer = {
+			position = { 98 3 }
+			spacing = 2
+			ignoreinvisible = yes
+			datamodel = "[DataModelFirst( Title.MakeScope.GetList( 'kehillah_households' ), '(int32)9' )]"
+			item = {
+				widget = {
+					visible = "[And( Scope.Var( 'kehillah_household_head' ).IsSet, Not( Scope.Var( 'kehillah_household_ruling' ).IsSet ) )]"
+					datacontext = "[Scope.Var( 'kehillah_household_head' ).Char]"
+					size = { 38 42 }
+					portrait_head_small = { position = { 0 1 } scale = 0.44 }
+					# Over the portrait, so its hover speaks of the family; the name
+					# in it still leads to the character's own tooltip.
+					button = {
+						size = { 38 42 }
+						onclick = "[DefaultOnCharacterClick( Character.GetID )]"
+						onrightclick = "[DefaultOnCharacterRightClick( Character.GetID )]"
+						tooltip = "KEHILLAH_DOM_FAMILY_HEAD_TT"
+						using = tooltip_se
+					}
+				}
+			}
+		}
+		button_standard = {
+			visible = "[GreaterThan_int32( GetDataModelSize( Title.MakeScope.GetList( 'kehillah_households' ) ), '(int32)9' )]"
+			position = { 446 9 }
+			size = { 38 30 }
+			onclick = "[GetScriptedGui('kehillah_families_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('community', Title.MakeScope).End)]"
+			onclick = "[GetVariableSystem.Set('kehillah_families_show', 'yes')]"
+			onclick = "[GetVariableSystem.Set('kehillah_families_raise', 'yes')]"
+			tooltip = "KEHILLAH_DOM_FAMILIES_TT"
+			using = tooltip_se
+			text_single = {
+				size = { 38 30 }
+				autoresize = no
+				align = center|nobaseline
+				text = "KEHILLAH_DOM_FAMILIES_MORE"
+				using = Font_Size_Small
+				alwaystransparent = yes
+			}
+		}
+		button_standard = {
+			name = "kehillah_dom_economy_button"
+			position = { 492 2 }
+			size = { 44 44 }
+			onclick = "[GetScriptedGui('kehillah_business_request_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			tooltip = "KEHILLAH_DOM_ECONOMY_BUTTON_TT"
+			using = tooltip_se
+			icon = {
+				position = { 6 6 }
+				size = { 32 32 }
+				texture = "gfx/interface/icons/flat_icons/economy.dds"
+				alwaystransparent = yes
+			}
+		}
+	}
+
 	### One pillar card, 170 x 260 (three pillars spec 4.6, 2026-12-24): the
 	### name, the level in large letters, five steps, up to three reasons, and
 	### what the level does. The score and every input are in its tooltip.

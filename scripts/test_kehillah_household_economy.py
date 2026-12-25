@@ -78,7 +78,7 @@ class HouseholdEconomyTest(unittest.TestCase):
         self.assertIn("kehillah_employment_body", domicile)
         self.assertNotIn("kehillah_household_economy_body", domicile)
         self.assertIn("DomicileBuilding.HasParameter('kehillah_household_management')", domicile)
-        self.assertIn("kehillah_economy_view", read("gui/window_my_realm.gui"))
+        self.assertIn("kehillah_dom_families_strip", read("gui/window_my_realm.gui"))
         self.assertIn("add = kehillah_household_credit_terms_rate_value", read("common/script_values/kehillah_banking_values.txt"))
         self.assertNotIn("create_title", EFFECTS)
         self.assertNotIn("set_government", EFFECTS)
