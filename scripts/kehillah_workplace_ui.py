@@ -651,6 +651,7 @@ def build(roles):
         'kehillah_wp_stat_working': sv('kehillah_employment_occupied_value'),
         'kehillah_wp_stat_idle': sv('kehillah_wp_without_work_value'),
         'kehillah_wp_stat_vacant': sv('kehillah_wp_vacancies_value'),
+        'kehillah_wp_stat_families': f"[{OWNER}.GetPrimaryTitle.MakeScope.ScriptValue('kehillah_household_count_value')|0]",
         'kehillah_wp_label_working': 'Work or study',
         'kehillah_wp_label_idle': 'Without work',
         'kehillah_wp_label_vacant': 'Vacant posts',

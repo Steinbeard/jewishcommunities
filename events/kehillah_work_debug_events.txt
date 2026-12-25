@@ -24,6 +24,7 @@
 #             (.11-.13 first: 1 sugar, 2 furs/amber/incense, 3 the rest)
 #   .60       our leader becomes a poet, and has Read the Kuzari
 #             (.30 takes up every offer on the board)
+#   .62       who is on the road for goods, and how far along
 #   .20       one ordinary draw of the board
 #   .21       log the cast, the pillars' rungs, and every contract
 # =====================================================================
@@ -839,5 +840,26 @@ kehillah_work_debug.60 = {
 		}
 		add_to_variable_list = { name = kehillah_mastered_works target = flag:work_kuzari }
 		debug_log = "kehillah_work_debug.60: our leader is a poet, and has Read the Kuzari"
+	}
+}
+kehillah_work_debug.62 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		every_character_task_contract = {
+			limit = { has_variable = kehillah_ct_traveller }
+			var:kehillah_ct_traveller = {
+				if = {
+					limit = { is_travelling = no }
+					debug_log = "kehillah_work_debug.62: a traveller, NOT on the road"
+				}
+				else_if = {
+					limit = { current_travel_plan ?= { final_destination_progress >= 0.5 } }
+					debug_log = "kehillah_work_debug.62: a traveller, on the way home"
+				}
+				else = { debug_log = "kehillah_work_debug.62: a traveller, on the way out" }
+				debug_log_scopes = yes
+			}
+		}
 	}
 }
