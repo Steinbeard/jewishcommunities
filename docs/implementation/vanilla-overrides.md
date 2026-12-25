@@ -44,7 +44,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (127)
+## Single definitions (128)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -117,6 +117,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/dlc/bp3/kehillah_kosher_bp3_journey_events.txt` | `events/dlc/bp3/bp3_journey_events.txt` | `bp3_journey.1400`, `bp3_journey.2100` | `kehillah_build_kosher_overrides.py` |
 | `events/dlc/ep3/kehillah_kosher_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.5020` | `kehillah_build_kosher_overrides.py` |
 | `events/kehillah_scholar_vanilla_override.txt` | `events/dlc/pam/pam_generic_events.txt` | `pam_generic_events.0001` | - |
+| `events/trait_specific_events/kehillah_dream_events.txt` | `events/trait_specific_events/trait_specific_ongoing_events.txt` | `trait_specific_ongoing.2010` | `kehillah_build_kosher_overrides.py` |
 | `gfx/portraits/portrait_animations/00_kehillah.modifierpack` | `gfx/portraits/portrait_animations/animations.modifierpack` | `council_chancellor` | - |
 | `history/characters/kehillah_samaritan_priesthood.txt` | `history/characters/bavlim.txt` | `samaritan_priesthood_akabon_viii`, `samaritan_priesthood_simeon_i`, `samaritan_priesthood_4`, `samaritan_priesthood_eleazar_x` | - |
 | `history/faiths/kehillah_baalei_hamiqra_faith_history.txt` | `history/faiths/00_abrahimic.txt` | `rabbinic_faith`, `karaism`, `haymanot`, `malabarism`, `samaritan`, `kabarism` | `kehillah_faith_revision_build.py` |
