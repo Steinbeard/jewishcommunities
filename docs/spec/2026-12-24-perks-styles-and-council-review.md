@@ -133,7 +133,7 @@ to the pillars, the building speed, the extra following community, the scholars 
 
 - **Study and writing are a group of their own for every Jew.** They stand beside the one personal scheme, so anyone can Sway a duke
   and study. Everybody has one place in the group, the Scholars two. In script the group is vanilla's `political`, which no Kehillah
-  uses for anything else; the Intrigue window calls it Study and Writing. A Jewish *lord in an administrative realm* shares that one
+  uses for anything else; the Intrigue window calls it Scholarly Schemes (first Study and Writing; renamed the same night at Daniel's wish). A Jewish *lord in an administrative realm* shares that one
   place with his government's own political schemes.
 - You still can't study the same book twice at once: there is one course of study at a time, and one book being written.
 - **A community the computer leads** follows the Parnasim when it is in danger. Otherwise it follows the style that fits its

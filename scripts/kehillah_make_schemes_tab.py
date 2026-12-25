@@ -13,7 +13,7 @@ HEADER = """####################################################################
 # personal scheme (common/schemes/scheme_types/kehillah_study_torah_scheme.txt).
 # Vanilla shows that group only to republics, administrative realms and the
 # like. Here it is also shown to anybody who has a scheme in it, and outside
-# those governments it is called "Study and Writing".
+# those governments it is called "Scholarly Schemes".
 # GENERATED from vanilla's type schemes_tab_vbox by
 # scripts/kehillah_make_schemes_tab.py. The changes are tagged "Jewish
 # Communities 2026-12-24"; do not edit by hand.

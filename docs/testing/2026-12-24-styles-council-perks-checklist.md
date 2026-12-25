@@ -8,12 +8,12 @@ master.
 
 Use a save you can throw away. The least certain checks come first.
 
-## 1. Two learning schemes at once
+## 1. Two scholarly schemes at once
 1. Lead Worms under the **Scholars**. Begin a course of study, then begin to write a book. Both must run, and neither may ask to end the other.
 2. Choose the **Parnasim** in a second game. Begin to write while you study: study ends, as before.
 3. With any style, study and also **Sway** somebody. Both run.
 4. Try to study a second book while one is under way: refused, with a readable reason.
-5. The Intrigue window shows a heading **Study and Writing** with the right number of places (1, or 2 for the Scholars). Look at the heading, the
+5. The Intrigue window shows a heading **Scholarly Schemes** (called Study and Writing in the first test) with the right number of places (1, or 2 for the Scholars). Look at the heading, the
    empty slot, and the Personal schemes above it. Then open the window as a feudal ruler and as an administrative one: it must look like vanilla's.
 6. Load a save made before this branch with a study course and a book under way. Both should carry on.
 
