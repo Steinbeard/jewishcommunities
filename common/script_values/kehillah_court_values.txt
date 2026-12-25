@@ -191,12 +191,7 @@ kehillah_court_pressure_growth_value = {
 	}
 	multiply = kehillah_court_pressure_growth_scale
 	if = {
-		limit = {
-			OR = {
-				NOT = { kehillah_no_crisis_blocks_hosting_trigger = yes }
-				NOT = { kehillah_region_can_field_bet_din_panel_trigger = yes }
-			}
-		}
+		limit = { kehillah_court_blocked_trigger = yes }
 		multiply = kehillah_court_pressure_blocked_factor
 	}
 	min = 0
@@ -346,6 +341,64 @@ kehillah_court_head_strain_value = {
 			add = 2
 		}
 	}
+}
+
+# --- 2026-12-25 (Daniel): the tooltip shows the yearly growth and each cause's
+# part of it. For display only: the quarterly tick reads
+# kehillah_court_pressure_growth_value, and these are its terms over four
+# quarters, so a new growth term needs a value and a tooltip line here. The
+# parts are shown before the halving of a court that cannot sit; the total
+# already has it.
+kehillah_court_pressure_year_scale = {
+	value = kehillah_court_pressure_growth_scale
+	multiply = 4
+}
+# Scope: the Kehillah leader.
+kehillah_court_pressure_yearly_value = {
+	value = kehillah_court_pressure_growth_value
+	multiply = 4
+}
+kehillah_court_pressure_yearly_base_value = {
+	value = kehillah_court_pressure_base_growth
+	multiply = kehillah_court_pressure_year_scale
+}
+kehillah_court_pressure_yearly_crowded_value = {
+	value = kehillah_court_pressure_crowded
+	multiply = kehillah_court_pressure_year_scale
+}
+kehillah_court_pressure_yearly_prepared_value = {
+	value = kehillah_court_pressure_prepared
+	multiply = kehillah_court_pressure_year_scale
+}
+# Scope: the community's title.
+kehillah_court_pressure_yearly_families_value = {
+	value = kehillah_household_count_value
+	multiply = kehillah_court_pressure_per_household
+	multiply = kehillah_court_pressure_year_scale
+}
+# Scope: a household head. A rivalry is seen from both heads, so each counts
+# half of it, as in the growth value.
+kehillah_court_pressure_yearly_head_value = {
+	value = 0
+	if = {
+		limit = {
+			exists = court_owner
+			kehillah_court_household_head_of_trigger = { LEADER = root.court_owner }
+		}
+		if = {
+			limit = { kehillah_court_hard_nature_trigger = yes }
+			add = kehillah_court_pressure_per_hard_head
+		}
+		every_relation = {
+			type = rival
+			limit = { kehillah_court_household_head_of_trigger = { LEADER = root.court_owner } }
+			add = {
+				value = kehillah_court_pressure_per_rival_pair
+				multiply = 0.5
+			}
+		}
+	}
+	multiply = kehillah_court_pressure_year_scale
 }
 
 # Scope: the Kehillah leader. About when the court may sit again: the year
