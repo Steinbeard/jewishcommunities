@@ -55,6 +55,9 @@ class ChooseSheelah(unittest.TestCase):
     def test_the_reply_comes_in_three_days(self):
         self.assertIn('id = kehillah_sheelah.0002 days = 3', block(source(EFFECTS), 'kehillah_sheelah_reply_effect'))
 
+    def test_the_reply_can_always_be_closed(self):
+        self.assertIn('fallback = yes', block(source(EVENTS), 'kehillah_sheelah.0002'))
+
 
 if __name__ == '__main__':
     unittest.main()
