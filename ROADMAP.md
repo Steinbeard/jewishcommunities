@@ -657,14 +657,15 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
 [The board](docs/implementation/2026-12-24-kehillah-contracts-stage-1a.md), [the appeals](docs/implementation/2026-12-24-kehillah-contracts-stage-1b-appeals.md),
 [the spec](docs/spec/2026-12-24-kehillah-contracts.md).
 
-**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILT, all six stages, NOT live-tested.**
+**Synods, the Gaon's rulings and the Sanhedrin (2026-12-24): BUILT, all six stages, and played.**
 The Synod and the Sanhedrin's session are activities of their own, with visible sides, two debates and matters that wait. A rite can receive a book into its canon.
 A Gaon who heads his rite rules for it alone, at the Kallah or the Assembly, and each community follows or refuses. The Assembly can be held in exile.
 A ruling of the Sanhedrin goes to every rite, and each keeps it or refuses it. When all keep one ruling, the Nasi has reached the last goal.
 Restoring the Sanhedrin takes the assent of seven rabbis, won by letter, vote or ruling. An opponent writes against it, and it passes to a successor.
 [The build note](docs/implementation/2026-12-24-synods-and-the-sanhedrin.md), [the spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
-- **Play** the forty-eight checks in the build note, and run its probes. The AI handover has never been seen to finish.
-- **Daniel:** the ten choices in the spec's section 13, and ten more in the build note. The largest: AI leaders no longer restore the Sanhedrin.
+- **Played 2026-12-24:** [the record](docs/testing/2026-12-24-synods-and-sanhedrin-live-test.md), with what nobody has reached yet at its end.
+- **Daniel:** the ten choices in the spec's section 13, and eighteen in the build note. The largest: AI leaders no longer restore the Sanhedrin, and
+  the last goal can come with the first ruling.
 **Everyday events, conflicts with other systems: FIXED 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.**
 - **Play** the five checks in [the note](docs/implementation/2026-12-23-everyday-events-conflict-fixes.md).
 - A Due at the Gate and The Count of the Households gave way to the contract board (2026-12-24).

@@ -1,6 +1,7 @@
 ﻿# Synods, the Gaon's rulings and the Sanhedrin: the build
 
-**Status:** BUILT, all six stages, and checked in source (2026-12-24). **Nothing here has been played yet.** The spec is
+**Status:** BUILT, all six stages, and played on the same day (2026-12-24). [The test record](../testing/2026-12-24-synods-and-sanhedrin-live-test.md)
+says what was seen, what was fixed and what nobody has reached yet. The spec is
 [here](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md); this note says what the code does and where it departs.
 
 **Replaces** the build described in [Synod consolidation](../spec/2026-11-26-synod-consolidation.md) and the vote parts of
@@ -25,18 +26,18 @@
 
 ## Stage 0: probes
 
-Written in `events/kehillah_sitting_debug_events.txt`, **not run**. None of the spec's section 14 has an answer from the game yet.
+Written in `events/kehillah_sitting_debug_events.txt` and answered in the live test.
 
 | Question (spec 14) | How to see it | Answer |
 |---|---|---|
-| Our copy of the side panel shows and updates | Host a Synod, open the activity window | open |
-| Three lists fit | The same | open |
-| The landed stand-in hands over to an AI head | `event kehillah_sitting_debug.7`, wait a few weeks, search `debug.log` for `KEHILLAH_SITTING AI HANDOFF` | open |
+| Our copy of the side panel shows and updates | Host a Synod, open the activity window | Yes. Redrawn after the first look |
+| Three lists fit | The same | Yes, up to thirteen delegates |
+| The landed stand-in hands over to an AI head | `event kehillah_sitting_debug.7`, wait a few weeks, search `debug.log` for `KEHILLAH_SITTING AI HANDOFF` | Yes, within two weeks, though not every time |
 | Leaders in each rite in 867, 1066, 1178 | `event kehillah_sitting_debug.1` in each start | open |
-| Supporters pass to an heir | `event kehillah_sanhedrin_road_debug.2`, then let the leader die; search `debug.log` for `KEHILLAH_ROAD` | open |
+| Supporters pass to an heir | `event kehillah_sanhedrin_road_debug.2`, then let the leader die; search `debug.log` for `KEHILLAH_ROAD` | Yes, most of them |
 | A sitting with the old Synod intent survives the update | Load a save made during one | open |
 
-If the panel fails, the sides are still named in the event text and the roll call.
+The sides are also named in the event text and the roll call.
 
 ## Stages 1 and 2: how it is built
 
@@ -110,7 +111,7 @@ then follows or refuses for up to five years, and he can win refusers over one b
 | Weighing, ruling, the yearly look, how it ends | `common/scripted_effects/kehillah_reception_effects.txt` |
 | The events `kehillah_reception.0001` to `.0021` | `scripts/kehillah_reception_build.py` writes them |
 | Seek Assent | `common/character_interactions/kehillah_assent_interactions.txt` |
-| The alert for a refuser | `common/important_actions/kehillah_matter_actions.txt` |
+| The entry for those who refuse | `common/important_actions/kehillah_matter_actions.txt`, in the current situation: alerts can't share an icon |
 | The Assembly in exile, and its names | `kehillah_olives_in_exile_trigger`, `kehillah_assembly_custom_loc.txt` |
 
 **How it runs.**
@@ -118,7 +119,7 @@ then follows or refuses for up to five years, and he can win refusers over one b
    Bans and calling it off are hidden there.
 2. `kehillah_motion_put_effect` sends a Gaon's question to `kehillah_reception.0001` instead of to a debate.
 3. While he weighs it, the motion is on the gathering. When he rules it passes to the rite, because the gathering ends.
-4. The ruling belongs to the academy's title, not to the man. If he dies, his successor inherits the refusers and the alert.
+4. The ruling belongs to the academy's title, not to the man. If he dies, his successor inherits the refusers.
 5. AI leaders answer at once. A player gets a letter. Each year refusers whose reasons have changed come round.
 6. After five years, or as soon as nobody refuses, it closes: kept, settled, standing or overturned.
 
@@ -164,13 +165,23 @@ members of the College, or think 20 or more of the Nasi and hold Iyyun or Pesak 
 piety. The yearly chance is 2 for each year of refusal, plus up to 10 for their share, at most 25. A player in the old rite chooses whether to go.
 
 **The last goal.** When no rite refuses or has yet to answer, a rite besides the Nasi's own took the ruling up, and every rite now keeps it,
-`kehillah_sanhedrin_rites.0020` rewards him, and his community's record gets its largest single entry (250), once.
+`kehillah_sanhedrin_rites.0020` rewards him, and his community's record gets its largest single entry (250). Once for each court
+(`kehillah_hc_one_law` on its title); after that such a ruling is a short message.
 
 **The College.** While fewer than seven sit, the nearest rabbis beyond the court's reach are seated too, if they don't think ill of the Nasi. Their seats
 don't lapse for distance (`kehillah_sanhedrin_from_afar`).
 
 **Questions from every rite.** The agenda has a page for what the other rites ask, one rite at a time, and the practice page has one for asking the others to do as
 the Nasi's own rite does. The Sanhedrin can be called for any of these, and the alert counts them.
+
+**The session waits** up to eight months for its members, and opens when the last who accepted is there. Whoever can't arrive in that time never
+comes, and Sana'a is seven months from Jerusalem. A closer College meets sooner.
+
+**The rites stay one faith.** The engine makes a rite a faith of its own once it differs enough from the main one, and that is the Nasi's own after
+the restoration. `kehillah_rite_kinship_effects.txt` brings back whoever still holds the Oral Torah.
+
+**Marriage is the rites' own question.** Vanilla ends polygamy in the main rite by an event of its own. Every rite now carries the marks that hold
+it off, in starts from the year 1000 on.
 
 **Fixed on the way.** An author whose book several rites receive gets one letter, not one from each.
 
@@ -264,6 +275,20 @@ The ten choices in the spec's section 13 are still open. These came up in the bu
 9. **How fast seven assents come** is a guess too. One letter a year and a Synod now and then should take most of a life, or two.
 10. **A favor in the petition is always used** when your liege owes you one. There is no choice to keep it.
 
+These came up in play:
+
+11. **The last goal can come with the first ruling.** Three members came, all four voted for monogamy, the other two rites agreed at once, and the
+    court had reached its end within half a year of its restoration. If that is too soon, the goal could ask for several rulings that all keep.
+    Its reward now comes once for each court.
+12. **The Nasi permits or forbids a tenet only with the College.** Vanilla's two decisions for it are hidden from him.
+13. **The court falls at once** when another faith takes its county, or when a Rabbinic king takes it from the living Nasi. There is no time to win it back.
+14. **A ruling never puts a rite outside the faith,** however far apart they grow. Only giving up the Oral Torah does.
+15. **A rite that splits off** is named after its founder's town.
+16. **A threat adds to persuasion** when you seek assent. It used to replace it, and could be worth less than nothing.
+17. **AI Bet Dins now really sit,** and everyone within diplomatic range hears of each: about eight a year for most leaders. If that is too much
+    news, it could be kept to courts of your own rite, or to those of note.
+18. **AI Synods are rare:** none in fourteen years with nobody playing, and by the numbers one in about fifteen years for each rite.
+
 ## What to play
 
 Use a test save. `event kehillah_sitting_debug.2` makes you the head of your rite with prestige, and `.3` puts two matters before it.
@@ -286,7 +311,7 @@ Use a test save. `event kehillah_sitting_debug.2` makes you the head of your rit
 in your rite, with every book written in play.
 
 14. **Run `.8` in each start.** If no rite has a ready book in 1066 or 1178, three masters may be too many (`kehillah_canon_masters`).
-15. **Run `.10`:** the log shows *Chovot ha-Levavot* at its old standing, at 9, and back.
+15. **Run `.9`, then `.10`:** the log shows *Chovot ha-Levavot* at its old standing, at 9, and back.
 16. **Put a book to a Synod.** Its name shows in the option, the letters, the debate and the ruling, for an old work and for one written
     in play. In the library it stands as Foundational afterward.
 17. **Argue from the sources** as a rabbi with mastered books: the option names one that fits the question.
@@ -296,8 +321,8 @@ may rule, and later each community's answer and score.
 
 18. **Hold a Kallah** and seat the learned in front. In the last scene choose to rule, and pick a question.
 19. **The forecast:** the first row's leader and the other Gaon have portraits, and the hover lists who would refuse.
-20. **Rule.** The faith window shows the change, and an alert appears for each refuser. The Kallah then ends by itself.
-21. **Seek Assent** from the alert. The reasons add up, and a success removes the alert.
+20. **Rule.** The faith window shows the change, and the refusers stand in one entry of the current situation. The Kallah then ends by itself.
+21. **Seek Assent** from that entry. The reasons add up, and a success takes the leader off it.
 22. **Settle one:** `.4` leaves a single refuser; `.5`, then `.2`, closes it. With five or more other communities it settles, and the record names it.
 23. **Overturn one:** rule again (`.6` rests the rite), `.3` makes everyone refuse, then `.5` and `.2`. The rite goes back to what it was.
 24. **Let it rest** at the forecast: you are back at the letters and can still choose.
@@ -340,7 +365,7 @@ what each rabbi would weigh.
 
 - Stage 6, xTiger against the commit before it: no new report. A fault planted in each of its nine script files was caught, so all are read. No test fails that didn't before stage 1. `test_kehillah_sanhedrin_road.py` is new.
 - **In the engine:** another session's debug game on 2026-12-24 at 17:20 loaded stages 1 to 5. Its `error.log` has no script error in their files,
-  only notices about variables and probes that nothing calls. That shows that they parse, and nothing more. Stage 6 has not been loaded.
+  only notices about variables and probes that nothing calls. That shows that they parse, and nothing more. Stage 6 was first loaded in the live test.
 
 - Stage 5, xTiger against the last run of stage 4: no new report. No test fails that didn't before stage 1. `test_kehillah_sanhedrin_rites.py` is new.
 

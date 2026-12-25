@@ -45,6 +45,8 @@ otherwise.
   `yearly_on_actions.txt` l.370-433 reads those variables, so it never fires
   `jewish_events.0001`. Pre-1000 starts (vanilla's 867) keep vanilla's own event untouched. The
   mod ships no such bookmark.
+  *2026-12-24:* every rite carries the two variables now, also one founded later. The check reads the main rite, and that is
+  the Nasi's own once the Sanhedrin stands.
 - **Founding** (`kehillah_found_minhag_ashkenaz_effect`, run on the founder):
   1. Create the rite, then move `culture:ashkenazi` from Rabbinism to it.
   2. Move every living Rabbinic character into it who either is Ashkenazi by culture, or is a

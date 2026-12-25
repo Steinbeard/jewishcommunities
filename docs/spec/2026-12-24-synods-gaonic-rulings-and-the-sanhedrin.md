@@ -1,4 +1,4 @@
-﻿**Status:** BUILT 2026-12-24, all six stages, not played yet. Approved by Daniel that day ("Please spec and do a well documented
+﻿**Status:** BUILT 2026-12-24, all six stages, and [played](../testing/2026-12-24-synods-and-sanhedrin-live-test.md). Approved by Daniel that day ("Please spec and do a well documented
 implementation Once the other active agents eventually finishing"; then "You're free to do your work!"). What is built, stage by
 stage, and where it departs from this text is in [the build note](../implementation/2026-12-24-synods-and-the-sanhedrin.md).
 The details marked **(mine)** in section 13 are my choices, and Daniel can change any of them.
