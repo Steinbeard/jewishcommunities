@@ -1,6 +1,6 @@
 **Status:** built and tested in game, 2026-12-25. Builds
-[the guest judge, and who is Av Beit Din](../spec/2026-12-24-guest-judge-and-av-beit-din.md). Two small seating changes were made
-after the last long run; see "Not tested".
+[the guest judge, and who is Av Beit Din](../spec/2026-12-24-guest-judge-and-av-beit-din.md). What is still untested is at
+the end.
 
 # The guest judge: what was built
 
@@ -44,11 +44,13 @@ after the last long run; see "Not tested".
 | 12, AI hosts | From June 1067 to January 1073, 65 sittings opened and all had a full court. Before: 147 of 190 |
 | 16, visitors | One sitting at -95: two leaders and two merchants came from elsewhere |
 
+A full house was staged at Rome: 30 people inside and the Dayyan outside. The game refused him, and two people who were present took
+the seats. In that last run, with the final code and the event text review merged, all 20 sittings that opened had a full court.
+
 No new xTiger reports. The unit tests that touch this still pass.
 
 ## Not tested
 
-- The change for a full house, and a safer check in the follower's event, were made after the long run.
 - A follower's late answer was tested by making the court rule while the window was open. The AI's own rulings that night came
   after the answer.
 - A landed Jewish leader who picks a guest judge as an AI.
