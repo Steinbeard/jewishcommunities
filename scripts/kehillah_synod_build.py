@@ -66,10 +66,12 @@ KINDS = {
         rule='kehillah_synod_invite_rule_delegates',
         scene='temple',
     ),
-    # Its members live from Italy to Yemen: two of seven came to the first
-    # session played (2026-12-24), and too few came to rule.
+    # Its members live from Italy to Yemen (Sana'a is 223 days from Jerusalem),
+    # and whoever would be late never comes. Two of seven came to the first
+    # session played (2026-12-24), too few to rule. It opens when the last who
+    # accepted is there, so leaving the far ones uninvited is quicker.
     'sanhedrin': dict(
-        wait=4, guests='''		modifier = {
+        wait=8, guests='''		modifier = {
 			add = 30
 			desc = KEHILLAH_SANHEDRIN_GUEST_MEMBER
 		}
@@ -293,11 +295,6 @@ def activity(kind):
 			scope:minimal_travel_time > 60
 			add = -15
 			desc = KEHILLAH_KALLAH_GUEST_LONG_ROAD
-		}}
-		modifier = {{
-			scope:estimated_arrival_diff_days < 0
-			add = -30
-			desc = KEHILLAH_KALLAH_GUEST_WOULD_BE_LATE
 		}}
 	}}
 
