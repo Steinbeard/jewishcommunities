@@ -1,0 +1,384 @@
+##########################################################################
+# THE INTRIGUE WINDOW'S LIST OF SCHEMES (2026-12-24)
+# Study and writing are "political" schemes, so that they stand beside the one
+# personal scheme (common/schemes/scheme_types/kehillah_study_torah_scheme.txt).
+# Vanilla shows that group only to republics, administrative realms and the
+# like. Here it is also shown to anybody who has a scheme in it, and outside
+# those governments it is called "Scholarly Schemes".
+# GENERATED from vanilla's type schemes_tab_vbox by
+# scripts/kehillah_make_schemes_tab.py. The changes are tagged "Jewish
+# Communities 2026-12-24"; do not edit by hand.
+##########################################################################
+types IntrigueWindowTypes
+{
+	type schemes_tab_vbox = vbox {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+
+		visible = "[IntrigueWindow.IsTabShown( 'schemes' )]"
+
+		hbox = {
+			margin = { 0 10 }
+
+			## My Scheme Countermeasures
+			widget_scheme_countermeasures = {}
+		}
+
+		### SCHEMES
+		scrollbox = {
+			name = "schemes"
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+
+			state = {
+				name = _show
+				using = Animation_FadeIn_Quick
+			}
+
+			state = {
+				name = _hide
+				alpha = 0
+			}
+
+			background = {
+				texture = "gfx/interface/skinned/illustrations/council/bg_council_spymaster.dds"
+				margin = { -5 0 }
+				fittype = end
+				alpha = 0.3
+
+				modify_texture = {
+					texture = "gfx/interface/component_masks/mask_fade_vertical.dds"
+					blend_mode = alphamultiply
+					mirror = vertical
+				}
+			}
+
+			blockoverride "scrollbox_content"
+			{
+				## My Schemes
+				vbox = {
+					name = "my_own_schemes"
+					widgetid = "my_own_schemes"
+					layoutpolicy_horizontal = expanding
+					spacing = 10
+
+					vbox = {
+						name = "my_contract_schemes"
+						visible = "[SkillSchemeGroup.HasSchemes]"
+						datacontext = "[IntrigueWindow.GetContractSchemes]"
+						layoutpolicy_horizontal = expanding
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "CONTRACT_SCHEMES_CONCEPT"
+						}
+
+						vbox = {
+							name = "my_own_contract_schemes"
+							visible = "[SkillSchemeGroup.HasSchemes]"
+							layoutpolicy_horizontal = expanding
+
+							datamodel = "[SkillSchemeGroup.GetSchemes]"
+							item = {
+								widget_own_scheme_item = {
+									layoutpolicy_horizontal = expanding
+								}
+							}
+						}
+					}
+
+					vbox = {
+						name = "my_hostile_schemes"
+						datacontext = "[IntrigueWindow.GetHostileSchemes]"
+						layoutpolicy_horizontal = expanding
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "[hostile_schemes|E]"
+						}
+
+						vbox = {
+							name = "my_own_hostile_schemes"
+							visible = "[SkillSchemeGroup.HasSchemes]"
+							layoutpolicy_horizontal = expanding
+
+							datamodel = "[SkillSchemeGroup.GetSchemes]"
+							item = {
+								widget_own_scheme_item = {
+									layoutpolicy_horizontal = expanding
+								}
+							}
+						}
+
+						text_multi = {
+							name = "no_own_hostile_schemes"
+							visible = "[Not(SkillSchemeGroup.HasSchemes)]"
+							layoutpolicy_horizontal = expanding
+							minimumsize = { 0 110  }
+
+							text = "SCHEME_WINDOW_NOT_OWNED_SCHEMES"
+							default_format = "#low;italic"
+							align = center
+
+							background = {
+								using = Background_Area
+							}
+						}
+					}
+
+					vbox = {
+						name = "my_personal_schemes"
+						datacontext = "[IntrigueWindow.GetPersonalSchemes]"
+						layoutpolicy_horizontal = expanding
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "[personal_schemes|E]"
+						}
+
+						vbox = {
+							name = "my_own_personal_schemes"
+							widgetid = "my_own_personal_schemes"
+							visible = "[SkillSchemeGroup.HasSchemes]"
+							layoutpolicy_horizontal = expanding
+
+							datamodel = "[SkillSchemeGroup.GetSchemes]"
+							item = {
+								widget_own_scheme_item = {
+									layoutpolicy_horizontal = expanding
+								}
+							}
+						}
+
+						text_multi = {
+							name = "no_own_personal_schemes"
+							visible = "[Not(SkillSchemeGroup.HasSchemes)]"
+							layoutpolicy_horizontal = expanding
+							minimumsize = { 0 110  }
+
+							text = "SCHEME_WINDOW_NOT_OWNED_SCHEMES"
+							default_format = "#low;italic"
+							align = center
+
+							background = {
+								using = Background_Area
+							}
+						}
+					}
+
+					vbox = {
+						name = "my_political_schemes"
+						datacontext = "[IntrigueWindow.GetPoliticalSchemes]"
+						datacontext = "[IntrigueWindow.GetCharacter]"
+						visible = "[Or( SkillSchemeGroup.HasSchemes, Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) )]" # Jewish Communities 2026-12-24
+						layoutpolicy_horizontal = expanding
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "[political_schemes|E]"
+							visible = "[Not( Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) )]" # Jewish Communities 2026-12-24
+						}
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "KEHILLAH_LEARNING_SCHEMES"
+							visible = "[Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) )]" # Jewish Communities 2026-12-24
+						}
+
+						vbox = {
+							name = "my_own_political_schemes"
+							visible = "[SkillSchemeGroup.HasSchemes]"
+							layoutpolicy_horizontal = expanding
+
+							datamodel = "[SkillSchemeGroup.GetSchemes]"
+							item = {
+								widget_own_scheme_item = {
+									layoutpolicy_horizontal = expanding
+								}
+							}
+						}
+
+						text_multi = {
+							name = "no_own_political_schemes"
+							visible = "[Not( SkillSchemeGroup.HasSchemes )]"
+							layoutpolicy_horizontal = expanding
+							minimumsize = { 0 110  }
+
+							text = "SCHEME_WINDOW_NOT_OWNED_SCHEMES"
+							default_format = "#low;italic"
+							align = center
+
+							background = {
+								using = Background_Area
+							}
+						}
+					}
+
+					vbox = {
+						name = "my_trade_schemes"
+						datacontext = "[IntrigueWindow.GetTradeSchemes]"
+						datacontext = "[IntrigueWindow.GetCharacter]"
+						visible = "[Character.GetGovernment.HasRule( 'profit_trade_routes' )]"
+						layoutpolicy_horizontal = expanding
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "[trade_schemes|E]"
+						}
+
+						vbox = {
+							name = "my_own_trade_schemes"
+							visible = "[SkillSchemeGroup.HasSchemes]"
+							layoutpolicy_horizontal = expanding
+
+							datamodel = "[SkillSchemeGroup.GetSchemes]"
+							item = {
+								widget_own_scheme_item = {
+									layoutpolicy_horizontal = expanding
+								}
+							}
+						}
+
+						text_multi = {
+							name = "no_own_trade_schemes"
+							visible = "[Not( SkillSchemeGroup.HasSchemes )]"
+							layoutpolicy_horizontal = expanding
+							minimumsize = { 0 110  }
+
+							text = "SCHEME_WINDOW_NOT_OWNED_TRADE_SCHEMES"
+							default_format = "#low;italic"
+							align = center
+
+							background = {
+								using = Background_Area
+							}
+						}
+					}
+				}
+
+				## Known schemes
+				vbox = {
+					name = "discovered_schemes"
+					layoutpolicy_horizontal = expanding
+					margin_top = 10
+
+					hbox = {
+						layoutpolicy_horizontal = expanding
+
+						expand = {}
+
+						margin = { 0 -4 } #Uses a negative margin to make the header be the same height as regular text labels. Doesn't affect any of the content.
+						margin_right = 35 #Margin to offset the icon size
+
+						background = {
+							margin_left = 40
+							margin_right = 40
+
+							texture = "gfx/interface/component_tiles/tile_title_bg_01.dds"
+							spriteType = Corneredtiled
+							spriteborder = { 40 8 }
+							texture_density = 2
+
+							modify_texture = {
+								name = "mask"
+								texture = "gfx/interface/component_masks/mask_fade_horizontal_middle_thick.dds"
+								spriteType = Corneredstretched
+								spriteborder = { 0 0 }
+								blend_mode = alphamultiply
+							}
+						}
+
+						icon = {
+							name = "discovered_icon"
+							size = { 35 35 }
+							texture = "gfx/interface/icons/schemes/icon_discovered_scheme.dds"
+						}
+
+						text_single = {
+							text = "SCHEME_WINDOW_KNOWN_SCHEMES_TITLE"
+							align = nobaseline
+						}
+
+						expand = {}
+					}
+
+					vbox = {
+						name = "known_schemes_grid"
+						visible = "[IntrigueWindow.HasKnownSchemes]"
+						layoutpolicy_horizontal = expanding
+
+						datamodel = "[IntrigueWindow.GetKnownSchemes]"
+						item = {
+							vbox_discovered_scheme_item = {
+								layoutpolicy_horizontal = expanding
+							}
+						}
+					}
+
+					text_multi = {
+						name = "no_own_schemes"
+						visible = "[Not(IntrigueWindow.HasKnownSchemes)]"
+						layoutpolicy_horizontal = expanding
+						minimumsize = { 0 110  }
+
+						text = "SCHEME_WINDOW_NOT_KNOWN_SCHEMES"
+						default_format = "#low"
+						align = center
+
+						background = {
+							using = Background_Area
+						}
+					}
+				}
+			}
+		}
+
+		## Autofill agent button
+		hbox = {
+			layoutpolicy_horizontal = expanding
+			margin = { 10 10 }
+			spacing = 5
+
+			tooltip = "SCHEME_WINDOW_AUTO_ASSIGN_AGENTS_TOOLTIP"
+
+			divider = {
+				layoutpolicy_horizontal = expanding
+
+				modify_texture = {
+					texture = "gfx/interface/component_masks/mask_fade_horizontal_thick.dds"
+					blend_mode = alphamultiply
+				}
+			}
+
+			icon = {
+				size = { 30 30 }
+				texture = "gfx/interface/icons/message_feed/spy_master.dds"
+			}
+
+			button_checkbox_label = {
+				size = { 30 30 }
+				onclick = "[IntrigueWindow.ToggleAutoAssigningAgents]"
+
+				blockoverride "checkbox"
+				{
+					checked = "[IntrigueWindow.IsAutoAssigningAgents]"
+				}
+
+				blockoverride "text"
+				{
+					text = "SCHEME_WINDOW_AUTO_ASSIGN_AGENTS"
+				}
+			}
+
+			divider = {
+				layoutpolicy_horizontal = expanding
+
+				modify_texture = {
+					texture = "gfx/interface/component_masks/mask_fade_horizontal_thick.dds"
+					blend_mode = alphamultiply
+					mirror = horizontal
+				}
+			}
+		}
+	}
+}

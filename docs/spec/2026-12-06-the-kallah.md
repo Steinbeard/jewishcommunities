@@ -99,6 +99,8 @@ CK3 never plans an activity for a landless host. The Kallah uses the Bet Din's l
      - a landed Gaon plans it himself;
      - otherwise a landed stand-in plans it, chosen in the Bet Din's order: the quarter's count, then his liege, then the top liege.
 2. **The handoff** (`on_start`): the activity passes to the Gaon (`set_activity_host`), and he pays the cost.
+   *2026-12-24:* he pays what the community chest holds, up to the cost. The cost is a year's income and AI communities spend as they
+   earn, so with a full chest as the condition no Gaon called one in five years.
 3. **Gathering** (`.0100`):
    - The Gaon takes a random host intent.
    - Up to `kehillah_kallah_ai_forced_guests` (20) AI guests are added outright: disciples first, then sages and leaders in reach.

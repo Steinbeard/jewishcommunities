@@ -1,0 +1,77 @@
+"""Generate gui/kehillah_schemes_tab.gui from vanilla's window_intrigue.gui.
+
+usage: kehillah_make_schemes_tab.py <vanilla window_intrigue.gui> <out .gui>
+
+Run it again after every CK3 patch. The file replaces one widget type of the
+Intrigue window, the list of the character's own schemes.
+"""
+import sys
+
+HEADER = """##########################################################################
+# THE INTRIGUE WINDOW'S LIST OF SCHEMES (2026-12-24)
+# Study and writing are "political" schemes, so that they stand beside the one
+# personal scheme (common/schemes/scheme_types/kehillah_study_torah_scheme.txt).
+# Vanilla shows that group only to republics, administrative realms and the
+# like. Here it is also shown to anybody who has a scheme in it, and outside
+# those governments it is called "Scholarly Schemes".
+# GENERATED from vanilla's type schemes_tab_vbox by
+# scripts/kehillah_make_schemes_tab.py. The changes are tagged "Jewish
+# Communities 2026-12-24"; do not edit by hand.
+##########################################################################
+"""
+TAG = "# Jewish Communities 2026-12-24"
+KEHILLAH = "Character.GetGovernment.IsType( 'kehillah_government' )"
+VANILLA_LABEL = '''\t\t\t\t\t\ttext_label_center = {
+\t\t\t\t\t\t\tlayoutpolicy_horizontal = expanding
+\t\t\t\t\t\t\ttext = "[political_schemes|E]"
+\t\t\t\t\t\t}
+'''
+
+
+def type_block(text, name):
+    start = text.index("\ttype " + name + " = ")
+    depth, i = 0, text.index("{", start)
+    while True:
+        c = text[i]
+        if c == "#":
+            i = text.index("\n", i)
+            continue
+        if c == '"':
+            i = text.index('"', i + 1)
+        depth += (c == "{") - (c == "}")
+        if depth == 0:
+            return text[start:i + 1] + "\n"
+        i += 1
+
+
+def build(vanilla):
+    block = type_block(vanilla, "schemes_tab_vbox")
+    head, rest = block.split('name = "my_political_schemes"', 1)
+    lines = rest.split("\n")
+    n = next(i for i, l in enumerate(lines) if l.strip().startswith("visible = "))
+    line = lines[n]
+    indent = line[:len(line) - len(line.lstrip())]
+    shown = line.strip()[len('visible = "['):-len(']"')]
+    lines[n] = f'{indent}visible = "[Or( SkillSchemeGroup.HasSchemes, {shown} )]" {TAG}'
+    rest = "\n".join(lines)
+    assert rest.count(VANILLA_LABEL) == 1, "the group's heading has changed"
+    ours = f"Or( {KEHILLAH}, Not( {shown} ) )"
+
+    def label(text, visible):
+        return VANILLA_LABEL.replace('text = "[political_schemes|E]"\n',
+                                     f'text = "{text}"\n\t\t\t\t\t\t\tvisible = "[{visible}]" {TAG}\n')
+
+    rest = rest.replace(VANILLA_LABEL, label("[political_schemes|E]", f"Not( {ours} )") + "\n"
+                        + label("KEHILLAH_LEARNING_SCHEMES", ours))
+    return head + 'name = "my_political_schemes"' + rest
+
+
+def main(source, out):
+    vanilla = open(source, encoding="utf-8-sig", newline="").read().replace("\r\n", "\n")
+    text = HEADER + "types IntrigueWindowTypes\n{\n" + build(vanilla) + "}\n"
+    with open(out, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write(text)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

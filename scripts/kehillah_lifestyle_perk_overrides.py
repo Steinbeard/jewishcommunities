@@ -8,6 +8,8 @@ names (so they replace vanilla's), then:
   listed in KEHILLAH_BLOCKS;
 - adds one tooltip line (gated on FLAG) per perk listed in KEHILLAH_TEXT, for
   Kehillah effects that live in the mod's own scripts (has_perk checks);
+- gives the perks in KEHILLAH_NAMES another name while the leader's government has
+  FLAG (it goes back to vanilla's by itself if the government changes);
 - hides vanilla tooltip lines that describe vassal-only effects (HIDE_TEXT).
 Everything else stays identical to vanilla.
 
@@ -46,8 +48,6 @@ KEHILLAH_BLOCKS = {
     "00_stewardship_1_wealth_tree_perks.txt": {
         "heregeld_perk": ["domicile_monthly_gold_add = 0.15"],
         "detailed_ledgers_perk": ["monthly_income_mult = 0.05"],
-        "war_profiteer_perk": ["independent_ruler_opinion = 5"],
-        "fearful_troops_perk": ["domicile_monthly_gold_mult = 0.1"],
         "it_is_my_domain_perk": ["different_culture_opinion = 5", "different_faith_opinion = 5"],
         # The landless flag drops vanilla's income per stress; keep it.
         "golden_aplomb_perk": ["monthly_income_per_stress_level_mult = 0.1"],
@@ -60,7 +60,6 @@ KEHILLAH_BLOCKS = {
         "cutting_corners_perk": ["domicile_build_prestige_cost = -0.1"],
         "professional_workforce_perk": ["domicile_build_speed = -0.2"],
         "centralization_perk": ["domicile_monthly_prestige_add = 0.15"],
-        "popular_figurehead_perk": ["general_opinion = 5"],
         "divided_attention_perk": ["domicile_monthly_gold_add = 0.15"],
     },
     "00_stewardship_3_duty_tree_perks.txt": {
@@ -83,16 +82,19 @@ KEHILLAH_BLOCKS = {
 # or county mechanics.
 KEHILLAH_TEXT = {
     "00_diplomacy_1_foreign_affairs_tree_perks.txt": {
-        "defensive_negotiations_perk": "kehillah_perk_stability_actions_effect",
+        "defensive_negotiations_perk": "kehillah_perk_both_sides_effect",
     },
     "00_martial_2_authority_tree_perks.txt": {
-        "absolute_control_perk": "kehillah_perk_stability_actions_effect",
+        "absolute_control_perk": "kehillah_perk_court_respect_effect",
     },
     "00_stewardship_1_wealth_tree_perks.txt": {
         "at_any_cost_perk": "kehillah_perk_prosperity_actions_effect",
+        "war_profiteer_perk": "kehillah_perk_lords_pay_effect",
+        "fearful_troops_perk": "kehillah_perk_firm_terms_effect",
     },
     "00_stewardship_2_domain_tree_perks.txt": {
         "centralization_perk": "kehillah_perk_prosperity_actions_effect",
+        "popular_figurehead_perk": "kehillah_perk_collections_effect",
     },
     "00_learning_2_scholarship_tree_perks.txt": {
         "sanctioned_loopholes_perk": "kehillah_perk_greatness_actions_effect",
@@ -103,8 +105,19 @@ KEHILLAH_TEXT = {
         "scholarly_circles_perk": "kehillah_perk_seek_copy_effect",
     },
     "00_learning_3_theology_tree_perks.txt": {
-        "clerical_justifications_perk": "kehillah_perk_greatness_actions_effect",
+        "clerical_justifications_perk": "kehillah_perk_sermon_voice_effect",
     },
+}
+
+# 2026-12-24: perks named for what they do for a community. The key is
+# <perk>_kehillah_name (localization/english/kehillah_lifestyle_perks_l_english.yml).
+KEHILLAH_NAMES = {
+    "00_diplomacy_1_foreign_affairs_tree_perks.txt": ["defensive_negotiations_perk"],
+    "00_martial_2_authority_tree_perks.txt": ["absolute_control_perk"],
+    "00_stewardship_1_wealth_tree_perks.txt": ["war_profiteer_perk", "fearful_troops_perk", "heregeld_perk"],
+    "00_stewardship_2_domain_tree_perks.txt": ["defensive_measures_perk", "popular_figurehead_perk"],
+    "00_stewardship_3_duty_tree_perks.txt": ["large_levies_perk"],
+    "00_learning_3_theology_tree_perks.txt": ["clerical_justifications_perk"],
 }
 
 # Tooltip lines whose own gate tests another flag than FLAG.
@@ -170,6 +183,13 @@ def modifier_block(mods):
             + T + "}" + NL)
 
 
+def name_branch(perk):
+    return (NL + T * 3 + "triggered_desc = { # KEHILLAH: its name for a community leader" + NL
+            + T * 4 + "trigger = { government_has_flag = " + FLAG + " }" + NL
+            + T * 4 + "desc = " + perk + "_kehillah_name" + NL
+            + T * 3 + "}")
+
+
 def main(game):
     ver = "unknown"
     try:
@@ -190,6 +210,12 @@ def main(game):
                 text = text[:eff[1]] + text_line(key) + text[eff[1]:]
             else:
                 text = text[:close] + NL + T + "effect = {" + text_line(key) + NL + T + "}" + NL + text[close:]
+        for perk in KEHILLAH_NAMES.get(fn, []):
+            start, _, close = perk_span(text, perk)
+            nm = block_span(text, r"^\tname\s*=\s*\{\s*first_valid\s*=\s*\{", start, close)
+            if not nm:
+                raise SystemExit(f"{perk}: no name block to add to")
+            text = text[:nm[1]] + name_branch(perk) + text[nm[1]:]
         for perk, mods in KEHILLAH_BLOCKS.get(fn, {}).items():
             _, _, close = perk_span(text, perk)
             text = text[:close] + modifier_block(mods) + text[close:]

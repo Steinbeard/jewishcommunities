@@ -1,52 +1,111 @@
 ﻿# Kehillah lifestyle perk effects (2026-11-25, Daniel's request).
-# Spec: docs/spec/2026-11-24-kehillah-lifestyle-perks.md section 8.
+# Spec: docs/spec/2026-11-24-kehillah-lifestyle-perks.md section 8, and
+# docs/spec/2026-12-24-perks-styles-and-council-review.md section 7.
 #
-# Six vanilla perks whose effects are vassal, claim or county mechanics do
+# Vanilla perks whose effects are vassal, claim, war or county mechanics do
 # nothing for a landless community leader. For a leader whose government has
-# government_uses_kehillah_lifestyle_perks, each makes the leader's own gains
-# on one pillar larger, the same way a leadership style does (pillars spec R2):
-# kehillah_change_pillar_effect multiplies a positive change by these values.
-# Affluence is a reading (2026-12-24): at_any_cost_perk and centralization_perk
-# make the community's trades earn more instead
-# (kehillah_earnings_standing_now_value).
-# Passive convergence is not boosted. Each perk's tooltip line is in
-# common/effect_localization/kehillah_lifestyle_perk_effects.txt.
+# government_uses_kehillah_lifestyle_perks, each does one thing in the
+# community's own systems instead. 2026-12-24: five of them used to add to
+# points of a pillar; now they reach work for lords, the court, lending,
+# collections and sermons. at_any_cost_perk and centralization_perk make the
+# trades earn more (kehillah_earnings_standing_now_value). Each perk's tooltip
+# line is in common/effect_localization/kehillah_lifestyle_perk_effects.txt.
 
-# Each matching perk adds this share to a positive change.
+# Sanctioned Loopholes: the living part of Greatness counts this much more
+# (kehillah_record_values.txt). Character scope: the leader. 1 without it.
 kehillah_perk_pillar_boost_step = 0.1
-
-# Character scope: the leader. 1 with no matching perk.
-kehillah_perk_stability_boost_value = {
-	value = 1
-	if = {
-		limit = { government_has_flag = government_uses_kehillah_lifestyle_perks }
-		if = {
-			limit = { has_perk = defensive_negotiations_perk }
-			add = kehillah_perk_pillar_boost_step
-		}
-		if = {
-			limit = { has_perk = absolute_control_perk }
-			add = kehillah_perk_pillar_boost_step
-		}
-	}
-}
-
-
 kehillah_perk_greatness_boost_value = {
 	value = 1
 	if = {
-		limit = { government_has_flag = government_uses_kehillah_lifestyle_perks }
-		if = {
-			limit = { has_perk = sanctioned_loopholes_perk }
-			add = kehillah_perk_pillar_boost_step
-		}
-		if = {
-			limit = { has_perk = clerical_justifications_perk }
-			add = kehillah_perk_pillar_boost_step
-		}
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = sanctioned_loopholes_perk } }
+		add = kehillah_perk_pillar_boost_step
 	}
 }
 
 # Planned Cultivation: the library's yearly wear chance, in points, is this
 # much lower when its holder has the perk (kehillah_lib_wear_chance_value).
 kehillah_perk_sefer_care_wear_reduction = 1
+
+# Trusted by Both Sides (Defensive Negotiations): what a lord thinks of us when
+# he hears that we served his rival, halved. Scope: the leader.
+kehillah_perk_both_sides_share = 0.5
+kehillah_ct_crossed_opinion_value = {
+	value = kehillah_ct_crossed_opinion
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = defensive_negotiations_perk } }
+		multiply = kehillah_perk_both_sides_share
+	}
+	round = yes
+}
+kehillah_ct_crossed_lied_opinion_value = {
+	value = kehillah_ct_crossed_lied_opinion
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = defensive_negotiations_perk } }
+		multiply = kehillah_perk_both_sides_share
+	}
+	round = yes
+}
+kehillah_ct_crossed_gift_opinion_value = {
+	value = kehillah_ct_crossed_gift_opinion
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = defensive_negotiations_perk } }
+		multiply = kehillah_perk_both_sides_share
+	}
+	round = yes
+}
+
+# Purveyor to Lords (War Profiteer): a lord's fee, times this
+# (kehillah_ct_pay_value). scope:kehillah_ct saved.
+kehillah_perk_fee_share = 1.5
+kehillah_perk_fee_mult_value = {
+	value = 1
+	if = {
+		limit = { scope:kehillah_ct.task_contract_taker ?= { kehillah_has_lifestyle_perk_trigger = { PERK = war_profiteer_perk } } }
+		value = kehillah_perk_fee_share
+	}
+}
+
+# Firm Terms (Fearful Troops): more owed on a new loan at open interest, as a
+# share (kehillah_loan_better_terms_rate_value). Scope: the leader.
+kehillah_perk_firm_terms_rate = 0.1
+kehillah_perk_firm_terms_rate_value = {
+	value = 0
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = fearful_troops_perk } }
+		value = kehillah_perk_firm_terms_rate
+	}
+}
+
+# Open Hand (Breadbasket): the families cover this much more of a collection
+# (kehillah_collection_share_value). Scope: the leader.
+kehillah_perk_collection_share = 0.2
+kehillah_perk_collection_value = {
+	value = 0
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = popular_figurehead_perk } }
+		value = kehillah_perk_collection_share
+	}
+}
+
+# Respect for the Court (Absolute Control): off a losing party's weight of
+# refusing, as much as a Bet Din Chamber (kehillah_court_level_refuse_value).
+# Scope: the leader.
+kehillah_perk_court_refuse = -8
+kehillah_perk_refuse_value = {
+	value = 0
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = absolute_control_perk } }
+		value = kehillah_perk_court_refuse
+	}
+}
+
+# A Voice in the Synagogue (Clerical Justifications): a sermon he gives himself
+# is listened to more often (kehillah_sermon_voice_value). Scope: the preacher.
+kehillah_perk_sermon_voice = 10
+kehillah_perk_sermon_voice_value = {
+	value = 0
+	if = {
+		limit = { kehillah_has_lifestyle_perk_trigger = { PERK = clerical_justifications_perk } }
+		value = kehillah_perk_sermon_voice
+	}
+}

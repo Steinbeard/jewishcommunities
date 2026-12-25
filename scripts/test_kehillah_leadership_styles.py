@@ -55,13 +55,24 @@ class LeadershipStyles(unittest.TestCase):
         self.assertIn(explicit, gui)
         action = read('common/important_actions/kehillah_leadership_style_actions.txt')
         self.assertIn('NOT = { has_variable = kehillah_leadership_style }', action)
-        self.assertIn('view = my_realm data = flag:bookmark_domain', action)
+        self.assertIn('view = my_realm data = flag:bookmark_laws', action)
     def test_current_effects_and_selection_are_visible_without_hover(self):
         panel = read('gui/kehillah_leadership_style.gui')
-        self.assertIn("Custom('KehillahLeadershipStyleEffects')", panel)
+        self.assertIn("Custom('KehillahLeadershipStyleSummary')", panel)
+        self.assertIn("Custom('KehillahLeadershipStyleTooltip')", panel)
         self.assertNotIn('text = "kehillah_leadership_active"', panel)
         self.assertIn("kehillah_leadership_unselected').IsShown", panel)
-        self.assertEqual(panel.count('0.42 }'), 3)
+        # Three tiles, and a glow around the chosen one (restyled 2026-11-16).
+        self.assertEqual(panel.count('kehillah_leadership_style_tile = {'), 3)
+        self.assertIn('selection_glow = {', panel)
         self.assertEqual(panel.count('enabled = "[Or('), 3)
+    def test_each_style_gives_one_thing_of_its_own(self):
+        # 2026-12-24: a second learning scheme, a second personal scheme, a Profit Route.
+        source = read('common/modifiers/kehillah_leadership_style_modifiers.txt')
+        lines = [l.split('#')[0].strip() for l in source.splitlines()]
+        gives = [l for l in lines if ' = ' in l and not l.endswith('{') and not l.startswith('icon')]
+        self.assertEqual(sorted(gives), ['max_personal_schemes_add = 1', 'max_political_schemes_add = 1', 'max_trade_routes = 1'])
+        for scheme in ['kehillah_study_torah_scheme', 'kehillah_writing_scheme']:
+            self.assertRegex(read(f'common/schemes/scheme_types/{scheme}.txt'), r'(?m)^\tcategory = political')
 if __name__ == '__main__':
     unittest.main()

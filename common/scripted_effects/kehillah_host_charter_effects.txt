@@ -961,8 +961,14 @@ kehillah_refresh_charter_state_cache_effect = {
 # ruler gets one delayed digest for every charter that resolved on that day.
 # The temporary character flag is a debounce: it is cleared, along with the
 # count, by the ruler event's sole acknowledgement option.
+# 2026-12-24: a leader who is his own lord writes himself no letter (the Nasi
+# in his own Jerusalem got a charter signed by himself).
 kehillah_queue_charter_notification_effect = {
-	trigger_event = { id = kehillah_settlement_conditions.0004 days = 1 }
+	save_scope_as = kehillah_charter_receiver
+	if = {
+		limit = { NOT = { this = domicile.domicile_location.county.holder.top_liege } }
+		trigger_event = { id = kehillah_settlement_conditions.0004 days = 1 }
+	}
 
 	# Tributary charters do not populate the ordinary scope:liege event
 	# target. Resolve the actual host from the community's physical county,
@@ -971,6 +977,10 @@ kehillah_queue_charter_notification_effect = {
 	# scope when the deferred .0003 event runs.
 	domicile.domicile_location.county.holder.top_liege = {
 		if = {
+			limit = { this = scope:kehillah_charter_receiver }
+			debug_log = "KEHILLAH_CHARTER: his own lord, no letter"
+		}
+		else_if = {
 			limit = { has_character_flag = kehillah_charter_notice_pending }
 			change_variable = { name = kehillah_charter_notice_count add = 1 }
 		}

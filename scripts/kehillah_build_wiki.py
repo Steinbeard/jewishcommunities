@@ -221,7 +221,7 @@ def main():
             if not (ROOT / source).is_file():
                 raise ValueError(f"Missing evidence file for {article['slug']}: {source}")
     # Never clear arbitrary output paths; refuse unexpected pre-existing contents.
-    allowed = {s + ".html" for s in slugs} | {"assets", "images", ".nojekyll", "build-info.json", "playtest", "study-walkthrough", "case-review", "ruling-test"}
+    allowed = {s + ".html" for s in slugs} | {"assets", "images", ".nojekyll", "build-info.json", "playtest", "study-walkthrough", "case-review", "ruling-test", "gatherings"}
     if output.exists() and any(p.name not in allowed for p in output.iterdir()):
         raise ValueError("Output contains non-wiki files; choose an empty directory")
     output.mkdir(parents=True, exist_ok=True)
@@ -260,6 +260,10 @@ def main():
     ruling_test = ROOT / "docs/ruling-test"
     if ruling_test.is_dir():
         shutil.copytree(ruling_test, output / "ruling-test", dirs_exist_ok=True)
+    # 2026-12-24: the Sanhedrin, the Kallah and the Mount of Olives explained as built (docs/gatherings), at /gatherings/.
+    gatherings = ROOT / "docs/gatherings"
+    if gatherings.is_dir():
+        shutil.copytree(gatherings, output / "gatherings", dirs_exist_ok=True)
     info = {"revision": sha, "uncommitted_source": dirty, "editorial_review": REVIEWED, "articles": len(articles), "named_works": len(book_entries)}
     (output / "build-info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     count = validate(output)

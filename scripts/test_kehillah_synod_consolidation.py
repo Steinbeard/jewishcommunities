@@ -191,6 +191,21 @@ class Sittings(unittest.TestCase):
         self.assertLess(join.rindex('kehillah_sitting_leave_side_effect'), join.index('add_to_guest_subset'))
         self.assertEqual(block(text, 'kehillah_sitting_vote_effect').count('kehillah_sitting_cast_effect'), 4)
 
+    def test_a_tooltip_reads_no_question_that_was_not_asked(self):
+        asked = block(source(TRIGGERS + 'kehillah_motion_triggers.txt'), 'kehillah_matter_of_open_trigger')
+        self.assertLess(asked.index('text = kehillah_matter_open_tt'), asked.index('var:kehillah_mt_kind_$N$'))
+        for line in source('localization/english/kehillah_reform_l_english.yml').split('\n'):
+            if '_tt:0' in line:
+                self.assertNotIn('ROOT.', line)
+
+    def test_the_refusers_share_one_entry(self):
+        refused = block(source('common/important_actions/kehillah_matter_actions.txt'), 'action_kehillah_ruling_refused')
+        self.assertIn('type = action', refused)
+        self.assertIn('combine_into_one = yes', refused)
+        loc = source('localization/english/kehillah_reception_l_english.yml')
+        for key in ('group_name', 'group_label', 'group_description', 'label'):
+            self.assertIn(f' action_kehillah_ruling_refused_combined_{key}:0', loc)
+
     def test_the_rest_belongs_to_the_rite(self):
         text = source(TRIGGERS + 'kehillah_motion_triggers.txt')
         self.assertIn('rite ?= { NOT = { has_variable = kehillah_rite_ruling_rest } }', block(text, 'kehillah_rite_rested_trigger'))
@@ -311,6 +326,34 @@ class Sittings(unittest.TestCase):
         for key in set(re.findall(r'"(KEHILLAH_SIDES?_[A-Z_]+)"', gui)):
             self.assertIn(f' {key}:0 "', loc, key)
 
+    def test_no_rite_is_left_for_vanillas_end_of_polygamy(self):
+        # Vanilla's yearly check reads the main rite: the Nasi's own, once the
+        # Sanhedrin stands (live, 2026-12-24).
+        marks = block(source(EFFECTS + 'kehillah_synod_effects.txt'), 'kehillah_rites_rule_on_marriage_effect')
+        self.assertIn('every_faith_rite', marks)
+        call = 'kehillah_rites_rule_on_marriage_effect = yes'
+        hooks = source('common/on_action/kehillah_synod_on_actions.txt')
+        for hook in ('kehillah_synod_on_game_start', 'kehillah_appoint_new_rite_leader'):
+            self.assertIn(call, block(hooks, hook), hook)
+        self.assertIn(call, block(source(EFFECTS + 'kehillah_sanhedrin_effects.txt'), 'kehillah_sanhedrin_restore_effect'))
+
+    def test_the_head_is_host_before_he_could_be_a_guest(self):
+        for name in ('kehillah_bet_din_ai_effects.txt', 'kehillah_kallah_effects.txt', 'kehillah_sitting_effects.txt'):
+            text = source(EFFECTS + name)
+            self.assertLess(text.index('set_activity_host = '), text.index('add_to_activity_without_travel = root'), name)
+
+    def test_a_poor_ai_gaon_still_gathers_his_people(self):
+        for name in ('kehillah_kallah', 'kehillah_olives'):
+            gate = block(source('common/scripted_triggers/%s_triggers.txt' % name), name + '_ai_can_host_trigger')
+            self.assertNotIn('kehillah_kallah_gold_cost_value', gate, name)
+        pays = block(source('common/script_values/kehillah_kallah_values.txt'), 'kehillah_kallah_ai_pays_value')
+        self.assertIn('max = kehillah_communal_funds_value', pays)
+
+    def test_nobody_writes_himself_a_charter(self):
+        queue = block(source(EFFECTS + 'kehillah_host_charter_effects.txt'), 'kehillah_queue_charter_notification_effect')
+        self.assertIn('NOT = { this = domicile.domicile_location.county.holder.top_liege }', queue)
+        self.assertIn('limit = { this = scope:kehillah_charter_receiver }', queue)
+
     def test_a_lost_question_is_not_a_success(self):
         # "Too few of them came", answered "So it is written", and the intent
         # to win them over had Succeeded (live, 2026-12-24).
@@ -327,7 +370,7 @@ class Sittings(unittest.TestCase):
     def test_the_college_comes_and_the_panel_says_when_too_few_did(self):
         court = source('common/activities/activity_types/kehillah_sanhedrin.txt')
         self.assertIn('desc = KEHILLAH_SANHEDRIN_GUEST_MEMBER', court)
-        self.assertIn('max_guest_arrival_delay_time = { months = 4 }', court)
+        self.assertIn('max_guest_arrival_delay_time = { months = 8 }', court)
         self.assertNotIn('KEHILLAH_SANHEDRIN_GUEST_MEMBER', source('common/activities/activity_types/kehillah_synod.txt'))
         gui = source('gui/activity_window_widgets/kehillah_sitting_sides_widget.gui')
         self.assertIn("ScriptValue( 'kehillah_sitting_voices_short_value' )", gui)

@@ -250,8 +250,13 @@ kehillah_kallah_stand_in_handoff_effect = {
 				location = root.activity_location
 			}
 		}
-		scope:kehillah_kk_ai_leader = { add_to_activity_without_travel = root }
+		# Being named host brings him in. As a guest he would be refused: the
+		# guest rule leaves out the one whose sitting it is (2026-12-24).
 		set_activity_host = scope:kehillah_kk_ai_leader
+		if = {
+			limit = { scope:kehillah_kk_ai_leader = { NOT = { is_participant_in_activity = root } } }
+			scope:kehillah_kk_ai_leader = { add_to_activity_without_travel = root }
+		}
 		if = {
 			limit = { scope:kehillah_kk_stand_in = { is_participant_in_activity = root } }
 			scope:kehillah_kk_stand_in = { remove_from_activity = root }
@@ -263,7 +268,7 @@ kehillah_kallah_stand_in_handoff_effect = {
 			remove_character_flag = kehillah_kallah_ai_override
 		}
 		scope:kehillah_kk_ai_leader = {
-			kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_kallah_gold_cost_value }
+			kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_kallah_ai_pays_value }
 			trigger_event = kehillah_kallah.0100
 			trigger_event = {
 				id = kehillah_kallah.0101
