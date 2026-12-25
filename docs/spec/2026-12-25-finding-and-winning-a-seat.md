@@ -1,7 +1,7 @@
 **Status:** PROPOSAL, 2026-12-25, waiting for Daniel's yes. Nothing here is built. He asked whether weighing a seat is
 underbaked, and said it is "not discoverable at all". Builds on [Stand for the Seat](2026-11-08-stand-for-the-seat.md)
 and [adventurers, seats and invitations](2026-11-14-adventurers-seats-and-invitations.md). Would supersede how the board
-counts in the first (section 5). Narrows "Rise" in the
+counts in the first (section 3 here), and its rule that anyone may stand (section 2). Narrows "Rise" in the
 [direction note](../iteration/2026-12-19-ambitions-and-agency-direction.md) to its smallest playable version.
 
 # Finding and winning a seat
@@ -17,8 +17,12 @@ counts in the first (section 5). Narrows "Rise" in the
 
 ## 2. Finding it
 
-1. **A decision, Seek a Seat,** for every Jewish community leader and Jewish adventurer. It is always in the decision
-   list, so a new player meets it by browsing.
+1. **A decision, Seek a Seat** (Daniel, 2026-12-25: a decision is a reasonable place). Every Jewish community leader and
+   Jewish adventurer sees it in the decision list, so a new player meets it by browsing. **Taking it needs one of
+   these,** and the decision says which is missing:
+   - he is a rabbi (Karaites and others without rabbis count, as they already do for founding a town);
+   - his fame is **Distinguished** or higher, the second of five levels;
+   - the town has asked for him, or he has married into one of its leading families.
 2. **It opens the list of communities,** showing only seats he may stand for: the town, its leader with his age and
    health, what the town offers, and the player's place in line. Clicking a row weighs that seat. An adventurer cannot
    reach this list at all today.
@@ -27,7 +31,11 @@ counts in the first (section 5). Narrows "Rise" in the
    for the Land.
 4. **While he stands,** the seat stays marked at the top of that list with his current place.
 
-Right-clicking a leader still works.
+Right-clicking a leader still works, under the same rule. This replaces the answer of 2026-11-08 that anyone may stand.
+
+**Landed Jewish rulers are left out for now.** A community leader needs a Quarter, and the game cannot give one to a
+ruler who holds land, so winning would leave him broken. Later he could use the decision to put forward a relative or
+courtier instead.
 
 ## 3. Seeing who decides
 
