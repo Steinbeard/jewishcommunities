@@ -21,6 +21,13 @@ approved the 613 proposals, except that no event is deleted until he has looked 
 `kehillah_generate_ruling_cases.py` writes the third person into the ruling events (`THIRD_PEOPLE`). The
 judges' three events of each case are edited by hand and carry the same portraits.
 
+## Second look, same day
+
+Daniel found `kehillah_days.0012` weak, and the first pass had left it alone. It is rewritten as "Honors for Sale".
+The other texts the first pass left alone were then read again: 247 events outside the court cases, and 121 study
+insights. Sixteen rewrites are proposed on the review page and are **not in the mod**. The insights need no change.
+The forty Bet Din cases were not reread, because Daniel edits those in their own doc.
+
 ## Left open
 
 - **100 proposed removals** wait on [the review page](https://claude.ai/artifact/SBYrSgsjFCHvmjAiQ15go3).
