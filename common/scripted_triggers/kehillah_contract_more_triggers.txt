@@ -1,0 +1,305 @@
+﻿# =====================================================================
+# KEHILLAH CONTRACTS, MORE KINDS OF WORK: who asks, and for what.
+# docs/spec/2026-12-24-more-kinds-of-work.md. The board itself is in
+# kehillah_contract_triggers.txt.
+# =====================================================================
+
+# --- 1. The Envoy. Scope: the overlord. Only a community a player leads, at
+# three stars, and one great offer at a time.
+kehillah_ct_wants_envoy_trigger = {
+	$LEADER$ = {
+		is_ai = no
+		kehillah_ct_rung_stability_value >= 3
+		kehillah_ct_has_great_offer_trigger = no
+	}
+	kehillah_ct_lord_trigger = yes
+	is_independent_ruler = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = envoy }
+	kehillah_ct_has_errand_trigger = yes
+}
+kehillah_ct_has_errand_trigger = {
+	OR = {
+		kehillah_ct_has_war_to_end_trigger = yes
+		kehillah_ct_has_captive_trigger = yes
+		kehillah_ct_has_far_friend_trigger = yes
+	}
+}
+
+# A foreign war that has gone on a year and that nobody is winning.
+kehillah_ct_has_war_to_end_trigger = {
+	save_temporary_scope_as = kehillah_ct_errand_lord
+	any_character_war = { kehillah_ct_war_to_end_trigger = { LORD = scope:kehillah_ct_errand_lord } }
+}
+# Scope: a war.
+kehillah_ct_war_to_end_trigger = {
+	is_war_leader = $LORD$
+	war_days >= kehillah_ct_long_war_value
+	is_civil_war = no
+	is_white_peace_possible = yes
+	NOR = {
+		using_cb = undirected_great_holy_war
+		using_cb = directed_great_holy_war
+	}
+	attacker_war_score < kehillah_ct_undecided_score
+	defender_war_score < kehillah_ct_undecided_score
+	primary_attacker = { kehillah_ct_foreign_court_trigger = yes }
+	primary_defender = { kehillah_ct_foreign_court_trigger = yes }
+}
+# Scope: a ruler. An envoy can stand before him. Never one a player leads.
+kehillah_ct_foreign_court_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_adult = yes
+	is_landed = yes
+	is_independent_ruler = yes
+	is_imprisoned = no
+	is_incapable = no
+	exists = capital_province
+	NOT = { government_has_flag = government_is_kehillah }
+}
+
+# Someone of his in a foreign ruler's prison.
+kehillah_ct_has_captive_trigger = {
+	save_temporary_scope_as = kehillah_ct_errand_lord
+	OR = {
+		any_close_family_member = { kehillah_ct_captive_trigger = { LORD = scope:kehillah_ct_errand_lord } }
+		any_vassal = { kehillah_ct_captive_trigger = { LORD = scope:kehillah_ct_errand_lord } }
+		any_courtier = { kehillah_ct_captive_trigger = { LORD = scope:kehillah_ct_errand_lord } }
+	}
+}
+# Scope: a character.
+kehillah_ct_captive_trigger = {
+	is_alive = yes
+	is_imprisoned = yes
+	NOT = { this = $LORD$ }
+	trigger_if = {
+		limit = { NOT = { has_global_variable = kehillah_ct_debug_quick } }
+		time_in_prison = { months >= 3 }
+	}
+	imprisoner ?= {
+		NOT = { this = $LORD$ }
+		kehillah_ct_foreign_court_trigger = yes
+		in_diplomatic_range = $LORD$
+	}
+}
+
+# A distant ruler he has nothing to do with yet.
+kehillah_ct_has_far_friend_trigger = {
+	save_temporary_scope_as = kehillah_ct_errand_lord
+	any_independent_ruler = { kehillah_ct_far_friend_trigger = { LORD = scope:kehillah_ct_errand_lord } }
+}
+# Scope: a ruler.
+kehillah_ct_far_friend_trigger = {
+	highest_held_title_tier >= tier_kingdom
+	NOT = { this = $LORD$ }
+	kehillah_ct_foreign_court_trigger = yes
+	in_diplomatic_range = $LORD$
+	NOT = { is_at_war_with = $LORD$ }
+	NOT = { is_allied_to = $LORD$ }
+	save_temporary_scope_as = kehillah_ct_errand_far
+	$LORD$ = { NOT = { any_neighboring_top_liege_realm_owner = { this = scope:kehillah_ct_errand_far } } }
+}
+
+# Scope: the leader. Sent abroad by our ruler, and not yet heard there.
+kehillah_ct_on_his_way_trigger = {
+	has_variable = kehillah_ct_errand
+	var:kehillah_ct_errand ?= {
+		kehillah_ct_in_hand_trigger = yes
+		NOT = { has_variable = kehillah_ct_was_heard }
+	}
+}
+
+# Scope: the leader. Tests choose the errand (kehillah_work_debug.52-.54).
+kehillah_ct_debug_errand_trigger = {
+	trigger_if = {
+		limit = { has_variable = kehillah_ct_debug_errand }
+		var:kehillah_ct_debug_errand = flag:$ERRAND$
+	}
+}
+
+# Scope: the leader, in the chain. Whoever went is still with us.
+kehillah_ct_envoy_there_trigger = {
+	kehillah_ct_chain_trigger = yes
+	scope:kehillah_ct_envoy ?= { is_alive = yes }
+	scope:kehillah_ct_person ?= { is_alive = yes }
+}
+# Scope: a war.
+kehillah_ct_war_between_trigger = {
+	is_war_leader = $ONE$
+	is_war_leader = $OTHER$
+}
+# Scope: the contract of an Envoy. What he was sent for is still to be done:
+# the war goes on, the captive is still there.
+kehillah_ct_errand_stands_trigger = {
+	trigger_if = {
+		limit = { var:kehillah_ct_why ?= flag:errand_peace }
+		save_temporary_scope_as = kehillah_ct_errand_work
+		task_contract_employer = {
+			any_character_war = {
+				kehillah_ct_war_between_trigger = {
+					ONE = scope:kehillah_ct_errand_work.task_contract_employer
+					OTHER = scope:kehillah_ct_errand_work.var:kehillah_ct_person
+				}
+			}
+		}
+	}
+	trigger_else_if = {
+		limit = { var:kehillah_ct_why ?= flag:errand_captive }
+		save_temporary_scope_as = kehillah_ct_errand_work
+		var:kehillah_ct_other ?= {
+			is_alive = yes
+			is_imprisoned = yes
+			is_imprisoned_by = scope:kehillah_ct_errand_work.var:kehillah_ct_person
+		}
+	}
+}
+# Scope: the foreign ruler. Where an elephant would come from.
+kehillah_ct_has_elephants_trigger = {
+	OR = {
+		faith.religion = { is_in_family = rf_eastern }
+		faith.religion = religion:islam_religion
+		capital_province = { geographical_region = world_africa }
+		capital_province = { geographical_region = world_india }
+	}
+}
+
+# --- 2. The poem. Scope: a lord.
+kehillah_ct_wants_poem_trigger = {
+	kehillah_ct_lord_trigger = yes
+	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = poem }
+	save_temporary_scope_as = kehillah_ct_poem_lord
+	$LEADER$ = { kehillah_ct_has_poet_trigger = { LORD = scope:kehillah_ct_poem_lord } }
+}
+# Scope: the leader.
+kehillah_ct_has_poet_trigger = {
+	OR = {
+		kehillah_ct_poet_trigger = { LORD = $LORD$ }
+		any_courtier = {
+			kehillah_ct_errand_trigger = yes
+			kehillah_ct_poet_trigger = { LORD = $LORD$ }
+		}
+	}
+}
+# Scope: a character of ours. A poet, who has the lord's language.
+kehillah_ct_poet_trigger = {
+	is_adult = yes
+	has_trait = lifestyle_poet
+	knows_language_of_culture = $LORD$.culture
+}
+kehillah_ct_mourned_trigger = {
+	any_memory = { kehillah_ct_mourning_memory_trigger = yes }
+}
+# Scope: a memory. Someone close died in the last two years.
+kehillah_ct_mourning_memory_trigger = {
+	OR = {
+		has_memory_type = spouse_died
+		has_memory_type = friend_died
+		has_memory_type = soulmate_died
+		has_memory_type = lover_died
+	}
+	memory_age_years <= 2
+	exists = memory_participant:dead_relation
+}
+kehillah_ct_won_a_war_trigger = {
+	any_memory = {
+		has_memory_type = war_won
+		memory_age_years <= 2
+	}
+}
+# Love verses are for a grown wife or husband only.
+kehillah_ct_has_spouse_trigger = {
+	primary_spouse ?= {
+		is_alive = yes
+		is_adult = yes
+	}
+}
+
+# --- 3. Books we know. Scope: a character of ours. $WORK$ is a catalog name
+# without its flag: (work_kuzari).
+kehillah_ct_has_read_trigger = {
+	is_adult = yes
+	is_target_in_variable_list = { name = kehillah_mastered_works target = flag:$WORK$ }
+}
+# Scope: the leader. Somebody here has Read it.
+kehillah_ct_book_read_here_trigger = {
+	OR = {
+		kehillah_ct_has_read_trigger = { WORK = $WORK$ }
+		any_courtier = {
+			kehillah_ct_errand_trigger = yes
+			kehillah_ct_has_read_trigger = { WORK = $WORK$ }
+		}
+	}
+}
+# Scope: the leader; scope:kehillah_ct_lord. Read here, and in a language the
+# lord does not have. (Nobody who has Hebrew asks for a translation at all.)
+kehillah_ct_book_he_wants_trigger = {
+	scope:kehillah_ct_lord = { NOT = { knows_language = $LANGUAGE$ } }
+	kehillah_ct_book_read_here_trigger = { WORK = $WORK$ }
+}
+kehillah_ct_knows_a_book_trigger = {
+	OR = {
+		kehillah_ct_book_he_wants_trigger = { WORK = work_mekor_hayyim LANGUAGE = language_arabic }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_emunot_vedeot LANGUAGE = language_arabic }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_chovot_halevavot LANGUAGE = language_arabic }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_kuzari LANGUAGE = language_arabic }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_moreh_nevukhim LANGUAGE = language_arabic }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_theology_of_aristotle LANGUAGE = language_arabic }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_josephus_jewish_war LANGUAGE = language_greek }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_sefer_yosippon LANGUAGE = language_israelite }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_massaot_binyamin LANGUAGE = language_israelite }
+		kehillah_ct_book_he_wants_trigger = { WORK = work_sefer_hakhmoni LANGUAGE = language_israelite }
+	}
+}
+# Scope: the leader. The one book we would rather not be asked for is here.
+kehillah_ct_has_toldot_trigger = {
+	var:kehillah_own_library ?= { is_target_in_variable_list = { name = kehillah_library_works target = flag:work_toldot_yeshu } }
+}
+
+# --- 4. A child to be tutored in everything. Three weeks of lessons, and the
+# base game's scenes stop at fifteen.
+kehillah_ct_tutored_trigger = {
+	is_alive = yes
+	is_imprisoned = no
+	is_ai = yes
+	age >= 6
+	age <= 13
+}
+# Scope: a child of the lord. We could teach the child something.
+kehillah_ct_taught_trigger = {
+	OR = {
+		kehillah_ct_pupil_trigger = yes
+		kehillah_ct_tutored_trigger = yes
+	}
+}
+
+# --- 5. Goods. Scope: the leader. Our own county has what he wants.
+kehillah_ct_made_here_trigger = {
+	exists = scope:kehillah_ct_place
+	domicile.domicile_location.county ?= scope:kehillah_ct_place
+}
+kehillah_ct_war_at_source_trigger = {
+	scope:kehillah_ct_place ?= {
+		holder ?= {
+			OR = {
+				is_at_war = yes
+				top_liege = { is_at_war = yes }
+			}
+		}
+	}
+}
+kehillah_ct_lords_at_war_trigger = {
+	scope:kehillah_ct_place ?= {
+		holder ?= { top_liege = { is_at_war_with = scope:kehillah_ct_lord.top_liege } }
+	}
+}
+# Scope: the leader, root of the event. The place lies further than $DISTANCE$.
+kehillah_ct_source_beyond_trigger = {
+	scope:kehillah_ct_place ?= {
+		title_province = {
+			squared_distance = {
+				target = root.domicile.domicile_location
+				value > $DISTANCE$
+			}
+		}
+	}
+}

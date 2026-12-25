@@ -1,0 +1,970 @@
+﻿namespace = kehillah_work
+
+# =====================================================================
+# KEHILLAH CONTRACTS, MORE KINDS OF WORK (2026-12-24)
+# docs/spec/2026-12-24-more-kinds-of-work.md. The saved scopes are those of
+# events/kehillah_work_events.txt, and every chain ends in its .0900. Two more:
+#   kehillah_ct_other  the captive, the dead one mourned, the lord's spouse
+#   kehillah_ct_envoy  whoever stands before the foreign ruler
+#
+#   .0115-.0116  goods from where they are found
+#   .0200-.0209  the Envoy
+#   .0230-.0231  the poem
+#   .0240-.0245  books we know, and the one the chaplain has heard of
+#   .0250        lessons in every subject, before the base game's scenes
+# =====================================================================
+
+# =====================================================================
+# GOODS FROM WHERE THEY ARE FOUND
+# =====================================================================
+kehillah_work.0115 = {
+	type = character_event
+	title = kehillah_work.0115.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_ct_made_here_trigger = yes } desc = kehillah_work.0115.desc_here }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_sugar } } desc = kehillah_work.0115.desc_sugar }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_furs } } desc = kehillah_work.0115.desc_furs }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_amber } } desc = kehillah_work.0115.desc_amber }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_incense } } desc = kehillah_work.0115.desc_incense }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_silk } } desc = kehillah_work.0115.desc_silk }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_ivory } } desc = kehillah_work.0115.desc_ivory }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:goods_gems } } desc = kehillah_work.0115.desc_gems }
+			desc = kehillah_work.0115.desc_spices
+		}
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_ct_made_here_trigger = yes } desc = kehillah_work.0115.end_here }
+			triggered_desc = { trigger = { scope:kehillah_ct_contact ?= { is_alive = yes } } desc = kehillah_work.0115.end_contact }
+			desc = kehillah_work.0115.end_nobody
+		}
+	}
+	theme = stewardship
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ct_man animation = personality_rational }
+	lower_right_portrait = scope:kehillah_ct_contact
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		exists = scope:kehillah_ct_place
+		any_courtier = { kehillah_ct_errand_trigger = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = { kehillah_ct_pick_reckoner_effect = yes }
+
+	# It comes from our own county.
+	option = {
+		name = kehillah_work.0115.a
+		trigger = { kehillah_ct_made_here_trigger = yes }
+		kehillah_ct_much_better_effect = yes
+		trigger_event = { id = kehillah_work.0900 days = { 10 20 } }
+	}
+
+	# Jews live near where it is found.
+	option = {
+		name = kehillah_work.0115.b
+		trigger = {
+			kehillah_ct_made_here_trigger = no
+			scope:kehillah_ct_contact ?= { is_alive = yes }
+			treasury >= kehillah_ct_small_cost_value
+		}
+		show_as_unavailable = {
+			kehillah_ct_made_here_trigger = no
+			scope:kehillah_ct_contact ?= { is_alive = yes }
+		}
+		remove_treasury = kehillah_ct_small_cost_value
+		kehillah_ct_contact_buys_effect = yes
+		trigger_event = { id = kehillah_work.0900 days = { 60 120 } }
+	}
+
+	# One of ours goes.
+	option = {
+		name = kehillah_work.0115.c
+		trigger = { kehillah_ct_made_here_trigger = no }
+		kehillah_ct_take_the_road_effect = yes
+	}
+
+	# What the market asks.
+	option = {
+		name = kehillah_work.0115.d
+		trigger = {
+			kehillah_ct_made_here_trigger = no
+			treasury >= kehillah_ct_cost_value
+		}
+		show_as_unavailable = { kehillah_ct_made_here_trigger = no }
+		remove_treasury = kehillah_ct_cost_value
+		kehillah_ct_much_better_effect = yes
+		trigger_event = { id = kehillah_work.0900 days = { 15 30 } }
+	}
+}
+
+# News from the road.
+kehillah_work.0116 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_road = flag:safe } } desc = kehillah_work.0116.t_safe }
+			desc = kehillah_work.0116.t_bad
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_road = flag:safe } } desc = kehillah_work.0116.desc_safe }
+			triggered_desc = { trigger = { kehillah_ct_lords_at_war_trigger = yes } desc = kehillah_work.0116.desc_spy }
+			triggered_desc = { trigger = { kehillah_ct_war_at_source_trigger = yes } desc = kehillah_work.0116.desc_war }
+			desc = kehillah_work.0116.desc_robbed
+		}
+	}
+	theme = travel
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		character = scope:kehillah_ct_sent
+		triggered_animation = {
+			trigger = { scope:kehillah_ct = { var:kehillah_ct_road = flag:safe } }
+			animation = happiness
+		}
+		animation = sadness
+	}
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct = { has_variable = kehillah_ct_road }
+		scope:kehillah_ct_sent ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0116.a
+		trigger = { scope:kehillah_ct = { var:kehillah_ct_road = flag:safe } }
+		kehillah_ct_much_better_effect = yes
+	}
+	option = {
+		name = kehillah_work.0116.b
+		trigger = { scope:kehillah_ct = { var:kehillah_ct_road = flag:safe } }
+		add_treasury = kehillah_ct_small_cost_value
+		kehillah_ct_better_effect = yes
+	}
+	option = {
+		name = kehillah_work.0116.c
+		trigger = {
+			scope:kehillah_ct = { var:kehillah_ct_road = flag:bad }
+			treasury >= kehillah_ct_cost_value
+		}
+		show_as_unavailable = { scope:kehillah_ct = { var:kehillah_ct_road = flag:bad } }
+		remove_treasury = kehillah_ct_cost_value
+		kehillah_ct_much_better_effect = yes
+	}
+	option = {
+		name = kehillah_work.0116.d
+		trigger = { scope:kehillah_ct = { var:kehillah_ct_road = flag:bad } }
+		scope:kehillah_ct_sent = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
+		kehillah_ct_worse_effect = yes
+	}
+	after = {
+		hidden_effect = { kehillah_ct_return_effect = yes }
+		trigger_event = { id = kehillah_work.0900 days = { 8 15 } }
+	}
+}
+
+# =====================================================================
+# THE ENVOY
+# =====================================================================
+kehillah_work.0200 = {
+	type = character_event
+	title = kehillah_work.0200.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } } desc = kehillah_work.0200.desc_peace }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } } desc = kehillah_work.0200.desc_captive }
+			desc = kehillah_work.0200.desc_gifts
+		}
+	}
+	theme = diplomacy
+	override_background = { reference = throne_room }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
+	lower_left_portrait = scope:kehillah_ct_man
+	lower_center_portrait = scope:kehillah_ct_other
+	lower_right_portrait = scope:kehillah_ct_person
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_person ?= { is_alive = yes }
+		scope:kehillah_ct = { kehillah_ct_errand_stands_trigger = yes }
+	}
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+	immediate = { kehillah_ct_pick_envoy_effect = yes }
+
+	option = {
+		name = kehillah_work.0200.a
+		trigger = {
+			is_travelling = no
+			is_imprisoned = no
+		}
+		show_as_unavailable = { always = yes }
+		kehillah_ct_go_myself_effect = yes
+	}
+	option = {
+		name = kehillah_work.0200.b
+		trigger = { exists = scope:kehillah_ct_man }
+		kehillah_ct_man_goes_effect = yes
+	}
+	option = {
+		name = kehillah_work.0200.c
+		kehillah_ct_give_up_effect = yes
+	}
+}
+# The leader sets out.
+kehillah_work.0201 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_person ?= { is_alive = yes }
+		scope:kehillah_ct = { kehillah_ct_errand_stands_trigger = yes }
+	}
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+	immediate = {
+		# On another road by now: he is asked again.
+		if = {
+			limit = { is_travelling = yes }
+			trigger_event = { id = kehillah_work.0200 days = 1 }
+		}
+		else = { kehillah_ct_start_journey_effect = yes }
+	}
+}
+# He has arrived (on_arrival_event: only root is known).
+kehillah_work.0203 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		has_variable = kehillah_ct_errand
+		var:kehillah_ct_errand ?= {
+			kehillah_ct_in_hand_trigger = yes
+			NOT = { has_variable = kehillah_ct_was_heard }
+		}
+	}
+	immediate = {
+		kehillah_ct_recall_errand_effect = yes
+		trigger_event = kehillah_work.0202
+	}
+}
+# He never arrived.
+kehillah_work.0204 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		kehillah_ct_on_his_way_trigger = yes
+		var:kehillah_ct_errand = scope:kehillah_ct
+	}
+	immediate = {
+		if = {
+			limit = { is_travelling = yes }
+			trigger_event = { id = kehillah_work.0204 days = 100 }
+		}
+		else = { kehillah_ct_errand_broken_effect = yes }
+	}
+}
+
+kehillah_work.0202 = {
+	type = character_event
+	title = kehillah_work.0202.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_envoy = root } desc = kehillah_work.0202.desc_self }
+			desc = kehillah_work.0202.desc_sent
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } } desc = kehillah_work.0202.desc_peace }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } } desc = kehillah_work.0202.desc_captive }
+			desc = kehillah_work.0202.desc_gifts
+		}
+	}
+	theme = diplomacy
+	override_background = { reference = throne_room }
+	left_portrait = { character = scope:kehillah_ct_envoy animation = personality_rational }
+	right_portrait = { character = scope:kehillah_ct_person animation = thinking }
+	lower_right_portrait = scope:kehillah_ct_contact
+
+	trigger = {
+		kehillah_ct_envoy_there_trigger = yes
+		scope:kehillah_ct = { kehillah_ct_errand_stands_trigger = yes }
+	}
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0202.a
+		trigger = { scope:kehillah_ct_envoy = { knows_language_of_culture = scope:kehillah_ct_person.culture } }
+		show_as_unavailable = { always = yes }
+		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_envoy SKILL = diplomacy EASE = kehillah_ct_ease_language KEY = kehillah_work.0202.a WIN = kehillah_ct_better_effect LOSE = kehillah_ct_same_effect }
+	}
+	option = {
+		name = kehillah_work.0202.b
+		trigger = { treasury >= kehillah_ct_small_cost_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury = kehillah_ct_small_cost_value
+		kehillah_ct_better_effect = yes
+	}
+	option = {
+		name = kehillah_work.0202.c
+		trigger = { scope:kehillah_ct_contact ?= { is_alive = yes is_imprisoned = no } }
+		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_contact SKILL = diplomacy EASE = kehillah_ct_ease_friend KEY = kehillah_work.0202.c WIN = kehillah_ct_better_effect LOSE = kehillah_ct_same_effect }
+	}
+	option = {
+		name = kehillah_work.0202.d
+		kehillah_ct_test_effect = { WHO = scope:kehillah_ct_envoy SKILL = diplomacy KEY = kehillah_work.0202.d WIN = kehillah_ct_better_effect LOSE = kehillah_ct_worse_effect }
+	}
+	after = {
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } }
+			trigger_event = { id = kehillah_work.0205 days = 1 }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } }
+			trigger_event = { id = kehillah_work.0206 days = 1 }
+		}
+		else = { trigger_event = { id = kehillah_work.0207 days = 1 } }
+	}
+}
+
+# --- A war to end.
+kehillah_work.0205 = {
+	type = character_event
+	title = kehillah_work.0205.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_envoy = root } desc = kehillah_work.0205.desc_self }
+			desc = kehillah_work.0205.desc_sent
+		}
+	}
+	theme = diplomacy
+	override_background = { reference = council_chamber }
+	left_portrait = { character = scope:kehillah_ct_envoy animation = thinking }
+	right_portrait = { character = scope:kehillah_ct_person animation = scheme }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_envoy_there_trigger = yes
+		scope:kehillah_ct = { kehillah_ct_errand_stands_trigger = yes }
+	}
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0205.a
+		kehillah_ct_war_ended_effect = yes
+	}
+	option = {
+		name = kehillah_work.0205.b
+		kehillah_ct_test_effect = { WHO = scope:kehillah_ct_envoy SKILL = diplomacy KEY = kehillah_work.0205.b WIN = kehillah_ct_war_ended_well_effect LOSE = kehillah_ct_much_worse_effect }
+	}
+	option = {
+		name = kehillah_work.0205.c
+		kehillah_ct_sold_lord_effect = yes
+	}
+	after = {
+		hidden_effect = { kehillah_ct_head_home_effect = yes }
+		trigger_event = { id = kehillah_work.0900 days = { 40 70 } }
+	}
+}
+
+# --- A captive to bring home.
+kehillah_work.0206 = {
+	type = character_event
+	title = kehillah_work.0206.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_envoy = root } desc = kehillah_work.0206.desc_self }
+			desc = kehillah_work.0206.desc_sent
+		}
+	}
+	theme = prison
+	override_background = { reference = dungeon }
+	left_portrait = { character = scope:kehillah_ct_envoy animation = thinking }
+	center_portrait = { character = scope:kehillah_ct_other animation = prisondungeon }
+	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_envoy_there_trigger = yes
+		scope:kehillah_ct = { kehillah_ct_errand_stands_trigger = yes }
+	}
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0206.a
+		trigger = { treasury >= kehillah_ct_ransom_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury = kehillah_ct_ransom_value
+		kehillah_ct_captive_freed_effect = yes
+	}
+	option = {
+		name = kehillah_work.0206.b
+		kehillah_ct_test_effect = { WHO = scope:kehillah_ct_envoy SKILL = diplomacy KEY = kehillah_work.0206.b WIN = kehillah_ct_captive_freed_effect LOSE = kehillah_ct_much_worse_effect }
+	}
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_ct_envoy = root } desc = kehillah_work.0206.c_self }
+					desc = kehillah_work.0206.c_sent
+				}
+			}
+		}
+		custom_tooltip = kehillah_ct_stays_as_pledge_tt
+		kehillah_ct_stay_as_pledge_effect = yes
+	}
+	after = {
+		if = {
+			limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_ct_waits } } }
+			hidden_effect = { kehillah_ct_head_home_effect = yes }
+			trigger_event = { id = kehillah_work.0900 days = { 40 70 } }
+		}
+	}
+}
+# The room with a guard at the door.
+kehillah_work.0208 = {
+	type = character_event
+	title = kehillah_work.0208.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_ransom = flag:free } desc = kehillah_work.0208.desc_free }
+			triggered_desc = { trigger = { scope:kehillah_ct_ransom = flag:paid } desc = kehillah_work.0208.desc_paid }
+			triggered_desc = { trigger = { scope:kehillah_ct_ransom = flag:tired } desc = kehillah_work.0208.desc_tired }
+			triggered_desc = { trigger = { scope:kehillah_ct_envoy = { is_in_prison_type = dungeon } } desc = kehillah_work.0208.desc_dungeon }
+			triggered_desc = { trigger = { scope:kehillah_ct_envoy = root } desc = kehillah_work.0208.desc_waiting_self }
+			desc = kehillah_work.0208.desc_waiting_sent
+		}
+	}
+	theme = prison
+	left_portrait = {
+		character = scope:kehillah_ct_envoy
+		triggered_animation = {
+			trigger = { scope:kehillah_ct_ransom = flag:nothing }
+			animation = worry
+		}
+		animation = happiness
+	}
+	right_portrait = { character = scope:kehillah_ct_person animation = personality_rational }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = { kehillah_ct_envoy_there_trigger = yes }
+	on_trigger_fail = {
+		scope:kehillah_ct_envoy ?= {
+			if = {
+				limit = { is_alive = yes is_imprisoned = yes }
+				release_from_prison = yes
+			}
+		}
+		kehillah_ct_errand_broken_effect = yes
+	}
+	immediate = { kehillah_ct_was_ransom_paid_effect = yes }
+
+	option = {
+		name = kehillah_work.0208.a
+		trigger = { NOT = { scope:kehillah_ct_ransom = flag:nothing } }
+		kehillah_ct_pledge_released_effect = yes
+		trigger_event = { id = kehillah_work.0900 days = { 20 40 } }
+	}
+	option = {
+		name = kehillah_work.0208.b
+		trigger = { scope:kehillah_ct_ransom = flag:nothing }
+		custom_tooltip = kehillah_ct_waits_on_tt
+		trigger_event = { id = kehillah_work.0208 days = { 120 180 } }
+	}
+	option = {
+		name = kehillah_work.0208.c
+		trigger = {
+			scope:kehillah_ct_ransom = flag:nothing
+			treasury >= kehillah_ct_ransom_value
+		}
+		show_as_unavailable = { scope:kehillah_ct_ransom = flag:nothing }
+		remove_treasury = kehillah_ct_ransom_value
+		kehillah_ct_pledge_released_effect = yes
+		trigger_event = { id = kehillah_work.0900 days = { 20 40 } }
+	}
+	option = {
+		name = kehillah_work.0208.d
+		trigger = {
+			scope:kehillah_ct_ransom = flag:nothing
+			scope:kehillah_ct_envoy = {
+				is_imprisoned = yes
+				NOT = { is_in_prison_type = dungeon }
+			}
+		}
+		kehillah_ct_test_effect = { WHO = scope:kehillah_ct_envoy SKILL = intrigue KEY = kehillah_work.0208.d WIN = kehillah_ct_slipped_away_effect LOSE = kehillah_ct_caught_leaving_effect }
+	}
+}
+
+# --- The first gifts.
+kehillah_work.0207 = {
+	type = character_event
+	title = kehillah_work.0207.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_envoy = root } desc = kehillah_work.0207.desc_self }
+			desc = kehillah_work.0207.desc_sent
+		}
+	}
+	theme = diplomacy
+	override_background = { reference = throne_room }
+	left_portrait = { character = scope:kehillah_ct_envoy animation = thinking }
+	right_portrait = { character = scope:kehillah_ct_person animation = happiness }
+	lower_right_portrait = scope:kehillah_ct_contact
+
+	trigger = { kehillah_ct_envoy_there_trigger = yes }
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0207.a
+		kehillah_ct_test_effect = { WHO = scope:kehillah_ct_envoy SKILL = diplomacy KEY = kehillah_work.0207.a WIN = kehillah_ct_friendship_effect LOSE = kehillah_ct_same_effect }
+	}
+	option = {
+		name = kehillah_work.0207.b
+		kehillah_ct_far_jews_effect = yes
+	}
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_ct_person = { kehillah_ct_has_elephants_trigger = yes } } desc = kehillah_work.0207.c_elephant }
+					desc = kehillah_work.0207.c_bear
+				}
+			}
+		}
+		trigger = { treasury >= kehillah_ct_small_cost_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury = kehillah_ct_small_cost_value
+		custom_tooltip = kehillah_ct_wonder_tt
+		hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_ct_wonder value = yes } } }
+	}
+	after = {
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_wonder } }
+			trigger_event = { id = kehillah_work.0209 days = { 20 35 } }
+		}
+		else = { trigger_event = { id = kehillah_work.0900 days = { 40 70 } } }
+		hidden_effect = { kehillah_ct_head_home_effect = yes }
+	}
+}
+# The road home, with an elephant (or a white bear).
+kehillah_work.0209 = {
+	type = character_event
+	title = kehillah_work.0209.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_person = { kehillah_ct_has_elephants_trigger = yes } } desc = kehillah_work.0209.desc_elephant }
+			desc = kehillah_work.0209.desc_bear
+		}
+	}
+	theme = travel
+	left_portrait = { character = scope:kehillah_ct_envoy animation = worry }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_envoy ?= { is_alive = yes }
+		exists = scope:kehillah_ct_person
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0209.a
+		trigger = { treasury >= kehillah_ct_small_cost_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury = kehillah_ct_small_cost_value
+		random_list = {
+			75 = {
+				desc = kehillah_work.0209.lives
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_work.0209.lives
+					left_icon = scope:kehillah_ct_envoy
+					right_icon = scope:kehillah_ct_lord
+					kehillah_ct_wonder_arrives_effect = yes
+				}
+			}
+			25 = {
+				desc = kehillah_work.0209.dies
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_work.0209.dies
+					left_icon = scope:kehillah_ct_envoy
+					right_icon = scope:kehillah_ct_lord
+					kehillah_ct_same_effect = yes
+				}
+			}
+		}
+	}
+	option = {
+		name = kehillah_work.0209.b
+		random_list = {
+			40 = {
+				desc = kehillah_work.0209.lives
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_work.0209.lives
+					left_icon = scope:kehillah_ct_envoy
+					right_icon = scope:kehillah_ct_lord
+					kehillah_ct_wonder_arrives_effect = yes
+				}
+			}
+			60 = {
+				desc = kehillah_work.0209.dies
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_work.0209.dies
+					left_icon = scope:kehillah_ct_envoy
+					right_icon = scope:kehillah_ct_lord
+					kehillah_ct_same_effect = yes
+				}
+			}
+		}
+	}
+	after = {
+		trigger_event = { id = kehillah_work.0900 days = { 25 40 } }
+	}
+}
+
+# --- It was over before anyone could end it.
+kehillah_work.0210 = {
+	type = character_event
+	title = kehillah_work.0210.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } } desc = kehillah_work.0210.desc_peace }
+			triggered_desc = { trigger = { scope:kehillah_ct_other ?= { is_alive = no } } desc = kehillah_work.0210.desc_dead }
+			desc = kehillah_work.0210.desc_free
+		}
+	}
+	theme = diplomacy
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
+	lower_right_portrait = {
+		trigger = { scope:kehillah_ct_other ?= { is_alive = yes } }
+		character = scope:kehillah_ct_other
+	}
+
+	trigger = { kehillah_ct_chain_trigger = yes }
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0210.a
+		custom_tooltip = kehillah_ct_give_up_tt
+		hidden_effect = { scope:kehillah_ct = { invalidate_contract = yes } }
+	}
+}
+
+# =====================================================================
+# THE POEM
+# =====================================================================
+kehillah_work.0230 = {
+	type = character_event
+	title = kehillah_work.0230.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_mourning } } desc = kehillah_work.0230.desc_mourning }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_victory } } desc = kehillah_work.0230.desc_victory }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_love } } desc = kehillah_work.0230.desc_love }
+			desc = kehillah_work.0230.desc_praise
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_poet = root } desc = kehillah_work.0230.end_self }
+			desc = kehillah_work.0230.end_poet
+		}
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_ct_poet = root } }
+		character = scope:kehillah_ct_poet
+		animation = personality_content
+	}
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		kehillah_ct_has_poet_trigger = { LORD = scope:kehillah_ct_lord }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = { kehillah_ct_pick_poet_effect = yes }
+
+	option = {
+		name = kehillah_work.0230.a
+		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_poet SKILL = learning EASE = kehillah_ct_ease_poet_value KEY = kehillah_work.0230.a WIN = kehillah_ct_better_effect LOSE = kehillah_ct_worse_effect }
+	}
+	option = {
+		name = kehillah_work.0230.b
+		kehillah_ct_better_effect = yes
+		hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_ct_flattery value = yes } } }
+		scope:kehillah_ct_poet = {
+			if = {
+				limit = { NOT = { this = root } }
+				add_opinion = { target = root modifier = disappointed_opinion opinion = -10 }
+			}
+		}
+		if = {
+			limit = { scope:kehillah_ct_poet = root }
+			stress_impact = {
+				honest = medium_stress_impact_gain
+				just = minor_stress_impact_gain
+			}
+		}
+	}
+	option = {
+		name = kehillah_work.0230.c
+		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_poet SKILL = learning EASE = kehillah_ct_ease_plea KEY = kehillah_work.0230.c WIN = kehillah_ct_plea_written_effect LOSE = kehillah_ct_plea_dropped_effect }
+	}
+	after = {
+		trigger_event = { id = kehillah_work.0231 days = { 15 30 } }
+	}
+}
+
+kehillah_work.0231 = {
+	type = character_event
+	title = kehillah_work.0231.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_mourning } } desc = kehillah_work.0231.desc_mourning }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_love } } desc = kehillah_work.0231.desc_love }
+			desc = kehillah_work.0231.desc_hall
+		}
+		desc = kehillah_work.0231.verses
+		triggered_desc = { trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_flattery } } desc = kehillah_work.0231.flattery }
+		triggered_desc = { trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_plea } } desc = kehillah_work.0231.plea }
+	}
+	theme = learning
+	override_background = { reference = throne_room }
+	left_portrait = { character = scope:kehillah_ct_poet animation = storyteller }
+	right_portrait = { character = scope:kehillah_ct_lord animation = thinking }
+	lower_right_portrait = {
+		trigger = { scope:kehillah_ct_other ?= { is_alive = yes } }
+		character = scope:kehillah_ct_other
+	}
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_poet ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = {
+		kehillah_ct_write_verses_effect = yes
+		kehillah_ct_poet_practiced_effect = yes
+	}
+
+	# Whoever wrote it reads it.
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_ct_poet = root } desc = kehillah_work.0231.a_self }
+					desc = kehillah_work.0231.a_poet
+				}
+			}
+		}
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_plea } }
+			kehillah_ct_test_effect = { WHO = scope:kehillah_ct_poet SKILL = diplomacy KEY = kehillah_work.0231.plea WIN = kehillah_ct_plea_heard_effect LOSE = kehillah_ct_plea_scorned_effect }
+		}
+		else = {
+			kehillah_ct_test_effect = { WHO = scope:kehillah_ct_poet SKILL = diplomacy KEY = kehillah_work.0231.a WIN = kehillah_ct_better_effect LOSE = kehillah_ct_same_effect }
+		}
+	}
+	# The lord's own singer, who leaves out what is not for his master.
+	option = {
+		name = kehillah_work.0231.b
+		trigger = { treasury >= kehillah_ct_small_cost_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury = kehillah_ct_small_cost_value
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_plea } }
+			custom_tooltip = kehillah_ct_singer_skips_tt
+		}
+		kehillah_ct_better_effect = yes
+	}
+	# Verses for a wife or a husband, and who really wrote them.
+	option = {
+		name = kehillah_work.0231.c
+		trigger = {
+			scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_love }
+			scope:kehillah_ct_other ?= { is_alive = yes }
+		}
+		scope:kehillah_ct_other = { add_opinion = { target = root modifier = pleased_opinion opinion = 25 } }
+		kehillah_ct_worse_effect = yes
+	}
+	after = {
+		cleanup_poem_effect = yes
+		trigger_event = { id = kehillah_work.0900 days = { 5 10 } }
+	}
+}
+
+# =====================================================================
+# BOOKS WE KNOW
+# =====================================================================
+kehillah_work.0240 = {
+	type = character_event
+	title = kehillah_work.0240.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct_person = root } desc = kehillah_work.0240.desc_self }
+			desc = kehillah_work.0240.desc_reader
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_depth >= 2 } } desc = kehillah_work.0240.known_well }
+			desc = kehillah_work.0240.known_a_little
+		}
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_ct_person = root } }
+		character = scope:kehillah_ct_person
+		animation = reading
+	}
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_person ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0240.a
+		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_person SKILL = learning EASE = kehillah_ct_ease_depth_value KEY = kehillah_work.0240.a WIN = kehillah_ct_much_better_effect LOSE = kehillah_ct_worse_effect }
+	}
+	# One reads it out, the other writes it down in the lord's language.
+	option = {
+		name = kehillah_work.0240.b
+		trigger = { treasury >= kehillah_ct_small_cost_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury = kehillah_ct_small_cost_value
+		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_person SKILL = learning EASE = kehillah_ct_ease_clerk_value KEY = kehillah_work.0240.b WIN = kehillah_ct_much_better_effect LOSE = kehillah_ct_same_effect }
+	}
+	option = {
+		name = kehillah_work.0240.c
+		kehillah_ct_better_effect = yes
+		if = {
+			limit = { NOT = { scope:kehillah_ct_person = root } }
+			scope:kehillah_ct_person = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+		}
+	}
+	after = {
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:work_theology_of_aristotle } }
+			trigger_event = { id = kehillah_work.0900 days = { 20 40 } }
+		}
+		else = { trigger_event = { id = kehillah_work.0241 days = { 20 40 } } }
+	}
+}
+kehillah_work.0241 = {
+	type = character_event
+	title = kehillah_work.0241.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_ct = { var:kehillah_ct_book = flag:work_mekor_hayyim }
+					# Unless someone else has written it in this game.
+					NOT = { exists = global_var:kehillah_wk_work_mekor_hayyim_author }
+				}
+				desc = kehillah_work.0241.desc_mekor
+			}
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_book = flag:work_josephus_jewish_war } } desc = kehillah_work.0241.desc_josephus }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_book = flag:work_kuzari } } desc = kehillah_work.0241.desc_kuzari }
+			desc = kehillah_work.0241.desc
+		}
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_ct_lord animation = reading }
+
+	trigger = { kehillah_ct_chain_trigger = yes }
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0241.a
+		kehillah_ct_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_work.0241.a WIN = kehillah_ct_named_author_effect LOSE = kehillah_ct_author_minded_effect }
+	}
+	option = {
+		name = kehillah_work.0241.b
+		kehillah_ct_same_effect = yes
+	}
+	after = {
+		trigger_event = { id = kehillah_work.0900 days = { 5 10 } }
+	}
+}
+
+# --- Toldot Yeshu.
+kehillah_work.0245 = {
+	type = character_event
+	title = kehillah_work.0245.t
+	desc = kehillah_work.0245.desc
+	theme = faith
+	left_portrait = { character = root animation = worry }
+	right_portrait = { character = scope:kehillah_ct_person animation = scheme }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_person ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = { kehillah_ct_pick_scholar_effect = yes }
+
+	option = {
+		name = kehillah_work.0245.a
+		kehillah_ct_test_effect = { WHO = root SKILL = intrigue KEY = kehillah_work.0245.a WIN = kehillah_ct_toldot_believed_effect LOSE = kehillah_ct_toldot_caught_effect }
+	}
+	option = {
+		name = kehillah_work.0245.b
+		trigger = { exists = scope:kehillah_ct_scholar }
+		kehillah_ct_test_effect = { WHO = scope:kehillah_ct_scholar SKILL = learning KEY = kehillah_work.0245.b WIN = kehillah_ct_toldot_careful_effect LOSE = kehillah_ct_toldot_caught_effect }
+	}
+	option = {
+		name = kehillah_work.0245.c
+		kehillah_ct_toldot_given_effect = yes
+	}
+	option = {
+		name = kehillah_work.0245.d
+		kehillah_ct_give_up_effect = yes
+	}
+}
+
+# =====================================================================
+# LESSONS IN EVERY SUBJECT. The scenes after this one are the base game's.
+# =====================================================================
+kehillah_work.0250 = {
+	type = character_event
+	title = kehillah_work.0250.t
+	desc = kehillah_work.0250.desc
+	theme = learning
+	left_portrait = { character = root animation = personality_compassionate }
+	right_portrait = { character = scope:kehillah_ct_person animation = personality_irrational }
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_person ?= { is_alive = yes age < 15 }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+
+	# What makes the lessons easier, one of the three ways of teaching.
+	option = {
+		name = kehillah_work.0250.a
+		custom_tooltip = kehillah_ct_lessons_wits_tt
+		kehillah_ct_start_lessons_effect = { LEARNING = 5 TOPIC = 10 HELPER = 5 }
+	}
+	option = {
+		name = kehillah_work.0250.b
+		custom_tooltip = kehillah_ct_lessons_subject_tt
+		kehillah_ct_start_lessons_effect = { LEARNING = 10 TOPIC = 5 HELPER = 5 }
+	}
+	option = {
+		name = kehillah_work.0250.c
+		custom_tooltip = kehillah_ct_lessons_helper_tt
+		kehillah_ct_start_lessons_effect = { LEARNING = 10 TOPIC = 10 HELPER = 0 }
+	}
+}

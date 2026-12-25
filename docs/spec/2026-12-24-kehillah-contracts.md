@@ -7,6 +7,8 @@ and that section wins over the older ones. How often, the two game rules and wor
 communities are in [section 13](#13-how-often-and-work-for-the-other-communities) (built the same day), which wins over section 12 too.** The whole system on one page:
 [as built](../implementation/2026-12-24-pillars-and-contracts-as-built.md). Written the same day at his request ("merge everything into one contract proposal"). Section 1 describes the
 game before stage 1a.
+**Five additions the same evening** (an Envoy, a poem, books we know, a child's tutor, goods from where they are found) are in
+[More kinds of work](2026-12-24-more-kinds-of-work.md).
 **One-star work leaves no favor** since the evening of the same day: [section 14](#14-favors-only-for-larger-work) wins over sections 6 and 7.
 **Revised the same day** to agree with the pillar redesign, after Daniel asked the two sessions to align. What he
 said himself is in section 6; the rest is what the sessions propose.

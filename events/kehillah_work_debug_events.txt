@@ -14,6 +14,16 @@
 #   .43       a lord hears that we served his enemy (.0190)
 #   .44/.45   the overlord dies and his heir disliked / loved him
 #   .46       the overlord owes us a favor
+#   .50       the Envoy, whatever errand our ruler has; .52 a war to end,
+#             .53 a captive, .54 the first gifts. The waiting (a year of war,
+#             three months of prison) is waived from then on
+#   .51       one of our ruler's people is taken captive by a foreign ruler
+#   .61       our ruler goes to war with a neighbor
+#   .55       a poem; .56 a book we know; .57 the chaplain's book;
+#             .58 a child's lessons; .59 goods from where they are found
+#             (.11-.13 first: 1 sugar, 2 furs/amber/incense, 3 the rest)
+#   .60       our leader becomes a poet, and has Read the Kuzari
+#             (.30 takes up every offer on the board)
 #   .20       one ordinary draw of the board
 #   .21       log the cast, the pillars' rungs, and every contract
 # =====================================================================
@@ -543,5 +553,291 @@ kehillah_work_debug.46 = {
 			limit = { can_add_hook = { type = favor_hook target = scope:kehillah_ct_overlord } }
 			add_hook = { type = favor_hook target = scope:kehillah_ct_overlord }
 		}
+	}
+}
+
+# --- More kinds of work (2026-12-24).
+kehillah_work_debug.50 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_ct_debug_quick value = yes }
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { scope:kehillah_ct_overlord ?= { kehillah_ct_has_errand_trigger = yes } }
+			kehillah_ct_offer_envoy_effect = yes
+		}
+		else = { debug_log = "kehillah_work_debug.50: our ruler has no errand abroad" }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.50: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.50: NOT POSTED" }
+	}
+}
+kehillah_work_debug.52 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_ct_debug_quick value = yes }
+		set_variable = { name = kehillah_ct_debug_errand value = flag:peace }
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { scope:kehillah_ct_overlord ?= { kehillah_ct_has_errand_trigger = yes } }
+			kehillah_ct_offer_envoy_effect = yes
+		}
+		else = { debug_log = "kehillah_work_debug.52: our ruler has no errand abroad" }
+		remove_variable = kehillah_ct_debug_errand
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.52: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.52: NOT POSTED" }
+	}
+}
+kehillah_work_debug.53 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_ct_debug_quick value = yes }
+		set_variable = { name = kehillah_ct_debug_errand value = flag:captive }
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { scope:kehillah_ct_overlord ?= { kehillah_ct_has_errand_trigger = yes } }
+			kehillah_ct_offer_envoy_effect = yes
+		}
+		else = { debug_log = "kehillah_work_debug.53: our ruler has no errand abroad" }
+		remove_variable = kehillah_ct_debug_errand
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.53: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.53: NOT POSTED" }
+	}
+}
+kehillah_work_debug.54 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_ct_debug_quick value = yes }
+		set_variable = { name = kehillah_ct_debug_errand value = flag:gifts }
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { scope:kehillah_ct_overlord ?= { kehillah_ct_has_errand_trigger = yes } }
+			kehillah_ct_offer_envoy_effect = yes
+		}
+		else = { debug_log = "kehillah_work_debug.54: our ruler has no errand abroad" }
+		remove_variable = kehillah_ct_debug_errand
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.54: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.54: NOT POSTED" }
+	}
+}
+kehillah_work_debug.51 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_ct_debug_quick value = yes }
+		kehillah_ct_gather_cast_effect = yes
+		scope:kehillah_ct_overlord ?= {
+			random_vassal = {
+				limit = { is_ai = yes is_adult = yes is_imprisoned = no }
+				save_scope_as = kehillah_ct_debug_taken
+			}
+			random_independent_ruler = {
+				limit = {
+					is_ai = yes
+					highest_held_title_tier >= tier_duchy
+					exists = capital_province
+					NOT = { this = scope:kehillah_ct_overlord }
+				}
+				save_scope_as = kehillah_ct_debug_jailer
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:kehillah_ct_debug_taken
+				exists = scope:kehillah_ct_debug_jailer
+			}
+			scope:kehillah_ct_debug_jailer = { imprison = { target = scope:kehillah_ct_debug_taken type = dungeon } }
+			debug_log = "kehillah_work_debug.51: a vassal of our ruler is in a foreign prison"
+		}
+		else = { debug_log = "kehillah_work_debug.51: nobody to take, or no ruler over us" }
+	}
+}
+kehillah_work_debug.61 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = kehillah_ct_debug_quick value = yes }
+		kehillah_ct_gather_cast_effect = yes
+		scope:kehillah_ct_overlord ?= {
+			random_neighboring_top_liege_realm_owner = {
+				limit = { is_ai = yes NOT = { is_at_war_with = scope:kehillah_ct_overlord } }
+				save_scope_as = kehillah_ct_debug_enemy
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_debug_enemy.capital_county }
+				start_war = {
+					cb = county_conquest_cb
+					target = scope:kehillah_ct_debug_enemy
+					target_title = scope:kehillah_ct_debug_enemy.capital_county
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_debug_enemy }
+			debug_log = "kehillah_work_debug.61: our ruler is at war"
+		}
+		else = { debug_log = "kehillah_work_debug.61: no neighbor to fight" }
+	}
+}
+kehillah_work_debug.55 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		if = {
+			limit = { any_in_list = { list = kehillah_ct_cast kehillah_ct_wants_poem_trigger = { LEADER = scope:kehillah_ct_leader } } }
+			debug_log = "kehillah_work_debug.55: a poem for a lord who wants one"
+			kehillah_ct_offer_poem_effect = yes
+		}
+		else = {
+			debug_log = "kehillah_work_debug.55: a poem, nobody wants one; forced"
+			random_in_list = { list = kehillah_ct_cast save_scope_as = kehillah_ct_lord }
+			if = {
+				limit = { exists = scope:kehillah_ct_lord }
+				kehillah_ct_offer_poem_from_effect = yes
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.55: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.55: NOT POSTED" }
+	}
+}
+kehillah_work_debug.56 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = { list = kehillah_ct_cast save_scope_as = kehillah_ct_lord }
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			kehillah_ct_choose_known_book_effect = yes
+			if = {
+				limit = { exists = scope:kehillah_ct_known }
+				kehillah_ct_post_effect = { TYPE = kehillah_translation_contract WHAT = translation MSG = offer }
+			}
+			else = { debug_log = "kehillah_work_debug.56: nobody here has Read any of the books" }
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.56: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.56: NOT POSTED" }
+	}
+}
+kehillah_work_debug.57 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = {
+			list = kehillah_ct_cast
+			limit = { any_councillor = { kehillah_ct_chaplain_trigger = yes } }
+			save_scope_as = kehillah_ct_lord
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			scope:kehillah_ct_lord = {
+				random_councillor = {
+					limit = { kehillah_ct_chaplain_trigger = yes }
+					save_scope_as = kehillah_ct_person
+				}
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:chaplain_book }
+			save_scope_value_as = { name = kehillah_ct_book value = flag:work_toldot_yeshu }
+			kehillah_ct_post_effect = { TYPE = kehillah_translation_contract WHAT = translation MSG = offer }
+		}
+		else = { debug_log = "kehillah_work_debug.57: no lord on the list has a chaplain" }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.57: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.57: NOT POSTED" }
+	}
+}
+kehillah_work_debug.58 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = {
+			list = kehillah_ct_cast
+			limit = { any_child = { kehillah_ct_tutored_trigger = yes } }
+			save_scope_as = kehillah_ct_lord
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = greatness }
+			scope:kehillah_ct_lord = {
+				random_child = {
+					limit = { kehillah_ct_tutored_trigger = yes }
+					save_scope_as = kehillah_ct_person
+				}
+			}
+			save_scope_value_as = { name = kehillah_ct_why value = flag:tutor }
+			kehillah_ct_post_effect = { TYPE = kehillah_tutor_contract WHAT = lessons MSG = offer }
+		}
+		else = { debug_log = "kehillah_work_debug.58: no lord on the list has a child of that age" }
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.58: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.58: NOT POSTED" }
+	}
+}
+kehillah_work_debug.59 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_ct_gather_cast_effect = yes
+		random_in_list = { list = kehillah_ct_cast save_scope_as = kehillah_ct_lord }
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			kehillah_ct_choose_rung_effect = { PILLAR = prosperity }
+			while = {
+				limit = { NOT = { exists = scope:kehillah_ct_place } }
+				count = 8
+				kehillah_ct_choose_good_effect = yes
+			}
+			if = {
+				limit = { exists = scope:kehillah_ct_place }
+				kehillah_ct_post_effect = { TYPE = kehillah_exotic_goods_contract WHAT = goods MSG = offer }
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.59: POSTED"
+		}
+		else = { debug_log = "kehillah_work_debug.59: NOT POSTED" }
+	}
+}
+kehillah_work_debug.60 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_trait = lifestyle_poet } }
+			add_trait = lifestyle_poet
+		}
+		add_to_variable_list = { name = kehillah_mastered_works target = flag:work_kuzari }
+		debug_log = "kehillah_work_debug.60: our leader is a poet, and has Read the Kuzari"
 	}
 }

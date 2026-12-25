@@ -43,8 +43,12 @@ Each card on the Domain tab shows a level, up to three reasons and one consequen
 
 - **Lords post work on the map.** Three places, two accepted at once. The leadership style decides what kind comes
   most, and one pillar for each kind decides how great it is.
-- **Commercial:** a loan, rare goods, his taxes. **Scholarly:** a translation, Hebrew lessons, a post in another community.
-  **Political:** a person for his court, news of another lord, news of a distant realm.
+- **Commercial:** a loan, rare goods, his taxes. **Scholarly:** a translation, lessons, a post in another community, a poem.
+  **Political:** a person for his court, news of another lord, news of a distant realm, an envoy.
+- **An Envoy** is three stars only and for our own ruler: end a war, bring a captive home, or carry the first gifts. The leader can
+  go himself. **A poem** needs a poet here who speaks the lord's language.
+- **Three older kinds have more in them:** a translation can be of a book somebody here has Read, and be paid with a book we lack. Lessons can
+  be in every subject. Rare goods come from real places, and somebody has to fetch them.
 - **The offer says who will mind,** how likely he is to hear, and what it costs.
 - **He pays from his own gold.** If he can't pay even half, he owes a favor for the rest.
 - **Work of one star leaves no favor,** only gold ([why](../spec/2026-12-24-kehillah-contracts.md#14-favors-only-for-larger-work)).
@@ -73,6 +77,7 @@ expulsion, a town after it, help for another community, backing for a seat, or t
 | The board and favors | [Stage 1a](2026-12-24-kehillah-contracts-stage-1a.md) |
 | Giving and appeals | [Stage 1b](2026-12-24-kehillah-contracts-stage-1b-appeals.md) |
 | Taxes, posts, distant news, lords who collide, bonds | [Stage 2](2026-12-24-kehillah-contracts-stage-2.md) |
+| Envoy, poem, books, tutor, goods by origin | [More kinds of work](2026-12-24-more-kinds-of-work.md) |
 | The Nagid | [The Nagid at court](2026-12-24-nagid-at-court.md) |
 | The ruler's requests | [A ruler asks a community](2026-12-24-ruler-asks-a-community.md) |
 
