@@ -1,12 +1,10 @@
-**Status:** checklist, 2026-12-24. Nothing here has been run in the game. What was built:
-[the review, section 7](../spec/2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24). Branch
-`feature/styles-council-perks`, in the worktree `D:/kwt/styles`.
+**Status:** checklist, 2026-12-24, partly run the same evening: [the test record](2026-12-24-styles-council-perks-live-test.md) says which
+points passed. What was built: [the review, section 7](../spec/2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24). It is all on
+master.
 
 # Styles, council tasks and perks: test checklist
 
-**Loading it.** The launcher's Jewish Communities entry points at the main folder, not at this branch. Copy
-`jewishcommunities.mod` in the `mod` folder under a new name, change `name` to `Jewish Communities (styles)` and `path` to
-`D:/kwt/styles`, and choose that entry **instead of** the usual one, never both. Or merge the branch and test as usual.
+**Still to do:** 1.2, 1.4, 1.6, 2.4, 2.5, 3.1 to 3.4, 4.4, 4.5, 5.2, 5.3 and 5.4 on the screen.
 
 Use a save you can throw away. The least certain checks come first.
 

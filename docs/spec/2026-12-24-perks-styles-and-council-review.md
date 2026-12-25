@@ -1,4 +1,4 @@
-**Status:** AGREED AND BUILT 2026-12-24 on the branch `feature/styles-council-perks`, **not played yet**. **Read
+**Status:** AGREED, BUILT, MERGED AND PLAYED 2026-12-24 ([test record](../testing/2026-12-24-styles-council-perks-live-test.md)). **Read
 [section 7](#7-as-built-2026-12-24) first:** it says what was built, and it replaces section 2 and parts of sections 3 and 4.
 Sections 1 to 6 are the proposal as first written. Daniel asked for a review of the perks, the leadership styles and the council
 tasks against the last month's changes. Section 1 lists faults found by reading the code (not seen in game). Sections 2 to 4 are
@@ -115,8 +115,9 @@ write our own for the rest.
 
 ## 7. As built, 2026-12-24
 
-Built after four rounds with Daniel, on the branch `feature/styles-council-perks`. No new xTiger errors (its four new reports are the
-Silk and Silver name it doesn't know, which vanilla uses too); source tests as before. **Nothing here has been played.**
+Built after four rounds with Daniel, on the branch `feature/styles-council-perks`, merged into master the same evening. No new xTiger errors (its four new reports are the
+Silk and Silver name it doesn't know, which vanilla uses too); source tests as before. Played for three and a half years:
+[what was seen, and what was not](../testing/2026-12-24-styles-council-perks-live-test.md).
 [The checklist](../testing/2026-12-24-styles-council-perks-checklist.md).
 
 ### Leadership styles (replaces section 2)
