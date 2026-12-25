@@ -234,6 +234,14 @@ def rewrite_citation_event(s, c):
     return s[:a] + body + s[b:]
 
 
+# The third person a case is about, shown small beside the parties. The judges' three events
+# (base+1 to +3) are edited by hand and carry the same portraits.
+THIRD_PEOPLE = {
+    5: ("son",), 7: ("captive",), 16: ("girl1", "girl2"), 23: ("girl",), 28: ("lord",), 44: ("reader",), 47: ("carter",),
+    68: ("partner",), 79: ("levi",), 80: ("levi",), 100: ("lord",), 105: ("husband",), 106: ("boy",), 114: ("bride",), 117: ("bride",),
+}
+
+
 def ruling_event(c, old_body):
     n = c["n"]
     trig = old_body[slice(*field_span(old_body, "trigger"))]
@@ -249,6 +257,8 @@ def ruling_event(c, old_body):
     if c.get("litigants", True):
         out += ["\tright_portrait = { character = scope:kbd_litigant_a animation = worry }",
                 "\tlower_right_portrait = { character = scope:kbd_litigant_b animation = disapproval }"]
+    for slot, name in zip(("lower_left_portrait", "lower_center_portrait"), THIRD_PEOPLE.get(n, ())):
+        out.append(f"\t{slot} = {{ trigger = {{ exists = scope:kbd_{name} }} character = scope:kbd_{name} }}")
     out += [f"\t{trig.strip()}",
             "\timmediate = {",
             "\t\tinvolved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }",

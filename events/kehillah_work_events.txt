@@ -25,6 +25,7 @@ kehillah_work.0001 = {
 	override_background = { reference = gdp_jewish_temple }
 	left_portrait = { character = root animation = worry }
 	right_portrait = { character = scope:kehillah_ct_objector animation = disapproval }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_ct_lord } character = scope:kehillah_ct_lord }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -290,6 +291,7 @@ kehillah_work.0112 = {
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ct_bidder animation = personality_greedy }
 	lower_right_portrait = scope:kehillah_ct_man
+	lower_left_portrait = { trigger = { exists = scope:kehillah_ct_lord } character = scope:kehillah_ct_lord }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -396,6 +398,7 @@ kehillah_work.0120 = {
 	override_background = { reference = alley_night }
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ct_person animation = fear }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_ct_lord } character = scope:kehillah_ct_lord }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -488,6 +491,7 @@ kehillah_work.0125 = {
 	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_ct_scholar animation = thinking }
 	lower_right_portrait = scope:kehillah_ct_contact
+	lower_left_portrait = { trigger = { exists = scope:kehillah_ct_lord } character = scope:kehillah_ct_lord }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -656,6 +660,7 @@ kehillah_work.0130 = {
 	left_portrait = { character = root animation = happy_teacher }
 	right_portrait = { character = scope:kehillah_ct_person animation = thinking }
 	lower_right_portrait = scope:kehillah_ct_scholar
+	lower_left_portrait = { trigger = { exists = scope:kehillah_ct_lord NOT = { scope:kehillah_ct_lord = scope:kehillah_ct_person } } character = scope:kehillah_ct_lord }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -739,6 +744,7 @@ kehillah_work.0140 = {
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ct_best animation = interested }
 	lower_right_portrait = scope:kehillah_ct_second
+	lower_left_portrait = { trigger = { exists = scope:kehillah_ct_lord } character = scope:kehillah_ct_lord }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -934,6 +940,7 @@ kehillah_work.0151 = {
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ct_person animation = personality_bold }
 	lower_right_portrait = scope:kehillah_ct_lord
+	lower_left_portrait = { trigger = { exists = scope:kehillah_ct_heir } character = scope:kehillah_ct_heir }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
@@ -1002,7 +1009,7 @@ kehillah_work.0900 = {
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } } desc = kehillah_work.0900.desc_peace_good }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth = kehillah_ct_fair_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } } desc = kehillah_work.0900.desc_peace_fair }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth <= 0 } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } } desc = kehillah_work.0900.desc_peace_poor }
-			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } scope:kehillah_ct_other = { is_alive = no } } desc = kehillah_work.0900.desc_captive_late }
+			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_fair_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } scope:kehillah_ct_other ?= { is_alive = no } } desc = kehillah_work.0900.desc_captive_late }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive has_variable = kehillah_ct_waits } } desc = kehillah_work.0900.desc_captive_pledge }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth >= kehillah_ct_good_worth } scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } } desc = kehillah_work.0900.desc_captive_good }
 			triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_worth = kehillah_ct_fair_worth } scope:kehillah_ct = { has_variable = kehillah_ct_author_minded } } desc = kehillah_work.0900.desc_author_fair }
@@ -1050,12 +1057,24 @@ kehillah_work.0900 = {
 	theme = diplomacy
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { character = scope:kehillah_ct_lord animation = personality_rational }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_ct_shown } character = scope:kehillah_ct_shown }
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 	}
 	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
-	immediate = { kehillah_ct_pick_prize_effect = yes }
+	immediate = {
+		kehillah_ct_pick_prize_effect = yes
+		# Whoever the work was about, for the portrait.
+		if = {
+			limit = { scope:kehillah_ct_other ?= { is_alive = yes } }
+			scope:kehillah_ct_other = { save_scope_as = kehillah_ct_shown }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct_person ?= { is_alive = yes NOR = { this = scope:kehillah_ct_lord this = root } } }
+			scope:kehillah_ct_person = { save_scope_as = kehillah_ct_shown }
+		}
+	}
 
 	option = {
 		name = kehillah_work.0900.a

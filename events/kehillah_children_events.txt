@@ -10,8 +10,23 @@
 
 kehillah_children.0001 = {
 	type = character_event
-	title = kehillah_children.0001.t
-	desc = kehillah_children.0001.desc
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_children_count > 1 } desc = kehillah_children.0001.t_many }
+			desc = kehillah_children.0001.t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { NOT = { exists = scope:kehillah_children_keeper } } desc = kehillah_children.0001.desc_no_keeper }
+			triggered_desc = { trigger = { scope:kehillah_children_count > 1 } desc = kehillah_children.0001.desc_many }
+			desc = kehillah_children.0001.desc
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_children_keeper ?= { faith.religion = religion:christianity_religion } } desc = kehillah_children.0001.desc_church }
+			triggered_desc = { trigger = { scope:kehillah_children_keeper ?= { faith.religion = religion:islam_religion } } desc = kehillah_children.0001.desc_mosque }
+		}
+	}
 	theme = family
 	left_portrait = {
 		character = root
@@ -41,7 +56,8 @@ kehillah_children.0001 = {
 
 	# Go to the keeper, or send the Shtadlan.
 	option = {
-		name = kehillah_children.0001.a
+		name = { trigger = { scope:kehillah_children_count > 1 } text = kehillah_children.0001.a_many }
+		name = { trigger = { scope:kehillah_children_count <= 1 } text = kehillah_children.0001.a }
 		trigger = { exists = scope:kehillah_children_keeper }
 		random_list = {
 			25 = {
@@ -80,7 +96,8 @@ kehillah_children.0001 = {
 
 	# Pay for them.
 	option = {
-		name = kehillah_children.0001.b
+		name = { trigger = { scope:kehillah_children_count > 1 } text = kehillah_children.0001.b_many }
+		name = { trigger = { scope:kehillah_children_count <= 1 } text = kehillah_children.0001.b }
 		trigger = {
 			exists = scope:kehillah_children_keeper
 			gold >= medium_gold_value
@@ -142,7 +159,8 @@ kehillah_children.0001 = {
 
 	# We cannot bring them back.
 	option = {
-		name = kehillah_children.0001.d
+		name = { trigger = { scope:kehillah_children_count > 1 } text = kehillah_children.0001.d_many }
+		name = { trigger = { scope:kehillah_children_count <= 1 } text = kehillah_children.0001.d }
 		add_stress = medium_stress_gain
 		ai_chance = { base = 10 }
 	}
@@ -162,6 +180,7 @@ kehillah_children.0010 = {
 		character = scope:kehillah_child_keeper
 		animation = idle
 	}
+	lower_right_portrait = { trigger = { exists = scope:kehillah_stolen_one } character = scope:kehillah_stolen_one }
 	trigger = { exists = scope:kehillah_stolen_one }
 
 	# We will get [him] back.
