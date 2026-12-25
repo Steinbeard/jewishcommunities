@@ -1,6 +1,7 @@
 **Status:** PROPOSAL, 2026-12-25. Nothing here is built. Daniel asked for one design covering exile, "Found a Jewish
 Community" and how an adventurer gathers Jewish followers, on the basis that a leader may also lead a healthy community
-away by choice, with some families refusing to go. Section 9 lists what he still has to decide.
+away by choice, with some families refusing to go. Revised the same day with his answers (section 9); one question is
+still open.
 
 **Would supersede when built:** in [V34](v34-outlook-teachings-and-founding.md) section 6, the exile terms (who counts
 as an exile, the price, the ten followers); in
@@ -88,14 +89,17 @@ The AI never takes this decision in the first version.
 the fire: a named family head, in a portrait, with the town they lost. Take them in, give them food for the road, or send
 them on. Joining costs nothing. This happens to any Jewish adventurer, not only exiles.
 
-**People who tire.** A band led out of a town expects a home. After three years, about once a year, one family asks to
-stop at a nearby community that has work for them:
+**People who tire.** A band led out of a town expects a home. For the first three years nobody leaves. After that,
+families begin to think about it, and the game says so with vanilla's own marker: the "might leave" icon beside a
+character, whose tooltip says he will stay if given a reason, such as a post or a place as a knight (Daniel,
+2026-12-25).
 
-- **Let them go with a blessing.** They really settle there, and remember him kindly.
-- **Ask them to stay.** A Diplomacy check. If it fails, they leave with hard feelings.
-- **Promise a town within the year.** They wait. Breaking the promise costs him the band's good opinion.
+- The player answers as he would at any court: give someone in the family a post, or find a town first.
+- A family that does leave goes together and is listed among the families on the road, so it settles in a real community.
+- One event marks the day the three years are up, spoken by a named family head. Nothing else is needed.
+- Ordinary adventurers are not affected.
 
-His household and closest friends never ask. A leader with nobody left is an ordinary adventurer again.
+His close family never leaves. A leader with nobody left is an ordinary adventurer again.
 
 **Towns.** Visit the Jewish Community gains one choice for a band: **Ask them to take my people in.** As many families
 settle as the town has work for. If all of them do, the band's journey ends with honor: Piety, Prestige, and that town as
@@ -126,18 +130,35 @@ AI already uses.
 
 ## 7. Gathering followers
 
-Three sources, real people first:
+**Where the visit stands (checked 2026-12-25).** It is complete in the files and still matches the current base-game
+event. No play of it is recorded: checklist item V15 is blank, and the Eldad and Petahiah stories, which use it, never
+got a completed test. Four weak points:
 
-1. **Families on the road** (section 5), free.
-2. **Families a town can't support.** The leader introduces a real household from those his town has no work for, chosen
-   the way Ask Families to Leave already chooses. The visitor pays for their move, as today, and the town is relieved.
-3. **An invented household** (scholar, merchant or guard), only when the town has no such family. This is today's rule,
-   with its three-year wait per town.
+- Every family is invented. The leader's real people without work are never offered.
+- The player chooses a trade, not a person. He meets the family only after paying.
+- A small, poor town can spare a family as easily as a great one.
+- **Praying has no limit.** It can be repeated at once for more Piety and the leader's regard.
 
-The option names the family and its trade before he pays. Taking real families must not empty small towns, so source 2
-never takes anyone who has a post or a trade there.
+**The new introductions.** The leader presents up to three named people, with portraits and skills, and the player picks
+one, who comes with spouse and children:
+
+1. **People without work in that town come first** (Daniel, 2026-12-25). They are the leader's real courtiers, chosen by
+   the rule Ask Families to Leave already uses, so nobody with a post, a trade, studies or close kin to the leader is
+   offered. They really move, and the town is relieved.
+2. **If fewer than three can be spared, the rest are invented,** as today: a scholar, a merchant or a guard. A struggling
+   town invents at most one.
+
+The price and the three-year wait per town stay. A learned person is marked as able to serve as the new town's rabbi.
+Praying rewards the player once a year in each town.
+
+Families on the road (section 5) are the other source, and are free.
 
 ## 8. How it would be built
+
+**The "might leave" marker.** Vanilla never lets an adventurer's followers leave: `courtier_allowed_to_leave_trigger`
+excludes every camp. The mod would replace that one trigger, adding an exception for a band past its three years. The
+chance of leaving is already in a file the mod replaces (`courtier_management.txt`). The icon and its tooltip are
+vanilla's, with wording for camps. **To check in play first:** that the engine has no second rule against it.
 
 **Where the state lives.** The band's record goes on the **camp title**: how they left, the county, the chest, and the
 date they set out. When an heir takes the title, the record is copied to him, so the files that already read
@@ -149,9 +170,10 @@ the existing founding effect, never by changing its government.
 
 **Stages.** Each can be played on its own.
 
-1. **Repairs:** the founding tooltip and text, a rabbi in the camp counts, supplies, and the heir inherits.
+1. **Repairs:** the founding tooltip and text, a rabbi in the camp counts, supplies, the heir inherits, and the limit on
+   praying. Then the visit is played for the first time (V15).
 2. **One set of terms:** section 3 for every way of leaving, with the few who still trust him.
-3. **Gathering:** real families on the road and from crowded towns.
+3. **Gathering:** the new introductions, and families on the road.
 4. **The road:** places to go, families who tire, settling them in a town, the letter home.
 5. **Leave the Community:** section 4.
 
@@ -170,11 +192,11 @@ healthy town, with and without the lord's leave; and an old save with exiles alr
 **Left out:** choosing which books and customs to carry, contracts made for bands, the AI leading towns out, and rival
 bands.
 
-## 9. Questions for Daniel
+## 9. Daniel's answers
 
-1. **May a lay leader found a town if a rabbi travels with him?** Recommended: yes.
-2. **Should families start to leave after three years?** Recommended: yes. Without it nothing presses the player to
-   choose, but it does limit how long an exile can wander.
-3. **Should leaving with families need the lord's leave?** Recommended: yes, with the choice to go without it.
-4. **Should a leader whose town collapsed get a cheaper start than any adventurer?** Recommended: half price. Collapse
-   is a failure, but today it is punished more heavily than being driven out.
+1. **A lay leader may found a town if a rabbi travels with him.** Recommended yes. Daniel asked why he can't already
+   (2026-12-25). There is no design reason: the rule only ever looked at the leader himself.
+2. **Families start to leave after three years.** DECIDED yes, shown with the base game's own marker.
+3. **Should leaving with families need the lord's leave?** OPEN. Recommended: yes, with the choice to go without it.
+4. **A leader whose town collapsed pays half price.** DECIDED yes.
+5. **Visits offer the town's own people without work first, and invented ones otherwise.** His suggestion, now section 7.
