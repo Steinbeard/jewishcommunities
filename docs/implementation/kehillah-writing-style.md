@@ -4,6 +4,20 @@
 Daniel's request to remove fluffy and unnatural prose. Gameplay and historical
 design remain governed by [ROADMAP.md](../../ROADMAP.md) and the relevant specs.
 
+## Rules from Daniel's review — 2026-12-25
+
+These come first. What was changed under them is in [the event text review](2026-12-25-event-text-review.md).
+
+- **An event speaks as "I".** Tooltips and interface text speak to "you".
+- **Clear on one cold read.** The reader knows only what the event says. Name who did what to whom.
+- **Two smells to cut:** ornate prose (aphorisms, balanced pairs, a last line that explains the meaning)
+  and cryptic prose (a hint where a fact belongs, a "he" that could be two people).
+- **No raw numbers in events,** unless they are laid out well to explain something complex.
+- **Plain titles.** A dramatic title is right only when a medieval speaker or narrator would say it.
+- **Whoever the event is about has a portrait.** Use each portrait place once, and show only people who exist.
+- **The text holds in every case that can fire it:** another host faith, nobody in the post, two children and not one.
+- **An event with nothing to decide and nothing to learn should go.** Propose it; Daniel decides.
+
 ## Bet Din and responsa direction — 2026-10-09
 
 Daniel extended this guidance to court cases and correspondence. Give each
