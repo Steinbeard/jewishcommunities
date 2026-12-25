@@ -462,6 +462,7 @@ def book_event(number, verb, desc, trigger, back, chance):
 	title = kehillah_sitting.0111.t
 	desc = {desc}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 {trigger}
 	immediate = {{ kehillah_canon_picks_effect = yes }}
@@ -622,6 +623,7 @@ kehillah_sitting.0100 = {{
 		}}
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 {HOST}
 	immediate = {{ kehillah_matter_save_all_effect = yes }}
@@ -801,6 +803,7 @@ kehillah_sitting.0109 = {{
 	title = kehillah_sitting.0109.t
 	desc = kehillah_sitting.0109.desc
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 {HOST}
 	immediate = {{ kehillah_practice_rows_effect = yes }}
@@ -819,6 +822,7 @@ kehillah_sitting.0110 = {{
 	title = kehillah_sitting.0110.t
 	desc = kehillah_sitting.0110.desc
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_mo_person }} character = scope:kehillah_mo_person animation = shame }}
 {HOST}
@@ -864,6 +868,7 @@ kehillah_sitting.0112 = {{
 		}}
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_hc_head NOT = {{ scope:kehillah_hc_head = root }} }} character = scope:kehillah_hc_head animation = personality_rational }}
 	trigger = {{
@@ -885,6 +890,7 @@ kehillah_sitting.0113 = {{
 	title = kehillah_sitting.0109.t
 	desc = kehillah_sitting.0113.desc
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 {HOST}
 	immediate = {{ kehillah_practice_rows_effect = yes }}
@@ -912,6 +918,7 @@ kehillah_sitting.0120 = {{
 		}}
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = personality_rational }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_opponent }} character = scope:kehillah_opponent animation = disapproval }}
 {HOST}
@@ -946,6 +953,7 @@ kehillah_sitting.0121 = {{
 		desc = kehillah_sitting_count_desc
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = debating }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_spoken_to }} character = scope:kehillah_spoken_to animation = thinking }}
 	lower_right_portrait = {{ trigger = {{ exists = scope:kehillah_debtor }} character = scope:kehillah_debtor }}
@@ -969,6 +977,7 @@ kehillah_sitting.0122 = {{
 		desc = kehillah_sitting_count_desc
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = debating }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_opponent }} character = scope:kehillah_opponent animation = debating }}
 	lower_left_portrait = {{ trigger = {{ exists = scope:kehillah_worked_on NOT = {{ scope:kehillah_worked_on = scope:kehillah_opponent }} }} character = scope:kehillah_worked_on }}
@@ -1039,6 +1048,7 @@ kehillah_sitting.0123 = {{
 		desc = kehillah_sitting_tally_desc
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = personality_bold }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_opponent }} character = scope:kehillah_opponent animation = personality_rational }}
 {HOST}
@@ -1078,6 +1088,7 @@ kehillah_sitting.0130 = {{
 		{MOTION}
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 	right_portrait = {{ character = scope:host animation = personality_rational }}
 	trigger = {{ exists = involved_activity }}
@@ -1107,6 +1118,7 @@ kehillah_sitting.0131 = {{
 		}}
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = debating }}
 	right_portrait = {{ trigger = {{ exists = scope:kehillah_spoken_to }} character = scope:kehillah_spoken_to animation = thinking }}
 	trigger = {{
@@ -1152,6 +1164,7 @@ kehillah_sitting.0132 = {{
 		triggered_desc = {{ trigger = {{ exists = scope:kehillah_count_for }} desc = kehillah_sitting_tally_desc }}
 	}}
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 	right_portrait = {{ character = scope:host animation = personality_rational }}
 	trigger = {{ scope:activity = {{ has_variable = kehillah_mo_kind }} }}
@@ -1185,6 +1198,7 @@ kehillah_sitting.0140 = {{
 	title = kehillah_sitting.0140.t
 	desc = kehillah_sitting.0140.desc
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 	right_portrait = {{ character = scope:kehillah_mt_judge_of_rite animation = personality_rational }}
 	trigger = {{ rite ?= {{ kehillah_rite_has_free_matter_trigger = yes }} }}
@@ -1248,6 +1262,7 @@ kehillah_sitting.0141 = {{
 	title = kehillah_sitting.0109.t
 	desc = kehillah_sitting.0141.desc
 	theme = faith
+	override_background = {{ reference = kehillah_gathering_background }}
 	left_portrait = {{ character = root animation = thinking }}
 	immediate = {{ kehillah_practice_rows_effect = yes }}
 {''.join(bring_practice_option(n) for n in range(1, 6))}
