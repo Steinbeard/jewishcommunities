@@ -1,0 +1,459 @@
+﻿# Vanilla lets any head of a faith permit or forbid a tenet alone. In the
+# Sanhedrin that takes two thirds of the College (kehillah_sitting.0100), so
+# its Nasi is not offered these two (live, 2026-12-24). Each is vanilla's,
+# from dlc_decisions/pam/pam_decisions.txt, with one line added.
+
+pam_permit_tenet_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/event_story/pam_the_christian_church_stability.dds"
+	}
+	decision_group_type = major
+
+	desc = pam_permit_tenet_decision_desc
+	selection_tooltip = pam_permit_tenet_decision_tooltip
+	confirm_text = pam_permit_tenet_decision_confirm
+
+	sort_order = 50
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 60
+		kingdom = 60
+		empire = 60
+		hegemony = 60
+	}
+
+	is_shown = {
+		this = faith.religious_head
+		NOT = { kehillah_is_sanhedrin_head_trigger = yes }
+		faith = { has_papacy_trigger = no } # The pope uses bulls
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		custom_tooltip = {
+			text = pam_tenet_stance_select_tt
+			exists = scope:selected_item
+		}
+		custom_tooltip = {
+			text = ecumenical_council_already_ongoing_tt
+			NOT = { faith = { has_variable = ecumenical_council_ongoing } }
+		}
+	}
+
+	cooldown = { years = 3 }
+
+	cost = {
+		piety = medium_piety_value
+	}
+
+	effect = {
+		save_scope_as = pam_tenet_stance_issuer
+		save_scope_as = pam_tenet_stance_permit
+		scope:selected_item = { save_scope_as = pam_tenet_stance_tenet }
+		faith = {
+			set_tenet_status = {
+				tenet = scope:selected_item
+				status = permitted
+			}
+			change_fervor = {
+				value = significant_fervor_loss
+				desc = fervor_loss_pam_tenet_permitted
+			}
+			if = {
+				limit = { has_tenet_popularity_trigger = yes }
+				change_tenet_popularity = {
+					target = scope:selected_item
+					change = medium_tenet_popularity_gain
+				}
+			}
+			pam_faith_cleanup_forbidden_personal_tenet_secrets_effect = yes
+			every_faith_character = {
+				limit = {
+					is_ruler = yes
+					this != scope:pam_tenet_stance_issuer
+				}
+				trigger_event = { id = pam_decision_events.0011 days = 1 }
+			}
+		}
+	}
+
+	widget = {
+		gui = "decision_view_widget_select_tenet"
+		controller = select_scope_object
+		show_from_start = yes
+		decision_to_second_step_button = "SELECT"
+
+		# List is tenets the HoF personally knows + tenets the rite knows
+		setup_items = {
+			scope:actor = {
+				ordered_character_tenet = {
+					knowledge_filter = known
+					order_by = pam_raw_tenet_popularity_value
+					max = 200
+					check_range_bounds = no
+					add_to_list = item_list
+				}
+			}
+		}
+
+		default_item = {
+			scope:actor = {
+				random_character_tenet = {
+					knowledge_filter = known
+					limit = { pam_tenet_can_be_permitted_trigger = yes }
+					save_scope_as = selected_item
+				}
+			}
+		}
+
+		is_item_valid = {
+			pam_tenet_can_be_permitted_trigger = yes
+		}
+
+		ai_select_item = {
+			scope:actor = {
+				if = { # A tenet intrinsic to the faith is restored before anything else is sanctioned
+					limit = {
+						any_character_tenet = {
+							knowledge_filter = known
+							pam_tenet_can_be_permitted_trigger = yes
+							pam_tenet_ai_should_permit_intrinsic_trigger = { CHARACTER = scope:actor }
+						}
+					}
+					ordered_character_tenet = {
+						knowledge_filter = known
+						limit = {
+							pam_tenet_can_be_permitted_trigger = yes
+							pam_tenet_ai_should_permit_intrinsic_trigger = { CHARACTER = scope:actor }
+						}
+						order_by = pam_raw_tenet_popularity_value
+						position = 0
+						save_scope_as = selected_item
+					}
+				}
+				else_if = { # A tenet the faith adores gets sanctioned whether or not the Head of Faith cares for it
+					limit = {
+						any_character_tenet = {
+							knowledge_filter = known
+							pam_tenet_can_be_permitted_trigger = yes
+							pam_tenet_is_overwhelmingly_popular_trigger = { CHARACTER = scope:actor }
+						}
+					}
+					ordered_character_tenet = {
+						knowledge_filter = known
+						limit = {
+							pam_tenet_can_be_permitted_trigger = yes
+							pam_tenet_is_overwhelmingly_popular_trigger = { CHARACTER = scope:actor }
+						}
+						order_by = pam_raw_tenet_popularity_value
+						position = 0
+						save_scope_as = selected_item
+					}
+				}
+				else = {
+					random_desired_tenet = {
+						limit = {
+							pam_tenet_can_be_permitted_trigger = yes
+							pam_tenet_ai_may_permit_trigger = { CHARACTER = scope:actor }
+						}
+						only_positive = yes
+						threshold = 1
+						selection_count = 97
+						weight = {
+							base = 10
+							modifier = {
+								add = pam_tenet_popularity_impact_value
+							}
+							modifier = {
+								factor = anathema_to_faith_ai_weight_factor
+								tenet_is_anathema_to_faith_trigger = { FAITH = scope:actor.faith }
+							}
+						}
+						save_scope_as = selected_item
+					}
+				}
+			}
+		}
+	}
+
+	ai_potential = {
+		this = faith.religious_head
+		OR = {
+			any_character_tenet = {
+				knowledge_filter = known
+				pam_tenet_ai_should_permit_intrinsic_trigger = { CHARACTER = root }
+			}
+			any_desired_tenet = {
+				only_positive = yes
+				threshold = 1
+				selection_count = 97
+				root.rite = {
+					NOR = {
+						has_tenet_status = { tenet = prev status = permitted }
+						has_tenet_status = { tenet = prev status = core }
+					}
+				}
+				pam_tenet_ai_may_permit_trigger = { CHARACTER = root }
+			}
+			any_character_tenet = {
+				knowledge_filter = known
+				pam_tenet_can_be_permitted_no_actor_trigger = yes
+				pam_tenet_is_overwhelmingly_popular_trigger = { CHARACTER = root }
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 50
+		modifier = {
+			add = 20
+			has_trait = zealous
+		}
+		modifier = {
+			add = 20
+			has_trait = theologian
+		}
+		modifier = {
+			add = -30
+			has_trait = cynical
+		}
+
+		modifier = {
+			add = 200
+			any_personal_tenet = {
+				this = scope:selected_item
+			}
+		}
+	}
+}
+
+pam_prohibit_tenet_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/event_story/pam_the_christian_church_instability.dds"
+	}
+	decision_group_type = major
+
+	desc = pam_prohibit_tenet_decision_desc
+	selection_tooltip = pam_prohibit_tenet_decision_tooltip
+	confirm_text = pam_prohibit_tenet_decision_confirm
+
+	sort_order = 109
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 60
+		kingdom = 60
+		empire = 60
+		hegemony = 60
+	}
+
+	is_shown = {
+		this = faith.religious_head
+		NOT = { kehillah_is_sanhedrin_head_trigger = yes }
+		faith = { has_papacy_trigger = no } # The pope uses bulls
+		custom_tooltip = {
+			text = ecumenical_council_already_ongoing_tt
+			NOT = { faith = { has_variable = ecumenical_council_ongoing } }
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_adult = yes
+		custom_tooltip = {
+			text = pam_tenet_stance_select_tt
+			exists = scope:selected_item
+		}
+	}
+
+	cooldown = { years = 3 }
+
+	cost = {
+		piety = medium_piety_value
+	}
+
+	effect = {
+		save_scope_as = pam_tenet_stance_issuer
+		save_scope_as = pam_tenet_stance_prohibit
+		scope:selected_item = { save_scope_as = pam_tenet_stance_tenet }
+		faith = {
+			set_tenet_status = {
+				tenet = scope:selected_item
+				status = prohibited
+			}
+			change_fervor = {
+				value = notable_fervor_value
+				desc = fervor_gain_pam_tenet_prohibited
+			}
+			if = {
+				limit = { has_tenet_popularity_trigger = yes }
+				change_tenet_popularity = {
+					target = scope:selected_item
+					change = major_tenet_popularity_loss
+				}
+			}
+			pam_faith_cleanup_forbidden_personal_tenet_secrets_effect = yes
+			pam_faith_grant_forbidden_personal_tenet_secrets_effect = { TENET = scope:selected_item }
+			every_faith_character = {
+				limit = {
+					is_ruler = yes
+					this != scope:pam_tenet_stance_issuer
+				}
+				trigger_event = { id = pam_decision_events.0011 days = 1 }
+			}
+		}
+	}
+
+	widget = {
+		gui = "decision_view_widget_select_tenet"
+		controller = select_scope_object
+		show_from_start = yes
+		decision_to_second_step_button = "SELECT"
+
+		# List is tenets the HoF personally knows + tenets the rite knows
+		setup_items = {
+			scope:actor = {
+				ordered_character_tenet = {
+					knowledge_filter = known
+					order_by = {
+						value = pam_raw_tenet_popularity_value
+						multiply = -1
+					}
+					max = 200
+					check_range_bounds = no
+					add_to_list = item_list
+				}
+			}
+		}
+
+		default_item = {
+			scope:actor = {
+				random_character_tenet = {
+					knowledge_filter = known
+					limit = { pam_tenet_can_be_prohibited_trigger = yes }
+					save_scope_as = selected_item
+				}
+			}
+		}
+
+		is_item_valid = {
+			pam_tenet_can_be_prohibited_trigger = yes
+		}
+
+		ai_select_item = {
+			scope:actor = {
+				if = { # Reform moves against the most entrenched vice whether or not the Head of Faith minds it
+					limit = {
+						any_character_tenet = {
+							knowledge_filter = known
+							pam_tenet_can_be_prohibited_trigger = yes
+							pam_tenet_ai_should_purge_trigger = { CHARACTER = scope:actor }
+						}
+					}
+					ordered_character_tenet = {
+						knowledge_filter = known
+						limit = {
+							pam_tenet_can_be_prohibited_trigger = yes
+							pam_tenet_ai_should_purge_trigger = { CHARACTER = scope:actor }
+						}
+						order_by = pam_raw_tenet_popularity_value
+						position = 0
+						save_scope_as = selected_item
+					}
+				}
+				else_if = { # An anathema the faith permits is struck down next
+					limit = {
+						any_character_tenet = {
+							knowledge_filter = known
+							pam_tenet_can_be_prohibited_trigger = yes
+							pam_tenet_ai_should_prohibit_anathema_trigger = { CHARACTER = scope:actor }
+						}
+					}
+					ordered_character_tenet = {
+						knowledge_filter = known
+						limit = {
+							pam_tenet_can_be_prohibited_trigger = yes
+							pam_tenet_ai_should_prohibit_anathema_trigger = { CHARACTER = scope:actor }
+						}
+						order_by = pam_raw_tenet_popularity_value
+						position = 0
+						save_scope_as = selected_item
+					}
+				}
+				else = {
+					random_undesired_tenet = {
+						limit = {
+							pam_tenet_can_be_prohibited_trigger = yes
+							pam_tenet_ai_may_prohibit_trigger = { CHARACTER = scope:actor }
+						}
+						known_tenets = yes
+						only_negative = yes
+						threshold = -1
+						selection_count = 97
+						weight = {
+							base = 10
+							modifier = {
+								add = pam_tenet_unpopularity_impact_value
+							}
+						}
+						save_scope_as = selected_item
+					}
+				}
+			}
+		}
+	}
+
+	ai_potential = {
+		this = faith.religious_head
+		OR = {
+			any_character_tenet = {
+				knowledge_filter = known
+				pam_tenet_can_be_prohibited_no_actor_trigger = yes
+				pam_tenet_ai_should_purge_trigger = { CHARACTER = root }
+			}
+			any_character_tenet = {
+				knowledge_filter = known
+				pam_tenet_can_be_prohibited_no_actor_trigger = yes
+				pam_tenet_ai_should_prohibit_anathema_trigger = { CHARACTER = root }
+			}
+			any_undesired_tenet = {
+				known_tenets = yes
+				only_negative = yes
+				threshold = -1
+				selection_count = 97
+				root.rite = {
+					NOR = {
+						has_tenet_status = { tenet = prev status = prohibited }
+						has_tenet_status = { tenet = prev status = core }
+					}
+				}
+				pam_tenet_ai_may_prohibit_trigger = { CHARACTER = root }
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 50
+		modifier = {
+			add = 25
+			has_trait = zealous
+		}
+		modifier = {
+			add = 15
+			has_trait = theologian
+		}
+		modifier = {
+			add = -25
+			has_trait = cynical
+		}
+
+		modifier = {
+			add = -200
+			any_personal_tenet = {
+				this = scope:selected_item
+			}
+		}
+	}
+}
