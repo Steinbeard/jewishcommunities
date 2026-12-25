@@ -1,4 +1,6 @@
-**Status:** proposal, 2026-12-22. Nothing here is built; Daniel asked for a spec before any building. It would revise "THE
+**Status:** proposal, 2026-12-22. **Part 1, and decisions 1 and 3, are superseded** by
+[the guest judge, and who is Av Beit Din](2026-12-24-guest-judge-and-av-beit-din.md) (2026-12-24). Parts 2 and 3 are still open.
+Nothing here is built; Daniel asked for a spec before any building. It would revise "THE
 PANEL" in `common/activities/activity_types/kehillah_bet_din_conference.txt` (2026-09-17) and the design in the header of
 `common/scripted_triggers/kehillah_bet_din_benches_triggers.txt` (2026-11-25). Related:
 [the conference](v5-bet-din-conference.md), [the ruling screens](2026-12-22-ruling-and-closing-screens.md).
