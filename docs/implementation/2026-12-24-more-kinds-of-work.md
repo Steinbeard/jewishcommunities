@@ -1,4 +1,4 @@
-**Status:** BUILT and merged into master 2026-12-24, CK3 1.21.2. Not yet seen in game. The design is
+**Status:** BUILT and merged into master 2026-12-24, CK3 1.21.2. Played the same day; see [What the first play showed](#what-the-first-play-showed). The design is
 [More kinds of work](../spec/2026-12-24-more-kinds-of-work.md); what a contract is in general is in
 [stage 1a](2026-12-24-kehillah-contracts-stage-1a.md) and [stage 2](2026-12-24-kehillah-contracts-stage-2.md).
 
@@ -15,7 +15,7 @@
 | `events/kehillah_work_more_events.txt` | Events `kehillah_work.0115`, `.0116`, `.0200` to `.0250` |
 | `common/on_action/kehillah_contract_more_on_actions.txt` | A journey called off |
 | `localization/english/kehillah_work_more_l_english.yml` | The texts |
-| `localization/english/replace/kehillah_tutor_scene_l_english.yml` | Ten lines of the base game's lessons |
+| `localization/english/replace/kehillah_tutor_scene_l_english.yml` | Seven lines of the base game's lessons |
 
 Every chain still ends in `kehillah_work.0900`, except the general lessons, which the base game ends itself.
 
@@ -56,8 +56,8 @@ Every chain still ends in `kehillah_work.0900`, except the general lessons, whic
 - A contract type of its own, because the base game's scenes finish a contract with `success_standard`,
   `success_critical` or `failure_standard`. Those are the names of its rewards.
 - The scenes put a mark on the teacher. If the contract ends early we take it off.
-- The three endings and the word for a helper are replaced for a community's leader only. For everyone else the text is
-  the base game's own, copied. **To check at each CK3 update:** whether those lines changed.
+- The word for a helper is replaced for a community's leader only (courtier, not follower). **To check at each CK3
+  update:** whether those seven lines changed. The endings are the base game's.
 
 ## Goods
 
@@ -91,3 +91,25 @@ The console events are in `events/kehillah_work_debug_events.txt`: `event kehill
 | 60 | Our leader becomes a poet and has Read the *Kuzari* |
 
 Events 50 to 54, 51 and 61 also waive the waiting (a year of war, three months of prison) for the rest of that game.
+
+## What the first play showed
+
+Two games as Worms from 1066, 24 December 2026, CK3 1.21.2. All five kinds were taken and played to an end: the envoy
+for the war, the captive and the gifts, going himself and sending a courtier; a love poem, well received and not; a book
+we know; the chaplain's book; a child's lessons; furs fetched from their source.
+
+Mended after the first game and seen working in the second:
+
+- An envoy who is the leader was paid while he was still two months from home. `kehillah_work.0211` now waits until he
+  is off the road, and then ends the story as `.0900` always does.
+- An envoy who stayed as a pledge was free within two months, before the lord could pay: another community may answer for
+  him (mutual aid), and the base game's rulers let prisoners go. He now has two flags while he waits,
+  `kehillah_ct_pledged` (ours, read by `kehillah_is_captive_to_redeem_trigger`) and `being_prisonbroken_by_laamp` (the
+  base game's own "do not let him go"). Both are gone when he is.
+- The last scene of the lessons showed ERROR in place of names. A text reached through `Custom()` or
+  `SelectLocalization()` does not know the event's saved characters. The base game's own endings are used, for everyone.
+- Flattery in a love poem or a mourning poem was about the lord, not about the one it is for.
+- The offer of a peace errand logged errors for as long as its window was open.
+
+Not seen: a poem of mourning or victory, a book as payment, goods lost on the road, a leader who stays as the pledge
+himself, and an envoy caught leaving.
