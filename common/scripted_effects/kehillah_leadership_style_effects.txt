@@ -1,47 +1,37 @@
-﻿kehillah_leadership_choose_scholarly_effect = {
- if = {
-  limit = {
-   kehillah_leadership_style_available_trigger = yes
-   NOT = { primary_title = { has_variable = kehillah_leadership_style kehillah_leadership_is_scholarly_trigger = yes } }
-  }
-  primary_title = {
-   set_variable = { name = kehillah_leadership_style value = 1 }
-   set_variable = { name = kehillah_leadership_style_lock value = yes years = 10 }
-   set_variable = { name = kehillah_leadership_style_until value = current_year }
-   change_variable = { name = kehillah_leadership_style_until add = 10 }
-  }
-  hidden_effect = { kehillah_leadership_style_apply_effect = yes }
- }
+﻿# Scope: a Kehillah leader. STYLE: 1 Scholars, 2 Parnasim, 3 Merchants.
+# 2026-12-25 (Daniel): the first choice is free. A change costs prestige, and
+# the same leader waits before he can change again.
+kehillah_leadership_choose_style_effect = {
+	if = {
+		limit = {
+			kehillah_leadership_style_available_trigger = yes
+			kehillah_leadership_can_pay_trigger = yes
+			NOT = { primary_title = { has_variable = kehillah_leadership_style var:kehillah_leadership_style = $STYLE$ } }
+		}
+		if = {
+			limit = { primary_title = { has_variable = kehillah_leadership_style } }
+			add_prestige = { value = kehillah_leadership_change_prestige_cost multiply = -1 }
+		}
+		primary_title = {
+			set_variable = { name = kehillah_leadership_style value = $STYLE$ }
+			set_variable = { name = kehillah_leadership_style_lock value = yes years = kehillah_leadership_change_wait_years }
+			set_variable = { name = kehillah_leadership_style_until value = current_year }
+			change_variable = { name = kehillah_leadership_style_until add = kehillah_leadership_change_wait_years }
+		}
+		hidden_effect = { kehillah_leadership_style_apply_effect = yes }
+	}
 }
-kehillah_leadership_choose_political_effect = {
- if = {
-  limit = {
-   kehillah_leadership_style_available_trigger = yes
-   NOT = { primary_title = { has_variable = kehillah_leadership_style kehillah_leadership_is_political_trigger = yes } }
-  }
-  primary_title = {
-   set_variable = { name = kehillah_leadership_style value = 2 }
-   set_variable = { name = kehillah_leadership_style_lock value = yes years = 10 }
-   set_variable = { name = kehillah_leadership_style_until value = current_year }
-   change_variable = { name = kehillah_leadership_style_until add = 10 }
-  }
-  hidden_effect = { kehillah_leadership_style_apply_effect = yes }
- }
-}
-kehillah_leadership_choose_commercial_effect = {
- if = {
-  limit = {
-   kehillah_leadership_style_available_trigger = yes
-   NOT = { primary_title = { has_variable = kehillah_leadership_style kehillah_leadership_is_commercial_trigger = yes } }
-  }
-  primary_title = {
-   set_variable = { name = kehillah_leadership_style value = 3 }
-   set_variable = { name = kehillah_leadership_style_lock value = yes years = 10 }
-   set_variable = { name = kehillah_leadership_style_until value = current_year }
-   change_variable = { name = kehillah_leadership_style_until add = 10 }
-  }
-  hidden_effect = { kehillah_leadership_style_apply_effect = yes }
- }
+kehillah_leadership_choose_scholarly_effect = { kehillah_leadership_choose_style_effect = { STYLE = 1 } }
+kehillah_leadership_choose_political_effect = { kehillah_leadership_choose_style_effect = { STYLE = 2 } }
+kehillah_leadership_choose_commercial_effect = { kehillah_leadership_choose_style_effect = { STYLE = 3 } }
+
+# Scope: a community title, when a new leader takes it (kehillah_on_title_gain).
+# The style goes on; his predecessor's wait does not.
+kehillah_leadership_new_leader_effect = {
+	if = {
+		limit = { has_variable = kehillah_leadership_style_lock }
+		remove_variable = kehillah_leadership_style_lock
+	}
 }
 
 # Scope: a Kehillah leader. Exactly one style modifier, matching the
