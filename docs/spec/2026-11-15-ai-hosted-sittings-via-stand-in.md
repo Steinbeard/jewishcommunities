@@ -132,6 +132,8 @@ All tunables are in `common/script_values/kehillah_bet_din_ai_values.txt`:
 ## Known risks and open questions
 
 - **Single-pair evidence.** The handoff passed once (Cologne). How often a stand-in's planner accepts the forced attempt across many pairs is unmeasured. A soak should count `KEHILLAH_BD_AI` HANDOFF lines against ATTEMPT lines.
+  **Measured 2026-12-24:** none of 541 attempts, because the count of available judges looked around the stand-in and not around
+  the leader. With that corrected, 26 of 35. See [the test record](../testing/2026-12-24-synods-and-sanhedrin-live-test.md).
 - **The stand-in's own invitations** go out before the handoff, from the stand-in's point of view. A player may get one with a count as the named host, which then becomes the leader's Sitting. That is cosmetic, but worth seeing live.
 - **Whether `invite_to_activity` shows a player the normal invitation** for an activity created by the AI. This is the main live question.
 - **AI-hosted case events.** Case events for an AI host resolve through their options' `ai_chance`. This has only been exercised with AI co-judges, never with an AI host. Watch `error.log` for case-event errors that name an AI host.

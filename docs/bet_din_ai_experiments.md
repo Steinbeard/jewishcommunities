@@ -4,6 +4,9 @@
 
 **2026-12-22:** the three test activities (`activity_kehillah_ai_probe`, `activity_kehillah_roaming_scheduler_probe`, `activity_kehillah_handoff_probe`) and their support files were removed from the mod. They were live in ordinary games, and the scheduler probe's AI weight of 5,000 could crowd out feasts and hunts. To repeat an experiment, take them from git history (parent of the removal commit).
 
+**2026-12-24:** the hand-over from a landed stand-in works in ordinary play: 26 of 35 attempts became a sitting, once the count of
+available judges looked around the leader and not around the stand-in ([test record](testing/2026-12-24-synods-and-sanhedrin-live-test.md)).
+
 ## Experiment 01 — renamed vanilla Camp Party baseline
 
 - **Baseline:** installed CK3 1.20.1.1 `common/activities/activity_types/camp_party.txt` (885 lines).
