@@ -1,8 +1,10 @@
-**Status:** PROPOSAL, 2026-12-25. Nothing here is built. Daniel asked for one design covering messianic movements, risings, a
+**Status:** PROPOSAL, 2026-12-25. Only stage 0 of section 13 is built, and played the same day:
+[repairs to the landed Kehillah](2026-12-25-landed-kehillah-repairs.md), [as built](../implementation/2026-12-25-landed-kehillah-repairs.md).
+Nothing after it is, and the seven questions of section 14 are open. Daniel asked for one design covering messianic movements, risings, a
 county that turns Jewish, the Temple, sacrifices, working Kohanim, the King of Israel, the government of a Jewish realm, and
 how a community becomes a landed county. Section 13 is the build order and section 14 the questions for him. Choices marked
 **(mine)** are not his. Numbers are first drafts. Code and base-game facts were read on 2026-12-25 (CK3 1.21.2); nothing was
-tested in the game for this document.
+tested in the game for this document; where the games of stage 0 showed something else, a dated line says so.
 
 **Would supersede when built:**
 - [Fallen realms, risings and majorities](2026-11-15-fallen-realms-revolts-and-jewish-majorities.md): section 4 (the yearly
@@ -53,6 +55,11 @@ Gadol was ever played.**
 | **The Kohen Gadol's heir** | If the office heads the faith, only a Kohen can be elected | If it sits under another head, nothing asks for a Kohen, and the office ends when the heir isn't one |
 | **Asking for land** | A leader in the Land may petition his lord | It works only if that lord holds the county himself. Usually a count does |
 | **King of Israel** | The base game's decision: three duchies, high prestige and piety | It doesn't ask who may be king, and changes nothing about how he rules |
+
+**2026-12-25, after stage 0.** Repaired: the winner's defence, his war for Jerusalem, his chest, and the Kohen Gadol's heir. Three
+rows were wrong. The chest was never lost: the game turns it into the leader's gold when he takes land. Rabbinic Jews never see the
+base game's High Priesthood while their faith has no head. And the election that was to keep the office among Kohanim never ran for
+a Jewish faith, so the Kohen Gadol's ordinary heir followed him.
 
 **A free asset:** the base game ships a painted Jewish Temple scene (`gdp_jewish_temple`) that I found none of its events using.
 
@@ -247,7 +254,7 @@ under it.
 
 | | Sanhedrin | Kohen Gadol |
 |---|---|---|
-| **Heir** | Elected by the College | A Kohen, chosen by the clergy |
+| **Heir** | Elected by the College | A Kohen: a grown son first, then other kin, then the clergy (built 2026-12-25) |
 | **Strength** | Rulings for every rite | Pilgrims, offerings and the half-shekel: piety and gold |
 | **Road** | Learning and persuasion. Possible from the diaspora | Jerusalem must be held first |
 | **Who resents him** | Rites that wait for the Temple | Rites that hold Iyyun ha-Talmud or Pesak |
@@ -255,7 +262,8 @@ under it.
 **Changing later** is a question like any other: *Who shall judge Israel?* It goes before the Sanhedrin or a Synod, using the motions
 that exist. Each rite then accepts or resists, and a rite that resists may split. All of that is built for the Sanhedrin's rulings.
 
-**Remove the base game's High Priesthood decision** for Jews, so there is one road and it needs a Kohen.
+~~**Remove the base game's High Priesthood decision** for Jews, so there is one road and it needs a Kohen.~~ **Dropped 2026-12-25:**
+Rabbinic Jews never see it while their faith has no head, and for Karaites, Kabarites and Beta Israel it is the only way to one.
 
 ### 7.2 Two crowns on one head
 
@@ -474,7 +482,7 @@ code that hasn't been.
 
 | Stage | What | Depends on |
 |---|---|---|
-| **0. Play and repair** | Play the rising, the mission, the altar and the Kohen Gadol as they are. Fix the winner's army, his right to the holy-site war, and his chest. Remove the second High Priesthood, and give ours the Samaritans' rule that the heir is a Kohen | – |
+| **0. Play and repair** | Play the rising, the mission, the altar and the Kohen Gadol as they are. Fix the winner's army, his right to the holy-site war, and his chest. Give the High Priesthood the Samaritans' rule that the heir is a Kohen. **Built and played 2026-12-25** | – |
 | **1. The Edah** | The government, its names, the Quarter at the capital, the Nasi moved onto it, *Gather the Edah* | 0 |
 | **2. The town turns** | The share, the two roads, the lord's answer, the wider petition | – |
 | **3. Joining and parting** | A community and a county become one, and come apart again | 1 |

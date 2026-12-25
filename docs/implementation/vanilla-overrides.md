@@ -40,11 +40,11 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_domicile.gui` | 482 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
 | `gui/window_faith.gui` | 46 | - |
 | `gui/window_military.gui` | 39 | - |
-| `gui/window_my_realm.gui` | 617 | - |
+| `gui/window_my_realm.gui` | 620 | - |
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (128)
+## Single definitions (129)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -76,7 +76,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/decisions/kehillah_messianic_herald_decisions.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_proclaim_living_word_decision` | - |
 | `common/districts/kehillah_temple_district_overrides.txt` | `common/districts/holding_districts.txt` | `temple_holding_district` | - |
 | `common/important_actions/kehillah_inheritance_actions_override.txt` | `common/important_actions/00_inheritance_actions.txt` | `action_no_heir`, `action_no_player_heir_but_replacement_exists_gameover_risk`, `action_primary_heir_wrong_dynasty_no_replacement_exists`, `action_primary_heir_wrong_dynasty_but_replacement_exists` | - |
-| `common/religion/doctrine_types/kehillah_torah_tradition_doctrines.txt` | `common/religion/doctrine_types/20_doctrines_judaism.txt` | `temple_authority_samaritan_torah_doctrine` | - |
+| `common/religion/doctrine_types/kehillah_torah_tradition_doctrines.txt` | `common/religion/doctrine_types/20_doctrines_judaism.txt` | `temple_authority_samaritan_torah_doctrine`, `temple_authority_kohanim_doctrine` | - |
 | `common/religion/faith_types/kehillah_jewish_visual_faith_overrides.txt` | `common/religion/faith_types/00_faith_types.txt` | `haymanot`, `malabarism` | - |
 | `common/religion/faith_types/kehillah_judaism_faith_names.txt` | `common/religion/faith_types/00_faith_types.txt` | `rabbinic_faith`, `karaism`, `samaritan`, `kabarism` | - |
 | `common/religion/religion_types/kehillah_judaism_reserved_names.txt` | `common/religion/religion_types/00_judaism.txt` | `judaism_religion` | - |

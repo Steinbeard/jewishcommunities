@@ -6,6 +6,9 @@ pending. Parts 2 and 4 are a PROPOSAL, not implemented; all three open questions
 Depends on [V47, Gaon and the Seat of the Sanhedrin](v47-gaon-and-the-seat-of-the-sanhedrin.md),
 [the messianic, prophetic and Temple tenets](2026-11-15-messianic-prophetic-and-temple-tenets.md)
 and [their build record](../implementation/2026-11-15-revival-tenets-and-integration-audit.md).
+**Corrected 2026-12-25** by [the landed Kehillah repairs](2026-12-25-landed-kehillah-repairs.md), section 8, which were played: the
+Kohanim doctrine does **not** make a ruler's successor a Kohen, so every restored High Priesthood now has the priestly succession law;
+a priest-king heads the faith with lay clergy; and the doctrine no longer splits the restorer's rite from the faith.
 Supersedes nothing yet; the Sanhedrin gate adds one requirement to V47's Restore the Sanhedrin.
 
 ## 1. Tenet gates (Daniel, 2026-11-15)
