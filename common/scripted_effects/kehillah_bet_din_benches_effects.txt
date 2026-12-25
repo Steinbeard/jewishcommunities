@@ -7,8 +7,15 @@
 
 # Scope: the convener, from kehillah_bet_din_open_docket_effect (first
 # phase's on_phase_active: scope:activity and scope:host). Seats the court:
-# the convener presides; two co-judges are found by
-# kehillah_bet_din_fill_seat_effect. Leaves judge3 unset if no court can sit.
+# the convener argues the first seat. 2026-12-25 (docs/spec/2026-12-24-guest-
+# judge-and-av-beit-din.md, section 5): judge2 is his Dayyan's seat and judge3
+# the guest judge's; kehillah_bet_din_fill_seat_effect fills whichever is
+# empty. Leaves judge3 unset if no court can sit.
+#
+# kehillah_bet_din_av_beit_din holds whoever ARGUES THE FIRST SEAT, always the
+# convener, despite its name: experience, rewards and citation credit read it.
+# Who holds the title is kehillah_bet_din_presiding. Don't point the first at
+# the Dayyan: he would be credited for the convener's arguments.
 kehillah_bet_din_seat_panel_effect = {
 	scope:activity = {
 		set_variable = { name = kehillah_bet_din_av_beit_din value = scope:host }
@@ -24,8 +31,90 @@ kehillah_bet_din_seat_panel_effect = {
 			set_variable = { name = kehillah_bet_din_lay_seat value = yes days = 120 }
 		}
 	}
+	kehillah_bet_din_seat_dayyan_effect = yes
+	kehillah_bet_din_seat_guest_judge_effect = yes
 	kehillah_bet_din_fill_seat_effect = { SEAT = judge2 }
 	kehillah_bet_din_fill_seat_effect = { SEAT = judge3 }
+	# The docket takes judge3 as the sign of a full court.
+	if = {
+		limit = {
+			scope:activity = {
+				has_variable = kehillah_bet_din_judge3
+				NOT = { has_variable = kehillah_bet_din_judge2 }
+			}
+		}
+		scope:activity = { remove_variable = kehillah_bet_din_judge3 }
+	}
+	kehillah_bet_din_settle_presiding_effect = yes
+}
+
+# The convener's Dayyan, if qualified: among the guests, or at the Quarter and
+# summoned. scope:activity, scope:host.
+kehillah_bet_din_seat_dayyan_effect = {
+	scope:host = {
+		cp:councillor_court_chaplain ?= {
+			if = {
+				limit = { kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host } }
+				save_scope_as = kbd_dayyan
+			}
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kbd_dayyan
+			scope:activity = { any_attending_character = { this = scope:kbd_dayyan } }
+			scope:kbd_dayyan = { NOT = { has_activity_state = travel } }
+		}
+		scope:activity = { set_variable = { name = kehillah_bet_din_judge2 value = scope:kbd_dayyan } }
+	}
+	else_if = {
+		limit = {
+			exists = scope:kbd_dayyan
+			scope:kbd_dayyan = { kehillah_bet_din_household_available_trigger = yes }
+		}
+		scope:kbd_dayyan = { add_to_activity_without_travel = scope:activity }
+		# Not if the sitting is full (max_guests) and he was kept out.
+		if = {
+			limit = { scope:kbd_dayyan = { involved_activity ?= scope:activity } }
+			scope:activity = { set_variable = { name = kehillah_bet_din_judge2 value = scope:kbd_dayyan } }
+		}
+	}
+}
+
+# The invited guest judge, if he has arrived and may still sit.
+kehillah_bet_din_seat_guest_judge_effect = {
+	if = {
+		limit = {
+			scope:activity = {
+				has_variable = kehillah_bet_din_invited_judge
+				any_attending_character = {
+					this = scope:activity.var:kehillah_bet_din_invited_judge
+					kehillah_bet_din_unseated_trigger = yes
+					kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
+				}
+			}
+		}
+		scope:activity = { set_variable = { name = kehillah_bet_din_judge3 value = var:kehillah_bet_din_invited_judge } }
+	}
+}
+
+# Who is Av Beit Din: the convener if he is qualified, else his Dayyan if
+# seated, else the convener all the same. A title only; see the note above.
+kehillah_bet_din_settle_presiding_effect = {
+	if = {
+		limit = {
+			scope:host = { NOT = { kehillah_bet_din_qualified_judge_trigger = yes } }
+			exists = scope:kbd_dayyan
+			scope:activity = {
+				has_variable = kehillah_bet_din_judge2
+				var:kehillah_bet_din_judge2 = scope:kbd_dayyan
+			}
+		}
+		scope:activity = { set_variable = { name = kehillah_bet_din_presiding value = scope:kbd_dayyan } }
+	}
+	else = {
+		scope:activity = { set_variable = { name = kehillah_bet_din_presiding value = scope:host } }
+	}
 }
 
 # SEAT: judge2 or judge3. Four passes, each only if the seat is still empty:
@@ -60,8 +149,12 @@ kehillah_bet_din_fill_seat_effect = {
 						kehillah_bet_din_unseated_trigger = yes
 						kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
 					}
-					save_temporary_scope_as = kbd_seat_$SEAT$
 					add_to_activity_without_travel = scope:activity
+					# Not if the sitting is full (max_guests) and he was kept out.
+					if = {
+						limit = { involved_activity ?= scope:activity }
+						save_temporary_scope_as = kbd_seat_$SEAT$
+					}
 				}
 			}
 		}
@@ -93,9 +186,12 @@ kehillah_bet_din_fill_seat_effect = {
 						kehillah_bet_din_may_attend_trigger = { HOST = scope:host }
 						kehillah_bet_din_lay_judge_capable_trigger = yes
 					}
-					save_temporary_scope_as = kbd_seat_$SEAT$
-					set_variable = { name = kehillah_bet_din_lay_seat value = yes days = 120 }
 					add_to_activity_without_travel = scope:activity
+					if = {
+						limit = { involved_activity ?= scope:activity }
+						save_temporary_scope_as = kbd_seat_$SEAT$
+						set_variable = { name = kehillah_bet_din_lay_seat value = yes days = 120 }
+					}
 				}
 			}
 		}
@@ -135,7 +231,10 @@ kehillah_bet_din_open_benches_effect = {
 		every_attending_character = {
 			limit = { NOT = { this = scope:host } }
 			if = {
-				limit = { is_ai = no }
+				limit = {
+					is_ai = no
+					NOT = { has_activity_state = travel }
+				}
 				trigger_event = kehillah_bet_din_benches.0003
 			}
 			if = {
@@ -151,17 +250,14 @@ kehillah_bet_din_open_benches_effect = {
 }
 
 # =====================================================================
-# THE BENCHES LEAN (follow the docket)
+# FOLLOWING THE DOCKET
 #
 # When a case is drawn, everyone on the benches who follows the docket
-# favours one of its positions. A player chooses (kehillah_bet_din_benches.
-# 0010); the AI picks at random. Each voice that carries (a Learning roll)
-# adds kehillah_bet_din_rows_success_weight to that position, capped at
-# kehillah_bet_din_rows_max_weight per position, below one judge's
-# successful argument (20): the bench decides, the benches can tip a close
-# court. The ruling screen names the benches' leaning in one line.
-# The window closes when the court counts (kehillah_bet_din_rows_count_
-# effect); a player who answers later is told he was too late.
+# decides how he would rule. A player chooses (kehillah_bet_din_benches.
+# 0010); the AI picks at random. When the court rules, each follower gains
+# experience, more if it ruled as he would have (2026-12-25; until then his
+# view was rolled for and weighed, though a majority of the judges decides).
+# The ruling screen says in one line what most of the guests favored.
 # =====================================================================
 
 # Scope: the convener, after a case is drawn (scope:activity).
@@ -173,179 +269,151 @@ kehillah_bet_din_rows_open_case_effect = {
 				exists = var:kehillah_din_case
 			}
 			set_variable = { name = kehillah_din_rows_open value = var:kehillah_din_case }
-			set_variable = { name = kehillah_din_rows_1 value = 0 }
-			set_variable = { name = kehillah_din_rows_2 value = 0 }
-			set_variable = { name = kehillah_din_rows_3 value = 0 }
-			# 2026-12-18 (third pass): how many guests follow this case. The
-			# ruling screen had a benches line only when some guest's voice
-			# carried; with guests present and none heard it said nothing.
-			set_variable = { name = kehillah_din_rows_followers value = 0 }
-			# 2026-12-22 (the verdict screen): what each guest favored, heard or not.
+			# 2026-12-22 (the verdict screen): what each guest favored.
 			set_variable = { name = kehillah_din_rows_voices value = 0 }
 			set_variable = { name = kehillah_din_rows_voices_1 value = 0 }
 			set_variable = { name = kehillah_din_rows_voices_2 value = 0 }
 			set_variable = { name = kehillah_din_rows_voices_3 value = 0 }
 			every_attending_character = {
+				limit = { has_variable = kehillah_bet_din_rows_choice }
+				remove_variable = kehillah_bet_din_rows_choice
+			}
+			every_attending_character = {
 				limit = {
 					has_activity_intent = kehillah_bet_din_follow_docket_intent
 					kehillah_bet_din_unseated_trigger = yes
 				}
-				scope:activity = { change_variable = { name = kehillah_din_rows_followers add = 1 } }
 				if = {
 					limit = { is_ai = no }
 					set_variable = { name = kehillah_bet_din_rows_case value = scope:activity.var:kehillah_din_case days = 60 }
+					if = { limit = { has_variable = kehillah_bet_din_rows_ruling } remove_variable = kehillah_bet_din_rows_ruling }
 					trigger_event = kehillah_bet_din_benches.0010
 				}
 				else = {
 					random_list = {
-						1 = { kehillah_bet_din_rows_voice_effect = { POSITION = 1 } random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 1 } } }
-						1 = { kehillah_bet_din_rows_voice_effect = { POSITION = 2 } random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 2 } } }
+						1 = { kehillah_bet_din_rows_voice_effect = { POSITION = 1 } }
+						1 = { kehillah_bet_din_rows_voice_effect = { POSITION = 2 } }
 						1 = {
-							trigger = { scope:activity.var:kehillah_din_case > 3 }
+							trigger = { scope:activity = { kehillah_din_case_third_ruling_trigger = yes } }
 							kehillah_bet_din_rows_voice_effect = { POSITION = 3 }
-							random = { chance = kehillah_bet_din_rows_chance_value kehillah_bet_din_rows_add_effect = { POSITION = 3 } }
 						}
 					}
-					kehillah_bet_din_rows_xp_effect = yes
 				}
 			}
 		}
 	}
 }
 
-# Scope: a player follower, from kehillah_bet_din_benches.0010. The roll is
-# the option's own, so the game shows its odds; a toast reports it.
+# Scope: a player follower, from kehillah_bet_din_benches.0010. He is paid
+# when the court rules, so the option shows what each outcome would bring.
 kehillah_bet_din_rows_player_lean_effect = {
-	hidden_effect = { kehillah_bet_din_rows_voice_effect = { POSITION = $POSITION$ } }
-	random_list = {
-		0 = {
-			modifier = { add = kehillah_bet_din_rows_chance_value }
-			desc = kehillah_bet_din_rows_heard
-			send_interface_toast = {
-				type = event_toast_text_and_effect_good
-				title = kehillah_toast_success
-				desc = kehillah_bet_din_rows_heard_desc
-				left_icon = root
-				kehillah_bet_din_rows_add_effect = { POSITION = $POSITION$ }
-				custom_tooltip = kehillah_bet_din_rows_heard_tt
-			}
-		}
-		0 = {
-			modifier = { add = { value = 100 subtract = kehillah_bet_din_rows_chance_value } }
-			desc = kehillah_bet_din_rows_unheard
-			send_interface_toast = {
-				type = event_toast_text_neutral
-				title = kehillah_toast_failure
-				desc = kehillah_bet_din_rows_unheard_desc
-				left_icon = root
-			}
-		}
+	hidden_effect = {
+		kehillah_bet_din_rows_voice_effect = { POSITION = $POSITION$ }
+		kehillah_bet_din_rows_answer_after_ruling_effect = { POSITION = $POSITION$ }
 	}
-	kehillah_bet_din_rows_xp_effect = yes
+	custom_tooltip = kehillah_bet_din_rows_if_agreed_tt
+	show_as_tooltip = { kehillah_bet_din_rows_xp_agreed_effect = yes }
+	custom_tooltip = kehillah_bet_din_rows_if_not_tt
+	show_as_tooltip = { kehillah_bet_din_rows_xp_effect = yes }
 }
 
-# Scope: a follower, once a case, whether or not he is heard: the ruling screen says what most of the guests
-# favored (KehillahDinVerdictBenches). Only while the case is open: a late answer is not counted.
-kehillah_bet_din_rows_voice_effect = {
-	involved_activity ?= {
+# Scope: a player follower. The court ruled before he answered: tell him now
+# whether it agrees with him. POSITION 0 keeps his own counsel.
+kehillah_bet_din_rows_answer_after_ruling_effect = {
+	if = {
+		limit = { has_variable = kehillah_bet_din_rows_ruling }
+		set_variable = { name = kehillah_bet_din_rows_choice value = $POSITION$ days = 30 }
 		if = {
-			limit = { has_variable = kehillah_din_rows_voices has_variable = kehillah_din_rows_voices_$POSITION$ has_variable = kehillah_din_rows_open }
-			change_variable = { name = kehillah_din_rows_voices add = 1 }
-			change_variable = { name = kehillah_din_rows_voices_$POSITION$ add = 1 }
+			limit = { var:kehillah_bet_din_rows_ruling = $POSITION$ }
+			set_variable = { name = kehillah_bet_din_rows_agreed value = yes days = 30 }
+		}
+		remove_variable = kehillah_bet_din_rows_ruling
+		trigger_event = kehillah_bet_din_benches.0011
+	}
+}
+
+# Scope: a follower. How he would rule: kept until the court does
+# (kehillah_bet_din_rows_pay_effect), and counted for the ruling screen
+# (KehillahDinVerdictBenches). Only while the case is open.
+kehillah_bet_din_rows_voice_effect = {
+	if = {
+		limit = { involved_activity ?= { has_variable = kehillah_din_rows_open } }
+		set_variable = { name = kehillah_bet_din_rows_choice value = $POSITION$ days = 120 }
+		involved_activity = {
+			if = {
+				limit = { has_variable = kehillah_din_rows_voices has_variable = kehillah_din_rows_voices_$POSITION$ }
+				change_variable = { name = kehillah_din_rows_voices add = 1 }
+				change_variable = { name = kehillah_din_rows_voices_$POSITION$ add = 1 }
+			}
 		}
 	}
 }
 
-# Scope: a follower. His voice carried: add weight to POSITION.
-kehillah_bet_din_rows_add_effect = {
-	involved_activity = {
-		change_variable = { name = kehillah_din_rows_$POSITION$ add = kehillah_bet_din_rows_success_weight }
-		clamp_variable = { name = kehillah_din_rows_$POSITION$ min = 0 max = kehillah_bet_din_rows_max_weight }
-	}
-}
-
-# Scope: a follower. Following a case closely: track experience for a rabbi
-# or a Karaite scholar, Learning lifestyle experience for anyone else.
+# Scope: a follower. Track experience for a rabbi or a Karaite scholar,
+# Learning lifestyle experience for anyone else.
 kehillah_bet_din_rows_xp_effect = {
+	kehillah_bet_din_rows_grant_xp_effect = { XP = kehillah_bet_din_rows_xp LIFESTYLE = kehillah_bet_din_rows_lifestyle_xp }
+}
+kehillah_bet_din_rows_xp_agreed_effect = {
+	kehillah_bet_din_rows_grant_xp_effect = { XP = kehillah_bet_din_rows_xp_agreed LIFESTYLE = kehillah_bet_din_rows_lifestyle_xp_agreed }
+}
+kehillah_bet_din_rows_grant_xp_effect = {
 	if = {
 		limit = { has_trait = kehillah_rabbi_trait }
-		add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = kehillah_bet_din_rows_xp }
+		add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = $XP$ }
 	}
 	else_if = {
 		limit = { kehillah_is_karaite_character_trigger = yes has_trait = lifestyle_scholar }
-		kehillah_karaite_scholar_xp_effect = { XP = kehillah_bet_din_rows_xp }
+		kehillah_karaite_scholar_xp_effect = { XP = $XP$ }
 	}
 	else = {
-		add_learning_lifestyle_xp = kehillah_bet_din_rows_lifestyle_xp
+		add_learning_lifestyle_xp = $LIFESTYLE$
 	}
 }
 
-# Scope: the activity, from kehillah_din_count_argument_panel_effect. Adds
-# the benches' weight to the panel and records their leaning for display.
-kehillah_bet_din_rows_count_effect = {
+# Scope: the activity, from kehillah_din_count_argument_panel_effect, once
+# kehillah_din_panel_winner is known. Closes the case to the benches and pays
+# each follower: 1, 2 or 3 is how he would have ruled, 0 that he kept quiet.
+kehillah_bet_din_rows_pay_effect = {
 	if = {
-		limit = { has_variable = kehillah_din_rows_open }
-		# 2026-12-18: the benches add weight only to a position some judge
-		# argued. Before, their 10 could outweigh three failed arguments (2
-		# each) and carry a ruling no judge had argued for.
-		kehillah_bet_din_rows_weigh_effect = { POSITION = 1 }
-		kehillah_bet_din_rows_weigh_effect = { POSITION = 2 }
-		kehillah_bet_din_rows_weigh_effect = { POSITION = 3 }
-		set_variable = { name = kehillah_din_rows_winner value = 0 }
-		set_variable = { name = kehillah_din_rows_best value = 0 }
-		kehillah_bet_din_rows_compare_effect = { POSITION = 1 }
-		kehillah_bet_din_rows_compare_effect = { POSITION = 2 }
-		kehillah_bet_din_rows_compare_effect = { POSITION = 3 }
+		limit = { has_variable = kehillah_din_rows_open has_variable = kehillah_din_panel_winner }
+		save_temporary_scope_as = kbd_rows_activity
+		# A player still reading the case keeps the ruling until he answers.
+		every_attending_character = {
+			limit = {
+				is_ai = no
+				has_variable = kehillah_bet_din_rows_case
+				NOT = { has_variable = kehillah_bet_din_rows_choice }
+			}
+			set_variable = { name = kehillah_bet_din_rows_ruling value = scope:kbd_rows_activity.var:kehillah_din_panel_winner days = 60 }
+		}
+		every_attending_character = {
+			limit = { has_variable = kehillah_bet_din_rows_choice }
+			if = {
+				limit = { is_ai = no }
+				# Compared here: the case is cleared before the event could ask.
+				if = {
+					limit = { var:kehillah_bet_din_rows_choice = scope:kbd_rows_activity.var:kehillah_din_panel_winner }
+					set_variable = { name = kehillah_bet_din_rows_agreed value = yes days = 30 }
+				}
+				trigger_event = kehillah_bet_din_benches.0011
+			}
+			else = {
+				if = {
+					limit = { var:kehillah_bet_din_rows_choice = scope:kbd_rows_activity.var:kehillah_din_panel_winner }
+					kehillah_bet_din_rows_xp_agreed_effect = yes
+				}
+				else = { kehillah_bet_din_rows_xp_effect = yes }
+				remove_variable = kehillah_bet_din_rows_choice
+			}
+		}
 		remove_variable = kehillah_din_rows_open
-	}
-}
-
-# Scope: the activity. has_variable under trigger_if: the ruling event calls
-# this from immediate, whose tooltip is built before any set_variable above
-# has run, and a bare read of an unset variable is logged (2026-12-18).
-kehillah_bet_din_rows_weigh_effect = {
-	if = {
-		limit = {
-			trigger_if = {
-				limit = {
-					has_variable = kehillah_din_panel_$POSITION$_votes
-					has_variable = kehillah_din_panel_$POSITION$_weight
-					has_variable = kehillah_din_rows_$POSITION$
-				}
-				var:kehillah_din_panel_$POSITION$_votes > 0
-			}
-			trigger_else = { always = no }
-		}
-		change_variable = { name = kehillah_din_panel_$POSITION$_weight add = var:kehillah_din_rows_$POSITION$ }
-	}
-}
-
-kehillah_bet_din_rows_compare_effect = {
-	if = {
-		limit = {
-			trigger_if = {
-				limit = {
-					has_variable = kehillah_din_rows_$POSITION$
-					has_variable = kehillah_din_rows_best
-				}
-				var:kehillah_din_rows_$POSITION$ > var:kehillah_din_rows_best
-			}
-			trigger_else = { always = no }
-		}
-		set_variable = { name = kehillah_din_rows_winner value = $POSITION$ }
-		set_variable = { name = kehillah_din_rows_best value = var:kehillah_din_rows_$POSITION$ }
 	}
 }
 
 # Scope: the activity, from kehillah_din_clear_argument_case_effect.
 kehillah_bet_din_rows_clear_effect = {
 	if = { limit = { has_variable = kehillah_din_rows_open } remove_variable = kehillah_din_rows_open }
-	if = { limit = { has_variable = kehillah_din_rows_1 } remove_variable = kehillah_din_rows_1 }
-	if = { limit = { has_variable = kehillah_din_rows_2 } remove_variable = kehillah_din_rows_2 }
-	if = { limit = { has_variable = kehillah_din_rows_3 } remove_variable = kehillah_din_rows_3 }
-	if = { limit = { has_variable = kehillah_din_rows_winner } remove_variable = kehillah_din_rows_winner }
-	if = { limit = { has_variable = kehillah_din_rows_best } remove_variable = kehillah_din_rows_best }
-	if = { limit = { has_variable = kehillah_din_rows_followers } remove_variable = kehillah_din_rows_followers }
 	if = { limit = { has_variable = kehillah_din_rows_voices } remove_variable = kehillah_din_rows_voices }
 	if = { limit = { has_variable = kehillah_din_rows_voices_1 } remove_variable = kehillah_din_rows_voices_1 }
 	if = { limit = { has_variable = kehillah_din_rows_voices_2 } remove_variable = kehillah_din_rows_voices_2 }
