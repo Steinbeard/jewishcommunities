@@ -188,6 +188,13 @@ class RoadToTheSanhedrin(unittest.TestCase):
         self.assertLess(petition.index('use_hook = suzerain'), petition.index('random_list'))
         self.assertEqual(number('kehillah_rd_petition_favor'), 30)
         self.assertIn('multiply = 3', block(VALUES, 'kehillah_rd_petition_value'))
+        # What moves the odds is named, and either answer is told.
+        self.assertLess(petition.index('kehillah_rd_petition_reasons_tt_effect = yes'), petition.index('random_list'))
+        reasons = block(EFFECTS, 'kehillah_rd_petition_reasons_tt_effect')
+        for test in ('religion = religion:judaism_religion', 'domain_size >= 8', 'domain_size <= 3', 'prosperity_level >= 20', 'prosperity_level <= 8', 'kehillah_rd_begun_trigger = yes', 'exists = scope:kehillah_land_favor'):
+            self.assertIn(test, petition)
+            self.assertIn(test, reasons)
+        self.assertEqual(petition.count('send_interface_toast'), 2)
 
     def test_the_alert_opens_what_already_exists(self):
         self.assertIn('interaction = kehillah_weigh_seat_interaction', ALERT)

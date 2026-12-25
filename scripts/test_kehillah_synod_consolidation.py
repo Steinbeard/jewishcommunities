@@ -191,6 +191,13 @@ class Sittings(unittest.TestCase):
         self.assertLess(join.rindex('kehillah_sitting_leave_side_effect'), join.index('add_to_guest_subset'))
         self.assertEqual(block(text, 'kehillah_sitting_vote_effect').count('kehillah_sitting_cast_effect'), 4)
 
+    def test_a_tooltip_reads_no_question_that_was_not_asked(self):
+        asked = block(source(TRIGGERS + 'kehillah_motion_triggers.txt'), 'kehillah_matter_of_open_trigger')
+        self.assertLess(asked.index('text = kehillah_matter_open_tt'), asked.index('var:kehillah_mt_kind_$N$'))
+        for line in source('localization/english/kehillah_reform_l_english.yml').split('\n'):
+            if '_tt:0' in line:
+                self.assertNotIn('ROOT.', line)
+
     def test_the_rest_belongs_to_the_rite(self):
         text = source(TRIGGERS + 'kehillah_motion_triggers.txt')
         self.assertIn('rite ?= { NOT = { has_variable = kehillah_rite_ruling_rest } }', block(text, 'kehillah_rite_rested_trigger'))

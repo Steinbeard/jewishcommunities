@@ -95,49 +95,54 @@ kehillah_matter_open_trigger = {
 }
 # As above, of any rite: the Sanhedrin hears them all.
 kehillah_matter_of_open_trigger = {
-	$RITE$ = {
-		save_temporary_scope_as = kehillah_mt_rite
-		has_variable = kehillah_mt_kind_$N$
-		has_variable = kehillah_mt_subject_$N$
-	}
-	trigger_if = {
-		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:belief }
-		scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { save_temporary_scope_as = kehillah_mt_tenet }
+	# A tooltip reads every line, also of a question nobody asked: without a
+	# text of its own this wrote 24,000 errors while one page was open (2026-12-24).
+	custom_tooltip = {
+		text = kehillah_matter_open_tt
+		$RITE$ = {
+			save_temporary_scope_as = kehillah_mt_rite
+			has_variable = kehillah_mt_kind_$N$
+			has_variable = kehillah_mt_subject_$N$
+		}
 		trigger_if = {
-			limit = { rite ?= scope:kehillah_mt_rite }
-			kehillah_reform_rite_could_core_trigger = { TENET = scope:kehillah_mt_tenet }
-		}
-		trigger_else = {
-			OR = {
-				NOT = { scope:kehillah_mt_tenet = tenet:tenet_kehillah_temple_service }
-				kehillah_temple_service_available_trigger = yes
+			limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:belief }
+			scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { save_temporary_scope_as = kehillah_mt_tenet }
+			trigger_if = {
+				limit = { rite ?= scope:kehillah_mt_rite }
+				kehillah_reform_rite_could_core_trigger = { TENET = scope:kehillah_mt_tenet }
 			}
-			NOT = { scope:kehillah_mt_tenet = tenet:tenet_kehillah_prophetic_revelation }
-			scope:kehillah_mt_rite = { kehillah_hc_rite_could_core_trigger = { TENET = scope:kehillah_mt_tenet } }
+			trigger_else = {
+				OR = {
+					NOT = { scope:kehillah_mt_tenet = tenet:tenet_kehillah_temple_service }
+					kehillah_temple_service_available_trigger = yes
+				}
+				NOT = { scope:kehillah_mt_tenet = tenet:tenet_kehillah_prophetic_revelation }
+				scope:kehillah_mt_rite = { kehillah_hc_rite_could_core_trigger = { TENET = scope:kehillah_mt_tenet } }
+			}
 		}
-	}
-	trigger_else_if = {
-		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:practice }
-		scope:kehillah_mt_rite = {
-			has_variable = kehillah_mt_drop_$N$
-			rite_has_doctrine = scope:kehillah_mt_rite.var:kehillah_mt_drop_$N$
-			rite_can_choose_doctrine = scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$
+		trigger_else_if = {
+			limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:practice }
+			scope:kehillah_mt_rite = {
+				has_variable = kehillah_mt_drop_$N$
+				rite_has_doctrine = scope:kehillah_mt_rite.var:kehillah_mt_drop_$N$
+				rite_can_choose_doctrine = scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$
+			}
 		}
+		trigger_else_if = {
+			limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:ban }
+			save_temporary_scope_as = kehillah_mt_judge
+			scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { kehillah_synod_herem_target_trigger = { HOST = scope:kehillah_mt_judge } }
+		}
+		trigger_else_if = {
+			limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:book }
+			scope:kehillah_mt_rite = { kehillah_canon_may_rule_trigger = { WORK = var:kehillah_mt_subject_$N$ } }
+		}
+		trigger_else_if = {
+			limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:ordination }
+			scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { kehillah_rd_question_open_trigger = { RITE = scope:kehillah_mt_rite } }
+		}
+		trigger_else = { always = no }
 	}
-	trigger_else_if = {
-		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:ban }
-		save_temporary_scope_as = kehillah_mt_judge
-		scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { kehillah_synod_herem_target_trigger = { HOST = scope:kehillah_mt_judge } }
-	}
-	trigger_else_if = {
-		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:book }
-		scope:kehillah_mt_rite = { kehillah_canon_may_rule_trigger = { WORK = var:kehillah_mt_subject_$N$ } }
-	}
-	trigger_else_if = {
-		limit = { scope:kehillah_mt_rite.var:kehillah_mt_kind_$N$ = flag:ordination }
-		scope:kehillah_mt_rite.var:kehillah_mt_subject_$N$ = { kehillah_rd_question_open_trigger = { RITE = scope:kehillah_mt_rite } }
-	}
-	trigger_else = { always = no }
 }
 kehillah_any_matter_open_trigger = {
 	OR = {

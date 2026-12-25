@@ -382,7 +382,7 @@ kehillah_reform_queue_from_machloket_effect = {
     }
     for i in range(1, 4):
         loc[f'kehillah_reform.pick_{i}'] = f"[kehillah_reform_pick_{i}.GetName( ROOT.Char.GetRite )] ([ROOT.Char.Custom('KehillahReformPick{i}Status')])"
-        loc[f'kehillah_reform.pick_{i}_tt'] = f'The question put is [kehillah_reform_pick_{i}.GetName( ROOT.Char.GetRite )]'
+        loc[f'kehillah_reform.pick_{i}_tt'] = f'The question put is [kehillah_reform_pick_{i}.GetName( GetPlayer.GetRite )]'
         loc[f'kehillah_reform.drop_{i}'] = f'[kehillah_reform_drop_{i}.GetName( ROOT.Char.GetRite )] gives way.'
     write('localization/english/kehillah_reform_l_english.yml', '\n'.join(f' {key}:0 "{value}"' for key, value in loc.items()), True)
     for filename in ('kehillah_reform_names_l_english.yml', 'kehillah_reform_options_l_english.yml'):
