@@ -363,7 +363,7 @@ kehillah_work.0205 = {
 	}
 	after = {
 		hidden_effect = { kehillah_ct_head_home_effect = yes }
-		trigger_event = { id = kehillah_work.0900 days = { 40 70 } }
+		trigger_event = { id = kehillah_work.0211 days = { 40 70 } }
 	}
 }
 
@@ -417,7 +417,7 @@ kehillah_work.0206 = {
 		if = {
 			limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_ct_waits } } }
 			hidden_effect = { kehillah_ct_head_home_effect = yes }
-			trigger_event = { id = kehillah_work.0900 days = { 40 70 } }
+			trigger_event = { id = kehillah_work.0211 days = { 40 70 } }
 		}
 	}
 }
@@ -463,7 +463,7 @@ kehillah_work.0208 = {
 		name = kehillah_work.0208.a
 		trigger = { NOT = { scope:kehillah_ct_ransom = flag:nothing } }
 		kehillah_ct_pledge_released_effect = yes
-		trigger_event = { id = kehillah_work.0900 days = { 20 40 } }
+		trigger_event = { id = kehillah_work.0211 days = { 20 40 } }
 	}
 	option = {
 		name = kehillah_work.0208.b
@@ -480,7 +480,7 @@ kehillah_work.0208 = {
 		show_as_unavailable = { scope:kehillah_ct_ransom = flag:nothing }
 		remove_treasury = kehillah_ct_ransom_value
 		kehillah_ct_pledge_released_effect = yes
-		trigger_event = { id = kehillah_work.0900 days = { 20 40 } }
+		trigger_event = { id = kehillah_work.0211 days = { 20 40 } }
 	}
 	option = {
 		name = kehillah_work.0208.d
@@ -542,7 +542,7 @@ kehillah_work.0207 = {
 			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_wonder } }
 			trigger_event = { id = kehillah_work.0209 days = { 20 35 } }
 		}
-		else = { trigger_event = { id = kehillah_work.0900 days = { 40 70 } } }
+		else = { trigger_event = { id = kehillah_work.0211 days = { 40 70 } } }
 		hidden_effect = { kehillah_ct_head_home_effect = yes }
 	}
 }
@@ -621,7 +621,21 @@ kehillah_work.0209 = {
 		}
 	}
 	after = {
-		trigger_event = { id = kehillah_work.0900 days = { 25 40 } }
+		trigger_event = { id = kehillah_work.0211 days = { 25 40 } }
+	}
+}
+
+# --- An envoy who is still on the road is paid when he is home: this waits for
+# him, and then ends the story as every contract does.
+kehillah_work.0211 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { is_travelling = yes }
+			trigger_event = { id = kehillah_work.0211 days = { 8 12 } }
+		}
+		else = { trigger_event = { id = kehillah_work.0900 days = { 1 3 } } }
 	}
 }
 
@@ -694,7 +708,15 @@ kehillah_work.0230 = {
 		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_poet SKILL = learning EASE = kehillah_ct_ease_poet_value KEY = kehillah_work.0230.a WIN = kehillah_ct_better_effect LOSE = kehillah_ct_worse_effect }
 	}
 	option = {
-		name = kehillah_work.0230.b
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_love } } desc = kehillah_work.0230.b_love }
+					triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_mourning } } desc = kehillah_work.0230.b_mourning }
+					desc = kehillah_work.0230.b
+				}
+			}
+		}
 		kehillah_ct_better_effect = yes
 		hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_ct_flattery value = yes } } }
 		scope:kehillah_ct_poet = {
@@ -730,7 +752,16 @@ kehillah_work.0231 = {
 			desc = kehillah_work.0231.desc_hall
 		}
 		desc = kehillah_work.0231.verses
-		triggered_desc = { trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_flattery } } desc = kehillah_work.0231.flattery }
+		triggered_desc = {
+			trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_flattery } }
+			desc = {
+				first_valid = {
+					triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_love } } desc = kehillah_work.0231.flattery_love }
+					triggered_desc = { trigger = { scope:kehillah_ct = { var:kehillah_ct_why = flag:verse_mourning } } desc = kehillah_work.0231.flattery_mourning }
+					desc = kehillah_work.0231.flattery
+				}
+			}
+		}
 		triggered_desc = { trigger = { scope:kehillah_ct = { has_variable = kehillah_ct_plea } } desc = kehillah_work.0231.plea }
 	}
 	theme = learning
