@@ -83,6 +83,11 @@ class SanhedrinAndRites(unittest.TestCase):
         self.assertIn('NOT = { has_variable = kehillah_rec_undivided }', block(EFFECTS, 'kehillah_hc_record_undivided_effect'))
         record = source('common/script_values/kehillah_record_values.txt')
         self.assertIn('add = kehillah_in_greatness_sanhedrin_value', block(record, 'kehillah_record_greatness_value'))
+        # Its reward comes once for each court; later rulings are news.
+        again = block(EFFECTS, 'kehillah_hc_check_undivided_effect')
+        self.assertLess(again.index('has_variable = kehillah_hc_one_law'), again.index('kehillah_sanhedrin_rites.0020'))
+        self.assertNotIn('kehillah_hc_one_law', block(EFFECTS, 'kehillah_hc_close_effect'))
+        self.assertIn('name = kehillah_hc_one_law value = yes', block(EVENTS, 'kehillah_sanhedrin_rites.0020'))
 
     def test_the_college_is_filled_from_afar_only_below_seven(self):
         afar = block(SEATS, 'kehillah_sanhedrin_seat_from_afar_effect')
@@ -106,6 +111,31 @@ class SanhedrinAndRites(unittest.TestCase):
         self.assertLess(split.index('limit = { exists = scope:kehillah_hc_new_rite }'), split.index('set_character_rite'))
         self.assertIn('is_ai = yes', block(TRIGGERS, 'kehillah_hc_believer_trigger'))
 
+    def test_a_new_rites_name_reads_no_scope(self):
+        # set_rite_name writes its text down at once and has no scopes then.
+        split = block(EFFECTS, 'kehillah_hc_split_effect')
+        named = split.index('set_rite_name = {')
+        for line in re.findall(r'^ kehillah_hc_split_rite_\w+:0 .*$', LOC, re.M):
+            self.assertNotRegex(line, r'\[kehillah_')
+            for name in re.findall(r"GetGlobalVariable\('(\w+)'\)", line):
+                self.assertLess(split.index(f'set_global_variable = {{ name = {name} '), named)
+                self.assertGreater(split.index(f'remove_global_variable = {name}'), named)
+
+    def test_an_open_page_does_not_flood_the_log(self):
+        # A letter that holds these names reads the trigger on every frame.
+        for name in ('kehillah_hc_court_sits_trigger', 'kehillah_hc_answer_is_mine_trigger'):
+            saved = set(re.findall(r'save_temporary_scope_as = (\w+)', block(TRIGGERS, name)))
+            kept = set(re.findall(r'(?<!temporary_)save_scope_as = (\w+)', EFFECTS + EVENTS))
+            self.assertEqual(saved & kept, set(), name)
+        for name in ('kehillah_hc_others_ask_trigger', 'kehillah_hc_several_ask_trigger', 'kehillah_hc_others_lack_practice_trigger'):
+            body = block(TRIGGERS, name)
+            self.assertLess(body.index('custom_tooltip = {'), body.index('any_faith_rite = {'), name)
+
+    def test_another_rites_foundations_are_not_ours(self):
+        page = block(source('events/kehillah_reform_events.txt'), 'kehillah_reform.0003')
+        self.assertIn('trigger = { NOT = { rite ?= scope:kehillah_reform_rite } }', page)
+        self.assertIn('desc = kehillah_reform.0003.desc.other', page)
+
     def test_every_text_exists_and_no_text_is_left_over(self):
         defined = set(re.findall(r'^ ([\w.]+):0', LOC, re.M))
         code = EVENTS + EFFECTS + SITTING + source('common/opinion_modifiers/kehillah_council_opinions.txt')
@@ -113,11 +143,12 @@ class SanhedrinAndRites(unittest.TestCase):
         used = set(re.findall(r'(?:desc|title|name|text|opening|custom_tooltip|adjective|adherent|adherent_plural) = (kehillah_[\w.]+)', code))
         for what in ('keeps', 'refuses'):
             used |= {f'kehillah_hc_news_{what}_t', f'kehillah_hc_news_{what}_d', f'kehillah_hc_toast_{what}', f'kehillah_hc_toast_{what}_tt'}
+        used |= {'kehillah_hc_toast_undivided', 'kehillah_hc_toast_undivided_tt'}
         for when in ('would', 'did'):
             used |= {f'kehillah_hc_{w}_{when}_header' for w in ('keep', 'refuse', 'asked')}
         used.add('kehillah_sanhedrin_refused_opinion')
         mine = {k for k in used if k.startswith(('kehillah_hc_', 'kehillah_sanhedrin_rites.', 'kehillah_agenda_')) and '$' not in k}
-        mine = {k for k in mine if not re.fullmatch(r'kehillah_hc_(accepted|resisted|asked|open|years|told|answer|seen|outcome|v_\w+|split_count|new_rite|\w+_effect|\w+_trigger|\w+_value)', k)}
+        mine = {k for k in mine if not re.fullmatch(r'kehillah_hc_(accepted|resisted|asked|open|years|told|one_law|naming_\w+|answer|seen|outcome|v_\w+|split_count|new_rite|\w+_effect|\w+_trigger|\w+_value)', k)}
         self.assertEqual(sorted(k for k in mine - defined if not k.endswith('_')), [])
         self.assertEqual(sorted(defined - used), [])
 

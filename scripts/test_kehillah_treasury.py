@@ -78,6 +78,10 @@ class Treasury(unittest.TestCase):
         kallah=read("common/activities/activity_types/kehillah_kallah.txt")
         self.assertIn("treasury_or_gold = {",kallah)
         self.assertIn("treasury_or_gold = kehillah_kallah_gold_cost_value",kallah)
-        self.assertIn("kehillah_communal_funds_value >= kehillah_kallah_gold_cost_value",read("common/scripted_triggers/kehillah_kallah_triggers.txt"))
-        self.assertIn("kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_kallah_gold_cost_value }",read("common/scripted_effects/kehillah_kallah_effects.txt"))
+        # 2026-12-24: an AI Gaon gives what the community has, up to the price;
+        # no AI community ever saved the whole of it. A player still pays in full.
+        effects=read("common/scripted_effects/kehillah_kallah_effects.txt")
+        self.assertIn("kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_kallah_ai_pays_value }",effects)
+        self.assertNotIn("AMOUNT = kehillah_kallah_gold_cost_value",effects)
+        self.assertIn("max = kehillah_communal_funds_value",read("common/script_values/kehillah_kallah_values.txt"))
 if __name__ == "__main__": unittest.main()

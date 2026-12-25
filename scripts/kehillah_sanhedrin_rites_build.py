@@ -106,7 +106,10 @@ kehillah_sanhedrin_rites.0020 = {{
 		character = scope:kehillah_hc_head
 		animation = personality_rational
 	}}
-	trigger = {{ kehillah_is_sanhedrin_head_trigger = yes }}
+	trigger = {{
+		kehillah_is_sanhedrin_head_trigger = yes
+		scope:kehillah_hc_court ?= {{ NOT = {{ has_variable = kehillah_hc_one_law }} }}
+	}}
 	option = {{
 		name = kehillah_sanhedrin_rites.0020.a
 		add_prestige = massive_prestige_gain
@@ -116,6 +119,8 @@ kehillah_sanhedrin_rites.0020 = {{
 			dynasty = {{ add_dynasty_prestige = major_dynasty_prestige_gain }}
 		}}
 		kehillah_hc_record_undivided_effect = yes
+		# Not on opening: the trigger is read again while the page is open.
+		hidden_effect = {{ scope:kehillah_hc_court ?= {{ set_variable = {{ name = kehillah_hc_one_law value = yes }} }} }}
 	}}
 }}
 

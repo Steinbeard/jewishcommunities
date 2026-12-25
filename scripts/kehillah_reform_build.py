@@ -330,7 +330,20 @@ kehillah_reform_queue_from_machloket_effect = {
         ai_chance = { base = 50 }
     }
 '''
-    events += event(3, '0003', immediate, options)
+    # The Sanhedrin may be asked about another rite's foundations.
+    what_gives_way = event(3, '0003', immediate, options)
+    plain = '    desc = kehillah_reform.0003.desc\n'
+    assert plain in what_gives_way
+    events += what_gives_way.replace(plain, r'''    desc = {
+        first_valid = {
+            triggered_desc = {
+                trigger = { NOT = { rite ?= scope:kehillah_reform_rite } }
+                desc = kehillah_reform.0003.desc.other
+            }
+            desc = kehillah_reform.0003.desc
+        }
+    }
+''')
     write('events/kehillah_reform_events.txt', events)
     write('common/script_values/kehillah_reform_values.txt', '# Ranking now uses native tenet objects in kehillah_reform_pick_pressing_effect.')
     custom = ''
@@ -358,6 +371,7 @@ kehillah_reform_queue_from_machloket_effect = {
         'kehillah_reform.0002.lift.tt': 'This [tenet|E] is no longer forbidden',
         'kehillah_reform.0003.t': 'What Gives Way',
         'kehillah_reform.0003.desc': 'A rite cannot rest on everything at once. If we found it on [kehillah_reform_topic.GetName( ROOT.Char.GetRite )], one of our foundations must give way.',
+        'kehillah_reform.0003.desc.other': 'A rite cannot rest on everything at once. If the College founds [kehillah_reform_rite.GetName] on [kehillah_reform_topic.GetName( kehillah_reform_rite.Self )], one of its foundations must give way.',
         'kehillah_reform.no_drop': 'There is room for it beside the others.',
         'kehillah_reform_lapsed_tt': 'The proposal is no longer valid. No tenet is removed or adopted.',
         'kehillah_reform.status_core': 'a foundation of our rite',

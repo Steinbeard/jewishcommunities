@@ -13,6 +13,8 @@
 #   kehillah_hc_resisted   list: the rites that refuse it
 #   kehillah_hc_asked      list: rites whose head is a player, until he answers
 #   kehillah_hc_told       every rite keeps it, and that has been told
+#   kehillah_hc_one_law    every rite kept a ruling of this court once; it
+#                          outlasts the ruling
 # The first three lists are on the activity too, while it debates: what the
 # rites would say.
 # On the Nasi: kehillah_hc_seen, a list: the rites whose questions he has
@@ -127,31 +129,32 @@ kehillah_hc_undivided_trigger = {
 	}
 }
 
-# Any scope. The court and its Nasi today, saved as in
-# kehillah_hc_save_court_effect: a letter may be read under his heir.
+# Any scope. The court and its Nasi today: a letter may be read under his heir.
+# The names are not those of kehillah_hc_save_court_effect. An open letter has
+# those, and reads this on every frame: 240 errors a second (2026-12-24).
 kehillah_hc_court_sits_trigger = {
 	has_global_variable = kehillah_sanhedrin_seat
 	exists = global_var:kehillah_sanhedrin_seat.holder
-	global_var:kehillah_sanhedrin_seat.holder = { save_temporary_scope_as = kehillah_hc_nasi }
+	global_var:kehillah_sanhedrin_seat.holder = { save_temporary_scope_as = kehillah_hc_nasi_now }
 	trigger_if = {
 		limit = { has_global_variable = kehillah_sanhedrin_title }
-		global_var:kehillah_sanhedrin_title = { save_temporary_scope_as = kehillah_hc_court }
+		global_var:kehillah_sanhedrin_title = { save_temporary_scope_as = kehillah_hc_court_now }
 	}
-	trigger_else = { global_var:kehillah_sanhedrin_seat = { save_temporary_scope_as = kehillah_hc_court } }
+	trigger_else = { global_var:kehillah_sanhedrin_seat = { save_temporary_scope_as = kehillah_hc_court_now } }
 }
 # Scope: a character. The rite he heads has still to answer the court's
 # ruling, or has refused it.
 kehillah_hc_answer_is_mine_trigger = {
 	exists = rite
 	kehillah_hc_court_sits_trigger = yes
-	NOT = { this = scope:kehillah_hc_nasi }
+	NOT = { this = scope:kehillah_hc_nasi_now }
 	save_temporary_scope_as = kehillah_hc_asks_me
 	rite = {
 		save_temporary_scope_as = kehillah_hc_my_rite
 		kehillah_hc_has_head_trigger = yes
 	}
 	scope:kehillah_hc_judge = scope:kehillah_hc_asks_me
-	scope:kehillah_hc_court = {
+	scope:kehillah_hc_court_now = {
 		has_variable = kehillah_hc_open
 		OR = {
 			is_target_in_variable_list = { name = kehillah_hc_asked target = scope:kehillah_hc_my_rite }
@@ -180,10 +183,15 @@ kehillah_hc_others_ask_trigger = {
 	kehillah_is_sanhedrin_head_trigger = yes
 	exists = rite
 	save_temporary_scope_as = kehillah_hc_asker
-	faith = {
-		any_faith_rite = {
-			NOT = { this = scope:kehillah_hc_asker.rite }
-			kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asker }
+	# A tooltip reads every line, also of questions nobody asked. Without a
+	# text of its own this wrote 24,000 errors while one page was open.
+	custom_tooltip = {
+		text = kehillah_hc_others_ask_tt
+		faith = {
+			any_faith_rite = {
+				NOT = { this = scope:kehillah_hc_asker.rite }
+				kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asker }
+			}
 		}
 	}
 }
@@ -197,11 +205,14 @@ kehillah_hc_unseen_rite_asks_trigger = {
 # Scope: the Nasi. More than one other rite asks.
 kehillah_hc_several_ask_trigger = {
 	save_temporary_scope_as = kehillah_hc_asker
-	faith = {
-		any_faith_rite = {
-			count >= 2
-			NOT = { this = scope:kehillah_hc_asker.rite }
-			kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asker }
+	custom_tooltip = {
+		text = kehillah_hc_others_ask_tt
+		faith = {
+			any_faith_rite = {
+				count >= 2
+				NOT = { this = scope:kehillah_hc_asker.rite }
+				kehillah_hc_rite_asks_trigger = { WHO = scope:kehillah_hc_asker }
+			}
 		}
 	}
 }

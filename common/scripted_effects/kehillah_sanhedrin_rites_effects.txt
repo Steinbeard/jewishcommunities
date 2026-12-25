@@ -530,7 +530,12 @@ kehillah_hc_check_undivided_effect = {
 			}
 		}
 		scope:kehillah_hc_last_rite = { kehillah_hc_save_head_effect = yes }
-		scope:kehillah_hc_nasi = { trigger_event = { id = kehillah_sanhedrin_rites.0020 days = 20 } }
+		# The goal is met once. After that it is news.
+		if = {
+			limit = { scope:kehillah_hc_court = { has_variable = kehillah_hc_one_law } }
+			kehillah_hc_tell_nasi_effect = { WHAT = undivided TONE = good }
+		}
+		else = { scope:kehillah_hc_nasi = { trigger_event = { id = kehillah_sanhedrin_rites.0020 days = 20 } } }
 		every_player = {
 			limit = {
 				faith = faith:rabbinic_faith
@@ -770,6 +775,11 @@ kehillah_hc_split_effect = {
 		scope:kehillah_hc_new_rite = {
 			if = {
 				limit = { exists = scope:kehillah_hc_town }
+				# The game writes these names down once, and can't read a
+				# scope while it does: "Minhag ERROR" (2026-12-24).
+				set_global_variable = { name = kehillah_hc_naming_town value = scope:kehillah_hc_town }
+				set_global_variable = { name = kehillah_hc_naming_rite value = scope:kehillah_hc_old_rite }
+				set_global_variable = { name = kehillah_hc_naming_founder value = scope:kehillah_hc_founder }
 				set_rite_name = {
 					name = kehillah_hc_split_rite_name
 					desc = kehillah_hc_split_rite_desc
@@ -777,6 +787,9 @@ kehillah_hc_split_effect = {
 					adherent = kehillah_hc_split_rite_adherent
 					adherent_plural = kehillah_hc_split_rite_adherents
 				}
+				remove_global_variable = kehillah_hc_naming_town
+				remove_global_variable = kehillah_hc_naming_rite
+				remove_global_variable = kehillah_hc_naming_founder
 			}
 			save_scope_as = kehillah_hc_rite
 			if = {
