@@ -1,7 +1,8 @@
 **Status:** spec, 2026-12-24. **Nothing here is built.** The design is Daniel's, from 2026-12-22, confirmed 2026-12-24. It
 **supersedes Part 1** ("two seats to fill") of [choosing co-judges](2026-12-22-co-judges-and-the-benches.md) and that doc's
 decisions 1 and 3. Parts 2 and 3 there, on the benches and visitors, are still proposals. Points marked **(assumed)** were not
-discussed with Daniel.
+discussed with Daniel. **Revised the same night** after his questions: the guest judge is chosen in the activity planner (section 3),
+and other foreign guests are no longer sent invitations (section 4, a recommendation he has not yet confirmed).
 
 # The guest judge, and who is Av Beit Din
 
@@ -28,11 +29,17 @@ that seat's arguments. Presiding changes the title and the text, and nothing els
 | **Av Beit Din** | Always the host | The Dayyan, if the host is not qualified |
 | **The Dayyan's seat** | First pick among the guests who came. A Dayyan who was not invited, or who declined, can lose the seat to a visitor | Theirs whenever they are at the Quarter and fit to sit |
 | **The third seat** | The best qualified guest who came | The guest judge, then the best qualified guest |
+| **Other foreign guests** | Up to six are invited to a player's sitting. An AI's sitting invites every qualified player in range | Not asked. The sitting is open, and whoever wants to may come |
 | **What the host learns** | Who the judges are | Also whether the guest judge came, and who sits instead |
 
-## 3. Inviting a guest judge
+## 3. Choosing the guest judge in the planner
 
-The planning window gets one special guest slot, **Guest Judge**. It is optional: the sitting can be planned with it empty.
+The activity planner gets one special guest slot, **Guest Judge**, like the Honorary Guest of a feast. There is no decision,
+interaction or event for it. The slot is optional: the sitting can be planned with it empty.
+
+**This is possible.** The planner draws a portrait for every special guest slot. Clicking it opens the guest list with a Select
+button beside each name, and a right-click clears the choice. Vanilla's feast works this way with an optional slot. The slot must
+not define `select_character`, or the game fills it by itself.
 
 **Who can be picked** (`can_pick`):
 - They may attend this sitting and are qualified to judge.
@@ -42,16 +49,52 @@ The planning window gets one special guest slot, **Guest Judge**. It is optional
 
 A visiting player can be picked like anyone else.
 
-**Who is offered.** The game picks special guests from the activity's guest candidates, so the invitation rules decide who
-appears. The rule for visiting sages (`kehillah_bet_din_invite_rule_targeted_sages`) offers the best six today. It should offer
-**12**: community leaders and rabbis of the same rite in diplomatic range, ranked as now by Learning and distance.
-
-**Ordinary guests are still invited.** They fill the benches, and a replacement judge has to come from among them.
+**Who is offered.** The picker offers only people on the activity's guest list, so an invitation rule has to supply the candidates.
+The rule for visiting sages (`kehillah_bet_din_invite_rule_targeted_sages`) offers the best six today. It should offer **12**:
+community leaders and rabbis of the same rite in diplomatic range, ranked as now by Learning and distance.
 
 **Will they come?** The guest judge answers like any guest, with **+20** to the chance for the honor, shown as its own line in
 the acceptance tooltip **(assumed; one tunable value)**. Distance, a late arrival and their opinion of the host count as they do now.
 
-## 4. Filling the seats
+## 4. Everyone else: an open court
+
+**Today.** A player's sitting invites up to six foreign guests, who may be community leaders or rabbis of their households. A young
+daughter community also invites its mother community's leader. The host's own learned household is invited too: at Worms on
+2026-12-22 the list had 13 names. An AI's sitting brings in the three best judges by script, and sends an invitation to every
+qualified player in range.
+
+**Recommended.** Only the guest judge is asked. The sitting becomes an open activity (`open_invite = yes`), as a tournament is:
+anyone who may attend finds it on the map and in the Activities list, and can go.
+
+| Who | How they come |
+|---|---|
+| **The guest judge** | Invited by name. A player gets the alert |
+| **The host's household** | Invited as now. They fill the benches and can take an empty seat |
+| **Other players** | No alert, unless they switched on the game's own notice for Bet Din sittings |
+| **Other AI leaders and rabbis** | May come by themselves. A penalty to their chance keeps it to a few: two to four at a sitting is the aim |
+
+**The candidates are still on the guest list**, because the picker needs them there. That does no harm in an open activity:
+- *Players:* the game sends no alert for an invitation to an open activity. Ours does (`action_kehillah_bet_din_invitation`), so
+  it must be limited to the guest judge.
+- *AI:* the penalty covers a candidate who was not picked, so most stay home.
+
+**What it costs.** There are fewer visiting rabbis to take the seat of a guest judge who does not come. The household comes next, and
+after them a layman at -5. That makes the choice of a guest judge matter more, and small communities will feel it most.
+
+### What visitors do
+
+The four intents stay: Follow the Docket, Study in the Library, Make Friends and Bring a Complaint. They suit someone who chose to
+come better than someone who was sent for. A complaint or a good library is a reason to travel.
+
+- **Follow the Docket has to change.** It promises that "a voice that carries can tip a close court", which has not been true since
+  the majority rule. In this build its text should only promise what it gives: Talmudics experience for a rabbi, Learning experience
+  for others. Whether the benches should do more is
+  [Part 2 of the older proposal](2026-12-22-co-judges-and-the-benches.md#part-2-the-benches). It weighs more now, since the
+  benches will be mostly the host's own people.
+- **The verdict's line about the guests** ("Most of the nine guests favored this ruling") must read well with two or three guests, or
+  none.
+
+## 5. Filling the seats
 
 The court is seated once, when the docket opens. The order is:
 
@@ -77,11 +120,11 @@ Then the Av Beit Din is settled: the host if qualified, otherwise the Dayyan if 
 
 A community cannot convene unless its leader or Dayyan is qualified, so an unqualified host nearly always has a Dayyan to preside.
 
-## 5. What the player reads
+## 6. What the player reads
 
 **The slot:**
 - Name: "Guest Judge"
-- Description: "A scholar from another community, invited to sit as the third judge. If they cannot come, another guest takes the seat."
+- Description: "A scholar from another community, invited to sit as the third judge. If they cannot come, someone else takes the seat."
 
 **"The Court Is Seated", for the host.** The opening names who presides, then each judge, as now:
 
@@ -110,20 +153,23 @@ gets a concept link that explains the title and who holds it.
 **The event's portraits** put the Av Beit Din on the left. The activity window keeps the host in the middle.
 
 **The invitation** (`guest_description`) gets a third version, for the guest judge: "You are invited as a judge." The version for
-other qualified guests should promise less: one seat may fall open, not two.
+other qualified guests should promise less: they sit only if a seat falls open.
 
-## 6. AI hosts
+## 7. AI hosts
 
 - **An AI community leader without land** hosts through a stand-in, and the court is gathered by script
-  (`kehillah_bet_din_ai_gather_court_effect`). The slot is hidden from the stand-in (`is_shown`), and step 4 picks the third
-  judge by the score it uses today. The AI's courts should come out as they do now.
+  (`kehillah_bet_din_ai_gather_court_effect`). Script cannot fill a special guest slot, so the slot is hidden from the stand-in
+  (`is_shown`) and the script names the guest judge itself: the best candidate by the score that ranks judges today.
+  - It brings in that one judge instead of three. It adds a second if the community has no Dayyan, or if the guest judge is a
+    player, who may not answer.
+  - A player is invited only when chosen as guest judge, and no longer to every sitting in range.
 - **An AI community leader with land** plans the sitting directly and can use the slot. Its choice (`ai_will_do`) is weighted by the
   same ranking.
 - **The Dayyan presides** for an unqualified AI host too.
 
 A Synod and the Sanhedrin are activities of their own and do not change.
 
-## 7. How to build it
+## 8. How to build it
 
 | Piece | Where |
 |---|---|
@@ -132,6 +178,9 @@ A Synod and the Sanhedrin are activities of their own and do not change.
 | Steps 2 and 3, ahead of the two calls to `kehillah_bet_din_fill_seat_effect` | `kehillah_bet_din_seat_panel_effect` |
 | Who presides, in a **new** variable, `kehillah_bet_din_presiding` | same effect |
 | 6 to 12 candidates | `kehillah_bet_din_targeted_invite_rules.txt` |
+| `open_invite = yes`, and the penalty in `guest_join_chance` for foreign guests who were not picked | the activity |
+| The alert, for the guest judge only | `kehillah_bet_din_invitation_actions.txt` |
+| One judge instead of three, and no invitation to every player | `kehillah_bet_din_ai_gather_court_effect` |
 | The opening event, judge introductions and text | the `kehillah_bet_din_benches` event, custom loc and loc files |
 | A debug event that logs the invited judge, each seat and who presides | `kehillah_bet_din_benches_debug_events.txt` |
 
@@ -141,8 +190,8 @@ A Synod and the Sanhedrin are activities of their own and do not change.
 - **`judge2` is the Dayyan's seat and `judge3` the guest judge's.** The case events read these two by name and need no change.
   Step 4 must fill whichever is empty, and `judge3` must stay unset when no court can sit, since the docket takes it as the sign
   of a full court.
-- **Remember who was invited.** The host's event needs the name even if the guest judge declined. Save it when the sitting starts, in
-  case the game clears the slot after a refusal.
+- **Remember who was invited**, in a variable on the activity, set when the sitting starts. The seating, the alert and the opening event
+  read that variable and not the slot. It covers AI sittings, which have no slot, and a slot that the game clears after a refusal.
 
 ### Why this should not fail as it did in September
 
@@ -160,11 +209,11 @@ These decide details above, and the game's documentation does not settle them:
 1. **How long does the sitting wait for an optional guest?** Vanilla's notes say that an activity waits for special guests, and also
    that only *required* ones can delay it past the usual limit, which is one month here. If a distant judge can hold up the sitting
    for months, `can_pick` needs a limit on travel time.
-2. **Does the slot offer every candidate, or only those already on the guest list?** If only the latter, all 12 have to be invited by
-   default.
-3. **Is `scope:activity.special_guest:kehillah_bet_din_guest_judge` still set** after a refusal or a death?
+2. **Do all 12 candidates show in the picker of an open activity?** Very likely: the Gaon's Kallah is open, and planning one sent
+   44 invitations by rule. Vanilla's notes say that an open activity invites only the host's court, so look first.
+3. **How many AI leaders come by themselves?** Most leaders have more than forty communities in range. The penalty is set from this.
 
-## 8. Tests
+## 9. Tests
 
 xTiger first, then the game. Seating has no recorded test yet, so these also cover what was built on 22 December.
 
@@ -181,21 +230,22 @@ xTiger first, then the game. Seating has no recorded test yet, so these also cov
 | 9 | Too few qualified judges | A layman sits at -5 |
 | 10 | Nobody can sit | "No Court of Three", and the Piety comes back |
 | 11 | A player is invited as guest judge | The invitation and the opening event both say so |
-| 12 | Several years with only AI hosts | About as many sittings with a full bench as before: 147 of 190 on 2026-12-24 |
+| 12 | Several years with only AI hosts | No fewer sittings with a full bench than before: 147 of 190 on 2026-12-24 |
+| 13 | An AI community in range holds a sitting | The player gets no alert, finds it on the map and in the Activities list, and can go |
+| 14 | A player's sitting, several times | Two to four foreign visitors, besides the guest judge |
 
 After each window, check `error.log`.
 
-## 9. Not in this build
+## 10. Not in this build
 
 - **A reward for a famous guest judge**, such as Prestige or Greatness for the sitting. Without it, the most learned candidate is
   usually the best pick. Worth deciding once the slot works.
-- **What the guests' opinions do.** Their text still promises to sway a close court, which has not been true since the majority rule.
-  See [Part 2 of the older proposal](2026-12-22-co-judges-and-the-benches.md#part-2-the-benches).
+- **What the guests' opinions do**, beyond correcting the text (section 4).
 - **A heavier penalty** for an unqualified host in divorce or ritual cases.
 
-## 10. Build order
+## 11. Build order
 
-1. The slot alone, with the debug event, to answer the three questions in section 7.
+1. The slot and the open activity, with the debug event, to answer the questions in section 8.
 2. Seating: the Dayyan's own seat, the guest judge, and the fallback.
 3. Who presides, and the text.
-4. AI hosts, then the tests above.
+4. AI hosts and the alert, then the tests above.
