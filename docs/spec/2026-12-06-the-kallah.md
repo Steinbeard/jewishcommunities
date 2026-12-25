@@ -23,7 +23,7 @@ The kallah was the moment when an academy's reach became visible: the Exile came
 - **Guests:** many.
   - `max_guests = 100` (vanilla's ecumenical council has the same).
   - `open_invite = yes`, so any qualified Jew of the host's faith may ask to come.
-  - Guests get two months to arrive.
+  - Guests get eight months to arrive, and the rows wait for the last who accepted (Daniel, 2026-12-24; it was two). Rabbis are keener on a Kallah than on a Bet Din or a Synod, and distance puts off neither them nor the disciples.
 
 ### Invitation rules (all on by default)
 
@@ -105,7 +105,7 @@ CK3 never plans an activity for a landless host. The Kallah uses the Bet Din's l
    - The Gaon takes a random host intent.
    - Up to `kehillah_kallah_ai_forced_guests` (20) AI guests are added outright: disciples first, then sages and leaders in reach.
    - Every qualifying player is invited.
-4. **Waiting:** phase 1 waits for the guests (`.0101` after 60 days), as a stand-in Sitting does.
+4. **Waiting:** phase 1 waits for the guests (`.0101` after 150 days, 60 for the Assembly), as a stand-in Sitting does.
 
 A player is therefore invited to the Kallot of AI Gaonim (Sura and Pumbedita in 867) if he is their alumnus, a rabbi or leader in their reach, or the Exilarch.
 

@@ -140,8 +140,10 @@ activity_kehillah_kallah = {
 			desc = KEHILLAH_KALLAH_GUEST_DISCIPLE
 		}
 		modifier = {
+			# A rabbi would sooner miss a Synod than a Kallah (Daniel, 2026-12-24):
+			# with this he is keener than a Synod's own followers (50 + 30).
 			has_trait = kehillah_rabbi_trait
-			add = 15
+			add = kehillah_kallah_rabbi_join
 			desc = KEHILLAH_KALLAH_GUEST_RABBI
 		}
 		modifier = {
@@ -155,12 +157,17 @@ activity_kehillah_kallah = {
 			desc = KEHILLAH_KALLAH_GUEST_LEADER
 		}
 		modifier = {
+			# Rabbis and disciples come however far it is.
 			scope:minimal_travel_time > 60
+			NOT = { has_trait = kehillah_rabbi_trait }
+			NOT = { kehillah_kallah_disciple_trigger = { HOST = scope:host } }
 			add = -15
 			desc = KEHILLAH_KALLAH_GUEST_LONG_ROAD
 		}
 		modifier = {
 			scope:estimated_arrival_diff_days < 0
+			NOT = { has_trait = kehillah_rabbi_trait }
+			NOT = { kehillah_kallah_disciple_trigger = { HOST = scope:host } }
 			add = -30
 			desc = KEHILLAH_KALLAH_GUEST_WOULD_BE_LATE
 		}
@@ -246,7 +253,7 @@ activity_kehillah_kallah = {
 					# rows until kehillah_kallah.0101 opens them.
 					scope:activity = {
 						set_variable = { name = kehillah_kallah_gathering_waiting value = yes }
-						progress_activity_phase_after = { days = kehillah_kallah_stand_in_gathering_days }
+						progress_activity_phase_after = { days = kehillah_kallah_ai_gathering_days }
 					}
 				}
 				else_if = {
