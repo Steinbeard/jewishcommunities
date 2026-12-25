@@ -4,7 +4,7 @@ master.
 
 # Styles, council tasks and perks: test checklist
 
-**Still to do:** 1.2, 1.4, 1.6, 2.4, 2.5, 3.1 to 3.4, 4.4, 4.5, 5.2, 5.3 and 5.4 on the screen.
+**Still to do:** 1.2, 1.4, 1.6, 2.4, 2.5, 3.1 to 3.4, 4.4, 4.5, 5.2, 5.3 and 5.4 on the screen, and all of 2.6 to 2.9 (new on 2026-12-25).
 
 Use a save you can throw away. The least certain checks come first.
 
@@ -24,6 +24,12 @@ Use a save you can throw away. The least certain checks come first.
 4. The **Merchants** without Silk and Silver (switch the DLC off): the text speaks of voyages, Invest in a Voyage shows with no Funduq, a
    second voyage can be sent while the first is at sea, a third can't, and each comes home with its own accounts.
 5. Run ten years and look at the communities the computer leads: a mix of styles, not nearly all Scholars. `event kehillah_leadership_debug.1`.
+6. With no style chosen, click a tile. A window asks first and says the choice costs nothing. **Cancel**, Escape and a click beside the window
+   change nothing. Confirm: the style is set, and no prestige is taken.
+7. Click another tile at once: it can't be chosen for five years, and the tooltip says so. After five years (or `remove_variable` on the title) the
+   window names 300 prestige; confirm takes 300. With less than 300 the button is grey and says why.
+8. Let the leader die or step down, and play on as the successor. The style is the same, and the successor can change it at once for 300.
+9. Open the question, close the realm window, and open it again: the question is gone.
 
 ## 3. The yearly Bet Din and building times
 1. After a sitting the activity is closed for a year, and the closing text says "within a year".

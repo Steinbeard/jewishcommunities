@@ -1,8 +1,8 @@
 **Status:** spec, 2026-12-24. **Nothing here is built.** The design is Daniel's, from 2026-12-22, confirmed 2026-12-24. It
 **supersedes Part 1** ("two seats to fill") of [choosing co-judges](2026-12-22-co-judges-and-the-benches.md) and that doc's
 decisions 1 and 3. Parts 2 and 3 there, on the benches and visitors, are still proposals. Points marked **(assumed)** were not
-discussed with Daniel. **Revised the same night** after his questions: the guest judge is chosen in the activity planner (section 3),
-and other foreign guests are no longer sent invitations (section 4, a recommendation he has not yet confirmed).
+discussed with Daniel. **Approved for building 2026-12-25.** **Revised the same night** after his questions: the guest judge is chosen in the activity planner (section 3),
+and other foreign guests are no longer sent invitations (section 4).
 
 # The guest judge, and who is Av Beit Din
 
@@ -88,13 +88,29 @@ Three of the four intents stay: Follow the Docket, Study in the Library and Make
 - **Bring a Complaint is taken out for now** (Daniel, 2026-12-24). It is a first version from 2026-11-25 with no recorded test, and
   section 10 says what it lacks. It should be hidden and not deleted: no one can choose it, but a complaint already laid in a saved
   game is still ruled on. The guest description must stop offering it.
-- **Follow the Docket has to change.** It promises that "a voice that carries can tip a close court", which has not been true since
-  the majority rule. In this build its text should only promise what it gives: Talmudics experience for a rabbi, Learning experience
-  for others. Whether the benches should do more is
+- **Follow the Docket has to change** (Daniel, 2026-12-25). It promises that "a voice that carries can tip a close court", which has
+  not been true since the majority rule. The roll for being heard goes, since nothing reads its result. Instead the follower decides
+  how they would rule, and learns more if the court agrees:
+
+  | | The court rules as they favored | It rules otherwise, or they kept quiet |
+  |---|---|---|
+  | **A rabbi** | 2 Talmudics experience | 1 |
+  | **A Karaite scholar** | 2 Religious Scholar experience | 1 |
+  | **Anyone else** | 20 Learning lifestyle experience | 10 |
+
+  It is paid when the court rules, and a player gets a toast. A judge earns 1 for a good ruling and 3 for a great one, with Prestige
+  and more besides. Whether the benches should do more is
   [Part 2 of the older proposal](2026-12-22-co-judges-and-the-benches.md#part-2-the-benches). It weighs more now, since the
   benches will be mostly the host's own people.
 - **The verdict's line about the guests** ("Most of the nine guests favored this ruling") must read well with two or three guests, or
   none.
+
+### What the judges are promised
+
+Two texts promise Greatness that is no longer paid. The pillar rework of 2026-12-24 replaced it with Prestige for the two judges
+beside the host. Both should say so:
+- the closing screen ("Their communities' Greatness");
+- the invitation ("Sitting as a judge brings Greatness to your own community").
 
 ## 5. Filling the seats
 
@@ -182,6 +198,8 @@ A Synod and the Sanhedrin are activities of their own and do not change.
 | 6 to 12 candidates | `kehillah_bet_din_targeted_invite_rules.txt` |
 | `open_invite = yes`, and the penalty in `guest_join_chance` for foreign guests who were not picked | the activity |
 | Bring a Complaint out of `guest_intents`, and out of `activity_kehillah_bet_din_conference_guest_desc_benches` | the activity and the benches loc file |
+| Follow the Docket pays when the court rules, and the roll goes | `kehillah_bet_din_rows_*` effects and values, event 0010 |
+| The two Greatness texts | the closing and guest description loc |
 | The alert, for the guest judge only | `kehillah_bet_din_invitation_actions.txt` |
 | One judge instead of three, and no invitation to every player | `kehillah_bet_din_ai_gather_court_effect` |
 | The opening event, judge introductions and text | the `kehillah_bet_din_benches` event, custom loc and loc files |
@@ -236,7 +254,8 @@ xTiger first, then the game. Seating has no recorded test yet, so these also cov
 | 12 | Several years with only AI hosts | No fewer sittings with a full bench than before: 147 of 190 on 2026-12-24 |
 | 13 | An AI community in range holds a sitting | The player gets no alert, finds it on the map and in the Activities list, and can go |
 | 14 | A guest chooses an intent | Three are offered, and no text mentions a complaint |
-| 15 | A player's sitting, several times | Two to four foreign visitors, besides the guest judge |
+| 15 | A guest follows the docket | 2 experience if the court rules as they favored, 1 if not, and a toast |
+| 16 | A player's sitting, several times | Two to four foreign visitors, besides the guest judge |
 
 After each window, check `error.log`.
 
@@ -246,6 +265,9 @@ After each window, check `error.log`.
   usually the best pick. Worth deciding once the slot works.
 - **What the guests' opinions do**, beyond correcting the text (section 4).
 - **A heavier penalty** for an unqualified host in divorce or ritual cases.
+- **Talmudics experience in arguments.** It gives a judicial bonus of 2, 4 or 6 Learning, which only counts for who gets a seat.
+  Counting it in arguments made from Learning would add about 2%, 5% or 7%. It changes the odds in every sitting, so it is a
+  decision of its own.
 
 ### Bring a Complaint, as a real case
 

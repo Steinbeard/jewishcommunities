@@ -17,7 +17,7 @@
   hbox = {
    spacing = 14
    kehillah_leadership_style_tile = {
-    blockoverride "tile_tooltip" { tooltip = "kehillah_leadership_scholarly_tt" }
+    blockoverride "tile_tooltip" { tooltip = "kehillah_leadership_scholarly_tile_tt" }
     blockoverride "tile_texture" { texture = "gfx/interface/icons/laws/camp_purpose_scholars.dds" }
     blockoverride "tile_active" { visible = "[GetScriptedGui('kehillah_leadership_active_scholarly').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
     blockoverride "tile_inactive" { visible = "[Not(GetScriptedGui('kehillah_leadership_active_scholarly').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
@@ -25,33 +25,36 @@
      down = "[GetScriptedGui('kehillah_leadership_active_scholarly').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
      # Selected tiles stay enabled visually. Repeated clicks are guarded no-ops.
      enabled = "[Or(GetScriptedGui('kehillah_leadership_active_scholarly').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('kehillah_leadership_choose_scholarly').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-     onclick = "[GetScriptedGui('kehillah_leadership_choose_scholarly').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+     # 2026-12-25: asks first (kehillah_leadership_confirm_scholarly below).
+     onclick = "[GetVariableSystem.Set('kehillah_leadership_pending', 'scholarly')]"
     }
     blockoverride "tile_label" { text = "kehillah_leadership_scholarly_button" }
     blockoverride "tile_label_selected" { text = "kehillah_leadership_scholarly_selected" }
    }
    kehillah_leadership_style_tile = {
-    blockoverride "tile_tooltip" { tooltip = "kehillah_leadership_political_tt" }
+    blockoverride "tile_tooltip" { tooltip = "kehillah_leadership_political_tile_tt" }
     blockoverride "tile_texture" { texture = "gfx/interface/icons/powerful_family_bonus/service.dds" }
     blockoverride "tile_active" { visible = "[GetScriptedGui('kehillah_leadership_active_political').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
     blockoverride "tile_inactive" { visible = "[Not(GetScriptedGui('kehillah_leadership_active_political').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
     blockoverride "tile_button" {
      down = "[GetScriptedGui('kehillah_leadership_active_political').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
      enabled = "[Or(GetScriptedGui('kehillah_leadership_active_political').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('kehillah_leadership_choose_political').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-     onclick = "[GetScriptedGui('kehillah_leadership_choose_political').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+     # 2026-12-25: asks first (kehillah_leadership_confirm_political below).
+     onclick = "[GetVariableSystem.Set('kehillah_leadership_pending', 'political')]"
     }
     blockoverride "tile_label" { text = "kehillah_leadership_political_button" }
     blockoverride "tile_label_selected" { text = "kehillah_leadership_political_selected" }
    }
    kehillah_leadership_style_tile = {
-    blockoverride "tile_tooltip" { tooltip = "kehillah_leadership_commercial_tt" }
+    blockoverride "tile_tooltip" { tooltip = "kehillah_leadership_commercial_tile_tt" }
     blockoverride "tile_texture" { texture = "gfx/interface/icons/theme_administration_types/icon_civilian_administration.dds" }
     blockoverride "tile_active" { visible = "[GetScriptedGui('kehillah_leadership_active_commercial').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]" }
     blockoverride "tile_inactive" { visible = "[Not(GetScriptedGui('kehillah_leadership_active_commercial').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]" }
     blockoverride "tile_button" {
      down = "[GetScriptedGui('kehillah_leadership_active_commercial').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
      enabled = "[Or(GetScriptedGui('kehillah_leadership_active_commercial').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End), GetScriptedGui('kehillah_leadership_choose_commercial').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
-     onclick = "[GetScriptedGui('kehillah_leadership_choose_commercial').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+     # 2026-12-25: asks first (kehillah_leadership_confirm_commercial below).
+     onclick = "[GetVariableSystem.Set('kehillah_leadership_pending', 'commercial')]"
     }
     blockoverride "tile_label" { text = "kehillah_leadership_commercial_button" }
     blockoverride "tile_label_selected" { text = "kehillah_leadership_commercial_selected" }
@@ -179,6 +182,111 @@
    selection_glow = {
     block "tile_active" {}
    }
+  }
+ }
+
+ # 2026-12-25 (Daniel): choosing a style asks first and shows its price, as
+ # vanilla's laws do. Three fixed windows, not one with computed names, so that
+ # nothing reads an empty choice. Placed in gui/window_my_realm.gui; opened by
+ # the tiles through the GUI variable kehillah_leadership_pending.
+ type kehillah_leadership_confirm_window = window {
+  parentanchor = center
+  layer = confirmation
+  size = { 100% 100% }
+  movable = no
+  alwaystransparent = no
+  filter_mouse = all
+  visible_at_creation = no
+  using = Animation_ShowHide_Standard
+  # A question left open when the realm window closes is forgotten.
+  state = { name = _hide on_finish = "[GetVariableSystem.Clear('kehillah_leadership_pending')]" }
+  block "confirm_visible" {}
+
+  button = {
+   size = { 100% 100% }
+   onclick = "[GetVariableSystem.Clear('kehillah_leadership_pending')]"
+  }
+  using = Background_Fade
+
+  widget = {
+   parentanchor = center
+   alwaystransparent = no
+   using = Window_Background_Popup
+
+   vbox = {
+    set_parent_size_to_minimum = yes
+    margin = { 10 10 }
+    spacing = 10
+
+    header_standard = {
+     layoutpolicy_horizontal = expanding
+     blockoverride "header_text" { block "confirm_title" {} }
+     blockoverride "button_close" { visible = no }
+    }
+
+    text_multi = {
+     autoresize = yes
+     min_width = 430
+     max_width = 430
+     margin = { 15 10 }
+     block "confirm_text" {}
+     background = { using = Background_Area }
+    }
+
+    hbox = {
+     layoutpolicy_horizontal = expanding
+     margin = { 10 0 }
+     margin_bottom = 10
+     button_standard = {
+      layoutpolicy_horizontal = growing
+      text = "CANCEL_BUTTON"
+      onclick = "[GetVariableSystem.Clear('kehillah_leadership_pending')]"
+      shortcut = "close_window"
+     }
+     spacer = { size = { 15 0 } }
+     button_primary = {
+      layoutpolicy_horizontal = growing
+      text = "kehillah_leadership_confirm_button"
+      shortcut = "confirm"
+      using = tooltip_above
+      block "confirm_button" {}
+      onclick = "[GetVariableSystem.Clear('kehillah_leadership_pending')]"
+     }
+    }
+   }
+  }
+ }
+
+ type kehillah_leadership_confirm_scholarly = kehillah_leadership_confirm_window {
+  blockoverride "confirm_visible" { visible = "[GetVariableSystem.HasValue('kehillah_leadership_pending', 'scholarly')]" }
+  blockoverride "confirm_title" { text = "kehillah_leadership_scholarly_confirm_title" }
+  blockoverride "confirm_text" { text = "kehillah_leadership_scholarly_confirm" }
+  blockoverride "confirm_button" {
+   enabled = "[GetScriptedGui('kehillah_leadership_choose_scholarly').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+   tooltip = "[Select_CString( GetScriptedGui('kehillah_leadership_choose_scholarly').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '', GetScriptedGui('kehillah_leadership_choose_scholarly').IsValidTooltip(GuiScope.SetRoot(GetPlayer.MakeScope).End) )]"
+   onclick = "[GetScriptedGui('kehillah_leadership_choose_scholarly').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+  }
+ }
+
+ type kehillah_leadership_confirm_political = kehillah_leadership_confirm_window {
+  blockoverride "confirm_visible" { visible = "[GetVariableSystem.HasValue('kehillah_leadership_pending', 'political')]" }
+  blockoverride "confirm_title" { text = "kehillah_leadership_political_confirm_title" }
+  blockoverride "confirm_text" { text = "kehillah_leadership_political_confirm" }
+  blockoverride "confirm_button" {
+   enabled = "[GetScriptedGui('kehillah_leadership_choose_political').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+   tooltip = "[Select_CString( GetScriptedGui('kehillah_leadership_choose_political').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '', GetScriptedGui('kehillah_leadership_choose_political').IsValidTooltip(GuiScope.SetRoot(GetPlayer.MakeScope).End) )]"
+   onclick = "[GetScriptedGui('kehillah_leadership_choose_political').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+  }
+ }
+
+ type kehillah_leadership_confirm_commercial = kehillah_leadership_confirm_window {
+  blockoverride "confirm_visible" { visible = "[GetVariableSystem.HasValue('kehillah_leadership_pending', 'commercial')]" }
+  blockoverride "confirm_title" { text = "kehillah_leadership_commercial_confirm_title" }
+  blockoverride "confirm_text" { text = "kehillah_leadership_commercial_confirm" }
+  blockoverride "confirm_button" {
+   enabled = "[GetScriptedGui('kehillah_leadership_choose_commercial').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+   tooltip = "[Select_CString( GetScriptedGui('kehillah_leadership_choose_commercial').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).End), '', GetScriptedGui('kehillah_leadership_choose_commercial').IsValidTooltip(GuiScope.SetRoot(GetPlayer.MakeScope).End) )]"
+   onclick = "[GetScriptedGui('kehillah_leadership_choose_commercial').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
   }
  }
 }

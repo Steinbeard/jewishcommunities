@@ -143,6 +143,17 @@ to the pillars, the building speed, the extra following community, the scholars 
 - **Voyages.** Daniel finds the decision thin, but good enough as a substitute. One fault mended: when the leader who sent a
   voyage died, the community could never send another.
 
+**Addendum 2026-12-25, choosing a style** (Daniel: closer to how camps and companies do it). Replaces the ten-year term.
+
+- The first choice is free. **A change costs 300 prestige**, whichever style. A company pays 500 and a camp 1,000, but a communal leader earns
+  far less.
+- **The same leader waits five years** before he can change again, as a company does. Before, it was ten, and it bound his successor too.
+- **A new leader doesn't wait.** The style stays until he pays to change it.
+- **The game asks first**, with the price and what the style brings. Before, one click bound the community for ten years.
+- **A community the computer leads keeps its style.** It chooses its first by danger or its leader's best skill, and afterwards pays to turn to
+  the Parnasim only when it is in danger.
+- Checked in source, not yet played. The numbers are in `common/script_values/kehillah_leadership_style_values.txt`.
+
 ### The Bet Din and building times (Daniel, the same day)
 
 - **Every community may sit once a year.** It was three years, and one for the Scholars. A sitting now relieves the cases that have
