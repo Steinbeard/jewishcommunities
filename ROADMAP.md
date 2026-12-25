@@ -1,6 +1,6 @@
 # Roadmap
 
-**The stars and the Passion play 2026-12-25, Daniel's request.** Built, not yet seen in game: the base game's "Staring at Stars" has its own text for Jews, so a rabbi is no longer told to leave the sky to the rabbis, and the event about a famous playwright's Passion play no longer comes to Jews. [Spec, section 18](docs/spec/2026-11-23-kashrut.md).
+**The stars and the Passion play 2026-12-25, Daniel's request.** Built and seen in game: the base game's "Staring at Stars" has its own text for Jews, so a rabbi is no longer told to leave the sky to the rabbis, and the event about a famous playwright's Passion play no longer comes to Jews. [Spec, section 18](docs/spec/2026-11-23-kashrut.md).
 
 **Travel for contracts, first version 2026-12-25, Daniel's request ("Please go and build the travel work").** Built, no new xTiger reports, unit tests as before; not yet seen in game. You can go yourself for goods from far away, or send someone, who now makes a real journey on the map. The offer says roughly how long the road is, and the contract window says who is where and by when to expect word. The waits of nearly every contract are shorter: after your last choice the lord usually settles up within three days. Still to build: journeys for Hebrew Lessons, then the poem and the letter, the Taxes from town to town, the physician, and a child's lessons. [Build note and what to check](docs/implementation/2026-12-25-travel-work.md), [spec](docs/spec/2026-12-25-work-done-in-person.md).
 
