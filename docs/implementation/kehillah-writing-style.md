@@ -16,6 +16,10 @@ These come first. What was changed under them is in [the event text review](2026
 - **Plain titles.** A dramatic title is right only when a medieval speaker or narrator would say it.
 - **Whoever the event is about has a portrait.** Use each portrait place once, and show only people who exist.
 - **The text holds in every case that can fire it:** another host faith, nobody in the post, two children and not one.
+- **Say what the custom is and what each person stands to lose.** Added after Daniel found "The Honours of the
+  Festival" weak: it never said what the honors were or how they are given now, and the visitor argued a
+  principle and had nothing at stake. Four questions: would a reader who does not know the custom follow it?
+  What happens if I do nothing? What does each person lose? Is any line there only because it sounds good?
 - **An event with nothing to decide and nothing to learn should go.** Propose it; Daniel decides.
 
 ## Bet Din and responsa direction — 2026-10-09

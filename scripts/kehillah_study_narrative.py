@@ -12,7 +12,7 @@ F = "#italic [ROOT.Char.Custom('KehillahStudyFinishedWorkName')]#!"
 
 TEXT = {
     "kehillah_study_torah.0001.desc": "I set down my notes and consider what to read next.",
-    "kehillah_study_fundamentals_opening_desc": "\\n\\nBefore following the arguments built upon these pages, I must make their words and central teachings familiar. This course will lay that foundation.",
+    "kehillah_study_fundamentals_opening_desc": "\\n\\nI have to know this book well before I can follow what others have argued from it. I will read it through from the beginning.",
     "kehillah_study_fundamentals_success_desc": f"I close {F} with its words and central teachings more firmly in mind. Passages I had known separately have begun to form a whole. The questions marked in my notes can now become the starting point of a closer reading.",
     "kehillah_study_fundamentals_failure_desc": f"I have worked through {F}, but cannot yet bring its many passages into a clear account. My notes show where I lost the thread. Another reading, or a better guide, may help me find it.",
     "kehillah_study_track_failure_desc": f"I return to the last pages of {F} with several questions still unanswered. The understanding I brought to this course remains, but I have not carried it as far as I hoped. I must decide whether to try again or prepare another way.",
@@ -62,11 +62,11 @@ TEXT = {
     "kehillah_sheelah.0012.declined": "[kehillah_study_teacher.GetTitledFirstName] has written back, but only to say that [kehillah_study_teacher.GetSheHe] cannot help me with the passage. I must ask someone else, or work it out alone.",
     "kehillah_sheelah.0012.moved_on": "[kehillah_study_teacher.GetTitledFirstName]'s reply has come, but I have since put that book aside. I will keep the letter for when I return to it.",
     "kehillah_sheelah.0012.mastery_tt": "Your study advances, and you are more likely to master this book.",
-    "kehillah_reading_read.0001.desc": "I have reached the end of #italic [GetPlayer.Custom('KehillahReadOfferWork')]#!. Its use of [GetPlayer.Custom('KehillahReadOfferReading')] has become familiar enough for me to try the method elsewhere. Whether to make its conclusions my own is a further question.",
+    "kehillah_reading_read.0001.desc": "I have finished #italic [GetPlayer.Custom('KehillahReadOfferWork')]#!. It has taught me [GetPlayer.Custom('KehillahReadOfferReading')], and by now I could read other books the same way. Do I want to?",
     "kehillah_reading_read.0001.a": "I will put this way of reading to use.",
     "kehillah_reading_read.0001.b": "I have read it closely enough to frame my objections.",
-    "kehillah_reading_read.0002.desc": "This course has given my studies a firmer foundation. I have not received [kehillah_semikha|E], nor answered every question in the work, but I can now take a place among those who devote themselves to learning. Will I make that devotion a larger part of my life?",
-    "kehillah_reading_read.0003.desc": "In my studies under [kehillah_read_rebbe.GetTitledFirstName], I have repeatedly met [GetPlayer.Custom('KehillahTeachOfferReading')]. I can now explain what questions the method asks of a passage and how it tests an answer. I must decide what place to give it in my own studies.",
+    "kehillah_reading_read.0002.desc": "This book has taught me more than I expected. I have not received [kehillah_semikha|E], and there are questions in it that I could not answer, but I was glad of every hour I gave it. Do I want to spend my life this way?",
+    "kehillah_reading_read.0003.desc": "In my studies with [kehillah_read_rebbe.GetTitledFirstName], we have come back to [GetPlayer.Custom('KehillahTeachOfferReading')] again and again. I know by now what it asks of a passage and how it tests an answer. Do I want to study this way myself?",
     "kehillah_depth.0003.desc": "I taught [kehillah_depth_talmid.GetName] to study through [ROOT.Char.Custom('KehillahDepthSurpassedReading')]. Now [kehillah_depth_talmid.GetSheHe] has sent me an account of #italic [ROOT.Char.Custom('KehillahDepthSurpassedWork')]#! that goes beyond what I could teach. How shall I answer a student who has carried the work further?",
     "kehillah_review.0001.desc": "I have read #italic [GetPlayer.Custom('KehillahReviewWork')]#! to the end. If I write a [Glossary('haskamah', 'KEHILLAH_GLOSS_HASKAMAH')] for it, a letter of approval, it will be copied into the front of the book, and every reader will see my name there. Do I think well enough of it?",
     "kehillah_review.0001.a.tt": "Your approbation raises the work's [kehillah_book_standing|E] in your rite. From then on, your [piety|E] rises and falls with the book.",
