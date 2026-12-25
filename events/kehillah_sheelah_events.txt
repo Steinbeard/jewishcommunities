@@ -10,6 +10,8 @@
 # =====================================================================
 #   .0001 The letter reaches the posek.
 #   .0002 The reply reaches the asking community.
+#   .0004 A player chooses which of three questions to send (2026-12-25).
+#   .0005 The chosen question goes out (hidden).
 #   .0003 A player posek's further letters that year: answered by the court,
 #         reported as a notification.
 #   .0021 Slice 3: a strong tie offers the followed community's rite.
@@ -160,10 +162,177 @@ kehillah_sheelah.0001 = {
 	}
 }
 
+# =====================================================================
+# CHOOSE YOUR SHE'ELAH (2026-12-25, Daniel).
+#   .0004 Three questions, one of each difficulty. Prestige is paid here, not
+#         in the interaction, so the player sees the odds and the reward
+#         first and may still write nothing.
+#   .0005 The chosen question goes out; the reply (.0002) comes in three days.
+# =====================================================================
+kehillah_sheelah.0004 = {
+	type = character_event
+	title = kehillah_sheelah.0004.t
+	desc = {
+		desc = kehillah_sheelah.0004.desc
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ask_easy = 9 } desc = kehillah_sheelah_matter_9 }
+			triggered_desc = { trigger = { scope:kehillah_ask_easy = 10 } desc = kehillah_sheelah_matter_10 }
+			triggered_desc = { trigger = { scope:kehillah_ask_easy = 11 } desc = kehillah_sheelah_matter_11 }
+			triggered_desc = { trigger = { scope:kehillah_ask_easy = 12 } desc = kehillah_sheelah_matter_12 }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ask_mid = 1 } desc = kehillah_sheelah_matter_1 }
+			triggered_desc = { trigger = { scope:kehillah_ask_mid = 3 } desc = kehillah_sheelah_matter_3 }
+			triggered_desc = { trigger = { scope:kehillah_ask_mid = 5 } desc = kehillah_sheelah_matter_5 }
+			triggered_desc = { trigger = { scope:kehillah_ask_mid = 8 } desc = kehillah_sheelah_matter_8 }
+			triggered_desc = { trigger = { scope:kehillah_ask_mid = 13 } desc = kehillah_sheelah_matter_13 }
+			triggered_desc = { trigger = { scope:kehillah_ask_mid = 14 } desc = kehillah_sheelah_matter_14 }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_ask_hard = 2 } desc = kehillah_sheelah_matter_2 }
+			triggered_desc = { trigger = { scope:kehillah_ask_hard = 4 } desc = kehillah_sheelah_matter_4 }
+			triggered_desc = { trigger = { scope:kehillah_ask_hard = 6 } desc = kehillah_sheelah_matter_6 }
+			triggered_desc = { trigger = { scope:kehillah_ask_hard = 7 } desc = kehillah_sheelah_matter_7 }
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_sheelah_posek animation = personality_rational }
+
+	trigger = { scope:kehillah_sheelah_posek ?= { is_alive = yes } }
+
+	immediate = {
+		# Held while the letter is being written; writing nothing lifts it.
+		set_variable = { name = kehillah_sheelah_cooldown value = yes days = kehillah_sheelah_cooldown_days }
+		kehillah_sheelah_offer_questions_effect = yes
+	}
+
+	option = {
+		name = { trigger = { scope:kehillah_ask_easy = 9 } text = kehillah_sheelah_ask_9 }
+		name = { trigger = { scope:kehillah_ask_easy = 10 } text = kehillah_sheelah_ask_10 }
+		name = { trigger = { scope:kehillah_ask_easy = 11 } text = kehillah_sheelah_ask_11 }
+		name = { trigger = { scope:kehillah_ask_easy = 12 } text = kehillah_sheelah_ask_12 }
+		trigger = { exists = scope:kehillah_ask_easy }
+		add_prestige = { value = kehillah_sheelah_prestige_cost multiply = -1 }
+		if = {
+			limit = { scope:kehillah_sheelah_posek = { is_ai = yes } }
+			random_list = {
+				75 = {
+					desc = kehillah_sheelah_ask_helpful
+					kehillah_sheelah_helpful_odds_modifier = { SLOT = easy }
+					custom_tooltip = kehillah_stability_bonus_minor_tt
+					kehillah_sheelah_ask_effect = { SLOT = easy SIZE = 1 HELPFUL = 1 }
+				}
+				25 = {
+					desc = kehillah_sheelah_ask_unhelpful
+					kehillah_sheelah_unhelpful_odds_modifier = yes
+					kehillah_sheelah_ask_effect = { SLOT = easy SIZE = 1 HELPFUL = 0 }
+				}
+			}
+		}
+		else = {
+			custom_tooltip = kehillah_sheelah_ask_player_tt
+			custom_tooltip = kehillah_stability_bonus_minor_tt
+			kehillah_sheelah_ask_effect = { SLOT = easy SIZE = 1 HELPFUL = 1 }
+		}
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = { trigger = { scope:kehillah_ask_mid = 1 } text = kehillah_sheelah_ask_1 }
+		name = { trigger = { scope:kehillah_ask_mid = 3 } text = kehillah_sheelah_ask_3 }
+		name = { trigger = { scope:kehillah_ask_mid = 5 } text = kehillah_sheelah_ask_5 }
+		name = { trigger = { scope:kehillah_ask_mid = 8 } text = kehillah_sheelah_ask_8 }
+		name = { trigger = { scope:kehillah_ask_mid = 13 } text = kehillah_sheelah_ask_13 }
+		name = { trigger = { scope:kehillah_ask_mid = 14 } text = kehillah_sheelah_ask_14 }
+		trigger = { exists = scope:kehillah_ask_mid }
+		add_prestige = { value = kehillah_sheelah_prestige_cost multiply = -1 }
+		if = {
+			limit = { scope:kehillah_sheelah_posek = { is_ai = yes } }
+			random_list = {
+				50 = {
+					desc = kehillah_sheelah_ask_helpful
+					kehillah_sheelah_helpful_odds_modifier = { SLOT = mid }
+					custom_tooltip = kehillah_stability_bonus_moderate_tt
+					kehillah_sheelah_ask_effect = { SLOT = mid SIZE = 2 HELPFUL = 1 }
+				}
+				50 = {
+					desc = kehillah_sheelah_ask_unhelpful
+					kehillah_sheelah_unhelpful_odds_modifier = yes
+					kehillah_sheelah_ask_effect = { SLOT = mid SIZE = 2 HELPFUL = 0 }
+				}
+			}
+		}
+		else = {
+			custom_tooltip = kehillah_sheelah_ask_player_tt
+			custom_tooltip = kehillah_stability_bonus_moderate_tt
+			kehillah_sheelah_ask_effect = { SLOT = mid SIZE = 2 HELPFUL = 1 }
+		}
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = { trigger = { scope:kehillah_ask_hard = 2 } text = kehillah_sheelah_ask_2 }
+		name = { trigger = { scope:kehillah_ask_hard = 4 } text = kehillah_sheelah_ask_4 }
+		name = { trigger = { scope:kehillah_ask_hard = 6 } text = kehillah_sheelah_ask_6 }
+		name = { trigger = { scope:kehillah_ask_hard = 7 } text = kehillah_sheelah_ask_7 }
+		trigger = { exists = scope:kehillah_ask_hard }
+		add_prestige = { value = kehillah_sheelah_prestige_cost multiply = -1 }
+		if = {
+			limit = { scope:kehillah_sheelah_posek = { is_ai = yes } }
+			random_list = {
+				35 = {
+					desc = kehillah_sheelah_ask_helpful
+					kehillah_sheelah_helpful_odds_modifier = { SLOT = hard }
+					custom_tooltip = kehillah_stability_bonus_major_tt
+					kehillah_sheelah_ask_effect = { SLOT = hard SIZE = 3 HELPFUL = 1 }
+				}
+				65 = {
+					desc = kehillah_sheelah_ask_unhelpful
+					kehillah_sheelah_unhelpful_odds_modifier = yes
+					kehillah_sheelah_ask_effect = { SLOT = hard SIZE = 3 HELPFUL = 0 }
+				}
+			}
+		}
+		else = {
+			custom_tooltip = kehillah_sheelah_ask_player_tt
+			custom_tooltip = kehillah_stability_bonus_major_tt
+			kehillah_sheelah_ask_effect = { SLOT = hard SIZE = 3 HELPFUL = 1 }
+		}
+		ai_chance = { base = 1 }
+	}
+	option = {
+		name = kehillah_sheelah.0004.d
+		remove_variable = kehillah_sheelah_cooldown
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_sheelah.0005 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sheelah_ask_send_effect = yes }
+}
+
 kehillah_sheelah.0002 = {
 	type = character_event
 	title = kehillah_sheelah.0002.t
 	desc = {
+		# 2026-12-25: the reply first recalls what was asked.
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 1 } desc = kehillah_sheelah_asked_1 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 2 } desc = kehillah_sheelah_asked_2 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 3 } desc = kehillah_sheelah_asked_3 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 4 } desc = kehillah_sheelah_asked_4 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 5 } desc = kehillah_sheelah_asked_5 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 6 } desc = kehillah_sheelah_asked_6 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 7 } desc = kehillah_sheelah_asked_7 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 8 } desc = kehillah_sheelah_asked_8 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 9 } desc = kehillah_sheelah_asked_9 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 10 } desc = kehillah_sheelah_asked_10 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 11 } desc = kehillah_sheelah_asked_11 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 12 } desc = kehillah_sheelah_asked_12 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 13 } desc = kehillah_sheelah_asked_13 }
+			triggered_desc = { trigger = { var:kehillah_sheelah_reply_case = 14 } desc = kehillah_sheelah_asked_14 }
+		}
 		first_valid = {
 			triggered_desc = { trigger = { var:kehillah_sheelah_reply_quality = 2 var:kehillah_sheelah_reply_case = 1 } desc = kehillah_din_answer_careful_1 }
 			triggered_desc = { trigger = { var:kehillah_sheelah_reply_quality = 1 var:kehillah_sheelah_reply_case = 1 } desc = kehillah_din_answer_1 }
@@ -193,6 +362,19 @@ kehillah_sheelah.0002 = {
 			triggered_desc = { trigger = { var:kehillah_sheelah_reply_quality = 1 var:kehillah_sheelah_reply_case = 13 } desc = kehillah_din_answer_13 }
 			triggered_desc = { trigger = { var:kehillah_sheelah_reply_quality = 2 var:kehillah_sheelah_reply_case = 14 } desc = kehillah_din_answer_careful_14 }
 			triggered_desc = { trigger = { var:kehillah_sheelah_reply_quality = 1 var:kehillah_sheelah_reply_case = 14 } desc = kehillah_din_answer_14 }
+			# An AI's unhelpful answer, by character (2026-12-25).
+			triggered_desc = {
+				trigger = { scope:kds_author = { is_ai = yes OR = { has_trait = arrogant has_trait = callous } } }
+				desc = kehillah_sheelah.0002.scornful
+			}
+			triggered_desc = {
+				trigger = { scope:kds_author = { is_ai = yes OR = { has_trait = impatient has_trait = lazy } } }
+				desc = kehillah_sheelah.0002.curt
+			}
+			triggered_desc = {
+				trigger = { scope:kds_author = { is_ai = yes } }
+				desc = kehillah_sheelah.0002.unclear
+			}
 			desc = kehillah_sheelah.0002.declined
 		}
 	}
@@ -212,14 +394,8 @@ kehillah_sheelah.0002 = {
 
 	option = {
 		name = kehillah_sheelah.0002.a
-		trigger = { var:kehillah_sheelah_reply_quality = 2 }
-		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_careful_stability }
-		kehillah_sheelah_tie_reply_tooltip_effect = yes
-	}
-	option = {
-		name = kehillah_sheelah.0002.a
-		trigger = { var:kehillah_sheelah_reply_quality = 1 }
-		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_answer_stability }
+		trigger = { var:kehillah_sheelah_reply_quality >= 1 }
+		kehillah_sheelah_reply_stability_effect = yes
 		kehillah_sheelah_tie_reply_tooltip_effect = yes
 	}
 	option = {
@@ -231,6 +407,7 @@ kehillah_sheelah.0002 = {
 		remove_variable = kehillah_sheelah_reply_from
 		remove_variable = kehillah_sheelah_reply_case
 		remove_variable = kehillah_sheelah_reply_quality
+		remove_variable = kehillah_sheelah_reply_size
 	}
 }
 

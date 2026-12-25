@@ -8,10 +8,8 @@
 # (kehillah_din_letter_N, kehillah_din_answer_N, kehillah_din_answer_careful_N).
 # =====================================================================
 
-# Scope: the asking leader. scope:kehillah_sheelah_posek is the posek.
-kehillah_sheelah_send_effect = {
-	save_scope_as = kehillah_sheelah_asker
-	set_variable = { name = kehillah_sheelah_cooldown value = yes days = kehillah_sheelah_cooldown_days }
+# Scope: an AI asker. A player chooses the case (2026-12-25, below).
+kehillah_sheelah_draw_case_effect = {
 	random_list = {
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 1 } }
 		1 = { trigger = { kehillah_din_case_2_era_trigger = yes } save_scope_value_as = { name = kehillah_sheelah_case value = 2 } }	# 2026-12-19: kehillah_din_era_triggers.txt
@@ -28,6 +26,13 @@ kehillah_sheelah_send_effect = {
 		1 = { save_scope_value_as = { name = kehillah_sheelah_case value = 13 } }
 		1 = { trigger = { kehillah_din_case_14_era_trigger = yes } save_scope_value_as = { name = kehillah_sheelah_case value = 14 } }	# 2026-12-19: kehillah_din_era_triggers.txt
 	}
+}
+
+# Scope: the asking leader. scope:kehillah_sheelah_posek is the posek,
+# scope:kehillah_sheelah_case the docket's number.
+kehillah_sheelah_send_effect = {
+	save_scope_as = kehillah_sheelah_asker
+	set_variable = { name = kehillah_sheelah_cooldown value = yes days = kehillah_sheelah_cooldown_days }
 	# 2026-11-23 (Daniel): the cost is prestige, taken by the caller (the
 	# interaction shows it; the AI pulse takes it). No gold changes hands.
 	scope:kehillah_sheelah_posek = {
@@ -79,6 +84,127 @@ kehillah_sheelah_send_effect = {
 	debug_log_scopes = yes
 }
 
+# =====================================================================
+# CHOOSE YOUR SHE'ELAH (2026-12-25, Daniel).
+# docs/spec/2026-12-25-choose-your-sheelah.md. The interaction opens
+# kehillah_sheelah.0004 with three cases: an easy, a middling and a hard
+# question. The option rolls the answer; kehillah_sheelah.0005 sends it.
+# =====================================================================
+
+# Scope: the asking player. scope:kehillah_sheelah_posek is asked.
+kehillah_sheelah_offer_questions_effect = {
+	random_list = {
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 9 } } kehillah_sheelah_offer_case_effect = { SLOT = easy CASE = 9 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 10 } } kehillah_sheelah_offer_case_effect = { SLOT = easy CASE = 10 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 11 } } kehillah_sheelah_offer_case_effect = { SLOT = easy CASE = 11 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 12 } } kehillah_sheelah_offer_case_effect = { SLOT = easy CASE = 12 } }
+	}
+	random_list = {
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 1 } } kehillah_sheelah_offer_case_effect = { SLOT = mid CASE = 1 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 3 } } kehillah_sheelah_offer_case_effect = { SLOT = mid CASE = 3 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 5 } } kehillah_sheelah_offer_case_effect = { SLOT = mid CASE = 5 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 8 } } kehillah_sheelah_offer_case_effect = { SLOT = mid CASE = 8 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 13 } } kehillah_sheelah_offer_case_effect = { SLOT = mid CASE = 13 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 14 } kehillah_din_case_14_era_trigger = yes } kehillah_sheelah_offer_case_effect = { SLOT = mid CASE = 14 } }
+	}
+	random_list = {
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 2 } kehillah_din_case_2_era_trigger = yes } kehillah_sheelah_offer_case_effect = { SLOT = hard CASE = 2 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 4 } } kehillah_sheelah_offer_case_effect = { SLOT = hard CASE = 4 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 6 } } kehillah_sheelah_offer_case_effect = { SLOT = hard CASE = 6 } }
+		1 = { trigger = { NOT = { var:kehillah_sheelah_last_case ?= 7 } } kehillah_sheelah_offer_case_effect = { SLOT = hard CASE = 7 } }
+	}
+}
+# SLOT: easy, mid or hard. CASE: the docket's number. The book is looked up
+# once here, not in the options, whose tooltips run every frame.
+kehillah_sheelah_offer_case_effect = {
+	save_scope_value_as = { name = kehillah_ask_$SLOT$ value = $CASE$ }
+	scope:kehillah_sheelah_posek = {
+		if = {
+			limit = {
+				OR = {
+					kehillah_din_case_$CASE$_covered_trigger = yes
+					cp:councillor_court_chaplain ?= { kehillah_din_case_$CASE$_covered_trigger = yes }
+				}
+			}
+			save_scope_value_as = { name = kehillah_ask_$SLOT$_book value = 1 }
+		}
+	}
+}
+
+# In an option of .0004. SIZE: 1 minor, 2 moderate, 3 major. HELPFUL: 1 or 0
+# (unread when a player is asked: they answer for themselves).
+kehillah_sheelah_ask_effect = {
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_ask_case value = scope:kehillah_ask_$SLOT$ }
+		save_scope_value_as = { name = kehillah_ask_size value = $SIZE$ }
+		save_scope_value_as = { name = kehillah_ask_helpful value = $HELPFUL$ }
+		trigger_event = kehillah_sheelah.0005
+	}
+}
+
+# Scope: the asking player, from .0005.
+kehillah_sheelah_ask_send_effect = {
+	save_scope_as = kehillah_sheelah_asker
+	set_variable = { name = kehillah_sheelah_last_case value = scope:kehillah_ask_case years = kehillah_sheelah_last_case_years }
+	set_variable = { name = kehillah_sheelah_reply_size value = scope:kehillah_ask_size days = kehillah_sheelah_pending_days }
+	if = {
+		limit = { scope:kehillah_sheelah_posek = { is_ai = yes } }
+		scope:kehillah_sheelah_posek = {
+			set_variable = { name = kehillah_sheelah_case value = scope:kehillah_ask_case days = kehillah_sheelah_pending_days }
+			if = {
+				limit = {
+					exists = primary_title
+					exists = scope:kehillah_sheelah_asker.primary_title
+				}
+				primary_title = {
+					add_to_variable_list = { name = kehillah_sheelah_written_by target = scope:kehillah_sheelah_asker.primary_title }
+				}
+			}
+			if = {
+				limit = { scope:kehillah_ask_helpful = 1 }
+				add_prestige = minor_prestige_gain
+				add_opinion = { target = scope:kehillah_sheelah_asker modifier = kehillah_din_consulted_opinion }
+				if = {
+					limit = { kehillah_sheelah_can_cite_trigger = yes }
+					kehillah_sheelah_reply_effect = { QUALITY = 2 }
+				}
+				else = { kehillah_sheelah_reply_effect = { QUALITY = 1 } }
+			}
+			else = { kehillah_sheelah_reply_effect = { QUALITY = 0 } }
+		}
+		kehillah_sheelah_soak_count_effect = { NAME = kehillah_sheelah_soak_letters }
+	}
+	# Another player gets the letter and answers it (.0001).
+	else = {
+		save_scope_value_as = { name = kehillah_sheelah_case value = scope:kehillah_ask_case }
+		kehillah_sheelah_send_effect = yes
+	}
+	debug_log = "kehillah_sheelah_ask_send_effect: a chosen she'elah is sent"
+	debug_log_scopes = yes
+}
+
+# Scope: the asking leader, in the reply (.0002): Stability by the question's
+# size, or for an AI, which chooses no question, by the reply.
+kehillah_sheelah_reply_stability_effect = {
+	if = {
+		limit = { var:kehillah_sheelah_reply_size ?= 1 }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_easy_stability }
+	}
+	else_if = {
+		limit = { var:kehillah_sheelah_reply_size ?= 2 }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_mid_stability }
+	}
+	else_if = {
+		limit = { var:kehillah_sheelah_reply_size ?= 3 }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_hard_stability }
+	}
+	else_if = {
+		limit = { var:kehillah_sheelah_reply_quality ?= 2 }
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_careful_stability }
+	}
+	else = { kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_sheelah_answer_stability } }
+}
+
 # Scope: the posek, answering from the sources. The case number is the letter's docket ID.
 kehillah_sheelah_apply_mastered_source_effect = {
 	if = {
@@ -122,7 +248,8 @@ kehillah_sheelah_reply_effect = {
 		set_variable = { name = kehillah_sheelah_reply_from value = scope:kehillah_sheelah_posek days = kehillah_sheelah_pending_days }
 		set_variable = { name = kehillah_sheelah_reply_case value = scope:kehillah_sheelah_posek.var:kehillah_sheelah_case days = kehillah_sheelah_pending_days }
 		set_variable = { name = kehillah_sheelah_reply_quality value = $QUALITY$ days = kehillah_sheelah_pending_days }
-		trigger_event = { id = kehillah_sheelah.0002 days = { 10 25 } }
+		# 2026-12-25 (Daniel): three days; it was 10 to 25.
+		trigger_event = { id = kehillah_sheelah.0002 days = 3 }
 	}
 	# Slice 2 (2026-11-22): an answer draws the asking community toward ours,
 	# and counts as a responsum answered (the record the Compile Responsa
@@ -418,6 +545,7 @@ kehillah_sheelah_ai_pulse_effect = {
 			if = {
 				limit = { exists = scope:kehillah_sheelah_posek }
 				add_prestige = { value = kehillah_sheelah_prestige_cost multiply = -1 }
+				kehillah_sheelah_draw_case_effect = yes
 				kehillah_sheelah_send_effect = yes
 			}
 		}
@@ -439,7 +567,8 @@ kehillah_study_help_send_effect = {
 			add_gold = scope:kehillah_study_help_gift
 		}
 		set_variable = { name = kehillah_study_help_pending_from value = scope:kehillah_study_student days = kehillah_study_help_pending_days }
-		trigger_event = { id = kehillah_sheelah.0011 days = { 10 20 } }
+		# 2026-12-25: with the answer's two days, three in all.
+		trigger_event = { id = kehillah_sheelah.0011 days = 1 }
 	}
 	debug_log = "kehillah_study_help_send_effect: a student asks for help with his reading"
 }
@@ -450,7 +579,7 @@ kehillah_study_help_reply_effect = {
 	scope:kehillah_study_student = {
 		set_variable = { name = kehillah_study_help_reply_from value = scope:kehillah_study_teacher days = kehillah_study_help_pending_days }
 		set_variable = { name = kehillah_study_help_reply_quality value = $QUALITY$ days = kehillah_study_help_pending_days }
-		trigger_event = { id = kehillah_sheelah.0012 days = { 10 20 } }
+		trigger_event = { id = kehillah_sheelah.0012 days = 2 }
 	}
 	remove_variable = kehillah_study_help_pending_from
 }
