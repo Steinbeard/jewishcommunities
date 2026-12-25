@@ -64,7 +64,9 @@ KINDS = {
         question='kehillah_has_question_to_put_trigger',
         voter='kehillah_synod_elector_trigger',
         rule='kehillah_synod_invite_rule_delegates',
-        scene='temple',
+        scene='kehillah_synod_hall',
+        light='environment_event_temple',
+        sound='event:/SFX/Events/Backgrounds/temple_generic',
     ),
     # Its members live from Italy to Yemen (Sana'a is 223 days from Jerusalem),
     # and whoever would be late never comes. Two of seven came to the first
@@ -96,7 +98,9 @@ KINDS = {
         question='kehillah_sanhedrin_has_question_trigger',
         voter='kehillah_sanhedrin_elector_trigger',
         rule='kehillah_sanhedrin_invite_rule_college',
-        scene='temple',
+        scene='kehillah_sanhedrin_seats',
+        light='environment_jerusalem',
+        sound='event:/DLC/EP2/SFX/Events/Backgrounds/evn_background_jerusalem',
     ),
 }
 
@@ -177,7 +181,7 @@ def activity(kind):
 # stand-in plans it and on_start hands it over (the Bet Din's pattern).
 
 {key} = {{
-	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_kehillah_bet_din_conference.dds"
+	header_background = "gfx/interface/illustrations/activity_header_backgrounds/{key}.dds"
 	conclusion_description = {{
 		first_valid = {{
 			triggered_desc = {{
@@ -310,8 +314,8 @@ def activity(kind):
 
 	background = {{
 		texture = "gfx/interface/illustrations/event_scenes/{k['scene']}.dds"
-		environment = "environment_event_temple"
-		ambience = "event:/SFX/Events/Backgrounds/temple_generic"
+		environment = "{k['light']}"
+		ambience = "{k['sound']}"
 	}}
 
 	window_characters = {{
