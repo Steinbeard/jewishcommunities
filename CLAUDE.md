@@ -191,7 +191,8 @@ full mechanics and philosophy; summary:
   distinguishable from pre-existing ones (both playtest logs in `docs/testing/` do this).
 - Record live-test sessions in `docs/testing/` following the existing dated-log convention
   (`YYYY-MM-DD-live-playtest-log.md`): what was tested, method, actual result, bugs found vs.
-  known pre-existing ones.
+  known pre-existing ones. New files in `docs/testing/` are ignored by Git (Daniel, 2026-12-24: pictures bloat the
+  repo). Don't force-add them; put what others need to know in the implementation note.
 
 ## Working autonomously
 
