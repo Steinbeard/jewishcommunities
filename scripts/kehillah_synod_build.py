@@ -54,7 +54,6 @@ KINDS = {
         question='kehillah_has_question_to_put_trigger',
         voter='kehillah_synod_elector_trigger',
         rule='kehillah_synod_invite_rule_delegates',
-        scene='temple',
     ),
     'sanhedrin': dict(
         who='''is_adult = yes
@@ -71,7 +70,6 @@ KINDS = {
         question='kehillah_sanhedrin_has_question_trigger',
         voter='kehillah_sanhedrin_elector_trigger',
         rule='kehillah_sanhedrin_invite_rule_college',
-        scene='temple',
     ),
 }
 
@@ -116,6 +114,26 @@ def phases():
 def activity(kind):
     k = KINDS[kind]
     key = 'activity_kehillah_' + kind
+    # The planner only knows the player. The sitting has an actual venue.
+    header = f'header_background = "gfx/interface/illustrations/activity_header_backgrounds/{key}.dds"'
+    background = f'''background = {{
+		texture = "gfx/interface/illustrations/event_scenes/{key}.dds"
+		environment = "environment_event_temple"
+		ambience = "event:/SFX/Events/Backgrounds/temple_generic"
+	}}'''
+    if kind == 'synod':
+        header = f'''header_background = {{
+		trigger = {{ kehillah_decision_art_mena_trigger = yes }}
+		reference = "gfx/interface/illustrations/activity_header_backgrounds/{key}_mena.dds"
+	}}
+	{header}'''
+        background = f'''background = {{
+		trigger = {{ scope:activity.activity_location ?= {{ kehillah_province_mena_art_trigger = yes }} }}
+		texture = "gfx/interface/illustrations/event_scenes/{key}_mena.dds"
+		environment = "environment_event_temple"
+		ambience = "event:/SFX/Events/Backgrounds/temple_generic"
+	}}
+	{background}'''
     seat = lambda i, cam, anim: f'''		guest = {{
 			camera = {cam}
 			effect = {{
@@ -141,7 +159,7 @@ def activity(kind):
 # stand-in plans it and on_start hands it over (the Bet Din's pattern).
 
 {key} = {{
-	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_kehillah_bet_din_conference.dds"
+	{header}
 
 	is_shown = {{
 		trigger_if = {{
@@ -273,11 +291,7 @@ def activity(kind):
 		kehillah_sitting_sides_widget = "window_activity_contestants_right_bar_container"
 	}}
 
-	background = {{
-		texture = "gfx/interface/illustrations/event_scenes/{k['scene']}.dds"
-		environment = "environment_event_temple"
-		ambience = "event:/SFX/Events/Backgrounds/temple_generic"
-	}}
+	{background}
 
 	window_characters = {{
 		host = {{
