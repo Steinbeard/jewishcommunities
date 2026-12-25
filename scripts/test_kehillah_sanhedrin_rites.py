@@ -109,9 +109,10 @@ class SanhedrinAndRites(unittest.TestCase):
     def test_every_text_exists_and_no_text_is_left_over(self):
         defined = set(re.findall(r'^ ([\w.]+):0', LOC, re.M))
         code = EVENTS + EFFECTS + SITTING + source('common/opinion_modifiers/kehillah_council_opinions.txt')
-        used = set(re.findall(r'(?:desc|title|name|text|opening|custom_tooltip) = (kehillah_[\w.]+)', code))
+        code += source('common/scripted_triggers/kehillah_sanhedrin_rites_triggers.txt')
+        used = set(re.findall(r'(?:desc|title|name|text|opening|custom_tooltip|adjective|adherent|adherent_plural) = (kehillah_[\w.]+)', code))
         for what in ('keeps', 'refuses'):
-            used |= {f'kehillah_hc_news_{what}_t', f'kehillah_hc_news_{what}_d', f'kehillah_hc_toast_{what}'}
+            used |= {f'kehillah_hc_news_{what}_t', f'kehillah_hc_news_{what}_d', f'kehillah_hc_toast_{what}', f'kehillah_hc_toast_{what}_tt'}
         for when in ('would', 'did'):
             used |= {f'kehillah_hc_{w}_{when}_header' for w in ('keep', 'refuse', 'asked')}
         used.add('kehillah_sanhedrin_refused_opinion')

@@ -125,7 +125,7 @@ kehillah_reception.0001 = {{
 				every_in_list = {{
 					variable = kehillah_rc_shown
 					save_scope_as = kehillah_rc_named
-					custom_tooltip = kehillah_reception_refuser_name
+					root = {{ custom_tooltip = kehillah_reception_refuser_name }}
 				}}
 			}}
 			if = {{
@@ -240,7 +240,14 @@ kehillah_reception.0011 = {{
 	desc = {{
 		desc = kehillah_reception.0011.desc
 		{MOTION}
-		desc = kehillah_reception.0011.desc.ask
+		first_valid = {{
+			triggered_desc = {{
+				# He is not the only one who put the letter away.
+				trigger = {{ rite = {{ any_in_list = {{ variable = kehillah_rc_refusers count >= 2 always = yes }} }} }}
+				desc = kehillah_reception.0011.desc.ask_some
+			}}
+			desc = kehillah_reception.0011.desc.ask
+		}}
 	}}
 	sender = {{ character = scope:kehillah_rc_gaon }}
 {listed('refusers')}

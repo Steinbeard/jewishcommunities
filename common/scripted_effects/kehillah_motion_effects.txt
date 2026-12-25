@@ -91,7 +91,8 @@ kehillah_motion_save_subject_effect = {
 		}
 		if = {
 			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:belief }
-			save_scope_value_as = { name = kehillah_mo_what value = scope:kehillah_motion.var:kehillah_mo_action }
+			# save_scope_value_as cannot take a flag that a variable holds.
+			scope:kehillah_motion.var:kehillah_mo_action = { save_scope_as = kehillah_mo_what }
 			scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_tenet }
 			if = {
 				limit = { scope:kehillah_motion = { has_variable = kehillah_mo_drop } }
@@ -114,7 +115,8 @@ kehillah_motion_save_subject_effect = {
 		}
 		else_if = {
 			limit = { scope:kehillah_motion.var:kehillah_mo_kind = flag:book }
-			save_scope_value_as = { name = kehillah_mo_what value = scope:kehillah_motion.var:kehillah_mo_action }
+			# save_scope_value_as cannot take a flag that a variable holds.
+			scope:kehillah_motion.var:kehillah_mo_action = { save_scope_as = kehillah_mo_what }
 			scope:kehillah_motion.var:kehillah_mo_subject = { save_scope_as = kehillah_mo_work }
 		}
 		else_if = {
@@ -139,6 +141,8 @@ kehillah_motion_save_subject_effect = {
 # something changed.
 # ---------------------------------------------------------------------
 kehillah_motion_apply_to_rite_effect = {
+	# A ruling never puts a rite outside the faith.
+	kehillah_rites_remember_effect = yes
 	if = {
 		limit = {
 			scope:kehillah_motion.var:kehillah_mo_kind ?= flag:belief
@@ -190,6 +194,7 @@ kehillah_motion_apply_to_rite_effect = {
 		}
 		save_scope_value_as = { name = kehillah_mo_applied value = yes }
 	}
+	kehillah_rites_keep_together_effect = yes
 }
 # The whole faith permits or forbids a tenet: the Sanhedrin's alone. Scope:
 # the Nasi.
@@ -253,8 +258,10 @@ kehillah_sitting_save_scopes_effect = {
 	kehillah_motion_save_subject_effect = yes
 }
 
-# Everyone with a voice takes his side.
+# Everyone with a voice takes his side. The one who presides is For: his is
+# the first voice of the vote, and the panel counts it from the start.
 kehillah_sitting_seat_sides_effect = {
+	scope:host = { kehillah_sitting_join_side_effect = { SIDE = for } }
 	every_attending_character = {
 		limit = { kehillah_sitting_elector_trigger = yes }
 		if = {
@@ -365,9 +372,18 @@ kehillah_sitting_tell_host_effect = {
 		if = {
 			limit = { is_ai = no }
 			send_interface_toast = {
-				type = event_toast_text_and_effect_neutral
+				type = event_toast_effect_neutral
 				title = $TITLE$
 				left_icon = scope:kehillah_moved_delegate
+				if = {
+					limit = { scope:kehillah_moved_delegate = { is_in_guest_subset = { name = kehillah_for } } }
+					custom_tooltip = kehillah_sitting_now_for_tt
+				}
+				else_if = {
+					limit = { scope:kehillah_moved_delegate = { is_in_guest_subset = { name = kehillah_against } } }
+					custom_tooltip = kehillah_sitting_now_against_tt
+				}
+				else = { custom_tooltip = kehillah_sitting_now_undecided_tt }
 			}
 		}
 	}
@@ -444,6 +460,8 @@ kehillah_sitting_vote_effect = {
 	}
 }
 kehillah_sitting_cast_effect = {
+	# The panel shows how he voted: nobody is undecided any more.
+	kehillah_sitting_join_side_effect = { SIDE = $SIDE$ }
 	save_scope_as = kehillah_synod_voter
 	scope:activity = {
 		change_variable = { name = kehillah_votes_$SIDE$ add = 1 }
@@ -472,16 +490,80 @@ kehillah_sitting_keep_outcome_effect = {
 	}
 	else_if = {
 		limit = { scope:activity = { has_variable = kehillah_mo_result } }
-		save_scope_value_as = { name = kehillah_mo_outcome value = scope:activity.var:kehillah_mo_result }
+		scope:activity.var:kehillah_mo_result = { save_scope_as = kehillah_mo_outcome }
+	}
+	if = {
+		limit = { scope:activity = { has_variable = kehillah_mo_applied } }
+		save_scope_value_as = { name = kehillah_mo_applied value = yes }
 	}
 	kehillah_sitting_count_votes_effect = yes
 }
-# In an option: who voted how.
+# In an option: what a ruling of one's own rite, or of the whole faith, has
+# changed. It was done in the immediate, so this only shows it. What the
+# Sanhedrin asks of every rite has its own lines (kehillah_hc_answers_tt_effect).
+kehillah_sitting_change_tt_effect = {
+	if = {
+		limit = {
+			scope:kehillah_mo_outcome ?= flag:passed
+			scope:kehillah_mo_applied ?= yes
+			NOT = { exists = scope:kehillah_hc_outcome }
+		}
+		if = {
+			limit = { scope:kehillah_mo_what ?= flag:core exists = scope:kehillah_mo_tenet }
+			show_as_tooltip = {
+				rite = {
+					if = {
+						limit = { exists = scope:kehillah_mo_old_tenet }
+						remove_rite_tenet = scope:kehillah_mo_old_tenet
+					}
+					add_rite_tenet = scope:kehillah_mo_tenet
+				}
+			}
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:permit }
+			show_as_tooltip = { faith = { set_tenet_status = { tenet = scope:kehillah_mo_tenet status = permitted } } }
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:forbid }
+			show_as_tooltip = { faith = { set_tenet_status = { tenet = scope:kehillah_mo_tenet status = prohibited } } }
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:lift }
+			show_as_tooltip = { faith = { set_tenet_status = { tenet = scope:kehillah_mo_tenet status = known } } }
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:practice exists = scope:kehillah_mo_doctrine }
+			show_as_tooltip = { rite = { change_rite_doctrine = scope:kehillah_mo_doctrine } }
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:receive }
+			custom_tooltip = kehillah_canon_received_tt
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:withdraw }
+			custom_tooltip = kehillah_canon_withdrawn_tt
+		}
+		else_if = {
+			limit = { scope:kehillah_mo_what ?= flag:ban exists = scope:kehillah_mo_person }
+			scope:kehillah_mo_person = { custom_tooltip = kehillah_motion_ban_tt }
+		}
+	}
+}
+# In an option: who voted how. The game gathers a tooltip's lines by whom they
+# are about, so every line is root's: otherwise the host's own name, the first
+# of the votes, pulled the second heading up above the rest (live, 2026-12-24).
 kehillah_sitting_rollcall_tt_effect = {
-	custom_tooltip = kehillah_synod_roll_for_header
-	scope:activity = { every_in_list = { variable = kehillah_voted_for save_scope_as = kehillah_synod_voter custom_tooltip = kehillah_synod_roll_name } }
-	custom_tooltip = kehillah_synod_roll_against_header
-	scope:activity = { every_in_list = { variable = kehillah_voted_against save_scope_as = kehillah_synod_voter custom_tooltip = kehillah_synod_roll_name } }
+	if = {
+		limit = { scope:activity = { any_in_list = { variable = kehillah_voted_for always = yes } } }
+		custom_tooltip = kehillah_synod_roll_for_header
+	}
+	scope:activity = { every_in_list = { variable = kehillah_voted_for save_scope_as = kehillah_synod_voter root = { custom_tooltip = kehillah_synod_roll_name } } }
+	if = {
+		limit = { scope:activity = { any_in_list = { variable = kehillah_voted_against always = yes } } }
+		custom_tooltip = kehillah_synod_roll_against_header
+	}
+	scope:activity = { every_in_list = { variable = kehillah_voted_against save_scope_as = kehillah_synod_voter root = { custom_tooltip = kehillah_synod_roll_name } } }
 }
 
 # ---------------------------------------------------------------------
@@ -524,9 +606,17 @@ kehillah_sitting_rule_effect = {
 		else = { rite = { kehillah_motion_apply_to_rite_effect = yes } }
 		if = {
 			limit = { scope:kehillah_mo_applied = yes }
+			scope:activity = { set_variable = { name = kehillah_mo_applied value = yes } }
 			kehillah_sitting_record_effect = yes
 			kehillah_sitting_cost_of_change_effect = yes
 			kehillah_sitting_sore_losers_effect = yes
+		}
+		if = {
+			limit = {
+				kehillah_sitting_ruling_stands_trigger = yes
+				has_activity_intent = kehillah_sitting_preside_intent
+			}
+			complete_activity_intent = yes
 		}
 		kehillah_sitting_settle_effect = yes
 	}

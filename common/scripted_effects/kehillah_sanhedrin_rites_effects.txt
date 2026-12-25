@@ -92,7 +92,8 @@ kehillah_hc_forecast_effect = {
 		}
 	}
 }
-# In an option. WHEN: would, before the ruling, or did, after it.
+# In an option. WHEN: would, before the ruling, or did, after it. Every line is
+# root's, or the headings come apart from the names (kehillah_sitting_rollcall_tt_effect).
 kehillah_hc_answers_tt_effect = {
 	if = {
 		limit = { scope:kehillah_motion = { any_in_list = { variable = kehillah_hc_accepted always = yes } } }
@@ -101,7 +102,7 @@ kehillah_hc_answers_tt_effect = {
 			every_in_list = {
 				variable = kehillah_hc_accepted
 				save_scope_as = kehillah_hc_named
-				custom_tooltip = kehillah_hc_rite_name
+				root = { custom_tooltip = kehillah_hc_rite_name }
 			}
 		}
 	}
@@ -112,7 +113,7 @@ kehillah_hc_answers_tt_effect = {
 			every_in_list = {
 				variable = kehillah_hc_resisted
 				save_scope_as = kehillah_hc_named
-				custom_tooltip = kehillah_hc_rite_name
+				root = { custom_tooltip = kehillah_hc_rite_name }
 				kehillah_hc_reasons_tt_effect = yes
 			}
 		}
@@ -124,7 +125,7 @@ kehillah_hc_answers_tt_effect = {
 			every_in_list = {
 				variable = kehillah_hc_asked
 				save_scope_as = kehillah_hc_named
-				custom_tooltip = kehillah_hc_rite_name
+				root = { custom_tooltip = kehillah_hc_rite_name }
 			}
 		}
 	}
@@ -141,24 +142,28 @@ kehillah_hc_reasons_tt_effect = {
 			exists = scope:kehillah_hc_head
 			NOT = { scope:kehillah_hc_v_head = 0 }
 		}
-		custom_tooltip = kehillah_hc_why_head
+		if = {
+			limit = { scope:kehillah_hc_v_head > 0 }
+			root = { custom_tooltip = kehillah_hc_why_head_more }
+		}
+		else = { root = { custom_tooltip = kehillah_hc_why_head_less } }
 	}
 	if = {
 		limit = { scope:kehillah_hc_v_members > 0 }
-		custom_tooltip = kehillah_hc_why_members
+		root = { custom_tooltip = kehillah_hc_why_members }
 	}
-	else = { custom_tooltip = kehillah_hc_why_no_members }
+	else = { root = { custom_tooltip = kehillah_hc_why_no_members } }
 	if = {
 		limit = { scope:kehillah_hc_v_tenets > 0 }
-		custom_tooltip = kehillah_hc_why_study
+		root = { custom_tooltip = kehillah_hc_why_study }
 	}
 	else_if = {
 		limit = { scope:kehillah_hc_v_tenets < 0 }
-		custom_tooltip = kehillah_hc_why_temple
+		root = { custom_tooltip = kehillah_hc_why_temple }
 	}
 	if = {
 		limit = { scope:kehillah_hc_v_break < 0 }
-		custom_tooltip = kehillah_hc_why_break
+		root = { custom_tooltip = kehillah_hc_why_break }
 	}
 }
 
@@ -398,9 +403,10 @@ kehillah_hc_tell_nasi_effect = {
 		limit = { scope:kehillah_hc_nasi ?= { is_ai = no } }
 		scope:kehillah_hc_nasi = {
 			send_interface_toast = {
-				type = event_toast_text_and_effect_$TONE$
+				type = event_toast_effect_$TONE$
 				title = kehillah_hc_toast_$WHAT$
 				left_icon = scope:kehillah_hc_nasi
+				custom_tooltip = kehillah_hc_toast_$WHAT$_tt
 			}
 		}
 	}
@@ -750,7 +756,28 @@ kehillah_hc_split_effect = {
 			}
 		}
 		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+		# "Minhag Otranto", not the engine's "Menachemism".
+		scope:kehillah_hc_founder = {
+			if = {
+				limit = { exists = domicile }
+				domicile.domicile_location.county = { save_scope_as = kehillah_hc_town }
+			}
+			else_if = {
+				limit = { exists = capital_county }
+				capital_county = { save_scope_as = kehillah_hc_town }
+			}
+		}
 		scope:kehillah_hc_new_rite = {
+			if = {
+				limit = { exists = scope:kehillah_hc_town }
+				set_rite_name = {
+					name = kehillah_hc_split_rite_name
+					desc = kehillah_hc_split_rite_desc
+					adjective = kehillah_hc_split_rite_name
+					adherent = kehillah_hc_split_rite_adherent
+					adherent_plural = kehillah_hc_split_rite_adherents
+				}
+			}
 			save_scope_as = kehillah_hc_rite
 			if = {
 				limit = { kehillah_hc_asked_rite_trigger = yes }

@@ -25,13 +25,25 @@ kehillah_rc_people_opinion = 15
 kehillah_rc_ai_yearly_chance = 50
 kehillah_rc_ai_letter_chance = 30
 
-# His opinion of whoever leads the academy now, within thirty either way.
-kehillah_reception_opinion_value = {
+# How much more, or less, he thinks of whoever leads the academy now than of
+# most (kehillah_usual_regard): thirty either way at the most.
+kehillah_reception_regard_value = {
 	value = 0
 	if = {
 		limit = { scope:kehillah_motion.var:kehillah_rc_seat.holder ?= { save_temporary_scope_as = kehillah_rc_ruler } }
-		add = { value = "opinion(scope:kehillah_rc_ruler)" min = -30 max = 30 desc = KEHILLAH_RC_OPINION }
+		add = "opinion(scope:kehillah_rc_ruler)"
+		subtract = kehillah_usual_regard
 	}
+	min = -30
+	max = 30
+}
+kehillah_reception_opinion_value = {
+	value = 0
+	if = {
+		limit = { kehillah_reception_regard_value > 0 }
+		add = { value = kehillah_reception_regard_value desc = KEHILLAH_RC_OPINION_MORE }
+	}
+	else = { add = { value = kehillah_reception_regard_value desc = KEHILLAH_RC_OPINION_LESS } }
 }
 # What already ties him to the ruling.
 kehillah_reception_ties_value = {

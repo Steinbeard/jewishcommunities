@@ -238,6 +238,7 @@ kehillah_reform_queue_from_machloket_effect = {
     title = kehillah_reform.{title}.t
     desc = kehillah_reform.{title}.desc
     theme = faith
+    left_portrait = {{ character = root animation = thinking }}
     trigger = {{ kehillah_presides_over_sitting_trigger = yes }}
     immediate = {{ {immediate} }}
 {options}

@@ -233,6 +233,9 @@ kehillah_sitting_handoff_effect = {
 				NOT = { exists = involved_activity }
 				exists = domicile
 				domicile.domicile_location = root.activity_location
+				# He may have set out since he was chosen.
+				is_travelling = no
+				location = root.activity_location
 			}
 		}
 		scope:kehillah_sitting_head = { add_to_activity_without_travel = root }
@@ -292,7 +295,11 @@ kehillah_sitting_ai_gather_effect = {
 		}
 		if = {
 			limit = { is_ai = no }
-			invite_to_activity = scope:activity
+			# The stand-in who planned it may have invited him already.
+			if = {
+				limit = { NOT = { any_invited_activity = { this = scope:activity } } }
+				invite_to_activity = scope:activity
+			}
 		}
 		else_if = {
 			limit = { is_travelling = no exists = location }

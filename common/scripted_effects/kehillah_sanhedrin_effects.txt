@@ -26,12 +26,22 @@
 kehillah_sanhedrin_set_rite_doctrines_effect = {
 	# 2026-12-24: every rite of the faith. It named four, so a rite founded in
 	# play, Sepharad and Yerushalmi never took the change or its undoing.
-	faith:rabbinic_faith = {
-		every_faith_rite = {
-			if = { limit = { NOT = { rite_has_doctrine = $CLERGY$ } } change_rite_doctrine = $CLERGY$ }
-			if = { limit = { NOT = { rite_has_doctrine = $HEAD$ } } change_rite_doctrine = $HEAD$ }
-		}
+	# One doctrine at a time: while only some rites have changed, the others
+	# stand 20 further from the main rite, and at 100 a rite leaves the faith
+	# (kehillah_rite_kinship_effects.txt).
+	kehillah_rites_remember_effect = yes
+	every_in_list = {
+		list = kehillah_rites_of_the_faith
+		limit = { NOT = { rite_has_doctrine = $CLERGY$ } }
+		change_rite_doctrine = $CLERGY$
 	}
+	kehillah_rites_keep_together_effect = yes
+	every_in_list = {
+		list = kehillah_rites_of_the_faith
+		limit = { NOT = { rite_has_doctrine = $HEAD$ } }
+		change_rite_doctrine = $HEAD$
+	}
+	kehillah_rites_keep_together_effect = yes
 }
 
 # ---------------------------------------------------------------------
@@ -198,7 +208,13 @@ kehillah_sanhedrin_restore_effect = {
 		scope:kehillah_sanhedrin_community.title_capital_county = { save_scope_as = kehillah_sanhedrin_county }
 	}
 	else_if = {
-		limit = { capital_county ?= { kehillah_county_in_the_land_trigger = yes } }
+		# A landless leader's capital lies in his lord's county: he must hold it.
+		limit = {
+			capital_county ?= {
+				holder ?= scope:kehillah_sanhedrin_founder
+				kehillah_county_in_the_land_trigger = yes
+			}
+		}
 		capital_county = { save_scope_as = kehillah_sanhedrin_county }
 	}
 	else = {
@@ -459,7 +475,8 @@ kehillah_sanhedrin_install_nasi_effect = {
 #   1. A LANDED leader on kehillah_government, or a landed leader whose
 #      primary title is a community but who is on a non-Kehillah government
 #      -> kehillah_landed_government.
-#   2. A LANDLESS leader on kehillah_landed_government -> kehillah_government.
+#   2. A LANDLESS leader on kehillah_landed_government, or on the church
+#      government the engine gave him -> kehillah_government.
 # Other governments are never touched (a Jewish king keeps his own, even as
 # Nasi). After a switch, the Quarter is rebuilt from the community record.
 # The engine refuses land to a leader on kehillah_government, so case 1 is
@@ -494,7 +511,14 @@ kehillah_reconcile_landed_government_effect = {
 		limit = {
 			is_ruler = yes
 			is_landed = no
-			has_government = kehillah_landed_government
+			OR = {
+				has_government = kehillah_landed_government
+				# Where the engine puts him when his last county goes.
+				AND = {
+					has_government = theocracy_government
+					primary_title ?= { is_kehillah_title_trigger = yes }
+				}
+			}
 		}
 		change_government = kehillah_government
 		kehillah_landed_government_restore_quarter_effect = yes
@@ -698,71 +722,75 @@ kehillah_sanhedrin_lapse_check_effect = {
 				}
 			}
 		}
-		debug_log = "KEHILLAH_SANHEDRIN: lapsed"
-		# Its last ruling binds nobody now, and is no longer a quarrel.
-		kehillah_hc_save_court_effect = yes
-		kehillah_hc_close_effect = yes
-		global_var:kehillah_sanhedrin_seat = {
-			if = {
-				limit = { has_variable = kehillah_sanhedrin_seat_county }
-				remove_variable = kehillah_sanhedrin_seat_county
-			}
-			if = {
-				limit = { has_variable = kehillah_sanhedrin_seat_title }
-				remove_variable = kehillah_sanhedrin_seat_title
-			}
-			if = {
-				limit = { has_variable = kehillah_sanhedrin_seat_liege_realm }
-				remove_variable = kehillah_sanhedrin_seat_liege_realm
-			}
+		kehillah_sanhedrin_lapse_effect = yes
+	}
+}
+# At once, whoever holds the seat: also from the hook on its county.
+kehillah_sanhedrin_lapse_effect = {
+	debug_log = "KEHILLAH_SANHEDRIN: lapsed"
+	# Its last ruling binds nobody now, and is no longer a quarrel.
+	kehillah_hc_save_court_effect = yes
+	kehillah_hc_close_effect = yes
+	global_var:kehillah_sanhedrin_seat = {
+		if = {
+			limit = { has_variable = kehillah_sanhedrin_seat_county }
+			remove_variable = kehillah_sanhedrin_seat_county
 		}
 		if = {
-			limit = { exists = global_var:kehillah_sanhedrin_title }
-			global_var:kehillah_sanhedrin_title = {
-				if = {
-					limit = { has_variable = kehillah_sanhedrin_dynamic_title }
-					holder ?= { destroy_title = prev }
-				}
-				else = { reset_title_name = yes }
-			}
-			remove_global_variable = kehillah_sanhedrin_title
+			limit = { has_variable = kehillah_sanhedrin_seat_title }
+			remove_variable = kehillah_sanhedrin_seat_title
 		}
-		global_var:kehillah_sanhedrin_seat_community ?= {
+		if = {
+			limit = { has_variable = kehillah_sanhedrin_seat_liege_realm }
+			remove_variable = kehillah_sanhedrin_seat_liege_realm
+		}
+	}
+	if = {
+		limit = { exists = global_var:kehillah_sanhedrin_title }
+		global_var:kehillah_sanhedrin_title = {
 			if = {
-				limit = { has_variable = kehillah_sanhedrin_seat_title }
-				remove_variable = kehillah_sanhedrin_seat_title
-			}
-		}
-		if = {
-			limit = { exists = faith:rabbinic_faith.religious_head }
-			faith:rabbinic_faith = { remove_religious_head_title = yes }
-		}
-		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_no_head CLERGY = doctrine_theocracy_temporal }
-		remove_global_variable = kehillah_sanhedrin_seat
-		if = {
-			limit = { exists = global_var:kehillah_sanhedrin_seat_community }
-			remove_global_variable = kehillah_sanhedrin_seat_community
-		}
-		faith:rabbinic_faith = {
-			every_clerical_elector_title = {
-				limit = { has_variable = kehillah_sanhedrin_seat }
-				add_to_list = kehillah_lapsed_seats
-			}
-		}
-		if = {
-			limit = { faith:rabbinic_faith = { any_clerical_elector_title = { has_variable = kehillah_sanhedrin_seat } } }
-			every_in_list = {
-				list = kehillah_lapsed_seats
+				limit = { has_variable = kehillah_sanhedrin_dynamic_title }
 				holder ?= { destroy_title = prev }
 			}
+			else = { reset_title_name = yes }
 		}
-		every_player = {
-			limit = { faith = faith:rabbinic_faith }
-			send_interface_message = {
-				type = msg_kehillah_news_faith
-				title = kehillah_news_sanhedrin_lapsed_t
-				desc = kehillah_news_sanhedrin_lapsed_d
-			}
+		remove_global_variable = kehillah_sanhedrin_title
+	}
+	global_var:kehillah_sanhedrin_seat_community ?= {
+		if = {
+			limit = { has_variable = kehillah_sanhedrin_seat_title }
+			remove_variable = kehillah_sanhedrin_seat_title
+		}
+	}
+	if = {
+		limit = { exists = faith:rabbinic_faith.religious_head }
+		faith:rabbinic_faith = { remove_religious_head_title = yes }
+	}
+	kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_no_head CLERGY = doctrine_theocracy_temporal }
+	remove_global_variable = kehillah_sanhedrin_seat
+	if = {
+		limit = { exists = global_var:kehillah_sanhedrin_seat_community }
+		remove_global_variable = kehillah_sanhedrin_seat_community
+	}
+	faith:rabbinic_faith = {
+		every_clerical_elector_title = {
+			limit = { has_variable = kehillah_sanhedrin_seat }
+			add_to_list = kehillah_lapsed_seats
+		}
+	}
+	if = {
+		limit = { faith:rabbinic_faith = { any_clerical_elector_title = { has_variable = kehillah_sanhedrin_seat } } }
+		every_in_list = {
+			list = kehillah_lapsed_seats
+			holder ?= { destroy_title = prev }
+		}
+	}
+	every_player = {
+		limit = { faith = faith:rabbinic_faith }
+		send_interface_message = {
+			type = msg_kehillah_news_faith
+			title = kehillah_news_sanhedrin_lapsed_t
+			desc = kehillah_news_sanhedrin_lapsed_d
 		}
 	}
 }

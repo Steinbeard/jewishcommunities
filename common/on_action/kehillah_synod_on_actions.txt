@@ -120,14 +120,50 @@ kehillah_sanhedrin_on_title_gain = {
 		scope:title = { has_variable = kehillah_sanhedrin_seat_county }
 	}
 	effect = {
-		kehillah_sanhedrin_install_nasi_effect = yes
-		trigger_event = { id = kehillah_synod.0003 days = 1 }
+		if = {
+			limit = {
+				faith = faith:rabbinic_faith
+				# Elected after the last Nasi, or handed it by him. A king who
+				# takes Jerusalem from the living Nasi takes a county.
+				OR = {
+					NOT = { scope:previous_holder ?= { is_alive = yes } }
+					government_has_flag = government_is_kehillah
+				}
+			}
+			kehillah_sanhedrin_install_nasi_effect = yes
+			trigger_event = { id = kehillah_synod.0003 days = 1 }
+		}
+		# The court has nowhere to sit. It must end NOW, before the county is
+		# gone: the engine puts a landless head of faith on its own church
+		# government, which strips his Quarter, and when the headship ended
+		# after that the player's game was over (live, 2026-12-24). A king of
+		# England was also made Nasi here.
+		else = { kehillah_sanhedrin_lapse_effect = yes }
 		scope:previous_holder ?= {
 			if = {
 				limit = { is_alive = yes }
 				kehillah_reconcile_landed_government_effect = yes
+				trigger_event = { id = kehillah_synod.0003 days = 1 }
 			}
 		}
+	}
+}
+
+# A community leader who loses his last land is put on vanilla's church
+# government by the engine, which ends a player's game the same moment (live,
+# 2026-12-24). So he goes back onto his community's own government here, not
+# a day later.
+on_government_change = { on_actions = { kehillah_landed_on_government_change } }
+kehillah_landed_on_government_change = {
+	trigger = {
+		scope:old_government = government_type:kehillah_landed_government
+		is_alive = yes
+		is_landed = no
+		has_government = theocracy_government
+	}
+	effect = {
+		kehillah_reconcile_landed_government_effect = yes
+		trigger_event = { id = kehillah_synod.0003 days = 1 }
 	}
 }
 

@@ -2,6 +2,45 @@
 kehillah_sitting_phase_days_max = 120
 kehillah_sitting_ai_gathering_days = 60
 
+# Scope: a character at the sitting. The order of the faces on the panel: the
+# game sorts with nothing but the character, so the question is found here.
+kehillah_sitting_order_for_value = {
+	value = 0
+	if = {
+		limit = { is_alive = yes exists = involved_activity }
+		involved_activity = { save_temporary_scope_as = kehillah_motion }
+		add = kehillah_synod_score_value
+	}
+}
+kehillah_sitting_order_against_value = {
+	value = kehillah_sitting_order_for_value
+	multiply = -1
+}
+
+# Scope: the activity. How many more must come before it can rule, for the
+# panel. The one who presides is on a side, and the quorum is besides him.
+kehillah_sitting_voices_short_value = {
+	value = 1
+	if = {
+		limit = { has_activity_type = activity_kehillah_sanhedrin }
+		add = kehillah_sanhedrin_quorum
+	}
+	else = { add = kehillah_synod_quorum }
+	subtract = kehillah_sitting_for_count_value
+	subtract = kehillah_sitting_against_count_value
+	subtract = kehillah_sitting_undecided_count_value
+}
+
+# Scope: the activity. The share of the voices that carries the question, for
+# the mark on the panel.
+kehillah_sitting_share_needed_value = {
+	value = 50
+	if = {
+		limit = { kehillah_sitting_needs_two_thirds_trigger = yes }
+		add = 17
+	}
+}
+
 # Scope: the activity.
 kehillah_sitting_for_count_value = {
 	value = 0

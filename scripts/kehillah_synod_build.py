@@ -41,6 +41,16 @@ ASSENT = '''		if = {
 # ---------------------------------------------------------------------
 KINDS = {
     'synod': dict(
+        wait=2, guests='',
+        venue='''		custom_tooltip = {
+			text = kehillah_synod_not_here_tt
+			trigger_if = {
+				limit = { scope:host = { has_variable = kehillah_sitting_stand_in_for } }
+				scope:host.var:kehillah_sitting_stand_in_for = { save_temporary_scope_as = kehillah_sitting_true_host }
+				kehillah_sitting_venue_trigger = { HOST = scope:kehillah_sitting_true_host }
+			}
+			trigger_else = { kehillah_sitting_venue_trigger = { HOST = scope:host } }
+		}''',
         who='kehillah_synod_can_host_trigger = yes',
         gates='''			custom_tooltip = {
 				text = kehillah_synod_requires_quorum_tt
@@ -56,7 +66,20 @@ KINDS = {
         rule='kehillah_synod_invite_rule_delegates',
         scene='temple',
     ),
+    # Its members live from Italy to Yemen: two of seven came to the first
+    # session played (2026-12-24), and too few came to rule.
     'sanhedrin': dict(
+        wait=4, guests='''		modifier = {
+			add = 30
+			desc = KEHILLAH_SANHEDRIN_GUEST_MEMBER
+		}
+''',
+        # At its seat, wherever the Nasi's own community lies (live, 2026-12-24:
+        # a Nasi from Worms was sent to Worms, and Jerusalem was refused).
+        venue='''		custom_tooltip = {
+			text = kehillah_sanhedrin_not_here_tt
+			kehillah_sanhedrin_venue_trigger = yes
+		}''',
         who='''is_adult = yes
 			kehillah_is_sanhedrin_head_trigger = yes''',
         gates='''			custom_tooltip = {
@@ -79,7 +102,7 @@ PHASE = '''		phase_kehillah_sitting_@NAME@ = {
 			is_predefined = yes
 			order = @ORDER@
 			location_source = pickable
-
+@ENTER@
 			on_phase_active = {
 				if = {
 					limit = { this = scope:host }
@@ -87,6 +110,16 @@ PHASE = '''		phase_kehillah_sitting_@NAME@ = {
 				}
 			}
 		}
+'''
+# A phase at the place of the one before it waits for ever unless it is told to
+# begin (live, 2026-12-24: the first debate never came; the Kallah has the same).
+ENTER = '''
+			on_enter_phase = {
+				if = {
+					limit = { this = scope:host }
+					scope:activity = { progress_activity_phase_after = { days = 1 } }
+				}
+			}
 '''
 OPENING = '''scope:activity = { progress_activity_phase_after = { days = kehillah_sitting_phase_days_max } }
 					if = {
@@ -110,6 +143,7 @@ def phases():
     rows = [('opening', OPENING), ('first_debate', STEP.replace('@ID@', '0121')),
             ('second_debate', STEP.replace('@ID@', '0122')), ('ruling', STEP.replace('@ID@', '0123'))]
     return '\n'.join(PHASE.replace('@NAME@', n).replace('@ORDER@', str(i)).replace('@BODY@', b)
+                     .replace('@ENTER@', ENTER if i > 1 else '')
                      for i, (n, b) in enumerate(rows, 1))
 
 
@@ -142,6 +176,15 @@ def activity(kind):
 
 {key} = {{
 	header_background = "gfx/interface/illustrations/activity_header_backgrounds/activity_kehillah_bet_din_conference.dds"
+	conclusion_description = {{
+		first_valid = {{
+			triggered_desc = {{
+				trigger = {{ scope:activity.var:kehillah_mo_result ?= flag:passed }}
+				desc = {key}_conclusion_desc
+			}}
+			desc = {key}_conclusion_desc_nothing
+		}}
+	}}
 
 	is_shown = {{
 		trigger_if = {{
@@ -193,12 +236,7 @@ def activity(kind):
 	max_province_icons = 1
 
 	is_location_valid = {{
-		trigger_if = {{
-			limit = {{ scope:host = {{ has_variable = kehillah_sitting_stand_in_for }} }}
-			scope:host.var:kehillah_sitting_stand_in_for = {{ save_temporary_scope_as = kehillah_sitting_true_host }}
-			kehillah_sitting_venue_trigger = {{ HOST = scope:kehillah_sitting_true_host }}
-		}}
-		trigger_else = {{ kehillah_sitting_venue_trigger = {{ HOST = scope:host }} }}
+{k['venue']}
 	}}
 
 	ai_will_select_province = {{ value = 10 }}
@@ -227,7 +265,7 @@ def activity(kind):
 
 	allow_zero_guest_invites = yes
 	max_guests = 80
-	max_guest_arrival_delay_time = {{ months = 2 }}
+	max_guest_arrival_delay_time = {{ months = {k['wait']} }}
 
 	guest_invite_rules = {{
 		defaults = {{ 1 = {k['rule']} }}
@@ -251,7 +289,7 @@ def activity(kind):
 			kehillah_sheelah_follows_leader_trigger = {{ LEADER = scope:host }}
 			desc = KEHILLAH_SITTING_GUEST_FOLLOWS
 		}}
-		modifier = {{
+{k['guests']}		modifier = {{
 			scope:minimal_travel_time > 60
 			add = -15
 			desc = KEHILLAH_KALLAH_GUEST_LONG_ROAD
@@ -442,10 +480,31 @@ HOST = '''	trigger = { kehillah_presides_over_sitting_trigger = yes }
 
 # The debate's choices, the same in both debates.
 CHOICES = '''
+	# Nobody is left to win over, and nobody is owed an answer.
+	option = {
+		name = kehillah_sitting.agreed
+		trigger = {
+			NOT = { exists = scope:kehillah_spoken_to }
+			NOT = { exists = scope:kehillah_opponent }
+		}
+		kehillah_sitting_next_effect = yes
+		ai_chance = { base = 50 }
+	}
+
 	# From the sources.
 	option = {
+		trigger = {
+			OR = {
+				exists = scope:kehillah_spoken_to
+				exists = scope:kehillah_opponent
+			}
+		}
 		name = {
-			trigger = { exists = scope:kehillah_mo_source }
+			trigger = { exists = scope:kehillah_mo_source kehillah_motion_is_trigger = { KIND = book } }
+			text = kehillah_sitting.argue.itself
+		}
+		name = {
+			trigger = { exists = scope:kehillah_mo_source NOT = { kehillah_motion_is_trigger = { KIND = book } } }
 			text = kehillah_sitting.argue.book
 		}
 		name = {
@@ -966,6 +1025,7 @@ kehillah_sitting.0123 = {{
 		{MOTION}
 		first_valid = {{
 			triggered_desc = {{ trigger = {{ scope:kehillah_mo_outcome = flag:no_quorum }} desc = kehillah_sitting.0123.desc.no_quorum }}
+			triggered_desc = {{ trigger = {{ scope:kehillah_mo_outcome = flag:failed scope:kehillah_count_for = scope:kehillah_count_against }} desc = kehillah_sitting.0123.desc.tied }}
 			triggered_desc = {{ trigger = {{ scope:kehillah_mo_outcome = flag:failed }} desc = kehillah_sitting.0123.desc.failed }}
 			triggered_desc = {{ trigger = {{ scope:kehillah_hc_outcome ?= flag:kept }} desc = kehillah_sitting.0123.desc.kept }}
 			triggered_desc = {{ trigger = {{ scope:kehillah_hc_outcome ?= flag:divided }} desc = kehillah_sitting.0123.desc.divided }}
@@ -986,11 +1046,19 @@ kehillah_sitting.0123 = {{
 		kehillah_sitting_rule_effect = yes
 	}}
 	option = {{
-		name = kehillah_sitting.0123.a
+		name = {{
+			trigger = {{ kehillah_sitting_ruling_stands_trigger = yes }}
+			text = kehillah_sitting.0123.a
+		}}
+		name = {{
+			trigger = {{ NOT = {{ kehillah_sitting_ruling_stands_trigger = yes }} }}
+			text = kehillah_sitting.0123.b
+		}}
 {ASSENT}		if = {{
 			limit = {{ exists = scope:kehillah_hc_outcome }}
 			kehillah_hc_answers_tt_effect = {{ WHEN = did }}
 		}}
+		kehillah_sitting_change_tt_effect = yes
 		kehillah_sitting_rollcall_tt_effect = yes
 		kehillah_sitting_next_effect = yes
 	}}
@@ -1091,7 +1159,19 @@ kehillah_sitting.0132 = {{
 		# The sitting is over and its scope soon with it: keep what was decided.
 		kehillah_sitting_keep_outcome_effect = yes
 	}}
-	option = {{ name = kehillah_sitting.0132.a }}
+	option = {{
+		name = kehillah_sitting.0132.a
+		# What was changed and who voted how, while the gathering still stands.
+		# What the Sanhedrin asks of a rite comes to its head by letter.
+		if = {{
+			limit = {{ exists = scope:activity }}
+			if = {{
+				limit = {{ scope:activity = {{ has_activity_type = activity_kehillah_synod }} }}
+				kehillah_sitting_change_tt_effect = yes
+			}}
+			kehillah_sitting_rollcall_tt_effect = yes
+		}}
+	}}
 }}
 
 # ---------------------------------------------------------------------
@@ -1235,6 +1315,7 @@ if __name__ == '__main__':
     if '--check' in sys.argv:
         print('stale: ' + ', '.join(stale) if stale else 'up to date')
         sys.exit(1 if stale else 0)
-    for p, t in files().items():
-        (ROOT / p).write_bytes(encode(t))
+    # Only what changed: an open game reloads every file that is written.
+    for p in stale:
+        (ROOT / p).write_bytes(encode(files()[p]))
     print('wrote', len(files()), 'files;', len(stale), 'changed')

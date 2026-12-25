@@ -102,11 +102,23 @@ kehillah_sanhedrin_seat_from_afar_trigger = {
 kehillah_sanhedrin_in_nasi_range_trigger = {
 	trigger_if = {
 		limit = { exists = global_var:kehillah_sanhedrin_seat }
-		location ?= {
-			squared_distance = {
-				target = global_var:kehillah_sanhedrin_seat
-				value <= kehillah_sanhedrin_range_squared
-			}
+		# From his home, not from where he stands: a member who set out for a
+		# session far away lost his seat on the road (live, 2026-12-24).
+		trigger_if = {
+			limit = { exists = domicile OR = { government_has_flag = government_is_kehillah is_landed = no } }
+			domicile.domicile_location = { kehillah_sanhedrin_place_in_range_trigger = yes }
 		}
+		trigger_else_if = {
+			limit = { exists = capital_province }
+			capital_province = { kehillah_sanhedrin_place_in_range_trigger = yes }
+		}
+		trigger_else = { location ?= { kehillah_sanhedrin_place_in_range_trigger = yes } }
+	}
+}
+# Scope: a province.
+kehillah_sanhedrin_place_in_range_trigger = {
+	squared_distance = {
+		target = global_var:kehillah_sanhedrin_seat
+		value <= kehillah_sanhedrin_range_squared
 	}
 }

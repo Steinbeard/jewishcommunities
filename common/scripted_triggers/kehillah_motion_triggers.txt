@@ -46,15 +46,23 @@ kehillah_rite_has_matter_trigger = {
 	}
 }
 # Scope: a rite. The matter in slot N is of this kind and about $SUBJECT$.
+# In layers: an option's tooltip looks at every line of a trigger, also past
+# one that fails, and an empty slot or a subject of another type is an error
+# on every frame.
 kehillah_rite_matter_is_trigger = {
-	has_variable = kehillah_mt_kind_$N$
-	has_variable = kehillah_mt_subject_$N$
-	var:kehillah_mt_kind_$N$ = flag:$KIND$
 	trigger_if = {
-		limit = { var:kehillah_mt_kind_$N$ = flag:book }
-		kehillah_same_work_trigger = { A = var:kehillah_mt_subject_$N$ B = $SUBJECT$ }
+		limit = {
+			has_variable = kehillah_mt_kind_$N$
+			has_variable = kehillah_mt_subject_$N$
+			var:kehillah_mt_kind_$N$ = flag:$KIND$
+		}
+		trigger_if = {
+			limit = { var:kehillah_mt_kind_$N$ = flag:book }
+			kehillah_same_work_trigger = { A = var:kehillah_mt_subject_$N$ B = $SUBJECT$ }
+		}
+		trigger_else = { var:kehillah_mt_subject_$N$ = $SUBJECT$ }
 	}
-	trigger_else = { var:kehillah_mt_subject_$N$ = $SUBJECT$ }
+	trigger_else = { always = no }
 }
 kehillah_rite_has_book_matter_trigger = {
 	OR = {
@@ -369,10 +377,7 @@ kehillah_sitting_carried_trigger = {
 		has_variable = kehillah_votes_for
 		has_variable = kehillah_votes_against
 		trigger_if = {
-			limit = {
-				var:kehillah_mo_kind = flag:belief
-				NOT = { var:kehillah_mo_action ?= flag:core }
-			}
+			limit = { kehillah_sitting_needs_two_thirds_trigger = yes }
 			var:kehillah_votes_for >= {
 				value = var:kehillah_votes_against
 				multiply = 2
@@ -439,4 +444,25 @@ kehillah_sanhedrin_ai_can_host_trigger = {
 	NOT = { exists = involved_activity }
 	is_travelling = no
 	kehillah_sanhedrin_has_question_trigger = yes
+}
+# Any scope, once it has been ruled (kehillah_sitting_rule_effect). A ruling
+# went out: it was put into force here, or sent to every rite for its answer.
+kehillah_sitting_ruling_stands_trigger = {
+	OR = {
+		scope:kehillah_mo_applied ?= yes
+		exists = scope:kehillah_hc_outcome
+	}
+}
+# Scope: the activity. What binds the whole faith takes two thirds. The panel
+# reads it every frame, so nothing here may ask for a variable that isn't set.
+kehillah_sitting_needs_two_thirds_trigger = {
+	has_variable = kehillah_mo_kind
+	trigger_if = {
+		limit = { has_variable = kehillah_mo_kind }
+		var:kehillah_mo_kind = flag:belief
+	}
+	trigger_if = {
+		limit = { has_variable = kehillah_mo_action }
+		NOT = { var:kehillah_mo_action = flag:core }
+	}
 }

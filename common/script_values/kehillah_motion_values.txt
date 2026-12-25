@@ -31,6 +31,9 @@ kehillah_stance_follows = 30
 kehillah_stance_relation = 40
 kehillah_stance_mastered = 20
 kehillah_stance_written_here = 30
+# The accused and the one who brought the question: their side is certain
+# (kehillah_sitting_is_for_trigger), and the number has to say so.
+kehillah_stance_certain = 100
 
 # What he thinks of the question itself.
 kehillah_motion_stance_value = {
@@ -140,7 +143,13 @@ kehillah_motion_stance_value = {
 	}
 }
 
-# His opinion of the one who put it, within thirty either way.
+# What leaders of communities usually think of one another. Live, 1066: from 0
+# to 94, and 60 on the average, so an opinion says something only by how far it
+# is from this. (Counted from nothing, every one of them stood at the limit.)
+kehillah_usual_regard = 50
+
+# How much more, or less, he thinks of the one who put it than of most:
+# thirty either way at the most.
 kehillah_motion_opinion_value = {
 	value = 0
 	# Ordination is given to a man, whoever presides.
@@ -152,6 +161,7 @@ kehillah_motion_opinion_value = {
 		if = {
 			limit = { NOT = { this = scope:kehillah_motion.var:kehillah_mo_subject } }
 			add = "opinion(scope:kehillah_motion.var:kehillah_mo_subject)"
+			subtract = kehillah_usual_regard
 		}
 	}
 	else_if = {
@@ -161,6 +171,7 @@ kehillah_motion_opinion_value = {
 			NOT = { this = scope:kehillah_motion.var:kehillah_mo_by }
 		}
 		add = "opinion(scope:kehillah_motion.var:kehillah_mo_by)"
+		subtract = kehillah_usual_regard
 	}
 	min = -30
 	max = 30
@@ -169,19 +180,42 @@ kehillah_motion_opinion_value = {
 # At a sitting: the whole of it.
 kehillah_synod_score_value = {
 	value = 0
-	add = { value = kehillah_motion_opinion_value desc = KEHILLAH_STANCE_OPINION }
-	add = kehillah_motion_stance_value
+	# The one who presides is For, and that is all there is to say of him.
 	if = {
 		limit = {
 			exists = scope:kehillah_motion
-			scope:kehillah_motion = { has_variable = kehillah_mo_by }
-			kehillah_sheelah_follows_leader_trigger = { LEADER = scope:kehillah_motion.var:kehillah_mo_by }
+			exists = scope:kehillah_motion.activity_host
+			scope:kehillah_motion.activity_host = this
 		}
-		add = { value = kehillah_stance_follows desc = KEHILLAH_STANCE_FOLLOWS }
+		add = { value = kehillah_stance_certain desc = KEHILLAH_STANCE_PRESIDES }
 	}
-	if = {
-		limit = { has_variable = kehillah_mo_moved }
-		add = { value = var:kehillah_mo_moved desc = KEHILLAH_STANCE_DEBATE }
+	else = {
+		if = {
+			limit = { kehillah_motion_opinion_value > 0 }
+			add = { value = kehillah_motion_opinion_value desc = KEHILLAH_STANCE_OPINION_MORE }
+		}
+		else = { add = { value = kehillah_motion_opinion_value desc = KEHILLAH_STANCE_OPINION_LESS } }
+		add = kehillah_motion_stance_value
+		if = {
+			limit = {
+				exists = scope:kehillah_motion
+				scope:kehillah_motion = { has_variable = kehillah_mo_by }
+				kehillah_sheelah_follows_leader_trigger = { LEADER = scope:kehillah_motion.var:kehillah_mo_by }
+			}
+			add = { value = kehillah_stance_follows desc = KEHILLAH_STANCE_FOLLOWS }
+		}
+		if = {
+			limit = { exists = scope:kehillah_motion kehillah_sitting_accused_trigger = yes }
+			subtract = { value = kehillah_stance_certain desc = KEHILLAH_STANCE_ACCUSED }
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_motion kehillah_sitting_bringer_trigger = yes }
+			add = { value = kehillah_stance_certain desc = KEHILLAH_STANCE_BROUGHT }
+		}
+		if = {
+			limit = { has_variable = kehillah_mo_moved }
+			add = { value = var:kehillah_mo_moved desc = KEHILLAH_STANCE_DEBATE }
+		}
 	}
 }
 kehillah_synod_score_against_value = {

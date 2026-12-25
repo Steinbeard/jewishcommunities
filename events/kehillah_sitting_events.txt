@@ -779,10 +779,31 @@ kehillah_sitting.0121 = {
 		kehillah_sitting_count_sides_effect = yes
 	}
 
+	# Nobody is left to win over, and nobody is owed an answer.
+	option = {
+		name = kehillah_sitting.agreed
+		trigger = {
+			NOT = { exists = scope:kehillah_spoken_to }
+			NOT = { exists = scope:kehillah_opponent }
+		}
+		kehillah_sitting_next_effect = yes
+		ai_chance = { base = 50 }
+	}
+
 	# From the sources.
 	option = {
+		trigger = {
+			OR = {
+				exists = scope:kehillah_spoken_to
+				exists = scope:kehillah_opponent
+			}
+		}
 		name = {
-			trigger = { exists = scope:kehillah_mo_source }
+			trigger = { exists = scope:kehillah_mo_source kehillah_motion_is_trigger = { KIND = book } }
+			text = kehillah_sitting.argue.itself
+		}
+		name = {
+			trigger = { exists = scope:kehillah_mo_source NOT = { kehillah_motion_is_trigger = { KIND = book } } }
 			text = kehillah_sitting.argue.book
 		}
 		name = {
@@ -915,10 +936,31 @@ kehillah_sitting.0122 = {
 		ai_chance = { base = 20 modifier = { add = 40 learning > scope:kehillah_opponent.learning } }
 	}
 
+	# Nobody is left to win over, and nobody is owed an answer.
+	option = {
+		name = kehillah_sitting.agreed
+		trigger = {
+			NOT = { exists = scope:kehillah_spoken_to }
+			NOT = { exists = scope:kehillah_opponent }
+		}
+		kehillah_sitting_next_effect = yes
+		ai_chance = { base = 50 }
+	}
+
 	# From the sources.
 	option = {
+		trigger = {
+			OR = {
+				exists = scope:kehillah_spoken_to
+				exists = scope:kehillah_opponent
+			}
+		}
 		name = {
-			trigger = { exists = scope:kehillah_mo_source }
+			trigger = { exists = scope:kehillah_mo_source kehillah_motion_is_trigger = { KIND = book } }
+			text = kehillah_sitting.argue.itself
+		}
+		name = {
+			trigger = { exists = scope:kehillah_mo_source NOT = { kehillah_motion_is_trigger = { KIND = book } } }
 			text = kehillah_sitting.argue.book
 		}
 		name = {
@@ -1031,6 +1073,7 @@ kehillah_sitting.0123 = {
 		}
 		first_valid = {
 			triggered_desc = { trigger = { scope:kehillah_mo_outcome = flag:no_quorum } desc = kehillah_sitting.0123.desc.no_quorum }
+			triggered_desc = { trigger = { scope:kehillah_mo_outcome = flag:failed scope:kehillah_count_for = scope:kehillah_count_against } desc = kehillah_sitting.0123.desc.tied }
 			triggered_desc = { trigger = { scope:kehillah_mo_outcome = flag:failed } desc = kehillah_sitting.0123.desc.failed }
 			triggered_desc = { trigger = { scope:kehillah_hc_outcome ?= flag:kept } desc = kehillah_sitting.0123.desc.kept }
 			triggered_desc = { trigger = { scope:kehillah_hc_outcome ?= flag:divided } desc = kehillah_sitting.0123.desc.divided }
@@ -1052,7 +1095,14 @@ kehillah_sitting.0123 = {
 		kehillah_sitting_rule_effect = yes
 	}
 	option = {
-		name = kehillah_sitting.0123.a
+		name = {
+			trigger = { kehillah_sitting_ruling_stands_trigger = yes }
+			text = kehillah_sitting.0123.a
+		}
+		name = {
+			trigger = { NOT = { kehillah_sitting_ruling_stands_trigger = yes } }
+			text = kehillah_sitting.0123.b
+		}
 		if = {
 			limit = { kehillah_motion_is_trigger = { KIND = ordination } }
 			custom_tooltip = kehillah_rd_voters_assent_tt
@@ -1061,6 +1111,7 @@ kehillah_sitting.0123 = {
 			limit = { exists = scope:kehillah_hc_outcome }
 			kehillah_hc_answers_tt_effect = { WHEN = did }
 		}
+		kehillah_sitting_change_tt_effect = yes
 		kehillah_sitting_rollcall_tt_effect = yes
 		kehillah_sitting_next_effect = yes
 	}
@@ -1197,7 +1248,19 @@ kehillah_sitting.0132 = {
 		# The sitting is over and its scope soon with it: keep what was decided.
 		kehillah_sitting_keep_outcome_effect = yes
 	}
-	option = { name = kehillah_sitting.0132.a }
+	option = {
+		name = kehillah_sitting.0132.a
+		# What was changed and who voted how, while the gathering still stands.
+		# What the Sanhedrin asks of a rite comes to its head by letter.
+		if = {
+			limit = { exists = scope:activity }
+			if = {
+				limit = { scope:activity = { has_activity_type = activity_kehillah_synod } }
+				kehillah_sitting_change_tt_effect = yes
+			}
+			kehillah_sitting_rollcall_tt_effect = yes
+		}
+	}
 }
 
 # ---------------------------------------------------------------------
