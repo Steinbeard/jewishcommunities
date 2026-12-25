@@ -222,6 +222,10 @@ kehillah_cand_board_opinion_value = {
 # Probe kehillah_candidacy_debug.2 logs this value beside the engine's
 # own score (appointment_candidate_score) for a declared candidate, so a
 # drift between the two shows up.
+# 2026-12-25: it had drifted. The seat's leadership style changes the three
+# skill weights, and the leader's kin score more; both were missing here, so
+# the rank shown was wrong in a political or commercial community. The skill
+# weights read scope:title, which the score's own tooltip does not have.
 #
 # EVALUATE ONLY WITH ROOT = THE CANDIDATE, as candidate_score does. Several
 # terms (the board's opinion, the office and friend checks) read root. The
@@ -232,15 +236,27 @@ kehillah_cand_preview_score_value = {
 	value = 0
 	add = {
 		value = learning
-		multiply = 3
+		if = {
+			limit = { exists = scope:title }
+			multiply = kehillah_leadership_learning_weight
+		}
+		else = { multiply = 3 }
 	}
 	add = {
 		value = stewardship
-		multiply = 2
+		if = {
+			limit = { exists = scope:title }
+			multiply = kehillah_leadership_stewardship_weight
+		}
+		else = { multiply = 2 }
 	}
 	add = {
 		value = diplomacy
-		multiply = 0.5
+		if = {
+			limit = { exists = scope:title }
+			multiply = kehillah_leadership_diplomacy_weight
+		}
+		else = { multiply = 0.5 }
 	}
 	if = {
 		limit = {
@@ -256,6 +272,20 @@ kehillah_cand_preview_score_value = {
 			scope:title.var:kehillah_var_endorsed_successor ?= { this = root }
 		}
 		add = kehillah_endorsement_score_value
+	}
+	if = {
+		limit = {
+			exists = scope:title.holder
+			is_child_of = scope:title.holder
+		}
+		add = 15
+	}
+	else_if = {
+		limit = {
+			exists = scope:title.holder
+			is_close_family_of = scope:title.holder
+		}
+		add = 5
 	}
 	if = {
 		limit = { piety_level >= 2 }
