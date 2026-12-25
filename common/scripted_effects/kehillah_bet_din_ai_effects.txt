@@ -182,25 +182,30 @@ kehillah_bet_din_ai_choose_intent_effect = {
 # Bring in the court the leader would have invited himself. Scope: the
 # leader; scope:host = the leader and scope:activity are saved by
 # kehillah_bet_din_ai.0001, so kehillah_bet_din_eligible_judge_trigger and
-# kehillah_bet_din_judge_score_value resolve against him. AI judges and
-# delegates are added outright, so turnout cannot fall below quorum by
-# chance; players are only invited.
+# kehillah_bet_din_judge_score_value resolve against him.
+#
+# 2026-12-25 (docs/spec/2026-12-24-guest-judge-and-av-beit-din.md, section 7):
+# he asks one guest judge, the best candidate from outside his household. An AI
+# is added outright; a player is only invited, and only when he is that judge.
+# One more judge is brought in for a player, who may not answer, and one if the
+# community has no Dayyan fit to sit. The sitting is open to everyone else.
 # ---------------------------------------------------------------------
 kehillah_bet_din_ai_gather_court_effect = {
-	kehillah_save_community_rabbi_effect = yes
-
-	every_courtier = {
+	every_independent_ruler = {
 		limit = {
-			kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
+			kehillah_bet_din_guest_judge_candidate_trigger = { HOST = scope:host }
 			kehillah_shares_rite_trigger = { OTHER = scope:host }
 			kehillah_bet_din_ai_guest_candidate_trigger = yes
 		}
 		add_to_temporary_list = kehillah_bd_ai_judges
 	}
-	every_independent_ruler = {
+	# Players may be court scholars rather than independent rulers.
+	every_player = {
 		limit = {
-			kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
+			NOT = { is_in_list = kehillah_bd_ai_judges }
+			in_diplomatic_range = scope:host
 			kehillah_shares_rite_trigger = { OTHER = scope:host }
+			kehillah_bet_din_guest_judge_candidate_trigger = { HOST = scope:host }
 			kehillah_bet_din_ai_guest_candidate_trigger = yes
 		}
 		add_to_temporary_list = kehillah_bd_ai_judges
@@ -208,36 +213,63 @@ kehillah_bet_din_ai_gather_court_effect = {
 
 	ordered_in_list = {
 		list = kehillah_bd_ai_judges
+		order_by = kehillah_bet_din_judge_score_value
+		max = 1
+		check_range_bounds = no
+		save_scope_as = kehillah_bd_ai_guest_judge
+		add_to_temporary_list = kehillah_bd_ai_asked
+	}
+	if = {
+		limit = { exists = scope:kehillah_bd_ai_guest_judge }
+		scope:activity = { set_variable = { name = kehillah_bet_din_invited_judge value = scope:kehillah_bd_ai_guest_judge } }
+		if = {
+			limit = { scope:kehillah_bd_ai_guest_judge = { is_ai = no } }
+			scope:kehillah_bd_ai_guest_judge = { kehillah_bet_din_ai_invite_player_effect = yes }
+			kehillah_bet_din_ai_add_spare_judge_effect = yes
+		}
+		else = {
+			scope:kehillah_bd_ai_guest_judge = { kehillah_bet_din_ai_add_guest_effect = yes }
+		}
+	}
+	if = {
 		limit = {
-			is_ai = yes
-			NAND = {
-				exists = scope:kehillah_community_rabbi
-				this = scope:kehillah_community_rabbi
+			NOT = {
+				cp:councillor_court_chaplain ?= {
+					kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
+					location = scope:activity.activity_location
+				}
 			}
 		}
-		order_by = kehillah_bet_din_judge_score_value
-		max = kehillah_bet_din_stand_in_forced_judges
-		check_range_bounds = no
-		kehillah_bet_din_ai_add_guest_effect = yes
+		kehillah_bet_din_ai_add_spare_judge_effect = yes
 	}
+}
 
-	# Players may be court scholars rather than independent rulers.
-	every_player = {
+# Scope: the leader. The next best AI judge not yet asked: a fellow leader,
+# or one of his own scholars. Needs the list kehillah_bd_ai_judges.
+kehillah_bet_din_ai_add_spare_judge_effect = {
+	every_courtier = {
 		limit = {
 			NOT = { is_in_list = kehillah_bd_ai_judges }
-			in_diplomatic_range = scope:host
-			kehillah_shares_rite_trigger = { OTHER = scope:host }
 			kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
+			kehillah_shares_rite_trigger = { OTHER = scope:host }
+			NOT = { has_council_position = councillor_court_chaplain }
 			kehillah_bet_din_ai_guest_candidate_trigger = yes
 		}
 		add_to_temporary_list = kehillah_bd_ai_judges
 	}
-	every_in_list = {
+	ordered_in_list = {
 		list = kehillah_bd_ai_judges
-		limit = { is_ai = no }
-		kehillah_bet_din_ai_invite_player_effect = yes
+		limit = {
+			is_ai = yes
+			kehillah_bet_din_ai_guest_candidate_trigger = yes
+			NOT = { is_in_list = kehillah_bd_ai_asked }
+		}
+		order_by = kehillah_bet_din_judge_score_value
+		max = 1
+		check_range_bounds = no
+		add_to_temporary_list = kehillah_bd_ai_asked
+		kehillah_bet_din_ai_add_guest_effect = yes
 	}
-
 }
 
 # Scope: an AI guest; needs scope:activity.
@@ -273,8 +305,7 @@ kehillah_bet_din_ai_open_waiting_docket_effect = {
 	kehillah_bet_din_open_docket_effect = yes
 	if = {
 		limit = { exists = scope:activity.var:kehillah_bet_din_judge3 }
-		kehillah_bet_din_draw_fresh_case_effect = yes
-		kehillah_bet_din_rows_open_case_effect = yes # 2026-11-25, the benches lean
+		trigger_event = { id = kehillah_bet_din_benches.0012 days = 1 }
 		debug_log = "KEHILLAH_BD_AI DOCKET opened with a full bench"
 	}
 	else = {

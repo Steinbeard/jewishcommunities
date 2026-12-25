@@ -44,7 +44,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (122)
+## Single definitions (128)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -69,6 +69,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/customizable_localization/kehillah_contract_tier_override.txt` | `common/customizable_localization/00_task_contract_custom_loc.txt` | `GetTaskContractTierName` | - |
 | `common/customizable_localization/kehillah_council_title_override.txt` | `common/customizable_localization/00_divinity_custom_loc.txt` | `GetActualBishopTitle`, `GetActualBishopTitlePossessive` | - |
 | `common/customizable_localization/kehillah_imprison_decline_override.txt` | `common/customizable_localization/00_interactions_custom_loc.txt` | `ImprisonCharacterDeclineSummary` | - |
+| `common/customizable_localization/kehillah_kosher_food_custom_loc.txt` | `common/customizable_localization/00_food_custom_loc.txt` | `RegionalEdibleAnimal`, `RegionalEdibleMeat`, `GetExpensiveMeal`, `GetExpensiveMealAlt` | `kehillah_build_kosher_overrides.py` |
 | `common/decisions/dlc_decisions/pam/zz_kehillah_tenet_stance_override.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_permit_tenet_decision`, `pam_prohibit_tenet_decision` | - |
 | `common/decisions/dlc_decisions/tgp/zz_kehillah_treasury_withdrawal_override.txt` | `common/decisions/dlc_decisions/tgp/tgp_china_decisions.txt` | `extract_gold_from_treasury` | - |
 | `common/decisions/kehillah_convert_to_local_culture_override.txt` | `common/decisions/10_culture_conversion_decisions.txt` | `convert_to_local_culture_decision` | - |
@@ -113,9 +114,10 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/activities/hunt_activity/kehillah_kosher_hunt_events.txt` | `events/activities/hunt_activity/hunt_events.txt` | `hunt.4004` | `kehillah_build_kosher_overrides.py` |
 | `events/activities/tour_activity/kehillah_kosher_tour_events.txt` | `events/activities/tour_activity/tour_phase_cultural_festival.txt` | `cultural_festival.2020` | `kehillah_build_kosher_overrides.py` |
 | `events/activities/tour_activity/kehillah_kosher_tour_events.txt` | `events/activities/tour_activity/tour_phase_host_a_dinner.txt` | `host_dinner_events.3020` | `kehillah_build_kosher_overrides.py` |
-| `events/dlc/bp3/kehillah_kosher_bp3_journey_events.txt` | `events/dlc/bp3/bp3_journey_events.txt` | `bp3_journey.1400` | `kehillah_build_kosher_overrides.py` |
+| `events/dlc/bp3/kehillah_kosher_bp3_journey_events.txt` | `events/dlc/bp3/bp3_journey_events.txt` | `bp3_journey.1400`, `bp3_journey.2100` | `kehillah_build_kosher_overrides.py` |
 | `events/dlc/ep3/kehillah_kosher_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.5020` | `kehillah_build_kosher_overrides.py` |
 | `events/kehillah_scholar_vanilla_override.txt` | `events/dlc/pam/pam_generic_events.txt` | `pam_generic_events.0001` | - |
+| `events/trait_specific_events/kehillah_dream_events.txt` | `events/trait_specific_events/trait_specific_ongoing_events.txt` | `trait_specific_ongoing.2010` | `kehillah_build_kosher_overrides.py` |
 | `gfx/portraits/portrait_animations/00_kehillah.modifierpack` | `gfx/portraits/portrait_animations/animations.modifierpack` | `council_chancellor` | - |
 | `history/characters/kehillah_samaritan_priesthood.txt` | `history/characters/bavlim.txt` | `samaritan_priesthood_akabon_viii`, `samaritan_priesthood_simeon_i`, `samaritan_priesthood_4`, `samaritan_priesthood_eleazar_x` | - |
 | `history/faiths/kehillah_baalei_hamiqra_faith_history.txt` | `history/faiths/00_abrahimic.txt` | `rabbinic_faith`, `karaism`, `haymanot`, `malabarism`, `samaritan`, `kabarism` | `kehillah_faith_revision_build.py` |
@@ -129,7 +131,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (146)
+## Localization keys (147)
 
 English text of vanilla's that this mod replaces.
 
@@ -151,6 +153,7 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/kehillah_debtor_roll_l_english.yml` | `localization/english/gui/domicile_window_l_english.yml` | `DOMICILE_WINDOW_BOOKMARK_DEBTORS_AGE` | - |
 | `localization/english/replace/kehillah_domicile_name_l_english.yml` | `localization/english/dlc/ep3/ep3_laamps_l_english.yml` | `domicile_name` | - |
 | `localization/english/replace/kehillah_domicile_parameter_overrides_l_english.yml` | `localization/english/domiciles/domicile_buildings_l_english.yml` | `domicile_building_parameter_camp_infection_chance_buff_4`, `domicile_building_parameter_camp_infection_chance_buff_2` | - |
+| `localization/english/replace/kehillah_fireside_l_english.yml` | `localization/english/passive_rite_learning_travel_l_english.yml` | `rite_travel_events.1000.desc` | - |
 | `localization/english/replace/kehillah_herald_l_english.yml` | `localization/english/traits_l_english.yml` | `trait_gaon` | - |
 | `localization/english/replace/kehillah_jewish_council_names_l_english.yml` | `localization/english/council_l_english.yml` | `councillor_court_chaplain_judaism_religion_county`, `councillor_court_chaplain_judaism_religion_county_possessive`, `councillor_court_chaplain_judaism_religion_duchy`, `councillor_court_chaplain_judaism_religion_duchy_possessive`, `councillor_court_chaplain_judaism_religion_kingdom`, `councillor_court_chaplain_judaism_religion_kingdom_possessive`, `councillor_court_chaplain_judaism_religion_empire`, `councillor_court_chaplain_judaism_religion_empire_possessive` | - |
 | `localization/english/replace/kehillah_learning_schemes_l_english.yml` | `localization/english/modifiers/modifiers_l_english.yml` | `MOD_MAX_POLITICAL_SCHEMES_ADD` | - |

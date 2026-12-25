@@ -200,17 +200,20 @@ def generate():
     half = "{ value = var:kehillah_din_rows_voices multiply = 0.5 }"
     this = ["OR = {"] + [f"\tAND = {{ var:kehillah_din_panel_winner = {p} var:{voices}_{p} > {half} }}" for p in (1, 2, 3)] + ["}"]
     other = ["OR = {"] + [f"\tvar:{voices}_{p} > {half}" for p in (1, 2, 3)] + ["}"]
-    one, more = [f"var:{voices} = 1"], [f"var:{voices} > 1"]
+    one, two, more = [f"var:{voices} = 1"], [f"var:{voices} = 2"], [f"var:{voices} > 1"]
     B = "kehillah_din_verdict_benches"
     count = "[ROOT.Char.Custom('KehillahDinVerdictGuests')]"
     L[B + "_one_this"] = "\\n\\nThe one guest on the benches favored this ruling."
     L[B + "_one_other"] = "\\n\\nThe one guest on the benches favored another ruling."
+    L[B + "_both_this"] = "\\n\\nBoth guests on the benches favored this ruling."
+    L[B + "_both_other"] = "\\n\\nBoth guests on the benches favored another ruling."
     L[B + "_this"] = f"\\n\\nMost of the {count} guests favored this ruling."
     L[B + "_other"] = f"\\n\\nMost of the {count} guests favored another ruling."
     L[B + "_divided"] = f"\\n\\nThe {count} guests were divided."
     cl += custom("KehillahDinVerdictBenches",
-                 [(guard + one + this, B + "_one_this"), (guard + one, B + "_one_other"), (guard + more + this, B + "_this"),
-                  (guard + more + other, B + "_other"), (guard + more, B + "_divided")],
+                 [(guard + one + this, B + "_one_this"), (guard + one, B + "_one_other"),
+                  (guard + two + this, B + "_both_this"), (guard + more + this, B + "_this"),
+                  (guard + two + other, B + "_both_other"), (guard + more + other, B + "_other"), (guard + more, B + "_divided")],
                  note="What the guests on the benches thought.")
     cl += custom("KehillahDinVerdictGuests",
                  [([f"var:{voices} ?= {i}"], f"kehillah_din_verdict_number_{i}") for i in range(2, 2 + len(NUMBERS))],

@@ -15,6 +15,10 @@
 #   - A convener who is not qualified sits "by his kavod and learning"
 #     (kehillah_bet_din_benches.0003) and argues at a penalty
 #     (kehillah_bet_din_lay_judge_penalty).
+#   - 2026-12-25 (docs/spec/2026-12-24-guest-judge-and-av-beit-din.md): the
+#     Dayyan has the second seat and an invited guest judge the third. A
+#     convener who is not qualified leaves the title of Av Beit Din to his
+#     Dayyan (kehillah_bet_din_presiding) and still argues the first seat.
 #   - Co-judges must be QUALIFIED (kehillah_bet_din_qualified_judge_trigger
 #     below), by rite. The community's own rabbi is seated first.
 #   - Too few qualified? Learned laymen are seated at the same penalty: the
@@ -62,6 +66,16 @@ kehillah_bet_din_eligible_judge_trigger = {
 	kehillah_bet_din_qualified_judge_trigger = yes
 }
 
+# Scope: a candidate. HOST: the convener. May be asked to be the guest judge (2026-12-25): a qualified judge from
+# outside the host's own household.
+kehillah_bet_din_guest_judge_candidate_trigger = {
+	kehillah_bet_din_eligible_judge_trigger = { HOST = $HOST$ }
+	NOT = { is_courtier_of = $HOST$ }
+	is_adult = yes
+	is_imprisoned = no
+	is_healthy = yes
+}
+
 # Scope: a character. Could be seated as a lay judge when qualified judges
 # are wanting. The same Learning bar the host's own household has always had
 # to clear to be invited at all.
@@ -94,8 +108,16 @@ kehillah_bet_din_household_available_trigger = {
 }
 
 # Scope: an attendee. Not already on the bench. scope:activity, scope:host.
+# 2026-12-25: nor still on the road. The game counts a guest as attending
+# from the day he accepts, so a late one used to be given a seat. Don't ask
+# is_travelling: it stays true for most guests who have arrived, until they
+# are home again.
 kehillah_bet_din_unseated_trigger = {
 	NOT = { this = scope:host }
+	trigger_if = {
+		limit = { exists = involved_activity }
+		NOT = { has_activity_state = travel }
+	}
 	NAND = {
 		exists = scope:activity.var:kehillah_bet_din_judge2
 		this = scope:activity.var:kehillah_bet_din_judge2
@@ -170,11 +192,32 @@ kehillah_bet_din_complaint_cherem_grounds_trigger = {
 	kehillah_cherem_has_grounds_trigger = yes
 }
 
-# Scope: a player following the docket. The case he was asked about is still
-# before the court (the benches have not yet been counted).
+# Scope: the sitting. The case being heard has a third ruling: all but the
+# first and the third.
+kehillah_din_case_third_ruling_trigger = {
+	NOR = {
+		var:kehillah_din_case = 1
+		var:kehillah_din_case = 3
+	}
+}
+
+# Scope: a player following the docket. He may still say how he would rule:
+# the case he was asked about is before the court, or the court has ruled on
+# it and he hasn't been told (an AI host rules the same day, before a player
+# can answer; kehillah_bet_din_rows_ruling). Once the next case is drawn he
+# is too late.
 kehillah_bet_din_rows_window_open_trigger = {
-	exists = involved_activity
-	has_variable = kehillah_bet_din_rows_case
-	involved_activity = { has_variable = kehillah_din_rows_open }
-	involved_activity.var:kehillah_din_rows_open = var:kehillah_bet_din_rows_case
+	trigger_if = {
+		limit = {
+			exists = involved_activity
+			has_variable = kehillah_bet_din_rows_case
+			involved_activity ?= { has_variable = kehillah_din_case }
+		}
+		involved_activity.var:kehillah_din_case = var:kehillah_bet_din_rows_case
+		OR = {
+			has_variable = kehillah_bet_din_rows_ruling
+			involved_activity = { has_variable = kehillah_din_rows_open }
+		}
+	}
+	trigger_else = { always = no }
 }

@@ -1,6 +1,8 @@
 ﻿# 2026-11-26: Targeted invitations replace open attendance and the old
 # guest categories described in the historical notes below. The panel
 # is still selected from arrivals. Synod delegates retain their own rule.
+# 2026-12-25: attendance is open again, and the host picks a guest judge
+# (docs/spec/2026-12-24-guest-judge-and-av-beit-din.md).
 # =====================================================================
 # Kehillah Bet Din Conference -- travelled-to gathering activity.
 #
@@ -318,6 +320,12 @@ activity_kehillah_bet_din_conference = {
 	# 2026-11-15: hand a stand-in's Sitting to the community leader. Runs
 	# at creation (docs/spec/2026-11-15-ai-hosted-sittings-via-stand-in.md).
 	on_start = {
+		# Who was asked to judge. The seating, the alert and the opening event read this and not the slot, which an AI
+		# sitting does not have (2026-12-25).
+		if = {
+			limit = { exists = special_guest:kehillah_bet_din_guest_judge }
+			set_variable = { name = kehillah_bet_din_invited_judge value = special_guest:kehillah_bet_din_guest_judge }
+		}
 		# 2026-12-19 (pass 18): the community's own wait until the next Sitting.
 		scope:host = {
 			if = {
@@ -372,7 +380,9 @@ activity_kehillah_bet_din_conference = {
 	# txt) is what decides, from whoever actually attends, which two
 	# become the real co-judges.
 	# 2026-11-26: send named invitations; the panel is still selected on arrival.
-	open_invite = no
+	# 2026-12-25 (Daniel): open again. Only the guest judge is asked to come; anyone else who may attend finds the
+	# sitting on the map. docs/spec/2026-12-24-guest-judge-and-av-beit-din.md, section 4.
+	open_invite = yes
 
 	# FIXED 2026-10-15 (20-year soak): the same four rules were listed under
 	# both rules and defaults. Vanilla (_activity_type.info): defaults "will
@@ -458,6 +468,28 @@ activity_kehillah_bet_din_conference = {
 	# is a docket of named judges plus a few onlookers, per the note below,
 	# not an open assembly -- while leaving room for the people now being
 	# asked.
+	# The guest judge (2026-12-25), the third seat, picked by hand in the planner. Optional: without one, or if he
+	# does not come, kehillah_bet_din_seat_panel_effect fills the seat. It must not define select_character, or the
+	# game fills the slot by itself and the player cannot change it.
+	special_guests = {
+		kehillah_bet_din_guest_judge = {
+			is_required = no
+
+			# A stand-in's sitting names its guest judge by script (kehillah_bet_din_ai_gather_court_effect).
+			is_shown = {
+				NOT = { has_variable = kehillah_bet_din_stand_in_for }
+			}
+
+			can_pick = {
+				kehillah_bet_din_guest_judge_candidate_trigger = { HOST = scope:host }
+			}
+
+			ai_will_do = {
+				value = kehillah_bet_din_judge_score_value
+			}
+		}
+	}
+
 	max_guests = 30
 
 	###################
@@ -618,8 +650,8 @@ activity_kehillah_bet_din_conference = {
 					# open."
 					if = {
 						limit = { exists = scope:activity.var:kehillah_bet_din_judge3 }
-						kehillah_bet_din_draw_fresh_case_effect = yes
-						kehillah_bet_din_rows_open_case_effect = yes # 2026-11-25, the benches lean
+						# 2026-12-25: a day after the court is seated, or its window opens behind the case.
+						trigger_event = { id = kehillah_bet_din_benches.0012 days = 1 }
 					}
 
 				}
@@ -851,6 +883,18 @@ activity_kehillah_bet_din_conference = {
 			add = -30
 			desc = KEHILLAH_BET_DIN_GUEST_WOULD_BE_LATE
 		}
+		# 2026-12-25: the guest judge is honored to be asked. Other visitors come on their own account, a few at a time.
+		modifier = {
+			scope:kehillah_bet_din_guest_judge ?= this
+			add = kehillah_bet_din_guest_judge_join_bonus
+			desc = KEHILLAH_BET_DIN_GUEST_ASKED_TO_JUDGE
+		}
+		modifier = {
+			NOT = { scope:kehillah_bet_din_guest_judge ?= this }
+			NOT = { is_courtier_of = scope:host }
+			add = kehillah_bet_din_visitor_join_penalty
+			desc = KEHILLAH_BET_DIN_GUEST_NOT_ASKED
+		}
 	}
 
 	# LOWERED 2026-09-15 at user request ("increase the likelihood of AI
@@ -933,7 +977,8 @@ activity_kehillah_bet_din_conference = {
 			kehillah_bet_din_follow_docket_intent
 			kehillah_bet_din_study_intent
 			kehillah_bet_din_make_friends_intent
-			kehillah_bet_din_complaint_intent
+			# kehillah_bet_din_complaint_intent is out until it is a real case (Daniel, 2026-12-24). Its effects stay, so
+			# that a complaint laid in an older save is still ruled on.
 		}
 	}
 
@@ -943,6 +988,13 @@ activity_kehillah_bet_din_conference = {
 	# so a qualified guest is told how seats are given.
 	guest_description = {
 		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:activity.var:kehillah_bet_din_invited_judge
+					this = scope:activity.var:kehillah_bet_din_invited_judge
+				}
+				desc = activity_kehillah_bet_din_conference_guest_desc_invited
+			}
 			triggered_desc = {
 				trigger = { kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host } }
 				desc = activity_kehillah_bet_din_conference_guest_desc_judge

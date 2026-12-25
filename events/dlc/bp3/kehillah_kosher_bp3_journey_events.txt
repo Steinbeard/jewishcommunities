@@ -356,8 +356,8 @@ bp3_journey.1400 = {
 		name = bp3_journey.1400.kehillah_kosher
 
 		trigger = {
-			is_jewish_character_trigger = yes
-			scope:local_character = { is_jewish_character_trigger = no }
+			kehillah_keeps_kashrut_trigger = yes
+			scope:local_character = { kehillah_keeps_kashrut_trigger = no }
 		}
 
 		flavor = bp3_journey.1400.kehillah_kosher.flavor
@@ -389,6 +389,424 @@ bp3_journey.1400 = {
 				destroy_artifact = scope:newly_created_artifact
 			}
 		}
+		if = { # Cleanup
+			limit = {
+				root = {
+					is_ai = yes
+				}
+				scope:local_character = {
+					is_courtier = no
+					has_character_flag = silently_disappear_me
+				}
+			}
+			scope:local_character = {
+				silent_disappearance_effect = yes
+			}
+		}
+	}
+}
+
+# Vanilla: events/dlc/bp3/bp3_journey_events.txt
+bp3_journey.2100 = {
+	id_override_priority = 10 # Jewish Communities: outrank vanilla (0)
+	type = activity_event
+	content_source = dlc_015
+	title = bp3_journey.2100.t
+	desc = bp3_journey.2100.desc
+	theme = journey_activity
+	
+	override_background = { reference = market }
+	
+	left_portrait = {
+		character = scope:host
+		animation = drink
+	}
+	
+	right_portrait = {
+		character = scope:local_character
+		animation = debating
+	}
+	
+	cooldown = { years = 9 }
+
+	trigger = {
+
+	}
+
+	immediate = {
+		scope:activity.activity_location = { save_scope_as = location }
+		if = {
+			limit = {
+				is_valid_to_hire_court_position_type = camp_cook_camp_officer
+				any_pool_character = {
+					province = scope:location
+					culture = scope:location.culture
+					aptitude = {
+						court_position = camp_cook_camp_officer
+						value >= 4
+					}
+					is_available_healthy_ai_adult = yes
+					#food_taster_validity_trigger = { EMPLOYER = root }
+				}
+			}
+			random_pool_character = {
+				province = scope:location
+				limit = {
+					culture = scope:location.culture
+					aptitude = {
+						court_position = camp_cook_camp_officer
+						value >= 4
+					}
+					is_available_healthy_ai_adult = yes
+					#food_taster_validity_trigger = { EMPLOYER = root }
+				}
+				save_scope_as = local_character
+			}
+			if = {
+				limit = {
+					any_court_position_holder = {
+						type = camp_cook_camp_officer
+					}
+				}
+				random_court_position_holder = {
+					type = camp_cook_camp_officer
+					save_scope_as = current_holder
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				is_valid_to_hire_court_position_type = camp_cook_camp_officer
+			}
+			create_character = {
+				template = camp_cook_camp_officer_template
+				location = scope:location
+				culture = scope:location.culture
+				faith = scope:location.faith
+				rite = scope:location.rite
+				save_scope_as = local_character
+			}
+			scope:local_character = {
+				add_character_flag = {
+					flag = silently_disappear_me
+					years = 1
+				}
+			}
+			if = {
+				limit = {
+					any_court_position_holder = {
+						type = camp_cook_camp_officer
+					}
+				}
+				random_court_position_holder = {
+					type = camp_cook_camp_officer
+					save_scope_as = current_holder
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				any_pool_character = {
+					province = scope:location
+					culture = scope:location.culture
+					aptitude = {
+						court_position = food_taster_court_position
+						value >= 4
+					}
+					is_available_healthy_ai_adult = yes
+					food_taster_validity_trigger = { EMPLOYER = root }
+				}
+			}
+			random_pool_character = {
+				province = scope:location
+				limit = {
+					culture = scope:location.culture
+					aptitude = {
+						court_position = food_taster_court_position
+						value >= 4
+					}
+					is_available_healthy_ai_adult = yes
+					food_taster_validity_trigger = { EMPLOYER = root }
+				}
+				save_scope_as = local_character
+			}
+			if = {
+				limit = {
+					any_court_position_holder = {
+						type = food_taster_court_position
+					}
+				}
+				random_court_position_holder = {
+					type = food_taster_court_position
+					save_scope_as = current_holder
+				}
+			}
+		}
+		else = {
+			create_character = {
+				template = food_taster_court_position_template
+				location = scope:location
+				culture = scope:location.culture
+				faith = scope:location.faith
+				rite = scope:location.rite
+				save_scope_as = local_character
+			}
+			scope:local_character = {
+				add_character_flag = {
+					flag = silently_disappear_me
+					years = 1
+				}
+			}
+			if = {
+				limit = {
+					any_court_position_holder = {
+						type = food_taster_court_position
+					}
+				}
+				random_court_position_holder = {
+					type = food_taster_court_position
+					save_scope_as = current_holder
+				}
+			}
+		}
+		hidden_effect = {
+			scope:local_character = {
+				set_favorite_treat_effect = yes
+				change_current_weight = 150
+			}
+		}
+	}
+	
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			is_valid_to_hire_court_position_type = food_taster_court_position
+			NOT = { employs_court_position = food_taster_court_position }
+		}
+		modifier = {
+			add = 1
+			is_valid_to_hire_court_position_type = camp_cook_camp_officer
+			NOT = { employs_court_position = camp_cook_camp_officer }
+		}
+		modifier = {
+			add = 1
+			scope:activity = {
+				has_variable = stewardship_skill_focus
+			}
+		}
+		modifier = {
+			add = 1
+			has_trait = gluttonous
+		}
+		modifier = {
+			add = 1
+			has_trait = comfort_eater
+		}
+	}
+
+	option = { 
+		name = bp3_journey.2100.knowledge_hoarding
+		trigger = {
+			has_activity_intent = journey_knowledge_hoarding_intent
+		}
+		
+		journey_knowledge_hoarding_skill_effect = { VALUE = 10 }
+		
+		food_poison_chance_effect = yes
+		
+		stress_and_fulfillment_impact = {
+			base = miniscule_stress_impact_gain
+			gluttonous = minor_stress_impact_loss
+			comfort_eater = minor_stress_impact_loss
+			temperate = minor_stress_impact_gain
+			inappetetic = minor_stress_impact_gain
+		}
+
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = temperate
+					has_trait = inappetetic
+				}
+			}
+		}
+	}
+
+	option = {
+		name = bp3_journey.2100.curiosity
+		trigger = {
+			has_activity_intent = journey_curiosity_intent
+			culture != scope:local_character.culture
+		}
+		
+		add_prestige = miniscule_prestige_gain
+		
+		food_poison_chance_effect = yes
+		
+		culture = {
+			change_cultural_acceptance = {
+				target = scope:local_character.culture
+				value = 4
+				desc = cultural_acceptance_gain_event
+			}
+		}
+		
+		stress_and_fulfillment_impact = {
+			gluttonous = minor_stress_impact_loss
+			comfort_eater = minor_stress_impact_loss
+			temperate = minor_stress_impact_gain
+			inappetetic = minor_stress_impact_gain
+		}
+
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = inappetetic
+					has_trait = temperate
+				}
+			}
+		}
+	}
+
+	option = {
+		name = bp3_journey.2100.curiosity_2
+		trigger = {
+			has_activity_intent = journey_curiosity_intent
+			OR = {
+				is_valid_to_hire_court_position_type = camp_cook_camp_officer
+				is_valid_to_hire_court_position_type = food_taster_court_position
+			}
+		}
+
+		hire_for_court_position_journey_laamp_replacement_effect = {
+			CHARACTER = scope:local_character
+			COURT_POSITION = food_taster
+			LAAMP_POSITION = camp_cook
+			CURRENT_HOLDER = scope:current_holder
+		}
+		
+		stress_and_fulfillment_impact = {
+			callous = medium_stress_impact_gain
+			sadistic = medium_stress_impact_gain
+			arrogant = minor_stress_impact_gain
+		}
+
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = callous
+					has_trait = sadistic
+					has_trait = arrogant
+				}
+			}
+		}
+	}
+
+	option = {
+		name = bp3_journey.2100.a
+		
+		add_character_modifier = {
+			modifier = good_soup_modifier
+			years = 2
+		}
+
+		stress_and_fulfillment_impact = {
+			base = minor_stress_impact_loss
+			inappetetic = minor_stress_impact_gain
+		}
+
+		ai_chance = {
+			base = 1
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = inappetetic
+					stress <= 10
+				}
+			}
+		}
+	}
+
+	option = { 
+		name = bp3_journey.2100.b
+		
+		trigger = {
+			OR = {
+				is_valid_to_hire_court_position_type = camp_cook_camp_officer
+				is_valid_to_hire_court_position_type = food_taster_court_position
+			}
+			NOT = { has_activity_intent = journey_curiosity_intent }
+		}
+		
+		hire_for_court_position_journey_laamp_replacement_effect = {
+			CHARACTER = scope:local_character
+			COURT_POSITION = food_taster
+			LAAMP_POSITION = camp_cook
+			CURRENT_HOLDER = scope:current_holder
+		}
+
+		stress_and_fulfillment_impact = {
+			paranoid = minor_stress_impact_gain
+			arrogant = minor_stress_impact_gain
+		}
+
+		ai_chance = {
+			base = 1
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = paranoid
+					has_trait = arrogant
+				}
+			}
+		}
+	}
+
+	option = {
+		name = bp3_journey.2100.c
+		
+		journey_knowledge_hoarding_skill_effect = { VALUE = 2 }
+
+		ai_chance = {
+			base = 1
+		}
+	}
+
+	#Jewish Communities: refuse food or wine that is not kosher
+	option = {
+		name = bp3_journey.2100.kehillah_kosher
+
+		trigger = {
+			kehillah_keeps_kashrut_trigger = yes
+			scope:local_character = { kehillah_keeps_kashrut_trigger = no }
+		}
+
+		flavor = bp3_journey.2100.kehillah_kosher.flavor
+
+		add_piety = miniscule_piety_gain
+
+		stress_and_fulfillment_impact = {
+			zealous = minor_stress_impact_loss
+			cynical = miniscule_stress_impact_gain
+			gluttonous = miniscule_stress_impact_gain
+		}
+
+		ai_chance = {
+			base = 150
+			ai_value_modifier = {
+				ai_zeal = 1
+			}
+		}
+	}
+	
+	after = {
 		if = { # Cleanup
 			limit = {
 				root = {

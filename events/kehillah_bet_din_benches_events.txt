@@ -3,7 +3,9 @@
 #   0001  retired 2026-12-22: a Parnas presiding is told so in 0003
 #   0002  no court of three could be seated
 #   0003  the court is seated (players: the host, judges and the benches)
-#   0010  the benches lean (follow the docket)
+#   0010  a guest following the docket decides how he would rule
+#   0011  the court has ruled: his experience (hidden, a toast)
+#   0012  the first case is called (hidden, to the convener)
 #   0020  study in the host's library (hidden) / 0021 what you read
 #   0030  bring a complaint: against whom / 0031 for what
 #   0035  a defendant hears the court's ruling (letter)
@@ -29,11 +31,22 @@ kehillah_bet_din_benches.0003 = {
 	type = character_event
 	title = kehillah_bet_din_benches.0003.t
 	desc = {
-		# The reader's own place.
+		# The reader's own place, and who presides.
 		first_valid = {
 			triggered_desc = {
-				trigger = { this = involved_activity.activity_host }
+				trigger = {
+					this = scope:kbd_bench_host
+					this = scope:kbd_bench_av
+				}
 				desc = kehillah_bet_din_benches.0003.desc.host
+			}
+			triggered_desc = {
+				trigger = { this = scope:kbd_bench_host }
+				desc = kehillah_bet_din_benches.0003.desc.host_beside
+			}
+			triggered_desc = {
+				trigger = { this = scope:kbd_bench_av }
+				desc = kehillah_bet_din_benches.0003.desc.presiding
 			}
 			triggered_desc = {
 				trigger = {
@@ -41,6 +54,14 @@ kehillah_bet_din_benches.0003 = {
 					has_variable = kehillah_bet_din_lay_seat
 				}
 				desc = kehillah_bet_din_benches.0003.desc.seated_lay
+			}
+			triggered_desc = {
+				trigger = {
+					NOT = { kehillah_bet_din_on_the_benches_trigger = yes }
+					exists = scope:kbd_guest_judge
+					this = scope:kbd_guest_judge
+				}
+				desc = kehillah_bet_din_benches.0003.desc.seated_invited
 			}
 			triggered_desc = {
 				trigger = { NOT = { kehillah_bet_din_on_the_benches_trigger = yes } }
@@ -56,24 +77,66 @@ kehillah_bet_din_benches.0003 = {
 		# (KehillahBetDinJudgeIntro); a seated guest is not named to himself.
 		first_valid = {
 			triggered_desc = {
-				trigger = { this = involved_activity.activity_host }
+				trigger = {
+					this = scope:kbd_bench_host
+					this = scope:kbd_bench_av
+				}
 				desc = kehillah_bet_din_benches.0003.desc.judges
 			}
+			# His Dayyan presides and was named above.
 			triggered_desc = {
-				trigger = { this = scope:kbd_bench_j2 }
-				desc = kehillah_bet_din_benches.0003.desc.court_with_j3
+				trigger = { this = scope:kbd_bench_host }
+				desc = kehillah_bet_din_benches.0003.desc.judge_third
 			}
 			triggered_desc = {
-				trigger = { this = scope:kbd_bench_j3 }
-				desc = kehillah_bet_din_benches.0003.desc.court_with_j2
+				trigger = { this = scope:kbd_bench_av }
+				desc = kehillah_bet_din_benches.0003.desc.court_beside
+			}
+			triggered_desc = {
+				trigger = { this = scope:kbd_bench_o1 }
+				desc = kehillah_bet_din_benches.0003.desc.court_with_o2
+			}
+			triggered_desc = {
+				trigger = { this = scope:kbd_bench_o2 }
+				desc = kehillah_bet_din_benches.0003.desc.court_with_o1
 			}
 			desc = kehillah_bet_din_benches.0003.desc.court
+		}
+		# 2026-12-25: what became of the guest judge the host asked.
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					this = scope:kbd_bench_host
+					exists = scope:kbd_guest_judge
+					scope:kbd_guest_judge = scope:kbd_bench_j3
+				}
+				desc = kehillah_bet_din_benches.0003.desc.guest_came
+			}
+			triggered_desc = {
+				trigger = {
+					this = scope:kbd_bench_host
+					exists = scope:kbd_guest_judge
+					scope:kbd_guest_judge = { is_alive = no }
+				}
+				desc = kehillah_bet_din_benches.0003.desc.guest_died
+			}
+			triggered_desc = {
+				trigger = {
+					this = scope:kbd_bench_host
+					exists = scope:kbd_guest_judge
+					OR = {
+						involved_activity = { NOT = { any_attending_character = { this = scope:kbd_guest_judge } } }
+						scope:kbd_guest_judge = { exists = involved_activity has_activity_state = travel }
+					}
+				}
+				desc = kehillah_bet_din_benches.0003.desc.guest_absent
+			}
 		}
 		# A host who is not qualified to judge.
 		first_valid = {
 			triggered_desc = {
 				trigger = {
-					this = involved_activity.activity_host
+					this = scope:kbd_bench_host
 					has_variable = kehillah_bet_din_lay_seat
 					is_rabbinic_authority_jewish_trigger = yes
 				}
@@ -81,7 +144,7 @@ kehillah_bet_din_benches.0003 = {
 			}
 			triggered_desc = {
 				trigger = {
-					this = involved_activity.activity_host
+					this = scope:kbd_bench_host
 					has_variable = kehillah_bet_din_lay_seat
 				}
 				desc = kehillah_bet_din_benches.0003.desc.host_unqualified
@@ -89,18 +152,35 @@ kehillah_bet_din_benches.0003 = {
 		}
 	}
 	theme = faith
+	# The Av Beit Din on the left; the activity window keeps the host in the middle.
 	left_portrait = { character = scope:kbd_bench_av animation = personality_honorable }
-	right_portrait = { character = scope:kbd_bench_j2 animation = thinking }
-	lower_right_portrait = { character = scope:kbd_bench_j3 animation = thinking }
+	right_portrait = { character = scope:kbd_bench_o1 animation = thinking }
+	lower_right_portrait = { character = scope:kbd_bench_o2 animation = thinking }
 	trigger = {
 		exists = involved_activity
+		exists = involved_activity.var:kehillah_bet_din_judge2
 		exists = involved_activity.var:kehillah_bet_din_judge3
 	}
 	immediate = {
 		involved_activity = {
-			activity_host = { save_scope_as = kbd_bench_av }
+			activity_host = { save_scope_as = kbd_bench_host }
 			var:kehillah_bet_din_judge2 = { save_scope_as = kbd_bench_j2 }
 			var:kehillah_bet_din_judge3 = { save_scope_as = kbd_bench_j3 }
+			var:kehillah_bet_din_invited_judge ?= { save_scope_as = kbd_guest_judge }
+			# Whoever presides, and the two beside him. Only the Dayyan, in the second seat, presides instead of the host.
+			if = {
+				limit = {
+					has_variable = kehillah_bet_din_presiding
+					var:kehillah_bet_din_presiding = scope:kbd_bench_j2
+				}
+				scope:kbd_bench_j2 = { save_scope_as = kbd_bench_av }
+				scope:kbd_bench_host = { save_scope_as = kbd_bench_o1 }
+			}
+			else = {
+				scope:kbd_bench_host = { save_scope_as = kbd_bench_av }
+				scope:kbd_bench_j2 = { save_scope_as = kbd_bench_o1 }
+			}
+			scope:kbd_bench_j3 = { save_scope_as = kbd_bench_o2 }
 		}
 	}
 	option = {
@@ -116,8 +196,8 @@ kehillah_bet_din_benches.0003 = {
 }
 
 # ---------------------------------------------------------------------
-# The benches lean. Fired to a player following the docket when a case is
-# drawn. Position names come from the generated panel loc.
+# Follow the docket. Fired to a player on the benches when a case is
+# drawn: how would he rule? Position names come from the generated panel loc.
 # ---------------------------------------------------------------------
 kehillah_bet_din_benches.0010 = {
 	type = character_event
@@ -130,16 +210,189 @@ kehillah_bet_din_benches.0010 = {
 			}
 			desc = kehillah_bet_din_benches.0010.desc.late
 		}
+		# 2026-12-25: the case as the judges read it.
+		triggered_desc = {
+			trigger = { kehillah_bet_din_rows_window_open_trigger = yes }
+			desc = { first_valid = {
+			# cases (generated by scripts/kehillah_generate_docket_followers.py)
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 1 } desc = kehillah_bet_din.0001.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 2 } desc = kehillah_bet_din.0011.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 3 } desc = kehillah_bet_din.0021.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 4 } desc = kehillah_bet_din.0031.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 5 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_b ?= { has_court_position = sofer_kehillah_position } } desc = kehillah_bet_din.0041.desc_1 } desc = kehillah_bet_din.0041.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 6 } desc = kehillah_bet_din.0051.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 7 } desc = kehillah_bet_din.0061.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 8 } desc = kehillah_bet_din.0071.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 9 } desc = kehillah_bet_din.0081.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 10 } desc = kehillah_bet_din.0101.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 11 } desc = kehillah_bet_din.0111.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 12 } desc = kehillah_bet_din.0121.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 13 } desc = { first_valid = { triggered_desc = { trigger = { exists = scope:kbd_beadle } desc = kehillah_bet_din.0131.desc_1 } desc = kehillah_bet_din.0131.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 14 } desc = { first_valid = { triggered_desc = { trigger = { exists = scope:kbd_son } desc = kehillah_bet_din.0141.desc_1 } desc = kehillah_bet_din.0141.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 15 } desc = kehillah_bet_din.0151.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 16 } desc = kehillah_bet_din.0161.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 17 } desc = kehillah_bet_din.0171.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 18 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_b = { kehillah_din_cast_has_mother_trigger = yes } } desc = kehillah_bet_din.0181.desc_1 } desc = kehillah_bet_din.0181.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 19 } desc = kehillah_bet_din.0191.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 20 } desc = kehillah_bet_din.0201.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 21 } desc = kehillah_bet_din.0211.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 22 } desc = kehillah_bet_din.0221.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 23 } desc = kehillah_bet_din.0231.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 24 } desc = kehillah_bet_din.0241.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 25 } desc = kehillah_bet_din.0251.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 26 } desc = kehillah_bet_din.0261.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 27 } desc = kehillah_bet_din.0271.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 28 } desc = kehillah_bet_din.0281.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 29 } desc = kehillah_bet_din.0291.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 30 } desc = kehillah_bet_din.0301.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 31 } desc = kehillah_bet_din.0311.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 32 } desc = kehillah_bet_din.0321.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 33 } desc = kehillah_bet_din.0331.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 34 } desc = kehillah_bet_din.0341.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 35 } desc = kehillah_bet_din.0351.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 36 } desc = kehillah_bet_din.0361.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 37 } desc = kehillah_bet_din.0371.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 38 } desc = kehillah_bet_din.0381.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 39 } desc = kehillah_bet_din.0391.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 40 } desc = kehillah_bet_din.0401.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 41 } desc = kehillah_bet_din.0411.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 42 } desc = kehillah_bet_din.0421.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 43 } desc = kehillah_bet_din.0431.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 44 } desc = { first_valid = { triggered_desc = { trigger = { exists = scope:kbd_rabbi } desc = kehillah_bet_din.0441.desc_1 } desc = kehillah_bet_din.0441.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 45 } desc = kehillah_bet_din.0451.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 46 } desc = kehillah_bet_din.0461.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 47 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_a = { has_court_position = kehillah_office_synagogue_gabbai_position } scope:kbd_litigant_b = { has_court_position = kehillah_office_shammash_position } } desc = kehillah_bet_din.0471.desc_1 } triggered_desc = { trigger = { scope:kbd_litigant_a = { has_court_position = kehillah_office_synagogue_gabbai_position } } desc = kehillah_bet_din.0471.desc_2 } triggered_desc = { trigger = { scope:kbd_litigant_b = { has_court_position = kehillah_office_shammash_position } } desc = kehillah_bet_din.0471.desc_3 } desc = kehillah_bet_din.0471.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 48 } desc = kehillah_bet_din.0481.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 49 } desc = kehillah_bet_din.0491.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 50 } desc = kehillah_bet_din.0501.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 51 } desc = kehillah_bet_din.0511.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 52 } desc = kehillah_bet_din.0521.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 53 } desc = kehillah_bet_din.0531.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 54 } desc = kehillah_bet_din.0541.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 55 } desc = kehillah_bet_din.0551.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 56 } desc = kehillah_bet_din.0561.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 57 } desc = kehillah_bet_din.0571.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 58 } desc = kehillah_bet_din.0581.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 59 } desc = kehillah_bet_din.0591.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 60 } desc = kehillah_bet_din.0601.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 61 } desc = kehillah_bet_din.0611.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 62 } desc = kehillah_bet_din.0621.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 63 } desc = kehillah_bet_din.0631.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 64 } desc = kehillah_bet_din.0641.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 65 } desc = kehillah_bet_din.0651.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 66 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_a = { has_court_position = kehillah_business_winery_position } } desc = kehillah_bet_din.0661.desc_1 } desc = kehillah_bet_din.0661.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 67 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_a ?= { has_court_position = kehillah_office_chazzan_position } scope:kbd_litigant_b ?= { has_court_position = kehillah_office_synagogue_gabbai_position } } desc = kehillah_bet_din.0671.desc_1 } triggered_desc = { trigger = { scope:kbd_litigant_a ?= { has_court_position = kehillah_office_chazzan_position } } desc = kehillah_bet_din.0671.desc_2 } triggered_desc = { trigger = { scope:kbd_litigant_b ?= { has_court_position = kehillah_office_synagogue_gabbai_position } } desc = kehillah_bet_din.0671.desc_3 } desc = kehillah_bet_din.0671.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 68 } desc = kehillah_bet_din.0681.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 69 } desc = kehillah_bet_din.0691.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 70 } desc = kehillah_bet_din.0701.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 71 } desc = kehillah_bet_din.0711.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 72 } desc = kehillah_bet_din.0721.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 73 } desc = kehillah_bet_din.0731.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 74 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_b = { has_court_position = kehillah_office_synagogue_gabbai_position } } desc = kehillah_bet_din.0741.desc_1 } desc = kehillah_bet_din.0741.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 75 } desc = kehillah_bet_din.0751.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 76 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_b ?= { has_court_position = kehillah_office_synagogue_gabbai_position } } desc = kehillah_bet_din.0761.desc_1 } desc = kehillah_bet_din.0761.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 77 } desc = kehillah_bet_din.0771.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 78 } desc = kehillah_bet_din.0781.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 79 } desc = kehillah_bet_din.0791.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 80 } desc = kehillah_bet_din.0801.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 81 } desc = kehillah_bet_din.0811.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 82 } desc = kehillah_bet_din.0821.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 83 } desc = kehillah_bet_din.0831.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 84 } desc = kehillah_bet_din.0841.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 85 } desc = kehillah_bet_din.0851.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 86 } desc = kehillah_bet_din.0861.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 87 } desc = kehillah_bet_din.0871.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 88 } desc = kehillah_bet_din.0881.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 89 } desc = kehillah_bet_din.0891.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 90 } desc = kehillah_bet_din.0901.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 91 } desc = kehillah_bet_din.0911.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 92 } desc = kehillah_bet_din.0921.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 93 } desc = kehillah_bet_din.0931.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 94 } desc = kehillah_bet_din.0941.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 95 } desc = kehillah_bet_din.0951.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 96 } desc = kehillah_bet_din.0961.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 97 } desc = kehillah_bet_din.0971.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 98 } desc = kehillah_bet_din.0981.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 99 } desc = kehillah_bet_din.0991.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 100 } desc = kehillah_bet_din.01001.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 101 } desc = kehillah_bet_din.01011.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 102 } desc = kehillah_bet_din.01021.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 103 } desc = kehillah_bet_din.01031.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 104 } desc = kehillah_bet_din.01041.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 105 } desc = kehillah_bet_din.01051.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 106 } desc = kehillah_bet_din.01061.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 107 } desc = kehillah_bet_din.01071.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 108 } desc = kehillah_bet_din.01081.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 109 } desc = kehillah_bet_din.01091.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 110 } desc = kehillah_bet_din.01101.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 111 } desc = kehillah_bet_din.01111.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 112 } desc = kehillah_bet_din.01121.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 113 } desc = kehillah_bet_din.01131.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 114 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_b = { is_sibling_of = scope:kbd_bride } } desc = kehillah_bet_din.01141.desc_1 } triggered_desc = { trigger = { scope:kbd_litigant_b = { is_uncle_or_aunt_of = scope:kbd_bride } } desc = kehillah_bet_din.01141.desc_2 } desc = kehillah_bet_din.01141.desc } } }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 115 } desc = kehillah_bet_din.01151.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 116 } desc = kehillah_bet_din.01161.desc }
+			triggered_desc = { trigger = { involved_activity.var:kehillah_din_case = 117 } desc = { first_valid = { triggered_desc = { trigger = { scope:kbd_litigant_a ?= { is_cousin_of = scope:kbd_bride } scope:kbd_bride ?= { mother ?= { is_alive = no } } } desc = kehillah_bet_din.01171.desc_1 } triggered_desc = { trigger = { scope:kbd_litigant_a ?= { is_cousin_of = scope:kbd_bride } } desc = kehillah_bet_din.01171.desc_2 } triggered_desc = { trigger = { scope:kbd_bride ?= { mother ?= { is_alive = no } } } desc = kehillah_bet_din.01171.desc_3 } desc = kehillah_bet_din.01171.desc } } }
+			# end
+			} }
+		}
+		triggered_desc = {
+			trigger = { kehillah_bet_din_rows_window_open_trigger = yes }
+			desc = kehillah_bet_din_benches.0010.desc.ask
+		}
 	}
 	theme = learning
 	left_portrait = { character = root animation = thinking }
 	right_portrait = {
-		character = scope:kbd_bench_av
-		animation = personality_honorable
-		trigger = { exists = scope:kbd_bench_av }
+		character = scope:kbd_litigant_a
+		animation = worry
+		trigger = { exists = scope:kbd_litigant_a }
 	}
+	lower_right_portrait = {
+		character = scope:kbd_litigant_b
+		animation = disapproval
+		trigger = { exists = scope:kbd_litigant_b }
+	}
+	trigger = { exists = involved_activity }
 	immediate = {
-		involved_activity ?= { activity_host = { save_scope_as = kbd_bench_av } }
+		involved_activity.var:kehillah_bet_din_litigant_a ?= { save_scope_as = kbd_litigant_a }
+		involved_activity.var:kehillah_bet_din_litigant_b ?= { save_scope_as = kbd_litigant_b }
+		# The option texts are Custom() texts, which lose the saved scopes: they
+		# read the parties from the reader, as the judges' do.
+		if = {
+			limit = { exists = scope:kbd_litigant_a }
+			set_variable = { name = kehillah_court_cast_a value = scope:kbd_litigant_a days = 60 }
+		}
+		if = {
+			limit = { exists = scope:kbd_litigant_b }
+			set_variable = { name = kehillah_court_cast_b value = scope:kbd_litigant_b days = 60 }
+		}
+		if = {
+			limit = { exists = involved_activity.var:kehillah_din_cast_partner }
+			set_variable = { name = kehillah_din_cast_partner value = involved_activity.var:kehillah_din_cast_partner days = 60 }
+		}
+		# cast (generated by scripts/kehillah_generate_docket_followers.py)
+		involved_activity.var:kehillah_din_cast_beadle ?= { save_scope_as = kbd_beadle }
+		involved_activity.var:kehillah_din_cast_boy ?= { save_scope_as = kbd_boy }
+		involved_activity.var:kehillah_din_cast_bride ?= { save_scope_as = kbd_bride }
+		involved_activity.var:kehillah_din_cast_brother ?= { save_scope_as = kbd_brother }
+		involved_activity.var:kehillah_din_cast_captive ?= { save_scope_as = kbd_captive }
+		involved_activity.var:kehillah_din_cast_carter ?= { save_scope_as = kbd_carter }
+		involved_activity.var:kehillah_din_cast_child ?= { save_scope_as = kbd_child }
+		involved_activity.var:kehillah_din_cast_father ?= { save_scope_as = kbd_father }
+		involved_activity.var:kehillah_din_cast_girl ?= { save_scope_as = kbd_girl }
+		involved_activity.var:kehillah_din_cast_girl1 ?= { save_scope_as = kbd_girl1 }
+		involved_activity.var:kehillah_din_cast_girl2 ?= { save_scope_as = kbd_girl2 }
+		involved_activity.var:kehillah_din_cast_husband ?= { save_scope_as = kbd_husband }
+		involved_activity.var:kehillah_din_cast_levi ?= { save_scope_as = kbd_levi }
+		involved_activity.var:kehillah_din_cast_lord ?= { save_scope_as = kbd_lord }
+		involved_activity.var:kehillah_din_cast_newwife ?= { save_scope_as = kbd_newwife }
+		involved_activity.var:kehillah_din_cast_othertown ?= { save_scope_as = kbd_othertown }
+		involved_activity.var:kehillah_din_cast_partner ?= { save_scope_as = kbd_partner }
+		involved_activity.var:kehillah_din_cast_rabbi ?= { save_scope_as = kbd_rabbi }
+		involved_activity.var:kehillah_din_cast_reader ?= { save_scope_as = kbd_reader }
+		involved_activity.var:kehillah_din_cast_son ?= { save_scope_as = kbd_son }
+		involved_activity.var:kehillah_din_cast_witness ?= { save_scope_as = kbd_witness }
+		# end
 	}
 
 	option = {
@@ -156,14 +409,19 @@ kehillah_bet_din_benches.0010 = {
 		name = kehillah_bet_din_benches.0010.c
 		trigger = {
 			kehillah_bet_din_rows_window_open_trigger = yes
-			involved_activity.var:kehillah_din_case > 3
+			involved_activity = { kehillah_din_case_third_ruling_trigger = yes }
 		}
 		kehillah_bet_din_rows_player_lean_effect = { POSITION = 3 }
 	}
 	option = {
 		name = kehillah_bet_din_benches.0010.d
 		trigger = { kehillah_bet_din_rows_window_open_trigger = yes }
-		kehillah_bet_din_rows_xp_effect = yes
+		hidden_effect = {
+			set_variable = { name = kehillah_bet_din_rows_choice value = 0 days = 120 }
+			kehillah_bet_din_rows_answer_after_ruling_effect = { POSITION = 0 }
+		}
+		custom_tooltip = kehillah_bet_din_rows_when_ruled_tt
+		show_as_tooltip = { kehillah_bet_din_rows_xp_effect = yes }
 	}
 	option = {
 		name = kehillah_bet_din_benches.0010.e
@@ -171,6 +429,68 @@ kehillah_bet_din_benches.0010 = {
 	}
 	after = {
 		if = { limit = { has_variable = kehillah_bet_din_rows_case } remove_variable = kehillah_bet_din_rows_case }
+	}
+}
+
+# The convener calls the first case, the day after the court is seated
+# (kehillah_bet_din_open_docket_effect's callers).
+kehillah_bet_din_benches.0012 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		exists = scope:activity
+		involved_activity ?= scope:activity
+		exists = scope:activity.var:kehillah_bet_din_judge3
+	}
+	immediate = {
+		kehillah_bet_din_draw_fresh_case_effect = yes
+		kehillah_bet_din_rows_open_case_effect = yes
+	}
+}
+
+# The court has ruled on a case a player was following
+# (kehillah_bet_din_rows_pay_effect): his experience, in a toast.
+kehillah_bet_din_benches.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_variable = kehillah_bet_din_rows_agreed }
+			send_interface_toast = {
+				type = event_toast_text_and_effect_good
+				title = kehillah_bet_din_rows_agreed_t
+				desc = kehillah_bet_din_rows_agreed_desc
+				left_icon = root
+				kehillah_bet_din_rows_xp_agreed_effect = yes
+			}
+			remove_variable = kehillah_bet_din_rows_agreed
+		}
+		else_if = {
+			limit = {
+				has_variable = kehillah_bet_din_rows_choice
+				var:kehillah_bet_din_rows_choice > 0
+			}
+			send_interface_toast = {
+				type = event_toast_text_and_effect_neutral
+				title = kehillah_bet_din_rows_otherwise_t
+				desc = kehillah_bet_din_rows_otherwise_desc
+				left_icon = root
+				kehillah_bet_din_rows_xp_effect = yes
+			}
+		}
+		else = {
+			send_interface_toast = {
+				type = event_toast_text_and_effect_neutral
+				title = kehillah_bet_din_rows_quiet_t
+				desc = kehillah_bet_din_rows_quiet_desc
+				left_icon = root
+				kehillah_bet_din_rows_xp_effect = yes
+			}
+		}
+		if = {
+			limit = { has_variable = kehillah_bet_din_rows_choice }
+			remove_variable = kehillah_bet_din_rows_choice
+		}
 	}
 }
 
