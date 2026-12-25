@@ -8,6 +8,9 @@
 # the three pillar tasks (Trade at the Fairs, Seek Protection, Teach the
 # Community) raise their pillar through MOMENTS -- a small, named event
 # that adds a baseline term for ten years (section 2.1 of the spec).
+# 2026-12-24: that is left of them only for Cultivate Goodwill (the key is
+# Seek Protection), whose moments lower Danger instead of raising Stability.
+# The task for Stability is the Rosh ha-Shmirah's, Carry Out the Rulings.
 # =====================================================================
 
 # --- Skill scales the original council values file lacks (0..1, capped at
@@ -52,10 +55,13 @@ kehillah_council_moment_chance_learning_value = {
 	round = yes
 }
 # A moment is minor or moderate; moderate more often with skill (2.5% per
-# point, at most 50%). The sizes are baseline terms (for scale: a Hekdesh
-# tier is +50 to +60, a leadership style +60).
+# point, at most 50%). A size is a fifth as much in Danger
+# (kehillah_council_moment_danger_share): 3 and 5 points.
 kehillah_council_moment_minor = 15
 kehillah_council_moment_moderate = 25
+kehillah_council_moment_danger_share = 0.2
+kehillah_council_moment_minor_danger_value = { value = kehillah_council_moment_minor multiply = kehillah_council_moment_danger_share }
+kehillah_council_moment_moderate_danger_value = { value = kehillah_council_moment_moderate multiply = kehillah_council_moment_danger_share }
 kehillah_council_moment_years = 10
 kehillah_council_moment_cap = 3
 kehillah_council_moment_moderate_chance_diplomacy_value = { value = diplomacy multiply = 2.5 max = 50 round = yes }
@@ -81,9 +87,8 @@ kehillah_council_moments_stability_count_value = {
 	}
 }
 
-# Scope: a Kehillah leader. The baseline terms: the sum of the running
-# moments (each variable holds its size). Added to the three
-# kehillah_<pillar>_baseline_value in kehillah_script_values.txt.
+# Scope: a Kehillah leader. The sum of the running moments (each variable
+# holds its size).
 kehillah_bd_council_moments_prosperity_value = {
 	value = 0
 	primary_title ?= {
@@ -93,16 +98,19 @@ kehillah_bd_council_moments_prosperity_value = {
 		if = { limit = { has_variable = kehillah_moment_prosperity_officials } add = var:kehillah_moment_prosperity_officials }
 	}
 }
-kehillah_bd_council_moments_stability_value = {
+# Danger, a row of its own (kehillah_danger_value). The variables keep the
+# name they had when these moments raised Stability, so that saves count.
+kehillah_danger_goodwill_value = {
 	value = 0
 	primary_title ?= {
-		if = { limit = { has_variable = kehillah_moment_stability_bishop } add = var:kehillah_moment_stability_bishop }
-		if = { limit = { has_variable = kehillah_moment_stability_council } add = var:kehillah_moment_stability_council }
-		if = { limit = { has_variable = kehillah_moment_stability_steward } add = var:kehillah_moment_stability_steward }
-		if = { limit = { has_variable = kehillah_moment_stability_neighbours } add = var:kehillah_moment_stability_neighbours }
+		if = { limit = { has_variable = kehillah_moment_stability_bishop } subtract = var:kehillah_moment_stability_bishop }
+		if = { limit = { has_variable = kehillah_moment_stability_council } subtract = var:kehillah_moment_stability_council }
+		if = { limit = { has_variable = kehillah_moment_stability_steward } subtract = var:kehillah_moment_stability_steward }
+		if = { limit = { has_variable = kehillah_moment_stability_neighbours } subtract = var:kehillah_moment_stability_neighbours }
 	}
+	multiply = kehillah_council_moment_danger_share
+	round = yes
 }
-
 # =====================================================================
 # SHTADLAN
 # =====================================================================
@@ -145,6 +153,40 @@ kehillah_charter_petition_display_value = {
 	round = yes
 }
 
+# Foreign Affairs (vanilla's task, 2026-12-24): the lords he deals with bring
+# larger work. Off the weight of a one-star offer, which is 30 against 50 for two stars
+# and 60 for three (kehillah_ct_draw_rung_effect): up to 20 at Diplomacy 20.
+# Our own standing still sets the largest work we are offered.
+kehillah_ct_larger_offers_max = 20
+# Scope: a Kehillah leader.
+kehillah_ct_larger_offers_value = {
+	value = 0
+	every_councillor = {
+		limit = { has_council_position = councillor_chancellor is_performing_council_task = task_foreign_affairs }
+		add = {
+			value = kehillah_council_diplomacy_scale
+			multiply = kehillah_ct_larger_offers_max
+		}
+	}
+}
+# Tooltip display, in the Shtadlan's scope: how many points likelier an offer
+# is to be worth two stars, where one and two are what we can have.
+kehillah_ct_larger_offers_display_value = {
+	value = 100
+	multiply = {
+		value = 50
+		divide = {
+			value = 80
+			subtract = {
+				value = kehillah_council_diplomacy_scale
+				multiply = kehillah_ct_larger_offers_max
+			}
+		}
+	}
+	subtract = 62.5
+	round = yes
+}
+
 # =====================================================================
 # GABBAI
 # =====================================================================
@@ -168,6 +210,26 @@ kehillah_tzedakah_task_active_value = {
 			value = 1
 		}
 	}
+}
+# 2026-12-24: the families cover more of each collection, up to 20 points of
+# it at Stewardship 20 (kehillah_collection_share_value).
+kehillah_tzedakah_collection_max = 0.2
+kehillah_tzedakah_collection_value = {
+	value = 0
+	every_councillor = {
+		limit = { has_council_position = councillor_steward is_performing_council_task = task_kehillah_manage_tzedakah }
+		add = {
+			value = kehillah_council_stewardship_scale
+			multiply = kehillah_tzedakah_collection_max
+		}
+	}
+}
+# Tooltip display, in the Gabbai's scope (percent).
+kehillah_tzedakah_collection_display_value = {
+	value = kehillah_council_stewardship_scale
+	multiply = kehillah_tzedakah_collection_max
+	multiply = 100
+	round = yes
 }
 # Giving side: the Piety of a gift, when Affluence is Modest or better.
 kehillah_tzedakah_gift_mult_value = {
@@ -268,11 +330,43 @@ kehillah_council_watch_danger_display_value = {
 	round = yes
 }
 
-# Farm the Lord's Revenues (round 5, 2026-11-25: dynamic). Scope: a
+# Carry Out the Rulings (2026-12-24). Scope: a Kehillah leader.
+# Stability, by Martial: up to 30 at 20 (a filled seat is worth 21).
+kehillah_council_rulings_stability_max = 30
+kehillah_council_rulings_stability_value = {
+	value = 0
+	every_councillor = {
+		limit = { has_council_position = councillor_marshal is_performing_council_task = task_kehillah_carry_out_rulings }
+		add = kehillah_council_rulings_stability_display_value
+	}
+}
+# Off a losing party's weight of refusing, up to 10 at Martial 20 (a Bet Din
+# Chamber takes off 8, the base is 10): kehillah_court_level_refuse_value.
+kehillah_council_rulings_refuse_max = 10
+kehillah_council_rulings_refuse_value = {
+	value = 0
+	every_councillor = {
+		limit = { has_council_position = councillor_marshal is_performing_council_task = task_kehillah_carry_out_rulings }
+		subtract = {
+			value = kehillah_council_martial_scale
+			multiply = kehillah_council_rulings_refuse_max
+		}
+	}
+	round = yes
+}
+# What this officer would bring, on the task or not. Scope: the Rosh ha-Shmirah.
+kehillah_council_rulings_stability_display_value = {
+	value = kehillah_council_martial_scale
+	multiply = kehillah_council_rulings_stability_max
+	round = yes
+}
+
+# Collecting a lord's taxes: a contract now (kehillah_ct_offer_taxes_effect);
+# until 2026-12-24 also a council task, Farm the Lord's Revenues. Scope: a
 # Kehillah leader unless noted.
 #
 # The town's mood: the host county's popular opinion of its lord (vanilla
-# popular_opinion, which the farm itself lowers by 10 through
+# popular_opinion, which the collecting itself lowers by 10 through
 # kehillah_farmed_revenues_county_modifier). 0 content (30 or more),
 # 1 grumbling (0 to 29), 2 angry (-30 to -1), 3 furious (below -30).
 kehillah_farm_town_mood_value = {
@@ -298,60 +392,6 @@ kehillah_farm_town_mood_value = {
 		}
 	}
 }
-# Monthly gold: 12% of the county lord's monthly income x the Martial
-# scale x the town's mood (x1.2 content, x1 grumbling, x0.8 angry, x0.6
-# furious: an angry town hides its goods), between 0.2 and 5.
-kehillah_farm_revenues_gold_value = {
-	value = 0
-	domicile ?= {
-		domicile_location ?= {
-			county ?= {
-				holder ?= {
-					add = monthly_character_income
-					multiply = 0.12
-				}
-			}
-		}
-	}
-	cp:councillor_marshal ?= {
-		multiply = kehillah_council_martial_scale
-	}
-	multiply = {
-		value = kehillah_farm_town_mood_value
-		multiply = -0.2
-		add = 1.2
-	}
-	min = 0.2
-	max = 5
-}
-# Tooltip display, in the Rosh ha-Shmirah's scope: the gold this officer
-# would bring in, assigned or not.
-kehillah_farm_revenues_gold_display_value = {
-	value = 0
-	employer ?= {
-		domicile ?= {
-			domicile_location ?= {
-				county ?= {
-					holder ?= {
-						add = monthly_character_income
-						multiply = 0.12
-					}
-				}
-			}
-		}
-	}
-	multiply = kehillah_council_martial_scale
-	multiply = {
-		value = employer.kehillah_farm_town_mood_value
-		multiply = -0.2
-		add = 1.2
-	}
-	min = 0.2
-	max = 5
-	multiply = 10
-	round = yes
-	divide = 10
-}
 # The danger term while it runs: the community is the face of the lord's
 # exactions, and the angrier the town, the more it shows. 4 + 4 per step of
 # mood: +4 content, +8 grumbling, +12 angry, +16 furious.
@@ -359,14 +399,7 @@ kehillah_tax_farming_danger_base = 4
 kehillah_tax_farming_danger_per_mood = 4
 kehillah_danger_tax_farming_value = {
 	value = 0
-	# 2026-11-29 live sweep: cp:councillor_marshal logged an unset-scope error
-	# (178x in 1.8 years, even with ?= and is_ruler). Iterating the councillors
-	# never returns an unset scope; at most one holds the seat.
-	every_councillor = {
-		limit = { has_council_position = councillor_marshal is_performing_council_task = task_kehillah_farm_revenues }
-		value = 1
-	}
-	# 2026-12-24: the same while a contract has us collect the overlord's taxes.
+	# While a contract has us collect the overlord's taxes.
 	if = {
 		limit = { primary_title ?= { has_variable = kehillah_ct_collecting } }
 		value = 1
@@ -377,31 +410,11 @@ kehillah_danger_tax_farming_value = {
 		add = kehillah_tax_farming_danger_base
 	}
 }
-# Tooltip display, in the Rosh ha-Shmirah's scope.
-kehillah_tax_farming_danger_display_value = {
-	value = employer.kehillah_farm_town_mood_value
-	multiply = kehillah_tax_farming_danger_per_mood
-	add = kehillah_tax_farming_danger_base
-}
-
-# Grievances. Each January the farm rolls: 15% + 10 per step of mood, less
-# up to 10 for a firm collector (Martial). Each grievance is a title
-# variable kehillah_farm_grievance_<kind> for five years, +5 danger; at
-# most one of each kind.
+# Grievances. Each is a title variable kehillah_farm_grievance_<kind> for
+# five years, +5 danger; at most one of each kind. The tax contract's choices
+# make them (kehillah_ct_town_angered_effect).
 kehillah_farm_grievance_danger = 5
 kehillah_farm_grievance_years = 5
-# Scope: the Rosh ha-Shmirah.
-kehillah_farm_grievance_chance_value = {
-	value = employer.kehillah_farm_town_mood_value
-	multiply = 10
-	add = 15
-	subtract = {
-		value = kehillah_council_martial_scale
-		multiply = 10
-	}
-	min = 5
-	round = yes
-}
 # The danger terms, one per kind so the breakdown can name it.
 kehillah_danger_farm_grievance_collector_value = {
 	value = 0
@@ -488,30 +501,43 @@ kehillah_pledge_chest_collect_display_value = {
 	round = yes
 }
 
+# Keep Our Counsel (2026-12-24): a lord hears that we served his rival 45
+# times in 100 (kehillah_ct_crossed_chance), and up to 30 fewer while the
+# Ne'eman sees to it (Intrigue 20). Scope: a Kehillah leader.
+kehillah_keep_counsel_max = 30
+kehillah_ct_crossed_chance_value = {
+	value = kehillah_ct_crossed_chance
+	every_councillor = {
+		limit = { has_council_position = councillor_spymaster is_performing_council_task = task_kehillah_keep_counsel }
+		subtract = kehillah_keep_counsel_display_value
+	}
+	min = 0
+}
+# What this officer takes off it, on the task or not. Scope: the Ne'eman.
+kehillah_keep_counsel_display_value = {
+	value = kehillah_council_intrigue_scale
+	multiply = kehillah_keep_counsel_max
+	round = yes
+}
+
 # =====================================================================
 # DAYYAN
 # =====================================================================
-# Learn in Chavruta. Scope: a Kehillah leader.
-kehillah_chavruta_task_active_value = {
+# Seek Out Sefarim (task_kehillah_learn_chavruta). Scope: a Kehillah leader.
+# A bookseller's yearly chance of coming (kehillah_bm_visit_chance_value: 10,
+# more for a trading town, at most 40): up to 15 more at Learning 20.
+kehillah_seek_sefarim_visit_max = 15
+kehillah_seek_sefarim_visit_value = {
 	value = 0
-	# The link logs an error where the seat is empty, even behind ?=.
-	if = {
-		limit = { any_councillor = { has_council_position = councillor_court_chaplain is_performing_council_task = task_kehillah_learn_chavruta } }
-		value = 1
+	every_councillor = {
+		limit = { has_council_position = councillor_court_chaplain is_performing_council_task = task_kehillah_learn_chavruta }
+		add = kehillah_seek_sefarim_visit_display_value
 	}
 }
-# Writing a sefer, Examining the Miqra: + Learning / 2 of the Dayyan, at
-# most +12. Scope: the scheme owner (the leader).
-kehillah_chavruta_scheme_bonus_value = {
-	value = 0
-	if = {
-		limit = { any_councillor = { has_council_position = councillor_court_chaplain is_performing_council_task = task_kehillah_learn_chavruta } }
-		cp:councillor_court_chaplain = {
-			value = learning
-			divide = 2
-		}
-	}
-	max = 12
+# Tooltip display, in the Dayyan's scope (points).
+kehillah_seek_sefarim_visit_display_value = {
+	value = kehillah_council_learning_scale
+	multiply = kehillah_seek_sefarim_visit_max
 	round = yes
 }
 # Sefarim prices (purchase and repair): 1 - 0.3 x the Dayyan's Learning
@@ -544,15 +570,9 @@ kehillah_sefer_price_minor_value = {
 	round = yes
 }
 # Tooltip display, in the Dayyan's scope (percent off).
-kehillah_chavruta_price_display_value = {
+kehillah_seek_sefarim_price_display_value = {
 	value = kehillah_council_learning_scale
 	multiply = 30
-	round = yes
-}
-kehillah_chavruta_scheme_display_value = {
-	value = learning
-	divide = 2
-	max = 12
 	round = yes
 }
 

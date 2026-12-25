@@ -1,4 +1,6 @@
-**Status:** PROPOSAL 2026-12-24, nothing built. Daniel asked for a review of the perks, the leadership styles and the council
+**Status:** AGREED AND BUILT 2026-12-24 on the branch `feature/styles-council-perks`, **not played yet**. **Read
+[section 7](#7-as-built-2026-12-24) first:** it says what was built, and it replaces section 2 and parts of sections 3 and 4.
+Sections 1 to 6 are the proposal as first written. Daniel asked for a review of the perks, the leadership styles and the council
 tasks against the last month's changes. Section 1 lists faults found by reading the code (not seen in game). Sections 2 to 4 are
 recommendations for Daniel to accept, change or drop. Numbers are first drafts. Corrected the same evening, after the pace of
 work became a game rule and favors were kept to work of two and three stars (contracts spec, sections 13 and 14): the Foreign
@@ -110,3 +112,79 @@ write our own for the rest.
    and causes fewer grievances), or keep it as steady income beside the contract? Recommended: the first.
 2. **Cultivate Goodwill** would leave no council task that raises Stability directly. Is that right? Recommended: yes. Stability is the
    court, the council and care for the poor.
+
+## 7. As built, 2026-12-24
+
+Built after four rounds with Daniel, on the branch `feature/styles-council-perks`. No new xTiger errors (its four new reports are the
+Silk and Silver name it doesn't know, which vanilla uses too); source tests as before. **Nothing here has been played.**
+[The checklist](../testing/2026-12-24-styles-council-perks-checklist.md).
+
+### Leadership styles (replaces section 2)
+
+Daniel asked for simpler styles, on the model of vanilla's camp purposes: a kind of work, and one thing of its own. The old bonuses
+to the pillars, the building speed, the extra following community, the scholars drawn in and the lower danger are all gone.
+
+| | Lords offer more | One thing of its own | Successor chosen for |
+|---|---|---|---|
+| Scholars | Translations, Hebrew lessons, posts elsewhere | Study a book and write one at the same time | Learning, then Stewardship |
+| Parnasim | People for a court, news of a lord or a realm | Two personal schemes at once | Diplomacy |
+| Merchants | Loans, rare goods, collecting taxes | One more Profit Route. **Without Silk and Silver:** voyages need no Funduq, and two can be at sea | Stewardship |
+
+- **Study and writing are a group of their own for every Jew.** They stand beside the one personal scheme, so anyone can Sway a duke
+  and study. Everybody has one place in the group, the Scholars two. In script the group is vanilla's `political`, which no Kehillah
+  uses for anything else; the Intrigue window calls it Study and Writing. A Jewish *lord in an administrative realm* shares that one
+  place with his government's own political schemes.
+- You still can't study the same book twice at once: there is one course of study at a time, and one book being written.
+- **A community the computer leads** follows the Parnasim when it is in danger. Otherwise it follows the style that fits its
+  leader's best skill. Before, nearly all became Scholars.
+- With no style chosen, no kind of work is favored. Before, the board favored scholarly work without saying so.
+- A leader's tenure no longer counts the chosen style's pillar twice. Nothing in the game said that it did.
+- **Voyages.** Daniel finds the decision thin, but good enough as a substitute. One fault mended: when the leader who sent a
+  voyage died, the community could never send another.
+
+### The Bet Din and building times (Daniel, the same day)
+
+- **Every community may sit once a year.** It was three years, and one for the Scholars. A sitting now relieves the cases that have
+  piled up, so sitting often brings little relief by itself. The memory of a litigant "seen lately" is three years of days, as before.
+- **To watch:** a good sitting still raises the court's standing by a fixed amount, however few cases were waiting. A community that sits
+  every year can raise it about three times as fast as before.
+- Prepare the Bet Din gives a flat +10, as the Forty Cases doc says.
+- **Building in the Quarter takes longer:** most buildings went from 54 days to 120 or from 72 to 180. The large ones went from 90 to 270,
+  the largest from 110 to 365, and the smallest from 18 to 60.
+
+### Council tasks (replaces the table in section 3 where they differ)
+
+| Seat | Task | Now |
+|---|---|---|
+| Shtadlan | Cultivate Goodwill | Friends in the town lower Danger by 3 or 5 for ten years |
+| | Foreign Affairs | Up to +20 points on the chance that an offer is worth two stars or more, by Diplomacy |
+| Gabbai | Oversee Construction | Builds faster, not slower |
+| | Manage Tzedakah | The families pay up to 20 points more of each collection, by Stewardship |
+| Rosh ha-Shmirah | **Carry Out the Rulings** (new) | A minor or moderate rise in Stability, and losers refuse a ruling less often, by Martial |
+| | Farm the Lord's Revenues | **Retired.** Too few tax contracts reach a community for a task to depend on them. Whoever held it moves to Carry Out the Rulings |
+| Ne'eman | **Keep Our Counsel** (new) | A lord hears that we served his rival 15 to 45% of the time, by Intrigue; it was always 45% |
+| | Support Schemes | Hidden for a Kehillah; its holder moves to Keep Our Counsel |
+| Dayyan | **Seek Out Sefarim** (was Learn in Chavruta) | A bookseller comes more often, up to +15 points a year, and books cost up to 30% less |
+
+Foreign Affairs and Support Schemes are now whole copies of vanilla 1.21.2's, so check them after a game update
+([the list](../implementation/vanilla-overrides.md)). The Quarter's Carpenters build faster too.
+
+### Lifestyle perks
+
+**The names change with the government by themselves.** A feudal lord sees vanilla's name, a communal leader ours.
+
+| Vanilla | For a Kehillah | Effect for a Kehillah |
+|---|---|---|
+| Defensive Negotiations | Trusted by Both Sides | A lord who hears that we served his rival holds it against us half as much |
+| Absolute Control | Respect for the Court | Losers refuse a ruling less often, as much as with a Bet Din Chamber |
+| Clerical Justifications | A Voice in the Synagogue | +10% that your sermon is heard |
+| War Profiteer | Purveyor to Lords | Lords pay half again as much. A fifth, as first proposed, was lost in rounding on the small fees |
+| Fearful Troops | Firm Terms | 10% more owed on a new loan at interest |
+| Breadbasket | Open Hand | The families pay 20 points more of each collection |
+| Large Levies, Heregeld, Defensive Measures | A Loyal Household, The Communal Purse, Wary of Informers | Unchanged; the name only |
+
+### Left out
+
+- The Dayyan as your chavruta: Daniel preferred a new task to a repaired one.
+- The checks in play at the end of section 1 (Meritocracy, Positions of Power, and the income perks beside the Treasury).
+- The informers in Keep Our Counsel.

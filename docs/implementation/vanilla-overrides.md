@@ -17,14 +17,14 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/courtier_guest_management/courtier_management.txt` | 8 | - |
 | `common/genes/06_genes_special_accessories_headgear.txt` | 45 | `kehillah_build_barbershop.py` |
 | `common/genes/07_genes_special_accessories_misc.txt` | 27 | `kehillah_build_barbershop.py` |
-| `common/lifestyle_perks/00_diplomacy_1_foreign_affairs_tree_perks.txt` | 4 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/lifestyle_perks/00_diplomacy_1_foreign_affairs_tree_perks.txt` | 8 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_learning_1_medicine_tree_perks.txt` | 4 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/lifestyle_perks/00_learning_2_scholarship_tree_perks.txt` | 22 | `kehillah_lifestyle_perk_overrides.py` |
-| `common/lifestyle_perks/00_learning_3_theology_tree_perks.txt` | 12 | `kehillah_lifestyle_perk_overrides.py` |
-| `common/lifestyle_perks/00_martial_2_authority_tree_perks.txt` | 4 | `kehillah_lifestyle_perk_overrides.py` |
-| `common/lifestyle_perks/00_stewardship_1_wealth_tree_perks.txt` | 33 | `kehillah_lifestyle_perk_overrides.py` |
-| `common/lifestyle_perks/00_stewardship_2_domain_tree_perks.txt` | 37 | `kehillah_lifestyle_perk_overrides.py` |
-| `common/lifestyle_perks/00_stewardship_3_duty_tree_perks.txt` | 34 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/lifestyle_perks/00_learning_3_theology_tree_perks.txt` | 16 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/lifestyle_perks/00_martial_2_authority_tree_perks.txt` | 8 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/lifestyle_perks/00_stewardship_1_wealth_tree_perks.txt` | 45 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/lifestyle_perks/00_stewardship_2_domain_tree_perks.txt` | 45 | `kehillah_lifestyle_perk_overrides.py` |
+| `common/lifestyle_perks/00_stewardship_3_duty_tree_perks.txt` | 38 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/struggle/struggles/iberian_struggle_script.txt` | 19 | `kehillah_build_iberian_struggle_override.py` |
 | `common/succession_election/00_pam_clerical_elective.txt` | 1 | - |
 | `events/dlc/ep3/ep3_laamp_decision_events.txt` | 17 | - |
@@ -44,7 +44,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (120)
+## Single definitions (122)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -57,10 +57,11 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/character_interactions/kehillah_demand_conversion_override.txt` | `common/character_interactions/00_religious_interactions.txt` | `demand_conversion_player_ruler_interaction` | - |
 | `common/character_interactions/kehillah_spouse_finder_override.txt` | `common/character_interactions/00_marriage_interactions.txt` | `marry_off_interaction` | - |
 | `common/council_positions/kehillah_vanilla_council_overrides.txt` | `common/council_positions/00_council_positions.txt` | `councillor_chancellor`, `councillor_steward`, `councillor_marshal`, `councillor_spymaster`, `councillor_court_chaplain`, `councillor_spouse` | - |
-| `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_chancellor_tasks.txt` | `task_domestic_affairs`, `task_integrate_title`, `task_bestow_royal_favor` | - |
+| `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_chancellor_tasks.txt` | `task_domestic_affairs`, `task_integrate_title`, `task_bestow_royal_favor`, `task_foreign_affairs` | - |
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_court_chaplain_tasks.txt` | `task_religious_relations`, `task_conversion`, `task_fabricate_claim` | - |
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_marshal_tasks.txt` | `task_organize_levies`, `task_train_commanders`, `task_increase_control`, `task_manage_guards` | - |
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_spouse_tasks.txt` | `task_spouse_default`, `task_court_politics`, `task_chivalry`, `task_manage_domain`, `task_court_intrigue`, `task_patronage` | - |
+| `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_spymaster_tasks.txt` | `task_support_schemes` | - |
 | `common/council_tasks/kehillah_vanilla_task_overrides.txt` | `common/council_tasks/00_steward_tasks.txt` | `task_collect_taxes`, `task_develop_county`, `task_promote_culture`, `task_accept_culture`, `task_convince_dejure` | - |
 | `common/culture/cultures/kehillah_israelite_cultures_patch.txt` | `common/culture/cultures/00_israelite.txt` | `ashkenazi`, `sephardi`, `kochinim`, `bavlim`, `radhanite` | - |
 | `common/culture/name_lists/kehillah_israelite_names.txt` | `common/culture/name_lists/00_israelite.txt` | `name_list_ashkenazi`, `name_list_sephardi`, `name_list_radhanite` | - |
@@ -119,15 +120,16 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `history/characters/kehillah_samaritan_priesthood.txt` | `history/characters/bavlim.txt` | `samaritan_priesthood_akabon_viii`, `samaritan_priesthood_simeon_i`, `samaritan_priesthood_4`, `samaritan_priesthood_eleazar_x` | - |
 | `history/faiths/kehillah_baalei_hamiqra_faith_history.txt` | `history/faiths/00_abrahimic.txt` | `rabbinic_faith`, `karaism`, `haymanot`, `malabarism`, `samaritan`, `kabarism` | `kehillah_faith_revision_build.py` |
 
-## GUI types and templates (1)
+## GUI types and templates (2)
 
 A type or template with the same name as one of vanilla's.
 
 | Our file | Vanilla file | Replaced | Script that mentions it |
 |---|---|---|---|
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
+| `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (138)
+## Localization keys (139)
 
 English text of vanilla's that this mod replaces.
 
@@ -151,6 +153,7 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/kehillah_domicile_parameter_overrides_l_english.yml` | `localization/english/domiciles/domicile_buildings_l_english.yml` | `domicile_building_parameter_camp_infection_chance_buff_4`, `domicile_building_parameter_camp_infection_chance_buff_2` | - |
 | `localization/english/replace/kehillah_herald_l_english.yml` | `localization/english/traits_l_english.yml` | `trait_gaon` | - |
 | `localization/english/replace/kehillah_jewish_council_names_l_english.yml` | `localization/english/council_l_english.yml` | `councillor_court_chaplain_judaism_religion_county`, `councillor_court_chaplain_judaism_religion_county_possessive`, `councillor_court_chaplain_judaism_religion_duchy`, `councillor_court_chaplain_judaism_religion_duchy_possessive`, `councillor_court_chaplain_judaism_religion_kingdom`, `councillor_court_chaplain_judaism_religion_kingdom_possessive`, `councillor_court_chaplain_judaism_religion_empire`, `councillor_court_chaplain_judaism_religion_empire_possessive` | - |
+| `localization/english/replace/kehillah_learning_schemes_l_english.yml` | `localization/english/modifiers/modifiers_l_english.yml` | `MOD_MAX_POLITICAL_SCHEMES_ADD` | - |
 | `localization/english/replace/kehillah_mizrahi_l_english.yml` | `localization/english/culture/cultures_l_english.yml` | `bavlim`, `bavlim_prefix`, `bavlim_collective_noun` | - |
 | `localization/english/replace/kehillah_noahide_doctrine_l_english.yml` | `localization/english/religion/religion_l_english.yml` | `special_doctrine_is_jewish_faith_name`, `special_doctrine_is_jewish_faith_desc` | - |
 | `localization/english/replace/kehillah_organization_names_l_english.yml` | `localization/english/organizations_l_english.yml` | `FAITH_ORGANIZATION_NAME` | - |

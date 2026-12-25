@@ -4,6 +4,9 @@
 # commenda of the Mediterranean, the partnerships of the Cairo Geniza
 # merchants. Two or three years later the voyage returns
 # (kehillah_commenda.0001): a profit, the stake back, or a loss.
+# 2026-12-24: without Silk and Silver there are no Profit Routes, so this is
+# what the Merchants' leadership style gives there: no Funduq needed, and two
+# voyages at once (kehillah_commenda_merchants_trigger).
 # =====================================================================
 
 kehillah_invest_in_voyage_decision = {
@@ -15,14 +18,31 @@ kehillah_invest_in_voyage_decision = {
 	is_shown = {
 		government_has_flag = government_is_kehillah
 		exists = primary_title
-		domicile ?= { has_domicile_building_or_higher = kehillah_funduq_01 }
+		OR = {
+			domicile ?= { has_domicile_building_or_higher = kehillah_funduq_01 }
+			kehillah_commenda_merchants_trigger = yes
+		}
 	}
 
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
-		custom_tooltip = {
-			text = kehillah_commenda_at_sea_tt
-			primary_title = { NOT = { has_variable = kehillah_commenda_stake } }
+		trigger_if = {
+			limit = { kehillah_commenda_merchants_trigger = yes }
+			custom_tooltip = {
+				text = kehillah_commenda_two_at_sea_tt
+				primary_title = {
+					NAND = {
+						has_variable = kehillah_commenda_stake
+						has_variable = kehillah_commenda_stake_2
+					}
+				}
+			}
+		}
+		trigger_else = {
+			custom_tooltip = {
+				text = kehillah_commenda_at_sea_tt
+				primary_title = { NOT = { has_variable = kehillah_commenda_stake } }
+			}
 		}
 	}
 
@@ -32,10 +52,22 @@ kehillah_invest_in_voyage_decision = {
 
 	effect = {
 		custom_tooltip = kehillah_commenda_invest_tt
-		primary_title = {
-			set_variable = { name = kehillah_commenda_stake value = root.kehillah_commenda_stake_value }
+		# The stake lapses a little after the last day the voyage can return. If
+		# the leader who sent it has died, nobody opens the accounts, and before
+		# 2026-12-24 the community could then never send another.
+		if = {
+			limit = { primary_title = { NOT = { has_variable = kehillah_commenda_stake } } }
+			primary_title = {
+				set_variable = { name = kehillah_commenda_stake value = root.kehillah_commenda_stake_value days = 1125 }
+			}
+			trigger_event = { id = kehillah_commenda.0001 days = { 730 1095 } }
 		}
-		trigger_event = { id = kehillah_commenda.0001 days = { 730 1095 } }
+		else = {
+			primary_title = {
+				set_variable = { name = kehillah_commenda_stake_2 value = root.kehillah_commenda_stake_value days = 1125 }
+			}
+			trigger_event = { id = kehillah_commenda.0002 days = { 730 1095 } }
+		}
 	}
 
 	ai_potential = {

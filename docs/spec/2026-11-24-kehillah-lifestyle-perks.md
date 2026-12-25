@@ -276,3 +276,8 @@ Daniel's request. BUILT, not live-tested.
 `open_minded_perk`: University Visit appears, and the perk's tooltip names it. The Scholarly Circles tooltip names Seek a copy. A feudal ruler
 still sees both. Finish a yeshiva term with a Learning education: a toast says whether it improved.
 The Bet Din shows scales over a scroll in the list and in its window.
+
+## 10. Changes of 2026-12-24
+
+Six perks changed their effect for a Kehillah, and nine have a communal name that shows only under this government. This replaces what section 8 says of
+those perks. Not played yet. See [the review, section 7](2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24).

@@ -10,6 +10,7 @@
    set_variable = { name = kehillah_leadership_style_until value = current_year }
    change_variable = { name = kehillah_leadership_style_until add = 10 }
   }
+  hidden_effect = { kehillah_leadership_style_apply_effect = yes }
  }
 }
 kehillah_leadership_choose_political_effect = {
@@ -24,6 +25,7 @@ kehillah_leadership_choose_political_effect = {
    set_variable = { name = kehillah_leadership_style_until value = current_year }
    change_variable = { name = kehillah_leadership_style_until add = 10 }
   }
+  hidden_effect = { kehillah_leadership_style_apply_effect = yes }
  }
 }
 kehillah_leadership_choose_commercial_effect = {
@@ -38,30 +40,31 @@ kehillah_leadership_choose_commercial_effect = {
    set_variable = { name = kehillah_leadership_style_until value = current_year }
    change_variable = { name = kehillah_leadership_style_until add = 10 }
   }
+  hidden_effect = { kehillah_leadership_style_apply_effect = yes }
  }
 }
 
-# 2026-11-20 (pillars spec R2). Scope: a Kehillah leader. Exactly one style
-# modifier, matching the community's chosen style (none before a style is
-# chosen). Refreshed quarterly (kehillah_quarter_on_actions.txt).
+# Scope: a Kehillah leader. Exactly one style modifier, matching the
+# community's chosen style (none before a style is chosen). Run when a style is
+# chosen and refreshed quarterly (kehillah_quarter_on_actions.txt).
+# 2026-12-24: a modifier that is already right is left alone, so a leader with
+# two schemes under way never loses the second place for a moment.
 kehillah_leadership_style_apply_effect = {
-	if = { limit = { has_character_modifier = kehillah_style_scholarly_modifier } remove_character_modifier = kehillah_style_scholarly_modifier }
-	if = { limit = { has_character_modifier = kehillah_style_political_modifier } remove_character_modifier = kehillah_style_political_modifier }
-	if = { limit = { has_character_modifier = kehillah_style_commercial_modifier } remove_character_modifier = kehillah_style_commercial_modifier }
+	kehillah_leadership_style_set_modifier_effect = { MODIFIER = kehillah_style_scholarly_modifier HAS = kehillah_leadership_gives_scholarly_trigger }
+	kehillah_leadership_style_set_modifier_effect = { MODIFIER = kehillah_style_political_modifier HAS = kehillah_leadership_gives_political_trigger }
+	kehillah_leadership_style_set_modifier_effect = { MODIFIER = kehillah_style_commercial_modifier HAS = kehillah_leadership_gives_routes_trigger }
+	kehillah_leadership_style_set_modifier_effect = { MODIFIER = kehillah_style_commercial_voyages_modifier HAS = kehillah_leadership_gives_voyages_trigger }
+}
+kehillah_leadership_style_set_modifier_effect = {
 	if = {
-		limit = { government_has_flag = government_is_kehillah }
-		primary_title ?= { save_temporary_scope_as = kehillah_style_seat }
+		limit = { $HAS$ = yes }
 		if = {
-			limit = { scope:kehillah_style_seat ?= { kehillah_leadership_mandate_is_greatness_trigger = yes } }
-			add_character_modifier = kehillah_style_scholarly_modifier
+			limit = { NOT = { has_character_modifier = $MODIFIER$ } }
+			add_character_modifier = $MODIFIER$
 		}
-		else_if = {
-			limit = { scope:kehillah_style_seat ?= { kehillah_leadership_mandate_is_stability_trigger = yes } }
-			add_character_modifier = kehillah_style_political_modifier
-		}
-		else_if = {
-			limit = { scope:kehillah_style_seat ?= { kehillah_leadership_mandate_is_prosperity_trigger = yes } }
-			add_character_modifier = kehillah_style_commercial_modifier
-		}
+	}
+	else_if = {
+		limit = { has_character_modifier = $MODIFIER$ }
+		remove_character_modifier = $MODIFIER$
 	}
 }

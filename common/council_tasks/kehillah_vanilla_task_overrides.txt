@@ -5,14 +5,17 @@
 # (common/council_tasks/kehillah_council_tasks.txt). Design:
 # docs/spec/v26-kehillah-council-and-baalei-batim.md.
 #
-# Kept for Kehillot (not overridden): Foreign Affairs (Shtadlan),
-# Disrupt/Support Schemes and Find Secrets (Ne'eman). Religious Relations is hidden: rabbinic_faith has no
+# Kept for Kehillot: Foreign Affairs (Shtadlan; overridden since 2026-12-24
+# only to add one tooltip line), Disrupt Schemes and Find Secrets (Ne'eman, not
+# overridden). Support Schemes is hidden since 2026-12-24: it helps hostile
+# schemes only, and Keep Our Counsel took its place. Religious Relations is hidden: rabbinic_faith has no
 # Head of Faith (doctrine_no_head), so it does almost nothing for a Kehillah.
 # Manage Royal Guards is hidden since 2026-11-25 (council redesign): it
 # trains knights, which a Kehillah has none of, and showed greyed out.
 #
 # Each object is vanilla 1.20.0.3 VERBATIM except for one added is_shown
-# condition: the councillor's liege is not a Kehillah. CK3 overrides
+# condition: the councillor's liege is not a Kehillah (Foreign Affairs has a
+# tooltip line instead; it and Support Schemes are from 1.21.2). CK3 overrides
 # database objects whole, by key -- regenerate from vanilla on every game
 # patch.
 # =====================================================================
@@ -5971,6 +5974,392 @@ task_manage_guards = {
 				is_performing_council_task = task_manage_guards
 			}
 			add = martial
+		}
+	}
+}
+
+# from 00_chancellor_tasks.txt
+task_foreign_affairs = {
+	default_task = yes
+	position = councillor_chancellor
+	task_type = task_type_general
+	task_progress = task_progress_infinite
+
+	asset = {
+		icon = "gfx/interface/icons/council_task_types/task_foreign_affairs.dds"
+		background = "gfx/interface/buttons/button_round_bg.dds"
+		frame = "gfx/interface/buttons/button_round_frame.dds"
+		glow = "gfx/particles/halo.dds"
+	}
+
+	effect_desc = {
+		### Prestige tooltip
+		desc = task_foreign_affairs_prestige_effect_desc
+		# Adaptive Traditions tooltip
+		triggered_desc = {
+			trigger = { liege = { has_perk = adaptive_traditions_perk } }
+			desc = task_foreign_affairs_effect_desc_adaptive_traditions_bonus_prestige
+		}
+		# Bureaucrats tooltip
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_erudition_legacy_5_perk = yes
+			}
+			desc = task_foreign_affairs_effect_desc_bureaucrats_bonus_prestige
+		}
+		# Family Business tooltip
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_family_business_bonus = yes
+			}
+			desc = task_foreign_affairs_effect_desc_family_business_bonus_prestige
+		}
+		# Fp3 Consulted House Member tooltip
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_consulted_house_bonus = yes
+			}
+			desc = task_foreign_affairs_effect_desc_consulted_house_bonus_prestige
+		}
+		### Opinion tooltip
+		first_valid = {
+			triggered_desc = {
+				trigger = { liege = { top_liege != this } }
+				desc = {
+					desc = task_foreign_affairs_fallback_effect_desc
+					desc = task_foreign_affairs_not_independent_effect_desc
+				}
+			}
+			desc = task_foreign_affairs_independent_effect_desc
+		}
+		# Adaptive Traditions tooltip
+		triggered_desc = {
+			trigger = { liege = { has_perk = adaptive_traditions_perk } }
+			desc = task_foreign_affairs_effect_desc_adaptive_traditions_bonus_opinion
+		}
+		# Bureaucrats tooltip
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_erudition_legacy_5_perk = yes
+			}
+			desc = task_foreign_affairs_effect_desc_bureaucrats_bonus_opinion
+		}
+		# Family Business tooltip
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_family_business_bonus = yes
+			}
+			desc = task_foreign_affairs_effect_desc_family_business_bonus_opinion
+		}
+		# Fp3 Consulted House Member tooltip
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_consulted_house_bonus = yes
+			}
+			desc = task_foreign_affairs_effect_desc_consulted_house_bonus_opinion
+		}
+		# Ep3 - The Peak of Elegance event
+		triggered_desc = {
+			trigger = {
+				liege = { has_character_modifier = court_fashion_foreign_modifier }
+			}
+			desc = task_foreign_affairs_effect_desc_court_fashion_bonus_opinion
+		}
+
+		# Jewish Communities: larger work from lords (kehillah_ct_larger_offers_value)
+		triggered_desc = {
+			trigger = { scope:councillor_liege ?= { government_has_flag = government_is_kehillah } }
+			desc = task_foreign_affairs_kehillah_work_desc
+		}
+
+		desc = {
+			desc = council_task_possible_side_effects
+			triggered_desc = {
+				trigger = {
+					diplomacy > mediocre_skill_rating
+				}
+				desc = task_foreign_affairs_shorten_truce
+			}
+			triggered_desc = {
+				trigger = {
+					diplomacy < high_skill_rating
+				}
+				desc = task_foreign_affairs_enemy_claim
+			}
+			triggered_desc = {
+				trigger = {
+					diplomacy < high_skill_rating
+				}
+				desc = task_foreign_shorten_enemy_truce
+			}
+			triggered_desc = {
+				trigger = {
+					diplomacy < high_skill_rating
+				}
+				desc = task_foreign_neighbor_opinion_loss
+			}
+		}
+	}
+
+	on_start_task = {
+		liege = {
+			set_variable = {
+				name = chancellor_foreign_affairs_opinion_value
+				value = 0
+			}
+		}
+	}
+
+	on_cancel_task = {
+		remove_variable = chancellor_foreign_affairs_opinion_value
+	}
+
+	# Prestige Gain + Modifiers
+	council_owner_modifier = {
+		name = task_foreign_affairs_prestige_modifier
+		monthly_prestige = 1
+		scale = chancellor_foreign_affairs_prestige_total
+	}
+
+	# Opinion Gain + Modifiers
+	council_owner_modifier = {
+		name = task_foreign_affairs_opinion_modifier
+		independent_ruler_opinion = 1
+		scale = chancellor_foreign_affairs_independent_opinion_scale
+	}
+
+	council_owner_modifier = {
+		name = task_foreign_affairs_opinion_modifier
+		fellow_vassal_opinion = 1
+		scale = chancellor_foreign_affairs_realm_opinion_scale
+	}
+
+	monthly_on_action = task_foreign_affairs_side_effects
+
+	on_monthly = {
+		if = {
+			limit = {
+				liege = { is_ai = no }
+			}
+			if = {
+				limit = {
+					liege = { has_variable = chancellor_foreign_affairs_opinion_value }
+				}
+				if = {
+					limit = {
+						liege.var:chancellor_foreign_affairs_opinion_value < chancellor_foreign_affairs_opinion_max
+					}
+					liege = {
+						change_variable = {
+							name = chancellor_foreign_affairs_opinion_value
+							add = root.chancellor_foreign_affairs_monthly_increase
+						}
+					}
+				}
+				if = {
+					limit = {
+						liege.var:chancellor_foreign_affairs_opinion_value > chancellor_foreign_affairs_opinion_max
+					}
+					liege = {
+						set_variable = {
+							name = chancellor_foreign_affairs_opinion_value
+							value = root.chancellor_foreign_affairs_opinion_max
+						}
+					}
+				}
+			}
+			else = {
+				liege = {
+					set_variable = {
+						name = chancellor_foreign_affairs_opinion_value
+						value = root.chancellor_foreign_affairs_monthly_increase
+					}
+				}
+			}
+		}
+	}
+
+	ai_will_do = {
+		value = 1 # Always a good backup
+		if = {
+			limit = { prestige <= minor_prestige_value }
+			add = 500
+		}
+	}
+}
+
+# from 00_spymaster_tasks.txt
+task_support_schemes = {
+	position = councillor_spymaster
+	is_shown = {
+		NOT = { scope:councillor_liege ?= { government_has_flag = government_is_kehillah } } # Jewish Communities: hidden for Kehillot
+	}
+
+	task_type = task_type_general
+	task_progress = task_progress_infinite
+
+	asset = {
+		icon = "gfx/interface/icons/council_task_types/task_support_schemes.dds"
+		background = "gfx/interface/buttons/button_round_bg.dds"
+		frame = "gfx/interface/buttons/button_round_frame.dds"
+		glow = "gfx/particles/halo.dds"
+	}
+
+	effect_desc = {
+		desc = task_support_schemes_base_desc
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_erudition_legacy_5_perk = yes
+			}
+			desc = task_support_schemes_legacy_bonus_desc
+		}
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_family_business_bonus = yes
+			}
+			desc = task_support_schemes_family_business_bonus_desc
+		}
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_consulted_house_bonus = yes
+			}
+			desc = task_support_schemes_consulted_house_bonus_desc
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:councillor_liege
+				scope:councillor_liege = {
+					has_royal_court = yes
+					has_dlc_feature = royal_court
+					has_court_type = court_intrigue
+					court_grandeur_current_level >= 4
+				}
+			}
+			desc = spymaster_espionage_court_type_bonus_desc
+		}
+		# Determination House Aspiration - Hostile Scheme Phase Length
+		triggered_desc = {
+			trigger = {
+				scope:councillor_liege.house = { has_house_aspiration_parameter = determination_spymaster_task_support_schemes_efficiency }
+			}
+			desc = determination_spymaster_task_support_schemes_bonus
+		}
+		# Republic House Ambition - Hostile Scheme Phase Length
+		triggered_desc = {
+			trigger = {
+				scope:councillor_liege.house ?= {
+					OR = {
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_1
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_2
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_3
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_4
+					}
+				}
+			}
+			desc = ambition_improved_task_support_schemes_phase_bonus
+		}
+		desc = task_support_schemes_success_chance_base_desc
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_erudition_legacy_5_perk = yes
+			}
+			desc = task_support_schemes_success_chance_legacy_bonus_desc
+		}
+		triggered_desc = {
+			trigger = {
+				councillor_liege_has_family_business_bonus = yes
+			}
+			desc = task_support_schemes_success_chance_family_business_bonus_desc
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:councillor_liege
+				scope:councillor_liege = {
+					has_royal_court = yes
+					has_dlc_feature = royal_court
+					has_court_type = court_intrigue
+					court_grandeur_current_level >= 4
+				}
+			}
+			desc = spymaster_espionage_success_chance_court_type_bonus_desc
+		}
+		# Determination House Aspiration - Hostile Scheme Success Chance
+		triggered_desc = {
+			trigger = {
+				scope:councillor_liege.house = { has_house_aspiration_parameter = determination_spymaster_task_support_schemes_efficiency }
+			}
+			desc = determination_spymaster_task_support_schemes_success_chance_bonus
+		}
+		# Republic House Ambition - Hostile Scheme Success Chance
+		triggered_desc = {
+			trigger = {
+				scope:councillor_liege.house ?= {
+					OR = {
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_1
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_2
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_3
+						has_house_aspiration_parameter = ambition_improved_task_support_schemes_4
+					}
+				}
+			}
+			desc = ambition_improved_task_support_schemes_success_chance_bonus
+		}
+		desc = {
+			desc = council_task_possible_side_effects
+			triggered_desc = {
+				trigger = {
+					intrigue > mediocre_skill_rating
+				}
+				desc = task_support_schemes_learn_secret
+			}
+			triggered_desc = {
+				trigger = {
+					intrigue < high_skill_rating
+				}
+				desc = task_support_schemes_lose_piety
+			}
+			triggered_desc = {
+				trigger = {
+					intrigue < high_skill_rating
+				}
+				desc = task_support_schemes_lose_prestige
+			}
+			triggered_desc = {
+				trigger = {
+					intrigue < high_skill_rating
+				}
+				desc = task_support_schemes_fail_scheme
+			}
+		}
+	}
+
+	council_owner_modifier = {
+		name = task_support_schemes_modifier
+		hostile_scheme_phase_duration_add = 1
+		scale = spymaster_espionage_modifier_final_scale
+	}
+
+	council_owner_modifier = {
+		name = task_support_schemes_modifier
+		owned_hostile_scheme_success_chance_add = 1.0
+		scale = spymaster_espionage_success_chance_total
+	}
+
+	monthly_on_action = task_support_schemes_side_effects
+
+	ai_will_do = {
+		value = 0
+
+		scope:councillor_liege = {
+			every_scheme = {
+				limit = {
+					OR = {
+						scheme_type = murder
+	 					scheme_type = abduct
+					}
+				}
+				add = 300
+			}
 		}
 	}
 }

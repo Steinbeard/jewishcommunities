@@ -246,7 +246,7 @@ kehillah_ct_choose_work_effect = {
 			}
 			modifier = {
 				factor = kehillah_ct_style_weight
-				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+				primary_title = { kehillah_leadership_mandate_is_greatness_trigger = yes }	# not where no style is chosen
 			}
 			modifier = {
 				factor = kehillah_ct_service_weight
@@ -266,7 +266,7 @@ kehillah_ct_choose_work_effect = {
 			}
 			modifier = {
 				factor = kehillah_ct_style_weight
-				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+				primary_title = { kehillah_leadership_mandate_is_greatness_trigger = yes }	# not where no style is chosen
 			}
 			modifier = {
 				factor = kehillah_ct_service_weight
@@ -338,7 +338,7 @@ kehillah_ct_choose_work_effect = {
 			}
 			modifier = {
 				factor = kehillah_ct_style_weight
-				primary_title = { kehillah_leadership_is_scholarly_trigger = yes }
+				primary_title = { kehillah_leadership_mandate_is_greatness_trigger = yes }	# not where no style is chosen
 			}
 			kehillah_ct_offer_post_effect = yes
 		}
@@ -377,6 +377,8 @@ kehillah_ct_choose_rung_effect = {
 	else = { kehillah_ct_draw_rung_effect = { PILLAR = $PILLAR$ } }
 }
 kehillah_ct_draw_rung_effect = {
+	# 2026-12-24: the Shtadlan's Foreign Affairs brings larger work.
+	save_temporary_scope_value_as = { name = kehillah_ct_larger value = kehillah_ct_larger_offers_value }
 	save_scope_value_as = {
 		name = kehillah_ct_top_rung
 		value = {
@@ -386,7 +388,9 @@ kehillah_ct_draw_rung_effect = {
 	}
 	save_scope_value_as = { name = kehillah_ct_rung value = 1 }
 	random_list = {
-		30 = {}
+		30 = {
+			modifier = { add = { value = scope:kehillah_ct_larger multiply = -1 } }
+		}
 		50 = {
 			trigger = { scope:kehillah_ct_top_rung >= 2 }
 			save_scope_value_as = { name = kehillah_ct_rung value = 2 }
@@ -997,7 +1001,7 @@ kehillah_ct_lord_hands_over_effect = {
 	if = {
 		limit = {
 			scope:kehillah_ct_has < kehillah_ct_half_due_value
-			scope:kehillah_ct_due > kehillah_ct_pay_local
+			scope:kehillah_ct_due > kehillah_ct_pay_one_star_value
 			can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
 		}
 		custom_tooltip = kehillah_ct_owes_the_rest_tt
@@ -1343,13 +1347,13 @@ kehillah_ct_minds_effect = {
 		task_contract_employer = { save_scope_as = kehillah_ct_lord }
 		task_contract_taker = { save_scope_as = kehillah_ct_taker }
 		random = {
-			chance = kehillah_ct_crossed_chance
+			chance = scope:kehillah_ct_taker.kehillah_ct_crossed_chance_value
 			custom_tooltip = kehillah_ct_minds_tt
 			scope:kehillah_ct_crossed = {
 				add_opinion = {
 					target = scope:kehillah_ct_taker
 					modifier = disappointed_opinion
-					opinion = kehillah_ct_crossed_opinion
+					opinion = scope:kehillah_ct_taker.kehillah_ct_crossed_opinion_value
 				}
 			}
 			if = {

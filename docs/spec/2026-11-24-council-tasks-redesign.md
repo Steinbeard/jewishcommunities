@@ -308,3 +308,9 @@ the mood, gold, farm danger, grievance total (5 expected) and the Bet Din grace 
 11. Farm the Lord's Revenues: the host county shows "The Revenues Are Farmed"; the danger tooltip shows the farm term
     and, after `.13`, "A collector beaten"; a community-news message arrives.
 12. Escort the Travelers and Manage Tzedakah: their tooltips list Quarter income and monthly piety.
+
+## 9. Changes of 2026-12-24
+
+Farm the Lord's Revenues and Learn in Chavruta are retired, Carry Out the Rulings, Keep Our Counsel and Seek Out Sefarim are new, and Cultivate Goodwill
+lowers Danger instead of raising Stability. This replaces what sections 3 and 8 say of those tasks, and debug event `.13` now tests the new ones.
+Not played yet. See [the review, section 7](2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24).
