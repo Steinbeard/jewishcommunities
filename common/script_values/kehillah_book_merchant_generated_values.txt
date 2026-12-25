@@ -11,89 +11,209 @@ kehillah_bm_price_mult_1_value = {
 	if = { limit = { has_variable = kehillah_bm_demand_1 } add = kehillah_bm_mod_demand }
 	if = { limit = { has_variable = kehillah_bm_specialist } add = kehillah_bm_mod_specialist }
 	if = { limit = { has_variable = kehillah_bm_gentile } add = kehillah_bm_mod_gentile }
-	if = { limit = { var:kehillah_bm_cond_1 ?= 1 } add = kehillah_bm_mod_worn }
-	else_if = { limit = { var:kehillah_bm_cond_1 ?= 2 } add = kehillah_bm_mod_fragile }
+	if = { limit = { has_variable = kehillah_bm_cond_1 var:kehillah_bm_cond_1 = 1 } add = kehillah_bm_mod_worn }
+	else_if = { limit = { has_variable = kehillah_bm_cond_1 var:kehillah_bm_cond_1 = 2 } add = kehillah_bm_mod_fragile }
 	if = { limit = { has_variable = kehillah_bm_far_1 } add = kehillah_bm_mod_far }
-	if = { limit = { var:kehillah_bm_haggle ?= 1 } add = kehillah_bm_mod_haggle_good }
-	else_if = { limit = { var:kehillah_bm_haggle ?= -1 } add = kehillah_bm_mod_haggle_poor }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = kehillah_bm_mod_haggle_good }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = kehillah_bm_mod_haggle_poor }
 	min = 0.1
 }
 
 kehillah_bm_price_1_value = {
 	value = kehillah_sefer_price_major_value
-	if = { limit = { var:kehillah_bm_rarity_1 ?= 0 } multiply = kehillah_bm_base_common }
-	else_if = { limit = { var:kehillah_bm_rarity_1 ?= 2 } multiply = kehillah_bm_base_scarce }
-	else_if = { limit = { var:kehillah_bm_rarity_1 ?= 3 } multiply = kehillah_bm_base_unrecorded }
+	if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 3 } multiply = kehillah_bm_base_unrecorded }
 	multiply = kehillah_bm_price_mult_1_value
 	min = kehillah_sefer_price_minor_value
 	round = yes
 }
+
+kehillah_bm_price_base_1_value = {
+	value = kehillah_sefer_price_major_value
+	if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 3 } multiply = kehillah_bm_base_unrecorded }
+}
+
+# What the price is made of, for the hover on the price. Sums to kehillah_bm_price_1_value.
+kehillah_bm_price_shown_1_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 0 } add = { value = kehillah_bm_price_base_1_value desc = KEHILLAH_BM_PRICE_COMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 2 } add = { value = kehillah_bm_price_base_1_value desc = KEHILLAH_BM_PRICE_SCARCE format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_1 var:kehillah_bm_rarity_1 = 3 } add = { value = kehillah_bm_price_base_1_value desc = KEHILLAH_BM_PRICE_UNRECORDED format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { always = yes } add = { value = kehillah_bm_price_base_1_value desc = KEHILLAH_BM_PRICE_UNCOMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_cond_1 var:kehillah_bm_cond_1 = 1 } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_worn desc = KEHILLAH_BM_PRICE_WORN format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_cond_1 var:kehillah_bm_cond_1 = 2 } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_fragile desc = KEHILLAH_BM_PRICE_FRAGILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_demand_1 } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_demand desc = KEHILLAH_BM_PRICE_DEMAND format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_far_1 } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_far desc = KEHILLAH_BM_PRICE_FAR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_specialist } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_specialist desc = KEHILLAH_BM_PRICE_SPECIALIST format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_gentile } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_gentile desc = KEHILLAH_BM_PRICE_GENTILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_haggle_good desc = KEHILLAH_BM_PRICE_HAGGLE_GOOD format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_mod_haggle_poor desc = KEHILLAH_BM_PRICE_HAGGLE_POOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = {
+		limit = { kehillah_bm_price_raw_1_value < kehillah_sefer_price_minor_value }
+		add = { value = kehillah_sefer_price_minor_value subtract = kehillah_bm_price_raw_1_value desc = KEHILLAH_BM_PRICE_FLOOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" }
+	}
+}
+
+kehillah_bm_price_raw_1_value = { value = kehillah_bm_price_base_1_value multiply = kehillah_bm_price_mult_1_value }
 
 kehillah_bm_price_mult_2_value = {
 	value = 1
 	if = { limit = { has_variable = kehillah_bm_demand_2 } add = kehillah_bm_mod_demand }
 	if = { limit = { has_variable = kehillah_bm_specialist } add = kehillah_bm_mod_specialist }
 	if = { limit = { has_variable = kehillah_bm_gentile } add = kehillah_bm_mod_gentile }
-	if = { limit = { var:kehillah_bm_cond_2 ?= 1 } add = kehillah_bm_mod_worn }
-	else_if = { limit = { var:kehillah_bm_cond_2 ?= 2 } add = kehillah_bm_mod_fragile }
+	if = { limit = { has_variable = kehillah_bm_cond_2 var:kehillah_bm_cond_2 = 1 } add = kehillah_bm_mod_worn }
+	else_if = { limit = { has_variable = kehillah_bm_cond_2 var:kehillah_bm_cond_2 = 2 } add = kehillah_bm_mod_fragile }
 	if = { limit = { has_variable = kehillah_bm_far_2 } add = kehillah_bm_mod_far }
-	if = { limit = { var:kehillah_bm_haggle ?= 1 } add = kehillah_bm_mod_haggle_good }
-	else_if = { limit = { var:kehillah_bm_haggle ?= -1 } add = kehillah_bm_mod_haggle_poor }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = kehillah_bm_mod_haggle_good }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = kehillah_bm_mod_haggle_poor }
 	min = 0.1
 }
 
 kehillah_bm_price_2_value = {
 	value = kehillah_sefer_price_major_value
-	if = { limit = { var:kehillah_bm_rarity_2 ?= 0 } multiply = kehillah_bm_base_common }
-	else_if = { limit = { var:kehillah_bm_rarity_2 ?= 2 } multiply = kehillah_bm_base_scarce }
-	else_if = { limit = { var:kehillah_bm_rarity_2 ?= 3 } multiply = kehillah_bm_base_unrecorded }
+	if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 3 } multiply = kehillah_bm_base_unrecorded }
 	multiply = kehillah_bm_price_mult_2_value
 	min = kehillah_sefer_price_minor_value
 	round = yes
 }
+
+kehillah_bm_price_base_2_value = {
+	value = kehillah_sefer_price_major_value
+	if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 3 } multiply = kehillah_bm_base_unrecorded }
+}
+
+# What the price is made of, for the hover on the price. Sums to kehillah_bm_price_2_value.
+kehillah_bm_price_shown_2_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 0 } add = { value = kehillah_bm_price_base_2_value desc = KEHILLAH_BM_PRICE_COMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 2 } add = { value = kehillah_bm_price_base_2_value desc = KEHILLAH_BM_PRICE_SCARCE format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_2 var:kehillah_bm_rarity_2 = 3 } add = { value = kehillah_bm_price_base_2_value desc = KEHILLAH_BM_PRICE_UNRECORDED format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { always = yes } add = { value = kehillah_bm_price_base_2_value desc = KEHILLAH_BM_PRICE_UNCOMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_cond_2 var:kehillah_bm_cond_2 = 1 } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_worn desc = KEHILLAH_BM_PRICE_WORN format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_cond_2 var:kehillah_bm_cond_2 = 2 } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_fragile desc = KEHILLAH_BM_PRICE_FRAGILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_demand_2 } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_demand desc = KEHILLAH_BM_PRICE_DEMAND format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_far_2 } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_far desc = KEHILLAH_BM_PRICE_FAR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_specialist } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_specialist desc = KEHILLAH_BM_PRICE_SPECIALIST format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_gentile } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_gentile desc = KEHILLAH_BM_PRICE_GENTILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_haggle_good desc = KEHILLAH_BM_PRICE_HAGGLE_GOOD format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_mod_haggle_poor desc = KEHILLAH_BM_PRICE_HAGGLE_POOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = {
+		limit = { kehillah_bm_price_raw_2_value < kehillah_sefer_price_minor_value }
+		add = { value = kehillah_sefer_price_minor_value subtract = kehillah_bm_price_raw_2_value desc = KEHILLAH_BM_PRICE_FLOOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" }
+	}
+}
+
+kehillah_bm_price_raw_2_value = { value = kehillah_bm_price_base_2_value multiply = kehillah_bm_price_mult_2_value }
 
 kehillah_bm_price_mult_3_value = {
 	value = 1
 	if = { limit = { has_variable = kehillah_bm_demand_3 } add = kehillah_bm_mod_demand }
 	if = { limit = { has_variable = kehillah_bm_specialist } add = kehillah_bm_mod_specialist }
 	if = { limit = { has_variable = kehillah_bm_gentile } add = kehillah_bm_mod_gentile }
-	if = { limit = { var:kehillah_bm_cond_3 ?= 1 } add = kehillah_bm_mod_worn }
-	else_if = { limit = { var:kehillah_bm_cond_3 ?= 2 } add = kehillah_bm_mod_fragile }
+	if = { limit = { has_variable = kehillah_bm_cond_3 var:kehillah_bm_cond_3 = 1 } add = kehillah_bm_mod_worn }
+	else_if = { limit = { has_variable = kehillah_bm_cond_3 var:kehillah_bm_cond_3 = 2 } add = kehillah_bm_mod_fragile }
 	if = { limit = { has_variable = kehillah_bm_far_3 } add = kehillah_bm_mod_far }
-	if = { limit = { var:kehillah_bm_haggle ?= 1 } add = kehillah_bm_mod_haggle_good }
-	else_if = { limit = { var:kehillah_bm_haggle ?= -1 } add = kehillah_bm_mod_haggle_poor }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = kehillah_bm_mod_haggle_good }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = kehillah_bm_mod_haggle_poor }
 	min = 0.1
 }
 
 kehillah_bm_price_3_value = {
 	value = kehillah_sefer_price_major_value
-	if = { limit = { var:kehillah_bm_rarity_3 ?= 0 } multiply = kehillah_bm_base_common }
-	else_if = { limit = { var:kehillah_bm_rarity_3 ?= 2 } multiply = kehillah_bm_base_scarce }
-	else_if = { limit = { var:kehillah_bm_rarity_3 ?= 3 } multiply = kehillah_bm_base_unrecorded }
+	if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 3 } multiply = kehillah_bm_base_unrecorded }
 	multiply = kehillah_bm_price_mult_3_value
 	min = kehillah_sefer_price_minor_value
 	round = yes
 }
+
+kehillah_bm_price_base_3_value = {
+	value = kehillah_sefer_price_major_value
+	if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 3 } multiply = kehillah_bm_base_unrecorded }
+}
+
+# What the price is made of, for the hover on the price. Sums to kehillah_bm_price_3_value.
+kehillah_bm_price_shown_3_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 0 } add = { value = kehillah_bm_price_base_3_value desc = KEHILLAH_BM_PRICE_COMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 2 } add = { value = kehillah_bm_price_base_3_value desc = KEHILLAH_BM_PRICE_SCARCE format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_3 var:kehillah_bm_rarity_3 = 3 } add = { value = kehillah_bm_price_base_3_value desc = KEHILLAH_BM_PRICE_UNRECORDED format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { always = yes } add = { value = kehillah_bm_price_base_3_value desc = KEHILLAH_BM_PRICE_UNCOMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_cond_3 var:kehillah_bm_cond_3 = 1 } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_worn desc = KEHILLAH_BM_PRICE_WORN format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_cond_3 var:kehillah_bm_cond_3 = 2 } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_fragile desc = KEHILLAH_BM_PRICE_FRAGILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_demand_3 } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_demand desc = KEHILLAH_BM_PRICE_DEMAND format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_far_3 } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_far desc = KEHILLAH_BM_PRICE_FAR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_specialist } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_specialist desc = KEHILLAH_BM_PRICE_SPECIALIST format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_gentile } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_gentile desc = KEHILLAH_BM_PRICE_GENTILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_haggle_good desc = KEHILLAH_BM_PRICE_HAGGLE_GOOD format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_mod_haggle_poor desc = KEHILLAH_BM_PRICE_HAGGLE_POOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = {
+		limit = { kehillah_bm_price_raw_3_value < kehillah_sefer_price_minor_value }
+		add = { value = kehillah_sefer_price_minor_value subtract = kehillah_bm_price_raw_3_value desc = KEHILLAH_BM_PRICE_FLOOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" }
+	}
+}
+
+kehillah_bm_price_raw_3_value = { value = kehillah_bm_price_base_3_value multiply = kehillah_bm_price_mult_3_value }
 
 kehillah_bm_price_mult_4_value = {
 	value = 1
 	if = { limit = { has_variable = kehillah_bm_demand_4 } add = kehillah_bm_mod_demand }
 	if = { limit = { has_variable = kehillah_bm_specialist } add = kehillah_bm_mod_specialist }
 	if = { limit = { has_variable = kehillah_bm_gentile } add = kehillah_bm_mod_gentile }
-	if = { limit = { var:kehillah_bm_cond_4 ?= 1 } add = kehillah_bm_mod_worn }
-	else_if = { limit = { var:kehillah_bm_cond_4 ?= 2 } add = kehillah_bm_mod_fragile }
+	if = { limit = { has_variable = kehillah_bm_cond_4 var:kehillah_bm_cond_4 = 1 } add = kehillah_bm_mod_worn }
+	else_if = { limit = { has_variable = kehillah_bm_cond_4 var:kehillah_bm_cond_4 = 2 } add = kehillah_bm_mod_fragile }
 	if = { limit = { has_variable = kehillah_bm_far_4 } add = kehillah_bm_mod_far }
-	if = { limit = { var:kehillah_bm_haggle ?= 1 } add = kehillah_bm_mod_haggle_good }
-	else_if = { limit = { var:kehillah_bm_haggle ?= -1 } add = kehillah_bm_mod_haggle_poor }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = kehillah_bm_mod_haggle_good }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = kehillah_bm_mod_haggle_poor }
 	min = 0.1
 }
 
 kehillah_bm_price_4_value = {
 	value = kehillah_sefer_price_major_value
-	if = { limit = { var:kehillah_bm_rarity_4 ?= 0 } multiply = kehillah_bm_base_common }
-	else_if = { limit = { var:kehillah_bm_rarity_4 ?= 2 } multiply = kehillah_bm_base_scarce }
-	else_if = { limit = { var:kehillah_bm_rarity_4 ?= 3 } multiply = kehillah_bm_base_unrecorded }
+	if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 3 } multiply = kehillah_bm_base_unrecorded }
 	multiply = kehillah_bm_price_mult_4_value
 	min = kehillah_sefer_price_minor_value
 	round = yes
 }
+
+kehillah_bm_price_base_4_value = {
+	value = kehillah_sefer_price_major_value
+	if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 0 } multiply = kehillah_bm_base_common }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 2 } multiply = kehillah_bm_base_scarce }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 3 } multiply = kehillah_bm_base_unrecorded }
+}
+
+# What the price is made of, for the hover on the price. Sums to kehillah_bm_price_4_value.
+kehillah_bm_price_shown_4_value = {
+	value = 0
+	if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 0 } add = { value = kehillah_bm_price_base_4_value desc = KEHILLAH_BM_PRICE_COMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 2 } add = { value = kehillah_bm_price_base_4_value desc = KEHILLAH_BM_PRICE_SCARCE format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_rarity_4 var:kehillah_bm_rarity_4 = 3 } add = { value = kehillah_bm_price_base_4_value desc = KEHILLAH_BM_PRICE_UNRECORDED format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	else_if = { limit = { always = yes } add = { value = kehillah_bm_price_base_4_value desc = KEHILLAH_BM_PRICE_UNCOMMON format = "KEHILLAH_BM_PRICE_BASE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_cond_4 var:kehillah_bm_cond_4 = 1 } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_worn desc = KEHILLAH_BM_PRICE_WORN format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_cond_4 var:kehillah_bm_cond_4 = 2 } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_fragile desc = KEHILLAH_BM_PRICE_FRAGILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_demand_4 } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_demand desc = KEHILLAH_BM_PRICE_DEMAND format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_far_4 } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_far desc = KEHILLAH_BM_PRICE_FAR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_specialist } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_specialist desc = KEHILLAH_BM_PRICE_SPECIALIST format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_gentile } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_gentile desc = KEHILLAH_BM_PRICE_GENTILE format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_haggle_good desc = KEHILLAH_BM_PRICE_HAGGLE_GOOD format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	else_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_mod_haggle_poor desc = KEHILLAH_BM_PRICE_HAGGLE_POOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" } }
+	if = {
+		limit = { kehillah_bm_price_raw_4_value < kehillah_sefer_price_minor_value }
+		add = { value = kehillah_sefer_price_minor_value subtract = kehillah_bm_price_raw_4_value desc = KEHILLAH_BM_PRICE_FLOOR format = "KEHILLAH_BM_PRICE_CHANGE_FORMAT" }
+	}
+}
+
+kehillah_bm_price_raw_4_value = { value = kehillah_bm_price_base_4_value multiply = kehillah_bm_price_mult_4_value }

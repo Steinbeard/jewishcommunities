@@ -163,11 +163,14 @@ unchanged. The travel options themselves are left as vanilla has them. Not live-
 
 ## Addendum 2026-12-25: the Pressure tooltip shows how fast cases come (Daniel's request)
 
-**Status:** BUILT, xTiger-clean, not yet looked at in the game. Growth itself is unchanged.
+**Status:** BUILT, xTiger-clean. Daniel saw the first version in the game; the families' hover is not yet looked at. Growth itself is unchanged.
 
 - **The rate.** Under the size and percent: "Growing: +2.7% a year", from the value the quarterly tick uses, times four. While a crisis or a lack of judges keeps the court from sitting, it adds that growth is halved. At 100% the line is not shown.
-- **Each cause's yearly amount.** Everyday disputes (the fixed base, not listed before), the families, crowding, the Dayyan's relief, and each household head who is slow to give way or a rival of another head. These are shown before the halving; the rate already includes it.
-- **Where.** The `kehillah_court_pressure_yearly_*` values in `common/script_values/kehillah_court_values.txt`. They repeat the terms of `kehillah_court_pressure_growth_value`, so a new growth term needs a value and a tooltip line too. The halving's test is now one trigger, `kehillah_court_blocked_trigger`, read by both.
+- **Each cause's yearly amount.** Everyday disputes (the fixed base, not listed before), the families, crowding and the Dayyan's relief. These are shown before the halving; the rate already includes it.
+- **The families are one line** (Daniel, after his first look the same day). Hovering it shows their number, and each household head who adds to it: "Samuel ben Samuel, head of House ..., is Stubborn", with the trait linked, or a rival of another family's head. "Slow to give way" stood for any of five traits and said none of them. With two such traits the first is named, since they do not add up.
+- **Colours and rounding.** The rate is neutral; the causes stay red and green. Amounts are rounded to one decimal in the value, because the text format `|1` cuts the rest off (2.68 showed as 2.6).
+- **Where.** The `kehillah_court_pressure_yearly_*` values in `common/script_values/kehillah_court_values.txt`. The families' and the Dayyan's parts are now values of their own that `kehillah_court_pressure_growth_value` adds, so the tooltip cannot drift from them. A new growth term still needs a value and a tooltip line. The halving's test is one trigger, `kehillah_court_blocked_trigger`, read by both.
+- **An empty Dayyan's office** no longer logs an error when the interface reads the growth: the check goes through `every_councillor`, not `cp:councillor_court_chaplain ?=`.
 - **Open question: is pressure now too easy to clear?** Growth was set (two-thirds, above) for a court that sits every 3 years. The wait between sittings is now 1 year, and one good ruling settles at least 10 points under full jurisdiction, against 2.7 to 13 points of growth a year for one to eight families.
 
-**Live checklist:** the amounts add up to the rate; Worms in 1066 with the Dayyan preparing and one hard-natured head reads +2.7% a year; no amount is blank; the longest head line is not cut off; `error.log` has no new lines after hovering.
+**Live checklist:** the four lines add up to the rate, give or take 0.1; Worms in 1066 with the Dayyan preparing and one stubborn head reads +2.7% a year, neutral in colour; the families' hover opens, stays open while the mouse moves into it, and names the head, his house and his trait; without the Dayyan's task his line is gone; no amount is blank; after a restart, `error.log` has no new lines after hovering (it stops recording at 100,000 lines).

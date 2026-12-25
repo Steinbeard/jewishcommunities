@@ -149,6 +149,7 @@ class Finance:
                 args = {k: v for k, _, v in arg}
                 for item in list(current.variables.get(args['variable'], [])):
                     self.run([v for v in arg if v[0] != 'variable'], item, current)
+            elif key == 'hidden_effect': self.run(arg, current, previous)
             elif key in self.functions: self.run(self.functions[key], current, previous)
             elif key in ['kehillah_spend_communal_funds_effect', 'kehillah_receive_communal_funds_effect']:
                 amount = self.value(dict((k, v) for k, _, v in arg)['AMOUNT'], current, previous)

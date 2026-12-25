@@ -355,11 +355,11 @@ kehillah_bc_settle_visit_effect = {
 					limit = { var:kehillah_bc_spent = 0 NOT = { has_variable = kehillah_bc_fallback } NOT = { has_variable = kehillah_bc_no_finders_fee } var:kehillah_bc_taker ?= { is_alive = yes } exists = var:kehillah_bc_taker }
 					save_scope_value_as = { name = kehillah_bc_fee value = kehillah_bc_finders_fee }
 					change_variable = { name = kehillah_bc_escrow subtract = scope:kehillah_bc_fee }
-					var:kehillah_bc_taker = { if = { limit = { is_alive = yes } add_gold = scope:kehillah_bc_fee } }
+					hidden_effect = { var:kehillah_bc_taker = { if = { limit = { is_alive = yes } add_gold = scope:kehillah_bc_fee } } }
 				}
 				if = {
 					limit = { has_variable = kehillah_bc_contract var:kehillah_bc_taker ?= { is_alive = yes } }
-					var:kehillah_bc_contract = { set_variable = { name = kehillah_bc_quality value = prev.var:kehillah_bc_quality } complete_task_contract = kehillah_bc_delivered }
+					hidden_effect = { var:kehillah_bc_contract = { set_variable = { name = kehillah_bc_quality value = prev.var:kehillah_bc_quality } complete_task_contract = kehillah_bc_delivered } }
 					remove_variable = kehillah_bc_contract
 				}
 				kehillah_bc_refund_close_effect = yes
@@ -383,9 +383,13 @@ kehillah_bc_refund_close_effect = {
 			save_scope_value_as = { name = kehillah_bc_refund value = var:kehillah_bc_escrow }
 			set_variable = { name = kehillah_bc_escrow value = 0 }
 			scope:kehillah_bc_refund_recipient = { kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_bc_refund } }
-			var:kehillah_bc_taker ?= { kehillah_bc_clear_job_effect = yes }
-			var:kehillah_bc_contract ?= { invalidate_contract = yes }
-			every_in_list = { variable = kehillah_bc_offers invalidate_contract = yes }
+			# 2026-12-25: hidden, because this runs inside option tooltips (letting a dealer
+			# leave), where every withdrawn offer printed a line of its own.
+			hidden_effect = {
+				var:kehillah_bc_taker ?= { kehillah_bc_clear_job_effect = yes }
+				var:kehillah_bc_contract ?= { invalidate_contract = yes }
+				every_in_list = { variable = kehillah_bc_offers invalidate_contract = yes }
+			}
 			clear_variable_list = kehillah_bc_offers
 			clear_variable_list = kehillah_bc_offered_characters
 			remove_variable = kehillah_bc_contract

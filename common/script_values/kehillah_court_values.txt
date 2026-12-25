@@ -139,9 +139,12 @@ kehillah_court_authority_cap_value = {
 	}
 }
 
-# Scope: the Kehillah leader. The pressure added this quarter.
-kehillah_court_pressure_growth_value = {
-	value = kehillah_court_pressure_base_growth
+# Scope: the Kehillah leader. What the community's families add to it in a
+# quarter, before the scale: their number, the heads who are slow to settle
+# and the rivalries between heads. One value, so the tooltip's families line
+# always matches the growth.
+kehillah_court_pressure_families_growth_value = {
+	value = 0
 	primary_title ?= {
 		add = {
 			value = kehillah_household_count_value
@@ -179,16 +182,31 @@ kehillah_court_pressure_growth_value = {
 			}
 		}
 	}
+}
+
+# Scope: the Kehillah leader. The Dayyan's part, 0 when he is not preparing.
+# Not cp:councillor_court_chaplain ?=, which logs an error for an empty office
+# each time the interface reads it.
+kehillah_court_pressure_prepared_growth_value = {
+	value = 0
+	every_councillor = {
+		limit = {
+			has_council_position = councillor_court_chaplain
+			is_performing_council_task = task_kehillah_prepare_bet_din
+		}
+		add = kehillah_court_pressure_prepared
+	}
+}
+
+# Scope: the Kehillah leader. The pressure added this quarter.
+kehillah_court_pressure_growth_value = {
+	value = kehillah_court_pressure_base_growth
+	add = kehillah_court_pressure_families_growth_value
 	if = {
 		limit = { has_character_modifier = kehillah_overcrowded_quarter_modifier }
 		add = kehillah_court_pressure_crowded
 	}
-	cp:councillor_court_chaplain ?= {
-		if = {
-			limit = { is_performing_council_task = task_kehillah_prepare_bet_din }
-			add = kehillah_court_pressure_prepared
-		}
-	}
+	add = kehillah_court_pressure_prepared_growth_value
 	multiply = kehillah_court_pressure_growth_scale
 	if = {
 		limit = { kehillah_court_blocked_trigger = yes }
@@ -348,7 +366,8 @@ kehillah_court_head_strain_value = {
 # kehillah_court_pressure_growth_value, and these are its terms over four
 # quarters, so a new growth term needs a value and a tooltip line here. The
 # parts are shown before the halving of a court that cannot sit; the total
-# already has it.
+# already has it. Each is rounded to one decimal here, because the text
+# format |1 cuts the rest off (2.68 showed as 2.6).
 kehillah_court_pressure_year_scale = {
 	value = kehillah_court_pressure_growth_scale
 	multiply = 4
@@ -357,24 +376,53 @@ kehillah_court_pressure_year_scale = {
 kehillah_court_pressure_yearly_value = {
 	value = kehillah_court_pressure_growth_value
 	multiply = 4
+	multiply = 10
+	round = yes
+	divide = 10
 }
 kehillah_court_pressure_yearly_base_value = {
 	value = kehillah_court_pressure_base_growth
 	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
 }
-kehillah_court_pressure_yearly_crowded_value = {
-	value = kehillah_court_pressure_crowded
-	multiply = kehillah_court_pressure_year_scale
-}
-kehillah_court_pressure_yearly_prepared_value = {
-	value = kehillah_court_pressure_prepared
-	multiply = kehillah_court_pressure_year_scale
-}
-# Scope: the community's title.
 kehillah_court_pressure_yearly_families_value = {
+	value = kehillah_court_pressure_families_growth_value
+	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
+}
+# 0 when the quarter is not crowded: its line is hidden.
+kehillah_court_pressure_yearly_crowded_value = {
+	value = 0
+	if = {
+		limit = { has_character_modifier = kehillah_overcrowded_quarter_modifier }
+		add = kehillah_court_pressure_crowded
+	}
+	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
+}
+# 0 when the Dayyan is not preparing: its line is hidden.
+kehillah_court_pressure_yearly_prepared_value = {
+	value = 0
+	add = kehillah_court_pressure_prepared_growth_value
+	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
+}
+# Scope: the community's title. The number of families alone.
+kehillah_court_pressure_yearly_number_value = {
 	value = kehillah_household_count_value
 	multiply = kehillah_court_pressure_per_household
 	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
 }
 # Scope: a household head. A rivalry is seen from both heads, so each counts
 # half of it, as in the growth value.
@@ -399,6 +447,9 @@ kehillah_court_pressure_yearly_head_value = {
 		}
 	}
 	multiply = kehillah_court_pressure_year_scale
+	multiply = 10
+	round = yes
+	divide = 10
 }
 
 # Scope: the Kehillah leader. About when the court may sit again: the year

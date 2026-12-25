@@ -32,7 +32,24 @@ the travel planner gives the offer back; turning back on the road ends the work.
 | **Rare Goods,** fetched from where they are found | A far city | Later: go yourself as well. One of ours can go already |
 | **A Person for the Court,** a physician | The sickbed | Later: "Ride there myself, and sit in the hall" becomes a real ride. Today nobody moves |
 | A Person for the Court, otherwise | We send someone already | None |
-| Loan, other Rare Goods, both kinds of News, Taxes, Empty Post, unpaid debt | Letters, agents or our own town | None |
+| Loan, other Rare Goods, both kinds of News, Empty Post, unpaid debt | Letters, agents or our own town | None |
+| **The Taxes** | The towns that owe them | Go or send, from town to town. See below |
+
+**The Taxes** (added after Daniel asked whether they should go from place to place). Vanilla has this. In an adventurer contract
+the marshal's lands are restless, one reason being unpaid taxes: you ride to one county, settle it, and choose whether to ride on
+to the next, up to six. A landed duke's Grand Tour has a Taxation kind, two months a stop, but it needs land. A governor's
+Overdue Taxes is about one village.
+
+Ours is one county, the lord's nearest to us. Our three-star "district for two years" is that same county a second time. Instead:
+
+| | Now | Proposed |
+|---|---|---|
+| **Two stars** | One town, a year | One town. You go or send; if it is our own town, nobody travels |
+| **Three stars** | The same town for a second year | **A district: three towns of his near us, one after another** |
+
+At each town there is one choice, and then: ride on, or stop there and be paid for what is done. The lord names the towns when he
+offers. The scenes we have become the first two stops, and the third needs a new one. Whoever goes, it is his skill at every door.
+If fewer than three of his towns are near, the district is smaller.
 
 ## 3. How it plays
 
@@ -89,16 +106,17 @@ Ours is one event, a blank wait, and another event. Days from accepting to being
 | News of another lord | 37 to 64 | 25 to 45 | 20 to 35 |
 | News of a distant realm | 82 to 139 | 70 to 120 | 45 to 70 |
 | An empty post | 49 to 89 | 20 to 45 | 25 to 45 |
-| **Taxes of a town** | **114 to 174** | **60 to 90** | **45 to 75** |
-| Taxes of a district | 344 to 474 | 200 to 260 | Two years' collecting, so still long; the last wait goes |
+| **Taxes of a town** | **114 to 174** | **60 to 90** | **About 15, and the road** |
+| **Taxes of a district** | **344 to 474** | **200 to 260** | **About a week in each town, and the road between** |
 
 **Three rules**
 1. **After the last choice, he settles up in 1 to 3 days.** Nothing happens in that wait today, and it is up to 50 days for Hebrew
    Lessons and up to 130 for a district.
 2. **Scenes in one place are days apart,** not months. The second Hebrew lesson comes about a week after the first.
-3. **A long wait needs a reason you can see:** someone on the road, a letter from far away, or a season of tax collecting.
+3. **A long wait needs a reason you can see:** someone on the road, or a letter from far away.
 
-This changes numbers only, for every contract at once, and can be built before any journey.
+This changes numbers only, for every contract at once, and can be built before any journey. Until the Taxes have theirs, a town
+takes 45 to 75 days and a district keeps its second year.
 
 ## 6. The first version
 
@@ -106,7 +124,8 @@ This changes numbers only, for every contract at once, and can be built before a
 game keeps a leader at a foreign court for two weeks. The Envoy stops there for one audience. A ruler with no journey or activity
 under way is put back home, so if a paused journey doesn't hold, the stay becomes an activity, as the yeshiva stay is.
 
-After you have played it: the poem and the letter, then the physician and the far goods, then A Child's Lessons.
+After you have played it: the poem and the letter, then the Taxes, then the physician and the far goods, then A
+Child's Lessons.
 
 **A Child's Lessons is last because** its three scenes are the base game's, and the teacher in them is always the leader. Going
 yourself is easy: they take about two weeks. For a scholar, one letter of our own would say how the lessons went, on his Learning.
@@ -116,8 +135,9 @@ leads. Work already accepted in a save goes on as it began.
 
 ## 7. Questions for Daniel
 
-1. **Is the list in section 2 right?** Recommended: yes, four now and two later. Scripture could also move to his court, since his chaplain sits beside you,
+1. **Is the list in section 2 right?** Recommended: yes, four now, then the Taxes, then two more. Scripture could also move to his court, since his chaplain sits beside you,
    but it is long work and reads just as well in our study.
 2. **Should going yourself earn the extra 10 opinion?** Recommended: yes. Otherwise sending your best scholar is nearly always the
    better choice.
 3. **Are the shorter waits in section 5 right?** Recommended: yes.
+4. **Three towns for a district?** Recommended: yes. Vanilla goes up to six, but each of ours has a choice of its own to write and read.

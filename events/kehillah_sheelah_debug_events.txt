@@ -9,6 +9,8 @@
 #   .3  Soak census (fire on anyone): letters sent, answered, rites taken up,
 #       and how many communities hold a tie, a strong tie, and a strong tie
 #       to another rite.
+#   .4  Choose a question now (kehillah_sheelah.0004), addressed to a
+#       random leader of the same faith, whatever the cooldown.
 # =====================================================================
 
 kehillah_sheelah_debug.1 = {
@@ -75,5 +77,33 @@ kehillah_sheelah_debug.3 = {
 		}
 		debug_log = "kehillah_sheelah_debug.3: letters kehillah_debug_letters, answered kehillah_debug_answers, rites taken up kehillah_debug_adoptions, ties kehillah_debug_ties, strong kehillah_debug_strong"
 		debug_log_scopes = yes
+	}
+}
+
+kehillah_sheelah_debug.4 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		remove_variable = kehillah_sheelah_cooldown
+		save_scope_as = kehillah_debug_asker
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					NOT = { this = scope:kehillah_debug_asker }
+					is_ai = yes
+					faith = scope:kehillah_debug_asker.faith
+				}
+			}
+			holder = { save_scope_as = kehillah_sheelah_posek }
+		}
+		if = {
+			limit = { exists = scope:kehillah_sheelah_posek }
+			trigger_event = kehillah_sheelah.0004
+			debug_log = "kehillah_sheelah_debug.4: choosing a question"
+		}
+		else = { debug_log = "kehillah_sheelah_debug.4: nobody to ask" }
 	}
 }

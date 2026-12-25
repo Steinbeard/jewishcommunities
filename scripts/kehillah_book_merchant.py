@@ -60,6 +60,53 @@ def write_effects(order):
     write(EFFECTS, out)
 
 
+def price_shown(n):
+    """The same price as a sum of gold amounts, for the hover on the price."""
+    # Guarded by has_variable: the window reads these every frame, and var:x ?= on an
+    # unset variable logs an error each time there.
+    rarity, cond, haggle = (f"has_variable = kehillah_bm_{k} var:kehillah_bm_{k}" for k in (f"rarity_{n}", f"cond_{n}", "haggle"))
+    base = f"kehillah_bm_price_base_{n}_value"
+
+    def term(word, trigger, value, desc, form="CHANGE"):
+        return (f"\t{word} = {{ limit = {{ {trigger} }} add = {{ {value} "
+                f"desc = KEHILLAH_BM_PRICE_{desc} format = \"KEHILLAH_BM_PRICE_{form}_FORMAT\" }} }}")
+
+    def mod(name):
+        return f"value = {base} multiply = kehillah_bm_mod_{name}"
+    return [
+            f"kehillah_bm_price_base_{n}_value = {{",
+            "\tvalue = kehillah_sefer_price_major_value",
+            f"\tif = {{ limit = {{ has_variable = kehillah_bm_rarity_{n} var:kehillah_bm_rarity_{n} = 0 }} multiply = kehillah_bm_base_common }}",
+            f"\telse_if = {{ limit = {{ has_variable = kehillah_bm_rarity_{n} var:kehillah_bm_rarity_{n} = 2 }} multiply = kehillah_bm_base_scarce }}",
+            f"\telse_if = {{ limit = {{ has_variable = kehillah_bm_rarity_{n} var:kehillah_bm_rarity_{n} = 3 }} multiply = kehillah_bm_base_unrecorded }}",
+            "}",
+            "",
+            f"# What the price is made of, for the hover on the price. Sums to kehillah_bm_price_{n}_value.",
+            f"kehillah_bm_price_shown_{n}_value = {{",
+            "\tvalue = 0",
+            term("if", f"{rarity} = 0", f"value = {base}", "COMMON", "BASE"),
+            term("else_if", f"{rarity} = 2", f"value = {base}", "SCARCE", "BASE"),
+            term("else_if", f"{rarity} = 3", f"value = {base}", "UNRECORDED", "BASE"),
+            term("else_if", "always = yes", f"value = {base}", "UNCOMMON", "BASE"),
+            term("if", f"{cond} = 1", mod("worn"), "WORN"),
+            term("else_if", f"{cond} = 2", mod("fragile"), "FRAGILE"),
+            term("if", f"has_variable = kehillah_bm_demand_{n}", mod("demand"), "DEMAND"),
+            term("if", f"has_variable = kehillah_bm_far_{n}", mod("far"), "FAR"),
+            term("if", "has_variable = kehillah_bm_specialist", mod("specialist"), "SPECIALIST"),
+            term("if", "has_variable = kehillah_bm_gentile", mod("gentile"), "GENTILE"),
+            term("if", f"{haggle} = 1", mod("haggle_good"), "HAGGLE_GOOD"),
+            term("else_if", f"{haggle} = -1", mod("haggle_poor"), "HAGGLE_POOR"),
+            "\tif = {",
+            f"\t\tlimit = {{ kehillah_bm_price_raw_{n}_value < kehillah_sefer_price_minor_value }}",
+            f"\t\tadd = {{ value = kehillah_sefer_price_minor_value subtract = kehillah_bm_price_raw_{n}_value "
+            "desc = KEHILLAH_BM_PRICE_FLOOR format = \"KEHILLAH_BM_PRICE_CHANGE_FORMAT\" }",
+            "\t}",
+            "}",
+            "",
+            f"kehillah_bm_price_raw_{n}_value = {{ value = {base} multiply = kehillah_bm_price_mult_{n}_value }}",
+    ]
+
+
 def write_values():
     out = HEADER + [
         "",
@@ -75,24 +122,25 @@ def write_values():
             f"\tif = {{ limit = {{ has_variable = kehillah_bm_demand_{n} }} add = kehillah_bm_mod_demand }}",
             "\tif = { limit = { has_variable = kehillah_bm_specialist } add = kehillah_bm_mod_specialist }",
             "\tif = { limit = { has_variable = kehillah_bm_gentile } add = kehillah_bm_mod_gentile }",
-            f"\tif = {{ limit = {{ var:kehillah_bm_cond_{n} ?= 1 }} add = kehillah_bm_mod_worn }}",
-            f"\telse_if = {{ limit = {{ var:kehillah_bm_cond_{n} ?= 2 }} add = kehillah_bm_mod_fragile }}",
+            f"\tif = {{ limit = {{ has_variable = kehillah_bm_cond_{n} var:kehillah_bm_cond_{n} = 1 }} add = kehillah_bm_mod_worn }}",
+            f"\telse_if = {{ limit = {{ has_variable = kehillah_bm_cond_{n} var:kehillah_bm_cond_{n} = 2 }} add = kehillah_bm_mod_fragile }}",
             f"\tif = {{ limit = {{ has_variable = kehillah_bm_far_{n} }} add = kehillah_bm_mod_far }}",
-            "\tif = { limit = { var:kehillah_bm_haggle ?= 1 } add = kehillah_bm_mod_haggle_good }",
-            "\telse_if = { limit = { var:kehillah_bm_haggle ?= -1 } add = kehillah_bm_mod_haggle_poor }",
+            "\tif = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = 1 } add = kehillah_bm_mod_haggle_good }",
+            "\telse_if = { limit = { has_variable = kehillah_bm_haggle var:kehillah_bm_haggle = -1 } add = kehillah_bm_mod_haggle_poor }",
             "\tmin = 0.1",
             "}",
             "",
             f"kehillah_bm_price_{n}_value = {{",
             "\tvalue = kehillah_sefer_price_major_value",
-            f"\tif = {{ limit = {{ var:kehillah_bm_rarity_{n} ?= 0 }} multiply = kehillah_bm_base_common }}",
-            f"\telse_if = {{ limit = {{ var:kehillah_bm_rarity_{n} ?= 2 }} multiply = kehillah_bm_base_scarce }}",
-            f"\telse_if = {{ limit = {{ var:kehillah_bm_rarity_{n} ?= 3 }} multiply = kehillah_bm_base_unrecorded }}",
+            f"\tif = {{ limit = {{ has_variable = kehillah_bm_rarity_{n} var:kehillah_bm_rarity_{n} = 0 }} multiply = kehillah_bm_base_common }}",
+            f"\telse_if = {{ limit = {{ has_variable = kehillah_bm_rarity_{n} var:kehillah_bm_rarity_{n} = 2 }} multiply = kehillah_bm_base_scarce }}",
+            f"\telse_if = {{ limit = {{ has_variable = kehillah_bm_rarity_{n} var:kehillah_bm_rarity_{n} = 3 }} multiply = kehillah_bm_base_unrecorded }}",
             f"\tmultiply = kehillah_bm_price_mult_{n}_value",
             "\tmin = kehillah_sefer_price_minor_value",
             "\tround = yes",
             "}",
-        ]
+            "",
+        ] + price_shown(n)
     write(VALUES, out)
 
 
