@@ -108,6 +108,7 @@ kehillah_book_contract.100 = {
  desc = kehillah_bc_search_desc
  theme = learning
  left_portrait = { character = root animation = thinking }
+ right_portrait = { trigger = { exists = scope:kehillah_bc_client NOT = { scope:kehillah_bc_client = root } } character = scope:kehillah_bc_client animation = thinking }
  trigger = { kehillah_bc_job_callback_current_trigger = yes }
  immediate = {
   change_variable = { name = kehillah_bc_search_round add = 1 }
