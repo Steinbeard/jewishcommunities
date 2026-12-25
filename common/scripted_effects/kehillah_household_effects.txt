@@ -32,6 +32,7 @@
 #   kehillah_household_ruling  set while it is the leader's own house
 #   kehillah_household_head    its head (the leader, for the ruling house)
 #   kehillah_household_seats   council seats and offices its members hold
+#   kehillah_household_people  its people at court, wives included
 #   kehillah_household_origin  community it last came from (if any)
 #   kehillah_household_trade   flag:scholar / flag:merchant / flag:advocate
 # The head carries kehillah_baal_bayit_modifier. A courtier raised to
@@ -172,6 +173,7 @@ kehillah_household_refresh_effect = {
 			list = kh_ref_seen
 			save_scope_as = kh_ref_house
 			set_variable = { name = kehillah_household_seats value = 0 }
+			set_variable = { name = kehillah_household_people value = 0 }
 			every_house_member = {
 				limit = {
 					is_courtier_of = scope:kh_ref_leader
@@ -275,6 +277,7 @@ kehillah_household_refresh_effect = {
 			limit = { has_character_modifier = kehillah_baal_bayit_modifier }
 			remove_character_modifier = kehillah_baal_bayit_modifier
 		}
+		kehillah_household_mark_members_effect = yes
 
 		kehillah_household_economy_refresh_effect = yes
 		scope:kh_ref_title = { set_variable = kehillah_households_observed }
@@ -943,4 +946,86 @@ kehillah_household_yearly_effect = {
 	}
 	# Household births prototype (kehillah_household_birth_effects.txt).
 	kehillah_household_births_effect = yes
+}
+
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader, inside kehillah_household_refresh_effect
+# (reads scope:kh_ref_leader and scope:kh_ref_title). 2026-12-25: counts
+# each family's people at court, and marks everyone but its head with
+# kehillah_household_member_modifier, which names the head.
+# ---------------------------------------------------------------------
+kehillah_household_mark_members_effect = {
+	# Those marked before who have since left for a court with no register.
+	# (Another community's own refresh sees to those who moved there.)
+	scope:kh_ref_title = {
+		every_in_list = {
+			variable = kehillah_household_members
+			limit = {
+				is_alive = yes
+				NOT = { is_courtier_of = scope:kh_ref_leader }
+				NOT = { court_owner ?= { government_has_flag = government_is_kehillah } }
+			}
+			kehillah_household_unmark_member_effect = yes
+		}
+		clear_variable_list = kehillah_household_members
+	}
+	every_courtier = {
+		if = {
+			limit = { kehillah_of_counted_family_trigger = { TITLE = scope:kh_ref_title } }
+			save_scope_as = kh_mem_person
+			if = {
+				limit = { kehillah_married_into_register_trigger = { TITLE = scope:kh_ref_title } }
+				primary_spouse.house = { save_scope_as = kh_mem_house }
+			}
+			else = {
+				house = { save_scope_as = kh_mem_house }
+			}
+			scope:kh_mem_house = {
+				change_variable = { name = kehillah_household_people add = 1 }
+			}
+			if = {
+				limit = { scope:kh_mem_house.var:kehillah_household_head = this }
+				kehillah_household_unmark_member_effect = yes
+			}
+			else = {
+				# A new head: mark again, so the text names him.
+				if = {
+					limit = {
+						exists = var:kehillah_household_marked_head
+						NOT = { var:kehillah_household_marked_head = scope:kh_mem_house.var:kehillah_household_head }
+					}
+					kehillah_household_unmark_member_effect = yes
+				}
+				if = {
+					limit = { NOT = { has_character_modifier = kehillah_household_member_modifier } }
+					set_variable = {
+						name = kehillah_household_marked_head
+						value = scope:kh_mem_house.var:kehillah_household_head
+					}
+					add_character_modifier = {
+						modifier = kehillah_household_member_modifier
+						desc = kehillah_household_member_modifier_custom_desc
+					}
+				}
+				scope:kh_ref_title = {
+					add_to_variable_list = { name = kehillah_household_members target = scope:kh_mem_person }
+				}
+			}
+		}
+		else = {
+			kehillah_household_unmark_member_effect = yes
+		}
+	}
+}
+
+# Scope: a character.
+kehillah_household_unmark_member_effect = {
+	if = {
+		limit = { has_character_modifier = kehillah_household_member_modifier }
+		remove_character_modifier = kehillah_household_member_modifier
+	}
+	if = {
+		limit = { has_variable = kehillah_household_marked_head }
+		remove_variable = kehillah_household_marked_head
+	}
 }

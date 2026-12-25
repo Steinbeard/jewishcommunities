@@ -48,8 +48,9 @@ class WorkplaceUI(unittest.TestCase):
                        '[CourtPositionType.OpenAppointWindow(', 'button_change = {', 'button_cancel = {'):
             self.assertEqual(text.count(needle), 1, needle)
         self.assertNotIn('add_gold', text)
-        # Apart from opening the roster, the controls only execute auto-staffing.
-        self.assertEqual(text.count('.Execute('), 2)
+        # Apart from opening the two lists, the controls only execute auto-staffing.
+        self.assertEqual(text.count('.Execute('), 3)
+        self.assertIn("GetScriptedGui('kehillah_families_open').Execute(", text)
         self.assertIn("GetScriptedGui('kehillah_employment_auto_staffing').Execute(", text)
         self.assertIn("GetScriptedGui('kehillah_wp_open_idle').Execute(", text)
 

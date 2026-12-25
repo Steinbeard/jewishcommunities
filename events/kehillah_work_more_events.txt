@@ -37,6 +37,15 @@ kehillah_work.0115 = {
 			triggered_desc = { trigger = { scope:kehillah_ct_contact ?= { is_alive = yes } } desc = kehillah_work.0115.end_contact }
 			desc = kehillah_work.0115.end_nobody
 		}
+		# 2026-12-25: how long the road is.
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_ct_made_here_trigger = yes } desc = kehillah_ct_road_none }
+			triggered_desc = { trigger = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_4 } } } desc = kehillah_ct_road_5 }
+			triggered_desc = { trigger = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_3 } } } desc = kehillah_ct_road_4 }
+			triggered_desc = { trigger = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_2 } } } desc = kehillah_ct_road_3 }
+			triggered_desc = { trigger = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_1 } } } desc = kehillah_ct_road_2 }
+			desc = kehillah_ct_road_1
+		}
 	}
 	theme = stewardship
 	left_portrait = { character = root animation = thinking }
@@ -57,7 +66,7 @@ kehillah_work.0115 = {
 		name = kehillah_work.0115.a
 		trigger = { kehillah_ct_made_here_trigger = yes }
 		kehillah_ct_much_better_effect = yes
-		trigger_event = { id = kehillah_work.0900 days = { 10 20 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 1 MAX = 3 }
 	}
 
 	# Jews live near where it is found.
@@ -74,7 +83,7 @@ kehillah_work.0115 = {
 		}
 		remove_treasury_or_gold = kehillah_ct_small_cost_value
 		kehillah_ct_contact_buys_effect = yes
-		trigger_event = { id = kehillah_work.0900 days = { 60 120 } }
+		hidden_effect = { kehillah_ct_road_wait_effect = { EVENT = kehillah_work.0900 } }
 	}
 
 	# One of ours goes.
@@ -82,6 +91,18 @@ kehillah_work.0115 = {
 		name = kehillah_work.0115.c
 		trigger = { kehillah_ct_made_here_trigger = no }
 		kehillah_ct_take_the_road_effect = yes
+	}
+
+	# 2026-12-25: the leader goes.
+	option = {
+		name = kehillah_work.0115.e
+		trigger = {
+			kehillah_ct_made_here_trigger = no
+			is_travelling = no
+			is_imprisoned = no
+		}
+		show_as_unavailable = { kehillah_ct_made_here_trigger = no }
+		kehillah_ct_go_buy_effect = yes
 	}
 
 	# What the market asks.
@@ -94,7 +115,7 @@ kehillah_work.0115 = {
 		show_as_unavailable = { kehillah_ct_made_here_trigger = no }
 		remove_treasury_or_gold = kehillah_ct_cost_value
 		kehillah_ct_much_better_effect = yes
-		trigger_event = { id = kehillah_work.0900 days = { 15 30 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 15 MAX = 30 }
 	}
 }
 
@@ -161,8 +182,142 @@ kehillah_work.0116 = {
 		kehillah_ct_worse_effect = yes
 	}
 	after = {
-		hidden_effect = { kehillah_ct_return_effect = yes }
-		trigger_event = { id = kehillah_work.0900 days = { 8 15 } }
+		# A bad letter comes from the road: he is still to come home.
+		trigger_event = { id = kehillah_work.0262 days = 1 }
+	}
+}
+
+# --- 2026-12-25: THE ROAD. docs/spec/2026-12-25-work-done-in-person.md.
+# One of ours sets out.
+kehillah_work.0260 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		exists = scope:kehillah_ct_place
+		scope:kehillah_ct_sent ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = { kehillah_ct_man_sets_out_effect = yes }
+}
+# Where is he? Good news comes home with him; bad news is written from the far
+# end. If the game would not let him travel, he is away for as long as the road is.
+kehillah_work.0261 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		scope:kehillah_ct_sent ?= { is_alive = yes }
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = {
+		if = {
+			limit = { scope:kehillah_ct_sent = { is_travelling = yes } }
+			scope:kehillah_ct = { set_variable = { name = kehillah_ct_set_out value = yes } }
+			if = {
+				limit = {
+					scope:kehillah_ct = { var:kehillah_ct_road ?= flag:bad }
+					scope:kehillah_ct_sent.current_travel_plan ?= { final_destination_progress >= 0.5 }
+				}
+				trigger_event = kehillah_work.0116
+			}
+			else = { trigger_event = { id = kehillah_work.0261 days = { 3 5 } } }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_set_out } }
+			trigger_event = kehillah_work.0116
+		}
+		else = {
+			debug_log = "kehillah_work.0261: no journey on the map; he is away for a time that fits the distance"
+			scope:kehillah_ct = { set_variable = { name = kehillah_ct_set_out value = yes } }
+			kehillah_ct_road_wait_effect = { EVENT = kehillah_work.0116 }
+		}
+	}
+}
+# He is home, or soon will be; then the lord settles up.
+kehillah_work.0262 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { scope:kehillah_ct_sent ?= { is_alive = yes is_travelling = yes } }
+			trigger_event = { id = kehillah_work.0262 days = { 3 5 } }
+		}
+		else = {
+			kehillah_ct_return_effect = yes
+			kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 1 MAX = 3 }
+		}
+	}
+}
+# The leader sets out.
+kehillah_work.0263 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		exists = scope:kehillah_ct_place
+	}
+	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = {
+		# On another road by now: he is asked again.
+		if = {
+			limit = { is_travelling = yes }
+			trigger_event = { id = kehillah_work.0115 days = 1 }
+		}
+		else = { kehillah_ct_start_buying_effect = yes }
+	}
+}
+# He has arrived (on_arrival_event: only root is known).
+kehillah_work.0264 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_ct_on_his_way_trigger = yes }
+	immediate = {
+		kehillah_ct_recall_errand_effect = yes
+		trigger_event = kehillah_work.0265
+	}
+}
+kehillah_work.0265 = {
+	type = character_event
+	title = kehillah_work.0265.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_ct_lords_at_war_trigger = yes } desc = kehillah_work.0265.desc_enemy }
+			triggered_desc = { trigger = { kehillah_ct_war_at_source_trigger = yes } desc = kehillah_work.0265.desc_war }
+			desc = kehillah_work.0265.desc
+		}
+		triggered_desc = { trigger = { scope:kehillah_ct_contact ?= { is_alive = yes } } desc = kehillah_work.0265.desc_contact }
+		desc = kehillah_work.0265.end
+	}
+	theme = travel
+	override_background = { reference = market }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { scope:kehillah_ct_contact ?= { is_alive = yes } }
+		character = scope:kehillah_ct_contact
+		animation = personality_rational
+	}
+	lower_right_portrait = scope:kehillah_ct_lord
+
+	trigger = {
+		kehillah_ct_chain_trigger = yes
+		exists = scope:kehillah_ct_place
+	}
+	on_trigger_fail = { kehillah_ct_errand_broken_effect = yes }
+
+	option = {
+		name = kehillah_work.0265.a
+		kehillah_ct_much_better_effect = yes
+		kehillah_ct_went_myself_effect = yes
+	}
+	option = {
+		name = kehillah_work.0265.b
+		kehillah_ct_test_effect = { WHO = root SKILL = stewardship KEY = kehillah_work.0265.b WIN = kehillah_ct_bargain_effect LOSE = kehillah_ct_better_effect }
+		kehillah_ct_went_myself_effect = yes
+	}
+	after = {
+		hidden_effect = { kehillah_ct_head_home_effect = yes }
+		trigger_event = { id = kehillah_work.0211 days = 3 }
 	}
 }
 
@@ -364,7 +519,7 @@ kehillah_work.0205 = {
 	}
 	after = {
 		hidden_effect = { kehillah_ct_head_home_effect = yes }
-		trigger_event = { id = kehillah_work.0211 days = { 40 70 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0211 MIN = 40 MAX = 70 }
 	}
 }
 
@@ -418,7 +573,7 @@ kehillah_work.0206 = {
 		if = {
 			limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_ct_waits } } }
 			hidden_effect = { kehillah_ct_head_home_effect = yes }
-			trigger_event = { id = kehillah_work.0211 days = { 40 70 } }
+			kehillah_ct_wait_effect = { EVENT = kehillah_work.0211 MIN = 40 MAX = 70 }
 		}
 	}
 }
@@ -465,13 +620,13 @@ kehillah_work.0208 = {
 		name = kehillah_work.0208.a
 		trigger = { NOT = { scope:kehillah_ct_ransom = flag:nothing } }
 		kehillah_ct_pledge_released_effect = yes
-		trigger_event = { id = kehillah_work.0211 days = { 20 40 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0211 MIN = 20 MAX = 40 }
 	}
 	option = {
 		name = kehillah_work.0208.b
 		trigger = { scope:kehillah_ct_ransom = flag:nothing }
 		custom_tooltip = kehillah_ct_waits_on_tt
-		trigger_event = { id = kehillah_work.0208 days = { 120 180 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0208 MIN = 120 MAX = 180 }
 	}
 	option = {
 		name = kehillah_work.0208.c
@@ -482,7 +637,7 @@ kehillah_work.0208 = {
 		show_as_unavailable = { scope:kehillah_ct_ransom = flag:nothing }
 		remove_treasury_or_gold = kehillah_ct_ransom_value
 		kehillah_ct_pledge_released_effect = yes
-		trigger_event = { id = kehillah_work.0211 days = { 20 40 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0211 MIN = 20 MAX = 40 }
 	}
 	option = {
 		name = kehillah_work.0208.d
@@ -543,9 +698,9 @@ kehillah_work.0207 = {
 	after = {
 		if = {
 			limit = { scope:kehillah_ct = { has_variable = kehillah_ct_wonder } }
-			trigger_event = { id = kehillah_work.0209 days = { 20 35 } }
+			kehillah_ct_wait_effect = { EVENT = kehillah_work.0209 MIN = 20 MAX = 35 }
 		}
-		else = { trigger_event = { id = kehillah_work.0211 days = { 40 70 } } }
+		else = { kehillah_ct_wait_effect = { EVENT = kehillah_work.0211 MIN = 40 MAX = 70 } }
 		hidden_effect = { kehillah_ct_head_home_effect = yes }
 	}
 }
@@ -624,7 +779,7 @@ kehillah_work.0209 = {
 		}
 	}
 	after = {
-		trigger_event = { id = kehillah_work.0211 days = { 25 40 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0211 MIN = 25 MAX = 40 }
 	}
 }
 
@@ -636,9 +791,9 @@ kehillah_work.0211 = {
 	immediate = {
 		if = {
 			limit = { is_travelling = yes }
-			trigger_event = { id = kehillah_work.0211 days = { 8 12 } }
+			trigger_event = { id = kehillah_work.0211 days = { 3 6 } }
 		}
-		else = { trigger_event = { id = kehillah_work.0900 days = { 1 3 } } }
+		else = { kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 1 MAX = 3 } }
 	}
 }
 
@@ -741,7 +896,7 @@ kehillah_work.0230 = {
 		kehillah_ct_eased_test_effect = { WHO = scope:kehillah_ct_poet SKILL = learning EASE = kehillah_ct_ease_plea KEY = kehillah_work.0230.c WIN = kehillah_ct_plea_written_effect LOSE = kehillah_ct_plea_dropped_effect }
 	}
 	after = {
-		trigger_event = { id = kehillah_work.0231 days = { 15 30 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0231 MIN = 12 MAX = 18 }
 	}
 }
 
@@ -828,7 +983,7 @@ kehillah_work.0231 = {
 	}
 	after = {
 		cleanup_poem_effect = yes
-		trigger_event = { id = kehillah_work.0900 days = { 5 10 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 1 MAX = 3 }
 	}
 }
 
@@ -887,9 +1042,9 @@ kehillah_work.0240 = {
 	after = {
 		if = {
 			limit = { scope:kehillah_ct = { var:kehillah_ct_book = flag:work_theology_of_aristotle } }
-			trigger_event = { id = kehillah_work.0900 days = { 20 40 } }
+			kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 20 MAX = 40 }
 		}
-		else = { trigger_event = { id = kehillah_work.0241 days = { 20 40 } } }
+		else = { kehillah_ct_wait_effect = { EVENT = kehillah_work.0241 MIN = 20 MAX = 37 } }
 	}
 }
 kehillah_work.0241 = {
@@ -927,7 +1082,7 @@ kehillah_work.0241 = {
 		kehillah_ct_same_effect = yes
 	}
 	after = {
-		trigger_event = { id = kehillah_work.0900 days = { 5 10 } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 1 MAX = 3 }
 	}
 }
 

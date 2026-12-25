@@ -1,0 +1,125 @@
+﻿# The community's householder families, by head (2026-12-25). Opened by
+# kehillah_families_open from the Domain tab's strip and the Economy panel.
+window = {
+	name = "kehillah_families_window"
+	parentanchor = center
+	size = { 400 540 }
+	layer = top
+	using = Window_Movable
+	using = Window_Background
+	using = Window_Decoration_Spike
+	filter_mouse = all
+
+	visible_at_creation = no
+	visible = "[And(And(IsInGame, GetPlayer.IsValid), And(IsDefaultGUIMode, And(GetVariableSystem.Exists('kehillah_families_show'), GetPlayer.MakeScope.Var('kehillah_families_community').Title.GetHolder.IsValid)))]"
+	datacontext = "[GetPlayer.MakeScope.Var('kehillah_families_community').Title]"
+
+	state = {
+		name = _show
+		using = Animation_FadeIn_Quick
+		using = Sound_WindowShow_Standard
+		on_finish = "[PdxGuiWidget.StackTop]"
+	}
+	state = {
+		name = _hide
+		using = Animation_FadeOut_Quick
+		using = Sound_WindowHide_Standard
+	}
+	state = {
+		name = raise_families_window
+		trigger_when = "[GetVariableSystem.Exists('kehillah_families_raise')]"
+		on_start = "[PdxGuiWidget.StackTop]"
+		on_start = "[GetVariableSystem.Clear('kehillah_families_raise')]"
+	}
+
+	vbox = {
+		using = Window_Margins
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		spacing = 6
+
+		header_pattern = {
+			layoutpolicy_horizontal = expanding
+			blockoverride "header_text" { text = "kehillah_families_window_title" max_width = 280 }
+			blockoverride "button_close" {
+				onclick = "[GetVariableSystem.Clear('kehillah_families_show')]"
+			}
+		}
+		text_multi = {
+			size = { 350 40 }
+			autoresize = no
+			text = "kehillah_families_window_who"
+			using = Font_Size_Small
+			default_format = "#weak"
+		}
+		text_single = {
+			visible = "[EqualTo_CFixedPoint(Title.MakeScope.ScriptValue('kehillah_household_count_value'), '(CFixedPoint)0')]"
+			size = { 350 24 }
+			autoresize = no
+			text = "kehillah_families_none"
+			using = Font_Size_Small
+		}
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+			blockoverride "scrollbox_content" {
+				vbox = {
+					spacing = 2
+					ignoreinvisible = yes
+					datamodel = "[Title.MakeScope.GetList('kehillah_households')]"
+					item = {
+						widget = {
+							visible = "[And(Scope.Var('kehillah_household_head').IsSet, Not(Scope.Var('kehillah_household_ruling').IsSet))]"
+							size = { 350 64 }
+							background = { using = Background_Area }
+
+							text_single = {
+								visible = "[Scope.Var('kehillah_household_people').IsSet]"
+								position = { 262 6 }
+								size = { 80 18 }
+								autoresize = no
+								align = right|nobaseline
+								text = "kehillah_families_people"
+								tooltip = "kehillah_families_people_tt"
+								using = Font_Size_Small
+							}
+							widget = {
+								datacontext = "[Scope.Var('kehillah_household_head').Char]"
+								size = { 262 64 }
+
+								portrait_head_small = { position = { 6 9 } scale = 0.5 }
+								text_single = {
+									position = { 58 4 }
+									size = { 200 20 }
+									autoresize = no
+									align = left|nobaseline
+									text = "[Character.GetShortUIName]"
+									using = Font_Size_Small
+								}
+							}
+							text_single = {
+								datacontext = "[Scope.Var('kehillah_household_head').Char]"
+								position = { 58 23 }
+								size = { 284 18 }
+								autoresize = no
+								align = left|nobaseline
+								text = "kehillah_families_house_line"
+								using = Font_Size_Small
+							}
+							text_single = {
+								datacontext = "[Scope.Var('kehillah_household_head').Char]"
+								position = { 58 41 }
+								size = { 284 18 }
+								autoresize = no
+								align = left|nobaseline
+								text = "[Character.Custom('KehillahHouseholdHeadWork')]"
+								using = Font_Size_Small
+								default_format = "#weak"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

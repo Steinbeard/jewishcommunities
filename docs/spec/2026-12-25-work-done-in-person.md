@@ -1,8 +1,9 @@
-**Status:** PROPOSAL, written 2026-12-25 at Daniel's request. Not approved, nothing built. Waiting for his answers to
-[section 7](#7-questions-for-daniel). Changed the same day after his questions about the
-other contracts, the lulls and the Taxes, and after he took a contract for furs and could not find how to travel for them.
+**Status:** APPROVED by Daniel 2026-12-25 ("Please go and build the travel work"). The first version (section 6) is BUILT the same
+day and not yet seen in game; see [the build note](../implementation/2026-12-25-travel-work.md). Hebrew Lessons, the poem and
+the letter, the Taxes, the physician and A Child's Lessons are not built. The questions in
+[section 7](#7-questions-for-daniel) were not answered one by one; the recommended answers are used.
 
-**Would supersede,** for the work in section 2 only, "Accepting needs no journey" in
+**Supersedes,** for the work in section 2 only, "Accepting needs no journey" in
 [Kehillah contracts](2026-12-24-kehillah-contracts.md), section 2. You still accept from anywhere; the journey comes after.
 **Builds on** the Envoy in [More kinds of work](2026-12-24-more-kinds-of-work.md), which already lets the leader go himself or
 send someone, and has been played both ways.
