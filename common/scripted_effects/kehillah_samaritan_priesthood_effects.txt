@@ -75,47 +75,55 @@ kehillah_samaritan_priesthood_setup_effect = {
 # families, is made court chaplain (a holder_council_members candidate).
 kehillah_samaritan_priesthood_yearly_effect = {
 	kehillah_samaritan_priesthood_law_effect = yes
-	title:d_samaritan.holder ?= {
-		save_scope_as = kehillah_sp_holder
-		if = {
+	title:d_samaritan.holder ?= { kehillah_priestly_line_keep_heir_effect = yes }
+}
+
+# Scope: a High Priest. The search above, for any office with the priestly law:
+# this one, and the restored High Priesthood of Jerusalem (2026-12-25,
+# kehillah_kohen_gadol_settle_holder_effect). Also run the day after the office
+# changes hands (kehillah_kohen_gadol.0002).
+kehillah_priestly_line_keep_heir_effect = {
+	save_scope_as = kehillah_sp_holder
+	# Left from the other office, it would be taken for this one's Kohen.
+	clear_saved_scope = kehillah_sp_kohen
+	if = {
+		limit = {
+			NOT = { kehillah_priestly_line_has_heir_trigger = { HOLDER = scope:kehillah_sp_holder } }
+		}
+		ordered_courtier = {
 			limit = {
-				NOT = { kehillah_priestly_line_has_heir_trigger = { HOLDER = scope:kehillah_sp_holder } }
+				kehillah_priestly_heir_candidate_trigger = { HOLDER = scope:kehillah_sp_holder }
+				is_adult = yes
+				is_incapable = no
 			}
-			ordered_courtier = {
-				limit = {
-					kehillah_priestly_heir_candidate_trigger = { HOLDER = scope:kehillah_sp_holder }
-					is_adult = yes
-					is_incapable = no
-				}
-				order_by = learning
+			order_by = learning
+			save_scope_as = kehillah_sp_kohen
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_sp_kohen } }
+			create_character = {
+				employer = scope:kehillah_sp_holder
+				faith = scope:kehillah_sp_holder.faith
+				culture = scope:kehillah_sp_holder.culture
+				gender = male
+				age = { 25 45 }
+				learning = { 8 14 }
+				trait = kohen
+				trait = cleric
+				dynasty = none
 				save_scope_as = kehillah_sp_kohen
 			}
-			if = {
-				limit = { NOT = { exists = scope:kehillah_sp_kohen } }
-				create_character = {
-					employer = scope:kehillah_sp_holder
-					faith = scope:kehillah_sp_holder.faith
-					culture = scope:kehillah_sp_holder.culture
-					gender = male
-					age = { 25 45 }
-					learning = { 8 14 }
-					trait = kohen
-					trait = cleric
-					dynasty = none
-					save_scope_as = kehillah_sp_kohen
+		}
+		scope:kehillah_sp_kohen ?= {
+			scope:kehillah_sp_holder = {
+				assign_councillor_type = {
+					type = councillor_court_chaplain
+					target = scope:kehillah_sp_kohen
+					remove_existing_councillor = yes
 				}
 			}
-			scope:kehillah_sp_kohen ?= {
-				scope:kehillah_sp_holder = {
-					assign_councillor_type = {
-						type = councillor_court_chaplain
-						target = scope:kehillah_sp_kohen
-						remove_existing_councillor = yes
-					}
-				}
-				debug_log = "KEHILLAH_SAMARITAN_PRIESTHOOD: Kohen made court chaplain so the line has an heir"
-				debug_log_scopes = yes
-			}
+			debug_log = "KEHILLAH_PRIESTHOOD: Kohen made court chaplain so the line has an heir"
+			debug_log_scopes = yes
 		}
 	}
 }

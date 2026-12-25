@@ -39,3 +39,87 @@ kehillah_kohen_gadol_debug.0003 = {
 	hidden = yes
 	immediate = { kehillah_kohen_gadol_lapse_check_effect = yes }
 }
+
+# Disposable test save only: Jerusalem, its faith, the Temple service and a
+# Kohen's descent for the player, then the report above.
+kehillah_kohen_gadol_debug.0004 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { title:c_jerusalem.holder = root } }
+			create_title_and_vassal_change = { type = conquest save_scope_as = change }
+			title:c_jerusalem = { change_title_holder = { holder = root change = scope:change } }
+			resolve_title_and_vassal_change = scope:change
+			kehillah_reconcile_landed_government_effect = yes
+		}
+		title:c_jerusalem = {
+			set_county_faith = root.faith
+			set_variable = { name = kehillah_temple_service_restored value = yes }
+		}
+		if = { limit = { has_trait = levite } remove_trait = levite }
+		if = { limit = { NOT = { has_trait = kohen } } add_trait = kohen }
+		debug_log = "KOHEN_GADOL: fixture ready"
+		trigger_event = kehillah_kohen_gadol_debug.0001
+	}
+}
+
+# The office's law, holder and heir.
+kehillah_kohen_gadol_debug.0005 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:kehillah_kohen_gadol_title }
+			global_var:kehillah_kohen_gadol_title = {
+				save_scope_as = kg_title
+				if = { limit = { has_title_law = kehillah_priestly_succession_law } debug_log = "KOHEN_GADOL: priestly law=yes" }
+				else = { debug_log = "KOHEN_GADOL: priestly law=no" }
+				if = { limit = { has_title_law = temporal_head_of_faith_succession_law } debug_log = "KOHEN_GADOL: the base game's head-of-faith law=yes" }
+				if = {
+					limit = { exists = holder }
+					holder = {
+						save_scope_as = kg_holder
+						if = { limit = { has_trait = kohen } debug_log = "KOHEN_GADOL: holder is a Kohen=yes" }
+						else = { debug_log = "KOHEN_GADOL: holder is a Kohen=no" }
+						if = { limit = { faith.religious_head ?= this } debug_log = "KOHEN_GADOL: holder heads the faith=yes" }
+						else = { debug_log = "KOHEN_GADOL: holder heads the faith=no" }
+						trigger_event = kehillah_revolt_debug.7
+					}
+				}
+				else = { debug_log = "KOHEN_GADOL: office vacant" }
+				if = {
+					limit = { exists = current_heir }
+					current_heir = {
+						save_scope_as = kg_heir
+						if = { limit = { has_trait = kohen is_male = yes } debug_log = "KOHEN_GADOL: heir is a Kohen=yes" }
+						else = { debug_log = "KOHEN_GADOL: heir is a Kohen=no" }
+					}
+				}
+				else = { debug_log = "KOHEN_GADOL: no heir" }
+			}
+		}
+		else = { debug_log = "KOHEN_GADOL: no office" }
+		faith:rabbinic_faith = {
+			if = {
+				limit = { exists = religious_head }
+				religious_head = { save_scope_as = kg_head_of_rabbinic_judaism }
+			}
+			else = { debug_log = "KOHEN_GADOL: Rabbinic Judaism has no head" }
+		}
+		debug_log_scopes = yes
+	}
+}
+
+# Disposable test save only: the Kohen Gadol dies; the report follows in three days.
+kehillah_kohen_gadol_debug.0006 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		trigger_event = { id = kehillah_kohen_gadol_debug.0005 days = 3 }
+		global_var:kehillah_kohen_gadol_title.holder ?= {
+			debug_log = "KOHEN_GADOL: the High Priest dies"
+			death = { death_reason = death_natural_causes }
+		}
+	}
+}

@@ -263,7 +263,10 @@ class Sittings(unittest.TestCase):
         self.assertIn('every_faith_rite', remember)
         self.assertIn('set_parent_faith = { target = faith:rabbinic_faith }', keep)
         # Giving up the Oral Torah still leaves the faith.
-        self.assertIn('kehillah_rite_rabbanite_trigger = yes', keep)
+        self.assertIn('kehillah_rite_stays_in_the_faith_trigger = yes', keep)
+        stays = block(source('common/scripted_triggers/kehillah_rite_tradition_triggers.txt'), 'kehillah_rite_stays_in_the_faith_trigger')
+        self.assertIn('kehillah_rite_rabbanite_trigger = yes', stays)
+        self.assertNotIn('always = yes', stays)
         for path, name in (('kehillah_motion_effects.txt', 'kehillah_motion_apply_to_rite_effect'),
                            ('kehillah_reception_effects.txt', 'kehillah_reception_undo_effect')):
             effect = block(source(EFFECTS + path), name)

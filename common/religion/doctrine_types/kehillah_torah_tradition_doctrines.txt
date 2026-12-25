@@ -77,3 +77,43 @@ temple_authority_samaritan_torah_doctrine = { # Belief in the Samaritan Torah
 		levy_reinforcement_rate_same_faith = 0.1
 	}
 }
+
+# Vanilla's, but the distance is taken back, so that it cancels against the sages' 50 (the game
+# adds the two together). A rite that restores the High Priesthood stays a rite of its faith
+# (kehillah_rite_kinship_effects.txt). With vanilla's 50 the two stand 100 apart, which is the
+# line where a rite becomes a faith of its own: restoring the office announced a split that
+# hadn't happened, and because the High Priest's rite becomes the main rite, every later ruling
+# would have thrown out all the others (live, 2026-12-25).
+# Regenerate from 20_doctrines_judaism.txt after a game update.
+temple_authority_kohanim_doctrine = { # Belief that the Halakha is to be interpreted by the Kohen
+	doctrine_group_type = doctrine_temple_authority
+	index = 2
+	divergence = -50 # CHANGED from vanilla: 50
+
+	icon = "temple_authority_kohanim_doctrine"
+
+	piety_cost = {
+		if = {
+			limit = { rite_has_doctrine = temple_authority_kohanim_doctrine }
+			value = 0
+		}
+		else_if = {
+			limit = { rite_has_doctrine = temple_authority_samaritan_torah_doctrine }
+			value = faith_tenet_cost_mid
+		}
+		else = {
+			value = faith_tenet_cost_low
+		}
+	}
+
+	character_modifier = {
+		opinion_of_same_culture = 5
+	}
+
+	special_parameters = {
+		hostility_level_override = {
+			temple_authority_kohanim_doctrine = astray
+			temple_authority_samaritan_torah_doctrine = evil
+		}
+	}
+}

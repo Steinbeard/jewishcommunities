@@ -1,11 +1,78 @@
-﻿# Restore the Kohen Gadol: the yearly lapse check
+﻿# Restore the Kohen Gadol: its checks
 # (common/scripted_effects/kehillah_kohen_gadol_effects.txt).
 yearly_global_pulse = {
 	on_actions = { kehillah_kohen_gadol_yearly_pulse }
 }
 
+# With a holder, the check is tomorrow's (kehillah_kohen_gadol.0002): a High
+# Priest who died yesterday must have time to be followed by a Kohen.
 kehillah_kohen_gadol_yearly_pulse = {
 	effect = {
-		kehillah_kohen_gadol_lapse_check_effect = yes
+		if = {
+			limit = {
+				exists = global_var:kehillah_kohen_gadol_title
+				global_var:kehillah_kohen_gadol_title = { exists = holder }
+			}
+			kehillah_kohen_gadol_recheck_effect = yes
+		}
+		else = { kehillah_kohen_gadol_lapse_check_effect = yes }
+	}
+}
+
+# Vanilla gives a ruling head's title its own succession law after a rite
+# changes (faith_creation.0004, from this same hook), so ours is put back the
+# next day.
+on_rite_updated = {
+	on_actions = { kehillah_kohen_gadol_on_rite_updated }
+}
+
+kehillah_kohen_gadol_on_rite_updated = {
+	effect = { kehillah_kohen_gadol_recheck_effect = yes }
+}
+
+on_title_gain = {
+	on_actions = {
+		kehillah_priestly_office_on_title_gain
+		kehillah_kohen_gadol_on_county_lost
+	}
+}
+
+# A new High Priest, of Jerusalem or of the Samaritans.
+kehillah_priestly_office_on_title_gain = {
+	trigger = {
+		scope:title = { has_variable = kehillah_priestly_succession_title }
+	}
+	effect = { trigger_event = { id = kehillah_kohen_gadol.0002 days = 1 } }
+}
+
+# A High Priest who heads the faith and leads a community loses his last county.
+# The headship must end NOW, before the land is gone: the engine puts a landless
+# head of faith on its own church government, which strips his Quarter and ended
+# a player's game when it happened to a Nasi (live, 2026-12-24). If several
+# counties go at once this may not see the last of them;
+# kehillah_landed_on_government_change stands behind it.
+kehillah_kohen_gadol_on_county_lost = {
+	trigger = {
+		exists = global_var:kehillah_kohen_gadol_is_head
+		exists = global_var:kehillah_kohen_gadol_title
+		scope:title.tier = tier_county
+		scope:previous_holder ?= {
+			is_alive = yes
+			global_var:kehillah_kohen_gadol_title.holder ?= this
+			any_held_title = { is_kehillah_title_trigger = yes }
+			NOT = {
+				any_held_title = {
+					tier = tier_county
+					NOT = { this = scope:title }
+				}
+			}
+		}
+	}
+	effect = {
+		kehillah_kohen_gadol_lapse_effect = yes
+		scope:previous_holder = {
+			kehillah_reconcile_landed_government_effect = yes
+			trigger_event = { id = kehillah_synod.0003 days = 1 }
+		}
 	}
 }

@@ -29,12 +29,41 @@ kehillah_high_priesthood_candidate_ok_trigger = {
 
 # Hereditary priestly succession (kehillah_priestly_elective). Root = the
 # candidate; $HOLDER$ = the title's holder. A living man of the holder's
-# faith who is a Kohen.
+# faith who is a Kohen, and has no home of his own to lose: the engine puts a
+# landless head of faith on the church government, which would take his Quarter,
+# camp or estate from him. Sons and other men at court have none (2026-12-25).
+# Under temporal clergy it does the same to a head who rules land, and his house
+# would lose it, so there a man with land is passed over.
+# The office is a duchy. A vassal who gains a title of his lord's rank leaves
+# his lord's realm with his land, so a man with a lord below a king is passed
+# over too: a community leader's younger son with a county, for one. Not the
+# holder's own heir, who takes his lord's place as he takes the office.
 kehillah_priestly_heir_candidate_trigger = {
 	is_male = yes
 	has_trait = kohen
 	faith = $HOLDER$.faith
 	NOT = { this = $HOLDER$ }
+	NOT = { exists = domicile }
+	trigger_if = {
+		limit = {
+			is_landed = yes
+			$HOLDER$.faith.religious_head ?= $HOLDER$
+		}
+		rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
+	}
+	trigger_if = {
+		limit = {
+			is_landed = yes
+			is_independent_ruler = no
+			NOT = {
+				AND = {
+					liege = $HOLDER$
+					$HOLDER$.primary_title.current_heir ?= this
+				}
+			}
+		}
+		liege = { highest_held_title_tier >= tier_kingdom }
+	}
 }
 
 # Scope = $HOLDER$, the title's holder (passed in, since the yearly pulse has
