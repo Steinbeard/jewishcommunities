@@ -1,15 +1,19 @@
 # Householder families on screen (2026-12-25)
 
-**Status:** built, validator-clean, not yet seen in the game. Daniel asked for it after the
+**Status:** built, validator-clean; the Domain tab redone after Daniel saw the first version, not yet seen again. Daniel asked for it after the
 Pressure tooltip work: no screen said who counts as a householder. Rules for who counts are
 unchanged (`kehillah_householder_trigger`, [v30](../spec/v30-expulsion-and-householders.md)).
 
 ## What there is
 
-- **Domain tab:** `kehillah_dom_families_strip` (`gui/kehillah_domain_dashboard.gui`) replaces the
-  two wide buttons "View Community" and "Manage posts". It has the number of families, the heads'
-  portraits (eight, then "+N"), and one icon button to the Community Economy panel. The two old
-  buttons opened the same panel, so the "households" request behind the first one is gone.
+- **Domain tab:** Families is a third square beside Pressure and Danger
+  (`kehillah_dom_families_chip`, `gui/kehillah_domain_dashboard.gui`): how many there are, each
+  head by name in the hover, and the list on a click. The Community Economy opens from a round
+  button beside the Quarter card's own (`kehillah_dom_economy_button`). They replace the two wide
+  buttons "View Community" and "Manage posts", which opened the same panel, so the "households"
+  request behind the first one is gone. The first version was a row with the heads' portraits;
+  Daniel saw it in the game the same day: rough, a black icon (flat icons are masks and need
+  `button_icon` to colour them), and tall enough to bring back the tab's scrollbar.
 - **Community Economy:** a fourth box, "Families", beside Work or study, Without work and Vacant
   posts (`scripts/templates/kehillah_workplace_gui.txt`, generated).
 - **The list:** `gui/kehillah_families_window.gui`, opened from both. Each head with his house,

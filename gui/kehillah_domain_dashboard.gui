@@ -313,109 +313,107 @@ types KehillahDomainDashboard
 		}
 	}
 
-	### The householder families, 540 x 48 (2026-12-25): how many, each head's
-	### portrait (up to eight), and the way to the Community Economy panel.
-	### Every part at a fixed position. The register also holds the leader's own
-	### house, first, which is not shown: hence nine for eight portraits.
+	### The householder families (2026-12-25), a 72 px square like Pressure: how
+	### many. The hover names each head; a click opens the list.
 	### datacontext: the community title.
-	type kehillah_dom_families_strip = widget {
-		size = { 540 48 }
-		background = {
-			using = Background_Area_Dark
-			color = { 0.16 0.14 0.12 0.8 }
-			margin = { 2 2 }
+	type kehillah_dom_families_chip = button_standard {
+		size = { 72 72 }
+		onclick = "[GetScriptedGui('kehillah_families_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('community', Title.MakeScope).End)]"
+		onclick = "[GetVariableSystem.Set('kehillah_families_show', 'yes')]"
+		onclick = "[GetVariableSystem.Set('kehillah_families_raise', 'yes')]"
+		tooltipwidget = {
+			kehillah_dom_families_tooltip = {}
 		}
-
-		button_standard = {
-			position = { 4 2 }
-			size = { 84 44 }
-			onclick = "[GetScriptedGui('kehillah_families_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('community', Title.MakeScope).End)]"
-			onclick = "[GetVariableSystem.Set('kehillah_families_show', 'yes')]"
-			onclick = "[GetVariableSystem.Set('kehillah_families_raise', 'yes')]"
-			tooltip = "KEHILLAH_DOM_FAMILIES_TT"
-			using = tooltip_se
-			text_single = {
-				position = { 2 3 }
-				size = { 80 16 }
-				autoresize = no
-				fontsize_min = 11
-				align = center|nobaseline
-				text = "KEHILLAH_DOM_FAMILIES_LABEL"
-				using = Font_Size_Small
-				alwaystransparent = yes
-			}
-			text_single = {
-				position = { 2 19 }
-				size = { 80 22 }
-				autoresize = no
-				align = center|nobaseline
-				text = "KEHILLAH_DOM_FAMILIES_COUNT"
-				alwaystransparent = yes
-			}
+		using = tooltip_se
+		text_single = {
+			position = { 2 4 }
+			size = { 68 16 }
+			autoresize = no
+			fontsize_min = 11
+			align = center|nobaseline
+			text = "KEHILLAH_DOM_FAMILIES_CHIP"
+			using = Font_Size_Small
+			alwaystransparent = yes
+		}
+		icon_flat_standard = {
+			position = { 8 28 }
+			size = { 28 28 }
+			texture = "gfx/interface/icons/flat_icons/three_people.dds"
+			alwaystransparent = yes
 		}
 		text_single = {
-			visible = "[EqualTo_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_household_count_value' ), '(CFixedPoint)0' )]"
-			position = { 100 12 }
-			size = { 330 24 }
+			position = { 36 30 }
+			size = { 30 24 }
 			autoresize = no
-			align = left|nobaseline
-			text = "kehillah_families_none"
-			using = Font_Size_Small
-			default_format = "#weak"
+			align = center|nobaseline
+			text = "KEHILLAH_DOM_FAMILIES_COUNT"
+			alwaystransparent = yes
 		}
-		flowcontainer = {
-			position = { 98 3 }
+	}
+
+	### Who they are, by name. datacontext: the community title.
+	type kehillah_dom_families_tooltip = widget {
+		size = { 50 50 }
+		alwaystransparent = no
+		using = DefaultTooltipBackground
+
+		vbox = {
+			set_parent_size_to_minimum = yes
+			margin = { 20 10 }
+			margin_bottom = 17
 			spacing = 2
-			ignoreinvisible = yes
-			datamodel = "[DataModelFirst( Title.MakeScope.GetList( 'kehillah_households' ), '(int32)9' )]"
-			item = {
-				widget = {
-					visible = "[And( Scope.Var( 'kehillah_household_head' ).IsSet, Not( Scope.Var( 'kehillah_household_ruling' ).IsSet ) )]"
-					datacontext = "[Scope.Var( 'kehillah_household_head' ).Char]"
-					size = { 38 42 }
-					portrait_head_small = { position = { 0 1 } scale = 0.44 }
-					# Over the portrait, so its hover speaks of the family; the name
-					# in it still leads to the character's own tooltip.
-					button = {
-						size = { 38 42 }
-						onclick = "[DefaultOnCharacterClick( Character.GetID )]"
-						onrightclick = "[DefaultOnCharacterRightClick( Character.GetID )]"
-						tooltip = "KEHILLAH_DOM_FAMILY_HEAD_TT"
-						using = tooltip_se
+
+			text_multi = {
+				layoutpolicy_horizontal = expanding
+				max_width = 420
+				autoresize = yes
+				text = "KEHILLAH_DOM_FAMILIES_WHO"
+			}
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				datamodel = "[Title.MakeScope.GetList( 'kehillah_households' )]"
+				spacing = 2
+				ignoreinvisible = yes
+				item = {
+					text_single = {
+						datacontext = "[Scope.Var( 'kehillah_household_head' ).Char]"
+						visible = "[And( Scope.Var( 'kehillah_household_head' ).IsSet, Not( Scope.Var( 'kehillah_household_ruling' ).IsSet ) )]"
+						layoutpolicy_horizontal = expanding
+						max_width = 700
+						text = "KEHILLAH_DOM_FAMILY_ROW"
 					}
 				}
 			}
-		}
-		button_standard = {
-			visible = "[GreaterThan_int32( GetDataModelSize( Title.MakeScope.GetList( 'kehillah_households' ) ), '(int32)9' )]"
-			position = { 446 9 }
-			size = { 38 30 }
-			onclick = "[GetScriptedGui('kehillah_families_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('community', Title.MakeScope).End)]"
-			onclick = "[GetVariableSystem.Set('kehillah_families_show', 'yes')]"
-			onclick = "[GetVariableSystem.Set('kehillah_families_raise', 'yes')]"
-			tooltip = "KEHILLAH_DOM_FAMILIES_TT"
-			using = tooltip_se
 			text_single = {
-				size = { 38 30 }
-				autoresize = no
-				align = center|nobaseline
-				text = "KEHILLAH_DOM_FAMILIES_MORE"
-				using = Font_Size_Small
-				alwaystransparent = yes
+				visible = "[EqualTo_CFixedPoint( Title.MakeScope.ScriptValue( 'kehillah_household_count_value' ), '(CFixedPoint)0' )]"
+				layoutpolicy_horizontal = expanding
+				text = "kehillah_families_none"
+			}
+			text_single = {
+				layoutpolicy_horizontal = expanding
+				margin_top = 6
+				text = "KEHILLAH_DOM_FAMILIES_CLICK"
 			}
 		}
-		button_standard = {
-			name = "kehillah_dom_economy_button"
-			position = { 492 2 }
-			size = { 44 44 }
+	}
+
+	### The Community Economy, a round button beside the Quarter card's own
+	### (2026-12-25). It sits in the card's header row, hung down to the middle
+	### of the 80 px card. datacontext: the leader.
+	type kehillah_dom_economy_button = widget {
+		size = { 48 25 }
+		visible = "[Character.GetGovernment.IsType( 'kehillah_government' )]"
+		button_round = {
+			position = { 8 11 }
+			size = { 42 42 }
 			onclick = "[GetScriptedGui('kehillah_business_request_open').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 			tooltip = "KEHILLAH_DOM_ECONOMY_BUTTON_TT"
 			using = tooltip_se
-			icon = {
-				position = { 6 6 }
-				size = { 32 32 }
-				texture = "gfx/interface/icons/flat_icons/economy.dds"
+			button_icon = {
+				size = { 28 28 }
+				parentanchor = center
 				alwaystransparent = yes
+				texture = "gfx/interface/icons/building_types/duchy_buildings/tax_assessor.dds"
 			}
 		}
 	}

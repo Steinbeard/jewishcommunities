@@ -68,8 +68,8 @@ class BusinessAdviceTest(unittest.TestCase):
         loc=read("localization/english/kehillah_business_advice_l_english.yml")
         self.assertIn("staffing does not award instant Affluence",loc)
         self.assertNotIn("Execute(",loc)
-        # 2026-12-25: one icon button, in the Domain tab's families strip.
-        self.assertIn("kehillah_dom_families_strip",read("gui/window_my_realm.gui"))
+        # 2026-12-25: one icon button, in the Domain tab's Quarter card.
+        self.assertIn("kehillah_dom_economy_button",read("gui/window_my_realm.gui"))
         self.assertIn("kehillah_business_request_open",read("gui/kehillah_domain_dashboard.gui"))
         opener=read("gui/kehillah_business_opener.gui")
         self.assertIn("ToggleGameViewData('domicile',GetPlayer.GetDomicile.Self)",opener)

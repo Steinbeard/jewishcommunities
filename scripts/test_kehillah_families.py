@@ -1,4 +1,4 @@
-"""The householder families' strip, list and markers (2026-12-25)."""
+"""The householder families' square, list and markers (2026-12-25)."""
 import re
 import unittest
 from pathlib import Path
@@ -19,12 +19,19 @@ class Families(unittest.TestCase):
             self.assertIn("GetScriptedGui('kehillah_families_open').Execute(", text, path)
             self.assertIn("GetVariableSystem.Set('kehillah_families_show', 'yes')", text, path)
 
+    def test_the_domain_tab_has_no_row_of_its_own_for_them(self):
+        # The tab must fit without a scrollbar (Daniel, 2026-12-25).
+        realm = read('gui/window_my_realm.gui')
+        self.assertIn('kehillah_dom_families_chip = { position = { 296 4 } }', realm)
+        self.assertIn('blockoverride "header_extra" { kehillah_dom_economy_button = {} }', realm)
+        self.assertNotIn('kehillah_dom_families_strip', realm)
+
     def test_every_text_key_exists(self):
         loc = ''.join(p.read_text(encoding='utf-8-sig') for p in (ROOT / 'localization/english').rglob('*.yml'))
         keys = set(re.findall(r'^ ([\w.]+):', loc, re.M))
         used = set(re.findall(r'(?:text|tooltip) = "(\w+)"', read('gui/kehillah_families_window.gui')))
-        strip = read('gui/kehillah_domain_dashboard.gui').split('type kehillah_dom_families_strip')[1].split('\n\t}\n')[0]
-        used |= set(re.findall(r'(?:text|tooltip) = "(\w+)"', strip))
+        ours = read('gui/kehillah_domain_dashboard.gui').split('type kehillah_dom_families_chip')[1].split('type kehillah_dom_pillar_card')[0]
+        used |= set(re.findall(r'(?:text|tooltip) = "(\w+)"', ours))
         used |= set(re.findall(r'localization_key = (\w+)', read('common/customizable_localization/kehillah_household_custom_loc.txt')))
         self.assertGreater(len(used), 15)
         self.assertEqual(sorted(used - keys), [])
