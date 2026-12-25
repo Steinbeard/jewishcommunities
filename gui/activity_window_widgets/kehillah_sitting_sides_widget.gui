@@ -1,328 +1,220 @@
 ﻿# =====================================================================
 # WHO IS FOR IT AND WHO IS AGAINST (spec 5.3), beside the window of a Synod
-# or the Sanhedrin. After vanilla's coronation_supporter_detractor_widget,
-# whose own text speaks of coronations: three sides, and under each man how
-# strongly he feels, with the reasons on hover.
+# or the Sanhedrin. The balance and what carries the question on top, as in
+# vanilla's law vote (widget_vassal_approval_bar); below it the three sides,
+# each as long as its people need. On each face how strongly he feels, with
+# the reasons on hover.
 # =====================================================================
 types KehillahSittingSides
 {
+	# A delegate. The number in his corner is his stand on this question, not
+	# his opinion of the player, which his own tooltip gives.
+	type widget_kehillah_delegate = widget {
+		size = { 81 92 }
 
-	type widget_kehillah_side_for = widget {
-		size = { 275 233 }
+		portrait_head_small = {
+			scale = 0.94
+			parentanchor = top|hcenter
 
-		state = {
-			name = _show
-			trigger_when = "[DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) )]"
-			on_start = "[ActivityWindow.SetAllPhasesGuestSubsetSortingDescending( 'kehillah_for', 'kehillah_synod_score_value' )]"
-		}
+			blockoverride "opinion_box"
+			{
+				flowcontainer = {
+					visible = "[Not( Activity.IsComplete )]"
+					margin_right = 2
 
-		vbox = {
-			layoutpolicy_horizontal = expanding
-			layoutpolicy_vertical = expanding
-
-			hbox = {
-				layoutpolicy_horizontal = expanding
-				margin = { 0 5 }
-				spacing = 5
-				tooltip = "KEHILLAH_SIDE_FOR_TT"
-
-				text_single = {
-					text = "KEHILLAH_SIDE_FOR"
-					align = nobaseline|hcenter
-					using = Font_Type_Flavor
-					fontsize_min = 16
-					fontsize = 22
-					default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
-					autoresize = yes
-				}
-				text_single = {
-					text = "[ActivityWindow.GetCurrentPhaseSubsetSizeLabel( 'kehillah_for' )]"
-					align = nobaseline|hcenter
-					fontsize_min = 16
-					fontsize = 22
-					autoresize = yes
-				}
-
-				background = {
-					tintcolor = { 0.6 0.8 0.6 0.8 }
-					texture = "gfx/interface/colors/white.dds"
-					using = Mask_Rough_Edges
-					modify_texture = {
-						texture = "gfx/interface/component_masks/mask_fade_horizontal_short.dds"
-						blend_mode = alphaMultiply
-						alpha = 0.5
+					background = {
+						texture = "gfx/interface/component_tiles/solid_black_label.dds"
+						spritetype = Corneredtiled
+						spriteborder = { 20 20 }
+						margin = { 2 2 }
+						texture_density = 2
 					}
-				}
-			}
 
-			scrollbox = {
-				layoutpolicy_horizontal = expanding
-				layoutpolicy_vertical = expanding
-
-				blockoverride "scrollbox_margins"
-				{
-					margin_top = 10
-					margin_bottom = 0
-					margin_left = 5
-					margin_right = 20
-				}
-
-				blockoverride "scrollbox_content"
-				{
-					vbox = {
-						text_single = {
-							visible = "[IsDataModelEmpty( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) )]"
-							text = "KEHILLAH_SIDE_NOBODY"
-							default_format = "#weak"
-							align = nobaseline
-						}
-						fixedgridbox = {
-							addcolumn = 85
-							addrow = 120
-							flipdirection = yes
-							datamodel_wrap = 3
-							datamodel = "[ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' )]"
-							item = {
-								widget = {
-									size = { 85 118 }
-									portrait_head_small = {}
-									# How strongly he feels, and why.
-									widget = {
-										size = { 80 24 }
-										parentanchor = bottom|hcenter
-										datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kehillah_motion', Activity.MakeScope ).GetScriptValueBreakdown( 'kehillah_synod_score_value' )]"
-										tooltipwidget = { widget_value_breakdown_tooltip = {} }
-										text_single = {
-											parentanchor = center
-											text = "KEHILLAH_SIDE_SCORE"
-											align = nobaseline|hcenter
-											autoresize = yes
-										}
-									}
-								}
-							}
-						}
+					text_single = {
+						text = "KEHILLAH_SIDE_SCORE"
+						align = nobaseline
+						fontsize = 14
+						margin = { 3 0 }
+						autoresize = yes
+						tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kehillah_motion', Activity.MakeScope ).GetScriptValueBreakdown( 'kehillah_synod_score_value' )]" } }
 					}
 				}
 			}
 		}
 	}
 
-	type widget_kehillah_side_undecided = widget {
-		size = { 275 233 }
+	# One side: a strip with its name and number, and its people below.
+	type vbox_kehillah_side = vbox {
+		margin_bottom = 6
+		spacing = 4
 
-		state = {
-			name = _show
-			trigger_when = "[DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) )]"
-			on_start = "[ActivityWindow.SetAllPhasesGuestSubsetSortingDescending( 'kehillah_undecided', 'kehillah_synod_score_value' )]"
+		block "side_sort" {}
+
+		widget = {
+			size = { 246 30 }
+			block "side_tooltip" {}
+
+			background = {
+				using = Background_Area_Dark
+			}
+			background = {
+				texture = "gfx/interface/colors/white.dds"
+				block "side_tint" { tintcolor = { 0.45 0.5 0.55 0.6 } }
+				using = Mask_Rough_Edges
+
+				modify_texture = {
+					texture = "gfx/interface/component_masks/mask_fade_horizontal_right.dds"
+					blend_mode = alphamultiply
+				}
+			}
+
+			icon = {
+				parentanchor = left|vcenter
+				position = { 6 0 }
+				size = { 24 24 }
+				block "side_icon" {}
+			}
+			text_single = {
+				parentanchor = left|vcenter
+				position = { 36 0 }
+				block "side_name" {}
+				align = left|nobaseline
+				using = Font_Type_Flavor
+				fontsize = 19
+				default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
+				autoresize = yes
+			}
+			text_single = {
+				parentanchor = right|vcenter
+				position = { -10 0 }
+				block "side_number" {}
+				align = right|nobaseline
+				fontsize = 18
+				default_format = "#high"
+				autoresize = yes
+			}
 		}
 
-		vbox = {
-			layoutpolicy_horizontal = expanding
-			layoutpolicy_vertical = expanding
+		text_single = {
+			block "side_empty" {}
+			text = "KEHILLAH_SIDE_NOBODY"
+			default_format = "#weak"
+			align = nobaseline
+			autoresize = yes
+		}
 
-			hbox = {
-				layoutpolicy_horizontal = expanding
-				margin = { 0 5 }
-				spacing = 5
-				tooltip = "KEHILLAH_SIDE_UNDECIDED_TT"
+		text_single = {
+			visible = no
+			text = "KEHILLAH_SIDE_LEAN"
+			default_format = "#weak"
+			align = nobaseline
+			autoresize = yes
+			block "side_note" {}
+		}
 
-				text_single = {
-					text = "KEHILLAH_SIDE_UNDECIDED"
-					align = nobaseline|hcenter
-					using = Font_Type_Flavor
-					fontsize_min = 16
-					fontsize = 22
-					default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
-					autoresize = yes
-				}
-				text_single = {
-					text = "[ActivityWindow.GetCurrentPhaseSubsetSizeLabel( 'kehillah_undecided' )]"
-					align = nobaseline|hcenter
-					fontsize_min = 16
-					fontsize = 22
-					autoresize = yes
-				}
-
-				background = {
-					tintcolor = { 0.7 0.7 0.7 0.8 }
-					texture = "gfx/interface/colors/white.dds"
-					using = Mask_Rough_Edges
-					modify_texture = {
-						texture = "gfx/interface/component_masks/mask_fade_horizontal_short.dds"
-						blend_mode = alphaMultiply
-						alpha = 0.5
-					}
-				}
-			}
-
-			scrollbox = {
-				layoutpolicy_horizontal = expanding
-				layoutpolicy_vertical = expanding
-
-				blockoverride "scrollbox_margins"
-				{
-					margin_top = 10
-					margin_bottom = 0
-					margin_left = 5
-					margin_right = 20
-				}
-
-				blockoverride "scrollbox_content"
-				{
-					vbox = {
-						text_single = {
-							visible = "[IsDataModelEmpty( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) )]"
-							text = "KEHILLAH_SIDE_NOBODY"
-							default_format = "#weak"
-							align = nobaseline
-						}
-						fixedgridbox = {
-							addcolumn = 85
-							addrow = 120
-							flipdirection = yes
-							datamodel_wrap = 3
-							datamodel = "[ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' )]"
-							item = {
-								widget = {
-									size = { 85 118 }
-									portrait_head_small = {}
-									# How strongly he feels, and why.
-									widget = {
-										size = { 40 24 }
-										parentanchor = bottom|left
-										datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kehillah_motion', Activity.MakeScope ).GetScriptValueBreakdown( 'kehillah_synod_score_value' )]"
-										tooltipwidget = { widget_value_breakdown_tooltip = {} }
-										text_single = {
-											parentanchor = center
-											text = "KEHILLAH_SIDE_SCORE"
-											align = nobaseline|hcenter
-											autoresize = yes
-										}
-									}
-									# The chance that he votes for it, and why.
-									widget = {
-										size = { 40 24 }
-										parentanchor = bottom|right
-										datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kehillah_motion', Activity.MakeScope ).GetScriptValueBreakdown( 'kehillah_synod_lean_value' )]"
-										tooltipwidget = { widget_value_breakdown_tooltip = {} }
-										text_single = {
-											parentanchor = center
-											text = "KEHILLAH_SIDE_LEAN"
-											align = nobaseline|hcenter
-											autoresize = yes
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
+		fixedgridbox = {
+			minimumsize = { 246 0 }
+			addcolumn = 82
+			addrow = 92
+			flipdirection = yes
+			datamodel_wrap = 3
+			block "side_people" {}
+			item = { widget_kehillah_delegate = {} }
 		}
 	}
 
-	type widget_kehillah_side_against = widget {
-		size = { 275 233 }
+	# How the voices stand: green for, red against, grey between them. The
+	# mark is what carries the question.
+	type widget_kehillah_balance = widget {
+		size = { 246 66 }
 
-		state = {
-			name = _show
-			trigger_when = "[DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' ) )]"
-			on_start = "[ActivityWindow.SetAllPhasesGuestSubsetSortingDescending( 'kehillah_against', 'kehillah_synod_score_against_value' )]"
+		widget = {
+			parentanchor = top|hcenter
+			position = { 0 16 }
+			size = { 236 18 }
+
+			progressbar_standard = {
+				size = { 100% 100% }
+				min = 0
+				max = 100
+				value = "[Multiply_float( Divide_float( IntToFloat( Add_int32( GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) ), GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) ) ) ), IntToFloat( Max_int32( '(int32)1', Add_int32( Add_int32( GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) ), GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) ) ), GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' ) ) ) ) ) ), '(float)100' )]"
+				blockoverride "progress_textures"
+				{
+					progresstexture = "gfx/interface/progressbars/progress_gray.dds"
+					noprogresstexture = "gfx/interface/progressbars/progress_red.dds"
+				}
+			}
+			progressbar_standard = {
+				size = { 100% 100% }
+				min = 0
+				max = 100
+				value = "[Multiply_float( Divide_float( IntToFloat( GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) ) ), IntToFloat( Max_int32( '(int32)1', Add_int32( Add_int32( GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) ), GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) ) ), GetDataModelSize( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' ) ) ) ) ) ), '(float)100' )]"
+				blockoverride "progress_textures"
+				{
+					progresstexture = "gfx/interface/progressbars/progress_bright_green.dds"
+					noprogresstexture = "gfx/interface/progressbars/blank.dds"
+				}
+			}
+			icon = {
+				visible = "[Not( GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_share_needed_value' ), '(CFixedPoint)50' ) )]"
+				position = { 108 -13 }
+				size = { 20 20 }
+				texture = "gfx/interface/icons/laws/law_pass_threshold.dds"
+				alwaystransparent = yes
+			}
+			icon = {
+				visible = "[Not( GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_share_needed_value' ), '(CFixedPoint)50' ) )]"
+				position = { 117 3 }
+				size = { 2 15 }
+				texture = "gfx/interface/colors/black.dds"
+				alpha = 0.7
+				alwaystransparent = yes
+			}
+			icon = {
+				visible = "[GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_share_needed_value' ), '(CFixedPoint)50' )]"
+				position = { 147 -13 }
+				size = { 20 20 }
+				texture = "gfx/interface/icons/laws/law_pass_threshold.dds"
+				alwaystransparent = yes
+			}
+			icon = {
+				visible = "[GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_share_needed_value' ), '(CFixedPoint)50' )]"
+				position = { 156 3 }
+				size = { 2 15 }
+				texture = "gfx/interface/colors/black.dds"
+				alpha = 0.7
+				alwaystransparent = yes
+			}
 		}
 
-		vbox = {
-			layoutpolicy_horizontal = expanding
-			layoutpolicy_vertical = expanding
-
-			hbox = {
-				layoutpolicy_horizontal = expanding
-				margin = { 0 5 }
-				spacing = 5
-				tooltip = "KEHILLAH_SIDE_AGAINST_TT"
-
-				text_single = {
-					text = "KEHILLAH_SIDE_AGAINST"
-					align = nobaseline|hcenter
-					using = Font_Type_Flavor
-					fontsize_min = 16
-					fontsize = 22
-					default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
-					autoresize = yes
-				}
-				text_single = {
-					text = "[ActivityWindow.GetCurrentPhaseSubsetSizeLabel( 'kehillah_against' )]"
-					align = nobaseline|hcenter
-					fontsize_min = 16
-					fontsize = 22
-					autoresize = yes
-				}
-
-				background = {
-					tintcolor = { 0.85 0.55 0.5 0.8 }
-					texture = "gfx/interface/colors/white.dds"
-					using = Mask_Rough_Edges
-					modify_texture = {
-						texture = "gfx/interface/component_masks/mask_fade_horizontal_short.dds"
-						blend_mode = alphaMultiply
-						alpha = 0.5
-					}
-				}
-			}
-
-			scrollbox = {
-				layoutpolicy_horizontal = expanding
-				layoutpolicy_vertical = expanding
-
-				blockoverride "scrollbox_margins"
-				{
-					margin_top = 10
-					margin_bottom = 0
-					margin_left = 5
-					margin_right = 20
-				}
-
-				blockoverride "scrollbox_content"
-				{
-					vbox = {
-						text_single = {
-							visible = "[IsDataModelEmpty( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' ) )]"
-							text = "KEHILLAH_SIDE_NOBODY"
-							default_format = "#weak"
-							align = nobaseline
-						}
-						fixedgridbox = {
-							addcolumn = 85
-							addrow = 120
-							flipdirection = yes
-							datamodel_wrap = 3
-							datamodel = "[ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' )]"
-							item = {
-								widget = {
-									size = { 85 118 }
-									portrait_head_small = {}
-									# How strongly he feels, and why.
-									widget = {
-										size = { 80 24 }
-										parentanchor = bottom|hcenter
-										datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kehillah_motion', Activity.MakeScope ).GetScriptValueBreakdown( 'kehillah_synod_score_value' )]"
-										tooltipwidget = { widget_value_breakdown_tooltip = {} }
-										text_single = {
-											parentanchor = center
-											text = "KEHILLAH_SIDE_SCORE"
-											align = nobaseline|hcenter
-											autoresize = yes
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
+		text_single = {
+			visible = "[And( Not( Activity.IsComplete ), GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_voices_short_value' ), '(CFixedPoint)0' ) )]"
+			parentanchor = bottom|hcenter
+			position = { 0 -8 }
+			text = "KEHILLAH_SIDES_TOO_FEW"
+			default_format = "#weak"
+			align = nobaseline|hcenter
+			autoresize = yes
+		}
+		text_single = {
+			visible = "[And( Not( And( Not( Activity.IsComplete ), GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_voices_short_value' ), '(CFixedPoint)0' ) ) ), Not( GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_share_needed_value' ), '(CFixedPoint)50' ) ) )]"
+			parentanchor = bottom|hcenter
+			position = { 0 -8 }
+			text = "KEHILLAH_SIDES_MAJORITY"
+			default_format = "#weak"
+			align = nobaseline|hcenter
+			autoresize = yes
+		}
+		text_single = {
+			visible = "[And( Not( And( Not( Activity.IsComplete ), GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_voices_short_value' ), '(CFixedPoint)0' ) ) ), GreaterThan_CFixedPoint( GuiScope.SetRoot( Activity.MakeScope ).ScriptValue( 'kehillah_sitting_share_needed_value' ), '(CFixedPoint)50' ) )]"
+			parentanchor = bottom|hcenter
+			position = { 0 -8 }
+			text = "KEHILLAH_SIDES_TWO_THIRDS"
+			default_format = "#weak"
+			align = nobaseline|hcenter
+			autoresize = yes
 		}
 	}
-
 }
 
 widget = {
@@ -341,6 +233,11 @@ widget = {
 		layoutpolicy_horizontal = expanding
 		layoutpolicy_vertical = expanding
 
+		# The subwindow's own picture lets the map through.
+		background = {
+			using = Background_Area_ExtraDark
+			margin = { 6 8 }
+		}
 		background = {
 			texture = "gfx/interface/component_tiles/tile_window_background_subwindow.dds"
 			spriteType = Corneredtiled
@@ -357,8 +254,101 @@ widget = {
 			}
 		}
 
-		widget_kehillah_side_for = {}
-		widget_kehillah_side_undecided = {}
-		widget_kehillah_side_against = {}
+		# The same blue band as the window beside it.
+		widget = {
+			size = { 275 44 }
+
+			background = {
+				using = Background_Header
+				margin = { 6 0 }
+			}
+			background = {
+				using = Background_Header_Pattern
+				margin = { 6 0 }
+			}
+
+			text_single = {
+				parentanchor = center
+				text = "KEHILLAH_SIDES_TITLE"
+				align = nobaseline|center
+				using = Font_Type_Flavor
+				fontsize = 23
+				default_format = "#high;glow_color:{0.1,0.1,0.1,1.0}"
+				autoresize = yes
+			}
+		}
+
+		widget_kehillah_balance = {}
+
+		scrollbox = {
+			layoutpolicy_horizontal = expanding
+			layoutpolicy_vertical = expanding
+
+			blockoverride "scrollbox_background" {}
+			blockoverride "scrollbox_margins"
+			{
+				margin_top = 4
+				margin_bottom = 12
+				margin_left = 8
+				margin_right = 16
+			}
+			blockoverride "scrollbox_content"
+			{
+				vbox = {
+					vbox_kehillah_side = {
+						blockoverride "side_sort" {
+							state = {
+								name = _show
+								trigger_when = "[DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) )]"
+								on_start = "[ActivityWindow.SetAllPhasesGuestSubsetSortingDescending( 'kehillah_for', 'kehillah_sitting_order_for_value' )]"
+							}
+						}
+						blockoverride "side_tooltip" { tooltip = "KEHILLAH_SIDE_FOR_TT" }
+						blockoverride "side_tint" { tintcolor = { 0.32 0.55 0.28 0.75 } }
+						blockoverride "side_icon" { texture = "gfx/interface/icons/laws/law_approve.dds" }
+						blockoverride "side_name" { text = "KEHILLAH_SIDE_FOR" }
+						blockoverride "side_number" { text = "KEHILLAH_SIDE_FOR_NUMBER" }
+						blockoverride "side_empty" { visible = "[IsDataModelEmpty( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' ) )]" }
+						blockoverride "side_people" { datamodel = "[ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_for' )]" }
+					}
+					vbox_kehillah_side = {
+						blockoverride "side_sort" {
+							state = {
+								name = _show
+								trigger_when = "[DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) )]"
+								on_start = "[ActivityWindow.SetAllPhasesGuestSubsetSortingDescending( 'kehillah_undecided', 'kehillah_sitting_order_for_value' )]"
+							}
+						}
+						blockoverride "side_tooltip" { tooltip = "KEHILLAH_SIDE_UNDECIDED_TT" }
+						blockoverride "side_tint" { tintcolor = { 0.45 0.5 0.55 0.6 } }
+						blockoverride "side_icon" { texture = "gfx/interface/icons/icon_opinion.dds" }
+						blockoverride "side_name" { text = "KEHILLAH_SIDE_UNDECIDED" }
+						blockoverride "side_number" { text = "KEHILLAH_SIDE_UNDECIDED_NUMBER" }
+						blockoverride "side_empty" { visible = "[IsDataModelEmpty( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) )]" }
+						blockoverride "side_note" {
+							visible = "[And( DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' ) ), Not( Activity.IsComplete ) )]"
+							tooltipwidget = { widget_value_breakdown_tooltip = { datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_motion', Activity.MakeScope ).GetScriptValueBreakdown( 'kehillah_synod_lean_value' )]" } }
+						}
+						blockoverride "side_people" { datamodel = "[ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_undecided' )]" }
+					}
+					vbox_kehillah_side = {
+						blockoverride "side_sort" {
+							state = {
+								name = _show
+								trigger_when = "[DataModelHasItems( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' ) )]"
+								on_start = "[ActivityWindow.SetAllPhasesGuestSubsetSortingDescending( 'kehillah_against', 'kehillah_sitting_order_against_value' )]"
+							}
+						}
+						blockoverride "side_tooltip" { tooltip = "KEHILLAH_SIDE_AGAINST_TT" }
+						blockoverride "side_tint" { tintcolor = { 0.62 0.27 0.23 0.75 } }
+						blockoverride "side_icon" { texture = "gfx/interface/icons/laws/law_dissent.dds" }
+						blockoverride "side_name" { text = "KEHILLAH_SIDE_AGAINST" }
+						blockoverride "side_number" { text = "KEHILLAH_SIDE_AGAINST_NUMBER" }
+						blockoverride "side_empty" { visible = "[IsDataModelEmpty( ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' ) )]" }
+						blockoverride "side_people" { datamodel = "[ActivityWindow.GetCurrentPhaseGuestSubset( 'kehillah_against' )]" }
+					}
+				}
+			}
+		}
 	}
 }
