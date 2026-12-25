@@ -671,9 +671,17 @@ kehillah_work.0130 = {
 		kehillah_ct_pick_scholar_effect = yes
 	}
 
+	# A story for a child; a verse he knows for a grown pupil.
 	option = {
 		name = kehillah_work.0130.a
+		trigger = { scope:kehillah_ct_person = { is_adult = no } }
 		kehillah_ct_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_work.0130.a WIN = kehillah_ct_pupil_pleased_effect LOSE = kehillah_ct_same_effect }
+	}
+
+	option = {
+		name = kehillah_work.0130.d
+		trigger = { scope:kehillah_ct_person = { is_adult = yes } }
+		kehillah_ct_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_work.0130.d WIN = kehillah_ct_pupil_pleased_effect LOSE = kehillah_ct_same_effect }
 	}
 
 	option = {
@@ -692,33 +700,95 @@ kehillah_work.0130 = {
 	}
 }
 
+# A child asks; a grown pupil asks as one; a Cold or zealous ruler came to argue
+# (scope:kehillah_ct_argues, set once here).
 kehillah_work.0131 = {
 	type = character_event
 	title = kehillah_work.0131.t
-	desc = kehillah_work.0131.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_ct_argues
+					scope:kehillah_ct_person.faith.religion = religion:christianity_religion
+				}
+				desc = kehillah_work.0131.desc_argue_christian
+			}
+			triggered_desc = { trigger = { exists = scope:kehillah_ct_argues } desc = kehillah_work.0131.desc_argue_muslim }
+			triggered_desc = { trigger = { scope:kehillah_ct_person = { is_adult = yes } } desc = kehillah_work.0131.desc_adult }
+			desc = kehillah_work.0131.desc
+		}
+	}
 	theme = faith
 	override_background = { reference = corridor_day }
 	left_portrait = { character = root animation = worry }
-	right_portrait = { character = scope:kehillah_ct_person animation = interested }
+	right_portrait = {
+		character = scope:kehillah_ct_person
+		triggered_animation = {
+			trigger = { exists = scope:kehillah_ct_argues }
+			animation = debating
+		}
+		animation = interested
+	}
 
 	trigger = {
 		kehillah_ct_chain_trigger = yes
 		scope:kehillah_ct_person ?= { is_alive = yes }
 	}
 	on_trigger_fail = { kehillah_ct_chain_broken_effect = yes }
+	immediate = {
+		if = {
+			limit = {
+				scope:kehillah_ct = { var:kehillah_ct_why = flag:self }
+				scope:kehillah_ct_person = { kehillah_ct_learns_to_argue_trigger = yes }
+			}
+			save_scope_value_as = { name = kehillah_ct_argues value = yes }
+		}
+	}
+
+	# He came to argue.
+	option = {
+		name = {
+			trigger = { scope:kehillah_ct_person.faith.religion = religion:christianity_religion }
+			text = kehillah_work.0131.d_christian
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_ct_person.faith.religion = religion:christianity_religion } }
+			text = kehillah_work.0131.d_muslim
+		}
+		trigger = { exists = scope:kehillah_ct_argues }
+		kehillah_ct_test_effect = { WHO = root SKILL = learning KEY = kehillah_work.0131.d WIN = kehillah_ct_pupil_won_effect LOSE = kehillah_ct_overheard_effect }
+	}
 
 	option = {
+		name = kehillah_work.0131.e
+		trigger = { exists = scope:kehillah_ct_argues }
+		custom_tooltip = kehillah_ct_same_tt
+	}
+
+	option = {
+		name = kehillah_work.0131.f
+		trigger = { exists = scope:kehillah_ct_argues }
+		kehillah_ct_pupil_pleased_effect = yes
+		add_piety = minor_piety_loss
+	}
+
+	# He only asks.
+	option = {
 		name = kehillah_work.0131.a
+		trigger = { NOT = { exists = scope:kehillah_ct_argues } }
 		kehillah_ct_test_effect = { WHO = root SKILL = diplomacy KEY = kehillah_work.0131.a WIN = kehillah_ct_pupil_won_effect LOSE = kehillah_ct_overheard_effect }
 	}
 
 	option = {
 		name = kehillah_work.0131.b
+		trigger = { NOT = { exists = scope:kehillah_ct_argues } }
 		custom_tooltip = kehillah_ct_same_tt
 	}
 
 	option = {
 		name = kehillah_work.0131.c
+		trigger = { NOT = { exists = scope:kehillah_ct_argues } }
 		kehillah_ct_better_effect = yes
 		scope:kehillah_ct_person = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
 	}

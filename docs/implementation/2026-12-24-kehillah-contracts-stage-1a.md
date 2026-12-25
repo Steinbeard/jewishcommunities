@@ -53,6 +53,18 @@ number on the contract: two or more earns the fee **or** a favor, one earns part
   from the leader's own purse are removed.
 - **William's royal loan** (the Norman story) is now posted on the same board.
 
+## Hebrew lessons for a grown pupil
+
+2026-12-25, after Daniel saw a zealous count who hates Jews ask a child's question. Children keep the old text.
+
+- **A Cold or zealous Christian or Muslim ruler learns Hebrew to argue with us** (`kehillah_ct_learns_to_argue_trigger`). The offer
+  says so. In the second lesson he argues from "Let us make man" (Genesis 1) or "a prophet from among their brothers"
+  (Deuteronomy 18). You answer on Learning, stay out of it, or let him win for a little piety.
+- **Any other adult** asks the old question as a grown man, with the old options. That includes Cold and zealous rulers of other
+  faiths, who don't share our scripture; their offer is the ordinary one.
+- **The first lesson** begins with a verse an adult knows, not a story.
+- **Hostile rulers still never ask.** Pay, favors and the better outlook afterwards are unchanged.
+
 ## For whoever builds next
 
 - **The chains are generated.** The texts and events were written from two scripts that are not in the repository; edit
