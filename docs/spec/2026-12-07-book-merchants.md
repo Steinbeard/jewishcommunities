@@ -270,3 +270,17 @@ himself moves gold into the Treasury through vanilla first; an own-purse toggle 
 tried and removed the same day at Daniel's word. The AI's limit is half its communal funds. The dealer is still
 paid in gold. Seek a copy was moved to the communal chest at the same time; see
 [book contracts and the demand for books](2026-12-07-book-contracts-and-demand.md) §9.
+
+## Addendum 3 (2026-12-25): books as rows, prices in numbers
+
+Daniel, on the live event: the option tooltips are "confusing/redundant", and the books should have
+hoverable info like the Sofer's proposal. This replaces "price factors are named, not numbered"
+above.
+
+- Each book is a row under the text
+  (`gui/event_window_widgets/event_window_widget_kehillah_book_dealer_offers.gui`): name, standing,
+  state of the copy, price. Hovering the name opens the Library's card. Hovering the price shows what
+  makes it up, in gold (`kehillah_bm_price_shown_<N>_value`, which sums to the price).
+- A Buy option says only what it costs, that the copy joins the library, whether it is worn or
+  fragile, and, on a contract delivery, that the dealer leaves after one sale.
+- Closing a book search no longer prints a line for every withdrawn offer in an option's tooltip.
