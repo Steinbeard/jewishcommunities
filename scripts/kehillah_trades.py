@@ -73,7 +73,7 @@ def annex(t, i):
     potential = f"\tcan_construct_potential = {{\n\t\t{gate(t)}\n\t}}\n" if gate(t) else ""
     return f"""{keys[i]} = {{
 	slot_type = internal
-	construction_time = {54 if i == 0 else 72}
+	construction_time = {120 if i == 0 else 180}
 	allowed_domicile_types = {{ kehillah_quarter }}
 	previous_building = {previous}
 {potential}

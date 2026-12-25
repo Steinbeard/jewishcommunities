@@ -53,9 +53,13 @@ kehillah_writing_choose_project_effect = {
 		}
 		set_variable = kehillah_petahiah_writing_travels
 	}
-	# A study course gives way to the book (the scheme starts a day later).
+	# A study course gives way to the book (the scheme starts a day later),
+	# unless the author can do both (kehillah_writing_beside_study_trigger).
 	if = {
-		limit = { any_scheme = { type = kehillah_study_torah } }
+		limit = {
+			any_scheme = { type = kehillah_study_torah }
+			kehillah_writing_beside_study_trigger = no
+		}
 		custom_tooltip = kehillah_writing_ends_study_tt
 		hidden_effect = { kehillah_writing_end_study_effect = yes }
 	}
@@ -103,15 +107,15 @@ kehillah_writing_start_effect = {
 		trigger_event = { id = kehillah_writing.0011 days = 1 }
 	}
 	# 2026-11-24 (Daniel: "it should just give you an option to replace your
-	# current scheme"): another personal scheme is in the way -- ask whether to
-	# set it aside. The draft is kept for the answer; the spark is used up only
+	# current scheme"): another scheme of the same group is in the way -- ask
+	# whether to set it aside. The draft is kept for the answer; the spark is used up only
 	# when writing begins.
 	else_if = {
 		limit = {
 			is_ai = no
 			has_variable = kehillah_writing_form
 			piety >= kehillah_rabbi_book_piety_cost
-			any_scheme = { is_scheme_category = personal NOT = { scheme_type = kehillah_writing } }
+			any_scheme = { is_scheme_category = political NOT = { scheme_type = kehillah_writing } }
 		}
 		trigger_event = kehillah_writing.0012
 	}
@@ -146,12 +150,12 @@ kehillah_writing_start_effect = {
 	}
 }
 
-# Scope: the author, from kehillah_writing.0012. Ends every other personal
-# scheme (a study course through its own cleanup).
+# Scope: the author, from kehillah_writing.0012. Ends every other scheme of
+# the group writing belongs to (a study course through its own cleanup).
 kehillah_writing_set_aside_schemes_effect = {
 	kehillah_writing_end_study_effect = yes
 	every_scheme = {
-		limit = { is_scheme_category = personal NOT = { scheme_type = kehillah_writing } }
+		limit = { is_scheme_category = political NOT = { scheme_type = kehillah_writing } }
 		end_scheme = yes
 	}
 }
