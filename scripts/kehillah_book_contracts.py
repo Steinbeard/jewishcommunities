@@ -64,11 +64,24 @@ kehillah_book_contract.11 = {
   # Charge the nonrefundable search fee only on final confirmation.
   show_as_tooltip = {{ kehillah_spend_communal_funds_effect = {{ AMOUNT = kehillah_bc_search_fee }} }}
   hidden_effect = {{
-   kehillah_bc_post_effect = {{ BUDGET = kehillah_bc_search_fee LEANING = {number} }}
+   save_scope_value_as = {{ name = kehillah_bc_chosen_leaning value = {number} }}
+   trigger_event = kehillah_book_contract.13
   }}
   ai_chance = {{ base = {'60' if number == 1 else '10'} {taste} }}
  }}''')
+    # 2026-12-25: an option's tooltip runs everything in the option every frame,
+    # hidden_effect too, so the posting itself is in a hidden event.
     events += [' option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }', '}', '''
+# Post the search chosen in .11 or kehillah_study_guidance.0002. A hidden event
+# because an option's tooltip runs all of the option every frame, and the
+# posting reads variables it has only just set: 2,600 error.log lines a minute.
+kehillah_book_contract.13 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  kehillah_bc_post_effect = { BUDGET = kehillah_bc_search_fee LEANING = scope:kehillah_bc_chosen_leaning }
+ }
+}
 kehillah_book_contract.12 = {
  type = character_event
  title = kehillah_bc_status_title

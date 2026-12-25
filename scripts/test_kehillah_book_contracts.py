@@ -267,6 +267,21 @@ class BookContractFinance(unittest.TestCase):
             self.assertIn('kehillah_bm_price_' + str(number) + '_value = {', values)
             self.assertIn('KehillahBmWorkName' + str(number) + ' = {', loc)
 
+    def test_options_never_post_a_search_themselves(self):
+        # An option's tooltip runs the whole option every frame; posting there floods error.log.
+        for path, key, leanings in [('events/kehillah_book_contract_events.txt', 'kehillah_book_contract.11', [0, 1, 3]),
+                                    ('events/kehillah_study_guidance_events.txt', 'kehillah_study_guidance.0002', [4])]:
+            event = body(read(path), key)
+            self.assertNotIn('kehillah_bc_post_effect', event)
+            self.assertEqual(event.count('trigger_event = kehillah_book_contract.13'), len(leanings))
+            for leaning in leanings:
+                self.assertIn(f'name = kehillah_bc_chosen_leaning value = {leaning} }}', event)
+        # The named book is a flag, which save_scope_value_as turns into a number.
+        self.assertIn('var:kehillah_study_guidance_confirm_work = { save_scope_as = kehillah_bc_requested_work }', event)
+        post = body(read('events/kehillah_book_contract_events.txt'), 'kehillah_book_contract.13')
+        self.assertIn('hidden = yes', post)
+        self.assertIn('LEANING = scope:kehillah_bc_chosen_leaning', post)
+
     def test_unclaimed_refund_is_retained_and_dead_taker_is_not_paid(self):
         f, buyer, seller, lib = self.setup_case()
         lib.holder = None

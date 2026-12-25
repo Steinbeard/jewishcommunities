@@ -215,3 +215,11 @@ Validator comparison: xTiger before/after totals are identical: 0 fatal, 1061 er
 ### Search fee and faster sourcing — 2026-12-17
 
 **Status: SOURCE UPDATED; runtime checks pending.** Supersedes upfront purchase reserves for new requests. A fixed 5-gold nonrefundable search fee is charged only when the search instructions are confirmed. New escrow is zero; the selected book is paid from communal funds on arrival. Existing funded notices retain their escrow and refund accounting. With zero escrow there is no additional refusal fee. Search starts on acceptance: AI takes 14 days, player rounds 7 days (copying leads 14). Untaken notices fall back after 30 days; accepted jobs expire after 180 days. Native travel adds distance-dependent time. Sofer base copying remains 270/540 days. Arrival prose describes the apparent haul quality; deception can still conceal defects. Search quality no longer silently modifies prices; explicit Stewardship bargaining is available on commissioned deliveries too.
+
+### Search posted from a hidden event; the named book reaches the merchants — 2026-12-25
+
+**Status: BUILT and seen in the game.** The options of `kehillah_book_contract.11` and `kehillah_study_guidance.0002` ran the whole posting inside `hidden_effect`. An option's tooltip runs all of the option every frame, so resting the mouse on one wrote about 2,600 error.log lines a minute. The options now save their leaning and fire the hidden `kehillah_book_contract.13`, which posts the search. A test keeps the posting out of both events.
+
+The study guidance request also lost its book. It saved the title with `save_scope_value_as`, which keeps numbers only, so merchants never searched for the work the player named. It is now saved as a scope.
+
+Played: both options hovered for ten seconds each with nothing logged; 5 gold charged once; the leaning, the wait and the named book all set. Not played: a merchant taking up a named request and arriving with the book.
