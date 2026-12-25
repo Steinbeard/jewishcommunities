@@ -83,9 +83,24 @@ kehillah_sanhedrin_yearly_pulse = {
 
 on_title_gain = {
 	on_actions = {
+		kehillah_chest_mark_on_title_gain
 		kehillah_sanhedrin_on_title_gain
 		kehillah_landed_on_title_gain
 		kehillah_gaonate_on_title_gain
+	}
+}
+
+# A community that passes from a living leader (he stepped down, or lost it)
+# leaves its old chest in his purse, so the new one owes nothing back
+# (kehillah_reconcile_landed_government_effect). First in the list, before
+# anything reconciles the new leader.
+kehillah_chest_mark_on_title_gain = {
+	trigger = {
+		scope:title = { has_variable = kehillah_chest_when_landed }
+		scope:previous_holder ?= { is_alive = yes }
+	}
+	effect = {
+		scope:title = { remove_variable = kehillah_chest_when_landed }
 	}
 }
 
@@ -163,6 +178,16 @@ kehillah_landed_on_government_change = {
 		has_government = theocracy_government
 	}
 	effect = {
+		# A Kohen Gadol who heads the faith can't leave the church government
+		# while he does (kehillah_kohen_gadol_on_county_lost).
+		if = {
+			limit = {
+				exists = global_var:kehillah_kohen_gadol_is_head
+				exists = global_var:kehillah_kohen_gadol_title
+				global_var:kehillah_kohen_gadol_title.holder ?= this
+			}
+			kehillah_kohen_gadol_lapse_effect = yes
+		}
 		kehillah_reconcile_landed_government_effect = yes
 		trigger_event = { id = kehillah_synod.0003 days = 1 }
 	}
@@ -175,13 +200,26 @@ kehillah_landed_on_government_change = {
 # catches a transfer that was still resolving. Runs alongside the
 # community's own kehillah_on_title_gain, which only acts when the
 # government is not a Kehillah one at all.
+# A computer leader who takes a county by any other road than our own effects
+# (a claim pressed for him, an inheritance) is on the feudal government before
+# this runs, and without a Quarter (live, 2026-12-25). His first title still
+# says who he is.
 kehillah_landed_on_title_gain = {
 	trigger = {
-		government_has_flag = government_is_kehillah
-		scope:title = {
-			OR = {
-				is_kehillah_title_trigger = yes
-				tier = tier_county
+		OR = {
+			AND = {
+				government_has_flag = government_is_kehillah
+				scope:title = {
+					OR = {
+						is_kehillah_title_trigger = yes
+						tier = tier_county
+					}
+				}
+			}
+			AND = {
+				scope:title = { tier = tier_county }
+				is_landed = yes
+				primary_title ?= { is_kehillah_title_trigger = yes }
 			}
 		}
 	}
@@ -189,6 +227,20 @@ kehillah_landed_on_title_gain = {
 		kehillah_reconcile_landed_government_effect = yes
 		trigger_event = { id = kehillah_synod.0003 days = 1 }
 	}
+}
+
+# The other way: a landed leader who loses a county. If it was his last, he is
+# back on his community's own government the next day, not at the next yearly
+# check (2026-12-25). Whether he still holds land is asked then
+# (kehillah_reconcile_landed_government_effect), when the change has settled.
+on_title_lost = { on_actions = { kehillah_landed_on_title_lost } }
+kehillah_landed_on_title_lost = {
+	trigger = {
+		is_alive = yes
+		government_has_flag = government_is_kehillah_landed
+		scope:title = { tier = tier_county }
+	}
+	effect = { trigger_event = { id = kehillah_synod.0003 days = 1 } }
 }
 
 # Custom rites can fill an office as soon as their doctrine is in force.

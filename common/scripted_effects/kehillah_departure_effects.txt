@@ -191,6 +191,35 @@ kehillah_departure_prepare_effect = {
 kehillah_departure_finish_effect = {
 	debug_log = "kehillah_departure_finish_effect: begin"
 
+	# 2026-12-25: a leader who still holds land stays its ruler and takes to no
+	# road. The game itself puts him on the government of a landed lord, and he
+	# keeps his own lord. A wanderer's title on top of a county made him a camp
+	# leader with a county (live).
+	if = {
+		limit = { is_landed = yes }
+		debug_log = "kehillah_departure_finish_effect: he still holds land, no wanderer's title"
+	}
+	else = { kehillah_departure_to_the_road_effect = yes }
+
+	# THE LEGACY FRAGMENT OF GREATNESS (S1). What the leader carries away
+	# is reputation, not the institution: prestige scaled from the
+	# community's Greatness at the moment of departure. Kept as a plain
+	# prestige award rather than a new modifier -- the smallest thing that
+	# makes the years count for something, and it needs no new art, loc
+	# key or modifier definition. Tunable in one place.
+	if = {
+		limit = { has_variable = kehillah_departure_greatness_banked }
+		add_prestige = kehillah_departure_legacy_prestige_value
+		remove_variable = kehillah_departure_greatness_banked
+		debug_log = "kehillah_departure_finish_effect: paid the legacy prestige award"
+	}
+
+	debug_log = "kehillah_departure_finish_effect: end"
+}
+
+# The wanderer's title, camp and law. Only from kehillah_departure_finish_effect.
+kehillah_departure_to_the_road_effect = {
+
 	if = { limit = { exists = domicile } debug_log = "kehillah_departure_finish_effect: WARNING leader still has a domicile before the camp is created" }
 	else = { debug_log = "kehillah_departure_finish_effect: leader has no domicile before the camp is created (expected)" }
 
@@ -248,21 +277,6 @@ kehillah_departure_finish_effect = {
 		limit = { NOT = { has_realm_law = landless_adventurer_succession_law } }
 		add_realm_law = landless_adventurer_succession_law
 	}
-
-	# THE LEGACY FRAGMENT OF GREATNESS (S1). What the leader carries away
-	# is reputation, not the institution: prestige scaled from the
-	# community's Greatness at the moment of departure. Kept as a plain
-	# prestige award rather than a new modifier -- the smallest thing that
-	# makes the years count for something, and it needs no new art, loc
-	# key or modifier definition. Tunable in one place.
-	if = {
-		limit = { has_variable = kehillah_departure_greatness_banked }
-		add_prestige = kehillah_departure_legacy_prestige_value
-		remove_variable = kehillah_departure_greatness_banked
-		debug_log = "kehillah_departure_finish_effect: paid the legacy prestige award"
-	}
-
-	debug_log = "kehillah_departure_finish_effect: end"
 }
 
 # ---------------------------------------------------------------------

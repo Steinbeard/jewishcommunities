@@ -9,6 +9,14 @@
 #   .4  (Kehillah leader) force the Jewish-majority conversion now
 #   .5  (landless Jew, not a Kehillah leader) act as a fallen ruler whose
 #       last county was where he stands; opens kehillah_fallen_realm.0001
+#   .6  (Kehillah leader) hold Unrelenting Faith personally
+# The landed Kehillah (2026-12-25, docs/spec/2026-12-25-landed-kehillah-repairs.md):
+#   .7  (any ruler) report land, government, purse, army, tribute, truce, heirs
+#   .8 / .9 / .10  (Kehillah leader, his county Jewish) rise for the county /
+#       the duchy / the county as a messianic rising
+#   .11 / .12 / .13  end the rising: victory / white peace / defeat
+#   .14 (landed leader) may he fight for Jerusalem, and if not, why
+#   .15 (landed leader) lose every county he holds, as a conquest
 # =====================================================================
 namespace = kehillah_revolt_debug
 
@@ -119,5 +127,206 @@ kehillah_revolt_debug.6 = {
 			force_set_personal_tenet = tenet_unrelenting_faith
 		}
 		debug_log = "REVOLT DEBUG: personal tenet set to Unrelenting Faith"
+	}
+}
+
+# Report on any ruler.
+kehillah_revolt_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "LANDED: report"
+		save_scope_value_as = { name = kl_gold value = gold }
+		save_scope_value_as = { name = kl_strength value = max_military_strength }
+		save_scope_value_as = { name = kl_maa_max value = maa_regiments_max_count }
+		save_scope_value_as = { name = kl_maa value = maa_regiments_count }
+		save_scope_value_as = { name = kl_knights_max value = max_number_of_knights }
+		save_scope_value_as = { name = kl_knights value = number_of_knights }
+		save_scope_value_as = { name = kl_domain value = domain_size }
+		save_scope_value_as = { name = kl_domain_limit value = domain_limit }
+		if = {
+			limit = { has_treasury = yes }
+			save_scope_value_as = { name = kl_chest value = treasury }
+			debug_log = "LANDED: chest=yes"
+		}
+		else = { debug_log = "LANDED: chest=no" }
+		if = { limit = { is_landed = yes } debug_log = "LANDED: holds land=yes" }
+		else = { debug_log = "LANDED: holds land=no" }
+		if = { limit = { has_government = kehillah_government } debug_log = "LANDED: government=kehillah" }
+		else_if = { limit = { has_government = kehillah_landed_government } debug_log = "LANDED: government=landed kehillah" }
+		else_if = { limit = { has_government = theocracy_government } debug_log = "LANDED: government=CHURCH" }
+		else = { debug_log = "LANDED: government=OTHER" }
+		if = { limit = { exists = domicile } debug_log = "LANDED: Quarter=yes" }
+		else = { debug_log = "LANDED: Quarter=no" }
+		if = { limit = { primary_title ?= { is_kehillah_title_trigger = yes } } debug_log = "LANDED: community is first title=yes" }
+		else = { debug_log = "LANDED: community is first title=no" }
+		if = {
+			limit = { is_independent_ruler = yes }
+			debug_log = "LANDED: independent=yes"
+		}
+		else = {
+			debug_log = "LANDED: independent=no"
+			liege ?= { save_scope_as = kl_liege }
+		}
+		if = { limit = { is_tributary = yes } debug_log = "LANDED: tributary=yes" }
+		else = { debug_log = "LANDED: tributary=no" }
+		var:kehillah_revolt_debug_king ?= {
+			save_scope_as = kl_king
+			if = { limit = { has_truce = root } debug_log = "LANDED: truce binds the king=yes" }
+			else = { debug_log = "LANDED: truce binds the king=no" }
+			if = { limit = { root = { has_truce = prev } } debug_log = "LANDED: truce binds the leader=yes" }
+			else = { debug_log = "LANDED: truce binds the leader=no" }
+		}
+		if = {
+			limit = { primary_title ?= { has_variable = kehillah_chest_when_landed } }
+			save_scope_value_as = { name = kl_chest_noted value = primary_title.var:kehillah_chest_when_landed }
+		}
+		if = { limit = { exists = player_heir } player_heir = { save_scope_as = kl_player_heir } }
+		else = { debug_log = "LANDED: no player heir" }
+		primary_title ?= {
+			save_scope_as = kl_first_title
+			current_heir ?= { save_scope_as = kl_first_title_heir }
+		}
+		random_held_title = {
+			limit = { tier = tier_county }
+			save_scope_as = kl_a_county
+			current_heir ?= { save_scope_as = kl_a_county_heir }
+		}
+		debug_log_scopes = yes
+	}
+}
+
+# Rise for the county.
+kehillah_revolt_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kl_king }
+		set_variable = { name = kehillah_revolt_debug_king value = scope:kl_king }
+		set_variable = { name = kehillah_revolt_target value = domicile.domicile_location.county }
+		kehillah_revolt_rise_effect = yes
+	}
+}
+
+# Rise for the duchy.
+kehillah_revolt_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kl_king }
+		set_variable = { name = kehillah_revolt_debug_king value = scope:kl_king }
+		set_variable = { name = kehillah_revolt_target value = domicile.domicile_location.county.duchy }
+		kehillah_revolt_rise_effect = yes
+	}
+}
+
+# Rise for the county, messianic.
+kehillah_revolt_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kl_king }
+		set_variable = { name = kehillah_revolt_debug_king value = scope:kl_king }
+		if = {
+			limit = { NOT = { kehillah_has_messianic_hope_trigger = yes } }
+			force_set_personal_tenet = tenet_kehillah_messianic_hope
+		}
+		set_variable = { name = kehillah_revolt_target value = domicile.domicile_location.county }
+		set_variable = { name = kehillah_revolt_messianic value = yes }
+		kehillah_revolt_rise_effect = yes
+	}
+}
+
+# End the rising: victory.
+kehillah_revolt_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_character_war = {
+			limit = { using_cb = kehillah_jewish_revolt_cb }
+			debug_log = "LANDED: ending the rising, victory"
+			end_war = attacker
+		}
+	}
+}
+
+# End the rising: white peace.
+kehillah_revolt_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_character_war = {
+			limit = { using_cb = kehillah_jewish_revolt_cb }
+			debug_log = "LANDED: ending the rising, white peace"
+			end_war = white_peace
+		}
+	}
+}
+
+# End the rising: defeat.
+kehillah_revolt_debug.13 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		random_character_war = {
+			limit = { using_cb = kehillah_jewish_revolt_cb }
+			debug_log = "LANDED: ending the rising, defeat"
+			end_war = defender
+		}
+	}
+}
+
+# May he fight for Jerusalem?
+kehillah_revolt_debug.14 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		title:c_jerusalem.holder.top_liege = { save_scope_as = kl_defender }
+		if = {
+			limit = {
+				can_declare_war = {
+					defender = scope:kl_defender
+					casus_belli = kehillah_recover_holy_site
+					target_titles = { title:c_jerusalem }
+				}
+			}
+			debug_log = "LANDED: may declare for Jerusalem=yes"
+		}
+		else = { debug_log = "LANDED: may declare for Jerusalem=no" }
+		if = { limit = { has_character_flag = kehillah_messianic_mission_active } debug_log = "LANDED: on his mission=yes" }
+		else = { debug_log = "LANDED: on his mission=no" }
+		if = { limit = { kehillah_has_messianic_hope_trigger = yes } debug_log = "LANDED: Messianic Hope=yes" }
+		else = { debug_log = "LANDED: Messianic Hope=no" }
+		if = { limit = { rite ?= { rite_has_parameter = kehillah_recover_holy_site } } debug_log = "LANDED: rite may recover holy sites=yes" }
+		else = { debug_log = "LANDED: rite may recover holy sites=no" }
+		if = { limit = { has_truce = scope:kl_defender } debug_log = "LANDED: truce with its ruler=yes" }
+		else = { debug_log = "LANDED: truce with its ruler=no" }
+		save_scope_value_as = { name = kl_devotion value = piety_level }
+		debug_log_scopes = yes
+	}
+}
+
+# Lose every county he holds, as a conquest.
+kehillah_revolt_debug.15 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { top_liege = this } }
+			top_liege = { save_scope_as = kl_taker }
+		}
+		else = { title:e_byzantium.holder = { save_scope_as = kl_taker } }
+		create_title_and_vassal_change = {
+			type = conquest
+			save_scope_as = change
+			add_claim_on_loss = yes
+		}
+		every_held_title = {
+			limit = { tier = tier_county }
+			change_title_holder = { holder = scope:kl_taker change = scope:change }
+		}
+		resolve_title_and_vassal_change = scope:change
+		debug_log = "LANDED: lost every county"
+		trigger_event = { id = kehillah_revolt_debug.7 days = 2 }
 	}
 }

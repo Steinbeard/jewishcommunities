@@ -59,7 +59,7 @@ kehillah_dissolution.0001 = {
 # THE COLLAPSE. Fires after kehillah_dissolution_quarters_required
 # consecutive quarters below the floor.
 #
-# The single option calls kehillah_dissolve_community_effect, which is
+# The single option calls kehillah_dissolve_community_effect (in .0003), which is
 # the shared teardown -- the community title is destroyed and its former
 # leader continues as a landless adventurer, carrying away a legacy
 # fragment of the community's Greatness. See that effect and the file
@@ -75,7 +75,16 @@ kehillah_dissolution.0001 = {
 kehillah_dissolution.0002 = {
 	type = character_event
 	title = kehillah_dissolution.0002.t
-	desc = kehillah_dissolution.0002.desc
+	desc = {
+		first_valid = {
+			# A leader with land stays its lord (2026-12-25).
+			triggered_desc = {
+				trigger = { is_landed = yes }
+				desc = kehillah_dissolution.0002.desc_landed
+			}
+			desc = kehillah_dissolution.0002.desc
+		}
+	}
 	theme = faith
 
 	left_portrait = {
@@ -100,7 +109,28 @@ kehillah_dissolution.0002 = {
 	}
 
 	option = {
-		name = kehillah_dissolution.0002.a
-		kehillah_dissolve_community_effect = yes
+		name = {
+			trigger = { is_landed = yes }
+			text = kehillah_dissolution.0002.a_landed
+		}
+		name = {
+			trigger = { is_landed = no }
+			text = kehillah_dissolution.0002.a
+		}
+		if = {
+			limit = { is_landed = yes }
+			custom_tooltip = kehillah_dissolution.0002.a.tt_landed
+		}
+		else = { custom_tooltip = kehillah_dissolution.0002.a.tt }
+		hidden_effect = { trigger_event = kehillah_dissolution.0003 }
 	}
+}
+
+# The teardown, outside the option: its tooltip walked the whole of it every
+# frame and wrote 9,000 error lines a second while the page was open (live,
+# 2026-12-25; kehillah_crisis_chronicle.0091 is there for the same reason).
+kehillah_dissolution.0003 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_dissolve_community_effect = yes }
 }

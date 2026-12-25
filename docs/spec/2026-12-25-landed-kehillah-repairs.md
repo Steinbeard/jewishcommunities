@@ -1,7 +1,8 @@
-**Status:** IN PROGRESS, 2026-12-25. This is stage 0 ("play and repair") of
+**Status:** BUILT and played 2026-12-25 ([as built](../implementation/2026-12-25-landed-kehillah-repairs.md)). This is stage 0 ("play and repair") of
 [From community to kingdom](2026-12-25-from-community-to-kingdom.md), which Daniel asked to have specified, reviewed, built and
 played on 2026-12-25. Later stages wait for his answers to that document's section 14. Choices marked **(mine)** are not his.
-Second draft: five reviewers and two skeptics went through the first one, and section 12 says what they changed.
+Third draft: five reviewers and two skeptics went through the first one, two code reviews and thirteen games through what was built
+from the second. Section 12 says what they changed.
 What is built and what was seen in the game goes in the implementation note, not here.
 
 # Repairs to the landed Kehillah, the rising and the High Priesthood
@@ -33,17 +34,22 @@ Rabbinic Jews, who never see it (section 8).
 1. **The mod's host charter ends** when a leader is his own host, and when he holds his land as someone's vassal. This happens at
    victory, for the leader and each ally who gains land. The quarterly check does the same, so old saves heal within a quarter.
    - It ends **only the mod's own three kinds of charter**, never another kind of tribute.
-   - The own-host rule doesn't touch a leader without a Quarter (the moment of a succession), or an independent one whose Quarter
-     stands in another lord's county. A landed vassal's charter ends wherever his Quarter is.
+   - The own-host rule doesn't touch a leader without a Quarter (the moment of a succession). A landed vassal's charter ends wherever
+     his Quarter is.
+   - **No new charter begins** for a vassal, or for an independent leader who holds land, wherever his Quarter stands. Otherwise a
+     leader who loses the county of his Quarter but keeps another would come under the man who took it. Any other tribute he pays is
+     left alone.
    - A charter never ends and starts in the same block. The mod's own notes say that fails.
 2. **A five-year truce** (1,825 days) between the beaten king and the leader, and each ally who gains land. That is what the base
    game gives after a populist or independence war. **It binds both sides, after a messianic rising too.** If the beaten king also
    rules Jerusalem, the leader may still march, at the base game's usual price for breaking a truce. No truce after white peace or
-   defeat: the leader holds no land, and a cooldown already stops the next rising.
+   defeat: the leader holds no land, and a cooldown already stops the next rising. The truce is set after the charter has ended,
+   because ending a charter wipes the truces between the two.
 3. **If the king dies, the war goes on against his heir**, and a victory takes the land from the heir's realm. Today the hand-over
    looks for the dead man's counties and finds none.
-4. **The notice** that a charter has ended now says it "was sealed in the late leader's name". For a living leader with land it says
-   that he now holds land of his own. That fits a free leader and a vassal.
+4. **The notice** that a charter has ended used to say it "was sealed in the late leader's name". For a living leader with land it
+   now says that a leader who holds land needs no host charter, which fits a free leader and a vassal. For a living leader without
+   land whose town has changed hands, it says that the town has a new lord. Otherwise it speaks of the former leader, who may be alive.
 5. The war's victory text must fit a duchy as well as a town. The game writes the truce line itself.
 
 **Not changed:** counts and dukes who lost land keep their claims, and the truce doesn't bind them. That is a real danger and
@@ -60,8 +66,11 @@ A landed Kehillah gets **what any count or duke gets**:
 - The marshal may **Increase Control in County**. A conquered county starts near 30 control, which holds back its levies and taxes.
   His other two army tasks stay hidden, because a quarterly check moves marshals off one of them.
 - A leader who returns to a landless community dismisses his regiments, and his marshal leaves that task at the next quarterly check.
-  The landless government charges no upkeep, so he would otherwise keep an army for nothing.
+  The landless government charges no upkeep, so he would otherwise keep an army for nothing. A founder, or a new leader who never
+  held land, keeps the men he brought, as before this work.
 - The game-start clean-up of regiments covers only landless communities.
+- **A leader who is a vassal owes his liege taxes and levies (mine)**, by the ordinary feudal contract, which he can renegotiate. Until
+  now he owed nothing. This holds for the Nasi too, if his seat lies in another's realm.
 - The government's description and tooltip no longer say that he holds his land of a liege.
 
 The Nasi and leaders granted a county use this government too, so all of this reaches them. The header of the government file tells
@@ -72,14 +81,15 @@ the next session to keep it in step with the landless one. It must list these di
 **A landed leader keeps one purse: gold (mine).** The game already works that way, soldiers are paid in gold, and the bigger spec
 wants the chest to become the count's gold. While he holds land, the 95/5 split between chest and salary rests.
 
-I rejected giving him a chest as well. Most of his income would then go where it can't pay soldiers, a vassal can't withdraw from a
-chest at all, and AI counts and dukes never do.
+I rejected giving him a chest as well. Most of his income would then go into a purse that a vassal can't withdraw gold from at all,
+and that AI counts and dukes never withdraw from.
 
 - **Contracts and the lord's requests** pay, charge and test the chest only. So a landed leader's pay would vanish, and some work
   would never be offered to him. They use the chest-or-gold form instead, which is the same thing for a landless community.
 - **When the community is landless again, the chest returns (mine):** the sum that was in it when its leader took land, as far as the
-  leader's gold still covers it. The sum is kept on the community's title, so it survives his death. It is written down only while
-  there is a chest with something in it. Stepping down cancels it, because he then keeps his gold.
+  leader's gold still covers it. The sum is kept on the community's title, so it survives his death. It is written down just before the
+  land passes, because afterwards the chest is already gold. If he leaves the community alive (stepping down, a ban, conversion, a
+  refused arrest), that cancels it, because he then keeps his gold.
 - **The community's budget** is set again when the chest returns. The budget laws need a chest and fall away without one.
 
 **Not changed:** the Exilarch's dues from a landed leader lose their share of income and keep only the fixed sum.
@@ -90,6 +100,8 @@ chest at all, and AI counts and dukes never do.
 2. **A claimant on his mission can declare it on Jerusalem's ruler from any distance** at which the game allows war at all. Everyone
    else who has this war still needs a neighbouring county, by land or water, as now. A computer claimant looks beyond his neighbours
    only while on such a mission, and only up to the war's own distance limit, so one in Europe won't think of it.
+   - Any war needs its target within diplomatic range, and from the Rhine Jerusalem is close to the edge of it. So the claimant's range
+     is doubled while his mission lasts.
    - The base game's own limits stay. He must be independent, or have only lieges of his faith. Below a king's rank he needs the first
      level of devotion, and he pays the piety. A messianic rising doesn't give him that devotion, so its winner may have to earn it.
 3. **The promise is kept the day after he himself gains the county of Jerusalem**, by whatever road, not at the end of the three
@@ -107,15 +119,21 @@ spec. One county against the ruler of Jerusalem is usually a lost war. That is t
 ## 6. The hand-over at victory
 
 - An ally **keeps his own Jewish town**, also when it lies inside the duchy that was the prize. An ally whose town isn't Jewish gains
-  nothing, as now.
+  nothing, as now, and the call to arms tells him so.
 - The library follows its community as it does after a peaceful grant: to the county's temple if a Jewish priest or rabbi holds it,
   otherwise it stays in the Quarter.
 - A check runs the next day for the leader and every ally who gained land, as after a peaceful grant.
 
 ## 7. When the last county is lost
 
-- The leader is back on his community's own government **the next day**, with his Quarter, his chest and his budget (section 4), not at
-  the next yearly check.
+- The leader is back on his community's own government **the next day**, with his Quarter and his chest (section 4), not at the next
+  yearly check. His budget follows three days later. One notice tells him.
+- **A leader without land has no lord,** and holds no empty duchy or kingdom. A vassal who loses his last county stays a vassal in the
+  base game, which would leave his community without a host or a charter.
+- **Step Down** needs a leader without land. One who is driven out while he holds land (a ban, conversion) keeps that land as an
+  ordinary lord, and the community chooses its next leader.
+- **If the community itself ends** while he holds land, by an edict of expulsion or by collapse, he keeps the land too. The texts say
+  so, and the favor of another ruler, which finds a wanderer a new town, isn't offered to him.
 - **A Kohen Gadol who heads the faith and leads a community** is a special danger. The game puts a landless head of faith on its
   church government, and for the Nasi that ended a player's game (live, 2026-12-24). The Nasi's office now ends just before his
   county goes. The Kohen Gadol's must do the same **when no county will be left to him**. A second check stands behind it, for several
@@ -127,41 +145,58 @@ spec. One county against the ruler of Jerusalem is usually a lost war. That is t
 so: the election they rely on never runs for a Jewish faith. His ordinary heir inherits, and if he isn't a Kohen the office ends.
 
 1. **Every restored High Priesthood passes to a Kohen**, whether it heads the faith or not, by the law the Samaritans already use:
-   sons, then brothers and other kin, then Kohanim among his council and clergy.
+   grown sons, then grown brothers and grandsons, then other kin, then Kohanim on his council or among the clergy of the whole faith,
+   the oldest and most learned first. A son who is still a child comes after a grown brother.
    - **The base game overwrites that law** whenever a rite changes, because a ruling head's title gets a law of its own. So ours is
      put back a day after any change to a rite, a day after the office changes hands, and yearly.
    - A priest-king who leads a community keeps the community as his first title.
+   - A player who holds the office alone is its only elector, and the game never votes for him. So if it falls to a man who may not hold
+     it, it passes the next day to the best Kohen of the late priest's family, or else of his court.
    - Crown and office can part. The office goes to the best Kohen by the priestly law, and a player goes on as the heir to his land.
 2. **First, a guard:** that election must not choose anyone with a home of his own to lose (a Quarter, a camp or an estate), because
    the game puts a landless head of faith on its church government. Sons and other men at court stay eligible. The Samaritans use the
-   same election, so this protects their communities too.
-3. An AI High Priest with no Kohen in reach gets one at his court, as the Samaritan one does. For the Kohen Gadol: never a player, and
-   nobody who holds a county. The check runs the day after the office changes hands, and yearly. Until now a new High Priest could die
+   same election, so this protects their communities too. Where the clergy are priests who hold their own churches, it also passes over
+   men with land. Everywhere it passes over a man with land whose lord ranks below a king: the office would make him his lord's equal
+   and take his land out of the realm. The holder's own heir is excepted, because he takes his lord's place at the same moment. The
+   candidates' tooltip says all this.
+3. An AI High Priest with no Kohen in reach gets one at his court, as the Samaritan one does. For the Kohen Gadol: never a player,
+   nobody who holds a county, and nobody who leads a community, whose chaplain must be a rabbi. The check runs the day after the office changes hands, and yearly. Until now a new High Priest could die
    heirless before New Year.
 4. **If the office headed the faith and ends for any reason, Rabbinic Judaism goes back to having no head.** Today that step is skipped
-   if the title was already gone. If it served under another head, or a Sanhedrin sits by then, that head stays.
-5. A Kohen who takes the office himself needs a lord above a duke's rank, or none, and the requirements say so. The office is a duchy,
-   and the base game has the same rule.
+   if the title was already gone. If it served under another head, or a Sanhedrin sits by then, that head stays. Every player of the
+   faith is told.
+5. A Kohen who takes the office himself needs a duke's rank, and a lord above it or none, and the requirements say so. The office is a
+   duchy, and the base game has the same rule.
+   - **A priest-king heads the faith with lay clergy**, as the Nasi does. With priests for clergy the game would put him on its church
+     government and take his Quarter.
+   - When the office passes to a man without land who heads the faith, the clergy become priests again and he goes on the church's
+     government. Under a Nasi neither happens, because then the Nasi heads the faith.
 6. **The restoration runs from a hidden event**, as the Sanhedrin's does. A decision's window evaluates its effects constantly, and the
    Sanhedrin's wrote 1,500 errors a second that way.
 7. **The base game's decision is left alone.** Rabbinic Jews never see it while their faith has no head, which item 4 restores. For
-   Karaites, Kabarites, Beta Israel and Malabar Jews it is the only way to a head, and two other base-game decisions need that head.
-   This departs from section 7.1 of the bigger spec, which wanted it gone.
+   Karaites, Kabarites and Beta Israel it is the only way to a head, and for Malabar Jews the usual one. Two other base-game decisions
+   need that head. This departs from section 7.1 of the bigger spec, which wanted it gone.
+8. **The restorer's rite stays in the Rabbinic faith.** The base game counts the authority of Kohanim as so far from the authority of
+   sages that adopting it splits the rite off as a faith of its own. In this mod it carries no distance. The rest of that doctrine is
+   the base game's, unchanged.
 
 **For Daniel:** a king who seats a courtier as Kohen Gadol gives him Nablus, because it is the only temple in the county of
 Jerusalem. That is the Samaritans' town. Left as it is. When he dies the temple stays with the church, and the next High Priest holds
 the office alone, as the Samaritan one does.
 
-## 9. Only if the game shows it
+## 9. What only the game could settle
 
-| Doubt | Check | Repair |
+| Doubt | What the game showed | Repair |
 |---|---|---|
-| Community and land might part at a death if he endorsed an outsider | Endorse one, compare the heirs | `limit_to_de_jure = no` in the community's appointment rules. The file warns that a bad key crashes the game, so it comes last and alone, after a boot and one ordinary succession |
-| A won duchy puts him over his domain limit | Give a county to a courtier: does he become a vassal? | None if he does |
-| Nothing says what a vassal leader owes his liege | Read a granted leader's contract and what his liege gets | A vassal contract group on the landed government |
-| Computer leaders start hopeless wars or go into debt | Ten years watched | To be decided from what is seen |
-| His successor had no heir a player could go on with | Read it again a quarter after the death | To be decided from what is seen |
-| The base game may overwrite the Nasi's election law too | Read the law on the Sanhedrin's title after a rite changes | The same hook puts it back |
+| Computer leaders start hopeless wars or go into debt | Neither, in ten years with four of them. Three kept land, Quarter and government. The fourth lost Jerusalem to a Fatimid neighbour in an ordinary war, and everything in sections 7 and 8.4 followed by itself | None |
+| Community and land might part at a death if he endorsed an outsider | The endorsed man took both. The title screen named someone else for the county until the death | None |
+| A won duchy puts him over his domain limit | A courtier given a county becomes his vassal, on feudal government | None |
+| Nothing says what a vassal leader owes his liege | He owed nothing. The liege's list showed a red cross, and a raw text key as its heading | He has the contract any count or duke has (section 3) |
+| His successor had no heir a player could go on with | An heir appears within three weeks, for a leader and for a High Priest | None |
+| A granted leader's heir might lose his Quarter | He keeps it | None |
+| The base game may overwrite the Nasi's election law too | It holds when a rite changes | None |
+| A leader driven out while he holds land | He kept a government that needs a community | He keeps his land as an ordinary lord. Arrest and exile by the host now apply only to a leader without land, and the notice of a conversion fits him |
+| A computer leader who takes a county by conquest or inheritance | The game moves him to its feudal government before the mod's check runs, and his Quarter is gone | The check now also asks who his first title says he is |
 
 ## 10. Known, and not repaired here
 
@@ -170,10 +205,21 @@ the office alone, as the Samaritan one does.
 - If the leader dies during a rising, the war simply ends. There is no cooldown, and his allies keep a mark that weakens their next
   muster.
 - He pays the king tribute during the war against him.
-- A duchy rising takes every county of that duchy from the king's realm. If those are all a player king owns, his game may end.
+- A duchy rising takes every county of that duchy from the king's realm. If those are all a player owns, whether king, duke or count,
+  his game may end.
 - If the king dies and his lands are split, a prize that went to another heir doesn't pass.
 - A community in Jerusalem's own county, or one that a rising turns into subjects of a Jewish leader, has not been tried.
 - A leader who rose against a king and later lost his land gets his old charter terms back.
+- Tooltips of contracts still speak of the treasury where a landed leader is paid in gold.
+- A man without land who inherits some, and an elected Nasi, have no note of what was in the chest. It doesn't come back if they lose
+  the land.
+- **A leader whose first title is a crown** has no pillars there, so events and contracts that read them find nothing. Stage 1 must
+  settle which title the community lives on.
+- A priest-king who later falls below a duke's rank keeps the office.
+- When the head of the faith or its clergy changes, some rites split off for a moment and are brought back. Only its founder would
+  see the base game's notice. The Sanhedrin already did this.
+- The base game tells a leader who gains land that his laws of autonomous vassals and guaranteed protection were removed.
+- If a community has nobody who could follow its leader, its host counts as the heir.
 
 ## 11. Building and proof
 
@@ -215,3 +261,18 @@ Forty-eight findings: 29 upheld, 16 upheld in part, 3 that only the game can set
 | The priestly law is put on the office once | Put back whenever the base game replaces it |
 | The election bars leaders of landless communities | It bars anyone with a home to lose. The first wording would also have barred a High Priest's own sons |
 | The fulfilment comes from winning the war | From gaining the city by any road |
+
+What the code review and the games changed after the second draft:
+
+| Second draft | Now |
+|---|---|
+| The priest-king heads the faith as any priest does | With lay clergy, or the game takes his Quarter |
+| The office falls to the heir the law names | A player never votes, so it is passed on to a Kohen the next day |
+| Nothing about the restorer's rite | It stayed in the faith only after the doctrine's distance was removed |
+| The war for Jerusalem needs only the right to declare it | It also needs diplomatic range, which is doubled on a mission |
+| The truce is set at victory | After the charter has ended, which wipes truces |
+| A landless leader keeps his lord | He has none |
+| Computer leaders are caught when they gain a title | Also those the game has already moved to another government |
+| Every landless leader's regiments go home | Only those of a leader who held land. The first form would have taken a founder's at New Year |
+| The priestly law may choose any Kohen with land under lay clergy | Not one whose lord ranks below a king, unless he is the holder's heir |
+| A leader expelled while he holds land is told he takes to the road | He is told that he keeps his land |

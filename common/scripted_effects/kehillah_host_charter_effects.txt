@@ -26,22 +26,48 @@
 # changes for never risking the same-tick failure mode the spike found.
 # =====================================================================
 
-kehillah_maintain_host_charter_effect = {
+# 2026-12-25: a leader who holds land needs no host, so his charter ends. As
+# above, it ends a tick later, and nothing may be started in the same block.
+kehillah_end_host_charter_effect = {
 	if = {
+		limit = { kehillah_has_host_charter_trigger = yes }
+		debug_log = "kehillah_end_host_charter_effect: he holds land, charter ended"
+		end_tributary = yes
+	}
+}
+
+kehillah_maintain_host_charter_effect = {
+	# A landless leader can't be a vassal and have a charter.
+	kehillah_landless_leader_no_lord_effect = yes
+	# He is lord of the county his own Quarter stands in.
+	if = {
+		limit = { domicile.domicile_location.county.holder.top_liege ?= this }
+		kehillah_end_host_charter_effect = yes
+	}
+	else_if = {
 		limit = { NOT = { kehillah_host_charter_host_available_trigger = yes } }
 		debug_log = "kehillah_maintain_host_charter_effect: no host resolvable yet, skipping"
 	}
 	# V47 (2026-10-20): a landed community leader (the Nasi of the
 	# Sanhedrin, or a leader granted his county) holds his land as his
 	# liege's VASSAL; a tributary charter on top of that fails ("already a
-	# vassal", live 2026-10-20). No charter while he is landed under a liege.
+	# vassal", live 2026-10-20). No charter while he is a vassal. The next leader
+	# is one for a moment too, before he is freed of his predecessor's lord
+	# (live, 2026-12-25); his charter comes at the next upkeep.
+	else_if = {
+		limit = { is_independent_ruler = no }
+		debug_log = "kehillah_maintain_host_charter_effect: a vassal, no tributary charter"
+		kehillah_end_host_charter_effect = yes
+	}
+	# 2026-12-25: independent, with land, but not where his Quarter stands: he
+	# lost that county and kept another. No new charter begins, which would put
+	# him under the man who took it (live), and other tribute is let be.
 	else_if = {
 		limit = {
 			is_landed = yes
-			exists = liege
-			NOT = { liege = this }
+			NOT = { kehillah_has_host_charter_trigger = yes }
 		}
-		debug_log = "kehillah_maintain_host_charter_effect: landed vassal, no tributary charter"
+		debug_log = "kehillah_maintain_host_charter_effect: holds land elsewhere, no new charter"
 	}
 	else = {
 		domicile.domicile_location.county.holder.top_liege = { save_scope_as = kehillah_host }

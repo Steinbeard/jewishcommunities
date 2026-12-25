@@ -60,6 +60,7 @@ kehillah_grant_community_county_effect = {
 	primary_title = { save_scope_as = kehillah_land_community }
 	scope:kehillah_land_community.title_capital_county = { save_scope_as = kehillah_land_county }
 	scope:kehillah_land_county.holder.primary_title ?= { save_scope_as = kehillah_land_granter_realm }
+	kehillah_note_chest_effect = yes
 	create_title_and_vassal_change = {
 		type = granted
 		save_scope_as = change
@@ -78,12 +79,14 @@ kehillah_grant_community_county_effect = {
 		debug_log = "KEHILLAH_LANDED_GOV: county granted"
 	}
 	else = { debug_log = "KEHILLAH_LANDED_GOV: county NOT granted to the leader" }
+	kehillah_reconcile_landed_government_effect = yes
+	# Asked only now: between the grant and the change of government a computer
+	# leader has none for a moment.
 	if = {
 		limit = { exists = domicile }
 		debug_log = "KEHILLAH_LANDED_GOV: Quarter kept through the grant"
 	}
 	else = { debug_log = "KEHILLAH_LANDED_GOV: Quarter LOST in the grant" }
-	kehillah_reconcile_landed_government_effect = yes
 	# Preserve the collection and move its physical seat to the county's
 	# temple. Never seed a replacement collection during a county grant.
 	scope:kehillah_land_community = {
@@ -483,6 +486,16 @@ kehillah_sanhedrin_install_nasi_effect = {
 # Nasi). After a switch, the Quarter is rebuilt from the community record.
 # The engine refuses land to a leader on kehillah_government, so case 1 is
 # a backstop; grants switch first (kehillah_grant_community_county_effect).
+#
+# THE CHEST (2026-12-25). A landed leader has one purse, gold: the game turns
+# the community's chest into gold the moment he takes land. What was in it is
+# written on the community's title just before (kehillah_note_chest_effect), and
+# goes back into the chest as soon as the community's leader, whoever he is by
+# then, is landless again. If the community passed from a living leader, who
+# keeps his gold, the mark is dropped (kehillah_chest_mark_on_title_gain).
+# The mark also says that the community's leader holds land, so every landed
+# leader's community has one, if only of 0. Soldiers go home by it: a founder
+# or a new leader who never held land keeps the men he brought.
 # ---------------------------------------------------------------------
 kehillah_reconcile_landed_government_effect = {
 	if = {
@@ -500,6 +513,7 @@ kehillah_reconcile_landed_government_effect = {
 				}
 			}
 		}
+		kehillah_note_chest_effect = yes
 		change_government = kehillah_landed_government
 		kehillah_landed_government_restore_quarter_effect = yes
 		if = {
@@ -524,12 +538,169 @@ kehillah_reconcile_landed_government_effect = {
 		}
 		change_government = kehillah_government
 		kehillah_landed_government_restore_quarter_effect = yes
+		# The budget laws need a chest, and fell away with it.
+		trigger_event = { id = kehillah_budget.0003 days = 3 }
 		if = {
 			limit = { has_government = kehillah_government }
 			debug_log = "KEHILLAH_LANDED_GOV: back to Kehillah government, accepted"
 		}
 		else = { debug_log = "KEHILLAH_LANDED_GOV: back to Kehillah government, REFUSED" }
 		debug_log_scopes = yes
+	}
+	random_held_title = {
+		limit = {
+			is_kehillah_title_trigger = yes
+			NOT = { has_variable = kehillah_chest_when_landed }
+			holder = {
+				has_government = kehillah_landed_government
+				is_landed = yes
+			}
+		}
+		set_variable = { name = kehillah_chest_when_landed value = 0 }
+		debug_log = "KEHILLAH_LANDED_GOV: the community notes that its leader holds land"
+	}
+	kehillah_landless_again_effect = yes
+	kehillah_landless_leader_no_lord_effect = yes
+}
+
+# Scope: a Kehillah leader about to take land. Must run BEFORE the title change
+# is resolved: after it the chest is gold (live, 2026-12-25).
+kehillah_note_chest_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			treasury > 0
+		}
+		save_temporary_scope_value_as = { name = kehillah_chest_now value = treasury }
+		random_held_title = {
+			limit = { is_kehillah_title_trigger = yes }
+			set_variable = { name = kehillah_chest_when_landed value = scope:kehillah_chest_now }
+		}
+		debug_log = "KEHILLAH_LANDED_GOV: the chest is noted on the community"
+	}
+}
+
+# Scope: a Kehillah leader. If he is landless and his community still carries the
+# mark of a leader with land, his soldiers go home (a community pays no upkeep)
+# and the chest is filled again, as far as his gold allows. A player sees both in
+# one toast. What the chest holds already is not paid twice: he may have been
+# about to take land and not got it.
+kehillah_landless_again_effect = {
+	if = {
+		limit = {
+			has_government = kehillah_government
+			is_landed = no
+			any_held_title = {
+				is_kehillah_title_trigger = yes
+				has_variable = kehillah_chest_when_landed
+			}
+		}
+		random_held_title = {
+			limit = {
+				is_kehillah_title_trigger = yes
+				has_variable = kehillah_chest_when_landed
+			}
+			save_scope_as = kehillah_chest_title
+		}
+		save_temporary_scope_value_as = {
+			name = kehillah_chest_back
+			value = {
+				value = scope:kehillah_chest_title.var:kehillah_chest_when_landed
+				if = {
+					limit = { has_treasury = yes }
+					subtract = treasury
+				}
+				max = gold
+				min = 0
+			}
+		}
+		if = {
+			limit = {
+				is_ai = no
+				OR = {
+					scope:kehillah_chest_back > 0
+					any_maa_regiment = { is_regular_maa_regiment = yes }
+				}
+			}
+			send_interface_toast = {
+				type = event_toast_effect_neutral
+				title = kehillah_landless_again_t
+				left_icon = scope:kehillah_chest_title
+				kehillah_landless_again_settle_effect = yes
+			}
+		}
+		else = { kehillah_landless_again_settle_effect = yes }
+		scope:kehillah_chest_title = { remove_variable = kehillah_chest_when_landed }
+		debug_log = "KEHILLAH_LANDED_GOV: landless again, soldiers home and chest filled"
+		debug_log_scopes = yes
+	}
+}
+
+# Scope: a Kehillah leader. A landless one answers to his host by charter, not
+# as a vassal: the game keeps him the vassal of the lord he held his county from,
+# and hands a landed leader's successor to that lord too. Then no charter can be
+# sealed, and the lord is the community's heir (live, 2026-12-25). A duchy or a
+# kingdom he holds without land goes as well: a landless king could not have a
+# king for his host.
+kehillah_landless_leader_no_lord_effect = {
+	if = {
+		limit = {
+			is_ruler = yes
+			is_landed = no
+			has_government = kehillah_government
+			any_held_title = { is_kehillah_title_trigger = yes }
+		}
+		if = {
+			limit = {
+				any_held_title = {
+					tier >= tier_duchy
+					is_landless_type_title = no
+				}
+			}
+			every_held_title = {
+				limit = {
+					tier >= tier_duchy
+					is_landless_type_title = no
+				}
+				add_to_list = kehillah_empty_realm_titles
+			}
+			save_scope_as = kehillah_empty_realm_holder
+			every_in_list = {
+				list = kehillah_empty_realm_titles
+				save_scope_as = kehillah_empty_realm_title
+				scope:kehillah_empty_realm_holder = { destroy_title = scope:kehillah_empty_realm_title }
+			}
+			debug_log = "KEHILLAH_LANDED_GOV: landless, his empty realm titles are gone"
+		}
+		if = {
+			limit = { is_independent_ruler = no }
+			create_title_and_vassal_change = {
+				type = independency
+				save_scope_as = kehillah_no_lord_change
+				add_claim_on_loss = no
+			}
+			becomes_independent = { change = scope:kehillah_no_lord_change }
+			resolve_title_and_vassal_change = scope:kehillah_no_lord_change
+			debug_log = "KEHILLAH_LANDED_GOV: landless, no longer a vassal"
+		}
+	}
+}
+
+kehillah_landless_again_settle_effect = {
+	if = {
+		limit = { any_maa_regiment = { is_regular_maa_regiment = yes } }
+		custom_tooltip = kehillah_regiments_go_home_tt
+		hidden_effect = {
+			every_maa_regiment = {
+				limit = { is_regular_maa_regiment = yes }
+				destroy_maa_regiment = yes
+			}
+		}
+	}
+	if = {
+		limit = { scope:kehillah_chest_back > 0 }
+		remove_short_term_gold = scope:kehillah_chest_back
+		add_treasury = scope:kehillah_chest_back
 	}
 }
 

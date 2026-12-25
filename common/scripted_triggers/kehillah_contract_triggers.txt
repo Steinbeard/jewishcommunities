@@ -188,12 +188,11 @@ kehillah_ct_wants_loan_trigger = {
 	kehillah_ct_short_of_gold_trigger = yes
 	NOT = { kehillah_owes_community_trigger = { TITLE = $LEADER$.primary_title } }
 	$LEADER$ = {
-		has_treasury = yes
-		treasury >= 25
+		treasury_or_gold >= 25
 		# The computer lends at once, from what is there, and half the chest at most.
 		trigger_if = {
 			limit = { is_ai = yes }
-			treasury >= kehillah_ct_elsewhere_least_chest_value
+			treasury_or_gold >= kehillah_ct_elsewhere_least_chest_value
 		}
 	}
 }
@@ -208,8 +207,7 @@ kehillah_ct_wants_goods_trigger = {
 		any_courtier = { kehillah_ct_errand_trigger = yes stewardship >= 5 }
 		trigger_if = {
 			limit = { is_ai = yes }
-			has_treasury = yes
-			treasury >= kehillah_ct_cost_local
+			treasury_or_gold >= kehillah_ct_cost_local
 		}
 	}
 }
@@ -460,6 +458,8 @@ kehillah_ct_tied_trigger = {
 			var:kehillah_alma_mater ?= scope:kehillah_ct_tied_seat
 		}
 		AND = {
+			# A leader who wears a crown has it, not his community, as first title.
+			scope:kehillah_ct_tied_seat = { has_variable = kehillah_var_greatness }
 			domicile.domicile_location = {
 				squared_distance = {
 					target = $LEADER$.domicile.domicile_location

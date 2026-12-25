@@ -167,13 +167,18 @@ kehillah_revolt_call_coalition_effect = {
 # ---------------------------------------------------------------------
 kehillah_revolt_join_effect = {
 	save_scope_as = kehillah_revolt_joiner
-	custom_tooltip = kehillah_revolt_join_tt
+	# Only a Jewish town is freed (kehillah_revolt_ally_frees_town_trigger).
+	if = {
+		limit = { kehillah_revolt_county_is_jewish_trigger = yes }
+		custom_tooltip = kehillah_revolt_join_tt
+	}
+	else = { custom_tooltip = kehillah_revolt_join_only_tt }
 	custom_tooltip = kehillah_revolt_raise_men_tt
 	hidden_effect = {
 		set_variable = { name = kehillah_revolt_ally_of value = scope:kehillah_revolt_leader }
 		scope:kehillah_revolt_war = { add_attacker = scope:kehillah_revolt_joiner }
 		if = {
-			limit = { is_at_war_with = scope:kehillah_revolt_leader.var:kehillah_revolt_suzerain }
+			limit = { scope:kehillah_revolt_war = { is_attacker = scope:kehillah_revolt_joiner } }
 			kehillah_revolt_raise_men_effect = yes
 			scope:kehillah_revolt_leader = {
 				add_to_variable_list = { name = kehillah_revolt_allies target = scope:kehillah_revolt_joiner }
@@ -196,16 +201,20 @@ kehillah_revolt_join_effect = {
 # Scope: the leader, in the CB's on_victory. The prize changes hands:
 # each of its counties that lies in the suzerain's realm (for a duchy, the
 # duchy title too, if the suzerain's realm holds it or nobody does), and
-# each coalition member's own county if it is Jewish and in that realm.
+# each coalition member's own county if it is Jewish and in that realm, also
+# when it lies in the duchy fought for (2026-12-25: the leader used to take it).
 # Grant order is kehillah_grant_community_county_effect's, live-verified
 # 2026-10-19: titles move while the leader is still on kehillah_government,
 # THEN kehillah_reconcile_landed_government_effect moves him onto
 # kehillah_landed_government, keeping his Quarter. No vassalage follows:
-# the rising wins independence.
+# the rising wins independence, and with it five years of peace: the host
+# charter ends and a truce binds both sides (2026-12-25; until then the winner
+# stayed the beaten king's tributary).
 # ---------------------------------------------------------------------
 kehillah_revolt_victory_effect = {
 	save_scope_as = kehillah_revolt_leader
-	var:kehillah_revolt_suzerain ?= { save_scope_as = kehillah_revolt_suzerain }
+	# The defender as he is now: the king the rising began against may have died.
+	scope:defender ?= { save_scope_as = kehillah_revolt_suzerain }
 	var:kehillah_revolt_target ?= { save_scope_as = kehillah_revolt_prize }
 	primary_title ?= { save_scope_as = kehillah_revolt_community }
 
@@ -214,6 +223,15 @@ kehillah_revolt_victory_effect = {
 			exists = scope:kehillah_revolt_prize
 			exists = scope:kehillah_revolt_suzerain
 		}
+		# For the war window; the one that lasts is set after the charter's end
+		# (kehillah_revolt_settle_winner_effect).
+		add_truce_both_ways = {
+			character = scope:kehillah_revolt_suzerain
+			days = 1825
+			war = root.war
+			result = victory
+		}
+		hidden_effect = { kehillah_note_chest_effect = yes }
 		create_title_and_vassal_change = {
 			type = conquest
 			save_scope_as = change
@@ -235,6 +253,16 @@ kehillah_revolt_victory_effect = {
 					limit = {
 						tier = tier_county
 						holder.top_liege ?= scope:kehillah_revolt_suzerain
+						save_temporary_scope_as = kehillah_revolt_prize_county
+						NOT = {
+							scope:kehillah_revolt_leader = {
+								any_in_list = {
+									variable = kehillah_revolt_allies
+									kehillah_revolt_ally_frees_town_trigger = yes
+									domicile.domicile_location.county = scope:kehillah_revolt_prize_county
+								}
+							}
+						}
 					}
 					change_title_holder = {
 						holder = scope:kehillah_revolt_leader
@@ -258,13 +286,15 @@ kehillah_revolt_victory_effect = {
 		# The coalition: each member's own town.
 		every_in_list = {
 			variable = kehillah_revolt_allies
-			limit = {
-				is_alive = yes
-				is_kehillah_leader_trigger = yes
-				kehillah_revolt_county_is_jewish_trigger = yes
-				domicile.domicile_location.county.holder.top_liege ?= scope:kehillah_revolt_suzerain
-			}
+			limit = { kehillah_revolt_ally_frees_town_trigger = yes }
 			save_scope_as = kehillah_revolt_ally
+			hidden_effect = { kehillah_note_chest_effect = yes }
+			add_truce_both_ways = {
+				character = scope:kehillah_revolt_suzerain
+				days = 1825
+				war = root.war
+				result = victory
+			}
 			domicile.domicile_location.county = {
 				change_title_holder = {
 					holder = scope:kehillah_revolt_ally
@@ -281,6 +311,7 @@ kehillah_revolt_victory_effect = {
 		set_primary_title_to = scope:kehillah_revolt_community
 	}
 	kehillah_reconcile_landed_government_effect = yes
+	kehillah_revolt_settle_winner_effect = yes
 	if = {
 		limit = { is_landed = yes }
 		debug_log = "kehillah_revolt_victory_effect: the leader holds land"
@@ -307,6 +338,7 @@ kehillah_revolt_victory_effect = {
 			set_primary_title_to = scope:kehillah_revolt_ally_community
 		}
 		kehillah_reconcile_landed_government_effect = yes
+		kehillah_revolt_settle_winner_effect = yes
 		kehillah_record_gain_effect = { KIND = stands WHAT = flag:revolt }
 		clear_saved_scope = kehillah_revolt_ally_community
 	}
@@ -326,6 +358,38 @@ kehillah_revolt_victory_effect = {
 		kehillah_refresh_map_view_for_players_effect = yes
 	}
 	kehillah_revolt_clear_effect = yes
+}
+
+# Scope: a winner of the rising, on his new government. If he holds land: his
+# charter with the old host ends, his library follows its community as after a
+# peaceful grant, and the government is checked again tomorrow.
+kehillah_revolt_settle_winner_effect = {
+	hidden_effect = {
+		if = {
+			limit = {
+				is_landed = yes
+				primary_title ?= { is_kehillah_title_trigger = yes }
+			}
+			kehillah_end_host_charter_effect = yes
+			# The end of a tribute wipes every truce between the two (live,
+			# 2026-12-25), so it is made here once more. root is the war's
+			# casus belli.
+			if = {
+				limit = { exists = scope:kehillah_revolt_suzerain }
+				add_truce_both_ways = {
+					character = scope:kehillah_revolt_suzerain
+					days = 1825
+					war = root.war
+					result = victory
+				}
+			}
+			primary_title = {
+				kehillah_lib_refresh_seat_effect = yes
+				kehillah_lib_link_card_county_effect = yes
+			}
+			trigger_event = { id = kehillah_synod.0003 days = 1 }
+		}
+	}
 }
 
 # Scope: the leader, in the CB's on_white_peace.
@@ -399,6 +463,7 @@ kehillah_revolt_notify_effect = {
 	save_scope_as = kehillah_revolt_news_leader
 	var:kehillah_revolt_target ?= { save_scope_as = kehillah_revolt_news_prize }
 	var:kehillah_revolt_suzerain ?= { save_scope_as = kehillah_revolt_news_suzerain }
+	scope:defender ?= { save_scope_as = kehillah_revolt_news_suzerain }
 	if = {
 		limit = { exists = scope:kehillah_revolt_news_prize }
 		kehillah_notify_region_players_effect = {

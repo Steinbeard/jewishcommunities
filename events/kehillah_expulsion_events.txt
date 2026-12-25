@@ -37,8 +37,14 @@ scripted_effect kehillah_intro_expulsion_2_response_effect = {
 	scope:kehillah_exp_host = { trigger_event = { id = kehillah_expulsion.0002 days = 7 } }
 }
 
+# A leader with land keeps it, as an ordinary lord: only his community leaves
+# (kehillah_departure_finish_effect, 2026-12-25).
 scripted_effect kehillah_intro_expulsion_3_response_effect = {
-	custom_tooltip = kehillah_expulsion.0001.c.tt
+	if = {
+		limit = { is_landed = yes }
+		custom_tooltip = kehillah_expulsion.0001.c.tt_landed
+	}
+	else = { custom_tooltip = kehillah_expulsion.0001.c.tt }
 	hidden_effect = { trigger_event = kehillah_expulsion.0020 }
 }
 
@@ -135,7 +141,14 @@ kehillah_expulsion.0001 = {
 
 	# Leave now, in good order, with most of what the community owns.
 	option = {
-		name = kehillah_expulsion.0001.c
+		name = {
+			trigger = { is_landed = yes }
+			text = kehillah_expulsion.0001.c_landed
+		}
+		name = {
+			trigger = { is_landed = no }
+			text = kehillah_expulsion.0001.c
+		}
 		ai_chance = {
 			base = 10
 		}
@@ -407,8 +420,19 @@ kehillah_expulsion.0010 = {
 
 	# Go.
 	option = {
-		name = kehillah_expulsion.0010.a
-		custom_tooltip = kehillah_expulsion.0010.a.tt
+		name = {
+			trigger = { is_landed = yes }
+			text = kehillah_expulsion.0010.a_landed
+		}
+		name = {
+			trigger = { is_landed = no }
+			text = kehillah_expulsion.0010.a
+		}
+		if = {
+			limit = { is_landed = yes }
+			custom_tooltip = kehillah_expulsion.0010.a.tt_landed
+		}
+		else = { custom_tooltip = kehillah_expulsion.0010.a.tt }
 		hidden_effect = { trigger_event = kehillah_expulsion.0021 }
 		ai_chance = {
 			base = 80
@@ -461,10 +485,12 @@ kehillah_expulsion.0010 = {
 		ai_chance = { base = 500 }
 	}
 
-	# Another ruler owes us one, and has a town where Jews may settle.
+	# Another ruler owes us one, and has a town where Jews may settle. Not for a
+	# leader with land, who does not take to the road.
 	option = {
 		name = kehillah_expulsion.0010.d
 		trigger = {
+			is_landed = no
 			exists = scope:kehillah_exp_friend
 			exists = scope:kehillah_exp_haven
 		}
@@ -504,7 +530,11 @@ kehillah_expulsion.0011 = {
 
 	option = {
 		name = kehillah_expulsion.0011.a
-		custom_tooltip = kehillah_expulsion.0011.a.tt
+		if = {
+			limit = { is_landed = yes }
+			custom_tooltip = kehillah_expulsion.0011.a.tt_landed
+		}
+		else = { custom_tooltip = kehillah_expulsion.0011.a.tt }
 		hidden_effect = { trigger_event = kehillah_expulsion.0022 }
 	}
 }

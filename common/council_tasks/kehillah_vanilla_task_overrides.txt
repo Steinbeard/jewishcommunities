@@ -12,6 +12,7 @@
 # Head of Faith (doctrine_no_head), so it does almost nothing for a Kehillah.
 # Manage Royal Guards is hidden since 2026-11-25 (council redesign): it
 # trains knights, which a Kehillah has none of, and showed greyed out.
+# Increase Control is shown to a leader who holds land (2026-12-25).
 #
 # Each object is vanilla 1.20.0.3 VERBATIM except for one added is_shown
 # condition: the councillor's liege is not a Kehillah (Foreign Affairs has a
@@ -3682,7 +3683,13 @@ task_train_commanders = {
 task_increase_control = {
 	position = councillor_marshal
 	is_shown = {
-		NOT = { scope:councillor_liege ?= { government_has_flag = government_is_kehillah } } # Jewish Communities: hidden for Kehillot
+		# Jewish Communities: hidden for Kehillot without land
+		NOT = {
+			scope:councillor_liege ?= {
+				government_has_flag = government_is_kehillah
+				NOT = { government_has_flag = government_is_kehillah_landed }
+			}
+		}
 	}
 
 	task_type = task_type_county
