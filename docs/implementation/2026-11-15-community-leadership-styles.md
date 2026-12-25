@@ -77,3 +77,8 @@ it without another UI pass. The flat +60 baseline is proposed to be replaced by 
 actions; see [the pillars spec, R2](../spec/2026-11-19-pillars-as-opportunities-and-expectations.md).
 
 **Addendum 2026-11-17:** the tile picker made the Domain tab misaligned (Daniel, live). It now sits at the top of the Laws tab, above the charter (`vbox_my_realm_laws_body` in `gui/window_my_realm.gui`), as Camp Purpose does for adventurers. Live check: the tiles render there and the Domain tab lines up again.
+
+**Addendum 2026-12-24:** the styles were simplified at Daniel's request. Each brings more of its own work, gives one ability and chooses its own kind of
+successor; the bonuses to the pillars are gone, and the computer picks by danger and by the leader's best skill, not by its weakest pillar. This replaces the
+benefits and the AI paragraph above. The ten-year lock and the skill weights are unchanged. See
+[the review, section 7](../spec/2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24).
