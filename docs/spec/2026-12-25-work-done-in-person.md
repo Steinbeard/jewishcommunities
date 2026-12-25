@@ -1,6 +1,6 @@
 **Status:** PROPOSAL, written 2026-12-25 at Daniel's request. Not approved, nothing built. Waiting for his answers to
-[section 7](#7-questions-for-daniel). Section 5 and the two later journeys in section 2 were added the same day, after he asked
-about the other contracts and the long lulls.
+[section 7](#7-questions-for-daniel). Changed the same day after his questions about the
+other contracts, the lulls and the Taxes, and after he took a contract for furs and could not find how to travel for them.
 
 **Would supersede,** for the work in section 2 only, "Accepting needs no journey" in
 [Kehillah contracts](2026-12-24-kehillah-contracts.md), section 2. You still accept from anywhere; the journey comes after.
@@ -29,7 +29,7 @@ the travel planner gives the offer back; turning back on the road ends the work.
 | **A Translation,** a letter | The bribe comes to our door; the letter is read before him | Go or send, before the reading |
 | A Translation, a book or Scripture | Our own study | None |
 | An Envoy | A foreign court | None: it has this already |
-| **Rare Goods,** fetched from where they are found | A far city | Later: go yourself as well. One of ours can go already |
+| **Rare Goods,** fetched from where they are found | A far city | Go or send. Today only one of ours can go, and nobody is seen to |
 | **A Person for the Court,** a physician | The sickbed | Later: "Ride there myself, and sit in the hall" becomes a real ride. Today nobody moves |
 | A Person for the Court, otherwise | We send someone already | None |
 | Loan, other Rare Goods, both kinds of News, Empty Post, unpaid debt | Letters, agents or our own town | None |
@@ -63,6 +63,21 @@ If fewer than three of his towns are near, the district is smaller.
 4. **Home.** The lord settles up as now, once you are back.
 
 If the lord's seat is in our own town, nobody travels and the work starts at once.
+
+### Knowing how long, and where things stand
+
+Daniel, on the furs: "I accepted a furs contract but don't see how to actually travel to the destination. Maybe there should be an
+estimate of how long the travel would take too?" The contract window says nothing new once the work is accepted. So:
+
+| When | What you see |
+|---|---|
+| **The offer** | Where the work is, as a link you can click, and roughly how far: *a few days*, *some weeks*, *months* |
+| **Who goes?** | The same again, for the choice. If you go yourself, the travel planner gives the date before you set out |
+| **Afterwards, in the contract window** | One line: who is there or on the way, and when we expect him back |
+
+The rough distance is measured on the map, because script can't ask the game how long a journey will take before it begins. Whoever
+is sent should make a real journey on the map too, instead of being away for a random number of days. To be tested: that a courtier
+can travel there and back alone. If he can't, he is away for a time that fits the distance.
 
 ## 4. Going or sending
 
@@ -102,7 +117,7 @@ Ours is one event, a blank wait, and another event. Days from accepting to being
 | **A treasurer or reckoner** | **72 to 119** | **60 to 100** | **30 to 45** |
 | A book or Scripture | 30 to 85 | 20 to 70 | 25 to 45 |
 | Rare goods, bought near | 32 to 64 | 20 to 45 | 20 to 40 |
-| Rare goods from far away | 72 to 139 | 60 to 120 | As now: someone is on the road |
+| **Rare goods from far away** | **72 to 139** | **60 to 120** | **The road there and back** |
 | News of another lord | 37 to 64 | 25 to 45 | 20 to 35 |
 | News of a distant realm | 82 to 139 | 70 to 120 | 45 to 70 |
 | An empty post | 49 to 89 | 20 to 45 | 25 to 45 |
@@ -120,12 +135,17 @@ takes 45 to 75 days and a district keeps its second year.
 
 ## 6. The first version
 
-**The shorter waits for every contract, and the journey for Hebrew Lessons only.** Lessons answer the one real unknown: whether the
-game keeps a leader at a foreign court for two weeks. The Envoy stops there for one audience. A ruler with no journey or activity
-under way is put back home, so if a paused journey doesn't hold, the stay becomes an activity, as the yeshiva stay is.
+**Three things:**
+1. **The shorter waits,** for every contract.
+2. **The line in the contract window,** for every contract, and the rough distance where someone travels.
+3. **The journey for Rare Goods from far away.** You go there once and come home, which is what the Envoy does already, so it is
+   the safest one to begin with.
 
-After you have played it: the poem and the letter, then the Taxes, then the physician and the far goods, then A
-Child's Lessons.
+**Hebrew Lessons next.** They answer the one real unknown: whether the game keeps a leader at a foreign court for two weeks. The
+Envoy stops there for one audience. A ruler with no journey or activity under way is put back home, so if a paused journey doesn't
+hold, the stay becomes an activity, as the yeshiva stay is.
+
+After that: the poem and the letter, then the Taxes, then the physician, then A Child's Lessons.
 
 **A Child's Lessons is last because** its three scenes are the base game's, and the teacher in them is always the leader. Going
 yourself is easy: they take about two weeks. For a scholar, one letter of our own would say how the lessons went, on his Learning.
@@ -135,7 +155,7 @@ leads. Work already accepted in a save goes on as it began.
 
 ## 7. Questions for Daniel
 
-1. **Is the list in section 2 right?** Recommended: yes, four now, then the Taxes, then two more. Scripture could also move to his court, since his chaplain sits beside you,
+1. **Is the list in section 2 right?** Recommended: yes, in the order of section 6. Scripture could also move to his court, since his chaplain sits beside you,
    but it is long work and reads just as well in our study.
 2. **Should going yourself earn the extra 10 opinion?** Recommended: yes. Otherwise sending your best scholar is nearly always the
    better choice.
