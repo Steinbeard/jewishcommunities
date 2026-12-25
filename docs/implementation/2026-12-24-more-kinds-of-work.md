@@ -94,11 +94,11 @@ Events 50 to 54, 51 and 61 also waive the waiting (a year of war, three months o
 
 ## What the first play showed
 
-Two games as Worms from 1066, 24 December 2026, CK3 1.21.2. All five kinds were taken and played to an end: the envoy
+Three games as Worms from 1066, 24 and 25 December 2026, CK3 1.21.2. All five kinds were taken and played to an end: the envoy
 for the war, the captive and the gifts, going himself and sending a courtier; a love poem, well received and not; a book
 we know; the chaplain's book; a child's lessons; furs fetched from their source.
 
-Mended after the first game and seen working in the second:
+Mended, and seen working in a later game:
 
 - An envoy who is the leader was paid while he was still two months from home. `kehillah_work.0211` now waits until he
   is off the road, and then ends the story as `.0900` always does.
@@ -111,5 +111,7 @@ Mended after the first game and seen working in the second:
 - Flattery in a love poem or a mourning poem was about the lord, not about the one it is for.
 - The offer of a peace errand logged errors for as long as its window was open.
 
-Not seen: a poem of mourning or victory, a book as payment, goods lost on the road, a leader who stays as the pledge
-himself, and an envoy caught leaving.
+- The tooltip for an envoy caught leaving logged an error.
+
+Not seen: a poem of mourning or victory, a book as payment, goods lost on the road, and a leader who stays as the pledge
+himself.
