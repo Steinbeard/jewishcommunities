@@ -97,7 +97,7 @@ CASES = [
     # 11. The slaughterer Reuven (A), Leah (B), the witness Shimon (kbd_witness).
     dict(
         n=11, file="events/kehillah_bet_din_expansion_events.txt", base="011",
-        title="The Butcher’s Knife",
+        title="The Notched Knife",
         cast=cast(11), extras=["witness"],
         desc=(f"{A}, the slaughterer, killed three calves this morning for a wedding feast at {B}’s house. {A} broke up "
               f"the bones with the same knife, and only then saw a notch in its blade. If a bone made the notch, the "
@@ -184,10 +184,10 @@ CASES = [
                  outcome=f"The court sends {who('girl')} home with {B} tonight. She will not miss supper there, and {A} walks home alone.",
                  gain=[likes(LB), does(23, "with_father")],
                  cost=[resents(LA)]),
-            dict(line="“She lives with her mother, and eats the Sabbath with him. He pays half.”",
+            dict(line="“She lives with her mother, and spends the Sabbath with him. He pays half.”",
                  flavor=f"{B} comes for her every Friday.",
                  skill="diplomacy", plus=["patient", "forgiving"], minus=["vengeful"],
-                 outcome=f"{who('girl')} lives with {A}, and eats the Sabbath at {B}’s table. He pays half of her bread, and comes for her every Friday.",
+                 outcome=f"{who('girl')} lives with {A}, and spends the Sabbath at {B}’s table. He pays half of her bread, and comes for her every Friday.",
                  gain=[gain("stability"), does(23, "with_mother")],
                  cost=[pays(23, LB, LA, 0.5, "half_bread"), grumbles(LA), grumbles(LB)]),
         ],
@@ -200,7 +200,7 @@ CASES = [
         desc=(f"The old keeper of the charity chest died last month. On Thursday night the seven richest householders "
               f"met behind a closed door, and gave the key to {A}. {B}, who has paid into the chest for twenty years, "
               f"says that nobody else was asked. {A} opened the chest on Friday, found it empty, and paid for the "
-              f"widows’ bread out of {A}’s own purse.\n\n"
+              f"widows’ bread out of [kbd_litigant_a.GetHerHis] own purse.\n\n"
               f"The court must decide who holds the key."),
         answers=[
             dict(line="“The town was not asked. It chooses now, before we rise.”",
@@ -279,7 +279,7 @@ CASES = [
             dict(line="“Our own poor eat first. Give them bread, and shut the gate.”",
                  flavor=f"{A} is handed two loaves for each family.",
                  skill="learning", plus=["callous", "cynical"], minus=["compassionate"],
-                 outcome=f"{A} is handed two loaves for each family, and the gate shuts at dark. The flour will last until Passover, and people will remember this.",
+                 outcome=f"{A} is handed two loaves for each family, and the gate shuts at dark. The flour will last until Passover, and those who watched the families walk away are ashamed.",
                  gain=[gain("prosperity"), likes(LB)],
                  cost=[piety("cost", "major")]),
             dict(line="“Whoever has a bed and a loaf to spare takes in a family.”",

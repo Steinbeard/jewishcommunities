@@ -42,7 +42,7 @@ ARGUE = {
          "I argue that the prayer should be finished as it is written, and the poems sung after it."),
     23: ("I argue that {girl} should stay with her mother, and that {b} must pay for her bread.",
          "I argue that {b} should feed {girl}, at his own table.",
-         "I argue that {girl} should live with {a}, and eat the Sabbath with {b}, who pays half."),
+         "I argue that {girl} should live with {a} and spend the Sabbath with {b}, who pays half."),
     27: ("I argue that no Jew may take interest from another, and that {b} owes only the forty.",
          "I argue that {b} agreed to both deeds, and must pay the interest too.",
          "I argue that {b} must pay the interest, but to the poor and not to {a}."),
@@ -61,14 +61,14 @@ ARGUE = {
     33: ("I argue that the tannery was here first, and may stay as it is.",
          "I argue that a tannery belongs outside the town, and that {a}’s must close.",
          "I argue that the tannery may stay, if {a} pays for clean water."),
-    37: ("I argue that {b} should swear that the sea took the pepper, and owe nothing.",
+    37: ("I argue that {b} owes nothing, if {b_he} swears that {b_he} never pointed at the pepper.",
          "I argue that the ship was lightened for everybody, and that {b}’s cloth should pay too.",
          "I argue that half of the pepper was {b}’s own venture, and that {b} should pay for half."),
     44: ("I argue that the Torah must be read correctly, and that a new reader should replace {reader}.",
          "I argue that {reader} should go on reading as this community has always read.",
          "I argue that {reader} should read for as long as he lives, while the children learn the new way."),
     47: ("I argue that the synagogue was not {a}’s to sell, and that the sale is void.",
-         "I argue that the sale stands, and that its price should build the new house.",
+         "I argue that the sale stands, and that its price should pay for the new synagogue.",
          "I argue that we should buy the old synagogue back, and sell it for a more fitting use."),
     61: ("I argue that the scroll was stolen, and should go home for the price we paid.",
          "I argue that {b}’s town gave the scroll up for lost, and that it should stay in our ark.",
@@ -78,7 +78,7 @@ ARGUE = {
          "I argue that any jar with its seal whole may be drunk, and that the rest should be sold."),
     67: ("I argue that a cracked horn is unfit, and that {a} should not blow tomorrow.",
          "I argue that the sound was clear, so the horn is fit, and {a} may blow it tomorrow.",
-         "I argue that the community should buy a new horn tonight, and that {a} should blow it."),
+         "I argue that we should find a whole horn in the quarter tonight, and that {a} should blow it."),
     68: ("I argue that the Sabbath should be {partner}’s alone, with all its takings, and that {a} should take another day.",
          "I argue that no stall of ours may stand open on the Sabbath.",
          "I argue that the stall may stay open, if {a}’s share of the Sabbath goes to the poor."),
@@ -132,7 +132,7 @@ ARGUE = {
 
 def argue_line(n, pos):
     t = ARGUE[n][pos - 1]
-    t = t.replace("{a_his}", "[kbd_litigant_a.GetHerHis]")
+    t = t.replace("{a_his}", "[kbd_litigant_a.GetHerHis]").replace("{b_he}", "[kbd_litigant_b.GetSheHe]")
     t = t.replace("{a}", "[kbd_litigant_a.GetFirstName]").replace("{b}", "[kbd_litigant_b.GetFirstName]")
     import re
     return re.sub(r"\{(\w+)\}", r"[kbd_\1.GetFirstName]", t)

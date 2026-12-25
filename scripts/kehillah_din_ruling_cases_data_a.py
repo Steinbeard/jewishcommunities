@@ -26,7 +26,7 @@ CASES = [
         extras=["husband"],
         desc=(f"{A}’s husband, [kbd_husband.GetFirstName], fell from a ferry two years ago. A boatman saw him go "
               f"under, but could not see the far bank, and no body was found. {A} asks to be declared a widow so "
-              f"that she may marry again. {B}, her husband’s brother, says that he may have reached the other side "
+              f"that she may marry again. {B}, her husband’s brother, says that [kbd_husband.GetFirstName] may have reached the other side "
               f"alive. If he returns after she has remarried, both marriages are ruined.\n\n"
               f"The court must decide whether {A} is a widow."),
         answers=[
@@ -169,7 +169,7 @@ CASES = [
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        "kehillah_din_case13_share_effect = yes"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
-            dict(line=f"“Nobody saw inside. It is {B}’s.”",
+            dict(line=f"“Only the owner could know what was inside. It is {B}’s.”",
                  flavor=f"{B} takes the purse.",
                  skill="learning", plus=["just", "paranoid"], minus=["trusting"],
                  outcome=f"Only the owner could know what was inside, so the court gives the purse to {B}. {A} leaves with nothing.",
@@ -220,7 +220,7 @@ CASES = [
             dict(line="“Whoever fouls the water pays for clean.”",
                  flavor=f"The tannery stays, and {A} must pay for water to be carried in.",
                  skill="diplomacy", plus=["patient", "diligent"], minus=["lazy"],
-                 outcome=f"The tannery stays, and {A} pays for clean water to be carried into the courtyard. {B}’s neighbors draw clean water.",
+                 outcome=f"The tannery stays. Every day {A} pays for clean water to be carried into the courtyard for {B} and the neighbors.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_household_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }"]),
@@ -252,7 +252,7 @@ CASES = [
             dict(line="“Read it correctly, with a new reader.”",
                  flavor="The old reader is dismissed, and a younger man takes his post. He still comes, and sits at the back.",
                  skill="learning", plus=["zealous", "callous"], minus=["compassionate"],
-                 outcome=f"The court rules for the rabbi, and {A} has won. [kbd_reader.GetFirstName] is dismissed, and a younger man reads in his place. The old man still comes, and sits at the back.",
+                 outcome=f"The court rules for the rabbi, as {A} asked. [kbd_reader.GetFirstName] is dismissed, and a younger man reads in his place. The old man still comes, and sits at the back.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_rabbi }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }"],

@@ -465,8 +465,8 @@ def loc():
         'kehillah_arrival_joins_tt': '[kh_note_head.GetFirstName] joins your community',
         'kehillah_arrival_family_joins_tt': '[kh_note_head.GetFirstName] and [kh_note_head.GetHerHis] family join your community',
         'kehillah_arrival_later_tt': 'The offer stays on the Newcomers roster until it expires. You can meet them again from there.',
-        'kehillah_arrival.2.t': 'A Livelihood after the Flight',
-        'kehillah_arrival.2.desc': "We have sheltered the survivors from [kh_arrival_refugee_from.GetNameNoTooltip]. With the first fears of the journey behind [kh_note_head.GetHerHim], [kh_note_head.GetFirstName] comes to speak with me about earning a living here.\\n\\n[ROOT.Char.Custom('KehillahArrivalWork')]",
+        'kehillah_arrival.2.t': "Work for a Refugee",
+        'kehillah_arrival.2.desc': "[kh_note_head.GetFirstName] is one of the survivors from [kh_arrival_refugee_from.GetNameNoTooltip] to whom we gave shelter. [kh_note_head.GetSheHe|U] has come to ask me how [kh_note_head.GetSheHe] might earn a living here.\\n\\n[ROOT.Char.Custom('KehillahArrivalWork')]",
         'kehillah_arrival.2.later': 'Your shelter is assured. Work can wait.',
         'kehillah_arrival_sheltered_tt': 'The refugees remain sheltered in your community. No job is assigned.',
     }

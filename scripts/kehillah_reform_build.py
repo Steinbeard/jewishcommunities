@@ -359,7 +359,7 @@ kehillah_reform_queue_from_machloket_effect = {
     write('common/customizable_localization/kehillah_reform_custom_loc.txt', custom)
     loc = {
         'kehillah_reform.0001.t': 'A Question of Belief',
-        'kehillah_reform.0001.desc': 'Much is taught among us that our rite does not count among its foundations. Which teaching shall I put before them?',
+        'kehillah_reform.0001.desc': 'There are teachings known among us that are not counted among the foundations of our rite. Which of them shall I put to the gathering?',
         'kehillah_reform.more': 'What else is taught among us?',
         'kehillah_reform.back': 'No. Something else.',
         'kehillah_reform.0002.t': 'A Ruling on Belief',

@@ -141,7 +141,7 @@ CASES = [
                  flavor=f"{A} leaves the house to find work.",
                  skill="learning", plus=["just", "compassionate"], minus=["callous"],
                  outcome=f"{GIRL1} and {GIRL2} are fed from the estate, as their uncle {B} asked. {A} leaves the "
-                         "house to find work with nothing of it, and says that the court has turned a young man out.",
+                         "house to find work, and says that the court has turned him out with nothing.",
                  gain=["kehillah_din_gain_prestige_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",
@@ -158,8 +158,7 @@ CASES = [
                  flavor="A buyer is soon found.",
                  skill="stewardship", plus=["diligent", "generous"], minus=["lazy"],
                  outcome=f"The vineyard is sold, and the money is divided between {A} and his "
-                         f"sisters’ dowries. Each side has something, and the family’s land is gone; {A} and {B} "
-                         "both grumble.",
+                         f"sisters’ dowries. The family’s land is gone, and neither {A} nor {B} is content.",
                  gain=["kehillah_din_gain_earnings_effect = { SIZE = minor }",
                        "kehillah_din_case16_divided_effect = yes"],
                  cost=["kehillah_din_cost_opinion_small_effect = { WHO = scope:kbd_litigant_a }",
@@ -238,7 +237,7 @@ CASES = [
                  flavor=f"{A} pays, and says nothing.",
                  skill="learning", plus=["just", "brave"], minus=["craven"],
                  outcome=f"The letter does not reach the community’s own levy, and {A} pays the share. "
-                         f"The poorest households keep their winter’s wood, and {LORD} hears of it.",
+                         f"The poorest households keep their winter’s wood, but {LORD} is angry that [kbd_lord.GetHerHis] letter was set aside.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }",
                        f"kehillah_din_gain_group_effect = {{ TEXT = c28_poor LIMIT = {POOR} }}"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_a }",

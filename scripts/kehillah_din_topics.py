@@ -110,7 +110,7 @@ CASE_TOPICS = {
     8: ("charity", "offices"),  # The Charity Chest
     9: ("neighbours", None),  # A Shared Courtyard
     10: ("neighbours", "schools"),  # The Schoolroom Next Door
-    11: ("kashrut", "trade"),  # The Butcher's Knife
+    11: ("kashrut", "trade"),  # The Notched Knife
     12: ("shabbat", "neighbours"),  # The Shabbat Passage
     13: ("property", "oaths"),  # The Marked Purse
     14: ("kashrut", None),  # The Goose on the Driftwood

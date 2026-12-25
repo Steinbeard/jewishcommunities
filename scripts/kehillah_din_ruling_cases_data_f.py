@@ -16,10 +16,10 @@ CASES = [
               f"pointing.\n\n"
               f"The court must decide who bears the loss."),
         answers=[
-            dict(line="“Swear that the sea took it, and you owe nothing.”",
+            dict(line="“Swear that you never pointed, and you owe nothing.”",
                  flavor=f"{B} takes the oath in front of {A}.",
                  skill="learning", plus=["trusting", "honest"], minus=["paranoid"],
-                 outcome=f"{B} swears in front of {A} that the sea took the pepper, and owes nothing. {A} bears the whole loss.",
+                 outcome=f"{B} swears in front of {A} that [kbd_litigant_b.GetSheHe] never pointed at the pepper, and owes nothing. {A} bears the whole loss.",
                  gain=[does(37, "oath"), likes(LB)],
                  cost=[f"kehillah_din_cost_household_effect = {{ WHO = scope:kbd_{LA} }}", resents(LA)]),
             dict(line="“The ship was lightened for everybody. The cloth pays too.”",

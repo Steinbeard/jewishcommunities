@@ -77,12 +77,13 @@ def desc76(f):
 def desc117(f):
     cousin, mother_dead = f
     a = f"{A}, {L}’s cousin," if cousin else A
-    m = f"{L}’s family say" if mother_dead else f"{L}’s mother says"
-    return (f"{B} is a kohen, and he is betrothed to {L}. {a} has told the court that when she was ten {L} was "
-            "promised to a boy in her father’s town, and that when the match was broken a scribe wrote a bill of "
-            f"divorce, to be safe. A kohen may not marry a divorced woman. {m} that there was never a betrothal, "
-            "only two fathers’ words over wine, and that the scribe wrote the bill to quiet a gossip. "
-            f"{L}’s father, who could have sworn to it, is dead.\n\n"
+    she = "she" if cousin else L
+    m = "Her family say" if mother_dead else "Her mother says"
+    return (f"{B} is a kohen, a priest of the line of Aaron, and may not marry a divorced woman. He is betrothed "
+            f"to {L}. Now {a} has told the court that {she} was divorced as a child. When she was ten, her father "
+            "promised her to a boy in his town, and when the match was broken a scribe wrote a bill of divorce, "
+            f"to be safe. {m} that there was never a betrothal, only two fathers’ words over wine, and that the "
+            "scribe wrote the bill to quiet a gossip. Her father, who could have sworn to it, is dead.\n\n"
             f"The court must decide whether {B} may marry {L}.")
 
 
@@ -107,9 +108,9 @@ CASES = [
         desc=variants([A_CHAZZAN, B_GABBAI], desc67),
         answers=[
             dict(line=f"“The horn is unfit. Tomorrow a whole horn is blown, and {A} does not blow it.”",
-                 flavor="A horn is borrowed from the next town, and a younger man blows.",
+                 flavor="A horn is borrowed from another house in the quarter, and a younger man blows.",
                  skill="learning", plus=["zealous", "just"], minus=["compassionate"],
-                 outcome=f"The horn is ruled unfit. A whole horn is borrowed from the next town, and a younger man blows it in {A}’s place.",
+                 outcome=f"The horn is ruled unfit. A whole horn is borrowed from another house in the quarter, and a younger man blows it in {A}’s place.",
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_shame_effect = { WHO = scope:kbd_litigant_a }"]),
@@ -120,10 +121,10 @@ CASES = [
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_a }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line=f"“The community buys a new horn tonight, and {A} blows it.”",
-                 flavor="A rider leaves before dark to buy one.",
+            dict(line=f"“Find a whole horn in the quarter tonight, and {A} blows it.”",
+                 flavor="A family gives up its own horn, and is paid when the festival is over.",
                  skill="stewardship", plus=["generous", "diligent"], minus=["greedy"],
-                 outcome=f"A rider leaves before dark to buy a new horn, and on the second day {A} blows it.",
+                 outcome=f"A family of the quarter gives up its own horn, and on the second day {A} blows it. The community pays the family when the festival is over.",
                  gain=["kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_gold_effect = { SIZE = minor }"]),
         ],
@@ -283,7 +284,7 @@ CASES = [
               f"the cemetery outside the walls, and {A}, its gabbai, speaks for it. The only short way runs under "
               f"{B}’s house, whose upper floor reaches across the lane. {B} is a kohen. He says that if the body "
               "passes under his roof, its impurity enters his house, and he may not stay there. The long way goes "
-              "through the gentile market on a fair day.\n\n"
+              "through the gentile market, and this is the day of the fair.\n\n"
               "The court must decide which way the body goes."),
         answers=[
             dict(line=f"“The short way. {B} leaves his house for the hour.”",
@@ -293,14 +294,14 @@ CASES = [
                  gain=["kehillah_din_gain_piety_effect = { SIZE = minor }",
                        "kehillah_din_gain_pillar_effect = { PILLAR = stability SIZE = minor }"],
                  cost=["kehillah_din_cost_opinion_effect = { WHO = scope:kbd_litigant_b }"]),
-            dict(line="“The long way, and the court asks the market’s reeve to let it pass.”",
+            dict(line="“The long way, and the court asks the market’s warden to let it pass.”",
                  flavor="The bier crosses the fair, between the stalls.",
                  skill="diplomacy", plus=["gregarious", "brave"], minus=["craven"],
-                 outcome=f"The bier goes the long way. {A} leads it across the crowded fair, between the stalls, and the dead man waits on the road.",
+                 outcome=f"The bier goes the long way. {A} leads it across the crowded fair, between the stalls, and the dead man comes late to his grave.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }"],
                  cost=["kehillah_din_cost_piety_effect = { SIZE = minor }"]),
-            dict(line="“Open the boards that close the lane, and the community pays to set them back.”",
-                 flavor="A carpenter climbs up before the procession leaves.",
+            dict(line="“Take up the boards over the lane, and the community pays to lay them again.”",
+                 flavor=f"A carpenter climbs up before the procession leaves. Under the open sky, no impurity enters {B}’s house.",
                  skill="stewardship", plus=["diligent", "patient"], minus=["impatient"],
                  outcome=f"A carpenter opens the boards over the lane, and the bier goes the short way under the open sky. {B} stays at home.",
                  gain=["kehillah_din_gain_opinion_effect = { WHO = scope:kbd_litigant_b }",
