@@ -82,3 +82,10 @@ actions; see [the pillars spec, R2](../spec/2026-11-19-pillars-as-opportunities-
 successor; the bonuses to the pillars are gone, and the computer picks by danger and by the leader's best skill, not by its weakest pillar. This replaces the
 benefits and the AI paragraph above. The ten-year lock and the skill weights are unchanged. See
 [the review, section 7](../spec/2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24).
+
+**Addendum 2026-12-25:** the ten-year lock on the seat is gone. The first choice is free; a change costs 300 prestige, and the same leader then
+waits five years. `kehillah_leadership_new_leader_effect`, called from `kehillah_on_title_gain`, ends the wait for a successor. The tiles no
+longer change anything themselves: they set the GUI variable `kehillah_leadership_pending`, and one of three confirmation windows
+(`kehillah_leadership_confirm_*`, placed in `gui/window_my_realm.gui`) does. The computer keeps the style it has unless in danger. See
+[the review, section 7](../spec/2026-12-24-perks-styles-and-council-review.md#7-as-built-2026-12-24). A save with a ten-year lock running keeps it
+until it ends or a new leader comes.
