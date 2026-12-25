@@ -1,0 +1,37 @@
+﻿# A SEAT WILL SOON BE OPEN (2026-12-25,
+# docs/spec/2026-12-25-finding-and-winning-a-seat.md section 2). The seat is
+# chosen four times a year (kehillah_sks_find_alert_effect); this only checks
+# that it still stands.
+action_kehillah_seat_soon_open = {
+	type = alert
+	icon = action_take_decision
+	priority = 230
+	check_create_action = {
+		if = {
+			limit = {
+				is_ai = no
+				exists = var:kehillah_sks_alert
+				kehillah_cand_free_to_declare_trigger = yes
+				var:kehillah_sks_alert = {
+					kehillah_sks_seat_opening_trigger = yes
+					save_temporary_scope_as = kehillah_sks_town
+					kehillah_cand_can_weigh_seat_trigger = { CAND = root SEAT = scope:kehillah_sks_town }
+				}
+			}
+			var:kehillah_sks_alert.holder = {
+				try_create_important_action = {
+					important_action_type = action_kehillah_seat_soon_open
+					actor = root
+					recipient = this
+				}
+			}
+		}
+	}
+	effect = {
+		open_interaction_window = {
+			interaction = kehillah_weigh_seat_interaction
+			actor = root
+			recipient = scope:recipient
+		}
+	}
+}

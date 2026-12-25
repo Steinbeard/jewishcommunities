@@ -1,4 +1,5 @@
-**Status:** PROPOSAL, 2026-12-25, waiting for Daniel's yes. Nothing here is built. He asked whether weighing a seat is
+**Status:** SECTION 2 BUILT 2026-12-25 at Daniel's request ("Could you add it?"), validated with xTiger, NOT played: see
+section 7. Sections 3 and 4 are still a PROPOSAL. He asked whether weighing a seat is
 underbaked, and said it is "not discoverable at all". Builds on [Stand for the Seat](2026-11-08-stand-for-the-seat.md)
 and [adventurers, seats and invitations](2026-11-14-adventurers-seats-and-invitations.md). Would supersede how the board
 counts in the first (section 3 here), and its rule that anyone may stand (section 2). Narrows "Rise" in the
@@ -87,3 +88,26 @@ names in the file, so it is probably empty.
 
 May a leader step aside while he lives, by agreement? Recommended: yes. Otherwise every campaign still ends in waiting
 for a death. It is the last step, so it need not be settled now.
+
+## 7. What is built (2026-12-25)
+
+The decision, the list, the alert and the shared rule of section 2. Files are named `kehillah_seek_seat`; variables start
+with `kehillah_sks_`. The list, the alert and the weighing share one measure (`kehillah_sks_measure_effect`), so they
+always agree on the player's place.
+
+- The list can be sorted by the town's standing, the player's place or the leader's age. Weighing a seat closes it, and
+  it comes back afterwards.
+- The alert looks for a seat four times a year, so it can be up to three months late.
+- What a town offers is one line on its row: what it values in a leader, and whether it is a royal capital, has a
+  yeshiva, is led by the Nagid or is in crisis.
+- In multiplayer, two players with the list open at once would see the place of whoever opened it last.
+
+**To check in the game** (restart it first: a new window needs that):
+
+1. As the leader of Worms: the decision is in the list, and its three ways to qualify show as met or not.
+2. It opens the list. Rows line up, each with a portrait, age, health and place, and the three columns sort.
+3. Weigh opens the weighing for that town, with the same place as its row. Closing it brings the list back.
+4. After standing, that town is first and marked.
+5. As a Jewish adventurer, the decision and the list work the same way.
+6. `event kehillah_seek_seat.9001` logs the list and the alert's seat to debug.log as `KEHILLAH_SKS`.
+7. The alert appears within three months when there is such a seat, and clicking it opens the weighing.
