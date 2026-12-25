@@ -327,6 +327,13 @@ class Sittings(unittest.TestCase):
             text = source(EFFECTS + name)
             self.assertLess(text.index('set_activity_host = '), text.index('add_to_activity_without_travel = root'), name)
 
+    def test_a_poor_ai_gaon_still_gathers_his_people(self):
+        for name in ('kehillah_kallah', 'kehillah_olives'):
+            gate = block(source('common/scripted_triggers/%s_triggers.txt' % name), name + '_ai_can_host_trigger')
+            self.assertNotIn('kehillah_kallah_gold_cost_value', gate, name)
+        pays = block(source('common/script_values/kehillah_kallah_values.txt'), 'kehillah_kallah_ai_pays_value')
+        self.assertIn('max = kehillah_communal_funds_value', pays)
+
     def test_nobody_writes_himself_a_charter(self):
         queue = block(source(EFFECTS + 'kehillah_host_charter_effects.txt'), 'kehillah_queue_charter_notification_effect')
         self.assertIn('NOT = { this = domicile.domicile_location.county.holder.top_liege }', queue)
