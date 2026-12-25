@@ -24,7 +24,8 @@ judges' three events of each case are edited by hand and carry the same portrait
 ## Left open
 
 - **100 proposed removals** wait on [the review page](https://claude.ai/artifact/SBYrSgsjFCHvmjAiQ15go3).
-- `kehillah_crisis.0034` can never appear: nothing fires it.
+- `kehillah_crisis.0034` (Verses in the Souk) can probably never appear. It is sent only in a crisis begun by
+  the vizier's enemies, only Granada's own chain begins one, and the event is barred while that chain runs.
 - The Bet Din benches events (`kehillah_bet_din_benches.*`) belong to the guest judge work and were left alone.
 
 ## To test in the game
