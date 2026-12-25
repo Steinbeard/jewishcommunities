@@ -1,5 +1,5 @@
-**Status:** SECTION 2 BUILT 2026-12-25 at Daniel's request ("Could you add it?"), validated with xTiger, NOT played: see
-section 7. Sections 3 and 4 are still a PROPOSAL. He asked whether weighing a seat is
+**Status:** SECTION 2 BUILT 2026-12-25 at Daniel's request ("Could you add it?"), validated with xTiger, played in part the same day:
+see section 7. Sections 3 and 4 are still a PROPOSAL. He asked whether weighing a seat is
 underbaked, and said it is "not discoverable at all". Builds on [Stand for the Seat](2026-11-08-stand-for-the-seat.md)
 and [adventurers, seats and invitations](2026-11-14-adventurers-seats-and-invitations.md). Would supersede how the board
 counts in the first (section 3 here), and its rule that anyone may stand (section 2). Narrows "Rise" in the
@@ -101,6 +101,15 @@ always agree on the player's place.
 - What a town offers is one line on its row: what it values in a leader, and whether it is a royal capital, has a
   yeshiva, is led by the Nagid or is in crisis.
 - In multiplayer, two players with the list open at once would see the place of whoever opened it last.
+
+**Seen in the game 2026-12-25,** as the leader of Troyes: 2 and 3 below, and 6 for the list. Three things were wrong
+and are fixed:
+
+- The window opened in the middle, so the Decisions panel it is opened from covered its Weigh and close buttons. It is
+  now left of middle, as the world ledger is.
+- The Quarter window is drawn above it. Opening the list now closes the Quarter.
+- The length of the line counted women in communities led by men only, who stay in the pool 100,000 points down. They
+  are left out: Worms went from 1 of 9 to 1 of 5. In all 54 towns listed the place did not change.
 
 **To check in the game** (restart it first: a new window needs that):
 

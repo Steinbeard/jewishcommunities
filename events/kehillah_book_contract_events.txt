@@ -29,7 +29,8 @@ kehillah_book_contract.11 = {
   # Charge the nonrefundable search fee only on final confirmation.
   show_as_tooltip = { kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bc_search_fee } }
   hidden_effect = {
-   kehillah_bc_post_effect = { BUDGET = kehillah_bc_search_fee LEANING = 0 }
+   save_scope_value_as = { name = kehillah_bc_chosen_leaning value = 0 }
+   trigger_event = kehillah_book_contract.13
   }
   ai_chance = { base = 10  }
  }
@@ -41,7 +42,8 @@ kehillah_book_contract.11 = {
   # Charge the nonrefundable search fee only on final confirmation.
   show_as_tooltip = { kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bc_search_fee } }
   hidden_effect = {
-   kehillah_bc_post_effect = { BUDGET = kehillah_bc_search_fee LEANING = 1 }
+   save_scope_value_as = { name = kehillah_bc_chosen_leaning value = 1 }
+   trigger_event = kehillah_book_contract.13
   }
   ai_chance = { base = 60 modifier = { factor = 3 primary_title = { kehillah_lib_foundational_missing_count_value > 0 } } }
  }
@@ -53,13 +55,24 @@ kehillah_book_contract.11 = {
   # Charge the nonrefundable search fee only on final confirmation.
   show_as_tooltip = { kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_bc_search_fee } }
   hidden_effect = {
-   kehillah_bc_post_effect = { BUDGET = kehillah_bc_search_fee LEANING = 3 }
+   save_scope_value_as = { name = kehillah_bc_chosen_leaning value = 3 }
+   trigger_event = kehillah_book_contract.13
   }
   ai_chance = { base = 10 modifier = { factor = 3 OR = { has_trait = erudite has_trait = kehillah_rabbi_trait } } }
  }
  option = { name = kehillah_bc_cancel_setup ai_chance = { base = 0 } }
 }
 
+# Post the search chosen in .11 or kehillah_study_guidance.0002. A hidden event
+# because an option's tooltip runs all of the option every frame, and the
+# posting reads variables it has only just set: 2,600 error.log lines a minute.
+kehillah_book_contract.13 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  kehillah_bc_post_effect = { BUDGET = kehillah_bc_search_fee LEANING = scope:kehillah_bc_chosen_leaning }
+ }
+}
 kehillah_book_contract.12 = {
  type = character_event
  title = kehillah_bc_status_title
