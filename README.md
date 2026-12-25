@@ -1,6 +1,6 @@
 # Jewish Communities
 
-**[Player wiki](https://steinbeard.github.io/jewishcommunities/)**: gameplay guides, what's new in 0.2.0, a Rashi playthrough, and generated book and building references ([source and build instructions](docs/wiki/README.md)).
+**[Player wiki](https://steinbeard.github.io/jewishcommunities/)**: the current player's guide, rewritten 2026-12-25: getting started, a page for each system, what's new since 0.2.0, questions and answers, and generated book and building references ([source and build instructions](docs/wiki/README.md)). Where this README and the wiki disagree, the wiki is newer.
 
 A Crusader Kings III mod about the Jewish communities of medieval Europe and the Near East. You
 play as the leader of a **Kehillah**, a self-governing Jewish community living inside a Christian
@@ -39,8 +39,8 @@ Captured in a 20-year playthrough of the Worms 1066 start (see the [soak report]
 ## Current Version
 
 - Mod version: `0.1`
-- CK3 version: `1.20.0.4` (`Crozier`)
-- Start date: 1066, with 19 historical communities from Paris and Toledo to Baghdad
+- CK3 version: `1.21` (`Florin`)
+- Start dates: 867, 1066 and 1178, with historical communities from England to Kaifeng (the [wiki](https://steinbeard.github.io/jewishcommunities/bookmarks.html) lists the featured characters)
 
 ## Playable characters
 
