@@ -110,7 +110,6 @@ Mended, and seen working in a later game:
   `SelectLocalization()` does not know the event's saved characters. The base game's own endings are used, for everyone.
 - Flattery in a love poem or a mourning poem was about the lord, not about the one it is for.
 - The offer of a peace errand logged errors for as long as its window was open.
-
 - The tooltip for an envoy caught leaving logged an error.
 
 Not seen: a poem of mourning or victory, a book as payment, goods lost on the road, and a leader who stays as the pledge
