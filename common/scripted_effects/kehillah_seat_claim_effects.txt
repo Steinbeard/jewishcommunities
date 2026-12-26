@@ -42,6 +42,56 @@ kehillah_press_community_claim_effect = {
 					NOT = { is_spouse_of = scope:kehillah_claim_caretaker }
 				}
 				add_to_list = kehillah_claim_residents
+				# The posts he holds, so that he keeps them under the new
+				# leader. A post ends with the court it was held at.
+				if = {
+					limit = { has_any_court_position = yes }
+					every_court_position_type = {
+						limit = {
+							save_temporary_scope_as = kehillah_claim_post_type_held
+							prev = { has_court_position = scope:kehillah_claim_post_type_held }
+						}
+						save_scope_as = kehillah_claim_post_type
+						prev = {
+							add_to_variable_list = {
+								name = kehillah_claim_posts
+								target = scope:kehillah_claim_post_type
+							}
+						}
+					}
+				}
+			}
+			# The five officers of the community, where they are residents
+			# who stay.
+			if = {
+				limit = { exists = cp:councillor_court_chaplain }
+				cp:councillor_court_chaplain = {
+					if = { limit = { is_in_list = kehillah_claim_residents } save_scope_as = kehillah_claim_old_dayyan }
+				}
+			}
+			if = {
+				limit = { exists = cp:councillor_chancellor }
+				cp:councillor_chancellor = {
+					if = { limit = { is_in_list = kehillah_claim_residents } save_scope_as = kehillah_claim_old_shtadlan }
+				}
+			}
+			if = {
+				limit = { exists = cp:councillor_steward }
+				cp:councillor_steward = {
+					if = { limit = { is_in_list = kehillah_claim_residents } save_scope_as = kehillah_claim_old_gabbai }
+				}
+			}
+			if = {
+				limit = { exists = cp:councillor_marshal }
+				cp:councillor_marshal = {
+					if = { limit = { is_in_list = kehillah_claim_residents } save_scope_as = kehillah_claim_old_shmirah }
+				}
+			}
+			if = {
+				limit = { exists = cp:councillor_spymaster }
+				cp:councillor_spymaster = {
+					if = { limit = { is_in_list = kehillah_claim_residents } save_scope_as = kehillah_claim_old_neemanah }
+				}
 			}
 		}
 	}
@@ -233,6 +283,86 @@ kehillah_press_community_claim_effect = {
 				scope:kehillah_claimant = { add_courtier = scope:kehillah_claim_resident }
 			}
 			debug_log = "KEHILLAH_SEAT_CLAIM: the old leader's residents were moved to the new leader's court"
+
+			# 2026-12-26, third take: the residents stayed, but every one of
+			# them had lost his place. All five chairs of the council stood
+			# empty without a word, and the automatic staffing made the head
+			# of the yeshiva (Learning 33) Gabbai of the Synagogue, which left
+			# the yeshiva without a head. The officers and the post holders
+			# now get back the places they held on the day before. The new
+			# leader can dismiss whom he likes afterwards.
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_old_dayyan
+					NOT = { exists = cp:councillor_court_chaplain }
+					scope:kehillah_claim_old_dayyan = { is_alive = yes is_courtier_of = scope:kehillah_claimant }
+				}
+				assign_councillor_type = { type = councillor_court_chaplain target = scope:kehillah_claim_old_dayyan remove_existing_councillor = no }
+			}
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_old_shtadlan
+					NOT = { exists = cp:councillor_chancellor }
+					scope:kehillah_claim_old_shtadlan = { is_alive = yes is_courtier_of = scope:kehillah_claimant }
+				}
+				assign_councillor_type = { type = councillor_chancellor target = scope:kehillah_claim_old_shtadlan remove_existing_councillor = no }
+			}
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_old_gabbai
+					NOT = { exists = cp:councillor_steward }
+					scope:kehillah_claim_old_gabbai = { is_alive = yes is_courtier_of = scope:kehillah_claimant }
+				}
+				assign_councillor_type = { type = councillor_steward target = scope:kehillah_claim_old_gabbai remove_existing_councillor = no }
+			}
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_old_shmirah
+					NOT = { exists = cp:councillor_marshal }
+					scope:kehillah_claim_old_shmirah = { is_alive = yes is_courtier_of = scope:kehillah_claimant }
+				}
+				assign_councillor_type = { type = councillor_marshal target = scope:kehillah_claim_old_shmirah remove_existing_councillor = no }
+			}
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_old_neemanah
+					NOT = { exists = cp:councillor_spymaster }
+					scope:kehillah_claim_old_neemanah = { is_alive = yes is_courtier_of = scope:kehillah_claimant }
+				}
+				assign_councillor_type = { type = councillor_spymaster target = scope:kehillah_claim_old_neemanah remove_existing_councillor = no }
+			}
+			every_in_list = {
+				list = kehillah_claim_residents
+				limit = { has_variable_list = kehillah_claim_posts }
+				save_scope_as = kehillah_claim_post_holder
+				if = {
+					limit = {
+						is_alive = yes
+						is_courtier_of = scope:kehillah_claimant
+					}
+					every_in_list = {
+						variable = kehillah_claim_posts
+						save_scope_as = kehillah_claim_post_type
+						scope:kehillah_claimant = {
+							if = {
+								limit = {
+									NOT = { any_court_position_holder = { type = scope:kehillah_claim_post_type } }
+									any_court_position_candidate = {
+										court_position_type = scope:kehillah_claim_post_type
+										this = scope:kehillah_claim_post_holder
+									}
+								}
+								appoint_court_position = {
+									recipient = scope:kehillah_claim_post_holder
+									court_position = scope:kehillah_claim_post_type
+								}
+							}
+						}
+					}
+				}
+				clear_variable_list = kehillah_claim_posts
+			}
+			debug_log = "KEHILLAH_SEAT_CLAIM: the officers and the post holders were given their places again"
 			if = {
 				limit = {
 					kehillah_employment_enabled_trigger = yes
@@ -256,6 +386,11 @@ kehillah_press_community_claim_effect = {
 		}
 		else = {
 			debug_log = "KEHILLAH_SEAT_CLAIM: FAIL no Quarter after the scaffold; the camp title is KEPT so that the claimant stays in the game"
+			every_in_list = {
+				list = kehillah_claim_residents
+				limit = { has_variable_list = kehillah_claim_posts }
+				clear_variable_list = kehillah_claim_posts
+			}
 		}
 	}
 	kehillah_update_leader_flavor_effect = yes
