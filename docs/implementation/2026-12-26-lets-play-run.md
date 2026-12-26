@@ -518,7 +518,14 @@ The numbers are the journal's. Except for 165 and part of 166 (see The logs), al
 
 ### Corrections for the guide pages, from Rashi, chapter 4
 
-Not yet applied. The notes as the player made them; each should be checked against the script first.
+Applied on 26 December, each checked against the script first (`crises.html`, `institutions.html`, `bet-din.html`, `succession.html`, `library.html`, `scholarship.html`). Where the script said something else than the note, the guide follows the script:
+
+- A decree: silver and a believed threat fill Laid aside, not Withdrawn; silver is worth 55 when the town's merchants pressed for the decree; a refused petition gives 10 toward Enforced; the clerks add at least 4 a month (`kehillah_decree_values.txt`).
+- A synod: a carried tenet changes the rite's readings at once, not from the next 2 January; the notice of that day was not traced.
+- The pressure on the court: ten families alone add about 16% a year; the 20% seen in play fits quarrelsome heads of families.
+- That the officers stay under a new leader rests on play; no script was found that carries them over.
+
+The notes as the player made them:
 
 - A decree of the lord: each answer can be given once. The Shtadlan's petition is worth 35 toward Withdrawn, the petition of the communities 30, silver 40 (30 gold of the leader's own purse); a threat brings 45 or costs 20. After 120 days the decree is settled by whichever side leads. If it is enforced, "After the Decree" is open for about a month. The Bet Din cannot sit until the crisis is over.
 - A synod of another community: the invitation comes as an alert at the top. One question, one conversation on the benches, one vote. A tenet that is voted in changes which readings the rite favours from the next 2 January.
