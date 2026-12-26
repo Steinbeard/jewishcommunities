@@ -1252,13 +1252,13 @@ kehillah_minds_after_mastery_book_effect = {
 		kehillah_sefer_work_tenets_-_effect = yes
 		kehillah_minds_pick_-_effect = yes
 		if = {
-			limit = { has_variable = kehillah_minds_tenet }
+			limit = { has_variable = kehillah_minds_argues }
 			# 2026-11-24 (Daniel): a player meets the book's persuasion during
 			# the course (kehillah_study_torah_monthly_effect), not as a second
 			# event after the completion one.
 			if = {
 				limit = { is_ai = no }
-				remove_variable = kehillah_minds_tenet
+				kehillah_minds_forget_effect = yes
 			}
 			else = {
 				random = {
@@ -1266,7 +1266,7 @@ kehillah_minds_after_mastery_book_effect = {
 					kehillah_minds_adopt_effect = yes
 					kehillah_minds_count_book_effect = yes
 				}
-				remove_variable = kehillah_minds_tenet
+				kehillah_minds_forget_effect = yes
 			}
 		}
 	}
@@ -1447,9 +1447,10 @@ kehillah_reading_notice_book_book_effect = {
 }
 kehillah_reform_queue_from_machloket_book_effect = {
     if = {
-        limit = { kehillah_sefer_first_tenet_- > 0 var:kehillah_mk_outcome ?= 1 }
-        set_variable = { name = kehillah_mt_index value = kehillah_sefer_first_tenet_- days = 30 }
-        kehillah_matter_bring_indexed_effect = yes
+        limit = { var:kehillah_mk_outcome ?= 1 }
+        clear_saved_scope = kehillah_mt_subject
+        kehillah_sefer_work_first_tenet_-_effect = yes
+        kehillah_matter_bring_tenet_effect = yes
     }
 }
 kehillah_review_ai_reading_book_effect = {
@@ -1871,6 +1872,8 @@ kehillah_sefer_clear_fields_book_effect = {
 	scope:kehillah_bk = { remove_variable = kehillah_bk_topic_2 }
 	scope:kehillah_bk = { remove_variable = kehillah_bk_about }
 	scope:kehillah_bk = { remove_variable = kehillah_bk_subject }
+	scope:kehillah_bk = { remove_variable = kehillah_bk_tenet }
+	scope:kehillah_bk = { remove_variable = kehillah_bk_argues }
 }
 kehillah_sefer_condemn_book_effect = {
 	kehillah_standing_add_reception_book_effect = { AMOUNT = kehillah_reception_herem_value }
@@ -2248,6 +2251,12 @@ kehillah_sefer_record_fields_book_effect = {
 			set_local_variable = { name = kehillah_bk_new value = var:kehillah_writing_subject } scope:kehillah_bk = { set_variable = { name = kehillah_bk_subject value = local_var:kehillah_bk_new } }
 			kehillah_subject_note_effect = yes
 		}
+		# 2026-12-25: the tenet it argues for: its flag for the texts, and the tenet itself for the rules.
+		if = {
+			limit = { has_variable = kehillah_writing_tenet_is }
+			set_local_variable = { name = kehillah_bk_new value = var:kehillah_writing_tenet } scope:kehillah_bk = { set_variable = { name = kehillah_bk_tenet value = local_var:kehillah_bk_new } }
+			set_local_variable = { name = kehillah_bk_new value = var:kehillah_writing_tenet_is } scope:kehillah_bk = { set_variable = { name = kehillah_bk_argues value = local_var:kehillah_bk_new } }
+		}
 		if = {
 			limit = { exists = location.county }
 			set_local_variable = { name = kehillah_bk_new value = location.county } scope:kehillah_bk = { set_variable = { name = kehillah_bk_place value = local_var:kehillah_bk_new } }
@@ -2267,24 +2276,25 @@ kehillah_sefer_record_fields_book_effect = {
 	else_if = { limit = { rite ?= { kehillah_rite_haymanot_trigger = yes } } scope:kehillah_bk = { set_variable = { name = kehillah_bk_branch value = flag:haymanot } } }
 	else = { scope:kehillah_bk = { set_variable = { name = kehillah_bk_branch value = flag:karaite } } }
 }
-kehillah_sefer_teach_dynamic_tenet_book_effect = {
-	if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 1 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_scholarly_study } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 2 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_literalism } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 3 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_hokhmah } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 4 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_unrelenting_faith } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 5 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_religious_legal_pronouncements } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 6 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_scholarly_study } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 7 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_religious_legal_pronouncements } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 8 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_communal_identity } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 9 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_avelei_tziyon } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 10 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_esotericism } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 11 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_asceticism } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 12 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_kiddush_hashem } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 13 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_sacred_liturgy } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 14 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_covenant_community } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 15 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_messianic_hope } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 16 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_prophetic_revelation } }
-	else_if = { limit = { scope:kehillah_bk.var:kehillah_bk_tenet_$WHICH$ = 17 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_temple_service } }
+kehillah_sefer_teach_own_tenet_book_effect = {
+	if = {
+		limit = {
+			is_playable_character = yes
+			NOT = { knows_tenet = scope:kehillah_bk.var:kehillah_bk_argues }
+		}
+		add_known_tenet = scope:kehillah_bk.var:kehillah_bk_argues
+		add_to_variable_list = { name = kehillah_study_reward_tenets target = scope:kehillah_bk.var:kehillah_bk_tenet }
+	}
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_book_tenets target = scope:kehillah_bk.var:kehillah_bk_tenet } } }
+		add_to_variable_list = { name = kehillah_book_tenets target = scope:kehillah_bk.var:kehillah_bk_tenet }
+	}
+	if = {
+		limit = { faith.religion = religion:judaism_religion }
+		faith = {
+			change_tenet_popularity = { target = scope:kehillah_bk.var:kehillah_bk_argues change = 1 }
+		}
+	}
 }
 kehillah_sefer_write_authored_work_book_effect = {
 	scope:kehillah_bk = { set_variable = { name = kehillah_bk_written value = yes } }
@@ -2327,14 +2337,6 @@ kehillah_sefer_write_authored_work_book_effect = {
 	else = {
 		scope:kehillah_bk = { set_variable = { name = kehillah_bk_genre value = 1 } }
 		scope:kehillah_bk = { set_variable = { name = kehillah_bk_kind value = 1 } }
-	}
-	if = {
-		limit = { has_variable = kehillah_book_tenet_a }
-		set_local_variable = { name = kehillah_bk_new value = var:kehillah_book_tenet_a } scope:kehillah_bk = { set_variable = { name = kehillah_bk_tenet_a value = local_var:kehillah_bk_new } }
-	}
-	if = {
-		limit = { has_variable = kehillah_book_tenet_b }
-		set_local_variable = { name = kehillah_bk_new value = var:kehillah_book_tenet_b } scope:kehillah_bk = { set_variable = { name = kehillah_bk_tenet_b value = local_var:kehillah_bk_new } }
 	}
 	kehillah_sefer_record_fields_book_effect = yes
 	# 2026-11-10: the language chosen at kehillah_sefer.0203 (Sefer languages).

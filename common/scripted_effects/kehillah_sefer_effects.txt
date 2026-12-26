@@ -694,27 +694,27 @@ kehillah_sefer_teach_tenet_effect = {
 	}
 }
 
-# Scope: the reader. Teach the tenet an authored work's slot records
-# (global_var:kehillah_wk_<slot>_tenet_<a|b>, an index in kehillah_sefer_
-# tenet_index below).
-kehillah_sefer_teach_dynamic_tenet_effect = {
-	if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 1 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_scholarly_study } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 2 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_literalism } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 3 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_hokhmah } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 4 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_unrelenting_faith } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 5 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_religious_legal_pronouncements } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 6 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_scholarly_study } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 7 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_religious_legal_pronouncements } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 8 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_communal_identity } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 9 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_avelei_tziyon } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 10 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_esotericism } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 11 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_asceticism } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 12 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_kiddush_hashem } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 13 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_sacred_liturgy } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 14 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_covenant_community } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 15 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_messianic_hope } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 16 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_prophetic_revelation } }
-	else_if = { limit = { global_var:kehillah_wk_$SLOT$_tenet_$WHICH$ = 17 } kehillah_sefer_teach_tenet_effect = { TENET = tenet_kehillah_temple_service } }
+# Scope: the reader. The same for a book written in play, which holds its tenet itself (_argues) and the
+# flag of its name (_tenet). Called only for a book that argues for one.
+kehillah_sefer_teach_own_tenet_effect = {
+	if = {
+		limit = {
+			is_playable_character = yes
+			NOT = { knows_tenet = global_var:kehillah_wk_$SLOT$_argues }
+		}
+		add_known_tenet = global_var:kehillah_wk_$SLOT$_argues
+		add_to_variable_list = { name = kehillah_study_reward_tenets target = global_var:kehillah_wk_$SLOT$_tenet }
+	}
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_book_tenets target = global_var:kehillah_wk_$SLOT$_tenet } } }
+		add_to_variable_list = { name = kehillah_book_tenets target = global_var:kehillah_wk_$SLOT$_tenet }
+	}
+	if = {
+		limit = { faith.religion = religion:judaism_religion }
+		faith = {
+			change_tenet_popularity = { target = global_var:kehillah_wk_$SLOT$_argues change = 1 }
+		}
+	}
 }
 
 # ---------------------------------------------------------------------

@@ -203,13 +203,18 @@ kehillah_reform_topic_chosen_effect = {
         else = { kehillah_reform_put_motion_effect = yes }
     }
 }
-# Rite scope. The books know their tenets by number (var:kehillah_mt_index);
-# this finds the tenet and brings it as a matter.
+# Rite scope, a save from before 2026-12-24: the books knew their tenets by number
+# (var:kehillah_mt_index); this finds the tenet and brings it as a matter.
 kehillah_matter_bring_indexed_effect = {
 '''
     for i, key in enumerate(TENET_INDEX, 1):
         effects += f'    {"if" if i == 1 else "else_if"} = {{ limit = {{ var:kehillah_mt_index ?= {i} }} tenet:{key} = {{ save_scope_as = kehillah_mt_subject }} }}\n'
-    effects += r'''    if = {
+    effects += r'''    kehillah_matter_bring_tenet_effect = yes
+    if = { limit = { has_variable = kehillah_mt_index } remove_variable = kehillah_mt_index }
+}
+# Rite scope. Brings scope:kehillah_mt_subject, a tenet the rite does not hold as its own.
+kehillah_matter_bring_tenet_effect = {
+    if = {
         limit = {
             exists = scope:kehillah_mt_subject
             NOT = { rite_has_tenet = scope:kehillah_mt_subject }
@@ -217,16 +222,16 @@ kehillah_matter_bring_indexed_effect = {
         kehillah_matter_bring_effect = { KIND = belief }
     }
     clear_saved_scope = kehillah_mt_subject
-    if = { limit = { has_variable = kehillah_mt_index } remove_variable = kehillah_mt_index }
 }
 # A book that won its controversy puts its tenet before the rite. One that
 # lost leaves nothing to rule on: only the Sanhedrin forbids a belief, and the
 # Nasi raises that himself.
 kehillah_reform_queue_from_machloket_effect = {
     if = {
-        limit = { kehillah_sefer_first_tenet_$KEY$ > 0 var:kehillah_mk_outcome ?= 1 }
-        set_variable = { name = kehillah_mt_index value = kehillah_sefer_first_tenet_$KEY$ days = 30 }
-        kehillah_matter_bring_indexed_effect = yes
+        limit = { var:kehillah_mk_outcome ?= 1 }
+        clear_saved_scope = kehillah_mt_subject
+        kehillah_sefer_work_first_tenet_$KEY$_effect = yes
+        kehillah_matter_bring_tenet_effect = yes
     }
 }
 '''
@@ -238,6 +243,7 @@ kehillah_reform_queue_from_machloket_effect = {
     title = kehillah_reform.{title}.t
     desc = kehillah_reform.{title}.desc
     theme = faith
+    override_background = {{ reference = kehillah_gathering_background }}
     left_portrait = {{ character = root animation = thinking }}
     trigger = {{ kehillah_presides_over_sitting_trigger = yes }}
     immediate = {{ {immediate} }}

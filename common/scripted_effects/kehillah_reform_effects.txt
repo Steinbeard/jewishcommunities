@@ -90,8 +90,8 @@ kehillah_reform_topic_chosen_effect = {
         else = { kehillah_reform_put_motion_effect = yes }
     }
 }
-# Rite scope. The books know their tenets by number (var:kehillah_mt_index);
-# this finds the tenet and brings it as a matter.
+# Rite scope, a save from before 2026-12-24: the books knew their tenets by number
+# (var:kehillah_mt_index); this finds the tenet and brings it as a matter.
 kehillah_matter_bring_indexed_effect = {
     if = { limit = { var:kehillah_mt_index ?= 1 } tenet:tenet_kehillah_scholarly_study = { save_scope_as = kehillah_mt_subject } }
     else_if = { limit = { var:kehillah_mt_index ?= 2 } tenet:tenet_literalism = { save_scope_as = kehillah_mt_subject } }
@@ -110,6 +110,11 @@ kehillah_matter_bring_indexed_effect = {
     else_if = { limit = { var:kehillah_mt_index ?= 15 } tenet:tenet_kehillah_messianic_hope = { save_scope_as = kehillah_mt_subject } }
     else_if = { limit = { var:kehillah_mt_index ?= 16 } tenet:tenet_kehillah_prophetic_revelation = { save_scope_as = kehillah_mt_subject } }
     else_if = { limit = { var:kehillah_mt_index ?= 17 } tenet:tenet_kehillah_temple_service = { save_scope_as = kehillah_mt_subject } }
+    kehillah_matter_bring_tenet_effect = yes
+    if = { limit = { has_variable = kehillah_mt_index } remove_variable = kehillah_mt_index }
+}
+# Rite scope. Brings scope:kehillah_mt_subject, a tenet the rite does not hold as its own.
+kehillah_matter_bring_tenet_effect = {
     if = {
         limit = {
             exists = scope:kehillah_mt_subject
@@ -118,15 +123,15 @@ kehillah_matter_bring_indexed_effect = {
         kehillah_matter_bring_effect = { KIND = belief }
     }
     clear_saved_scope = kehillah_mt_subject
-    if = { limit = { has_variable = kehillah_mt_index } remove_variable = kehillah_mt_index }
 }
 # A book that won its controversy puts its tenet before the rite. One that
 # lost leaves nothing to rule on: only the Sanhedrin forbids a belief, and the
 # Nasi raises that himself.
 kehillah_reform_queue_from_machloket_effect = {
     if = {
-        limit = { kehillah_sefer_first_tenet_$KEY$ > 0 var:kehillah_mk_outcome ?= 1 }
-        set_variable = { name = kehillah_mt_index value = kehillah_sefer_first_tenet_$KEY$ days = 30 }
-        kehillah_matter_bring_indexed_effect = yes
+        limit = { var:kehillah_mk_outcome ?= 1 }
+        clear_saved_scope = kehillah_mt_subject
+        kehillah_sefer_work_first_tenet_$KEY$_effect = yes
+        kehillah_matter_bring_tenet_effect = yes
     }
 }

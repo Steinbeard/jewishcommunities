@@ -50,7 +50,7 @@ class BookSubjects(unittest.TestCase):
         self.assertNotIn("'Poetry'", read("gui/kehillah_sefarim_ledger.gui"))
     def test_kinds_with_a_subject_are_never_closed_to_their_author(self):
         """The subject keeps two books of a kind apart, so writing one does not end the kind."""
-        kinds = [n for n in niches.NICHES if n in subjects.FORMS or n.startswith(("disputation_", "law_")) and n not in ("law_code", "law_mitzvot")]
+        kinds = [n for n in niches.NICHES if n in subjects.FORMS or n.startswith("law_") and n not in ("law_code", "law_mitzvot")]
         self.assertLessEqual({"chronicle", "minhag", "responsa"}, set(kinds))
         for n in kinds: self.assertIn(n, niches.REPEATS); self.assertNotIn(n, niches.COMPETES)
     def test_the_naming_rule_compares_like_with_like(self):

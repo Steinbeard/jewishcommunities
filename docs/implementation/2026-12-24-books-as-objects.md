@@ -1,10 +1,11 @@
 # Books as objects, and genres without a limit: what is built
 
-**Status: all three stages BUILT 2026-12-24 and seen in the game.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
+**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
 
 ## Stage 1: the rules for kinds of book
 
-No kind of book is ever full. There are 91 kinds where there were 69.
+No kind of book is ever full. There were 91 kinds after this stage, where there had been 69; the kinds of thought
+have since become one to a form ([below](#thought-argues-for-any-tenet-2026-12-25)).
 
 - **39 kinds compete:** a commentary on a text by one reading, a commentary on the whole Talmud, a
   code of the whole law. A new one must go deeper than the deepest one the author's own rite esteems.
@@ -14,7 +15,7 @@ No kind of book is ever full. There are 91 kinds where there were 69.
   (`kehillah_steps_iyyun_value`, `kehillah_steps_pesak_value`). They ask for 12 and 10.
 - **A commentary on the whole Talmud** serves as a commentary on each order of the Bavli, for study
   and in a ruling. Rashi, the Tosafot, Rabbenu Hananel and the Arukh belong to it.
-- **Thought** is open to fifteen tenets, 32 kinds. No kind waits for a date.
+- **No kind waits for a date.**
 - **When a scholar of your rite passes a mark you hold an inspiration for,** a letter says so
   (`kehillah_spark.0004`). The inspiration stays and asks for more.
 
@@ -24,7 +25,8 @@ and `REPEATS` tables say how each behaves.
 ### Future Works
 
 A cell holds a book and the number written, or an empty outline. Works of thought are one table, tenets
-down the side and forms across the top, with the tenets the reader holds in bold. A card counts progress
+down the side and forms across the top: first the tenets the reader or his rite holds, in bold, then any
+other that a lasting book argues for. A card counts progress
 in brackets.
 
 ### Checked in the game (Rashi, Troyes, a throwaway save)
@@ -220,3 +222,55 @@ only vanilla's words for a faith, and the text it doubts (`KehillahFaithPeople`)
   comes after.
 - Verse needs an author who can hold an idea for it, so most scholars write none.
 - Future Works still counts kinds of book, not subjects.
+
+## Thought argues for any tenet (2026-12-25)
+
+Design: [section 7 of the spec](../spec/2026-12-24-books-as-objects-and-open-genres.md). A book of thought could
+argue for fifteen tenets, 34 pairs of form and tenet. It can now argue for any tenet its author or his rite holds,
+in any of the six forms.
+
+| Rule | What it does now |
+|---|---|
+| Which tenet an idea takes | one that he or his rite holds and he has not yet argued for in that form. The old pairs are three times as likely as the others |
+| Writing twice for one tenet | once in each form; a disputation may take the same tenet again |
+| No tenet left | no idea of that form comes |
+| Reading the book | teaches its tenet, may change the reader's mind, and moves the tenet's popularity |
+| Standing, reviews, reform, citing it for a motion | read the book's own tenet, whichever it is |
+| Future Works | a row for each tenet the reader or his rite holds, then for any other a lasting book argues for |
+
+### How it is built
+
+- **A book carries its tenet twice:** `kehillah_bk_argues` is the tenet, for rules, and `kehillah_bk_tenet` is a flag
+  of its name, for windows, which can't read a tenet. Both are absent when it argues for none. An idea
+  (`kehillah_spark_<slot>_tenet_is`, `_tenet`) and a project (`kehillah_writing_tenet_is`, `_tenet`) do the same.
+- `scripts/kehillah_tenets.py` lists the 106 tenets, the game's 92 and our 14, and writes the rules that name one.
+  **Run it with `--check` after each patch of the game.** A tenet it doesn't know can't be argued for.
+- `THESES` in `scripts/kehillah_writing_niches.py` is only the leaning now. A kind of thought is its form, so there are
+  63 kinds of book where there were 91.
+- An author's own tenets are in the lists `kehillah_argued_<form>`.
+- The rows of Future Works are the player's list `kehillah_fw_tenets`. The counts are maps, `kehillah_fw_n_<form>`,
+  keyed by the tenet's flag.
+- **Older saves:** `kehillah_tenets_carry_over_effect` runs once, with the carry-over of the slots.
+
+### Checked
+
+| Check | Result |
+|---|---|
+| Unit tests | the same 31 failures as before this work; 9 new tests, `test_kehillah_open_tenets.py`, pass |
+| xTiger | new reports only for script of CK3 1.21 that it doesn't know (variable maps), and for tenets passed to `can_pick_personal_tenet`, which the game's own files do too |
+| In the game, new game at Worms, 2026-12-26 | six forms written, each with the right tenet; a second book of ethics took another tenet, and a fourth found none left. Pacifism, which the author held and his rite did not, was argued for in five forms. A courtier read one and leaned towards its tenet; a computer ruler read one and took its tenet up. Future Works counts the books rightly, and a click on a cell logs no error |
+| In the game, older save, 2026-12-26 | a campaign of 1108 with 99 written books and 108 ideas in hand: every idea for a tenet kept it. None of its books or drafts was one of thought, so one book was put back into its old form by hand and carried over: tenet, form, the author's list and the world's count all right |
+| Not seen | a book for a tenet of another mod (it can't be argued for, by design); ten years of the computer's scholars choosing their own tenets |
+
+`event kehillah_writing_debug.6`, `.7` and `.8` write the books, open the table and have one read.
+
+Playing it showed what the tests had not:
+
+- **`save_scope_value_as` with a flag read from a variable fails** ("Value of wrong type"); only a flag written out
+  works. Every book was counted under one broken key until the scope was saved with
+  `var:x = { save_temporary_scope_as = y }`. A test looks for it now.
+- Saving a temporary scope under the name of a permanent one logs an error. `kehillah_tenet_asked` is temporary
+  everywhere now.
+- Only a ruler can know a tenet. `add_known_tenet` does nothing for a courtier, who can only lean towards it or hold it.
+- A disputation answers each rival faith once, the older rule of subjects. Where one rival faith is near, there is
+  one disputation to write, whatever tenets are left.

@@ -183,9 +183,8 @@ AUTHORED_KINDS = {
 }
 # (2026-11-08: authored works are named by author and kind; no title list.)
 
-# Tenets a book written in play can argue for, by index (global_var:
-# kehillah_wk_<slot>_tenet_a / _b). Must match kehillah_sefer_teach_dynamic_
-# tenet_effect in common/scripted_effects/kehillah_sefer_effects.txt.
+# Until 2026-12-25 a book written in play held its tenet as a number in this list. Only older saves are
+# read by it now (kehillah_reform_build.py, kehillah_books_from_slots.py): never change its order.
 TENET_INDEX = [
     "tenet_kehillah_scholarly_study", "tenet_literalism", "tenet_kehillah_hokhmah",
     "tenet_unrelenting_faith", "tenet_religious_legal_pronouncements", "tenet_kehillah_scholarly_study",
@@ -200,21 +199,23 @@ TENET_INDEX = [
 
 
 def argued_tenets(order, works):
-    """Every tenet a book can argue for, once each: the catalog's and the authored slots'."""
-    return list(dict.fromkeys(TENET_INDEX + [t for f in order for t in works[f].get("argues_for") or []]))
+    """Every tenet a book of the catalog argues for, once each."""
+    return list(dict.fromkeys(t for f in order for t in works[f].get("argues_for") or []))
 
 
-def dynamic_tenet_branches(f, body):
-    """For an authored slot: one branch per (which, tenet index) pair."""
-    out = []
-    for which in ("a", "b"):
-        for i, t in enumerate(TENET_INDEX, start=1):
-            cond = f"global_var:kehillah_wk_{f}_tenet_{which} ?= {i}"
-            if which == "b":
-                aliases = [j for j, other in enumerate(TENET_INDEX, 1) if other == t]
-                cond += " NOR = { " + " ".join(f"global_var:kehillah_wk_{f}_tenet_a ?= {j}" for j in aliases) + " }"
-            out += body(cond, t)
-    return out
+def own_tenet(f):
+    """The tenet a book written in play argues for, any there is (scripts/kehillah_tenets.py). Unset when none."""
+    return f"global_var:kehillah_wk_{f}_argues"
+
+
+def ceiling_lines(t, ind):
+    """How high a rite's view of tenet t lets a book that argues for it climb."""
+    return [
+        f"{ind}if = {{ limit = {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} max = 3 }}",
+        f"{ind}else_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = known }} }} }} max = 5 }}",
+        f"{ind}else_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = permitted }} }} }} max = 6 }}",
+        f"{ind}else_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = core }} }} }} max = 7 }}",
+    ]
 
 
 AUTHOR_NAMES = {}
@@ -674,8 +675,7 @@ def write_standing_values(order, works):
             continue
         out += [f"kehillah_lib_ceiling_{f} = {{", f"\tvalue = {TOP_EARNED}"]
         if authored(w):
-            out += dynamic_tenet_branches(f, lambda cond, t: [
-                f"\tif = {{ limit = {{ {cond} }} max = kehillah_lib_ceiling_of_{t} }}"])
+            out += [f"\tif = {{ limit = {{ exists = {own_tenet(f)} }}", *ceiling_lines(own_tenet(f), "\t\t"), "\t}"]
             # 2026-11-10 (Sefer languages): a book in its author's own tongue is
             # less esteemed than one in Hebrew or Aramaic, by how prestigious that
             # tongue is among vanilla's royal courts (_lang_prestige 2 / 1 / 0).
@@ -700,10 +700,7 @@ def write_standing_values(order, works):
         out += [
             f"kehillah_lib_ceiling_of_{t} = {{",
             f"\tvalue = {TOP_EARNED}",
-            f"\tif = {{ limit = {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} max = 3 }}",
-            f"\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = known }} }} }} max = 5 }}",
-            f"\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = permitted }} }} }} max = 6 }}",
-            f"\telse_if = {{ limit = {{ NOT = {{ has_at_least_tenet_status = {{ tenet = {t} status = core }} }} }} max = 7 }}",
+            *ceiling_lines(t, "\t"),
             "}",
         ]
     out += ["", "# ---- floors (rite scope): antiquity, and a core tenet the work argues for."]
@@ -1042,17 +1039,6 @@ def write_standing_values(order, works):
             "\t}",
             "}",
         ]
-    out += ["", "# ---- the index (in TENET_INDEX, 1-based) of the first tenet a work argues",
-            "# for; 0 when it argues for none. A Machloket's outcome queues a reform",
-            "# question on that tenet (any scope)."]
-    for f in order:
-        w = works[f]
-        ts = w.get("argues_for", [])
-        if authored(w):
-            out += dyn_value(f"kehillah_sefer_first_tenet_{f}", 0, f"kehillah_wk_{f}_tenet_a")
-        else:
-            idx = TENET_INDEX.index(ts[0]) + 1 if ts and ts[0] in TENET_INDEX else 0
-            out.append(f"kehillah_sefer_first_tenet_{f} = {{ value = {idx} }}")
     out += ["", "# ---- the viewer rite's ceiling for the work (character scope), for the Standing row."]
     for f in order:
         w = works[f]
@@ -1265,11 +1251,8 @@ def write_triggers(order, works):
         ts = works[f].get("argues_for", [])
         out.append(f"kehillah_sefer_work_heterodox_{f}_trigger = {{")
         if authored(works[f]):
-            out += ["\trite ?= {", "\t\tOR = {"]
-            out += dynamic_tenet_branches(f, lambda cond, t: [
-                f"\t\t\tAND = {{ {cond} has_tenet_status = {{ tenet = {t} status = prohibited }} }}"
-            ])
-            out += ["\t\t}", "\t}"]
+            out += ["\trite ?= {", f"\t\ttrigger_if = {{ limit = {{ exists = {own_tenet(f)} }} has_tenet_status = {{ tenet = {own_tenet(f)} status = prohibited }} }}",
+                    "\t\ttrigger_else = { always = no }", "\t}"]
         elif len(ts) == 1:
             out += ["\trite ?= {", f"\t\thas_tenet_status = {{ tenet = {ts[0]} status = prohibited }}", "\t}"]
         elif ts:
@@ -1428,9 +1411,9 @@ def write_study_effects(order, works):
     # Machshavah book may persuade him of a tenet it argues for that he does not
     # yet hold, in the course (kehillah_minds.0001), not after it.
     out += ["}", "", "# Scope: a player reading the work the numeric ID names (scheme on_monthly).",
-            "# Sets var:kehillah_minds_tenet / _work when a first reading of a Machshavah",
+            "# Sets var:kehillah_minds_argues / _work when a first reading of a Machshavah",
             "# book argues for a tenet he does not yet hold.",
-            "kehillah_study_torah_minds_pick_effect = {", "\tremove_variable = kehillah_minds_tenet",
+            "kehillah_study_torah_minds_pick_effect = {", "\tkehillah_minds_forget_effect = yes",
             "\tremove_variable = kehillah_minds_work"]
     first = True
     for i, f in numbered(order):
@@ -1441,7 +1424,7 @@ def write_study_effects(order, works):
                 f"\t\tlimit = {{ var:kehillah_study_current_work_id = {i} kehillah_lib_genre_{f} = 3 "
                 f"NOT = {{ is_target_in_variable_list = {{ name = kehillah_mastered_works target = flag:{f} }} }} }}",
                 f"\t\tkehillah_minds_pick_{f}_effect = yes",
-                f"\t\tif = {{ limit = {{ has_variable = kehillah_minds_tenet }} set_variable = {{ name = kehillah_minds_work value = flag:{f} }} }}",
+                f"\t\tif = {{ limit = {{ has_variable = kehillah_minds_argues }} set_variable = {{ name = kehillah_minds_work value = flag:{f} }} }}",
                 "\t}"]
         first = False
     out += [
@@ -1495,15 +1478,16 @@ def write_study_effects(order, works):
         for t in tenets:
             out.append(f"\tkehillah_sefer_teach_tenet_effect = {{ TENET = {t} }}")
         if authored(w):
-            out += [
-                f"\tif = {{ limit = {{ exists = global_var:kehillah_wk_{f}_tenet_a }}",
-                f"\t\tkehillah_sefer_teach_dynamic_tenet_effect = {{ SLOT = {f} WHICH = a }}",
-                "\t}",
-                f"\tif = {{ limit = {{ exists = global_var:kehillah_wk_{f}_tenet_b }}",
-                f"\t\tkehillah_sefer_teach_dynamic_tenet_effect = {{ SLOT = {f} WHICH = b }}",
-                "\t}",
-            ]
+            out.append(f"\tif = {{ limit = {{ exists = {own_tenet(f)} }} kehillah_sefer_teach_own_tenet_effect = {{ SLOT = {f} }} }}")
         out.append("}")
+    out += ["", "# kehillah_sefer_work_first_tenet_<flag>_effect: saves the first tenet the work argues for as",
+            "# scope:kehillah_mt_subject; nothing when it argues for none. A Machloket's outcome brings a reform",
+            "# question on it (kehillah_reform_queue_from_machloket_effect)."]
+    for f in order:
+        ts = works[f].get("argues_for", [])
+        first = (f"if = {{ limit = {{ exists = {own_tenet(f)} }} {own_tenet(f)} = {{ save_scope_as = kehillah_mt_subject }} }}" if authored(works[f])
+                 else f"tenet:{ts[0]} = {{ save_scope_as = kehillah_mt_subject }}" if ts else "")
+        out.append(f"kehillah_sefer_work_first_tenet_{f}_effect = {{ {first} }}")
     out += [
         "",
         "# kehillah_sefer_work_fit_<flag>_effect: scope the reader. Sets",
@@ -1514,9 +1498,7 @@ def write_study_effects(order, works):
         w = works[f]
         out += [f"kehillah_sefer_work_fit_{f}_effect = {{", "\tset_variable = { name = kehillah_sefer_fit value = 0 }"]
         if authored(w):
-            out += dynamic_tenet_branches(f, lambda cond, t: [
-                f"\tif = {{ limit = {{ {cond} has_personal_tenet = {t} }} set_variable = {{ name = kehillah_sefer_fit value = 1 }} }}"
-            ])
+            out.append(f"\tif = {{ limit = {{ exists = {own_tenet(f)} has_personal_tenet = {own_tenet(f)} }} set_variable = {{ name = kehillah_sefer_fit value = 1 }} }}")
         for t in w.get("argues_for", []):
             out += [f"\tif = {{ limit = {{ has_personal_tenet = {t} }} set_variable = {{ name = kehillah_sefer_fit value = 1 }} }}"]
         for t in w.get("argues_against", []):
@@ -1567,9 +1549,7 @@ def write_study_effects(order, works):
         for t in ts:
             out.append(f"\tchange_tenet_popularity = {{ target = tenet:{t} change = $AMOUNT$ }}")
         if authored(w):
-            out += dynamic_tenet_branches(f, lambda cond, t: [
-                f"\tif = {{ limit = {{ {cond} }} change_tenet_popularity = {{ target = tenet:{t} change = $AMOUNT$ }} }}"
-            ])
+            out.append(f"\tif = {{ limit = {{ exists = {own_tenet(f)} }} change_tenet_popularity = {{ target = {own_tenet(f)} change = $AMOUNT$ }} }}")
         if not ts and not authored(w):
             out.append("\t# argues for no tenet; the argument is still read so every call has one shape")
             out.append("\tsave_temporary_scope_value_as = { name = kehillah_unused_amount value = $AMOUNT$ }")
@@ -2197,7 +2177,7 @@ def write_prose_loc(order, works):
             lines += [
                 f' kehillah_lib_name_{f}:0 "{name}"',
                 f' kehillah_lib_subject_{f}:0 "[GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')]"',
-                f' kehillah_lib_desc_{f}:0 "A [GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')|l] written in this campaign by {written_author_link(f)}."',
+                f' kehillah_lib_desc_{f}:0 "A [GetPlayer.Custom(\'KehillahAuthoredKind{n:02d}\')|l], written in this campaign by {written_author_link(f)}."',
                 f' kehillah_lib_detail_{f}:0 "$kehillah_lib_desc_{f}$ Its standing in each rite is earned: copies, readers, approbations, teaching and citations raise it, controversy can sink it."',
                 f' kehillah_lib_tt_{f}:0 "#T $kehillah_lib_name_{f}$#!\\n#weak $kehillah_lib_subject_{f}$#!\\n\\n$kehillah_lib_detail_{f}$"',
                 f' {study_tt_key(f, w)}:0 "You take up $kehillah_lib_name_{f}$ and read it closely."',
@@ -2677,7 +2657,8 @@ def write_ledger_loc(order, works):
                 f' kehillah_lib_lang_vernacular_{f}:0 "[GetGlobalVariable(\'kehillah_wk_{f}_lang_culture\').Culture.GetName] vernacular"',
                 f' kehillah_lib_byline_{f}:0 "{author_byline_name(written_author_link(f))}"',
                 f' kehillah_lib_byline_plain_{f}:0 "$KEHILLAH_SEFARIM_AUTHOR_UNKNOWN$"',
-                f' kehillah_lib_tenets_{f}:0 "$KEHILLAH_SEFARIM_TENETS_AUTHORED$"',
+                f' kehillah_lib_tenets_{f}:0 "[Select_CString( GetGlobalVariable(\'kehillah_wk_{f}_tenet\').IsSet, '
+                f'Localize( Concatenate( \'kehillah_tenet_\', GetGlobalVariable(\'kehillah_wk_{f}_tenet\').GetFlagName ) ), Localize( \'KEHILLAH_SEFARIM_TENETS_NONE\' ) )]"',
                 f' kehillah_lib_class_{f}:0 "{w["rank_name"]}"',
             ]
             continue
@@ -2973,8 +2954,7 @@ def mastery_chance_lines(f, w, works, profile=None):
 
     out = [f"kehillah_lib_tenet_fit_{f} = {{", "\tvalue = 0"]
     if authored(w):
-        out += dynamic_tenet_branches(f, lambda cond, t: [
-            f"\tif = {{ limit = {{ {cond} has_personal_tenet = {t} }} value = 1 }}"])
+        out.append(f"\tif = {{ limit = {{ exists = {own_tenet(f)} has_personal_tenet = {own_tenet(f)} }} value = 1 }}")
     for t in w.get("argues_for", []):
         out += [f"\tif = {{ limit = {{ has_personal_tenet = {t} }} value = 1 }}"]
     for t in w.get("argues_against", []):
@@ -4276,31 +4256,25 @@ def write_sermon_files(order, works):
 def write_minds_files(order, works):
     eff = HEADER + [
         "# Machshavah changes minds (2026-11-11). kehillah_minds_pick_<work>_effect,",
-        "# scope the reader who has just mastered it: var:kehillah_minds_tenet, the",
-        "# index (kehillah_sefer_tenet_index order) of the first tenet the work argues",
-        "# for that is still open to him (kehillah_minds_index_open_trigger); none set",
-        "# when every one is his already. Defined for every work so a caller can pass",
-        "# any key; only Machshavah books argue in this way.",
+        "# scope the reader who has just mastered it: var:kehillah_minds_argues, the",
+        "# first tenet the work argues for that is still open to him (kehillah_minds_",
+        "# tenet_open_trigger), and _argues_flag, its flag; neither is set when every",
+        "# one is his already. Defined for every work so a caller can pass any key;",
+        "# only Machshavah books argue in this way.",
     ]
     for f in order:
         w = works[f]
         eff.append(f"kehillah_minds_pick_{f}_effect = {{")
-        eff.append("\tremove_variable = kehillah_minds_tenet")
-        if authored(w):
-            for which in ("a", "b"):
-                g = f"global_var:kehillah_wk_{f}_tenet_{which}"
-                eff += ["\tif = {",
-                        f"\t\tlimit = {{ NOT = {{ has_variable = kehillah_minds_tenet }} exists = {g} "
-                        f"kehillah_minds_index_open_trigger = {{ VALUE = {g} }} }}",
-                        f"\t\tset_variable = {{ name = kehillah_minds_tenet value = {g} }}", "\t}"]
-        elif w["genre"] == "hashkafa":
-            for t in w.get("argues_for", []):
-                if t not in TENET_INDEX:
-                    continue
-                n = TENET_INDEX.index(t) + 1
-                eff += ["\tif = {",
-                        f"\t\tlimit = {{ NOT = {{ has_variable = kehillah_minds_tenet }} kehillah_minds_tenet_open_trigger = {{ TENET = {t} }} }}",
-                        f"\t\tset_variable = {{ name = kehillah_minds_tenet value = {n} }}", "\t}"]
+        eff.append("\tkehillah_minds_forget_effect = yes")
+        # (the tenet, its flag)
+        argued = ([(own_tenet(f), f"global_var:kehillah_wk_{f}_tenet")] if authored(w)
+                  else [(f"tenet:{t}", f"flag:{t}") for t in w.get("argues_for", [])] if w["genre"] == "hashkafa" else [])
+        for t, flag in argued:
+            there = f"exists = {t} " if authored(w) else "NOT = { has_variable = kehillah_minds_argues } " if len(argued) > 1 else ""
+            eff += ["\tif = {",
+                    f"\t\tlimit = {{ {there}kehillah_minds_tenet_open_trigger = {{ TENET = {t} }} }}",
+                    f"\t\tset_variable = {{ name = kehillah_minds_argues value = {t} }}",
+                    f"\t\tset_variable = {{ name = kehillah_minds_argues_flag value = {flag} }}", "\t}"]
         eff.append("}")
     keys = [f for f in order if authored(works[f]) or works[f]["genre"] == "hashkafa"]
     eff += ["", "# Scope: the reader whose mind a work changed ($SOURCE$, a flag): it counts",
@@ -4453,13 +4427,14 @@ def write_review_files(order, works):
 # ---------------------------------------------------------------------------
 
 def stance_for_lines(t, ind):
-    fit = f'"expected_tenet_fulfillment_change(tenet:{t})"'
+    """t: tenet:<id>, or what holds a tenet."""
+    fit = f'"expected_tenet_fulfillment_change({t})"'
     return [
         f"{ind}if = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = core }} }} }} add = kehillah_review_stance_core }}",
         f"{ind}else_if = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = permitted }} }} }} add = kehillah_review_stance_permitted }}",
         f"{ind}else_if = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = prohibited }} }} }} add = kehillah_review_stance_prohibited }}",
         f"{ind}if = {{ limit = {{ has_personal_tenet = {t} }} add = kehillah_review_stance_personal }}",
-        f"{ind}else_if = {{ limit = {{ has_variable = kehillah_leaning_{t} }} add = kehillah_review_stance_leaning }}",
+        f"{ind}else_if = {{ limit = {{ is_target_in_variable_list = {{ name = kehillah_leanings target = {t} }} }} add = kehillah_review_stance_leaning }}",
         f"{ind}if = {{ limit = {{ {fit} > 10 }} add = kehillah_review_stance_fits_well }}",
         f"{ind}else_if = {{ limit = {{ {fit} > 0 }} add = kehillah_review_stance_fits }}",
         f"{ind}else_if = {{ limit = {{ {fit} < -10 }} add = kehillah_review_stance_clashes_badly }}",
@@ -4523,9 +4498,7 @@ def write_stance_values(order, works):
         out.append("\tvalue = 0")
         if reviewable(w):
             if authored(w):
-                for which in ("a", "b"):
-                    for i, t in enumerate(TENET_INDEX, start=1):
-                        out.append(f"\tif = {{ limit = {{ global_var:kehillah_wk_{f}_tenet_{which} ?= {i} }} add = kehillah_review_stance_of_{t} }}")
+                out += [f"\tif = {{ limit = {{ exists = {own_tenet(f)} }}", *stance_for_lines(own_tenet(f), "\t\t"), "\t}"]
             out += [f"\tadd = kehillah_review_stance_of_{t}" for t in w.get("argues_for", [])]
             for t in w.get("argues_against", []):
                 out += [f"\tif = {{ limit = {{ rite ?= {{ has_tenet_status = {{ tenet = {t} status = core }} }} }} add = kehillah_review_stance_against_core }}",
@@ -4549,7 +4522,7 @@ def write_stance_values(order, works):
     # 2026-12-23: written once per tenet, like the ceilings (kehillah_lib_ceiling_of_<tenet>).
     out += ["", "# One tenet's share of a reviewer's stance on a book that argues for it. Scope: the reviewer."]
     for t in argued_tenets(order, works):
-        out += [f"kehillah_review_stance_of_{t} = {{", "\tvalue = 0", *stance_for_lines(t, "\t"), "}"]
+        out += [f"kehillah_review_stance_of_{t} = {{", "\tvalue = 0", *stance_for_lines(f"tenet:{t}", "\t"), "}"]
     write(STANCE_VALUES, out)
 
     # Dispatchers and the yearly pass, appended to the review effects.

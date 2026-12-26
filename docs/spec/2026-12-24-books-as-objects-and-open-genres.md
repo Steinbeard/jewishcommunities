@@ -60,7 +60,8 @@ grammar, works of thought, glosses.
 **The whole Talmud and the code count steps, not orders.** A step is one depth in one order, so
 there are thirty. Counting orders would leave no room above an author who knew all six.
 
-**Thought is open to every tenet it can argue for.** Martyrdom, messianic hope, prophecy, the
+**Thought is open to every tenet it can argue for** (superseded 2026-12-25 by section 7: any tenet at
+all). Martyrdom, messianic hope, prophecy, the
 liturgy, the Temple, study and community join the seven there were, each where it fits a form.
 
 **No kind waits for a date.** A work of philosophy asks for works of philosophy read; before there
@@ -139,3 +140,43 @@ Each stage works on its own and is committed on its own.
 1. **Genre rules** (section 2) and the Future Works page, on the slots as they are.
 2. **Books as objects** (section 3): the slots go, with a migration for older saves.
 3. **Subjects from the world** (section 5).
+
+## 7. Addendum, 2026-12-25: a work of thought argues for any tenet
+
+**Status: APPROVED by Daniel, 2026-12-25 ("Can we open it up?"); BUILT the same day, played the next
+([record](../implementation/2026-12-24-books-as-objects.md#thought-argues-for-any-tenet-2026-12-25)). It supersedes "Thought is open to
+every tenet it can argue for" in section 2 above.**
+
+The rule above opened fifteen tenets, each in the few forms chosen for it: 34 pairs. A rite that held
+any of the ninety or so others could have no book of thought about it. The game now passes a tenet
+around as a thing, so nothing needs a list.
+
+**What an author may argue for.** Any tenet he holds himself or his rite holds as a core tenet, in any
+of the six forms: philosophy, disputation, dialogue, mysticism, ethics, devotion. An idea chooses
+among those he has not yet argued for in that form; a disputation may argue for the same tenet again,
+against another rival. The old pairs stay as a leaning: an idea of ethics turns more often to
+Asceticism than to a tenet of war. If he holds no tenet that is left to argue, no idea of that form comes.
+
+**A kind of thought is its form.** "Philosophy" is one kind, and the tenet is a fact of the book, as a
+chronicle's county is. So the number written, the author's own "once" and the historical work an idea
+could become are kept for the form and the tenet together.
+
+**What the tenet does** is the same rule for every tenet, read from the book:
+
+- it holds the book's standing down where a rite forbids or does not know the tenet;
+- it is taught to those who study the book, and may change a reader's mind;
+- it moves the tenet's popularity, colours a reader's view of the book, and can bring the tenet
+  before a rite as a question of reform;
+- a motion about the tenet can cite the book.
+
+A tenet added by another mod is argued for only if this mod knows its name (the list of names is
+generated from the game's files and ours: 106 tenets).
+
+**Names are the game's.** A tenet is shown under the name the reader's rite gives it, with the game's
+own tooltip.
+
+**Future Works** lists the tenets that matter to the reader instead of fifteen fixed rows: those he
+or his rite holds first, then any other that a lasting book argues for.
+
+**Older saves.** A book, a draft and an idea keep their tenet and form. Counts and "you have written
+yours" are carried over once.

@@ -179,7 +179,7 @@ def write_read_event(methods, order, triggers, effects, loc, custom):
                     f"\t\tkehillah_reading_note_source_effect = {{ ID = var:{var} KIND = {'book' if kind == 'read' else 'teacher'} SOURCE = {'var:kehillah_read_offer_work' if kind == 'read' else 'scope:kehillah_read_rebbe'} }}",
                     f"\t\tcustom_tooltip = kehillah_reading_{kind}_learn_tt",
                     f"\t\tif = {{ limit = {{ NOT = {{ knows_tenet = {tenet} }} }} add_known_tenet = {tenet} }}",
-                    f"\t\tkehillah_minds_adopt_tenet_effect = {{ TENET = {tenet} }}",
+                    f"\t\tkehillah_minds_adopt_tenet_effect = {{ TENET = tenet:{tenet} }}",
                     f"\t\tcustom_tooltip = kehillah_reading_{kind}_favour_tt", "\t}"]
         return out
 

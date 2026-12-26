@@ -1,9 +1,12 @@
 """Writes the rules that turn an old save's numbered books into objects:
     python scripts/kehillah_books_from_slots.py
 Until 2026-12-24 a book written in play took one of 100 places, work_authored_01 to _100. A save from
-then has facts, standings and lists under those names. docs/implementation/2026-12-24-books-as-objects.md
+then has facts, standings and lists under those names. Then the tenets those books argue for, which
+until 2026-12-25 were numbers. docs/implementation/2026-12-24-books-as-objects.md
 """
 from pathlib import Path
+from kehillah_library_catalog import TENET_INDEX
+from kehillah_writing_niches import THESES
 OUT = Path(__file__).resolve().parents[1] / "common/scripted_effects/kehillah_books_from_slots_generated_effects.txt"
 SLOTS = [f"work_authored_{n:02d}" for n in range(1, 101)]
 FIRST_ID = 44  # the number of work_authored_01 in the study rules; the others followed it
@@ -34,6 +37,64 @@ fact = lambda f: (f"if = {{ limit = {{ has_global_variable = kehillah_wk_$SLOT$_
                   f"value = global_var:kehillah_wk_$SLOT$_{f} }} }} remove_global_variable = kehillah_wk_$SLOT$_{f} }}")
 judge = lambda j: (f"every_in_global_list = {{ variable = kehillah_wk_$SLOT$_{j} save_temporary_scope_as = kehillah_bk_judge "
                    f"scope:kehillah_bk = {{ add_to_variable_list = {{ name = kehillah_bk_{j} target = scope:kehillah_bk_judge }} }} }}")
+# Until 2026-12-25 a work of thought was of a kind <form>_<tenet>, for 34 pairs, and a book held its tenet
+# as a number. A disputation left no mark on its writer: he may argue for one tenet in as many as he likes.
+PAIRS = [(form, t) for form, ts in THESES.items() for t in ts]
+WROTE = [(form, t) for form, t in PAIRS if form != "disputation"]
+LEANED = list(dict.fromkeys(TENET_INDEX))
+IDEAS = ("kehillah_writing", "kehillah_spark_hashkafa_1", "kehillah_spark_hashkafa_2")
+def book_tenet(i, t):
+    return (f"{'else_' if i > 1 else ''}if = {{ limit = {{ var:kehillah_bk_tenet_a = {i} }} set_variable = {{ name = kehillah_bk_tenet value = flag:{t} }} "
+            f"set_variable = {{ name = kehillah_bk_argues value = tenet:{t} }} }}")
+def is_thought(v): return "OR = { " + " ".join(f"var:{v} ?= flag:{form}" for form in THESES) + " }"
+carry = f"""
+# The same for a save begun before a work of thought could argue for any tenet (2026-12-25).
+kehillah_tenets_carry_over_effect = {{
+	if = {{
+		limit = {{ always = no }}
+{lines(2, [f"set_variable = kehillah_wrote_{form}_{t}" for form, t in WROTE] + [f"set_variable = kehillah_leaning_{t}" for t in LEANED] + [f"set_global_variable = kehillah_niche_n_{form}_{t}" for form, t in PAIRS])}
+	}}
+	every_in_global_list = {{
+		variable = kehillah_books
+		if = {{
+			limit = {{ has_variable = kehillah_bk_tenet_a NOT = {{ has_variable = kehillah_bk_argues }} }}
+{lines(3, [book_tenet(i, t) for i, t in enumerate(TENET_INDEX, 1)])}
+		}}
+		if = {{ limit = {{ has_variable = kehillah_bk_tenet_a }} remove_variable = kehillah_bk_tenet_a }}
+		if = {{ limit = {{ has_variable = kehillah_bk_tenet_b }} remove_variable = kehillah_bk_tenet_b }}
+		if = {{
+			limit = {{ has_variable = kehillah_bk_niche NOT = {{ var:kehillah_bk_niche = flag:super }} {is_thought("kehillah_bk_form")} }}
+			set_variable = {{ name = kehillah_bk_niche value = var:kehillah_bk_form }}
+		}}
+	}}
+{lines(1, [f"kehillah_niche_count_carry_over_effect = {{ FORM = {form} TENET = {t} }}" for form, t in PAIRS])}
+	every_living_character = {{
+		limit = {{
+			OR = {{
+{lines(4, [f"has_variable = {v}_tenet" for v in IDEAS] + ["has_variable = kehillah_inspired_sefer_niche"] + [f"has_variable = kehillah_wrote_{form}_{t}" for form, t in WROTE] + [f"has_variable = kehillah_leaning_{t}" for t in LEANED])}
+			}}
+		}}
+{lines(2, [f"kehillah_thesis_from_save_effect = {{ V = {v} }}" for v in IDEAS])}
+		if = {{
+			limit = {{ has_variable = kehillah_inspired_sefer_niche NOT = {{ var:kehillah_inspired_sefer_niche = flag:super }} {is_thought("kehillah_inspired_sefer_form")} }}
+			set_variable = {{ name = kehillah_inspired_sefer_niche value = var:kehillah_inspired_sefer_form }}
+		}}
+{lines(2, [f"if = {{ limit = {{ has_variable = kehillah_wrote_{form}_{t} }} add_to_variable_list = {{ name = kehillah_argued_{form} target = tenet:{t} }} remove_variable = kehillah_wrote_{form}_{t} }}" for form, t in WROTE])}
+{lines(2, [f"if = {{ limit = {{ has_variable = kehillah_leaning_{t} }} add_to_variable_list = {{ name = kehillah_leanings target = tenet:{t} }} remove_variable = kehillah_leaning_{t} }}" for t in LEANED])}
+	}}
+}}
+kehillah_niche_count_carry_over_effect = {{
+	if = {{
+		limit = {{ has_global_variable = kehillah_niche_n_$FORM$_$TENET$ }}
+		if = {{
+			limit = {{ NOT = {{ has_global_variable = kehillah_niche_n_$FORM$ }} }}
+			set_global_variable = {{ name = kehillah_niche_n_$FORM$ value = 0 }}
+		}}
+		change_global_variable = {{ name = kehillah_niche_n_$FORM$ add = global_var:kehillah_niche_n_$FORM$_$TENET$ }}
+		remove_global_variable = kehillah_niche_n_$FORM$_$TENET$
+	}}
+}}
+"""
 text = f"""# GENERATED by scripts/kehillah_books_from_slots.py. A save begun before books written in play were
 # objects keeps them under 100 numbered names. This makes each a title and moves what readers, libraries
 # and rites remember of it. Run once per save.
@@ -55,6 +116,11 @@ kehillah_books_from_slots_once_effect = {{
 			}}
 			kehillah_books_from_slots_effect = yes
 		}}
+	}}
+	if = {{
+		limit = {{ NOT = {{ has_global_variable = kehillah_tenets_are_open }} }}
+		set_global_variable = {{ name = kehillah_tenets_are_open value = yes }}
+		kehillah_tenets_carry_over_effect = yes
 	}}
 }}
 kehillah_books_from_slots_effect = {{
@@ -136,5 +202,5 @@ kehillah_book_replace_slot_effect = {{
 	}}
 }}
 """
-b = b"\xef\xbb\xbf" + text.encode()
+b = b"\xef\xbb\xbf" + (text + carry).encode()
 if not OUT.exists() or OUT.read_bytes() != b: OUT.write_bytes(b); print("wrote", OUT.name)

@@ -17,13 +17,13 @@ kehillah_minds_after_mastery_effect = {
 		kehillah_sefer_work_tenets_$KEY$_effect = yes
 		kehillah_minds_pick_$KEY$_effect = yes
 		if = {
-			limit = { has_variable = kehillah_minds_tenet }
+			limit = { has_variable = kehillah_minds_argues }
 			# 2026-11-24 (Daniel): a player meets the book's persuasion during
 			# the course (kehillah_study_torah_monthly_effect), not as a second
 			# event after the completion one.
 			if = {
 				limit = { is_ai = no }
-				remove_variable = kehillah_minds_tenet
+				kehillah_minds_forget_effect = yes
 			}
 			else = {
 				random = {
@@ -31,36 +31,27 @@ kehillah_minds_after_mastery_effect = {
 					kehillah_minds_adopt_effect = yes
 					kehillah_minds_count_effect = { KEY = $KEY$ }
 				}
-				remove_variable = kehillah_minds_tenet
+				kehillah_minds_forget_effect = yes
 			}
 		}
 	}
 }
 
-# Scope: a reader with var:kehillah_minds_tenet. He adopts that tenet.
+# Scope: a reader with var:kehillah_minds_argues. He adopts that tenet.
 kehillah_minds_adopt_effect = {
-	if = { limit = { var:kehillah_minds_tenet = 1 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_scholarly_study } }
-	else_if = { limit = { var:kehillah_minds_tenet = 2 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_literalism } }
-	else_if = { limit = { var:kehillah_minds_tenet = 3 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_hokhmah } }
-	else_if = { limit = { var:kehillah_minds_tenet = 4 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_unrelenting_faith } }
-	else_if = { limit = { var:kehillah_minds_tenet = 5 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_religious_legal_pronouncements } }
-	else_if = { limit = { var:kehillah_minds_tenet = 6 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_scholarly_study } }
-	else_if = { limit = { var:kehillah_minds_tenet = 7 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_religious_legal_pronouncements } }
-	else_if = { limit = { var:kehillah_minds_tenet = 8 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_communal_identity } }
-	else_if = { limit = { var:kehillah_minds_tenet = 9 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_avelei_tziyon } }
-	else_if = { limit = { var:kehillah_minds_tenet = 10 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_esotericism } }
-	else_if = { limit = { var:kehillah_minds_tenet = 11 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_asceticism } }
-	else_if = { limit = { var:kehillah_minds_tenet = 12 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_kiddush_hashem } }
-	else_if = { limit = { var:kehillah_minds_tenet = 13 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_sacred_liturgy } }
-	else_if = { limit = { var:kehillah_minds_tenet = 14 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_covenant_community } }
-	else_if = { limit = { var:kehillah_minds_tenet = 15 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_messianic_hope } }
-	else_if = { limit = { var:kehillah_minds_tenet = 16 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_prophetic_revelation } }
-	else_if = { limit = { var:kehillah_minds_tenet = 17 } kehillah_minds_adopt_tenet_effect = { TENET = tenet_kehillah_temple_service } }
+	kehillah_minds_adopt_tenet_effect = { TENET = var:kehillah_minds_argues }
+}
+
+# Scope: a reader. No book is persuading him of anything now.
+kehillah_minds_forget_effect = {
+	remove_variable = kehillah_minds_argues
+	remove_variable = kehillah_minds_argues_flag
 }
 
 # Scope: a reader. A playable character takes $TENET$ as a personal tenet
 # (in place of his least fulfilling one when he has no free slot); anyone
 # else leans to it, which the AI's judgement of books will read.
+# $TENET$: tenet:<id>, or a variable that holds a tenet.
 kehillah_minds_adopt_tenet_effect = {
 	# 2026-12-26: is_ruler too. This mod's is_playable_character is true for a Kehillah's courtiers,
 	# and the engine then refuses: "Cannot change personal tenets on non-playable character".
@@ -68,14 +59,15 @@ kehillah_minds_adopt_tenet_effect = {
 		limit = { is_playable_character = yes is_ruler = yes }
 		if = {
 			limit = { free_personal_tenet_slots > 0 }
-			set_personal_tenet = tenet:$TENET$
+			set_personal_tenet = $TENET$
 		}
 		else = {
-			force_set_personal_tenet = tenet:$TENET$
+			force_set_personal_tenet = $TENET$
 		}
 	}
-	else = {
-		set_variable = { name = kehillah_leaning_$TENET$ value = yes }
+	else_if = {
+		limit = { NOT = { is_target_in_variable_list = { name = kehillah_leanings target = $TENET$ } } }
+		add_to_variable_list = { name = kehillah_leanings target = $TENET$ }
 	}
 }
 

@@ -83,8 +83,8 @@ class Revival(unittest.TestCase):
         for i, key in enumerate(TENETS, 15):
             self.assertIn(f'var:kehillah_mt_index ?= {i}', bridge)
             self.assertIn(f'tenet:{key} = {{ save_scope_as', bridge)
-        for file in ('common/scripted_effects/kehillah_minds_effects.txt', 'common/scripted_triggers/kehillah_minds_triggers.txt',
-                     'common/scripted_effects/kehillah_sefer_effects.txt', 'events/kehillah_sefer_events.txt'):
+        for file in ('common/scripted_effects/kehillah_tenet_generated_effects.txt', 'common/scripted_triggers/kehillah_tenet_generated_triggers.txt',
+                     'events/kehillah_sefer_events.txt'):
             text = source(file)
             for key in TENETS:
                 self.assertIn(key, text)

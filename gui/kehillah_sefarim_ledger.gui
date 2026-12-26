@@ -601,6 +601,117 @@ types KehillahSefarimLedger
 			block "tenet_name" {}
 		}
 	}
+	### A row of the table of works of thought (Scope = the flag of a tenet, in the player's list
+	### kehillah_fw_tenets), and one of its six cells: a book of that form that argues for it.
+	type kehillah_future_thought_cell = widget {
+		size = { 70 38 }
+		kehillah_ledger_strip = {
+			size = { 100% 100% }
+			using = tooltip_se
+			block "th_tip" {}
+			block "th_click" {}
+		}
+		icon = {
+			block "th_picked" {}
+			size = { 100% 100% }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.30 0.18 0.08 1 }
+			alpha = 0.32
+			alwaystransparent = yes
+		}
+		icon = {
+			block "th_ready" {}
+			parentanchor = bottom|hcenter
+			position = { 0 -1 }
+			size = { 100% 3 }
+			texture = "gfx/interface/colors/white.dds"
+			color = { 0.86 0.62 0.14 1 }
+			alwaystransparent = yes
+		}
+		flowcontainer = {
+			parentanchor = center
+			spacing = 5
+			alwaystransparent = yes
+			icon = { size = { 16 26 } texture = "gfx/interface/icons/kehillah_library/kehillah_future_books.dds" framesize = { 16 26 } block "th_book" {} alwaystransparent = yes }
+			text_single = { block "th_count" {} parentanchor = vcenter default_format = "#light_background;bold" using = Text_Light_Background_Overrides alwaystransparent = yes }
+		}
+		icon = {
+			block "th_held" {}
+			parentanchor = top|right position = { 2 -3 }
+			size = { 24 24 }
+			texture = "gfx/interface/icons/kehillah_library/kehillah_future_quill.dds"
+			alwaystransparent = yes
+		}
+	}
+	type kehillah_future_thought_row = widget {
+		size = { @ledger_row_w 39 }
+		icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
+		kehillah_future_tenet = {
+			blockoverride "tenet_name" { text = "[Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) )]" }
+			blockoverride "tenet_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_own' ), '(CFixedPoint)1' )]" }
+			blockoverride "tenet_not" { visible = "[Not( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_own' ), '(CFixedPoint)1' ) )]" }
+		}
+		kehillah_future_thought_cell = {
+			position = { 142 0 }
+			blockoverride "th_tip" { tooltip = "[Concatenate( Concatenate( Localize( 'kehillah_spark_card_systematic_dialogue' ), Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_FUTURE_BREAK' ), Select_CString( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_systematic_dialogue' ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_systematic_dialogue' ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_systematic_dialogue' ) ) ) ) ) ) ) )]" }
+			blockoverride "th_click" { onclick = "[GetScriptedGui( 'kehillah_future_pick_systematic_dialogue' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).End )]" }
+			blockoverride "th_picked" { visible = "[And( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_pick' ).GetFlagName, 'systematic_dialogue' ), EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, Scope.GetFlagName ) )]" }
+			blockoverride "th_ready" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_ready_systematic_dialogue' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_held_systematic_dialogue' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_book" { frame = "[Select_int32( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_systematic_dialogue' ), '(CFixedPoint)1' ), '(int32)1', '(int32)2' )]" }
+			blockoverride "th_count" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_systematic_dialogue' ), '(CFixedPoint)1' )]" text = "[IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_systematic_dialogue' ) ) )]" }
+		}
+		kehillah_future_thought_cell = {
+			position = { 212 0 }
+			blockoverride "th_tip" { tooltip = "[Concatenate( Concatenate( Localize( 'kehillah_spark_card_disputation' ), Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_FUTURE_BREAK' ), Select_CString( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_disputation' ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_disputation' ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_disputation' ) ) ) ) ) ) ) )]" }
+			blockoverride "th_click" { onclick = "[GetScriptedGui( 'kehillah_future_pick_disputation' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).End )]" }
+			blockoverride "th_picked" { visible = "[And( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_pick' ).GetFlagName, 'disputation' ), EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, Scope.GetFlagName ) )]" }
+			blockoverride "th_ready" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_ready_disputation' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_held_disputation' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_book" { frame = "[Select_int32( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_disputation' ), '(CFixedPoint)1' ), '(int32)1', '(int32)2' )]" }
+			blockoverride "th_count" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_disputation' ), '(CFixedPoint)1' )]" text = "[IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_disputation' ) ) )]" }
+		}
+		kehillah_future_thought_cell = {
+			position = { 282 0 }
+			blockoverride "th_tip" { tooltip = "[Concatenate( Concatenate( Localize( 'kehillah_spark_card_dialogue' ), Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_FUTURE_BREAK' ), Select_CString( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_dialogue' ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_dialogue' ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_dialogue' ) ) ) ) ) ) ) )]" }
+			blockoverride "th_click" { onclick = "[GetScriptedGui( 'kehillah_future_pick_dialogue' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).End )]" }
+			blockoverride "th_picked" { visible = "[And( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_pick' ).GetFlagName, 'dialogue' ), EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, Scope.GetFlagName ) )]" }
+			blockoverride "th_ready" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_ready_dialogue' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_held_dialogue' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_book" { frame = "[Select_int32( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_dialogue' ), '(CFixedPoint)1' ), '(int32)1', '(int32)2' )]" }
+			blockoverride "th_count" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_dialogue' ), '(CFixedPoint)1' )]" text = "[IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_dialogue' ) ) )]" }
+		}
+		kehillah_future_thought_cell = {
+			position = { 352 0 }
+			blockoverride "th_tip" { tooltip = "[Concatenate( Concatenate( Localize( 'kehillah_spark_card_mystical' ), Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_FUTURE_BREAK' ), Select_CString( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_mystical' ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_mystical' ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_mystical' ) ) ) ) ) ) ) )]" }
+			blockoverride "th_click" { onclick = "[GetScriptedGui( 'kehillah_future_pick_mystical' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).End )]" }
+			blockoverride "th_picked" { visible = "[And( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_pick' ).GetFlagName, 'mystical' ), EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, Scope.GetFlagName ) )]" }
+			blockoverride "th_ready" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_ready_mystical' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_held_mystical' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_book" { frame = "[Select_int32( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_mystical' ), '(CFixedPoint)1' ), '(int32)1', '(int32)2' )]" }
+			blockoverride "th_count" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_mystical' ), '(CFixedPoint)1' )]" text = "[IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_mystical' ) ) )]" }
+		}
+		kehillah_future_thought_cell = {
+			position = { 422 0 }
+			blockoverride "th_tip" { tooltip = "[Concatenate( Concatenate( Localize( 'kehillah_spark_card_ethics' ), Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_FUTURE_BREAK' ), Select_CString( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_ethics' ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_ethics' ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_ethics' ) ) ) ) ) ) ) )]" }
+			blockoverride "th_click" { onclick = "[GetScriptedGui( 'kehillah_future_pick_ethics' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).End )]" }
+			blockoverride "th_picked" { visible = "[And( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_pick' ).GetFlagName, 'ethics' ), EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, Scope.GetFlagName ) )]" }
+			blockoverride "th_ready" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_ready_ethics' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_held_ethics' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_book" { frame = "[Select_int32( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_ethics' ), '(CFixedPoint)1' ), '(int32)1', '(int32)2' )]" }
+			blockoverride "th_count" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_ethics' ), '(CFixedPoint)1' )]" text = "[IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_ethics' ) ) )]" }
+		}
+		kehillah_future_thought_cell = {
+			position = { 492 0 }
+			blockoverride "th_tip" { tooltip = "[Concatenate( Concatenate( Localize( 'kehillah_spark_card_devotion' ), Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', Scope.GetFlagName ) ) ) ), Concatenate( Localize( 'KEHILLAH_FUTURE_BREAK' ), Select_CString( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_devotion' ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_devotion' ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_devotion' ) ) ) ) ) ) ) )]" }
+			blockoverride "th_click" { onclick = "[GetScriptedGui( 'kehillah_future_pick_devotion' ).Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).End )]" }
+			blockoverride "th_picked" { visible = "[And( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_pick' ).GetFlagName, 'devotion' ), EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, Scope.GetFlagName ) )]" }
+			blockoverride "th_ready" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_ready_devotion' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_held" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_held_devotion' ), '(CFixedPoint)1' )]" }
+			blockoverride "th_book" { frame = "[Select_int32( GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_devotion' ), '(CFixedPoint)1' ), '(int32)1', '(int32)2' )]" }
+			blockoverride "th_count" { visible = "[GreaterThanOrEqualTo_CFixedPoint( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_devotion' ), '(CFixedPoint)1' )]" text = "[IntToString( FixedPointToInt( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'kehillah_fw_row', MakeScopeFlag( Scope.GetFlagName ) ).ScriptValue( 'kehillah_fw_n_devotion' ) ) )]" }
+		}
+	}
 	type kehillah_future_col = widget {
 		size = { 70 24 }
 		text_single = { parentanchor = center default_format = "#light_background" using = Text_Light_Background_Overrides block "col_text" {} }
@@ -1250,114 +1361,9 @@ window = {
 								kehillah_future_col = { position = { 422 0 } blockoverride "col_text" { text = "KEHILLAH_FUTURE_F_ethics" max_width = 70 fontsize_min = 11 } }
 								kehillah_future_col = { position = { 492 0 } blockoverride "col_text" { text = "KEHILLAH_FUTURE_F_devotion" max_width = 70 fontsize_min = 11 } }
 							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_hokhmah" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_hokhmah' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_hokhmah' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 142 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_systematic_dialogue_tenet_kehillah_hokhmah' )]" }
-								kehillah_future_cell = { position = { 212 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_disputation_tenet_kehillah_hokhmah' )]" }
-								kehillah_future_cell = { position = { 352 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_mystical_tenet_kehillah_hokhmah' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_literalism" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_literalism' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_literalism' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 142 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_systematic_dialogue_tenet_literalism' )]" }
-								kehillah_future_cell = { position = { 212 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_disputation_tenet_literalism' )]" }
-								kehillah_future_cell = { position = { 282 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_dialogue_tenet_literalism' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_unrelenting_faith" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_unrelenting_faith' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_unrelenting_faith' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 142 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_systematic_dialogue_tenet_unrelenting_faith' )]" }
-								kehillah_future_cell = { position = { 212 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_disputation_tenet_unrelenting_faith' )]" }
-								kehillah_future_cell = { position = { 282 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_dialogue_tenet_unrelenting_faith' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_avelei_tziyon" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_avelei_tziyon' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_avelei_tziyon' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 142 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_systematic_dialogue_tenet_kehillah_avelei_tziyon' )]" }
-								kehillah_future_cell = { position = { 492 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_devotion_tenet_kehillah_avelei_tziyon' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_messianic_hope" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_messianic_hope' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_messianic_hope' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 142 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_systematic_dialogue_tenet_kehillah_messianic_hope' )]" }
-								kehillah_future_cell = { position = { 212 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_disputation_tenet_kehillah_messianic_hope' )]" }
-								kehillah_future_cell = { position = { 352 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_mystical_tenet_kehillah_messianic_hope' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_prophetic_revelation" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_prophetic_revelation' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_prophetic_revelation' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 142 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_systematic_dialogue_tenet_kehillah_prophetic_revelation' )]" }
-								kehillah_future_cell = { position = { 282 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_dialogue_tenet_kehillah_prophetic_revelation' )]" }
-								kehillah_future_cell = { position = { 352 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_mystical_tenet_kehillah_prophetic_revelation' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_kiddush_hashem" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_kiddush_hashem' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_kiddush_hashem' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 282 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_dialogue_tenet_kehillah_kiddush_hashem' )]" }
-								kehillah_future_cell = { position = { 492 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_devotion_tenet_kehillah_kiddush_hashem' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_scholarly_study" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_scholarly_study' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_scholarly_study' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 212 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_disputation_tenet_kehillah_scholarly_study' )]" }
-								kehillah_future_cell = { position = { 422 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_ethics_tenet_kehillah_scholarly_study' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_religious_legal_pronouncements" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_religious_legal_pronouncements' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_religious_legal_pronouncements' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 212 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_disputation_tenet_religious_legal_pronouncements' )]" }
-								kehillah_future_cell = { position = { 282 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_dialogue_tenet_religious_legal_pronouncements' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_covenant_community" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_covenant_community' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_covenant_community' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 282 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_dialogue_tenet_kehillah_covenant_community' )]" }
-								kehillah_future_cell = { position = { 422 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_ethics_tenet_kehillah_covenant_community' )]" }
-								kehillah_future_cell = { position = { 492 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_devotion_tenet_kehillah_covenant_community' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_communal_identity" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_communal_identity' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_communal_identity' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 422 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_ethics_tenet_communal_identity' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_sacred_liturgy" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_sacred_liturgy' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_sacred_liturgy' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 352 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_mystical_tenet_kehillah_sacred_liturgy' )]" }
-								kehillah_future_cell = { position = { 492 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_devotion_tenet_kehillah_sacred_liturgy' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_asceticism" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_asceticism' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_asceticism' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 422 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_ethics_tenet_asceticism' )]" }
-								kehillah_future_cell = { position = { 492 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_devotion_tenet_asceticism' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_esotericism" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_esotericism' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_esotericism' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 352 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_mystical_tenet_esotericism' )]" }
-							}
-							widget = {
-								size = { @ledger_row_w 39 }
-								icon = { parentanchor = bottom size = { 100% 1 } texture = "gfx/interface/colors/white.dds" color = { 0.30 0.20 0.10 1 } alpha = 0.22 alwaystransparent = yes }
-								kehillah_future_tenet = { blockoverride "tenet_name" { text = "kehillah_fw_row_tenet_kehillah_temple_service" } blockoverride "tenet_held" { visible = "[GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_temple_service' ).IsSet]" } blockoverride "tenet_not" { visible = "[Not( GetPlayer.MakeScope.Var( 'kehillah_fw_holds_tenet_kehillah_temple_service' ).IsSet )]" } }
-								kehillah_future_cell = { position = { 352 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_mystical_tenet_kehillah_temple_service' )]" }
-								kehillah_future_cell = { position = { 492 0 } size = { 70 38 } datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_fw_devotion_tenet_kehillah_temple_service' )]" }
+							vbox = {
+								datamodel = "[GetPlayer.MakeScope.GetList( 'kehillah_fw_tenets' )]"
+								item = { kehillah_future_thought_row = {} }
 							}
 							kehillah_future_heading = { blockoverride "head_tint" { color = { 0.40 0.30 0.50 1 } } blockoverride "head_text" { text = "KEHILLAH_FUTURE_OTHER" } }
 							widget = {
@@ -1969,14 +1975,14 @@ window = {
 						default_format = "#high"
 						using = Font_Size_Big
 						fontsize_min = 16
-						text = "[Localize( Concatenate( 'kehillah_spark_card_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) )]"
+						text = "[Concatenate( Localize( Concatenate( 'kehillah_spark_card_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ), Select_CString( EqualTo_string( GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName, 'none' ), '', Concatenate( Localize( 'KEHILLAH_FUTURE_ARGUING' ), Localize( Concatenate( 'kehillah_tenet_', GetPlayer.MakeScope.Var( 'kehillah_future_tenet' ).GetFlagName ) ) ) ) )]"
 					}
 					text_single = {
 						position = { 112 70 }
 						align = left|nobaseline
 						max_width = 430
 						default_format = "#medium"
-						text = "[Select_CString( GreaterThanOrEqualTo_CFixedPoint( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_niche_taken_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ), '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_niche_taken_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ) ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.ScriptValue( Concatenate( 'kehillah_niche_taken_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ) ) ) ) ) )]"
+						text = "[Select_CString( GreaterThanOrEqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_future_n' ).GetValue, '(CFixedPoint)2' ), Concatenate( IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_future_n' ).GetValue ) ), Localize( 'KEHILLAH_FUTURE_COUNT_N' ) ), Localize( Concatenate( 'KEHILLAH_FUTURE_COUNT_', IntToString( FixedPointToInt( GetPlayer.MakeScope.Var( 'kehillah_future_n' ).GetValue ) ) ) ) )]"
 					}
 				}
 				scrollbox = {
@@ -2036,14 +2042,14 @@ window = {
 								}
 								widget = { size = { 4 4 } }
 								hbox = {
-									visible = "[GetPlayer.MakeScope.Var( Concatenate( 'kehillah_fw_held_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ).IsSet]"
+									visible = "[GreaterThanOrEqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_future_held' ).GetValue, '(CFixedPoint)1' )]"
 									layoutpolicy_horizontal = expanding
 									spacing = 6
 									icon = { size = { 24 24 } texture = "gfx/interface/icons/kehillah_library/kehillah_future_quill.dds" }
 									text_single = { default_format = "#high" text = "KEHILLAH_FUTURE_HAVE" }
 									expand = {}
 								}
-								kehillah_ledger_card_text = { visible = "[Not( GetPlayer.MakeScope.Var( Concatenate( 'kehillah_fw_held_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ).IsSet )]" text = "[Select_CString( Or( Not( EqualTo_string( Localize( Concatenate( 'kehillah_fw_text_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ), 'none' ) ), Or( EqualTo_string( Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ), 'talmud_whole' ), EqualTo_string( Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ), 'law_code' ) ) ), Localize( 'KEHILLAH_FUTURE_HOW_TRACK' ), Localize( 'KEHILLAH_FUTURE_HOW_KIND' ) )]" }
+								kehillah_ledger_card_text = { visible = "[Not( GreaterThanOrEqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_future_held' ).GetValue, '(CFixedPoint)1' ) )]" text = "[Select_CString( Or( Not( EqualTo_string( Localize( Concatenate( 'kehillah_fw_text_', Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ) ) ), 'none' ) ), Or( EqualTo_string( Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ), 'talmud_whole' ), EqualTo_string( Select_CString( EqualTo_string( Scope.GetFlagName, Localize( 'poetry' ) ), 'poetry', Scope.GetFlagName ), 'law_code' ) ) ), Localize( 'KEHILLAH_FUTURE_HOW_TRACK' ), Localize( 'KEHILLAH_FUTURE_HOW_KIND' ) )]" }
 							}
 							vbox = {
 								datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_future_could' )]"

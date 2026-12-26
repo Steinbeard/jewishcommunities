@@ -104,28 +104,22 @@ def branch(cond, works_there, extra=''):
 def written(cond):
     """The books written in play that he has mastered and that speak to it."""
     return ('\t\tevery_in_list = {\n\t\t\tvariable = kehillah_mastered_works\n'
-            f'\t\t\tlimit = {{ kehillah_bind_book_trigger = {{ BOOK = this }} OR = {{ {cond} }} }}\n'
+            f'\t\t\tlimit = {{ kehillah_bind_book_trigger = {{ BOOK = this }} {cond} }}\n'
             '\t\t\tsave_scope_as = kehillah_bk\n'
             '\t\t\tscope:kehillah_canon_speaker = { kehillah_canon_cite_effect = { WORK = scope:kehillah_bk STANDING = kehillah_lib_standing_- } }\n'
             '\t\t}\n')
 
 
 def source(order, works):
-    index = {}
-    for i, t in enumerate(catalog.TENET_INDEX, 1):
-        index.setdefault(t, []).append(i)
     known = [f for f in order if f != 'work_authored_01']
 
     def by_tenet(tenet, how):
         hits = [f for f in known if tenet in works[f].get(how, [])]
-        extra = ''
-        if how == 'argues_for' and tenet in index:
-            extra = written(' '.join(f'scope:kehillah_bk.var:kehillah_bk_tenet_{s} ?= {i}' for i in index[tenet] for s in 'ab'))
-        return hits, extra
+        return hits, written(f'scope:kehillah_bk.var:kehillah_bk_argues ?= tenet:{tenet}') if how == 'argues_for' else ''
 
     def by_topic(topic):
         hits = [f for f in known if topic in (works[f].get('topics') or [])]
-        return hits, written(f'scope:kehillah_bk.var:kehillah_bk_topic_1 ?= flag:{topic} scope:kehillah_bk.var:kehillah_bk_topic_2 ?= flag:{topic}')
+        return hits, written(f'OR = {{ scope:kehillah_bk.var:kehillah_bk_topic_1 ?= flag:{topic} scope:kehillah_bk.var:kehillah_bk_topic_2 ?= flag:{topic} }}')
 
     out = '''
 # Scope: whoever speaks for the question; scope:kehillah_motion. The weightiest
@@ -150,11 +144,14 @@ kehillah_canon_source_effect = {
 		}
 	}
 '''
-    tenets = sorted({t for f in known for t in works[f].get('argues_for', [])} | set(index))
+    tenets = sorted({t for f in known for t in works[f].get('argues_for', [])})
     for t in tenets:
         out += branch(f'scope:kehillah_mo_tenet ?= tenet:{t} NOT = {{ scope:kehillah_mo_what ?= flag:forbid }}', *by_tenet(t, 'argues_for'))
     for t in sorted({t for f in known for t in works[f].get('argues_against', [])}):
         out += branch(f'scope:kehillah_mo_tenet ?= tenet:{t} scope:kehillah_mo_what ?= flag:forbid', *by_tenet(t, 'argues_against'))
+    # A tenet no book of the catalog argues for may still have one written in play.
+    out += branch('exists = scope:kehillah_mo_tenet NOT = { scope:kehillah_mo_what ?= flag:forbid }', [],
+                  written('scope:kehillah_bk.var:kehillah_bk_argues ?= scope:kehillah_mo_tenet'))
     for old, t in PRACTICE_TENET.items():
         out += branch(f'scope:kehillah_mo_old_doctrine ?= doctrine:{old} scope:kehillah_mo_doctrine ?= doctrine:kehillah_unguarded_study_doctrine', *by_tenet(t, 'argues_for'))
     for topic, pair in PRACTICE_TOPIC.items():

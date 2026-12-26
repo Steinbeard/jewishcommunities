@@ -276,6 +276,7 @@ def guis(order):
                 f"\t\t\tadd_to_variable_list = {{ name = kehillah_ledger_watched target = flag:{f} }}", "\t\t}",
                 "\t}", "}"]
     out += future.guis()
+    catalog.write(catalog.ROOT / future.VALUES, future.values())
     catalog.write(catalog.ROOT / "common/scripted_guis/kehillah_ledger_view_guis.txt", out)
 
 

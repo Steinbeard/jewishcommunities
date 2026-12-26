@@ -179,8 +179,8 @@ class FaithRevision(unittest.TestCase):
             s["personal"].add("tenet_ritual_celebrations"); self.assertEqual(number(chance, s), festive)
             s["cores"].clear(); self.assertEqual(number(chance, s), festive)
 
-    def test_stable_numeric_slots_and_no_double_argument(self):
-        from kehillah_library_catalog import TENET_INDEX, dynamic_tenet_branches
+    def test_older_saves_still_read_a_tenet_by_its_number(self):
+        from kehillah_library_catalog import TENET_INDEX
 
         self.assertEqual(TENET_INDEX, [
             "tenet_kehillah_scholarly_study", "tenet_literalism", "tenet_kehillah_hokhmah",
@@ -188,10 +188,10 @@ class FaithRevision(unittest.TestCase):
             "tenet_religious_legal_pronouncements", "tenet_communal_identity", "tenet_kehillah_avelei_tziyon",
             "tenet_esotericism", "tenet_asceticism", "tenet_kehillah_kiddush_hashem", "tenet_kehillah_sacred_liturgy",
             "tenet_kehillah_covenant_community", "tenet_kehillah_messianic_hope", "tenet_kehillah_prophetic_revelation", "tenet_kehillah_temple_service"])
-        branches = dynamic_tenet_branches("sample", lambda cond, tenet: [(cond, tenet)])
-        aliases = [cond for cond, tenet in branches if "_tenet_b ?= 6" in cond]
-        self.assertEqual(len(aliases), 1)
-        self.assertIn("_tenet_a ?= 1", aliases[0]); self.assertIn("_tenet_a ?= 6", aliases[0])
+        carried = source("common/scripted_effects/kehillah_books_from_slots_generated_effects.txt")
+        for number, tenet in enumerate(TENET_INDEX, 1):
+            self.assertIn(f"var:kehillah_bk_tenet_a = {number} }} set_variable = {{ name = kehillah_bk_tenet value = flag:{tenet} }} "
+                          f"set_variable = {{ name = kehillah_bk_argues value = tenet:{tenet} }}", carried)
         reform = source("events/kehillah_reform_events.txt")
         self.assertIn("ordered_rite_tenet", reform)
         self.assertIn("value = var:kehillah_reform_drop_1", reform)

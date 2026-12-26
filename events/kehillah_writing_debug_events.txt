@@ -86,3 +86,87 @@ kehillah_writing_debug.5 = {
 		trigger_event = kehillah_ledger_news.0001
 	}
 }
+
+# 2026-12-25 (docs/spec/2026-12-24-books-as-objects-and-open-genres.md section 7): books of thought argue
+# for any tenet. Fire on the author, best with an unusual personal tenet.
+# .6 writes one book of each of the six forms, and a second one of ethics: it must argue for another tenet.
+# .7 opens the Future Works table and logs each row: is it his own, and how many books of each form.
+# .8 has the player's heir or a courtier learn the last book: he comes to know its tenet, and it may persuade him.
+kehillah_writing_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_writing_debug.6 START"
+		kehillah_debug_write_thought_effect = { FORM = systematic_dialogue }
+		kehillah_debug_write_thought_effect = { FORM = disputation }
+		kehillah_debug_write_thought_effect = { FORM = dialogue }
+		kehillah_debug_write_thought_effect = { FORM = mystical }
+		kehillah_debug_write_thought_effect = { FORM = ethics }
+		kehillah_debug_write_thought_effect = { FORM = devotion }
+		kehillah_debug_write_thought_effect = { FORM = ethics }
+		debug_log = "kehillah_writing_debug.6 END"
+	}
+}
+kehillah_writing_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_writing_debug.7 START"
+		kehillah_future_open_effect = yes
+		save_scope_as = kehillah_debug_reader
+		every_in_list = {
+			variable = kehillah_fw_tenets
+			save_scope_as = kehillah_fw_row
+			scope:kehillah_debug_reader = {
+				# Read by the rules into variables: a text in debug_log does not see scope:kehillah_fw_row.
+				set_variable = { name = kehillah_debug_row_tenet value = scope:kehillah_fw_row }
+				set_variable = { name = kehillah_debug_row_own value = kehillah_fw_own }
+				set_variable = { name = kehillah_debug_row_systematic_dialogue value = kehillah_fw_n_systematic_dialogue }
+				set_variable = { name = kehillah_debug_row_disputation value = kehillah_fw_n_disputation }
+				set_variable = { name = kehillah_debug_row_dialogue value = kehillah_fw_n_dialogue }
+				set_variable = { name = kehillah_debug_row_mystical value = kehillah_fw_n_mystical }
+				set_variable = { name = kehillah_debug_row_ethics value = kehillah_fw_n_ethics }
+				set_variable = { name = kehillah_debug_row_devotion value = kehillah_fw_n_devotion }
+				debug_log = "kehillah_writing_debug.7 row [THIS.Char.MakeScope.Var('kehillah_debug_row_tenet').GetFlagName]: own [THIS.Char.MakeScope.Var('kehillah_debug_row_own').GetValue|0] philosophy [THIS.Char.MakeScope.Var('kehillah_debug_row_systematic_dialogue').GetValue|0] disputation [THIS.Char.MakeScope.Var('kehillah_debug_row_disputation').GetValue|0] dialogue [THIS.Char.MakeScope.Var('kehillah_debug_row_dialogue').GetValue|0] mystical [THIS.Char.MakeScope.Var('kehillah_debug_row_mystical').GetValue|0] ethics [THIS.Char.MakeScope.Var('kehillah_debug_row_ethics').GetValue|0] devotion [THIS.Char.MakeScope.Var('kehillah_debug_row_devotion').GetValue|0]"
+			}
+		}
+		remove_variable = kehillah_debug_row_own
+		remove_variable = kehillah_debug_row_systematic_dialogue
+		remove_variable = kehillah_debug_row_disputation
+		remove_variable = kehillah_debug_row_dialogue
+		remove_variable = kehillah_debug_row_mystical
+		remove_variable = kehillah_debug_row_ethics
+		remove_variable = kehillah_debug_row_devotion
+		remove_variable = kehillah_debug_row_tenet
+		debug_log = "kehillah_writing_debug.7 END"
+	}
+}
+kehillah_writing_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_writing_debug.8 START"
+		if = {
+			limit = { kehillah_bind_book_trigger = { BOOK = var:kehillah_sefer_my_latest_work } scope:kehillah_bk ?= { has_variable = kehillah_bk_argues } }
+			scope:kehillah_bk.var:kehillah_bk_argues = { save_scope_as = kehillah_debug_tenet }
+			if = { limit = { exists = player_heir } player_heir = { save_scope_as = kehillah_debug_reader } }
+			else = { random_courtier = { limit = { is_adult = yes } save_scope_as = kehillah_debug_reader } }
+			if = { limit = { knows_tenet = scope:kehillah_debug_tenet } debug_log = "kehillah_writing_debug.8 the author knows the tenet" }
+			else = {
+				kehillah_sefer_teach_own_tenet_book_effect = yes
+				if = { limit = { knows_tenet = scope:kehillah_debug_tenet } debug_log = "kehillah_writing_debug.8 the book taught the author its tenet" }
+				else = { debug_log = "kehillah_writing_debug.8 FAILED: the book did not teach its tenet" }
+			}
+			scope:kehillah_debug_reader ?= {
+				kehillah_minds_after_mastery_book_effect = yes
+				debug_log = "kehillah_writing_debug.8 [THIS.Char.GetFirstName] has read it; its fit for him [THIS.Char.MakeScope.ScriptValue('kehillah_lib_tenet_fit_-')|0]"
+				kehillah_minds_adopt_tenet_effect = { TENET = scope:kehillah_bk.var:kehillah_bk_argues }
+				if = { limit = { has_personal_tenet = scope:kehillah_debug_tenet } debug_log = "kehillah_writing_debug.8 he holds the tenet himself now" }
+				else_if = { limit = { is_target_in_variable_list = { name = kehillah_leanings target = scope:kehillah_debug_tenet } } debug_log = "kehillah_writing_debug.8 he leans to the tenet" }
+				else = { debug_log = "kehillah_writing_debug.8 FAILED: he neither holds it nor leans to it" }
+			}
+		}
+		else = { debug_log = "kehillah_writing_debug.8 FAILED: the last book argues for no tenet" }
+		debug_log = "kehillah_writing_debug.8 END"
+	}
+}

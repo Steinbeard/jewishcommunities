@@ -1,0 +1,28 @@
+﻿# Debug only (kehillah_writing_debug.6, events/kehillah_writing_debug_events.txt). Scope: the author.
+# He has an idea of $FORM$ and writes the book at once, whatever he has read.
+kehillah_debug_write_thought_effect = {
+	if = { limit = { has_variable = kehillah_spark_hashkafa_1_niche } kehillah_spark_clear_slot_effect = { S = hashkafa_1 } }
+	if = { limit = { has_variable = kehillah_spark_hashkafa_2_niche } kehillah_spark_clear_slot_effect = { S = hashkafa_2 } }
+	kehillah_spark_in_reset_effect = yes
+	kehillah_spark_idea_$FORM$_effect = yes
+	if = {
+		limit = { has_variable = kehillah_spark_hashkafa_1_niche }
+		debug_log = "kehillah_writing_debug.6 $FORM$ idea: niche [THIS.Char.MakeScope.Var('kehillah_spark_hashkafa_1_niche').GetFlagName] tenet [THIS.Char.MakeScope.Var('kehillah_spark_hashkafa_1_tenet').GetFlagName] could be [THIS.Char.MakeScope.Var('kehillah_spark_hashkafa_1_could').GetFlagName]; reads [THIS.Char.Custom('KehillahIdea_hashkafa_1')]"
+		if = { limit = { NOT = { has_variable = kehillah_spark_hashkafa_1_tenet_is } } debug_log = "kehillah_writing_debug.6 $FORM$ FAILED: the idea holds no tenet for rules" }
+		kehillah_writing_clear_draft_effect = yes
+		kehillah_writing_choose_project_effect = { S = hashkafa_1 }
+		remove_variable = kehillah_writing_pending
+		set_variable = { name = kehillah_book_tally value = 40 }
+		set_variable = kehillah_writing_success
+		kehillah_writing_set_manuscript_language_and_target_effect = yes
+		kehillah_writing_finish_effect = yes
+		if = {
+			limit = { kehillah_bind_book_trigger = { BOOK = var:kehillah_sefer_my_latest_work } }
+			scope:kehillah_bk = { debug_log = "kehillah_writing_debug.6 $FORM$ book: [THIS.Title.GetNameNoTier] argues for [THIS.Title.MakeScope.Var('kehillah_bk_tenet').GetFlagName]" }
+			if = { limit = { NOT = { scope:kehillah_bk ?= { has_variable = kehillah_bk_argues } } } debug_log = "kehillah_writing_debug.6 $FORM$ FAILED: the book holds no tenet for rules" }
+			if = { limit = { scope:kehillah_bk.var:kehillah_bk_argues ?= { save_temporary_scope_as = kehillah_debug_tenet } NOR = { has_personal_tenet = scope:kehillah_debug_tenet rite ?= { rite_has_tenet = scope:kehillah_debug_tenet } } } debug_log = "kehillah_writing_debug.6 $FORM$ FAILED: neither he nor his rite holds it" }
+		}
+		else = { debug_log = "kehillah_writing_debug.6 $FORM$ wrote a historical work: [THIS.Char.Custom('KehillahSeferLatestWorkName')]" }
+	}
+	else = { debug_log = "kehillah_writing_debug.6 $FORM$ no idea came: no tenet left to argue for, or no subject left (a disputation answers each faith once)" }
+}

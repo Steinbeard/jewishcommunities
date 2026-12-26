@@ -90,10 +90,11 @@ class WritingFlowTest(unittest.TestCase):
         page = read("gui/kehillah_sefarim_ledger.gui")
         loc = read("localization/english/kehillah_ledger_view_generated_l_english.yml")
         for niche in N.NICHES:
-            self.assertIn(f"Var( 'kehillah_fw_{niche}' )", page)
+            self.assertIn(f"GetScriptedGui( 'kehillah_future_pick_{niche}' )" if niche in N.THESES else f"Var( 'kehillah_fw_{niche}' )", page)
             self.assertIn(f" kehillah_fw_gate_{niche}:0", loc)
-        for tenet in N.TENET_NAME:
-            self.assertIn(f'text = "kehillah_fw_row_{tenet}"', page)
+        # A work of thought argues for any tenet, so its rows are the player's list and not lines of this file.
+        self.assertIn("datamodel = \"[GetPlayer.MakeScope.GetList( 'kehillah_fw_tenets' )]\"", page)
+        self.assertNotRegex(page, r"kehillah_fw_\w*tenet_")
 
     def test_an_inspiration_lasts_until_the_book_is_done(self) -> None:
         effects = read("common/scripted_effects/kehillah_writing_effects.txt")

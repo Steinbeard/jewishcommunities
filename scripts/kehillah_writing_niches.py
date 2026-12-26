@@ -10,8 +10,8 @@ kind his own rite esteems; every other kind takes any number of books. None is e
   law_code             a code of the whole law
   law_mitzvot          a Rabbanite book of the commandments
   talmud_whole         a commentary on the whole Talmud
-  <form>_<tenet>       a work of thought that argues for a tenet
-  <form>               every other kind has one niche
+  <form>               every other kind has one niche; which tenet a work of thought argues for, or
+                       which county a chronicle tells of, is a fact of the book
   super                a gloss on a lasting book
 """
 
@@ -37,7 +37,8 @@ READING_ID = {m: v[0] for m, v in METHODS.items()}
 READING_NAME = {"pshat": "Peshat", "remez": "Remez", "midrash": "Derash", "esoteric": "Sod", "devotion": "Devotion",
                 "tradition": "Tradition", "iyyun": "Iyyun", "aggadah": "Aggadah", "pesak": "Pesak"}
 
-# Tenets a work of thought may argue for, by form (2026-12-24: every tenet that fits, not seven).
+# A work of thought argues for any tenet its author or his rite holds (2026-12-25). These come to mind
+# more readily in a form than others do; its keys are the forms of thought.
 THESES = {
     "systematic_dialogue": ["tenet_kehillah_hokhmah", "tenet_literalism", "tenet_unrelenting_faith", "tenet_kehillah_avelei_tziyon",
                             "tenet_kehillah_messianic_hope", "tenet_kehillah_prophetic_revelation"],
@@ -53,15 +54,6 @@ THESES = {
 }
 # What a dated work that names no tenet of its form argued for.
 THESIS_DEFAULT = {"disputation": "tenet_unrelenting_faith", "dialogue": "tenet_unrelenting_faith"}
-TENET_NAME = {
-    "tenet_kehillah_hokhmah": "Reasoned Theology", "tenet_literalism": "Literalism",
-    "tenet_unrelenting_faith": "Unrelenting Faith", "tenet_kehillah_avelei_tziyon": "Sacred Homeland",
-    "tenet_kehillah_messianic_hope": "Messianic Hope", "tenet_kehillah_prophetic_revelation": "Prophetic Revelation",
-    "tenet_kehillah_kiddush_hashem": "Sanctification of the Name", "tenet_kehillah_scholarly_study": "Scholarly Study",
-    "tenet_religious_legal_pronouncements": "Legal Pronouncements", "tenet_kehillah_covenant_community": "Covenant Community",
-    "tenet_communal_identity": "Communal Identity", "tenet_kehillah_sacred_liturgy": "Sacred Liturgy",
-    "tenet_asceticism": "Asceticism", "tenet_esotericism": "Esotericism", "tenet_kehillah_temple_service": "Temple Service",
-}
 # How many books of its kind a writer has read first. Three for thought (A12); fewer where the
 # library holds few of the kind.
 READ_NEED = {"systematic_dialogue": 3, "disputation": 3, "dialogue": 3, "mystical": 3, "ethics": 3, "devotion": 3,
@@ -99,7 +91,7 @@ NICHES.update({f"law_{d}": ("law", d) for d in DOMAINS})
 NICHES["law_code"] = ("law", None)
 NICHES["law_mitzvot"] = ("law", "mitzvot")
 NICHES["talmud_whole"] = ("talmud", None)
-NICHES.update({f"{form}_{t}": (form, t) for form, ts in THESES.items() for t in ts})
+NICHES.update({form: (form, None) for form in THESES})
 NICHES.update({form: (form, None) for form in SINGLE})
 assert not any(n == "super" for n in NICHES)
 
@@ -117,8 +109,9 @@ def shown(flag):
     return f"Select_CString( EqualTo_string( {flag}, Localize( 'poetry' ) ), 'poetry', {flag} )"
 
 
-REPEATS = {"poetry", "responsa", "chronicle", "minhag", *(f"law_{d}" for d in DOMAINS),
-           *(f"disputation_{t}" for t in THESES["disputation"])}
+REPEATS = {"poetry", "responsa", "chronicle", "minhag", "disputation", *(f"law_{d}" for d in DOMAINS)}
+# In these he may write again if it is for another tenet.
+ONCE_A_TENET = [form for form in THESES if form not in REPEATS]
 
 # The niche each dated historical work fills.
 HISTORY = {
@@ -144,10 +137,12 @@ def history_niche(key, form, work):
         return HISTORY[key]
     if form == "law":
         return "law_code"
-    if form in THESES:
-        t = work.get("writing_thesis_tenet")
-        return f"{form}_{t if t in THESES[form] else THESIS_DEFAULT[form]}"
     return form
+
+
+def history_tenet(form, work):
+    """The tenet a dated work of thought argued for."""
+    return work.get("writing_thesis_tenet") or THESIS_DEFAULT[form]
 
 
 # Books of law and thought that drew glossators. source -> the reading a glossator follows it by.
