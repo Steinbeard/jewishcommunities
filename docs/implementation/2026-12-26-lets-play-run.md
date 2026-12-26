@@ -1,8 +1,44 @@
 # Let's-play run for the wiki, 25 and 26 December 2026
 
-**Status: in progress (2026-12-25). Records campaigns played for the player wiki's "Let's play" pages, the faults they found, and what was fixed. Supersedes nothing. The wiki pages cite this note as their source.**
+**Status: finished (2026-12-26). Records the campaigns played for the player wiki's "Let's play" pages, the faults they found, and what was fixed. Supersedes nothing. The wiki pages cite this note as their source. The section "Where the run stands" is the summary; the questions in it wait for Daniel.**
 
 Daniel asked for let's-play guides made by really playing: Joseph ibn Naghrilla at Granada, Rashi at Troyes, David ben Hezekiah's road to the Exilarchate, and a non-Jewish ruler with Jewish communities. This note says how the campaigns were played, what each one covered, and every fault met on the way.
+
+## Where the run stands
+
+Written on 26 December 2026, when the last campaign was published.
+
+**The pages.** Six pages in the wiki's "Let's play" section, with 402 pictures, each from one game played by hand:
+
+| Page | What was played |
+|---|---|
+| `play-granada.html` | Yosef ha-Nagid, 1066 to 1068: the danger turned aside. |
+| `play-granada-struck.html` | The same start: the Quarter struck, and the recovery. |
+| `play-host.html` | Emir Badis of Granada, a ruler who protects. |
+| `play-king.html` | King Louis VII of France, 1178 to 1188, a ruler who restricts and expels. |
+| `play-rashi.html` | Rashi at Troyes, 1066 to 1110: study, the Bet Din, the yeshiva, the commentaries on the Torah and the Talmud, 1096, his death in 1109 and a year as his successor. |
+| `play-exilarch.html` | David ben Hezekiah, 1066 to 1091: the road to Baghdad, the Exilarchate, two lost wars for Tiberias, and a community founded there. |
+
+After each campaign the guide pages were corrected from the player's notes, each point checked against the script first. Where the script and the note differ, the guide follows the script, and the section's list of corrections says so.
+
+**The repairs.** Fourteen commits, each listed in its campaign's section with what was seen working afterwards: `fead5a62`, `7b5a2709`, `7d5cd6ca`, `3de448a8`, `44b9eb6b`, `3bce6d2c`, `0a76040e`, `6daadd0d`, `5f97d360`, `a09bc3c9`, `65aac633`, `60d85e54`, `81c7e32e`, `7de1e92c`. Three faults had stopped a campaign: pressing a claim to a community's seat ended the game, and a claimed seat arrived without its residents and chest, and then without its officers. Four filled error.log: the visit tooltips, "What Shall I Study Next?", the synod's question, and the letter that asks a man to stand. The last two repairs (`60d85e54`, `81c7e32e`) passed xTiger and have not been seen in a game, because no synod and no such letter came afterwards.
+
+**Not played.** A war for land in Israel that is won, landed rule, a rising, the messianic mission, the Sanhedrin; a change of ruler over a community from the ruler's side; a head of the Jews (the office needs Jews Favored); a repeal of an edict of expulsion; the death of a founder at Tiberias. Two tests from the save `exilarch-1091-settled` were left untried: what becomes of Tiberias if Damascus calls David to its seat, and whether the game goes on when he dies.
+
+**Questions for Daniel.** None of these was changed, because each is a matter of design or of text that is his. The numbers are the journals' fault numbers; the sections below give the detail.
+
+- *The Exilarchate.* It lapses when its holder steps down, and one man came to lead two communities at once, Baghdad and Granada (David, chapter 2, and 75 in chapter 3). A loan made from the chest was repaid into the old leader's purse (David, chapter 2).
+- *A leader and the chest.* A leader cannot put his own gold into the chest (David, chapter 1), and cannot answer a decree from it (Rashi, 129, 139, 141).
+- *Old age and death.* An Incapable leader presides over the Bet Din and a synod (145). Nothing marks the death of the leader one plays (150, 151). "Its author has died" stays on a book's card in the Ledger as a missing condition a year after his death (152).
+- *Founding.* The day of a founding shows "No heir" and "Daughter is Losing ..." and has no window of its own; the decision does not say what comes along and what is lost (David, 69, 70). The founder stays a candidate at another seat (74). Boards write to a wanderer too often, and praise a soldier's learning (68).
+- *War.* A community leader has no road to a war for the Land. A wanderer at war can ask a community for nothing.
+- *Books.* A ban falls on the player's own book without a notice. An approbation ignores the book's quality. "A New Sefer" stops the clock each time.
+- *The ruler's side.* A king who restricts and bans stays "Well-disposed", and leaders still count "You are good to the Jews" (the king, 15, 25). Realm News has no line for a restriction, a ban, a departure or a destroyed community (12, 26). The crisis window gives the sovereign nothing to press (4). Nothing lists who has answered an edict and how (29). One failed arrest ends his hold on a community that defies him, and a charter is then sealed for it (30, 31). The badge and the petition for the baptized come back word for word (19, 20). A king who cuts charters was shown as "Protective" in the first ruler's game.
+- *Calls for help* from other communities lapse without a word.
+- *Names.* Five community titles carry an article of their own (Pumbedita, Kaifeng, Orléans, Rouen, the Rodom traders), so "the [title.GetName]" prints "the The Kehillah of Orléans" (David, 67; the king, 7, 18).
+- *Script.* The mod's `is_playable_character` override is true for a Kehillah's courtiers. `common/script_values/kehillah_motion_values.txt` is not folded, so `kehillah_open_book.py --check` reports a drift; the file belongs to another session's work.
+
+**To go on from.** The saves are in `D:\ck3-letsplay\profile\save games`: `rashi-1110-ovadya`, `exilarch-1091-settled`, `host2-1188-no-menorah` (and `host2-1184-before-the-ban`, the day before the edict), and the Granada saves. The journals, with every dated entry and all fault lists, are in `D:\ck3-letsplay\journal`. The memory note `lets-play-rig` says how to start the rig again.
 
 ## How the campaigns were played
 
@@ -631,7 +667,7 @@ The numbers are the journal's. Faults 3, 23 and 24 were mended in `7de1e92c` (xT
 
 ### Corrections for the guide pages, from the king of France
 
-Not yet applied. The player's notes were:
+Applied on 26 December to `hosts.html` (with a new short part, "When you ban the Jews"), `crises.html` and `founding.html`, each checked against the script first. Where the script differs from the note, the guide follows the script: a worse charter also costs 30 opinion with the leader concerned; a request is refused by the leader's opinion (above -30 for a ruler whose outlook is Well-disposed or Protective, above -10 for an Indifferent one), and this game's figures were left out; interest is a quarter at least, and more where the community has bankers or a pledge chest; Denounce a Usurious Loan needs a rite that forbids interest, a loan at interest and the clergy's support, once in ten years; the ruler's soldiers join a community's defense unasked only when it has won a promise of his men, which also corrects a lesson on `play-host.html`; a plea needs a Shtadlan and a ransom only gold; a repeal withdraws every edict in the realm and restarts the five years; and a community whose leader escapes arrest is not out of the ruler's reach, because the edict still runs and it is driven out within another year. The player's notes were:
 
 - `hosts.html`: a ruler can appoint a head of the Jews only under Jews Favored; the page does not say so.
 - `hosts.html`: a leader's bad opinion can make him refuse a request for help. A Christian king starts at -32 to -47, and needs more than -30 while his outlook is Well-disposed. One community can be asked once a year. A gift to a leader costs a king 150 and gives +23.
