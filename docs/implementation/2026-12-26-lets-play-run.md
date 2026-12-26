@@ -121,7 +121,15 @@ Daniel asked what play looks like for a non-Jewish ruler of Jewish communities. 
 
 ### Faults found as the host
 
-All open, for Daniel or a later session:
+Fixed on 26 December (xTiger clean, not yet seen in a game):
+
+| Fault | Fix |
+|---|---|
+| "The office of  is abolished" in Abolish the Head of the Jews: a blank where the office's name belongs, and 574 copies of the text error for `kehillah_abolish_nagid_office_effect_tt` in one day | The two effect tooltips (found and abolish) read the office's name through the player, not ROOT |
+| "you" in the overview: "you / Hears 3 communities", "you follows Sunni", "you's outlook on the Jews" | The header and the two tooltips use the ruler's titled name |
+| Invite Jewish Settlers: a ticked requirement said "Your invitation to Jewish settlers is still open" before any was sent | The requirement reads "You have no invitation to Jewish settlers still open" |
+
+Open, for Daniel or a later session:
 
 - **A crisis can pass a ruler by.** No event and no alert when a crisis starts in his own capital, only a notice line, and the game does not pause. The crisis window lists no action for him.
 - **A player ruler is put into the war without being asked.** `kehillah_mob_lord_raises_men_effect` adds him as a defender and raises his men as it would for a computer ruler. The event in which a player lord answers a plea himself (`kehillah_crisis_race.0210`) never came.
@@ -131,9 +139,7 @@ All open, for Daniel or a later session:
 - **Realm News never says how the attack ended.** The last line stays "A preacher raised a mob against the Jews".
 - **The overview does not show a charter change at once.** Three days after Host Protection Pledged it still said Licensed Communal Watch. The cache it reads is rewritten only in the quarterly pulse (`kehillah_refresh_charter_state_cache_effect`), and the crisis scripts read the same cache, so a pledge made in a crisis may not count until the next quarter.
 - **Charter rows in the overview have wrong tooltips.** Each row's tooltip describes the lowest level of the term, not the actual one (the row says Licensed Communal Watch, the tooltip Unarmed Community). The jizya row is right.
-- **"The office of  is abolished"** in Abolish the Head of the Jews: a blank where the office's name belongs. `error.log` had 574 copies of the text error for `kehillah_abolish_nagid_office_effect_tt` in one day.
-- **"you" in the overview:** "you / Hears 3 communities", "you follows Sunni", "you's outlook on the Jews".
-- **Invite Jewish Settlers.** A ticked requirement says "Your invitation to Jewish settlers is still open" before any was sent. After sending, nothing says which county was named or that the call is still out. No settlers came in more than three years.
+- **Invite Jewish Settlers.** After sending, nothing says which county was named or that the call is still out. No settlers came in more than three years.
 - **Opinion does not follow deeds.** The leader's opinion did not move for the pledge, the soldiers, the relief or the rescue (-22 before, -21 after), though Defend the Community gives +40 for joining the same war. Granting a better charter term brings no opinion, though a worse one costs 30.
 - **Order after the Unrest:** two of the three answers show "No immediate effects", and the first shows only the gold, not the protection it gives.
 - **The Loan Arrives:** "at the usual interest" does not say how much, nor when either loan is due.
