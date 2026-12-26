@@ -199,3 +199,68 @@ Open, for Daniel or a later session:
 
 Applied on 25 December to `scholarship.html`, `writing.html`, `library.html` and `bet-din.html`: the chance in the Learn Torah list is without the study partner; a second attempt starts higher; a visit can be offered after a course, and its courses are shorter; an approbation is answered at once and can be refused; giving away an only copy removes the work; another community can ask to borrow a book; a guest judge can take seven weeks to arrive.
 
+## Rashi at Troyes, chapter 2: the commentary on the Torah
+
+Wiki page: `docs/wiki/pages/play-rashi.html`, the same page as chapter 1, from "1074: a tenet, and a son-in-law" on.
+
+- **Played:** 25 December 1073 to 2 December 1088, on commit `7d5cd6ca`. Saves `rashi-1076-daughters`, `rashi-1077-expert`, `rashi-1077-steward`, `rashi-1077-commentary`, `rashi-1082-to-rome`, `rashi-1088-more-time`. 118 pictures kept, 38 used.
+- **Outcome:** he took the tenet Literalism and the perk Erudite, read the rest of Scripture, and became Expert in Peshat on the Torah on 5 February 1077, at the fourth try. Shlomo's Commentary on the Torah was finished on 16 October 1077 (quality 105, "the work history remembers"), Popular by January 1078 and Celebrated by January 1079. He reached twelve steps of Iyyun in Rome in August 1082, but the commentary on the whole Talmud was never offered. He wrote novellae on Moed (1085, quality 105, approved) and gathered his responsa (1084). His four eldest daughters married, and Ovadya Qalonimus, Yocheved's husband, became Rosh Yeshiva and next in line. King Philippe died in June 1086. Stability was Falling Apart in September 1087, after ten years without a sitting; the fourth sitting in January 1088 brought the pressure from 100% to 33% and Stability to Divided.
+- **Systems seen working from start to end without the console:** a Personal Tenet that helps study; the ninth to eleventh Learning perks; the great version of a book, from its conditions to the shelf; a book's rise in the Ledger; approbations asked, granted, given and refused to others; Donate a copy, then Seek a copy by loan and our own scribe; Judge a Book; a controversy over a book, from the letters to its end; a Rosh Yeshiva appointed by the residents, students ordained; the candidates for succession and an endorsement; matrilineal and other marriages; Hebrew Lessons and A Child's Lessons as contracts; a Yeshiva Visit with a teacher in the course; sermons that hold and fall flat; Gather the Responsa; the third and fourth sittings of the Bet Din, with his own book cited against him; the slide of Stability and a first recovery.
+- **Not seen, and why:** the commentary on the whole Talmud (its inspiration never came; see the first fault below); the yeshiva turned to Scripture (it needs a head with 65 in Parshanut, and the subject changes once in five years); an offer of the seat of Jerusalem (none is recorded in the journal); a visit to learn a way of reading from a master; the succession itself (he is alive at 48).
+- **Nothing stopped play.**
+
+The three checks the player was asked to make:
+
+1. **A teacher on a visit.** In Rome the seat was filled. He opened the course from the host's event A Foreign Beit Midrash, with "Take up Talmud Bavli: Kodashim, the book I came for". The next event says that he reads "under the guidance of Rav Jehiel", and the chance was 76% against 53% at home. The journal copies no log lines about the seating events, so why the seat stayed empty in Worms is still not known. A visit offered in 1075, to Yehuda of Toledo, was not taken (eleven months on the road).
+2. **The error log.** It stayed alive for all fifteen years. What repeats is listed under the faults below.
+3. **The faults fixed after chapter 1.** The two log floods did not come back. The refused approbation and the price of a copy on a visit were not met again, so those two fixes are still not seen in a game. The toast for a granted approbation has a gap of its own (below).
+
+### Faults found as Rashi, chapter 2
+
+All open.
+
+- **The great Talmud commentary cannot be started when everything is ticked.** The Ledger shows 12 of 12, every condition ticked and the yellow line "You could write it", but Write a Sefer stays closed: "Hold an inspiration for a book". The inspiration comes at 40% with each further step of Iyyun, and not at all while both Talmudics places are full. A player who does what the Ledger asks takes the twelfth step and gets nothing. The event says only "I already carry two of that sort".
+- **Ideas for responsa block that book.** Answering she'elot plants "A collection of responsa on ..." again and again, and it takes one of the two Talmudics places. Nothing says that this cost the chance of the great book.
+- **The Inspirations page shows places taken by nothing.** In June 1087 and February 1088, opened from the Ledger, it says "Talmudics 1 of 2" and "Parshanut 1 of 2" with "No inspiration yet" under both. In September 1087 it showed a book that had been let go in June 1086. The cross "Set this inspiration aside" shows no effect while the game is paused.
+- **Parshanut 65 on the card, 30 in the trigger.** The card of the great Torah commentary shows "Parshanut experience 65" in red, but the trigger asks Rashi himself for 30 only. The same waiver explains the ticks for books he had not read (chapter 1's "Read the Tanakh twice through").
+- **"A Book Rises" and "A Book Falls" have no book in them:** " is held in lower regard in your rite." The keys `kehillah_sefer_msg_standing_rise_d` and `kehillah_sefer_msg_standing_fall_d` call `KehillahSeferWorkName` on `ROOT.Char`; the log says "Object of type 'character' is not valid for 'KehillahSeferWorkName'" at the same moment.
+- **Gather the Responsa ends in silence:** no window, no title, no message, only 350 prestige and 275 piety, and no new book was found in the Ledger. On 9 November 1084 "Word of Your Book Spreads" then named Shlomo's Commentary on the Torah, seven years old.
+- **The toast "An Approbation Granted" has no text:** not which book, nor who granted it.
+- **Raw keys.** `kehillah_study_gives_core_work_mekhilta` in "Fundamentals of Mekhilta de-Rabbi Yishmael"; `kehillah_temple_beit_midrash_03` in the closed option "Pay their scribes to copy it" of How Shall We Get It.
+- **Donate a copy.** It offers one receiver only (Mahdia, of another rite), and the event does not name the book. After the gift the card says "No other known community holds this work", though Mahdia lends that very copy back. In A Copy for the Beit Midrash the author writes of his own book as of one he lacks.
+- **"We have no scribe of our own"** in A Book on Loan, again, while Samuel is our Sofer and rated Excellent.
+- **Portraits.** Rebbetzin Dina wears a chain or iron mask from 1074 on, though not in every window. The bride Tirtzah has a black demon's mask and a cross. The sofer sits at his desk in a helmet and mail collar, and so do Léon the toll collector, some suitors and the sage Abaye. Achinoam wears a cross.
+- **Literalism "takes" the scholar trait.** The tenet promises "Gains the Religious Scholar Trait", and the toast then says "You lost the Religious Scholar Trait". The list of Personal Tenets also offers Human Sacrifice and Ritual Cannibalism.
+- **The books offered as a fourth source have nothing to do with the case:** The Rulings of Yaakov of Rouen on Inheritance for a sukkah and for a poor fund, the Responsa of Yitzhak on Prayer for a witness. "The Marked Purse" turns on Lost Property and Oaths and the court rests on Nashim, while the tooltip credits Iyyun in Nezikin.
+- **The chance beside a book in Learn Torah is not the chance of the course he wants:** Kodashim 23% in the list and 46% for Iyyun in the event, Berakhot 39% and 61%. The list seems to show the lowest of the ways.
+- **Dina is in two places.** She is the study partner in Rome and stands in the last picture of the visit, while she is regent in Troyes with a newborn son.
+- **Ledger, "Moved lately"** did not list the commentary after it had risen, and lists books that seem to have stood still since the start.
+- **"the The Kehillah of Orléans"** in The Court Is Seated, 4 October 1077.
+- **Windows open behind others:** A Copy for the Beit Midrash behind the Ledger, and the Beit Midrash behind the Quarter from the Ledger's "Open in the Beit Midrash". Both look as if nothing happened.
+- **Time of year and place.** "The festival begins at sunset" in a case heard on 17 January; a Rosh Hashanah meal with the household while he was on the road in Italy; "Oil for the Winter" on 25 January says there is oil until the middle of winter. The guest judge from Vienna took four months, and the planner says "You're already here".
+- **Log: `kehillah_ledger_assessment_-`,** data error in a loc string, 687 times: a written book's flag name is `-`.
+- **Log: `kehillah_commentary_use_generated_effects.txt` lines 22 and 44,** a flag compared with a landed title, 253 times, when a written book is offered as a citation at the Bet Din.
+- **Log: `kehillah_sofer_commission_effects.txt` line 57,** `kehillah_bm_pick_standing` not set, 53 times, while a tooltip is built.
+- **The log stayed alive for all fifteen years** (about 13,500 new lines), so the two floods fixed after chapter 1 did not come back.
+- **Small things.** Smaller log lines: `kehillah_writing_spark_generated_effects.txt` line 1623 (`local_var` not set, 54 times), `kehillah_crusade_triggers.txt` line 38 (`kehillah_coin_flip_trigger`, no randomization available), `kehillah_marriage_interfaith_override.txt` lines 28 and 46 (95 times). News and events repeat word for word (News from the Kehillah of Auxerre twice in two months, Honors for Sale, the sermon on Vayeshev, The Candle at Rosh Hashanah). A student who lives in Troyes "sends a letter". "Send it to Dina, my dear friend" of his own wife. A New Householder says families are short while the decisions say there are too many. "Verdict: A Room of Their Own" says the chest pays, and his own purse paid. In What Is Owed an option that needs a two-star contract looks open. The price is given twice in the tooltips of Seek a copy. The great book asks for no title, and its author is "Shlomo Rashi". A Child's Lessons goes over into the base game's tavern lessons on military angles. Coming home brings "Visited the yeshiva of Troyes", his own. The Yeshiva page does not say what an Academy still needs. The base game's Monetary Ministrations asks the rabbi's own purse, says "Reverend father", and ends in a grudge he cannot pay off. The Treves Company has a question mark for a coat of arms.
+
+### Corrections for the guide pages, from Rashi, chapter 2
+
+Not yet applied.
+
+- The post of Rosh Yeshiva fills by itself when "Let residents fill vacant posts" is ticked.
+- The sofer cannot copy a book we already hold. "Seek a copy" on a book's Ledger card (with the Scholarly Circles perk) costs 30 and takes about two years.
+- After Donate a copy, "Seek a copy" on the card gets one back: buy it (30, one month), or borrow it and let our own scribe copy it (10, about eighteen months).
+- Other rabbis also ask you for approbations. Your own Seek an Approbation always sends your latest book, so it pays to keep it for the best one.
+- An approbation costs 75 prestige and gives that rabbi a favour on you. It lifted a new book from Obscure to Popular in under three months; a year later it was Celebrated.
+- A son-in-law who studies, holds an office and is ordained can pass everyone else in the community's list without any help from the leader.
+- Reading the last of Torah, Prophets and Writings brings a siyum with 5 Parshanut experience.
+- Your own book can be cited by another judge at your own Bet Din, against you.
+- "Another Has Written It" tells you when a rival finishes a book you hold notes for.
+- A failed sermon costs stress, and stress can end in a mental break.
+- There are two places for inspirations in each field. Clear one before you take the steps that the great book needs, or its inspiration cannot come.
+- The great Talmud commentary: say plainly that twelve steps of Iyyun are not enough. It also needs an inspiration, which can come only at a further step, so do not finish all six orders before you clear a place. Every she'elah answered may put a responsa idea into that place.
+- "Study Books" with a teacher who has gone deeper than you: 76% against 53% at home, and three months against seven. The offer comes from "What shall I study next?".
+- A caravan master from the community is worth the small fee even when the purse is empty; the fee can go into debt.
+- "Cases wait unheard" is a main reason for falling Stability. Hold the Bet Din every second or third year; a scholar who writes for ten years without a sitting loses families. One strong sitting took the pressure from 100% to 33%.
+- Gather the Responsa opens after enough answered she'elot (here, eighteen years). It gives prestige and piety at once.
