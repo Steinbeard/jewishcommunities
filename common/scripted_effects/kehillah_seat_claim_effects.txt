@@ -1,6 +1,12 @@
-﻿# Root is a Jewish adventurer with a recorded community claim; scope:kehillah_claim_seat is
-# any community held by the interaction recipient. This transfer follows
-# the same proven government-base path used for David in the 1066 probe.
+﻿# The claimant (this) is a Jewish adventurer with a recorded community claim;
+# scope:kehillah_claim_seat is any community held by the interaction
+# recipient. Under the interaction `root` is empty: use scope:kehillah_claimant.
+#
+# The transfer asks the engine for the caretaker's government
+# (government_base). On CK3 1.20 that alone gave the claimant the Kehillah
+# government and a Quarter (docs/testing/2026-11-16-general-claims-live-log.md).
+# On 1.21 it does not, so the effect checks and, where needed, builds both
+# with a scaffold title before the camp goes. See the 2026-12-26 note below.
 kehillah_press_community_claim_effect = {
 	save_scope_as = kehillah_claimant
 	primary_title = { save_scope_as = kehillah_claim_old_camp }
@@ -47,9 +53,108 @@ kehillah_press_community_claim_effect = {
 		}
 	}
 	set_primary_title_to = scope:kehillah_claim_seat
-	if = {
-		limit = { has_title = scope:kehillah_claim_old_camp }
-		destroy_title = scope:kehillah_claim_old_camp
+
+	# 2026-12-26: THE QUARTER BEFORE THE CAMP GOES. Played without the
+	# console on CK3 1.21 (David ben Hezekiah at Baghdad, January 1069),
+	# confirming the claim ended the game at once: "has lost all of his
+	# titles and became landless". This effect destroyed the camp title
+	# unconditionally, trusting government_base above to have given the
+	# claimant the Kehillah government and a Quarter. A ruler whose camp
+	# is destroyed while he has no Quarter has no domicile, and his
+	# government falls with it.
+	#
+	# So the effect now looks before it destroys. If the transfer did not
+	# bring both the Kehillah government and a Quarter, it builds them the
+	# way kehillah_succession.0010 and kehillah_found_community_effect do:
+	# create_adventurer_title with government = kehillah_government is the
+	# one primitive that makes a Quarter. The dynamic title is scaffolding
+	# and is destroyed at once; the real seat stays primary. The camp is
+	# destroyed only when a Quarter is there to live in. If the scaffold
+	# fails as well, the camp is kept and the log says so: an adventurer
+	# who also holds a seat is odd, but he is still in the game.
+	#
+	# The player still reads "the camp title is destroyed" in the
+	# interaction's tooltip, as before; the work itself is hidden.
+	show_as_tooltip = { destroy_title = scope:kehillah_claim_old_camp }
+	hidden_effect = {
+		if = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				domicile ?= { is_domicile_type = kehillah_quarter }
+			}
+			debug_log = "KEHILLAH_SEAT_CLAIM: the transfer itself brought the Kehillah government and a Quarter"
+		}
+		else = {
+			if = {
+				limit = { has_government = landless_adventurer_government }
+				debug_log = "KEHILLAH_SEAT_CLAIM: after the transfer the claimant is still on the adventurer government -- building the Quarter with a scaffold title"
+			}
+			else_if = {
+				limit = { government_has_flag = government_is_kehillah }
+				debug_log = "KEHILLAH_SEAT_CLAIM: after the transfer the claimant has the Kehillah government but no Quarter -- building one with a scaffold title"
+			}
+			else = {
+				debug_log = "KEHILLAH_SEAT_CLAIM: after the transfer the claimant has neither the adventurer nor the Kehillah government -- building the Quarter with a scaffold title"
+			}
+			create_adventurer_title = {
+				name = kehillah_successor_scaffold_title_name
+				holder = scope:kehillah_claimant
+				government = kehillah_government
+				article = kehillah_successor_scaffold_title_article
+				save_scope_as = kehillah_claim_scaffold_title
+			}
+			if = {
+				limit = { exists = scope:kehillah_claim_scaffold_title }
+				set_primary_title_to = scope:kehillah_claim_seat
+				destroy_title = scope:kehillah_claim_scaffold_title
+				debug_log = "KEHILLAH_SEAT_CLAIM: made the scaffold, restored the seat as primary and destroyed the scaffold"
+			}
+			else = {
+				debug_log = "KEHILLAH_SEAT_CLAIM: FAIL create_adventurer_title returned no scaffold title"
+			}
+		}
+
+		if = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				domicile ?= { is_domicile_type = kehillah_quarter }
+			}
+			if = {
+				limit = { has_title = scope:kehillah_claim_old_camp }
+				destroy_title = scope:kehillah_claim_old_camp
+				debug_log = "KEHILLAH_SEAT_CLAIM: the claimant has a Quarter; destroyed his camp title"
+			}
+			# The seat keeps its own succession law across the handoff. This
+			# is the guard founding uses, for a seat that somehow has none.
+			if = {
+				limit = {
+					NOR = {
+						has_realm_law = kehillah_appointment_succession_law
+						has_realm_law = kehillah_exilarch_succession_law
+						has_realm_law = kehillah_priestly_succession_law
+						has_realm_law = kehillah_sanhedrin_succession_law
+					}
+				}
+				add_realm_law = kehillah_appointment_succession_law
+				debug_log = "KEHILLAH_SEAT_CLAIM: the seat had no community succession law after the handoff; gave it the appointment law"
+			}
+			# kehillah_on_title_gain ran while he was still in his camp, so
+			# its restore and charter calls were no-ops. Both are idempotent
+			# (kehillah_succession.0010 may run them again a day later).
+			scope:kehillah_claim_seat = { save_scope_as = kq_title }
+			kehillah_restore_quarter_effect = yes
+			kehillah_maintain_host_charter_effect = yes
+			if = {
+				limit = { primary_title ?= { this = scope:kehillah_claim_seat } }
+				debug_log = "KEHILLAH_SEAT_CLAIM: PASS Kehillah government, a Quarter, and the seat as primary title"
+			}
+			else = {
+				debug_log = "KEHILLAH_SEAT_CLAIM: FAIL the seat is not the primary title after the handoff"
+			}
+		}
+		else = {
+			debug_log = "KEHILLAH_SEAT_CLAIM: FAIL no Quarter after the scaffold; the camp title is KEPT so that the claimant stays in the game"
+		}
 	}
 	kehillah_update_leader_flavor_effect = yes
 	if = {
@@ -78,6 +183,6 @@ kehillah_press_community_claim_effect = {
 		scope:kehillah_claim_host = { kehillah_nagid_vacate_effect = yes }
 	}
 	kehillah_refresh_map_view_for_players_effect = yes
-	debug_log = "KEHILLAH_SEAT_CLAIM: claimant gained community; old camp removed"
+	debug_log = "KEHILLAH_SEAT_CLAIM: claimant gained community"
 	debug_log_scopes = yes
 }
