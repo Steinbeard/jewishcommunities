@@ -570,7 +570,7 @@ The numbers are the journal's. Fault 65 is mended (see The logs); the rest are o
 
 ### Corrections for the guide pages, from David, chapter 3
 
-Not yet applied. These are the player's notes, from play and not yet checked against the script:
+Applied on 26 December to `founding.html` and `holidays.html`, each checked against the script first. Where the script differs from the note, the guide follows the script: only a lifestyle focus reserved for adventurers ends at the founding; the founder's child may still stand as a candidate; a sermon on the peace of the city gives the lord's opinion and a better outlook on the Jews, and Stability comes from any sermon that does not fall flat only where the rite holds Covenant Community or Communal Identity; the lord's steward comes only when the congregation is moved. "The five best of the camp stand at the top of each list" was not found in the script and was left out; the campaign's own figures (the 40 gold from one contract and one request, the troop counts) were left out as well. The player's notes were:
 
 - `founding.html`: the founder needs 40 gold, ten Jewish followers, Learning 12 (or to be a rabbi), and a camp in a county that is at peace, has no community, has Prosperity 8 or more, and whose top lord lets Jews settle. For a player the rule "a community is near" in the tooltip does not apply. It works in Tiberias.
 - `founding.html`: all followers, all soldiers, prestige and piety come along. The tents, the provisions, the camp's law and officers, and the wanderer's lifestyle focus are lost. The council must be filled at once; the five best of the camp stand at the top of each list.
