@@ -33,15 +33,25 @@ kehillah_home_title_in_county_trigger = {
 }
 
 # Scope: a character. Is $TITLE$ already this character's home?
+# 2026-12-26: the comparison sits in a trigger_if. An option's trigger is
+# read every frame while its event is open, and without the guard a
+# traveller with no home logged three errors each time (15,000 lines in
+# one let's-play chapter, from "Make this community our home").
 kehillah_home_is_home_trigger = {
-	exists = var:kehillah_home_community
-	var:kehillah_home_community = $TITLE$
+	has_variable = kehillah_home_community
+	trigger_if = {
+		limit = { has_variable = kehillah_home_community }
+		var:kehillah_home_community = $TITLE$
+	}
 }
 
 # Scope: a member, also passed as $MEMBER$ (a saved scope). Is the home
 # still sound?
 kehillah_home_still_valid_trigger = {
 	kehillah_home_traveller_trigger = yes
-	exists = var:kehillah_home_community
-	var:kehillah_home_community = { kehillah_home_title_valid_for_trigger = { MEMBER = $MEMBER$ } }
+	has_variable = kehillah_home_community
+	trigger_if = {
+		limit = { has_variable = kehillah_home_community }
+		var:kehillah_home_community = { kehillah_home_title_valid_for_trigger = { MEMBER = $MEMBER$ } }
+	}
 }

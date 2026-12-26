@@ -188,7 +188,19 @@ kehillah_bc_fail_effect = {
 		set_variable = kehillah_bc_fallback
 		if = {
 			limit = { has_variable = kehillah_bc_taker }
-			var:kehillah_bc_taker = { kehillah_bc_clear_job_effect = yes }
+			var:kehillah_bc_taker = {
+				# 2026-12-26: say so. A lapsed job used to vanish from the
+				# taker's contracts without a word.
+				if = {
+					limit = { is_alive = yes is_ai = no }
+					send_interface_message = {
+						type = event_generic_bad
+						title = kehillah_bc_lapsed_message
+						desc = kehillah_bc_lapsed_message_desc
+					}
+				}
+				kehillah_bc_clear_job_effect = yes
+			}
 		}
 		var:kehillah_bc_contract ?= { invalidate_contract = yes }
 		remove_variable = kehillah_bc_contract
@@ -211,9 +223,17 @@ kehillah_bc_clear_job_effect = {
 }
 
 # Taker scope, after searching. Uses native travel, never a timed teleport.
+#
+# 2026-12-26: a taker who is already at the library's seat delivers whether
+# or not the engine counts him as travelling. An adventurer who took the job
+# with Travel to Accept stays "away from camp" on that travel plan until the
+# job ends, so `is_travelling = no` was never true for him: the books were
+# never handed over and the job ran out (played as David ben Hezekiah at
+# Malaga, 1066 to 1067). A new journey is still planned only for a taker who
+# is on none.
 kehillah_bc_travel_effect = {
 	if = {
-		limit = { kehillah_bc_job_current_trigger = yes is_travelling = no }
+		limit = { kehillah_bc_job_current_trigger = yes }
 		var:kehillah_bc_job_library = { save_scope_as = kehillah_bc_job_event_library }
 		save_scope_value_as = { name = kehillah_bc_job_event_serial value = var:kehillah_bc_job_serial }
 		clear_saved_scope = kehillah_bm_seat
@@ -227,7 +247,8 @@ kehillah_bc_travel_effect = {
 				limit = { location = scope:kehillah_bm_seat }
 				trigger_event = kehillah_book_contract.106
 			}
-			else = {
+			else_if = {
+				limit = { is_travelling = no }
 				start_travel_plan = {
 					destination = scope:kehillah_bm_seat
 					on_arrival_event = kehillah_book_contract.106
@@ -327,7 +348,9 @@ kehillah_bc_tick_effect = {
 			kehillah_bc_begin_delivery_effect = yes
 		}
 		else_if = {
-			limit = { var:kehillah_bc_phase = 2 var:kehillah_bc_taker ?= { has_variable = kehillah_bc_ready is_travelling = no } }
+			# 2026-12-26: no `is_travelling = no` here; kehillah_bc_travel_effect
+			# decides, and lets a taker who is already at the seat deliver.
+			limit = { var:kehillah_bc_phase = 2 var:kehillah_bc_taker ?= { has_variable = kehillah_bc_ready } }
 			var:kehillah_bc_taker = { kehillah_bc_travel_effect = yes }
 		}
 		else_if = {

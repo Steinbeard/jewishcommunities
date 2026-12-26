@@ -5,6 +5,12 @@
 # kehillah_visit_leader and kehillah_visit_title from kehillah_visit.0001.
 # Every effect creates a random household of a deliberate vocation, then
 # uses the ordinary household code to move that household into the camp.
+#
+# 2026-12-26: everything after create_character is guarded by the new
+# head's existence. The option's tooltip reads these effects every frame
+# without making the character, and each frame logged two errors from
+# kehillah_household_add_family_effect (13,000 lines in one let's-play
+# chapter).
 # =====================================================================
 
 kehillah_visit_finish_household_recruitment_effect = {
@@ -39,10 +45,14 @@ kehillah_visit_recruit_scholar_household_effect = {
 		stewardship = { 3 8 }
 		save_scope_as = kh_new_head
 	}
-	scope:kh_new_head = {
-		house = { set_variable = { name = kehillah_household_trade value = flag:scholar } }
+	# The head does not exist while the option's tooltip is drawn.
+	if = {
+		limit = { exists = scope:kh_new_head }
+		scope:kh_new_head = {
+			house = { set_variable = { name = kehillah_household_trade value = flag:scholar } }
+		}
+		kehillah_visit_finish_household_recruitment_effect = yes
 	}
-	kehillah_visit_finish_household_recruitment_effect = yes
 }
 
 # A commercial household: trader, bookkeeper, and fluent negotiator.
@@ -63,10 +73,14 @@ kehillah_visit_recruit_merchant_household_effect = {
 		learning = { 3 8 }
 		save_scope_as = kh_new_head
 	}
-	scope:kh_new_head = {
-		house = { set_variable = { name = kehillah_household_trade value = flag:merchant } }
+	# The head does not exist while the option's tooltip is drawn.
+	if = {
+		limit = { exists = scope:kh_new_head }
+		scope:kh_new_head = {
+			house = { set_variable = { name = kehillah_household_trade value = flag:merchant } }
+		}
+		kehillah_visit_finish_household_recruitment_effect = yes
 	}
-	kehillah_visit_finish_household_recruitment_effect = yes
 }
 
 # A road-wise household: a defender who knows caravans, routes, and danger.
@@ -87,8 +101,12 @@ kehillah_visit_recruit_guard_household_effect = {
 		diplomacy = { 3 8 }
 		save_scope_as = kh_new_head
 	}
-	scope:kh_new_head = {
-		house = { set_variable = { name = kehillah_household_trade value = flag:advocate } }
+	# The head does not exist while the option's tooltip is drawn.
+	if = {
+		limit = { exists = scope:kh_new_head }
+		scope:kh_new_head = {
+			house = { set_variable = { name = kehillah_household_trade value = flag:advocate } }
+		}
+		kehillah_visit_finish_household_recruitment_effect = yes
 	}
-	kehillah_visit_finish_household_recruitment_effect = yes
 }
