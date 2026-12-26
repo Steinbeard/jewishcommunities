@@ -106,3 +106,43 @@ Open, for Daniel or a later session:
 ### Corrections for the guide pages, chapter 2
 
 Checked against the script and applied to `crises.html` on 25 December: the attack arrives as a war; Contribute Gold is paid from the Treasury at a rising price, 25 times at most; each second-race task shows its odds before you commit; once the host stands at the Quarter every four days add to Quarter struck, slower behind a wall, a fortified Quarter or a refuge; preparations can lower how grave the attack is; the ruler's judgment and the appeal after a struck Quarter; the track is named Endured; the forced converts; rebuilding at the ordinary price.
+
+## The host: Emir Badis of Granada
+
+Wiki page: `docs/wiki/pages/play-host.html`.
+
+Daniel asked what play looks like for a non-Jewish ruler of Jewish communities. Badis was chosen because he pairs with the two Granada stories: the same autumn from the palace. He was played as a ruler who keeps his vizier and his Jews because they are useful to him; the harsher tools were opened and not used.
+
+- **Played:** 15 September 1066 to 8 January 1070, in 35 minutes of real time, on commit `fead5a62`. Saves `host-1066-start`, `host-1066-the-host-rises`, `host-1067-the-quarter-held`, `host-1070-still-emir`. 33 pictures kept, 30 used.
+- **Outcome:** the poem reached him as a notice only. In November he used his one charter change to pledge protection. On 13 December the host declared war on the community and his men were put into the defense. He asked the community for gold, took 125 without interest and owed a favor. On 18 February 1067 his soldiers beat the host and the Quarter held. He reaffirmed protection and gave relief. All three communities were Calm by March 1069, when he repaid the loan.
+- **Systems seen working from start to end without the console:** the Jewish Communities overview; the ruler's charter report; a charter change (Host Protection Pledged) and the preview of a heavier jizya; the Status of the Jews on the Laws tab; Service at Court; the mod's entries in the menu on a community leader; Invite Jewish Settlers (sent); the crisis window as Sovereign; the mob's war with the lord's men; Ask the Community for Help (gold) and The Loan Arrives with its four terms; Order after the Unrest; The Agitator's Fate; Repay Loan; the Status of the Jews map mode; the Jewish Quarter as a district in the holding window; the community's card in the county window.
+- **Not seen:** a physician or a teacher (neither request could be made), settlers arriving, a new Nagid, an heir inheriting the charter.
+- **Nothing stopped play.**
+
+### Faults found as the host
+
+All open, for Daniel or a later session:
+
+- **A crisis can pass a ruler by.** No event and no alert when a crisis starts in his own capital, only a notice line, and the game does not pause. The crisis window lists no action for him.
+- **A player ruler is put into the war without being asked.** `kehillah_mob_lord_raises_men_effect` adds him as a defender and raises his men as it would for a computer ruler. The event in which a player lord answers a plea himself (`kehillah_crisis_race.0210`) never came.
+- **The prisoner vanishes.** Abu Ishaq was captured on 18 February, shown behind bars in the peace window, and removed by script on 24 February ("vanished without a trace", at the end of the host's disband effect in `kehillah_mob_effects.txt`). The Agitator's Fate then says he is out of reach and has one option; the arrest, censure and ignore choices can never appear for a ruler who caught the man.
+- **The jizya is invisible to the ruler who receives it:** no line in the income tooltip and no notice (`kehillah_tribute_effects.txt` pays it as a lump each quarter).
+- **Nothing for three years.** After the judgment the mod put no event, letter or request before the ruler until play ended.
+- **Realm News never says how the attack ended.** The last line stays "A preacher raised a mob against the Jews".
+- **The overview does not show a charter change at once.** Three days after Host Protection Pledged it still said Licensed Communal Watch. The cache it reads is rewritten only in the quarterly pulse (`kehillah_refresh_charter_state_cache_effect`), and the crisis scripts read the same cache, so a pledge made in a crisis may not count until the next quarter.
+- **Charter rows in the overview have wrong tooltips.** Each row's tooltip describes the lowest level of the term, not the actual one (the row says Licensed Communal Watch, the tooltip Unarmed Community). The jizya row is right.
+- **"The office of  is abolished"** in Abolish the Head of the Jews: a blank where the office's name belongs. `error.log` had 574 copies of the text error for `kehillah_abolish_nagid_office_effect_tt` in one day.
+- **"you" in the overview:** "you / Hears 3 communities", "you follows Sunni", "you's outlook on the Jews".
+- **Invite Jewish Settlers.** A ticked requirement says "Your invitation to Jewish settlers is still open" before any was sent. After sending, nothing says which county was named or that the call is still out. No settlers came in more than three years.
+- **Opinion does not follow deeds.** The leader's opinion did not move for the pledge, the soldiers, the relief or the rescue (-22 before, -21 after), though Defend the Community gives +40 for joining the same war. Granting a better charter term brings no opinion, though a worse one costs 30.
+- **Order after the Unrest:** two of the three answers show "No immediate effects", and the first shows only the gold, not the protection it gives.
+- **The Loan Arrives:** "at the usual interest" does not say how much, nor when either loan is due.
+- **The war reads as a draw.** "White Peace ... ended inconclusively. The host moves on", with the host destroyed and its leader in chains. The notice says the host "has broken on their barricades"; it broke on the emir's soldiers.
+- **The charter's promise of protection counts the same** against Danger at Licensed Communal Watch and at Host Protection Pledged (`kehillah_danger_charter_value` only asks whether it is above 0).
+- **Ask the Community for Help, greyed:** "You need something they could give" does not say what is lacking. The three separate reasons appear only in the window, which cannot be opened while all three fail.
+- **Small things.** The report of 18 September says the law is Tolerated; from about 20 September it is Favored. Two kinds of vizier: the Nagid's office, and the base game's Appoint Vizier on the same menu. Release Tributary is offered on a community leader with no word of what it would do. The Waived box for the jizya is shown and does not answer a click.
+
+### Corrections for the guide pages, from the host
+
+Checked against the script or the game's own screens and applied to `hosts.html` and `crises.html` on 25 December: one charter change for each leader; lowering the law needs the powerful vassals; a physician needs a disease and a teacher a child of the ruler's own; the offices beside the council and the actions on the head of the Jews; the district, the county card, the map mode and Repay Loan; what a ruler sees of a crisis; the Granada crisis also starts when the player is its emir.
+
