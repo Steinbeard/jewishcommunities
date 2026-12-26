@@ -29,6 +29,43 @@ kehillah_chavruta_partner_death = {
 			}
 			kehillah_chavruta_forget_dead_effect = yes
 		}
+		# 2026-12-25 (let's play, Rashi): his seat in a player's course is
+		# emptied now, not at the month's check. Until then the scheme window
+		# showed the dead partner as seated.
+		every_player = {
+			limit = { any_scheme = { type = kehillah_study_torah } }
+			every_scheme = {
+				type = kehillah_study_torah
+				clear_saved_scope = kehillah_chavruta_dead_slot
+				clear_saved_scope = kehillah_chavruta_dead_teacher_slot
+				random_scheme_agent_slot = {
+					limit = {
+						is_agent_slot_type = kehillah_agent_chavruta
+						is_filled = yes
+						slot_character = { this = scope:kehillah_chavruta_dead }
+					}
+					save_scope_as = kehillah_chavruta_dead_slot
+				}
+				if = {
+					limit = { exists = scope:kehillah_chavruta_dead_slot }
+					remove_agent_slot = scope:kehillah_chavruta_dead_slot
+					add_agent_slot = kehillah_agent_chavruta
+				}
+				random_scheme_agent_slot = {
+					limit = {
+						is_agent_slot_type = kehillah_agent_teacher
+						is_filled = yes
+						slot_character = { this = scope:kehillah_chavruta_dead }
+					}
+					save_scope_as = kehillah_chavruta_dead_teacher_slot
+				}
+				if = {
+					limit = { exists = scope:kehillah_chavruta_dead_teacher_slot }
+					remove_agent_slot = scope:kehillah_chavruta_dead_teacher_slot
+					add_agent_slot = kehillah_agent_teacher
+				}
+			}
+		}
 		# 2026-12-19 (pass 14): the Learning window shows the character in
 		# the player's kehillah_learning_view and reads his mastery every
 		# frame (gui/kehillah_spark_cards.gui). Left on someone who has died
