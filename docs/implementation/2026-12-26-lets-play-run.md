@@ -146,3 +146,50 @@ All open, for Daniel or a later session:
 
 Checked against the script or the game's own screens and applied to `hosts.html` and `crises.html` on 25 December: one charter change for each leader; lowering the law needs the powerful vassals; a physician needs a disease and a teacher a child of the ruler's own; the offices beside the council and the actions on the head of the Jews; the district, the county card, the map mode and Repay Loan; what a ruler sees of a crisis; the Granada crisis also starts when the player is its emir.
 
+## Rashi at Troyes, chapter 1: the young scholar
+
+Wiki page: `docs/wiki/pages/play-rashi.html`.
+
+Daniel's story: "Rashi overseeing the Bet Din in Troyes, studying all of the Talmud and Tanakh and writing commentaries on both and circulating them." This chapter covers the first seven years.
+
+- **Played:** 15 September 1066 to 25 December 1073, in about 95 minutes of real time, on commit `7b5a2709`. Saves `rashi-1066-start`, `rashi-1068-writing`, `rashi-1069-first-book`, `rashi-1071-second-court`, `rashi-1073-second-book`, `rashi-1074-yeshiva`. 45 pictures kept, 40 used.
+- **Outcome:** he married Dina, took the Scholars style, read all six volumes of the Talmud, reached the third of five steps in Iyyun on Nashim and Nezikin and in Peshat and Midrash on the Torah, and wrote two books: Leket Shlomo on Nashim (1069, Celebrated by 1073) and Imrei Shlomo on Nezikin (1073, quality 90). The Bet Din sat in 1066 and 1071 and became Revered; in 1071 he cited his own book. He studied most of 1072 in Worms. The yeshiva of Troyes opened on 1 June 1073 and Greatness reached Far-Famed.
+- **Systems seen working from start to end without the console:** the library, the Learning window and the Ledger with Future Works; Learn Torah with the choice of reading; the study scheme with a chavruta; course events, successes and failures; Seek New Books with a dealer and a haggle; a scribe's copy; two sittings of the Bet Din with a guest judge and citations; inspirations; Write a Sefer with its events, title and result; Seek an Approbation (a refusal seen); Donate a copy (opened, not sent); a Yeshiva Visit to study a book; the Beit Midrash's levels and the founding of a yeshiva; Judge a Book; a book lent to another community.
+- **Not seen:** a teacher seated in a course; a copy given away; the commentary on the Torah.
+- **Nothing stopped play.**
+
+### Faults found as Rashi, chapter 1
+
+Fixed on 25 December (commit `7d5cd6ca`, xTiger clean, not yet seen in a game):
+
+| Fault | Fix |
+|---|---|
+| The tooltip of "Mend our worn copies" (`kehillah_sofer_commission.2`) logged 73,000 lines in one game: the mending passes read `kehillah_mend_budget`, which a tooltip never sets. With the next flood it brought `error.log` to its limit of 100,000 entries in spring 1071, and nothing after that was recorded | The passes run only once the budget is set (`kehillah_sf_repair_effect`) |
+| A study partner who died sat on in his seat until the scheme's monthly check, and the scheme window read his mastery every frame: 21,000 lines in three seconds. The chance fell and the window said the seat was filled | His seat is emptied in `on_death`; a dead partner's aptitude is not read (`kehillah_agent_chavruta_aptitude_value`, `kehillah_study_chavrusa_bonus_value`) |
+| The toast for a refused approbation showed the word DESCRIPTION (the cherem toast had the same gap) | Each has a line of text |
+| "Spend [blank] gold" on a visit's copying option | The tooltip reads the price through the player, not ROOT |
+
+Open, for Daniel or a later session:
+
+- **No teacher on a visit.** The visit to Worms was offered because Rav Isaac knows Nezikin more deeply. In Worms, with him in the events, the Teacher place in the study window was empty ("No valid Characters found") and the chance was the same as at home. `kehillah_learn_torah_journey.0032` should seat him and its notice never came. The log was already dead, so the cause is not known; chapter 2 was asked to watch for it with a living log. In eight years no teacher could be chosen at all.
+- **A book on loan counts as lost.** After Kodashim was lent to Paris the alert said it was missing and told him to buy one, and it weighs on Greatness. The letter says "We have no scribe of our own" although Troyes has a sofer.
+- **"Read the Tanakh twice through" is ticked** on Future Works although the Prophets and Writings were never read in this game.
+- **Donate a copy gives away the only copy,** the community that gets it cannot be chosen, and the piety is 100 in the tooltip and 110 in the event.
+- **"Halakhot of the Rif, ."** in the news of a new book: a catalog work has no kind to name, so the sentence ends in a comma and a full stop (`kehillah_ledger_news.0001.desc`).
+- **An option does nothing:** "Susskind can be our Keeper of Books" in A Place in the Quarter cannot be chosen, is not greyed and has no tooltip.
+- **Jewish women wear crosses** (three seen, one a large white cross on a headcloth), and the Book Room's icon is a book with a cross.
+- **"Reverend father"** is how two base-game events address the rabbi.
+- **A ruling changes its name:** the tooltip for citing Leket Shlomo says "A Conciliatory ruling", the verdict says "innovative".
+- **The yeshiva's condition "mastered every order"** stayed red after all six volumes had been read, and went away with the other condition at 65 in Talmudics.
+- **The decisions list shifts.** When the community has too many families, two rows appear at the top and every row slides down by two; a click meant for Learn Torah landed on Step Down and Take to the Road.
+- **Seek an Approbation** reads as if a book travels, but the answer comes at once and only as a toast.
+- **Notices without the matter:** "A New Work Is Discussed" does not say which work; the Yeshiva Visit ends with a reward banner that says "None".
+- **Names:** the first page of the Prophets gives its author as "Joshua ben Nun ben Nun".
+- **Log:** 240 lines "character_var_equal ... inside an any trigger" from `kehillah_study_torah_has_accessible_library_trigger`; "Object of type 'character' is not valid for 'KehillahFutureTitle_work_...'" seven times each for several works.
+- **Words:** "Parshanut experience 65" and elsewhere "aptitude"; "Chavrusa" once, "Chavruta" everywhere else; "Let the shelf choose" on the Learn Torah button is unclear; "Defend the passage with what I know" gives neither chance nor amount.
+- **Small things.** Learn Torah asks for a click on the library first though there is only one; the chance in its list leaves out the chavruta; the Dayyan's council window offers the base game's "Grow Settlements in County"; some women's portraits are black for a second when an event opens.
+
+### Corrections for the guide pages, from Rashi
+
+Applied on 25 December to `scholarship.html`, `writing.html`, `library.html` and `bet-din.html`: the chance in the Learn Torah list is without the study partner; a second attempt starts higher; a visit can be offered after a course, and its courses are shorter; an approbation is answered at once and can be refused; giving away an only copy removes the work; another community can ask to borrow a book; a guest judge can take seven weeks to arrive.
+
