@@ -444,7 +444,17 @@ The two generators were run in a scratch copy of HEAD first. Unchanged, they giv
 
 ### Corrections for the guide pages, from Rashi, chapter 3
 
-Not yet applied. Check each against the script first.
+Applied on 26 December, each checked against the script first (`writing.html`, `library.html`, `contracts.html`, `crises.html`, `succession.html`, `rites.html`, `hosts.html`, `interface.html`). Where the script said something else than the note, the guide follows the script:
+
+- A commentary on the Prophets or the Writings asks for Learned in one way of reading when the rite esteems no such book yet; Targum Jonathan and Sefer ha-Shorashim are demands of the famous historical work, not of a better tier.
+- The last condition for Authoritative goes by the book's field: cited in rulings for law and Talmud, preached from for a commentary on Scripture, minds changed for a book of thought.
+- A call for help waits up to a year, and goes sooner when others meet the need or the captive dies.
+- "The second help only wins friendship" has no rule behind it: help counts only while the agitation lasts.
+- "Our Own Way" goes to the most learned defender of the book, who need not be its author.
+- The office of head of the Jews ends, and every charter is rewritten, when the realm's law falls to Restricted.
+- Figures of this one campaign (350 prestige, 3 of 100, a danger of 1%) were left out of the guide.
+
+The notes as the player made them:
 
 - "Talmudics 1 of 2" could hide an idea in the second place (fault 83, mended). The journal says that both places must be free before a success in Iyyun can bring the idea for the whole Talmud. By the script one free place is enough: the idea goes into the first place if it is free and otherwise into the second (`kehillah_writing_spark_generated_effects.txt`, the store rule after `kehillah_spark_measure_effect`). The play page says so.
 - The idea for the whole Talmud is a chance of 40% at a success in Iyyun on the Talmud, once three orders are at Learned. Each order gives at most as many tries as it has steps, so the chances run out.
