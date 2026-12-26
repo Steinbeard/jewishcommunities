@@ -374,7 +374,7 @@ def read(p):
     b = p.read_bytes(); t = b.decode("utf-8-sig"); return t.replace("\r\n", "\n"), b.startswith(b"\xef\xbb\xbf"), "\r\n" in t
 def write(p, t, bom=True, crlf=False):
     b = (b"\xef\xbb\xbf" if bom else b"") + (t.replace("\n", "\r\n") if crlf else t).encode()
-    if not p.exists() or p.read_bytes() != b:
+    if not p.exists() or p.read_bytes().replace(b"\r\n", b"\n") != b.replace(b"\r\n", b"\n"):  # Git may have changed the line endings
         CHANGED.append(p.relative_to(ROOT).as_posix()); print("would change" if CHECK else "wrote", CHANGED[-1])
         if not CHECK: p.write_bytes(b)
 def kind(rel): return "value" if "script_values/" in rel else "trigger" if "scripted_triggers/" in rel else "cloc" if "customizable" in rel else "effect"
