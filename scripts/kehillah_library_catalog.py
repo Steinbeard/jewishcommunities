@@ -389,9 +389,11 @@ def write_commentary_uses(works):
     for i, (size, written, key, targets) in enumerate(sorted(rows, key=lambda r: (-r[0], r[1], r[2]))):
         if written:
             # 2026-12-26: asked through kehillah_same_work_trigger. $BASE$ may be a book written in play, and a
-            # flag set against a title writes an error (879 lines in seventeen years of Rashi's campaign).
+            # flag set against a title writes an error (879 lines in seventeen years of Rashi's campaign). The same
+            # for a book written on another book written in play, when it is asked whether it is on the whole Talmud.
             on = (f"global_var:kehillah_wk_{key}_size ?= {size} OR = {{ kehillah_same_work_trigger = {{ A = global_var:kehillah_wk_{key}_on B = $BASE$ }} "
-                  f"AND = {{ global_var:kehillah_wk_{key}_on ?= flag:talmud_whole local_var:kehillah_base_is_bavli ?= 1 }} }}")
+                  f"AND = {{ local_var:kehillah_base_is_bavli ?= 1 NOT = {{ kehillah_is_book_trigger = {{ BOOK = global_var:kehillah_wk_{key}_on }} }} "
+                  f"global_var:kehillah_wk_{key}_on ?= flag:talmud_whole }} }}")
         else:
             on = " ".join(f"$BASE$ ?= flag:{t}" for t in targets)
             on = on if len(targets) == 1 else f"OR = {{ {on} }}"

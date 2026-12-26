@@ -774,7 +774,7 @@ def effects() -> str:
     out += chain([(is_in("form", f), [loc_in("genre", f"flag:{FORMS[f][1]}"),
                                       when(f"kehillah_spark_can_hold_{f}_trigger = yes", loc_in("disc", f"flag:{FORM_DISC[f]}"))]) for f in FORMS])
     same = " ".join(f"AND = {{ has_variable = kehillah_spark_{s}_niche var:kehillah_spark_{s}_niche = local_var:kehillah_in_niche "
-                    f"OR = {{ NOT = {{ {is_in('niche', 'super')} }} var:kehillah_spark_{s}_work = local_var:kehillah_in_work }} }}" for s in SLOTS)
+                    f"OR = {{ NOT = {{ {is_in('niche', 'super')} }} kehillah_same_work_trigger = {{ A = var:kehillah_spark_{s}_work B = local_var:kehillah_in_work }} }} }}" for s in SLOTS)
     out += ["\tif = {", "\t\tlimit = {", "\t\t\tis_adult = yes", "\t\t\tkehillah_sefer_can_write_trigger = yes",
             f"\t\t\tNOT = {{ {is_in('disc', 'none')} }}", f"\t\t\tNOT = {{ {is_in('niche', 'none')} }}", f"\t\t\tNOR = {{ {same} }}", "\t\t}",
             "\t\t# What it would be about. With nothing left to write of, no idea comes.",
