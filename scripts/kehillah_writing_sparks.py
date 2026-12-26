@@ -1172,7 +1172,8 @@ def sgui() -> str:
                 "\t\tcustom_tooltip = { text = kehillah_writing_no_active_project_tt NOT = { kehillah_writing_busy_trigger = yes } }",
                 "\t\tpiety >= kehillah_rabbi_book_piety_cost", "\t}", "\teffect = { trigger_event = kehillah_spark.0001 }", "}",
                 f"kehillah_spark_discard_{s} = {{", "\tscope = character", f"\tis_shown = {{ has_variable = kehillah_spark_{s}_niche }}",
-                f"\tis_valid = {{ NOT = {{ var:kehillah_writing_slot ?= flag:{s} }} }}", "\teffect = {",
+                # 2026-12-26: one at a time. Both crosses wrote to kehillah_spark_discarding, so two pressed in a row emptied the same card twice.
+                f"\tis_valid = {{ NOT = {{ var:kehillah_writing_slot ?= flag:{s} }} NOT = {{ has_variable = kehillah_spark_discarding }} }}", "\teffect = {",
                 f"\t\tset_variable = {{ name = kehillah_spark_discarding value = flag:{s} }}",
                 f"\t\tset_variable = {{ name = kehillah_spark_discarding_niche value = var:kehillah_spark_{s}_niche }}",
                 *(f"\t\tif = {{ limit = {{ has_variable = kehillah_spark_{s}_{k} }} set_variable = {{ name = kehillah_spark_discarding_{k} value = var:kehillah_spark_{s}_{k} }} }}" for k in WHAT),
@@ -1383,6 +1384,9 @@ def gui() -> str:
         return f"{VIEW}.MakeScope.Var( 'kehillah_spark_{d}_{n}_niche' ).IsSet"
 
     # A discipline with nothing in it shows one open place, not two: its second waits for the first.
+    # 2026-12-26: but a second place that holds an idea is always shown. With the first set aside and the
+    # second filled, the idea in the second could not be seen, written or set aside, and it kept the next
+    # idea out (Rashi's campaign, faults 75 and 83).
     sections = "\n".join(f"""			vbox = {{
 				spacing = 4
 				ignoreinvisible = yes
@@ -1398,7 +1402,7 @@ def gui() -> str:
 					datamodel = "[{VIEW}.MakeScope.GetList( 'kehillah_spark_slots_{d}' )]"
 					item = {{
 						kehillah_spark_card = {{
-							blockoverride "place_shown" {{ visible = "[Or( {has(d, 1)}, EqualTo_string( Scope.GetFlagName, '{d}_1' ) )]" }}
+							blockoverride "place_shown" {{ visible = "[Or( Or( {has(d, 1)}, EqualTo_string( Scope.GetFlagName, '{d}_1' ) ), {has(d, 2)} )]" }}
 							blockoverride "stage_tint" {{ color = {{ {c} 1 }} }}
 						}}
 					}}

@@ -43,8 +43,19 @@ kehillah_study_guidance_visit_available_trigger = {
 	kehillah_journey_can_plan_trigger = yes
 	is_travelling = no
 	NOT = { exists = involved_activity }
-	scope:kehillah_guidance_destination ?= { kehillah_study_guidance_destination_trigger = yes }
-	scope:kehillah_guidance_teacher ?= { kehillah_study_teacher_eligible_trigger = yes }
+	# 2026-12-26: asked only when both were chosen. This sits in an option's trigger, which the game also
+	# reads line by line for a description, on every frame while "What Shall I Study Next?" is open. With
+	# no destination and no teacher saved, each reading wrote some 160 errors (the teacher test walks every
+	# library): 52,000 of the 59,000 entries in error.log in seventeen years of Rashi's campaign.
+	trigger_if = {
+		limit = {
+			exists = scope:kehillah_guidance_destination
+			exists = scope:kehillah_guidance_teacher
+		}
+		scope:kehillah_guidance_destination = { kehillah_study_guidance_destination_trigger = yes }
+		scope:kehillah_guidance_teacher = { kehillah_study_teacher_eligible_trigger = yes }
+	}
+	trigger_else = { always = no }
 }
 
 kehillah_study_guidance_request_available_trigger = {
