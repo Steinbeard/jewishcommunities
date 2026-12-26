@@ -77,9 +77,19 @@ Chapter 1 never reached an attack, so the same start was played again in a new g
 
 ### Faults found in chapter 2
 
-- **The emir refuses in silence.** When an AI overlord refuses the petition for the converts (`kehillah_anusim.0001`), the refusal showed only in the option's tooltip. The player learned the answer by opening his wife's window.
+Fixed on 25 December (the commit "Four faults from the second Granada game, fixed"; xTiger reported nothing new; not yet seen in a game):
+
+| Fault | Fix |
+|---|---|
+| The emir refuses in silence. When an AI overlord refused the petition for the converts (`kehillah_anusim.0001`), the refusal showed only in the option's tooltip. The player learned the answer by opening his wife's window. | The refusal now sends a toast, "The petition is refused", with the overlord's picture. |
+| "A Year Since the Attack" had every community recite Av ha-Rachamim, an Ashkenazi prayer that dates from after 1096. | "Afterwards they say the prayer for those who gave their lives for the Name." |
+| "has passed through Kehillah of Granada" in "After the Attack on the Quarter". | "through the Kehillah of ...". |
+| The task "Speak for the Forced Converts" spoke of "Those baptized under coercion" under a Muslim ruler. | "Those forced to convert may wish to return." |
+
+Open, for Daniel or a later session:
+
 - **"No lord sent anyone."** "In the Attack's Wake" said so although the emir had sent his men. The success of `kehillah_crisis_race.0200` ("Throw myself on his mercy") and option a of `.0210` add Quarter held points but never write `kehillah_mob_men_by` or the ledger entry `kehillah_crisis_sl_men`, so the chronicle falls to `kehillah_chronicle_no_armed`. Setting `kehillah_mob_men_by` there would also change the race's sums, so this is left for a decision.
-- **Christian wording under a Muslim host.** The task "Speak for the Forced Converts" spoke of "Those baptized under coercion" and shows a Christian council as its picture, with an empty Effects box. "A Year Since the Attack" had Granada recite Av ha-Rachamim, an Ashkenazi prayer that dates from after 1096. Community Safety lists "The church" and "friars in the synagogue". Several aftermath events (The Burial, The Survivors, A Year Since the Attack, The Converts Wish to Return) stand in what looks like a church, and The Scrolls and At the Gate of the Quarter stand in the emir's throne room.
+- **Christian wording and pictures under a Muslim host.** The task "Speak for the Forced Converts" shows a Christian council as its picture, with an empty Effects box. Community Safety lists "The church" and "friars in the synagogue". Several aftermath events (The Burial, The Survivors, A Year Since the Attack, The Converts Wish to Return) stand in what looks like a church, and The Scrolls and At the Gate of the Quarter stand in the emir's throne room.
 - **Recovery asks almost nothing.** It began at 74 to 0 for Endured on its third day, and two tasks ended it. Stability stayed Settled all through, and the council's tooltip still said "The Council serves us well" with the Shtadlan just killed.
 - **No damage to see.** The synagogue burned in The Scrolls, but the Quarter's list and picture show it whole, and the picture shows no damage to the two wrecked buildings. "A Letter in the Scroll" later unrolled "the older scroll" although the scrolls had been left to the fire.
 - **"Still Not Rebuilt" while rebuilding.** It appeared ten days after work on the Council Hall began. "Rebuilding" said "nothing has been done" with the hall already queued, and its answer "The community's own buildings first" builds nothing.
@@ -91,7 +101,7 @@ Chapter 1 never reached an attack, so the same start was played again in a new g
 - **Newcomers with a past.** "Honors for Sale" says the elders "once chose him to read Jonah" of a man who had arrived two months earlier. "A New Householder" says a man "settled among us this year" the day after he came, and that his calling is study when he runs the market.
 - **Unequal answers.** In The Burial, saying Kaddish gives what writing the names gives, and Stability as well. In A Year Since the Attack the lament and the yearly fast differ the same way.
 - **Answers that cannot be chosen** look like the others and do nothing when clicked. Their tooltip states the missing condition in red as if it were true ("The Treasury holds enough for it").
-- **Small things.** "An Account of What Befell Us" says "We buried Elyasaf ibn Naghrilla. Among the dead was my brother, Elyasaf." A double space before "No gate was opened to them". "has passed through Kehillah of Granada" without "the". A pilgrim writing from Jerusalem is still labelled with her old office in Seville. Odds that add up to 99. `error.log` fills with "Object of type 'character' is not valid for 'KehillahFutureTitle_work_...'", and names a missing texture `gfx/interface/icons/situation_types/.dds`.
+- **Small things.** "An Account of What Befell Us" says "We buried Elyasaf ibn Naghrilla. Among the dead was my brother, Elyasaf." A double space before "No gate was opened to them". A pilgrim writing from Jerusalem is still labelled with her old office in Seville. Odds that add up to 99. `error.log` fills with "Object of type 'character' is not valid for 'KehillahFutureTitle_work_...'", and names a missing texture `gfx/interface/icons/situation_types/.dds`.
 
 ### Corrections for the guide pages, chapter 2
 
