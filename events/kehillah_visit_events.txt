@@ -58,15 +58,38 @@ kehillah_visit.0001 = {
 	}
 
 	# A guest's welcome: fellowship, Piety, and the leader's regard.
+	# 2026-12-26: once a year at each community. Played, a traveller could
+	# visit the same community again at once and take the Piety every time.
 	option = {
 		name = kehillah_visit.0001.a
-		add_piety = minor_piety_gain
-		scope:kehillah_visit_leader = {
-			add_opinion = {
-				target = root
-				modifier = respect_opinion
-				opinion = kehillah_visit_welcome_opinion_value
+		if = {
+			limit = {
+				exists = scope:kehillah_visit_leader.primary_title
+				NOT = {
+					is_target_in_variable_list = {
+						name = kehillah_visit_welcomed_at
+						target = scope:kehillah_visit_leader.primary_title
+					}
+				}
 			}
+			add_piety = minor_piety_gain
+			scope:kehillah_visit_leader = {
+				add_opinion = {
+					target = root
+					modifier = respect_opinion
+					opinion = kehillah_visit_welcome_opinion_value
+				}
+			}
+			hidden_effect = {
+				add_to_variable_list = {
+					name = kehillah_visit_welcomed_at
+					target = scope:kehillah_visit_leader.primary_title
+					years = 1
+				}
+			}
+		}
+		else = {
+			custom_tooltip = kehillah_visit.0001.a.again_tt
 		}
 	}
 
