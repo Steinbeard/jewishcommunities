@@ -246,20 +246,20 @@ All open.
 
 ### Corrections for the guide pages, from Rashi, chapter 2
 
-Not yet applied.
+Applied on 26 December 2026, each checked against the script first, except the two marked as left out below.
 
 - The post of Rosh Yeshiva fills by itself when "Let residents fill vacant posts" is ticked.
-- The sofer cannot copy a book we already hold. "Seek a copy" on a book's Ledger card (with the Scholarly Circles perk) costs 30 and takes about two years.
+- The sofer cannot copy a book we already hold. "Seek a copy" on a book's Ledger card (with the Scholarly Circles perk) costs 30 and takes about two years. [Applied with the script's figures: that is only the search beyond the communities you know; buying takes one month at the same price, and the two ways of copying cost less and take nine to eighteen months. The prices scale, so the page gives 30 and 10 only as an example.]
 - After Donate a copy, "Seek a copy" on the card gets one back: buy it (30, one month), or borrow it and let our own scribe copy it (10, about eighteen months).
 - Other rabbis also ask you for approbations. Your own Seek an Approbation always sends your latest book, so it pays to keep it for the best one.
 - An approbation costs 75 prestige and gives that rabbi a favour on you. It lifted a new book from Obscure to Popular in under three months; a year later it was Celebrated.
 - A son-in-law who studies, holds an office and is ordained can pass everyone else in the community's list without any help from the leader.
 - Reading the last of Torah, Prophets and Writings brings a siyum with 5 Parshanut experience.
 - Your own book can be cited by another judge at your own Bet Din, against you.
-- "Another Has Written It" tells you when a rival finishes a book you hold notes for.
-- A failed sermon costs stress, and stress can end in a mental break.
+- "Another Has Written It" tells you when a rival finishes a book you hold notes for. [Left out: `writing.html` already says it.]
+- A failed sermon costs stress, and stress can end in a mental break. [Left out: `holidays.html` already says that a flat sermon costs stress, there is no `sermons.html`, and the mental break is the base game's own rule.]
 - There are two places for inspirations in each field. Clear one before you take the steps that the great book needs, or its inspiration cannot come.
-- The great Talmud commentary: say plainly that twelve steps of Iyyun are not enough. It also needs an inspiration, which can come only at a further step, so do not finish all six orders before you clear a place. Every she'elah answered may put a responsa idea into that place.
+- The great Talmud commentary: say plainly that twelve steps of Iyyun are not enough. It also needs an inspiration, which can come only at a further step, so do not finish all six orders before you clear a place. Every she'elah answered may put a responsa idea into that place. [Applied with the script's rule: the inspiration has a 40% chance at each further step of Iyyun on an order of the Bavli, but only once three orders are at Learned, the third depth. It can come before the twelve steps are done. Only one responsa idea is held at a time.]
 - "Study Books" with a teacher who has gone deeper than you: 76% against 53% at home, and three months against seven. The offer comes from "What shall I study next?".
 - A caravan master from the community is worth the small fee even when the purse is empty; the fee can go into debt.
 - "Cases wait unheard" is a main reason for falling Stability. Hold the Bet Din every second or third year; a scholar who writes for ten years without a sitting loses families. One strong sitting took the pressure from 100% to 33%.
