@@ -17,6 +17,34 @@ kehillah_press_community_claim_effect = {
 	scope:kehillah_claim_seat.title_capital_county.holder.top_liege = {
 		save_scope_as = kehillah_claim_host
 	}
+	# 2026-12-26: THE COMMUNITY STAYS WITH THE SEAT. Played on 1.21, the
+	# claimant got the title and the buildings and nothing else: the old
+	# leader walked out with every resident (22 vacant posts, two families
+	# left) and the chest was empty. The buildings already stay with the
+	# congregation (kehillah_restore_quarter_effect); the people and the
+	# public money do now as well. Both must be noted BEFORE the title
+	# change: afterwards the old leader has no court, and the chest has
+	# become gold. In play it became the CLAIMANT's gold (96 in the chest,
+	# 96 more in David's purse, the old leader's purse unchanged), so both
+	# purses are measured here and again afterwards.
+	# The old leader's wife and close family go with him.
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_claim_claimant_gold_before value = gold }
+		scope:kehillah_claim_caretaker = {
+			save_scope_value_as = { name = kehillah_claim_caretaker_gold_before value = gold }
+			if = {
+				limit = { has_treasury = yes treasury > 0 }
+				save_scope_value_as = { name = kehillah_claim_chest value = treasury }
+			}
+			every_courtier = {
+				limit = {
+					NOT = { is_close_family_of = scope:kehillah_claim_caretaker }
+					NOT = { is_spouse_of = scope:kehillah_claim_caretaker }
+				}
+				add_to_list = kehillah_claim_residents
+			}
+		}
+	}
 	create_title_and_vassal_change = {
 		type = granted
 		save_scope_as = kehillah_claim_title_change
@@ -144,6 +172,80 @@ kehillah_press_community_claim_effect = {
 			scope:kehillah_claim_seat = { save_scope_as = kq_title }
 			kehillah_restore_quarter_effect = yes
 			kehillah_maintain_host_charter_effect = yes
+
+			# The chest goes with the seat. The new Quarter gets what the old
+			# one held. Whoever the engine handed that money to as gold gives
+			# back exactly what he was handed, so nobody's private purse is
+			# touched and no gold is made or lost.
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_chest
+					has_treasury = yes
+				}
+				save_scope_value_as = {
+					name = kehillah_claim_chest_from_claimant
+					value = {
+						value = gold
+						subtract = scope:kehillah_claim_claimant_gold_before
+						max = scope:kehillah_claim_chest
+						min = 0
+					}
+				}
+				save_scope_value_as = {
+					name = kehillah_claim_chest_from_caretaker
+					value = {
+						value = scope:kehillah_claim_caretaker.gold
+						subtract = scope:kehillah_claim_caretaker_gold_before
+						max = scope:kehillah_claim_chest
+						min = 0
+					}
+				}
+				if = {
+					limit = { scope:kehillah_claim_chest_from_claimant > 0 }
+					remove_short_term_gold = scope:kehillah_claim_chest_from_claimant
+					debug_log = "KEHILLAH_SEAT_CLAIM: the chest had become the claimant's gold; taken back out of his purse"
+				}
+				if = {
+					limit = { scope:kehillah_claim_chest_from_caretaker > 0 }
+					scope:kehillah_claim_caretaker = { remove_short_term_gold = scope:kehillah_claim_chest_from_caretaker }
+					debug_log = "KEHILLAH_SEAT_CLAIM: the chest had become the old leader's gold; taken back out of his purse"
+				}
+				add_treasury = scope:kehillah_claim_chest
+				debug_log = "KEHILLAH_SEAT_CLAIM: the community's chest went with the seat"
+			}
+			else = {
+				debug_log = "KEHILLAH_SEAT_CLAIM: the old leader's chest was empty, or the new leader has no treasury; no chest moved"
+			}
+
+			# The residents stay. Their posts ended with the old leader's
+			# court, so the posts are filled again at once where the community
+			# lets its residents fill them (the game-start pattern in
+			# kehillah_on_actions.txt).
+			every_in_list = {
+				list = kehillah_claim_residents
+				limit = {
+					is_alive = yes
+					is_ruler = no
+					is_imprisoned = no
+					NOT = { is_courtier_of = scope:kehillah_claimant }
+				}
+				save_scope_as = kehillah_claim_resident
+				scope:kehillah_claimant = { add_courtier = scope:kehillah_claim_resident }
+			}
+			debug_log = "KEHILLAH_SEAT_CLAIM: the old leader's residents were moved to the new leader's court"
+			if = {
+				limit = {
+					kehillah_employment_enabled_trigger = yes
+					exists = primary_title
+				}
+				if = {
+					limit = { primary_title = { NOT = { has_variable = kehillah_employment_manual_staffing } } }
+					kehillah_employment_auto_staff_effect = yes
+				}
+				kehillah_quarter_mirror_sync_effect = yes
+				kehillah_business_refresh_effect = yes
+				debug_log = "KEHILLAH_SEAT_CLAIM: posts staffed again"
+			}
 			if = {
 				limit = { primary_title ?= { this = scope:kehillah_claim_seat } }
 				debug_log = "KEHILLAH_SEAT_CLAIM: PASS Kehillah government, a Quarter, and the seat as primary title"
