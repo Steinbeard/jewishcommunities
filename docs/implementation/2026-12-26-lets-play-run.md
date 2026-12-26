@@ -377,9 +377,9 @@ None is fixed. **Open**, for Daniel or a later session:
 
 ### Corrections for the guide pages, from David, chapter 2
 
-Not yet applied. The player's journal adds no corrections for this chapter. These facts from it could be added, each from play, to be checked against the script:
+The player's journal adds no corrections for this chapter. Four facts from it were checked and added:
 
-- `community.html` or `founding.html`, stepping down: the chest stays with the community, your own purse and followers go with you, and the new camp has no provisions. (From play, to be checked against the script.)
-- `institutions.html`: if the Exilarch steps down, the office does not pass to the new leader of his seat. It lapses, for David on the next 2 January. (From play, to be checked against the script. This may change if the fault above is mended.)
-- `landed.html`: a landless adventurer can declare Adventurer County Invasion for one county, for 225 prestige, if his camp stands outside the target's realm. A community leader had no such war against the caliph of Cairo. (From play, to be checked against the script.)
-- `landed.html`: Purchase Land needs a lord you have worked for. A Muslim lord counts -200 for giving land of his faith to an infidel, so he is very unlikely to sell. (From play, to be checked against the script.)
+- `founding.html`, Life on the road: the chest stays with the community, your own gold goes with you, and the new camp has no provisions. Applied. By the script (`kehillah_departure_effects.txt`) stepping down hands over the title and makes a camp; nothing gives the camp food.
+- `founding.html`, Life on the road: a wanderer can declare the base game's Adventurer County Invasion (`ep3_laamp_adventurer_county_invasion`) for one county if his camp stands outside the target's realm, and Purchase Land (`purchase_land_interaction`) needs a lord he has worked for and counts heavily against a buyer of another faith. Applied, with a link to David's page. Both are the base game's; the page gives no figures.
+- `institutions.html`, Who comes after you: the office lapses when the House's choice already leads another community. Applied as a note that names it a fault. Take the note out when the fault is mended.
+- `landed.html` was left as it is: it is about the mod's own landed realms.
