@@ -6,7 +6,7 @@ Daniel asked for let's-play guides made by really playing: Joseph ibn Naghrilla 
 
 ## How the campaigns were played
 
-- **A frozen copy of the mod.** The game read a `git archive` of one commit, kept outside the checkout (`D:\ck3-letsplay\mod`), so that other sessions' edits could not change a campaign in progress. Chapter 1 of Granada used commit `0c263d54`.
+- **A frozen copy of the mod.** The game read a `git archive` of one commit, kept outside the checkout (`D:\ck3-letsplay\mod`), so that other sessions' edits could not change a campaign in progress. Chapter 1 of Granada used commit `0c263d54`; chapter 2 and the host campaign used `fead5a62`.
 - **Its own user folder, no debug mode.** The game was started with `-userdir` pointing at a separate folder and without `-debug_mode`. There was no console, so nothing could be forced, and the pictures show the game as a player sees it. The window was 1920 by 1080 at interface scale 1.0.
 - **One player at a time.** An Opus agent played each chapter with mouse and keyboard through a small script (`lp.py`: click, key, screenshot, and "let the clock run until something appears"). It kept a journal with dated entries, a picture list with captions, a fault list and a list of corrections for the wiki.
 - **Rules of play.** No console commands. No reloading a save to get a better result. Saves were made at chapter ends and at turning points only.
@@ -25,7 +25,7 @@ Wiki page: `docs/wiki/pages/play-granada.html`.
 
 ### Faults found in chapter 1
 
-Fixed on 25 December (see the commit that adds this note's fix list):
+Fixed on 25 December (commit `fead5a62`):
 
 | Fault | Fix |
 |---|---|
@@ -33,7 +33,7 @@ Fixed on 25 December (see the commit that adds this note's fix list):
 | "An Account of What Befell Us" began a sentence with a small letter: "the ruler forbade the recitations". | `kehillah_summary_emir_ban` capitalizes the name. |
 | The Gatekeeper's description said he closes the gates "on Christian feast days", also in Granada. | Now "when there is trouble in the town". |
 | "Chaviva has come from Kehillah of Jaén." | "from the Kehillah of ..." in both arrival texts. |
-| Qasmuna, the emir's seneschal, belonged to vanilla's own Samuel ha-Nagid family, beside a dead second Yosef. The mod already retires vanilla's copies of Joseph, his wife and his son at game start, but had left her. | At game start she becomes the daughter of the mod's Samuel and joins his house (`kehillah_granada_duplicate_on_actions.txt`). To be looked at in a new Granada game. |
+| Qasmuna, the emir's seneschal, belonged to vanilla's own Samuel ha-Nagid family, beside a dead second Yosef. The mod already retires vanilla's copies of Joseph, his wife and his son at game start, but had left her. | At game start she becomes the daughter of the mod's Samuel and joins his house (`kehillah_granada_duplicate_on_actions.txt`). Seen in a new game on 25 December: she is Qasmuna bat Samuel of House ibn Naghrilla, and Joseph's Family tab lists her as his half sister. |
 
 Open, for Daniel or a later session:
 
@@ -53,7 +53,7 @@ Open, for Daniel or a later session:
 
 ### Corrections for the guide pages
 
-From play at Granada, to check against source before changing a page:
+From play at Granada. The corrections to `council.html`, `crises.html`, `hosts.html`, `bet-din.html` and `getting-started.html` were checked against the script and applied on 25 December (commit `e6535016`). The two for `interface.html` and `contracts.html` are still open.
 
 - `council.html` says new councillors start on Petition the Host. At Granada the Shtadlan started on Foreign Affairs.
 - `interface.html`: the notice "An Appeal Is Waiting for an Answer" was not among the alerts while León's appeal stood unanswered.
@@ -62,3 +62,37 @@ From play at Granada, to check against source before changing a page:
 - `bet-din.html`: "The court then hears one case a month." At Granada three cases were heard within a week.
 - `community.html` or `getting-started.html`: most next buildings need a post filled first, so set Newcomers to Recruiting early.
 - `contracts.html`: a loan at interest lowered the borrower's opinion.
+
+## Granada, chapter 2: the proud vizier
+
+Wiki page: `docs/wiki/pages/play-granada-struck.html`.
+
+Chapter 1 never reached an attack, so the same start was played again in a new game with a stated role: Joseph as the chronicles describe him. Until an armed host stood in Granada he took the proud answer every time (no appeal to the emir, no gift to the mufti, none of the three first tasks). From then on he was played to save the community.
+
+- **Played:** 15 September 1066 to 3 February 1069, in 50 minutes of real time. Saves `granada2-1066-start`, `granada2-1066-host`, `granada2-1067-at-the-gate`, `granada2-1068-rebuilt`, `granada2-1069-restraint`. 70 pictures kept, 39 used.
+- **Outcome:** the poem on 15 October; three warning events in November; the Armed host track full on 27 November, six weeks after the poem; a war declared by the agitator and 3,120 men on the map. On 1 December all three second-race tasks succeeded and 135 gold went into Quarter held (69 of 100). The attack began on 31 December 1066, the host stood at the Quarter on 7 January, and the Quarter fell on 20 January, with the attack lowered from Grave to Serious. Joseph was wounded, his brother killed, his wife forced to convert, two buildings wrecked. The ruler renewed protection and sent relief. Recovery ended on 7 February 1067. Two years of rebuilding followed with no second crisis. The community was not expelled.
+- **Systems seen working from start to end without the console:** the three warning events of the Granada crisis; the second race with Seek Protection, Defend the Quarter, Parley with the Host and Contribute Gold; the mob as a war with an army; the choice at the gate; the two scenes inside the Quarter; the loss report with names; the ruler's judgment after a struck Quarter; the restored charter term; the appeal to other communities and its closing with a favor owed; Recovery with its tasks; the forced converts' petition (twice, a year apart); the crisis chronicle written from this game's events; rebuilding in the Quarter view; The Survivors, Rebuilding and A Year Since the Attack; an appeal from Jaén answered in turn; a cleric's call for restraint; many daily-life events.
+- **Not seen, because it did not happen:** an edict of expulsion, the road, a founding, a succession.
+- **Nothing stopped play.**
+
+### Faults found in chapter 2
+
+- **The emir refuses in silence.** When an AI overlord refuses the petition for the converts (`kehillah_anusim.0001`), the refusal showed only in the option's tooltip. The player learned the answer by opening his wife's window.
+- **"No lord sent anyone."** "In the Attack's Wake" said so although the emir had sent his men. The success of `kehillah_crisis_race.0200` ("Throw myself on his mercy") and option a of `.0210` add Quarter held points but never write `kehillah_mob_men_by` or the ledger entry `kehillah_crisis_sl_men`, so the chronicle falls to `kehillah_chronicle_no_armed`. Setting `kehillah_mob_men_by` there would also change the race's sums, so this is left for a decision.
+- **Christian wording under a Muslim host.** The task "Speak for the Forced Converts" spoke of "Those baptized under coercion" and shows a Christian council as its picture, with an empty Effects box. "A Year Since the Attack" had Granada recite Av ha-Rachamim, an Ashkenazi prayer that dates from after 1096. Community Safety lists "The church" and "friars in the synagogue". Several aftermath events (The Burial, The Survivors, A Year Since the Attack, The Converts Wish to Return) stand in what looks like a church, and The Scrolls and At the Gate of the Quarter stand in the emir's throne room.
+- **Recovery asks almost nothing.** It began at 74 to 0 for Endured on its third day, and two tasks ended it. Stability stayed Settled all through, and the council's tooltip still said "The Council serves us well" with the Shtadlan just killed.
+- **No damage to see.** The synagogue burned in The Scrolls, but the Quarter's list and picture show it whole, and the picture shows no damage to the two wrecked buildings. "A Letter in the Scroll" later unrolled "the older scroll" although the scrolls had been left to the fire.
+- **"Still Not Rebuilt" while rebuilding.** It appeared ten days after work on the Council Hall began. "Rebuilding" said "nothing has been done" with the hall already queued, and its answer "The community's own buildings first" builds nothing.
+- **One notice for each coin.** Every click on Contribute Gold adds a notice titled "Kehillah Crisis: Catalyst Triggered". Eighteen clicks made eighteen. The title is engine language; the real title is inside.
+- **A forced convert leaves the court without a word.** The council then says "You have no Available Spouse".
+- **The war's frame.** The attack ends with the base game's surrender letter ("I accept your surrender"), and the pogrom unlocked an achievement banner. Creating the host also counted as a peaceful conversion in the Iberian Struggle ("Progress towards Conciliation").
+- **Business as usual during the attack.** With the host in the streets, "The Community Chest" opened with the Gabbai and his ledgers.
+- **An appeal that was already too late.** "A Letter Asks for Help" (a captive at Burgos) and "Died in Captivity" carried the same date.
+- **Newcomers with a past.** "Honors for Sale" says the elders "once chose him to read Jonah" of a man who had arrived two months earlier. "A New Householder" says a man "settled among us this year" the day after he came, and that his calling is study when he runs the market.
+- **Unequal answers.** In The Burial, saying Kaddish gives what writing the names gives, and Stability as well. In A Year Since the Attack the lament and the yearly fast differ the same way.
+- **Answers that cannot be chosen** look like the others and do nothing when clicked. Their tooltip states the missing condition in red as if it were true ("The Treasury holds enough for it").
+- **Small things.** "An Account of What Befell Us" says "We buried Elyasaf ibn Naghrilla. Among the dead was my brother, Elyasaf." A double space before "No gate was opened to them". "has passed through Kehillah of Granada" without "the". A pilgrim writing from Jerusalem is still labelled with her old office in Seville. Odds that add up to 99. `error.log` fills with "Object of type 'character' is not valid for 'KehillahFutureTitle_work_...'", and names a missing texture `gfx/interface/icons/situation_types/.dds`.
+
+### Corrections for the guide pages, chapter 2
+
+Checked against the script and applied to `crises.html` on 25 December: the attack arrives as a war; Contribute Gold is paid from the Treasury at a rising price, 25 times at most; each second-race task shows its odds before you commit; once the host stands at the Quarter every four days add to Quarter struck, slower behind a wall, a fortified Quarter or a refuge; preparations can lower how grave the attack is; the ruler's judgment and the appeal after a struck Quarter; the track is named Endured; the forced converts; rebuilding at the ordinary price.
