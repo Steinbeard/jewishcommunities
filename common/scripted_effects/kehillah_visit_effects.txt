@@ -110,3 +110,249 @@ kehillah_visit_recruit_guard_household_effect = {
 		kehillah_visit_finish_household_recruitment_effect = yes
 	}
 }
+
+# Return without clearing the native visit state; the native exit cleans it up.
+kehillah_visit_return_to_settlement_effect = {
+	hidden_effect = {
+		remove_variable ?= return_from_location
+		set_variable = { name = return_from_location value = flag:kehillah_quarter }
+		save_scope_value_as = { name = kehillah_visit_quarter_seen value = yes }
+	}
+	custom_tooltip = ep3_laamp_decision_event.return.tt
+	trigger_event = ep3_laamp_decision_event.1000
+}
+
+# =====================================================================
+# THE QUARTER AS A PLACE (2026-12-27, Daniel: "feels more like vanilla").
+# docs/implementation/2026-12-27-the-quarter-as-a-place.md
+# =====================================================================
+
+# Every page of the visit begins with this.
+kehillah_visit_arrive_effect = {
+	# As vanilla does, so that closing the window can't lock the decision.
+	temporarily_lock_visit_settlement_effect = yes
+	scope:kehillah_visit_title.holder = { save_scope_as = kehillah_visit_leader }
+	if = {
+		limit = { NOT = { exists = scope:visiting_location } }
+		location = { save_scope_as = visiting_location }
+	}
+}
+kehillah_visit_back_to_quarter_effect = {
+	hidden_effect = { save_scope_value_as = { name = kehillah_visit_inside value = yes } }
+	custom_tooltip = kehillah_visit_back_to_quarter_tt
+	trigger_event = kehillah_visit.0001
+}
+
+# Who is met there: people of the community, never the leader if there is anyone else.
+kehillah_visit_save_scholar_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kehillah_visit_scholar } }
+		scope:kehillah_visit_leader = {
+			ordered_courtier = {
+				limit = {
+					is_adult = yes
+					is_male = yes
+					is_available = yes
+					is_jewish_character_trigger = yes
+					kehillah_visit_stranger_trigger = yes
+				}
+				order_by = learning
+				save_scope_as = kehillah_visit_scholar
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_visit_scholar } }
+			scope:kehillah_visit_leader = { save_scope_as = kehillah_visit_scholar }
+		}
+	}
+}
+kehillah_visit_save_trader_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kehillah_visit_trader } }
+		kehillah_visit_save_scholar_effect = yes
+		scope:kehillah_visit_leader = {
+			ordered_courtier = {
+				limit = {
+					is_adult = yes
+					is_available = yes
+					is_jewish_character_trigger = yes
+					kehillah_visit_stranger_trigger = yes
+					NOT = { this = scope:kehillah_visit_scholar }
+				}
+				order_by = stewardship
+				save_scope_as = kehillah_visit_trader
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:kehillah_visit_trader } }
+			scope:kehillah_visit_leader = { save_scope_as = kehillah_visit_trader }
+		}
+	}
+}
+
+# Scope: the visitor. One skill against $AGAINST$, a number or the other person's skill.
+# $WHO$ is the one facing him. $WIN$ and $LOSE$ name effects below.
+kehillah_visit_test_effect = {
+	duel = {
+		skill = $SKILL$
+		value = $AGAINST$
+		50 = {
+			desc = $KEY$.win
+			compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -44 }
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = $KEY$.win
+				left_icon = root
+				right_icon = $WHO$
+				$WIN$ = yes
+			}
+		}
+		50 = {
+			desc = $KEY$.lose
+			compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -44 }
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = $KEY$.lose
+				left_icon = root
+				right_icon = $WHO$
+				$LOSE$ = yes
+			}
+		}
+	}
+}
+# What people in the street have heard about him when he comes back.
+kehillah_visit_talk_effect = {
+	hidden_effect = { save_scope_value_as = { name = kehillah_visit_talk value = flag:$HOW$ } }
+}
+kehillah_visit_opinion_effect = {
+	$WHO$ = { add_opinion = { target = root modifier = $MODIFIER$ opinion = $BY$ } }
+}
+
+# --- At the leader's table
+kehillah_visit_tale_win_effect = {
+	add_prestige = medium_prestige_gain
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_tale_lose_effect = {
+	add_prestige = minor_prestige_loss
+}
+kehillah_visit_argue_win_effect = {
+	add_learning_lifestyle_xp = medium_lifestyle_xp
+	add_prestige = minor_prestige_gain
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_argue_lose_effect = {
+	add_learning_lifestyle_xp = minor_lifestyle_xp
+	add_prestige = minor_prestige_loss
+}
+# --- In the synagogue
+kehillah_visit_torah_win_effect = {
+	add_piety = medium_piety_gain
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_torah_lose_effect = {
+	add_prestige = minor_prestige_loss
+	kehillah_visit_talk_effect = { HOW = bad }
+}
+kehillah_visit_sermon_win_effect = {
+	add_prestige = medium_prestige_gain
+	add_piety = medium_piety_gain
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 15 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_sermon_lose_effect = {
+	add_prestige = medium_prestige_loss
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = disappointed_opinion BY = -10 }
+	kehillah_visit_talk_effect = { HOW = bad }
+}
+kehillah_visit_women_win_effect = {
+	add_prestige = minor_prestige_gain
+	add_diplomacy_lifestyle_xp = medium_lifestyle_xp
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_women_lose_effect = {
+	add_prestige = minor_prestige_loss
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = disappointed_opinion BY = -10 }
+	kehillah_visit_talk_effect = { HOW = bad }
+}
+kehillah_visit_scroll_win_effect = {
+	add_prestige = medium_prestige_gain
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_scholar MODIFIER = respect_opinion BY = 15 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_scroll_lose_effect = {
+	add_prestige = minor_prestige_loss
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_scholar MODIFIER = disappointed_opinion BY = -10 }
+	kehillah_visit_talk_effect = { HOW = bad }
+}
+# One thing in a year at each synagogue.
+kehillah_visit_prayed_effect = {
+	hidden_effect = {
+		add_to_variable_list = { name = kehillah_visit_prayed_at target = scope:kehillah_visit_title years = 1 }
+	}
+	kehillah_visit_back_to_quarter_effect = yes
+}
+
+# --- In the market
+kehillah_visit_fill_wagons_effect = {
+	domicile ?= { change_provisions = { value = max_provisions subtract = provisions } }
+}
+kehillah_visit_haggle_win_effect = {
+	remove_short_term_gold = kehillah_visit_supplies_cheap_value
+	kehillah_visit_fill_wagons_effect = yes
+}
+kehillah_visit_haggle_lose_effect = {
+	remove_short_term_gold = kehillah_visit_supplies_dear_value
+	kehillah_visit_fill_wagons_effect = yes
+}
+kehillah_visit_sell_win_effect = { add_gold = kehillah_visit_goods_good_price_value }
+kehillah_visit_sell_lose_effect = { add_gold = kehillah_visit_goods_poor_price_value }
+kehillah_visit_cloth_win_effect = {
+	add_gold = kehillah_visit_cloth_thanks_value
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_trader MODIFIER = grateful_opinion BY = 15 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_cloth_lose_effect = {
+	add_prestige = minor_prestige_loss
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_trader MODIFIER = disappointed_opinion BY = -15 }
+	kehillah_visit_talk_effect = { HOW = bad }
+}
+kehillah_visit_quarrel_win_effect = {
+	add_prestige = minor_prestige_gain
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_trader MODIFIER = grateful_opinion BY = 15 }
+	kehillah_visit_talk_effect = { HOW = good }
+}
+kehillah_visit_quarrel_lose_effect = {
+	stress_impact = { base = minor_stress_impact_gain }
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_trader MODIFIER = disappointed_opinion BY = -10 }
+	kehillah_visit_talk_effect = { HOW = bad }
+}
+# $WHAT$: letters or goods, for the community the trader named.
+kehillah_visit_take_errand_effect = {
+	set_variable = {
+		name = kehillah_visit_$WHAT$_to
+		value = scope:kehillah_visit_letters_town
+		years = kehillah_visit_letters_years_value
+	}
+	add_character_modifier = {
+		modifier = kehillah_visit_$WHAT$_modifier
+		years = kehillah_visit_letters_years_value
+	}
+	hidden_effect = {
+		add_to_variable_list = { name = kehillah_visit_errand_at target = scope:kehillah_visit_title years = 1 }
+	}
+}
+kehillah_visit_end_errand_effect = {
+	hidden_effect = {
+		remove_variable ?= kehillah_visit_$WHAT$_to
+		remove_character_modifier = kehillah_visit_$WHAT$_modifier
+	}
+}
+kehillah_visit_stay_in_market_effect = {
+	hidden_effect = { save_scope_value_as = { name = kehillah_visit_in_market value = yes } }
+	custom_tooltip = kehillah_visit_back_to_market_tt
+	trigger_event = kehillah_visit.0008
+}

@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (33)
+## Whole files (34)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -27,11 +27,12 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `common/lifestyle_perks/00_stewardship_3_duty_tree_perks.txt` | 38 | `kehillah_lifestyle_perk_overrides.py` |
 | `common/struggle/struggles/iberian_struggle_script.txt` | 19 | `kehillah_build_iberian_struggle_override.py` |
 | `common/succession_election/00_pam_clerical_elective.txt` | 1 | - |
-| `events/dlc/ep3/ep3_laamp_decision_events.txt` | 17 | - |
+| `events/dlc/ep3/ep3_laamp_decision_events.txt` | 36 | - |
 | `events/dlc/gdp/gdp_merchant_events.txt` | 4 | - |
 | `events/dlc/tgp/tgp_china_ministry_events.txt` | 1 | - |
 | `gfx/portraits/portrait_modifiers/00_custom_cloaks.txt` | 12 | `kehillah_build_barbershop.py` |
 | `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 66 | `kehillah_build_barbershop.py` |
+| `gui/frontend_bookmarks.gui` | 10 | `kehillah_bookmark_contrast.py` |
 | `gui/hud_notification_templates.gui` | 16 | - |
 | `gui/shared/mapmodes.gui` | 214 | - |
 | `gui/window_character.gui` | 217 | - |
@@ -44,7 +45,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (131)
+## Single definitions (132)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -115,6 +116,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/activities/tour_activity/kehillah_kosher_tour_events.txt` | `events/activities/tour_activity/tour_phase_cultural_festival.txt` | `cultural_festival.2020` | `kehillah_build_kosher_overrides.py` |
 | `events/activities/tour_activity/kehillah_kosher_tour_events.txt` | `events/activities/tour_activity/tour_phase_host_a_dinner.txt` | `host_dinner_events.3020` | `kehillah_build_kosher_overrides.py` |
 | `events/dlc/bp3/kehillah_kosher_bp3_journey_events.txt` | `events/dlc/bp3/bp3_journey_events.txt` | `bp3_journey.1400`, `bp3_journey.2100` | `kehillah_build_kosher_overrides.py` |
+| `events/dlc/ep3/kehillah_camp_followers_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.1001` | - |
 | `events/dlc/ep3/kehillah_kosher_ep3_laamp_events.txt` | `events/dlc/ep3/ep3_laamp_events.txt` | `ep3_laamps.5020` | `kehillah_build_kosher_overrides.py` |
 | `events/kehillah_scholar_vanilla_override.txt` | `events/dlc/pam/pam_generic_events.txt` | `pam_generic_events.0001` | - |
 | `events/lifestyles/kehillah_learning_theology_events.txt` | `events/lifestyles/scholarship_lifestyle/learning_theology_events.txt` | `learning_theology.3003`, `learning_theology.3051` | `kehillah_build_kosher_overrides.py` |

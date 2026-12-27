@@ -201,35 +201,6 @@ kehillah_ct_man_goes_effect = {
 		kehillah_ct_wait_effect = { EVENT = kehillah_work.0202 MIN = 50 MAX = 90 }
 	}
 }
-# There and back. The contract is kept on the leader: an arrival has no other
-# way to know why he came.
-kehillah_ct_start_journey_effect = {
-	set_variable = { name = kehillah_ct_errand value = scope:kehillah_ct }
-	scope:kehillah_ct = { set_variable = { name = kehillah_ct_traveller value = root } }
-	if = {
-		limit = { location = scope:kehillah_ct_person.capital_province }
-		scope:kehillah_ct = { set_variable = { name = kehillah_ct_was_heard value = yes } }
-		trigger_event = { id = kehillah_work.0202 days = 2 }
-	}
-	else = {
-		start_travel_plan = {
-			destination = scope:kehillah_ct_person.capital_province
-			on_arrival_event = kehillah_work.0203
-			on_arrival_destinations = all_but_last
-			on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
-			return_trip = yes
-		}
-		# If he never arrives.
-		trigger_event = { id = kehillah_work.0204 days = kehillah_ct_journey_days }
-	}
-}
-# Scope: the leader, arriving. Only root is known: the rest is on the contract.
-kehillah_ct_recall_errand_effect = {
-	kehillah_ct_reload_errand_effect = yes
-	scope:kehillah_ct = { set_variable = { name = kehillah_ct_was_heard value = yes } }
-	save_scope_as = kehillah_ct_envoy
-	current_travel_plan ?= { pause_travel_plan = yes }
-}
 kehillah_ct_reload_errand_effect = {
 	var:kehillah_ct_errand = {
 		save_scope_as = kehillah_ct
@@ -238,6 +209,9 @@ kehillah_ct_reload_errand_effect = {
 		var:kehillah_ct_other ?= { save_scope_as = kehillah_ct_other }
 		var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
 		var:kehillah_ct_place ?= { save_scope_as = kehillah_ct_place }
+		var:kehillah_job_man ?= { save_scope_as = kehillah_ct_man }
+		var:kehillah_job_named ?= { save_scope_as = kehillah_ct_named }
+		var:kehillah_job_folk ?= { save_scope_as = kehillah_job_folk }
 	}
 }
 kehillah_ct_head_home_effect = {
@@ -251,8 +225,9 @@ kehillah_ct_head_home_effect = {
 		}
 	}
 	else = { kehillah_ct_return_effect = yes }
+	# Only if he was on the road for this: he may have set out for something else.
 	if = {
-		limit = { has_variable = kehillah_ct_errand }
+		limit = { var:kehillah_ct_errand ?= scope:kehillah_ct }
 		remove_variable = kehillah_ct_errand
 	}
 }
@@ -493,29 +468,6 @@ kehillah_ct_write_verses_effect = {
 		select_poem_subject_gender_effect = { SUBJECT = flag:specific SUBJECT_TARGET = scope:kehillah_ct_lord }
 	}
 }
-kehillah_ct_plea_written_effect = {
-	custom_tooltip = kehillah_ct_plea_written_tt
-	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_ct_plea value = yes } } }
-	kehillah_ct_better_effect = yes
-}
-kehillah_ct_plea_dropped_effect = { kehillah_ct_same_effect = yes }
-kehillah_ct_plea_heard_effect = {
-	kehillah_ct_better_effect = yes
-	scope:kehillah_ct_lord = {
-		custom_tooltip = kehillah_ct_lord_outlook_better_tt
-		hidden_effect = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_plea_outlook } }
-	}
-}
-kehillah_ct_plea_scorned_effect = {
-	kehillah_ct_much_worse_effect = yes
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = kehillah_ct_scorned_opinion } }
-}
-kehillah_ct_poet_practiced_effect = {
-	hidden_effect = {
-		scope:kehillah_ct_poet = { add_trait_xp = { trait = lifestyle_poet value = kehillah_ct_poet_practice } }
-	}
-}
-
 # =====================================================================
 # 3. BOOKS WE KNOW
 # =====================================================================
@@ -582,11 +534,11 @@ kehillah_ct_toldot_caught_effect = {
 		custom_tooltip = kehillah_ct_lord_outlook_worse_tt
 		hidden_effect = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_toldot_caught_outlook } }
 	}
-	hidden_effect = { kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 10 MAX = 20 } }
+	hidden_effect = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0900 MIN = 10 MAX = 20 } }
 }
 kehillah_ct_toldot_careful_effect = {
 	kehillah_ct_much_better_effect = yes
-	hidden_effect = { kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 10 MAX = 20 } }
+	hidden_effect = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0900 MIN = 10 MAX = 20 } }
 }
 kehillah_ct_toldot_given_effect = {
 	kehillah_ct_much_better_effect = yes
@@ -594,7 +546,7 @@ kehillah_ct_toldot_given_effect = {
 		custom_tooltip = kehillah_ct_lord_outlook_much_worse_tt
 		hidden_effect = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_toldot_outlook } }
 	}
-	hidden_effect = { kehillah_ct_wait_effect = { EVENT = kehillah_work.0900 MIN = 10 MAX = 20 } }
+	hidden_effect = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0900 MIN = 10 MAX = 20 } }
 }
 
 # --- Paid with a book. Scope: the leader, immediate of .0900. A work our
@@ -655,30 +607,6 @@ kehillah_ct_reward_book_effect = {
 # 4. LESSONS IN EVERY SUBJECT
 # =====================================================================
 
-# Hands over to the base game's Tutor Child scenes
-# (laamp_base_learning_contract_events.4100). They need these names on the
-# contract and these saved scopes, and finish the contract themselves with
-# success_standard, success_critical or failure_standard.
-kehillah_ct_start_lessons_effect = {
-	hidden_effect = {
-		scope:kehillah_ct_lord = { save_scope_as = employer }
-		scope:kehillah_ct_person = { save_scope_as = child_to_educate }
-		scope:kehillah_ct = {
-			save_scope_as = task_contract
-			set_variable = { name = task_contract_employer value = scope:kehillah_ct_lord }
-			set_variable = { name = task_contract_target value = scope:kehillah_ct_person }
-			set_variable = { name = wins_tally value = 0 }
-			set_variable = { name = educational_moments_left value = 3 }
-			set_variable = { name = win_t1_threshold value = 2 }
-			set_variable = { name = win_t2_threshold value = 3 }
-			set_variable = { name = learning_diff value = $LEARNING$ }
-			set_variable = { name = topic_diff value = $TOPIC$ }
-			set_variable = { name = support_person_diff value = $HELPER$ }
-			set_variable = { name = stress_charge value = 20 }
-		}
-		trigger_event = { id = laamp_base_learning_contract_events.4100 days = { 3 6 } }
-	}
-}
 # The scenes leave a mark on the teacher; a contract that ends early must
 # take it off. Scope: the contract.
 kehillah_ct_lessons_over_effect = {
@@ -689,244 +617,9 @@ kehillah_ct_lessons_over_effect = {
 		}
 	}
 }
-# The rewards. Scope: the contract.
-kehillah_ct_reward_lessons_effect = {
-	kehillah_ct_lord_pays_effect = { SUM = kehillah_ct_pay_value }
-	task_contract_taker = {
-		reverse_add_opinion = {
-			target = scope:kehillah_ct_lord
-			modifier = pleased_opinion
-			opinion = kehillah_ct_pleased_opinion
-		}
-		kehillah_record_gain_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord }
-	}
-}
-kehillah_ct_reward_lessons_best_effect = {
-	kehillah_ct_reward_lessons_effect = yes
-	task_contract_taker = {
-		if = {
-			limit = {
-				scope:kehillah_ct = { kehillah_ct_worth_favor_trigger = yes }
-				can_add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
-			}
-			add_hook = { type = favor_hook target = scope:kehillah_ct_lord }
-		}
-	}
-}
-
 # =====================================================================
 # 5. GOODS FROM WHERE THEY ARE FOUND
 # =====================================================================
-
-# Scope: the leader; scope:kehillah_ct_lord and _rung. Saves _why and _place,
-# or neither, and then he asks for something older (kehillah_ct_offer_goods_from_effect).
-kehillah_ct_choose_good_effect = {
-	clear_saved_scope = kehillah_ct_place
-	clear_saved_scope = kehillah_ct_contact
-	random_list = {
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 1 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_sugar } }
-			kehillah_ct_find_source_effect = { GOOD = sugar REGION = ghw_region_egypt }
-		}
-		20 = { trigger = { scope:kehillah_ct_rung = 1 } }
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 2 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_furs } }
-			kehillah_ct_find_source_effect = { GOOD = furs REGION = ghw_region_russia }
-		}
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 2 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_amber } }
-			kehillah_ct_find_source_effect = { GOOD = amber REGION = ghw_region_baltic }
-		}
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 2 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_incense } }
-			kehillah_ct_find_source_effect = { GOOD = incense REGION = world_middle_east_arabia }
-		}
-		30 = { trigger = { scope:kehillah_ct_rung = 2 } }
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 3 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_silk } }
-			kehillah_ct_find_source_effect = { GOOD = silk REGION = world_europe_south_east }
-		}
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 3 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_ivory } }
-			kehillah_ct_find_source_effect = { GOOD = ivory REGION = world_africa }
-		}
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 3 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_gems } }
-			kehillah_ct_find_source_effect = { GOOD = gems REGION = world_middle_east_persia }
-		}
-		20 = {
-			trigger = { scope:kehillah_ct_rung = 3 }
-			modifier = { add = 40 kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_spices } }
-			kehillah_ct_find_source_effect = { GOOD = spices REGION = world_india }
-		}
-		20 = { trigger = { scope:kehillah_ct_rung = 3 } }
-	}
-}
-# Our own county if it has the thing; or the nearest place in the country known
-# for it, unless that is close to him: then he would not need us.
-kehillah_ct_find_source_effect = {
-	if = {
-		limit = { kehillah_trade_county_can_produce_trigger = { GOOD = trade_good_$GOOD$ } }
-		domicile.domicile_location.county = { save_scope_as = kehillah_ct_place }
-	}
-	else = {
-		ordered_county_in_region = {
-			region = $REGION$
-			limit = {
-				has_potential_for_trade_good = trade_good_type:trade_good_$GOOD$
-				exists = holder
-			}
-			order_by = {
-				value = 0
-				subtract = {
-					value = "title_province.squared_distance(scope:kehillah_ct_leader.domicile.domicile_location)"
-					divide = 1000
-				}
-			}
-			max = 1
-			check_range_bounds = no
-			save_scope_as = kehillah_ct_place
-		}
-		if = {
-			limit = {
-				exists = scope:kehillah_ct_place
-				scope:kehillah_ct_place.title_province = {
-					squared_distance = {
-						target = scope:kehillah_ct_lord.capital_province
-						value < kehillah_ct_near_source
-					}
-				}
-			}
-			clear_saved_scope = kehillah_ct_place
-		}
-	}
-	if = {
-		limit = { exists = scope:kehillah_ct_place }
-		save_scope_value_as = { name = kehillah_ct_why value = flag:goods_$GOOD$ }
-		scope:kehillah_ct_place.title_province = { save_scope_as = kehillah_ct_near }
-		kehillah_ct_find_contact_near_effect = yes
-	}
-}
-# One of ours makes the trip. Scope: the leader.
-kehillah_ct_take_the_road_effect = {
-	kehillah_ct_send_effect = { WHO = kehillah_ct_man }
-	random_list = {
-		85 = {
-			desc = kehillah_ct_road_safe
-			hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_ct_road value = flag:safe } } }
-		}
-		15 = {
-			desc = kehillah_ct_road_bad
-			modifier = {
-				add = kehillah_ct_road_war_risk
-				kehillah_ct_war_at_source_trigger = yes
-				desc = kehillah_ct_road_war_tt
-			}
-			modifier = {
-				add = kehillah_ct_road_enemy_risk
-				kehillah_ct_lords_at_war_trigger = yes
-				desc = kehillah_ct_road_enemy_tt
-			}
-			modifier = {
-				add = kehillah_ct_road_far_risk
-				kehillah_ct_source_beyond_trigger = { DISTANCE = kehillah_ct_far_source }
-				desc = kehillah_ct_road_far_tt
-			}
-			modifier = {
-				add = kehillah_ct_road_very_far_risk
-				kehillah_ct_source_beyond_trigger = { DISTANCE = kehillah_ct_very_far_source }
-				desc = kehillah_ct_road_very_far_tt
-			}
-			hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_ct_road value = flag:bad } } }
-		}
-	}
-	custom_tooltip = kehillah_ct_man_travels_tt
-	hidden_effect = { trigger_event = kehillah_work.0260 }
-}
-# He makes the journey on the map, there and back, alone and without baggage
-# (2026-12-25). Scope: the leader, hidden event: no option's tooltip may start it.
-kehillah_ct_man_sets_out_effect = {
-	scope:kehillah_ct = { set_variable = { name = kehillah_ct_traveller value = scope:kehillah_ct_sent } }
-	scope:kehillah_ct_sent = {
-		add_character_modifier = { modifier = kehillah_ct_light_modifier }
-		start_travel_plan = {
-			destination = scope:kehillah_ct_place.title_province
-			players_use_planner = no
-			return_trip = yes
-		}
-	}
-	trigger_event = { id = kehillah_work.0261 days = 2 }
-}
-# A wait that fits the distance, there and back, where nobody is seen to travel.
-# Scope: the leader; scope:kehillah_ct. The steps are those of KehillahContractRoad.
-kehillah_ct_road_wait_effect = {
-	if = {
-		limit = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_4 } } }
-		kehillah_ct_wait_effect = { EVENT = $EVENT$ MIN = 330 MAX = 420 }
-	}
-	else_if = {
-		limit = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_3 } } }
-		kehillah_ct_wait_effect = { EVENT = $EVENT$ MIN = 210 MAX = 270 }
-	}
-	else_if = {
-		limit = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_2 } } }
-		kehillah_ct_wait_effect = { EVENT = $EVENT$ MIN = 130 MAX = 170 }
-	}
-	else_if = {
-		limit = { scope:kehillah_ct = { kehillah_ct_road_beyond_trigger = { DISTANCE = kehillah_ct_road_step_1 } } }
-		kehillah_ct_wait_effect = { EVENT = $EVENT$ MIN = 60 MAX = 100 }
-	}
-	else = { kehillah_ct_wait_effect = { EVENT = $EVENT$ MIN = 25 MAX = 40 } }
-}
-# The leader goes. The same journey as the Envoy's (kehillah_ct_start_journey_effect).
-kehillah_ct_go_buy_effect = {
-	custom_tooltip = kehillah_ct_go_buy_tt
-	hidden_effect = { trigger_event = kehillah_work.0263 }
-}
-kehillah_ct_start_buying_effect = {
-	set_variable = { name = kehillah_ct_errand value = scope:kehillah_ct }
-	scope:kehillah_ct = { set_variable = { name = kehillah_ct_traveller value = root } }
-	if = {
-		limit = { location = scope:kehillah_ct_place.title_province }
-		save_scope_as = kehillah_ct_envoy
-		scope:kehillah_ct = { set_variable = { name = kehillah_ct_was_heard value = yes } }
-		trigger_event = { id = kehillah_work.0265 days = 1 }
-	}
-	else = {
-		start_travel_plan = {
-			destination = scope:kehillah_ct_place.title_province
-			on_arrival_event = kehillah_work.0264
-			on_arrival_destinations = all_but_last
-			on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
-			return_trip = yes
-		}
-		# If he never arrives.
-		trigger_event = { id = kehillah_work.0204 days = kehillah_ct_journey_days }
-	}
-}
-# The lord hears who went for it.
-kehillah_ct_went_myself_effect = {
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
-}
-kehillah_ct_bargain_effect = {
-	kehillah_ct_much_better_effect = yes
-	add_treasury_or_gold = kehillah_ct_small_cost_value
-}
-# Their head buys for us and keeps something for the trouble.
-kehillah_ct_contact_buys_effect = {
-	kehillah_ct_much_better_effect = yes
-	scope:kehillah_ct_contact = {
-		add_opinion = { target = root modifier = pleased_opinion opinion = 15 }
-		hidden_effect = { add_treasury_or_gold = kehillah_ct_small_cost_value }
-	}
-}
 
 # =====================================================================
 # THE COMMUNITIES THE COMPUTER LEADS (kehillah_work_elsewhere_effects.txt).
@@ -938,7 +631,6 @@ kehillah_ct_elsewhere_poem_effect = {
 		scope:kehillah_ct_poet = { save_scope_as = kehillah_ct_man }
 		kehillah_ct_elsewhere_roll_effect = {
 			SKILL = learning
-			KEY = poem
 			WELL = kehillah_ct_elsewhere_poem_well_effect
 			BADLY = kehillah_ct_elsewhere_nothing_effect
 		}

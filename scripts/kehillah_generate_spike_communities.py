@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # key, county, rgb, coa colour, display name, adjective, founded (approx), description
 COMMUNITIES = [
-    ("saragossa", "c_zaragoza", (170, 110, 60), "red", "Saragossa", "Saragossan Jewish", 900,
+    ("saragossa", "c_zaragoza", (170, 110, 60), "red", "Saragossa", "Saragossan Jewish", 839,
      "The great Jewish community of the Ebro, home of Ibn Gabirol, Ibn Janah and Bahya ibn Paquda."),
     ("seville", "c_sevilla", (190, 140, 60), "yellow", "Seville", "Sevillian Jewish", 900,
      "A wealthy Andalusi community at the court of the Abbadid kings."),
@@ -22,7 +22,7 @@ COMMUNITIES = [
      "A port community of the Zirid kingdom, where Samuel ha-Nagid once kept a spice shop and Ibn Gabirol was born."),
     ("denia", "c_denia", (150, 120, 80), "blue_light", "Denia", "Denian Jewish", 1000,
      "A taifa port whose Jewish community later took Isaac ben Reuben al-Bargeloni as its judge."),
-    ("barcelona", "c_barcelona", (160, 70, 70), "yellow", "Barcelona", "Barcelonan Jewish", 876,
+    ("barcelona", "c_barcelona", (160, 70, 70), "yellow", "Barcelona", "Barcelonan Jewish", 860,
      "A Catalan community under the counts of Barcelona, its sages known as far as Benjamin of Tudela's travels."),
     ("gerona", "c_girona", (140, 80, 80), "red", "Gerona", "Geronese Jewish", 890,
      "A small Catalan congregation in the shadow of the cathedral."),
@@ -97,6 +97,16 @@ COMMUNITIES = [
      "A trading community at the head of the Gulf, which Benjamin of Tudela counts among the large communities of Babylonia."),
     ("samarkand", "c_samarkand", (95, 130, 150), "blue", "Samarkand", "Samarkandi Jewish", 700,
      "A community of the great Sogdian caravan city, where Benjamin of Tudela reports many Jews under a nasi."),
+    # 2026-12-27 (Daniel): 867 felt sparse. New seats for that start only; sources in
+    # docs/implementation/2026-12-27-daniels-notes.md.
+    ("lyon", "c_lyon", (130, 95, 140), "purple", "Lyon", "Lyonnais Jewish", 820,
+     "A community of merchants on the Rhone, under the emperor's own protection. Its archbishops wrote to him against it for thirty years."),
+    ("tahert", "c_tahert", (170, 125, 85), "green", "Tahert", "Taherti Jewish", 800,
+     "A community of the Rustamid capital in the central Maghreb, where Yehuda ibn Quraysh compared the words of Hebrew, Aramaic and Arabic."),
+    ("kollam", "c_venadu", (90, 140, 120), "blue", "Kollam", "Kollam Jewish", 849,
+     "Traders of the Malabar coast. Jews signed the copper plates of 849 as witnesses, in Hebrew letters."),
+    ("khanfu", "c_guangzhou", (120, 70, 80), "red", "Khanfu", "Khanfu Jewish", 800,
+     "Merchants from Persia and Iraq in the great harbour of southern China, whom Arab travellers call Khanfu."),
 ]
 
 # Bookmark holders. A string ID reuses an existing character; a tuple makes a new leader:
@@ -106,12 +116,71 @@ H867 = {
     "jaen": "9002101",        # Ezra ibn Shaprut, Hasdai's grandfather
     "basra": (9001280, "Natan", "bavlim", "stewardship", False, 825, 895, None, "representative"),
     "samarkand": (9001283, "Yosef", "radhanite", "stewardship", False, 828, 896, None, "representative"),
+    # 2026-12-27
+    "saragossa": (9001287, "Yitzhak", "sephardi", "stewardship", False, 822, 890, None, "representative; Bodo-Eleazar lived in this city"),
+    "barcelona": (9001288, "Yehuda", "sephardi", "diplomacy", False, 826, 895, None, "Judah, called 'our faithful' by Charles the Bald, who sent gold with him to the bishop in 876-877"),
+    "marseille": (9001289, "Meir", "provenci", "stewardship", False, 824, 892, None, "representative"),
+    "lyon": (9001290, "David", "provenci", "diplomacy", False, 818, 888, None, "representative; the name of a Lyon merchant with an imperial charter of about 825"),
+    "sijilmasa": (9001291, "Shlomo", "maaravi", "stewardship", False, 825, 893, None, "representative"),
+    "djerba": (9001292, "Natan", "maaravi", "learning", True, 820, 890, None, "representative"),
+    "salonica": (9001293, "Shabbetai", "romaniote", "stewardship", False, 823, 891, None, "representative"),
+    "aleppo": (9001294, "Avraham", "mustarab", "stewardship", False, 821, 889, None, "representative"),
+    "tyre": (9001295, "Efraim", "mustarab", "stewardship", False, 826, 894, None, "representative"),
+    "mosul": (9001296, "Hananel", "bavlim", "learning", True, 819, 888, None, "representative"),
+    "hamadan": (9001297, "Mordechai", "radhanite", "stewardship", False, 827, 896, None, "representative"),
+    "kollam": (9001298, "Yitzhak", "kochinim", "stewardship", False, 822, 890, None, "representative; an Isaac signed the plates of 849"),
+    "khanfu": (9001299, "Yosef", "radhanite", "stewardship", False, 830, 879, None, "representative"),
+    "tahert": "9001300",      # Yehuda ibn Quraysh, below
 }
 # Later holders of an 867 seat, (year, id or None for vacant). Replaces the default end in 900.
 # Each hand-over falls on the day the previous holder dies.
 H867_LATER = {
     "jaen": [(905, "9002078"),   # Isaac ibn Shaprut, Hasdai's father, d. 950
              (950, None)],       # vacant until the 1066 seat
+    "khanfu": [(879, None)],     # Huang Chao's army takes the city and kills its foreign merchants
+}
+# The same for an 1178 seat, instead of the default end in 1210.
+H1178_LATER = {
+    "mosul": ["1185.1.1 = { holder = 0 } # Zakkai's estimated death. The succession is uncertain.",
+              "1216.1.1 = { liege = 0 holder = 9000640 government = kehillah_government succession_laws = { kehillah_appointment_succession_law } } # Al-Harizi attests David in Mosul.",
+              "1217.1.1 = { holder = 0 } # End of the modeled interval. David's death date is unknown."],
+}
+# Leaders with more to them than the tables hold: id -> the whole definition.
+RAW_LEADERS = {
+    9001221: """# Zakkai ha-Nasi, named by Benjamin of Tudela as Davidic. The 1178 tenure is approximate.
+9001221 = {
+	name = "Zakkai"
+	dynasty = 9000064
+	rite = "rabbinism"
+	culture = "bavlim"
+	diplomacy = 10
+	trait = education_diplomacy_3
+	trait = kehillah_rabbi_trait
+	trait = ben_david
+	1115.1.1 = { birth = "1115.1.1" }
+	1178.1.1 = { effect = { add_character_flag = kehillah_regional_nasi_flag } }
+	1185.1.1 = { death = "1185.1.1" }
+}
+""",
+    9001300: """# Yehuda ibn Quraysh of Tahert, grammarian and physician, author of the Risala to the Jews of
+# Fez. DOCUMENTED: he lived in Tahert in the 9th century and quotes how "the Danite" spoke
+# Hebrew. ESTIMATED: both dates, and that he led the community.
+9001300 = {
+	name = "Yehuda"
+	dynasty = 9000104
+	rite = "rabbinism"
+	culture = "maaravi"
+	learning = 14
+	trait = education_learning_4
+	trait = lifestyle_physician
+	trait = kehillah_rabbi_trait
+	trait = diligent
+	trait = curious
+	trait = patient
+	833.1.1 = { birth = "833.1.1" }
+	900.1.1 = { death = "900.1.1" }
+}
+""",
 }
 H1066 = {
     "saragossa": "9002097",   # Bahya ibn Paquda
@@ -170,6 +239,8 @@ H1178 = {
     "samarkand": (9001285, "Ovadyah", "radhanite", "diplomacy", True, 1120, 1190, None, "Benjamin's R. Obadiah the Nasi"),
 }
 
+ARMS_HEAD = ("# Editorial community heraldry; generated by scripts/kehillah_community_arms.py.\n"
+             "# Regional styles are artistic choices, not historical arms.\n")
 GOV = "government = kehillah_government succession_laws = { kehillah_appointment_succession_law }"
 
 
@@ -185,7 +256,7 @@ def write(path, text):
 
 def main():
     head = "# GENERATED by scripts/kehillah_generate_spike_communities.py -- edit the tables there.\n"
-    lt, th, coa, loc, ch = [head], [head], [head], ["l_english:\n", " # GENERATED by scripts/kehillah_generate_spike_communities.py\n"], [head]
+    lt, th, coa, loc, ch = [head], [head], [ARMS_HEAD], ["l_english:\n", " # GENERATED by scripts/kehillah_generate_spike_communities.py\n"], [head]
     reg, seed = [], []
     for key, county, rgb, coacol, name, adj, founded, desc in COMMUNITIES:
         t = f"d_kehillah_{key}"
@@ -215,7 +286,8 @@ def main():
             lines.append("\t1100.1.1 = { holder = 0 }")
         if key in H1178:
             lines.append(f"\t1178.1.1 = {{ liege = 0 holder = {holder_id(H1178[key])} {GOV} }}")
-            lines.append("\t1210.1.1 = { holder = 0 }")
+            for line in H1178_LATER.get(key, ["1210.1.1 = { holder = 0 }"]):
+                lines.append("\t" + line)
         lines.append("}")
         th.append("\n".join(lines) + "\n")
         coa.append("\n" + community_arms(t, coacol))
@@ -230,10 +302,16 @@ def main():
             if isinstance(h, str):
                 continue
             cid, nm, cul, skill, rabbi, b, d, dyn, note = h
+            if cid in RAW_LEADERS:
+                ch.append(RAW_LEADERS[cid])
+                continue
             traits = f"trait = education_{skill}_3" + (" trait = kehillah_rabbi_trait" if rabbi else "")
             dyn_s = f" dynasty = {dyn}" if dyn else ""
             ch.append(f'{cid} = {{ name = "{nm}"{dyn_s} rite = "rabbinism" culture = "{cul}" {skill} = 10 {traits} '
                       f'{b}.1.1 = {{ birth = "{b}.1.1" }} {d}.1.1 = {{ death = "{d}.1.1" }} }} # {key}: {note}; dates estimated\n')
+
+    used = {h[0] for book in (H867, H1066, H1178) for h in book.values() if not isinstance(h, str)}
+    ch += [text for cid, text in RAW_LEADERS.items() if cid not in used]
 
     write("common/landed_titles/kehillah_spike_landed_titles.txt", "".join(lt))
     write("history/titles/kehillah_spike_titles.txt", "".join(th))

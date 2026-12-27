@@ -218,10 +218,41 @@ kehillah_household_refresh_effect = {
 					clear_saved_scope = kh_ref_keep_note
 					scope:kh_note_head ?= { save_scope_as = kh_ref_keep_note }
 					var:kehillah_household_head = { save_scope_as = kh_note_head }
+					# 2026-12-27 (Daniel): it was a window with nothing to decide, and it
+					# opened on the first day, for families who had always been here.
+					# Now a line in the feed, and none in the first year.
 					scope:kh_ref_leader = {
 						if = {
-							limit = { is_ai = no }
-							trigger_event = { id = kehillah_householder_audience.1 days = 1 }
+							limit = {
+								is_ai = no
+								years_from_game_start >= 1
+							}
+							send_interface_message = {
+								type = msg_kehillah_household_joined
+								title = kehillah_householder_audience.1.t
+								desc = {
+									first_valid = {
+										triggered_desc = {
+											trigger = { scope:kh_note_head = { has_variable = kehillah_baal_bayit_promoted } }
+											desc = kehillah_householder_audience.1.promoted
+										}
+										triggered_desc = {
+											trigger = { scope:kh_note_head = { has_character_flag = kehillah_recent_arrival exists = primary_spouse } }
+											desc = kehillah_householder_audience.1.newcomer_married
+										}
+										triggered_desc = {
+											trigger = { scope:kh_note_head = { has_character_flag = kehillah_recent_arrival } }
+											desc = kehillah_householder_audience.1.newcomer
+										}
+										triggered_desc = {
+											trigger = { scope:kh_note_head = { exists = primary_spouse } }
+											desc = kehillah_householder_audience.1.married
+										}
+										desc = kehillah_householder_audience.1.of_age
+									}
+								}
+								left_icon = scope:kh_note_head
+							}
 						}
 					}
 					scope:kh_ref_keep_note ?= { save_scope_as = kh_note_head }

@@ -35,6 +35,8 @@ PICTURES = {
     "book_search_mena": "book_search_mena",
     "yeshiva_visit_europe": "yeshiva_door_europe",
     "yeshiva_visit_mena": "yeshiva_door_mena",
+    "seek_seat_europe": "seek_seat_europe",
+    "seek_seat_mena": "seek_seat_mena",
 }
 
 

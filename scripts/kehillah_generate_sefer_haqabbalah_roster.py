@@ -138,7 +138,7 @@ OTHERS = [
     (9003002, 'Simeon', 'ashkenazi', 988, 1010, {'father': 9003001, 'note': 'son who left the faith in the traditional account; Gershom mourned him'}, 'Mainz', 'Gershom\'s son Simeon'),
     (9003003, 'Eliezer', 'ashkenazi', 992, 1055, {'father': 9003001}, 'Mainz', 'Gershom\'s son Eliezer'),
     (9003004, 'Jacob', 'ashkenazi', 990, 1064, {'note': 'Jacob ben Yakar, Rashi\'s teacher; his successor at Worms is Isaac ha-Levi (9000002)'}, 'Worms', 'Jacob ben Yakar, teacher of Rashi'),
-    (9003005, 'Menahem', 'sephardi', 910, 970, {'note': 'Menahem ben Saruq, secretary to Hasdai ibn Shaprut and author of the Mahberet'}, 'Cordoba', 'Menahem ben Saruq'),
+    (9003005, 'kehillah_sefer_author_menahem_ben_saruq', 'sephardi', 910, 970, {'note': 'Menahem ben Saruq, secretary to Hasdai ibn Shaprut and author of the Mahberet'}, 'Cordoba', 'Menahem ben Saruq'),
     (9003006, 'Dunash', 'sephardi', 920, 990, {'note': 'Dunash ibn Labrat, poet and grammarian who answered Menahem'}, 'Cordoba', 'Dunash ibn Labrat'),
     (9003007, 'Judah', 'sephardi', 945, 1000, {'note': 'Judah ben David Hayyuj, founder of Hebrew grammar by the triliteral root'}, 'Cordoba', 'Judah Hayyuj'),
     (9003008, 'Jonah', 'sephardi', 990, 1050, {'note': 'Jonah ibn Janah, grammarian and physician'}, 'Zaragoza', 'Jonah ibn Janah'),

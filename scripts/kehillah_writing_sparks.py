@@ -304,7 +304,9 @@ NAMED = {
     "work_rashi_talmud": [
         ("learning >= 15", "Learning 15", True),
         (xp("talmudics", 60), "Talmudics experience 60", True),
-        ("kehillah_lib_bavli_mastered_count_value >= 4", "Master 4 Bavli orders", True),
+        # 2026-12-27 (Daniel: he should have to work toward it): a player's Rashi masters the
+        # four orders like anyone else; an AI one keeps the short road ("ai").
+        ("kehillah_lib_bavli_mastered_count_value >= 4", "Master 4 Bavli orders", "ai"),
     ],
     "work_hilkhot_harif": [
         ("learning >= 16", "Learning 16", True),
@@ -333,7 +335,8 @@ NAMED = {
         ("learning >= 18", "Learning 18", True),
         (xp("talmudics", 80), "Talmudics experience 80", True),
         (landmarks.mastered("work_mishnah"), f"Master {name('work_mishnah')}", True),
-        ("kehillah_lib_yerushalmi_mastered_count_value >= 2", "Master 2 Yerushalmi orders", True),
+        # 2026-12-27 (Daniel: the Rambam should not be able to write the code on the first day).
+        ("kehillah_lib_yerushalmi_mastered_count_value >= 2", "Master 2 Yerushalmi orders", "ai"),
     ],
     "work_moreh_nevukhim": [
         (landmarks.mastered("work_emunot_vedeot"), f"Master {name('work_emunot_vedeot')}", False),
@@ -390,7 +393,9 @@ def niche_conditions(key: str) -> list[tuple[str, str]]:
     out = []
     if work.get("named"):
         for cond, label, shortcut in NAMED[key]:
-            if shortcut:
+            if shortcut == "ai":
+                cond = f"OR = {{ AND = {{ is_ai = yes {SHORTCUT[key]} }} {cond} }}"
+            elif shortcut:
                 cond = f"OR = {{ {SHORTCUT[key]} {cond} }}"
             out.append((cond, label))
     else:
@@ -772,7 +777,9 @@ def effects() -> str:
             *(f"\tset_variable = {{ name = kehillah_spark_toast_{k} value = var:kehillah_spark_$S$_{k} }}" for k in SAID),
             "\tsend_interface_toast = { type = msg_kehillah_spark_toast title = kehillah_spark_$KIND$_toast_t desc = kehillah_spark_$KIND$_toast left_icon = this }", "}"]
     out += ["# All six places: for the Learning window, and after anything that may have moved a line.",
-            "kehillah_spark_ripen_all_effect = {"] + [f"\tkehillah_spark_refresh_slot_effect = {{ S = {s} }}" for s in SLOTS] + ["}"]
+            "kehillah_spark_ripen_all_effect = {",
+            "\tif = {", "\t\tlimit = { is_ai = no kehillah_spark_is_historical_author_trigger = yes }",
+            *(f"\t\tkehillah_spark_own_idea_upgrade_effect = {{ S = {s} }}" for s in SLOTS), "\t}"] + [f"\tkehillah_spark_refresh_slot_effect = {{ S = {s} }}" for s in SLOTS] + ["}"]
     out += ["# Scope: the character the Learning window shows.", "kehillah_spark_list_slots_effect = {", "\tclear_variable_list = kehillah_spark_slots"] + \
            [line for d in DISCS for line in [f"\tclear_variable_list = kehillah_spark_slots_{d}"] + [
                f"\tadd_to_variable_list = {{ name = kehillah_spark_slots_{d} target = flag:{d}_{n} }}" for n in (1, 2)]] + ["}", ""]
@@ -946,8 +953,11 @@ def effects() -> str:
             more = f"kehillah_spark_reads_{f}_value >= 1" if f in N.READ_NEED else "kehillah_deed_letter_count_value >= 1"
             out.append(f"\t\t10 = {{ trigger = {{ kehillah_spark_can_hold_{f}_trigger = yes {more} }} kehillah_spark_idea_{f}_effect = yes }}")
     out += ["\t\t1 = { }", "\t}", "}"]
-    out += ["", "# Scope: an AI writer, yearly. A historical author holds his own work, in the first place of its",
-            "# discipline, until what that work asks of him is done.", "kehillah_spark_ai_author_effect = {"]
+    out += ["", "# ---- A historical author's own work ----",
+            "# kehillah_spark_own_idea_in_<work>_effect describes the idea in the kehillah_in_* locals.",
+            "# Scope: the author, a player. Gives him the idea for his own $WORK$ (work_rashi_talmud ...).",
+            "kehillah_spark_receive_own_idea_effect = {", "\tkehillah_spark_own_idea_in_$WORK$_effect = yes", "\tkehillah_spark_receive_effect = yes", "}"]
+    ai_author, upgrade = [], []
     for key in HIST_AUTHOR:
         niche = HIST_NICHE[key]
         form = landmarks.FORMS[key]
@@ -960,14 +970,30 @@ def effects() -> str:
         elif niche == "super":
             work, track, way = N.GLOSSED_BY[key], "t_work_bavli_nezikin_iyyun", N.READING_ID["iyyun"]
         held = " ".join(f"var:kehillah_spark_{disc}_{n}_hist ?= flag:{key}" for n in (1, 2))
-        out += ["\tif = {",
-                f"\t\tlimit = {{ kehillah_spark_is_author_of_{key}_trigger = yes NOT = {{ has_global_variable = kehillah_wk_{key}_written }} NOR = {{ {held} var:kehillah_writing_slot ?= flag:{disc}_1 }} }}",
-                "\t\tkehillah_spark_in_reset_effect = yes", f"\t\t{loc_in('hist', f'flag:{key}')}", f"\t\t{loc_in('niche', f'flag:{niche}')}",
-                f"\t\t{loc_in('form', f'flag:{form}')}", f"\t\t{loc_in('genre', f'flag:{FORMS[form][1]}')}", f"\t\t{loc_in('work', f'flag:{work}')}",
-                f"\t\t{loc_in('track', f'flag:{track}')}", f"\t\t{loc_in('way', way)}", f"\t\t{loc_in('gloss_size', 3)}"]
+        out += [f"kehillah_spark_own_idea_in_{key}_effect = {{",
+                "\tkehillah_spark_in_reset_effect = yes", f"\t{loc_in('hist', f'flag:{key}')}", f"\t{loc_in('niche', f'flag:{niche}')}",
+                f"\t{loc_in('form', f'flag:{form}')}", f"\t{loc_in('genre', f'flag:{FORMS[form][1]}')}", f"\t{loc_in('work', f'flag:{work}')}",
+                f"\t{loc_in('track', f'flag:{track}')}", f"\t{loc_in('way', way)}", f"\t{loc_in('gloss_size', 3)}"]
         if form in N.THESES:
-            out += [f"\t\t{loc_in('tenet', f'flag:{HIST_TENET[key]}')}", f"\t\t{loc_in('tenet_is', f'tenet:{HIST_TENET[key]}')}"]
-        out += ["\t\tkehillah_spark_measure_effect = yes", f"\t\tkehillah_spark_store_effect = {{ S = {disc}_1 }}", "\t}"]
+            out += [f"\t{loc_in('tenet', f'flag:{HIST_TENET[key]}')}", f"\t{loc_in('tenet_is', f'tenet:{HIST_TENET[key]}')}"]
+        out += ["}"]
+        unwritten = f"kehillah_spark_is_author_of_{key}_trigger = yes NOT = {{ has_global_variable = kehillah_wk_{key}_written }}"
+        ai_author += ["\tif = {",
+                      f"\t\tlimit = {{ {unwritten} NOR = {{ {held} var:kehillah_writing_slot ?= flag:{disc}_1 }} }}",
+                      f"\t\tkehillah_spark_own_idea_in_{key}_effect = yes",
+                      "\t\tkehillah_spark_measure_effect = yes", f"\t\tkehillah_spark_store_effect = {{ S = {disc}_1 }}", "\t}"]
+        argues = f" var:kehillah_spark_$S$_tenet ?= flag:{HIST_TENET[key]}" if form in N.THESES else ""
+        same_text = f" var:kehillah_spark_$S$_work ?= flag:{work}" if niche == "super" else ""
+        upgrade += [f"\tif = {{ limit = {{ var:kehillah_spark_$S$_niche ?= flag:{niche}{argues}{same_text} {unwritten} }} "
+                    f"set_variable = {{ name = kehillah_spark_$S$_hist value = flag:{key} }} }}"]
+    out += ["# Scope: an AI writer, yearly. A historical author holds his own work, in the first place of its",
+            "# discipline, until what that work asks of him is done.", "kehillah_spark_ai_author_effect = {", *ai_author, "}",
+            "# 2026-12-27 (Daniel: Rashi wrote a \"Leket Shlomo\", not Rashi on the Torah). Scope: a player who is a",
+            "# historical author. An idea of the very kind his own book is becomes the idea for that book: it",
+            "# waits until he has done what the book asks, and the book then bears its historical name.",
+            "kehillah_spark_own_idea_upgrade_effect = {", "\tif = {",
+            "\t\tlimit = { has_variable = kehillah_spark_$S$_niche var:kehillah_spark_$S$_hist ?= flag:none NOT = { var:kehillah_writing_slot ?= flag:$S$ } }",
+            *("\t" + line for line in upgrade), "\t}"]
     out += ["}", "# Scope: the keeper of Petahiah's travel notes: a chronicle whose reading is done.",
             "kehillah_spark_petahiah_effect = {", "\tkehillah_spark_in_reset_effect = yes", f"\t{loc_in('hist', 'flag:petahiah')}", f"\t{loc_in('niche', 'flag:chronicle')}",
             f"\t{loc_in('form', 'flag:chronicle')}", f"\t{loc_in('way', N.READING_ID['tradition'])}", f"\t{loc_in('work', 'flag:petahiah_travel_notes')}",

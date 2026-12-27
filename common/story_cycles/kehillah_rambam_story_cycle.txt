@@ -1,0 +1,123 @@
+﻿# The Rambam's story (docs/spec/2026-12-26-the-rambams-story.md), 1178.
+# It opens scenes; the book is written with the ordinary writing scheme and
+# judged with the ordinary reviews.
+#
+# var:kehillah_rambam_story_phase
+#   0  the year in bed is still to be answered
+#   1  he has the idea for the code, and writes it
+#   2  the code is finished; the first copy and the Raavad's letter
+#   3  the letter is answered, or will never come; the last scene
+# On the owner: kehillah_rambam_story_wait (timed), the time a letter needs.
+story_kehillah_rambam = {
+	visible = yes
+	icon = { reference = "gfx/interface/icons/artifact/artifact_chronicle.dds" }
+	visualization = {
+		decisions = { kehillah_write_book_decision }
+		basic_counter = {
+			variable_name = "kehillah_rambam_story_phase"
+			min = 0
+			max = 3
+			label = KEHILLAH_RAMBAM_STORY_PROGRESS
+		}
+	}
+	on_setup = { set_variable = { name = kehillah_rambam_story_phase value = 0 } }
+	on_owner_death = { end_story = yes }
+	on_end = { debug_log = "kehillah_rambam_story: ended" }
+
+	effect_group = {
+		months = 1
+		first_valid = {
+			# The last scene.
+			triggered_effect = {
+				trigger = {
+					var:kehillah_rambam_story_phase = 3
+					story_owner = {
+						kehillah_rambam_story_free_trigger = yes
+						NOT = { has_variable = kehillah_rambam_story_wait }
+					}
+				}
+				effect = {
+					# Not sent again while it waits for an answer.
+					story_owner = {
+						set_variable = { name = kehillah_rambam_story_wait value = yes days = 180 }
+						trigger_event = kehillah_rambam_story.0004
+					}
+				}
+			}
+			# The Raavad has the book in his hands, reads it, and writes.
+			triggered_effect = {
+				trigger = {
+					var:kehillah_rambam_story_phase = 2
+					story_owner = {
+						kehillah_rambam_story_free_trigger = yes
+						NOT = { has_variable = kehillah_rambam_story_wait }
+					}
+					character:9001125 ?= {
+						is_alive = yes
+						kehillah_review_can_cherem_work_mishneh_torah_trigger = yes
+					}
+				}
+				effect = {
+					# He has until the next pulses to be answered: the scene is not sent twice.
+					story_owner = { set_variable = { name = kehillah_rambam_story_wait value = yes days = 180 } }
+					character:9001125 = { kehillah_review_approver_reads_effect = { KEY = work_mishneh_torah } }
+					story_owner = { trigger_event = kehillah_rambam_story.0003 }
+				}
+			}
+			# He is dead, in prison, or has already judged the book: no letter will come.
+			triggered_effect = {
+				trigger = {
+					var:kehillah_rambam_story_phase = 2
+					story_owner = { NOT = { has_variable = kehillah_rambam_story_wait } }
+					NOT = {
+						character:9001125 ?= {
+							is_alive = yes
+							kehillah_review_can_cherem_work_mishneh_torah_trigger = yes
+						}
+					}
+				}
+				effect = { set_variable = { name = kehillah_rambam_story_phase value = 3 } }
+			}
+			# The code is finished.
+			triggered_effect = {
+				trigger = {
+					var:kehillah_rambam_story_phase = 1
+					global_var:kehillah_wk_work_mishneh_torah_author ?= story_owner
+					story_owner = { kehillah_rambam_story_free_trigger = yes }
+				}
+				effect = {
+					set_variable = { name = kehillah_rambam_story_phase value = 2 }
+					# Long enough for the first copy to be sent; its scene sets the real time.
+					story_owner = {
+						set_variable = { name = kehillah_rambam_story_wait value = yes days = 1095 }
+						trigger_event = kehillah_rambam_story.0002
+					}
+				}
+			}
+			# Somebody else wrote it first.
+			triggered_effect = {
+				trigger = {
+					var:kehillah_rambam_story_phase = 1
+					has_global_variable = kehillah_wk_work_mishneh_torah_written
+					NOT = { global_var:kehillah_wk_work_mishneh_torah_author ?= story_owner }
+				}
+				effect = { set_variable = { name = kehillah_rambam_story_phase value = 3 } }
+			}
+			# The idea was lost, or there was no room for it: it comes back to him.
+			triggered_effect = {
+				trigger = {
+					var:kehillah_rambam_story_phase = 1
+					story_owner = {
+						kehillah_rambam_story_free_trigger = yes
+						NOR = {
+							has_variable = kehillah_rambam_idea_recent
+							kehillah_rambam_has_idea_trigger = yes
+							kehillah_writing_busy_trigger = yes
+						}
+					}
+				}
+				effect = { story_owner = { trigger_event = kehillah_rambam_story.0010 } }
+			}
+		}
+	}
+}

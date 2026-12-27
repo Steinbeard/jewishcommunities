@@ -70,13 +70,31 @@ kehillah_writing_choose_project_effect = {
 	}
 }
 
-# Scope: the author, after genre and form have been selected.
+# Scope: the author, after genre and form have been selected. A player chose
+# the language in kehillah_writing.0013 (2026-12-27); anyone else writes the
+# Talmud's subjects in Aramaic if he knows it, and the rest in Hebrew. Now and
+# then an AI author writes a book of his own, not a historical one, in the
+# tongue of home.
 kehillah_writing_set_manuscript_language_and_target_effect = {
 	if = {
-		limit = { var:kehillah_book_genre ?= flag:talmudics knows_language = language_aramaic }
-		set_variable = { name = kehillah_book_lang value = flag:aramaic }
+		limit = { NOT = { has_variable = kehillah_book_lang } }
+		if = {
+			limit = { var:kehillah_book_genre ?= flag:talmudics knows_language = language_aramaic }
+			set_variable = { name = kehillah_book_lang value = flag:aramaic }
+		}
+		else = { set_variable = { name = kehillah_book_lang value = flag:hebrew } }
+		if = {
+			limit = {
+				is_ai = yes
+				var:kehillah_writing_could ?= flag:none
+				kehillah_writing_has_own_tongue_trigger = yes
+			}
+			random = {
+				chance = 15
+				set_variable = { name = kehillah_book_lang value = flag:vernacular }
+			}
+		}
 	}
-	else = { set_variable = { name = kehillah_book_lang value = flag:hebrew } }
 	if = {
 		limit = { var:kehillah_writing_form ?= flag:responsa kehillah_has_good_bet_din_memory_trigger = yes }
 		set_variable = { name = kehillah_book_bet_din_inspiration value = yes }
@@ -108,6 +126,10 @@ kehillah_writing_start_effect = {
 		set_variable = { name = kehillah_writing_phase value = 0 }
 		set_variable = { name = kehillah_book_tally value = kehillah_writing_start_quality_value }
 		kehillah_writing_set_manuscript_language_and_target_effect = yes
+		if = {
+			limit = { var:kehillah_book_lang ?= flag:vernacular }
+			change_variable = { name = kehillah_book_tally add = kehillah_book_vernacular_ease }
+		}
 		start_scheme = { type = kehillah_writing target_character = root }
 		trigger_event = { id = kehillah_writing.0011 days = 1 }
 	}
@@ -188,6 +210,7 @@ kehillah_writing_end_study_effect = {
 # option applies the reward (deferred through kehillah_writing_defer_reward).
 kehillah_writing_clear_result_effect = {
 	remove_variable = kehillah_writing_result_school
+	remove_variable = kehillah_writing_result_lang
 	remove_variable = kehillah_writing_result_quality
 	remove_variable = kehillah_writing_result_partner
 	remove_variable = kehillah_writing_result_could
@@ -224,6 +247,7 @@ kehillah_writing_finish_effect = {
 	if = {
 		limit = { has_variable = kehillah_writing_success }
 		set_variable = { name = kehillah_writing_recent value = yes days = 3650 }
+		set_variable = { name = kehillah_writing_result_lang value = var:kehillah_book_lang }
 		kehillah_writing_remeasure_effect = yes
 		if = {
 			limit = { NOT = { has_variable = kehillah_petahiah_writing_travels } }
@@ -410,9 +434,39 @@ kehillah_writing_reward_effect = {
 		add_prestige = medium_prestige_gain
 	}
 	kehillah_subject_received_effect = yes
+	# 2026-12-27 (Daniel): what its language brings. Hebrew and Aramaic are read
+	# everywhere and for longer; the tongue of home reaches more people here.
+	if = {
+		limit = { has_variable = kehillah_writing_success }
+		if = {
+			limit = { var:kehillah_writing_result_lang ?= flag:vernacular }
+			add_piety = medium_piety_gain
+			custom_tooltip = kehillah_writing_own_tongue_copies_tt
+			hidden_effect = { trigger_event = kehillah_writing.0014 }
+		}
+		else = { add_prestige = medium_prestige_gain }
+	}
 	# A book that was not finished still taught its author.
 	if = {
 		limit = { NOT = { has_variable = kehillah_writing_success } }
 		add_learning_lifestyle_xp = 150
+	}
+}
+# Scope: the author of a book in the tongue of home, just finished. The three
+# most prosperous communities in reach that speak it copy the book at once.
+kehillah_writing_own_tongue_copies_effect = {
+	save_scope_as = kehillah_tongue_author
+	if = {
+		limit = { exists = var:kehillah_sefer_my_latest_work }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_writing_tongue_reader_trigger = yes }
+			order_by = var:kehillah_var_prosperity
+			max = 3
+			check_range_bounds = no
+			kehillah_days_give_copy_effect = { WORK = scope:kehillah_tongue_author.var:kehillah_sefer_my_latest_work }
+			debug_log = "kehillah_writing: a community copies a book in its own tongue"
+			debug_log_scopes = yes
+		}
 	}
 }

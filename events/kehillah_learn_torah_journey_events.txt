@@ -73,7 +73,8 @@ kehillah_learn_torah_journey.0001 = {
 	title = kehillah_learn_torah_journey.0001.t
 	desc = {
 		triggered_desc = {
-			trigger = { exists = scope:kehillah_visit_arrival_teacher }
+			# Not when he has taken us on already.
+			trigger = { scope:kehillah_visit_arrival_teacher ?= { kehillah_visit_new_teacher_trigger = { READER = root } } }
 			desc = kehillah_learn_torah_journey.0001.desc.teacher
 		}
 		first_valid = {
@@ -229,8 +230,24 @@ kehillah_learn_torah_journey.0001 = {
 			}
 		}
 		custom_tooltip = kehillah_learn_torah_journey.0001.teacher.tt
+		# 2026-12-27 (Daniel: "had a single event where he said I'm your master basically and I
+		# immediately turned home"): taking him as a teacher ended the visit. Now he sits down
+		# with you over the book you came for, and at its end teaches you a way of reading of
+		# his (kehillah_visit_master_lesson_effect); with no book chosen, the shelves.
+		set_variable = { name = kehillah_learn_torah_journey_chaining value = 1 }
 		hidden_effect = {
 			kehillah_depth_bind_teacher_effect = { STUDENT = root TEACHER = scope:kehillah_visit_arrival_teacher REASON = kehillah_relation_reason_visit }
+			set_variable = { name = kehillah_visit_master value = scope:kehillah_visit_arrival_teacher }
+		}
+		if = {
+			limit = { exists = scope:kehillah_journey_planned_work }
+			kehillah_journey_study_planned_work_effect = yes
+		}
+		else = {
+			hidden_effect = {
+				clear_saved_scope = kehillah_visit_arrival_teacher
+				trigger_event = kehillah_learn_torah_journey.0001
+			}
 		}
 		ai_chance = { base = 20 }
 	}

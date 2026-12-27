@@ -1,0 +1,521 @@
+﻿namespace = kehillah_rambam_story
+
+# =====================================================================
+# The Rambam's story, 1178. Flow and phases:
+# common/story_cycles/kehillah_rambam_story_cycle.txt.
+#   .0001  the year in bed           .0010  hidden: he has the idea
+#   .0002  the code is finished      .0011  hidden: the Raavad approves
+#   .0003  the Raavad objects        .0012  hidden: the Raavad bans it
+#   .0004  the last scene            .0013  hidden: the first copy arrives
+# Outside the story cycle, each at its own time:
+#   .0020  the student from Ceuta    .0021  hidden: Avraham is born
+#   .0022  a son
+# =====================================================================
+
+kehillah_rambam_story.0001 = {
+	type = character_event
+	title = kehillah_rambam_story.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_rambam_widow exists = scope:kehillah_rambam_niece }
+				desc = kehillah_rambam_story.0001.desc
+			}
+			desc = kehillah_rambam_story.0001.desc_alone
+		}
+	}
+	theme = learning
+	override_background = { reference = physicians_study }
+	left_portrait = { character = root animation = sadness }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_rambam_widow }
+		character = scope:kehillah_rambam_widow
+		animation = grief
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_rambam_niece }
+		character = scope:kehillah_rambam_niece
+	}
+	trigger = { kehillah_rambam_story_free_trigger = yes }
+	immediate = {
+		character:kehillah_david_ben_maimon_widow ?= {
+			if = { limit = { is_alive = yes } save_scope_as = kehillah_rambam_widow }
+		}
+		character:kehillah_david_ben_maimon_daughter ?= {
+			if = { limit = { is_alive = yes } save_scope_as = kehillah_rambam_niece }
+		}
+	}
+
+	# Medicine.
+	option = {
+		name = kehillah_rambam_story.0001.a
+		add_character_modifier = { modifier = kehillah_rambam_physician_modifier }
+		if = {
+			limit = { has_trait = lifestyle_physician }
+			add_trait_xp = { trait = lifestyle_physician value = 15 }
+		}
+		custom_tooltip = kehillah_rambam_idea_tt
+		hidden_effect = { trigger_event = kehillah_rambam_story.0010 }
+	}
+	# The community pays.
+	option = {
+		name = kehillah_rambam_story.0001.b
+		add_character_modifier = { modifier = kehillah_rambam_salary_modifier }
+		add_piety = medium_piety_loss
+		stress_impact = { base = medium_stress_impact_gain }
+		custom_tooltip = kehillah_rambam_idea_tt
+		hidden_effect = { trigger_event = kehillah_rambam_story.0010 }
+	}
+}
+
+# The idea is given here, not in the option: an option's effects are read
+# again every frame while its tooltip is open.
+kehillah_rambam_story.0010 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_rambam_has_idea_trigger = no }
+			kehillah_rambam_idea_effect = yes
+		}
+		random_owned_story = {
+			type = story_kehillah_rambam
+			limit = { var:kehillah_rambam_story_phase = 0 }
+			set_variable = { name = kehillah_rambam_story_phase value = 1 }
+		}
+		if = {
+			limit = { kehillah_rambam_has_idea_trigger = yes }
+			debug_log = "kehillah_rambam_story: he has the idea for the code"
+		}
+		else = { debug_log = "kehillah_rambam_story: no room for the idea" }
+	}
+}
+
+# The first copy arrives.
+kehillah_rambam_story.0013 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = var:kehillah_rambam_copy_to }
+	immediate = {
+		var:kehillah_rambam_copy_to = { kehillah_days_give_copy_effect = { WORK = flag:work_mishneh_torah } }
+		remove_variable = kehillah_rambam_copy_to
+	}
+}
+
+kehillah_rambam_story.0002 = {
+	type = character_event
+	title = kehillah_rambam_story.0002.t
+	desc = kehillah_rambam_story.0002.desc
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = personality_content }
+	lower_left_portrait = {
+		trigger = { exists = scope:kehillah_rambam_provence }
+		character = scope:kehillah_rambam_provence.holder
+	}
+	lower_center_portrait = {
+		trigger = { exists = scope:kehillah_rambam_baghdad }
+		character = scope:kehillah_rambam_baghdad.holder
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_rambam_yemen }
+		character = scope:kehillah_rambam_yemen.holder
+	}
+	immediate = {
+		title:d_kehillah_posquieres ?= {
+			if = { limit = { kehillah_rambam_can_receive_copy_trigger = yes } save_scope_as = kehillah_rambam_provence }
+		}
+		title:d_kehillah_pumbedita ?= {
+			if = { limit = { kehillah_rambam_can_receive_copy_trigger = yes } save_scope_as = kehillah_rambam_baghdad }
+		}
+		title:d_kehillah_sanaa ?= {
+			if = { limit = { kehillah_rambam_can_receive_copy_trigger = yes } save_scope_as = kehillah_rambam_yemen }
+		}
+	}
+	# Provence: the Raavad reads it soon, and is glad to have had it first.
+	option = {
+		name = kehillah_rambam_story.0002.a
+		trigger = { exists = scope:kehillah_rambam_provence }
+		kehillah_rambam_send_copy_effect = { SEAT = kehillah_rambam_provence }
+		hidden_effect = {
+			set_variable = { name = kehillah_rambam_first_copy value = flag:provence }
+			set_variable = { name = kehillah_rambam_story_wait value = yes days = 365 }
+		}
+	}
+	# Baghdad: the Gaon can't say it was kept from him.
+	option = {
+		name = kehillah_rambam_story.0002.b
+		trigger = { exists = scope:kehillah_rambam_baghdad }
+		kehillah_rambam_send_copy_effect = { SEAT = kehillah_rambam_baghdad }
+		add_prestige = medium_prestige_gain
+		hidden_effect = { set_variable = { name = kehillah_rambam_first_copy value = flag:baghdad } }
+	}
+	# Yemen: those who asked for it.
+	option = {
+		name = kehillah_rambam_story.0002.c
+		trigger = { exists = scope:kehillah_rambam_yemen }
+		kehillah_rambam_send_copy_effect = { SEAT = kehillah_rambam_yemen }
+		add_piety = medium_piety_gain
+		hidden_effect = { set_variable = { name = kehillah_rambam_first_copy value = flag:yemen } }
+	}
+	# None of the three has anyone to send it to.
+	option = {
+		name = kehillah_rambam_story.0002.d
+		trigger = {
+			NOR = {
+				exists = scope:kehillah_rambam_provence
+				exists = scope:kehillah_rambam_baghdad
+				exists = scope:kehillah_rambam_yemen
+			}
+		}
+		add_piety = minor_piety_gain
+	}
+}
+
+kehillah_rambam_story.0003 = {
+	type = character_event
+	title = kehillah_rambam_story.0003.t
+	desc = kehillah_rambam_story.0003.desc
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rambam_raavad animation = disapproval }
+	trigger = {
+		kehillah_rambam_story_free_trigger = yes
+		character:9001125 ?= {
+			is_alive = yes
+			kehillah_review_can_cherem_work_mishneh_torah_trigger = yes
+		}
+	}
+	immediate = {
+		character:9001125 = { save_scope_as = kehillah_rambam_raavad }
+	}
+
+	# Name the sources. Learning against his.
+	option = {
+		name = kehillah_rambam_story.0003.a
+		stress_impact = { base = minor_stress_impact_gain }
+		duel = {
+			skill = learning
+			target = scope:kehillah_rambam_raavad
+			50 = {
+				desc = kehillah_rambam_raavad_persuaded
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 }
+				modifier = {
+					add = 20
+					var:kehillah_rambam_first_copy ?= flag:provence
+					desc = kehillah_rambam_reason_first_copy
+				}
+				modifier = {
+					add = -15
+					has_character_modifier = kehillah_rambam_salary_modifier
+					desc = kehillah_rambam_reason_salary
+				}
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_rambam_raavad_persuaded_t
+					left_icon = scope:kehillah_rambam_raavad
+					add_prestige = medium_prestige_gain
+					custom_tooltip = kehillah_rambam_raavad_persuaded_tt
+				}
+				hidden_effect = { scope:kehillah_rambam_raavad = { trigger_event = kehillah_rambam_story.0011 } }
+			}
+			50 = {
+				desc = kehillah_rambam_raavad_unmoved
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_neutral
+					title = kehillah_rambam_raavad_unmoved_t
+					left_icon = scope:kehillah_rambam_raavad
+					custom_tooltip = kehillah_rambam_raavad_glosses_tt
+				}
+			}
+		}
+		kehillah_rambam_answered_effect = yes
+	}
+	# Tell him he missed the point. More to win, and a ban to lose.
+	option = {
+		name = kehillah_rambam_story.0003.b
+		duel = {
+			skill = diplomacy
+			target = scope:kehillah_rambam_raavad
+			50 = {
+				desc = kehillah_rambam_raavad_silenced
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 }
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_rambam_raavad_silenced_t
+					left_icon = scope:kehillah_rambam_raavad
+					add_prestige = major_prestige_gain
+				}
+			}
+			50 = {
+				desc = kehillah_rambam_raavad_bans
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 }
+				modifier = {
+					add = 15
+					has_character_modifier = kehillah_rambam_salary_modifier
+					desc = kehillah_rambam_reason_salary
+				}
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_rambam_raavad_bans_t
+					left_icon = scope:kehillah_rambam_raavad
+					custom_tooltip = kehillah_rambam_raavad_bans_tt
+				}
+				hidden_effect = { scope:kehillah_rambam_raavad = { trigger_event = kehillah_rambam_story.0012 } }
+			}
+		}
+		stress_impact = {
+			humble = minor_stress_impact_gain
+			compassionate = minor_stress_impact_gain
+		}
+		kehillah_rambam_answered_effect = yes
+	}
+	# No answer, as far as we know what he did.
+	option = {
+		name = kehillah_rambam_story.0003.c
+		custom_tooltip = kehillah_rambam_raavad_glosses_tt
+		add_piety = minor_piety_gain
+		kehillah_rambam_answered_effect = yes
+	}
+}
+
+# Root: the Raavad.
+kehillah_rambam_story.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_review_can_haskamah_work_mishneh_torah_trigger = yes }
+			kehillah_review_haskamah_effect = { KEY = work_mishneh_torah }
+			debug_log = "kehillah_rambam_story: the Raavad gives his approbation"
+		}
+		else = {
+			debug_log = "kehillah_rambam_story: persuaded, but the book is outside the window for an approbation"
+		}
+		character:maimonides_1 ?= { save_scope_as = kehillah_rambam_writer }
+		if = {
+			limit = { exists = scope:kehillah_rambam_writer }
+			add_opinion = { target = scope:kehillah_rambam_writer modifier = respect_opinion opinion = 20 }
+		}
+	}
+}
+kehillah_rambam_story.0012 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { kehillah_review_can_cherem_work_mishneh_torah_trigger = yes }
+			kehillah_review_cherem_effect = { KEY = work_mishneh_torah READ = read }
+			debug_log = "kehillah_rambam_story: the Raavad bans the code"
+		}
+	}
+}
+
+kehillah_rambam_story.0004 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { NOT = { global_var:kehillah_wk_work_mishneh_torah_author ?= root } }
+				desc = kehillah_rambam_story.0004.t_other
+			}
+			desc = kehillah_rambam_story.0004.t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { NOT = { global_var:kehillah_wk_work_mishneh_torah_author ?= root } }
+				desc = kehillah_rambam_story.0004.desc_other
+			}
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_rambam_raavad
+					is_target_in_global_variable_list = { name = kehillah_wk_work_mishneh_torah_haskamot target = scope:kehillah_rambam_raavad }
+				}
+				desc = kehillah_rambam_story.0004.desc_approved
+			}
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_rambam_raavad
+					is_target_in_global_variable_list = { name = kehillah_wk_work_mishneh_torah_cherems target = scope:kehillah_rambam_raavad }
+				}
+				desc = kehillah_rambam_story.0004.desc_banned
+			}
+			desc = kehillah_rambam_story.0004.desc
+		}
+		triggered_desc = {
+			trigger = { kehillah_is_nagid_trigger = yes }
+			desc = kehillah_rambam_story.0004.desc_nagid
+		}
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = personality_content }
+	right_portrait = {
+		trigger = {
+			exists = scope:kehillah_rambam_raavad
+			scope:kehillah_rambam_raavad = { is_alive = yes }
+			global_var:kehillah_wk_work_mishneh_torah_author ?= root
+			OR = {
+				is_target_in_global_variable_list = { name = kehillah_wk_work_mishneh_torah_haskamot target = scope:kehillah_rambam_raavad }
+				is_target_in_global_variable_list = { name = kehillah_wk_work_mishneh_torah_cherems target = scope:kehillah_rambam_raavad }
+			}
+		}
+		character = scope:kehillah_rambam_raavad
+	}
+	immediate = {
+		character:9001125 ?= { save_scope_as = kehillah_rambam_raavad }
+	}
+	option = {
+		name = kehillah_rambam_story.0004.a
+		trigger = { global_var:kehillah_wk_work_mishneh_torah_author ?= root }
+		add_prestige = medium_prestige_gain
+		add_piety = medium_piety_gain
+	}
+	option = {
+		name = kehillah_rambam_story.0004.b
+		trigger = { NOT = { global_var:kehillah_wk_work_mishneh_torah_author ?= root } }
+		add_piety = minor_piety_gain
+	}
+	after = {
+		random_owned_story = { type = story_kehillah_rambam end_story = yes }
+	}
+}
+# Spring 1182. Yosef ben Yehuda of Ceuta, for whom he wrote the Moreh
+# Nevukhim. Writing it asks for study first (the idea's own checklist).
+kehillah_rambam_story.0020 = {
+	type = character_event
+	title = kehillah_rambam_story.0020.t
+	desc = kehillah_rambam_story.0020.desc
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_rambam_yosef animation = worry }
+	trigger = {
+		kehillah_rambam_story_free_trigger = yes
+		character:kehillah_yosef_ben_yehuda ?= {
+			is_alive = yes
+			is_landed = no
+			is_imprisoned = no
+			faith = root.faith
+		}
+	}
+	immediate = {
+		character:kehillah_yosef_ben_yehuda = { save_scope_as = kehillah_rambam_yosef }
+	}
+	option = {
+		name = kehillah_rambam_story.0020.a
+		add_courtier = scope:kehillah_rambam_yosef
+		if = {
+			limit = {
+				NOT = { has_global_variable = kehillah_wk_work_moreh_nevukhim_written }
+				has_trait = kehillah_rabbi_trait
+			}
+			add_trait_xp = { trait = kehillah_rabbi_trait track = hashkafa value = 5 }
+			custom_tooltip = kehillah_rambam_moreh_idea_tt
+		}
+		hidden_effect = { trigger_event = kehillah_rambam_story.0023 }
+	}
+	option = {
+		name = kehillah_rambam_story.0020.b
+		add_courtier = scope:kehillah_rambam_yosef
+		add_piety = medium_piety_gain
+		scope:kehillah_rambam_yosef = {
+			add_opinion = { target = root modifier = grateful_opinion opinion = 30 }
+		}
+		stress_impact = { impatient = minor_stress_impact_gain }
+	}
+}
+
+# The idea for the Moreh is given here, not in the option.
+kehillah_rambam_story.0023 = {
+	type = character_event
+	hidden = yes
+	trigger = { NOT = { has_global_variable = kehillah_wk_work_moreh_nevukhim_written } }
+	immediate = {
+		kehillah_spark_receive_own_idea_effect = { WORK = work_moreh_nevukhim }
+		# No place for it now: it comes back to him in half a year.
+		if = {
+			limit = {
+				NOR = {
+					var:kehillah_spark_hashkafa_1_hist ?= flag:work_moreh_nevukhim
+					var:kehillah_spark_hashkafa_2_hist ?= flag:work_moreh_nevukhim
+				}
+			}
+			trigger_event = { id = kehillah_rambam_story.0023 days = 180 }
+			debug_log = "kehillah_rambam_story: no room for the idea of the Moreh yet"
+		}
+		else = { debug_log = "kehillah_rambam_story: he has the idea for the Moreh" }
+	}
+}
+
+# June 1186. Whoever plays him. Tried again next year when Ester has only just
+# given birth, is with child, or is not with him.
+kehillah_rambam_story.0021 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		is_alive = yes
+		NOT = { has_variable = kehillah_rambam_avraham }
+		character:kehillah_rambam_wife ?= { is_alive = yes age <= 44 }
+	}
+	immediate = {
+		if = {
+			limit = {
+				is_imprisoned = no
+				character:kehillah_rambam_wife = {
+					is_spouse_of = root
+					is_pregnant = no
+					is_imprisoned = no
+					NOT = { any_child = { age < 1 } }
+				}
+			}
+			character:kehillah_rambam_wife = { save_scope_as = kehillah_rambam_mother }
+			kehillah_rambam_avraham_born_effect = yes
+			if = {
+				limit = { is_ai = no }
+				trigger_event = kehillah_rambam_story.0022
+			}
+		}
+		else = { trigger_event = { id = kehillah_rambam_story.0021 days = 365 } }
+	}
+}
+
+kehillah_rambam_story.0022 = {
+	type = character_event
+	title = kehillah_rambam_story.0022.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					any_child = {
+						is_male = yes
+						is_alive = yes
+						NOT = { this = scope:kehillah_rambam_avraham }
+					}
+				}
+				desc = kehillah_rambam_story.0022.desc_brother
+			}
+			desc = kehillah_rambam_story.0022.desc
+		}
+	}
+	theme = family
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:kehillah_rambam_mother animation = personality_content }
+	lower_right_portrait = { character = scope:kehillah_rambam_avraham }
+	trigger = {
+		exists = scope:kehillah_rambam_avraham
+		exists = scope:kehillah_rambam_mother
+	}
+	option = {
+		name = kehillah_rambam_story.0022.a
+		stress_impact = { base = medium_stress_impact_loss }
+	}
+}

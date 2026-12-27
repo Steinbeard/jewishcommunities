@@ -1,0 +1,620 @@
+﻿namespace = ep3_laamps
+
+# Jewish Communities override of ONE vanilla event: ep3_laamps.1001
+# ("The Roads We Walk", game/events/dlc/ep3/ep3_laamp_events.txt), the
+# starting camp followers of a new adventurer.
+# Vanilla makes the followers from the culture, faith and rite of the county
+# the camp stands in. Here a Jewish adventurer's followers share their own
+# culture, faith and rite; everyone else's are chosen as in vanilla.
+# Copied from vanilla (CK3 1.21.2). Its helper effects are private to its
+# file, so they are copied here under kehillah_ names, with the six
+# generators folded into one. Changes to the event itself are marked
+# "Jewish Communities". Re-diff against vanilla after a game update.
+
+scripted_effect kehillah_laamps_1001_pick_best_skill_effect = {
+	if = {
+		limit = {
+			NOT = { exists = scope:pick_$PICK$ }
+			calc_true_if = {
+				amount >= $POSITION$
+				$SKILL_1$ >= $SKILL_2$
+				$SKILL_1$ >= $SKILL_3$
+				$SKILL_1$ >= $SKILL_4$
+				$SKILL_1$ >= $SKILL_5$
+				$SKILL_1$ >= $SKILL_6$
+			}
+		}
+		save_scope_value_as = {
+			name = $SKILL_1$_char
+			value = yes
+		}
+		save_scope_value_as = {
+			name = pick_$PICK$
+			value = flag:$SKILL_1$
+		}
+	}
+}
+
+scripted_effect kehillah_laamps_1001_pick_best_skill_wrapper_effect = {
+	# Diplomacy.
+	if = {
+		limit = {
+			NOR = {
+				exists = scope:diplomacy_char
+				scope:pick_1 ?= flag:diplomacy
+				scope:pick_2 ?= flag:diplomacy
+				scope:pick_3 ?= flag:diplomacy
+			}
+		}
+		kehillah_laamps_1001_pick_best_skill_effect = {
+			SKILL_1 = diplomacy
+			POSITION = $POSITION$
+			SKILL_2 = martial
+			SKILL_3 = stewardship
+			SKILL_4 = intrigue
+			SKILL_5 = learning
+			SKILL_6 = prowess
+			PICK = $PICK$
+		}
+	}
+	# Martial.
+	if = {
+		limit = {
+			NOR = {
+				exists = scope:martial_char
+				scope:pick_1 ?= flag:martial
+				scope:pick_2 ?= flag:martial
+				scope:pick_3 ?= flag:martial
+			}
+		}
+		kehillah_laamps_1001_pick_best_skill_effect = {
+			SKILL_1 = martial
+			POSITION = $POSITION$
+			SKILL_2 = diplomacy
+			SKILL_3 = stewardship
+			SKILL_4 = intrigue
+			SKILL_5 = learning
+			SKILL_6 = prowess
+			PICK = $PICK$
+		}
+	}
+	# Stewardship.
+	if = {
+		limit = {
+			NOR = {
+				exists = scope:stewardship_char
+				scope:pick_1 ?= flag:stewardship
+				scope:pick_2 ?= flag:stewardship
+				scope:pick_3 ?= flag:stewardship
+			}
+		}
+		kehillah_laamps_1001_pick_best_skill_effect = {
+			SKILL_1 = stewardship
+			POSITION = $POSITION$
+			SKILL_2 = diplomacy
+			SKILL_3 = martial
+			SKILL_4 = intrigue
+			SKILL_5 = learning
+			SKILL_6 = prowess
+			PICK = $PICK$
+		}
+	}
+	# Intrigue.
+	if = {
+		limit = {
+			NOR = {
+				exists = scope:intrigue_char
+				scope:pick_1 ?= flag:intrigue
+				scope:pick_2 ?= flag:intrigue
+				scope:pick_3 ?= flag:intrigue
+			}
+		}
+		kehillah_laamps_1001_pick_best_skill_effect = {
+			SKILL_1 = intrigue
+			POSITION = $POSITION$
+			SKILL_2 = diplomacy
+			SKILL_3 = martial
+			SKILL_4 = stewardship
+			SKILL_5 = learning
+			SKILL_6 = prowess
+			PICK = $PICK$
+		}
+	}
+	# Learning.
+	if = {
+		limit = {
+			NOR = {
+				exists = scope:learning_char
+				scope:pick_1 ?= flag:learning
+				scope:pick_2 ?= flag:learning
+				scope:pick_3 ?= flag:learning
+			}
+		}
+		kehillah_laamps_1001_pick_best_skill_effect = {
+			SKILL_1 = learning
+			POSITION = $POSITION$
+			SKILL_2 = diplomacy
+			SKILL_3 = martial
+			SKILL_4 = stewardship
+			SKILL_5 = intrigue
+			SKILL_6 = prowess
+			PICK = $PICK$
+		}
+	}
+	# Prowess.
+	if = {
+		limit = {
+			NOR = {
+				exists = scope:prowess_char
+				scope:pick_1 ?= flag:prowess
+				scope:pick_2 ?= flag:prowess
+				scope:pick_3 ?= flag:prowess
+			}
+		}
+		kehillah_laamps_1001_pick_best_skill_effect = {
+			SKILL_1 = prowess
+			POSITION = $POSITION$
+			SKILL_2 = diplomacy
+			SKILL_3 = martial
+			SKILL_4 = stewardship
+			SKILL_5 = intrigue
+			SKILL_6 = learning
+			PICK = $PICK$
+		}
+	}
+}
+
+# Whose people the followers are. Root: the adventurer.
+scripted_effect kehillah_laamps_1001_follower_origin_effect = {
+	if = {
+		limit = { faith.religion = religion:judaism_religion }
+		culture = { save_scope_as = kehillah_follower_culture }
+		faith = { save_scope_as = kehillah_follower_faith }
+		rite = { save_scope_as = kehillah_follower_rite }
+	}
+	else = {
+		location.culture = { save_scope_as = kehillah_follower_culture }
+		location.faith = { save_scope_as = kehillah_follower_faith }
+		location.rite = { save_scope_as = kehillah_follower_rite }
+	}
+}
+
+scripted_effect kehillah_laamps_1001_generate_effect = {
+	create_character = {
+		template = pool_repopulate_$SKILL$
+		dynasty = none
+		culture = scope:kehillah_follower_culture
+		faith = scope:kehillah_follower_faith
+		rite = scope:kehillah_follower_rite
+		location = root.location
+		save_scope_as = $SKILL$_1
+		$SKILL$ = {
+			min_template_high_skill
+			max_template_high_skill
+		}
+		$OTHER_1$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_2$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_3$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_4$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_5$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		after_creation = { add_to_list = spawned_chars_list }
+	}
+	create_character = {
+		template = pool_repopulate_$SKILL$
+		dynasty = none
+		culture = scope:kehillah_follower_culture
+		faith = scope:kehillah_follower_faith
+		rite = scope:kehillah_follower_rite
+		location = root.location
+		save_scope_as = $SKILL$_2
+		$SKILL$ = {
+			min_template_high_skill
+			max_template_high_skill
+		}
+		$OTHER_1$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_2$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_3$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_4$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		$OTHER_5$ = {
+			min_template_average_skill
+			max_template_average_skill
+		}
+		after_creation = { add_to_list = spawned_chars_list }
+	}
+}
+
+scripted_effect kehillah_laamps_1001_boost_courtier_opinion_effect = {
+	hidden_effect = {
+		# Improve their opinion of us.
+		reverse_add_opinion = {
+			target = scope:$SKILL$_1
+			modifier = respect_opinion
+			opinion = 100
+		}
+		reverse_add_opinion = {
+			target = scope:$SKILL$_2
+			modifier = respect_opinion
+			opinion = 100
+		}
+		# And, just in case, make sure we like them.
+		add_opinion = {
+			target = scope:$SKILL$_1
+			modifier = respect_opinion
+			opinion = 100
+		}
+		add_opinion = {
+			target = scope:$SKILL$_2
+			modifier = respect_opinion
+			opinion = 100
+		}
+	}
+}
+
+scripted_effect kehillah_laamps_1001_add_courtiers_effect = {
+	# Nab our dudes.
+	add_courtier = scope:$SKILL$_1
+	add_courtier = scope:$SKILL$_2
+}
+
+scripted_trigger kehillah_laamps_1001_basic_trigger = {
+	has_none_of_variables = {
+		name = special_laamp_char
+		name = got_starting_courtiers
+	}
+	# In case you become a laamp then immediately become landed again.
+	has_government = landless_adventurer_government
+}
+
+ep3_laamps.1001 = {
+	id_override_priority = 10 # Jewish Communities: outrank vanilla (0) without overriding the whole file
+	type = character_event
+	title = ep3_laamps.1001.t
+	desc = {
+		desc = ep3_laamps.1001.desc.intro
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = blind }
+				desc = ep3_laamps.1001.desc.blind
+			}
+			desc = ep3_laamps.1001.desc.at_least_one_working_eye
+		}
+	}
+	theme = friendly
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	override_background = { reference = wilderness }
+
+	trigger = {
+		kehillah_laamps_1001_basic_trigger = yes
+		# Must be on land or else we don't know where to take our locals from.
+		exists = location.county
+	}
+
+	on_trigger_fail = {
+		if = {
+			limit = { kehillah_laamps_1001_basic_trigger = yes }
+			trigger_event = {
+				id = ep3_laamps.1001
+				months = { 1 3 }
+			}
+		}
+	}
+
+	cooldown = { years = 20 }
+
+	immediate = {
+		# Jewish Communities: Jewish adventurers travel with their own people.
+		kehillah_laamps_1001_follower_origin_effect = yes
+		# Alright, let's grab our best skills — we care about prowess so we need to do this the manual way.
+		## First best.
+		kehillah_laamps_1001_pick_best_skill_wrapper_effect = { POSITION = 5 PICK = 1 }
+		## Second best.
+		kehillah_laamps_1001_pick_best_skill_wrapper_effect = { POSITION = 4 PICK = 2 }
+		## Third best.
+		kehillah_laamps_1001_pick_best_skill_wrapper_effect = { POSITION = 3 PICK = 3 }
+		# Cool, now if we're the player, we generate our characters straight away so that we can display them in tooltips.
+		if = {
+			limit = { is_ai = no }
+			if = {
+				limit = { exists = scope:diplomacy_char }
+				kehillah_laamps_1001_generate_effect = { SKILL = diplomacy OTHER_1 = martial OTHER_2 = stewardship OTHER_3 = intrigue OTHER_4 = learning OTHER_5 = prowess }
+				kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = diplomacy }
+			}
+			if = {
+				limit = { exists = scope:martial_char }
+				kehillah_laamps_1001_generate_effect = { SKILL = martial OTHER_1 = diplomacy OTHER_2 = stewardship OTHER_3 = intrigue OTHER_4 = learning OTHER_5 = prowess }
+				kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = martial }
+			}
+			if = {
+				limit = { exists = scope:stewardship_char }
+				kehillah_laamps_1001_generate_effect = { SKILL = stewardship OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = intrigue OTHER_4 = learning OTHER_5 = prowess }
+				kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = stewardship }
+			}
+			if = {
+				limit = { exists = scope:intrigue_char }
+				kehillah_laamps_1001_generate_effect = { SKILL = intrigue OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = stewardship OTHER_4 = learning OTHER_5 = prowess }
+				kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = intrigue }
+			}
+			if = {
+				limit = { exists = scope:learning_char }
+				kehillah_laamps_1001_generate_effect = { SKILL = learning OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = stewardship OTHER_4 = intrigue OTHER_5 = prowess }
+				kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = learning }
+			}
+			if = {
+				limit = { exists = scope:prowess_char }
+				kehillah_laamps_1001_generate_effect = { SKILL = prowess OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = stewardship OTHER_4 = intrigue OTHER_5 = learning }
+				kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = prowess }
+			}
+		}
+		add_character_flag = got_starting_courtiers
+		# Plus, nicknamify as many as we can.
+		hidden_effect = {
+			every_in_list = {
+				list = spawned_chars_list
+				assign_random_nickname_effect = yes
+			}
+		}
+	}
+
+	# Diplomacy.
+	option = {
+		name = ep3_laamps.1001.a
+		trigger = { exists = scope:diplomacy_char }
+		skill = diplomacy
+
+		# Label what this means.
+		custom_tooltip = ep3_laamps.1001.a.tt
+		# For the player, we just add their pregenerated courtiers.
+		if = {
+			limit = { is_ai = no }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = diplomacy }
+		}
+		# For the AI, generate their characters here.
+		else = {
+			kehillah_laamps_1001_generate_effect = { SKILL = diplomacy OTHER_1 = martial OTHER_2 = stewardship OTHER_3 = intrigue OTHER_4 = learning OTHER_5 = prowess }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = diplomacy }
+			kehillah_laamps_1001_boost_courtier_opinion_effect = { SKILL = diplomacy }
+		}
+
+		# No stress for mechanical events.
+		ai_chance = {
+			base = 1
+			# AI pick best skill, always.
+			modifier = {
+				add = 1000
+				highest_skill = diplomacy
+				diplomacy >= prowess
+			}
+		}
+	}
+
+	# Martial.
+	option = {
+		name = ep3_laamps.1001.b
+		trigger = { exists = scope:martial_char }
+		skill = martial
+
+		# Label what this means.
+		custom_tooltip = ep3_laamps.1001.b.tt
+		# For the player, we just add their pregenerated courtiers.
+		if = {
+			limit = { is_ai = no }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = martial }
+		}
+		# For the AI, generate their characters here.
+		else = {
+			kehillah_laamps_1001_generate_effect = { SKILL = martial OTHER_1 = diplomacy OTHER_2 = stewardship OTHER_3 = intrigue OTHER_4 = learning OTHER_5 = prowess }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = martial }
+		}
+
+		# No stress for mechanical events.
+		ai_chance = {
+			base = 1
+			# AI pick best skill, always.
+			modifier = {
+				add = 1000
+				highest_skill = martial
+				martial >= prowess
+			}
+			modifier = {
+				add = 150
+				culture = {
+					has_cultural_parameter = much_more_likely_to_be_laamps
+				}
+			}
+			modifier = {
+				add = 50
+				culture = {
+					has_cultural_parameter = more_likely_to_be_laamps
+				}
+			}
+		}
+	}
+
+	# Stewardship.
+	option = {
+		name = ep3_laamps.1001.c
+		trigger = { exists = scope:stewardship_char }
+		skill = stewardship
+
+		# Label what this means.
+		custom_tooltip = ep3_laamps.1001.c.tt
+		# For the player, we just add their pregenerated courtiers.
+		if = {
+			limit = { is_ai = no }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = stewardship }
+		}
+		# For the AI, generate their characters here.
+		else = {
+			kehillah_laamps_1001_generate_effect = { SKILL = stewardship OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = intrigue OTHER_4 = learning OTHER_5 = prowess }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = stewardship }
+		}
+
+		# No stress for mechanical events.
+		ai_chance = {
+			base = 1
+			# AI pick best skill, always.
+			modifier = {
+				add = 1000
+				highest_skill = stewardship
+				stewardship >= prowess
+			}
+		}
+	}
+
+	# Intrigue.
+	option = {
+		name = ep3_laamps.1001.d
+		trigger = { exists = scope:intrigue_char }
+		skill = intrigue
+
+		# Label what this means.
+		custom_tooltip = ep3_laamps.1001.d.tt
+		# For the player, we just add their pregenerated courtiers.
+		if = {
+			limit = { is_ai = no }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = intrigue }
+		}
+		# For the AI, generate their characters here.
+		else = {
+			kehillah_laamps_1001_generate_effect = { SKILL = intrigue OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = stewardship OTHER_4 = learning OTHER_5 = prowess }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = intrigue }
+		}
+
+		# No stress for mechanical events.
+		ai_chance = {
+			base = 1
+			# AI pick best skill, always.
+			modifier = {
+				add = 1000
+				highest_skill = intrigue
+				intrigue >= prowess
+			}
+		}
+	}
+
+	# Learning.
+	option = {
+		name = ep3_laamps.1001.e
+		trigger = { exists = scope:learning_char }
+		skill = learning
+
+		# Label what this means.
+		custom_tooltip = ep3_laamps.1001.e.tt
+		# For the player, we just add their pregenerated courtiers.
+		if = {
+			limit = { is_ai = no }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = learning }
+		}
+		# For the AI, generate their characters here.
+		else = {
+			kehillah_laamps_1001_generate_effect = { SKILL = learning OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = stewardship OTHER_4 = intrigue OTHER_5 = prowess }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = learning }
+		}
+
+		# No stress for mechanical events.
+		ai_chance = {
+			base = 1
+			# AI pick best skill, always.
+			modifier = {
+				add = 1000
+				highest_skill = learning
+				learning >= prowess
+			}
+		}
+	}
+
+	# Prowess.
+	option = {
+		name = ep3_laamps.1001.f
+		trigger = { exists = scope:prowess_char }
+		skill = prowess
+
+		# Label what this means.
+		custom_tooltip = ep3_laamps.1001.f.tt
+		# For the player, we just add their pregenerated courtiers.
+		if = {
+			limit = { is_ai = no }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = prowess }
+		}
+		# For the AI, generate their characters here.
+		else = {
+			kehillah_laamps_1001_generate_effect = { SKILL = prowess OTHER_1 = diplomacy OTHER_2 = martial OTHER_3 = stewardship OTHER_4 = intrigue OTHER_5 = learning }
+			kehillah_laamps_1001_add_courtiers_effect = { SKILL = prowess }
+		}
+
+		# No stress for mechanical events.
+		ai_chance = {
+			base = 1
+			# AI pick best skill, always.
+			modifier = {
+				add = 1000
+				prowess >= diplomacy
+				prowess >= martial
+				prowess >= stewardship
+				prowess >= intrigue
+				prowess >= learning
+			}
+			modifier = {
+				add = 150
+				culture = {
+					has_cultural_parameter = much_more_likely_to_be_laamps
+				}
+			}
+			modifier = {
+				add = 50
+				culture = {
+					has_cultural_parameter = more_likely_to_be_laamps
+				}
+			}
+		}
+	}
+
+	# Larry Loner of the Clan McNoMates.
+	option = {
+		name = ep3_laamps.1001.g
+
+		if = {
+			limit = {
+				any_courtier = { count <= 0 }
+			}
+			custom_tooltip = ep3_laamps.1001.g.tt.difficulty
+		}
+		else = { custom_tooltip = ep3_laamps.1001.g.tt.followers }
+
+		# No stress for mechanical events.
+		ai_chance = {
+			# Player opt out.
+			base = 0
+		}
+	}
+}

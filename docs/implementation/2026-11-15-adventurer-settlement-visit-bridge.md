@@ -1,6 +1,6 @@
 # Adventurer settlement-visit bridge
 
-**Status:** BUILT 2026-11-16; source-audited and xTiger checked; **live retest pending**. This amends
+**Status:** SUPERSEDED 2026-12-27 by [The quarter as a place](2026-12-27-the-quarter-as-a-place.md), which gives the tavern its row back. Built 2026-11-16. This amends
 [Adventurers, seats and invitations](../spec/2026-11-14-adventurers-seats-and-invitations.md), section 4.
 
 ## Result

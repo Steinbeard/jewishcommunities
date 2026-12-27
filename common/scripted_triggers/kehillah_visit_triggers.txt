@@ -11,6 +11,11 @@ kehillah_visit_title_here_trigger = {
 	exists = holder.domicile.domicile_location.county
 	holder.domicile.domicile_location.county = $VISITOR$.location.county
 	holder = { is_jewish_character_trigger = yes }
+	# Only Eldad is barred, and only from the community that rejected him.
+	OR = {
+		$VISITOR$ = { NOT = { this = character:9001112 } }
+		NOT = { has_variable = kehillah_eldad_rebuffed }
+	}
 }
 
 # Scope: an adventurer. This is kept separate from the title trigger because
@@ -20,5 +25,57 @@ kehillah_adventurer_community_visit_available_trigger = {
 	any_in_global_list = {
 		variable = kehillah_registered_communities
 		kehillah_visit_title_here_trigger = { VISITOR = root }
+	}
+}
+# Scope: an adventurer on a visit. This community has fed him within the year.
+kehillah_visit_welcomed_here_trigger = {
+	is_target_in_variable_list = {
+		name = kehillah_visit_welcomed_at
+		target = scope:kehillah_visit_title
+	}
+}
+
+# Scope: a community's title. Somewhere the traveller could carry a letter:
+# another community, in his reach, with a leader of its own.
+kehillah_visit_letters_town_trigger = {
+	NOT = { this = scope:kehillah_visit_title }
+	exists = holder.domicile.domicile_location.county
+	holder = {
+		NOT = { this = root }
+		is_jewish_character_trigger = yes
+		in_diplomatic_range = root
+		NOT = { domicile.domicile_location.county = root.location.county }
+	}
+}
+
+# 2026-12-27, the quarter as a place. Scope: the visitor.
+kehillah_visit_prayed_here_trigger = {
+	is_target_in_variable_list = { name = kehillah_visit_prayed_at target = scope:kehillah_visit_title }
+}
+kehillah_visit_errand_from_here_trigger = {
+	is_target_in_variable_list = { name = kehillah_visit_errand_at target = scope:kehillah_visit_title }
+}
+kehillah_visit_carries_for_here_trigger = {
+	OR = {
+		var:kehillah_visit_letters_to ?= scope:kehillah_visit_title
+		var:kehillah_visit_goods_to ?= scope:kehillah_visit_title
+	}
+}
+# A frightened community keeps its stalls shut, but opens for a man who brings something.
+kehillah_visit_market_shut_trigger = {
+	scope:kehillah_visit_title = { kehillah_rv_community_in_danger_trigger = yes }
+}
+kehillah_visit_has_synagogue_trigger = {
+	scope:kehillah_visit_leader = { domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_01 } }
+}
+kehillah_visit_needs_provisions_trigger = {
+	domicile ?= { provisions < max_provisions }
+}
+# Scope: somebody of the community; root is the visitor. Not his own brother, and
+# not a guard in helmet and mail.
+kehillah_visit_stranger_trigger = {
+	NOR = {
+		is_close_or_extended_family_of = root
+		is_knight = yes
 	}
 }
