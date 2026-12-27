@@ -18,7 +18,7 @@ Built from [the spec of 2026-12-27](../spec/2026-12-27-messianic-fervor-and-move
 
 **The trials**: the learned, the rulers, the road. Every player who supports him, not only the leading one, gets an event before each. A truly pious man has a small hidden weight in his favour, which no tooltip shows.
 
-**The end.** Exposed, seized, fled, converted, dead, renounced or beaten; or he reaches the Land and settles there. Supporting communities lose Stability and their lord's goodwill. What may remain: settlers in the Land, a lament by a real scholar, a remnant in one county, and one of four lasting lessons for a leader.
+**The end.** Exposed, seized, fled, converted, dead, renounced or beaten; or he reaches the Land and settles there. Supporting communities lose Stability and their lord's goodwill. What may remain: settlers in the Land, a lament by a real scholar, a remnant in one county, and one of three lasting lessons for a leader: two for one who followed him, one for a leader who wrote letters of warning. Who only waited, or said he would warn and never wrote, gets nothing.
 
 **Messianic Hope.** While Anticipation is high, computer leaders take it up, and a rite may be asked to hold it by the usual way rites change. For some years after a failure it is given up. A player's tenets are never changed.
 
