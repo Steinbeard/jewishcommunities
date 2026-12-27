@@ -1,0 +1,106 @@
+﻿# =====================================================================
+# A DISPUTED LEADERSHIP -- on_actions (2026-12-27).
+# What it is: common/scripted_effects/kehillah_dispute_effects.txt.
+# =====================================================================
+
+yearly_playable_pulse = {
+	on_actions = { kehillah_dispute_yearly }
+}
+
+# Root: the head of a community. A dispute nobody has touched for most of a
+# year is over; and where there is none, a man with a claim may open one.
+kehillah_dispute_yearly = {
+	trigger = {
+		is_alive = yes
+		exists = primary_title
+		primary_title = {
+			is_kehillah_title_trigger = yes
+			OR = {
+				has_variable = kehillah_dispute_claimant
+				AND = {
+					has_variable_list = kehillah_seat_claimants
+					NOT = { has_variable = kehillah_dispute_rest }
+				}
+			}
+		}
+	}
+	effect = {
+		primary_title = { save_scope_as = kds_seat }
+		save_scope_as = kds_head
+		if = {
+			limit = { scope:kds_seat = { has_variable = kehillah_dispute_claimant } }
+			if = {
+				limit = {
+					OR = {
+						scope:kds_seat = { NOT = { has_variable = kehillah_dispute_alive } }
+						NOT = { kehillah_dispute_stands_trigger = yes }
+					}
+				}
+				kehillah_dispute_lapse_effect = yes
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_variable = kehillah_dispute_seat } }
+			scope:kds_seat = {
+				random_in_list = {
+					variable = kehillah_seat_claimants
+					limit = { kehillah_dispute_ai_claimant_trigger = { SEAT = scope:kds_seat } }
+					weight = {
+						base = 10
+						modifier = {
+							add = 20
+							has_trait = ambitious
+						}
+						modifier = {
+							add = 20
+							exists = var:kehillah_means_to_press
+						}
+						modifier = {
+							add = 15
+							is_target_in_variable_list = {
+								name = kehillah_community_claims
+								target = scope:kds_seat
+							}
+						}
+						modifier = {
+							factor = 0.3
+							OR = {
+								has_trait = content
+								has_trait = humble
+							}
+						}
+					}
+					save_scope_as = kds_claimant
+				}
+			}
+			if = {
+				limit = { exists = scope:kds_claimant }
+				random = {
+					chance = kehillah_dispute_ai_open_chance_value
+					scope:kds_claimant = { kehillah_dispute_open_effect = yes }
+				}
+			}
+		}
+	}
+}
+
+# The seat changed hands. If a dispute was on, it was about the man who sat
+# there. (A claimant who wins has it cleared before he takes the seat.)
+on_title_gain = {
+	on_actions = { kehillah_dispute_on_title_gain }
+}
+
+kehillah_dispute_on_title_gain = {
+	trigger = {
+		scope:title = {
+			is_kehillah_title_trigger = yes
+			has_variable = kehillah_dispute_claimant
+		}
+		# A title change that leaves the same man there is none.
+		NOT = { scope:title.var:kehillah_dispute_head ?= root }
+	}
+	effect = {
+		scope:title = { save_scope_as = kds_seat }
+		kehillah_dispute_lapse_effect = yes
+	}
+}

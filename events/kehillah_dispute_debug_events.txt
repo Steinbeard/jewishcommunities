@@ -1,0 +1,243 @@
+﻿# =====================================================================
+# A DISPUTED LEADERSHIP -- console probes. Hidden, never fired by the game.
+# Every line starts with KEHILLAH_DISPUTE, so
+#   findstr KEHILLAH_DISPUTE debug.log
+# shows them with the feature's own lines.
+#
+# The seat: the one the player is in a dispute over; else the one he leads;
+# else the community in the county where he stands.
+#
+#   event kehillah_dispute_debug.1    report: the dispute and both leanings
+#   event kehillah_dispute_debug.2    open one. A player who leads gets a
+#                                     resident as claimant (given a full claim);
+#                                     a wandering player is the claimant himself
+#   event kehillah_dispute_debug.3    the next round now
+#   event kehillah_dispute_debug.4    the community decides now
+#   event kehillah_dispute_debug.5    the claimant to the lord now
+#   event kehillah_dispute_debug.6    the claimant gets the seat, by the community
+#   event kehillah_dispute_debug.7    the claimant gets it, by the lord, unwanted
+#   event kehillah_dispute_debug.8    the head keeps it, by the community
+#   event kehillah_dispute_debug.9    the head keeps it, by the lord, unwanted
+#   event kehillah_dispute_debug.10   the head offers money to withdraw
+#   event kehillah_dispute_debug.11   it lapses, and the seat's rest is lifted
+# After .3 to .5 an older dated step may still be on its way: use them in a
+# game that is thrown away.
+# =====================================================================
+
+namespace = kehillah_dispute_debug
+
+scripted_effect kehillah_dispute_debug_seat_effect = {
+	if = {
+		limit = { exists = var:kehillah_dispute_seat }
+		var:kehillah_dispute_seat = { save_scope_as = kds_seat }
+	}
+	else_if = {
+		limit = { primary_title ?= { is_kehillah_title_trigger = yes } }
+		primary_title = { save_scope_as = kds_seat }
+	}
+	else = {
+		location.county = { save_scope_as = kds_debug_county }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { title_capital_county ?= scope:kds_debug_county }
+			save_scope_as = kds_seat
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kds_seat
+			scope:kds_seat = { has_variable = kehillah_dispute_claimant }
+		}
+		kehillah_dispute_load_effect = yes
+	}
+	if = {
+		limit = { NOT = { exists = scope:kds_seat } }
+		debug_log = "KEHILLAH_DISPUTE: PROBE no community here"
+	}
+}
+
+# Pushes the leaning far to one side, by the acts of $SIDE$.
+scripted_effect kehillah_dispute_debug_push_effect = {
+	scope:kds_seat = {
+		change_variable = { name = kehillah_dispute_points_$SIDE$ add = 300 }
+	}
+	kehillah_dispute_load_effect = yes
+}
+
+kehillah_dispute_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = {
+				exists = scope:kds_claimant
+				scope:kds_seat = { has_variable = kehillah_dispute_claimant }
+			}
+			save_scope_value_as = { name = kds_probe_lean value = scope:kds_seat.kehillah_dispute_lean_value }
+			save_scope_value_as = { name = kds_probe_officers value = scope:kds_seat.kehillah_dispute_officers_value }
+			save_scope_value_as = { name = kds_probe_houses value = scope:kds_seat.kehillah_dispute_householders_value }
+			save_scope_value_as = { name = kds_probe_lord value = scope:kds_seat.kehillah_dispute_lord_value }
+			save_scope_value_as = { name = kds_probe_round value = scope:kds_seat.var:kehillah_dispute_round }
+			debug_log = "KEHILLAH_DISPUTE: PROBE a dispute is on"
+			if = {
+				limit = { kehillah_dispute_stands_trigger = yes }
+				debug_log = "KEHILLAH_DISPUTE: PROBE it stands"
+			}
+			else = { debug_log = "KEHILLAH_DISPUTE: PROBE it does not stand any more" }
+		}
+		else = { debug_log = "KEHILLAH_DISPUTE: PROBE no dispute" }
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_dispute_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_seat.holder }
+			if = {
+				limit = { scope:kds_seat.holder = root }
+				random_courtier = {
+					limit = {
+						is_male = yes
+						is_adult = yes
+						is_jewish_character_trigger = yes
+						is_imprisoned = no
+						is_incapable = no
+						is_ruler = no
+					}
+					save_scope_as = kds_claimant
+				}
+			}
+			else = { save_scope_as = kds_claimant }
+			scope:kds_claimant ?= {
+				add_to_variable_list = {
+					name = kehillah_community_claims
+					target = scope:kds_seat
+				}
+				save_scope_as = kehillah_claims_taker
+				scope:kds_seat = { save_scope_as = kehillah_claims_seat }
+				kehillah_seat_claims_enter_effect = yes
+				kehillah_dispute_open_effect = yes
+			}
+		}
+	}
+}
+
+kehillah_dispute_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		scope:kds_head ?= { trigger_event = kehillah_dispute.0001 }
+	}
+}
+
+kehillah_dispute_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		scope:kds_head ?= { trigger_event = kehillah_dispute.0002 }
+	}
+}
+
+kehillah_dispute_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_lord }
+			scope:kds_claimant = { kehillah_dispute_appeal_effect = { SIDE = c } }
+		}
+		else = { debug_log = "KEHILLAH_DISPUTE: PROBE no lord to go to" }
+	}
+}
+
+kehillah_dispute_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_claimant }
+			kehillah_dispute_debug_push_effect = { SIDE = c }
+			save_scope_value_as = { name = kds_by value = flag:community }
+			scope:kds_claimant = { trigger_event = kehillah_dispute.0060 }
+		}
+	}
+}
+
+kehillah_dispute_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_claimant }
+			kehillah_dispute_debug_push_effect = { SIDE = h }
+			save_scope_value_as = { name = kds_by value = flag:lord }
+			scope:kds_claimant = { trigger_event = kehillah_dispute.0060 }
+		}
+	}
+}
+
+kehillah_dispute_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_claimant }
+			kehillah_dispute_debug_push_effect = { SIDE = h }
+			save_scope_value_as = { name = kds_by value = flag:community }
+			scope:kds_claimant = { trigger_event = kehillah_dispute.0061 }
+		}
+	}
+}
+
+kehillah_dispute_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_claimant }
+			kehillah_dispute_debug_push_effect = { SIDE = c }
+			save_scope_value_as = { name = kds_by value = flag:lord }
+			scope:kds_claimant = { trigger_event = kehillah_dispute.0061 }
+		}
+	}
+}
+
+kehillah_dispute_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_claimant }
+			save_scope_value_as = { name = kds_offer value = flag:gold }
+			save_scope_value_as = { name = kds_price value = 50 }
+			scope:kds_seat = { set_variable = { name = kehillah_dispute_pending value = yes } }
+			scope:kds_claimant = { trigger_event = kehillah_dispute.0030 }
+		}
+	}
+}
+
+kehillah_dispute_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_seat }
+			kehillah_dispute_lapse_effect = yes
+			scope:kds_seat = { remove_variable = kehillah_dispute_rest }
+		}
+	}
+}

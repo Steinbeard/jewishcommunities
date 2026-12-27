@@ -663,6 +663,9 @@ Minhag Bavel). 1066 not yet checked.
 
 ## Near-term TODO
 
+**Disputing the leadership of a community: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** A claim opens a dispute of about a year between the claimant, the sitting head and the community; either man may take it to the lord.
+- **Play** the six checks in [the build note](docs/implementation/2026-12-27-disputed-leadership.md).
+
 **Kehillah feasts: BUILT 2026-12-23 (Daniel's request), xTiger-clean, NOT live-tested.** A community leader can
 host vanilla's Feast, and every Jewish host's feast opens and closes as a festival, a siyum or a Shabbat table.
 - **Play** the seven checks in [the build note](docs/implementation/2026-12-23-kehillah-feasts.md).
