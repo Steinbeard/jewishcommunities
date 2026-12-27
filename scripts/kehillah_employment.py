@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, str(ROOT / 'scripts'))
 from kehillah_quarter_mirror import WORKSHOPS
 from kehillah_trades import service_rows
+from kehillah_budget import PILLARS as BUDGET_PILLARS, budget_of
 # 2026-12-01: a workshop job's supplies are its own district building's met
 # need (read back as that building's output), not the broad category guess.
 WORKSHOP_BY_ID = {w['key']: w for w in WORKSHOPS if w.get('output')}  # services and builders: kehillah_trades.service_rows()
@@ -158,7 +159,7 @@ for _role in ROLES:
 BITS = [2 ** n for n in range(16)]
 TAX_WHOLE_MAX = 99  # largest whole-gold line per workplace (2026-12-08)
 LEVELS = ['terrible', 'poor', 'average', 'good', 'excellent']
-WAGE_MONTH = 0.015
+WAGE_MONTH = 0.015  # the usual pay; a budget may set another rate (scripts/kehillah_budget.py)
 
 
 def write(path, text):
@@ -524,6 +525,11 @@ def generate():
     # Communal officials draw a salary; tradespeople live from their earnings.
     triggers += block('kehillah_employment_salaried_job_trigger',
                       'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES if not earns(r)) + '\n}')
+    # 2026-12-27 (pillar budgets): which budget pays each of them (scripts/kehillah_budget.py).
+    for pillar in BUDGET_PILLARS:
+        triggers += block(f'kehillah_budget_{pillar}_post_trigger',
+                          'OR = {\n' + '\n'.join('has_court_position = ' + r['position'] for r in ROLES
+                                                  if not earns(r) and budget_of(r) == pillar) + '\n}')
     values = f'''# Employment economy, community leader scope unless marked.
 kehillah_employment_wage_month = {WAGE_MONTH}
 kehillah_employment_upkeep_month = 0.004
@@ -620,7 +626,8 @@ effect = {
                         + personal +  # in the holder's scope
                         '}\n' + premises_line(role, 'domicile') +
                         f'multiply = {{ value = kehillah_employment_supply_{role["supply"]}_value desc = kehillah_wp_bd_supplies }}\n'
-                        f'multiply = {{ value = kehillah_employment_productivity_value desc = kehillah_wp_bd_productivity }}\nmin = 0 max = 100')
+                        # A salaried post answers to what its own budget paid last quarter.
+                        f'multiply = {{ value = {"kehillah_employment_productivity_value" if earns(role) else f"kehillah_budget_{budget_of(role)}_work_value"} desc = kehillah_wp_bd_productivity }}\nmin = 0 max = 100')
         # These five Q bands match native aptitude breakpoints and do not multiply XP twice.
         values += block('kehillah_employment_' + k + '_quality_value', output_bands(f'kehillah_employment_{k}_aptitude_value'))
         if earns(role):
@@ -634,6 +641,9 @@ effect = {
             body = (f'value = 0\nif = {{ limit = {{ kehillah_employment_{k}_staffed_trigger = yes }}\n'
                     f'add = {{ value = {scalar or base} desc = kehillah_wp_bd_base_{term} }}\n'
                     f'multiply = {{ value = kehillah_employment_{k}_quality_value desc = kehillah_wp_bd_effectiveness }}\n}}')
+            if term != 'gold' and base and not earns(role):
+                # 2026-12-27: paid above the usual, a post brings more.
+                body = body[:-1] + f'multiply = {{ value = kehillah_budget_{budget_of(role)}_zeal_value desc = kehillah_wp_bd_good_pay }}\n}}'
             if term == 'gold' and earns(role):
                 # 2026-12-24 (pillars step 2): good and bad business, and a trade that found
                 # new buyers (kehillah_earnings_values.txt). One look at the leader's title.
@@ -736,7 +746,8 @@ text = {{ trigger = {{ always = yes }} localization_key = kehillah_employment_va
             tt += (f"\\nCommunal tax: #P +{sv_('gold_value', '2')}#! [gold_i]/month"
                    f"\\nHousehold keeps: {sv_('household_value', '2')} [gold_i]/month")
         else:
-            tt += f"\\nSalary: {WAGE_MONTH:g} [gold_i]/month from communal funds"
+            tt += (f"\\nSalary: [DomicileWindow.GetCharacter.MakeScope.ScriptValue('kehillah_budget_{budget_of(role)}_wage_value')|3] [gold_i]/month"
+                   f" from the {budget_of(role).title()} budget")
         for term, name in [('affluence', 'Affluence'), ('greatness', 'Greatness'), ('stability', 'Stability')]:
             if role[term] or (term == 'affluence' and earns(role)):
                 tt += f"\\n{name}: #P +{sv_(term + '_value', '0')}#!"
