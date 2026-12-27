@@ -481,20 +481,44 @@ kehillah_ms_heads_faith_effect = {
 		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
 		set_religious_head_title = scope:kms_head_title
 		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
-		# A High Priest who headed it is under him from now on.
+		# A High Priest who headed it is under him from now on. Not by
+		# kehillah_kohen_gadol_yield_effect: it would forget what the faith was before
+		# the High Priest, which must come back when the Messiah's title lapses.
 		if = {
 			limit = { has_variable = kehillah_kohen_gadol_is_head }
-			kehillah_kohen_gadol_yield_effect = yes
+			remove_variable = kehillah_kohen_gadol_is_head
+			if = {
+				limit = { kehillah_kohen_gadol_sits_trigger = yes }
+				var:kehillah_kohen_gadol_title.holder = {
+					trigger_event = { id = kehillah_kohen_gadol.0002 days = 1 }
+				}
+			}
 		}
 		set_variable = { name = kehillah_ms_head_title value = scope:kms_head_title }
 		save_scope_as = kms_faith
 	}
 	add_to_global_variable_list = { name = kehillah_ms_headed_faiths target = scope:kms_faith }
+	# A community stays his first title: his government and his Quarter follow it.
+	scope:kms_man = {
+		if = {
+			limit = {
+				highest_held_title_tier = tier_duchy
+				any_held_title = { is_kehillah_title_trigger = yes }
+				primary_title = { NOT = { is_kehillah_title_trigger = yes } }
+			}
+			random_held_title = {
+				limit = { is_kehillah_title_trigger = yes }
+				save_scope_as = kms_community
+			}
+			set_primary_title_to = scope:kms_community
+			kehillah_reconcile_landed_government_effect = yes
+		}
+	}
 	debug_log = "KEHILLAH_MESSIAH: he heads the faith"
 	debug_log_scopes = yes
 }
-# Once a year: the title stands without a holder of that faith. It ends, and the faith
-# is as it was: another head's title, the Nasi, or nobody.
+# Once a year: the title stands without a holder of that faith who has land. It ends,
+# and the faith is as it was: another head's title, the Nasi, or nobody.
 kehillah_ms_head_check_effect = {
 	if = {
 		limit = { has_global_variable_list = kehillah_ms_headed_faiths }
@@ -506,41 +530,58 @@ kehillah_ms_head_check_effect = {
 				OR = {
 					NOT = { exists = var:kehillah_ms_head_title.holder }
 					NOT = { var:kehillah_ms_head_title.holder.faith = this }
+					var:kehillah_ms_head_title.holder = { is_landed = no }
 				}
 			}
 			save_scope_as = kms_lapsing
 		}
 		if = {
 			limit = { exists = scope:kms_lapsing }
-			scope:kms_lapsing = {
-				var:kehillah_ms_head_title ?= { save_scope_as = kms_head_title }
-				remove_variable = kehillah_ms_head_title
-				if = {
-					limit = {
-						exists = religious_head_title
-						religious_head_title ?= scope:kms_head_title
-					}
-					remove_religious_head_title = yes
-					# The one call that gives a faith back what it was.
-					set_variable = { name = kehillah_kohen_gadol_is_head value = yes }
-					kehillah_kohen_gadol_yield_effect = yes
-				}
-			}
-			# Never the only title a player has.
-			scope:kms_head_title.holder ?= {
-				if = {
-					limit = {
-						OR = {
-							is_ai = yes
-							is_landed = yes
-							any_held_title = { count >= 2 }
-						}
-					}
-					destroy_title = scope:kms_head_title
-				}
-			}
-			remove_list_global_variable = { name = kehillah_ms_headed_faiths target = scope:kms_lapsing }
-			debug_log = "KEHILLAH_MESSIAH: his headship has lapsed"
+			scope:kms_lapsing = { kehillah_ms_head_lapse_effect = yes }
 		}
+	}
+}
+# Scope: a faith with kehillah_ms_head_title.
+kehillah_ms_head_lapse_effect = {
+	save_scope_as = kms_lapsing
+	clear_saved_scope = kms_head_title
+	var:kehillah_ms_head_title ?= { save_scope_as = kms_head_title }
+	remove_variable = kehillah_ms_head_title
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = religious_head_title }
+				religious_head_title ?= scope:kms_head_title
+			}
+		}
+		if = {
+			limit = { exists = religious_head_title }
+			remove_religious_head_title = yes
+		}
+		# The one call that gives a faith back what it was.
+		set_variable = { name = kehillah_kohen_gadol_is_head value = yes }
+		kehillah_kohen_gadol_yield_effect = yes
+	}
+	# Never the only title a player has.
+	scope:kms_head_title.holder ?= {
+		if = {
+			limit = {
+				OR = {
+					is_ai = yes
+					is_landed = yes
+					any_held_title = { count >= 2 }
+				}
+			}
+			destroy_title = scope:kms_head_title
+		}
+	}
+	remove_list_global_variable = { name = kehillah_ms_headed_faiths target = scope:kms_lapsing }
+	debug_log = "KEHILLAH_MESSIAH: his headship has lapsed"
+}
+# Scope: a character who heads his faith by that title, and is losing his last land.
+kehillah_ms_king_steps_down_effect = {
+	if = {
+		limit = { kehillah_ms_heads_faith_trigger = yes }
+		faith = { kehillah_ms_head_lapse_effect = yes }
 	}
 }

@@ -25,7 +25,13 @@ kehillah_messiah_man_dies = {
 
 # Jerusalem passes to another faith, or is taken in war. An heir's Jerusalem is news
 # to nobody.
-on_title_gain = { on_actions = { kehillah_messiah_jerusalem } }
+on_title_gain = {
+	on_actions = {
+		kehillah_messiah_jerusalem
+		kehillah_messiah_he_holds_jerusalem
+		kehillah_messiah_king_loses_land
+	}
+}
 kehillah_messiah_jerusalem = {
 	trigger = {
 		scope:title = title:c_jerusalem
@@ -41,7 +47,6 @@ kehillah_messiah_jerusalem = {
 	effect = { kehillah_antic_jerusalem_effect = yes }
 }
 # The claimant himself holds Jerusalem, by whatever road.
-on_title_gain = { on_actions = { kehillah_messiah_he_holds_jerusalem } }
 kehillah_messiah_he_holds_jerusalem = {
 	trigger = {
 		scope:title = title:c_jerusalem
@@ -50,6 +55,36 @@ kehillah_messiah_he_holds_jerusalem = {
 	effect = {
 		var:kehillah_ms_region = { kehillah_ms_load_effect = yes }
 		trigger_event = { id = kehillah_messiah.0090 days = 1 }
+	}
+}
+
+# He, or an heir, heads the faith and loses his last county. The headship ends NOW:
+# the engine puts a landless head of faith on the church's government, which strips a
+# community leader's Quarter and ends a player's game (kehillah_kohen_gadol_on_county_lost;
+# kehillah_landed_on_government_change stands behind both).
+kehillah_messiah_king_loses_land = {
+	trigger = {
+		scope:title.tier = tier_county
+		scope:previous_holder ?= {
+			is_alive = yes
+			kehillah_ms_heads_faith_trigger = yes
+			NOT = {
+				any_held_title = {
+					tier = tier_county
+					NOT = { this = scope:title }
+				}
+			}
+		}
+	}
+	effect = {
+		scope:previous_holder = {
+			kehillah_ms_king_steps_down_effect = yes
+			if = {
+				limit = { any_held_title = { is_kehillah_title_trigger = yes } }
+				kehillah_reconcile_landed_government_effect = yes
+				trigger_event = { id = kehillah_synod.0003 days = 1 }
+			}
+		}
 	}
 }
 
