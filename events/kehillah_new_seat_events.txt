@@ -1,0 +1,302 @@
+﻿# =====================================================================
+# A NEW SEAT (2026-12-27). A player who came to lead a community from
+# elsewhere, on his arrival there.
+#
+#   .0001  hidden: has he arrived? If he is still on the road, ask again.
+#   .0002  hidden: his journey ended there.
+#   .0010  Who meets me.
+#   .0011  The officers I inherit.
+#   .0012  My first Shabbat there.
+#
+# scope:cand_new_seat is the seat. The text follows what the officers think
+# of him (kehillah_new_seat_pick_people_effect).
+# =====================================================================
+
+namespace = kehillah_new_seat
+
+kehillah_new_seat.0001 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		var:kehillah_new_seat_arriving ?= scope:cand_new_seat
+		has_title = scope:cand_new_seat
+	}
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					is_travelling = yes
+					exists = involved_activity
+					is_imprisoned = yes
+				}
+			}
+			trigger_event = { id = kehillah_new_seat.0001 days = 10 }
+		}
+		else = {
+			remove_variable = kehillah_new_seat_arriving
+			trigger_event = kehillah_new_seat.0010
+		}
+	}
+}
+
+kehillah_new_seat.0002 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		is_ai = no
+		exists = var:kehillah_new_seat_arriving
+		has_title = var:kehillah_new_seat_arriving
+	}
+	immediate = {
+		var:kehillah_new_seat_arriving = { save_scope_as = cand_new_seat }
+		remove_variable = kehillah_new_seat_arriving
+		trigger_event = kehillah_new_seat.0010
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0010 -- Who meets me.
+# ---------------------------------------------------------------------
+kehillah_new_seat.0010 = {
+	type = character_event
+	title = kehillah_new_seat.0010.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kns_friend ?= { opinion = { target = root value >= 20 } } }
+				desc = kehillah_new_seat.0010.desc_warm
+			}
+			triggered_desc = {
+				trigger = { scope:kns_friend ?= { opinion = { target = root value < 0 } } }
+				desc = kehillah_new_seat.0010.desc_cold
+			}
+			desc = kehillah_new_seat.0010.desc_plain
+		}
+	}
+	theme = learning
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kns_friend
+		triggered_animation = {
+			trigger = { opinion = { target = root value >= 20 } }
+			animation = happiness
+		}
+		triggered_animation = {
+			trigger = { opinion = { target = root value < 0 } }
+			animation = disapproval
+		}
+		animation = personality_rational
+	}
+
+	trigger = {
+		is_ai = no
+		has_title = scope:cand_new_seat
+		OR = {
+			any_councillor = { kehillah_new_seat_officer_trigger = yes }
+			any_courtier = {
+				is_male = yes
+				kehillah_new_seat_officer_trigger = yes
+			}
+		}
+	}
+
+	immediate = {
+		kehillah_new_seat_pick_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_new_seat.0010.a
+		scope:kns_friend = {
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = kehillah_new_seat_small_opinion
+			}
+		}
+	}
+
+	option = {
+		name = kehillah_new_seat.0010.b
+		add_piety = minor_piety_gain
+	}
+
+	after = {
+		trigger_event = { id = kehillah_new_seat.0011 days = 2 }
+		trigger_event = { id = kehillah_new_seat.0012 days = 6 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0011 -- The officers I inherit. Needs two of them.
+# ---------------------------------------------------------------------
+kehillah_new_seat.0011 = {
+	type = character_event
+	title = kehillah_new_seat.0011.t
+	desc = {
+		desc = kehillah_new_seat.0011.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kns_critic ?= { opinion = { target = root value < 0 } } }
+				desc = kehillah_new_seat.0011.desc_hostile
+			}
+			triggered_desc = {
+				trigger = { scope:kns_critic ?= { opinion = { target = root value >= 20 } } }
+				desc = kehillah_new_seat.0011.desc_friendly
+			}
+			desc = kehillah_new_seat.0011.desc_wary
+		}
+	}
+	theme = stewardship
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = {
+		character = scope:kns_friend
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kns_critic
+		triggered_animation = {
+			trigger = { opinion = { target = root value < 0 } }
+			animation = disapproval
+		}
+		animation = thinking
+	}
+
+	trigger = {
+		has_title = scope:cand_new_seat
+		any_councillor = {
+			count >= 2
+			kehillah_new_seat_officer_trigger = yes
+		}
+	}
+
+	immediate = {
+		kehillah_new_seat_pick_people_effect = yes
+	}
+
+	# Everyone keeps his place.
+	option = {
+		name = kehillah_new_seat.0011.a
+		every_councillor = {
+			limit = { kehillah_new_seat_officer_trigger = yes }
+			custom = kehillah_new_seat_officers_tt
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = kehillah_new_seat_small_opinion
+			}
+		}
+	}
+
+	# Win over the hardest of them.
+	option = {
+		name = kehillah_new_seat.0011.b
+		trigger = { scope:kns_critic = { opinion = { target = root value < 20 } } }
+		scope:kns_critic = {
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = kehillah_new_seat_large_opinion
+			}
+		}
+	}
+
+	# Or do without him.
+	option = {
+		name = kehillah_new_seat.0011.c
+		trigger = { scope:kns_critic = { opinion = { target = root value < 0 } } }
+		fire_councillor = scope:kns_critic
+		scope:kns_critic = {
+			add_opinion = {
+				target = root
+				modifier = disappointed_opinion
+				opinion = kehillah_new_seat_dismissed_opinion
+			}
+		}
+		add_prestige = minor_prestige_gain
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0012 -- My first Shabbat there.
+# ---------------------------------------------------------------------
+kehillah_new_seat.0012 = {
+	type = character_event
+	title = kehillah_new_seat.0012.t
+	desc = {
+		desc = kehillah_new_seat.0012.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kns_critic ?= { opinion = { target = root value < 0 } } }
+				desc = kehillah_new_seat.0012.desc_hostile
+			}
+			triggered_desc = {
+				trigger = { scope:kns_friend ?= { opinion = { target = root value >= 20 } } }
+				desc = kehillah_new_seat.0012.desc_warm
+			}
+			desc = kehillah_new_seat.0012.desc_plain
+		}
+	}
+	theme = faith
+	override_background = { reference = gdp_jewish_temple }
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kns_friend
+		animation = personality_rational
+	}
+	lower_right_portrait = scope:kns_critic
+
+	trigger = {
+		has_title = scope:cand_new_seat
+		OR = {
+			any_councillor = { kehillah_new_seat_officer_trigger = yes }
+			any_courtier = {
+				is_male = yes
+				kehillah_new_seat_officer_trigger = yes
+			}
+		}
+	}
+
+	immediate = {
+		kehillah_new_seat_pick_people_effect = yes
+	}
+
+	option = {
+		name = kehillah_new_seat.0012.a
+		add_piety = minor_piety_gain
+		scope:kns_friend = {
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = kehillah_new_seat_small_opinion
+			}
+		}
+	}
+
+	option = {
+		name = kehillah_new_seat.0012.b
+		trigger = { gold >= minor_gold_value }
+		remove_short_term_gold = minor_gold_value
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_new_seat_shabbat_stability }
+		every_councillor = {
+			limit = { kehillah_new_seat_officer_trigger = yes }
+			custom = kehillah_new_seat_officers_tt
+			add_opinion = {
+				target = root
+				modifier = respect_opinion
+				opinion = kehillah_new_seat_small_opinion
+			}
+		}
+	}
+
+	option = {
+		name = kehillah_new_seat.0012.c
+		add_stress = minor_stress_loss
+	}
+}
