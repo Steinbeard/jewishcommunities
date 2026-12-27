@@ -1,0 +1,242 @@
+﻿# =====================================================================
+# WORK FOR A LORD AS A JOB THAT IS DONE (2026-12-27): the checks.
+# common/scripted_effects/kehillah_job_effects.txt has the variables.
+# =====================================================================
+
+# Scope: the contract. Work for somebody who can count.
+kehillah_job_wants_steward_trigger = {
+	OR = {
+		var:kehillah_job ?= flag:goods
+		var:kehillah_job ?= flag:taxes
+		var:kehillah_job ?= flag:audit
+	}
+}
+# Scope: the contract, its stage just raised. The next part is somewhere else.
+kehillah_job_moves_on_trigger = {
+	NOT = { has_variable = kehillah_job_local }
+	OR = {
+		AND = {
+			var:kehillah_job = flag:taxes
+			OR = {
+				has_variable = kehillah_job_at3
+				var:kehillah_job_stage = 4
+			}
+		}
+		AND = {
+			var:kehillah_job = flag:goods
+			var:kehillah_job_stage = 3
+		}
+		AND = {
+			var:kehillah_job = flag:news
+			var:kehillah_job_stage = 4
+		}
+	}
+}
+# Scope: the leader. On another road, not waiting where the work is.
+kehillah_job_elsewhere_trigger = {
+	is_travelling = yes
+	current_travel_plan ?= { is_paused = no }
+}
+# Scope: the leader. Free to go himself.
+kehillah_job_can_go_trigger = {
+	is_travelling = no
+	is_imprisoned = no
+	custom_tooltip = {
+		text = kehillah_job_one_road_tt
+		NOT = { var:kehillah_ct_errand ?= { kehillah_ct_in_hand_trigger = yes } }
+	}
+}
+# Scope: the leader. $SCENE$ was played not long ago.
+kehillah_job_seen_trigger = {
+	primary_title = { is_target_in_variable_list = { name = kehillah_job_seen target = flag:$SCENE$ } }
+}
+# Scope: somebody at a court. He can be met there.
+kehillah_job_present_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_ai = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_travelling = no
+	NOT = { is_jewish_character_trigger = yes }
+}
+kehillah_job_has_councillor_trigger = {
+	any_councillor = {
+		has_council_position = councillor_$POST$
+		kehillah_job_present_trigger = yes
+	}
+}
+kehillah_job_has_courtier_trigger = {
+	save_temporary_scope_as = kehillah_job_court
+	any_courtier = {
+		kehillah_job_present_trigger = yes
+		NOT = { is_close_family_of = scope:kehillah_job_court }
+		kehillah_job_not_person_trigger = yes
+	}
+}
+# Goods and debts are not about anybody.
+kehillah_job_not_person_trigger = {
+	trigger_if = {
+		limit = { exists = scope:kehillah_ct_person }
+		NOT = { this = scope:kehillah_ct_person }
+	}
+}
+kehillah_job_manner_trigger = { scope:kehillah_ct = { var:kehillah_job_manner ?= flag:$HOW$ } }
+
+# --- What makes a roll easier or harder. Scope: whoever rolls; root is the leader.
+kehillah_job_ease_soft_trigger = { kehillah_job_manner_trigger = { HOW = soft } }
+kehillah_job_ease_hard_trigger = { kehillah_job_manner_trigger = { HOW = hard } }
+kehillah_job_ease_sly_trigger = { kehillah_job_manner_trigger = { HOW = sly } }
+kehillah_job_ease_not_soft_trigger = { kehillah_job_manner_trigger = { HOW = soft } }
+kehillah_job_ease_not_hard_trigger = { kehillah_job_manner_trigger = { HOW = hard } }
+kehillah_job_ease_not_sly_trigger = { kehillah_job_manner_trigger = { HOW = sly } }
+kehillah_job_ease_liked_trigger = { scope:kehillah_ct_lord = { opinion = { target = root value >= 25 } } }
+kehillah_job_ease_tongue_trigger = { knows_language_of_culture = scope:kehillah_ct_person.culture }
+kehillah_job_ease_physician_trigger = { has_trait = lifestyle_physician }
+kehillah_job_ease_poet_trigger = { has_trait = lifestyle_poet }
+kehillah_job_ease_traveler_trigger = { has_trait = lifestyle_traveler }
+kehillah_job_ease_so_far_well_trigger = { scope:kehillah_ct = { has_variable = kehillah_job_standing var:kehillah_job_standing >= 1 } }
+kehillah_job_ease_so_far_badly_trigger = { scope:kehillah_ct = { has_variable = kehillah_job_standing var:kehillah_job_standing <= -1 } }
+
+# --- A loan, years later. Scope: the leader.
+kehillah_job_loan_stands_trigger = {
+	government_has_flag = government_is_kehillah
+	scope:kehillah_ct_lord ?= {
+		is_alive = yes
+		has_variable = kehillah_job_loan_why
+		kehillah_owes_community_trigger = { TITLE = root.primary_title }
+	}
+}
+kehillah_job_loan_part_there_trigger = {
+	exists = scope:kehillah_job_loan
+	scope:kehillah_ct_lord = { gold >= kehillah_job_loan_part_value }
+}
+kehillah_job_loan_half_there_trigger = {
+	exists = scope:kehillah_job_loan
+	scope:kehillah_ct_lord = { gold >= kehillah_job_loan_half_value }
+}
+kehillah_job_loan_has_interest_trigger = {
+	exists = scope:kehillah_job_loan
+	scope:kehillah_ct_lord = {
+		has_variable = kehillah_job_loan_lent
+		var:kehillah_job_loan_lent < scope:kehillah_job_loan.var:amount_owed
+	}
+}
+
+# Scope: the leader. This kind of work was the last one offered.
+kehillah_job_last_trigger = {
+	is_ai = no
+	primary_title.var:kehillah_job_last ?= flag:$WHAT$
+}
+# He asks again, and it went well the last time.
+kehillah_job_served_well_trigger = {
+	primary_title = {
+		OR = {
+			is_target_in_variable_list = { name = kehillah_job_well_once target = $LORD$ }
+			is_target_in_variable_list = { name = kehillah_job_well_twice target = $LORD$ }
+		}
+	}
+}
+# Scope: the contract. There is something to ask for that is neither silver nor a favor.
+kehillah_job_has_own_trigger = {
+	has_variable = kehillah_job
+	NOR = {
+		var:kehillah_job = flag:scripture
+		var:kehillah_job = flag:book
+		var:kehillah_job = flag:post
+		var:kehillah_job = flag:debt
+	}
+}
+# Scope: the contract. In hand from before 2026-12-27.
+kehillah_job_old_work_trigger = {
+	kehillah_ct_in_hand_trigger = yes
+	has_variable = kehillah_ct_board
+	NOT = { has_variable = kehillah_job }
+	OR = {
+		has_task_contract_type = kehillah_exotic_goods_contract
+		has_task_contract_type = kehillah_translation_contract
+		has_task_contract_type = kehillah_hebrew_tutor_contract
+		has_task_contract_type = kehillah_person_contract
+		has_task_contract_type = kehillah_news_contract
+		has_task_contract_type = kehillah_taxes_contract
+		has_task_contract_type = kehillah_realm_contract
+		has_task_contract_type = kehillah_poem_contract
+		has_task_contract_type = kehillah_tutor_contract
+	}
+}
+# Scope: the leader, a job in hand. He is on no road, and not where the work is.
+kehillah_job_strayed_trigger = {
+	is_travelling = no
+	var:kehillah_ct_errand ?= scope:kehillah_ct
+	scope:kehillah_ct = {
+		var:kehillah_job_stage <= 3
+		NOR = {
+			has_variable = kehillah_job_local
+			has_variable = kehillah_job_sent
+			has_variable = kehillah_ct_was_heard
+		}
+	}
+}
+# Scope: the leader; the contract is loaded. Nobody is on the road for it, and
+# it isn't done at home: he turned back, or another journey pushed it aside.
+kehillah_job_nobody_there_trigger = {
+	NOT = { var:kehillah_ct_errand ?= scope:kehillah_ct }
+	scope:kehillah_ct = { kehillah_job_waits_for_somebody_trigger = yes }
+}
+# Scope: the contract.
+kehillah_job_waits_for_somebody_trigger = {
+	has_variable = kehillah_job_stage
+	NOR = {
+		var:kehillah_job ?= flag:book
+		has_variable = kehillah_job_local
+		has_variable = kehillah_job_sent
+		has_variable = kehillah_ct_was_heard
+	}
+}
+kehillah_job_forgotten_trigger = {
+	kehillah_ct_in_hand_trigger = yes
+	has_variable = kehillah_job
+	kehillah_job_waits_for_somebody_trigger = yes
+	NOT = { has_variable = kehillah_job_asked }
+	task_contract_taker ?= { NOT = { var:kehillah_ct_errand ?= { kehillah_ct_in_hand_trigger = yes } } }
+}
+kehillah_job_never_had_trigger = {
+	is_ai = no
+	primary_title = { NOT = { has_variable = kehillah_job_had_$WHAT$ } }
+}
+# Scope: the leader. A community near enough to buy in, and far enough to be a journey.
+kehillah_job_has_market_trigger = {
+	OR = {
+		is_ai = yes
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			holder ?= { kehillah_job_market_trigger = { LEADER = scope:kehillah_ct_leader FAR = kehillah_job_market_far_3 } }
+		}
+	}
+}
+# Scope: the head of another community.
+kehillah_job_market_trigger = {
+	NOT = { this = $LEADER$ }
+	is_alive = yes
+	is_ai = yes
+	is_adult = yes
+	is_imprisoned = no
+	government_has_flag = government_is_kehillah
+	exists = domicile.domicile_location
+	domicile.domicile_location = {
+		squared_distance = { target = $LEADER$.domicile.domicile_location value >= kehillah_job_market_near }
+		squared_distance = { target = $LEADER$.domicile.domicile_location value <= $FAR$ }
+	}
+}
+# Scope: a county of the overlord's realm, for the tax round: not our own, and in reach.
+kehillah_job_tax_town_trigger = {
+	NOT = { this = $LEADER$.domicile.domicile_location.county }
+	exists = holder
+	NOT = { holder = { government_has_flag = government_is_kehillah } }
+	title_province = {
+		squared_distance = {
+			target = $LEADER$.domicile.domicile_location
+			value <= kehillah_job_tax_far
+		}
+	}
+}

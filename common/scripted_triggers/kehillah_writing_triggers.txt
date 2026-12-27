@@ -178,7 +178,20 @@ kehillah_writing_believes_thesis_trigger = {
 # forms in Scripture's language. A spark no longer requires the language, so
 # writing without it is harder (kehillah_writing scheme).
 kehillah_writing_knows_book_language_trigger = {
+	# 2026-12-27: the language he chose, once he has chosen it.
 	trigger_if = {
+		limit = { var:kehillah_book_lang ?= flag:vernacular }
+		always = yes
+	}
+	trigger_else_if = {
+		limit = { var:kehillah_book_lang ?= flag:aramaic }
+		knows_language = language_aramaic
+	}
+	trigger_else_if = {
+		limit = { var:kehillah_book_lang ?= flag:hebrew }
+		kehillah_writing_scripture_language_trigger = yes
+	}
+	trigger_else_if = {
 		limit = { OR = { var:kehillah_writing_form ?= flag:talmud var:kehillah_writing_form ?= flag:yerushalmi } }
 		knows_language = language_aramaic
 	}
@@ -199,4 +212,25 @@ kehillah_writing_busy_trigger = {
 # study? Only a leader who follows the Scholars.
 kehillah_writing_beside_study_trigger = {
 	has_character_modifier = kehillah_style_scholarly_modifier
+}
+# Scope: an author whose people speak neither Hebrew nor Aramaic at home.
+kehillah_writing_has_own_tongue_trigger = {
+	culture ?= {
+		NOR = {
+			has_cultural_pillar = language_israelite
+			has_cultural_pillar = language_aramaic
+		}
+	}
+}
+
+# Scope: a community's title. Its people speak what scope:kehillah_tongue_author
+# speaks at home, and his book can reach them.
+kehillah_writing_tongue_reader_trigger = {
+	exists = holder
+	has_variable = kehillah_var_prosperity
+	NOT = { this = scope:kehillah_tongue_author.primary_title }
+	holder = {
+		culture ?= { has_same_culture_language = scope:kehillah_tongue_author.culture }
+		in_diplomatic_range = scope:kehillah_tongue_author
+	}
 }

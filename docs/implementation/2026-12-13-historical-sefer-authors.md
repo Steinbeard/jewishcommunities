@@ -24,3 +24,17 @@ Run `event kehillah_library_authors_debug.1` in a fresh 1178 campaign. Check the
 At Daniel's request, the existing `kehillah_sefer_author_moses` character now has the given name Moshe and the native nickname Rabbenu. His Learning education is five-star (`education_learning_5`), with Stuttering, Just, Humble and Wrathful traits. Wrathful is an authored characterization explicitly suggested by Daniel; it is not a new historical claim. His existing Saint, Possessed and Levite traits and genealogy are preserved. This updates the existing character rather than introducing another Moses; historical author and event character links retain their identity. History changes require a new campaign to populate the revised traits and nickname.
 
 Character source checks confirm one education trait and the requested personality, speech and nickname entries. xTiger retained the baseline of 0 fatal reports, 1295 errors and 3302 warnings. Its only new suggestion was a nickname description, now supplied. The changed files pass `git diff --check`; character rendering remains untested.
+
+## Every named author has a character, 2026-12-27
+
+At Daniel's request. **Built and checked in source; not yet seen in the game.** Eighteen works named an author who was only text. All 18 now link to a character; works still without one are anonymous or collective.
+
+- **Already in the mod, now linked:** Menahem ben Saruq (`9003005`, now shown by his full name) and Nathan ben Jehiel of Rome (`9002040`, alive in Rome in 1066).
+- **New (`kehillah_sefer_author_*`):** Yusuf al-Basir, Jeshua ben Judah, Yusuf ibn Salama al-Askari, Abu'l-Hasan al-Suri, Eleazar ben Amram, Ahai of Shabha, Eleazar ha-Kallir, Shabbetai Donnolo, Solomon bar Samson, Benjamin of Tudela, Jonah Gerondi, Joseph Gikatilla, Asher ben Jehiel, Hasdai Crescas, Joseph Albo and Eleazar of Worms.
+- **Alive at a start:** Jeshua ben Judah in 1066, with the Karaites of Ramla (he taught in Jerusalem, where the mod has no Karaite community); Eleazar of Worms in 1178, with Judah he-Hasid in Speyer.
+- **Judah ben Kalonymus:** Mainz's leader of 1178 (`9001063`, "Yehuda") was a stand-in with no family. He is now identified as Eleazar's father and carries the Kalonymus dynasty.
+- **Not born yet:** an author born after the start is not in the game, so the Ledger shows his name as plain text, as it already did for Ramban or Gersonides.
+
+Lifespans are marked ESTIMATED in the history file where no source gives them: the three Samaritans, Jeshua, al-Basir's birth, Solomon bar Samson, ha-Kallir (disputed over centuries) and Gikatilla's death. Eleazar's birth is given as anywhere from 1160 to 1176; the file uses 1160. Personality traits are authored.
+
+Ahai of Shabha is not the Aha who led Sura in 756 (`9000720`). The spelling is Jehiel throughout, as for the Anav family. Being linked also gives these men the existing pull towards writing their own book when they are alive. A new game is needed.

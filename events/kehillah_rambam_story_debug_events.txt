@@ -1,0 +1,83 @@
+﻿namespace = kehillah_rambam_story_debug
+
+# Console only, playing the Rambam on a disposable save.
+# .1 logs the state. .2 shows the first scene again. .3 finishes the code as
+# the writing scheme would record it. .4 lets the waiting time run out, so the
+# next monthly pulse goes on. .5 to .7 show the scenes at once. .8 is the
+# student from Ceuta, .9 Avraham's birth.
+kehillah_rambam_story_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		debug_log = "kehillah_rambam_story_debug: state follows"
+		if = { limit = { kehillah_rambam_has_idea_trigger = yes } debug_log = "RAMBAM idea=yes" }
+		else = { debug_log = "RAMBAM idea=no" }
+		if = { limit = { var:kehillah_spark_talmudics_1_left ?= 0 } debug_log = "RAMBAM checklist=done" }
+		else = { debug_log = "RAMBAM checklist=open" }
+		if = { limit = { kehillah_has_mastered_shas_trigger = yes } debug_log = "RAMBAM six_orders=yes" }
+		else = { debug_log = "RAMBAM six_orders=no" }
+		if = { limit = { has_variable = kehillah_rambam_story_wait } debug_log = "RAMBAM waiting=yes" }
+		if = { limit = { global_var:kehillah_wk_work_mishneh_torah_author ?= root } debug_log = "RAMBAM code_is_mine=yes" }
+		character:9001125 ?= {
+			if = { limit = { is_target_in_global_variable_list = { name = kehillah_wk_work_mishneh_torah_haskamot target = this } } debug_log = "RAMBAM raavad=approved" }
+			if = { limit = { is_target_in_global_variable_list = { name = kehillah_wk_work_mishneh_torah_cherems target = this } } debug_log = "RAMBAM raavad=banned" }
+		}
+		if = {
+			limit = { owns_story_of_type = story_kehillah_rambam }
+			random_owned_story = {
+				type = story_kehillah_rambam
+				if = { limit = { var:kehillah_rambam_story_phase = 0 } debug_log = "RAMBAM phase=0" }
+				if = { limit = { var:kehillah_rambam_story_phase = 1 } debug_log = "RAMBAM phase=1" }
+				if = { limit = { var:kehillah_rambam_story_phase = 2 } debug_log = "RAMBAM phase=2" }
+				if = { limit = { var:kehillah_rambam_story_phase = 3 } debug_log = "RAMBAM phase=3" }
+			}
+		}
+		else = { debug_log = "RAMBAM story=none" }
+	}
+}
+kehillah_rambam_story_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = { trigger_event = kehillah_rambam_story.0001 }
+}
+kehillah_rambam_story_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_global_variable = kehillah_wk_work_mishneh_torah_written } }
+			kehillah_sefer_write_named_work_effect = { KEY = work_mishneh_torah }
+			debug_log = "kehillah_rambam_story_debug: the code is written"
+		}
+	}
+}
+kehillah_rambam_story_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = { remove_variable = kehillah_rambam_story_wait }
+}
+kehillah_rambam_story_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = { trigger_event = kehillah_rambam_story.0002 }
+}
+kehillah_rambam_story_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = { trigger_event = kehillah_rambam_story.0003 }
+}
+kehillah_rambam_story_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = { trigger_event = kehillah_rambam_story.0004 }
+}
+kehillah_rambam_story_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = { trigger_event = kehillah_rambam_story.0020 }
+}
+kehillah_rambam_story_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = { trigger_event = kehillah_rambam_story.0021 }
+}

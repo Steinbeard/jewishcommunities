@@ -1,42 +1,62 @@
-﻿# 2026-12-27 (Daniel: the computer writes too many books, and the wrong people write
-# them). Yearly chance that a scholar at court has a book in him. Heads of yeshivot
-# and rabbis write; a learned merchant or wanderer does so now and then.
-kehillah_sefer_inspiration_chance = {
-	value = learning
-	divide = 5
-	if = { limit = { has_trait = lifestyle_scholar } add = 2 }
-	if = { limit = { has_trait = lifestyle_poet } add = 1 }
+﻿kehillah_sefer_inspiration_chance = {
+	value = 2
+	add = learning
+	if = { limit = { has_trait = kehillah_rabbi_trait } add = 12 }
+	if = { limit = { has_trait = lifestyle_scholar } add = 10 }
+	if = { limit = { has_trait = lifestyle_poet } add = 6 }
+	# 2026-12-27 (Daniel: "a few were being written each year by people who didn't seem like
+	# they should be easily writing books"): a merchant with a good head seldom writes one.
 	if = {
-		limit = { has_court_position = rosh_yeshiva_kehillah_position }
-		add = 8
+		limit = { NOT = { kehillah_sefer_born_writer_trigger = yes } }
+		multiply = 0.25
 	}
-	else_if = {
-		limit = { has_trait = kehillah_rabbi_trait }
-		add = 3
-	}
-	else = { multiply = 0.2 }
-	max = 15
+	max = 50
 }
 
-# Yearly chance that a computer writer who has read enough finds an idea for a book.
-kehillah_ai_book_idea_chance = {
+# 2026-12-27. The pace of new books, from how many entered the Ledger in the last five years
+# (kehillah_new_sefarim, kehillah_ledger_news_announce_effect). Daniel wants a little fewer than the
+# four or five a year there were, and never less than two or three in five years. Multiplies the
+# AI's chances only: a player, and a historical author at his own work, write when they like.
+# After the live tests of that day (Worms: the first book after four years and three months, Troyes:
+# none in three): few books hasten the next one from the first day, and new ideas too, since an
+# author needs one before he can begin (kehillah_spark_yearly).
+kehillah_new_sefer_pace_value = {
 	value = 1
 	if = {
-		limit = { has_court_position = rosh_yeshiva_kehillah_position }
-		add = 7
+		# No book yet: the list isn't there, and asking for its size is an error.
+		limit = { NOT = { has_global_variable_list = kehillah_new_sefarim } }
+		value = 3
 	}
 	else_if = {
-		limit = { has_trait = kehillah_rabbi_trait }
-		add = 4
+		limit = { global_variable_list_size = { name = kehillah_new_sefarim value >= 12 } }
+		value = 0.1
+	}
+	else_if = {
+		limit = { global_variable_list_size = { name = kehillah_new_sefarim value >= 8 } }
+		value = 0.35
+	}
+	else_if = {
+		limit = { global_variable_list_size = { name = kehillah_new_sefarim value >= 5 } }
+		value = 0.7
+	}
+	else_if = {
+		limit = { NOT = { global_variable_list_size = { name = kehillah_new_sefarim value >= 3 } } }
+		value = 2.5
 	}
 }
-# A computer author rests this long after a finished book.
-kehillah_ai_book_rest_years = 10
+
+# Once a year, for an AI scholar: the idea his learning would have given him.
+kehillah_spark_ai_idea_chance = {
+	value = 15
+	multiply = kehillah_new_sefer_pace_value
+	min = 5
+}
 
 # Apply Clerical Gender to the final roll once. The annual court search
 # still weights candidates by scholarship and keeps lay authors possible.
 kehillah_sefer_inspiration_roll_chance = {
 	value = kehillah_sefer_inspiration_chance
+	multiply = kehillah_new_sefer_pace_value
 	if = {
 		limit = {
 			rite ?= {

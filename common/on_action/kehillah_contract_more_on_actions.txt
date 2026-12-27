@@ -8,31 +8,27 @@ kehillah_ct_journey_cancelled = {
 	trigger = { kehillah_ct_on_his_way_trigger = yes }
 	effect = {
 		kehillah_ct_reload_errand_effect = yes
-		remove_variable = kehillah_ct_errand
-		scope:kehillah_ct = {
-			if = {
-				limit = { has_variable = kehillah_ct_traveller }
-				remove_variable = kehillah_ct_traveller
-			}
-		}
-		if = {
-			limit = { scope:kehillah_ct = { has_task_contract_type = kehillah_exotic_goods_contract } }
-			trigger_event = { id = kehillah_work.0115 days = 1 }
-		}
-		else = { trigger_event = { id = kehillah_work.0200 days = 1 } }
+		kehillah_job_ask_again_effect = yes
 	}
 }
 
-# He turned back on the road before he was heard. After that, or on the way
-# home, there is nothing to lose.
+# He turned back on the road before he was heard: he is asked again at home
+# (2026-12-27; it used to end the work). After that, or on the way home, there
+# is nothing to lose.
 on_travel_plan_cancel = { on_actions = { kehillah_ct_journey_turned_back } }
 on_travel_plan_abort = { on_actions = { kehillah_ct_journey_turned_back } }
 kehillah_ct_journey_turned_back = {
 	trigger = { kehillah_ct_on_his_way_trigger = yes }
 	effect = {
 		kehillah_ct_reload_errand_effect = yes
-		remove_variable = kehillah_ct_errand
-		scope:kehillah_ct = { invalidate_contract = yes }
+		if = {
+			limit = { scope:kehillah_ct = { has_variable = kehillah_job_stage } }
+			kehillah_job_turned_back_effect = yes
+		}
+		else = {
+			remove_variable = kehillah_ct_errand
+			scope:kehillah_ct = { invalidate_contract = yes }
+		}
 	}
 }
 

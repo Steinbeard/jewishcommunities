@@ -8,8 +8,8 @@
 # Great Work); var:kehillah_sefer_my_latest_work names it. Every living
 # reader of the author's faith on the masters index (kehillah_sefer_masters:
 # everyone who has mastered at least one work) hears of it. A player gets
-# kehillah_ledger_news.0001 if the book is one he may condemn or its author has a
-# tie to him, and a line in the feed otherwise (2026-12-27); the AI may ban it at once if it may review it
+# kehillah_ledger_news.0001 (since 2026-12-27 only for a book he may ban or an
+# author tied to him; a line in the feed for any other); the AI may ban it at once if it may review it
 # and is the author's rival, dislikes him, or opposes what the book argues.
 # =====================================================================
 
@@ -17,11 +17,9 @@ kehillah_ledger_news_announce_effect = {
 	if = {
 		limit = { exists = var:kehillah_sefer_my_latest_work }
 		save_scope_as = kehillah_ledger_writer
-		# Every finished book passes here: a computer author rests before the next.
-		if = {
-			limit = { is_ai = yes }
-			add_character_flag = { flag = kehillah_ai_wrote_lately years = kehillah_ai_book_rest_years }
-		}
+		# Five years of new books: what the world's writers measure their pace by
+		# (kehillah_new_sefer_pace_value).
+		add_to_global_variable_list = { name = kehillah_new_sefarim target = var:kehillah_sefer_my_latest_work years = 5 }
 		every_in_global_list = {
 			variable = kehillah_sefer_masters
 			limit = {
@@ -29,116 +27,121 @@ kehillah_ledger_news_announce_effect = {
 				NOT = { this = scope:kehillah_ledger_writer }
 				faith = scope:kehillah_ledger_writer.faith
 			}
+			save_scope_as = kehillah_ledger_reader
 			set_variable = { name = kehillah_ledger_news_work value = scope:kehillah_ledger_writer.var:kehillah_sefer_my_latest_work days = 90 }
 			set_variable = { name = kehillah_ledger_news_author value = scope:kehillah_ledger_writer days = 90 }
 			if = {
-				limit = { is_ai = no kehillah_ledger_news_touches_me_trigger = yes }
-				trigger_event = { id = kehillah_ledger_news.0001 days = { 3 20 } }
-			}
-			else_if = {
 				limit = { is_ai = no }
-				kehillah_tie_read_book_effect = yes
-				send_interface_message = {
-					type = msg_kehillah_sefer
-					title = kehillah_ledger_news.0001.t
-					desc = {
-						desc = kehillah_ledger_news_feed_d
-						desc = kehillah_tie_space
-						first_valid = {
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:spouse }
-								desc = kehillah_tie_spouse
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:child }
-								desc = kehillah_tie_child
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:parent }
-								desc = kehillah_tie_parent
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:sibling }
-								desc = kehillah_tie_sibling
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:kin }
-								desc = kehillah_tie_kin
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:rival }
-								desc = kehillah_tie_rival
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:student }
-								desc = kehillah_tie_student
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:teacher }
-								desc = kehillah_tie_teacher
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:partner }
-								desc = kehillah_tie_partner
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:fellow }
-								desc = kehillah_tie_fellow
-							}
-							triggered_desc = {
-								trigger = { scope:kti_tie ?= flag:friend }
-								desc = kehillah_tie_friend
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_here }
-								desc = kehillah_tie_author_here
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_head scope:kti_rite ?= flag:same }
-								desc = kehillah_tie_author_head_mine
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_head }
-								desc = kehillah_tie_author_head_other
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
-								desc = kehillah_tie_author_leads_mine
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_leads }
-								desc = kehillah_tie_author_leads_other
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_far }
-								desc = kehillah_tie_author_far
-							}
-							triggered_desc = {
-								trigger = { scope:kti_rite ?= flag:same }
-								desc = kehillah_tie_author_same_rite
-							}
-							triggered_desc = {
-								trigger = { exists = scope:kti_who }
-								desc = kehillah_tie_author_other_rite
-							}
-							desc = kehillah_tie_empty
-						}
-						triggered_desc = {
-							trigger = { scope:kse_argues ?= flag:rite }
-							desc = kehillah_tie_argues_rite_named
-						}
-						triggered_desc = {
-							trigger = { scope:kse_argues ?= flag:mine }
-							desc = kehillah_tie_argues_mine_named
-						}
-						triggered_desc = {
-							trigger = { scope:kse_argues ?= flag:against }
-							desc = kehillah_tie_argues_against_named
-						}
-					}
-					left_icon = scope:kehillah_ledger_writer
+				if = {
+					limit = { kehillah_ledger_news_touches_me_trigger = { READER = scope:kehillah_ledger_reader } }
+					trigger_event = { id = kehillah_ledger_news.0001 days = { 3 20 } }
 				}
-				kehillah_ledger_news_clear_effect = yes
+				else_if = {
+					limit = { kehillah_ledger_news_reader_trigger = yes }
+					set_variable = { name = kehillah_sefer_named_work value = var:kehillah_ledger_news_work }
+					kehillah_tie_read_book_effect = yes
+					send_interface_message = {
+						type = msg_kehillah_new_sefer
+						title = kehillah_ledger_news.feed_t
+						desc = {
+							desc = kehillah_ledger_news.feed_d
+							desc = kehillah_tie_space
+							first_valid = {
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:spouse }
+									desc = kehillah_tie_spouse
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:child }
+									desc = kehillah_tie_child
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:parent }
+									desc = kehillah_tie_parent
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:sibling }
+									desc = kehillah_tie_sibling
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:kin }
+									desc = kehillah_tie_kin
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:rival }
+									desc = kehillah_tie_rival
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:student }
+									desc = kehillah_tie_student
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:teacher }
+									desc = kehillah_tie_teacher
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:partner }
+									desc = kehillah_tie_partner
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:fellow }
+									desc = kehillah_tie_fellow
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:friend }
+									desc = kehillah_tie_friend
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_here }
+									desc = kehillah_tie_author_here
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_head scope:kti_rite ?= flag:same }
+									desc = kehillah_tie_author_head_mine
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_head }
+									desc = kehillah_tie_author_head_other
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
+									desc = kehillah_tie_author_leads_mine
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_leads }
+									desc = kehillah_tie_author_leads_other
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_far }
+									desc = kehillah_tie_author_far
+								}
+								triggered_desc = {
+									trigger = { scope:kti_rite ?= flag:same }
+									desc = kehillah_tie_author_same_rite
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_who }
+									desc = kehillah_tie_author_other_rite
+								}
+								desc = kehillah_tie_empty
+							}
+							triggered_desc = {
+								trigger = { scope:kse_argues ?= flag:rite }
+								desc = kehillah_tie_argues_rite_named
+							}
+							triggered_desc = {
+								trigger = { scope:kse_argues ?= flag:mine }
+								desc = kehillah_tie_argues_mine_named
+							}
+							triggered_desc = {
+								trigger = { scope:kse_argues ?= flag:against }
+								desc = kehillah_tie_argues_against_named
+							}
+						}
+						left_icon = scope:kehillah_ledger_writer
+					}
+					kehillah_ledger_news_clear_effect = yes
+				}
 			}
 			else_if = {
 				limit = { kehillah_ledger_news_would_condemn_trigger = yes }

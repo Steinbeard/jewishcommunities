@@ -27,6 +27,8 @@ class BookIntroTests(unittest.TestCase):
         for work in [*BOOKS, "-"]:  # "-" is any book written in play
             self.assertTrue(LOC[f"kehillah_study_about_{work}"], work)
             self.assertIn(f"kehillah_study_gives_{work}", LOC)
+            # 2026-12-27: minor books and books written in play had none, and showed the key.
+            self.assertIn(f"kehillah_study_gives_core_{work}", LOC)
 
     def test_tenets_named_are_the_tenets_taught(self):
         text = read(intro.TENET_EFFECTS)

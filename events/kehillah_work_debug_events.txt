@@ -20,11 +20,14 @@
 #   .51       one of our ruler's people is taken captive by a foreign ruler
 #   .61       our ruler goes to war with a neighbor
 #   .55       a poem; .56 a book we know; .57 the chaplain's book;
-#             .58 a child's lessons; .59 goods from where they are found
-#             (.11-.13 first: 1 sugar, 2 furs/amber/incense, 3 the rest)
+#             .58 a child's lessons; .59 the same as .2
 #   .60       our leader becomes a poet, and has Read the Kuzari
 #             (.30 takes up every offer on the board)
-#   .62       who is on the road for goods, and how far along
+#   .62       who is on the road, and how far along
+#   .63       the job in hand goes on now, wherever our leader is
+#   .64       which job, which part of it, how it goes (debug.log)
+#   .65/.66   a loan of ours: what became of the money / the day it is due
+#             (make one with .31 and lend)
 #   .20       one ordinary draw of the board
 #   .21       log the cast, the pillars' rungs, and every contract
 # =====================================================================
@@ -813,11 +816,7 @@ kehillah_work_debug.59 = {
 		if = {
 			limit = { exists = scope:kehillah_ct_lord }
 			kehillah_ct_choose_rung_effect = { PILLAR = prosperity }
-			while = {
-				limit = { NOT = { exists = scope:kehillah_ct_place } }
-				count = 8
-				kehillah_ct_choose_good_effect = yes
-			}
+			kehillah_job_choose_market_effect = yes
 			if = {
 				limit = { exists = scope:kehillah_ct_place }
 				kehillah_ct_post_effect = { TYPE = kehillah_exotic_goods_contract WHAT = goods MSG = offer }
@@ -861,5 +860,96 @@ kehillah_work_debug.62 = {
 				debug_log_scopes = yes
 			}
 		}
+	}
+}
+kehillah_work_debug.63 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_character_task_contract = {
+			limit = {
+				kehillah_ct_in_hand_trigger = yes
+				has_variable = kehillah_job_stage
+			}
+			save_scope_as = kehillah_ct
+			task_contract_employer = { save_scope_as = kehillah_ct_lord }
+			var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+			var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+			var:kehillah_ct_other ?= { save_scope_as = kehillah_ct_other }
+			var:kehillah_job_man ?= { save_scope_as = kehillah_ct_man }
+			var:kehillah_job_named ?= { save_scope_as = kehillah_ct_named }
+			var:kehillah_job_folk ?= { save_scope_as = kehillah_job_folk }
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			kehillah_job_play_next_effect = yes
+		}
+		else = { debug_log = "kehillah_work_debug.63: no job in hand" }
+	}
+}
+kehillah_work_debug.64 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_character_task_contract = {
+			limit = {
+				kehillah_ct_in_hand_trigger = yes
+				has_variable = kehillah_job_stage
+			}
+			save_scope_as = kehillah_ct
+			task_contract_employer = { save_scope_as = kehillah_ct_lord }
+			var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+			var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+			var:kehillah_ct_other ?= { save_scope_as = kehillah_ct_other }
+			var:kehillah_job_man ?= { save_scope_as = kehillah_ct_man }
+			var:kehillah_job_named ?= { save_scope_as = kehillah_ct_named }
+			var:kehillah_job_folk ?= { save_scope_as = kehillah_job_folk }
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct }
+			debug_log = "kehillah_work_debug.64: [kehillah_ct.GetType.GetName], part [kehillah_ct.MakeScope.Var('kehillah_job_stage').GetValue|0], worth [kehillah_ct.MakeScope.Var('kehillah_ct_worth').GetValue|0]"
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "kehillah_work_debug.64: no job in hand" }
+	}
+}
+kehillah_work_debug.65 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		primary_title = {
+			random_in_list = {
+				variable = kehillah_community_debtors
+				limit = { is_alive = yes has_variable = kehillah_job_loan_why }
+				save_scope_as = kehillah_ct_lord
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			trigger_event = kehillah_job.2503
+		}
+		else = { debug_log = "kehillah_work_debug.65: nobody owes us" }
+	}
+}
+kehillah_work_debug.66 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		primary_title = {
+			random_in_list = {
+				variable = kehillah_community_debtors
+				limit = { is_alive = yes has_variable = kehillah_job_loan_why }
+				save_scope_as = kehillah_ct_lord
+			}
+		}
+		if = {
+			limit = { exists = scope:kehillah_ct_lord }
+			trigger_event = kehillah_job.2504
+		}
+		else = { debug_log = "kehillah_work_debug.66: nobody owes us" }
 	}
 }

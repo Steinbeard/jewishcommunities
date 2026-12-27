@@ -1,48 +1,97 @@
 ﻿namespace = kehillah_eldad
 
+# =====================================================================
+# Eldad ha-Dani, 867. Reworked 2026-12-27 (Daniel: "so it's fun to play").
+# Each community asks about one part of his tale, and he answers plainly or
+# with a wonder. What he said is remembered, because letters travel.
+#   .0001  the question             .0006  the opening
+#   .0002  believed                 .0007  the Gaon of Sura answers
+#   .0003  called a fake            .0008  a man who has been to Cush
+#   .0004  three communities        .0009  the grammarian of Tahert
+#   .0005  old saves only           .0010  hidden: his book
+# DOCUMENTED: Kairouan's question to Sura about his laws of slaughter, and
+# the Gaon's calm answer; the river, the man-eaters and the thirty-two gold
+# pieces are in his own account; Yehuda ibn Quraysh quotes the Danite's
+# Hebrew. INVENTED: the merchant, and that the grammarian wrote to him.
+# =====================================================================
+
 # The encounter is offered only at a community Eldad has not convinced.
 kehillah_eldad.0001 = {
  type = character_event
+ window = visit_settlement_window
  title = kehillah_eldad.0001.t
  desc = {
   desc = kehillah_eldad.0001.desc
+  first_valid = {
+   triggered_desc = { trigger = { var:kehillah_eldad_topic ?= flag:river } desc = kehillah_eldad.0001.river }
+   triggered_desc = { trigger = { var:kehillah_eldad_topic ?= flag:war } desc = kehillah_eldad.0001.war }
+   triggered_desc = { trigger = { var:kehillah_eldad_topic ?= flag:road } desc = kehillah_eldad.0001.road }
+   desc = kehillah_eldad.0001.law
+  }
   triggered_desc = {
-   trigger = { scope:kehillah_visit_title = title:d_kehillah_kairouan }
-   desc = kehillah_eldad.0001.kairouan
+   trigger = {
+    OR = {
+     AND = { var:kehillah_eldad_topic ?= flag:river has_variable = kehillah_eldad_told_river }
+     AND = { var:kehillah_eldad_topic ?= flag:war has_variable = kehillah_eldad_told_war }
+     AND = { var:kehillah_eldad_topic ?= flag:road has_variable = kehillah_eldad_told_road }
+     AND = { var:kehillah_eldad_topic ?= flag:law has_variable = kehillah_eldad_told_law }
+    }
+   }
+   desc = kehillah_eldad.0001.letter
   }
  }
  theme = learning
+ override_background = { reference = relaxing_room_location }
  left_portrait = { character = root animation = personality_rational }
- right_portrait = { character = scope:kehillah_visit_leader animation = personality_honorable }
+ right_portrait = { character = scope:kehillah_visit_leader animation = thinking }
+ immediate = { kehillah_eldad_pick_topic_effect = yes }
  option = {
-  name = kehillah_eldad.0001.a
-  duel = {
-   skill = intrigue
-   value = scope:kehillah_visit_leader.learning
-   40 = {
-    desc = kehillah_eldad.outcome_convinced
-    compare_modifier = { value = scope:duel_value multiplier = 3.5 }
-    min = 5
-    trigger_event = kehillah_eldad.0002
-   }
-   35 = {
-    desc = kehillah_eldad.outcome_unsure
-    trigger_event = kehillah_eldad.0005
-   }
-   25 = {
-    desc = kehillah_eldad.outcome_fake
-    compare_modifier = { value = scope:duel_value multiplier = -3.5 }
-    min = 5
-    trigger_event = kehillah_eldad.0003
-   }
-  }
+  name = kehillah_eldad.0001.river.plain
+  trigger = { var:kehillah_eldad_topic ?= flag:river }
+  kehillah_eldad_answer_effect = { TOPIC = river HOW = plain OTHER = wonder SKILL = diplomacy YES = 60 NO = 40 PRESTIGE = minor_prestige_gain }
  }
- option = { name = kehillah_eldad.0001.c }
+ option = {
+  name = kehillah_eldad.0001.river.wonder
+  trigger = { var:kehillah_eldad_topic ?= flag:river }
+  kehillah_eldad_answer_effect = { TOPIC = river HOW = wonder OTHER = plain SKILL = intrigue YES = 40 NO = 60 PRESTIGE = medium_prestige_gain }
+ }
+ option = {
+  name = kehillah_eldad.0001.war.plain
+  trigger = { var:kehillah_eldad_topic ?= flag:war }
+  kehillah_eldad_answer_effect = { TOPIC = war HOW = plain OTHER = wonder SKILL = diplomacy YES = 60 NO = 40 PRESTIGE = minor_prestige_gain }
+ }
+ option = {
+  name = kehillah_eldad.0001.war.wonder
+  trigger = { var:kehillah_eldad_topic ?= flag:war }
+  kehillah_eldad_answer_effect = { TOPIC = war HOW = wonder OTHER = plain SKILL = intrigue YES = 40 NO = 60 PRESTIGE = medium_prestige_gain }
+ }
+ option = {
+  name = kehillah_eldad.0001.road.plain
+  trigger = { var:kehillah_eldad_topic ?= flag:road }
+  kehillah_eldad_answer_effect = { TOPIC = road HOW = plain OTHER = wonder SKILL = diplomacy YES = 60 NO = 40 PRESTIGE = minor_prestige_gain }
+ }
+ option = {
+  name = kehillah_eldad.0001.road.wonder
+  trigger = { var:kehillah_eldad_topic ?= flag:road }
+  kehillah_eldad_answer_effect = { TOPIC = road HOW = wonder OTHER = plain SKILL = intrigue YES = 40 NO = 60 PRESTIGE = medium_prestige_gain }
+ }
+ option = {
+  name = kehillah_eldad.0001.law.plain
+  trigger = { var:kehillah_eldad_topic ?= flag:law }
+  kehillah_eldad_answer_effect = { TOPIC = law HOW = plain OTHER = wonder SKILL = learning YES = 60 NO = 40 PRESTIGE = minor_prestige_gain }
+ }
+ option = {
+  name = kehillah_eldad.0001.law.wonder
+  trigger = { var:kehillah_eldad_topic ?= flag:law }
+  kehillah_eldad_answer_effect = { TOPIC = law HOW = wonder OTHER = plain SKILL = intrigue YES = 40 NO = 60 PRESTIGE = medium_prestige_gain }
+ }
+ option = { name = kehillah_eldad.0001.c trigger_event = kehillah_visit.0001 }
 }
 
 # The player chooses what to ask from a receptive audience.
 kehillah_eldad.0002 = {
  type = character_event
+ window = visit_settlement_window
  title = kehillah_eldad.0002.t
  desc = {
   desc = kehillah_eldad.0002.desc
@@ -52,6 +101,7 @@ kehillah_eldad.0002 = {
   }
  }
  theme = learning
+ override_background = { reference = relaxing_room_location }
  left_portrait = { character = root animation = personality_rational }
  right_portrait = { character = scope:kehillah_visit_leader animation = personality_honorable }
  option = {
@@ -67,69 +117,117 @@ kehillah_eldad.0002 = {
   add_prestige = 25
   kehillah_eldad_welcome_effect = yes
  }
+ option = {
+  name = kehillah_eldad.0002.c
+  custom_tooltip = kehillah_eldad.0002.c.tt
+  set_variable = { name = kehillah_eldad_backed value = yes }
+  kehillah_eldad_welcome_effect = yes
+ }
 }
 
 kehillah_eldad.0003 = {
  type = character_event
+ window = visit_settlement_window
  title = kehillah_eldad.0003.t
  desc = kehillah_eldad.0003.desc
  theme = learning
+ override_background = { reference = relaxing_room_location }
  left_portrait = { character = root animation = personality_rational }
  right_portrait = { character = scope:kehillah_visit_leader animation = personality_honorable }
- immediate = { scope:kehillah_visit_title = { set_variable = { name = kehillah_eldad_rebuffed value = yes years = 3 } } }
+ immediate = { scope:kehillah_visit_title = { set_variable = { name = kehillah_eldad_rebuffed value = yes years = 5 } } }
  option = {
   name = kehillah_eldad.0003.a
   add_prestige = -75
   scope:kehillah_visit_leader = { add_opinion = { target = root modifier = respect_opinion opinion = -20 } }
+  kehillah_visit_return_to_settlement_effect = yes
+ }
+ # Once in his life, as Kairouan did.
+ option = {
+  name = kehillah_eldad.0003.b
+  trigger = {
+   NOT = { has_variable = kehillah_eldad_gaon_asked }
+   exists = title:d_kehillah_sura.holder
+   NOT = { scope:kehillah_visit_title = title:d_kehillah_sura }
+  }
+  custom_tooltip = kehillah_eldad.0003.b.tt
+  set_variable = { name = kehillah_eldad_gaon_asked value = scope:kehillah_visit_title }
+  trigger_event = { id = kehillah_eldad.0007 days = { 90 150 } }
+  kehillah_visit_return_to_settlement_effect = yes
  }
 }
 
 kehillah_eldad.0004 = {
  type = character_event
+ window = visit_settlement_window
  title = kehillah_eldad.0004.t
- desc = kehillah_eldad.0004.desc
+ desc = {
+  desc = kehillah_eldad.0004.desc
+  first_valid = {
+   triggered_desc = {
+    trigger = {
+     calc_true_if = {
+      amount >= 2
+      var:kehillah_eldad_told_river ?= flag:wonder
+      var:kehillah_eldad_told_war ?= flag:wonder
+      var:kehillah_eldad_told_road ?= flag:wonder
+      var:kehillah_eldad_told_law ?= flag:wonder
+     }
+    }
+    desc = kehillah_eldad.0004.wonder
+   }
+   desc = kehillah_eldad.0004.plain
+  }
+  desc = kehillah_eldad.0004.end
+ }
  theme = learning
- left_portrait = { character = root animation = personality_rational }
+ override_background = { reference = relaxing_room_location }
+ left_portrait = { character = root animation = happiness }
+ option = {
+  name = kehillah_eldad.0004.c
+  ai_chance = { base = 100 }
+  add_prestige = medium_prestige_gain
+  custom_tooltip = kehillah_eldad.0004.c.tt
+  hidden_effect = { trigger_event = kehillah_eldad.0010 }
+  kehillah_eldad_finish_effect = yes
+ }
  option = {
   name = kehillah_eldad.0004.b
   trigger = { faith = faith:rabbinic_faith NOT = { exists = global_var:kehillah_eldad_dan_rite } }
   ai_chance = { base = 0 }
   custom_tooltip = kehillah_eldad.found_rite_tt
   kehillah_eldad_found_dan_rite_effect = yes
-  add_prestige = 150
-  set_variable = { name = kehillah_eldad_story_finished value = yes }
-  random_owned_story = { type = story_kehillah_eldad end_story = yes }
+  add_prestige = medium_prestige_gain
+  kehillah_eldad_finish_effect = yes
  }
  option = {
   name = kehillah_eldad.0004.a
   ai_chance = { base = 100 }
-  add_prestige = 150
-  set_variable = { name = kehillah_eldad_story_finished value = yes }
-  random_owned_story = { type = story_kehillah_eldad end_story = yes }
+  add_prestige = major_prestige_gain
+  kehillah_eldad_finish_effect = yes
  }
 }
 
-# The elders cannot decide; this is not a conviction and awards no progress.
+# Legacy pending audience: resolve as a rejection for saves already at this event.
 kehillah_eldad.0005 = {
  type = character_event
+ window = visit_settlement_window
  title = kehillah_eldad.0005.t
  desc = kehillah_eldad.0005.desc
  theme = learning
+ override_background = { reference = relaxing_room_location }
  left_portrait = { character = root animation = personality_rational }
  right_portrait = { character = scope:kehillah_visit_leader animation = personality_honorable }
- immediate = { scope:kehillah_visit_title = { set_variable = { name = kehillah_eldad_rebuffed value = yes years = 1 } } }
- option = { name = kehillah_eldad.0005.a }
+ immediate = { scope:kehillah_visit_title = { set_variable = { name = kehillah_eldad_rebuffed value = yes years = 5 } } }
+ option = { name = kehillah_eldad.0005.a kehillah_visit_return_to_settlement_effect = yes }
 }
 
 # A player-only bookmark introduction; old saves retain the later choice.
 kehillah_eldad.0006 = {
  type = character_event
- window = fullscreen_event
- queue_icon = "gfx/interface/icons/splash_icons/splash_byzantine.dds"
  title = kehillah_eldad.0006.t
  desc = kehillah_eldad.0006.desc
  theme = laamp
- override_background = { reference = ep3_fullscreen_adventurer_positive }
+ override_background = { reference = wilderness }
  left_portrait = { character = root animation = personality_rational }
  trigger = {
   this = character:9001112
@@ -145,8 +243,271 @@ kehillah_eldad.0006 = {
  option = {
   name = kehillah_eldad.0006.a
   trigger = { faith = faith:rabbinic_faith NOT = { exists = global_var:kehillah_eldad_dan_rite } }
+  custom_tooltip = kehillah_eldad.0006.goal_tt
+  custom_tooltip = kehillah_eldad.0006.plain_tt
+  hidden_effect = { set_variable = { name = kehillah_eldad_nature value = flag:plain } }
   custom_tooltip = kehillah_eldad.found_rite_tt
   kehillah_eldad_found_dan_rite_effect = yes
  }
- option = { name = kehillah_eldad.0006.b }
+ option = {
+  name = kehillah_eldad.0006.b
+  custom_tooltip = kehillah_eldad.0006.goal_tt
+  custom_tooltip = kehillah_eldad.0006.wonder_tt
+  hidden_effect = { set_variable = { name = kehillah_eldad_nature value = flag:wonder } }
+  if = {
+   limit = { faith = faith:rabbinic_faith NOT = { exists = global_var:kehillah_eldad_dan_rite } }
+   custom_tooltip = kehillah_eldad.0006.later_tt
+  }
+ }
+}
+
+# The Gaon's answer to the community that called him a fake. Plain telling and
+# the law told step by step speak for him.
+kehillah_eldad.0007 = {
+ type = character_event
+ title = kehillah_eldad.0007.t
+ desc = {
+  first_valid = {
+   triggered_desc = {
+    trigger = { exists = scope:kehillah_eldad_gaon_kind }
+    desc = kehillah_eldad.0007.kind
+   }
+   desc = kehillah_eldad.0007.cold
+  }
+ }
+ theme = learning
+ override_background = { reference = study }
+ left_portrait = { character = root animation = personality_rational }
+ right_portrait = { character = scope:kehillah_eldad_gaon animation = personality_rational }
+ trigger = {
+  exists = title:d_kehillah_sura.holder
+  var:kehillah_eldad_gaon_asked ?= { exists = holder }
+  NOT = { has_variable = kehillah_eldad_story_finished }
+ }
+ immediate = {
+  save_scope_value_as = { name = kehillah_eldad_by_letter value = yes }
+  title:d_kehillah_sura.holder = { save_scope_as = kehillah_eldad_gaon }
+  var:kehillah_eldad_gaon_asked = {
+   save_scope_as = kehillah_visit_title
+   holder = { save_scope_as = kehillah_visit_leader }
+  }
+  random_list = {
+   60 = {
+    modifier = { add = 20 var:kehillah_eldad_told_law ?= flag:plain }
+    modifier = { add = -15 var:kehillah_eldad_told_river ?= flag:wonder }
+    modifier = { add = -15 var:kehillah_eldad_told_war ?= flag:wonder }
+    modifier = { add = -15 var:kehillah_eldad_told_road ?= flag:wonder }
+    min = 10
+    save_scope_value_as = { name = kehillah_eldad_gaon_kind value = yes }
+   }
+   40 = { }
+  }
+ }
+ option = {
+  name = kehillah_eldad.0007.a
+  trigger = { exists = scope:kehillah_eldad_gaon_kind }
+  custom_tooltip = kehillah_eldad.0007.a.tt
+  add_prestige = medium_prestige_gain
+  scope:kehillah_visit_leader = { add_opinion = { target = root modifier = respect_opinion opinion = 30 } }
+  hidden_effect = { kehillah_eldad_welcome_effect = yes }
+ }
+ option = {
+  name = kehillah_eldad.0007.b
+  trigger = { NOT = { exists = scope:kehillah_eldad_gaon_kind } }
+  add_prestige = minor_prestige_loss
+ }
+}
+
+# After the first community: a man who trades where the lost tribes should be.
+kehillah_eldad.0008 = {
+ type = character_event
+ title = kehillah_eldad.0008.t
+ desc = kehillah_eldad.0008.desc
+ theme = laamp
+ override_background = { reference = tavern }
+ left_portrait = { character = root animation = worry }
+ right_portrait = { character = scope:kehillah_eldad_merchant animation = personality_cynical }
+ trigger = {
+  NOT = { has_variable = kehillah_eldad_story_finished }
+  has_government = landless_adventurer_government
+  is_imprisoned = no
+ }
+ immediate = {
+  create_character = {
+   dynasty = generate
+   age = { 38 52 }
+   gender_female_chance = 0
+   faith = root.faith
+   rite = root.rite
+   culture = culture:mustarab
+   location = root.location
+   trait = education_stewardship_3
+   trait = honest
+   trait = cynical
+   stewardship = { 11 15 }
+   diplomacy = { 6 10 }
+   save_scope_as = kehillah_eldad_merchant
+  }
+ }
+ option = {
+  name = kehillah_eldad.0008.a
+  trigger = { gold >= kehillah_eldad_silence_cost_value }
+  remove_short_term_gold = kehillah_eldad_silence_cost_value
+  custom_tooltip = kehillah_eldad.0008.a.tt
+  stress_impact = { greedy = minor_stress_impact_gain honest = minor_stress_impact_gain }
+ }
+ option = {
+  name = kehillah_eldad.0008.b
+  duel = {
+   skill = intrigue
+   target = scope:kehillah_eldad_merchant
+   50 = {
+    desc = kehillah_eldad.0008.b.win
+    compare_modifier = { value = scope:duel_value multiplier = 2.5 }
+    min = 5
+    send_interface_toast = {
+     type = event_toast_effect_good
+     title = kehillah_eldad.0008.b.win_t
+     left_icon = scope:kehillah_eldad_merchant
+     custom_tooltip = kehillah_eldad.backed_gain_tt
+     hidden_effect = { set_variable = { name = kehillah_eldad_backed value = yes } }
+    }
+   }
+   50 = {
+    desc = kehillah_eldad.0008.b.lose
+    compare_modifier = { value = scope:duel_value multiplier = -2.5 }
+    min = 5
+    send_interface_toast = {
+     type = event_toast_effect_bad
+     title = kehillah_eldad.0008.b.lose_t
+     left_icon = scope:kehillah_eldad_merchant
+     custom_tooltip = kehillah_eldad.doubted_gain_tt
+     hidden_effect = { set_variable = { name = kehillah_eldad_doubted value = yes } }
+    }
+   }
+  }
+ }
+ option = {
+  name = kehillah_eldad.0008.c
+  add_courtier = scope:kehillah_eldad_merchant
+  custom_tooltip = kehillah_eldad.doubted_gain_tt
+  hidden_effect = {
+   set_variable = { name = kehillah_eldad_doubted value = yes }
+   scope:kehillah_eldad_merchant = { add_character_flag = kehillah_eldad_companion }
+  }
+ }
+ after = {
+  hidden_effect = {
+   scope:kehillah_eldad_merchant = {
+    if = {
+     limit = { NOT = { has_character_flag = kehillah_eldad_companion } }
+     death = { death_reason = death_vanished }
+    }
+   }
+  }
+ }
+}
+
+# After the second: a letter from the grammarian of Tahert.
+kehillah_eldad.0009 = {
+ type = character_event
+ title = kehillah_eldad.0009.t
+ desc = kehillah_eldad.0009.desc
+ theme = learning
+ override_background = { reference = study }
+ left_portrait = { character = root animation = thinking }
+ right_portrait = { character = scope:kehillah_eldad_quraysh animation = writing }
+ trigger = {
+  NOT = { has_variable = kehillah_eldad_story_finished }
+  has_government = landless_adventurer_government
+  is_imprisoned = no
+  character:9001300 ?= { is_alive = yes }
+ }
+ immediate = { character:9001300 = { save_scope_as = kehillah_eldad_quraysh } }
+ option = {
+  name = kehillah_eldad.0009.a
+  duel = {
+   skill = learning
+   value = 10
+   60 = {
+    desc = kehillah_eldad.0009.win
+    compare_modifier = { value = scope:duel_value multiplier = 2.5 }
+    min = 5
+    send_interface_toast = {
+     type = event_toast_effect_good
+     title = kehillah_eldad.0009.win_t
+     left_icon = scope:kehillah_eldad_quraysh
+     add_prestige = medium_prestige_gain
+     reverse_add_opinion = { target = scope:kehillah_eldad_quraysh modifier = respect_opinion opinion = 20 }
+    }
+   }
+   40 = {
+    desc = kehillah_eldad.0009.lose
+    compare_modifier = { value = scope:duel_value multiplier = -2.5 }
+    min = 5
+    send_interface_toast = {
+     type = event_toast_effect_neutral
+     title = kehillah_eldad.0009.lose_t
+     left_icon = scope:kehillah_eldad_quraysh
+     add_prestige = minor_prestige_gain
+    }
+   }
+  }
+ }
+ option = {
+  name = kehillah_eldad.0009.b
+  duel = {
+   skill = intrigue
+   target = scope:kehillah_eldad_quraysh
+   40 = {
+    desc = kehillah_eldad.0009.win
+    compare_modifier = { value = scope:duel_value multiplier = 2.5 }
+    min = 5
+    send_interface_toast = {
+     type = event_toast_effect_good
+     title = kehillah_eldad.0009.win_t
+     left_icon = scope:kehillah_eldad_quraysh
+     add_prestige = medium_prestige_gain
+     custom_tooltip = kehillah_eldad.backed_gain_tt
+     hidden_effect = { set_variable = { name = kehillah_eldad_backed value = yes } }
+    }
+   }
+   60 = {
+    desc = kehillah_eldad.0009.caught
+    compare_modifier = { value = scope:duel_value multiplier = -2.5 }
+    min = 5
+    send_interface_toast = {
+     type = event_toast_effect_bad
+     title = kehillah_eldad.0009.caught_t
+     left_icon = scope:kehillah_eldad_quraysh
+     custom_tooltip = kehillah_eldad.doubted_gain_tt
+     reverse_add_opinion = { target = scope:kehillah_eldad_quraysh modifier = disappointed_opinion opinion = -20 }
+     hidden_effect = { set_variable = { name = kehillah_eldad_doubted value = yes } }
+    }
+   }
+  }
+ }
+ option = {
+  name = kehillah_eldad.0009.c
+  reverse_add_opinion = { target = scope:kehillah_eldad_quraysh modifier = disappointed_opinion opinion = -5 }
+ }
+}
+
+# His book (kehillah_eldad.0004.c).
+kehillah_eldad.0010 = {
+ type = character_event
+ hidden = yes
+ immediate = {
+  create_artifact_book_effect = {
+   OWNER = root
+   CREATOR = root
+   SET_SUBJECT = flag:no
+   SET_TOPIC = flag:no
+  }
+  scope:newly_created_artifact ?= {
+   set_artifact_name = kehillah_eldad_book_name
+   set_artifact_description = kehillah_eldad_book_desc
+   set_artifact_rarity = famed
+  }
+ }
 }

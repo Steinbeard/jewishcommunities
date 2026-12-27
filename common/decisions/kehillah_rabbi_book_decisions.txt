@@ -62,15 +62,22 @@ kehillah_write_book_decision = {
 		kehillah_sefer_can_write_trigger = yes
 		kehillah_has_ready_spark_trigger = yes
 		NOT = { kehillah_writing_busy_trigger = yes }
-		OR = {
-			NOT = { has_character_flag = kehillah_ai_wrote_lately }
-			kehillah_spark_is_historical_author_trigger = yes
-		}
 	}
 
 	# 2026-12-21: only a finished checklist can be written; a historical author does not wait.
+	# 2026-12-27 (Daniel): it was 60 for anyone. Now the head of a yeshiva writes most, another
+	# rabbi or scholar less, and a merchant or a wanderer seldom; all of them less while the
+	# world has many new books (kehillah_new_sefer_pace_value).
 	ai_will_do = {
-		base = 60
+		base = 5
+		modifier = { add = 25 kehillah_sefer_born_writer_trigger = yes }
+		modifier = {
+			add = 45
+			kehillah_sefer_born_writer_trigger = yes
+			government_has_flag = government_is_kehillah
+			kehillah_has_yeshiva_trigger = yes
+		}
+		modifier = { factor = kehillah_new_sefer_pace_value }
 		modifier = { add = 100 kehillah_spark_is_historical_author_trigger = yes }
 	}
 }

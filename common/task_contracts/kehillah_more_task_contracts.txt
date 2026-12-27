@@ -54,7 +54,7 @@ kehillah_envoy_contract = {
 	}
 
 	on_create = {}
-	on_accepted = { kehillah_ct_begin_or_object_effect = { EVENT = kehillah_work.0200 } }
+	on_accepted = { kehillah_ct_begin_or_object_effect = { EVENT = kehillah_job.0001 } }
 	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
@@ -74,6 +74,13 @@ kehillah_envoy_contract = {
 			visible = yes
 			positive = yes
 			effect = { kehillah_ct_reward_favor_effect = yes }
+		}
+		# 2026-12-27: what only this kind of work can bring, in place of the fee.
+		kehillah_ct_own = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_job_reward_own_effect = yes }
 		}
 		# Not what was hoped for: part of the fee.
 		kehillah_ct_half = {
@@ -140,7 +147,7 @@ kehillah_poem_contract = {
 	}
 
 	on_create = {}
-	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0230 } }
+	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_job.0001 } }
 	on_completed = { kehillah_ct_completed_effect = yes }
 	on_invalidated = { kehillah_ct_ended_effect = yes }
 
@@ -172,6 +179,13 @@ kehillah_poem_contract = {
 					task_contract_taker = { kehillah_record_gain_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord } }
 				}
 			}
+		}
+		# 2026-12-27: what only this kind of work can bring, in place of the fee.
+		kehillah_ct_own = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_job_reward_own_effect = yes }
 		}
 		# Not what was hoped for: part of the fee.
 		kehillah_ct_half = {
@@ -237,37 +251,58 @@ kehillah_tutor_contract = {
 		}
 	}
 	valid_to_continue = {
-		# The base game's lessons stop at fifteen.
-		var:kehillah_ct_person ?= { is_alive = yes age < 15 }
+		var:kehillah_ct_person ?= { is_alive = yes age < 16 }
 		task_contract_taker = { is_alive = yes government_has_flag = government_is_kehillah }
 		task_contract_employer = { is_alive = yes is_landed = yes }
 	}
 
 	on_create = {}
-	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_work.0250 } }
-	on_completed = {
-		kehillah_ct_lessons_over_effect = yes
-		kehillah_ct_completed_effect = yes
-	}
-	on_invalidated = {
-		kehillah_ct_lessons_over_effect = yes
-		kehillah_ct_ended_effect = yes
-	}
+	on_accepted = { kehillah_ct_begin_effect = { EVENT = kehillah_job.0001 } }
+	on_completed = { kehillah_ct_completed_effect = yes }
+	on_invalidated = { kehillah_ct_ended_effect = yes }
 
 	should_show_toast_on_complete = yes
 
-	# These three names are the base game's: its scenes finish the contract with
-	# them (laamp_base_learning_contract_events.4120).
 	task_contract_reward = {
-		# Two lessons of three took.
-		success_standard = {
+		# The full fee into the chest.
+		kehillah_ct_paid = {
 			should_print_on_complete = yes
-			effect = { kehillah_ct_reward_lessons_effect = yes }
+			visible = yes
+			positive = yes
+			effect = {
+				kehillah_ct_reward_paid_effect = yes
+				# 2026-12-24: a ruler we served (Greatness is a record).
+				task_contract_taker = { kehillah_record_gain_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord } }
+			}
 		}
-		# All of them did.
-		success_critical = {
+		# No fee: he owes the leader a favor.
+		kehillah_ct_favor = {
 			should_print_on_complete = yes
-			effect = { kehillah_ct_reward_lessons_best_effect = yes }
+			visible = yes
+			positive = yes
+			effect = {
+				kehillah_ct_reward_favor_effect = yes
+				# 2026-12-24: a ruler we served (Greatness is a record).
+				# 2026-12-25: work of one star leaves no favor, and the offer said this twice.
+				if = {
+					limit = { kehillah_ct_worth_favor_trigger = yes }
+					task_contract_taker = { kehillah_record_gain_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord } }
+				}
+			}
+		}
+		# 2026-12-27: what only this kind of work can bring, in place of the fee.
+		kehillah_ct_own = {
+			should_print_on_complete = yes
+			visible = yes
+			positive = yes
+			effect = { kehillah_job_reward_own_effect = yes }
+		}
+		# Not what was hoped for: part of the fee.
+		kehillah_ct_half = {
+			should_print_on_complete = yes
+			visible = no
+			positive = yes
+			effect = { kehillah_ct_reward_half_effect = yes }
 		}
 		# Never paid out: what another lord may do if he hears of it.
 		kehillah_ct_minds = {
@@ -276,8 +311,9 @@ kehillah_tutor_contract = {
 			positive = yes
 			effect = { kehillah_ct_minds_effect = yes }
 		}
-		failure_standard = {
+		kehillah_ct_failed = {
 			should_print_on_complete = yes
+			visible = yes
 			positive = no
 			effect = { kehillah_ct_reward_failed_effect = yes }
 		}

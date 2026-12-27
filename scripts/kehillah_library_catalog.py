@@ -65,6 +65,7 @@ def core_lines(f, profile):
     return depth_chance_lines(f, profile, METHODS, lambda m: [s for s in profile[m] if s not in NOT_GUIDES])
 from kehillah_chance_hovers import tradition_points
 from kehillah_chance_groups import regroup
+from kehillah_writing_landmarks import FORMS as CLAIMABLE
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "scripts/kehillah_library_catalog.json"
@@ -99,6 +100,7 @@ LEDGER_LOC = ROOT / "localization/english/kehillah_library_ledger_catalog_l_engl
 # 2026-11-10: the languages a book is written in (docs/spec/2026-11-10-sefer-languages.md).
 LANGUAGE_VALUES = ROOT / "common/script_values/kehillah_library_language_values.txt"
 LANGUAGE_EFFECTS = ROOT / "common/scripted_effects/kehillah_library_language_generated_effects.txt"
+NAMED_LANGUAGES = ROOT / "common/customizable_localization/kehillah_named_language_generated_custom_loc.txt"
 # 2026-11-11: the Bet Din docket by order of the Mishnah
 # (docs/spec/2026-11-11-rulings-sermons-and-gates.md section 2).
 CITE_TRIGGERS = ROOT / "common/scripted_triggers/kehillah_din_citation_generated_triggers.txt"
@@ -676,6 +678,7 @@ def write_standing_values(order, works):
         out += [f"kehillah_lib_ceiling_{f} = {{", f"\tvalue = {TOP_EARNED}"]
         if authored(w):
             out += [f"\tif = {{ limit = {{ exists = {own_tenet(f)} }}", *ceiling_lines(own_tenet(f), "\t\t"), "\t}"]
+        if authored(w) or in_play(f, w):
             # 2026-11-10 (Sefer languages): a book in its author's own tongue is
             # less esteemed than one in Hebrew or Aramaic, by how prestigious that
             # tongue is among vanilla's royal courts (_lang_prestige 2 / 1 / 0).
@@ -2094,8 +2097,8 @@ def author_link(slug):
 
 def historical_author_credit(w, linked=False):
     slug = w.get("composer_char")
-    if not slug:
-        return "Anonymous"
+    if not slug:    # no character of his own, but often a name (2026-12-27)
+        return short_byline(w)
     return author_link(slug) if linked else AUTHOR_NAMES[slug]
 
 
@@ -2637,8 +2640,18 @@ def short_byline(w):
     return w["composer"]
 
 
+# What a byline adds to a character's name. Never the father's: the game puts
+# that in by itself ("Joshua ben Nun ben Nun" was seen, 2026-12-27).
+BYLINE_PLACES = {
+    "kehillah_sefer_author_eleazar_of_worms": " of Worms",
+}
+
+
 def author_byline_name(text):
     """Keep the linked personal name and nickname without titles in book bylines."""
+    for who, place in BYLINE_PLACES.items():
+        if f"GetScriptedCharacterByHistoryID('{who}')" in text and text.endswith("]"):
+            text += place
     return text.replace('.GetShortUINameNoTooltip', '.GetFirstNameNoTooltip').replace(
         '.GetShortUIName', '.GetFirstNameNicknamed'
     )
@@ -2684,7 +2697,10 @@ def write_ledger_loc(order, works):
             text = (text + "; " if text else "") + "$KEHILLAH_SEFARIM_AGAINST$ " + ", ".join(against)
         lines += [
             f' kehillah_lib_place_{f}:0 "{w.get("place", "")}"',
-            f' kehillah_lib_language_{f}:0 "{w.get("language", "")}"',
+            *([f' kehillah_lib_language_{f}:0 "[GetPlayer.Custom(\'KehillahNamedLang_{f}\')]"',
+               f' kehillah_lib_language_catalog_{f}:0 "{w.get("language", "")}"',
+               f' kehillah_lib_language_own_{f}:0 "[GetGlobalVariable(\'kehillah_wk_{f}_lang_culture\').Culture.GetLanguage.GetNameNoTooltip]"']
+              if in_play(f, w) else [f' kehillah_lib_language_{f}:0 "{w.get("language", "")}"']),
             f' kehillah_lib_byline_{f}:0 "{author_byline_name(byline)}"',
             f' kehillah_lib_byline_plain_{f}:0 "{plain}"',
             f' kehillah_lib_tenets_{f}:0 "{text or "$KEHILLAH_SEFARIM_TENETS_NONE$"}"',
@@ -2693,11 +2709,38 @@ def write_ledger_loc(order, works):
     write(LEDGER_LOC, lines)
 
 
+def write_named_languages(order, works):
+    """2026-12-27: the language shown for a historical work: the one a player wrote it in, else
+    the catalog's."""
+    out = list(HEADER)
+    for f in order:
+        if not in_play(f, works[f]):
+            continue
+        g = f"global_var:kehillah_wk_{f}_lang"
+        out += [f"KehillahNamedLang_{f} = {{", "\ttype = character",
+                f"\ttext = {{ trigger = {{ {g} ?= flag:vernacular exists = {g}_culture }} localization_key = kehillah_lib_language_own_{f} }}",
+                f"\ttext = {{ trigger = {{ {g} ?= flag:hebrew }} localization_key = language_israelite_name }}",
+                f"\ttext = {{ trigger = {{ {g} ?= flag:aramaic }} localization_key = language_aramaic_name }}",
+                f"\ttext = {{ localization_key = kehillah_lib_language_catalog_{f} }}", "}"]
+    write(NAMED_LANGUAGES, out)
+
+
 def work_language(f, w):
     lang = w.get("lang") or "hebrew"
     if lang not in READING_LANGUAGES:
         raise SystemExit(f"{f}: unknown lang {lang!r}; add it to READING_LANGUAGES")
     return lang
+
+
+def in_play(f, w):
+    """2026-12-27 (Daniel): a player who writes a historical work chooses its language, so the
+    language of these works is read from global_var:kehillah_wk_<work>_lang when it is set
+    (kehillah_writing.0013, kehillah_language_write_effect), else from the catalog."""
+    return not authored(w) and f in CLAIMABLE
+
+
+def nested(lines, ind="\t"):
+    return [ind + line for line in lines]
 
 
 def fluency_lines(lang, ind):
@@ -2715,14 +2758,21 @@ def tongue_lines(f, w):
         return [f"{ind}if = {{ limit = {{ culture ?= {{ has_cultural_pillar = {key} }} }} value = 3 }}",
                 f"{ind}else_if = {{ limit = {{ knows_language = {key} }} value = 2 }}",
                 f"{ind}else_if = {{ limit = {{ kehillah_liturgical_language_trigger = {{ LANG = {key} }} }} value = 1 }}"]
-    out = [f"kehillah_lib_tongue_{f} = {{", "\tvalue = 0"]
-    if authored(w):
+
+    def chosen():
+        """In the language its author chose."""
         g = f"global_var:kehillah_wk_{f}"
-        out += ["\tif = {", f"\t\tlimit = {{ {g}_lang ?= flag:vernacular }}",
+        out = ["\tif = {", f"\t\tlimit = {{ {g}_lang ?= flag:vernacular }}",
                 "\t\tif = {", f"\t\t\tlimit = {{ exists = {g}_lang_culture culture ?= {{ has_same_culture_language = {g}_lang_culture }} }}", "\t\t\tvalue = 3", "\t\t}",
                 "\t\telse_if = {", f"\t\t\tlimit = {{ exists = {g}_lang_culture knows_language_of_culture = {g}_lang_culture }}", "\t\t\tvalue = 2", "\t\t}",
                 "\t}", "\telse_if = {", f"\t\tlimit = {{ {g}_lang ?= flag:aramaic }}"]
-        out += core("aramaic", "\t\t") + ["\t}", "\telse = {"] + core("hebrew", "\t\t") + ["\t}"]
+        return out + core("aramaic", "\t\t") + ["\t}", "\telse = {"] + core("hebrew", "\t\t") + ["\t}"]
+    out = [f"kehillah_lib_tongue_{f} = {{", "\tvalue = 0"]
+    if in_play(f, w):
+        out += ["\tif = {", f"\t\tlimit = {{ has_global_variable = kehillah_wk_{f}_lang }}"]
+        out += nested(chosen()) + ["\t}", "\telse = {"] + core(work_language(f, w), "\t\t") + ["\t}"]
+    elif authored(w):
+        out += chosen()
     else:
         out += core(work_language(f, w), "\t")
     return out + ["}"]
@@ -2762,6 +2812,19 @@ def language_term_lines(f, w, ind):
                    f"{ind}\tlimit = {{ NOT = {{ {g}_lang ?= flag:aramaic }} NOT = {{ {g}_lang ?= flag:vernacular }} {lit_cond('hebrew')} }}"]
                 + lit_body("hebrew", ind + "\t") + [f"{ind}}}", foreign])
     lang = work_language(f, w)
+    if in_play(f, w):
+        # The catalog's language, unless the player who wrote it chose another.
+        g = f"global_var:kehillah_wk_{f}"
+
+        def written_in(key):
+            if key == lang:
+                return f"OR = {{ NOT = {{ has_global_variable = kehillah_wk_{f}_lang }} {g}_lang ?= flag:{key} }}"
+            return f"{g}_lang ?= flag:{key}"
+        out = []
+        for n, key in enumerate(dict.fromkeys([lang, "hebrew", "aramaic"])):
+            out += [f"{ind}{'else_if' if n else 'if'} = {{", f"{ind}\tlimit = {{ {written_in(key)} {lit_cond(key)} }}",
+                    *lit_body(key, ind + "\t"), f"{ind}}}"]
+        return out + [foreign]
     return ([f"{ind}if = {{", f"{ind}\tlimit = {{ {lit_cond(lang)} }}"] + lit_body(lang, ind + "\t")
             + [f"{ind}}}", foreign])
 
@@ -3109,7 +3172,19 @@ def write_language_files(order, works):
         w = works[f]
         vals += [f"kehillah_lib_fluency_{f} = {{", "	value = 0"]
         effs += [f"kehillah_lib_read_languages_{f}_effect = {{"]
-        if authored(w):
+        if in_play(f, w):
+            g = f"global_var:kehillah_wk_{f}"
+            lang = work_language(f, w)
+            vals += ["	if = {", f"		limit = {{ {g}_lang ?= flag:vernacular }}",
+                     f"		if = {{ limit = {{ exists = {g}_lang_culture knows_language_of_culture = {g}_lang_culture }} add = 1 }}", "	}"]
+            effs += ["	if = {", f"		limit = {{ {g}_lang ?= flag:vernacular }}", "	}"]
+            for other in ("hebrew", "aramaic"):
+                if other != lang:
+                    vals += ["	else_if = {", f"		limit = {{ {g}_lang ?= flag:{other} }}", *fluency_lines(other, "		"), "	}"]
+                    effs += ["	else_if = {", f"		limit = {{ {g}_lang ?= flag:{other} }}", *exposure_line(other, "		"), "	}"]
+            vals += ["	else = {", *fluency_lines(lang, "		"), "	}"]
+            effs += ["	else = {", *exposure_line(lang, "		"), "	}"]
+        elif authored(w):
             g = f"global_var:kehillah_wk_{f}"
             vals += [f"	if = {{",
                      f"		limit = {{ {g}_lang ?= flag:vernacular }}",
@@ -3238,6 +3313,7 @@ def write_language_files(order, works):
     effs += ["}"]
     write(LANGUAGE_VALUES, vals)
     write(LANGUAGE_EFFECTS, effs)
+    write_named_languages(order, works)
 
 
 def write_acquisition_gui(order, works):

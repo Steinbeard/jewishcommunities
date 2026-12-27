@@ -11,24 +11,6 @@ kehillah_ledger_news_would_condemn_trigger = {
 	}
 }
 
-# Scope: a player holding the news. The clock stops for it: a book he may
-# condemn, or an author who is his kin, his spouse, of his own community, or tied to him by
-# any relation (teacher, pupil, friend, rival).
-kehillah_ledger_news_touches_me_trigger = {
-	OR = {
-		kehillah_ledger_news_would_condemn_trigger = yes
-		has_any_scripted_relation = var:kehillah_ledger_news_author
-		is_close_or_extended_family_of = var:kehillah_ledger_news_author
-		is_consort_of = var:kehillah_ledger_news_author
-		var:kehillah_ledger_news_author.court_owner ?= this
-		court_owner ?= var:kehillah_ledger_news_author
-		AND = {
-			exists = var:kehillah_ledger_news_author.court_owner
-			court_owner ?= var:kehillah_ledger_news_author.court_owner
-		}
-	}
-}
-
 # Scope: a reader holding the news, with a library of his own that lacks the
 # book and no other commission underway.
 kehillah_ledger_news_can_commission_trigger = {
@@ -50,5 +32,29 @@ kehillah_ledger_news_can_journey_trigger = {
 		exists = holder
 		NOT = { this = root.primary_title }
 		is_target_in_variable_list = { name = kehillah_library_works target = root.var:kehillah_ledger_news_work }
+	}
+}
+# 2026-12-27 (Daniel: "too many notifications even for rabbis like Rashi about new books").
+# Scope: a player. New books are the business of rabbis and scholars.
+kehillah_ledger_news_reader_trigger = {
+	OR = {
+		has_trait = kehillah_rabbi_trait
+		has_trait = lifestyle_scholar
+	}
+}
+
+# Scope: a reader holding the news. It is worth stopping for: he has reason and right to ban
+# the book, or its author is somebody to him.
+kehillah_ledger_news_touches_me_trigger = {
+	OR = {
+		kehillah_ledger_news_would_condemn_trigger = yes
+		has_any_scripted_relation = var:kehillah_ledger_news_author
+		is_close_or_extended_family_of = var:kehillah_ledger_news_author
+		var:kehillah_ledger_news_author = {
+			OR = {
+				is_courtier_of = $READER$
+				is_spouse_of = $READER$
+			}
+		}
 	}
 }

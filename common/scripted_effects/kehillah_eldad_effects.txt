@@ -12,7 +12,10 @@ kehillah_eldad_start_effect = {
 
 # Scope: Eldad; visit title and leader are saved by the visit event.
 kehillah_eldad_welcome_effect = {
- scope:kehillah_visit_title = { set_variable = { name = kehillah_eldad_received value = yes } }
+ scope:kehillah_visit_title = {
+  set_variable = { name = kehillah_eldad_received value = yes }
+  remove_variable = kehillah_eldad_rebuffed
+ }
  random_owned_story = {
   type = story_kehillah_eldad
   change_variable = { name = kehillah_eldad_believing_communities add = 1 }
@@ -20,7 +23,102 @@ kehillah_eldad_welcome_effect = {
    limit = { var:kehillah_eldad_believing_communities >= 3 }
    story_owner = { trigger_event = kehillah_eldad.0004 }
   }
+  else = {
+   story_owner = {
+    # The merchant after the first, the letter from Tahert after the second.
+    if = {
+     limit = { NOT = { has_variable = kehillah_eldad_met_merchant } }
+     set_variable = { name = kehillah_eldad_met_merchant value = yes }
+     trigger_event = { id = kehillah_eldad.0008 days = { 40 90 } }
+    }
+    else_if = {
+     limit = { NOT = { has_variable = kehillah_eldad_met_quraysh } }
+     set_variable = { name = kehillah_eldad_met_quraysh value = yes }
+     trigger_event = { id = kehillah_eldad.0009 days = { 40 90 } }
+    }
+    kehillah_eldad_back_to_visit_effect = yes
+   }
+  }
  }
+}
+
+# Scope: Eldad. Back to the visit he was on. The Gaon's answer finds him elsewhere.
+kehillah_eldad_back_to_visit_effect = {
+ if = {
+  limit = { NOT = { exists = scope:kehillah_eldad_by_letter } }
+  trigger_event = kehillah_visit.0001
+ }
+}
+
+# Scope: Eldad. What this community asks about: river, war, road or law. What
+# he has told elsewhere can come up again, because letters travel.
+kehillah_eldad_pick_topic_effect = {
+ if = {
+  limit = {
+   scope:kehillah_visit_title = title:d_kehillah_kairouan
+   NOT = { has_variable = kehillah_eldad_told_law }
+  }
+  set_variable = { name = kehillah_eldad_topic value = flag:law }
+ }
+ else = {
+  random_list = {
+   10 = { modifier = { add = 20 NOT = { has_variable = kehillah_eldad_told_river } } set_variable = { name = kehillah_eldad_topic value = flag:river } }
+   10 = { modifier = { add = 20 NOT = { has_variable = kehillah_eldad_told_war } } set_variable = { name = kehillah_eldad_topic value = flag:war } }
+   10 = { modifier = { add = 20 NOT = { has_variable = kehillah_eldad_told_road } } set_variable = { name = kehillah_eldad_topic value = flag:road } }
+   10 = { modifier = { add = 20 NOT = { has_variable = kehillah_eldad_told_law } } set_variable = { name = kehillah_eldad_topic value = flag:law } }
+  }
+ }
+}
+
+# Scope: Eldad. One answer. TOPIC as above; HOW is plain or wonder, OTHER the
+# other one; YES and NO are the weights before skill.
+#   kehillah_eldad_told_<topic>  how he told it last
+#   kehillah_eldad_nature        the way of telling that comes easily to him
+#   kehillah_eldad_backed        someone speaks for him at the next audience
+#   kehillah_eldad_doubted       someone has spoken against him
+kehillah_eldad_answer_effect = {
+ if = { limit = { var:kehillah_eldad_told_$TOPIC$ ?= flag:$HOW$ } custom_tooltip = kehillah_eldad.same_tt }
+ if = { limit = { var:kehillah_eldad_told_$TOPIC$ ?= flag:$OTHER$ } custom_tooltip = kehillah_eldad.changed_tt }
+ if = { limit = { has_variable = kehillah_eldad_backed } custom_tooltip = kehillah_eldad.backed_tt }
+ if = { limit = { has_variable = kehillah_eldad_doubted } custom_tooltip = kehillah_eldad.doubted_tt }
+ duel = {
+  skill = $SKILL$
+  value = scope:kehillah_visit_leader.learning
+  $YES$ = {
+   desc = kehillah_eldad.outcome_convinced
+   compare_modifier = { value = scope:duel_value multiplier = 2.5 }
+   modifier = { add = 10 var:kehillah_eldad_nature ?= flag:$HOW$ }
+   modifier = { add = 20 var:kehillah_eldad_told_$TOPIC$ ?= flag:$HOW$ }
+   modifier = { add = -25 var:kehillah_eldad_told_$TOPIC$ ?= flag:$OTHER$ }
+   modifier = { add = 20 has_variable = kehillah_eldad_backed }
+   modifier = { add = -15 has_variable = kehillah_eldad_doubted }
+   min = 5
+   add_prestige = $PRESTIGE$
+   hidden_effect = { kehillah_eldad_remember_effect = { TOPIC = $TOPIC$ HOW = $HOW$ } }
+   trigger_event = kehillah_eldad.0002
+  }
+  $NO$ = {
+   desc = kehillah_eldad.outcome_fake
+   compare_modifier = { value = scope:duel_value multiplier = -2.5 }
+   min = 5
+   custom_tooltip = kehillah_eldad.rebuffed_tt
+   hidden_effect = { kehillah_eldad_remember_effect = { TOPIC = $TOPIC$ HOW = $HOW$ } }
+   trigger_event = kehillah_eldad.0003
+  }
+ }
+}
+
+kehillah_eldad_remember_effect = {
+ set_variable = { name = kehillah_eldad_told_$TOPIC$ value = flag:$HOW$ }
+ remove_variable = kehillah_eldad_backed
+ remove_variable = kehillah_eldad_doubted
+}
+
+# Scope: Eldad. The story is over, whichever way he ends it.
+kehillah_eldad_finish_effect = {
+ set_variable = { name = kehillah_eldad_story_finished value = yes }
+ random_owned_story = { type = story_kehillah_eldad end_story = yes }
+ kehillah_eldad_back_to_visit_effect = yes
 }
 
 # Eldad alone may found this campaign-specific rite. Store the object itself,

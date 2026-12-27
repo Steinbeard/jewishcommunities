@@ -180,6 +180,11 @@ scripted_trigger 1000_time_to_go_home_trigger = {
 	has_variable = return_from_location
 	#Did we have, and are we done with the Tribal / No Settlement option?
 	exists = scope:laamp_decision_finished_tavern_option
+	# Jewish Communities: the quarter, where there is one
+	trigger_if = {
+		limit = { kehillah_adventurer_community_visit_available_trigger = yes }
+		exists = scope:kehillah_visit_quarter_seen
+	}
 	#Did we have, and are we done with the Church Holding option?
 	trigger_if = {
 		limit = { 
@@ -392,6 +397,11 @@ ep3_laamp_decision_event.1000 = {
 					triggered_desc = {
 						trigger = { var:return_from_location ?= flag:tavern }
 						desc = ep3_laamp_decision_event.1000.desc_intro_returned_from_tavern
+					}
+					# Jewish Communities: from the quarter
+					triggered_desc = {
+						trigger = { var:return_from_location ?= flag:kehillah_quarter }
+						desc = kehillah_visit.0001.back_in_town
 					}
 					#RETURN: We've returned from the Church
 					triggered_desc = {
@@ -1510,17 +1520,11 @@ ep3_laamp_decision_event.1000 = {
 		trigger_event = ep3_laamp_decision_event.1060
 		ai_chance = { base = 100 }
 	}
-	# Tavern-slot replacement. A Jewish adventurer with an available local
-	# Kehillah sees the community call here; elsewhere, this is exactly the
-	# native tavern route.
+	#Tribal Holding Option: Visit the local tavern
 	option = {
 		name = {
 			text = {
 				first_valid = {
-					triggered_desc = {
-						trigger = { kehillah_adventurer_community_visit_available_trigger = yes }
-						desc = kehillah_visit.0001.entry
-					}
 					#Return to the tavern
 					triggered_desc = {
 						trigger = { exists = scope:been_to_tavern }
@@ -1559,27 +1563,43 @@ ep3_laamp_decision_event.1000 = {
 			trigger_else = { always = no }
 		}
 		reason = visit_tavern
-		# A community call owns the tavern's single native row. The normal
-		# tavern remains untouched whenever the community route is unavailable.
+		#Actual transition event
 		if = {
-			limit = { kehillah_adventurer_community_visit_available_trigger = yes }
-			custom_tooltip = kehillah_visit.0001.entry.tt
+			limit = { 1000_is_a_nomadic_holding_trigger = yes }
+			custom_tooltip = ep3_laamp_decision_event.1000.a_nomads.tt
+		}
+		else = { custom_tooltip = ep3_laamp_decision_event.1000.a.tt }
+		trigger_event = ep3_laamp_decision_event.1030
+		ai_chance = { base = 100 }
+	}
+	# Jewish Communities, 2026-12-27: the quarter of a community is a place of its own beside
+	# the tavern (before, it took the tavern's row).
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { exists = scope:kehillah_visit_quarter_seen }
+						desc = kehillah_visit.0001.entry_second
+					}
+					desc = kehillah_visit.0001.entry
+				}
+			}
+		}
+		trigger = { kehillah_adventurer_community_visit_available_trigger = yes }
+		custom_tooltip = kehillah_visit.0001.entry.tt
+		hidden_effect = {
 			random_in_global_list = {
 				variable = kehillah_registered_communities
 				limit = { kehillah_visit_title_here_trigger = { VISITOR = root } }
 				save_scope_as = kehillah_visit_title
 			}
-			trigger_event = kehillah_visit.0001
 		}
-		else = {
-			if = {
-				limit = { 1000_is_a_nomadic_holding_trigger = yes }
-				custom_tooltip = ep3_laamp_decision_event.1000.a_nomads.tt
-			}
-			else = { custom_tooltip = ep3_laamp_decision_event.1000.a.tt }
-			trigger_event = ep3_laamp_decision_event.1030
+		trigger_event = kehillah_visit.0001
+		ai_chance = {
+			base = 100
+			modifier = { factor = 0 exists = scope:kehillah_visit_quarter_seen }
 		}
-		ai_chance = { base = 100 }
 	}
 	#Page 2: Consider additional options
 	option = {

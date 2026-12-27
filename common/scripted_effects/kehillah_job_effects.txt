@@ -1,0 +1,1482 @@
+﻿# =====================================================================
+# WORK FOR A LORD AS A JOB THAT IS DONE (2026-12-27)
+# docs/spec/2026-12-27-contracts-as-real-work.md and
+# docs/implementation/2026-12-27-contracts-rebuilt.md.
+#
+# Every job is a journey in three stages. The leader goes (and plays every
+# scene where it happens) or sends someone (one roll on that person's skill,
+# and a report). The scenes are in events/kehillah_job_events.txt, drawn by
+# kehillah_job_draw_effects.txt.
+#
+# On the contract:
+#   kehillah_job          flag: which kind of job
+#   kehillah_job_stage    1 to 3, then 4: what is owed
+#   kehillah_ct_worth     how it goes: each stage adds or takes away
+#   kehillah_job_manner   flag: hard, soft or sly, how it was done so far
+#   kehillah_job_at       province where the work is (_at2, _at3 for the taxes)
+#   kehillah_job_hall     province: the lord's hall, last stop before home
+#   kehillah_job_local    the work is in our own town, nobody travels
+#   kehillah_job_folk     somebody who belongs to this job alone
+#   kehillah_job_sent     whoever went in the leader's place
+#   kehillah_job_asked    "Who goes?" is on its way, or open: it is not asked twice
+# On the leader: kehillah_ct_errand, the job he is on the road for.
+# =====================================================================
+
+# --- 1. THE START. Scope: the leader, hidden event kehillah_job.0001.
+kehillah_job_prepare_effect = {
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_job_stage value = 1 }
+		kehillah_job_name_kind_effect = yes
+		# Naming somebody for a post is the first part of that work.
+		if = {
+			limit = { var:kehillah_job = flag:post }
+			set_variable = { name = kehillah_job_stage value = 2 }
+		}
+	}
+	kehillah_job_find_place_effect = yes
+	if = {
+		limit = { scope:kehillah_ct = { NOT = { var:kehillah_job = flag:book } } }
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_asked value = yes } }
+	}
+}
+# Work taken up before 2026-12-27, whose events are gone, starts again as a job;
+# offers without a market or three towns to go to are taken down. Scope: the
+# leader, quarterly.
+kehillah_job_old_work_effect = {
+	every_character_task_contract = {
+		limit = {
+			kehillah_ct_open_offer_trigger = yes
+			OR = {
+				AND = {
+					has_task_contract_type = kehillah_exotic_goods_contract
+					NOT = { has_variable = kehillah_ct_contact }
+				}
+				AND = {
+					has_task_contract_type = kehillah_taxes_contract
+					NOT = { has_variable = kehillah_ct_place3 }
+				}
+			}
+		}
+		invalidate_contract = yes
+	}
+	if = {
+		limit = { any_character_task_contract = { kehillah_job_old_work_trigger = yes } }
+		trigger_event = { id = kehillah_job.0007 days = 1 }
+		trigger_event = { id = kehillah_job.0007 days = 3 }
+	}
+	# A job that nobody is on the road for, and nobody was asked about: ask.
+	if = {
+		limit = {
+			is_travelling = no
+			any_character_task_contract = { kehillah_job_forgotten_trigger = yes }
+		}
+		trigger_event = { id = kehillah_job.0013 days = 2 }
+	}
+}
+kehillah_job_ask_about_forgotten_effect = {
+	random_character_task_contract = {
+		limit = { kehillah_job_forgotten_trigger = yes }
+		save_scope_as = kehillah_job_forgotten
+	}
+	set_variable = { name = kehillah_ct_errand value = scope:kehillah_job_forgotten }
+	kehillah_ct_reload_errand_effect = yes
+	kehillah_job_ask_again_effect = yes
+}
+kehillah_job_start_again_effect = {
+	random_character_task_contract = {
+		limit = { kehillah_job_old_work_trigger = yes }
+		save_scope_as = kehillah_ct
+		task_contract_employer = { save_scope_as = kehillah_ct_lord }
+		var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+		var:kehillah_ct_contact ?= { save_scope_as = kehillah_ct_contact }
+		var:kehillah_ct_other ?= { save_scope_as = kehillah_ct_other }
+		set_variable = { name = kehillah_ct_worth value = 0 }
+		kehillah_ct_lessons_over_effect = yes
+		root = {
+			if = {
+				limit = { var:kehillah_ct_errand ?= scope:kehillah_ct }
+				remove_variable = kehillah_ct_errand
+			}
+		}
+		if = {
+			limit = { has_variable = kehillah_ct_was_heard }
+			remove_variable = kehillah_ct_was_heard
+		}
+		if = {
+			limit = {
+				OR = {
+					has_task_contract_type = kehillah_exotic_goods_contract
+					has_task_contract_type = kehillah_taxes_contract
+				}
+			}
+			invalidate_contract = yes
+		}
+		else = {
+			kehillah_job_name_kind_effect = yes
+			root = { trigger_event = kehillah_job.0001 }
+		}
+	}
+}
+# Scope: the leader. A town of another community that has what he wants, and its
+# leader, who wrote about it. Saves kehillah_ct_contact, _place (a county) and _why.
+kehillah_job_choose_market_effect = {
+	clear_saved_scope = kehillah_ct_place
+	clear_saved_scope = kehillah_ct_contact
+	if = {
+		limit = { scope:kehillah_ct_rung = 1 }
+		kehillah_job_find_market_effect = { FAR = kehillah_job_market_far_1 }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct_rung = 2 }
+		kehillah_job_find_market_effect = { FAR = kehillah_job_market_far_2 }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_ct_contact } }
+		kehillah_job_find_market_effect = { FAR = kehillah_job_market_far_3 }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_contact }
+		scope:kehillah_ct_contact.domicile.domicile_location.county = { save_scope_as = kehillah_ct_place }
+		random_list = {
+			20 = {
+				trigger = { scope:kehillah_ct_rung = 1 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_sugar } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_sugar }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung <= 2 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_amber } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_amber }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung <= 2 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_incense } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_incense }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung = 2 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_furs } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_furs }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung >= 2 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_gems } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_gems }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung = 3 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_silk } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_silk }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung = 3 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_ivory } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_ivory }
+			}
+			20 = {
+				trigger = { scope:kehillah_ct_rung = 3 }
+				# Likelier where it comes from.
+				modifier = { add = 60 scope:kehillah_ct_place = { has_potential_for_trade_good = trade_good_type:trade_good_spices } }
+				save_scope_value_as = { name = kehillah_ct_why value = flag:goods_spices }
+			}
+		}
+	}
+}
+kehillah_job_find_market_effect = {
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { holder ?= { kehillah_job_market_trigger = { LEADER = scope:kehillah_ct_leader FAR = $FAR$ } } }
+		holder = { save_scope_as = kehillah_ct_contact }
+	}
+}
+# Scope: the lord. The three nearest counties of his realm that are not our own.
+kehillah_job_choose_tax_towns_effect = {
+	clear_saved_scope = kehillah_ct_place
+	clear_saved_scope = kehillah_ct_place2
+	clear_saved_scope = kehillah_ct_place3
+	ordered_sub_realm_county = {
+		limit = { kehillah_job_tax_town_trigger = { LEADER = $LEADER$ } }
+		order_by = {
+			value = 0
+			subtract = {
+				value = "title_province.squared_distance(scope:kehillah_ct_leader.domicile.domicile_location)"
+				divide = 1000
+			}
+		}
+		max = 3
+		check_range_bounds = no
+		if = {
+			limit = { NOT = { exists = scope:kehillah_ct_place } }
+			save_scope_as = kehillah_ct_place
+		}
+		else_if = {
+			limit = { NOT = { exists = scope:kehillah_ct_place2 } }
+			save_scope_as = kehillah_ct_place2
+		}
+		else = { save_scope_as = kehillah_ct_place3 }
+	}
+}
+# Scope: the contract.
+kehillah_job_name_kind_effect = {
+	if = {
+		limit = { has_task_contract_type = kehillah_exotic_goods_contract }
+		set_variable = { name = kehillah_job value = flag:goods }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_taxes_contract }
+		set_variable = { name = kehillah_job value = flag:taxes }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_translation_contract var:kehillah_ct_why = flag:letter }
+		set_variable = { name = kehillah_job value = flag:letter }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_translation_contract var:kehillah_ct_why = flag:scripture }
+		set_variable = { name = kehillah_job value = flag:scripture }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_translation_contract }
+		set_variable = { name = kehillah_job value = flag:book }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_hebrew_tutor_contract }
+		set_variable = { name = kehillah_job value = flag:hebrew }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_tutor_contract }
+		set_variable = { name = kehillah_job value = flag:child }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_person_contract var:kehillah_ct_why = flag:sick }
+		set_variable = { name = kehillah_job value = flag:physic }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_person_contract }
+		set_variable = { name = kehillah_job value = flag:audit }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_task_contract_type = kehillah_news_contract
+				has_task_contract_type = kehillah_realm_contract
+			}
+		}
+		set_variable = { name = kehillah_job value = flag:news }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_poem_contract }
+		set_variable = { name = kehillah_job value = flag:poem }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_post_contract }
+		set_variable = { name = kehillah_job value = flag:post }
+	}
+	else_if = {
+		limit = { has_task_contract_type = kehillah_debt_contract }
+		set_variable = { name = kehillah_job value = flag:debt }
+	}
+	else = { set_variable = { name = kehillah_job value = flag:envoy } }
+}
+# Scope: the leader. Where the work is, and whether the lord's hall is a stop of
+# its own on the way home.
+kehillah_job_find_place_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:taxes has_variable = kehillah_ct_place } }
+		scope:kehillah_ct.var:kehillah_ct_place.title_province = { save_scope_as = kehillah_job_at }
+	}
+	else_if = {
+		limit = {
+			scope:kehillah_ct = { OR = { var:kehillah_job = flag:news var:kehillah_job = flag:goods } }
+			scope:kehillah_ct_contact ?= { exists = domicile.domicile_location }
+		}
+		scope:kehillah_ct_contact.domicile.domicile_location = { save_scope_as = kehillah_job_at }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { OR = { var:kehillah_job = flag:news var:kehillah_job = flag:envoy } } }
+		scope:kehillah_ct_person.capital_province = { save_scope_as = kehillah_job_at }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:post } }
+		scope:kehillah_ct_lord.domicile.domicile_location = { save_scope_as = kehillah_job_at }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:book } }
+		domicile.domicile_location = { save_scope_as = kehillah_job_at }
+	}
+	else = { scope:kehillah_ct_lord.capital_province = { save_scope_as = kehillah_job_at } }
+	scope:kehillah_job_at.barony = { save_scope_as = kehillah_job_town }
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_job_at value = scope:kehillah_job_at }
+		set_variable = { name = kehillah_job_town value = scope:kehillah_job_town }
+		if = {
+			limit = { has_variable = kehillah_ct_place2 has_variable = kehillah_ct_place3 }
+			set_variable = { name = kehillah_job_at2 value = var:kehillah_ct_place2.title_province }
+			set_variable = { name = kehillah_job_at3 value = var:kehillah_ct_place3.title_province }
+		}
+	}
+	if = {
+		limit = {
+			scope:kehillah_ct = {
+				OR = {
+					var:kehillah_job = flag:taxes
+					var:kehillah_job = flag:goods
+					var:kehillah_job = flag:news
+				}
+			}
+			scope:kehillah_ct_lord.capital_province = {
+				NOT = { this = root.domicile.domicile_location }
+				NOT = { this = scope:kehillah_job_at }
+				trigger_if = {
+					limit = { scope:kehillah_ct = { has_variable = kehillah_job_at3 } }
+					NOT = { this = scope:kehillah_ct.var:kehillah_job_at3 }
+				}
+			}
+		}
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_job_hall value = scope:kehillah_ct_lord.capital_province }
+		}
+	}
+}
+
+# --- 2. WHO GOES. Scope: the leader.
+kehillah_job_pick_man_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:post } }
+		scope:kehillah_ct_named ?= { save_scope_as = kehillah_ct_man }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:physic } }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = kehillah_ct_healer_value
+			save_scope_as = kehillah_ct_man
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { kehillah_job_wants_steward_trigger = yes } }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = stewardship
+			save_scope_as = kehillah_ct_man
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:news } }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = intrigue
+			save_scope_as = kehillah_ct_man
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:debt } }
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = diplomacy
+			save_scope_as = kehillah_ct_man
+		}
+	}
+	else = {
+		ordered_courtier = {
+			limit = { kehillah_ct_errand_trigger = yes }
+			order_by = learning
+			save_scope_as = kehillah_ct_man
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_man }
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_man value = scope:kehillah_ct_man } }
+	}
+}
+kehillah_job_go_effect = {
+	custom_tooltip = kehillah_job_go_tt
+	hidden_effect = { trigger_event = kehillah_job.0002 }
+}
+# Somebody else goes: one roll on that one's skill, and we hear about it after.
+kehillah_job_send_effect = {
+	scope:kehillah_ct_man = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ct_difficulty_value
+			30 = {
+				desc = kehillah_job_sent_well
+				compare_modifier = { value = scope:duel_value multiplier = 2.5 min = -28 }
+				custom_tooltip = { text = kehillah_job_sent_well_tt scope:kehillah_ct = { set_variable = { name = kehillah_ct_worth value = 2 } } }
+			}
+			40 = {
+				desc = kehillah_job_sent_fairly
+				custom_tooltip = { text = kehillah_job_sent_fairly_tt scope:kehillah_ct = { set_variable = { name = kehillah_ct_worth value = 0 } } }
+			}
+			30 = {
+				desc = kehillah_job_sent_badly
+				compare_modifier = { value = scope:duel_value multiplier = -2.5 min = -28 }
+				custom_tooltip = { text = kehillah_job_sent_badly_tt scope:kehillah_ct = { set_variable = { name = kehillah_ct_worth value = -1 } } }
+			}
+		}
+	}
+	kehillah_ct_send_effect = { WHO = kehillah_ct_man }
+	hidden_effect = { trigger_event = kehillah_job.0020 }
+}
+# To a post, whoever was named goes alone, and speaks for himself.
+kehillah_job_send_named_effect = {
+	scope:kehillah_ct_named = {
+		duel = {
+			skill = learning
+			value = kehillah_ct_difficulty_value
+			30 = {
+				desc = kehillah_job_sent_well
+				compare_modifier = { value = scope:duel_value multiplier = 2.5 min = -28 }
+				custom_tooltip = { text = kehillah_job_named_well_tt scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth add = 1 } } }
+			}
+			40 = {
+				desc = kehillah_job_sent_fairly
+				custom_tooltip = kehillah_job_named_fairly_tt
+			}
+			30 = {
+				desc = kehillah_job_sent_badly
+				compare_modifier = { value = scope:duel_value multiplier = -2.5 min = -28 }
+				custom_tooltip = { text = kehillah_job_named_badly_tt scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth subtract = 2 } } }
+			}
+		}
+	}
+	kehillah_job_answered_effect = yes
+	hidden_effect = {
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_job_stage value = 4 }
+			set_variable = { name = kehillah_job_sent value = scope:kehillah_ct_named }
+		}
+		kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 30 MAX = 50 }
+	}
+}
+# Scope: the leader, hidden event. He goes there, stays for the work, and comes back.
+kehillah_job_man_sets_out_effect = {
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_ct_traveller value = scope:kehillah_ct_sent }
+		set_variable = { name = kehillah_job_sent value = scope:kehillah_ct_sent }
+	}
+	scope:kehillah_ct.var:kehillah_job_at = { save_scope_as = kehillah_job_at }
+	if = {
+		limit = { NOT = { scope:kehillah_ct_sent.location = scope:kehillah_job_at } }
+		scope:kehillah_ct_sent = {
+			add_character_modifier = { modifier = kehillah_ct_light_modifier }
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				players_use_planner = no
+				on_arrival_event = kehillah_job.0021
+				on_arrival_destinations = all_but_last
+				return_trip = yes
+			}
+		}
+		trigger_event = { id = kehillah_job.0023 days = 3 }
+	}
+	else = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0024 MIN = 25 MAX = 45 } }
+}
+# What the work taught him. Scope: whoever was sent.
+kehillah_job_man_learns_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { kehillah_job_wants_steward_trigger = yes } }
+		add_stewardship_skill = 1
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:news } }
+		add_intrigue_skill = 1
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:debt } }
+		add_diplomacy_skill = 1
+	}
+	else = { add_learning_skill = 1 }
+}
+
+# --- 3. THE JOURNEY. Scope: the leader, hidden event kehillah_job.0002.
+kehillah_job_set_out_effect = {
+	set_variable = { name = kehillah_ct_errand value = scope:kehillah_ct }
+	kehillah_job_answered_effect = yes
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_ct_traveller value = root }
+		var:kehillah_job_at = { save_scope_as = kehillah_job_at }
+		var:kehillah_job_at2 ?= { save_scope_as = kehillah_job_at2 }
+		var:kehillah_job_at3 ?= { save_scope_as = kehillah_job_at3 }
+		var:kehillah_job_hall ?= { save_scope_as = kehillah_job_hall_at }
+	}
+	kehillah_job_what_is_left_effect = yes
+	if = {
+		limit = { location = scope:kehillah_job_at }
+		scope:kehillah_ct = {
+			set_variable = { name = kehillah_job_local value = yes }
+			# No road, so none to turn back on.
+			set_variable = { name = kehillah_ct_was_heard value = yes }
+		}
+		kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 1 MAX = 3 }
+	}
+	else = {
+		if = {
+			limit = { exists = scope:kehillah_job_at3 exists = scope:kehillah_job_hall_at }
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				destination = scope:kehillah_job_at2
+				destination = scope:kehillah_job_at3
+				destination = scope:kehillah_job_hall_at
+				on_arrival_event = kehillah_job.0003
+				on_arrival_destinations = all_but_last
+				on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
+				return_trip = yes
+			}
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_job_at3 }
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				destination = scope:kehillah_job_at2
+				destination = scope:kehillah_job_at3
+				on_arrival_event = kehillah_job.0003
+				on_arrival_destinations = all_but_last
+				on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
+				return_trip = yes
+			}
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_job_at2 exists = scope:kehillah_job_hall_at }
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				destination = scope:kehillah_job_at2
+				destination = scope:kehillah_job_hall_at
+				on_arrival_event = kehillah_job.0003
+				on_arrival_destinations = all_but_last
+				on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
+				return_trip = yes
+			}
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_job_at2 }
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				destination = scope:kehillah_job_at2
+				on_arrival_event = kehillah_job.0003
+				on_arrival_destinations = all_but_last
+				on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
+				return_trip = yes
+			}
+		}
+		else_if = {
+			limit = { exists = scope:kehillah_job_hall_at }
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				destination = scope:kehillah_job_hall_at
+				on_arrival_event = kehillah_job.0003
+				on_arrival_destinations = all_but_last
+				on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
+				return_trip = yes
+			}
+		}
+		else = {
+			start_travel_plan = {
+				destination = scope:kehillah_job_at
+				on_arrival_event = kehillah_job.0003
+				on_arrival_destinations = all_but_last
+				on_travel_planner_cancel_on_action = kehillah_ct_journey_cancelled
+				return_trip = yes
+			}
+		}
+		# If he never arrives.
+		trigger_event = { id = kehillah_work.0204 days = kehillah_ct_journey_days }
+	}
+}
+# He sets out a second time, after a journey that was broken off: only to the
+# places where something is left to do.
+kehillah_job_what_is_left_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:taxes var:kehillah_job_stage = 2 } exists = scope:kehillah_job_at3 }
+		scope:kehillah_job_at2 = { save_scope_as = kehillah_job_at }
+		scope:kehillah_job_at3 = { save_scope_as = kehillah_job_at2 }
+		clear_saved_scope = kehillah_job_at3
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:taxes var:kehillah_job_stage = 3 } exists = scope:kehillah_job_at3 }
+		scope:kehillah_job_at3 = { save_scope_as = kehillah_job_at }
+		clear_saved_scope = kehillah_job_at2
+		clear_saved_scope = kehillah_job_at3
+	}
+	else_if = {
+		limit = {
+			exists = scope:kehillah_job_hall_at
+			scope:kehillah_ct = {
+				OR = {
+					var:kehillah_job_stage = 4
+					AND = { var:kehillah_job = flag:goods var:kehillah_job_stage = 3 }
+				}
+			}
+		}
+		scope:kehillah_job_hall_at = { save_scope_as = kehillah_job_at }
+		clear_saved_scope = kehillah_job_at2
+		clear_saved_scope = kehillah_job_at3
+		clear_saved_scope = kehillah_job_hall_at
+	}
+}
+# The journey was broken off: who goes now? Scope: the leader; the contract is loaded.
+kehillah_job_ask_again_effect = {
+	if = {
+		limit = { var:kehillah_ct_errand ?= scope:kehillah_ct }
+		remove_variable = kehillah_ct_errand
+	}
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_job_asked value = yes }
+		if = {
+			limit = { has_variable = kehillah_ct_traveller }
+			remove_variable = kehillah_ct_traveller
+		}
+	}
+	if = {
+		limit = { scope:kehillah_ct = { has_task_contract_type = kehillah_envoy_contract } }
+		trigger_event = { id = kehillah_work.0200 days = 2 }
+	}
+	else = { trigger_event = { id = kehillah_job.0012 days = 2 } }
+}
+# He turned back on the road: he is asked when he is home again.
+kehillah_job_turned_back_effect = {
+	remove_variable = kehillah_ct_errand
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_job_asked value = yes }
+		if = {
+			limit = { has_variable = kehillah_ct_traveller }
+			remove_variable = kehillah_ct_traveller
+		}
+	}
+	trigger_event = { id = kehillah_job.0011 days = 2 }
+}
+# Somebody goes.
+kehillah_job_answered_effect = {
+	hidden_effect = {
+		scope:kehillah_ct = {
+			if = {
+				limit = { has_variable = kehillah_job_asked }
+				remove_variable = kehillah_job_asked
+			}
+		}
+	}
+}
+# Whoever is to have the post is named: now they have to be won for it.
+kehillah_job_named_effect = {
+	hidden_effect = {
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_named value = scope:kehillah_ct_named } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_job.0012 MIN = 5 MAX = 10 }
+	}
+}
+# Scope: the leader, arriving at a stop. Only root is known: the rest is on the contract.
+kehillah_job_arrive_effect = {
+	kehillah_ct_reload_errand_effect = yes
+	kehillah_job_stay_effect = yes
+}
+# He stays where he is until kehillah_job_resume_effect. Not pause_travel_plan:
+# when the base game delays a paused journey, it goes on when the delay is over,
+# and the work was left undone (live test, 2026-12-27). A delay is only added to
+# this one. Scope: whoever travels. The wait between two scenes is far shorter.
+kehillah_job_stay_effect = {
+	current_travel_plan ?= { delay_travel_plan = { days = 150 add = no } }
+}
+
+# --- 4. WHAT HAPPENS NEXT. Scope: the leader, hidden event kehillah_job.0004.
+kehillah_job_play_next_effect = {
+	kehillah_job_know_place_effect = yes
+	if = {
+		limit = { var:kehillah_ct_errand ?= scope:kehillah_ct is_travelling = yes }
+		kehillah_job_stay_effect = yes
+	}
+	clear_saved_scope = kehillah_job_x
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_trouble_next } }
+		scope:kehillah_ct = {
+			remove_variable = kehillah_job_trouble_next
+			set_variable = kehillah_job_troubled
+		}
+		kehillah_job_draw_trouble_effect = yes
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job_stage <= 3 } }
+		kehillah_job_draw_effect = yes
+	}
+	else = { kehillah_job_last_scene_effect = yes }
+}
+# The town and the county he stands in, for the texts.
+kehillah_job_know_place_effect = {
+	# Somebody else was sent: the place is where they went, not where we sit.
+	scope:kehillah_ct = {
+		if = {
+			limit = { has_variable = kehillah_job_sent has_variable = kehillah_job_at }
+			var:kehillah_job_at = { save_scope_as = kehillah_job_here }
+		}
+		else = { task_contract_taker.location = { save_scope_as = kehillah_job_here } }
+	}
+	scope:kehillah_job_here = {
+		barony = { save_scope_as = kehillah_job_town }
+		county = { save_scope_as = kehillah_job_county }
+	}
+	scope:kehillah_ct = { set_variable = { name = kehillah_job_town value = scope:kehillah_job_town } }
+}
+# Whoever asked settles up: the empty post and the old debt end their own way.
+kehillah_job_last_scene_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:post } }
+		trigger_event = kehillah_job.0901
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job = flag:debt } }
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_standing value = var:kehillah_ct_worth } }
+		trigger_event = kehillah_work.0195
+	}
+	else = { trigger_event = kehillah_job.0900 }
+}
+# He is before the other ruler at last (kehillah_work.0205 to .0207). How the
+# first two parts went helps him or not; then what he brings home is what counts.
+kehillah_job_envoy_is_heard_effect = {
+	save_scope_as = kehillah_ct_envoy
+	scope:kehillah_ct = {
+		set_variable = { name = kehillah_job_standing value = var:kehillah_ct_worth }
+		set_variable = { name = kehillah_ct_worth value = 0 }
+		set_variable = { name = kehillah_ct_was_heard value = yes }
+		set_variable = { name = kehillah_job_stage value = 4 }
+	}
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_peace } }
+		trigger_event = kehillah_work.0205
+	}
+	else_if = {
+		limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:errand_captive } }
+		trigger_event = kehillah_work.0206
+	}
+	else = { trigger_event = kehillah_work.0207 }
+}
+# One scene. $SCENE$ is remembered, so that it does not come again for years.
+kehillah_job_play_effect = {
+	primary_title = {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = kehillah_job_seen target = flag:$SCENE$ } } }
+			add_to_variable_list = { name = kehillah_job_seen target = flag:$SCENE$ years = kehillah_job_seen_years }
+		}
+	}
+	debug_log = "kehillah_job: scene $SCENE$"
+	trigger_event = $EVENT$
+}
+
+# Nobody is at hand for any scene of this part.
+kehillah_job_skip_effect = { kehillah_job_onward_effect = yes }
+kehillah_job_skip_trouble_effect = { kehillah_job_onward_effect = yes }
+
+# After a scene. Scope: the leader.
+kehillah_job_onward_effect = {
+	hidden_effect = {
+		if = {
+			limit = { kehillah_ct_chain_trigger = yes }
+			if = {
+				limit = { scope:kehillah_ct = { has_variable = kehillah_job_slow } }
+				scope:kehillah_ct = { remove_variable = kehillah_job_slow }
+				kehillah_ct_wait_effect = { EVENT = kehillah_job.0005 MIN = 20 MAX = 30 }
+			}
+			else = { kehillah_job_step_effect = yes }
+		}
+	}
+}
+kehillah_job_step_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { has_variable = kehillah_job_trouble_next } }
+		kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 4 MAX = 8 }
+	}
+	else = {
+		scope:kehillah_ct = { change_variable = { name = kehillah_job_stage add = 1 } }
+		if = {
+			limit = { scope:kehillah_ct = { kehillah_job_moves_on_trigger = yes } }
+			kehillah_job_move_on_effect = yes
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job = flag:book var:kehillah_job_stage <= 3 } }
+			kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 25 MAX = 40 }
+		}
+		else = { kehillah_ct_wait_effect = { EVENT = kehillah_job.0004 MIN = 8 MAX = 15 } }
+	}
+}
+# To the next stop if there is one, or home.
+kehillah_job_move_on_effect = {
+	if = {
+		limit = {
+			scope:kehillah_ct = {
+				OR = {
+					has_variable = kehillah_job_hall
+					AND = {
+						var:kehillah_job = flag:taxes
+						has_variable = kehillah_job_at3
+						var:kehillah_job_stage <= 3
+					}
+				}
+			}
+		}
+		kehillah_job_resume_effect = yes
+	}
+	else = {
+		scope:kehillah_ct = { set_variable = { name = kehillah_ct_was_heard value = yes } }
+		kehillah_job_resume_effect = yes
+		trigger_event = { id = kehillah_job.0006 days = 3 }
+	}
+}
+kehillah_job_resume_effect = {
+	current_travel_plan ?= {
+		if = {
+			limit = { is_paused = yes }
+			resume_travel_plan = yes
+		}
+	}
+}
+# The job is over, however it ended. Scope: the contract.
+kehillah_job_let_go_effect = {
+	if = {
+		limit = { has_variable = kehillah_job }
+		save_scope_as = kehillah_job_over
+		hidden_effect = {
+			task_contract_taker ?= {
+				if = {
+					limit = { var:kehillah_ct_errand ?= scope:kehillah_job_over }
+					remove_variable = kehillah_ct_errand
+					kehillah_job_resume_effect = yes
+				}
+			}
+			var:kehillah_job_folk ?= { silent_disappearance_effect = yes }
+		}
+	}
+}
+
+# --- 5. WHAT A CHOICE DOES. Scope: the leader, in a scene.
+kehillah_job_well_effect = {
+	custom_tooltip = kehillah_job_well_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth add = 1 } } }
+}
+kehillah_job_very_well_effect = {
+	custom_tooltip = kehillah_job_very_well_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth add = 2 } } }
+}
+kehillah_job_badly_effect = {
+	custom_tooltip = kehillah_job_badly_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth subtract = 1 } } }
+}
+kehillah_job_very_badly_effect = {
+	custom_tooltip = kehillah_job_very_badly_tt
+	hidden_effect = { scope:kehillah_ct = { change_variable = { name = kehillah_ct_worth subtract = 2 } } }
+}
+kehillah_job_same_effect = { custom_tooltip = kehillah_job_same_tt }
+kehillah_job_lost_effect = {
+	kehillah_job_badly_effect = yes
+	kehillah_job_trouble_effect = yes
+}
+kehillah_job_caught_effect = {
+	kehillah_job_badly_effect = yes
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
+}
+# Lost, and something worse comes of it, once in a job.
+kehillah_job_trouble_effect = {
+	if = {
+		# An empty post and an old debt have no harder scene.
+		limit = {
+			scope:kehillah_ct = {
+				NOR = {
+					has_variable = kehillah_job_troubled
+					var:kehillah_job = flag:post
+					var:kehillah_job = flag:debt
+				}
+			}
+		}
+		custom_tooltip = kehillah_job_trouble_tt
+		hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_trouble_next } }
+	}
+}
+kehillah_job_slow_effect = {
+	custom_tooltip = kehillah_job_slow_tt
+	hidden_effect = { scope:kehillah_ct = { set_variable = kehillah_job_slow } }
+}
+# How it was done: the next scenes know.
+kehillah_job_hard_effect = {
+	stress_impact = {
+		compassionate = medium_stress_impact_gain
+		generous = minor_stress_impact_gain
+		callous = minor_stress_impact_loss
+		sadistic = minor_stress_impact_loss
+	}
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_job_manner value = flag:hard } } }
+}
+kehillah_job_soft_effect = {
+	stress_impact = {
+		callous = minor_stress_impact_gain
+		greedy = minor_stress_impact_gain
+		compassionate = minor_stress_impact_loss
+	}
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_job_manner value = flag:soft } } }
+}
+kehillah_job_sly_effect = {
+	stress_impact = {
+		honest = medium_stress_impact_gain
+		just = minor_stress_impact_gain
+		deceitful = minor_stress_impact_loss
+	}
+	hidden_effect = { scope:kehillah_ct = { set_variable = { name = kehillah_job_manner value = flag:sly } } }
+}
+kehillah_job_outlook_better_effect = {
+	custom_tooltip = kehillah_ct_lord_outlook_better_tt
+	hidden_effect = { scope:kehillah_ct_lord = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_friend_at_court_outlook } } }
+}
+kehillah_job_outlook_worse_effect = {
+	custom_tooltip = kehillah_ct_lord_outlook_worse_tt
+	hidden_effect = { scope:kehillah_ct_lord = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_caught_outlook } } }
+}
+# He knows that we know. $WHO$ is a saved scope's name.
+kehillah_job_secret_kept_effect = {
+	if = {
+		limit = { can_add_hook = { type = favor_hook target = scope:$WHO$ } }
+		add_hook = { type = favor_hook target = scope:$WHO$ }
+	}
+}
+kehillah_job_county_squeezed_effect = {
+	scope:kehillah_job_county = {
+		add_county_modifier = { modifier = kehillah_job_squeezed_modifier years = 5 }
+	}
+}
+kehillah_job_county_spared_effect = {
+	scope:kehillah_job_county = {
+		add_county_modifier = { modifier = kehillah_job_spared_modifier years = 5 }
+	}
+}
+# Said in every scene: which part of the work this is, and how it goes.
+kehillah_job_show_effect = { custom_tooltip = kehillah_job_progress }
+
+# --- 5b. THE ROLLS. $EASE$ names a trigger, a value and a text: kehillah_job_ease_*.
+kehillah_job_test_effect = {
+	$WHO$ = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ct_difficulty_value
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = $KEY$.win
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$WIN$ = yes
+					}
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = $KEY$.lose
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$LOSE$ = yes
+					}
+				}
+			}
+		}
+	}
+}
+kehillah_job_eased_test_effect = {
+	$WHO$ = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ct_difficulty_value
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				modifier = {
+					add = kehillah_job_ease_$EASE$_value
+					$WHO$ = { kehillah_job_ease_$EASE$_trigger = yes }
+					desc = kehillah_job_ease_$EASE$
+				}
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = $KEY$.win
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$WIN$ = yes
+					}
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = $KEY$.lose
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$LOSE$ = yes
+					}
+				}
+			}
+		}
+	}
+}
+kehillah_job_twice_eased_test_effect = {
+	$WHO$ = {
+		duel = {
+			skill = $SKILL$
+			value = kehillah_ct_difficulty_value
+			50 = {
+				desc = $KEY$.win
+				compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+				modifier = {
+					add = kehillah_job_ease_$EASE$_value
+					$WHO$ = { kehillah_job_ease_$EASE$_trigger = yes }
+					desc = kehillah_job_ease_$EASE$
+				}
+				modifier = {
+					add = kehillah_job_ease_$EASE2$_value
+					$WHO$ = { kehillah_job_ease_$EASE2$_trigger = yes }
+					desc = kehillah_job_ease_$EASE2$
+				}
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_good
+						title = $KEY$.win
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$WIN$ = yes
+					}
+				}
+			}
+			50 = {
+				desc = $KEY$.lose
+				compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+				root = {
+					send_interface_toast = {
+						type = event_toast_effect_bad
+						title = $KEY$.lose
+						left_icon = $WHO$
+						right_icon = scope:kehillah_ct_lord
+						$LOSE$ = yes
+					}
+				}
+			}
+		}
+	}
+}
+# The last roll of a job, where how it went so far counts.
+kehillah_job_final_test_effect = {
+	kehillah_job_twice_eased_test_effect = {
+		WHO = $WHO$ SKILL = $SKILL$ KEY = $KEY$
+		EASE = so_far_well EASE2 = so_far_badly
+		WIN = $WIN$ LOSE = $LOSE$
+	}
+}
+
+# --- 5c. THE AUDIT: who takes the silver.
+kehillah_job_choose_thief_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job_thief } } }
+		random_list = {
+			35 = { scope:kehillah_ct = { set_variable = { name = kehillah_job_thief value = flag:steward } } }
+			35 = { scope:kehillah_ct = { set_variable = { name = kehillah_job_thief value = flag:cellar } } }
+			30 = { scope:kehillah_ct = { set_variable = { name = kehillah_job_thief value = flag:lord } } }
+		}
+	}
+}
+kehillah_job_accuse_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { var:kehillah_job_thief ?= flag:$WHO$ } }
+		scope:kehillah_ct = {
+			set_variable = kehillah_job_found_thief
+		}
+		send_interface_toast = {
+			type = event_toast_effect_good
+			title = kehillah_job_right_title
+			left_icon = root
+			right_icon = scope:kehillah_ct_lord
+			kehillah_job_very_well_effect = yes
+		}
+	}
+	else = {
+		scope:kehillah_ct = { set_variable = kehillah_job_wrong_name }
+		send_interface_toast = {
+			type = event_toast_effect_bad
+			title = kehillah_job_wrong_title
+			left_icon = root
+			right_icon = scope:kehillah_ct_lord
+			kehillah_job_very_badly_effect = yes
+		}
+	}
+}
+kehillah_job_poet_practiced_effect = {
+	if = {
+		limit = { has_trait = lifestyle_poet }
+		add_trait_xp = { trait = lifestyle_poet value = kehillah_ct_poet_practice }
+	}
+}
+
+# --- 6. THE PEOPLE. Scope: the leader.
+# Somebody who belongs to this job alone, from $PLACE$ (a province). He is gone
+# when the job is over (kehillah_job_let_go_effect).
+kehillah_job_make_folk_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job_folk } } }
+		create_character = {
+			template = $TEMPLATE$
+			location = $PLACE$
+			culture = $PLACE$.culture
+			faith = $PLACE$.faith
+			rite = $PLACE$.rite
+			dynasty = none
+			save_scope_as = kehillah_job_folk
+		}
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_folk value = scope:kehillah_job_folk } }
+	}
+	else = { scope:kehillah_ct.var:kehillah_job_folk = { save_scope_as = kehillah_job_folk } }
+}
+# A Jew from the road.
+kehillah_job_make_our_folk_effect = {
+	if = {
+		limit = { scope:kehillah_ct = { NOT = { has_variable = kehillah_job_folk } } }
+		create_character = {
+			template = pool_repopulate_stewardship
+			location = location
+			culture = culture
+			faith = faith
+			rite = rite
+			gender = male
+			dynasty = none
+			save_scope_as = kehillah_job_folk
+		}
+		scope:kehillah_ct = { set_variable = { name = kehillah_job_folk value = scope:kehillah_job_folk } }
+	}
+	else = { scope:kehillah_ct.var:kehillah_job_folk = { save_scope_as = kehillah_job_folk } }
+}
+# One of $HOST$'s council.
+kehillah_job_pick_councillor_effect = {
+	$HOST$ = {
+		random_councillor = {
+			limit = {
+				has_council_position = councillor_$POST$
+				kehillah_job_present_trigger = yes
+			}
+			save_scope_as = kehillah_job_x
+		}
+	}
+}
+# Anyone grown at $HOST$'s court who is not family.
+kehillah_job_pick_courtier_effect = {
+	$HOST$ = {
+		random_courtier = {
+			limit = {
+				kehillah_job_present_trigger = yes
+				NOT = { is_close_family_of = $HOST$ }
+				kehillah_job_not_person_trigger = yes
+			}
+			save_scope_as = kehillah_job_x
+		}
+	}
+}
+
+# --- 7. WHAT IT WAS WORTH. Scope: the contract.
+# The reward that only this kind of work gives, in place of the fee.
+kehillah_job_reward_own_effect = {
+	if = {
+		limit = { kehillah_job_has_own_trigger = yes }
+		kehillah_ct_reward_heading_effect = { KEY = kehillah_ct_if_own }
+		kehillah_job_own_effect = yes
+	}
+}
+kehillah_job_own_effect = {
+	save_scope_as = kehillah_ct
+	task_contract_employer = { save_scope_as = kehillah_ct_lord }
+	var:kehillah_ct_person ?= { save_scope_as = kehillah_ct_person }
+	kehillah_ct_lord_gains_effect = yes
+	task_contract_taker = {
+		if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:goods } }
+			kehillah_job_own_treasure_effect = yes
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:taxes } }
+			kehillah_job_own_mark_effect = { MODIFIER = kehillah_job_dues_modifier }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:letter } }
+			kehillah_job_own_mark_effect = { MODIFIER = kehillah_job_letters_modifier }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { OR = { var:kehillah_job ?= flag:hebrew var:kehillah_job ?= flag:child } } }
+			kehillah_job_own_pupil_effect = yes
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:audit } }
+			kehillah_job_own_mark_effect = { MODIFIER = kehillah_job_tolls_modifier }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { OR = { var:kehillah_job ?= flag:news var:kehillah_job ?= flag:envoy } } }
+			kehillah_job_own_mark_effect = { MODIFIER = kehillah_job_roads_modifier }
+		}
+		else_if = {
+			limit = { scope:kehillah_ct = { var:kehillah_job ?= flag:poem } }
+			add_prestige = major_prestige_gain
+			kehillah_record_gain_effect = { KIND = patrons WHAT = scope:kehillah_ct_lord }
+		}
+		else = {
+			# A physician, a translator of books: the lord speaks well of us.
+			kehillah_job_outlook_better_effect = yes
+			add_prestige = medium_prestige_gain
+		}
+		reverse_add_opinion = {
+			target = scope:kehillah_ct_lord
+			modifier = pleased_opinion
+			opinion = kehillah_ct_pleased_opinion
+		}
+	}
+}
+# Longer for larger work.
+kehillah_job_own_mark_effect = {
+	if = {
+		limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 3 }
+		add_character_modifier = { modifier = $MODIFIER$ years = 12 }
+	}
+	else_if = {
+		limit = { scope:kehillah_ct.var:kehillah_ct_rung ?= 2 }
+		add_character_modifier = { modifier = $MODIFIER$ years = 6 }
+	}
+	else = { add_character_modifier = { modifier = $MODIFIER$ years = 3 } }
+}
+kehillah_job_own_pupil_effect = {
+	if = {
+		limit = { scope:kehillah_ct_person ?= { is_alive = yes } }
+		scope:kehillah_ct_person = {
+			add_opinion = { target = scope:kehillah_ct.task_contract_taker modifier = grateful_opinion opinion = 50 }
+		}
+		# At the end of Hebrew lessons kehillah_ct_pupil_learned_effect says it already.
+		if = {
+			limit = {
+				NAND = {
+					scope:kehillah_ct = {
+						has_task_contract_type = kehillah_hebrew_tutor_contract
+						has_variable = kehillah_ct_worth
+						var:kehillah_ct_worth >= kehillah_ct_good_worth
+					}
+					scope:kehillah_ct_person = { is_adult = yes }
+				}
+			}
+			custom_tooltip = kehillah_ct_pupil_outlook_tt
+		}
+		hidden_effect = {
+			scope:kehillah_ct_person = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_job_pupil_outlook } }
+		}
+	}
+}
+# One piece of what was brought stays with us.
+kehillah_job_own_treasure_effect = {
+	custom_tooltip = kehillah_job_own_treasure_tt
+	hidden_effect = { kehillah_job_make_treasure_effect = yes }
+}
+kehillah_job_make_treasure_effect = {
+	save_scope_as = kehillah_job_keeper
+	create_artifact = {
+		name = kehillah_job_treasure_name
+		description = kehillah_job_treasure_desc
+		creator = scope:kehillah_job_keeper
+		visuals = small_box
+		type = miscellaneous
+		modifier = kehillah_job_treasure_modifier
+		wealth = 60
+		quality = 60
+		save_scope_as = kehillah_job_treasure
+	}
+	scope:kehillah_job_treasure = {
+		set_owner = scope:kehillah_job_keeper
+		set_variable = { name = kehillah_job_good value = scope:kehillah_ct.var:kehillah_ct_why }
+	}
+}
+
+# --- 7b. A LOAN: from the day it is lent to the day it is due (kehillah_job.2503
+# and .2504). Scope: the leader; scope:kehillah_ct_lord has borrowed.
+kehillah_job_lent_effect = {
+	hidden_effect = {
+		scope:kehillah_ct_lord = {
+			kehillah_job_loan_forget_effect = yes
+			set_variable = { name = kehillah_job_loan_why value = scope:kehillah_ct.var:kehillah_ct_why }
+			set_variable = { name = kehillah_job_loan_lent value = scope:kehillah_ct_lent }
+			set_variable = { name = kehillah_job_loan_mind value = 0 }
+			# Nobody asks for it back before the day (kehillah_ct_overdue_trigger).
+			set_variable = { name = kehillah_job_loan_waits value = yes days = 1110 }
+			kehillah_job_hold_$HOLD$_effect = yes
+		}
+		trigger_event = { id = kehillah_job.2503 days = { 400 650 } }
+		trigger_event = { id = kehillah_job.2504 days = 1095 }
+		scope:kehillah_ct = { complete_task_contract = kehillah_ct_lent }
+	}
+}
+kehillah_job_hold_word_effect = {}
+kehillah_job_hold_bridge_effect = {}
+kehillah_job_hold_favor_effect = {}
+kehillah_job_hold_plate_effect = { set_variable = kehillah_job_loan_plate }
+# Scope: the borrower.
+kehillah_job_loan_forget_effect = {
+	if = { limit = { has_variable = kehillah_job_loan_why } remove_variable = kehillah_job_loan_why }
+	if = { limit = { has_variable = kehillah_job_loan_lent } remove_variable = kehillah_job_loan_lent }
+	if = { limit = { has_variable = kehillah_job_loan_mind } remove_variable = kehillah_job_loan_mind }
+	if = { limit = { has_variable = kehillah_job_loan_waits } remove_variable = kehillah_job_loan_waits }
+	if = { limit = { has_variable = kehillah_job_loan_plate } remove_variable = kehillah_job_loan_plate }
+}
+# Scope: the leader. Saves scope:kehillah_job_loan, the oldest he owes us.
+kehillah_job_find_loan_effect = {
+	primary_title = { save_scope_as = kehillah_ct_seat }
+	scope:kehillah_ct_lord = {
+		ordered_owned_story = {
+			limit = {
+				story_type = story_cycle_loan
+				var:kehillah_lent_for ?= scope:kehillah_ct_seat
+			}
+			order_by = var:years_since
+			max = 1
+			check_range_bounds = no
+			save_scope_as = kehillah_job_loan
+		}
+	}
+}
+kehillah_job_mind_better_effect = {
+	custom_tooltip = kehillah_job_mind_better_tt
+	hidden_effect = { scope:kehillah_ct_lord = { change_variable = { name = kehillah_job_loan_mind add = 1 } } }
+}
+kehillah_job_mind_worse_effect = {
+	custom_tooltip = kehillah_job_mind_worse_tt
+	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
+	hidden_effect = { scope:kehillah_ct_lord = { change_variable = { name = kehillah_job_loan_mind subtract = 1 } } }
+}
+kehillah_job_same_mind_effect = { custom_tooltip = kehillah_job_same_mind_tt }
+kehillah_job_loan_test_effect = {
+	duel = {
+		skill = $SKILL$
+		value = kehillah_job_loan_difficulty
+		50 = {
+			desc = $KEY$.win
+			compare_modifier = { value = scope:duel_value multiplier = 3.5 min = -49 }
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = $KEY$.win
+				left_icon = root
+				right_icon = scope:kehillah_ct_lord
+				$WIN$ = yes
+			}
+		}
+		50 = {
+			desc = $KEY$.lose
+			compare_modifier = { value = scope:duel_value multiplier = -3.5 min = -49 }
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = $KEY$.lose
+				left_icon = root
+				right_icon = scope:kehillah_ct_lord
+				$LOSE$ = yes
+			}
+		}
+	}
+}
+kehillah_job_loan_part_back_effect = {
+	custom_tooltip = kehillah_job_part_back_tt
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_job_loan_back value = kehillah_job_loan_part_value }
+		scope:kehillah_ct_lord = { remove_short_term_gold = scope:kehillah_job_loan_back }
+		add_treasury_or_gold = scope:kehillah_job_loan_back
+		scope:kehillah_job_loan = { change_variable = { name = amount_owed subtract = scope:kehillah_job_loan_back } }
+	}
+}
+# What he does on the day.
+kehillah_job_loan_due_effect = {
+	kehillah_job_find_loan_effect = yes
+	random_list = {
+		40 = {
+			trigger = { scope:kehillah_ct_lord = { gold >= scope:kehillah_job_loan.var:amount_owed } }
+			modifier = { add = 40 scope:kehillah_ct_lord = { has_variable = kehillah_job_loan_plate } }
+			modifier = { add = 30 scope:kehillah_ct_lord = { var:kehillah_job_loan_mind ?= 1 } }
+			modifier = { add = 25 scope:kehillah_ct_lord = { OR = { has_trait = honest has_trait = just } } }
+			modifier = { add = 20 scope:kehillah_ct_lord = { opinion = { target = root value >= 25 } } }
+			modifier = { factor = 0.5 scope:kehillah_ct_lord = { OR = { has_trait = deceitful has_trait = greedy } } }
+			save_scope_value_as = { name = kehillah_job_due value = flag:pays }
+		}
+		35 = { save_scope_value_as = { name = kehillah_job_due value = flag:waits } }
+		15 = {
+			trigger = { scope:kehillah_ct_lord = { NOT = { has_trait = honest } } }
+			modifier = { add = 25 scope:kehillah_ct_lord = { var:kehillah_job_loan_mind ?= -1 } }
+			modifier = { add = 25 scope:kehillah_ct_lord = { opinion = { target = root value < 0 } } }
+			modifier = { add = 20 scope:kehillah_ct_lord = { OR = { has_trait = deceitful has_trait = greedy has_trait = arrogant } } }
+			modifier = { factor = 0.4 scope:kehillah_ct_lord = { has_variable = kehillah_job_loan_plate } }
+			save_scope_value_as = { name = kehillah_job_due value = flag:refuses }
+		}
+	}
+}
+# He pays $SHARE$ of it, and the rest is forgotten.
+kehillah_job_loan_close_effect = {
+	save_scope_value_as = {
+		name = kehillah_job_loan_back
+		value = {
+			value = scope:kehillah_job_loan.var:amount_owed
+			multiply = $SHARE$
+			round = yes
+		}
+	}
+	kehillah_job_loan_pay_back_effect = yes
+}
+kehillah_job_loan_close_bare_effect = {
+	save_scope_value_as = { name = kehillah_job_loan_back value = scope:kehillah_ct_lord.var:kehillah_job_loan_lent }
+	kehillah_job_loan_pay_back_effect = yes
+}
+kehillah_job_loan_pay_back_effect = {
+	scope:kehillah_job_loan = { partially_repay_and_end_loan_story_effect = { AMOUNT = scope:kehillah_job_loan_back } }
+	scope:kehillah_ct_lord = { kehillah_job_loan_forget_effect = yes }
+}
+kehillah_job_loan_forgive_effect = {
+	scope:kehillah_job_loan = { end_loan_story_effect = yes }
+	scope:kehillah_ct_lord = { kehillah_job_loan_forget_effect = yes }
+}
+kehillah_job_loan_year_more_effect = {
+	scope:kehillah_job_loan = { change_variable = { name = amount_owed multiply = 1.1 } }
+	scope:kehillah_ct_lord = { set_variable = { name = kehillah_job_loan_waits value = yes days = 380 } }
+	trigger_event = { id = kehillah_job.2504 days = 365 }
+}
+
+# --- 8. HE REMEMBERS. Scope: the contract, completed, not badly done.
+# The first and the second time are kept on our title; the third time he wants
+# us for good (kehillah_job.0910).
+kehillah_job_remember_effect = {
+	if = {
+		limit = {
+			has_variable = kehillah_job
+			has_variable = kehillah_ct_worth
+			var:kehillah_ct_worth >= kehillah_ct_good_worth
+			task_contract_employer = { NOT = { government_has_flag = government_is_kehillah } }
+		}
+		task_contract_employer = { save_scope_as = kehillah_ct_lord }
+		task_contract_taker = {
+			save_scope_as = kehillah_job_doer
+			primary_title = {
+				if = {
+					limit = { is_target_in_variable_list = { name = kehillah_job_well_twice target = scope:kehillah_ct_lord } }
+					remove_list_variable = { name = kehillah_job_well_twice target = scope:kehillah_ct_lord }
+					scope:kehillah_job_doer = { trigger_event = { id = kehillah_job.0910 days = { 10 25 } } }
+				}
+				else_if = {
+					limit = { is_target_in_variable_list = { name = kehillah_job_well_once target = scope:kehillah_ct_lord } }
+					remove_list_variable = { name = kehillah_job_well_once target = scope:kehillah_ct_lord }
+					add_to_variable_list = { name = kehillah_job_well_twice target = scope:kehillah_ct_lord years = 25 }
+				}
+				else = {
+					add_to_variable_list = { name = kehillah_job_well_once target = scope:kehillah_ct_lord years = 25 }
+				}
+			}
+		}
+	}
+}

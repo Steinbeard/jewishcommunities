@@ -172,7 +172,7 @@ COMMUNITIES = {
         'orleans': ('purple', 'pomegranate'), 'narbonne': ('blue', 'lion_rampant'),  # its Nesi'im claimed David
         'beziers': ('purple_silver', 'lamp'), 'posquieres': ('blue_silver', 'lamp'),
         'lunel': ('blue_silver', 'crescent'),  # ha-Yarhi, "of the moon": Lunel's scholars (Daniel)
-        'marseille': ('blue', 'ship_mast'),
+        'marseille': ('blue', 'ship_mast'), 'lyon': ('purple_silver', 'grapes'),
     },
     'england': {
         'london_1178': ('red', 'tower'), 'york_1178': ('halves', 'lamp'), 'lincoln': ('blue', 'lamp'),
@@ -203,7 +203,7 @@ COMMUNITIES = {
     'maghreb': {
         'kairouan': ('red', 'ringed_lamp'), 'mahdia': ('blue', 'ringed_lamp'), 'fez': ('black', 'hand'),
         'djerba': ('red', 'hand'), 'qala_hammad': ('black', 'ringed_lamp'), 'sijilmasa': ('purple', 'star_08'),
-        'sale': ('blue_dark', 'ringed_lamp'), 'wargla_karaites': ('green', 'palm_tree'),
+        'sale': ('blue_dark', 'ringed_lamp'), 'tahert': ('green', 'ringed_lamp'), 'wargla_karaites': ('green', 'palm_tree'),
     },
     'levant': {
         'fustat': ('black_red', 'straight_lamp'),  # after the lamp Maimonides drew
@@ -223,7 +223,7 @@ COMMUNITIES = {
         'basra': ('blue', 'palm_tree'), 'hamadan': ('purple', 'star_08'),  # Esther's tomb; her name means star
         'samarkand': ('black_green', 'star_16'), 'nahavand_karaites': ('green', 'lamp'),
         'qumis_karaites': ('blue', 'lamp'), 'tustar_karaites': ('black_red', 'persian_lion'),
-        'kaifeng': ('black_red', 'lamp'),
+        'kaifeng': ('black_red', 'lamp'), 'khanfu': ('red', 'persian_sun_lion'), 'kollam': ('blue', 'grain'),
     },
 }
 REGION_OF = {key: region for region, towns in COMMUNITIES.items() for key in towns}
