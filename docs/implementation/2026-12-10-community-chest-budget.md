@@ -1,5 +1,7 @@
 **Status:** implemented 2026-12-10, xTiger-clean on its own files, not live-tested.
 
+**Superseded 2026-12-27 by [the pillar budgets](2026-12-27-pillar-budgets.md).** The laws described here paid nobody: they fund vassals and ministers, and a community has neither.
+
 # The Community Chest: the Kehillah's treasury-budget event
 
 ## Why

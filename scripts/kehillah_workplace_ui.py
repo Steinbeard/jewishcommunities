@@ -670,6 +670,7 @@ def build(roles):
                                '\nBasic needs, '+num('kehillah_employment_adults_value')+' adults: #N −'+money('kehillah_employment_needs_value')+'#!'
                                '\nInstitutional upkeep: #N −'+money('kehillah_institutional_upkeep_value')+'#!'
                                '\nRelief for those without work: #N −'+money('kehillah_employment_giving_value')+'#!'
+                               f"\nBudgets: [{OWNER}.MakeScope.ScriptValue('kehillah_budget_net_value')|+=2] [gold_i]"
                                '\n\n#weak Paid quarterly from the Treasury as funds allow. Income from outside work, such as tribute, shows in the vanilla Treasury tooltip.#!'),
         'kehillah_wp_seg_taxes_tt': '#T Communal receipts from staffed jobs#!\nTrades and income-producing posts contribute #P +'+money('kehillah_employment_gold_value')+'#! a month before [kehillah_income_modifiers|E] and the 95% Treasury / 5% leadership split.\n\nHover the Taxes row to see each staffed job’s contribution. Hover a job’s income to inspect its worker, aptitude, premises and supplies.',
         'kehillah_wp_income_sources_heading': 'Income from staffed jobs',
@@ -678,7 +679,8 @@ def build(roles):
             "Salaries: "+money('kehillah_employment_wages_value')+"\n"
             "Basic needs: "+money('kehillah_employment_needs_value')+"\n"
             "Institutional upkeep: "+money('kehillah_institutional_upkeep_value')+"\n"
-            "Relief paid from communal funds: "+money('kehillah_employment_giving_value')+
+            "Relief paid from communal funds: "+money('kehillah_employment_giving_value')+"\n"
+            "Budgets: "+money('kehillah_budget_extra_value')+
             "\n\nMa'aser covers relief first. This total includes the portion paid by the community."),
         'kehillah_wp_card_affluence': 'Affluence',
         'kehillah_wp_card_greatness': 'Greatness',
@@ -767,7 +769,7 @@ def build(roles):
     for term in ['built', 'staffed', 'vacancies']:
         values += block('kehillah_wp_'+term+'_value', 'value = 0\n'+'\n'.join('add = kehillah_wp_'+k+'_'+term+'_value' for k in groups))
     values += block('kehillah_wp_trades_staffed_value', 'value = 0\n' + '\n'.join(f"if = {{ limit = {{ kehillah_employment_{r['id']}_staffed_trigger = yes }} add = 1 }}" for r in roles if earns(r)))
-    values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value add = kehillah_employment_leader_work_salary_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
+    values += block('kehillah_wp_cost_share_value', 'value = 0\nif = { limit = { kehillah_employment_gold_value > 0 } value = kehillah_employment_wages_value add = kehillah_employment_upkeep_value add = kehillah_employment_giving_value add = kehillah_budget_extra_value add = kehillah_employment_leader_work_salary_value multiply = 100 divide = kehillah_employment_gold_value }\nmin = 0 max = 100')
     guis += block('kehillah_wp_idle_person', 'scope = character\nis_shown = { kehillah_business_worker_trigger = yes NOT = { kehillah_employment_occupied_trigger = yes } }')
     guis += block('kehillah_wp_open_idle', '''scope = character
 saved_scopes = { community }

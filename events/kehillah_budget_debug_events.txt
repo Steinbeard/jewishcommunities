@@ -1,0 +1,95 @@
+﻿namespace = kehillah_budget_debug
+# Console only, from the Kehillah leader. The pillar budgets
+# (common/script_values/kehillah_budget_values.txt).
+#   .1 log the budgets, their costs and what they do
+#   .2 all three Generous, then settle the quarter
+#   .3 all three Lean, then settle
+#   .4 all three Generous on a nearly empty chest, then settle (every part cut)
+#   .5 open the Gabbai's accounts, whatever the year
+#   .6 what an AI community would choose here
+#   .7 all three Customary, locks and records cleared
+# .2-.4 and .6-.7 change the save.
+scripted_effect kehillah_budget_debug_log_effect = {
+	debug_log = "KE_BUDGET levels affluence=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_level_value')|0] stability=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_level_value')|0] greatness=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_level_value')|0]"
+	debug_log = "KE_BUDGET chest=[ROOT.Char.MakeScope.ScriptValue('kehillah_communal_funds_value')|2] income=[ROOT.Char.MakeScope.ScriptValue('kehillah_communal_native_income_value')|2] generous=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_generous_month_value')|3] extra=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_extra_value')|3] upkeep=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_upkeep_value')|3] funded=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_funded_value')|3]"
+	debug_log = "KE_BUDGET does relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_in_prosperity_relief_value')|1] of hardship=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_hardship_value')|1] trades=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_trades_value')|1] order=[ROOT.Char.MakeScope.ScriptValue('kehillah_in_stability_budget_value')|1] learning=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_learning_value')|1]"
+}
+
+scripted_effect kehillah_budget_debug_unlock_effect = {
+	primary_title = {
+		if = { limit = { has_variable = kehillah_budget_affluence_lock } remove_variable = kehillah_budget_affluence_lock }
+		if = { limit = { has_variable = kehillah_budget_stability_lock } remove_variable = kehillah_budget_stability_lock }
+		if = { limit = { has_variable = kehillah_budget_greatness_lock } remove_variable = kehillah_budget_greatness_lock }
+		if = { limit = { has_variable = kehillah_budget_reviewed } remove_variable = kehillah_budget_reviewed }
+	}
+}
+
+# Settle this quarter again, with the state before and after in the log.
+scripted_effect kehillah_budget_debug_settle_effect = {
+	debug_log = "KE_BUDGET before settling"
+	kehillah_budget_debug_log_effect = yes
+	primary_title = { if = { limit = { has_variable = kehillah_employment_settled } remove_variable = kehillah_employment_settled } }
+	every_courtier = { if = { limit = { has_variable = kehillah_employment_paid_recently } remove_variable = kehillah_employment_paid_recently } }
+	kehillah_employment_quarter_effect = yes
+	debug_log = "KE_BUDGET after settling"
+	kehillah_budget_debug_log_effect = yes
+}
+
+kehillah_budget_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_budget_debug_log_effect = yes }
+}
+kehillah_budget_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = 1 }
+		kehillah_budget_debug_settle_effect = yes
+	}
+}
+kehillah_budget_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = -1 }
+		kehillah_budget_debug_settle_effect = yes
+	}
+}
+kehillah_budget_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = 1 }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_communal_funds_value }
+		kehillah_receive_communal_funds_effect = { AMOUNT = 1 }
+		kehillah_budget_debug_settle_effect = yes
+	}
+}
+kehillah_budget_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_debug_unlock_effect = yes
+		trigger_event = kehillah_budget.0001
+	}
+}
+kehillah_budget_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_ai_effect = yes
+		debug_log_scopes = yes
+		kehillah_budget_debug_log_effect = yes
+	}
+}
+kehillah_budget_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = 0 }
+		kehillah_budget_debug_unlock_effect = yes
+		primary_title = { if = { limit = { has_variable = kehillah_budget_funded } remove_variable = kehillah_budget_funded } }
+		kehillah_budget_debug_log_effect = yes
+	}
+}

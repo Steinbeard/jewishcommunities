@@ -1,0 +1,176 @@
+﻿# The pillar budgets (common/script_values/kehillah_budget_values.txt).
+# Scope of every effect here: the Kehillah leader.
+
+# Set one budget. $PILLAR$ affluence, stability or greatness; $LEVEL$ -1, 0 or 1.
+kehillah_budget_set_effect = {
+	if = {
+		limit = {
+			exists = primary_title
+			NOT = { kehillah_budget_$PILLAR$_level_value = $LEVEL$ }
+		}
+		primary_title = {
+			set_variable = { name = kehillah_budget_$PILLAR$ value = $LEVEL$ }
+			set_variable = { name = kehillah_budget_$PILLAR$_lock value = yes days = 365 }
+			# A Generous budget counts from the first quarter it is paid.
+			if = {
+				limit = { has_variable = kehillah_budget_$PILLAR$_paid }
+				remove_variable = kehillah_budget_$PILLAR$_paid
+			}
+		}
+	}
+}
+
+# One pillar Generous, the others Customary.
+kehillah_budget_favour_effect = {
+	kehillah_budget_set_effect = { PILLAR = $PILLAR$ LEVEL = 1 }
+	kehillah_budget_set_effect = { PILLAR = $OTHER$ LEVEL = 0 }
+	kehillah_budget_set_effect = { PILLAR = $THIRD$ LEVEL = 0 }
+}
+
+# All three at one level.
+kehillah_budget_set_all_effect = {
+	kehillah_budget_set_effect = { PILLAR = affluence LEVEL = $LEVEL$ }
+	kehillah_budget_set_effect = { PILLAR = stability LEVEL = $LEVEL$ }
+	kehillah_budget_set_effect = { PILLAR = greatness LEVEL = $LEVEL$ }
+}
+
+# ---------------------------------------------------------------------
+# The quarter's payment, from kehillah_employment_quarter_effect, which has
+# already taken the gold. scope:ke_employer.var:ke_em_share is how much of
+# everything due the chest could pay, 0 to 1.
+# ---------------------------------------------------------------------
+kehillah_budget_record_effect = {
+	primary_title = { set_variable = { name = kehillah_budget_funded value = scope:ke_employer.var:ke_em_share } }
+	kehillah_budget_record_one_effect = { PILLAR = affluence }
+	kehillah_budget_record_one_effect = { PILLAR = stability }
+	kehillah_budget_record_one_effect = { PILLAR = greatness }
+	# Told once a year at most.
+	if = {
+		limit = {
+			is_ai = no
+			kehillah_budget_short_trigger = yes
+			primary_title = { NOT = { has_variable = kehillah_budget_short_told } }
+		}
+		primary_title = { set_variable = { name = kehillah_budget_short_told value = yes days = 350 } }
+		send_interface_message = {
+			type = msg_kehillah_news_money_bad
+			title = kehillah_budget_short_t
+			desc = kehillah_budget_short_d
+		}
+	}
+}
+kehillah_budget_record_one_effect = {
+	if = {
+		limit = { kehillah_budget_$PILLAR$_level_value > 0 }
+		primary_title = { set_variable = { name = kehillah_budget_$PILLAR$_paid value = scope:ke_employer.var:ke_em_share } }
+	}
+	else_if = {
+		limit = { primary_title = { has_variable = kehillah_budget_$PILLAR$_paid } }
+		primary_title = { remove_variable = kehillah_budget_$PILLAR$_paid }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The Gabbai's advice, for his event and for the AI. Saves scope:steward, if
+# there is one, and scope:kb_advice: 1 Affluence, 2 Stability, 3 Greatness.
+# ---------------------------------------------------------------------
+kehillah_budget_save_advice_effect = {
+	if = {
+		limit = { exists = cp:councillor_steward }
+		cp:councillor_steward = { save_scope_as = steward }
+	}
+	save_scope_value_as = { name = kb_affluence value = kehillah_budget_need_affluence_value }
+	save_scope_value_as = { name = kb_stability value = kehillah_budget_need_stability_value }
+	save_scope_value_as = { name = kb_greatness value = kehillah_budget_need_greatness_value }
+	if = {
+		limit = { exists = scope:steward }
+		if = {
+			limit = { scope:steward = { OR = { has_trait = compassionate has_trait = generous } } }
+			save_scope_value_as = { name = kb_affluence value = { value = scope:kb_affluence subtract = kehillah_budget_gabbai_leaning } }
+		}
+		if = {
+			limit = { scope:steward = { OR = { has_trait = just has_trait = diligent } } }
+			save_scope_value_as = { name = kb_stability value = { value = scope:kb_stability subtract = kehillah_budget_gabbai_leaning } }
+		}
+		if = {
+			limit = { scope:steward = { OR = { has_trait = zealous has_trait = ambitious } } }
+			save_scope_value_as = { name = kb_greatness value = { value = scope:kb_greatness subtract = kehillah_budget_gabbai_leaning } }
+		}
+	}
+	if = {
+		limit = {
+			scope:kb_affluence <= scope:kb_stability
+			scope:kb_affluence <= scope:kb_greatness
+		}
+		save_scope_value_as = { name = kb_advice value = 1 }
+	}
+	else_if = {
+		limit = { scope:kb_stability <= scope:kb_greatness }
+		save_scope_value_as = { name = kb_advice value = 2 }
+	}
+	else = { save_scope_value_as = { name = kb_advice value = 3 } }
+}
+
+# ---------------------------------------------------------------------
+# Once a year, every community (kehillah_budget_on_actions.txt).
+# ---------------------------------------------------------------------
+kehillah_budget_yearly_effect = {
+	kehillah_budget_clear_vanilla_effect = yes
+	if = {
+		limit = { is_ai = yes exists = primary_title }
+		kehillah_budget_ai_effect = yes
+	}
+}
+
+# An AI community follows its Gabbai while the chest is well filled, and goes
+# back to the customary budgets when it runs low. In between it changes nothing.
+kehillah_budget_ai_effect = {
+	if = {
+		limit = {
+			OR = {
+				kehillah_budget_short_trigger = yes
+				kehillah_communal_funds_value < kehillah_budget_ai_funds_low
+			}
+		}
+		kehillah_budget_set_all_effect = { LEVEL = 0 }
+	}
+	else_if = {
+		limit = {
+			kehillah_communal_funds_value >= kehillah_budget_ai_funds_enough
+			kehillah_communal_native_income_value >= kehillah_budget_ai_income_enough
+		}
+		kehillah_budget_save_advice_effect = yes
+		if = {
+			limit = { scope:kb_advice = 1 }
+			kehillah_budget_favour_effect = { PILLAR = affluence OTHER = stability THIRD = greatness }
+		}
+		else_if = {
+			limit = { scope:kb_advice = 2 }
+			kehillah_budget_favour_effect = { PILLAR = stability OTHER = affluence THIRD = greatness }
+		}
+		else = {
+			kehillah_budget_favour_effect = { PILLAR = greatness OTHER = affluence THIRD = stability }
+		}
+	}
+}
+
+# Games from before 2026-12-27: vanilla's salary and military budget laws,
+# which paid nobody in a community.
+kehillah_budget_clear_vanilla_effect = {
+	kehillah_budget_clear_law_effect = { LAW = budget_allocation_salary_35 }
+	kehillah_budget_clear_law_effect = { LAW = budget_allocation_salary_45 }
+	kehillah_budget_clear_law_effect = { LAW = budget_allocation_salary_55 }
+	kehillah_budget_clear_law_effect = { LAW = budget_allocation_military_35 }
+	kehillah_budget_clear_law_effect = { LAW = budget_allocation_military_45 }
+	kehillah_budget_clear_law_effect = { LAW = budget_allocation_military_55 }
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_budget_kind } }
+		primary_title = { remove_variable = kehillah_budget_kind }
+	}
+}
+kehillah_budget_clear_law_effect = {
+	if = {
+		limit = { has_realm_law = $LAW$ }
+		remove_realm_law = $LAW$
+	}
+}

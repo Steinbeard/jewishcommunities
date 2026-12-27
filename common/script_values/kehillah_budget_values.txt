@@ -1,0 +1,230 @@
+﻿# =====================================================================
+# THE PILLAR BUDGETS (2026-12-27)
+# Design: docs/implementation/2026-12-27-pillar-budgets.md.
+#
+# Three budgets, one for each pillar, each Lean (-1), Customary (0) or
+# Generous (1). They are kept on the community's title, so they outlive the
+# leader:
+#   kehillah_budget_<pillar>        the level
+#   kehillah_budget_<pillar>_lock   set for a year after a change
+#   kehillah_budget_<pillar>_paid   0 to 1, how much of a Generous budget the
+#                                   chest paid last quarter
+#   kehillah_budget_funded          0 to 1, how much of everything it paid
+#
+# Customary is what the community always paid, and changes nothing. A
+# Generous budget works once it is paid, and only as far as it is paid. A
+# Lean one is felt at once.
+#
+# Scope: the Kehillah leader (character).
+# =====================================================================
+
+# A Generous budget costs this share of the chest's monthly income, and never
+# less than the least. A Lean one gives back half as much.
+kehillah_budget_generous_share = 0.2
+kehillah_budget_generous_least = 0.25
+kehillah_budget_lean_share = 0.5
+# All together, Lean budgets save at most this share of the upkeep.
+kehillah_budget_saving_limit = -0.5
+
+# Affluence: the hardship of families without work, and what the trades earn.
+kehillah_budget_relief_generous = 0.5
+kehillah_budget_relief_lean = 0.25
+kehillah_budget_trades_pct = 5
+# Stability, in points.
+kehillah_budget_order_generous = 60
+kehillah_budget_order_lean = 30
+# Greatness: chances of a travelling student each quarter and a bookseller
+# each year (points). Never Greatness itself: that is earned.
+kehillah_budget_learning_generous = 10
+kehillah_budget_learning_lean = 5
+
+kehillah_budget_affluence_level_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_budget_affluence } add = var:kehillah_budget_affluence } }
+}
+# What is felt: -1 when Lean, else how much of a Generous budget was paid.
+kehillah_budget_affluence_strength_value = {
+	value = 0
+	if = {
+		limit = { kehillah_budget_affluence_level_value < 0 }
+		value = -1
+	}
+	else_if = {
+		limit = {
+			kehillah_budget_affluence_level_value > 0
+			primary_title ?= { has_variable = kehillah_budget_affluence_paid }
+		}
+		value = primary_title.var:kehillah_budget_affluence_paid
+	}
+}
+kehillah_budget_stability_level_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_budget_stability } add = var:kehillah_budget_stability } }
+}
+# What is felt: -1 when Lean, else how much of a Generous budget was paid.
+kehillah_budget_stability_strength_value = {
+	value = 0
+	if = {
+		limit = { kehillah_budget_stability_level_value < 0 }
+		value = -1
+	}
+	else_if = {
+		limit = {
+			kehillah_budget_stability_level_value > 0
+			primary_title ?= { has_variable = kehillah_budget_stability_paid }
+		}
+		value = primary_title.var:kehillah_budget_stability_paid
+	}
+}
+kehillah_budget_greatness_level_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_budget_greatness } add = var:kehillah_budget_greatness } }
+}
+# What is felt: -1 when Lean, else how much of a Generous budget was paid.
+kehillah_budget_greatness_strength_value = {
+	value = 0
+	if = {
+		limit = { kehillah_budget_greatness_level_value < 0 }
+		value = -1
+	}
+	else_if = {
+		limit = {
+			kehillah_budget_greatness_level_value > 0
+			primary_title ?= { has_variable = kehillah_budget_greatness_paid }
+		}
+		value = primary_title.var:kehillah_budget_greatness_paid
+	}
+}
+
+# --- What they cost, in gold a month.
+kehillah_budget_generous_count_value = {
+	value = 0
+	if = { limit = { kehillah_budget_affluence_level_value > 0 } add = 1 }
+	if = { limit = { kehillah_budget_stability_level_value > 0 } add = 1 }
+	if = { limit = { kehillah_budget_greatness_level_value > 0 } add = 1 }
+}
+kehillah_budget_lean_count_value = {
+	value = 0
+	if = { limit = { kehillah_budget_affluence_level_value < 0 } add = 1 }
+	if = { limit = { kehillah_budget_stability_level_value < 0 } add = 1 }
+	if = { limit = { kehillah_budget_greatness_level_value < 0 } add = 1 }
+}
+kehillah_budget_generous_month_value = {
+	value = kehillah_communal_native_income_value
+	multiply = kehillah_budget_generous_share
+	min = kehillah_budget_generous_least
+}
+kehillah_budget_lean_month_value = {
+	value = kehillah_budget_generous_month_value
+	multiply = kehillah_budget_lean_share
+}
+# Above what the community always paid; below 0 when the Lean ones save more
+# than the Generous ones cost.
+kehillah_budget_extra_value = {
+	value = kehillah_budget_generous_count_value
+	multiply = kehillah_budget_generous_month_value
+	subtract = {
+		value = kehillah_budget_lean_count_value
+		multiply = kehillah_budget_lean_month_value
+	}
+	min = {
+		value = kehillah_employment_upkeep_value
+		multiply = kehillah_budget_saving_limit
+	}
+}
+# The same, as a change to the chest (for the interface).
+kehillah_budget_net_value = {
+	value = 0
+	subtract = kehillah_budget_extra_value
+}
+kehillah_budget_funded_value = {
+	value = 1
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_budget_funded } }
+		value = primary_title.var:kehillah_budget_funded
+	}
+}
+kehillah_budget_funded_pct_value = {
+	value = kehillah_budget_funded_value
+	multiply = 100
+	round = yes
+}
+
+# --- What they do.
+# Affluence. An input of its own (kehillah_pillar_input_values.txt): never
+# more than the hardship itself, so relief cannot make a community rich.
+kehillah_in_prosperity_relief_value = {
+	value = 0
+	if = {
+		limit = { kehillah_budget_affluence_strength_value > 0 }
+		value = kehillah_employment_hardship_value
+		multiply = kehillah_budget_affluence_strength_value
+		multiply = kehillah_budget_relief_generous
+	}
+	else_if = {
+		limit = { kehillah_budget_affluence_strength_value < 0 }
+		value = kehillah_employment_hardship_value
+		multiply = kehillah_budget_affluence_strength_value
+		multiply = kehillah_budget_relief_lean
+	}
+	round = yes
+}
+# Percent, in kehillah_earnings_standing_now_value: loans and tools.
+kehillah_budget_trades_value = {
+	value = kehillah_budget_affluence_strength_value
+	multiply = kehillah_budget_trades_pct
+}
+# Stability. Danger already falls as Stability rises, so the budget has no
+# Danger term of its own: nothing counts in a pillar and in Danger.
+kehillah_in_stability_budget_value = {
+	value = 0
+	if = {
+		limit = { kehillah_budget_stability_strength_value > 0 }
+		value = kehillah_budget_stability_strength_value
+		multiply = kehillah_budget_order_generous
+	}
+	else_if = {
+		limit = { kehillah_budget_stability_strength_value < 0 }
+		value = kehillah_budget_stability_strength_value
+		multiply = kehillah_budget_order_lean
+	}
+	round = yes
+}
+# Greatness: added to the chance of a travelling student (kehillah_yeshiva_
+# effects.txt) and of a bookseller (kehillah_bm_visit_chance_value).
+kehillah_budget_learning_value = {
+	value = 0
+	if = {
+		limit = { kehillah_budget_greatness_strength_value > 0 }
+		value = kehillah_budget_greatness_strength_value
+		multiply = kehillah_budget_learning_generous
+	}
+	else_if = {
+		limit = { kehillah_budget_greatness_strength_value < 0 }
+		value = kehillah_budget_greatness_strength_value
+		multiply = kehillah_budget_learning_lean
+	}
+}
+
+# --- Which pillar needs it most: the lowest, or the one the Gabbai cares for
+# if it is nearly as low (kehillah_budget_save_advice_effect).
+kehillah_budget_gabbai_leaning = 100
+kehillah_budget_need_affluence_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_var_prosperity } add = var:kehillah_var_prosperity } }
+}
+kehillah_budget_need_stability_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_var_stability } add = var:kehillah_var_stability } }
+}
+# Without a yeshiva there are no students to keep, so it comes last.
+kehillah_budget_need_greatness_value = {
+	value = 0
+	primary_title ?= { if = { limit = { has_variable = kehillah_var_greatness } add = var:kehillah_var_greatness } }
+	if = { limit = { NOT = { kehillah_has_yeshiva_trigger = yes } } add = 2000 }
+}
+
+# --- When an AI community spends more: only from a well-filled chest.
+kehillah_budget_ai_funds_enough = 150
+kehillah_budget_ai_funds_low = 50
+kehillah_budget_ai_income_enough = 1
