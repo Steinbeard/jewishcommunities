@@ -69,18 +69,18 @@ kehillah_tr_is_kohen_trigger = {
 	is_imprisoned = no
 	is_incapable = no
 	has_trait = kohen
-	NOT = { exists = scope:kehillah_tr_debug_nobody }
+	title:c_jerusalem = { NOT = { has_variable = kehillah_tr_debug_nobody } }
 }
 
-# Scope: the builder. The man he named can still take the office: the letter may
-# have lain open for weeks.
+# Scope: the builder. The man he named can still take the office: he may
+# have been on the road for months.
 kehillah_tr_chosen_is_free_trigger = {
 	OR = {
 		AND = {
-			var:kehillah_tr_chosen ?= this
+			title:c_jerusalem.var:kehillah_tr_chosen ?= this
 			kehillah_tr_may_serve_trigger = yes
 		}
-		var:kehillah_tr_chosen ?= {
+		title:c_jerusalem.var:kehillah_tr_chosen ?= {
 			is_alive = yes
 			kehillah_tr_kohen_trigger = yes
 		}
@@ -108,7 +108,7 @@ kehillah_tr_high_priest_sits_trigger = {
 	faith = { kehillah_kohen_gadol_sits_trigger = yes }
 }
 # What the Temple lacks (kehillah_temple_decision). Scope: a ruler. At most one of
-# the three is true.
+# the four is true, and none while the chain runs.
 kehillah_tr_lacks_temple_trigger = {
 	is_landed = yes
 	is_jewish_character_trigger = yes
@@ -121,14 +121,42 @@ kehillah_tr_lacks_temple_trigger = {
 kehillah_tr_lacks_priest_trigger = {
 	kehillah_tr_holds_the_house_trigger = yes
 	kehillah_tr_high_priest_sits_trigger = no
-	NOT = { has_variable = kehillah_tr_running }
+	title:c_jerusalem = { NOT = { has_variable = kehillah_tr_step } }
 }
 kehillah_tr_lacks_offerings_trigger = {
 	kehillah_tr_holds_the_house_trigger = yes
 	kehillah_tr_high_priest_sits_trigger = yes
-	title:c_jerusalem = { NOT = { has_variable = kehillah_temple_service_restored } }
-	NOT = { has_variable = kehillah_tr_running }
+	title:c_jerusalem = {
+		NOT = { has_variable = kehillah_temple_service_restored }
+		NOT = { has_variable = kehillah_tr_answer }
+	}
+	title:c_jerusalem = { NOT = { has_variable = kehillah_tr_step } }
 }
+
+# The chain stopped before the first service, with the offerings settled.
+kehillah_tr_lacks_service_trigger = {
+	kehillah_tr_holds_the_house_trigger = yes
+	kehillah_tr_high_priest_sits_trigger = yes
+	NOT = { has_global_variable = kehillah_temple_first_service }
+	title:c_jerusalem = {
+		NOT = { has_variable = kehillah_tr_step }
+		OR = {
+			has_variable = kehillah_temple_service_restored
+			has_variable = kehillah_tr_answer
+		}
+	}
+}
+
+# No scope. The chain is between two steps, or the pilgrims are still to come.
+kehillah_tr_under_way_trigger = {
+	title:c_jerusalem = {
+		OR = {
+			has_variable = kehillah_tr_step
+			has_variable = kehillah_tr_news
+		}
+	}
+}
+kehillah_tr_step_is_trigger = { title:c_jerusalem = { var:kehillah_tr_step ?= flag:$STEP$ } }
 
 # No scope. The masons are at work on it. Of all buildings only the Temple has
 # this flag.
