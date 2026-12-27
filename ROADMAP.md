@@ -666,6 +666,9 @@ Minhag Bavel). 1066 not yet checked.
 **The edict and the crisis openings read the real situation: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** What the ruler did before, why now, who speaks for the community and how it stands (`common/scripted_effects/kehillah_situation_story_effects.txt`; the header lists what is kept for it).
 - **Look at** the length of `kehillah_expulsion.0001`, `.0002` as a player ruler, `kehillah_accusation.0001`, and the lower portraits against long text.
 
+**The Temple is rebuilt: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** Finishing the Temple in Jerusalem starts five events about the High Priest, the offerings and the pilgrims. The base game's upgrade of the Dome of the Rock stays, which replaces that part of [From Community to Kingdom](docs/spec/2026-12-25-from-community-to-kingdom.md), section 8.
+- **Play** the six checks in [the build note](docs/implementation/2026-12-27-temple-rebuilt.md). **Daniel:** a king who is no Kohen can rarely seat a High Priest; the note says why.
+
 **Disputing the leadership of a community: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** A claim opens a dispute of about a year between the claimant, the sitting head and the community; either man may take it to the lord.
 - **Play** the six checks in [the build note](docs/implementation/2026-12-27-disputed-leadership.md).
 
