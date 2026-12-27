@@ -138,7 +138,7 @@ class RoadToTheSanhedrin(unittest.TestCase):
 
     def test_those_he_chose_are_the_first_college(self):
         restore = block(COURT, 'kehillah_sanhedrin_restore_effect')
-        self.assertLess(restore.index('set_religious_head_title'), restore.index('kehillah_rd_first_college_effect'))
+        self.assertLess(restore.index('kehillah_sanhedrin_lead_effect'), restore.index('kehillah_rd_first_college_effect'))
         self.assertLess(restore.index('kehillah_rd_first_college_effect'), restore.index('kehillah_sanhedrin_refresh_seats_effect'))
         college = block(EFFECTS, 'kehillah_rd_first_college_effect')
         self.assertIn('set_variable = kehillah_sanhedrin_from_afar', college)
