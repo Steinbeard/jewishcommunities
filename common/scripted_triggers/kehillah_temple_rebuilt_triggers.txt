@@ -1,0 +1,83 @@
+﻿# The Temple is rebuilt (common/scripted_effects/kehillah_temple_rebuilt_effects.txt).
+
+# No scope. The Temple stands in Jerusalem, and a Jew who would have it there
+# holds the county. The Samaritans' place is Gerizim.
+kehillah_tr_house_stands_trigger = {
+	title:c_jerusalem = {
+		any_county_province = { has_building_or_higher = temple_in_jerusalem_01 }
+		holder ?= {
+			is_jewish_character_trigger = yes
+			NOT = { kehillah_uses_gerizim_service_trigger = yes }
+		}
+	}
+}
+
+# Scope: a leader. What his rite holds, not what he holds himself. A rite that
+# holds something of both looks for the offerings.
+kehillah_tr_rite_wants_offerings_trigger = {
+	rite ?= {
+		OR = {
+			rite_has_tenet = tenet_kehillah_messianic_hope
+			rite_has_tenet = tenet_kehillah_temple_service
+			rite_has_tenet = tenet_kehillah_avelei_tziyon
+		}
+	}
+}
+kehillah_tr_rite_wants_prayer_trigger = {
+	rite ?= {
+		OR = {
+			rite_has_tenet = tenet_kehillah_sacred_liturgy
+			rite_has_tenet = tenet_kehillah_scholarly_study
+		}
+	}
+}
+
+# Scope: a man; needs scope:kehillah_tr_builder. The same as the decision asks of
+# a courtier (kehillah_kohen_gadol_courtier_candidate_trigger).
+kehillah_tr_kohen_trigger = {
+	is_adult = yes
+	is_male = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_ruler = no
+	has_trait = kohen
+	faith = scope:kehillah_tr_builder.faith
+}
+# He is not the one who will follow his lord.
+kehillah_tr_kohen_may_leave_trigger = {
+	trigger_if = {
+		limit = { exists = liege }
+		NOT = { is_primary_heir_of = liege }
+	}
+}
+
+# Root: the builder. What the restoring asks of him: the county keeps his faith,
+# and he may hold the office, or give it.
+kehillah_tr_can_seat_myself_trigger = {
+	kehillah_kohen_gadol_holds_jerusalem_trigger = yes
+	kehillah_kohen_gadol_priest_king_trigger = yes
+}
+kehillah_tr_can_seat_another_trigger = {
+	kehillah_kohen_gadol_holds_jerusalem_trigger = yes
+	kehillah_kohen_gadol_can_seat_another_trigger = yes
+}
+
+# Scope: the builder. He can stand at the altar himself.
+kehillah_tr_is_kohen_trigger = {
+	is_adult = yes
+	is_male = yes
+	is_imprisoned = no
+	is_incapable = no
+	has_trait = kohen
+	NOT = { exists = scope:kehillah_tr_debug_nobody }
+}
+
+# Scope: whoever reads the letter.
+kehillah_tr_may_travel_trigger = {
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_at_war = no
+	is_travelling = no
+	NOT = { exists = involved_activity }
+}

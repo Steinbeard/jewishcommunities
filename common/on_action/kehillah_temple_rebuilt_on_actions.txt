@@ -1,0 +1,33 @@
+﻿# The Temple is rebuilt (common/scripted_effects/kehillah_temple_rebuilt_effects.txt).
+# Root: the province. The base game also calls this while history is set up. The
+# holder of the county is asked, whoever paid; the next day, when the building
+# surely stands, kehillah_temple_rebuilt.0000 looks whether it is the Temple.
+on_building_completed = { on_actions = { kehillah_tr_on_building_completed } }
+kehillah_tr_on_building_completed = {
+	trigger = {
+		has_global_variable = game_has_started
+		NOT = { has_global_variable = kehillah_temple_rebuilt }
+		county ?= title:c_jerusalem
+		title:c_jerusalem.holder ?= { is_jewish_character_trigger = yes }
+	}
+	effect = {
+		title:c_jerusalem.holder = {
+			trigger_event = { id = kehillah_temple_rebuilt.0000 days = 1 }
+		}
+	}
+}
+
+# Jerusalem's modifier follows its holder.
+on_title_gain = { on_actions = { kehillah_tr_on_title_gain } }
+kehillah_tr_on_title_gain = {
+	trigger = {
+		has_global_variable = kehillah_temple_pilgrims
+		scope:title = title:c_jerusalem
+	}
+	effect = { trigger_event = { id = kehillah_temple_rebuilt.0030 days = 1 } }
+}
+yearly_global_pulse = { on_actions = { kehillah_tr_yearly_pulse } }
+kehillah_tr_yearly_pulse = {
+	trigger = { has_global_variable = kehillah_temple_pilgrims }
+	effect = { kehillah_tr_county_effect = yes }
+}
