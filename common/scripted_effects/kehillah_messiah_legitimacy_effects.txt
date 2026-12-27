@@ -1,0 +1,455 @@
+﻿# =====================================================================
+# LEGITIMACY: whether the people believe that he is the Messiah (2026-12-27;
+# docs/spec/2026-12-27-messianic-legitimacy-addendum.md).
+#
+# KEPT: kms_legit, 0 to 100, on the region, with the rest of his movement. SHOWN: only as
+# doubted, heard, believed, acclaimed, by a modifier on him (kehillah_ms_<level>_modifier)
+# that one effect here keeps in step. READ with kehillah_ms_at_least_trigger on the man,
+# kehillah_ms_region_at_least_trigger on the region. Every number is in
+# common/script_values/kehillah_messiah_values.txt.
+#
+# On the region, for deeds (events/kehillah_messiah_deed_events.txt):
+#   kms_did_<deed>    he has done it, or tried
+#   kms_offer_<deed>  he may try it now; at most three at a time
+# On an author, kehillah_ms_author: a book of his is about (marked yearly).
+# =====================================================================
+
+# Scope: a region whose movement has begun. Also for a movement of an older save.
+kehillah_ms_start_legitimacy_effect = {
+	if = {
+		limit = {
+			has_variable = kms_man
+			NOT = { has_variable = kms_legit }
+			var:kms_man = { is_alive = yes }
+		}
+		set_variable = { name = kms_legit value = var:kms_man.kehillah_ms_start_value }
+		kehillah_ms_show_level_effect = yes
+	}
+}
+
+# Scope: a region with a movement. His modifier follows the measure. If the level is a new
+# one, scope:kms_new_level is there afterwards.
+kehillah_ms_show_level_effect = {
+	clear_saved_scope = kms_new_level
+	if = {
+		limit = { kehillah_ms_region_at_least_trigger = { LEVEL = acclaimed } }
+		kehillah_ms_put_level_effect = { LEVEL = acclaimed }
+	}
+	else_if = {
+		limit = { kehillah_ms_region_at_least_trigger = { LEVEL = believed } }
+		kehillah_ms_put_level_effect = { LEVEL = believed }
+	}
+	else_if = {
+		limit = { kehillah_ms_region_at_least_trigger = { LEVEL = heard } }
+		kehillah_ms_put_level_effect = { LEVEL = heard }
+	}
+	else = { kehillah_ms_put_level_effect = { LEVEL = doubted } }
+}
+kehillah_ms_put_level_effect = {
+	var:kms_man ?= {
+		if = {
+			limit = {
+				is_alive = yes
+				NOT = { has_character_modifier = kehillah_ms_$LEVEL$_modifier }
+			}
+			kehillah_ms_clear_level_effect = yes
+			add_character_modifier = { modifier = kehillah_ms_$LEVEL$_modifier }
+			save_scope_value_as = { name = kms_new_level value = yes }
+			debug_log = "KEHILLAH_MESSIAH: legitimacy is now $LEVEL$"
+		}
+	}
+}
+# Scope: the man.
+kehillah_ms_clear_level_effect = {
+	kehillah_ms_drop_mark_effect = { MARK = kehillah_ms_doubted_modifier }
+	kehillah_ms_drop_mark_effect = { MARK = kehillah_ms_heard_modifier }
+	kehillah_ms_drop_mark_effect = { MARK = kehillah_ms_believed_modifier }
+	kehillah_ms_drop_mark_effect = { MARK = kehillah_ms_acclaimed_modifier }
+}
+kehillah_ms_drop_mark_effect = {
+	if = {
+		limit = { has_character_modifier = $MARK$ }
+		remove_character_modifier = $MARK$
+	}
+}
+
+# Scope: a region with a movement. AMOUNT, a script value, up or down.
+kehillah_ms_change_legitimacy_effect = {
+	kehillah_ms_start_legitimacy_effect = yes
+	if = {
+		limit = { has_variable = kms_legit }
+		change_variable = { name = kms_legit add = $AMOUNT$ }
+		clamp_variable = { name = kms_legit min = 0 max = 100 }
+		kehillah_ms_show_level_effect = yes
+	}
+}
+# Scope: any; scope:kms_region, kms_man. If the level has just changed, every player who
+# has to do with him hears it. Not after a trial or a deed: those have words of their own.
+kehillah_ms_tell_level_effect = {
+	if = {
+		limit = { exists = scope:kms_new_level }
+		every_player = {
+			limit = { kehillah_ms_hears_of_him_trigger = yes }
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_ms_level_t
+				desc = kehillah_ms_level_d
+				left_icon = scope:kms_man
+			}
+		}
+		clear_saved_scope = kms_new_level
+	}
+}
+
+# --- What counts for a man, and against him ------------------------------------
+# Scope: the man, before he says it; for a tooltip only, one line for each fact. Nothing
+# is searched for here: it is read as long as the tooltip is open.
+kehillah_ms_weigh_effect = {
+	if = {
+		limit = { kehillah_ms_start_value >= kehillah_ms_from_believed }
+		custom_tooltip = kehillah_ms_starts_believed
+	}
+	else_if = {
+		limit = { kehillah_ms_start_value >= kehillah_ms_from_heard }
+		custom_tooltip = kehillah_ms_starts_heard
+	}
+	else = { custom_tooltip = kehillah_ms_starts_doubted }
+	if = { limit = { has_trait = ben_david } custom_tooltip = kehillah_ms_for_david }
+	if = { limit = { learning >= kehillah_ms_exceptional_skill } custom_tooltip = kehillah_ms_for_learning }
+	if = { limit = { diplomacy >= kehillah_ms_exceptional_skill } custom_tooltip = kehillah_ms_for_diplomacy }
+	if = { limit = { martial >= kehillah_ms_exceptional_skill } custom_tooltip = kehillah_ms_for_martial }
+	if = { limit = { kehillah_is_ordained_rabbi_trigger = yes } custom_tooltip = kehillah_ms_for_ordained }
+	if = { limit = { has_variable = kehillah_ms_author } custom_tooltip = kehillah_ms_for_book }
+	if = { limit = { piety_level >= 3 } custom_tooltip = kehillah_ms_for_pious }
+	if = { limit = { prestige_level >= 3 } custom_tooltip = kehillah_ms_for_famous }
+	if = { limit = { has_trait = humble } custom_tooltip = kehillah_ms_for_humble }
+	if = { limit = { has_trait = just } custom_tooltip = kehillah_ms_for_just }
+	if = { limit = { has_trait = zealous } custom_tooltip = kehillah_ms_for_zealous }
+	if = { limit = { has_trait = temperate } custom_tooltip = kehillah_ms_for_temperate }
+	if = { limit = { num_sinful_traits >= 1 } custom_tooltip = kehillah_ms_against_sins }
+	if = { limit = { kehillah_ms_known_criminal_trigger = yes } custom_tooltip = kehillah_ms_against_crime }
+	if = { limit = { kehillah_ms_under_cherem_trigger = yes } custom_tooltip = kehillah_ms_against_cherem }
+	if = { limit = { kehillah_ms_once_left_trigger = yes } custom_tooltip = kehillah_ms_against_left }
+}
+# Scope: any, once a year. So that nothing has to look through the books later.
+kehillah_ms_mark_authors_effect = {
+	every_in_global_list = {
+		variable = kehillah_books
+		limit = { exists = var:kehillah_bk_author }
+		var:kehillah_bk_author = {
+			if = {
+				limit = {
+					is_alive = yes
+					NOT = { has_variable = kehillah_ms_author }
+				}
+				set_variable = { name = kehillah_ms_author value = yes }
+			}
+		}
+	}
+}
+
+# --- A preacher nobody has heard of ----------------------------------------------
+# Scope: a region at its highest Anticipation where no man could say it. He lives in one of
+# its communities, in its leader's court, and stays there when it is over. Saves him as
+# scope:kms_chosen.
+kehillah_ms_unknown_preacher_effect = {
+	clear_saved_scope = kms_preacher_leader
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+			holder = {
+				is_jewish_character_trigger = yes
+				is_kehillah_leader_trigger = yes
+			}
+		}
+		holder = { save_scope_as = kms_preacher_leader }
+	}
+	if = {
+		limit = { exists = scope:kms_preacher_leader }
+		kehillah_save_courtier_culture_effect = { LEADER = scope:kms_preacher_leader }
+		random_list = {
+			50 = { kehillah_ms_make_preacher_effect = { GIFT = learning OTHER = diplomacy THIRD = martial } }
+			35 = { kehillah_ms_make_preacher_effect = { GIFT = diplomacy OTHER = learning THIRD = martial } }
+			15 = { kehillah_ms_make_preacher_effect = { GIFT = martial OTHER = diplomacy THIRD = learning } }
+		}
+		debug_log = "KEHILLAH_MESSIAH: a preacher nobody had heard of"
+	}
+}
+kehillah_ms_make_preacher_effect = {
+	create_character = {
+		dynasty = none
+		age = { 24 45 }
+		gender_female_chance = 0
+		faith = scope:kms_preacher_leader.faith
+		rite = scope:kms_preacher_leader.rite
+		culture = scope:kehillah_courtier_culture
+		employer = scope:kms_preacher_leader
+		random_traits = no
+		trait = education_$GIFT$_3
+		trait = zealous
+		random_traits_list = {
+			count = 2
+			humble = {}
+			temperate = {}
+			ambitious = {}
+			brave = {}
+			stubborn = {}
+		}
+		$GIFT$ = { 17 21 }
+		$OTHER$ = { 6 11 }
+		$THIRD$ = { 3 8 }
+		stewardship = { 3 7 }
+		intrigue = { 3 8 }
+		save_scope_as = kms_chosen
+	}
+	scope:kms_chosen = { add_character_flag = kehillah_ms_preacher }
+}
+
+# --- Deeds, between the trials -----------------------------------------------------
+# Scope: a region, once a year while a movement runs; scope:kms_man, not at war. What he
+# could try now goes to him to choose from, or first to a player who stands by him.
+kehillah_ms_offer_deeds_effect = {
+	if = {
+		limit = {
+			scope:kms_man = {
+				is_imprisoned = no
+				is_incapable = no
+				is_adult = yes
+			}
+		}
+		kehillah_ms_find_deeds_effect = yes
+		clear_saved_scope = kms_helped
+		clear_saved_scope = kms_urger
+		clear_saved_scope = kms_general
+		if = {
+			limit = { scope:kms_man = { is_ai = yes } }
+			kehillah_ms_find_general_effect = yes
+			scope:kms_general ?= { save_scope_as = kms_urger }
+		}
+		if = {
+			limit = {
+				has_variable = kms_offers
+				var:kms_offers >= 1
+			}
+			if = {
+				limit = { exists = scope:kms_urger }
+				scope:kms_urger = { trigger_event = kehillah_ms_deed.0002 }
+			}
+			else = { scope:kms_man = { trigger_event = kehillah_ms_deed.0001 } }
+		}
+	}
+}
+# Scope: the region. Each needs somebody or something that is here.
+kehillah_ms_find_deeds_effect = {
+	kehillah_ms_forget_offers_effect = yes
+	set_variable = { name = kms_offers value = 0 }
+	clear_saved_scope = kms_rosh
+	clear_saved_scope = kms_sage
+	clear_saved_scope = kms_stricken
+	clear_saved_scope = kms_stricken_leader
+
+	# The head of a yeshiva of the region.
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+			holder = {
+				faith = scope:kms_man.faith
+				kehillah_has_rosh_yeshiva_trigger = yes
+			}
+		}
+		holder = {
+			if = {
+				limit = { employs_court_position = rosh_yeshiva_kehillah_position }
+				random_court_position_holder = {
+					type = rosh_yeshiva_kehillah_position
+					limit = { NOT = { this = scope:kms_man } }
+					save_scope_as = kms_rosh
+				}
+			}
+			else_if = {
+				limit = { NOT = { this = scope:kms_man } }
+				save_scope_as = kms_rosh
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:kms_rosh }
+		kehillah_ms_offer_effect = { DEED = prophecy }
+	}
+
+	# A head who may ban him may bless him; or else the most learned great rabbi here. A
+	# player is not made to refuse or to bless him by a roll.
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			holder = {
+				kehillah_ms_could_bless_trigger = yes
+				OR = {
+					rite = scope:kms_man.rite
+					faith.religious_head ?= this
+				}
+				kehillah_cherem_authority_trigger = yes
+			}
+		}
+		holder = { save_scope_as = kms_sage }
+	}
+	if = {
+		limit = { NOT = { exists = scope:kms_sage } }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+				holder = {
+					kehillah_ms_could_bless_trigger = yes
+					learning >= kehillah_cand_great_rabbi_learning_value
+				}
+			}
+			order_by = holder.learning
+			holder = { save_scope_as = kms_sage }
+		}
+	}
+	if = {
+		limit = { exists = scope:kms_sage }
+		kehillah_ms_offer_effect = { DEED = blessing }
+	}
+
+	# A community that has been struck.
+	if = {
+		limit = { scope:kms_man = { gold >= kehillah_ms_alms_least } }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+				kehillah_ms_struck_community_trigger = yes
+				holder = {
+					is_jewish_character_trigger = yes
+					NOT = { this = scope:kms_man }
+				}
+			}
+			save_scope_as = kms_stricken
+			holder = { save_scope_as = kms_stricken_leader }
+		}
+	}
+	if = {
+		limit = { exists = scope:kms_stricken }
+		kehillah_ms_offer_effect = { DEED = alms }
+	}
+
+	kehillah_ms_offer_effect = { DEED = fast }
+
+	# The lord he lives under, if he is ill disposed. A player's prison is the player's.
+	scope:kms_man = { kehillah_ms_save_lord_effect = yes }
+	if = {
+		limit = {
+			scope:kms_lord ?= {
+				is_alive = yes
+				is_ai = yes
+				opinion = {
+					target = scope:kms_man
+					value < 0
+				}
+			}
+		}
+		kehillah_ms_offer_effect = { DEED = lord }
+	}
+
+	# Three at the most.
+	while = {
+		count = 2
+		if = {
+			limit = { var:kms_offers > 3 }
+			random_list = {
+				10 = { trigger = { has_variable = kms_offer_prophecy } remove_variable = kms_offer_prophecy }
+				10 = { trigger = { has_variable = kms_offer_blessing } remove_variable = kms_offer_blessing }
+				10 = { trigger = { has_variable = kms_offer_alms } remove_variable = kms_offer_alms }
+				15 = { trigger = { has_variable = kms_offer_fast } remove_variable = kms_offer_fast }
+				10 = { trigger = { has_variable = kms_offer_lord } remove_variable = kms_offer_lord }
+			}
+			change_variable = { name = kms_offers subtract = 1 }
+		}
+	}
+}
+kehillah_ms_offer_effect = {
+	if = {
+		limit = { NOT = { has_variable = kms_did_$DEED$ } }
+		set_variable = { name = kms_offer_$DEED$ value = yes }
+		change_variable = { name = kms_offers add = 1 }
+	}
+}
+kehillah_ms_forget_offers_effect = {
+	kehillah_ms_forget_effect = { VAR = kms_offers }
+	kehillah_ms_forget_effect = { VAR = kms_offer_prophecy }
+	kehillah_ms_forget_effect = { VAR = kms_offer_blessing }
+	kehillah_ms_forget_effect = { VAR = kms_offer_alms }
+	kehillah_ms_forget_effect = { VAR = kms_offer_fast }
+	kehillah_ms_forget_effect = { VAR = kms_offer_lord }
+}
+kehillah_ms_forget_deeds_effect = {
+	kehillah_ms_forget_offers_effect = yes
+	kehillah_ms_forget_effect = { VAR = kms_did_prophecy }
+	kehillah_ms_forget_effect = { VAR = kms_did_blessing }
+	kehillah_ms_forget_effect = { VAR = kms_did_alms }
+	kehillah_ms_forget_effect = { VAR = kms_did_fast }
+	kehillah_ms_forget_effect = { VAR = kms_did_lord }
+}
+
+# Scope: the man, in kehillah_ms_deed.0020; scope:kms_went, well or badly.
+kehillah_ms_deed_is_done_effect = {
+	kehillah_ms_deed_counts_effect = { DEED = prophecy }
+	kehillah_ms_deed_counts_effect = { DEED = blessing }
+	kehillah_ms_deed_counts_effect = { DEED = fast }
+	kehillah_ms_deed_counts_effect = { DEED = lord }
+	# Giving cannot go badly.
+	if = {
+		limit = { scope:kms_deed = flag:alms }
+		scope:kms_region = {
+			set_variable = { name = kms_did_alms value = yes }
+			if = {
+				limit = { exists = scope:kms_helped }
+				kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_deed_alms_helped }
+			}
+			kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_deed_alms_gain }
+		}
+		kehillah_ms_tell_deed_effect = { DEED = alms WENT = well TOAST = good }
+	}
+	# Whoever spoke for him before it.
+	if = {
+		limit = {
+			scope:kms_went = flag:badly
+			scope:kms_helped ?= flag:voice
+			exists = scope:kms_urger
+		}
+		scope:kms_urger = { add_prestige = minor_prestige_loss }
+	}
+	clear_saved_scope = kms_new_level
+}
+kehillah_ms_deed_counts_effect = {
+	if = {
+		limit = { scope:kms_deed = flag:$DEED$ }
+		scope:kms_region = { set_variable = { name = kms_did_$DEED$ value = yes } }
+		if = {
+			limit = { scope:kms_went = flag:well }
+			scope:kms_region = { kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_deed_$DEED$_gain } }
+			kehillah_ms_tell_deed_effect = { DEED = $DEED$ WENT = well TOAST = good }
+		}
+		else = {
+			scope:kms_region = { kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_deed_$DEED$_loss } }
+			kehillah_ms_tell_deed_effect = { DEED = $DEED$ WENT = badly TOAST = bad }
+		}
+		debug_log = "KEHILLAH_MESSIAH: a deed is done, $DEED$"
+	}
+}
+kehillah_ms_tell_deed_effect = {
+	every_player = {
+		limit = { kehillah_ms_hears_of_him_trigger = yes }
+		send_interface_toast = {
+			type = event_toast_effect_$TOAST$
+			title = kehillah_ms_deed_$DEED$_$WENT$_t
+			desc = kehillah_ms_deed_$WENT$_d
+			left_icon = scope:kms_man
+		}
+	}
+}
