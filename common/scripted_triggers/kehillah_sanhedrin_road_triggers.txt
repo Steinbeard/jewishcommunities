@@ -162,3 +162,39 @@ kehillah_rd_seat_opens_trigger = {
 		}
 	}
 }
+
+# ---------------------------------------------------------------------
+# THE FOUNDING (events kehillah_sanhedrin_founding; the variables are at the
+# top of common/scripted_effects/kehillah_sanhedrin_founding_effects.txt).
+# ---------------------------------------------------------------------
+# Scope: the head of a rite; needs scope:kehillah_fd_founder and scope:actor,
+# both the founder. He declares for the court: he promised to, or what he has
+# heard has won him.
+kehillah_fd_declares_for_trigger = {
+	OR = {
+		kehillah_fd_promised_trigger = yes
+		AND = {
+			is_ai = yes
+			kehillah_rd_stand_value > 0
+		}
+	}
+}
+# Scope: the head of a rite; needs scope:kehillah_fd_founder.
+kehillah_fd_promised_trigger = {
+	save_temporary_scope_as = kehillah_fd_asked
+	scope:kehillah_fd_founder = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_fd_asked } }
+}
+# As above: which words fit him (kehillah_fd_stand_up_effect).
+kehillah_fd_promised_nothing_trigger = { NOT = { kehillah_fd_promised_trigger = yes } }
+kehillah_fd_is_friend_trigger = { has_relation_friend = scope:kehillah_fd_founder }
+kehillah_fd_is_rival_trigger = { has_relation_rival = scope:kehillah_fd_founder }
+kehillah_fd_is_no_rabbi_trigger = { NOT = { has_trait = kehillah_rabbi_trait } }
+kehillah_fd_is_more_learned_trigger = { learning > scope:kehillah_fd_founder.learning }
+# Any scope; needs scope:kehillah_sanhedrin_county, where the court would sit.
+# The founder holds COUNTY too, so it could sit there instead.
+kehillah_fd_holds_place_trigger = {
+	$COUNTY$ = {
+		holder ?= scope:kehillah_fd_founder
+		NOT = { this = scope:kehillah_sanhedrin_county }
+	}
+}

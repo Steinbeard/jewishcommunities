@@ -1,0 +1,255 @@
+﻿# =====================================================================
+# THE FOUNDING OF THE SANHEDRIN (Daniel, 2026-12-27), told as a chain of events
+# that kehillah_restore_sanhedrin_decision fires: events
+# kehillah_sanhedrin_founding. The court always sits at the end of it
+# (kehillah_sanhedrin_restore_effect).
+#
+# On the founder, until the court sits:
+#   kehillah_fd_sitting   the chain runs: the decision is not offered (timed)
+#   kehillah_fd_present   list: the heads of the other rites, and enough learned
+#                         rabbis besides that six can speak
+#   kehillah_fd_free      list: those of them who have not been given a part
+#   kehillah_fd_waiting   list: the heads who have still to declare
+#   kehillah_fd_stood     list: those who declared for the court
+#   kehillah_fd_for, kehillah_fd_against   how many
+#   kehillah_fd_college   flag: heads, word or learned; who sits first
+#   kehillah_fd_seat      the county he chose, if there was a choice
+#   kehillah_fd_said_*    what has been said once at the declarations (timed)
+# Scopes, all along the chain: actor and kehillah_fd_founder (the founder), and
+# those who speak: kehillah_fd_willing, _wary, _learned, _here, _away, _rites.
+# =====================================================================
+
+# In .0001's immediate. Scope: the founder.
+kehillah_fd_gather_effect = {
+	save_scope_as = actor
+	save_scope_as = kehillah_fd_founder
+	set_variable = { name = kehillah_fd_sitting value = yes years = 1 }
+	set_variable = { name = kehillah_fd_for value = 0 }
+	set_variable = { name = kehillah_fd_against value = 0 }
+	kehillah_fd_clear_lists_effect = yes
+	faith:rabbinic_faith = {
+		every_faith_rite = {
+			limit = {
+				kehillah_hc_has_head_trigger = yes
+				NOT = { scope:kehillah_hc_judge = scope:kehillah_fd_founder }
+			}
+			scope:kehillah_hc_judge = {
+				kehillah_fd_comes_effect = yes
+				# Another player who has promised nothing is not made to answer.
+				if = {
+					limit = {
+						OR = {
+							is_ai = yes
+							kehillah_fd_declares_for_trigger = yes
+						}
+					}
+					scope:kehillah_fd_founder = { add_to_variable_list = { name = kehillah_fd_waiting target = scope:kehillah_fd_comer } }
+				}
+			}
+		}
+	}
+	while = {
+		count = 6
+		if = {
+			limit = { NOT = { variable_list_size = { name = kehillah_fd_present value >= kehillah_fd_speakers } } }
+			ordered_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					holder ?= {
+						kehillah_rd_rabbi_trigger = yes
+						NOT = { this = scope:kehillah_fd_founder }
+						save_temporary_scope_as = kehillah_fd_maybe
+						scope:kehillah_fd_founder = { NOT = { is_target_in_variable_list = { name = kehillah_fd_present target = scope:kehillah_fd_maybe } } }
+					}
+				}
+				order_by = holder.learning
+				position = 0
+				check_range_bounds = no
+				holder = { kehillah_fd_comes_effect = yes }
+			}
+		}
+	}
+	# Each has one part, so that as many as can be are seen.
+	kehillah_fd_call_on_effect = { NAME = willing ORDER = kehillah_rd_stand_value }
+	kehillah_fd_call_on_effect = { NAME = wary ORDER = kehillah_fd_unwilling_value }
+	kehillah_fd_call_on_effect = { NAME = learned ORDER = learning }
+	kehillah_fd_call_on_effect = { NAME = rites ORDER = learning }
+	kehillah_fd_call_on_effect = { NAME = away ORDER = learning }
+	kehillah_fd_call_on_effect = { NAME = here ORDER = learning }
+	debug_log = "KEHILLAH_FOUNDING: the sages are gathered"
+	debug_log_scopes = yes
+}
+# Scope: whoever comes; needs scope:kehillah_fd_founder.
+kehillah_fd_comes_effect = {
+	save_scope_as = kehillah_fd_comer
+	scope:kehillah_fd_founder = {
+		add_to_variable_list = { name = kehillah_fd_present target = scope:kehillah_fd_comer }
+		add_to_variable_list = { name = kehillah_fd_free target = scope:kehillah_fd_comer }
+	}
+}
+# Scope: the founder. The first by ORDER who has no part yet.
+kehillah_fd_call_on_effect = {
+	clear_saved_scope = kehillah_fd_$NAME$
+	ordered_in_list = {
+		variable = kehillah_fd_free
+		order_by = $ORDER$
+		position = 0
+		check_range_bounds = no
+		save_scope_as = kehillah_fd_$NAME$
+	}
+	if = {
+		limit = { exists = scope:kehillah_fd_$NAME$ }
+		remove_list_variable = { name = kehillah_fd_free target = scope:kehillah_fd_$NAME$ }
+	}
+}
+kehillah_fd_clear_lists_effect = {
+	clear_variable_list = kehillah_fd_present
+	clear_variable_list = kehillah_fd_free
+	clear_variable_list = kehillah_fd_waiting
+	clear_variable_list = kehillah_fd_stood
+}
+
+# In an option. FOR is pleased with the answer, and AGAINST is not.
+kehillah_fd_answer_effect = {
+	if = {
+		limit = { exists = scope:kehillah_fd_$FOR$ }
+		scope:kehillah_fd_$FOR$ = { add_opinion = { target = scope:kehillah_fd_founder modifier = pleased_opinion opinion = 20 } }
+	}
+	if = {
+		limit = { exists = scope:kehillah_fd_$AGAINST$ }
+		scope:kehillah_fd_$AGAINST$ = { add_opinion = { target = scope:kehillah_fd_founder modifier = disappointed_opinion opinion = -15 } }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The heads of the rites stand up, one after another.
+# ---------------------------------------------------------------------
+# In an option, scope: the founder. The next of them, or the court.
+kehillah_fd_next_effect = {
+	if = {
+		limit = { any_in_list = { variable = kehillah_fd_waiting is_alive = yes } }
+		trigger_event = kehillah_sanhedrin_founding.0005
+	}
+	else = { trigger_event = kehillah_sanhedrin_founding.0006 }
+}
+# In .0005's immediate, scope: the founder. Who stands, what he declares
+# (scope:kehillah_fd_says), and in what words (scope:kehillah_fd_words).
+kehillah_fd_stand_up_effect = {
+	clear_saved_scope = kehillah_fd_speaker
+	clear_saved_scope = kehillah_fd_words
+	clear_saved_scope = kehillah_fd_says
+	ordered_in_list = {
+		variable = kehillah_fd_waiting
+		limit = { is_alive = yes }
+		order_by = kehillah_fd_order_value
+		position = 0
+		check_range_bounds = no
+		save_scope_as = kehillah_fd_speaker
+	}
+	remove_list_variable = { name = kehillah_fd_waiting target = scope:kehillah_fd_speaker }
+	if = {
+		limit = { scope:kehillah_fd_speaker = { kehillah_fd_declares_for_trigger = yes } }
+		save_scope_value_as = { name = kehillah_fd_says value = flag:for }
+		change_variable = { name = kehillah_fd_for add = 1 }
+		add_to_variable_list = { name = kehillah_fd_stood target = scope:kehillah_fd_speaker }
+		kehillah_fd_say_effect = { WORDS = friend IF = kehillah_fd_is_friend_trigger }
+		kehillah_fd_say_effect = { WORDS = lay IF = kehillah_fd_is_no_rabbi_trigger }
+		kehillah_fd_say_effect = { WORDS = elder IF = kehillah_fd_is_more_learned_trigger }
+		kehillah_fd_say_effect = { WORDS = won IF = kehillah_fd_promised_nothing_trigger }
+		kehillah_fd_say_effect = { WORDS = wife IF = always }
+		kehillah_fd_say_effect = { WORDS = teacher IF = always }
+		kehillah_fd_say_effect = { WORDS = letter IF = kehillah_fd_promised_trigger }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_fd_says value = flag:against }
+		change_variable = { name = kehillah_fd_against add = 1 }
+		kehillah_fd_say_effect = { WORDS = rival IF = kehillah_fd_is_rival_trigger }
+		kehillah_fd_say_effect = { WORDS = heaven IF = kehillah_rd_opposes_trigger }
+		kehillah_fd_say_effect = { WORDS = chain IF = always }
+		kehillah_fd_say_effect = { WORDS = custom IF = always }
+	}
+}
+# The first words that fit him and that nobody has used today. If none are left,
+# he says only yes or no.
+kehillah_fd_say_effect = {
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_fd_words }
+			NOT = { has_variable = kehillah_fd_said_$WORDS$ }
+			scope:kehillah_fd_speaker = { $IF$ = yes }
+		}
+		save_scope_value_as = { name = kehillah_fd_words value = flag:$WORDS$ }
+		set_variable = { name = kehillah_fd_said_$WORDS$ value = yes days = 30 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# The court is seated.
+# ---------------------------------------------------------------------
+# In .0006's immediate, scope: the founder.
+kehillah_fd_seat_the_court_effect = {
+	if = {
+		limit = { kehillah_holds_county_in_the_land_trigger = yes }
+		# Whoever is oldest of those who stood for it lays on hands.
+		clear_saved_scope = kehillah_fd_elder
+		ordered_in_list = {
+			variable = kehillah_fd_stood
+			limit = { is_alive = yes }
+			order_by = age
+			position = 0
+			check_range_bounds = no
+			save_scope_as = kehillah_fd_elder
+		}
+		kehillah_sanhedrin_restore_effect = yes
+		trigger_event = kehillah_sanhedrin_founding.0007
+	}
+	# He lost the county while they were speaking. What he paid is his again.
+	else = {
+		add_piety = kehillah_sanhedrin_piety_cost
+		add_prestige = kehillah_sanhedrin_prestige_cost
+		kehillah_fd_done_effect = yes
+		debug_log = "KEHILLAH_FOUNDING: no county in the Land any more"
+	}
+}
+# Scope: the founder. Whom the first College is called from, onto the temporary
+# list kehillah_rd_called (kehillah_rd_first_college_effect).
+kehillah_fd_call_college_effect = {
+	if = {
+		limit = { var:kehillah_fd_college ?= flag:heads }
+		every_in_list = {
+			variable = kehillah_fd_present
+			limit = {
+				kehillah_rd_heads_a_rite_trigger = yes
+				kehillah_sanhedrin_seat_fit_trigger = yes
+			}
+			add_to_temporary_list = kehillah_rd_called
+		}
+	}
+	else_if = {
+		limit = { var:kehillah_fd_college ?= flag:learned }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { holder ?= { kehillah_sanhedrin_seat_fit_trigger = yes } }
+			order_by = holder.learning
+			max = 7
+			check_range_bounds = no
+			holder = { add_to_temporary_list = kehillah_rd_called }
+		}
+	}
+	else = {
+		every_in_list = {
+			variable = kehillah_rd_assents
+			limit = { kehillah_sanhedrin_seat_fit_trigger = yes }
+			add_to_temporary_list = kehillah_rd_called
+		}
+	}
+}
+# Scope: the founder. It is over.
+kehillah_fd_done_effect = {
+	kehillah_fd_clear_lists_effect = yes
+	if = { limit = { has_variable = kehillah_fd_sitting } remove_variable = kehillah_fd_sitting }
+	if = { limit = { has_variable = kehillah_fd_for } remove_variable = kehillah_fd_for }
+	if = { limit = { has_variable = kehillah_fd_against } remove_variable = kehillah_fd_against }
+	if = { limit = { has_variable = kehillah_fd_college } remove_variable = kehillah_fd_college }
+	if = { limit = { has_variable = kehillah_fd_seat } remove_variable = kehillah_fd_seat }
+}
