@@ -17,6 +17,8 @@
 #   kehillah_dispute_lean, _lord_lean   the widget's two bars
 #   kehillah_dispute_alive              runs out if nobody takes a step
 #   kehillah_dispute_rest               ten years; the computer opens no other
+#   kehillah_dispute_before_lord        five years of danger after going to the
+#                                       lord; it outlasts the dispute
 # On both men kehillah_dispute_seat is the title. A man who failed has the
 # title in his list kehillah_dispute_barred for ten years.
 #
@@ -105,8 +107,15 @@ kehillah_dispute_load_effect = {
 			}
 		}
 		set_variable = { name = kehillah_dispute_lean value = kehillah_dispute_lean_bar_value }
+		# His bar is shown only when somebody has gone to him.
 		if = {
-			limit = { exists = scope:kds_lord }
+			limit = {
+				exists = scope:kds_lord
+				OR = {
+					has_variable = kehillah_dispute_appealed_c
+					has_variable = kehillah_dispute_appealed_h
+				}
+			}
 			set_variable = { name = kehillah_dispute_lord value = scope:kds_lord }
 			set_variable = { name = kehillah_dispute_lord_lean value = kehillah_dispute_lord_bar_value }
 		}
@@ -422,16 +431,80 @@ kehillah_dispute_act_effect = {
 }
 
 # --- To the lord ------------------------------------------------------
+# An escalation (Daniel, 27 December 2026). The community pays for it at once,
+# whoever wins: Stability, and five years of danger (the timed variable
+# kehillah_dispute_before_lord on the title, read by
+# kehillah_danger_dispute_value). Whoever the lord then seats or keeps owes
+# him a favor. The leaning turns against the man who went.
 # Scope: the man who goes. $SIDE$ = c or h.
 kehillah_dispute_appeal_effect = {
 	custom_tooltip = kehillah_dispute_appeal_tt
+	if = {
+		limit = { scope:kds_seat = { kehillah_dispute_lord_value > 0 } }
+		custom_tooltip = kehillah_dispute_lord_prefers_c_tt
+	}
+	else_if = {
+		limit = { scope:kds_seat = { kehillah_dispute_lord_value < 0 } }
+		custom_tooltip = kehillah_dispute_lord_prefers_h_tt
+	}
+	scope:kds_head = {
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_dispute_lord_stability }
+	}
+	custom_tooltip = kehillah_dispute_danger_tt
+	custom_tooltip = kehillah_dispute_lose_$SIDE$_tt
+	# Whichever of the two leads by his word.
+	custom_tooltip = kehillah_dispute_if_claimant_tt
+	show_as_tooltip = { scope:kds_claimant = { kehillah_dispute_owes_lord_effect = yes } }
+	custom_tooltip = kehillah_dispute_if_head_tt
+	show_as_tooltip = { scope:kds_head = { kehillah_dispute_owes_lord_effect = yes } }
 	hidden_effect = {
+		scope:kds_seat = {
+			set_variable = {
+				name = kehillah_dispute_before_lord
+				value = yes
+				years = kehillah_dispute_danger_years
+			}
+		}
 		save_scope_as = kds_asker
 		scope:kds_seat = {
 			set_variable = { name = kehillah_dispute_appealed_$SIDE$ value = yes }
 			set_variable = { name = kehillah_dispute_pending value = yes }
 		}
 		scope:kds_lord = { trigger_event = { id = kehillah_dispute.0040 days = 5 } }
+		# The other man hears of it the same day.
+		if = {
+			limit = { this = scope:kds_claimant }
+			scope:kds_head = { kehillah_dispute_hears_of_appeal_effect = yes }
+		}
+		else = { scope:kds_claimant = { kehillah_dispute_hears_of_appeal_effect = yes } }
+	}
+}
+
+# Scope: the man who did not go. Requires scope:kds_asker, scope:kds_lord.
+kehillah_dispute_hears_of_appeal_effect = {
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = msg_kehillah_news_office_bad
+			title = kehillah_dispute_went_to_lord_t
+			desc = kehillah_dispute_went_to_lord_d
+			left_icon = scope:kds_asker
+			right_icon = scope:kds_lord
+		}
+	}
+}
+
+# Scope: the man who leads by the lord's word. A weak hook (vanilla's favor).
+kehillah_dispute_owes_lord_effect = {
+	save_temporary_scope_as = kds_owes
+	if = {
+		limit = {
+			scope:kds_lord ?= {
+				is_alive = yes
+				can_add_hook = { target = scope:kds_owes type = favor_hook }
+			}
+		}
+		scope:kds_lord = { add_hook = { target = scope:kds_owes type = favor_hook } }
 	}
 }
 
@@ -581,14 +654,5 @@ kehillah_dispute_set_over_effect = {
 			limit = { this = scope:kds_claimant }
 			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_dispute_no_welcome }
 		}
-	}
-	if = {
-		limit = {
-			scope:kds_lord ?= {
-				is_alive = yes
-				can_add_hook = { target = scope:kds_seated type = favor_hook }
-			}
-		}
-		scope:kds_lord = { add_hook = { target = scope:kds_seated type = favor_hook } }
 	}
 }

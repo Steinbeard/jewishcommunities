@@ -408,7 +408,10 @@ kehillah_dispute.0010 = {
 	}
 	lower_right_portrait = {
 		character = scope:kds_lord
-		trigger = { exists = scope:kds_lord }
+		trigger = {
+			exists = scope:kds_lord
+			scope:kds_seat = { has_variable = kehillah_dispute_lord }
+		}
 	}
 	trigger = {
 		var:kehillah_dispute_seat ?= scope:kds_seat
@@ -575,7 +578,7 @@ kehillah_dispute.0010 = {
 		ai_chance = { base = 40 }
 	}
 
-	# To the lord, with a gift and without.
+	# To the lord, with a gift and without: an escalation.
 	option = {
 		name = kehillah_dispute.0010.e
 		trigger = {
@@ -583,18 +586,13 @@ kehillah_dispute.0010 = {
 			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_c } }
 		}
 		kehillah_dispute_appeal_effect = { SIDE = c }
+		# Most never go.
 		ai_chance = {
-			base = 5
+			base = 0
 			modifier = {
-				add = 25
-				scope:kds_seat = {
-					kehillah_dispute_lord_value > 0
-					kehillah_dispute_lean_value < 0
-				}
-			}
-			modifier = {
-				factor = 0
-				scope:kds_seat = { kehillah_dispute_lord_value < -10 }
+				add = 20
+				kehillah_dispute_ai_appeals_trigger = yes
+				scope:kds_seat = { kehillah_dispute_lean_value <= kehillah_dispute_losing_against }
 			}
 		}
 	}
@@ -613,25 +611,13 @@ kehillah_dispute.0010 = {
 			scope:kds_seat = { set_variable = { name = kehillah_dispute_gift_c value = yes } }
 		}
 		kehillah_dispute_appeal_effect = { SIDE = c }
+		# Most never go.
 		ai_chance = {
-			base = 5
+			base = 0
 			modifier = {
-				add = 25
-				scope:kds_seat = {
-					kehillah_dispute_lord_value > -20
-					kehillah_dispute_lean_value < 0
-				}
-			}
-			modifier = {
-				factor = 2
-				OR = {
-					has_trait = ambitious
-					has_trait = deceitful
-				}
-			}
-			modifier = {
-				factor = 0
-				scope:kds_seat = { kehillah_dispute_lord_value < -30 }
+				add = 20
+				kehillah_dispute_ai_appeals_trigger = yes
+				scope:kds_seat = { kehillah_dispute_lean_value <= kehillah_dispute_losing_against }
 			}
 		}
 	}
@@ -750,7 +736,10 @@ kehillah_dispute.0020 = {
 	}
 	lower_right_portrait = {
 		character = scope:kds_lord
-		trigger = { exists = scope:kds_lord }
+		trigger = {
+			exists = scope:kds_lord
+			scope:kds_seat = { has_variable = kehillah_dispute_lord }
+		}
 	}
 	trigger = {
 		var:kehillah_dispute_seat ?= scope:kds_seat
@@ -973,7 +962,7 @@ kehillah_dispute.0020 = {
 		}
 	}
 
-	# To the lord.
+	# To the lord: an escalation.
 	option = {
 		name = kehillah_dispute.0020.f
 		trigger = {
@@ -981,18 +970,13 @@ kehillah_dispute.0020 = {
 			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_h } }
 		}
 		kehillah_dispute_appeal_effect = { SIDE = h }
+		# Most never go.
 		ai_chance = {
-			base = 3
+			base = 0
 			modifier = {
-				add = 30
-				scope:kds_seat = {
-					kehillah_dispute_lord_value < 0
-					kehillah_dispute_lean_value > 0
-				}
-			}
-			modifier = {
-				factor = 0
-				scope:kds_seat = { kehillah_dispute_lord_value > 10 }
+				add = 20
+				kehillah_dispute_ai_appeals_trigger = yes
+				scope:kds_seat = { kehillah_dispute_lean_value >= kehillah_dispute_losing }
 			}
 		}
 	}
@@ -1011,18 +995,13 @@ kehillah_dispute.0020 = {
 			scope:kds_seat = { set_variable = { name = kehillah_dispute_gift_h value = yes } }
 		}
 		kehillah_dispute_appeal_effect = { SIDE = h }
+		# Most never go.
 		ai_chance = {
-			base = 3
+			base = 0
 			modifier = {
-				add = 30
-				scope:kds_seat = {
-					kehillah_dispute_lord_value < 20
-					kehillah_dispute_lean_value > 0
-				}
-			}
-			modifier = {
-				factor = 0
-				scope:kds_seat = { kehillah_dispute_lord_value > 30 }
+				add = 20
+				kehillah_dispute_ai_appeals_trigger = yes
+				scope:kds_seat = { kehillah_dispute_lean_value >= kehillah_dispute_losing }
 			}
 		}
 	}
@@ -1433,6 +1412,7 @@ kehillah_dispute.0040 = {
 			limit = { scope:kds_seat = { kehillah_dispute_lean_value < 0 } }
 			custom_tooltip = kehillah_dispute_rules_unwanted_claimant_tt
 		}
+		show_as_tooltip = { scope:kds_claimant = { kehillah_dispute_owes_lord_effect = yes } }
 		hidden_effect = {
 			scope:kds_seat = { set_variable = { name = kehillah_dispute_ruling value = flag:claimant } }
 		}
@@ -1454,6 +1434,7 @@ kehillah_dispute.0040 = {
 			limit = { scope:kds_seat = { kehillah_dispute_lean_value > 0 } }
 			custom_tooltip = kehillah_dispute_rules_unwanted_head_tt
 		}
+		show_as_tooltip = { scope:kds_head = { kehillah_dispute_owes_lord_effect = yes } }
 		hidden_effect = {
 			scope:kds_seat = { set_variable = { name = kehillah_dispute_ruling value = flag:head } }
 		}
@@ -1607,6 +1588,21 @@ kehillah_dispute.0070 = {
 			}
 			desc = kehillah_dispute.0070.desc_community
 		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				scope:kds_asker ?= root
+			}
+			desc = kehillah_dispute_asked_me
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				exists = scope:kds_asker
+				NOT = { scope:kds_asker = root }
+			}
+			desc = kehillah_dispute_asked_other
+		}
 	}
 	theme = stewardship
 	override_background = { reference = kehillah_gathering_background }
@@ -1624,6 +1620,10 @@ kehillah_dispute.0070 = {
 	}
 	trigger = { has_title = scope:kds_seat }
 	immediate = {
+		if = {
+			limit = { scope:kds_by = flag:lord }
+			kehillah_dispute_owes_lord_effect = yes
+		}
 		if = {
 			limit = { exists = scope:kds_unwanted }
 			kehillah_dispute_set_over_effect = yes
@@ -1660,6 +1660,21 @@ kehillah_dispute.0071 = {
 		triggered_desc = {
 			trigger = { has_government = landless_adventurer_government }
 			desc = kehillah_dispute.0071.desc_road
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				scope:kds_asker ?= root
+			}
+			desc = kehillah_dispute_asked_me
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				exists = scope:kds_asker
+				NOT = { scope:kds_asker = root }
+			}
+			desc = kehillah_dispute_asked_other
 		}
 	}
 	theme = stewardship
@@ -1698,6 +1713,21 @@ kehillah_dispute.0072 = {
 				desc = kehillah_dispute.0072.desc_lord
 			}
 			desc = kehillah_dispute.0072.desc_community
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				scope:kds_asker ?= root
+			}
+			desc = kehillah_dispute_asked_me
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				exists = scope:kds_asker
+				NOT = { scope:kds_asker = root }
+			}
+			desc = kehillah_dispute_asked_other
 		}
 	}
 	theme = stewardship
@@ -1744,6 +1774,21 @@ kehillah_dispute.0073 = {
 			}
 			desc = kehillah_dispute.0073.desc_community
 		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				scope:kds_asker ?= root
+			}
+			desc = kehillah_dispute_asked_me
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kds_by = flag:lord
+				exists = scope:kds_asker
+				NOT = { scope:kds_asker = root }
+			}
+			desc = kehillah_dispute_asked_other
+		}
 	}
 	theme = stewardship
 	override_background = { reference = kehillah_gathering_background }
@@ -1757,6 +1802,10 @@ kehillah_dispute.0073 = {
 	}
 	trigger = { has_title = scope:kds_seat }
 	immediate = {
+		if = {
+			limit = { scope:kds_by = flag:lord }
+			kehillah_dispute_owes_lord_effect = yes
+		}
 		if = {
 			limit = { exists = scope:kds_unwanted }
 			kehillah_dispute_set_over_effect = yes
