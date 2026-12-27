@@ -95,7 +95,10 @@ kehillah_expulsion.0001 = {
    if = { limit = { primary_title = { has_variable = kehillah_crisis_intro_pending } } save_scope_value_as = { name = kehillah_crisis_intro_epoch value = primary_title.var:kehillah_crisis_intro_epoch } }
   }
 		save_scope_as = kehillah_exp_leader
-		primary_title = { save_scope_as = kehillah_exp_title }
+		primary_title = {
+			save_scope_as = kehillah_exp_title
+			set_variable = { name = kehillah_appeal_asked value = root }
+		}
 		primary_title.var:kehillah_expulsion_host ?= { save_scope_as = kehillah_exp_host }
 		# Display copy for the ransom option's tooltip.
 		save_scope_value_as = { name = kehillah_exp_ransom_offer value = kehillah_expulsion_ransom_value }
@@ -834,6 +837,18 @@ kehillah_expulsion.0030 = {
 					NOT = { has_variable = kehillah_appeal_choice }
 					holder = { is_ai = no }
 				}
+			}
+			# A leader who died with the edict unanswered: his heir is asked,
+			# or the ruler would wait for an answer that cannot come.
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					kehillah_appeal_gathered_trigger = { RULER = root }
+					NOT = { has_variable = kehillah_appeal_choice }
+					NOT = { var:kehillah_appeal_asked ?= holder }
+					holder = { is_ai = no }
+				}
+				holder = { trigger_event = kehillah_expulsion.0001 }
 			}
 			add_character_flag = { flag = kehillah_appeal_called days = 60 }
 			trigger_event = { id = kehillah_expulsion.0030 days = 10 }
