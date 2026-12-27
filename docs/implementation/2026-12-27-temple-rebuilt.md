@@ -10,17 +10,31 @@ Finishing the Temple in Jerusalem used to pass without a word. Now it starts a c
 
 `events/kehillah_temple_rebuilt_events.txt`; the effects, variables and scopes are listed at the top of `common/scripted_effects/kehillah_temple_rebuilt_effects.txt`.
 
-| Event | What happens | What it changes |
-|---|---|---|
-| .0001 | It is finished. The builder names the most learned Kohen, the most pious, or himself | The man is sent for and seated, through the existing restoring. If the first service is long past, a message says so |
-| .0003 | Shall the offerings begin again? | Yes: Temple Service is permitted, sacrifice is possible, and 500 prestige, as the old decision gave. No leaves the question open |
-| .0004 | The first service: lead the procession, or stand in the crowd | Piety, or popular opinion in Jerusalem and the opinion of one's own faith |
-| .0005 | 40 to 70 days later, to the leader of every community and every landed Jewish ruler | Go, send a gift, or stay. Staying costs nothing |
+| Event | When | What happens | What it changes |
+|---|---|---|---|
+| .0001 | the day the building is finished | The builder names the most learned Kohen, the most pious, or himself | The man is called |
+| .0002 | about 3 weeks later for himself or a man of his court, 6 for one from his realm, 10 for one from a country in reach, 14 for one from farther off | He has come and puts on the garments | He is seated, through the existing restoring |
+| .0003 | two or three weeks later | Shall the offerings begin again? | Yes: 500 prestige, and at the first service Temple Service is permitted and sacrifice is possible. No leaves the question open |
+| .0004 | the next of Passover, Shavuot and Sukkot, at least two weeks on | The first service: lead the procession, or stand in the crowd | Piety, or popular opinion in Jerusalem and the opinion of one's own faith |
+| .0005 | the festival after that, and the month following | To the leader of every community and every landed Jewish ruler | Go, send a gift, or stay. Staying costs nothing |
 
-- **What is skipped.** With a High Priest of his faith already sitting: .0001. With the service already restored: .0003. With no Kohen anywhere: everything up to the letter, which then says that there is no High Priest.
+## The waits
+
+Daniel, 27 December 2026: everything came on one day. The chain now takes about a year.
+
+- **The festivals** are counted from the month: Passover about 5 April, Shavuot about 25 May, Sukkot about 1 October, two weeks to either side. The holiday events themselves only know the season, so they can't be asked.
+- **What the player sees between the steps.** After each step a message says what comes next and when. Jerusalem has the county modifier *The Temple Is Being Made Ready*, which does nothing else, until the first service. The decision is not shown meanwhile.
+- **The state is on `title:c_jerusalem`** (`kehillah_tr_step`, `kehillah_tr_wait` and the rest, listed at the top of the effects file). A hidden event, `.0060`, looks every week whether the wait is over, so a step may come up to a week late. It is put on whoever holds Jerusalem, and once a year it is made sure that it runs.
+- **The holder dies.** His heir, if a Jew, goes on from the same step the next day and gets the message again. A question that was open is put to him within a week.
+- **The Kohen dies on the road**, or rules something by the time he should come: on the day he was expected, the choice is offered again, and says why.
+- **The High Priest dies before the first service, and no Kohen follows:** the next step turns back to the choice.
+- **Jerusalem is lost,** or its holder leaves the faith: the chain stops, he is told, and the modifier ends. Whoever holds the Temple again finds the next step in the decision, which can also prepare the first service. The answer about the offerings is kept until then. The pilgrims, if only they were left, come by themselves once a Jew holds it.
+- **A story cycle was considered** and not used. It belongs to one character and would have to be handed on at every death, and the player does not see it.
+
+- **What is skipped.** With a High Priest of his faith already sitting: .0001 and .0002. With the service already restored too: .0003, and a message says that the Temple is finished. With no Kohen anywhere: everything up to the letters, which then say that there is no High Priest. A High Priest named after the first service: .0002, and no more.
 - **Who is found.** The court, then the realm, then everywhere, until there are two: grown, free men of the builder's faith who rule nothing. Never a lord's heir, the builder's own included: the High Priest is on the church's government, which inherits no land, and a player could not go on as him. Piety is read from zeal and virtues, because courtiers gather none.
 - **Two sides on the offerings.** A rite that holds Messianic Hope, Temple Service or Sacred Homeland wants them. Any other that holds Sacred Liturgy or Scholarly Study wants prayer. Its leaders are pleased (+20) or disappointed (-15). Nobody else minds.
-- **Jerusalem** gains *Pilgrims at the Temple* when the letters go out. It ends when the Temple is gone or no Jew holds the county, and comes back if one does again.
+- **Jerusalem** gains *Pilgrims at the Temple* when the pilgrims come. It ends when the Temple is gone or no Jew holds the county, and comes back if one does again.
 - **The journey** is made on the map by a player, there and back. A computer leader pays for it instead. A player who closes the planner gets the letter again.
 - **No chain** if the holder is not a Jew, or is a Samaritan, whose place is Gerizim.
 
@@ -35,6 +49,7 @@ Daniel, 27 December 2026: the chain replaces the two old decisions. *Restore Jer
 | **The Temple** | the Jewish holder of Jerusalem has the Dome of the Rock there and nobody is building the Temple | takes the building's price, 1000 gold and 1000 piety, and starts the same construction as the holding view |
 | **A High Priest** | the Temple stands and his faith has no High Priest | .0001 again. Free; a year between searches (`kehillah_tr_searched`) |
 | **The offerings** | a High Priest sits and the service is not restored | .0003 again. Free |
+| **The first service** | a High Priest sits, the offerings are settled, and the chain stopped before the first service | .0004 at the next festival. Free |
 
 It is not shown while the Temple is being built, while the chain runs, or when nothing is lacking.
 
@@ -101,14 +116,16 @@ The law that only a Kohen inherits is unchanged.
 
 Console, in a test save, as a Jew: `event kehillah_temple_rebuilt_debug.1` (with a Kohen), `.2` (without), `.3` (report), `.4` (the letter), `.5` before `.1` (a king holding Nablus), `.6` (ends the office), `.7` (Jerusalem and the price of the Temple), `.8` (the building is finished now).
 
+Before anything else, `.10` makes every wait one day, and `.10` again turns that off. `.11` ends only the wait that is running now. `.13` to `.16` go straight to the seating, the offerings, the first service and the letters. `.12` kills the man on the road: then `.11`, and the choice is offered again. `.3` reports the step. Let the chain run once at its own pace, and once with the holder killed between two steps.
+
 1. **`.7`, then Rebuild the Temple.** That script can start this *upgrade*, and that the holding view shows it, is read and not seen. The base game uses the effect for upgrades of common buildings (a merchant who sponsors one), but keeps holy buildings out of that by choice.
 2. **`.8`, or the end of the work.** The chain should begin the next day. Only the real end of the work proves that the game calls the building's `on_complete` here: `.8` begins the chain by itself.
 3. **`.1` as a count or duke who is no Kohen.** The High Priest: his garments, his government, where he lives, and that he is there a year later. Kill him (`event kehillah_kohen_gadol_debug.0006`): a Kohen follows. The same under a Nasi.
 4. As a Kohen: naming himself, and that he keeps his government.
-5. .0003: one line for each side, and a quiet `error.log` while it is open. Choose prayer, then the decision *The Temple in Jerusalem*.
-6. `.2`, then the decision *The Temple in Jerusalem*: the first service follows.
+5. .0003: one line for each side, and a quiet `error.log` while it is open. Choose prayer, and after the first service the decision *The Temple in Jerusalem*.
+6. `.2`, then the decision *The Temple in Jerusalem*: the whole chain follows from the choice.
 7. `.4`: go, and the event at Jerusalem; then the way home. Close the planner once.
 8. Give Jerusalem to a Muslim: the modifier is gone the next day. Do it once during the building work too.
-9. `.1`, then `.9` (Jerusalem goes to a ruler who is no Jew): the next day the High Priest's title and the message. `.7` takes it back, and he has his Temple again. `.9` once more, then `kehillah_kohen_gadol_debug.0006`: no heir, no office, and the faith has no head.
+9. `.1`, seat a High Priest, then `.9` before the first service: the chain stops with a message, and after `.7` the decision goes on from there. The rest of this step: `.9` (Jerusalem goes to a ruler who is no Jew): the next day the High Priest's title and the message. `.7` takes it back, and he has his Temple again. `.9` once more, then `kehillah_kohen_gadol_debug.0006`: no heir, no office, and the faith has no head.
 10. The same as a Karaite: the High Priest heads the faith, and after his death it is as before.
 11. A High Priest first, then `kehillah_synod_debug.8`: the Nasi heads the faith, one head only. End the Sanhedrin: the High Priest heads it a day later, and both men keep the right government.

@@ -3,18 +3,20 @@
 # common/scripted_effects/kehillah_temple_rebuilt_effects.txt.
 #   .0000  hidden: the building that was finished is the Temple
 #   .0001  it is finished: who will be High Priest
+#   .0002  he has come, and takes the office
 #   .0003  whether the offerings resume
 #   .0004  the first service; .0014 the same day, for a High Priest who is
 #          another player
-#   .0005  some weeks later, to Jewish leaders everywhere
-#   .0010, .0011, .0012  hidden: the work of the options
+#   .0005  the festival after it, to Jewish leaders everywhere
+#   .0010 to .0013  hidden: the work of the options
 #   .0020 to .0022       a pilgrim sets out, arrives, or stays after all
 #   .0030  hidden: Jerusalem has changed hands
 #   .0040, .0041  hidden: the decision to rebuild it; a message says whether the
 #          work began
-#   .0050, .0051  hidden: a decision puts .0001 or .0003 again
-# A High Priest who sits already: from .0003, or .0004 if the service was
-# restored too. No Kohen anywhere: from .0001 to .0005.
+#   .0050 to .0052  hidden: a decision takes the chain up again
+#   .0060  hidden, weekly while it runs: is a step due? .0061 takes it, .0062
+#          sends the letters
+# The waits, and what the chain keeps in mind: the effects file.
 # =====================================================================
 namespace = kehillah_temple_rebuilt
 
@@ -40,13 +42,20 @@ kehillah_temple_rebuilt.0001 = {
 				}
 				desc = kehillah_temple_rebuilt.0001.t.nobody
 			}
-			triggered_desc = { trigger = { exists = scope:kehillah_tr_reopened } desc = kehillah_temple_rebuilt.0001.t.again }
+			triggered_desc = {
+				trigger = { title:c_jerusalem = { NOT = { has_variable = kehillah_tr_opening } } }
+				desc = kehillah_temple_rebuilt.0001.t.again
+			}
 			desc = kehillah_temple_rebuilt.0001.t
 		}
 	}
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { exists = scope:kehillah_tr_reopened } desc = kehillah_temple_rebuilt.0001.desc.again }
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_failed } desc = kehillah_temple_rebuilt.0001.desc.failed }
+			triggered_desc = {
+				trigger = { title:c_jerusalem = { NOT = { has_variable = kehillah_tr_opening } } }
+				desc = kehillah_temple_rebuilt.0001.desc.again
+			}
 			desc = kehillah_temple_rebuilt.0001.desc
 		}
 		first_valid = {
@@ -101,7 +110,7 @@ kehillah_temple_rebuilt.0001 = {
 		custom_tooltip = kehillah_tr_own_lord_tt
 		custom_tooltip = kehillah_tr_seating_tt
 		scope:kehillah_tr_learned = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
-		hidden_effect = { set_variable = { name = kehillah_tr_chosen value = scope:kehillah_tr_learned } }
+		hidden_effect = { title:c_jerusalem = { set_variable = { name = kehillah_tr_chosen value = scope:kehillah_tr_learned } } }
 		trigger_event = kehillah_temple_rebuilt.0010
 		ai_chance = { base = 50 }
 	}
@@ -112,7 +121,7 @@ kehillah_temple_rebuilt.0001 = {
 		custom_tooltip = kehillah_tr_own_lord_tt
 		custom_tooltip = kehillah_tr_seating_tt
 		scope:kehillah_tr_pious = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
-		hidden_effect = { set_variable = { name = kehillah_tr_chosen value = scope:kehillah_tr_pious } }
+		hidden_effect = { title:c_jerusalem = { set_variable = { name = kehillah_tr_chosen value = scope:kehillah_tr_pious } } }
 		trigger_event = kehillah_temple_rebuilt.0010
 		ai_chance = { base = 50 }
 	}
@@ -121,7 +130,7 @@ kehillah_temple_rebuilt.0001 = {
 		trigger = { kehillah_tr_may_serve_trigger = yes }
 		custom_tooltip = kehillah_tr_self_seated_tt
 		custom_tooltip = kehillah_tr_seating_tt
-		hidden_effect = { set_variable = { name = kehillah_tr_chosen value = root } }
+		hidden_effect = { title:c_jerusalem = { set_variable = { name = kehillah_tr_chosen value = root } } }
 		trigger_event = kehillah_temple_rebuilt.0010
 		ai_chance = { base = 100 }
 	}
@@ -132,35 +141,89 @@ kehillah_temple_rebuilt.0001 = {
 			kehillah_tr_may_serve_trigger = no
 		}
 		custom_tooltip = kehillah_tr_no_kohen_tt
-		trigger_event = kehillah_temple_rebuilt.0012
+		trigger_event = kehillah_temple_rebuilt.0010
 	}
 }
 
+# He has said who. If he lost Jerusalem with the letter open, it is no longer his to say.
 kehillah_temple_rebuilt.0010 = {
 	type = character_event
 	hidden = yes
-	trigger = { has_variable = kehillah_tr_chosen }
 	immediate = {
-		kehillah_tr_opening_told_effect = yes
+		kehillah_tr_answered_effect = yes
 		if = {
-			# Jerusalem changed hands meanwhile, and another of his faith named one.
-			limit = { kehillah_tr_high_priest_sits_trigger = yes }
-			faith.var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
-			kehillah_tr_next_effect = yes
+			limit = {
+				kehillah_tr_holds_the_house_trigger = yes
+				kehillah_tr_step_is_trigger = { STEP = choose }
+			}
+			if = {
+				limit = { title:c_jerusalem = { has_variable = kehillah_tr_chosen } }
+				kehillah_tr_send_for_effect = yes
+			}
+			# No Kohen anywhere. The pilgrims come all the same.
+			else = {
+				kehillah_tr_end_step_effect = yes
+				kehillah_tr_wait_for_pilgrims_effect = yes
+				kehillah_tr_tell_pilgrims_effect = yes
+			}
 		}
-		else_if = {
-			limit = { kehillah_tr_chosen_is_free_trigger = yes }
-			kehillah_tr_invest_effect = yes
-		}
-		else = { kehillah_tr_cannot_come_effect = yes }
 	}
+}
+
+kehillah_temple_rebuilt.0002 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_temple_rebuilt.0002.t.myself }
+			desc = kehillah_tr_seated_t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_temple_rebuilt.0002.desc.myself }
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_was_here } desc = kehillah_temple_rebuilt.0002.desc.here }
+			desc = kehillah_temple_rebuilt.0002.desc.away
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_tr_seated_myself_d }
+			desc = kehillah_tr_seated_d
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_tr_priest = root } }
+		character = scope:kehillah_tr_priest
+		animation = personality_honorable
+	}
+
+	option = {
+		name = {
+			trigger = { NOT = { scope:kehillah_tr_priest = root } }
+			text = kehillah_temple_rebuilt.0002.a
+		}
+		name = {
+			trigger = { scope:kehillah_tr_priest = root }
+			text = kehillah_temple_rebuilt.0002.a.myself
+		}
+		trigger_event = kehillah_temple_rebuilt.0013
+	}
+}
+kehillah_temple_rebuilt.0013 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_tr_tell_next_effect = yes }
 }
 
 kehillah_temple_rebuilt.0003 = {
 	type = character_event
 	title = kehillah_temple_rebuilt.0003.t
 	desc = {
-		triggered_desc = { trigger = { has_variable = kehillah_tr_opening } desc = kehillah_temple_rebuilt.opening }
+		first_valid = {
+			triggered_desc = { trigger = { title:c_jerusalem = { has_variable = kehillah_tr_opening } } desc = kehillah_temple_rebuilt.opening }
+			triggered_desc = { trigger = { NOT = { has_global_variable = kehillah_temple_first_service } } desc = kehillah_temple_rebuilt.0003.desc.waited }
+		}
 		first_valid = {
 			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_temple_rebuilt.0003.desc.myself }
 			desc = kehillah_temple_rebuilt.0003.desc
@@ -182,11 +245,15 @@ kehillah_temple_rebuilt.0003 = {
 
 	option = {
 		name = kehillah_temple_rebuilt.0003.a
-		custom_tooltip = kehillah_tr_offerings_tt
+		if = {
+			limit = { has_global_variable = kehillah_temple_first_service }
+			custom_tooltip = kehillah_tr_offerings_tt
+		}
+		else = { custom_tooltip = kehillah_tr_offerings_later_tt }
 		custom_tooltip = kehillah_restored_service_tt
 		add_prestige = 500
 		kehillah_tr_leaders_answer_effect = { PLEASED = glad DISPLEASED = uneasy }
-		hidden_effect = { set_variable = { name = kehillah_tr_offerings value = yes } }
+		hidden_effect = { title:c_jerusalem = { set_variable = { name = kehillah_tr_answer value = flag:offerings } } }
 		trigger_event = kehillah_temple_rebuilt.0011
 		ai_chance = {
 			base = 50
@@ -209,6 +276,7 @@ kehillah_temple_rebuilt.0003 = {
 			limit = { NOT = { has_global_variable = kehillah_temple_first_service } }
 			kehillah_tr_leaders_answer_effect = { PLEASED = uneasy DISPLEASED = glad }
 		}
+		hidden_effect = { title:c_jerusalem = { set_variable = { name = kehillah_tr_answer value = flag:prayer } } }
 		trigger_event = kehillah_temple_rebuilt.0011
 		ai_chance = {
 			base = 25
@@ -220,20 +288,39 @@ kehillah_temple_rebuilt.0003 = {
 	}
 }
 
+# He has answered. The fire is lit at the first service, or now if that is past.
 kehillah_temple_rebuilt.0011 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		kehillah_tr_opening_told_effect = yes
+		kehillah_tr_answered_effect = yes
+		kehillah_tr_clear_effect = yes
 		if = {
-			limit = { has_variable = kehillah_tr_offerings }
-			kehillah_restore_temple_service_effect = yes
+			limit = {
+				kehillah_tr_holds_the_house_trigger = yes
+				kehillah_tr_step_is_trigger = { STEP = offerings }
+			}
+			if = {
+				limit = { has_global_variable = kehillah_temple_first_service }
+				if = {
+					limit = { title:c_jerusalem = { var:kehillah_tr_answer ?= flag:offerings } }
+					kehillah_restore_temple_service_effect = yes
+				}
+				kehillah_tr_end_step_effect = yes
+			}
+			else = {
+				kehillah_tr_wait_for_service_effect = yes
+				kehillah_tr_tell_next_effect = yes
+			}
 		}
+		# Kept only for the first service.
 		if = {
-			limit = { has_global_variable = kehillah_temple_first_service }
-			trigger_event = kehillah_temple_rebuilt.0012
+			limit = {
+				has_global_variable = kehillah_temple_first_service
+				title:c_jerusalem = { has_variable = kehillah_tr_answer }
+			}
+			title:c_jerusalem = { remove_variable = kehillah_tr_answer }
 		}
-		else = { trigger_event = kehillah_temple_rebuilt.0004 }
 	}
 }
 
@@ -241,7 +328,11 @@ kehillah_temple_rebuilt.0004 = {
 	type = character_event
 	title = kehillah_temple_rebuilt.0004.t
 	desc = {
-		triggered_desc = { trigger = { has_variable = kehillah_tr_opening } desc = kehillah_temple_rebuilt.opening }
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_on_passover } desc = kehillah_temple_rebuilt.0004.desc.passover }
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_on_shavuot } desc = kehillah_temple_rebuilt.0004.desc.shavuot }
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_on_sukkot } desc = kehillah_temple_rebuilt.0004.desc.sukkot }
+		}
 		desc = kehillah_temple_rebuilt.0004.desc
 		desc = kehillah_temple_rebuilt.0004.desc.garments
 		first_valid = {
@@ -260,10 +351,6 @@ kehillah_temple_rebuilt.0004 = {
 			desc = kehillah_temple_rebuilt.0004.desc.prayer
 		}
 		desc = kehillah_temple_rebuilt.0004.desc.where
-	}
-	immediate = {
-		set_global_variable = { name = kehillah_temple_first_service value = yes }
-		save_scope_value_as = { name = kehillah_tr_served value = yes }
 	}
 	theme = faith
 	override_background = { reference = kehillah_temple_court_background }
@@ -302,19 +389,15 @@ kehillah_temple_rebuilt.0012 = {
 	immediate = {
 		if = {
 			limit = {
-				exists = scope:kehillah_tr_served
 				scope:kehillah_tr_priest ?= {
+					is_alive = yes
 					is_ai = no
 					NOT = { this = root }
 				}
 			}
 			scope:kehillah_tr_priest = { trigger_event = kehillah_temple_rebuilt.0014 }
 		}
-		if = {
-			limit = { NOT = { has_global_variable = kehillah_temple_pilgrims } }
-			kehillah_tr_send_news_effect = yes
-		}
-		kehillah_tr_clear_effect = yes
+		kehillah_tr_tell_pilgrims_effect = yes
 	}
 }
 
@@ -525,7 +608,10 @@ kehillah_temple_rebuilt.0022 = {
 kehillah_temple_rebuilt.0030 = {
 	type = character_event
 	hidden = yes
-	immediate = { kehillah_tr_county_effect = yes }
+	immediate = {
+		kehillah_tr_county_effect = yes
+		kehillah_tr_change_hands_effect = yes
+	}
 }
 
 # ---------------------------------------------------------------------
@@ -584,25 +670,61 @@ kehillah_temple_rebuilt.0041 = {
 kehillah_temple_rebuilt.0050 = {
 	type = character_event
 	hidden = yes
-	trigger = {
-		kehillah_tr_holds_the_house_trigger = yes
-		kehillah_tr_high_priest_sits_trigger = no
-	}
+	trigger = { kehillah_tr_lacks_priest_trigger = yes }
 	immediate = {
-		kehillah_tr_reopen_effect = yes
-		kehillah_tr_find_kohanim_effect = yes
-		trigger_event = kehillah_temple_rebuilt.0001
+		set_global_variable = { name = kehillah_temple_rebuilt value = yes }
+		kehillah_tr_set_step_effect = { STEP = choose }
+		kehillah_tr_beat_start_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0061
 	}
 }
 kehillah_temple_rebuilt.0051 = {
 	type = character_event
 	hidden = yes
+	trigger = { kehillah_tr_lacks_offerings_trigger = yes }
+	immediate = {
+		set_global_variable = { name = kehillah_temple_rebuilt value = yes }
+		kehillah_tr_set_step_effect = { STEP = offerings }
+		kehillah_tr_beat_start_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0061
+	}
+}
+kehillah_temple_rebuilt.0052 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_tr_lacks_service_trigger = yes }
+	immediate = {
+		set_global_variable = { name = kehillah_temple_rebuilt value = yes }
+		kehillah_tr_wait_for_service_effect = yes
+		kehillah_tr_beat_start_effect = yes
+		kehillah_tr_tell_next_effect = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# The waits. Root: whoever holds Jerusalem. .0060 saves no scope, because it calls
+# itself and would carry it on.
+# ---------------------------------------------------------------------
+kehillah_temple_rebuilt.0060 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_tr_beat_effect = yes }
+}
+kehillah_temple_rebuilt.0061 = {
+	type = character_event
+	hidden = yes
 	trigger = {
 		kehillah_tr_holds_the_house_trigger = yes
-		kehillah_tr_high_priest_sits_trigger = yes
+		title:c_jerusalem = { has_variable = kehillah_tr_step }
 	}
-	immediate = {
-		kehillah_tr_reopen_effect = yes
-		trigger_event = kehillah_temple_rebuilt.0003
+	immediate = { kehillah_tr_step_due_effect = yes }
+}
+kehillah_temple_rebuilt.0062 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_tr_holds_the_house_trigger = yes
+		title:c_jerusalem = { has_variable = kehillah_tr_news }
 	}
+	immediate = { kehillah_tr_send_news_effect = yes }
 }

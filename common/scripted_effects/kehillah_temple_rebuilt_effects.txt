@@ -4,28 +4,45 @@
 # (its on_complete, common/buildings/special_buildings/zz_kehillah_temple_in_jerusalem_override.txt).
 # Build note: docs/implementation/2026-12-27-temple-rebuilt.md.
 #
+# The chain takes about a year. The day the building is finished: who will be High
+# Priest. Three weeks to three months later: he is seated. Two weeks later: the
+# offerings. On the next of the three pilgrimage festivals: the first service. On the
+# one after it: the pilgrims.
+#
 # Global:
 #   kehillah_temple_rebuilt    the chain has begun; it never begins again
 #   kehillah_temple_first_service   the first service was held
 #   kehillah_temple_pilgrims   the news has gone out: Jerusalem has its modifier
 #                              while the Temple stands and a Jew holds the county
-# On the builder, while the chain runs:
-#   kehillah_tr_running        the decisions that reopen it are not offered (timed)
-#   kehillah_tr_leaders        list: the Jewish leaders who will hear of it
-#   kehillah_tr_glad           list: those whose rite looks for the offerings
-#   kehillah_tr_uneasy         list: those whose rite has put prayer in their place
-#   kehillah_tr_kohanim        list: the Kohanim found so far
-#   kehillah_tr_chosen         the man he named
-#   kehillah_tr_offerings      he let the offerings begin
+#   kehillah_tr_fast           console: every wait is a day
+# On title:c_jerusalem, so that no death stops the chain:
+#   kehillah_tr_step           what comes next: flag:choose, flag:summons,
+#                              flag:offerings or flag:service. The decision waits
+#                              while there is one
+#   kehillah_tr_wait           timed: the next step is not due yet
+#   kehillah_tr_festival       the festival of the first service: flag:passover,
+#                              flag:shavuot or flag:sukkot
+#   kehillah_tr_chosen         the man who was sent for
+#   kehillah_tr_from           where he was: flag:self, court, realm, near or far
+#   kehillah_tr_answer         flag:offerings or flag:prayer, until the first service
+#   kehillah_tr_opening        nobody has been told yet that it is finished
+#   kehillah_tr_news           the pilgrims are still to come; they come even after
+#                              Jerusalem was lost for a while
+#   kehillah_tr_news_wait, kehillah_tr_news_festival   as above
+#   kehillah_tr_debug_nobody   console: no Kohen is found
+# On the holder of Jerusalem:
+#   kehillah_tr_beat           timed: .0060 looks every week whether a step is due
+#   kehillah_tr_asked          a question lies open before him; the next holder has
+#                              none, and is asked again (timed)
 #   kehillah_tr_searched       the decision sent him to look for a Kohen (timed)
-#   kehillah_tr_opening        he has not been told yet that it is finished
+#   kehillah_tr_leaders, _glad, _uneasy, _kohanim   lists, for one step at a time
 # On a pilgrim: kehillah_tr_on_road
-# Scopes: kehillah_tr_builder; kehillah_tr_learned and kehillah_tr_pious, the
-# two Kohanim to choose from; kehillah_tr_priest, the High Priest;
-# kehillah_tr_reopened, if a decision reopened the question; kehillah_tr_served, if
-# the first service was today; kehillah_tr_for and kehillah_tr_against, two leaders who
-# write. A scope can't be taken back once an event has passed it on: clear_saved_scope
-# left the opening line standing in the first service (live, 27 December 2026).
+# Scopes: kehillah_tr_builder, the holder of Jerusalem now; kehillah_tr_learned and
+# kehillah_tr_pious, the two Kohanim to choose from; kehillah_tr_priest, the High
+# Priest; kehillah_tr_failed, if the man who was sent for can't come;
+# kehillah_tr_for and kehillah_tr_against, two leaders who write. A scope can't be taken back once an event
+# has passed it on (live, 27 December 2026), so .0060 saves none, and each step
+# starts from it with none.
 # =====================================================================
 
 # No scope needed, from the building's on_complete. The holder of the county is
@@ -56,63 +73,487 @@ kehillah_tr_finished_effect = {
 # Scope: the Jewish holder of Jerusalem.
 kehillah_tr_begin_effect = {
 	set_global_variable = { name = kehillah_temple_rebuilt value = yes }
-	save_scope_as = kehillah_tr_builder
-	kehillah_tr_prepare_effect = yes
-	set_variable = { name = kehillah_tr_opening value = yes }
+	kehillah_tr_forget_effect = yes
+	kehillah_kohen_gadol_migrate_effect = yes
+	title:c_jerusalem = { set_variable = { name = kehillah_tr_opening value = yes } }
 	if = {
-		limit = { exists = scope:kehillah_tr_priest }
-		debug_log = "KEHILLAH_TEMPLE: finished; a High Priest already sits"
-		kehillah_tr_next_effect = yes
+		# A High Priest sits, and the service was restored on the Dome.
+		limit = {
+			kehillah_tr_high_priest_sits_trigger = yes
+			title:c_jerusalem = { has_variable = kehillah_temple_service_restored }
+		}
+		debug_log = "KEHILLAH_TEMPLE: finished; a High Priest sits, and the service is restored"
+		title:c_jerusalem = { remove_variable = kehillah_tr_opening }
+		kehillah_tr_wait_for_service_effect = yes
+		kehillah_tr_beat_start_effect = yes
+		if = {
+			limit = { is_ai = no }
+			save_scope_as = kehillah_tr_told
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_temple_rebuilt.0001.t
+				desc = kehillah_temple_rebuilt.opening
+				left_icon = scope:kehillah_tr_told
+			}
+		}
+		kehillah_tr_tell_next_effect = yes
 	}
 	else = {
-		kehillah_tr_find_kohanim_effect = yes
-		debug_log = "KEHILLAH_TEMPLE: finished; no High Priest yet"
-		trigger_event = kehillah_temple_rebuilt.0001
+		if = {
+			limit = { kehillah_tr_high_priest_sits_trigger = yes }
+			debug_log = "KEHILLAH_TEMPLE: finished; a High Priest already sits"
+			kehillah_tr_set_step_effect = { STEP = offerings }
+		}
+		else = {
+			debug_log = "KEHILLAH_TEMPLE: finished; no High Priest yet"
+			kehillah_tr_set_step_effect = { STEP = choose }
+		}
+		kehillah_tr_beat_start_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0061
 	}
-	debug_log_scopes = yes
 }
 
-# Scope: the builder.
-kehillah_tr_prepare_effect = {
+# ---------------------------------------------------------------------
+# The steps and the waits between them. Each has the holder of Jerusalem as scope.
+# ---------------------------------------------------------------------
+# The step is due at once, unless a wait is set after it.
+kehillah_tr_set_step_effect = {
+	title:c_jerusalem = {
+		set_variable = { name = kehillah_tr_step value = flag:$STEP$ }
+		if = { limit = { has_variable = kehillah_tr_wait } remove_variable = kehillah_tr_wait }
+		if = {
+			limit = {
+				NOT = { has_global_variable = kehillah_temple_first_service }
+				NOT = { has_county_modifier = kehillah_tr_making_ready_county_modifier }
+			}
+			add_county_modifier = kehillah_tr_making_ready_county_modifier
+		}
+	}
+}
+kehillah_tr_wait_effect = {
+	title:c_jerusalem = {
+		if = {
+			limit = { has_global_variable = kehillah_tr_fast }
+			set_variable = { name = $WAIT$ value = yes days = 1 }
+		}
+		else = { set_variable = { name = $WAIT$ value = yes days = $DAYS$ } }
+	}
+}
+# To the next pilgrimage festival that leaves two weeks or more: Passover about 5
+# April, Shavuot about 25 May, Sukkot about 1 October. Counted from the middle of the
+# month, so it falls two weeks to either side, as the festivals do themselves.
+kehillah_tr_wait_for_festival_effect = {
+	if = { limit = { current_month = 1 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = passover DAYS = 76 } }
+	else_if = { limit = { current_month = 2 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = passover DAYS = 45 } }
+	else_if = { limit = { current_month = 3 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = shavuot DAYS = 67 } }
+	else_if = { limit = { current_month = 4 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = shavuot DAYS = 36 } }
+	else_if = { limit = { current_month = 5 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = sukkot DAYS = 135 } }
+	else_if = { limit = { current_month = 6 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = sukkot DAYS = 104 } }
+	else_if = { limit = { current_month = 7 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = sukkot DAYS = 74 } }
+	else_if = { limit = { current_month = 8 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = sukkot DAYS = 43 } }
+	else_if = { limit = { current_month = 9 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = sukkot DAYS = 14 } }
+	else_if = { limit = { current_month = 10 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = passover DAYS = 168 } }
+	else_if = { limit = { current_month = 11 } kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = passover DAYS = 137 } }
+	else = { kehillah_tr_festival_in_effect = { WAIT = $WAIT$ NAME = $NAME$ FESTIVAL = passover DAYS = 107 } }
+}
+kehillah_tr_festival_in_effect = {
+	title:c_jerusalem = { set_variable = { name = $NAME$ value = flag:$FESTIVAL$ } }
+	kehillah_tr_wait_effect = { WAIT = $WAIT$ DAYS = $DAYS$ }
+}
+kehillah_tr_wait_for_service_effect = {
+	kehillah_tr_set_step_effect = { STEP = service }
+	kehillah_tr_wait_for_festival_effect = { WAIT = kehillah_tr_wait NAME = kehillah_tr_festival }
+}
+# The pilgrims come once in a game. A first service in September was at Sukkot, so
+# they come at Passover.
+kehillah_tr_wait_for_pilgrims_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = kehillah_temple_pilgrims }
+			title:c_jerusalem = { NOT = { has_variable = kehillah_tr_news } }
+		}
+		title:c_jerusalem = { set_variable = { name = kehillah_tr_news value = yes } }
+		if = {
+			limit = { current_month = 9 }
+			kehillah_tr_festival_in_effect = { WAIT = kehillah_tr_news_wait NAME = kehillah_tr_news_festival FESTIVAL = passover DAYS = 198 }
+		}
+		else = { kehillah_tr_wait_for_festival_effect = { WAIT = kehillah_tr_news_wait NAME = kehillah_tr_news_festival } }
+	}
+}
+# Nothing more is under way. The answer about the offerings is kept until the first
+# service, so that it is not asked twice.
+kehillah_tr_end_step_effect = {
+	title:c_jerusalem = {
+		if = { limit = { has_variable = kehillah_tr_step } remove_variable = kehillah_tr_step }
+		if = { limit = { has_variable = kehillah_tr_wait } remove_variable = kehillah_tr_wait }
+		if = { limit = { has_variable = kehillah_tr_festival } remove_variable = kehillah_tr_festival }
+		if = { limit = { has_variable = kehillah_tr_chosen } remove_variable = kehillah_tr_chosen }
+		if = { limit = { has_variable = kehillah_tr_from } remove_variable = kehillah_tr_from }
+		if = {
+			limit = { has_county_modifier = kehillah_tr_making_ready_county_modifier }
+			remove_county_modifier = kehillah_tr_making_ready_county_modifier
+		}
+	}
+}
+# Everything, before the chain begins.
+kehillah_tr_forget_effect = {
+	kehillah_tr_end_step_effect = yes
+	kehillah_tr_answered_effect = yes
 	kehillah_tr_clear_effect = yes
-	set_variable = { name = kehillah_tr_running value = yes years = 1 }
-	kehillah_tr_gather_leaders_effect = yes
+	title:c_jerusalem = {
+		if = { limit = { has_variable = kehillah_tr_answer } remove_variable = kehillah_tr_answer }
+		if = { limit = { has_variable = kehillah_tr_news } remove_variable = kehillah_tr_news }
+		if = { limit = { has_variable = kehillah_tr_news_wait } remove_variable = kehillah_tr_news_wait }
+		if = { limit = { has_variable = kehillah_tr_news_festival } remove_variable = kehillah_tr_news_festival }
+	}
+}
+# In the hidden events after a question, not in the question itself: its text is read
+# again while it is open.
+kehillah_tr_answered_effect = {
+	if = { limit = { has_variable = kehillah_tr_asked } remove_variable = kehillah_tr_asked }
+	title:c_jerusalem = {
+		if = { limit = { has_variable = kehillah_tr_opening } remove_variable = kehillah_tr_opening }
+	}
+}
+
+# .0060 looks every week. It is put on whoever holds Jerusalem: at the start, by the
+# decision, when the county changes hands, and yearly in case it was ever lost.
+kehillah_tr_beat_start_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_tr_beat } }
+		kehillah_tr_beat_next_effect = yes
+	}
+}
+kehillah_tr_beat_next_effect = {
+	set_variable = { name = kehillah_tr_beat value = yes days = 10 }
+	if = {
+		limit = { has_global_variable = kehillah_tr_fast }
+		trigger_event = { id = kehillah_temple_rebuilt.0060 days = 1 }
+	}
+	else = { trigger_event = { id = kehillah_temple_rebuilt.0060 days = 7 } }
+}
+# In .0060. The next look is ordered first, before anything is saved.
+kehillah_tr_beat_effect = {
+	if = {
+		limit = {
+			kehillah_tr_holds_the_house_trigger = yes
+			kehillah_tr_under_way_trigger = yes
+		}
+		kehillah_tr_beat_next_effect = yes
+		if = {
+			limit = {
+				title:c_jerusalem = {
+					has_variable = kehillah_tr_step
+					NOT = { has_variable = kehillah_tr_wait }
+				}
+				NOT = { has_variable = kehillah_tr_asked }
+			}
+			trigger_event = kehillah_temple_rebuilt.0061
+		}
+		if = {
+			limit = {
+				title:c_jerusalem = {
+					has_variable = kehillah_tr_news
+					NOT = { has_variable = kehillah_tr_news_wait }
+				}
+			}
+			trigger_event = kehillah_temple_rebuilt.0062
+		}
+	}
+	else = {
+		if = { limit = { has_variable = kehillah_tr_beat } remove_variable = kehillah_tr_beat }
+		# He holds Jerusalem still, but has left the faith, or the Temple is gone.
+		if = {
+			limit = {
+				title:c_jerusalem.holder ?= this
+				kehillah_tr_holds_the_house_trigger = no
+				title:c_jerusalem = { has_variable = kehillah_tr_step }
+			}
+			kehillah_tr_end_step_effect = yes
+			kehillah_tr_tell_stopped_effect = yes
+		}
+	}
+}
+
+# In .0061, hidden. The step is due. Whatever has changed since it was set is seen
+# here: if there is no High Priest any more, the question goes back to who he will be.
+kehillah_tr_step_due_effect = {
+	save_scope_as = kehillah_tr_builder
 	kehillah_kohen_gadol_migrate_effect = yes
 	if = {
 		limit = { kehillah_tr_high_priest_sits_trigger = yes }
 		faith.var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
-	}
-}
-
-# Scope: the holder of Jerusalem, from a decision's hidden event. The question is
-# put again: who is High Priest (.0001), or whether the offerings begin (.0003).
-# A Temple that was finished before there was a chain begins here too.
-kehillah_tr_reopen_effect = {
-	set_global_variable = { name = kehillah_temple_rebuilt value = yes }
-	save_scope_as = kehillah_tr_builder
-	save_scope_value_as = { name = kehillah_tr_reopened value = yes }
-	kehillah_tr_prepare_effect = yes
-	debug_log = "KEHILLAH_TEMPLE: a question is put again"
-}
-
-# Scope: the builder. After the High Priest: the offerings, or past them if they
-# were restored before; and nothing more if the first service is behind them.
-kehillah_tr_next_effect = {
-	if = {
-		limit = { has_global_variable = kehillah_temple_first_service }
-		trigger_event = kehillah_temple_rebuilt.0012
+		if = {
+			limit = { kehillah_tr_step_is_trigger = { STEP = offerings } }
+			kehillah_tr_gather_leaders_effect = yes
+			set_variable = { name = kehillah_tr_asked value = yes years = 1 }
+			trigger_event = kehillah_temple_rebuilt.0003
+		}
+		else_if = {
+			limit = { kehillah_tr_step_is_trigger = { STEP = service } }
+			kehillah_tr_hold_service_effect = yes
+		}
+		else = {
+			# Another of his faith named one meanwhile.
+			kehillah_tr_after_seating_effect = yes
+			kehillah_tr_tell_next_effect = yes
+		}
 	}
 	else_if = {
-		limit = { title:c_jerusalem = { NOT = { has_variable = kehillah_temple_service_restored } } }
-		trigger_event = kehillah_temple_rebuilt.0003
+		limit = {
+			kehillah_tr_step_is_trigger = { STEP = summons }
+			kehillah_tr_chosen_is_free_trigger = yes
+		}
+		kehillah_tr_invest_effect = yes
 	}
-	else = { trigger_event = kehillah_temple_rebuilt.0004 }
+	else = {
+		if = {
+			limit = { kehillah_tr_step_is_trigger = { STEP = summons } }
+			debug_log = "KEHILLAH_TEMPLE: the man he named can't come; asked again"
+			save_scope_value_as = { name = kehillah_tr_failed value = yes }
+		}
+		title:c_jerusalem = {
+			if = { limit = { has_variable = kehillah_tr_chosen } remove_variable = kehillah_tr_chosen }
+		}
+		kehillah_tr_set_step_effect = { STEP = choose }
+		clear_variable_list = kehillah_tr_kohanim
+		kehillah_tr_find_kohanim_effect = yes
+		set_variable = { name = kehillah_tr_asked value = yes years = 1 }
+		trigger_event = kehillah_temple_rebuilt.0001
+	}
+}
+
+# In .0010, hidden. Root: the holder, who has said who. A man of his court has only to
+# learn the work; the others have a road before them, the longest three months.
+kehillah_tr_send_for_effect = {
+	title:c_jerusalem.var:kehillah_tr_chosen = { save_scope_as = kehillah_tr_coming }
+	kehillah_tr_set_step_effect = { STEP = summons }
+	if = {
+		limit = { scope:kehillah_tr_coming = root }
+		kehillah_tr_coming_in_effect = { FROM = self DAYS = 20 }
+	}
+	else_if = {
+		limit = { scope:kehillah_tr_coming = { is_courtier_of = root } }
+		kehillah_tr_coming_in_effect = { FROM = court DAYS = 20 }
+	}
+	else_if = {
+		limit = { scope:kehillah_tr_coming = { liege ?= { is_vassal_or_below_of = root } } }
+		kehillah_tr_coming_in_effect = { FROM = realm DAYS = 40 }
+	}
+	else_if = {
+		limit = { scope:kehillah_tr_coming = { in_diplomatic_range = root } }
+		kehillah_tr_coming_in_effect = { FROM = near DAYS = 70 }
+	}
+	else = { kehillah_tr_coming_in_effect = { FROM = far DAYS = 100 } }
+	kehillah_tr_tell_next_effect = yes
+}
+kehillah_tr_coming_in_effect = {
+	title:c_jerusalem = { set_variable = { name = kehillah_tr_from value = flag:$FROM$ } }
+	kehillah_tr_wait_effect = { WAIT = kehillah_tr_wait DAYS = $DAYS$ }
+}
+
+# A High Priest is seated. What comes next: two weeks, and the offerings; or the first
+# service, if that was answered; or nothing, if the first service is long past.
+kehillah_tr_after_seating_effect = {
+	if = {
+		limit = { has_global_variable = kehillah_temple_first_service }
+		kehillah_tr_end_step_effect = yes
+	}
+	else_if = {
+		limit = {
+			title:c_jerusalem = {
+				OR = {
+					has_variable = kehillah_temple_service_restored
+					has_variable = kehillah_tr_answer
+				}
+			}
+		}
+		kehillah_tr_wait_for_service_effect = yes
+	}
+	else = {
+		kehillah_tr_set_step_effect = { STEP = offerings }
+		kehillah_tr_wait_effect = { WAIT = kehillah_tr_wait DAYS = 14 }
+	}
+}
+
+# In .0061, hidden. The day of the first service. All of it is done before the event
+# opens, so nothing is left hanging if he dies with it on the table.
+kehillah_tr_hold_service_effect = {
+	if = {
+		limit = { title:c_jerusalem = { var:kehillah_tr_festival ?= flag:passover } }
+		save_scope_value_as = { name = kehillah_tr_on_passover value = yes }
+	}
+	else_if = {
+		limit = { title:c_jerusalem = { var:kehillah_tr_festival ?= flag:shavuot } }
+		save_scope_value_as = { name = kehillah_tr_on_shavuot value = yes }
+	}
+	else_if = {
+		limit = { title:c_jerusalem = { var:kehillah_tr_festival ?= flag:sukkot } }
+		save_scope_value_as = { name = kehillah_tr_on_sukkot value = yes }
+	}
+	if = {
+		limit = { title:c_jerusalem = { var:kehillah_tr_answer ?= flag:offerings } }
+		kehillah_restore_temple_service_effect = yes
+	}
+	title:c_jerusalem = {
+		if = { limit = { has_variable = kehillah_tr_answer } remove_variable = kehillah_tr_answer }
+	}
+	set_global_variable = { name = kehillah_temple_first_service value = yes }
+	kehillah_tr_end_step_effect = yes
+	kehillah_tr_wait_for_pilgrims_effect = yes
+	debug_log = "KEHILLAH_TEMPLE: the first service"
+	trigger_event = kehillah_temple_rebuilt.0004
+}
+
+# In .0030, hidden, the day after Jerusalem changed hands. Root: the new holder. If the
+# Temple is in good hands he goes on from the same step, and an open question is put to
+# him again. If not, the chain stops; the decision offers the next step to whoever holds
+# the Temple again.
+kehillah_tr_change_hands_effect = {
+	if = {
+		# He may have passed it on the same day: then the next man's own .0030 sees to it.
+		limit = {
+			title:c_jerusalem.holder ?= this
+			kehillah_tr_under_way_trigger = yes
+		}
+		if = {
+			limit = { kehillah_tr_holds_the_house_trigger = yes }
+			# With a look ordered already, the chain began under him since yesterday.
+			if = {
+				limit = { NOT = { has_variable = kehillah_tr_beat } }
+				kehillah_tr_answered_effect = yes
+				kehillah_tr_beat_start_effect = yes
+				kehillah_tr_tell_next_effect = yes
+			}
+		}
+		else_if = {
+			limit = { title:c_jerusalem = { has_variable = kehillah_tr_step } }
+			debug_log = "KEHILLAH_TEMPLE: the Temple is lost; the chain stops"
+			kehillah_tr_end_step_effect = yes
+			scope:previous_holder ?= {
+				if = {
+					limit = { is_alive = yes }
+					kehillah_tr_tell_stopped_effect = yes
+				}
+			}
+		}
+	}
+}
+# No scope. Yearly.
+kehillah_tr_watch_effect = {
+	if = {
+		limit = { kehillah_tr_under_way_trigger = yes }
+		title:c_jerusalem.holder ?= {
+			if = {
+				limit = { kehillah_tr_holds_the_house_trigger = yes }
+				kehillah_tr_beat_start_effect = yes
+			}
+			else_if = {
+				limit = { title:c_jerusalem = { has_variable = kehillah_tr_step } }
+				kehillah_tr_end_step_effect = yes
+				kehillah_tr_tell_stopped_effect = yes
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# What he is told between the steps: what comes next, and when. Scope: the holder.
+# ---------------------------------------------------------------------
+kehillah_tr_tell_next_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			title:c_jerusalem = { has_variable = kehillah_tr_step }
+		}
+		save_scope_as = kehillah_tr_told
+		title:c_jerusalem.var:kehillah_tr_chosen ?= { save_scope_as = kehillah_tr_coming }
+		if = {
+			limit = {
+				kehillah_tr_step_is_trigger = { STEP = summons }
+				exists = scope:kehillah_tr_coming
+			}
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_tr_next_summons_t
+				desc = {
+					first_valid = {
+						triggered_desc = { trigger = { scope:kehillah_tr_coming = scope:kehillah_tr_told } desc = kehillah_tr_next_summons_d.self }
+						triggered_desc = { trigger = { title:c_jerusalem = { OR = { var:kehillah_tr_from ?= flag:court var:kehillah_tr_from ?= flag:self } } } desc = kehillah_tr_next_summons_d.court }
+						triggered_desc = { trigger = { title:c_jerusalem = { var:kehillah_tr_from ?= flag:realm } } desc = kehillah_tr_next_summons_d.realm }
+						triggered_desc = { trigger = { title:c_jerusalem = { var:kehillah_tr_from ?= flag:near } } desc = kehillah_tr_next_summons_d.near }
+						desc = kehillah_tr_next_summons_d.far
+					}
+				}
+				left_icon = scope:kehillah_tr_coming
+			}
+		}
+		else_if = {
+			limit = { kehillah_tr_step_is_trigger = { STEP = offerings } }
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_tr_next_offerings_t
+				desc = kehillah_tr_next_offerings_d
+				left_icon = scope:kehillah_tr_told
+			}
+		}
+		else_if = {
+			limit = { kehillah_tr_step_is_trigger = { STEP = service } }
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_tr_next_service_t
+				desc = {
+					first_valid = {
+						triggered_desc = { trigger = { title:c_jerusalem = { var:kehillah_tr_festival ?= flag:passover } } desc = kehillah_tr_next_service_d.passover }
+						triggered_desc = { trigger = { title:c_jerusalem = { var:kehillah_tr_festival ?= flag:shavuot } } desc = kehillah_tr_next_service_d.shavuot }
+						desc = kehillah_tr_next_service_d.sukkot
+					}
+				}
+				left_icon = scope:kehillah_tr_told
+			}
+		}
+	}
+}
+kehillah_tr_tell_pilgrims_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			title:c_jerusalem = { has_variable = kehillah_tr_news }
+		}
+		save_scope_as = kehillah_tr_told
+		send_interface_message = {
+			type = msg_kehillah_news_faith
+			title = kehillah_tr_next_pilgrims_t
+			desc = {
+				first_valid = {
+					triggered_desc = { trigger = { title:c_jerusalem = { var:kehillah_tr_news_festival ?= flag:passover } } desc = kehillah_tr_next_pilgrims_d.passover }
+					triggered_desc = { trigger = { title:c_jerusalem = { var:kehillah_tr_news_festival ?= flag:shavuot } } desc = kehillah_tr_next_pilgrims_d.shavuot }
+					desc = kehillah_tr_next_pilgrims_d.sukkot
+				}
+			}
+			left_icon = scope:kehillah_tr_told
+		}
+	}
+}
+# Scope: whoever had the Temple.
+kehillah_tr_tell_stopped_effect = {
+	if = {
+		limit = { is_ai = no }
+		save_scope_as = kehillah_tr_told
+		send_interface_message = {
+			type = msg_kehillah_news_faith_bad
+			title = kehillah_tr_stopped_t
+			desc = kehillah_tr_stopped_d
+			left_icon = scope:kehillah_tr_told
+		}
+	}
 }
 
 # ---------------------------------------------------------------------
 # Who hears of it.
 # ---------------------------------------------------------------------
 kehillah_tr_gather_leaders_effect = {
+	kehillah_tr_clear_effect = yes
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		holder ?= { kehillah_tr_count_leader_effect = yes }
@@ -174,11 +615,11 @@ kehillah_tr_count_leader_effect = {
 
 # ---------------------------------------------------------------------
 # The Kohanim: his court, then his realm, then the rest of the world, until two
-# are found. scope:kehillah_tr_debug_nobody (console) finds nobody.
+# are found.
 # ---------------------------------------------------------------------
 kehillah_tr_find_kohanim_effect = {
 	if = {
-		limit = { NOT = { exists = scope:kehillah_tr_debug_nobody } }
+		limit = { title:c_jerusalem = { NOT = { has_variable = kehillah_tr_debug_nobody } } }
 		every_courtier = {
 			limit = {
 				kehillah_tr_kohen_trigger = yes
@@ -256,9 +697,13 @@ kehillah_tr_pick_kohen_effect = {
 # ---------------------------------------------------------------------
 # The High Priest.
 # ---------------------------------------------------------------------
-# In .0010, hidden. Root: the builder.
+# In .0061, hidden. Root: the builder. The man has come, and takes the office.
 kehillah_tr_invest_effect = {
-	var:kehillah_tr_chosen = { save_scope_as = kehillah_tr_priest }
+	title:c_jerusalem.var:kehillah_tr_chosen = { save_scope_as = kehillah_tr_priest }
+	if = {
+		limit = { title:c_jerusalem = { var:kehillah_tr_from ?= flag:court } }
+		save_scope_value_as = { name = kehillah_tr_was_here value = yes }
+	}
 	if = {
 		limit = {
 			NOT = { scope:kehillah_tr_priest = root }
@@ -276,54 +721,27 @@ kehillah_tr_invest_effect = {
 			}
 		}
 		scope:kehillah_tr_priest = { kehillah_kohen_gadol_robe_effect = yes }
-		# The first service was held under another: no scene follows.
-		if = {
-			limit = {
-				is_ai = no
-				has_global_variable = kehillah_temple_first_service
-			}
-			send_interface_message = {
-				type = msg_kehillah_news_faith
-				title = kehillah_tr_seated_t
-				desc = {
-					first_valid = {
-						triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_tr_seated_myself_d }
-						desc = kehillah_tr_seated_d
-					}
-				}
-				left_icon = scope:kehillah_tr_priest
-			}
-		}
-		kehillah_tr_next_effect = yes
+		kehillah_tr_after_seating_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0002
 	}
 	else = {
 		debug_log = "KEHILLAH_TEMPLE: WARNING the High Priest was not seated"
-		trigger_event = kehillah_temple_rebuilt.0012
+		kehillah_tr_end_step_effect = yes
+		kehillah_tr_tell_not_seated_effect = yes
 	}
 }
-
-# Scope: the builder. In the hidden events after .0001 and .0003, not in those
-# themselves: their text is read again while they are open.
-kehillah_tr_opening_told_effect = {
-	if = { limit = { has_variable = kehillah_tr_opening } remove_variable = kehillah_tr_opening }
-}
-
-# In .0010, hidden. Root: the builder. The man he named has died, or rules or is in
-# prison by now. Nobody is seated; the decision (kehillah_temple_decision) makes the search
-# again. Asking here would offer the same man for ever: his scope can't be cleared.
-kehillah_tr_cannot_come_effect = {
-	debug_log = "KEHILLAH_TEMPLE: the man he named can't come"
-	if = { limit = { has_variable = kehillah_tr_searched } remove_variable = kehillah_tr_searched }
+# The decision offers the choice again.
+kehillah_tr_tell_not_seated_effect = {
 	if = {
 		limit = { is_ai = no }
+		save_scope_as = kehillah_tr_told
 		send_interface_message = {
 			type = msg_kehillah_news_faith_bad
 			title = kehillah_tr_cannot_come_t
 			desc = kehillah_tr_cannot_come_d
-			left_icon = root
+			left_icon = scope:kehillah_tr_told
 		}
 	}
-	trigger_event = kehillah_temple_rebuilt.0012
 }
 
 # ---------------------------------------------------------------------
@@ -351,29 +769,34 @@ kehillah_tr_leaders_answer_effect = {
 	}
 }
 
-# ---------------------------------------------------------------------
-# The news goes out.
-# ---------------------------------------------------------------------
-# In .0012, hidden. Root: the builder. Each letter is on its way from now, so it
-# arrives even if the builder dies.
+# In .0062, hidden. Root: the holder. Each letter is on its way from now, so it
+# arrives even if he dies.
 kehillah_tr_send_news_effect = {
-	set_global_variable = { name = kehillah_temple_pilgrims value = yes }
-	kehillah_tr_county_effect = yes
+	title:c_jerusalem = {
+		remove_variable = kehillah_tr_news
+		if = { limit = { has_variable = kehillah_tr_news_festival } remove_variable = kehillah_tr_news_festival }
+	}
 	if = {
-		limit = { has_variable_list = kehillah_tr_leaders }
-		every_in_list = {
-			variable = kehillah_tr_leaders
-			limit = {
-				is_alive = yes
-				NOT = { scope:kehillah_tr_priest ?= this }
-			}
-			trigger_event = {
-				id = kehillah_temple_rebuilt.0005
-				days = { 40 70 }
+		limit = { NOT = { has_global_variable = kehillah_temple_pilgrims } }
+		save_scope_as = kehillah_tr_builder
+		set_global_variable = { name = kehillah_temple_pilgrims value = yes }
+		kehillah_tr_county_effect = yes
+		kehillah_tr_clear_effect = yes
+		kehillah_tr_gather_leaders_effect = yes
+		if = {
+			limit = { has_variable_list = kehillah_tr_leaders }
+			every_in_list = {
+				variable = kehillah_tr_leaders
+				limit = { is_alive = yes }
+				trigger_event = {
+					id = kehillah_temple_rebuilt.0005
+					days = { 1 30 }
+				}
 			}
 		}
+		kehillah_tr_clear_effect = yes
+		debug_log = "KEHILLAH_TEMPLE: the news goes out"
 	}
-	debug_log = "KEHILLAH_TEMPLE: the news goes out"
 }
 # No scope. Jerusalem's modifier follows the Temple and the holder's faith: when
 # the news goes out, when the county changes hands, and yearly.
@@ -399,16 +822,12 @@ kehillah_tr_county_effect = {
 		}
 	}
 }
-# Scope: the builder.
+# Scope: the builder. His lists.
 kehillah_tr_clear_effect = {
 	clear_variable_list = kehillah_tr_leaders
 	clear_variable_list = kehillah_tr_glad
 	clear_variable_list = kehillah_tr_uneasy
 	clear_variable_list = kehillah_tr_kohanim
-	if = { limit = { has_variable = kehillah_tr_running } remove_variable = kehillah_tr_running }
-	if = { limit = { has_variable = kehillah_tr_chosen } remove_variable = kehillah_tr_chosen }
-	if = { limit = { has_variable = kehillah_tr_offerings } remove_variable = kehillah_tr_offerings }
-	kehillah_tr_opening_told_effect = yes
 }
 
 # ---------------------------------------------------------------------
