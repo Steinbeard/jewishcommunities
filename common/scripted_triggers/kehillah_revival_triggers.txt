@@ -41,7 +41,15 @@ kehillah_temple_service_available_trigger = {
                     text = kehillah_temple_mount_site_desc
                     any_county_province = { has_building_or_higher = dome_of_the_rock_01 }
                 }
-                holder = { OR = { AND = { is_adult = yes is_male = yes is_imprisoned = no is_incapable = no has_trait = kohen } any_courtier = { is_adult = yes is_male = yes is_imprisoned = no is_incapable = no has_trait = kohen faith = prev.faith } } }
+                # The High Priest serves too: seated with land of his own he is no
+                # courtier any more (2026-12-27).
+                OR = {
+                    holder = { OR = { AND = { is_adult = yes is_male = yes is_imprisoned = no is_incapable = no has_trait = kohen } any_courtier = { is_adult = yes is_male = yes is_imprisoned = no is_incapable = no has_trait = kohen faith = prev.faith } } }
+                    AND = {
+                        exists = global_var:kehillah_kohen_gadol_title
+                        global_var:kehillah_kohen_gadol_title.holder ?= { is_adult = yes is_imprisoned = no is_incapable = no has_trait = kohen faith = prev.holder.faith }
+                    }
+                }
             }
         }
     }

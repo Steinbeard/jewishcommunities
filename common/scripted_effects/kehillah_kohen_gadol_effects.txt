@@ -18,12 +18,21 @@
 # the order proven live for the Sanhedrin.
 
 # Scope: the restorer, from the decision's hidden event (kehillah_kohen_gadol.0001).
+# 2026-12-27: with scope:kehillah_kg_chosen saved, that man takes the office
+# (the Temple's chain, kehillah_temple_rebuilt_effects.txt); without it the
+# effect picks for itself, as the decision wants. The chosen man is the restorer
+# (kehillah_kohen_gadol_priest_king_trigger) or no ruler, and then the restorer
+# meets kehillah_kohen_gadol_can_seat_another_trigger. The caller asks.
 kehillah_kohen_gadol_restore_effect = {
 	save_scope_as = kehillah_kg_restorer
 	faith = { save_scope_as = kehillah_kg_faith }
 
 	# Who takes the office.
 	if = {
+		limit = { exists = scope:kehillah_kg_chosen }
+		scope:kehillah_kg_chosen = { save_scope_as = kehillah_kg_kohen }
+	}
+	else_if = {
 		limit = { kehillah_kohen_gadol_priest_king_trigger = yes }
 		save_scope_as = kehillah_kg_kohen
 	}
@@ -32,6 +41,12 @@ kehillah_kohen_gadol_restore_effect = {
 			limit = { kehillah_kohen_gadol_courtier_candidate_trigger = yes }
 			order_by = learning
 			save_scope_as = kehillah_kg_kohen
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_kg_kohen
+			NOT = { scope:kehillah_kg_kohen = root }
 		}
 		ordered_held_title = {
 			limit = {
@@ -270,6 +285,21 @@ kehillah_kohen_gadol_recheck_effect = {
 	}
 }
 
+# Scope: the High Priest of Jerusalem. He is drawn in the High Priest's garments
+# (kehillah_portrait_overrides.txt), and whoever has the office no more is not.
+kehillah_kohen_gadol_robe_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = kehillah_kohen_gadol_portrait } }
+		add_character_flag = kehillah_kohen_gadol_portrait
+	}
+}
+kehillah_kohen_gadol_disrobe_effect = {
+	if = {
+		limit = { has_character_flag = kehillah_kohen_gadol_portrait }
+		remove_character_flag = kehillah_kohen_gadol_portrait
+	}
+}
+
 # Scope: the High Priest of either office, from kehillah_kohen_gadol.0002.
 kehillah_kohen_gadol_settle_holder_effect = {
 	if = {
@@ -277,6 +307,7 @@ kehillah_kohen_gadol_settle_holder_effect = {
 			exists = global_var:kehillah_kohen_gadol_title
 			global_var:kehillah_kohen_gadol_title.holder ?= this
 		}
+		kehillah_kohen_gadol_robe_effect = yes
 		# A priest-king who leads a community leads it first: his government and
 		# his Quarter follow his first title.
 		if = {
@@ -386,6 +417,7 @@ kehillah_kohen_gadol_lapse_effect = {
 	if = {
 		limit = { exists = global_var:kehillah_kohen_gadol_title }
 		global_var:kehillah_kohen_gadol_title = {
+			holder ?= { kehillah_kohen_gadol_disrobe_effect = yes }
 			holder ?= { destroy_title = prev }
 		}
 		remove_global_variable = kehillah_kohen_gadol_title
