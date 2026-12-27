@@ -42,7 +42,8 @@ About a dozen movements in 1066 to 1266. A simulation of the regions with the va
 
 - One movement answers a community at a time: a leader who has answered one is not called by another.
 - The movements table on the community window is not built; the faith window names the claimant.
-- A won war gives no truce to a man who is not its leader except by name. If he is another ruler's vassal, his new counties are in that realm, as with a won rising.
+- A won war: his host charter ends, and he leaves the realm of the man he beat. If he is a third ruler's vassal, his new counties are in that realm, as with a won rising. A Jew who holds a county of Palestine keeps it, under the defender. A wanderer is put on feudal government before his camp goes.
+- The headship ends before its holder loses his last county, and at the yearly check if he has no land.
 - The cost of the ban is the anger of followers, nothing more.
 
 ## What must be seen in the game
