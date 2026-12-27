@@ -139,7 +139,7 @@ class Sittings(unittest.TestCase):
     def test_the_court_is_restored_in_an_event(self):
         decision = block(source('common/decisions/kehillah_sanhedrin_decisions.txt'), 'kehillah_restore_sanhedrin_decision')
         self.assertNotIn('kehillah_sanhedrin_restore_effect', re.sub('#.*', '', decision))
-        self.assertIn('trigger_event = kehillah_sanhedrin_road.0025', decision)
+        self.assertIn('trigger_event = kehillah_sanhedrin_founding.0001', decision)
 
     def test_the_agenda_offers_waiting_matters_first_and_always_a_way_out(self):
         agenda = event('kehillah_sitting.0100')

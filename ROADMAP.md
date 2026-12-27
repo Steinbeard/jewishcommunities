@@ -683,7 +683,7 @@ host vanilla's Feast, and every Jewish host's feast opens and closes as a festiv
 The Synod and the Sanhedrin's session are activities of their own, with visible sides, two debates and matters that wait. A rite can receive a book into its canon.
 A Gaon who heads his rite rules for it alone, at the Kallah or the Assembly, and each community follows or refuses. The Assembly can be held in exile.
 A ruling of the Sanhedrin goes to every rite, and each keeps it or refuses it. When all keep one ruling, the Nasi has reached the last goal.
-Restoring the Sanhedrin takes the assent of seven rabbis, won by letter, vote or ruling. An opponent writes against it, and it passes to a successor.
+Restoring the Sanhedrin took the assent of seven rabbis. **Since 2026-12-27** it takes the support of most heads of the rites, and the founding is a chain of events: [source built, not played](docs/implementation/2026-12-27-sanhedrin-founding.md).
 [The build note](docs/implementation/2026-12-24-synods-and-the-sanhedrin.md), [the spec](docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md).
 - **Played 2026-12-24:** [the record](docs/testing/2026-12-24-synods-and-sanhedrin-live-test.md), with what nobody has reached yet at its end.
 - **Daniel:** the ten choices in the spec's section 13, and eighteen in the build note. The largest: AI leaders no longer restore the Sanhedrin, and

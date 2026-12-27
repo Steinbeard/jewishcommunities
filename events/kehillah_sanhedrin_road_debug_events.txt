@@ -3,16 +3,13 @@
 # seeker, a Rabbinic community leader: event kehillah_sanhedrin_road_debug.<n>
 #   .1  he has mastered all three studies, and holds Religious Law himself
 #       (changes the save)
-#   .2  the three most learned rabbis who have not yet do give their assent
-#       (changes the save)
-#   .3  the two most learned who have not, refuse (changes the save)
-#   .4  a year passes, and nothing is on rest: his own pupils, the opponent,
-#       a letter (changes the save)
-#   .5  report: who stands behind him, what each other rabbi would say, and
-#       what the decision still wants
-#   .6  a leader of the Land gives his assent (changes the save)
-#   .7  the most learned rabbi who leads a community was ordained by him
-#       (changes the save); then .4
+#   .2  the heads of every rite promise him their support (changes the save)
+#   .3  the most learned head who has not yet, promises it (changes the save)
+#   .4  a year passes: promises that ended are taken off (changes the save)
+#   .5  report: each head of a rite, what he would say and why, and whether
+#       the heads approve
+#   .6  the founding begins, whatever is still missing except the county in
+#       the Land (changes the save)
 namespace = kehillah_sanhedrin_road_debug
 
 kehillah_sanhedrin_road_debug.1 = {
@@ -31,8 +28,8 @@ kehillah_sanhedrin_road_debug.1 = {
 			limit = { kehillah_sanhedrin_tenet_gate_trigger = no }
 			force_set_personal_tenet = tenet:tenet_religious_legal_pronouncements
 		}
-		if = { limit = { kehillah_rd_may_seek_trigger = yes } debug_log = "sanhedrin_road_debug: he may seek assent" }
-		else = { debug_log = "sanhedrin_road_debug: HE MAY NOT SEEK ASSENT" }
+		if = { limit = { kehillah_rd_may_seek_trigger = yes } debug_log = "sanhedrin_road_debug: he may ask for support" }
+		else = { debug_log = "sanhedrin_road_debug: HE MAY NOT ASK FOR SUPPORT" }
 	}
 }
 
@@ -42,13 +39,11 @@ kehillah_sanhedrin_road_debug.2 = {
 	orphan = yes
 	immediate = {
 		save_scope_as = kehillah_rd_seeker
-		ordered_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = { holder ?= { save_temporary_scope_as = kehillah_rd_debug_one kehillah_rd_rabbi_trigger = yes } scope:kehillah_rd_seeker = { kehillah_rd_may_ask_trigger = { WHO = scope:kehillah_rd_debug_one } } }
-			order_by = holder.learning
-			max = 3
-			check_range_bounds = no
-			holder = { kehillah_rd_give_assent_effect = yes }
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				limit = { kehillah_hc_has_head_trigger = yes }
+				scope:kehillah_hc_judge = { kehillah_rd_give_assent_effect = yes }
+			}
 		}
 		trigger_event = kehillah_sanhedrin_road_debug.5
 	}
@@ -60,13 +55,22 @@ kehillah_sanhedrin_road_debug.3 = {
 	orphan = yes
 	immediate = {
 		save_scope_as = kehillah_rd_seeker
-		ordered_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = { holder ?= { save_temporary_scope_as = kehillah_rd_debug_one kehillah_rd_rabbi_trigger = yes } scope:kehillah_rd_seeker = { kehillah_rd_may_ask_trigger = { WHO = scope:kehillah_rd_debug_one } } }
-			order_by = holder.learning
-			max = 2
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				limit = {
+					kehillah_hc_has_head_trigger = yes
+					NOT = { scope:kehillah_hc_judge = scope:kehillah_rd_seeker }
+					scope:kehillah_rd_seeker = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_hc_judge } } }
+				}
+				scope:kehillah_hc_judge = { add_to_temporary_list = kehillah_rd_debug_heads }
+			}
+		}
+		ordered_in_list = {
+			list = kehillah_rd_debug_heads
+			order_by = learning
+			position = 0
 			check_range_bounds = no
-			holder = { kehillah_rd_refuse_assent_effect = yes }
+			kehillah_rd_give_assent_effect = yes
 		}
 		trigger_event = kehillah_sanhedrin_road_debug.5
 	}
@@ -75,9 +79,8 @@ kehillah_sanhedrin_road_debug.3 = {
 kehillah_sanhedrin_road_debug.4 = {
 	type = character_event
 	hidden = yes
+	orphan = yes
 	immediate = {
-		if = { limit = { has_variable = kehillah_rd_letter_rest } remove_variable = kehillah_rd_letter_rest }
-		if = { limit = { has_variable = kehillah_rd_quiet } remove_variable = kehillah_rd_quiet }
 		kehillah_rd_yearly_effect = yes
 		trigger_event = kehillah_sanhedrin_road_debug.5
 	}
@@ -89,33 +92,37 @@ kehillah_sanhedrin_road_debug.5 = {
 	immediate = {
 		save_scope_as = kehillah_rd_seeker
 		save_scope_as = actor
-		save_scope_value_as = { name = kehillah_rd_debug_count value = kehillah_rd_count_value }
+		save_scope_value_as = { name = kehillah_rd_debug_for value = kehillah_rd_heads_for_value }
+		save_scope_value_as = { name = kehillah_rd_debug_heads_in_all value = kehillah_rd_heads_value }
+		save_scope_value_as = { name = kehillah_rd_debug_majority value = kehillah_rd_majority_value }
 		if = { limit = { kehillah_rd_scholar_trigger = yes } debug_log = "sanhedrin_road_debug: a scholar" }
 		else = { debug_log = "sanhedrin_road_debug: NOT YET A SCHOLAR" }
-		if = { limit = { kehillah_rd_seven_trigger = yes } debug_log = "sanhedrin_road_debug: seven behind him" }
-		if = { limit = { kehillah_rd_two_rites_trigger = yes } debug_log = "sanhedrin_road_debug: from two rites" }
-		if = { limit = { kehillah_rd_one_in_the_land_trigger = yes } debug_log = "sanhedrin_road_debug: one of them in the Land" }
+		if = { limit = { kehillah_rd_majority_trigger = yes } debug_log = "sanhedrin_road_debug: most heads of the rites support him" }
+		if = { limit = { kehillah_rd_seven_of_old_trigger = yes } debug_log = "sanhedrin_road_debug: seven rabbis of an older save" }
 		if = { limit = { kehillah_holds_county_in_the_land_trigger = yes } debug_log = "sanhedrin_road_debug: holds a county in the Land" }
-		if = {
-			limit = { has_variable = kehillah_rd_opponent }
-			var:kehillah_rd_opponent = { save_scope_as = kehillah_rd_debug_opponent }
-			debug_log = "sanhedrin_road_debug: somebody writes against him"
-		}
 		debug_log_scopes = yes
-		every_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = { holder ?= { kehillah_rd_rabbi_trigger = yes NOT = { this = scope:kehillah_rd_seeker } } }
-			holder = {
-				save_scope_as = kehillah_rd_debug_rabbi
-				save_scope_value_as = { name = kehillah_rd_debug_opinion value = kehillah_rd_opinion_value }
-				save_scope_value_as = { name = kehillah_rd_debug_gap value = kehillah_rd_gap_value }
-				save_scope_value_as = { name = kehillah_rd_debug_company value = kehillah_rd_company_value }
-				if = { limit = { kehillah_rd_favors_trigger = yes } debug_log = "sanhedrin_road_debug: his tenets favor it" }
-				if = { limit = { kehillah_rd_opposes_trigger = yes } debug_log = "sanhedrin_road_debug: his tenets oppose it" }
-				if = { limit = { scope:kehillah_rd_seeker = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_debug_rabbi } } } debug_log = "sanhedrin_road_debug: HAS GIVEN HIS ASSENT" }
-				if = { limit = { kehillah_community_in_the_land_trigger = yes } debug_log = "sanhedrin_road_debug: leads a community in the Land" }
-				debug_log = "sanhedrin_road_debug: a rabbi (kehillah_rd_debug_*)"
-				debug_log_scopes = yes
+		faith:rabbinic_faith = {
+			every_faith_rite = {
+				limit = {
+					kehillah_hc_has_head_trigger = yes
+					NOT = { scope:kehillah_hc_judge = scope:kehillah_rd_seeker }
+				}
+				save_scope_as = kehillah_rd_debug_rite
+				scope:kehillah_hc_judge = {
+					save_scope_as = kehillah_rd_debug_head
+					save_scope_value_as = { name = kehillah_rd_debug_opinion value = kehillah_rd_opinion_value }
+					save_scope_value_as = { name = kehillah_rd_debug_learning value = kehillah_rd_learning_value }
+					save_scope_value_as = { name = kehillah_rd_debug_tenets value = kehillah_rd_tenets_value }
+					save_scope_value_as = { name = kehillah_rd_debug_ties value = kehillah_rd_ties_value }
+					save_scope_value_as = { name = kehillah_rd_debug_stand value = kehillah_rd_stand_value }
+					if = {
+						limit = { NOT = { kehillah_rd_heads_a_rite_trigger = yes } }
+						debug_log = "sanhedrin_road_debug: THE TWO TESTS FOR A HEAD DISAGREE"
+					}
+					if = { limit = { scope:kehillah_rd_seeker = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_debug_head } } } debug_log = "sanhedrin_road_debug: HAS PROMISED" }
+					debug_log = "sanhedrin_road_debug: the head of a rite (kehillah_rd_debug_*)"
+					debug_log_scopes = yes
+				}
 			}
 		}
 	}
@@ -126,37 +133,10 @@ kehillah_sanhedrin_road_debug.6 = {
 	hidden = yes
 	orphan = yes
 	immediate = {
-		save_scope_as = kehillah_rd_seeker
-		random_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = { holder ?= { kehillah_rd_rabbi_trigger = yes kehillah_community_in_the_land_trigger = yes NOT = { this = scope:kehillah_rd_seeker } } }
-			holder = {
-				kehillah_rd_give_assent_effect = yes
-				save_scope_as = kehillah_rd_debug_rabbi
-			}
-		}
 		if = {
-			limit = { NOT = { exists = scope:kehillah_rd_debug_rabbi } }
-			debug_log = "sanhedrin_road_debug: NO RABBI LEADS A COMMUNITY IN THE LAND"
+			limit = { kehillah_holds_county_in_the_land_trigger = yes }
+			trigger_event = kehillah_sanhedrin_founding.0001
 		}
-		trigger_event = kehillah_sanhedrin_road_debug.5
-	}
-}
-
-kehillah_sanhedrin_road_debug.7 = {
-	type = character_event
-	hidden = yes
-	orphan = yes
-	immediate = {
-		save_scope_as = kehillah_rd_seeker
-		ordered_in_global_list = {
-			variable = kehillah_registered_communities
-			limit = { holder ?= { save_temporary_scope_as = kehillah_rd_debug_one kehillah_rd_rabbi_trigger = yes } scope:kehillah_rd_seeker = { kehillah_rd_may_ask_trigger = { WHO = scope:kehillah_rd_debug_one } } }
-			order_by = holder.learning
-			position = 0
-			check_range_bounds = no
-			holder = { set_variable = { name = kehillah_ordained_by value = scope:kehillah_rd_seeker } }
-		}
-		trigger_event = kehillah_sanhedrin_road_debug.4
+		else = { debug_log = "sanhedrin_road_debug: HE HOLDS NO COUNTY IN THE LAND" }
 	}
 }

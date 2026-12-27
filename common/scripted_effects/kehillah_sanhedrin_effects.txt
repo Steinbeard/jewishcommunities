@@ -186,21 +186,25 @@ kehillah_sanhedrin_name_title_effect = {
 	else = { set_title_name = kehillah_sanhedrin_great }
 }
 
-# ---------------------------------------------------------------------
-# Restore the Sanhedrin (kehillah_restore_sanhedrin_decision). Scope: the
-# founder, any Rabbinic ruler who holds a county in the Land. The seat is
-# the county of his own community if he holds it, else his capital if it
-# is in the Land, else his most developed county there. His community, if
-# he leads one, becomes the seat community (Daniel). A king keeps his own
-# government; a community leader is already on the landed one.
-# ---------------------------------------------------------------------
-kehillah_sanhedrin_restore_effect = {
+# Where the court would sit. Scope: the founder. Saves him, his community if he
+# leads one, and scope:kehillah_sanhedrin_county.
+kehillah_sanhedrin_find_county_effect = {
 	save_scope_as = kehillah_sanhedrin_founder
 	if = {
 		limit = { primary_title ?= { is_kehillah_title_trigger = yes } }
 		primary_title = { save_scope_as = kehillah_sanhedrin_community }
 	}
+	# What he chose at the founding (kehillah_sanhedrin_founding.0003).
 	if = {
+		limit = {
+			var:kehillah_fd_seat ?= {
+				holder ?= scope:kehillah_sanhedrin_founder
+				kehillah_county_in_the_land_trigger = yes
+			}
+		}
+		var:kehillah_fd_seat = { save_scope_as = kehillah_sanhedrin_county }
+	}
+	else_if = {
 		limit = {
 			exists = scope:kehillah_sanhedrin_community
 			scope:kehillah_sanhedrin_community.title_capital_county ?= {
@@ -230,6 +234,19 @@ kehillah_sanhedrin_restore_effect = {
 			save_scope_as = kehillah_sanhedrin_county
 		}
 	}
+}
+
+# ---------------------------------------------------------------------
+# Restore the Sanhedrin (kehillah_restore_sanhedrin_decision). Scope: the
+# founder, any Rabbinic ruler who holds a county in the Land. The seat is the
+# county he chose at the founding, if he held more than one; else it is
+# the county of his own community if he holds it, else his capital if it
+# is in the Land, else his most developed county there. His community, if
+# he leads one, becomes the seat community (Daniel). A king keeps his own
+# government; a community leader is already on the landed one.
+# ---------------------------------------------------------------------
+kehillah_sanhedrin_restore_effect = {
+	kehillah_sanhedrin_find_county_effect = yes
 
 	# The decision's tooltip evaluates this effect even for a ruler with no
 	# county in the Land; unguarded, that flooded error.log with unset
@@ -312,7 +329,7 @@ kehillah_sanhedrin_restore_effect = {
 		kehillah_update_leader_flavor_effect = yes
 		# His rite is the main one now, and rules on marriage itself.
 		kehillah_rites_rule_on_marriage_effect = yes
-		# Those who gave him their assent are seated first.
+		# Those he chose at the founding are seated first.
 		kehillah_rd_first_college_effect = yes
 		kehillah_sanhedrin_refresh_seats_effect = yes
 		debug_log = "KEHILLAH_SANHEDRIN: restored"
