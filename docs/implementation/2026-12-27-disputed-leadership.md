@@ -23,6 +23,18 @@ About a year. The state is on the community's title; the list of variables heads
 - **The lord's leaning** is `kehillah_dispute_lord_value`, the second bar. A computer lord's choice is weighted by it.
 - **A man the community did not want**, whether seated or kept by the lord, is a Disputed Leader for ten years: a modifier, his officers' resentment, a major loss of Stability, a favor owed to the lord.
 
+## Who the claimant is
+
+The opening for the head (.0005), the claimant's own opening (.0010) and the lord's notice (.0040) say where the claim comes from, what the claimant is known for (.0040: the head too), and which officer prefers whom. `kehillah_dispute_story_effect` works it out.
+
+- **Former leaders are read from the title's own history**, so it works in old saves. Nearest kin first: child, brother or sister, grandchild, other family.
+- **Being passed over** is recorded since 2026-12-27 (`kehillah_passed_over_for`, on the man, names who got the seat). Older claims of this kind read "has a claim to the seat".
+- **An officer has a side** when his two opinions are 15 or more apart.
+
+## Which computer characters open one
+
+Daniel, 27 December 2026: only the ambitious, the arrogant and the stubborn; a vengeful man only if he led this community before; a wanderer who already set out to press this seat. The content, humble, craven and lazy never do (`kehillah_dispute_driven_trigger`). Traits no longer change the yearly chance: 3 in 100 for a weak claim, 8 for a full one, 18 for a wanderer who set out with a full one, and more where the community is unstable or its officers prefer him. Then ten years' rest.
+
 ## Choices that are not Daniel's
 
 - **Carrier: dated events, not a scheme.** The game's documentation gives a scheme that is not secret full secrecy, so it is never exposed and nothing in it shows the head that it runs. Its odds belong to its owner, it needs a free hostile slot, and no hostile scheme of the base game is open.

@@ -111,6 +111,238 @@ kehillah_dispute_load_effect = {
 			set_variable = { name = kehillah_dispute_lord_lean value = kehillah_dispute_lord_bar_value }
 		}
 	}
+	if = {
+		limit = {
+			exists = scope:kds_claimant
+			exists = scope:kds_head
+		}
+		kehillah_dispute_story_effect = yes
+	}
+}
+
+# --- Who they are, for the texts (2026-12-27) --------------------------
+# Scope: any. Requires scope:kds_seat and the two men. Saves
+#   kds_why        where his claim comes from: flag:former, child, sibling,
+#                  grandchild, kin, passed or other
+#   kds_forebear   the former leader he is kin to (the latest of the nearest)
+#   kds_passed     he was passed over for the present head as well
+#   kds_known_c, kds_known_h   what each is known for, or flag:none
+#   kds_for, kds_against       the officer who most prefers each, if any does
+# The former leaders are read from the title's own history, so this works in
+# an old save. Being passed over is recorded only since 2026-12-27.
+kehillah_dispute_story_effect = {
+	clear_saved_scope = kds_forebear
+	clear_saved_scope = kds_passed
+	clear_saved_scope = kds_for
+	clear_saved_scope = kds_against
+	save_scope_value_as = { name = kds_why value = flag:other }
+	if = {
+		limit = {
+			scope:kds_claimant = {
+				exists = var:kehillah_passed_over_for
+				var:kehillah_passed_over_for = scope:kds_head
+			}
+		}
+		save_scope_value_as = { name = kds_passed value = 1 }
+	}
+	if = {
+		limit = { scope:kds_claimant = { kehillah_dispute_led_before_trigger = { SEAT = scope:kds_seat } } }
+		save_scope_value_as = { name = kds_why value = flag:former }
+	}
+	else = {
+		kehillah_dispute_forebear_effect = { RELATION = is_child_of KIND = child }
+		kehillah_dispute_forebear_effect = { RELATION = is_sibling_of KIND = sibling }
+		kehillah_dispute_forebear_effect = { RELATION = is_grandchild_of KIND = grandchild }
+		kehillah_dispute_forebear_effect = { RELATION = is_close_or_extended_family_of KIND = kin }
+		if = {
+			limit = {
+				NOT = { exists = scope:kds_forebear }
+				exists = scope:kds_passed
+			}
+			save_scope_value_as = { name = kds_why value = flag:passed }
+		}
+	}
+	kehillah_dispute_known_effect = { WHO = kds_claimant KNOWN = kds_known_c }
+	kehillah_dispute_known_effect = { WHO = kds_head KNOWN = kds_known_h }
+	scope:kds_head = {
+		ordered_councillor = {
+			limit = {
+				kehillah_dispute_voice_trigger = yes
+				kehillah_dispute_officer_lean_value >= kehillah_dispute_officer_takes_side
+			}
+			order_by = kehillah_dispute_officer_lean_value
+			save_scope_as = kds_for
+		}
+		ordered_councillor = {
+			limit = {
+				kehillah_dispute_voice_trigger = yes
+				kehillah_dispute_officer_against_value >= kehillah_dispute_officer_takes_side
+			}
+			order_by = kehillah_dispute_officer_against_value
+			save_scope_as = kds_against
+		}
+	}
+}
+
+# The latest former leader the claimant is $RELATION$, unless a nearer one
+# was found. Past holders come from the earliest to the latest.
+kehillah_dispute_forebear_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kds_forebear } }
+		scope:kds_seat = {
+			every_past_holder = {
+				limit = {
+					NOT = { this = scope:kds_head }
+					NOT = { this = scope:kds_claimant }
+					save_temporary_scope_as = kds_maybe_forebear
+					scope:kds_claimant = { $RELATION$ = scope:kds_maybe_forebear }
+				}
+				save_scope_as = kds_forebear
+			}
+		}
+		if = {
+			limit = { exists = scope:kds_forebear }
+			save_scope_value_as = { name = kds_why value = flag:$KIND$ }
+		}
+	}
+}
+
+# What scope:$WHO$ is known for: his office here, his books, his learning, his
+# wealth, his piety, or the best of his skills.
+kehillah_dispute_known_effect = {
+	save_scope_value_as = { name = $KNOWN$ value = flag:none }
+	if = {
+		limit = {
+			scope:kds_head = { cp:councillor_court_chaplain ?= scope:$WHO$ }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:dayyan }
+	}
+	else_if = {
+		limit = {
+			scope:kds_head = { cp:councillor_chancellor ?= scope:$WHO$ }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:shtadlan }
+	}
+	else_if = {
+		limit = {
+			scope:kds_head = { cp:councillor_steward ?= scope:$WHO$ }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:gabbai }
+	}
+	else_if = {
+		limit = {
+			scope:kds_head = { cp:councillor_marshal ?= scope:$WHO$ }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:shmirah }
+	}
+	else_if = {
+		limit = {
+			scope:kds_head = { cp:councillor_spymaster ?= scope:$WHO$ }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:neeman }
+	}
+	else_if = {
+		limit = {
+			any_in_global_list = {
+				variable = kehillah_books
+				var:kehillah_bk_author ?= scope:$WHO$
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:author }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = {
+				kehillah_is_ordained_rabbi_trigger = yes
+				learning >= kehillah_cand_great_rabbi_learning_value
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:great }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = { gold >= kehillah_dispute_known_wealth }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:rich }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = { piety_level >= 3 }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:devout }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = { kehillah_is_ordained_rabbi_trigger = yes }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:rabbi }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = {
+				learning >= kehillah_dispute_known_skill
+				learning >= scope:$WHO$.diplomacy
+				learning >= scope:$WHO$.stewardship
+				learning >= scope:$WHO$.martial
+				learning >= scope:$WHO$.intrigue
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:learned }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = {
+				diplomacy >= kehillah_dispute_known_skill
+				diplomacy >= scope:$WHO$.learning
+				diplomacy >= scope:$WHO$.stewardship
+				diplomacy >= scope:$WHO$.martial
+				diplomacy >= scope:$WHO$.intrigue
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:diplomat }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = {
+				stewardship >= kehillah_dispute_known_skill
+				stewardship >= scope:$WHO$.learning
+				stewardship >= scope:$WHO$.diplomacy
+				stewardship >= scope:$WHO$.martial
+				stewardship >= scope:$WHO$.intrigue
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:manager }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = {
+				martial >= kehillah_dispute_known_skill
+				martial >= scope:$WHO$.learning
+				martial >= scope:$WHO$.diplomacy
+				martial >= scope:$WHO$.stewardship
+				martial >= scope:$WHO$.intrigue
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:soldier }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = {
+				intrigue >= kehillah_dispute_known_skill
+				intrigue >= scope:$WHO$.learning
+				intrigue >= scope:$WHO$.diplomacy
+				intrigue >= scope:$WHO$.stewardship
+				intrigue >= scope:$WHO$.martial
+			}
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:schemer }
+	}
+	else_if = {
+		limit = {
+			scope:$WHO$ = { is_courtier_of = scope:kds_head has_any_court_position = yes }
+		}
+		save_scope_value_as = { name = $KNOWN$ value = flag:post }
+	}
 }
 
 # Scope: any. Somebody took a step.
