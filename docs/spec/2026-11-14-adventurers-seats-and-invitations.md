@@ -77,6 +77,8 @@ game is in [the validation checklist](../testing/2026-11-08-stand-for-the-seat-v
 
 ## 4. Visit the Jewish Community
 
+**2026-12-27:** this section describes the first version. The visit is now a quarter with places to walk to ([note](../implementation/2026-12-27-the-quarter-as-a-place.md)), with its choices and rewards as in [this note](../implementation/2026-12-27-visit-greetings-and-home-offer.md).
+
 For a Jewish landless adventurer standing in a county where a registered community's Quarter stands and
 whose leader is Jewish, the base game's **Visit Local Settlement** map action replaces its **Tavern** row
 with **Visit the Jewish Community**. It opens `kehillah_visit.0001`, an audience with the local leader:
