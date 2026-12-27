@@ -181,8 +181,8 @@ kehillah_aid_save_asker_effect = {
 # PAYING for a gift. Scope: a Kehillah leader; scope:kehillah_gift_sum saved.
 # From the chest:
 kehillah_gift_from_chest_effect = {
-	save_scope_value_as = { name = kehillah_gift_from_chest value = scope:kehillah_gift_sum }
-	kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_gift_sum }
+	save_scope_value_as = { name = kehillah_gift_from_chest value = kehillah_gift_sum_value }
+	kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_gift_sum_value }
 }
 # Or by a collection: the families cover their part, the chest the rest, and
 # they are slower to give again within the year.
@@ -299,7 +299,10 @@ kehillah_aid_deliver_effect = {
 					desc = {
 						desc = kehillah_aid_gift_came_d
 						desc = kehillah_tie_space
-						desc = kehillah_tie_gift_from
+						triggered_desc = {
+							trigger = { exists = scope:kti_who }
+							desc = kehillah_tie_gift_from
+						}
 						first_valid = {
 							triggered_desc = {
 								trigger = { scope:kti_tie ?= flag:spouse }
@@ -357,7 +360,11 @@ kehillah_aid_deliver_effect = {
 								trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
 								desc = kehillah_tie_same_rite
 							}
-							desc = kehillah_tie_stranger
+							triggered_desc = {
+								trigger = { exists = scope:kti_who }
+								desc = kehillah_tie_stranger
+							}
+							desc = kehillah_tie_empty
 						}
 					}
 					left_icon = scope:kehillah_aid_giver
@@ -384,7 +391,10 @@ kehillah_aid_deliver_effect = {
 						desc = {
 							desc = kehillah_aid_gift_came_ransom_d
 							desc = kehillah_tie_space
-							desc = kehillah_tie_gift_from
+							triggered_desc = {
+								trigger = { exists = scope:kti_who }
+								desc = kehillah_tie_gift_from
+							}
 							first_valid = {
 								triggered_desc = {
 									trigger = { scope:kti_tie ?= flag:spouse }
@@ -442,7 +452,11 @@ kehillah_aid_deliver_effect = {
 									trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
 									desc = kehillah_tie_same_rite
 								}
-								desc = kehillah_tie_stranger
+								triggered_desc = {
+									trigger = { exists = scope:kti_who }
+									desc = kehillah_tie_stranger
+								}
+								desc = kehillah_tie_empty
 							}
 						}
 						left_icon = scope:kehillah_aid_giver
@@ -1379,7 +1393,11 @@ kehillah_ap_post_effect = {
 						trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
 						desc = kehillah_tie_same_rite
 					}
-					desc = kehillah_tie_stranger
+					triggered_desc = {
+						trigger = { exists = scope:kti_who }
+						desc = kehillah_tie_stranger
+					}
+					desc = kehillah_tie_empty
 				}
 				first_valid = {
 					triggered_desc = {
@@ -1557,7 +1575,15 @@ kehillah_ap_ended_effect = {
 			send_interface_message = {
 				type = msg_kehillah_news_money
 				title = kehillah_ap_too_late_title
-				desc = kehillah_ap_too_late_desc
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { exists = scope:kehillah_aid_asker }
+							desc = kehillah_ap_too_late_desc
+						}
+						desc = kehillah_ap_too_late_unnamed_desc
+					}
+				}
 				left_icon = scope:kehillah_aid_asker
 				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_ap_back }
 			}
@@ -1583,7 +1609,7 @@ kehillah_ap_gather_effect = {
 	custom_tooltip = kehillah_ap_will_give_tt
 	hidden_effect = {
 		scope:kehillah_ct = {
-			set_variable = { name = kehillah_ct_sum value = scope:kehillah_gift_sum }
+			set_variable = { name = kehillah_ct_sum value = root.kehillah_gift_sum_value }
 			set_variable = { name = kehillah_ct_chest value = scope:kehillah_gift_from_chest }
 		}
 		primary_title = { save_scope_as = kehillah_aid_giver_seat }
