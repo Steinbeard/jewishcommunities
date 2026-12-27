@@ -17,11 +17,14 @@
 #   .0050  a player who supports him, before a trial; .0051 hidden: what I did.
 #   .0061, .0062, .0063  the three trials, root = the man.
 #   .0070  he has failed and is a player: how it ends; .0071 hidden.
-#   .0080  every community that answered: what became of him.
+#   .0079  hidden, to every leader whose community answered: how he hears of the end. A
+#          message, unless he stood by him or held others back; .0080 for those.
+#   .0080  what became of him, to a leader it touches.
 #   .0090  hidden, root = the man: he holds Jerusalem.
 #   .0100  before Jerusalem, the man; .0101 the player who stood by him; .0103 hidden.
 #   .0105  hidden, root = who leads the war: the city has been held.
-#   .0110  who leads the faith from now on; .0111 hidden: it is done.
+#   .0110  he holds Jerusalem, and who leads the faith from now on (in
+#          place of .0080); .0111 hidden: it is done.
 # =====================================================================
 namespace = kehillah_messiah
 
@@ -1134,6 +1137,111 @@ kehillah_messiah.0071 = {
 }
 
 # --- What became of him: every leader whose community answered ---------
+kehillah_messiah.0079 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_kehillah_leader_trigger = yes }
+	immediate = {
+		save_scope_value_as = { name = kms_is_good value = no }
+		if = {
+			limit = {
+				OR = {
+					scope:kms_fate = flag:arrived
+					scope:kms_fate = flag:won
+				}
+			}
+			save_scope_value_as = { name = kms_is_good value = yes }
+		}
+		save_scope_value_as = { name = kms_side value = flag:wait }
+		if = {
+			limit = {
+				OR = {
+					this = scope:kms_man
+					primary_title = { has_variable = kms_answer var:kms_answer = flag:support }
+				}
+			}
+			save_scope_value_as = { name = kms_side value = flag:support }
+		}
+		else_if = {
+			limit = { primary_title = { has_variable = kms_withdrew } }
+			save_scope_value_as = { name = kms_side value = flag:withdrew }
+		}
+		else_if = {
+			limit = { primary_title = { has_variable = kms_spared } }
+			save_scope_value_as = { name = kms_side value = flag:spared }
+		}
+		else_if = {
+			# Only a leader who wrote has held anybody back.
+			limit = { primary_title = { has_variable = kms_wrote } }
+			save_scope_value_as = { name = kms_side value = flag:hold }
+		}
+		if = {
+			# He is asked who leads the faith (.0110), and reads of the victory there.
+			limit = {
+				scope:kms_fate = flag:won
+				scope:kms_asked ?= this
+			}
+			primary_title = { kehillah_ms_clean_title_effect = yes }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					scope:kms_side = flag:support
+					AND = {
+						scope:kms_side = flag:hold
+						NOT = { scope:kms_is_good = yes }
+					}
+				}
+			}
+			trigger_event = kehillah_messiah.0080
+		}
+		else = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_faith
+					title = {
+						first_valid = {
+							triggered_desc = { trigger = { scope:kms_fate = flag:won } desc = kehillah_messiah.0080.t_won }
+							triggered_desc = { trigger = { scope:kms_fate = flag:arrived } desc = kehillah_messiah.0080.t_arrived }
+							desc = kehillah_messiah.0080.t
+						}
+					}
+					desc = {
+						first_valid = {
+							triggered_desc = { trigger = { scope:kms_fate = flag:won } desc = kehillah_messiah.0080.won }
+							triggered_desc = { trigger = { scope:kms_fate = flag:seized exists = scope:kms_lord } desc = kehillah_messiah.0080.seized }
+							triggered_desc = { trigger = { scope:kms_fate = flag:converted exists = scope:kms_lord } desc = kehillah_messiah.0080.converted }
+							triggered_desc = { trigger = { scope:kms_fate = flag:fled } desc = kehillah_messiah.0080.fled }
+							triggered_desc = { trigger = { scope:kms_fate = flag:died } desc = kehillah_messiah.0080.died }
+							triggered_desc = { trigger = { scope:kms_fate = flag:renounced } desc = kehillah_messiah.0080.renounced }
+							triggered_desc = { trigger = { scope:kms_fate = flag:beaten } desc = kehillah_messiah.0080.beaten }
+							triggered_desc = { trigger = { scope:kms_fate = flag:arrived } desc = kehillah_messiah.0080.arrived }
+							desc = kehillah_messiah.0080.exposed
+						}
+						first_valid = {
+							triggered_desc = { trigger = { scope:kms_is_good = yes } desc = kehillah_messiah.0080.nothing_more }
+							triggered_desc = { trigger = { scope:kms_side = flag:spared } desc = kehillah_messiah.0080.i_was_spared }
+							triggered_desc = { trigger = { scope:kms_side = flag:withdrew } desc = kehillah_messiah.0080.i_withdrew }
+							desc = kehillah_messiah.0080.i_waited
+						}
+						triggered_desc = { trigger = { primary_title ?= { has_variable = kms_gave_gold } NOT = { scope:kms_is_good = yes } } desc = kehillah_messiah.0080.gold }
+						first_valid = {
+							triggered_desc = { trigger = { primary_title ?= { has_variable = kms_gave_men } exists = scope:kms_settled } desc = kehillah_messiah.0080.men_settled }
+							triggered_desc = { trigger = { primary_title ?= { has_variable = kms_gave_men } } desc = kehillah_messiah.0080.men }
+							triggered_desc = { trigger = { exists = scope:kms_settled } desc = kehillah_messiah.0080.settled }
+							desc = kehillah_messiah.0080.nothing_more
+						}
+						triggered_desc = { trigger = { exists = scope:kms_poet NOT = { scope:kms_poet = root } } desc = kehillah_messiah.0080.poet }
+					}
+					left_icon = scope:kms_man
+				}
+			}
+			primary_title = { kehillah_ms_clean_title_effect = yes }
+		}
+	}
+}
+
 kehillah_messiah.0080 = {
 	type = character_event
 	title = {
@@ -1147,7 +1255,6 @@ kehillah_messiah.0080 = {
 	desc = {
 		first_valid = {
 			triggered_desc = { trigger = { this = scope:kms_man scope:kms_fate = flag:arrived } desc = kehillah_messiah.0080.me_arrived }
-			triggered_desc = { trigger = { this = scope:kms_man scope:kms_fate = flag:won } desc = kehillah_messiah.0080.me_won }
 			triggered_desc = { trigger = { this = scope:kms_man } desc = kehillah_messiah.0080.me }
 			triggered_desc = { trigger = { scope:kms_fate = flag:won } desc = kehillah_messiah.0080.won }
 			triggered_desc = { trigger = { scope:kms_fate = flag:seized exists = scope:kms_lord } desc = kehillah_messiah.0080.seized }
@@ -1165,10 +1272,7 @@ kehillah_messiah.0080 = {
 				desc = kehillah_messiah.0080.nothing_more
 			}
 			triggered_desc = { trigger = { scope:kms_side = flag:support } desc = kehillah_messiah.0080.i_supported }
-			triggered_desc = { trigger = { scope:kms_side = flag:spared } desc = kehillah_messiah.0080.i_was_spared }
-			triggered_desc = { trigger = { scope:kms_side = flag:withdrew } desc = kehillah_messiah.0080.i_withdrew }
-			triggered_desc = { trigger = { scope:kms_side = flag:hold } desc = kehillah_messiah.0080.i_held }
-			desc = kehillah_messiah.0080.i_waited
+			desc = kehillah_messiah.0080.i_held
 		}
 		triggered_desc = { trigger = { primary_title ?= { has_variable = kms_gave_gold } NOT = { scope:kms_is_good = yes } } desc = kehillah_messiah.0080.gold }
 		first_valid = {
@@ -1201,34 +1305,6 @@ kehillah_messiah.0080 = {
 	}
 	trigger = { is_kehillah_leader_trigger = yes }
 	immediate = {
-		save_scope_value_as = { name = kms_is_good value = no }
-		if = {
-			limit = {
-				OR = {
-					scope:kms_fate = flag:arrived
-					scope:kms_fate = flag:won
-				}
-			}
-			save_scope_value_as = { name = kms_is_good value = yes }
-		}
-		save_scope_value_as = { name = kms_side value = flag:wait }
-		if = {
-			limit = { primary_title = { has_variable = kms_answer var:kms_answer = flag:support } }
-			save_scope_value_as = { name = kms_side value = flag:support }
-		}
-		else_if = {
-			limit = { primary_title = { has_variable = kms_withdrew } }
-			save_scope_value_as = { name = kms_side value = flag:withdrew }
-		}
-		else_if = {
-			limit = { primary_title = { has_variable = kms_spared } }
-			save_scope_value_as = { name = kms_side value = flag:spared }
-		}
-		else_if = {
-			# Only a leader who wrote has held anybody back.
-			limit = { primary_title = { has_variable = kms_wrote } }
-			save_scope_value_as = { name = kms_side value = flag:hold }
-		}
 		clear_saved_scope = kms_my_lord
 		domicile.domicile_location.county.holder.top_liege ?= { save_scope_as = kms_my_lord }
 	}
@@ -1277,16 +1353,6 @@ kehillah_messiah.0080 = {
 		}
 	}
 	option = {
-		name = kehillah_messiah.0080.patient
-		trigger = {
-			NOT = { scope:kms_is_good = yes }
-			NOR = {
-				scope:kms_side = flag:support
-				scope:kms_side = flag:hold
-			}
-		}
-	}
-	option = {
 		name = kehillah_messiah.0080.guardian
 		trigger = {
 			NOT = { scope:kms_is_good = yes }
@@ -1298,11 +1364,8 @@ kehillah_messiah.0080 = {
 	option = {
 		name = kehillah_messiah.0080.good
 		trigger = { scope:kms_is_good = yes }
-		if = {
-			limit = { scope:kms_side = flag:support }
-			add_piety = medium_piety_gain
-			add_prestige = medium_prestige_gain
-		}
+		add_piety = medium_piety_gain
+		add_prestige = medium_prestige_gain
 	}
 	after = {
 		hidden_effect = {
@@ -1741,6 +1804,9 @@ kehillah_messiah.0110 = {
 	lower_right_portrait = { trigger = { exists = scope:kms_h2 NOT = { scope:kms_h2 = root } } character = scope:kms_h2 }
 	trigger = { scope:kms_man ?= { is_alive = yes is_jewish_character_trigger = yes } }
 	immediate = {
+		# What every supporter gains (.0080, which this one does not get).
+		add_piety = medium_piety_gain
+		add_prestige = medium_prestige_gain
 		scope:kms_man.faith = { save_scope_as = kms_faith }
 		clear_saved_scope = kms_nasi
 		clear_saved_scope = kms_high_priest
