@@ -21,12 +21,9 @@ Jerusalem once it stands, and for a sacrifice during the pilgrimage.
 
 ## Where they are used
 
-- **The service is restored** (new, `kehillah_revival.0042`, from the decision): the altar.
-- **The Temple is finished** (new, `kehillah_revival.0043`, for a Jewish holder of Jerusalem): the court.
-  If the service has not been restored, the text says so.
-- **A High Priest is seated** (new, `kehillah_kohen_gadol.0003`, only once the Temple stands): the hall if
-  the restorer is that Kohen, otherwise the court, because he may not go in. Before, the restorer was the
-  one player who heard nothing.
+- **The events of the rebuilt Temple.** The three events first written here (`kehillah_revival.0042`,
+  `.0043` and a visible `kehillah_kohen_gadol.0003`) were joined into the chain of
+  [the rebuilt Temple](2026-12-27-temple-rebuilt.md) the same day; that note says which picture goes where.
 - **Pilgrimage to Jerusalem:** the window, its header for Jewish pilgrims, and every vanilla event with the
   `pilgrimage_destination` theme. Vanilla's `holy_site_jerusalem` background as well.
 - Vanilla's arrival text said the Third Temple "is prophesied to be rebuilt". Once it stands, it says so.
@@ -54,7 +51,8 @@ The numbers are first guesses, set around the old reward of 200.
 
 1. `event kehillah_revival_debug.0004`, wait two days: `debug.log` should say `the Temple stands=yes`. The
    upgrade obeys the building's own conditions, so it may say no; then build it with instant build.
-2. `event kehillah_revival.0042` and `event kehillah_revival.0043`: the altar and the court.
-3. Take the decision to restore the Kohen Gadol as a Kohen: the hall.
+2. The chain itself: `event kehillah_temple_rebuilt_debug.1`, as the other note says. The court, then the
+   altar at the first service if you light the fire.
+3. The same as a Kohen who names himself: the hall.
 4. Go on pilgrimage to Jerusalem from another capital: the arrival text, the window, then the altar.
    Check the faces for light, and that nobody covers the menorah or the altar.

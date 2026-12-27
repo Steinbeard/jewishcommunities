@@ -86,20 +86,22 @@ kehillah_revival_sermon_effect = {
 }
 
 # Character scope: saves the Kohen at the altar as kehillah_altar_kohen. The High
-# Priest first, then the most learned Kohen at the court that holds Jerusalem,
+# Priest of his faith first, then the most learned Kohen at the court that holds Jerusalem,
 # then its ruler. Nobody is saved when the only Kohen there is this character.
 kehillah_save_altar_kohen_effect = {
     save_scope_as = kehillah_altar_visitor
     if = {
         limit = {
-            exists = global_var:kehillah_kohen_gadol_title.holder
-            global_var:kehillah_kohen_gadol_title.holder = {
-                kehillah_can_serve_at_altar_trigger = yes
-                faith = scope:kehillah_altar_visitor.faith
-                NOT = { this = scope:kehillah_altar_visitor }
+            faith = {
+                has_variable = kehillah_kohen_gadol_title
+                var:kehillah_kohen_gadol_title.holder ?= {
+                    kehillah_can_serve_at_altar_trigger = yes
+                    faith = scope:kehillah_altar_visitor.faith
+                    NOT = { this = scope:kehillah_altar_visitor }
+                }
             }
         }
-        global_var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_altar_kohen }
+        faith.var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_altar_kohen }
     }
     else = {
         title:c_jerusalem.holder ?= {
