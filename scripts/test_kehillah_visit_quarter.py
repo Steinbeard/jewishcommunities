@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("0001", "0002", "0004", "0005", "0006", "0007", "0008")
+PAGES = ("0001", "0002", "0004", "0005", "0006", "0007", "0008", "0009", "0010")
 
 
 def read(path):
@@ -37,14 +37,15 @@ class QuarterTest(unittest.TestCase):
                 self.assertTrue(any(way in option for way in ways_out), option[:80])
 
     def test_a_page_can_always_be_left(self):
-        for page, option in (("0001", "0001.d"), ("0002", "0002.d"), ("0006", "0006.leave"), ("0007", "0007.leave"), ("0008", "0008.leave")):
+        for page, option in (("0001", "0001.d"), ("0002", "0002.d"), ("0006", "0006.leave"), ("0007", "0007.leave"), ("0008", "0008.leave"),
+                             ("0009", "0009.back"), ("0010", "0010.back")):
             block = self.event(page).split(f"name = kehillah_visit.{option}\n", 1)[1].split("\n\t}", 1)[0]
             self.assertNotIn("trigger = {", block, option)
 
     def test_rolls_have_both_outcomes(self):
         loc = read("localization/english/kehillah_visit_community_l_english.yml")
         rolls = re.findall(r"KEY = (\S+)[\s\S]*?WIN = (\S+)\s+LOSE = (\S+)", self.visit)
-        self.assertGreaterEqual(len(rolls), 10)
+        self.assertGreaterEqual(len(rolls), 9)
         for key, win, lose in rolls:
             self.assertIn(f"\n{win} = {{", self.effects)
             self.assertIn(f"\n{lose} = {{", self.effects)

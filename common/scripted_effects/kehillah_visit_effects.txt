@@ -136,6 +136,7 @@ kehillah_visit_arrive_effect = {
 		limit = { NOT = { exists = scope:visiting_location } }
 		location = { save_scope_as = visiting_location }
 	}
+	kehillah_visit_know_visitor_effect = yes
 }
 kehillah_visit_back_to_quarter_effect = {
 	hidden_effect = { save_scope_value_as = { name = kehillah_visit_inside value = yes } }
@@ -230,7 +231,10 @@ kehillah_visit_opinion_effect = {
 
 # --- At the leader's table
 kehillah_visit_tale_win_effect = {
-	add_prestige = medium_prestige_gain
+	if = {
+		limit = { kehillah_visit_table_pays_trigger = yes }
+		add_prestige = minor_prestige_gain
+	}
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
 	kehillah_visit_talk_effect = { HOW = good }
 }
@@ -238,17 +242,26 @@ kehillah_visit_tale_lose_effect = {
 	add_prestige = minor_prestige_loss
 }
 kehillah_visit_argue_win_effect = {
-	add_learning_lifestyle_xp = medium_lifestyle_xp
-	add_prestige = minor_prestige_gain
+	if = {
+		limit = { kehillah_visit_table_pays_trigger = yes }
+		add_learning_lifestyle_xp = medium_lifestyle_xp
+	}
+	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
 	kehillah_visit_talk_effect = { HOW = good }
 }
 kehillah_visit_argue_lose_effect = {
-	add_learning_lifestyle_xp = minor_lifestyle_xp
+	if = {
+		limit = { kehillah_visit_table_pays_trigger = yes }
+		add_learning_lifestyle_xp = minor_lifestyle_xp
+	}
 	add_prestige = minor_prestige_loss
 }
 # --- In the synagogue
 kehillah_visit_torah_win_effect = {
-	add_piety = medium_piety_gain
+	if = {
+		limit = { kehillah_visit_prayer_pays_trigger = yes }
+		add_piety = minor_piety_gain
+	}
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
 	kehillah_visit_talk_effect = { HOW = good }
 }
@@ -257,19 +270,24 @@ kehillah_visit_torah_lose_effect = {
 	kehillah_visit_talk_effect = { HOW = bad }
 }
 kehillah_visit_sermon_win_effect = {
-	add_prestige = medium_prestige_gain
-	add_piety = medium_piety_gain
+	if = {
+		limit = { kehillah_visit_prayer_pays_trigger = yes }
+		add_prestige = minor_prestige_gain
+		add_piety = minor_piety_gain
+	}
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 15 }
 	kehillah_visit_talk_effect = { HOW = good }
 }
 kehillah_visit_sermon_lose_effect = {
-	add_prestige = medium_prestige_loss
+	add_prestige = minor_prestige_loss
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = disappointed_opinion BY = -10 }
 	kehillah_visit_talk_effect = { HOW = bad }
 }
 kehillah_visit_women_win_effect = {
-	add_prestige = minor_prestige_gain
-	add_diplomacy_lifestyle_xp = medium_lifestyle_xp
+	if = {
+		limit = { kehillah_visit_prayer_pays_trigger = yes }
+		add_diplomacy_lifestyle_xp = medium_lifestyle_xp
+	}
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = 10 }
 	kehillah_visit_talk_effect = { HOW = good }
 }
@@ -279,7 +297,10 @@ kehillah_visit_women_lose_effect = {
 	kehillah_visit_talk_effect = { HOW = bad }
 }
 kehillah_visit_scroll_win_effect = {
-	add_prestige = medium_prestige_gain
+	if = {
+		limit = { kehillah_visit_prayer_pays_trigger = yes }
+		add_prestige = minor_prestige_gain
+	}
 	kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_scholar MODIFIER = respect_opinion BY = 15 }
 	kehillah_visit_talk_effect = { HOW = good }
 }
@@ -293,6 +314,7 @@ kehillah_visit_prayed_effect = {
 	hidden_effect = {
 		add_to_variable_list = { name = kehillah_visit_prayed_at target = scope:kehillah_visit_title years = 1 }
 	}
+	kehillah_visit_share_cooldown_effect = { VAR = 1045_contemplated_garden_recently }
 	kehillah_visit_back_to_quarter_effect = yes
 }
 
@@ -300,13 +322,33 @@ kehillah_visit_prayed_effect = {
 kehillah_visit_fill_wagons_effect = {
 	domicile ?= { change_provisions = { value = max_provisions subtract = provisions } }
 }
-kehillah_visit_haggle_win_effect = {
-	remove_short_term_gold = kehillah_visit_supplies_cheap_value
+kehillah_visit_buy_win_effect = {
+	if = {
+		limit = { kehillah_visit_cheap_for_him_trigger = yes }
+		remove_short_term_gold = kehillah_visit_supplies_cheap_value
+	}
+	else = { remove_short_term_gold = kehillah_visit_supplies_price_value }
 	kehillah_visit_fill_wagons_effect = yes
+	kehillah_visit_argued_price_effect = { HOW = success }
 }
-kehillah_visit_haggle_lose_effect = {
+kehillah_visit_buy_lose_effect = {
 	remove_short_term_gold = kehillah_visit_supplies_dear_value
 	kehillah_visit_fill_wagons_effect = yes
+	kehillah_visit_argued_price_effect = { HOW = fail }
+}
+# The same mark as the base game's supply merchant sets, who then listens to no more arguments and,
+# after a failed one, asks more.
+kehillah_visit_argued_price_effect = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_variable = 1010_has_convinced_recently } }
+			set_variable = {
+				name = 1010_has_convinced_recently
+				value = flag:$HOW$
+				days = visit_settlement_minimum_cooldown_days
+			}
+		}
+	}
 }
 kehillah_visit_sell_win_effect = { add_gold = kehillah_visit_goods_good_price_value }
 kehillah_visit_sell_lose_effect = { add_gold = kehillah_visit_goods_poor_price_value }
@@ -355,4 +397,308 @@ kehillah_visit_stay_in_market_effect = {
 	hidden_effect = { save_scope_value_as = { name = kehillah_visit_in_market value = yes } }
 	custom_tooltip = kehillah_visit_back_to_market_tt
 	trigger_event = kehillah_visit.0008
+}
+
+# =====================================================================
+# WHO THE VISITOR IS TO THEM (2026-12-27).
+# docs/implementation/2026-12-27-visit-greetings-and-home-offer.md
+# =====================================================================
+
+# Scope: the visitor. Once in a visit. Saves
+#   kehillah_visit_greet        flag:kvg_...: the first of these facts that holds. Not saved if
+#                               none does.
+#   kehillah_visit_table_shut   flag:kvt_ban, kvt_claim or kvt_rival: he is not asked to the table
+#   kehillah_visit_spouse       with kvg_inlaw, the one they are related through
+#   kehillah_visit_book         with kvg_author
+# The options and the texts read only these, so nothing is looked up while a page is open.
+kehillah_visit_know_visitor_effect = {
+	if = {
+		limit = { NOT = { exists = scope:kehillah_visit_known } }
+		save_scope_value_as = { name = kehillah_visit_known value = yes }
+		kehillah_tie_effect = { OTHER = scope:kehillah_visit_leader }
+		if = {
+			limit = { kehillah_visit_under_ban_trigger = yes }
+			save_scope_value_as = { name = kehillah_visit_table_shut value = flag:kvt_ban }
+		}
+		else_if = {
+			limit = {
+				kehillah_ms_claimant_trigger = yes
+				kehillah_visit_claim_answered_trigger = { ANSWER = hold }
+			}
+			save_scope_value_as = { name = kehillah_visit_table_shut value = flag:kvt_claim }
+		}
+		else_if = {
+			limit = { has_relation_rival = scope:kehillah_visit_leader }
+			save_scope_value_as = { name = kehillah_visit_table_shut value = flag:kvt_rival }
+		}
+		# A claimant whose movement runs: what this community said to him.
+		if = {
+			limit = { kehillah_ms_claimant_trigger = yes }
+			if = {
+				limit = {
+					kehillah_visit_under_ban_trigger = yes
+				}
+				save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_banned }
+			}
+			else_if = {
+				limit = {
+					kehillah_visit_claim_answered_trigger = { ANSWER = support }
+				}
+				save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_support }
+			}
+			else_if = {
+				limit = {
+					kehillah_visit_claim_answered_trigger = { ANSWER = hold }
+				}
+				save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_hold }
+			}
+			else_if = {
+				limit = {
+					# Whoever was warned, or withdrew, waits (kehillah_ms_heeds_effect).
+					kehillah_visit_claim_answered_trigger = { ANSWER = wait }
+					scope:kehillah_visit_title = {
+						OR = {
+							has_variable = kms_warned
+							has_variable = kms_withdrew
+						}
+					}
+				}
+				save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_warned }
+			}
+			else_if = {
+				limit = {
+					kehillah_visit_claim_answered_trigger = { ANSWER = wait }
+				}
+				save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_wait }
+			}
+			else = { save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_new } }
+		}
+		else_if = {
+			limit = {
+				kehillah_visit_under_ban_trigger = yes
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_ban }
+		}
+		# What the leader is to him (kehillah_tie_effect). A rival of his own family is a rival.
+		else_if = {
+			limit = { has_relation_rival = scope:kehillah_visit_leader }
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_rival }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:spouse
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_spouse }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:child
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_child }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:parent
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_parent }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:sibling
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_sibling }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:kin
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_kin }
+		}
+		else_if = {
+			limit = { any_spouse = { is_close_or_extended_family_of = scope:kehillah_visit_leader } }
+			random_spouse = {
+				limit = { is_close_or_extended_family_of = scope:kehillah_visit_leader }
+				save_scope_as = kehillah_visit_spouse
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_inlaw }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:teacher
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_teacher }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:student
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_student }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:partner
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_partner }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:fellow
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_fellow }
+		}
+		else_if = {
+			limit = {
+				scope:kti_tie ?= flag:friend
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_friend }
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_visit_leader = { opinion = { target = root value >= kehillah_visit_loved_opinion_value } }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_loved }
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_visit_leader = { opinion = { target = root value <= kehillah_visit_hated_opinion_value } }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_hated }
+		}
+		# The rest is for somebody they have not had at the table within the year.
+		else_if = {
+			limit = { kehillah_visit_welcomed_here_trigger = yes }
+			clear_saved_scope = kehillah_visit_greet
+		}
+		else_if = {
+			limit = {
+				kehillah_is_karaite_character_trigger = yes
+				scope:kehillah_visit_leader.rite ?= { kehillah_rite_rabbanite_trigger = yes }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_karaite }
+		}
+		else_if = {
+			limit = {
+				scope:kehillah_visit_leader = { kehillah_is_karaite_character_trigger = yes }
+				rite ?= { kehillah_rite_rabbanite_trigger = yes }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_rabbanite }
+		}
+		else_if = {
+			limit = {
+				NOT = { rite = scope:kehillah_visit_leader.rite }
+				faith = scope:kehillah_visit_leader.faith
+				rite = { "divergence(scope:kehillah_visit_leader.rite)" < major_rite_divergence_value }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_rite_close }
+		}
+		else_if = {
+			limit = {
+				NOT = { rite = scope:kehillah_visit_leader.rite }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_rite_far }
+		}
+		else_if = {
+			limit = {
+				has_trait = ben_david
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_david }
+		}
+		else_if = {
+			limit = { kehillah_visit_wrote_a_book_here_trigger = yes }
+			random_in_global_list = {
+				variable = kehillah_books
+				limit = {
+					var:kehillah_bk_author ?= root
+					save_temporary_scope_as = kehillah_bk
+					scope:kehillah_visit_title = {
+						is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bk }
+					}
+				}
+				save_scope_as = kehillah_visit_book
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_author }
+		}
+		else_if = {
+			limit = {
+				kehillah_is_ordained_rabbi_trigger = yes
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_rabbi }
+		}
+		else_if = {
+			limit = {
+				learning >= kehillah_visit_learned_value
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_learned }
+		}
+		else_if = {
+			limit = {
+				prestige_level >= high_prestige_level
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_famous }
+		}
+		else_if = {
+			limit = {
+				prestige_level <= 1
+				NOT = { dynasty ?= { dynasty_prestige_level >= 3 } }
+			}
+			save_scope_value_as = { name = kehillah_visit_greet value = flag:kvg_obscure }
+		}
+	}
+}
+
+# Scope: the visitor, at the gate. The leader takes to him or against him, once in a year. It
+# is listed among the leader's opinions.
+kehillah_visit_greeted_effect = {
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_visit_inside }
+			exists = scope:kehillah_visit_greet
+			NOT = { is_target_in_variable_list = { name = kehillah_visit_greeted_at target = scope:kehillah_visit_title } }
+		}
+		if = {
+			limit = {
+				OR = {
+					scope:kehillah_visit_greet = flag:kvg_support
+					scope:kehillah_visit_greet = flag:kvg_david
+					scope:kehillah_visit_greet = flag:kvg_author
+					scope:kehillah_visit_greet = flag:kvg_rabbi
+					scope:kehillah_visit_greet = flag:kvg_learned
+					scope:kehillah_visit_greet = flag:kvg_famous
+				}
+			}
+			scope:kehillah_visit_leader = {
+				add_opinion = { target = root modifier = kehillah_visit_welcome_guest_opinion years = kehillah_visit_greeted_years_value }
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					scope:kehillah_visit_greet = flag:kvg_banned
+					scope:kehillah_visit_greet = flag:kvg_ban
+					scope:kehillah_visit_greet = flag:kvg_hold
+					scope:kehillah_visit_greet = flag:kvg_warned
+					scope:kehillah_visit_greet = flag:kvg_karaite
+					scope:kehillah_visit_greet = flag:kvg_rabbanite
+					scope:kehillah_visit_greet = flag:kvg_rite_far
+				}
+			}
+			scope:kehillah_visit_leader = {
+				add_opinion = { target = root modifier = kehillah_visit_unwelcome_guest_opinion years = kehillah_visit_greeted_years_value }
+			}
+		}
+		hidden_effect = {
+			add_to_variable_list = { name = kehillah_visit_greeted_at target = scope:kehillah_visit_title years = 1 }
+		}
+	}
+}
+
+# Scope: the visitor. $VAR$ is a cooldown of the base game's settlement visit, or our own of the
+# same length.
+kehillah_visit_share_cooldown_effect = {
+	hidden_effect = {
+		if = {
+			limit = { NOT = { has_variable = $VAR$ } }
+			set_variable = { name = $VAR$ value = yes days = visit_settlement_minimum_cooldown_days }
+		}
+	}
 }
