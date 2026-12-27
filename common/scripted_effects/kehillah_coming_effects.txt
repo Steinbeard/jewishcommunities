@@ -13,7 +13,10 @@
 #                             kehillah_press_community_claim_effect)
 #   kehillah_came_by_lord     and the lord who gave it to him
 #   kehillah_came_unwanted    against the community's leaning
+#   kehillah_came_home        the winner of a dispute, if he lived there
 #   kehillah_came_officers    list: the officers who served the leader before him
+# On a leader who left a seat: the list kehillah_seats_led. Neither man gets the
+# newcomer's scenes (kehillah_new_seat_returned_trigger).
 # =====================================================================
 
 # Root: the new leader; scope:title and, if there was one, scope:previous_holder
@@ -40,6 +43,7 @@ kehillah_coming_record_effect = {
 			remove_variable = kehillah_came_by_dispute
 			remove_variable = kehillah_came_by_lord
 			remove_variable = kehillah_came_unwanted
+			remove_variable = kehillah_came_home
 			if = {
 				limit = { NOT = { exists = scope:previous_holder } }
 				set_variable = { name = kehillah_came_how value = flag:founded years = 2 }
@@ -72,6 +76,21 @@ kehillah_coming_note_officers_effect = {
 	}
 }
 
+# Scope and caller as above.
+kehillah_coming_note_led_effect = {
+	if = {
+		limit = {
+			NOT = {
+				is_target_in_variable_list = {
+					name = kehillah_seats_led
+					target = scope:kehillah_claims_seat
+				}
+			}
+		}
+		add_to_variable_list = { name = kehillah_seats_led target = scope:kehillah_claims_seat }
+	}
+}
+
 # Scope: the claimant about to take scope:kehillah_claim_seat. The scopes of the
 # dispute are there when one led to it (kehillah_dispute.0060).
 kehillah_coming_note_dispute_effect = {
@@ -79,6 +98,31 @@ kehillah_coming_note_dispute_effect = {
 	scope:kehillah_claim_seat = {
 		remove_variable = kehillah_came_by_lord
 		remove_variable = kehillah_came_unwanted
+		remove_variable = kehillah_came_home
+		# Asked before the seat changes hands. The title's own history knows a
+		# former leader from before his list was kept.
+		if = {
+			limit = {
+				any_past_holder = { this = scope:kcm_winner }
+				scope:kcm_winner = {
+					NOT = {
+						is_target_in_variable_list = {
+							name = kehillah_seats_led
+							target = scope:kehillah_claim_seat
+						}
+					}
+				}
+			}
+			scope:kcm_winner = {
+				add_to_variable_list = { name = kehillah_seats_led target = scope:kehillah_claim_seat }
+			}
+		}
+		if = {
+			limit = {
+				scope:kcm_winner = { is_courtier_of = scope:kehillah_claim_seat.holder }
+			}
+			set_variable = { name = kehillah_came_home value = scope:kcm_winner years = 2 }
+		}
 		set_variable = { name = kehillah_came_by_dispute value = scope:kcm_winner years = 2 }
 		if = {
 			limit = {
