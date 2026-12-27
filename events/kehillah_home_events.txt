@@ -1,0 +1,60 @@
+﻿# =====================================================================
+# THE HOME COMMUNITY -- events. 2026-12-27.
+# docs/implementation/2026-12-27-visit-greetings-and-home-offer.md
+#
+#   .0001  A community asks a player to make it his home. root = the
+#          traveller, scope:kehillah_home_here = the community's title,
+#          scope:kehillah_home_leader = its leader. Fired by
+#          kehillah_home_offer_effect.
+# =====================================================================
+
+namespace = kehillah_home
+
+kehillah_home.0001 = {
+	type = character_event
+	title = kehillah_home.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { government_has_flag = government_is_merchant }
+				desc = kehillah_home.0001.desc_merchant
+			}
+			desc = kehillah_home.0001.desc_traveller
+		}
+		desc = kehillah_home.0001.desc_offer
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_home_old }
+			desc = kehillah_home.0001.desc_old
+		}
+	}
+	theme = friendly
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { character = scope:kehillah_home_leader animation = personality_honorable }
+	trigger = {
+		exists = scope:kehillah_home_here
+		exists = scope:kehillah_home_leader
+		kehillah_home_traveller_trigger = yes
+		NOT = { kehillah_home_is_home_trigger = { TITLE = scope:kehillah_home_here } }
+	}
+	immediate = {
+		if = {
+			limit = { has_variable = kehillah_home_community }
+			var:kehillah_home_community = { save_scope_as = kehillah_home_old }
+		}
+	}
+
+	option = {
+		name = kehillah_home.0001.accept
+		kehillah_home_join_effect = { TITLE = scope:kehillah_home_here }
+	}
+	option = {
+		name = kehillah_home.0001.decline
+		kehillah_home_decline_effect = yes
+	}
+	option = {
+		name = kehillah_home.0001.keep
+		trigger = { exists = scope:kehillah_home_old }
+		kehillah_home_decline_effect = yes
+	}
+}

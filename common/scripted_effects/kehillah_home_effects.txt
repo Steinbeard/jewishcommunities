@@ -9,6 +9,8 @@ kehillah_home_join_effect = {
 	save_scope_as = kehillah_home_member
 	$TITLE$ = { save_scope_as = kehillah_home_new }
 	custom_tooltip = kehillah_home_join_tt
+	custom_tooltip = kehillah_home_tithe_tt
+	custom_tooltip = kehillah_home_seat_tt
 	hidden_effect = {
 		if = {
 			limit = {
@@ -51,17 +53,37 @@ kehillah_home_leave_effect = {
 	remove_variable ?= kehillah_home_community
 }
 
-# Scope: the member, joined automatically (a merchant's seat, an
-# adventurer's year). A notice for a player.
-kehillah_home_auto_join_effect = {
-	kehillah_home_join_effect = { TITLE = $TITLE$ }
+# Scope: a traveller who has earned a home there (a merchant's seat, an
+# adventurer's year). The computer's travellers join; a player is asked
+# (2026-12-27, kehillah_home.0001). If this is a bad moment for it, or he
+# declined within five years, nothing happens and the next season tries again.
+kehillah_home_ask_or_join_effect = {
 	if = {
-		limit = { is_ai = no }
-		send_interface_message = {
-			type = msg_kehillah_news_move
-			title = kehillah_home_msg_joined_t
-			desc = kehillah_home_msg_joined_member
-			left_icon = scope:kehillah_home_new.holder
+		limit = { is_ai = yes }
+		kehillah_home_join_effect = { TITLE = $TITLE$ }
+	}
+	else_if = {
+		limit = { kehillah_home_may_be_asked_trigger = { TITLE = $TITLE$ } }
+		kehillah_home_offer_effect = { TITLE = $TITLE$ }
+	}
+}
+# Scope: the traveller, a player.
+kehillah_home_offer_effect = {
+	$TITLE$ = {
+		save_scope_as = kehillah_home_here
+		holder = { save_scope_as = kehillah_home_leader }
+	}
+	set_variable = { name = kehillah_home_offer_open value = yes days = 60 }
+	trigger_event = kehillah_home.0001
+}
+# Scope: the traveller, in an option of kehillah_home.0001.
+kehillah_home_decline_effect = {
+	custom_tooltip = kehillah_home_decline_tt
+	hidden_effect = {
+		add_to_variable_list = {
+			name = kehillah_home_declined_at
+			target = scope:kehillah_home_here
+			years = kehillah_home_decline_years
 		}
 	}
 }
@@ -92,7 +114,7 @@ kehillah_home_seasonal_effect = {
 					exists = scope:kehillah_home_here
 					NOT = { kehillah_home_is_home_trigger = { TITLE = scope:kehillah_home_here } }
 				}
-				kehillah_home_auto_join_effect = { TITLE = scope:kehillah_home_here }
+				kehillah_home_ask_or_join_effect = { TITLE = scope:kehillah_home_here }
 			}
 		}
 		# An adventurer: a year in one community's county.
@@ -123,7 +145,7 @@ kehillah_home_seasonal_effect = {
 				}
 				if = {
 					limit = { var:kehillah_home_stay_seasons >= kehillah_home_stay_seasons }
-					kehillah_home_auto_join_effect = { TITLE = scope:kehillah_home_here }
+					kehillah_home_ask_or_join_effect = { TITLE = scope:kehillah_home_here }
 				}
 			}
 		}
