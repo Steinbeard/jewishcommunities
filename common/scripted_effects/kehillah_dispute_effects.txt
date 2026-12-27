@@ -1,0 +1,362 @@
+﻿# =====================================================================
+# A DISPUTED LEADERSHIP (2026-12-27). A man with a claim on a community's
+# seat disputes it with the living head, before the community, for about a
+# year. docs/implementation/2026-12-27-disputed-leadership.md.
+#
+# It is a chain of dated events (events/kehillah_dispute_events.txt), and
+# everything it knows is kept on the community's title, scope:kds_seat:
+#   kehillah_dispute_claimant, _head    the two men
+#   kehillah_dispute_round              1 to 3
+#   kehillah_dispute_full_claim         he has a full claim, not a weak one
+#   kehillah_dispute_points_c, _h       what each man's acts were worth
+#   kehillah_dispute_act_c, _act_h      each man's last act, for the texts
+#   kehillah_dispute_pending            the next step is somebody else's
+#   kehillah_dispute_appealed_c, _h     he has been to the lord
+#   kehillah_dispute_gift_c, _h         and brought him a gift
+#   kehillah_dispute_ruling             what the lord said
+#   kehillah_dispute_lean, _lord_lean   the widget's two bars
+#   kehillah_dispute_alive              runs out if nobody takes a step
+#   kehillah_dispute_rest               ten years; the computer opens no other
+# On both men kehillah_dispute_seat is the title. A man who failed has the
+# title in his list kehillah_dispute_barred for ten years.
+#
+# A scheme was considered. A scheme that is not secret is never exposed, so
+# the game shows the other man nothing of it, and its odds are its owner's
+# alone. Here both men must see the same leaning.
+# =====================================================================
+
+# Scope: the claimant. Requires scope:kds_seat.
+kehillah_dispute_open_effect = {
+	save_scope_as = kds_claimant
+	scope:kds_seat = {
+		holder = { save_scope_as = kds_head }
+		kehillah_dispute_forget_effect = yes
+		set_variable = { name = kehillah_dispute_claimant value = scope:kds_claimant }
+		set_variable = { name = kehillah_dispute_head value = scope:kds_head }
+		set_variable = { name = kehillah_dispute_round value = 1 }
+		set_variable = { name = kehillah_dispute_points_c value = 0 }
+		set_variable = { name = kehillah_dispute_points_h value = 0 }
+		set_variable = { name = kehillah_dispute_rest value = yes years = 10 }
+		if = {
+			limit = {
+				scope:kds_claimant = {
+					NOT = {
+						is_target_in_variable_list = {
+							name = kehillah_weak_community_claims
+							target = scope:kds_seat
+						}
+					}
+				}
+			}
+			set_variable = { name = kehillah_dispute_full_claim value = yes }
+		}
+	}
+	# A computer's wanderer brings his camp to the town.
+	if = {
+		limit = {
+			is_ai = yes
+			has_government = landless_adventurer_government
+			exists = domicile
+			NOT = { location.county ?= scope:kds_seat.title_capital_county }
+		}
+		domicile = { move_domicile = scope:kds_seat.title_capital_county.title_province }
+	}
+	set_variable = { name = kehillah_dispute_seat value = scope:kds_seat }
+	add_character_modifier = { modifier = kehillah_dispute_claimant_modifier years = 2 }
+	scope:kds_head = {
+		set_variable = { name = kehillah_dispute_seat value = scope:kds_seat }
+		add_character_modifier = { modifier = kehillah_dispute_head_modifier years = 2 }
+		add_opinion = {
+			target = scope:kds_claimant
+			modifier = kehillah_dispute_rival_opinion
+		}
+	}
+	kehillah_dispute_load_effect = yes
+	kehillah_dispute_touch_effect = yes
+	scope:kds_head = {
+		# A player is told the day it opens.
+		if = {
+			limit = { is_ai = no }
+			trigger_event = kehillah_dispute.0005
+		}
+		trigger_event = {
+			id = kehillah_dispute.0001
+			days = kehillah_dispute_first_days
+		}
+	}
+	debug_log = "KEHILLAH_DISPUTE: opened"
+	debug_log_scopes = no
+}
+
+# Scope: any. Requires scope:kds_seat with a dispute. Saves the two men and
+# the lord, and works out both leanings for the widget.
+kehillah_dispute_load_effect = {
+	scope:kds_seat = {
+		var:kehillah_dispute_claimant ?= { save_scope_as = kds_claimant }
+		var:kehillah_dispute_head ?= { save_scope_as = kds_head }
+		clear_saved_scope = kds_lord
+		title_capital_county.holder.top_liege ?= {
+			if = {
+				limit = {
+					NOT = { this = scope:kds_claimant }
+					NOT = { this = scope:kds_head }
+				}
+				save_scope_as = kds_lord
+			}
+		}
+		set_variable = { name = kehillah_dispute_lean value = kehillah_dispute_lean_bar_value }
+		if = {
+			limit = { exists = scope:kds_lord }
+			set_variable = { name = kehillah_dispute_lord value = scope:kds_lord }
+			set_variable = { name = kehillah_dispute_lord_lean value = kehillah_dispute_lord_bar_value }
+		}
+	}
+}
+
+# Scope: any. Somebody took a step.
+kehillah_dispute_touch_effect = {
+	scope:kds_seat = {
+		set_variable = {
+			name = kehillah_dispute_alive
+			value = yes
+			days = kehillah_dispute_alive_days
+		}
+	}
+}
+
+# Scope: any. The people a round is about: an officer to be won, the officer
+# who has to be asked, and a man of the community who owes the claimant a
+# favor. Requires scope:kds_seat and the two men.
+kehillah_dispute_people_effect = {
+	clear_saved_scope = kds_officer
+	clear_saved_scope = kds_debtor
+	scope:kds_head = {
+		random_councillor = {
+			limit = {
+				kehillah_dispute_voice_trigger = yes
+				NOT = { scope:kds_seat.var:kehillah_dispute_officer ?= this }
+			}
+			save_scope_as = kds_officer
+		}
+		if = {
+			limit = { NOT = { exists = scope:kds_officer } }
+			random_courtier = {
+				limit = {
+					kehillah_is_baal_bayit_trigger = yes
+					kehillah_dispute_voice_trigger = yes
+				}
+				save_scope_as = kds_officer
+			}
+		}
+		random_courtier = {
+			limit = {
+				kehillah_dispute_voice_trigger = yes
+				OR = {
+					is_councillor_of = scope:kds_head
+					has_any_court_position = yes
+					kehillah_is_baal_bayit_trigger = yes
+				}
+				save_temporary_scope_as = kds_maybe_debtor
+				scope:kds_claimant = { has_usable_hook = scope:kds_maybe_debtor }
+			}
+			save_scope_as = kds_debtor
+		}
+	}
+	if = {
+		limit = { exists = scope:kds_officer }
+		scope:kds_seat = { set_variable = { name = kehillah_dispute_officer value = scope:kds_officer } }
+	}
+}
+
+# --- What an act is worth --------------------------------------------
+# $SIDE$ = c (the claimant) or h (the head). $AMOUNT$ a value.
+kehillah_dispute_gain_effect = {
+	custom_tooltip = kehillah_dispute_gain_$SIDE$_tt
+	hidden_effect = {
+		scope:kds_seat = { change_variable = { name = kehillah_dispute_points_$SIDE$ add = $AMOUNT$ } }
+	}
+}
+kehillah_dispute_lose_effect = {
+	custom_tooltip = kehillah_dispute_lose_$SIDE$_tt
+	hidden_effect = {
+		scope:kds_seat = { change_variable = { name = kehillah_dispute_points_$SIDE$ subtract = $AMOUNT$ } }
+	}
+}
+# His act, for the other man's text.
+kehillah_dispute_act_effect = {
+	hidden_effect = {
+		scope:kds_seat = { set_variable = { name = kehillah_dispute_act_$SIDE$ value = flag:$ACT$ } }
+	}
+}
+
+# --- To the lord ------------------------------------------------------
+# Scope: the man who goes. $SIDE$ = c or h.
+kehillah_dispute_appeal_effect = {
+	custom_tooltip = kehillah_dispute_appeal_tt
+	hidden_effect = {
+		save_scope_as = kds_asker
+		scope:kds_seat = {
+			set_variable = { name = kehillah_dispute_appealed_$SIDE$ value = yes }
+			set_variable = { name = kehillah_dispute_pending value = yes }
+		}
+		scope:kds_lord = { trigger_event = { id = kehillah_dispute.0040 days = 5 } }
+	}
+}
+
+# --- From step to step ------------------------------------------------
+# Scope: any. The claimant has acted: the head answers.
+kehillah_dispute_to_head_effect = {
+	kehillah_dispute_touch_effect = yes
+	scope:kds_seat = { remove_variable = kehillah_dispute_pending }
+	scope:kds_head = { trigger_event = { id = kehillah_dispute.0020 days = 7 } }
+}
+
+# Scope: any. The head has answered: the next round, or the decision.
+kehillah_dispute_next_effect = {
+	kehillah_dispute_touch_effect = yes
+	scope:kds_seat = { remove_variable = kehillah_dispute_pending }
+	if = {
+		limit = { scope:kds_seat = { var:kehillah_dispute_round < 3 } }
+		scope:kds_seat = { change_variable = { name = kehillah_dispute_round add = 1 } }
+		scope:kds_head = {
+			trigger_event = {
+				id = kehillah_dispute.0001
+				days = kehillah_dispute_between_days
+			}
+		}
+	}
+	else = {
+		scope:kds_head = {
+			trigger_event = {
+				id = kehillah_dispute.0002
+				days = kehillah_dispute_decision_days
+			}
+		}
+	}
+}
+
+# --- The end ----------------------------------------------------------
+# Scope: the seat. Nothing of a dispute is left on it or on the two men.
+kehillah_dispute_forget_effect = {
+	var:kehillah_dispute_claimant ?= { kehillah_dispute_forget_man_effect = yes }
+	var:kehillah_dispute_head ?= { kehillah_dispute_forget_man_effect = yes }
+	remove_variable = kehillah_dispute_claimant
+	remove_variable = kehillah_dispute_head
+	remove_variable = kehillah_dispute_round
+	remove_variable = kehillah_dispute_full_claim
+	remove_variable = kehillah_dispute_points_c
+	remove_variable = kehillah_dispute_points_h
+	remove_variable = kehillah_dispute_act_c
+	remove_variable = kehillah_dispute_act_h
+	remove_variable = kehillah_dispute_pending
+	remove_variable = kehillah_dispute_appealed_c
+	remove_variable = kehillah_dispute_appealed_h
+	remove_variable = kehillah_dispute_gift_c
+	remove_variable = kehillah_dispute_gift_h
+	remove_variable = kehillah_dispute_ruling
+	remove_variable = kehillah_dispute_lean
+	remove_variable = kehillah_dispute_lord
+	remove_variable = kehillah_dispute_lord_lean
+	remove_variable = kehillah_dispute_officer
+	remove_variable = kehillah_dispute_alive
+}
+kehillah_dispute_forget_man_effect = {
+	if = {
+		limit = { is_alive = yes }
+		remove_variable = kehillah_dispute_seat
+		remove_character_modifier = kehillah_dispute_claimant_modifier
+		remove_character_modifier = kehillah_dispute_head_modifier
+	}
+}
+
+# Scope: any. It comes to nothing: one of them is dead, in prison, or has
+# left the seat another way. Requires scope:kds_seat.
+kehillah_dispute_lapse_effect = {
+	scope:kds_seat = {
+		var:kehillah_dispute_claimant ?= {
+			save_scope_as = kds_claimant
+			if = {
+				limit = { is_alive = yes is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_office
+					title = kehillah_dispute_lapsed_t
+					desc = kehillah_dispute_lapsed_d
+					left_icon = scope:kds_seat
+				}
+			}
+		}
+		var:kehillah_dispute_head ?= {
+			save_scope_as = kds_head
+			if = {
+				limit = { is_alive = yes is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_office
+					title = kehillah_dispute_lapsed_t
+					desc = kehillah_dispute_lapsed_d
+					left_icon = scope:kds_seat
+				}
+			}
+		}
+		kehillah_dispute_forget_effect = yes
+	}
+	debug_log = "KEHILLAH_DISPUTE: lapsed"
+}
+
+# Scope: the claimant. He gave it up or lost it: not here again for ten years.
+kehillah_dispute_bar_effect = {
+	if = {
+		limit = {
+			NOT = {
+				is_target_in_variable_list = {
+					name = kehillah_dispute_barred
+					target = scope:kds_seat
+				}
+			}
+		}
+		add_to_variable_list = {
+			name = kehillah_dispute_barred
+			target = scope:kds_seat
+			years = 10
+		}
+	}
+	if = {
+		limit = { var:kehillah_means_to_press ?= scope:kds_seat }
+		remove_variable = kehillah_means_to_press
+	}
+}
+
+# Scope: a man in the seat by the lord's word and against the community's
+# will. scope:kds_lord is the lord.
+kehillah_dispute_set_over_effect = {
+	hidden_effect = {
+		remove_character_modifier = kehillah_new_leader_disputed_modifier
+		remove_character_modifier = kehillah_new_leader_doubted_modifier
+		remove_character_modifier = kehillah_new_leader_welcomed_modifier
+		remove_character_modifier = kehillah_new_leader_trusted_modifier
+	}
+	add_character_modifier = { modifier = kehillah_dispute_set_over_modifier years = 10 }
+	every_councillor = {
+		custom = kehillah_dispute_every_officer_tt
+		add_opinion = {
+			target = scope:kds_seated
+			modifier = kehillah_dispute_set_over_opinion
+		}
+	}
+	kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_dispute_set_over_stability }
+	# A new leader brought hope (+50, kehillah_on_title_gain). Not this one.
+	hidden_effect = {
+		if = {
+			limit = { this = scope:kds_claimant }
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_dispute_no_welcome }
+		}
+	}
+	if = {
+		limit = {
+			scope:kds_lord ?= {
+				is_alive = yes
+				can_add_hook = { target = scope:kds_seated type = favor_hook }
+			}
+		}
+		scope:kds_lord = { add_hook = { target = scope:kds_seated type = favor_hook } }
+	}
+}

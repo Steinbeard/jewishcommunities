@@ -1,0 +1,383 @@
+﻿# =====================================================================
+# A DISPUTED LEADERSHIP -- values (2026-12-27).
+# What it is: common/scripted_effects/kehillah_dispute_effects.txt.
+# =====================================================================
+
+# --- Days -----------------------------------------------------------
+# 30 to the first round; each round takes about 10 days between the two men
+# and 110 to the next; 30 from the last answer to the decision.
+kehillah_dispute_first_days = 30
+kehillah_dispute_between_days = 110
+kehillah_dispute_decision_days = 30
+# How long a step may stay without an answer before the yearly look takes the
+# dispute for dead (a lord who died with the letter on his table).
+kehillah_dispute_alive_days = 300
+
+# --- What an act is worth in the community's leaning ----------------
+kehillah_dispute_speech_won = 10
+kehillah_dispute_speech_lost = 6
+kehillah_dispute_officer_won = 4
+kehillah_dispute_officer_lost = 3
+kehillah_dispute_poor = 7
+kehillah_dispute_debtor = 10
+kehillah_dispute_absent = 5
+kehillah_dispute_rally_won = 5
+kehillah_dispute_rally_lost = 4
+kehillah_dispute_answer_won = 9
+kehillah_dispute_answer_lost = 6
+kehillah_dispute_gifts = 5
+kehillah_dispute_offer_refused = 3
+
+# The Stability a man set over the community costs it: a major loss.
+kehillah_dispute_set_over_stability = -50
+kehillah_dispute_no_welcome = -50
+
+# --- The community's leaning ----------------------------------------
+# Root = the seat, with scope:kds_claimant and scope:kds_head. Above 0 it
+# wants the claimant. Also read by the event widget
+# (gui/event_window_widgets/event_window_widget_kehillah_dispute.gui).
+
+# What the officers think of the claimant, less what they think of the head.
+kehillah_dispute_officer_count_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kds_head }
+		scope:kds_head = {
+			every_councillor = {
+				limit = { NOT = { this = scope:kds_claimant } }
+				add = 1
+			}
+		}
+	}
+	min = 1
+}
+kehillah_dispute_officers_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kds_head exists = scope:kds_claimant }
+		scope:kds_head = {
+			every_councillor = {
+				limit = { NOT = { this = scope:kds_claimant } }
+				add = "opinion(scope:kds_claimant)"
+				subtract = "opinion(scope:kds_head)"
+			}
+		}
+		divide = kehillah_dispute_officer_count_value
+		multiply = 0.25
+	}
+	min = -25
+	max = 25
+}
+
+# The same for the heads of the householder families who are not officers.
+kehillah_dispute_householder_count_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kds_head }
+		scope:kds_head = {
+			every_courtier = {
+				limit = {
+					kehillah_is_baal_bayit_trigger = yes
+					NOT = { this = scope:kds_claimant }
+					NOT = { is_councillor_of = scope:kds_head }
+				}
+				add = 1
+			}
+		}
+	}
+	min = 1
+}
+kehillah_dispute_householders_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kds_head exists = scope:kds_claimant }
+		scope:kds_head = {
+			every_courtier = {
+				limit = {
+					kehillah_is_baal_bayit_trigger = yes
+					NOT = { this = scope:kds_claimant }
+					NOT = { is_councillor_of = scope:kds_head }
+				}
+				add = "opinion(scope:kds_claimant)"
+				subtract = "opinion(scope:kds_head)"
+			}
+		}
+		divide = kehillah_dispute_householder_count_value
+		multiply = 0.25
+	}
+	min = -25
+	max = 25
+}
+
+kehillah_dispute_learning_value = {
+	value = scope:kds_claimant.learning
+	subtract = scope:kds_head.learning
+	min = -15
+	max = 15
+}
+
+kehillah_dispute_piety_value = {
+	value = scope:kds_claimant.piety_level
+	subtract = scope:kds_head.piety_level
+	multiply = 4
+	min = -12
+	max = 12
+}
+
+# How the community has fared under the head. Root = the seat.
+kehillah_dispute_stability_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_var_stability }
+		if = {
+			limit = { var:kehillah_var_stability < kehillah_band_strained_threshold }
+			add = 15
+		}
+		else_if = {
+			limit = { var:kehillah_var_stability < kehillah_band_healthy_threshold }
+			add = 7
+		}
+		else_if = {
+			limit = { var:kehillah_var_stability >= kehillah_band_legendary_threshold }
+			add = -15
+		}
+		else_if = {
+			limit = { var:kehillah_var_stability >= kehillah_band_flourishing_threshold }
+			add = -7
+		}
+	}
+}
+kehillah_dispute_prosperity_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_var_prosperity }
+		if = {
+			limit = { var:kehillah_var_prosperity < kehillah_band_strained_threshold }
+			add = 6
+		}
+		else_if = {
+			limit = { var:kehillah_var_prosperity >= kehillah_band_flourishing_threshold }
+			add = -6
+		}
+	}
+}
+
+kehillah_dispute_lean_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kds_claimant exists = scope:kds_head }
+		# He sits there already.
+		add = { value = -15 desc = KEHILLAH_DISPUTE_LEAN_SITS }
+		if = {
+			limit = {
+				has_variable = kehillah_dispute_full_claim
+			}
+			add = { value = 10 desc = KEHILLAH_DISPUTE_LEAN_FULL_CLAIM }
+		}
+		else = { add = { value = 3 desc = KEHILLAH_DISPUTE_LEAN_WEAK_CLAIM } }
+		if = {
+			limit = { kehillah_dispute_officers_value > 0 }
+			add = { value = kehillah_dispute_officers_value desc = KEHILLAH_DISPUTE_LEAN_OFFICERS_FOR }
+		}
+		else_if = {
+			limit = { kehillah_dispute_officers_value < 0 }
+			add = { value = kehillah_dispute_officers_value desc = KEHILLAH_DISPUTE_LEAN_OFFICERS_AGAINST }
+		}
+		if = {
+			limit = { kehillah_dispute_householders_value > 0 }
+			add = { value = kehillah_dispute_householders_value desc = KEHILLAH_DISPUTE_LEAN_HOUSES_FOR }
+		}
+		else_if = {
+			limit = { kehillah_dispute_householders_value < 0 }
+			add = { value = kehillah_dispute_householders_value desc = KEHILLAH_DISPUTE_LEAN_HOUSES_AGAINST }
+		}
+		if = {
+			limit = { kehillah_dispute_learning_value > 0 }
+			add = { value = kehillah_dispute_learning_value desc = KEHILLAH_DISPUTE_LEAN_LEARNING_FOR }
+		}
+		else_if = {
+			limit = { kehillah_dispute_learning_value < 0 }
+			add = { value = kehillah_dispute_learning_value desc = KEHILLAH_DISPUTE_LEAN_LEARNING_AGAINST }
+		}
+		if = {
+			limit = { kehillah_dispute_piety_value > 0 }
+			add = { value = kehillah_dispute_piety_value desc = KEHILLAH_DISPUTE_LEAN_PIETY_FOR }
+		}
+		else_if = {
+			limit = { kehillah_dispute_piety_value < 0 }
+			add = { value = kehillah_dispute_piety_value desc = KEHILLAH_DISPUTE_LEAN_PIETY_AGAINST }
+		}
+		if = {
+			limit = { kehillah_dispute_stability_value > 0 }
+			add = { value = kehillah_dispute_stability_value desc = KEHILLAH_DISPUTE_LEAN_QUARRELS }
+		}
+		else_if = {
+			limit = { kehillah_dispute_stability_value < 0 }
+			add = { value = kehillah_dispute_stability_value desc = KEHILLAH_DISPUTE_LEAN_PEACE }
+		}
+		if = {
+			limit = { kehillah_dispute_prosperity_value > 0 }
+			add = { value = kehillah_dispute_prosperity_value desc = KEHILLAH_DISPUTE_LEAN_POOR }
+		}
+		else_if = {
+			limit = { kehillah_dispute_prosperity_value < 0 }
+			add = { value = kehillah_dispute_prosperity_value desc = KEHILLAH_DISPUTE_LEAN_RICH }
+		}
+		if = {
+			limit = { has_variable = kehillah_dispute_points_c }
+			add = { value = var:kehillah_dispute_points_c desc = KEHILLAH_DISPUTE_LEAN_DEEDS_C }
+		}
+		if = {
+			limit = { has_variable = kehillah_dispute_points_h }
+			subtract = { value = var:kehillah_dispute_points_h desc = KEHILLAH_DISPUTE_LEAN_DEEDS_H }
+		}
+	}
+}
+
+# --- The lord's leaning ---------------------------------------------
+# Root = the seat, with scope:kds_lord as well. Above 0 he prefers the
+# claimant. A computer lord rules by it (kehillah_dispute.0040).
+kehillah_dispute_lord_opinion_value = {
+	value = "scope:kds_lord.opinion(scope:kds_claimant)"
+	subtract = "scope:kds_lord.opinion(scope:kds_head)"
+	multiply = 0.5
+	min = -40
+	max = 40
+}
+kehillah_dispute_lord_gift_value = {
+	value = 20
+	if = {
+		limit = { scope:kds_lord = { has_trait = greedy } }
+		add = 15
+	}
+}
+kehillah_dispute_lord_value = {
+	value = 0
+	if = {
+		limit = {
+			exists = scope:kds_lord
+			exists = scope:kds_claimant
+			exists = scope:kds_head
+		}
+		add = { value = -10 desc = KEHILLAH_DISPUTE_LEAN_SITS }
+		if = {
+			limit = { kehillah_dispute_lord_opinion_value > 0 }
+			add = { value = kehillah_dispute_lord_opinion_value desc = KEHILLAH_DISPUTE_LORD_OPINION_FOR }
+		}
+		else_if = {
+			limit = { kehillah_dispute_lord_opinion_value < 0 }
+			add = { value = kehillah_dispute_lord_opinion_value desc = KEHILLAH_DISPUTE_LORD_OPINION_AGAINST }
+		}
+		if = {
+			limit = { has_variable = kehillah_dispute_gift_c }
+			add = { value = kehillah_dispute_lord_gift_value desc = KEHILLAH_DISPUTE_LORD_GIFT_C }
+		}
+		if = {
+			limit = { has_variable = kehillah_dispute_gift_h }
+			subtract = { value = kehillah_dispute_lord_gift_value desc = KEHILLAH_DISPUTE_LORD_GIFT_H }
+		}
+		if = {
+			limit = { scope:kds_head = { kehillah_is_nagid_trigger = yes } }
+			add = { value = -15 desc = KEHILLAH_DISPUTE_LORD_NAGID }
+		}
+		# A just lord asks what the community wants.
+		if = {
+			limit = {
+				scope:kds_lord = { has_trait = just }
+				kehillah_dispute_lean_value > 0
+			}
+			add = { value = 15 desc = KEHILLAH_DISPUTE_LORD_JUST_FOR }
+		}
+		else_if = {
+			limit = {
+				scope:kds_lord = { has_trait = just }
+				kehillah_dispute_lean_value < 0
+			}
+			add = { value = -15 desc = KEHILLAH_DISPUTE_LORD_JUST_AGAINST }
+		}
+	}
+}
+
+# The two bars of the widget, 0 to 100, 50 in the middle. Kept on the seat by
+# kehillah_dispute_load_effect.
+kehillah_dispute_lean_bar_value = {
+	value = kehillah_dispute_lean_value
+	add = 50
+	min = 0
+	max = 100
+}
+kehillah_dispute_lord_bar_value = {
+	value = kehillah_dispute_lord_value
+	add = 50
+	min = 0
+	max = 100
+}
+
+# --- Who opens a dispute --------------------------------------------
+# Scope: a man who could (random_in_list), for the choice between several.
+# Root = the sitting head, scope:kds_claimant = the man chosen: his chance to
+# open a dispute this year.
+kehillah_dispute_ai_open_chance_value = {
+	value = 3
+	if = {
+		limit = {
+			scope:kds_claimant = {
+				is_target_in_variable_list = {
+					name = kehillah_community_claims
+					target = scope:kds_seat
+				}
+			}
+		}
+		add = 5
+	}
+	if = {
+		limit = { scope:kds_claimant = { exists = var:kehillah_means_to_press } }
+		add = 10
+	}
+	# How weak the head stands.
+	if = {
+		limit = { scope:kds_seat = { kehillah_dispute_stability_value > 0 } }
+		add = scope:kds_seat.kehillah_dispute_stability_value
+	}
+	if = {
+		limit = { scope:kds_seat = { kehillah_dispute_officers_value > 0 } }
+		add = scope:kds_seat.kehillah_dispute_officers_value
+	}
+	if = {
+		limit = { scope:kds_claimant = { has_trait = ambitious } }
+		multiply = 2.5
+	}
+	if = {
+		limit = {
+			scope:kds_claimant = {
+				OR = {
+					has_trait = vengeful
+					has_trait = arrogant
+					has_trait = stubborn
+				}
+			}
+		}
+		multiply = 1.5
+	}
+	if = {
+		limit = {
+			scope:kds_claimant = {
+				OR = {
+					has_trait = content
+					has_trait = humble
+					has_trait = shy
+					has_trait = craven
+				}
+			}
+		}
+		multiply = 0.3
+	}
+	min = 0
+	max = 40
+}
+
+# The lord's leaning, turned round: how far he prefers the head.
+kehillah_dispute_lord_against_value = {
+	value = kehillah_dispute_lord_value
+	multiply = -1
+}

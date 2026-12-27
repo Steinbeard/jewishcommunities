@@ -1,0 +1,82 @@
+﻿# =====================================================================
+# A DISPUTED LEADERSHIP -- triggers (2026-12-27).
+# What it is: common/scripted_effects/kehillah_dispute_effects.txt.
+# $SEAT$ is always a saved scope, never this or prev.
+# =====================================================================
+
+# Scope: a character. He is in the community of $SEAT$: he lives there, or
+# stands in its county. A computer's wanderer who set out to press his claim
+# counts as well: his camp is moved there when he opens the dispute.
+kehillah_dispute_present_trigger = {
+	OR = {
+		AND = {
+			exists = $SEAT$.holder
+			court_owner ?= $SEAT$.holder
+		}
+		location.county ?= $SEAT$.title_capital_county
+		AND = {
+			is_ai = yes
+			has_government = landless_adventurer_government
+			var:kehillah_means_to_press ?= $SEAT$
+		}
+	}
+}
+
+# Scope: a character. Able to go on with a dispute over $SEAT$.
+kehillah_dispute_able_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_at_war = no
+	is_jewish_character_trigger = yes
+	OR = {
+		is_ruler = no
+		has_government = landless_adventurer_government
+	}
+	kehillah_has_seat_claim_trigger = { SEAT = $SEAT$ }
+}
+
+# Scope: a character. The computer may open a dispute over $SEAT$ for him.
+kehillah_dispute_ai_claimant_trigger = {
+	is_alive = yes
+	is_ai = yes
+	kehillah_dispute_able_trigger = { SEAT = $SEAT$ }
+	kehillah_leadership_gender_eligible_for_trigger = { SEAT = $SEAT$ }
+	NOT = { this = $SEAT$.holder }
+	NOT = { has_variable = kehillah_dispute_seat }
+	NOT = {
+		is_target_in_variable_list = {
+			name = kehillah_dispute_barred
+			target = $SEAT$
+		}
+	}
+	kehillah_dispute_present_trigger = { SEAT = $SEAT$ }
+}
+
+# Scope: any. Requires scope:kds_seat. Its dispute can still go on: the same
+# head sits there, and the other man is alive, free and has his claim.
+kehillah_dispute_stands_trigger = {
+	exists = scope:kds_seat
+	scope:kds_seat = {
+		exists = holder
+		exists = var:kehillah_dispute_claimant
+		exists = var:kehillah_dispute_head
+		holder = var:kehillah_dispute_head
+		var:kehillah_dispute_claimant = {
+			is_alive = yes
+			kehillah_dispute_able_trigger = { SEAT = scope:kds_seat }
+		}
+	}
+}
+
+# Scope: a man or woman of the community who can be won over. Requires the
+# two men.
+kehillah_dispute_voice_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	NOT = { this = scope:kds_claimant }
+	NOT = { this = scope:kds_head }
+}
