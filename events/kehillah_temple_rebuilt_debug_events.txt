@@ -1,0 +1,158 @@
+﻿# Console only, in a disposable test save: The Temple is rebuilt
+# (events/kehillah_temple_rebuilt_events.txt). Play a Jew.
+#   .1  the chain as if the Temple had just been finished, with a Kohen at court
+#   .2  the same, and no Kohen is found anywhere
+#   .3  report the High Priest and the service to debug.log
+#   .4  the pilgrims' letter to me (from a game where another Jew holds Jerusalem)
+#   .5  before .1: king of Jerusalem, holding Nablus: the High Priest gets land
+#       too. In 1178 Nablus is a castle, and he does not
+#   .6  before .1: the office ends, if there is one. After it, with the Temple
+#       standing, Name a High Priest is offered
+#   .7  Jerusalem is mine, with the Dome of the Rock and an empty office: Rebuild
+#       the Temple is offered. Then build, or .8
+#   .8  the building is finished now: the chain begins tomorrow. Only a
+#       real construction proves the building's on_complete
+namespace = kehillah_temple_rebuilt_debug
+
+kehillah_temple_rebuilt_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tr_debug_ready_effect = yes
+		if = {
+			limit = {
+				kehillah_tr_is_kohen_trigger = no
+				NOT = {
+					any_courtier = {
+						is_adult = yes
+						is_male = yes
+						is_imprisoned = no
+						is_incapable = no
+						has_trait = kohen
+						faith = root.faith
+						kehillah_tr_kohen_may_leave_trigger = yes
+					}
+				}
+			}
+			create_character = {
+				age = { 30 50 }
+				gender = male
+				faith = root.faith
+				rite = root.rite
+				culture = root.culture
+				employer = root
+				dynasty = none
+				trait = kohen
+				learning = { 12 18 }
+				save_scope_as = kehillah_tr_debug_kohen
+			}
+		}
+		kehillah_tr_begin_effect = yes
+		trigger_event = { id = kehillah_temple_rebuilt_debug.3 days = 3 }
+	}
+}
+
+kehillah_temple_rebuilt_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tr_debug_ready_effect = yes
+		save_scope_value_as = { name = kehillah_tr_debug_nobody value = yes }
+		kehillah_tr_begin_effect = yes
+		trigger_event = { id = kehillah_temple_rebuilt_debug.3 days = 3 }
+	}
+}
+
+kehillah_temple_rebuilt_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		title:c_jerusalem.holder ?= { save_scope_as = kehillah_tr_debug_holder }
+		if = { limit = { kehillah_tr_house_stands_trigger = yes } debug_log = "TEMPLE: stands, and a Jew holds Jerusalem=yes" }
+		else = { debug_log = "TEMPLE: stands, and a Jew holds Jerusalem=no" }
+		if = { limit = { has_global_variable = kehillah_temple_rebuilt } debug_log = "TEMPLE: the chain has begun=yes" }
+		else = { debug_log = "TEMPLE: the chain has begun=no" }
+		if = { limit = { has_global_variable = kehillah_temple_first_service } debug_log = "TEMPLE: first service held=yes" }
+		else = { debug_log = "TEMPLE: first service held=no" }
+		if = { limit = { kehillah_tr_being_built_trigger = yes } debug_log = "TEMPLE: under construction=yes" }
+		else = { debug_log = "TEMPLE: under construction=no" }
+		if = { limit = { has_global_variable = kehillah_temple_pilgrims } debug_log = "TEMPLE: the news has gone out=yes" }
+		else = { debug_log = "TEMPLE: the news has gone out=no" }
+		if = { limit = { title:c_jerusalem = { has_county_modifier = kehillah_tr_pilgrims_county_modifier } } debug_log = "TEMPLE: Jerusalem's modifier=yes" }
+		else = { debug_log = "TEMPLE: Jerusalem's modifier=no" }
+		if = { limit = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } } debug_log = "TEMPLE: service restored=yes" }
+		else = { debug_log = "TEMPLE: service restored=no" }
+		if = { limit = { kehillah_temple_service_available_trigger = yes } debug_log = "TEMPLE: I can sacrifice there=yes" }
+		else = { debug_log = "TEMPLE: I can sacrifice there=no" }
+		if = {
+			limit = {
+				exists = global_var:kehillah_kohen_gadol_title
+				global_var:kehillah_kohen_gadol_title = { exists = holder }
+			}
+			global_var:kehillah_kohen_gadol_title.holder = {
+				save_scope_as = kehillah_tr_debug_high_priest
+				if = { limit = { is_landed = yes } debug_log = "TEMPLE: High Priest has land=yes" }
+				else = { debug_log = "TEMPLE: High Priest has land=no" }
+				if = { limit = { has_government = theocracy_government } debug_log = "TEMPLE: High Priest is on the church's government=yes" }
+				else = { debug_log = "TEMPLE: High Priest is on the church's government=no" }
+				if = { limit = { has_character_flag = kehillah_kohen_gadol_portrait } debug_log = "TEMPLE: High Priest, in his garments" }
+				else = { debug_log = "TEMPLE: High Priest, not in his garments" }
+			}
+		}
+		else = { debug_log = "TEMPLE: no High Priest" }
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_temple_rebuilt_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tr_debug_build_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0005
+	}
+}
+
+kehillah_temple_rebuilt_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		create_title_and_vassal_change = { type = conquest save_scope_as = change }
+		title:k_jerusalem = { change_title_holder = { holder = root change = scope:change } }
+		title:c_jerusalem = { change_title_holder = { holder = root change = scope:change } }
+		title:b_nablus = { change_title_holder = { holder = root change = scope:change } }
+		resolve_title_and_vassal_change = scope:change
+		title:c_jerusalem = { set_county_faith = root.faith }
+		kehillah_reconcile_landed_government_effect = yes
+		trigger_event = kehillah_kohen_gadol_debug.0001
+	}
+}
+
+kehillah_temple_rebuilt_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_kohen_gadol_lapse_effect = yes }
+}
+
+kehillah_temple_rebuilt_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tr_debug_hold_effect = yes
+		if = { limit = { NOT = { gold >= 1500 } } add_gold = 1500 }
+		if = { limit = { NOT = { piety >= 1500 } } add_piety = 1500 }
+		trigger_event = kehillah_temple_rebuilt_debug.3
+	}
+}
+
+kehillah_temple_rebuilt_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = { limit = { has_global_variable = kehillah_temple_rebuilt } remove_global_variable = kehillah_temple_rebuilt }
+		kehillah_tr_debug_build_effect = yes
+		# Script may add a building without its on_complete. Twice does no harm.
+		kehillah_tr_finished_effect = yes
+		trigger_event = { id = kehillah_temple_rebuilt_debug.3 days = 3 }
+	}
+}

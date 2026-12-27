@@ -1,0 +1,652 @@
+﻿# =====================================================================
+# THE TEMPLE IS REBUILT (2026-12-27). Effects, variables and scopes:
+# common/scripted_effects/kehillah_temple_rebuilt_effects.txt.
+#   .0000  hidden: the building that was finished is the Temple
+#   .0001  it is finished: who will be High Priest
+#   .0002  he is seated
+#   .0003  whether the offerings resume
+#   .0004  the first service; .0014 the same day, for a High Priest who is
+#          another player
+#   .0005  some weeks later, to Jewish leaders everywhere
+#   .0010, .0011, .0012  hidden: the work of the options
+#   .0020 to .0022       a pilgrim sets out, arrives, or stays after all
+#   .0030  hidden: Jerusalem has changed hands
+#   .0040 to .0043       the decision to rebuild it: the work begins, or not
+#   .0050, .0051  hidden: a decision puts .0001 or .0003 again
+# A High Priest who sits already: from .0003, or .0004 if the service was
+# restored too. No Kohen anywhere: from .0001 to .0005.
+# =====================================================================
+namespace = kehillah_temple_rebuilt
+
+kehillah_temple_rebuilt.0000 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		NOT = { has_global_variable = kehillah_temple_rebuilt }
+		kehillah_tr_house_stands_trigger = yes
+		title:c_jerusalem.holder ?= this
+	}
+	immediate = { kehillah_tr_begin_effect = yes }
+}
+
+kehillah_temple_rebuilt.0001 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					NOT = { exists = scope:kehillah_tr_learned }
+					kehillah_tr_may_serve_trigger = no
+				}
+				desc = kehillah_temple_rebuilt.0001.t.nobody
+			}
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_reopened } desc = kehillah_temple_rebuilt.0001.t.again }
+			desc = kehillah_temple_rebuilt.0001.t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_reopened } desc = kehillah_temple_rebuilt.0001.desc.again }
+			desc = kehillah_temple_rebuilt.0001.desc
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						exists = scope:kehillah_tr_learned
+						kehillah_tr_may_serve_trigger = yes
+					}
+				}
+				desc = kehillah_temple_rebuilt.0001.desc.choose
+			}
+			triggered_desc = { trigger = { kehillah_tr_is_kohen_trigger = yes } desc = kehillah_temple_rebuilt.0001.desc.nobody_but_me }
+			desc = kehillah_temple_rebuilt.0001.desc.nobody
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_tr_learned ?= { is_courtier_of = scope:kehillah_tr_builder } }
+				desc = kehillah_temple_rebuilt.0001.desc.learned_here
+			}
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_learned } desc = kehillah_temple_rebuilt.0001.desc.learned_away }
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_tr_pious ?= { is_courtier_of = scope:kehillah_tr_builder } }
+				desc = kehillah_temple_rebuilt.0001.desc.pious_here
+			}
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_pious } desc = kehillah_temple_rebuilt.0001.desc.pious_away }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_tr_may_serve_trigger = yes } desc = kehillah_temple_rebuilt.0001.desc.myself }
+			# With nobody else, .desc.nobody_but_me has said it.
+			triggered_desc = {
+				trigger = {
+					kehillah_tr_is_kohen_trigger = yes
+					exists = scope:kehillah_tr_learned
+				}
+				desc = kehillah_temple_rebuilt.0001.desc.not_myself
+			}
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = { trigger = { exists = scope:kehillah_tr_learned } character = scope:kehillah_tr_learned animation = personality_rational }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_tr_pious } character = scope:kehillah_tr_pious }
+
+	option = {
+		name = kehillah_temple_rebuilt.0001.a
+		trigger = { exists = scope:kehillah_tr_learned }
+		custom_tooltip = kehillah_tr_learned_seated_tt
+		custom_tooltip = kehillah_tr_own_lord_tt
+		custom_tooltip = kehillah_tr_seating_tt
+		scope:kehillah_tr_learned = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+		hidden_effect = { set_variable = { name = kehillah_tr_chosen value = scope:kehillah_tr_learned } }
+		trigger_event = kehillah_temple_rebuilt.0010
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0001.b
+		trigger = { exists = scope:kehillah_tr_pious }
+		custom_tooltip = kehillah_tr_pious_seated_tt
+		custom_tooltip = kehillah_tr_own_lord_tt
+		custom_tooltip = kehillah_tr_seating_tt
+		scope:kehillah_tr_pious = { add_opinion = { target = root modifier = grateful_opinion opinion = 30 } }
+		hidden_effect = { set_variable = { name = kehillah_tr_chosen value = scope:kehillah_tr_pious } }
+		trigger_event = kehillah_temple_rebuilt.0010
+		ai_chance = { base = 50 }
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0001.c
+		trigger = { kehillah_tr_may_serve_trigger = yes }
+		custom_tooltip = kehillah_tr_self_seated_tt
+		custom_tooltip = kehillah_tr_seating_tt
+		hidden_effect = { set_variable = { name = kehillah_tr_chosen value = root } }
+		trigger_event = kehillah_temple_rebuilt.0010
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0001.d
+		trigger = {
+			NOT = { exists = scope:kehillah_tr_learned }
+			kehillah_tr_may_serve_trigger = no
+		}
+		custom_tooltip = kehillah_tr_no_kohen_tt
+		trigger_event = kehillah_temple_rebuilt.0012
+	}
+}
+
+kehillah_temple_rebuilt.0010 = {
+	type = character_event
+	hidden = yes
+	trigger = { has_variable = kehillah_tr_chosen }
+	immediate = {
+		if = {
+			# Jerusalem changed hands meanwhile, and somebody else named one.
+			limit = { kehillah_tr_high_priest_sits_trigger = yes }
+			clear_saved_scope = kehillah_tr_opening
+			global_var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
+			kehillah_tr_next_effect = yes
+		}
+		else_if = {
+			limit = { kehillah_tr_chosen_is_free_trigger = yes }
+			kehillah_tr_invest_effect = yes
+		}
+		else = { kehillah_tr_choose_again_effect = yes }
+	}
+}
+
+kehillah_temple_rebuilt.0002 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0002.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_temple_rebuilt.0002.desc.myself }
+			desc = kehillah_temple_rebuilt.0002.desc.seated
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_tr_priest = root } }
+		character = scope:kehillah_tr_priest
+		animation = personality_honorable
+	}
+
+	option = {
+		name = {
+			trigger = { scope:kehillah_tr_priest = root }
+			text = kehillah_temple_rebuilt.0002.a.myself
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_tr_priest = root } }
+			text = kehillah_temple_rebuilt.0002.a
+		}
+		add_prestige = medium_prestige_gain
+		kehillah_tr_next_effect = yes
+	}
+	option = {
+		name = {
+			trigger = { scope:kehillah_tr_priest = root }
+			text = kehillah_temple_rebuilt.0002.b.myself
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_tr_priest = root } }
+			text = kehillah_temple_rebuilt.0002.b
+		}
+		add_piety = medium_piety_gain
+		kehillah_tr_next_effect = yes
+	}
+}
+
+kehillah_temple_rebuilt.0003 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0003.t
+	desc = {
+		triggered_desc = { trigger = { exists = scope:kehillah_tr_opening } desc = kehillah_temple_rebuilt.opening }
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_temple_rebuilt.0003.desc.myself }
+			desc = kehillah_temple_rebuilt.0003.desc
+		}
+		triggered_desc = { trigger = { scope:kehillah_tr_for ?= { is_alive = yes } } desc = kehillah_temple_rebuilt.0003.desc.for }
+		triggered_desc = { trigger = { scope:kehillah_tr_against ?= { is_alive = yes } } desc = kehillah_temple_rebuilt.0003.desc.against }
+		desc = kehillah_temple_rebuilt.0003.desc.end
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_tr_priest = root } }
+		character = scope:kehillah_tr_priest
+		animation = personality_rational
+	}
+	lower_left_portrait = { trigger = { exists = scope:kehillah_tr_for } character = scope:kehillah_tr_for }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_tr_against } character = scope:kehillah_tr_against }
+
+	option = {
+		name = kehillah_temple_rebuilt.0003.a
+		custom_tooltip = kehillah_tr_offerings_tt
+		custom_tooltip = kehillah_restored_service_tt
+		add_prestige = 500
+		kehillah_tr_leaders_answer_effect = { PLEASED = glad DISPLEASED = uneasy }
+		hidden_effect = { set_variable = { name = kehillah_tr_offerings value = yes } }
+		trigger_event = kehillah_temple_rebuilt.0011
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 50
+				kehillah_tr_rite_wants_offerings_trigger = yes
+			}
+			modifier = {
+				add = 25
+				scope:kehillah_tr_priest = root
+			}
+		}
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0003.b
+		custom_tooltip = kehillah_tr_prayer_tt
+		# The leaders have had this answer already if the question is put again. The
+		# first answer is always followed by the first service.
+		if = {
+			limit = { NOT = { has_global_variable = kehillah_temple_first_service } }
+			kehillah_tr_leaders_answer_effect = { PLEASED = uneasy DISPLEASED = glad }
+		}
+		trigger_event = kehillah_temple_rebuilt.0011
+		ai_chance = {
+			base = 25
+			modifier = {
+				add = 25
+				kehillah_tr_rite_wants_prayer_trigger = yes
+			}
+		}
+	}
+}
+
+kehillah_temple_rebuilt.0011 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		clear_saved_scope = kehillah_tr_opening
+		if = {
+			limit = { has_variable = kehillah_tr_offerings }
+			kehillah_restore_temple_service_effect = yes
+		}
+		if = {
+			limit = { has_global_variable = kehillah_temple_first_service }
+			trigger_event = kehillah_temple_rebuilt.0012
+		}
+		else = { trigger_event = kehillah_temple_rebuilt.0004 }
+	}
+}
+
+kehillah_temple_rebuilt.0004 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0004.t
+	desc = {
+		triggered_desc = { trigger = { exists = scope:kehillah_tr_opening } desc = kehillah_temple_rebuilt.opening }
+		desc = kehillah_temple_rebuilt.0004.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:kehillah_tr_priest = root
+					title:c_jerusalem = { has_variable = kehillah_temple_service_restored }
+				}
+				desc = kehillah_temple_rebuilt.0004.desc.myself_offerings
+			}
+			triggered_desc = { trigger = { scope:kehillah_tr_priest = root } desc = kehillah_temple_rebuilt.0004.desc.myself_prayer }
+			triggered_desc = {
+				trigger = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } }
+				desc = kehillah_temple_rebuilt.0004.desc.offerings
+			}
+			desc = kehillah_temple_rebuilt.0004.desc.prayer
+		}
+		desc = kehillah_temple_rebuilt.0004.desc.where
+	}
+	immediate = {
+		set_global_variable = { name = kehillah_temple_first_service value = yes }
+		save_scope_value_as = { name = kehillah_tr_served value = yes }
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_tr_priest = root } }
+		character = scope:kehillah_tr_priest
+		animation = personality_honorable
+	}
+
+	option = {
+		name = kehillah_temple_rebuilt.0004.a
+		add_piety = medium_piety_gain
+		add_character_modifier = { modifier = kehillah_tr_led_modifier years = 10 }
+		trigger_event = kehillah_temple_rebuilt.0012
+		ai_chance = {
+			base = 50
+			ai_value_modifier = { ai_zeal = 0.5 }
+		}
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0004.b
+		add_character_modifier = { modifier = kehillah_tr_stood_modifier years = 10 }
+		title:c_jerusalem = { add_county_modifier = { modifier = kehillah_tr_stood_county_modifier years = 10 } }
+		trigger_event = kehillah_temple_rebuilt.0012
+		ai_chance = {
+			base = 50
+			ai_value_modifier = { ai_compassion = 0.5 }
+		}
+	}
+}
+
+kehillah_temple_rebuilt.0012 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = scope:kehillah_tr_served
+				scope:kehillah_tr_priest ?= {
+					is_ai = no
+					NOT = { this = root }
+				}
+			}
+			scope:kehillah_tr_priest = { trigger_event = kehillah_temple_rebuilt.0014 }
+		}
+		if = {
+			limit = { NOT = { has_global_variable = kehillah_temple_pilgrims } }
+			kehillah_tr_send_news_effect = yes
+		}
+		kehillah_tr_clear_effect = yes
+	}
+}
+
+# The High Priest is another player, seated before the Temple was finished. A man
+# seated in this chain was a courtier, or the builder.
+kehillah_temple_rebuilt.0014 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0004.t
+	desc = {
+		desc = kehillah_temple_rebuilt.0014.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } }
+				desc = kehillah_temple_rebuilt.0004.desc.myself_offerings
+			}
+			desc = kehillah_temple_rebuilt.0004.desc.myself_prayer
+		}
+		desc = kehillah_temple_rebuilt.0014.desc.end
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = { character = scope:kehillah_tr_builder animation = happiness }
+
+	option = {
+		name = kehillah_temple_rebuilt.0014.a
+		add_piety = medium_piety_gain
+		add_character_modifier = { modifier = kehillah_tr_led_modifier years = 10 }
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0014.b
+		add_character_modifier = { modifier = kehillah_tr_stood_modifier years = 10 }
+		scope:kehillah_tr_builder = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+	}
+}
+
+# To every Jewish leader, some weeks after. Root: the leader. It reads who holds
+# Jerusalem now, not who built.
+kehillah_temple_rebuilt.0005 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0005.t
+	desc = {
+		desc = kehillah_temple_rebuilt.0005.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_tr_high_priest
+					title:c_jerusalem = { has_variable = kehillah_temple_service_restored }
+				}
+				desc = kehillah_temple_rebuilt.0005.desc.priest_offerings
+			}
+			triggered_desc = { trigger = { exists = scope:kehillah_tr_high_priest } desc = kehillah_temple_rebuilt.0005.desc.priest_prayer }
+			triggered_desc = {
+				trigger = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } }
+				desc = kehillah_temple_rebuilt.0005.desc.offerings
+			}
+			desc = kehillah_temple_rebuilt.0005.desc.no_priest
+		}
+		desc = kehillah_temple_rebuilt.0005.desc.end
+	}
+	theme = faith
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:kehillah_tr_keeper animation = personality_honorable }
+	lower_right_portrait = {
+		trigger = {
+			exists = scope:kehillah_tr_high_priest
+			NOT = { scope:kehillah_tr_high_priest ?= scope:kehillah_tr_keeper }
+		}
+		character = scope:kehillah_tr_high_priest
+	}
+
+	trigger = {
+		kehillah_tr_house_stands_trigger = yes
+		NOT = { title:c_jerusalem.holder ?= this }
+		trigger_if = {
+			limit = { exists = global_var:kehillah_kohen_gadol_title }
+			NOT = { global_var:kehillah_kohen_gadol_title.holder ?= this }
+		}
+	}
+	immediate = {
+		clear_saved_scope = kehillah_tr_high_priest
+		kehillah_tr_save_house_effect = yes
+	}
+
+	# A player makes the journey on the map.
+	option = {
+		name = kehillah_temple_rebuilt.0005.a
+		trigger = {
+			is_ai = no
+			kehillah_tr_may_travel_trigger = yes
+		}
+		custom_tooltip = kehillah_tr_journey_tt
+		trigger_event = kehillah_temple_rebuilt.0020
+	}
+	# A computer leader pays for it, and nobody is seen on the road.
+	option = {
+		name = kehillah_temple_rebuilt.0005.a
+		trigger = {
+			is_ai = yes
+			kehillah_tr_may_travel_trigger = yes
+			treasury_or_gold >= minor_gold_value
+		}
+		remove_treasury_or_gold = minor_gold_value
+		add_piety = medium_piety_gain
+		add_character_modifier = { modifier = kehillah_tr_pilgrim_modifier years = 10 }
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 20
+				kehillah_tr_rite_wants_offerings_trigger = yes
+			}
+		}
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0005.b
+		trigger = { treasury_or_gold >= minor_gold_value }
+		show_as_unavailable = { always = yes }
+		remove_treasury_or_gold = minor_gold_value
+		add_piety = minor_piety_gain
+		scope:kehillah_tr_keeper = { add_opinion = { target = root modifier = pleased_opinion opinion = 15 } }
+		ai_chance = { base = 30 }
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0005.c
+		ai_chance = { base = 50 }
+	}
+}
+
+kehillah_temple_rebuilt.0020 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_tr_set_out_effect = yes }
+}
+
+kehillah_temple_rebuilt.0021 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0021.t
+	desc = {
+		desc = kehillah_temple_rebuilt.0021.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } }
+				desc = kehillah_temple_rebuilt.0021.desc.offerings
+			}
+			desc = kehillah_temple_rebuilt.0021.desc.prayer
+		}
+		desc = kehillah_temple_rebuilt.0021.desc.keeper
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:kehillah_tr_keeper animation = personality_honorable }
+
+	trigger = {
+		has_variable = kehillah_tr_on_road
+		kehillah_tr_house_stands_trigger = yes
+	}
+	immediate = {
+		remove_variable = kehillah_tr_on_road
+		kehillah_tr_save_house_effect = yes
+		current_travel_plan ?= { pause_travel_plan = yes }
+	}
+
+	option = {
+		name = {
+			trigger = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } }
+			text = kehillah_temple_rebuilt.0021.a
+		}
+		name = {
+			trigger = { title:c_jerusalem = { NOT = { has_variable = kehillah_temple_service_restored } } }
+			text = kehillah_temple_rebuilt.0021.a.prayer
+		}
+		add_piety = medium_piety_gain
+		add_character_modifier = { modifier = kehillah_tr_pilgrim_modifier years = 10 }
+	}
+	option = {
+		name = kehillah_temple_rebuilt.0021.b
+		add_piety = minor_piety_gain
+		add_prestige = medium_prestige_gain
+		scope:kehillah_tr_keeper = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
+	}
+	after = {
+		current_travel_plan ?= {
+			if = {
+				limit = { is_paused = yes }
+				resume_travel_plan = yes
+			}
+		}
+	}
+}
+
+# He closed the planner: the letter is still on the table.
+kehillah_temple_rebuilt.0022 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { has_variable = kehillah_tr_on_road }
+			remove_variable = kehillah_tr_on_road
+		}
+		trigger_event = kehillah_temple_rebuilt.0005
+	}
+}
+
+kehillah_temple_rebuilt.0030 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_tr_county_effect = yes }
+}
+
+# ---------------------------------------------------------------------
+# The decisions (common/decisions/kehillah_temple_rebuilt_decisions.txt).
+# ---------------------------------------------------------------------
+# To rebuild it. The building's own rules decide whether the work begins.
+kehillah_temple_rebuilt.0040 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_tr_start_work_effect = yes }
+}
+kehillah_temple_rebuilt.0041 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					kehillah_tr_being_built_trigger = yes
+					kehillah_tr_house_stands_trigger = yes
+				}
+			}
+			debug_log = "KEHILLAH_TEMPLE: the work has begun"
+			trigger_event = kehillah_temple_rebuilt.0042
+		}
+		else = {
+			debug_log = "KEHILLAH_TEMPLE: WARNING the work did not begin; what was paid is returned"
+			trigger_event = kehillah_temple_rebuilt.0043
+		}
+	}
+}
+kehillah_temple_rebuilt.0042 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0042.t
+	desc = kehillah_temple_rebuilt.0042.desc
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_honorable }
+
+	option = {
+		name = kehillah_temple_rebuilt.0042.a
+		custom_tooltip = kehillah_tr_work_begun_tt
+	}
+}
+kehillah_temple_rebuilt.0043 = {
+	type = character_event
+	title = kehillah_temple_rebuilt.0043.t
+	desc = kehillah_temple_rebuilt.0043.desc
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = disapproval }
+
+	option = {
+		name = kehillah_temple_rebuilt.0043.a
+		add_gold = kehillah_tr_work_cost
+		add_piety = kehillah_tr_work_cost
+	}
+}
+
+kehillah_temple_rebuilt.0050 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_tr_holds_the_house_trigger = yes
+		kehillah_tr_high_priest_sits_trigger = no
+	}
+	immediate = {
+		kehillah_tr_reopen_effect = yes
+		kehillah_tr_find_kohanim_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0001
+	}
+}
+kehillah_temple_rebuilt.0051 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_tr_holds_the_house_trigger = yes
+		kehillah_tr_high_priest_sits_trigger = yes
+	}
+	immediate = {
+		kehillah_tr_reopen_effect = yes
+		trigger_event = kehillah_temple_rebuilt.0003
+	}
+}
