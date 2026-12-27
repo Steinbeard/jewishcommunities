@@ -556,6 +556,8 @@ kehillah_crisis_send_opening_toast_effect = {
 
 # Scope: community title, as its crisis opens (2026-11-01). The sovereign who must answer for the
 # Jews of this town hears of it, when he is a player and not the community's own leader.
+# 2026-12-27: he is asked what he will do (kehillah_crisis_ruler.0001), and so is the player who
+# holds the town under him. The host's own plea comes only once there is a host, if ever.
 kehillah_crisis_tell_sovereign_effect = {
  save_scope_as = kehillah_ruler_notice_title
  holder.domicile.domicile_location.county ?= { save_scope_as = kehillah_ruler_notice_county }
@@ -568,12 +570,19 @@ kehillah_crisis_tell_sovereign_effect = {
     exists = scope:kehillah_ruler_notice_county
     exists = scope:kehillah_ruler_notice_agitator
    }
-   send_interface_message = {
-    type = msg_kehillah_crisis_ruler
-    title = kehillah_crisis_ruler_begins_t
-    desc = kehillah_crisis_ruler_begins_d
-    left_icon = scope:kehillah_ruler_notice_title
+   trigger_event = { id = kehillah_crisis_ruler.0001 days = 1 }
+  }
+ }
+ holder.domicile.domicile_location.county.holder ?= {
+  if = {
+   limit = {
+    is_ai = no
+    NOT = { this = top_liege }
+    NOT = { this = scope:kehillah_ruler_notice_title.holder }
+    exists = scope:kehillah_ruler_notice_county
+    exists = scope:kehillah_ruler_notice_agitator
    }
+   trigger_event = { id = kehillah_crisis_ruler.0001 days = 1 }
   }
  }
 }
@@ -677,4 +686,21 @@ kehillah_crisis_act_next_page_effect = {
  set_variable = { name = kehillah_act_next_page value = var:kehillah_act_page }
  change_variable = { name = kehillah_act_next_page add = 1 }
  trigger_event = $EVENT$
+}
+
+# Scope: the ruler who answered (kehillah_crisis_ruler.0001). A player leader hears what he said.
+# ANSWER: men, word, nothing.
+kehillah_crisis_ruler_tell_leader_effect = {
+ save_scope_as = kehillah_crisis_ruler_sender
+ scope:kehillah_ruler_notice_leader = {
+  if = {
+   limit = { is_ai = no }
+   send_interface_message = {
+    type = msg_kehillah_crisis_ruler
+    title = kehillah_crisis_ruler_answer_t
+    desc = kehillah_crisis_ruler_answer_$ANSWER$_d
+    left_icon = scope:kehillah_crisis_ruler_sender
+   }
+  }
+ }
 }
