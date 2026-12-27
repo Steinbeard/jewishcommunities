@@ -1691,7 +1691,7 @@ kehillah_messiah.0100 = {
 	option = {
 		name = kehillah_messiah.0100.a
 		custom_tooltip = kehillah_messiah.0100.a.tt
-		save_scope_value_as = { name = kms_says value = flag:i_lead }
+		save_scope_value_as = { name = kms_says value = flag:i_march }
 		hidden_effect = { trigger_event = kehillah_messiah.0103 }
 	}
 	option = {
@@ -1702,6 +1702,7 @@ kehillah_messiah.0100 = {
 	}
 }
 
+# To the player who has done most for him, before the war begins.
 kehillah_messiah.0101 = {
 	type = character_event
 	title = kehillah_messiah.0101.t
@@ -1718,22 +1719,24 @@ kehillah_messiah.0101 = {
 		trigger = {
 			is_imprisoned = no
 			is_at_war = no
-			NOT = { this = title:c_jerusalem.holder.top_liege }
+			primary_title ?= { has_variable = kms_gave_men }
+			NOT = { title:c_jerusalem.holder.top_liege ?= this }
 		}
 		custom_tooltip = kehillah_messiah.0101.a.tt
-		save_scope_value_as = { name = kms_says value = flag:i_lead }
+		save_scope_value_as = { name = kms_says value = flag:i_come }
 		hidden_effect = { trigger_event = kehillah_messiah.0103 }
 	}
 	option = {
 		name = kehillah_messiah.0101.b
 		custom_tooltip = kehillah_messiah.0101.b.tt
-		save_scope_value_as = { name = kms_says value = flag:he_leads }
+		save_scope_value_as = { name = kms_says value = flag:he_fights }
 		hidden_effect = { trigger_event = kehillah_messiah.0103 }
 	}
 	option = {
 		name = kehillah_messiah.0101.c
+		trigger = { primary_title ?= { has_variable = kms_gave_men } }
 		custom_tooltip = kehillah_messiah.0101.c.tt
-		save_scope_value_as = { name = kms_says value = flag:settle }
+		save_scope_value_as = { name = kms_says value = flag:not_our_men }
 		hidden_effect = { trigger_event = kehillah_messiah.0103 }
 	}
 }
@@ -1742,31 +1745,65 @@ kehillah_messiah.0103 = {
 	hidden = yes
 	trigger = { kehillah_ms_still_runs_trigger = yes }
 	immediate = {
+		clear_saved_scope = kms_ally
+		# A player keeps the men he pledged out of it.
 		if = {
 			limit = {
-				scope:kms_says = flag:i_lead
-				scope:kms_man = { kehillah_ms_can_march_trigger = yes }
+				scope:kms_says = flag:not_our_men
+				primary_title ?= { has_variable = kms_gave_men }
 			}
-			kehillah_ms_marches_effect = yes
+			primary_title = { remove_variable = kms_gave_men }
+			scope:kms_region = {
+				if = {
+					limit = {
+						has_variable = kms_n_men
+						var:kms_n_men >= 1
+					}
+					change_variable = { name = kms_n_men subtract = 1 }
+				}
+			}
 		}
-		else_if = {
+		if = {
 			limit = {
-				scope:kms_says = flag:he_leads
+				NOT = { scope:kms_says = flag:settle }
 				scope:kms_man = { kehillah_ms_can_march_trigger = yes }
 			}
-			scope:kms_man = { kehillah_ms_man_marches_effect = yes }
+			if = {
+				limit = { scope:kms_says = flag:i_march }
+				scope:kms_man = { kehillah_ms_decides_to_march_effect = yes }
+			}
+			else = {
+				if = {
+					limit = {
+						scope:kms_says = flag:i_come
+						NOT = { this = scope:kms_man }
+					}
+					save_scope_as = kms_ally
+				}
+				scope:kms_man = { kehillah_ms_man_marches_effect = yes }
+			}
 		}
 		else = { scope:kms_man = { kehillah_ms_settles_effect = yes } }
 	}
 }
-# Hidden, root = who leads the war: he has held the city for two months.
+# Hidden, root = who leads the war: he, or one who fights at his side, has held the city
+# for two months.
 kehillah_messiah.0105 = {
 	type = character_event
 	hidden = yes
 	trigger = {
 		has_variable = kehillah_ms_march
 		NOT = { has_variable = kehillah_ms_city_new }
-		title:b_jerusalem.title_province.barony_controller ?= this
+		title:b_jerusalem.title_province.barony_controller ?= {
+			OR = {
+				this = root
+				any_character_war = {
+					using_cb = kehillah_ms_march_cb
+					primary_attacker = root
+					is_attacker = prev
+				}
+			}
+		}
 	}
 	immediate = {
 		random_character_war = {
