@@ -30,7 +30,8 @@ HEADER = {
     "learn_torah_journey": "learn_torah",
 }
 SCENE = {"synod_hall": "synod", "sanhedrin_seats": "sanhedrin",
-         "kallah_courtyard": "kallah", "mount_of_olives": "olives"}
+         "kallah_courtyard": "kallah", "mount_of_olives": "olives",
+         "temple_court": "temple_court", "temple_altar": "temple_altar", "temple_hall": "temple_hall"}
 DECISION = {"restore_sanhedrin": "restore_sanhedrin", "petition_for_land": "petition_for_land"}
 PHASE = {
     "kallah_gathering": "gathering", "kallah_tractate": "tractate",

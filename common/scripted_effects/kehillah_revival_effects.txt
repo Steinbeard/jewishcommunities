@@ -25,7 +25,12 @@ kehillah_join_messianic_mission_effect = {
 }
 # Native pilgrimage on_complete: character host, scope:activity still alive.
 kehillah_complete_sacrifice_intent_effect = {
+    # A pilgrim who was asked at the altar (kehillah_revival.0045) has had his answer.
     if = {
+        limit = { has_character_flag = kehillah_asked_at_altar }
+        remove_character_flag = kehillah_asked_at_altar
+    }
+    else_if = {
         limit = { has_activity_intent = kehillah_offer_sacrifice_intent }
         if = {
             limit = {
@@ -56,5 +61,56 @@ kehillah_revival_sermon_effect = {
     if = {
         limit = { has_personal_tenet = tenet_kehillah_prophetic_revelation }
         add_piety = 25
+    }
+}
+
+# Character scope: saves the Kohen at the altar as kehillah_altar_kohen. The High
+# Priest first, then the most learned Kohen at the court that holds Jerusalem,
+# then its ruler. Nobody is saved when the only Kohen there is this character.
+kehillah_save_altar_kohen_effect = {
+    save_scope_as = kehillah_altar_visitor
+    if = {
+        limit = {
+            exists = global_var:kehillah_kohen_gadol_title.holder
+            global_var:kehillah_kohen_gadol_title.holder = {
+                kehillah_can_serve_at_altar_trigger = yes
+                faith = scope:kehillah_altar_visitor.faith
+                NOT = { this = scope:kehillah_altar_visitor }
+            }
+        }
+        global_var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_altar_kohen }
+    }
+    else = {
+        title:c_jerusalem.holder ?= {
+            ordered_courtier = {
+                limit = {
+                    kehillah_can_serve_at_altar_trigger = yes
+                    faith = scope:kehillah_altar_visitor.faith
+                    NOT = { this = scope:kehillah_altar_visitor }
+                }
+                order_by = learning
+                save_scope_as = kehillah_altar_kohen
+            }
+            if = {
+                limit = {
+                    NOT = { exists = scope:kehillah_altar_kohen }
+                    kehillah_can_serve_at_altar_trigger = yes
+                    NOT = { this = scope:kehillah_altar_visitor }
+                }
+                save_scope_as = kehillah_altar_kohen
+            }
+        }
+    }
+}
+# An offering made in the event at the altar. A pilgrim who came for it gets more.
+kehillah_offering_at_altar_effect = {
+    add_piety = $PIETY$
+    if = { limit = { has_personal_tenet = tenet_kehillah_temple_service } add_piety = 100 }
+    add_character_modifier = { modifier = kehillah_sacrifice_completed_modifier years = 3 }
+    set_variable = { name = kehillah_sacrifice_reward_year value = current_year }
+    if = {
+        limit = { has_activity_intent = kehillah_offer_sacrifice_intent }
+        add_piety = 100
+        complete_activity_intent = yes
     }
 }

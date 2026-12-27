@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from PIL import Image
 from test_kehillah_tenet_polish import ROOT, source, block, parse, child
-from kehillah_revival_build import TENETS, GAME
+from kehillah_revival_build import TENETS, GAME, TEMPLE_VIEWS
 from kehillah_library_catalog import TENET_INDEX
 from kehillah_faith_revision_build import ROSTERS, KNOWN
 
@@ -28,6 +28,9 @@ class Revival(unittest.TestCase):
         result = source('common/activities/activity_types/pilgrimage.txt')
         self.assertEqual(result.count('kehillah_complete_sacrifice_intent_effect = yes'), 1)
         result = result.replace(' kehillah_offer_sacrifice_intent', '').replace('        kehillah_complete_sacrifice_intent_effect = yes\n', '')
+        for _, view in TEMPLE_VIEWS:
+            self.assertEqual(result.count(view), 1)
+            result = result.replace(view, '')
         self.assertEqual(result, original)
 
     def test_gerizim_and_jerusalem_are_distinguished_by_barony_not_shared_county(self):
@@ -76,6 +79,16 @@ class Revival(unittest.TestCase):
         self.assertIn('add_piety = 200', effect)
         self.assertIn('add_piety = 100', effect)
         self.assertIn('complete_activity_intent = yes', effect)
+
+    def test_altar_event_needs_the_temple_and_settles_the_intent_once(self):
+        gate = block(source('common/scripted_triggers/kehillah_revival_triggers.txt'), 'kehillah_pilgrim_at_altar_trigger')
+        for line in ('kehillah_temple_stands_trigger = yes', 'kehillah_temple_service_available_trigger = yes',
+                     'activity_location.barony = title:b_jerusalem', 'activity_host = root'):
+            self.assertIn(line, gate)
+        event = block(source('events/kehillah_revival_events.txt'), 'kehillah_revival.0045')
+        self.assertIn('flag = kehillah_asked_at_altar', event)
+        done = block(source('common/scripted_effects/kehillah_revival_effects.txt'), 'kehillah_complete_sacrifice_intent_effect')
+        self.assertLess(done.index('has_character_flag = kehillah_asked_at_altar'), done.index('has_activity_intent'))
 
     def test_append_only_book_reform_and_handwritten_dispatch(self):
         self.assertEqual(tuple(TENET_INDEX[14:17]), TENETS)

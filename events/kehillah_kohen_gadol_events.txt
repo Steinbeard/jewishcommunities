@@ -12,7 +12,17 @@ kehillah_kohen_gadol.0001 = {
 		kehillah_kohen_gadol_can_seat_trigger = yes
 	}
 
-	immediate = { kehillah_kohen_gadol_restore_effect = yes }
+	immediate = {
+		kehillah_kohen_gadol_restore_effect = yes
+		if = {
+			# With only the Dome there, the hall he enters does not exist.
+			limit = {
+				exists = scope:kehillah_kg_title
+				kehillah_temple_stands_trigger = yes
+			}
+			trigger_event = kehillah_kohen_gadol.0003
+		}
+	}
 }
 
 # The day after a High Priesthood changes hands, or a rite changes, and yearly.
@@ -27,5 +37,42 @@ kehillah_kohen_gadol.0002 = {
 		kehillah_kohen_gadol_lapse_check_effect = yes
 		kehillah_kohen_gadol_law_effect = yes
 		kehillah_kohen_gadol_settle_holder_effect = yes
+	}
+}
+
+# The restorer sees it done. Only priests enter the hall, so a restorer who is no
+# Kohen stands in the court. Root: the restorer.
+kehillah_kohen_gadol.0003 = {
+	type = character_event
+	title = kehillah_kohen_gadol.0003.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_kg_kohen = root } desc = kehillah_kohen_gadol.0003.self }
+			desc = kehillah_kohen_gadol.0003.other
+		}
+	}
+	theme = faith
+	override_background = {
+		trigger = { scope:kehillah_kg_kohen = root }
+		reference = kehillah_temple_hall_background
+	}
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = prayer }
+	right_portrait = {
+		trigger = { NOT = { scope:kehillah_kg_kohen = root } }
+		character = scope:kehillah_kg_kohen
+		animation = wedding_priest
+	}
+
+	option = {
+		name = {
+			trigger = { scope:kehillah_kg_kohen = root }
+			text = kehillah_kohen_gadol.0003.a_self
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_kg_kohen = root } }
+			text = kehillah_kohen_gadol.0003.a_other
+		}
+		add_stress = -20
 	}
 }
