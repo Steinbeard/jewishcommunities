@@ -22,7 +22,7 @@ Built from [the spec of 2026-12-27](../spec/2026-12-27-messianic-fervor-and-move
 
 **Messianic Hope.** While Anticipation is high, computer leaders take it up, and a rite may be asked to hold it by the usual way rites change. For some years after a failure it is given up. A player's tenets are never changed.
 
-**The war for Jerusalem.** A man who passes every trial stands before the city. He decides if a player, else the player who gave him most, else by his character. The pledged men are spawned in Jerusalem's province, because the computer does not move a scripted army. The host is 300 people, 250 for each community that supports him, 300 for each gift of men and 8 for each point of Anticipation, with some men-at-arms, the same for a wanderer as for a community leader. If no community has pledged men, there is no war and they settle. Holding the city for two months wins, and so does war score. The prize is Jerusalem and the counties of Palestine in the defender's realm.
+**The war for Jerusalem.** A man who passes every trial stands before the city. He decides if a player, else by his character and by how many communities pledged men. **He always leads the war himself.** Who leads a community or a camp fights as he is. A man who rules nothing becomes a landless adventurer at the march, the base game's way: a camp before Jerusalem, his title "Followers of [his name]". Not when the movement begins: the trials and their endings (hidden by a supporter, seized, banned, fled, brought to another faith) are for a man who lives in a community and rules nothing. His camp breaks up if the war is lost, invalidated, or he dies; if he wins, it ends when he is given the city. The player who has given most is asked to come (`.0101`): he joins the war as an attacker, as a community joins a rising, with the men he pledged as an army of his own; or he stays at home; or he keeps his men out of it, and without any pledged men there is no war. The pledged men are spawned in Jerusalem's province, because the computer does not move a scripted army. The host is 300 people, 250 for each community that supports him, 300 for each gift of men and 8 for each point of Anticipation, with some men-at-arms, the same for a wanderer as for a community leader. If no community has pledged men, there is no war and they settle. Holding the city for two months wins, and so does war score. The prize is Jerusalem and the counties of Palestine in the defender's realm.
 
 **The Messiah.** He gains a lifelong mark, a nickname and a mark on his house; all Anticipation ends; Fervor rises greatly and every rite is asked to hold Messianic Hope. `.0110` then asks who leads the faith: he, the Nasi if a Sanhedrin sits, the High Priest if one sits, or nobody new. It uses the calls of `kehillah_faith_headship_effects.txt`. If the Messiah's title later has no holder of the faith, the same calls put back what was before.
 
@@ -48,7 +48,7 @@ About a dozen movements in 1066 to 1266. A simulation of the regions with the va
 
 ## What must be seen in the game
 
-1. The faith window: the line beside Fervor, its tooltip, and the window for a faith that is not Jewish.
+1. The living claimant: his mark and the name "the Redeemer" (if he had no other), his name and place in the tooltip beside Fervor, and his name on the war and on the host. The faith window: the line beside Fervor, its tooltip, and the window for a faith that is not Jewish.
 2. The call (`.0010`, `.0011`): length of the text against the portraits, and at most four answers.
 3. The chance tooltips of the trials and of the letter (`.0030`, `.0050`, `.0061` to `.0063`).
 4. A failed movement: Stability, the lord's opinion, a spared community, and the closing event for each side.
@@ -72,6 +72,9 @@ About a dozen movements in 1066 to 1266. A simulation of the regions with the va
 | 21 to 23, 24, 25 | trial 1, 2 or 3 comes next; it is passed, failed |
 | 26 | a year of letters, waverers and bans |
 | 31 to 38 | each ending |
+| 44 | a computer's man who rules nothing marches now, as an adventurer |
+| 45 | this character, wanderer or community leader, stands before Jerusalem as claimant |
+| 46 | my community has given everything, and the claimant asks me to come |
 | 40 | the count of all movements by ending |
 | 41 to 43 | before Jerusalem; the war is won; it is lost |
 

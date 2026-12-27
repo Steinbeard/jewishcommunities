@@ -21,6 +21,7 @@
 #   kms_in (the region), kms_answer (support, wait, hold), kms_gave_<gift>,
 #   kms_forbidden, kms_hid, kms_spared, kms_warned, kms_withdrew, kms_letter_sent, kms_wrote, kms_called,
 #   kms_closing; after it: kms_aftermath
+# On a player: kehillah_ms_his_man, whom his faith window names.
 # On the man: kehillah_ms_region; with it the old mission's flag and modifier, so the
 #   war for Jerusalem, the sermons and the rising know him as they always did.
 # Saved scopes: kms_region, kms_man, kms_home, kms_known, kms_first.
@@ -245,6 +246,10 @@ kehillah_ms_begin_effect = {
 	}
 	add_character_flag = { flag = kehillah_messianic_mission_active years = 6 }
 	if = {
+		limit = { has_any_nickname = no }
+		give_nickname = nick_kehillah_the_redeemer
+	}
+	if = {
 		limit = {
 			is_ai = yes
 			is_kehillah_leader_trigger = yes
@@ -267,8 +272,26 @@ kehillah_ms_begin_effect = {
 		save_scope_value_as = { name = kms_gift value = flag:voice }
 		kehillah_ms_give_effect = yes
 	}
+	kehillah_ms_name_him_effect = yes
 	kehillah_ms_call_effect = yes
 	kehillah_ms_appoint_effect = { EVENT = kehillah_messiah.0020 DAYS = kehillah_ms_first_trial_days }
+}
+
+# Scope: any. Which claimant each Jewish player's faith window names: the one of his
+# region (kehillah_ms_his_man_trigger looks again whether he still is one). When a
+# movement begins or ends, and yearly.
+kehillah_ms_name_him_effect = {
+	every_player = {
+		limit = { is_jewish_character_trigger = yes }
+		kehillah_ms_forget_effect = { VAR = kehillah_ms_his_man }
+		clear_saved_scope = kms_named_region
+		kehillah_antic_save_region_effect = { AS = kms_named_region }
+		if = {
+			limit = { scope:kms_named_region ?= { has_variable = kms_man } }
+			set_variable = { name = kehillah_ms_his_man value = scope:kms_named_region.var:kms_man }
+		}
+	}
+	clear_saved_scope = kms_named_region
 }
 
 # Scope: a region. Nothing is left of a movement on it.
@@ -831,6 +854,7 @@ kehillah_ms_end_effect = {
 		set_variable = { name = kms_rest value = yes years = kehillah_ms_rest_years }
 		kehillah_ms_wipe_effect = yes
 	}
+	kehillah_ms_name_him_effect = yes
 	# A war still fought for him has lost its cause (it is invalidated), as when he dies.
 	every_ruler = {
 		limit = { var:kehillah_ms_march ?= scope:kms_region }
@@ -906,6 +930,10 @@ kehillah_ms_man_ends_effect = {
 				scope:kms_fate = flag:arrived
 				scope:kms_fate = flag:won
 			}
+		}
+		if = {
+			limit = { has_nickname = nick_kehillah_the_redeemer }
+			remove_nickname = yes
 		}
 		if = {
 			limit = { NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier } }
