@@ -8,6 +8,7 @@
 #          what the seat offers; declare, withdraw or close.
 #   .0010  Hidden. A declared candidate won: take the seat.
 #   .0015  Hidden. The chest left with an old seat reaches its new leader.
+#   .0016  Hidden. The day after the move, the new Quarter is looked over.
 #   .0020  The winner is told.
 #   .0030  A candidate is told the seat went to someone else.
 # =====================================================================
@@ -416,6 +417,35 @@ kehillah_candidacy.0015 = {
 				id = kehillah_candidacy.0015
 				days = 30
 			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0016 -- Hidden. The day after a leader moved: whatever his new Quarter
+# still lacks of its record is built, and posts left empty are filled where
+# the community lets its residents fill them. root = the leader,
+# scope:cand_new_seat = his seat.
+# ---------------------------------------------------------------------
+kehillah_candidacy.0016 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		primary_title ?= { this = scope:cand_new_seat }
+		government_has_flag = government_is_kehillah
+		domicile ?= { is_domicile_type = kehillah_quarter }
+	}
+
+	immediate = {
+		scope:cand_new_seat = { save_scope_as = kq_title }
+		kehillah_restore_quarter_effect = yes
+		if = {
+			limit = {
+				kehillah_employment_enabled_trigger = yes
+				scope:cand_new_seat = { NOT = { has_variable = kehillah_employment_manual_staffing } }
+			}
+			kehillah_employment_auto_staff_effect = yes
 		}
 	}
 }
