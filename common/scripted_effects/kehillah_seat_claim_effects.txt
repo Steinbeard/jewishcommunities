@@ -21,6 +21,18 @@ kehillah_press_community_claim_effect = {
 	scope:kehillah_claim_seat.title_capital_county.holder.top_liege = {
 		save_scope_as = kehillah_claim_host
 	}
+	# The town, while its own leader still sits there: afterwards the seat
+	# reads the new man's place. A claimant may win from afar.
+	hidden_effect = {
+		clear_saved_scope = kehillah_claim_town
+		if = {
+			limit = { exists = scope:kehillah_claim_caretaker.domicile.domicile_location }
+			scope:kehillah_claim_caretaker.domicile.domicile_location = { save_scope_as = kehillah_claim_town }
+		}
+		else = {
+			scope:kehillah_claim_seat.title_capital_county.title_province ?= { save_scope_as = kehillah_claim_town }
+		}
+	}
 	# 2026-12-27: weak claims for the old leader's children and for those who
 	# stood next in line, while he still holds the seat; and a player who
 	# sits there is told who puts him out.
@@ -314,6 +326,14 @@ kehillah_press_community_claim_effect = {
 				}
 				destroy_title = scope:kehillah_claim_old_camp
 				debug_log = "KEHILLAH_SEAT_CLAIM: the claimant has a Quarter; destroyed his camp title"
+			}
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_town
+					NOT = { domicile.domicile_location ?= scope:kehillah_claim_town }
+				}
+				domicile = { move_domicile = scope:kehillah_claim_town }
+				debug_log = "KEHILLAH_SEAT_CLAIM: the claimant was away; his Quarter was moved to the community's town"
 			}
 			# The seat keeps its own succession law across the handoff. This
 			# is the guard founding uses, for a seat that somehow has none.
