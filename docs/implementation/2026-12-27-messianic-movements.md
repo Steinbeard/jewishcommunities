@@ -22,7 +22,7 @@ Built from [the spec of 2026-12-27](../spec/2026-12-27-messianic-fervor-and-move
 
 **Messianic Hope.** While Anticipation is high, computer leaders take it up, and a rite may be asked to hold it by the usual way rites change. For some years after a failure it is given up. A player's tenets are never changed.
 
-**The war for Jerusalem.** A man who passes every trial stands before the city. He decides if a player, else the player who gave him most, else by his character. The pledged men are spawned in Jerusalem's province, because the computer does not move a scripted army. Holding the city for two months wins, and so does war score. The prize is Jerusalem and the counties of Palestine in the defender's realm.
+**The war for Jerusalem.** A man who passes every trial stands before the city. He decides if a player, else the player who gave him most, else by his character. The pledged men are spawned in Jerusalem's province, because the computer does not move a scripted army. The host is 300 people, 250 for each community that supports him, 300 for each gift of men and 8 for each point of Anticipation, with some men-at-arms, the same for a wanderer as for a community leader. If no community has pledged men, there is no war and they settle. Holding the city for two months wins, and so does war score. The prize is Jerusalem and the counties of Palestine in the defender's realm.
 
 **The Messiah.** He gains a lifelong mark, a nickname and a mark on his house; all Anticipation ends; Fervor rises greatly and every rite is asked to hold Messianic Hope. `.0110` then asks who leads the faith: he, the Nasi if a Sanhedrin sits, the High Priest if one sits, or nobody new. It uses the calls of `kehillah_faith_headship_effects.txt`. If the Messiah's title later has no holder of the faith, the same calls put back what was before.
 
@@ -43,7 +43,7 @@ About a dozen movements in 1066 to 1266. A simulation of the regions with the va
 - One movement answers a community at a time: a leader who has answered one is not called by another.
 - The movements table on the community window is not built; the faith window names the claimant.
 - A won war: his host charter ends, and he leaves the realm of the man he beat. If he is a third ruler's vassal, his new counties are in that realm, as with a won rising. A Jew who holds a county of Palestine keeps it, under the defender. A wanderer is put on feudal government before his camp goes.
-- The headship ends before its holder loses his last county, and at the yearly check if he has no land.
+- The headship ends before its holder loses his last county, and at the yearly check if he has no land. A player who leads no community then becomes a wanderer by the base game's own event (`ep3_laamps.0002`), whatever took his land. That event refuses a man who holds any title, so a landless title of ours ended the game (live, 2026-12-27). A landed player who is High Priest, whose Sanhedrin has a title of its own, or who has a seat in the Sanhedrin gives that up in the same way (`kehillah_last_land_effects.txt`). The Gaonate and the Exilarchate are held by community leaders, who go on with their community.
 - The cost of the ban is the anger of followers, nothing more.
 
 ## What must be seen in the game
