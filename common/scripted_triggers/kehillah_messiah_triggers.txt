@@ -423,3 +423,41 @@ kehillah_ms_could_say_it_trigger = {
 	kehillah_ms_never_led_one_trigger = yes
 	NOT = { faith.religious_head ?= this }
 }
+
+# --- REACH (kehillah_messiah_reach_effects.txt) -------------------------------
+# Scope: a character, for the faith window. STEP: 2 or 3.
+kehillah_ms_reach_at_least_trigger = {
+	has_variable = kehillah_ms_region
+	var:kehillah_ms_region = {
+		has_variable = kms_reach
+		var:kms_reach >= $STEP$
+	}
+}
+# Scope: a ruler; scope:kms_region, kms_man. He may be brought before this ruler: he is
+# here, and has not yet set out for Jerusalem.
+kehillah_ms_may_be_seized_trigger = {
+	kehillah_ms_man_is_here_trigger = yes
+	scope:kms_region = {
+		NOT = { has_variable = kms_done_3 }
+		NOT = { has_variable = kms_marching }
+	}
+}
+# Scope: a community's title. It lies under the ruler RULER.
+kehillah_ms_title_under_trigger = {
+	exists = holder
+	holder = { kehillah_lives_under_ruler_trigger = { RULER = $RULER$ } }
+}
+# Scope: a ruler; scope:kms_defender, who holds Jerusalem. He would be glad of his trouble.
+kehillah_ms_wishes_him_ill_trigger = {
+	exists = scope:kms_defender
+	NOT = { this = scope:kms_defender }
+	NOT = { is_allied_to = scope:kms_defender }
+	OR = {
+		is_at_war_with = scope:kms_defender
+		has_relation_rival = scope:kms_defender
+		opinion = {
+			target = scope:kms_defender
+			value <= -20
+		}
+	}
+}

@@ -1,0 +1,368 @@
+﻿# =====================================================================
+# REACH: WHO SPEAKS OF HIM (2026-12-27; docs/implementation/2026-12-27-messianic-
+# movements.md). How far a movement is spoken of is reckoned from what there is already
+# (kehillah_ms_reach_value). It never falls: what is known stays known.
+#
+#   1  his region       the lord of each community that supports him is asked
+#                       (kehillah_messiah.0040)
+#   2  far beyond it    each independent ruler, and each player, who has a community of
+#                       his region under him, and the lord of the place where he is, are
+#                       asked (kehillah_ms_rulers.0001)
+#   3  the whole world  the lord of Jerusalem is warned before the march (.0011), heads of
+#                       the Christian and Muslim faiths are asked (.0021), and every
+#                       player hears it
+#
+# Nobody is asked twice about the same step; whoever was asked before the second hears of
+# it as news. Whoever was asked hears how it ended.
+#
+# On the region: kms_reach (the step told so far); kms_told, a list of the titles of the
+#   rulers who were asked; kms_city_warned (the lord of Jerusalem who was warned)
+#   and kms_city_notice (his weeks to prepare);
+#   kms_passage (how many let his men through); kms_fewer (terms were offered).
+# On a community's title: kms_shielded, kms_preached (kehillah_danger_messiah_value).
+# =====================================================================
+
+# Scope: the region of a movement; scope:kms_region, kms_man. Called whenever his standing
+# may have changed. Not in an option.
+kehillah_ms_note_reach_effect = {
+	if = {
+		limit = { NOT = { has_variable = kms_reach } }
+		set_variable = { name = kms_reach value = 1 }
+	}
+	if = {
+		limit = {
+			has_variable = kms_man
+			var:kms_man = { is_alive = yes }
+		}
+		if = {
+			limit = {
+				var:kms_reach < 2
+				kehillah_ms_reach_value >= 2
+			}
+			kehillah_ms_far_known_effect = yes
+		}
+		if = {
+			limit = {
+				var:kms_reach < 3
+				kehillah_ms_reach_value >= 3
+			}
+			kehillah_ms_world_known_effect = yes
+		}
+	}
+}
+
+# Scope: a ruler who has answered. He is to hear how it ends, or his heir is.
+kehillah_ms_asked_effect = {
+	if = {
+		limit = { exists = primary_title }
+		primary_title = { save_scope_as = kms_asked_title }
+		scope:kms_region = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kms_told target = scope:kms_asked_title } } }
+				add_to_variable_list = { name = kms_told target = scope:kms_asked_title }
+			}
+		}
+	}
+}
+
+# --- 2: far beyond his region ---------------------------------------------
+kehillah_ms_far_known_effect = {
+	set_variable = { name = kms_reach value = 2 }
+	debug_log = "KEHILLAH_MESSIAH: REACH 2, he is known far beyond the region"
+	clear_variable_list = kms_rulers
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+			exists = holder.domicile.domicile_location.county.holder.top_liege
+		}
+		holder.domicile.domicile_location.county.holder.top_liege = { kehillah_ms_list_ruler_effect = yes }
+	}
+	every_player = {
+		limit = {
+			is_ruler = yes
+			is_landed = yes
+			is_kehillah_leader_trigger = no
+		}
+		save_scope_as = kms_a_player
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = kehillah_registered_communities
+					kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+					kehillah_ms_title_under_trigger = { RULER = scope:kms_a_player }
+				}
+			}
+			kehillah_ms_list_ruler_effect = yes
+		}
+	}
+	scope:kms_man = { kehillah_ms_save_lord_effect = yes }
+	scope:kms_lord ?= { kehillah_ms_list_ruler_effect = yes }
+	every_in_list = {
+		variable = kms_rulers
+		if = {
+			limit = { NOT = { var:kms_lord_heard ?= scope:kms_region } }
+			set_variable = { name = kms_lord_heard value = scope:kms_region years = 8 }
+			trigger_event = { id = kehillah_ms_rulers.0001 days = { 5 30 } }
+		}
+		# He was asked while it was a small matter.
+		else_if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_ms_far_known_t
+				desc = kehillah_ms_far_known_d
+				left_icon = scope:kms_man
+			}
+		}
+	}
+	clear_variable_list = kms_rulers
+}
+# Scope: a ruler.
+kehillah_ms_list_ruler_effect = {
+	if = {
+		limit = {
+			is_alive = yes
+			NOT = { this = scope:kms_man }
+			is_kehillah_leader_trigger = no
+		}
+		save_scope_as = kms_a_ruler
+		scope:kms_region = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kms_rulers target = scope:kms_a_ruler } } }
+				add_to_variable_list = { name = kms_rulers target = scope:kms_a_ruler }
+			}
+		}
+	}
+}
+
+# Scope: a ruler, before he is asked. scope:kms_leader: the leader of a community of his
+# that follows the man, or else of any; kms_mine_all, kms_mine_follow: how many there are.
+kehillah_ms_my_communities_effect = {
+	save_scope_as = kms_asked
+	clear_saved_scope = kms_leader
+	save_scope_value_as = {
+		name = kms_mine_all
+		value = {
+			value = 0
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_ms_title_under_trigger = { RULER = scope:kms_asked } }
+				add = 1
+			}
+		}
+	}
+	save_scope_value_as = {
+		name = kms_mine_follow
+		value = {
+			value = 0
+			scope:kms_region = {
+				every_in_list = {
+					variable = kms_support
+					limit = { kehillah_ms_title_under_trigger = { RULER = scope:kms_asked } }
+					add = 1
+				}
+			}
+		}
+	}
+	scope:kms_region = {
+		ordered_in_list = {
+			variable = kms_support
+			limit = {
+				kehillah_ms_title_under_trigger = { RULER = scope:kms_asked }
+				NOT = { holder = scope:kms_man }
+			}
+			order_by = kehillah_ms_letter_order_value
+			holder = { save_scope_as = kms_leader }
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kms_leader } }
+		ordered_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_ms_title_under_trigger = { RULER = scope:kms_asked }
+				NOT = { holder = scope:kms_man }
+				NOT = { holder = scope:kms_asked }
+			}
+			order_by = kehillah_ms_letter_order_value
+			holder = { save_scope_as = kms_leader }
+		}
+	}
+	clear_saved_scope = kms_defender
+	title:c_jerusalem.holder.top_liege ?= { save_scope_as = kms_defender }
+}
+
+# Scope: a ruler who has forbidden it. Those who follow him are in more danger, and those
+# who might have followed him are less ready to.
+kehillah_ms_forbids_mine_effect = {
+	save_scope_as = kms_asked
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_ms_title_in_reach_trigger = { REGION = scope:kms_region }
+			kehillah_ms_title_under_trigger = { RULER = scope:kms_asked }
+			NOT = { holder = scope:kms_asked }
+		}
+		set_variable = { name = kms_forbidden value = yes years = 4 }
+	}
+}
+
+# --- 3: the whole world -----------------------------------------------------
+kehillah_ms_world_known_effect = {
+	set_variable = { name = kms_reach value = 3 }
+	debug_log = "KEHILLAH_MESSIAH: REACH 3, the whole world speaks of him"
+	# A war that has begun leaves nothing to prepare.
+	if = {
+		limit = { NOT = { has_variable = kms_marching } }
+		kehillah_ms_warn_city_effect = yes
+	}
+	kehillah_ms_ask_heads_effect = yes
+	every_player = {
+		limit = {
+			NOT = { this = scope:kms_man }
+			NOT = { this = title:c_jerusalem.holder.top_liege }
+		}
+		if = {
+			limit = { is_jewish_character_trigger = yes }
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_ms_world_known_t
+				desc = kehillah_ms_world_known_jew_d
+				left_icon = scope:kms_man
+			}
+		}
+		else = {
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_ms_world_known_t
+				desc = kehillah_ms_world_known_d
+				left_icon = scope:kms_man
+			}
+		}
+	}
+}
+# Scope: the region. Who holds Jerusalem is asked once, and his heir again.
+kehillah_ms_warn_city_effect = {
+	if = {
+		limit = {
+			exists = title:c_jerusalem.holder.top_liege
+			NOT = { var:kms_city_warned ?= title:c_jerusalem.holder.top_liege }
+			NOT = { title:c_jerusalem.holder.top_liege = scope:kms_man }
+		}
+		set_variable = { name = kms_city_warned value = title:c_jerusalem.holder.top_liege }
+		set_variable = { name = kms_city_notice value = yes days = kehillah_ms_city_notice_left_days }
+		title:c_jerusalem.holder.top_liege = { trigger_event = { id = kehillah_ms_rulers.0011 days = 3 } }
+	}
+}
+# Scope: the region. The heads of the Christian and Muslim faiths whose rulers have a
+# community of his region, and every player who is such a head.
+kehillah_ms_ask_heads_effect = {
+	clear_variable_list = kms_heads
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+			exists = holder.domicile.domicile_location.county.holder.top_liege.faith.religious_head
+		}
+		holder.domicile.domicile_location.county.holder.top_liege.faith.religious_head = { kehillah_ms_list_head_effect = yes }
+	}
+	every_player = {
+		limit = { faith.religious_head ?= this }
+		kehillah_ms_list_head_effect = yes
+	}
+	every_in_list = {
+		variable = kms_heads
+		trigger_event = { id = kehillah_ms_rulers.0021 days = { 5 15 } }
+	}
+	clear_variable_list = kms_heads
+}
+kehillah_ms_list_head_effect = {
+	if = {
+		limit = {
+			is_alive = yes
+			OR = {
+				religion = religion:christianity_religion
+				religion = religion:islam_religion
+			}
+			# He has his own city to think of.
+			NOT = { title:c_jerusalem.holder.top_liege ?= this }
+		}
+		save_scope_as = kms_a_head
+		scope:kms_region = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kms_heads target = scope:kms_a_head } } }
+				add_to_variable_list = { name = kms_heads target = scope:kms_a_head }
+			}
+		}
+	}
+}
+# Scope: a head of a faith. MARK: kms_shielded or kms_preached, on the communities under
+# rulers of his faith; SAYS: spoke or preached, for the leaders' opinion and the news.
+kehillah_ms_head_speaks_effect = {
+	save_scope_as = kms_head
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			NOT = { holder = scope:kms_head }
+			holder.domicile.domicile_location.county.holder.top_liege ?= { faith = scope:kms_head.faith }
+		}
+		set_variable = { name = $MARK$ value = yes years = 3 }
+		holder = {
+			add_opinion = { target = scope:kms_head modifier = kehillah_ms_head_$SAYS$_opinion }
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_faith
+					title = kehillah_ms_head_$SAYS$_t
+					desc = kehillah_ms_head_$SAYS$_d
+					left_icon = scope:kms_head
+				}
+			}
+		}
+	}
+}
+
+# --- How it ended -------------------------------------------------------------
+# Scope: the region, before it is wiped; scope:kms_fate, kms_man. One line for each player
+# who was asked, or for all if the whole world spoke of him. The leaders who answered him
+# hear it in kehillah_messiah.0080.
+kehillah_ms_rulers_hear_end_effect = {
+	every_player = {
+		limit = {
+			NOT = { this = scope:kms_man }
+			NOT = { primary_title ?= { var:kms_in ?= scope:kms_region } }
+			OR = {
+				scope:kms_region = {
+					has_variable = kms_reach
+					var:kms_reach >= 3
+				}
+				AND = {
+					exists = primary_title
+					scope:kms_region = { is_target_in_variable_list = { name = kms_told target = prev.primary_title } }
+				}
+			}
+		}
+		kehillah_ms_end_line_effect = { FATE = exposed }
+		kehillah_ms_end_line_effect = { FATE = seized }
+		kehillah_ms_end_line_effect = { FATE = fled }
+		kehillah_ms_end_line_effect = { FATE = converted }
+		kehillah_ms_end_line_effect = { FATE = died }
+		kehillah_ms_end_line_effect = { FATE = renounced }
+		kehillah_ms_end_line_effect = { FATE = beaten }
+		kehillah_ms_end_line_effect = { FATE = arrived }
+		kehillah_ms_end_line_effect = { FATE = won }
+	}
+}
+kehillah_ms_end_line_effect = {
+	if = {
+		limit = { scope:kms_fate = flag:$FATE$ }
+		send_interface_message = {
+			type = msg_kehillah_news_faith
+			title = kehillah_ms_end_line_t
+			desc = kehillah_ms_end_line_$FATE$_d
+			left_icon = scope:kms_man
+		}
+	}
+}

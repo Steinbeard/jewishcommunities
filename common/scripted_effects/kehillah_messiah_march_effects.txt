@@ -28,6 +28,27 @@ kehillah_ms_arrives_effect = {
 		limit = { kehillah_ms_can_march_trigger = no }
 		kehillah_ms_settles_effect = yes
 	}
+	# The whole world hears that he stands before Jerusalem with men, and its lord has some
+	# weeks to prepare. Then this is read again.
+	else_if = {
+		limit = {
+			OR = {
+				scope:kms_region = { has_variable = kms_city_notice }
+				NOT = { scope:kms_region.var:kms_city_warned ?= title:c_jerusalem.holder.top_liege }
+			}
+		}
+		scope:kms_region = {
+			if = {
+				limit = {
+					has_variable = kms_reach
+					var:kms_reach >= 3
+				}
+				kehillah_ms_warn_city_effect = yes
+			}
+			else = { kehillah_ms_world_known_effect = yes }
+		}
+		kehillah_ms_appoint_effect = { EVENT = kehillah_ms_rulers.0015 DAYS = kehillah_ms_city_notice_days }
+	}
 	else_if = {
 		limit = { is_ai = no }
 		trigger_event = kehillah_messiah.0100
@@ -206,6 +227,19 @@ kehillah_ms_marches_effect = {
 		}
 		debug_log = "KEHILLAH_MESSIAH: the march begins"
 		debug_log_scopes = yes
+		scope:kms_region = { kehillah_ms_note_reach_effect = yes }
+		every_player = {
+			limit = {
+				NOT = { is_jewish_character_trigger = yes }
+				NOT = { this = scope:kms_defender }
+			}
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_ms_march_t
+				desc = kehillah_ms_march_far_d
+				left_icon = scope:kms_man
+			}
+		}
 		every_player = {
 			limit = {
 				is_jewish_character_trigger = yes
