@@ -15,6 +15,7 @@
 #   kms_done_1.._3  the trials he has passed; kms_now the one he faces
 #   kms_hunter      a lord who means to seize him: the second trial comes first
 #   kms_hidden      a supporter hides him in the second trial
+#   kms_marching    he fights for Jerusalem; kms_war_leader, who leads that war
 #   kms_token       only the newest appointment counts
 # On the region afterwards: kms_rest (no movement), kms_receded (the hope recedes).
 # On a community's title:
@@ -71,6 +72,7 @@ kehillah_ms_sweep_effect = {
 # appointment may have been lost with a save.
 kehillah_ms_tend_effect = {
 	kehillah_ms_load_effect = yes
+	kehillah_ms_find_war_leader_effect = yes
 	if = {
 		limit = {
 			scope:kms_man = { is_alive = yes }
@@ -99,12 +101,14 @@ kehillah_ms_tend_effect = {
 	}
 	else_if = {
 		# The war for Jerusalem is over without a word: its leader died, or Jerusalem fell
-		# to somebody else.
+		# to somebody else. He is asked himself: the game's list of rulers leaves out a man
+		# without land, and his war was taken for lost while he was winning it.
 		limit = {
 			has_variable = kms_marching
 			NOT = {
-				any_ruler = {
-					var:kehillah_ms_march ?= scope:kms_region
+				scope:kms_war_leader ?= {
+					is_alive = yes
+					has_variable = kehillah_ms_march
 					any_character_war = { using_cb = kehillah_ms_march_cb }
 				}
 			}
@@ -132,6 +136,32 @@ kehillah_ms_load_effect = {
 	if = { limit = { has_variable = kms_man } var:kms_man = { save_scope_as = kms_man } }
 	if = { limit = { has_variable = kms_home } var:kms_home ?= { save_scope_as = kms_home } }
 	if = { limit = { has_variable = kms_first } var:kms_first ?= { save_scope_as = kms_first } }
+}
+
+# Scope: a region; scope:kms_man. scope:kms_war_leader, who leads the war for Jerusalem, if
+# there is one. In an older save he is not written down: it is the man, or a player who
+# stood by him.
+kehillah_ms_find_war_leader_effect = {
+	clear_saved_scope = kms_war_leader
+	if = {
+		limit = { has_variable = kms_war_leader }
+		var:kms_war_leader = { save_scope_as = kms_war_leader }
+	}
+	else_if = {
+		limit = { scope:kms_man ?= { has_variable = kehillah_ms_march } }
+		scope:kms_man = { save_scope_as = kms_war_leader }
+	}
+	else_if = {
+		limit = { has_variable = kms_marching }
+		random_in_list = {
+			variable = kms_support
+			limit = {
+				exists = holder
+				holder = { has_variable = kehillah_ms_march }
+			}
+			holder = { save_scope_as = kms_war_leader }
+		}
+	}
 }
 
 # Scope: a region. The men who might say it, on the list kms_might.
@@ -308,6 +338,7 @@ kehillah_ms_wipe_effect = {
 	kehillah_ms_forget_effect = { VAR = kms_now }
 	kehillah_ms_forget_effect = { VAR = kms_waiting }
 	kehillah_ms_forget_effect = { VAR = kms_marching }
+	kehillah_ms_forget_effect = { VAR = kms_war_leader }
 	kehillah_ms_forget_effect = { VAR = kms_done_1 }
 	kehillah_ms_forget_effect = { VAR = kms_done_2 }
 	kehillah_ms_forget_effect = { VAR = kms_done_3 }
@@ -852,16 +883,26 @@ kehillah_ms_end_effect = {
 		kehillah_ms_tell_end_effect = { LIST = kms_wait }
 		kehillah_ms_tell_end_effect = { LIST = kms_hold }
 		set_variable = { name = kms_rest value = yes years = kehillah_ms_rest_years }
+		# A war still fought for him has lost its cause (it is invalidated), as when he dies.
+		kehillah_ms_find_war_leader_effect = yes
+		scope:kms_war_leader ?= { kehillah_ms_forget_effect = { VAR = kehillah_ms_march } }
 		kehillah_ms_wipe_effect = yes
 	}
 	kehillah_ms_name_him_effect = yes
-	# A war still fought for him has lost its cause (it is invalidated), as when he dies.
-	every_ruler = {
-		limit = { var:kehillah_ms_march ?= scope:kms_region }
-		remove_variable = kehillah_ms_march
+	# Pledges of the old kind (a rising's coalition, an older save): leaders of communities,
+	# who need not be on the game's list of rulers, and Jews with land.
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { exists = holder }
+		holder = { kehillah_ms_pledge_ends_effect = yes }
 	}
-	# Pledges of the old kind (a rising's coalition, an older save).
 	every_ruler = {
+		limit = { is_jewish_character_trigger = yes }
+		kehillah_ms_pledge_ends_effect = yes
+	}
+}
+kehillah_ms_pledge_ends_effect = {
+	if = {
 		limit = { var:kehillah_messianic_patron ?= scope:kms_man }
 		remove_variable = kehillah_messianic_patron
 		remove_character_modifier = kehillah_messianic_supporter_modifier
