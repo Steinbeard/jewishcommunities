@@ -57,7 +57,15 @@ kehillah_expulsion_start_effect = {
 		remove_variable = kehillah_appeal_asked
 		set_variable = { name = kehillah_appeal_open value = yes }
 	}
-	$HOST$ = { kehillah_appeal_call_effect = yes }
+	$HOST$ = {
+		kehillah_appeal_call_effect = yes
+		# For the texts: whether this is his first (kehillah_situation_story_effects.txt).
+		if = {
+			limit = { NOT = { has_variable = kehillah_deed_banned_once } }
+			set_variable = { name = kehillah_deed_banned_once value = yes }
+			add_character_flag = { flag = kehillah_deed_first_ban years = 2 }
+		}
+	}
 	kehillah_ruler_deed_effect = { DEED = banned LORD = $HOST$ }
 	debug_log = "kehillah_expulsion_start_effect: an edict of expulsion now runs against this community"
 	debug_log_scopes = yes
@@ -140,6 +148,7 @@ kehillah_appeal_take_gold_effect = {
 		}
 		save_temporary_scope_as = kehillah_appeal_payer
 		holder = { kehillah_pay_communal_funds_effect = { TARGET = root AMOUNT = scope:kehillah_appeal_payer.var:kehillah_appeal_sum } }
+		hidden_effect = { set_variable = { name = kehillah_paid_ransom_to value = root } }
 	}
 }
 
@@ -231,6 +240,18 @@ kehillah_expulsion_proclaim_effect = {
 # ---------------------------------------------------------------------
 kehillah_expulsion_lift_effect = {
 	save_scope_as = kehillah_lift_host
+	# For the texts (kehillah_situation_story_effects.txt). Only an edict known to have been
+	# given: a conqueror's first law can be lifted without anyone having ordered it.
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_deed_edict_lifted }
+			OR = {
+				has_variable = kehillah_deed_banned_once
+				has_variable = kehillah_deed_pred_ban
+			}
+		}
+		set_variable = { name = kehillah_deed_edict_lifted value = flag:freely }
+	}
 	remove_character_flag = kehillah_appeal_called
 	# 2026-12-27: those who already left hear of it, wherever they are.
 	primary_title = {

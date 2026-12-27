@@ -1,0 +1,586 @@
+﻿# =====================================================================
+# WHAT THE EDICT AND THE CRISIS OPENINGS SAY (2026-12-27). Read-only: each
+# effect reads what the game already keeps and saves scopes for the event's
+# description (the way kehillah_dispute_story_effect does). Players only: a
+# computer reads no text. Texts: kehillah_situation_story_l_english.yml.
+#
+#   khs_leader, khs_lord   the community's leader and the ruler
+#   khs_record   what he did before: a flag, or flag:none
+#   khs_why      why the edict: a flag, or flag:none
+#   khs_shtadlan, khs_ally (khs_ally_kind)   who can speak for us
+#   khs_others   the realm's other communities: capital, ours, some, alone
+#   khs_agitator, khs_cause, khs_debtor      what feeds a crisis
+#
+# Kept for these texts:
+#   on the ruler  kehillah_deed_banned_once   he has issued an edict
+#                 kehillah_deed_edict_lifted  flag:bought or freely
+#                 kehillah_deed_pred_ban      the ruler before him who did
+#                 flag kehillah_deed_first_ban   his first, lately
+#   on the community's title  kehillah_paid_ransom_to, kehillah_paid_guard_to
+# =====================================================================
+
+# Requires khs_leader and khs_lord. HELD: a deed this leader remembers.
+kehillah_story_deed_effect = {
+	if = {
+		limit = {
+			scope:khs_record = flag:none
+			scope:khs_leader = { has_opinion_modifier = { target = scope:khs_lord modifier = kehillah_deed_$HELD$_opinion } }
+		}
+		save_scope_value_as = { name = khs_record value = flag:$FLAG$ }
+	}
+}
+
+# The ruler's record as an edict's readers would tell it.
+kehillah_story_edict_record_effect = {
+	save_scope_value_as = { name = khs_record value = flag:none }
+	if = {
+		limit = { scope:khs_lord.var:kehillah_deed_edict_lifted ?= flag:bought }
+		save_scope_value_as = { name = khs_record value = flag:bought }
+	}
+	else_if = {
+		limit = { scope:khs_lord = { has_variable = kehillah_deed_edict_lifted } }
+		save_scope_value_as = { name = khs_record value = flag:lifted }
+	}
+	else_if = {
+		# He keeps an edict that came to him with the realm.
+		limit = {
+			exists = scope:khs_lord.var:kehillah_deed_pred_ban
+			scope:khs_lord = { NOT = { has_variable = kehillah_deed_banned_once } }
+		}
+		scope:khs_lord.var:kehillah_deed_pred_ban = { save_scope_as = khs_pred }
+		save_scope_value_as = { name = khs_record value = flag:inherited }
+	}
+	kehillah_story_deed_effect = { HELD = sent_men FLAG = sent_men }
+	kehillah_story_deed_effect = { HELD = relief FLAG = relief }
+	kehillah_story_deed_effect = { HELD = pledged FLAG = pledged }
+	kehillah_story_deed_effect = { HELD = sent_men_near FLAG = sent_men_near }
+	if = {
+		limit = {
+			scope:khs_record = flag:none
+			scope:khs_lord = {
+				has_variable = kehillah_deed_banned_once
+				NOT = { has_character_flag = kehillah_deed_first_ban }
+			}
+		}
+		save_scope_value_as = { name = khs_record value = flag:again }
+	}
+	if = {
+		limit = {
+			scope:khs_record = flag:none
+			exists = scope:khs_lord.var:kehillah_deed_pred_ban
+		}
+		scope:khs_lord.var:kehillah_deed_pred_ban = { save_scope_as = khs_pred }
+		save_scope_value_as = { name = khs_record value = flag:pred }
+	}
+	kehillah_story_deed_effect = { HELD = remembered_kind FLAG = elders_kind }
+	kehillah_story_deed_effect = { HELD = stood_by FLAG = stood_by }
+	kehillah_story_deed_effect = { HELD = refused FLAG = refused }
+	kehillah_story_deed_effect = { HELD = remembered_unkind FLAG = elders_unkind }
+	if = {
+		limit = {
+			scope:khs_record = flag:none
+			scope:khs_lord = { has_character_flag = kehillah_deed_first_ban }
+		}
+		save_scope_value_as = { name = khs_record value = flag:first }
+	}
+}
+
+# The same ruler, when a crisis begins.
+kehillah_story_crisis_record_effect = {
+	save_scope_value_as = { name = khs_record value = flag:none }
+	if = {
+		limit = {
+			scope:khs_leader = {
+				has_opinion_modifier = { target = scope:khs_lord modifier = kehillah_deed_sent_men_opinion }
+				has_opinion_modifier = { target = scope:khs_lord modifier = kehillah_deed_stood_by_opinion }
+			}
+		}
+		save_scope_value_as = { name = khs_record value = flag:mixed }
+	}
+	kehillah_story_deed_effect = { HELD = sent_men FLAG = sent_men }
+	kehillah_story_deed_effect = { HELD = stood_by FLAG = stood_by }
+	kehillah_story_deed_effect = { HELD = relief FLAG = relief }
+	kehillah_story_deed_effect = { HELD = pledged FLAG = pledged }
+	kehillah_story_deed_effect = { HELD = kept_ransom FLAG = kept_ransom }
+	if = {
+		limit = {
+			scope:khs_record = flag:none
+			scope:khs_lord = { has_variable = kehillah_deed_edict_lifted }
+		}
+		save_scope_value_as = { name = khs_record value = flag:took_back }
+	}
+	kehillah_story_deed_effect = { HELD = refused FLAG = refused }
+	kehillah_story_deed_effect = { HELD = eased FLAG = eased }
+	kehillah_story_deed_effect = { HELD = restricted FLAG = restricted }
+	kehillah_story_deed_effect = { HELD = sent_men_near FLAG = sent_men_near }
+	if = {
+		limit = {
+			scope:khs_record = flag:none
+			scope:khs_lord = { has_character_modifier = kehillah_anti_jewish_violence_modifier }
+		}
+		save_scope_value_as = { name = khs_record value = flag:violence }
+	}
+	kehillah_story_deed_effect = { HELD = remembered_kind FLAG = elders_kind }
+	kehillah_story_deed_effect = { HELD = remembered_unkind FLAG = elders_unkind }
+}
+
+# Why he did it: first the pressure the decision itself recorded, where it is
+# still true of him, then what is plainly true of him.
+kehillah_story_why_effect = {
+	save_scope_value_as = { name = khs_why value = flag:none }
+	clear_saved_scope = khs_lender
+	clear_saved_scope = khs_grudge
+	clear_saved_scope = khs_chaplain
+	clear_saved_scope = khs_hof
+	scope:khs_lord = {
+		every_owned_story = {
+			limit = {
+				story_type = story_cycle_loan
+				var:lender ?= { is_alive = yes is_jewish_character_trigger = yes }
+			}
+			var:lender = { save_scope_as = khs_lender }
+		}
+		cp:councillor_court_chaplain ?= {
+			if = {
+				limit = {
+					has_trait = zealous
+					NOT = { is_jewish_character_trigger = yes }
+				}
+				save_scope_as = khs_chaplain
+			}
+		}
+		if = {
+			limit = {
+				exists = faith.religious_head
+				NOT = { faith.religious_head = this }
+				kehillah_teaching_exclusionary_trigger = yes
+				faith.religious_head = { kehillah_teaching_exclusionary_trigger = yes }
+			}
+			faith.religious_head = { save_scope_as = khs_hof }
+		}
+	}
+	if = {
+		limit = { scope:khs_leader.primary_title = { has_variable = kehillah_crisis_targeted_expulsion } }
+		save_scope_value_as = { name = khs_why value = flag:crisis }
+	}
+	else_if = {
+		limit = {
+			scope:khs_lord.primary_title.var:kehillah_policy_reason ?= flag:debts
+			scope:khs_lord = { kehillah_owes_community_trigger = { TITLE = scope:khs_leader.primary_title } }
+		}
+		save_scope_value_as = { name = khs_why value = flag:owes_us }
+	}
+	else_if = {
+		limit = {
+			scope:khs_lord.primary_title.var:kehillah_policy_reason ?= flag:debts
+			exists = scope:khs_lender
+		}
+		if = {
+			limit = { scope:khs_lender = scope:khs_leader }
+			save_scope_value_as = { name = khs_why value = flag:owes_me }
+		}
+		else = { save_scope_value_as = { name = khs_why value = flag:lender } }
+	}
+	else_if = {
+		limit = { scope:khs_lord.primary_title.var:kehillah_policy_reason ?= flag:grievance }
+		if = {
+			limit = { scope:khs_leader = { reverse_opinion = { target = scope:khs_lord value <= -25 } } }
+			save_scope_value_as = { name = khs_why value = flag:grudge_me }
+		}
+		else = {
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					exists = holder
+					holder = {
+						NOT = { this = scope:khs_leader }
+						kehillah_is_host_of_community_trigger = { HOST = scope:khs_lord }
+						reverse_opinion = { target = scope:khs_lord value <= -25 }
+					}
+				}
+				holder = { save_scope_as = khs_grudge }
+				save_scope_value_as = { name = khs_why value = flag:grudge_other }
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			scope:khs_lord.primary_title.var:kehillah_policy_reason ?= flag:clergy
+			exists = scope:khs_chaplain
+		}
+		save_scope_value_as = { name = khs_why value = flag:clergy }
+	}
+	if = {
+		limit = { scope:khs_why = flag:none }
+		if = {
+			limit = {
+				exists = scope:khs_hof
+				scope:khs_lord = { has_trait = zealous }
+			}
+			save_scope_value_as = { name = khs_why value = flag:hof }
+		}
+		else_if = {
+			limit = { scope:khs_lord = { kehillah_owes_community_trigger = { TITLE = scope:khs_leader.primary_title } } }
+			save_scope_value_as = { name = khs_why value = flag:owes_us }
+		}
+		else_if = {
+			limit = { scope:khs_lord = { has_trait = zealous } }
+			save_scope_value_as = { name = khs_why value = flag:zeal }
+		}
+		else_if = {
+			limit = { scope:khs_lord = { has_trait = greedy } }
+			save_scope_value_as = { name = khs_why value = flag:greed }
+		}
+		else_if = {
+			limit = { scope:khs_lord = { has_trait = paranoid } }
+			save_scope_value_as = { name = khs_why value = flag:suspicion }
+		}
+		else_if = {
+			limit = { scope:khs_leader.primary_title = { has_variable = kehillah_crisis_post_end_cooldown } }
+			save_scope_value_as = { name = khs_why value = flag:after }
+		}
+		else_if = {
+			limit = {
+				scope:khs_lord = {
+					OR = {
+						has_trait = callous
+						has_trait = sadistic
+						has_trait = arbitrary
+					}
+				}
+			}
+			save_scope_value_as = { name = khs_why value = flag:hard }
+		}
+	}
+}
+
+# Someone at his court who would speak for this leader, if anyone would.
+kehillah_story_ally_effect = {
+	clear_saved_scope = khs_ally
+	save_scope_value_as = { name = khs_ally_kind value = flag:none }
+	scope:khs_lord = {
+		random_spouse = {
+			limit = {
+				is_adult = yes
+				NOT = { this = scope:khs_leader }
+				opinion = { target = scope:khs_leader value >= 20 }
+			}
+			save_scope_as = khs_ally
+			save_scope_value_as = { name = khs_ally_kind value = flag:spouse }
+		}
+		if = {
+			limit = { NOT = { exists = scope:khs_ally } }
+			random_councillor = {
+				limit = { kehillah_story_friend_of_leader_trigger = yes }
+				save_scope_as = khs_ally
+				save_scope_value_as = { name = khs_ally_kind value = flag:friend }
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:khs_ally } }
+			random_courtier = {
+				limit = { kehillah_story_friend_of_leader_trigger = yes }
+				save_scope_as = khs_ally
+				save_scope_value_as = { name = khs_ally_kind value = flag:friend }
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:khs_ally } }
+			random_councillor = {
+				limit = {
+					is_jewish_character_trigger = yes
+					NOT = { this = scope:khs_leader }
+				}
+				save_scope_as = khs_ally
+				save_scope_value_as = { name = khs_ally_kind value = flag:councillor }
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:khs_ally } }
+			random_courtier = {
+				limit = {
+					is_jewish_character_trigger = yes
+					has_any_court_position = yes
+					NOT = { this = scope:khs_leader }
+				}
+				save_scope_as = khs_ally
+				save_scope_value_as = { name = khs_ally_kind value = flag:courtier }
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader; scope:kehillah_exp_host. For kehillah_expulsion.0001.
+kehillah_story_edict_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			exists = scope:kehillah_exp_host
+		}
+		save_scope_as = khs_leader
+		scope:kehillah_exp_host = { save_scope_as = khs_lord }
+		clear_saved_scope = khs_shtadlan
+		clear_saved_scope = khs_cap_leader
+		clear_saved_scope = khs_pred
+		cp:councillor_chancellor ?= { save_scope_as = khs_shtadlan }
+		kehillah_story_edict_record_effect = yes
+		kehillah_story_why_effect = yes
+		kehillah_story_ally_effect = yes
+		save_scope_value_as = { name = khs_others value = flag:none }
+		if = {
+			limit = {
+				primary_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } }
+				kehillah_host_bans_jewish_settlement_trigger = yes
+			}
+			save_scope_value_as = { name = khs_others value = flag:alone }
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					exists = holder
+					NOT = { has_variable = kehillah_crisis_targeted_expulsion }
+					holder = {
+						NOT = { this = scope:khs_leader }
+						kehillah_is_host_of_community_trigger = { HOST = scope:khs_lord }
+					}
+				}
+				save_scope_value_as = { name = khs_others value = flag:some }
+				if = {
+					limit = { holder.domicile.domicile_location.county ?= scope:khs_lord.capital_county }
+					holder = { save_scope_as = khs_cap_leader }
+				}
+			}
+			if = {
+				limit = { scope:khs_others = flag:some }
+				if = {
+					limit = { domicile.domicile_location.county ?= scope:khs_lord.capital_county }
+					save_scope_value_as = { name = khs_others value = flag:ours }
+				}
+				else_if = {
+					limit = { exists = scope:khs_cap_leader }
+					save_scope_value_as = { name = khs_others value = flag:capital }
+				}
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader whose plea was refused. For kehillah_expulsion.0003.
+kehillah_story_refusal_effect = {
+	clear_saved_scope = khs_spoke
+	save_scope_value_as = { name = khs_record value = flag:none }
+	if = {
+		limit = {
+			is_ai = no
+			exists = scope:kehillah_exp_host
+		}
+		save_scope_as = khs_leader
+		scope:kehillah_exp_host = { save_scope_as = khs_lord }
+		if = {
+			limit = {
+				exists = scope:kehillah_exp_shtadlan
+				NOT = { scope:kehillah_exp_shtadlan = this }
+			}
+			scope:kehillah_exp_shtadlan = { save_scope_as = khs_spoke }
+		}
+		kehillah_story_deed_effect = { HELD = sent_men FLAG = sent_men }
+		kehillah_story_deed_effect = { HELD = relief FLAG = relief }
+		kehillah_story_deed_effect = { HELD = pledged FLAG = pledged }
+	}
+}
+
+# Scope: the ruler who hears the plea; scope:kehillah_exp_title, scope:
+# kehillah_exp_leader and list kehillah_appeal_petitioners. For .0002.
+kehillah_story_hearing_effect = {
+	if = {
+		limit = { is_ai = no }
+		save_scope_as = khs_lord
+		scope:kehillah_exp_leader = { save_scope_as = khs_leader }
+		clear_saved_scope = khs_tie
+		clear_saved_scope = khs_owes
+		clear_saved_scope = khs_paid
+		clear_saved_scope = khs_payer
+		clear_saved_scope = khs_hof
+		clear_saved_scope = khs_hof_wants
+		clear_saved_scope = khs_against
+		clear_saved_scope = khs_against_kind
+		clear_saved_scope = khs_for
+		clear_saved_scope = khs_for_kind
+		clear_saved_scope = khs_pred
+		kehillah_story_edict_record_effect = yes
+		if = {
+			limit = {
+				OR = {
+					has_relation_friend = scope:khs_leader
+					has_relation_best_friend = scope:khs_leader
+				}
+			}
+			save_scope_value_as = { name = khs_tie value = flag:friend }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_relation_rival = scope:khs_leader
+					has_relation_nemesis = scope:khs_leader
+				}
+			}
+			save_scope_value_as = { name = khs_tie value = flag:rival }
+		}
+		if = {
+			limit = { kehillah_owes_community_trigger = { TITLE = scope:kehillah_exp_title } }
+			save_scope_value_as = { name = khs_owes value = yes }
+		}
+		if = {
+			limit = { scope:kehillah_exp_title.var:kehillah_paid_ransom_to ?= scope:khs_lord }
+			save_scope_value_as = { name = khs_paid value = flag:ransom }
+		}
+		else_if = {
+			limit = { scope:kehillah_exp_title.var:kehillah_paid_guard_to ?= scope:khs_lord }
+			save_scope_value_as = { name = khs_paid value = flag:guard }
+		}
+		random_in_list = {
+			list = kehillah_appeal_petitioners
+			limit = {
+				NOT = { this = scope:kehillah_exp_title }
+				OR = {
+					var:kehillah_paid_ransom_to ?= scope:khs_lord
+					var:kehillah_paid_guard_to ?= scope:khs_lord
+				}
+			}
+			save_scope_as = khs_payer
+		}
+		if = {
+			limit = {
+				exists = faith.religious_head
+				NOT = { faith.religious_head = this }
+			}
+			faith.religious_head = {
+				if = {
+					limit = { kehillah_outlook_on_jews_value <= -15 }
+					save_scope_as = khs_hof
+					save_scope_value_as = { name = khs_hof_wants value = flag:gone }
+				}
+				else_if = {
+					limit = { kehillah_outlook_on_jews_value >= 15 }
+					save_scope_as = khs_hof
+					save_scope_value_as = { name = khs_hof_wants value = flag:peace }
+				}
+			}
+		}
+		# Who of his council wants them gone: the chaplain first.
+		cp:councillor_court_chaplain ?= {
+			if = {
+				limit = { kehillah_story_wants_them_gone_trigger = yes }
+				save_scope_as = khs_against
+				save_scope_value_as = { name = khs_against_kind value = flag:chaplain }
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:khs_against } }
+			ordered_councillor = {
+				limit = { kehillah_story_wants_them_gone_trigger = yes }
+				order_by = {
+					value = kehillah_outlook_on_jews_value
+					multiply = -1
+				}
+				save_scope_as = khs_against
+				save_scope_value_as = { name = khs_against_kind value = flag:council }
+			}
+		}
+		# And who would let them stay.
+		random_spouse = {
+			limit = {
+				is_adult = yes
+				NOT = { this = scope:khs_leader }
+				NOT = { this = scope:kehillah_exp_shtadlan }
+				NOT = { scope:khs_against ?= this }
+				opinion = { target = scope:khs_leader value >= 20 }
+			}
+			save_scope_as = khs_for
+			save_scope_value_as = { name = khs_for_kind value = flag:spouse }
+		}
+		if = {
+			limit = { NOT = { exists = scope:khs_for } }
+			ordered_councillor = {
+				limit = {
+					NOT = { this = scope:khs_leader }
+					NOT = { this = scope:kehillah_exp_shtadlan }
+					NOT = { scope:khs_against ?= this }
+					OR = {
+						kehillah_story_friend_of_leader_trigger = yes
+						is_jewish_character_trigger = yes
+						kehillah_outlook_on_jews_value >= 15
+					}
+				}
+				order_by = kehillah_outlook_on_jews_value
+				save_scope_as = khs_for
+				save_scope_value_as = { name = khs_for_kind value = flag:council }
+			}
+		}
+	}
+}
+
+# Scope: a Kehillah leader whose crisis opens, after it has started.
+kehillah_story_crisis_effect = {
+	if = {
+		limit = { is_ai = no }
+		save_scope_as = khs_leader
+		clear_saved_scope = khs_lord
+		clear_saved_scope = khs_town_lord
+		clear_saved_scope = khs_record
+		clear_saved_scope = khs_shtadlan
+		clear_saved_scope = khs_agitator
+		clear_saved_scope = khs_cause
+		clear_saved_scope = khs_debtor
+		cp:councillor_chancellor ?= { save_scope_as = khs_shtadlan }
+		primary_title.var:kehillah_mob_threat ?= {
+			if = {
+				limit = { is_alive = yes }
+				save_scope_as = khs_agitator
+			}
+		}
+		# A leader who is himself the lord of the town has no lord to ask.
+		domicile.domicile_location.county.holder.top_liege ?= {
+			if = {
+				limit = { NOT = { this = scope:khs_leader } }
+				save_scope_as = khs_lord
+			}
+		}
+		domicile.domicile_location.county.holder ?= {
+			if = {
+				limit = { NOT = { this = scope:khs_leader } }
+				save_scope_as = khs_town_lord
+			}
+		}
+		if = {
+			limit = { exists = scope:khs_lord }
+			kehillah_story_crisis_record_effect = yes
+		}
+		# What else feeds it, as kehillah_danger_hard_times_value counts it.
+		if = {
+			limit = { domicile.domicile_location.county ?= { any_county_province_epidemic = { always = yes } } }
+			save_scope_value_as = { name = khs_cause value = flag:plague }
+		}
+		else_if = {
+			limit = { domicile.domicile_location.county.faith ?= { exists = great_holy_war } }
+			save_scope_value_as = { name = khs_cause value = flag:crusade }
+		}
+		else_if = {
+			limit = { scope:khs_town_lord ?= { is_at_war = yes } }
+			save_scope_value_as = { name = khs_cause value = flag:war }
+		}
+		# A lord who owes the community money, for the debts opening.
+		primary_title = {
+			save_scope_as = khs_seat
+			random_in_list = {
+				variable = kehillah_community_debtors
+				limit = {
+					is_alive = yes
+					NOT = { this = scope:khs_leader }
+					NOT = { scope:khs_agitator ?= this }
+					kehillah_owes_community_trigger = { TITLE = scope:khs_seat }
+				}
+				save_scope_as = khs_debtor
+			}
+		}
+	}
+}
