@@ -100,9 +100,10 @@ kehillah_cand_send_invitation_effect = {
 	}
 }
 
-# Root: the candidate. Ends his candidacy, takes back the investment while
+# Scope: the candidate, not always root: a winner ends his rivals' too. Ends his candidacy, takes back the investment while
 # it is still on the title, and starts a cooldown of $YEARS$ years.
 kehillah_cand_end_candidacy_effect = {
+	save_scope_as = cand_ending
 	if = {
 		limit = { exists = var:kehillah_candidacy_target }
 		var:kehillah_candidacy_target = { save_scope_as = cand_end_seat }
@@ -111,12 +112,12 @@ kehillah_cand_end_candidacy_effect = {
 				limit = {
 					is_target_in_variable_list = {
 						name = kehillah_declared_candidates
-						target = root
+						target = scope:cand_ending
 					}
 				}
 				remove_list_variable = {
 					name = kehillah_declared_candidates
-					target = root
+					target = scope:cand_ending
 				}
 			}
 		}
@@ -124,14 +125,14 @@ kehillah_cand_end_candidacy_effect = {
 			limit = {
 				succession_appointment_score_invested = {
 					title = scope:cand_end_seat
-					candidate = root
+					candidate = scope:cand_ending
 					value > 0
 				}
 			}
 			scope:cand_end_seat = {
 				change_appointment_investment = {
-					target = root
-					investor = root
+					target = scope:cand_ending
+					investor = scope:cand_ending
 					value = {
 						value = kehillah_cand_investment_value
 						multiply = -1
