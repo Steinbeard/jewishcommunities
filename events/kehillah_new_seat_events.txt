@@ -70,57 +70,51 @@ kehillah_new_seat.0010 = {
 	type = character_event
 	title = kehillah_new_seat.0010.t
 	desc = {
-		# How I came to the seat, then who meets me.
-		first_valid = {
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver exists = scope:kcm_unwanted }
-				desc = kehillah_coming_dispute_unwanted
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver }
-				desc = kehillah_coming_dispute_lord
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:dispute NOT = { exists = scope:kcm_unwanted } }
-				desc = kehillah_coming_dispute
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:death }
-				desc = kehillah_coming_died
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:handed scope:kcm_where ?= flag:moved }
-				desc = kehillah_coming_moved
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:handed }
-				desc = kehillah_coming_handed
-			}
-			desc = kehillah_coming_unknown
-		}
+		# How I came to the seat, then who meets me. A dispute's winner has just read how
+		# he won it, and against whom (kehillah_dispute.0070).
 		triggered_desc = {
-			trigger = { scope:kcm_tie ?= flag:child }
-			desc = kehillah_coming_tie_child
-		}
-		triggered_desc = {
-			trigger = { scope:kcm_tie ?= flag:sibling }
-			desc = kehillah_coming_tie_sibling
-		}
-		triggered_desc = {
-			trigger = { scope:kcm_tie ?= flag:grandchild }
-			desc = kehillah_coming_tie_grandchild
-		}
-		triggered_desc = {
-			trigger = { scope:kcm_tie ?= flag:spouse }
-			desc = kehillah_coming_tie_spouse
-		}
-		triggered_desc = {
-			trigger = { scope:kcm_tie ?= flag:kin }
-			desc = kehillah_coming_tie_kin
-		}
-		triggered_desc = {
-			trigger = { scope:kcm_tie ?= flag:student }
-			desc = kehillah_coming_tie_student
+			trigger = { NOT = { scope:kcm_how ?= flag:dispute } }
+			desc = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kcm_how ?= flag:death }
+						desc = kehillah_coming_died
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_how ?= flag:handed scope:kcm_where ?= flag:moved }
+						desc = kehillah_coming_moved
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_how ?= flag:handed }
+						desc = kehillah_coming_handed
+					}
+					desc = kehillah_coming_unknown
+				}
+				triggered_desc = {
+					trigger = { scope:kcm_tie ?= flag:child }
+					desc = kehillah_coming_tie_child
+				}
+				triggered_desc = {
+					trigger = { scope:kcm_tie ?= flag:sibling }
+					desc = kehillah_coming_tie_sibling
+				}
+				triggered_desc = {
+					trigger = { scope:kcm_tie ?= flag:grandchild }
+					desc = kehillah_coming_tie_grandchild
+				}
+				triggered_desc = {
+					trigger = { scope:kcm_tie ?= flag:spouse }
+					desc = kehillah_coming_tie_spouse
+				}
+				triggered_desc = {
+					trigger = { scope:kcm_tie ?= flag:kin }
+					desc = kehillah_coming_tie_kin
+				}
+				triggered_desc = {
+					trigger = { scope:kcm_tie ?= flag:student }
+					desc = kehillah_coming_tie_student
+				}
+			}
 		}
 		triggered_desc = {
 			trigger = { NOT = { scope:kcm_how ?= flag:death } scope:kcm_where ?= flag:here }
@@ -138,7 +132,19 @@ kehillah_new_seat.0010 = {
 			trigger = { exists = scope:kcm_rival }
 			desc = kehillah_coming_rival
 		}
-		desc = kehillah_coming_break
+		# Nothing before it: no empty lines.
+		triggered_desc = {
+			trigger = {
+				OR = {
+					NOT = { scope:kcm_how ?= flag:dispute }
+					scope:kcm_where ?= flag:here
+					scope:kcm_where ?= flag:road
+					exists = scope:kcm_invited
+					exists = scope:kcm_rival
+				}
+			}
+			desc = kehillah_coming_break
+		}
 		first_valid = {
 			triggered_desc = {
 				trigger = { scope:kns_friend ?= { opinion = { target = root value >= 20 } } }
@@ -487,19 +493,8 @@ kehillah_new_seat.0013 = {
 	type = character_event
 	title = kehillah_new_seat.0013.t
 	desc = {
+		# Not after a dispute: kehillah_dispute.0070 has just told it.
 		first_valid = {
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver exists = scope:kcm_unwanted }
-				desc = kehillah_coming_dispute_unwanted
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver }
-				desc = kehillah_coming_dispute_lord
-			}
-			triggered_desc = {
-				trigger = { scope:kcm_how ?= flag:dispute NOT = { exists = scope:kcm_unwanted } }
-				desc = kehillah_coming_dispute
-			}
 			triggered_desc = {
 				trigger = { scope:kcm_how ?= flag:death }
 				desc = kehillah_coming_died
@@ -520,6 +515,17 @@ kehillah_new_seat.0013 = {
 		triggered_desc = {
 			trigger = { NOT = { scope:kcm_how ?= flag:death } scope:kcm_where ?= flag:road }
 			desc = kehillah_coming_from_road
+		}
+		triggered_desc = {
+			trigger = {
+				OR = {
+					scope:kcm_how ?= flag:death
+					scope:kcm_how ?= flag:handed
+					scope:kcm_where ?= flag:here
+					scope:kcm_where ?= flag:road
+				}
+			}
+			desc = kehillah_coming_break
 		}
 		first_valid = {
 			triggered_desc = {
