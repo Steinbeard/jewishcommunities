@@ -1,6 +1,7 @@
 ﻿namespace = kehillah_kohen_gadol_debug
 
-# Console only. Report the High Priesthood's state and the player's eligibility.
+# Console only. All of these are about the office of the player's own faith.
+# Report the High Priesthood's state and the player's eligibility.
 kehillah_kohen_gadol_debug.0001 = {
 	type = character_event
 	hidden = yes
@@ -14,9 +15,9 @@ kehillah_kohen_gadol_debug.0001 = {
 		if = { limit = { title:c_jerusalem = { has_variable = kehillah_temple_service_restored } } debug_log = "KOHEN_GADOL: temple service restored=yes" }
 		else = { debug_log = "KOHEN_GADOL: temple service restored=no" }
 		if = {
-			limit = { exists = global_var:kehillah_kohen_gadol_title }
-			global_var:kehillah_kohen_gadol_title = { save_scope_as = kehillah_kg_title }
-			global_var:kehillah_kohen_gadol_title.holder ?= { save_scope_as = kehillah_kg_kohen }
+			limit = { faith = { has_variable = kehillah_kohen_gadol_title } }
+			faith.var:kehillah_kohen_gadol_title = { save_scope_as = kehillah_kg_title }
+			faith.var:kehillah_kohen_gadol_title.holder ?= { save_scope_as = kehillah_kg_kohen }
 			debug_log = "KOHEN_GADOL: office exists"
 			debug_log_scopes = yes
 		}
@@ -37,7 +38,7 @@ kehillah_kohen_gadol_debug.0002 = {
 kehillah_kohen_gadol_debug.0003 = {
 	type = character_event
 	hidden = yes
-	immediate = { kehillah_kohen_gadol_lapse_check_effect = yes }
+	immediate = { faith = { kehillah_kohen_gadol_lapse_check_effect = yes } }
 }
 
 # Disposable test save only: Jerusalem, its faith, the Temple service and a
@@ -70,8 +71,8 @@ kehillah_kohen_gadol_debug.0005 = {
 	hidden = yes
 	immediate = {
 		if = {
-			limit = { exists = global_var:kehillah_kohen_gadol_title }
-			global_var:kehillah_kohen_gadol_title = {
+			limit = { faith = { has_variable = kehillah_kohen_gadol_title } }
+			faith.var:kehillah_kohen_gadol_title = {
 				save_scope_as = kg_title
 				if = { limit = { has_title_law = kehillah_priestly_succession_law } debug_log = "KOHEN_GADOL: priestly law=yes" }
 				else = { debug_log = "KOHEN_GADOL: priestly law=no" }
@@ -117,9 +118,12 @@ kehillah_kohen_gadol_debug.0006 = {
 	hidden = yes
 	immediate = {
 		trigger_event = { id = kehillah_kohen_gadol_debug.0005 days = 3 }
-		global_var:kehillah_kohen_gadol_title.holder ?= {
-			debug_log = "KOHEN_GADOL: the High Priest dies"
-			death = { death_reason = death_natural_causes }
+		if = {
+			limit = { faith = { has_variable = kehillah_kohen_gadol_title } }
+			faith.var:kehillah_kohen_gadol_title.holder ?= {
+				debug_log = "KOHEN_GADOL: the High Priest dies"
+				death = { death_reason = death_natural_causes }
+			}
 		}
 	}
 }

@@ -18,7 +18,7 @@ Finishing the Temple in Jerusalem used to pass without a word. Now it starts a c
 | .0004 | The first service: lead the procession, or stand in the crowd | Piety, or popular opinion in Jerusalem and the opinion of one's own faith |
 | .0005 | 40 to 70 days later, to the leader of every community and every landed Jewish ruler | Go, send a gift, or stay. Staying costs nothing |
 
-- **What is skipped.** With a High Priest already sitting: .0001 and .0002. With the service already restored: .0003. With no Kohen anywhere: everything up to the letter, which then says that there is no High Priest.
+- **What is skipped.** With a High Priest of his faith already sitting: .0001 and .0002. With the service already restored: .0003. With no Kohen anywhere: everything up to the letter, which then says that there is no High Priest.
 - **Who is found.** The court, then the realm, then everywhere, until there are two: grown, free men of the builder's faith who rule nothing. Never a lord's heir, the builder's own included: the High Priest is on the church's government, which inherits no land, and a player could not go on as him. Piety is read from zeal and virtues, because courtiers gather none.
 - **Two sides on the offerings.** A rite that holds Messianic Hope, Temple Service or Sacred Homeland wants them. Any other that holds Sacred Liturgy or Scholarly Study wants prayer. Its leaders are pleased (+20) or disappointed (-15). Nobody else minds.
 - **Jerusalem** gains *Pilgrims at the Temple* when the letters go out. It ends when the Temple is gone or no Jew holds the county, and comes back if one does again.
@@ -32,13 +32,17 @@ Daniel, 27 December 2026: the chain replaces the two old decisions. *Restore Jer
 | Decision | Shown to | What it does |
 |---|---|---|
 | **Rebuild the Temple** | the Jewish holder of Jerusalem while the Dome of the Rock stands and nobody is building the Temple | takes the building's price, 1000 gold and 1000 piety, and starts the same construction as the holding view |
-| **Name a High Priest** | the Jewish holder of Jerusalem while the Temple stands and the office is empty | .0001 again. Free, once a year |
+| **Name a High Priest** | the Jewish holder of Jerusalem while the Temple stands and his faith has no High Priest | .0001 again. Free, once a year |
 | **Resume the Offerings** | the same, while the service is not restored | .0003 again. Free, once a year; needs a High Priest |
 
 - **It is a real construction.** The game has an effect for it, `start_building_construction_for_holder`, which takes no money and keeps every rule of the building. So the holding view shows it, and the game itself handles what happens if Jerusalem is lost. The next day the script looks whether the work began. If not, it says so and gives back what was paid. A work begun by script has no price stored, so cancelling it later in the holding view gives nothing back; the decision says so.
 - **The first service is held once.** If nobody was High Priest when the Temple was finished, it is held when one is named. The pilgrims' letters also go out once.
 - **A Temple from before this change**, or one finished under a ruler who is no Jew, starts with *Name a High Priest*.
 - **Old saves.** The service and the High Priest now need the Temple. A save that restored them on the Dome of the Rock keeps both, and the offerings go on there.
+
+## One High Priest for each faith
+
+Daniel, 27 December 2026. Each faith has its own office, a title created when its first High Priest is named and recorded on the faith (`kehillah_kohen_gadol_title`). A Rabbinic and a Karaite High Priest can sit at once, and neither stands in the way of the other or serves for him. The Samaritans' High Priest holds `d_samaritan`, as in the base game, and is not touched. Only the Rabbinic office can head its faith. An older save's single office is moved to its faith within three months, or as soon as the Temple's events or decisions need it.
 
 ## How the High Priest is seated
 

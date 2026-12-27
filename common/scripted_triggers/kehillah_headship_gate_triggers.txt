@@ -73,9 +73,37 @@ kehillah_kohen_gadol_courtier_candidate_trigger = {
 	faith = prev.faith
 }
 
-# Character scope: a valid holder of the High Priesthood.
+# Faith scope: this faith has a High Priest at Jerusalem. Another faith's does not
+# count, nor the Samaritans' own (d_samaritan). The second half: a save from
+# before each faith had its own office (kehillah_kohen_gadol_migrate_effect).
+kehillah_kohen_gadol_sits_trigger = {
+	OR = {
+		AND = {
+			has_variable = kehillah_kohen_gadol_title
+			var:kehillah_kohen_gadol_title ?= { exists = holder }
+		}
+		AND = {
+			global_var:kehillah_kohen_gadol_faith ?= this
+			global_var:kehillah_kohen_gadol_title ?= { exists = holder }
+		}
+	}
+}
+
+# Character scope: he holds the High Priesthood that heads Rabbinic Judaism.
+kehillah_kohen_gadol_heads_faith_trigger = {
+	exists = global_var:kehillah_kohen_gadol_is_head
+	any_held_title = {
+		has_variable = kehillah_kohen_gadol_title
+		trigger_if = {
+			limit = { has_variable = kehillah_kohen_gadol_faith }
+			var:kehillah_kohen_gadol_faith = faith:rabbinic_faith
+		}
+	}
+}
+
+# Character scope: a valid holder of FAITH's High Priesthood.
 kehillah_kohen_gadol_valid_holder_trigger = {
 	is_male = yes
 	has_trait = kohen
-	faith = global_var:kehillah_kohen_gadol_faith
+	faith = $FAITH$
 }

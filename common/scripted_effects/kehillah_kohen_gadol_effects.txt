@@ -3,10 +3,16 @@
 # (docs/implementation/2026-12-27-temple-rebuilt.md) and no longer by a decision.
 #
 # State:
-#   global_var:kehillah_kohen_gadol_title   the landless High Priesthood
-#   global_var:kehillah_kohen_gadol_faith   the faith it serves
-#   global_var:kehillah_kohen_gadol_is_head set while it heads that faith
+#   One office for each faith (Daniel, 2026-12-27); each is a title of its own.
+#   faith var kehillah_kohen_gadol_title    that faith's landless High Priesthood
 #   title var kehillah_kohen_gadol_title    marks the title
+#   title var kehillah_kohen_gadol_faith    the faith it serves
+#   global_var:kehillah_kohen_gadol_is_head set while Rabbinic Judaism's heads it
+#       (no other faith's ever does)
+#   The Samaritans' High Priest is none of these: he holds d_samaritan
+#   (kehillah_samaritan_priesthood_effects.txt).
+#   Before, there was one office for all, in two global variables with the same
+#   names: kehillah_kohen_gadol_migrate_effect.
 #   title var kehillah_priestly_succession_title    lets it have the priestly
 #       succession law, the Samaritans' own, so it passes only to a Kohen.
 #
@@ -17,6 +23,31 @@
 # The head-of-faith steps mirror V47's kehillah_sanhedrin_restore_effect
 # (rite head doctrine, set_religious_head_title, rite head doctrine again),
 # the order proven live for the Sanhedrin.
+
+# No scope. An office from before there was one for each faith.
+kehillah_kohen_gadol_migrate_effect = {
+	if = {
+		limit = {
+			exists = global_var:kehillah_kohen_gadol_title
+			exists = global_var:kehillah_kohen_gadol_faith
+		}
+		global_var:kehillah_kohen_gadol_title = {
+			set_variable = { name = kehillah_kohen_gadol_faith value = global_var:kehillah_kohen_gadol_faith }
+		}
+		global_var:kehillah_kohen_gadol_faith = {
+			set_variable = { name = kehillah_kohen_gadol_title value = global_var:kehillah_kohen_gadol_title }
+		}
+		debug_log = "KEHILLAH_KOHEN_GADOL: the office is recorded on its faith"
+	}
+	if = {
+		limit = { has_global_variable = kehillah_kohen_gadol_title }
+		remove_global_variable = kehillah_kohen_gadol_title
+	}
+	if = {
+		limit = { has_global_variable = kehillah_kohen_gadol_faith }
+		remove_global_variable = kehillah_kohen_gadol_faith
+	}
+}
 
 # Root: the restorer, in a hidden event (kehillah_temple_rebuilt.0010).
 # scope:kehillah_kg_chosen takes the office: the restorer himself, if he meets
@@ -112,6 +143,7 @@ kehillah_kohen_gadol_restore_effect = {
 		scope:new_title ?= {
 			save_scope_as = kehillah_kg_title
 			set_variable = kehillah_kohen_gadol_title
+			set_variable = { name = kehillah_kohen_gadol_faith value = scope:kehillah_kg_faith }
 			set_variable = kehillah_priestly_succession_title
 			set_capital_county = title:c_jerusalem
 			set_landless_title = yes
@@ -130,8 +162,9 @@ kehillah_kohen_gadol_restore_effect = {
 
 	if = {
 		limit = { exists = scope:kehillah_kg_title }
-		set_global_variable = { name = kehillah_kohen_gadol_title value = scope:kehillah_kg_title }
-		set_global_variable = { name = kehillah_kohen_gadol_faith value = scope:kehillah_kg_faith }
+		scope:kehillah_kg_faith = {
+			set_variable = { name = kehillah_kohen_gadol_title value = scope:kehillah_kg_title }
+		}
 
 		# The restorer's rite now holds that the Kohen interprets the law.
 		# Vanilla's temple-authority hostility makes rites that keep the
@@ -187,7 +220,7 @@ kehillah_kohen_gadol_restore_effect = {
 				change_government = theocracy_government
 			}
 		}
-		kehillah_kohen_gadol_law_effect = yes
+		scope:kehillah_kg_title = { kehillah_kohen_gadol_law_effect = yes }
 
 		scope:kehillah_kg_kohen = { add_piety = 500 }
 		debug_log = "KEHILLAH_KOHEN_GADOL: restored"
@@ -205,29 +238,37 @@ kehillah_kohen_gadol_restore_effect = {
 	else = { debug_log = "KEHILLAH_KOHEN_GADOL: no Kohen or title, not restored" }
 }
 
-# The office passes by the priestly law. Vanilla gives the title of a ruling
+# Scope: the office. It passes by the priestly law. Vanilla gives the title of a ruling
 # head of faith a law of its own whenever a rite changes (faith_creation.0004),
 # which takes this one's place, so it is put back from kehillah_kohen_gadol.0002
 # and yearly. That also repairs an office restored before 2026-12-25.
 kehillah_kohen_gadol_law_effect = {
 	if = {
-		limit = { exists = global_var:kehillah_kohen_gadol_title }
-		global_var:kehillah_kohen_gadol_title = {
-			if = {
-				limit = { NOT = { has_variable = kehillah_priestly_succession_title } }
-				set_variable = kehillah_priestly_succession_title
-			}
-			if = {
-				limit = { NOT = { has_title_law = kehillah_priestly_succession_law } }
-				add_title_law = kehillah_priestly_succession_law
-				debug_log = "KEHILLAH_KOHEN_GADOL: priestly succession law added"
-			}
+		limit = { NOT = { has_variable = kehillah_priestly_succession_title } }
+		set_variable = kehillah_priestly_succession_title
+	}
+	if = {
+		limit = { NOT = { has_title_law = kehillah_priestly_succession_law } }
+		add_title_law = kehillah_priestly_succession_law
+		debug_log = "KEHILLAH_KOHEN_GADOL: priestly succession law added"
+	}
+}
+
+# Scope: whoever holds an office, in kehillah_kohen_gadol.0002: his office and its
+# faith. Nothing for the Samaritans' High Priest.
+kehillah_kohen_gadol_save_office_effect = {
+	random_held_title = {
+		limit = {
+			has_variable = kehillah_kohen_gadol_title
+			has_variable = kehillah_kohen_gadol_faith
 		}
+		save_scope_as = kehillah_kg_office
+		var:kehillah_kohen_gadol_faith = { save_scope_as = kehillah_kg_office_faith }
 	}
 }
 
 # Root: the man the office fell to, the day after a death; needs
-# scope:previous_holder, the late High Priest (kehillah_kohen_gadol.0002). The
+# scope:kehillah_kg_office, its faith, and scope:previous_holder, the late High Priest (kehillah_kohen_gadol.0002). The
 # holder is the only elector of the priestly law, and a player votes only if he
 # does it himself. If he never did, the office falls to the heir of his land,
 # who may be no Kohen. Then it goes on to the man the law would have chosen:
@@ -235,10 +276,9 @@ kehillah_kohen_gadol_law_effect = {
 kehillah_kohen_gadol_pass_on_effect = {
 	if = {
 		limit = {
-			exists = global_var:kehillah_kohen_gadol_title
 			scope:previous_holder ?= { is_alive = no }
-			global_var:kehillah_kohen_gadol_title.holder ?= this
-			kehillah_kohen_gadol_valid_holder_trigger = no
+			scope:kehillah_kg_office.holder ?= this
+			NOT = { kehillah_kohen_gadol_valid_holder_trigger = { FAITH = scope:kehillah_kg_office_faith } }
 		}
 		scope:previous_holder = {
 			save_scope_as = kehillah_kg_late
@@ -252,6 +292,7 @@ kehillah_kohen_gadol_pass_on_effect = {
 					trigger_if = {
 						limit = {
 							is_landed = yes
+							scope:kehillah_kg_office_faith = faith:rabbinic_faith
 							exists = global_var:kehillah_kohen_gadol_is_head
 						}
 						rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
@@ -280,7 +321,7 @@ kehillah_kohen_gadol_pass_on_effect = {
 				save_scope_as = kehillah_kg_pass
 				add_claim_on_loss = no
 			}
-			global_var:kehillah_kohen_gadol_title = {
+			scope:kehillah_kg_office = {
 				change_title_holder = {
 					holder = scope:kehillah_kg_next
 					change = scope:kehillah_kg_pass
@@ -293,12 +334,20 @@ kehillah_kohen_gadol_pass_on_effect = {
 	}
 }
 
-# No scope. The High Priest of Jerusalem, if there is one, is looked at tomorrow.
+# No scope. The High Priest of each faith is looked at tomorrow, so that one who
+# died yesterday has time to be followed by a Kohen. An office without a holder
+# ends now. Yearly, and when a rite changes.
 kehillah_kohen_gadol_recheck_effect = {
-	if = {
-		limit = { exists = global_var:kehillah_kohen_gadol_title }
-		global_var:kehillah_kohen_gadol_title.holder ?= {
-			trigger_event = { id = kehillah_kohen_gadol.0002 days = 1 }
+	kehillah_kohen_gadol_migrate_effect = yes
+	religion:judaism_religion = {
+		every_faith = {
+			if = {
+				limit = { kehillah_kohen_gadol_sits_trigger = yes }
+				var:kehillah_kohen_gadol_title.holder = {
+					trigger_event = { id = kehillah_kohen_gadol.0002 days = 1 }
+				}
+			}
+			else = { kehillah_kohen_gadol_lapse_check_effect = yes }
 		}
 	}
 }
@@ -318,12 +367,13 @@ kehillah_kohen_gadol_disrobe_effect = {
 	}
 }
 
-# Scope: the High Priest of either office, from kehillah_kohen_gadol.0002.
+# Scope: a High Priest, from kehillah_kohen_gadol.0002; with
+# scope:kehillah_kg_office, unless he is the Samaritans'.
 kehillah_kohen_gadol_settle_holder_effect = {
 	if = {
 		limit = {
-			exists = global_var:kehillah_kohen_gadol_title
-			global_var:kehillah_kohen_gadol_title.holder ?= this
+			exists = scope:kehillah_kg_office
+			scope:kehillah_kg_office.holder ?= this
 		}
 		kehillah_kohen_gadol_robe_effect = yes
 		# A priest-king who leads a community leads it first: his government and
@@ -390,19 +440,25 @@ kehillah_kohen_gadol_settle_holder_effect = {
 	}
 }
 
-# Yearly, and the day after the office or a rite changes. The office lapses when
+# Scope: a faith. Yearly, and the day after its office or a rite changes. It lapses when
 # its holder is no longer a Kohen of its faith: a non-Kohen heir, a conversion,
 # or a title that no longer exists.
 kehillah_kohen_gadol_lapse_check_effect = {
 	if = {
 		limit = {
 			OR = {
-				exists = global_var:kehillah_kohen_gadol_title
-				exists = global_var:kehillah_kohen_gadol_is_head
+				has_variable = kehillah_kohen_gadol_title
+				AND = {
+					this = faith:rabbinic_faith
+					exists = global_var:kehillah_kohen_gadol_is_head
+				}
 			}
 			NOT = {
-				global_var:kehillah_kohen_gadol_title.holder ?= {
-					kehillah_kohen_gadol_valid_holder_trigger = yes
+				AND = {
+					has_variable = kehillah_kohen_gadol_title
+					var:kehillah_kohen_gadol_title.holder ?= {
+						kehillah_kohen_gadol_valid_holder_trigger = { FAITH = prev }
+					}
 				}
 			}
 		}
@@ -410,19 +466,24 @@ kehillah_kohen_gadol_lapse_check_effect = {
 	}
 }
 
-# The office ends. If it headed the faith, the faith returns to no head, as when
+# Scope: a faith. Its office ends. If it headed the faith, the faith returns to no head, as when
 # the Sanhedrin lapses, also if the title was gone first; but not if a Sanhedrin
 # sits by then. Under another head, that head stays. The rite keeps the Kohanim
 # doctrine; only the office ends, and it may be restored again. Head, doctrines,
 # title, in that order.
 kehillah_kohen_gadol_lapse_effect = {
+	kehillah_kohen_gadol_migrate_effect = yes
+	save_scope_as = kehillah_kg_lapsed_faith
 	debug_log = "KEHILLAH_KOHEN_GADOL: lapsed"
 	if = {
-		limit = { exists = global_var:kehillah_kohen_gadol_is_head }
+		limit = {
+			this = faith:rabbinic_faith
+			exists = global_var:kehillah_kohen_gadol_is_head
+		}
 		if = {
 			limit = {
-				exists = global_var:kehillah_kohen_gadol_title
-				faith:rabbinic_faith.religious_head_title ?= global_var:kehillah_kohen_gadol_title
+				has_variable = kehillah_kohen_gadol_title
+				religious_head_title ?= var:kehillah_kohen_gadol_title
 			}
 			faith:rabbinic_faith = { remove_religious_head_title = yes }
 		}
@@ -433,23 +494,19 @@ kehillah_kohen_gadol_lapse_effect = {
 		remove_global_variable = kehillah_kohen_gadol_is_head
 	}
 	if = {
-		limit = { exists = global_var:kehillah_kohen_gadol_title }
-		global_var:kehillah_kohen_gadol_title = {
+		limit = { has_variable = kehillah_kohen_gadol_title }
+		var:kehillah_kohen_gadol_title ?= {
 			holder ?= { kehillah_kohen_gadol_disrobe_effect = yes }
 			holder ?= { destroy_title = prev }
 		}
-		remove_global_variable = kehillah_kohen_gadol_title
-	}
-	if = {
-		limit = { exists = global_var:kehillah_kohen_gadol_faith }
+		remove_variable = kehillah_kohen_gadol_title
 		every_player = {
-			limit = { faith = global_var:kehillah_kohen_gadol_faith }
+			limit = { faith = scope:kehillah_kg_lapsed_faith }
 			send_interface_message = {
 				type = msg_kehillah_news_faith
 				title = kehillah_news_kohen_gadol_lapsed_t
 				desc = kehillah_news_kohen_gadol_lapsed_d
 			}
 		}
-		remove_global_variable = kehillah_kohen_gadol_faith
 	}
 }

@@ -64,9 +64,10 @@ kehillah_tr_prepare_effect = {
 	kehillah_tr_clear_effect = yes
 	set_variable = { name = kehillah_tr_running value = yes years = 1 }
 	kehillah_tr_gather_leaders_effect = yes
+	kehillah_kohen_gadol_migrate_effect = yes
 	if = {
 		limit = { kehillah_tr_high_priest_sits_trigger = yes }
-		global_var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
+		faith.var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
 	}
 }
 
@@ -257,8 +258,10 @@ kehillah_tr_invest_effect = {
 	clear_saved_scope = kehillah_tr_opening
 	if = {
 		limit = {
-			exists = global_var:kehillah_kohen_gadol_title
-			global_var:kehillah_kohen_gadol_title.holder ?= scope:kehillah_tr_priest
+			faith = {
+				has_variable = kehillah_kohen_gadol_title
+				var:kehillah_kohen_gadol_title.holder ?= scope:kehillah_tr_priest
+			}
 		}
 		scope:kehillah_tr_priest = { kehillah_kohen_gadol_robe_effect = yes }
 		trigger_event = kehillah_temple_rebuilt.0002
@@ -371,10 +374,12 @@ kehillah_tr_clear_effect = {
 # ---------------------------------------------------------------------
 # In .0005 and .0021. Who receives them there now.
 kehillah_tr_save_house_effect = {
-	title:c_jerusalem.holder ?= { save_scope_as = kehillah_tr_keeper }
-	if = {
-		limit = { exists = global_var:kehillah_kohen_gadol_title }
-		global_var:kehillah_kohen_gadol_title.holder ?= { save_scope_as = kehillah_tr_high_priest }
+	title:c_jerusalem.holder ?= {
+		save_scope_as = kehillah_tr_keeper
+		if = {
+			limit = { kehillah_tr_high_priest_sits_trigger = yes }
+			faith.var:kehillah_kohen_gadol_title.holder ?= { save_scope_as = kehillah_tr_high_priest }
+		}
 	}
 }
 # In .0020, hidden. There and back, as on an Envoy's errand
