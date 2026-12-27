@@ -142,3 +142,18 @@ previews above document the previous faith-row experiment.
 The installed CK3 1.20.1 `00_judaism.txt` uses this `custom_faith_icons` list for the custom
 faith selector. The corresponding DDS is in `gfx/interface/icons/faith/`. Source/xTiger checks
 verify the reference and format; the picker appearance awaits a live UI check.
+
+## Bavel and Yerushalmi (2026-12-26)
+
+This replaces the Bavel and Yerushalmi rows of the table above.
+
+- **Minhag Bavel:** a harp hung on a palm by the river, after Psalm 137. It replaces the shtender inside the same
+  file, `kehillah_bavel_v5.dds`, because a debug game was open and a changed rite definition can crash it.
+- **Yerushalmi:** an olive tree over the wall of Jerusalem, for the academy's assembly on the Mount of Olives
+  (`kehillah_yerushalmi.dds`). It replaces vanilla's menorah.
+- **Name:** the rite is now shown as "Yerushalmi", without "Minhag", because the character window cut the longer name
+  off. The key is still `minhag_yerushalmi`, and the other rites keep "Minhag".
+
+Daniel chose each from three candidates painted with Codex's image tool. The full-size paintings are in
+`scripts/icon_sources/` on his machine and are not in Git. Both were compared at 50 and 30 pixels; neither has been
+seen in the game.
