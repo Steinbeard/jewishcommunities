@@ -27,10 +27,11 @@ class Treasury(unittest.TestCase):
         self.assertIn("limit = { $AMOUNT$ > 0 }",helper)
         for cash in [0,.001,.05,1,100]:
             for upkeep,wages,relief in [(0,0,0),(.1,.4,.2),(1,2,5)]:
-                rest=cash
-                paid=[]
-                for due in [upkeep,wages,relief]:
-                    amount=min(rest,due);rest-=amount;paid.append(amount)
+                # 2026-12-27: all bills are cut by one share (pillar budgets).
+                total=upkeep+wages+relief
+                share=min(1,cash/total) if total>cash else 1
+                paid=[due*share for due in [upkeep,wages,relief]]
+                rest=cash-sum(paid)
                 self.assertGreaterEqual(rest,-1e-10)
                 self.assertAlmostEqual(rest+sum(paid),cash)
     def test_quarter_buildings_and_community_costs_use_public_currency(self):
