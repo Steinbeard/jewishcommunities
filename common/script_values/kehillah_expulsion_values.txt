@@ -75,11 +75,27 @@ kehillah_expulsion_ransom_value = {
 # ---------------------------------------------------------------------
 # THE HOST'S ANSWER TO A PLEA
 #
-# Scope: the host ruler, with scope:kehillah_exp_leader (the community's
-# leader) saved, and scope:kehillah_exp_ransom set when gold is offered.
+# Scope: the host ruler, with scope:kehillah_exp_leader (the leader who
+# speaks for them all) saved, scope:kehillah_exp_ransom set when gold is
+# offered, scope:kehillah_appeal_others the number of other communities that
+# came, and scope:kehillah_appeal_capital set when his capital's is there.
 # Used as the "repeal" option's ai_chance. The "stand" option has a flat
 # weight of 50 (events/kehillah_expulsion_events.txt, .0002).
 # ---------------------------------------------------------------------
+
+# Scope: a petitioning community's title; root the ruler. Who speaks: his
+# capital's community, else whoever has the best Shtadlan.
+kehillah_appeal_voice_value = {
+	value = 0
+	if = {
+		limit = { exists = holder.cp:councillor_chancellor }
+		add = holder.cp:councillor_chancellor.diplomacy
+	}
+	if = {
+		limit = { holder.domicile.domicile_location.county ?= root.capital_county }
+		add = 1000
+	}
+}
 
 kehillah_expulsion_plea_repeal_weight_value = {
 	value = 15
@@ -90,6 +106,19 @@ kehillah_expulsion_plea_repeal_weight_value = {
 			value = scope:kehillah_exp_leader.cp:councillor_chancellor.diplomacy
 			multiply = 2
 		}
+	}
+	# Many voices, and above all those of his own capital (2026-12-27).
+	if = {
+		limit = { exists = scope:kehillah_appeal_others }
+		add = {
+			value = scope:kehillah_appeal_others
+			multiply = 5
+			max = 25
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_appeal_capital }
+		add = 20
 	}
 	# Gold talks, to a greedy ruler most of all.
 	if = {
