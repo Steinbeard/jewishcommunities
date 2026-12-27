@@ -15,6 +15,8 @@
 #   kehillah_dispute_gift_c, _h         and brought him a gift
 #   kehillah_dispute_ruling             what the lord said
 #   kehillah_dispute_lean, _lord_lean   the widget's two bars
+#   kehillah_dispute_lean_last          the community's bar a round ago, its mark
+#   kehillah_dispute_for, _against      lists: the officers on each side
 #   kehillah_dispute_alive              runs out if nobody takes a step
 #   kehillah_dispute_rest               ten years; the computer opens no other
 #   kehillah_dispute_before_lord        five years of danger after going to the
@@ -126,6 +128,29 @@ kehillah_dispute_load_effect = {
 			exists = scope:kds_head
 		}
 		kehillah_dispute_story_effect = yes
+		# The officers on each side, for the widget.
+		scope:kds_seat = {
+			clear_variable_list = kehillah_dispute_for
+			clear_variable_list = kehillah_dispute_against
+		}
+		scope:kds_head = {
+			every_councillor = {
+				limit = { kehillah_dispute_voice_trigger = yes }
+				save_temporary_scope_as = kds_sided
+				if = {
+					limit = { kehillah_dispute_officer_lean_value >= kehillah_dispute_officer_takes_side }
+					scope:kds_seat = {
+						add_to_variable_list = { name = kehillah_dispute_for target = scope:kds_sided }
+					}
+				}
+				else_if = {
+					limit = { kehillah_dispute_officer_against_value >= kehillah_dispute_officer_takes_side }
+					scope:kds_seat = {
+						add_to_variable_list = { name = kehillah_dispute_against target = scope:kds_sided }
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -519,7 +544,11 @@ kehillah_dispute_to_head_effect = {
 # Scope: any. The head has answered: the next round, or the decision.
 kehillah_dispute_next_effect = {
 	kehillah_dispute_touch_effect = yes
-	scope:kds_seat = { remove_variable = kehillah_dispute_pending }
+	scope:kds_seat = {
+		remove_variable = kehillah_dispute_pending
+		# The mark on the bar until the next round is over.
+		set_variable = { name = kehillah_dispute_lean_last value = kehillah_dispute_lean_bar_value }
+	}
 	if = {
 		limit = { scope:kds_seat = { var:kehillah_dispute_round < 3 } }
 		scope:kds_seat = { change_variable = { name = kehillah_dispute_round add = 1 } }
@@ -560,6 +589,9 @@ kehillah_dispute_forget_effect = {
 	remove_variable = kehillah_dispute_gift_h
 	remove_variable = kehillah_dispute_ruling
 	remove_variable = kehillah_dispute_lean
+	remove_variable = kehillah_dispute_lean_last
+	clear_variable_list = kehillah_dispute_for
+	clear_variable_list = kehillah_dispute_against
 	remove_variable = kehillah_dispute_lord
 	remove_variable = kehillah_dispute_lord_lean
 	remove_variable = kehillah_dispute_officer

@@ -5,6 +5,7 @@
 #   .0001  hidden, root = the head: a round begins.
 #   .0002  hidden, root = the head: the community decides.
 #   .0005  the head, a player: my seat is disputed.
+#   .0006  either, a player: how it stands now. No choices.
 #   .0010  the claimant's turn.
 #   .0020  the head's answer.
 #   .0030  the claimant is offered money or a post to withdraw.
@@ -218,6 +219,62 @@ kehillah_dispute.0005 = {
 		name = kehillah_dispute.0005.a
 		custom_tooltip = kehillah_dispute_head_told_tt
 	}
+}
+
+# ---------------------------------------------------------------------
+# .0006 -- How it stands, for a player on either side who asks
+# (kehillah_dispute_status_decision, which the alert opens). Worked out anew.
+# ---------------------------------------------------------------------
+kehillah_dispute.0006 = {
+	type = character_event
+	title = kehillah_dispute.0006.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { this = scope:kds_head }
+				desc = kehillah_dispute.0006.desc_head
+			}
+			desc = kehillah_dispute.0006.desc_claimant
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kds_seat = { has_variable = kehillah_dispute_appealed_c } }
+				desc = kehillah_dispute.0006.desc_lord_c
+			}
+			triggered_desc = {
+				trigger = { scope:kds_seat = { has_variable = kehillah_dispute_appealed_h } }
+				desc = kehillah_dispute.0006.desc_lord_h
+			}
+			desc = kehillah_dispute.0006.desc_inside
+		}
+	}
+	theme = stewardship
+	override_background = { reference = kehillah_gathering_background }
+	widget = {
+		is_shown = { exists = var:kehillah_dispute_seat }
+		gui = "event_window_widget_kehillah_dispute"
+		container = "custom_widgets_container"
+	}
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kds_other
+		trigger = { exists = scope:kds_other }
+		animation = personality_bold
+	}
+	immediate = {
+		var:kehillah_dispute_seat = { save_scope_as = kds_seat }
+		kehillah_dispute_load_effect = yes
+		if = {
+			limit = { this = scope:kds_head }
+			scope:kds_claimant = { save_scope_as = kds_other }
+		}
+		else = { scope:kds_head = { save_scope_as = kds_other } }
+	}
+
+	option = { name = kehillah_dispute.0006.a }
 }
 
 # ---------------------------------------------------------------------
