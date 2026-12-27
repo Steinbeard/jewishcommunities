@@ -48,59 +48,81 @@
 # Checks tiers high to low and stores the reached tier as a number.
 # ---------------------------------------------------------------------
 
+# Scope: the community title. While a Quarter is being rebuilt from its
+# record (kehillah_quarter_restoring) the record may rise but never fall.
+# 2026-12-27, seen in play: a leader who moved to a second seat found its
+# Synagogue, Kahal House, school and market at the first tier, and the
+# record written down to match. Each building added can report itself
+# finished, and a half-built Quarter must not overwrite the record it is
+# being built from.
+kehillah_record_tier_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = kehillah_quarter_restoring } }
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+	else_if = {
+		limit = { NOT = { has_variable = $VAR$ } }
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+	else_if = {
+		limit = { var:$VAR$ < $TIER$ }
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+}
+
 # One-tier annexes (2026-11-20, Quarter tracks).
 kehillah_record_track_1_effect = {
 	if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 kehillah_record_track_2_effect = {
 	if = {
 		limit = { has_domicile_building = $B2$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 2 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 2 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 
 kehillah_record_track_3_effect = {
 	if = {
 		limit = { has_domicile_building = $B3$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 3 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 3 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B2$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 2 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 2 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 
 kehillah_record_track_5_effect = {
 	if = {
 		limit = { has_domicile_building = $B5$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 5 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 5 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B4$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 4 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 4 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B3$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 3 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 3 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B2$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 2 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 2 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 
@@ -357,11 +379,11 @@ kehillah_record_quarter_effect = {
 			}
 			if = {
                 limit = { kehillah_sofer_facility_2_present_trigger = yes }
-                scope:kq_title = { set_variable = { name = kq_sofer_workshop value = 2 } }
+                scope:kq_title = { kehillah_record_tier_effect = { VAR = kq_sofer_workshop TIER = 2 } }
             }
             else_if = {
                 limit = { kehillah_sofer_facility_1_present_trigger = yes }
-                scope:kq_title = { set_variable = { name = kq_sofer_workshop value = 1 } }
+                scope:kq_title = { kehillah_record_tier_effect = { VAR = kq_sofer_workshop TIER = 1 } }
             }
 			kehillah_record_track_3_effect = {
 				VAR = kq_market_stalls
@@ -503,6 +525,11 @@ kehillah_restore_quarter_effect = {
 		# (kehillah_quarter_can_add_specialisation_trigger); it restores
 		# what the community already had.
 		set_global_variable = { name = kehillah_quarter_seeding value = yes }
+		# 2026-12-27: until the rebuild is done no building may lower the
+		# record (kehillah_record_tier_effect), and what follows from a
+		# finished building waits for the last one
+		# (kehillah_on_domicile_building_completed).
+		set_global_variable = { name = kehillah_quarter_restoring value = yes }
 
 		# NOTE: no restore step needed for Stability/Greatness -- see
 		# the matching note in kehillah_record_quarter_effect above.
@@ -732,8 +759,39 @@ kehillah_restore_quarter_effect = {
 				B1 = kehillah_refuge_tower_01
 			}
 		}
+		# The record takes in what a new Quarter begins with. Not while
+		# another community is still this leader's primary title.
+		if = {
+			limit = { primary_title ?= { this = scope:kq_title } }
+			kehillah_record_quarter_effect = yes
+		}
+		remove_global_variable = kehillah_quarter_restoring
 		remove_global_variable = kehillah_quarter_seeding
+		if = {
+			limit = { has_global_variable = kehillah_quarter_restored_building }
+			remove_global_variable = kehillah_quarter_restored_building
+			kehillah_quarter_after_building_effect = yes
+		}
 	}
+}
+
+# Scope: a Kehillah leader in whose Quarter a building was finished, or
+# whose Quarter was just rebuilt. The record on the title is already made.
+kehillah_quarter_after_building_effect = {
+	kehillah_household_refresh_effect = yes
+	# 2026-11-29: the host-map district follows the Quarter.
+	kehillah_quarter_mirror_sync_effect = yes
+	# 2026-12-15 (learning journeys 14.1): the Yeshiva tier built from
+	# the menu founds the yeshiva the first time (Found a Yeshiva is
+	# retired), and any tier of the line may change its rank.
+	if = {
+		limit = {
+			domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_03 }
+			primary_title = { NOT = { has_variable = kehillah_yeshiva_founded } }
+		}
+		kehillah_found_yeshiva_effect = yes
+	}
+	kehillah_yeshiva_check_tier_effect = yes
 }
 
 # ---------------------------------------------------------------------
