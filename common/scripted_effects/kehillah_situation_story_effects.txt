@@ -8,7 +8,6 @@
 #   khs_record   what he did before: a flag, or flag:none
 #   khs_why      why the edict: a flag, or flag:none
 #   khs_shtadlan, khs_ally (khs_ally_kind)   who can speak for us
-#   khs_others   the realm's other communities: capital, ours, some, alone
 #   khs_agitator, khs_cause, khs_debtor      what feeds a crisis
 #
 # Kept for these texts:
@@ -320,47 +319,11 @@ kehillah_story_edict_effect = {
 		save_scope_as = khs_leader
 		scope:kehillah_exp_host = { save_scope_as = khs_lord }
 		clear_saved_scope = khs_shtadlan
-		clear_saved_scope = khs_cap_leader
 		clear_saved_scope = khs_pred
 		cp:councillor_chancellor ?= { save_scope_as = khs_shtadlan }
 		kehillah_story_edict_record_effect = yes
 		kehillah_story_why_effect = yes
 		kehillah_story_ally_effect = yes
-		save_scope_value_as = { name = khs_others value = flag:none }
-		if = {
-			limit = {
-				primary_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } }
-				kehillah_host_bans_jewish_settlement_trigger = yes
-			}
-			save_scope_value_as = { name = khs_others value = flag:alone }
-			every_in_global_list = {
-				variable = kehillah_registered_communities
-				limit = {
-					exists = holder
-					NOT = { has_variable = kehillah_crisis_targeted_expulsion }
-					holder = {
-						NOT = { this = scope:khs_leader }
-						kehillah_is_host_of_community_trigger = { HOST = scope:khs_lord }
-					}
-				}
-				save_scope_value_as = { name = khs_others value = flag:some }
-				if = {
-					limit = { holder.domicile.domicile_location.county ?= scope:khs_lord.capital_county }
-					holder = { save_scope_as = khs_cap_leader }
-				}
-			}
-			if = {
-				limit = { scope:khs_others = flag:some }
-				if = {
-					limit = { domicile.domicile_location.county ?= scope:khs_lord.capital_county }
-					save_scope_value_as = { name = khs_others value = flag:ours }
-				}
-				else_if = {
-					limit = { exists = scope:khs_cap_leader }
-					save_scope_value_as = { name = khs_others value = flag:capital }
-				}
-			}
-		}
 	}
 }
 
@@ -516,8 +479,57 @@ kehillah_story_hearing_effect = {
 				save_scope_value_as = { name = khs_for_kind value = flag:council }
 			}
 		}
+		kehillah_story_three_facts_effect = yes
 	}
 }
+# In the hearing: three facts at most, or the text runs out of the window. Those
+# who speak at court come first (they are in the window too), then what binds the
+# ruler to these people, then the rest.
+kehillah_story_three_facts_effect = {
+	clear_saved_scope = khs_silent
+	# Records the hearing has no line for.
+	if = {
+		limit = {
+			exists = scope:khs_record
+			NOR = {
+				scope:khs_record = flag:bought
+				scope:khs_record = flag:lifted
+				scope:khs_record = flag:sent_men
+				scope:khs_record = flag:relief
+				scope:khs_record = flag:pledged
+			}
+		}
+		clear_saved_scope = khs_record
+	}
+	save_scope_value_as = { name = khs_facts value = 0 }
+	kehillah_story_count_fact_effect = { FACT = khs_against }
+	kehillah_story_count_fact_effect = { FACT = khs_for }
+	kehillah_story_count_fact_effect = { FACT = khs_tie }
+	kehillah_story_count_fact_effect = { FACT = khs_owes }
+	kehillah_story_count_fact_effect = { FACT = khs_record }
+	kehillah_story_count_fact_effect = { FACT = khs_hof_wants }
+	kehillah_story_count_fact_effect = { FACT = khs_paid }
+	kehillah_story_count_fact_effect = { FACT = khs_payer }
+	if = {
+		limit = {
+			scope:khs_facts < 3
+			NOT = { exists = scope:khs_against }
+			NOT = { exists = scope:khs_for }
+		}
+		save_scope_value_as = { name = khs_silent value = yes }
+	}
+}
+kehillah_story_count_fact_effect = {
+	if = {
+		limit = { exists = scope:$FACT$ }
+		if = {
+			limit = { scope:khs_facts >= 3 }
+			clear_saved_scope = $FACT$
+		}
+		else = { save_scope_value_as = { name = khs_facts value = { value = scope:khs_facts add = 1 } } }
+	}
+}
+
 
 # Scope: a Kehillah leader whose crisis opens, after it has started.
 kehillah_story_crisis_effect = {
