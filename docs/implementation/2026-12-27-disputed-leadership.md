@@ -12,6 +12,7 @@ About a year. The state is on the community's title; the list of variables heads
 |---|---|
 | Opening | *Dispute the Community's Leadership* (150 prestige), or the yearly look for a computer character |
 | .0005 | A player who sits there is told the same day |
+| .0006 | How it stands now, for a player on either side who asks. No choices |
 | .0010, three times | The claimant speaks, wins an officer, gives to the poor, calls in a favor, goes to the lord, waits or gives up |
 | .0020, three times | The head rallies his officers, answers in public, sends gifts, offers money or a post, goes to the lord, or is silent |
 | .0030 | The claimant accepts or refuses the money or the post |
@@ -20,8 +21,24 @@ About a year. The state is on the community's title; the list of variables heads
 | .0070 to .0073 | What each man reads at the end |
 
 - **The community's leaning** is `kehillah_dispute_lean_value`. There is no roll at the end: above zero it takes the claimant. Both players see it as a bar under the event text, with every reason on hover.
-- **The lord's leaning** is `kehillah_dispute_lord_value`, the second bar. A computer lord's choice is weighted by it.
-- **A man the community did not want**, whether seated or kept by the lord, is a Disputed Leader for ten years: a modifier, his officers' resentment, a major loss of Stability, a favor owed to the lord.
+- **The lord's leaning** is `kehillah_dispute_lord_value`, the second bar, shown only once somebody has gone to him. A computer lord's choice is weighted by it.
+- **A man the community did not want**, whether seated or kept by the lord, is a Disputed Leader for ten years: a modifier, his officers' resentment, a major loss of Stability.
+
+## Going to the lord is an escalation
+
+Daniel, 27 December 2026. A dispute belongs to the community, and nothing in the opening or the ordinary rounds touches the lord. Going to him costs the community at once, whoever wins (`kehillah_dispute_appeal_effect`):
+
+- a moderate loss of Stability;
+- +5 incident danger for five years, a new line in the mod's own danger (`kehillah_danger_value`, read from the timed title variable `kehillah_dispute_before_lord`) and in the Safety view's opposition at court;
+- the community leans 10 against the side that went, and the bar names the reason;
+- whoever the lord then seats or keeps owes him a favor (vanilla's `favor_hook`, a weak hook). A man set over the community's will is a Disputed Leader as well.
+
+**The computer** goes only if all of these hold: he is ambitious, arrogant, deceitful or cynical; he is neither zealous nor humble; the lord's opinion of him is not negative; it is the second round or later; the leaning is at least 10 against him. Even then it is one choice among several (`kehillah_dispute_ai_appeals_trigger`).
+
+## The bars and the alert
+
+- The claimant is at the left end, where the bar fills from; the head is at the right. A mark shows where it stood when the last round ended (`kehillah_dispute_lean_last`). The officers who have taken a side stand below in two groups, with their reasons on hover.
+- *Your Seat Is Disputed* and *You Dispute a Seat* are alerts. The game allows only interface effects in a click on an alert, so it cannot fire an event: it opens the decision *The Dispute Over the Seat*, and taking that shows .0006.
 
 ## Who the claimant is
 
@@ -52,6 +69,8 @@ Daniel, 27 December 2026: only the ambitious, the arrogant and the stubborn; a v
 1. Both bars and their tooltips in .0010, .0020 and .0040, and a clean error.log while they are open.
 2. A resident wins: he has the Kehillah government, a Quarter, the residents, officers and chest.
 3. A player head loses: he has a camp, his household and his claim, and the game goes on.
-4. An unwanted man seated by the lord: the modifier, the opinions, the Stability, the hook.
+4. An unwanted man seated by the lord: the modifier, the opinions, the Stability, the hook. A wanted man seated by him: the hook alone.
 5. Baghdad: the Exilarchate after a son of David wins, and after another man does.
 6. Twenty years without a player: how often disputes open, and who wins.
+7. The bar's row: faces at both ends, the mark after a round (.3 alone does not set it; answer a round), the officers' two groups and the hover on each face.
+8. The alert, the decision it opens, and .0006.
