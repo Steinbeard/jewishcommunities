@@ -13,6 +13,7 @@
 #   to anybody else      set his title as the head's first, then
 #                        <faith> = { kehillah_kohen_gadol_yield_effect = yes }
 #   to nobody            <faith> = { kehillah_kohen_gadol_yield_effect = yes }
+#                        If a Sanhedrin sits, its Nasi takes it.
 # A High Priest who sits in a faith without a head takes it again at the next check
 # (kehillah_kohen_gadol.0002: yearly, and after any change of rite).
 #
@@ -169,7 +170,14 @@ kehillah_kohen_gadol_yield_effect = {
 					this = faith:rabbinic_faith
 					exists = global_var:kehillah_sanhedrin_seat
 				}
-				debug_log = "KEHILLAH_HEADSHIP: a Sanhedrin sits, its doctrines stay"
+				# A Sanhedrin sits: its Nasi heads the faith.
+				if = {
+					limit = { exists = global_var:kehillah_sanhedrin_title }
+					set_religious_head_title = global_var:kehillah_sanhedrin_title
+				}
+				else = { set_religious_head_title = global_var:kehillah_sanhedrin_seat }
+				kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+				debug_log = "KEHILLAH_HEADSHIP: the Nasi heads the faith"
 			}
 			else_if = {
 				limit = {
