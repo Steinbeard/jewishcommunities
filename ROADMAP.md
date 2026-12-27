@@ -666,6 +666,9 @@ Minhag Bavel). 1066 not yet checked.
 **The edict and the crisis openings read the real situation: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** What the ruler did before, why now, who speaks for the community and how it stands (`common/scripted_effects/kehillah_situation_story_effects.txt`; the header lists what is kept for it).
 - **Look at** the length of `kehillah_expulsion.0001`, `.0002` as a player ruler, `kehillah_accusation.0001`, and the lower portraits against long text.
 
+**Messianic movements: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** Messianic Anticipation stands beside Fervor on the faith window. Where it is not calm, a real man may say that he is the Messiah; communities support him, wait or hold others back; he faces three trials, and one who passes them may fight for Jerusalem. It replaces the Messianic Mission's appeal and pledge; *Say That I Am the Messiah* and *Name the Messiah* are a player's ways into it.
+- **Play** the nine checks in [the build note](docs/implementation/2026-12-27-messianic-movements.md), first the war of a man without land, and an observer run for how many arise.
+
 **The Temple is rebuilt: BUILT 2026-12-27 (Daniel's request), not checked with xTiger, NOT played.** Finishing the Temple in Jerusalem starts five events about the High Priest, the offerings and the pilgrims. The chain replaces the decisions *Restore Jerusalem's Temple Service* and *Restore the Kohen Gadol*; *Rebuild the Temple* starts the work. The base game's upgrade of the Dome of the Rock stays, which replaces that part of [From Community to Kingdom](docs/spec/2026-12-25-from-community-to-kingdom.md), section 8.
 - **Play** the eight checks in [the build note](docs/implementation/2026-12-27-temple-rebuilt.md), first that the decision really starts the construction.
 
