@@ -113,6 +113,11 @@ kehillah_ms_marches_effect = {
 	title:c_jerusalem.holder.top_liege = { save_scope_as = kms_defender }
 	set_variable = { name = kehillah_ms_march value = scope:kms_region }
 	scope:kms_region = { set_variable = { name = kms_marching value = yes } }
+	# Reckoned before the war changes anything about him.
+	save_scope_value_as = { name = kms_host_levies value = kehillah_ms_army_levies_value }
+	save_scope_value_as = { name = kms_host_foot value = kehillah_ms_army_foot_value }
+	save_scope_value_as = { name = kms_host_bow value = kehillah_ms_army_bow_value }
+	clear_saved_scope = kms_host
 	start_war = {
 		cb = kehillah_ms_march_cb
 		target = scope:kms_defender
@@ -127,14 +132,14 @@ kehillah_ms_marches_effect = {
 		title:b_jerusalem.title_province = { save_scope_as = kms_before_jerusalem }
 		spawn_army = {
 			name = kehillah_ms_army_name
-			levies = kehillah_ms_army_levies_value
+			levies = scope:kms_host_levies
 			men_at_arms = {
 				type = light_footmen
-				stacks = kehillah_ms_army_foot_value
+				stacks = scope:kms_host_foot
 			}
 			men_at_arms = {
 				type = bowmen
-				stacks = kehillah_ms_army_bow_value
+				stacks = scope:kms_host_bow
 			}
 			men_at_arms = {
 				type = onager
@@ -144,6 +149,11 @@ kehillah_ms_marches_effect = {
 			war = scope:kms_war
 			inheritable = no
 			uses_supply = yes
+			save_scope_as = kms_host
+		}
+		if = {
+			limit = { NOT = { exists = scope:kms_host } }
+			debug_log = "KEHILLAH_MESSIAH: WARNING the pledged men did not take the field"
 		}
 		debug_log = "KEHILLAH_MESSIAH: the march begins"
 		debug_log_scopes = yes
