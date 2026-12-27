@@ -9,7 +9,11 @@
 # with a scaffold title before the camp goes. See the 2026-12-26 note below.
 kehillah_press_community_claim_effect = {
 	save_scope_as = kehillah_claimant
-	primary_title = { save_scope_as = kehillah_claim_old_camp }
+	# 2026-12-27: a man who lives in the community has no camp to leave.
+	if = {
+		limit = { has_government = landless_adventurer_government }
+		primary_title ?= { save_scope_as = kehillah_claim_old_camp }
+	}
 	court_position:kehillah_adventurer_dayyan_position ?= {
 		save_scope_as = kehillah_claim_camp_dayyan
 	}
@@ -29,7 +33,11 @@ kehillah_press_community_claim_effect = {
 		scope:kehillah_claim_caretaker = {
 			kehillah_seat_claims_grant_effect = yes
 			if = {
-				limit = { is_ai = no }
+				# After a dispute he reads kehillah_dispute.0071 instead.
+				limit = {
+					is_ai = no
+					NOT = { exists = scope:kds_seat }
+				}
 				send_interface_message = {
 					type = msg_kehillah_news_office_bad
 					title = kehillah_seat_claims_pressed_t
@@ -127,6 +135,17 @@ kehillah_press_community_claim_effect = {
 			}
 		}
 	}
+	# 2026-12-27: the Exilarchate goes with its seat, or lapses, as when a
+	# leader steps down. Left with the old leader it kept him a ruler, and he
+	# could not stay in the community.
+	hidden_effect = {
+		scope:kehillah_claim_caretaker = {
+			kehillah_exilarch_leave_office_effect = {
+				SEAT = scope:kehillah_claim_seat
+				HEIR = scope:kehillah_claimant
+			}
+		}
+	}
 	create_title_and_vassal_change = {
 		type = granted
 		save_scope_as = kehillah_claim_title_change
@@ -137,6 +156,15 @@ kehillah_press_community_claim_effect = {
 			holder = scope:kehillah_claimant
 			change = scope:kehillah_claim_title_change
 			government_base = scope:kehillah_claim_caretaker
+		}
+	}
+	hidden_effect = {
+		scope:kehillah_claim_caretaker = {
+			kehillah_exilarch_pass_office_effect = {
+				SEAT = scope:kehillah_claim_seat
+				HEIR = scope:kehillah_claimant
+				CHANGE = scope:kehillah_claim_title_change
+			}
 		}
 	}
 	resolve_title_and_vassal_change = scope:kehillah_claim_title_change
@@ -169,6 +197,41 @@ kehillah_press_community_claim_effect = {
 	}
 	set_primary_title_to = scope:kehillah_claim_seat
 
+	# 2026-12-27: a PLAYER who is put out of his seat cannot live on as a
+	# resident: a man without a title is not playable. He gets a wanderer's
+	# camp in the same act, as a leader who steps down does, and his
+	# household goes with him. His claim is on him already.
+	hidden_effect = {
+		scope:kehillah_claim_caretaker = {
+			if = {
+				limit = {
+					is_alive = yes
+					is_ai = no
+					is_ruler = no
+				}
+				if = {
+					limit = { is_tributary = yes }
+					end_tributary = yes
+				}
+				save_scope_as = kehillah_departure_leader
+				kehillah_departure_to_the_road_effect = yes
+				every_in_list = {
+					list = kehillah_claim_household
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						is_imprisoned = no
+						NOT = { this = scope:kehillah_claimant }
+						NOT = { is_courtier_of = scope:kehillah_claim_caretaker }
+					}
+					save_scope_as = kehillah_claim_resident
+					scope:kehillah_claim_caretaker = { add_courtier = scope:kehillah_claim_resident }
+				}
+				debug_log = "KEHILLAH_SEAT_CLAIM: a player was put out of his seat and took to the road"
+			}
+		}
+	}
+
 	# 2026-12-26: THE QUARTER BEFORE THE CAMP GOES. Played without the
 	# console on CK3 1.21 (David ben Hezekiah at Baghdad, January 1069),
 	# confirming the claim ended the game at once: "has lost all of his
@@ -190,7 +253,10 @@ kehillah_press_community_claim_effect = {
 	#
 	# The player still reads "the camp title is destroyed" in the
 	# interaction's tooltip, as before; the work itself is hidden.
-	show_as_tooltip = { destroy_title = scope:kehillah_claim_old_camp }
+	if = {
+		limit = { exists = scope:kehillah_claim_old_camp }
+		show_as_tooltip = { destroy_title = scope:kehillah_claim_old_camp }
+	}
 	hidden_effect = {
 		if = {
 			limit = {
@@ -235,7 +301,10 @@ kehillah_press_community_claim_effect = {
 				domicile ?= { is_domicile_type = kehillah_quarter }
 			}
 			if = {
-				limit = { has_title = scope:kehillah_claim_old_camp }
+				limit = {
+					exists = scope:kehillah_claim_old_camp
+					has_title = scope:kehillah_claim_old_camp
+				}
 				destroy_title = scope:kehillah_claim_old_camp
 				debug_log = "KEHILLAH_SEAT_CLAIM: the claimant has a Quarter; destroyed his camp title"
 			}
