@@ -233,6 +233,11 @@ kehillah_ms_march_won_effect = {
 								holder = { is_jewish_character_trigger = no }
 							}
 						}
+						if = {
+							limit = { holder = { is_ai = no } }
+							save_scope_as = kehillah_ll_title
+							holder = { add_to_list = kms_dispossessed }
+						}
 						change_title_holder = {
 							holder = scope:kms_man
 							change = scope:kms_change
@@ -279,6 +284,7 @@ kehillah_ms_march_won_effect = {
 						save_scope_as = kms_camp
 						scope:kms_man = { destroy_title = scope:kms_camp }
 					}
+					kehillah_ms_sits_in_jerusalem_effect = yes
 					debug_log = "KEHILLAH_MESSIAH: a wanderer holds land, and his camp is gone"
 				}
 				else_if = {
@@ -291,6 +297,7 @@ kehillah_ms_march_won_effect = {
 						limit = { NOT = { has_government = feudal_government } }
 						change_government = feudal_government
 					}
+					kehillah_ms_sits_in_jerusalem_effect = yes
 				}
 				if = {
 					limit = { NOT = { this = scope:kms_war_leader } }
@@ -307,9 +314,27 @@ kehillah_ms_march_won_effect = {
 				war = root.war
 				result = victory
 			}
+			# This war names no titles, so the base game does not look after a player who
+			# had all his land there.
+			scope:kms_man = { save_scope_as = kehillah_ll_taker }
+			every_in_list = {
+				list = kms_dispossessed
+				kehillah_landless_player_goes_on_effect = yes
+			}
 			debug_log = "KEHILLAH_MESSIAH: Jerusalem is won"
 		}
 		debug_log_scopes = yes
+	}
+}
+# Scope: the man, who ruled no land before. He is count of Jerusalem before all else.
+kehillah_ms_sits_in_jerusalem_effect = {
+	if = {
+		limit = {
+			has_title = title:c_jerusalem
+			highest_held_title_tier = tier_county
+		}
+		set_primary_title_to = title:c_jerusalem
+		set_realm_capital = title:c_jerusalem
 	}
 }
 # Scope: who led the war. The worst end.
