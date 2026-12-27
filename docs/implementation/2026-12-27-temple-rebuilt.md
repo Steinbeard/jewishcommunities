@@ -35,7 +35,7 @@ Daniel, 27 December 2026: the chain replaces the two old decisions. *Restore Jer
 | **Name a High Priest** | the Jewish holder of Jerusalem while the Temple stands and the office is empty | .0001 again. Free, once a year |
 | **Resume the Offerings** | the same, while the service is not restored | .0003 again. Free, once a year; needs a High Priest |
 
-- **It is a real construction.** The game has an effect for it, `start_building_construction_for_holder`, which takes no money and keeps every rule of the building. So the holding view shows it, and the game itself handles what happens if Jerusalem is lost. The next day the script looks whether the work began. If not, it says so and gives back what was paid.
+- **It is a real construction.** The game has an effect for it, `start_building_construction_for_holder`, which takes no money and keeps every rule of the building. So the holding view shows it, and the game itself handles what happens if Jerusalem is lost. The next day the script looks whether the work began. If not, it says so and gives back what was paid. A work begun by script has no price stored, so cancelling it later in the holding view gives nothing back; the decision says so.
 - **The first service is held once.** If nobody was High Priest when the Temple was finished, it is held when one is named. The pilgrims' letters also go out once.
 - **A Temple from before this change**, or one finished under a ruler who is no Jew, starts with *Name a High Priest*.
 - **Old saves.** The service and the High Priest now need the Temple. A save that restored them on the Dome of the Rock keeps both, and the offerings go on there.
@@ -69,7 +69,7 @@ The law that only a Kohen inherits is unchanged.
 
 Console, in a test save, as a Jew: `event kehillah_temple_rebuilt_debug.1` (with a Kohen), `.2` (without), `.3` (report), `.4` (the letter), `.5` before `.1` (a king holding Nablus), `.6` (ends the office), `.7` (Jerusalem and the price of the Temple), `.8` (the building is finished now).
 
-1. **`.7`, then Rebuild the Temple.** That script can start this *upgrade*, and that the holding view shows it, is read and not seen. The base game uses the effect only for new buildings.
+1. **`.7`, then Rebuild the Temple.** That script can start this *upgrade*, and that the holding view shows it, is read and not seen. The base game uses the effect for upgrades of common buildings (a merchant who sponsors one), but keeps holy buildings out of that by choice.
 2. **`.8`, or the end of the work.** The chain should begin the next day. Only the real end of the work proves that the game calls the building's `on_complete` here: `.8` begins the chain by itself.
 3. **`.1` as a count or duke who is no Kohen.** The High Priest: his garments, his government, where he lives, and that he is there a year later. Kill him (`event kehillah_kohen_gadol_debug.0006`): a Kohen follows. The same under a Nasi.
 4. As a Kohen: naming himself, and that he keeps his government.
