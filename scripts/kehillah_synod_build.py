@@ -53,6 +53,10 @@ KINDS = {
 		}''',
         who='kehillah_synod_can_host_trigger = yes',
         gates='''			custom_tooltip = {
+				text = kehillah_incapable_cannot_preside_tt
+				is_incapable = no
+			}
+			custom_tooltip = {
 				text = kehillah_synod_requires_quorum_tt
 				kehillah_synod_region_has_quorum_trigger = yes
 			}

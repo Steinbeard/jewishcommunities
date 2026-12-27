@@ -1,0 +1,27 @@
+﻿# The death of a community's leader (2026-12-27). What the burial tells his heir
+# (kehillah_handover.0001) is noted on the title while he still holds it: once he is
+# dead his variables are gone and his years in the chair with them.
+# root = the dying leader, still alive.
+on_death = { on_actions = { kehillah_handover_on_death } }
+
+kehillah_handover_on_death = {
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = primary_title
+	}
+	effect = {
+		save_scope_value_as = { name = kehillah_ho_led value = primary_title.title_held_years }
+		primary_title = {
+			set_variable = { name = kehillah_ho_leader value = root years = 1 }
+			set_variable = { name = kehillah_ho_years value = scope:kehillah_ho_led years = 1 }
+			if = {
+				limit = { has_variable = kehillah_ho_work }
+				remove_variable = kehillah_ho_work
+			}
+		}
+		if = {
+			limit = { has_variable = kehillah_sefer_my_latest_work }
+			primary_title = { set_variable = { name = kehillah_ho_work value = root.var:kehillah_sefer_my_latest_work years = 1 } }
+		}
+	}
+}

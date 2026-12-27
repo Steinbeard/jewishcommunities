@@ -1482,12 +1482,6 @@ kehillah_review_approver_decides_book_effect = {
 			if = {
 				limit = { scope:kehillah_review_stance <= kehillah_review_approbation_cherem_threshold }
 				kehillah_review_cherem_book_effect = { READ = read }
-				scope:kehillah_appr_asker = {
-					if = {
-						limit = { is_ai = no }
-						send_interface_toast = { type = event_toast_text_bad title = kehillah_review_approbation_cherem_t desc = kehillah_review_approbation_cherem_desc left_icon = scope:kehillah_approver }
-					}
-				}
 			}
 			else = {
 				scope:kehillah_appr_asker = {
@@ -1566,6 +1560,12 @@ kehillah_review_cherem_book_effect = {
 		limit = { scope:kehillah_bk.var:kehillah_bk_author ?= { is_alive = yes NOT = { this = scope:kehillah_reviewer } } }
 		scope:kehillah_bk.var:kehillah_bk_author = {
 			add_opinion = { target = scope:kehillah_reviewer modifier = insulted_opinion }
+			# 2026-12-27: a player hears at once that his own book is banned.
+			if = {
+				limit = { is_ai = no }
+				set_variable = { name = kehillah_review_banned_work value = scope:kehillah_bk days = 60 }
+				trigger_event = kehillah_review.0030
+			}
 		}
 	}
 }
