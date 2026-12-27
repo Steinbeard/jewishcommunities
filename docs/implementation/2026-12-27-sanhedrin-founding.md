@@ -1,4 +1,4 @@
-﻿**Status:** SOURCE BUILT 2026-12-27, not checked with xTiger and not played. Replaces stage 6 of [the build note of 24 December](2026-12-24-synods-and-the-sanhedrin.md) and section 9 of [its spec](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md), except Petition for Land, the alert *A Seat in the Land* and what passes to a successor.
+﻿**Status:** SOURCE BUILT 2026-12-27, not checked with xTiger and not played. Replaces stage 6 of [the build note of 24 December](2026-12-24-synods-and-the-sanhedrin.md) and section 9 of [its spec](../spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md), except Petition for Land and the alert *A Seat in the Land*.
 
 # Restoring the Sanhedrin
 
@@ -10,7 +10,8 @@ Daniel's decisions, 27 December 2026: renewing ordination and restoring the cour
 - **Asking.** *Ask for His Support* (`kehillah_seek_ordination_assent_interaction`) shows only on the head of a rite, to a player who is a rabbi, while no court sits. The studies and the tenet are named as requirements. There is no waiting time.
 - **His reasons** are the parts of `kehillah_rd_stand_value`, and the window names each: nobody ordained so for centuries (-60), his opinion (up to 80 either way), learning against learning (2 a point, up to 30), tenets (25), friend or rival (40). Above 0 he agrees. A favor always wins.
 - **The promise** is the man's own: his name on the seeker's list, and the rite he spoke for on him (`kehillah_rd_promised`). It stops counting the moment he dies or heads no rite, and the yearly look says so.
-- **Old saves.** Seven rabbis who had agreed still count as approval while they live and lead. Fewer than seven count for Petition for Land only.
+- **Nothing passes to a successor** (Daniel, 27 December). The promises end when the seeker dies, or within a month of stepping down as a ruler; moving to another seat keeps them. Whoever follows him asks each head anew.
+- **Old saves.** Seven rabbis who had agreed still count as approval while they live and lead, for the man they agreed with and not for his heir. Fewer than seven count for Petition for Land only.
 - **A Synod or a Gaon** no longer puts the question: `kehillah_rd_may_put_trigger` is always false. The options are still in the generated events, never shown, because the Synod's generator was not to be changed.
 
 ## The founding

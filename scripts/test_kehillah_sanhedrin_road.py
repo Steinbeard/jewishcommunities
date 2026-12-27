@@ -1,4 +1,4 @@
-"""The road to the Sanhedrin: the heads of the rites, the heir, the Land, the founding.
+"""The road to the Sanhedrin: the heads of the rites, the Land, the founding.
 
 Source checks, not a substitute for the engine or a rendered UI. The spec is
 docs/implementation/2026-12-27-sanhedrin-founding.md.
@@ -60,8 +60,8 @@ class RoadToTheSanhedrin(unittest.TestCase):
         self.assertIn('kehillah_rd_seven_of_old_trigger = yes', approved)
         self.assertEqual(number('kehillah_rd_seven_of_old'), 7)
         self.assertIn('has_variable = kehillah_rd_seven_told', block(TRIGGERS, 'kehillah_rd_seven_of_old_trigger'))
-        # Nothing new earns it; an heir only keeps it.
-        self.assertEqual(EFFECTS.count('set_variable = { name = kehillah_rd_seven_told'), 1)
+        # Nothing new earns it, and no heir takes it over.
+        self.assertNotIn('kehillah_rd_seven_told', EFFECTS)
 
     def test_only_the_head_of_a_rite_is_asked_and_promises(self):
         body = block(ASK, 'kehillah_seek_ordination_assent_interaction')
@@ -123,19 +123,15 @@ class RoadToTheSanhedrin(unittest.TestCase):
         for text in (SITTING, RULING, source('events/kehillah_sanhedrin_rites_events.txt')):
             self.assertEqual(text.count('desc = kehillah_motion_text_ordination }'), text.count('\tdesc = kehillah_motion_text_ban\n'))
 
-    def test_it_passes_to_the_heir_and_is_not_left_behind(self):
-        self.assertIn('kehillah_rd_leave_effect = yes', block(HOOKS, 'kehillah_rd_on_death'))
-        self.assertIn('kehillah_rd_inherit_effect = yes', block(HOOKS, 'kehillah_rd_on_title_gain'))
-        leave = block(EFFECTS, 'kehillah_rd_leave_effect')
-        self.assertIn('years = 1', leave)
-        inherit = block(EFFECTS, 'kehillah_rd_inherit_effect')
-        self.assertIn('opinion = { target = scope:kehillah_rd_seeker value >= 0 }', inherit)
-        self.assertIn('clear_variable_list = kehillah_rd_left', inherit)
-        self.assertNotIn('add_prestige', inherit)
+    def test_the_promises_end_with_the_man_they_were_made_to(self):
+        for text in (EFFECTS, HOOKS, EVENTS, LOC):
+            for name in ('kehillah_rd_inherit', 'kehillah_rd_leave', 'kehillah_rd_left', 'kehillah_sanhedrin_road.0030'):
+                self.assertNotIn(name, text)
+        self.assertIn('kehillah_sanhedrin_road.0031', HOOKS)
+        self.assertIn('clear_variable_list = kehillah_rd_assents', block(EVENTS, 'kehillah_sanhedrin_road.0031'))
 
     def test_temporary_lists_are_checked_before_they_are_used(self):
         for name, guard in (('kehillah_rd_forget_lost_effect', 'kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_lost }'),
-                            ('kehillah_rd_inherit_effect', 'name = kehillah_rd_left target = scope:kehillah_rd_carried'),
                             ('kehillah_rd_first_college_effect', 'limit = { kehillah_sanhedrin_seat_fit_trigger = yes }')):
             body = block(EFFECTS, name)
             self.assertIn(guard, body[body.index('\t\tlist = '):] if '\t\tlist = ' in body else body, name)

@@ -187,7 +187,7 @@ it off, in starts from the year 1000 on.
 
 ## Stage 6: the road to the Sanhedrin
 
-**Superseded 2026-12-27** by [the founding](2026-12-27-sanhedrin-founding.md): the seven assents, the yearly letter and the opponent are gone.
+**Superseded 2026-12-27** by [the founding](2026-12-27-sanhedrin-founding.md): the seven assents, the yearly letter, the opponent and the passing to a successor are gone.
 
 **Files:** `kehillah_sanhedrin_road_*` (triggers, values, effects, hooks, modifier, alert, events, probes, text) and
 `common/character_interactions/kehillah_road_interactions.txt`. The prefix is `kehillah_rd_`.
