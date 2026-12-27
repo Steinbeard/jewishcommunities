@@ -182,16 +182,48 @@ kehillah_bet_din_benches.0003 = {
 			}
 			scope:kbd_bench_j3 = { save_scope_as = kbd_bench_o2 }
 		}
+		# 2026-12-26: those kept off the bench by the kin rule, for the host's tooltip.
+		if = {
+			limit = { this = scope:kbd_bench_host }
+			cp:councillor_court_chaplain ?= {
+				if = {
+					limit = {
+						kehillah_bet_din_eligible_judge_trigger = { HOST = scope:kbd_bench_host }
+						kehillah_bet_din_kin_trigger = { OTHER = scope:kbd_bench_host }
+					}
+					save_scope_as = kbd_kin_dayyan
+				}
+			}
+			if = {
+				limit = {
+					exists = scope:kbd_guest_judge
+					NOT = { scope:kbd_guest_judge = scope:kbd_bench_j2 }
+					NOT = { scope:kbd_guest_judge = scope:kbd_bench_j3 }
+					scope:kbd_guest_judge = {
+						is_alive = yes
+						involved_activity ?= scope:kbd_bench_host.involved_activity
+						NOT = { has_activity_state = travel }
+						OR = {
+							kehillah_bet_din_kin_trigger = { OTHER = scope:kbd_bench_host }
+							kehillah_bet_din_kin_trigger = { OTHER = scope:kbd_bench_j2 }
+						}
+					}
+				}
+				scope:kbd_guest_judge = { save_scope_as = kbd_kin_guest }
+			}
+		}
 	}
 	option = {
 		name = kehillah_bet_din_benches.0003.a
 		trigger = { NOT = { has_variable = kehillah_bet_din_lay_seat } }
+		kehillah_bet_din_kin_aside_tooltip_effect = yes
 	}
 	# Anyone judging without qualification, host or guest.
 	option = {
 		name = kehillah_bet_din_benches.0003.b
 		trigger = { has_variable = kehillah_bet_din_lay_seat }
 		custom_tooltip = kehillah_din_factor_lay_judge_tt
+		kehillah_bet_din_kin_aside_tooltip_effect = yes
 	}
 }
 

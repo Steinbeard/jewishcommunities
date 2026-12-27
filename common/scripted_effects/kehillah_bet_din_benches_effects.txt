@@ -49,12 +49,17 @@ kehillah_bet_din_seat_panel_effect = {
 }
 
 # The convener's Dayyan, if qualified: among the guests, or at the Quarter and
-# summoned. scope:activity, scope:host.
+# summoned. One who is the convener's close kin keeps his post and steps aside
+# for the sitting (2026-12-26; kehillah_bet_din_benches.0003 says why).
+# scope:activity, scope:host.
 kehillah_bet_din_seat_dayyan_effect = {
 	scope:host = {
 		cp:councillor_court_chaplain ?= {
 			if = {
-				limit = { kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host } }
+				limit = {
+					kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
+					NOT = { kehillah_bet_din_kin_on_bench_trigger = yes }
+				}
 				save_scope_as = kbd_dayyan
 			}
 		}
@@ -81,7 +86,8 @@ kehillah_bet_din_seat_dayyan_effect = {
 	}
 }
 
-# The invited guest judge, if he has arrived and may still sit.
+# The invited guest judge, if he has arrived and may still sit: not beside
+# close kin.
 kehillah_bet_din_seat_guest_judge_effect = {
 	if = {
 		limit = {
@@ -90,11 +96,24 @@ kehillah_bet_din_seat_guest_judge_effect = {
 				any_attending_character = {
 					this = scope:activity.var:kehillah_bet_din_invited_judge
 					kehillah_bet_din_unseated_trigger = yes
+					NOT = { kehillah_bet_din_kin_on_bench_trigger = yes }
 					kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
 				}
 			}
 		}
 		scope:activity = { set_variable = { name = kehillah_bet_din_judge3 value = var:kehillah_bet_din_invited_judge } }
+	}
+}
+
+# Tooltips only, in kehillah_bet_din_benches.0003: who stepped aside, and why.
+kehillah_bet_din_kin_aside_tooltip_effect = {
+	if = {
+		limit = { exists = scope:kbd_kin_dayyan }
+		custom_tooltip = kehillah_bet_din_kin_dayyan_tt
+	}
+	if = {
+		limit = { exists = scope:kbd_kin_guest }
+		custom_tooltip = kehillah_bet_din_kin_guest_tt
 	}
 }
 
@@ -124,6 +143,7 @@ kehillah_bet_din_settle_presiding_effect = {
 #   2. a qualified member of the host's household at the Quarter, summoned;
 #   3. a learned layman among the attendees, at the lay penalty;
 #   4. a learned layman of the household, summoned, at the lay penalty.
+# Nobody sits beside his close kin (kehillah_bet_din_kin_on_bench_trigger).
 kehillah_bet_din_fill_seat_effect = {
 	if = {
 		limit = { NOT = { exists = scope:activity.var:kehillah_bet_din_$SEAT$ } }
@@ -133,6 +153,7 @@ kehillah_bet_din_fill_seat_effect = {
 				order_by = kehillah_bet_din_judge_score_value
 				limit = {
 					kehillah_bet_din_unseated_trigger = yes
+					NOT = { kehillah_bet_din_kin_on_bench_trigger = yes }
 					kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
 				}
 				save_temporary_scope_as = kbd_seat_$SEAT$
@@ -147,6 +168,7 @@ kehillah_bet_din_fill_seat_effect = {
 					limit = {
 						kehillah_bet_din_household_available_trigger = yes
 						kehillah_bet_din_unseated_trigger = yes
+						NOT = { kehillah_bet_din_kin_on_bench_trigger = yes }
 						kehillah_bet_din_eligible_judge_trigger = { HOST = scope:host }
 					}
 					add_to_activity_without_travel = scope:activity
@@ -166,6 +188,7 @@ kehillah_bet_din_fill_seat_effect = {
 					order_by = kehillah_judicial_learning_value
 					limit = {
 						kehillah_bet_din_unseated_trigger = yes
+						NOT = { kehillah_bet_din_kin_on_bench_trigger = yes }
 						kehillah_bet_din_may_attend_trigger = { HOST = scope:host }
 						kehillah_bet_din_lay_judge_capable_trigger = yes
 					}
@@ -183,6 +206,7 @@ kehillah_bet_din_fill_seat_effect = {
 					limit = {
 						kehillah_bet_din_household_available_trigger = yes
 						kehillah_bet_din_unseated_trigger = yes
+						NOT = { kehillah_bet_din_kin_on_bench_trigger = yes }
 						kehillah_bet_din_may_attend_trigger = { HOST = scope:host }
 						kehillah_bet_din_lay_judge_capable_trigger = yes
 					}
