@@ -50,7 +50,7 @@
 # ---------------------------------------------------------------------
 
 # Scope: the community title. While a Quarter is being rebuilt from its
-# record (kehillah_quarter_restoring) the record may rise but never fall.
+# record (kehillah_quarter_restoring) no tier already noted is changed.
 # 2026-12-27, seen in play: a leader who moved to a second seat found its
 # Synagogue, Kahal House, school and market at the first tier, and the
 # record written down to match. Each building added can report itself
@@ -58,15 +58,25 @@
 # being built from.
 kehillah_record_tier_effect = {
 	if = {
-		limit = { NOT = { has_global_variable = kehillah_quarter_restoring } }
-		set_variable = { name = $VAR$ value = $TIER$ }
-	}
-	else_if = {
 		limit = { NOT = { has_variable = $VAR$ } }
 		set_variable = { name = $VAR$ value = $TIER$ }
 	}
+	# A rebuild changes no tier already on record, up or down.
 	else_if = {
-		limit = { var:$VAR$ < $TIER$ }
+		limit = {
+			NOR = {
+				has_global_variable = kehillah_quarter_restoring
+				has_variable = $VAR$_lost
+			}
+		}
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+	# Below its record since a rebuild (kehillah_quarter_mark_gaps_effect).
+	else_if = {
+		limit = {
+			NOT = { has_global_variable = kehillah_quarter_restoring }
+			var:$VAR$ < $TIER$
+		}
 		set_variable = { name = $VAR$ value = $TIER$ }
 	}
 }
@@ -308,15 +318,12 @@ kehillah_record_quarter_effect = {
 		if = {
 			limit = {
 				NOT = { has_global_variable = kehillah_quarter_restoring }
+				scope:kq_title = { NOT = { has_variable = kq_synagogue_lost } }
 				kehillah_quarter_main_short_trigger = { TITLE = scope:kq_title }
 			}
-			set_global_variable = { name = kehillah_quarter_restoring value = yes }
-			domicile = { kehillah_quarter_tracks_effect = { DO = record } }
-			remove_global_variable = kehillah_quarter_restoring
+			kehillah_quarter_mark_gaps_effect = yes
 		}
-		else = {
-			domicile = { kehillah_quarter_tracks_effect = { DO = record } }
-		}
+		domicile = { kehillah_quarter_tracks_effect = { DO = record } }
 	}
 }
 
@@ -364,6 +371,7 @@ kehillah_restore_quarter_effect = {
 			limit = { primary_title ?= { this = scope:kq_title } }
 			kehillah_record_quarter_effect = yes
 		}
+		kehillah_quarter_mark_gaps_effect = yes
 		remove_global_variable = kehillah_quarter_restoring
 		remove_global_variable = kehillah_quarter_seeding
 		if = {
@@ -418,9 +426,91 @@ kehillah_quarter_settle_effect = {
 # Scope: a character. Every quarter, and the day after building work ends.
 kehillah_quarter_repair_effect = {
 	if = {
+		# A community that has not been looked over since the marks came in: what
+		# its computer leader lacks is taken for a loss, once. A player may have
+		# pulled a building down himself, so his are left.
+		limit = {
+			is_ai = yes
+			government_has_flag = government_is_kehillah
+			domicile ?= { is_domicile_type = kehillah_quarter }
+			primary_title ?= {
+				is_kehillah_title_trigger = yes
+				NOR = {
+					has_variable = kehillah_quarter_looked_over
+					has_variable = kehillah_quarter_rebuild_due
+				}
+			}
+			NOT = {
+				any_held_title = {
+					count >= 2
+					is_kehillah_title_trigger = yes
+				}
+			}
+		}
+		primary_title = { save_scope_as = kq_title }
+		kehillah_quarter_mark_gaps_effect = yes
+	}
+	if = {
 		limit = { kehillah_quarter_needs_repair_trigger = yes }
 		primary_title = { save_scope_as = kq_title }
-		kehillah_quarter_settle_effect = yes
+		# He still has the Quarter of his last community: all of it is changed.
+		if = {
+			limit = { scope:kq_title = { has_variable = kehillah_quarter_rebuild_due } }
+			kehillah_quarter_settle_effect = yes
+		}
+		else = { kehillah_quarter_mend_effect = yes }
+	}
+}
+
+# ---------------------------------------------------------------------
+# WHAT A REBUILD LEFT OUT (2026-12-27). Scope: the leader; scope:kq_title.
+#
+# A building can be missing because a rebuild failed to put it up, or because
+# its people pulled it down; the engine reports neither. So the gaps are
+# marked on the title (<record>_lost) in the same moment the rebuild ends,
+# before anyone can pull anything down, and only marked buildings are ever
+# mended, never above the record. The mark lapses, so that a building whose
+# place has been taken is not tried for ever.
+# ---------------------------------------------------------------------
+kehillah_quarter_mark_gaps_effect = {
+	scope:kq_title = {
+		set_variable = { name = kehillah_quarter_looked_over value = yes }
+		if = {
+			limit = { has_variable = kehillah_quarter_gaps }
+			remove_variable = kehillah_quarter_gaps
+		}
+	}
+	domicile ?= { kehillah_quarter_tracks_effect = { DO = mark } }
+}
+
+kehillah_quarter_mend_effect = {
+	# Nothing can be added while something is being built.
+	if = {
+		limit = { domicile ?= { has_ongoing_domicile_construction = no } }
+		if = {
+			limit = {
+				scope:kq_title = { NOT = { has_variable = kq_synagogue_lost } }
+				kehillah_quarter_main_short_trigger = { TITLE = scope:kq_title }
+			}
+			kehillah_quarter_mark_gaps_effect = yes
+		}
+		set_global_variable = { name = kehillah_quarter_seeding value = yes }
+		set_global_variable = { name = kehillah_quarter_restoring value = yes }
+		scope:kq_title = {
+			if = {
+				limit = { has_variable = kehillah_quarter_gaps }
+				remove_variable = kehillah_quarter_gaps
+			}
+		}
+		domicile = { kehillah_quarter_tracks_effect = { DO = mend } }
+		remove_global_variable = kehillah_quarter_restoring
+		remove_global_variable = kehillah_quarter_seeding
+		if = {
+			limit = { has_global_variable = kehillah_quarter_restored_building }
+			remove_global_variable = kehillah_quarter_restored_building
+			kehillah_quarter_after_building_effect = yes
+		}
+		debug_log = "KEHILLAH_QUARTER: what the last rebuild left out at [kq_title.GetName] was mended"
 	}
 }
 
