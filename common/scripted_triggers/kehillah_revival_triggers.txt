@@ -64,3 +64,25 @@ kehillah_sacrifice_destination_trigger = {
         AND = { NOT = { kehillah_uses_gerizim_service_trigger = yes } scope:activity.activity_location.barony = title:b_jerusalem }
     }
 }
+
+# Any scope. The Temple itself, not only the Dome of the Rock it replaces, whoever
+# holds it. In Jewish hands: kehillah_tr_house_stands_trigger, which asks this too.
+kehillah_temple_stands_trigger = {
+    title:c_jerusalem = { any_county_province = { has_building_or_higher = temple_in_jerusalem_01 } }
+}
+# Character scope: a Kohen who may serve at the altar.
+kehillah_can_serve_at_altar_trigger = {
+    is_alive = yes is_adult = yes is_male = yes is_imprisoned = no is_incapable = no has_trait = kohen
+}
+# Character scope: a pilgrim now in Jerusalem, who may bring an offering there.
+kehillah_pilgrim_at_altar_trigger = {
+    kehillah_uses_gerizim_service_trigger = no
+    kehillah_temple_stands_trigger = yes
+    kehillah_temple_service_available_trigger = yes
+    involved_activity ?= {
+        has_activity_type = activity_pilgrimage
+        activity_host = root
+        activity_location.barony = title:b_jerusalem
+    }
+    NOT = { var:kehillah_sacrifice_reward_year ?= current_year }
+}

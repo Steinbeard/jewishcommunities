@@ -110,7 +110,17 @@ The law that only a Kohen inherits is unchanged.
 - An event for a chosen man who is a player: he rules nothing, so he never is one. A player who was High Priest before gets .0014.
 - What a new ruler does with the Temple when Jerusalem is lost.
 - Who leads a faith when more than one could: that event belongs to the messianic work.
-- A picture of the Temple. The base game's Jerusalem shows the Dome, so the events stand in a plain courtyard.
+
+## The painted Temple, joined 27 December 2026
+
+[The painted backgrounds](2026-12-27-temple-backgrounds.md) were built at the same time in another session, with events of their own for the same moments. This chain stays the only one, so no moment opens two windows.
+
+- **Backgrounds.** The court: .0001, .0003, .0021, and .0002 and .0004 unless the next two apply. The hall: .0002, when the builder is himself the High Priest, because only a Kohen goes in. The altar: .0004 and .0014, once offerings are brought. .0003 stays in the court because the altar's picture has a fire on it, and that event asks whether to light one. The decision shows the hall while it looks for a High Priest, and the altar after that.
+- **Moved into the chain:** the seating (the eight garments, the sash, the man who goes in alone, the answers), the first fire and the psalm, and the sight of the gold roof. The builder loses some stress at the seating.
+- **Removed:** `kehillah_revival.0042` and `.0043`, the visible `kehillah_kohen_gadol.0003` (this chain has a hidden event of that number), and the two old decisions, which had come back with new pictures.
+- **Kept as it was:** the pilgrim's sacrifice (`kehillah_revival.0045`), the pilgrimage's pictures and text, and `kehillah_revival_debug.0004`. The Kohen a pilgrim meets is now the High Priest of the pilgrim's own faith.
+- **One set of facts.** `kehillah_temple_stands_trigger` says that the building stands, whoever holds it; `kehillah_tr_house_stands_trigger` adds a Jewish holder. Whether offerings are brought is `kehillah_temple_service_available_trigger` on both sides, which reads what this chain sets on Jerusalem.
+- **To look at:** each picture with its people in front of it, and that a pilgrim gets no sacrifice event while the offerings have not begun.
 
 ## What to play
 

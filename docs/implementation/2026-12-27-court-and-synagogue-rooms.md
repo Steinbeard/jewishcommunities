@@ -1,0 +1,40 @@
+# A courtroom and synagogues for our events, and better decision pictures
+
+**Status:** built 2026-12-27; **not yet seen in the game.**
+
+## The problem
+
+About 600 of our events have the `faith` theme and no background of their own, 490 of them in the Bet Din.
+Vanilla's theme has no room for a Jewish character, so they stood in an empty stone church.
+
+## The rooms
+
+| Background | Shown for |
+|---|---|
+| `kehillah_bet_din_background` | Every `faith` or `learning` event during a sitting of the Bet Din, and the activity's window |
+| `kehillah_synagogue_background` | Every other `faith` event of a Jewish character: Europe or MENA, by `kehillah_decision_art_mena_trigger` |
+
+- Both come from `common/event_themes/kehillah_room_themes.txt`, a by-name override of two small vanilla themes,
+  so no event was edited. Vanilla's own `faith` events show the synagogue to Jewish characters too.
+- An adventurer outside a sitting still sees the country around his camp, as in vanilla.
+- An event with its own `override_background` keeps it. Vanilla events that name the `temple` background still
+  show the church.
+
+## Decision pictures
+
+| Decision | Was | Now |
+|---|---|---|
+| Restore Jerusalem's Temple Service | The Dome at sunset | The great altar |
+| Restore the Kohen Gadol | The Dome at sunset | The heikhal |
+| Establish the Office of the Gaon | A glowing figure over a crowd | The Kallah's courtyard |
+| Write the Memorbuch; Collect My Travel Notes | A couple in a swan boat | Our scribe |
+| Invite Jewish Settlers (and to England) | A king's council | Our settlers |
+
+Sources are `scripts/activity_art_sources/kehillah_scene_*.png` and `kehillah_decision_*.png` on Daniel's
+machine, converted by `scripts/kehillah_activity_art.py`. The three rooms were painted with Codex's image tool.
+
+## To check in the game
+
+1. A sitting of the Bet Din: the window, a hearing, a ruling. Faces lit, and nobody hides the judges' table.
+2. A holiday or sermon event at Worms, then at a community in Egypt or Iraq: the two synagogues.
+3. The seven decisions in the decisions window: the subject must show in the middle of the narrow row.

@@ -4,14 +4,14 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (34)
+## Whole files (37)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
 | File | Lines that differ | Script that mentions it |
 |---|---|---|
 | `common/activities/activity_types/hunt.txt` | 1 | `kehillah_activity_gate_overrides.py` |
-| `common/activities/activity_types/pilgrimage.txt` | 3 | `kehillah_revival_build.py` |
+| `common/activities/activity_types/pilgrimage.txt` | 16 | `kehillah_revival_build.py` |
 | `common/activities/activity_types/university_visit.txt` | 1 | `kehillah_activity_gate_overrides.py` |
 | `common/character_interactions/00_invite_agent_to_scheme.txt` | 28 | - |
 | `common/courtier_guest_management/courtier_management.txt` | 8 | - |
@@ -30,6 +30,9 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `events/dlc/ep3/ep3_laamp_decision_events.txt` | 36 | - |
 | `events/dlc/gdp/gdp_merchant_events.txt` | 4 | - |
 | `events/dlc/tgp/tgp_china_ministry_events.txt` | 1 | - |
+| `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_masks.dds` | binary | - |
+| `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_normal.dds` | binary | - |
+| `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_properties.dds` | binary | - |
 | `gfx/portraits/portrait_modifiers/00_custom_cloaks.txt` | 12 | `kehillah_build_barbershop.py` |
 | `gfx/portraits/portrait_modifiers/00_custom_headgear.txt` | 66 | `kehillah_build_barbershop.py` |
 | `gui/frontend_bookmarks.gui` | 10 | `kehillah_bookmark_contrast.py` |
@@ -45,7 +48,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (132)
+## Single definitions (137)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -76,6 +79,9 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/decisions/kehillah_convert_to_local_culture_override.txt` | `common/decisions/10_culture_conversion_decisions.txt` | `convert_to_local_culture_decision` | - |
 | `common/decisions/kehillah_messianic_herald_decisions.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_proclaim_living_word_decision` | - |
 | `common/districts/kehillah_temple_district_overrides.txt` | `common/districts/holding_districts.txt` | `temple_holding_district` | - |
+| `common/event_backgrounds/kehillah_event_backgrounds.txt` | `common/event_backgrounds/01_event_backgrounds.txt` | `holy_site_jerusalem` | - |
+| `common/event_themes/kehillah_pilgrimage_theme.txt` | `common/event_themes/00_event_themes.txt` | `pilgrimage_destination` | - |
+| `common/event_themes/kehillah_room_themes.txt` | `common/event_themes/00_event_themes.txt` | `faith`, `learning` | - |
 | `common/important_actions/kehillah_inheritance_actions_override.txt` | `common/important_actions/00_inheritance_actions.txt` | `action_no_heir`, `action_no_player_heir_but_replacement_exists_gameover_risk`, `action_primary_heir_wrong_dynasty_no_replacement_exists`, `action_primary_heir_wrong_dynasty_but_replacement_exists` | - |
 | `common/religion/doctrine_types/kehillah_torah_tradition_doctrines.txt` | `common/religion/doctrine_types/20_doctrines_judaism.txt` | `temple_authority_samaritan_torah_doctrine`, `temple_authority_kohanim_doctrine` | - |
 | `common/religion/faith_types/kehillah_jewish_visual_faith_overrides.txt` | `common/religion/faith_types/00_faith_types.txt` | `haymanot`, `malabarism` | - |
@@ -122,6 +128,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `events/lifestyles/kehillah_learning_theology_events.txt` | `events/lifestyles/scholarship_lifestyle/learning_theology_events.txt` | `learning_theology.3003`, `learning_theology.3051` | `kehillah_build_kosher_overrides.py` |
 | `events/trait_specific_events/kehillah_dream_events.txt` | `events/trait_specific_events/trait_specific_ongoing_events.txt` | `trait_specific_ongoing.2010` | `kehillah_build_kosher_overrides.py` |
 | `gfx/portraits/portrait_animations/00_kehillah.modifierpack` | `gfx/portraits/portrait_animations/animations.modifierpack` | `council_chancellor` | - |
+| `history/characters/kehillah_maimon_family.txt` | `history/characters/sephardi.txt` | `maimonides_1` | - |
 | `history/characters/kehillah_samaritan_priesthood.txt` | `history/characters/bavlim.txt` | `samaritan_priesthood_akabon_viii`, `samaritan_priesthood_simeon_i`, `samaritan_priesthood_4`, `samaritan_priesthood_eleazar_x` | - |
 | `history/faiths/kehillah_baalei_hamiqra_faith_history.txt` | `history/faiths/00_abrahimic.txt` | `rabbinic_faith`, `karaism`, `haymanot`, `malabarism`, `samaritan`, `kabarism` | `kehillah_faith_revision_build.py` |
 
@@ -134,7 +141,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (147)
+## Localization keys (148)
 
 English text of vanilla's that this mod replaces.
 
@@ -173,6 +180,7 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/kehillah_tutor_scene_l_english.yml` | `localization/english/contracts/laamp_base_learning_contract_events_l_english.yml` | `laamp_base_learning_contract_events.4100.tt.boost_difficulty.support_person`, `laamp_base_learning_contract_events.4100.c.diplomacy.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.martial.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.stewardship.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.intrigue.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.learning.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.prowess.support_not_exists.tt` | - |
 | `localization/replace/english/kehillah_minhag_bavli_name_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `rabbinism`, `rabbinism_adj`, `rabbinism_adherent`, `rabbinism_adherent_plural`, `rabbinism_desc` | - |
 | `localization/replace/english/kehillah_samaritan_replace_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `samaritan`, `samaritan_adj`, `samaritan_adherent`, `samaritan_adherent_plural`, `samaritan_desc` | - |
+| `localization/replace/english/kehillah_temple_pilgrimage_l_english.yml` | `localization/english/event_localization/activities/pilgrimage_events_l_english.yml` | `pilgrimage.5011.desc.jewish` | - |
 | `localization/replace/english/kehillah_vanilla_replace_l_english.yml` | `localization/english/situations/situation_list_window_l_english.yml` | `SITUATION_LIST_SITUATION_PHASE` | - |
 | `localization/replace/english/kehillah_yordei_merkavah_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `merkabah`, `merkabah_adj`, `merkabah_adherent`, `merkabah_adherent_plural`, `merkabah_desc` | - |
 
