@@ -1,5 +1,6 @@
-﻿# Restore the Kohen Gadol (docs/spec/2026-11-15-headship-offices-and-tenet-gates.md,
-# section 3; decision in common/decisions/kehillah_kohen_gadol_decisions.txt).
+﻿# The Kohen Gadol (docs/spec/2026-11-15-headship-offices-and-tenet-gates.md,
+# section 3). Since 2026-12-27 he is seated by the chain of the rebuilt Temple
+# (docs/implementation/2026-12-27-temple-rebuilt.md) and no longer by a decision.
 #
 # State:
 #   global_var:kehillah_kohen_gadol_title   the landless High Priesthood
@@ -17,12 +18,14 @@
 # (rite head doctrine, set_religious_head_title, rite head doctrine again),
 # the order proven live for the Sanhedrin.
 
-# Scope: the restorer, from the decision's hidden event (kehillah_kohen_gadol.0001).
-# 2026-12-27: with scope:kehillah_kg_chosen saved, that man takes the office
-# (the Temple's chain, kehillah_temple_rebuilt_effects.txt); without it the
-# effect picks for itself, as the decision wants. The chosen man is the restorer
-# (kehillah_kohen_gadol_priest_king_trigger) or no ruler, and then the restorer
-# meets kehillah_kohen_gadol_can_seat_another_trigger. The caller asks.
+# Root: the restorer, in a hidden event (kehillah_temple_rebuilt.0010).
+# scope:kehillah_kg_chosen takes the office: the restorer himself, if he meets
+# kehillah_kohen_gadol_priest_king_trigger (the caller asks), or a man who rules
+# nothing. Without it the effect picks for itself (console).
+# The restorer's own rank does not matter for another man (Daniel, 2026-12-27):
+# the Temple is his living. He holds the office without land, as every High
+# Priest does who inherits it, on the church's government and under nobody. Only
+# a king with a temple holding to spare in the county gives him that as well.
 kehillah_kohen_gadol_restore_effect = {
 	save_scope_as = kehillah_kg_restorer
 	faith = { save_scope_as = kehillah_kg_faith }
@@ -47,6 +50,8 @@ kehillah_kohen_gadol_restore_effect = {
 		limit = {
 			exists = scope:kehillah_kg_kohen
 			NOT = { scope:kehillah_kg_kohen = root }
+			# Under a lesser lord the new duke would take the holding out of the realm.
+			highest_held_title_tier >= tier_kingdom
 		}
 		ordered_held_title = {
 			limit = {
@@ -63,8 +68,8 @@ kehillah_kohen_gadol_restore_effect = {
 	if = {
 		limit = { exists = scope:kehillah_kg_kohen }
 
-		# A courtier is seated in the Temple's holding first, so he is a
-		# landed vassal before he receives the landless office.
+		# If there is a holding for him he has it first, so he is a landed
+		# vassal before he receives the landless office.
 		if = {
 			limit = {
 				exists = scope:kehillah_kg_temple
@@ -168,6 +173,19 @@ kehillah_kohen_gadol_restore_effect = {
 				kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
 			}
 			set_global_variable = { name = kehillah_kohen_gadol_is_head value = yes }
+		}
+		# Without a holding: the church's government, once the rite's clergy are
+		# settled. Under a Nasi's lay clergy the game refuses it, and he stays as
+		# he is.
+		scope:kehillah_kg_kohen = {
+			if = {
+				limit = {
+					NOT = { this = root }
+					NOT = { has_government = theocracy_government }
+					NOT = { rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy } }
+				}
+				change_government = theocracy_government
+			}
 		}
 		kehillah_kohen_gadol_law_effect = yes
 

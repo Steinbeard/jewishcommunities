@@ -4,10 +4,13 @@
 #   .2  the same, and no Kohen is found anywhere
 #   .3  report the High Priest and the service to debug.log
 #   .4  the pilgrims' letter to me (from a game where another Jew holds Jerusalem)
-#   .5  before .1: king of Jerusalem, holding Nablus, so that another man can be
-#       seated. In 1178 Nablus is a castle, and it does not help
-#   .6  before .1: the office ends, if there is one
-# To test the building itself, build it, or use the console's own instant building.
+#   .5  before .1: king of Jerusalem, holding Nablus: the High Priest gets land
+#       too. In 1178 Nablus is a castle, and he does not
+#   .6  before .1: the office ends, if there is one. After it, with the Temple
+#       standing, Name a High Priest is offered
+#   .7  Jerusalem is mine, with the Dome of the Rock and an empty office: Rebuild
+#       the Temple is offered. Then build, or .8
+#   .8  the building is finished now: the hook must begin the chain tomorrow
 namespace = kehillah_temple_rebuilt_debug
 
 kehillah_temple_rebuilt_debug.1 = {
@@ -67,6 +70,10 @@ kehillah_temple_rebuilt_debug.3 = {
 		else = { debug_log = "TEMPLE: stands, and a Jew holds Jerusalem=no" }
 		if = { limit = { has_global_variable = kehillah_temple_rebuilt } debug_log = "TEMPLE: the chain has begun=yes" }
 		else = { debug_log = "TEMPLE: the chain has begun=no" }
+		if = { limit = { has_global_variable = kehillah_temple_first_service } debug_log = "TEMPLE: first service held=yes" }
+		else = { debug_log = "TEMPLE: first service held=no" }
+		if = { limit = { kehillah_tr_being_built_trigger = yes } debug_log = "TEMPLE: under construction=yes" }
+		else = { debug_log = "TEMPLE: under construction=no" }
 		if = { limit = { has_global_variable = kehillah_temple_pilgrims } debug_log = "TEMPLE: the news has gone out=yes" }
 		else = { debug_log = "TEMPLE: the news has gone out=no" }
 		if = { limit = { title:c_jerusalem = { has_county_modifier = kehillah_tr_pilgrims_county_modifier } } debug_log = "TEMPLE: Jerusalem's modifier=yes" }
@@ -82,6 +89,10 @@ kehillah_temple_rebuilt_debug.3 = {
 			}
 			global_var:kehillah_kohen_gadol_title.holder = {
 				save_scope_as = kehillah_tr_debug_high_priest
+				if = { limit = { is_landed = yes } debug_log = "TEMPLE: High Priest has land=yes" }
+				else = { debug_log = "TEMPLE: High Priest has land=no" }
+				if = { limit = { has_government = theocracy_government } debug_log = "TEMPLE: High Priest is on the church's government=yes" }
+				else = { debug_log = "TEMPLE: High Priest is on the church's government=no" }
 				if = { limit = { has_character_flag = kehillah_kohen_gadol_portrait } debug_log = "TEMPLE: High Priest, in his garments" }
 				else = { debug_log = "TEMPLE: High Priest, not in his garments" }
 			}
@@ -119,4 +130,25 @@ kehillah_temple_rebuilt_debug.6 = {
 	type = character_event
 	hidden = yes
 	immediate = { kehillah_kohen_gadol_lapse_effect = yes }
+}
+
+kehillah_temple_rebuilt_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_tr_debug_hold_effect = yes
+		if = { limit = { NOT = { gold >= 1500 } } add_gold = 1500 }
+		if = { limit = { NOT = { piety >= 1500 } } add_piety = 1500 }
+		trigger_event = kehillah_temple_rebuilt_debug.3
+	}
+}
+
+kehillah_temple_rebuilt_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = { limit = { has_global_variable = kehillah_temple_rebuilt } remove_global_variable = kehillah_temple_rebuilt }
+		kehillah_tr_debug_build_effect = yes
+		trigger_event = { id = kehillah_temple_rebuilt_debug.3 days = 3 }
+	}
 }

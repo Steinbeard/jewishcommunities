@@ -6,9 +6,11 @@
 #
 # Global:
 #   kehillah_temple_rebuilt    the chain has begun; it never begins again
+#   kehillah_temple_first_service   the first service was held
 #   kehillah_temple_pilgrims   the news has gone out: Jerusalem has its modifier
 #                              while the Temple stands and a Jew holds the county
 # On the builder, while the chain runs:
+#   kehillah_tr_running        the decisions that reopen it are not offered (timed)
 #   kehillah_tr_leaders        list: the Jewish leaders who will hear of it
 #   kehillah_tr_glad           list: those whose rite looks for the offerings
 #   kehillah_tr_uneasy         list: those whose rite has put prayer in their place
@@ -17,8 +19,9 @@
 #   kehillah_tr_offerings      he let the offerings begin
 # On a pilgrim: kehillah_tr_on_road
 # Scopes: kehillah_tr_builder; kehillah_tr_learned and kehillah_tr_pious, the
-# two Kohanim to choose from; kehillah_tr_priest, who serves; kehillah_tr_seated,
-# if he is High Priest; kehillah_tr_for and kehillah_tr_against, two leaders who
+# two Kohanim to choose from; kehillah_tr_priest, the High Priest;
+# kehillah_tr_reopened, if a decision reopened the question; kehillah_tr_served, if
+# the first service was today; kehillah_tr_for and kehillah_tr_against, two leaders who
 # write; kehillah_tr_opening, until the builder has been told that it is finished.
 # =====================================================================
 
@@ -27,15 +30,9 @@ kehillah_tr_begin_effect = {
 	set_global_variable = { name = kehillah_temple_rebuilt value = yes }
 	save_scope_as = kehillah_tr_builder
 	save_scope_value_as = { name = kehillah_tr_opening value = yes }
-	kehillah_tr_clear_effect = yes
-	kehillah_tr_gather_leaders_effect = yes
+	kehillah_tr_prepare_effect = yes
 	if = {
-		limit = {
-			exists = global_var:kehillah_kohen_gadol_title
-			global_var:kehillah_kohen_gadol_title = { exists = holder }
-		}
-		global_var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
-		save_scope_value_as = { name = kehillah_tr_seated value = yes }
+		limit = { exists = scope:kehillah_tr_priest }
 		debug_log = "KEHILLAH_TEMPLE: finished; a High Priest already sits"
 		kehillah_tr_next_effect = yes
 	}
@@ -47,9 +44,36 @@ kehillah_tr_begin_effect = {
 	debug_log_scopes = yes
 }
 
-# Scope: the builder. To the offerings, or past them if they were restored before.
+# Scope: the builder.
+kehillah_tr_prepare_effect = {
+	kehillah_tr_clear_effect = yes
+	set_variable = { name = kehillah_tr_running value = yes years = 1 }
+	kehillah_tr_gather_leaders_effect = yes
+	if = {
+		limit = { kehillah_tr_high_priest_sits_trigger = yes }
+		global_var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_tr_priest }
+	}
+}
+
+# Scope: the holder of Jerusalem, from a decision's hidden event. The question is
+# put again: who is High Priest (.0001), or whether the offerings begin (.0003).
+# A Temple that was finished before there was a chain begins here too.
+kehillah_tr_reopen_effect = {
+	set_global_variable = { name = kehillah_temple_rebuilt value = yes }
+	save_scope_as = kehillah_tr_builder
+	save_scope_value_as = { name = kehillah_tr_reopened value = yes }
+	kehillah_tr_prepare_effect = yes
+	debug_log = "KEHILLAH_TEMPLE: a question is put again"
+}
+
+# Scope: the builder. After the High Priest: the offerings, or past them if they
+# were restored before; and nothing more if the first service is behind them.
 kehillah_tr_next_effect = {
 	if = {
+		limit = { has_global_variable = kehillah_temple_first_service }
+		trigger_event = kehillah_temple_rebuilt.0012
+	}
+	else_if = {
 		limit = { title:c_jerusalem = { NOT = { has_variable = kehillah_temple_service_restored } } }
 		trigger_event = kehillah_temple_rebuilt.0003
 	}
@@ -200,31 +224,7 @@ kehillah_tr_pick_kohen_effect = {
 # ---------------------------------------------------------------------
 # The High Priest.
 # ---------------------------------------------------------------------
-# In an option of .0001, scope: the builder. Only what the player reads.
-kehillah_tr_name_another_effect = {
-	if = {
-		limit = { kehillah_tr_can_seat_another_trigger = yes }
-		custom_tooltip = kehillah_tr_$WHO$_seated_tt
-		custom_tooltip = kehillah_tr_seating_tt
-	}
-	else = {
-		custom_tooltip = kehillah_tr_$WHO$_serves_tt
-		custom_tooltip = kehillah_tr_not_seated_tt
-	}
-}
-kehillah_tr_name_myself_effect = {
-	if = {
-		limit = { kehillah_tr_can_seat_myself_trigger = yes }
-		custom_tooltip = kehillah_tr_self_seated_tt
-		custom_tooltip = kehillah_tr_seating_tt
-	}
-	else = {
-		custom_tooltip = kehillah_tr_self_serves_tt
-		custom_tooltip = kehillah_tr_not_seated_tt
-	}
-}
-# In .0010, hidden. Root: the builder. If the office cannot be given he serves
-# as a Kohen of the court, and the decision stays the way to it.
+# In .0010, hidden. Root: the builder.
 kehillah_tr_invest_effect = {
 	var:kehillah_tr_chosen = { save_scope_as = kehillah_tr_priest }
 	if = {
@@ -234,27 +234,21 @@ kehillah_tr_invest_effect = {
 		}
 		add_courtier = scope:kehillah_tr_priest
 	}
+	scope:kehillah_tr_priest = { save_scope_as = kehillah_kg_chosen }
+	kehillah_kohen_gadol_restore_effect = yes
+	clear_saved_scope = kehillah_tr_opening
 	if = {
 		limit = {
-			trigger_if = {
-				limit = { scope:kehillah_tr_priest = root }
-				kehillah_tr_can_seat_myself_trigger = yes
-			}
-			trigger_else = { kehillah_tr_can_seat_another_trigger = yes }
+			exists = global_var:kehillah_kohen_gadol_title
+			global_var:kehillah_kohen_gadol_title.holder ?= scope:kehillah_tr_priest
 		}
-		scope:kehillah_tr_priest = { save_scope_as = kehillah_kg_chosen }
-		kehillah_kohen_gadol_restore_effect = yes
-		if = {
-			limit = {
-				exists = global_var:kehillah_kohen_gadol_title
-				global_var:kehillah_kohen_gadol_title.holder ?= scope:kehillah_tr_priest
-			}
-			scope:kehillah_tr_priest = { kehillah_kohen_gadol_robe_effect = yes }
-			save_scope_value_as = { name = kehillah_tr_seated value = yes }
-		}
+		scope:kehillah_tr_priest = { kehillah_kohen_gadol_robe_effect = yes }
+		trigger_event = kehillah_temple_rebuilt.0002
 	}
-	else = { debug_log = "KEHILLAH_TEMPLE: the High Priest cannot be seated by this builder" }
-	clear_saved_scope = kehillah_tr_opening
+	else = {
+		debug_log = "KEHILLAH_TEMPLE: WARNING the High Priest was not seated"
+		trigger_event = kehillah_temple_rebuilt.0012
+	}
 }
 
 # ---------------------------------------------------------------------
@@ -304,7 +298,6 @@ kehillah_tr_send_news_effect = {
 			}
 		}
 	}
-	kehillah_tr_clear_effect = yes
 	debug_log = "KEHILLAH_TEMPLE: the news goes out"
 }
 # No scope. Jerusalem's modifier follows the Temple and the holder's faith: when
@@ -337,6 +330,7 @@ kehillah_tr_clear_effect = {
 	clear_variable_list = kehillah_tr_glad
 	clear_variable_list = kehillah_tr_uneasy
 	clear_variable_list = kehillah_tr_kohanim
+	if = { limit = { has_variable = kehillah_tr_running } remove_variable = kehillah_tr_running }
 	if = { limit = { has_variable = kehillah_tr_chosen } remove_variable = kehillah_tr_chosen }
 	if = { limit = { has_variable = kehillah_tr_offerings } remove_variable = kehillah_tr_offerings }
 }
@@ -372,10 +366,28 @@ kehillah_tr_set_out_effect = {
 }
 
 # ---------------------------------------------------------------------
+# The work is begun by kehillah_rebuild_temple_decision.
+# ---------------------------------------------------------------------
+# In .0040, hidden. Root: the ruler, who has paid what the building costs. A real
+# construction, the same as from the holding view, with its time and its rules;
+# the effect takes no money. Whether it began is seen the next day (.0041).
+kehillah_tr_start_work_effect = {
+	title:b_jerusalem.title_province = { start_building_construction_for_holder = temple_in_jerusalem_01 }
+	trigger_event = { id = kehillah_temple_rebuilt.0041 days = 1 }
+}
+
+# ---------------------------------------------------------------------
 # Console only (events/kehillah_temple_rebuilt_debug_events.txt).
 # ---------------------------------------------------------------------
 # Root: the player. He holds Jerusalem, it keeps his faith, and the Temple stands.
 kehillah_tr_debug_ready_effect = {
+	kehillah_tr_debug_hold_effect = yes
+	# So that .1 tells the whole story again.
+	if = { limit = { has_global_variable = kehillah_temple_first_service } remove_global_variable = kehillah_temple_first_service }
+	if = { limit = { has_global_variable = kehillah_temple_pilgrims } remove_global_variable = kehillah_temple_pilgrims }
+	kehillah_tr_debug_build_effect = yes
+}
+kehillah_tr_debug_hold_effect = {
 	if = {
 		limit = { NOT = { title:c_jerusalem.holder ?= root } }
 		create_title_and_vassal_change = { type = conquest save_scope_as = change }
@@ -384,7 +396,6 @@ kehillah_tr_debug_ready_effect = {
 		kehillah_reconcile_landed_government_effect = yes
 	}
 	title:c_jerusalem = { set_county_faith = root.faith }
-	kehillah_tr_debug_build_effect = yes
 }
 # The base game's upgrade, at once. The day after, the hook finds that the chain
 # has begun and does nothing.
