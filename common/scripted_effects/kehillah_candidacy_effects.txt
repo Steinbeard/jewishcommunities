@@ -582,6 +582,78 @@ kehillah_cand_find_old_successor_effect = {
 }
 
 # ---------------------------------------------------------------------
+# A SEAT HE DID NOT WANT (2026-12-27). Root: a leader who asked to stay with
+# his own community, and to whom scope:cand_new_seat fell all the same for
+# want of anyone else. It goes at once to a man of that community.
+# ---------------------------------------------------------------------
+kehillah_cand_refuse_seat_effect = {
+	kehillah_cand_find_new_town_effect = yes
+	scope:cand_new_town ?= { save_scope_as = cand_old_town }
+	scope:cand_new_seat = { save_scope_as = cand_old_seat }
+	random_held_title = {
+		limit = {
+			is_kehillah_title_trigger = yes
+			NOT = { this = scope:cand_old_seat }
+		}
+		save_scope_as = cand_new_seat
+	}
+	set_primary_title_to = scope:cand_new_seat
+	clear_saved_scope = cand_old_successor
+	scope:cand_old_seat = {
+		if = {
+			limit = { has_variable_list = kehillah_cand_court_roster }
+			every_in_list = {
+				variable = kehillah_cand_court_roster
+				if = {
+					limit = {
+						NOT = { exists = scope:cand_old_successor }
+						kehillah_cand_fit_old_successor_trigger = yes
+					}
+					save_scope_as = cand_old_successor
+				}
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:cand_old_successor } }
+		kehillah_cand_find_old_successor_effect = yes
+	}
+	if = {
+		limit = { exists = scope:cand_old_successor }
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = cand_old_seat_change
+			add_claim_on_loss = no
+		}
+		scope:cand_old_seat = {
+			change_title_holder = {
+				holder = scope:cand_old_successor
+				change = scope:cand_old_seat_change
+				government_base = root
+			}
+		}
+		resolve_title_and_vassal_change = scope:cand_old_seat_change
+		scope:cand_old_seat = {
+			if = {
+				limit = { has_variable_list = kehillah_cand_court_roster }
+				every_in_list = {
+					variable = kehillah_cand_court_roster
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						court_owner ?= root
+					}
+					save_temporary_scope_as = cand_mover
+					scope:cand_old_successor = { add_courtier = scope:cand_mover }
+				}
+			}
+			kehillah_cand_forget_court_effect = yes
+		}
+		debug_log = "KEHILLAH_CAND: [cand_old_seat.GetName] refused; passed to [cand_old_successor.GetName]"
+	}
+}
+
+# ---------------------------------------------------------------------
 # Taking the seat. Root: the winner, who now holds the new seat and still
 # holds his old one. Requires scope:cand_new_seat; scope:cand_old_seat
 # when he led a community before.
