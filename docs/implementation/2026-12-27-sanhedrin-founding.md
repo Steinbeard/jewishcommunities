@@ -28,7 +28,7 @@ Daniel's decisions, 27 December 2026: renewing ordination and restoring the cour
 | .0006 | Hidden: the existing restoring runs | |
 | .0007 | The court's first day | 750 prestige and 750 piety |
 
-Each answer pleases the one who argued for it and disappoints the other.
+Each answer pleases the one who argued for it and disappoints the other. The speakers are chosen with different first names where that is possible; those who share one are named with their towns (`KehillahFdName`).
 
 ## Choices that are not Daniel's
 

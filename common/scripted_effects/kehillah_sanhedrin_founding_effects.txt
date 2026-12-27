@@ -16,6 +16,7 @@
 #   kehillah_fd_seat      the county he chose, if there was a choice
 #   kehillah_fd_words     flag: the words of the one who stands now, or none
 #   kehillah_fd_said_*    what has been said once at the declarations (timed)
+# On those who share a first name (timed): kehillah_fd_namesake, kehillah_fd_town.
 # Scopes, all along the chain: actor and kehillah_fd_founder (the founder), and
 # those who speak: kehillah_fd_willing, _wary, _learned, _here, _away, _rites.
 # =====================================================================
@@ -53,6 +54,22 @@ kehillah_fd_gather_effect = {
 			}
 		}
 	}
+	# Rabbis whose name nobody else there has, and only then any others.
+	kehillah_fd_invite_effect = { IF = kehillah_fd_has_new_name_trigger }
+	kehillah_fd_invite_effect = { IF = always }
+	# Each has one part, so that as many as can be are seen.
+	kehillah_fd_call_on_effect = { NAME = willing ORDER = kehillah_rd_stand_value FOE = founder }
+	kehillah_fd_call_on_effect = { NAME = wary ORDER = kehillah_fd_unwilling_value FOE = willing }
+	kehillah_fd_call_on_effect = { NAME = learned ORDER = learning FOE = wary }
+	kehillah_fd_call_on_effect = { NAME = rites ORDER = learning FOE = learned }
+	kehillah_fd_call_on_effect = { NAME = away ORDER = learning FOE = rites }
+	kehillah_fd_call_on_effect = { NAME = here ORDER = learning FOE = away }
+	kehillah_fd_tell_apart_effect = yes
+	debug_log = "KEHILLAH_FOUNDING: the sages are gathered"
+	debug_log_scopes = yes
+}
+# Scope: the founder. Learned rabbis for whom IF holds, until enough have come.
+kehillah_fd_invite_effect = {
 	while = {
 		count = 6
 		if = {
@@ -68,6 +85,7 @@ kehillah_fd_gather_effect = {
 				limit = {
 					holder ?= {
 						kehillah_rd_rabbi_trigger = yes
+						$IF$ = yes
 						NOT = { this = scope:kehillah_fd_founder }
 						save_temporary_scope_as = kehillah_fd_maybe
 						scope:kehillah_fd_founder = { NOT = { is_target_in_variable_list = { name = kehillah_fd_present target = scope:kehillah_fd_maybe } } }
@@ -80,15 +98,29 @@ kehillah_fd_gather_effect = {
 			}
 		}
 	}
-	# Each has one part, so that as many as can be are seen.
-	kehillah_fd_call_on_effect = { NAME = willing ORDER = kehillah_rd_stand_value }
-	kehillah_fd_call_on_effect = { NAME = wary ORDER = kehillah_fd_unwilling_value }
-	kehillah_fd_call_on_effect = { NAME = learned ORDER = learning }
-	kehillah_fd_call_on_effect = { NAME = rites ORDER = learning }
-	kehillah_fd_call_on_effect = { NAME = away ORDER = learning }
-	kehillah_fd_call_on_effect = { NAME = here ORDER = learning }
-	debug_log = "KEHILLAH_FOUNDING: the sages are gathered"
-	debug_log_scopes = yes
+}
+# Scope: the founder. Whoever shares a first name with another who is there, or
+# with the founder, is named with his town (KehillahFdName in
+# common/customizable_localization/kehillah_sanhedrin_founding_custom_loc.txt).
+kehillah_fd_tell_apart_effect = {
+	every_in_list = {
+		variable = kehillah_fd_present
+		save_scope_as = kehillah_fd_named
+		if = {
+			limit = { kehillah_fd_shares_name_trigger = yes }
+			set_variable = { name = kehillah_fd_namesake value = yes days = 30 }
+			if = {
+				limit = { exists = domicile.domicile_location.county }
+				domicile.domicile_location.county = { save_scope_as = kehillah_fd_town }
+				set_variable = { name = kehillah_fd_town value = scope:kehillah_fd_town days = 30 }
+			}
+			else_if = {
+				limit = { exists = capital_county }
+				capital_county = { save_scope_as = kehillah_fd_town }
+				set_variable = { name = kehillah_fd_town value = scope:kehillah_fd_town days = 30 }
+			}
+		}
+	}
 }
 # Scope: whoever comes; needs scope:kehillah_fd_founder.
 kehillah_fd_comes_effect = {
@@ -98,15 +130,32 @@ kehillah_fd_comes_effect = {
 		add_to_variable_list = { name = kehillah_fd_free target = scope:kehillah_fd_comer }
 	}
 }
-# Scope: the founder. The first by ORDER who has no part yet.
+# Scope: the founder. The first by ORDER who has no part yet,
+# if possible one whose first name is not that of FOE, who is answered by him.
 kehillah_fd_call_on_effect = {
 	clear_saved_scope = kehillah_fd_$NAME$
 	ordered_in_list = {
 		variable = kehillah_fd_free
+		limit = {
+			trigger_if = {
+				limit = { exists = scope:kehillah_fd_$FOE$ }
+				NOT = { has_first_name = { character = scope:kehillah_fd_$FOE$ } }
+			}
+		}
 		order_by = $ORDER$
 		position = 0
 		check_range_bounds = no
 		save_scope_as = kehillah_fd_$NAME$
+	}
+	if = {
+		limit = { NOT = { exists = scope:kehillah_fd_$NAME$ } }
+		ordered_in_list = {
+			variable = kehillah_fd_free
+			order_by = $ORDER$
+			position = 0
+			check_range_bounds = no
+			save_scope_as = kehillah_fd_$NAME$
+		}
 	}
 	if = {
 		limit = { exists = scope:kehillah_fd_$NAME$ }
