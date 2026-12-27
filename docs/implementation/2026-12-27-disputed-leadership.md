@@ -12,9 +12,11 @@ About a year. The state is on the community's title; the list of variables heads
 |---|---|
 | Opening | *Dispute the Community's Leadership* (150 prestige), or the yearly look for a computer character |
 | .0005 | A player who sits there is told the same day |
-| .0006 | How it stands now, for a player on either side who asks. No choices |
-| .0010, three times | The claimant speaks, wins an officer, gives to the poor, calls in a favor, goes to the lord, waits or gives up |
-| .0020, three times | The head rallies his officers, answers in public, sends gifts, offers money or a post, goes to the lord, or is silent |
+| .0006 | How it stands now, for a player on either side who asks. The grave steps are here: to the lord, or giving it up (the claimant) |
+| .0007 | To the lord: are you sure? Go, go with a gift, or think better of it |
+| .0008 | A player hears that the other side went to the lord |
+| .0010, three times | The claimant: three acts, or wait. See below |
+| .0020, three times | The head: three acts, or no answer. See below |
 | .0030 | The claimant accepts or refuses the money or the post |
 | .0040 | The lord seats one of them, or sends them back. Each man may ask once |
 | .0060, .0061 | Hidden: the handover (`kehillah_press_community_claim_effect`), or not |
@@ -23,6 +25,18 @@ About a year. The state is on the community's title; the list of variables heads
 - **The community's leaning** is `kehillah_dispute_lean_value`. There is no roll at the end: above zero it takes the claimant. Both players see it as a bar under the event text, with every reason on hover.
 - **The lord's leaning** is `kehillah_dispute_lord_value`, the second bar, shown only once somebody has gone to him. A computer lord's choice is weighted by it.
 - **A man the community did not want**, whether seated or kept by the lord, is a Disputed Leader for ten years: a modifier, his officers' resentment, a major loss of Stability.
+
+## What a round offers
+
+Daniel, 27 December 2026: too many options in one event. A round shows at most four: three acts and one way of doing nothing. Each round has its own order, and the first three acts that can be done are offered (`kehillah_dispute_claimant_acts_effect`, `kehillah_dispute_head_acts_effect`).
+
+| Round | The claimant | The head |
+|---|---|---|
+| 1 | speak in the synagogue, call on an officer, give to the poor; *a favor owed* | answer in public, rally the officers, send gifts; *visit the officer* |
+| 2 | a favor owed, call on another officer, reply to what the head did; *the poor, speak* | offer a post or money, visit the officer, answer in public; *gifts, rally* |
+| 3 | speak, reply, a favor owed; *the poor, an officer* | offer, rally, visit the officer; *gifts, answer* |
+
+In italics, what steps in when one of the three cannot be done. A claimant who is too far away has only that to say. The offer is one option: a post if the head can give one, else money, and not again after a refusal.
 
 ## Going to the lord is an escalation
 
@@ -33,7 +47,9 @@ Daniel, 27 December 2026. A dispute belongs to the community, and nothing in the
 - the community leans 10 against the side that went, and the bar names the reason;
 - whoever the lord then seats or keeps owes him a favor (vanilla's `favor_hook`, a weak hook). A man set over the community's will is a Disputed Leader as well.
 
-**The computer** goes only if all of these hold: he is ambitious, arrogant, deceitful or cynical; he is neither zealous nor humble; the lord's opinion of him is not negative; it is the second round or later; the leaning is at least 10 against him. Even then it is one choice among several (`kehillah_dispute_ai_appeals_trigger`).
+**A player** goes from the decision *The Dispute Over the Seat*, at any time, never from a round. The rounds run on beside it. The community's decision waits for the lord's answer.
+
+**The computer** is asked at the end of each round, and goes only if all of these hold: ambitious, arrogant, deceitful or cynical; neither zealous nor humble; the lord's opinion of him is not negative; the second round or later; the leaning is at least 10 against him. Then the chance is 25 in 100 (`kehillah_dispute_ai_grave_steps_effect`), with a gift if he can pay for it.
 
 ## The bars and the alert
 
@@ -74,3 +90,5 @@ Daniel, 27 December 2026: only the ambitious, the arrogant and the stubborn; a v
 6. Twenty years without a player: how often disputes open, and who wins.
 7. The bar's row: faces at both ends, the mark after a round (.3 alone does not set it; answer a round), the officers' two groups and the hover on each face.
 8. The alert, the decision it opens, and .0006.
+9. No round shows more than four options, and the three rounds differ. `.13` goes on to the next round.
+10. .0007 and its long tooltips; .0008, by letting the computer go (`.5` as the head, `.12` as the claimant).
