@@ -20,7 +20,8 @@ About a year. The state is on the community's title; the list of variables heads
 | .0030 | The claimant accepts or refuses the money or the post |
 | .0040 | The lord seats one of them, or sends them back. Each man may ask once |
 | .0060, .0061 | Hidden: the handover (`kehillah_press_community_claim_effect`), or not |
-| .0070 to .0073 | What each man reads at the end |
+| .0070, .0071 | The claimant has the seat; the head has lost it |
+| .0072, .0073 | The claimant has failed; the head has kept it. Messages, not windows |
 
 - **The community's leaning** is `kehillah_dispute_lean_value`. There is no roll at the end: above zero it takes the claimant. Both players see it as a bar under the event text, with every reason on hover.
 - **The lord's leaning** is `kehillah_dispute_lord_value`, the second bar, shown only once somebody has gone to him. A computer lord's choice is weighted by it.

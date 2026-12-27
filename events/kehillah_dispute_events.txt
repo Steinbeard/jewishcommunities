@@ -17,8 +17,8 @@
 #   .0061  hidden, root = the claimant: he does not.
 #   .0070  the claimant has the seat.
 #   .0071  the head has lost it.
-#   .0072  the claimant has failed.
-#   .0073  the head has kept it.
+#   .0072  hidden: the claimant has failed, a message.
+#   .0073  hidden: the head has kept it, a message.
 #
 # scope:kds_seat, kds_claimant, kds_head; kds_lord where there is one;
 # kds_by = flag:lord or flag:community at the end.
@@ -1867,52 +1867,74 @@ kehillah_dispute.0071 = {
 	}
 }
 
+# What each man gets, in the message he reads; the computer's man without one.
+scripted_effect kehillah_dispute_failed_effect = {
+	add_prestige = medium_prestige_loss
+	custom_tooltip = kehillah_dispute_barred_for_years_tt
+}
+scripted_effect kehillah_dispute_kept_effect = {
+	if = {
+		limit = { scope:kds_by = flag:lord }
+		kehillah_dispute_owes_lord_effect = yes
+	}
+	if = {
+		limit = { exists = scope:kds_unwanted }
+		kehillah_dispute_set_over_effect = yes
+	}
+	else_if = {
+		limit = {
+			NOR = {
+				scope:kds_by = flag:withdrawn
+				scope:kds_by = flag:settled
+			}
+		}
+		add_prestige = medium_prestige_gain
+	}
+}
+
 # ---------------------------------------------------------------------
 # .0072 -- The claimant has failed.
 # ---------------------------------------------------------------------
 kehillah_dispute.0072 = {
 	type = character_event
-	title = kehillah_dispute.0072.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { scope:kds_by = flag:lord }
-				desc = kehillah_dispute.0072.desc_lord
-			}
-			desc = kehillah_dispute.0072.desc_community
-		}
-		triggered_desc = {
-			trigger = {
-				scope:kds_by = flag:lord
-				scope:kds_asker ?= root
-			}
-			desc = kehillah_dispute_asked_me
-		}
-		triggered_desc = {
-			trigger = {
-				scope:kds_by = flag:lord
-				exists = scope:kds_asker
-				NOT = { scope:kds_asker = root }
-			}
-			desc = kehillah_dispute_asked_other
-		}
-	}
-	theme = stewardship
-	override_background = { reference = kehillah_gathering_background }
-	left_portrait = {
-		character = root
-		animation = shame
-	}
-	right_portrait = {
-		character = scope:kds_head
-		animation = personality_honorable
-	}
+	hidden = yes
 	immediate = {
-		add_prestige = medium_prestige_loss
-		custom_tooltip = kehillah_dispute_barred_for_years_tt
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_news_office_bad
+				title = kehillah_dispute.0072.t
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { scope:kds_by = flag:lord }
+							desc = kehillah_dispute.0072.desc_lord
+						}
+						desc = kehillah_dispute.0072.desc_community
+					}
+					triggered_desc = {
+						trigger = {
+							scope:kds_by = flag:lord
+							scope:kds_asker ?= root
+						}
+						desc = kehillah_dispute_asked_me
+					}
+					triggered_desc = {
+						trigger = {
+							scope:kds_by = flag:lord
+							exists = scope:kds_asker
+							NOT = { scope:kds_asker = root }
+						}
+						desc = kehillah_dispute_asked_other
+					}
+				}
+				left_icon = root
+				right_icon = scope:kds_head
+				kehillah_dispute_failed_effect = yes
+			}
+		}
+		else = { kehillah_dispute_failed_effect = yes }
 	}
-
-	option = { name = kehillah_dispute.0072.a }
 }
 
 # ---------------------------------------------------------------------
@@ -1920,73 +1942,55 @@ kehillah_dispute.0072 = {
 # ---------------------------------------------------------------------
 kehillah_dispute.0073 = {
 	type = character_event
-	title = kehillah_dispute.0073.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { scope:kds_by = flag:withdrawn }
-				desc = kehillah_dispute.0073.desc_withdrawn
-			}
-			triggered_desc = {
-				trigger = { scope:kds_by = flag:settled }
-				desc = kehillah_dispute.0073.desc_settled
-			}
-			triggered_desc = {
-				trigger = { exists = scope:kds_unwanted }
-				desc = kehillah_dispute.0073.desc_unwanted
-			}
-			triggered_desc = {
-				trigger = { scope:kds_by = flag:lord }
-				desc = kehillah_dispute.0073.desc_lord
-			}
-			desc = kehillah_dispute.0073.desc_community
-		}
-		triggered_desc = {
-			trigger = {
-				scope:kds_by = flag:lord
-				scope:kds_asker ?= root
-			}
-			desc = kehillah_dispute_asked_me
-		}
-		triggered_desc = {
-			trigger = {
-				scope:kds_by = flag:lord
-				exists = scope:kds_asker
-				NOT = { scope:kds_asker = root }
-			}
-			desc = kehillah_dispute_asked_other
-		}
-	}
-	theme = stewardship
-	override_background = { reference = kehillah_gathering_background }
-	left_portrait = {
-		character = root
-		animation = personality_honorable
-	}
-	right_portrait = {
-		character = scope:kds_claimant
-		animation = shame
-	}
+	hidden = yes
 	trigger = { has_title = scope:kds_seat }
 	immediate = {
 		if = {
-			limit = { scope:kds_by = flag:lord }
-			kehillah_dispute_owes_lord_effect = yes
-		}
-		if = {
-			limit = { exists = scope:kds_unwanted }
-			kehillah_dispute_set_over_effect = yes
-		}
-		else_if = {
-			limit = {
-				NOR = {
-					scope:kds_by = flag:withdrawn
-					scope:kds_by = flag:settled
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_news_office
+				title = kehillah_dispute.0073.t
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { scope:kds_by = flag:withdrawn }
+							desc = kehillah_dispute.0073.desc_withdrawn
+						}
+						triggered_desc = {
+							trigger = { scope:kds_by = flag:settled }
+							desc = kehillah_dispute.0073.desc_settled
+						}
+						triggered_desc = {
+							trigger = { exists = scope:kds_unwanted }
+							desc = kehillah_dispute.0073.desc_unwanted
+						}
+						triggered_desc = {
+							trigger = { scope:kds_by = flag:lord }
+							desc = kehillah_dispute.0073.desc_lord
+						}
+						desc = kehillah_dispute.0073.desc_community
+					}
+					triggered_desc = {
+						trigger = {
+							scope:kds_by = flag:lord
+							scope:kds_asker ?= root
+						}
+						desc = kehillah_dispute_asked_me
+					}
+					triggered_desc = {
+						trigger = {
+							scope:kds_by = flag:lord
+							exists = scope:kds_asker
+							NOT = { scope:kds_asker = root }
+						}
+						desc = kehillah_dispute_asked_other
+					}
 				}
+				left_icon = root
+				right_icon = scope:kds_claimant
+				kehillah_dispute_kept_effect = yes
 			}
-			add_prestige = medium_prestige_gain
 		}
+		else = { kehillah_dispute_kept_effect = yes }
 	}
-
-	option = { name = kehillah_dispute.0073.a }
 }
