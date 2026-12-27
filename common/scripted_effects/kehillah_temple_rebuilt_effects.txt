@@ -17,12 +17,14 @@
 #   kehillah_tr_kohanim        list: the Kohanim found so far
 #   kehillah_tr_chosen         the man he named
 #   kehillah_tr_offerings      he let the offerings begin
+#   kehillah_tr_opening        he has not been told yet that it is finished
 # On a pilgrim: kehillah_tr_on_road
 # Scopes: kehillah_tr_builder; kehillah_tr_learned and kehillah_tr_pious, the
 # two Kohanim to choose from; kehillah_tr_priest, the High Priest;
 # kehillah_tr_reopened, if a decision reopened the question; kehillah_tr_served, if
 # the first service was today; kehillah_tr_for and kehillah_tr_against, two leaders who
-# write; kehillah_tr_opening, until the builder has been told that it is finished.
+# write. A scope can't be taken back once an event has passed it on: clear_saved_scope
+# left the opening line standing in the first service (live, 27 December 2026).
 # =====================================================================
 
 # No scope needed, from the building's on_complete. The holder of the county is
@@ -54,8 +56,8 @@ kehillah_tr_finished_effect = {
 kehillah_tr_begin_effect = {
 	set_global_variable = { name = kehillah_temple_rebuilt value = yes }
 	save_scope_as = kehillah_tr_builder
-	save_scope_value_as = { name = kehillah_tr_opening value = yes }
 	kehillah_tr_prepare_effect = yes
+	set_variable = { name = kehillah_tr_opening value = yes }
 	if = {
 		limit = { exists = scope:kehillah_tr_priest }
 		debug_log = "KEHILLAH_TEMPLE: finished; a High Priest already sits"
@@ -265,7 +267,6 @@ kehillah_tr_invest_effect = {
 	}
 	scope:kehillah_tr_priest = { save_scope_as = kehillah_kg_chosen }
 	kehillah_kohen_gadol_restore_effect = yes
-	clear_saved_scope = kehillah_tr_opening
 	if = {
 		limit = {
 			faith = {
@@ -300,17 +301,27 @@ kehillah_tr_invest_effect = {
 	}
 }
 
+# Scope: the builder. In the hidden events after .0001 and .0003, not in those
+# themselves: their text is read again while they are open.
+kehillah_tr_opening_told_effect = {
+	if = { limit = { has_variable = kehillah_tr_opening } remove_variable = kehillah_tr_opening }
+}
+
 # In .0010, hidden. Root: the builder. The man he named has died, or rules or is in
-# prison by now. The search is made again, and .0001 asks again.
-kehillah_tr_choose_again_effect = {
-	debug_log = "KEHILLAH_TEMPLE: the man he named can't come; asked again"
-	remove_variable = kehillah_tr_chosen
-	clear_variable_list = kehillah_tr_kohanim
-	clear_saved_scope = kehillah_tr_learned
-	clear_saved_scope = kehillah_tr_pious
-	save_scope_value_as = { name = kehillah_tr_reopened value = yes }
-	kehillah_tr_find_kohanim_effect = yes
-	trigger_event = kehillah_temple_rebuilt.0001
+# prison by now. Nobody is seated; the decision Name a High Priest makes the search
+# again. Asking here would offer the same man for ever: his scope can't be cleared.
+kehillah_tr_cannot_come_effect = {
+	debug_log = "KEHILLAH_TEMPLE: the man he named can't come"
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = msg_kehillah_news_faith_bad
+			title = kehillah_tr_cannot_come_t
+			desc = kehillah_tr_cannot_come_d
+			left_icon = root
+		}
+	}
+	trigger_event = kehillah_temple_rebuilt.0012
 }
 
 # ---------------------------------------------------------------------
@@ -395,6 +406,7 @@ kehillah_tr_clear_effect = {
 	if = { limit = { has_variable = kehillah_tr_running } remove_variable = kehillah_tr_running }
 	if = { limit = { has_variable = kehillah_tr_chosen } remove_variable = kehillah_tr_chosen }
 	if = { limit = { has_variable = kehillah_tr_offerings } remove_variable = kehillah_tr_offerings }
+	kehillah_tr_opening_told_effect = yes
 }
 
 # ---------------------------------------------------------------------
