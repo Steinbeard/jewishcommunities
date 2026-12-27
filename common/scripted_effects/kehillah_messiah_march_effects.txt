@@ -1,0 +1,497 @@
+﻿# =====================================================================
+# THE MARCH ON JERUSALEM, AND THE MESSIAH (2026-12-27; docs/implementation/
+# 2026-12-27-messianic-movements.md, part B).
+#
+# Kept: on the region kms_marching; on whoever leads the war kehillah_ms_march = the
+# region; on a man who ruled nothing kehillah_ms_title, the landless title that lets
+# him make war (the shape of kehillah_mob_make_ruler_effect), gone at the end of it.
+#
+# THE ONE ROAD TO "WON": the man gains c_jerusalem, by this war or by any other
+# (kehillah_messiah_on_actions.txt), then kehillah_messiah.0090.
+#
+# THE HEAD OF THE FAITH is asked for once, in kehillah_messiah.0110, and made with the
+# calls of kehillah_faith_headship_effects.txt. On a faith the Messiah heads:
+#   kehillah_ms_head_title     his title
+# and what was before in the High Priest's own variables (kehillah_kg_*), so that
+# kehillah_kohen_gadol_yield_effect puts it back if the title lapses.
+# =====================================================================
+
+# Scope: the man, who has passed every trial. Who decides whether to fight: he, if he is
+# a player; else the player who has stood by him; else the times.
+kehillah_ms_arrives_effect = {
+	kehillah_ms_find_general_effect = yes
+	if = {
+		limit = { kehillah_ms_can_march_trigger = no }
+		kehillah_ms_settles_effect = yes
+	}
+	else_if = {
+		limit = { is_ai = no }
+		trigger_event = kehillah_messiah.0100
+	}
+	else_if = {
+		limit = { exists = scope:kms_general }
+		scope:kms_general = { trigger_event = kehillah_messiah.0101 }
+	}
+	else = {
+		random_list = {
+			30 = {
+				modifier = { add = 40 has_trait = craven }
+				modifier = { add = 20 has_trait = compassionate }
+				kehillah_ms_settles_effect = yes
+			}
+			70 = {
+				modifier = { add = 40 has_trait = brave }
+				modifier = { add = 30 has_trait = zealous }
+				kehillah_ms_man_marches_effect = yes
+			}
+		}
+	}
+}
+# scope:kms_general: the player who has given him the most, and can lead a war.
+kehillah_ms_find_general_effect = {
+	clear_saved_scope = kms_general
+	scope:kms_region = {
+		ordered_in_list = {
+			variable = kms_support
+			limit = {
+				exists = holder
+				holder = {
+					is_ai = no
+					NOT = { this = scope:kms_man }
+				}
+			}
+			order_by = kehillah_ms_given_order_value
+			holder = { save_scope_as = kms_general }
+		}
+	}
+}
+kehillah_ms_settles_effect = {
+	save_scope_value_as = { name = kms_fate value = flag:arrived }
+	kehillah_ms_end_effect = yes
+}
+# Scope: the man. He leads the war himself; if he rules nothing, a title first.
+kehillah_ms_man_marches_effect = {
+	if = {
+		limit = { is_ruler = no }
+		kehillah_ms_make_ruler_effect = yes
+	}
+	kehillah_ms_marches_effect = yes
+}
+kehillah_ms_make_ruler_effect = {
+	save_scope_as = kms_new_ruler
+	create_dynamic_title = {
+		tier = duchy
+		name = KEHILLAH_MS_TITLE_NAME
+	}
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = kms_change
+		add_claim_on_loss = no
+	}
+	scope:new_title = {
+		set_capital_county = title:c_jerusalem
+		set_landless_title = yes
+		set_destroy_on_succession = yes
+		set_delete_on_destroy = yes
+		set_no_automatic_claims = yes
+		set_definitive_form = yes
+		set_can_be_named_after_dynasty = no
+		change_title_holder = {
+			holder = scope:kms_new_ruler
+			change = scope:kms_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:kms_change
+	set_variable = { name = kehillah_ms_title value = scope:new_title }
+}
+
+# Scope: whoever leads the war; scope:kms_region, kms_man. The pledged men are before
+# Jerusalem: the computer never moves a host that script has made, and it is where the
+# road ended.
+kehillah_ms_marches_effect = {
+	save_scope_as = kms_war_leader
+	title:c_jerusalem.holder.top_liege = { save_scope_as = kms_defender }
+	set_variable = { name = kehillah_ms_march value = scope:kms_region }
+	scope:kms_region = { set_variable = { name = kms_marching value = yes } }
+	start_war = {
+		cb = kehillah_ms_march_cb
+		target = scope:kms_defender
+	}
+	clear_saved_scope = kms_war
+	random_character_war = {
+		limit = { using_cb = kehillah_ms_march_cb }
+		save_scope_as = kms_war
+	}
+	if = {
+		limit = { exists = scope:kms_war }
+		title:b_jerusalem.title_province = { save_scope_as = kms_before_jerusalem }
+		spawn_army = {
+			name = kehillah_ms_army_name
+			levies = kehillah_ms_army_levies_value
+			men_at_arms = {
+				type = light_footmen
+				stacks = kehillah_ms_army_foot_value
+			}
+			men_at_arms = {
+				type = bowmen
+				stacks = kehillah_ms_army_bow_value
+			}
+			men_at_arms = {
+				type = onager
+				stacks = 1
+			}
+			location = scope:kms_before_jerusalem
+			war = scope:kms_war
+			inheritable = no
+			uses_supply = yes
+		}
+		debug_log = "KEHILLAH_MESSIAH: the march begins"
+		debug_log_scopes = yes
+		every_player = {
+			limit = {
+				is_jewish_character_trigger = yes
+				NOT = { this = scope:kms_war_leader }
+			}
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_ms_march_t
+				desc = kehillah_ms_march_d
+				left_icon = scope:kms_man
+			}
+		}
+	}
+	else = {
+		debug_log = "KEHILLAH_MESSIAH: WARNING no war began; they settle in the Land"
+		remove_variable = kehillah_ms_march
+		scope:kms_region = { remove_variable = kms_marching }
+		scope:kms_man = {
+			kehillah_ms_lay_down_title_effect = yes
+			kehillah_ms_settles_effect = yes
+		}
+	}
+}
+kehillah_ms_lay_down_title_effect = {
+	if = {
+		limit = { has_variable = kehillah_ms_title }
+		var:kehillah_ms_title ?= { save_scope_as = kms_old_title }
+		remove_variable = kehillah_ms_title
+		if = {
+			limit = {
+				exists = scope:kms_old_title
+				scope:kms_old_title.holder ?= this
+			}
+			destroy_title = scope:kms_old_title
+		}
+		clear_saved_scope = kms_old_title
+	}
+}
+
+# Scope: who led the war, in the casus belli. Jerusalem is the man's, and the other
+# counties of Palestine that were the defender's. The order is that of a won rising
+# (kehillah_revolt_victory_effect). The rest follows from his gaining Jerusalem.
+kehillah_ms_march_won_effect = {
+	save_scope_as = kms_war_leader
+	custom_tooltip = kehillah_ms_march_cb_victory_desc
+	hidden_effect = {
+		var:kehillah_ms_march = { kehillah_ms_load_effect = yes }
+		remove_variable = kehillah_ms_march
+		scope:defender = { save_scope_as = kms_defender }
+		if = {
+			limit = { scope:kms_man = { is_alive = yes } }
+			scope:kms_man = {
+				if = {
+					limit = { is_ruler = no }
+					kehillah_ms_make_ruler_effect = yes
+				}
+				clear_saved_scope = kms_community
+				if = {
+					limit = { is_kehillah_leader_trigger = yes }
+					primary_title = { save_scope_as = kms_community }
+					kehillah_note_chest_effect = yes
+				}
+				create_title_and_vassal_change = {
+					type = conquest
+					save_scope_as = kms_change
+					add_claim_on_loss = yes
+				}
+				title:d_palestine = {
+					every_in_de_jure_hierarchy = {
+						limit = {
+							tier = tier_county
+							holder.top_liege ?= scope:kms_defender
+						}
+						change_title_holder = {
+							holder = scope:kms_man
+							change = scope:kms_change
+						}
+					}
+				}
+				resolve_title_and_vassal_change = scope:kms_change
+				if = {
+					limit = { exists = scope:kms_community }
+					set_primary_title_to = scope:kms_community
+					kehillah_reconcile_landed_government_effect = yes
+				}
+				else_if = {
+					limit = {
+						has_variable = kehillah_ms_title
+						is_landed = yes
+					}
+					kehillah_ms_lay_down_title_effect = yes
+					if = {
+						limit = { NOT = { has_government = feudal_government } }
+						change_government = feudal_government
+					}
+				}
+				if = {
+					limit = { NOT = { this = scope:kms_war_leader } }
+					add_truce_both_ways = {
+						character = scope:kms_defender
+						days = 1825
+						name = kehillah_ms_truce
+					}
+				}
+			}
+			add_truce_both_ways = {
+				character = scope:kms_defender
+				days = 1825
+				war = root.war
+				result = victory
+			}
+			debug_log = "KEHILLAH_MESSIAH: Jerusalem is won"
+		}
+		debug_log_scopes = yes
+	}
+}
+# Scope: who led the war. The worst end.
+kehillah_ms_march_lost_effect = {
+	custom_tooltip = kehillah_ms_march_cb_defeat_desc
+	hidden_effect = {
+		if = {
+			limit = { has_variable = kehillah_ms_march }
+			var:kehillah_ms_march = { kehillah_ms_load_effect = yes }
+			remove_variable = kehillah_ms_march
+			scope:defender ?= { save_scope_as = kms_defender }
+			kehillah_ms_beaten_effect = yes
+		}
+	}
+}
+kehillah_ms_beaten_effect = {
+	save_scope_value_as = { name = kms_fate value = flag:beaten }
+	if = {
+		limit = { scope:kms_man = { is_alive = yes } }
+		scope:kms_man = { kehillah_ms_lay_down_title_effect = yes }
+	}
+	kehillah_ms_end_effect = yes
+	# He is taken, or gets away. A player's character is not taken by script.
+	if = {
+		limit = {
+			exists = scope:kms_defender
+			scope:kms_man = {
+				is_alive = yes
+				is_ai = yes
+				is_ruler = no
+				is_imprisoned = no
+			}
+		}
+		random = {
+			chance = 60
+			scope:kms_defender = { imprison = { target = scope:kms_man type = dungeon } }
+		}
+	}
+}
+
+# --- The Messiah ------------------------------------------------------------
+# Scope: the man; scope:kms_region. Jerusalem is his, by whatever road.
+kehillah_ms_won_effect = {
+	save_scope_as = kms_man
+	kehillah_ms_find_general_effect = yes
+	# Those who stood by him, by name.
+	scope:kms_region = {
+		if = { limit = { has_variable = kms_marching } remove_variable = kms_marching }
+		clear_variable_list = kms_targets
+		every_in_list = {
+			variable = kms_support
+			limit = {
+				exists = holder
+				NOT = { holder = scope:kms_man }
+			}
+			save_scope_as = kms_honoured_title
+			scope:kms_region = { add_to_variable_list = { name = kms_targets target = scope:kms_honoured_title } }
+			holder = {
+				add_opinion = { target = scope:kms_man modifier = kehillah_ms_stood_by_him_opinion }
+				save_scope_as = kms_honoured
+				scope:kms_man = { add_opinion = { target = scope:kms_honoured modifier = kehillah_ms_stood_by_him_opinion } }
+			}
+		}
+		kehillah_ms_next_target_effect = { AS = kms_h1 }
+		kehillah_ms_next_target_effect = { AS = kms_h2 }
+		clear_variable_list = kms_targets
+	}
+	save_scope_value_as = { name = kms_fate value = flag:won }
+	kehillah_ms_end_effect = yes
+
+	add_prestige = 1500
+	add_piety = 1000
+	add_character_modifier = { modifier = kehillah_ms_messiah_modifier }
+	give_nickname = nick_kehillah_the_messiah
+	house ?= { add_house_modifier = { modifier = kehillah_ms_messiah_house_modifier } }
+	# What was awaited has come.
+	every_in_global_list = {
+		variable = kehillah_antic_regions
+		set_variable = { name = kehillah_antic_level value = 0 }
+	}
+	faith = {
+		change_fervor = massive_fervor_gain
+		every_faith_rite = {
+			tenet:tenet_kehillah_messianic_hope = { save_scope_as = kehillah_mt_subject }
+			kehillah_matter_bring_tenet_effect = yes
+		}
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			holder = {
+				is_ai = yes
+				faith = scope:kms_man.faith
+				NOT = { kehillah_has_messianic_hope_trigger = yes }
+			}
+		}
+		holder = {
+			random = {
+				chance = 50
+				add_known_tenet = tenet_kehillah_messianic_hope
+				force_set_personal_tenet = tenet_kehillah_messianic_hope
+			}
+		}
+	}
+	# Who leads the faith: he is asked, or the player who stood by him.
+	if = {
+		limit = {
+			is_ai = yes
+			exists = scope:kms_general
+			scope:kms_general = { faith = scope:kms_man.faith }
+		}
+		scope:kms_general = { trigger_event = { id = kehillah_messiah.0110 days = 10 } }
+	}
+	else = { trigger_event = { id = kehillah_messiah.0110 days = 10 } }
+}
+
+# Scope: any; scope:kms_man. He heads his faith, as a king.
+kehillah_ms_heads_faith_effect = {
+	scope:kms_man.faith = { save_scope_as = kms_faith }
+	scope:kms_faith = {
+		if = {
+			limit = { NOT = { exists = religious_head } }
+			kehillah_kohen_gadol_note_head_before_effect = yes
+		}
+		# Another head than the Nasi or a High Priest (the Samaritans'): written in the same
+		# variables, so that the same call puts him back.
+		else_if = {
+			limit = {
+				NOT = { this = faith:rabbinic_faith }
+				NOT = { has_variable = kehillah_kg_head_before }
+			}
+			if = {
+				limit = { has_doctrine = doctrine_spiritual_head }
+				set_variable = { name = kehillah_kg_head_before value = flag:spiritual }
+			}
+			else = { set_variable = { name = kehillah_kg_head_before value = flag:temporal } }
+			if = {
+				limit = { has_doctrine = doctrine_theocracy_lay_clergy }
+				set_variable = { name = kehillah_kg_clergy_before value = flag:lay }
+			}
+			set_variable = { name = kehillah_kg_title_before value = religious_head_title }
+		}
+	}
+	create_dynamic_title = {
+		tier = duchy
+		name = KEHILLAH_MS_HEAD_TITLE_NAME
+	}
+	create_title_and_vassal_change = {
+		type = created
+		save_scope_as = kms_change
+		add_claim_on_loss = no
+	}
+	scope:new_title = {
+		save_scope_as = kms_head_title
+		set_capital_county = title:c_jerusalem
+		set_landless_title = yes
+		set_destroy_on_succession = no
+		set_no_automatic_claims = yes
+		set_definitive_form = yes
+		set_can_be_named_after_dynasty = no
+		change_title_holder = {
+			holder = scope:kms_man
+			change = scope:kms_change
+		}
+	}
+	resolve_title_and_vassal_change = scope:kms_change
+	scope:kms_faith = {
+		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+		set_religious_head_title = scope:kms_head_title
+		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+		# A High Priest who headed it is under him from now on.
+		if = {
+			limit = { has_variable = kehillah_kohen_gadol_is_head }
+			kehillah_kohen_gadol_yield_effect = yes
+		}
+		set_variable = { name = kehillah_ms_head_title value = scope:kms_head_title }
+		save_scope_as = kms_faith
+	}
+	add_to_global_variable_list = { name = kehillah_ms_headed_faiths target = scope:kms_faith }
+	debug_log = "KEHILLAH_MESSIAH: he heads the faith"
+	debug_log_scopes = yes
+}
+# Once a year: the title stands without a holder of that faith. It ends, and the faith
+# is as it was: another head's title, the Nasi, or nobody.
+kehillah_ms_head_check_effect = {
+	if = {
+		limit = { has_global_variable_list = kehillah_ms_headed_faiths }
+		clear_saved_scope = kms_lapsing
+		random_in_global_list = {
+			variable = kehillah_ms_headed_faiths
+			limit = {
+				has_variable = kehillah_ms_head_title
+				OR = {
+					NOT = { exists = var:kehillah_ms_head_title.holder }
+					NOT = { var:kehillah_ms_head_title.holder.faith = this }
+				}
+			}
+			save_scope_as = kms_lapsing
+		}
+		if = {
+			limit = { exists = scope:kms_lapsing }
+			scope:kms_lapsing = {
+				var:kehillah_ms_head_title ?= { save_scope_as = kms_head_title }
+				remove_variable = kehillah_ms_head_title
+				if = {
+					limit = {
+						exists = religious_head_title
+						religious_head_title ?= scope:kms_head_title
+					}
+					remove_religious_head_title = yes
+					# The one call that gives a faith back what it was.
+					set_variable = { name = kehillah_kohen_gadol_is_head value = yes }
+					kehillah_kohen_gadol_yield_effect = yes
+				}
+			}
+			# Never the only title a player has.
+			scope:kms_head_title.holder ?= {
+				if = {
+					limit = {
+						OR = {
+							is_ai = yes
+							is_landed = yes
+							any_held_title = { count >= 2 }
+						}
+					}
+					destroy_title = scope:kms_head_title
+				}
+			}
+			remove_list_global_variable = { name = kehillah_ms_headed_faiths target = scope:kms_lapsing }
+			debug_log = "KEHILLAH_MESSIAH: his headship has lapsed"
+		}
+	}
+}

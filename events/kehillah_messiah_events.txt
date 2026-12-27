@@ -19,6 +19,9 @@
 #   .0070  he has failed and is a player: how it ends; .0071 hidden.
 #   .0080  every community that answered: what became of him.
 #   .0090  hidden, root = the man: he holds Jerusalem.
+#   .0100  before Jerusalem, the man; .0101 the player who stood by him; .0103 hidden.
+#   .0105  hidden, root = who leads the war: the city has been held.
+#   .0110  who leads the faith from now on; .0111 hidden: it is done.
 # =====================================================================
 namespace = kehillah_messiah
 
@@ -1594,4 +1597,228 @@ kehillah_messiah.0035 = {
 		scope:kms_banner ?= { is_alive = yes }
 	}
 	immediate = { kehillah_ms_banned_effect = yes }
+}
+
+# --- The war for Jerusalem ------------------------------------------------
+kehillah_messiah.0100 = {
+	type = character_event
+	title = kehillah_messiah.0100.t
+	desc = kehillah_messiah.0100.desc
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { trigger = { exists = scope:kms_defender } character = scope:kms_defender animation = throne_room_ruler }
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = { title:c_jerusalem.holder.top_liege ?= { save_scope_as = kms_defender } }
+	option = {
+		name = kehillah_messiah.0100.a
+		custom_tooltip = kehillah_messiah.0100.a.tt
+		save_scope_value_as = { name = kms_says value = flag:i_lead }
+		hidden_effect = { trigger_event = kehillah_messiah.0103 }
+	}
+	option = {
+		name = kehillah_messiah.0100.b
+		custom_tooltip = kehillah_messiah.0100.b.tt
+		save_scope_value_as = { name = kms_says value = flag:settle }
+		hidden_effect = { trigger_event = kehillah_messiah.0103 }
+	}
+}
+
+kehillah_messiah.0101 = {
+	type = character_event
+	title = kehillah_messiah.0101.t
+	desc = kehillah_messiah.0101.desc
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { character = scope:kms_man animation = personality_bold }
+	lower_right_portrait = { trigger = { exists = scope:kms_defender } character = scope:kms_defender }
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = { title:c_jerusalem.holder.top_liege ?= { save_scope_as = kms_defender } }
+	option = {
+		name = kehillah_messiah.0101.a
+		trigger = {
+			is_imprisoned = no
+			is_at_war = no
+			NOT = { this = title:c_jerusalem.holder.top_liege }
+		}
+		custom_tooltip = kehillah_messiah.0101.a.tt
+		save_scope_value_as = { name = kms_says value = flag:i_lead }
+		hidden_effect = { trigger_event = kehillah_messiah.0103 }
+	}
+	option = {
+		name = kehillah_messiah.0101.b
+		custom_tooltip = kehillah_messiah.0101.b.tt
+		save_scope_value_as = { name = kms_says value = flag:he_leads }
+		hidden_effect = { trigger_event = kehillah_messiah.0103 }
+	}
+	option = {
+		name = kehillah_messiah.0101.c
+		custom_tooltip = kehillah_messiah.0101.c.tt
+		save_scope_value_as = { name = kms_says value = flag:settle }
+		hidden_effect = { trigger_event = kehillah_messiah.0103 }
+	}
+}
+kehillah_messiah.0103 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = {
+		if = {
+			limit = {
+				scope:kms_says = flag:i_lead
+				scope:kms_man = { kehillah_ms_can_march_trigger = yes }
+			}
+			kehillah_ms_marches_effect = yes
+		}
+		else_if = {
+			limit = {
+				scope:kms_says = flag:he_leads
+				scope:kms_man = { kehillah_ms_can_march_trigger = yes }
+			}
+			scope:kms_man = { kehillah_ms_man_marches_effect = yes }
+		}
+		else = { scope:kms_man = { kehillah_ms_settles_effect = yes } }
+	}
+}
+# Hidden, root = who leads the war: he has held the city for two months.
+kehillah_messiah.0105 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		has_variable = kehillah_ms_march
+		title:b_jerusalem.title_province.barony_controller ?= this
+	}
+	immediate = {
+		random_character_war = {
+			limit = {
+				using_cb = kehillah_ms_march_cb
+				is_attacker = root
+			}
+			save_scope_as = kms_war
+		}
+		scope:kms_war ?= { end_war = attacker }
+	}
+}
+
+# --- The Messiah: the one place where it is decided who leads the faith ----
+kehillah_messiah.0110 = {
+	type = character_event
+	title = kehillah_messiah.0110.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { this = scope:kms_man } desc = kehillah_messiah.0110.desc_me }
+			desc = kehillah_messiah.0110.desc
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kms_h1 exists = scope:kms_h2 } desc = kehillah_messiah.0110.two_stood }
+			triggered_desc = { trigger = { exists = scope:kms_h1 } desc = kehillah_messiah.0110.one_stood }
+			desc = kehillah_messiah.0110.many_stood
+		}
+		desc = kehillah_messiah.0110.ask
+	}
+	theme = faith
+	override_background = { reference = kehillah_temple_court_background }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = {
+		trigger = { NOT = { this = scope:kms_man } }
+		character = scope:kms_man
+		animation = personality_bold
+	}
+	lower_left_portrait = { trigger = { exists = scope:kms_h1 NOT = { scope:kms_h1 = root } } character = scope:kms_h1 }
+	lower_right_portrait = { trigger = { exists = scope:kms_h2 NOT = { scope:kms_h2 = root } } character = scope:kms_h2 }
+	trigger = { scope:kms_man ?= { is_alive = yes is_jewish_character_trigger = yes } }
+	immediate = {
+		scope:kms_man.faith = { save_scope_as = kms_faith }
+		clear_saved_scope = kms_nasi
+		clear_saved_scope = kms_high_priest
+		if = {
+			limit = {
+				scope:kms_faith = faith:rabbinic_faith
+				exists = global_var:kehillah_sanhedrin_seat
+				exists = global_var:kehillah_sanhedrin_seat.holder
+			}
+			global_var:kehillah_sanhedrin_seat.holder = { save_scope_as = kms_nasi }
+		}
+		if = {
+			limit = {
+				scope:kms_faith = {
+					kehillah_kohen_gadol_sits_trigger = yes
+					kehillah_kohen_gadol_can_be_head_trigger = yes
+				}
+			}
+			scope:kms_faith.var:kehillah_kohen_gadol_title.holder = { save_scope_as = kms_high_priest }
+		}
+	}
+	option = {
+		name = {
+			text = kehillah_messiah.0110.king_me
+			trigger = { this = scope:kms_man }
+		}
+		name = {
+			text = kehillah_messiah.0110.king
+			trigger = { NOT = { this = scope:kms_man } }
+		}
+		custom_tooltip = kehillah_messiah.0110.king.tt
+		save_scope_value_as = { name = kms_says value = flag:king }
+		hidden_effect = { trigger_event = kehillah_messiah.0111 }
+		ai_chance = {
+			base = 50
+			modifier = { add = 40 has_trait = ambitious }
+			modifier = { add = 20 has_trait = arrogant }
+			modifier = { factor = 0.4 has_trait = humble }
+		}
+	}
+	option = {
+		name = kehillah_messiah.0110.nasi
+		trigger = { exists = scope:kms_nasi }
+		custom_tooltip = kehillah_messiah.0110.nasi.tt
+		save_scope_value_as = { name = kms_says value = flag:nasi }
+		hidden_effect = { trigger_event = kehillah_messiah.0111 }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 learning >= 15 }
+		}
+	}
+	option = {
+		name = kehillah_messiah.0110.priest
+		trigger = { exists = scope:kms_high_priest }
+		custom_tooltip = kehillah_messiah.0110.priest.tt
+		save_scope_value_as = { name = kms_says value = flag:priest }
+		hidden_effect = { trigger_event = kehillah_messiah.0111 }
+		ai_chance = {
+			base = 30
+			modifier = { add = 30 has_trait = humble }
+		}
+	}
+	option = {
+		name = kehillah_messiah.0110.as_it_is
+		custom_tooltip = kehillah_messiah.0110.as_it_is.tt
+		ai_chance = { base = 10 }
+	}
+}
+kehillah_messiah.0111 = {
+	type = character_event
+	hidden = yes
+	trigger = { scope:kms_man = { is_alive = yes is_ruler = yes } }
+	immediate = {
+		if = {
+			limit = { scope:kms_says = flag:king }
+			kehillah_ms_heads_faith_effect = yes
+		}
+		else_if = {
+			limit = {
+				scope:kms_says = flag:nasi
+				exists = global_var:kehillah_sanhedrin_seat
+			}
+			kehillah_sanhedrin_lead_effect = yes
+		}
+		else_if = {
+			limit = {
+				scope:kms_says = flag:priest
+				scope:kms_faith = { kehillah_kohen_gadol_can_be_head_trigger = yes }
+			}
+			scope:kms_faith = { kehillah_kohen_gadol_lead_effect = yes }
+		}
+	}
 }

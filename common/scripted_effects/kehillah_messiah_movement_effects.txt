@@ -78,6 +78,23 @@ kehillah_ms_tend_effect = {
 		kehillah_ms_end_effect = yes
 	}
 	else_if = {
+		# The war for Jerusalem is over without a word: its leader died, or Jerusalem fell
+		# to somebody else.
+		limit = {
+			has_variable = kms_marching
+			NOT = {
+				any_ruler = {
+					var:kehillah_ms_march ?= scope:kms_region
+					any_character_war = { using_cb = kehillah_ms_march_cb }
+				}
+			}
+			NOT = { title:c_jerusalem.holder ?= scope:kms_man }
+		}
+		clear_saved_scope = kms_defender
+		title:c_jerusalem.holder.top_liege ?= { save_scope_as = kms_defender }
+		kehillah_ms_beaten_effect = yes
+	}
+	else_if = {
 		limit = {
 			NOT = { has_variable = kms_waiting }
 			NOT = { has_variable = kms_marching }
@@ -787,6 +804,11 @@ kehillah_ms_end_effect = {
 		set_variable = { name = kms_rest value = yes years = kehillah_ms_rest_years }
 		kehillah_ms_wipe_effect = yes
 	}
+	# A war still fought for him has lost its cause (it is invalidated), as when he dies.
+	every_ruler = {
+		limit = { var:kehillah_ms_march ?= scope:kms_region }
+		remove_variable = kehillah_ms_march
+	}
 	# Pledges of the old kind (a rising's coalition, an older save).
 	every_ruler = {
 		limit = { var:kehillah_messianic_patron ?= scope:kms_man }
@@ -994,12 +1016,6 @@ kehillah_ms_gather_writers_effect = {
 	}
 }
 
-# He has passed every trial and stands in the Land.
-kehillah_ms_arrives_effect = {
-	save_scope_value_as = { name = kms_fate value = flag:arrived }
-	kehillah_ms_end_effect = yes
-}
-
 # --- Used by the events ---------------------------------------------------
 # Scope: a region whose kms_might is filled: the likeliest man leaves the list.
 kehillah_ms_next_man_effect = {
@@ -1117,14 +1133,6 @@ kehillah_ms_lesson_effect = {
 	}
 }
 
-# Scope: the man; scope:kms_region. Jerusalem is his.
-kehillah_ms_won_effect = {
-	save_scope_as = kms_man
-	save_scope_value_as = { name = kms_fate value = flag:won }
-	add_prestige = 750
-	add_piety = 500
-	kehillah_ms_end_effect = yes
-}
 
 # --- Holding others back ---------------------------------------------------
 # Scope: the writer; scope:kms_region. Up to three leaders, scope:kms_t1 to kms_t3,
