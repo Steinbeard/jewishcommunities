@@ -1,0 +1,143 @@
+﻿# =====================================================================
+# MESSIANIC ANTICIPATION (2026-12-27; docs/spec/2026-12-27-messianic-fervor-and-
+# movements.md, its "Revised" part). The movements themselves are in
+# kehillah_messiah_movement_effects.txt.
+#
+# WHAT IS KEPT WHERE. Each region of communities has one duchy that keeps its state
+# (kehillah_messiah_region_effects.txt):
+#   kehillah_antic_level        0 to 100; shown only as calm, stirring, high, feverish
+#   kehillah_antic_c_<cause>    ten years: what raised it, for the tooltip
+#   kehillah_antic_neighbours   a list: the regions that hear of it, at half strength
+#   kehillah_antic_plague_rest  one great plague counts once in five years
+# Global: kehillah_antic_regions, the list of them; kehillah_antic_tagged.
+#
+# TO ADD A CAUSE: call kehillah_antic_shock_effect on a character where it happens,
+# then a trigger kehillah_antic_cause_<cause>_trigger, a KehillahAnticCause_<cause>
+# and its text, and the tooltip KEHILLAH_ANTIC_TT.
+# =====================================================================
+
+# Scope: any. An older save has no regions yet.
+kehillah_antic_ready_effect = {
+	if = {
+		limit = { NOT = { has_global_variable = kehillah_antic_tagged } }
+		kehillah_antic_tag_regions_effect = yes
+	}
+}
+
+# Scope: a county. Saves its region as scope:$AS$, or nothing.
+kehillah_antic_save_county_region_effect = {
+	duchy ?= {
+		if = {
+			limit = { has_variable = kehillah_antic_region }
+			var:kehillah_antic_region = { save_scope_as = $AS$ }
+		}
+	}
+}
+# Scope: a character. The same reading as kehillah_antic_mine_trigger.
+kehillah_antic_save_region_effect = {
+	if = {
+		limit = { is_kehillah_leader_trigger = yes }
+		primary_title.title_capital_county ?= { kehillah_antic_save_county_region_effect = { AS = $AS$ } }
+	}
+	else_if = {
+		limit = { is_landed = yes }
+		capital_county ?= { kehillah_antic_save_county_region_effect = { AS = $AS$ } }
+	}
+	else = {
+		location.county ?= { kehillah_antic_save_county_region_effect = { AS = $AS$ } }
+	}
+}
+
+# Scope: a character where it happens. CAUSE, AMOUNT (a script value).
+kehillah_antic_shock_effect = {
+	hidden_effect = {
+		kehillah_antic_ready_effect = yes
+		clear_saved_scope = kehillah_antic_here
+		kehillah_antic_save_region_effect = { AS = kehillah_antic_here }
+		if = {
+			limit = { exists = scope:kehillah_antic_here }
+			scope:kehillah_antic_here = { kehillah_antic_stir_effect = { CAUSE = $CAUSE$ AMOUNT = $AMOUNT$ } }
+			clear_saved_scope = kehillah_antic_here
+		}
+	}
+}
+
+# Scope: a region. It rises here, and by half in the regions beside it.
+kehillah_antic_stir_effect = {
+	save_scope_value_as = {
+		name = kehillah_antic_half
+		value = {
+			value = $AMOUNT$
+			multiply = kehillah_antic_spread_share
+		}
+	}
+	every_in_list = {
+		variable = kehillah_antic_neighbours
+		kehillah_antic_raise_effect = { CAUSE = spread AMOUNT = scope:kehillah_antic_half }
+	}
+	kehillah_antic_raise_effect = { CAUSE = $CAUSE$ AMOUNT = $AMOUNT$ }
+}
+
+# Scope: a region. Here only.
+kehillah_antic_raise_effect = {
+	if = {
+		limit = { NOT = { has_variable = kehillah_antic_level } }
+		set_variable = { name = kehillah_antic_level value = 0 }
+	}
+	save_scope_as = kehillah_antic_where
+	save_scope_value_as = { name = kehillah_antic_before value = var:kehillah_antic_level }
+	set_variable = { name = kehillah_antic_c_$CAUSE$ value = yes years = 10 }
+	change_variable = { name = kehillah_antic_level add = $AMOUNT$ }
+	clamp_variable = { name = kehillah_antic_level min = 0 max = kehillah_antic_top }
+	debug_log = "KEHILLAH_MESSIAH: anticipation rises, $CAUSE$"
+	# A player hears of it when the word for it changes.
+	if = {
+		limit = {
+			OR = {
+				AND = { scope:kehillah_antic_before < kehillah_antic_from_stirring kehillah_antic_stirring_trigger = yes }
+				AND = { scope:kehillah_antic_before < kehillah_antic_from_high kehillah_antic_high_trigger = yes }
+				AND = { scope:kehillah_antic_before < kehillah_antic_from_feverish kehillah_antic_feverish_trigger = yes }
+			}
+		}
+		set_variable = { name = kehillah_antic_telling value = yes }
+		every_player = {
+			limit = {
+				is_jewish_character_trigger = yes
+				kehillah_antic_mine_trigger = { TEST = kehillah_antic_telling_trigger }
+			}
+			send_interface_message = {
+				type = msg_kehillah_news_faith
+				title = kehillah_antic_risen_t
+				desc = kehillah_antic_risen_d
+				left_icon = this
+			}
+		}
+		remove_variable = kehillah_antic_telling
+	}
+}
+
+# Scope: any, once a year.
+kehillah_antic_yearly_effect = {
+	kehillah_antic_ready_effect = yes
+	every_in_global_list = {
+		variable = kehillah_antic_regions
+		if = {
+			limit = { has_variable = kehillah_antic_level }
+			change_variable = { name = kehillah_antic_level subtract = kehillah_antic_yearly_fall }
+			clamp_variable = { name = kehillah_antic_level min = 0 max = kehillah_antic_top }
+		}
+	}
+}
+
+# Jerusalem has changed hands: every region hears of it, the Land most.
+kehillah_antic_jerusalem_effect = {
+	kehillah_antic_ready_effect = yes
+	every_in_global_list = {
+		variable = kehillah_antic_regions
+		if = {
+			limit = { this = title:d_palestine }
+			kehillah_antic_raise_effect = { CAUSE = jerusalem AMOUNT = kehillah_antic_jerusalem_near }
+		}
+		else = { kehillah_antic_raise_effect = { CAUSE = jerusalem AMOUNT = kehillah_antic_jerusalem } }
+	}
+}

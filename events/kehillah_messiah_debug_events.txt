@@ -1,0 +1,51 @@
+﻿# =====================================================================
+# MESSIANIC ANTICIPATION AND MOVEMENTS -- console probes. Hidden, never fired by the
+# game. Every line starts with KEHILLAH_MESSIAH, so
+#   findstr KEHILLAH_MESSIAH debug.log
+# shows them with the feature's own lines. The region is the player's own.
+#
+#   event kehillah_messiah_debug.1     the level of every region that is not at rest
+#   event kehillah_messiah_debug.2-.5  my region: calm, stirring, high, feverish
+#   event kehillah_messiah_debug.6     a mob's shock here, and half of it next door
+#   event kehillah_messiah_debug.7     a year passes for Anticipation
+# =====================================================================
+namespace = kehillah_messiah_debug
+
+scripted_effect kehillah_messiah_debug_region_effect = {
+	kehillah_antic_ready_effect = yes
+	clear_saved_scope = kms_region
+	kehillah_antic_save_region_effect = { AS = kms_region }
+	if = {
+		limit = { NOT = { exists = scope:kms_region } }
+		debug_log = "KEHILLAH_MESSIAH: PROBE no region of communities here"
+	}
+}
+scripted_effect kehillah_messiah_debug_level_effect = {
+	kehillah_messiah_debug_region_effect = yes
+	scope:kms_region ?= {
+		set_variable = { name = kehillah_antic_level value = $LEVEL$ }
+		debug_log = "KEHILLAH_MESSIAH: PROBE the level is set"
+		debug_log_scopes = yes
+	}
+}
+
+kehillah_messiah_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_antic_ready_effect = yes
+		every_in_global_list = {
+			variable = kehillah_antic_regions
+			limit = { has_variable = kehillah_antic_level var:kehillah_antic_level > 0 }
+			save_scope_value_as = { name = kms_probe_level value = var:kehillah_antic_level }
+			debug_log = "KEHILLAH_MESSIAH: PROBE a region"
+			debug_log_scopes = yes
+		}
+	}
+}
+kehillah_messiah_debug.2 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_level_effect = { LEVEL = 5 } } }
+kehillah_messiah_debug.3 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_level_effect = { LEVEL = 35 } } }
+kehillah_messiah_debug.4 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_level_effect = { LEVEL = 60 } } }
+kehillah_messiah_debug.5 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_level_effect = { LEVEL = 90 } } }
+kehillah_messiah_debug.6 = { type = character_event hidden = yes immediate = { kehillah_antic_shock_effect = { CAUSE = struck AMOUNT = kehillah_antic_struck } } }
+kehillah_messiah_debug.7 = { type = character_event hidden = yes immediate = { kehillah_antic_yearly_effect = yes } }

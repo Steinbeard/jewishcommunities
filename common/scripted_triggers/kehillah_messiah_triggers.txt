@@ -1,0 +1,87 @@
+﻿# =====================================================================
+# MESSIANIC ANTICIPATION AND MOVEMENTS (2026-12-27; what is kept where:
+# common/scripted_effects/kehillah_messiah_effects.txt).
+# "A region" below is always the region's own duchy (kehillah_antic_region).
+# =====================================================================
+
+# --- The level of a region --------------------------------------------
+kehillah_antic_stirring_trigger = { has_variable = kehillah_antic_level var:kehillah_antic_level >= kehillah_antic_from_stirring }
+kehillah_antic_high_trigger = { has_variable = kehillah_antic_level var:kehillah_antic_level >= kehillah_antic_from_high }
+kehillah_antic_feverish_trigger = { has_variable = kehillah_antic_level var:kehillah_antic_level >= kehillah_antic_from_feverish }
+kehillah_antic_telling_trigger = { has_variable = kehillah_antic_telling }
+kehillah_antic_no_plague_trigger = { NOT = { has_variable = kehillah_antic_plague_rest } }
+kehillah_antic_known_trigger = { has_variable = kehillah_antic_level }
+kehillah_antic_cause_crusade_trigger = { has_variable = kehillah_antic_c_crusade }
+kehillah_antic_cause_struck_trigger = { has_variable = kehillah_antic_c_struck }
+kehillah_antic_cause_burned_trigger = { has_variable = kehillah_antic_c_burned }
+kehillah_antic_cause_expelled_trigger = { has_variable = kehillah_antic_c_expelled }
+kehillah_antic_cause_decree_trigger = { has_variable = kehillah_antic_c_decree }
+kehillah_antic_cause_jerusalem_trigger = { has_variable = kehillah_antic_c_jerusalem }
+kehillah_antic_cause_plague_trigger = { has_variable = kehillah_antic_c_plague }
+kehillah_antic_cause_claimant_trigger = { has_variable = kehillah_antic_c_claimant }
+kehillah_antic_cause_spread_trigger = { has_variable = kehillah_antic_c_spread }
+kehillah_antic_no_cause_trigger = {
+	NOR = {
+		has_variable = kehillah_antic_c_crusade
+		has_variable = kehillah_antic_c_struck
+		has_variable = kehillah_antic_c_burned
+		has_variable = kehillah_antic_c_expelled
+		has_variable = kehillah_antic_c_decree
+		has_variable = kehillah_antic_c_jerusalem
+		has_variable = kehillah_antic_c_plague
+		has_variable = kehillah_antic_c_claimant
+		has_variable = kehillah_antic_c_spread
+	}
+}
+kehillah_antic_is_western_ashkenaz_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:western_ashkenaz }
+kehillah_antic_is_eastern_ashkenaz_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:eastern_ashkenaz }
+kehillah_antic_is_provence_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:provence }
+kehillah_antic_is_italki_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:italki }
+kehillah_antic_is_romaniote_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:romaniote }
+kehillah_antic_is_northern_sepharad_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:northern_sepharad }
+kehillah_antic_is_southern_sepharad_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:southern_sepharad }
+kehillah_antic_is_maghreb_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:maghreb }
+kehillah_antic_is_eretz_yisrael_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:eretz_yisrael }
+kehillah_antic_is_misraim_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:misraim }
+kehillah_antic_is_bavel_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:bavel }
+kehillah_antic_is_paras_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:paras }
+kehillah_antic_is_radhanite_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:radhanite }
+kehillah_antic_is_caucasus_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:caucasus }
+kehillah_antic_is_anglia_trigger = { has_variable = kehillah_antic_key var:kehillah_antic_key = flag:anglia }
+
+# Scope: a character. TEST, a trigger of one word (= yes), holds in his region: that
+# of his community, of his capital, or of where he is.
+kehillah_antic_mine_trigger = {
+	OR = {
+		AND = {
+			is_kehillah_leader_trigger = yes
+			exists = primary_title.title_capital_county
+			primary_title.title_capital_county = { kehillah_antic_county_trigger = { TEST = $TEST$ } }
+		}
+		AND = {
+			is_kehillah_leader_trigger = no
+			is_landed = yes
+			exists = capital_county
+			capital_county = { kehillah_antic_county_trigger = { TEST = $TEST$ } }
+		}
+		AND = {
+			is_kehillah_leader_trigger = no
+			is_landed = no
+			exists = location.county
+			location.county = { kehillah_antic_county_trigger = { TEST = $TEST$ } }
+		}
+	}
+}
+kehillah_antic_county_trigger = {
+	exists = duchy
+	duchy = {
+		has_variable = kehillah_antic_region
+		var:kehillah_antic_region = { $TEST$ = yes }
+	}
+}
+
+# The interface: is there anything to show beside Fervor? Scope: the player.
+kehillah_antic_shown_trigger = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_known_trigger } }
+
+# --- A movement on a region -------------------------------------------
+kehillah_ms_running_trigger = { has_variable = kms_man }
