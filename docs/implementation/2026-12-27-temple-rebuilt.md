@@ -12,13 +12,12 @@ Finishing the Temple in Jerusalem used to pass without a word. Now it starts a c
 
 | Event | What happens | What it changes |
 |---|---|---|
-| .0001 | It is finished. The builder names the most learned Kohen, the most pious, or himself | The man is sent for |
-| .0002 | The High Priest is seated | The office, through the existing restoring |
+| .0001 | It is finished. The builder names the most learned Kohen, the most pious, or himself | The man is sent for and seated, through the existing restoring. If the first service is long past, a message says so |
 | .0003 | Shall the offerings begin again? | Yes: Temple Service is permitted, sacrifice is possible, and 500 prestige, as the old decision gave. No leaves the question open |
 | .0004 | The first service: lead the procession, or stand in the crowd | Piety, or popular opinion in Jerusalem and the opinion of one's own faith |
 | .0005 | 40 to 70 days later, to the leader of every community and every landed Jewish ruler | Go, send a gift, or stay. Staying costs nothing |
 
-- **What is skipped.** With a High Priest of his faith already sitting: .0001 and .0002. With the service already restored: .0003. With no Kohen anywhere: everything up to the letter, which then says that there is no High Priest.
+- **What is skipped.** With a High Priest of his faith already sitting: .0001. With the service already restored: .0003. With no Kohen anywhere: everything up to the letter, which then says that there is no High Priest.
 - **Who is found.** The court, then the realm, then everywhere, until there are two: grown, free men of the builder's faith who rule nothing. Never a lord's heir, the builder's own included: the High Priest is on the church's government, which inherits no land, and a player could not go on as him. Piety is read from zeal and virtues, because courtiers gather none.
 - **Two sides on the offerings.** A rite that holds Messianic Hope, Temple Service or Sacred Homeland wants them. Any other that holds Sacred Liturgy or Scholarly Study wants prayer. Its leaders are pleased (+20) or disappointed (-15). Nobody else minds.
 - **Jerusalem** gains *Pilgrims at the Temple* when the letters go out. It ends when the Temple is gone or no Jew holds the county, and comes back if one does again.
