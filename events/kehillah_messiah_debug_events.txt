@@ -8,6 +8,22 @@
 #   event kehillah_messiah_debug.2-.5  my region: calm, stirring, high, feverish
 #   event kehillah_messiah_debug.6     a mob's shock here, and half of it next door
 #   event kehillah_messiah_debug.7     a year passes for Anticipation
+#   event kehillah_messiah_debug.8     a claimant arises here, chosen as in the game
+#   event kehillah_messiah_debug.9 <character id>   that man is the claimant (no id: I am)
+#   event kehillah_messiah_debug.10    where the movement stands: trial, help, answers
+#   event kehillah_messiah_debug.11    the call comes to me now
+#   event kehillah_messiah_debug.12-.14  my community: supports (all four gifts), waits,
+#                                      holds others back
+#   event kehillah_messiah_debug.15-.17  every other community that answered: the same
+#   event kehillah_messiah_debug.18    my lord hears that we support him
+#   event kehillah_messiah_debug.21-.23  trial 1, 2, 3 is next, and is announced now
+#   event kehillah_messiah_debug.24, .25  the trial that is next: passed, failed
+#   event kehillah_messiah_debug.26    a year of the movement: letters, waverers, a ban
+#   event kehillah_messiah_debug.31-.38  it ends: exposed, seized, fled, converted, died
+#                                      (only told so), renounced, beaten, he reached
+#                                      the Land
+#   event kehillah_messiah_debug.40    all movements since the start, by their ending
+# A long observer run: findstr "MESSIAH: BEGUN MESSIAH: ENDED" debug.log
 # =====================================================================
 namespace = kehillah_messiah_debug
 
@@ -49,3 +65,419 @@ kehillah_messiah_debug.4 = { type = character_event hidden = yes immediate = { k
 kehillah_messiah_debug.5 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_level_effect = { LEVEL = 90 } } }
 kehillah_messiah_debug.6 = { type = character_event hidden = yes immediate = { kehillah_antic_shock_effect = { CAUSE = struck AMOUNT = kehillah_antic_struck } } }
 kehillah_messiah_debug.7 = { type = character_event hidden = yes immediate = { kehillah_antic_yearly_effect = yes } }
+
+kehillah_messiah_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_region_effect = yes
+		scope:kms_region ?= {
+			kehillah_ms_forget_effect = { VAR = kms_rest }
+			if = {
+				limit = { NOT = { has_variable = kms_man } }
+				kehillah_ms_rise_effect = yes
+			}
+			else = { debug_log = "KEHILLAH_MESSIAH: PROBE a movement runs here already" }
+		}
+	}
+}
+kehillah_messiah_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_region_effect = yes
+		if = {
+			limit = {
+				is_male = yes
+				is_jewish_character_trigger = yes
+				scope:kms_region ?= { NOT = { has_variable = kms_man } }
+			}
+			kehillah_ms_begin_effect = yes
+		}
+		else = { debug_log = "KEHILLAH_MESSIAH: PROBE he cannot be one here" }
+	}
+}
+# The movement of the player's region, or the one his community answered.
+scripted_effect kehillah_messiah_debug_load_effect = {
+	kehillah_messiah_debug_region_effect = yes
+	if = {
+		limit = { kehillah_ms_answered_trigger = yes }
+		primary_title.var:kms_in = { save_scope_as = kms_region }
+	}
+	scope:kms_region ?= { kehillah_ms_load_effect = yes }
+	if = {
+		limit = { NOT = { exists = scope:kms_man } }
+		debug_log = "KEHILLAH_MESSIAH: PROBE no movement here"
+	}
+}
+kehillah_messiah_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_probe_supporters value = scope:kms_region.kehillah_ms_supporters_value }
+			save_scope_value_as = { name = kms_probe_held value = scope:kms_region.kehillah_ms_held_value }
+			save_scope_value_as = { name = kms_probe_push value = scope:kms_region.kehillah_ms_push_value }
+			save_scope_value_as = { name = kms_probe_antic value = scope:kms_region.kehillah_ms_antic_help_value }
+			save_scope_value_as = { name = kms_probe_help_1 value = scope:kms_region.kehillah_ms_help_1_value }
+			save_scope_value_as = { name = kms_probe_help_2 value = scope:kms_region.kehillah_ms_help_2_value }
+			save_scope_value_as = { name = kms_probe_help_3 value = scope:kms_region.kehillah_ms_help_3_value }
+			debug_log = "KEHILLAH_MESSIAH: PROBE the movement"
+			debug_log_scopes = yes
+		}
+	}
+}
+kehillah_messiah_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			primary_title = { kehillah_ms_clean_title_effect = yes }
+			kehillah_ms_known_effect = yes
+			trigger_event = kehillah_messiah.0010
+		}
+	}
+}
+scripted_effect kehillah_messiah_debug_supports_effect = {
+	kehillah_ms_answer_effect = { ANSWER = support }
+	kehillah_ms_count_gift_effect = { GIFT = gold }
+	kehillah_ms_count_gift_effect = { GIFT = men }
+	kehillah_ms_count_gift_effect = { GIFT = shelter }
+	kehillah_ms_count_gift_effect = { GIFT = voice }
+}
+kehillah_messiah_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			kehillah_messiah_debug_supports_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.13 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			kehillah_ms_answer_effect = { ANSWER = wait }
+		}
+	}
+}
+kehillah_messiah_debug.14 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			kehillah_ms_answer_effect = { ANSWER = hold }
+		}
+	}
+}
+kehillah_messiah_debug.15 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_as = kms_prober
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					has_variable = kms_in
+					var:kms_in = scope:kms_region
+					exists = holder
+					NOT = { holder = scope:kms_prober }
+				}
+				holder = { kehillah_messiah_debug_supports_effect = yes }
+			}
+		}
+	}
+}
+kehillah_messiah_debug.16 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_as = kms_prober
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					has_variable = kms_in
+					var:kms_in = scope:kms_region
+					exists = holder
+					NOT = { holder = scope:kms_prober }
+				}
+				holder = { kehillah_ms_answer_effect = { ANSWER = wait } }
+			}
+		}
+	}
+}
+kehillah_messiah_debug.17 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_as = kms_prober
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					has_variable = kms_in
+					var:kms_in = scope:kms_region
+					exists = holder
+					NOT = { holder = scope:kms_prober }
+				}
+				holder = { kehillah_ms_answer_effect = { ANSWER = hold } }
+			}
+		}
+	}
+}
+kehillah_messiah_debug.18 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			domicile.domicile_location.county.holder.top_liege ?= {
+				if = { limit = { has_variable = kms_lord_heard } remove_variable = kms_lord_heard }
+			}
+			save_scope_as = kms_leader
+			domicile.domicile_location.county.holder.top_liege ?= { trigger_event = kehillah_messiah.0040 }
+		}
+	}
+}
+kehillah_messiah_debug.21 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = {
+				kehillah_ms_forget_effect = { VAR = kms_hunter }
+				kehillah_ms_forget_effect = { VAR = kms_done_1 }
+				kehillah_ms_forget_effect = { VAR = kms_done_2 }
+				kehillah_ms_forget_effect = { VAR = kms_done_3 }
+			}
+			scope:kms_man = { kehillah_ms_trial_nears_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.22 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = {
+				kehillah_ms_forget_effect = { VAR = kms_hunter }
+				kehillah_ms_forget_effect = { VAR = kms_done_1 }
+				kehillah_ms_forget_effect = { VAR = kms_done_2 }
+				kehillah_ms_forget_effect = { VAR = kms_done_3 }
+				set_variable = { name = kms_done_1 value = yes }
+			}
+			scope:kms_man = { kehillah_ms_trial_nears_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.23 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = {
+				kehillah_ms_forget_effect = { VAR = kms_hunter }
+				kehillah_ms_forget_effect = { VAR = kms_done_1 }
+				kehillah_ms_forget_effect = { VAR = kms_done_2 }
+				kehillah_ms_forget_effect = { VAR = kms_done_3 }
+				set_variable = { name = kms_done_1 value = yes }
+				set_variable = { name = kms_done_2 value = yes }
+			}
+			scope:kms_man = { kehillah_ms_trial_nears_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.24 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = {
+				if = { limit = { NOT = { has_variable = kms_now } } set_variable = { name = kms_now value = 1 } }
+				save_scope_value_as = { name = kms_now value = var:kms_now }
+			}
+			save_scope_value_as = { name = kms_result value = flag:passed }
+			scope:kms_man = { kehillah_ms_passes_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.25 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = {
+				if = { limit = { NOT = { has_variable = kms_now } } set_variable = { name = kms_now value = 1 } }
+				save_scope_value_as = { name = kms_now value = var:kms_now }
+			}
+			save_scope_value_as = { name = kms_result value = flag:failed }
+			scope:kms_man = { kehillah_ms_fails_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.26 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = { kehillah_ms_year_of_letters_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.31 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:exposed }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.32 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:seized }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.33 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:fled }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.34 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:converted }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.35 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:died }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.36 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:renounced }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.37 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:beaten }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.38 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			save_scope_value_as = { name = kms_fate value = flag:arrived }
+			kehillah_ms_end_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.40 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_value_as = { name = kms_probe_begun value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_begun } save_scope_value_as = { name = kms_probe_begun value = global_var:kehillah_ms_count_begun } }
+		save_scope_value_as = { name = kms_probe_exposed value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_exposed } save_scope_value_as = { name = kms_probe_exposed value = global_var:kehillah_ms_count_exposed } }
+		save_scope_value_as = { name = kms_probe_seized value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_seized } save_scope_value_as = { name = kms_probe_seized value = global_var:kehillah_ms_count_seized } }
+		save_scope_value_as = { name = kms_probe_fled value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_fled } save_scope_value_as = { name = kms_probe_fled value = global_var:kehillah_ms_count_fled } }
+		save_scope_value_as = { name = kms_probe_converted value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_converted } save_scope_value_as = { name = kms_probe_converted value = global_var:kehillah_ms_count_converted } }
+		save_scope_value_as = { name = kms_probe_died value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_died } save_scope_value_as = { name = kms_probe_died value = global_var:kehillah_ms_count_died } }
+		save_scope_value_as = { name = kms_probe_renounced value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_renounced } save_scope_value_as = { name = kms_probe_renounced value = global_var:kehillah_ms_count_renounced } }
+		save_scope_value_as = { name = kms_probe_beaten value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_beaten } save_scope_value_as = { name = kms_probe_beaten value = global_var:kehillah_ms_count_beaten } }
+		save_scope_value_as = { name = kms_probe_arrived value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_arrived } save_scope_value_as = { name = kms_probe_arrived value = global_var:kehillah_ms_count_arrived } }
+		save_scope_value_as = { name = kms_probe_won value = 0 }
+		if = { limit = { has_global_variable = kehillah_ms_count_won } save_scope_value_as = { name = kms_probe_won value = global_var:kehillah_ms_count_won } }
+		debug_log = "KEHILLAH_MESSIAH: COUNT of all movements since the start"
+		debug_log_scopes = yes
+	}
+}

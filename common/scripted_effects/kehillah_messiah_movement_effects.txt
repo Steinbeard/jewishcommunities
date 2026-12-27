@@ -19,7 +19,7 @@
 # On the region afterwards: kms_rest (no movement), kms_receded (the hope recedes).
 # On a community's title:
 #   kms_in (the region), kms_answer (support, wait, hold), kms_gave_<gift>,
-#   kms_forbidden, kms_hid, kms_spared, kms_withdrew; after it: kms_aftermath
+#   kms_forbidden, kms_hid, kms_spared, kms_warned, kms_withdrew, kms_letter_sent; after it: kms_aftermath
 # On the man: kehillah_ms_region; with it the old mission's flag and modifier, so the
 #   war for Jerusalem, the sermons and the rising know him as they always did.
 # Saved scopes: kms_region, kms_man, kms_home, kms_known, kms_first.
@@ -30,6 +30,7 @@ kehillah_ms_yearly_effect = {
 	every_in_global_list = {
 		variable = kehillah_antic_regions
 		save_scope_as = kms_region
+		kehillah_ms_hope_effect = yes
 		if = {
 			limit = { has_variable = kms_man }
 			kehillah_ms_tend_effect = yes
@@ -52,6 +53,13 @@ kehillah_ms_yearly_effect = {
 # appointment may have been lost with a save.
 kehillah_ms_tend_effect = {
 	kehillah_ms_load_effect = yes
+	if = {
+		limit = {
+			scope:kms_man = { is_alive = yes }
+			NOT = { has_variable = kms_marching }
+		}
+		kehillah_ms_year_of_letters_effect = yes
+	}
 	if = {
 		limit = { scope:kms_man = { is_alive = no } }
 		save_scope_value_as = { name = kms_fate value = flag:died }
@@ -826,6 +834,8 @@ kehillah_ms_clean_title_effect = {
 	kehillah_ms_forget_effect = { VAR = kms_hid }
 	kehillah_ms_forget_effect = { VAR = kms_spared }
 	kehillah_ms_forget_effect = { VAR = kms_withdrew }
+	kehillah_ms_forget_effect = { VAR = kms_warned }
+	kehillah_ms_forget_effect = { VAR = kms_letter_sent }
 }
 
 # Scope: the man, alive. What becomes of him, by ordinary means. A player's fate is
@@ -1114,4 +1124,306 @@ kehillah_ms_won_effect = {
 	add_prestige = 750
 	add_piety = 500
 	kehillah_ms_end_effect = yes
+}
+
+# --- Holding others back ---------------------------------------------------
+# Scope: the writer; scope:kms_region. Up to three leaders, scope:kms_t1 to kms_t3,
+# those who follow before those who waver.
+kehillah_ms_letter_targets_effect = {
+	scope:kms_region = {
+		clear_variable_list = kms_targets
+		kehillah_ms_gather_targets_effect = { LIST = kms_support }
+		kehillah_ms_gather_targets_effect = { LIST = kms_wait }
+		kehillah_ms_next_target_effect = { AS = kms_t1 }
+		kehillah_ms_next_target_effect = { AS = kms_t2 }
+		kehillah_ms_next_target_effect = { AS = kms_t3 }
+		clear_variable_list = kms_targets
+	}
+}
+kehillah_ms_gather_targets_effect = {
+	every_in_list = {
+		variable = $LIST$
+		limit = {
+			kehillah_ms_may_be_warned_trigger = yes
+			NOT = { holder = scope:kms_writer_of_letters }
+		}
+		save_scope_as = kms_target_title
+		scope:kms_region = { add_to_variable_list = { name = kms_targets target = scope:kms_target_title } }
+	}
+}
+kehillah_ms_next_target_effect = {
+	clear_saved_scope = $AS$
+	clear_saved_scope = kms_target_title
+	if = {
+		limit = { any_in_list = { variable = kms_targets exists = holder } }
+		ordered_in_list = {
+			variable = kms_targets
+			order_by = kehillah_ms_letter_order_value
+			save_scope_as = kms_target_title
+		}
+		remove_list_variable = { name = kms_targets target = scope:kms_target_title }
+		scope:kms_target_title.holder = { save_scope_as = $AS$ }
+	}
+}
+# Scope: the writer. The followers hear that he works against the man; so do the
+# zealous of his own community.
+kehillah_ms_letter_resented_effect = {
+	save_scope_as = kms_resented
+	scope:kms_region = {
+		every_in_list = {
+			variable = kms_support
+			limit = {
+				exists = holder
+				NOT = { holder = scope:kms_resented }
+			}
+			holder = { add_opinion = { target = scope:kms_resented modifier = kehillah_ms_worked_against_opinion } }
+		}
+	}
+	kehillah_ms_zealots_resent_effect = { OPINION = kehillah_ms_worked_against_opinion }
+}
+# Scope: a leader who listens to such a letter. If his community followed the man, it
+# does no more, and is spared at the end; if it wavered, it will not join him.
+kehillah_ms_heeds_effect = {
+	if = {
+		limit = { kehillah_ms_answered_with_trigger = { ANSWER = support } }
+		kehillah_ms_answer_effect = { ANSWER = wait }
+		primary_title = {
+			set_variable = { name = kms_spared value = yes }
+			kehillah_ms_forget_effect = { VAR = kms_gave_shelter }
+			kehillah_ms_forget_effect = { VAR = kms_forbidden }
+		}
+		debug_log = "KEHILLAH_MESSIAH: a community is held back"
+	}
+	primary_title = { set_variable = { name = kms_warned value = yes } }
+}
+
+# Scope: a region, once a year while a movement runs. The computer's leaders who hold
+# back write; those who waver may join; a head may ban him.
+kehillah_ms_year_of_letters_effect = {
+	every_in_list = {
+		variable = kms_hold
+		limit = { exists = holder holder = { is_ai = yes } }
+		holder = {
+			random = {
+				chance = kehillah_ms_ai_letter_chance
+				kehillah_ms_ai_writes_effect = yes
+			}
+		}
+	}
+	every_in_list = {
+		variable = kms_wait
+		limit = {
+			exists = holder
+			NOR = {
+				has_variable = kms_warned
+				has_variable = kms_withdrew
+				has_variable = kms_spared
+			}
+			holder = {
+				is_ai = yes
+				kehillah_has_messianic_hope_trigger = yes
+				NOT = { has_trait = cynical }
+			}
+		}
+		save_scope_as = kms_joining_title
+		scope:kms_region = { add_to_variable_list = { name = kms_joining target = scope:kms_joining_title } }
+	}
+	# Not while the list is being read.
+	every_in_list = {
+		variable = kms_joining
+		holder = {
+			random = {
+				chance = kehillah_ms_ai_joins_chance_value
+				kehillah_ms_answer_effect = { ANSWER = support }
+				kehillah_ms_ai_gives_effect = yes
+				kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_ms_goods_sold }
+				kehillah_ms_lord_hears_effect = yes
+			}
+		}
+	}
+	clear_variable_list = kms_joining
+	kehillah_ms_ai_head_bans_effect = yes
+}
+kehillah_ms_ai_writes_effect = {
+	save_scope_as = kms_writer_of_letters
+	kehillah_ms_letter_targets_effect = yes
+	if = {
+		limit = { exists = scope:kms_t1 }
+		scope:kms_t1 = { save_scope_as = kms_to }
+		kehillah_ms_letter_resented_effect = yes
+		random = {
+			chance = kehillah_ms_ai_letter_heeded_chance
+			if = {
+				limit = { scope:kms_to = { is_ai = no } }
+				scope:kms_to = { trigger_event = { id = kehillah_messiah.0032 days = 5 } }
+			}
+			else = { scope:kms_to = { kehillah_ms_heeds_effect = yes } }
+		}
+	}
+}
+
+# --- The ban -----------------------------------------------------------------
+# Scope: a region. A head of the man's own rite or faith, of the computer, who does not
+# follow him, may ban him. A player head uses Pronounce a Cherem.
+kehillah_ms_ai_head_bans_effect = {
+	if = {
+		limit = {
+			scope:kms_man = {
+				is_alive = yes
+				NOT = { kehillah_cherem_in_full_trigger = yes }
+			}
+		}
+		clear_saved_scope = kms_banner
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					is_ai = yes
+					NOT = { this = scope:kms_man }
+					faith = scope:kms_man.faith
+					kehillah_cherem_authority_trigger = yes
+					OR = {
+						rite = scope:kms_man.rite
+						faith.religious_head ?= this
+						kehillah_is_sanhedrin_head_trigger = yes
+					}
+					NOT = { kehillah_ms_answered_with_trigger = { ANSWER = support } }
+				}
+			}
+			holder = { save_scope_as = kms_banner }
+		}
+		if = {
+			limit = { exists = scope:kms_banner }
+			random = {
+				chance = kehillah_ms_ai_ban_chance
+				save_scope_value_as = { name = kehillah_cherem_pronounced_by value = flag:head }
+				scope:kms_man = {
+					kehillah_cherem_pronounce_effect = yes
+					trigger_event = { id = kehillah_messiah.0035 days = 1 }
+				}
+				clear_saved_scope = kehillah_cherem_pronounced_by
+			}
+		}
+	}
+}
+# Scope: the man; scope:kms_banner. Where the head's word counts some leave him, and
+# those who stay, and all who hope, are angry with the head.
+kehillah_ms_banned_effect = {
+	var:kehillah_ms_region = { kehillah_ms_load_effect = yes }
+	debug_log = "KEHILLAH_MESSIAH: he is banned"
+	scope:kms_region = {
+		change_variable = { name = kms_push add = kehillah_ms_ban_push }
+		clear_variable_list = kms_leaving
+		every_in_list = {
+			variable = kms_support
+			limit = {
+				exists = holder
+				NOR = {
+					holder = scope:kms_man
+					holder = scope:kms_banner
+				}
+			}
+			save_scope_as = kms_leaving_title
+			holder = {
+				if = {
+					limit = {
+						is_ai = yes
+						OR = {
+							rite = scope:kms_banner.rite
+							faith.religious_head ?= scope:kms_banner
+						}
+						opinion = { target = scope:kms_banner value >= 0 }
+					}
+					random = {
+						chance = 50
+						scope:kms_region = { add_to_variable_list = { name = kms_leaving target = scope:kms_leaving_title } }
+					}
+				}
+				else = { add_opinion = { target = scope:kms_banner modifier = kehillah_ms_banned_him_opinion } }
+				if = {
+					limit = { is_ai = no }
+					send_interface_message = {
+						type = msg_kehillah_news_faith
+						title = kehillah_ms_banned_t
+						desc = kehillah_ms_banned_d
+						left_icon = scope:kms_banner
+						right_icon = scope:kms_man
+					}
+				}
+			}
+		}
+		every_in_list = {
+			variable = kms_leaving
+			holder = { kehillah_ms_heeds_effect = yes }
+		}
+		clear_variable_list = kms_leaving
+	}
+}
+
+# --- Messianic Hope ------------------------------------------------------------
+# Scope: a region, once a year. While Anticipation is high the hope is taken up by
+# leaders, and put before the rites; after a movement has failed it is given up. Only
+# the computer's leaders: a player's tenets are the player's own choice.
+kehillah_ms_hope_effect = {
+	save_scope_as = kms_region
+	if = {
+		limit = { has_variable = kms_receded }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+				holder = {
+					is_ai = yes
+					has_personal_tenet = tenet_kehillah_messianic_hope
+					NOT = { has_character_modifier = kehillah_ms_steadfast_modifier }
+				}
+			}
+			holder = {
+				random = {
+					chance = kehillah_ms_hope_recedes_chance
+					remove_personal_tenet = tenet_kehillah_messianic_hope
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { kehillah_antic_high_trigger = yes }
+		clear_saved_scope = kms_hoping
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_ms_title_in_region_trigger = { REGION = scope:kms_region }
+				holder = { is_jewish_character_trigger = yes }
+			}
+			holder = {
+				if = {
+					limit = {
+						is_ai = yes
+						is_adult = yes
+						NOT = { has_trait = cynical }
+						NOT = { kehillah_has_messianic_hope_trigger = yes }
+					}
+					random = {
+						chance = kehillah_ms_hope_spreads_chance_value
+						add_known_tenet = tenet_kehillah_messianic_hope
+						force_set_personal_tenet = tenet_kehillah_messianic_hope
+						save_scope_as = kms_hoping
+						debug_log = "KEHILLAH_MESSIAH: a leader takes up Messianic Hope"
+					}
+				}
+			}
+		}
+		# Where a leader has just taken it up, his rite is asked whether to hold it.
+		if = {
+			limit = { exists = scope:kms_hoping }
+			random = {
+				chance = kehillah_ms_hope_rite_chance
+				scope:kms_hoping.rite ?= {
+					tenet:tenet_kehillah_messianic_hope = { save_scope_as = kehillah_mt_subject }
+					kehillah_matter_bring_tenet_effect = yes
+				}
+			}
+		}
+	}
 }

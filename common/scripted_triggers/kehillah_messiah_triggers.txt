@@ -213,3 +213,24 @@ kehillah_ms_man_is_here_trigger = {
 	exists = scope:kms_man.location.county.holder.top_liege
 	scope:kms_man.location.county.holder.top_liege = this
 }
+
+# Scope: a region with a movement; root is the leader who would write: is there still
+# a community to warn?
+kehillah_ms_someone_to_warn_trigger = {
+	has_variable = kms_man
+	OR = {
+		any_in_list = { variable = kms_support NOT = { holder = root } kehillah_ms_may_be_warned_trigger = yes }
+		any_in_list = { variable = kms_wait NOT = { holder = root } kehillah_ms_may_be_warned_trigger = yes }
+	}
+}
+# Scope: a community's title. Nobody who has been warned is written to again, and not
+# the man himself.
+kehillah_ms_may_be_warned_trigger = {
+	exists = holder
+	NOT = { has_variable = kms_warned }
+	NOT = { has_variable = kms_withdrew }
+	holder = {
+		is_alive = yes
+		NOT = { has_variable = kehillah_ms_region }
+	}
+}

@@ -10,6 +10,9 @@
 #          .0012 hidden: the computer's answer; .0013, .0014 hidden: mine is kept.
 #   .0015  hidden: I joined his rising, so my community supports him.
 #   .0020  hidden, root = the man: a trial nears; .0021 it is here; .0025 its result.
+#   .0030  I write to a community that follows him or wavers; .0031 hidden: it is read;
+#          .0032 such a letter comes to me; .0033 hidden: I heed it.
+#   .0035  hidden, root = the man: he is banned.
 #   .0040  a lord hears of him; .0041 hidden: his answer.
 #   .0050  a player who supports him, before a trial; .0051 hidden: what I did.
 #   .0061, .0062, .0063  the three trials, root = the man.
@@ -1338,4 +1341,257 @@ kehillah_messiah.0090 = {
 		title:c_jerusalem.holder ?= this
 	}
 	immediate = { kehillah_ms_won_effect = yes }
+}
+
+# --- Holding others back -------------------------------------------------
+# A leader who has not followed the man writes to one that has, or wavers.
+kehillah_messiah.0030 = {
+	type = character_event
+	title = kehillah_messiah.0030.t
+	desc = {
+		desc = kehillah_messiah.0030.desc
+		desc = kehillah_messiah.0030.one
+		triggered_desc = { trigger = { exists = scope:kms_t2 } desc = kehillah_messiah.0030.two }
+		triggered_desc = { trigger = { exists = scope:kms_t3 } desc = kehillah_messiah.0030.three }
+	}
+	theme = learning
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kms_t1 }
+	lower_left_portrait = { trigger = { exists = scope:kms_t2 } character = scope:kms_t2 }
+	lower_right_portrait = { trigger = { exists = scope:kms_t3 } character = scope:kms_t3 }
+	trigger = {
+		kehillah_ms_answered_trigger = yes
+		NOT = { kehillah_ms_answered_with_trigger = { ANSWER = support } }
+		primary_title.var:kms_in = { kehillah_ms_someone_to_warn_trigger = yes }
+	}
+	immediate = {
+		primary_title.var:kms_in = { kehillah_ms_load_effect = yes }
+		save_scope_as = kms_writer_of_letters
+		kehillah_ms_letter_targets_effect = yes
+	}
+	option = {
+		name = kehillah_messiah.0030.write_1
+		trigger = { exists = scope:kms_t1 }
+		custom_tooltip = kehillah_messiah.0030.cost
+		duel = {
+			skill = learning
+			target = scope:kms_t1
+			50 = {
+				desc = kehillah_messiah.0030.heeded
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = 15 desc = kehillah_messiah.0030.likes_1 scope:kms_t1 = { opinion = { target = root value >= 20 } } }
+				modifier = { add = -15 desc = kehillah_messiah.0030.dislikes_1 scope:kms_t1 = { opinion = { target = root value <= -10 } } }
+				modifier = { add = -15 desc = kehillah_messiah.0030.hopes_1 scope:kms_t1 = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = -10 desc = kehillah_messiah.0030.follows_1 scope:kms_t1 = { kehillah_ms_answered_with_trigger = { ANSWER = support } } }
+				modifier = { add = -10 desc = kehillah_messiah.0030.accepted scope:kms_region = { has_variable = kms_done_1 } }
+				min = 5
+				custom_tooltip = kehillah_messiah.0030.heeded
+				scope:kms_t1 = { save_scope_as = kms_to }
+				save_scope_value_as = { name = kms_heeded value = yes }
+				trigger_event = kehillah_messiah.0031
+			}
+			50 = {
+				desc = kehillah_messiah.0030.unheeded
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = -15 desc = kehillah_messiah.0030.likes_1 scope:kms_t1 = { opinion = { target = root value >= 20 } } }
+				modifier = { add = 15 desc = kehillah_messiah.0030.dislikes_1 scope:kms_t1 = { opinion = { target = root value <= -10 } } }
+				modifier = { add = 15 desc = kehillah_messiah.0030.hopes_1 scope:kms_t1 = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = 10 desc = kehillah_messiah.0030.follows_1 scope:kms_t1 = { kehillah_ms_answered_with_trigger = { ANSWER = support } } }
+				modifier = { add = 10 desc = kehillah_messiah.0030.accepted scope:kms_region = { has_variable = kms_done_1 } }
+				min = 5
+				custom_tooltip = kehillah_messiah.0030.unheeded
+				scope:kms_t1 = { save_scope_as = kms_to }
+				save_scope_value_as = { name = kms_heeded value = no }
+				trigger_event = kehillah_messiah.0031
+			}
+		}
+	}
+	option = {
+		name = kehillah_messiah.0030.write_2
+		trigger = { exists = scope:kms_t2 }
+		custom_tooltip = kehillah_messiah.0030.cost
+		duel = {
+			skill = learning
+			target = scope:kms_t2
+			50 = {
+				desc = kehillah_messiah.0030.heeded
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = 15 desc = kehillah_messiah.0030.likes_2 scope:kms_t2 = { opinion = { target = root value >= 20 } } }
+				modifier = { add = -15 desc = kehillah_messiah.0030.dislikes_2 scope:kms_t2 = { opinion = { target = root value <= -10 } } }
+				modifier = { add = -15 desc = kehillah_messiah.0030.hopes_2 scope:kms_t2 = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = -10 desc = kehillah_messiah.0030.follows_2 scope:kms_t2 = { kehillah_ms_answered_with_trigger = { ANSWER = support } } }
+				modifier = { add = -10 desc = kehillah_messiah.0030.accepted scope:kms_region = { has_variable = kms_done_1 } }
+				min = 5
+				custom_tooltip = kehillah_messiah.0030.heeded
+				scope:kms_t2 = { save_scope_as = kms_to }
+				save_scope_value_as = { name = kms_heeded value = yes }
+				trigger_event = kehillah_messiah.0031
+			}
+			50 = {
+				desc = kehillah_messiah.0030.unheeded
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = -15 desc = kehillah_messiah.0030.likes_2 scope:kms_t2 = { opinion = { target = root value >= 20 } } }
+				modifier = { add = 15 desc = kehillah_messiah.0030.dislikes_2 scope:kms_t2 = { opinion = { target = root value <= -10 } } }
+				modifier = { add = 15 desc = kehillah_messiah.0030.hopes_2 scope:kms_t2 = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = 10 desc = kehillah_messiah.0030.follows_2 scope:kms_t2 = { kehillah_ms_answered_with_trigger = { ANSWER = support } } }
+				modifier = { add = 10 desc = kehillah_messiah.0030.accepted scope:kms_region = { has_variable = kms_done_1 } }
+				min = 5
+				custom_tooltip = kehillah_messiah.0030.unheeded
+				scope:kms_t2 = { save_scope_as = kms_to }
+				save_scope_value_as = { name = kms_heeded value = no }
+				trigger_event = kehillah_messiah.0031
+			}
+		}
+	}
+	option = {
+		name = kehillah_messiah.0030.write_3
+		trigger = { exists = scope:kms_t3 }
+		custom_tooltip = kehillah_messiah.0030.cost
+		duel = {
+			skill = learning
+			target = scope:kms_t3
+			50 = {
+				desc = kehillah_messiah.0030.heeded
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = 15 desc = kehillah_messiah.0030.likes_3 scope:kms_t3 = { opinion = { target = root value >= 20 } } }
+				modifier = { add = -15 desc = kehillah_messiah.0030.dislikes_3 scope:kms_t3 = { opinion = { target = root value <= -10 } } }
+				modifier = { add = -15 desc = kehillah_messiah.0030.hopes_3 scope:kms_t3 = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = -10 desc = kehillah_messiah.0030.follows_3 scope:kms_t3 = { kehillah_ms_answered_with_trigger = { ANSWER = support } } }
+				modifier = { add = -10 desc = kehillah_messiah.0030.accepted scope:kms_region = { has_variable = kms_done_1 } }
+				min = 5
+				custom_tooltip = kehillah_messiah.0030.heeded
+				scope:kms_t3 = { save_scope_as = kms_to }
+				save_scope_value_as = { name = kms_heeded value = yes }
+				trigger_event = kehillah_messiah.0031
+			}
+			50 = {
+				desc = kehillah_messiah.0030.unheeded
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = -15 desc = kehillah_messiah.0030.likes_3 scope:kms_t3 = { opinion = { target = root value >= 20 } } }
+				modifier = { add = 15 desc = kehillah_messiah.0030.dislikes_3 scope:kms_t3 = { opinion = { target = root value <= -10 } } }
+				modifier = { add = 15 desc = kehillah_messiah.0030.hopes_3 scope:kms_t3 = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = 10 desc = kehillah_messiah.0030.follows_3 scope:kms_t3 = { kehillah_ms_answered_with_trigger = { ANSWER = support } } }
+				modifier = { add = 10 desc = kehillah_messiah.0030.accepted scope:kms_region = { has_variable = kms_done_1 } }
+				min = 5
+				custom_tooltip = kehillah_messiah.0030.unheeded
+				scope:kms_t3 = { save_scope_as = kms_to }
+				save_scope_value_as = { name = kms_heeded value = no }
+				trigger_event = kehillah_messiah.0031
+			}
+		}
+	}
+	option = { name = kehillah_messiah.0030.none }
+}
+# The letter is read: scope:kms_to, kms_heeded.
+kehillah_messiah.0031 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = {
+		save_scope_as = kms_writer_of_letters
+		primary_title = {
+			set_variable = { name = kms_letter_sent value = yes days = kehillah_ms_letter_wait_days }
+		}
+		kehillah_ms_answer_effect = { ANSWER = hold }
+		kehillah_ms_letter_resented_effect = yes
+		if = {
+			limit = {
+				scope:kms_heeded = yes
+				scope:kms_to = { is_ai = no }
+			}
+			scope:kms_to = { trigger_event = { id = kehillah_messiah.0032 days = 5 } }
+		}
+		else_if = {
+			limit = { scope:kms_heeded = yes }
+			scope:kms_to = { kehillah_ms_heeds_effect = yes }
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = kehillah_ms_letter_heeded_t
+				desc = kehillah_ms_letter_heeded_d
+				left_icon = scope:kms_to
+			}
+		}
+		else = {
+			send_interface_toast = {
+				type = event_toast_effect_bad
+				title = kehillah_ms_letter_unheeded_t
+				desc = kehillah_ms_letter_unheeded_d
+				left_icon = scope:kms_to
+			}
+		}
+	}
+}
+# Such a letter comes to a player.
+kehillah_messiah.0032 = {
+	type = character_event
+	title = kehillah_messiah.0032.t
+	desc = {
+		desc = kehillah_messiah.0032.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_ms_answered_with_trigger = { ANSWER = support } }
+				desc = kehillah_messiah.0032.we_follow
+			}
+			desc = kehillah_messiah.0032.we_wait
+		}
+	}
+	theme = learning
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kms_writer_of_letters animation = personality_rational }
+	lower_right_portrait = { character = scope:kms_man }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		kehillah_ms_answered_trigger = yes
+		scope:kms_writer_of_letters = { is_alive = yes }
+	}
+	option = {
+		name = kehillah_messiah.0032.heed
+		custom_tooltip = kehillah_messiah.0032.heed.tt
+		hidden_effect = { trigger_event = kehillah_messiah.0033 }
+	}
+	option = {
+		name = kehillah_messiah.0032.refuse
+		custom_tooltip = kehillah_messiah.0032.refuse.tt
+	}
+}
+kehillah_messiah.0033 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = {
+		kehillah_ms_heeds_effect = yes
+		kehillah_ms_zealots_resent_effect = { OPINION = kehillah_ms_deserted_opinion }
+	}
+}
+
+# Hidden, root = the claimant: the head of his faith or of a rite has banned him
+# (kehillah_cherem_pronounce_effect); scope:kms_banner.
+kehillah_messiah.0035 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_ms_claimant_trigger = yes
+		scope:kms_banner ?= { is_alive = yes }
+	}
+	immediate = { kehillah_ms_banned_effect = yes }
 }
