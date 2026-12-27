@@ -117,7 +117,8 @@ kehillah_dispute_voice_trigger = {
 
 # Scope: a computer character on either side who may take the dispute to the
 # lord: of a kind to do it, and not disliked there. That he is losing, and not
-# in the first round, is asked where he chooses (kehillah_dispute.0010, .0020).
+# in the first round, is asked at the end of a
+# round (kehillah_dispute_ai_grave_steps_effect).
 kehillah_dispute_ai_appeals_trigger = {
 	OR = {
 		has_trait = ambitious
@@ -146,5 +147,65 @@ kehillah_dispute_running_trigger = {
 			var:kehillah_dispute_claimant = prev
 			var:kehillah_dispute_head = prev
 		}
+	}
+}
+
+# Scope: either man. He may take it to the lord: there is one, he has not been
+# there yet, and no answer is awaited.
+kehillah_dispute_may_ask_trigger = {
+	exists = scope:kds_lord
+	scope:kds_lord = { is_alive = yes }
+	scope:kds_seat = { NOT = { has_variable = kehillah_dispute_asking } }
+	trigger_if = {
+		limit = { this = scope:kds_claimant }
+		scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_c } }
+	}
+	trigger_else = {
+		scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_h } }
+	}
+}
+
+# What each act needs (kehillah_dispute_offer_act_effect). Scope: the man
+# whose turn it is.
+kehillah_dispute_can_speech_trigger = { is_alive = yes }
+kehillah_dispute_can_visit_trigger = {
+	exists = scope:kds_officer
+	scope:kds_officer = { kehillah_dispute_voice_trigger = yes }
+}
+kehillah_dispute_can_poor_trigger = { gold >= minor_gold_value }
+kehillah_dispute_can_debtor_trigger = {
+	exists = scope:kds_debtor
+	scope:kds_debtor = { is_alive = yes }
+	has_usable_hook = scope:kds_debtor
+}
+# The head has done something, or been silent, for a round.
+kehillah_dispute_can_reply_trigger = {
+	scope:kds_seat = { has_variable = kehillah_dispute_act_h }
+}
+kehillah_dispute_can_answer_trigger = { is_alive = yes }
+kehillah_dispute_can_rally_trigger = {
+	any_councillor = { kehillah_dispute_voice_trigger = yes }
+}
+kehillah_dispute_can_gifts_trigger = { gold >= minor_gold_value }
+# A post if he can give one, else money. Not twice.
+kehillah_dispute_can_settle_trigger = {
+	scope:kds_seat = { NOT = { var:kehillah_dispute_act_h ?= flag:refused } }
+	OR = {
+		kehillah_dispute_has_post_trigger = yes
+		gold >= medium_gold_value
+	}
+}
+# Shtadlan or Gabbai, whichever the claimant is better at. Scope: the head.
+kehillah_dispute_has_post_trigger = {
+	save_temporary_scope_as = kds_giver
+	scope:kds_claimant = {
+		is_ruler = no
+		is_courtier_of = scope:kds_giver
+		NOT = { is_councillor_of = scope:kds_giver }
+		trigger_if = {
+			limit = { diplomacy >= stewardship }
+			can_be_chancellor_trigger = { COURT_OWNER = scope:kds_giver }
+		}
+		trigger_else = { can_be_steward_trigger = { COURT_OWNER = scope:kds_giver } }
 	}
 }

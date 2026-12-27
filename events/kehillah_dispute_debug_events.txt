@@ -11,7 +11,7 @@
 #   event kehillah_dispute_debug.2    open one. A player who leads gets a
 #                                     resident as claimant (given a full claim);
 #                                     a wandering player is the claimant himself
-#   event kehillah_dispute_debug.3    the next round now
+#   event kehillah_dispute_debug.3    the claimant's turn of this round again, now
 #   event kehillah_dispute_debug.4    the community decides now
 #   event kehillah_dispute_debug.5    the claimant to the lord now
 #   event kehillah_dispute_debug.6    the claimant gets the seat, by the community
@@ -20,6 +20,8 @@
 #   event kehillah_dispute_debug.9    the head keeps it, by the lord, unwanted
 #   event kehillah_dispute_debug.10   the head offers money to withdraw
 #   event kehillah_dispute_debug.11   it lapses, and the seat's rest is lifted
+#   event kehillah_dispute_debug.12   the head to the lord now
+#   event kehillah_dispute_debug.13   on to the next round, and its turn now
 # After .3 to .5 an older dated step may still be on its way: use them in a
 # game that is thrown away.
 # =====================================================================
@@ -239,5 +241,38 @@ kehillah_dispute_debug.11 = {
 			kehillah_dispute_lapse_effect = yes
 			scope:kds_seat = { remove_variable = kehillah_dispute_rest }
 		}
+	}
+}
+
+kehillah_dispute_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = { exists = scope:kds_lord exists = scope:kds_head }
+			scope:kds_head = { kehillah_dispute_appeal_effect = { SIDE = h } }
+		}
+		else = { debug_log = "KEHILLAH_DISPUTE: PROBE no lord to go to" }
+	}
+}
+
+kehillah_dispute_debug.13 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_dispute_debug_seat_effect = yes
+		if = {
+			limit = {
+				exists = scope:kds_head
+				scope:kds_seat = {
+					has_variable = kehillah_dispute_round
+					var:kehillah_dispute_round < 3
+				}
+			}
+			scope:kds_seat = { change_variable = { name = kehillah_dispute_round add = 1 } }
+			scope:kds_head = { trigger_event = kehillah_dispute.0001 }
+		}
+		else = { debug_log = "KEHILLAH_DISPUTE: PROBE no later round" }
 	}
 }
