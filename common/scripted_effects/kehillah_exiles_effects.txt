@@ -22,10 +22,17 @@ kehillah_found_community_here_effect = {
 			primary_title ?= {
 				change_variable = { name = kehillah_var_stability add = kehillah_exiles_resettle_stability }
 				clamp_variable = { name = kehillah_var_stability min = 0 max = 1000 }
-				kehillah_record_legacy_effect = { WORTH = 40 KIND = 111 }
 				set_variable = { name = kehillah_founded_by_exiles_from value = scope:kehillah_exiles_county }
 			}
 			remove_variable = kehillah_exiles_from
+			# Not while the decision's window only previews the founding.
+			if = {
+				limit = {
+					exists = scope:kehillah_new_community_title
+					has_variable_list = kehillah_exiles_books
+				}
+				kehillah_exiles_unpack_books_effect = yes
+			}
 			kehillah_notify_region_players_effect = {
 				TYPE = msg_kehillah_news_move
 				TITLE = kehillah_news_exiles_settled_t
@@ -139,4 +146,141 @@ kehillah_exiles_seek_home_effect = {
 			debug_log = "kehillah_exiles_seek_home_effect: no welcoming county within reach this year"
 		}
 	}
+}
+
+# ---------------------------------------------------------------------
+# THE BOOKS ON THE CARTS (2026-12-27). A community that leaves takes its
+# library with it. Kept on the leader until he founds again, as the chest
+# is: kehillah_exiles_books, and of those _worn and _fragile. The Tanakh is
+# not counted: every new library has one.
+# ---------------------------------------------------------------------
+
+# Scope: the leader, while he still holds the community. Most books come
+# through; the road spoils some and loses a few.
+kehillah_exiles_pack_books_effect = {
+	save_scope_as = kehillah_exiles_packer
+	clear_variable_list = kehillah_exiles_books
+	clear_variable_list = kehillah_exiles_books_worn
+	clear_variable_list = kehillah_exiles_books_fragile
+	set_variable = { name = kehillah_exiles_books_lost value = 0 }
+	set_variable = { name = kehillah_exiles_books_hurt value = 0 }
+	primary_title = {
+		save_scope_as = kehillah_exiles_old_library
+		every_in_list = {
+			variable = kehillah_library_works
+			limit = {
+				# A book written in play is a title, not a flag.
+				trigger_if = {
+					limit = { NOT = { kehillah_is_book_trigger = { BOOK = this } } }
+					NOR = {
+						this = flag:work_tanakh_torah
+						this = flag:work_tanakh_neviim
+						this = flag:work_tanakh_ketuvim
+					}
+				}
+			}
+			save_scope_as = kehillah_exiles_book
+			random_list = {
+				75 = { scope:kehillah_exiles_packer = { kehillah_exiles_pack_one_effect = { WORSE = no } } }
+				15 = { scope:kehillah_exiles_packer = { kehillah_exiles_pack_one_effect = { WORSE = yes } } }
+				10 = { scope:kehillah_exiles_packer = { change_variable = { name = kehillah_exiles_books_lost add = 1 } } }
+			}
+		}
+	}
+	debug_log = "kehillah_exiles_pack_books_effect: the library is on the carts"
+}
+
+# Scope: the leader; scope:kehillah_exiles_book, scope:kehillah_exiles_old_library.
+# WORSE = yes: one step worse than it was, but never lost for it.
+kehillah_exiles_pack_one_effect = {
+	save_scope_value_as = { name = kehillah_exiles_worse value = $WORSE$ }
+	add_to_variable_list = { name = kehillah_exiles_books target = scope:kehillah_exiles_book }
+	if = {
+		limit = { scope:kehillah_exiles_worse = yes }
+		change_variable = { name = kehillah_exiles_books_hurt add = 1 }
+	}
+	if = {
+		limit = {
+			OR = {
+				scope:kehillah_exiles_old_library = { is_target_in_variable_list = { name = kehillah_library_fragile target = scope:kehillah_exiles_book } }
+				AND = {
+					scope:kehillah_exiles_worse = yes
+					scope:kehillah_exiles_old_library = { is_target_in_variable_list = { name = kehillah_library_worn target = scope:kehillah_exiles_book } }
+				}
+			}
+		}
+		add_to_variable_list = { name = kehillah_exiles_books_fragile target = scope:kehillah_exiles_book }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				scope:kehillah_exiles_worse = yes
+				scope:kehillah_exiles_old_library = { is_target_in_variable_list = { name = kehillah_library_worn target = scope:kehillah_exiles_book } }
+			}
+		}
+		add_to_variable_list = { name = kehillah_exiles_books_worn target = scope:kehillah_exiles_book }
+	}
+}
+
+# Scope: the leader, his new community founded and its shelf begun. A new
+# library's first yearly pass gives each book a span to match its condition.
+kehillah_exiles_unpack_books_effect = {
+	save_scope_as = kehillah_exiles_packer
+	primary_title = { save_scope_as = kehillah_exiles_new_library }
+	every_in_list = {
+		variable = kehillah_exiles_books
+		save_scope_as = kehillah_exiles_book
+		scope:kehillah_exiles_new_library = {
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_exiles_book } } }
+				add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_exiles_book }
+				if = {
+					limit = { scope:kehillah_exiles_packer = { is_target_in_variable_list = { name = kehillah_exiles_books_fragile target = scope:kehillah_exiles_book } } }
+					add_to_variable_list = { name = kehillah_library_fragile target = scope:kehillah_exiles_book }
+				}
+				else_if = {
+					limit = { scope:kehillah_exiles_packer = { is_target_in_variable_list = { name = kehillah_exiles_books_worn target = scope:kehillah_exiles_book } } }
+					add_to_variable_list = { name = kehillah_library_worn target = scope:kehillah_exiles_book }
+				}
+			}
+		}
+	}
+	scope:kehillah_exiles_new_library = {
+		kehillah_lib_refresh_cache_effect = yes
+		# The community's record: only now does it say they carried their books.
+		kehillah_record_legacy_effect = { WORTH = 40 KIND = 111 }
+	}
+	if = {
+		limit = { has_variable = kehillah_exiles_books_lost }
+		save_scope_value_as = { name = kehillah_exiles_lost_count value = var:kehillah_exiles_books_lost }
+		save_scope_value_as = { name = kehillah_exiles_hurt_count value = var:kehillah_exiles_books_hurt }
+	}
+	else = {
+		save_scope_value_as = { name = kehillah_exiles_lost_count value = 0 }
+		save_scope_value_as = { name = kehillah_exiles_hurt_count value = 0 }
+	}
+	send_interface_message = {
+		type = msg_kehillah_community_news
+		title = kehillah_exiles_books_msg_t
+		desc = kehillah_exiles_books_msg_d
+		left_icon = scope:kehillah_exiles_new_library
+		if = {
+			limit = { scope:kehillah_exiles_hurt_count > 0 }
+			custom_tooltip = kehillah_exiles_books_hurt_tt
+		}
+		if = {
+			limit = { scope:kehillah_exiles_lost_count > 0 }
+			custom_tooltip = kehillah_exiles_books_lost_tt
+		}
+	}
+	kehillah_exiles_forget_books_effect = yes
+}
+
+# Scope: the leader. Nothing left on the carts.
+kehillah_exiles_forget_books_effect = {
+	clear_variable_list = kehillah_exiles_books
+	clear_variable_list = kehillah_exiles_books_worn
+	clear_variable_list = kehillah_exiles_books_fragile
+	remove_variable = kehillah_exiles_books_lost
+	remove_variable = kehillah_exiles_books_hurt
 }
