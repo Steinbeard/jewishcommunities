@@ -86,13 +86,6 @@ kehillah_ct_pick_reckoner_effect = {
 		save_scope_as = kehillah_ct_man
 	}
 }
-kehillah_ct_pick_talker_effect = {
-	ordered_courtier = {
-		limit = { kehillah_ct_errand_trigger = yes }
-		order_by = diplomacy
-		save_scope_as = kehillah_ct_man
-	}
-}
 kehillah_ct_pick_scholar_effect = {
 	ordered_courtier = {
 		limit = { kehillah_ct_errand_trigger = yes }
@@ -100,44 +93,6 @@ kehillah_ct_pick_scholar_effect = {
 		save_scope_as = kehillah_ct_scholar
 	}
 }
-# The best and the second best for what the lord needs.
-kehillah_ct_pick_two_effect = {
-	if = {
-		limit = { scope:kehillah_ct = { var:kehillah_ct_why = flag:sick } }
-		ordered_courtier = {
-			limit = { kehillah_ct_errand_trigger = yes }
-			order_by = kehillah_ct_healer_value
-			save_scope_as = kehillah_ct_best
-		}
-		ordered_courtier = {
-			limit = { kehillah_ct_errand_trigger = yes NOT = { this = scope:kehillah_ct_best } }
-			order_by = kehillah_ct_healer_value
-			save_scope_as = kehillah_ct_second
-		}
-	}
-	else = {
-		ordered_courtier = {
-			limit = { kehillah_ct_errand_trigger = yes }
-			order_by = stewardship
-			save_scope_as = kehillah_ct_best
-		}
-		ordered_courtier = {
-			limit = { kehillah_ct_errand_trigger = yes NOT = { this = scope:kehillah_ct_best } }
-			order_by = stewardship
-			save_scope_as = kehillah_ct_second
-		}
-	}
-}
-kehillah_ct_pick_bidder_effect = {
-	primary_title = {
-		random_in_list = {
-			variable = kehillah_ct_neighbours
-			limit = { exists = holder holder = { is_alive = yes NOT = { this = scope:kehillah_ct_lord } } }
-			holder = { save_scope_as = kehillah_ct_bidder }
-		}
-	}
-}
-
 # --- The loan's books.
 kehillah_ct_saw_books_effect = {
 	custom_tooltip = kehillah_ct_saw_books_tt
@@ -150,15 +105,6 @@ kehillah_ct_quiet_effect = { custom_tooltip = kehillah_ct_quiet_tt }
 kehillah_ct_objector_angry_effect = {
 	scope:kehillah_ct_objector = { add_opinion = { target = root modifier = angry_opinion opinion = -15 } }
 }
-kehillah_ct_scholar_convinced_effect = {
-	scope:kehillah_ct_scholar = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
-	kehillah_ct_better_effect = yes
-}
-kehillah_ct_scholar_angry_effect = {
-	scope:kehillah_ct_scholar = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
-	kehillah_ct_better_effect = yes
-}
-
 # --- The translation that never left: a book for the community, and a copy with
 # the crossings-out for the lord.
 kehillah_ct_keep_copy_effect = {
@@ -197,18 +143,6 @@ kehillah_ct_keep_copy_effect = {
 }
 
 # --- The pupil.
-kehillah_ct_pupil_pleased_effect = {
-	scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 10 } }
-	kehillah_ct_better_effect = yes
-}
-kehillah_ct_pupil_won_effect = {
-	scope:kehillah_ct_person = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-	kehillah_ct_much_better_effect = yes
-}
-kehillah_ct_overheard_effect = {
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = disappointed_opinion opinion = -10 } }
-	kehillah_ct_worse_effect = yes
-}
 # What stays with the pupil: Hebrew, a little learning for a child, and, when it
 # is the ruler himself, a better idea of us.
 kehillah_ct_pupil_learned_effect = {
@@ -237,6 +171,7 @@ kehillah_ct_pupil_learned_effect = {
 # --- A person at his court. While away he does less for us
 # (kehillah_ct_away_modifier); what the community needs him for goes undone.
 kehillah_ct_send_effect = {
+	kehillah_job_answered_effect = yes
 	scope:$WHO$ = {
 		save_scope_as = kehillah_ct_sent
 		add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 }
@@ -257,72 +192,7 @@ kehillah_ct_return_effect = {
 		}
 	}
 }
-kehillah_ct_away_longer_effect = {
-	scope:kehillah_ct_sent = {
-		hidden_effect = { remove_character_modifier = kehillah_ct_away_modifier }
-		add_character_modifier = { modifier = kehillah_ct_away_modifier years = 1 }
-	}
-}
-# He moves to the lord's court for good, and speaks for us there.
-kehillah_ct_stays_there_effect = {
-	custom_tooltip = kehillah_ct_stays_there_tt
-	scope:kehillah_ct_sent = { add_opinion = { target = root modifier = pleased_opinion opinion = 20 } }
-	hidden_effect = { trigger_event = { id = kehillah_work.0143 days = 1 } }
-}
-# Scope: the leader, hidden event.
-kehillah_ct_moves_to_lord_effect = {
-	if = {
-		limit = {
-			scope:kehillah_ct_sent ?= { is_alive = yes is_courtier_of = root }
-			scope:kehillah_ct_lord ?= { is_alive = yes }
-		}
-		scope:kehillah_ct_sent = {
-			if = {
-				limit = { has_character_modifier = kehillah_ct_away_modifier }
-				remove_character_modifier = kehillah_ct_away_modifier
-			}
-		}
-		if = {
-			limit = { scope:kehillah_ct_sent = { is_councillor = yes } }
-			fire_councillor = scope:kehillah_ct_sent
-		}
-		scope:kehillah_ct_lord = {
-			add_courtier = scope:kehillah_ct_sent
-			kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_friend_at_court_outlook }
-		}
-	}
-}
-kehillah_ct_healed_effect = {
-	kehillah_ct_much_better_effect = yes
-	scope:kehillah_ct_person = {
-		add_character_modifier = { modifier = safe_disease_treatment_success_high_modifier years = 5 }
-		add_opinion = { target = scope:kehillah_ct_sent modifier = grateful_opinion opinion = 30 }
-	}
-}
-kehillah_ct_blamed_effect = {
-	kehillah_ct_much_worse_effect = yes
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
-}
-
 # --- Found out by the ruler we told on.
-kehillah_ct_found_out_effect = {
-	scope:kehillah_ct_person = { add_opinion = { target = root modifier = angry_opinion opinion = kehillah_ct_found_out_opinion } }
-	if = {
-		limit = { has_hook = scope:kehillah_ct_person }
-		remove_hook = { target = scope:kehillah_ct_person }
-	}
-	custom_tooltip = kehillah_ct_found_out_tt
-	hidden_effect = {
-		scope:kehillah_ct_person = { kehillah_shift_outlook_effect = { AMOUNT = kehillah_ct_caught_outlook } }
-	}
-	if = {
-		limit = {
-			scope:kehillah_ct = { has_variable = kehillah_ct_used_contact }
-			scope:kehillah_ct_contact ?= { is_alive = yes }
-		}
-		scope:kehillah_ct_contact = { add_opinion = { target = root modifier = angry_opinion opinion = -40 } }
-	}
-}
 # The same, as the offer shows it. Scope: the contract.
 kehillah_ct_told_on_effect = {
 	if = {
@@ -336,14 +206,6 @@ kehillah_ct_told_on_effect = {
 		}
 	}
 }
-kehillah_ct_lord_learns_effect = {
-	scope:kehillah_ct_lord = { add_opinion = { target = root modifier = angry_opinion opinion = -35 } }
-	if = {
-		limit = { has_hook = scope:kehillah_ct_lord }
-		remove_hook = { target = scope:kehillah_ct_lord }
-	}
-}
-
 # --- Lending from the chest. $AMOUNT$ gold; $HOW$ open (at interest) or free;
 # $HOLD$ weak (one use of a hook while he owes), strong (a pledge: the hook
 # stays as long as the debt does) or favor (no interest, and he owes a favor
@@ -430,37 +292,6 @@ kehillah_ct_hold_favor_effect = {
 # =====================================================================
 
 # --- The taxes. Our people are at the doors for $YEARS$ (Danger, as while the
-# council farms them).
-kehillah_ct_collecting_effect = {
-	hidden_effect = {
-		primary_title = {
-			if = {
-				limit = { has_variable = kehillah_ct_collecting }
-				remove_variable = kehillah_ct_collecting
-			}
-			set_variable = { name = kehillah_ct_collecting value = yes years = $YEARS$ }
-		}
-	}
-}
-# The town they are collected from remembers it. $KIND$ names the grievance.
-kehillah_ct_town_angered_effect = {
-	scope:kehillah_ct_place = {
-		if = {
-			limit = { NOT = { has_county_modifier = kehillah_farmed_revenues_county_modifier } }
-			add_county_modifier = { modifier = kehillah_farmed_revenues_county_modifier years = 3 }
-		}
-	}
-	kehillah_farm_grievance_set_effect = { KIND = $KIND$ }
-}
-kehillah_ct_exempt_shown_effect = {
-	kehillah_ct_much_better_effect = yes
-	scope:kehillah_ct_exempt = { add_opinion = { target = root modifier = angry_opinion opinion = -10 } }
-}
-kehillah_ct_exempt_known_effect = {
-	kehillah_ct_worse_effect = yes
-	scope:kehillah_ct_exempt = { add_opinion = { target = root modifier = angry_opinion opinion = -20 } }
-}
-
 # --- The empty post. Saves our best for it (_ours) and theirs (_local).
 kehillah_ct_pick_for_post_effect = {
 	if = {
@@ -508,18 +339,6 @@ kehillah_ct_pick_for_post_effect = {
 }
 kehillah_ct_name_effect = {
 	hidden_effect = { scope:$WHO$ = { save_scope_as = kehillah_ct_named } }
-}
-kehillah_ct_named_firm_effect = {
-	kehillah_ct_better_effect = yes
-	scope:kehillah_ct_named = { add_opinion = { target = root modifier = grateful_opinion opinion = 15 } }
-}
-kehillah_ct_named_proven_effect = {
-	kehillah_ct_much_better_effect = yes
-	scope:kehillah_ct_named = { add_prestige = minor_prestige_gain }
-}
-kehillah_ct_named_shamed_effect = {
-	kehillah_ct_worse_effect = yes
-	scope:kehillah_ct_named = { add_opinion = { target = root modifier = disappointed_opinion opinion = -15 } }
 }
 # Scope: the leader, hidden event. The man named goes there, and sits in the
 # judge's chair if that was the post (kehillah_yeshiva.0210, a day later).
@@ -573,36 +392,6 @@ kehillah_ct_man_takes_post_effect = {
 }
 
 # --- A distant realm. What is true there, and who wrote it down.
-kehillah_ct_read_realm_effect = {
-	scope:kehillah_ct_person = {
-		primary_heir ?= { save_scope_as = kehillah_ct_heir }
-		if = {
-			limit = { is_at_war = yes }
-			random_character_war = {
-				if = {
-					limit = { primary_attacker = scope:kehillah_ct_person }
-					primary_defender = { save_scope_as = kehillah_ct_enemy }
-				}
-				else = { primary_attacker = { save_scope_as = kehillah_ct_enemy } }
-			}
-		}
-	}
-	scope:kehillah_ct_contact ?= {
-		if = {
-			limit = { is_alive = yes }
-			random_courtier = {
-				limit = { kehillah_ct_errand_trigger = yes }
-				save_scope_as = kehillah_ct_source
-			}
-		}
-	}
-}
-kehillah_ct_source_taken_effect = {
-	custom_tooltip = kehillah_ct_source_taken_tt
-	scope:kehillah_ct_contact ?= { add_opinion = { target = root modifier = angry_opinion opinion = -30 } }
-	hidden_effect = { trigger_event = kehillah_work.0183 }
-}
-
 # --- Two patrons. The favor $WHO$ owes us, if he does, is gone.
 kehillah_ct_favor_gone_effect = {
 	if = {

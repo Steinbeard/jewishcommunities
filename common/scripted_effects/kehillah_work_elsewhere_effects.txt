@@ -7,12 +7,13 @@
 # only a need that is true now (kehillah_ct_make_offer_effect). No pin and no
 # event: the best of its people makes one roll, and it is settled. The lord
 # pays from his own gold or owes a favor, and what counts for a player's
-# Greatness counts here. Where it touches a player he hears of it.
+# Greatness counts here. No player hears of it (2026-12-27, Daniel), except one
+# whom their messenger was caught asking about.
 #
 # Scope is the leader; scope:kehillah_ct_lord, _rung and _why are saved, and
 # _person, _place or _sum where the work has them. Saved here:
 # kehillah_ct_man (who did it) and kehillah_ct_outcome (1 badly, 2 well;
-# none if it came to nothing, and then nobody hears of it).
+# none if it came to nothing).
 # =====================================================================
 
 kehillah_ct_elsewhere_settle_effect = {
@@ -27,15 +28,15 @@ kehillah_ct_elsewhere_settle_effect = {
 	}
 }
 
-# --- One roll. $SKILL$ decides who goes and how it ends; $KEY$ names the two
-# texts, $WELL$ and $BADLY$ what else comes of it.
+# --- One roll. $SKILL$ decides who goes and how it ends; $WELL$ and $BADLY$
+# what else comes of it.
 kehillah_ct_elsewhere_try_effect = {
 	ordered_courtier = {
 		limit = { kehillah_ct_errand_trigger = yes }
 		order_by = $SKILL$
 		save_scope_as = kehillah_ct_man
 	}
-	kehillah_ct_elsewhere_roll_effect = { SKILL = $SKILL$ KEY = $KEY$ WELL = $WELL$ BADLY = $BADLY$ }
+	kehillah_ct_elsewhere_roll_effect = { SKILL = $SKILL$ WELL = $WELL$ BADLY = $BADLY$ }
 }
 kehillah_ct_elsewhere_roll_effect = {
 	if = {
@@ -51,7 +52,7 @@ kehillah_ct_elsewhere_roll_effect = {
 		limit = { exists = scope:kehillah_ct_outcome }
 		kehillah_ct_elsewhere_paid_effect = yes
 		$WELL$ = yes
-		kehillah_ct_elsewhere_tell_effect = { KEY = $KEY$_well }
+		debug_log = "kehillah_ct_elsewhere: done well"
 	}
 	else = {
 		save_scope_value_as = { name = kehillah_ct_outcome value = 1 }
@@ -61,7 +62,7 @@ kehillah_ct_elsewhere_roll_effect = {
 			opinion = kehillah_ct_disappointed_opinion
 		}
 		$BADLY$ = yes
-		kehillah_ct_elsewhere_tell_effect = { KEY = $KEY$_badly }
+		debug_log = "kehillah_ct_elsewhere: done badly"
 	}
 }
 kehillah_ct_elsewhere_nothing_effect = {}
@@ -108,7 +109,7 @@ kehillah_ct_elsewhere_loan_effect = {
 		limit = { treasury_or_gold >= kehillah_ct_elsewhere_loan_floor_value }
 		kehillah_ct_lend_effect = { AMOUNT = scope:kehillah_ct_sum HOW = open HOLD = weak }
 		save_scope_value_as = { name = kehillah_ct_outcome value = 2 }
-		kehillah_ct_elsewhere_tell_effect = { KEY = loan_well }
+		debug_log = "kehillah_ct_elsewhere: loan_well"
 	}
 }
 # What was bought is lost if it goes badly. They buy for the table where the
@@ -123,7 +124,6 @@ kehillah_ct_elsewhere_goods_effect = {
 		remove_treasury_or_gold = kehillah_ct_elsewhere_cost_value
 		kehillah_ct_elsewhere_try_effect = {
 			SKILL = stewardship
-			KEY = goods
 			WELL = kehillah_ct_elsewhere_goods_well_effect
 			BADLY = kehillah_ct_elsewhere_nothing_effect
 		}
@@ -135,7 +135,6 @@ kehillah_ct_elsewhere_goods_well_effect = {
 kehillah_ct_elsewhere_translation_effect = {
 	kehillah_ct_elsewhere_try_effect = {
 		SKILL = learning
-		KEY = translation
 		WELL = kehillah_ct_elsewhere_translation_well_effect
 		BADLY = kehillah_ct_elsewhere_nothing_effect
 	}
@@ -150,7 +149,6 @@ kehillah_ct_elsewhere_translation_well_effect = {
 kehillah_ct_elsewhere_lessons_effect = {
 	kehillah_ct_elsewhere_try_effect = {
 		SKILL = learning
-		KEY = lessons
 		WELL = kehillah_ct_elsewhere_lessons_well_effect
 		BADLY = kehillah_ct_elsewhere_nothing_effect
 	}
@@ -181,7 +179,6 @@ kehillah_ct_elsewhere_person_effect = {
 		}
 		kehillah_ct_elsewhere_roll_effect = {
 			SKILL = learning
-			KEY = healer
 			WELL = kehillah_ct_elsewhere_healed_effect
 			BADLY = kehillah_ct_elsewhere_away_effect
 		}
@@ -189,7 +186,6 @@ kehillah_ct_elsewhere_person_effect = {
 	else = {
 		kehillah_ct_elsewhere_try_effect = {
 			SKILL = stewardship
-			KEY = reckoner
 			WELL = kehillah_ct_elsewhere_away_effect
 			BADLY = kehillah_ct_elsewhere_away_effect
 		}
@@ -214,7 +210,6 @@ kehillah_ct_elsewhere_away_effect = {
 kehillah_ct_elsewhere_news_effect = {
 	kehillah_ct_elsewhere_try_effect = {
 		SKILL = diplomacy
-		KEY = news
 		WELL = kehillah_ct_elsewhere_nothing_effect
 		BADLY = kehillah_ct_elsewhere_caught_effect
 	}
@@ -237,7 +232,6 @@ kehillah_ct_elsewhere_caught_effect = {
 kehillah_ct_elsewhere_taxes_effect = {
 	kehillah_ct_elsewhere_try_effect = {
 		SKILL = stewardship
-		KEY = taxes
 		WELL = kehillah_ct_elsewhere_nothing_effect
 		BADLY = kehillah_ct_elsewhere_nothing_effect
 	}
@@ -245,25 +239,9 @@ kehillah_ct_elsewhere_taxes_effect = {
 kehillah_ct_elsewhere_realm_effect = {
 	kehillah_ct_elsewhere_try_effect = {
 		SKILL = diplomacy
-		KEY = realm
 		WELL = kehillah_ct_elsewhere_nothing_effect
 		BADLY = kehillah_ct_elsewhere_nothing_effect
 	}
-}
-
-# --- Who hears of it: a player whose own lord it was.
-kehillah_ct_elsewhere_tell_effect = {
-	every_player = {
-		limit = { kehillah_ct_own_lord_trigger = { LORD = scope:kehillah_ct_lord } }
-		send_interface_message = {
-			type = msg_kehillah_work_elsewhere
-			title = kehillah_ct_elsewhere_$KEY$_title
-			desc = kehillah_ct_elsewhere_$KEY$_desc
-			left_icon = scope:kehillah_ct_lord
-			right_icon = scope:kehillah_ct_leader
-		}
-	}
-	debug_log = "kehillah_ct_elsewhere: $KEY$"
 }
 
 # =====================================================================

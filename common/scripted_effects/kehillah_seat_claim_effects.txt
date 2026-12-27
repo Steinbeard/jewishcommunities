@@ -9,13 +9,57 @@
 # with a scaffold title before the camp goes. See the 2026-12-26 note below.
 kehillah_press_community_claim_effect = {
 	save_scope_as = kehillah_claimant
-	primary_title = { save_scope_as = kehillah_claim_old_camp }
+	# 2026-12-27: a man who lives in the community has no camp to leave.
+	if = {
+		limit = { has_government = landless_adventurer_government }
+		primary_title ?= { save_scope_as = kehillah_claim_old_camp }
+	}
 	court_position:kehillah_adventurer_dayyan_position ?= {
 		save_scope_as = kehillah_claim_camp_dayyan
 	}
 	scope:kehillah_claim_seat.holder = { save_scope_as = kehillah_claim_caretaker }
 	scope:kehillah_claim_seat.title_capital_county.holder.top_liege = {
 		save_scope_as = kehillah_claim_host
+	}
+	# The town, while its own leader still sits there: afterwards the seat
+	# reads the new man's place. A claimant may win from afar.
+	hidden_effect = {
+		clear_saved_scope = kehillah_claim_town
+		if = {
+			limit = { exists = scope:kehillah_claim_caretaker.domicile.domicile_location }
+			scope:kehillah_claim_caretaker.domicile.domicile_location = { save_scope_as = kehillah_claim_town }
+		}
+		else = {
+			scope:kehillah_claim_seat.title_capital_county.title_province ?= { save_scope_as = kehillah_claim_town }
+		}
+	}
+	# 2026-12-27: weak claims for the old leader's children and for those who
+	# stood next in line, while he still holds the seat; and a player who
+	# sits there is told who puts him out.
+	hidden_effect = {
+		scope:kehillah_claim_seat = { save_scope_as = kehillah_claims_seat }
+		scope:kehillah_claimant = {
+			save_scope_as = kehillah_claims_winner
+			save_scope_as = kehillah_claims_rival
+		}
+		# How he came, for his first events (kehillah_coming_effects.txt).
+		scope:kehillah_claimant = { kehillah_coming_note_dispute_effect = yes }
+		scope:kehillah_claim_caretaker = {
+			kehillah_seat_claims_grant_effect = yes
+			if = {
+				# After a dispute he reads kehillah_dispute.0071 instead.
+				limit = {
+					is_ai = no
+					NOT = { exists = scope:kds_seat }
+				}
+				send_interface_message = {
+					type = msg_kehillah_news_office_bad
+					title = kehillah_seat_claims_pressed_t
+					desc = kehillah_seat_claims_pressed_d
+					left_icon = scope:kehillah_claims_rival
+				}
+			}
+		}
 	}
 	# 2026-12-26: THE COMMUNITY STAYS WITH THE SEAT. Played on 1.21, the
 	# claimant got the title and the buildings and nothing else: the old
@@ -27,14 +71,25 @@ kehillah_press_community_claim_effect = {
 	# become gold. In play it became the CLAIMANT's gold (96 in the chest,
 	# 96 more in David's purse, the old leader's purse unchanged), so both
 	# purses are measured here and again afterwards.
-	# The old leader's wife and close family go with him.
+	# The old leader's wife and close family are noted apart: since
+	# 2026-12-27 he stays in the community as a resident, and they with him.
 	hidden_effect = {
 		save_scope_value_as = { name = kehillah_claim_claimant_gold_before value = gold }
 		scope:kehillah_claim_caretaker = {
+			kehillah_record_quarter_effect = yes
 			save_scope_value_as = { name = kehillah_claim_caretaker_gold_before value = gold }
 			if = {
 				limit = { has_treasury = yes treasury > 0 }
 				save_scope_value_as = { name = kehillah_claim_chest value = treasury }
+			}
+			every_courtier = {
+				limit = {
+					OR = {
+						is_close_family_of = scope:kehillah_claim_caretaker
+						is_spouse_of = scope:kehillah_claim_caretaker
+					}
+				}
+				add_to_list = kehillah_claim_household
 			}
 			every_courtier = {
 				limit = {
@@ -95,6 +150,17 @@ kehillah_press_community_claim_effect = {
 			}
 		}
 	}
+	# 2026-12-27: the Exilarchate goes with its seat, or lapses, as when a
+	# leader steps down. Left with the old leader it kept him a ruler, and he
+	# could not stay in the community.
+	hidden_effect = {
+		scope:kehillah_claim_caretaker = {
+			kehillah_exilarch_leave_office_effect = {
+				SEAT = scope:kehillah_claim_seat
+				HEIR = scope:kehillah_claimant
+			}
+		}
+	}
 	create_title_and_vassal_change = {
 		type = granted
 		save_scope_as = kehillah_claim_title_change
@@ -105,6 +171,15 @@ kehillah_press_community_claim_effect = {
 			holder = scope:kehillah_claimant
 			change = scope:kehillah_claim_title_change
 			government_base = scope:kehillah_claim_caretaker
+		}
+	}
+	hidden_effect = {
+		scope:kehillah_claim_caretaker = {
+			kehillah_exilarch_pass_office_effect = {
+				SEAT = scope:kehillah_claim_seat
+				HEIR = scope:kehillah_claimant
+				CHANGE = scope:kehillah_claim_title_change
+			}
 		}
 	}
 	resolve_title_and_vassal_change = scope:kehillah_claim_title_change
@@ -130,7 +205,54 @@ kehillah_press_community_claim_effect = {
 			target = scope:kehillah_claim_seat
 		}
 	}
+	hidden_effect = {
+		scope:kehillah_claimant = { kehillah_seat_claims_drop_effect = yes }
+		scope:kehillah_claim_caretaker = { save_scope_as = kehillah_claims_taker }
+		kehillah_seat_claims_enter_effect = yes
+	}
 	set_primary_title_to = scope:kehillah_claim_seat
+
+	# 2026-12-27: a PLAYER who is put out of his seat cannot live on as a
+	# resident: a man without a title is not playable. He gets a wanderer's
+	# camp in the same act, as a leader who steps down does, and his
+	# household goes with him. His claim is on him already.
+	hidden_effect = {
+		scope:kehillah_claim_caretaker = {
+			if = {
+				limit = {
+					is_alive = yes
+					# Not "is no ruler": a head of the rite or a member of the
+					# Sanhedrin still holds that title, and would be left a
+					# ruler with no home. The computer's man goes too then.
+					is_landed = no
+					NOT = { kehillah_cand_leads_community_trigger = yes }
+					OR = {
+						is_ai = no
+						is_ruler = yes
+					}
+				}
+				if = {
+					limit = { is_tributary = yes }
+					end_tributary = yes
+				}
+				save_scope_as = kehillah_departure_leader
+				kehillah_departure_to_the_road_effect = yes
+				every_in_list = {
+					list = kehillah_claim_household
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						is_imprisoned = no
+						NOT = { this = scope:kehillah_claimant }
+						NOT = { is_courtier_of = scope:kehillah_claim_caretaker }
+					}
+					save_scope_as = kehillah_claim_resident
+					scope:kehillah_claim_caretaker = { add_courtier = scope:kehillah_claim_resident }
+				}
+				debug_log = "KEHILLAH_SEAT_CLAIM: the old leader was put out of his seat and took to the road"
+			}
+		}
+	}
 
 	# 2026-12-26: THE QUARTER BEFORE THE CAMP GOES. Played without the
 	# console on CK3 1.21 (David ben Hezekiah at Baghdad, January 1069),
@@ -153,7 +275,10 @@ kehillah_press_community_claim_effect = {
 	#
 	# The player still reads "the camp title is destroyed" in the
 	# interaction's tooltip, as before; the work itself is hidden.
-	show_as_tooltip = { destroy_title = scope:kehillah_claim_old_camp }
+	if = {
+		limit = { exists = scope:kehillah_claim_old_camp }
+		show_as_tooltip = { destroy_title = scope:kehillah_claim_old_camp }
+	}
 	hidden_effect = {
 		if = {
 			limit = {
@@ -198,9 +323,20 @@ kehillah_press_community_claim_effect = {
 				domicile ?= { is_domicile_type = kehillah_quarter }
 			}
 			if = {
-				limit = { has_title = scope:kehillah_claim_old_camp }
+				limit = {
+					exists = scope:kehillah_claim_old_camp
+					has_title = scope:kehillah_claim_old_camp
+				}
 				destroy_title = scope:kehillah_claim_old_camp
 				debug_log = "KEHILLAH_SEAT_CLAIM: the claimant has a Quarter; destroyed his camp title"
+			}
+			if = {
+				limit = {
+					exists = scope:kehillah_claim_town
+					NOT = { domicile.domicile_location ?= scope:kehillah_claim_town }
+				}
+				domicile = { move_domicile = scope:kehillah_claim_town }
+				debug_log = "KEHILLAH_SEAT_CLAIM: the claimant was away; his Quarter was moved to the community's town"
 			}
 			# The seat keeps its own succession law across the handoff. This
 			# is the guard founding uses, for a seat that somehow has none.
@@ -284,6 +420,39 @@ kehillah_press_community_claim_effect = {
 			}
 			debug_log = "KEHILLAH_SEAT_CLAIM: the old leader's residents were moved to the new leader's court"
 
+			# 2026-12-27: the old leader himself stays, with his claim and his
+			# household. He may leave in time (kehillah_seat_claims.0010). A
+			# player, or a man who still rules something, goes his own way.
+			if = {
+				limit = {
+					scope:kehillah_claim_caretaker = {
+						is_alive = yes
+						is_ai = yes
+						is_ruler = no
+						is_imprisoned = no
+					}
+				}
+				add_courtier = scope:kehillah_claim_caretaker
+				every_in_list = {
+					list = kehillah_claim_household
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						is_imprisoned = no
+						NOT = { is_courtier_of = scope:kehillah_claimant }
+					}
+					save_scope_as = kehillah_claim_resident
+					scope:kehillah_claimant = { add_courtier = scope:kehillah_claim_resident }
+				}
+				scope:kehillah_claim_caretaker = {
+					trigger_event = {
+						id = kehillah_seat_claims.0010
+						days = { 200 500 }
+					}
+				}
+				debug_log = "KEHILLAH_SEAT_CLAIM: the old leader stays in the community as a resident"
+			}
+
 			# 2026-12-26, third take: the residents stayed, but every one of
 			# them had lost his place. All five chairs of the council stood
 			# empty without a word, and the automatic staffing made the head
@@ -346,7 +515,7 @@ kehillah_press_community_claim_effect = {
 						scope:kehillah_claimant = {
 							if = {
 								limit = {
-									NOT = { any_court_position_holder = { type = scope:kehillah_claim_post_type } }
+									NOT = { any_courtier = { has_court_position = scope:kehillah_claim_post_type } }
 									any_court_position_candidate = {
 										court_position_type = scope:kehillah_claim_post_type
 										this = scope:kehillah_claim_post_holder
@@ -420,6 +589,11 @@ kehillah_press_community_claim_effect = {
 		scope:kehillah_claim_host = { kehillah_nagid_vacate_effect = yes }
 	}
 	kehillah_refresh_map_view_for_players_effect = yes
+	# 2026-12-27: the community he has taken over (kehillah_new_seat events).
+	hidden_effect = {
+		scope:kehillah_claim_seat = { save_scope_as = cand_new_seat }
+		kehillah_new_seat_await_arrival_effect = yes
+	}
 	debug_log = "KEHILLAH_SEAT_CLAIM: claimant gained community"
 	debug_log_scopes = yes
 }

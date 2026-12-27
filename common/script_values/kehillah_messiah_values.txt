@@ -1,0 +1,296 @@
+﻿# =====================================================================
+# MESSIANIC ANTICIPATION AND MOVEMENTS: every number that can be tuned
+# (2026-12-27; docs/implementation/2026-12-27-messianic-movements.md).
+# =====================================================================
+
+# --- Anticipation, 0 to 100 on each region -----------------------------
+# Where each word begins. Below stirring it is calm, and no claimant arises.
+kehillah_antic_from_stirring = 25
+kehillah_antic_from_high = 50
+kehillah_antic_from_feverish = 75
+kehillah_antic_top = 100
+# What it falls by in a year.
+kehillah_antic_yearly_fall = 5
+# What a neighbouring region hears of it.
+kehillah_antic_spread_share = 0.5
+# After a movement has ended, this is what is left.
+kehillah_antic_after_movement = 10
+
+# What raises it.
+kehillah_antic_crusade = 20
+kehillah_antic_struck = 15
+kehillah_antic_burned = 8
+kehillah_antic_expelled = 20
+kehillah_antic_decree = 6
+kehillah_antic_jerusalem = 12
+kehillah_antic_jerusalem_near = 24
+kehillah_antic_plague = 8
+kehillah_antic_claimant = 10
+kehillah_antic_trial_passed = 12
+
+# --- How often a claimant arises ---------------------------------------
+# Percent in a year, for a region without a movement and not at rest. The arithmetic
+# is in the build note: about a dozen movements between 1066 and 1266.
+kehillah_ms_rise_stirring = 3
+kehillah_ms_rise_high = 8
+kehillah_ms_rise_feverish = 15
+kehillah_ms_rest_years = 15
+# Scope: a region.
+kehillah_ms_rise_chance_value = {
+	value = 0
+	if = {
+		limit = { kehillah_antic_feverish_trigger = yes }
+		value = kehillah_ms_rise_feverish
+	}
+	else_if = {
+		limit = { kehillah_antic_high_trigger = yes }
+		value = kehillah_ms_rise_high
+	}
+	else_if = {
+		limit = { kehillah_antic_stirring_trigger = yes }
+		value = kehillah_ms_rise_stirring
+	}
+}
+
+# --- To say it myself, or of another -----------------------------------
+# Piety: the higher the Anticipation, the less it takes. Scope: the character.
+kehillah_ms_proclaim_cost_value = {
+	value = 400
+	if = {
+		limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_feverish_trigger } }
+		value = 100
+	}
+	else_if = {
+		limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_high_trigger } }
+		value = 200
+	}
+	else_if = {
+		limit = { kehillah_antic_mine_trigger = { TEST = kehillah_antic_stirring_trigger } }
+		value = 300
+	}
+}
+kehillah_ms_herald_cost_value = {
+	value = kehillah_ms_proclaim_cost_value
+	multiply = 0.75
+}
+
+# --- Days ---------------------------------------------------------------
+# Three trials in about three years.
+kehillah_ms_first_trial_days = 270
+kehillah_ms_between_trials_days = 370
+# His supporters hear of a trial this long before it.
+kehillah_ms_trial_notice_days = 25
+
+# --- What is given -------------------------------------------------------
+kehillah_ms_gift_gold_value = {
+	value = medium_gold_value
+	min = 40
+	max = 200
+}
+# The men of one household and those who go with them: soldiers on the march.
+kehillah_ms_men_of_a_gift = 300
+
+# --- A trial -------------------------------------------------------------
+# What he must match with his own skill.
+kehillah_ms_trial_1_difficulty = 16
+kehillah_ms_trial_2_difficulty = 16
+kehillah_ms_trial_3_difficulty = 17
+# Scope: a region. What the help given is worth in each trial.
+kehillah_ms_supporters_value = {
+	value = 0
+	every_in_list = {
+		variable = kms_support
+		limit = { exists = holder }
+		add = 1
+	}
+	max = 8
+}
+kehillah_ms_held_value = {
+	value = 0
+	every_in_list = {
+		variable = kms_hold
+		limit = { exists = holder }
+		add = -1
+	}
+	min = -8
+}
+kehillah_ms_push_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kms_push }
+		add = var:kms_push
+	}
+	min = -20
+	max = 20
+}
+kehillah_ms_help_1_value = {
+	value = 0
+	if = { limit = { has_variable = kms_n_voice } add = { value = var:kms_n_voice multiply = 4 } }
+	if = { limit = { has_variable = kms_n_gold } add = { value = var:kms_n_gold multiply = 1 } }
+	if = { limit = { has_variable = kms_n_men } add = { value = var:kms_n_men multiply = 1 } }
+	if = { limit = { has_variable = kms_n_shelter } add = { value = var:kms_n_shelter multiply = 1 } }
+	max = 25
+}
+kehillah_ms_help_2_value = {
+	value = 0
+	if = { limit = { has_variable = kms_n_shelter } add = { value = var:kms_n_shelter multiply = 4 } }
+	if = { limit = { has_variable = kms_n_gold } add = { value = var:kms_n_gold multiply = 2 } }
+	if = { limit = { has_variable = kms_n_men } add = { value = var:kms_n_men multiply = 1 } }
+	if = { limit = { has_variable = kms_n_voice } add = { value = var:kms_n_voice multiply = 1 } }
+	if = { limit = { has_variable = kms_hidden } add = 8 }
+	max = 25
+}
+kehillah_ms_help_3_value = {
+	value = 0
+	if = { limit = { has_variable = kms_n_men } add = { value = var:kms_n_men multiply = 4 } }
+	if = { limit = { has_variable = kms_n_gold } add = { value = var:kms_n_gold multiply = 3 } }
+	if = { limit = { has_variable = kms_n_shelter } add = { value = var:kms_n_shelter multiply = 1 } }
+	if = { limit = { has_variable = kms_n_voice } add = { value = var:kms_n_voice multiply = 1 } }
+	max = 25
+}
+# Anticipation carries him: nothing when it is only stirring, about ten at the top.
+kehillah_ms_antic_help_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kehillah_antic_level }
+		add = var:kehillah_antic_level
+		subtract = 25
+		multiply = 0.15
+	}
+	min = 0
+}
+# What a supporter who speaks for him adds, or costs him.
+kehillah_ms_spoken_for = 6
+kehillah_ms_spoken_badly = -4
+kehillah_ms_passed_push = 2
+kehillah_ms_lord_tolerates_push = 3
+kehillah_ms_lord_forbids_push = -4
+kehillah_ms_ban_push = -7
+kehillah_ms_herald_push = 5
+# The owner's divine favor, percent: a truly pious man who has failed a trial. It is
+# never shown and never explained.
+kehillah_ms_unseen = 8
+
+# --- What it costs, and leaves -------------------------------------------
+kehillah_ms_goods_sold = -12
+kehillah_ms_broke_stability = -45
+kehillah_ms_broke_worst_stability = -90
+kehillah_ms_withdrew_stability = -8
+kehillah_ms_settlers_prosperity = 25
+kehillah_ms_receded_years = 10
+kehillah_ms_letter_wait_days = 150
+
+# The danger it brings (kehillah_danger_value). Scope: a Kehillah leader.
+kehillah_ms_danger_shelter = 8
+kehillah_ms_danger_forbidden = 6
+kehillah_ms_danger_after = 5
+kehillah_danger_messiah_value = {
+	value = 0
+	if = {
+		limit = { primary_title ?= { has_variable = kms_gave_shelter } }
+		add = kehillah_ms_danger_shelter
+	}
+	if = {
+		limit = { primary_title ?= { has_variable = kms_forbidden } }
+		add = kehillah_ms_danger_forbidden
+	}
+	if = {
+		limit = { primary_title ?= { has_variable = kms_aftermath } }
+		add = kehillah_ms_danger_after
+	}
+}
+
+# How a leader who writes to others is weighed, and the yearly work of the computer.
+kehillah_ms_ai_letter_chance = 40
+kehillah_ms_ai_letter_heeded_chance = 35
+kehillah_ms_ai_ban_chance = 15
+# Messianic Hope: percent in a year for each leader without it while Anticipation is
+# high here (twice that when feverish), and for each with it after a failure.
+kehillah_ms_hope_spreads_chance = 6
+kehillah_ms_hope_rite_chance = 15
+kehillah_ms_hope_recedes_chance = 12
+
+# Weight of a community in the letters' short list: a follower before a waverer,
+# then the largest. Scope: the title.
+kehillah_ms_letter_order_value = {
+	value = 0
+	if = {
+		limit = { has_variable = kms_answer var:kms_answer = flag:support }
+		add = 1000
+	}
+	if = {
+		limit = { has_variable = kehillah_var_prosperity }
+		add = var:kehillah_var_prosperity
+	}
+}
+# Whom a herald, or the times, would name first. Scope: the man.
+kehillah_ms_man_order_value = {
+	value = 10
+	add = { value = learning multiply = 1 }
+	if = { limit = { has_trait = zealous } add = 25 }
+	if = { limit = { has_trait = ambitious } add = 20 }
+	if = { limit = { has_trait = lifestyle_mystic } add = 20 }
+	if = { limit = { kehillah_has_messianic_hope_trigger = yes } add = 30 }
+}
+
+kehillah_ms_hope_spreads_chance_value = {
+	value = kehillah_ms_hope_spreads_chance
+	if = {
+		limit = { scope:kms_region ?= { kehillah_antic_feverish_trigger = yes } }
+		multiply = 2
+	}
+}
+# A waverer of the computer who holds Messianic Hope joins him: percent in a year.
+kehillah_ms_ai_joins_chance_value = {
+	value = 8
+	if = {
+		limit = { scope:kms_region ?= { has_variable = kms_done_1 } }
+		add = 12
+	}
+	if = {
+		limit = { scope:kms_region ?= { kehillah_antic_high_trigger = yes } }
+		add = 8
+	}
+}
+
+# --- The war for Jerusalem --------------------------------------------------
+# Read on whoever leads it; scope:kms_region. Everyone who came with him, the households
+# pledged, and hired men for the gold: nearly all of it is what was pledged, whether he
+# leads a community or wanders. A great sultan's own levies are several times that.
+kehillah_ms_army_levies_value = {
+	value = 300
+	add = { value = scope:kms_region.kehillah_ms_supporters_value multiply = 250 }
+	if = {
+		limit = { scope:kms_region = { has_variable = kms_n_men } }
+		add = { value = scope:kms_region.var:kms_n_men multiply = kehillah_ms_men_of_a_gift }
+	}
+	if = {
+		limit = { scope:kms_region = { has_variable = kehillah_antic_level } }
+		add = { value = scope:kms_region.var:kehillah_antic_level multiply = 8 }
+	}
+	round = yes
+}
+kehillah_ms_army_foot_value = {
+	value = 1
+	if = {
+		limit = { scope:kms_region = { has_variable = kms_n_men } }
+		add = scope:kms_region.var:kms_n_men
+	}
+	max = 8
+}
+kehillah_ms_army_bow_value = {
+	value = 1
+	if = {
+		limit = { scope:kms_region = { has_variable = kms_n_gold } }
+		add = scope:kms_region.var:kms_n_gold
+	}
+	max = 8
+}
+# What a community has given him, for the one who leads his cause. Scope: the title.
+kehillah_ms_given_order_value = {
+	value = 0
+	if = { limit = { has_variable = kms_gave_men } add = 3 }
+	if = { limit = { has_variable = kms_gave_gold } add = 2 }
+	if = { limit = { has_variable = kms_gave_shelter } add = 2 }
+	if = { limit = { has_variable = kms_gave_voice } add = 1 }
+}

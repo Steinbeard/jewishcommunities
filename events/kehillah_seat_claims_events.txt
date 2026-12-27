@@ -1,0 +1,119 @@
+﻿# =====================================================================
+# CLAIMS ON A SEAT (2026-12-27; common/scripted_effects/
+# kehillah_seat_claims_effects.txt).
+#
+#   .0001  hidden: a player new to his seat is told who else has a claim.
+#   .0010  hidden: a leader who was put out lives on in the community. In
+#          time he may take to the road, meaning to press his claim.
+# =====================================================================
+
+namespace = kehillah_seat_claims
+
+kehillah_seat_claims.0001 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		is_ai = no
+		has_title = scope:kehillah_claims_seat
+	}
+	immediate = { kehillah_seat_claims_tell_holder_effect = yes }
+}
+
+# root = the former leader, scope:kehillah_claims_seat = the seat he lost.
+kehillah_seat_claims.0010 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		is_alive = yes
+		is_ai = yes
+		is_ruler = no
+		is_jewish_character_trigger = yes
+		exists = scope:kehillah_claims_seat.holder
+		NOT = { scope:kehillah_claims_seat.holder = root }
+		is_target_in_variable_list = {
+			name = kehillah_community_claims
+			target = scope:kehillah_claims_seat
+		}
+	}
+	immediate = {
+		random_list = {
+			30 = {
+				modifier = {
+					factor = 0
+					OR = {
+						is_imprisoned = yes
+						is_incapable = yes
+						age >= 65
+					}
+				}
+				modifier = {
+					factor = 2
+					OR = {
+						has_trait = ambitious
+						has_trait = vengeful
+						has_trait = arrogant
+					}
+				}
+				modifier = {
+					factor = 0.3
+					OR = {
+						has_trait = content
+						has_trait = forgiving
+						has_trait = humble
+					}
+				}
+				scope:kehillah_claims_seat.holder = { save_scope_as = kehillah_claims_holder }
+				save_scope_as = kehillah_claims_rival
+				# His wife and his children who still live at that court.
+				every_spouse = {
+					limit = { is_alive = yes is_ruler = no court_owner ?= scope:kehillah_claims_holder }
+					add_to_list = kehillah_claims_household
+				}
+				every_child = {
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						is_married = no
+						court_owner ?= scope:kehillah_claims_holder
+					}
+					add_to_list = kehillah_claims_household
+				}
+				# The road, as for a leader who steps down.
+				save_scope_as = kehillah_departure_leader
+				kehillah_departure_to_the_road_effect = yes
+				every_in_list = {
+					list = kehillah_claims_household
+					save_scope_as = kehillah_claims_kin
+					root = { add_courtier = scope:kehillah_claims_kin }
+				}
+				set_variable = {
+					name = kehillah_means_to_press
+					value = scope:kehillah_claims_seat
+				}
+				add_opinion = {
+					target = scope:kehillah_claims_holder
+					modifier = disappointed_opinion
+					opinion = -40
+				}
+				if = {
+					limit = { scope:kehillah_claims_holder = { is_ai = no } }
+					scope:kehillah_claims_holder = {
+						send_interface_message = {
+							type = msg_kehillah_news_office_bad
+							title = kehillah_seat_claims_leaves_t
+							desc = kehillah_seat_claims_leaves_d
+							left_icon = scope:kehillah_claims_rival
+						}
+					}
+				}
+				debug_log = "KEHILLAH_SEAT_CLAIM: a leader who was put out took to the road with his claim"
+			}
+			70 = {
+				trigger_event = {
+					id = kehillah_seat_claims.0010
+					days = { 300 500 }
+				}
+			}
+		}
+	}
+}

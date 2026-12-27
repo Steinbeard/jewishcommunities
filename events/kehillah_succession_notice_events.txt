@@ -13,16 +13,101 @@ kehillah_succession_notice.0001 = {
 		# up to a quarter and the line was blank. Written here too (again,
 		# should the Quarter not have existed on the day of the title gain).
 		kehillah_succession_set_host_ref_effect = yes
+		# 2026-12-27: after a death, the burial tells it (kehillah_handover.0001).
 		if = {
 			limit = {
 				is_ai = no
 				is_alive = yes
 				government_has_flag = government_is_kehillah
+				scope:previous_holder ?= { is_alive = no }
 			}
+			trigger_event = kehillah_handover.0001
+		}
+		else_if = {
+			limit = {
+				is_ai = no
+				is_alive = yes
+				government_has_flag = government_is_kehillah
+			}
+			primary_title = { save_scope_as = kcm_seat }
+			scope:title ?= { save_scope_as = kcm_seat }
+			kehillah_coming_story_effect = yes
 			send_interface_message = {
 				type = msg_kehillah_news_office
 				title = kehillah_succession_confidence_t
-				desc = kehillah_succession_confidence_d
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver exists = scope:kcm_unwanted }
+							desc = kehillah_coming_dispute_unwanted
+						}
+						triggered_desc = {
+							trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver }
+							desc = kehillah_coming_dispute_lord
+						}
+						triggered_desc = {
+							trigger = { scope:kcm_how ?= flag:dispute NOT = { exists = scope:kcm_unwanted } }
+							desc = kehillah_coming_dispute
+						}
+						triggered_desc = {
+							trigger = { scope:kcm_how ?= flag:death }
+							desc = kehillah_coming_died
+						}
+						triggered_desc = {
+							trigger = { scope:kcm_how ?= flag:handed scope:kcm_where ?= flag:moved }
+							desc = kehillah_coming_moved
+						}
+						triggered_desc = {
+							trigger = { scope:kcm_how ?= flag:handed }
+							desc = kehillah_coming_handed
+						}
+						desc = kehillah_coming_unknown
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_tie ?= flag:child }
+						desc = kehillah_coming_tie_child
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_tie ?= flag:sibling }
+						desc = kehillah_coming_tie_sibling
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_tie ?= flag:grandchild }
+						desc = kehillah_coming_tie_grandchild
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_tie ?= flag:spouse }
+						desc = kehillah_coming_tie_spouse
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_tie ?= flag:kin }
+						desc = kehillah_coming_tie_kin
+					}
+					triggered_desc = {
+						trigger = { scope:kcm_tie ?= flag:student }
+						desc = kehillah_coming_tie_student
+					}
+					triggered_desc = {
+						trigger = { NOT = { scope:kcm_how ?= flag:death } scope:kcm_where ?= flag:here }
+						desc = kehillah_coming_from_here
+					}
+					triggered_desc = {
+						trigger = { NOT = { scope:kcm_how ?= flag:death } scope:kcm_where ?= flag:road }
+						desc = kehillah_coming_from_road
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kcm_invited }
+						desc = kehillah_coming_invited
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kcm_rival }
+						desc = kehillah_coming_rival
+					}
+					triggered_desc = {
+						trigger = { NOT = { exists = scope:kcm_unwanted } }
+						desc = kehillah_succession_confidence_d
+					}
+				}
 				left_icon = root
 				custom_tooltip = kehillah_stability_bonus_major_tt
 				custom_tooltip = kehillah_succession_baseline_tt

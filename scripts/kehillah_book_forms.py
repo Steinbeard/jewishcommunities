@@ -367,7 +367,7 @@ def gives_lines(key, read=False):
         out.append("#P +[GetPlayer.MakeScope.ScriptValue('kehillah_book_grammar_bonus')|0]%#! to the chance of mastering every Hebrew book")
     # Lasting effects that are not study bonuses (D6).
     out += {
-        "work_toldot_yeshu": ["Its readers have their answers ready when the friars come preaching",
+        "work_toldot_yeshu": ["Its readers have their answers ready when a priest comes to argue",
                               "#N Under a Christian lord, a library that holds it makes an accusation likelier#!"],
         "work_sefer_haqabbalah": ["Your reviews of Karaite books carry more weight"],
         "work_cochin_copper_plates": ["Your Shtadlan's petitions for a better charter succeed more often"],

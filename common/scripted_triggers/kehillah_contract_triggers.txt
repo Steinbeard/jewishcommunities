@@ -162,6 +162,16 @@ kehillah_ct_rival_of_trigger = {
 	NOT = { government_has_flag = government_is_kehillah }
 	NOT = { this = $LORD$ }
 	exists = capital_province
+	# 2026-12-27: a player goes there himself, so it must be a road he can go.
+	trigger_if = {
+		limit = { scope:kehillah_ct_leader ?= { is_ai = no } }
+		capital_province = {
+			squared_distance = {
+				target = scope:kehillah_ct_leader.domicile.domicile_location
+				value <= kehillah_job_realm_far
+			}
+		}
+	}
 	OR = {
 		is_at_war_with = $LORD$
 		has_relation_rival = $LORD$
@@ -303,17 +313,6 @@ kehillah_ct_someone_has_work_trigger = {
 		}
 	}
 }
-# Scope: a player. $LORD$ rules the town his community lives in.
-kehillah_ct_own_lord_trigger = {
-	government_has_flag = government_is_kehillah
-	domicile.domicile_location.county.holder ?= {
-		OR = {
-			this = $LORD$
-			top_liege = $LORD$
-		}
-	}
-}
-
 # --- Whom we can send. Scope: one of the leader's courtiers.
 kehillah_ct_errand_trigger = {
 	is_alive = yes
@@ -366,20 +365,6 @@ kehillah_ct_chain_trigger = {
 	}
 	scope:kehillah_ct_lord ?= { is_alive = yes }
 }
-# Scope: the leader. Another lord near by could want what we are carrying.
-kehillah_ct_has_bidder_trigger = {
-	primary_title = {
-		any_in_list = {
-			variable = kehillah_ct_neighbours
-			exists = holder
-			holder = {
-				is_alive = yes
-				NOT = { this = scope:kehillah_ct_lord }
-			}
-		}
-	}
-}
-
 # Scope: a courtier of the lord. He could sit at the gate and count the tolls.
 kehillah_ct_toll_man_trigger = {
 	is_adult = yes
@@ -412,7 +397,14 @@ kehillah_ct_wants_taxes_trigger = {
 	kehillah_ct_lord_trigger = yes
 	kehillah_ct_not_asked_trigger = { LEADER = $LEADER$ WHAT = taxes }
 	kehillah_ct_old_collector_trigger = yes
-	any_held_county = { kehillah_ct_taxed_town_trigger = yes }
+	trigger_if = {
+		limit = { $LEADER$ = { is_ai = no } }
+		any_sub_realm_county = {
+			count >= 3
+			kehillah_job_tax_town_trigger = { LEADER = $LEADER$ }
+		}
+	}
+	trigger_else = { any_held_county = { kehillah_ct_taxed_town_trigger = yes } }
 	$LEADER$ = {
 		kehillah_ct_rung_stability_value >= 2
 		any_courtier = { kehillah_ct_errand_trigger = yes stewardship >= 8 }
@@ -542,6 +534,12 @@ kehillah_ct_far_community_trigger = {
 		is_imprisoned = no
 		exists = domicile.domicile_location.county.holder
 		any_courtier = { kehillah_ct_errand_trigger = yes }
+		trigger_if = {
+			limit = { $LEADER$ = { is_ai = no } }
+			domicile.domicile_location = {
+				squared_distance = { target = $LEADER$.domicile.domicile_location value <= kehillah_job_realm_far }
+			}
+		}
 		domicile.domicile_location.county.holder.top_liege = { kehillah_ct_far_ruler_trigger = { LORD = $LORD$ LEADER = $LEADER$ } }
 	}
 }
@@ -612,6 +610,8 @@ kehillah_ct_overdue_trigger = {
 	is_imprisoned = no
 	exists = capital_province
 	NOT = { government_has_flag = government_is_kehillah }
+	# 2026-12-27: its day comes first (kehillah_job.2504).
+	NOT = { has_variable = kehillah_job_loan_waits }
 	any_owned_story = {
 		story_type = story_cycle_loan
 		var:kehillah_lent_for ?= $TITLE$

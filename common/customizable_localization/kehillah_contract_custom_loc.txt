@@ -292,6 +292,30 @@ KehillahContractBook = {
 KehillahContractWait = {
 	type = task_contract
 	random_valid = no
+	# 2026-12-27: where I am, which part of the work it is, and how it goes.
+	text = {
+		trigger = {
+			has_variable = kehillah_ct_taken
+			has_variable = kehillah_job_town
+			has_variable = kehillah_job_stage
+			has_variable = kehillah_ct_worth
+			NOT = { has_variable = kehillah_job_sent }
+			OR = {
+				AND = {
+					has_variable = kehillah_job_local
+					task_contract_taker = { is_travelling = no }
+				}
+				AND = {
+					var:kehillah_ct_traveller ?= task_contract_taker
+					task_contract_taker = {
+						is_travelling = yes
+						current_travel_plan ?= { is_paused = yes }
+					}
+				}
+			}
+		}
+		localization_key = kehillah_ct_status_i_am_there
+	}
 	text = {
 		trigger = {
 			has_variable = kehillah_ct_taken
@@ -523,5 +547,113 @@ KehillahTutorHelper = {
 	text = {
 		fallback = yes
 		localization_key = kehillah_tutor_helper_vanilla
+	}
+}
+# 2026-12-27: the goods somebody wants, for the texts of the journey.
+KehillahJobGoods = {
+	type = task_contract
+	random_valid = no
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_sugar }
+		localization_key = kehillah_job_goods_sugar
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_furs }
+		localization_key = kehillah_job_goods_furs
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_amber }
+		localization_key = kehillah_job_goods_amber
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_incense }
+		localization_key = kehillah_job_goods_incense
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_silk }
+		localization_key = kehillah_job_goods_silk
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_ivory }
+		localization_key = kehillah_job_goods_ivory
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_gems }
+		localization_key = kehillah_job_goods_gems
+	}
+	text = {
+		trigger = { var:kehillah_ct_why ?= flag:goods_spices }
+		localization_key = kehillah_job_goods_spices
+	}
+	text = {
+		fallback = yes
+		localization_key = kehillah_job_goods_other
+	}
+}
+# How the work goes, after where I am (kehillah_ct_status_i_am_there).
+KehillahJobProgress = {
+	type = task_contract
+	random_valid = no
+	text = {
+		trigger = { var:kehillah_ct_worth >= 1 }
+		localization_key = kehillah_job_window_well
+	}
+	text = {
+		trigger = { var:kehillah_ct_worth <= -1 }
+		localization_key = kehillah_job_window_badly
+	}
+	text = {
+		fallback = yes
+		localization_key = kehillah_job_window_fairly
+	}
+}
+# Which part of the work this is.
+KehillahJobPart = {
+	type = task_contract
+	random_valid = no
+	text = {
+		trigger = { var:kehillah_job_stage <= 1 }
+		localization_key = kehillah_job_part_1
+	}
+	text = {
+		trigger = { var:kehillah_job_stage = 2 }
+		localization_key = kehillah_job_part_2
+	}
+	text = {
+		trigger = { var:kehillah_job_stage = 3 }
+		localization_key = kehillah_job_part_3
+	}
+	text = {
+		fallback = yes
+		localization_key = kehillah_job_part_4
+	}
+}
+# He remembers whom we were good to: himself.
+KehillahJobRemembers = {
+	type = task_contract
+	random_valid = no
+	text = {
+		trigger = {
+			NOT = { has_variable = kehillah_ct_taken }
+			save_temporary_scope_as = kehillah_job_offer
+			task_contract_taker.primary_title ?= {
+				is_target_in_variable_list = { name = kehillah_job_well_twice target = scope:kehillah_job_offer.task_contract_employer }
+			}
+		}
+		localization_key = kehillah_job_remembers_twice
+	}
+	text = {
+		trigger = {
+			NOT = { has_variable = kehillah_ct_taken }
+			save_temporary_scope_as = kehillah_job_offer
+			task_contract_taker.primary_title ?= {
+				is_target_in_variable_list = { name = kehillah_job_well_once target = scope:kehillah_job_offer.task_contract_employer }
+			}
+		}
+		localization_key = kehillah_job_remembers_once
+	}
+	text = {
+		fallback = yes
+		localization_key = kehillah_job_nothing
 	}
 }

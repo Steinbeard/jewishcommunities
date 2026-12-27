@@ -172,7 +172,8 @@ class WritingFlowTest(unittest.TestCase):
         # Every finished book is a work of the Ledger now; the old form titles serve inspired sefarim.
         self.assertIn("kehillah_writing_set_ordinary_artifact_identity_effect = yes", read("events/kehillah_sefer_inspiration_events.txt"))
         self.assertIn("kehillah_writing_set_landmark_artifact_identity_effect = yes", effects)
-        self.assertIn("KehillahWritingOrdinaryTitle", news)
+        # 2026-12-27: one notice per book, the Ledger's. The community news no longer repeats it.
+        self.assertNotIn("kehillah_book_news_msg_t", news)
 
     def test_authored_future_work_is_visible_before_historical_date(self) -> None:
         catalog = json.loads(read("scripts/kehillah_library_catalog.json"))["works"]

@@ -1,0 +1,115 @@
+﻿namespace = kehillah_rashi
+
+# =====================================================================
+# Rashi, 1066 (2026-12-27; Daniel: "an event where he gets inspirations for
+# a whole-Talmud and Torah commentaries, like what we're doing with
+# Rambam"). He holds both ideas from here on; each book waits until he has
+# done what it asks (scripts/kehillah_writing_sparks.py NAMED), and then
+# bears its own name.
+#   .0001  what he brought home from Worms
+#   .0002  hidden: the two ideas
+# DOCUMENTED: some ten years of study at Mainz and Worms; the students'
+# notebooks (kuntresim) his Talmud commentary grew from; his comment on
+# the first verse asks why the Torah begins with creation. INVENTED: that
+# his daughter asked it.
+# =====================================================================
+kehillah_rashi.0001 = {
+	type = character_event
+	title = kehillah_rashi.0001.t
+	desc = {
+		desc = kehillah_rashi.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_rashi_daughter }
+				desc = kehillah_rashi.0001.daughter
+			}
+			desc = kehillah_rashi.0001.student
+		}
+		desc = kehillah_rashi.0001.end
+	}
+	theme = learning
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_rashi_daughter }
+		character = scope:kehillah_rashi_daughter
+	}
+	trigger = {
+		is_alive = yes
+		is_ai = no
+		has_trait = kehillah_rabbi_trait
+		NAND = {
+			has_global_variable = kehillah_wk_work_rashi_talmud_written
+			has_global_variable = kehillah_wk_work_rashi_torah_written
+		}
+	}
+	immediate = {
+		character:9002005 ?= {
+			if = {
+				limit = { is_alive = yes is_courtier_of = root }
+				save_scope_as = kehillah_rashi_daughter
+			}
+		}
+	}
+	option = {
+		name = kehillah_rashi.0001.talmud
+		add_trait_xp = { trait = kehillah_rabbi_trait track = talmudics value = 5 }
+		custom_tooltip = kehillah_rashi_ideas_tt
+		hidden_effect = { trigger_event = kehillah_rashi.0002 }
+	}
+	option = {
+		name = kehillah_rashi.0001.torah
+		add_trait_xp = { trait = kehillah_rabbi_trait track = parshanut value = 5 }
+		custom_tooltip = kehillah_rashi_ideas_tt
+		hidden_effect = { trigger_event = kehillah_rashi.0002 }
+	}
+}
+
+# The ideas are given here, not in the option: an option's effects are read
+# again every frame while its tooltip is open. One that finds no place comes
+# back in half a year.
+kehillah_rashi.0002 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOR = {
+					has_global_variable = kehillah_wk_work_rashi_talmud_written
+					var:kehillah_spark_talmudics_1_hist ?= flag:work_rashi_talmud
+					var:kehillah_spark_talmudics_2_hist ?= flag:work_rashi_talmud
+				}
+			}
+			kehillah_spark_receive_own_idea_effect = { WORK = work_rashi_talmud }
+		}
+		if = {
+			limit = {
+				NOR = {
+					has_global_variable = kehillah_wk_work_rashi_torah_written
+					var:kehillah_spark_parshanut_1_hist ?= flag:work_rashi_torah
+					var:kehillah_spark_parshanut_2_hist ?= flag:work_rashi_torah
+				}
+			}
+			kehillah_spark_receive_own_idea_effect = { WORK = work_rashi_torah }
+		}
+		if = {
+			limit = {
+				OR = {
+					NOR = {
+						has_global_variable = kehillah_wk_work_rashi_talmud_written
+						var:kehillah_spark_talmudics_1_hist ?= flag:work_rashi_talmud
+						var:kehillah_spark_talmudics_2_hist ?= flag:work_rashi_talmud
+					}
+					NOR = {
+						has_global_variable = kehillah_wk_work_rashi_torah_written
+						var:kehillah_spark_parshanut_1_hist ?= flag:work_rashi_torah
+						var:kehillah_spark_parshanut_2_hist ?= flag:work_rashi_torah
+					}
+				}
+			}
+			trigger_event = { id = kehillah_rashi.0002 days = 180 }
+			debug_log = "kehillah_rashi: no room for one of the two ideas yet"
+		}
+		else = { debug_log = "kehillah_rashi: he has both ideas" }
+	}
+}

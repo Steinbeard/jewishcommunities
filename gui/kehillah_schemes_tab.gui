@@ -3,8 +3,8 @@
 # Study and writing are "political" schemes, so that they stand beside the one
 # personal scheme (common/schemes/scheme_types/kehillah_study_torah_scheme.txt).
 # Vanilla shows that group only to republics, administrative realms and the
-# like. Here it is also shown to anybody who has a scheme in it, and outside
-# those governments it is called "Scholarly Schemes".
+# like. It is also shown to Jewish characters and anyone with a scheme in it.
+# Governments that use political schemes retain a combined heading for Jews.
 # GENERATED from vanilla's type schemes_tab_vbox by
 # scripts/kehillah_make_schemes_tab.py. The changes are tagged "Jewish
 # Communities 2026-12-24"; do not edit by hand.
@@ -170,19 +170,25 @@ types IntrigueWindowTypes
 						name = "my_political_schemes"
 						datacontext = "[IntrigueWindow.GetPoliticalSchemes]"
 						datacontext = "[IntrigueWindow.GetCharacter]"
-						visible = "[Or( SkillSchemeGroup.HasSchemes, Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) )]" # Jewish Communities 2026-12-24
+						visible = "[Or3( SkillSchemeGroup.HasSchemes, GetScriptedGui('kehillah_scholarly_schemes_visible').IsShown(GuiScope.SetRoot(Character.MakeScope).End), Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) )]" # Jewish Communities 2026-12-24
 						layoutpolicy_horizontal = expanding
 
 						text_label_center = {
 							layoutpolicy_horizontal = expanding
 							text = "[political_schemes|E]"
-							visible = "[Not( Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) )]" # Jewish Communities 2026-12-24
+							visible = "[And( Not( Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) ), Not( GetScriptedGui('kehillah_scholarly_schemes_visible').IsShown(GuiScope.SetRoot(Character.MakeScope).End) ) )]" # Jewish Communities 2026-12-24
 						}
 
 						text_label_center = {
 							layoutpolicy_horizontal = expanding
 							text = "KEHILLAH_LEARNING_SCHEMES"
 							visible = "[Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) )]" # Jewish Communities 2026-12-24
+						}
+
+						text_label_center = {
+							layoutpolicy_horizontal = expanding
+							text = "KEHILLAH_POLITICAL_AND_LEARNING_SCHEMES"
+							visible = "[And( GetScriptedGui('kehillah_scholarly_schemes_visible').IsShown(GuiScope.SetRoot(Character.MakeScope).End), Not( Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) ) )]" # Jewish Communities 2026-12-24
 						}
 
 						vbox = {
@@ -200,11 +206,41 @@ types IntrigueWindowTypes
 
 						text_multi = {
 							name = "no_own_political_schemes"
-							visible = "[Not( SkillSchemeGroup.HasSchemes )]"
+							visible = "[And( Not( SkillSchemeGroup.HasSchemes ), And( Not( Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) ), Not( GetScriptedGui('kehillah_scholarly_schemes_visible').IsShown(GuiScope.SetRoot(Character.MakeScope).End) ) ) )]"
 							layoutpolicy_horizontal = expanding
 							minimumsize = { 0 110  }
 
 							text = "SCHEME_WINDOW_NOT_OWNED_SCHEMES"
+							default_format = "#low;italic"
+							align = center
+
+							background = {
+								using = Background_Area
+							}
+						}
+
+						text_multi = {
+							name = "no_own_scholarly_schemes"
+							visible = "[And( Not( SkillSchemeGroup.HasSchemes ), Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) )]"
+							layoutpolicy_horizontal = expanding
+							minimumsize = { 0 110  }
+
+							text = "KEHILLAH_NO_SCHOLARLY_SCHEMES"
+							default_format = "#low;italic"
+							align = center
+
+							background = {
+								using = Background_Area
+							}
+						}
+
+						text_multi = {
+							name = "no_own_combined_schemes"
+							visible = "[And( Not( SkillSchemeGroup.HasSchemes ), And( GetScriptedGui('kehillah_scholarly_schemes_visible').IsShown(GuiScope.SetRoot(Character.MakeScope).End), Not( Or( Character.GetGovernment.IsType( 'kehillah_government' ), Not( Or3( Character.GetGovernment.HasGovernmentFlag( 'government_is_republic' ), GetSituation( 'guelph_ghibelline' ).IsParticipant( Character.Self ), Or4( Character.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'japan_feudal_government' ), Character.GetTopLiege.GetGovernment.HasMechanic( 'administrative' ), Character.GetGovernment.IsType( 'mandala_government' ) ) ) ) ) ) ) )]"
+							layoutpolicy_horizontal = expanding
+							minimumsize = { 0 110  }
+
+							text = "KEHILLAH_NO_POLITICAL_AND_SCHOLARLY_SCHEMES"
 							default_format = "#low;italic"
 							align = center
 

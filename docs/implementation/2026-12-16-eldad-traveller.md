@@ -6,6 +6,30 @@ Eldad's visible story begins at a new-game start if he is alive and an adventure
 
 Kairouan's text mentions the elders' possible inquiry to Sura; it does not create a Gaon, a responsum, or claim the conversation is exactly historical. In the surviving [Kairouan inquiry and responsum](https://www.posenlibrary.com/entry/responsum-eldad-ha-dani), the community questioned Eldad's account and customs; a later gaonic reply was reassuring. The narrative leaves the truth of his claims unresolved. Other communities and routes work without Kairouan. A title-level marker makes progress distinct per community; it is deliberately specific to Eldad, the one historical character.
 
+**2026-12-26 (Daniel: "this event feels confusing").** The introduction now says who Eldad claims to be, the goal of three communities and why his customs matter, and both choices have tooltips. It is an ordinary event showing Eldad himself; the full-screen picture was of a European knight. What the choices do has not changed. Live check pending. Later the same day, at Daniel's suggestion, the choice became whether Eldad believes his own story: if he does, he founds Minhag Dan; if he made it up, he keeps his rite. The founding choice at the end now reads as Eldad coming to believe it.
+
+**2026-12-27 (Daniel: "fix the story for Eldad HaDani so it's fun to play it").** Every audience used to be the same
+question and the same roll. Now:
+
+- **Each community asks about one part of his tale:** the river Sambation, the wars, his road or his laws. Kairouan asks about the
+  laws, as it did in history. He answers plainly (Diplomacy, or Learning for the laws; easier, little Prestige) or with a wonder
+  (Intrigue; harder, more Prestige).
+- **What he said is remembered.** If a part comes up again, the same answer is easier to believe and a different one is harder. The
+  story's own description lists what he has told.
+- **The opening choice counts.** Starting the Minhag of Dan makes plain answers come easier, and going on without it makes wonders come easier.
+- **Asking for a letter** from a community that believed him helps at the next one.
+- **Called a fake, he can appeal once to the Gaon of Sura.** The answer comes in three to five months. A kind one makes the community that
+  doubted him count after all. The laws told plainly help, and wonders hurt.
+- **Two scenes on the road:** a merchant who has been to Cush (pay him, frighten him off or take him along) after the first
+  community, and a letter from Yehuda ibn Quraysh of Tahert after the second.
+- **Three endings:** write his book (an artifact), found the rite, or go on travelling.
+
+The river, the man-eaters, the ransom of thirty-two gold pieces, Kairouan's question and the Gaon's answer are in the sources, and Ibn Quraysh
+quotes the Danite's Hebrew. The merchant is invented, and so is the grammarian writing to him.
+
+Debug events: `kehillah_eldad_debug.8` (the Gaon), `.9` (the merchant), `.10` (Tahert), `.11` (the book), `.12` (logs what he has told).
+Not played yet.
+
 ## Live checklist
 
 Pending: a Terra tester reached the bookmark selector, but a mistakenly selected 1066 game stalled while loading before the tester could switch to 867; no story checks ran. The later Terra rite probe was unrun because the CK3 MCP tools were unavailable. A separate isolated opening-scene attempt did not reach a verified playable 867 state. [Attempt log](../testing/2026-12-16-eldad-traveller-live-playtest-log.md). On a fresh 867 start, verify the Stories counter, a visit, the Intrigue-versus-Learning challenge and all three results, honor and gold transfer, both retry timers, Kairouan text, distinct-community gating, third-success conclusion, death and no restart. Test both opening choices on separate new games, check the introduction fires once for player Eldad and not other characters or on save reload, verify a declined founding remains available at the conclusion, and verify the early founding hides that later option. Confirm the rite is absent before selection, then inspect its name, faith, doctrines, readings and follower conversion; save and reload and run the creation probe twice to check identity and reuse. Check a pre-existing save for first-visit initialization. Compare error.log with the boot baseline and inspect the Stories interface. `event kehillah_eldad_debug.1` logs story count and completion as Eldad; `.2` opens the Kairouan encounter if it has a living holder; `.3`, `.4` and `.5` force the convinced, unsure and accused outcomes for UI checks; `.6` creates or reuses the rite twice and logs the selected and stored identities on a disposable save; `.7` resets the opening marker and reopens the introduction for a player-controlled adventurer Eldad. This debug shortcut bypasses the normal availability and per-community gates; use the ordinary visit to verify those gates.

@@ -1,0 +1,58 @@
+﻿# =====================================================================
+# THE WAR FOR JERUSALEM of a man who says he is the Messiah (2026-12-27;
+# kehillah_messiah_march_effects.txt). The shape is the Jewish revolt's
+# (kehillah_revolt_cb.txt): only script declares it, and it names no target title, so
+# the engine never checks one against a leader without land. What is won is Jerusalem
+# and the counties of Palestine that lie in the defender's realm.
+# =====================================================================
+kehillah_ms_march_cb = {
+	icon = minor_religious_war
+	group = event
+	ai = no
+	allow_hostages = no
+	cost = {}
+
+	allowed_for_character = { has_variable = kehillah_ms_march }
+	allowed_against_character = { always = yes }
+
+	target_titles = none
+	target_top_liege_if_outside_realm = no
+
+	should_invalidate = {
+		OR = {
+			NOT = { exists = scope:attacker }
+			scope:attacker = { NOT = { has_variable = kehillah_ms_march } }
+			NOT = { exists = title:c_jerusalem.holder }
+			NOT = { title:c_jerusalem.holder.top_liege = scope:defender }
+		}
+	}
+
+	max_attacker_score_from_battles = 60
+	max_defender_score_from_battles = 100
+	max_attacker_score_from_occupation = 100
+	max_defender_score_from_occupation = 0
+	full_occupation_by_defender_gives_victory = no
+	landless_attacker_needs_armies = yes
+	attacker_capital_gives_war_score = no
+	attacker_wargoal_percentage = 0.8
+
+	war_name = "KEHILLAH_MS_WAR_NAME"
+	on_invalidated_desc = msg_invalidate_war_title
+
+	on_declaration = { debug_log = "KEHILLAH_MESSIAH: the war for Jerusalem is declared" }
+	on_primary_attacker_death = invalidate
+	on_primary_defender_death = inherit
+
+	on_victory_desc = { desc = kehillah_ms_march_cb_victory_desc }
+	on_victory = {
+		scope:attacker = { kehillah_ms_march_won_effect = yes }
+	}
+	on_white_peace_desc = { desc = kehillah_ms_march_cb_defeat_desc }
+	on_white_peace = {
+		scope:attacker = { kehillah_ms_march_lost_effect = yes }
+	}
+	on_defeat_desc = { desc = kehillah_ms_march_cb_defeat_desc }
+	on_defeat = {
+		scope:attacker = { kehillah_ms_march_lost_effect = yes }
+	}
+}

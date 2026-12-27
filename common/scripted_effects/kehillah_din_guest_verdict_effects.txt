@@ -1,0 +1,142 @@
+﻿# What the court ruled, for a player who did not preside. Three callers, one
+# text (events/kehillah_din_guest_verdict_events.txt):
+#   kehillah_din_guest_verdict_effect           a guest on the bench
+#   kehillah_din_verdict_to_others_effect       everyone else who is there, and
+#                                               the two sides wherever they are
+# 2026-12-27 (Daniel: "they don't show guest judges or participants what the
+# actual case results are").
+
+# Scope: activity. Preserve the verdict before the presiding judge advances the docket.
+kehillah_din_guest_verdict_effect = {
+ if = {
+  limit = { exists = var:$JUDGE$ var:$JUDGE$ = { is_ai = no NOT = { this = root } } exists = var:kehillah_din_vote_$SEAT$_position exists = var:kehillah_din_vote_$SEAT$_success }
+  save_temporary_scope_as = kbd_guest_verdict_activity
+  var:$JUDGE$ = {
+   kehillah_din_verdict_copy_effect = yes
+   set_variable = { name = kehillah_guest_verdict_own_position value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_$SEAT$_position days = 120 }
+   set_variable = { name = kehillah_guest_verdict_success value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_$SEAT$_success days = 120 }
+   set_variable = { name = kehillah_guest_verdict_exceptional value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_$SEAT$_exceptional days = 120 }
+   trigger_event = { id = kehillah_din_guest_verdict.0001 days = 1 }
+  }
+ }
+}
+
+# Scope: activity.
+kehillah_din_verdict_to_others_effect = {
+ save_temporary_scope_as = kbd_guest_verdict_activity
+ every_attending_character = {
+  limit = {
+   is_ai = no
+   NOR = {
+    this = root
+    this = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_judge2
+    this = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_judge3
+   }
+  }
+  kehillah_din_verdict_copy_effect = yes
+  trigger_event = { id = kehillah_din_guest_verdict.0001 days = 1 }
+ }
+ kehillah_din_verdict_to_side_effect = { SIDE = kehillah_bet_din_litigant_a }
+ kehillah_din_verdict_to_side_effect = { SIDE = kehillah_bet_din_litigant_b }
+}
+
+# Scope: activity. A side in the case who is not at the sitting himself.
+kehillah_din_verdict_to_side_effect = {
+ if = {
+  limit = {
+   exists = var:$SIDE$
+   var:$SIDE$ = {
+    is_ai = no
+    NOT = { this = root }
+    NOT = { involved_activity ?= scope:kbd_guest_verdict_activity }
+   }
+  }
+  var:$SIDE$ = {
+   kehillah_din_verdict_copy_effect = yes
+   trigger_event = { id = kehillah_din_guest_verdict.0001 days = 1 }
+  }
+ }
+}
+
+# Scope: the player who is told. Reads scope:kbd_guest_verdict_activity.
+kehillah_din_verdict_copy_effect = {
+   if = { limit = { has_variable = kehillah_guest_verdict_own_position } remove_variable = kehillah_guest_verdict_own_position }
+   if = { limit = { has_variable = kehillah_guest_verdict_advice } remove_variable = kehillah_guest_verdict_advice }
+   if = { limit = { has_variable = kehillah_guest_verdict_charity } remove_variable = kehillah_guest_verdict_charity }
+   if = { limit = { has_variable = kehillah_guest_verdict_tally } remove_variable = kehillah_guest_verdict_tally }
+   if = { limit = { has_variable = kehillah_guest_litigant_a } remove_variable = kehillah_guest_litigant_a }
+   if = { limit = { has_variable = kehillah_guest_litigant_b } remove_variable = kehillah_guest_litigant_b }
+   if = { limit = { has_variable = kehillah_guest_cast_beadle } remove_variable = kehillah_guest_cast_beadle }
+   if = { limit = { has_variable = kehillah_guest_cast_boy } remove_variable = kehillah_guest_cast_boy }
+   if = { limit = { has_variable = kehillah_guest_cast_bride } remove_variable = kehillah_guest_cast_bride }
+   if = { limit = { has_variable = kehillah_guest_cast_brother } remove_variable = kehillah_guest_cast_brother }
+   if = { limit = { has_variable = kehillah_guest_cast_captive } remove_variable = kehillah_guest_cast_captive }
+   if = { limit = { has_variable = kehillah_guest_cast_carter } remove_variable = kehillah_guest_cast_carter }
+   if = { limit = { has_variable = kehillah_guest_cast_child } remove_variable = kehillah_guest_cast_child }
+   if = { limit = { has_variable = kehillah_guest_cast_father } remove_variable = kehillah_guest_cast_father }
+   if = { limit = { has_variable = kehillah_guest_cast_girl } remove_variable = kehillah_guest_cast_girl }
+   if = { limit = { has_variable = kehillah_guest_cast_girl1 } remove_variable = kehillah_guest_cast_girl1 }
+   if = { limit = { has_variable = kehillah_guest_cast_girl2 } remove_variable = kehillah_guest_cast_girl2 }
+   if = { limit = { has_variable = kehillah_guest_cast_husband } remove_variable = kehillah_guest_cast_husband }
+   if = { limit = { has_variable = kehillah_guest_cast_levi } remove_variable = kehillah_guest_cast_levi }
+   if = { limit = { has_variable = kehillah_guest_cast_lord } remove_variable = kehillah_guest_cast_lord }
+   if = { limit = { has_variable = kehillah_guest_cast_newwife } remove_variable = kehillah_guest_cast_newwife }
+   if = { limit = { has_variable = kehillah_guest_cast_othertown } remove_variable = kehillah_guest_cast_othertown }
+   if = { limit = { has_variable = kehillah_guest_cast_partner } remove_variable = kehillah_guest_cast_partner }
+   if = { limit = { has_variable = kehillah_guest_cast_rabbi } remove_variable = kehillah_guest_cast_rabbi }
+   if = { limit = { has_variable = kehillah_guest_cast_reader } remove_variable = kehillah_guest_cast_reader }
+   if = { limit = { has_variable = kehillah_guest_cast_son } remove_variable = kehillah_guest_cast_son }
+   if = { limit = { has_variable = kehillah_guest_cast_witness } remove_variable = kehillah_guest_cast_witness }
+   if = { limit = { has_variable = kehillah_guest_vote_1_judge } remove_variable = kehillah_guest_vote_1_judge }
+   if = { limit = { has_variable = kehillah_guest_vote_1_position } remove_variable = kehillah_guest_vote_1_position }
+   if = { limit = { has_variable = kehillah_guest_vote_1_success } remove_variable = kehillah_guest_vote_1_success }
+   if = { limit = { has_variable = kehillah_guest_vote_2_judge } remove_variable = kehillah_guest_vote_2_judge }
+   if = { limit = { has_variable = kehillah_guest_vote_2_position } remove_variable = kehillah_guest_vote_2_position }
+   if = { limit = { has_variable = kehillah_guest_vote_2_success } remove_variable = kehillah_guest_vote_2_success }
+   if = { limit = { has_variable = kehillah_guest_vote_3_judge } remove_variable = kehillah_guest_vote_3_judge }
+   if = { limit = { has_variable = kehillah_guest_vote_3_position } remove_variable = kehillah_guest_vote_3_position }
+   if = { limit = { has_variable = kehillah_guest_vote_3_success } remove_variable = kehillah_guest_vote_3_success }
+   set_variable = { name = kehillah_guest_verdict_case value = scope:kbd_guest_verdict_activity.var:kehillah_din_case days = 120 }
+   set_variable = { name = kehillah_guest_verdict_position value = scope:kbd_guest_verdict_activity.var:kehillah_din_panel_winner days = 120 }
+   scope:kbd_guest_verdict_activity.var:kehillah_bet_din_litigant_a ?= { save_temporary_scope_as = kbd_guest_party_a }
+   if = { limit = { exists = scope:kbd_guest_party_a } set_variable = { name = kehillah_court_cast_a value = scope:kbd_guest_party_a days = 120 } }
+   scope:kbd_guest_verdict_activity.var:kehillah_bet_din_litigant_b ?= { save_temporary_scope_as = kbd_guest_party_b }
+   if = { limit = { exists = scope:kbd_guest_party_b } set_variable = { name = kehillah_court_cast_b value = scope:kbd_guest_party_b days = 120 } }
+   scope:kbd_guest_verdict_activity.var:kehillah_din_cast_partner ?= { save_temporary_scope_as = kbd_guest_partner }
+   if = { limit = { exists = scope:kbd_guest_partner } set_variable = { name = kehillah_din_cast_partner value = scope:kbd_guest_partner days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_case97_private_advice_given } set_variable = { name = kehillah_guest_verdict_advice value = scope:kbd_guest_verdict_activity.var:kehillah_din_case97_private_advice_given days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_charity_funded } set_variable = { name = kehillah_guest_verdict_charity value = scope:kbd_guest_verdict_activity.var:kehillah_din_charity_funded days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_tally } set_variable = { name = kehillah_guest_verdict_tally value = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_tally days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_party_a } set_variable = { name = kehillah_guest_litigant_a value = scope:kbd_guest_party_a days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_party_b } set_variable = { name = kehillah_guest_litigant_b value = scope:kbd_guest_party_b days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_beadle } set_variable = { name = kehillah_guest_cast_beadle value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_beadle days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_boy } set_variable = { name = kehillah_guest_cast_boy value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_boy days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_bride } set_variable = { name = kehillah_guest_cast_bride value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_bride days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_brother } set_variable = { name = kehillah_guest_cast_brother value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_brother days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_captive } set_variable = { name = kehillah_guest_cast_captive value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_captive days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_carter } set_variable = { name = kehillah_guest_cast_carter value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_carter days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_child } set_variable = { name = kehillah_guest_cast_child value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_child days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_father } set_variable = { name = kehillah_guest_cast_father value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_father days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_girl } set_variable = { name = kehillah_guest_cast_girl value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_girl days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_girl1 } set_variable = { name = kehillah_guest_cast_girl1 value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_girl1 days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_girl2 } set_variable = { name = kehillah_guest_cast_girl2 value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_girl2 days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_husband } set_variable = { name = kehillah_guest_cast_husband value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_husband days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_levi } set_variable = { name = kehillah_guest_cast_levi value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_levi days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_lord } set_variable = { name = kehillah_guest_cast_lord value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_lord days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_newwife } set_variable = { name = kehillah_guest_cast_newwife value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_newwife days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_othertown } set_variable = { name = kehillah_guest_cast_othertown value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_othertown days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_partner } set_variable = { name = kehillah_guest_cast_partner value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_partner days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_rabbi } set_variable = { name = kehillah_guest_cast_rabbi value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_rabbi days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_reader } set_variable = { name = kehillah_guest_cast_reader value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_reader days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_son } set_variable = { name = kehillah_guest_cast_son value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_son days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_witness } set_variable = { name = kehillah_guest_cast_witness value = scope:kbd_guest_verdict_activity.var:kehillah_din_cast_witness days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_av_beit_din } set_variable = { name = kehillah_guest_vote_1_judge value = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_av_beit_din days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_1_position } set_variable = { name = kehillah_guest_vote_1_position value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_1_position days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_1_success } set_variable = { name = kehillah_guest_vote_1_success value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_1_success days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_judge2 } set_variable = { name = kehillah_guest_vote_2_judge value = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_judge2 days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_2_position } set_variable = { name = kehillah_guest_vote_2_position value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_2_position days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_2_success } set_variable = { name = kehillah_guest_vote_2_success value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_2_success days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_judge3 } set_variable = { name = kehillah_guest_vote_3_judge value = scope:kbd_guest_verdict_activity.var:kehillah_bet_din_judge3 days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_3_position } set_variable = { name = kehillah_guest_vote_3_position value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_3_position days = 120 } }
+   if = { limit = { exists = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_3_success } set_variable = { name = kehillah_guest_vote_3_success value = scope:kbd_guest_verdict_activity.var:kehillah_din_vote_3_success days = 120 } }
+}

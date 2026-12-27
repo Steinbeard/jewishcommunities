@@ -32,3 +32,91 @@ kehillah_founding.0001 = {
 		}
 	}
 }
+
+# The first evening (2026-12-27). Root: a player, the day after he founded a
+# community: what came with him and what was left behind. The scopes are
+# kehillah_founding_count_company_effect's; a founder without a camp has none.
+kehillah_founding.0002 = {
+	type = character_event
+	title = kehillah_founding.0002.t
+	desc = {
+		desc = kehillah_founding.0002.desc_open
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_founding_origin }
+				desc = kehillah_founding.0002.desc_exiles
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_founding_camp }
+				desc = kehillah_founding.0002.desc_camp
+			}
+			desc = kehillah_founding.0002.desc_alone
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_founding_companion }
+			desc = kehillah_founding.0002.desc_companion
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_founding_lord }
+			desc = kehillah_founding.0002.desc_lord
+		}
+	}
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = personality_honorable
+	}
+	right_portrait = {
+		trigger = { exists = scope:kehillah_founding_companion }
+		character = scope:kehillah_founding_companion
+		animation = happiness
+	}
+	lower_right_portrait = {
+		trigger = { exists = scope:kehillah_founding_lord }
+		character = scope:kehillah_founding_lord
+	}
+
+	trigger = {
+		is_ai = no
+		government_has_flag = government_is_kehillah
+		exists = primary_title
+		exists = domicile.domicile_location.county
+	}
+
+	immediate = {
+		domicile.domicile_location.county = {
+			save_scope_as = kehillah_founding_home
+			holder.top_liege ?= {
+				if = {
+					limit = { NOT = { this = root } }
+					save_scope_as = kehillah_founding_lord
+				}
+			}
+		}
+		primary_title.var:kehillah_founded_by_exiles_from ?= { save_scope_as = kehillah_founding_origin }
+		if = {
+			limit = {
+				exists = scope:kehillah_founding_companion
+				scope:kehillah_founding_companion = { NOT = { is_courtier_of = root } }
+			}
+			clear_saved_scope = kehillah_founding_companion
+		}
+	}
+
+	option = {
+		name = kehillah_founding.0002.a
+		if = {
+			limit = {
+				exists = scope:kehillah_founding_people
+				scope:kehillah_founding_people > 0
+			}
+			custom_tooltip = kehillah_founding_people_tt
+		}
+		if = {
+			limit = { exists = scope:kehillah_founding_camp }
+			custom_tooltip = kehillah_founding_camp_tt
+			custom_tooltip = kehillah_founding_gold_tt
+		}
+		custom_tooltip = kehillah_founding_books_tt
+	}
+}

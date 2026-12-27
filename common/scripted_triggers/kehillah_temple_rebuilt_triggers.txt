@@ -1,0 +1,121 @@
+﻿# The Temple is rebuilt (common/scripted_effects/kehillah_temple_rebuilt_effects.txt).
+
+# No scope. The Temple stands in Jerusalem, and a Jew who would have it there
+# holds the county. The Samaritans' place is Gerizim.
+kehillah_tr_house_stands_trigger = {
+	title:c_jerusalem = {
+		any_county_province = { has_building_or_higher = temple_in_jerusalem_01 }
+		holder ?= {
+			is_jewish_character_trigger = yes
+			NOT = { kehillah_uses_gerizim_service_trigger = yes }
+		}
+	}
+}
+
+# Scope: a leader. What his rite holds, not what he holds himself. A rite that
+# holds something of both looks for the offerings.
+kehillah_tr_rite_wants_offerings_trigger = {
+	rite ?= {
+		OR = {
+			rite_has_tenet = tenet_kehillah_messianic_hope
+			rite_has_tenet = tenet_kehillah_temple_service
+			rite_has_tenet = tenet_kehillah_avelei_tziyon
+		}
+	}
+}
+kehillah_tr_rite_wants_prayer_trigger = {
+	rite ?= {
+		OR = {
+			rite_has_tenet = tenet_kehillah_sacred_liturgy
+			rite_has_tenet = tenet_kehillah_scholarly_study
+		}
+	}
+}
+
+# Scope: a man; needs scope:kehillah_tr_builder. The same as the decision asks of
+# a courtier (kehillah_kohen_gadol_courtier_candidate_trigger).
+kehillah_tr_kohen_trigger = {
+	is_adult = yes
+	is_male = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_ruler = no
+	has_trait = kohen
+	faith = scope:kehillah_tr_builder.faith
+}
+# He is not the one who will follow his lord, the builder's own heir included: a
+# man on the church's government inherits no house's land, and a player can't go on
+# as one.
+kehillah_tr_kohen_may_leave_trigger = {
+	trigger_if = {
+		limit = { exists = liege }
+		NOR = {
+			is_primary_heir_of = liege
+			is_player_heir_of = liege
+		}
+	}
+}
+
+# Scope: the builder. He is a Kohen, and may hold the office himself. A count may
+# not: the office is a duchy without land, so it would be his first title, and his
+# land would no longer be what his heir, or the player, goes on with.
+kehillah_tr_may_serve_trigger = {
+	kehillah_tr_is_kohen_trigger = yes
+	kehillah_kohen_gadol_priest_king_trigger = yes
+}
+kehillah_tr_is_kohen_trigger = {
+	is_adult = yes
+	is_male = yes
+	is_imprisoned = no
+	is_incapable = no
+	has_trait = kohen
+	NOT = { exists = scope:kehillah_tr_debug_nobody }
+}
+
+# Scope: the builder. The man he named can still take the office: the letter may
+# have lain open for weeks.
+kehillah_tr_chosen_is_free_trigger = {
+	OR = {
+		AND = {
+			var:kehillah_tr_chosen ?= this
+			kehillah_tr_may_serve_trigger = yes
+		}
+		var:kehillah_tr_chosen ?= {
+			is_alive = yes
+			kehillah_tr_kohen_trigger = yes
+		}
+	}
+}
+
+# Scope: whoever reads the letter.
+kehillah_tr_may_travel_trigger = {
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_at_war = no
+	is_travelling = no
+	NOT = { exists = involved_activity }
+}
+
+# Scope: a ruler. The Temple stands and he holds Jerusalem.
+kehillah_tr_holds_the_house_trigger = {
+	title:c_jerusalem.holder ?= this
+	kehillah_tr_house_stands_trigger = yes
+}
+# Scope: the builder. His faith has a High Priest at Jerusalem. Another faith's, or
+# the Samaritans' own, does not stand in the way.
+kehillah_tr_high_priest_sits_trigger = {
+	faith = { kehillah_kohen_gadol_sits_trigger = yes }
+}
+# No scope. The masons are at work on it. Of all buildings only the Temple has
+# this flag.
+kehillah_tr_being_built_trigger = {
+	title:b_jerusalem.title_province = {
+		OR = {
+			has_construction_with_flag = holy_building_judaism
+			# The Temple is the Dome's own district: asked there too, so that a work
+			# under way is never missed and its price given back.
+			special_district ?= { has_construction_with_flag = holy_building_judaism }
+		}
+	}
+}

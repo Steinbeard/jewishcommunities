@@ -40,17 +40,19 @@ kehillah_cand_declare_effect = {
 	debug_log_scopes = yes
 }
 
-# Root: an AI community leader who is old or ill. His community writes to
+# Root: an AI community leader who is dying. His community writes to
 # one Jewish player who could stand for the seat: a community leader or a
 # landless adventurer, of his faith, near enough to hear of the seat, and a
 # rabbi or a man of learning. The invitee is told in kehillah_candidacy.0040;
 # the invitation is a variable on him that expires by itself, and the seat
-# does not write again for a while.
+# does not write again for a while. Nor does any other seat write to him
+# (2026-12-27): one letter in some years, whatever he answers.
 kehillah_cand_send_invitation_effect = {
 	primary_title = { save_scope_as = kehillah_invite_seat }
 	random_player = {
 		limit = {
 			NOT = { has_variable = kehillah_invited_to_seat }
+			NOT = { has_variable = kehillah_letter_cooldown }
 			kehillah_cand_free_to_declare_trigger = yes
 			kehillah_cand_can_weigh_seat_trigger = {
 				CAND = this
@@ -80,6 +82,11 @@ kehillah_cand_send_invitation_effect = {
 				value = scope:kehillah_invite_seat
 				years = kehillah_cand_invitation_years_value
 			}
+			set_variable = {
+				name = kehillah_letter_cooldown
+				value = yes
+				years = kehillah_cand_letter_cooldown_years_value
+			}
 			trigger_event = kehillah_candidacy.0040
 		}
 		scope:kehillah_invite_seat = {
@@ -93,9 +100,10 @@ kehillah_cand_send_invitation_effect = {
 	}
 }
 
-# Root: the candidate. Ends his candidacy, takes back the investment while
+# Scope: the candidate, not always root: a winner ends his rivals' too. Ends his candidacy, takes back the investment while
 # it is still on the title, and starts a cooldown of $YEARS$ years.
 kehillah_cand_end_candidacy_effect = {
+	save_scope_as = cand_ending
 	if = {
 		limit = { exists = var:kehillah_candidacy_target }
 		var:kehillah_candidacy_target = { save_scope_as = cand_end_seat }
@@ -104,12 +112,12 @@ kehillah_cand_end_candidacy_effect = {
 				limit = {
 					is_target_in_variable_list = {
 						name = kehillah_declared_candidates
-						target = root
+						target = scope:cand_ending
 					}
 				}
 				remove_list_variable = {
 					name = kehillah_declared_candidates
-					target = root
+					target = scope:cand_ending
 				}
 			}
 		}
@@ -117,14 +125,14 @@ kehillah_cand_end_candidacy_effect = {
 			limit = {
 				succession_appointment_score_invested = {
 					title = scope:cand_end_seat
-					candidate = root
+					candidate = scope:cand_ending
 					value > 0
 				}
 			}
 			scope:cand_end_seat = {
 				change_appointment_investment = {
-					target = root
-					investor = root
+					target = scope:cand_ending
+					investor = scope:cand_ending
 					value = {
 						value = kehillah_cand_investment_value
 						multiply = -1
@@ -261,11 +269,96 @@ kehillah_cand_remove_building_effect = {
 }
 
 kehillah_cand_clear_quarter_effect = {
+	# The upgrades inside other buildings, and the trades, before the buildings
+	# that house them (2026-12-27).
+	kehillah_cand_remove_building_effect = { B = kehillah_bet_din_chamber_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_genizah_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_book_room_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_kollel_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_students_hall_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_responsa_office_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_copyists_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_pinkas_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_tax_assessors_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_archive_privileges_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_kuppah_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_tamchui_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_hostel_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_burial_society_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_matzah_bakery_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_town_sales_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_bond_chest_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_pledge_store_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_court_jew_office_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_diaspora_network_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_fair_stalls_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_watch_house_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_strong_room_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_refuge_tower_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_spice_sellers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_curtain_makers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_tailors_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_shoemakers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_chandlers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_bookbinders_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_soap_makers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_metalsmiths_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_carpenters_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_stonemasons_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_winery_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_winery_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_dyers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_dyers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_silk_weavers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_silk_weavers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_goldsmiths_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_goldsmiths_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_tanners_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_tanners_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_glassmakers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_glassmakers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_clothiers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_clothiers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_apothecaries_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_apothecaries_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_orchard_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_orchard_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_olive_press_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_olive_press_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_beekeepers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_beekeepers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_fishers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_fishers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_dairy_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_dairy_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_parchment_makers_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_trade_parchment_makers_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_bankers_row_03 }
+	kehillah_cand_remove_building_effect = { B = kehillah_bankers_row_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_bankers_row_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_funduq_03 }
+	kehillah_cand_remove_building_effect = { B = kehillah_funduq_02 }
+	kehillah_cand_remove_building_effect = { B = kehillah_funduq_01 }
+	# The wall is lowered to the open entrance every Quarter starts with.
+	if = {
+		limit = { has_domicile_building = kehillah_wall_03 }
+		lower_domicile_building_no_refund = kehillah_wall_03
+	}
+	if = {
+		limit = { has_domicile_building = kehillah_wall_02 }
+		lower_domicile_building_no_refund = kehillah_wall_02
+	}
+	if = {
+		limit = { has_domicile_building = kehillah_wall_01 }
+		lower_domicile_building_no_refund = kehillah_wall_01
+	}
 	kehillah_cand_remove_building_effect = { B = kehillah_synagogue_05 }
 	kehillah_cand_remove_building_effect = { B = kehillah_synagogue_04 }
 	kehillah_cand_remove_building_effect = { B = kehillah_synagogue_03 }
 	kehillah_cand_remove_building_effect = { B = kehillah_synagogue_02 }
 	kehillah_cand_remove_building_effect = { B = kehillah_synagogue_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_beit_midrash_05 }
+	kehillah_cand_remove_building_effect = { B = kehillah_beit_midrash_04 }
 	kehillah_cand_remove_building_effect = { B = kehillah_beit_midrash_03 }
 	kehillah_cand_remove_building_effect = { B = kehillah_beit_midrash_02 }
 	kehillah_cand_remove_building_effect = { B = kehillah_beit_midrash_01 }
@@ -274,6 +367,7 @@ kehillah_cand_clear_quarter_effect = {
 	kehillah_cand_remove_building_effect = { B = kehillah_countinghouse_01 }
 	kehillah_cand_remove_building_effect = { B = kehillah_mikvah_02 }
 	kehillah_cand_remove_building_effect = { B = kehillah_mikvah_01 }
+	kehillah_cand_remove_building_effect = { B = kehillah_hekdesh_03 }
 	kehillah_cand_remove_building_effect = { B = kehillah_hekdesh_02 }
 	kehillah_cand_remove_building_effect = { B = kehillah_hekdesh_01 }
 	kehillah_cand_remove_building_effect = { B = kehillah_study_sofer_02 }
@@ -291,18 +385,426 @@ kehillah_cand_clear_quarter_effect = {
 }
 
 # ---------------------------------------------------------------------
+# WHO LIVES THERE (2026-12-27). Scope: a leader about to leave a seat, by
+# death or by stepping down; scope:cand_dying_seat is the seat. Notes on
+# the title who belongs to the community and who its five officers are, and
+# on each resident the posts he holds, so that a leader who comes from
+# elsewhere finds the community in its places. When he steps down, his own
+# close family go with him.
+# ---------------------------------------------------------------------
+kehillah_cand_note_court_effect = {
+	save_scope_as = cand_outgoing_leader
+	scope:cand_dying_seat = {
+		kehillah_cand_forget_court_effect = yes
+		# The town, while its Quarter still stands under this leader: once the
+		# title moves, title_capital_county reads the new holder's own place.
+		if = {
+			limit = { exists = scope:cand_outgoing_leader.domicile.domicile_location }
+			set_variable = {
+				name = kehillah_cand_town
+				value = scope:cand_outgoing_leader.domicile.domicile_location
+			}
+		}
+	}
+	every_courtier = {
+		limit = {
+			OR = {
+				NOT = { exists = scope:kehillah_departure_successor }
+				NOR = {
+					is_close_family_of = scope:cand_outgoing_leader
+					is_spouse_of = scope:cand_outgoing_leader
+				}
+			}
+		}
+		save_scope_as = cand_roster_member
+		scope:cand_dying_seat = {
+			add_to_variable_list = {
+				name = kehillah_cand_court_roster
+				target = scope:cand_roster_member
+			}
+		}
+		if = {
+			limit = { has_any_court_position = yes }
+			every_court_position_type = {
+				limit = {
+					save_temporary_scope_as = cand_post_type_held
+					scope:cand_roster_member = { has_court_position = scope:cand_post_type_held }
+				}
+				save_scope_as = cand_post_type
+				scope:cand_roster_member = {
+					add_to_variable_list = {
+						name = kehillah_cand_posts
+						target = scope:cand_post_type
+					}
+				}
+			}
+		}
+	}
+	kehillah_cand_note_officer_effect = { SEAT = councillor_court_chaplain }
+	kehillah_cand_note_officer_effect = { SEAT = councillor_chancellor }
+	kehillah_cand_note_officer_effect = { SEAT = councillor_steward }
+	kehillah_cand_note_officer_effect = { SEAT = councillor_marshal }
+	kehillah_cand_note_officer_effect = { SEAT = councillor_spymaster }
+}
+
+# Scope: the outgoing leader. SEAT is a council position.
+kehillah_cand_note_officer_effect = {
+	if = {
+		limit = { exists = cp:$SEAT$ }
+		cp:$SEAT$ = { save_scope_as = cand_noted_officer }
+		scope:cand_dying_seat = {
+			set_variable = {
+				name = kehillah_cand_officer_$SEAT$
+				value = scope:cand_noted_officer
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE CHEST STAYS WITH ITS SEAT (2026-12-27, Daniel's rule): the leader who
+# moves takes only his own gold.
+#
+# A chest belongs to a character in the engine, and a man who comes into a
+# second seat may find its chest added to his own, or turned into his gold.
+# So both chests and his purse are noted before the seat changes hands. A
+# day later (kehillah_candidacy.0010) they are told apart; the chest of the
+# seat he gives up is written on that title, and its new leader is paid from
+# there once he has a Quarter to keep it in (kehillah_candidacy.0015).
+# ---------------------------------------------------------------------
+
+# Scope: the outgoing leader, still in his seat; scope:cand_dying_seat;
+# HEIR is the man about to follow him, who may lead another community.
+kehillah_cand_note_chests_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			$HEIR$ ?= {
+				has_treasury = yes
+				kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:cand_dying_seat }
+			}
+		}
+		save_scope_value_as = {
+			name = cand_note_seat_chest
+			value = { value = treasury min = 0 }
+		}
+		$HEIR$ = {
+			save_scope_value_as = {
+				name = cand_note_own_chest
+				value = { value = treasury min = 0 }
+			}
+			save_scope_value_as = { name = cand_note_own_gold value = gold }
+		}
+		scope:cand_dying_seat = {
+			set_variable = { name = kehillah_cand_seat_chest value = scope:cand_note_seat_chest days = 5 }
+			set_variable = { name = kehillah_cand_heir_chest value = scope:cand_note_own_chest days = 5 }
+			set_variable = { name = kehillah_cand_heir_gold value = scope:cand_note_own_gold days = 5 }
+		}
+	}
+}
+
+# Root: a leader who holds two seats; scope:cand_new_seat is the one he came
+# into. Saves scope:cand_own_chest (the community he led before) and
+# scope:cand_came_chest (the seat he came into). With no notes, as when an
+# old save is mended, the two cannot be told apart and all of it counts as
+# the chest of the community he led before.
+kehillah_cand_part_chests_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			scope:cand_new_seat = {
+				has_variable = kehillah_cand_seat_chest
+				has_variable = kehillah_cand_heir_chest
+				has_variable = kehillah_cand_heir_gold
+			}
+		}
+		# What the new seat's chest lacks went into his purse: he gives back
+		# no more than his purse has gained.
+		save_scope_value_as = {
+			name = cand_chest_in_purse
+			value = {
+				value = scope:cand_new_seat.var:kehillah_cand_seat_chest
+				add = scope:cand_new_seat.var:kehillah_cand_heir_chest
+				subtract = treasury
+				max = {
+					value = gold
+					subtract = scope:cand_new_seat.var:kehillah_cand_heir_gold
+				}
+				min = 0
+			}
+		}
+		if = {
+			limit = { scope:cand_chest_in_purse > 0 }
+			remove_short_term_gold = scope:cand_chest_in_purse
+			add_treasury = scope:cand_chest_in_purse
+			debug_log = "KEHILLAH_CAND: the new seat's chest had become the winner's gold; put back"
+		}
+		save_scope_value_as = {
+			name = cand_own_chest
+			value = {
+				value = treasury
+				max = scope:cand_new_seat.var:kehillah_cand_heir_chest
+				min = 0
+			}
+		}
+		save_scope_value_as = {
+			name = cand_came_chest
+			value = {
+				value = treasury
+				subtract = scope:cand_own_chest
+				max = scope:cand_new_seat.var:kehillah_cand_seat_chest
+				min = 0
+			}
+		}
+	}
+	else_if = {
+		limit = { has_treasury = yes }
+		save_scope_value_as = {
+			name = cand_own_chest
+			value = { value = treasury min = 0 }
+		}
+	}
+}
+
+# Root: the leader giving up scope:cand_old_seat, just before the title
+# moves. CHEST is what belongs to that seat.
+kehillah_cand_leave_chest_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			exists = $CHEST$
+			$CHEST$ > 0
+		}
+		remove_treasury = $CHEST$
+		scope:cand_old_seat = {
+			if = {
+				limit = { has_variable = kehillah_cand_chest_owed }
+				change_variable = { name = kehillah_cand_chest_owed add = $CHEST$ }
+			}
+			else = {
+				set_variable = { name = kehillah_cand_chest_owed value = $CHEST$ }
+			}
+		}
+		debug_log = "KEHILLAH_CAND: the chest of [cand_old_seat.GetName] stays with it"
+	}
+}
+
+# Scope: a community title. Drops the notes.
+kehillah_cand_forget_court_effect = {
+	if = {
+		limit = { has_variable_list = kehillah_cand_court_roster }
+		every_in_list = {
+			variable = kehillah_cand_court_roster
+			limit = { has_variable_list = kehillah_cand_posts }
+			clear_variable_list = kehillah_cand_posts
+		}
+		clear_variable_list = kehillah_cand_court_roster
+	}
+	remove_variable = kehillah_cand_officer_councillor_court_chaplain
+	remove_variable = kehillah_cand_officer_councillor_chancellor
+	remove_variable = kehillah_cand_officer_councillor_steward
+	remove_variable = kehillah_cand_officer_councillor_marshal
+	remove_variable = kehillah_cand_officer_councillor_spymaster
+}
+
+# Root: the new leader, with the residents already at his court. The
+# officers the seat had keep their places.
+kehillah_cand_seat_officer_effect = {
+	if = {
+		limit = {
+			exists = scope:cand_new_seat.var:kehillah_cand_officer_$SEAT$
+			NOT = { exists = cp:$SEAT$ }
+			scope:cand_new_seat.var:kehillah_cand_officer_$SEAT$ = {
+				is_alive = yes
+				is_courtier_of = root
+			}
+		}
+		assign_councillor_type = {
+			type = $SEAT$
+			target = scope:cand_new_seat.var:kehillah_cand_officer_$SEAT$
+			remove_existing_councillor = no
+		}
+	}
+}
+
+# Scope: any. Saves scope:cand_new_town, the province where the community of
+# scope:cand_new_seat lives: as its last leader left it, else the county the
+# community's history is kept on.
+kehillah_cand_find_new_town_effect = {
+	clear_saved_scope = cand_new_town
+	scope:cand_new_seat = {
+		if = {
+			limit = { exists = var:kehillah_cand_town }
+			var:kehillah_cand_town = { save_scope_as = cand_new_town }
+		}
+		else_if = {
+			limit = { exists = var:kehillah_history_county.title_province }
+			var:kehillah_history_county.title_province = { save_scope_as = cand_new_town }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# WHO TAKES THE OLD SEAT (2026-12-27). Root: the leader who is moving;
+# scope:cand_old_seat. Saves scope:cand_old_successor. Its own heir first;
+# then the next in line who leads no community; then the most learned man
+# of the community; and where there is nobody at all, a householder of the
+# town steps forward, so that no leader is ever left with two seats.
+# ---------------------------------------------------------------------
+kehillah_cand_find_old_successor_effect = {
+	clear_saved_scope = cand_old_successor
+	scope:cand_old_seat = {
+		if = {
+			limit = {
+				current_heir ?= {
+					is_alive = yes
+					is_jewish_character_trigger = yes
+					NOT = { this = root }
+				}
+			}
+			current_heir = { save_scope_as = cand_old_successor }
+		}
+		else = {
+			every_title_heir = {
+				if = {
+					limit = {
+						NOT = { exists = scope:cand_old_successor }
+						kehillah_cand_fit_old_successor_trigger = yes
+					}
+					save_scope_as = cand_old_successor
+				}
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:cand_old_successor } }
+		ordered_courtier = {
+			limit = {
+				kehillah_cand_fit_old_successor_trigger = yes
+				NOT = {
+					scope:cand_new_seat = {
+						is_target_in_variable_list = {
+							name = kehillah_cand_court_roster
+							target = prev
+						}
+					}
+				}
+			}
+			order_by = learning
+			save_scope_as = cand_old_successor
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:cand_old_successor }
+			exists = scope:cand_old_town
+		}
+		create_character = {
+			dynasty = generate
+			age = { 35 55 }
+			faith = root.faith
+			rite = root.rite
+			culture = root.culture
+			location = scope:cand_old_town
+			random_traits = yes
+			gender_female_chance = 0
+			trait = education_learning_2
+			learning = { 8 15 }
+			stewardship = { 3 8 }
+			diplomacy = { 3 8 }
+			save_scope_as = cand_old_successor
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# A SEAT HE DID NOT WANT (2026-12-27). Root: a leader who asked to stay with
+# his own community, and to whom scope:cand_new_seat fell all the same for
+# want of anyone else. It goes at once to a man of that community.
+# ---------------------------------------------------------------------
+kehillah_cand_refuse_seat_effect = {
+	kehillah_cand_find_new_town_effect = yes
+	scope:cand_new_town ?= { save_scope_as = cand_old_town }
+	scope:cand_new_seat = { save_scope_as = cand_old_seat }
+	random_held_title = {
+		limit = {
+			is_kehillah_title_trigger = yes
+			NOT = { this = scope:cand_old_seat }
+		}
+		save_scope_as = cand_new_seat
+	}
+	set_primary_title_to = scope:cand_new_seat
+	clear_saved_scope = cand_old_successor
+	scope:cand_old_seat = {
+		if = {
+			limit = { has_variable_list = kehillah_cand_court_roster }
+			every_in_list = {
+				variable = kehillah_cand_court_roster
+				if = {
+					limit = {
+						NOT = { exists = scope:cand_old_successor }
+						kehillah_cand_fit_old_successor_trigger = yes
+					}
+					save_scope_as = cand_old_successor
+				}
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:cand_old_successor } }
+		kehillah_cand_find_old_successor_effect = yes
+	}
+	if = {
+		limit = { exists = scope:cand_old_successor }
+		kehillah_cand_leave_chest_effect = { CHEST = scope:cand_came_chest }
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = cand_old_seat_change
+			add_claim_on_loss = no
+		}
+		scope:cand_old_seat = {
+			change_title_holder = {
+				holder = scope:cand_old_successor
+				change = scope:cand_old_seat_change
+				government_base = root
+			}
+		}
+		resolve_title_and_vassal_change = scope:cand_old_seat_change
+		scope:cand_old_seat = {
+			if = {
+				limit = { has_variable_list = kehillah_cand_court_roster }
+				every_in_list = {
+					variable = kehillah_cand_court_roster
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						court_owner ?= root
+					}
+					save_temporary_scope_as = cand_mover
+					scope:cand_old_successor = { add_courtier = scope:cand_mover }
+				}
+			}
+			kehillah_cand_forget_court_effect = yes
+		}
+		debug_log = "KEHILLAH_CAND: [cand_old_seat.GetName] refused; passed to [cand_old_successor.GetName]"
+	}
+}
+
+# ---------------------------------------------------------------------
 # Taking the seat. Root: the winner, who now holds the new seat and still
 # holds his old one. Requires scope:cand_new_seat; scope:cand_old_seat
 # when he led a community before.
 #
-# Order (spec 7.3, revised for the investment route):
-#   1. Copy back both communities' Quarter records (backup above).
-#   2. Hand the old seat to its own heir, then send the old community's
-#      people at his court with it.
-#   3. Make the new seat primary, clear the domicile, rebuild it from the
-#      new seat's record.
+# Order (spec 7.3, revised for the investment route and, on 2026-12-27,
+# for every other way a leader can come into a second seat):
+#   1. Copy back both communities' Quarter records (backup above), and
+#      make the new seat primary.
+#   2. Hand the old seat to its own successor, then send the old
+#      community's people at his court with it.
+#   3. Move the domicile to the new town, clear it, and rebuild it from
+#      the new seat's record. Seal the new host's charter.
 #   4. Bring any of the new community's people who did not follow the
-#      seat to his court.
+#      seat to his court, and give them their places again.
 #   5. End every candidacy on the seat.
 # ---------------------------------------------------------------------
 
@@ -311,24 +813,35 @@ kehillah_cand_take_seat_effect = {
 	debug_log_scopes = yes
 
 	# 1.
+	kehillah_cand_find_new_town_effect = yes
+	domicile.domicile_location ?= { save_scope_as = cand_old_town }
 	scope:cand_new_seat = { kehillah_cand_restore_mirror_effect = yes }
 	if = {
 		limit = { exists = scope:cand_old_seat }
 		scope:cand_old_seat = { kehillah_cand_restore_mirror_effect = yes }
+		# His Quarter still stands as the old community left it: note all of
+		# it before it is cleared. Not when an old save is mended or a seat
+		# came without notes, for then it may not be the old seat's.
+		if = {
+			limit = {
+				exists = domicile
+				scope:cand_new_seat = { has_variable = kehillah_cand_town }
+				scope:cand_old_seat = { NOT = { has_variable = kehillah_quarter_rebuild_due } }
+				NOT = { kehillah_quarter_main_short_trigger = { TITLE = scope:cand_old_seat } }
+			}
+			scope:cand_old_seat = { save_scope_as = kq_title }
+			domicile = { kehillah_quarter_tracks_effect = { DO = record } }
+		}
+		scope:cand_old_seat = { remove_variable = kehillah_quarter_rebuild_due }
 	}
+	set_primary_title_to = scope:cand_new_seat
 
 	# 2.
 	if = {
 		limit = { exists = scope:cand_old_seat }
-		scope:cand_old_seat = {
-			current_heir ?= { save_scope_as = cand_old_successor }
-		}
+		kehillah_cand_find_old_successor_effect = yes
 		if = {
-			limit = {
-				exists = scope:cand_old_successor
-				NOT = { scope:cand_old_successor = root }
-				scope:cand_old_successor = { is_alive = yes }
-			}
+			limit = { exists = scope:cand_old_successor }
 			# The old community's people: his courtiers other than his own
 			# household and the new community's arrivals. Listed before the
 			# title moves, so the list is his court as it stands now.
@@ -336,7 +849,7 @@ kehillah_cand_take_seat_effect = {
 				limit = {
 					NOT = { this = scope:cand_old_successor }
 					NOT = { is_spouse_of = root }
-					NOT = { is_child_of = root }
+					NOT = { is_close_family_of = root }
 					NOT = {
 						scope:cand_new_seat = {
 							is_target_in_variable_list = {
@@ -348,12 +861,37 @@ kehillah_cand_take_seat_effect = {
 				}
 				add_to_temporary_list = cand_old_people
 			}
-			scope:cand_old_successor = { get_title = scope:cand_old_seat }
+			kehillah_cand_leave_chest_effect = { CHEST = scope:cand_own_chest }
+			# The same transfer as stepping down (kehillah_step_down_effect).
+			kehillah_exilarch_leave_office_effect = {
+				SEAT = scope:cand_old_seat
+				HEIR = scope:cand_old_successor
+			}
+			create_title_and_vassal_change = {
+				type = granted
+				save_scope_as = cand_old_seat_change
+				add_claim_on_loss = no
+			}
+			scope:cand_old_seat = {
+				change_title_holder = {
+					holder = scope:cand_old_successor
+					change = scope:cand_old_seat_change
+					government_base = root
+				}
+			}
+			kehillah_exilarch_pass_office_effect = {
+				SEAT = scope:cand_old_seat
+				HEIR = scope:cand_old_successor
+				CHANGE = scope:cand_old_seat_change
+			}
+			resolve_title_and_vassal_change = scope:cand_old_seat_change
 			every_in_list = {
 				list = cand_old_people
 				limit = {
 					is_alive = yes
 					is_ruler = no
+					# Most followed the seat by themselves.
+					NOT = { is_courtier_of = scope:cand_old_successor }
 				}
 				save_temporary_scope_as = cand_mover
 				scope:cand_old_successor = { add_courtier = scope:cand_mover }
@@ -361,19 +899,52 @@ kehillah_cand_take_seat_effect = {
 			debug_log = "KEHILLAH_CAND: old seat [cand_old_seat.GetName] passed to [cand_old_successor.GetName]"
 		}
 		else = {
-			# No one to take it. He keeps it for now; validation V9 covers
-			# what to do about an empty pool.
-			debug_log = "KEHILLAH_CAND: old seat [cand_old_seat.GetName] has no heir; the winner keeps it"
+			debug_log = "KEHILLAH_CAND: FAIL nobody could be found for the old seat [cand_old_seat.GetName]"
 		}
 	}
 
 	# 3.
-	set_primary_title_to = scope:cand_new_seat
 	if = {
 		limit = { exists = domicile }
-		domicile = { kehillah_cand_clear_quarter_effect = yes }
+		if = {
+			limit = {
+				exists = scope:cand_new_town
+				NOT = { domicile.domicile_location ?= scope:cand_new_town }
+			}
+			kehillah_new_seat_set_out_effect = yes
+			domicile = { move_domicile = scope:cand_new_town }
+		}
+		# An adventurer camped in the town already.
+		else = { kehillah_new_seat_await_arrival_effect = yes }
+		# He keeps the Quarter he brought while something is being built in it
+		# (kehillah_quarter_settle_effect says why).
 		scope:cand_new_seat = { save_scope_as = kq_title }
-		kehillah_restore_quarter_effect = yes
+		if = {
+			limit = { domicile = { has_ongoing_domicile_construction = yes } }
+			scope:cand_new_seat = { set_variable = { name = kehillah_quarter_rebuild_due value = yes } }
+			debug_log = "KEHILLAH_CAND: building work in hand; the Quarter is changed when it ends"
+		}
+		else = {
+			domicile = { kehillah_cand_clear_quarter_effect = yes }
+			scope:cand_new_seat = { remove_variable = kehillah_quarter_rebuild_due }
+			kehillah_restore_quarter_effect = yes
+		}
+		# Looked over again tomorrow: anything that could not be built on the
+		# day the old Quarter came down is still in the record.
+		trigger_event = {
+			id = kehillah_candidacy.0016
+			days = 1
+		}
+		# The old town's lord is not the new town's: his charter ends.
+		if = {
+			limit = {
+				is_tributary = yes
+				exists = domicile.domicile_location.county.holder.top_liege
+				NOT = { suzerain ?= root.domicile.domicile_location.county.holder.top_liege }
+			}
+			end_tributary = yes
+		}
+		kehillah_maintain_host_charter_effect = yes
 	}
 	else = {
 		debug_log = "KEHILLAH_CAND: winner has no domicile; the Quarter was not rebuilt"
@@ -388,14 +959,66 @@ kehillah_cand_take_seat_effect = {
 				limit = {
 					is_alive = yes
 					is_ruler = no
+					is_imprisoned = no
 					NOT = { this = root }
 					NOT = { court_owner ?= root }
 				}
 				save_temporary_scope_as = cand_arrival
 				root = { add_courtier = scope:cand_arrival }
 			}
-			clear_variable_list = kehillah_cand_court_roster
 		}
+	}
+	kehillah_cand_seat_officer_effect = { SEAT = councillor_court_chaplain }
+	kehillah_cand_seat_officer_effect = { SEAT = councillor_chancellor }
+	kehillah_cand_seat_officer_effect = { SEAT = councillor_steward }
+	kehillah_cand_seat_officer_effect = { SEAT = councillor_marshal }
+	kehillah_cand_seat_officer_effect = { SEAT = councillor_spymaster }
+	scope:cand_new_seat = {
+		if = {
+			limit = { has_variable_list = kehillah_cand_court_roster }
+			every_in_list = {
+				variable = kehillah_cand_court_roster
+				limit = {
+					has_variable_list = kehillah_cand_posts
+					is_alive = yes
+					is_courtier_of = root
+				}
+				save_scope_as = cand_post_holder
+				every_in_list = {
+					variable = kehillah_cand_posts
+					save_scope_as = cand_post_type
+					root = {
+						if = {
+							limit = {
+								NOT = { any_courtier = { has_court_position = scope:cand_post_type } }
+								any_court_position_candidate = {
+									court_position_type = scope:cand_post_type
+									this = scope:cand_post_holder
+								}
+							}
+							appoint_court_position = {
+								recipient = scope:cand_post_holder
+								court_position = scope:cand_post_type
+							}
+						}
+					}
+				}
+			}
+		}
+		kehillah_cand_forget_court_effect = yes
+	}
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			domicile ?= { is_domicile_type = kehillah_quarter }
+			kehillah_employment_enabled_trigger = yes
+		}
+		if = {
+			limit = { primary_title = { NOT = { has_variable = kehillah_employment_manual_staffing } } }
+			kehillah_employment_auto_staff_effect = yes
+		}
+		kehillah_quarter_mirror_sync_effect = yes
+		kehillah_business_refresh_effect = yes
 	}
 
 	# 5.
@@ -420,6 +1043,8 @@ kehillah_cand_take_seat_effect = {
 	}
 	kehillah_cand_end_candidacy_effect = { YEARS = kehillah_cand_won_cooldown_years_value }
 
+	kehillah_update_leader_flavor_effect = yes
+	kehillah_refresh_map_view_for_players_effect = yes
 	debug_log = "KEHILLAH_CAND: take seat end"
 	debug_log_scopes = yes
 }
@@ -438,10 +1063,7 @@ kehillah_cand_seat_lost_effect = {
 	}
 	clear_variable_list = kehillah_declared_candidates
 	kehillah_cand_discard_backup_effect = yes
-	if = {
-		limit = { has_variable_list = kehillah_cand_court_roster }
-		clear_variable_list = kehillah_cand_court_roster
-	}
+	kehillah_cand_forget_court_effect = yes
 	every_in_list = {
 		list = cand_losers
 		limit = { is_alive = yes }

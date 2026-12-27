@@ -903,7 +903,9 @@ kehillah_crisis.0200 = {
    limit = { kehillah_communal_funds_value >= medium_gold_value }
    kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_crisis_title.holder AMOUNT = medium_gold_value }
    scope:kehillah_crisis_title = { set_variable = { name = kehillah_crisis_ruler_relief_sent value = yes } }
+   scope:kehillah_crisis_title.holder = { kehillah_ruler_deed_effect = { DEED = relief LORD = root } }
   }
+  else = { scope:kehillah_crisis_title.holder = { kehillah_ruler_deed_effect = { DEED = pledged LORD = root } } }
   # Every outlook band now matters. In particular, an Indifferent ruler is
   # somewhat likelier to uphold order than a Cold ruler, rather than behaving
   # exactly like one until a hard +15 threshold.
@@ -917,6 +919,7 @@ kehillah_crisis.0200 = {
  option = {
   name = kehillah_crisis.0200.c
   scope:kehillah_crisis_title = { set_variable = { name = kehillah_crisis_response value = 3 } }
+  scope:kehillah_crisis_title.holder = { kehillah_ruler_deed_effect = { DEED = refused LORD = root } }
   ai_chance = { base = 20 modifier = { add = 15 kehillah_outlook_band_value = -1 } modifier = { add = 25 kehillah_outlook_band_value <= -2 } modifier = { add = 25 has_trait = craven } }
  }
  option = {
@@ -932,45 +935,6 @@ kehillah_crisis.0200 = {
    set_variable = { name = kehillah_crisis_justice_epoch value = scope:kehillah_crisis_title.var:kehillah_crisis_epoch }
    trigger_event = { id = kehillah_crisis_justice.0100 days = 1 }
   }
- }
-}
-kehillah_crisis.0201 = {
- type = character_event
- title = kehillah_crisis.0201.t
- desc = { first_valid = {
-  # 2026-11-01: a spared community hears what became of the man behind it.
-  triggered_desc = { trigger = { this = character:9000216 scope:kehillah_crisis_title.var:kehillah_crisis_outcome = 1 exists = scope:kehillah_crisis_last_agitator } desc = kehillah_crisis.0201.desc_granada_spared }
-  # By how it began (2026-11-01).
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome < 4 scope:kehillah_crisis_title.var:kehillah_crisis_opening ?= flag:accusation exists = scope:kehillah_crisis_last_witness } desc = kehillah_crisis.0201.desc_accusation }
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome < 4 scope:kehillah_crisis_title.var:kehillah_crisis_opening ?= flag:debts } desc = kehillah_crisis.0201.desc_debts }
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome < 4 scope:kehillah_crisis_title.var:kehillah_crisis_opening ?= flag:holy_week } desc = kehillah_crisis.0201.desc_holy_week }
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome < 4 scope:kehillah_crisis_title.var:kehillah_crisis_opening ?= flag:crusade } desc = kehillah_crisis.0201.desc_crusade }
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome = 1 exists = scope:kehillah_crisis_last_agitator } desc = kehillah_crisis.0201.desc_spared }
-  triggered_desc = { trigger = { this = character:9000216 scope:kehillah_crisis_title.var:kehillah_crisis_outcome < 4 } desc = kehillah_crisis.0201.desc_granada }
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome = 4 } desc = kehillah_crisis.0201.desc_struck }
-  triggered_desc = { trigger = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome = 3 } desc = kehillah_crisis.0201.desc_paid }
-  desc = kehillah_crisis.0201.desc_safe
- } }
- theme = diplomacy
- left_portrait = { character = root animation = worry }
- right_portrait = {
-  trigger = { exists = scope:kehillah_crisis_last_agitator }
-  character = scope:kehillah_crisis_last_agitator
-  animation = dismissal
- }
- trigger = { kehillah_crisis_relay_valid_trigger = yes primary_title = scope:kehillah_crisis_title }
- immediate = {
-  scope:kehillah_crisis_title.var:kehillah_crisis_last_agitator ?= {
-   if = { limit = { is_alive = yes } save_scope_as = kehillah_crisis_last_agitator }
-  }
-  scope:kehillah_crisis_title.var:kehillah_acc_witness ?= {
-   if = { limit = { is_alive = yes } save_scope_as = kehillah_crisis_last_witness }
-  }
- }
- option = {
-  name = kehillah_crisis.0201.a
-  if = { limit = { scope:kehillah_crisis_title.var:kehillah_crisis_outcome = 4 } add_stress = minor_stress_loss }
-  else = { add_stress = medium_stress_loss }
  }
 }
 kehillah_crisis.0202 = {
@@ -1018,6 +982,7 @@ kehillah_crisis.0202 = {
   name = kehillah_crisis.0202.b
   trigger = { primary_title.var:kehillah_crisis_response ?= 2 kehillah_communal_funds_value >= medium_gold_value exists = scope:kehillah_crisis_ruler }
   kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_crisis_ruler AMOUNT = medium_gold_value }
+  hidden_effect = { primary_title = { set_variable = { name = kehillah_paid_guard_to value = scope:kehillah_crisis_ruler } } }
   primary_title = { set_variable = { name = kehillah_crisis_response value = 1 } set_variable = { name = kehillah_crisis_royal_protection value = yes years = 2 } }
   kehillah_charter_improve_one_term_effect = yes
   hidden_effect = { kehillah_charter_change_reason_effect = { REASON = crisis_price } }
@@ -1100,9 +1065,16 @@ kehillah_crisis.0290 = {
  trigger = { kehillah_crisis_relay_valid_trigger = yes }
  immediate = {
   scope:kehillah_crisis_title.holder = {
-   # Let the phase chronicle appear first, rather than stacking two visible scenes
-   # on the same day when Agitation resolves to Spared (or a host is turned away).
-   if = { limit = { is_ai = no } trigger_event = { id = kehillah_crisis.0201 days = 2 } }
+   # 2026-12-27 (Daniel): the banner at the change of phase tells of the end; the event that
+   # repeated it (.0201) is gone, and its relief comes with the banner.
+   if = {
+    limit = { is_ai = no scope:kehillah_crisis_title.var:kehillah_crisis_outcome = 4 }
+    add_stress = minor_stress_loss
+   }
+   else_if = {
+    limit = { is_ai = no }
+    add_stress = medium_stress_loss
+   }
    domicile.domicile_location.county.holder.top_liege ?= { trigger_event = { id = kehillah_crisis.0200 days = 6 } }
   }
  }

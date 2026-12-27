@@ -258,3 +258,65 @@ Both scenes: the floor inside is at the same level as the traveller, and the stu
 #### `kehillah_decision_yeshiva_door_mena`
 
 > A traveller arrives at the great yeshiva of 11th-century Baghdad, on a bright, clear morning. The view is into a brick courtyard. At the far left, under the arch of the gate, stands a sun-browned, dusty man of about thirty with a black beard, in a sand-colored travelling cloak and a loosely wound white turban, with a rolled blanket and a bag of books slung over his shoulder and one book in his hand; his face is full of wonder. Left of center, a smiling, white-bearded scholar in an emerald-green robe and white turban comes to meet him with one arm open in welcome and an open book in the other hand. In the center and to the right, on a raised, carpeted platform beneath a shaded arcade, a half circle of students sits around a teacher who reads from a large book on a wooden stand; several hold open books of their own, and one boy looks round at the newcomer. Fresh white sunlight, turquoise and cream tilework, patches of cool violet shade, a pomegranate tree in fruit. Swept brick paving below. No minarets and no domes.
+## Round 6, 2026-12-27: Seek a Seat
+
+Daniel: "Let's commission a different art from ChatGPT for seek a seat, this is the defend the quarter art, for both
+Ashkenazi and Sephardi separate ones like our other decision arts." Until now Seek a Seat borrowed the picture of
+defending the Quarter.
+
+Two pictures, painted through the Codex CLI on Daniel's ChatGPT plan, and wired to the decision by region as the other sets are:
+
+- `kehillah_decision_seek_seat_europe` (Ashkenazi and the rest of Europe)
+- `kehillah_decision_seek_seat_mena` (Sephardi, North African and eastern)
+
+Sources (1100x440) are in `scripts/decision_art_sources/`; the raw paintings are not kept in the repository. Not seen in the game yet.
+
+**The European prompt**
+
+> Paint one picture with your image generation tool. Make one image only, at the widest landscape size available.
+>
+> STYLE. The attached pictures show the style to match: a grand strategy game event illustration, wide cinematic digital painting, painterly with visible brushwork, realistic proportions, soft edges in the background. Match their brushwork and finish. Do not copy their figures, layout or colors. Follow the light and colors given for this scene exactly; do not add amber lamplight or a brown wash. No candles, lamps, sunsets or open books.
+>
+> FRAMING. The picture will be cropped to 5:2 (very wide). It is often shown as only a strip from the top edge down to 47% of its height, flipped left to right, with its right side faded. So the empty chair, the main faces and their hands must fit between 8% and 45% of the height, in the left two thirds. Use a wide enough shot that whole heads, hands and the back of the chair fit there. The lower half shows bodies, furniture and ground and is still finished painting. Leave the right third quieter. Simple, bold shapes that still read when the picture is very small.
+>
+> PEOPLE. Medieval Jews dressed like others of their town and time, painted as individuals with varied ages, builds, faces, skin tones, hair and beards; some men are clean-shaven or have only short beards. No caricature, no exaggerated features, no theatrical acting. Every garment has a different color, and no one wears dark red.
+>
+> AVOID: any readable writing or lettering, Stars of David, crosses, church towers, black fedoras or fur hats, black-striped prayer shawls, modern skullcaps, pointed yellow hats, badges, printed books, eyeglasses, crowns, armor, borders, captions, watermarks.
+>
+> THE IDEA, at a glance: a community has no leader. Its seat stands empty, and the elders are looking over a man who has come to ask for it.
+>
+> THE SCENE. The courtyard of a small synagogue in the 11th-century Rhineland, at noon in high summer, under a great linden tree. In the center left, at the head of a long plain wooden table, stands one tall, high-backed oak chair, empty, with a folded pale blue cloth on its seat; a patch of clear sunlight falls on it through the leaves, and nobody sits near it. To the left of the chair, in the upper left, four community elders sit along the table and look at the newcomer: a heavy, clean-shaven man in mustard with folded arms, a thin white-bearded man in sage green cupping his ear, a sharp-eyed woman of sixty in a white veil and cornflower-blue dress, and a freckled younger man in undyed linen who is already smiling. To the right of the chair a man of about thirty-five with a short brown beard, in a dusty teal travelling tunic, stands with his cap in one hand and holds out a sealed letter with the other; he looks at the elders, not at the chair. Dappled green-gold shade on whitewashed walls, a low stone building with small round-arched windows and wooden shutters behind, a well and a sleeping dog in the quieter right third. Fresh greens, white, teal and mustard.
+>
+> OUTPUT. Copy the generated image file unchanged into the current folder as seat_europe_raw.png. Copy the file itself; never rebuild it from base64 text. Do nothing else.
+
+**The correction to it**
+
+> Edit the attached picture with your image generation tool. Keep everything exactly as it is: the same people, faces, poses, clothes, chair, table, tree, light, colors, framing and brushwork. Change only this:
+> 1. The two arched windows in the white building have leaded glass with diamond panes. Make both plain dark openings with no glass and no lattice, with the wooden shutters as they are.
+> 2. The two older men on the left and the young man in white linen wear small round skullcaps. Give the man in mustard a soft brown wool cap that covers the top of his head to the hairline, and the man in sage green a loose grey hood pushed back to his neck; leave the young man bareheaded.
+> Same wide size as the original. No lettering.
+> Then copy the generated image file unchanged into the current folder as seat_europe_v2_raw.png. Copy the file itself; never rebuild it from base64 text. Do nothing else.
+
+**The Sephardi and eastern prompt**
+
+> Paint one picture with your image generation tool. Make one image only, at the widest landscape size available.
+>
+> STYLE. The attached pictures show the style to match: a grand strategy game event illustration, wide cinematic digital painting, painterly with visible brushwork, realistic proportions, soft edges in the background. Match their brushwork and finish. Do not copy their figures, layout or colors. Follow the light and colors given for this scene exactly; do not add amber lamplight or a brown wash. No candles, lamps, sunsets or open books.
+>
+> FRAMING. The picture will be cropped to 5:2 (very wide). It is often shown as only a strip from the top edge down to 47% of its height, flipped left to right, with its right side faded. So the empty chair, the main faces and their hands must fit between 8% and 45% of the height, in the left two thirds. Use a wide enough shot that whole heads, hands and the back of the chair fit there. The lower half shows bodies, furniture and ground and is still finished painting. Leave the right third quieter. Simple, bold shapes that still read when the picture is very small.
+>
+> PEOPLE. Medieval Jews dressed like others of their town and time, painted as individuals with varied ages, builds, faces, skin tones, hair and beards; some men are clean-shaven or have only short beards. No caricature, no exaggerated features, no theatrical acting. Every garment has a different color, and no one wears dark red.
+>
+> AVOID: any readable writing or lettering, Stars of David, crosses, church towers, black fedoras or fur hats, black-striped prayer shawls, modern skullcaps, pointed yellow hats, badges, printed books, eyeglasses, crowns, armor, borders, captions, watermarks.
+>
+> THE IDEA, at a glance: a community has no leader. Its seat stands empty, and the elders are looking over a man who has come to ask for it.
+>
+> THE SCENE. The council room of a wealthy Sephardi community in 11th-century al-Andalus, in the clear, cold light of a winter morning. The room has slim marble columns, horseshoe arches with alternating brick-red and white stones, carved white plaster and a wooden ceiling painted deep blue-green. In the center left, on a low step under the middle arch, stands one carved wooden armchair inlaid with bone, empty, with a coral cushion; clear white daylight from a high window falls on it, and nobody sits near it. To the left of the chair, in the upper left, four notables sit on a cushioned bench along the wall and look at the newcomer: a stout, clean-shaven courtier in a jade robe with one eyebrow raised, an old man with a trimmed grey beard in ivory leaning on a stick, a dark-skinned physician of about fifty in slate blue whispering to him, and a slim young merchant in pale pink with his chin on his fist. To the right of the chair a tall, tired man of about forty with a close black beard, in a sand-colored travelling cloak over charcoal grey and a loosely wound white turban, stands with one hand on his heart and holds out a sealed letter; he looks at the notables, not at the chair. In the quieter right third an open arch shows a small paved court with a bare pomegranate tree and frost on a tiled fountain. Coral, jade, ivory and deep blue-green; cool shadows.
+>
+> OUTPUT. Copy the generated image file unchanged into the current folder as seat_mena_raw.png. Copy the file itself; never rebuild it from base64 text. Do nothing else.
+
+**The correction to it**
+
+> Edit the attached picture with your image generation tool. Keep everything exactly as it is: the same people, faces, poses, clothes, chair, room, arches, light, colors, framing and brushwork. Change only the small courtyard seen through the arch at the far right: remove all snow and every icicle. The fountain runs with a little clear water, the paving is wet and pale grey, the pomegranate tree keeps its bare branches and few red fruits without snow, and the roof behind it is plain clay tile. A cold, clear winter morning in southern Spain, without snow.
+> Same wide size as the original. No lettering.
+> Then copy the generated image file unchanged into the current folder as seat_mena_v2_raw.png. Copy the file itself; never rebuild it from base64 text. Do nothing else.

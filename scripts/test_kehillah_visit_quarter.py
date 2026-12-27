@@ -1,0 +1,62 @@
+"""The quarter of a community as a place to walk about in (docs/implementation/2026-12-27-the-quarter-as-a-place.md)."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = ("0001", "0002", "0004", "0005", "0006", "0007", "0008")
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+
+
+class QuarterTest(unittest.TestCase):
+    def setUp(self):
+        self.visit = read("events/kehillah_visit_events.txt")
+        self.effects = read("common/scripted_effects/kehillah_visit_effects.txt")
+
+    def event(self, number):
+        return self.visit.split(f"kehillah_visit.{number} = {{", 1)[1].split("\n}\n", 1)[0]
+
+    def test_every_page_has_its_own_picture(self):
+        """Without one an adventurer sees the inside of his own tent."""
+        for page in PAGES:
+            self.assertIn("override_background", self.event(page), page)
+            self.assertNotIn("theme = realm", self.event(page), page)
+
+    def test_every_option_leads_somewhere(self):
+        ways_out = ("trigger_event = ", "kehillah_visit_back_to_quarter_effect", "kehillah_visit_prayed_effect",
+                    "kehillah_visit_stay_in_market_effect", "kehillah_visit_return_to_settlement_effect",
+                    "kehillah_eldad_start_effect")
+        for page in PAGES:
+            body = self.event(page)
+            if re.search(r"\n\tafter = \{[\s\S]*trigger_event", body):
+                continue
+            for option in body.split("\n\toption = {")[1:]:
+                self.assertTrue(any(way in option for way in ways_out), option[:80])
+
+    def test_a_page_can_always_be_left(self):
+        for page, option in (("0001", "0001.d"), ("0002", "0002.d"), ("0006", "0006.leave"), ("0007", "0007.leave"), ("0008", "0008.leave")):
+            block = self.event(page).split(f"name = kehillah_visit.{option}\n", 1)[1].split("\n\t}", 1)[0]
+            self.assertNotIn("trigger = {", block, option)
+
+    def test_rolls_have_both_outcomes(self):
+        loc = read("localization/english/kehillah_visit_community_l_english.yml")
+        rolls = re.findall(r"KEY = (\S+)[\s\S]*?WIN = (\S+)\s+LOSE = (\S+)", self.visit)
+        self.assertGreaterEqual(len(rolls), 10)
+        for key, win, lose in rolls:
+            self.assertIn(f"\n{win} = {{", self.effects)
+            self.assertIn(f"\n{lose} = {{", self.effects)
+            self.assertIn(f" {key}.win:0 ", loc)
+            self.assertIn(f" {key}.lose:0 ", loc)
+
+    def test_the_tavern_is_as_the_game_has_it(self):
+        square = read("events/dlc/ep3/ep3_laamp_decision_events.txt")
+        tavern = square.split("#Tribal Holding Option: Visit the local tavern", 1)[1].split("# Jewish Communities, 2026-12-27", 1)[0]
+        self.assertNotIn("kehillah", tavern)
+        self.assertIn("trigger_event = ep3_laamp_decision_event.1030", tavern)
+
+
+if __name__ == "__main__":
+    unittest.main()

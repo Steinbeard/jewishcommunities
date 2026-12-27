@@ -41,6 +41,119 @@ kehillah_appeal.0001 = {
 			triggered_desc = { trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:young } desc = kehillah_appeal.0001.desc_young }
 			desc = kehillah_appeal.0001.desc_relief
 		}
+		# What happened to them, who asks, and what they are to us.
+		triggered_desc = {
+			trigger = { scope:kap_captive_tie ?= flag:kin }
+			desc = kehillah_tie_captive_kin
+		}
+		triggered_desc = {
+			trigger = { scope:kap_captive_tie ?= flag:student }
+			desc = kehillah_tie_captive_student
+		}
+		triggered_desc = {
+			trigger = { scope:kap_captive_tie ?= flag:teacher }
+			desc = kehillah_tie_captive_teacher
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kap_dead }
+			desc = kehillah_tie_attack_dead
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kap_leader_of_mob }
+			desc = kehillah_tie_attacked_by
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kap_ruler }
+			desc = kehillah_tie_driven_out_by
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kap_origin }
+			desc = kehillah_tie_refugees_from
+		}
+		desc = kehillah_tie_break
+		triggered_desc = {
+			trigger = { exists = scope:kti_who NOT = { exists = scope:kap_self } }
+			desc = kehillah_tie_signed
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:spouse }
+			desc = kehillah_tie_spouse
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:child }
+			desc = kehillah_tie_child
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:parent }
+			desc = kehillah_tie_parent
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:sibling }
+			desc = kehillah_tie_sibling
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:kin }
+			desc = kehillah_tie_kin
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:rival }
+			desc = kehillah_tie_rival
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:student }
+			desc = kehillah_tie_student
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:teacher }
+			desc = kehillah_tie_teacher
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:partner }
+			desc = kehillah_tie_partner
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:fellow }
+			desc = kehillah_tie_fellow
+		}
+		triggered_desc = {
+			trigger = { NOT = { exists = scope:kap_self } scope:kti_tie ?= flag:friend }
+			desc = kehillah_tie_friend
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kti_they_sheltered }
+				desc = kehillah_tie_they_sheltered
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kti_we_sheltered }
+				desc = kehillah_tie_we_sheltered
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kti_we_helped NOT = { exists = scope:kti_they_helped } }
+				desc = kehillah_tie_we_helped
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kti_they_helped }
+				desc = kehillah_tie_empty
+			}
+			triggered_desc = {
+				trigger = { NOT = { scope:kti_tie ?= flag:none } }
+				desc = kehillah_tie_empty
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
+				desc = kehillah_tie_same_rite
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kap_self }
+				desc = kehillah_tie_empty
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kti_who }
+				desc = kehillah_tie_stranger
+			}
+			desc = kehillah_tie_empty
+		}
 		first_valid = {
 			triggered_desc = { trigger = { primary_title ?= { kehillah_aid_grateful_to_need_trigger = { NEED = scope:kehillah_aid_need } } } desc = kehillah_appeal.0001.desc_owe }
 			desc = kehillah_appeal.0001.desc_key
@@ -50,6 +163,13 @@ kehillah_appeal.0001 = {
 	override_background = { reference = gdp_jewish_temple }
 	left_portrait = { character = root animation = reading }
 	right_portrait = { character = scope:kehillah_ap_gabbai animation = thinking }
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:kap_ruler
+			NOT = { exists = scope:kap_leader_of_mob }
+		}
+		character = scope:kap_ruler
+	}
 	lower_right_portrait = scope:kehillah_ct_lord
 
 	trigger = {
@@ -58,6 +178,7 @@ kehillah_appeal.0001 = {
 	on_trigger_fail = { kehillah_ap_chain_broken_effect = yes }
 	immediate = {
 		kehillah_ap_save_people_effect = yes
+		kehillah_tie_read_appeal_effect = yes
 		save_scope_value_as = { name = kehillah_gift_sum value = kehillah_aid_usual_gift_value }
 	}
 
@@ -79,7 +200,7 @@ kehillah_appeal.0001 = {
 		trigger = {
 			custom_tooltip = {
 				text = kehillah_ap_chest_holds_it_tt
-				kehillah_communal_funds_value >= scope:kehillah_gift_sum
+				kehillah_communal_funds_value >= kehillah_gift_sum_value
 			}
 		}
 		show_as_unavailable = { kehillah_aid_partial_gift_value < kehillah_aid_partial_min }
@@ -568,7 +689,7 @@ kehillah_appeal.0110 = {
 		trigger = {
 			custom_tooltip = {
 				text = kehillah_ap_chest_holds_it_tt
-				kehillah_communal_funds_value >= scope:kehillah_gift_sum
+				kehillah_communal_funds_value >= kehillah_gift_sum_value
 			}
 		}
 		show_as_unavailable = { always = yes }

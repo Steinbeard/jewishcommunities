@@ -1,0 +1,310 @@
+﻿# =====================================================================
+# THE FOUNDING OF THE SANHEDRIN (Daniel, 2026-12-27), one event after another on
+# one day; kehillah_restore_sanhedrin_decision fires the first. Effects and
+# variables: common/scripted_effects/kehillah_sanhedrin_founding_effects.txt.
+#   .0001  the sages of every rite are gathered
+#   .0002  who may ordain
+#   .0003  where the court sits
+#   .0004  who is seated on the first College
+#   .0005  the head of a rite stands and declares; once for each of them
+#   .0006  hidden: the court is seated
+#   .0007  its first day
+# Every head has promised by then. Only where seven rabbis of an old save stand
+# for the approval can a head who promised nothing declare against it.
+# =====================================================================
+namespace = kehillah_sanhedrin_founding
+
+kehillah_sanhedrin_founding.0001 = {
+	type = character_event
+	title = kehillah_sanhedrin_founding.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_fd_willing
+					exists = scope:kehillah_fd_wary
+					exists = scope:kehillah_fd_learned
+				}
+				desc = kehillah_sanhedrin_founding.0001.desc.names
+			}
+			desc = kehillah_sanhedrin_founding.0001.desc.plain
+		}
+		desc = kehillah_sanhedrin_founding.0001.desc
+	}
+	theme = faith
+	override_background = { reference = kehillah_sanhedrin_founding_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = { trigger = { exists = scope:kehillah_fd_learned } character = scope:kehillah_fd_learned animation = personality_rational }
+	lower_left_portrait = { trigger = { exists = scope:kehillah_fd_willing } character = scope:kehillah_fd_willing }
+	lower_center_portrait = { trigger = { exists = scope:kehillah_fd_wary } character = scope:kehillah_fd_wary }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_fd_rites } character = scope:kehillah_fd_rites }
+
+	trigger = { kehillah_rd_no_court_trigger = yes }
+	immediate = { kehillah_fd_gather_effect = yes }
+
+	option = {
+		name = kehillah_sanhedrin_founding.0001.a
+		trigger_event = kehillah_sanhedrin_founding.0002
+	}
+}
+
+kehillah_sanhedrin_founding.0002 = {
+	type = character_event
+	title = kehillah_sanhedrin_founding.0002.t
+	desc = {
+		desc = kehillah_sanhedrin_founding.0002.desc
+		triggered_desc = { trigger = { exists = scope:kehillah_fd_willing } desc = kehillah_sanhedrin_founding.0002.desc.willing }
+		triggered_desc = { trigger = { exists = scope:kehillah_fd_wary } desc = kehillah_sanhedrin_founding.0002.desc.wary }
+		desc = kehillah_sanhedrin_founding.0002.desc.end
+	}
+	theme = faith
+	override_background = { reference = kehillah_sanhedrin_founding_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:kehillah_fd_willing } character = scope:kehillah_fd_willing animation = debating }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_fd_wary } character = scope:kehillah_fd_wary }
+
+	option = {
+		name = kehillah_sanhedrin_founding.0002.a
+		add_character_modifier = { modifier = kehillah_fd_nasi_ordains_modifier }
+		kehillah_fd_answer_effect = { FOR = willing AGAINST = wary }
+		trigger_event = kehillah_sanhedrin_founding.0003
+	}
+	option = {
+		name = kehillah_sanhedrin_founding.0002.b
+		add_character_modifier = { modifier = kehillah_fd_college_ordains_modifier }
+		kehillah_fd_answer_effect = { FOR = wary AGAINST = willing }
+		trigger_event = kehillah_sanhedrin_founding.0003
+	}
+}
+
+kehillah_sanhedrin_founding.0003 = {
+	type = character_event
+	title = kehillah_sanhedrin_founding.0003.t
+	desc = {
+		desc = kehillah_sanhedrin_founding.0003.desc
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_here scope:kehillah_sanhedrin_county ?= title:c_jerusalem } desc = kehillah_sanhedrin_founding.0003.desc.here_jerusalem }
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_here } desc = kehillah_sanhedrin_founding.0003.desc.here }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_away scope:kehillah_sanhedrin_county ?= title:c_jerusalem } desc = kehillah_sanhedrin_founding.0003.desc.away_jerusalem }
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_away } desc = kehillah_sanhedrin_founding.0003.desc.away }
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_sanhedrin_founding_background }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { trigger = { exists = scope:kehillah_fd_away } character = scope:kehillah_fd_away animation = debating }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_fd_here } character = scope:kehillah_fd_here }
+
+	immediate = { kehillah_sanhedrin_find_county_effect = yes }
+
+	# Where he holds land already.
+	option = {
+		name = kehillah_sanhedrin_founding.0003.a
+		custom_tooltip = kehillah_fd_sits_here_tt
+		add_prestige = medium_prestige_gain
+		kehillah_fd_answer_effect = { FOR = here AGAINST = away }
+		trigger_event = kehillah_sanhedrin_founding.0004
+	}
+	option = {
+		name = kehillah_sanhedrin_founding.0003.b
+		trigger = { kehillah_fd_holds_place_trigger = { COUNTY = title:c_jerusalem } }
+		custom_tooltip = kehillah_fd_sits_in_jerusalem_tt
+		add_piety = medium_piety_gain
+		kehillah_fd_answer_effect = { FOR = away AGAINST = here }
+		hidden_effect = { set_variable = { name = kehillah_fd_seat value = title:c_jerusalem } }
+		trigger_event = kehillah_sanhedrin_founding.0004
+	}
+	option = {
+		name = kehillah_sanhedrin_founding.0003.c
+		trigger = { kehillah_fd_holds_place_trigger = { COUNTY = title:c_tiberias } }
+		custom_tooltip = kehillah_fd_sits_at_tiberias_tt
+		add_prestige = medium_prestige_gain
+		hidden_effect = { set_variable = { name = kehillah_fd_seat value = title:c_tiberias } }
+		trigger_event = kehillah_sanhedrin_founding.0004
+	}
+	# Only for now.
+	option = {
+		name = kehillah_sanhedrin_founding.0003.d
+		trigger = {
+			NOT = { scope:kehillah_sanhedrin_county ?= title:c_jerusalem }
+			NOT = { kehillah_fd_holds_place_trigger = { COUNTY = title:c_jerusalem } }
+		}
+		custom_tooltip = kehillah_fd_sits_here_tt
+		add_piety = medium_piety_gain
+		kehillah_fd_answer_effect = { FOR = away AGAINST = here }
+		trigger_event = kehillah_sanhedrin_founding.0004
+	}
+	option = {
+		name = kehillah_sanhedrin_founding.0003.e
+		trigger = { scope:kehillah_sanhedrin_county ?= title:c_jerusalem }
+		custom_tooltip = kehillah_fd_sits_here_tt
+		add_piety = medium_piety_gain
+		kehillah_fd_answer_effect = { FOR = away AGAINST = here }
+		trigger_event = kehillah_sanhedrin_founding.0004
+	}
+}
+
+kehillah_sanhedrin_founding.0004 = {
+	type = character_event
+	title = kehillah_sanhedrin_founding.0004.t
+	desc = {
+		desc = kehillah_sanhedrin_founding.0004.desc
+		triggered_desc = { trigger = { exists = scope:kehillah_fd_learned } desc = kehillah_sanhedrin_founding.0004.desc.learned }
+		triggered_desc = { trigger = { exists = scope:kehillah_fd_rites } desc = kehillah_sanhedrin_founding.0004.desc.rites }
+	}
+	theme = faith
+	override_background = { reference = kehillah_sanhedrin_founding_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:kehillah_fd_learned } character = scope:kehillah_fd_learned animation = debating }
+	lower_right_portrait = { trigger = { exists = scope:kehillah_fd_rites } character = scope:kehillah_fd_rites }
+
+	option = {
+		name = kehillah_sanhedrin_founding.0004.a
+		custom_tooltip = kehillah_fd_college_heads_tt
+		kehillah_fd_answer_effect = { FOR = rites AGAINST = learned }
+		hidden_effect = { set_variable = { name = kehillah_fd_college value = flag:heads } }
+		kehillah_fd_next_effect = yes
+	}
+	option = {
+		name = kehillah_sanhedrin_founding.0004.b
+		custom_tooltip = kehillah_fd_college_learned_tt
+		kehillah_fd_answer_effect = { FOR = learned AGAINST = rites }
+		hidden_effect = { set_variable = { name = kehillah_fd_college value = flag:learned } }
+		kehillah_fd_next_effect = yes
+	}
+	option = {
+		name = kehillah_sanhedrin_founding.0004.c
+		trigger = { any_in_list = { variable = kehillah_rd_assents kehillah_rd_supporter_trigger = yes } }
+		custom_tooltip = kehillah_fd_college_word_tt
+		every_in_list = {
+			variable = kehillah_rd_assents
+			limit = { kehillah_rd_supporter_trigger = yes }
+			add_opinion = { target = scope:kehillah_fd_founder modifier = pleased_opinion opinion = 15 }
+		}
+		hidden_effect = { set_variable = { name = kehillah_fd_college value = flag:word } }
+		kehillah_fd_next_effect = yes
+	}
+}
+
+kehillah_sanhedrin_founding.0005 = {
+	type = character_event
+	title = kehillah_sanhedrin_founding.0005.t
+	desc = {
+		first_valid = {
+			# Only one has been counted: the one who stands now.
+			triggered_desc = {
+				trigger = {
+					OR = {
+						AND = {
+							var:kehillah_fd_for ?= 1
+							var:kehillah_fd_against ?= 0
+						}
+						AND = {
+							var:kehillah_fd_for ?= 0
+							var:kehillah_fd_against ?= 1
+						}
+					}
+				}
+				desc = kehillah_sanhedrin_founding.0005.desc.first
+			}
+			desc = kehillah_sanhedrin_founding.0005.desc.next
+		}
+		first_valid = {
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:friend } desc = kehillah_sanhedrin_founding.0005.desc.friend }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:lay } desc = kehillah_sanhedrin_founding.0005.desc.lay }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:elder } desc = kehillah_sanhedrin_founding.0005.desc.elder }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:won } desc = kehillah_sanhedrin_founding.0005.desc.won }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:favor } desc = kehillah_sanhedrin_founding.0005.desc.favor }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:ashkenaz } desc = kehillah_sanhedrin_founding.0005.desc.ashkenaz }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:sepharad } desc = kehillah_sanhedrin_founding.0005.desc.sepharad }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:yerushalmi } desc = kehillah_sanhedrin_founding.0005.desc.yerushalmi }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:bavel } desc = kehillah_sanhedrin_founding.0005.desc.bavel }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:liked } desc = kehillah_sanhedrin_founding.0005.desc.liked }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:tenet } desc = kehillah_sanhedrin_founding.0005.desc.tenet }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:wife } desc = kehillah_sanhedrin_founding.0005.desc.wife }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:teacher } desc = kehillah_sanhedrin_founding.0005.desc.teacher }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:letter } desc = kehillah_sanhedrin_founding.0005.desc.letter }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:rival } desc = kehillah_sanhedrin_founding.0005.desc.rival }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:heaven } desc = kehillah_sanhedrin_founding.0005.desc.heaven }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:chain } desc = kehillah_sanhedrin_founding.0005.desc.chain }
+			triggered_desc = { trigger = { var:kehillah_fd_words ?= flag:custom } desc = kehillah_sanhedrin_founding.0005.desc.custom }
+			triggered_desc = { trigger = { scope:kehillah_fd_says ?= flag:for } desc = kehillah_sanhedrin_founding.0005.desc.yes }
+			desc = kehillah_sanhedrin_founding.0005.desc.no
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_sanhedrin_founding_background }
+	left_portrait = {
+		character = root
+		triggered_animation = {
+			trigger = { scope:kehillah_fd_says ?= flag:for }
+			animation = happiness
+		}
+		animation = personality_rational
+	}
+	right_portrait = {
+		character = scope:kehillah_fd_speaker
+		triggered_animation = {
+			trigger = { scope:kehillah_fd_says ?= flag:for }
+			animation = personality_honorable
+		}
+		animation = disapproval
+	}
+
+	# No trigger: it is read while the event is open, and the list may be empty
+	# by then (kehillah_fd_next_effect asks before).
+	immediate = {
+		kehillah_fd_stand_up_effect = yes
+	}
+
+	option = {
+		name = {
+			trigger = { scope:kehillah_fd_says ?= flag:for }
+			text = kehillah_sanhedrin_founding.0005.a
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_fd_says ?= flag:for } }
+			text = kehillah_sanhedrin_founding.0005.b
+		}
+		kehillah_fd_next_effect = yes
+	}
+}
+
+kehillah_sanhedrin_founding.0006 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_rd_no_court_trigger = yes }
+	immediate = { kehillah_fd_seat_the_court_effect = yes }
+}
+
+kehillah_sanhedrin_founding.0007 = {
+	type = character_event
+	title = kehillah_sanhedrin_founding.0007.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_elder } desc = kehillah_sanhedrin_founding.0007.desc.elder }
+			desc = kehillah_sanhedrin_founding.0007.desc.alone
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_elder var:kehillah_fd_against ?= 0 } desc = kehillah_sanhedrin_founding.0007.desc.all }
+			triggered_desc = { trigger = { exists = scope:kehillah_fd_elder var:kehillah_fd_for >= var:kehillah_fd_against } desc = kehillah_sanhedrin_founding.0007.desc.most }
+			triggered_desc = { trigger = { var:kehillah_fd_against > 0 } desc = kehillah_sanhedrin_founding.0007.desc.few }
+		}
+		desc = kehillah_sanhedrin_founding.0007.desc
+	}
+	theme = faith
+	override_background = { reference = kehillah_sanhedrin_founding_background }
+	left_portrait = { character = root animation = personality_honorable }
+	right_portrait = { trigger = { exists = scope:kehillah_fd_elder } character = scope:kehillah_fd_elder animation = happiness }
+
+	trigger = { exists = global_var:kehillah_sanhedrin_seat }
+
+	option = {
+		name = kehillah_sanhedrin_founding.0007.a
+		add_prestige = kehillah_fd_reward
+		add_piety = kehillah_fd_reward
+	}
+	after = { hidden_effect = { kehillah_fd_done_effect = yes } }
+}

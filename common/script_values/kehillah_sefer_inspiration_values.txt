@@ -4,13 +4,59 @@
 	if = { limit = { has_trait = kehillah_rabbi_trait } add = 12 }
 	if = { limit = { has_trait = lifestyle_scholar } add = 10 }
 	if = { limit = { has_trait = lifestyle_poet } add = 6 }
+	# 2026-12-27 (Daniel: "a few were being written each year by people who didn't seem like
+	# they should be easily writing books"): a merchant with a good head seldom writes one.
+	if = {
+		limit = { NOT = { kehillah_sefer_born_writer_trigger = yes } }
+		multiply = 0.25
+	}
 	max = 50
+}
+
+# 2026-12-27. The pace of new books, from how many entered the Ledger in the last five years
+# (kehillah_new_sefarim, kehillah_ledger_news_announce_effect). Daniel wants a little fewer than the
+# four or five a year there were, and never less than two or three in five years. Multiplies the
+# AI's chances only: a player, and a historical author at his own work, write when they like.
+# After the live tests of that day (Worms: the first book after four years and three months, Troyes:
+# none in three): few books hasten the next one from the first day, and new ideas too, since an
+# author needs one before he can begin (kehillah_spark_yearly).
+kehillah_new_sefer_pace_value = {
+	value = 1
+	if = {
+		# No book yet: the list isn't there, and asking for its size is an error.
+		limit = { NOT = { has_global_variable_list = kehillah_new_sefarim } }
+		value = 3
+	}
+	else_if = {
+		limit = { global_variable_list_size = { name = kehillah_new_sefarim value >= 12 } }
+		value = 0.1
+	}
+	else_if = {
+		limit = { global_variable_list_size = { name = kehillah_new_sefarim value >= 8 } }
+		value = 0.35
+	}
+	else_if = {
+		limit = { global_variable_list_size = { name = kehillah_new_sefarim value >= 5 } }
+		value = 0.7
+	}
+	else_if = {
+		limit = { NOT = { global_variable_list_size = { name = kehillah_new_sefarim value >= 3 } } }
+		value = 2.5
+	}
+}
+
+# Once a year, for an AI scholar: the idea his learning would have given him.
+kehillah_spark_ai_idea_chance = {
+	value = 15
+	multiply = kehillah_new_sefer_pace_value
+	min = 5
 }
 
 # Apply Clerical Gender to the final roll once. The annual court search
 # still weights candidates by scholarship and keeps lay authors possible.
 kehillah_sefer_inspiration_roll_chance = {
 	value = kehillah_sefer_inspiration_chance
+	multiply = kehillah_new_sefer_pace_value
 	if = {
 		limit = {
 			rite ?= {

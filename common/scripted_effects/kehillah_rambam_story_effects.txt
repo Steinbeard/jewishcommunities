@@ -1,0 +1,85 @@
+﻿# The Rambam's story (common/story_cycles/kehillah_rambam_story_cycle.txt).
+
+# Scope: character:maimonides_1, at the start of a new game.
+kehillah_rambam_story_start_effect = {
+	if = {
+		limit = {
+			this = character:maimonides_1
+			is_alive = yes
+			is_adult = yes
+			is_ai = no
+			NOT = { owns_story_of_type = story_kehillah_rambam }
+			NOT = { has_global_variable = kehillah_wk_work_mishneh_torah_written }
+		}
+		create_story = story_kehillah_rambam
+		trigger_event = { id = kehillah_rambam_story.0001 days = 1 }
+		# Yosef of Ceuta, spring 1182. Not part of the code's story, which may be over by then.
+		trigger_event = { id = kehillah_rambam_story.0020 days = 1280 }
+	}
+}
+
+# Scope: the Rambam. The idea for the code, by the same road as Petahiah's
+# chronicle (kehillah_spark_petahiah_effect). Daniel, 2026-12-26: the one
+# start that begins with an idea, as part of his story.
+kehillah_rambam_idea_effect = {
+	set_variable = { name = kehillah_rambam_idea_recent value = yes years = 2 }
+	kehillah_spark_in_reset_effect = yes
+	set_local_variable = { name = kehillah_in_hist value = flag:work_mishneh_torah }
+	set_local_variable = { name = kehillah_in_niche value = flag:law_code }
+	set_local_variable = { name = kehillah_in_form value = flag:law }
+	set_local_variable = { name = kehillah_in_way value = 6 }
+	kehillah_spark_receive_effect = yes
+}
+
+# Scope: the Rambam. The community title in scope:$SEAT$ is sent the first copy.
+kehillah_rambam_send_copy_effect = {
+	custom_tooltip = kehillah_rambam_copy_$SEAT$_tt
+	# Handed over in .0013: an option's effects are read again every frame of its tooltip.
+	hidden_effect = {
+		set_variable = { name = kehillah_rambam_copy_to value = scope:$SEAT$ days = 30 }
+		trigger_event = kehillah_rambam_story.0013
+	}
+	scope:$SEAT$.holder = {
+		add_opinion = { target = root modifier = grateful_opinion opinion = 20 }
+	}
+}
+
+# Scope: the Rambam. The Raavad is answered: the story moves to its last scene
+# half a year on, when scholars have heard how it went.
+kehillah_rambam_answered_effect = {
+	hidden_effect = {
+		set_variable = { name = kehillah_rambam_story_wait value = yes days = 180 }
+		random_owned_story = {
+			type = story_kehillah_rambam
+			set_variable = { name = kehillah_rambam_story_phase value = 3 }
+		}
+	}
+}
+# Scope: the Rambam. Avraham, his only son known to history (1186-1237), born
+# to scope:kehillah_rambam_mother.
+kehillah_rambam_avraham_born_effect = {
+	save_scope_as = kehillah_rambam_father
+	create_character = {
+		name = "Avraham"
+		gender_female_chance = 0
+		age = 0
+		father = scope:kehillah_rambam_father
+		mother = scope:kehillah_rambam_mother
+		dynasty = inherit
+		faith = scope:kehillah_rambam_father.faith
+		rite = scope:kehillah_rambam_father.rite
+		culture = scope:kehillah_rambam_father.culture
+		location = scope:kehillah_rambam_mother.location
+		random_traits = no
+		trait = intellect_good_1
+		save_scope_as = kehillah_rambam_avraham
+	}
+	set_variable = { name = kehillah_rambam_avraham value = scope:kehillah_rambam_avraham }
+	scope:kehillah_rambam_avraham = {
+		if = {
+			limit = { NOT = { is_courtier_of = scope:kehillah_rambam_father } }
+			set_employer = scope:kehillah_rambam_father
+		}
+	}
+	debug_log = "kehillah_rambam_story: Avraham is born"
+}

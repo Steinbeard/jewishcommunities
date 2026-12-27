@@ -71,6 +71,7 @@ kehillah_bet_din_eligible_judge_trigger = {
 kehillah_bet_din_guest_judge_candidate_trigger = {
 	kehillah_bet_din_eligible_judge_trigger = { HOST = $HOST$ }
 	NOT = { is_courtier_of = $HOST$ }
+	NOT = { kehillah_bet_din_kin_trigger = { OTHER = $HOST$ } }
 	is_adult = yes
 	is_imprisoned = no
 	is_healthy = yes
@@ -89,9 +90,11 @@ kehillah_bet_din_lay_judge_capable_trigger = {
 }
 
 # Scope: a candidate. HOST: the convener. Could fill a seat, qualified or lay.
-# What kehillah_bet_din_available_co_judges_value counts before a sitting.
+# What kehillah_bet_din_available_co_judges_value counts before a sitting,
+# less the host's close kin. The host's kin may still be asked as guests.
 kehillah_bet_din_seatable_trigger = {
 	kehillah_bet_din_may_attend_trigger = { HOST = $HOST$ }
+	has_contagious_deadly_disease_trigger = no
 	OR = {
 		kehillah_bet_din_qualified_judge_trigger = yes
 		kehillah_bet_din_lay_judge_capable_trigger = yes
@@ -105,6 +108,33 @@ kehillah_bet_din_household_available_trigger = {
 	NOT = { exists = involved_activity }
 	is_imprisoned = no
 	is_incapable = no
+	has_contagious_deadly_disease_trigger = no # the game does not let him in (2026-12-27)
+}
+
+# 2026-12-26: close kin do not judge on one bench. Scope: a candidate; OTHER:
+# another judge. Unlike kehillah_court_tied_to_judge_trigger, which is for
+# litigants, a courtier may sit beside his own leader.
+kehillah_bet_din_kin_trigger = {
+	OR = {
+		is_spouse_of = $OTHER$
+		is_close_family_of = $OTHER$
+	}
+}
+
+# Scope: a candidate. Close kin of the convener or of a judge already seated.
+# scope:activity, scope:host.
+kehillah_bet_din_kin_on_bench_trigger = {
+	OR = {
+		kehillah_bet_din_kin_trigger = { OTHER = scope:host }
+		AND = {
+			exists = scope:activity.var:kehillah_bet_din_judge2
+			kehillah_bet_din_kin_trigger = { OTHER = scope:activity.var:kehillah_bet_din_judge2 }
+		}
+		AND = {
+			exists = scope:activity.var:kehillah_bet_din_judge3
+			kehillah_bet_din_kin_trigger = { OTHER = scope:activity.var:kehillah_bet_din_judge3 }
+		}
+	}
 }
 
 # Scope: an attendee. Not already on the bench. scope:activity, scope:host.

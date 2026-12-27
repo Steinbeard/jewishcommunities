@@ -80,6 +80,7 @@ scripted_effect kehillah_intro_accusation_2_response_effect = {
 			target = scope:kehillah_accusing_host
 			gold = medium_gold_value
 		}
+	hidden_effect = { primary_title ?= { set_variable = { name = kehillah_paid_guard_to value = scope:kehillah_accusing_host } } }
 	set_variable = { name = kehillah_accusation_route value = 2 days = 30 }
 	random_list = {
 			65 = {
@@ -226,11 +227,47 @@ kehillah_accusation.0001 = {
 		first_valid = {
 				triggered_desc = { trigger = { var:kehillah_accusation_tale = flag:blood_libel } desc = kehillah_acc_bl_tail }
 			}
+		# 2026-12-27: who spreads it.
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:khs_agitator var:kehillah_accusation_tale = flag:blood_libel } desc = khs_acc_preacher_named }
+			triggered_desc = { trigger = { exists = scope:khs_agitator } desc = khs_acc_preacher }
+		}
 		first_valid = {
 				triggered_desc = { trigger = { primary_title = { has_variable = kehillah_acc_holy_week } } desc = kehillah_acc_crowd_holy_week }
 				desc = kehillah_accusation.0001.crowd
 			}
+		# What he has done before, where it is known; otherwise how he is minded (2026-12-27).
 		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:khs_record NOT = { scope:khs_record ?= flag:none } }
+				desc = {
+				desc = khs_break
+				first_valid = {
+					triggered_desc = { trigger = { scope:khs_record ?= flag:mixed } desc = khs_c_mixed }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:sent_men } desc = khs_c_sent_men }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:relief } desc = khs_c_relief }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:pledged } desc = khs_c_pledged }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:eased } desc = khs_c_eased }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:sent_men_near } desc = khs_c_sent_men_near }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:stood_by } desc = khs_c_stood_by }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:kept_ransom } desc = khs_c_kept_ransom }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:refused } desc = khs_c_refused }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:restricted } desc = khs_c_restricted }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:took_back } desc = khs_c_took_back }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:violence } desc = khs_c_violence }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:elders_kind } desc = khs_c_elders_kind }
+					triggered_desc = { trigger = { scope:khs_record ?= flag:elders_unkind } desc = khs_c_elders_unkind }
+				}
+				first_valid = {
+					triggered_desc = { trigger = { exists = scope:khs_lord OR = { NOT = { exists = scope:khs_record } scope:khs_record ?= flag:none scope:khs_record ?= flag:elders_kind scope:khs_record ?= flag:elders_unkind } scope:khs_lord = { kehillah_outlook_band_value >= 1 } } desc = khs_expect_good_named }
+					triggered_desc = { trigger = { exists = scope:khs_lord OR = { NOT = { exists = scope:khs_record } scope:khs_record ?= flag:none scope:khs_record ?= flag:elders_kind scope:khs_record ?= flag:elders_unkind } scope:khs_lord = { kehillah_outlook_band_value <= -1 } } desc = khs_expect_bad_named }
+					triggered_desc = { trigger = { exists = scope:khs_lord OR = { NOT = { exists = scope:khs_record } scope:khs_record ?= flag:none scope:khs_record ?= flag:elders_kind scope:khs_record ?= flag:elders_unkind } } desc = khs_expect_unsure_named }
+					triggered_desc = { trigger = { exists = scope:khs_lord scope:khs_lord = { kehillah_outlook_band_value >= 1 } } desc = khs_expect_good }
+					triggered_desc = { trigger = { exists = scope:khs_lord scope:khs_lord = { kehillah_outlook_band_value <= -1 } } desc = khs_expect_bad }
+					triggered_desc = { trigger = { exists = scope:khs_lord } desc = khs_expect_unsure }
+				}
+				}
+			}
 			triggered_desc = {
 				trigger = { scope:kehillah_accusing_host = { kehillah_outlook_band_value >= 2 } }
 				desc = kehillah_accusation.0001.lord_protective
@@ -248,6 +285,16 @@ kehillah_accusation.0001 = {
 				desc = kehillah_accusation.0001.lord_cold
 			}
 			desc = kehillah_accusation.0001.lord_indifferent
+		}
+		desc = khs_break
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_cause ?= flag:plague } desc = khs_cause_plague }
+			triggered_desc = { trigger = { scope:khs_cause ?= flag:crusade } desc = khs_cause_crusade }
+			triggered_desc = { trigger = { scope:khs_cause ?= flag:war } desc = khs_cause_war }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:khs_shtadlan } desc = khs_shtadlan_can }
+			desc = khs_shtadlan_none
 		}
 	}
 	theme = dread
@@ -327,6 +374,7 @@ kehillah_accusation.0001 = {
 		primary_title.var:kehillah_acc_witness ?= { save_scope_as = kehillah_acc_witness }
 		primary_title.var:kehillah_acc_accused ?= { save_scope_as = kehillah_acc_accused }
 		kehillah_crisis_start_with_popup_effect = { FAMILY = attack }
+		kehillah_story_crisis_effect = yes
 		# 2026-11-08 (docs/spec/2026-11-08-crisis-cause-line.md): the charge, kept on the title for the
 		# crisis window's cause line; the tale above lasts a year and stays with this leader. Only once
 		# per crisis, so a successor's re-sent event does not change it.

@@ -1,37 +1,109 @@
 ﻿# =====================================================================
 # VISIT THE JEWISH COMMUNITY -- events. 2026-11-16 (Daniel).
-# docs/spec/2026-11-14-adventurers-seats-and-invitations.md section 4.
+# docs/implementation/2026-12-27-the-quarter-as-a-place.md
 #
-#   .0001  A Jewish adventurer calls on the local community from the
-#          Tavern row of the base-game Visit Local Settlement event.
-#   .0002  The community leader makes introductions for a household
-#          recruitment, with a chosen specialty.
+#   .0001  The street of the quarter: where to go.
+#   .0002  The leader names the households that might come along.
+#   .0003  Only forwards saves that had the old second page open.
+#   .0004  At the leader's table.
+#   .0005  The household that joined.
+#   .0006  The leader's house.
+#   .0007  The synagogue.
+#   .0008  The market street.
+#
+# 2026-12-27 (Daniel: "feels more like vanilla"): places to walk to, each with its own picture
+# and its own person, and rolls that can go badly, as in the base game's own settlements
+# (events/dlc/ep3/ep3_laamp_decision_events.txt, .1000 and on).
 # =====================================================================
 
 namespace = kehillah_visit
 
 kehillah_visit.0001 = {
 	type = character_event
+	window = visit_settlement_window
 	title = kehillah_visit.0001.t
 	desc = {
-		desc = kehillah_visit.0001.desc
-		triggered_desc = {
-			trigger = { scope:kehillah_visit_title = { has_variable = kehillah_visit_recruit_cooldown } }
-			desc = kehillah_visit.0001.desc_spare
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_inside scope:kehillah_visit_talk ?= flag:good }
+				desc = kehillah_visit.0001.desc_talk_good
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_inside scope:kehillah_visit_talk ?= flag:bad }
+				desc = kehillah_visit.0001.desc_talk_bad
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_inside }
+				desc = kehillah_visit.0001.desc_inside
+			}
+			triggered_desc = {
+				trigger = { kehillah_visit_market_shut_trigger = yes }
+				desc = kehillah_visit.0001.desc_danger
+			}
+			triggered_desc = {
+				trigger = { kehillah_visit_welcomed_here_trigger = yes }
+				desc = kehillah_visit.0001.desc_known
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_leader = { kehillah_has_yeshiva_trigger = yes } }
+				desc = kehillah_visit.0001.desc_yeshiva
+			}
+			desc = kehillah_visit.0001.desc
 		}
 	}
-	theme = realm
-	left_portrait = {
-		character = root
-		animation = personality_rational
-	}
-	right_portrait = {
-		character = scope:kehillah_visit_leader
-		animation = personality_honorable
+	theme = landless_adventurer
+	override_background = { reference = alley_day }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { character = scope:kehillah_visit_beside animation = personality_honorable }
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:visiting_partner
+			NOT = { exists = scope:kehillah_visit_inside }
+		}
+		character = scope:visiting_partner
 	}
 
 	immediate = {
-		scope:kehillah_visit_title.holder = { save_scope_as = kehillah_visit_leader }
+		kehillah_visit_arrive_effect = yes
+		# The leader meets him at the gate. After that he walks with his own companion.
+		scope:kehillah_visit_leader = { save_scope_as = kehillah_visit_beside }
+		if = {
+			limit = { exists = scope:kehillah_visit_inside exists = scope:visiting_partner }
+			scope:visiting_partner = { save_scope_as = kehillah_visit_beside }
+		}
+	}
+
+	option = {
+		name = kehillah_visit.0001.house
+		custom_tooltip = kehillah_visit.0001.house.tt
+		trigger_event = kehillah_visit.0006
+	}
+	option = {
+		name = kehillah_visit.0001.synagogue
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_visit_prayed_here_tt
+				kehillah_visit_prayed_here_trigger = no
+			}
+		}
+		show_as_unavailable = { always = yes }
+		custom_tooltip = kehillah_visit.0001.synagogue.tt
+		trigger_event = kehillah_visit.0007
+	}
+	option = {
+		name = kehillah_visit.0001.market
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_visit_market_shut_tt
+				OR = {
+					kehillah_visit_market_shut_trigger = no
+					kehillah_visit_carries_for_here_trigger = yes
+				}
+			}
+		}
+		show_as_unavailable = { always = yes }
+		custom_tooltip = kehillah_visit.0001.market.tt
+		trigger_event = kehillah_visit.0008
 	}
 
 	# Eldad may tell his story once at each community that receives it.
@@ -47,108 +119,32 @@ kehillah_visit.0001 = {
 			}
 		}
 		kehillah_eldad_start_effect = yes
+		hidden_effect = { save_scope_value_as = { name = kehillah_visit_inside value = yes } }
 		trigger_event = kehillah_eldad.0001
 	}
-
 	option = {
 		name = kehillah_petahiah_record_visit
-		trigger = { kehillah_petahiah_can_record_visit_trigger = yes }
+		trigger = { this = character:9001127 kehillah_petahiah_can_record_visit_trigger = yes }
 		custom_tooltip = kehillah_petahiah_visit_notes_tt
-		hidden_effect = { kehillah_petahiah_record_visit_effect = yes }
-	}
-
-	# A guest's welcome: fellowship, Piety, and the leader's regard.
-	# 2026-12-26: once a year at each community. Played, a traveller could
-	# visit the same community again at once and take the Piety every time.
-	option = {
-		name = kehillah_visit.0001.a
-		if = {
-			limit = {
-				exists = scope:kehillah_visit_leader.primary_title
-				NOT = {
-					is_target_in_variable_list = {
-						name = kehillah_visit_welcomed_at
-						target = scope:kehillah_visit_leader.primary_title
-					}
-				}
-			}
-			add_piety = minor_piety_gain
-			scope:kehillah_visit_leader = {
-				add_opinion = {
-					target = root
-					modifier = respect_opinion
-					opinion = kehillah_visit_welcome_opinion_value
-				}
-			}
-			hidden_effect = {
-				add_to_variable_list = {
-					name = kehillah_visit_welcomed_at
-					target = scope:kehillah_visit_leader.primary_title
-					years = 1
-				}
-			}
+		hidden_effect = {
+			kehillah_petahiah_record_visit_effect = yes
+			save_scope_value_as = { name = kehillah_visit_inside value = yes }
 		}
-		else = {
-			custom_tooltip = kehillah_visit.0001.a.again_tt
-		}
+		trigger_event = kehillah_visit.0001
 	}
-
-	# The leader introduces a traveller to households who may choose the road.
-	option = {
-		name = kehillah_visit.0001.b
-		trigger_event = kehillah_visit.0002
-	}
-
-	# Speak with the leader about the seat.
-	option = {
-		name = kehillah_visit.0001.c
-		trigger = {
-			kehillah_cand_can_weigh_seat_trigger = {
-				CAND = root
-				SEAT = scope:kehillah_visit_title
-			}
-		}
-		scope:kehillah_visit_title = { save_scope_as = cand_seat }
-		trigger_event = kehillah_candidacy.0001
-	}
-
-	# 2026-11-23: make this community home (docs/spec/2026-11-23-home-community.md).
-	option = {
-		name = kehillah_home_visit_join
-		trigger = {
-			kehillah_home_traveller_trigger = yes
-			NOT = { kehillah_home_is_home_trigger = { TITLE = scope:kehillah_visit_title } }
-			scope:kehillah_visit_title = { kehillah_home_title_valid_for_trigger = { MEMBER = root } }
-		}
-		kehillah_home_join_effect = { TITLE = scope:kehillah_visit_title }
-	}
-
 	option = {
 		name = kehillah_visit.0001.d
-	}
-
-	# The settlement decision has already created its temporary visit state.
-	# This route leaves before any page-specific variables exist, so only the
-	# native menu's shared list, return marker, and visit lock need clearing.
-	after = {
-		clear_variable_list = list_of_options
-		remove_variable ?= list_of_options
-		remove_variable ?= return_from_location
-		remove_variable ?= ep3_laamp_decision_1000_is_visiting
+		kehillah_visit_return_to_settlement_effect = yes
 	}
 }
 
 kehillah_visit.0002 = {
 	type = character_event
+	window = visit_settlement_window
 	title = kehillah_visit.0002.t
-	desc = {
-		desc = kehillah_visit.0002.desc
-		triggered_desc = {
-			trigger = { scope:kehillah_visit_title = { has_variable = kehillah_visit_recruit_cooldown } }
-			desc = kehillah_visit.0002.desc_spare
-		}
-	}
-	theme = realm
+	desc = kehillah_visit.0002.desc
+	theme = landless_adventurer
+	override_background = { reference = relaxing_room_location }
 	left_portrait = {
 		character = root
 		animation = personality_rational
@@ -172,6 +168,7 @@ kehillah_visit.0002 = {
 		remove_short_term_gold = kehillah_visit_family_cost_value
 		custom_tooltip = kehillah_visit.0002.a.tt
 		hidden_effect = { kehillah_visit_recruit_scholar_household_effect = yes }
+		trigger_event = kehillah_visit.0005
 	}
 
 	# A trader and bookkeeper: high Stewardship, with some Diplomacy.
@@ -188,6 +185,7 @@ kehillah_visit.0002 = {
 		remove_short_term_gold = kehillah_visit_family_cost_value
 		custom_tooltip = kehillah_visit.0002.b.tt
 		hidden_effect = { kehillah_visit_recruit_merchant_household_effect = yes }
+		trigger_event = kehillah_visit.0005
 	}
 
 	# A caravan guard and guide: high Martial and Prowess.
@@ -204,10 +202,602 @@ kehillah_visit.0002 = {
 		remove_short_term_gold = kehillah_visit_family_cost_value
 		custom_tooltip = kehillah_visit.0002.c.tt
 		hidden_effect = { kehillah_visit_recruit_guard_household_effect = yes }
+		trigger_event = kehillah_visit.0005
 	}
 
 	option = {
 		name = kehillah_visit.0002.d
+		trigger_event = kehillah_visit.0006
+	}
+}
+
+kehillah_visit.0003 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_value_as = { name = kehillah_visit_inside value = yes }
 		trigger_event = kehillah_visit.0001
+	}
+}
+
+# At the leader's table, once a year in each community.
+kehillah_visit.0004 = {
+	type = character_event
+	window = visit_settlement_window
+	title = kehillah_visit.0004.t
+	desc = {
+		desc = kehillah_visit.0004.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_leader = { kehillah_has_yeshiva_trigger = yes } }
+				desc = kehillah_visit.0004.students
+			}
+			desc = kehillah_visit.0004.elders
+		}
+	}
+	theme = landless_adventurer
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { character = scope:kehillah_visit_leader animation = personality_content }
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:visiting_partner
+			NOT = { scope:visiting_partner = scope:kehillah_visit_leader }
+		}
+		character = scope:visiting_partner
+	}
+	immediate = { kehillah_visit_arrive_effect = yes }
+
+	# A story of the road, told to the whole table.
+	option = {
+		name = kehillah_visit.0004.tale
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit.0004.tale
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_tale_win_effect
+			LOSE = kehillah_visit_tale_lose_effect
+		}
+		stress_impact = { shy = minor_stress_impact_gain gregarious = minor_stress_impact_loss }
+	}
+	# The argument at the far end.
+	option = {
+		name = kehillah_visit.0004.scholars
+		kehillah_visit_test_effect = {
+			SKILL = learning
+			AGAINST = scope:kehillah_visit_leader.learning
+			KEY = kehillah_visit.0004.scholars
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_argue_win_effect
+			LOSE = kehillah_visit_argue_lose_effect
+		}
+	}
+	# No roll: let the leader talk.
+	option = {
+		name = kehillah_visit.0004.leader
+		add_piety = minor_piety_gain
+		kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_leader MODIFIER = respect_opinion BY = kehillah_visit_welcome_opinion_value }
+	}
+	after = {
+		hidden_effect = {
+			add_to_variable_list = {
+				name = kehillah_visit_welcomed_at
+				target = scope:kehillah_visit_title
+				years = 1
+			}
+			save_scope_value_as = { name = kehillah_visit_inside value = yes }
+		}
+		trigger_event = kehillah_visit.0006
+	}
+}
+
+# The household that said yes, with its head in the picture.
+kehillah_visit.0005 = {
+	type = character_event
+	window = visit_settlement_window
+	title = kehillah_visit.0005.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kh_new_head.house ?= { var:kehillah_household_trade ?= flag:scholar } }
+				desc = kehillah_visit.0005.scholar
+			}
+			triggered_desc = {
+				trigger = { scope:kh_new_head.house ?= { var:kehillah_household_trade ?= flag:merchant } }
+				desc = kehillah_visit.0005.merchant
+			}
+			desc = kehillah_visit.0005.guard
+		}
+	}
+	theme = landless_adventurer
+	override_background = { reference = alley_day }
+	left_portrait = { character = scope:kh_new_head animation = happiness }
+	right_portrait = { character = scope:kehillah_visit_leader animation = sadness }
+	trigger = { exists = scope:kh_new_head }
+	option = {
+		name = kehillah_visit.0005.a
+		hidden_effect = { save_scope_value_as = { name = kehillah_visit_inside value = yes } }
+		trigger_event = kehillah_visit.0001
+	}
+}
+
+# The leader's house: the meal, a household for the camp, the seat, a home.
+kehillah_visit.0006 = {
+	type = character_event
+	window = visit_settlement_window
+	title = kehillah_visit.0006.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					kehillah_visit_market_shut_trigger = yes
+					exists = scope:kehillah_visit_was_in_house
+				}
+				desc = kehillah_visit.0006.desc_danger_again
+			}
+			triggered_desc = {
+				trigger = { kehillah_visit_market_shut_trigger = yes }
+				desc = kehillah_visit.0006.desc_danger
+			}
+			triggered_desc = {
+				trigger = { kehillah_visit_welcomed_here_trigger = yes }
+				desc = kehillah_visit.0006.desc_known
+			}
+			desc = kehillah_visit.0006.desc
+		}
+		# The game hides a refused choice where there are four others: say it here.
+		triggered_desc = {
+			trigger = { scope:kehillah_visit_title = { has_variable = kehillah_visit_recruit_cooldown } }
+			desc = kehillah_visit.0006.desc_nobody_leaves
+		}
+	}
+	theme = landless_adventurer
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { character = scope:kehillah_visit_leader animation = personality_honorable }
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:visiting_partner
+			NOT = { scope:visiting_partner = scope:kehillah_visit_leader }
+		}
+		character = scope:visiting_partner
+	}
+	immediate = { kehillah_visit_arrive_effect = yes }
+
+	option = {
+		name = kehillah_visit.0001.a
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_visit_welcomed_here_tt
+				kehillah_visit_welcomed_here_trigger = no
+			}
+		}
+		show_as_unavailable = { always = yes }
+		custom_tooltip = kehillah_visit.0001.a.tt
+		trigger_event = kehillah_visit.0004
+	}
+	option = {
+		name = kehillah_visit.0001.b
+		trigger = {
+			custom_description = {
+				text = kehillah_visit_family_spare_tt
+				scope:kehillah_visit_title = { NOT = { has_variable = kehillah_visit_recruit_cooldown } }
+			}
+		}
+		show_as_unavailable = { always = yes }
+		trigger_event = kehillah_visit.0002
+	}
+	option = {
+		name = kehillah_visit.0001.c
+		trigger = {
+			kehillah_cand_can_weigh_seat_trigger = {
+				CAND = root
+				SEAT = scope:kehillah_visit_title
+			}
+		}
+		set_variable = { name = kehillah_visit_return_from_candidacy value = yes }
+		scope:kehillah_visit_title = { save_scope_as = cand_seat }
+		hidden_effect = { save_scope_value_as = { name = kehillah_visit_inside value = yes } }
+		trigger_event = kehillah_candidacy.0001
+	}
+	# docs/spec/2026-11-23-home-community.md
+	option = {
+		name = kehillah_home_visit_join
+		trigger = {
+			kehillah_home_traveller_trigger = yes
+			NOT = { kehillah_home_is_home_trigger = { TITLE = scope:kehillah_visit_title } }
+			scope:kehillah_visit_title = { kehillah_home_title_valid_for_trigger = { MEMBER = root } }
+		}
+		kehillah_home_join_effect = { TITLE = scope:kehillah_visit_title }
+		trigger_event = kehillah_visit.0006
+	}
+	option = {
+		name = kehillah_visit.0006.leave
+		hidden_effect = { save_scope_value_as = { name = kehillah_visit_was_in_house value = yes } }
+		kehillah_visit_back_to_quarter_effect = yes
+	}
+}
+
+# The synagogue. One thing in a year, and something is going on when he comes in.
+kehillah_visit.0007 = {
+	type = character_event
+	window = visit_settlement_window
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_visit_has_synagogue_trigger = yes }
+				desc = kehillah_visit.0007.t
+			}
+			desc = kehillah_visit.0007.t_room
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { kehillah_visit_has_synagogue_trigger = yes }
+				desc = kehillah_visit.0007.desc
+			}
+			desc = kehillah_visit.0007.desc_room
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_synagogue_day ?= flag:tenth }
+				desc = kehillah_visit.0007.desc_tenth
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_synagogue_day ?= flag:scroll }
+				desc = kehillah_visit.0007.desc_scroll
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_synagogue_day ?= flag:traveller }
+				desc = kehillah_visit.0007.desc_traveller
+			}
+		}
+	}
+	theme = faith
+	override_background = {
+		trigger = { kehillah_visit_has_synagogue_trigger = yes }
+		reference = gdp_jewish_temple
+	}
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = personality_zealous }
+	right_portrait = { character = scope:kehillah_visit_scholar animation = reading }
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:visiting_partner
+			NOT = { scope:visiting_partner = scope:kehillah_visit_scholar }
+		}
+		character = scope:visiting_partner
+	}
+	immediate = {
+		kehillah_visit_arrive_effect = yes
+		kehillah_visit_save_scholar_effect = yes
+		if = {
+			limit = { NOT = { exists = scope:kehillah_visit_synagogue_day } }
+			random_list = {
+				30 = {
+					trigger = { is_male = yes }
+					save_scope_value_as = { name = kehillah_visit_synagogue_day value = flag:tenth }
+				}
+				30 = {
+					trigger = { is_male = yes }
+					save_scope_value_as = { name = kehillah_visit_synagogue_day value = flag:scroll }
+				}
+				30 = { save_scope_value_as = { name = kehillah_visit_synagogue_day value = flag:traveller } }
+				10 = { save_scope_value_as = { name = kehillah_visit_synagogue_day value = flag:quiet } }
+			}
+		}
+	}
+
+	# What is going on today.
+	option = {
+		name = kehillah_visit.0007.tenth
+		trigger = { scope:kehillah_visit_synagogue_day ?= flag:tenth }
+		add_piety = medium_piety_gain
+		stress_impact = { impatient = minor_stress_impact_gain compassionate = minor_stress_impact_loss }
+		kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_scholar MODIFIER = grateful_opinion BY = 15 }
+		kehillah_visit_prayed_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0007.scroll
+		trigger = { scope:kehillah_visit_synagogue_day ?= flag:scroll }
+		kehillah_visit_test_effect = {
+			SKILL = learning
+			AGAINST = scope:kehillah_visit_scholar.learning
+			KEY = kehillah_visit.0007.scroll
+			WHO = scope:kehillah_visit_scholar
+			WIN = kehillah_visit_scroll_win_effect
+			LOSE = kehillah_visit_scroll_lose_effect
+		}
+		kehillah_visit_prayed_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0007.traveller
+		trigger = {
+			scope:kehillah_visit_synagogue_day ?= flag:traveller
+			gold >= kehillah_visit_fare_value
+		}
+		show_as_unavailable = { scope:kehillah_visit_synagogue_day ?= flag:traveller }
+		remove_short_term_gold = kehillah_visit_fare_value
+		add_piety = medium_piety_gain
+		stress_impact = { generous = minor_stress_impact_loss greedy = minor_stress_impact_gain }
+		kehillah_visit_prayed_effect = yes
+	}
+	# Always there.
+	option = {
+		name = kehillah_visit.0007.torah
+		trigger = { is_male = yes }
+		kehillah_visit_test_effect = {
+			SKILL = learning
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit.0007.torah
+			WHO = scope:kehillah_visit_scholar
+			WIN = kehillah_visit_torah_win_effect
+			LOSE = kehillah_visit_torah_lose_effect
+		}
+		kehillah_visit_prayed_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0007.sermon
+		trigger = { is_male = yes learning >= 8 }
+		show_as_unavailable = { is_male = yes }
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_hard_test_value
+			KEY = kehillah_visit.0007.sermon
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_sermon_win_effect
+			LOSE = kehillah_visit_sermon_lose_effect
+		}
+		stress_impact = { shy = medium_stress_impact_gain }
+		kehillah_visit_prayed_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0007.women
+		trigger = { is_female = yes }
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_easy_test_value
+			KEY = kehillah_visit.0007.women
+			WHO = scope:kehillah_visit_leader
+			WIN = kehillah_visit_women_win_effect
+			LOSE = kehillah_visit_women_lose_effect
+		}
+		kehillah_visit_prayed_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0007.quiet
+		add_piety = minor_piety_gain
+		stress_impact = { base = minor_stress_impact_loss }
+		kehillah_visit_prayed_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0007.leave
+		kehillah_visit_back_to_quarter_effect = yes
+	}
+}
+
+# The market street: provisions, an errand to another community, and what is going on there.
+kehillah_visit.0008 = {
+	type = character_event
+	window = visit_settlement_window
+	title = kehillah_visit.0008.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					kehillah_visit_market_shut_trigger = yes
+					exists = scope:kehillah_visit_in_market
+				}
+				desc = kehillah_visit.0008.desc_danger_inside
+			}
+			triggered_desc = {
+				trigger = { kehillah_visit_market_shut_trigger = yes }
+				desc = kehillah_visit.0008.desc_danger
+			}
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_visit_in_market }
+				desc = kehillah_visit.0008.desc_inside
+			}
+			desc = kehillah_visit.0008.desc
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_market_day ?= flag:cloth }
+				desc = kehillah_visit.0008.desc_cloth
+			}
+			triggered_desc = {
+				trigger = { scope:kehillah_visit_market_day ?= flag:quarrel }
+				desc = kehillah_visit.0008.desc_quarrel
+			}
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_visit_letters_town
+					kehillah_visit_errand_from_here_trigger = no
+					kehillah_visit_market_shut_trigger = no
+					NOR = {
+						has_variable = kehillah_visit_letters_to
+						has_variable = kehillah_visit_goods_to
+					}
+				}
+				desc = kehillah_visit.0008.desc_errand
+			}
+			# He carries one thing already: only the other is offered.
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_visit_letters_town
+					kehillah_visit_errand_from_here_trigger = no
+					kehillah_visit_market_shut_trigger = no
+					NOT = { has_variable = kehillah_visit_letters_to }
+				}
+				desc = kehillah_visit.0008.desc_errand_letters
+			}
+			triggered_desc = {
+				trigger = {
+					exists = scope:kehillah_visit_letters_town
+					kehillah_visit_errand_from_here_trigger = no
+					kehillah_visit_market_shut_trigger = no
+					NOT = { has_variable = kehillah_visit_goods_to }
+				}
+				desc = kehillah_visit.0008.desc_errand_wool
+			}
+		}
+	}
+	theme = stewardship
+	override_background = { reference = gdp_artisan_street }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { character = scope:kehillah_visit_trader animation = steward }
+	lower_left_portrait = {
+		trigger = {
+			exists = scope:visiting_partner
+			NOT = { scope:visiting_partner = scope:kehillah_visit_trader }
+		}
+		character = scope:visiting_partner
+	}
+	immediate = {
+		kehillah_visit_arrive_effect = yes
+		kehillah_visit_save_trader_effect = yes
+		# Where the traders have business.
+		if = {
+			limit = { NOT = { exists = scope:kehillah_visit_letters_town } }
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = { kehillah_visit_letters_town_trigger = yes }
+				save_scope_as = kehillah_visit_letters_town
+			}
+		}
+		# Something is going on, on the first visit in a year.
+		if = {
+			limit = {
+				NOT = { exists = scope:kehillah_visit_market_day }
+				kehillah_visit_market_shut_trigger = no
+				NOT = { is_target_in_variable_list = { name = kehillah_visit_market_at target = scope:kehillah_visit_title } }
+			}
+			random_list = {
+				35 = { save_scope_value_as = { name = kehillah_visit_market_day value = flag:cloth } }
+				35 = { save_scope_value_as = { name = kehillah_visit_market_day value = flag:quarrel } }
+				30 = { save_scope_value_as = { name = kehillah_visit_market_day value = flag:quiet } }
+			}
+			add_to_variable_list = { name = kehillah_visit_market_at target = scope:kehillah_visit_title years = 1 }
+		}
+	}
+
+	# Brought from another community.
+	option = {
+		name = kehillah_visit.0008.deliver
+		trigger = { var:kehillah_visit_letters_to ?= scope:kehillah_visit_title }
+		add_gold = kehillah_visit_letters_pay_value
+		add_prestige = minor_prestige_gain
+		kehillah_visit_opinion_effect = { WHO = scope:kehillah_visit_trader MODIFIER = grateful_opinion BY = 15 }
+		kehillah_visit_end_errand_effect = { WHAT = letters }
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0008.sell
+		trigger = { var:kehillah_visit_goods_to ?= scope:kehillah_visit_title }
+		kehillah_visit_test_effect = {
+			SKILL = stewardship
+			AGAINST = kehillah_visit_bargain_test_value
+			KEY = kehillah_visit.0008.sell
+			WHO = scope:kehillah_visit_trader
+			WIN = kehillah_visit_sell_win_effect
+			LOSE = kehillah_visit_sell_lose_effect
+		}
+		kehillah_visit_end_errand_effect = { WHAT = goods }
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	# What is going on today.
+	option = {
+		name = kehillah_visit.0008.cloth
+		trigger = { scope:kehillah_visit_market_day ?= flag:cloth }
+		kehillah_visit_test_effect = {
+			SKILL = stewardship
+			AGAINST = kehillah_visit_hard_test_value
+			KEY = kehillah_visit.0008.cloth
+			WHO = scope:kehillah_visit_trader
+			WIN = kehillah_visit_cloth_win_effect
+			LOSE = kehillah_visit_cloth_lose_effect
+		}
+		hidden_effect = { save_scope_value_as = { name = kehillah_visit_market_day value = flag:over } }
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0008.quarrel
+		trigger = { scope:kehillah_visit_market_day ?= flag:quarrel }
+		kehillah_visit_test_effect = {
+			SKILL = diplomacy
+			AGAINST = kehillah_visit_hard_test_value
+			KEY = kehillah_visit.0008.quarrel
+			WHO = scope:kehillah_visit_trader
+			WIN = kehillah_visit_quarrel_win_effect
+			LOSE = kehillah_visit_quarrel_lose_effect
+		}
+		hidden_effect = { save_scope_value_as = { name = kehillah_visit_market_day value = flag:over } }
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	# Provisions, at his price or at mine.
+	option = {
+		name = kehillah_visit.0008.buy
+		trigger = {
+			kehillah_visit_needs_provisions_trigger = yes
+			kehillah_visit_market_shut_trigger = no
+			gold >= kehillah_visit_supplies_price_value
+		}
+		show_as_unavailable = {
+			kehillah_visit_needs_provisions_trigger = yes
+			kehillah_visit_market_shut_trigger = no
+		}
+		remove_short_term_gold = kehillah_visit_supplies_price_value
+		kehillah_visit_fill_wagons_effect = yes
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0008.haggle
+		trigger = {
+			kehillah_visit_needs_provisions_trigger = yes
+			kehillah_visit_market_shut_trigger = no
+			gold >= kehillah_visit_supplies_dear_value
+		}
+		kehillah_visit_test_effect = {
+			SKILL = stewardship
+			AGAINST = kehillah_visit_bargain_test_value
+			KEY = kehillah_visit.0008.haggle
+			WHO = scope:kehillah_visit_trader
+			WIN = kehillah_visit_haggle_win_effect
+			LOSE = kehillah_visit_haggle_lose_effect
+		}
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	# An errand: letters are safe and pay a little, goods are a venture.
+	option = {
+		name = kehillah_visit.0008.letters
+		trigger = {
+			exists = scope:kehillah_visit_letters_town
+			kehillah_visit_errand_from_here_trigger = no
+			kehillah_visit_market_shut_trigger = no
+			NOT = { has_variable = kehillah_visit_letters_to }
+		}
+		custom_tooltip = kehillah_visit.0008.letters.tt
+		kehillah_visit_take_errand_effect = { WHAT = letters }
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0008.goods
+		trigger = {
+			exists = scope:kehillah_visit_letters_town
+			kehillah_visit_errand_from_here_trigger = no
+			kehillah_visit_market_shut_trigger = no
+			NOT = { has_variable = kehillah_visit_goods_to }
+			gold >= kehillah_visit_goods_cost_value
+		}
+		custom_tooltip = kehillah_visit.0008.goods.tt
+		remove_short_term_gold = kehillah_visit_goods_cost_value
+		kehillah_visit_take_errand_effect = { WHAT = goods }
+		kehillah_visit_stay_in_market_effect = yes
+	}
+	option = {
+		name = kehillah_visit.0008.leave
+		kehillah_visit_back_to_quarter_effect = yes
 	}
 }

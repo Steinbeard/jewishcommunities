@@ -103,107 +103,59 @@ pam_proclaim_living_word_decision = {
 	}
 }
 
+# To say it of another man (2026-12-27; until then its taker became a herald of
+# nobody). The movement is his: kehillah_messiah.0004. The base game's Herald trait
+# comes with it where All Under God's herald exists.
 kehillah_messianic_herald_decision = {
 	picture = {
-		reference = "gfx/interface/illustrations/decisions/pam_decision_act_of_devotion.dds"
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
 	}
 	desc = kehillah_messianic_herald_decision_desc
 	selection_tooltip = kehillah_messianic_herald_decision_tooltip
 	decision_group_type = major
 	sort_order = 120
-
-	ai_check_interval_by_tier = {
-		barony = 0
-		county = 60
-		duchy = 48
-		kingdom = 36
-		empire = 36
-		hegemony = 36
-	}
+	ai_check_interval = 0
 
 	is_shown = {
 		is_jewish_character_trigger = yes
 		OR = {
+			kehillah_has_messianic_hope_trigger = yes
 			government_has_flag = government_is_theocracy
 			has_perk = prophet_perk
 		}
-		NOR = {
-			faith.religious_head ?= this
-			has_trait = herald
+		OR = {
+			is_kehillah_leader_trigger = yes
+			is_landed = yes
 		}
-		has_pam_dlc_trigger = yes
+		NOT = { has_variable = kehillah_ms_region }
+		kehillah_antic_shown_trigger = yes
 	}
-
-	is_valid = {
-		calc_true_if = {
-			amount >= 6
-			has_perk = prophet_perk
-			custom_tooltip = {
-				text = pam_proclaim_living_word_decision_sf_tt
-				spiritual_fulfillment >= spiritual_fulfillment_3
-			}
-			piety_level >= max_piety_level
-			has_trait_xp = {
-				trait = pilgrim
-				value >= 100
-			}
-			has_trait_xp = {
-				trait = lifestyle_scholar
-				value >= 100
-			}
-			has_trait_xp = {
-				trait = lifestyle_mystic
-				value >= 100
-			}
-			custom_tooltip = {
-				text = pam_proclaim_living_word_decision_archbishop_tt
-				any_held_title = { has_clerical_region = yes }
-			}
-			custom_tooltip = {
-				text = pam_proclaim_living_word_decision_puppet_tt
-				OR = {
-					puppet:theological_agent_puppet ?= { pam_is_archbishop_or_higher_trigger = yes }
-					puppet:external_theological_agent_puppet ?= { pam_is_archbishop_or_higher_trigger = yes }
-				}
-			}
-			custom_tooltip = {
-				text = pam_proclaim_living_word_decision_realm_rite_tt
-				is_landed = yes
-				# count = all is satisfied by a single county, so the floor is what makes this a real bar
-				any_sub_realm_county = {
-					count >= 5
-					rite = root.rite
-				}
-				any_sub_realm_county = {
-					count = all
-					rite = root.rite
-				}
-			}
-		}
-	}
-
 	is_valid_showing_failures_only = {
 		is_available_adult = yes
-		NOT = { has_trait = excommunicated }
+		NOT = { kehillah_cherem_in_full_trigger = yes }
 	}
-
-	cost = {
-		piety = 3000
-		prestige = 1500
+	is_valid = {
+		piety_level >= 2
+		custom_tooltip = {
+			text = kehillah_ms_needs_stirring_tt
+			kehillah_antic_mine_trigger = { TEST = kehillah_antic_stirring_trigger }
+		}
+		custom_tooltip = {
+			text = kehillah_ms_needs_free_region_tt
+			kehillah_antic_mine_trigger = { TEST = kehillah_ms_region_free_trigger }
+		}
+		custom_tooltip = {
+			text = kehillah_ms_needs_lost_jerusalem_tt
+			kehillah_ms_jerusalem_is_lost_trigger = yes
+		}
 	}
+	cost = { piety = kehillah_ms_herald_cost_value }
+	cooldown = { years = 10 }
 
 	effect = {
-		add_trait = herald
 		custom_tooltip = kehillah_messianic_herald_effect_tt
-		add_known_tenet = tenet_kehillah_messianic_hope
-		trigger_event = kehillah_messianic_herald.0001
+		hidden_effect = { trigger_event = kehillah_messiah.0004 }
 	}
-
-	ai_potential = {
-		ai_zeal >= 40
-	}
-
-	ai_will_do = {
-		base = 100 # The requirements are the hard part; a zealous AI that qualifies should take it
-	}
+	ai_potential = { always = no }
+	ai_will_do = { base = 0 }
 }

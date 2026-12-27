@@ -1,26 +1,25 @@
 ﻿# =====================================================================
-# THE ROAD TO THE SANHEDRIN (docs/spec/2026-12-24-synods-gaonic-rulings-
-# and-the-sanhedrin.md, section 9). A scholar seeks the assent of seven
-# rabbis that ordination may be given again, beginning with him.
+# THE ROAD TO THE SANHEDRIN (Daniel, 2026-12-27; it replaces section 9 of
+# docs/spec/2026-12-24-synods-gaonic-rulings-and-the-sanhedrin.md). A scholar
+# asks the heads of the rites, one by one, for their support. With all
+# of them, and a county in the Land, he may restore the Sanhedrin; that
+# is the same act as renewing ordination.
 #
 # On the seeker, a character:
-#   kehillah_rd_assents       list: the rabbis who gave him their assent
-#   kehillah_rd_refused       list: those who said no
-#   kehillah_rd_opponent      the one of them who writes against him
-#   kehillah_rd_letter_rest   until the opponent's next letter (timed)
-#   kehillah_rd_quiet         nobody takes a silenced opponent's place yet
-#                             (timed)
-#   kehillah_rd_honor_told, kehillah_rd_seven_told
-# On his primary title, for a year after he dies, for whoever succeeds him:
-#   kehillah_rd_left          list: those who had given their assent
-#   kehillah_rd_left_opponent
+#   kehillah_rd_assents       list: those who promised him their support. In
+#                             a save from before 2026-12-27, any rabbi.
+#   kehillah_rd_seven_told    from such a save: seven rabbis had agreed
+#   kehillah_rd_every_head_told he has been told that all have promised
+# All of it ends with him; nothing passes to a successor.
+# On whoever promised, as long as he lives:
+#   kehillah_rd_promised      the rite he spoke for when he did
 # On a community's title:
-#   kehillah_rec_seven        the year in which seven stood behind its leader
-# On anyone ordained at a community:
-#   kehillah_ordained_by      its leader at the time
+#   kehillah_rec_seven        the year in which every head stood behind its
+#                             leader (before 2026-12-27, seven rabbis)
 #
 # Numbers and the reasons behind an answer are in
-# common/script_values/kehillah_sanhedrin_road_values.txt.
+# common/script_values/kehillah_sanhedrin_road_values.txt. The founding itself
+# is in events/kehillah_sanhedrin_founding_events.txt.
 # =====================================================================
 
 kehillah_rd_no_court_trigger = {
@@ -31,19 +30,42 @@ kehillah_rd_scholar_trigger = {
 	kehillah_masters_all_rabbinic_tracks_trigger = yes
 	kehillah_sanhedrin_tenet_gate_trigger = yes
 }
-# Scope: a character. He may ask for assent. Players only, for now.
-kehillah_rd_may_seek_trigger = {
+# Scope: a character. He may set out on this road. Players only, for now.
+kehillah_rd_could_seek_trigger = {
 	is_alive = yes
 	is_ai = no
 	is_ruler = yes
 	is_adult = yes
 	faith = faith:rabbinic_faith
+	has_trait = kehillah_rabbi_trait
 	kehillah_rd_no_court_trigger = yes
+}
+# He is far enough along it for the heads of the rites to hear him.
+kehillah_rd_may_seek_trigger = {
+	kehillah_rd_could_seek_trigger = yes
 	kehillah_rd_scholar_trigger = yes
 }
 
-# Scope: a character. His assent counts: a rabbi of Rabbinic Judaism who leads
-# a community or rules land. The same men may sit in the College
+# Scope: a character. He heads a rite of Rabbinic Judaism today.
+kehillah_rd_heads_a_rite_trigger = {
+	is_alive = yes
+	faith = faith:rabbinic_faith
+	rite ?= { kehillah_is_rite_head_trigger = { HEAD = prev } }
+}
+# Scope: one who promised. His word still stands: he heads a rite. A rabbi who
+# gave his assent before 2026-12-27 counts as he did then.
+kehillah_rd_supporter_trigger = {
+	OR = {
+		kehillah_rd_heads_a_rite_trigger = yes
+		AND = {
+			kehillah_rd_rabbi_trigger = yes
+			NOT = { has_variable = kehillah_rd_promised }
+		}
+	}
+}
+
+# Scope: a character. A rabbi of Rabbinic Judaism who leads a community or
+# rules land. Such men may sit in the College
 # (kehillah_sanhedrin_seat_fit_trigger).
 kehillah_rd_rabbi_trigger = {
 	is_alive = yes
@@ -62,8 +84,7 @@ kehillah_rd_rabbi_trigger = {
 	NOT = { kehillah_cherem_in_full_trigger = yes }
 }
 
-# Scope: a character. He has begun: somebody has given him his assent, or he
-# took over from one who had begun.
+# Scope: a character. He has begun: somebody has promised him support.
 kehillah_rd_begun_trigger = {
 	any_in_list = { variable = kehillah_rd_assents always = yes }
 }
@@ -71,65 +92,37 @@ kehillah_rd_begun_trigger = {
 kehillah_rd_has_assent_of_trigger = {
 	is_target_in_variable_list = { name = kehillah_rd_assents target = $WHO$ }
 }
-kehillah_rd_may_ask_trigger = {
-	kehillah_rd_may_seek_trigger = yes
-	NOT = { this = $WHO$ }
-	NOT = { kehillah_rd_has_assent_of_trigger = { WHO = $WHO$ } }
-	$WHO$ = { kehillah_rd_rabbi_trigger = yes }
-}
-
-# Scope: one who gave his assent; needs scope:kehillah_rd_seeker. An opponent's
-# letters may move him: not a player, and not a man the seeker ordained.
-kehillah_rd_may_waver_trigger = {
-	kehillah_rd_rabbi_trigger = yes
-	is_ai = yes
-	NOT = { var:kehillah_ordained_by ?= scope:kehillah_rd_seeker }
-}
 
 # ---------------------------------------------------------------------
 # What the decision asks for. Scope: the seeker.
 # ---------------------------------------------------------------------
-kehillah_rd_seven_trigger = {
-	kehillah_rd_count_value >= kehillah_rd_needed
+# Every head of a rite. If he heads one himself, he counts for it; a rite without
+# a head is not asked.
+kehillah_rd_every_head_trigger = {
+	kehillah_rd_heads_value > 0
+	kehillah_rd_heads_for_value >= kehillah_rd_heads_value
 }
-kehillah_rd_two_rites_trigger = {
-	save_temporary_scope_as = kehillah_rd_here
-	any_in_list = {
-		variable = kehillah_rd_assents
-		kehillah_rd_rabbi_trigger = yes
-		exists = rite
-		save_temporary_scope_as = kehillah_rd_one
-		scope:kehillah_rd_here = {
-			any_in_list = {
-				variable = kehillah_rd_assents
-				kehillah_rd_rabbi_trigger = yes
-				exists = rite
-				NOT = { rite = scope:kehillah_rd_one.rite }
-			}
-		}
-	}
+# In a save from before 2026-12-27: seven rabbis had agreed, and still do.
+kehillah_rd_seven_of_old_trigger = {
+	has_variable = kehillah_rd_seven_told
+	kehillah_rd_count_value >= kehillah_rd_seven_of_old
 }
-kehillah_rd_one_in_the_land_trigger = {
-	any_in_list = {
-		variable = kehillah_rd_assents
-		kehillah_rd_rabbi_trigger = yes
-		kehillah_community_in_the_land_trigger = yes
+kehillah_rd_approved_trigger = {
+	OR = {
+		kehillah_rd_every_head_trigger = yes
+		kehillah_rd_seven_of_old_trigger = yes
 	}
 }
 
 # ---------------------------------------------------------------------
-# Put to a whole rite: the matter "Renew the ordination".
+# It is no longer a question for a rite (2026-12-27): a Synod or a Gaon does not
+# renew the ordination, the heads of the rites do. The generated events
+# (scripts/kehillah_synod_build.py) still ask here before they offer it, and a
+# matter that waits in an old save lapses.
 # ---------------------------------------------------------------------
-# Scope: a character. He may put it, and it does not wait already.
-kehillah_rd_may_put_trigger = {
-	kehillah_rd_may_seek_trigger = yes
-	exists = rite
-	save_temporary_scope_as = kehillah_rd_me
-	rite = { NOT = { kehillah_rite_has_this_matter_trigger = { KIND = ordination SUBJECT = scope:kehillah_rd_me } } }
-}
-# Scope: whoever would be ordained first. Is it still a question for RITE?
+kehillah_rd_may_put_trigger = { always = no }
 kehillah_rd_question_open_trigger = {
-	kehillah_rd_may_seek_trigger = yes
+	always = no
 	rite ?= $RITE$
 }
 
@@ -165,5 +158,64 @@ kehillah_rd_seat_opens_trigger = {
 			has_trait = ill
 			has_trait = infirm
 		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE FOUNDING (events kehillah_sanhedrin_founding; the variables are at the
+# top of common/scripted_effects/kehillah_sanhedrin_founding_effects.txt).
+# ---------------------------------------------------------------------
+# Scope: the head of a rite; needs scope:kehillah_fd_founder and scope:actor,
+# both the founder. He declares for the court: he promised to, or what he has
+# heard has won him.
+kehillah_fd_declares_for_trigger = {
+	OR = {
+		kehillah_fd_promised_trigger = yes
+		AND = {
+			is_ai = yes
+			kehillah_rd_stand_value > 0
+		}
+	}
+}
+# Scope: the head of a rite; needs scope:kehillah_fd_founder.
+kehillah_fd_promised_trigger = {
+	save_temporary_scope_as = kehillah_fd_asked
+	scope:kehillah_fd_founder = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_fd_asked } }
+}
+# As above: which words fit him (kehillah_fd_stand_up_effect).
+kehillah_fd_promised_nothing_trigger = { NOT = { kehillah_fd_promised_trigger = yes } }
+kehillah_fd_is_friend_trigger = { has_relation_friend = scope:kehillah_fd_founder }
+kehillah_fd_is_rival_trigger = { has_relation_rival = scope:kehillah_fd_founder }
+kehillah_fd_is_no_rabbi_trigger = { NOT = { has_trait = kehillah_rabbi_trait } }
+kehillah_fd_is_more_learned_trigger = { learning > scope:kehillah_fd_founder.learning }
+# He gave his word because the founder called in a hook.
+kehillah_fd_repays_a_favor_trigger = { var:kehillah_rd_by_favor ?= scope:kehillah_fd_founder }
+kehillah_fd_likes_founder_trigger = { opinion = { target = scope:kehillah_fd_founder value >= 40 } }
+kehillah_fd_is_of_ashkenaz_trigger = { rite ?= rite:minhag_ashkenaz }
+kehillah_fd_is_of_sepharad_trigger = { rite ?= rite:minhag_sepharad }
+kehillah_fd_is_of_yerushalmi_trigger = { rite ?= rite:minhag_yerushalmi }
+kehillah_fd_is_of_bavel_trigger = { rite ?= rite:rabbinism }
+# Scope: a character; needs scope:kehillah_fd_founder. The founder or another of
+# those who have come has the same first name.
+kehillah_fd_shares_name_trigger = {
+	save_temporary_scope_as = kehillah_fd_name_of
+	scope:kehillah_fd_founder = {
+		OR = {
+			has_first_name = { character = scope:kehillah_fd_name_of }
+			any_in_list = {
+				variable = kehillah_fd_present
+				NOT = { this = scope:kehillah_fd_name_of }
+				has_first_name = { character = scope:kehillah_fd_name_of }
+			}
+		}
+	}
+}
+kehillah_fd_has_new_name_trigger = { NOT = { kehillah_fd_shares_name_trigger = yes } }
+# Any scope; needs scope:kehillah_sanhedrin_county, where the court would sit.
+# The founder holds COUNTY too, so it could sit there instead.
+kehillah_fd_holds_place_trigger = {
+	$COUNTY$ = {
+		holder ?= scope:kehillah_fd_founder
+		NOT = { this = scope:kehillah_sanhedrin_county }
 	}
 }

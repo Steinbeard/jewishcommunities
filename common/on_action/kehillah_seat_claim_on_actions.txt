@@ -30,6 +30,63 @@ kehillah_community_claim_inheritance = {
 					}
 				}
 			}
+			# 2026-12-27: a player who sits there hears of the new claimant.
+			scope:kehillah_inherited_seat = { save_scope_as = kehillah_claims_seat }
+			scope:kehillah_claim_heir = { save_scope_as = kehillah_claims_taker }
+			if = {
+				limit = { NOT = { scope:kehillah_claims_seat.holder ?= scope:kehillah_claim_heir } }
+				kehillah_seat_claims_enter_effect = yes
+				scope:kehillah_claims_seat.holder ?= {
+					if = {
+						limit = { is_ai = no is_alive = yes NOT = { this = root } }
+						trigger_event = { id = kehillah_seat_claims.0001 days = 7 }
+					}
+				}
+			}
+		}
+	}
+}
+
+# 2026-12-27: a leader dies. Weak claims for his children and for the second
+# and third in the count, while the count can still be read.
+on_death = {
+	on_actions = { kehillah_seat_claims_on_death }
+}
+
+kehillah_seat_claims_on_death = {
+	trigger = {
+		is_ruler = yes
+		exists = primary_title
+		primary_title = {
+			is_kehillah_title_trigger = yes
+			exists = current_heir
+		}
+	}
+	effect = {
+		primary_title = {
+			save_scope_as = kehillah_claims_seat
+			current_heir = { save_scope_as = kehillah_claims_winner }
+		}
+		kehillah_seat_claims_grant_effect = yes
+	}
+}
+
+# The new leader's own claim is satisfied, and a player hears who else has
+# one once he has settled in.
+on_title_gain = {
+	on_actions = { kehillah_seat_claims_on_title_gain }
+}
+
+kehillah_seat_claims_on_title_gain = {
+	trigger = {
+		scope:title = { is_kehillah_title_trigger = yes }
+	}
+	effect = {
+		scope:title = { save_scope_as = kehillah_claims_seat }
+		kehillah_seat_claims_drop_effect = yes
+		if = {
+			limit = { is_ai = no }
+			trigger_event = { id = kehillah_seat_claims.0001 days = 14 }
 		}
 	}
 }

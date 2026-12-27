@@ -1,0 +1,224 @@
+﻿# =====================================================================
+# WHO HEADS A JEWISH FAITH (2026-12-27, docs/implementation/2026-12-27-temple-rebuilt.md).
+# A faith has one head-of-faith title. The High Priest's office takes it when the
+# faith has no head, for every Jewish faith on the same terms. The Samaritans'
+# High Priest (d_samaritan) heads them from the start and is never touched here.
+#
+# To hand the headship over, from an event's immediate:
+#   to the High Priest   <faith> = { kehillah_kohen_gadol_lead_effect = yes }
+#                        He must sit, and kehillah_kohen_gadol_can_be_head_trigger
+#                        must hold. Another head's title may still be set: this
+#                        replaces it.
+#   to the Nasi          kehillah_sanhedrin_lead_effect = yes  (no scope)
+#   to anybody else      set his title as the head's first, then
+#                        <faith> = { kehillah_kohen_gadol_yield_effect = yes }
+#   to nobody            <faith> = { kehillah_kohen_gadol_yield_effect = yes }
+#                        If a Sanhedrin sits, its Nasi takes it.
+# A High Priest who sits in a faith without a head takes it again at the next check
+# (kehillah_kohen_gadol.0002: yearly, and after any change of rite).
+#
+# On the faith:
+#   kehillah_kohen_gadol_is_head    its High Priest heads it
+#   kehillah_kg_head_before, kehillah_kg_clergy_before, kehillah_kg_title_before
+#       what it had when he took it, put back when nobody follows him
+# =====================================================================
+
+# Scope: a faith. The head-of-faith and clergy doctrines on every rite of it, and no
+# rite leaves the faith by it (kehillah_rite_kinship_effects.txt).
+kehillah_faith_head_doctrines_effect = {
+	if = {
+		limit = { this = faith:rabbinic_faith }
+		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = $HEAD$ CLERGY = $CLERGY$ }
+	}
+	else = {
+		kehillah_faith_rites_remember_effect = yes
+		every_in_list = {
+			variable = kehillah_fh_rites
+			limit = { NOT = { rite_has_doctrine = $CLERGY$ } }
+			change_rite_doctrine = $CLERGY$
+		}
+		kehillah_faith_rites_bring_back_effect = yes
+		every_in_list = {
+			variable = kehillah_fh_rites
+			limit = { NOT = { rite_has_doctrine = $HEAD$ } }
+			change_rite_doctrine = $HEAD$
+		}
+		kehillah_faith_rites_bring_back_effect = yes
+		clear_variable_list = kehillah_fh_rites
+	}
+}
+# Scope: a faith. Its rites, before a change; and those that left it by the change.
+kehillah_faith_rites_remember_effect = {
+	save_scope_as = kehillah_fh_faith
+	clear_variable_list = kehillah_fh_rites
+	every_faith_rite = {
+		save_scope_as = kehillah_fh_rite
+		scope:kehillah_fh_faith = {
+			add_to_variable_list = { name = kehillah_fh_rites target = scope:kehillah_fh_rite }
+		}
+	}
+}
+kehillah_faith_rites_bring_back_effect = {
+	save_scope_as = kehillah_fh_faith
+	every_in_list = {
+		variable = kehillah_fh_rites
+		limit = { NOT = { faith = scope:kehillah_fh_faith } }
+		set_parent_faith = { target = scope:kehillah_fh_faith }
+		debug_log = "KEHILLAH_HEADSHIP: a rite is brought back into its faith"
+	}
+}
+
+# Scope: a faith whose High Priest sits. He heads it from now on.
+# A ruler heads it with lay clergy, as the Nasi does: under temporal clergy the game
+# puts any head of faith on the church's government and keeps him there. A community
+# leader lost his Quarter that way (live, 2026-12-25), and a king would lose his
+# house's succession. A priest without a county heads it with temporal clergy, on the
+# church's government.
+kehillah_kohen_gadol_lead_effect = {
+	save_scope_as = kehillah_kgh_faith
+	if = {
+		limit = { NOT = { has_variable = kehillah_kohen_gadol_is_head } }
+		kehillah_kohen_gadol_note_head_before_effect = yes
+	}
+	var:kehillah_kohen_gadol_title = { save_scope_as = kehillah_kgh_office }
+	var:kehillah_kohen_gadol_title.holder = { save_scope_as = kehillah_kgh_priest }
+	if = {
+		limit = { scope:kehillah_kgh_priest = { kehillah_kohen_gadol_rules_trigger = yes } }
+		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+		set_religious_head_title = scope:kehillah_kgh_office
+		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+	}
+	else = {
+		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
+		set_religious_head_title = scope:kehillah_kgh_office
+		kehillah_faith_head_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
+		scope:kehillah_kgh_priest = {
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { has_government = theocracy_government }
+				}
+				change_government = theocracy_government
+			}
+		}
+	}
+	set_variable = { name = kehillah_kohen_gadol_is_head value = yes }
+	debug_log = "KEHILLAH_HEADSHIP: the High Priest heads his faith"
+	debug_log_scopes = yes
+}
+kehillah_kohen_gadol_note_head_before_effect = {
+	# Between two heads the first one's own state is kept, not the second's.
+	if = {
+		limit = {
+			NOT = { has_variable = kehillah_kg_head_before }
+			NOT = { exists = religious_head }
+		}
+		if = {
+			limit = { has_doctrine = doctrine_spiritual_head }
+			set_variable = { name = kehillah_kg_head_before value = flag:spiritual }
+		}
+		else_if = {
+			limit = { has_doctrine = doctrine_temporal_head }
+			set_variable = { name = kehillah_kg_head_before value = flag:temporal }
+		}
+		else = { set_variable = { name = kehillah_kg_head_before value = flag:none } }
+		if = {
+			limit = { has_doctrine = doctrine_theocracy_lay_clergy }
+			set_variable = { name = kehillah_kg_clergy_before value = flag:lay }
+		}
+		# The Karaites and others have a title for a head, which nobody holds.
+		if = {
+			limit = { exists = religious_head_title }
+			set_variable = { name = kehillah_kg_title_before value = religious_head_title }
+		}
+	}
+}
+
+# Scope: a faith. Its High Priest heads it no more; he keeps his office. If another
+# head's title is set already, only this is noted. Else the faith has no head, and
+# what it was before. A rabbinic faith goes back to no head and temporal clergy, as
+# when the Sanhedrin lapses.
+kehillah_kohen_gadol_yield_effect = {
+	if = {
+		limit = { has_variable = kehillah_kohen_gadol_is_head }
+		remove_variable = kehillah_kohen_gadol_is_head
+		if = {
+			limit = {
+				OR = {
+					NOT = { exists = religious_head }
+					AND = {
+						has_variable = kehillah_kohen_gadol_title
+						religious_head_title ?= var:kehillah_kohen_gadol_title
+					}
+				}
+			}
+			if = {
+				limit = { exists = religious_head_title }
+				remove_religious_head_title = yes
+			}
+			if = {
+				limit = { has_variable = kehillah_kg_title_before }
+				var:kehillah_kg_title_before ?= { save_scope_as = kehillah_kgh_old_title }
+				if = {
+					limit = { exists = scope:kehillah_kgh_old_title }
+					set_religious_head_title = scope:kehillah_kgh_old_title
+				}
+				clear_saved_scope = kehillah_kgh_old_title
+			}
+			if = {
+				limit = {
+					this = faith:rabbinic_faith
+					exists = global_var:kehillah_sanhedrin_seat
+				}
+				# A Sanhedrin sits: its Nasi heads the faith.
+				if = {
+					limit = { exists = global_var:kehillah_sanhedrin_title }
+					set_religious_head_title = global_var:kehillah_sanhedrin_title
+				}
+				else = { set_religious_head_title = global_var:kehillah_sanhedrin_seat }
+				kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+				debug_log = "KEHILLAH_HEADSHIP: the Nasi heads the faith"
+			}
+			else_if = {
+				limit = {
+					has_variable = kehillah_kg_clergy_before
+					var:kehillah_kg_head_before ?= flag:temporal
+				}
+				kehillah_faith_head_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+			}
+			else_if = {
+				limit = { var:kehillah_kg_head_before ?= flag:spiritual }
+				kehillah_faith_head_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
+			}
+			else = {
+				kehillah_faith_head_doctrines_effect = { HEAD = doctrine_no_head CLERGY = doctrine_theocracy_temporal }
+			}
+		}
+		if = { limit = { has_variable = kehillah_kg_head_before } remove_variable = kehillah_kg_head_before }
+		if = { limit = { has_variable = kehillah_kg_clergy_before } remove_variable = kehillah_kg_clergy_before }
+		if = { limit = { has_variable = kehillah_kg_title_before } remove_variable = kehillah_kg_title_before }
+		debug_log = "KEHILLAH_HEADSHIP: the High Priest heads his faith no more"
+		# His government is looked at tomorrow (kehillah_kohen_gadol.0002).
+		if = {
+			limit = { kehillah_kohen_gadol_sits_trigger = yes }
+			var:kehillah_kohen_gadol_title.holder = {
+				trigger_event = { id = kehillah_kohen_gadol.0002 days = 1 }
+			}
+		}
+	}
+}
+
+# No scope; a Sanhedrin sits. Its Nasi heads Rabbinic Judaism, and a High Priest who
+# did is under him from now on. The order is the one proven live: doctrines, title,
+# doctrines.
+kehillah_sanhedrin_lead_effect = {
+	kehillah_kohen_gadol_migrate_effect = yes
+	kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+	if = {
+		limit = { exists = global_var:kehillah_sanhedrin_title }
+		faith:rabbinic_faith = { set_religious_head_title = global_var:kehillah_sanhedrin_title }
+	}
+	else = { faith:rabbinic_faith = { set_religious_head_title = global_var:kehillah_sanhedrin_seat } }
+	kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+	faith:rabbinic_faith = { kehillah_kohen_gadol_yield_effect = yes }
+}

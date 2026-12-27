@@ -67,6 +67,7 @@ kehillah_on_game_start = {
 		# cards. Copy the card faces from the template characters in
 		# history/characters/kehillah_v51_bookmark_characters.txt.
 		character:maimonides_1 ?= {
+			kehillah_rambam_start_effect = yes
 			if = {
 				limit = { is_alive = yes exists = character:9001190 }
 				copy_inheritable_appearance_from = character:9001190
@@ -171,9 +172,11 @@ kehillah_on_game_start = {
 		# exist at game start; kehillah_norman_conquest_effects.txt founds
 		# them dynamically once the Norman Conquest resolves in a running
 		# game, via the same on_title_gain hook wired further down this file.
+		# 2026-12-27: Narbonne, Lucena and Fustat also stand in 867, a century
+		# and more before their academies (kehillah_setup_world_start_effect).
 		title:d_kehillah_narbonne ?= {
 			holder ?= {
-				kehillah_setup_narbonne_start_effect = yes
+				if = { limit = { current_year >= 1000 } kehillah_setup_narbonne_start_effect = yes }
 			}
 		}
 		title:d_kehillah_beziers ?= {
@@ -226,7 +229,7 @@ kehillah_on_game_start = {
 		# V29 (2026-10-11): Lucena, Jerusalem, Mahdia.
 		title:d_kehillah_lucena ?= {
 			holder ?= {
-				kehillah_setup_lucena_start_effect = yes
+				if = { limit = { current_year >= 1000 } kehillah_setup_lucena_start_effect = yes }
 			}
 		}
 		title:d_kehillah_jerusalem ?= {
@@ -680,7 +683,13 @@ kehillah_on_title_gain = {
 		# change_government, because changing government is what creates
 		# the new leader's domicile in the first place -- restoring into
 		# a domicile that does not exist yet would silently do nothing.
-		kehillah_restore_quarter_effect = yes
+		# 2026-12-27: not for a man who still leads another community. His
+		# domicile is that community's Quarter; kehillah_cand_take_seat_effect
+		# moves it a day later and rebuilds there.
+		if = {
+			limit = { NOT = { kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:title } } }
+			kehillah_restore_quarter_effect = yes
+		}
 
 		# HOST CHARTER, ADDED 2026-09-23 (Phase 4, v15). Deliberately
 		# ordered AFTER kehillah_restore_quarter_effect, same reason as
@@ -858,22 +867,41 @@ kehillah_on_domicile_building_completed = {
 		}
 	}
 	effect = {
-		scope:owner = {
-			kehillah_record_quarter_effect = yes
-			kehillah_household_refresh_effect = yes
-			# 2026-11-29: the host-map district follows the Quarter.
-			kehillah_quarter_mirror_sync_effect = yes
-			# 2026-12-15 (learning journeys 14.1): the Yeshiva tier built from
-			# the menu founds the yeshiva the first time (Found a Yeshiva is
-			# retired), and any tier of the line may change its rank.
-			if = {
-				limit = {
-					domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_03 }
-					primary_title = { NOT = { has_variable = kehillah_yeshiva_founded } }
+		# 2026-12-27: one of many in a rebuild; kehillah_restore_quarter_effect
+		# does all this once, when the last of them stands.
+		if = {
+			limit = { has_global_variable = kehillah_quarter_restoring }
+			set_global_variable = { name = kehillah_quarter_restored_building value = yes }
+		}
+		else = {
+			scope:owner = {
+				kehillah_record_quarter_effect = yes
+				kehillah_quarter_after_building_effect = yes
+				if = {
+					limit = { kehillah_quarter_needs_repair_trigger = yes }
+					trigger_event = {
+						id = kehillah_candidacy.0017
+						days = 1
+					}
 				}
-				kehillah_found_yeshiva_effect = yes
 			}
-			kehillah_yeshiva_check_tier_effect = yes
+		}
+	}
+}
+
+# 2026-12-27: work given up ends the wait as well as work finished.
+on_domicile_building_cancelled = {
+	on_actions = { kehillah_on_domicile_building_cancelled }
+}
+
+kehillah_on_domicile_building_cancelled = {
+	trigger = { scope:owner ?= { kehillah_quarter_needs_repair_trigger = yes } }
+	effect = {
+		scope:owner = {
+			trigger_event = {
+				id = kehillah_candidacy.0017
+				days = 1
+			}
 		}
 	}
 }
@@ -901,6 +929,13 @@ kehillah_quarterly_pulse = {
 		government_has_flag = government_is_kehillah
 	}
 	effect = {
+		# 2026-12-27: a Quarter that fell below its record by a fault is
+		# built up again, before the record is taken.
+		kehillah_quarter_repair_effect = yes
+		# 2026-12-27: what stands, for a community whose record is older than
+		# some of its buildings.
+		kehillah_record_quarter_effect = yes
+
 		# 2026-11-01: a community's own Purim comes round once a year, in its month or the quarter
 		# after (kehillah_crisis.0240).
 		if = {
@@ -1311,6 +1346,18 @@ kehillah_epidemic_pulse = {
 		save_scope_value_as = {
 			name = kehillah_epidemic_stability_drain
 			value = kehillah_epidemic_stability_drain_value
+		}
+		# A great plague raises Messianic Anticipation (2026-12-27), once in five years.
+		if = {
+			limit = {
+				scope:epidemic = { OR = { outbreak_intensity = major outbreak_intensity = apocalyptic } }
+				kehillah_antic_mine_trigger = { TEST = kehillah_antic_no_plague_trigger }
+			}
+			kehillah_antic_save_region_effect = { AS = kehillah_antic_plagued }
+			scope:kehillah_antic_plagued ?= {
+				set_variable = { name = kehillah_antic_plague_rest value = yes years = 5 }
+				kehillah_antic_stir_effect = { CAUSE = plague AMOUNT = kehillah_antic_plague }
+			}
 		}
 
 		primary_title = {

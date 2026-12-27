@@ -1,0 +1,238 @@
+### A disputed leadership (2026-12-27): where the community leans, and the lord if there
+### is one, under the text of kehillah_dispute's events. The reasons are on hover, from the
+### same values that decide (common/script_values/kehillah_dispute_values.txt). The player
+### carries the seat in kehillah_dispute_seat; the bars are kept on it.
+vbox = {
+	name = "event_window_widget_kehillah_dispute"
+	layoutpolicy_horizontal = expanding
+	ignoreinvisible = yes
+	spacing = 6
+	margin_bottom = 8
+
+	vbox = {
+		visible = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean' ).IsSet]"
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		spacing = 2
+
+		text_single = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean' ).GetValue, '(CFixedPoint)50' )]"
+			layoutpolicy_horizontal = expanding
+			max_width = 540
+			text = "KEHILLAH_DISPUTE_COMMUNITY_CLAIMANT"
+			align = nobaseline
+		}
+		text_single = {
+			visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean' ).GetValue, '(CFixedPoint)50' )]"
+			layoutpolicy_horizontal = expanding
+			max_width = 540
+			text = "KEHILLAH_DISPUTE_COMMUNITY_HEAD"
+			align = nobaseline
+		}
+		text_single = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean' ).GetValue, '(CFixedPoint)50' )]"
+			layoutpolicy_horizontal = expanding
+			max_width = 540
+			text = "KEHILLAH_DISPUTE_COMMUNITY_EVEN"
+			align = nobaseline
+		}
+
+		# The claimant at the left, where the bar fills from, the head at the right.
+		widget = {
+			size = { 540 62 }
+
+			portrait_head_small = {
+				position = { 0 4 }
+				scale = 0.6
+				datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_claimant' ).Char]"
+			}
+			portrait_head_small = {
+				position = { 488 4 }
+				scale = 0.6
+				datacontext = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_head' ).Char]"
+			}
+
+			progressbar_standard = {
+				position = { 62 26 }
+				size = { 416 18 }
+				min = 0
+				max = 100
+				value = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean' ).GetValue]"
+				tooltipwidget = {
+					widget_value_breakdown_tooltip = {
+						datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope ).AddScope( 'kds_claimant', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_claimant' ).Char.MakeScope ).AddScope( 'kds_head', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_head' ).Char.MakeScope ).GetScriptValueBreakdown( 'kehillah_dispute_lean_value' )]"
+					}
+				}
+			}
+
+			# Where it stood at the round before: a bar with nothing but its mark.
+			progressbar = {
+				visible = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean_last' ).IsSet]"
+				alwaystransparent = yes
+				position = { 62 26 }
+				size = { 416 18 }
+				min = 0
+				max = 100
+				value = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean_last' ).GetValue]"
+				progresstexture = "gfx/interface/progressbars/blank.dds"
+				noprogresstexture = "gfx/interface/progressbars/blank.dds"
+
+				marker = {
+					widget = {
+						size = { 10 100% }
+						alwaystransparent = yes
+
+						icon = {
+							parentanchor = vcenter
+							size = { 4 150% }
+							texture = "gfx/interface/window_factions/faction_progress_threshold.dds"
+							alwaystransparent = yes
+						}
+					}
+				}
+			}
+			text_single = {
+				visible = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lean_last' ).IsSet]"
+				position = { 62 46 }
+				size = { 416 16 }
+				autoresize = no
+				align = hcenter|nobaseline
+				using = Font_Size_Small
+				default_format = "#weak"
+				text = "KEHILLAH_DISPUTE_MARK"
+			}
+		}
+
+		# The officers who have taken a side, both groups at the
+		# left: the window's own right portrait and its coat of arms cover the right end.
+		widget = {
+			visible = "[Or( DataModelHasItems( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.GetList( 'kehillah_dispute_for' ) ), DataModelHasItems( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.GetList( 'kehillah_dispute_against' ) ) )]"
+			size = { 540 58 }
+
+			text_single = {
+				visible = "[DataModelHasItems( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.GetList( 'kehillah_dispute_for' ) )]"
+				size = { 206 18 }
+				autoresize = no
+				align = left|nobaseline
+				using = Font_Size_Small
+				default_format = "#weak"
+				text = "KEHILLAH_DISPUTE_OFFICERS_FOR"
+			}
+			fixedgridbox = {
+				position = { 0 20 }
+				addcolumn = 35
+				addrow = 38
+				flipdirection = yes
+				datamodel_wrap = 6
+				datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.GetList( 'kehillah_dispute_for' )]"
+				item = {
+					widget = {
+						datacontext = "[Scope.Char]"
+						size = { 35 38 }
+
+						portrait_head_small = {
+							scale = 0.4
+							alwaystransparent = yes
+						}
+						# Over the face, so that the hover gives his reasons.
+						button_normal = {
+							size = { 34 36 }
+							onclick = "[DefaultOnCharacterClick( Character.GetID )]"
+							tooltipwidget = {
+								widget_value_breakdown_tooltip = {
+									datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kds_claimant', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_claimant' ).Char.MakeScope ).AddScope( 'kds_head', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_head' ).Char.MakeScope ).GetScriptValueBreakdown( 'kehillah_dispute_officer_lean_value' )]"
+									blockoverride "header_text" {
+										text = "KEHILLAH_DISPUTE_OFFICER_FOR"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			text_single = {
+				visible = "[DataModelHasItems( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.GetList( 'kehillah_dispute_against' ) )]"
+				position = { 216 0 }
+				size = { 206 18 }
+				autoresize = no
+				align = left|nobaseline
+				using = Font_Size_Small
+				default_format = "#weak"
+				text = "KEHILLAH_DISPUTE_OFFICERS_AGAINST"
+			}
+			fixedgridbox = {
+				position = { 216 20 }
+				addcolumn = 35
+				addrow = 38
+				flipdirection = yes
+				datamodel_wrap = 6
+				datamodel = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.GetList( 'kehillah_dispute_against' )]"
+				item = {
+					widget = {
+						datacontext = "[Scope.Char]"
+						size = { 35 38 }
+
+						portrait_head_small = {
+							scale = 0.4
+							alwaystransparent = yes
+						}
+						# Over the face, so that the hover gives his reasons.
+						button_normal = {
+							size = { 34 36 }
+							onclick = "[DefaultOnCharacterClick( Character.GetID )]"
+							tooltipwidget = {
+								widget_value_breakdown_tooltip = {
+									datacontext = "[GuiScope.SetRoot( Character.MakeScope ).AddScope( 'kds_claimant', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_claimant' ).Char.MakeScope ).AddScope( 'kds_head', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_head' ).Char.MakeScope ).GetScriptValueBreakdown( 'kehillah_dispute_officer_lean_value' )]"
+									blockoverride "header_text" {
+										text = "KEHILLAH_DISPUTE_OFFICER_AGAINST"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	vbox = {
+		visible = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lord' ).IsSet]"
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		spacing = 2
+
+		text_single = {
+			visible = "[GreaterThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lord_lean' ).GetValue, '(CFixedPoint)50' )]"
+			layoutpolicy_horizontal = expanding
+			max_width = 540
+			text = "KEHILLAH_DISPUTE_LORD_CLAIMANT"
+			align = nobaseline
+		}
+		text_single = {
+			visible = "[LessThan_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lord_lean' ).GetValue, '(CFixedPoint)50' )]"
+			layoutpolicy_horizontal = expanding
+			max_width = 540
+			text = "KEHILLAH_DISPUTE_LORD_HEAD"
+			align = nobaseline
+		}
+		text_single = {
+			visible = "[EqualTo_CFixedPoint( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lord_lean' ).GetValue, '(CFixedPoint)50' )]"
+			layoutpolicy_horizontal = expanding
+			max_width = 540
+			text = "KEHILLAH_DISPUTE_LORD_EVEN"
+			align = nobaseline
+		}
+
+		progressbar_standard = {
+			size = { 540 18 }
+			min = 0
+			max = 100
+			value = "[GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lord_lean' ).GetValue]"
+			tooltipwidget = {
+				widget_value_breakdown_tooltip = {
+					datacontext = "[GuiScope.SetRoot( GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope ).AddScope( 'kds_claimant', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_claimant' ).Char.MakeScope ).AddScope( 'kds_head', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_head' ).Char.MakeScope ).AddScope( 'kds_lord', GetPlayer.MakeScope.Var( 'kehillah_dispute_seat' ).Title.MakeScope.Var( 'kehillah_dispute_lord' ).Char.MakeScope ).GetScriptValueBreakdown( 'kehillah_dispute_lord_value' )]"
+				}
+			}
+		}
+	}
+}

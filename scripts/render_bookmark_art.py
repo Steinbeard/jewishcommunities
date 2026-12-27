@@ -20,7 +20,7 @@ Image.MAX_IMAGE_PIXELS = None
 
 GAME = r"E:/Program Files (x86)/Steam/steamapps/common/Crusader Kings III/game"
 MOD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(MOD, "gfx", "interface", "bookmarks")
+OUT = os.path.join(MOD, "gfx", "interface", "bookmarks")  # icons go beside it
 W, H = 1920, 1080
 
 # Community seats: the capital province centroid of each host county, in
@@ -42,6 +42,7 @@ CITIES = {
     "posquieres": (1167.0, 1873.1),  # c_uses
     "toledo": (732.5, 2186.8),
     "itil": (3414.6, 1615.9),      # province 620, the Khagan's capital
+    "regensburg": (1626.4, 1555.0),  # measured from the 2026-12-16 art
 }
 
 # One entry per bookmark. Window: top-left (ox, oy) in provinces.png space
@@ -72,7 +73,7 @@ BOOKMARKS = {
         "ox": 1165, "oy": 1283, "scale": 0.45,
         "insets": ({"map": (1360, 1840, 2160, 2680), "screen": (305, 85, 585, 379),
                     "cities": ("lucca", "oria", "kairouan"), "title": ""},),
-        "regions": (("Bavel", (4600, 2800)), ("Eretz Yisrael", (2800, 2900)),
+        "regions": (("Bavel", (3400, 2900)), ("Eretz Yisrael", (2800, 2900)),
                     ("Kuzaria", (3300, 1450)), ("Teiman", (3500, 3300))),
         "seats": (("lucca", "Lucca", (22, -6)), ("oria", "Oria", (-72, -6)),
                   ("kairouan", "Kairouan", (22, -6)), ("tiberias", "Tiberias", (-60, 14)),
@@ -92,10 +93,11 @@ BOOKMARKS = {
     "bm_1178_kehillah": {
         "ox": 115, "oy": 1290, "scale": 0.55,
         "regions": (("Sefarad", (900, 2330)), ("Provence", (1150, 2010)),
-                    ("Tzarfat", (930, 1700)), ("Ashkenaz", (1620, 1440)),
+                    ("Tzarfat", (1085, 1735)), ("Ashkenaz", (1620, 1440)),
                     ("Mitzrayim", (2700, 2990)), ("Bavel", (3280, 2790))),
         "seats": (("speyer", "Speyer", (-110, -6)), ("troyes", "Troyes", (-100, 4)),
-                  ("posquieres", "Posquières", (-150, -6)), ("toledo", "Toledo", (-40, 16)),
+                  ("posquieres", "Posquières", (-150, -6)),
+                  ("regensburg", "Regensburg", (22, -6)), ("toledo", "Toledo", (-40, 16)),
                   ("fustat", "Fustat", (-80, 18)), ("baghdad", "Baghdad", (-60, -42))),
         "characters": {
             "bookmark_kehillah_fustat_rambam": "fustat",
@@ -104,6 +106,7 @@ BOOKMARKS = {
             "bookmark_kehillah_speyer_judah": "speyer",
             "bookmark_kehillah_posquieres_raavad": "posquieres",
             "bookmark_kehillah_toledo_shoshan": "toledo",
+            "bookmark_kehillah_petahiah": "regensburg",
         },
         "button": (900, 500),
     },
@@ -400,7 +403,11 @@ def button(bg, centre, span=1100, size=(548, 140)):
 def save(im, *parts):
     path = os.path.join(OUT, *parts)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path)
+    # Full-screen art is DXT5, as vanilla stores it (2026-12-10).
+    if im.size == (W, H):
+        im.save(path, pixel_format="DXT5")
+    else:
+        im.save(path)
     print("wrote", path, os.path.getsize(path))
 
 
@@ -423,7 +430,7 @@ def render(key, cfg, check_only=False):
              f"{key}_{character}.dds")
 
     save(button(bg, cfg["button"]), "start_buttons", key + ".dds")
-    icons = os.path.join(MOD, "gfx", "interface", "icons")
+    icons = os.path.join(os.path.dirname(OUT), "icons")
     for sub, size in (("bookmark_buttons", (580, 160)), ("bookmark_big", (336, 152))):
         path = os.path.join(icons, sub, key + ".dds")
         os.makedirs(os.path.dirname(path), exist_ok=True)

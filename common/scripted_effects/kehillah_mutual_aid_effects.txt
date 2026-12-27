@@ -71,6 +71,14 @@ kehillah_aid_open_need_effect = {
 			exists = primary_title
 		}
 		set_variable = { name = kehillah_aid_for_title value = primary_title }
+		# Whatever a computer community asks for, it is long before it asks again.
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { var:kehillah_aid_kind = flag:ransom }
+			}
+			primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
+		}
 	}
 	else_if = {
 		limit = {
@@ -173,8 +181,8 @@ kehillah_aid_save_asker_effect = {
 # PAYING for a gift. Scope: a Kehillah leader; scope:kehillah_gift_sum saved.
 # From the chest:
 kehillah_gift_from_chest_effect = {
-	save_scope_value_as = { name = kehillah_gift_from_chest value = scope:kehillah_gift_sum }
-	kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_gift_sum }
+	save_scope_value_as = { name = kehillah_gift_from_chest value = kehillah_gift_sum_value }
+	kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_gift_sum_value }
 }
 # Or by a collection: the families cover their part, the chest the rest, and
 # they are slower to give again within the year.
@@ -282,8 +290,180 @@ kehillah_aid_deliver_effect = {
 			# Relief goes straight to the needy community; a ransom is held
 			# until it is complete.
 			if = {
+				limit = { NOT = { var:kehillah_aid_kind = flag:ransom } is_ai = no }
+				# 2026-12-27: a player's appeal is answered by name.
+				kehillah_tie_effect = { OTHER = scope:kehillah_aid_giver }
+				send_interface_message = {
+					type = msg_kehillah_news_money
+					title = kehillah_aid_gift_came_t
+					desc = {
+						desc = kehillah_aid_gift_came_d
+						desc = kehillah_tie_space
+						triggered_desc = {
+							trigger = { exists = scope:kti_who }
+							desc = kehillah_tie_gift_from
+						}
+						first_valid = {
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:spouse }
+								desc = kehillah_tie_spouse
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:child }
+								desc = kehillah_tie_child
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:parent }
+								desc = kehillah_tie_parent
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:sibling }
+								desc = kehillah_tie_sibling
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:kin }
+								desc = kehillah_tie_kin
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:rival }
+								desc = kehillah_tie_rival
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:student }
+								desc = kehillah_tie_student
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:teacher }
+								desc = kehillah_tie_teacher
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:partner }
+								desc = kehillah_tie_partner
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:fellow }
+								desc = kehillah_tie_fellow
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:friend }
+								desc = kehillah_tie_friend
+							}
+							triggered_desc = {
+								trigger = { exists = scope:kti_we_sheltered }
+								desc = kehillah_tie_we_sheltered
+							}
+							triggered_desc = {
+								trigger = { exists = scope:kti_we_helped }
+								desc = kehillah_tie_we_helped
+							}
+							triggered_desc = {
+								trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
+								desc = kehillah_tie_same_rite
+							}
+							triggered_desc = {
+								trigger = { exists = scope:kti_who }
+								desc = kehillah_tie_stranger
+							}
+							desc = kehillah_tie_empty
+						}
+					}
+					left_icon = scope:kehillah_aid_giver
+					kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
+				}
+			}
+			else_if = {
 				limit = { NOT = { var:kehillah_aid_kind = flag:ransom } }
 				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
+			}
+			# Toward the price of our own captive.
+			else_if = {
+				limit = {
+					scope:kehillah_aid_asker = {
+						is_ai = no
+						NOT = { this = scope:kehillah_aid_giver }
+					}
+				}
+				scope:kehillah_aid_asker = {
+					kehillah_tie_effect = { OTHER = scope:kehillah_aid_giver }
+					send_interface_message = {
+						type = msg_kehillah_news_money
+						title = kehillah_aid_gift_came_t
+						desc = {
+							desc = kehillah_aid_gift_came_ransom_d
+							desc = kehillah_tie_space
+							triggered_desc = {
+								trigger = { exists = scope:kti_who }
+								desc = kehillah_tie_gift_from
+							}
+							first_valid = {
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:spouse }
+									desc = kehillah_tie_spouse
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:child }
+									desc = kehillah_tie_child
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:parent }
+									desc = kehillah_tie_parent
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:sibling }
+									desc = kehillah_tie_sibling
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:kin }
+									desc = kehillah_tie_kin
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:rival }
+									desc = kehillah_tie_rival
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:student }
+									desc = kehillah_tie_student
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:teacher }
+									desc = kehillah_tie_teacher
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:partner }
+									desc = kehillah_tie_partner
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:fellow }
+									desc = kehillah_tie_fellow
+								}
+								triggered_desc = {
+									trigger = { scope:kti_tie ?= flag:friend }
+									desc = kehillah_tie_friend
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_we_sheltered }
+									desc = kehillah_tie_we_sheltered
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_we_helped }
+									desc = kehillah_tie_we_helped
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
+									desc = kehillah_tie_same_rite
+								}
+								triggered_desc = {
+									trigger = { exists = scope:kti_who }
+									desc = kehillah_tie_stranger
+								}
+								desc = kehillah_tie_empty
+							}
+						}
+						left_icon = scope:kehillah_aid_giver
+						right_icon = scope:kehillah_aid_need
+						custom_tooltip = kehillah_aid_gift_came_ransom_tt
+					}
+				}
 			}
 			# Whom we have helped: they answer us first.
 			if = {
@@ -407,6 +587,7 @@ kehillah_aid_complete_effect = {
 		save_scope_value_as = { name = kehillah_aid_completed_ransom value = flag:ransom }
 		kehillah_aid_tell_givers_effect = { TITLE = kehillah_aid_done_ransom_t DESC = kehillah_aid_done_ransom_d }
 		imprisoner ?= { save_scope_as = kehillah_aid_captor }
+		kehillah_aid_tell_pins_effect = { MSG = met }
 		# Close first: the release below fires on_release_from_prison, which
 		# must not find the need still open.
 		kehillah_aid_close_effect = yes
@@ -474,6 +655,7 @@ kehillah_aid_complete_effect = {
 	}
 	else = {
 		kehillah_aid_tell_givers_effect = { TITLE = kehillah_aid_done_relief_t DESC = kehillah_aid_done_relief_d }
+		kehillah_aid_tell_pins_effect = { MSG = met }
 		if = {
 			limit = { var:kehillah_aid_kind = flag:rebuild }
 			scope:kehillah_aid_done_title ?= { kehillah_crisis_recovery_progress_effect = { POINTS = kehillah_aid_rebuild_done_progress } }
@@ -570,17 +752,111 @@ kehillah_aid_tell_givers_effect = {
 	}
 }
 
+# Scope: the needy character, before the need is closed (2026-12-27: a call for
+# help never leaves the map in silence). Each player with the need on his map who
+# has not yet gathered a gift for it is told how it ended, with
+# kehillah_aid_$MSG$_t and a text by what is known (one whose gift was gathered
+# hears of it when the gold comes home, kehillah_ap_ended_effect).
+# scope:kehillah_aid_need saved, and scope:kehillah_aid_patron if one gave most.
+kehillah_aid_tell_pins_effect = {
+	every_player = {
+		limit = {
+			any_character_task_contract = {
+				has_task_contract_type = kehillah_appeal_contract
+				var:kehillah_ct_need ?= scope:kehillah_aid_need
+				NOT = { has_variable = kehillah_ct_over }
+				trigger_if = {
+					limit = { has_variable = kehillah_ct_sum }
+					var:kehillah_ct_sum <= 0
+				}
+			}
+		}
+		kehillah_tie_effect = { OTHER = scope:kehillah_aid_need }
+		send_interface_message = {
+			type = msg_kehillah_news_money
+			title = kehillah_aid_$MSG$_t
+			desc = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { exists = scope:kehillah_aid_patron }
+						desc = kehillah_aid_$MSG$_patron_d
+					}
+					desc = kehillah_aid_$MSG$_d
+				}
+				# Who he was to us, unless another was named last.
+				desc = kehillah_tie_space
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:spouse }
+					desc = kehillah_tie_spouse
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:child }
+					desc = kehillah_tie_child
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:parent }
+					desc = kehillah_tie_parent
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:sibling }
+					desc = kehillah_tie_sibling
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:kin }
+					desc = kehillah_tie_kin
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:rival }
+					desc = kehillah_tie_rival
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:student }
+					desc = kehillah_tie_student
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:teacher }
+					desc = kehillah_tie_teacher
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:partner }
+					desc = kehillah_tie_partner
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:fellow }
+					desc = kehillah_tie_fellow
+				}
+				triggered_desc = {
+					trigger = { NOT = { exists = scope:kehillah_aid_patron } scope:kti_tie ?= flag:friend }
+					desc = kehillah_tie_friend
+				}
+			}
+			left_icon = scope:kehillah_aid_need
+		}
+	}
+}
+
 # ---------------------------------------------------------------------------
 # Scope: the needy character. The need lapsed unmet. Unless $EXCUSED$ (the
 # need ended by no one's fault: a captive freed some other way, a needy
 # leader dead), the needy hold it against every community that was asked and
 # never answered, and its player is told with kehillah_aid_$MSG$_t/_d ("refused":
-# the appeal closed; "died": the captive died awaiting redemption). A
-# ransom already collected goes to the captive.
+# the appeal closed; "died": the captive died awaiting redemption). A need that
+# ended by no one's fault is told to the players who still had it on their map
+# ("freed", "needy_died"). A ransom already collected goes to the captive.
 kehillah_aid_lapse_effect = {
 	save_scope_as = kehillah_aid_need
+	# The yearly sweep settles several in one run.
+	clear_saved_scope = kehillah_aid_patron
+	clear_saved_scope = kehillah_aid_home_seat
+	clear_saved_scope = kehillah_aid_captor
+	if = {
+		limit = { is_alive = yes }
+		var:kehillah_aid_home_title ?= { save_scope_as = kehillah_aid_home_seat }
+		imprisoner ?= { save_scope_as = kehillah_aid_captor }
+	}
 	if = {
 		limit = { always = $EXCUSED$ }
+		kehillah_aid_tell_pins_effect = { MSG = $MSG$ }
 		debug_log = "kehillah_aid_lapse_effect: a need ended by other means; no one is blamed"
 	}
 	else = {
@@ -600,10 +876,45 @@ kehillah_aid_lapse_effect = {
 					send_interface_message = {
 						type = msg_kehillah_news_money_bad
 						title = kehillah_aid_$MSG$_t
-						desc = kehillah_aid_$MSG$_d
+						desc = {
+							first_valid = {
+								triggered_desc = {
+									trigger = {
+										exists = scope:kehillah_aid_home_seat
+										exists = scope:kehillah_aid_captor
+									}
+									desc = kehillah_aid_$MSG$_held_d
+								}
+								desc = kehillah_aid_$MSG$_d
+							}
+						}
 						left_icon = scope:kehillah_aid_need
 					}
 				}
+			}
+		}
+		# Our own appeal, closed short of what it asked for.
+		if = {
+			limit = {
+				is_alive = yes
+				is_ai = no
+				exists = var:kehillah_aid_for_title
+				NOT = { var:kehillah_aid_kind ?= flag:ransom }
+			}
+			var:kehillah_aid_top_giver.holder ?= { save_scope_as = kehillah_aid_patron }
+			send_interface_message = {
+				type = msg_kehillah_news_money_bad
+				title = kehillah_aid_ours_closed_t
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { exists = scope:kehillah_aid_patron }
+							desc = kehillah_aid_ours_closed_some_d
+						}
+						desc = kehillah_aid_ours_closed_none_d
+					}
+				}
+				left_icon = scope:kehillah_aid_need
 			}
 		}
 		if = { limit = { is_alive = yes } debug_log = "kehillah_aid_lapse_effect: raised [THIS.Char.MakeScope.Var('kehillah_aid_raised').GetValue|0] of [THIS.Char.MakeScope.Var('kehillah_aid_size').GetValue|0] ([THIS.Char.MakeScope.Var('kehillah_aid_kind').GetFlagName])" }
@@ -663,7 +974,7 @@ kehillah_aid_yearly_sweep_effect = {
 		list = kehillah_aid_lapsed
 		if = {
 			limit = { is_alive = no }
-			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = refused }
+			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = needy_died }
 		}
 		else = {
 			kehillah_aid_lapse_effect = { EXCUSED = no MSG = refused }
@@ -687,10 +998,11 @@ kehillah_aid_quarterly_effect = {
 			}
 			if = {
 				limit = {
-					is_ai = yes
-					primary_title = { NOT = { has_variable = kehillah_aid_relief_cooldown } }
+					kehillah_aid_ai_rested_trigger = yes
+					kehillah_aid_ai_destitute_trigger = yes
+					# A young one writes as such, below.
+					primary_title = { kehillah_young_community_trigger = no }
 				}
-				primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
 				kehillah_aid_open_need_effect = { KIND = relief SIZE = kehillah_aid_relief_size WIDE = no }
 			}
 			else_if = {
@@ -713,17 +1025,13 @@ kehillah_aid_quarterly_effect = {
 		# 2. A young AI community that cannot feed itself writes to the others.
 		if = {
 			limit = {
-				is_ai = yes
 				NOT = { has_variable = kehillah_aid_kind }
-				primary_title = {
-					kehillah_young_community_trigger = yes
-					NOT = { has_variable = kehillah_aid_relief_cooldown }
-				}
-				kehillah_aid_expected_giver_trigger = no
+				kehillah_aid_ai_rested_trigger = yes
+				kehillah_aid_ai_destitute_trigger = yes
+				primary_title = { kehillah_young_community_trigger = yes }
 			}
 			random = {
 				chance = 25
-				primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
 				kehillah_aid_open_need_effect = { KIND = young SIZE = kehillah_aid_relief_size WIDE = no }
 			}
 		}
@@ -945,7 +1253,7 @@ kehillah_aid_on_release_effect = {
 			var:kehillah_aid_kind ?= flag:ransom
 			is_target_in_global_variable_list = { name = kehillah_aid_needs target = this }
 		}
-		kehillah_aid_lapse_effect = { EXCUSED = yes MSG = refused }
+		kehillah_aid_lapse_effect = { EXCUSED = yes MSG = freed }
 	}
 }
 
@@ -963,7 +1271,7 @@ kehillah_aid_on_death_effect = {
 			kehillah_aid_lapse_effect = { EXCUSED = no MSG = died }
 		}
 		else = {
-			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = refused }
+			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = needy_died }
 		}
 	}
 }
@@ -974,7 +1282,13 @@ kehillah_aid_on_death_effect = {
 kehillah_aid_refugees_taken_in_effect = {
 	hidden_effect = {
 		if = {
-			limit = { NOT = { has_variable = kehillah_aid_kind } }
+			limit = {
+				NOT = { has_variable = kehillah_aid_kind }
+				trigger_if = {
+					limit = { is_ai = yes }
+					kehillah_aid_ai_rested_trigger = yes
+				}
+			}
 			kehillah_aid_open_need_effect = { KIND = refugees SIZE = kehillah_aid_refugee_size WIDE = no }
 		}
 	}
@@ -1001,16 +1315,123 @@ kehillah_ap_post_effect = {
 	}
 	if = {
 		limit = { exists = scope:kehillah_ct }
+		primary_title = { set_variable = { name = kehillah_ap_rest value = yes years = 4 } }
 		scope:kehillah_ct = {
 			set_variable = { name = kehillah_ct_open value = yes years = 1 }
 			set_variable = { name = kehillah_ct_need value = scope:kehillah_aid_need }
 			set_variable = { name = kehillah_ct_why value = scope:kehillah_aid_need.var:kehillah_aid_kind }
 			set_variable = { name = kehillah_ct_asked value = scope:kehillah_aid_need.var:kehillah_aid_size }
 		}
+		kehillah_tie_effect = { OTHER = scope:kehillah_aid_asker }
 		send_interface_message = {
 			type = msg_kehillah_appeal
 			title = kehillah_ap_message_title
-			desc = kehillah_ap_message_desc
+			desc = {
+				desc = kehillah_ap_message_desc
+				desc = kehillah_tie_space
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:spouse }
+						desc = kehillah_tie_spouse
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:child }
+						desc = kehillah_tie_child
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:parent }
+						desc = kehillah_tie_parent
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:sibling }
+						desc = kehillah_tie_sibling
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:kin }
+						desc = kehillah_tie_kin
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:rival }
+						desc = kehillah_tie_rival
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:student }
+						desc = kehillah_tie_student
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:teacher }
+						desc = kehillah_tie_teacher
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:partner }
+						desc = kehillah_tie_partner
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:fellow }
+						desc = kehillah_tie_fellow
+					}
+					triggered_desc = {
+						trigger = { scope:kti_tie ?= flag:friend }
+						desc = kehillah_tie_friend
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kti_they_sheltered }
+						desc = kehillah_tie_they_sheltered
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kti_they_helped }
+						desc = kehillah_tie_they_helped
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kti_we_sheltered }
+						desc = kehillah_tie_we_sheltered
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kti_we_helped }
+						desc = kehillah_tie_we_helped
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kti_leads scope:kti_rite ?= flag:same }
+						desc = kehillah_tie_same_rite
+					}
+					triggered_desc = {
+						trigger = { exists = scope:kti_who }
+						desc = kehillah_tie_stranger
+					}
+					desc = kehillah_tie_empty
+				}
+				first_valid = {
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom scope:kehillah_aid_need = scope:kehillah_aid_asker }
+						desc = kehillah_tie_need_ransom_self
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom }
+						desc = kehillah_tie_need_ransom
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:rebuild }
+						desc = kehillah_tie_need_rebuild
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:refugees }
+						desc = kehillah_tie_need_refugees
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:exiles }
+						desc = kehillah_tie_need_exiles
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:young }
+						desc = kehillah_tie_need_young
+					}
+					triggered_desc = {
+						trigger = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:relief }
+						desc = kehillah_tie_need_relief
+					}
+					desc = kehillah_tie_empty
+				}
+			}
 			left_icon = scope:kehillah_aid_asker
 		}
 	}
@@ -1056,10 +1477,69 @@ kehillah_ap_ended_effect = {
 					}
 					add_to_variable_list = { name = kehillah_aid_refusers target = scope:kehillah_aid_refuser_seat }
 				}
+				kehillah_tie_effect = { OTHER = scope:kehillah_aid_asker }
 				send_interface_message = {
 					type = msg_kehillah_contract_lapsed
 					title = kehillah_ap_lapsed_title
-					desc = kehillah_ap_lapsed_desc
+					desc = {
+						desc = kehillah_ap_lapsed_desc
+						desc = kehillah_tie_space
+						first_valid = {
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:spouse }
+								desc = kehillah_tie_spouse
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:child }
+								desc = kehillah_tie_child
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:parent }
+								desc = kehillah_tie_parent
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:sibling }
+								desc = kehillah_tie_sibling
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:kin }
+								desc = kehillah_tie_kin
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:rival }
+								desc = kehillah_tie_rival
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:student }
+								desc = kehillah_tie_student
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:teacher }
+								desc = kehillah_tie_teacher
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:partner }
+								desc = kehillah_tie_partner
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:fellow }
+								desc = kehillah_tie_fellow
+							}
+							triggered_desc = {
+								trigger = { scope:kti_tie ?= flag:friend }
+								desc = kehillah_tie_friend
+							}
+							triggered_desc = {
+								trigger = { exists = scope:kti_they_sheltered }
+								desc = kehillah_tie_they_sheltered
+							}
+							triggered_desc = {
+								trigger = { exists = scope:kti_they_helped }
+								desc = kehillah_tie_they_helped
+							}
+							desc = kehillah_tie_empty
+						}
+					}
 					left_icon = scope:kehillah_aid_asker
 					reverse_add_opinion = {
 						target = scope:kehillah_aid_asker
@@ -1096,7 +1576,15 @@ kehillah_ap_ended_effect = {
 			send_interface_message = {
 				type = msg_kehillah_news_money
 				title = kehillah_ap_too_late_title
-				desc = kehillah_ap_too_late_desc
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { exists = scope:kehillah_aid_asker }
+							desc = kehillah_ap_too_late_desc
+						}
+						desc = kehillah_ap_too_late_unnamed_desc
+					}
+				}
 				left_icon = scope:kehillah_aid_asker
 				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_ap_back }
 			}
@@ -1122,7 +1610,7 @@ kehillah_ap_gather_effect = {
 	custom_tooltip = kehillah_ap_will_give_tt
 	hidden_effect = {
 		scope:kehillah_ct = {
-			set_variable = { name = kehillah_ct_sum value = scope:kehillah_gift_sum }
+			set_variable = { name = kehillah_ct_sum value = root.kehillah_gift_sum_value }
 			set_variable = { name = kehillah_ct_chest value = scope:kehillah_gift_from_chest }
 		}
 		primary_title = { save_scope_as = kehillah_aid_giver_seat }

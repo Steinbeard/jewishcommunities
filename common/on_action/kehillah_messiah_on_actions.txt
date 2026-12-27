@@ -1,0 +1,109 @@
+﻿# Messianic Anticipation and movements (2026-12-27; kehillah_messiah_effects.txt).
+
+on_game_start_after_lobby = { on_actions = { kehillah_messiah_start } }
+kehillah_messiah_start = { effect = { kehillah_antic_ready_effect = yes } }
+
+yearly_global_pulse = { on_actions = { kehillah_messiah_yearly } }
+kehillah_messiah_yearly = {
+	effect = {
+		kehillah_antic_yearly_effect = yes
+		kehillah_ms_yearly_effect = yes
+		kehillah_ms_head_check_effect = yes
+	}
+}
+
+# The claimant dies: his movement ends that day.
+on_death = { on_actions = { kehillah_messiah_man_dies } }
+kehillah_messiah_man_dies = {
+	trigger = { kehillah_ms_claimant_trigger = yes }
+	effect = {
+		var:kehillah_ms_region = { kehillah_ms_load_effect = yes }
+		save_scope_value_as = { name = kms_fate value = flag:died }
+		kehillah_ms_end_effect = yes
+	}
+}
+
+# Jerusalem passes to another faith, or is taken in war. An heir's Jerusalem is news
+# to nobody.
+on_title_gain = {
+	on_actions = {
+		kehillah_messiah_jerusalem
+		kehillah_messiah_he_holds_jerusalem
+		kehillah_messiah_king_loses_land
+	}
+}
+kehillah_messiah_jerusalem = {
+	trigger = {
+		scope:title = title:c_jerusalem
+		exists = scope:previous_holder
+		NOT = { scope:previous_holder = root }
+		OR = {
+			NOT = { scope:previous_holder.faith = root.faith }
+			scope:transfer_type ?= flag:conquest
+			scope:transfer_type ?= flag:conquest_claim
+			scope:transfer_type ?= flag:conquest_holy_war
+		}
+	}
+	effect = { kehillah_antic_jerusalem_effect = yes }
+}
+# The claimant himself holds Jerusalem, by whatever road.
+kehillah_messiah_he_holds_jerusalem = {
+	trigger = {
+		scope:title = title:c_jerusalem
+		kehillah_ms_claimant_trigger = yes
+	}
+	effect = {
+		var:kehillah_ms_region = { kehillah_ms_load_effect = yes }
+		trigger_event = { id = kehillah_messiah.0090 days = 1 }
+	}
+}
+
+# He, or an heir, heads the faith and loses his last county. The headship ends NOW:
+# the engine puts a landless head of faith on the church's government, which strips a
+# community leader's Quarter and ends a player's game, and a player without a community would keep the
+# title and never be made a wanderer (kehillah_kohen_gadol_on_county_lost;
+# kehillah_landed_on_government_change stands behind both).
+kehillah_messiah_king_loses_land = {
+	trigger = {
+		scope:title.tier = tier_county
+		scope:previous_holder ?= {
+			is_alive = yes
+			kehillah_ms_holds_throne_trigger = yes
+			NOT = {
+				any_held_title = {
+					tier = tier_county
+					NOT = { this = scope:title }
+				}
+			}
+		}
+	}
+	effect = {
+		scope:title = { save_scope_as = kehillah_ll_title }
+		save_scope_as = kehillah_ll_taker
+		scope:previous_holder = {
+			kehillah_ms_king_steps_down_effect = yes
+			if = {
+				limit = { any_held_title = { is_kehillah_title_trigger = yes } }
+				kehillah_reconcile_landed_government_effect = yes
+				trigger_event = { id = kehillah_synod.0003 days = 1 }
+			}
+			# Nothing else is left to him: a camp, as for any fallen ruler.
+			else = { kehillah_landless_player_goes_on_effect = yes }
+		}
+	}
+}
+
+# The war for Jerusalem: the city is taken. Two months later, if it is still held, it is
+# won (kehillah_messiah.0105). root is the occupant.
+on_siege_completion = { on_actions = { kehillah_messiah_city_taken } }
+kehillah_messiah_city_taken = {
+	trigger = {
+		has_variable = kehillah_ms_march
+		scope:barony ?= title:b_jerusalem
+	}
+	effect = {
+		# Lost and taken again, the two months begin again.
+		set_variable = { name = kehillah_ms_city_new value = yes days = 58 }
+		trigger_event = { id = kehillah_messiah.0105 days = 60 }
+	}
+}

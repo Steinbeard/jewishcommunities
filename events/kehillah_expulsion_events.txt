@@ -4,14 +4,19 @@
 # kehillah_expulsion_effects.txt (read its header first).
 #
 #   .0001  the edict reaches the community (counterplay: plead through
-#          the Shtadlan, offer a ransom, leave in good order, or wait)
-#   .0002  the host hears the plea (AI hosts answer by ai_chance)
+#          the Shtadlan, offer a ransom, prepare to leave, or wait)
+#   .0002  the host hears every community that pleads or pays, together
+#          (AI hosts answer by ai_chance)
 #   .0003  the plea is refused
 #   .0004  the ransom is taken and the edict stands (a deceitful host)
 #   .0005  the edict is withdrawn
 #   .0010  the year is up: leave, or stay in hiding
 #   .0011  the community in hiding is driven out
 #   .0020-.0022  hidden: the departure itself, one per route
+#   .0030  hidden: the hearing is due
+#   .0031-.0032  hidden: the edict is repealed, or stands
+#   .0040  a letter to those who left: the edict is repealed
+#   .0034  the ruler has answered, and those who packed may go
 #
 # THE DEPARTURE RUNS IN A HIDDEN FOLLOW-UP EVENT, never inside an
 # option. CK3 walks an option's effects -- hidden_effect included -- to
@@ -26,15 +31,22 @@
 # Opening choices run after acknowledgment; previews contain no crisis initialization.
 scripted_effect kehillah_intro_expulsion_1_response_effect = {
 	custom_tooltip = kehillah_expulsion.0001.a.tt
-	primary_title = { set_variable = kehillah_expulsion_pleaded }
-	scope:kehillah_exp_host = { trigger_event = { id = kehillah_expulsion.0002 days = 7 } }
+	hidden_effect = {
+		primary_title = { set_variable = kehillah_expulsion_pleaded }
+		kehillah_appeal_choose_effect = { CHOICE = plead }
+	}
 }
 
 scripted_effect kehillah_intro_expulsion_2_response_effect = {
-	save_scope_value_as = { name = kehillah_exp_ransom value = kehillah_expulsion_ransom_value }
 	custom_tooltip = kehillah_expulsion.0001.b.tt
-	primary_title = { set_variable = kehillah_expulsion_ransomed }
-	scope:kehillah_exp_host = { trigger_event = { id = kehillah_expulsion.0002 days = 7 } }
+	hidden_effect = {
+		save_scope_value_as = { name = kehillah_appeal_offer value = kehillah_expulsion_ransom_value }
+		primary_title = {
+			set_variable = kehillah_expulsion_ransomed
+			set_variable = { name = kehillah_appeal_sum value = scope:kehillah_appeal_offer }
+		}
+		kehillah_appeal_choose_effect = { CHOICE = ransom }
+	}
 }
 
 # A leader with land keeps it, as an ordinary lord: only his community leaves
@@ -45,11 +57,13 @@ scripted_effect kehillah_intro_expulsion_3_response_effect = {
 		custom_tooltip = kehillah_expulsion.0001.c.tt_landed
 	}
 	else = { custom_tooltip = kehillah_expulsion.0001.c.tt }
-	hidden_effect = { trigger_event = kehillah_expulsion.0020 }
+	custom_tooltip = kehillah_expulsion.0001.c.tt_after
+	hidden_effect = { kehillah_appeal_choose_effect = { CHOICE = leave } }
 }
 
 scripted_effect kehillah_intro_expulsion_4_response_effect = {
 	custom_tooltip = kehillah_expulsion.0001.d.tt
+	hidden_effect = { kehillah_appeal_choose_effect = { CHOICE = wait } }
 }
 
 namespace = kehillah_expulsion
@@ -62,10 +76,66 @@ namespace = kehillah_expulsion
 kehillah_expulsion.0001 = {
 	type = character_event
 	title = kehillah_expulsion.0001.t
- desc = { first_valid = {
-  triggered_desc = { trigger = { primary_title = { has_variable = kehillah_crisis_targeted_expulsion } } desc = kehillah_crisis_targeted_edict_desc }
-  desc = kehillah_expulsion.0001.desc
- } }
+	# 2026-12-27: the rest is read from the situation (kehillah_story_edict_effect).
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { primary_title = { has_variable = kehillah_crisis_targeted_expulsion } } desc = kehillah_crisis_targeted_edict_desc }
+			desc = kehillah_expulsion.0001.desc
+		}
+		desc = khs_break
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_record ?= flag:bought } desc = khs_e_bought }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:lifted } desc = khs_e_lifted }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:inherited } desc = khs_e_inherited }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:sent_men } desc = khs_e_sent_men }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:relief } desc = khs_e_relief }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:pledged } desc = khs_e_pledged }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:sent_men_near } desc = khs_e_sent_men_near }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:again } desc = khs_e_again }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:pred } desc = khs_e_pred }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:elders_kind } desc = khs_e_elders_kind }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:stood_by } desc = khs_e_stood_by }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:refused } desc = khs_e_refused }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:elders_unkind } desc = khs_e_elders_unkind }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:first } desc = khs_e_first }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_why ?= flag:crisis } desc = khs_why_crisis }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:hof } desc = khs_why_hof }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:owes_us } desc = khs_why_owes_us }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:owes_me } desc = khs_why_owes_me }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:lender } desc = khs_why_lender }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:grudge_me } desc = khs_why_grudge_me }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:grudge_other } desc = khs_why_grudge_other }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:clergy } desc = khs_why_clergy }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:zeal } desc = khs_why_zeal }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:greed } desc = khs_why_greed }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:suspicion } desc = khs_why_suspicion }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:hard } desc = khs_why_hard }
+			triggered_desc = { trigger = { scope:khs_why ?= flag:after } desc = khs_why_after }
+			desc = khs_why_none
+		}
+		desc = khs_break
+		desc = khs_edict_elders
+		first_valid = {
+			triggered_desc = { trigger = { primary_title = { has_variable = kehillah_expulsion_pleaded } } desc = khs_edict_pleaded }
+			triggered_desc = { trigger = { exists = scope:khs_shtadlan } desc = khs_edict_shtadlan }
+			desc = khs_edict_no_shtadlan
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:khs_ally scope:khs_ally_kind ?= flag:spouse } desc = khs_ally_spouse }
+			triggered_desc = { trigger = { exists = scope:khs_ally scope:khs_ally_kind ?= flag:friend } desc = khs_ally_friend }
+			triggered_desc = { trigger = { exists = scope:khs_ally scope:khs_ally_kind ?= flag:councillor } desc = khs_ally_councillor }
+			triggered_desc = { trigger = { exists = scope:khs_ally scope:khs_ally_kind ?= flag:courtier } desc = khs_ally_courtier }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { primary_title = { has_variable = kehillah_expulsion_ransomed } } desc = khs_edict_ransomed }
+			triggered_desc = { trigger = { kehillah_communal_funds_value >= kehillah_expulsion_ransom_value } desc = khs_chest_enough }
+			triggered_desc = { trigger = { kehillah_communal_funds_value < 10 } desc = khs_chest_empty }
+			desc = khs_chest_short
+		}
+		desc = khs_edict_sell
+	}
 	theme = realm
 
 	trigger = {
@@ -81,12 +151,15 @@ kehillah_expulsion.0001 = {
    if = { limit = { primary_title = { has_variable = kehillah_crisis_intro_pending } } save_scope_value_as = { name = kehillah_crisis_intro_epoch value = primary_title.var:kehillah_crisis_intro_epoch } }
   }
 		save_scope_as = kehillah_exp_leader
-		primary_title = { save_scope_as = kehillah_exp_title }
+		primary_title = {
+			save_scope_as = kehillah_exp_title
+			set_variable = { name = kehillah_appeal_asked value = root }
+		}
 		primary_title.var:kehillah_expulsion_host ?= { save_scope_as = kehillah_exp_host }
-		# Display copy for the ransom option's tooltip. Not named
-		# kehillah_exp_ransom: .0002 reads that name as "a ransom was offered".
+		# Display copy for the ransom option's tooltip.
 		save_scope_value_as = { name = kehillah_exp_ransom_offer value = kehillah_expulsion_ransom_value }
 		kehillah_crisis_start_with_popup_effect = { FAMILY = expulsion }
+		kehillah_story_edict_effect = yes
 	}
 
 	left_portrait = {
@@ -97,6 +170,8 @@ kehillah_expulsion.0001 = {
 		character = scope:kehillah_exp_host
 		animation = dismissal
 	}
+	lower_left_portrait = { trigger = { exists = scope:khs_shtadlan } character = scope:khs_shtadlan }
+	lower_right_portrait = { trigger = { exists = scope:khs_ally } character = scope:khs_ally }
 
 	# Send the Shtadlan to plead.
 	option = {
@@ -139,7 +214,7 @@ kehillah_expulsion.0001 = {
 		hidden_effect = { set_variable = { name = kehillah_crisis_intro_choice value = flag:expulsion_2 } }
 	}
 
-	# Leave now, in good order, with most of what the community owns.
+	# Pack, and leave in good order once the ruler has answered.
 	option = {
 		name = {
 			trigger = { is_landed = yes }
@@ -183,9 +258,9 @@ kehillah_expulsion.0001 = {
 
 
 # ---------------------------------------------------------------------
-# .0002 -- The host hears the plea. Saved scopes: kehillah_exp_leader,
-# kehillah_exp_title, kehillah_exp_host; kehillah_exp_ransom if gold was
-# offered.
+# .0002 -- The ruler hears the communities under his edict, all together
+# (from .0030). One Shtadlan speaks for them. The answer is carried out in
+# hidden events, never in an option.
 # ---------------------------------------------------------------------
 kehillah_expulsion.0002 = {
 	type = character_event
@@ -193,29 +268,115 @@ kehillah_expulsion.0002 = {
 	desc = {
 		first_valid = {
 			triggered_desc = {
+				trigger = { exists = scope:kehillah_appeal_others }
+				desc = kehillah_expulsion.0002.desc_many
+			}
+			triggered_desc = {
 				trigger = { exists = scope:kehillah_exp_ransom }
 				desc = kehillah_expulsion.0002.desc_ransom
 			}
 			desc = kehillah_expulsion.0002.desc_plea
 		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_appeal_capital }
+			desc = kehillah_expulsion.0002.desc_capital
+		}
+		triggered_desc = {
+			trigger = {
+				exists = scope:kehillah_appeal_others
+				exists = scope:kehillah_exp_ransom
+			}
+			desc = kehillah_expulsion.0002.desc_gold
+		}
+		# 2026-12-27: what I know of them, and what my court wants: three facts at most
+		# (kehillah_story_hearing_effect).
+		desc = khs_break
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_tie ?= flag:friend } desc = khs_h_friend }
+			triggered_desc = { trigger = { scope:khs_tie ?= flag:rival } desc = khs_h_rival }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_record ?= flag:bought } desc = khs_h_bought }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:lifted } desc = khs_h_lifted }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:sent_men } desc = khs_h_sent_men }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:relief } desc = khs_h_relief }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:pledged } desc = khs_h_pledged }
+		}
+		triggered_desc = { trigger = { exists = scope:khs_owes } desc = khs_h_owes }
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_paid ?= flag:ransom } desc = khs_h_paid_ransom }
+			triggered_desc = { trigger = { scope:khs_paid ?= flag:guard } desc = khs_h_paid_guard }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:khs_payer exists = scope:khs_paid } desc = khs_h_paid_too }
+			triggered_desc = { trigger = { exists = scope:khs_payer } desc = khs_h_paid_other }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_hof_wants ?= flag:gone } desc = khs_h_hof_gone }
+			triggered_desc = { trigger = { scope:khs_hof_wants ?= flag:peace } desc = khs_h_hof_peace }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:khs_against scope:khs_against_kind ?= flag:chaplain } desc = khs_h_against_chaplain }
+			triggered_desc = { trigger = { exists = scope:khs_against } desc = khs_h_against_council }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:khs_for scope:khs_for_kind ?= flag:spouse } desc = khs_h_for_spouse }
+			triggered_desc = { trigger = { exists = scope:khs_for } desc = khs_h_for_council }
+		}
+		triggered_desc = { trigger = { exists = scope:khs_silent } desc = khs_h_council_silent }
 	}
 	theme = realm
 
 	trigger = {
-		exists = scope:kehillah_exp_title.holder
-		scope:kehillah_exp_title.holder = { kehillah_expulsion_pending_trigger = yes }
-		OR = {
-   AND = { scope:kehillah_exp_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } } primary_title = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
-   AND = { scope:kehillah_exp_title.var:kehillah_expulsion_host = root scope:kehillah_exp_title.holder = { kehillah_crisis_targeted_edict_valid_trigger = yes } }
-  }
+		any_in_global_list = {
+			variable = kehillah_registered_communities
+			kehillah_appeal_petitioner_trigger = { RULER = root }
+		}
 	}
+	on_trigger_fail = { kehillah_appeal_close_effect = yes }
 
 	immediate = {
-		scope:kehillah_exp_title.holder = { save_scope_as = kehillah_exp_leader }
-		if = {
-			limit = { exists = scope:kehillah_exp_leader.cp:councillor_chancellor }
-			scope:kehillah_exp_leader.cp:councillor_chancellor = { save_scope_as = kehillah_exp_shtadlan }
+		save_scope_as = kehillah_exp_host
+		save_scope_value_as = { name = kehillah_appeal_came value = 0 }
+		save_scope_value_as = { name = kehillah_appeal_gold value = 0 }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { kehillah_appeal_petitioner_trigger = { RULER = root } }
+			add_to_list = kehillah_appeal_petitioners
+			save_scope_value_as = { name = kehillah_appeal_came value = { value = scope:kehillah_appeal_came add = 1 } }
+			if = {
+				limit = {
+					var:kehillah_appeal_choice = flag:ransom
+					has_variable = kehillah_appeal_sum
+					holder.kehillah_communal_funds_value >= var:kehillah_appeal_sum
+				}
+				add_to_list = kehillah_appeal_payers
+				save_scope_value_as = { name = kehillah_appeal_gold value = { value = scope:kehillah_appeal_gold add = var:kehillah_appeal_sum } }
+			}
+			if = {
+				limit = { holder.domicile.domicile_location.county ?= root.capital_county }
+				save_scope_as = kehillah_appeal_capital
+			}
 		}
+		if = {
+			limit = { scope:kehillah_appeal_came > 1 }
+			save_scope_value_as = { name = kehillah_appeal_others value = { value = scope:kehillah_appeal_came subtract = 1 } }
+		}
+		if = {
+			limit = { scope:kehillah_appeal_gold > 0 }
+			save_scope_value_as = { name = kehillah_exp_ransom value = scope:kehillah_appeal_gold }
+		}
+		ordered_in_list = {
+			list = kehillah_appeal_petitioners
+			order_by = kehillah_appeal_voice_value
+			save_scope_as = kehillah_exp_title
+		}
+		scope:kehillah_exp_title.holder = {
+			save_scope_as = kehillah_exp_leader
+			save_scope_as = kehillah_exp_shtadlan
+			cp:councillor_chancellor ?= { save_scope_as = kehillah_exp_shtadlan }
+		}
+		kehillah_story_hearing_effect = yes
 	}
 
 	left_portrait = {
@@ -226,35 +387,23 @@ kehillah_expulsion.0002 = {
 		character = scope:kehillah_exp_shtadlan
 		animation = beg
 	}
-	lower_right_portrait = scope:kehillah_exp_leader
+	lower_right_portrait = {
+		trigger = { NOT = { scope:kehillah_exp_leader = scope:kehillah_exp_shtadlan } }
+		character = scope:kehillah_exp_leader
+	}
+	lower_left_portrait = { trigger = { exists = scope:khs_against } character = scope:khs_against }
+	lower_center_portrait = { trigger = { exists = scope:khs_for } character = scope:khs_for }
 
 	# Repeal the edict.
 	option = {
 		name = kehillah_expulsion.0002.a
-  if = { limit = { scope:kehillah_exp_title = { has_variable = kehillah_crisis_targeted_expulsion } } custom_tooltip = kehillah_crisis_targeted_repeal_tt }
-  else = { custom_tooltip = kehillah_expulsion.0002.a.tt }
 		if = {
-			limit = {
-				exists = scope:kehillah_exp_ransom
-				scope:kehillah_exp_leader.kehillah_communal_funds_value >= scope:kehillah_exp_ransom
-			}
-			scope:kehillah_exp_leader = {
-				kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_exp_ransom }
-			}
-			add_gold = scope:kehillah_exp_ransom
+			limit = { primary_title = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
+			custom_tooltip = kehillah_expulsion.0002.a.tt
 		}
-  if = {
-   limit = { scope:kehillah_exp_title = { has_variable = kehillah_crisis_targeted_expulsion } }
-   scope:kehillah_exp_title.holder = {
-    kehillah_expulsion_clear_effect = yes
-    primary_title = { set_variable = { name = kehillah_crisis_response value = 5 } }
-    trigger_event = kehillah_expulsion.0005
-   }
-  }
-  else = {
-   primary_title = { set_variable = { name = kehillah_policy_reason value = flag:plea } }
-   kehillah_raise_jewish_settlement_policy_effect = yes
-  }
+		else = { custom_tooltip = kehillah_crisis_targeted_repeal_tt }
+		kehillah_appeal_take_gold_effect = yes
+		hidden_effect = { trigger_event = kehillah_expulsion.0031 }
 		ai_chance = {
 			base = 0
 			modifier = {
@@ -267,7 +416,8 @@ kehillah_expulsion.0002 = {
 	option = {
 		name = kehillah_expulsion.0002.b
 		custom_tooltip = kehillah_expulsion.0002.b.tt
-		scope:kehillah_exp_leader = { trigger_event = kehillah_expulsion.0003 }
+		scope:kehillah_exp_leader = { kehillah_ruler_deed_effect = { DEED = refused LORD = root } }
+		hidden_effect = { trigger_event = kehillah_expulsion.0032 }
 		ai_chance = {
 			base = 50
 		}
@@ -278,14 +428,11 @@ kehillah_expulsion.0002 = {
 		name = kehillah_expulsion.0002.c
 		trigger = { exists = scope:kehillah_exp_ransom }
 		custom_tooltip = kehillah_expulsion.0002.c.tt
-		if = {
-			limit = { scope:kehillah_exp_leader.kehillah_communal_funds_value >= scope:kehillah_exp_ransom }
-			scope:kehillah_exp_leader = {
-				kehillah_spend_communal_funds_effect = { AMOUNT = scope:kehillah_exp_ransom }
-			}
-			add_gold = scope:kehillah_exp_ransom
+		kehillah_appeal_take_gold_effect = yes
+		hidden_effect = {
+			save_scope_value_as = { name = kehillah_appeal_gold_kept value = yes }
+			trigger_event = kehillah_expulsion.0032
 		}
-		scope:kehillah_exp_leader = { trigger_event = kehillah_expulsion.0004 }
 		ai_chance = {
 			base = 0
 			modifier = {
@@ -315,10 +462,24 @@ kehillah_expulsion.0002 = {
 kehillah_expulsion.0003 = {
 	type = character_event
 	title = kehillah_expulsion.0003.t
-	desc = kehillah_expulsion.0003.desc
+	desc = {
+		desc = kehillah_expulsion.0003.desc
+		triggered_desc = { trigger = { OR = { exists = scope:kehillah_appeal_others exists = scope:khs_spoke OR = { scope:khs_record ?= flag:sent_men scope:khs_record ?= flag:relief scope:khs_record ?= flag:pledged } } } desc = khs_break }
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_appeal_others exists = scope:kehillah_exp_shtadlan NOT = { scope:kehillah_exp_shtadlan = root } } desc = khs_r_spoke_all }
+			triggered_desc = { trigger = { exists = scope:kehillah_appeal_others scope:kehillah_exp_shtadlan ?= root } desc = khs_r_i_spoke_all }
+			triggered_desc = { trigger = { exists = scope:khs_spoke } desc = khs_r_spoke }
+		}
+		first_valid = {
+			triggered_desc = { trigger = { scope:khs_record ?= flag:sent_men } desc = khs_r_sent_men }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:relief } desc = khs_r_relief }
+			triggered_desc = { trigger = { scope:khs_record ?= flag:pledged } desc = khs_r_pledged }
+		}
+	}
 	theme = realm
 
 	trigger = { kehillah_expulsion_pending_trigger = yes }
+	immediate = { kehillah_story_refusal_effect = yes }
 
 	left_portrait = {
 		character = root
@@ -328,6 +489,7 @@ kehillah_expulsion.0003 = {
 		character = scope:kehillah_exp_host
 		animation = dismissal
 	}
+	lower_left_portrait = { trigger = { exists = scope:khs_spoke } character = scope:khs_spoke }
 
 	option = {
 		name = kehillah_expulsion.0003.a
@@ -357,10 +519,7 @@ kehillah_expulsion.0004 = {
 
 	option = {
 		name = kehillah_expulsion.0004.a
-		add_opinion = {
-			target = scope:kehillah_exp_host
-			modifier = kehillah_ransom_betrayed_opinion
-		}
+		kehillah_ruler_deed_effect = { DEED = kept_ransom LORD = scope:kehillah_exp_host }
 	}
 }
 
@@ -765,5 +924,190 @@ kehillah_expulsion.0026 = {
 			limit = { can_add_hook = { target = scope:kehillah_exp_host type = favor_hook } }
 			add_hook = { target = scope:kehillah_exp_host type = favor_hook }
 		}
+	}
+}
+
+
+# ---------------------------------------------------------------------
+# .0030-.0034 -- the hearing (2026-12-27).
+# ---------------------------------------------------------------------
+
+# Root: the ruler, a month after the edict. Computer leaders have chosen by
+# now; he waits for a player who has not.
+kehillah_expulsion.0030 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		clear_saved_scope = kehillah_exp_ransom
+		clear_saved_scope = kehillah_appeal_others
+		clear_saved_scope = kehillah_appeal_capital
+		clear_saved_scope = kehillah_appeal_gold_kept
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = kehillah_registered_communities
+					kehillah_appeal_gathered_trigger = { RULER = root }
+					NOT = { has_variable = kehillah_appeal_choice }
+					holder = { is_ai = no }
+				}
+			}
+			# A leader who died with the edict unanswered: his heir is asked,
+			# or the ruler would wait for an answer that cannot come.
+			# The first community's opening number came along with this event, and
+			# would make the heir's answer count as stale.
+			clear_saved_scope = kehillah_crisis_intro_epoch
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					kehillah_appeal_gathered_trigger = { RULER = root }
+					NOT = { has_variable = kehillah_appeal_choice }
+					NOT = { var:kehillah_appeal_asked ?= holder }
+					holder = { is_ai = no }
+				}
+				holder = { trigger_event = kehillah_expulsion.0001 }
+			}
+			add_character_flag = { flag = kehillah_appeal_called days = 60 }
+			trigger_event = { id = kehillah_expulsion.0030 days = 10 }
+		}
+		else_if = {
+			limit = {
+				any_in_global_list = {
+					variable = kehillah_registered_communities
+					kehillah_appeal_petitioner_trigger = { RULER = root }
+				}
+			}
+			# Until he answers: a player may leave the letter on the table.
+			add_character_flag = { flag = kehillah_appeal_called years = 5 }
+			trigger_event = kehillah_expulsion.0002
+			debug_log = "kehillah_expulsion.0030: the ruler hears the communities"
+		}
+		else = { kehillah_appeal_close_effect = yes }
+	}
+}
+
+# Root: the ruler. He repeals it, for the whole realm or for the one
+# community he had banished.
+kehillah_expulsion.0031 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_character_flag = kehillah_appeal_called
+		# What he did with his edict, for the texts (kehillah_situation_story_effects.txt).
+		if = {
+			limit = { exists = scope:kehillah_exp_ransom }
+			set_variable = { name = kehillah_deed_edict_lifted value = flag:bought }
+		}
+		else_if = {
+			limit = { NOT = { has_variable = kehillah_deed_edict_lifted } }
+			set_variable = { name = kehillah_deed_edict_lifted value = flag:freely }
+		}
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				kehillah_appeal_gathered_trigger = { RULER = root }
+				has_variable = kehillah_crisis_targeted_expulsion
+			}
+			holder = {
+				# Clearing also records the ruler's response (5).
+				kehillah_expulsion_clear_effect = yes
+				kehillah_ruler_deed_effect = { DEED = eased LORD = root }
+				kehillah_realm_news_add_effect = { KIND = edict_repealed }
+				trigger_event = kehillah_expulsion.0005
+			}
+		}
+		if = {
+			limit = { primary_title = { kehillah_jewish_settlement_policy_banned_trigger = yes } }
+			primary_title = { set_variable = { name = kehillah_policy_reason value = flag:plea } }
+			kehillah_raise_jewish_settlement_policy_effect = yes
+		}
+		debug_log = "kehillah_expulsion.0031: the plea is granted"
+	}
+}
+
+# Root: the ruler. It stands; scope:kehillah_appeal_gold_kept if he took
+# their gold all the same.
+kehillah_expulsion.0032 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kehillah_exp_host
+		every_in_list = {
+			list = kehillah_appeal_petitioners
+			limit = { kehillah_appeal_gathered_trigger = { RULER = root } }
+			save_scope_as = kehillah_exp_title
+			holder = {
+				if = {
+					limit = {
+						exists = scope:kehillah_appeal_gold_kept
+						scope:kehillah_exp_title = { is_in_list = kehillah_appeal_payers }
+					}
+					trigger_event = kehillah_expulsion.0004
+				}
+				else = {
+					kehillah_ruler_deed_effect = { DEED = refused LORD = scope:kehillah_exp_host }
+					trigger_event = kehillah_expulsion.0003
+				}
+			}
+		}
+		kehillah_appeal_close_effect = yes
+		debug_log = "kehillah_expulsion.0032: the edict stands"
+	}
+}
+
+# Root: a leader whose community had packed. The ruler has answered.
+kehillah_expulsion.0034 = {
+	type = character_event
+	title = kehillah_expulsion.0034.t
+	desc = kehillah_expulsion.0034.desc
+	theme = realm
+
+	trigger = {
+		government_has_flag = government_is_kehillah
+		kehillah_expulsion_pending_trigger = yes
+		NOT = { primary_title = { has_variable = kehillah_expulsion_defiant } }
+	}
+
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:kehillah_exp_host
+		animation = dismissal
+	}
+
+	option = {
+		name = kehillah_expulsion.0034.a
+		if = {
+			limit = { is_landed = yes }
+			custom_tooltip = kehillah_expulsion.0001.c.tt_landed
+		}
+		else = { custom_tooltip = kehillah_expulsion.0001.c.tt }
+		hidden_effect = { trigger_event = kehillah_expulsion.0020 }
+		ai_chance = { base = 90 }
+	}
+	option = {
+		name = kehillah_expulsion.0034.b
+		custom_tooltip = kehillah_expulsion.0001.d.tt
+		ai_chance = { base = 10 }
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0040 -- To a leader who left under the edict: it is repealed
+# (2026-12-27; from kehillah_expulsion_lift_effect).
+# ---------------------------------------------------------------------
+kehillah_expulsion.0040 = {
+	type = letter_event
+	opening = kehillah_expulsion.0040.opening
+	desc = kehillah_expulsion.0040.desc
+	sender = { character = scope:kehillah_lift_host }
+
+	trigger = { scope:kehillah_lift_host ?= { is_alive = yes } }
+
+	option = {
+		name = kehillah_expulsion.0040.a
+		custom_tooltip = kehillah_expulsion.0040.a.tt
+		kehillah_ruler_deed_effect = { DEED = eased LORD = scope:kehillah_lift_host }
 	}
 }

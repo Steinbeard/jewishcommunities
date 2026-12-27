@@ -497,6 +497,64 @@ kehillah_exilarch_on_death_effect = {
 }
 
 # ---------------------------------------------------------------------
+# THE OFFICE GOES WITH THE SEAT WHEN ITS HOLDER LEAVES IT ALIVE (2026-12-27),
+# as at his death. Scope: the leader who is leaving a seat; HEIR is a saved
+# scope, the man who gets it.
+#
+# Call the first before the seat changes hands. A son of David will have the
+# office: the leaving Exilarch lays down its powers. Anyone else, and the
+# office lapses now. Call the second inside the title change CHANGE that
+# hands the seat on: it hands on the office in the same act.
+# ---------------------------------------------------------------------
+kehillah_exilarch_leave_office_effect = {
+	if = {
+		limit = {
+			has_title = title:d_kehillah_exilarchate
+			$SEAT$ = { kehillah_is_exilarch_seat_trigger = yes }
+		}
+		if = {
+			limit = { $HEIR$ = { kehillah_davidic_heir_trigger = yes } }
+			if = {
+				limit = { has_character_modifier = kehillah_exilarch_modifier }
+				remove_character_modifier = kehillah_exilarch_modifier
+			}
+			if = {
+				limit = { has_character_modifier = kehillah_exilarch_disputed_modifier }
+				remove_character_modifier = kehillah_exilarch_disputed_modifier
+			}
+			remove_variable = kehillah_exilarch_of
+			remove_variable = kehillah_exilarch_of_realm
+			remove_variable = kehillah_exilarch_awaiting
+			remove_variable = kehillah_exilarch_deferred
+			remove_variable = kehillah_exilarch_seek_mode
+			kehillah_exilarch_clear_seeking_effect = yes
+			remove_character_flag = kehillah_exilarch_flag
+			debug_log = "KEHILLAH_EXILARCH: the Exilarch leaves his seat; the House's choice takes up the office"
+			debug_log_scopes = yes
+		}
+		else = {
+			kehillah_exilarch_lapse_effect = { REASON = no_heir }
+		}
+	}
+}
+
+kehillah_exilarch_pass_office_effect = {
+	if = {
+		limit = {
+			has_title = title:d_kehillah_exilarchate
+			$SEAT$ = { kehillah_is_exilarch_seat_trigger = yes }
+			$HEIR$ = { kehillah_davidic_heir_trigger = yes }
+		}
+		title:d_kehillah_exilarchate = {
+			change_title_holder = {
+				holder = $HEIR$
+				change = $CHANGE$
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
 # Scope: the new leader of the Exilarchal seat, three days after he took
 # it (kehillah_exilarch.0100). A son of David holds (or now takes) the
 # Exilarchate and goes to his host to be confirmed; anyone else, and the
@@ -505,12 +563,18 @@ kehillah_exilarch_on_death_effect = {
 kehillah_exilarch_seat_succession_effect = {
 	if = {
 		limit = {
-			primary_title ?= { kehillah_is_exilarch_seat_trigger = yes }
+			# Whether he holds the seat, not whether it is his first title: a
+			# man who led another community before (2026-12-27).
+			kehillah_holds_exilarch_seat_trigger = yes
 			NOT = { exists = global_var:kehillah_exilarchate_lapsed_year }
 			NOT = { kehillah_exilarch_confirmed_trigger = yes }
 		}
 		if = {
 			limit = { kehillah_davidic_heir_trigger = yes }
+			if = {
+				limit = { NOT = { primary_title ?= { kehillah_is_exilarch_seat_trigger = yes } } }
+				set_primary_title_to = global_var:kehillah_exilarch_seat
+			}
 			if = {
 				limit = { NOT = { has_title = title:d_kehillah_exilarchate } }
 				kehillah_exilarch_take_office_effect = yes
@@ -657,9 +721,8 @@ kehillah_exilarch_yearly_effect = {
 					NOT = {
 						AND = {
 							government_has_flag = government_is_kehillah
-							primary_title ?= { is_kehillah_title_trigger = yes }
 							faith = faith:rabbinic_faith
-							primary_title ?= { kehillah_is_exilarch_seat_trigger = yes }
+							kehillah_holds_exilarch_seat_trigger = yes
 						}
 					}
 				}

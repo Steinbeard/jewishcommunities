@@ -7,7 +7,104 @@ namespace = kehillah_writing
 kehillah_writing.0010 = {
 	type = character_event
 	hidden = yes
-	immediate = { kehillah_writing_start_effect = yes }
+	immediate = {
+		# 2026-12-27 (Daniel): a player chooses the language first, once
+		# nothing else stands in the way of beginning.
+		if = {
+			limit = {
+				is_ai = no
+				has_variable = kehillah_writing_form
+				NOR = {
+					has_variable = kehillah_book_lang
+					has_variable = kehillah_petahiah_writing_travels
+				}
+				kehillah_writing_has_own_tongue_trigger = yes
+				piety >= kehillah_rabbi_book_piety_cost
+				can_start_scheme = { type = kehillah_writing target_character = root }
+			}
+			trigger_event = kehillah_writing.0013
+		}
+		else = { kehillah_writing_start_effect = yes }
+	}
+}
+
+# In what language? Hebrew: any Jewish scholar reads it, it can rise as high as
+# a book can, and its author is honoured for it. The tongue of home: easier to
+# write well, and copied at once where people speak it, but with a lower
+# ceiling unless a royal court speaks it (kehillah_language_values.txt).
+kehillah_writing.0013 = {
+	type = character_event
+	title = kehillah_writing.0013.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:kehillah_writing_could ?= flag:work_mishneh_torah }
+				desc = kehillah_writing.0013.desc.code
+			}
+			triggered_desc = {
+				trigger = { var:kehillah_writing_could ?= flag:work_moreh_nevukhim }
+				desc = kehillah_writing.0013.desc.moreh
+			}
+			desc = kehillah_writing.0013.desc
+		}
+	}
+	theme = learning
+	left_portrait = { character = root animation = writing }
+	trigger = { has_variable = kehillah_writing_form }
+	immediate = {
+		culture = { save_scope_as = kehillah_tongue_culture }
+		# The draft waits for the answer, however long that takes.
+		set_variable = { name = kehillah_writing_pending value = yes days = 90 }
+	}
+	option = {
+		name = kehillah_writing.0013.hebrew
+		custom_tooltip = kehillah_writing.0013.hebrew.readers
+		custom_tooltip = kehillah_writing.0013.holy.standing
+		custom_tooltip = kehillah_writing.0013.holy.prestige
+		if = {
+			limit = { kehillah_writing_scripture_language_trigger = no }
+			custom_tooltip = kehillah_writing.0013.unknown
+		}
+		set_variable = { name = kehillah_book_lang value = flag:hebrew }
+	}
+	option = {
+		name = kehillah_writing.0013.aramaic
+		trigger = { knows_language = language_aramaic var:kehillah_book_genre ?= flag:talmudics }
+		custom_tooltip = kehillah_writing.0013.aramaic.readers
+		custom_tooltip = kehillah_writing.0013.holy.standing
+		custom_tooltip = kehillah_writing.0013.holy.prestige
+		set_variable = { name = kehillah_book_lang value = flag:aramaic }
+	}
+	option = {
+		name = kehillah_writing.0013.own
+		custom_tooltip = kehillah_writing.0013.own.ease
+		custom_tooltip = kehillah_writing.0013.own.readers
+		custom_tooltip = kehillah_writing.0013.own.copies
+		# Its standing follows the prestige of the tongue among the royal courts.
+		if = {
+			limit = { kehillah_language_prestige_value >= 2 }
+			custom_tooltip = kehillah_sefer.0203.vernacular.great.tt
+		}
+		else_if = {
+			limit = { kehillah_language_prestige_value >= 1 }
+			custom_tooltip = kehillah_sefer.0203.vernacular.court.tt
+		}
+		else = { custom_tooltip = kehillah_sefer.0203.vernacular.standing.tt }
+		set_variable = { name = kehillah_book_lang value = flag:vernacular }
+	}
+	after = {
+		hidden_effect = {
+			set_variable = { name = kehillah_writing_pending value = yes days = 5 }
+			trigger_event = { id = kehillah_writing.0010 days = 1 }
+		}
+	}
+}
+
+# Copies of a book in the tongue of home (kehillah_writing_reward_effect).
+kehillah_writing.0014 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_writing_own_tongue_copies_effect = yes }
 }
 
 kehillah_writing.0011 = {

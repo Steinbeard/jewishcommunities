@@ -7,6 +7,8 @@
 #   event kehillah_quarter_debug.2  build a Kahal House (tier 3) and Craft Row with a trade (500 gold first)
 #   event kehillah_quarter_debug.3  run the yearly "enrich the town" now and report the county modifier
 #   event kehillah_quarter_debug.4  grant the wall licence (as if petitioned) and report
+#   event kehillah_quarter_debug.10 <leader>  the record on the title beside the buildings
+#   event kehillah_quarter_debug.11  the same for every community, faults only
 #   event kehillah_quarter_debug.5  run the Bond Chest's quarterly collection now
 # =====================================================================
 
@@ -293,5 +295,46 @@ kehillah_quarter_debug.9 = {
 		}
 		debug_log = "QUARTER trade: max and current routes"
 		debug_log_scopes = yes
+	}
+}
+
+# ---------------------------------------------------------------------
+# .10 and .11 -- the Quarter's record beside its buildings (2026-12-27).
+#   event kehillah_quarter_debug.10 <leader's id>   one community
+#   event kehillah_quarter_debug.11                 every community; only
+#                                                   the headings and faults
+# "QUARTER RECORD same" or "QUARTER RECORD DIFFERS", then the tier of the
+# record and the tier that stands. Tier 0 = nothing. A track with neither
+# is not listed.
+# ---------------------------------------------------------------------
+# Scope: a Kehillah leader. The list is kehillah_quarter_tracks_effect.
+scripted_effect kqd_report_effect = {
+	primary_title = { save_scope_as = kq_title }
+	debug_log = "QUARTER RECORD of [kq_title.GetName]"
+	domicile ?= { kehillah_quarter_tracks_effect = { DO = compare } }
+	debug_log = "QUARTER RECORD end"
+}
+
+kehillah_quarter_debug.10 = {
+	type = character_event
+	hidden = yes
+	trigger = { primary_title ?= { is_kehillah_title_trigger = yes } }
+	immediate = { kqd_report_effect = yes }
+}
+
+kehillah_quarter_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_value_as = { name = kq_faults_only value = flag:yes }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			holder ?= {
+				if = {
+					limit = { primary_title ?= { is_kehillah_title_trigger = yes } }
+					kqd_report_effect = yes
+				}
+			}
+		}
 	}
 }

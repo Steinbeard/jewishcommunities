@@ -39,7 +39,8 @@
 # same way, by enumerating building families explicitly (see
 # destroy_random_estate_building_effect). Adding a new building family
 # means adding it here too -- there is no way around that, so it is
-# called out rather than hidden.
+# called out rather than hidden. The list is kehillah_quarter_tracks_effect
+# (kehillah_quarter_tracks_effects.txt).
 # =====================================================================
 
 
@@ -48,59 +49,91 @@
 # Checks tiers high to low and stores the reached tier as a number.
 # ---------------------------------------------------------------------
 
+# Scope: the community title. While a Quarter is being rebuilt from its
+# record (kehillah_quarter_restoring) no tier already noted is changed.
+# 2026-12-27, seen in play: a leader who moved to a second seat found its
+# Synagogue, Kahal House, school and market at the first tier, and the
+# record written down to match. Each building added can report itself
+# finished, and a half-built Quarter must not overwrite the record it is
+# being built from.
+kehillah_record_tier_effect = {
+	if = {
+		limit = { NOT = { has_variable = $VAR$ } }
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+	# A rebuild changes no tier already on record, up or down.
+	else_if = {
+		limit = {
+			NOR = {
+				has_global_variable = kehillah_quarter_restoring
+				has_variable = $VAR$_lost
+			}
+		}
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+	# Below its record since a rebuild (kehillah_quarter_mark_gaps_effect).
+	else_if = {
+		limit = {
+			NOT = { has_global_variable = kehillah_quarter_restoring }
+			var:$VAR$ < $TIER$
+		}
+		set_variable = { name = $VAR$ value = $TIER$ }
+	}
+}
+
 # One-tier annexes (2026-11-20, Quarter tracks).
 kehillah_record_track_1_effect = {
 	if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 kehillah_record_track_2_effect = {
 	if = {
 		limit = { has_domicile_building = $B2$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 2 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 2 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 
 kehillah_record_track_3_effect = {
 	if = {
 		limit = { has_domicile_building = $B3$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 3 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 3 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B2$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 2 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 2 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 
 kehillah_record_track_5_effect = {
 	if = {
 		limit = { has_domicile_building = $B5$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 5 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 5 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B4$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 4 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 4 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B3$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 3 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 3 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B2$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 2 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 2 } }
 	}
 	else_if = {
 		limit = { has_domicile_building = $B1$ }
-		scope:kq_title = { set_variable = { name = $VAR$ value = 1 } }
+		scope:kq_title = { kehillah_record_tier_effect = { VAR = $VAR$ TIER = 1 } }
 	}
 }
 
@@ -251,6 +284,20 @@ kehillah_record_quarter_effect = {
 			government_has_flag = government_is_kehillah
 			exists = domicile
 			exists = primary_title
+			# 2026-12-27: his Quarter is still the one he brought with him
+			# (kehillah_quarter_settle_effect).
+			primary_title = { NOT = { has_variable = kehillah_quarter_rebuild_due } }
+			# 2026-12-27: for the day a leader holds two seats, his Quarter
+			# may not be the one of his primary title.
+			OR = {
+				has_global_variable = kehillah_quarter_restoring
+				NOT = {
+					any_held_title = {
+						count >= 2
+						is_kehillah_title_trigger = yes
+					}
+				}
+			}
 		}
 
 		# The Kehillah title is the leader's only title, so it is always
@@ -265,222 +312,18 @@ kehillah_record_quarter_effect = {
 		# holder will find them -- unlike the buildings below, which
 		# live on the domicile and do need copying onto the title.
 
-		domicile = {
-			kehillah_record_track_5_effect = {
-				VAR = kq_synagogue
-				B1 = kehillah_synagogue_01
-				B2 = kehillah_synagogue_02
-				B3 = kehillah_synagogue_03
-				B4 = kehillah_synagogue_04
-				B5 = kehillah_synagogue_05
+		# A Synagogue below its record was lost to a fault, not pulled down (a
+		# Synagogue cannot be, and a pogrom rewrites the record): keep the
+		# record until the Quarter is mended (kehillah_quarter_repair_effect).
+		if = {
+			limit = {
+				NOT = { has_global_variable = kehillah_quarter_restoring }
+				scope:kq_title = { NOT = { has_variable = kq_synagogue_lost } }
+				kehillah_quarter_main_short_trigger = { TITLE = scope:kq_title }
 			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_bet_din_chamber
-				B1 = kehillah_bet_din_chamber_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_genizah
-				B1 = kehillah_genizah_01
-			}
-			kehillah_record_track_5_effect = {
-				VAR = kq_beit_midrash
-				B1 = kehillah_beit_midrash_01
-				B2 = kehillah_beit_midrash_02
-				B3 = kehillah_beit_midrash_03
-				B4 = kehillah_beit_midrash_04
-				B5 = kehillah_beit_midrash_05
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_book_room
-				B1 = kehillah_book_room_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_kollel
-				B1 = kehillah_kollel_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_students_hall
-				B1 = kehillah_students_hall_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_responsa_office
-				B1 = kehillah_responsa_office_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_copyists
-				B1 = kehillah_copyists_01
-			}
-			kehillah_record_track_3_effect = {
-				VAR = kq_countinghouse
-				B1 = kehillah_countinghouse_01
-				B2 = kehillah_countinghouse_02
-				B3 = kehillah_countinghouse_03
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_pinkas
-				B1 = kehillah_pinkas_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_tax_assessors
-				B1 = kehillah_tax_assessors_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_archive_privileges
-				B1 = kehillah_archive_privileges_01
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_mikvah
-				B1 = kehillah_mikvah_01
-				B2 = kehillah_mikvah_02
-			}
-			kehillah_record_track_3_effect = {
-				VAR = kq_hekdesh
-				B1 = kehillah_hekdesh_01
-				B2 = kehillah_hekdesh_02
-				B3 = kehillah_hekdesh_03
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_kuppah
-				B1 = kehillah_kuppah_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_tamchui
-				B1 = kehillah_tamchui_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_hostel
-				B1 = kehillah_hostel_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_burial_society
-				B1 = kehillah_burial_society_01
-			}
-			if = {
-                limit = { kehillah_sofer_facility_2_present_trigger = yes }
-                scope:kq_title = { set_variable = { name = kq_sofer_workshop value = 2 } }
-            }
-            else_if = {
-                limit = { kehillah_sofer_facility_1_present_trigger = yes }
-                scope:kq_title = { set_variable = { name = kq_sofer_workshop value = 1 } }
-            }
-			kehillah_record_track_3_effect = {
-				VAR = kq_market_stalls
-				B1 = kehillah_market_stalls_01
-				B2 = kehillah_market_stalls_02
-				B3 = kehillah_market_stalls_03
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_matzah_bakery
-				B1 = kehillah_matzah_bakery_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_town_sales
-				B1 = kehillah_town_sales_01
-			}
-			kehillah_record_track_3_effect = {
-				VAR = kq_workshops
-				B1 = kehillah_workshops_01
-				B2 = kehillah_workshops_02
-				B3 = kehillah_workshops_03
-			}
-			# 2026-11-20 (Quarter tracks): the Kosher Market's and Craft Row's
-			# annexes after their hosts, then the new specialisations.
-			kehillah_record_track_2_effect = {
-				VAR = kq_slaughterhouse
-				B1 = kehillah_slaughterhouse_01
-				B2 = kehillah_slaughterhouse_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_winery
-				B1 = kehillah_winery_01
-				B2 = kehillah_winery_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_dyers
-				B1 = kehillah_trade_dyers_01
-				B2 = kehillah_trade_dyers_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_silk_weavers
-				B1 = kehillah_trade_silk_weavers_01
-				B2 = kehillah_trade_silk_weavers_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_goldsmiths
-				B1 = kehillah_trade_goldsmiths_01
-				B2 = kehillah_trade_goldsmiths_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_tanners
-				B1 = kehillah_trade_tanners_01
-				B2 = kehillah_trade_tanners_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_glassmakers
-				B1 = kehillah_trade_glassmakers_01
-				B2 = kehillah_trade_glassmakers_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_clothiers
-				B1 = kehillah_trade_clothiers_01
-				B2 = kehillah_trade_clothiers_02
-			}
-			kehillah_record_track_2_effect = {
-				VAR = kq_trade_apothecaries
-				B1 = kehillah_trade_apothecaries_01
-				B2 = kehillah_trade_apothecaries_02
-			}
-			kehillah_record_track_3_effect = {
-				VAR = kq_bankers_row
-				B1 = kehillah_bankers_row_01
-				B2 = kehillah_bankers_row_02
-				B3 = kehillah_bankers_row_03
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_bond_chest
-				B1 = kehillah_bond_chest_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_pledge_store
-				B1 = kehillah_pledge_store_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_court_jew_office
-				B1 = kehillah_court_jew_office_01
-			}
-			kehillah_record_track_3_effect = {
-				VAR = kq_funduq
-				B1 = kehillah_funduq_01
-				B2 = kehillah_funduq_02
-				B3 = kehillah_funduq_03
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_diaspora_network
-				B1 = kehillah_diaspora_network_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_fair_stalls
-				B1 = kehillah_fair_stalls_01
-			}
-			kehillah_record_track_3_effect = {
-				VAR = kq_wall
-				B1 = kehillah_wall_01
-				B2 = kehillah_wall_02
-				B3 = kehillah_wall_03
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_watch_house
-				B1 = kehillah_watch_house_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_strong_room
-				B1 = kehillah_strong_room_01
-			}
-			kehillah_record_track_1_effect = {
-				VAR = kq_refuge_tower
-				B1 = kehillah_refuge_tower_01
-			}
+			kehillah_quarter_mark_gaps_effect = yes
 		}
+		domicile = { kehillah_quarter_tracks_effect = { DO = record } }
 	}
 }
 
@@ -503,6 +346,11 @@ kehillah_restore_quarter_effect = {
 		# (kehillah_quarter_can_add_specialisation_trigger); it restores
 		# what the community already had.
 		set_global_variable = { name = kehillah_quarter_seeding value = yes }
+		# 2026-12-27: until the rebuild is done no building may lower the
+		# record (kehillah_record_tier_effect), and what follows from a
+		# finished building waits for the last one
+		# (kehillah_on_domicile_building_completed).
+		set_global_variable = { name = kehillah_quarter_restoring value = yes }
 
 		# NOTE: no restore step needed for Stability/Greatness -- see
 		# the matching note in kehillah_record_quarter_effect above.
@@ -510,230 +358,179 @@ kehillah_restore_quarter_effect = {
 		# holder already has them the instant they hold the title.
 
 		domicile = {
-			kehillah_restore_track_5_effect = {
-				VAR = kq_synagogue
-				B1 = kehillah_synagogue_01
-				B2 = kehillah_synagogue_02
-				B3 = kehillah_synagogue_03
-				B4 = kehillah_synagogue_04
-				B5 = kehillah_synagogue_05
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_bet_din_chamber
-				B1 = kehillah_bet_din_chamber_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_genizah
-				B1 = kehillah_genizah_01
-			}
-			kehillah_restore_track_5_effect = {
-				VAR = kq_beit_midrash
-				B1 = kehillah_beit_midrash_01
-				B2 = kehillah_beit_midrash_02
-				B3 = kehillah_beit_midrash_03
-				B4 = kehillah_beit_midrash_04
-				B5 = kehillah_beit_midrash_05
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_book_room
-				B1 = kehillah_book_room_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_kollel
-				B1 = kehillah_kollel_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_students_hall
-				B1 = kehillah_students_hall_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_responsa_office
-				B1 = kehillah_responsa_office_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_copyists
-				B1 = kehillah_copyists_01
-			}
-			kehillah_restore_track_3_effect = {
-				VAR = kq_countinghouse
-				B1 = kehillah_countinghouse_01
-				B2 = kehillah_countinghouse_02
-				B3 = kehillah_countinghouse_03
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_pinkas
-				B1 = kehillah_pinkas_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_tax_assessors
-				B1 = kehillah_tax_assessors_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_archive_privileges
-				B1 = kehillah_archive_privileges_01
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_mikvah
-				B1 = kehillah_mikvah_01
-				B2 = kehillah_mikvah_02
-			}
-			kehillah_restore_track_3_effect = {
-				VAR = kq_hekdesh
-				B1 = kehillah_hekdesh_01
-				B2 = kehillah_hekdesh_02
-				B3 = kehillah_hekdesh_03
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_kuppah
-				B1 = kehillah_kuppah_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_tamchui
-				B1 = kehillah_tamchui_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_hostel
-				B1 = kehillah_hostel_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_burial_society
-				B1 = kehillah_burial_society_01
-			}
+			# The open ground at the entrance, on which the wall is built.
 			if = {
-                limit = { has_domicile_building_or_higher = kehillah_sofer_workshop_01 }
-                kehillah_restore_track_2_effect = {
-                    VAR = kq_sofer_workshop
-                    B1 = kehillah_sofer_workshop_01
-                    B2 = kehillah_sofer_workshop_02
-                }
-            }
-            else = {
-                kehillah_restore_track_2_effect = {
-                    VAR = kq_sofer_workshop
-                    B1 = kehillah_study_sofer_01
-                    B2 = kehillah_study_sofer_02
-                }
-            }
-			kehillah_restore_track_3_effect = {
-				VAR = kq_market_stalls
-				B1 = kehillah_market_stalls_01
-				B2 = kehillah_market_stalls_02
-				B3 = kehillah_market_stalls_03
+				limit = { NOT = { has_domicile_building_or_higher = kehillah_wall_site_00 } }
+				add_domicile_building = kehillah_wall_site_00
 			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_matzah_bakery
-				B1 = kehillah_matzah_bakery_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_town_sales
-				B1 = kehillah_town_sales_01
-			}
-			kehillah_restore_track_3_effect = {
-				VAR = kq_workshops
-				B1 = kehillah_workshops_01
-				B2 = kehillah_workshops_02
-				B3 = kehillah_workshops_03
-			}
-			# 2026-11-20 (Quarter tracks): the Kosher Market's and Craft Row's
-			# annexes after their hosts, then the new specialisations.
-			kehillah_restore_track_2_effect = {
-				VAR = kq_slaughterhouse
-				B1 = kehillah_slaughterhouse_01
-				B2 = kehillah_slaughterhouse_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_winery
-				B1 = kehillah_winery_01
-				B2 = kehillah_winery_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_dyers
-				B1 = kehillah_trade_dyers_01
-				B2 = kehillah_trade_dyers_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_silk_weavers
-				B1 = kehillah_trade_silk_weavers_01
-				B2 = kehillah_trade_silk_weavers_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_goldsmiths
-				B1 = kehillah_trade_goldsmiths_01
-				B2 = kehillah_trade_goldsmiths_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_tanners
-				B1 = kehillah_trade_tanners_01
-				B2 = kehillah_trade_tanners_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_glassmakers
-				B1 = kehillah_trade_glassmakers_01
-				B2 = kehillah_trade_glassmakers_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_clothiers
-				B1 = kehillah_trade_clothiers_01
-				B2 = kehillah_trade_clothiers_02
-			}
-			kehillah_restore_track_2_effect = {
-				VAR = kq_trade_apothecaries
-				B1 = kehillah_trade_apothecaries_01
-				B2 = kehillah_trade_apothecaries_02
-			}
-			kehillah_restore_track_3_effect = {
-				VAR = kq_bankers_row
-				B1 = kehillah_bankers_row_01
-				B2 = kehillah_bankers_row_02
-				B3 = kehillah_bankers_row_03
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_bond_chest
-				B1 = kehillah_bond_chest_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_pledge_store
-				B1 = kehillah_pledge_store_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_court_jew_office
-				B1 = kehillah_court_jew_office_01
-			}
-			kehillah_restore_track_3_effect = {
-				VAR = kq_funduq
-				B1 = kehillah_funduq_01
-				B2 = kehillah_funduq_02
-				B3 = kehillah_funduq_03
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_diaspora_network
-				B1 = kehillah_diaspora_network_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_fair_stalls
-				B1 = kehillah_fair_stalls_01
-			}
-			kehillah_restore_track_3_effect = {
-				VAR = kq_wall
-				B1 = kehillah_wall_01
-				B2 = kehillah_wall_02
-				B3 = kehillah_wall_03
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_watch_house
-				B1 = kehillah_watch_house_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_strong_room
-				B1 = kehillah_strong_room_01
-			}
-			kehillah_restore_track_1_effect = {
-				VAR = kq_refuge_tower
-				B1 = kehillah_refuge_tower_01
+			kehillah_quarter_tracks_effect = { DO = restore }
+		}
+		# The record takes in what a new Quarter begins with. Not while
+		# another community is still this leader's primary title.
+		if = {
+			limit = { primary_title ?= { this = scope:kq_title } }
+			kehillah_record_quarter_effect = yes
+		}
+		kehillah_quarter_mark_gaps_effect = yes
+		remove_global_variable = kehillah_quarter_restoring
+		remove_global_variable = kehillah_quarter_seeding
+		if = {
+			limit = { has_global_variable = kehillah_quarter_restored_building }
+			remove_global_variable = kehillah_quarter_restored_building
+			kehillah_quarter_after_building_effect = yes
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# MENDING A QUARTER (2026-12-27).
+#
+# The game refuses add_domicile_building while anything is being built in
+# the Quarter ("Cannot begin new construction when already constructing"),
+# and script cannot stop the work. Seen at Baghdad: the heir came from
+# Granada with a moneychangers' row half built; his old Quarter was cleared
+# and not one building of the new one could be added. So such a leader keeps
+# the Quarter he brought (var kehillah_quarter_rebuild_due on the seat)
+# until the work ends, and the change is made the next day.
+# ---------------------------------------------------------------------
+
+# Scope: a Kehillah leader; scope:kq_title is his primary title. Does
+# nothing while something is being built: it is called again when that ends.
+kehillah_quarter_settle_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			domicile ?= {
+				is_domicile_type = kehillah_quarter
+				has_ongoing_domicile_construction = no
 			}
 		}
-		remove_global_variable = kehillah_quarter_seeding
+		if = {
+			limit = { scope:kq_title = { has_variable = kehillah_quarter_rebuild_due } }
+			domicile = { kehillah_cand_clear_quarter_effect = yes }
+			scope:kq_title = { remove_variable = kehillah_quarter_rebuild_due }
+		}
+		kehillah_restore_quarter_effect = yes
+		if = {
+			limit = {
+				kehillah_employment_enabled_trigger = yes
+				scope:kq_title = { NOT = { has_variable = kehillah_employment_manual_staffing } }
+			}
+			kehillah_employment_auto_staff_effect = yes
+		}
+		debug_log = "KEHILLAH_QUARTER: the Quarter of [kq_title.GetName] was rebuilt from its record"
 	}
+	else = { debug_log = "KEHILLAH_QUARTER: the Quarter of [kq_title.GetName] waits for the work in hand" }
+}
+
+# Scope: a character. Every quarter, and the day after building work ends.
+kehillah_quarter_repair_effect = {
+	if = {
+		# A community that has not been looked over since the marks came in: what
+		# its computer leader lacks is taken for a loss, once. A player may have
+		# pulled a building down himself, so his are left.
+		limit = {
+			is_ai = yes
+			government_has_flag = government_is_kehillah
+			domicile ?= { is_domicile_type = kehillah_quarter }
+			primary_title ?= {
+				is_kehillah_title_trigger = yes
+				NOR = {
+					has_variable = kehillah_quarter_looked_over
+					has_variable = kehillah_quarter_rebuild_due
+				}
+			}
+			NOT = {
+				any_held_title = {
+					count >= 2
+					is_kehillah_title_trigger = yes
+				}
+			}
+		}
+		primary_title = { save_scope_as = kq_title }
+		kehillah_quarter_mark_gaps_effect = yes
+	}
+	if = {
+		limit = { kehillah_quarter_needs_repair_trigger = yes }
+		primary_title = { save_scope_as = kq_title }
+		# He still has the Quarter of his last community: all of it is changed.
+		if = {
+			limit = { scope:kq_title = { has_variable = kehillah_quarter_rebuild_due } }
+			kehillah_quarter_settle_effect = yes
+		}
+		else = { kehillah_quarter_mend_effect = yes }
+	}
+}
+
+# ---------------------------------------------------------------------
+# WHAT A REBUILD LEFT OUT (2026-12-27). Scope: the leader; scope:kq_title.
+#
+# A building can be missing because a rebuild failed to put it up, or because
+# its people pulled it down; the engine reports neither. So the gaps are
+# marked on the title (<record>_lost) in the same moment the rebuild ends,
+# before anyone can pull anything down, and only marked buildings are ever
+# mended, never above the record. The mark lapses, so that a building whose
+# place has been taken is not tried for ever.
+# ---------------------------------------------------------------------
+kehillah_quarter_mark_gaps_effect = {
+	scope:kq_title = {
+		set_variable = { name = kehillah_quarter_looked_over value = yes }
+		if = {
+			limit = { has_variable = kehillah_quarter_gaps }
+			remove_variable = kehillah_quarter_gaps
+		}
+	}
+	domicile ?= { kehillah_quarter_tracks_effect = { DO = mark } }
+}
+
+kehillah_quarter_mend_effect = {
+	# Nothing can be added while something is being built.
+	if = {
+		limit = { domicile ?= { has_ongoing_domicile_construction = no } }
+		if = {
+			limit = {
+				scope:kq_title = { NOT = { has_variable = kq_synagogue_lost } }
+				kehillah_quarter_main_short_trigger = { TITLE = scope:kq_title }
+			}
+			kehillah_quarter_mark_gaps_effect = yes
+		}
+		set_global_variable = { name = kehillah_quarter_seeding value = yes }
+		set_global_variable = { name = kehillah_quarter_restoring value = yes }
+		scope:kq_title = {
+			if = {
+				limit = { has_variable = kehillah_quarter_gaps }
+				remove_variable = kehillah_quarter_gaps
+			}
+		}
+		domicile = { kehillah_quarter_tracks_effect = { DO = mend } }
+		remove_global_variable = kehillah_quarter_restoring
+		remove_global_variable = kehillah_quarter_seeding
+		if = {
+			limit = { has_global_variable = kehillah_quarter_restored_building }
+			remove_global_variable = kehillah_quarter_restored_building
+			kehillah_quarter_after_building_effect = yes
+		}
+		debug_log = "KEHILLAH_QUARTER: what the last rebuild left out at [kq_title.GetName] was mended"
+	}
+}
+
+# Scope: a Kehillah leader in whose Quarter a building was finished, or
+# whose Quarter was just rebuilt. The record on the title is already made.
+kehillah_quarter_after_building_effect = {
+	kehillah_household_refresh_effect = yes
+	# 2026-11-29: the host-map district follows the Quarter.
+	kehillah_quarter_mirror_sync_effect = yes
+	# 2026-12-15 (learning journeys 14.1): the Yeshiva tier built from
+	# the menu founds the yeshiva the first time (Found a Yeshiva is
+	# retired), and any tier of the line may change its rank.
+	if = {
+		limit = {
+			domicile ?= { has_domicile_building_or_higher = kehillah_beit_midrash_03 }
+			primary_title = { NOT = { has_variable = kehillah_yeshiva_founded } }
+		}
+		kehillah_found_yeshiva_effect = yes
+	}
+	kehillah_yeshiva_check_tier_effect = yes
 }
 
 # ---------------------------------------------------------------------
@@ -2763,6 +2560,17 @@ kehillah_update_leader_flavor_effect = {
 	else = {
 		remove_character_flag = kehillah_exilarch_flag
 	}
+	# 2026-12-27: a leader of the House of David is a Nasi.
+	if = {
+		limit = {
+			has_trait = ben_david
+			any_held_title = { is_kehillah_title_trigger = yes }
+		}
+		add_character_flag = kehillah_regional_nasi_flag
+	}
+	else = {
+		remove_character_flag = kehillah_regional_nasi_flag
+	}
 	# V47 (2026-10-19): also the head of rite outside Minhag Ashkenaz.
 	if = {
 		limit = {
@@ -2800,6 +2608,12 @@ kehillah_update_leader_flavor_effect = {
 	else = {
 		remove_character_flag = kehillah_nasi_flag
 	}
+	# 2026-12-27: a leader who is also High Priest is Kohen Gadol before all of these.
+	if = {
+		limit = { any_held_title = { has_variable = kehillah_kohen_gadol_faith } }
+		kehillah_kohen_gadol_robe_effect = yes
+	}
+	else = { kehillah_kohen_gadol_disrobe_effect = yes }
 }
 
 # ---------------------------------------------------------------------

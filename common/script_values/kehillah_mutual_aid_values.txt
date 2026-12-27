@@ -139,8 +139,9 @@ kehillah_aid_envoy_bonus_value = {
 	min = 0
 	max = 20
 }
-# An AI community in Crisis Prosperity asks at most this often (years).
-kehillah_aid_relief_cooldown_years = 5
+# An AI community asks for itself at most this often (years; 5 until 2026-12-27),
+# whatever the reason of its last appeal.
+kehillah_aid_relief_cooldown_years = 15
 
 # --- Reach -------------------------------------------------------------------
 # Squared map distances from the giver's domicile to the needy character.
@@ -268,15 +269,25 @@ kehillah_collection_share_value = {
 	add = kehillah_perk_collection_value
 	max = 1
 }
-# scope:kehillah_gift_sum saved: the whole gift. What the families bring, and
+# The whole gift: scope:kehillah_gift_sum, or the usual one where an event was
+# already open in a save from before it was saved.
+kehillah_gift_sum_value = {
+	value = 0
+	if = {
+		limit = { exists = scope:kehillah_gift_sum }
+		add = scope:kehillah_gift_sum
+	}
+	else = { add = kehillah_gift_usual_value }
+}
+# Of the whole gift (kehillah_gift_sum_value): what the families bring, and
 # what the chest must add.
 kehillah_gift_families_value = {
-	value = scope:kehillah_gift_sum
+	value = kehillah_gift_sum_value
 	multiply = kehillah_collection_share_value
 	round = yes
 }
 kehillah_gift_chest_value = {
-	value = scope:kehillah_gift_sum
+	value = kehillah_gift_sum_value
 	subtract = kehillah_gift_families_value
 	min = 0
 	round = yes
@@ -286,7 +297,7 @@ kehillah_gift_chest_value = {
 # community's gift counts double (kehillah_aid_era_value keeps later, larger
 # sums from being worth more). scope:kehillah_gift_sum saved.
 kehillah_gift_piety_value = {
-	value = scope:kehillah_gift_sum
+	value = kehillah_gift_sum_value
 	multiply = 3
 	divide = kehillah_aid_era_value
 	if = {

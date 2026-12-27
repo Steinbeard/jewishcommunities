@@ -1,0 +1,48 @@
+﻿# The Rambam at the 1178 start (2026-12-26). Vanilla's maimonides_1 lives in
+# a history file this mod does not replace, so what vanilla leaves out is
+# added here, once, before households are registered by house.
+# Scope: character:maimonides_1.
+kehillah_rambam_start_effect = {
+	if = {
+		limit = {
+			is_alive = yes
+			exists = character:kehillah_maimon_hadayyan
+		}
+		# Without a house he was lowborn and drew a random family name
+		# (he was once seen in play as "Moshe Kimhi").
+		set_father = character:kehillah_maimon_hadayyan
+		character:kehillah_maimon_hadayyan.house ?= { save_scope_as = kehillah_maimon_house }
+		if = {
+			limit = { exists = scope:kehillah_maimon_house }
+			set_house = scope:kehillah_maimon_house
+		}
+		give_nickname = nick_kehillah_rambam
+		# The middle way is his own teaching: Hilkhot De'ot asks for it in
+		# every trait, and as a physician he prescribed it. Vanilla's
+		# Generous has nothing particular to him behind it.
+		if = {
+			limit = { has_trait = generous }
+			remove_trait = generous
+		}
+		if = {
+			limit = { NOT = { has_trait = temperate } }
+			add_trait = temperate
+		}
+		# Celibate only so that the game makes up no family for him, and married
+		# here for the same reason (history/characters/kehillah_maimon_family.txt).
+		if = {
+			limit = { has_trait = celibate }
+			remove_trait = celibate
+		}
+		if = {
+			limit = {
+				is_married = no
+				character:kehillah_rambam_wife ?= { is_alive = yes is_married = no }
+			}
+			marry = character:kehillah_rambam_wife
+		}
+		# Avraham, born in June 1186.
+		trigger_event = { id = kehillah_rambam_story.0021 days = 2814 }
+		debug_log = "kehillah_rambam: house, father, nickname and traits set"
+	}
+}

@@ -119,8 +119,9 @@ kehillah_cand_is_adventurer_candidate_trigger = {
 # forward: the inviting seat ranks above his present community in communal
 # standing (a lower rank number is better). A landless adventurer has no
 # community to compare, so an invitation is already an offer of advancement.
-# Root is the prospective invitee and $SEAT$ the inviting community.
+# Scope: the prospective invitee, not always root. $SEAT$ is the inviting community.
 kehillah_cand_invitation_is_step_up_trigger = {
+	save_temporary_scope_as = cand_maybe_invited
 	OR = {
 		kehillah_cand_is_adventurer_candidate_trigger = yes
 		AND = {
@@ -130,7 +131,7 @@ kehillah_cand_invitation_is_step_up_trigger = {
 			}
 			$SEAT$ = {
 				exists = var:kehillah_rank_standing
-				var:kehillah_rank_standing < root.primary_title.var:kehillah_rank_standing
+				var:kehillah_rank_standing < scope:cand_maybe_invited.primary_title.var:kehillah_rank_standing
 			}
 		}
 	}
@@ -158,9 +159,10 @@ kehillah_cand_can_weigh_seat_trigger = {
 	}
 }
 
-# Scope: a character. Free to declare now: no other candidacy and no
-# cooldown.
+# Scope: a character. Free to declare now: no other candidacy, no cooldown,
+# and he has not chosen to stay where he is.
 kehillah_cand_free_to_declare_trigger = {
+	NOT = { kehillah_cand_stays_home_trigger = yes }
 	NOT = { exists = var:kehillah_candidacy_target }
 	NOT = { has_variable = kehillah_candidacy_cooldown }
 }
@@ -191,4 +193,38 @@ kehillah_cand_owes_asker_trigger = {
 	is_alive = yes
 	is_imprisoned = no
 	scope:cand_asker = { has_hook_of_type = { target = scope:cand_maybe_backer type = favor_hook } }
+}
+
+# Scope: a character. He leads a community other than $SEAT$ (2026-12-27).
+# $SEAT$ is a saved scope, never this or prev.
+kehillah_cand_leads_elsewhere_trigger = {
+	any_held_title = {
+		is_kehillah_title_trigger = yes
+		NOT = { this = $SEAT$ }
+	}
+}
+
+# Scope: a character. He can take over scope:cand_old_seat from root, who is
+# leaving it for another community, and leads no community himself.
+kehillah_cand_fit_old_successor_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_male = yes
+	is_jewish_character_trigger = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_ruler = no
+	NOT = { this = root }
+}
+
+# Scope: a character. He leads a community (2026-12-27).
+kehillah_cand_leads_community_trigger = {
+	any_held_title = { is_kehillah_title_trigger = yes }
+}
+
+# Scope: a character. He leads a community and has asked not to be considered
+# for any other (kehillah_stay_with_community_decision).
+kehillah_cand_stays_home_trigger = {
+	has_variable = kehillah_stays_with_own_community
+	kehillah_cand_leads_community_trigger = yes
 }

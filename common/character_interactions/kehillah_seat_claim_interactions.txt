@@ -1,6 +1,8 @@
-﻿# A Jewish adventurer with a recorded claim can press any Kehillah
-# seat. Assent from its current leader and host is required. The office
-# of Exilarch is a separate decision with a separate lineage condition.
+﻿# A Jewish adventurer with a claim on a Kehillah seat can dispute it with
+# the man who sits there (2026-12-27; before, it was handed over at once).
+# Opens kehillah_dispute (common/scripted_effects/kehillah_dispute_effects.txt).
+# A resident who is not a ruler cannot be a player; the computer opens his
+# dispute in common/on_action/kehillah_dispute_on_actions.txt.
 kehillah_press_community_claim_interaction = {
 	icon = heir
 	category = interaction_category_diplomacy
@@ -9,7 +11,6 @@ kehillah_press_community_claim_interaction = {
 	desc = kehillah_press_community_claim_interaction_desc
 	auto_accept = yes
 	cost = {
-		gold = { value = 100 }
 		prestige = { value = 150 }
 	}
 	is_shown = {
@@ -26,6 +27,12 @@ kehillah_press_community_claim_interaction = {
 					name = kehillah_community_claims
 					target = scope:recipient.primary_title
 				}
+				# 2026-12-27: a former leader's children, and the second and
+				# third in the count (kehillah_seat_claims_effects.txt).
+				is_target_in_variable_list = {
+					name = kehillah_weak_community_claims
+					target = scope:recipient.primary_title
+				}
 			}
 		}
 	}
@@ -34,18 +41,34 @@ kehillah_press_community_claim_interaction = {
 			is_adult = yes
 			is_imprisoned = no
 			is_at_war = no
-			location.county = scope:recipient.primary_title.title_capital_county
+			custom_tooltip = {
+				text = kehillah_dispute_in_town_tt
+				location.county ?= scope:recipient.primary_title.title_capital_county
+			}
+			custom_tooltip = {
+				text = kehillah_dispute_one_at_a_time_tt
+				NOT = { has_variable = kehillah_dispute_seat }
+			}
+			custom_tooltip = {
+				text = kehillah_dispute_barred_tt
+				NOT = {
+					is_target_in_variable_list = {
+						name = kehillah_dispute_barred
+						target = scope:recipient.primary_title
+					}
+				}
+			}
 		}
-		scope:recipient = {
-			is_imprisoned = no
-			opinion = { target = scope:actor value >= -10 }
-		}
-		scope:recipient.primary_title.title_capital_county.holder.top_liege = {
-			opinion = { target = scope:actor value >= -25 }
+		custom_tooltip = {
+			text = kehillah_dispute_already_tt
+			scope:recipient.primary_title = { NOT = { has_variable = kehillah_dispute_claimant } }
 		}
 	}
 	on_auto_accept = {
-		scope:recipient.primary_title = { save_scope_as = kehillah_claim_seat }
-		scope:actor = { kehillah_press_community_claim_effect = yes }
+		custom_tooltip = kehillah_dispute_open_tt
+		hidden_effect = {
+			scope:recipient.primary_title = { save_scope_as = kds_seat }
+			scope:actor = { kehillah_dispute_open_effect = yes }
+		}
 	}
 }

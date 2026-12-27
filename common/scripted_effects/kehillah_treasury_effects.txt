@@ -30,3 +30,35 @@ kehillah_pay_communal_funds_effect = {
   else = { pay_short_term_gold = { target = $TARGET$ gold = $AMOUNT$ } }
  }
 }
+
+# Scope: a dying leader, before his gold passes to whoever follows him (2026-12-27). The eldest
+# child, or the spouse, or the nearest kin. With no kin it stays with the community's next leader.
+kehillah_leader_purse_to_family_effect = {
+ clear_saved_scope = kehillah_purse_kin
+ save_scope_as = kehillah_purse_dead
+ primary_heir = { save_scope_as = kehillah_purse_successor }
+ ordered_child = {
+  limit = { is_alive = yes }
+  order_by = age
+  save_scope_as = kehillah_purse_kin
+ }
+ if = {
+  limit = { NOT = { exists = scope:kehillah_purse_kin } }
+  primary_spouse ?= { save_scope_as = kehillah_purse_kin }
+ }
+ if = {
+  limit = { NOT = { exists = scope:kehillah_purse_kin } }
+  random_close_family_member = {
+   limit = { is_alive = yes }
+   save_scope_as = kehillah_purse_kin
+  }
+ }
+ if = {
+  limit = { exists = scope:kehillah_purse_kin }
+  save_scope_value_as = { name = kehillah_purse_left value = gold }
+  remove_short_term_gold = scope:kehillah_purse_left
+  scope:kehillah_purse_kin = { add_gold = scope:kehillah_purse_left }
+  scope:kehillah_purse_successor = { trigger_event = { id = kehillah_treasury.2 days = 3 } }
+  debug_log = "kehillah_leader_purse_to_family_effect: his own gold went to his family"
+ }
+}

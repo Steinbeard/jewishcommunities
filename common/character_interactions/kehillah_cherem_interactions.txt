@@ -54,7 +54,8 @@ kehillah_pronounce_cherem_interaction = {
 			# 2026-12-24: a rite's scholarly head does not ban a community's leader
 			# alone; that takes a Synod. A Gaon, the head of the faith and the Nasi do.
 			trigger_if = {
-				limit = { kehillah_cherem_protected_leader_trigger = yes }
+				# 2026-12-27: a man who says he is the Messiah may be banned by any head.
+				limit = { kehillah_cherem_protected_leader_trigger = yes NOT = { kehillah_ms_claimant_trigger = yes } }
 				custom_description = {
 					text = kehillah_pronounce_cherem_leader_tt
 					object = scope:recipient
@@ -70,16 +71,21 @@ kehillah_pronounce_cherem_interaction = {
 			custom_description = {
 				text = kehillah_pronounce_cherem_grounds_tt
 				object = scope:recipient
-				kehillah_cherem_has_grounds_trigger = yes
 				OR = {
-					scope:actor = {
+					kehillah_ms_claimant_trigger = yes
+					AND = {
+						kehillah_cherem_has_grounds_trigger = yes
 						OR = {
-							kehillah_is_geonic_rite_head_trigger = yes
-							faith.religious_head ?= this
-							kehillah_is_sanhedrin_head_trigger = yes
+							scope:actor = {
+								OR = {
+									kehillah_is_geonic_rite_head_trigger = yes
+									faith.religious_head ?= this
+									kehillah_is_sanhedrin_head_trigger = yes
+								}
+							}
+							has_trait_xp = { trait = kehillah_cherem_trait value >= kehillah_cherem_niddui }
 						}
 					}
-					has_trait_xp = { trait = kehillah_cherem_trait value >= kehillah_cherem_niddui }
 				}
 			}
 		}
@@ -91,6 +97,11 @@ kehillah_pronounce_cherem_interaction = {
 			hidden_effect = {
 				save_scope_value_as = { name = kehillah_cherem_pronounced_by value = flag:head }
 				kehillah_cherem_pronounce_effect = yes
+				if = {
+					limit = { kehillah_ms_claimant_trigger = yes }
+					scope:actor = { save_scope_as = kms_banner }
+					trigger_event = { id = kehillah_messiah.0035 days = 1 }
+				}
 			}
 			add_opinion = {
 				target = scope:actor

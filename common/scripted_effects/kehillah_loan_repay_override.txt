@@ -93,24 +93,13 @@ partially_repay_and_end_loan_story_effect = { # lender accepts AMOUNT and forgiv
 			# was forgiven (kehillah_community_loan_effects.txt).
 			if = {
 				limit = { scope:loan_temp = { has_variable = kehillah_from_chest } }
+				# 2026-12-27: to the chest of the community that lent it, and
+				# the notice to whoever leads that community now.
 				hidden_effect = {
-					kehillah_loan_proceeds_to_chest_effect = { AMOUNT = scope:repaid_gold_temp }
+					scope:debtor_temp = { save_scope_as = kehillah_loan_repaid_debtor }
+					kehillah_loan_proceeds_to_seat_effect = { LOAN = scope:loan_temp AMOUNT = scope:repaid_gold_temp }
 				}
 				custom_tooltip = kehillah_loan_repaid_to_chest_tt
-				# 2026-12-18 (second pass): a lasting notice beside vanilla's
-				# toast, which a live test did not see.
-				if = {
-					limit = { is_ai = no }
-					hidden_effect = {
-						scope:debtor_temp = { save_scope_as = kehillah_loan_repaid_debtor }
-						send_interface_message = {
-							type = msg_kehillah_news_money
-							title = kehillah_loan_repaid_chest_t
-							desc = kehillah_loan_repaid_chest_d
-							left_icon = scope:kehillah_loan_repaid_debtor
-						}
-					}
-				}
 			}
 			# KEHILLAH ADDITION: a community loan repaid in full. A Cut Losses
 			# settlement (something forgiven) earns no reward.
@@ -125,7 +114,9 @@ partially_repay_and_end_loan_story_effect = { # lender accepts AMOUNT and forgiv
 					scope:loan_temp = { has_variable = kehillah_lent_for }
 					scope:forgiven_gold_temp <= 0
 				}
-				hidden_effect = { trigger_event = { id = kehillah_loan_challenge.0900 } }
+				hidden_effect = {
+					scope:loan_temp.var:kehillah_lent_for.holder ?= { trigger_event = { id = kehillah_loan_challenge.0900 } }
+				}
 			}
 		}
 	}

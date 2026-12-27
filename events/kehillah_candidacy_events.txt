@@ -7,6 +7,9 @@
 #   .0001  Weighing a seat: the player's score, his place in the line,
 #          what the seat offers; declare, withdraw or close.
 #   .0010  Hidden. A declared candidate won: take the seat.
+#   .0015  Hidden. The chest left with an old seat reaches its new leader.
+#   .0016  Hidden. The day after the move, the new Quarter is looked over.
+#   .0017  Hidden. Building work ended; a waiting Quarter is rebuilt.
 #   .0020  The winner is told.
 #   .0030  A candidate is told the seat went to someone else.
 # =====================================================================
@@ -234,6 +237,13 @@ kehillah_candidacy.0001 = {
 			limit = { has_variable = kehillah_cand_front_score }
 			remove_variable = kehillah_cand_front_score
 		}
+		if = {
+			limit = { has_variable = kehillah_visit_return_from_candidacy exists = scope:cand_seat exists = scope:cand_seat.holder }
+			remove_variable = kehillah_visit_return_from_candidacy
+			scope:cand_seat = { save_scope_as = kehillah_visit_title holder = { save_scope_as = kehillah_visit_leader } }
+			save_scope_value_as = { name = kehillah_visit_inside value = yes }
+			trigger_event = kehillah_visit.0001
+		}
 		# Opened from the Seek a Seat list: back to it.
 		if = {
 			limit = { has_variable = kehillah_sks_return }
@@ -326,18 +336,10 @@ kehillah_candidacy.0040 = {
 		trigger_event = kehillah_candidacy.0001
 	}
 
-	# Decline, with thanks.
+	# Decline, with thanks. Neither reward nor penalty (2026-12-27).
 	option = {
 		name = kehillah_candidacy.0040.b
 		remove_variable = kehillah_invited_to_seat
-		scope:kehillah_invite_leader = {
-			add_opinion = {
-				target = root
-				modifier = respect_opinion
-				opinion = kehillah_invitation_thanks_opinion
-			}
-		}
-		add_prestige = minor_prestige_gain
 	}
 
 	# Not now.
@@ -347,8 +349,8 @@ kehillah_candidacy.0040 = {
 }
 
 # ---------------------------------------------------------------------
-# .0010 -- Hidden. A declared candidate won his seat by the engine's own
-# succession. root = the winner, scope:cand_new_seat = the seat. Fired a
+# .0010 -- Hidden. A man from elsewhere came into a seat: a declared
+# candidate, or the leader of another community by any route. root = the winner, scope:cand_new_seat = the seat. Fired a
 # day after kehillah_cand_on_title_gain.
 # ---------------------------------------------------------------------
 kehillah_candidacy.0010 = {
@@ -357,6 +359,19 @@ kehillah_candidacy.0010 = {
 
 	immediate = {
 		if = {
+			limit = { has_title = scope:cand_new_seat }
+			kehillah_cand_part_chests_effect = yes
+		}
+		if = {
+			limit = {
+				has_title = scope:cand_new_seat
+				kehillah_cand_stays_home_trigger = yes
+				kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:cand_new_seat }
+				NOT = { kehillah_cand_declared_for_trigger = { SEAT = scope:cand_new_seat } }
+			}
+			kehillah_cand_refuse_seat_effect = yes
+		}
+		else_if = {
 			limit = { has_title = scope:cand_new_seat }
 			random_held_title = {
 				limit = {
@@ -376,6 +391,78 @@ kehillah_candidacy.0010 = {
 }
 
 # ---------------------------------------------------------------------
+# .0015 -- Hidden. The chest a departed leader left with his old seat is
+# paid to its new leader. root = the new leader, scope:cand_chest_seat = the
+# seat. Fired three days after he took it, when his Quarter stands
+# (kehillah_succession.0010); asks again later if it does not.
+# ---------------------------------------------------------------------
+kehillah_candidacy.0015 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		has_title = scope:cand_chest_seat
+		scope:cand_chest_seat = { has_variable = kehillah_cand_chest_owed }
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				government_has_flag = government_is_kehillah
+				has_treasury = yes
+				exists = domicile
+			}
+			save_scope_value_as = {
+				name = cand_chest_paid
+				value = scope:cand_chest_seat.var:kehillah_cand_chest_owed
+			}
+			add_treasury = scope:cand_chest_paid
+			scope:cand_chest_seat = { remove_variable = kehillah_cand_chest_owed }
+			debug_log = "KEHILLAH_CAND: the new leader of [cand_chest_seat.GetName] has its chest"
+		}
+		else = {
+			trigger_event = {
+				id = kehillah_candidacy.0015
+				days = 30
+			}
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# .0016 -- Hidden. The day after a leader moved: whatever his new Quarter
+# still lacks of its record is built, and posts left empty are filled where
+# the community lets its residents fill them. root = the leader,
+# scope:cand_new_seat = his seat.
+# ---------------------------------------------------------------------
+kehillah_candidacy.0016 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		primary_title ?= { this = scope:cand_new_seat }
+		government_has_flag = government_is_kehillah
+		domicile ?= { is_domicile_type = kehillah_quarter }
+	}
+
+	immediate = {
+		scope:cand_new_seat = { save_scope_as = kq_title }
+		kehillah_quarter_settle_effect = yes
+	}
+}
+# ---------------------------------------------------------------------
+# .0017 -- Hidden. Building work ended in a Quarter that waits to be rebuilt
+# or stands below its record. root = its leader.
+# ---------------------------------------------------------------------
+kehillah_candidacy.0017 = {
+	type = character_event
+	hidden = yes
+
+	immediate = { kehillah_quarter_repair_effect = yes }
+}
+
+
+# ---------------------------------------------------------------------
 # .0020 -- The winner is told. root = the winner, scope:cand_new_seat,
 # scope:cand_old_seat and scope:cand_old_successor when they exist.
 # ---------------------------------------------------------------------
@@ -383,6 +470,29 @@ kehillah_candidacy.0020 = {
 	type = character_event
 	title = kehillah_candidacy.0020.t
 	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver exists = scope:kcm_unwanted }
+				desc = kehillah_coming_dispute_unwanted
+			}
+			triggered_desc = {
+				trigger = { scope:kcm_how ?= flag:dispute exists = scope:kcm_giver }
+				desc = kehillah_coming_dispute_lord
+			}
+			triggered_desc = {
+				trigger = { scope:kcm_how ?= flag:dispute NOT = { exists = scope:kcm_unwanted } }
+				desc = kehillah_coming_dispute
+			}
+			desc = kehillah_candidacy.0020.desc_chosen
+		}
+		triggered_desc = {
+			trigger = { scope:kcm_how ?= flag:dispute scope:kcm_where ?= flag:here }
+			desc = kehillah_coming_from_here
+		}
+		triggered_desc = {
+			trigger = { scope:kcm_how ?= flag:dispute scope:kcm_where ?= flag:road }
+			desc = kehillah_coming_from_road
+		}
 		desc = kehillah_candidacy.0020.desc
 		triggered_desc = {
 			trigger = {
@@ -404,6 +514,11 @@ kehillah_candidacy.0020 = {
 	}
 
 	trigger = { is_ai = no }
+
+	immediate = {
+		scope:cand_new_seat = { save_scope_as = kcm_seat }
+		kehillah_coming_story_effect = yes
+	}
 
 	option = {
 		name = kehillah_candidacy.0020.a

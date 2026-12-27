@@ -764,6 +764,7 @@ kehillah_pogrom_effect = {
 	domicile.domicile_location.barony ?= { kehillah_history_record_attack_effect = yes }
 	kehillah_realm_news_add_effect = { KIND = pogrom }
 	save_scope_as = kehillah_pogrom_victim
+	kehillah_antic_shock_effect = { CAUSE = struck AMOUNT = kehillah_antic_struck }
 	primary_title = {
 		save_scope_as = kehillah_pogrom_title
 		save_scope_as = kehillah_children_title
@@ -1216,7 +1217,10 @@ kehillah_pogrom_burn_synagogue_effect = {
 				has_domicile_building = kehillah_synagogue_02
 			}
 		}
-		scope:kehillah_pogrom_title = { set_variable = { name = kehillah_pogrom_synagogue_burned value = yes years = 2 } }
+		scope:kehillah_pogrom_title = {
+			set_variable = { name = kehillah_pogrom_synagogue_burned value = yes years = 2 }
+			holder ?= { kehillah_antic_shock_effect = { CAUSE = burned AMOUNT = kehillah_antic_burned } }
+		}
 	}
 	if = {
 		limit = { has_domicile_building = kehillah_synagogue_05 }
@@ -1504,6 +1508,10 @@ kehillah_pogrom_forget_track_effect = {
 		limit = { has_variable = $VAR$ }
 		remove_variable = $VAR$
 	}
+	if = {
+		limit = { has_variable = $VAR$_lost }
+		remove_variable = $VAR$_lost
+	}
 }
 
 kehillah_pogrom_rerecord_quarter_effect = {
@@ -1512,6 +1520,8 @@ kehillah_pogrom_rerecord_quarter_effect = {
 			government_has_flag = government_is_kehillah
 			exists = primary_title
 			domicile ?= { has_domicile_building_or_higher = kehillah_synagogue_01 }
+			# Not the Quarter a new leader brought with him (2026-12-27).
+			primary_title = { NOT = { has_variable = kehillah_quarter_rebuild_due } }
 		}
 		primary_title = {
 			kehillah_pogrom_forget_track_effect = { VAR = kq_synagogue }
@@ -1546,6 +1556,22 @@ kehillah_pogrom_rerecord_quarter_effect = {
 			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_glassmakers }
 			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_clothiers }
 			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_apothecaries }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_orchard }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_olive_press }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_beekeepers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_fishers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_dairy }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_parchment_makers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_spice_sellers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_curtain_makers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_tailors }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_shoemakers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_chandlers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_bookbinders }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_soap_makers }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_metalsmiths }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_carpenters }
+			kehillah_pogrom_forget_track_effect = { VAR = kq_trade_stonemasons }
 			kehillah_pogrom_forget_track_effect = { VAR = kq_bankers_row }
 			kehillah_pogrom_forget_track_effect = { VAR = kq_bond_chest }
 			kehillah_pogrom_forget_track_effect = { VAR = kq_pledge_store }
@@ -1913,6 +1939,8 @@ kehillah_mob_lord_raises_men_effect = {
 			exists = scope:kehillah_mob_war
 		}
 		scope:kehillah_mob_war = { add_defender = scope:kehillah_mob_defender }
+		primary_title = { set_variable = { name = kehillah_crisis_men_came value = yes years = 1 } }
+		kehillah_ruler_deed_effect = { DEED = sent_men LORD = scope:kehillah_mob_defender }
 		scope:kehillah_mob_defender = {
 			spawn_army = {
 				name = kehillah_mob_defenders_name
@@ -2019,7 +2047,11 @@ kehillah_mob_ai_answers_effect = {
 	if = {
 		limit = {
 			NOT = { scope:kehillah_mob_leader = { has_character_flag = kehillah_mob_preaching } }
-			primary_title = { NOT = { has_variable = kehillah_mob_ai_asked_men } }
+			primary_title = {
+				NOT = { has_variable = kehillah_mob_ai_asked_men }
+				# Someone's soldiers are here already (2026-12-27).
+				NOT = { has_variable = kehillah_crisis_men_came }
+			}
 		}
 		primary_title = { set_variable = { name = kehillah_mob_ai_asked_men value = yes years = 1 } }
 		domicile.domicile_location.county.holder ?= {
@@ -2030,7 +2062,13 @@ kehillah_mob_ai_answers_effect = {
 				}
 				save_scope_as = recipient
 				debug_log = "kehillah_mob_ai_answers_effect: asks the lord to ride out"
-				scope:actor = {
+				# A player answers for himself (2026-12-27).
+				if = {
+					limit = { is_ai = no }
+					set_variable = { name = kehillah_crisis_plea_from value = scope:actor days = 30 }
+					trigger_event = { id = kehillah_crisis_race.0210 days = 2 }
+				}
+				else = { scope:actor = {
 					random_list = {
 						0 = {
 							modifier = { add = kehillah_mob_ask_men_chance_value }
@@ -2040,9 +2078,10 @@ kehillah_mob_ai_answers_effect = {
 						0 = {
 							modifier = { add = kehillah_mob_ask_men_fail_value }
 							scope:kehillah_mob_leader = { add_to_variable_list = { name = kehillah_mob_men_refused_list target = scope:recipient } }
+							kehillah_ruler_deed_effect = { DEED = refused LORD = scope:recipient }
 						}
 					}
-				}
+				} }
 			}
 		}
 	}

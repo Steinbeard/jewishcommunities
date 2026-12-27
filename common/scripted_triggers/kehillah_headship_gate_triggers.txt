@@ -62,17 +62,6 @@ kehillah_kohen_gadol_priest_king_trigger = {
 	}
 }
 
-# Character scope: a temple holding in the county of Jerusalem that the
-# restorer holds directly and that is not his capital, to seat a courtier.
-kehillah_kohen_gadol_temple_barony_trigger = {
-	any_held_title = {
-		tier = tier_barony
-		de_jure_liege = title:c_jerusalem
-		title_province = { has_holding_type = church_holding }
-		NOT = { this = prev.capital_barony }
-	}
-}
-
 # Courtier scope; PREV = the restorer.
 kehillah_kohen_gadol_courtier_candidate_trigger = {
 	is_adult = yes
@@ -84,23 +73,94 @@ kehillah_kohen_gadol_courtier_candidate_trigger = {
 	faith = prev.faith
 }
 
-# Character scope: he can seat a High Priest. A priest-king takes the office
-# himself. A courtier Kohen needs a temple holding to sit in, and a king to
-# appoint him: a landless duchy under a lesser liege would outrank it.
-kehillah_kohen_gadol_can_seat_trigger = {
+# Faith scope: this faith has a High Priest at Jerusalem. Another faith's does not
+# count, nor the Samaritans' own (d_samaritan). The second half: a save from
+# before each faith had its own office (kehillah_kohen_gadol_migrate_effect).
+kehillah_kohen_gadol_sits_trigger = {
 	OR = {
-		kehillah_kohen_gadol_priest_king_trigger = yes
 		AND = {
-			highest_held_title_tier >= tier_kingdom
-			kehillah_kohen_gadol_temple_barony_trigger = yes
-			any_courtier = { kehillah_kohen_gadol_courtier_candidate_trigger = yes }
+			has_variable = kehillah_kohen_gadol_title
+			var:kehillah_kohen_gadol_title ?= { exists = holder }
+		}
+		AND = {
+			global_var:kehillah_kohen_gadol_faith ?= this
+			global_var:kehillah_kohen_gadol_title ?= { exists = holder }
 		}
 	}
 }
 
-# Character scope: a valid holder of the High Priesthood.
+# Character scope: he holds a High Priesthood that heads its faith. The second half: a
+# save from before each faith had its own office.
+kehillah_kohen_gadol_heads_faith_trigger = {
+	any_held_title = {
+		has_variable = kehillah_kohen_gadol_title
+		trigger_if = {
+			limit = { has_variable = kehillah_kohen_gadol_faith }
+			var:kehillah_kohen_gadol_faith = {
+				OR = {
+					has_variable = kehillah_kohen_gadol_is_head
+					AND = {
+						this = faith:rabbinic_faith
+						has_global_variable = kehillah_kohen_gadol_is_head
+					}
+				}
+			}
+		}
+		trigger_else = { has_global_variable = kehillah_kohen_gadol_is_head }
+	}
+}
+
+# Character scope: a High Priest who rules, a county or a community.
+kehillah_kohen_gadol_rules_trigger = {
+	any_held_title = {
+		OR = {
+			tier = tier_county
+			is_kehillah_title_trigger = yes
+		}
+	}
+}
+
+# Faith scope: its High Priest sits, and can head it. Without a county the game puts
+# a head of faith on the church's government: a community leader would lose his
+# Quarter, and a player his game.
+kehillah_kohen_gadol_can_be_head_trigger = {
+	has_variable = kehillah_kohen_gadol_title
+	var:kehillah_kohen_gadol_title.holder ?= {
+		OR = {
+			any_held_title = { tier = tier_county }
+			AND = {
+				is_ai = yes
+				NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
+			}
+		}
+	}
+}
+
+# Faith scope: the Temple is in its hands: a ruler of this faith holds Jerusalem, and
+# the Temple stands there. An office from before the Temple could be rebuilt was
+# restored on the Dome of the Rock, and needs only Jerusalem.
+kehillah_kohen_gadol_has_temple_trigger = {
+	title:c_jerusalem.holder ?= { faith = prev }
+	OR = {
+		title:c_jerusalem = { any_county_province = { has_building_or_higher = temple_in_jerusalem_01 } }
+		AND = {
+			has_variable = kehillah_kohen_gadol_title
+			var:kehillah_kohen_gadol_title ?= { has_variable = kehillah_kohen_gadol_on_dome }
+		}
+	}
+}
+
+# No scope. The Sanhedrin's Nasi heads Rabbinic Judaism.
+kehillah_sanhedrin_heads_faith_trigger = {
+	OR = {
+		faith:rabbinic_faith.religious_head_title ?= global_var:kehillah_sanhedrin_title
+		faith:rabbinic_faith.religious_head_title ?= global_var:kehillah_sanhedrin_seat
+	}
+}
+
+# Character scope: a valid holder of FAITH's High Priesthood.
 kehillah_kohen_gadol_valid_holder_trigger = {
 	is_male = yes
 	has_trait = kohen
-	faith = global_var:kehillah_kohen_gadol_faith
+	faith = $FAITH$
 }

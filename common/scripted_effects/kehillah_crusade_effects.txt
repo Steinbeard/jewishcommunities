@@ -28,6 +28,7 @@ kehillah_popular_crusade_check_effect = {
 					value = 100
 				}
 			}
+			kehillah_rhineland_road_mark_effect = yes
 			set_global_variable = { name = kehillah_popular_crusade_first_done value = yes }
 			debug_log = "kehillah_popular_crusade_check_effect: the cross is preached; a host will form"
 			every_player = {
@@ -45,6 +46,64 @@ kehillah_popular_crusade_check_effect = {
 				days = { 3 10 }
 			}
 		}
+	}
+}
+
+# The road of 1096 (Historical Crises, 2026-12-26). In a game begun before
+# 1096 the first host of all goes to Speyer, Worms, Mainz and Cologne, in that
+# order, and passes over any that is gone or resting from a crisis. After them,
+# or with the rule off, it chooses as any other host does.
+# Scope: any. Before kehillah_popular_crusade_first_done is set.
+kehillah_rhineland_road_mark_effect = {
+	if = {
+		limit = {
+			NOT = { has_game_rule = kehillah_historical_crises_off }
+			game_start_date < 1096.1.1
+			NOT = { has_global_variable = kehillah_popular_crusade_first_done }
+		}
+		set_global_variable = { name = kehillah_rhineland_road_due value = yes }
+	}
+}
+
+# Where the preacher begins: saves scope:kehillah_rhineland_first. Scope: any.
+kehillah_rhineland_road_first_effect = {
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_rhineland_first }
+			title:$TITLE$.holder ?= {
+				kehillah_crusade_catholic_community_trigger = yes
+				kehillah_crisis_can_offer_intro_trigger = yes
+				primary_title = title:$TITLE$
+			}
+		}
+		title:$TITLE$.holder = { save_scope_as = kehillah_rhineland_first }
+	}
+}
+
+# Where a host on the road goes next: saves scope:kehillah_mob_next, or leaves
+# it unset. Scope: the mob leader, flagged kehillah_mob_rhineland_road;
+# scope:kehillah_mob_leader, scope:kehillah_mob_from.
+kehillah_rhineland_road_next_effect = {
+	if = {
+		limit = { exists = scope:kehillah_mob_next }
+		clear_saved_scope = kehillah_mob_next
+	}
+	kehillah_rhineland_road_next_try_effect = { TITLE = d_kehillah_speyer }
+	kehillah_rhineland_road_next_try_effect = { TITLE = d_kehillah_worms }
+	kehillah_rhineland_road_next_try_effect = { TITLE = d_kehillah_mainz }
+	kehillah_rhineland_road_next_try_effect = { TITLE = d_kehillah_cologne }
+}
+
+kehillah_rhineland_road_next_try_effect = {
+	if = {
+		limit = {
+			NOT = { exists = scope:kehillah_mob_next }
+			title:$TITLE$.holder ?= {
+				kehillah_mob_next_target_trigger = yes
+				primary_title = title:$TITLE$
+			}
+		}
+		title:$TITLE$.holder = { save_scope_as = kehillah_mob_next }
 	}
 }
 
@@ -69,13 +128,36 @@ kehillah_popular_crusade_start_effect = {
 		remove_variable = kehillah_crusade_cluster
 	}
 	if = {
+		limit = { has_global_variable = kehillah_rhineland_road_due }
+		kehillah_rhineland_road_first_effect = { TITLE = d_kehillah_speyer }
+		kehillah_rhineland_road_first_effect = { TITLE = d_kehillah_worms }
+		kehillah_rhineland_road_first_effect = { TITLE = d_kehillah_mainz }
+		kehillah_rhineland_road_first_effect = { TITLE = d_kehillah_cologne }
+		if = {
+			limit = { exists = scope:kehillah_rhineland_first }
+			scope:kehillah_rhineland_first = { save_scope_as = kehillah_crusade_first }
+		}
+	}
+	if = {
 		limit = { exists = scope:kehillah_crusade_first }
 		# V41 step 3: a preacher first; the host forms when he sets out.
 		kehillah_mob_preaching_start_effect = yes
+		scope:kehillah_crusade_first = { kehillah_antic_shock_effect = { CAUSE = crusade AMOUNT = kehillah_antic_crusade } }
+		if = {
+			limit = {
+				has_global_variable = kehillah_rhineland_road_due
+				exists = scope:kehillah_mob_leader
+			}
+			scope:kehillah_mob_leader = { add_character_flag = kehillah_mob_rhineland_road }
+		}
 		debug_log = "kehillah_popular_crusade_start_effect: a crusade preacher has appeared"
 	}
 	else = {
 		debug_log = "kehillah_popular_crusade_start_effect: no cluster of communities under a Catholic lord"
+	}
+	if = {
+		limit = { has_global_variable = kehillah_rhineland_road_due }
+		remove_global_variable = kehillah_rhineland_road_due
 	}
 }
 
@@ -135,9 +217,23 @@ kehillah_mob_retarget_effect = {
 		limit = { has_character_flag = kehillah_mob_done }
 		remove_character_flag = kehillah_mob_done
 	}
+	# The first host: the road of 1096.
+	if = {
+		limit = {
+			has_character_flag = kehillah_mob_rhineland_road
+			exists = scope:kehillah_mob_from
+		}
+		kehillah_rhineland_road_next_effect = yes
+	}
 	# The next: near, rich, under a cold lord (kehillah_mob_target_score_value).
 	if = {
-		limit = { exists = scope:kehillah_mob_from }
+		limit = {
+			exists = scope:kehillah_mob_from
+			NAND = {
+				has_character_flag = kehillah_mob_rhineland_road
+				exists = scope:kehillah_mob_next
+			}
+		}
 		every_ruler = {
 			limit = { kehillah_mob_next_target_trigger = yes }
 			set_variable = { name = kehillah_mob_score value = kehillah_mob_target_score_value }
@@ -450,21 +546,34 @@ kehillah_mob_preaching_turn_effect = {
 			}
 		}
 	}
-	every_ruler = {
-		limit = { kehillah_mob_next_target_trigger = yes }
-		set_variable = { name = kehillah_mob_score value = kehillah_mob_target_score_value }
+	# The first host's preacher keeps to the road of 1096 (2026-12-26).
+	if = {
+		limit = { has_character_flag = kehillah_mob_rhineland_road }
+		kehillah_rhineland_road_next_effect = yes
 	}
-	ordered_ruler = {
+	if = {
 		limit = {
-			kehillah_mob_next_target_trigger = yes
-			has_variable = kehillah_mob_score
+			NAND = {
+				has_character_flag = kehillah_mob_rhineland_road
+				exists = scope:kehillah_mob_next
+			}
 		}
-		order_by = var:kehillah_mob_score
-		save_scope_as = kehillah_mob_next
-	}
-	every_ruler = {
-		limit = { has_variable = kehillah_mob_score }
-		remove_variable = kehillah_mob_score
+		every_ruler = {
+			limit = { kehillah_mob_next_target_trigger = yes }
+			set_variable = { name = kehillah_mob_score value = kehillah_mob_target_score_value }
+		}
+		ordered_ruler = {
+			limit = {
+				kehillah_mob_next_target_trigger = yes
+				has_variable = kehillah_mob_score
+			}
+			order_by = var:kehillah_mob_score
+			save_scope_as = kehillah_mob_next
+		}
+		every_ruler = {
+			limit = { has_variable = kehillah_mob_score }
+			remove_variable = kehillah_mob_score
+		}
 	}
 	if = {
 		limit = { exists = scope:kehillah_mob_next }

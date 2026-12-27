@@ -1,0 +1,199 @@
+﻿# =====================================================================
+# A RULER'S DEEDS TOWARD THE JEWS (2026-12-27; docs/spec/
+# 2026-12-26-rulers-record-and-expulsions.md). Each act toward a
+# community gives its leader a named opinion of the ruler, the leaders of
+# his other communities a weaker one, and leaders under other rulers a
+# faint one. The ruler also keeps a standing with the Jews
+# (kehillah_deeds_standing), part of which his heir begins with.
+#
+# DEED: sent_men relief pledged eased restricted banned refused
+#       kept_ransom stood_by
+# =====================================================================
+
+# Scope: a Kehillah leader. LORD: the ruler who did it to his community.
+# Safe in an option: the word spreads through a hidden event a day later,
+# once every leader the act fell on directly has his own opinion.
+kehillah_ruler_deed_effect = {
+	if = {
+		limit = {
+			exists = $LORD$
+			NOT = { this = $LORD$ }
+		}
+		add_opinion = {
+			target = $LORD$
+			modifier = kehillah_deed_$DEED$_opinion
+		}
+		hidden_effect = {
+			save_scope_as = kehillah_deed_leader
+			save_scope_value_as = { name = kehillah_deed_kind value = flag:$DEED$ }
+			$LORD$ = { trigger_event = { id = kehillah_ruler_deed.0001 days = 1 } }
+		}
+	}
+}
+
+# Scope: the ruler, in kehillah_ruler_deed.0001.
+kehillah_ruler_deed_spread_by_kind_effect = {
+	if = {
+		limit = { scope:kehillah_deed_kind = flag:sent_men }
+		kehillah_ruler_deed_spread_effect = { DEED = sent_men FAR = kind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:relief }
+		kehillah_ruler_deed_spread_effect = { DEED = relief FAR = kind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:pledged }
+		kehillah_ruler_deed_spread_effect = { DEED = pledged FAR = kind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:eased }
+		kehillah_ruler_deed_spread_effect = { DEED = eased FAR = kind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:restricted }
+		kehillah_ruler_deed_spread_effect = { DEED = restricted FAR = unkind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:banned }
+		kehillah_ruler_deed_spread_effect = { DEED = banned FAR = unkind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:refused }
+		kehillah_ruler_deed_spread_effect = { DEED = refused FAR = unkind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:kept_ransom }
+		kehillah_ruler_deed_spread_effect = { DEED = kept_ransom FAR = unkind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:stood_by }
+		kehillah_ruler_deed_spread_effect = { DEED = stood_by FAR = unkind }
+	}
+	# A man who said he was the Messiah (2026-12-27, kehillah_messiah.0040).
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:let_be }
+		kehillah_ruler_deed_spread_effect = { DEED = let_be FAR = kind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:forbade }
+		kehillah_ruler_deed_spread_effect = { DEED = forbade FAR = unkind }
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_kind = flag:seized }
+		kehillah_ruler_deed_spread_effect = { DEED = seized FAR = unkind }
+	}
+}
+
+# Scope: the ruler; scope:kehillah_deed_leader. An act that falls on every
+# community in the realm at once is one act.
+kehillah_ruler_deed_spread_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = kehillah_deed_counted_$DEED$ } }
+		add_character_flag = { flag = kehillah_deed_counted_$DEED$ days = 30 }
+		save_scope_as = kehillah_deed_lord
+		save_scope_value_as = { name = kehillah_deed_sum value = kehillah_deeds_standing_value }
+		set_variable = {
+			name = kehillah_deeds_standing
+			value = {
+				value = scope:kehillah_deed_sum
+				add = kehillah_deed_$DEED$_standing
+				min = -100
+				max = 100
+			}
+		}
+		set_variable = { name = kehillah_deeds_year value = current_year }
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = holder
+				holder = {
+					NOT = { this = scope:kehillah_deed_lord }
+					NOT = { this = scope:kehillah_deed_leader }
+					NOT = { has_opinion_modifier = { target = scope:kehillah_deed_lord modifier = kehillah_deed_$DEED$_opinion } }
+				}
+			}
+			holder = {
+				if = {
+					limit = { kehillah_lives_under_ruler_trigger = { RULER = scope:kehillah_deed_lord } }
+					add_opinion = {
+						target = scope:kehillah_deed_lord
+						modifier = kehillah_deed_$DEED$_near_opinion
+					}
+				}
+				else = {
+					add_opinion = {
+						target = scope:kehillah_deed_lord
+						modifier = kehillah_deed_far_$FAR$_opinion
+					}
+				}
+			}
+		}
+		debug_log = "kehillah_ruler_deed_spread_effect: $DEED$"
+		debug_log_scopes = yes
+	}
+}
+
+# Scope: a Kehillah leader; scope:kehillah_deed_memory, a number. RULER is
+# the lord it is held toward.
+kehillah_deed_remember_effect = {
+	if = {
+		limit = { scope:kehillah_deed_memory >= 3 }
+		add_opinion = {
+			target = $RULER$
+			modifier = kehillah_deed_remembered_kind_opinion
+			opinion = scope:kehillah_deed_memory
+		}
+	}
+	else_if = {
+		limit = { scope:kehillah_deed_memory <= -3 }
+		add_opinion = {
+			target = $RULER$
+			modifier = kehillah_deed_remembered_unkind_opinion
+			opinion = scope:kehillah_deed_memory
+		}
+	}
+}
+
+# Scope: a dying ruler, still holding his lands. His heir begins with half
+# his standing, and the communities under him judge the heir by it.
+kehillah_ruler_deeds_pass_to_heir_effect = {
+	save_scope_as = kehillah_deed_dead_lord
+	save_scope_value_as = { name = kehillah_deed_memory value = kehillah_deeds_remembered_value }
+	primary_heir = {
+		save_scope_as = kehillah_deed_heir
+		save_scope_value_as = { name = kehillah_deed_sum value = kehillah_deeds_standing_value }
+		set_variable = {
+			name = kehillah_deeds_standing
+			value = {
+				value = scope:kehillah_deed_sum
+				add = scope:kehillah_deed_memory
+				min = -100
+				max = 100
+			}
+		}
+		set_variable = { name = kehillah_deeds_year value = current_year }
+		# Who ordered the Jews out before him, for the texts (kehillah_situation_story_effects.txt).
+		if = {
+			limit = { scope:kehillah_deed_dead_lord = { has_variable = kehillah_deed_banned_once } }
+			set_variable = { name = kehillah_deed_pred_ban value = scope:kehillah_deed_dead_lord }
+		}
+		else_if = {
+			limit = {
+				exists = scope:kehillah_deed_dead_lord.var:kehillah_deed_pred_ban
+				scope:kehillah_deed_dead_lord = { NOT = { has_variable = kehillah_deed_edict_lifted } }
+			}
+			set_variable = { name = kehillah_deed_pred_ban value = scope:kehillah_deed_dead_lord.var:kehillah_deed_pred_ban }
+		}
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder
+			holder = {
+				NOT = { this = scope:kehillah_deed_heir }
+				kehillah_lives_under_ruler_trigger = { RULER = scope:kehillah_deed_dead_lord }
+			}
+		}
+		holder = { kehillah_deed_remember_effect = { RULER = scope:kehillah_deed_heir } }
+	}
+}
