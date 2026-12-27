@@ -58,7 +58,8 @@ Daniel, 27 December 2026. Each faith has its own office, a title created when it
 Daniel, 27 December 2026. For every faith but the Samaritans, when no ruler of the faith holds Jerusalem or the Temple no longer stands:
 
 - **The service stops at once**, because it asks who holds Jerusalem.
-- **The High Priest keeps his title for life**, as *High Priesthood without a Temple*, and heads the faith if he did. He and whoever named him are told, if they are players. The one exception is the community leader above, who cannot head a faith without land.
+- **His style and his title** are both *Kohen Gadol* (`kehillah_kohen_gadol_male`), also when he leads a community or is Nasi, and after his death. Until 27 December one who headed his faith read *Nasi*, the base game's name for the head of every Jewish faith.
+- **The High Priest keeps his title for life**, as *Kohen Gadol without a Temple*, and heads the faith if he did. He and whoever named him are told, if they are players. The one exception is the community leader above, who cannot head a faith without land.
 - **At his death the office ends.** While the Temple is lost his title is set to be destroyed on succession, a rule of the game, so nobody is his heir. The next day the office ends the way it does when no Kohen is left. The succession law is not changed.
 - **If the faith regains the Temple while he lives**, everything is as before, by itself. After his death the new holder uses *Name a High Priest*.
 - **An older save** whose High Priest was restored on the Dome of the Rock needs only Jerusalem, also for those who follow him.
