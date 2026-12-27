@@ -26,3 +26,7 @@
 3. As an adventurer with a teacher in another court: leave the county and return within two months; he keeps his seat. Stay away longer; one message names him.
 4. Take a teacher out by hand: no message.
 5. `error.log` stays clean with the Members window and the scheme window open.
+
+## Pressure counts members too (same day)
+
+Daniel: "could we change pressure to be from members? Adult members I think". The Bet Din's Pressure grew by 0.5 a quarter for each household, 0.5 for a household head of hard nature and 1 for each pair of rival heads. It now grows by 0.2 for each adult member (the Members square's count), 0.25 for each member of hard nature and 1 for each pair of rival members, so a community of five families grows about as before. The tooltip's list names members, not heads; it is made once a quarter (title list `kehillah_court_strained`), so it is empty until the first quarter of a new game. Not linted, not played. To look at: the Pressure tooltip's "Members of the community" line and list, and whether the yearly growth of a large community (Baghdad, Fustat) is still one that three good rulings can relieve.

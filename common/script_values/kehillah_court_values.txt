@@ -18,10 +18,15 @@
 
 # --- Pressure: quarterly growth --------------------------------------
 kehillah_court_pressure_base_growth = 1
-kehillah_court_pressure_per_household = 0.5
-# A household head who is greedy, arrogant, stubborn, vengeful or wrathful.
-kehillah_court_pressure_per_hard_head = 0.5
-# Each pair of household heads who are rivals.
+# 2026-12-27 (Daniel: "could we change pressure to be from members? Adult
+# members I think"): counted by adult members, as the Members square beside
+# it, no longer by households and their heads. 0.2 a member is about the old
+# 0.5 a family; a hard nature counts half what a head's did, since about
+# twice as many people are now looked at.
+kehillah_court_pressure_per_member = 0.2
+# A member who is greedy, arrogant, stubborn, vengeful or wrathful.
+kehillah_court_pressure_per_hard_head = 0.25
+# Each pair of members who are rivals.
 kehillah_court_pressure_per_rival_pair = 1
 kehillah_court_pressure_crowded = 1
 # The Dayyan hears small matters between sittings (Prepare the Bet Din).
@@ -145,40 +150,26 @@ kehillah_court_authority_cap_value = {
 # always matches the growth.
 kehillah_court_pressure_families_growth_value = {
 	value = 0
-	primary_title ?= {
-		add = {
-			value = kehillah_household_count_value
-			multiply = kehillah_court_pressure_per_household
+	add = {
+		value = kehillah_employment_adults_value
+		multiply = kehillah_court_pressure_per_member
+	}
+	every_courtier = {
+		limit = {
+			kehillah_court_member_of_trigger = { LEADER = prev }
+			kehillah_court_hard_nature_trigger = yes
 		}
-		every_in_list = {
-			variable = kehillah_households
-			limit = {
-				NOT = { has_variable = kehillah_household_ruling }
-				exists = var:kehillah_household_head
-				var:kehillah_household_head = {
-					is_alive = yes
-					kehillah_court_hard_nature_trigger = yes
-				}
-			}
-			add = kehillah_court_pressure_per_hard_head
-		}
-		# Each rivalry is seen from both heads, so each side counts half.
-		every_in_list = {
-			variable = kehillah_households
-			limit = {
-				NOT = { has_variable = kehillah_household_ruling }
-				exists = var:kehillah_household_head
-				var:kehillah_household_head = { is_alive = yes }
-			}
-			var:kehillah_household_head = {
-				every_relation = {
-					type = rival
-					limit = { kehillah_court_household_head_of_trigger = { LEADER = root } }
-					add = {
-						value = kehillah_court_pressure_per_rival_pair
-						multiply = 0.5
-					}
-				}
+		add = kehillah_court_pressure_per_hard_head
+	}
+	# Each rivalry is seen from both members, so each side counts half.
+	every_courtier = {
+		limit = { kehillah_court_member_of_trigger = { LEADER = prev } }
+		every_relation = {
+			type = rival
+			limit = { kehillah_court_member_of_trigger = { LEADER = prev.court_owner } }
+			add = {
+				value = kehillah_court_pressure_per_rival_pair
+				multiply = 0.5
 			}
 		}
 	}
@@ -334,7 +325,8 @@ kehillah_court_outsider_near_sq = { value = squared_distance_medium }
 kehillah_court_recent_party_days = 1095
 kehillah_court_recent_party_factor = 0.1
 
-# 2026-12-22, for the domain tab's Pressure tooltip. Scope: a household head.
+# 2026-12-22, for the domain tab's Pressure tooltip. Scope: an adult member
+# (a household head until 2026-12-27).
 # What he adds to the pressure: 0 nothing, 1 a hard nature, 2 a rival who
 # heads another household here, 3 both. The same tests as
 # kehillah_court_pressure_growth_value.
@@ -343,7 +335,7 @@ kehillah_court_head_strain_value = {
 	if = {
 		limit = {
 			exists = court_owner
-			kehillah_court_household_head_of_trigger = { LEADER = root.court_owner }
+			kehillah_court_member_of_trigger = { LEADER = court_owner }
 		}
 		if = {
 			limit = { kehillah_court_hard_nature_trigger = yes }
@@ -353,7 +345,7 @@ kehillah_court_head_strain_value = {
 			limit = {
 				any_relation = {
 					type = rival
-					kehillah_court_household_head_of_trigger = { LEADER = root.court_owner }
+					kehillah_court_member_of_trigger = { LEADER = prev.court_owner }
 				}
 			}
 			add = 2
@@ -415,23 +407,24 @@ kehillah_court_pressure_yearly_prepared_value = {
 	round = yes
 	divide = 10
 }
-# Scope: the community's title. The number of families alone.
+# Scope: the community's title. The number of adult members alone.
 kehillah_court_pressure_yearly_number_value = {
-	value = kehillah_household_count_value
-	multiply = kehillah_court_pressure_per_household
+	value = 0
+	holder ?= { add = kehillah_employment_adults_value }
+	multiply = kehillah_court_pressure_per_member
 	multiply = kehillah_court_pressure_year_scale
 	multiply = 10
 	round = yes
 	divide = 10
 }
-# Scope: a household head. A rivalry is seen from both heads, so each counts
+# Scope: an adult member. A rivalry is seen from both sides, so each counts
 # half of it, as in the growth value.
 kehillah_court_pressure_yearly_head_value = {
 	value = 0
 	if = {
 		limit = {
 			exists = court_owner
-			kehillah_court_household_head_of_trigger = { LEADER = root.court_owner }
+			kehillah_court_member_of_trigger = { LEADER = court_owner }
 		}
 		if = {
 			limit = { kehillah_court_hard_nature_trigger = yes }
@@ -439,7 +432,7 @@ kehillah_court_pressure_yearly_head_value = {
 		}
 		every_relation = {
 			type = rival
-			limit = { kehillah_court_household_head_of_trigger = { LEADER = root.court_owner } }
+			limit = { kehillah_court_member_of_trigger = { LEADER = prev.court_owner } }
 			add = {
 				value = kehillah_court_pressure_per_rival_pair
 				multiply = 0.5
