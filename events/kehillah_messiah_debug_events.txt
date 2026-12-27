@@ -23,7 +23,8 @@
 #                                      (only told so), renounced, beaten, he reached
 #                                      the Land
 #   event kehillah_messiah_debug.41    he has passed every trial: the war, or not (no war
-#                                      unless a community has pledged men: .12 or .15)
+#                                      unless a community has pledged men, .12 or .15,
+#                                      and he is believed, .52)
 #   event kehillah_messiah_debug.44    a man of a community here, who rules nothing, marches
 #                                      now as an adventurer; I have no part in it
 #   event kehillah_messiah_debug.45    I am the claimant and stand before Jerusalem, as a
@@ -31,6 +32,12 @@
 #   event kehillah_messiah_debug.46    my community has given him everything, he marches,
 #                                      and he asks me to come (.0101)
 #   event kehillah_messiah_debug.42    the war for Jerusalem is won now; .43 it is lost
+#   event kehillah_messiah_debug.50-.53  he is doubted, heard, believed, acclaimed
+#   event kehillah_messiah_debug.54    a preacher nobody has heard of arises here
+#   event kehillah_messiah_debug.55    I am the claimant (if nobody is) and choose a deed
+#   event kehillah_messiah_debug.56    the claimant asks me which deed he shall do
+#   event kehillah_messiah_debug.57 <character id>   what counts for that man and against
+#                                      him, and where he would start (no id: I)
 #   event kehillah_messiah_debug.40    all movements since the start, by their ending
 # A long observer run: findstr "MESSIAH: BEGUN MESSIAH: ENDED" debug.log
 # =====================================================================
@@ -281,6 +288,8 @@ kehillah_messiah_debug.21 = {
 				kehillah_ms_forget_effect = { VAR = kms_done_1 }
 				kehillah_ms_forget_effect = { VAR = kms_done_2 }
 				kehillah_ms_forget_effect = { VAR = kms_done_3 }
+				kehillah_ms_forget_effect = { VAR = kms_met_1 }
+				kehillah_ms_forget_effect = { VAR = kms_met_2 }
 			}
 			scope:kms_man = { kehillah_ms_trial_nears_effect = yes }
 		}
@@ -298,6 +307,8 @@ kehillah_messiah_debug.22 = {
 				kehillah_ms_forget_effect = { VAR = kms_done_1 }
 				kehillah_ms_forget_effect = { VAR = kms_done_2 }
 				kehillah_ms_forget_effect = { VAR = kms_done_3 }
+				kehillah_ms_forget_effect = { VAR = kms_met_1 }
+				kehillah_ms_forget_effect = { VAR = kms_met_2 }
 				set_variable = { name = kms_done_1 value = yes }
 			}
 			scope:kms_man = { kehillah_ms_trial_nears_effect = yes }
@@ -316,6 +327,8 @@ kehillah_messiah_debug.23 = {
 				kehillah_ms_forget_effect = { VAR = kms_done_1 }
 				kehillah_ms_forget_effect = { VAR = kms_done_2 }
 				kehillah_ms_forget_effect = { VAR = kms_done_3 }
+				kehillah_ms_forget_effect = { VAR = kms_met_1 }
+				kehillah_ms_forget_effect = { VAR = kms_met_2 }
 				set_variable = { name = kms_done_1 value = yes }
 				set_variable = { name = kms_done_2 value = yes }
 			}
@@ -550,7 +563,8 @@ scripted_effect kehillah_messiah_debug_clear_effect = {
 		kehillah_ms_forget_effect = { VAR = kms_rest }
 	}
 }
-# Scope: the claimant. Every trial is passed, and three communities have pledged men.
+# Scope: the claimant. Every trial is passed, he is acclaimed, and three communities have
+# pledged men.
 scripted_effect kehillah_messiah_debug_gates_effect = {
 	scope:kms_region = {
 		set_variable = { name = kms_done_1 value = yes }
@@ -558,6 +572,8 @@ scripted_effect kehillah_messiah_debug_gates_effect = {
 		set_variable = { name = kms_done_3 value = yes }
 		set_variable = { name = kms_now value = 3 }
 		set_variable = { name = kms_n_men value = 3 }
+		set_variable = { name = kms_legit value = 80 }
+		kehillah_ms_show_level_effect = yes
 	}
 }
 # Scope: the player. A man of a community of his region who rules nothing begins.
@@ -632,5 +648,103 @@ kehillah_messiah_debug.46 = {
 			}
 		}
 		else = { debug_log = "KEHILLAH_MESSIAH: PROBE I lead no community" }
+	}
+}
+
+# --- Legitimacy and deeds -------------------------------------------------
+scripted_effect kehillah_messiah_debug_legit_effect = {
+	kehillah_messiah_debug_load_effect = yes
+	if = {
+		limit = { exists = scope:kms_man }
+		scope:kms_region = {
+			set_variable = { name = kms_legit value = $LEGIT$ }
+			kehillah_ms_show_level_effect = yes
+		}
+	}
+}
+kehillah_messiah_debug.50 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_legit_effect = { LEGIT = 12 } } }
+kehillah_messiah_debug.51 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_legit_effect = { LEGIT = 37 } } }
+kehillah_messiah_debug.52 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_legit_effect = { LEGIT = 62 } } }
+kehillah_messiah_debug.53 = { type = character_event hidden = yes immediate = { kehillah_messiah_debug_legit_effect = { LEGIT = 87 } } }
+kehillah_messiah_debug.54 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_clear_effect = yes
+		clear_saved_scope = kms_chosen
+		scope:kms_region ?= { kehillah_ms_unknown_preacher_effect = yes }
+		if = {
+			limit = { exists = scope:kms_chosen }
+			scope:kms_chosen = { kehillah_ms_begin_effect = yes }
+		}
+		else = { debug_log = "KEHILLAH_MESSIAH: PROBE no community here could house him" }
+	}
+}
+kehillah_messiah_debug.55 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_region_effect = yes
+		if = {
+			limit = {
+				is_male = yes
+				is_jewish_character_trigger = yes
+				scope:kms_region ?= { NOT = { has_variable = kms_man } }
+			}
+			kehillah_ms_begin_effect = yes
+		}
+		scope:kms_region ?= {
+			kehillah_ms_load_effect = yes
+			if = {
+				limit = { scope:kms_man ?= root }
+				kehillah_ms_find_deeds_effect = yes
+				clear_saved_scope = kms_helped
+				clear_saved_scope = kms_urger
+				root = { trigger_event = kehillah_ms_deed.0001 }
+			}
+			else = { debug_log = "KEHILLAH_MESSIAH: PROBE the claimant here is another man" }
+		}
+	}
+}
+kehillah_messiah_debug.56 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_load_effect = yes
+		if = {
+			limit = {
+				exists = scope:kms_man
+				NOT = { scope:kms_man = root }
+			}
+			scope:kms_region = { kehillah_ms_find_deeds_effect = yes }
+			clear_saved_scope = kms_helped
+			save_scope_as = kms_urger
+			trigger_event = kehillah_ms_deed.0002
+		}
+	}
+}
+kehillah_messiah_debug.57 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = kms_probed
+		save_scope_value_as = { name = kms_probe_start value = kehillah_ms_start_value }
+		debug_log = "KEHILLAH_MESSIAH: PROBE the case for [kms_probed.GetFirstName]"
+		if = { limit = { has_trait = ben_david } debug_log = "KEHILLAH_MESSIAH: PROBE   for: House of David" }
+		if = { limit = { learning >= kehillah_ms_exceptional_skill } debug_log = "KEHILLAH_MESSIAH: PROBE   for: learning" }
+		if = { limit = { diplomacy >= kehillah_ms_exceptional_skill } debug_log = "KEHILLAH_MESSIAH: PROBE   for: diplomacy" }
+		if = { limit = { martial >= kehillah_ms_exceptional_skill } debug_log = "KEHILLAH_MESSIAH: PROBE   for: martial" }
+		if = { limit = { kehillah_is_ordained_rabbi_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   for: ordained" }
+		if = { limit = { has_variable = kehillah_ms_author } debug_log = "KEHILLAH_MESSIAH: PROBE   for: a book (marked once a year)" }
+		if = { limit = { piety_level >= 3 } debug_log = "KEHILLAH_MESSIAH: PROBE   for: devotion" }
+		if = { limit = { prestige_level >= 3 } debug_log = "KEHILLAH_MESSIAH: PROBE   for: fame" }
+		if = { limit = { kehillah_has_messianic_hope_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   for: Messianic Hope" }
+		if = { limit = { num_virtuous_traits >= 1 } debug_log = "KEHILLAH_MESSIAH: PROBE   for: a virtue, if it is one that counts" }
+		if = { limit = { num_sinful_traits >= 1 } debug_log = "KEHILLAH_MESSIAH: PROBE   against: sins" }
+		if = { limit = { kehillah_ms_known_criminal_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   against: a crime" }
+		if = { limit = { kehillah_ms_under_cherem_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   against: a cherem" }
+		if = { limit = { kehillah_ms_once_left_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   against: once left the faith" }
+		if = { limit = { kehillah_ms_may_arise_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   he meets the bar to arise" }
+		debug_log_scopes = yes
 	}
 }
