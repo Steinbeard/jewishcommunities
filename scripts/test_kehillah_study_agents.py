@@ -19,7 +19,9 @@ class StudyAgents(unittest.TestCase):
         # speed shortens the phase only when negative
         teacher = text[text.index("kehillah_agent_teacher = {"):]
         self.assertIn("multiply = -1", teacher)
-        self.assertIn("kehillah_study_teacher_eligible_trigger = yes", teacher)
+        self.assertIn("kehillah_study_teacher_may_sit_trigger = { READER = scope:owner }", teacher)
+        rule = read("common/scripted_triggers/kehillah_study_agent_triggers.txt").split("kehillah_study_teacher_may_sit_trigger = {")[1]
+        self.assertIn("kehillah_study_teacher_eligible_trigger = yes", rule)
 
     def test_scheme_adds_slots_and_syncs(self):
         text = read("common/schemes/scheme_types/kehillah_study_torah_scheme.txt")

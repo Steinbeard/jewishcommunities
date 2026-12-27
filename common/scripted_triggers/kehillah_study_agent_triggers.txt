@@ -70,3 +70,31 @@ kehillah_visit_teacher_sets_book_trigger = {
 	has_character_modifier = kehillah_yeshiva_benches_modifier
 	exists = var:kehillah_study_teacher_agent
 }
+
+# 2026-12-27. Scope: a teacher. He is of $READER$'s court, or where $READER$ is.
+kehillah_study_teacher_near_trigger = {
+	OR = {
+		is_courtier_of = $READER$
+		location = $READER$.location
+		AND = {
+			exists = $READER$.location.county
+			location.county ?= $READER$.location.county
+		}
+	}
+}
+
+# Scope: a character. May he sit in the teacher's seat of $READER$'s course?
+# A new teacher must be near; the one who teaches $READER$ now keeps the seat
+# while var:kehillah_study_teacher_near lasts (60 days from when they were last
+# together: kehillah_study_teacher_keep_near_effect).
+kehillah_study_teacher_may_sit_trigger = {
+	NOT = { this = $READER$ }
+	kehillah_study_teacher_eligible_trigger = yes
+	OR = {
+		kehillah_study_teacher_near_trigger = { READER = $READER$ }
+		AND = {
+			$READER$ = { has_variable = kehillah_study_teacher_near }
+			$READER$.var:kehillah_study_teacher_near ?= this
+		}
+	}
+}

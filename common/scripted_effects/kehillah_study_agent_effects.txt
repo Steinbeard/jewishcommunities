@@ -25,6 +25,7 @@ kehillah_study_sync_agents_effect = {
 	clear_saved_scope = kehillah_study_agent_teacher
 	clear_saved_scope = kehillah_study_dead_chavruta_slot
 	clear_saved_scope = kehillah_study_dead_teacher_slot
+	clear_saved_scope = kehillah_left_teacher
 	scope:scheme = {
 		# 2026-12-19 (pass 13): a dead partner or teacher is taken out of
 		# his seat (a slot is emptied by removing it and adding it again).
@@ -43,11 +44,15 @@ kehillah_study_sync_agents_effect = {
 			remove_agent_slot = scope:kehillah_study_dead_chavruta_slot
 			add_agent_slot = kehillah_agent_chavruta
 		}
+		# 2026-12-27: and a teacher who may no longer sit there, by the
+		# seat's own rule, whether or not the game has taken him out.
 		random_scheme_agent_slot = {
 			limit = {
 				is_agent_slot_type = kehillah_agent_teacher
 				is_filled = yes
-				slot_character = { is_alive = no }
+				slot_character = {
+					NOT = { kehillah_study_teacher_may_sit_trigger = { READER = scope:kehillah_study_agent_reader } }
+				}
 			}
 			save_scope_as = kehillah_study_dead_teacher_slot
 		}
@@ -134,8 +139,99 @@ kehillah_study_sync_agents_effect = {
 	if = {
 		limit = { exists = scope:kehillah_study_agent_teacher }
 		set_variable = { name = kehillah_study_teacher_agent value = scope:kehillah_study_agent_teacher }
+		kehillah_study_teacher_keep_near_effect = yes
 	}
-	else = { remove_variable = kehillah_study_teacher_agent }
+	else = {
+		# 2026-12-27: he taught the reader at the last look, and the seat is
+		# empty now.
+		if = {
+			limit = { has_variable = kehillah_study_teacher_agent }
+			var:kehillah_study_teacher_agent = { save_scope_as = kehillah_left_teacher }
+			kehillah_study_teacher_left_effect = yes
+		}
+		kehillah_study_teacher_forget_effect = yes
+	}
+}
+
+# 2026-12-27. Scope: the reader. If the teacher in his course's seat is near
+# him, the seat is his for 60 days more. Run by the sync above each month, and
+# as a journey starts (kehillah_study_on_travel_start), before they part.
+kehillah_study_teacher_keep_near_effect = {
+	save_scope_as = kehillah_near_reader
+	clear_saved_scope = kehillah_near_teacher
+	random_scheme = {
+		type = kehillah_study_torah
+		random_scheme_agent_slot = {
+			limit = {
+				is_agent_slot_type = kehillah_agent_teacher
+				is_filled = yes
+				slot_character = {
+					is_alive = yes
+					kehillah_study_teacher_near_trigger = { READER = scope:kehillah_near_reader }
+				}
+			}
+			slot_character = { save_scope_as = kehillah_near_teacher }
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_near_teacher }
+		set_variable = { name = kehillah_study_teacher_agent value = scope:kehillah_near_teacher }
+		set_variable = { name = kehillah_study_teacher_near value = scope:kehillah_near_teacher days = 60 }
+	}
+}
+
+# Scope: the reader. No teacher now, and no word about the last one.
+kehillah_study_teacher_forget_effect = {
+	remove_variable = kehillah_study_teacher_agent
+	remove_variable = kehillah_study_teacher_near
+}
+
+# Scope: the reader, whose teacher scope:kehillah_left_teacher has left the seat.
+# A player is told why. No reason found: he sent the teacher away himself, and
+# needs no telling. (Parted too long: the 60 days have run out, even if they
+# have met again since.)
+kehillah_study_teacher_left_effect = {
+	save_scope_as = kehillah_left_reader
+	if = {
+		limit = { is_ai = no }
+		if = {
+			limit = { scope:kehillah_left_teacher = { is_alive = no } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_death_desc }
+		}
+		else_if = {
+			limit = { scope:kehillah_left_teacher = { is_imprisoned = yes } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_prison_desc }
+		}
+		else_if = {
+			limit = { scope:kehillah_left_teacher = { is_incapable = yes } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_incapable_desc }
+		}
+		else_if = {
+			limit = { scope:kehillah_left_teacher = { is_jewish_character_trigger = no } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_faith_desc }
+		}
+		else_if = {
+			limit = { scope:kehillah_left_teacher = { kehillah_study_teacher_eligible_trigger = no } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_post_desc }
+		}
+		else_if = {
+			limit = { NOT = { has_variable = kehillah_study_teacher_near } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_away_desc }
+		}
+		else_if = {
+			limit = { scope:kehillah_left_teacher = { opinion = { target = scope:kehillah_left_reader value <= -50 } } }
+			kehillah_study_teacher_left_message_effect = { DESC = kehillah_study_teacher_left_opinion_desc }
+		}
+	}
+}
+
+kehillah_study_teacher_left_message_effect = {
+	send_interface_message = {
+		type = msg_kehillah_study_interrupted
+		title = kehillah_study_teacher_left_title
+		desc = $DESC$
+		left_icon = scope:kehillah_left_teacher
+	}
 }
 
 # Scope: a kehillah_study_torah scheme. Its two slots, once (also for a
@@ -148,6 +244,9 @@ kehillah_study_add_agent_slots_effect = {
 		hidden_effect = {
 			add_agent_slot = kehillah_agent_chavruta
 			add_agent_slot = kehillah_agent_teacher
+			# 2026-12-27: a new course has no teacher yet; one kept from a
+			# course that ended is not one who left this one.
+			scheme_owner = { kehillah_study_teacher_forget_effect = yes }
 			# 2026-12-23: his chavruta first, before an AI's seats are filled.
 			scheme_owner = { kehillah_chavruta_take_seat_effect = yes }
 			if = {
@@ -186,6 +285,8 @@ kehillah_study_clear_agent_slots_effect = {
 		add_agent_slot = kehillah_agent_chavruta
 		add_agent_slot = kehillah_agent_teacher
 		set_variable = kehillah_study_agent_slots
+		# 2026-12-27: sent from the seat by the visit; no word about it.
+		scheme_owner = { kehillah_study_teacher_forget_effect = yes }
 	}
 }
 
@@ -203,6 +304,8 @@ kehillah_study_clear_teacher_slot_effect = {
 		}
 		add_agent_slot = kehillah_agent_teacher
 		set_variable = kehillah_study_agent_slots
+		# 2026-12-27: sent from the seat by the visit; no word about it.
+		scheme_owner = { kehillah_study_teacher_forget_effect = yes }
 	}
 }
 
