@@ -1,8 +1,8 @@
 ﻿# =====================================================================
 # THE TEMPLE IS REBUILT (2026-12-27): events kehillah_temple_rebuilt, one game
 # one time, from the day the base game's Temple in Jerusalem is finished
-# (common/on_action/kehillah_temple_rebuilt_on_actions.txt). No building is
-# changed. Build note: docs/implementation/2026-12-27-temple-rebuilt.md.
+# (its on_complete, common/buildings/kehillah_temple_in_jerusalem_override.txt).
+# Build note: docs/implementation/2026-12-27-temple-rebuilt.md.
 #
 # Global:
 #   kehillah_temple_rebuilt    the chain has begun; it never begins again
@@ -24,6 +24,21 @@
 # the first service was today; kehillah_tr_for and kehillah_tr_against, two leaders who
 # write; kehillah_tr_opening, until the builder has been told that it is finished.
 # =====================================================================
+
+# No scope needed, from the building's on_complete. The holder of the county is
+# asked, whoever paid; .0000 looks the next day, when the building surely stands.
+kehillah_tr_finished_effect = {
+	if = {
+		limit = {
+			has_global_variable = game_has_started
+			NOT = { has_global_variable = kehillah_temple_rebuilt }
+			title:c_jerusalem.holder ?= { is_jewish_character_trigger = yes }
+		}
+		title:c_jerusalem.holder = {
+			trigger_event = { id = kehillah_temple_rebuilt.0000 days = 1 }
+		}
+	}
+}
 
 # Scope: the Jewish holder of Jerusalem.
 kehillah_tr_begin_effect = {
@@ -397,8 +412,8 @@ kehillah_tr_debug_hold_effect = {
 	}
 	title:c_jerusalem = { set_county_faith = root.faith }
 }
-# The base game's upgrade, at once. The day after, the hook finds that the chain
-# has begun and does nothing.
+# The base game's upgrade, at once. If this calls the building's on_complete, .0000
+# finds the day after that the chain has begun and does nothing.
 kehillah_tr_debug_build_effect = {
 	title:b_jerusalem.title_province = {
 		if = {

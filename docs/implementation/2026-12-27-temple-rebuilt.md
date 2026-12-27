@@ -4,7 +4,7 @@
 
 Finishing the Temple in Jerusalem used to pass without a word. Now it starts a chain of five events, once in a game, for the Jewish ruler who holds Jerusalem that day, whoever paid for the building.
 
-**The base game's upgrade stays as it is.** The Temple is still built by upgrading the Dome of the Rock, and no building was changed. This replaces the part of [From Community to Kingdom](../spec/2026-12-25-from-community-to-kingdom.md), section 8, that would close the upgrade button to Jews.
+**The base game's upgrade stays as it is.** The Temple is still built by upgrading the Dome of the Rock, with its own price, time and rules. The mod's copy of the Temple has one more line in `on_complete`, which begins the chain. (It was first hooked to `on_building_completed`, which does not name the building: with the Temple standing already, any new building in Jerusalem would have begun it.) This replaces the part of [From Community to Kingdom](../spec/2026-12-25-from-community-to-kingdom.md), section 8, that would close the upgrade button to Jews.
 
 ## The events
 
@@ -70,7 +70,7 @@ The law that only a Kohen inherits is unchanged.
 Console, in a test save, as a Jew: `event kehillah_temple_rebuilt_debug.1` (with a Kohen), `.2` (without), `.3` (report), `.4` (the letter), `.5` before `.1` (a king holding Nablus), `.6` (ends the office), `.7` (Jerusalem and the price of the Temple), `.8` (the building is finished now).
 
 1. **`.7`, then Rebuild the Temple.** That script can start this *upgrade*, and that the holding view shows it, is read and not seen. The base game uses the effect only for new buildings.
-2. **`.8`, or the end of the work.** The chain should begin the next day. That the game calls `on_building_completed` for this upgrade is also only read.
+2. **`.8`, or the end of the work.** The chain should begin the next day. Only the real end of the work proves that the game calls the building's `on_complete` here: `.8` begins the chain by itself.
 3. **`.1` as a count or duke who is no Kohen.** The High Priest: his garments, his government, where he lives, and that he is there a year later. Kill him (`event kehillah_kohen_gadol_debug.0006`): a Kohen follows. The same under a Nasi.
 4. As a Kohen: naming himself, and that he keeps his government.
 5. .0003: one line for each side, and a quiet `error.log` while it is open. Choose prayer, then *Resume the Offerings*.
