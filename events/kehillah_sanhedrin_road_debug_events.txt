@@ -41,8 +41,12 @@ kehillah_sanhedrin_road_debug.2 = {
 		save_scope_as = kehillah_rd_seeker
 		faith:rabbinic_faith = {
 			every_faith_rite = {
-				limit = { kehillah_hc_has_head_trigger = yes }
-				scope:kehillah_hc_judge = { kehillah_rd_give_assent_effect = yes }
+				# An if, not the limit of the loop: the game reads that for every rite
+				# before it does anything, and the head saved in it would be the last one's.
+				if = {
+					limit = { kehillah_hc_has_head_trigger = yes }
+					scope:kehillah_hc_judge = { kehillah_rd_give_assent_effect = yes }
+				}
 			}
 		}
 		trigger_event = kehillah_sanhedrin_road_debug.5
@@ -57,12 +61,14 @@ kehillah_sanhedrin_road_debug.3 = {
 		save_scope_as = kehillah_rd_seeker
 		faith:rabbinic_faith = {
 			every_faith_rite = {
-				limit = {
-					kehillah_hc_has_head_trigger = yes
-					NOT = { scope:kehillah_hc_judge = scope:kehillah_rd_seeker }
-					scope:kehillah_rd_seeker = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_hc_judge } } }
+				if = {
+					limit = {
+						kehillah_hc_has_head_trigger = yes
+						NOT = { scope:kehillah_hc_judge = scope:kehillah_rd_seeker }
+						scope:kehillah_rd_seeker = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_hc_judge } } }
+					}
+					scope:kehillah_hc_judge = { add_to_temporary_list = kehillah_rd_debug_heads }
 				}
-				scope:kehillah_hc_judge = { add_to_temporary_list = kehillah_rd_debug_heads }
 			}
 		}
 		ordered_in_list = {
@@ -102,25 +108,27 @@ kehillah_sanhedrin_road_debug.5 = {
 		debug_log_scopes = yes
 		faith:rabbinic_faith = {
 			every_faith_rite = {
-				limit = {
-					kehillah_hc_has_head_trigger = yes
-					NOT = { scope:kehillah_hc_judge = scope:kehillah_rd_seeker }
-				}
-				save_scope_as = kehillah_rd_debug_rite
-				scope:kehillah_hc_judge = {
-					save_scope_as = kehillah_rd_debug_head
-					save_scope_value_as = { name = kehillah_rd_debug_opinion value = kehillah_rd_opinion_value }
-					save_scope_value_as = { name = kehillah_rd_debug_learning value = kehillah_rd_learning_value }
-					save_scope_value_as = { name = kehillah_rd_debug_tenets value = kehillah_rd_tenets_value }
-					save_scope_value_as = { name = kehillah_rd_debug_ties value = kehillah_rd_ties_value }
-					save_scope_value_as = { name = kehillah_rd_debug_stand value = kehillah_rd_stand_value }
-					if = {
-						limit = { NOT = { kehillah_rd_heads_a_rite_trigger = yes } }
-						debug_log = "sanhedrin_road_debug: THE TWO TESTS FOR A HEAD DISAGREE"
+				if = {
+					limit = {
+						kehillah_hc_has_head_trigger = yes
+						NOT = { scope:kehillah_hc_judge = scope:kehillah_rd_seeker }
 					}
-					if = { limit = { scope:kehillah_rd_seeker = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_debug_head } } } debug_log = "sanhedrin_road_debug: HAS PROMISED" }
-					debug_log = "sanhedrin_road_debug: the head of a rite (kehillah_rd_debug_*)"
-					debug_log_scopes = yes
+					save_scope_as = kehillah_rd_debug_rite
+					scope:kehillah_hc_judge = {
+						save_scope_as = kehillah_rd_debug_head
+						save_scope_value_as = { name = kehillah_rd_debug_opinion value = kehillah_rd_opinion_value }
+						save_scope_value_as = { name = kehillah_rd_debug_learning value = kehillah_rd_learning_value }
+						save_scope_value_as = { name = kehillah_rd_debug_tenets value = kehillah_rd_tenets_value }
+						save_scope_value_as = { name = kehillah_rd_debug_ties value = kehillah_rd_ties_value }
+						save_scope_value_as = { name = kehillah_rd_debug_stand value = kehillah_rd_stand_value }
+						if = {
+							limit = { NOT = { kehillah_rd_heads_a_rite_trigger = yes } }
+							debug_log = "sanhedrin_road_debug: THE TWO TESTS FOR A HEAD DISAGREE"
+						}
+						if = { limit = { scope:kehillah_rd_seeker = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_debug_head } } } debug_log = "sanhedrin_road_debug: HAS PROMISED" }
+						debug_log = "sanhedrin_road_debug: the head of a rite (kehillah_rd_debug_*)"
+						debug_log_scopes = yes
+					}
 				}
 			}
 		}
