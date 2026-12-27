@@ -145,6 +145,7 @@ kehillah_ms_may_claim_trigger = {
 	NOT = { has_variable = kehillah_ms_region }
 	NOT = { has_character_flag = kehillah_messianic_mission_active }
 	NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier }
+	kehillah_ms_never_led_one_trigger = yes
 	NOT = { kehillah_cherem_in_full_trigger = yes }
 	NOT = { faith.religious_head ?= this }
 }
@@ -288,9 +289,137 @@ kehillah_ms_can_march_trigger = {
 	var:kehillah_ms_region ?= {
 		has_variable = kms_n_men
 		var:kms_n_men >= 1
+		# Below this too few would follow him into a war: they settle in the Land.
+		kehillah_ms_region_at_least_trigger = { LEVEL = believed }
 	}
 	is_imprisoned = no
 	kehillah_ms_jerusalem_is_lost_trigger = yes
 	exists = title:c_jerusalem.holder.top_liege
 	NOT = { title:c_jerusalem.holder.top_liege = this }
+}
+
+# --- LEGITIMACY (kehillah_messiah_legitimacy_effects.txt) --------------------
+# LEVEL: heard, believed or acclaimed. Whoever is not even heard is doubted.
+# Scope: a region with a movement.
+kehillah_ms_region_at_least_trigger = {
+	has_variable = kms_legit
+	var:kms_legit >= kehillah_ms_from_$LEVEL$
+}
+# Scope: a character. He is a living claimant whom the people believe at least so far.
+kehillah_ms_at_least_trigger = {
+	kehillah_ms_claimant_trigger = yes
+	var:kehillah_ms_region = { kehillah_ms_region_at_least_trigger = { LEVEL = $LEVEL$ } }
+}
+# Scope: a region. TRIAL, 1 to 3, is behind him, well or badly.
+kehillah_ms_trial_is_over_trigger = {
+	OR = {
+		has_variable = kms_done_$TRIAL$
+		has_variable = kms_met_$TRIAL$
+	}
+}
+
+# What counts against a man. Scope: the man.
+kehillah_ms_known_criminal_trigger = {
+	OR = {
+		has_trait = murderer
+		has_trait = kinslayer_1
+		has_trait = kinslayer_2
+		has_trait = kinslayer_3
+		has_trait = adulterer
+		has_trait = incestuous
+		has_trait = deviant
+		has_trait = cannibal
+		has_trait = witch
+	}
+}
+kehillah_ms_under_cherem_trigger = {
+	OR = {
+		kehillah_cherem_in_full_trigger = yes
+		AND = {
+			has_trait = kehillah_cherem_trait
+			has_trait_xp = { trait = kehillah_cherem_trait value >= kehillah_cherem_nezifah }
+		}
+	}
+}
+kehillah_ms_once_left_trigger = {
+	OR = {
+		has_trait = kehillah_apostate_trait
+		has_trait = kehillah_muslim_apostate_trait
+	}
+}
+# He has not said it before and ended with honour.
+kehillah_ms_never_led_one_trigger = {
+	NOR = {
+		has_character_modifier = kehillah_ms_led_home_modifier
+		has_character_modifier = kehillah_ms_took_it_back_modifier
+	}
+}
+# Who may arise with the times: a Ben David of ordinary ability, or a man with one
+# exceptional gift who lives as he should. A herald may name whom he likes.
+kehillah_ms_exceptional_trigger = {
+	OR = {
+		learning >= kehillah_ms_exceptional_skill
+		diplomacy >= kehillah_ms_exceptional_skill
+		martial >= kehillah_ms_exceptional_skill
+	}
+}
+kehillah_ms_may_arise_trigger = {
+	kehillah_ms_may_claim_trigger = yes
+	kehillah_ms_known_criminal_trigger = no
+	OR = {
+		AND = {
+			has_trait = ben_david
+			OR = {
+				learning >= kehillah_ms_ordinary_skill
+				diplomacy >= kehillah_ms_ordinary_skill
+				martial >= kehillah_ms_ordinary_skill
+			}
+		}
+		AND = {
+			kehillah_ms_exceptional_trigger = yes
+			num_sinful_traits = 0
+			kehillah_ms_under_cherem_trigger = no
+			kehillah_ms_once_left_trigger = no
+		}
+	}
+}
+
+# Scope: a community's title. A blow has fallen on it in the last ten years.
+kehillah_ms_struck_community_trigger = { has_variable = kehillah_antic_hit }
+
+# Scope: a player; scope:kms_region, kms_man. He is the man, stands by him, or lives in his
+# region.
+kehillah_ms_hears_of_him_trigger = {
+	OR = {
+		this = scope:kms_man
+		AND = {
+			has_variable = kehillah_ms_his_man
+			var:kehillah_ms_his_man = scope:kms_man
+		}
+		AND = {
+			is_kehillah_leader_trigger = yes
+			primary_title = {
+				has_variable = kms_in
+				var:kms_in = scope:kms_region
+			}
+		}
+	}
+}
+# Scope: the leader of a community; scope:kms_man. His blessing would mean something, and
+# he has not given it.
+kehillah_ms_could_bless_trigger = {
+	is_ai = yes
+	is_adult = yes
+	is_incapable = no
+	NOT = { this = scope:kms_man }
+	faith = scope:kms_man.faith
+	NOT = { kehillah_ms_answered_with_trigger = { ANSWER = support } }
+}
+
+# Scope: a character. He could say it of himself, were he devout enough
+# (kehillah_messiah.0002). A woman may only name a man.
+kehillah_ms_could_say_it_trigger = {
+	is_male = yes
+	kehillah_ms_never_led_one_trigger = yes
+	NOT = { faith.religious_head ?= this }
 }

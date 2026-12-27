@@ -12,9 +12,13 @@
 #   kms_support, kms_wait, kms_hold     lists of the communities' titles
 #   kms_n_gold, _men, _shelter, _voice  how many gave it
 #   kms_push        what has been done for him or against him
-#   kms_done_1.._3  the trials he has passed; kms_now the one he faces
+#   kms_done_1.._3  the trials that went well; kms_met_1, _2 those that went badly and are
+#                   over; kms_now the one he faces
+#   kms_legit       whether the people believe him, with what belongs to it:
+#                   kehillah_messiah_legitimacy_effects.txt
 #   kms_hunter      a lord who means to seize him: the second trial comes first
 #   kms_hidden      a supporter hides him in the second trial
+#   kms_marching    he fights for Jerusalem; kms_war_leader, who leads that war
 #   kms_token       only the newest appointment counts
 # On the region afterwards: kms_rest (no movement), kms_receded (the hope recedes).
 # On a community's title:
@@ -30,6 +34,7 @@
 # Scope: any, once a year, after Anticipation has fallen (kehillah_messiah_on_actions).
 kehillah_ms_yearly_effect = {
 	kehillah_ms_sweep_effect = yes
+	kehillah_ms_mark_authors_effect = yes
 	every_in_global_list = {
 		variable = kehillah_antic_regions
 		save_scope_as = kms_region
@@ -71,6 +76,7 @@ kehillah_ms_sweep_effect = {
 # appointment may have been lost with a save.
 kehillah_ms_tend_effect = {
 	kehillah_ms_load_effect = yes
+	kehillah_ms_find_war_leader_effect = yes
 	if = {
 		limit = {
 			scope:kms_man = { is_alive = yes }
@@ -79,6 +85,11 @@ kehillah_ms_tend_effect = {
 		kehillah_ms_year_of_letters_effect = yes
 		# A leader who died before he answered: the one after him is asked.
 		scope:kms_man = { kehillah_ms_send_calls_effect = yes }
+		if = {
+			limit = { kehillah_ms_antic_yearly_value > 0 }
+			kehillah_antic_raise_effect = { CAUSE = claimant AMOUNT = kehillah_ms_antic_yearly_value }
+		}
+		kehillah_ms_offer_deeds_effect = yes
 	}
 	if = {
 		limit = { scope:kms_man = { is_alive = no } }
@@ -99,12 +110,14 @@ kehillah_ms_tend_effect = {
 	}
 	else_if = {
 		# The war for Jerusalem is over without a word: its leader died, or Jerusalem fell
-		# to somebody else.
+		# to somebody else. He is asked himself: the game's list of rulers leaves out a man
+		# without land, and his war was taken for lost while he was winning it.
 		limit = {
 			has_variable = kms_marching
 			NOT = {
-				any_ruler = {
-					var:kehillah_ms_march ?= scope:kms_region
+				scope:kms_war_leader ?= {
+					is_alive = yes
+					has_variable = kehillah_ms_march
 					any_character_war = { using_cb = kehillah_ms_march_cb }
 				}
 			}
@@ -132,6 +145,33 @@ kehillah_ms_load_effect = {
 	if = { limit = { has_variable = kms_man } var:kms_man = { save_scope_as = kms_man } }
 	if = { limit = { has_variable = kms_home } var:kms_home ?= { save_scope_as = kms_home } }
 	if = { limit = { has_variable = kms_first } var:kms_first ?= { save_scope_as = kms_first } }
+	kehillah_ms_start_legitimacy_effect = yes
+}
+
+# Scope: a region; scope:kms_man. scope:kms_war_leader, who leads the war for Jerusalem, if
+# there is one. In an older save he is not written down: it is the man, or a player who
+# stood by him.
+kehillah_ms_find_war_leader_effect = {
+	clear_saved_scope = kms_war_leader
+	if = {
+		limit = { has_variable = kms_war_leader }
+		var:kms_war_leader = { save_scope_as = kms_war_leader }
+	}
+	else_if = {
+		limit = { scope:kms_man ?= { has_variable = kehillah_ms_march } }
+		scope:kms_man = { save_scope_as = kms_war_leader }
+	}
+	else_if = {
+		limit = { has_variable = kms_marching }
+		random_in_list = {
+			variable = kms_support
+			limit = {
+				exists = holder
+				holder = { has_variable = kehillah_ms_march }
+			}
+			holder = { save_scope_as = kms_war_leader }
+		}
+	}
 }
 
 # Scope: a region. The men who might say it, on the list kms_might.
@@ -163,8 +203,10 @@ kehillah_ms_rise_effect = {
 	clear_saved_scope = kms_chosen
 	random_in_list = {
 		variable = kms_might
+		limit = { kehillah_ms_may_arise_trigger = yes }
 		weight = {
 			base = 5
+			modifier = { add = 30 has_trait = ben_david }
 			modifier = { add = 25 kehillah_has_messianic_hope_trigger = yes }
 			modifier = { add = 25 has_trait = zealous }
 			modifier = { add = 20 has_trait = ambitious }
@@ -181,6 +223,14 @@ kehillah_ms_rise_effect = {
 		save_scope_as = kms_chosen
 	}
 	clear_variable_list = kms_might
+	# So great a hope finds somebody.
+	if = {
+		limit = {
+			NOT = { exists = scope:kms_chosen }
+			kehillah_antic_feverish_trigger = yes
+		}
+		kehillah_ms_unknown_preacher_effect = yes
+	}
 	if = {
 		limit = { exists = scope:kms_chosen }
 		scope:kms_chosen = { kehillah_ms_begin_effect = yes }
@@ -236,6 +286,7 @@ kehillah_ms_begin_effect = {
 		set_variable = { name = kms_n_men value = 0 }
 		set_variable = { name = kms_n_shelter value = 0 }
 		set_variable = { name = kms_n_voice value = 0 }
+		kehillah_ms_start_legitimacy_effect = yes
 		kehillah_antic_raise_effect = { CAUSE = claimant AMOUNT = kehillah_antic_claimant }
 	}
 	set_variable = { name = kehillah_ms_region value = scope:kms_region }
@@ -308,9 +359,14 @@ kehillah_ms_wipe_effect = {
 	kehillah_ms_forget_effect = { VAR = kms_now }
 	kehillah_ms_forget_effect = { VAR = kms_waiting }
 	kehillah_ms_forget_effect = { VAR = kms_marching }
+	kehillah_ms_forget_effect = { VAR = kms_war_leader }
 	kehillah_ms_forget_effect = { VAR = kms_done_1 }
 	kehillah_ms_forget_effect = { VAR = kms_done_2 }
 	kehillah_ms_forget_effect = { VAR = kms_done_3 }
+	kehillah_ms_forget_effect = { VAR = kms_met_1 }
+	kehillah_ms_forget_effect = { VAR = kms_met_2 }
+	kehillah_ms_forget_effect = { VAR = kms_legit }
+	kehillah_ms_forget_deeds_effect = yes
 }
 kehillah_ms_forget_effect = {
 	if = { limit = { has_variable = $VAR$ } remove_variable = $VAR$ }
@@ -499,6 +555,7 @@ kehillah_ms_ai_answers_effect = {
 			modifier = { add = 10 scope:kms_region = { kehillah_antic_feverish_trigger = yes } }
 			modifier = { add = 10 opinion = { target = scope:kms_man value >= 25 } }
 			modifier = { add = 5 rite = scope:kms_man.rite }
+			modifier = { add = kehillah_ms_follow_value always = yes }
 			modifier = { factor = 0.2 has_trait = cynical }
 			modifier = { factor = 0.4 opinion = { target = scope:kms_man value <= -10 } }
 			modifier = { factor = 0.5 learning >= 18 }
@@ -515,6 +572,7 @@ kehillah_ms_ai_answers_effect = {
 		}
 		12 = {
 			modifier = { add = 12 learning >= 16 }
+			modifier = { add = kehillah_ms_oppose_value always = yes }
 			modifier = { add = 10 has_trait = cynical }
 			modifier = { add = 10 kehillah_danger_value >= 40 }
 			modifier = { add = 10 opinion = { target = scope:kms_man value <= -10 } }
@@ -532,7 +590,13 @@ kehillah_ms_ai_gives_effect = {
 			remove_treasury_or_gold = kehillah_ms_gift_gold_value
 			save_scope_value_as = { name = kms_gift value = flag:gold }
 		}
-		20 = { save_scope_value_as = { name = kms_gift value = flag:men } }
+		20 = {
+			modifier = {
+				add = kehillah_ms_men_believed_weight
+				scope:kms_region = { kehillah_ms_region_at_least_trigger = { LEVEL = believed } }
+			}
+			save_scope_value_as = { name = kms_gift value = flag:men }
+		}
 		15 = {
 			modifier = { factor = 0.3 has_trait = craven }
 			save_scope_value_as = { name = kms_gift value = flag:shelter }
@@ -594,16 +658,16 @@ kehillah_ms_trial_nears_effect = {
 			limit = {
 				has_variable = kms_hunter
 				var:kms_hunter = { is_alive = yes }
-				NOT = { has_variable = kms_done_2 }
+				NOT = { kehillah_ms_trial_is_over_trigger = { TRIAL = 2 } }
 			}
 			set_variable = { name = kms_now value = 2 }
 		}
 		else_if = {
-			limit = { NOT = { has_variable = kms_done_1 } }
+			limit = { NOT = { kehillah_ms_trial_is_over_trigger = { TRIAL = 1 } } }
 			set_variable = { name = kms_now value = 1 }
 		}
 		else_if = {
-			limit = { NOT = { has_variable = kms_done_2 } }
+			limit = { NOT = { kehillah_ms_trial_is_over_trigger = { TRIAL = 2 } } }
 			set_variable = { name = kms_now value = 2 }
 		}
 		else = { set_variable = { name = kms_now value = 3 } }
@@ -703,33 +767,123 @@ kehillah_ms_passes_effect = {
 			debug_log = "KEHILLAH_MESSIAH: TRIAL 3 passed"
 		}
 		change_variable = { name = kms_push add = kehillah_ms_passed_push }
+		kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_trial_gain }
 		kehillah_antic_raise_effect = { CAUSE = claimant AMOUNT = kehillah_antic_trial_passed }
 	}
 	add_prestige = medium_prestige_gain
 	kehillah_ms_tell_trial_effect = { RESULT = passed TOAST = good }
 	if = {
-		limit = {
-			scope:kms_region = {
-				has_variable = kms_done_1
-				has_variable = kms_done_2
-				has_variable = kms_done_3
-			}
-		}
+		# The road is the last of them: he is in the Land.
+		limit = { scope:kms_region = { has_variable = kms_done_3 } }
 		kehillah_ms_arrives_effect = yes
 	}
 	else = { kehillah_ms_appoint_effect = { EVENT = kehillah_messiah.0020 DAYS = kehillah_ms_between_trials_days } }
 }
+# A trial that goes badly costs him the people's belief. Only if none is left does it end
+# him; but the rulers may lay hands on him, and he may run away or give in, as before.
 kehillah_ms_fails_effect = {
 	debug_log = "KEHILLAH_MESSIAH: TRIAL failed"
-	kehillah_ms_tell_trial_effect = { RESULT = failed TOAST = bad }
+	clear_saved_scope = kms_exposed
+	clear_saved_scope = kms_held_fast
+	clear_saved_scope = kms_may_go_on
+	clear_saved_scope = kms_honest
+	scope:kms_region = {
+		kehillah_ms_start_legitimacy_effect = yes
+		if = {
+			limit = { scope:kms_now = 1 }
+			kehillah_ms_trial_costs_effect = { TRIAL = 1 }
+		}
+		else_if = {
+			limit = { scope:kms_now = 2 }
+			kehillah_ms_trial_costs_effect = { TRIAL = 2 }
+		}
+		else = { kehillah_ms_trial_costs_effect = { TRIAL = 3 } }
+	}
 	if = {
 		limit = { is_ai = no }
+		kehillah_ms_save_lord_effect = yes
+		if = {
+			limit = {
+				scope:kms_now = 2
+				exists = scope:kms_lord
+			}
+			random = {
+				chance = {
+					value = kehillah_ms_lord_holds_him_chance
+					if = {
+						limit = { scope:kms_region = { has_variable = kms_hunter } }
+						value = 100
+					}
+				}
+				save_scope_value_as = { name = kms_held_fast value = yes }
+			}
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:kms_exposed }
+				NOT = { exists = scope:kms_held_fast }
+			}
+			save_scope_value_as = { name = kms_may_go_on value = yes }
+			kehillah_ms_tell_trial_effect = { RESULT = failed TOAST = bad }
+		}
+		else = { kehillah_ms_tell_trial_effect = { RESULT = broken TOAST = bad } }
 		trigger_event = kehillah_messiah.0070
 	}
 	else = {
 		kehillah_ms_pick_fate_effect = yes
-		kehillah_ms_end_effect = yes
+		if = {
+			limit = {
+				scope:kms_fate = flag:exposed
+				NOT = { exists = scope:kms_exposed }
+			}
+			kehillah_ms_tell_trial_effect = { RESULT = failed TOAST = bad }
+			kehillah_ms_goes_on_effect = yes
+		}
+		else = {
+			kehillah_ms_tell_trial_effect = { RESULT = broken TOAST = bad }
+			kehillah_ms_end_effect = yes
+		}
 	}
+}
+# Scope: the region. scope:kms_exposed: nobody believes him any longer.
+kehillah_ms_trial_costs_effect = {
+	if = {
+		limit = {
+			has_variable = kms_legit
+			var:kms_legit < { value = kehillah_ms_trial_$TRIAL$_loss multiply = -1 }
+		}
+		save_scope_value_as = { name = kms_exposed value = yes }
+	}
+	kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_trial_$TRIAL$_loss }
+}
+# Scope: the man. It went badly, and he goes on. The scholars and the rulers do not come
+# twice; the road is tried again.
+kehillah_ms_goes_on_effect = {
+	scope:kms_region = {
+		if = {
+			limit = { scope:kms_now = 1 }
+			set_variable = { name = kms_met_1 value = yes }
+		}
+		else_if = {
+			limit = { scope:kms_now = 2 }
+			set_variable = { name = kms_met_2 value = yes }
+			kehillah_ms_forget_effect = { VAR = kms_hunter }
+			kehillah_ms_forget_effect = { VAR = kms_hidden }
+		}
+	}
+	# His marks are for six years, and this may take him longer.
+	if = {
+		limit = { has_character_modifier = kehillah_messianic_claimant_modifier }
+		remove_character_modifier = kehillah_messianic_claimant_modifier
+	}
+	add_character_modifier = { modifier = kehillah_messianic_claimant_modifier years = 6 }
+	if = {
+		limit = { has_character_flag = kehillah_messianic_mission_active }
+		remove_character_flag = kehillah_messianic_mission_active
+	}
+	add_character_flag = { flag = kehillah_messianic_mission_active years = 6 }
+	debug_log = "KEHILLAH_MESSIAH: he goes on all the same"
+	kehillah_ms_appoint_effect = { EVENT = kehillah_messiah.0020 DAYS = kehillah_ms_between_trials_days }
 }
 # The man if he is a player, and the players who support him.
 kehillah_ms_tell_trial_effect = {
@@ -817,6 +971,24 @@ kehillah_ms_end_effect = {
 	debug_log_scopes = yes
 	scope:kms_region = {
 		save_scope_value_as = { name = kms_supporters value = kehillah_ms_supporters_value }
+		# Read before it is wiped: who ends with honour, and whom the people would crown.
+		clear_saved_scope = kms_honoured_end
+		clear_saved_scope = kms_acclaimed
+		if = {
+			limit = {
+				kehillah_ms_region_at_least_trigger = { LEVEL = heard }
+				OR = {
+					scope:kms_fate = flag:arrived
+					scope:kms_fate = flag:renounced
+					exists = scope:kms_honest
+				}
+			}
+			save_scope_value_as = { name = kms_honoured_end value = yes }
+		}
+		if = {
+			limit = { kehillah_ms_region_at_least_trigger = { LEVEL = acclaimed } }
+			save_scope_value_as = { name = kms_acclaimed value = yes }
+		}
 		clear_saved_scope = kms_home
 		if = { limit = { has_variable = kms_home } var:kms_home ?= { save_scope_as = kms_home } }
 	}
@@ -852,16 +1024,26 @@ kehillah_ms_end_effect = {
 		kehillah_ms_tell_end_effect = { LIST = kms_wait }
 		kehillah_ms_tell_end_effect = { LIST = kms_hold }
 		set_variable = { name = kms_rest value = yes years = kehillah_ms_rest_years }
+		# A war still fought for him has lost its cause (it is invalidated), as when he dies.
+		kehillah_ms_find_war_leader_effect = yes
+		scope:kms_war_leader ?= { kehillah_ms_forget_effect = { VAR = kehillah_ms_march } }
 		kehillah_ms_wipe_effect = yes
 	}
 	kehillah_ms_name_him_effect = yes
-	# A war still fought for him has lost its cause (it is invalidated), as when he dies.
-	every_ruler = {
-		limit = { var:kehillah_ms_march ?= scope:kms_region }
-		remove_variable = kehillah_ms_march
+	# Pledges of the old kind (a rising's coalition, an older save): leaders of communities,
+	# who need not be on the game's list of rulers, and Jews with land.
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { exists = holder }
+		holder = { kehillah_ms_pledge_ends_effect = yes }
 	}
-	# Pledges of the old kind (a rising's coalition, an older save).
 	every_ruler = {
+		limit = { is_jewish_character_trigger = yes }
+		kehillah_ms_pledge_ends_effect = yes
+	}
+}
+kehillah_ms_pledge_ends_effect = {
+	if = {
 		limit = { var:kehillah_messianic_patron ?= scope:kms_man }
 		remove_variable = kehillah_messianic_patron
 		remove_character_modifier = kehillah_messianic_supporter_modifier
@@ -924,6 +1106,18 @@ kehillah_ms_man_ends_effect = {
 	if = { limit = { has_variable = kehillah_ms_region } remove_variable = kehillah_ms_region }
 	if = { limit = { has_character_flag = kehillah_messianic_mission_active } remove_character_flag = kehillah_messianic_mission_active }
 	if = { limit = { has_character_modifier = kehillah_messianic_claimant_modifier } remove_character_modifier = kehillah_messianic_claimant_modifier }
+	kehillah_ms_clear_level_effect = yes
+	if = {
+		limit = {
+			exists = scope:kms_honoured_end
+			kehillah_ms_never_led_one_trigger = yes
+		}
+		if = {
+			limit = { scope:kms_fate = flag:arrived }
+			add_character_modifier = { modifier = kehillah_ms_led_home_modifier }
+		}
+		else = { add_character_modifier = { modifier = kehillah_ms_took_it_back_modifier } }
+	}
 	if = {
 		limit = {
 			NOR = {
@@ -936,10 +1130,13 @@ kehillah_ms_man_ends_effect = {
 			remove_nickname = yes
 		}
 		if = {
-			limit = { NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier } }
-			add_character_modifier = { modifier = kehillah_messianic_disillusion_modifier years = 10 }
+			limit = { NOT = { exists = scope:kms_honoured_end } }
+			if = {
+				limit = { NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier } }
+				add_character_modifier = { modifier = kehillah_messianic_disillusion_modifier years = 10 }
+			}
+			add_prestige = medium_prestige_loss
 		}
-		add_prestige = medium_prestige_loss
 		add_stress = medium_stress_gain
 	}
 	if = {
@@ -1079,14 +1276,16 @@ kehillah_ms_gather_writers_effect = {
 }
 
 # --- Used by the events ---------------------------------------------------
-# Scope: a region whose kms_might is filled: the likeliest man leaves the list.
+# Scope: a region whose kms_might is filled: of those who meet the bar to arise, the one
+# whom most would believe leaves the list.
 kehillah_ms_next_man_effect = {
 	clear_saved_scope = $AS$
 	if = {
-		limit = { any_in_list = { variable = kms_might is_alive = yes } }
+		limit = { any_in_list = { variable = kms_might kehillah_ms_may_arise_trigger = yes } }
 		ordered_in_list = {
 			variable = kms_might
-			order_by = kehillah_ms_man_order_value
+			limit = { kehillah_ms_may_arise_trigger = yes }
+			order_by = kehillah_ms_start_value
 			save_scope_as = $AS$
 		}
 		remove_list_variable = { name = kms_might target = scope:$AS$ }
@@ -1375,7 +1574,7 @@ kehillah_ms_ai_head_bans_effect = {
 		if = {
 			limit = { exists = scope:kms_banner }
 			random = {
-				chance = kehillah_ms_ai_ban_chance
+				chance = scope:kms_region.kehillah_ms_ai_ban_chance_value
 				save_scope_value_as = { name = kehillah_cherem_pronounced_by value = flag:head }
 				scope:kms_man = {
 					kehillah_cherem_pronounce_effect = yes
@@ -1393,6 +1592,14 @@ kehillah_ms_banned_effect = {
 	debug_log = "KEHILLAH_MESSIAH: he is banned"
 	scope:kms_region = {
 		change_variable = { name = kms_push add = kehillah_ms_ban_push }
+		# The head who bans a man the people believe pays for it himself.
+		if = {
+			limit = { kehillah_ms_region_at_least_trigger = { LEVEL = believed } }
+			scope:kms_banner = {
+				add_prestige = medium_prestige_loss
+				add_piety = medium_piety_loss
+			}
+		}
 		clear_variable_list = kms_leaving
 		every_in_list = {
 			variable = kms_support
@@ -1415,7 +1622,7 @@ kehillah_ms_banned_effect = {
 						opinion = { target = scope:kms_banner value >= 0 }
 					}
 					random = {
-						chance = 50
+						chance = scope:kms_region.kehillah_ms_ban_heeded_chance_value
 						scope:kms_region = { add_to_variable_list = { name = kms_leaving target = scope:kms_leaving_title } }
 					}
 				}
@@ -1437,7 +1644,9 @@ kehillah_ms_banned_effect = {
 			holder = { kehillah_ms_heeds_effect = yes }
 		}
 		clear_variable_list = kms_leaving
+		kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_ban_loss }
 	}
+	kehillah_ms_tell_level_effect = yes
 }
 
 # --- Messianic Hope ------------------------------------------------------------

@@ -1,25 +1,37 @@
-﻿# To say it myself (2026-12-27). The mission of 2026-11-15 is now one man's part in a
-# messianic movement: kehillah_messiah_movement_effects.txt. The computer does not take
-# it; its claimants arise with the times (kehillah_ms_yearly_effect).
+﻿# PROCLAIM THE MESSIAH: that I am he, or that another man of my region is
+# (kehillah_messiah.0002). 2026-12-27: the one decision for both; it was "Undertake a
+# Messianic Mission", and keeps that key so that the wait of an older save still counts.
+# The computer does not take it: its claimants arise with the times
+# (kehillah_ms_yearly_effect). Not on the list while Anticipation is calm.
 kehillah_messianic_mission_decision = {
     picture = { reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds" }
     decision_group_type = major
     is_shown = {
         is_jewish_character_trigger = yes
-        is_male = yes
-        kehillah_has_messianic_hope_trigger = yes
         OR = {
             is_kehillah_leader_trigger = yes
             is_landed = yes
         }
-        kehillah_antic_shown_trigger = yes
+        NOT = { has_variable = kehillah_ms_region }
+        kehillah_antic_mine_trigger = { TEST = kehillah_antic_stirring_trigger }
     }
-    is_valid_showing_failures_only = { is_imprisoned = no is_incapable = no }
+    is_valid_showing_failures_only = {
+        is_imprisoned = no
+        is_incapable = no
+        NOT = { kehillah_cherem_in_full_trigger = yes }
+        NOT = { has_character_modifier = kehillah_messianic_claimant_modifier }
+        NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier }
+        custom_tooltip = {
+            text = kehillah_ms_named_one_lately_tt
+            NOT = { is_decision_on_cooldown = kehillah_messianic_herald_decision }
+        }
+    }
     is_valid = {
         is_adult = yes
+        piety_level >= kehillah_ms_herald_piety_level
         custom_tooltip = {
-            text = kehillah_ms_needs_stirring_tt
-            kehillah_antic_mine_trigger = { TEST = kehillah_antic_stirring_trigger }
+            text = kehillah_ms_needs_high_tt
+            kehillah_antic_mine_trigger = { TEST = kehillah_antic_high_trigger }
         }
         custom_tooltip = {
             text = kehillah_ms_needs_free_region_tt
@@ -29,13 +41,21 @@ kehillah_messianic_mission_decision = {
             text = kehillah_ms_needs_lost_jerusalem_tt
             kehillah_ms_jerusalem_is_lost_trigger = yes
         }
-        NOT = { has_character_modifier = kehillah_messianic_claimant_modifier }
-        NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier }
     }
-    cost = { piety = kehillah_ms_proclaim_cost_value }
+    cost = { piety = kehillah_ms_herald_cost_value }
     cooldown = { years = 10 }
     effect = {
         custom_tooltip = kehillah_messianic_mission_decision_effect_tt
+        # What it would be to say it of myself.
+        if = {
+            limit = { kehillah_ms_could_say_it_trigger = yes }
+            if = {
+                limit = { piety_level < kehillah_ms_proclaim_piety_level }
+                custom_tooltip = kehillah_ms_not_devout_enough_tt
+            }
+            custom_tooltip = kehillah_ms_if_i_say_it_tt
+            kehillah_ms_weigh_effect = yes
+        }
         hidden_effect = { trigger_event = kehillah_messiah.0002 }
     }
     ai_check_interval = 0

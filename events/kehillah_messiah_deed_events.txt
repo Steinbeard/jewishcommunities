@@ -1,0 +1,544 @@
+﻿# =====================================================================
+# DEEDS: what a claimant may try between the trials so that the people believe him
+# (2026-12-27; docs/spec/2026-12-27-messianic-legitimacy-addendum.md). Once a year at most,
+# each deed once in a movement (kehillah_ms_offer_deeds_effect). The computer's claimant
+# goes through the same events and chooses by his nature.
+#
+#   .0001  root = the man: which of them? At most three, and not now.
+#   .0002  root = a player who stands by a man of the computer: which shall he do?
+#   .0003  the same: how I help him; .0004 hidden: he does it.
+#   .0011  he reads the prophets before the scholars of a yeshiva (learning)
+#   .0012  he asks a head of his rite, or a great rabbi, to bless him (diplomacy)
+#   .0013  he gives his fortune to a community that was struck
+#   .0014  he fasts
+#   .0015  he stands before the lord he lives under (diplomacy or intrigue; prison)
+#   .0020  hidden, root = the man: how it went.
+# Saved scopes: kms_region, kms_man, kms_deed, kms_went, kms_rosh, kms_sage, kms_stricken,
+# kms_stricken_leader, kms_lord; kms_urger and kms_helped if a player urged him.
+# =====================================================================
+namespace = kehillah_ms_deed
+
+kehillah_ms_deed.0001 = {
+	type = character_event
+	title = kehillah_ms_deed.0001.t
+	desc = {
+		desc = kehillah_ms_deed.0001.desc
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_prophecy } } desc = kehillah_ms_deed.way_prophecy }
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_blessing } } desc = kehillah_ms_deed.way_blessing }
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_alms } } desc = kehillah_ms_deed.way_alms }
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_lord } } desc = kehillah_ms_deed.way_lord }
+	}
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:kms_rosh scope:kms_region = { has_variable = kms_offer_prophecy } } character = scope:kms_rosh }
+	lower_right_portrait = { trigger = { exists = scope:kms_lord scope:kms_region = { has_variable = kms_offer_lord } } character = scope:kms_lord }
+	lower_center_portrait = { trigger = { exists = scope:kms_sage scope:kms_region = { has_variable = kms_offer_blessing } } character = scope:kms_sage }
+	lower_left_portrait = { trigger = { exists = scope:kms_stricken_leader scope:kms_region = { has_variable = kms_offer_alms } } character = scope:kms_stricken_leader }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		is_imprisoned = no
+	}
+	immediate = { clear_saved_scope = kms_helped }
+	option = {
+		name = kehillah_ms_deed.0001.prophecy
+		trigger = { scope:kms_region = { has_variable = kms_offer_prophecy } }
+		custom_tooltip = kehillah_ms_deed.choose_prophecy.tt
+		trigger_event = kehillah_ms_deed.0011
+		ai_chance = {
+			base = 10
+			modifier = { add = learning always = yes }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.0001.blessing
+		trigger = { scope:kms_region = { has_variable = kms_offer_blessing } }
+		custom_tooltip = kehillah_ms_deed.choose_blessing.tt
+		trigger_event = kehillah_ms_deed.0012
+		ai_chance = {
+			base = 10
+			modifier = { add = diplomacy always = yes }
+			modifier = { factor = 0.6 has_trait = arrogant }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.0001.alms
+		trigger = { scope:kms_region = { has_variable = kms_offer_alms } }
+		custom_tooltip = kehillah_ms_deed.choose_alms.tt
+		trigger_event = kehillah_ms_deed.0013
+		ai_chance = {
+			base = 10
+			modifier = { add = 20 has_trait = generous }
+			modifier = { add = 20 has_trait = compassionate }
+			modifier = { factor = 0.1 has_trait = greedy }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.0001.fast
+		trigger = { scope:kms_region = { has_variable = kms_offer_fast } }
+		custom_tooltip = kehillah_ms_deed.choose_fast.tt
+		trigger_event = kehillah_ms_deed.0014
+		ai_chance = {
+			base = 10
+			modifier = { add = 20 has_trait = temperate }
+			modifier = { add = 15 has_trait = zealous }
+			modifier = { factor = 0.1 has_trait = gluttonous }
+			modifier = { factor = 0.4 age >= 55 }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.0001.lord
+		trigger = { scope:kms_region = { has_variable = kms_offer_lord } }
+		custom_tooltip = kehillah_ms_deed.choose_lord.tt
+		trigger_event = kehillah_ms_deed.0015
+		ai_chance = {
+			base = 6
+			modifier = { add = 25 has_trait = brave }
+			modifier = { add = 10 has_trait = ambitious }
+			modifier = { factor = 0.2 has_trait = craven }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.0001.not_now
+		ai_chance = {
+			base = 5
+			modifier = { add = 15 has_trait = lazy }
+			modifier = { add = 10 has_trait = shy }
+		}
+	}
+}
+
+kehillah_ms_deed.0002 = {
+	type = character_event
+	title = kehillah_ms_deed.0002.t
+	desc = {
+		desc = kehillah_ms_deed.0002.desc
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_prophecy } } desc = kehillah_ms_deed.way_prophecy }
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_blessing } } desc = kehillah_ms_deed.way_blessing }
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_alms } } desc = kehillah_ms_deed.way_alms }
+		triggered_desc = { trigger = { scope:kms_region = { has_variable = kms_offer_lord } } desc = kehillah_ms_deed.way_lord }
+	}
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = scope:kms_man animation = personality_bold }
+	right_portrait = { trigger = { exists = scope:kms_rosh scope:kms_region = { has_variable = kms_offer_prophecy } } character = scope:kms_rosh }
+	lower_right_portrait = { trigger = { exists = scope:kms_lord scope:kms_region = { has_variable = kms_offer_lord } } character = scope:kms_lord }
+	lower_center_portrait = { trigger = { exists = scope:kms_sage scope:kms_region = { has_variable = kms_offer_blessing } } character = scope:kms_sage }
+	lower_left_portrait = { trigger = { exists = scope:kms_stricken_leader scope:kms_region = { has_variable = kms_offer_alms } } character = scope:kms_stricken_leader }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		scope:kms_man = { is_imprisoned = no }
+	}
+	option = {
+		name = kehillah_ms_deed.0002.prophecy
+		trigger = { scope:kms_region = { has_variable = kms_offer_prophecy } }
+		custom_tooltip = kehillah_ms_deed.choose_prophecy.tt
+		save_scope_value_as = { name = kms_deed value = flag:prophecy }
+		trigger_event = kehillah_ms_deed.0003
+	}
+	option = {
+		name = kehillah_ms_deed.0002.blessing
+		trigger = { scope:kms_region = { has_variable = kms_offer_blessing } }
+		custom_tooltip = kehillah_ms_deed.choose_blessing.tt
+		save_scope_value_as = { name = kms_deed value = flag:blessing }
+		trigger_event = kehillah_ms_deed.0003
+	}
+	option = {
+		name = kehillah_ms_deed.0002.alms
+		trigger = { scope:kms_region = { has_variable = kms_offer_alms } }
+		custom_tooltip = kehillah_ms_deed.choose_alms.tt
+		save_scope_value_as = { name = kms_deed value = flag:alms }
+		trigger_event = kehillah_ms_deed.0003
+	}
+	option = {
+		name = kehillah_ms_deed.0002.fast
+		trigger = { scope:kms_region = { has_variable = kms_offer_fast } }
+		custom_tooltip = kehillah_ms_deed.choose_fast.tt
+		save_scope_value_as = { name = kms_deed value = flag:fast }
+		trigger_event = kehillah_ms_deed.0003
+	}
+	option = {
+		name = kehillah_ms_deed.0002.lord
+		trigger = { scope:kms_region = { has_variable = kms_offer_lord } }
+		custom_tooltip = kehillah_ms_deed.choose_lord.tt
+		save_scope_value_as = { name = kms_deed value = flag:lord }
+		trigger_event = kehillah_ms_deed.0003
+	}
+	option = {
+		name = kehillah_ms_deed.0002.not_now
+		custom_tooltip = kehillah_ms_deed.0002.not_now.tt
+	}
+}
+
+kehillah_ms_deed.0003 = {
+	type = character_event
+	title = kehillah_ms_deed.0003.t
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kms_deed = flag:prophecy } desc = kehillah_ms_deed.0003.prophecy }
+			triggered_desc = { trigger = { scope:kms_deed = flag:blessing } desc = kehillah_ms_deed.0003.blessing }
+			triggered_desc = { trigger = { scope:kms_deed = flag:alms } desc = kehillah_ms_deed.0003.alms }
+			triggered_desc = { trigger = { scope:kms_deed = flag:lord } desc = kehillah_ms_deed.0003.lord }
+			desc = kehillah_ms_deed.0003.fast
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kms_man animation = personality_bold }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		scope:kms_man = { is_imprisoned = no }
+	}
+	option = {
+		name = kehillah_ms_deed.0003.gold
+		trigger = { treasury_or_gold >= kehillah_ms_gift_gold_value }
+		remove_treasury_or_gold = kehillah_ms_gift_gold_value
+		custom_tooltip = kehillah_ms_deed.0003.gold.tt
+		save_scope_value_as = { name = kms_helped value = flag:gold }
+		hidden_effect = { trigger_event = kehillah_ms_deed.0004 }
+	}
+	# Nobody can speak for him where he only gives or fasts.
+	option = {
+		name = kehillah_ms_deed.0003.voice
+		trigger = {
+			NOT = { scope:kms_deed = flag:alms }
+			NOT = { scope:kms_deed = flag:fast }
+		}
+		custom_tooltip = kehillah_ms_deed.0003.voice.tt
+		save_scope_value_as = { name = kms_helped value = flag:voice }
+		hidden_effect = { trigger_event = kehillah_ms_deed.0004 }
+	}
+	option = {
+		name = kehillah_ms_deed.0003.alone
+		custom_tooltip = kehillah_ms_deed.0003.alone.tt
+		hidden_effect = { trigger_event = kehillah_ms_deed.0004 }
+	}
+}
+kehillah_ms_deed.0004 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = {
+		# More is given away: the people there get it.
+		if = {
+			limit = {
+				scope:kms_deed = flag:alms
+				scope:kms_helped ?= flag:gold
+			}
+			scope:kms_man = { add_gold = kehillah_ms_gift_gold_value }
+		}
+		scope:kms_man = {
+			if = {
+				limit = { scope:kms_deed = flag:prophecy }
+				trigger_event = kehillah_ms_deed.0011
+			}
+			else_if = {
+				limit = { scope:kms_deed = flag:blessing }
+				trigger_event = kehillah_ms_deed.0012
+			}
+			else_if = {
+				limit = { scope:kms_deed = flag:alms }
+				trigger_event = kehillah_ms_deed.0013
+			}
+			else_if = {
+				limit = { scope:kms_deed = flag:fast }
+				trigger_event = kehillah_ms_deed.0014
+			}
+			else_if = {
+				limit = { scope:kms_deed = flag:lord }
+				trigger_event = kehillah_ms_deed.0015
+			}
+		}
+	}
+}
+
+kehillah_ms_deed.0011 = {
+	type = character_event
+	title = kehillah_ms_deed.0011.t
+	desc = kehillah_ms_deed.0011.desc
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { character = scope:kms_rosh animation = personality_rational }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		is_imprisoned = no
+		scope:kms_rosh ?= { is_alive = yes }
+	}
+	immediate = { save_scope_value_as = { name = kms_deed value = flag:prophecy } }
+	option = {
+		name = kehillah_ms_deed.0011.a
+		duel = {
+			skill = learning
+			target = scope:kms_rosh
+			50 = {
+				desc = kehillah_ms_deed_prophecy_well_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = 15 desc = kehillah_ms_deed_likes_tt scope:kms_rosh = { opinion = { target = root value >= 20 } } }
+				modifier = { add = -15 desc = kehillah_ms_deed_dislikes_tt scope:kms_rosh = { opinion = { target = root value <= -10 } } }
+				modifier = { add = kehillah_ms_deed_help desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_prophecy_well_tt
+				save_scope_value_as = { name = kms_went value = flag:well }
+				trigger_event = kehillah_ms_deed.0020
+			}
+			50 = {
+				desc = kehillah_ms_deed_prophecy_badly_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = -15 desc = kehillah_ms_deed_likes_tt scope:kms_rosh = { opinion = { target = root value >= 20 } } }
+				modifier = { add = 15 desc = kehillah_ms_deed_dislikes_tt scope:kms_rosh = { opinion = { target = root value <= -10 } } }
+				modifier = { add = { value = kehillah_ms_deed_help multiply = -1 } desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_prophecy_badly_tt
+				save_scope_value_as = { name = kms_went value = flag:badly }
+				add_prestige = minor_prestige_loss
+				trigger_event = kehillah_ms_deed.0020
+			}
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.back
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_ms_deed.0012 = {
+	type = character_event
+	title = kehillah_ms_deed.0012.t
+	desc = kehillah_ms_deed.0012.desc
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = prayer }
+	right_portrait = { character = scope:kms_sage animation = personality_rational }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		is_imprisoned = no
+		scope:kms_sage ?= { is_alive = yes }
+	}
+	immediate = { save_scope_value_as = { name = kms_deed value = flag:blessing } }
+	option = {
+		name = kehillah_ms_deed.0012.a
+		duel = {
+			skill = diplomacy
+			value = kehillah_ms_deed_blessing_difficulty
+			50 = {
+				desc = kehillah_ms_deed_blessing_well_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = 15 desc = kehillah_ms_deed_likes_tt scope:kms_sage = { opinion = { target = root value >= 20 } } }
+				modifier = { add = -15 desc = kehillah_ms_deed_dislikes_tt scope:kms_sage = { opinion = { target = root value <= -10 } } }
+				modifier = { add = 15 desc = kehillah_ms_deed_hopes_tt scope:kms_sage = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = -15 desc = kehillah_ms_deed_under_cherem_tt kehillah_ms_under_cherem_trigger = yes }
+				modifier = { add = kehillah_ms_deed_help desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_blessing_well_tt
+				save_scope_value_as = { name = kms_went value = flag:well }
+				trigger_event = kehillah_ms_deed.0020
+			}
+			50 = {
+				desc = kehillah_ms_deed_blessing_badly_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = -15 desc = kehillah_ms_deed_likes_tt scope:kms_sage = { opinion = { target = root value >= 20 } } }
+				modifier = { add = 15 desc = kehillah_ms_deed_dislikes_tt scope:kms_sage = { opinion = { target = root value <= -10 } } }
+				modifier = { add = -15 desc = kehillah_ms_deed_hopes_tt scope:kms_sage = { kehillah_has_messianic_hope_trigger = yes } }
+				modifier = { add = 15 desc = kehillah_ms_deed_under_cherem_tt kehillah_ms_under_cherem_trigger = yes }
+				modifier = { add = { value = kehillah_ms_deed_help multiply = -1 } desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_blessing_badly_tt
+				save_scope_value_as = { name = kms_went value = flag:badly }
+				add_prestige = minor_prestige_loss
+				trigger_event = kehillah_ms_deed.0020
+			}
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.back
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_ms_deed.0013 = {
+	type = character_event
+	title = kehillah_ms_deed.0013.t
+	desc = kehillah_ms_deed.0013.desc
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kms_stricken_leader animation = worry }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		is_imprisoned = no
+		scope:kms_stricken_leader ?= { is_alive = yes }
+		scope:kms_stricken.holder ?= scope:kms_stricken_leader
+		gold >= kehillah_ms_alms_least
+	}
+	immediate = { save_scope_value_as = { name = kms_deed value = flag:alms } }
+	option = {
+		name = kehillah_ms_deed.0013.a
+		remove_short_term_gold = kehillah_ms_alms_value
+		scope:kms_stricken_leader = { kehillah_change_pillar_effect = { PILLAR = prosperity AMOUNT = kehillah_ms_alms_prosperity } }
+		custom_tooltip = kehillah_ms_deed_alms_well_tt
+		save_scope_value_as = { name = kms_went value = flag:well }
+		hidden_effect = { trigger_event = kehillah_ms_deed.0020 }
+		ai_chance = { base = 10 }
+	}
+	option = {
+		name = kehillah_ms_deed.back
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_ms_deed.0014 = {
+	type = character_event
+	title = kehillah_ms_deed.0014.t
+	desc = kehillah_ms_deed.0014.desc
+	theme = faith
+	override_background = { reference = kehillah_gathering_background }
+	left_portrait = { character = root animation = prayer }
+	right_portrait = { trigger = { scope:kms_first ?= { is_alive = yes } } character = scope:kms_first animation = worry }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		is_imprisoned = no
+	}
+	immediate = { save_scope_value_as = { name = kms_deed value = flag:fast } }
+	option = {
+		name = kehillah_ms_deed.0014.a
+		random_list = {
+			70 = {
+				desc = kehillah_ms_deed_fast_well_tt
+				modifier = { add = 10 desc = kehillah_ms_deed_temperate_tt has_trait = temperate }
+				modifier = { add = kehillah_ms_deed_help desc = kehillah_ms_deed_nursed_tt exists = scope:kms_helped }
+				custom_tooltip = kehillah_ms_deed_fast_well_tt
+				save_scope_value_as = { name = kms_went value = flag:well }
+				trigger_event = kehillah_ms_deed.0020
+			}
+			20 = {
+				desc = kehillah_ms_deed_fast_badly_tt
+				modifier = { add = 25 desc = kehillah_ms_deed_fifty_tt age >= 50 }
+				modifier = { add = 50 desc = kehillah_ms_deed_ill_tt has_serious_disease_trigger = yes }
+				modifier = { add = 30 desc = kehillah_ms_deed_frail_tt health < fine_health }
+				modifier = { add = 15 desc = kehillah_ms_deed_gluttonous_tt has_trait = gluttonous }
+				custom_tooltip = kehillah_ms_deed_fast_badly_tt
+				add_character_modifier = { modifier = kehillah_ms_broken_by_fast_modifier years = 3 }
+				save_scope_value_as = { name = kms_went value = flag:badly }
+				trigger_event = kehillah_ms_deed.0020
+			}
+		}
+		ai_chance = { base = 10 }
+	}
+	option = {
+		name = kehillah_ms_deed.back
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_ms_deed.0015 = {
+	type = character_event
+	title = kehillah_ms_deed.0015.t
+	desc = kehillah_ms_deed.0015.desc
+	theme = faith
+	override_background = { reference = throne_room }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { character = scope:kms_lord animation = throne_room_ruler }
+	trigger = {
+		kehillah_ms_still_runs_trigger = yes
+		is_imprisoned = no
+		scope:kms_lord ?= { is_alive = yes }
+	}
+	immediate = { save_scope_value_as = { name = kms_deed value = flag:lord } }
+	option = {
+		name = kehillah_ms_deed.0015.a
+		duel = {
+			skill = diplomacy
+			value = kehillah_ms_deed_lord_difficulty
+			50 = {
+				desc = kehillah_ms_deed_lord_well_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = kehillah_ms_deed_help desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_lord_well_tt
+				save_scope_value_as = { name = kms_went value = flag:well }
+				trigger_event = kehillah_ms_deed.0020
+			}
+			50 = {
+				desc = kehillah_ms_deed_lord_badly_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = { value = kehillah_ms_deed_help multiply = -1 } desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_lord_badly_tt
+				save_scope_value_as = { name = kms_went value = flag:badly }
+				scope:kms_lord = { imprison = { target = root type = dungeon } }
+				trigger_event = kehillah_ms_deed.0020
+			}
+		}
+		ai_chance = {
+			base = 10
+			modifier = { add = diplomacy always = yes }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.0015.b
+		duel = {
+			skill = intrigue
+			value = kehillah_ms_deed_lord_difficulty
+			50 = {
+				desc = kehillah_ms_deed_lord_well_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+				}
+				modifier = { add = kehillah_ms_deed_help desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_lord_well_tt
+				save_scope_value_as = { name = kms_went value = flag:well }
+				trigger_event = kehillah_ms_deed.0020
+			}
+			50 = {
+				desc = kehillah_ms_deed_lord_badly_tt
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3
+				}
+				modifier = { add = { value = kehillah_ms_deed_help multiply = -1 } desc = kehillah_ms_deed_help_tt exists = scope:kms_helped }
+				min = 5
+				custom_tooltip = kehillah_ms_deed_lord_badly_tt
+				save_scope_value_as = { name = kms_went value = flag:badly }
+				scope:kms_lord = { imprison = { target = root type = dungeon } }
+				trigger_event = kehillah_ms_deed.0020
+			}
+		}
+		ai_chance = {
+			base = 10
+			modifier = { add = intrigue always = yes }
+		}
+	}
+	option = {
+		name = kehillah_ms_deed.back
+		ai_chance = { base = 0 }
+	}
+}
+
+kehillah_ms_deed.0020 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_ms_still_runs_trigger = yes }
+	immediate = { kehillah_ms_deed_is_done_effect = yes }
+}
