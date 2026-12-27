@@ -78,6 +78,9 @@ Daniel, 27 December 2026: only the ambitious, the arrogant and the stubborn; a v
 - A computer's wanderer who set out to win his seat back brings his camp to the town when he opens the dispute.
 - The Exilarchate now goes with its seat in the handover, or lapses, as when a leader steps down.
 
+- A winner who led the community before, or lived in it, gets one short scene of coming back (`kehillah_new_seat.0013`) in place of the newcomer's three. His time there is kept on him in the list `kehillah_seats_led`.
+- The winner's wife takes the spouse's place on the council, as every leader's wife does, and a court post she held is not kept for her. Nothing was changed there.
+
 ## To see in the game
 
 `events/kehillah_dispute_debug_events.txt` opens a dispute (.2) and forces the next round (.3), the decision (.4), the lord (.5), the four endings (.6 to .9), the offer (.10) and a clean slate (.11). `.1` reports.
