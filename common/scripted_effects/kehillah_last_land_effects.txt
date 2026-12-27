@@ -1,0 +1,59 @@
+﻿# =====================================================================
+# THE LAST LAND (2026-12-27; docs/implementation/2026-12-27-messianic-movements.md).
+# The base game makes a player who has lost all his land a wanderer with a camp
+# (ep3_laamps.0002). It does so only if he holds no title at all: is_valid_for_laampdom
+# asks is_landless_ruler = no. A landless title of ours, kept past the last county, is a
+# title, so he was left with it and the game was over (live, 2026-12-27). Such a title
+# must be gone first. And the base game asks only at the end of a war or when a ruler is
+# deposed; by any other road we ask it ourselves.
+# A community leader needs none of this: his community is his title and his game.
+# =====================================================================
+
+# Scope: a man who has just lost his last county, and may hold a landless office of ours
+# that nobody can hold without land or a community.
+kehillah_give_up_landless_offices_effect = {
+	# The High Priesthood ends, as when no Kohen is left; it may be restored.
+	clear_saved_scope = kehillah_ll_faith
+	random_held_title = {
+		limit = {
+			has_variable = kehillah_kohen_gadol_title
+			has_variable = kehillah_kohen_gadol_faith
+		}
+		var:kehillah_kohen_gadol_faith = { save_scope_as = kehillah_ll_faith }
+	}
+	scope:kehillah_ll_faith ?= { kehillah_kohen_gadol_lapse_effect = yes }
+	# The Sanhedrin of a king who leads no community.
+	if = {
+		limit = { any_held_title = { has_variable = kehillah_sanhedrin_dynamic_title } }
+		kehillah_sanhedrin_lapse_effect = yes
+	}
+	# A seat in it.
+	random_held_title = {
+		limit = { has_variable = kehillah_sanhedrin_seat }
+		save_scope_as = kehillah_ll_seat
+		prev = { destroy_title = scope:kehillah_ll_seat }
+	}
+}
+
+# Scope: a character. If he is a player left with nothing, the base game's own road for a
+# fallen ruler. It does nothing for anyone else, nor when the base game has been before us;
+# and if we were first, its own call finds a man with a camp and does nothing.
+# Reads scope:kehillah_ll_title, the title he lost, and scope:kehillah_ll_taker.
+kehillah_landless_player_goes_on_effect = {
+	if = {
+		limit = { kehillah_player_left_with_nothing_trigger = yes }
+		# An event of its own, since the scopes the base game wants (winner, attacker) are
+		# those of a war.
+		trigger_event = kehillah_messiah.0120
+	}
+	# He may not have lost his land in the engine's eyes yet: once more tomorrow.
+	if = {
+		limit = {
+			is_ai = no
+			is_alive = yes
+			NOT = { government_has_flag = government_is_landless_adventurer }
+			NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
+		}
+		trigger_event = { id = kehillah_messiah.0120 days = 1 }
+	}
+}

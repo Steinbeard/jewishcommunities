@@ -60,14 +60,15 @@ kehillah_messiah_he_holds_jerusalem = {
 
 # He, or an heir, heads the faith and loses his last county. The headship ends NOW:
 # the engine puts a landless head of faith on the church's government, which strips a
-# community leader's Quarter and ends a player's game (kehillah_kohen_gadol_on_county_lost;
+# community leader's Quarter and ends a player's game, and a player without a community would keep the
+# title and never be made a wanderer (kehillah_kohen_gadol_on_county_lost;
 # kehillah_landed_on_government_change stands behind both).
 kehillah_messiah_king_loses_land = {
 	trigger = {
 		scope:title.tier = tier_county
 		scope:previous_holder ?= {
 			is_alive = yes
-			kehillah_ms_heads_faith_trigger = yes
+			kehillah_ms_holds_throne_trigger = yes
 			NOT = {
 				any_held_title = {
 					tier = tier_county
@@ -77,6 +78,8 @@ kehillah_messiah_king_loses_land = {
 		}
 	}
 	effect = {
+		scope:title = { save_scope_as = kehillah_ll_title }
+		save_scope_as = kehillah_ll_taker
 		scope:previous_holder = {
 			kehillah_ms_king_steps_down_effect = yes
 			if = {
@@ -84,6 +87,8 @@ kehillah_messiah_king_loses_land = {
 				kehillah_reconcile_landed_government_effect = yes
 				trigger_event = { id = kehillah_synod.0003 days = 1 }
 			}
+			# Nothing else is left to him: a camp, as for any fallen ruler.
+			else = { kehillah_landless_player_goes_on_effect = yes }
 		}
 	}
 }

@@ -538,7 +538,15 @@ kehillah_ms_head_check_effect = {
 		}
 		if = {
 			limit = { exists = scope:kms_lapsing }
+			clear_saved_scope = kms_old_king
+			scope:kms_lapsing.var:kehillah_ms_head_title.holder ?= { save_scope_as = kms_old_king }
 			scope:kms_lapsing = { kehillah_ms_head_lapse_effect = yes }
+			title:c_jerusalem = { save_scope_as = kehillah_ll_title }
+			title:c_jerusalem.holder ?= { save_scope_as = kehillah_ll_taker }
+			if = {
+				limit = { scope:kms_old_king ?= { is_alive = yes is_landed = no } }
+				scope:kms_old_king = { kehillah_landless_player_goes_on_effect = yes }
+			}
 		}
 	}
 }
@@ -563,26 +571,24 @@ kehillah_ms_head_lapse_effect = {
 		set_variable = { name = kehillah_kohen_gadol_is_head value = yes }
 		kehillah_kohen_gadol_yield_effect = yes
 	}
-	# Never the only title a player has.
-	scope:kms_head_title.holder ?= {
-		if = {
-			limit = {
-				OR = {
-					is_ai = yes
-					is_landed = yes
-					any_held_title = { count >= 2 }
-				}
-			}
-			destroy_title = scope:kms_head_title
-		}
-	}
+	# Also when it is the only title a player has: while he holds it, the base game does
+	# not make him a wanderer, and his game is over (kehillah_last_land_effects.txt).
+	scope:kms_head_title.holder ?= { destroy_title = scope:kms_head_title }
 	remove_list_global_variable = { name = kehillah_ms_headed_faiths target = scope:kms_lapsing }
 	debug_log = "KEHILLAH_MESSIAH: his headship has lapsed"
 }
-# Scope: a character who heads his faith by that title, and is losing his last land.
+# Scope: a character who holds that title, and is losing his last land. If he has left the
+# faith since, it is the faith he left.
 kehillah_ms_king_steps_down_effect = {
+	save_scope_as = kms_old_king
 	if = {
-		limit = { kehillah_ms_heads_faith_trigger = yes }
-		faith = { kehillah_ms_head_lapse_effect = yes }
+		limit = { has_global_variable_list = kehillah_ms_headed_faiths }
+		clear_saved_scope = kms_lapsing
+		random_in_global_list = {
+			variable = kehillah_ms_headed_faiths
+			limit = { var:kehillah_ms_head_title.holder ?= scope:kms_old_king }
+			save_scope_as = kms_lapsing
+		}
+		scope:kms_lapsing ?= { kehillah_ms_head_lapse_effect = yes }
 	}
 }

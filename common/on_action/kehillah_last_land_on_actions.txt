@@ -1,0 +1,35 @@
+﻿# A player who leads no community loses his last county while he holds a landless office
+# of ours (kehillah_last_land_effects.txt). The Messiah's own title is looked after in
+# kehillah_messiah_on_actions.txt.
+on_title_gain = { on_actions = { kehillah_last_land_lost } }
+kehillah_last_land_lost = {
+	trigger = {
+		scope:title.tier = tier_county
+		scope:previous_holder ?= {
+			is_ai = no
+			is_alive = yes
+			any_held_title = {
+				OR = {
+					has_variable = kehillah_kohen_gadol_faith
+					has_variable = kehillah_sanhedrin_dynamic_title
+					has_variable = kehillah_sanhedrin_seat
+				}
+			}
+			NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
+			NOT = {
+				any_held_title = {
+					tier = tier_county
+					NOT = { this = scope:title }
+				}
+			}
+		}
+	}
+	effect = {
+		scope:title = { save_scope_as = kehillah_ll_title }
+		save_scope_as = kehillah_ll_taker
+		scope:previous_holder = {
+			kehillah_give_up_landless_offices_effect = yes
+			kehillah_landless_player_goes_on_effect = yes
+		}
+	}
+}
