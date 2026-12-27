@@ -1,0 +1,110 @@
+﻿namespace = kehillah_budget_debug
+# Console only, from the Kehillah leader. The pillar budgets
+# (common/script_values/kehillah_budget_values.txt).
+#   .1 log the budgets, their costs, who is paid and what it does
+#   .2 a tenth of the income for each, then settle the quarter
+#   .3 half pay for all three, then settle
+#   .4 a tenth for each on a nearly empty chest, then settle (every part cut)
+#   .5 open the Gabbai's accounts, whatever the year
+#   .6 what an AI community would choose here
+#   .7 all three at the usual pay, locks and records cleared
+# .2-.4 and .6-.7 change the save. After settling, "purses" (the chest and everyone's gold together) must not change:
+# what the chest pays in wages and relief is what people receive. Only the
+# upkeep, and what the trades earn from outside, come on top.
+scripted_effect kehillah_budget_debug_log_effect = {
+	debug_log = "KE_BUDGET chest=[ROOT.Char.MakeScope.ScriptValue('kehillah_communal_funds_value')|3] income=[ROOT.Char.MakeScope.ScriptValue('kehillah_communal_native_income_value')|2] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_cost_value')|4] wages=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_wages_value')|4] relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_giving_value')|4] upkeep=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_upkeep_value')|4] funded=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_funded_value')|3] promised=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_promised_value')|3]"
+	debug_log = "KE_BUDGET affluence rate=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_rate_value')|3] paid=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_paid_value')|3] posts=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_staff_value')|0] people=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_people_value')|0] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_cost_value')|4] usual=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_usual_value')|4] at2=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p2_value')|2] at5=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p5_value')|2] at10=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p10_value')|2] at20=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_affluence_at_p20_value')|2]"
+	debug_log = "KE_BUDGET stability rate=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_rate_value')|3] paid=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_paid_value')|3] posts=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_staff_value')|0] people=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_people_value')|0] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_cost_value')|4] usual=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_usual_value')|4] at2=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p2_value')|2] at5=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p5_value')|2] at10=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p10_value')|2] at20=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_stability_at_p20_value')|2]"
+	debug_log = "KE_BUDGET greatness rate=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_rate_value')|3] paid=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_paid_value')|3] posts=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_staff_value')|0] people=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_people_value')|0] cost=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_cost_value')|4] usual=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_usual_value')|4] at2=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p2_value')|2] at5=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p5_value')|2] at10=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p10_value')|2] at20=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_greatness_at_p20_value')|2]"
+	debug_log = "KE_BUDGET does relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_in_prosperity_relief_value')|1] of hardship=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_hardship_value')|1] from work affluence=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_affluence_value')|1] stability=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_stability_value')|1] greatness=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_greatness_value')|1] students chance=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_learning_value')|1]"
+	debug_log = "KE_BUDGET people poor=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_poor_value')|0] students=[ROOT.Char.MakeScope.ScriptValue('kehillah_budget_students_value')|0] last pay=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_pay_value')|4] of [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_due_value')|4] last relief=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_giving_value')|4] of [ROOT.Char.MakeScope.ScriptValue('kehillah_employment_last_giving_due_value')|4] purses=[ROOT.Char.MakeScope.ScriptValue('kehillah_employment_total_purses_value')|3]"
+	every_courtier = {
+		limit = { kehillah_business_worker_trigger = yes kehillah_employment_salaried_job_trigger = yes }
+		save_scope_as = kb_seen
+		root = { debug_log = "KE_BUDGET post [kb_seen.GetFullName] gold=[kb_seen.GetGold] opinion=[kb_seen.GetOpinionOf(ROOT.Char)]" }
+	}
+}
+
+scripted_effect kehillah_budget_debug_unlock_effect = {
+	primary_title = {
+		if = { limit = { has_variable = kehillah_budget_affluence_lock } remove_variable = kehillah_budget_affluence_lock }
+		if = { limit = { has_variable = kehillah_budget_stability_lock } remove_variable = kehillah_budget_stability_lock }
+		if = { limit = { has_variable = kehillah_budget_greatness_lock } remove_variable = kehillah_budget_greatness_lock }
+		if = { limit = { has_variable = kehillah_budget_reviewed } remove_variable = kehillah_budget_reviewed }
+	}
+}
+
+# Settle this quarter again, with the state before and after in the log.
+scripted_effect kehillah_budget_debug_settle_effect = {
+	debug_log = "KE_BUDGET before settling"
+	kehillah_budget_debug_log_effect = yes
+	primary_title = { if = { limit = { has_variable = kehillah_employment_settled } remove_variable = kehillah_employment_settled } }
+	every_courtier = { if = { limit = { has_variable = kehillah_employment_paid_recently } remove_variable = kehillah_employment_paid_recently } }
+	kehillah_employment_quarter_effect = yes
+	debug_log = "KE_BUDGET after settling"
+	kehillah_budget_debug_log_effect = yes
+}
+
+kehillah_budget_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_budget_debug_log_effect = yes }
+}
+kehillah_budget_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = p10 }
+		kehillah_budget_debug_settle_effect = yes
+	}
+}
+kehillah_budget_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = half }
+		kehillah_budget_debug_settle_effect = yes
+	}
+}
+kehillah_budget_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = p10 }
+		kehillah_spend_communal_funds_effect = { AMOUNT = kehillah_communal_funds_value }
+		kehillah_receive_communal_funds_effect = { AMOUNT = 1 }
+		kehillah_budget_debug_settle_effect = yes
+	}
+}
+kehillah_budget_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_debug_unlock_effect = yes
+		trigger_event = kehillah_budget.0001
+	}
+}
+kehillah_budget_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_ai_effect = yes
+		debug_log_scopes = yes
+		kehillah_budget_debug_log_effect = yes
+	}
+}
+kehillah_budget_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_budget_set_all_effect = { LEVEL = usual }
+		kehillah_budget_debug_unlock_effect = yes
+		primary_title = {
+			if = { limit = { has_variable = kehillah_budget_funded } remove_variable = kehillah_budget_funded }
+			if = { limit = { has_variable = kehillah_budget_affluence_paid } remove_variable = kehillah_budget_affluence_paid }
+			if = { limit = { has_variable = kehillah_budget_stability_paid } remove_variable = kehillah_budget_stability_paid }
+			if = { limit = { has_variable = kehillah_budget_greatness_paid } remove_variable = kehillah_budget_greatness_paid }
+		}
+		kehillah_budget_debug_log_effect = yes
+	}
+}

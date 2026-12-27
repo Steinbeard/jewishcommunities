@@ -4,6 +4,8 @@ Related:
   [visit bridge](../implementation/2026-11-15-adventurer-settlement-visit-bridge.md);
 - [Stand for the seat](2026-11-08-stand-for-the-seat.md).
 
+**Changed 2026-12-27** by [the offer of a home](../implementation/2026-12-27-visit-greetings-and-home-offer.md). A player no longer gets a home silently: when section 3's condition is met, the community's leader asks him, and he may decline for five years. Computer characters still join by themselves. "Make this community our home" is now in the leader's house, under "Ask whether there is a place for me here" (`kehillah_visit.0009`), not in `kehillah_visit.0001`.
+
 # The home community
 
 A Jewish trader or wanderer still belonged somewhere: a community that counted them among its own, received their

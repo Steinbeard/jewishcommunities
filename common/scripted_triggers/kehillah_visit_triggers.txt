@@ -79,3 +79,84 @@ kehillah_visit_stranger_trigger = {
 		is_knight = yes
 	}
 }
+
+# --- What the leader's house offers. Scope: the visitor. ---------------
+# Eldad may tell his story once at each community that receives it.
+kehillah_visit_eldad_can_tell_trigger = {
+	this = character:9001112
+	has_government = landless_adventurer_government
+	NOT = { has_variable = kehillah_eldad_story_finished }
+	scope:kehillah_visit_title = {
+		NOT = { has_variable = kehillah_eldad_received }
+		NOT = { has_variable = kehillah_eldad_rebuffed }
+	}
+}
+# He has something of his own to do here, which takes the place of asking for a household.
+kehillah_visit_own_business_trigger = {
+	OR = {
+		kehillah_visit_eldad_can_tell_trigger = yes
+		AND = { this = character:9001127 kehillah_petahiah_can_record_visit_trigger = yes }
+	}
+}
+kehillah_visit_can_weigh_seat_trigger = {
+	kehillah_cand_can_weigh_seat_trigger = {
+		CAND = root
+		SEAT = scope:kehillah_visit_title
+	}
+}
+kehillah_visit_can_make_home_trigger = {
+	kehillah_home_traveller_trigger = yes
+	NOT = { kehillah_home_is_home_trigger = { TITLE = scope:kehillah_visit_title } }
+	scope:kehillah_visit_title = { kehillah_home_title_valid_for_trigger = { MEMBER = root } }
+}
+
+# --- Rewards shared with the town around the quarter -------------------
+# The base game gives no cooldown to a visit, only to each thing done on it, 90 days. An
+# evening at the leader's table counts as an evening with the tavern's storyteller, prayer as an
+# hour in the church garden, and an argument about prices as the one with the supply merchant.
+# The quarter can still be walked through before that is over; it only pays nothing more.
+kehillah_visit_table_pays_trigger = { NOT = { has_variable = 1031_has_storied_recently } }
+kehillah_visit_prayer_pays_trigger = { NOT = { has_variable = 1045_contemplated_garden_recently } }
+# A good price below the usual one, for a man they know.
+kehillah_visit_cheap_for_him_trigger = {
+	NOT = { has_variable = 1010_has_convinced_recently }
+	OR = {
+		kehillah_visit_welcomed_here_trigger = yes
+		kehillah_home_is_home_trigger = { TITLE = scope:kehillah_visit_title }
+	}
+}
+
+# --- Who he is (kehillah_visit_know_visitor_effect) --------------------
+# Niddui or the full ban: people keep away from him.
+kehillah_visit_under_ban_trigger = {
+	OR = {
+		kehillah_cherem_in_full_trigger = yes
+		AND = {
+			has_trait = kehillah_cherem_trait
+			has_trait_xp = { trait = kehillah_cherem_trait value >= kehillah_cherem_niddui }
+		}
+	}
+}
+# Scope: the visitor, a claimant (kehillah_ms_claimant_trigger). This community has answered him.
+kehillah_visit_claim_answered_trigger = {
+	scope:kehillah_visit_title = {
+		has_variable = kms_in
+		has_variable = kms_answer
+		trigger_if = {
+			limit = { has_variable = kms_in has_variable = kms_answer }
+			var:kms_in = root.var:kehillah_ms_region
+			var:kms_answer = flag:$ANSWER$
+		}
+	}
+}
+# Scope: the visitor. A book of his, one written in play, stands in this community's library.
+kehillah_visit_wrote_a_book_here_trigger = {
+	any_in_global_list = {
+		variable = kehillah_books
+		var:kehillah_bk_author ?= root
+		save_temporary_scope_as = kehillah_bk
+		scope:kehillah_visit_title = {
+			is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_bk }
+		}
+	}
+}

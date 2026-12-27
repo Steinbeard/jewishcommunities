@@ -8,6 +8,21 @@
 #   .4  the synagogue there: a man short of ten   .5 a cracked scroll   .6 a poor traveller
 #   .7  the market there: cloth sold as silk      .8 a quarrel over weights
 #   .9  the market there, with wool brought for it
+#
+# 2026-12-27: the street of the nearest community, as each kind of visitor. The facts are set
+# by script and stay on the characters: use a save you can throw away. .40 takes most away.
+#   A claimant whose movement runs (.10-.14 need a region with no other movement):
+#   .10 this community supports him   .11 it refused him   .12 it waits   .13 it was warned off
+#   .14 it supports him, but he is under the full ban
+#   .15 under the full ban, no claimant
+#   .16 the leader is his friend   .17 his rival   .18 his teacher   .19 his pupil
+#   .20 the leader thinks highly of him   .21 the leader dislikes him
+#   .22 of the leader's rite and nothing else   .23 a Karaite   .24 of Minhag Yerushalmi
+#   .25 of the House of David   .26 an ordained rabbi   .27 the author of a book held there
+#   .28 learned   .29 famous
+#   .30 log what the greeting of the nearest community would be
+#   .35 the nearest community offers him a home   .36 the same, with a home elsewhere
+#   .40 clear the cooldowns, the marks of the visit and the home offer, and the facts above
 
 kehillah_visit_debug.1 = {
 	type = character_event
@@ -184,5 +199,488 @@ kehillah_visit_debug.9 = {
 			add_character_modifier = { modifier = kehillah_visit_goods_modifier years = 3 }
 			trigger_event = kehillah_visit.0008
 		}
+	}
+}
+
+# Scope: the visitor. Saves the nearest community he does not lead himself, and its leader. Its
+# greeting mark goes, so that the leader's opinion shows again.
+scripted_effect kehillah_visit_debug_nearest_effect = {
+	save_scope_as = kehillah_visit_debug_man
+	ordered_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			exists = holder.domicile.domicile_location.county
+			holder = {
+				NOT = { this = scope:kehillah_visit_debug_man }
+				is_jewish_character_trigger = yes
+			}
+		}
+		order_by = {
+			value = 0
+			subtract = "holder.domicile.domicile_location.squared_distance(scope:kehillah_visit_debug_man.location)"
+		}
+		save_scope_as = kehillah_visit_title
+	}
+	if = {
+		limit = { exists = scope:kehillah_visit_title }
+		scope:kehillah_visit_title.holder = { save_scope_as = kehillah_visit_leader }
+		if = {
+			limit = { has_variable_list = kehillah_visit_greeted_at }
+			clear_variable_list = kehillah_visit_greeted_at
+		}
+		if = {
+			limit = { has_variable_list = kehillah_visit_welcomed_at }
+			clear_variable_list = kehillah_visit_welcomed_at
+		}
+	}
+}
+# The facts of a movement that the greeting reads, and no more than those: nothing else of a
+# movement happens.
+scripted_effect kehillah_visit_debug_claimant_effect = {
+	scope:kehillah_visit_title.title_capital_county ?= {
+		kehillah_antic_save_county_region_effect = { AS = kehillah_visit_debug_region }
+	}
+	if = {
+		limit = {
+			exists = scope:kehillah_visit_debug_region
+			scope:kehillah_visit_debug_region = {
+				trigger_if = {
+					limit = { has_variable = kms_man }
+					var:kms_man = scope:kehillah_visit_debug_man
+				}
+			}
+		}
+		set_variable = { name = kehillah_ms_region value = scope:kehillah_visit_debug_region }
+		scope:kehillah_visit_debug_region = { set_variable = { name = kms_man value = scope:kehillah_visit_debug_man } }
+		scope:kehillah_visit_title = {
+			set_variable = { name = kms_in value = scope:kehillah_visit_debug_region }
+			set_variable = { name = kms_answer value = flag:$ANSWER$ }
+			kehillah_ms_forget_effect = { VAR = kms_warned }
+			kehillah_ms_forget_effect = { VAR = kms_withdrew }
+		}
+	}
+	else = { debug_log = "kehillah_visit_debug: no region here, or another movement runs in it" }
+}
+scripted_effect kehillah_visit_debug_forget_effect = {
+	if = {
+		limit = { has_variable_list = $LIST$ }
+		clear_variable_list = $LIST$
+	}
+}
+
+kehillah_visit_debug.10 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_debug_claimant_effect = { ANSWER = support }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.10: no community found" }
+	}
+}
+
+kehillah_visit_debug.11 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_debug_claimant_effect = { ANSWER = hold }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.11: no community found" }
+	}
+}
+
+kehillah_visit_debug.12 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_debug_claimant_effect = { ANSWER = wait }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.12: no community found" }
+	}
+}
+
+kehillah_visit_debug.13 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_debug_claimant_effect = { ANSWER = wait }
+			scope:kehillah_visit_title = { set_variable = { name = kms_warned value = yes } }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.13: no community found" }
+	}
+}
+
+kehillah_visit_debug.14 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_debug_claimant_effect = { ANSWER = support }
+			add_trait = kehillah_cherem_trait
+			kehillah_cherem_set_xp_effect = { XP = kehillah_cherem_full }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.14: no community found" }
+	}
+}
+
+kehillah_visit_debug.15 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			add_trait = kehillah_cherem_trait
+			kehillah_cherem_set_xp_effect = { XP = kehillah_cherem_full }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.15: no community found" }
+	}
+}
+
+kehillah_visit_debug.16 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			if = {
+				limit = { NOT = { has_relation_friend = scope:kehillah_visit_leader } }
+				set_relation_friend = scope:kehillah_visit_leader
+			}
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.16: no community found" }
+	}
+}
+
+kehillah_visit_debug.17 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			if = {
+				limit = { NOT = { has_relation_rival = scope:kehillah_visit_leader } }
+				set_relation_rival = scope:kehillah_visit_leader
+			}
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.17: no community found" }
+	}
+}
+
+kehillah_visit_debug.18 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			if = {
+				limit = { NOT = { has_relation_kehillah_rebbe = scope:kehillah_visit_leader } }
+				set_relation_kehillah_rebbe = scope:kehillah_visit_leader
+			}
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.18: no community found" }
+	}
+}
+
+kehillah_visit_debug.19 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			if = {
+				limit = { NOT = { has_relation_kehillah_talmid = scope:kehillah_visit_leader } }
+				set_relation_kehillah_talmid = scope:kehillah_visit_leader
+			}
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.19: no community found" }
+	}
+}
+
+kehillah_visit_debug.20 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			scope:kehillah_visit_leader = { add_opinion = { target = scope:kehillah_visit_debug_man modifier = respect_opinion opinion = 100 } }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.20: no community found" }
+	}
+}
+
+kehillah_visit_debug.21 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			scope:kehillah_visit_leader = { add_opinion = { target = scope:kehillah_visit_debug_man modifier = disappointed_opinion opinion = -150 } }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.21: no community found" }
+	}
+}
+
+kehillah_visit_debug.22 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = scope:kehillah_visit_leader.rite
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.22: no community found" }
+	}
+}
+
+kehillah_visit_debug.23 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = rite:karaism
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.23: no community found" }
+	}
+}
+
+kehillah_visit_debug.24 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = rite:minhag_yerushalmi
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.24: no community found" }
+	}
+}
+
+kehillah_visit_debug.25 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = scope:kehillah_visit_leader.rite
+			add_trait = ben_david
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.25: no community found" }
+	}
+}
+
+kehillah_visit_debug.26 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = scope:kehillah_visit_leader.rite
+			add_trait = kehillah_rabbi_trait
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.26: no community found" }
+	}
+}
+
+kehillah_visit_debug.27 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = scope:kehillah_visit_leader.rite
+			if = {
+				limit = { any_in_global_list = { variable = kehillah_books always = yes } }
+				random_in_global_list = {
+					variable = kehillah_books
+					save_scope_as = kehillah_visit_debug_book
+				}
+				scope:kehillah_visit_debug_book = { set_variable = { name = kehillah_bk_author value = scope:kehillah_visit_debug_man } }
+				scope:kehillah_visit_title = {
+					if = {
+						limit = { NOT = { is_target_in_variable_list = { name = kehillah_library_works target = scope:kehillah_visit_debug_book } } }
+						add_to_variable_list = { name = kehillah_library_works target = scope:kehillah_visit_debug_book }
+					}
+				}
+			}
+			else = { debug_log = "kehillah_visit_debug.27: no book has been written in this game yet" }
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.27: no community found" }
+	}
+}
+
+kehillah_visit_debug.28 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = scope:kehillah_visit_leader.rite
+			add_learning_skill = 16
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.28: no community found" }
+	}
+}
+
+kehillah_visit_debug.29 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			set_character_rite = scope:kehillah_visit_leader.rite
+			add_prestige_level = 4
+			trigger_event = kehillah_visit.0001
+		}
+		else = { debug_log = "kehillah_visit_debug.29: no community found" }
+	}
+}
+
+kehillah_visit_debug.30 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_know_visitor_effect = yes
+			debug_log = "kehillah_visit_debug.30: see kehillah_visit_greet and kehillah_visit_table_shut"
+			debug_log_scopes = yes
+		}
+		else = { debug_log = "kehillah_visit_debug.30: no community found" }
+	}
+}
+
+kehillah_visit_debug.35 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_home_offer_effect = { TITLE = scope:kehillah_visit_title }
+		}
+		else = { debug_log = "kehillah_visit_debug.35: no community found" }
+	}
+}
+
+kehillah_visit_debug.36 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			random_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { this = scope:kehillah_visit_title }
+					kehillah_home_title_valid_for_trigger = { MEMBER = scope:kehillah_visit_debug_man }
+				}
+				save_scope_as = kehillah_visit_debug_home
+			}
+			if = {
+				limit = { exists = scope:kehillah_visit_debug_home }
+				kehillah_home_join_effect = { TITLE = scope:kehillah_visit_debug_home }
+			}
+			kehillah_home_offer_effect = { TITLE = scope:kehillah_visit_title }
+		}
+		else = { debug_log = "kehillah_visit_debug.36: no community found" }
+	}
+}
+
+kehillah_visit_debug.40 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_visit_debug_nearest_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_visit_title }
+			kehillah_visit_debug_forget_effect = { LIST = kehillah_visit_greeted_at }
+			kehillah_visit_debug_forget_effect = { LIST = kehillah_visit_welcomed_at }
+			kehillah_visit_debug_forget_effect = { LIST = kehillah_visit_prayed_at }
+			kehillah_visit_debug_forget_effect = { LIST = kehillah_visit_market_at }
+			kehillah_visit_debug_forget_effect = { LIST = kehillah_visit_errand_at }
+			kehillah_visit_debug_forget_effect = { LIST = kehillah_home_declined_at }
+			remove_variable ?= kehillah_visit_market_recently
+			remove_variable ?= 1031_has_storied_recently
+			remove_variable ?= 1045_contemplated_garden_recently
+			remove_variable ?= 1010_has_convinced_recently
+			remove_variable ?= ep3_laamp_decision_1000_is_visiting
+			remove_variable ?= kehillah_home_offer_open
+			remove_variable ?= kehillah_visit_letters_to
+			remove_variable ?= kehillah_visit_goods_to
+			remove_character_modifier = kehillah_visit_letters_modifier
+			remove_character_modifier = kehillah_visit_goods_modifier
+			scope:kehillah_visit_title = {
+				remove_variable ?= kehillah_visit_recruit_cooldown
+				kehillah_ms_forget_effect = { VAR = kms_in }
+				kehillah_ms_forget_effect = { VAR = kms_answer }
+				kehillah_ms_forget_effect = { VAR = kms_warned }
+			}
+			if = {
+				limit = { kehillah_ms_claimant_trigger = yes }
+				var:kehillah_ms_region = { kehillah_ms_wipe_effect = yes }
+				remove_variable = kehillah_ms_region
+			}
+			if = { limit = { has_trait = kehillah_cherem_trait } remove_trait = kehillah_cherem_trait }
+			if = {
+				limit = { has_relation_friend = scope:kehillah_visit_leader }
+				remove_relation_friend = scope:kehillah_visit_leader
+			}
+			if = {
+				limit = { has_relation_rival = scope:kehillah_visit_leader }
+				remove_relation_rival = scope:kehillah_visit_leader
+			}
+			debug_log = "kehillah_visit_debug.40: cleared"
+		}
+		else = { debug_log = "kehillah_visit_debug.40: no community found" }
 	}
 }

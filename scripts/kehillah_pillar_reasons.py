@@ -36,6 +36,7 @@ INPUTS = {
         ('plunder', None, 'The Quarter was plundered'),
         ('events', 'Business is good', 'Business is poor'),
         ('savings', 'Families live on their savings', None),
+        ('relief', 'The chest helps those without work', 'The chest gives less to those without work'),
     ],
     'stability': [
         ('court', [(4, 'The court is respected'), (1, 'The court is heeded')], None),

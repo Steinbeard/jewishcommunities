@@ -1,6 +1,8 @@
 **Status:** BUILT 2026-12-27 at Daniel's request ("Please build an improved version that feels more like vanilla"). **Played the same night** ([test record](../testing/2026-12-27-remaining-features-live-test.md)): it works, and the four faults found are fixed.
 It replaces the one-page visit of the same morning, and the tavern-row bridge of [15 November](2026-11-15-adventurer-settlement-visit-bridge.md).
 
+**Changed later on 2026-12-27** by [Fewer choices, fair rewards, a greeting, and an offer of a home](2026-12-27-visit-greetings-and-home-offer.md). Out of date below: what each place offers, the prices and pay of wool and letters, and where Eldad speaks up (now in the leader's house).
+
 # The quarter as a place
 
 ## What was wrong

@@ -18,9 +18,12 @@ class EldadStoryTests(unittest.TestCase):
 
     def test_visit_and_outcomes_guard_distinct_communities_and_funds(self):
         visit = read("events/kehillah_visit_events.txt")
-        self.assertIn("this = character:9001112", visit)
-        self.assertIn("NOT = { has_variable = kehillah_eldad_received }", visit)
-        self.assertIn("NOT = { has_variable = kehillah_eldad_rebuffed }", visit)
+        # 2026-12-27: his story is told in the leader's house, and its conditions have a trigger.
+        self.assertIn("trigger = { kehillah_visit_eldad_can_tell_trigger = yes }", visit)
+        telling = read("common/scripted_triggers/kehillah_visit_triggers.txt").split("kehillah_visit_eldad_can_tell_trigger = {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("this = character:9001112", telling)
+        self.assertIn("NOT = { has_variable = kehillah_eldad_received }", telling)
+        self.assertIn("NOT = { has_variable = kehillah_eldad_rebuffed }", telling)
         events = read("events/kehillah_eldad_events.txt")
         self.assertIn("gold >= 10", events)
         self.assertIn("pay_short_term_gold = { target = root gold = 10 }", events)
@@ -45,11 +48,12 @@ class EldadStoryTests(unittest.TestCase):
         self.assertNotIn("trigger_event = kehillah_visit.0003", visit)
         def event(number):
             return visit.split(f"kehillah_visit.{number} = {{", 1)[1].split("\n}\n", 1)[0]
-        for option in ("kehillah_visit.0001.house", "kehillah_visit.0001.synagogue", "kehillah_visit.0001.market",
-                       "kehillah_eldad.visit", "kehillah_petahiah_record_visit"):
+        for option in ("kehillah_visit.0001.house", "kehillah_visit.0001.synagogue", "kehillah_visit.0001.market"):
             self.assertIn(f"name = {option}\n", main)
-        for option in ("kehillah_visit.0001.a", "kehillah_visit.0001.b", "kehillah_visit.0001.c", "kehillah_home_visit_join"):
+        for option in ("kehillah_visit.0001.a", "kehillah_visit.0001.b", "kehillah_eldad.visit", "kehillah_petahiah_record_visit"):
             self.assertIn(f"name = {option}\n", event("0006"))
+        for option in ("kehillah_visit.0001.c", "kehillah_home_visit_join"):
+            self.assertIn(f"name = {option}\n", event("0009"))
         recruit = event("0002")
         self.assertEqual(recruit.count("trigger_event = kehillah_visit.0005"), 3)
         self.assertEqual(recruit.count("trigger_event = kehillah_visit.0006"), 1)

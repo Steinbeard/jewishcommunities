@@ -99,7 +99,10 @@ class EmploymentContracts(unittest.TestCase):
         self.assertNotIn('practice_effect', refresh)
         q = body(text, 'kehillah_employment_quarter_effect')
         self.assertIn('days = 80', q)
-        self.assertIn('kehillah_employment_paid_recently', q)
+        # 2026-12-27: each budget pays its own posts (kehillah_budget_effects.txt).
+        self.assertEqual(q.count('kehillah_budget_pay_posts_effect = { PILLAR = '), 3)
+        self.assertIn('NOT = { has_variable = kehillah_employment_paid_recently }',
+                      body(read('common/scripted_effects/kehillah_budget_effects.txt'), 'kehillah_budget_pay_posts_effect'))
         self.assertIn('kehillah_employment_practice_effect', q)
         self.assertNotIn('add_gold = kehillah_employment_gold_value', q)
 
@@ -302,7 +305,8 @@ class EmploymentContracts(unittest.TestCase):
         self.assertIn('max = kehillah_employment_available_cash_value',effect)
         # 2026-12-01: ma'aser meets relief first; the treasury covers only the rest.
         self.assertIn('kehillah_employment_giving_value multiply = 3', effect)
-        self.assertIn('subtract = kehillah_employment_maaser_value', body(vals, 'kehillah_employment_giving_value'))
+        self.assertIn('subtract = kehillah_employment_maaser_value', body(vals, 'kehillah_employment_giving_need_value'))
+        self.assertIn('value = kehillah_employment_giving_need_value', body(vals, 'kehillah_employment_giving_value'))
 
     def test_building_revenue_requires_staff_and_preserves_institutional_cost(self):
         from kehillah_workplace_ui import BUILDING_JOB_INCOME
@@ -327,10 +331,13 @@ class EmploymentContracts(unittest.TestCase):
         for path in ['common/scripted_effects/kehillah_employment_effects.txt',
                      'scripts/templates/kehillah_employment_shared.txt']:
             effect = body(read(path), 'kehillah_employment_quarter_effect')
-            for amount in ['ke_em_upkeep', 'ke_em_person_pay', 'ke_em_given']:
-                self.assertIn(f'kehillah_spend_communal_funds_effect = {{ AMOUNT = var:{amount} }}', effect)
-                self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect)
-            self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', effect)
+            budgets = read('common/scripted_effects/kehillah_budget_effects.txt')
+            for amount, script in [('ke_em_upkeep', effect),
+                                   ('ke_em_person_pay', body(budgets, 'kehillah_budget_pay_posts_effect')),
+                                   ('ke_em_given', body(budgets, 'kehillah_budget_pay_poor_effect'))]:
+                self.assertIn(f'kehillah_spend_communal_funds_effect = {{ AMOUNT = var:{amount} }}', script)
+                self.assertNotIn(f'add_gold = {{ value = var:{amount} multiply = -1 }}', effect + script)
+            self.assertIn('add_gold = scope:ke_employer.var:ke_em_person_pay', body(budgets, 'kehillah_budget_pay_posts_effect'))
 
     def test_communal_taxes_are_named_per_workplace_and_net_of_native_gold(self):
         # 2026-12-08: one or two named lines per workplace, not power-of-two pieces.

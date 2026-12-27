@@ -1,26 +1,18 @@
 ﻿namespace = kehillah_budget
 
 # =====================================================================
-# The community chest: the Kehillah's own treasury-budget prompt.
+# The community chest: the Gabbai brings the accounts.
+# Design: docs/implementation/2026-12-27-pillar-budgets.md.
 #
-# Added 2026-12-10. Vanilla's tgp_china_ministry.0100 (the imperial
-# treasury budget, fired yearly for every independent ruler with a
-# treasury) reached Kehillah leaders because the government has
-# treasury = yes. It now excludes government_is_kehillah (override in
-# events/dlc/tgp/tgp_china_ministry_events.txt) and this event takes its
-# place: same reasons to fire, same vanilla budget laws and enact
-# effects, framed as the Gabbai bringing the communal accounts.
+# 2026-12-27 (Daniel: "Could we have the budget around the three pillars"):
+# the choice is now which pillar's people are paid more. The event of 2026-12-10 set
+# vanilla's salary and military budget laws, which pay only vassals and
+# ministers; a community has neither, so they paid nobody.
 #
-# Salary funds the officers and councillors; military funds the watch
-# (men-at-arms). There is no ministry category outside Celestial
-# governments, so the three meritocratic budgets are the whole choice.
-#
-# The vanilla AI fallback in yearly_on_actions (enact_treasury_budgets)
-# still covers AI communities, and this event's ai_chance mirrors
-# vanilla's: the AI lets the Gabbai decide.
-#
-# kehillah_budget.0001 - the Gabbai brings the accounts
-# kehillah_budget.0002 - choose how to spend the community chest
+# It comes in the first year, every three years after that, and the year
+# after the chest fell short while a budget paid above the usual. In between, the budgets
+# are changed in the Community Economy panel. AI communities never see it
+# (kehillah_budget_ai_effect).
 # =====================================================================
 
 kehillah_budget.0001 = {
@@ -33,19 +25,17 @@ kehillah_budget.0001 = {
 		}
 		first_valid = {
 			triggered_desc = {
-				trigger = { monthly_character_treasury_balance < -50 }
+				trigger = {
+					kehillah_budget_short_trigger = yes
+				}
 				desc = {
 					first_valid = {
-						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.deficit }
-						desc = kehillah_budget.0001.deficit_alone
+						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.short }
+						desc = kehillah_budget.0001.short_alone
 					}
 				}
 			}
-			# 2026-12-19 (15-year test): "the taxes have come in better than we
-			# planned for" was said in 1067, 1071 and 1075 while the chest fell
-			# from 195 to 86. That line was chosen by the budget's capacity,
-			# which is not what is in the chest. The text now follows the chest
-			# against what it held at the last review
+			# The text follows the chest against what it held at the last review
 			# (kehillah_budget_last_chest on the title, written in `after`).
 			triggered_desc = {
 				trigger = {
@@ -85,20 +75,50 @@ kehillah_budget.0001 = {
 			}
 			triggered_desc = {
 				trigger = {
-					character_treasury_new_budget_capacity >= { value = character_treasury_budget_capacity multiply = 1.3 }
+					primary_title ?= { has_variable = kehillah_budget_last_chest }
 				}
 				desc = {
 					first_valid = {
-						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.grown }
-						desc = kehillah_budget.0001.grown_alone
+						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.due }
+						desc = kehillah_budget.0001.due_alone
 					}
 				}
 			}
 			desc = {
 				first_valid = {
-					triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.due }
-					desc = kehillah_budget.0001.due_alone
+						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.first }
+						desc = kehillah_budget.0001.first_alone
+					}
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:kb_advice = 1
 				}
+				desc = {
+					first_valid = {
+						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.advice_affluence }
+						desc = kehillah_budget.0001.advice_affluence_alone
+					}
+				}
+			}
+			triggered_desc = {
+				trigger = {
+					scope:kb_advice = 2
+				}
+				desc = {
+					first_valid = {
+						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.advice_stability }
+						desc = kehillah_budget.0001.advice_stability_alone
+					}
+				}
+			}
+			desc = {
+				first_valid = {
+						triggered_desc = { trigger = { exists = scope:steward } desc = kehillah_budget.0001.advice_greatness }
+						desc = kehillah_budget.0001.advice_greatness_alone
+					}
 			}
 		}
 	}
@@ -114,146 +134,76 @@ kehillah_budget.0001 = {
 	}
 
 	trigger = {
-		government_has_flag = government_is_kehillah
-		this = top_liege
-		has_treasury = yes
-		OR = {
-			is_ai = yes
-			is_travelling = no
-		}
-		OR = {
-			AND = {
-				is_ai = yes
-				treasury_months_since_budget_enact_date >= 60
-			}
-			treasury_months_since_budget_enact_date >= 96
-			character_treasury_new_budget_capacity >= { value = character_treasury_budget_capacity multiply = 1.3 }
-			monthly_character_treasury_balance < -50
-		}
-	}
-
-	immediate = {
-		save_scope_as = treasury_ruler
-		# The council Gabbai holds vanilla's steward seat for a Kehillah.
-		if = {
-			limit = { exists = cp:councillor_steward }
-			cp:councillor_steward = { save_scope_as = steward }
-		}
-		if = {
-			limit = { exists = scope:steward }
-			random_list = {
-				10 = {
-					trigger = { prefers_salary_favored_budget_trigger = { CHARACTER = scope:steward } }
-					save_scope_as = gabbai_prefers_salary
-				}
-				10 = {
-					trigger = { prefers_military_favored_budget_trigger = { CHARACTER = scope:steward } }
-					save_scope_as = gabbai_prefers_watch
-				}
-			}
-		}
-	}
-
-	option = { # Set it myself
-		name = kehillah_budget.0001.a
-		trigger_event = kehillah_budget.0002
-		ai_chance = { base = 0 }
-	}
-
-	option = { # Keep the allocations
-		name = kehillah_budget.0001.b
-		# Hidden: the vanilla effect's tooltip says a new budget is enacted.
-		hidden_effect = { enact_treasury_budgets_no_costs_no_opinion_effects = yes }
-		ai_chance = { base = 0 }
-	}
-
-	option = { # Leave it to the Gabbai
-		trigger = { exists = scope:steward }
-		name = kehillah_budget.0001.c
-		if = {
-			limit = { exists = scope:gabbai_prefers_salary }
-			kehillah_budget_enact_effect = { KIND = salary SALARY = 55 MILITARY = 35 }
-		}
-		else_if = {
-			limit = { exists = scope:gabbai_prefers_watch }
-			kehillah_budget_enact_effect = { KIND = military SALARY = 35 MILITARY = 55 }
-		}
-		else = {
-			kehillah_budget_enact_effect = { KIND = balanced SALARY = 45 MILITARY = 45 }
-		}
-		ai_chance = { base = 100 }
-	}
-
-	# What the chest held at this review, for the next one's text.
-	after = {
-		primary_title ?= {
-			set_variable = { name = kehillah_budget_last_chest value = root.kehillah_communal_funds_value }
-		}
-	}
-}
-
-kehillah_budget.0002 = {
-	type = character_event
-	title = kehillah_budget.0001.t
-	desc = kehillah_budget.0002.desc
-	theme = stewardship
-	left_portrait = {
-		character = root
-		animation = steward
-	}
-	right_portrait = {
-		character = scope:steward
-		animation = holding_scrolls
-	}
-
-	option = { # Officers' wages
-		name = kehillah_budget.0002.a
-		flavor = kehillah_budget.0002.a.flavor
-		kehillah_budget_enact_effect = { KIND = salary SALARY = 55 MILITARY = 35 }
-	}
-
-	option = { # The watch
-		name = kehillah_budget.0002.b
-		flavor = kehillah_budget.0002.b.flavor
-		kehillah_budget_enact_effect = { KIND = military SALARY = 35 MILITARY = 55 }
-	}
-
-	option = { # Balanced
-		name = kehillah_budget.0002.c
-		flavor = kehillah_budget.0002.c.flavor
-		kehillah_budget_enact_effect = { KIND = balanced SALARY = 45 MILITARY = 45 }
-	}
-}
-
-# kehillah_budget.0003 -- hidden: a new leader takes up the community's
-# budget (2026-12-18). Root: the new holder of a Kehillah title, three
-# days after he gained it. Does nothing if he already has a budget.
-kehillah_budget.0003 = {
-	type = character_event
-	hidden = yes
-
-	trigger = {
+		is_ai = no
 		government_has_flag = government_is_kehillah
 		has_treasury = yes
 		exists = primary_title
-		NOR = {
-			has_realm_law = budget_allocation_salary_35
-			has_realm_law = budget_allocation_salary_45
-			has_realm_law = budget_allocation_salary_55
+		is_travelling = no
+		kehillah_employment_enabled_trigger = yes
+		# One changed in the panel this year is not opened again.
+		NOT = { kehillah_budget_any_locked_trigger = yes }
+		OR = {
+			primary_title = { NOT = { has_variable = kehillah_budget_reviewed } }
+			AND = {
+				kehillah_budget_short_trigger = yes
+				kehillah_budget_any_raised_trigger = yes
+			}
 		}
 	}
 
-	immediate = {
-		if = {
-			limit = { primary_title.var:kehillah_budget_kind ?= flag:salary }
-			kehillah_budget_enact_effect = { KIND = salary SALARY = 55 MILITARY = 35 }
+	immediate = { kehillah_budget_save_advice_effect = yes }
+
+	option = { # Affluence first
+		name = kehillah_budget.0001.a
+		# With many to pay, a tenth of the income can be less than the usual pay.
+		trigger = { kehillah_budget_affluence_at_p10_value > 1 }
+		custom_tooltip = kehillah_budget.0001.a.tt
+		hidden_effect = { kehillah_budget_favour_effect = { PILLAR = affluence OTHER = stability THIRD = greatness } }
+	}
+
+	option = { # Stability first
+		name = kehillah_budget.0001.b
+		# With many to pay, a tenth of the income can be less than the usual pay.
+		trigger = { kehillah_budget_stability_at_p10_value > 1 }
+		custom_tooltip = kehillah_budget.0001.b.tt
+		hidden_effect = { kehillah_budget_favour_effect = { PILLAR = stability OTHER = affluence THIRD = greatness } }
+	}
+
+	option = { # Greatness first
+		name = kehillah_budget.0001.c
+		# With many to pay, a tenth of the income can be less than the usual pay.
+		trigger = { kehillah_budget_greatness_at_p10_value > 1 }
+		custom_tooltip = kehillah_budget.0001.c.tt
+		hidden_effect = { kehillah_budget_favour_effect = { PILLAR = greatness OTHER = affluence THIRD = stability } }
+	}
+
+	option = { # Back to the usual pay
+		name = kehillah_budget.0001.d
+		trigger = {
+			NOT = { kehillah_budget_all_usual_trigger = yes }
+			NOT = { kehillah_budget_short_trigger = yes }
 		}
-		else_if = {
-			limit = { primary_title.var:kehillah_budget_kind ?= flag:military }
-			kehillah_budget_enact_effect = { KIND = military SALARY = 35 MILITARY = 55 }
-		}
-		else = {
-			kehillah_budget_enact_effect = { KIND = balanced SALARY = 45 MILITARY = 45 }
+		custom_tooltip = kehillah_budget.0001.d.tt
+		hidden_effect = { kehillah_budget_reset_all_effect = yes }
+	}
+
+	option = { # Half pay for all three
+		name = kehillah_budget.0001.e
+		trigger = { kehillah_budget_short_trigger = yes }
+		custom_tooltip = kehillah_budget.0001.e.tt
+		hidden_effect = { kehillah_budget_set_all_effect = { LEVEL = half } }
+	}
+
+	option = { # Change nothing
+		name = kehillah_budget.0001.f
+		custom_tooltip = kehillah_budget.0001.f.tt
+	}
+
+	after = {
+		primary_title ?= {
+			# What the chest held at this review, for the next one's text.
+			set_variable = { name = kehillah_budget_last_chest value = root.kehillah_communal_funds_value }
+			set_variable = { name = kehillah_budget_reviewed value = yes years = 3 }
 		}
 	}
 }
