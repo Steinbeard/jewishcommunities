@@ -35,6 +35,40 @@ on_title_gain = {
 	on_actions = {
 		kehillah_priestly_office_on_title_gain
 		kehillah_kohen_gadol_on_county_lost
+		kehillah_kohen_gadol_on_jerusalem_gained
+	}
+}
+
+# The Temple may be lost to a faith, or regained.
+kehillah_kohen_gadol_on_jerusalem_gained = {
+	trigger = { scope:title = title:c_jerusalem }
+	effect = { trigger_event = { id = kehillah_kohen_gadol.0003 days = 1 } }
+}
+on_faith_conversion = {
+	on_actions = { kehillah_kohen_gadol_on_faith_conversion }
+}
+kehillah_kohen_gadol_on_faith_conversion = {
+	trigger = { title:c_jerusalem.holder ?= this }
+	effect = { trigger_event = { id = kehillah_kohen_gadol.0003 days = 1 } }
+}
+
+# A High Priest without a Temple dies. His title is destroyed with him; the rest of
+# the office ends the next day.
+on_death = {
+	on_actions = { kehillah_kohen_gadol_on_death }
+}
+kehillah_kohen_gadol_on_death = {
+	trigger = {
+		any_held_title = {
+			has_variable = kehillah_kohen_gadol_faith
+			var:kehillah_kohen_gadol_faith = { has_variable = kehillah_kohen_gadol_no_temple }
+		}
+		title:c_jerusalem.holder ?= { NOT = { this = root } }
+	}
+	effect = {
+		title:c_jerusalem.holder = {
+			trigger_event = { id = kehillah_kohen_gadol.0003 days = 1 }
+		}
 	}
 }
 

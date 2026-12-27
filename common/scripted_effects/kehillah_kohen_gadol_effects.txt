@@ -7,6 +7,9 @@
 #   faith var kehillah_kohen_gadol_title    that faith's landless High Priesthood
 #   title var kehillah_kohen_gadol_title    marks the title
 #   title var kehillah_kohen_gadol_faith    the faith it serves
+#   faith var kehillah_kohen_gadol_no_temple   the office is paused: the Temple is lost
+#   title var kehillah_kohen_gadol_seated_by   who named the first High Priest
+#   title var kehillah_kohen_gadol_on_dome     restored on the Dome, in an older save
 #   Who heads a faith: kehillah_faith_headship_effects.txt.
 #   The Samaritans' High Priest is none of these: he holds d_samaritan
 #   (kehillah_samaritan_priesthood_effects.txt).
@@ -31,6 +34,7 @@ kehillah_kohen_gadol_migrate_effect = {
 		}
 		global_var:kehillah_kohen_gadol_title = {
 			set_variable = { name = kehillah_kohen_gadol_faith value = global_var:kehillah_kohen_gadol_faith }
+			set_variable = kehillah_kohen_gadol_on_dome
 		}
 		global_var:kehillah_kohen_gadol_faith = {
 			set_variable = { name = kehillah_kohen_gadol_title value = global_var:kehillah_kohen_gadol_title }
@@ -148,6 +152,7 @@ kehillah_kohen_gadol_restore_effect = {
 			save_scope_as = kehillah_kg_title
 			set_variable = kehillah_kohen_gadol_title
 			set_variable = { name = kehillah_kohen_gadol_faith value = scope:kehillah_kg_faith }
+			set_variable = { name = kehillah_kohen_gadol_seated_by value = scope:kehillah_kg_restorer }
 			set_variable = kehillah_priestly_succession_title
 			set_capital_county = title:c_jerusalem
 			set_landless_title = yes
@@ -168,6 +173,10 @@ kehillah_kohen_gadol_restore_effect = {
 		limit = { exists = scope:kehillah_kg_title }
 		scope:kehillah_kg_faith = {
 			set_variable = { name = kehillah_kohen_gadol_title value = scope:kehillah_kg_title }
+			if = {
+				limit = { has_variable = kehillah_kohen_gadol_no_temple }
+				remove_variable = kehillah_kohen_gadol_no_temple
+			}
 		}
 
 		# The restorer's rite now holds that the Kohen interprets the law.
@@ -341,11 +350,13 @@ kehillah_kohen_gadol_pass_on_effect = {
 
 # No scope. The High Priest of each faith is looked at tomorrow, so that one who
 # died yesterday has time to be followed by a Kohen. An office without a holder
-# ends now. Yearly, and when a rite changes.
+# ends now. Yearly, when a rite changes, and when Jerusalem changes hands
+# (kehillah_kohen_gadol.0003).
 kehillah_kohen_gadol_recheck_effect = {
 	kehillah_kohen_gadol_migrate_effect = yes
 	religion:judaism_religion = {
 		every_faith = {
+			kehillah_kohen_gadol_temple_check_effect = yes
 			if = {
 				limit = { kehillah_kohen_gadol_sits_trigger = yes }
 				var:kehillah_kohen_gadol_title.holder = {
@@ -369,6 +380,90 @@ kehillah_kohen_gadol_disrobe_effect = {
 	if = {
 		limit = { has_character_flag = kehillah_kohen_gadol_portrait }
 		remove_character_flag = kehillah_kohen_gadol_portrait
+	}
+}
+
+# ---------------------------------------------------------------------
+# The Temple is lost, and regained (Daniel, 2026-12-27). Scope: a faith.
+# The service needs no switch: kehillah_temple_service_available_trigger asks who
+# holds Jerusalem. The High Priest keeps his office for life, and the headship if he
+# had it. While the Temple is lost the title is destroyed at his death, so nobody
+# follows him, and the law of succession stays as it is; .0002 and .0003 then end the
+# office as they do when no Kohen is left.
+# ---------------------------------------------------------------------
+kehillah_kohen_gadol_temple_check_effect = {
+	if = {
+		limit = {
+			kehillah_kohen_gadol_sits_trigger = yes
+			has_variable = kehillah_kohen_gadol_title
+			NOT = { has_variable = kehillah_kohen_gadol_no_temple }
+			kehillah_kohen_gadol_has_temple_trigger = no
+		}
+		set_variable = { name = kehillah_kohen_gadol_no_temple value = yes }
+		var:kehillah_kohen_gadol_title = {
+			set_destroy_on_succession = yes
+			set_title_name = kehillah_kohen_gadol_no_temple_name
+			holder = { add_character_modifier = kehillah_kohen_gadol_no_temple_modifier }
+			kehillah_kohen_gadol_tell_effect = { WHAT = no_temple TYPE = msg_kehillah_news_faith_bad }
+		}
+		debug_log = "KEHILLAH_KOHEN_GADOL: the Temple is lost, the office is paused"
+	}
+	else_if = {
+		limit = {
+			kehillah_kohen_gadol_sits_trigger = yes
+			has_variable = kehillah_kohen_gadol_title
+			has_variable = kehillah_kohen_gadol_no_temple
+			kehillah_kohen_gadol_has_temple_trigger = yes
+		}
+		remove_variable = kehillah_kohen_gadol_no_temple
+		var:kehillah_kohen_gadol_title = {
+			set_destroy_on_succession = no
+			set_title_name = kehillah_kohen_gadol_title_name
+			holder = { kehillah_kohen_gadol_temple_again_effect = yes }
+			kehillah_kohen_gadol_tell_effect = { WHAT = temple_again TYPE = msg_kehillah_news_faith }
+		}
+		debug_log = "KEHILLAH_KOHEN_GADOL: the Temple is regained"
+	}
+}
+# Scope: the High Priest.
+kehillah_kohen_gadol_temple_again_effect = {
+	if = {
+		limit = { has_character_modifier = kehillah_kohen_gadol_no_temple_modifier }
+		remove_character_modifier = kehillah_kohen_gadol_no_temple_modifier
+	}
+}
+# Scope: the office. A message to the High Priest and to whoever named him, if they are
+# players.
+kehillah_kohen_gadol_tell_effect = {
+	holder = { save_scope_as = kehillah_kg_told_priest }
+	holder = {
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = $TYPE$
+				title = kehillah_news_kohen_gadol_$WHAT$_t
+				desc = kehillah_news_kohen_gadol_$WHAT$_d_own
+				left_icon = scope:kehillah_kg_told_priest
+			}
+		}
+	}
+	if = {
+		limit = {
+			has_variable = kehillah_kohen_gadol_seated_by
+			var:kehillah_kohen_gadol_seated_by ?= {
+				is_alive = yes
+				is_ai = no
+				NOT = { this = scope:kehillah_kg_told_priest }
+			}
+		}
+		var:kehillah_kohen_gadol_seated_by = {
+			send_interface_message = {
+				type = $TYPE$
+				title = kehillah_news_kohen_gadol_$WHAT$_t
+				desc = kehillah_news_kohen_gadol_$WHAT$_d
+				left_icon = scope:kehillah_kg_told_priest
+			}
+		}
 	}
 }
 
@@ -439,6 +534,8 @@ kehillah_kohen_gadol_settle_holder_effect = {
 		if = {
 			limit = {
 				is_ai = yes
+				# Nobody follows him while the Temple is lost.
+				scope:kehillah_kg_office_faith = { NOT = { has_variable = kehillah_kohen_gadol_no_temple } }
 				NOT = {
 					any_held_title = {
 						OR = {
@@ -494,10 +591,17 @@ kehillah_kohen_gadol_lapse_effect = {
 	if = {
 		limit = { has_variable = kehillah_kohen_gadol_title }
 		var:kehillah_kohen_gadol_title ?= {
-			holder ?= { kehillah_kohen_gadol_disrobe_effect = yes }
+			holder ?= {
+				kehillah_kohen_gadol_disrobe_effect = yes
+				kehillah_kohen_gadol_temple_again_effect = yes
+			}
 			holder ?= { destroy_title = prev }
 		}
 		remove_variable = kehillah_kohen_gadol_title
+		if = {
+			limit = { has_variable = kehillah_kohen_gadol_no_temple }
+			remove_variable = kehillah_kohen_gadol_no_temple
+		}
 		every_player = {
 			limit = { faith = scope:kehillah_kg_lapsed_faith }
 			send_interface_message = {

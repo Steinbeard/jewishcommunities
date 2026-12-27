@@ -17,14 +17,26 @@ kehillah_kohen_gadol.0002 = {
 		kehillah_kohen_gadol_save_office_effect = yes
 		if = {
 			limit = { exists = scope:kehillah_kg_office }
-			kehillah_kohen_gadol_pass_on_effect = yes
-			scope:kehillah_kg_office = { kehillah_kohen_gadol_law_effect = yes }
+			if = {
+				# The last High Priest died, and the Temple is not in the faith's hands:
+				# nobody follows him.
+				limit = {
+					scope:previous_holder ?= { is_alive = no }
+					scope:kehillah_kg_office_faith = { kehillah_kohen_gadol_has_temple_trigger = no }
+				}
+				scope:kehillah_kg_office_faith = { kehillah_kohen_gadol_lapse_effect = yes }
+			}
+			else = {
+				kehillah_kohen_gadol_pass_on_effect = yes
+				scope:kehillah_kg_office = { kehillah_kohen_gadol_law_effect = yes }
+			}
 			scope:kehillah_kg_office_faith = {
 				kehillah_kohen_gadol_lapse_check_effect = yes
 				# The faith has no head: it never had one, or its Sanhedrin lapsed.
 				if = {
 					limit = {
 						NOT = { exists = religious_head }
+						kehillah_kohen_gadol_has_temple_trigger = yes
 						kehillah_kohen_gadol_can_be_head_trigger = yes
 					}
 					kehillah_kohen_gadol_lead_effect = yes
@@ -33,4 +45,13 @@ kehillah_kohen_gadol.0002 = {
 		}
 		kehillah_kohen_gadol_settle_holder_effect = yes
 	}
+}
+
+# Jerusalem changed hands, its holder changed his faith, the Temple was finished, or a
+# High Priest without a Temple died. Root: the holder of Jerusalem.
+kehillah_kohen_gadol.0003 = {
+	type = character_event
+	hidden = yes
+
+	immediate = { kehillah_kohen_gadol_recheck_effect = yes }
 }
