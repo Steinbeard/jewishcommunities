@@ -3,8 +3,8 @@
 # common/scripted_effects/kehillah_messiah_effects.txt and _movement_effects.txt.
 #
 #   .0001  hidden, root = a community's leader: a decree is enforced on it.
-#   .0002  I say that I am he (the decision); .0003 hidden: so it begins.
-#   .0004  the herald names a man; .0005 hidden: so it begins.
+#   .0002  who is he: I, or one of two others, or not now (the decision Proclaim the
+#          Messiah); .0003 hidden: I begin; .0005 hidden: the man I named begins.
 #   .0006  hidden: a rising proclaimed messianic begins one.
 #   .0010  the call, to a player who leads a community; .0011 what I give him;
 #          .0012 hidden: the computer's answer; .0013, .0014 hidden: mine is kept.
@@ -36,28 +36,87 @@ kehillah_messiah.0001 = {
 	immediate = { kehillah_antic_shock_effect = { CAUSE = decree AMOUNT = kehillah_antic_decree } }
 }
 
+# Who is he? I, or one of two real men of my region who meet the bar to arise, those whom
+# most would believe.
 kehillah_messiah.0002 = {
 	type = character_event
 	title = kehillah_messiah.0002.t
-	desc = kehillah_messiah.0002.desc
+	desc = {
+		desc = kehillah_messiah.0002.desc
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kms_a } desc = kehillah_messiah.0002.men }
+			desc = kehillah_messiah.0002.nobody
+		}
+		triggered_desc = { trigger = { kehillah_ms_could_say_it_trigger = yes } desc = kehillah_messiah.0002.or_i }
+	}
 	theme = faith
 	override_background = { reference = kehillah_gathering_background }
 	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:kms_a } character = scope:kms_a animation = personality_bold }
+	lower_right_portrait = { trigger = { exists = scope:kms_b } character = scope:kms_b }
 	trigger = {
 		is_imprisoned = no
 		kehillah_ms_jerusalem_is_lost_trigger = yes
 		kehillah_antic_mine_trigger = { TEST = kehillah_ms_region_free_trigger }
 	}
+	immediate = {
+		kehillah_antic_ready_effect = yes
+		clear_saved_scope = kms_a
+		clear_saved_scope = kms_b
+		clear_saved_scope = kms_region
+		kehillah_antic_save_region_effect = { AS = kms_region }
+		scope:kms_region ?= {
+			kehillah_ms_gather_men_effect = yes
+			if = {
+				limit = { is_target_in_variable_list = { name = kms_might target = root } }
+				remove_list_variable = { name = kms_might target = root }
+			}
+			kehillah_ms_next_man_effect = { AS = kms_a }
+			kehillah_ms_next_man_effect = { AS = kms_b }
+			clear_variable_list = kms_might
+		}
+	}
 
 	option = {
-		name = kehillah_messiah.0002.a
-		custom_tooltip = kehillah_messiah.0002.a.tt
+		name = kehillah_messiah.0002.me
+		trigger = {
+			kehillah_ms_could_say_it_trigger = yes
+			piety_level >= kehillah_ms_proclaim_piety_level
+			piety >= kehillah_ms_proclaim_cost_value
+		}
+		show_as_unavailable = { kehillah_ms_could_say_it_trigger = yes }
+		add_piety = {
+			value = kehillah_ms_proclaim_cost_value
+			multiply = -1
+		}
+		custom_tooltip = kehillah_messiah.0002.me.tt
+		kehillah_ms_weigh_effect = yes
 		hidden_effect = { trigger_event = kehillah_messiah.0003 }
 	}
 	option = {
+		name = kehillah_messiah.0002.a
+		trigger = { exists = scope:kms_a }
+		custom_tooltip = kehillah_messiah.0002.a.tt
+		scope:kms_a = {
+			save_scope_as = kms_chosen
+			kehillah_ms_weigh_effect = yes
+		}
+		hidden_effect = { trigger_event = kehillah_messiah.0005 }
+	}
+	option = {
 		name = kehillah_messiah.0002.b
+		trigger = { exists = scope:kms_b }
+		custom_tooltip = kehillah_messiah.0002.b.tt
+		scope:kms_b = {
+			save_scope_as = kms_chosen
+			kehillah_ms_weigh_effect = yes
+		}
+		hidden_effect = { trigger_event = kehillah_messiah.0005 }
+	}
+	option = {
+		name = kehillah_messiah.0002.not_now
 		add_piety = {
-			value = kehillah_ms_proclaim_cost_value
+			value = kehillah_ms_herald_cost_value
 			multiply = 0.5
 		}
 	}
@@ -76,65 +135,6 @@ kehillah_messiah.0003 = {
 	}
 }
 
-# The herald: which man is he? Up to three, the likeliest first.
-kehillah_messiah.0004 = {
-	type = character_event
-	title = kehillah_messiah.0004.t
-	desc = kehillah_messiah.0004.desc
-	theme = faith
-	override_background = { reference = kehillah_gathering_background }
-	left_portrait = { character = root animation = prayer }
-	right_portrait = { trigger = { exists = scope:kms_a } character = scope:kms_a animation = personality_bold }
-	lower_left_portrait = { trigger = { exists = scope:kms_b } character = scope:kms_b }
-	lower_right_portrait = { trigger = { exists = scope:kms_c } character = scope:kms_c }
-	trigger = {
-		kehillah_ms_jerusalem_is_lost_trigger = yes
-		kehillah_antic_mine_trigger = { TEST = kehillah_ms_region_free_trigger }
-	}
-	immediate = {
-		kehillah_antic_ready_effect = yes
-		kehillah_antic_save_region_effect = { AS = kms_region }
-		scope:kms_region ?= {
-			kehillah_ms_gather_men_effect = yes
-			if = {
-				limit = { is_target_in_variable_list = { name = kms_might target = root } }
-				remove_list_variable = { name = kms_might target = root }
-			}
-			kehillah_ms_next_man_effect = { AS = kms_a }
-			kehillah_ms_next_man_effect = { AS = kms_b }
-			kehillah_ms_next_man_effect = { AS = kms_c }
-			clear_variable_list = kms_might
-		}
-	}
-	option = {
-		name = kehillah_messiah.0004.a
-		trigger = { exists = scope:kms_a }
-		custom_tooltip = kehillah_messiah.0004.a.tt
-		scope:kms_a = { save_scope_as = kms_chosen }
-		hidden_effect = { trigger_event = kehillah_messiah.0005 }
-	}
-	option = {
-		name = kehillah_messiah.0004.b
-		trigger = { exists = scope:kms_b }
-		custom_tooltip = kehillah_messiah.0004.b.tt
-		scope:kms_b = { save_scope_as = kms_chosen }
-		hidden_effect = { trigger_event = kehillah_messiah.0005 }
-	}
-	option = {
-		name = kehillah_messiah.0004.c
-		trigger = { exists = scope:kms_c }
-		custom_tooltip = kehillah_messiah.0004.c.tt
-		scope:kms_c = { save_scope_as = kms_chosen }
-		hidden_effect = { trigger_event = kehillah_messiah.0005 }
-	}
-	option = {
-		name = kehillah_messiah.0004.d
-		add_piety = {
-			value = kehillah_ms_herald_cost_value
-			multiply = 0.5
-		}
-	}
-}
 kehillah_messiah.0005 = {
 	type = character_event
 	hidden = yes
