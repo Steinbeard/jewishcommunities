@@ -307,125 +307,11 @@ kehillah_quarter_debug.9 = {
 # record and the tier that stands. Tier 0 = nothing. A track with neither
 # is not listed.
 # ---------------------------------------------------------------------
-scripted_effect kqd_compare_effect = {
-	save_scope_value_as = { name = kqd_record value = 0 }
-	if = {
-		limit = { scope:kqd_title = { has_variable = kq_$T$ } }
-		save_scope_value_as = { name = kqd_record value = scope:kqd_title.var:kq_$T$ }
-	}
-	if = {
-		limit = { OR = { scope:kqd_record > scope:kqd_real scope:kqd_record < scope:kqd_real } }
-		debug_log = "QUARTER RECORD DIFFERS: $T$"
-		kqd_tiers_effect = yes
-	}
-	else_if = {
-		limit = {
-			scope:kqd_real > 0
-			NOT = { exists = scope:kqd_faults_only }
-		}
-		debug_log = "QUARTER RECORD same: $T$"
-		kqd_tiers_effect = yes
-	}
-}
-scripted_effect kqd_tiers_effect = {
-	if = { limit = { scope:kqd_record = 0 } debug_log = "QUARTER RECORD    record: tier 0" }
-	else_if = { limit = { scope:kqd_record = 1 } debug_log = "QUARTER RECORD    record: tier 1" }
-	else_if = { limit = { scope:kqd_record = 2 } debug_log = "QUARTER RECORD    record: tier 2" }
-	else_if = { limit = { scope:kqd_record = 3 } debug_log = "QUARTER RECORD    record: tier 3" }
-	else_if = { limit = { scope:kqd_record = 4 } debug_log = "QUARTER RECORD    record: tier 4" }
-	else_if = { limit = { scope:kqd_record = 5 } debug_log = "QUARTER RECORD    record: tier 5" }
-	if = { limit = { scope:kqd_real = 0 } debug_log = "QUARTER RECORD    standing: tier 0" }
-	else_if = { limit = { scope:kqd_real = 1 } debug_log = "QUARTER RECORD    standing: tier 1" }
-	else_if = { limit = { scope:kqd_real = 2 } debug_log = "QUARTER RECORD    standing: tier 2" }
-	else_if = { limit = { scope:kqd_real = 3 } debug_log = "QUARTER RECORD    standing: tier 3" }
-	else_if = { limit = { scope:kqd_real = 4 } debug_log = "QUARTER RECORD    standing: tier 4" }
-	else_if = { limit = { scope:kqd_real = 5 } debug_log = "QUARTER RECORD    standing: tier 5" }
-}
-# Scope: a domicile; scope:kqd_title is its community.
-scripted_effect kqd_track_5_effect = {
-	save_scope_value_as = { name = kqd_real value = 0 }
-	if = { limit = { has_domicile_building = kehillah_$T$_01 } save_scope_value_as = { name = kqd_real value = 1 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_02 } save_scope_value_as = { name = kqd_real value = 2 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_03 } save_scope_value_as = { name = kqd_real value = 3 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_04 } save_scope_value_as = { name = kqd_real value = 4 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_05 } save_scope_value_as = { name = kqd_real value = 5 } }
-	kqd_compare_effect = { T = $T$ }
-}
-# Scope: a domicile; scope:kqd_title is its community.
-scripted_effect kqd_track_3_effect = {
-	save_scope_value_as = { name = kqd_real value = 0 }
-	if = { limit = { has_domicile_building = kehillah_$T$_01 } save_scope_value_as = { name = kqd_real value = 1 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_02 } save_scope_value_as = { name = kqd_real value = 2 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_03 } save_scope_value_as = { name = kqd_real value = 3 } }
-	kqd_compare_effect = { T = $T$ }
-}
-# Scope: a domicile; scope:kqd_title is its community.
-scripted_effect kqd_track_2_effect = {
-	save_scope_value_as = { name = kqd_real value = 0 }
-	if = { limit = { has_domicile_building = kehillah_$T$_01 } save_scope_value_as = { name = kqd_real value = 1 } }
-	if = { limit = { has_domicile_building = kehillah_$T$_02 } save_scope_value_as = { name = kqd_real value = 2 } }
-	kqd_compare_effect = { T = $T$ }
-}
-# Scope: a domicile; scope:kqd_title is its community.
-scripted_effect kqd_track_1_effect = {
-	save_scope_value_as = { name = kqd_real value = 0 }
-	if = { limit = { has_domicile_building = kehillah_$T$_01 } save_scope_value_as = { name = kqd_real value = 1 } }
-	kqd_compare_effect = { T = $T$ }
-}
-# Scope: a Kehillah leader.
+# Scope: a Kehillah leader. The list is kehillah_quarter_tracks_effect.
 scripted_effect kqd_report_effect = {
-	primary_title = { save_scope_as = kqd_title }
-	debug_log = "QUARTER RECORD of [kqd_title.GetName]"
-	domicile ?= {
-		kqd_track_5_effect = { T = synagogue }
-		kqd_track_5_effect = { T = beit_midrash }
-		kqd_track_3_effect = { T = countinghouse }
-		kqd_track_3_effect = { T = hekdesh }
-		kqd_track_3_effect = { T = market_stalls }
-		kqd_track_3_effect = { T = workshops }
-		kqd_track_3_effect = { T = bankers_row }
-		kqd_track_3_effect = { T = funduq }
-		kqd_track_3_effect = { T = wall }
-		kqd_track_2_effect = { T = mikvah }
-		kqd_track_2_effect = { T = slaughterhouse }
-		kqd_track_2_effect = { T = winery }
-		kqd_track_2_effect = { T = trade_dyers }
-		kqd_track_2_effect = { T = trade_silk_weavers }
-		kqd_track_2_effect = { T = trade_goldsmiths }
-		kqd_track_2_effect = { T = trade_tanners }
-		kqd_track_2_effect = { T = trade_glassmakers }
-		kqd_track_2_effect = { T = trade_clothiers }
-		kqd_track_2_effect = { T = trade_apothecaries }
-		kqd_track_1_effect = { T = bet_din_chamber }
-		kqd_track_1_effect = { T = genizah }
-		kqd_track_1_effect = { T = book_room }
-		kqd_track_1_effect = { T = kollel }
-		kqd_track_1_effect = { T = students_hall }
-		kqd_track_1_effect = { T = responsa_office }
-		kqd_track_1_effect = { T = copyists }
-		kqd_track_1_effect = { T = pinkas }
-		kqd_track_1_effect = { T = tax_assessors }
-		kqd_track_1_effect = { T = archive_privileges }
-		kqd_track_1_effect = { T = kuppah }
-		kqd_track_1_effect = { T = tamchui }
-		kqd_track_1_effect = { T = hostel }
-		kqd_track_1_effect = { T = burial_society }
-		kqd_track_1_effect = { T = matzah_bakery }
-		kqd_track_1_effect = { T = town_sales }
-		kqd_track_1_effect = { T = bond_chest }
-		kqd_track_1_effect = { T = pledge_store }
-		kqd_track_1_effect = { T = court_jew_office }
-		kqd_track_1_effect = { T = diaspora_network }
-		kqd_track_1_effect = { T = fair_stalls }
-		kqd_track_1_effect = { T = watch_house }
-		kqd_track_1_effect = { T = strong_room }
-		kqd_track_1_effect = { T = refuge_tower }
-		# The scribe's room stands in one of two places.
-		save_scope_value_as = { name = kqd_real value = 0 }
-		if = { limit = { OR = { has_domicile_building = kehillah_sofer_workshop_01 has_domicile_building = kehillah_study_sofer_01 } } save_scope_value_as = { name = kqd_real value = 1 } }
-		if = { limit = { OR = { has_domicile_building = kehillah_sofer_workshop_02 has_domicile_building = kehillah_study_sofer_02 } } save_scope_value_as = { name = kqd_real value = 2 } }
-		kqd_compare_effect = { T = sofer_workshop }
-	}
+	primary_title = { save_scope_as = kq_title }
+	debug_log = "QUARTER RECORD of [kq_title.GetName]"
+	domicile ?= { kehillah_quarter_tracks_effect = { DO = compare } }
 	debug_log = "QUARTER RECORD end"
 }
 
@@ -440,7 +326,7 @@ kehillah_quarter_debug.11 = {
 	type = character_event
 	hidden = yes
 	immediate = {
-		save_scope_value_as = { name = kqd_faults_only value = flag:yes }
+		save_scope_value_as = { name = kq_faults_only value = flag:yes }
 		every_in_global_list = {
 			variable = kehillah_registered_communities
 			holder ?= {
