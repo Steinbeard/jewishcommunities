@@ -320,7 +320,7 @@ kehillah_expulsion_quarterly_effect = {
 
 # ---------------------------------------------------------------------
 # Scope: a Kehillah leader. The community leaves its host realm. The
-# host seizes $SEIZURE$ (a gold script value read on the leader) and
+# host seizes $SEIZURE$ of the community's chest (a script value read on the leader) and
 # every debt it owes the community, then the existing teardown ends the
 # community. $LOG$ names the route for debug.log.
 # ---------------------------------------------------------------------
@@ -336,24 +336,48 @@ kehillah_expulsion_depart_effect = {
 		primary_title.var:kehillah_expulsion_host = { save_scope_as = kehillah_exp_seizer }
 	}
 
-	# 2026-12-24: the community's chest goes on the carts with the leader's own
-	# purse. The host takes his share of both.
+	# 2026-12-27: the crown takes its share of the community's chest, and leaves
+	# the leader's own purse alone. The rest goes on the carts with him.
+	clear_saved_scope = kehillah_exp_seized
+	save_scope_value_as = { name = kehillah_exiles_loaded value = $SEIZURE$ }
+	if = {
+		limit = {
+			exists = scope:kehillah_exp_seizer
+			has_treasury = yes
+			scope:kehillah_exiles_loaded > 0
+		}
+		save_scope_value_as = { name = kehillah_exp_seized value = scope:kehillah_exiles_loaded }
+	}
+	save_scope_value_as = { name = kehillah_exiles_loaded value = 0 }
 	if = {
 		limit = { has_treasury = yes treasury > 0 }
-		save_scope_value_as = { name = kehillah_exiles_loaded value = treasury }
-		remove_treasury = scope:kehillah_exiles_loaded
-		add_gold = scope:kehillah_exiles_loaded
-		save_scope_value_as = { name = kehillah_exiles_before value = gold }
+		save_scope_value_as = {
+			name = kehillah_exiles_loaded
+			value = {
+				value = treasury
+				if = {
+					limit = { exists = scope:kehillah_exp_seized }
+					subtract = scope:kehillah_exp_seized
+				}
+				min = 0
+			}
+		}
 	}
 
 	if = {
 		limit = { exists = scope:kehillah_exp_seizer }
-		# The host's seizure of the community's wealth.
 		if = {
-			limit = { $SEIZURE$ > 0 }
-			pay_short_term_gold = {
-				target = scope:kehillah_exp_seizer
-				gold = $SEIZURE$
+			limit = { exists = scope:kehillah_exp_seized }
+			# The message shows the payment as its effect.
+			send_interface_message = {
+				type = msg_kehillah_news_money_bad
+				title = kehillah_exp_seized_msg_t
+				desc = kehillah_exp_seized_msg_d
+				left_icon = scope:kehillah_exp_seizer
+				pay_treasury = {
+					target = scope:kehillah_exp_seizer
+					value = scope:kehillah_exp_seized
+				}
 			}
 		}
 		# Debts the host and its realm owe the community are void
@@ -370,6 +394,10 @@ kehillah_expulsion_depart_effect = {
 				title = kehillah_expulsion_done_msg_title
 				desc = kehillah_expulsion_done_msg_desc
 				left_icon = scope:kehillah_exp_departing
+				if = {
+					limit = { exists = scope:kehillah_exp_seized }
+					custom_tooltip = kehillah_expulsion_done_taken_tt
+				}
 			}
 		}
 	}
@@ -377,20 +405,10 @@ kehillah_expulsion_depart_effect = {
 	# What is left of the chest is still the community's: it goes into the next
 	# one's (kehillah_found_community_effect).
 	if = {
-		limit = {
-			exists = scope:kehillah_exiles_loaded
-			scope:kehillah_exiles_before > 0
-			gold > 0
-		}
-		set_variable = {
-			name = kehillah_exiles_chest
-			value = {
-				value = scope:kehillah_exiles_loaded
-				multiply = gold
-				divide = scope:kehillah_exiles_before
-				round = yes
-			}
-		}
+		limit = { scope:kehillah_exiles_loaded > 0 }
+		remove_treasury = scope:kehillah_exiles_loaded
+		add_gold = scope:kehillah_exiles_loaded
+		set_variable = { name = kehillah_exiles_chest value = scope:kehillah_exiles_loaded }
 	}
 
 	kehillah_expulsion_clear_effect = yes
