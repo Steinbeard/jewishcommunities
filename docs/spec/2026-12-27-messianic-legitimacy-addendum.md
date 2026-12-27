@@ -12,3 +12,7 @@ Daniel, 2026-12-27: the claimant should have to prove himself; those of the Hous
 6. **What it changes.** Support, men, bans, Anticipation, the march, and who leads the faith after a victory.
 7. **An honourable end** is not a disgrace.
 8. **One decision**, *Proclaim the Messiah*: I am he, or one of two others. High Anticipation; the second highest devotion and much piety to say it of oneself. Messianic Hope helps but is not required. A plain warning for one who is not of the House of David.
+
+## Second addendum, 2026-12-27: which rulers hear of him
+
+Daniel: a minor movement should have the attention of the local ruler, as those in the Iggeret Teiman; one with much behind it, that of everyone, as with Shabbtai Tzvi. A movement therefore has a reach in three steps, reckoned from its Legitimacy, its supporters, the Anticipation and the march: his region, far beyond it, the whole world. Rulers without Jewish communities are left alone until the third step, and computer rulers far away get nothing at all. The lord of Jerusalem is warned before the march and can prepare, but cannot prevent it. Not built: the spreading of the call itself to other regions.

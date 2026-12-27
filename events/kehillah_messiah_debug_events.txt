@@ -24,7 +24,8 @@
 #                                      the Land
 #   event kehillah_messiah_debug.41    he has passed every trial: the war, or not (no war
 #                                      unless a community has pledged men, .12 or .15,
-#                                      and he is believed, .52)
+#                                      and he is believed, .52). The lord of
+#                                      Jerusalem is warned first: he marches 45 days later
 #   event kehillah_messiah_debug.44    a man of a community here, who rules nothing, marches
 #                                      now as an adventurer; I have no part in it
 #   event kehillah_messiah_debug.45    I am the claimant and stand before Jerusalem, as a
@@ -38,6 +39,15 @@
 #   event kehillah_messiah_debug.56    the claimant asks me which deed he shall do
 #   event kehillah_messiah_debug.57 <character id>   what counts for that man and against
 #                                      him, and where he would start (no id: I)
+#   event kehillah_messiah_debug.60-.62  he is spoken of here, far beyond, everywhere;
+#                                      the last two ask and tell whom the game would
+#   event kehillah_messiah_debug.63    I, a ruler of any faith, am asked about him (.0001)
+#   event kehillah_messiah_debug.64    I am asked as the lord of Jerusalem (.0011), which I
+#                                      must be
+#   event kehillah_messiah_debug.65    I am asked as the head of a faith (.0021), which I must be
+#   event kehillah_messiah_debug.66    who was asked, and how far he is spoken of
+# .60-.66 take the movement of my region, or else any that runs, or else begin one where
+# there is a community. So they work for a ruler who is no Jew.
 #   event kehillah_messiah_debug.40    all movements since the start, by their ending
 # A long observer run: findstr "MESSIAH: BEGUN MESSIAH: ENDED" debug.log
 # =====================================================================
@@ -573,6 +583,11 @@ scripted_effect kehillah_messiah_debug_gates_effect = {
 		set_variable = { name = kms_now value = 3 }
 		set_variable = { name = kms_n_men value = 3 }
 		set_variable = { name = kms_legit value = 80 }
+		# No weeks of waiting.
+		if = {
+			limit = { exists = title:c_jerusalem.holder.top_liege }
+			set_variable = { name = kms_city_warned value = title:c_jerusalem.holder.top_liege }
+		}
 		kehillah_ms_show_level_effect = yes
 	}
 }
@@ -746,5 +761,141 @@ kehillah_messiah_debug.57 = {
 		if = { limit = { kehillah_ms_once_left_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   against: once left the faith" }
 		if = { limit = { kehillah_ms_may_arise_trigger = yes } debug_log = "KEHILLAH_MESSIAH: PROBE   he meets the bar to arise" }
 		debug_log_scopes = yes
+	}
+}
+
+# --- Reach ------------------------------------------------------------------
+# Scope: the player, of any faith.
+scripted_effect kehillah_messiah_debug_any_movement_effect = {
+	kehillah_antic_ready_effect = yes
+	clear_saved_scope = kms_region
+	clear_saved_scope = kms_man
+	clear_saved_scope = kms_chosen
+	kehillah_antic_save_region_effect = { AS = kms_region }
+	if = {
+		limit = { NOT = { scope:kms_region ?= { has_variable = kms_man } } }
+		clear_saved_scope = kms_region
+		random_in_global_list = {
+			variable = kehillah_antic_regions
+			limit = { has_variable = kms_man }
+			save_scope_as = kms_region
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:kms_region } }
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = {
+				exists = title_capital_county.duchy
+				title_capital_county.duchy = { has_variable = kehillah_antic_region }
+				holder ?= { is_jewish_character_trigger = yes }
+			}
+			title_capital_county.duchy.var:kehillah_antic_region = { save_scope_as = kms_region }
+		}
+		scope:kms_region ?= {
+			kehillah_ms_forget_effect = { VAR = kms_rest }
+			kehillah_ms_unknown_preacher_effect = yes
+		}
+		scope:kms_chosen ?= { kehillah_ms_begin_effect = yes }
+	}
+	scope:kms_region ?= { kehillah_ms_load_effect = yes }
+	if = {
+		limit = { NOT = { exists = scope:kms_man } }
+		debug_log = "KEHILLAH_MESSIAH: PROBE no movement, and none could begin"
+	}
+}
+kehillah_messiah_debug.60 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		scope:kms_region ?= { set_variable = { name = kms_reach value = 1 } }
+	}
+}
+kehillah_messiah_debug.61 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = { kehillah_ms_far_known_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.62 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			scope:kms_region = {
+				kehillah_ms_forget_effect = { VAR = kms_city_warned }
+				kehillah_ms_world_known_effect = yes
+			}
+		}
+	}
+}
+kehillah_messiah_debug.63 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		if = {
+			limit = { exists = scope:kms_man }
+			trigger_event = kehillah_ms_rulers.0001
+		}
+	}
+}
+kehillah_messiah_debug.64 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		if = {
+			limit = {
+				exists = scope:kms_man
+				title:c_jerusalem.holder.top_liege ?= root
+			}
+			trigger_event = kehillah_ms_rulers.0011
+		}
+		else = { debug_log = "KEHILLAH_MESSIAH: PROBE I am not the lord of Jerusalem: play him first" }
+	}
+}
+kehillah_messiah_debug.65 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		if = {
+			limit = {
+				exists = scope:kms_man
+				faith.religious_head ?= root
+			}
+			trigger_event = kehillah_ms_rulers.0021
+		}
+		else = { debug_log = "KEHILLAH_MESSIAH: PROBE I head no faith: play one who does first" }
+	}
+}
+kehillah_messiah_debug.66 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_any_movement_effect = yes
+		scope:kms_region ?= {
+			save_scope_value_as = { name = kms_probe_reach value = kehillah_ms_reach_value }
+			if = {
+				limit = { has_variable = kms_reach }
+				save_scope_value_as = { name = kms_probe_reach_told value = var:kms_reach }
+			}
+			debug_log = "KEHILLAH_MESSIAH: PROBE how far he is spoken of"
+			debug_log_scopes = yes
+			every_in_list = {
+				variable = kms_told
+				save_scope_as = kms_probe_asked
+				debug_log = "KEHILLAH_MESSIAH: PROBE asked: [kms_probe_asked.GetName]"
+			}
+		}
 	}
 }

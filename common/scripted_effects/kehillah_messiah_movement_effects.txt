@@ -19,6 +19,8 @@
 #   kms_hunter      a lord who means to seize him: the second trial comes first
 #   kms_hidden      a supporter hides him in the second trial
 #   kms_marching    he fights for Jerusalem; kms_war_leader, who leads that war
+#   kms_reach       how far he is spoken of, with what belongs to it:
+#                   kehillah_messiah_reach_effects.txt
 #   kms_token       only the newest appointment counts
 # On the region afterwards: kms_rest (no movement), kms_receded (the hope recedes).
 # On a community's title:
@@ -90,6 +92,7 @@ kehillah_ms_tend_effect = {
 			kehillah_antic_raise_effect = { CAUSE = claimant AMOUNT = kehillah_ms_antic_yearly_value }
 		}
 		kehillah_ms_offer_deeds_effect = yes
+		kehillah_ms_note_reach_effect = yes
 	}
 	if = {
 		limit = { scope:kms_man = { is_alive = no } }
@@ -351,6 +354,12 @@ kehillah_ms_wipe_effect = {
 	clear_variable_list = kms_wait
 	clear_variable_list = kms_hold
 	clear_variable_list = kms_might
+	clear_variable_list = kms_told
+	kehillah_ms_forget_effect = { VAR = kms_reach }
+	kehillah_ms_forget_effect = { VAR = kms_city_warned }
+	kehillah_ms_forget_effect = { VAR = kms_city_notice }
+	kehillah_ms_forget_effect = { VAR = kms_passage }
+	kehillah_ms_forget_effect = { VAR = kms_fewer }
 	kehillah_ms_forget_effect = { VAR = kms_man }
 	kehillah_ms_forget_effect = { VAR = kms_home }
 	kehillah_ms_forget_effect = { VAR = kms_first }
@@ -556,6 +565,7 @@ kehillah_ms_ai_answers_effect = {
 			modifier = { add = 10 opinion = { target = scope:kms_man value >= 25 } }
 			modifier = { add = 5 rite = scope:kms_man.rite }
 			modifier = { add = kehillah_ms_follow_value always = yes }
+			modifier = { factor = 0.4 primary_title = { has_variable = kms_forbidden } }
 			modifier = { factor = 0.2 has_trait = cynical }
 			modifier = { factor = 0.4 opinion = { target = scope:kms_man value <= -10 } }
 			modifier = { factor = 0.5 learning >= 18 }
@@ -768,6 +778,7 @@ kehillah_ms_passes_effect = {
 		}
 		change_variable = { name = kms_push add = kehillah_ms_passed_push }
 		kehillah_ms_change_legitimacy_effect = { AMOUNT = kehillah_ms_trial_gain }
+		kehillah_ms_note_reach_effect = yes
 		kehillah_antic_raise_effect = { CAUSE = claimant AMOUNT = kehillah_antic_trial_passed }
 	}
 	add_prestige = medium_prestige_gain
@@ -1025,6 +1036,7 @@ kehillah_ms_end_effect = {
 		kehillah_ms_tell_end_effect = { LIST = kms_hold }
 		set_variable = { name = kms_rest value = yes years = kehillah_ms_rest_years }
 		# A war still fought for him has lost its cause (it is invalidated), as when he dies.
+		kehillah_ms_rulers_hear_end_effect = yes
 		kehillah_ms_find_war_leader_effect = yes
 		scope:kms_war_leader ?= { kehillah_ms_forget_effect = { VAR = kehillah_ms_march } }
 		kehillah_ms_wipe_effect = yes
@@ -1304,10 +1316,6 @@ kehillah_ms_lord_told_effect = {
 					NOT = { this = scope:kms_lord }
 					kehillah_lives_under_ruler_trigger = { RULER = scope:kms_lord }
 				}
-			}
-			if = {
-				limit = { scope:kms_lord_says = flag:forbid }
-				set_variable = { name = kms_forbidden value = yes years = 4 }
 			}
 			holder = {
 				send_interface_message = {

@@ -141,6 +141,7 @@ kehillah_ms_help_2_value = {
 }
 kehillah_ms_help_3_value = {
 	value = 0
+	if = { limit = { has_variable = kms_passage } add = { value = var:kms_passage multiply = 3 } }
 	if = { limit = { has_variable = kms_n_men } add = { value = var:kms_n_men multiply = 4 } }
 	if = { limit = { has_variable = kms_n_gold } add = { value = var:kms_n_gold multiply = 3 } }
 	if = { limit = { has_variable = kms_n_shelter } add = { value = var:kms_n_shelter multiply = 1 } }
@@ -183,6 +184,8 @@ kehillah_ms_letter_wait_days = 150
 kehillah_ms_danger_shelter = 8
 kehillah_ms_danger_forbidden = 6
 kehillah_ms_danger_after = 5
+kehillah_ms_danger_shielded = -6
+kehillah_ms_danger_preached = 4
 kehillah_danger_messiah_value = {
 	value = 0
 	if = {
@@ -190,8 +193,24 @@ kehillah_danger_messiah_value = {
 		add = kehillah_ms_danger_shelter
 	}
 	if = {
-		limit = { primary_title ?= { has_variable = kms_forbidden } }
+		limit = {
+			primary_title ?= {
+				has_variable = kms_forbidden
+				has_variable = kms_answer
+				var:kms_answer = flag:support
+			}
+		}
 		add = kehillah_ms_danger_forbidden
+	}
+	# The lord of Jerusalem, or a head of his faith, has spoken for the Jews; or a head
+	# has preached against them.
+	if = {
+		limit = { primary_title ?= { has_variable = kms_shielded } }
+		add = kehillah_ms_danger_shielded
+	}
+	if = {
+		limit = { primary_title ?= { has_variable = kms_preached } }
+		add = kehillah_ms_danger_preached
 	}
 	if = {
 		limit = { primary_title ?= { has_variable = kms_aftermath } }
@@ -244,6 +263,10 @@ kehillah_ms_ai_joins_chance_value = {
 		limit = { scope:kms_region ?= { kehillah_ms_region_at_least_trigger = { LEVEL = believed } } }
 		add = 15
 	}
+	if = {
+		limit = { primary_title ?= { has_variable = kms_forbidden } }
+		multiply = 0.4
+	}
 }
 
 # --- The war for Jerusalem --------------------------------------------------
@@ -264,6 +287,19 @@ kehillah_ms_army_levies_value = {
 	if = {
 		limit = { scope:kms_region = { kehillah_ms_region_at_least_trigger = { LEVEL = acclaimed } } }
 		multiply = kehillah_ms_host_acclaimed
+	}
+	# Rulers on the way have let his men through; or terms were offered, and some went home.
+	if = {
+		limit = { scope:kms_region = { has_variable = kms_passage } }
+		add = {
+			value = scope:kms_region.var:kms_passage
+			max = 4
+			multiply = kehillah_ms_passage_men
+		}
+	}
+	if = {
+		limit = { scope:kms_region = { has_variable = kms_fewer } }
+		multiply = kehillah_ms_terms_host
 	}
 	round = yes
 }
@@ -420,3 +456,53 @@ kehillah_ms_king_acclaimed_weight = 60
 # A ruler lets a man go on, or keeps him, after the second trial went badly: percent that
 # he keeps him. A lord who had sent for him always does.
 kehillah_ms_lord_holds_him_chance = 60
+
+# --- REACH: how far a movement is spoken of ----------------------------------
+# kehillah_messiah_reach_effects.txt. 1 in its own region, 2 far beyond it, 3 everywhere.
+# Scope: a region with a movement. How many communities must support a man who is
+# believed (2), or acclaimed (3); one fewer where Anticipation is high, or feverish. The
+# march to Jerusalem makes it 3 whatever else is so.
+kehillah_ms_reach_far_supporters = 3
+kehillah_ms_reach_great_supporters = 6
+kehillah_ms_reach_value = {
+	value = 1
+	if = {
+		limit = {
+			kehillah_ms_region_at_least_trigger = { LEVEL = believed }
+			kehillah_ms_supporters_value >= kehillah_ms_reach_far_need_value
+		}
+		value = 2
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = kms_marching
+				AND = {
+					kehillah_ms_region_at_least_trigger = { LEVEL = acclaimed }
+					kehillah_ms_supporters_value >= kehillah_ms_reach_great_need_value
+				}
+			}
+		}
+		value = 3
+	}
+}
+kehillah_ms_reach_far_need_value = {
+	value = kehillah_ms_reach_far_supporters
+	if = { limit = { kehillah_antic_high_trigger = yes } subtract = 1 }
+}
+kehillah_ms_reach_great_need_value = {
+	value = kehillah_ms_reach_great_supporters
+	if = { limit = { kehillah_antic_feverish_trigger = yes } subtract = 1 }
+}
+# What a ruler farther off adds to the trials; the lord of a supporter adds more.
+kehillah_ms_far_lord_tolerates_push = 1
+kehillah_ms_far_lord_forbids_push = -2
+# Men who come through for each ruler who lets them pass, and the share of the host that
+# stays when terms were offered to him.
+kehillah_ms_passage_men = 150
+kehillah_ms_terms_host = 0.75
+# Belief he gains when he sends the offer back.
+kehillah_ms_terms_refused_gain = 6
+# The lord of Jerusalem hears of it this long before he marches.
+kehillah_ms_city_notice_days = 45
+# kms_city_notice (kehillah_ms_warn_city_effect) must run out before that: 40 there.

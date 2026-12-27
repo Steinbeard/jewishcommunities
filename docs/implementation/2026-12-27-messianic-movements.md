@@ -39,6 +39,24 @@ One number for each movement (`kms_legit`, 0 to 100, on the region), shown only 
 
 **For other features:** a living claimant is `kehillah_ms_claimant_trigger = yes` (character); his level is `kehillah_ms_at_least_trigger = { LEVEL = heard }` (or believed, acclaimed; none of them: doubted); a leader's stand is `kehillah_ms_answered_with_trigger = { ANSWER = support }` (or wait, hold), and it is toward this man if the leader's `primary_title.var:kms_in` is the man's `var:kehillah_ms_region`.
 
+## Reach: which rulers hear of him
+
+`kehillah_messiah_reach_effects.txt`, `events/kehillah_messiah_ruler_events.txt`. Reckoned by `kehillah_ms_reach_value` when something happens and once a year, kept as `kms_reach`; it never falls. Its numbers are at the end of the values file.
+
+| Step | When | Who hears |
+|---|---|---|
+| 1, his region | the start | the lord of each community that supports him is asked (`kehillah_messiah.0040`) |
+| 2, far beyond | believed, and 3 communities support him (2 if Anticipation is high) | each independent ruler, and each player, with a community of the region under him, and the lord of the place where he is, are asked (`.0001`); whoever answered at step 1 gets a message if a player |
+| 3, the world | acclaimed with 6 communities (5 if feverish), or he stands before Jerusalem | the top liege over Jerusalem is asked (`.0011`), relevant heads of Christian and Muslim faiths are asked (`.0021`), every player gets a message |
+
+- `.0001`: let it be (Record better); forbid it (Record worse, danger for his followers there, fewer join, a harder rulers' trial); seize him if he is here and has not set out (he faces this ruler next); let his people pass (only for one who is at war with, a rival of or hostile to the lord of Jerusalem: a larger host and an easier road, and that lord resents it).
+- `.0011`: make ready (gold; defence, garrison and levies for four years); offer terms (diplomacy: a smaller host, or more people believe him); protect his Jews (Record, less danger); expel the communities that follow him (the usual edict and appeal); or do nothing, if he has no communities. None of them prevents the war.
+- `.0021`: speak for the Jews, preach against them, or say nothing.
+- He now marches at the earliest 45 days after the lord of Jerusalem was warned (`kehillah_ms_rulers.0015`).
+- Players who were asked hear how it ended in one message; at step 3 every player does. A community leader who answered has the closing event instead.
+- The holder of Jerusalem below a top liege is not asked, since the war is not with him. If he is a player he gets the message.
+- The call itself still goes only to the region and its neighbours.
+
 ## The decisions
 
 *Proclaim the Messiah* is the only one to begin a movement (`kehillah_messianic_mission_decision`, the old key; the old herald key is never shown, but its wait counts). On the list only while Anticipation in the region is not calm; it can be taken at high or feverish, by an adult community leader or landed Jew at devotion level 2, for some piety. `.0002` then asks who it is: I (a man of devotion level 4, for much more piety), one of up to two men who meet the bar, or nobody now (half the piety comes back). Messianic Hope is not needed. A woman may name a man. *Warn a Community* shows only while a movement has reached one's own community.
@@ -80,7 +98,8 @@ About a dozen movements in 1066 to 1266. A simulation of the regions with the va
 7. `.0110` with a Sanhedrin, with a High Priest, and with neither; then his death, and an heir of another faith.
 8. An old save with a mission running.
 9. Legitimacy: the mark and its icon at each level (50 to 53), the toasts, the deed choice (55, 56) with four portraits, each deed's chance tooltip, and *Proclaim the Messiah* with its breakdown.
-10. An observer run of a hundred years or more for the number of movements.
+10. Rulers: 61 and 63 as a Christian and as a Muslim ruler; 62 and 64 as the lord of Jerusalem; 65 as the Pope; then an ending (31 to 38) and its message.
+11. An observer run of a hundred years or more for the number of movements.
 
 ## Console events
 
@@ -103,6 +122,10 @@ About a dozen movements in 1066 to 1266. A simulation of the regions with the va
 | 54 | an unknown preacher arises here |
 | 55, 56 | I choose a deed as claimant; the claimant asks me, his supporter, which deed |
 | 57 | what counts for and against the character named (or me), in `debug.log` |
+| 60 to 62 | he is spoken of here, far beyond, everywhere |
+| 63 | I am asked as a ruler of any faith |
+| 64, 65 | I am asked as the lord of Jerusalem, as the head of a faith (I must be that person) |
+| 66 | who was asked, in `debug.log` |
 | 40 | the count of all movements by ending |
 | 41 to 43 | before Jerusalem; the war is won; it is lost |
 
