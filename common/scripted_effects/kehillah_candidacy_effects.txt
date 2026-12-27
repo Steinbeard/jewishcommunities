@@ -460,6 +460,134 @@ kehillah_cand_note_officer_effect = {
 	}
 }
 
+# ---------------------------------------------------------------------
+# THE CHEST STAYS WITH ITS SEAT (2026-12-27, Daniel's rule): the leader who
+# moves takes only his own gold.
+#
+# A chest belongs to a character in the engine, and a man who comes into a
+# second seat may find its chest added to his own, or turned into his gold.
+# So both chests and his purse are noted before the seat changes hands. A
+# day later (kehillah_candidacy.0010) they are told apart; the chest of the
+# seat he gives up is written on that title, and its new leader is paid from
+# there once he has a Quarter to keep it in (kehillah_candidacy.0015).
+# ---------------------------------------------------------------------
+
+# Scope: the outgoing leader, still in his seat; scope:cand_dying_seat;
+# HEIR is the man about to follow him, who may lead another community.
+kehillah_cand_note_chests_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			$HEIR$ ?= {
+				has_treasury = yes
+				kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:cand_dying_seat }
+			}
+		}
+		save_scope_value_as = {
+			name = cand_note_seat_chest
+			value = { value = treasury min = 0 }
+		}
+		$HEIR$ = {
+			save_scope_value_as = {
+				name = cand_note_own_chest
+				value = { value = treasury min = 0 }
+			}
+			save_scope_value_as = { name = cand_note_own_gold value = gold }
+		}
+		scope:cand_dying_seat = {
+			set_variable = { name = kehillah_cand_seat_chest value = scope:cand_note_seat_chest days = 5 }
+			set_variable = { name = kehillah_cand_heir_chest value = scope:cand_note_own_chest days = 5 }
+			set_variable = { name = kehillah_cand_heir_gold value = scope:cand_note_own_gold days = 5 }
+		}
+	}
+}
+
+# Root: a leader who holds two seats; scope:cand_new_seat is the one he came
+# into. Saves scope:cand_own_chest (the community he led before) and
+# scope:cand_came_chest (the seat he came into). With no notes, as when an
+# old save is mended, the two cannot be told apart and all of it counts as
+# the chest of the community he led before.
+kehillah_cand_part_chests_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			scope:cand_new_seat = {
+				has_variable = kehillah_cand_seat_chest
+				has_variable = kehillah_cand_heir_chest
+				has_variable = kehillah_cand_heir_gold
+			}
+		}
+		# What the new seat's chest lacks went into his purse: he gives back
+		# no more than his purse has gained.
+		save_scope_value_as = {
+			name = cand_chest_in_purse
+			value = {
+				value = scope:cand_new_seat.var:kehillah_cand_seat_chest
+				add = scope:cand_new_seat.var:kehillah_cand_heir_chest
+				subtract = treasury
+				max = {
+					value = gold
+					subtract = scope:cand_new_seat.var:kehillah_cand_heir_gold
+				}
+				min = 0
+			}
+		}
+		if = {
+			limit = { scope:cand_chest_in_purse > 0 }
+			remove_short_term_gold = scope:cand_chest_in_purse
+			add_treasury = scope:cand_chest_in_purse
+			debug_log = "KEHILLAH_CAND: the new seat's chest had become the winner's gold; put back"
+		}
+		save_scope_value_as = {
+			name = cand_own_chest
+			value = {
+				value = treasury
+				max = scope:cand_new_seat.var:kehillah_cand_heir_chest
+				min = 0
+			}
+		}
+		save_scope_value_as = {
+			name = cand_came_chest
+			value = {
+				value = treasury
+				subtract = scope:cand_own_chest
+				max = scope:cand_new_seat.var:kehillah_cand_seat_chest
+				min = 0
+			}
+		}
+	}
+	else_if = {
+		limit = { has_treasury = yes }
+		save_scope_value_as = {
+			name = cand_own_chest
+			value = { value = treasury min = 0 }
+		}
+	}
+}
+
+# Root: the leader giving up scope:cand_old_seat, just before the title
+# moves. CHEST is what belongs to that seat.
+kehillah_cand_leave_chest_effect = {
+	if = {
+		limit = {
+			has_treasury = yes
+			exists = $CHEST$
+			$CHEST$ > 0
+		}
+		remove_treasury = $CHEST$
+		scope:cand_old_seat = {
+			if = {
+				limit = { has_variable = kehillah_cand_chest_owed }
+				change_variable = { name = kehillah_cand_chest_owed add = $CHEST$ }
+			}
+			else = {
+				set_variable = { name = kehillah_cand_chest_owed value = $CHEST$ }
+			}
+		}
+		debug_log = "KEHILLAH_CAND: the chest of [cand_old_seat.GetName] stays with it"
+	}
+}
+
 # Scope: a community title. Drops the notes.
 kehillah_cand_forget_court_effect = {
 	if = {
@@ -627,6 +755,7 @@ kehillah_cand_refuse_seat_effect = {
 	}
 	if = {
 		limit = { exists = scope:cand_old_successor }
+		kehillah_cand_leave_chest_effect = { CHEST = scope:cand_came_chest }
 		create_title_and_vassal_change = {
 			type = granted
 			save_scope_as = cand_old_seat_change
@@ -717,6 +846,7 @@ kehillah_cand_take_seat_effect = {
 				}
 				add_to_temporary_list = cand_old_people
 			}
+			kehillah_cand_leave_chest_effect = { CHEST = scope:cand_own_chest }
 			# The same transfer as stepping down (kehillah_step_down_effect).
 			kehillah_exilarch_leave_office_effect = {
 				SEAT = scope:cand_old_seat
