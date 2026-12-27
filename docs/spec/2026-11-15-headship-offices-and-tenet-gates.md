@@ -74,6 +74,8 @@ So Daniel's model is CK3's own model with one addition (the backlash), not a con
 
 ## 3. Restore the Kohen Gadol (BUILT 2026-11-15; xTiger clean, live test pending)
 
+**2026-12-27: the decision is gone.** The High Priest is seated by [the chain of the rebuilt Temple](../implementation/2026-12-27-temple-rebuilt.md), without its cost, tenet or king.
+
 The second step after Restore Jerusalem's Temple Service. Files:
 `common/decisions/kehillah_kohen_gadol_decisions.txt`,
 `common/scripted_effects/kehillah_kohen_gadol_effects.txt`,
