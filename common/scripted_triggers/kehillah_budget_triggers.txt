@@ -1,15 +1,28 @@
 ﻿# The pillar budgets (common/script_values/kehillah_budget_values.txt).
-# Scope: the Kehillah leader. $PILLAR$ is affluence, stability or greatness;
-# $LEVEL$ is -1 (Lean), 0 (Customary) or 1 (Generous).
+# Scope, unless marked: the Kehillah leader. $PILLAR$ is affluence, stability
+# or greatness; $LEVEL$ is half, usual, p2, p5, p10 or p20.
+# Who is paid from which budget: kehillah_budget_<pillar>_post_trigger, in
+# kehillah_employment_triggers.txt (generated).
 
 # The chest could not pay everything last quarter.
 kehillah_budget_short_trigger = { kehillah_budget_funded_value < 1 }
 
-kehillah_budget_any_generous_trigger = { kehillah_budget_generous_count_value > 0 }
+kehillah_budget_any_raised_trigger = {
+	OR = {
+		kehillah_budget_affluence_rate_value > 1
+		kehillah_budget_stability_rate_value > 1
+		kehillah_budget_greatness_rate_value > 1
+	}
+}
 
-kehillah_budget_all_customary_trigger = {
-	kehillah_budget_generous_count_value = 0
-	kehillah_budget_lean_count_value = 0
+kehillah_budget_all_usual_trigger = {
+	primary_title ?= {
+		NOR = {
+			has_variable = kehillah_budget_affluence_level
+			has_variable = kehillah_budget_stability_level
+			has_variable = kehillah_budget_greatness_level
+		}
+	}
 }
 
 kehillah_budget_any_locked_trigger = {
@@ -22,14 +35,31 @@ kehillah_budget_any_locked_trigger = {
 	}
 }
 
-# A budget changes once a year. A chest that cannot pay may always cut one.
+# A budget is set once a year. A chest that cannot pay may always cut one.
 kehillah_budget_can_set_trigger = {
 	OR = {
-		kehillah_budget_$PILLAR$_level_value = $LEVEL$
 		primary_title ?= { NOT = { has_variable = kehillah_budget_$PILLAR$_lock } }
 		AND = {
 			kehillah_budget_short_trigger = yes
-			kehillah_budget_$PILLAR$_level_value > $LEVEL$
+			kehillah_budget_$PILLAR$_at_$LEVEL$_value < kehillah_budget_$PILLAR$_rate_value
 		}
 	}
+}
+
+# Scope: a courtier. An adult with neither a post, study nor a trade route: the
+# same people as in kehillah_employment_relief_value.
+kehillah_budget_poor_trigger = {
+	is_adult = yes
+	is_jewish_character_trigger = yes
+	NAND = {
+		kehillah_business_worker_trigger = yes
+		kehillah_employment_occupied_trigger = yes
+	}
+}
+
+# Scope: someone on a yeshiva's roll. Here to study, and not paid for a post.
+kehillah_budget_student_trigger = {
+	is_alive = yes
+	kehillah_yeshiva_student_present_trigger = yes
+	NOT = { kehillah_employment_salaried_job_trigger = yes }
 }

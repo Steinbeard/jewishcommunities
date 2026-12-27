@@ -1,30 +1,46 @@
 ﻿# The pillar budgets (common/script_values/kehillah_budget_values.txt).
-# Scope of every effect here: the Kehillah leader.
+# Scope of every effect here, unless marked: the Kehillah leader.
 
-# Set one budget. $PILLAR$ affluence, stability or greatness; $LEVEL$ -1, 0 or 1.
+# Set one budget: fix the rate of pay for today's income and today's people,
+# as vanilla does when a treasury budget is passed. $PILLAR$ is affluence,
+# stability or greatness; $LEVEL$ is half, usual, p2, p5, p10 or p20.
+# Setting the same level again works the rate out anew.
 kehillah_budget_set_effect = {
 	if = {
-		limit = {
-			exists = primary_title
-			NOT = { kehillah_budget_$PILLAR$_level_value = $LEVEL$ }
-		}
+		limit = { exists = primary_title }
+		save_scope_value_as = { name = kb_rate value = kehillah_budget_$PILLAR$_at_$LEVEL$_value }
 		primary_title = {
-			set_variable = { name = kehillah_budget_$PILLAR$ value = $LEVEL$ }
+			set_variable = { name = kehillah_budget_$PILLAR$_level value = flag:$LEVEL$ }
+			set_variable = { name = kehillah_budget_$PILLAR$_rate value = scope:kb_rate }
 			set_variable = { name = kehillah_budget_$PILLAR$_lock value = yes days = 365 }
-			# A Generous budget counts from the first quarter it is paid.
+			# The usual pay is what a community has before it sets anything.
 			if = {
-				limit = { has_variable = kehillah_budget_$PILLAR$_paid }
-				remove_variable = kehillah_budget_$PILLAR$_paid
+				limit = { var:kehillah_budget_$PILLAR$_level = flag:usual }
+				remove_variable = kehillah_budget_$PILLAR$_level
+				remove_variable = kehillah_budget_$PILLAR$_rate
 			}
 		}
 	}
 }
 
-# One pillar Generous, the others Customary.
+# One pillar gets a tenth of the income, the others the usual pay.
 kehillah_budget_favour_effect = {
-	kehillah_budget_set_effect = { PILLAR = $PILLAR$ LEVEL = 1 }
-	kehillah_budget_set_effect = { PILLAR = $OTHER$ LEVEL = 0 }
-	kehillah_budget_set_effect = { PILLAR = $THIRD$ LEVEL = 0 }
+	kehillah_budget_set_effect = { PILLAR = $PILLAR$ LEVEL = p10 }
+	kehillah_budget_reset_effect = { PILLAR = $OTHER$ }
+	kehillah_budget_reset_effect = { PILLAR = $THIRD$ }
+}
+
+# Back to the usual pay, if it was anything else.
+kehillah_budget_reset_effect = {
+	if = {
+		limit = { primary_title ?= { has_variable = kehillah_budget_$PILLAR$_level } }
+		kehillah_budget_set_effect = { PILLAR = $PILLAR$ LEVEL = usual }
+	}
+}
+kehillah_budget_reset_all_effect = {
+	kehillah_budget_reset_effect = { PILLAR = affluence }
+	kehillah_budget_reset_effect = { PILLAR = stability }
+	kehillah_budget_reset_effect = { PILLAR = greatness }
 }
 
 # All three at one level.
@@ -35,15 +51,116 @@ kehillah_budget_set_all_effect = {
 }
 
 # ---------------------------------------------------------------------
-# The quarter's payment, from kehillah_employment_quarter_effect, which has
-# already taken the gold. scope:ke_employer.var:ke_em_share is how much of
-# everything due the chest could pay, 0 to 1.
+# The quarter's payment, from kehillah_employment_quarter_effect.
+# scope:ke_employer is the leader; his var:ke_em_share is how much of
+# everything due the chest can pay, 0 to 1. Every coin that leaves the chest
+# here arrives in somebody's purse.
 # ---------------------------------------------------------------------
+# The posts of one budget, and what their holders think of the leader for it.
+kehillah_budget_pay_posts_effect = {
+	set_variable = { name = ke_em_rate value = { value = kehillah_budget_$PILLAR$_rate_value multiply = var:ke_em_share } }
+	set_variable = { name = ke_em_person_pay value = { value = kehillah_employment_wage_month multiply = 3 multiply = var:ke_em_rate } }
+	every_courtier = {
+		limit = {
+			kehillah_business_worker_trigger = yes
+			kehillah_budget_$PILLAR$_post_trigger = yes
+			NOT = { has_variable = kehillah_employment_paid_recently }
+		}
+		set_variable = { name = kehillah_employment_paid_recently value = yes days = 80 }
+		add_gold = scope:ke_employer.var:ke_em_person_pay
+		scope:ke_employer = {
+			kehillah_spend_communal_funds_effect = { AMOUNT = var:ke_em_person_pay }
+			change_variable = { name = ke_em_paid add = var:ke_em_person_pay }
+		}
+		kehillah_budget_opinion_effect = yes
+	}
+	primary_title = { set_variable = { name = kehillah_budget_$PILLAR$_paid value = scope:ke_employer.var:ke_em_rate } }
+	remove_variable = ke_em_rate
+}
+# Stipends for the yeshiva's students, when learning is paid above the usual.
+kehillah_budget_pay_students_effect = {
+	if = {
+		limit = {
+			kehillah_budget_stipend_value > 0
+			primary_title = { has_variable_list = kehillah_yeshiva_students }
+		}
+		set_variable = { name = ke_em_rate value = { value = kehillah_budget_greatness_rate_value multiply = var:ke_em_share } }
+		set_variable = { name = ke_em_person_pay value = { value = kehillah_budget_stipend_value multiply = 3 multiply = var:ke_em_share } }
+		primary_title = {
+			every_in_list = {
+				variable = kehillah_yeshiva_students
+				limit = { kehillah_budget_student_trigger = yes }
+				add_gold = scope:ke_employer.var:ke_em_person_pay
+				scope:ke_employer = {
+					kehillah_spend_communal_funds_effect = { AMOUNT = var:ke_em_person_pay }
+					change_variable = { name = ke_em_paid add = var:ke_em_person_pay }
+				}
+				if = {
+					limit = { scope:ke_employer.var:ke_em_rate >= kehillah_budget_opinion_well }
+					kehillah_budget_opinion_effect = yes
+				}
+			}
+		}
+		remove_variable = ke_em_rate
+	}
+}
+# Relief: var:ke_em_given, shared equally between the families without work.
+# With nobody to give it to, it stays in the chest.
+kehillah_budget_pay_poor_effect = {
+	set_variable = { name = ke_em_poor value = kehillah_budget_poor_value }
+	if = {
+		limit = {
+			var:ke_em_given > 0
+			var:ke_em_poor > 0
+		}
+		set_variable = { name = ke_em_rate value = { value = kehillah_budget_affluence_rate_value multiply = var:ke_em_share } }
+		set_variable = { name = ke_em_person_pay value = { value = var:ke_em_given divide = var:ke_em_poor } }
+		kehillah_spend_communal_funds_effect = { AMOUNT = var:ke_em_given }
+		every_courtier = {
+			limit = { kehillah_budget_poor_trigger = yes }
+			add_gold = scope:ke_employer.var:ke_em_person_pay
+			if = {
+				limit = { scope:ke_employer.var:ke_em_rate >= kehillah_budget_opinion_well }
+				kehillah_budget_opinion_effect = yes
+			}
+		}
+		remove_variable = ke_em_rate
+	}
+	else = { set_variable = { name = ke_em_given value = 0 } }
+	remove_variable = ke_em_poor
+}
+# Scope: someone just paid. scope:ke_employer.var:ke_em_rate is what they got,
+# as a multiple of the usual. Each opinion lasts until after the next quarter.
+kehillah_budget_opinion_effect = {
+	kehillah_budget_drop_opinion_effect = { OPINION = kehillah_budget_handsome_opinion }
+	kehillah_budget_drop_opinion_effect = { OPINION = kehillah_budget_well_opinion }
+	kehillah_budget_drop_opinion_effect = { OPINION = kehillah_budget_poor_opinion }
+	kehillah_budget_drop_opinion_effect = { OPINION = kehillah_budget_unpaid_opinion }
+	if = {
+		limit = { scope:ke_employer.var:ke_em_rate >= kehillah_budget_opinion_handsome }
+		add_opinion = { target = scope:ke_employer modifier = kehillah_budget_handsome_opinion }
+	}
+	else_if = {
+		limit = { scope:ke_employer.var:ke_em_rate >= kehillah_budget_opinion_well }
+		add_opinion = { target = scope:ke_employer modifier = kehillah_budget_well_opinion }
+	}
+	else_if = {
+		limit = { scope:ke_employer.var:ke_em_rate < kehillah_budget_opinion_unpaid }
+		add_opinion = { target = scope:ke_employer modifier = kehillah_budget_unpaid_opinion }
+	}
+	else_if = {
+		limit = { scope:ke_employer.var:ke_em_rate < kehillah_budget_opinion_poor }
+		add_opinion = { target = scope:ke_employer modifier = kehillah_budget_poor_opinion }
+	}
+}
+kehillah_budget_drop_opinion_effect = {
+	if = {
+		limit = { has_opinion_modifier = { target = scope:ke_employer modifier = $OPINION$ } }
+		remove_opinion = { target = scope:ke_employer modifier = $OPINION$ }
+	}
+}
 kehillah_budget_record_effect = {
 	primary_title = { set_variable = { name = kehillah_budget_funded value = scope:ke_employer.var:ke_em_share } }
-	kehillah_budget_record_one_effect = { PILLAR = affluence }
-	kehillah_budget_record_one_effect = { PILLAR = stability }
-	kehillah_budget_record_one_effect = { PILLAR = greatness }
 	# Told once a year at most.
 	if = {
 		limit = {
@@ -57,16 +174,6 @@ kehillah_budget_record_effect = {
 			title = kehillah_budget_short_t
 			desc = kehillah_budget_short_d
 		}
-	}
-}
-kehillah_budget_record_one_effect = {
-	if = {
-		limit = { kehillah_budget_$PILLAR$_level_value > 0 }
-		primary_title = { set_variable = { name = kehillah_budget_$PILLAR$_paid value = scope:ke_employer.var:ke_em_share } }
-	}
-	else_if = {
-		limit = { primary_title = { has_variable = kehillah_budget_$PILLAR$_paid } }
-		primary_title = { remove_variable = kehillah_budget_$PILLAR$_paid }
 	}
 }
 
@@ -123,7 +230,7 @@ kehillah_budget_yearly_effect = {
 }
 
 # An AI community follows its Gabbai while the chest is well filled, and goes
-# back to the customary budgets when it runs low. In between it changes nothing.
+# back to the usual pay when it runs low. In between it changes nothing.
 kehillah_budget_ai_effect = {
 	if = {
 		limit = {
@@ -132,7 +239,7 @@ kehillah_budget_ai_effect = {
 				kehillah_communal_funds_value < kehillah_budget_ai_funds_low
 			}
 		}
-		kehillah_budget_set_all_effect = { LEVEL = 0 }
+		kehillah_budget_reset_all_effect = yes
 	}
 	else_if = {
 		limit = {
@@ -140,15 +247,27 @@ kehillah_budget_ai_effect = {
 			kehillah_communal_native_income_value >= kehillah_budget_ai_income_enough
 		}
 		kehillah_budget_save_advice_effect = yes
+		# With many to pay, a tenth of the income can be less than the usual pay:
+		# then it changes nothing.
 		if = {
-			limit = { scope:kb_advice = 1 }
+			limit = {
+				scope:kb_advice = 1
+				kehillah_budget_affluence_at_p10_value > 1
+			}
 			kehillah_budget_favour_effect = { PILLAR = affluence OTHER = stability THIRD = greatness }
 		}
 		else_if = {
-			limit = { scope:kb_advice = 2 }
+			limit = {
+				scope:kb_advice = 2
+				kehillah_budget_stability_at_p10_value > 1
+			}
 			kehillah_budget_favour_effect = { PILLAR = stability OTHER = affluence THIRD = greatness }
 		}
-		else = {
+		else_if = {
+			limit = {
+				scope:kb_advice = 3
+				kehillah_budget_greatness_at_p10_value > 1
+			}
 			kehillah_budget_favour_effect = { PILLAR = greatness OTHER = affluence THIRD = stability }
 		}
 	}

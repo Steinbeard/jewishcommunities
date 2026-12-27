@@ -5,12 +5,12 @@
 # Design: docs/implementation/2026-12-27-pillar-budgets.md.
 #
 # 2026-12-27 (Daniel: "Could we have the budget around the three pillars"):
-# the choice is now which pillar comes first. The event of 2026-12-10 set
+# the choice is now which pillar's people are paid more. The event of 2026-12-10 set
 # vanilla's salary and military budget laws, which pay only vassals and
 # ministers; a community has neither, so they paid nobody.
 #
 # It comes in the first year, every three years after that, and the year
-# after the chest fell short of a Generous budget. In between, the budgets
+# after the chest fell short while a budget paid above the usual. In between, the budgets
 # are changed in the Community Economy panel. AI communities never see it
 # (kehillah_budget_ai_effect).
 # =====================================================================
@@ -146,7 +146,7 @@ kehillah_budget.0001 = {
 			primary_title = { NOT = { has_variable = kehillah_budget_reviewed } }
 			AND = {
 				kehillah_budget_short_trigger = yes
-				kehillah_budget_any_generous_trigger = yes
+				kehillah_budget_any_raised_trigger = yes
 			}
 		}
 	}
@@ -155,37 +155,43 @@ kehillah_budget.0001 = {
 
 	option = { # Affluence first
 		name = kehillah_budget.0001.a
+		# With many to pay, a tenth of the income can be less than the usual pay.
+		trigger = { kehillah_budget_affluence_at_p10_value > 1 }
 		custom_tooltip = kehillah_budget.0001.a.tt
 		hidden_effect = { kehillah_budget_favour_effect = { PILLAR = affluence OTHER = stability THIRD = greatness } }
 	}
 
 	option = { # Stability first
 		name = kehillah_budget.0001.b
+		# With many to pay, a tenth of the income can be less than the usual pay.
+		trigger = { kehillah_budget_stability_at_p10_value > 1 }
 		custom_tooltip = kehillah_budget.0001.b.tt
 		hidden_effect = { kehillah_budget_favour_effect = { PILLAR = stability OTHER = affluence THIRD = greatness } }
 	}
 
 	option = { # Greatness first
 		name = kehillah_budget.0001.c
+		# With many to pay, a tenth of the income can be less than the usual pay.
+		trigger = { kehillah_budget_greatness_at_p10_value > 1 }
 		custom_tooltip = kehillah_budget.0001.c.tt
 		hidden_effect = { kehillah_budget_favour_effect = { PILLAR = greatness OTHER = affluence THIRD = stability } }
 	}
 
-	option = { # Back to the customary budgets
+	option = { # Back to the usual pay
 		name = kehillah_budget.0001.d
 		trigger = {
-			NOT = { kehillah_budget_all_customary_trigger = yes }
+			NOT = { kehillah_budget_all_usual_trigger = yes }
 			NOT = { kehillah_budget_short_trigger = yes }
 		}
 		custom_tooltip = kehillah_budget.0001.d.tt
-		hidden_effect = { kehillah_budget_set_all_effect = { LEVEL = 0 } }
+		hidden_effect = { kehillah_budget_reset_all_effect = yes }
 	}
 
-	option = { # Cut all three
+	option = { # Half pay for all three
 		name = kehillah_budget.0001.e
 		trigger = { kehillah_budget_short_trigger = yes }
 		custom_tooltip = kehillah_budget.0001.e.tt
-		hidden_effect = { kehillah_budget_set_all_effect = { LEVEL = -1 } }
+		hidden_effect = { kehillah_budget_set_all_effect = { LEVEL = half } }
 	}
 
 	option = { # Change nothing

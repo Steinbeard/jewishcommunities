@@ -49,7 +49,6 @@ INPUTS = {
         ('seats', None, 'Seats on the [council|E] stand empty'),
         ('families', 'The leading families stand with us', None),
         ('events', 'The community pulled together', 'The community is shaken'),
-        ('budget', 'The chest pays well for good order', 'The chest spends little on good order'),
     ],
     # A record (kehillah_record_values.txt): what the community is known for.
     # KehillahRecord...: the words, with the names on hover (scripts/kehillah_record_build.py).
