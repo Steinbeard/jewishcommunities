@@ -326,11 +326,14 @@ FOLD = "GetVariableSystem.Exists('kehillah_wp_fold_budget')"
 
 
 def scripted_guis():
-    o = [HEAD + '# Shown = the current level (the button reads as pressed).\n']
+    o = [HEAD + '# Shown = the current level (the button reads as pressed). It stays enabled through the\n'
+         '# year of waiting, because a disabled button does not look pressed. So the effect asks again.\n']
     for p in PILLARS:
         for key, *_ in LEVELS:
             shown = (f'primary_title ?= {{ NOT = {{ has_variable = kehillah_budget_{p}_level }} }}' if key == 'usual' else
                      f'primary_title ?= {{ has_variable = kehillah_budget_{p}_level var:kehillah_budget_{p}_level = flag:{key} }}')
+            # The usual pay chosen again changes nothing, so it must not start a year's wait.
+            changes = f'primary_title = {{ has_variable = kehillah_budget_{p}_level }} ' if key == 'usual' else ''
             o.append(f'''
 kehillah_budget_{p}_{key} = {{
 	scope = character
@@ -343,7 +346,12 @@ kehillah_budget_{p}_{key} = {{
 			kehillah_budget_can_set_trigger = {{ PILLAR = {p} LEVEL = {key} }}
 		}}
 	}}
-	effect = {{ kehillah_budget_set_effect = {{ PILLAR = {p} LEVEL = {key} }} }}
+	effect = {{
+		if = {{
+			limit = {{ {changes}kehillah_budget_can_set_trigger = {{ PILLAR = {p} LEVEL = {key} }} }}
+			kehillah_budget_set_effect = {{ PILLAR = {p} LEVEL = {key} }}
+		}}
+	}}
 }}
 ''')
     return ''.join(o)
@@ -359,7 +367,7 @@ def gui():
             buttons += f'''    button_standard = {{ position = {{ {10 + i * 82} 32 }} size = {{ 78 28 }}
      text = "kehillah_budget_{key}"
      down = "[{sgui}.IsShown({LEADER})]"
-     enabled = "[{sgui}.IsValid({LEADER})]"
+     enabled = "[Or({sgui}.IsValid({LEADER}), {sgui}.IsShown({LEADER}))]"
      onclick = "[{sgui}.Execute({LEADER})]"
      tooltip = "kehillah_budget_{p}_{key}_tt"
     }}
