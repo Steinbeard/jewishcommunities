@@ -1,18 +1,76 @@
 ﻿namespace = kehillah_david_story
 
-# A scene for the 1066 adventurer; starts on new games or yearly backfill.
+# Supper at Yosef ha-Nagid's house: David may set out, wait, or decline.
+# A normal window on purpose: the fullscreen one draws no portraits.
 kehillah_david_story.0001 = {
  type = character_event
- window = fullscreen_event
- queue_icon = "gfx/interface/icons/splash_icons/splash_byzantine.dds"
  title = kehillah_david_story.0001.t
  desc = kehillah_david_story.0001.desc
  theme = laamp
- override_background = { reference = ep3_fullscreen_adventurer_positive }
- left_portrait = { character = root animation = personality_rational }
- trigger = { this = character:9001102 is_alive = yes is_ai = no NOT = { has_variable = kehillah_david_story_intro_seen } }
- immediate = { set_variable = { name = kehillah_david_story_intro_seen value = yes } }
- option = { name = kehillah_david_story.0001.a }
+ override_background = { reference = bp1_relaxing_room_mena }
+ left_portrait = { character = root animation = thinking }
+ right_portrait = { character = scope:kehillah_david_host animation = personality_honorable }
+ lower_right_portrait = { character = scope:kehillah_david_brother }
+ trigger = {
+  this = character:9001102
+  is_alive = yes
+  is_ai = no
+  NOT = { has_variable = kehillah_david_story_intro_seen }
+  character:9000216 ?= { is_alive = yes }
+  character:9002055 ?= { is_alive = yes }
+  exists = title:d_kehillah_baghdad.holder
+ }
+ immediate = {
+  set_variable = { name = kehillah_david_story_intro_seen value = yes }
+  character:9000216 = { save_scope_as = kehillah_david_host }
+  title:d_kehillah_baghdad.holder = { save_scope_as = kehillah_david_baghdad_leader }
+  character:9002055 = { save_scope_as = kehillah_david_brother }
+ }
+ # Set out now. The player's own planner opens, so he can see to provisions
+ # and guards, or close it and leave later.
+ option = {
+  name = kehillah_david_story.0001.a
+  custom_tooltip = kehillah_david_story_begins_tt
+  hidden_effect = { kehillah_david_story_begin_effect = yes }
+  if = {
+   # He may already be on the road to an activity on the first day.
+   limit = {
+    exists = domicile
+    is_travelling = no
+    is_imprisoned = no
+    NOT = { exists = involved_activity }
+   }
+   custom_tooltip = kehillah_david_story_plan_journey_tt
+   start_travel_plan = {
+    destination = title:d_kehillah_baghdad.title_capital_county.title_province
+    players_use_planner = yes
+    travel_with_domicile = yes
+    return_trip = no
+   }
+  }
+ }
+ # Raise money first.
+ option = {
+  name = kehillah_david_story.0001.b
+  custom_tooltip = kehillah_david_story_begins_tt
+  hidden_effect = { kehillah_david_story_begin_effect = yes }
+  scope:kehillah_david_host = {
+   pay_short_term_gold = { target = root gold = medium_gold_value }
+  }
+ }
+ # Decline the story.
+ option = {
+  name = kehillah_david_story.0001.c
+  custom_tooltip = kehillah_david_story_declined_tt
+  hidden_effect = {
+   set_variable = { name = kehillah_david_story_finished value = yes }
+   # The yearly backfill may have begun it while this window was open.
+   random_owned_story = { type = story_kehillah_david_exile end_story = yes }
+  }
+  scope:kehillah_david_host = {
+   add_opinion = { target = root modifier = pleased_opinion opinion = 20 }
+  }
+ }
 }
 
 # Arrival opens a conversation, but does not grant the community seat.

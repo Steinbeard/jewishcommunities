@@ -31,4 +31,23 @@ class DavidStoryTests(unittest.TestCase):
         self.assertNotIn("change_title_holder", events)
         self.assertIn("kehillah_david_story_finished", events)
 
+    def test_openings_of_david_and_petahiah_offer_a_choice(self):
+        # The fullscreen window has no portrait slots, so these two avoid it.
+        for path, event, finished, loc_path in (
+            ("events/kehillah_david_story_events.txt", "kehillah_david_story.0001", "kehillah_david_story_finished", "kehillah_david_story"),
+            ("events/kehillah_petahiah_events.txt", "kehillah_petahiah.1", "kehillah_petahiah_finished", "kehillah_petahiah"),
+        ):
+            body = re.search(rf"(?ms)^{re.escape(event)} = \{{.*?^\}}", read(path)).group(0)
+            self.assertNotIn("window = fullscreen_event", body)
+            self.assertIn("right_portrait", body)
+            options = re.split(r"(?m)^\s+option = \{", body)[1:]
+            self.assertEqual(len(options), 3)
+            self.assertIn("players_use_planner = yes", options[0])
+            self.assertIn("is_travelling = no", options[0])
+            self.assertIn(finished, options[2])
+            self.assertNotIn("create_story", options[2])
+            loc = read(f"localization/english/{loc_path}_l_english.yml")
+            for key in re.findall(r"(?m)^\s*(?:title|desc|name|custom_tooltip) = (\w+[\w.]*)", body):
+                self.assertRegex(loc, rf"(?m)^ {re.escape(key)}:0 ")
+
 if __name__ == "__main__": unittest.main()

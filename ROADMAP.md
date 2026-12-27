@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**How a story opens 2026-12-27, Daniel's request, not yet seen in game.** The first events of David ben Hezekiah and Petahiah were fullscreen pictures with one empty button. Each is now a scene with a second person in it and three choices: set out, wait and prepare, or decline the story. [The note, the pattern and what to look at](docs/implementation/2026-12-27-how-stories-open.md).
+
 **A courtroom and synagogues 2026-12-27, Daniel's request, not yet seen in game.** About 600 of our events, 490 of them Bet Din cases, stood in vanilla's empty stone church. Sittings of the Bet Din now have a painted courtroom, and other `faith` events of a Jewish character a painted synagogue, European or MENA. Seven decisions lost awkward vanilla pictures. Note and checklist: [court and synagogue rooms](docs/implementation/2026-12-27-court-and-synagogue-rooms.md).
 
 **The rebuilt Temple 2026-12-27, Daniel's request, not yet seen in game.** Three painted backgrounds (the outer court, the great altar, the heikhal) for the chain of [the rebuilt Temple](docs/implementation/2026-12-27-temple-rebuilt.md), into which this session's own three events were joined, and for pilgrimages to Jerusalem once it stands. A Jewish pilgrim there may now bring a bull or a lamb, serve as a Kohen, or watch. [The note and test list](docs/implementation/2026-12-27-temple-backgrounds.md).

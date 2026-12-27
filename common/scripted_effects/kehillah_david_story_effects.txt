@@ -1,5 +1,6 @@
 ﻿# Only the historical claimant while player-controlled and still adventuring.
-# The yearly backfill starts old saves; the finished marker prevents restarts.
+# The yearly backfill starts old saves; the finished marker prevents restarts,
+# and is also set when the player declines the story in the opening.
 kehillah_david_story_start_effect = {
  if = {
   limit = {
@@ -10,10 +11,26 @@ kehillah_david_story_start_effect = {
    NOT = { has_variable = kehillah_david_story_finished }
    NOT = { owns_story_of_type = story_kehillah_david_exile }
   }
-  create_story = story_kehillah_david_exile
+  # The opening asks him, and its options begin the story. The scene is set
+  # at Yosef ha-Nagid's table, with his brother Yitzhak; without either of
+  # them the story begins on its own.
   if = {
-   limit = { NOT = { has_variable = kehillah_david_story_intro_seen } }
+   limit = {
+    NOT = { has_variable = kehillah_david_story_intro_seen }
+    character:9000216 ?= { is_alive = yes }
+    character:9002055 ?= { is_alive = yes }
+    exists = title:d_kehillah_baghdad.holder
+   }
    trigger_event = { id = kehillah_david_story.0001 days = 1 }
   }
+  else = { kehillah_david_story_begin_effect = yes }
+ }
+}
+
+# Scope: David. Safe to call twice.
+kehillah_david_story_begin_effect = {
+ if = {
+  limit = { NOT = { owns_story_of_type = story_kehillah_david_exile } }
+  create_story = story_kehillah_david_exile
  }
 }
