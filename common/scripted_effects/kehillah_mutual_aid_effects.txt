@@ -71,6 +71,14 @@ kehillah_aid_open_need_effect = {
 			exists = primary_title
 		}
 		set_variable = { name = kehillah_aid_for_title value = primary_title }
+		# Whatever a computer community asks for, it is long before it asks again.
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { var:kehillah_aid_kind = flag:ransom }
+			}
+			primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
+		}
 	}
 	else_if = {
 		limit = {
@@ -801,10 +809,11 @@ kehillah_aid_quarterly_effect = {
 			}
 			if = {
 				limit = {
-					is_ai = yes
-					primary_title = { NOT = { has_variable = kehillah_aid_relief_cooldown } }
+					kehillah_aid_ai_rested_trigger = yes
+					kehillah_aid_ai_destitute_trigger = yes
+					# A young one writes as such, below.
+					primary_title = { kehillah_young_community_trigger = no }
 				}
-				primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
 				kehillah_aid_open_need_effect = { KIND = relief SIZE = kehillah_aid_relief_size WIDE = no }
 			}
 			else_if = {
@@ -827,17 +836,13 @@ kehillah_aid_quarterly_effect = {
 		# 2. A young AI community that cannot feed itself writes to the others.
 		if = {
 			limit = {
-				is_ai = yes
 				NOT = { has_variable = kehillah_aid_kind }
-				primary_title = {
-					kehillah_young_community_trigger = yes
-					NOT = { has_variable = kehillah_aid_relief_cooldown }
-				}
-				kehillah_aid_expected_giver_trigger = no
+				kehillah_aid_ai_rested_trigger = yes
+				kehillah_aid_ai_destitute_trigger = yes
+				primary_title = { kehillah_young_community_trigger = yes }
 			}
 			random = {
 				chance = 25
-				primary_title = { set_variable = { name = kehillah_aid_relief_cooldown value = yes years = kehillah_aid_relief_cooldown_years } }
 				kehillah_aid_open_need_effect = { KIND = young SIZE = kehillah_aid_relief_size WIDE = no }
 			}
 		}
@@ -1088,7 +1093,13 @@ kehillah_aid_on_death_effect = {
 kehillah_aid_refugees_taken_in_effect = {
 	hidden_effect = {
 		if = {
-			limit = { NOT = { has_variable = kehillah_aid_kind } }
+			limit = {
+				NOT = { has_variable = kehillah_aid_kind }
+				trigger_if = {
+					limit = { is_ai = yes }
+					kehillah_aid_ai_rested_trigger = yes
+				}
+			}
 			kehillah_aid_open_need_effect = { KIND = refugees SIZE = kehillah_aid_refugee_size WIDE = no }
 		}
 	}
