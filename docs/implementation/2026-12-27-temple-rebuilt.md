@@ -19,7 +19,7 @@ Finishing the Temple in Jerusalem used to pass without a word. Now it starts a c
 | .0005 | 40 to 70 days later, to the leader of every community and every landed Jewish ruler | Go, send a gift, or stay. Staying costs nothing |
 
 - **What is skipped.** With a High Priest already sitting: .0001 and .0002. With the service already restored: .0003. With no Kohen anywhere: everything up to the letter, which then says that there is no High Priest.
-- **Who is found.** The court, then the realm, then everywhere, until there are two: grown, free men of the builder's faith who rule nothing. Outside his own court, not a lord's heir. Piety is read from zeal and virtues, because courtiers gather none.
+- **Who is found.** The court, then the realm, then everywhere, until there are two: grown, free men of the builder's faith who rule nothing. Never a lord's heir, the builder's own included: the High Priest is on the church's government, which inherits no land, and a player could not go on as him. Piety is read from zeal and virtues, because courtiers gather none.
 - **Two sides on the offerings.** A rite that holds Messianic Hope, Temple Service or Sacred Homeland wants them. Any other that holds Sacred Liturgy or Scholarly Study wants prayer. Its leaders are pleased (+20) or disappointed (-15). Nobody else minds.
 - **Jerusalem** gains *Pilgrims at the Temple* when the letters go out. It ends when the Temple is gone or no Jew holds the county, and comes back if one does again.
 - **The journey** is made on the map by a player, there and back. A computer leader pays for it instead. A player who closes the planner gets the letter again.
