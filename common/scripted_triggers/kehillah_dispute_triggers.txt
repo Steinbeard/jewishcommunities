@@ -37,10 +37,44 @@ kehillah_dispute_able_trigger = {
 	kehillah_has_seat_claim_trigger = { SEAT = $SEAT$ }
 }
 
+# Scope: a character. He has led the community of $SEAT$ before.
+kehillah_dispute_led_before_trigger = {
+	save_temporary_scope_as = kds_maybe_former
+	$SEAT$ = { any_past_holder = { this = scope:kds_maybe_former } }
+}
+
+# Scope: a character. He is driven to dispute $SEAT$ (Daniel, 2026-12-27:
+# only the ambitious, the arrogant and the stubborn, so that it stays rare).
+# A vengeful man only where he was put out himself, and a wanderer who
+# already set out to press his claim. Quiet characters never do.
+kehillah_dispute_driven_trigger = {
+	NOR = {
+		has_trait = content
+		has_trait = humble
+		has_trait = craven
+		has_trait = lazy
+	}
+	OR = {
+		has_trait = ambitious
+		has_trait = arrogant
+		has_trait = stubborn
+		AND = {
+			has_trait = vengeful
+			kehillah_dispute_led_before_trigger = { SEAT = $SEAT$ }
+		}
+		AND = {
+			has_government = landless_adventurer_government
+			exists = var:kehillah_means_to_press
+			var:kehillah_means_to_press = $SEAT$
+		}
+	}
+}
+
 # Scope: a character. The computer may open a dispute over $SEAT$ for him.
 kehillah_dispute_ai_claimant_trigger = {
 	is_alive = yes
 	is_ai = yes
+	kehillah_dispute_driven_trigger = { SEAT = $SEAT$ }
 	kehillah_dispute_able_trigger = { SEAT = $SEAT$ }
 	kehillah_leadership_gender_eligible_for_trigger = { SEAT = $SEAT$ }
 	NOT = { this = $SEAT$.holder }
