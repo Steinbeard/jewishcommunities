@@ -38,7 +38,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_county_view.gui` | 894 | - |
 | `gui/window_decisions.gui` | 32 | - |
 | `gui/window_domicile.gui` | 468 | `kehillah_building_roles.py`, `kehillah_employment.py`, `kehillah_quarter_scene_preview.py`, `kehillah_workplace_ui.py` |
-| `gui/window_faith.gui` | 46 | - |
+| `gui/window_faith.gui` | 62 | - |
 | `gui/window_military.gui` | 39 | - |
 | `gui/window_my_realm.gui` | 614 | - |
 | `gui/window_title_appointment.gui` | 273 | - |
@@ -50,7 +50,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 
 | Our file | Vanilla file | Replaced | Script that mentions it |
 |---|---|---|---|
-| `common/buildings/kehillah_temple_in_jerusalem_override.txt` | `common/buildings/special_buildings/00_special_buildings.txt` | `temple_in_jerusalem_01` | - |
+| `common/buildings/special_buildings/zz_kehillah_temple_in_jerusalem_override.txt` | `common/buildings/special_buildings/00_special_buildings.txt` | `temple_in_jerusalem_01` | - |
 | `common/casus_belli_types/kehillah_tributary_independence_override.txt` | `common/casus_belli_types/00_tributarize.txt` | `tributary_independence_war` | - |
 | `common/character_interactions/kehillah_charter_petition_interactions.txt` | `common/character_interactions/00_modifiy_vassal_contract.txt` | `subject_modify_tributary_contract_interaction` | - |
 | `common/character_interactions/kehillah_culture_conversion_override.txt` | `common/character_interactions/00_culture_interactions.txt` | `request_culture_conversion_interaction` | - |
