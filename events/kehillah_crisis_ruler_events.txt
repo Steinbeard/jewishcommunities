@@ -1,0 +1,136 @@
+﻿# =====================================================================
+# A CRISIS REACHES THE RULER (2026-12-27; docs/spec/2026-12-26-rulers-
+# record-and-expulsions.md). A player who rules over a threatened
+# community is asked what he will do, on the day it begins.
+#   .0001  the choice: send men, promise protection, stand by
+#   .0010  hidden, on the community's leader: his soldiers take the field
+# =====================================================================
+namespace = kehillah_crisis_ruler
+
+# Root: the ruler. Scopes from kehillah_crisis_tell_sovereign_effect:
+# kehillah_ruler_notice_title, _county, _agitator.
+kehillah_crisis_ruler.0001 = {
+	type = character_event
+	title = kehillah_crisis_ruler_begins_t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_ruler_notice_agitator = { has_character_flag = kehillah_mob_preaching } }
+				desc = kehillah_crisis_ruler.0001.desc_preaching
+			}
+			desc = kehillah_crisis_ruler.0001.desc_host
+		}
+		desc = kehillah_crisis_ruler.0001.desc_ask
+	}
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+	right_portrait = {
+		character = scope:kehillah_ruler_notice_leader
+		animation = worry
+	}
+	lower_right_portrait = scope:kehillah_ruler_notice_agitator
+
+	trigger = {
+		scope:kehillah_ruler_notice_agitator = { is_alive = yes }
+		exists = scope:kehillah_ruler_notice_title.holder
+		scope:kehillah_ruler_notice_title = {
+			var:kehillah_mob_threat ?= scope:kehillah_ruler_notice_agitator
+			has_variable = kehillah_crisis_stage
+			var:kehillah_crisis_stage <= 2
+		}
+	}
+	immediate = {
+		scope:kehillah_ruler_notice_title.holder = { save_scope_as = kehillah_ruler_notice_leader }
+	}
+
+	# Send men. A pledged lord's soldiers join when the host rises
+	# (kehillah_mob_raise_acknowledged_effect); if it has risen, at once.
+	option = {
+		name = kehillah_crisis_ruler.0001.a
+		trigger = { gold >= medium_gold_value }
+		show_as_unavailable = { gold < medium_gold_value }
+		remove_short_term_gold = medium_gold_value
+		scope:kehillah_ruler_notice_title = { set_variable = { name = kehillah_mob_men_by value = root } }
+		scope:kehillah_ruler_notice_leader = { kehillah_ruler_deed_effect = { DEED = pledged LORD = root } }
+		if = {
+			limit = { scope:kehillah_ruler_notice_agitator = { has_character_flag = kehillah_mob_preaching } }
+			custom_tooltip = kehillah_crisis_ruler.0001.a.tt_pledge
+		}
+		else = {
+			custom_tooltip = kehillah_crisis_ruler.0001.a.tt_now
+			hidden_effect = {
+				save_scope_as = kehillah_crisis_ruler_sender
+				scope:kehillah_ruler_notice_leader = { trigger_event = { id = kehillah_crisis_ruler.0010 days = 1 } }
+			}
+		}
+		hidden_effect = { kehillah_crisis_ruler_tell_leader_effect = { ANSWER = men } }
+	}
+
+	# Promise them protection, to the anger of the clergy.
+	option = {
+		name = kehillah_crisis_ruler.0001.b
+		if = {
+			limit = { scope:kehillah_ruler_notice_title = { kehillah_crisis_title_armed_race_running_trigger = yes } }
+			custom_tooltip = kehillah_crisis_tt_held_large
+		}
+		else = { custom_tooltip = kehillah_crisis_tt_spared_large }
+		hidden_effect = {
+			scope:kehillah_ruler_notice_title = {
+				if = {
+					limit = { kehillah_crisis_title_armed_race_running_trigger = yes }
+					kehillah_crisis_armed_race_add_effect = { CATALYST = kehillah_crisis_shield_catalyst POINTS = kehillah_crisis_held_lord_points }
+				}
+				else = { kehillah_crisis_race_add_effect = { CATALYST = kehillah_crisis_shield_catalyst POINTS = kehillah_crisis_ev_large } }
+				set_variable = { name = kehillah_crisis_lord_condemned value = yes }
+			}
+			kehillah_crisis_ruler_tell_leader_effect = { ANSWER = word }
+		}
+		scope:kehillah_ruler_notice_leader = { kehillah_ruler_deed_effect = { DEED = pledged LORD = root } }
+		if = {
+			limit = {
+				exists = cp:councillor_court_chaplain
+				cp:councillor_court_chaplain = { NOT = { is_jewish_character_trigger = yes } }
+			}
+			cp:councillor_court_chaplain = {
+				add_opinion = {
+					target = root
+					modifier = kehillah_ruler_shielded_jews_clergy_opinion
+				}
+			}
+		}
+	}
+
+	# Stand by.
+	option = {
+		name = kehillah_crisis_ruler.0001.c
+		scope:kehillah_ruler_notice_leader = { kehillah_ruler_deed_effect = { DEED = refused LORD = root } }
+		hidden_effect = { kehillah_crisis_ruler_tell_leader_effect = { ANSWER = nothing } }
+	}
+}
+
+# Root: the community's leader. scope:kehillah_crisis_ruler_sender's
+# soldiers join the war against the host.
+kehillah_crisis_ruler.0010 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		scope:kehillah_crisis_ruler_sender = { is_alive = yes }
+		primary_title ?= {
+			exists = var:kehillah_mob_threat
+			NOT = { has_variable = kehillah_crisis_men_came }
+			var:kehillah_mob_threat = {
+				is_alive = yes
+				NOT = { has_character_flag = kehillah_mob_preaching }
+			}
+		}
+	}
+	immediate = {
+		primary_title.var:kehillah_mob_threat = { save_scope_as = kehillah_mob_leader }
+		primary_title = { set_variable = { name = kehillah_mob_men_by value = scope:kehillah_crisis_ruler_sender } }
+		kehillah_mob_lord_raises_men_effect = { DEFENDER = scope:kehillah_crisis_ruler_sender }
+		debug_log = "kehillah_crisis_ruler.0010: the ruler's men take the field"
+	}
+}

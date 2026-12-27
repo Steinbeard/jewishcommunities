@@ -1913,6 +1913,8 @@ kehillah_mob_lord_raises_men_effect = {
 			exists = scope:kehillah_mob_war
 		}
 		scope:kehillah_mob_war = { add_defender = scope:kehillah_mob_defender }
+		primary_title = { set_variable = { name = kehillah_crisis_men_came value = yes years = 1 } }
+		kehillah_ruler_deed_effect = { DEED = sent_men LORD = scope:kehillah_mob_defender }
 		scope:kehillah_mob_defender = {
 			spawn_army = {
 				name = kehillah_mob_defenders_name
@@ -2019,7 +2021,11 @@ kehillah_mob_ai_answers_effect = {
 	if = {
 		limit = {
 			NOT = { scope:kehillah_mob_leader = { has_character_flag = kehillah_mob_preaching } }
-			primary_title = { NOT = { has_variable = kehillah_mob_ai_asked_men } }
+			primary_title = {
+				NOT = { has_variable = kehillah_mob_ai_asked_men }
+				# Someone's soldiers are here already (2026-12-27).
+				NOT = { has_variable = kehillah_crisis_men_came }
+			}
 		}
 		primary_title = { set_variable = { name = kehillah_mob_ai_asked_men value = yes years = 1 } }
 		domicile.domicile_location.county.holder ?= {
@@ -2030,7 +2036,13 @@ kehillah_mob_ai_answers_effect = {
 				}
 				save_scope_as = recipient
 				debug_log = "kehillah_mob_ai_answers_effect: asks the lord to ride out"
-				scope:actor = {
+				# A player answers for himself (2026-12-27).
+				if = {
+					limit = { is_ai = no }
+					set_variable = { name = kehillah_crisis_plea_from value = scope:actor days = 30 }
+					trigger_event = { id = kehillah_crisis_race.0210 days = 2 }
+				}
+				else = { scope:actor = {
 					random_list = {
 						0 = {
 							modifier = { add = kehillah_mob_ask_men_chance_value }
@@ -2040,9 +2052,10 @@ kehillah_mob_ai_answers_effect = {
 						0 = {
 							modifier = { add = kehillah_mob_ask_men_fail_value }
 							scope:kehillah_mob_leader = { add_to_variable_list = { name = kehillah_mob_men_refused_list target = scope:recipient } }
+							kehillah_ruler_deed_effect = { DEED = refused LORD = scope:recipient }
 						}
 					}
-				}
+				} }
 			}
 		}
 	}

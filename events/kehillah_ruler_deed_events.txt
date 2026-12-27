@@ -1,0 +1,48 @@
+﻿# Hidden bookkeeping for kehillah_ruler_deed_effects.txt (2026-12-27).
+namespace = kehillah_ruler_deed
+
+# Root: the ruler. Word of what he did reaches the other communities.
+kehillah_ruler_deed.0001 = {
+	type = character_event
+	hidden = yes
+	trigger = { exists = scope:kehillah_deed_kind }
+	immediate = { kehillah_ruler_deed_spread_by_kind_effect = yes }
+}
+
+# Root: a community's new leader. He is told what its ruler has been to it.
+kehillah_ruler_deed.0002 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		government_has_flag = government_is_kehillah
+		exists = domicile.domicile_location.county.holder.top_liege
+		NOT = { this = domicile.domicile_location.county.holder.top_liege }
+		domicile.domicile_location.county.holder.top_liege = {
+			has_variable = kehillah_deeds_standing
+			save_temporary_scope_as = kehillah_deed_lord
+		}
+		NOT = { has_opinion_modifier = { target = scope:kehillah_deed_lord modifier = kehillah_deed_remembered_kind_opinion } }
+		NOT = { has_opinion_modifier = { target = scope:kehillah_deed_lord modifier = kehillah_deed_remembered_unkind_opinion } }
+	}
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege = {
+			save_scope_as = kehillah_deed_lord
+			save_scope_value_as = { name = kehillah_deed_memory value = kehillah_deeds_remembered_value }
+		}
+		kehillah_deed_remember_effect = { RULER = scope:kehillah_deed_lord }
+	}
+}
+
+# Console only, as a Kehillah leader: what the ruler above him stands at, in debug.log.
+kehillah_ruler_deed.9001 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		domicile.domicile_location.county.holder.top_liege ?= {
+			set_variable = { name = kehillah_deeds_probe value = kehillah_deeds_standing_value days = 1 }
+			debug_log = "kehillah_ruler_deed.9001: standing [THIS.Char.MakeScope.Var('kehillah_deeds_probe').GetValue|0]"
+			debug_log_scopes = yes
+		}
+	}
+}

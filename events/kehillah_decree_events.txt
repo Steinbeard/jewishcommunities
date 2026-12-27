@@ -99,10 +99,8 @@ scripted_effect kehillah_decree_petition_effect = {
 # Pay to have it laid aside: no gamble, only the price.
 scripted_effect kehillah_decree_pay_effect = {
 	kehillah_decree_mark_done_effect = { ONCE = pay }
-	pay_short_term_gold = {
-		target = scope:kehillah_incident_host
-		gold = kehillah_incident_bribe_cost_value
-	}
+	# The community's silver, from its chest (2026-12-27).
+	kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_incident_host AMOUNT = kehillah_incident_bribe_cost_value }
 	if = {
 		limit = { scope:kehillah_incident_host ?= { is_ai = no } }
 		kehillah_decree_ask_lord_effect = { ASK = pay }
@@ -259,7 +257,12 @@ kehillah_decree.0001 = {
 	}
 	option = {
 		name = kehillah_decree.pay
-		trigger = { gold >= kehillah_incident_bribe_cost_value }
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_incident_bribe_cost_value
+			}
+		}
 		show_as_unavailable = { always = yes }
 		ai_chance = {
 			base = 20
@@ -368,7 +371,10 @@ kehillah_decree.0010 = {
 		name = kehillah_decree.pay
 		trigger = {
 			kehillah_decree_not_done_trigger = { ONCE = pay }
-			gold >= kehillah_incident_bribe_cost_value
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= kehillah_incident_bribe_cost_value
+			}
 		}
 		show_as_unavailable = { always = yes }
 		kehillah_decree_pay_effect = yes
@@ -642,10 +648,7 @@ kehillah_decree.0110 = {
 		}
 		if = {
 			limit = { var:kehillah_decree_ask ?= flag:pay }
-			pay_short_term_gold = {
-				target = scope:kehillah_decree_asker_scope
-				gold = kehillah_incident_bribe_cost_value
-			}
+			kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_decree_asker_scope AMOUNT = kehillah_incident_bribe_cost_value }
 		}
 		else_if = {
 			limit = { var:kehillah_decree_ask ?= flag:leave }
@@ -708,14 +711,17 @@ kehillah_decree.0070 = {
 		trigger = {
 			primary_title.var:kehillah_decree_verdict ?= flag:enforced
 			kehillah_decree_kind_trigger = { KIND = servants }
-			gold >= 25
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= 25
+			}
 			custom_tooltip = { text = kehillah_decree_done_already_tt primary_title = { NOT = { has_variable = kehillah_decree_did_own } } }
 		}
 		show_as_unavailable = {
 			primary_title.var:kehillah_decree_verdict ?= flag:enforced
 			kehillah_decree_kind_trigger = { KIND = servants }
 		}
-		remove_short_term_gold = 25
+		kehillah_spend_communal_funds_effect = { AMOUNT = 25 }
 		kehillah_earnings_gain_effect = { SIZE = minor }
 		primary_title = { set_variable = { name = kehillah_decree_did_own value = yes } }
 		ai_chance = { base = 40 }
@@ -726,14 +732,14 @@ kehillah_decree.0070 = {
 		trigger = {
 			NOT = { primary_title.var:kehillah_decree_verdict ?= flag:enforced }
 			exists = scope:kehillah_incident_host
-			gold >= 20
+			custom_tooltip = {
+				text = kehillah_ap_chest_holds_it_tt
+				kehillah_communal_funds_value >= 20
+			}
 			custom_tooltip = { text = kehillah_decree_done_already_tt primary_title = { NOT = { has_variable = kehillah_decree_did_thanks } } }
 		}
 		show_as_unavailable = { NOT = { primary_title.var:kehillah_decree_verdict ?= flag:enforced } }
-		pay_short_term_gold = {
-			target = scope:kehillah_incident_host
-			gold = 20
-		}
+		kehillah_pay_communal_funds_effect = { TARGET = scope:kehillah_incident_host AMOUNT = 20 }
 		scope:kehillah_incident_host = { kehillah_shift_outlook_effect = { AMOUNT = 3 } }
 		primary_title = { set_variable = { name = kehillah_decree_did_thanks value = yes } }
 		ai_chance = { base = 30 }

@@ -17,18 +17,19 @@ kehillah_expulsion_grace_quarters = 4
 # Quarters a community that stays in hiding has before it is driven out.
 kehillah_expulsion_defiance_quarters = 4
 
-# Share of the leader's gold the host seizes, by how the community left.
+# Share of the community's chest the host seizes, by how it left. The leader's own gold is
+# his (2026-12-27).
 kehillah_expulsion_good_order_seizure = 0.15
 kehillah_expulsion_forced_seizure = 0.5
 kehillah_expulsion_driven_out_seizure = 0.8
 
-# Scope: a Kehillah leader. The gold the host takes when the community
+# Scope: a Kehillah leader. What the host takes from the chest when the community
 # leaves, one value per route (forced, good order, driven out).
 kehillah_expulsion_seized_gold_value = {
 	value = 0
 	if = {
-		limit = { gold > 0 }
-		value = gold
+		limit = { has_treasury = yes treasury > 0 }
+		value = treasury
 		multiply = kehillah_expulsion_forced_seizure
 	}
 	round = yes
@@ -36,8 +37,8 @@ kehillah_expulsion_seized_gold_value = {
 kehillah_expulsion_seized_gold_good_order_value = {
 	value = 0
 	if = {
-		limit = { gold > 0 }
-		value = gold
+		limit = { has_treasury = yes treasury > 0 }
+		value = treasury
 		multiply = kehillah_expulsion_good_order_seizure
 	}
 	round = yes
@@ -45,8 +46,8 @@ kehillah_expulsion_seized_gold_good_order_value = {
 kehillah_expulsion_seized_gold_driven_out_value = {
 	value = 0
 	if = {
-		limit = { gold > 0 }
-		value = gold
+		limit = { has_treasury = yes treasury > 0 }
+		value = treasury
 		multiply = kehillah_expulsion_driven_out_seizure
 	}
 	round = yes
@@ -57,29 +58,41 @@ kehillah_expulsion_seized_gold_driven_out_value = {
 # a community living outside the law falls toward the dissolution floor.
 kehillah_expulsion_defiance_stability_hit = 150
 
-# Scope: a Kehillah leader. The ransom the community offers for a repeal:
-# a fixed sum plus a share of the community's chest, so a rich community's
-# offer is worth the host's attention.
+# Scope: a Kehillah leader. The ransom the community offers for a repeal: a
+# year of what comes into its chest, and never a trifle. The chest pays it
+# (2026-12-27; it was a year of the leader's own income and a quarter of the
+# chest).
 kehillah_expulsion_ransom_value = {
-	value = major_gold_value
-	if = {
-		limit = { kehillah_communal_funds_value > 0 }
-		add = {
-			value = kehillah_communal_funds_value
-			multiply = 0.25
-		}
-	}
+	value = kehillah_communal_native_income_value
+	multiply = 12
+	min = 30
 	round = yes
 }
 
 # ---------------------------------------------------------------------
 # THE HOST'S ANSWER TO A PLEA
 #
-# Scope: the host ruler, with scope:kehillah_exp_leader (the community's
-# leader) saved, and scope:kehillah_exp_ransom set when gold is offered.
+# Scope: the host ruler, with scope:kehillah_exp_leader (the leader who
+# speaks for them all) saved, scope:kehillah_exp_ransom set when gold is
+# offered, scope:kehillah_appeal_others the number of other communities that
+# came, and scope:kehillah_appeal_capital set when his capital's is there.
 # Used as the "repeal" option's ai_chance. The "stand" option has a flat
 # weight of 50 (events/kehillah_expulsion_events.txt, .0002).
 # ---------------------------------------------------------------------
+
+# Scope: a petitioning community's title; root the ruler. Who speaks: his
+# capital's community, else whoever has the best Shtadlan.
+kehillah_appeal_voice_value = {
+	value = 0
+	if = {
+		limit = { exists = holder.cp:councillor_chancellor }
+		add = holder.cp:councillor_chancellor.diplomacy
+	}
+	if = {
+		limit = { holder.domicile.domicile_location.county ?= root.capital_county }
+		add = 1000
+	}
+}
 
 kehillah_expulsion_plea_repeal_weight_value = {
 	value = 15
@@ -90,6 +103,19 @@ kehillah_expulsion_plea_repeal_weight_value = {
 			value = scope:kehillah_exp_leader.cp:councillor_chancellor.diplomacy
 			multiply = 2
 		}
+	}
+	# Many voices, and above all those of his own capital (2026-12-27).
+	if = {
+		limit = { exists = scope:kehillah_appeal_others }
+		add = {
+			value = scope:kehillah_appeal_others
+			multiply = 5
+			max = 25
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_appeal_capital }
+		add = 20
 	}
 	# Gold talks, to a greedy ruler most of all.
 	if = {

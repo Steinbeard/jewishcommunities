@@ -167,6 +167,57 @@ kehillah_loan_proceeds_to_chest_effect = {
 	}
 }
 
+# Scope: a lender who has just been paid $AMOUNT$ of a loan the chest made;
+# scope:kehillah_loan_repaid_debtor paid it. It goes to the community that lent
+# it (kehillah_lent_for), whoever holds the bond (2026-12-27: Baghdad's 70 gold
+# had reached the lender's own first seat). Its leader is told.
+kehillah_loan_proceeds_to_seat_effect = {
+	save_scope_as = kehillah_loan_repaid_lender
+	clear_saved_scope = kehillah_loan_repaid_leader
+	$LOAN$.var:kehillah_lent_for.holder ?= { save_scope_as = kehillah_loan_repaid_leader }
+	if = {
+		limit = {
+			exists = scope:kehillah_loan_repaid_leader
+			NOT = { this = scope:kehillah_loan_repaid_leader }
+		}
+		save_temporary_scope_value_as = {
+			name = kehillah_loan_proceeds
+			value = {
+				value = $AMOUNT$
+				max = gold
+				min = 0
+			}
+		}
+		if = {
+			limit = {
+				scope:kehillah_loan_proceeds > 0
+				scope:kehillah_loan_repaid_leader = { has_treasury = yes }
+			}
+			pay_gold_to_treasury = { target = scope:kehillah_loan_repaid_leader value = scope:kehillah_loan_proceeds }
+		}
+		else_if = {
+			limit = { scope:kehillah_loan_proceeds > 0 }
+			pay_short_term_gold = { target = scope:kehillah_loan_repaid_leader gold = scope:kehillah_loan_proceeds }
+		}
+	}
+	else = { kehillah_loan_proceeds_to_chest_effect = { AMOUNT = $AMOUNT$ } }
+	if = {
+		limit = { NOT = { exists = scope:kehillah_loan_repaid_leader } }
+		save_scope_as = kehillah_loan_repaid_leader
+	}
+	scope:kehillah_loan_repaid_leader = {
+		if = {
+			limit = { is_ai = no }
+			send_interface_message = {
+				type = msg_kehillah_news_money
+				title = kehillah_loan_repaid_chest_t
+				desc = kehillah_loan_repaid_chest_d
+				left_icon = scope:kehillah_loan_repaid_debtor
+			}
+		}
+	}
+}
+
 # Scope: a debtor who has just taken a NEW loan. Vanilla lets the lender
 # demand repayment two years after the loan is made (the story's
 # demand_cooldown; Demand Repayment tests years_since >= 2). The Debtor
@@ -248,13 +299,25 @@ kehillah_community_loans_upkeep_effect = {
 	if = {
 		limit = { exists = primary_title }
 		save_scope_as = kehillah_upkeep_leader
-		primary_title = { save_scope_as = kehillah_upkeep_seat }
 		# 1.
 		every_in_list = {
 			variable = owes_me_money
 			save_temporary_scope_as = kehillah_upkeep_debtor
 			scope:kehillah_upkeep_leader = { kehillah_community_adopt_loans_effect = { DEBTOR = scope:kehillah_upkeep_debtor } }
 		}
+		# 2 and 3, for each community he leads, not only his first title (2026-12-27).
+		every_held_title = {
+			limit = { is_kehillah_title_trigger = yes }
+			kehillah_community_loans_bring_home_effect = yes
+		}
+	}
+}
+
+# Scope: a community title; scope:kehillah_upkeep_leader, who holds it.
+kehillah_community_loans_bring_home_effect = {
+	save_scope_as = kehillah_upkeep_seat
+	if = {
+		limit = { exists = holder }
 		# 2. One loan per debtor per quarter: transfer_loan_effect may end a
 		# story, so this does not iterate the stories it changes.
 		scope:kehillah_upkeep_seat = {
@@ -267,6 +330,20 @@ kehillah_community_loans_upkeep_effect = {
 						story_type = story_cycle_loan
 						var:kehillah_lent_for ?= scope:kehillah_upkeep_seat
 						NOT = { var:lender ?= scope:kehillah_upkeep_leader }
+						# Vanilla merges two like loans to one lender. One made by
+						# his other community stays apart: repaid, it finds its own
+						# chest whoever holds the bond.
+						save_temporary_scope_as = kehillah_upkeep_maybe
+						NOT = {
+							scope:kehillah_upkeep_debtor = {
+								any_owned_story = {
+									story_type = story_cycle_loan
+									var:lender ?= scope:kehillah_upkeep_leader
+									var:instrument ?= scope:kehillah_upkeep_maybe.var:instrument
+									NOT = { var:kehillah_lent_for ?= scope:kehillah_upkeep_seat }
+								}
+							}
+						}
 					}
 					save_temporary_scope_as = kehillah_upkeep_loan
 					var:lender ?= {
@@ -484,7 +561,8 @@ kehillah_bond_chest_collect_effect = {
 				# 2026-12-18: what the chest lent comes back to the chest.
 				if = {
 					limit = { scope:kehillah_bond_loan = { has_variable = kehillah_from_chest } }
-					kehillah_loan_proceeds_to_chest_effect = { AMOUNT = scope:kehillah_bond_collected }
+					scope:kehillah_bond_debtor = { save_scope_as = kehillah_loan_repaid_debtor }
+					kehillah_loan_proceeds_to_seat_effect = { LOAN = scope:kehillah_bond_loan AMOUNT = scope:kehillah_bond_collected }
 				}
 				if = {
 					limit = { is_ai = no }

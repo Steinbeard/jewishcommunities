@@ -12,6 +12,15 @@
 #   kehillah_expulsion_defiant   the community chose to stay in hiding
 #   kehillah_expulsion_pleaded   the Shtadlan has pleaded (once)
 #   kehillah_expulsion_ransomed  a ransom has been offered (once)
+#   kehillah_appeal_open         the ruler has yet to hear this community
+#   kehillah_appeal_choice       flag:plead | ransom | leave | wait
+#   kehillah_appeal_sum          the gold it offers
+#
+# THE APPEAL (2026-12-27). Nobody leaves on the first day. Each community
+# chooses in kehillah_expulsion.0001; a month later the ruler hears all who
+# plead or offer gold together (.0002), once every player leader has chosen,
+# and answers once. Those who chose to leave pack, and go only after he has
+# answered (.0034).
 #
 # BANNED IS WHAT EXPELS, whatever set it: the lower decision, the AI
 # review, a debug event, or a community whose county passes to a realm
@@ -42,7 +51,12 @@ kehillah_expulsion_start_effect = {
 		remove_variable = kehillah_expulsion_defiant
 		remove_variable = kehillah_expulsion_pleaded
 		remove_variable = kehillah_expulsion_ransomed
+		remove_variable = kehillah_appeal_choice
+		remove_variable = kehillah_appeal_sum
+		set_variable = { name = kehillah_appeal_open value = yes }
 	}
+	$HOST$ = { kehillah_appeal_call_effect = yes }
+	kehillah_ruler_deed_effect = { DEED = banned LORD = $HOST$ }
 	debug_log = "kehillah_expulsion_start_effect: an edict of expulsion now runs against this community"
 	debug_log_scopes = yes
 	trigger_event = kehillah_expulsion.0001
@@ -59,6 +73,86 @@ kehillah_expulsion_clear_effect = {
 		remove_variable = kehillah_expulsion_defiant
 		remove_variable = kehillah_expulsion_pleaded
 		remove_variable = kehillah_expulsion_ransomed
+		remove_variable = kehillah_appeal_open
+		remove_variable = kehillah_appeal_choice
+		remove_variable = kehillah_appeal_sum
+	}
+}
+
+# ---------------------------------------------------------------------
+# THE APPEAL
+# ---------------------------------------------------------------------
+
+# Scope: the ruler who issued the edict. One hearing at a time, in a month.
+kehillah_appeal_call_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = kehillah_appeal_called } }
+		add_character_flag = { flag = kehillah_appeal_called days = 60 }
+		trigger_event = { id = kehillah_expulsion.0030 days = 30 }
+	}
+}
+
+# Scope: a Kehillah leader; scope:kehillah_exp_host. What the community
+# chose. A choice made after the ruler answered calls another hearing.
+kehillah_appeal_choose_effect = {
+	primary_title = {
+		# Waiting takes back nothing already said, nor a plea the gold offered.
+		save_scope_value_as = { name = kehillah_appeal_new value = flag:$CHOICE$ }
+		if = {
+			limit = {
+				NOT = {
+					AND = {
+						scope:kehillah_appeal_new = flag:wait
+						has_variable = kehillah_appeal_choice
+					}
+				}
+				NOT = {
+					AND = {
+						scope:kehillah_appeal_new = flag:plead
+						var:kehillah_appeal_choice ?= flag:ransom
+					}
+				}
+			}
+			set_variable = { name = kehillah_appeal_choice value = flag:$CHOICE$ }
+		}
+		set_variable = { name = kehillah_appeal_open value = yes }
+	}
+	scope:kehillah_exp_host ?= { kehillah_appeal_call_effect = yes }
+}
+
+# Scope: the ruler, in .0002. Each community that offered gold pays it from
+# its chest.
+kehillah_appeal_take_gold_effect = {
+	every_in_list = {
+		list = kehillah_appeal_payers
+		limit = { holder.kehillah_communal_funds_value >= var:kehillah_appeal_sum }
+		save_temporary_scope_as = kehillah_appeal_payer
+		holder = { kehillah_pay_communal_funds_effect = { TARGET = root AMOUNT = scope:kehillah_appeal_payer.var:kehillah_appeal_sum } }
+	}
+}
+
+# Scope: the ruler, once he has answered and the edict stands. The hearing
+# is over; the communities that packed go their way.
+kehillah_appeal_close_effect = {
+	save_scope_as = kehillah_exp_host
+	remove_character_flag = kehillah_appeal_called
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { kehillah_appeal_gathered_trigger = { RULER = scope:kehillah_exp_host } }
+		if = {
+			limit = { var:kehillah_appeal_choice ?= flag:leave }
+			holder = {
+				# Computer leaders leave over the next months, not all at once.
+				if = {
+					limit = { is_ai = yes }
+					trigger_event = { id = kehillah_expulsion.0034 days = { 30 120 } }
+				}
+				else = { trigger_event = { id = kehillah_expulsion.0034 days = 1 } }
+			}
+		}
+		remove_variable = kehillah_appeal_open
+		remove_variable = kehillah_appeal_choice
+		remove_variable = kehillah_appeal_sum
 	}
 }
 
@@ -125,6 +219,16 @@ kehillah_expulsion_proclaim_effect = {
 # ---------------------------------------------------------------------
 kehillah_expulsion_lift_effect = {
 	save_scope_as = kehillah_lift_host
+	remove_character_flag = kehillah_appeal_called
+	# 2026-12-27: those who already left hear of it, wherever they are.
+	primary_title = {
+		every_in_list = {
+			variable = kehillah_edict_exiles
+			limit = { is_alive = yes }
+			trigger_event = { id = kehillah_expulsion.0040 days = 14 }
+		}
+		clear_variable_list = kehillah_edict_exiles
+	}
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
@@ -180,6 +284,22 @@ kehillah_expulsion_quarterly_effect = {
 		else_if = {
 			limit = { primary_title = { NOT = { has_variable = kehillah_crisis_intro_pending } } }
 			primary_title = { change_variable = { name = kehillah_expulsion_quarters add = 1 } }
+			# 2026-12-27: an heir keeps his predecessor's edict, and hears
+			# those the dead man never answered.
+			if = {
+				limit = {
+					kehillah_host_bans_jewish_settlement_trigger = yes
+					NOT = { primary_title.var:kehillah_expulsion_host ?= domicile.domicile_location.county.holder.top_liege }
+				}
+				primary_title = { set_variable = { name = kehillah_expulsion_host value = holder.domicile.domicile_location.county.holder.top_liege } }
+			}
+			if = {
+				limit = {
+					primary_title = { has_variable = kehillah_appeal_open }
+					primary_title.var:kehillah_expulsion_host ?= { is_alive = yes }
+				}
+				primary_title.var:kehillah_expulsion_host = { kehillah_appeal_call_effect = yes }
+			}
 			if = {
 				limit = { primary_title = { has_variable = kehillah_expulsion_defiant } }
 				if = {
@@ -209,7 +329,7 @@ kehillah_expulsion_quarterly_effect = {
 
 # ---------------------------------------------------------------------
 # Scope: a Kehillah leader. The community leaves its host realm. The
-# host seizes $SEIZURE$ (a gold script value read on the leader) and
+# host seizes $SEIZURE$ of the community's chest (a script value read on the leader) and
 # every debt it owes the community, then the existing teardown ends the
 # community. $LOG$ names the route for debug.log.
 # ---------------------------------------------------------------------
@@ -225,24 +345,48 @@ kehillah_expulsion_depart_effect = {
 		primary_title.var:kehillah_expulsion_host = { save_scope_as = kehillah_exp_seizer }
 	}
 
-	# 2026-12-24: the community's chest goes on the carts with the leader's own
-	# purse. The host takes his share of both.
+	# 2026-12-27: the crown takes its share of the community's chest, and leaves
+	# the leader's own purse alone. The rest goes on the carts with him.
+	clear_saved_scope = kehillah_exp_seized
+	save_scope_value_as = { name = kehillah_exiles_loaded value = $SEIZURE$ }
+	if = {
+		limit = {
+			exists = scope:kehillah_exp_seizer
+			has_treasury = yes
+			scope:kehillah_exiles_loaded > 0
+		}
+		save_scope_value_as = { name = kehillah_exp_seized value = scope:kehillah_exiles_loaded }
+	}
+	save_scope_value_as = { name = kehillah_exiles_loaded value = 0 }
 	if = {
 		limit = { has_treasury = yes treasury > 0 }
-		save_scope_value_as = { name = kehillah_exiles_loaded value = treasury }
-		remove_treasury = scope:kehillah_exiles_loaded
-		add_gold = scope:kehillah_exiles_loaded
-		save_scope_value_as = { name = kehillah_exiles_before value = gold }
+		save_scope_value_as = {
+			name = kehillah_exiles_loaded
+			value = {
+				value = treasury
+				if = {
+					limit = { exists = scope:kehillah_exp_seized }
+					subtract = scope:kehillah_exp_seized
+				}
+				min = 0
+			}
+		}
 	}
 
 	if = {
 		limit = { exists = scope:kehillah_exp_seizer }
-		# The host's seizure of the community's wealth.
 		if = {
-			limit = { $SEIZURE$ > 0 }
-			pay_short_term_gold = {
-				target = scope:kehillah_exp_seizer
-				gold = $SEIZURE$
+			limit = { exists = scope:kehillah_exp_seized }
+			# The message shows the payment as its effect.
+			send_interface_message = {
+				type = msg_kehillah_news_money_bad
+				title = kehillah_exp_seized_msg_t
+				desc = kehillah_exp_seized_msg_d
+				left_icon = scope:kehillah_exp_seizer
+				pay_treasury = {
+					target = scope:kehillah_exp_seizer
+					value = scope:kehillah_exp_seized
+				}
 			}
 		}
 		# Debts the host and its realm owe the community are void
@@ -253,12 +397,26 @@ kehillah_expulsion_depart_effect = {
 			modifier = kehillah_expelled_us_opinion
 		}
 		primary_title = { save_scope_as = kehillah_exp_left_title }
+		# He is written to if the edict is repealed (kehillah_expulsion.0040).
+		if = {
+			limit = {
+				exists = scope:kehillah_exp_seizer.primary_title
+				primary_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } }
+			}
+			scope:kehillah_exp_seizer.primary_title = {
+				add_to_variable_list = { name = kehillah_edict_exiles target = scope:kehillah_exp_departing }
+			}
+		}
 		scope:kehillah_exp_seizer = {
 			send_interface_message = {
 				type = msg_kehillah_expulsion_done
 				title = kehillah_expulsion_done_msg_title
 				desc = kehillah_expulsion_done_msg_desc
 				left_icon = scope:kehillah_exp_departing
+				if = {
+					limit = { exists = scope:kehillah_exp_seized }
+					custom_tooltip = kehillah_expulsion_done_taken_tt
+				}
 			}
 		}
 	}
@@ -266,21 +424,13 @@ kehillah_expulsion_depart_effect = {
 	# What is left of the chest is still the community's: it goes into the next
 	# one's (kehillah_found_community_effect).
 	if = {
-		limit = {
-			exists = scope:kehillah_exiles_loaded
-			scope:kehillah_exiles_before > 0
-			gold > 0
-		}
-		set_variable = {
-			name = kehillah_exiles_chest
-			value = {
-				value = scope:kehillah_exiles_loaded
-				multiply = gold
-				divide = scope:kehillah_exiles_before
-				round = yes
-			}
-		}
+		limit = { scope:kehillah_exiles_loaded > 0 }
+		remove_treasury = scope:kehillah_exiles_loaded
+		add_gold = scope:kehillah_exiles_loaded
+		set_variable = { name = kehillah_exiles_chest value = scope:kehillah_exiles_loaded }
 	}
+
+	kehillah_exiles_pack_books_effect = yes
 
 	kehillah_expulsion_clear_effect = yes
 	# Exiles (2026-10-13): the leader carries the county he was driven
@@ -311,6 +461,7 @@ kehillah_expulsion_depart_effect = {
 			has_variable = kehillah_exiles_from
 		}
 		remove_variable = kehillah_exiles_from
+		kehillah_exiles_forget_books_effect = yes
 	}
 	every_in_list = {
 		list = kehillah_exile_band
