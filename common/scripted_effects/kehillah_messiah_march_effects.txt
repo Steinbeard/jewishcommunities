@@ -2,9 +2,13 @@
 # THE MARCH ON JERUSALEM, AND THE MESSIAH (2026-12-27; docs/implementation/
 # 2026-12-27-messianic-movements.md, part B).
 #
-# Kept: on the region kms_marching; on whoever leads the war kehillah_ms_march = the
-# region; on a man who ruled nothing kehillah_ms_title, the landless title that lets
-# him make war (the shape of kehillah_mob_make_ruler_effect), gone at the end of it.
+# THE CLAIMANT LEADS HIS OWN WAR, always. A man who leads a community or a camp fights
+# as he is. A man who ruled nothing becomes an adventurer with a camp before Jerusalem.
+# A player who has backed him may join the war at his side (kehillah_messiah.0101).
+#
+# Kept: on the region kms_marching; on the man kehillah_ms_march = the region, and, if he
+# ruled nothing, kehillah_ms_title, the title of his followers and their camp, which
+# breaks up at the end of the war (or of him).
 #
 # THE ONE ROAD TO "WON": the man gains c_jerusalem, by this war or by any other
 # (kehillah_messiah_on_actions.txt), then kehillah_messiah.0090.
@@ -16,10 +20,9 @@
 # kehillah_kohen_gadol_yield_effect puts it back if the title lapses.
 # =====================================================================
 
-# Scope: the man, who has passed every trial. Who decides whether to fight: he, if he is
-# a player; else the player who has stood by him; else the times.
+# Scope: the man, who has passed every trial. Whether to fight is his to say: a player is
+# asked, another goes by his nature and by what he was given.
 kehillah_ms_arrives_effect = {
-	kehillah_ms_find_general_effect = yes
 	if = {
 		limit = { kehillah_ms_can_march_trigger = no }
 		kehillah_ms_settles_effect = yes
@@ -27,10 +30,6 @@ kehillah_ms_arrives_effect = {
 	else_if = {
 		limit = { is_ai = no }
 		trigger_event = kehillah_messiah.0100
-	}
-	else_if = {
-		limit = { exists = scope:kms_general }
-		scope:kms_general = { trigger_event = kehillah_messiah.0101 }
 	}
 	else = {
 		random_list = {
@@ -42,12 +41,29 @@ kehillah_ms_arrives_effect = {
 			70 = {
 				modifier = { add = 40 has_trait = brave }
 				modifier = { add = 30 has_trait = zealous }
-				kehillah_ms_man_marches_effect = yes
+				modifier = {
+					add = 30
+					scope:kms_region = {
+						has_variable = kms_n_men
+						var:kms_n_men >= 3
+					}
+				}
+				kehillah_ms_decides_to_march_effect = yes
 			}
 		}
 	}
 }
-# scope:kms_general: the player who has given him the most, and can lead a war.
+# Scope: the man. He will fight. The player who has done most for him hears it first, and
+# is asked to come; the war begins with his answer (kehillah_messiah.0103).
+kehillah_ms_decides_to_march_effect = {
+	kehillah_ms_find_general_effect = yes
+	if = {
+		limit = { exists = scope:kms_general }
+		scope:kms_general = { trigger_event = kehillah_messiah.0101 }
+	}
+	else = { kehillah_ms_man_marches_effect = yes }
+}
+# scope:kms_general: the player who has given him the most.
 kehillah_ms_find_general_effect = {
 	clear_saved_scope = kms_general
 	scope:kms_region = {
@@ -69,43 +85,47 @@ kehillah_ms_settles_effect = {
 	save_scope_value_as = { name = kms_fate value = flag:arrived }
 	kehillah_ms_end_effect = yes
 }
-# Scope: the man. He leads the war himself; if he rules nothing, a title first.
+# Scope: the man. If he rules nothing, he becomes an adventurer first. scope:kms_ally: a
+# player who joins the war.
 kehillah_ms_man_marches_effect = {
 	if = {
 		limit = { is_ruler = no }
-		kehillah_ms_make_ruler_effect = yes
+		kehillah_ms_become_adventurer_effect = yes
 	}
 	kehillah_ms_marches_effect = yes
 }
-kehillah_ms_make_ruler_effect = {
-	save_scope_as = kms_new_ruler
-	create_dynamic_title = {
-		tier = duchy
-		name = KEHILLAH_MS_TITLE_NAME
+# As the base game does it (create_landless_adventurer_title_effect), with a name of our
+# own. Not before the march: until then he lives in his community, where he is hidden,
+# seized, banned or runs away, and all of that is for a man who rules nothing.
+kehillah_ms_become_adventurer_effect = {
+	save_scope_as = new_landless_adventurer
+	clear_saved_scope = kms_camp_title
+	create_adventurer_title = {
+		name = KEHILLAH_MS_FOLLOWERS_NAME
+		holder = scope:new_landless_adventurer
+		government = landless_adventurer_government
+		article = DEFAULT_TITLE_NAME_ARTICLE
+		save_scope_as = kms_camp_title
 	}
-	create_title_and_vassal_change = {
-		type = created
-		save_scope_as = kms_change
-		add_claim_on_loss = no
-	}
-	scope:new_title = {
-		set_capital_county = title:c_jerusalem
-		set_landless_title = yes
-		set_destroy_on_succession = yes
-		set_delete_on_destroy = yes
-		set_no_automatic_claims = yes
-		set_definitive_form = yes
-		set_can_be_named_after_dynasty = no
-		change_title_holder = {
-			holder = scope:kms_new_ruler
-			change = scope:kms_change
+	if = {
+		limit = { exists = scope:kms_camp_title }
+		set_landless_adventurer_government_type_effect = yes
+		scope:kms_camp_title = {
+			set_coa = title:k_israel
+			set_destroy_on_succession = yes
+			# The base game knows a camp by it, and ends the camp when he gains land.
+			set_variable = { name = adventurer_creation_reason value = flag:voluntary }
 		}
+		set_variable = { name = kehillah_ms_title value = scope:kms_camp_title }
+		title:b_jerusalem.title_province = { save_scope_as = kms_before_jerusalem }
+		domicile ?= { move_domicile = scope:kms_before_jerusalem }
+		set_location = scope:kms_before_jerusalem
+		debug_log = "KEHILLAH_MESSIAH: he is an adventurer, with a camp before Jerusalem"
 	}
-	resolve_title_and_vassal_change = scope:kms_change
-	set_variable = { name = kehillah_ms_title value = scope:new_title }
+	else = { debug_log = "KEHILLAH_MESSIAH: WARNING he did not become an adventurer" }
 }
 
-# Scope: whoever leads the war; scope:kms_region, kms_man. The pledged men are before
+# Scope: the man, who leads the war; scope:kms_region, kms_man. The pledged men are before
 # Jerusalem: the computer never moves a host that script has made, and it is where the
 # road ended.
 kehillah_ms_marches_effect = {
@@ -118,6 +138,22 @@ kehillah_ms_marches_effect = {
 	save_scope_value_as = { name = kms_host_foot value = kehillah_ms_army_foot_value }
 	save_scope_value_as = { name = kms_host_bow value = kehillah_ms_army_bow_value }
 	clear_saved_scope = kms_host
+	# What a player pledged and now leads himself is not in the claimant's host.
+	if = {
+		limit = { exists = scope:kms_ally }
+		save_scope_value_as = {
+			name = kms_host_levies
+			value = {
+				value = scope:kms_host_levies
+				subtract = kehillah_ms_men_of_a_gift
+				min = 100
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { has_character_modifier = kehillah_messianic_claimant_modifier } }
+		add_character_modifier = { modifier = kehillah_messianic_claimant_modifier years = 6 }
+	}
 	start_war = {
 		cb = kehillah_ms_march_cb
 		target = scope:kms_defender
@@ -155,12 +191,22 @@ kehillah_ms_marches_effect = {
 			limit = { NOT = { exists = scope:kms_host } }
 			debug_log = "KEHILLAH_MESSIAH: WARNING the pledged men did not take the field"
 		}
+		# A leader of a community may be in a far country; a man with a camp is here.
+		else_if = {
+			limit = { government_has_flag = government_is_landless_adventurer }
+			scope:kms_host = { assign_commander = scope:kms_man }
+		}
+		if = {
+			limit = { exists = scope:kms_ally }
+			kehillah_ms_ally_joins_effect = yes
+		}
 		debug_log = "KEHILLAH_MESSIAH: the march begins"
 		debug_log_scopes = yes
 		every_player = {
 			limit = {
 				is_jewish_character_trigger = yes
 				NOT = { this = scope:kms_war_leader }
+				NOT = { scope:kms_ally ?= this }
 			}
 			send_interface_message = {
 				type = msg_kehillah_news_faith
@@ -180,6 +226,47 @@ kehillah_ms_marches_effect = {
 		}
 	}
 }
+# Scope: any; scope:kms_war, kms_ally, kms_before_jerusalem. A player's community joins the
+# war as it joins a rising (kehillah_revolt_join_effect), and he leads the men he pledged.
+kehillah_ms_ally_joins_effect = {
+	scope:kms_war = { add_attacker = scope:kms_ally }
+	if = {
+		limit = { scope:kms_war = { is_attacker = scope:kms_ally } }
+		scope:kms_ally = {
+			add_opinion = { target = scope:kms_man modifier = kehillah_ms_stood_by_him_opinion }
+			spawn_army = {
+				name = kehillah_ms_ally_army_name
+				levies = kehillah_ms_men_of_a_gift
+				men_at_arms = {
+					type = light_footmen
+					stacks = 1
+				}
+				location = scope:kms_before_jerusalem
+				war = scope:kms_war
+				inheritable = no
+				uses_supply = yes
+			}
+		}
+		scope:kms_man = { add_opinion = { target = scope:kms_ally modifier = kehillah_ms_stood_by_him_opinion } }
+		debug_log = "KEHILLAH_MESSIAH: a player's community is in the war, with its own men"
+	}
+	# The men are the claimant's after all.
+	else = {
+		scope:kms_war_leader = {
+			spawn_army = {
+				name = kehillah_ms_army_name
+				levies = kehillah_ms_men_of_a_gift
+				location = scope:kms_before_jerusalem
+				war = scope:kms_war
+				inheritable = no
+				uses_supply = yes
+			}
+		}
+		debug_log = "KEHILLAH_MESSIAH: WARNING the player's community could not join the war"
+	}
+}
+# Scope: the man. His followers scatter: their title and camp are gone, and he rules
+# nothing, as before. Never a player's, whose game would end with it.
 kehillah_ms_lay_down_title_effect = {
 	if = {
 		limit = { has_variable = kehillah_ms_title }
@@ -189,6 +276,10 @@ kehillah_ms_lay_down_title_effect = {
 			limit = {
 				exists = scope:kms_old_title
 				scope:kms_old_title.holder ?= this
+				OR = {
+					is_ai = yes
+					is_landed = yes
+				}
 			}
 			destroy_title = scope:kms_old_title
 		}
@@ -211,7 +302,7 @@ kehillah_ms_march_won_effect = {
 			scope:kms_man = {
 				if = {
 					limit = { is_ruler = no }
-					kehillah_ms_make_ruler_effect = yes
+					kehillah_ms_become_adventurer_effect = yes
 				}
 				clear_saved_scope = kms_community
 				if = {
@@ -293,6 +384,10 @@ kehillah_ms_march_won_effect = {
 						list = kms_camp_titles
 						save_scope_as = kms_camp
 						scope:kms_man = { destroy_title = scope:kms_camp }
+					}
+					if = {
+						limit = { has_variable = kehillah_ms_title }
+						remove_variable = kehillah_ms_title
 					}
 					kehillah_ms_sits_in_jerusalem_effect = yes
 					debug_log = "KEHILLAH_MESSIAH: a wanderer holds land, and his camp is gone"

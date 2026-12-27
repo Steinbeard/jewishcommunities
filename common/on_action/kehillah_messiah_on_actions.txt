@@ -8,6 +8,7 @@ kehillah_messiah_yearly = {
 	effect = {
 		kehillah_antic_yearly_effect = yes
 		kehillah_ms_yearly_effect = yes
+		kehillah_ms_name_him_effect = yes
 		kehillah_ms_head_check_effect = yes
 	}
 }
@@ -94,16 +95,28 @@ kehillah_messiah_king_loses_land = {
 }
 
 # The war for Jerusalem: the city is taken. Two months later, if it is still held, it is
-# won (kehillah_messiah.0105). root is the occupant.
+# won (kehillah_messiah.0105). root is the occupant: the claimant, or one who fights at
+# his side.
 on_siege_completion = { on_actions = { kehillah_messiah_city_taken } }
 kehillah_messiah_city_taken = {
 	trigger = {
-		has_variable = kehillah_ms_march
 		scope:barony ?= title:b_jerusalem
+		any_character_war = {
+			using_cb = kehillah_ms_march_cb
+			is_attacker = root
+		}
 	}
 	effect = {
-		# Lost and taken again, the two months begin again.
-		set_variable = { name = kehillah_ms_city_new value = yes days = 58 }
-		trigger_event = { id = kehillah_messiah.0105 days = 60 }
+		random_character_war = {
+			limit = {
+				using_cb = kehillah_ms_march_cb
+				is_attacker = root
+			}
+			primary_attacker = {
+				# Lost and taken again, the two months begin again.
+				set_variable = { name = kehillah_ms_city_new value = yes days = 58 }
+				trigger_event = { id = kehillah_messiah.0105 days = 60 }
+			}
+		}
 	}
 }

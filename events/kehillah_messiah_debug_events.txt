@@ -24,6 +24,12 @@
 #                                      the Land
 #   event kehillah_messiah_debug.41    he has passed every trial: the war, or not (no war
 #                                      unless a community has pledged men: .12 or .15)
+#   event kehillah_messiah_debug.44    a man of a community here, who rules nothing, marches
+#                                      now as an adventurer; I have no part in it
+#   event kehillah_messiah_debug.45    I am the claimant and stand before Jerusalem, as a
+#                                      wanderer or as a community's leader: do I fight?
+#   event kehillah_messiah_debug.46    my community has given him everything, he marches,
+#                                      and he asks me to come (.0101)
 #   event kehillah_messiah_debug.42    the war for Jerusalem is won now; .43 it is lost
 #   event kehillah_messiah_debug.40    all movements since the start, by their ending
 # A long observer run: findstr "MESSIAH: BEGUN MESSIAH: ENDED" debug.log
@@ -527,5 +533,104 @@ kehillah_messiah_debug.43 = {
 				}
 			}
 		}
+	}
+}
+
+# --- At the gates of Jerusalem --------------------------------------------
+# Scope: the player. Whatever ran here is wiped, without its endings.
+scripted_effect kehillah_messiah_debug_clear_effect = {
+	kehillah_messiah_debug_region_effect = yes
+	scope:kms_region ?= {
+		if = {
+			limit = { has_variable = kms_man }
+			kehillah_ms_load_effect = yes
+			save_scope_value_as = { name = kms_fate value = flag:renounced }
+			kehillah_ms_end_effect = yes
+		}
+		kehillah_ms_forget_effect = { VAR = kms_rest }
+	}
+}
+# Scope: the claimant. Every trial is passed, and three communities have pledged men.
+scripted_effect kehillah_messiah_debug_gates_effect = {
+	scope:kms_region = {
+		set_variable = { name = kms_done_1 value = yes }
+		set_variable = { name = kms_done_2 value = yes }
+		set_variable = { name = kms_done_3 value = yes }
+		set_variable = { name = kms_now value = 3 }
+		set_variable = { name = kms_n_men value = 3 }
+	}
+}
+# Scope: the player. A man of a community of his region who rules nothing begins.
+scripted_effect kehillah_messiah_debug_plain_man_effect = {
+	clear_saved_scope = kms_chosen
+	if = {
+		limit = { exists = scope:kms_region }
+		scope:kms_region = {
+			kehillah_ms_gather_men_effect = yes
+			random_in_list = {
+				variable = kms_might
+				limit = { is_ruler = no }
+				save_scope_as = kms_chosen
+			}
+			clear_variable_list = kms_might
+		}
+	}
+	if = {
+		limit = { exists = scope:kms_chosen }
+		scope:kms_chosen = {
+			kehillah_ms_begin_effect = yes
+			kehillah_messiah_debug_gates_effect = yes
+		}
+	}
+	else = { debug_log = "KEHILLAH_MESSIAH: PROBE nobody here who rules nothing could be one" }
+}
+kehillah_messiah_debug.44 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_clear_effect = yes
+		kehillah_messiah_debug_plain_man_effect = yes
+		if = {
+			limit = { exists = scope:kms_chosen }
+			scope:kms_man = { kehillah_ms_man_marches_effect = yes }
+		}
+	}
+}
+kehillah_messiah_debug.45 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_clear_effect = yes
+		if = {
+			limit = {
+				is_male = yes
+				is_jewish_character_trigger = yes
+				exists = scope:kms_region
+			}
+			kehillah_ms_begin_effect = yes
+			kehillah_messiah_debug_gates_effect = yes
+			kehillah_ms_arrives_effect = yes
+		}
+		else = { debug_log = "KEHILLAH_MESSIAH: PROBE he cannot be one here" }
+	}
+}
+kehillah_messiah_debug.46 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_messiah_debug_clear_effect = yes
+		if = {
+			limit = { is_kehillah_leader_trigger = yes }
+			kehillah_messiah_debug_plain_man_effect = yes
+			if = {
+				limit = { exists = scope:kms_chosen }
+				kehillah_messiah_debug_supports_effect = yes
+				scope:kms_man = {
+					kehillah_messiah_debug_gates_effect = yes
+					kehillah_ms_decides_to_march_effect = yes
+				}
+			}
+		}
+		else = { debug_log = "KEHILLAH_MESSIAH: PROBE I lead no community" }
 	}
 }
