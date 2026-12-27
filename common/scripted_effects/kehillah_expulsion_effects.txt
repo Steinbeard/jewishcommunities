@@ -220,6 +220,15 @@ kehillah_expulsion_proclaim_effect = {
 kehillah_expulsion_lift_effect = {
 	save_scope_as = kehillah_lift_host
 	remove_character_flag = kehillah_appeal_called
+	# 2026-12-27: those who already left hear of it, wherever they are.
+	primary_title = {
+		every_in_list = {
+			variable = kehillah_edict_exiles
+			limit = { is_alive = yes }
+			trigger_event = { id = kehillah_expulsion.0040 days = 14 }
+		}
+		clear_variable_list = kehillah_edict_exiles
+	}
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
@@ -388,6 +397,16 @@ kehillah_expulsion_depart_effect = {
 			modifier = kehillah_expelled_us_opinion
 		}
 		primary_title = { save_scope_as = kehillah_exp_left_title }
+		# He is written to if the edict is repealed (kehillah_expulsion.0040).
+		if = {
+			limit = {
+				exists = scope:kehillah_exp_seizer.primary_title
+				primary_title = { NOT = { has_variable = kehillah_crisis_targeted_expulsion } }
+			}
+			scope:kehillah_exp_seizer.primary_title = {
+				add_to_variable_list = { name = kehillah_edict_exiles target = scope:kehillah_exp_departing }
+			}
+		}
 		scope:kehillah_exp_seizer = {
 			send_interface_message = {
 				type = msg_kehillah_expulsion_done
