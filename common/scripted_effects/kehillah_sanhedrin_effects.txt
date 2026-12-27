@@ -318,13 +318,8 @@ kehillah_sanhedrin_restore_effect = {
 		kehillah_reconcile_landed_government_effect = yes
 		kehillah_sanhedrin_remember_liege_effect = yes
 
-		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
-		if = {
-			limit = { exists = global_var:kehillah_sanhedrin_title }
-			faith:rabbinic_faith = { set_religious_head_title = global_var:kehillah_sanhedrin_title }
-		}
-		else = { faith:rabbinic_faith = { set_religious_head_title = scope:kehillah_sanhedrin_county } }
-		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+		# A High Priest named while the sages were gathering is under him too.
+		kehillah_sanhedrin_lead_effect = yes
 
 		kehillah_update_leader_flavor_effect = yes
 		# His rite is the main one now, and rules on marriage itself.
@@ -486,7 +481,11 @@ kehillah_sanhedrin_install_nasi_effect = {
 		kehillah_become_vassal_of_realm_effect = { REALM = global_var:kehillah_sanhedrin_seat.var:kehillah_sanhedrin_seat_liege_realm }
 	}
 	kehillah_sanhedrin_refresh_title_name_effect = yes
-	kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+	# Not if the faith has another head by now.
+	if = {
+		limit = { kehillah_sanhedrin_heads_faith_trigger = yes }
+		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+	}
 	kehillah_update_leader_flavor_effect = yes
 	debug_log = "KEHILLAH_SANHEDRIN: Nasi installed"
 	debug_log_scopes = yes
@@ -918,6 +917,17 @@ kehillah_sanhedrin_lapse_check_effect = {
 # At once, whoever holds the seat: also from the hook on its county.
 kehillah_sanhedrin_lapse_effect = {
 	debug_log = "KEHILLAH_SANHEDRIN: lapsed"
+	# If somebody else heads the faith by now, he goes on.
+	clear_saved_scope = kehillah_sanhedrin_led
+	if = {
+		limit = {
+			OR = {
+				kehillah_sanhedrin_heads_faith_trigger = yes
+				NOT = { exists = faith:rabbinic_faith.religious_head }
+			}
+		}
+		save_scope_value_as = { name = kehillah_sanhedrin_led value = yes }
+	}
 	# Its last ruling binds nobody now, and is no longer a quarrel.
 	kehillah_hc_save_court_effect = yes
 	kehillah_hc_close_effect = yes
@@ -953,10 +963,18 @@ kehillah_sanhedrin_lapse_effect = {
 		}
 	}
 	if = {
-		limit = { exists = faith:rabbinic_faith.religious_head }
+		limit = {
+			exists = scope:kehillah_sanhedrin_led
+			exists = faith:rabbinic_faith.religious_head
+		}
 		faith:rabbinic_faith = { remove_religious_head_title = yes }
 	}
-	kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_no_head CLERGY = doctrine_theocracy_temporal }
+	if = {
+		limit = { exists = scope:kehillah_sanhedrin_led }
+		kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_no_head CLERGY = doctrine_theocracy_temporal }
+		# A High Priest under the Nasi heads the faith from tomorrow.
+		kehillah_kohen_gadol_recheck_effect = yes
+	}
 	remove_global_variable = kehillah_sanhedrin_seat
 	if = {
 		limit = { exists = global_var:kehillah_sanhedrin_seat_community }

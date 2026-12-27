@@ -7,12 +7,10 @@
 #   faith var kehillah_kohen_gadol_title    that faith's landless High Priesthood
 #   title var kehillah_kohen_gadol_title    marks the title
 #   title var kehillah_kohen_gadol_faith    the faith it serves
-#   global_var:kehillah_kohen_gadol_is_head set while Rabbinic Judaism's heads it
-#       (no other faith's ever does)
+#   Who heads a faith: kehillah_faith_headship_effects.txt.
 #   The Samaritans' High Priest is none of these: he holds d_samaritan
 #   (kehillah_samaritan_priesthood_effects.txt).
-#   Before, there was one office for all, in two global variables with the same
-#   names: kehillah_kohen_gadol_migrate_effect.
+#   Before, there was one office for all, in three global variables: kehillah_kohen_gadol_migrate_effect.
 #   title var kehillah_priestly_succession_title    lets it have the priestly
 #       succession law, the Samaritans' own, so it passes only to a Kohen.
 #
@@ -46,6 +44,12 @@ kehillah_kohen_gadol_migrate_effect = {
 	if = {
 		limit = { has_global_variable = kehillah_kohen_gadol_faith }
 		remove_global_variable = kehillah_kohen_gadol_faith
+	}
+	# Then only Rabbinic Judaism's could head its faith.
+	if = {
+		limit = { has_global_variable = kehillah_kohen_gadol_is_head }
+		faith:rabbinic_faith = { set_variable = { name = kehillah_kohen_gadol_is_head value = yes } }
+		remove_global_variable = kehillah_kohen_gadol_is_head
 	}
 }
 
@@ -171,6 +175,7 @@ kehillah_kohen_gadol_restore_effect = {
 		# sages' authority regard it as astray: the rival-office backlash. It
 		# stays in the faith all the same (kehillah_rite_kinship_effects.txt).
 		kehillah_rites_remember_effect = yes
+		scope:kehillah_kg_faith = { kehillah_faith_rites_remember_effect = yes }
 		rite ?= {
 			save_scope_as = kehillah_kg_rite
 			if = {
@@ -181,31 +186,24 @@ kehillah_kohen_gadol_restore_effect = {
 		kehillah_rites_keep_together_effect = yes
 		scope:kehillah_kg_rite ?= { kehillah_rite_canon_effect = yes }
 		kehillah_rites_keep_together_effect = yes
-
-		# Head of faith only for a Rabbinic faith with no head (V47's seat
-		# setup is Rabbinic-only; other Jewish faiths keep their heads).
-		if = {
-			limit = {
-				scope:kehillah_kg_faith = faith:rabbinic_faith
-				NOT = { exists = faith:rabbinic_faith.religious_head }
-			}
+		# Any other faith's rites too.
+		scope:kehillah_kg_faith = {
 			if = {
-				limit = { scope:kehillah_kg_kohen = root }
-				# Priest-king: a ruler heads the faith, with lay clergy, as the
-				# Nasi does. Under temporal clergy the game puts any head of
-				# faith on the church government and keeps him there: a
-				# community leader lost his Quarter that way (live, 2026-12-25),
-				# and a king would lose his house's succession.
-				kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
-				faith:rabbinic_faith = { set_religious_head_title = scope:kehillah_kg_title }
-				kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_temporal_head CLERGY = doctrine_theocracy_lay_clergy }
+				limit = { NOT = { this = faith:rabbinic_faith } }
+				kehillah_faith_rites_bring_back_effect = yes
 			}
-			else = {
-				kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
-				faith:rabbinic_faith = { set_religious_head_title = scope:kehillah_kg_title }
-				kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
+			clear_variable_list = kehillah_fh_rites
+		}
+
+		# He heads a faith that has no head, whichever it is.
+		scope:kehillah_kg_faith = {
+			if = {
+				limit = {
+					NOT = { exists = religious_head }
+					kehillah_kohen_gadol_can_be_head_trigger = yes
+				}
+				kehillah_kohen_gadol_lead_effect = yes
 			}
-			set_global_variable = { name = kehillah_kohen_gadol_is_head value = yes }
 		}
 		# Without a holding: the church's government, once the rite's clergy are
 		# settled. Under a Nasi's lay clergy the game refuses it, and he stays as
@@ -267,6 +265,14 @@ kehillah_kohen_gadol_save_office_effect = {
 	}
 }
 
+# Scope: a High Priest. He heads his faith no more, and keeps his office.
+kehillah_kohen_gadol_step_down_effect = {
+	kehillah_kohen_gadol_migrate_effect = yes
+	clear_saved_scope = kehillah_kg_office_faith
+	kehillah_kohen_gadol_save_office_effect = yes
+	scope:kehillah_kg_office_faith ?= { kehillah_kohen_gadol_yield_effect = yes }
+}
+
 # Root: the man the office fell to, the day after a death; needs
 # scope:kehillah_kg_office, its faith, and scope:previous_holder, the late High Priest (kehillah_kohen_gadol.0002). The
 # holder is the only elector of the priestly law, and a player votes only if he
@@ -292,8 +298,7 @@ kehillah_kohen_gadol_pass_on_effect = {
 					trigger_if = {
 						limit = {
 							is_landed = yes
-							scope:kehillah_kg_office_faith = faith:rabbinic_faith
-							exists = global_var:kehillah_kohen_gadol_is_head
+							scope:kehillah_kg_office_faith = { has_variable = kehillah_kohen_gadol_is_head }
 						}
 						rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
 					}
@@ -401,19 +406,32 @@ kehillah_kohen_gadol_settle_holder_effect = {
 		# and he loses the headship with them (live, 2026-12-25).
 		if = {
 			limit = {
-				exists = global_var:kehillah_kohen_gadol_is_head
-				faith:rabbinic_faith.religious_head ?= this
+				scope:kehillah_kg_office_faith = { has_variable = kehillah_kohen_gadol_is_head }
+				scope:kehillah_kg_office_faith.religious_head ?= this
 				is_ai = yes
 				is_landed = no
 				NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
 				rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
 			}
-			kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
+			scope:kehillah_kg_office_faith = {
+				kehillah_faith_head_doctrines_effect = { HEAD = doctrine_spiritual_head CLERGY = doctrine_theocracy_temporal }
+			}
 			if = {
 				limit = { NOT = { has_government = theocracy_government } }
 				change_government = theocracy_government
 			}
 			debug_log = "KEHILLAH_KOHEN_GADOL: a priest without land, on the church's government"
+		}
+		# The same for one who heads nothing, where the clergy let him.
+		else_if = {
+			limit = {
+				is_ai = yes
+				is_landed = no
+				NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
+				NOT = { has_government = theocracy_government }
+				theocratic_lay_clergy_trigger = yes
+			}
+			change_government = theocracy_government
 		}
 		# A Kohen in reach, as for the Samaritans. A player finds his own, and so
 		# do a ruler of counties and the leader of a community, whose chaplains
@@ -448,10 +466,7 @@ kehillah_kohen_gadol_lapse_check_effect = {
 		limit = {
 			OR = {
 				has_variable = kehillah_kohen_gadol_title
-				AND = {
-					this = faith:rabbinic_faith
-					exists = global_var:kehillah_kohen_gadol_is_head
-				}
+				has_variable = kehillah_kohen_gadol_is_head
 			}
 			NOT = {
 				AND = {
@@ -470,29 +485,12 @@ kehillah_kohen_gadol_lapse_check_effect = {
 # the Sanhedrin lapses, also if the title was gone first; but not if a Sanhedrin
 # sits by then. Under another head, that head stays. The rite keeps the Kohanim
 # doctrine; only the office ends, and it may be restored again. Head, doctrines,
-# title, in that order.
+# title, in that order (kehillah_kohen_gadol_yield_effect).
 kehillah_kohen_gadol_lapse_effect = {
 	kehillah_kohen_gadol_migrate_effect = yes
 	save_scope_as = kehillah_kg_lapsed_faith
 	debug_log = "KEHILLAH_KOHEN_GADOL: lapsed"
-	if = {
-		limit = {
-			this = faith:rabbinic_faith
-			exists = global_var:kehillah_kohen_gadol_is_head
-		}
-		if = {
-			limit = {
-				has_variable = kehillah_kohen_gadol_title
-				religious_head_title ?= var:kehillah_kohen_gadol_title
-			}
-			faith:rabbinic_faith = { remove_religious_head_title = yes }
-		}
-		if = {
-			limit = { NOT = { exists = global_var:kehillah_sanhedrin_seat } }
-			kehillah_sanhedrin_set_rite_doctrines_effect = { HEAD = doctrine_no_head CLERGY = doctrine_theocracy_temporal }
-		}
-		remove_global_variable = kehillah_kohen_gadol_is_head
-	}
+	kehillah_kohen_gadol_yield_effect = yes
 	if = {
 		limit = { has_variable = kehillah_kohen_gadol_title }
 		var:kehillah_kohen_gadol_title ?= {

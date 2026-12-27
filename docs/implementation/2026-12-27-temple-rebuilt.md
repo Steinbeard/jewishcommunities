@@ -42,7 +42,16 @@ Daniel, 27 December 2026: the chain replaces the two old decisions. *Restore Jer
 
 ## One High Priest for each faith
 
-Daniel, 27 December 2026. Each faith has its own office, a title created when its first High Priest is named and recorded on the faith (`kehillah_kohen_gadol_title`). A Rabbinic and a Karaite High Priest can sit at once, and neither stands in the way of the other or serves for him. The Samaritans' High Priest holds `d_samaritan`, as in the base game, and is not touched. Only the Rabbinic office can head its faith. An older save's single office is moved to its faith within three months, or as soon as the Temple's events or decisions need it.
+Daniel, 27 December 2026. Each faith has its own office, a title created when its first High Priest is named and recorded on the faith (`kehillah_kohen_gadol_title`). A Rabbinic and a Karaite High Priest can sit at once, and neither stands in the way of the other or serves for him. The Samaritans' High Priest holds `d_samaritan`, as in the base game, and is not touched. An older save's single office is moved to its faith within three months, or as soon as the Temple's events or decisions need it.
+
+## Who heads the faith
+
+`common/scripted_effects/kehillah_faith_headship_effects.txt`; its header says how another event hands the headship over.
+
+- **The same rule for every Jewish faith:** a High Priest heads his faith if it has no head. The Karaites, like the Beta Israel and the Kabars, have a base game title for a head that nobody holds; it is put back when he is gone.
+- **What was found (27 December 2026).** *Restore the Sanhedrin* is refused while the faith has a head, so a Nasi and a High Priest could meet only if one was named during the founding, and then the High Priest went on being marked as head. The other way round was wrong in every game: when a Sanhedrin lapsed over a sitting High Priest, the faith was left without a head.
+- **Now:** a Nasi who takes the headship ends the High Priest's, who keeps his office, and his government is looked at the next day. When the Sanhedrin lapses, the High Priest heads the faith the next day.
+- **A community leader** who heads his faith as High Priest and loses his last county loses the headship, not the office: the game would put a head of faith without land on the church's government and take his Quarter.
 
 ## How the High Priest is seated
 
@@ -51,7 +60,7 @@ Daniel, 27 December 2026. Each faith has its own office, a title created when it
 - **Another man** receives the office, a duchy without land whose seat is Jerusalem, and is his own lord. It is the state every High Priest is in who inherits the office. He cannot be a courtier as well: whoever holds a title has his own court. He goes on the church's government, unless the clergy are lay under a Nasi, where the game refuses it.
 - **A king with a temple holding to spare** in the county (Nablus, in 1066) gives him that too, as before.
 - **The builder himself** must be a Kohen and a duke or higher. This rank stays because the engine needs it: the office would be a count's first title, it passes by its own law, and a player would follow it and lose his county.
-- **What ends the office:** its holder is no Kohen of its faith any more, or no Kohen is there to follow him. A High Priest who heads the faith and leads a community also loses it with his last county. Not the builder's death or rank, not the loss of Jerusalem, not a Nasi.
+- **What ends the office:** its holder is no Kohen of its faith any more, or no Kohen is there to follow him. Not the builder's death or rank, not the loss of Jerusalem, not a Nasi.
 - **"No High Priest Yet"** is read only when no Kohen can be found.
 
 The law that only a Kohen inherits is unchanged.

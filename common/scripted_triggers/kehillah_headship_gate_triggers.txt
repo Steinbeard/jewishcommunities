@@ -89,15 +89,58 @@ kehillah_kohen_gadol_sits_trigger = {
 	}
 }
 
-# Character scope: he holds the High Priesthood that heads Rabbinic Judaism.
+# Character scope: he holds a High Priesthood that heads its faith. The second half: a
+# save from before each faith had its own office.
 kehillah_kohen_gadol_heads_faith_trigger = {
-	exists = global_var:kehillah_kohen_gadol_is_head
 	any_held_title = {
 		has_variable = kehillah_kohen_gadol_title
 		trigger_if = {
 			limit = { has_variable = kehillah_kohen_gadol_faith }
-			var:kehillah_kohen_gadol_faith = faith:rabbinic_faith
+			var:kehillah_kohen_gadol_faith = {
+				OR = {
+					has_variable = kehillah_kohen_gadol_is_head
+					AND = {
+						this = faith:rabbinic_faith
+						has_global_variable = kehillah_kohen_gadol_is_head
+					}
+				}
+			}
 		}
+		trigger_else = { has_global_variable = kehillah_kohen_gadol_is_head }
+	}
+}
+
+# Character scope: a High Priest who rules, a county or a community.
+kehillah_kohen_gadol_rules_trigger = {
+	any_held_title = {
+		OR = {
+			tier = tier_county
+			is_kehillah_title_trigger = yes
+		}
+	}
+}
+
+# Faith scope: its High Priest sits, and can head it. Without a county the game puts
+# a head of faith on the church's government: a community leader would lose his
+# Quarter, and a player his game.
+kehillah_kohen_gadol_can_be_head_trigger = {
+	has_variable = kehillah_kohen_gadol_title
+	var:kehillah_kohen_gadol_title.holder ?= {
+		OR = {
+			any_held_title = { tier = tier_county }
+			AND = {
+				is_ai = yes
+				NOT = { any_held_title = { is_kehillah_title_trigger = yes } }
+			}
+		}
+	}
+}
+
+# No scope. The Sanhedrin's Nasi heads Rabbinic Judaism.
+kehillah_sanhedrin_heads_faith_trigger = {
+	OR = {
+		faith:rabbinic_faith.religious_head_title ?= global_var:kehillah_sanhedrin_title
+		faith:rabbinic_faith.religious_head_title ?= global_var:kehillah_sanhedrin_seat
 	}
 }
 
