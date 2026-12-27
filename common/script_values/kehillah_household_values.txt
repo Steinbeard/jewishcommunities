@@ -227,3 +227,66 @@ kehillah_bd_households_greatness_value = {
 	}
 	max = kehillah_household_pillar_cap
 }
+
+# 2026-12-27, the Members square. Scope: a Kehillah leader. The community's
+# children; its adults are kehillah_employment_adults_value.
+kehillah_members_children_value = {
+	value = 0
+	every_courtier = {
+		limit = {
+			is_adult = no
+			is_jewish_character_trigger = yes
+		}
+		add = 1
+	}
+}
+
+# Scope: a member. His place in the members' window: the leader's house, the
+# council, those with a post, study or route, then by the family's trade, and
+# the eldest first among equals.
+kehillah_member_order_value = {
+	value = age
+	divide = 200
+	if = {
+		limit = {
+			OR = {
+				is_spouse_of = court_owner
+				AND = {
+					exists = house
+					exists = court_owner.house
+					house = court_owner.house
+				}
+			}
+		}
+		add = 1000
+	}
+	if = {
+		limit = { is_councillor_of = court_owner }
+		add = 500
+	}
+	else_if = {
+		limit = { kehillah_employment_has_job_trigger = yes }
+		add = 300
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_variable = kehillah_yeshiva_enrolled
+				exists = assigned_trade_route
+			}
+		}
+		add = 200
+	}
+	if = {
+		limit = { house ?= { has_variable = kehillah_household_trade } }
+		if = {
+			limit = { house.var:kehillah_household_trade = flag:scholar }
+			add = 40
+		}
+		else_if = {
+			limit = { house.var:kehillah_household_trade = flag:merchant }
+			add = 30
+		}
+		else = { add = 20 }
+	}
+}
