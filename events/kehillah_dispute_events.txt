@@ -5,7 +5,10 @@
 #   .0001  hidden, root = the head: a round begins.
 #   .0002  hidden, root = the head: the community decides.
 #   .0005  the head, a player: my seat is disputed.
-#   .0006  either, a player: how it stands now. No choices.
+#   .0006  either, a player: how it stands now, and the grave steps: to the
+#          lord, or giving it up.
+#   .0007  either, a player: to the lord, are you sure?
+#   .0008  either, a player: the other man went to the lord.
 #   .0010  the claimant's turn.
 #   .0020  the head's answer.
 #   .0030  the claimant is offered money or a post to withdraw.
@@ -56,6 +59,11 @@ kehillah_dispute.0002 = {
 			kehillah_dispute_load_effect = yes
 			save_scope_value_as = { name = kds_by value = flag:community }
 			if = {
+				# The lord has been asked: his answer comes first.
+				limit = { scope:kds_seat = { has_variable = kehillah_dispute_asking } }
+				trigger_event = { id = kehillah_dispute.0002 days = 10 }
+			}
+			else_if = {
 				limit = { scope:kds_seat = { kehillah_dispute_lean_value > 0 } }
 				scope:kds_claimant = { trigger_event = kehillah_dispute.0060 }
 			}
@@ -274,7 +282,98 @@ kehillah_dispute.0006 = {
 		else = { scope:kds_head = { save_scope_as = kds_other } }
 	}
 
+	# The grave steps. The first asks once more.
+	option = {
+		name = kehillah_dispute.0006.b
+		trigger = { kehillah_dispute_may_ask_trigger = yes }
+		custom_tooltip = kehillah_dispute_grave_tt
+		hidden_effect = { trigger_event = kehillah_dispute.0007 }
+	}
+	option = {
+		name = kehillah_dispute.0006.c
+		trigger = {
+			this = scope:kds_claimant
+			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_asking } }
+		}
+		kehillah_dispute_withdraw_effect = yes
+	}
 	option = { name = kehillah_dispute.0006.a }
+}
+
+# ---------------------------------------------------------------------
+# .0007 -- A player is about to take it out of the community.
+# ---------------------------------------------------------------------
+kehillah_dispute.0007 = {
+	type = character_event
+	title = kehillah_dispute.0007.t
+	desc = kehillah_dispute.0007.desc
+	theme = realm
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:kds_lord
+		animation = personality_rational
+	}
+	trigger = { kehillah_dispute_may_ask_trigger = yes }
+
+	option = {
+		name = kehillah_dispute.0007.a
+		kehillah_dispute_go_effect = yes
+	}
+	option = {
+		name = kehillah_dispute.0007.b
+		trigger = { gold >= medium_gold_value }
+		kehillah_dispute_go_with_gift_effect = yes
+	}
+	option = { name = kehillah_dispute.0007.c }
+}
+
+# ---------------------------------------------------------------------
+# .0008 -- A player hears that the other man went to the lord.
+# ---------------------------------------------------------------------
+kehillah_dispute.0008 = {
+	type = character_event
+	title = kehillah_dispute.0008.t
+	desc = kehillah_dispute.0008.desc
+	theme = stewardship
+	override_background = { reference = kehillah_gathering_background }
+	widget = {
+		is_shown = { exists = var:kehillah_dispute_seat }
+		gui = "event_window_widget_kehillah_dispute"
+		container = "custom_widgets_container"
+	}
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+	right_portrait = {
+		character = scope:kds_asker
+		animation = personality_bold
+	}
+	lower_right_portrait = {
+		character = scope:kds_lord
+		trigger = { exists = scope:kds_lord }
+	}
+	trigger = { var:kehillah_dispute_seat ?= scope:kds_seat }
+	immediate = { kehillah_dispute_load_effect = yes }
+
+	option = {
+		name = kehillah_dispute.0008.a
+		if = {
+			limit = { this = scope:kds_claimant }
+			kehillah_dispute_gain_effect = { SIDE = c AMOUNT = kehillah_dispute_named_him }
+		}
+		else = { kehillah_dispute_gain_effect = { SIDE = h AMOUNT = kehillah_dispute_named_him } }
+	}
+	option = {
+		name = kehillah_dispute.0008.b
+		scope:kds_head = {
+			kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_dispute_calmed_stability }
+		}
+	}
+	option = { name = kehillah_dispute.0008.c }
 }
 
 # ---------------------------------------------------------------------
@@ -434,8 +533,12 @@ kehillah_dispute.0010 = {
 				desc = kehillah_dispute.0010.desc_refused
 			}
 			triggered_desc = {
-				trigger = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:lord }
-				desc = kehillah_dispute.0010.desc_lord
+				trigger = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:officer_won }
+				desc = kehillah_dispute.0010.desc_officer_won
+			}
+			triggered_desc = {
+				trigger = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:officer_lost }
+				desc = kehillah_dispute.0010.desc_officer_lost
 			}
 			desc = kehillah_dispute.0010.desc_quiet
 		}
@@ -474,10 +577,12 @@ kehillah_dispute.0010 = {
 		var:kehillah_dispute_seat ?= scope:kds_seat
 	}
 
+	immediate = { kehillah_dispute_claimant_acts_effect = yes }
+
 	# Speak in the synagogue.
 	option = {
 		name = kehillah_dispute.0010.a
-		trigger = { kehillah_dispute_present_trigger = { SEAT = scope:kds_seat } }
+		trigger = { exists = scope:kds_can_speech }
 		duel = {
 			skill = learning
 			target = scope:kds_head
@@ -532,10 +637,7 @@ kehillah_dispute.0010 = {
 	# Win an officer.
 	option = {
 		name = kehillah_dispute.0010.b
-		trigger = {
-			exists = scope:kds_officer
-			kehillah_dispute_present_trigger = { SEAT = scope:kds_seat }
-		}
+		trigger = { exists = scope:kds_can_visit }
 		duel = {
 			skill = diplomacy
 			target = scope:kds_officer
@@ -595,10 +697,7 @@ kehillah_dispute.0010 = {
 	# Give to the poor.
 	option = {
 		name = kehillah_dispute.0010.c
-		trigger = {
-			gold >= minor_gold_value
-			kehillah_dispute_present_trigger = { SEAT = scope:kds_seat }
-		}
+		trigger = { exists = scope:kds_can_poor }
 		remove_short_term_gold = minor_gold_value
 		add_piety = minor_piety_gain
 		kehillah_dispute_gain_effect = { SIDE = c AMOUNT = kehillah_dispute_poor }
@@ -622,10 +721,7 @@ kehillah_dispute.0010 = {
 	# Call in a favor.
 	option = {
 		name = kehillah_dispute.0010.d
-		trigger = {
-			exists = scope:kds_debtor
-			has_usable_hook = scope:kds_debtor
-		}
+		trigger = { exists = scope:kds_can_debtor }
 		use_hook = scope:kds_debtor
 		scope:kds_debtor = {
 			add_opinion = { target = root modifier = kehillah_dispute_debt_called_opinion }
@@ -635,46 +731,72 @@ kehillah_dispute.0010 = {
 		ai_chance = { base = 40 }
 	}
 
-	# To the lord, with a gift and without: an escalation.
+	# Answer what the head did last round.
 	option = {
-		name = kehillah_dispute.0010.e
-		trigger = {
-			exists = scope:kds_lord
-			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_c } }
+		name = {
+			text = kehillah_dispute.0010.r_rally
+			trigger = { OR = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:rally_won scope:kds_seat.var:kehillah_dispute_act_h ?= flag:rally_lost } }
 		}
-		kehillah_dispute_appeal_effect = { SIDE = c }
-		# Most never go.
-		ai_chance = {
-			base = 0
-			modifier = {
-				add = 20
-				kehillah_dispute_ai_appeals_trigger = yes
-				scope:kds_seat = { kehillah_dispute_lean_value <= kehillah_dispute_losing_against }
+		name = {
+			text = kehillah_dispute.0010.r_gifts
+			trigger = { OR = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:gifts } }
+		}
+		name = {
+			text = kehillah_dispute.0010.r_answer
+			trigger = { OR = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:answer_won scope:kds_seat.var:kehillah_dispute_act_h ?= flag:answer_lost } }
+		}
+		name = {
+			text = kehillah_dispute.0010.r_refused
+			trigger = { OR = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:refused } }
+		}
+		name = {
+			text = kehillah_dispute.0010.r_officer
+			trigger = { OR = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:officer_won scope:kds_seat.var:kehillah_dispute_act_h ?= flag:officer_lost } }
+		}
+		name = {
+			text = kehillah_dispute.0010.r_quiet
+			trigger = { NOR = { scope:kds_seat.var:kehillah_dispute_act_h ?= flag:rally_won scope:kds_seat.var:kehillah_dispute_act_h ?= flag:rally_lost scope:kds_seat.var:kehillah_dispute_act_h ?= flag:gifts scope:kds_seat.var:kehillah_dispute_act_h ?= flag:answer_won scope:kds_seat.var:kehillah_dispute_act_h ?= flag:answer_lost scope:kds_seat.var:kehillah_dispute_act_h ?= flag:refused scope:kds_seat.var:kehillah_dispute_act_h ?= flag:officer_won scope:kds_seat.var:kehillah_dispute_act_h ?= flag:officer_lost } }
+		}
+		trigger = { exists = scope:kds_can_reply }
+		duel = {
+			skill = diplomacy
+			target = scope:kds_head
+			50 = {
+				desc = kehillah_dispute_reply_won_t
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3.5
+				}
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_dispute_reply_won_t
+					left_icon = root
+					kehillah_dispute_gain_effect = { SIDE = c AMOUNT = kehillah_dispute_reply_won }
+					kehillah_dispute_act_effect = { SIDE = c ACT = reply_won }
+				}
+			}
+			50 = {
+				desc = kehillah_dispute_reply_lost_t
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3.5
+				}
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_dispute_reply_lost_t
+					left_icon = root
+					kehillah_dispute_lose_effect = { SIDE = c AMOUNT = kehillah_dispute_reply_lost }
+					kehillah_dispute_act_effect = { SIDE = c ACT = reply_lost }
+				}
 			}
 		}
-	}
-	option = {
-		name = kehillah_dispute.0010.f
-		trigger = {
-			exists = scope:kds_lord
-			gold >= medium_gold_value
-			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_c } }
-		}
-		pay_short_term_gold = {
-			target = scope:kds_lord
-			gold = medium_gold_value
-		}
-		hidden_effect = {
-			scope:kds_seat = { set_variable = { name = kehillah_dispute_gift_c value = yes } }
-		}
-		kehillah_dispute_appeal_effect = { SIDE = c }
-		# Most never go.
 		ai_chance = {
-			base = 0
+			base = 20
 			modifier = {
-				add = 20
-				kehillah_dispute_ai_appeals_trigger = yes
-				scope:kds_seat = { kehillah_dispute_lean_value <= kehillah_dispute_losing_against }
+				add = 25
+				diplomacy > scope:kds_head.diplomacy
 			}
 		}
 	}
@@ -692,29 +814,6 @@ kehillah_dispute.0010 = {
 		kehillah_dispute_lose_effect = { SIDE = c AMOUNT = kehillah_dispute_absent }
 		kehillah_dispute_act_effect = { SIDE = c ACT = absent }
 		ai_chance = { base = 10 }
-	}
-
-	# He gives it up.
-	option = {
-		name = kehillah_dispute.0010.i
-		add_prestige = minor_prestige_loss
-		custom_tooltip = kehillah_dispute_withdraw_tt
-		hidden_effect = {
-			save_scope_value_as = { name = kds_by value = flag:withdrawn }
-			scope:kds_seat = { set_variable = { name = kehillah_dispute_pending value = yes } }
-			trigger_event = { id = kehillah_dispute.0061 days = 1 }
-		}
-		ai_chance = {
-			base = 0
-			modifier = {
-				add = 8
-				OR = {
-					has_trait = craven
-					has_trait = content
-				}
-				scope:kds_seat = { kehillah_dispute_lean_value < -30 }
-			}
-		}
 	}
 
 	after = {
@@ -758,8 +857,12 @@ kehillah_dispute.0020 = {
 				desc = kehillah_dispute.0020.desc_debtor
 			}
 			triggered_desc = {
-				trigger = { scope:kds_seat.var:kehillah_dispute_act_c ?= flag:lord }
-				desc = kehillah_dispute.0020.desc_lord
+				trigger = { scope:kds_seat.var:kehillah_dispute_act_c ?= flag:reply_won }
+				desc = kehillah_dispute.0020.desc_reply_won
+			}
+			triggered_desc = {
+				trigger = { scope:kds_seat.var:kehillah_dispute_act_c ?= flag:reply_lost }
+				desc = kehillah_dispute.0020.desc_reply_lost
 			}
 			triggered_desc = {
 				trigger = { scope:kds_seat.var:kehillah_dispute_act_c ?= flag:absent }
@@ -801,12 +904,15 @@ kehillah_dispute.0020 = {
 	trigger = {
 		var:kehillah_dispute_seat ?= scope:kds_seat
 	}
-	immediate = { kehillah_dispute_load_effect = yes }
+	immediate = {
+		kehillah_dispute_load_effect = yes
+		kehillah_dispute_head_acts_effect = yes
+	}
 
 	# Rally the officers.
 	option = {
 		name = kehillah_dispute.0020.a
-		trigger = { any_councillor = { kehillah_dispute_voice_trigger = yes } }
+		trigger = { exists = scope:kds_can_rally }
 		duel = {
 			skill = diplomacy
 			target = scope:kds_claimant
@@ -858,6 +964,7 @@ kehillah_dispute.0020 = {
 	# Answer him in public.
 	option = {
 		name = kehillah_dispute.0020.b
+		trigger = { exists = scope:kds_can_answer }
 		duel = {
 			skill = learning
 			target = scope:kds_claimant
@@ -908,7 +1015,7 @@ kehillah_dispute.0020 = {
 	# Gifts.
 	option = {
 		name = kehillah_dispute.0020.c
-		trigger = { gold >= minor_gold_value }
+		trigger = { exists = scope:kds_can_gifts }
 		remove_short_term_gold = minor_gold_value
 		every_courtier = {
 			limit = {
@@ -936,69 +1043,106 @@ kehillah_dispute.0020 = {
 		}
 	}
 
-	# Money to withdraw.
+	# Call on the officer the claimant is after.
 	option = {
-		name = kehillah_dispute.0020.d
-		trigger = {
-			gold >= medium_gold_value
-			scope:kds_seat = { NOT = { var:kehillah_dispute_act_h ?= flag:refused } }
-		}
-		custom_tooltip = kehillah_dispute_offer_gold_tt
-		show_as_tooltip = {
-			pay_short_term_gold = {
-				target = scope:kds_claimant
-				gold = medium_gold_value
+		name = kehillah_dispute.0020.i
+		trigger = { exists = scope:kds_can_visit }
+		duel = {
+			skill = diplomacy
+			target = scope:kds_officer
+			50 = {
+				desc = kehillah_dispute_officer_won_t
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3.5
+				}
+				modifier = {
+					add = 15
+					desc = kehillah_dispute_officer_likes_tt
+					scope:kds_officer = { opinion = { target = root value >= 20 } }
+				}
+				modifier = {
+					add = -15
+					desc = kehillah_dispute_officer_dislikes_tt
+					scope:kds_officer = { opinion = { target = root value < 0 } }
+				}
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = kehillah_dispute_officer_won_t
+					left_icon = root
+					scope:kds_officer = {
+						add_opinion = { target = root modifier = kehillah_dispute_won_over_opinion }
+					}
+					kehillah_dispute_gain_effect = { SIDE = h AMOUNT = kehillah_dispute_officer_won }
+					kehillah_dispute_act_effect = { SIDE = h ACT = officer_won }
+				}
 			}
-		}
-		hidden_effect = {
-			save_scope_value_as = { name = kds_offer value = flag:gold }
-			save_scope_value_as = { name = kds_price value = medium_gold_value }
-			scope:kds_seat = { set_variable = { name = kehillah_dispute_pending value = yes } }
-			scope:kds_claimant = { trigger_event = { id = kehillah_dispute.0030 days = 3 } }
+			50 = {
+				desc = kehillah_dispute_officer_lost_t
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -3.5
+				}
+				min = 5
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = kehillah_dispute_officer_lost_t
+					left_icon = root
+					kehillah_dispute_lose_effect = { SIDE = h AMOUNT = kehillah_dispute_officer_lost }
+					kehillah_dispute_act_effect = { SIDE = h ACT = officer_lost }
+				}
+			}
 		}
 		ai_chance = {
-			base = 5
+			base = 20
 			modifier = {
-				add = 25
-				scope:kds_seat = { kehillah_dispute_lean_value > 0 }
-			}
-			modifier = {
-				factor = 0.3
-				OR = {
-					has_trait = stubborn
-					has_trait = arrogant
-					has_trait = greedy
-				}
+				add = 20
+				diplomacy >= 12
 			}
 		}
 	}
 
-	# A post on the board: Shtadlan or Gabbai, whichever he is better at.
+	# A post on the board to withdraw, or money if he has no post to give.
 	option = {
 		name = {
 			text = kehillah_dispute.0020.e_shtadlan
-			trigger = { scope:kds_claimant.diplomacy >= scope:kds_claimant.stewardship }
+			trigger = {
+				kehillah_dispute_has_post_trigger = yes
+				scope:kds_claimant.diplomacy >= scope:kds_claimant.stewardship
+			}
 		}
 		name = {
 			text = kehillah_dispute.0020.e_gabbai
-			trigger = { scope:kds_claimant.diplomacy < scope:kds_claimant.stewardship }
-		}
-		trigger = {
-			scope:kds_claimant = {
-				is_ruler = no
-				is_courtier_of = root
-				NOT = { is_councillor_of = root }
-				trigger_if = {
-					limit = { diplomacy >= stewardship }
-					can_be_chancellor_trigger = { COURT_OWNER = root }
-				}
-				trigger_else = { can_be_steward_trigger = { COURT_OWNER = root } }
+			trigger = {
+				kehillah_dispute_has_post_trigger = yes
+				scope:kds_claimant.diplomacy < scope:kds_claimant.stewardship
 			}
-			scope:kds_seat = { NOT = { var:kehillah_dispute_act_h ?= flag:refused } }
 		}
-		custom_tooltip = kehillah_dispute_offer_post_tt
+		name = {
+			text = kehillah_dispute.0020.d
+			trigger = { NOT = { kehillah_dispute_has_post_trigger = yes } }
+		}
+		trigger = { exists = scope:kds_can_settle }
+		if = {
+			limit = { kehillah_dispute_has_post_trigger = yes }
+			custom_tooltip = kehillah_dispute_offer_post_tt
+			hidden_effect = { save_scope_value_as = { name = kds_offer value = flag:post } }
+		}
+		else = {
+			custom_tooltip = kehillah_dispute_offer_gold_tt
+			show_as_tooltip = {
+				pay_short_term_gold = {
+					target = scope:kds_claimant
+					gold = medium_gold_value
+				}
+			}
+			hidden_effect = {
+				save_scope_value_as = { name = kds_offer value = flag:gold }
+				save_scope_value_as = { name = kds_price value = medium_gold_value }
+			}
+		}
 		hidden_effect = {
-			save_scope_value_as = { name = kds_offer value = flag:post }
 			scope:kds_seat = { set_variable = { name = kehillah_dispute_pending value = yes } }
 			scope:kds_claimant = { trigger_event = { id = kehillah_dispute.0030 days = 3 } }
 		}
@@ -1016,49 +1160,10 @@ kehillah_dispute.0020 = {
 					has_trait = vengeful
 				}
 			}
-		}
-	}
-
-	# To the lord: an escalation.
-	option = {
-		name = kehillah_dispute.0020.f
-		trigger = {
-			exists = scope:kds_lord
-			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_h } }
-		}
-		kehillah_dispute_appeal_effect = { SIDE = h }
-		# Most never go.
-		ai_chance = {
-			base = 0
 			modifier = {
-				add = 20
-				kehillah_dispute_ai_appeals_trigger = yes
-				scope:kds_seat = { kehillah_dispute_lean_value >= kehillah_dispute_losing }
-			}
-		}
-	}
-	option = {
-		name = kehillah_dispute.0020.g
-		trigger = {
-			exists = scope:kds_lord
-			gold >= medium_gold_value
-			scope:kds_seat = { NOT = { has_variable = kehillah_dispute_appealed_h } }
-		}
-		pay_short_term_gold = {
-			target = scope:kds_lord
-			gold = medium_gold_value
-		}
-		hidden_effect = {
-			scope:kds_seat = { set_variable = { name = kehillah_dispute_gift_h value = yes } }
-		}
-		kehillah_dispute_appeal_effect = { SIDE = h }
-		# Most never go.
-		ai_chance = {
-			base = 0
-			modifier = {
-				add = 20
-				kehillah_dispute_ai_appeals_trigger = yes
-				scope:kds_seat = { kehillah_dispute_lean_value >= kehillah_dispute_losing }
+				factor = 0.3
+				has_trait = greedy
+				NOT = { kehillah_dispute_has_post_trigger = yes }
 			}
 		}
 	}
@@ -1527,8 +1632,10 @@ kehillah_dispute.0040 = {
 			limit = { scope:kds_seat = { var:kehillah_dispute_ruling ?= flag:head } }
 			scope:kds_claimant = { trigger_event = { id = kehillah_dispute.0061 days = 2 } }
 		}
+		# The rounds go on by themselves. Else he stays asked until the end.
 		else = {
-			scope:kds_asker = {
+			scope:kds_seat = { remove_variable = kehillah_dispute_asking }
+			scope:kds_claimant = {
 				if = {
 					limit = { is_ai = no }
 					send_interface_message = {
@@ -1539,14 +1646,16 @@ kehillah_dispute.0040 = {
 					}
 				}
 			}
-			if = {
-				limit = { scope:kds_asker = scope:kds_claimant }
-				kehillah_dispute_act_effect = { SIDE = c ACT = lord }
-				kehillah_dispute_to_head_effect = yes
-			}
-			else = {
-				kehillah_dispute_act_effect = { SIDE = h ACT = lord }
-				kehillah_dispute_next_effect = yes
+			scope:kds_head = {
+				if = {
+					limit = { is_ai = no }
+					send_interface_message = {
+						type = msg_kehillah_news_office_bad
+						title = kehillah_dispute_unheard_t
+						desc = kehillah_dispute_unheard_d
+						left_icon = scope:kds_lord
+					}
+				}
 			}
 		}
 	}

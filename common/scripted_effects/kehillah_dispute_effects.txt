@@ -10,7 +10,10 @@
 #   kehillah_dispute_full_claim         he has a full claim, not a weak one
 #   kehillah_dispute_points_c, _h       what each man's acts were worth
 #   kehillah_dispute_act_c, _act_h      each man's last act, for the texts
-#   kehillah_dispute_pending            the next step is somebody else's
+#   kehillah_dispute_pending            an offer is on its way: its answer, not
+#                                       the head's, takes the next step
+#   kehillah_dispute_asking             the lord has been asked and has not
+#                                       answered; the decision waits for him
 #   kehillah_dispute_appealed_c, _h     he has been to the lord
 #   kehillah_dispute_gift_c, _h         and brought him a gift
 #   kehillah_dispute_ruling             what the lord said
@@ -439,13 +442,23 @@ kehillah_dispute_people_effect = {
 kehillah_dispute_gain_effect = {
 	custom_tooltip = kehillah_dispute_gain_$SIDE$_tt
 	hidden_effect = {
-		scope:kds_seat = { change_variable = { name = kehillah_dispute_points_$SIDE$ add = $AMOUNT$ } }
+		scope:kds_seat = {
+			if = {
+				limit = { has_variable = kehillah_dispute_points_$SIDE$ }
+				change_variable = { name = kehillah_dispute_points_$SIDE$ add = $AMOUNT$ }
+			}
+		}
 	}
 }
 kehillah_dispute_lose_effect = {
 	custom_tooltip = kehillah_dispute_lose_$SIDE$_tt
 	hidden_effect = {
-		scope:kds_seat = { change_variable = { name = kehillah_dispute_points_$SIDE$ subtract = $AMOUNT$ } }
+		scope:kds_seat = {
+			if = {
+				limit = { has_variable = kehillah_dispute_points_$SIDE$ }
+				change_variable = { name = kehillah_dispute_points_$SIDE$ subtract = $AMOUNT$ }
+			}
+		}
 	}
 }
 # His act, for the other man's text.
@@ -493,7 +506,8 @@ kehillah_dispute_appeal_effect = {
 		save_scope_as = kds_asker
 		scope:kds_seat = {
 			set_variable = { name = kehillah_dispute_appealed_$SIDE$ value = yes }
-			set_variable = { name = kehillah_dispute_pending value = yes }
+			# The rounds go on beside it. If he dies first, this runs out.
+			set_variable = { name = kehillah_dispute_asking value = yes days = 60 }
 		}
 		scope:kds_lord = { trigger_event = { id = kehillah_dispute.0040 days = 5 } }
 		# The other man hears of it the same day.
@@ -509,13 +523,183 @@ kehillah_dispute_appeal_effect = {
 kehillah_dispute_hears_of_appeal_effect = {
 	if = {
 		limit = { is_ai = no }
-		send_interface_message = {
-			type = msg_kehillah_news_office_bad
-			title = kehillah_dispute_went_to_lord_t
-			desc = kehillah_dispute_went_to_lord_d
-			left_icon = scope:kds_asker
-			right_icon = scope:kds_lord
+		trigger_event = kehillah_dispute.0008
+	}
+}
+
+# Scope: either man. He goes to the lord, or goes with a gift.
+kehillah_dispute_go_effect = {
+	if = {
+		limit = { this = scope:kds_claimant }
+		kehillah_dispute_appeal_effect = { SIDE = c }
+	}
+	else = { kehillah_dispute_appeal_effect = { SIDE = h } }
+}
+kehillah_dispute_go_with_gift_effect = {
+	pay_short_term_gold = {
+		target = scope:kds_lord
+		gold = medium_gold_value
+	}
+	hidden_effect = {
+		if = {
+			limit = { this = scope:kds_claimant }
+			scope:kds_seat = { set_variable = { name = kehillah_dispute_gift_c value = yes } }
 		}
+		else = { scope:kds_seat = { set_variable = { name = kehillah_dispute_gift_h value = yes } } }
+	}
+	kehillah_dispute_go_effect = yes
+}
+
+# Scope: the claimant. He gives it up.
+kehillah_dispute_withdraw_effect = {
+	add_prestige = minor_prestige_loss
+	custom_tooltip = kehillah_dispute_withdraw_tt
+	hidden_effect = {
+		save_scope_value_as = { name = kds_by value = flag:withdrawn }
+		trigger_event = { id = kehillah_dispute.0061 days = 1 }
+	}
+}
+
+# Scope: any. At the end of a round: does a computer character take one of the
+# grave steps? Who would: kehillah_dispute_ai_appeals_trigger. A player takes
+# them from kehillah_dispute.0006.
+kehillah_dispute_ai_grave_steps_effect = {
+	if = {
+		limit = {
+			scope:kds_claimant = {
+				is_ai = yes
+				OR = {
+					has_trait = craven
+					has_trait = content
+				}
+			}
+			scope:kds_seat = {
+				kehillah_dispute_lean_value < -30
+				NOT = { has_variable = kehillah_dispute_asking }
+			}
+		}
+		random = {
+			chance = 15
+			scope:kds_claimant = { kehillah_dispute_withdraw_effect = yes }
+		}
+	}
+	else_if = {
+		limit = {
+			scope:kds_claimant = {
+				is_ai = yes
+				kehillah_dispute_may_ask_trigger = yes
+				kehillah_dispute_ai_appeals_trigger = yes
+			}
+			scope:kds_seat = { kehillah_dispute_lean_value <= kehillah_dispute_losing_against }
+		}
+		scope:kds_claimant = { kehillah_dispute_ai_goes_effect = yes }
+	}
+	else_if = {
+		limit = {
+			scope:kds_head = {
+				is_ai = yes
+				kehillah_dispute_may_ask_trigger = yes
+				kehillah_dispute_ai_appeals_trigger = yes
+			}
+			scope:kds_seat = { kehillah_dispute_lean_value >= kehillah_dispute_losing }
+		}
+		scope:kds_head = { kehillah_dispute_ai_goes_effect = yes }
+	}
+}
+kehillah_dispute_ai_goes_effect = {
+	random = {
+		chance = kehillah_dispute_ai_goes_chance
+		if = {
+			limit = { gold >= medium_gold_value }
+			kehillah_dispute_go_with_gift_effect = yes
+		}
+		else = { kehillah_dispute_go_effect = yes }
+	}
+}
+
+# --- What a round offers ----------------------------------------------
+# Three acts and one way of doing nothing. Each round asks for its acts in its
+# own order, and the first three that can be done are offered: saved as
+# scope:kds_can_<act>, which the options read. Root = the man whose turn it is.
+kehillah_dispute_offer_act_effect = {
+	if = {
+		limit = {
+			scope:kds_slots < 3
+			kehillah_dispute_can_$ACT$_trigger = yes
+		}
+		save_scope_value_as = { name = kds_can_$ACT$ value = 1 }
+		save_scope_value_as = {
+			name = kds_slots
+			value = {
+				value = scope:kds_slots
+				add = 1
+			}
+		}
+	}
+}
+kehillah_dispute_claimant_acts_effect = {
+	clear_saved_scope = kds_can_speech
+	clear_saved_scope = kds_can_visit
+	clear_saved_scope = kds_can_poor
+	clear_saved_scope = kds_can_debtor
+	clear_saved_scope = kds_can_reply
+	save_scope_value_as = { name = kds_slots value = 0 }
+	if = {
+		# Too far away: that alone is on offer.
+		limit = { NOT = { kehillah_dispute_present_trigger = { SEAT = scope:kds_seat } } }
+		save_scope_value_as = { name = kds_slots value = 3 }
+	}
+	else_if = {
+		limit = { scope:kds_seat = { var:kehillah_dispute_round <= 1 } }
+		kehillah_dispute_offer_act_effect = { ACT = speech }
+		kehillah_dispute_offer_act_effect = { ACT = visit }
+		kehillah_dispute_offer_act_effect = { ACT = poor }
+		kehillah_dispute_offer_act_effect = { ACT = debtor }
+	}
+	else_if = {
+		limit = { scope:kds_seat = { var:kehillah_dispute_round = 2 } }
+		kehillah_dispute_offer_act_effect = { ACT = debtor }
+		kehillah_dispute_offer_act_effect = { ACT = visit }
+		kehillah_dispute_offer_act_effect = { ACT = reply }
+		kehillah_dispute_offer_act_effect = { ACT = poor }
+		kehillah_dispute_offer_act_effect = { ACT = speech }
+	}
+	else = {
+		kehillah_dispute_offer_act_effect = { ACT = speech }
+		kehillah_dispute_offer_act_effect = { ACT = reply }
+		kehillah_dispute_offer_act_effect = { ACT = debtor }
+		kehillah_dispute_offer_act_effect = { ACT = poor }
+		kehillah_dispute_offer_act_effect = { ACT = visit }
+	}
+}
+kehillah_dispute_head_acts_effect = {
+	clear_saved_scope = kds_can_rally
+	clear_saved_scope = kds_can_answer
+	clear_saved_scope = kds_can_gifts
+	clear_saved_scope = kds_can_visit
+	clear_saved_scope = kds_can_settle
+	save_scope_value_as = { name = kds_slots value = 0 }
+	if = {
+		limit = { scope:kds_seat = { var:kehillah_dispute_round <= 1 } }
+		kehillah_dispute_offer_act_effect = { ACT = answer }
+		kehillah_dispute_offer_act_effect = { ACT = rally }
+		kehillah_dispute_offer_act_effect = { ACT = gifts }
+		kehillah_dispute_offer_act_effect = { ACT = visit }
+	}
+	else_if = {
+		limit = { scope:kds_seat = { var:kehillah_dispute_round = 2 } }
+		kehillah_dispute_offer_act_effect = { ACT = settle }
+		kehillah_dispute_offer_act_effect = { ACT = visit }
+		kehillah_dispute_offer_act_effect = { ACT = answer }
+		kehillah_dispute_offer_act_effect = { ACT = gifts }
+		kehillah_dispute_offer_act_effect = { ACT = rally }
+	}
+	else = {
+		kehillah_dispute_offer_act_effect = { ACT = settle }
+		kehillah_dispute_offer_act_effect = { ACT = rally }
+		kehillah_dispute_offer_act_effect = { ACT = visit }
+		kehillah_dispute_offer_act_effect = { ACT = gifts }
+		kehillah_dispute_offer_act_effect = { ACT = answer }
 	}
 }
 
@@ -536,34 +720,43 @@ kehillah_dispute_owes_lord_effect = {
 # --- From step to step ------------------------------------------------
 # Scope: any. The claimant has acted: the head answers.
 kehillah_dispute_to_head_effect = {
-	kehillah_dispute_touch_effect = yes
-	scope:kds_seat = { remove_variable = kehillah_dispute_pending }
-	scope:kds_head = { trigger_event = { id = kehillah_dispute.0020 days = 7 } }
+	if = {
+		# Not one that ended while an event was open.
+		limit = { scope:kds_seat = { var:kehillah_dispute_claimant ?= scope:kds_claimant } }
+		kehillah_dispute_touch_effect = yes
+		scope:kds_seat = { remove_variable = kehillah_dispute_pending }
+		scope:kds_head = { trigger_event = { id = kehillah_dispute.0020 days = 7 } }
+	}
 }
 
 # Scope: any. The head has answered: the next round, or the decision.
 kehillah_dispute_next_effect = {
-	kehillah_dispute_touch_effect = yes
-	scope:kds_seat = {
-		remove_variable = kehillah_dispute_pending
-		# The mark on the bar until the next round is over.
-		set_variable = { name = kehillah_dispute_lean_last value = kehillah_dispute_lean_bar_value }
-	}
 	if = {
-		limit = { scope:kds_seat = { var:kehillah_dispute_round < 3 } }
-		scope:kds_seat = { change_variable = { name = kehillah_dispute_round add = 1 } }
-		scope:kds_head = {
-			trigger_event = {
-				id = kehillah_dispute.0001
-				days = kehillah_dispute_between_days
+		# Not one that ended while an event was open.
+		limit = { scope:kds_seat = { var:kehillah_dispute_claimant ?= scope:kds_claimant } }
+		kehillah_dispute_touch_effect = yes
+		scope:kds_seat = {
+			remove_variable = kehillah_dispute_pending
+			# The mark on the bar until the next round is over.
+			set_variable = { name = kehillah_dispute_lean_last value = kehillah_dispute_lean_bar_value }
+		}
+		kehillah_dispute_ai_grave_steps_effect = yes
+		if = {
+			limit = { scope:kds_seat = { var:kehillah_dispute_round < 3 } }
+			scope:kds_seat = { change_variable = { name = kehillah_dispute_round add = 1 } }
+			scope:kds_head = {
+				trigger_event = {
+					id = kehillah_dispute.0001
+					days = kehillah_dispute_between_days
+				}
 			}
 		}
-	}
-	else = {
-		scope:kds_head = {
-			trigger_event = {
-				id = kehillah_dispute.0002
-				days = kehillah_dispute_decision_days
+		else = {
+			scope:kds_head = {
+				trigger_event = {
+					id = kehillah_dispute.0002
+					days = kehillah_dispute_decision_days
+				}
 			}
 		}
 	}
@@ -583,6 +776,7 @@ kehillah_dispute_forget_effect = {
 	remove_variable = kehillah_dispute_act_c
 	remove_variable = kehillah_dispute_act_h
 	remove_variable = kehillah_dispute_pending
+	remove_variable = kehillah_dispute_asking
 	remove_variable = kehillah_dispute_appealed_c
 	remove_variable = kehillah_dispute_appealed_h
 	remove_variable = kehillah_dispute_gift_c
