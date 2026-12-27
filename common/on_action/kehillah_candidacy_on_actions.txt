@@ -18,15 +18,16 @@ on_title_gain = {
 	on_actions = { kehillah_cand_on_title_gain }
 }
 
-# 2026-11-14 (Daniel): a community looking ahead sends for someone. Yearly,
-# an AI community leader who is old or ill may write to one Jewish player
-# (a community leader or a landless adventurer) who could stand for the
-# seat. The letter is kehillah_candidacy.0040.
-yearly_playable_pulse = {
-	on_actions = { kehillah_cand_invitation_yearly }
+# 2026-11-14 (Daniel): a community looking ahead sends for someone. When an
+# AI community leader is dying (2026-12-27: not merely old or ailing), his
+# board writes to one Jewish player (a community leader or a landless
+# adventurer) who could stand for the seat. The letter is
+# kehillah_candidacy.0040. Four times a year, for the dying do not wait.
+quarterly_playable_pulse = {
+	on_actions = { kehillah_cand_invitation_quarterly }
 }
 
-kehillah_cand_invitation_yearly = {
+kehillah_cand_invitation_quarterly = {
 	trigger = {
 		is_ai = yes
 		is_alive = yes
@@ -36,62 +37,52 @@ kehillah_cand_invitation_yearly = {
 			is_kehillah_title_trigger = yes
 			NOT = { has_variable = kehillah_invitation_sent_cooldown }
 		}
-		OR = {
-			age >= 55
-			has_trait = ill
-			has_trait = infirm
-		}
+		health <= kehillah_cand_invitation_health_value
 	}
 	effect = {
-		random = {
-			chance = kehillah_cand_invitation_chance_value
-			kehillah_cand_send_invitation_effect = yes
-		}
+		kehillah_cand_send_invitation_effect = yes
 	}
 }
 
 # root = the dying character, still alive.
-# A community with declared candidates is falling vacant. Back up the
-# Quarter record of the seat and of every declared candidate's own
-# community, and note who belongs to this community's court, so the
-# winner can bring them over if the engine does not.
+# A community with declared candidates, or whose heir leads another
+# community (2026-12-27), is falling vacant. Back up the Quarter record of
+# the seat and of every declared candidate's own community, and note who
+# belongs to this community's court and what he does there, so the winner
+# can bring them over if the engine does not.
 kehillah_cand_on_death = {
 	trigger = {
 		exists = primary_title
 		primary_title = {
 			is_kehillah_title_trigger = yes
-			has_variable_list = kehillah_declared_candidates
+			save_temporary_scope_as = cand_vacant_seat
+			OR = {
+				has_variable_list = kehillah_declared_candidates
+				current_heir ?= { kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:cand_vacant_seat } }
+			}
 		}
 	}
 	effect = {
 		primary_title = {
 			save_scope_as = cand_dying_seat
-			kehillah_cand_backup_mirror_effect = yes
 			if = {
-				limit = { has_variable_list = kehillah_cand_court_roster }
-				clear_variable_list = kehillah_cand_court_roster
-			}
-			every_in_list = {
-				variable = kehillah_declared_candidates
-				limit = { is_alive = yes }
-				primary_title ?= {
-					if = {
-						limit = { is_kehillah_title_trigger = yes }
-						kehillah_cand_backup_mirror_effect = yes
+				limit = { has_variable_list = kehillah_declared_candidates }
+				kehillah_cand_backup_mirror_effect = yes
+				every_in_list = {
+					variable = kehillah_declared_candidates
+					limit = { is_alive = yes }
+					primary_title ?= {
+						if = {
+							limit = { is_kehillah_title_trigger = yes }
+							kehillah_cand_backup_mirror_effect = yes
+						}
 					}
 				}
 			}
 		}
-		every_courtier = {
-			save_temporary_scope_as = cand_roster_member
-			scope:cand_dying_seat = {
-				add_to_variable_list = {
-					name = kehillah_cand_court_roster
-					target = scope:cand_roster_member
-				}
-			}
-		}
-		debug_log = "KEHILLAH_CAND: [cand_dying_seat.GetName] falls vacant with declared candidates; records backed up"
+		kehillah_cand_note_court_effect = yes
+		kehillah_cand_note_chests_effect = { HEIR = scope:cand_dying_seat.current_heir }
+		debug_log = "KEHILLAH_CAND: [cand_dying_seat.GetName] falls vacant; a man from elsewhere may take it; court noted"
 	}
 }
 
@@ -101,11 +92,27 @@ kehillah_cand_on_title_gain = {
 		scope:title = { is_kehillah_title_trigger = yes }
 	}
 	effect = {
+		# The last leader moved to another seat and left the chest here.
 		if = {
-			# A declared candidate won: hand his old seat on and rebuild,
+			limit = { scope:title = { has_variable = kehillah_cand_chest_owed } }
+			scope:title = { save_scope_as = cand_chest_seat }
+			trigger_event = {
+				id = kehillah_candidacy.0015
+				days = 3
+			}
+		}
+		if = {
+			# A declared candidate won, or a man who already leads another
+			# community came into this one by any route (2026-12-27: one seat
+			# per leader). His old seat is handed on and his Quarter rebuilt
 			# a day later, after the engine and kehillah_on_title_gain have
 			# finished with this change.
-			limit = { kehillah_cand_declared_for_trigger = { SEAT = scope:title } }
+			limit = {
+				OR = {
+					kehillah_cand_declared_for_trigger = { SEAT = scope:title }
+					kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:title }
+				}
+			}
 			scope:title = { save_scope_as = cand_new_seat }
 			# An adventurer's Quarter is built a day after the title
 			# arrives (kehillah_succession.0010), so the seat is taken a
@@ -123,7 +130,7 @@ kehillah_cand_on_title_gain = {
 					days = 1
 				}
 			}
-			debug_log = "KEHILLAH_CAND: declared candidate won [cand_new_seat.GetName]"
+			debug_log = "KEHILLAH_CAND: a man from elsewhere takes [cand_new_seat.GetName]"
 		}
 		else_if = {
 			# Anyone else took a seat that had declared candidates.
@@ -133,6 +140,47 @@ kehillah_cand_on_title_gain = {
 			save_scope_as = cand_lost_winner
 			scope:title = { kehillah_cand_seat_lost_effect = yes }
 			debug_log = "KEHILLAH_CAND: [cand_lost_seat.GetName] went to [cand_lost_winner.GetName]; candidacies ended"
+		}
+		else = {
+			scope:title = { kehillah_cand_forget_court_effect = yes }
+		}
+	}
+}
+
+# 2026-12-27: one seat per leader. on_title_gain above covers every route;
+# this mends saves in which one man already leads two communities. The
+# Exilarch's seat is the one he keeps, else the one that is not his primary
+# title, which is the one he came into last.
+yearly_playable_pulse = {
+	on_actions = { kehillah_cand_two_seats_yearly }
+}
+
+kehillah_cand_two_seats_yearly = {
+	trigger = {
+		is_alive = yes
+		any_held_title = {
+			count >= 2
+			is_kehillah_title_trigger = yes
+		}
+	}
+	effect = {
+		random_held_title = {
+			limit = {
+				is_kehillah_title_trigger = yes
+				NOT = { this = root.primary_title }
+			}
+			save_scope_as = cand_new_seat
+		}
+		random_held_title = {
+			limit = { kehillah_is_exilarch_seat_trigger = yes }
+			save_scope_as = cand_new_seat
+		}
+		if = {
+			limit = { exists = scope:cand_new_seat }
+			trigger_event = {
+				id = kehillah_candidacy.0010
+				days = 1
+			}
 		}
 	}
 }

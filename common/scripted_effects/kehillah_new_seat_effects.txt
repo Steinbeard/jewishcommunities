@@ -1,0 +1,82 @@
+﻿# =====================================================================
+# THE ROAD TO A NEW SEAT (2026-12-27). A leader from elsewhere travels to
+# the community he now leads, and a player meets it on arrival
+# (events/kehillah_new_seat_events.txt).
+#
+#   var kehillah_new_seat_arriving   on the leader: the seat he is on his
+#                                    way to; cleared when the events begin
+# =====================================================================
+
+# Root: the new leader; scope:cand_new_seat, scope:cand_new_town. Called by
+# kehillah_cand_take_seat_effect just before his domicile moves, so that he
+# is already on the road when the new town becomes his home. If he cannot
+# set out (he is on another journey, at an activity, or there already) the
+# events come as soon as he is free: .0001 looks again and again.
+kehillah_new_seat_set_out_effect = {
+	if = {
+		limit = {
+			exists = scope:cand_new_town
+			exists = location
+			NOT = { location = scope:cand_new_town }
+			is_adult = yes
+			is_imprisoned = no
+			is_incapable = no
+			is_travelling = no
+			NOT = { exists = involved_activity }
+		}
+		start_travel_plan = {
+			destination = scope:cand_new_town
+			players_use_planner = no
+			return_trip = no
+			on_arrival_event = kehillah_new_seat.0002
+			on_arrival_destinations = last
+		}
+		debug_log = "KEHILLAH_NEW_SEAT: sets out for the new seat"
+	}
+	else = { debug_log = "KEHILLAH_NEW_SEAT: no journey; the arrival comes at once or when he is free" }
+	kehillah_new_seat_await_arrival_effect = yes
+}
+
+# Scope: the new leader; scope:cand_new_seat.
+kehillah_new_seat_await_arrival_effect = {
+	if = {
+		limit = { is_ai = no }
+		set_variable = { name = kehillah_new_seat_arriving value = scope:cand_new_seat }
+		trigger_event = { id = kehillah_new_seat.0001 days = 3 }
+	}
+}
+
+# Root: the new leader. Saves scope:kns_friend, the officer who thinks best
+# of him, and scope:kns_critic, the one who thinks worst; the most learned
+# resident stands in where there is no officer.
+kehillah_new_seat_pick_people_effect = {
+	clear_saved_scope = kns_friend
+	clear_saved_scope = kns_critic
+	ordered_councillor = {
+		limit = { kehillah_new_seat_officer_trigger = yes }
+		order_by = "opinion(root)"
+		save_scope_as = kns_friend
+	}
+	ordered_councillor = {
+		limit = {
+			kehillah_new_seat_officer_trigger = yes
+			NOT = { this = scope:kns_friend }
+		}
+		order_by = {
+			value = "opinion(root)"
+			multiply = -1
+		}
+		save_scope_as = kns_critic
+	}
+	if = {
+		limit = { NOT = { exists = scope:kns_friend } }
+		ordered_courtier = {
+			limit = {
+				is_male = yes
+				kehillah_new_seat_officer_trigger = yes
+			}
+			order_by = learning
+			save_scope_as = kns_friend
+		}
+	}
+}
