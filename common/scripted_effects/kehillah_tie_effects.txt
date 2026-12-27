@@ -1,0 +1,293 @@
+﻿# =====================================================================
+# WHAT ANOTHER PERSON IS TO ME (2026-12-27). For the texts of a call for help
+# (kehillah_appeal_events.txt, kehillah_mutual_aid_effects.txt) and of a new
+# book (kehillah_ledger_news_events.txt). Nothing here changes the game.
+#
+# On a community's title, beside the list kehillah_aid_we_helped:
+#   kehillah_sheltered_from   list, twenty years: the communities whose
+#                             refugees it took in
+#   kehillah_refugees_last_origin   the last of them, two years
+# =====================================================================
+
+# Scope: me. $OTHER$ is a saved scope. Saves
+#   kti_me, kti_who
+#   kti_tie     flag:spouse, child, parent, sibling, kin, rival, student,
+#               teacher, partner, fellow, friend or none
+#   kti_they_helped, kti_we_helped, kti_they_sheltered, kti_we_sheltered
+#   kti_rite    flag:same or other
+#   kti_head    he is the head of his rite
+#   kti_leads   he leads a community
+#   kti_here    he lives in my community
+#   kti_far     he lives far from me
+kehillah_tie_effect = {
+	save_scope_as = kti_me
+	$OTHER$ = { save_scope_as = kti_who }
+	clear_saved_scope = kti_they_helped
+	clear_saved_scope = kti_we_helped
+	clear_saved_scope = kti_they_sheltered
+	clear_saved_scope = kti_we_sheltered
+	clear_saved_scope = kti_head
+	clear_saved_scope = kti_leads
+	clear_saved_scope = kti_here
+	clear_saved_scope = kti_far
+	save_scope_value_as = { name = kti_tie value = flag:none }
+	save_scope_value_as = { name = kti_rite value = flag:other }
+	if = {
+		limit = { is_spouse_of = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:spouse }
+	}
+	else_if = {
+		limit = { scope:kti_who = { is_child_of = scope:kti_me } }
+		save_scope_value_as = { name = kti_tie value = flag:child }
+	}
+	else_if = {
+		limit = { is_child_of = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:parent }
+	}
+	else_if = {
+		limit = { is_sibling_of = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:sibling }
+	}
+	else_if = {
+		limit = { is_close_or_extended_family_of = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:kin }
+	}
+	else_if = {
+		limit = { has_relation_rival = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:rival }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_relation_kehillah_talmid = scope:kti_who
+				has_relation_kehillah_disciple = scope:kti_who
+				scope:kti_who = {
+					is_target_in_variable_list = {
+						name = kehillah_former_teachers
+						target = scope:kti_me
+					}
+				}
+			}
+		}
+		save_scope_value_as = { name = kti_tie value = flag:student }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_relation_kehillah_rebbe = scope:kti_who
+				is_target_in_variable_list = {
+					name = kehillah_former_teachers
+					target = scope:kti_who
+				}
+			}
+		}
+		save_scope_value_as = { name = kti_tie value = flag:teacher }
+	}
+	else_if = {
+		limit = { has_relation_kehillah_chavruta = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:partner }
+	}
+	else_if = {
+		limit = { has_relation_kehillah_fellow_talmid = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:fellow }
+	}
+	else_if = {
+		limit = { has_relation_friend = scope:kti_who }
+		save_scope_value_as = { name = kti_tie value = flag:friend }
+	}
+	if = {
+		limit = {
+			exists = rite
+			scope:kti_who.rite ?= scope:kti_me.rite
+		}
+		save_scope_value_as = { name = kti_rite value = flag:same }
+	}
+	if = {
+		limit = {
+			scope:kti_who = {
+				is_alive = yes
+				rite ?= { kehillah_is_rite_head_trigger = { HEAD = scope:kti_who } }
+			}
+		}
+		save_scope_value_as = { name = kti_head value = 1 }
+	}
+	if = {
+		limit = {
+			scope:kti_who = {
+				is_alive = yes
+				government_has_flag = government_is_kehillah
+				exists = primary_title
+			}
+		}
+		save_scope_value_as = { name = kti_leads value = 1 }
+	}
+	if = {
+		limit = { scope:kti_who = { is_alive = yes is_courtier_of = scope:kti_me } }
+		save_scope_value_as = { name = kti_here value = 1 }
+	}
+	else_if = {
+		limit = {
+			exists = location
+			exists = scope:kti_who.location
+			location = {
+				squared_distance = {
+					target = scope:kti_who.location
+					value > squared_distance_large
+				}
+			}
+		}
+		save_scope_value_as = { name = kti_far value = 1 }
+	}
+	# What the two communities did for each other.
+	if = {
+		limit = {
+			exists = scope:kti_leads
+			government_has_flag = government_is_kehillah
+			exists = primary_title
+		}
+		primary_title = { save_scope_as = kti_my_seat }
+		scope:kti_who.primary_title = { save_scope_as = kti_their_seat }
+		if = {
+			limit = { scope:kti_their_seat = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kti_my_seat } } }
+			save_scope_value_as = { name = kti_they_helped value = 1 }
+		}
+		if = {
+			limit = { scope:kti_my_seat = { is_target_in_variable_list = { name = kehillah_aid_we_helped target = scope:kti_their_seat } } }
+			save_scope_value_as = { name = kti_we_helped value = 1 }
+		}
+		if = {
+			limit = { scope:kti_their_seat = { is_target_in_variable_list = { name = kehillah_sheltered_from target = scope:kti_my_seat } } }
+			save_scope_value_as = { name = kti_they_sheltered value = 1 }
+		}
+		if = {
+			limit = { scope:kti_my_seat = { is_target_in_variable_list = { name = kehillah_sheltered_from target = scope:kti_their_seat } } }
+			save_scope_value_as = { name = kti_we_sheltered value = 1 }
+		}
+	}
+}
+
+# Scope: a haven's leader who takes refugees in; var:kehillah_refugees_from_title
+# is the community they fled. Remembered on his community's title.
+kehillah_tie_note_shelter_effect = {
+	if = {
+		limit = {
+			exists = primary_title
+			exists = var:kehillah_refugees_from_title
+			NOT = { var:kehillah_refugees_from_title = primary_title }
+		}
+		var:kehillah_refugees_from_title = { save_scope_as = kti_fled_seat }
+		primary_title = {
+			if = {
+				limit = { is_target_in_variable_list = { name = kehillah_sheltered_from target = scope:kti_fled_seat } }
+				remove_list_variable = { name = kehillah_sheltered_from target = scope:kti_fled_seat }
+			}
+			add_to_variable_list = { name = kehillah_sheltered_from target = scope:kti_fled_seat years = 20 }
+			set_variable = { name = kehillah_refugees_last_origin value = scope:kti_fled_seat years = 2 }
+		}
+	}
+}
+
+# Scope: a leader reading a call for help (kehillah_appeal.0001);
+# scope:kehillah_ct_lord, scope:kehillah_aid_need and, if known,
+# scope:kehillah_ap_place. Who asks, and what happened to them:
+#   kap_self          the captive himself asks
+#   kap_captive_tie   what a captive is to me, or flag:none
+#   kap_ruler         who drove them out
+#   kap_leader_of_mob who led the attack
+#   kap_dead          some of them were killed
+#   kap_origin        the community the refugees fled
+kehillah_tie_read_appeal_effect = {
+	clear_saved_scope = kap_ruler
+	clear_saved_scope = kap_leader_of_mob
+	clear_saved_scope = kap_dead
+	clear_saved_scope = kap_origin
+	save_scope_value_as = { name = kap_captive_tie value = flag:none }
+	clear_saved_scope = kap_self
+	if = {
+		limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:ransom }
+		if = {
+			limit = { scope:kehillah_aid_need = scope:kehillah_ct_lord }
+			save_scope_value_as = { name = kap_self value = 1 }
+		}
+		if = {
+			limit = { is_close_or_extended_family_of = scope:kehillah_aid_need }
+			save_scope_value_as = { name = kap_captive_tie value = flag:kin }
+		}
+		else_if = {
+			limit = { has_relation_kehillah_talmid = scope:kehillah_aid_need }
+			save_scope_value_as = { name = kap_captive_tie value = flag:student }
+		}
+		else_if = {
+			limit = { has_relation_kehillah_rebbe = scope:kehillah_aid_need }
+			save_scope_value_as = { name = kap_captive_tie value = flag:teacher }
+		}
+	}
+	kehillah_tie_effect = { OTHER = scope:kehillah_ct_lord }
+	if = {
+		limit = { exists = scope:kehillah_ap_place }
+		if = {
+			limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:exiles }
+			scope:kehillah_ap_place.var:kehillah_expulsion_host ?= { save_scope_as = kap_ruler }
+		}
+		else_if = {
+			limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:refugees }
+			scope:kehillah_ap_place.var:kehillah_refugees_last_origin ?= { save_scope_as = kap_origin }
+		}
+		else_if = {
+			limit = { scope:kehillah_aid_need.var:kehillah_aid_kind ?= flag:rebuild }
+			scope:kehillah_ap_place.var:kehillah_crisis_last_agitator ?= { save_scope_as = kap_leader_of_mob }
+			if = {
+				limit = {
+					scope:kehillah_ap_place = {
+						has_variable = kehillah_crisis_loss_dead
+						var:kehillah_crisis_loss_dead > 0
+					}
+				}
+				save_scope_value_as = { name = kap_dead value = 1 }
+			}
+		}
+	}
+}
+
+# Scope: a reader holding the news of a book (var:kehillah_ledger_news_work and
+# _author). Saves what the author is to him (above) and
+#   kse_book      the book, if it is a written one and not a landmark
+#   kse_argues    flag:mine, rite, against or none: how what it argues for
+#                 stands with me and my rite
+#   kse_subject   it has a subject, and its description names that and not
+#                 what it argues for
+kehillah_tie_read_book_effect = {
+	kehillah_tie_effect = { OTHER = var:kehillah_ledger_news_author }
+	clear_saved_scope = kse_book
+	clear_saved_scope = kse_subject
+	save_scope_value_as = { name = kse_argues value = flag:none }
+	if = {
+		limit = { kehillah_bind_book_trigger = { BOOK = var:kehillah_ledger_news_work } }
+		var:kehillah_ledger_news_work = { save_scope_as = kse_book }
+		if = {
+			limit = { scope:kse_book = { has_variable = kehillah_bk_about } }
+			save_scope_value_as = { name = kse_subject value = 1 }
+		}
+		if = {
+			limit = {
+				scope:kse_book = {
+					has_variable = kehillah_bk_argues
+					has_variable = kehillah_bk_tenet
+					NOT = { var:kehillah_bk_tenet = flag:none }
+				}
+			}
+			if = {
+				limit = { rite ?= { has_tenet_status = { tenet = scope:kse_book.var:kehillah_bk_argues status = prohibited } } }
+				save_scope_value_as = { name = kse_argues value = flag:against }
+			}
+			else_if = {
+				limit = { rite ?= { has_tenet_status = { tenet = scope:kse_book.var:kehillah_bk_argues status = core } } }
+				save_scope_value_as = { name = kse_argues value = flag:rite }
+			}
+			else_if = {
+				limit = { has_personal_tenet = scope:kse_book.var:kehillah_bk_argues }
+				save_scope_value_as = { name = kse_argues value = flag:mine }
+			}
+		}
+	}
+}
