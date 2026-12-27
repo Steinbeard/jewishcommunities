@@ -29,9 +29,7 @@ kehillah_rd_give_assent_effect = {
 		debug_log = "KEHILLAH_ROAD: the head of a rite promises his support"
 	}
 }
-# Scope: the seeker. He is told once that more than half stand behind him. An
-# AI successor holds the promises for whoever comes after him, and is told
-# nothing.
+# Scope: the seeker. He is told once that more than half stand behind him.
 kehillah_rd_milestones_effect = {
 	if = {
 		limit = {
@@ -126,76 +124,6 @@ kehillah_rd_forget_lost_effect = {
 }
 
 # ---------------------------------------------------------------------
-# IT OUTLIVES HIM. on_death leaves his supporters' names on his title; whoever
-# gains it takes them up (kehillah_sanhedrin_road_on_actions.txt).
-# ---------------------------------------------------------------------
-# Scope: the dying seeker, still alive.
-kehillah_rd_leave_effect = {
-	primary_title = {
-		save_scope_as = kehillah_rd_title
-		clear_variable_list = kehillah_rd_left
-	}
-	every_in_list = {
-		variable = kehillah_rd_assents
-		limit = { is_alive = yes }
-		save_scope_as = kehillah_rd_carried
-		scope:kehillah_rd_title = { add_to_variable_list = { name = kehillah_rd_left target = scope:kehillah_rd_carried years = 1 } }
-	}
-	if = {
-		limit = { has_variable = kehillah_rd_seven_told }
-		scope:kehillah_rd_title = { set_variable = { name = kehillah_rd_left_seven value = yes years = 1 } }
-	}
-	debug_log = "KEHILLAH_ROAD: the promises are left to a successor"
-}
-# Scope: the new holder; scope:title, and scope:previous_holder if there was one.
-# Whoever thinks ill of him must be asked again.
-kehillah_rd_inherit_effect = {
-	save_scope_as = kehillah_rd_seeker
-	scope:previous_holder ?= { save_scope_as = kehillah_rd_forebear }
-	clear_variable_list = kehillah_rd_kept
-	clear_variable_list = kehillah_rd_fell
-	scope:title = {
-		every_in_list = {
-			variable = kehillah_rd_left
-			add_to_temporary_list = kehillah_rd_passing
-		}
-	}
-	every_in_list = {
-		list = kehillah_rd_passing
-		save_scope_as = kehillah_rd_carried
-		if = {
-			limit = {
-				scope:title = { is_target_in_variable_list = { name = kehillah_rd_left target = scope:kehillah_rd_carried } }
-				NOT = { this = scope:kehillah_rd_seeker }
-				kehillah_rd_supporter_trigger = yes
-			}
-			if = {
-				limit = { opinion = { target = scope:kehillah_rd_seeker value >= 0 } }
-				scope:kehillah_rd_seeker = {
-					if = {
-						limit = { NOT = { kehillah_rd_has_assent_of_trigger = { WHO = scope:kehillah_rd_carried } } }
-						add_to_variable_list = { name = kehillah_rd_assents target = scope:kehillah_rd_carried }
-					}
-					add_to_variable_list = { name = kehillah_rd_kept target = scope:kehillah_rd_carried years = 1 }
-				}
-			}
-			else = { scope:kehillah_rd_seeker = { add_to_variable_list = { name = kehillah_rd_fell target = scope:kehillah_rd_carried years = 1 } } }
-		}
-	}
-	if = {
-		limit = { scope:title = { has_variable = kehillah_rd_left_seven } }
-		set_variable = { name = kehillah_rd_seven_told value = yes }
-	}
-	scope:title = {
-		clear_variable_list = kehillah_rd_left
-		if = { limit = { has_variable = kehillah_rd_left_seven } remove_variable = kehillah_rd_left_seven }
-	}
-	# The player is known a few days on.
-	trigger_event = { id = kehillah_sanhedrin_road.0030 days = 5 }
-	debug_log = "KEHILLAH_ROAD: a successor takes up the promises"
-}
-
-# ---------------------------------------------------------------------
 # THE COURT SITS. Scope: the founder, once he is its Nasi. The first College is
 # whom he chose at the founding, wherever they live.
 # ---------------------------------------------------------------------
@@ -218,11 +146,7 @@ kehillah_rd_first_college_effect = {
 	kehillah_rd_arrive_effect = yes
 }
 # He is where he was going.
-kehillah_rd_arrive_effect = {
-	clear_variable_list = kehillah_rd_assents
-	clear_variable_list = kehillah_rd_kept
-	clear_variable_list = kehillah_rd_fell
-}
+kehillah_rd_arrive_effect = { clear_variable_list = kehillah_rd_assents }
 
 # ---------------------------------------------------------------------
 # What the decision's window shows. Scope: whoever looks at it. Each head of a
@@ -266,28 +190,6 @@ kehillah_rd_names_tt_effect = {
 		custom_tooltip = kehillah_rd_seven_of_old_tt
 	}
 }
-# In .0030's option.
-kehillah_rd_inherited_tt_effect = {
-	if = {
-		limit = { any_in_list = { variable = kehillah_rd_kept always = yes } }
-		custom_tooltip = kehillah_rd_kept_header
-		every_in_list = {
-			variable = kehillah_rd_kept
-			save_scope_as = kehillah_rd_named
-			root = { custom_tooltip = kehillah_rd_name }
-		}
-	}
-	if = {
-		limit = { any_in_list = { variable = kehillah_rd_fell always = yes } }
-		custom_tooltip = kehillah_rd_fell_header
-		every_in_list = {
-			variable = kehillah_rd_fell
-			save_scope_as = kehillah_rd_named
-			root = { custom_tooltip = kehillah_rd_name }
-		}
-	}
-}
-
 # Scope: root, who petitions his liege for land. Only a text: a list of
 # outcomes in a decision shows its odds and not what moves them (2026-12-24).
 # The conditions are those of the list in kehillah_petition_for_land_decision.

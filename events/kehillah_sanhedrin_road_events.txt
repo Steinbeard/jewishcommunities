@@ -3,7 +3,7 @@
 # common/scripted_effects/kehillah_sanhedrin_road_effects.txt.
 #   .0003  hidden: the head of a rite promises his support
 #   .0020  the heads of most rites have promised it
-#   .0030  what his predecessor left him
+#   .0031  hidden: he has stepped down, and the promises made to him end
 # =====================================================================
 namespace = kehillah_sanhedrin_road
 
@@ -46,30 +46,14 @@ kehillah_sanhedrin_road.0020 = {
 	}
 }
 
-kehillah_sanhedrin_road.0030 = {
+kehillah_sanhedrin_road.0031 = {
 	type = character_event
-	title = kehillah_sanhedrin_road.0030.t
-	desc = {
-		desc = kehillah_sanhedrin_road.0030.desc
-		first_valid = {
-			triggered_desc = { trigger = { any_in_list = { variable = kehillah_rd_fell always = yes } } desc = kehillah_sanhedrin_road.0030.desc.fell }
-			desc = kehillah_sanhedrin_road.0030.desc.kept
-		}
-	}
-	theme = learning
-	left_portrait = { character = root animation = reading }
-	right_portrait = scope:kehillah_rd_forebear
-	trigger = {
-		is_ai = no
-		exists = scope:kehillah_rd_forebear
-		kehillah_rd_no_court_trigger = yes
-		OR = {
-			any_in_list = { variable = kehillah_rd_kept always = yes }
-			any_in_list = { variable = kehillah_rd_fell always = yes }
-		}
-	}
-	option = {
-		name = kehillah_sanhedrin_road.0030.a
-		kehillah_rd_inherited_tt_effect = yes
+	hidden = yes
+	trigger = { is_ruler = no }
+	immediate = {
+		clear_variable_list = kehillah_rd_assents
+		if = { limit = { has_variable = kehillah_rd_seven_told } remove_variable = kehillah_rd_seven_told }
+		if = { limit = { has_variable = kehillah_rd_majority_told } remove_variable = kehillah_rd_majority_told }
+		debug_log = "KEHILLAH_ROAD: he has stepped down, and the promises end"
 	}
 }
