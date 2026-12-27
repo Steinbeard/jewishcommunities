@@ -26,17 +26,21 @@ Finishing the Temple in Jerusalem used to pass without a word. Now it starts a c
 
 ## Starting it, and coming back to it
 
-Daniel, 27 December 2026: the chain replaces the two old decisions. *Restore Jerusalem's Temple Service* and *Restore the Kohen Gadol* are deleted; nothing in script or in a save needs them. This supersedes section 3 of [the headship spec](../spec/2026-11-15-headship-offices-and-tenet-gates.md) as far as the decision, its cost, its tenet and its ranks go. Three decisions take their place (`common/decisions/kehillah_temple_rebuilt_decisions.txt`):
+Daniel, 27 December 2026: the chain replaces the two old decisions. *Restore Jerusalem's Temple Service* and *Restore the Kohen Gadol* are deleted; nothing in script or in a save needs them. This supersedes section 3 of [the headship spec](../spec/2026-11-15-headship-offices-and-tenet-gates.md) as far as the decision, its cost, its tenet and its ranks go. One decision takes their place (`common/decisions/kehillah_temple_rebuilt_decisions.txt`):
 
-| Decision | Shown to | What it does |
+`kehillah_temple_decision` always offers the next thing lacking, and says which. It is called *Rebuild the Temple* while there is none, and *The Temple in Jerusalem* after that. (On the first day these were three: Rebuild the Temple, Name a High Priest, Resume the Offerings.)
+
+| What is lacking | When | What it does |
 |---|---|---|
-| **Rebuild the Temple** | the Jewish holder of Jerusalem while the Dome of the Rock stands and nobody is building the Temple | takes the building's price, 1000 gold and 1000 piety, and starts the same construction as the holding view |
-| **Name a High Priest** | the Jewish holder of Jerusalem while the Temple stands and his faith has no High Priest | .0001 again. Free, once a year |
-| **Resume the Offerings** | the same, while the service is not restored | .0003 again. Free, once a year; needs a High Priest |
+| **The Temple** | the Jewish holder of Jerusalem has the Dome of the Rock there and nobody is building the Temple | takes the building's price, 1000 gold and 1000 piety, and starts the same construction as the holding view |
+| **A High Priest** | the Temple stands and his faith has no High Priest | .0001 again. Free; a year between searches (`kehillah_tr_searched`) |
+| **The offerings** | a High Priest sits and the service is not restored | .0003 again. Free |
+
+It is not shown while the Temple is being built, while the chain runs, or when nothing is lacking.
 
 - **It is a real construction.** The game has an effect for it, `start_building_construction_for_holder`, which takes no money and keeps every rule of the building. So the holding view shows it, and the game itself handles what happens if Jerusalem is lost. The next day the script looks whether the work began. If not, it says so and gives back what was paid. A work begun by script has no price stored, so cancelling it later in the holding view gives nothing back; the decision says so.
 - **The first service is held once.** If nobody was High Priest when the Temple was finished, it is held when one is named. The pilgrims' letters also go out once.
-- **A Temple from before this change**, or one finished under a ruler who is no Jew, starts with *Name a High Priest*.
+- **A Temple from before this change**, or one finished under a ruler who is no Jew, starts with the decision, which asks for a High Priest.
 - **Old saves.** The service and the High Priest now need the Temple. A save that restored them on the Dome of the Rock keeps both, and the offerings go on there.
 
 ## One High Priest for each faith
@@ -62,7 +66,7 @@ Daniel, 27 December 2026. For every faith but the Samaritans, when no ruler of t
 - **His heir while the Temple stands** is always a Kohen of his faith: his own kin first, sons before the rest. A High Priest run by the computer who has none gets a Kohen as court chaplain, the most learned at his court or a new man without a family, and that man is shown as heir ("Lowborn" is the game's word for no family). A player who never votes may be shown the heir of his land instead; the day after his death the office goes to a Kohen, or ends if there is none (`kehillah_kohen_gadol_pass_on_effect`).
 - **Cattle, wine and grain** (the override of the building) are not needed to build it. Unmet, they cost the holder nothing; met, they add to his piety. The building's tooltip lists them as *Supplied with*, like the base game's incense and oil.
 - **At his death the office ends.** While the Temple is lost his title is set to be destroyed on succession, a rule of the game, so nobody is his heir. The next day the office ends the way it does when no Kohen is left. The succession law is not changed.
-- **If the faith regains the Temple while he lives**, everything is as before, by itself. After his death the new holder uses *Name a High Priest*.
+- **If the faith regains the Temple while he lives**, everything is as before, by itself. After his death the new holder names another by the decision.
 - **An older save** whose High Priest was restored on the Dome of the Rock needs only Jerusalem, also for those who follow him.
 
 It is looked at the day after Jerusalem changes hands, its holder changes his faith or the Temple is finished, and yearly.
@@ -101,8 +105,8 @@ Console, in a test save, as a Jew: `event kehillah_temple_rebuilt_debug.1` (with
 2. **`.8`, or the end of the work.** The chain should begin the next day. Only the real end of the work proves that the game calls the building's `on_complete` here: `.8` begins the chain by itself.
 3. **`.1` as a count or duke who is no Kohen.** The High Priest: his garments, his government, where he lives, and that he is there a year later. Kill him (`event kehillah_kohen_gadol_debug.0006`): a Kohen follows. The same under a Nasi.
 4. As a Kohen: naming himself, and that he keeps his government.
-5. .0003: one line for each side, and a quiet `error.log` while it is open. Choose prayer, then *Resume the Offerings*.
-6. `.2`, then *Name a High Priest*: the first service follows.
+5. .0003: one line for each side, and a quiet `error.log` while it is open. Choose prayer, then the decision *The Temple in Jerusalem*.
+6. `.2`, then the decision *The Temple in Jerusalem*: the first service follows.
 7. `.4`: go, and the event at Jerusalem; then the way home. Close the planner once.
 8. Give Jerusalem to a Muslim: the modifier is gone the next day. Do it once during the building work too.
 9. `.1`, then `.9` (Jerusalem goes to a ruler who is no Jew): the next day the High Priest's title and the message. `.7` takes it back, and he has his Temple again. `.9` once more, then `kehillah_kohen_gadol_debug.0006`: no heir, no office, and the faith has no head.

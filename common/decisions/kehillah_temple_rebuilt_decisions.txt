@@ -1,95 +1,49 @@
 ﻿# The Temple in Jerusalem (docs/implementation/2026-12-27-temple-rebuilt.md).
-# 2026-12-27: these take the place of Restore Jerusalem's Temple Service and
-# Restore the Kohen Gadol, which are gone. The base game's upgrade in the holding
-# view stays; the first decision starts the same work.
+# One decision (Daniel, 2026-12-27), which offers the next thing the Temple lacks:
+# the building, then a High Priest, then the offerings
+# (kehillah_tr_lacks_*_trigger). It isn't shown while the masons work, while the
+# chain's own events run, or when nothing is lacking. The base game's upgrade in
+# the holding view stays; this starts the same work.
 
-kehillah_rebuild_temple_decision = {
+kehillah_temple_decision = {
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_tr_lacks_temple_trigger = yes } desc = kehillah_temple_decision_rebuild }
+			desc = kehillah_temple_decision
+		}
+	}
 	picture = { reference = "gfx/interface/illustrations/decisions/kehillah_decision_jerusalem.dds" }
 	decision_group_type = major
 	sort_order = 90
-	ai_check_interval = 0
-
-	is_shown = {
-		is_landed = yes
-		is_jewish_character_trigger = yes
-		NOT = { kehillah_uses_gerizim_service_trigger = yes }
-		title:c_jerusalem.holder ?= this
-		title:b_jerusalem.holder ?= this
-		title:b_jerusalem.title_province = { has_building = dome_of_the_rock_01 }
-		kehillah_tr_being_built_trigger = no
-	}
-	is_valid_showing_failures_only = {
-		is_imprisoned = no
-		is_incapable = no
-	}
-	is_valid = {
-		is_adult = yes
-		title:b_jerusalem.title_province = {
-			holding_district_level_2_trigger = yes
-			custom_tooltip = {
-				text = kehillah_tr_no_other_work_tt
-				has_ongoing_holding_construction = no
-			}
-			custom_tooltip = {
-				text = kehillah_tr_can_build_tt
-				can_start_building_construction_for_owner = temple_in_jerusalem_01
-			}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_tr_lacks_temple_trigger = yes } desc = kehillah_temple_decision_rebuild_desc }
+			triggered_desc = { trigger = { kehillah_tr_lacks_priest_trigger = yes } desc = kehillah_temple_decision_priest_desc }
+			desc = kehillah_temple_decision_offerings_desc
 		}
 	}
-	# What temple_in_jerusalem_01 costs.
-	cost = {
-		gold = kehillah_tr_work_cost
-		piety = kehillah_tr_work_cost
+	selection_tooltip = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_tr_lacks_temple_trigger = yes } desc = kehillah_temple_decision_rebuild_tooltip }
+			triggered_desc = { trigger = { kehillah_tr_lacks_priest_trigger = yes } desc = kehillah_temple_decision_priest_tooltip }
+			desc = kehillah_temple_decision_offerings_tooltip
+		}
 	}
-
-	effect = {
-		custom_tooltip = kehillah_rebuild_temple_effect_tt
-		hidden_effect = { trigger_event = kehillah_temple_rebuilt.0040 }
+	confirm_text = {
+		first_valid = {
+			triggered_desc = { trigger = { kehillah_tr_lacks_temple_trigger = yes } desc = kehillah_temple_decision_rebuild_confirm }
+			triggered_desc = { trigger = { kehillah_tr_lacks_priest_trigger = yes } desc = kehillah_temple_decision_priest_confirm }
+			desc = kehillah_temple_decision_offerings_confirm
+		}
 	}
-
-	# A computer ruler builds it from the holding, as in the base game.
-	ai_potential = { always = no }
-	ai_will_do = { base = 0 }
-}
-
-kehillah_name_high_priest_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/kehillah_decision_jerusalem.dds" }
-	decision_group_type = major
-	sort_order = 89
 	ai_check_interval = 60
 
 	is_shown = {
-		kehillah_tr_holds_the_house_trigger = yes
-		kehillah_tr_high_priest_sits_trigger = no
-		NOT = { has_variable = kehillah_tr_running }
-	}
-	is_valid_showing_failures_only = {
-		is_imprisoned = no
-		is_incapable = no
-	}
-	is_valid = { is_adult = yes }
-	# He looks everywhere for a Kohen, so not every day.
-	cooldown = { years = 1 }
-
-	effect = {
-		custom_tooltip = kehillah_name_high_priest_effect_tt
-		hidden_effect = { trigger_event = kehillah_temple_rebuilt.0050 }
-	}
-
-	ai_potential = { kehillah_tr_holds_the_house_trigger = yes }
-	ai_will_do = { base = 100 }
-}
-
-kehillah_resume_offerings_decision = {
-	picture = { reference = "gfx/interface/illustrations/decisions/kehillah_decision_jerusalem.dds" }
-	decision_group_type = major
-	sort_order = 88
-	ai_check_interval = 120
-
-	is_shown = {
-		kehillah_tr_holds_the_house_trigger = yes
-		title:c_jerusalem = { NOT = { has_variable = kehillah_temple_service_restored } }
-		NOT = { has_variable = kehillah_tr_running }
+		OR = {
+			kehillah_tr_lacks_temple_trigger = yes
+			kehillah_tr_lacks_priest_trigger = yes
+			kehillah_tr_lacks_offerings_trigger = yes
+		}
 	}
 	is_valid_showing_failures_only = {
 		is_imprisoned = no
@@ -97,18 +51,79 @@ kehillah_resume_offerings_decision = {
 	}
 	is_valid = {
 		is_adult = yes
-		custom_tooltip = {
-			text = kehillah_tr_needs_high_priest_tt
-			kehillah_tr_high_priest_sits_trigger = yes
+		trigger_if = {
+			limit = { kehillah_tr_lacks_temple_trigger = yes }
+			title:b_jerusalem.title_province = {
+				holding_district_level_2_trigger = yes
+				custom_tooltip = {
+					text = kehillah_tr_no_other_work_tt
+					has_ongoing_holding_construction = no
+				}
+				custom_tooltip = {
+					text = kehillah_tr_can_build_tt
+					can_start_building_construction_for_owner = temple_in_jerusalem_01
+				}
+			}
+		}
+		# He looks everywhere for a Kohen, so not every day.
+		trigger_else_if = {
+			limit = { kehillah_tr_lacks_priest_trigger = yes }
+			custom_tooltip = {
+				text = kehillah_tr_not_searched_tt
+				NOT = { has_variable = kehillah_tr_searched }
+			}
 		}
 	}
-	cooldown = { years = 1 }
-
-	effect = {
-		custom_tooltip = kehillah_resume_offerings_effect_tt
-		hidden_effect = { trigger_event = kehillah_temple_rebuilt.0051 }
+	# What temple_in_jerusalem_01 costs. The rest is free.
+	cost = {
+		gold = {
+			value = 0
+			if = {
+				limit = { kehillah_tr_lacks_temple_trigger = yes }
+				add = kehillah_tr_work_cost
+			}
+		}
+		piety = {
+			value = 0
+			if = {
+				limit = { kehillah_tr_lacks_temple_trigger = yes }
+				add = kehillah_tr_work_cost
+			}
+		}
 	}
 
-	ai_potential = { kehillah_tr_rite_wants_offerings_trigger = yes }
-	ai_will_do = { base = 50 }
+	effect = {
+		if = {
+			limit = { kehillah_tr_lacks_temple_trigger = yes }
+			custom_tooltip = kehillah_temple_decision_rebuild_effect_tt
+			hidden_effect = { trigger_event = kehillah_temple_rebuilt.0040 }
+		}
+		else_if = {
+			limit = { kehillah_tr_lacks_priest_trigger = yes }
+			custom_tooltip = kehillah_temple_decision_priest_effect_tt
+			hidden_effect = {
+				set_variable = { name = kehillah_tr_searched value = yes years = 1 }
+				trigger_event = kehillah_temple_rebuilt.0050
+			}
+		}
+		else = {
+			custom_tooltip = kehillah_temple_decision_offerings_effect_tt
+			hidden_effect = { trigger_event = kehillah_temple_rebuilt.0051 }
+		}
+	}
+
+	# A computer ruler builds it from the holding, as in the base game.
+	ai_potential = { kehillah_tr_holds_the_house_trigger = yes }
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 100
+			kehillah_tr_lacks_priest_trigger = yes
+		}
+		modifier = {
+			add = 50
+			kehillah_tr_lacks_offerings_trigger = yes
+			kehillah_tr_rite_wants_offerings_trigger = yes
+		}
+	}
 }
