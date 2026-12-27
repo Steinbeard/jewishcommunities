@@ -94,12 +94,12 @@ class Revival(unittest.TestCase):
         self.assertIn('kehillah_matter_bring_effect = { KIND = belief }', bridge)
 
     def test_mission_pledge_and_reckoning_are_not_passive_piety(self):
+        # 2026-12-27: the pledge is a gift to a movement (kehillah_messiah.0011); the old
+        # reckoning stays for missions begun in an older save.
         events = source('events/kehillah_revival_events.txt')
-        pledge = block(events, 'kehillah_revival.0002')
-        self.assertIn('remove_short_term_gold = scope:kehillah_messianic_pledge', pledge)
-        self.assertNotIn('multiply = -1', pledge)
-        self.assertIn('add_gold = scope:kehillah_messianic_pledge', pledge)
-        self.assertIn('kehillah_messianic_mission_active', pledge)
+        self.assertNotIn('kehillah_revival.0002 = {', events)
+        gift = block(source('events/kehillah_messiah_events.txt'), 'kehillah_messiah.0011')
+        self.assertIn('remove_treasury_or_gold = kehillah_ms_gift_gold_value', gift)
         reckoning = block(events, 'kehillah_revival.0005')
         self.assertIn('kehillah_messianic_promised_faith', reckoning)
         self.assertIn('kehillah_messianic_disillusion_modifier', reckoning)

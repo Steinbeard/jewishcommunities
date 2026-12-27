@@ -85,3 +85,131 @@ kehillah_antic_shown_trigger = { kehillah_antic_mine_trigger = { TEST = kehillah
 
 # --- A movement on a region -------------------------------------------
 kehillah_ms_running_trigger = { has_variable = kms_man }
+
+# May a movement begin here? Not where one is, not in the rest after one, and not
+# while a Jew holds Jerusalem.
+kehillah_ms_region_free_trigger = {
+	NOT = { has_variable = kms_man }
+	NOT = { has_variable = kms_rest }
+}
+kehillah_ms_jerusalem_is_lost_trigger = {
+	title:c_jerusalem = {
+		OR = {
+			NOT = { exists = holder }
+			holder = { NOT = { is_jewish_character_trigger = yes } }
+		}
+	}
+}
+
+# Scope: a community's title. It lies in REGION; or in its reach, which is the
+# region and the regions beside it.
+kehillah_ms_title_in_region_trigger = {
+	exists = holder
+	exists = title_capital_county
+	title_capital_county = {
+		exists = duchy
+		duchy = {
+			has_variable = kehillah_antic_region
+			var:kehillah_antic_region = $REGION$
+		}
+	}
+}
+kehillah_ms_title_in_reach_trigger = {
+	exists = holder
+	exists = title_capital_county
+	title_capital_county = {
+		exists = duchy
+		duchy = {
+			has_variable = kehillah_antic_region
+			OR = {
+				var:kehillah_antic_region = $REGION$
+				var:kehillah_antic_region = {
+					is_target_in_variable_list = { name = kehillah_antic_neighbours target = $REGION$ }
+				}
+			}
+		}
+	}
+}
+
+# Scope: a man who may say he is the Messiah by the computer's choice, or whom a
+# herald may name.
+kehillah_ms_may_claim_trigger = {
+	is_alive = yes
+	is_ai = yes
+	is_adult = yes
+	is_male = yes
+	age < 70
+	is_jewish_character_trigger = yes
+	is_imprisoned = no
+	is_incapable = no
+	NOT = { has_variable = kehillah_ms_region }
+	NOT = { has_character_flag = kehillah_messianic_mission_active }
+	NOT = { has_character_modifier = kehillah_messianic_disillusion_modifier }
+	NOT = { kehillah_cherem_in_full_trigger = yes }
+	NOT = { faith.religious_head ?= this }
+}
+
+# Scope: a character. He is the claimant of a movement that runs.
+kehillah_ms_claimant_trigger = {
+	has_variable = kehillah_ms_region
+	var:kehillah_ms_region = {
+		has_variable = kms_man
+		var:kms_man = prev
+	}
+}
+# Scope: a Kehillah leader. His community has answered a movement that runs.
+kehillah_ms_answered_trigger = {
+	exists = primary_title
+	primary_title = {
+		has_variable = kms_in
+		has_variable = kms_answer
+		var:kms_in = { has_variable = kms_man }
+	}
+}
+# The same, with one answer: support, wait or hold.
+kehillah_ms_answered_with_trigger = {
+	kehillah_ms_answered_trigger = yes
+	primary_title = { var:kms_answer = flag:$ANSWER$ }
+}
+# Scope: any, with scope:kms_region and scope:kms_man: this is still that movement.
+kehillah_ms_still_runs_trigger = {
+	exists = scope:kms_region
+	exists = scope:kms_man
+	scope:kms_region = {
+		has_variable = kms_man
+		var:kms_man = scope:kms_man
+	}
+}
+kehillah_ms_truly_pious_trigger = {
+	piety_level >= 4
+	OR = {
+		has_trait = zealous
+		has_trait = humble
+		has_trait = lifestyle_mystic
+		has_trait = compassionate
+	}
+	NOR = {
+		has_trait = cynical
+		has_trait = deceitful
+		has_trait = greedy
+	}
+}
+
+# Scope: a scholar who could put the story into a book.
+kehillah_ms_can_lament_trigger = {
+	is_adult = yes
+	is_ai = yes
+	NOT = { this = scope:kms_man }
+	kehillah_sefer_can_write_trigger = yes
+	OR = {
+		kehillah_spark_can_hold_poetry_trigger = yes
+		kehillah_spark_can_hold_chronicle_trigger = yes
+	}
+}
+
+# Scope: a lord; scope:kms_man. The man is in his realm.
+kehillah_ms_man_is_here_trigger = {
+	NOT = { this = scope:kms_man }
+	exists = scope:kms_man.location.county.holder.top_liege
+	scope:kms_man.location.county.holder.top_liege = this
+}
