@@ -17,6 +17,28 @@ kehillah_press_community_claim_effect = {
 	scope:kehillah_claim_seat.title_capital_county.holder.top_liege = {
 		save_scope_as = kehillah_claim_host
 	}
+	# 2026-12-27: weak claims for the old leader's children and for those who
+	# stood next in line, while he still holds the seat; and a player who
+	# sits there is told who puts him out.
+	hidden_effect = {
+		scope:kehillah_claim_seat = { save_scope_as = kehillah_claims_seat }
+		scope:kehillah_claimant = {
+			save_scope_as = kehillah_claims_winner
+			save_scope_as = kehillah_claims_rival
+		}
+		scope:kehillah_claim_caretaker = {
+			kehillah_seat_claims_grant_effect = yes
+			if = {
+				limit = { is_ai = no }
+				send_interface_message = {
+					type = msg_kehillah_news_office_bad
+					title = kehillah_seat_claims_pressed_t
+					desc = kehillah_seat_claims_pressed_d
+					left_icon = scope:kehillah_claims_rival
+				}
+			}
+		}
+	}
 	# 2026-12-26: THE COMMUNITY STAYS WITH THE SEAT. Played on 1.21, the
 	# claimant got the title and the buildings and nothing else: the old
 	# leader walked out with every resident (22 vacant posts, two families
@@ -27,7 +49,8 @@ kehillah_press_community_claim_effect = {
 	# become gold. In play it became the CLAIMANT's gold (96 in the chest,
 	# 96 more in David's purse, the old leader's purse unchanged), so both
 	# purses are measured here and again afterwards.
-	# The old leader's wife and close family go with him.
+	# The old leader's wife and close family are noted apart: since
+	# 2026-12-27 he stays in the community as a resident, and they with him.
 	hidden_effect = {
 		save_scope_value_as = { name = kehillah_claim_claimant_gold_before value = gold }
 		scope:kehillah_claim_caretaker = {
@@ -35,6 +58,15 @@ kehillah_press_community_claim_effect = {
 			if = {
 				limit = { has_treasury = yes treasury > 0 }
 				save_scope_value_as = { name = kehillah_claim_chest value = treasury }
+			}
+			every_courtier = {
+				limit = {
+					OR = {
+						is_close_family_of = scope:kehillah_claim_caretaker
+						is_spouse_of = scope:kehillah_claim_caretaker
+					}
+				}
+				add_to_list = kehillah_claim_household
 			}
 			every_courtier = {
 				limit = {
@@ -129,6 +161,11 @@ kehillah_press_community_claim_effect = {
 			name = kehillah_community_claims
 			target = scope:kehillah_claim_seat
 		}
+	}
+	hidden_effect = {
+		scope:kehillah_claimant = { kehillah_seat_claims_drop_effect = yes }
+		scope:kehillah_claim_caretaker = { save_scope_as = kehillah_claims_taker }
+		kehillah_seat_claims_enter_effect = yes
 	}
 	set_primary_title_to = scope:kehillah_claim_seat
 
@@ -283,6 +320,39 @@ kehillah_press_community_claim_effect = {
 				scope:kehillah_claimant = { add_courtier = scope:kehillah_claim_resident }
 			}
 			debug_log = "KEHILLAH_SEAT_CLAIM: the old leader's residents were moved to the new leader's court"
+
+			# 2026-12-27: the old leader himself stays, with his claim and his
+			# household. He may leave in time (kehillah_seat_claims.0010). A
+			# player, or a man who still rules something, goes his own way.
+			if = {
+				limit = {
+					scope:kehillah_claim_caretaker = {
+						is_alive = yes
+						is_ai = yes
+						is_ruler = no
+						is_imprisoned = no
+					}
+				}
+				add_courtier = scope:kehillah_claim_caretaker
+				every_in_list = {
+					list = kehillah_claim_household
+					limit = {
+						is_alive = yes
+						is_ruler = no
+						is_imprisoned = no
+						NOT = { is_courtier_of = scope:kehillah_claimant }
+					}
+					save_scope_as = kehillah_claim_resident
+					scope:kehillah_claimant = { add_courtier = scope:kehillah_claim_resident }
+				}
+				scope:kehillah_claim_caretaker = {
+					trigger_event = {
+						id = kehillah_seat_claims.0010
+						days = { 200 500 }
+					}
+				}
+				debug_log = "KEHILLAH_SEAT_CLAIM: the old leader stays in the community as a resident"
+			}
 
 			# 2026-12-26, third take: the residents stayed, but every one of
 			# them had lost his place. All five chairs of the council stood
