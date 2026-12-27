@@ -19,7 +19,8 @@
 # On the region afterwards: kms_rest (no movement), kms_receded (the hope recedes).
 # On a community's title:
 #   kms_in (the region), kms_answer (support, wait, hold), kms_gave_<gift>,
-#   kms_forbidden, kms_hid, kms_spared, kms_warned, kms_withdrew, kms_letter_sent; after it: kms_aftermath
+#   kms_forbidden, kms_hid, kms_spared, kms_warned, kms_withdrew, kms_letter_sent, kms_called,
+#   kms_closing; after it: kms_aftermath
 # On the man: kehillah_ms_region; with it the old mission's flag and modifier, so the
 #   war for Jerusalem, the sermons and the rising know him as they always did.
 # Saved scopes: kms_region, kms_man, kms_home, kms_known, kms_first.
@@ -27,6 +28,7 @@
 
 # Scope: any, once a year, after Anticipation has fallen (kehillah_messiah_on_actions).
 kehillah_ms_yearly_effect = {
+	kehillah_ms_sweep_effect = yes
 	every_in_global_list = {
 		variable = kehillah_antic_regions
 		save_scope_as = kms_region
@@ -49,6 +51,21 @@ kehillah_ms_yearly_effect = {
 	}
 }
 
+# Scope: any. What a movement that is over has left on a community: its leader died
+# before the last letter (kehillah_messiah.0080) reached him. Left there, the community
+# would be in danger, and deaf to every later claimant, for ever.
+kehillah_ms_sweep_effect = {
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			has_variable = kms_in
+			NOT = { has_variable = kms_closing }
+			var:kms_in = { NOT = { has_variable = kms_man } }
+		}
+		kehillah_ms_clean_title_effect = yes
+	}
+}
+
 # Scope: the region of a movement that runs. The man may have died, or his next
 # appointment may have been lost with a save.
 kehillah_ms_tend_effect = {
@@ -59,6 +76,8 @@ kehillah_ms_tend_effect = {
 			NOT = { has_variable = kms_marching }
 		}
 		kehillah_ms_year_of_letters_effect = yes
+		# A leader who died before he answered: the one after him is asked.
+		scope:kms_man = { kehillah_ms_send_calls_effect = yes }
 	}
 	if = {
 		limit = { scope:kms_man = { is_alive = no } }
@@ -278,7 +297,6 @@ kehillah_ms_forget_effect = {
 # Scope: the man. Every community in reach that has not answered another movement
 # hears of him: a player by a letter, the others decide by themselves.
 kehillah_ms_call_effect = {
-	kehillah_ms_known_effect = yes
 	# A player of the region who leads no community only hears of him.
 	scope:kms_region = { set_variable = { name = kehillah_antic_telling value = yes } }
 	every_player = {
@@ -296,14 +314,23 @@ kehillah_ms_call_effect = {
 		}
 	}
 	scope:kms_region = { remove_variable = kehillah_antic_telling }
+	kehillah_ms_sweep_effect = yes
+	kehillah_ms_send_calls_effect = yes
+}
+# Scope: the man. Whoever has not answered, and has no such letter on the way
+# (kms_called), is asked.
+kehillah_ms_send_calls_effect = {
+	kehillah_ms_known_effect = yes
 	every_in_global_list = {
 		variable = kehillah_registered_communities
 		limit = {
-			kehillah_ms_title_in_reach_trigger = { REGION = scope:kms_region }
 			NOT = { has_variable = kms_in }
+			NOT = { has_variable = kms_called }
+			kehillah_ms_title_in_reach_trigger = { REGION = scope:kms_region }
 			NOT = { holder = scope:kms_man }
 			holder = { is_jewish_character_trigger = yes }
 		}
+		set_variable = { name = kms_called value = yes days = 120 }
 		holder = {
 			if = {
 				limit = { is_ai = no }
@@ -837,8 +864,13 @@ kehillah_ms_tell_end_effect = {
 		if = {
 			limit = {
 				exists = holder
-				holder = { is_kehillah_leader_trigger = yes }
+				holder = {
+					is_alive = yes
+					is_kehillah_leader_trigger = yes
+				}
 			}
+			# Until he has read it, kehillah_ms_sweep_effect leaves his answer alone.
+			set_variable = { name = kms_closing value = yes days = 90 }
 			holder = { trigger_event = { id = kehillah_messiah.0080 days = { 3 8 } } }
 		}
 		else = { kehillah_ms_clean_title_effect = yes }
@@ -847,6 +879,7 @@ kehillah_ms_tell_end_effect = {
 # Scope: a community's title.
 kehillah_ms_clean_title_effect = {
 	kehillah_ms_forget_effect = { VAR = kms_in }
+	kehillah_ms_forget_effect = { VAR = kms_closing }
 	kehillah_ms_forget_effect = { VAR = kms_answer }
 	kehillah_ms_forget_effect = { VAR = kms_gave_gold }
 	kehillah_ms_forget_effect = { VAR = kms_gave_men }
