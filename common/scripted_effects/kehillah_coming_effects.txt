@@ -1,0 +1,376 @@
+﻿# =====================================================================
+# HOW A LEADER CAME TO HIS SEAT, AND WHAT HE FINDS THERE (2026-12-27).
+# Only for the texts of his first weeks: kehillah_new_seat.0010 and .0011,
+# kehillah_handover.0001, kehillah_succession_notice.0001 and
+# kehillah_candidacy.0020. Nothing here changes the game.
+#
+# On the community's title, for two years:
+#   kehillah_came_leader      whom these are about
+#   kehillah_came_from        the leader before him
+#   kehillah_came_how         flag:dispute, death, handed or founded
+#   kehillah_came_invited     the board had written to him
+#   kehillah_came_by_dispute  he is winning it in a dispute (set by
+#                             kehillah_press_community_claim_effect)
+#   kehillah_came_by_lord     and the lord who gave it to him
+#   kehillah_came_unwanted    against the community's leaning
+#   kehillah_came_officers    list: the officers who served the leader before him
+# =====================================================================
+
+# Root: the new leader; scope:title and, if there was one, scope:previous_holder
+# (on_title_gain).
+kehillah_coming_record_effect = {
+	scope:title = {
+		set_variable = { name = kehillah_came_leader value = root years = 2 }
+		if = {
+			limit = { exists = scope:previous_holder }
+			set_variable = { name = kehillah_came_from value = scope:previous_holder years = 2 }
+		}
+		else = { remove_variable = kehillah_came_from }
+		if = {
+			limit = { root.var:kehillah_invited_to_seat ?= scope:title }
+			set_variable = { name = kehillah_came_invited value = yes years = 2 }
+		}
+		else = { remove_variable = kehillah_came_invited }
+		if = {
+			limit = { var:kehillah_came_by_dispute ?= root }
+			set_variable = { name = kehillah_came_how value = flag:dispute years = 2 }
+			remove_variable = kehillah_came_by_dispute
+		}
+		else = {
+			remove_variable = kehillah_came_by_dispute
+			remove_variable = kehillah_came_by_lord
+			remove_variable = kehillah_came_unwanted
+			if = {
+				limit = { NOT = { exists = scope:previous_holder } }
+				set_variable = { name = kehillah_came_how value = flag:founded years = 2 }
+			}
+			else_if = {
+				limit = {
+					OR = {
+						scope:previous_holder = { is_alive = no }
+						scope:transfer_type ?= flag:inheritance
+						scope:transfer_type ?= flag:appointment_succession
+					}
+				}
+				set_variable = { name = kehillah_came_how value = flag:death years = 2 }
+			}
+			else = { set_variable = { name = kehillah_came_how value = flag:handed years = 2 } }
+		}
+	}
+}
+
+# Scope: a leader about to leave his seat, or dying. Called by
+# kehillah_seat_claims_grant_effect, which runs at every such change;
+# scope:kehillah_claims_seat is the seat.
+kehillah_coming_note_officers_effect = {
+	scope:kehillah_claims_seat = { clear_variable_list = kehillah_came_officers }
+	every_councillor = {
+		save_scope_as = kcm_officer
+		scope:kehillah_claims_seat = {
+			add_to_variable_list = { name = kehillah_came_officers target = scope:kcm_officer years = 2 }
+		}
+	}
+}
+
+# Scope: the claimant about to take scope:kehillah_claim_seat. The scopes of the
+# dispute are there when one led to it (kehillah_dispute.0060).
+kehillah_coming_note_dispute_effect = {
+	save_scope_as = kcm_winner
+	scope:kehillah_claim_seat = {
+		remove_variable = kehillah_came_by_lord
+		remove_variable = kehillah_came_unwanted
+		set_variable = { name = kehillah_came_by_dispute value = scope:kcm_winner years = 2 }
+		if = {
+			limit = {
+				scope:kds_by ?= flag:lord
+				exists = scope:kds_lord
+			}
+			set_variable = { name = kehillah_came_by_lord value = scope:kds_lord years = 2 }
+		}
+		if = {
+			limit = { exists = scope:kds_unwanted }
+			set_variable = { name = kehillah_came_unwanted value = yes years = 2 }
+		}
+	}
+}
+
+# Scope: the leader; scope:kcm_seat his seat. Saves, for the texts:
+#   kcm_me, kcm_from (the leader before him), kcm_how (or flag:unknown)
+#   kcm_tie       what he is to kcm_from, or flag:none
+#   kcm_where     where kcm_from is now: flag:here, road, moved or unknown
+#   kcm_rival     somebody still living who was passed over for him
+#   kcm_giver, kcm_unwanted, kcm_invited
+#   kcm_dayyan, kcm_gabbai, kcm_shtadlan   officers not of his own family; with
+#                 _stayed, one who served the leader before him
+#   kcm_chest, kcm_wealth, kcm_peace       flags for what he finds
+#   kcm_lord, kcm_lord_mind                the ruler of the place
+kehillah_coming_story_effect = {
+	save_scope_as = kcm_me
+	clear_saved_scope = kcm_from
+	clear_saved_scope = kcm_rival
+	clear_saved_scope = kcm_giver
+	clear_saved_scope = kcm_unwanted
+	clear_saved_scope = kcm_invited
+	clear_saved_scope = kcm_dayyan
+	clear_saved_scope = kcm_gabbai
+	clear_saved_scope = kcm_shtadlan
+	clear_saved_scope = kcm_dayyan_stayed
+	clear_saved_scope = kcm_gabbai_stayed
+	clear_saved_scope = kcm_shtadlan_stayed
+	clear_saved_scope = kcm_lord
+	save_scope_value_as = { name = kcm_how value = flag:unknown }
+	save_scope_value_as = { name = kcm_tie value = flag:none }
+	save_scope_value_as = { name = kcm_where value = flag:unknown }
+	save_scope_value_as = { name = kcm_chest value = flag:none }
+	save_scope_value_as = { name = kcm_wealth value = flag:none }
+	save_scope_value_as = { name = kcm_peace value = flag:none }
+	save_scope_value_as = { name = kcm_lord_mind value = flag:none }
+
+	# How he came.
+	if = {
+		limit = { scope:kcm_seat.var:kehillah_came_leader ?= scope:kcm_me }
+		scope:kcm_seat = {
+			var:kehillah_came_from ?= { save_scope_as = kcm_from }
+			var:kehillah_came_by_lord ?= { save_scope_as = kcm_giver }
+			if = {
+				limit = { has_variable = kehillah_came_unwanted }
+				save_scope_value_as = { name = kcm_unwanted value = 1 }
+			}
+			if = {
+				limit = { has_variable = kehillah_came_invited }
+				save_scope_value_as = { name = kcm_invited value = 1 }
+			}
+		}
+		if = {
+			limit = { exists = scope:kcm_from }
+			if = {
+				limit = { scope:kcm_seat.var:kehillah_came_how ?= flag:dispute }
+				save_scope_value_as = { name = kcm_how value = flag:dispute }
+			}
+			else_if = {
+				limit = { scope:kcm_seat.var:kehillah_came_how ?= flag:death }
+				save_scope_value_as = { name = kcm_how value = flag:death }
+			}
+			else_if = {
+				limit = { scope:kcm_seat.var:kehillah_came_how ?= flag:handed }
+				save_scope_value_as = { name = kcm_how value = flag:handed }
+			}
+		}
+	}
+	# A death from before this was recorded.
+	if = {
+		limit = {
+			NOT = { exists = scope:kcm_from }
+			scope:previous_holder ?= { is_alive = no }
+		}
+		scope:previous_holder = { save_scope_as = kcm_from }
+		save_scope_value_as = { name = kcm_how value = flag:death }
+	}
+	if = {
+		limit = { exists = scope:kcm_from }
+		kehillah_coming_tie_effect = yes
+		# The seat was his to inherit, but the one before him lives.
+		if = {
+			limit = {
+				scope:kcm_how = flag:death
+				scope:kcm_from = { is_alive = yes }
+			}
+			save_scope_value_as = { name = kcm_how value = flag:handed }
+		}
+		if = {
+			limit = { scope:kcm_from = { is_alive = yes } }
+			if = {
+				limit = { scope:kcm_from = { is_courtier_of = scope:kcm_me } }
+				save_scope_value_as = { name = kcm_where value = flag:here }
+			}
+			else_if = {
+				limit = { scope:kcm_from = { has_government = landless_adventurer_government } }
+				save_scope_value_as = { name = kcm_where value = flag:road }
+			}
+			else_if = {
+				limit = {
+					scope:kcm_from.primary_title ?= {
+						is_kehillah_title_trigger = yes
+						NOT = { this = scope:kcm_seat }
+					}
+				}
+				save_scope_value_as = { name = kcm_where value = flag:moved }
+			}
+		}
+	}
+
+	# Who was passed over for him.
+	if = {
+		limit = {
+			OR = {
+				scope:kcm_how = flag:death
+				scope:kcm_how = flag:handed
+			}
+			scope:kcm_seat = { has_variable_list = kehillah_seat_claimants }
+		}
+		scope:kcm_seat = {
+			ordered_in_list = {
+				variable = kehillah_seat_claimants
+				limit = {
+					is_alive = yes
+					NOT = { this = scope:kcm_me }
+					NOT = { this = scope:kcm_from }
+					var:kehillah_passed_over_for ?= scope:kcm_me
+				}
+				order_by = learning
+				save_scope_as = kcm_rival
+			}
+		}
+	}
+
+	# The officers.
+	cp:councillor_court_chaplain ?= {
+		if = {
+			limit = { kehillah_coming_officer_trigger = yes }
+			save_scope_as = kcm_dayyan
+			if = {
+				limit = { scope:kcm_seat = { is_target_in_variable_list = { name = kehillah_came_officers target = scope:kcm_dayyan } } }
+				save_scope_value_as = { name = kcm_dayyan_stayed value = 1 }
+			}
+		}
+	}
+	cp:councillor_steward ?= {
+		if = {
+			limit = { kehillah_coming_officer_trigger = yes }
+			save_scope_as = kcm_gabbai
+			if = {
+				limit = { scope:kcm_seat = { is_target_in_variable_list = { name = kehillah_came_officers target = scope:kcm_gabbai } } }
+				save_scope_value_as = { name = kcm_gabbai_stayed value = 1 }
+			}
+		}
+	}
+	cp:councillor_chancellor ?= {
+		if = {
+			limit = { kehillah_coming_officer_trigger = yes }
+			save_scope_as = kcm_shtadlan
+			if = {
+				limit = { scope:kcm_seat = { is_target_in_variable_list = { name = kehillah_came_officers target = scope:kcm_shtadlan } } }
+				save_scope_value_as = { name = kcm_shtadlan_stayed value = 1 }
+			}
+		}
+	}
+
+	# The families.
+	scope:kcm_seat = {
+		if = {
+			limit = { has_variable = kehillah_var_prosperity }
+			if = {
+				limit = { var:kehillah_var_prosperity < kehillah_band_strained_threshold }
+				save_scope_value_as = { name = kcm_wealth value = flag:destitute }
+			}
+			else_if = {
+				limit = { var:kehillah_var_prosperity < kehillah_band_healthy_threshold }
+				save_scope_value_as = { name = kcm_wealth value = flag:poor }
+			}
+			else_if = {
+				limit = { var:kehillah_var_prosperity >= kehillah_band_flourishing_threshold }
+				save_scope_value_as = { name = kcm_wealth value = flag:well }
+			}
+		}
+		# As it was before he came (kehillah_new_leader_inherits_effect).
+		if = {
+			limit = { has_variable = kehillah_inherited_stability_level }
+			if = {
+				limit = { var:kehillah_inherited_stability_level = 1 }
+				save_scope_value_as = { name = kcm_peace value = flag:broken }
+			}
+			else_if = {
+				limit = { var:kehillah_inherited_stability_level = 2 }
+				save_scope_value_as = { name = kcm_peace value = flag:divided }
+			}
+			else_if = {
+				limit = { var:kehillah_inherited_stability_level >= 4 }
+				save_scope_value_as = { name = kcm_peace value = flag:united }
+			}
+		}
+	}
+
+	# The chest and the ruler, once this is his only seat and his home. A chest
+	# still on its way to him (kehillah_candidacy.0015) is not spoken of.
+	if = {
+		limit = { NOT = { kehillah_cand_leads_elsewhere_trigger = { SEAT = scope:kcm_seat } } }
+		if = {
+			limit = {
+				has_treasury = yes
+				scope:kcm_seat = { NOT = { has_variable = kehillah_cand_chest_owed } }
+			}
+			if = {
+				limit = { treasury < kehillah_coming_chest_empty_value }
+				save_scope_value_as = { name = kcm_chest value = flag:empty }
+			}
+			else_if = {
+				limit = { treasury < kehillah_coming_chest_low_value }
+				save_scope_value_as = { name = kcm_chest value = flag:low }
+			}
+			else_if = {
+				limit = { treasury < kehillah_coming_chest_full_value }
+				save_scope_value_as = { name = kcm_chest value = flag:enough }
+			}
+			else = { save_scope_value_as = { name = kcm_chest value = flag:full } }
+		}
+		if = {
+			limit = { exists = domicile.domicile_location.county.holder.top_liege }
+			domicile.domicile_location.county.holder.top_liege = {
+				if = {
+					limit = { NOT = { this = scope:kcm_me } }
+					save_scope_as = kcm_lord
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kcm_lord }
+			if = {
+				limit = { scope:kcm_lord = { opinion = { target = scope:kcm_me value <= kehillah_coming_lord_dislikes } } }
+				save_scope_value_as = { name = kcm_lord_mind value = flag:dislikes }
+			}
+			else_if = {
+				limit = { scope:kcm_lord = { opinion = { target = scope:kcm_me value >= kehillah_coming_lord_likes } } }
+				save_scope_value_as = { name = kcm_lord_mind value = flag:likes }
+			}
+		}
+	}
+}
+
+# Scope: the leader; scope:kcm_from the one before him, who may be dead.
+kehillah_coming_tie_effect = {
+	if = {
+		limit = { is_child_of = scope:kcm_from }
+		save_scope_value_as = { name = kcm_tie value = flag:child }
+	}
+	else_if = {
+		limit = { is_sibling_of = scope:kcm_from }
+		save_scope_value_as = { name = kcm_tie value = flag:sibling }
+	}
+	else_if = {
+		limit = { is_grandchild_of = scope:kcm_from }
+		save_scope_value_as = { name = kcm_tie value = flag:grandchild }
+	}
+	else_if = {
+		limit = {
+			scope:kcm_from = { is_alive = no }
+			any_former_spouse = { this = scope:kcm_from }
+		}
+		save_scope_value_as = { name = kcm_tie value = flag:spouse }
+	}
+	else_if = {
+		limit = { is_close_or_extended_family_of = scope:kcm_from }
+		save_scope_value_as = { name = kcm_tie value = flag:kin }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_relation_kehillah_rebbe = scope:kcm_from
+				is_target_in_variable_list = {
+					name = kehillah_former_teachers
+					target = scope:kcm_from
+				}
+			}
+		}
+		save_scope_value_as = { name = kcm_tie value = flag:student }
+	}
+}
