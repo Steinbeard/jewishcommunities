@@ -101,3 +101,75 @@ kehillah_wall_licensed_trigger = {
 	}
 }
 
+# --- Mending a Quarter (2026-12-27) ------------------------------------------
+# The Synagogue stands lower than TITLE's record says. A Synagogue cannot be
+# pulled down, and a pogrom writes the record anew, so this is always a fault.
+# (Any other building may have been pulled down by its community.)
+kehillah_quarter_main_short_trigger = {
+	exists = domicile
+	OR = {
+		AND = {
+			$TITLE$ = {
+				has_variable = kq_synagogue
+				var:kq_synagogue >= 1
+			}
+			domicile = { NOT = { has_domicile_building_or_higher = kehillah_synagogue_01 } }
+		}
+		AND = {
+			$TITLE$ = {
+				has_variable = kq_synagogue
+				var:kq_synagogue >= 2
+			}
+			domicile = { NOT = { has_domicile_building_or_higher = kehillah_synagogue_02 } }
+		}
+		AND = {
+			$TITLE$ = {
+				has_variable = kq_synagogue
+				var:kq_synagogue >= 3
+			}
+			domicile = { NOT = { has_domicile_building_or_higher = kehillah_synagogue_03 } }
+		}
+		AND = {
+			$TITLE$ = {
+				has_variable = kq_synagogue
+				var:kq_synagogue >= 4
+			}
+			domicile = { NOT = { has_domicile_building_or_higher = kehillah_synagogue_04 } }
+		}
+		AND = {
+			$TITLE$ = {
+				has_variable = kq_synagogue
+				var:kq_synagogue >= 5
+			}
+			domicile = { NOT = { has_domicile_building_or_higher = kehillah_synagogue_05 } }
+		}
+	}
+}
+
+# Not while a mob threatens, a crisis runs or the community is being driven out.
+kehillah_quarter_needs_repair_trigger = {
+	government_has_flag = government_is_kehillah
+	domicile ?= { is_domicile_type = kehillah_quarter }
+	primary_title ?= { is_kehillah_title_trigger = yes }
+	kehillah_expulsion_pending_trigger = no
+	NOT = {
+		any_held_title = {
+			count >= 2
+			is_kehillah_title_trigger = yes
+		}
+	}
+	primary_title = {
+		NOR = {
+			has_variable = kehillah_mob_threat
+			has_variable = kehillah_mob_condemned
+			AND = {
+				has_variable = kehillah_crisis_stage
+				var:kehillah_crisis_stage < 4
+			}
+		}
+	}
+	OR = {
+		primary_title = { has_variable = kehillah_quarter_rebuild_due }
+		kehillah_quarter_main_short_trigger = { TITLE = primary_title }
+	}
+}

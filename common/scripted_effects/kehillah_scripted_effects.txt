@@ -274,6 +274,9 @@ kehillah_record_quarter_effect = {
 			government_has_flag = government_is_kehillah
 			exists = domicile
 			exists = primary_title
+			# 2026-12-27: his Quarter is still the one he brought with him
+			# (kehillah_quarter_settle_effect).
+			primary_title = { NOT = { has_variable = kehillah_quarter_rebuild_due } }
 			# 2026-12-27: for the day a leader holds two seats, his Quarter
 			# may not be the one of his primary title.
 			OR = {
@@ -299,7 +302,21 @@ kehillah_record_quarter_effect = {
 		# holder will find them -- unlike the buildings below, which
 		# live on the domicile and do need copying onto the title.
 
-		domicile = { kehillah_quarter_tracks_effect = { DO = record } }
+		# A Synagogue below its record was lost to a fault, not pulled down (a
+		# Synagogue cannot be, and a pogrom rewrites the record): keep the
+		# record until the Quarter is mended (kehillah_quarter_repair_effect).
+		if = {
+			limit = {
+				NOT = { has_global_variable = kehillah_quarter_restoring }
+				kehillah_quarter_main_short_trigger = { TITLE = scope:kq_title }
+			}
+			set_global_variable = { name = kehillah_quarter_restoring value = yes }
+			domicile = { kehillah_quarter_tracks_effect = { DO = record } }
+			remove_global_variable = kehillah_quarter_restoring
+		}
+		else = {
+			domicile = { kehillah_quarter_tracks_effect = { DO = record } }
+		}
 	}
 }
 
@@ -354,6 +371,56 @@ kehillah_restore_quarter_effect = {
 			remove_global_variable = kehillah_quarter_restored_building
 			kehillah_quarter_after_building_effect = yes
 		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# MENDING A QUARTER (2026-12-27).
+#
+# The game refuses add_domicile_building while anything is being built in
+# the Quarter ("Cannot begin new construction when already constructing"),
+# and script cannot stop the work. Seen at Baghdad: the heir came from
+# Granada with a moneychangers' row half built; his old Quarter was cleared
+# and not one building of the new one could be added. So such a leader keeps
+# the Quarter he brought (var kehillah_quarter_rebuild_due on the seat)
+# until the work ends, and the change is made the next day.
+# ---------------------------------------------------------------------
+
+# Scope: a Kehillah leader; scope:kq_title is his primary title. Does
+# nothing while something is being built: it is called again when that ends.
+kehillah_quarter_settle_effect = {
+	if = {
+		limit = {
+			government_has_flag = government_is_kehillah
+			domicile ?= {
+				is_domicile_type = kehillah_quarter
+				has_ongoing_domicile_construction = no
+			}
+		}
+		if = {
+			limit = { scope:kq_title = { has_variable = kehillah_quarter_rebuild_due } }
+			domicile = { kehillah_cand_clear_quarter_effect = yes }
+			scope:kq_title = { remove_variable = kehillah_quarter_rebuild_due }
+		}
+		kehillah_restore_quarter_effect = yes
+		if = {
+			limit = {
+				kehillah_employment_enabled_trigger = yes
+				scope:kq_title = { NOT = { has_variable = kehillah_employment_manual_staffing } }
+			}
+			kehillah_employment_auto_staff_effect = yes
+		}
+		debug_log = "KEHILLAH_QUARTER: the Quarter of [kq_title.GetName] was rebuilt from its record"
+	}
+	else = { debug_log = "KEHILLAH_QUARTER: the Quarter of [kq_title.GetName] waits for the work in hand" }
+}
+
+# Scope: a character. Every quarter, and the day after building work ends.
+kehillah_quarter_repair_effect = {
+	if = {
+		limit = { kehillah_quarter_needs_repair_trigger = yes }
+		primary_title = { save_scope_as = kq_title }
+		kehillah_quarter_settle_effect = yes
 	}
 }
 

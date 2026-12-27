@@ -874,6 +874,30 @@ kehillah_on_domicile_building_completed = {
 			scope:owner = {
 				kehillah_record_quarter_effect = yes
 				kehillah_quarter_after_building_effect = yes
+				if = {
+					limit = { kehillah_quarter_needs_repair_trigger = yes }
+					trigger_event = {
+						id = kehillah_candidacy.0017
+						days = 1
+					}
+				}
+			}
+		}
+	}
+}
+
+# 2026-12-27: work given up ends the wait as well as work finished.
+on_domicile_building_cancelled = {
+	on_actions = { kehillah_on_domicile_building_cancelled }
+}
+
+kehillah_on_domicile_building_cancelled = {
+	trigger = { scope:owner ?= { kehillah_quarter_needs_repair_trigger = yes } }
+	effect = {
+		scope:owner = {
+			trigger_event = {
+				id = kehillah_candidacy.0017
+				days = 1
 			}
 		}
 	}
@@ -902,6 +926,9 @@ kehillah_quarterly_pulse = {
 		government_has_flag = government_is_kehillah
 	}
 	effect = {
+		# 2026-12-27: a Quarter that fell below its record by a fault is
+		# built up again, before the record is taken.
+		kehillah_quarter_repair_effect = yes
 		# 2026-12-27: what stands, for a community whose record is older than
 		# some of its buildings.
 		kehillah_record_quarter_effect = yes

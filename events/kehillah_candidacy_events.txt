@@ -9,6 +9,7 @@
 #   .0010  Hidden. A declared candidate won: take the seat.
 #   .0015  Hidden. The chest left with an old seat reaches its new leader.
 #   .0016  Hidden. The day after the move, the new Quarter is looked over.
+#   .0017  Hidden. Building work ended; a waiting Quarter is rebuilt.
 #   .0020  The winner is told.
 #   .0030  A candidate is told the seat went to someone else.
 # =====================================================================
@@ -439,16 +440,20 @@ kehillah_candidacy.0016 = {
 
 	immediate = {
 		scope:cand_new_seat = { save_scope_as = kq_title }
-		kehillah_restore_quarter_effect = yes
-		if = {
-			limit = {
-				kehillah_employment_enabled_trigger = yes
-				scope:cand_new_seat = { NOT = { has_variable = kehillah_employment_manual_staffing } }
-			}
-			kehillah_employment_auto_staff_effect = yes
-		}
+		kehillah_quarter_settle_effect = yes
 	}
 }
+# ---------------------------------------------------------------------
+# .0017 -- Hidden. Building work ended in a Quarter that waits to be rebuilt
+# or stands below its record. root = its leader.
+# ---------------------------------------------------------------------
+kehillah_candidacy.0017 = {
+	type = character_event
+	hidden = yes
+
+	immediate = { kehillah_quarter_repair_effect = yes }
+}
+
 
 # ---------------------------------------------------------------------
 # .0020 -- The winner is told. root = the winner, scope:cand_new_seat,
