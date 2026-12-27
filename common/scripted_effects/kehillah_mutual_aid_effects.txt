@@ -282,8 +282,38 @@ kehillah_aid_deliver_effect = {
 			# Relief goes straight to the needy community; a ransom is held
 			# until it is complete.
 			if = {
+				limit = { NOT = { var:kehillah_aid_kind = flag:ransom } is_ai = no }
+				# 2026-12-27: a player's appeal is answered by name.
+				send_interface_message = {
+					type = msg_kehillah_news_money
+					title = kehillah_aid_gift_came_t
+					desc = kehillah_aid_gift_came_d
+					left_icon = scope:kehillah_aid_giver
+					kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
+				}
+			}
+			else_if = {
 				limit = { NOT = { var:kehillah_aid_kind = flag:ransom } }
 				kehillah_receive_communal_funds_effect = { AMOUNT = scope:kehillah_aid_amount }
+			}
+			# Toward the price of our own captive.
+			else_if = {
+				limit = {
+					scope:kehillah_aid_asker = {
+						is_ai = no
+						NOT = { this = scope:kehillah_aid_giver }
+					}
+				}
+				scope:kehillah_aid_asker = {
+					send_interface_message = {
+						type = msg_kehillah_news_money
+						title = kehillah_aid_gift_came_t
+						desc = kehillah_aid_gift_came_ransom_d
+						left_icon = scope:kehillah_aid_giver
+						right_icon = scope:kehillah_aid_need
+						custom_tooltip = kehillah_aid_gift_came_ransom_tt
+					}
+				}
 			}
 			# Whom we have helped: they answer us first.
 			if = {
@@ -407,6 +437,7 @@ kehillah_aid_complete_effect = {
 		save_scope_value_as = { name = kehillah_aid_completed_ransom value = flag:ransom }
 		kehillah_aid_tell_givers_effect = { TITLE = kehillah_aid_done_ransom_t DESC = kehillah_aid_done_ransom_d }
 		imprisoner ?= { save_scope_as = kehillah_aid_captor }
+		kehillah_aid_tell_pins_effect = { MSG = met }
 		# Close first: the release below fires on_release_from_prison, which
 		# must not find the need still open.
 		kehillah_aid_close_effect = yes
@@ -474,6 +505,7 @@ kehillah_aid_complete_effect = {
 	}
 	else = {
 		kehillah_aid_tell_givers_effect = { TITLE = kehillah_aid_done_relief_t DESC = kehillah_aid_done_relief_d }
+		kehillah_aid_tell_pins_effect = { MSG = met }
 		if = {
 			limit = { var:kehillah_aid_kind = flag:rebuild }
 			scope:kehillah_aid_done_title ?= { kehillah_crisis_recovery_progress_effect = { POINTS = kehillah_aid_rebuild_done_progress } }
@@ -570,17 +602,64 @@ kehillah_aid_tell_givers_effect = {
 	}
 }
 
+# Scope: the needy character, before the need is closed (2026-12-27: a call for
+# help never leaves the map in silence). Each player with the need on his map who
+# has not yet gathered a gift for it is told how it ended, with
+# kehillah_aid_$MSG$_t and a text by what is known (one whose gift was gathered
+# hears of it when the gold comes home, kehillah_ap_ended_effect).
+# scope:kehillah_aid_need saved, and scope:kehillah_aid_patron if one gave most.
+kehillah_aid_tell_pins_effect = {
+	every_player = {
+		limit = {
+			any_character_task_contract = {
+				has_task_contract_type = kehillah_appeal_contract
+				var:kehillah_ct_need ?= scope:kehillah_aid_need
+				NOT = { has_variable = kehillah_ct_over }
+				trigger_if = {
+					limit = { has_variable = kehillah_ct_sum }
+					var:kehillah_ct_sum <= 0
+				}
+			}
+		}
+		send_interface_message = {
+			type = msg_kehillah_news_money
+			title = kehillah_aid_$MSG$_t
+			desc = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { exists = scope:kehillah_aid_patron }
+						desc = kehillah_aid_$MSG$_patron_d
+					}
+					desc = kehillah_aid_$MSG$_d
+				}
+			}
+			left_icon = scope:kehillah_aid_need
+		}
+	}
+}
+
 # ---------------------------------------------------------------------------
 # Scope: the needy character. The need lapsed unmet. Unless $EXCUSED$ (the
 # need ended by no one's fault: a captive freed some other way, a needy
 # leader dead), the needy hold it against every community that was asked and
 # never answered, and its player is told with kehillah_aid_$MSG$_t/_d ("refused":
-# the appeal closed; "died": the captive died awaiting redemption). A
-# ransom already collected goes to the captive.
+# the appeal closed; "died": the captive died awaiting redemption). A need that
+# ended by no one's fault is told to the players who still had it on their map
+# ("freed", "needy_died"). A ransom already collected goes to the captive.
 kehillah_aid_lapse_effect = {
 	save_scope_as = kehillah_aid_need
+	# The yearly sweep settles several in one run.
+	clear_saved_scope = kehillah_aid_patron
+	clear_saved_scope = kehillah_aid_home_seat
+	clear_saved_scope = kehillah_aid_captor
+	if = {
+		limit = { is_alive = yes }
+		var:kehillah_aid_home_title ?= { save_scope_as = kehillah_aid_home_seat }
+		imprisoner ?= { save_scope_as = kehillah_aid_captor }
+	}
 	if = {
 		limit = { always = $EXCUSED$ }
+		kehillah_aid_tell_pins_effect = { MSG = $MSG$ }
 		debug_log = "kehillah_aid_lapse_effect: a need ended by other means; no one is blamed"
 	}
 	else = {
@@ -600,10 +679,45 @@ kehillah_aid_lapse_effect = {
 					send_interface_message = {
 						type = msg_kehillah_news_money_bad
 						title = kehillah_aid_$MSG$_t
-						desc = kehillah_aid_$MSG$_d
+						desc = {
+							first_valid = {
+								triggered_desc = {
+									trigger = {
+										exists = scope:kehillah_aid_home_seat
+										exists = scope:kehillah_aid_captor
+									}
+									desc = kehillah_aid_$MSG$_held_d
+								}
+								desc = kehillah_aid_$MSG$_d
+							}
+						}
 						left_icon = scope:kehillah_aid_need
 					}
 				}
+			}
+		}
+		# Our own appeal, closed short of what it asked for.
+		if = {
+			limit = {
+				is_alive = yes
+				is_ai = no
+				exists = var:kehillah_aid_for_title
+				NOT = { var:kehillah_aid_kind ?= flag:ransom }
+			}
+			var:kehillah_aid_top_giver.holder ?= { save_scope_as = kehillah_aid_patron }
+			send_interface_message = {
+				type = msg_kehillah_news_money_bad
+				title = kehillah_aid_ours_closed_t
+				desc = {
+					first_valid = {
+						triggered_desc = {
+							trigger = { exists = scope:kehillah_aid_patron }
+							desc = kehillah_aid_ours_closed_some_d
+						}
+						desc = kehillah_aid_ours_closed_none_d
+					}
+				}
+				left_icon = scope:kehillah_aid_need
 			}
 		}
 		if = { limit = { is_alive = yes } debug_log = "kehillah_aid_lapse_effect: raised [THIS.Char.MakeScope.Var('kehillah_aid_raised').GetValue|0] of [THIS.Char.MakeScope.Var('kehillah_aid_size').GetValue|0] ([THIS.Char.MakeScope.Var('kehillah_aid_kind').GetFlagName])" }
@@ -663,7 +777,7 @@ kehillah_aid_yearly_sweep_effect = {
 		list = kehillah_aid_lapsed
 		if = {
 			limit = { is_alive = no }
-			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = refused }
+			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = needy_died }
 		}
 		else = {
 			kehillah_aid_lapse_effect = { EXCUSED = no MSG = refused }
@@ -945,7 +1059,7 @@ kehillah_aid_on_release_effect = {
 			var:kehillah_aid_kind ?= flag:ransom
 			is_target_in_global_variable_list = { name = kehillah_aid_needs target = this }
 		}
-		kehillah_aid_lapse_effect = { EXCUSED = yes MSG = refused }
+		kehillah_aid_lapse_effect = { EXCUSED = yes MSG = freed }
 	}
 }
 
@@ -963,7 +1077,7 @@ kehillah_aid_on_death_effect = {
 			kehillah_aid_lapse_effect = { EXCUSED = no MSG = died }
 		}
 		else = {
-			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = refused }
+			kehillah_aid_lapse_effect = { EXCUSED = yes MSG = needy_died }
 		}
 	}
 }
