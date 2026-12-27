@@ -6,9 +6,9 @@ Daniel's decisions, 27 December 2026: renewing ordination and restoring the cour
 
 ## Approval
 
-- **Who counts.** Every rite of the Rabbinic faith that has a head (`kehillah_hc_has_head_trigger`). More than half must support the seeker. If he heads a rite, he is one of them. A rite without a head is not counted.
+- **Who counts.** Every rite of the Rabbinic faith that has a head (`kehillah_hc_has_head_trigger`). Every one of them must support the seeker (Daniel, 27 December). If he heads a rite, he counts for it. A rite without a head is not counted.
 - **Asking.** *Ask for His Support* (`kehillah_seek_ordination_assent_interaction`) shows only on the head of a rite, to a player who is a rabbi, while no court sits. The studies and the tenet are named as requirements. There is no waiting time.
-- **His reasons** are the parts of `kehillah_rd_stand_value`, and the window names each: nobody ordained so for centuries (-60), his opinion (up to 80 either way), learning against learning (2 a point, up to 30), tenets (25), friend or rival (40). Above 0 he agrees. A favor always wins.
+- **His reasons** are the parts of `kehillah_rd_stand_value`, and the window names each: nobody ordained so for centuries (-25), his opinion (up to 80 either way), learning against learning (2 a point, up to 30), tenets (25), friend or rival (40). Above 0 he agrees. A favor always wins.
 - **The promise** is the man's own: his name on the seeker's list, and the rite he spoke for on him (`kehillah_rd_promised`). It stops counting the moment he dies or heads no rite, and the yearly look says so.
 - **Nothing passes to a successor** (Daniel, 27 December). The promises end when the seeker dies, or within a month of stepping down as a ruler; moving to another seat keeps them. Whoever follows him asks each head anew.
 - **Old saves.** Seven rabbis who had agreed still count as approval while they live and lead, for the man they agreed with and not for his heir. Fewer than seven count for Petition for Land only.
@@ -24,11 +24,11 @@ Daniel's decisions, 27 December 2026: renewing ordination and restoring the cour
 | .0002 | Who may ordain | A lasting modifier on the founder: prestige if the Nasi alone, piety if the College |
 | .0003 | Where the court sits | The seat, if he also holds Jerusalem or Tiberias. Otherwise only prestige or piety |
 | .0004 | Who sits first | The heads of the rites, the most learned, or those who gave their word |
-| .0005 | Each head stands and declares | Those who promised declare for it. The others by the same reasons as in the window |
+| .0005 | Each head stands and declares | Those who promised declare for it. Only in an old save approved by seven rabbis can there be others, who declare by the same reasons as in the window |
 | .0006 | Hidden: the existing restoring runs | |
-| .0007 | The court's first day | Prestige and piety: 150, and 100 more for each head who declared for it |
+| .0007 | The court's first day | 750 prestige and 750 piety |
 
-Each answer pleases the one who argued for it and disappoints the other, and that moves what a head who promised nothing declares.
+Each answer pleases the one who argued for it and disappoints the other.
 
 ## Choices that are not Daniel's
 
@@ -42,4 +42,4 @@ Each answer pleases the one who argued for it and disappoints the other, and tha
 - Right-click the head of a rite: the reasons, with and without a favor.
 - The decision's window: one line for each head, and a quiet `error.log` while it is open.
 - `event kehillah_sanhedrin_road_debug.2` (all heads promise), `.3` (one), `.4` (a year passes), `.5` (report), `.6` (the founding, from any county in the Land).
-- The founding with all heads for it, with a few against, and in Jerusalem.
+- The founding, and the same in Jerusalem.

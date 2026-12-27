@@ -54,9 +54,9 @@ class RoadToTheSanhedrin(unittest.TestCase):
         self.assertIn('kehillah_sanhedrin_prestige_cost = 750', costs)
         self.assertIn('kehillah_rd_names_tt_effect = yes', block(DECISIONS, 'kehillah_restore_sanhedrin_decision'))
 
-    def test_most_heads_approve_or_seven_rabbis_of_an_old_save(self):
+    def test_every_head_approves_or_seven_rabbis_of_an_old_save(self):
         approved = block(TRIGGERS, 'kehillah_rd_approved_trigger')
-        self.assertIn('kehillah_rd_majority_trigger = yes', approved)
+        self.assertIn('kehillah_rd_every_head_trigger = yes', approved)
         self.assertIn('kehillah_rd_seven_of_old_trigger = yes', approved)
         self.assertEqual(number('kehillah_rd_seven_of_old'), 7)
         self.assertIn('has_variable = kehillah_rd_seven_told', block(TRIGGERS, 'kehillah_rd_seven_of_old_trigger'))
