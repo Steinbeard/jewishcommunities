@@ -31,8 +31,11 @@ HEADER = {
 }
 SCENE = {"synod_hall": "synod", "sanhedrin_seats": "sanhedrin",
          "kallah_courtyard": "kallah", "mount_of_olives": "olives",
-         "temple_court": "temple_court", "temple_altar": "temple_altar", "temple_hall": "temple_hall"}
-DECISION = {"restore_sanhedrin": "restore_sanhedrin", "petition_for_land": "petition_for_land"}
+         "temple_court": "temple_court", "temple_altar": "temple_altar", "temple_hall": "temple_hall",
+         "bet_din_room": "bet_din_room", "synagogue_europe": "synagogue_europe",
+         "synagogue_mena": "synagogue_mena"}
+DECISION = {"restore_sanhedrin": "restore_sanhedrin", "petition_for_land": "petition_for_land",
+            "temple_altar": "temple_altar", "temple_hall": "temple_hall", "gaon_academy": "gaon_academy"}
 PHASE = {
     "kallah_gathering": "gathering", "kallah_tractate": "tractate",
     "kallah_questions": "questions", "olives_procession": "procession",

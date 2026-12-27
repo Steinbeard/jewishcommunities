@@ -48,7 +48,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (134)
+## Single definitions (137)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -80,6 +80,8 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/decisions/kehillah_messianic_herald_decisions.txt` | `common/decisions/dlc_decisions/pam/pam_decisions.txt` | `pam_proclaim_living_word_decision` | - |
 | `common/districts/kehillah_temple_district_overrides.txt` | `common/districts/holding_districts.txt` | `temple_holding_district` | - |
 | `common/event_backgrounds/kehillah_event_backgrounds.txt` | `common/event_backgrounds/01_event_backgrounds.txt` | `holy_site_jerusalem` | - |
+| `common/event_themes/kehillah_pilgrimage_theme.txt` | `common/event_themes/00_event_themes.txt` | `pilgrimage_destination` | - |
+| `common/event_themes/kehillah_room_themes.txt` | `common/event_themes/00_event_themes.txt` | `faith`, `learning` | - |
 | `common/important_actions/kehillah_inheritance_actions_override.txt` | `common/important_actions/00_inheritance_actions.txt` | `action_no_heir`, `action_no_player_heir_but_replacement_exists_gameover_risk`, `action_primary_heir_wrong_dynasty_no_replacement_exists`, `action_primary_heir_wrong_dynasty_but_replacement_exists` | - |
 | `common/religion/doctrine_types/kehillah_torah_tradition_doctrines.txt` | `common/religion/doctrine_types/20_doctrines_judaism.txt` | `temple_authority_samaritan_torah_doctrine`, `temple_authority_kohanim_doctrine` | - |
 | `common/religion/faith_types/kehillah_jewish_visual_faith_overrides.txt` | `common/religion/faith_types/00_faith_types.txt` | `haymanot`, `malabarism` | - |
@@ -139,7 +141,7 @@ A type or template with the same name as one of vanilla's.
 | `gui/kehillah_scheme_widget.gui` | `gui/window_intrigue.gui` | `widget_own_scheme_item` | `kehillah_library_catalog.py`, `kehillah_make_scheme_widget.py`, `kehillah_scheme_widget_sparks.py` |
 | `gui/kehillah_schemes_tab.gui` | `gui/window_intrigue.gui` | `schemes_tab_vbox` | `kehillah_make_schemes_tab.py` |
 
-## Localization keys (147)
+## Localization keys (148)
 
 English text of vanilla's that this mod replaces.
 
@@ -178,6 +180,7 @@ English text of vanilla's that this mod replaces.
 | `localization/english/replace/kehillah_tutor_scene_l_english.yml` | `localization/english/contracts/laamp_base_learning_contract_events_l_english.yml` | `laamp_base_learning_contract_events.4100.tt.boost_difficulty.support_person`, `laamp_base_learning_contract_events.4100.c.diplomacy.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.martial.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.stewardship.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.intrigue.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.learning.support_not_exists.tt`, `laamp_base_learning_contract_events.4100.c.prowess.support_not_exists.tt` | - |
 | `localization/replace/english/kehillah_minhag_bavli_name_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `rabbinism`, `rabbinism_adj`, `rabbinism_adherent`, `rabbinism_adherent_plural`, `rabbinism_desc` | - |
 | `localization/replace/english/kehillah_samaritan_replace_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `samaritan`, `samaritan_adj`, `samaritan_adherent`, `samaritan_adherent_plural`, `samaritan_desc` | - |
+| `localization/replace/english/kehillah_temple_pilgrimage_l_english.yml` | `localization/english/event_localization/activities/pilgrimage_events_l_english.yml` | `pilgrimage.5011.desc.jewish` | - |
 | `localization/replace/english/kehillah_vanilla_replace_l_english.yml` | `localization/english/situations/situation_list_window_l_english.yml` | `SITUATION_LIST_SITUATION_PHASE` | - |
 | `localization/replace/english/kehillah_yordei_merkavah_l_english.yml` | `localization/english/religion/religion_judaism_l_english.yml` | `merkabah`, `merkabah_adj`, `merkabah_adherent`, `merkabah_adherent_plural`, `merkabah_desc` | - |
 
