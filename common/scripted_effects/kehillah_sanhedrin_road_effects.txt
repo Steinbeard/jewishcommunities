@@ -59,16 +59,30 @@ kehillah_rd_record_seven_effect = {
 # In an event's immediate, scope: the seeker. Three of those behind him, the most
 # learned first: scope:kehillah_rd_first, _second and _third.
 kehillah_rd_save_three_effect = {
-	kehillah_rd_save_nth_effect = { N = 0 NAME = first }
-	kehillah_rd_save_nth_effect = { N = 1 NAME = second }
-	kehillah_rd_save_nth_effect = { N = 2 NAME = third }
+	kehillah_rd_save_next_effect = { NAME = first NOT_ONE = root NOT_TWO = root }
+	if = {
+		limit = { exists = scope:kehillah_rd_first }
+		kehillah_rd_save_next_effect = { NAME = second NOT_ONE = scope:kehillah_rd_first NOT_TWO = root }
+	}
+	if = {
+		limit = { exists = scope:kehillah_rd_second }
+		kehillah_rd_save_next_effect = { NAME = third NOT_ONE = scope:kehillah_rd_first NOT_TWO = scope:kehillah_rd_second }
+	}
 }
-kehillah_rd_save_nth_effect = {
+# The most learned of them besides these two. Always the first place in the
+# list: a place past its end gives the last man again.
+kehillah_rd_save_next_effect = {
 	ordered_in_list = {
 		variable = kehillah_rd_assents
-		limit = { kehillah_rd_heads_a_rite_trigger = yes }
+		limit = {
+			kehillah_rd_heads_a_rite_trigger = yes
+			NOR = {
+				this = $NOT_ONE$
+				this = $NOT_TWO$
+			}
+		}
 		order_by = learning
-		position = $N$
+		position = 0
 		check_range_bounds = no
 		save_scope_as = kehillah_rd_$NAME$
 	}

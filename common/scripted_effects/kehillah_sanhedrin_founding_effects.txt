@@ -14,6 +14,7 @@
 #   kehillah_fd_for, kehillah_fd_against   how many
 #   kehillah_fd_college   flag: heads, word or learned; who sits first
 #   kehillah_fd_seat      the county he chose, if there was a choice
+#   kehillah_fd_words     flag: the words of the one who stands now, or none
 #   kehillah_fd_said_*    what has been said once at the declarations (timed)
 # Scopes, all along the chain: actor and kehillah_fd_founder (the founder), and
 # those who speak: kehillah_fd_willing, _wary, _learned, _here, _away, _rites.
@@ -143,11 +144,11 @@ kehillah_fd_next_effect = {
 	else = { trigger_event = kehillah_sanhedrin_founding.0006 }
 }
 # In .0005's immediate, scope: the founder. Who stands, what he declares
-# (scope:kehillah_fd_says), and in what words (scope:kehillah_fd_words).
+# (scope:kehillah_fd_says), and in what words (var:kehillah_fd_words:
+# a variable, because a scope is carried from one declaration to the next).
 kehillah_fd_stand_up_effect = {
 	clear_saved_scope = kehillah_fd_speaker
-	clear_saved_scope = kehillah_fd_words
-	clear_saved_scope = kehillah_fd_says
+	set_variable = { name = kehillah_fd_words value = flag:none }
 	ordered_in_list = {
 		variable = kehillah_fd_waiting
 		limit = { is_alive = yes }
@@ -164,8 +165,15 @@ kehillah_fd_stand_up_effect = {
 		add_to_variable_list = { name = kehillah_fd_stood target = scope:kehillah_fd_speaker }
 		kehillah_fd_say_effect = { WORDS = friend IF = kehillah_fd_is_friend_trigger }
 		kehillah_fd_say_effect = { WORDS = lay IF = kehillah_fd_is_no_rabbi_trigger }
+		kehillah_fd_say_effect = { WORDS = favor IF = kehillah_fd_repays_a_favor_trigger }
 		kehillah_fd_say_effect = { WORDS = elder IF = kehillah_fd_is_more_learned_trigger }
 		kehillah_fd_say_effect = { WORDS = won IF = kehillah_fd_promised_nothing_trigger }
+		kehillah_fd_say_effect = { WORDS = ashkenaz IF = kehillah_fd_is_of_ashkenaz_trigger }
+		kehillah_fd_say_effect = { WORDS = sepharad IF = kehillah_fd_is_of_sepharad_trigger }
+		kehillah_fd_say_effect = { WORDS = yerushalmi IF = kehillah_fd_is_of_yerushalmi_trigger }
+		kehillah_fd_say_effect = { WORDS = bavel IF = kehillah_fd_is_of_bavel_trigger }
+		kehillah_fd_say_effect = { WORDS = liked IF = kehillah_fd_likes_founder_trigger }
+		kehillah_fd_say_effect = { WORDS = tenet IF = kehillah_rd_favors_trigger }
 		kehillah_fd_say_effect = { WORDS = wife IF = always }
 		kehillah_fd_say_effect = { WORDS = teacher IF = always }
 		kehillah_fd_say_effect = { WORDS = letter IF = kehillah_fd_promised_trigger }
@@ -184,11 +192,11 @@ kehillah_fd_stand_up_effect = {
 kehillah_fd_say_effect = {
 	if = {
 		limit = {
-			NOT = { exists = scope:kehillah_fd_words }
+			var:kehillah_fd_words ?= flag:none
 			NOT = { has_variable = kehillah_fd_said_$WORDS$ }
 			scope:kehillah_fd_speaker = { $IF$ = yes }
 		}
-		save_scope_value_as = { name = kehillah_fd_words value = flag:$WORDS$ }
+		set_variable = { name = kehillah_fd_words value = flag:$WORDS$ }
 		set_variable = { name = kehillah_fd_said_$WORDS$ value = yes days = 30 }
 	}
 }
@@ -261,5 +269,6 @@ kehillah_fd_done_effect = {
 	if = { limit = { has_variable = kehillah_fd_for } remove_variable = kehillah_fd_for }
 	if = { limit = { has_variable = kehillah_fd_against } remove_variable = kehillah_fd_against }
 	if = { limit = { has_variable = kehillah_fd_college } remove_variable = kehillah_fd_college }
+	if = { limit = { has_variable = kehillah_fd_words } remove_variable = kehillah_fd_words }
 	if = { limit = { has_variable = kehillah_fd_seat } remove_variable = kehillah_fd_seat }
 }
