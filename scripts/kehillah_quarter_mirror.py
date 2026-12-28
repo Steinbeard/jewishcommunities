@@ -137,7 +137,7 @@ TRACKS = [
      "tax": [0.1, 0.2, 0.3],
      "needs": [[("trade_category_beasts_of_burden", 5)], [("trade_category_beasts_of_burden", 5), ("trade_category_comforts", 5)], [("trade_category_beasts_of_burden", 10), ("trade_category_comforts", 5)]],
      "descs": ["A Jewish factor's house, with stabling for the mules of his caravans.",
-               "A merchants' inn, with rooms, stables and storerooms for travelling traders.",
+               "A merchants' inn, with rooms, stables and storerooms for traveling traders.",
                "A trading house, whose agents travel from fair to fair."]},
 ]
 # Workshops (2026-12-01, docs/spec/2026-12-01-community-economy-goods.md). A

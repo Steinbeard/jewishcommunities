@@ -107,13 +107,13 @@ COMMUNITIES = [
     ("kollam", "c_venadu", (90, 140, 120), "blue", "Kollam", "Kollam Jewish", 849,
      "Traders of the Malabar coast. Jews signed the copper plates of 849 as witnesses, in Hebrew letters."),
     ("khanfu", "c_guangzhou", (120, 70, 80), "red", "Khanfu", "Khanfu Jewish", 800,
-     "Merchants from Persia and Iraq in the great harbour of southern China, whom Arab travellers call Khanfu."),
+     "Merchants from Persia and Iraq in the great harbour of southern China, whom Arab travelers call Khanfu."),
     # 2026-12-28 (Daniel): more communities at all three starts. Founding years are approximate
     # anchors. Sources in docs/scenarios/2026-12-28-more-communities.md.
     ("wasit", "c_wasit", (110, 130, 90), "green", "Wasit", "Wasiti Jewish", 703,
      "A community of the garrison city between Kufa and Basra. It paid a hundred and fifty gold dinars a year to the academy of Sura."),
     ("nisibis", "c_nasibin", (125, 115, 90), "red", "Nisibis", "Nisibene Jewish", 100,
-     "The town of the sage Yehuda ben Batyra, whose synagogue was still shown to travellers. Binyamin of Tudela counts a thousand Jews."),
+     "The town of the sage Yehuda ben Batyra, whose synagogue was still shown to travelers. Binyamin of Tudela counts a thousand Jews."),
     ("nishapur", "c_nishapur", (95, 135, 125), "green", "Nishapur", "Nishapuri Jewish", 700,
      "A merchant community of Khurasan, a province where the geographer al-Maqdisi saw many Jews and few Christians."),
     ("merv", "c_merv", (100, 120, 140), "blue", "Merv", "Marwazi Jewish", 600,
