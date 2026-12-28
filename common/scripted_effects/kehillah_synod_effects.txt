@@ -104,6 +104,39 @@ kehillah_apply_ashkenaz_rite_effect = {
 	}
 }
 
+# Scope: a member of a community's court; scope:kehillah_local_rite_leader its
+# leader. Looked at once. A generated person (no recorded parent) who still has
+# the faith's main rite, which every created Rabbinic Jew is given, takes the
+# custom of the community he has joined. One born to parents keeps theirs, and
+# so does anyone who has a rite other than the main one.
+kehillah_take_local_rite_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = kehillah_local_rite_seen } }
+		add_character_flag = kehillah_local_rite_seen
+		if = {
+			limit = {
+				NOT = { this = scope:kehillah_local_rite_leader }
+				faith = scope:kehillah_local_rite_leader.faith
+				exists = rite
+				exists = scope:kehillah_local_rite_leader.rite
+				rite = faith.main_rite
+				NOT = { rite = scope:kehillah_local_rite_leader.rite }
+				NOT = { exists = father }
+				NOT = { exists = mother }
+			}
+			set_character_rite = scope:kehillah_local_rite_leader.rite
+		}
+	}
+}
+# Scope: a community's leader, quarterly: whoever joined without the hook.
+kehillah_newcomers_take_local_rite_effect = {
+	save_scope_as = kehillah_local_rite_leader
+	every_courtier = {
+		limit = { NOT = { has_character_flag = kehillah_local_rite_seen } }
+		kehillah_take_local_rite_effect = yes
+	}
+}
+
 # ---------------------------------------------------------------------
 # Seed the other regional Rabbinic minhagim for the selected bookmark.
 # In 867, the Palestinian-influenced zone includes the represented Italian
