@@ -100,11 +100,11 @@ class OpenTenets(unittest.TestCase):
         # 2026-12-27: "The Ethics of Isaac of Worms", then "The Ethics of Isaac of Worms on Pacifism".
         name = re.sub(r"\s+", " ", body(read("common/scripted_effects/kehillah_book_object_effects.txt"), "kehillah_book_name_effect"))
         for key in ("1A", "1AB"):  # asked before the plain name, which is the fallback
-            self.assertRegex(name, rf"kehillah_book_name_taken_trigger = yes }} set_title_name = KEHILLAH_BOOK_TITLE_{key} ")
+            self.assertRegex(name, rf"exists = var:kehillah_bk_argues kehillah_book_name_taken_trigger = yes }} set_title_name = KEHILLAH_BOOK_TITLE_{key} ")
             self.assertLess(name.index(f"KEHILLAH_BOOK_TITLE_{key} "), name.index(f"KEHILLAH_BOOK_TITLE_{key.replace('A', '')} "))
-        taken = body(read("common/scripted_triggers/kehillah_book_object_triggers.txt"), "kehillah_book_name_taken_trigger")
-        for part in ("exists = var:kehillah_bk_argues", "NOT = { this = scope:kehillah_book_to_name }", "var:kehillah_bk_style ?= 1", "var:kehillah_bk_author ?=", "var:kehillah_bk_niche ?=", "var:kehillah_bk_place ?="):
-            self.assertIn(part, taken)
+        alike = body(read("common/scripted_triggers/kehillah_book_object_triggers.txt"), "kehillah_book_named_alike_trigger")
+        for part in ("NOT = { this = scope:kehillah_book_to_name }", "var:kehillah_bk_style ?= 1", "kehillah_book_same_author_name_trigger = yes", "kehillah_book_same_kind_name_trigger = yes", "var:kehillah_bk_place ?=", "var:kehillah_bk_argues ?="):
+            self.assertIn(part, alike)
         texts = read("localization/english/kehillah_book_object_l_english.yml")
         self.assertRegex(texts, r'KEHILLAH_BOOK_TITLE_1A:0 "\$KEHILLAH_BOOK_TITLE_1\$ on \[')
         self.assertRegex(texts, r'KEHILLAH_BOOK_TITLE_1AB:0 "\$KEHILLAH_BOOK_TITLE_1B\$ on \[')

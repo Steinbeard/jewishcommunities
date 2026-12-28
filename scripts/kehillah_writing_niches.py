@@ -242,7 +242,8 @@ def by_author(niche):
 LAW_ON = {"calendar": "the Sabbath and Festivals", "prayer": "Prayer", "food": "Food", "land": "the Gifts of the Land",
           "purity": "Purity", "family": "Marriage and Family", "civil": "Civil Law", "community": "the Court and Community"}
 
-# (2) A traditional pattern on the author's given name: "Minhat Meir". id: (Hebrew, English).
+# (2) A traditional pattern on the author's given name: "Minhat Meir". id: (Hebrew, English). An id may not be
+# the name of one of the game's own texts (kehillah_book_names.py), hence pt_.
 PATTERNS = {
     "minhat": ("Minhat", "The Offering of"), "beit": ("Beit", "The House of"), "yad": ("Yad", "The Hand of"),
     "divrei": ("Divrei", "The Words of"), "torat": ("Torat", "The Teaching of"), "magen": ("Magen", "The Shield of"),
@@ -251,8 +252,33 @@ PATTERNS = {
     "imrei": ("Imrei", "The Sayings of"), "keter": ("Keter", "The Crown of"), "leket": ("Leket", "The Gleanings of"),
     "shevet": ("Shevet", "The Staff of"), "zikhron": ("Zikhron", "The Memorial of"), "hukkei": ("Hukkei", "The Statutes of"),
     "pnei": ("Pnei", "The Face of"), "hazon": ("Hazon", "The Vision of"),
+    "pt_ateret": ("Ateret", "The Diadem of"), "pt_beer": ("Be'er", "The Well of"), "pt_mahaneh": ("Mahaneh", "The Camp of"),
+    "pt_shaar": ("Sha'ar", "The Gate of"), "pt_kol": ("Kol", "The Voice of"), "pt_migdal": ("Migdal", "The Tower of"),
+    "pt_ner": ("Ner", "The Lamp of"), "pt_or": ("Or", "The Light of"), "pt_ein": ("Ein", "The Spring of"),
+    "pt_tiferet": ("Tiferet", "The Glory of"), "pt_hesed": ("Hesed", "The Kindness of"), "pt_zera": ("Zera", "The Seed of"),
+    "pt_degel": ("Degel", "The Banner of"), "pt_avnei": ("Avnei", "The Stones of"), "pt_rinat": ("Rinat", "The Song of"),
+    "pt_eshel": ("Eshel", "The Tamarisk of"), "pt_helkat": ("Helkat", "The Portion of"), "pt_kehillat": ("Kehillat", "The Congregation of"),
+    "pt_pri": ("Pri", "The Fruit of"), "pt_berit": ("Berit", "The Covenant of"), "pt_mishkenot": ("Mishkenot", "The Dwellings of"),
+    "pt_derekh": ("Derekh", "The Way of"), "pt_maaseh": ("Ma'aseh", "The Deeds of"), "pt_otzar": ("Otzar", "The Treasury of"),
+    "pt_likutei": ("Likutei", "The Gathered Sayings of"), "pt_siftei": ("Siftei", "The Lips of"), "pt_kitvei": ("Kitvei", "The Writings of"),
 }
-# (3) Phrase titles by pool. id: (Hebrew, English). None is the title of a book in the catalog.
+# Those that say what kind of book it is (Daniel, 2026-12-28: "Iggerot Yitzchak"). id: (Hebrew, English, the pools
+# of POOL_OF_FORM it suits).
+PATTERNS_OF_KIND = {
+    "pt_iggerot": ("Iggerot", "The Letters of", ("law", "thought", "devotion")), "pt_derashot": ("Derashot", "The Sermons of", ("scripture", "devotion")),
+    "pt_perushei": ("Perushei", "The Comments of", ("scripture", "talmud")), "pt_midreshei": ("Midreshei", "The Expositions of", ("scripture",)),
+    "pt_hiddushei": ("Hiddushei", "The Novellae of", ("talmud",)), "pt_shitat": ("Shitat", "The Method of", ("talmud",)),
+    "pt_teshuvot": ("Teshuvot", "The Answers of", ("law",)), "pt_piskei": ("Piskei", "The Rulings of", ("law",)), "pt_hilkhot": ("Hilkhot", "The Laws of", ("law",)),
+    "pt_maamarei": ("Ma'amarei", "The Discourses of", ("thought",)), "pt_hegyonei": ("Hegyonei", "The Reflections of", ("thought", "hidden")),
+    "pt_razei": ("Razei", "The Mysteries of", ("hidden",)), "pt_sodot": ("Sodot", "The Secrets of", ("hidden",)),
+    "pt_tzavaat": ("Tzava'at", "The Testament of", ("devotion",)), "pt_shirei": ("Shirei", "The Songs of", ("poetry",)),
+    "pt_zemirot": ("Zemirot", "The Hymns of", ("poetry",)), "pt_kinot": ("Kinot", "The Laments of", ("poetry",)),
+    "pt_toledot": ("Toledot", "The Generations of", ("history",)), "pt_megillat": ("Megillat", "The Scroll of", ("history",)),
+    "pt_dikdukei": ("Dikdukei", "The Grammar of", ("language",)), "pt_leshon": ("Leshon", "The Tongue of", ("language",)),
+    "pt_tefillat": ("Tefillat", "The Prayer of", ("prayer",)), "pt_minhagei": ("Minhagei", "The Customs of", ("prayer",)),
+}
+# (3) Phrase titles by pool. id: (Hebrew, English). None is the title of a book in the catalog, nor a pattern with a
+# man's name (Shem Tov is one). kehillah_book_names.py puts many more together.
 PHRASES = {
     "scripture": {"or_torah": ("Or Torah", "Light of the Torah"), "beer_mayim": ("Be'er Mayim Hayyim", "Well of Living Waters"),
                   "tzeror_hamor": ("Tzeror ha-Mor", "Bundle of Myrrh"), "imrei_shefer": ("Imrei Shefer", "Goodly Words"),
@@ -270,7 +296,7 @@ PHRASES = {
                 "olam_katan": ("Olam Katan", "Small World"), "shevil_emunah": ("Shevilei Emunah", "Paths of Faith"),
                 "maor_hasekhel": ("Ma'or ha-Sekhel", "Light of the Mind"), "even_bohan": ("Even Bohan", "Touchstone"),
                 "magen_vahereb": ("Magen va-Herev", "Shield and Sword"), "ezer_haemunah": ("Ezer ha-Emunah", "Help of Faith")},
-    "hidden": {"gan_naul": ("Gan Na'ul", "Garden Enclosed"), "keter_shem": ("Keter Shem Tov", "Crown of the Good Name"),
+    "hidden": {"gan_naul": ("Gan Na'ul", "Garden Enclosed"), "keter_shem": ("Keter Elyon", "Crown of the Most High"),
                "maayan": ("Ma'ayan ha-Hokhmah", "Spring of Wisdom"), "sod_hashem": ("Sod ha-Shem", "Secret of the Name"),
                "even_sapir": ("Even Sapir", "Sapphire Stone"), "sulam": ("Sulam ha-Aliyah", "Ladder of Ascent")},
     "devotion": {"orhot_tzaddikim": ("Orhot Tzaddikim", "Paths of the Righteous"), "menorat": ("Menorat ha-Ma'or", "Lamp of Light"),

@@ -32,17 +32,24 @@ kehillah_book_name_effect = {
 		else_if = { limit = { var:kehillah_bk_style ?= 1 kehillah_book_about_topic_trigger = yes } set_title_name = KEHILLAH_BOOK_TITLE_1TB }
 		# 2026-12-27: his second ethics from one town is told apart by the tenet it argues for.
 		else_if = {
-			limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_place kehillah_book_name_taken_trigger = yes }
+			limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_place exists = var:kehillah_bk_argues kehillah_book_name_taken_trigger = yes }
 			set_title_name = KEHILLAH_BOOK_TITLE_1A
 		}
-		else_if = { limit = { var:kehillah_bk_style ?= 1 kehillah_book_name_taken_trigger = yes } set_title_name = KEHILLAH_BOOK_TITLE_1AB }
+		else_if = { limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_argues kehillah_book_name_taken_trigger = yes } set_title_name = KEHILLAH_BOOK_TITLE_1AB }
 		else_if = {
 			limit = { var:kehillah_bk_style ?= 1 exists = var:kehillah_bk_place }
 			set_title_name = KEHILLAH_BOOK_TITLE_1
 		}
 		else_if = { limit = { var:kehillah_bk_style ?= 1 } set_title_name = KEHILLAH_BOOK_TITLE_1B }
 		else_if = { limit = { var:kehillah_bk_style ?= 2 } set_title_name = KEHILLAH_BOOK_TITLE_2 }
+		else_if = { limit = { var:kehillah_bk_style ?= 3 exists = var:kehillah_bk_tk_of } set_title_name = KEHILLAH_BOOK_TITLE_3C }
 		else_if = { limit = { var:kehillah_bk_style ?= 3 } set_title_name = KEHILLAH_BOOK_TITLE_3 }
+		# The first glosses on a book are "Glosses on" it; any later ones say whose they are.
+		else_if = {
+			limit = { var:kehillah_bk_style ?= 4 kehillah_book_glosses_taken_trigger = yes kehillah_is_book_trigger = { BOOK = var:kehillah_bk_on } }
+			set_title_name = KEHILLAH_BOOK_TITLE_4AB
+		}
+		else_if = { limit = { var:kehillah_bk_style ?= 4 kehillah_book_glosses_taken_trigger = yes } set_title_name = KEHILLAH_BOOK_TITLE_4A }
 		else_if = {
 			limit = { var:kehillah_bk_style ?= 4 kehillah_is_book_trigger = { BOOK = var:kehillah_bk_on } }
 			set_title_name = KEHILLAH_BOOK_TITLE_4B
@@ -80,6 +87,8 @@ kehillah_books_forget_effect = {
 		save_temporary_scope_as = kehillah_bk
 		set_variable = { name = kehillah_bk_lost value = current_year }
 		remove_list_global_variable = { name = kehillah_books target = this }
+		# 2026-12-28: its name is still its own (kehillah_book_named_before_trigger).
+		add_to_global_variable_list = { name = kehillah_books_past target = this }
 		faith:rabbinic_faith = {
 			every_faith_rite = {
 				if = {

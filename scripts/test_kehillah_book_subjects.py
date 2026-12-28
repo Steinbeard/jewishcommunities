@@ -55,8 +55,9 @@ class BookSubjects(unittest.TestCase):
         for n in kinds: self.assertIn(n, niches.REPEATS); self.assertNotIn(n, niches.COMPETES)
     def test_the_naming_rule_compares_like_with_like(self):
         """A shown option reads every line of its rule: a town against a faith wrote an error each frame."""
-        b = re.sub(r"\s+", " ", body(RULES, "kehillah_title_from_subject_trigger"))
-        self.assertRegex(b, r"trigger_if = \{ limit = \{ var:kehillah_bk_about \?= [^}]*\} var:kehillah_bk_subject \?=")
+        b = re.sub(r"\s+", " ", body(RULES, "kehillah_book_has_subject_name_trigger"))
+        self.assertRegex(b, r"trigger_if = \{ limit = \{ var:kehillah_bk_about \?= [^}]*\} (trigger_if = \{ limit = \{ [^}]*\} \} )?var:kehillah_bk_subject \?=")
+        self.assertIn("trigger_else = { always = no }", b)
     def test_a_book_carries_its_subject(self):
         import kehillah_books_from_slots as slots
         self.assertLessEqual({"about", "subject"}, set(slots.FACTS))

@@ -30,6 +30,7 @@ from pathlib import Path
 
 import kehillah_book_subjects as subjects
 import kehillah_writing_landmarks as landmarks
+import kehillah_book_names as names
 import kehillah_writing_niches as N
 import kehillah_tenets as tenets
 from kehillah_din_topics import DOMAINS, TOPICS, TOPIC_NAMES, TOPIC_ORDERS, topics_of_orders, work_topics
@@ -534,13 +535,7 @@ def triggers() -> str:
         if not orders:
             conds = [f"is_target_in_variable_list = {{ name = kehillah_din_recent_topics target = flag:{t} }}"]
         out.append(f"kehillah_spark_topic_ok_{t}_trigger = {{ {one_of(conds)} }}")
-    out.append("# Scope: an author naming his book. It can be called by its subject, and no book is yet.")
-    out += ["kehillah_title_from_subject_trigger = {", "\thas_variable = kehillah_title_about", f"\t{one_of(f'var:kehillah_title_about = flag:{a}' for a in subjects.TITLED)}",
-            "\tsave_temporary_scope_as = kehillah_subject_author", "\tNOT = {", "\t\tany_in_global_list = {", "\t\t\tvariable = kehillah_books", "\t\t\tvar:kehillah_bk_style ?= 5",
-            "\t\t\t# The naming event reads every line of its rules: a town is never to be compared with a faith.",
-            "\t\t\ttrigger_if = {", "\t\t\t\tlimit = { var:kehillah_bk_about ?= scope:kehillah_subject_author.var:kehillah_title_about }",
-            "\t\t\t\tvar:kehillah_bk_subject ?= scope:kehillah_subject_author.var:kehillah_title_subject", "\t\t\t}", "\t\t\ttrigger_else = { always = no }",
-            "\t\t}", "\t}", "}"]
+    out += names.triggers(one_of)
     out.append("# Scope: a book of rulings, called by its author and the topic it rules on.")
     out.append("kehillah_book_about_topic_trigger = { " + one_of(f"var:kehillah_bk_about ?= flag:{a}" for a in subjects.ABOUT if a not in subjects.TITLED) + " }")
     out.append("")
@@ -1066,27 +1061,16 @@ def effects() -> str:
             f"set_variable = {{ name = kehillah_established_{n} value = global_var:kehillah_wk_$SLOT$_depth }} }}" for n in N.STEPS] + ["}"]
 
     out += subject_effects()
-    out += ["", "# ---- Titles ----",
-            "# Scope: the author, with var:kehillah_title_form. Sets var:kehillah_title_pattern and",
-            "# var:kehillah_title_phrase to titles no book of this game was ever offered; a title with the",
-            "# author's own name is always the first offer.", "kehillah_title_offers_effect = {",
-            "\tremove_variable = kehillah_title_pattern", "\tremove_variable = kehillah_title_phrase"]
-
-    def pick(var, ids, t):
-        return [f"{t}random_list = {{"] + [
-            f"{t}\t10 = {{ trigger = {{ NOT = {{ is_target_in_global_variable_list = {{ name = kehillah_titles_used target = flag:{p} }} }} }} "
-            f"set_variable = {{ name = {var} value = flag:{p} }} }}" for p in ids] + [f"{t}\t1 = {{ }}", f"{t}}}"]
-    out += pick("kehillah_title_pattern", N.PATTERNS, "\t")
-    out += chain([(one_of(f"var:kehillah_title_form ?= flag:{f}" for f in FORMS if N.POOL_OF_FORM[f] == pool),
-                   pick("kehillah_title_phrase", phrases, "")) for pool, phrases in N.PHRASES.items()])
-    out += [f"\tif = {{ limit = {{ has_variable = kehillah_title_{v} }} add_to_global_variable_list = {{ name = kehillah_titles_used target = var:kehillah_title_{v} }} }}" for v in ("pattern", "phrase")]
-    out += ["}", "# Scope: the author. Gives his latest book its title: STYLE 1 by its author, 2 a pattern, 3 a",
+    out += ["", "# ---- Titles ----"]
+    out += names.effects(chain, one_of, FORMS)
+    out += ["# Scope: the author. Gives his latest book its title: STYLE 1 by its author, 2 a pattern, 3 a",
             "# phrase, 4 glosses on the book it follows.", "kehillah_title_give_effect = {"]
     out += chain([(f"var:kehillah_sefer_my_latest_work ?= flag:{k}", [f"kehillah_title_give_slot_effect = {{ SLOT = {k} STYLE = $STYLE$ }}", "kehillah_book_name_effect = yes"]) for k in AUTHORED]) + ["}"]
     out += ["kehillah_title_give_slot_effect = {", "\tset_global_variable = { name = kehillah_wk_$SLOT$_style value = $STYLE$ }",
             "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 2 has_variable = kehillah_title_pattern } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_pattern } }",
             "\telse_if = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase } set_global_variable = { name = kehillah_wk_$SLOT$_tk value = var:kehillah_title_phrase } }",
-            "\telse_if = { limit = { NOR = { global_var:kehillah_wk_$SLOT$_style ?= 4 global_var:kehillah_wk_$SLOT$_style ?= 5 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }", "}"]
+            "\telse_if = { limit = { NOR = { global_var:kehillah_wk_$SLOT$_style ?= 4 global_var:kehillah_wk_$SLOT$_style ?= 5 } } set_global_variable = { name = kehillah_wk_$SLOT$_style value = 1 } }",
+            "\tif = { limit = { global_var:kehillah_wk_$SLOT$_style ?= 3 has_variable = kehillah_title_phrase_of } set_global_variable = { name = kehillah_wk_$SLOT$_tk_of value = var:kehillah_title_phrase_of } }", "}"]
 
     out += ["", "# ---- Saves from before 2026-12-21 ----",
             "# An old Spark becomes an inspiration of its kind; one for a commentary comes back by study.", "kehillah_spark_migrate_effect = {"]
@@ -1308,9 +1292,7 @@ def loc() -> str:
         a, b = N.by_author(niche)
         out += [f' kehillah_spark_book_{niche}:0 "{noun}"', f' kehillah_spark_card_{niche}:0 "{card_title(niche)}"',
                 f' kehillah_title_a_{niche}:0 "{a} of"', f' kehillah_title_b_{niche}:0 "{b}"']
-    for table in (N.PATTERNS, *N.PHRASES.values()):
-        for p, (heb, eng) in table.items():
-            out += [f' kehillah_title_p_{p}:0 "{heb}"', f' kehillah_title_g_{p}:0 "{eng}"']
+    out += names.loc()
     tracks = [(w, m, d) for w, m in N.TRACKS.values() for d in (2, 3, 4, 5)]
     for w, m, d in tracks:
         out.append(f' kehillah_spark_row_depth_{w}_{m}_{d}:0 "#V $kehillah_depth_name_{d}$#! in [kehillah_reading_{m}|E] on {linked(w)}"')

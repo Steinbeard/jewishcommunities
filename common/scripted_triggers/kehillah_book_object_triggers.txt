@@ -20,26 +20,143 @@ kehillah_same_work_trigger = {
 	exists = $A$
 	exists = $B$
 	OR = {
-		AND = { kehillah_is_book_trigger = { BOOK = $A$ } kehillah_is_book_trigger = { BOOK = $B$ } $A$ = $B$ }
-		AND = { NOT = { kehillah_is_book_trigger = { BOOK = $A$ } } NOT = { kehillah_is_book_trigger = { BOOK = $B$ } } $A$ = $B$ }
+		AND = { kehillah_was_book_trigger = { BOOK = $A$ } kehillah_was_book_trigger = { BOOK = $B$ } $A$ = $B$ }
+		AND = { NOT = { kehillah_was_book_trigger = { BOOK = $A$ } } NOT = { kehillah_was_book_trigger = { BOOK = $B$ } } $A$ = $B$ }
 	}
 }
-# Scope: a book of thought that is to be called by its author. He has another called so already: of the
-# same kind, from the same town.
-kehillah_book_name_taken_trigger = {
-	exists = var:kehillah_bk_argues
-	save_temporary_scope_as = kehillah_book_to_name
-	any_in_global_list = {
-		variable = kehillah_books
-		NOT = { this = scope:kehillah_book_to_name }
-		var:kehillah_bk_style ?= 1
-		var:kehillah_bk_author ?= scope:kehillah_book_to_name.var:kehillah_bk_author
-		var:kehillah_bk_niche ?= scope:kehillah_book_to_name.var:kehillah_bk_niche
-		trigger_if = {
-			limit = { exists = scope:kehillah_book_to_name.var:kehillah_bk_place }
-			var:kehillah_bk_place ?= scope:kehillah_book_to_name.var:kehillah_bk_place
+# The same as kehillah_is_book_trigger, for a book the world may have forgotten since.
+kehillah_was_book_trigger = {
+	exists = $BOOK$
+	OR = {
+		is_target_in_global_variable_list = { name = kehillah_books target = $BOOK$ }
+		is_target_in_global_variable_list = { name = kehillah_books_past target = $BOOK$ }
+	}
+}
+# ---- No two books are called the same (2026-12-28). kehillah_books has every book there is, and
+# kehillah_books_past those the world has forgotten, whose names are not given again.
+# Scope: a book; scope:kehillah_book_to_name is another. Their authors have one first name, which is all of an
+# author that a title gives, or are one man.
+kehillah_book_same_author_name_trigger = {
+	var:kehillah_bk_author ?= {
+		OR = {
+			this = scope:kehillah_book_to_name.var:kehillah_bk_author
+			has_first_name = { character = scope:kehillah_book_to_name.var:kehillah_bk_author }
 		}
-		trigger_else = { NOT = { exists = var:kehillah_bk_place } }
+	}
+}
+# Scope: a book. Called by its author it would be called as scope:kehillah_book_to_name would: the same kind,
+# author's name and town, and the same topic if it says one. TENET: and it argues for the same tenet.
+kehillah_book_named_alike_trigger = {
+	NOT = { this = scope:kehillah_book_to_name }
+	var:kehillah_bk_style ?= 1
+	trigger_if = {
+		limit = { scope:kehillah_book_to_name = { kehillah_book_about_topic_trigger = yes } }
+		# A topic is compared with a topic only: with a town it would be an error.
+		trigger_if = {
+			limit = { var:kehillah_bk_about ?= scope:kehillah_book_to_name.var:kehillah_bk_about }
+			var:kehillah_bk_subject ?= scope:kehillah_book_to_name.var:kehillah_bk_subject
+		}
+		trigger_else = { always = no }
+	}
+	trigger_else = {
+		kehillah_book_about_topic_trigger = no
+		kehillah_book_same_kind_name_trigger = yes
+	}
+	trigger_if = {
+		limit = { exists = scope:kehillah_book_to_name.var:kehillah_bk_place }
+		var:kehillah_bk_place ?= scope:kehillah_book_to_name.var:kehillah_bk_place
+	}
+	trigger_else = { NOT = { exists = var:kehillah_bk_place } }
+	kehillah_book_same_author_name_trigger = yes
+	trigger_if = {
+		limit = { always = $TENET$ }
+		var:kehillah_bk_argues ?= scope:kehillah_book_to_name.var:kehillah_bk_argues
+	}
+}
+# Scope: a book that is to be called by its author. Another is called so already.
+kehillah_book_name_taken_trigger = {
+	save_temporary_scope_as = kehillah_book_to_name
+	OR = {
+		any_in_global_list = { variable = kehillah_books kehillah_book_named_alike_trigger = { TENET = no } }
+		any_in_global_list = { variable = kehillah_books_past kehillah_book_named_alike_trigger = { TENET = no } }
+	}
+}
+# Scope: the same. It can be called by its author all the same, if need be with its tenet.
+kehillah_book_author_name_free_trigger = {
+	save_temporary_scope_as = kehillah_book_to_name
+	OR = {
+		kehillah_book_name_taken_trigger = no
+		AND = {
+			exists = var:kehillah_bk_argues
+			NOR = {
+				any_in_global_list = { variable = kehillah_books kehillah_book_named_alike_trigger = { TENET = yes } }
+				any_in_global_list = { variable = kehillah_books_past kehillah_book_named_alike_trigger = { TENET = yes } }
+			}
+		}
+	}
+}
+# Scope: glosses on another book. There are others on it called for it (_taken), or such by an author of the
+# same first name (_free = no).
+kehillah_book_glosses_alike_trigger = {
+	NOT = { this = scope:kehillah_book_to_name }
+	var:kehillah_bk_style ?= 4
+	kehillah_same_work_trigger = { A = var:kehillah_bk_on B = scope:kehillah_book_to_name.var:kehillah_bk_on }
+}
+kehillah_book_glosses_taken_trigger = {
+	save_temporary_scope_as = kehillah_book_to_name
+	OR = {
+		any_in_global_list = { variable = kehillah_books kehillah_book_glosses_alike_trigger = yes }
+		any_in_global_list = { variable = kehillah_books_past kehillah_book_glosses_alike_trigger = yes }
+	}
+}
+kehillah_book_glosses_free_trigger = {
+	save_temporary_scope_as = kehillah_book_to_name
+	NOR = {
+		any_in_global_list = { variable = kehillah_books kehillah_book_glosses_alike_trigger = yes kehillah_book_same_author_name_trigger = yes }
+		any_in_global_list = { variable = kehillah_books_past kehillah_book_glosses_alike_trigger = yes kehillah_book_same_author_name_trigger = yes }
+	}
+}
+# Scope: the author, with the title he drew (kehillah_title_offers_effect). A book has it already: the opening
+# on a name like his, or the same phrase.
+kehillah_book_has_drawn_pattern_trigger = {
+	var:kehillah_bk_style ?= 2
+	var:kehillah_bk_tk ?= scope:kehillah_title_author.var:kehillah_title_pattern
+	var:kehillah_bk_author ?= {
+		OR = {
+			this = scope:kehillah_title_author
+			has_first_name = { character = scope:kehillah_title_author }
+		}
+	}
+}
+kehillah_title_pattern_taken_trigger = {
+	save_temporary_scope_as = kehillah_title_author
+	OR = {
+		any_in_global_list = { variable = kehillah_books kehillah_book_has_drawn_pattern_trigger = yes }
+		any_in_global_list = { variable = kehillah_books_past kehillah_book_has_drawn_pattern_trigger = yes }
+	}
+}
+kehillah_book_has_drawn_phrase_trigger = {
+	var:kehillah_bk_style ?= 3
+	var:kehillah_bk_tk ?= scope:kehillah_title_author.var:kehillah_title_phrase
+	trigger_if = {
+		limit = { scope:kehillah_title_author = { has_variable = kehillah_title_phrase_of } }
+		var:kehillah_bk_tk_of ?= scope:kehillah_title_author.var:kehillah_title_phrase_of
+	}
+}
+kehillah_title_phrase_taken_trigger = {
+	save_temporary_scope_as = kehillah_title_author
+	OR = {
+		kehillah_title_phrase_barred_trigger = yes
+		any_in_global_list = { variable = kehillah_books kehillah_book_has_drawn_phrase_trigger = yes }
+		any_in_global_list = { variable = kehillah_books_past kehillah_book_has_drawn_phrase_trigger = yes }
+	}
+}
+# Scope: the author naming his book. It can be called by his own name, or nothing else can be offered. The
+# naming event reads this on every frame, so what is free was asked once (kehillah_title_offers_effect).
+kehillah_title_by_author_trigger = {
+	OR = {
+		has_variable = kehillah_title_own
+		NOR = { has_variable = kehillah_title_pattern has_variable = kehillah_title_phrase }
 	}
 }
 # Scope: the reader, rite or library whose map it is. A map exists only once something is written in it.

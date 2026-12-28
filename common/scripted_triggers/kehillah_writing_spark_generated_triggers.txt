@@ -206,23 +206,61 @@ kehillah_spark_topic_ok_cherem_trigger = { OR = { kehillah_reading_work_bavli_mo
 kehillah_spark_topic_ok_captives_trigger = { OR = { kehillah_reading_work_bavli_nashim_pesak_depth >= 2 kehillah_reading_work_bavli_nezikin_pesak_depth >= 2 kehillah_reading_work_yerushalmi_nashim_pesak_depth >= 2 kehillah_reading_work_yerushalmi_nezikin_pesak_depth >= 2 } }
 kehillah_spark_topic_ok_kingdom_trigger = { is_target_in_variable_list = { name = kehillah_din_recent_topics target = flag:kingdom } }
 kehillah_spark_topic_ok_sorcery_trigger = { OR = { kehillah_reading_work_bavli_moed_pesak_depth >= 2 kehillah_reading_work_bavli_nezikin_pesak_depth >= 2 kehillah_reading_work_yerushalmi_moed_pesak_depth >= 2 kehillah_reading_work_yerushalmi_nezikin_pesak_depth >= 2 } }
+# Scope: an author. The two words he drew are the title of another book we know of.
+kehillah_title_phrase_barred_trigger = {
+	OR = {
+		AND = { var:kehillah_title_phrase ?= flag:hd_or var:kehillah_title_phrase_of ?= flag:tl_torah }
+		AND = { var:kehillah_title_phrase ?= flag:hd_tiferet var:kehillah_title_phrase_of ?= flag:tl_mikra }
+		AND = { var:kehillah_title_phrase ?= flag:hd_imrei var:kehillah_title_phrase_of ?= flag:tl_shefer }
+		AND = { var:kehillah_title_phrase ?= flag:hd_orhot var:kehillah_title_phrase_of ?= flag:tl_mishpat }
+		AND = { var:kehillah_title_phrase ?= flag:hd_shaarei var:kehillah_title_phrase_of ?= flag:tl_tzedek }
+		AND = { var:kehillah_title_phrase ?= flag:hd_derekh var:kehillah_title_phrase_of ?= flag:tl_emunah }
+		AND = { var:kehillah_title_phrase ?= flag:hd_maayan var:kehillah_title_phrase_of ?= flag:tl_hokhmah }
+		AND = { var:kehillah_title_phrase ?= flag:hd_keter var:kehillah_title_phrase_of ?= flag:tl_elyon }
+		AND = { var:kehillah_title_phrase ?= flag:hd_orhot var:kehillah_title_phrase_of ?= flag:tl_tzaddikim }
+		AND = { var:kehillah_title_phrase ?= flag:hd_shaarei var:kehillah_title_phrase_of ?= flag:tl_teshuvah }
+		AND = { var:kehillah_title_phrase ?= flag:hd_shaarei var:kehillah_title_phrase_of ?= flag:tl_tefillah }
+	}
+}
+# Scope: a book; scope:kehillah_book_to_name is another. By their authors they are called alike: some kinds read
+# the same ("The Commentary of Meir on Ketuvim", in either reading).
+kehillah_book_same_kind_name_trigger = {
+	OR = {
+		var:kehillah_bk_niche ?= scope:kehillah_book_to_name.var:kehillah_bk_niche
+		AND = { OR = { var:kehillah_bk_niche ?= flag:t_work_tanakh_ketuvim_pshat var:kehillah_bk_niche ?= flag:t_work_tanakh_ketuvim_devotion } scope:kehillah_book_to_name = { OR = { var:kehillah_bk_niche ?= flag:t_work_tanakh_ketuvim_pshat var:kehillah_bk_niche ?= flag:t_work_tanakh_ketuvim_devotion } } }
+		AND = { OR = { var:kehillah_bk_niche ?= flag:t_work_orit_pshat var:kehillah_bk_niche ?= flag:t_work_orit_devotion var:kehillah_bk_niche ?= flag:t_work_orit_tradition } scope:kehillah_book_to_name = { OR = { var:kehillah_bk_niche ?= flag:t_work_orit_pshat var:kehillah_bk_niche ?= flag:t_work_orit_devotion var:kehillah_bk_niche ?= flag:t_work_orit_tradition } } }
+		AND = { OR = { var:kehillah_bk_niche ?= flag:law_mitzvot var:kehillah_bk_niche ?= flag:scriptural_law } scope:kehillah_book_to_name = { OR = { var:kehillah_bk_niche ?= flag:law_mitzvot var:kehillah_bk_niche ?= flag:scriptural_law } } }
+	}
+}
 # Scope: an author naming his book. It can be called by its subject, and no book is yet.
 kehillah_title_from_subject_trigger = {
 	has_variable = kehillah_title_about
 	OR = { var:kehillah_title_about = flag:chronicle_place var:kehillah_title_about = flag:chronicle_attack var:kehillah_title_about = flag:chronicle_loss var:kehillah_title_about = flag:chronicle_crusade var:kehillah_title_about = flag:minhag_place var:kehillah_title_about = flag:minhag_rite var:kehillah_title_about = flag:disputation_faith var:kehillah_title_about = flag:poetry_season var:kehillah_title_about = flag:poetry_loss var:kehillah_title_about = flag:poetry_dead var:kehillah_title_about = flag:poetry_living }
 	save_temporary_scope_as = kehillah_subject_author
-	NOT = {
-		any_in_global_list = {
-			variable = kehillah_books
-			var:kehillah_bk_style ?= 5
-			# The naming event reads every line of its rules: a town is never to be compared with a faith.
-			trigger_if = {
-				limit = { var:kehillah_bk_about ?= scope:kehillah_subject_author.var:kehillah_title_about }
-				var:kehillah_bk_subject ?= scope:kehillah_subject_author.var:kehillah_title_subject
-			}
-			trigger_else = { always = no }
-		}
+	NOR = {
+		any_in_global_list = { variable = kehillah_books kehillah_book_has_subject_name_trigger = yes }
+		any_in_global_list = { variable = kehillah_books_past kehillah_book_has_subject_name_trigger = yes }
 	}
+}
+# Scope: a book. It is called by the subject of the one scope:kehillah_subject_author is naming. Two people of
+# one name would give one title.
+kehillah_book_has_subject_name_trigger = {
+	var:kehillah_bk_style ?= 5
+	# The naming event reads every line of its rules: a town is never to be compared with a faith.
+	trigger_if = {
+		limit = { var:kehillah_bk_about ?= scope:kehillah_subject_author.var:kehillah_title_about }
+		trigger_if = {
+			limit = { OR = { var:kehillah_bk_about ?= flag:poetry_dead var:kehillah_bk_about ?= flag:poetry_living } }
+			var:kehillah_bk_subject ?= {
+				OR = {
+					this = scope:kehillah_subject_author.var:kehillah_title_subject
+					has_first_name = { character = scope:kehillah_subject_author.var:kehillah_title_subject }
+				}
+			}
+		}
+		trigger_else = { var:kehillah_bk_subject ?= scope:kehillah_subject_author.var:kehillah_title_subject }
+	}
+	trigger_else = { always = no }
 }
 # Scope: a book of rulings, called by its author and the topic it rules on.
 kehillah_book_about_topic_trigger = { OR = { var:kehillah_bk_about ?= flag:responsa_topic var:kehillah_bk_about ?= flag:law_topic } }
