@@ -1,0 +1,48 @@
+﻿# =====================================================================
+# 2026-12-28: a Jewish child does not bear the name of a living parent
+# (cold playthrough: little Chana in the house of Chana). Scope: the
+# newborn, from kehillah_jewish_on_birth_child. The name comes from a dead
+# ancestor if there is one, as the custom is, or from someone of the same
+# people at the mother's court. If there is nobody, the name stands.
+# =====================================================================
+kehillah_birth_not_named_for_parent_effect = {
+	if = {
+		limit = {
+			is_jewish_character_trigger = yes
+			save_temporary_scope_as = kbn_child
+			any_parent = {
+				is_alive = yes
+				has_first_name = { character = scope:kbn_child }
+			}
+		}
+		save_scope_as = kbn_child
+		clear_saved_scope = kbn_namesake
+		random_ancestor = {
+			even_if_dead = yes
+			limit = {
+				is_alive = no
+				kehillah_birth_namesake_trigger = yes
+			}
+			save_scope_as = kbn_namesake
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:kbn_namesake }
+				exists = mother.court_owner
+			}
+			mother.court_owner = {
+				random_courtier = {
+					limit = {
+						culture = scope:kbn_child.culture
+						kehillah_birth_namesake_trigger = yes
+					}
+					save_scope_as = kbn_namesake
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:kbn_namesake }
+			change_first_name = { template_character = scope:kbn_namesake }
+		}
+	}
+}
