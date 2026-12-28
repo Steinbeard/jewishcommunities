@@ -8,6 +8,7 @@ Outputs, all deterministic from the data tables below:
 
 It also patches existing child records to add `mother = <new wife>` (idempotent).
 Rerun after editing the tables; it rewrites its own outputs only.
+Then run scripts/kehillah_fathers.py, which puts back the fathers of the other geonim.
 
 Dates: office dates for Geonim come from the staged roster
 (docs/data/historical-jewish-leadership/*.txt, itself from Daniel's 2026-10-18 seed).
@@ -65,9 +66,9 @@ SURA = [
     (9000733, 'Kohen Tzedek', '832', '843', {}),
     (9000734, 'Sar Shalom', '843', '853', {}),
     (9000735, 'Natronai', '853', '861', {}),
-    (9000737, 'Nachshon', '872', '879', {}),
+    (9000737, 'Nachshon', '872', '879', {'birth': 815}),
     (9000738, 'Tzemach', '879', '886', {}),
-    (9000740, 'Hai', '886', '896', {}),
+    (9000740, 'Hai', '886', '896', {'birth': 841, 'note': 'Hai ben Nahshon'}),
     (9000741, 'Hilai', '896', '904', {}),
     (9000742, 'Shalom', '904', '911', {}),
     (9000743, 'Yaakov', '911', '924', {}),

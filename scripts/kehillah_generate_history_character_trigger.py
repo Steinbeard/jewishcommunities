@@ -18,6 +18,7 @@ KEY = re.compile(r"^(\S+) = \{", re.MULTILINE)
 
 ids = []
 for path in sorted(HISTORY.glob("*.txt")):
+    if path.name == "kehillah_fathers.txt": continue  # all of them are dead before any start
     text = path.read_text(encoding="utf-8-sig")
     for key in KEY.findall(text):
         if key not in ids:

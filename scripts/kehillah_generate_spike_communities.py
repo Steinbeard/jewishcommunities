@@ -2,6 +2,7 @@
 
 Edit the tables here, then run:
     python -I scripts/kehillah_generate_spike_communities.py
+and after it scripts/kehillah_fathers.py, which puts back the leaders' fathers.
 It rewrites five files (landed titles, title history, leaders, coats of arms,
 English localization) and the wiring effects file. Design and sources:
 docs/research/2026-11-14-sefer-haqabbalah-and-benjamin-community-spike.md and

@@ -1,4 +1,6 @@
-"""Generate the dated Karaite roster; see docs/implementation/2026-11-15-karaite-community-seats.md."""
+"""Generate the dated Karaite roster; see docs/implementation/2026-11-15-karaite-community-seats.md.
+
+Run scripts/kehillah_fathers.py after it: that puts back the leaders' fathers."""
 from pathlib import Path
 from kehillah_community_arms import community_arms
 

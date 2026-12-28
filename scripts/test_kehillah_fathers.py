@@ -1,0 +1,63 @@
+"""The fathers of the men who are alive at a start (scripts/kehillah_fathers.py)."""
+import re
+import unittest
+
+import kehillah_acronyms as acronyms
+import kehillah_fathers as fathers
+
+STARTS = (867, 1066, 1178)
+JEWISH = re.compile(r"rabbinism|karaism|kabarism|samaritan|haymanot|malabarism")
+
+
+def people():
+    """id -> (name, birth, death, father, female, Jewish) of every man and woman in our history files."""
+    out = {}
+    for path in fathers.HISTORY.glob("*.txt"):
+        text = re.sub(r"#[^\n]*", "", path.read_text(encoding="utf-8-sig"))
+        for key in re.findall(r"(?m)^([\w.]+)\s*=\s*\{", text):
+            a, b = fathers.entry(text, key); body = text[a:b]
+            born = re.search(r"(\d+)\.\d+\.\d+\s*=\s*\{[^{}]*\bbirth\b", body)
+            died = re.search(r"(\d+)\.\d+\.\d+\s*=\s*\{(?:[^{}]|\{[^{}]*\})*\bdeath\b", body)
+            out[key] = (fathers.field(body, "name"), int(born[1]) if born else None, int(died[1]) if died else 9999,
+                        fathers.field(body, "father"), fathers.field(body, "female") == "yes",
+                        bool(JEWISH.search((fathers.field(body, "rite") or "") + (fathers.field(body, "religion") or "") + (fathers.field(body, "faith") or ""))))
+    return out
+
+
+class Fathers(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.people = people()
+        cls.alive = {k: next(y for y in STARTS if p[1] <= y < p[2]) for k, p in cls.people.items()
+                     if p[1] is not None and p[5] and not p[4] and any(p[1] <= y < p[2] for y in STARTS)}
+
+    def test_files_are_up_to_date(self):
+        new = fathers.build()
+        self.assertEqual([p.name for p, t in new.items() if p.read_bytes().decode("utf-8-sig").replace("\r\n", "\n") != t], [])
+
+    def test_everybody_alive_at_a_start_has_a_father_or_a_reason(self):
+        self.assertEqual([(k, self.people[k][0]) for k in self.alive if not self.people[k][3] and k not in fathers.UNKNOWN], [])
+        self.assertEqual([k for k in fathers.UNKNOWN if self.people[k][3]], [], "listed as unknown, but has a father")
+
+    def test_fathers_fit_their_sons(self):
+        for son, dad in fathers.pairs().items():
+            _, born, _, father, _, _ = self.people[son]; _, his, died, _, _, _ = self.people[dad]
+            with self.subTest(son=son):
+                self.assertEqual(father, dad)
+                self.assertTrue(18 <= born - his <= 60, born - his)
+                self.assertGreaterEqual(died, born, "died before his son was born")
+                if dad == fathers.own(son): self.assertLess(died, self.alive[son], "still alive at the start")
+                self.assertNotEqual(self.people[son][0], self.people[dad][0], "a son named after a father")
+
+    def test_no_son_is_listed_twice(self):
+        sons = [r[0] for r in fathers.ATTESTED + fathers.KNOWN + fathers.MADE_UP]
+        self.assertEqual(len(sons), len(set(sons)))
+
+    def test_every_name_has_a_letter(self):
+        known = {n for names in acronyms.LETTERS.values() for n in names}
+        used = {self.people[k][0] for pair in fathers.pairs().items() for k in pair} | {self.people[k][0] for k in self.alive}
+        self.assertEqual(sorted(n for n in used - known if not n.startswith("kehillah_sefer_author_") and " " not in n), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
