@@ -1,0 +1,76 @@
+﻿# For events/kehillah_sent_debug_events.txt only. Scope: the player.
+
+# $JUDGE$ yes or no. The most learned who can be spared goes to the first community that could take him.
+kehillah_sm_debug_send_effect = {
+	save_scope_as = ksd_me
+	clear_saved_scope = kehillah_ct_placed
+	clear_saved_scope = kehillah_ct_lord
+	clear_saved_scope = kehillah_ct_judges
+	if = {
+		limit = { always = $JUDGE$ }
+		save_scope_value_as = { name = kehillah_ct_judges value = yes }
+	}
+	random_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = {
+			holder ?= {
+				kehillah_sm_lord_trigger = yes
+				NOT = { this = scope:ksd_me }
+				faith = scope:ksd_me.faith
+			}
+		}
+		holder = { save_scope_as = kehillah_ct_lord }
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_lord }
+		ordered_courtier = {
+			limit = {
+				kehillah_ct_errand_trigger = yes
+				NOT = { has_character_flag = kehillah_sm_told }
+				trigger_if = {
+					limit = { exists = scope:kehillah_ct_judges }
+					kehillah_ct_could_judge_trigger = { HEAD = scope:kehillah_ct_lord }
+				}
+			}
+			order_by = kehillah_ct_spared_value
+			save_scope_as = kehillah_ct_placed
+		}
+	}
+	if = {
+		limit = { exists = scope:kehillah_ct_placed }
+		kehillah_ct_man_takes_post_effect = yes
+		debug_log = "KEHILLAH_SENT: sent"
+		debug_log_scopes = yes
+	}
+	else = { debug_log = "KEHILLAH_SENT: nobody to send, or nowhere to send him" }
+}
+# One man who has a letter to come. The year between two letters is waived.
+kehillah_sm_debug_find_effect = {
+	save_scope_as = ksd_me
+	clear_saved_scope = ksd_man
+	if = {
+		limit = { has_variable = kehillah_sm_lately }
+		remove_variable = kehillah_sm_lately
+	}
+	every_in_global_list = {
+		variable = kehillah_registered_communities
+		limit = { exists = holder }
+		holder = {
+			random_courtier = {
+				limit = { var:kehillah_sm_leader ?= scope:ksd_me }
+				save_scope_as = ksd_man
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { exists = scope:ksd_man } }
+		debug_log = "KEHILLAH_SENT: nobody of ours has a letter to come; use .1 or .2 first"
+	}
+}
+kehillah_sm_debug_scene_effect = {
+	kehillah_sm_debug_find_effect = yes
+	scope:ksd_man ?= {
+		kehillah_sm_know_effect = yes
+		kehillah_sm_scene_effect = { EVENT = $EVENT$ }
+	}
+}

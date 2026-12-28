@@ -1,0 +1,89 @@
+﻿# Console only: event kehillah_sent_debug.<n>. For a player who leads a community.
+#   .1 / .2  our most learned courtier who can goes to another community now, as judge / as teacher
+#            (the real effect of the contract). Let two days pass before the next.
+#   .3       the letter comes now, whichever it is
+#   .4 .5 .6 the letter comes now: he does well / badly / they want to keep him
+#   .7       every man of ours who has a letter to come, in debug.log
+#   .8       the leader there takes a dislike to him (for .5: he writes himself)
+#   .9       he forgets much of what he knew (for .5: their leader writes)
+# .3 to .9 are for the men sent with .1 or .2, or by a contract.
+namespace = kehillah_sent_debug
+
+kehillah_sent_debug.1 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_debug_send_effect = { JUDGE = yes } }
+}
+kehillah_sent_debug.2 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_debug_send_effect = { JUDGE = no } }
+}
+kehillah_sent_debug.3 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_sm_debug_find_effect = yes
+		scope:ksd_man ?= { trigger_event = kehillah_sent.0001 }
+	}
+}
+kehillah_sent_debug.4 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_debug_scene_effect = { EVENT = kehillah_sent.0100 } }
+}
+kehillah_sent_debug.5 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_debug_scene_effect = { EVENT = kehillah_sent.0200 } }
+}
+kehillah_sent_debug.6 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_sm_debug_scene_effect = { EVENT = kehillah_sent.0300 } }
+}
+kehillah_sent_debug.7 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		save_scope_as = ksd_me
+		every_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { exists = holder }
+			holder = {
+				every_courtier = {
+					limit = { var:kehillah_sm_leader ?= scope:ksd_me }
+					kehillah_sm_know_effect = yes
+					save_scope_value_as = { name = ksd_well value = kehillah_sm_well_weight_value }
+					save_scope_value_as = { name = ksd_badly value = kehillah_sm_fail_weight_value }
+					save_scope_value_as = { name = ksd_stay value = kehillah_sm_stay_weight_value }
+					if = {
+						limit = { kehillah_sm_at_post_trigger = yes }
+						debug_log = "KEHILLAH_SENT: at his post; the weights are ksd_well, ksd_badly, ksd_stay"
+					}
+					else = { debug_log = "KEHILLAH_SENT: not at the post he was sent to" }
+					debug_log_scopes = yes
+				}
+			}
+		}
+	}
+}
+kehillah_sent_debug.8 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_sm_debug_find_effect = yes
+		scope:ksd_man ?= {
+			save_scope_as = ksd_disliked
+			var:kehillah_sm_place.holder ?= { add_opinion = { target = scope:ksd_disliked modifier = angry_opinion opinion = -100 } }
+		}
+	}
+}
+kehillah_sent_debug.9 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		kehillah_sm_debug_find_effect = yes
+		scope:ksd_man ?= { add_learning_skill = -12 }
+	}
+}
