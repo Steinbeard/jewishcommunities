@@ -144,12 +144,29 @@ kehillah_writing.0012 = {
 # help both completion and quality, but never bypasses an entry gate.
 kehillah_writing.0100 = {
 	type = character_event
-	title = kehillah_writing.0100.t
-	desc = kehillah_writing.0100.desc
+	# 2026-12-28: an author's next book has the second telling, the one after it the first again.
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_writing_retold } desc = kehillah_writing.0100.t_2 }
+			desc = kehillah_writing.0100.t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { exists = scope:kehillah_writing_retold } desc = kehillah_writing.0100.desc_2 }
+			desc = kehillah_writing.0100.desc
+		}
+	}
 	theme = learning
 	left_portrait = { character = root animation = thinking }
 	right_portrait = { trigger = { exists = scope:kehillah_writing_candidate } character = scope:kehillah_writing_candidate animation = interested }
 	immediate = {
+		if = {
+			limit = { has_character_flag = kehillah_writing_gaps_told }
+			remove_character_flag = kehillah_writing_gaps_told
+			save_scope_value_as = { name = kehillah_writing_retold value = yes }
+		}
+		else = { add_character_flag = { flag = kehillah_writing_gaps_told years = 15 } }
 		random_courtier = {
 			limit = { is_adult = yes is_imprisoned = no learning >= 10 is_jewish_character_trigger = yes }
 			weight = { base = 1 modifier = { add = 3 learning >= 16 } }
@@ -170,7 +187,14 @@ kehillah_writing.0100 = {
 	# best gain for a strong scholar. Before, careful (+10, free) beat bold
 	# (a blind 50/50 of +20/-10) outright.
 	option = {
-		name = kehillah_writing.0100.a
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_writing_retold } }
+			text = kehillah_writing.0100.a
+		}
+		name = {
+			trigger = { exists = scope:kehillah_writing_retold }
+			text = kehillah_writing.0100.a_2
+		}
 		flavor = kehillah_writing.0100.a.flavor
 		custom_description = {
 			text = kehillah_writing_quality_gain
@@ -181,7 +205,14 @@ kehillah_writing.0100 = {
 		ai_chance = { base = 1 }
 	}
 	option = {
-		name = kehillah_writing.0100.b
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_writing_retold } }
+			text = kehillah_writing.0100.b
+		}
+		name = {
+			trigger = { exists = scope:kehillah_writing_retold }
+			text = kehillah_writing.0100.b_2
+		}
 		flavor = kehillah_writing.0100.b.flavor
 		trigger = { exists = scope:kehillah_writing_candidate }
 		custom_description = {
@@ -197,7 +228,14 @@ kehillah_writing.0100 = {
 		ai_chance = { base = 1 }
 	}
 	option = {
-		name = kehillah_writing.0100.c
+		name = {
+			trigger = { NOT = { exists = scope:kehillah_writing_retold } }
+			text = kehillah_writing.0100.c
+		}
+		name = {
+			trigger = { exists = scope:kehillah_writing_retold }
+			text = kehillah_writing.0100.c_2
+		}
 		flavor = kehillah_writing.0100.c.flavor
 		duel = {
 			skill = learning
