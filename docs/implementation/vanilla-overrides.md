@@ -48,7 +48,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `gui/window_title_appointment.gui` | 273 | - |
 | `history/characters/saints.txt` | 26 | - |
 
-## Single definitions (137)
+## Single definitions (138)
 
 These replace one vanilla definition each, by name, from a file of our own.
 
@@ -113,7 +113,7 @@ These replace one vanilla definition each, by name, from a file of our own.
 | `common/scripted_triggers/kehillah_is_playable_character_override.txt` | `common/scripted_triggers/00_available_for_events_triggers.txt` | `is_playable_character` | - |
 | `common/scripted_triggers/kehillah_marriage_interfaith_override.txt` | `common/scripted_triggers/00_marriage_triggers.txt` | `can_marry_character_trigger`, `marriage_interaction_valid_target_trigger` | - |
 | `common/scripted_triggers/kehillah_mass_conversion_override.txt` | `common/scripted_triggers/pam_scripted_triggers.txt` | `pam_mass_rite_conversion_requirements_trigger` | - |
-| `common/scripted_triggers/kehillah_portrait_overrides.txt` | `common/scripted_triggers/00_clothing_triggers.txt` | `portrait_religious_jewish_trigger`, `should_always_have_beard_trigger`, `portrait_is_cardinal_trigger`, `portrait_wear_armor_trigger` | - |
+| `common/scripted_triggers/kehillah_portrait_overrides.txt` | `common/scripted_triggers/00_clothing_triggers.txt` | `portrait_religious_jewish_trigger`, `should_always_have_beard_trigger`, `portrait_is_cardinal_trigger`, `portrait_wear_armor_trigger`, `portrait_religious_head_ruler_trigger` | - |
 | `common/scripted_triggers/zz_kehillah_passive_rite_learning_override.txt` | `common/scripted_triggers/passive_rite_learning_triggers.txt` | `passive_rite_learning_doctrine_is_learnable_trigger` | - |
 | `common/traits/kehillah_cleric_trait_override.txt` | `common/traits/00_traits.txt` | `cleric` | - |
 | `events/activities/feast_activity/kehillah_feast_opening_events.txt` | `events/activities/feast_activity/feast_events.txt` | `feast.2001` | `kehillah_build_kosher_overrides.py` |
