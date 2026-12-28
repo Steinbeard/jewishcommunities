@@ -109,3 +109,5 @@ The same script puts the tefillin in the Headwear row and the [tallis](2026-12-2
 ## Not done
 
 Women and children, badges, the yellow versions, and any link to dress laws.
+
+**2026-12-28:** yellow, red and saffron versions, worn while a badge decree is enforced, are built: [headgear under a decree](2026-12-28-decree-headgear.md).
