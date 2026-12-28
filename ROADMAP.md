@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**A man we sent writes home, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** Six to fourteen months after one of our people takes a post in another community, one letter comes: he does well, he does badly or is miserable, or they want to keep him. Which one follows from his Learning, his traits and the town. [How it is drawn, what was decided, and what to test](docs/implementation/2026-12-28-sent-man-follow-ups.md).
+
 **Members of a community are courtiers again, 2026-12-28. Built by reading only: not linted, not played.** The mod's copy of `is_playable_character` was true for every courtier of a community leader, so a leader's own people were never asked to his feasts and the base game treated them as rulers in prison, wardship and marriage. It is now true for the leader only, and for a dying player leader's successor. The mod's own rules on books, study and guests keep today's behaviour. **Play the bookmark start and a succession before release.** [The reasoning, the audit and what to play](docs/implementation/2026-12-28-playable-character-override.md).
 
 **Hebrew forms of names 2026-12-28, Daniel's decision. Built by reading only: not linted, not played.** The historical Jewish characters, the bookmarks and the texts about them use the Hebrew first names of the name lists: Yitzhak, Shmuel, Moshe. Joseph ibn Naghrillah is Yehosef. Name lists, reserved names and the game's name equivalents follow. [The table, the exceptions and what to look at](docs/implementation/2026-12-28-hebrew-forms-of-names.md).
