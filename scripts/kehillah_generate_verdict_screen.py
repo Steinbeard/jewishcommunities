@@ -82,7 +82,7 @@ def generate():
 
     # After what the court decided, and then (after the facts, in the cases that have them) the judges and the benches.
     L["kehillah_din_argument_panel_agreed"] = (
-        " [ROOT.Char.Custom('KehillahDinVerdictTally')][ROOT.Char.Custom('KehillahDinResponseLine')]")
+        "[ROOT.Char.Custom('KehillahDinVerdictTally')][ROOT.Char.Custom('KehillahDinResponseLine')]")
     L["kehillah_din_argument_panel_votes"] = (
         "\\n\\n[ROOT.Char.Custom('KehillahDinVerdictJudges')][ROOT.Char.Custom('KehillahDinVerdictBenches')]")
 
