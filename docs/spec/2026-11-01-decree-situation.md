@@ -1,5 +1,7 @@
 **Status:** design 2026-11-01, being built. Daniel: "continue polishing and building features! Maybe some more non-violent crises?" This is the second non-violent crisis family after the [Talmud trial](2026-11-01-talmud-trial-situation.md), built on the same pattern: a race in the crisis window, actions as scenes, an opening announcement, monthly toasts. It replaces two one-event incidents of [V41 step 4b](v41-danger-incidents-and-the-pogrom-unfolding.md): the badge (`kehillah_incident.0010`, the ghiyar under Islam) and the servants' decree (`kehillah_incident.0040`).
 
+**Addendum 2026-12-28:** an enforced decree stands for 10, 15 or 20 years, and can end sooner: a new lord may lift it, the leader may petition against it, or it lapses under a friendly lord. See [decree repeal](../implementation/2026-12-28-decree-repeal.md).
+
 # A decree against the Jews, as a situation
 
 ## History it shows

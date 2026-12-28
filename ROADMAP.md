@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Repeal of a decree, 2026-12-28, approved by Daniel. Built by reading only: not linted, not played.** An enforced badge, ghiyar or servants' decree no longer has to run its years. A new lord keeps it or lifts it; the leader may petition his lord, with silver or a favor, and waits five years after a refusal; five good years with the lord let it lapse. Terms are 10, 15 or 20 years instead of 20, 30 or 40. After a move or a change of sovereign everything the decree left now ends together. [How it works, what was decided and what to test](docs/implementation/2026-12-28-decree-repeal.md).
+
 **Headgear under a decree, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** While a badge decree is enforced, the men of the community wear a pointed hat in the decree's colour under a Latin lord, or a yellow turban under a Muslim one. It ends with the decree, or when a man leaves. [Who wears it, how it ends and what to look at](docs/implementation/2026-12-28-decree-headgear.md).
 
 **Notification audit, 2026-12-28, Daniel's request. Built by reading only: not linted, not played.** Icons fit their subjects; peaceful news of other communities needs range and dealings; an attack, expulsion or persecution elsewhere is an event in diplomatic range and a line in the feed outside it. New alerts for an affordable upgrade and a waiting inspiration. [Every message, before and after, and what to look at](docs/implementation/2026-12-28-notification-fixes.md).
