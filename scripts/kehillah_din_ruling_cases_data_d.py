@@ -66,8 +66,8 @@ def desc67(f):
 def desc76(f):
     (gabbai,) = f
     b = f"{B}, the gabbai of the synagogue, speaks" if gabbai else f"{B} speaks"
-    return ("The refugees came in spring, after their town was burned, and they pray in this synagogue now. The "
-            "Ninth of Av is a week away. In their old town they sat on the floor until noon and sang the laments "
+    return ("The refugees came after their town was burned, and they pray in this synagogue now. They ask how the "
+            "Ninth of Av will be kept. In their old town they sat on the floor until noon and sang the laments "
             "of their own poet. Here the congregation sits on low benches and reads the laments of this town. "
             f"{b} for the elders: one synagogue keeps one custom. {A}, who came with them, speaks for the "
             "refugees, whose synagogue is ashes, and whose poet’s laments are all they carried out.\n\n"
