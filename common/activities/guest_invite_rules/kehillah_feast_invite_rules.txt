@@ -1,0 +1,98 @@
+﻿# By-name overrides of two of vanilla's guest rules (2026-12-27).
+#
+# A community leader's feast at Worms drew travelling merchants and the Kaiser
+# and two people of his own. Vanilla asks every merchant in the region before it
+# asks the courtiers, and stops at forty guests; and a community leader has no
+# fellow vassals, so nobody thought of the other communities. For him:
+#   - of the merchants, only the Jewish ones;
+#   - in the place of fellow vassals, the leaders of the communities near his,
+#     and the most learned rabbis who live in them.
+# The lord still comes by vanilla's suzerain rule. For every other host the two
+# rules are vanilla's, word for word. Both are used by vanilla's other
+# activities too (weddings, hunts, funerals), with the same result there.
+# root = the host.
+
+activity_invite_rule_merchants_restricted_range = {
+	effect = {
+		every_in_global_list = {
+			variable = merchants_tally
+			limit = {
+				trigger_if = { # Kehillah
+					limit = { root = { kehillah_feast_leader_trigger = yes } }
+					holder ?= { is_jewish_character_trigger = yes }
+				}
+				holder.capital_province ?= {
+					squared_distance = {
+						target = root.capital_province
+						value < define:NTaskContract|ADVENTURER_DISTANCE_RESTRICTION
+					}
+				}
+			}
+			holder = { add_to_list = characters }
+		}
+	}
+}
+
+activity_invite_rule_fellow_vassals = {
+	effect = {
+		if = { # Kehillah
+			limit = {
+				kehillah_feast_leader_trigger = yes
+				exists = primary_title
+			}
+			primary_title = { save_temporary_scope_as = kehillah_feast_seat }
+			every_in_global_list = {
+				variable = kehillah_registered_communities
+				limit = {
+					NOT = { this = scope:kehillah_feast_seat }
+					kehillah_title_near_seat_trigger = {
+						SEAT = scope:kehillah_feast_seat
+						SQ = squared_distance_medium
+					}
+				}
+				holder = {
+					if = {
+						limit = { kehillah_kallah_may_attend_trigger = { HOST = root } }
+						add_to_list = characters
+					}
+					every_courtier = {
+						limit = {
+							has_trait = kehillah_rabbi_trait
+							kehillah_kallah_may_attend_trigger = { HOST = root }
+						}
+						add_to_temporary_list = kehillah_feast_rabbis
+					}
+				}
+			}
+			ordered_in_list = {
+				list = kehillah_feast_rabbis
+				order_by = learning
+				max = 3
+				check_range_bounds = no
+				add_to_list = characters
+			}
+		}
+		else_if = {
+			limit = {
+				top_liege != this
+			}
+			liege = {
+				every_vassal = {
+					limit = {
+						trigger_if = { # Prevent AI's from inviting too many barons to save performance
+							limit = {
+								root = {
+									is_ai = yes
+								}
+							}
+							highest_held_title_tier >= tier_county
+						}
+						# Remove diarchs from the list.
+						bannable_serving_diarch_trigger = no
+					}
+					add_to_list = characters
+				}
+			}
+		}
+	}
+}
