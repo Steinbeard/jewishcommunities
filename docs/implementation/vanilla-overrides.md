@@ -4,7 +4,7 @@
 
 Each entry is a copy of vanilla with this mod's changes. When the game updates its own version, ours keeps the old one until it is merged. For how to merge, see [the rebase steps](../../scripts/vanilla_rebase/README.md). Where a script is named, change or rerun that script instead of editing the file.
 
-## Whole files (37)
+## Whole files (38)
 
 These replace the entire vanilla file, so anything vanilla adds to it is lost until merged. Check them first.
 
@@ -30,6 +30,7 @@ These replace the entire vanilla file, so anything vanilla adds to it is lost un
 | `events/dlc/ep3/ep3_laamp_decision_events.txt` | 36 | - |
 | `events/dlc/gdp/gdp_merchant_events.txt` | 4 | - |
 | `events/dlc/tgp/tgp_china_ministry_events.txt` | 1 | - |
+| `events/religion_events/faith_creation_events.txt` | 1 | - |
 | `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_masks.dds` | binary | - |
 | `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_normal.dds` | binary | - |
 | `gfx/portraits/accessory_variations/textures/patterns/ep2/ep2_western_pattern_01_properties.dds` | binary | - |

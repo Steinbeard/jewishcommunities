@@ -25,17 +25,37 @@
 # times over (live, 2026-12-25). So the Kohanim doctrine itself no longer
 # carries a rite that far (kehillah_torah_tradition_doctrines.txt).
 #
+# 2026-12-28: it still happened, because the rites change one after another, and
+# those not yet changed stand further off meanwhile. So between the two effects
+# below the game may not split rites at all (disable_rite_divergence, which it
+# uses itself while a new game is set up). When every rite has changed, the
+# distances are what they were. EVERY remember must be followed by a keep
+# together in the same effect, or no rite in the world can split any more.
+# The game's documentation says a rite may still split when it next looks, if it
+# is still too far off. For that there is a second line: for two days
+# global_var:kehillah_rites_settling names the faith we changed, the base game's
+# message is not sent for a rite torn from it (our copy of
+# events/religion_events/faith_creation_events.txt, faith_creation.1002), and
+# kehillah_rite_kinship.0001 brings the rite back the next day.
+#
 # Any scope. Remember before the change, keep together after it.
 # =====================================================================
 kehillah_rites_remember_effect = {
 	hidden_effect = {
+		kehillah_rites_hold_effect = { FAITH = faith:rabbinic_faith }
 		faith:rabbinic_faith = {
 			every_faith_rite = { add_to_list = kehillah_rites_of_the_faith }
 		}
 	}
 }
+# No rite splits off from here until enable_rite_divergence. FAITH: whose rites change.
+kehillah_rites_hold_effect = {
+	disable_rite_divergence = yes
+	set_global_variable = { name = kehillah_rites_settling value = $FAITH$ days = 2 }
+}
 kehillah_rites_keep_together_effect = {
 	hidden_effect = {
+		enable_rite_divergence = yes
 		every_in_list = {
 			list = kehillah_rites_of_the_faith
 			limit = {
@@ -45,5 +65,42 @@ kehillah_rites_keep_together_effect = {
 			set_parent_faith = { target = faith:rabbinic_faith }
 			debug_log = "KEHILLAH_RITES: a rite is brought back into the faith"
 		}
+		if = {
+			limit = {
+				faith:rabbinic_faith = {
+					any_faith_rite = {
+						NOT = { this = faith.main_rite }
+						"divergence(faith.main_rite)" >= 100
+					}
+				}
+			}
+			debug_log = "KEHILLAH_RITES: WARNING a rite still stands 100 or more from the main rite"
+		}
 	}
+}
+
+# The second line, a day after a split we caused (kehillah_rite_kinship.0001).
+# The rites are marked in kehillah_rites_on_faith_created. It doesn't renew
+# global_var:kehillah_rites_settling: a rite that splits again and again must in
+# the end be let go, and say so.
+kehillah_rites_return_torn_effect = {
+	religion:judaism_religion = {
+		every_faith = {
+			every_faith_rite = {
+				limit = { has_variable = kehillah_rite_torn_from }
+				add_to_temporary_list = kehillah_rites_torn
+			}
+		}
+	}
+	disable_rite_divergence = yes
+	every_in_list = {
+		list = kehillah_rites_torn
+		if = {
+			limit = { NOT = { faith = var:kehillah_rite_torn_from } }
+			set_parent_faith = { target = var:kehillah_rite_torn_from }
+			debug_log = "KEHILLAH_RITES: a torn rite is brought back a day later"
+		}
+		remove_variable = kehillah_rite_torn_from
+	}
+	enable_rite_divergence = yes
 }

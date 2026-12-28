@@ -1,0 +1,23 @@
+﻿# A rite that splits off although it should not
+# (common/scripted_effects/kehillah_rite_kinship_effects.txt). Root: the new faith.
+# Not brought back here: inside this hook it splits again, eleven times over
+# (live, 2026-12-25).
+on_faith_created = { on_actions = { kehillah_rites_on_faith_created } }
+kehillah_rites_on_faith_created = {
+	trigger = {
+		scope:diverged ?= yes
+		main_rite ?= { kehillah_rite_torn_by_us_trigger = yes }
+	}
+	effect = {
+		debug_log = "KEHILLAH_RITES: a rite was torn off by our own change, it returns tomorrow"
+		debug_log_scopes = yes
+		every_faith_rite = {
+			set_variable = { name = kehillah_rite_torn_from value = scope:old_faith }
+		}
+		if = {
+			limit = { exists = scope:founder }
+			scope:founder = { trigger_event = { id = kehillah_rite_kinship.0001 days = 1 } }
+		}
+		else = { random_player = { trigger_event = { id = kehillah_rite_kinship.0001 days = 1 } } }
+	}
+}
