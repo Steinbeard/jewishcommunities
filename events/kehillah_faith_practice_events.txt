@@ -67,17 +67,40 @@ kehillah_faith_practice.0003 = {
     left_portrait = { character = root animation = reading }
     option = {
         name = kehillah_faith_practice.0003.compose
-        random = {
-            chance = kehillah_liturgy_composition_chance_value
-            add_piety = medium_piety_gain
-            add_prestige = minor_prestige_gain
-            if = {
-                limit = { NOT = { has_trait = lifestyle_poet } }
-                if = { limit = { NOT = { has_variable = kehillah_successful_liturgies } } set_variable = { name = kehillah_successful_liturgies value = 0 } }
-                change_variable = { name = kehillah_successful_liturgies add = 1 }
-                if = { limit = { var:kehillah_successful_liturgies >= 3 } add_trait = lifestyle_poet }
+        # 2026-12-27: a hymn that failed gave no notice at all.
+        random_list = {
+            0 = {
+                desc = kehillah_faith_practice.0003.compose.win
+                modifier = { add = kehillah_liturgy_composition_chance_value }
+                send_interface_toast = {
+                    type = event_toast_text_and_effect_good
+                    title = kehillah_toast_success
+                    desc = kehillah_faith_practice.0003.compose.win_desc
+                    left_icon = root
+                    add_piety = medium_piety_gain
+                    add_prestige = minor_prestige_gain
+                    if = {
+                        limit = { NOT = { has_trait = lifestyle_poet } }
+                        hidden_effect = {
+                            if = { limit = { NOT = { has_variable = kehillah_successful_liturgies } } set_variable = { name = kehillah_successful_liturgies value = 0 } }
+                            change_variable = { name = kehillah_successful_liturgies add = 1 }
+                        }
+                        if = { limit = { has_variable = kehillah_successful_liturgies var:kehillah_successful_liturgies >= 3 } add_trait = lifestyle_poet }
+                    }
+                    if = { limit = { has_personal_tenet = tenet_kehillah_sacred_liturgy } add_piety = minor_piety_gain }
+                }
             }
-            if = { limit = { has_personal_tenet = tenet_kehillah_sacred_liturgy } add_piety = minor_piety_gain }
+            0 = {
+                desc = kehillah_faith_practice.0003.compose.lose
+                modifier = { add = kehillah_liturgy_composition_failure_value }
+                send_interface_toast = {
+                    type = event_toast_text_and_effect_bad
+                    title = kehillah_toast_failure
+                    desc = kehillah_faith_practice.0003.compose.lose_desc
+                    left_icon = root
+                    add_stress = minor_stress_gain
+                }
+            }
         }
         add_learning_lifestyle_xp = 50
         ai_chance = { base = 50 modifier = { factor = 2 has_trait = lifestyle_poet } }
