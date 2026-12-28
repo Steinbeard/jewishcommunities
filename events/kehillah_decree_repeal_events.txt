@@ -1,0 +1,188 @@
+﻿# How an enforced decree ends (docs/implementation/2026-12-28-decree-repeal.md), 2026-12-28.
+#   .0001  the community's leader is told: kept, lifted, refused (players)
+#   .0002  hidden: is the decree still the lord's?
+#   .0003  hidden: it is lifted
+#   .0010  a player who has inherited a decree keeps it or lifts it
+# Scopes: kehillah_dr_leader, kehillah_dr_title, kehillah_dr_now (the lord), kehillah_dr_how,
+# kehillah_dr_mark (badge or ghiyar) and kehillah_dr_servants, for what the decree orders.
+namespace = kehillah_decree_repeal
+
+kehillah_decree_repeal.0001 = {
+	type = character_event
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:kept } desc = kehillah_decree_repeal.0001.t_kept }
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:refused } desc = kehillah_decree_repeal.0001.t_refused }
+			desc = kehillah_decree_repeal.0001.t_lifted
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:kept } desc = kehillah_decree_repeal.0001.desc_kept }
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:refused } desc = kehillah_decree_repeal.0001.desc_refused }
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:paid } desc = kehillah_decree_repeal.0001.desc_paid }
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:petition } desc = kehillah_decree_repeal.0001.desc_petition }
+			triggered_desc = { trigger = { scope:kehillah_dr_how ?= flag:goodwill } desc = kehillah_decree_repeal.0001.desc_goodwill }
+			desc = kehillah_decree_repeal.0001.desc_heir
+		}
+		desc = kehillah_dr_break
+		triggered_desc = {
+			trigger = { scope:kehillah_dr_mark ?= flag:badge }
+			desc = {
+				first_valid = {
+					triggered_desc = { trigger = { kehillah_dr_told_it_stands_trigger = yes } desc = kehillah_dr_stands_badge }
+					desc = kehillah_dr_over_badge
+				}
+			}
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_dr_mark ?= flag:ghiyar }
+			desc = {
+				first_valid = {
+					triggered_desc = { trigger = { kehillah_dr_told_it_stands_trigger = yes } desc = kehillah_dr_stands_ghiyar }
+					desc = kehillah_dr_over_ghiyar
+				}
+			}
+		}
+		triggered_desc = {
+			trigger = { exists = scope:kehillah_dr_servants }
+			desc = {
+				first_valid = {
+					triggered_desc = { trigger = { kehillah_dr_told_it_stands_trigger = yes } desc = kehillah_dr_stands_servants }
+					desc = kehillah_dr_over_servants
+				}
+			}
+		}
+	}
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		triggered_animation = { trigger = { kehillah_dr_told_it_stands_trigger = yes } animation = worry }
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:kehillah_dr_now
+		triggered_animation = { trigger = { kehillah_dr_told_it_stands_trigger = yes } animation = dismissal }
+		animation = personality_rational
+	}
+	trigger = {
+		is_ai = no
+		exists = primary_title
+		exists = scope:kehillah_dr_now
+	}
+	immediate = {
+		# A repeal has saved what it lifted (kehillah_dr_repeal_effect).
+		if = {
+			limit = { kehillah_dr_told_it_stands_trigger = yes }
+			kehillah_dr_describe_effect = yes
+		}
+	}
+	# It stands.
+	option = {
+		name = {
+			trigger = { scope:kehillah_dr_how ?= flag:refused }
+			text = kehillah_decree_repeal.0001.a_refused
+		}
+		name = {
+			trigger = { NOT = { scope:kehillah_dr_how ?= flag:refused } }
+			text = kehillah_decree_repeal.0001.a_kept
+		}
+		trigger = { kehillah_dr_told_it_stands_trigger = yes }
+		custom_tooltip = kehillah_dr_still_stands_tt
+		if = {
+			limit = { scope:kehillah_dr_how ?= flag:refused }
+			custom_tooltip = kehillah_dr_refused_wait_tt
+		}
+	}
+	# It is lifted.
+	option = {
+		name = kehillah_decree_repeal.0001.b
+		trigger = { NOT = { kehillah_dr_told_it_stands_trigger = yes } }
+		custom_tooltip = kehillah_dr_lifted_tt
+		kehillah_change_pillar_effect = { PILLAR = stability AMOUNT = kehillah_dr_repeal_stability }
+	}
+}
+
+kehillah_decree_repeal.0002 = {
+	type = character_event
+	hidden = yes
+	trigger = { kehillah_dr_to_check_trigger = yes }
+	immediate = { kehillah_dr_check_effect = yes }
+}
+
+kehillah_decree_repeal.0003 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		kehillah_dr_standing_trigger = yes
+		exists = scope:kehillah_dr_now
+		exists = scope:kehillah_dr_how
+	}
+	immediate = { kehillah_dr_repeal_effect = yes }
+}
+
+kehillah_decree_repeal.0010 = {
+	type = character_event
+	title = kehillah_decree_repeal.0010.t
+	desc = {
+		desc = kehillah_decree_repeal.0010.desc
+		triggered_desc = { trigger = { scope:kehillah_dr_mark ?= flag:badge } desc = kehillah_decree_repeal.0010.orders_badge }
+		triggered_desc = { trigger = { scope:kehillah_dr_mark ?= flag:ghiyar } desc = kehillah_decree_repeal.0010.orders_ghiyar }
+		triggered_desc = { trigger = { exists = scope:kehillah_dr_servants } desc = kehillah_decree_repeal.0010.orders_servants }
+		desc = kehillah_decree_repeal.0010.ask
+	}
+	theme = diplomacy
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { character = scope:kehillah_dr_leader animation = worry }
+	trigger = {
+		is_ai = no
+		scope:kehillah_dr_leader ?= {
+			is_alive = yes
+			kehillah_dr_standing_trigger = yes
+			domicile.domicile_location.county.holder.top_liege ?= root
+		}
+	}
+	# Keep it.
+	option = {
+		name = kehillah_decree_repeal.0010.a
+		custom_tooltip = kehillah_dr_you_keep_tt
+		add_piety = minor_piety_gain
+		hidden_effect = {
+			save_scope_value_as = { name = kehillah_dr_how value = flag:kept }
+			scope:kehillah_dr_leader = { trigger_event = { id = kehillah_decree_repeal.0001 days = 1 } }
+		}
+	}
+	# Lift it.
+	option = {
+		name = kehillah_decree_repeal.0010.b
+		custom_tooltip = kehillah_dr_you_lift_tt
+		add_piety = minor_piety_loss
+		hidden_effect = {
+			save_scope_value_as = { name = kehillah_dr_how value = flag:heir }
+			scope:kehillah_dr_leader = { trigger_event = { id = kehillah_decree_repeal.0003 days = 1 } }
+		}
+	}
+	# Lift it for silver. Not asked of a leader somebody plays: he would pay without having agreed.
+	option = {
+		name = kehillah_decree_repeal.0010.c
+		trigger = {
+			scope:kehillah_dr_leader = {
+				is_ai = yes
+				kehillah_dr_standing_trigger = yes
+				custom_tooltip = {
+					text = kehillah_dr_their_chest_tt
+					kehillah_communal_funds_value >= kehillah_dr_silver_value
+				}
+			}
+		}
+		show_as_unavailable = { scope:kehillah_dr_leader = { is_ai = yes } }
+		custom_tooltip = kehillah_dr_you_lift_tt
+		scope:kehillah_dr_leader = {
+			kehillah_pay_communal_funds_effect = { TARGET = root AMOUNT = kehillah_dr_silver_value }
+		}
+		hidden_effect = {
+			save_scope_value_as = { name = kehillah_dr_how value = flag:paid }
+			scope:kehillah_dr_leader = { trigger_event = { id = kehillah_decree_repeal.0003 days = 1 } }
+		}
+	}
+}

@@ -174,7 +174,7 @@ kehillah_decree_participants_effect = {
 #                 named), council, zeal (the lord), merchants. Changes which answers work best.
 #   motive        why now: war, harvest, spouse, canon, example. War and harvest push the clerks.
 #   fines         terms: fines while it is enforced (kehillah_decree_fines_modifier), or none
-#   years         terms: how long an enforced decree stands (20, 30, 40)
+#   years         terms: how long an enforced decree stands (kehillah_decree_years_short, _middle, _long)
 kehillah_decree_roll_effect = {
 	save_scope_as = kehillah_decree_rolling
 	# The form of the mark, by the lord's culture; and its colour.
@@ -297,9 +297,9 @@ kehillah_decree_roll_effect = {
 		1 = { set_variable = { name = kehillah_decree_fines value = flag:no } }
 	}
 	random_list = {
-		1 = { set_variable = { name = kehillah_decree_years value = 20 } }
-		2 = { set_variable = { name = kehillah_decree_years value = 30 } }
-		1 = { set_variable = { name = kehillah_decree_years value = 40 } }
+		1 = { set_variable = { name = kehillah_decree_years value = kehillah_decree_years_short } }
+		2 = { set_variable = { name = kehillah_decree_years value = kehillah_decree_years_middle } }
+		1 = { set_variable = { name = kehillah_decree_years value = kehillah_decree_years_long } }
 	}
 	debug_log = "kehillah_decree_roll_effect: details rolled"
 	debug_log_scopes = yes
@@ -397,6 +397,23 @@ kehillah_decree_verdict_enforced_effect = {
 		limit = { primary_title.var:kehillah_decree_situation.var:kehillah_decree_fines ?= flag:yes }
 		add_character_modifier = { modifier = kehillah_decree_fines_modifier years = kehillah_decree_years_value }
 	}
+	# 2026-12-28: whose decree it is, so that it can end before its years are out
+	# (kehillah_decree_repeal_effects.txt).
+	hidden_effect = {
+		if = {
+			limit = { kehillah_decree_kind_trigger = { KIND = ghiyar } }
+			primary_title = { set_variable = { name = kehillah_dr_ghiyar value = yes } }
+		}
+		else_if = {
+			limit = { kehillah_decree_kind_trigger = { KIND = badge } }
+			primary_title = { remove_variable = kehillah_dr_ghiyar }
+		}
+		kehillah_dr_begin_effect = yes
+		if = {
+			limit = { exists = scope:kehillah_dr_now }
+			primary_title = { set_variable = { name = kehillah_dr_issuer value = scope:kehillah_dr_now } }
+		}
+	}
 	# The realm: under a hostile lord with a hard teaching, the decree may be the first step.
 	domicile.domicile_location.county.holder.top_liege ?= {
 		if = {
@@ -478,8 +495,8 @@ kehillah_badge_undress_effect = {
 	}
 }
 
-# Scope: the leader. The badge or the ghiyar is repealed before its years are out. Nothing in play does
-# this yet (console: kehillah_decree_debug.6); a repeal should call it.
+# Scope: the leader. The mark's part of a lift. Call kehillah_dr_lift_effect
+# (kehillah_decree_repeal_effects.txt), which ends the whole decree and runs this.
 kehillah_badge_lift_effect = {
 	kehillah_badge_undress_effect = yes
 	primary_title = { remove_variable = kehillah_badge }
