@@ -1,0 +1,81 @@
+﻿# =====================================================================
+# GRAVE NEWS (2026-12-28, after a cold playthrough of Worms). Three kinds of news were one line in
+# the feed and were missed: an attack on another quarter, a preacher who turns the player's own
+# lord against us, and a new first in line for the seat. Each is now a short event for a player
+# (events/kehillah_grave_news_events.txt). Each kind keeps a flag for a while; a second piece of
+# the same news in that time stays a line in the feed. An AI leader gets nothing.
+# =====================================================================
+
+# As kehillah_notify_region_players_effect, but an event. Scope: the leader who was attacked.
+kehillah_grave_news_attack_effect = {
+	save_scope_as = kehillah_news_leader
+	primary_title = { save_scope_as = kehillah_news_title }
+	every_player = {
+		limit = {
+			NOT = { this = scope:kehillah_news_leader }
+			NOT = { has_character_flag = kehillah_news_skip }
+			government_has_flag = government_is_kehillah
+			in_diplomatic_range = scope:kehillah_news_leader
+		}
+		if = {
+			limit = { NOT = { has_character_flag = kehillah_grave_news_attack } }
+			add_character_flag = { flag = kehillah_grave_news_attack days = 60 }
+			trigger_event = $EVENT$
+		}
+		else = {
+			send_interface_message = {
+				type = msg_kehillah_news_violence_bad
+				title = $TITLE$
+				desc = $DESC$
+				left_icon = scope:kehillah_news_leader
+			}
+		}
+	}
+}
+
+# Scope: a player under scope:kehillah_preached_lord, who has listened to scope:kehillah_preacher.
+kehillah_grave_news_preacher_effect = {
+	if = {
+		limit = { NOT = { has_character_flag = kehillah_grave_news_preacher } }
+		add_character_flag = { flag = kehillah_grave_news_preacher years = 2 }
+		trigger_event = kehillah_grave_news.0003
+	}
+	else = {
+		send_interface_message = {
+			type = msg_kehillah_news_faith_bad
+			title = kehillah_news_preaching_t
+			desc = kehillah_news_preaching_d
+			left_icon = scope:kehillah_preacher
+			right_icon = scope:kehillah_preached_lord
+		}
+	}
+}
+
+# Scope: a Kehillah leader, each quarter. Remembers who is first in line for his seat, and tells
+# him when it is someone else. While the flag stands the old name is kept, so a place that
+# changes back and forth is told once, or not at all.
+kehillah_grave_news_heir_watch_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			exists = primary_title.current_heir
+			NOT = { has_character_flag = kehillah_grave_news_heir }
+		}
+		primary_title = {
+			save_scope_as = kehillah_heir_seat
+			current_heir = { save_scope_as = kehillah_heir_new }
+		}
+		if = {
+			limit = {
+				exists = var:kehillah_heir_seen
+				var:kehillah_heir_seen_seat ?= scope:kehillah_heir_seat
+				NOT = { var:kehillah_heir_seen = scope:kehillah_heir_new }
+			}
+			var:kehillah_heir_seen = { save_scope_as = kehillah_heir_old }
+			add_character_flag = { flag = kehillah_grave_news_heir years = 1 }
+			trigger_event = kehillah_grave_news.0004
+		}
+		set_variable = { name = kehillah_heir_seen value = scope:kehillah_heir_new }
+		set_variable = { name = kehillah_heir_seen_seat value = scope:kehillah_heir_seat }
+	}
+}

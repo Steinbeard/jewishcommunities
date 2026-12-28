@@ -1,0 +1,65 @@
+﻿# Console only: event kehillah_grave_news_debug.<n>. For a player who leads a community.
+namespace = kehillah_grave_news_debug
+
+# 1: an attack, as told of the first other community in range. Its leader's own counts are used.
+kehillah_grave_news_debug.0001 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_character_flag = kehillah_grave_news_attack
+		save_scope_as = kgd_me
+		random_in_global_list = {
+			variable = kehillah_registered_communities
+			limit = { holder ?= { is_ai = yes in_diplomatic_range = scope:kgd_me } }
+			holder = {
+				set_variable = { name = kehillah_pogrom_dead value = 3 days = 5 }
+				set_variable = { name = kehillah_pogrom_hostages value = 1 days = 5 }
+				kehillah_grave_news_attack_effect = {
+					EVENT = kehillah_grave_news.0001
+					TITLE = kehillah_mob_news_result_t
+					DESC = kehillah_mob_news_result_d
+				}
+			}
+		}
+	}
+}
+
+# 3: a preacher at our own lord's court (his chaplain). The lord's outlook does not change.
+kehillah_grave_news_debug.0003 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_character_flag = kehillah_grave_news_preacher
+		domicile.domicile_location.county.holder.top_liege ?= {
+			save_scope_as = kehillah_preached_lord
+			cp:councillor_court_chaplain ?= { save_scope_as = kehillah_preacher }
+		}
+		if = {
+			limit = { exists = scope:kehillah_preacher }
+			kehillah_grave_news_preacher_effect = yes
+		}
+		else = { debug_log = "KEHILLAH_GRAVE: the lord has no court chaplain" }
+	}
+}
+
+# 4: the watch, as if another man of the community had been first in line until now.
+kehillah_grave_news_debug.0004 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		remove_character_flag = kehillah_grave_news_heir
+		random_courtier = {
+			limit = {
+				is_adult = yes
+				NOT = { root.primary_title.current_heir ?= this }
+			}
+			save_scope_as = kgd_old
+		}
+		if = {
+			limit = { exists = scope:kgd_old }
+			set_variable = { name = kehillah_heir_seen value = scope:kgd_old }
+			set_variable = { name = kehillah_heir_seen_seat value = primary_title }
+			kehillah_grave_news_heir_watch_effect = yes
+		}
+	}
+}

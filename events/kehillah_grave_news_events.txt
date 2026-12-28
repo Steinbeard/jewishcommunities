@@ -1,0 +1,115 @@
+﻿# Grave news, for a player (common/scripted_effects/kehillah_grave_news_effects.txt).
+#   .0001 a host has broken into another community's quarter
+#   .0002 a rising has fallen on another community
+#   .0003 a preacher has turned our own lord against us
+#   .0004 someone else is now first in line for the seat
+namespace = kehillah_grave_news
+
+kehillah_grave_news.0001 = {
+	type = character_event
+	title = kehillah_grave_news.0001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:kehillah_mob_leader }
+				desc = kehillah_grave_news.0001.desc_leader
+			}
+			desc = kehillah_grave_news.0001.desc
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_news_leader = { has_variable = kehillah_pogrom_dead var:kehillah_pogrom_dead > 0 } }
+			desc = kehillah_grave_news.0001.desc_dead
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_news_leader = { has_variable = kehillah_pogrom_baptized var:kehillah_pogrom_baptized > 0 } }
+			desc = kehillah_grave_news.0001.desc_converted
+		}
+		triggered_desc = {
+			trigger = { scope:kehillah_news_leader = { has_variable = kehillah_pogrom_hostages var:kehillah_pogrom_hostages > 0 } }
+			desc = kehillah_grave_news.0001.desc_captive
+		}
+		desc = kehillah_grave_news.0001.desc_end
+	}
+	theme = dread
+	left_portrait = { character = scope:kehillah_news_leader animation = grief }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_mob_leader }
+		character = scope:kehillah_mob_leader
+		animation = personality_zealous
+	}
+	trigger = { is_ai = no exists = scope:kehillah_news_leader }
+	option = { name = kehillah_grave_news.0001.a }
+}
+
+kehillah_grave_news.0002 = {
+	type = character_event
+	title = kehillah_news_rising_t
+	desc = {
+		desc = kehillah_news_rising_d
+		desc = kehillah_grave_news.0001.desc_end
+	}
+	theme = dread
+	left_portrait = { character = scope:kehillah_news_leader animation = grief }
+	right_portrait = {
+		trigger = { exists = scope:kehillah_rising_leader }
+		character = scope:kehillah_rising_leader
+		animation = anger
+	}
+	trigger = { is_ai = no exists = scope:kehillah_news_leader }
+	option = { name = kehillah_grave_news.0001.a }
+}
+
+kehillah_grave_news.0003 = {
+	type = character_event
+	title = kehillah_news_preaching_t
+	desc = kehillah_grave_news.0003.desc
+	theme = dread
+	left_portrait = { character = scope:kehillah_preacher animation = personality_zealous }
+	right_portrait = { character = scope:kehillah_preached_lord animation = disapproval }
+	trigger = {
+		is_ai = no
+		exists = scope:kehillah_preacher
+		exists = scope:kehillah_preached_lord
+	}
+	option = {
+		name = kehillah_grave_news.0003.a
+		custom_tooltip = kehillah_grave_news.0003.a.tt
+	}
+}
+
+kehillah_grave_news.0004 = {
+	type = character_event
+	title = kehillah_grave_news.0004.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:kehillah_heir_old = { is_alive = no } }
+				desc = kehillah_grave_news.0004.desc_dead
+			}
+			desc = kehillah_grave_news.0004.desc
+		}
+		triggered_desc = {
+			trigger = {
+				scope:kehillah_heir_old = { is_alive = yes is_child_of = root }
+				scope:kehillah_heir_new = { NOT = { is_child_of = root } }
+			}
+			desc = kehillah_grave_news.0004.desc_child
+		}
+	}
+	theme = realm
+	left_portrait = { character = scope:kehillah_heir_new animation = personality_honorable }
+	right_portrait = {
+		trigger = { scope:kehillah_heir_old = { is_alive = yes } }
+		character = scope:kehillah_heir_old
+		animation = sadness
+	}
+	trigger = {
+		is_ai = no
+		exists = scope:kehillah_heir_old
+		scope:kehillah_heir_new ?= { is_alive = yes }
+	}
+	option = {
+		name = kehillah_grave_news.0004.a
+		custom_tooltip = kehillah_grave_news.0004.a.tt
+	}
+}
