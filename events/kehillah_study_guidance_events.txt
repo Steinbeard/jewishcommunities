@@ -20,11 +20,16 @@ kehillah_study_guidance.0001 = {
 	theme = learning
 	override_background = { reference = gdp_jewish_temple }
 	left_portrait = { character = root animation = thinking }
-	immediate = { kehillah_study_guidance_prepare_effect = yes }
+	immediate = {
+		kehillah_study_guidance_prepare_effect = yes
+		# 2026-12-28: what each costs, by its depth.
+		kehillah_study_price_kept_method_effect = { VAR = kehillah_study_guidance_same_method PRICE = kst_price_same }
+		kehillah_study_price_kept_method_effect = { VAR = kehillah_study_guidance_other_method PRICE = kst_price_other }
+	}
 
 	option = {
 		name = kehillah_study_guidance_retry
-		trigger = {
+		show_as_unavailable = {
 			kehillah_study_guidance_current_available_trigger = yes
 			NOT = { has_variable = kehillah_study_forbidden_result }
 			OR = {
@@ -33,12 +38,26 @@ kehillah_study_guidance.0001 = {
 			}
 			OR = { var:kehillah_study_torah_last_result ?= 0 var:kehillah_study_torah_last_result ?= 3 }
 		}
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_study_course_open_tt
+				kehillah_study_guidance_current_available_trigger = yes
+				NOT = { has_variable = kehillah_study_forbidden_result }
+				OR = {
+					has_variable = kehillah_study_guidance_same_method
+					kehillah_current_tracks_open_trigger = no
+				}
+				OR = { var:kehillah_study_torah_last_result ?= 0 var:kehillah_study_torah_last_result ?= 3 }
+			}
+			kehillah_study_can_pay_price_trigger = { PRICE = kst_price_same }
+		}
 		if = { limit = { has_variable = kehillah_study_guidance_same_method } custom_tooltip = kehillah_study_guidance_same_tt }
+		kehillah_study_pay_price_effect = { PRICE = kst_price_same }
 		kehillah_study_guidance_continue_effect = { METHOD = kehillah_study_guidance_same_method }
 	}
 	option = {
 		name = kehillah_study_guidance_advance
-		trigger = {
+		show_as_unavailable = {
 			kehillah_study_guidance_current_available_trigger = yes
 			NOT = { has_variable = kehillah_study_forbidden_result }
 			NOR = { var:kehillah_study_torah_last_result ?= 0 var:kehillah_study_torah_last_result ?= 3 }
@@ -47,17 +66,41 @@ kehillah_study_guidance.0001 = {
 				AND = { var:kehillah_study_finished_kind ?= 1 kehillah_current_tracks_open_trigger = yes }
 			}
 		}
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_study_course_open_tt
+				kehillah_study_guidance_current_available_trigger = yes
+				NOT = { has_variable = kehillah_study_forbidden_result }
+				NOR = { var:kehillah_study_torah_last_result ?= 0 var:kehillah_study_torah_last_result ?= 3 }
+				OR = {
+					has_variable = kehillah_study_guidance_same_method
+					AND = { var:kehillah_study_finished_kind ?= 1 kehillah_current_tracks_open_trigger = yes }
+				}
+			}
+			kehillah_study_can_pay_price_trigger = { PRICE = kst_price_same }
+		}
 		if = { limit = { has_variable = kehillah_study_guidance_same_method } custom_tooltip = kehillah_study_guidance_same_tt }
+		kehillah_study_pay_price_effect = { PRICE = kst_price_same }
 		kehillah_study_guidance_continue_effect = { METHOD = kehillah_study_guidance_same_method }
 	}
 	option = {
 		name = kehillah_study_guidance_alternate
-		trigger = {
+		show_as_unavailable = {
 			kehillah_study_guidance_current_available_trigger = yes
 			has_variable = kehillah_study_guidance_other_method
 			NOT = { has_variable = kehillah_study_forbidden_result }
 		}
+		trigger = {
+			custom_tooltip = {
+				text = kehillah_study_course_open_tt
+				kehillah_study_guidance_current_available_trigger = yes
+				has_variable = kehillah_study_guidance_other_method
+				NOT = { has_variable = kehillah_study_forbidden_result }
+			}
+			kehillah_study_can_pay_price_trigger = { PRICE = kst_price_other }
+		}
 		custom_tooltip = kehillah_study_guidance_alternate_tt
+		kehillah_study_pay_price_effect = { PRICE = kst_price_other }
 		kehillah_study_guidance_continue_effect = { METHOD = kehillah_study_guidance_other_method }
 	}
 	option = {

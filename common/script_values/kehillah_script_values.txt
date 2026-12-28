@@ -1266,13 +1266,52 @@ kehillah_standing_value = {
 # that way now.
 # =====================================================================
 
-# Piety cost, lower than kehillah_rabbi_book_piety_cost (75) -- Learn
+# Piety cost, lower than kehillah_rabbi_book_piety_cost -- Learn
 # Torah is meant to be a repeatable, lighter study session, not "Write a
 # Book"'s own rarer, bigger undertaking. Cooldown (3 years, on the
 # decision itself, common/decisions/kehillah_learn_torah_decisions.txt)
 # matches the Bet Din Conference's own cadence for the same "how often
 # should a real institutional activity plausibly recur" reasoning.
+# Paid by everyone, the computer too: by the decision, by the Study button of
+# a library (kehillah_lib_study_start_course_effect), and given back if a
+# player closes the book again (kehillah_study_torah.0002).
 kehillah_learn_torah_piety_cost = 10
+
+# 2026-12-28 (Daniel, cost rebalance): going deeper into a book he has read
+# costs a player more, by the depth the course tries for: this much for each
+# step past the first. With the 10 above, 10 for a first reading or a first
+# step and 50 for the fifth. The computer pays only the 10.
+kehillah_study_depth_piety_cost = 10
+kehillah_study_priced_depth_max_value = {
+	value = kehillah_reading_current_max_depth
+	subtract = 1
+	min = 0
+}
+# Scope: the reader, with his open book; scope:kst_method, the way of reading
+# (kehillah_study_price_method_effect).
+kehillah_study_method_price_value = {
+	value = 0
+	if = {
+		limit = { is_ai = no }
+		add = {
+			value = 0
+			if = { limit = { scope:kst_method = 1 } add = kehillah_reading_current_depth_midrash }
+			if = { limit = { scope:kst_method = 2 } add = kehillah_reading_current_depth_pshat }
+			if = { limit = { scope:kst_method = 4 } add = kehillah_reading_current_depth_esoteric }
+			if = { limit = { scope:kst_method = 5 } add = kehillah_reading_current_depth_iyyun }
+			if = { limit = { scope:kst_method = 6 } add = kehillah_reading_current_depth_pesak }
+			if = { limit = { scope:kst_method = 7 } add = kehillah_reading_current_depth_aggadah }
+			if = { limit = { scope:kst_method = 8 } add = kehillah_reading_current_depth_philosophy }
+			if = { limit = { scope:kst_method = 9 } add = kehillah_reading_current_depth_tradition }
+			if = { limit = { scope:kst_method = 10 } add = kehillah_reading_current_depth_devotion }
+			if = { limit = { scope:kst_method = 11 } add = kehillah_reading_current_depth_mysticism }
+			if = { limit = { scope:kst_method = 12 } add = kehillah_reading_current_depth_remez }
+			max = kehillah_study_priced_depth_max_value
+			min = 0
+		}
+		multiply = kehillah_study_depth_piety_cost
+	}
+}
 
 # Cooldown for activity_kehillah_learn_torah_journey (common/activities/
 # activity_types/kehillah_learn_torah_journey.txt), ADDED 2026-09-15 --
