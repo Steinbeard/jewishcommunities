@@ -30,6 +30,14 @@
 #   41  I am granted my community's county (any land)
 #   42  I may raise the banner against my lord
 #   43  I am a wanderer with the means to conquer a county
+#   44  a community is founded by a man made for it. This and 45 to 48 write
+#       to debug.log only (KEHILLAH_FOUNDED), and speak of the community founded
+#       last by 44 or 48
+#   45  its state now
+#   46  its leader is granted its county; its state after 1, 2 and 35 days
+#   47  its leader dies; its state after 1, 3 and 35 days
+#   48  I found it. I must be a wanderer: fire 43 first. My camp is moved to a
+#       county that fits
 #   50  I am king of Jerusalem, with communities under me
 #   60  for playing the host: a badge enforced, an expulsion to hear, and a
 #       disputed seat brought to him
@@ -873,6 +881,239 @@ kehillah_endgame_debug.142 = {
 			kehillah_egd_ready_effect = { KEY = banner }
 		}
 		else = { kehillah_egd_refuse_effect = { KEY = banner } }
+	}
+}
+
+# A community founded in play, and the grant of its county to its leader
+# (docs/implementation/2026-12-28-founded-community-title-type.md). The lord above
+# all others holds the county himself and has another capital.
+scripted_trigger kehillah_egd_founding_county_trigger = {
+	kehillah_founding_site_base_trigger = yes
+	NOT = { holder = root }
+	holder = {
+		top_liege = this
+		highest_held_title_tier >= tier_kingdom
+	}
+	NOT = { holder.capital_county ?= this }
+}
+# Scope: the leader. WHEN = a word for the log.
+scripted_effect kehillah_egd_founded_log_effect = {
+	save_scope_value_as = { name = kehillah_egd_when value = flag:$WHEN$ }	# shown with the scopes
+	debug_log = "KEHILLAH_FOUNDED: $WHEN$, his state:"
+	debug_log_date = yes
+	# Who he is "of" is the key of his first title, and the key tells its type:
+	# x_d_misc_<n> the default one, x_d_laamp_<n> an adventurer's.
+	debug_log_scopes = yes
+	if = {
+		limit = { primary_title ?= { is_kehillah_title_trigger = yes } }
+		debug_log = "KEHILLAH_FOUNDED: PASS first title is a registered community"
+		primary_title = {
+			if = { limit = { has_variable = kehillah_settled_title_type } debug_log = "KEHILLAH_FOUNDED: PASS made as a settled community" }
+			else = { debug_log = "KEHILLAH_FOUNDED: FAIL not marked as a settled community" }
+			if = { limit = { tier = tier_duchy } debug_log = "KEHILLAH_FOUNDED: PASS duchy tier" }
+			else = { debug_log = "KEHILLAH_FOUNDED: FAIL not duchy tier" }
+			if = { limit = { is_landless_type_title = yes } debug_log = "KEHILLAH_FOUNDED: PASS a landless title" }
+			else = { debug_log = "KEHILLAH_FOUNDED: FAIL not a landless title" }
+			if = { limit = { exists = title_capital_county } debug_log = "KEHILLAH_FOUNDED: PASS it has a county" }
+			else = { debug_log = "KEHILLAH_FOUNDED: FAIL it has no county" }
+		}
+	}
+	else = { debug_log = "KEHILLAH_FOUNDED: FAIL first title is NOT a community" }
+	if = { limit = { has_government = kehillah_government } debug_log = "KEHILLAH_FOUNDED: on the Kehillah government" }
+	else_if = { limit = { has_government = kehillah_landed_government } debug_log = "KEHILLAH_FOUNDED: on the landed Kehillah government" }
+	else = { debug_log = "KEHILLAH_FOUNDED: FAIL on ANOTHER government" }
+	if = { limit = { domicile ?= { is_domicile_type = kehillah_quarter } } debug_log = "KEHILLAH_FOUNDED: PASS he has a Quarter" }
+	else = { debug_log = "KEHILLAH_FOUNDED: FAIL he has NO Quarter" }
+	if = { limit = { has_realm_law = kehillah_appointment_succession_law } debug_log = "KEHILLAH_FOUNDED: PASS the appointment law" }
+	else = { debug_log = "KEHILLAH_FOUNDED: FAIL NOT the appointment law" }
+	if = { limit = { is_landed = yes } debug_log = "KEHILLAH_FOUNDED: he holds land" }
+	else = { debug_log = "KEHILLAH_FOUNDED: he holds no land" }
+	if = {
+		limit = {
+			any_held_title = {
+				is_landless_type_title = yes
+				is_kehillah_title_trigger = no
+			}
+		}
+		debug_log = "KEHILLAH_FOUNDED: WARNING he also holds another landless title"
+	}
+}
+# The community founded last, whoever is played. Scope: any.
+scripted_effect kehillah_egd_founded_report_effect = {
+	if = {
+		limit = { NOT = { exists = global_var:kehillah_egd_founded_title } }
+		debug_log = "KEHILLAH_FOUNDED: nothing founded yet, fire .44 first"
+	}
+	else_if = {
+		limit = { NOT = { exists = global_var:kehillah_egd_founded_title.holder } }
+		debug_log = "KEHILLAH_FOUNDED: FAIL $WHEN$, the community has no leader, or its title is destroyed"
+	}
+	else = {
+		global_var:kehillah_egd_founded_title.holder = {
+			if = {
+				limit = { NOT = { primary_title ?= global_var:kehillah_egd_founded_title } }
+				debug_log = "KEHILLAH_FOUNDED: FAIL the community is not its leader's first title"
+			}
+			kehillah_egd_founded_log_effect = { WHEN = $WHEN$ }
+		}
+	}
+}
+# Scope: the founder, just after the founding.
+scripted_effect kehillah_egd_founded_note_effect = {
+	if = {
+		limit = { exists = scope:kehillah_new_community_title }
+		set_global_variable = { name = kehillah_egd_founded_title value = scope:kehillah_new_community_title }
+		kehillah_egd_founded_report_effect = { WHEN = founded }
+	}
+	else = { debug_log = "KEHILLAH_FOUNDED: FAIL no title was made" }
+}
+kehillah_endgame_debug.44 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		random_county = {
+			limit = { kehillah_egd_founding_county_trigger = yes }
+			save_scope_as = kehillah_founding_county
+		}
+		if = {
+			limit = { exists = scope:kehillah_founding_county }
+			create_character = {
+				faith = faith:rabbinic_faith
+				culture = culture:ashkenazi
+				age = { 28 45 }
+				location = scope:kehillah_founding_county.title_province
+				random_traits = yes
+				gender_female_chance = 0
+				dynasty = generate
+				save_scope_as = kehillah_debug_founder
+			}
+			scope:kehillah_debug_founder = {
+				kehillah_found_with_founder_effect = yes
+				kehillah_egd_founded_note_effect = yes
+			}
+		}
+		else = { debug_log = "KEHILLAH_FOUNDED: no county fits, nothing founded" }
+	}
+}
+kehillah_endgame_debug.45 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = { kehillah_egd_founded_report_effect = { WHEN = now } }
+}
+kehillah_endgame_debug.46 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_egd_founded_report_effect = { WHEN = before_the_grant }
+		if = {
+			limit = { exists = global_var:kehillah_egd_founded_title.holder }
+			global_var:kehillah_egd_founded_title.holder = { save_scope_as = kehillah_egd_founder }
+			if = {
+				limit = { scope:kehillah_egd_founder = { is_landed = yes } }
+				debug_log = "KEHILLAH_FOUNDED: he holds land already, no grant"
+			}
+			else_if = {
+				limit = { scope:kehillah_egd_founder = { kehillah_land_old_community_trigger = no } }
+				debug_log = "KEHILLAH_FOUNDED: FAIL the petition is still refused to this community"
+			}
+			else_if = {
+				limit = { NOT = { exists = scope:kehillah_egd_founder.suzerain } }
+				debug_log = "KEHILLAH_FOUNDED: no charter with a lord yet, no grant. Let some days pass and fire again"
+			}
+			else_if = {
+				limit = { scope:kehillah_egd_founder = { kehillah_liege_can_grant_county_trigger = no } }
+				debug_log = "KEHILLAH_FOUNDED: his lord cannot give this county, no grant. Fire .44 again for another"
+			}
+			else = {
+				scope:kehillah_egd_founder = {
+					kehillah_grant_community_county_effect = yes
+					trigger_event = { id = kehillah_endgame_debug.145 days = 1 }
+					trigger_event = { id = kehillah_endgame_debug.145 days = 2 }
+					# A leader without a home loses his government within a month.
+					trigger_event = { id = kehillah_endgame_debug.145 days = 35 }
+				}
+				kehillah_egd_founded_report_effect = { WHEN = granted }
+			}
+		}
+	}
+}
+kehillah_endgame_debug.145 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_egd_founded_report_effect = { WHEN = after_the_grant } }
+}
+# The later reports are root's, who must not be the dying man.
+kehillah_endgame_debug.47 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		kehillah_egd_founded_report_effect = { WHEN = before_the_death }
+		if = {
+			limit = { global_var:kehillah_egd_founded_title.holder ?= root }
+			debug_log = "KEHILLAH_FOUNDED: I am its leader. Die by the console and fire .45 as the heir"
+		}
+		else_if = {
+			limit = { exists = global_var:kehillah_egd_founded_title.holder }
+			trigger_event = { id = kehillah_endgame_debug.147 days = 1 }
+			trigger_event = { id = kehillah_endgame_debug.147 days = 3 }
+			trigger_event = { id = kehillah_endgame_debug.147 days = 35 }
+			global_var:kehillah_egd_founded_title.holder = {
+				if = {
+					limit = { exists = primary_heir }
+					debug_log = "KEHILLAH_FOUNDED: he has an heir"
+				}
+				else = { debug_log = "KEHILLAH_FOUNDED: he has NO heir" }
+				death = natural
+			}
+		}
+	}
+}
+kehillah_endgame_debug.147 = {
+	type = character_event
+	hidden = yes
+	immediate = { kehillah_egd_founded_report_effect = { WHEN = after_the_death } }
+}
+kehillah_endgame_debug.48 = {
+	type = character_event
+	hidden = yes
+	orphan = yes
+	immediate = {
+		if = {
+			limit = {
+				government_has_flag = government_is_landless_adventurer
+				is_jewish_character_trigger = yes
+				exists = domicile
+			}
+			random_county = {
+				limit = { kehillah_egd_founding_county_trigger = yes }
+				save_scope_as = kehillah_egd_county
+			}
+			if = {
+				limit = { exists = scope:kehillah_egd_county }
+				domicile = { move_domicile = scope:kehillah_egd_county.title_province }
+				set_location = scope:kehillah_egd_county.title_province
+				trigger_event = { id = kehillah_endgame_debug.148 days = 1 }
+			}
+			else = { debug_log = "KEHILLAH_FOUNDED: no county fits, nothing founded" }
+		}
+		else = { kehillah_egd_refuse_effect = { KEY = wanderer } }
+	}
+}
+# The camp stands there now.
+kehillah_endgame_debug.148 = {
+	type = character_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = location.county }
+			kehillah_found_community_effect = yes
+			kehillah_egd_founded_note_effect = yes
+		}
+		else = { debug_log = "KEHILLAH_FOUNDED: he stands in no county, nothing founded" }
 	}
 }
 

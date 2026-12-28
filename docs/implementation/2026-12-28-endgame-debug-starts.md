@@ -30,6 +30,11 @@
 | `.41` | Leader who holds no land, anywhere his lord holds the county himself and it is not his capital | The grant itself: you already hold the county | Look at realm, Quarter and laws; play some months | Landed, vassal of the old lord, Quarter and community kept |
 | `.42` | Leader who holds no land, lord not Jewish | Jewish county, preparations, the tenet, prestige | Take Raise the Banner. To win at once: `kehillah_revolt_debug.11` | The war starts; victory gives land with no Game Over |
 | `.43` | A wanderer; or a leader without land who has a Jewish heir | A leader steps down properly and gets a camp. Gold, piety, prestige | Hire men, move the camp out of the target's realm, declare the base game's Adventurer County Invasion | After victory you hold the county, with no Game Over |
+| `.44` | Anyone | A man made for it founds a community | Nothing: read `KEHILLAH_FOUNDED` in debug.log | No line with FAIL. [The steps](2026-12-28-founded-community-title-type.md) |
+| `.45` | After `.44` or `.48` | Nothing: that community's state now | Read the log | No line with FAIL |
+| `.46` | After `.44` or `.48`, some days later | Its leader is granted its county | Unpause for five weeks and read the log | He keeps community, Quarter and county |
+| `.47` | After `.44` | Its leader dies | Unpause for five weeks and read the log | His heir has the community and a Quarter |
+| `.48` | A Jewish wanderer (`.43` makes one) | You found one; your camp is moved to a county that fits | Unpause, then `.45` and `.46`, then play on | The same, and no Game Over |
 | `.50` | Jewish leader or landed Jew, 1066 is best | King of Jerusalem, and lord of every county of the Land where a community sits | Open the leaders, their towns, your laws and decisions | At least two communities under you, and a view on what is missing for a Jewish ruler |
 | `.60` | Leader who holds no land (Worms 1066) | On your lord: a badge enforced on you, an expulsion to hear, and a disputed seat to rule on | Answer your own letters first. Pause, switch to your lord, unpause | He rules on the seat within the week and hears the communities within about a month |
 | `.70` | Community leader | A challenger with a full claim, learned and devout, who leads in the community's eyes | Open the dispute and answer each round | The community would choose him unless you act |

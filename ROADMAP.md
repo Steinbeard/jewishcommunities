@@ -1,5 +1,7 @@
 ﻿# Roadmap
 
+**Communities founded in play can hold land, 2026-12-28, Daniel's request. Its core worked once in the game; this build is not played.** A founded community no longer gets an adventurer's title, which the game destroys when its holder gains land. Petition for Land is open to it. Communities founded in older saves stay refused. [What is built, what failed first, and what to test](docs/implementation/2026-12-28-founded-community-title-type.md).
+
 **Titles of landed Jewish rulers, 2026-12-28, Daniel's choice. Linted, not played.** A Jewish baron is a Parnas, a count a Sar, a duke an Aluf, a king a Melekh; a tribal count or duke is a Shofet; emperors stay Emperor. Offices, wanderers, Beta Israel and Khazars keep their own titles. [The women's forms, who is left out and what to look at](docs/implementation/2026-12-28-landed-jewish-titles.md).
 
 **Cost rebalance, 2026-12-28, approved by Daniel. Built by reading only: not linted, not played.** Standing for a seat starts at 250 prestige; disputing one costs 150, 350 or 750 by the community's rank; either side of a dispute may once spend prestige for support; deeper study costs a player up to 50 piety; a player's books cost 250, 500, then 1000. The computer pays what it paid. [Before and after, and what to test](docs/implementation/2026-12-28-cost-rebalance.md).

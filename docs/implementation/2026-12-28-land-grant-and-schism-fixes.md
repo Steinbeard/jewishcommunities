@@ -17,6 +17,8 @@ The log agrees. When the government is looked at, the leader's first title is no
 - The undoing has never run, and with the three titles mended it should not run for them.
 - **Communities founded in play.** They are made with `create_adventurer_title`. In 1.21 the game has a title type for adventurers with `require_landless = yes` (`common/title_types/00_title_types.txt`, not there in 1.20). If founded communities get that type, a grant destroys them and the undoing catches it. A rising that wins land, a claim or an inheritance has no such guard. No trigger can read the property, so this needs a test.
 
+**Later the same day:** communities founded in play no longer get an adventurer's title, so a grant should not destroy them ([record](2026-12-28-founded-community-title-type.md)). Those in older saves are still refused the petition.
+
 ## 2. "A Faith of Our Own" and "A Rite Torn Away"
 
 **Cause.** A rite becomes a faith at distance 100 from the main rite. Our effects change the rites one after another, so those not yet changed stand further off for a moment. Sepharad stands at 65 from Ashkenaz.
