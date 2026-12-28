@@ -1,6 +1,6 @@
 # Books as objects, and genres without a limit: what is built
 
-**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT 2026-12-28, not yet seen in the game.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
+**Status: all three stages BUILT 2026-12-24 and seen in the game. [Thought for any tenet](#thought-argues-for-any-tenet-2026-12-25) BUILT 2026-12-25, played 2026-12-26. [No two books with one name](#no-two-books-with-one-name-2026-12-28) BUILT and seen in the game 2026-12-28.** The design is [books as objects](../spec/2026-12-24-books-as-objects-and-open-genres.md).
 
 ## Stage 1: the rules for kinds of book
 
@@ -292,6 +292,7 @@ from then on nearly every book was "The Novellae of X of Y on Z". A game from 10
 |---|---|---|
 | By its author: *The Ethics of Isaac of Worms* | every first name, town and kind | another book of that kind and town by anyone of his first name. A book of thought then adds its tenet; otherwise the name is not offered |
 | An opening on his name: *Divrei Isaac*, *Iggerot Isaac* | 70 openings: 47 for any book, 23 that say what the book is and go on such books only (*Hiddushei*: Talmud, *Shirei*: verse). With the 210 men's names of our lists, about 14,700 | a book with that opening by anyone of his first name |
+| An opening on his initials: *Hiddushei ha-Rashbam* | for authors [known by their initials](2026-12-28-names-of-initials.md) | a book with that opening on the same initials |
 | A phrase: *Lev Tov*, *Sha'arei Binah* | 63 picked by hand and 3,589 put together from two words: 30 beginnings ("Gates of") and 12 endings for each of ten groups of kinds ("Understanding") | any book has it, whoever wrote it. The historical books' titles are never given |
 | By its subject: *The Chronicle of Paris* | one for each thing it can be about | a book on that subject has it. *The Elegies for Meir* is taken by any Meir |
 | *Glosses on X* | one for each book | later glosses are *The Glosses of Isaac on X*. If a man of his name has glosses on X too, he is offered the other names |
@@ -324,8 +325,9 @@ from then on nearly every book was "The Novellae of X of Y on Z". A game from 10
 |---|---|
 | Unit tests | `test_kehillah_book_names.py` is new; the suite has the same 34 failures as before this work |
 | Names against each other | no two composed phrases are the same, and no opening on a man's name makes a phrase |
-| xTiger | no new reports on a draft; the final version, with the 23 openings for some kinds of book, waits for a run |
-| In the game | **not yet.** To show: that `has_first_name` works with a dead author and a forgotten book, that no name comes twice among some hundreds of books, and the naming event with a phrase of two words |
+| xTiger | no new reports |
+| In the game, two new games at Worms, 2026-12-28 | 356 and 378 books written by some 55 authors: every name different, none blank or a raw key. `has_first_name` works with a dead author and a forgotten book. The naming event offers a name of each kind, and the report and the manuscript show the one picked |
+| The rules, by script, third game | glosses on one work by a second man are free, by the same man they are not; an opening counts as used only for authors of the same first name; 263 more books, no name twice |
 
 `event kehillah_writing_debug.9` has every community head write up to three books at once; `.10` logs the name of every
 book there is or was, one a line.
