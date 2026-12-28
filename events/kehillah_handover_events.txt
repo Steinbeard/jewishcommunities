@@ -290,3 +290,42 @@ kehillah_handover.0001 = {
 		kehillah_handover_in_office_tt_effect = yes
 	}
 }
+
+# 2026-12-28: puts back a chest that became the successor's own gold when a
+# leader stepped down or left to found a community (kehillah_departure_
+# put_back_chest_effect). Waits until he has a chest; gives up after 30 days.
+kehillah_handover.0090 = {
+	hidden = yes
+
+	trigger = {
+		is_alive = yes
+		has_variable = kehillah_departure_chest
+		has_variable = kehillah_departure_heir_gold
+	}
+
+	immediate = {
+		if = {
+			limit = { has_treasury = yes }
+			save_scope_value_as = {
+				name = kehillah_departure_chest_in_purse
+				value = {
+					value = gold
+					subtract = var:kehillah_departure_heir_gold
+					max = var:kehillah_departure_chest
+					min = 0
+				}
+			}
+			if = {
+				limit = { scope:kehillah_departure_chest_in_purse > 0 }
+				remove_short_term_gold = scope:kehillah_departure_chest_in_purse
+				add_treasury = scope:kehillah_departure_chest_in_purse
+				debug_log = "KEHILLAH_DEPARTURE: the chest had become the successor's gold; put back"
+			}
+			remove_variable = kehillah_departure_chest
+			remove_variable = kehillah_departure_heir_gold
+		}
+		else = {
+			trigger_event = { id = kehillah_handover.0090 days = 2 }
+		}
+	}
+}

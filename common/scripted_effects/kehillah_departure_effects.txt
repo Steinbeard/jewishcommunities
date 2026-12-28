@@ -354,28 +354,19 @@ kehillah_departure_note_chest_effect = {
 }
 
 kehillah_departure_put_back_chest_effect = {
+	# The successor has no chest until the game has made him a ruler, a
+	# day or so after the handover (tester, 2026-12-28), so the amounts are
+	# carried on him and the chest is put back by kehillah_handover.0090.
 	if = {
 		limit = {
 			exists = scope:kehillah_departure_chest
 			exists = scope:kehillah_departure_heir_gold
-			scope:kehillah_departure_successor ?= { has_treasury = yes }
+			exists = scope:kehillah_departure_successor
 		}
 		scope:kehillah_departure_successor = {
-			save_scope_value_as = {
-				name = kehillah_departure_chest_in_purse
-				value = {
-					value = gold
-					subtract = scope:kehillah_departure_heir_gold
-					max = scope:kehillah_departure_chest
-					min = 0
-				}
-			}
-			if = {
-				limit = { scope:kehillah_departure_chest_in_purse > 0 }
-				remove_short_term_gold = scope:kehillah_departure_chest_in_purse
-				add_treasury = scope:kehillah_departure_chest_in_purse
-				debug_log = "KEHILLAH_DEPARTURE: the chest had become the successor's gold; put back"
-			}
+			set_variable = { name = kehillah_departure_chest value = scope:kehillah_departure_chest days = 30 }
+			set_variable = { name = kehillah_departure_heir_gold value = scope:kehillah_departure_heir_gold days = 30 }
+			trigger_event = { id = kehillah_handover.0090 days = 2 }
 		}
 	}
 }
