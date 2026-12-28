@@ -66,29 +66,54 @@ With an ordinary court (60) the large one rests at 729, the foot of Flourishing.
 | Work and charter | 46 | 115 | 160 |
 | **Steady** | **387 → 387** | **825 → 645** | **1000 → 920** |
 
-## The wall, rarer (a second commit)
+## The wall, rarer
 
-**Who grants it.** The lord, through the charter. There was no roll and no refusal.
+**The trouble.** In the long game 76 of 83 communities had a wall by 1106 and 51 a fortified quarter. Any charter that allowed a watch was enough. An encouraging realm gave the top term to every charter at once, a step won was kept, and by 1106 all 81 regional charters stood at the top.
 
-| Level | What it needs | Gold | Danger | How many had it or better |
-|---|---|---|---|---|
-| Gates and Night Watch | the charter's building right (free, or a licence for 50 gold that is always granted) | 10 | −5 | 1106: 82 of 83 |
-| Quarter Wall | a Gatekeeper, and a charter that allows a watch | 28 | −15 | 1080: 64 of 77; 1106: 76 of 83 |
-| Fortified Quarter | a Watch Captain, and the strongest protection in the charter | 150 | −25 | 1106: 51 of 83 |
+**First try, replaced the same day (c97ae88b).** The lord's outlook on the Jews had to be 50 or more at the moment of building. The charter still said the quarter could be walled when it could not, so the lord's leave stood in two places.
 
-A new charter allows no watch under a neutral lord, one step under a friendly one, and the most where settlement is encouraged. The Shtadlan's petition adds a step in 20 + 2 × Diplomacy of 100 cases, at most 60. A step once won is kept, so by 1106 all 81 regional charters stood at the top and the condition stopped nobody.
+**What holds now (Daniel: "walls locked by the quarter defensive policy", and charters "much less likely to allow walls").** Only the charter decides, and few charters allow it. The outlook rule is gone.
 
-A wall also makes the watch half as strong again, twice, or two and a half times as strong, adds to the defence in a crisis, and slows the ruin of the quarter while a host stands at the gates (25 without, 15 with a wall, 9 fortified). It does not lessen what is burnt.
+| Level | What the charter must grant | Christian or Muslim charter | Basic charter (other lords) |
+|---|---|---|---|
+| Gates and Night Watch | a licensed watch, and the building right as before | Security, second rung | nothing: it has no term about a watch |
+| Quarter Wall, Fortified Quarter | a walled quarter | Security, top rung, now named *Walled Quarter* | *Walled Quarter: Gated and Walled* |
 
-**What changed.** For the Wall and the Fortified Quarter the lord must also be a proven friend: his outlook on the Jews at 50 or more (`kehillah_wall_outlook_needed`). Everything else, the petition's odds too, is as it was. Gates are as they were. In the same long game 21 of 77 communities had such a lord at any of four looks up to 1080, so about a third should have a wall by 1106. That share is a guess and moves in lumps, since one king rules many communities. A player can earn it with gifts and the Shtadlan. A wall that stands remains when the lord changes. A charter under a lord neither Christian nor Muslim that grants a walled quarter still does.
+Gates used to need no watch; they are "Gates and Night Watch", so now they do. A leader who is his own lord needs no charter. A rebuilt Quarter gets back what it had, and a wall that stands is never taken down.
 
-**To measure:** communities at wall level 2 and 3 in 1086 and 1106 (the census writes it). Over half: raise the number to 52. Under a tenth: lower it to 47.
+**How a charter comes to grant it** (numbers in `kehillah_quarter_values.txt`):
+
+| Way | Before | Now |
+|---|---|---|
+| The realm encourages settlement | always, unless the lord was cold | never by itself |
+| The lord offers it when a charter is sealed | – | his outlook 35 or more, and Greatness 550 or more |
+| The Shtadlan's petition at the sealing | 20 + 2 × Diplomacy percent, at most 60 | a quarter of that, at most 15; the lord well-disposed (15), Greatness 400 |
+| His favour, or protection after a crisis | the second better term, always | 15 percent under the same two conditions, or the last term still open |
+| Petition to Revise (players) | the lord weighs it at −40 | −80 |
+
+**In 1066** 47 of 77 charters allowed a watch and so a wall; about 7 had the top rung (estimated from the log). Now 2 or 3 of 77 should have a walled quarter. No community starts with a wall.
+
+**It can be lost.** The same paths as before, and Security is the first term to go: demands refused, a crisis that struck, a policy lowered, a new realm. New: when a realm raises its policy to Encouraged and writes its charters anew, a walled quarter it had granted stays, unless the lord is cold. A new lord of the same realm changes nothing by himself; a cold one makes demands, and refusing them costs the term.
+
+**Computer communities fortify only in danger** (Danger 25 or more, `kehillah_fortified_ai_danger_needed`). A player may do it whenever the charter allows.
+
+**What to expect in 1106.** A small model on the outlook and Greatness of the 77 communities in 1066, 1074 and 1080, with the rate of new charters from the log: about 30 percent hold the term long enough to build, so 23 to 35 percent with a wall. After 1080 the model is guesswork. A Fortified Quarter: 5 to 12 percent, a guess.
+
+**To measure:** wall level 2 and 3 in 1086 and 1106, and `walled_term=1`, all in the census. Over a third with a wall: raise `kehillah_walled_quarter_offer_greatness` to 600. Under a fifth: lower it to 500. Too many fortified: raise the Danger number.
+
+**Known and left alone**
+
+- **Danger is not counted twice.** The charter term gives −2, the same for a watch and for a walled quarter; the stones give −15 or −25. But a walled quarter also lessens harm in an attack (a fifth instead of a tenth), so fewer top charters means somewhat harsher attacks.
+- **Iberia.** The struggle reads the worth of the charter: 25 for a walled quarter, 10 for a watch, as before. The step comes less often, so charters move the struggle less.
+- **A lord neither Christian nor Muslim** (a Jewish lord too) never grants the term by himself; only a player's petition wins it. So it was before, for walls.
+- **Petition to Revise** asks nothing about Greatness; a well-liked player can win the term with a small community. Giving it up again counts as a large concession, though a wall already built stays.
+- **Saves from before** keep the top rung where they had it, so walls stay common there. Only a new game shows the change.
 
 ## Danger, not changed
 
 - **Its level.** The median was 0 in 1066, 1074 and 1080; 11 of 77 communities had 10 or more in 1080, and 5 had 30 or more. Before the floor at 0 the sum is about −26 at the median: a friendly lord (−12), Stability at 631 (−32), the charter and the wall outweigh wealth and renown.
 - **What it does.** Each quarter Danger / 10 percent of an incident, never under a quarter percent (about 1% a year) and never over 12. An accusation becomes a mob in 25 + Danger / 2 of 100 cases. In 18 years and 77 communities the log had about 10 crises and 4 pogroms.
-- **What this change does to it.** Lower Stability takes away about 13 points of shield, a missing wall 10 to 20; less wealth gives back about 7. So Danger should rise by itself by 15 to 25 points in most communities, and reach some that were far under 0.
+- **What this change does to it.** Lower Stability takes away about 13 points of shield, a missing wall 10 (20 where the quarter would have been fortified); less wealth gives back about 7. So Danger should rise by itself by 15 to 25 points in most communities, and reach some that were far under 0.
 - **Recommendation:** leave it until the next long game. If attacks are still this rare, weaken the shield of Stability (a point for each 30 instead of each 20) before adding anything new.
 
 ## What to expect in 1106

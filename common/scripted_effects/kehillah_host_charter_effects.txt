@@ -225,15 +225,15 @@ kehillah_start_fresh_host_charter_effect = {
 #   kehillah_g_fourth        Christian text censorship: level = 2 - g,
 #                            cache text_study = g. Muslim market access:
 #                            level = g, cache = g.
-# Policy defaults, unchanged from before (construction/security/
-# jurisdiction/fourth): Encouraged 2/2/2/2; Discouraged 1/0/0/(Christian 1,
+# Policy defaults (construction/security/jurisdiction/fourth): Encouraged
+# 2/1/2/2 (security was 2 until 2026-12-28; see the cap below); Discouraged 1/0/0/(Christian 1,
 # Muslim 0); Banned 0/0/0/0; Tolerated 2/0/1/(Christian 2, Muslim 1).
 # ---------------------------------------------------------------------
 kehillah_charter_rungs_effect = {
 	if = {
 		limit = { $HOST$.primary_title = { kehillah_jewish_settlement_policy_encouraged_trigger = yes } }
 		set_local_variable = { name = kehillah_g_construction value = 2 }
-		set_local_variable = { name = kehillah_g_security value = 2 }
+		set_local_variable = { name = kehillah_g_security value = 1 }
 		set_local_variable = { name = kehillah_g_jurisdiction value = 2 }
 		set_local_variable = { name = kehillah_g_fourth value = 2 }
 	}
@@ -289,7 +289,7 @@ kehillah_charter_rungs_effect = {
 	# 2026-11-25 (council redesign): the Shtadlan's Petition the Host covers
 	# the charter. While he petitions, a cold sealer's bend is cancelled, and
 	# there is a chance (kehillah_charter_petition_improve_chance_value) of one
-	# better term -- security first, since it carries the wall.
+	# better term -- a licensed watch first.
 	if = {
 		limit = { cp:councillor_chancellor ?= { is_performing_council_task = task_kehillah_petition_host } }
 		if = {
@@ -299,10 +299,44 @@ kehillah_charter_rungs_effect = {
 			change_local_variable = { name = kehillah_g_jurisdiction subtract = scope:kehillah_charter_disposition }
 			change_local_variable = { name = kehillah_g_fourth subtract = scope:kehillah_charter_disposition }
 		}
+	}
+	# 2026-12-28: the top rung of security grants a walled quarter, and
+	# neither the policy nor the lord's disposition gives that by itself. He
+	# offers it to a great community he protects, or leaves it to one that has
+	# it. Otherwise it must be won, against longer odds than any other term.
+	clamp_local_variable = { name = kehillah_g_security min = 0 max = 1 }
+	set_local_variable = { name = kehillah_g_petition_won value = 0 }
+	if = {
+		limit = {
+			OR = {
+				kehillah_charter_walled_quarter_offered_trigger = yes
+				kehillah_charter_walled_quarter_kept_trigger = yes
+			}
+		}
+		set_local_variable = { name = kehillah_g_security value = 2 }
+	}
+	else_if = {
+		limit = {
+			local_var:kehillah_g_security = 1
+			cp:councillor_chancellor ?= { is_performing_council_task = task_kehillah_petition_host }
+			kehillah_charter_walled_quarter_petition_trigger = yes
+		}
+		random = {
+			chance = kehillah_walled_quarter_petition_chance_value
+			set_local_variable = { name = kehillah_g_security value = 2 }
+			set_local_variable = { name = kehillah_g_petition_won value = 1 }
+			debug_log = "kehillah_charter_rungs_effect: the Shtadlan's petition won a walled quarter"
+		}
+	}
+	if = {
+		limit = {
+			local_var:kehillah_g_petition_won = 0
+			cp:councillor_chancellor ?= { is_performing_council_task = task_kehillah_petition_host }
+		}
 		random = {
 			chance = kehillah_charter_petition_improve_chance_value
 			if = {
-				limit = { local_var:kehillah_g_security < 2 }
+				limit = { local_var:kehillah_g_security < 1 }
 				change_local_variable = { name = kehillah_g_security add = 1 }
 			}
 			else_if = {

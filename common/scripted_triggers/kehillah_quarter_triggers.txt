@@ -91,22 +91,80 @@ kehillah_quarter_wine_country_trigger = {
 # right to guard the quarter), or the fallback charter grants a walled quarter.
 # 2026-11-24 (Daniel): this replaces the separate Petition for a Wall decision;
 # the wall is a term of the charter, not a special request.
-# 2026-12-28 (docs/implementation/2026-12-28-pillar-rebalance.md): in time
-# every charter came to allow a watch, and 82 of 83 communities had a wall or
-# gates. The lord must now also be a proven friend of the Jews
-# (kehillah_wall_outlook_needed). A wall that stands is not taken down when he
-# dies or cools; only building one or raising it needs his favour.
+# 2026-12-28 (docs/implementation/2026-12-28-pillar-rebalance.md): a licensed
+# watch lets the community build gates and no more. The Wall and the Fortified
+# Quarter need the term that grants a walled quarter: the top rung of Security
+# in a Christian or Muslim charter, Walled Quarter in the basic one. A wall
+# that stands is not taken down when the term is lost.
 kehillah_wall_licensed_trigger = {
 	OR = {
 		# A rebuild: what stood here stands again (2026-12-27).
 		has_global_variable = kehillah_quarter_seeding
 		kehillah_cached_charter_quarter_walled_trigger = yes
+		kehillah_cached_charter_security_strong_trigger = yes
+		# He is his own lord here and has no charter.
+		domicile.domicile_location.county.holder.top_liege ?= this
+	}
+}
+
+# Gates and Night Watch: a licensed watch or better. The basic charter has no
+# term about a watch, so it forbids none.
+kehillah_gates_licensed_trigger = {
+	OR = {
+		kehillah_wall_licensed_trigger = yes
+		kehillah_cached_charter_security_watch_trigger = yes
 		AND = {
-			kehillah_host_outlook_value >= kehillah_wall_outlook_needed
-			OR = {
-				kehillah_cached_charter_security_watch_trigger = yes
-				kehillah_cached_charter_security_strong_trigger = yes
-			}
+			NOT = { has_subject_contract_group = kehillah_christian_host_charter_prototype }
+			NOT = { has_subject_contract_group = kehillah_muslim_host_charter_prototype }
+		}
+	}
+}
+
+# Scope: a Kehillah leader. His lord seals a walled quarter into a new charter
+# of his own accord (kehillah_charter_rungs_effect).
+kehillah_charter_walled_quarter_offered_trigger = {
+	kehillah_host_outlook_value >= kehillah_walled_quarter_offer_outlook
+	kehillah_charter_walled_quarter_law_allows_trigger = yes
+	primary_title = {
+		has_variable = kehillah_var_greatness
+		var:kehillah_var_greatness >= kehillah_walled_quarter_offer_greatness
+	}
+}
+
+# Scope: the same. A walled quarter may be won from him.
+kehillah_charter_walled_quarter_petition_trigger = {
+	kehillah_host_outlook_value >= kehillah_walled_quarter_petition_outlook
+	kehillah_charter_walled_quarter_law_allows_trigger = yes
+	primary_title = {
+		has_variable = kehillah_var_greatness
+		var:kehillah_var_greatness >= kehillah_walled_quarter_petition_greatness
+	}
+}
+
+# Scope: the same. The realm raised its policy to Encouraged and writes its
+# charters anew: a walled quarter it had granted stays, unless the lord is
+# cold. A new realm, or a policy lowered, takes it away.
+kehillah_charter_walled_quarter_kept_trigger = {
+	kehillah_host_outlook_value > -15
+	exists = domicile.domicile_location.county.holder.top_liege.primary_title
+	domicile.domicile_location.county.holder.top_liege.primary_title = {
+		kehillah_jewish_settlement_policy_encouraged_trigger = yes
+		save_temporary_scope_as = kehillah_walled_realm
+	}
+	primary_title = {
+		has_variable = kehillah_charter_kept_realm
+		has_variable = kehillah_charter_kept_security
+		var:kehillah_charter_kept_security >= 2
+		var:kehillah_charter_kept_realm = scope:kehillah_walled_realm
+	}
+}
+
+kehillah_charter_walled_quarter_law_allows_trigger = {
+	exists = domicile.domicile_location.county.holder.top_liege.primary_title
+	domicile.domicile_location.county.holder.top_liege.primary_title = {
+		NOR = {
+			kehillah_jewish_settlement_policy_discouraged_trigger = yes
+			kehillah_jewish_settlement_policy_banned_trigger = yes
 		}
 	}
 }
