@@ -1,0 +1,215 @@
+﻿# =====================================================================
+# WHAT KIND OF YEAR THE PLAYER HAS HAD (2026-12-27). Read by the holiday scenes
+# (common/scripted_effects/jewish_holiday_scene_effects.txt).
+# docs/implementation/2026-12-27-holiday-scenes-by-circumstance.md
+#
+# Every question is asked of what the mod already keeps: the crisis, the budget, the
+# Anticipation of the region, the host's outlook. Scope: the player, unless it says otherwise.
+# =====================================================================
+
+# Someone who can stand in a holiday scene. Scope: that person, with scope:hs_me.
+# Never the player's own spouse: she or he is of the house, not a guest in it.
+jewish_holiday_person_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	is_jewish_character_trigger = yes
+	NOT = { this = scope:hs_me }
+	NOT = { is_consort_of = scope:hs_me }
+}
+
+jewish_holiday_householder_trigger = {
+	jewish_holiday_person_trigger = yes
+	NOT = { is_close_family_of = scope:hs_me }
+}
+
+# A crisis is under way, or one may begin.
+jewish_holiday_danger_trigger = {
+	is_kehillah_leader_trigger = yes
+	exists = primary_title
+	primary_title = {
+		OR = {
+			kehillah_trouble_crisis_active_trigger = yes
+			kehillah_rv_community_in_danger_trigger = yes
+		}
+	}
+}
+
+# The community was attacked, and still remembers it.
+jewish_holiday_attacked_trigger = {
+	is_kehillah_leader_trigger = yes
+	exists = primary_title
+	primary_title = { has_variable = kehillah_pogrom_memory }
+}
+
+# Driven out: still on the road, or newly settled again.
+jewish_holiday_exile_trigger = {
+	OR = {
+		has_variable = kehillah_exiles_from
+		AND = {
+			is_kehillah_leader_trigger = yes
+			exists = primary_title
+			primary_title = {
+				has_variable = kehillah_founded_by_exiles_from
+				title_held_years < 3
+			}
+		}
+	}
+}
+
+# Affluence in its lowest band, or a chest that can't pay what it should.
+jewish_holiday_lean_trigger = {
+	is_kehillah_leader_trigger = yes
+	exists = primary_title
+	OR = {
+		AND = {
+			primary_title = { has_variable = kehillah_var_prosperity }
+			primary_title.var:kehillah_var_prosperity < kehillah_band_strained_threshold
+		}
+		kehillah_budget_short_trigger = yes
+	}
+}
+
+# His first year at the head of a community, or on a throne.
+jewish_holiday_first_year_trigger = {
+	OR = {
+		AND = {
+			is_kehillah_leader_trigger = yes
+			exists = primary_title
+			primary_title = { title_held_years < 1 }
+		}
+		AND = {
+			kehillah_is_jewish_landed_ruler_trigger = yes
+			years_as_ruler < 1
+		}
+	}
+}
+
+jewish_holiday_on_the_road_trigger = {
+	OR = {
+		is_travelling = yes
+		has_government = landless_adventurer_government
+	}
+}
+
+# Much talk of the Messiah in his region, or a movement in it.
+jewish_holiday_expectant_trigger = {
+	OR = {
+		kehillah_antic_mine_trigger = { TEST = kehillah_antic_high_trigger }
+		kehillah_antic_mine_trigger = { TEST = kehillah_ms_running_trigger }
+	}
+}
+
+jewish_holiday_in_the_land_trigger = {
+	OR = {
+		kehillah_lives_in_land_of_israel_trigger = yes
+		location.county.duchy.var:kehillah_minhag ?= flag:eretz_yisrael
+	}
+}
+
+# DAY's last scene was not SCENE.
+jewish_holiday_fresh_trigger = {
+	NOT = { var:jhs_last_$DAY$ ?= flag:jhs_$SCENE$ }
+}
+
+# ---------------------------------------------------------------------
+# WRONGED. Scope: someone with a reason to hold something against scope:hs_me.
+# The reasons are the opinions that the wrong itself left behind.
+# ---------------------------------------------------------------------
+jewish_holiday_wrong_prison_trigger = {
+	OR = {
+		has_opinion_modifier = { modifier = imprisoned_me target = scope:hs_me }
+		has_opinion_modifier = { modifier = imprisoned_me_past target = scope:hs_me }
+		has_opinion_modifier = { modifier = imprisoned_me_dungeon target = scope:hs_me }
+	}
+}
+jewish_holiday_wrong_ruling_trigger = {
+	OR = {
+		has_opinion_modifier = { modifier = kehillah_din_ruling_shamed_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_din_ruling_resentful_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_din_against_weak_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_din_against_fair_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_dispute_ruling_disfavor_opinion target = scope:hs_me }
+	}
+}
+jewish_holiday_wrong_refused_trigger = {
+	OR = {
+		has_opinion_modifier = { modifier = kehillah_aid_refused_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_aid_silent_opinion target = scope:hs_me }
+	}
+}
+jewish_holiday_wrong_post_trigger = {
+	OR = {
+		has_opinion_modifier = { modifier = fired_from_council_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = revoked_court_position_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = revoked_camp_officer_opinion target = scope:hs_me }
+	}
+}
+jewish_holiday_wrong_wages_trigger = {
+	has_opinion_modifier = { modifier = kehillah_budget_unpaid_opinion target = scope:hs_me }
+}
+jewish_holiday_wrong_debt_trigger = {
+	OR = {
+		has_opinion_modifier = { modifier = kehillah_bond_enforced_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_dispute_debt_called_opinion target = scope:hs_me }
+	}
+}
+jewish_holiday_wrong_title_trigger = {
+	has_opinion_modifier = { modifier = revoked_title target = scope:hs_me }
+}
+jewish_holiday_wrong_sent_away_trigger = {
+	OR = {
+		has_opinion_modifier = { modifier = kehillah_sent_kin_away_opinion target = scope:hs_me }
+		has_opinion_modifier = { modifier = kehillah_sent_to_yeshiva_insisted_opinion target = scope:hs_me }
+	}
+}
+# A hook used on them in the last two years (jewish_holiday_note_hook).
+jewish_holiday_wrong_hook_trigger = {
+	save_temporary_scope_as = hs_maybe_hooked
+	scope:hs_me = {
+		is_target_in_variable_list = { name = jhs_hooked target = scope:hs_maybe_hooked }
+	}
+}
+
+jewish_holiday_wronged_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_imprisoned = no
+	is_incapable = no
+	NOT = { this = scope:hs_me }
+	NOT = { is_consort_of = scope:hs_me }
+	# Not the same person every year.
+	save_temporary_scope_as = hs_maybe_wronged
+	scope:hs_me = {
+		NOT = { is_target_in_variable_list = { name = jhs_asked_pardon target = scope:hs_maybe_wronged } }
+	}
+	OR = {
+		jewish_holiday_wrong_prison_trigger = yes
+		jewish_holiday_wrong_ruling_trigger = yes
+		jewish_holiday_wrong_refused_trigger = yes
+		jewish_holiday_wrong_post_trigger = yes
+		jewish_holiday_wrong_wages_trigger = yes
+		jewish_holiday_wrong_debt_trigger = yes
+		jewish_holiday_wrong_title_trigger = yes
+		jewish_holiday_wrong_sent_away_trigger = yes
+		jewish_holiday_wrong_hook_trigger = yes
+		has_relation_rival = scope:hs_me
+		# Kin, or one of his own people, who thinks badly of him.
+		AND = {
+			opinion = { target = scope:hs_me value <= -25 }
+			OR = {
+				is_close_or_extended_family_of = scope:hs_me
+				is_courtier_of = scope:hs_court
+			}
+		}
+	}
+}
+
+# In northern Europe the lamp was lit indoors, for the household.
+jewish_holiday_lights_indoors_trigger = {
+	OR = {
+		kehillah_is_minhag_ashkenaz_trigger = yes
+		culture = culture:ashkenazi
+	}
+}

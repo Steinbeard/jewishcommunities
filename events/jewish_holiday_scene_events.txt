@@ -1,0 +1,2692 @@
+﻿# =====================================================================
+# THE HOLIDAY SCENES (2026-12-27). docs/implementation/2026-12-27-holiday-scenes-by-circumstance.md
+#
+#   .0001 to .0007  Hidden: which scene of the festival is true of this year?
+#   .0101 to .0106  New Year          .0201 to .0204  The Day of Atonement
+#   .0301 to .0304  Booths            .0401 to .0404  Hanukkah
+#   .0501 to .0505  Purim             .0601 to .0608  Passover
+#   .0701 to .0702  Weeks
+#
+# The choosers are called by the calendar (common/on_action/jewish_holiday_on_actions.txt).
+# People are saved as scope:hs_* before the draw, so a scene is in the draw only if everyone
+# it needs exists. Players only. No option says in words what it does: the tooltip shows it.
+# =====================================================================
+
+namespace = jewish_holiday_scene
+
+# The New Year.
+jewish_holiday_scene.0001 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0001_eligible_trigger = yes }
+	immediate = {
+		jewish_holiday_begin_effect = { DAY = new_year }
+		jewish_holiday_find_lord_effect = yes
+		jewish_holiday_find_notable_effect = yes
+		jewish_holiday_find_poor_effect = yes
+		jewish_holiday_find_scholars_effect = yes
+		jewish_holiday_find_enemy_effect = yes
+		random_child = {
+			limit = { is_alive = yes age < 1 is_jewish_character_trigger = yes }
+			save_scope_as = hs_child
+		}
+		# Who believes that the redemption is near, and the man they believe in.
+		if = {
+			limit = { jewish_holiday_expectant_trigger = yes }
+			kehillah_antic_save_region_effect = { AS = hs_region }
+			scope:hs_region.var:kms_man ?= {
+				if = {
+					limit = { is_alive = yes NOT = { this = scope:hs_me } }
+					save_scope_as = hs_claimant
+				}
+			}
+			scope:hs_court = {
+				random_courtier = {
+					limit = {
+						jewish_holiday_householder_trigger = yes
+						NOT = { has_trait = cynical }
+						NOT = { scope:hs_claimant ?= this }
+					}
+					weight = {
+						base = 1
+						modifier = { add = 20 has_trait = zealous }
+						modifier = { add = 5 has_trait = gregarious }
+					}
+					save_scope_as = hs_hopeful
+				}
+			}
+		}
+		if = {
+			limit = {
+				has_global_variable = kehillah_sanhedrin_seat
+				jewish_holiday_uses_rabbinic_customs_trigger = yes
+			}
+			global_var:kehillah_sanhedrin_seat.holder ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_adult = yes
+						is_jewish_character_trigger = yes
+						NOT = { this = scope:hs_me }
+					}
+					save_scope_as = hs_head
+				}
+			}
+		}
+		random_list = {
+			80 = {
+				trigger = { exists = scope:hs_notable jewish_holiday_danger_trigger = yes jewish_holiday_fresh_trigger = { DAY = new_year SCENE = danger } }
+				jewish_holiday_play_effect = { DAY = new_year SCENE = danger EVENT = jewish_holiday_scene.0103 }
+			}
+			80 = {
+				trigger = { exists = scope:hs_notable jewish_holiday_first_year_trigger = yes jewish_holiday_fresh_trigger = { DAY = new_year SCENE = first_year } }
+				jewish_holiday_play_effect = { DAY = new_year SCENE = first_year EVENT = jewish_holiday_scene.0101 }
+			}
+			50 = {
+				trigger = { exists = scope:hs_child jewish_holiday_fresh_trigger = { DAY = new_year SCENE = birth } }
+				jewish_holiday_play_effect = { DAY = new_year SCENE = birth EVENT = jewish_holiday_scene.0102 }
+			}
+			50 = {
+				trigger = { exists = scope:hs_poor jewish_holiday_lean_trigger = yes jewish_holiday_fresh_trigger = { DAY = new_year SCENE = lean } }
+				jewish_holiday_play_effect = { DAY = new_year SCENE = lean EVENT = jewish_holiday_scene.0104 }
+			}
+			50 = {
+				trigger = { exists = scope:hs_hopeful jewish_holiday_fresh_trigger = { DAY = new_year SCENE = hope } }
+				modifier = { factor = 1.5 exists = scope:hs_claimant }
+				jewish_holiday_play_effect = { DAY = new_year SCENE = hope EVENT = jewish_holiday_scene.0105 }
+			}
+			25 = {
+				trigger = { exists = scope:hs_head is_ruler = yes jewish_holiday_fresh_trigger = { DAY = new_year SCENE = sanhedrin } }
+				jewish_holiday_play_effect = { DAY = new_year SCENE = sanhedrin EVENT = jewish_holiday_scene.0106 }
+			}
+			10 = { jewish_holiday_quiet_effect = { DAY = new_year } }
+		}
+	}
+}
+
+# The Day of Atonement.
+jewish_holiday_scene.0002 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0009_eligible_trigger = yes }
+	immediate = {
+		jewish_holiday_begin_effect = { DAY = atonement }
+		jewish_holiday_find_wronged_effect = yes
+		jewish_holiday_find_elder_effect = yes
+		jewish_holiday_find_scholars_effect = yes
+		jewish_holiday_find_dead_effect = yes
+		# After an attack, someone who lost a parent, a child or a spouse.
+		if = {
+			limit = { NOT = { exists = scope:hs_dead } jewish_holiday_attacked_trigger = yes }
+			scope:hs_court = {
+				random_courtier = {
+					limit = {
+						jewish_holiday_householder_trigger = yes
+						any_close_family_member = {
+							even_if_dead = yes
+							is_alive = no
+							time_since_death = { years < 11 }
+						}
+					}
+					save_scope_as = hs_mourner
+				}
+			}
+		}
+		if = {
+			limit = { kehillah_temple_stands_trigger = yes kehillah_tr_high_priest_sits_trigger = yes }
+			faith = {
+				if = {
+					limit = { exists = var:kehillah_kohen_gadol_title.holder }
+					var:kehillah_kohen_gadol_title.holder = { save_scope_as = hs_priest }
+				}
+				else = { global_var:kehillah_kohen_gadol_title.holder ?= { save_scope_as = hs_priest } }
+			}
+		}
+		random_list = {
+			90 = {
+				trigger = { exists = scope:hs_wronged jewish_holiday_fresh_trigger = { DAY = atonement SCENE = wronged } }
+				jewish_holiday_play_effect = { DAY = atonement SCENE = wronged EVENT = jewish_holiday_scene.0201 }
+			}
+			80 = {
+				trigger = {
+					OR = { exists = scope:hs_dead jewish_holiday_attacked_trigger = yes }
+					jewish_holiday_fresh_trigger = { DAY = atonement SCENE = names }
+				}
+				# The memory of an attack lasts ten years; it should not fill all ten.
+				modifier = { factor = 0.4 NOT = { exists = scope:hs_dead } }
+				jewish_holiday_play_effect = { DAY = atonement SCENE = names EVENT = jewish_holiday_scene.0203 }
+			}
+			40 = {
+				trigger = {
+					exists = scope:hs_priest
+					NOT = { scope:hs_priest = root }
+					jewish_holiday_fresh_trigger = { DAY = atonement SCENE = high_priest }
+				}
+				jewish_holiday_play_effect = { DAY = atonement SCENE = high_priest EVENT = jewish_holiday_scene.0204 }
+			}
+			25 = {
+				trigger = { exists = scope:hs_elder jewish_holiday_fresh_trigger = { DAY = atonement SCENE = elder } }
+				jewish_holiday_play_effect = { DAY = atonement SCENE = elder EVENT = jewish_holiday_scene.0202 }
+			}
+			15 = { jewish_holiday_quiet_effect = { DAY = atonement } }
+		}
+	}
+}
+
+# Booths.
+jewish_holiday_scene.0003 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0012_eligible_trigger = yes }
+	immediate = {
+		add_character_flag = { flag = jewish_holiday_recent_sukkot days = 8 }
+		jewish_holiday_begin_effect = { DAY = booths }
+		jewish_holiday_find_poor_effect = yes
+		jewish_holiday_find_rich_effect = yes
+		jewish_holiday_find_notable_effect = yes
+		jewish_holiday_find_guest_effect = yes
+		if = {
+			limit = { has_variable = jhs_child_married exists = var:jhs_child_married }
+			var:jhs_child_married = {
+				if = {
+					limit = {
+						is_alive = yes
+						is_imprisoned = no
+						primary_spouse ?= {
+							is_alive = yes
+							is_jewish_character_trigger = yes
+							NOT = { this = scope:hs_me }
+						}
+					}
+					save_scope_as = hs_wed
+					primary_spouse = { save_scope_as = hs_inlaw }
+				}
+			}
+		}
+		random_list = {
+			80 = {
+				trigger = { exists = scope:hs_notable jewish_holiday_exile_trigger = yes jewish_holiday_fresh_trigger = { DAY = booths SCENE = exile } }
+				jewish_holiday_play_effect = { DAY = booths SCENE = exile EVENT = jewish_holiday_scene.0302 }
+			}
+			60 = {
+				trigger = { exists = scope:hs_wed exists = scope:hs_inlaw jewish_holiday_fresh_trigger = { DAY = booths SCENE = couple } }
+				jewish_holiday_play_effect = { DAY = booths SCENE = couple EVENT = jewish_holiday_scene.0304 }
+			}
+			35 = {
+				trigger = { exists = scope:hs_guest jewish_holiday_fresh_trigger = { DAY = booths SCENE = guest } }
+				jewish_holiday_play_effect = { DAY = booths SCENE = guest EVENT = jewish_holiday_scene.0303 }
+			}
+			25 = {
+				trigger = { exists = scope:hs_poor exists = scope:hs_rich is_ruler = yes jewish_holiday_fresh_trigger = { DAY = booths SCENE = seat } }
+				jewish_holiday_play_effect = { DAY = booths SCENE = seat EVENT = jewish_holiday_scene.0301 }
+			}
+			15 = { jewish_holiday_quiet_effect = { DAY = booths } }
+		}
+	}
+}
+
+# Hanukkah.
+jewish_holiday_scene.0004 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0006_eligible_trigger = yes }
+	immediate = {
+		jewish_holiday_begin_effect = { DAY = hanukkah }
+		jewish_holiday_find_lord_effect = yes
+		jewish_holiday_find_vassal_effect = yes
+		jewish_holiday_find_companion_effect = yes
+		random_list = {
+			70 = {
+				trigger = {
+					exists = scope:hs_lord
+					exists = scope:hs_lordsman
+					jewish_holiday_on_the_road_trigger = no
+					OR = {
+						scope:hs_lord = { kehillah_outlook_band_value <= -1 }
+						jewish_holiday_danger_trigger = yes
+					}
+					jewish_holiday_fresh_trigger = { DAY = hanukkah SCENE = watched }
+				}
+				jewish_holiday_play_effect = { DAY = hanukkah SCENE = watched EVENT = jewish_holiday_scene.0401 }
+			}
+			40 = {
+				trigger = {
+					exists = scope:hs_lord
+					exists = scope:hs_lordsman
+					jewish_holiday_on_the_road_trigger = no
+					scope:hs_lord = { kehillah_outlook_band_value > -1 }
+					jewish_holiday_danger_trigger = no
+					jewish_holiday_fresh_trigger = { DAY = hanukkah SCENE = asked }
+				}
+				jewish_holiday_play_effect = { DAY = hanukkah SCENE = asked EVENT = jewish_holiday_scene.0402 }
+			}
+			50 = {
+				trigger = { exists = scope:hs_vassal jewish_holiday_on_the_road_trigger = no jewish_holiday_fresh_trigger = { DAY = hanukkah SCENE = gate } }
+				jewish_holiday_play_effect = { DAY = hanukkah SCENE = gate EVENT = jewish_holiday_scene.0403 }
+			}
+			50 = {
+				trigger = { exists = scope:hs_companion exists = scope:hs_place jewish_holiday_fresh_trigger = { DAY = hanukkah SCENE = road } }
+				jewish_holiday_play_effect = { DAY = hanukkah SCENE = road EVENT = jewish_holiday_scene.0404 }
+			}
+			15 = { jewish_holiday_quiet_effect = { DAY = hanukkah } }
+		}
+	}
+}
+
+# Purim.
+jewish_holiday_scene.0005 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0007_eligible_trigger = yes }
+	immediate = {
+		jewish_holiday_begin_effect = { DAY = purim }
+		jewish_holiday_find_lord_effect = yes
+		jewish_holiday_find_enemy_effect = yes
+		jewish_holiday_find_poor_effect = yes
+		jewish_holiday_find_rich_effect = yes
+		jewish_holiday_find_rival_and_friend_effect = yes
+		jewish_holiday_purim_play_people_effect = yes
+		random_list = {
+			80 = {
+				trigger = { exists = scope:hs_enemy jewish_holiday_danger_trigger = yes jewish_holiday_fresh_trigger = { DAY = purim SCENE = haman } }
+				jewish_holiday_play_effect = { DAY = purim SCENE = haman EVENT = jewish_holiday_scene.0503 }
+			}
+			60 = {
+				trigger = { exists = scope:hs_poor jewish_holiday_lean_trigger = yes jewish_holiday_fresh_trigger = { DAY = purim SCENE = lean } }
+				jewish_holiday_play_effect = { DAY = purim SCENE = lean EVENT = jewish_holiday_scene.0504 }
+			}
+			40 = {
+				trigger = {
+					OR = { exists = scope:hs_rival exists = scope:hs_friend }
+					jewish_holiday_fresh_trigger = { DAY = purim SCENE = basket }
+				}
+				modifier = { factor = 1.5 exists = scope:hs_rival }
+				jewish_holiday_play_effect = { DAY = purim SCENE = basket EVENT = jewish_holiday_scene.0501 }
+			}
+			35 = {
+				trigger = {
+					exists = scope:hs_jester
+					jewish_holiday_on_the_road_trigger = no
+					jewish_holiday_fresh_trigger = { DAY = purim SCENE = play }
+					NOT = { has_variable = jhs_play_rest }
+				}
+				jewish_holiday_play_effect = { DAY = purim SCENE = play EVENT = jewish_holiday_scene.0502 }
+			}
+			15 = { jewish_holiday_quiet_effect = { DAY = purim } }
+		}
+	}
+}
+
+# Passover.
+jewish_holiday_scene.0006 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0003_eligible_trigger = yes }
+	immediate = {
+		add_character_flag = { flag = jewish_holiday_recent_pesach days = 8 }
+		jewish_holiday_begin_effect = { DAY = passover }
+		jewish_holiday_find_dead_effect = yes
+		jewish_holiday_find_child_effect = { FROM = 5 TO = 12 }
+		jewish_holiday_find_lord_effect = yes
+		jewish_holiday_find_enemy_effect = yes
+		jewish_holiday_find_notable_effect = yes
+		jewish_holiday_find_poor_effect = yes
+		jewish_holiday_find_rich_effect = yes
+		jewish_holiday_find_companion_effect = yes
+		jewish_holiday_find_guest_effect = yes
+		if = {
+			limit = { NOT = { exists = scope:hs_guest } exists = scope:hs_poor }
+			scope:hs_poor = { save_scope_as = hs_guest }
+			save_scope_value_as = { name = hs_guest_is_poor value = yes }
+		}
+		if = {
+			limit = { has_variable = jhs_married exists = var:jhs_married }
+			var:jhs_married = {
+				if = {
+					limit = {
+						is_alive = yes
+						is_imprisoned = no
+						is_spouse_of = scope:hs_me
+						is_jewish_character_trigger = yes
+					}
+					save_scope_as = hs_spouse
+				}
+			}
+		}
+		random_prisoner = {
+			limit = { is_adult = yes }
+			save_scope_as = hs_prisoner
+		}
+		# What the house has been through: the child's question.
+		if = { limit = { jewish_holiday_danger_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_danger } }
+		else_if = { limit = { jewish_holiday_exile_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_exile } }
+		else_if = { limit = { jewish_holiday_attacked_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_attacked } }
+		else_if = { limit = { jewish_holiday_lean_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_lean } }
+		else_if = { limit = { jewish_holiday_expectant_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_hope } }
+		else_if = { limit = { jewish_holiday_in_the_land_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_land } }
+		else_if = { limit = { kehillah_is_jewish_landed_ruler_trigger = yes } save_scope_value_as = { name = hs_year value = flag:jhy_ruler } }
+		else = { save_scope_value_as = { name = hs_year value = flag:jhy_plain } }
+		random_list = {
+			90 = {
+				trigger = { exists = scope:hs_dead exists = scope:hs_mourner jewish_holiday_fresh_trigger = { DAY = passover SCENE = empty_place } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = empty_place EVENT = jewish_holiday_scene.0601 }
+			}
+			80 = {
+				trigger = { exists = scope:hs_notable jewish_holiday_danger_trigger = yes jewish_holiday_fresh_trigger = { DAY = passover SCENE = danger } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = danger EVENT = jewish_holiday_scene.0606 }
+			}
+			70 = {
+				trigger = { exists = scope:hs_spouse jewish_holiday_on_the_road_trigger = no jewish_holiday_fresh_trigger = { DAY = passover SCENE = spouse } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = spouse EVENT = jewish_holiday_scene.0603 }
+			}
+			60 = {
+				trigger = { exists = scope:hs_poor jewish_holiday_lean_trigger = yes jewish_holiday_fresh_trigger = { DAY = passover SCENE = lean } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = lean EVENT = jewish_holiday_scene.0605 }
+			}
+			50 = {
+				trigger = { exists = scope:hs_companion exists = scope:hs_place jewish_holiday_fresh_trigger = { DAY = passover SCENE = road } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = road EVENT = jewish_holiday_scene.0607 }
+			}
+			40 = {
+				trigger = {
+					exists = scope:hs_child
+					# A child who has been answered once has the answer.
+					scope:hs_child = {
+						NOR = {
+							has_character_modifier = jewish_holiday_child_steadfast_modifier
+							has_character_modifier = jewish_holiday_child_watchful_modifier
+							has_character_modifier = jewish_holiday_child_open_handed_modifier
+							has_character_modifier = jewish_holiday_child_questioner_modifier
+						}
+					}
+					jewish_holiday_fresh_trigger = { DAY = passover SCENE = child }
+				}
+				modifier = { factor = 1.5 NOT = { scope:hs_year = flag:jhy_plain } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = child EVENT = jewish_holiday_scene.0602 }
+			}
+			30 = {
+				trigger = { exists = scope:hs_prisoner jewish_holiday_on_the_road_trigger = no jewish_holiday_fresh_trigger = { DAY = passover SCENE = prisoner } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = prisoner EVENT = jewish_holiday_scene.0608 }
+			}
+			30 = {
+				trigger = { exists = scope:hs_guest jewish_holiday_on_the_road_trigger = no jewish_holiday_fresh_trigger = { DAY = passover SCENE = guest } }
+				jewish_holiday_play_effect = { DAY = passover SCENE = guest EVENT = jewish_holiday_scene.0604 }
+			}
+			15 = { jewish_holiday_quiet_effect = { DAY = passover } }
+		}
+	}
+}
+
+# Weeks.
+jewish_holiday_scene.0007 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_ai = no jewish_holiday_scene_0013_eligible_trigger = yes }
+	immediate = {
+		add_character_flag = { flag = jewish_holiday_recent_shavuot days = 2 }
+		jewish_holiday_begin_effect = { DAY = weeks }
+		jewish_holiday_find_child_effect = { FROM = 5 TO = 7 }
+		jewish_holiday_find_scholars_effect = yes
+		if = {
+			limit = { exists = scope:hs_scholar }
+			scope:hs_scholar = { save_scope_as = hs_teacher }
+		}
+		random_list = {
+			60 = {
+				trigger = {
+					exists = scope:hs_child
+					exists = scope:hs_teacher
+					# The custom is an Ashkenazi one, and it was for boys.
+					jewish_holiday_lights_indoors_trigger = yes
+					scope:hs_child = {
+						is_female = no
+						NOR = {
+							has_character_modifier = jewish_holiday_child_steadfast_modifier
+							has_character_modifier = jewish_holiday_child_open_handed_modifier
+							has_character_modifier = jewish_holiday_child_questioner_modifier
+						}
+					}
+					jewish_holiday_fresh_trigger = { DAY = weeks SCENE = letters }
+				}
+				jewish_holiday_play_effect = { DAY = weeks SCENE = letters EVENT = jewish_holiday_scene.0701 }
+			}
+			40 = {
+				trigger = { exists = scope:hs_scholar exists = scope:hs_young jewish_holiday_fresh_trigger = { DAY = weeks SCENE = expound } }
+				jewish_holiday_play_effect = { DAY = weeks SCENE = expound EVENT = jewish_holiday_scene.0702 }
+			}
+			15 = { jewish_holiday_quiet_effect = { DAY = weeks } }
+		}
+	}
+}
+
+# The evening after the basket: now and then there is a play as well, and the rival who kept
+# the basket is there to see it.
+jewish_holiday_scene.0505 = {
+	type = character_event
+	hidden = yes
+	trigger = {
+		exists = scope:hs_jester
+		jewish_holiday_on_the_road_trigger = no
+		scope:hs_jester = { is_alive = yes is_imprisoned = no }
+		NOT = { has_variable = jhs_play_rest }
+	}
+	immediate = {
+		random = {
+			chance = 50
+			trigger_event = jewish_holiday_scene.0502
+		}
+	}
+}
+
+# NEW YEAR: the first as leader or ruler. What does he promise?
+jewish_holiday_scene.0101 = {
+	type = character_event
+	title = jewish_holiday_scene.0101.t
+	desc = {
+		desc = jewish_holiday_scene.0101.desc_1
+		desc = jewish_holiday_scene.0101.desc_2
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = personality_rational }
+	right_portrait = { trigger = { exists = scope:hs_notable } character = scope:hs_notable animation = interested }
+
+	option = {
+		name = jewish_holiday_scene.0101.a
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = respect_opinion BY = 10 }
+		stress_impact = {
+			greedy = minor_stress_impact_gain
+			generous = minor_stress_impact_loss
+			compassionate = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0101.b
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = tiny_gold_value
+		jewish_holiday_standing_effect = { PILLAR = greatness AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		add_learning_lifestyle_xp = minor_lifestyle_xp
+	}
+
+	option = {
+		name = jewish_holiday_scene.0101.c
+		trigger = {
+			exists = scope:hs_lord
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = pleased_opinion BY = 10 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = disappointed_opinion BY = -5 }
+		add_prestige = minor_prestige_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0101.d
+		add_stress = medium_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = disappointed_opinion BY = -10 }
+		stress_impact = {
+			honest = minor_stress_impact_loss
+			ambitious = minor_stress_impact_gain
+		}
+	}
+}
+
+# NEW YEAR: a child born in the house within the year.
+jewish_holiday_scene.0102 = {
+	type = character_event
+	title = jewish_holiday_scene.0102.t
+	desc = {
+		desc = jewish_holiday_scene.0102.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_scholar }
+				desc = jewish_holiday_scene.0102.desc_2
+			}
+			desc = jewish_holiday_scene.0102.desc_3
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = happiness }
+	right_portrait = { trigger = { exists = scope:hs_scholar } character = scope:hs_scholar animation = admiration }
+	lower_right_portrait = { trigger = { exists = scope:hs_child } character = scope:hs_child animation = idle }
+
+	option = {
+		name = jewish_holiday_scene.0102.a
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		add_piety = medium_piety_gain
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		stress_impact = {
+			greedy = minor_stress_impact_gain
+			generous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0102.b
+		trigger = {
+			exists = scope:hs_scholar
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { exists = scope:hs_scholar }
+		scope:hs_child = { add_character_modifier = { modifier = jewish_holiday_child_questioner_modifier years = 16 } }
+		remove_short_term_gold = tiny_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_scholar MODIFIER = respect_opinion BY = 10 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0102.c
+		add_stress = medium_stress_loss
+		add_piety = minor_piety_loss
+		stress_impact = {
+			paranoid = minor_stress_impact_loss
+			zealous = minor_stress_impact_gain
+		}
+	}
+}
+
+# NEW YEAR: with a crisis under way.
+jewish_holiday_scene.0103 = {
+	type = character_event
+	title = jewish_holiday_scene.0103.t
+	desc = {
+		desc = jewish_holiday_scene.0103.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_enemy }
+				desc = jewish_holiday_scene.0103.desc_2
+			}
+			desc = jewish_holiday_nothing
+		}
+		desc = jewish_holiday_scene.0103.desc_3
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = worry }
+	right_portrait = { trigger = { exists = scope:hs_notable } character = scope:hs_notable animation = fear }
+	lower_right_portrait = { trigger = { exists = scope:hs_enemy } character = scope:hs_enemy animation = personality_dishonorable }
+
+	option = {
+		name = jewish_holiday_scene.0103.a
+		random_list = {
+			60 = {
+				desc = jewish_holiday_scene.0103.a.win
+				modifier = { add = 15 martial >= 12 }
+				modifier = { add = 15 has_trait = brave }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = jewish_holiday_scene.0103.a.win
+					left_icon = root
+					right_icon = scope:hs_notable
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+					add_piety = medium_piety_gain
+				}
+			}
+			40 = {
+				desc = jewish_holiday_scene.0103.a.lose
+				modifier = { add = 20 scope:hs_lord ?= { kehillah_outlook_band_value <= -1 } }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = jewish_holiday_scene.0103.a.lose
+					left_icon = root
+					right_icon = scope:hs_notable
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate_loss PRESTIGE = medium_prestige_loss }
+					add_stress = medium_stress_gain
+					add_piety = minor_piety_gain
+				}
+			}
+		}
+		stress_impact = {
+			craven = minor_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0103.b
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		add_piety = minor_piety_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0103.c
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+		add_stress = minor_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = respect_opinion BY = 10 }
+	}
+}
+
+# NEW YEAR: a lean year, and one of those who went short.
+jewish_holiday_scene.0104 = {
+	type = character_event
+	title = jewish_holiday_scene.0104.t
+	desc = {
+		desc = jewish_holiday_scene.0104.desc_1
+		desc = jewish_holiday_scene.0104.desc_2
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = shame }
+	right_portrait = { trigger = { exists = scope:hs_poor } character = scope:hs_poor animation = sadness }
+
+	option = {
+		name = jewish_holiday_scene.0104.a
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		scope:hs_poor = { add_gold = minor_gold_value }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 25 }
+		add_piety = medium_piety_gain
+		stress_impact = {
+			greedy = minor_stress_impact_gain
+			generous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0104.b
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = minor_prestige_gain }
+		add_prestige = medium_prestige_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = respect_opinion BY = 10 }
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+			humble = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0104.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = disappointed_opinion BY = -10 }
+		add_piety = minor_piety_loss
+		stress_impact = {
+			compassionate = minor_stress_impact_gain
+			callous = minor_stress_impact_loss
+		}
+	}
+}
+
+# NEW YEAR: Anticipation is high, or a movement is in the region.
+jewish_holiday_scene.0105 = {
+	type = character_event
+	title = jewish_holiday_scene.0105.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0105.desc_1
+			}
+			desc = jewish_holiday_scene.0105.desc_2
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_claimant }
+				desc = jewish_holiday_scene.0105.desc_3
+			}
+			desc = jewish_holiday_scene.0105.desc_4
+		}
+		desc = jewish_holiday_scene.0105.desc_5
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_hopeful } character = scope:hs_hopeful animation = personality_zealous }
+	lower_right_portrait = { trigger = { exists = scope:hs_claimant } character = scope:hs_claimant animation = personality_bold }
+
+	option = {
+		name = jewish_holiday_scene.0105.a
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		add_piety = major_piety_gain
+		remove_short_term_gold = tiny_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_hopeful MODIFIER = pleased_opinion BY = 20 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+		stress_impact = {
+			zealous = minor_stress_impact_loss
+			cynical = medium_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0105.b
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_hopeful MODIFIER = disappointed_opinion BY = -20 }
+		add_piety = minor_piety_loss
+		stress_impact = {
+			cynical = minor_stress_impact_loss
+			zealous = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0105.c
+		jewish_holiday_test_effect = {
+			SKILL = learning
+			AGAINST = jewish_holiday_test_value
+			KEY = jewish_holiday_scene.0105.c
+			WHO = scope:hs_hopeful
+			WIN = jewish_holiday_hope_win_effect
+			LOSE = jewish_holiday_hope_lose_effect
+		}
+	}
+}
+
+# NEW YEAR: there is a Sanhedrin, and its head has written.
+jewish_holiday_scene.0106 = {
+	type = character_event
+	title = jewish_holiday_scene.0106.t
+	desc = {
+		desc = jewish_holiday_scene.0106.desc_1
+		desc = jewish_holiday_scene.0106.desc_2
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = reading }
+	right_portrait = { trigger = { exists = scope:hs_head } character = scope:hs_head animation = personality_honorable }
+
+	option = {
+		name = jewish_holiday_scene.0106.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_head MODIFIER = respect_opinion BY = 15 }
+		jewish_holiday_standing_effect = { PILLAR = greatness AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		stress_impact = {
+			arrogant = minor_stress_impact_gain
+			humble = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0106.b
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_head MODIFIER = grateful_opinion BY = 30 }
+		jewish_holiday_standing_effect = { PILLAR = greatness AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0106.c
+		add_prestige = medium_prestige_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_head MODIFIER = disrespect_opinion BY = -15 }
+		stress_impact = {
+			arrogant = minor_stress_impact_loss
+			humble = minor_stress_impact_gain
+		}
+	}
+}
+
+# BEFORE THE FAST: someone he has really wronged (jewish_holiday_find_wronged_effect).
+jewish_holiday_scene.0201 = {
+	type = character_event
+	title = jewish_holiday_scene.0201.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_prison }
+				desc = jewish_holiday_scene.0201.desc_1
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_title }
+				desc = jewish_holiday_scene.0201.desc_2
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_ruling }
+				desc = jewish_holiday_scene.0201.desc_3
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_refused }
+				desc = jewish_holiday_scene.0201.desc_4
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_post }
+				desc = jewish_holiday_scene.0201.desc_5
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_wages }
+				desc = jewish_holiday_scene.0201.desc_6
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_debt }
+				desc = jewish_holiday_scene.0201.desc_7
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_sent }
+				desc = jewish_holiday_scene.0201.desc_8
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_hook }
+				desc = jewish_holiday_scene.0201.desc_9
+			}
+			triggered_desc = {
+				trigger = { scope:hs_why = flag:jhw_rival }
+				desc = jewish_holiday_scene.0201.desc_10
+			}
+			desc = jewish_holiday_scene.0201.desc_11
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0201.desc_12
+			}
+			desc = jewish_holiday_scene.0201.desc_13
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_wronged = { is_jewish_character_trigger = no } }
+				desc = jewish_holiday_scene.0201.desc_14
+			}
+			desc = jewish_holiday_nothing
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_wronged.location ?= root.location }
+				desc = jewish_holiday_scene.0201.desc_15
+			}
+			desc = jewish_holiday_scene.0201.desc_16
+		}
+	}
+	theme = faith
+	override_background = { trigger = { scope:hs_wronged.location ?= root.location } reference = alley_day }
+	override_background = { reference = study }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_wronged } character = scope:hs_wronged animation = disapproval }
+	lower_right_portrait = { trigger = { exists = scope:hs_go_between } character = scope:hs_go_between animation = personality_compassionate }
+
+	option = {
+		name = { trigger = { scope:hs_wronged.location ?= root.location } text = jewish_holiday_scene.0201.a }
+		name = { trigger = { NOT = { scope:hs_wronged.location ?= root.location } } text = jewish_holiday_scene.0201.a_1 }
+		jewish_holiday_ask_pardon_effect = {
+			BASE = 30
+			SPEAKER = root
+			WIN = jewish_holiday_forgiven_effect
+			LOSE = jewish_holiday_not_forgiven_effect
+		}
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+			stubborn = minor_stress_impact_gain
+			humble = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0201.b
+		trigger = {
+			gold >= medium_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = medium_gold_value
+		scope:hs_wronged = { add_gold = medium_gold_value }
+		jewish_holiday_ask_pardon_effect = {
+			BASE = 75
+			SPEAKER = root
+			WIN = jewish_holiday_forgiven_effect
+			LOSE = jewish_holiday_not_forgiven_effect
+		}
+		stress_impact = {
+			arrogant = minor_stress_impact_gain
+			greedy = medium_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0201.c
+		trigger = {
+			exists = scope:hs_go_between
+		}
+		jewish_holiday_ask_pardon_effect = {
+			BASE = 45
+			SPEAKER = scope:hs_go_between
+			WIN = jewish_holiday_forgiven_from_afar_effect
+			LOSE = jewish_holiday_not_forgiven_from_afar_effect
+		}
+		stress_impact = {
+			shy = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0201.d
+		add_piety = medium_piety_loss
+		stress_impact = {
+			base = minor_stress_impact_gain
+			callous = minor_stress_impact_loss
+			arrogant = minor_stress_impact_loss
+			zealous = minor_stress_impact_gain
+		}
+	}
+}
+
+# THE FAST: the oldest of them, who should not be fasting.
+jewish_holiday_scene.0202 = {
+	type = character_event
+	title = jewish_holiday_scene.0202.t
+	desc = {
+		desc = jewish_holiday_scene.0202.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_elder = { is_close_family_of = root } }
+				desc = jewish_holiday_scene.0202.desc_2
+			}
+			desc = jewish_holiday_scene.0202.desc_3
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0202.desc_4
+			}
+			desc = jewish_holiday_scene.0202.desc_5
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = worry }
+	right_portrait = { trigger = { exists = scope:hs_elder } character = scope:hs_elder animation = personality_zealous }
+	lower_right_portrait = { trigger = { exists = scope:hs_scholar } character = scope:hs_scholar animation = reading }
+
+	option = {
+		name = jewish_holiday_scene.0202.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_elder MODIFIER = annoyed_opinion BY = -10 }
+		scope:hs_elder = { add_character_modifier = { modifier = jewish_holiday_cared_for_modifier years = 3 } }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		stress_impact = {
+			zealous = minor_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0202.b
+		trigger = {
+			exists = scope:hs_scholar
+			NOT = { scope:hs_scholar = scope:hs_elder }
+			jewish_holiday_uses_rabbinic_customs_trigger = yes
+		}
+		add_piety = minor_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_scholar MODIFIER = respect_opinion BY = 10 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_elder MODIFIER = respect_opinion BY = 5 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0202.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_elder MODIFIER = grateful_opinion BY = 20 }
+		add_piety = medium_piety_gain
+		add_stress = medium_stress_gain
+		stress_impact = {
+			zealous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0202.d
+		add_stress = minor_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_elder MODIFIER = respect_opinion BY = 5 }
+		stress_impact = {
+			compassionate = medium_stress_impact_gain
+		}
+	}
+}
+
+# THE FAST: the dead of the house, or of the attack, are remembered.
+jewish_holiday_scene.0203 = {
+	type = character_event
+	title = jewish_holiday_scene.0203.t
+	desc = {
+		desc = jewish_holiday_scene.0203.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_dead }
+				desc = jewish_holiday_scene.0203.desc_2
+			}
+			desc = jewish_holiday_scene.0203.desc_3
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_dead exists = scope:hs_mourner }
+				desc = jewish_holiday_scene.0203.desc_4
+			}
+			triggered_desc = {
+				trigger = { exists = scope:hs_mourner }
+				desc = jewish_holiday_scene.0203.desc_5
+			}
+			desc = jewish_holiday_scene.0203.desc_6
+		}
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = grief }
+	right_portrait = { trigger = { exists = scope:hs_mourner } character = scope:hs_mourner animation = sadness }
+
+	option = {
+		name = jewish_holiday_scene.0203.a
+		trigger = {
+			gold >= medium_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = medium_gold_value
+		add_piety = major_piety_gain
+		add_character_modifier = { modifier = jewish_holiday_mourned_modifier years = 2 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0203.b
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		add_piety = medium_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_mourner MODIFIER = grateful_opinion BY = 15 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0203.c
+		add_piety = minor_piety_gain
+		add_stress = medium_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_mourner MODIFIER = disappointed_opinion BY = -10 }
+	}
+}
+
+# THE FAST: a High Priest sits, and the Temple stands.
+jewish_holiday_scene.0204 = {
+	type = character_event
+	title = jewish_holiday_scene.0204.t
+	desc = {
+		desc = jewish_holiday_scene.0204.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_in_the_land_trigger = yes }
+				desc = jewish_holiday_scene.0204.desc_2
+			}
+			desc = jewish_holiday_scene.0204.desc_3
+		}
+		desc = jewish_holiday_scene.0204.desc_4
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = prayer }
+	right_portrait = { trigger = { exists = scope:hs_priest } character = scope:hs_priest animation = prayer }
+
+	option = {
+		name = jewish_holiday_scene.0204.a
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		add_piety = minor_piety_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0204.b
+		add_piety = medium_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_priest MODIFIER = pleased_opinion BY = 15 }
+		stress_impact = {
+			zealous = minor_stress_impact_loss
+			cynical = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0204.c
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		add_piety = medium_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_priest MODIFIER = grateful_opinion BY = 30 }
+		jewish_holiday_standing_effect = { PILLAR = greatness AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+	}
+}
+
+# BOOTHS: one good place, a poor householder and a rich one.
+jewish_holiday_scene.0301 = {
+	type = character_event
+	title = jewish_holiday_scene.0301.t
+	desc = {
+		desc = jewish_holiday_scene.0301.desc_1
+		desc = jewish_holiday_scene.0301.desc_2
+	}
+	theme = family
+	override_background = { reference = courtyard }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_rich } character = scope:hs_rich animation = personality_greedy }
+	lower_right_portrait = { trigger = { exists = scope:hs_poor } character = scope:hs_poor animation = shame }
+
+	option = {
+		name = jewish_holiday_scene.0301.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 25 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_rich MODIFIER = insult_opinion BY = -15 }
+		add_piety = medium_piety_gain
+		stress_impact = {
+			compassionate = minor_stress_impact_loss
+			arrogant = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0301.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_rich MODIFIER = pleased_opinion BY = 20 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = hurt_opinion BY = -15 }
+		add_gold = tiny_gold_value
+		stress_impact = {
+			compassionate = minor_stress_impact_gain
+			greedy = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0301.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = respect_opinion BY = 10 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_rich MODIFIER = respect_opinion BY = 10 }
+		add_prestige = medium_prestige_loss
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+			humble = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0301.d
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 15 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_rich MODIFIER = pleased_opinion BY = 10 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+	}
+}
+
+# BOOTHS: after an expulsion.
+jewish_holiday_scene.0302 = {
+	type = character_event
+	title = jewish_holiday_scene.0302.t
+	desc = {
+		desc = jewish_holiday_scene.0302.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = kehillah_exiles_from }
+				desc = jewish_holiday_scene.0302.desc_2
+			}
+			desc = jewish_holiday_scene.0302.desc_3
+		}
+		desc = jewish_holiday_scene.0302.desc_4
+	}
+	theme = family
+	override_background = { trigger = { jewish_holiday_on_the_road_trigger = yes } reference = army_camp }
+	override_background = { reference = courtyard }
+	left_portrait = { character = root animation = sadness }
+	right_portrait = { trigger = { exists = scope:hs_notable } character = scope:hs_notable animation = grief }
+
+	option = {
+		name = jewish_holiday_scene.0302.a
+		add_piety = medium_piety_gain
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = annoyed_opinion BY = -5 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0302.b
+		jewish_holiday_test_effect = {
+			SKILL = diplomacy
+			AGAINST = jewish_holiday_test_value
+			KEY = jewish_holiday_scene.0302.b
+			WHO = scope:hs_notable
+			WIN = jewish_holiday_old_town_win_effect
+			LOSE = jewish_holiday_old_town_lose_effect
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0302.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = grateful_opinion BY = 20 }
+		add_stress = medium_stress_loss
+		add_piety = minor_piety_loss
+	}
+}
+
+# BOOTHS: a guest who has really come from elsewhere.
+jewish_holiday_scene.0303 = {
+	type = character_event
+	title = jewish_holiday_scene.0303.t
+	desc = jewish_holiday_scene.0303.desc_1
+	theme = family
+	override_background = { reference = courtyard }
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { trigger = { exists = scope:hs_guest } character = scope:hs_guest animation = personality_content }
+
+	option = {
+		name = jewish_holiday_scene.0303.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = grateful_opinion BY = 20 }
+		add_diplomacy_lifestyle_xp = minor_lifestyle_xp
+		stress_impact = {
+			gregarious = minor_stress_impact_loss
+			shy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0303.b
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = tiny_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = grateful_opinion BY = 35 }
+		add_character_modifier = { modifier = jewish_holiday_open_table_modifier years = 2 }
+		stress_impact = {
+			greedy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0303.c
+		trigger = {
+			scope:hs_guest = {
+				is_pool_guest = yes
+				is_ruler = no
+			}
+			is_ruler = yes
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = grateful_opinion BY = 15 }
+		add_courtier = scope:hs_guest
+	}
+
+	option = {
+		name = jewish_holiday_scene.0303.d
+		add_stress = medium_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = disappointed_opinion BY = -5 }
+		stress_impact = {
+			gregarious = minor_stress_impact_gain
+		}
+	}
+}
+
+# BOOTHS: a child of the house has married within the year.
+jewish_holiday_scene.0304 = {
+	type = character_event
+	title = jewish_holiday_scene.0304.t
+	desc = {
+		desc = jewish_holiday_scene.0304.desc_1
+		desc = jewish_holiday_scene.0304.desc_2
+	}
+	theme = family
+	override_background = { reference = courtyard }
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { trigger = { exists = scope:hs_wed } character = scope:hs_wed animation = happiness }
+	lower_right_portrait = { trigger = { exists = scope:hs_inlaw } character = scope:hs_inlaw animation = personality_content }
+
+	option = {
+		name = jewish_holiday_scene.0304.a
+		trigger = {
+			gold >= medium_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = medium_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_wed MODIFIER = grateful_opinion BY = 30 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_inlaw MODIFIER = grateful_opinion BY = 30 }
+		add_prestige = medium_prestige_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0304.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_inlaw MODIFIER = pleased_opinion BY = 25 }
+		add_stress = minor_stress_loss
+	}
+
+	option = {
+		name = jewish_holiday_scene.0304.c
+		add_stress = minor_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_wed MODIFIER = disappointed_opinion BY = -15 }
+		scope:hs_wed = { add_stewardship_lifestyle_xp = medium_lifestyle_xp }
+	}
+}
+
+# HANUKKAH: the lord is cold to Jews, or there is a crisis; his man is watching.
+jewish_holiday_scene.0401 = {
+	type = character_event
+	title = jewish_holiday_scene.0401.t
+	desc = {
+		desc = jewish_holiday_scene.0401.desc_1
+		desc = jewish_holiday_scene.0401.desc_2
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_lord = { kehillah_outlook_band_value <= -1 } }
+				desc = jewish_holiday_scene.0401.desc_3
+			}
+			desc = jewish_holiday_scene.0401.desc_4
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_lights_indoors_trigger = yes }
+				desc = jewish_holiday_scene.0401.desc_5
+			}
+			desc = jewish_holiday_scene.0401.desc_6
+		}
+	}
+	theme = family
+	override_background = { reference = alley_night }
+	left_portrait = { character = root animation = worry }
+	right_portrait = { trigger = { exists = scope:hs_lordsman } character = scope:hs_lordsman animation = disapproval }
+
+	option = {
+		name = jewish_holiday_scene.0401.a
+		random_list = {
+			55 = {
+				desc = jewish_holiday_scene.0401.a.win
+				compare_modifier = { value = martial multiplier = 1 }
+				modifier = { add = 20 scope:hs_lordsman = { has_trait = craven } }
+				modifier = { add = 20 scope:hs_lordsman = { opinion = { target = root value >= 20 } } }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = jewish_holiday_scene.0401.a.win
+					left_icon = root
+					right_icon = scope:hs_lordsman
+					add_character_modifier = { modifier = jewish_holiday_lamp_seen_modifier years = 1 }
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+				}
+			}
+			35 = {
+				desc = jewish_holiday_scene.0401.a.lose
+				modifier = { add = 20 jewish_holiday_danger_trigger = yes }
+				modifier = { add = 15 scope:hs_lordsman = { has_trait = zealous } }
+				modifier = { add = 20 scope:hs_lordsman = { has_relation_rival = root } }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = jewish_holiday_scene.0401.a.lose
+					left_icon = root
+					right_icon = scope:hs_lordsman
+					remove_short_term_gold = tiny_gold_value
+					add_stress = medium_stress_gain
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+					add_piety = medium_piety_gain
+				}
+			}
+		}
+		stress_impact = {
+			craven = medium_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0401.b
+		add_piety = minor_piety_gain
+		add_stress = minor_stress_loss
+		stress_impact = {
+			brave = minor_stress_impact_gain
+			craven = minor_stress_impact_loss
+			zealous = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0401.c
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lordsman MODIFIER = annoyed_opinion BY = -15 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0401.d
+		jewish_holiday_test_effect = {
+			SKILL = diplomacy
+			AGAINST = scope:hs_lordsman.diplomacy
+			KEY = jewish_holiday_scene.0401.d
+			WHO = scope:hs_lordsman
+			WIN = jewish_holiday_lamp_talk_win_effect
+			LOSE = jewish_holiday_lamp_talk_lose_effect
+		}
+		stress_impact = {
+			shy = minor_stress_impact_gain
+			gregarious = minor_stress_impact_loss
+		}
+	}
+}
+
+# HANUKKAH: the lord is not hostile, and one of his people asks about the lamp.
+jewish_holiday_scene.0402 = {
+	type = character_event
+	title = jewish_holiday_scene.0402.t
+	desc = {
+		desc = jewish_holiday_scene.0402.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_lord = { kehillah_outlook_band_value >= 1 } }
+				desc = jewish_holiday_scene.0402.desc_2
+			}
+			desc = jewish_holiday_scene.0402.desc_3
+		}
+		desc = jewish_holiday_scene.0402.desc_4
+	}
+	theme = family
+	override_background = { reference = alley_night }
+	left_portrait = { character = root animation = personality_rational }
+	right_portrait = { trigger = { exists = scope:hs_lordsman } character = scope:hs_lordsman animation = interested }
+
+	option = {
+		name = jewish_holiday_scene.0402.a
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		add_piety = medium_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = annoyed_opinion BY = -5 }
+		stress_impact = {
+			honest = minor_stress_impact_loss
+			deceitful = minor_stress_impact_gain
+			craven = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0402.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lordsman MODIFIER = friendliness_opinion BY = 20 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = pleased_opinion BY = 5 }
+		add_piety = minor_piety_loss
+		stress_impact = {
+			gregarious = minor_stress_impact_loss
+			shy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0402.c
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = pleased_opinion BY = 20 }
+		add_prestige = minor_prestige_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0402.d
+		add_stress = minor_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lordsman MODIFIER = dismissive_opinion BY = -5 }
+		stress_impact = {
+			shy = minor_stress_impact_loss
+			gregarious = minor_stress_impact_gain
+		}
+	}
+}
+
+# HANUKKAH: a Jewish ruler, with a Gentile who serves him.
+jewish_holiday_scene.0403 = {
+	type = character_event
+	title = jewish_holiday_scene.0403.t
+	desc = {
+		desc = jewish_holiday_scene.0403.desc_1
+		desc = jewish_holiday_scene.0403.desc_2
+	}
+	theme = realm
+	override_background = { reference = courtyard }
+	left_portrait = { character = root animation = personality_bold }
+	right_portrait = { trigger = { exists = scope:hs_vassal } character = scope:hs_vassal animation = personality_rational }
+
+	option = {
+		name = jewish_holiday_scene.0403.a
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		add_prestige = major_prestige_gain
+		add_character_modifier = { modifier = jewish_holiday_lamp_seen_modifier years = 2 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_vassal MODIFIER = insult_opinion BY = -20 }
+		stress_impact = {
+			arrogant = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0403.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_vassal MODIFIER = respect_opinion BY = 15 }
+		add_piety = minor_piety_gain
+		stress_impact = {
+			arrogant = minor_stress_impact_gain
+			humble = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0403.c
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = tiny_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_vassal MODIFIER = pleased_opinion BY = 25 }
+		add_piety = minor_piety_loss
+		stress_impact = {
+			gregarious = minor_stress_impact_loss
+			zealous = minor_stress_impact_gain
+		}
+	}
+}
+
+# HANUKKAH: on the road.
+jewish_holiday_scene.0404 = {
+	type = character_event
+	title = jewish_holiday_scene.0404.t
+	desc = {
+		desc = jewish_holiday_scene.0404.desc_1
+		desc = jewish_holiday_scene.0404.desc_2
+	}
+	theme = family
+	override_background = { reference = army_camp }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_companion } character = scope:hs_companion animation = personality_content }
+
+	option = {
+		name = jewish_holiday_scene.0404.a
+		random_list = {
+			65 = {
+				desc = jewish_holiday_scene.0404.a.win
+				compare_modifier = { value = prowess multiplier = 1 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = jewish_holiday_scene.0404.a.win
+					left_icon = root
+					right_icon = scope:hs_companion
+					add_prestige = medium_prestige_gain
+					add_piety = medium_piety_gain
+					add_character_modifier = { modifier = jewish_holiday_lamp_seen_modifier years = 1 }
+				}
+			}
+			35 = {
+				desc = jewish_holiday_scene.0404.a.lose
+
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = jewish_holiday_scene.0404.a.lose
+					left_icon = root
+					right_icon = scope:hs_companion
+					remove_short_term_gold = tiny_gold_value
+					add_piety = medium_piety_gain
+					add_stress = medium_stress_gain
+				}
+			}
+		}
+		stress_impact = {
+			craven = minor_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0404.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_companion MODIFIER = pleased_opinion BY = 15 }
+		add_stress = medium_stress_loss
+	}
+
+	option = {
+		name = jewish_holiday_scene.0404.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_companion MODIFIER = disappointed_opinion BY = -20 }
+		add_piety = medium_piety_loss
+		add_gold = tiny_gold_value
+	}
+}
+
+# PURIM: whose door does the basket go to?
+jewish_holiday_scene.0501 = {
+	type = character_event
+	title = jewish_holiday_scene.0501.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0501.desc_1
+			}
+			desc = jewish_holiday_scene.0501.desc_2
+		}
+		desc = jewish_holiday_scene.0501.desc_3
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_rival }
+				desc = jewish_holiday_scene.0501.desc_4
+			}
+			desc = jewish_holiday_nothing
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_friend exists = scope:hs_rival }
+				desc = jewish_holiday_scene.0501.desc_5
+			}
+			triggered_desc = {
+				trigger = { exists = scope:hs_friend }
+				desc = jewish_holiday_scene.0501.desc_6
+			}
+			desc = jewish_holiday_nothing
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_poor }
+				desc = jewish_holiday_scene.0501.desc_7
+			}
+			desc = jewish_holiday_nothing
+		}
+	}
+	theme = party
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_rival } character = scope:hs_rival animation = dismissal }
+	lower_left_portrait = { trigger = { exists = scope:hs_poor } character = scope:hs_poor animation = sadness }
+	lower_right_portrait = { trigger = { exists = scope:hs_friend } character = scope:hs_friend animation = happiness }
+
+	option = {
+		name = jewish_holiday_scene.0501.a
+		trigger = {
+			exists = scope:hs_rival
+		}
+		random_list = {
+			40 = {
+				desc = jewish_holiday_scene.0501.a.win
+				opinion_modifier = { who = scope:hs_rival opinion_target = root multiplier = 0.3 }
+				modifier = { add = 30 scope:hs_rival = { has_trait = forgiving } }
+				modifier = { add = 15 scope:hs_rival = { has_trait = gluttonous } }
+				modifier = { add = 15 scope:hs_rival = { has_trait = compassionate } }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = jewish_holiday_scene.0501.a.win
+					left_icon = root
+					right_icon = scope:hs_rival
+					jewish_holiday_rival_accepts_effect = yes
+				}
+			}
+			40 = {
+				desc = jewish_holiday_scene.0501.a.lose
+				modifier = { add = 30 scope:hs_rival = { has_trait = vengeful } }
+				modifier = { add = 15 scope:hs_rival = { has_trait = arrogant } }
+				modifier = { add = 15 scope:hs_rival = { has_trait = stubborn } }
+				modifier = { add = 15 scope:hs_rival = { has_trait = paranoid } }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = jewish_holiday_scene.0501.a.lose
+					left_icon = root
+					right_icon = scope:hs_rival
+					jewish_holiday_rival_refuses_effect = yes
+				}
+			}
+		}
+		add_piety = minor_piety_gain
+		stress_impact = {
+			vengeful = medium_stress_impact_gain
+			forgiving = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0501.b
+		trigger = {
+			exists = scope:hs_friend
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_friend MODIFIER = grateful_opinion BY = 20 }
+		add_stress = medium_stress_loss
+	}
+
+	option = {
+		name = jewish_holiday_scene.0501.c
+		trigger = {
+			exists = scope:hs_poor
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 25 }
+		add_piety = medium_piety_gain
+		stress_impact = {
+			compassionate = minor_stress_impact_loss
+			generous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0501.d
+		trigger = {
+			NOT = { exists = scope:hs_poor }
+		}
+		add_piety = medium_piety_gain
+		stress_impact = {
+			compassionate = minor_stress_impact_loss
+			gluttonous = minor_stress_impact_gain
+		}
+	}
+
+	after = {
+		trigger_event = { id = jewish_holiday_scene.0505 days = 1 }
+	}
+}
+
+# PURIM: a named guest gives the play, and mocks the player or his lord.
+# scope:hs_mock says which. scope:hs_made_up is the rival who kept the basket.
+jewish_holiday_scene.0502 = {
+	type = character_event
+	title = jewish_holiday_scene.0502.t
+	desc = {
+		desc = jewish_holiday_scene.0502.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_made_up }
+				desc = jewish_holiday_scene.0502.desc_2
+			}
+			desc = jewish_holiday_nothing
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_mock = flag:jhm_lord }
+				desc = jewish_holiday_scene.0502.desc_3
+			}
+			triggered_desc = {
+				trigger = { scope:hs_mock = flag:jhm_me has_trait = greedy }
+				desc = jewish_holiday_scene.0502.desc_4
+			}
+			triggered_desc = {
+				trigger = { scope:hs_mock = flag:jhm_me has_trait = arrogant }
+				desc = jewish_holiday_scene.0502.desc_5
+			}
+			triggered_desc = {
+				trigger = { scope:hs_mock = flag:jhm_me has_trait = gluttonous }
+				desc = jewish_holiday_scene.0502.desc_6
+			}
+			triggered_desc = {
+				trigger = { scope:hs_mock = flag:jhm_me has_trait = lazy }
+				desc = jewish_holiday_scene.0502.desc_7
+			}
+			desc = jewish_holiday_scene.0502.desc_8
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_mock = flag:jhm_me }
+				desc = jewish_holiday_scene.0502.desc_9
+			}
+			desc = jewish_holiday_nothing
+		}
+	}
+	theme = party
+	override_background = { reference = feast }
+	left_portrait = { character = root animation = interested }
+	right_portrait = { trigger = { exists = scope:hs_jester } character = scope:hs_jester animation = laugh }
+	lower_left_portrait = { trigger = { scope:hs_mock = flag:jhm_lord exists = scope:hs_lordsman } character = scope:hs_lordsman animation = disapproval }
+	lower_right_portrait = { trigger = { exists = scope:hs_made_up } character = scope:hs_made_up animation = personality_content }
+
+	immediate = { set_variable = { name = jhs_play_rest value = yes years = 4 } }
+
+	option = {
+		name = jewish_holiday_scene.0502.a
+		trigger = {
+			scope:hs_mock = flag:jhm_me
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_jester MODIFIER = pleased_opinion BY = 15 }
+		add_character_modifier = { modifier = jewish_holiday_took_the_joke_modifier years = 1 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_loss }
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+			humble = minor_stress_impact_loss
+			gregarious = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0502.b
+		trigger = {
+			scope:hs_mock = flag:jhm_me
+		}
+		add_prestige = medium_prestige_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_jester MODIFIER = hurt_opinion BY = -25 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_gain }
+		stress_impact = {
+			arrogant = minor_stress_impact_loss
+			humble = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0502.c
+		trigger = {
+			scope:hs_mock = flag:jhm_me
+		}
+		jewish_holiday_test_effect = {
+			SKILL = diplomacy
+			AGAINST = scope:hs_jester.diplomacy
+			KEY = jewish_holiday_scene.0502.c
+			WHO = scope:hs_jester
+			WIN = jewish_holiday_answer_win_effect
+			LOSE = jewish_holiday_answer_lose_effect
+		}
+		stress_impact = {
+			shy = medium_stress_impact_gain
+			gregarious = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0502.d
+		trigger = {
+			scope:hs_mock = flag:jhm_lord
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_jester MODIFIER = pleased_opinion BY = 15 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lordsman MODIFIER = insult_opinion BY = -15 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = insult_opinion BY = -15 }
+		stress_impact = {
+			craven = minor_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0502.e
+		trigger = {
+			scope:hs_mock = flag:jhm_lord
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = respect_opinion BY = 10 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_lordsman MODIFIER = pleased_opinion BY = 15 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_jester MODIFIER = hurt_opinion BY = -25 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+		stress_impact = {
+			arrogant = minor_stress_impact_gain
+			craven = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0502.f
+		trigger = {
+			scope:hs_mock = flag:jhm_lord
+		}
+		jewish_holiday_test_effect = {
+			SKILL = intrigue
+			AGAINST = scope:hs_lordsman.intrigue
+			KEY = jewish_holiday_scene.0502.f
+			WHO = scope:hs_lordsman
+			WIN = jewish_holiday_fill_cup_win_effect
+			LOSE = jewish_holiday_fill_cup_lose_effect
+		}
+	}
+}
+
+# PURIM: in a crisis they shout a living name in place of Haman's.
+jewish_holiday_scene.0503 = {
+	type = character_event
+	title = jewish_holiday_scene.0503.t
+	desc = {
+		desc = jewish_holiday_scene.0503.desc_1
+		desc = jewish_holiday_scene.0503.desc_2
+	}
+	theme = party
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root animation = worry }
+	right_portrait = { trigger = { exists = scope:hs_enemy } character = scope:hs_enemy animation = rage }
+
+	option = {
+		name = jewish_holiday_scene.0503.a
+		random_list = {
+			55 = {
+				desc = jewish_holiday_scene.0503.a.win
+				modifier = { add = 15 intrigue >= 12 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = jewish_holiday_scene.0503.a.win
+					left_icon = root
+					right_icon = scope:hs_enemy
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+					add_stress = medium_stress_loss
+				}
+			}
+			45 = {
+				desc = jewish_holiday_scene.0503.a.lose
+
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = jewish_holiday_scene.0503.a.lose
+					left_icon = root
+					right_icon = scope:hs_enemy
+					jewish_holiday_opinion_effect = { WHO = scope:hs_enemy MODIFIER = insult_opinion BY = -30 }
+					jewish_holiday_opinion_effect = { WHO = scope:hs_lord MODIFIER = annoyed_opinion BY = -10 }
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+				}
+			}
+		}
+		stress_impact = {
+			craven = medium_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0503.b
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+		add_piety = medium_piety_gain
+		stress_impact = {
+			craven = minor_stress_impact_loss
+			brave = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0503.c
+		jewish_holiday_test_effect = {
+			SKILL = learning
+			AGAINST = jewish_holiday_test_value
+			KEY = jewish_holiday_scene.0503.c
+			WHO = scope:hs_enemy
+			WIN = jewish_holiday_esther_win_effect
+			LOSE = jewish_holiday_esther_lose_effect
+		}
+	}
+}
+
+# PURIM: a lean year.
+jewish_holiday_scene.0504 = {
+	type = character_event
+	title = jewish_holiday_scene.0504.t
+	desc = {
+		desc = jewish_holiday_scene.0504.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_rich }
+				desc = jewish_holiday_scene.0504.desc_2
+			}
+			desc = jewish_holiday_scene.0504.desc_3
+		}
+	}
+	theme = party
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = shame }
+	right_portrait = { trigger = { exists = scope:hs_poor } character = scope:hs_poor animation = personality_content }
+	lower_right_portrait = { trigger = { exists = scope:hs_rich } character = scope:hs_rich animation = personality_greedy }
+
+	option = {
+		name = jewish_holiday_scene.0504.a
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 25 }
+		add_piety = major_piety_gain
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		stress_impact = {
+			greedy = medium_stress_impact_gain
+			generous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0504.b
+		trigger = {
+			exists = scope:hs_rich
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_rich MODIFIER = annoyed_opinion BY = -20 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 15 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+		stress_impact = {
+			shy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0504.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 20 }
+		add_piety = medium_piety_gain
+		add_prestige = minor_prestige_loss
+		stress_impact = {
+			gluttonous = medium_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0504.d
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = hurt_opinion BY = -20 }
+		add_piety = medium_piety_loss
+		stress_impact = {
+			callous = minor_stress_impact_loss
+			compassionate = medium_stress_impact_gain
+		}
+	}
+}
+
+# PASSOVER: someone of the house has died within the year.
+jewish_holiday_scene.0601 = {
+	type = character_event
+	title = jewish_holiday_scene.0601.t
+	desc = {
+		desc = jewish_holiday_scene.0601.desc_1
+		desc = jewish_holiday_scene.0601.desc_2
+	}
+	theme = family
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = grief }
+	right_portrait = { trigger = { exists = scope:hs_mourner } character = scope:hs_mourner animation = sadness }
+
+	option = {
+		name = jewish_holiday_scene.0601.a
+		add_character_modifier = { modifier = jewish_holiday_mourned_modifier years = 2 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_mourner MODIFIER = grateful_opinion BY = 20 }
+		add_stress = minor_stress_gain
+		stress_impact = {
+			callous = minor_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0601.b
+		trigger = {
+			exists = scope:hs_poor
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 30 }
+		add_piety = medium_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_mourner MODIFIER = hurt_opinion BY = -10 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0601.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_mourner MODIFIER = pleased_opinion BY = 25 }
+		add_piety = minor_piety_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0601.d
+		add_stress = medium_stress_loss
+		jewish_holiday_opinion_effect = { WHO = scope:hs_mourner MODIFIER = hurt_opinion BY = -20 }
+		stress_impact = {
+			callous = minor_stress_impact_loss
+			compassionate = medium_stress_impact_gain
+		}
+	}
+}
+
+# PASSOVER: a child of an age to ask. scope:hs_year is what the house has been through.
+# What the child is told stays with the child.
+jewish_holiday_scene.0602 = {
+	type = character_event
+	title = jewish_holiday_scene.0602.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0602.desc_1
+			}
+			triggered_desc = {
+				trigger = { rite = { kehillah_rite_samaritan_trigger = yes } }
+				desc = jewish_holiday_scene.0602.desc_2
+			}
+			desc = jewish_holiday_scene.0602.desc_3
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_attacked }
+				desc = jewish_holiday_scene.0602.desc_4
+			}
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_danger }
+				desc = jewish_holiday_scene.0602.desc_5
+			}
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_exile }
+				desc = jewish_holiday_scene.0602.desc_6
+			}
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_lean }
+				desc = jewish_holiday_scene.0602.desc_7
+			}
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_hope }
+				desc = jewish_holiday_scene.0602.desc_8
+			}
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_land }
+				desc = jewish_holiday_scene.0602.desc_9
+			}
+			triggered_desc = {
+				trigger = { scope:hs_year = flag:jhy_ruler }
+				desc = jewish_holiday_scene.0602.desc_10
+			}
+			desc = jewish_holiday_scene.0602.desc_11
+		}
+		desc = jewish_holiday_scene.0602.desc_12
+	}
+	theme = family
+	override_background = { trigger = { jewish_holiday_on_the_road_trigger = yes } reference = army_camp }
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = personality_compassionate }
+	right_portrait = { trigger = { exists = scope:hs_child } character = scope:hs_child animation = interested }
+
+	option = {
+		name = jewish_holiday_scene.0602.a
+		jewish_holiday_teach_child_effect = { LESSON = steadfast }
+		add_piety = minor_piety_gain
+		stress_impact = {
+			cynical = minor_stress_impact_gain
+			zealous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0602.b
+		trigger = {
+			OR = {
+				scope:hs_year = flag:jhy_attacked
+				scope:hs_year = flag:jhy_danger
+				scope:hs_year = flag:jhy_exile
+			}
+		}
+		jewish_holiday_teach_child_effect = { LESSON = watchful }
+		stress_impact = {
+			vengeful = minor_stress_impact_loss
+			paranoid = minor_stress_impact_loss
+			forgiving = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0602.c
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		jewish_holiday_teach_child_effect = { LESSON = open_handed }
+		remove_short_term_gold = tiny_gold_value
+		stress_impact = {
+			compassionate = minor_stress_impact_loss
+			greedy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0602.d
+		jewish_holiday_teach_child_effect = { LESSON = questioner }
+		add_learning_lifestyle_xp = minor_lifestyle_xp
+		add_stress = minor_stress_gain
+		stress_impact = {
+			impatient = minor_stress_impact_gain
+			patient = minor_stress_impact_loss
+		}
+	}
+}
+
+# PASSOVER: the first since he or she married.
+jewish_holiday_scene.0603 = {
+	type = character_event
+	title = jewish_holiday_scene.0603.t
+	desc = {
+		desc = jewish_holiday_scene.0603.desc_1
+		desc = jewish_holiday_scene.0603.desc_2
+	}
+	theme = family
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_spouse } character = scope:hs_spouse animation = worry }
+
+	option = {
+		name = jewish_holiday_scene.0603.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_spouse MODIFIER = grateful_opinion BY = 30 }
+		add_prestige = minor_prestige_loss
+		stress_impact = {
+			stubborn = medium_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0603.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_spouse MODIFIER = pleased_opinion BY = 10 }
+		add_stress = medium_stress_loss
+	}
+
+	option = {
+		name = jewish_holiday_scene.0603.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_spouse MODIFIER = hurt_opinion BY = -20 }
+		add_piety = medium_piety_gain
+		add_prestige = minor_prestige_gain
+		stress_impact = {
+			stubborn = minor_stress_impact_loss
+			compassionate = minor_stress_impact_gain
+		}
+	}
+}
+
+# PASSOVER: a guest who came from elsewhere, or a poor householder.
+jewish_holiday_scene.0604 = {
+	type = character_event
+	title = jewish_holiday_scene.0604.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0604.desc_1
+			}
+			desc = jewish_holiday_scene.0604.desc_2
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_guest_is_poor }
+				desc = jewish_holiday_scene.0604.desc_3
+			}
+			desc = jewish_holiday_scene.0604.desc_4
+		}
+		desc = jewish_holiday_scene.0604.desc_5
+	}
+	theme = family
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_guest } character = scope:hs_guest animation = debating }
+
+	option = {
+		name = jewish_holiday_scene.0604.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = grateful_opinion BY = 30 }
+		add_learning_lifestyle_xp = medium_lifestyle_xp
+		add_prestige = medium_prestige_loss
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+			humble = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0604.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = respect_opinion BY = 15 }
+		add_learning_lifestyle_xp = minor_lifestyle_xp
+		add_stress = minor_stress_loss
+		stress_impact = {
+			shy = minor_stress_impact_gain
+			lazy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0604.c
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = tiny_gold_value
+		add_character_modifier = { modifier = jewish_holiday_open_table_modifier years = 2 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = grateful_opinion BY = 20 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0604.d
+		add_prestige = minor_prestige_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_guest MODIFIER = annoyed_opinion BY = -10 }
+		stress_impact = {
+			arrogant = minor_stress_impact_loss
+			humble = minor_stress_impact_gain
+		}
+	}
+}
+
+# PASSOVER: a lean year.
+jewish_holiday_scene.0605 = {
+	type = character_event
+	title = jewish_holiday_scene.0605.t
+	desc = {
+		desc = jewish_holiday_scene.0605.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:hs_rich }
+				desc = jewish_holiday_scene.0605.desc_2
+			}
+			desc = jewish_holiday_nothing
+		}
+	}
+	theme = family
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = worry }
+	right_portrait = { trigger = { exists = scope:hs_poor } character = scope:hs_poor animation = worry }
+	lower_right_portrait = { trigger = { exists = scope:hs_rich } character = scope:hs_rich animation = personality_greedy }
+
+	option = {
+		name = jewish_holiday_scene.0605.a
+		trigger = {
+			gold >= medium_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = medium_gold_value
+		add_piety = major_piety_gain
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 25 }
+		stress_impact = {
+			greedy = medium_stress_impact_gain
+			generous = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0605.b
+		trigger = {
+			exists = scope:hs_rich
+		}
+		jewish_holiday_opinion_effect = { WHO = scope:hs_rich MODIFIER = angry_opinion BY = -25 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = grateful_opinion BY = 20 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0605.c
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = minor_prestige_gain }
+		add_prestige = medium_prestige_loss
+		add_stress = medium_stress_gain
+		stress_impact = {
+			gregarious = minor_stress_impact_loss
+			shy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0605.d
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor_loss PRESTIGE = minor_prestige_loss }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_poor MODIFIER = hurt_opinion BY = -20 }
+		stress_impact = {
+			callous = minor_stress_impact_loss
+			compassionate = medium_stress_impact_gain
+		}
+	}
+}
+
+# PASSOVER: with a crisis under way.
+jewish_holiday_scene.0606 = {
+	type = character_event
+	title = jewish_holiday_scene.0606.t
+	desc = {
+		desc = jewish_holiday_scene.0606.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { jewish_holiday_uses_rabbinic_customs_trigger = yes }
+				desc = jewish_holiday_scene.0606.desc_2
+			}
+			desc = jewish_holiday_scene.0606.desc_3
+		}
+		desc = jewish_holiday_scene.0606.desc_4
+	}
+	theme = family
+	override_background = { reference = corridor_night }
+	left_portrait = { character = root animation = worry }
+	right_portrait = { trigger = { exists = scope:hs_notable } character = scope:hs_notable animation = fear }
+	lower_right_portrait = { trigger = { exists = scope:hs_enemy } character = scope:hs_enemy animation = personality_dishonorable }
+
+	option = {
+		name = jewish_holiday_scene.0606.a
+		random_list = {
+			60 = {
+				desc = jewish_holiday_scene.0606.a.win
+				modifier = { add = 15 has_trait = brave }
+				modifier = { add = 15 prowess >= 12 }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = jewish_holiday_scene.0606.a.win
+					left_icon = root
+					right_icon = scope:hs_notable
+					add_prestige = major_prestige_gain
+					add_piety = medium_piety_gain
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = minor_prestige_gain }
+				}
+			}
+			40 = {
+				desc = jewish_holiday_scene.0606.a.lose
+				modifier = { add = 20 scope:hs_lord ?= { kehillah_outlook_band_value <= -1 } }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = jewish_holiday_scene.0606.a.lose
+					left_icon = root
+					right_icon = scope:hs_notable
+					remove_short_term_gold = tiny_gold_value
+					add_stress = major_stress_gain
+					jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_moderate_loss PRESTIGE = medium_prestige_loss }
+				}
+			}
+		}
+		stress_impact = {
+			craven = medium_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0606.b
+		trigger = {
+			gold >= minor_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = minor_gold_value
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = respect_opinion BY = 10 }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0606.c
+		add_stress = minor_stress_gain
+		add_piety = minor_piety_gain
+		jewish_holiday_opinion_effect = { WHO = scope:hs_notable MODIFIER = respect_opinion BY = 10 }
+		stress_impact = {
+			craven = minor_stress_impact_loss
+			brave = minor_stress_impact_gain
+		}
+	}
+}
+
+# PASSOVER: on the road.
+jewish_holiday_scene.0607 = {
+	type = character_event
+	title = jewish_holiday_scene.0607.t
+	desc = {
+		desc = jewish_holiday_scene.0607.desc_1
+		desc = jewish_holiday_scene.0607.desc_2
+	}
+	theme = family
+	override_background = { reference = army_camp }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_companion } character = scope:hs_companion animation = personality_content }
+
+	option = {
+		name = jewish_holiday_scene.0607.a
+		jewish_holiday_test_effect = {
+			SKILL = learning
+			AGAINST = jewish_holiday_test_value
+			KEY = jewish_holiday_scene.0607.a
+			WHO = scope:hs_companion
+			WIN = jewish_holiday_recite_win_effect
+			LOSE = jewish_holiday_recite_lose_effect
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0607.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_companion MODIFIER = grateful_opinion BY = 25 }
+		add_stress = medium_stress_loss
+	}
+
+	option = {
+		name = jewish_holiday_scene.0607.c
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		add_prestige = medium_prestige_gain
+		remove_short_term_gold = tiny_gold_value
+		add_character_modifier = { modifier = jewish_holiday_open_table_modifier years = 1 }
+		stress_impact = {
+			shy = minor_stress_impact_gain
+			gregarious = minor_stress_impact_loss
+		}
+	}
+}
+
+# PASSOVER: he has a prisoner.
+jewish_holiday_scene.0608 = {
+	type = character_event
+	title = jewish_holiday_scene.0608.t
+	desc = {
+		desc = jewish_holiday_scene.0608.desc_1
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:hs_prisoner = { is_jewish_character_trigger = yes } }
+				desc = jewish_holiday_scene.0608.desc_2
+			}
+			desc = jewish_holiday_scene.0608.desc_3
+		}
+		desc = jewish_holiday_scene.0608.desc_4
+	}
+	theme = family
+	override_background = { reference = relaxing_room_location }
+	left_portrait = { character = root animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_prisoner } character = scope:hs_prisoner animation = personality_content }
+
+	option = {
+		name = jewish_holiday_scene.0608.a
+		scope:hs_prisoner = {
+			release_from_prison = yes
+			add_opinion = { target = root modifier = grateful_opinion opinion = 40 }
+		}
+		add_piety = major_piety_gain
+		stress_impact = {
+			vengeful = medium_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+			forgiving = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0608.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_prisoner MODIFIER = pleased_opinion BY = 20 }
+		add_piety = medium_piety_gain
+		stress_impact = {
+			paranoid = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0608.c
+		jewish_holiday_opinion_effect = { WHO = scope:hs_prisoner MODIFIER = pleased_opinion BY = 5 }
+		add_piety = minor_piety_gain
+	}
+
+	option = {
+		name = jewish_holiday_scene.0608.d
+		add_dread = minor_dread_gain
+		add_piety = minor_piety_loss
+		stress_impact = {
+			compassionate = minor_stress_impact_gain
+			callous = minor_stress_impact_loss
+			vengeful = minor_stress_impact_loss
+		}
+	}
+}
+
+# WEEKS: an Ashkenazi child of five to seven is brought to the teacher for the first time.
+# The custom is described by Eleazar of Worms and in the Machzor Vitry.
+jewish_holiday_scene.0701 = {
+	type = character_event
+	title = jewish_holiday_scene.0701.t
+	desc = {
+		desc = jewish_holiday_scene.0701.desc_1
+		desc = jewish_holiday_scene.0701.desc_2
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root animation = happiness }
+	right_portrait = { trigger = { exists = scope:hs_teacher } character = scope:hs_teacher animation = reading }
+	lower_right_portrait = { trigger = { exists = scope:hs_child } character = scope:hs_child animation = worry }
+
+	option = {
+		name = jewish_holiday_scene.0701.a
+		jewish_holiday_teach_child_effect = { LESSON = questioner }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_teacher MODIFIER = annoyed_opinion BY = -5 }
+		add_stress = minor_stress_loss
+		stress_impact = {
+			shy = minor_stress_impact_gain
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0701.b
+		jewish_holiday_teach_child_effect = { LESSON = steadfast }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_teacher MODIFIER = respect_opinion BY = 15 }
+		stress_impact = {
+			impatient = minor_stress_impact_gain
+			patient = minor_stress_impact_loss
+		}
+	}
+
+	option = {
+		name = jewish_holiday_scene.0701.c
+		trigger = {
+			gold >= tiny_gold_value
+		}
+		show_as_unavailable = { always = yes }
+		remove_short_term_gold = tiny_gold_value
+		jewish_holiday_teach_child_effect = { LESSON = open_handed }
+		jewish_holiday_standing_effect = { PILLAR = greatness AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+		stress_impact = {
+			greedy = minor_stress_impact_gain
+			generous = minor_stress_impact_loss
+		}
+	}
+}
+
+# WEEKS: who expounds the giving of the Torah?
+jewish_holiday_scene.0702 = {
+	type = character_event
+	title = jewish_holiday_scene.0702.t
+	desc = {
+		desc = jewish_holiday_scene.0702.desc_1
+		desc = jewish_holiday_scene.0702.desc_2
+	}
+	theme = faith
+	override_background = { reference = kehillah_synagogue_background }
+	left_portrait = { character = root triggered_outfit = { trigger = { root = { kehillah_wears_tallis_trigger = yes } } outfit_tags = { kehillah_tallis } } animation = thinking }
+	right_portrait = { trigger = { exists = scope:hs_scholar } character = scope:hs_scholar animation = personality_rational }
+	lower_right_portrait = { trigger = { exists = scope:hs_young } character = scope:hs_young animation = personality_bold }
+
+	option = {
+		name = jewish_holiday_scene.0702.a
+		jewish_holiday_opinion_effect = { WHO = scope:hs_scholar MODIFIER = pleased_opinion BY = 20 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_young MODIFIER = disappointed_opinion BY = -20 }
+		jewish_holiday_standing_effect = { PILLAR = stability AMOUNT = jewish_holiday_pillar_minor PRESTIGE = minor_prestige_gain }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0702.b
+		jewish_holiday_opinion_effect = { WHO = scope:hs_young MODIFIER = grateful_opinion BY = 30 }
+		jewish_holiday_opinion_effect = { WHO = scope:hs_scholar MODIFIER = insult_opinion BY = -20 }
+		jewish_holiday_standing_effect = { PILLAR = greatness AMOUNT = jewish_holiday_pillar_moderate PRESTIGE = medium_prestige_gain }
+		scope:hs_young = { add_learning_lifestyle_xp = medium_lifestyle_xp }
+	}
+
+	option = {
+		name = jewish_holiday_scene.0702.c
+		jewish_holiday_test_effect = {
+			SKILL = learning
+			AGAINST = scope:hs_scholar.learning
+			KEY = jewish_holiday_scene.0702.c
+			WHO = scope:hs_scholar
+			WIN = jewish_holiday_expound_win_effect
+			LOSE = jewish_holiday_expound_lose_effect
+		}
+		stress_impact = {
+			shy = medium_stress_impact_gain
+		}
+	}
+}
